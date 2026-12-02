@@ -1,0 +1,133 @@
+import { useEffect, useReducer } from 'react'
+import * as db from './lib/store'
+import { LANGS, type Level, type Status } from './lib/languages'
+import { dueQueue, type Card } from './lib/fsrs'
+import { today, norm, dkey } from './lib/text'
+
+export interface LangProfile {
+  level: Level; minutes: number; newPerDay: number; retention: number; examDate: string
+  series: { title: string; folge: number; summary: string }
+  gaps: Record<string, number>; gapEx: { cat: string; orig: string; fix: string; date: string }[]
+  analysis: null | { date: string; summary: string; focus: string[]; risk: string; levelEstimate: string }
+}
+export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; sec: Record<string, number> }
+export interface TextRec { id: string; date: string; title: string; theme: string; folge?: number | null; words: number; unknown: string[]; coverage: number }
+export interface ListenRec { id: string; date: string; title: string; kind: 'gerado' | 'externo'; minutes: number; score?: number | null }
+export interface Reading {
+  id: string; theme: string; title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]
+  glossary: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; questions: string[]; summary?: string; folge?: number | null; answer?: string; started: number
+}
+export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; cur: Reading | null; marked: Set<string>; loaded: boolean }
+export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number }
+
+const SERIES_DE = 'Folge 1 „Nachtdienst“: Rafael, brasilianischer Assistenzarzt der Inneren Medizin im Stadtklinikum Nord in Berlin, hat Nachtdienst. Herr Brandt (78, Herzinsuffizienz) wurde mit fast 4 kg Gewichtszunahme aufgenommen; seine Waage zu Hause misst, aber niemand sieht die Daten. Rafael notiert: „Was wäre, wenn die Waage selbst Alarm schlagen könnte?“, denkt an DiGA („Apps auf Rezept“) und speichert die Datei „Idee_Waage“.'
+
+export const defaultGlobal = (): Global => ({
+  current: 'de', minutes: 60,
+  langs: Object.fromEntries(LANGS.map(l => [l.code, l.code === 'de' ? { status: 'focus', level: 'B2.1' } : l.code === 'en' ? { status: 'maintain', level: 'B2' } : { status: 'later', level: 'A0' }])) as Global['langs'],
+})
+export const defaultProfile = (code: string, level: Level): LangProfile => ({
+  level, minutes: 30, newPerDay: code === 'de' ? 10 : 15, retention: 0.9, examDate: '',
+  series: code === 'de' ? { title: 'Diagnose: Gründer', folge: 1, summary: SERIES_DE } : { title: 'Doutor em trânsito', folge: 0, summary: '' },
+  gaps: {}, gapEx: [], analysis: null,
+})
+export const emptyDay = (id = today()): Day => ({ id, reviews: 0, again: 0, newCards: 0, readings: 0, words: 0, listened: 0, listenSec: 0, outputs: 0, sec: {} })
+
+// ---------- store singleton ----------
+type Toast = { id: number; msg: string }
+export const app = {
+  ready: false,
+  global: defaultGlobal(),
+  data: {} as Record<string, LangData>,
+  view: 'hoje',
+  toasts: [] as Toast[],
+  v: 0,
+}
+const subs = new Set<() => void>()
+export const bump = () => { app.v++; subs.forEach(f => f()) }
+export function useApp() {
+  const [, force] = useReducer((x: number) => x + 1, 0)
+  useEffect(() => { subs.add(force); return () => { subs.delete(force) } }, [])
+  return app
+}
+export function toast(msg: string) {
+  const t = { id: Date.now() + Math.random(), msg }; app.toasts.push(t); bump()
+  setTimeout(() => { app.toasts = app.toasts.filter(x => x !== t); bump() }, 4000)
+}
+db.setErrorHandler(toast)
+
+export const go = (v: string) => { app.view = v; try { history.replaceState(null, '', '#' + v) } catch { /* */ } bump(); window.scrollTo({ top: 0 }) }
+
+// ---------- paths ----------
+const lp = (c: string, n = '') => `l-${c}${n ? '/' + n : ''}`
+
+export async function loadLang(code: string) {
+  if (app.data[code]?.loaded) return app.data[code]
+  const lvl = app.global.langs[code]?.level || 'A0'
+  const [prof, cards, days, texts, listen, lex, cur] = await Promise.all([
+    db.get<LangProfile>(lp(code)), db.list<Card>(lp(code, 'cards')), db.list<Day>(lp(code, 'days')), db.list<TextRec>(lp(code, 'texts')),
+    db.list<ListenRec>(lp(code, 'listen')), db.get<{ known: string[] }>(lp(code, 'meta/lexicon')), db.get<{ text: Reading; marked: string[] }>(lp(code, 'meta/current')),
+  ])
+  const d: LangData = {
+    prof: { ...defaultProfile(code, lvl), ...(prof || {}) }, cards: cards || [], days: {}, texts: (texts || []).sort((a, b) => (a.id < b.id ? -1 : 1)),
+    listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), lex: new Set(lex?.known || []), cur: cur?.text || null, marked: new Set(cur?.marked || []), loaded: true,
+  }
+  ;(days || []).forEach(x => { d.days[x.id] = { ...emptyDay(x.id), ...x } })
+  d.prof.level = lvl
+  app.data[code] = d
+  if (!prof) saveProf(code)
+  bump()
+  return d
+}
+
+export async function boot() {
+  await db.initStore()
+  try {
+    const g = await db.withTimeout(db.get<Global>('global'), 15000)
+    if (g) app.global = { ...defaultGlobal(), ...g, langs: { ...defaultGlobal().langs, ...(g.langs || {}) } }
+    else db.put('global', app.global)
+    const active = LANGS.filter(l => app.global.langs[l.code]?.status !== 'later').map(l => l.code)
+    await db.withTimeout(Promise.all([...new Set([app.global.current, ...active])].map(loadLang)), 20000)
+  } catch (e) { console.warn(e); toast('Não consegui carregar todos os dados. Tente recarregar a página.') }
+  app.ready = true; bump()
+}
+
+// ---------- mutations ----------
+export const L = (code = app.global.current) => app.data[code]
+export const saveGlobal = () => db.put('global', app.global, 400)
+export const saveProf = (code = app.global.current) => db.put(lp(code), L(code).prof, 600)
+export function day(code = app.global.current) { const d = L(code); const k = today(); return d.days[k] || (d.days[k] = emptyDay(k)) }
+export const saveDay = (code = app.global.current) => db.put(lp(code, 'days/' + day(code).id), day(code), 1500)
+export const saveCard = (c: Card, code = app.global.current) => db.put(lp(code, 'cards/' + c.id), c)
+export const delCard = (id: string, code = app.global.current) => { L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
+export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
+export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
+export const saveLex = (code = app.global.current) => { const d = L(code); const a = [...d.lex]; if (a.length > 15000) d.lex = new Set(a.slice(-15000)); db.put(lp(code, 'meta/lexicon'), { known: [...d.lex] }, 500) }
+export const saveCur = (code = app.global.current) => { const d = L(code); if (d.cur) db.put(lp(code, 'meta/current'), { text: d.cur, marked: [...d.marked] }, 1000); else db.del(lp(code, 'meta/current')) }
+
+export function addCards(raw: Partial<Card>[], domain: string, source: string, code = app.global.current) {
+  const d = L(code), now = Date.now(), have = new Set(d.cards.map(c => norm(c.lemma)))
+  let n = 0
+  raw.forEach((x, i) => {
+    if (!x.lemma || have.has(norm(x.lemma))) return
+    const c: Card = { id: 'c' + now.toString(36) + i, word: x.word || norm(String(x.lemma)).slice(0, 40), lemma: x.lemma, front: x.front || `**${x.lemma}**`, de: x.de || '', pt: x.pt || '', why: x.why, translit: x.translit, domain, source, created: now + i, state: 'new' }
+    d.cards.push(c); saveCard(c, code); have.add(norm(c.lemma)); n++
+  })
+  bump(); return n
+}
+
+export function setLang(code: string) { app.global.current = code; saveGlobal(); loadLang(code); bump() }
+export function setStatus(code: string, status: Status) { app.global.langs[code].status = status; saveGlobal(); if (status !== 'later') loadLang(code); bump() }
+export function setLevel(code: string, level: Level) { app.global.langs[code].level = level; if (L(code)) { L(code).prof.level = level; saveProf(code) } saveGlobal(); bump() }
+
+export const queueFor = (code = app.global.current) => { const d = L(code); if (!d) return []; return dueQueue(d.cards, d.prof.newPerDay - day(code).newCards) }
+export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
+export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
+
+export function streak(): number {
+  const any = (k: string) => Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards) })
+  let n = 0; const d = new Date()
+  if (!any(dkey(d))) d.setDate(d.getDate() - 1)
+  while (any(dkey(d))) { n++; d.setDate(d.getDate() - 1) }
+  return n
+}

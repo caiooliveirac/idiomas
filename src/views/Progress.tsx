@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from 'react'
+import { app, L, saveProf, streak, bump } from '../state'
+import { byCode } from '../lib/languages'
+import { analysisPrompt } from '../lib/prompts'
+import { today } from '../lib/text'
+import { useAsk, useCaps, Panel, Stat } from '../ui'
+
+function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [W, setW] = useState(500)
+  useEffect(() => { const el = ref.current!; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect() }, [])
+  const H = 240, m = { l: 44, r: 14, t: 14, b: 26 }
+  if (!pts.length) return <div ref={ref} className="h-[240px] grid place-items-center text-muted border-2 border-dashed border-line rounded-xl">Leia o primeiro texto para começar a curva.</div>
+  const lo = Math.min(0.9, ...pts.map(p => p.coverage)) - 0.005
+  const x = (i: number) => m.l + (pts.length === 1 ? (W - m.l - m.r) / 2 : i * (W - m.l - m.r) / (pts.length - 1))
+  const y = (v: number) => m.t + (1 - (v - lo) / (1 - lo)) * (H - m.t - m.b)
+  const ticks = [...new Set([+(lo + 0.005).toFixed(2), 0.95, 0.98, 1])].filter(v => v >= lo)
+  return (
+    <div ref={ref} className="fig relative h-[240px]">
+      <svg width={W} height={H} className="absolute inset-0">
+        {ticks.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} stroke={v === 0.98 ? 'var(--red)' : 'var(--line)'} strokeWidth={v === 0.98 ? 2 : 1} /><text x={m.l - 6} y={y(v) + 4} textAnchor="end">{Math.round(v * 100)}%</text></g>)}
+        <polyline fill="none" stroke="var(--ink)" strokeWidth={2.5} points={pts.map((p, i) => `${x(i)},${y(p.coverage)}`).join(' ')} />
+        {pts.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.coverage)} r={4.5} fill={p.coverage >= 0.98 ? 'var(--ok)' : p.coverage < 0.95 ? 'var(--red)' : 'var(--ink)'}><title>{p.title} · {(p.coverage * 100).toFixed(1)}%</title></circle>)}
+        <text x={m.l} y={H - 6}>{pts[0].date}</text><text x={W - m.r} y={H - 6} textAnchor="end">{pts[pts.length - 1].date}</text>
+      </svg>
+    </div>
+  )
+}
+
+export default function Progress() {
+  const code = app.global.current, d = L(code), lang = byCode(code), p = d.prof
+  const caps = useCaps(), ask = useAsk()
+  const days = Object.values(d.days)
+  const last30 = days.filter(x => Date.now() - new Date(x.id).getTime() < 30 * 864e5)
+  const rev = last30.reduce((s, x) => s + x.reviews, 0), ag = last30.reduce((s, x) => s + x.again, 0)
+  const words = days.reduce((s, x) => s + (x.words || 0), 0)
+  const listenMin = d.listen.reduce((s, x) => s + x.minutes, 0)
+  const T = d.texts, avg = T.slice(-5).reduce((s, t) => s + t.coverage, 0) / Math.max(1, T.slice(-5).length)
+  const G = Object.entries(p.gaps).sort((a, b) => b[1] - a[1]), mx = G[0]?.[1] || 1
+  const summary = () => ({
+    idioma: code, nivel: p.level, minutos_dia: p.minutes, sequencia: streak(),
+    cards: { total: d.cards.length, firmes: d.cards.filter(c => (c.S || 0) >= 21).length, lapsos: d.cards.reduce((s, c) => s + (c.lapses || 0), 0) },
+    textos: T.slice(-10).map(t => ({ data: t.date, tema: t.theme, cobertura: t.coverage, palavras: t.words, desconhecidas: t.unknown.slice(0, 15) })),
+    escuta: d.listen.slice(-10).map(x => ({ data: x.date, tipo: x.kind, min: x.minutes, acerto: x.score })),
+    lacunas: p.gaps, exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size,
+    dias: days.sort((a, b) => (a.id < b.id ? -1 : 1)).slice(-30).map(x => ({ d: x.id, rev: x.reviews, erro: x.again, novas: x.newCards, leituras: x.readings, palavras: x.words, escuta_min: Math.round(x.listenSec / 60), output: x.outputs, min_por_aba: Object.fromEntries(Object.entries(x.sec).map(([k, v]) => [k, Math.round(v / 60)])) })),
+  })
+  const set = (k: 'minutes' | 'newPerDay' | 'examDate' | 'retention', v: any) => { (p as any)[k] = v; saveProf(code); bump() }
+  const left = p.examDate ? Math.ceil((new Date(p.examDate).getTime() - Date.now()) / 864e5) : null
+
+  return (
+    <div className="gut"><div className="wrap pt-7">
+      <h1 className="display text-[clamp(30px,4.2vw,48px)]">{T.length ? `${lang.pt}: cobertura média de ${(avg * 100).toFixed(1).replace('.', ',')}%, meta 98%.` : `Progresso em ${lang.pt.toLowerCase()}`}</h1>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8em,1fr))] gap-4 my-7">
+        <Stat n={streak()} label="dias seguidos" /><Stat n={T.length} label="textos lidos" /><Stat n={words.toLocaleString('pt-BR')} label="palavras lidas" />
+        <Stat n={Math.round(listenMin)} label="min de escuta" /><Stat n={`${d.cards.filter(c => (c.S || 0) >= 21).length}/${d.cards.length}`} label="cards firmes (≥21 d)" />
+        <Stat n={rev ? Math.round(100 * (1 - ag / rev)) + '%' : '–'} label="acertos em 30 dias" />
+      </div>
+      <div className="grid grid-cols-2 max-[800px]:grid-cols-1 gap-6">
+        <Panel title="Cobertura por texto"><CoverageChart pts={T} /><p className="text-sm text-muted mt-2">Linha vermelha: 98% de palavras conhecidas, o limiar da leitura confortável (Hu e Nation, 2000).</p></Panel>
+        <Panel title="Lacunas: onde estão os erros">
+          {G.length ? <>
+            <div className="flex flex-col gap-2">{G.map(([k, v]) => <div key={k} className="grid grid-cols-[10em_minmax(0,1fr)_2.5em] max-[600px]:grid-cols-[7.5em_minmax(0,1fr)_2em] gap-2.5 items-center text-sm"><span>{k}</span><span className="h-3.5 bg-c0 rounded overflow-hidden"><b className="block h-full bg-red" style={{ width: `${v / mx * 100}%` }} /></span><span className="num text-right">{v}</span></div>)}</div>
+            <h3 className="font-bold mt-5 mb-1">Últimos exemplos</h3>
+            {p.gapEx.slice(0, 6).map((e, i) => <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2 border-b border-line"><div className="font-read" style={{ fontFamily: lang.font }}><s className="text-red">{e.orig}</s> → <b className="text-ok">{e.fix}</b></div><span className="tag self-start">{e.cat}</span></div>)}
+          </> : <p className="text-muted">Nenhum erro registrado ainda. Faça um recast em Falar e escrever ou nas perguntas da leitura.</p>}
+        </Panel>
+        <Panel title="Análise do Claude">
+          {p.analysis ? <>
+            <p className="text-sm text-muted">{p.analysis.date} · estimativa: {p.analysis.levelEstimate}</p>
+            <p className="my-2">{p.analysis.summary}</p>
+            {p.analysis.focus?.length > 0 && <><h3 className="font-bold">Foco agora</h3><ol className="pl-5 list-decimal">{p.analysis.focus.map((f, i) => <li key={i} className="mb-1">{f}</li>)}</ol></>}
+            {p.analysis.risk && <p className="border-l-[3px] border-l-y pl-3 text-sm text-muted mt-3">{p.analysis.risk}</p>}
+          </> : <p className="text-muted">O Claude lê seus números (cobertura, retenção, lacunas, escuta, tempo por habilidade) e diz onde focar na próxima semana.</p>}
+          <button className="btn mt-3" disabled={ask.busy || !caps.ai} onClick={async () => { const j = await ask.run<any>(analysisPrompt(code, p.level, summary()), 'complex'); if (j) { p.analysis = { date: today(), ...j }; saveProf(code); bump() } }}>{ask.busy ? 'Analisando…' : 'Analisar meu progresso'}</button>
+          {ask.node}
+        </Panel>
+        <Panel title="Ritmo e prova">
+          <div className="flex flex-wrap gap-3 items-end">
+            <label className="field w-28">Min/dia<input className="input" type="number" min={10} max={180} step={5} value={p.minutes} onChange={e => set('minutes', Math.max(10, Math.min(180, +e.target.value || 30)))} /></label>
+            <label className="field w-28">Novos/dia<input className="input" type="number" min={0} max={50} value={p.newPerDay} onChange={e => set('newPerDay', Math.max(0, Math.min(50, +e.target.value || 0)))} /></label>
+            <label className="field w-32">Retenção<select className="input" value={p.retention} onChange={e => set('retention', +e.target.value)}>{[0.85, 0.9, 0.95].map(r => <option key={r} value={r}>{Math.round(r * 100)}%</option>)}</select></label>
+            <label className="field">Data da prova<input className="input" type="date" value={p.examDate} onChange={e => set('examDate', e.target.value)} /></label>
+          </div>
+          <p className="text-sm text-muted mt-3">Exame de referência: {lang.exam}. {left != null && left > 0 ? `Faltam ${left} dias: cerca de ${Math.round(left * p.minutes / 60)} horas no ritmo atual e ${Math.round(left * p.newPerDay * 0.85).toLocaleString('pt-BR')} palavras novas retidas.` : 'Retenção de 90% é o padrão recomendado do FSRS; 95% dobra a carga de revisões.'}</p>
+        </Panel>
+      </div>
+      <details className="mt-6"><summary className="cursor-pointer font-bold py-2">Dados para analisar no chat com o Claude</summary>
+        <textarea className="input font-mono text-xs" rows={8} readOnly value={JSON.stringify(summary(), null, 1)} />
+        <button className="btn sm ghost mt-2" onClick={() => navigator.clipboard?.writeText(JSON.stringify(summary())).catch(() => {})}>Copiar</button>
+      </details>
+    </div></div>
+  )
+}

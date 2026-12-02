@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { app, L, queueFor, day, saveDay, saveCard, delCard, addCards, bump, go } from '../state'
+import { byCode, isBeginner } from '../lib/languages'
+import { schedule, fmtInterval, isNew, type Grade } from '../lib/fsrs'
+import { THEMES, cardsPrompt } from '../lib/prompts'
+import { boldMarks, norm } from '../lib/text'
+import { speak } from '../lib/claude'
+import { useAsk, useCaps, Panel } from '../ui'
+
+const GRADES: [Grade, string][] = [[1, 'Errei'], [2, 'Difícil'], [3, 'Bom'], [4, 'Fácil']]
+
+export default function Cards() {
+  const code = app.global.current, d = L(code), lang = byCode(code), lv = d.prof.level
+  const caps = useCaps(), ask = useAsk()
+  const [flip, setFlip] = useState(false)
+  const [dom, setDom] = useState(isBeginner(lv) ? 'viagem' : 'prova')
+  const [n, setN] = useState(10)
+  const [q, setQ] = useState('')
+  const [sure, setSure] = useState('')
+  const [, tick] = useState(0)
+  useEffect(() => { const t = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(t) }, [])
+
+  const queue = queueFor(code), c = queue[0], now = Date.now()
+  const mature = d.cards.filter(x => (x.S || 0) >= 21).length, fresh = d.cards.filter(isNew).length
+
+  function rate(g: Grade) {
+    if (!c) return
+    const dd = day(code); if (isNew(c)) dd.newCards++; dd.reviews++; if (g === 1) dd.again++; saveDay(code)
+    Object.assign(c, schedule(c, g, Date.now(), d.prof.retention)); saveCard(c, code); setFlip(false); bump()
+  }
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).matches('input,textarea,select') || !c) return
+      if (!flip && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); setFlip(true) }
+      else if (flip && /^[1-4]$/.test(e.key)) rate(+e.key as Grade)
+    }
+    addEventListener('keydown', h); return () => removeEventListener('keydown', h)
+  })
+  async function gen() {
+    const j = await ask.run<any>(cardsPrompt(code, lv, dom, n, d.cards.map(x => x.lemma)))
+    if (!j?.cards) return
+    const k = addCards(j.cards.map((x: any) => ({ lemma: x.lemma, front: x.front, de: x.gloss, pt: x.pt, why: x.why, translit: x.translit })), dom, 'Vocabulário')
+    ask.setMsg(`${k} cards novos.`)
+  }
+  const next = d.cards.filter(x => !isNew(x)).sort((a, b) => (a.due || 0) - (b.due || 0))[0]
+  const listed = d.cards.filter(x => !q || norm(x.lemma + ' ' + (x.pt || '')).includes(norm(q))).sort((a, b) => b.created - a.created).slice(0, 150)
+
+  return (
+    <div className="gut"><div className="wrap pt-7">
+      <div className="max-w-[720px] mx-auto flex flex-wrap justify-between items-center gap-3 mb-4">
+        <h1 className="display text-[clamp(28px,3.4vw,38px)]">Cards · <span style={{ fontFamily: lang.font }}>{lang.native}</span></h1>
+        <div className="text-sm text-muted flex flex-wrap gap-x-2"><b className="text-ink">{queue.length} agora</b><span>· {fresh} novos</span><span>· {mature}/{d.cards.length} firmes</span><span>· hoje {day(code).reviews}</span></div>
+      </div>
+      <AnimatePresence mode="wait">
+        {!c ? (
+          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-[720px] mx-auto min-h-[300px] border-2 border-ink rounded-2xl shadow-[8px_8px_0_var(--y)] p-8 flex flex-col items-center justify-center text-center gap-3">
+            <div className="display text-[48px]">{d.cards.length ? 'Pronto.' : 'Vazio.'}</div>
+            <p className="text-muted max-w-[34em]">{d.cards.length ? (next ? `Próximo card em ${fmtInterval((next.due || 0) - now)}.` : '') + (fresh ? ` ${fresh} novos esperando o limite de amanhã.` : '') : 'Os cards nascem das palavras que você marca ao ler, do vocabulário dos episódios e dos erros do recast. Ou gere abaixo.'}</p>
+            <button className="btn y" onClick={() => go('ler')}>Ler um texto</button>
+          </motion.div>
+        ) : (
+          <motion.div key={c.id + flip} initial={{ opacity: 0, rotateX: flip ? -8 : 0, y: flip ? 0 : 10 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: .18 }}>
+            <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="max-w-[720px] mx-auto min-h-[320px] border-2 border-ink rounded-2xl bg-bg shadow-[8px_8px_0_var(--y)] px-[clamp(18px,4vw,40px)] py-7 flex flex-col gap-3.5 cursor-pointer">
+              <div className="flex justify-between gap-3 text-[13px] text-muted"><span>{THEMES[c.domain || '']?.pt || c.domain}{c.source ? ' · ' + c.source : ''}</span><span>{isNew(c) ? 'novo' : c.state === 'review' ? `estabilidade ${(c.S || 0).toFixed(1)} d` : 'aprendendo'}</span></div>
+              <div className="sent font-read text-[clamp(21px,2.6vw,28px)] leading-snug" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(c.front || '**' + c.lemma + '**') }} />
+              {flip ? (
+                <div className="border-t border-dashed border-line pt-3.5">
+                  <div className="font-read text-[22px] font-semibold" style={{ fontFamily: lang.font }}>{c.lemma}</div>
+                  {c.translit && <div className="text-sm text-muted">{c.translit}</div>}
+                  {c.de && <p className="my-1">{c.de}</p>}
+                  <p className="text-muted">PT: {c.pt}</p>
+                  {c.why && <p className="text-sm text-muted mt-1">{c.why}</p>}
+                </div>
+              ) : <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
+              <div className="flex justify-between mt-auto">
+                {caps.tts ? <button className="btn sm ghost" onClick={e => { e.stopPropagation(); speak([{ text: (c.front || c.lemma).replace(/\*\*/g, '') }], code).catch(() => {}) }}>▶ Ouvir</button> : <span />}
+                {!flip && <button className="btn sm">Virar</button>}
+              </div>
+            </div>
+            {flip && <div className="grid grid-cols-4 gap-2 max-w-[720px] mx-auto mt-4">
+              {GRADES.map(([g, l]) => (
+                <button key={g} onClick={() => rate(g)} className={'min-h-[58px] rounded-xl border-2 font-extrabold flex flex-col items-center justify-center leading-tight ' + (g === 1 ? 'border-red text-red' : g === 3 ? 'bg-ink text-bg border-ink' : 'border-ink')}>
+                  {l}<small className="font-medium text-xs opacity-70">{g} · {fmtInterval(schedule(c, g, now, d.prof.retention).due! - now)}</small></button>))}
+            </div>}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="grid grid-cols-2 max-[700px]:grid-cols-1 gap-6 mt-11">
+        <Panel title="Palavras novas">
+          <p className="text-sm text-muted mb-3">O Claude escolhe as palavras mais úteis para o seu nível ({lv}), frequentes no {lang.exam} e no domínio, sempre dentro de uma frase.</p>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="field flex-[1_1_180px]">Domínio<select className="input" value={dom} onChange={e => setDom(e.target.value)}>{Object.entries(THEMES).filter(([k]) => k !== 'serie').map(([k, v]) => <option key={k} value={k}>{v.pt}</option>)}</select></label>
+            <label className="field w-24">Quantos<select className="input" value={n} onChange={e => setN(+e.target.value)}>{[5, 10, 15, 20].map(x => <option key={x}>{x}</option>)}</select></label>
+            <button className="btn" disabled={ask.busy || !caps.ai} onClick={gen}>{ask.busy ? 'Gerando…' : 'Gerar'}</button>
+          </div>
+          {ask.node}
+        </Panel>
+        <Panel title="Baralho">
+          <input className="input" type="search" placeholder="Buscar…" value={q} onChange={e => setQ(e.target.value)} />
+          <div className="mt-2.5 max-h-[340px] overflow-auto">
+            {listed.map(x => (
+              <div key={x.id} className="flex items-start justify-between gap-3 py-2 border-b border-line text-sm">
+                <div><b style={{ fontFamily: lang.font }}>{x.lemma}</b><div className="text-muted">{x.pt}</div></div>
+                <div className="flex items-center gap-2"><span className="text-muted num">{isNew(x) ? 'novo' : fmtInterval(Math.max(0, (x.due || 0) - now))}</span>
+                  <button className="btn sm ghost" onClick={() => { if (sure === x.id) { delCard(x.id, code); setSure('') } else setSure(x.id) }}>{sure === x.id ? 'Apagar?' : '×'}</button></div>
+              </div>))}
+            {!listed.length && <p className="text-sm text-muted">Nenhum card.</p>}
+          </div>
+        </Panel>
+      </div>
+    </div></div>
+  )
+}
