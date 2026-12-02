@@ -6,7 +6,7 @@ const ST: [Status, string][] = [['focus', 'Foco'], ['maintain', 'Manter'], ['lat
 export default function Atlas() {
   const F = focusLangs()
   const fams = F.map(l => l.family)
-  const clash = F.filter((l, i) => fams.indexOf(l.family) !== i && ['românica', 'germânica', 'eslava'].includes(l.family))
+  const clash = F.filter((l, i) => fams.indexOf(l.family) !== i && ['românica', 'germânica', 'eslava', 'urálica'].includes(l.family))
   const atB1 = LANGS.filter(l => levelIdx(app.global.langs[l.code].level) >= 3).length
   return (
     <>
