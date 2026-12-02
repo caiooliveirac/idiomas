@@ -2,11 +2,11 @@
   "name": "idiomas",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build && node scripts/artifact.mjs",
+    "preview": "vite preview"
   },
-  "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
@@ -23,5 +23,7 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"
-  }
+  },
+  "type": "module",
+  "private": true
 }

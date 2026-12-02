@@ -1,0 +1,68 @@
+import { useState } from 'react'
+import { app, L, saveProf, day, saveDay, addCards, bump } from '../state'
+import { ERROR_CATS, recastPrompt } from '../lib/prompts'
+import { wordDiff, today } from '../lib/text'
+import { useAsk, Mic } from '../ui'
+
+interface RecastRes { recast: string; natural?: string; errors?: { orig: string; fix: string; cat: string; hint: string }[]; praise?: string; comment?: string; chunks?: { t: string; pt: string }[]; cefr?: string }
+
+/** Caixa de produção com recast: texto ou fala, correção mínima, versão nativa, erros categorizados que alimentam as lacunas. */
+export default function RecastBox({ ctx, speech, initial = '', onChange, placeholder }: { ctx: string; speech?: boolean; initial?: string; onChange?: (t: string) => void; placeholder?: string }) {
+  const [txt, setTxt] = useState(initial)
+  const [res, setRes] = useState<RecastRes | null>(null)
+  const [made, setMade] = useState(0)
+  const ask = useAsk()
+  const code = app.global.current, d = L()
+  const set = (t: string) => { setTxt(t); onChange?.(t) }
+  const words = (txt.match(/\p{L}+/gu) || []).length
+
+  async function go() {
+    if (words < 4) { ask.setMsg('Escreva ou fale pelo menos uma ou duas frases.'); return }
+    const j = await ask.run<RecastRes>(recastPrompt(code, d.prof.level, ctx, txt, !!speech))
+    if (!j) return
+    const p = d.prof
+    ;(j.errors || []).forEach(e => {
+      const c = ERROR_CATS.includes(e.cat) ? e.cat : 'Outro'
+      p.gaps[c] = (p.gaps[c] || 0) + 1
+      p.gapEx.unshift({ cat: c, orig: e.orig, fix: e.fix, date: today() })
+    })
+    p.gapEx = p.gapEx.slice(0, 50); saveProf()
+    day().outputs++; saveDay(); setRes(j); setMade(0); bump()
+  }
+
+  return (
+    <div>
+      <textarea className="input" rows={7} value={txt} placeholder={placeholder || 'Escreva no idioma, ou toque em Falar.'} onChange={e => set(e.target.value)} />
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
+        <div className="flex items-center gap-3"><Mic value={txt} onText={set} /><span className="text-sm text-muted num">{words} palavras</span></div>
+        <button className="btn" disabled={ask.busy || !d} onClick={go}>{ask.busy ? 'Corrigindo…' : 'Recast'}</button>
+      </div>
+      {ask.node}
+      {res && (
+        <div className="panel mt-3 font-sans">
+          <div className="flex justify-between items-center"><h2 className="display text-[21px]">Recast</h2>{res.cefr && <span className="tag">{res.cefr}</span>}</div>
+          <p className="diff font-read text-[18px] mt-2">{wordDiff(txt, String(res.recast || '')).map((x, i) => x.op === 'eq' ? <span key={i}>{x.t} </span> : x.op === 'del' ? <del key={i}>{x.t} </del> : <ins key={i}>{x.t} </ins>)}</p>
+          {res.natural && <><h3 className="font-bold mt-4">Como um nativo diria</h3><p className="font-read">{res.natural}</p></>}
+          {res.praise && <p className="border-l-[3px] border-l-y pl-3 text-sm text-muted mt-3">{res.praise}</p>}
+          {res.comment && <p className="text-sm mt-2">{res.comment}</p>}
+          {(res.errors || []).length > 0 ? (
+            <><h3 className="font-bold mt-4">{res.errors!.length} {res.errors!.length === 1 ? 'erro' : 'erros'}</h3>
+              {res.errors!.map((e, i) => (
+                <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-2.5 border-b border-line">
+                  <div className="font-read"><s className="text-red">{e.orig}</s> → <b className="text-ok">{e.fix}</b><div className="text-sm text-muted font-sans">{e.hint}</div></div>
+                  <span className="tag self-start">{e.cat}</span>
+                </div>))}</>
+          ) : <p className="font-bold mt-3">Sem erros.</p>}
+          {(res.chunks || []).length > 0 && <><h3 className="font-bold mt-4">Blocos para adotar</h3><div className="flex flex-wrap gap-1.5 mt-1">{res.chunks!.map((c, i) => <span key={i} className="chip">{c.t} · <span className="text-muted">{c.pt}</span></span>)}</div></>}
+          <button className="btn sm mt-4" disabled={made > 0} onClick={() => {
+            const n = addCards([
+              ...(res.errors || []).map(e => ({ lemma: e.fix, front: `“${e.orig}” → **${e.fix}**`, de: e.hint, pt: e.cat })),
+              ...(res.chunks || []).map(c => ({ lemma: c.t, front: `**${c.t}**`, pt: c.pt })),
+            ], 'recast', 'Recast')
+            setMade(Math.max(1, n))
+          }}>{made ? `${made} cards criados` : 'Transformar erros e blocos em cards'}</button>
+        </div>
+      )}
+    </div>
+  )
+}

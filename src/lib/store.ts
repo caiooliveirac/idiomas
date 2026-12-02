@@ -1,0 +1,83 @@
+// Persistência: banco privado do Artifact (claude.use('db')) com fallback para localStorage.
+// Layout (tudo em data/users/<uid>/, privado por usuário):
+//   global                      -> configurações gerais e status de cada idioma
+//   l-<lang>                    -> perfil do idioma (nível, série, lacunas, análise)
+//   l-<lang>/cards/<id>         -> cards FSRS
+//   l-<lang>/days/<yyyy-mm-dd>  -> registro diário
+//   l-<lang>/texts/<id>         -> textos lidos (cobertura)
+//   l-<lang>/listen/<id>        -> escutas (geradas e externas)
+//   l-<lang>/meta/lexicon       -> formas de palavras reconhecidas
+//   l-<lang>/meta/current       -> leitura em andamento
+
+type DocData = Record<string, any>
+const C: any = (globalThis as any).claude
+
+export const S: { db: any; uid: string | null; mode: 'db' | 'local' | 'loading' } = { db: null, uid: null, mode: 'loading' }
+
+export const withTimeout = <T,>(p: Promise<T>, ms: number) =>
+  Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms))])
+
+export async function initStore() {
+  try {
+    if (C?.use) {
+      const [db, user] = await withTimeout(Promise.all([C.use('db'), C.use('user')]), 12000)
+      if (db && user) { S.db = db; S.uid = await user.id(); S.mode = 'db'; return }
+    }
+  } catch (e) { console.warn('db indisponível', e) }
+  S.mode = 'local'
+}
+
+const P = (n: string) => (S.uid ? `data/users/${S.uid}/` : 'local/') + n
+const LS = {
+  get(k: string) { try { return JSON.parse(localStorage.getItem('id:' + k) || 'null') } catch { return null } },
+  set(k: string, v: unknown) { try { localStorage.setItem('id:' + k, JSON.stringify(v)) } catch { /* sem storage */ } },
+  del(k: string) { try { localStorage.removeItem('id:' + k) } catch { /* */ } },
+  list(p: string) {
+    const out: DocData[] = []
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i)!
+        const rest = k.slice(p.length + 4)
+        if (k.startsWith('id:' + p + '/') && !rest.includes('/')) out.push({ id: rest, ...JSON.parse(localStorage.getItem(k)!) })
+      }
+    } catch { /* */ }
+    return out
+  },
+}
+
+export async function get<T = DocData>(n: string): Promise<T | null> {
+  if (!S.db) return LS.get(P(n))
+  const s = await S.db.doc(P(n)).get()
+  return s.exists ? s.data() : null
+}
+
+export async function list<T = DocData>(n: string): Promise<T[]> {
+  if (!S.db) return LS.list(P(n)) as T[]
+  const q = await S.db.collection(P(n)).limit(1000).get()
+  return q.docs.map((d: any) => ({ id: d.id, ...d.data() }))
+}
+
+let chain: Promise<unknown> = Promise.resolve()
+const timers: Record<string, ReturnType<typeof setTimeout>> = {}
+let onError: (m: string) => void = () => {}
+export const setErrorHandler = (f: (m: string) => void) => { onError = f }
+
+/** Grava o documento inteiro. Escritas são serializadas; `delay` agrupa escritas rápidas no mesmo doc. */
+export function put(n: string, data: unknown, delay = 0) {
+  const run = () => {
+    delete timers[n]
+    const v = JSON.parse(JSON.stringify(data))
+    chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).catch((e: any) => {
+      console.warn('falha ao salvar', n, e)
+      if (e?.code === 'quota_exceeded') onError('Banco cheio: ' + (e.message || ''))
+      else if (e?.code === 'unavailable') setTimeout(() => put(n, data), 1500)
+    })
+  }
+  clearTimeout(timers[n])
+  if (delay) timers[n] = setTimeout(run, delay)
+  else run()
+}
+
+export function del(n: string) {
+  chain = chain.then(() => (S.db ? S.db.doc(P(n)).delete() : LS.del(P(n)))).catch(e => console.warn(e))
+}
