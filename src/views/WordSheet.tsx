@@ -1,5 +1,7 @@
 import type React from 'react'
-import { motion } from 'motion/react'
+import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { sentences, tokenize } from '../lib/text'
 import { app, L } from '../state'
 import { byCode } from '../lib/languages'
 import { glossPrompt } from '../lib/prompts'
@@ -49,4 +51,35 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children 
       </div>
     </motion.div>
   )
+}
+
+// ---------- Painel global + texto tocável (usado em Falar e escrever e onde mais precisar) ----------
+type SheetReq = { w: string; s: string; gloss?: Gloss | null; host?: any; save?: () => void; onGloss?: (g: Gloss) => void }
+let current: SheetReq | null = null
+const subs = new Set<() => void>()
+export const openSheet = (r: SheetReq | null) => { current = r; subs.forEach(f => f()) }
+export function SheetHost() {
+  const [, set] = useState(0)
+  useEffect(() => { const f = () => set(x => x + 1); subs.add(f); return () => { subs.delete(f) } }, [])
+  const v = app.view + app.global.current
+  useEffect(() => { if (current) openSheet(null) }, [v])
+  return <><AnimatePresence>{current && <WordSheet key={current.w + current.s} {...current} onClose={() => openSheet(null)} onGloss={g => { current?.onGloss?.(g); if (current) openSheet({ ...current, gloss: g }) }} />}</AnimatePresence>{current && <div className="h-[70vh]" />}</>
+}
+
+/** Texto no idioma-alvo em que cada palavra abre o painel (ouvir, explicar sob demanda). */
+export function TapText({ text, host, save, glossFor, className = '', as: Tag = 'p' }: { text: string; host?: any; save?: () => void; glossFor?: (w: string) => Gloss | undefined; className?: string; as?: any }) {
+  const code = app.global.current, lang = byCode(code)
+  const ss = useMemo(() => sentences(String(text || ''), code).map(s => ({ s, ts: tokenize(s, code) })), [text, code])
+  return <Tag className={'font-read ' + className} dir={lang.rtl ? 'rtl' : 'ltr'} lang={code} style={{ fontFamily: lang.font }}>
+    {ss.map(({ s, ts }, si) => <span key={si}>{ts.map((t, k) => t.word
+      ? <span key={k} tabIndex={0} className={'w' + (glossFor?.(t.t) ? ' g' : '')} onClick={() => openSheet({ w: t.t, s, host, save, gloss: glossFor?.(t.t) })} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet({ w: t.t, s, host, save, gloss: glossFor?.(t.t) }) } }}>{t.t}</span>
+      : <span key={k}>{t.t}</span>)}{si < ss.length - 1 ? ' ' : ''}</span>)}
+  </Tag>
+}
+
+/** Botão ▶ para ouvir um trecho (voz do Claude ou do sistema). */
+export function Say({ text, rate = 1, label = '▶', className = 'btn sm ghost' }: { text: string; rate?: number; label?: string; className?: string }) {
+  useCaps()
+  if (!canSpeak() || !text) return null
+  return <button type="button" className={className} aria-label="Ouvir" onClick={() => speak([{ text: text.replace(/\*\*/g, '') }], app.global.current, rate)}>{label}</button>
 }
