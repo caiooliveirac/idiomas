@@ -3,10 +3,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { app, L, bump, saveCur, saveText, saveLex, saveProf, day, saveDay, addCards, go, type Reading } from '../state'
 import { byCode, isBeginner, nonLatin } from '../lib/languages'
 import { THEMES, readingPrompt, glossPrompt } from '../lib/prompts'
-import { tokenize, norm, sentences, today } from '../lib/text'
+import { tokenize, norm, sentences, today, boldMarks } from '../lib/text'
 import { speak, stopSpeaking } from '../lib/claude'
 import { useAsk, useCaps, Empty } from '../ui'
 import RecastBox from './Recast'
+import { WordXRay, SentXRay } from './XRay'
+import { prepPrompt } from '../lib/prompts'
 import { isNew } from '../lib/fsrs'
 
 const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
@@ -22,6 +24,16 @@ function covAdvice(code: string) {
 const learning = (code: string) => L(code).cards.filter(c => !isNew(c)).sort((a, b) => (a.S || 0) - (b.S || 0)).slice(0, 12).map(c => c.lemma)
 const topGaps = (code: string, n = 3) => Object.entries(L(code).prof.gaps).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])
 
+// Limpa legendas .srt/.vtt (índices, tempos, tags) e agrupa em parágrafos
+function cleanSubs(raw: string) {
+  if (!/-->/.test(raw)) return raw
+  const lines = raw.replace(/\r/g, '').split('\n').filter(l => l.trim() && !/^WEBVTT/.test(l) && !/^\d+$/.test(l.trim()) && !/-->/.test(l) && !/^(NOTE|STYLE)/.test(l)).map(l => l.replace(/<[^>]+>/g, '').trim())
+  const out: string[] = []
+  for (let i = 0; i < lines.length; i += 6) out.push(lines.slice(i, i + 6).join(' '))
+  return [...new Set(out)].join('\n\n')
+}
+const toParas = (t: string) => t.split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean)
+
 export default function Read() {
   const code = app.global.current, d = L(code), lang = byCode(code), lv = d.prof.level, beg = isBeginner(lv)
   const caps = useCaps(), ask = useAsk(), gl = useAsk()
@@ -33,6 +45,11 @@ export default function Read() {
   const [speaking, setSpeaking] = useState(-1)
   const [rate, setRate] = useState(beg ? 0.85 : 1)
   const [done, setDone] = useState<null | { cov: number; cards: number; words: number }>(null)
+  const [mode, setMode] = useState<'marcar' | 'analisar'>('marcar')
+  const [srcTitle, setSrcTitle] = useState('')
+  const [prep, setPrep] = useState<any>(null)
+  const [prepAdded, setPrepAdded] = useState(0)
+  const prepAsk = useAsk()
   const c = d.cur
 
   const toks = useMemo(() => (c ? c.paragraphs.map(p => tokenize(p, code)) : []), [c, code])
@@ -50,14 +67,16 @@ export default function Read() {
   }
   async function useOwn() {
     if (own.trim().length < 40) { ask.setMsg('Cole um texto um pouco maior.'); return }
-    d.cur = { id: 't' + Date.now(), theme: 'proprio', title: 'Texto próprio', paragraphs: own.split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean), glossary: [], questions: [], started: Date.now() }
+    d.cur = { id: 't' + Date.now(), theme: 'proprio', title: srcTitle.trim() || 'Texto importado', paragraphs: toParas(own), glossary: [], questions: [], started: Date.now() }
     d.marked = new Set(); setDone(null); saveCur(); bump()
     const j = await ask.run<any>(`For this ${lang.pt} (${code}) text read by a ${lv} learner, return ONLY JSON {"title":string,"glossary":[{"w":"exact word in text","lemma":"dictionary form","gloss":"short explanation","pt":"Portuguese"}],"questions":["3 open questions in the target language"]} with 15-30 glossary entries.\n\nTEXT:\n${own.slice(0, 12000)}`)
-    if (j && d.cur) { Object.assign(d.cur, { title: j.title || d.cur.title, glossary: j.glossary || [], questions: j.questions || [] }); saveCur(); bump() }
+    if (j && d.cur) { Object.assign(d.cur, { title: srcTitle.trim() || j.title || d.cur.title, glossary: j.glossary || [], questions: j.questions || [] }); saveCur(); bump() }
   }
   const glossFor = (w: string) => { const k = norm(w); return c?.glossary.find(g => norm(g.w) === k) }
   function tap(w: string, para: number) {
     const k = norm(w); if (!k) return
+    const sent = sentences(c!.paragraphs[para], code).find(s => s.includes(w)) || ''
+    if (mode === 'analisar') { setSheet({ w, s: sent }); return }
     if (d.marked.has(k)) { d.marked.delete(k); setSheet(null) } else { d.marked.add(k); setSheet({ w, s: sentences(c!.paragraphs[para], code).find(s => s.includes(w)) || '' }) }
     saveCur(); bump()
   }
@@ -104,7 +123,22 @@ export default function Read() {
           {theme !== 'proprio' && <label className="field flex-[0_1_150px]">Tamanho<select className="input" value={len} onChange={e => setLen(+e.target.value)}>{[120, 180, 260, 380, 500, 750].map(n => <option key={n} value={n}>{n} palavras</option>)}</select></label>}
           {theme !== 'proprio' && <button className="btn y" disabled={ask.busy || !caps.ai} onClick={generate}>{ask.busy ? 'Gerando…' : 'Gerar texto'}</button>}
         </div>
-        {theme === 'proprio' && <div className="mt-3"><textarea className="input" rows={5} value={own} onChange={e => setOwn(e.target.value)} placeholder={`Cole aqui um texto em ${lang.pt.toLowerCase()} (notícia, artigo, documentação, legenda de vídeo)…`} /><button className="btn mt-2" onClick={useOwn}>Usar este texto</button></div>}
+        {theme === 'proprio' && <div className="mt-3 flex flex-col gap-2">
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="field flex-[1_1_220px]">Título ou fonte<input className="input" value={srcTitle} onChange={e => setSrcTitle(e.target.value)} placeholder="ex.: episódio 12 do podcast X, vídeo sobre insuficiência cardíaca" /></label>
+            <label className="btn ghost cursor-pointer">Abrir arquivo .txt / .srt / .vtt<input type="file" accept=".txt,.srt,.vtt,.md,text/plain" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; setOwn(cleanSubs(await f.text())); if (!srcTitle) setSrcTitle(f.name.replace(/\.[^.]+$/, '')); e.target.value = '' }} /></label>
+          </div>
+          <textarea className="input" rows={6} value={own} onChange={e => setOwn(e.target.value)} placeholder={`Cole aqui um texto em ${lang.pt.toLowerCase()}: notícia, artigo, documentação ou a transcrição/legenda de um vídeo ou podcast…`} />
+          <div className="flex flex-wrap gap-2"><button className="btn" onClick={useOwn}>Ler este texto</button>
+            <button className="btn ghost" disabled={prepAsk.busy || !caps.ai || own.trim().length < 40} onClick={async () => { const j = await prepAsk.run<any>(prepPrompt(code, lv, srcTitle || 'conteúdo', own)); if (j) { setPrep(j); setPrepAdded(0) } }}>{prepAsk.busy ? 'Preparando…' : 'Preparar para assistir sem legenda'}</button></div>
+          {prepAsk.node}
+          {prep && <div className="panel !bg-bg mt-1">
+            <div className="flex flex-wrap justify-between gap-2"><h3 className="font-bold">Antes de assistir: {prep.items?.length || 0} palavras-chave</h3><span className="tag">nível estimado {prep.difficulty}</span></div>
+            <p className="text-sm text-muted my-1">{prep.summary}</p>
+            <div className="max-h-[300px] overflow-auto mt-2">{(prep.items || []).map((it: any, i: number) => <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-1.5 border-b border-line text-sm"><div><b style={{ fontFamily: lang.font }}>{it.lemma}</b> <span className="text-muted">{it.pt}</span><div className="sent font-read text-muted" style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(it.front || '') }} /></div><span className="num text-muted">{it.count ? it.count + '×' : ''}</span></div>)}</div>
+            <button className="btn sm mt-3" disabled={prepAdded > 0} onClick={() => setPrepAdded(Math.max(1, addCards((prep.items || []).map((it: any) => ({ lemma: it.lemma, front: it.front, de: it.gloss, pt: it.pt, translit: it.translit })), 'video', srcTitle || 'Preparação')))}>{prepAdded ? `${prepAdded} cards criados. Revise antes de assistir` : 'Transformar em cards para revisar antes'}</button>
+          </div>}
+        </div>}
         {ask.node}
         {!caps.ai && <p className="text-sm text-muted">O Claude só gera textos com a página aberta no claude.ai.</p>}
       </div>
@@ -117,6 +151,7 @@ export default function Read() {
             <div className="flex flex-wrap justify-between items-center gap-2 mb-1" dir="ltr">
               <span className="text-sm text-muted">{c.folge ? `Episódio ${c.folge}` : THEMES[c.theme]?.pt}</span>
               <span className="flex flex-wrap gap-2">
+                <span className="inline-flex rounded-lg border-2 border-ink overflow-hidden text-sm font-bold">{(['marcar', 'analisar'] as const).map(m => <button key={m} className={'px-3 min-h-8 ' + (mode === m ? 'bg-ink text-bg' : '')} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : 'Toque analisa'}</button>)}</span>
                 {c.paragraphs_translit && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, tr: !s.tr }))}>{show.tr ? 'Ocultar' : 'Mostrar'} transliteração</button>}
                 {c.paragraphs_pt && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, pt: !s.pt }))}>{show.pt ? 'Ocultar' : 'Mostrar'} tradução</button>}
                 {caps.tts && <><button className="btn sm ghost" onClick={() => play(0, c.paragraphs.length)}>{speaking >= 0 ? '■ Parar' : '▶ Ouvir'}</button>
@@ -171,14 +206,15 @@ export default function Read() {
       <AnimatePresence>{sheet && (
         <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: .16 }}
           className="fixed inset-x-0 bottom-0 z-40 bg-bg border-t-[3px] border-t-y shadow-[0_-8px_28px_rgb(0_0_0/.14)] gut pt-4" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))' }}>
-          <div className="max-w-[760px] mx-auto relative">
+          <div className="max-w-[760px] mx-auto relative max-h-[72vh] overflow-auto pr-1">
             <button className="absolute right-0 -top-2 w-11 h-11 text-2xl text-muted" aria-label="Fechar" onClick={() => setSheet(null)}>×</button>
             {g ? <><div className="font-read text-[22px] font-semibold" style={{ fontFamily: lang.font }}>{g.lemma || g.w}</div>{g.translit && <div className="text-sm text-muted">{g.translit}</div>}<p className="my-1">{g.gloss}</p><p className="text-sm text-muted">PT: {g.pt}</p></>
               : <><div className="font-read text-[22px] font-semibold" style={{ fontFamily: lang.font }}>{sheet.w}</div><p className="text-sm text-muted">Sem glosa no texto.</p><button className="btn sm mt-2" disabled={gl.busy || !caps.ai} onClick={explain}>Explicar</button>{gl.node}</>}
+            <div className="mt-4 pt-3 border-t border-line flex flex-col gap-4"><WordXRay word={sheet.w} sentence={sheet.s} />{sheet.s && <div><div className="text-sm text-muted mb-1 font-read" style={{ fontFamily: lang.font }}>“{sheet.s}”</div><SentXRay sentence={sheet.s} /></div>}</div>
           </div>
         </motion.div>
       )}</AnimatePresence>
-      {sheet && <div className="h-56" />}
+      {sheet && <div className="h-[70vh]" />}
     </div></div>
   )
 }

@@ -82,3 +82,30 @@ Return ONLY JSON {"summary":"3-4 sentences in Portuguese","focus":["3-4 concrete
 DATA:
 ${JSON.stringify(data)}`
 }
+
+export const ROLES = ['sujeito', 'verbo', 'objeto direto', 'objeto indireto', 'objeto preposicionado', 'predicativo', 'adjunto', 'conectivo', 'oração subordinada', 'outro'] as const
+
+export function wordXrayPrompt(lang: string, level: Level, word: string, sentence: string) {
+  const L = byCode(lang)
+  return `You are a linguist helping ${LEARNER} (level ${level} in ${L.pt}, code ${lang}) understand one word exactly as used in a sentence. Be precise and practical; explanations in Portuguese.
+Word: "${word}"
+Sentence: "${sentence}"
+Return ONLY JSON {"lemma":"dictionary form (nouns with article/gender and plural)"${nonLatin(L) ? ',"translit":"romanization"' : ''},"ipa":"IPA of the word form","pos":"part of speech in Portuguese","morph":"morphology of THIS form in Portuguese, e.g. 'dativo, singular, feminino' or '3ª pessoa singular, Präteritum, verbo forte'","role":"syntactic function of the word in this sentence, in Portuguese","meaning":"meaning in this context, Portuguese","government":"valency/government pattern if verb, adjective or noun (e.g. 'warten auf + Akk'), else empty","collocations":[{"t":"frequent collocation","pt":"Portuguese"}],"frequency":"one of: top 1.000 | top 3.000 | top 5.000 | top 10.000 | rara","register":"neutral/coloquial/formal/técnico + short note","parts":"morphological breakdown for compounds/derivations (e.g. 'Gesundheit + s + Anwendung'), else empty","cognates":[{"lang":"português|alemão|inglês|espanhol","w":"related word","note":"true cognate or false friend"}],"family":["2-5 words of the same family"],"examples":[{"t":"short authentic-style example sentence","pt":"Portuguese"}],"tip":"one practical usage tip or common Brazilian learner mistake, Portuguese"}
+Max 4 collocations, 3 cognates, 2 examples. Only real, verifiable facts; leave a field empty if unsure.`
+}
+
+export function sentXrayPrompt(lang: string, level: Level, sentence: string) {
+  const L = byCode(lang)
+  return `You are a linguist helping ${LEARNER} (level ${level} in ${L.pt}, code ${lang}) understand the structure of one sentence. Explanations in Portuguese.
+Sentence: "${sentence}"
+Return ONLY JSON {"parts":[{"t":"consecutive chunk of the sentence, in order, covering the whole sentence","role":"one of: ${ROLES.join(', ')}","case":"grammatical case if relevant (nominativo/acusativo/dativo/genitivo…), else empty","note":"very short Portuguese note"}],${lang === 'de' ? '"fields":{"vorfeld":"text","linke_klammer":"text","mittelfeld":"text","rechte_klammer":"text","nachfeld":"text"},' : ''}"interlinear":[{"w":"each word in order","g":"literal Portuguese gloss (with grammatical tags like DAT, PL, PERF when useful)"}],"natural":"natural Portuguese translation","structures":[{"name":"name of the grammatical structure in the target language and Portuguese","why":"1-2 sentences in Portuguese on how it works here"}],"variation":{"t":"the same idea said in a different common way","pt":"Portuguese"}}
+Max 3 structures. The concatenation of parts[].t must reproduce the sentence.`
+}
+
+export function prepPrompt(lang: string, level: Level, title: string, text: string) {
+  const L = byCode(lang)
+  return `${LEARNER} (level ${level} in ${L.pt}, code ${lang}) is about to watch/listen to "${title}" WITHOUT subtitles. Below is its transcript. Pick the 15-25 words or chunks they most likely do not know at this level AND that matter most for understanding (key terms, repeated words, words in important sentences). Order by importance.
+Return ONLY JSON {"summary":"2-3 sentence Portuguese summary of the content (no spoilers beyond the topic)","difficulty":"estimated CEFR level of the transcript","items":[{"lemma":"dictionary form","front":"the sentence from the transcript where it appears, with the word form wrapped in **double asterisks**"${nonLatin(L) ? ',"translit":"romanization"' : ''},"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese","count":number of occurrences}]}
+TRANSCRIPT:
+${text.slice(0, 14000)}`
+}
