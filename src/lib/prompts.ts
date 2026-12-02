@@ -120,3 +120,17 @@ Also invent 15 pseudowords: strings that look and sound perfectly plausible in $
 Return ONLY JSON {"bands":[{"band":1000,"words":["12 lemmas"]},{"band":2000,"words":[...]},{"band":3000,"words":[...]},{"band":4000,"words":[...]},{"band":5000,"words":[...]}],"pseudo":["15 pseudowords"]${nonLatin(L) ? ',"translit":{"word":"romanization for every word and pseudoword"}' : ''}}
 Nouns without articles. Double-check that every pseudoword is not a real word.`
 }
+
+/** Conversa com papel (role-play): o Claude é o interlocutor e faz recast implícito da sua última fala (Lyster e Ranta, 1997; hipótese da interação de Long). */
+export function rolePrompt(lang: string, level: Level, situation: string, history: { who: 'eu' | 'ele'; t: string }[]) {
+  const L = byCode(lang), beg = isBeginner(level)
+  const first = !history.length
+  return `You are role-playing in ${L.pt} (${lang}) with ${LEARNER}, level ${level}. Situation: ${situation}.
+${first ? 'Invent a concrete scenario (names, place, the problem) and open the conversation as the other person.' : 'Continue the conversation as the other person.'}
+Stay in role; speak naturally at the learner's level${beg ? ' (short, simple sentences, very frequent words)' : ' (natural spoken register, slightly above their level)'}; 1-3 sentences per turn; ask questions that push the learner to say more. Never lecture inside the role.
+${first ? '' : `Conversation so far:
+${history.map(h => (h.who === 'eu' ? 'LEARNER: ' : 'YOU: ') + h.t).join('\n')}
+`}
+Return ONLY JSON {${first ? '"scenario":{"title":"short title in Portuguese","you":"who the learner is, Portuguese","partner":"who you are, Portuguese","goal":"what the learner must achieve, Portuguese"},' : ''}"reply":"your next turn in ${L.pt}"${beg ? ',"reply_pt":"Portuguese translation"' : ''},"recast":"${first ? '' : "the learner's LAST turn minimally corrected, or empty string if it was correct"}","note":"${first ? '' : 'if recast is not empty: a 3-8 word Portuguese hint on what was wrong'}","hint":"one short suggestion in Portuguese of what the learner could say next","done":false}
+Set done true only when the learner has achieved the goal and the conversation has naturally ended.`
+}

@@ -12,6 +12,7 @@ import Cards from './views/Cards'
 import Produce from './views/Produce'
 import Progress from './views/Progress'
 import Atlas from './views/Atlas'
+import { SheetHost } from './views/WordSheet'
 
 const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['produzir', 'Falar e escrever'], ['progresso', 'Progresso'], ['idiomas', 'Idiomas']]
 const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, treinar: Train, cards: Cards, produzir: Produce, progresso: Progress, idiomas: Atlas }
@@ -91,6 +92,7 @@ export default function App() {
             </motion.div>
           </AnimatePresence>
         )}
+        <SheetHost />
       </main>
       <div className="fixed left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2" style={{ bottom: 'calc(20px + env(safe-area-inset-bottom,0px))' }}>
         <AnimatePresence>{app.toasts.map(t => (
