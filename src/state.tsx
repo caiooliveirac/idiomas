@@ -9,8 +9,10 @@ export interface LangProfile {
   series: { title: string; folge: number; summary: string }
   gaps: Record<string, number>; gapEx: { cat: string; orig: string; fix: string; date: string }[]
   analysis: null | { date: string; summary: string; focus: string[]; risk: string; levelEstimate: string }
+  vocabTests?: VocabTest[]
 }
-export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; sec: Record<string, number> }
+export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
+export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }
 export interface TextRec { id: string; date: string; title: string; theme: string; folge?: number | null; words: number; unknown: string[]; coverage: number }
 export interface ListenRec { id: string; date: string; title: string; kind: 'gerado' | 'externo'; minutes: number; score?: number | null }
 export interface Reading {

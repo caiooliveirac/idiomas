@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, bump, saveCur, saveText, saveLex, saveProf, day, saveDay, addCards, go, type Reading } from '../state'
 import { byCode, isBeginner, nonLatin } from '../lib/languages'
@@ -42,7 +42,7 @@ export default function Read() {
   const [own, setOwn] = useState('')
   const [sheet, setSheet] = useState<null | { w: string; s: string }>(null)
   const [show, setShow] = useState<{ pt: boolean; tr: boolean }>({ pt: false, tr: nonLatin(lang) && beg })
-  const [speaking, setSpeaking] = useState(-1)
+  const [speaking, setSpeaking] = useState('')
   const [rate, setRate] = useState(beg ? 0.85 : 1)
   const [done, setDone] = useState<null | { cov: number; cards: number; words: number }>(null)
   const [mode, setMode] = useState<'marcar' | 'analisar'>('marcar')
@@ -52,10 +52,13 @@ export default function Read() {
   const prepAsk = useAsk()
   const c = d.cur
 
-  const toks = useMemo(() => (c ? c.paragraphs.map(p => tokenize(p, code)) : []), [c, code])
+  const sents = useMemo(() => (c ? c.paragraphs.map(p => sentences(p, code)) : []), [c, code])
+  const toks = useMemo(() => sents.map(ss => ss.map(s => tokenize(s, code))), [sents, code])
   const glossSet = useMemo(() => new Set((c?.glossary || []).map(g => norm(g.w))), [c])
   const recyc = useMemo(() => new Set(learning(code).map(x => norm(String(x).split(/[ ,(]/).filter(w => !/^(der|die|das|el|la|le|il|lo|the)$/i.test(w))[0] || ''))), [code, d.cards.length])
-  const all = toks.flat().filter(t => t.word)
+  useEffect(() => { if (speaking) document.querySelector(`[data-s="${speaking}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [speaking])
+  useEffect(() => () => { stopSpeaking() }, [])
+  const all = toks.flat(2).filter(t => t.word)
   const unk = all.filter(t => d.marked.has(norm(t.t))).length
   const cov = all.length ? 1 - unk / all.length : 1
 
@@ -73,11 +76,10 @@ export default function Read() {
     if (j && d.cur) { Object.assign(d.cur, { title: srcTitle.trim() || j.title || d.cur.title, glossary: j.glossary || [], questions: j.questions || [] }); saveCur(); bump() }
   }
   const glossFor = (w: string) => { const k = norm(w); return c?.glossary.find(g => norm(g.w) === k) }
-  function tap(w: string, para: number) {
+  function tap(w: string, sent: string) {
     const k = norm(w); if (!k) return
-    const sent = sentences(c!.paragraphs[para], code).find(s => s.includes(w)) || ''
     if (mode === 'analisar') { setSheet({ w, s: sent }); return }
-    if (d.marked.has(k)) { d.marked.delete(k); setSheet(null) } else { d.marked.add(k); setSheet({ w, s: sentences(c!.paragraphs[para], code).find(s => s.includes(w)) || '' }) }
+    if (d.marked.has(k)) { d.marked.delete(k); setSheet(null) } else { d.marked.add(k); setSheet({ w, s: sent }) }
     saveCur(); bump()
   }
   async function explain() {
@@ -85,11 +87,16 @@ export default function Read() {
     const j = await gl.run<any>(glossPrompt(code, lv, [{ w: sheet.w, s: sheet.s }]), 'quick')
     const it = j?.items?.[0]; if (it) { c.glossary.push({ ...it, w: sheet.w }); saveCur(); bump() }
   }
-  async function play(from: number, to: number) {
-    if (speaking >= 0) { stopSpeaking(); setSpeaking(-1); return }
+  // Ler ouvindo: cada frase vira uma linha de TTS com id próprio; onLine diz qual frase está soando e ela acende no texto.
+  async function play(from = 0) {
+    if (speaking) { stopSpeaking(); setSpeaking(''); return }
     const dd = day(); dd.listened++; saveDay()
-    for (let i = from; i < to; i++) { setSpeaking(i); try { await speak([{ text: c!.paragraphs[i] }], code, rate) } catch { break } }
-    setSpeaking(-1)
+    const lines = sents.flatMap((ss, pi) => pi < from ? [] : ss.map((t, si) => ({ text: t, id: `p${pi}s${si}` })))
+    if (!lines.length) return
+    setSpeaking(lines[0].id)
+    const un = caps.tts?.onLine?.(({ id }: any) => id && setSpeaking(String(id)))
+    try { await speak(lines, code, rate) } catch {}
+    un?.(); setSpeaking('')
   }
   async function finish() {
     if (!c) return
@@ -154,18 +161,21 @@ export default function Read() {
                 <span className="inline-flex rounded-lg border-2 border-ink overflow-hidden text-sm font-bold">{(['marcar', 'analisar'] as const).map(m => <button key={m} className={'px-3 min-h-8 ' + (mode === m ? 'bg-ink text-bg' : '')} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : 'Toque analisa'}</button>)}</span>
                 {c.paragraphs_translit && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, tr: !s.tr }))}>{show.tr ? 'Ocultar' : 'Mostrar'} transliteração</button>}
                 {c.paragraphs_pt && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, pt: !s.pt }))}>{show.pt ? 'Ocultar' : 'Mostrar'} tradução</button>}
-                {caps.tts && <><button className="btn sm ghost" onClick={() => play(0, c.paragraphs.length)}>{speaking >= 0 ? '■ Parar' : '▶ Ouvir'}</button>
+                {caps.tts && <><button className="btn sm ghost" onClick={() => play(0)}>{speaking ? '■ Parar' : '▶ Ler ouvindo'}</button>
                   <select className="input !min-h-9 !w-auto !py-1 text-sm" value={rate} onChange={e => setRate(+e.target.value)}>{[0.7, 0.85, 1, 1.15].map(r => <option key={r} value={r}>{String(r).replace('.', ',')}×</option>)}</select></>}
               </span>
             </div>
             <h2 className="display text-[30px] mb-3" style={{ fontFamily: lang.font }}>{c.title}</h2>
             <div className="read" style={{ fontFamily: lang.font ? `${lang.font}, var(--font-read)` : undefined }} dir={lang.rtl ? 'rtl' : 'ltr'}>
               {toks.map((ts, pi) => (
-                <div key={pi} className={'mb-5 rounded ' + (speaking === pi ? 'bg-ysoft' : '')}>
-                  <p className="m-0" onKeyDown={e => { const el = e.target as HTMLElement; if ((e.key === 'Enter' || e.key === ' ') && el.dataset.w) { e.preventDefault(); tap(el.dataset.w, pi) } }}>
-                    {ts.map((t, i) => t.word
-                      ? <span key={i} data-w={t.t} tabIndex={0} onClick={() => tap(t.t, pi)} className={'w' + (glossSet.has(norm(t.t)) ? ' g' : '') + (recyc.has(norm(t.t)) ? ' rc' : '') + (d.marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span>
-                      : <span key={i}>{t.t}</span>)}
+                <div key={pi} className="mb-5">
+                  <p className="m-0">
+                    {ts.map((st, si) => { const on = speaking === `p${pi}s${si}`, sent = sents[pi][si]; return (<span key={si}>
+                      <span data-s={`p${pi}s${si}`} className={'rounded transition-colors duration-200 ' + (on ? 'bg-ysoft shadow-[0_0_0_3px_var(--ysoft)]' : '')} onKeyDown={e => { const el = e.target as HTMLElement; if ((e.key === 'Enter' || e.key === ' ') && el.dataset.w) { e.preventDefault(); tap(el.dataset.w, sent) } }}>
+                      {st.map((t, i) => t.word
+                        ? <span key={i} data-w={t.t} tabIndex={0} onClick={() => tap(t.t, sent)} className={'w' + (glossSet.has(norm(t.t)) ? ' g' : '') + (recyc.has(norm(t.t)) ? ' rc' : '') + (d.marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span>
+                        : <span key={i}>{t.t}</span>)}
+                      </span>{si < ts.length - 1 ? ' ' : ''}</span>) })}
                   </p>
                   {show.tr && c.paragraphs_translit?.[pi] && <p className="text-[15px] text-muted font-sans m-0 mt-1" dir="ltr">{c.paragraphs_translit[pi]}</p>}
                   {show.pt && c.paragraphs_pt?.[pi] && <p className="text-[15px] text-muted font-sans m-0 mt-1" dir="ltr">{c.paragraphs_pt[pi]}</p>}

@@ -6,13 +6,14 @@ import { byCode } from './lib/languages'
 import Today from './views/Today'
 import Read from './views/Read'
 import Listen from './views/Listen'
+import Train from './views/Train'
 import Cards from './views/Cards'
 import Produce from './views/Produce'
 import Progress from './views/Progress'
 import Atlas from './views/Atlas'
 
-const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['cards', 'Cards'], ['produzir', 'Falar e escrever'], ['progresso', 'Progresso'], ['idiomas', 'Idiomas']]
-const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, cards: Cards, produzir: Produce, progresso: Progress, idiomas: Atlas }
+const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['produzir', 'Falar e escrever'], ['progresso', 'Progresso'], ['idiomas', 'Idiomas']]
+const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, treinar: Train, cards: Cards, produzir: Produce, progresso: Progress, idiomas: Atlas }
 
 // tempo ativo por habilidade (só conta com a aba visível e interação nos últimos 2 min)
 let lastInput = Date.now()

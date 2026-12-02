@@ -37,7 +37,8 @@ function Plan({ code }: { code: string }) {
   const items = [
     { v: 'cards', min: Math.round(m * .2), t: 'Revisar cards (FSRS)', p: q ? `${q} cards agora. Lembrar antes de virar é o que fixa a memória.` : 'Nada pendente agora.', done: dd.reviews > 0 && q === 0 },
     { v: 'ler', min: Math.round(m * .3), t: `Ler: ${THEMES[isBeginner(lv) ? 'viagem' : r.t].pt}`, p: 'Input compreensível a ~98% de cobertura. Marque o que não souber.', done: dd.readings > 0 },
-    { v: 'ouvir', min: Math.round(m * .25), t: 'Ouvir sem legenda', p: 'Podcast gerado no seu nível, com perguntas antes da transcrição.', done: dd.listened > 0 },
+    { v: 'ouvir', min: Math.round(m * .17), t: 'Ouvir sem legenda', p: 'Podcast gerado no seu nível, com perguntas antes da transcrição.', done: dd.listened > 0 },
+    { v: 'treinar', min: Math.round(m * .08), t: 'Ditado e shadowing', p: 'Cinco frases da sua leitura: escrever o que ouve e repetir em voz alta.', done: (dd.drills || 0) >= 5 },
     { v: 'produzir', min: Math.round(m * .25), t: r.o === 'falar' ? 'Falar com recast' : 'Escrever com recast', p: 'Cada erro vira dado em Lacunas e pode virar card.', done: dd.outputs > 0 },
   ]
   return (

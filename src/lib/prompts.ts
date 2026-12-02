@@ -109,3 +109,14 @@ Return ONLY JSON {"summary":"2-3 sentence Portuguese summary of the content (no 
 TRANSCRIPT:
 ${text.slice(0, 14000)}`
 }
+
+/** Teste Sim/Não de tamanho de vocabulário (Meara e Buxton, 1987; Meara, 1992): palavras reais por faixa de frequência + pseudopalavras para corrigir o chute. */
+export const VOCAB_BANDS = [1000, 2000, 3000, 4000, 5000]
+export function vocabTestPrompt(lang: string, seed: number) {
+  const L = byCode(lang)
+  return `Build a Yes/No vocabulary size test for ${L.pt} (code ${lang}), in the style of Meara's X_Lex. Variation seed: ${seed} (choose different words than an obvious default list).
+For EACH frequency band (words ranked 1-1000, 1001-2000, 2001-3000, 3001-4000, 4001-5000 in a modern general frequency list of ${L.pt}, e.g. subtitle or web corpora), pick 12 lemmas spread across parts of speech, avoiding proper nouns, internationalisms and obvious Portuguese cognates.
+Also invent 15 pseudowords: strings that look and sound perfectly plausible in ${L.pt} (correct spelling rules, phonotactics, typical affixes) but are NOT real words in any common dictionary.${nonLatin(L) ? ' Write everything in the native script and add a romanization.' : ''}
+Return ONLY JSON {"bands":[{"band":1000,"words":["12 lemmas"]},{"band":2000,"words":[...]},{"band":3000,"words":[...]},{"band":4000,"words":[...]},{"band":5000,"words":[...]}],"pseudo":["15 pseudowords"]${nonLatin(L) ? ',"translit":{"word":"romanization for every word and pseudoword"}' : ''}}
+Nouns without articles. Double-check that every pseudoword is not a real word.`
+}
