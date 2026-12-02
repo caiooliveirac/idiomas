@@ -5,7 +5,7 @@ import { byCode, isBeginner } from '../lib/languages'
 import { schedule, fmtInterval, isNew, type Grade } from '../lib/fsrs'
 import { THEMES, cardsPrompt } from '../lib/prompts'
 import { boldMarks, norm } from '../lib/text'
-import { speak } from '../lib/claude'
+import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Panel } from '../ui'
 
 const GRADES: [Grade, string][] = [[1, 'Errei'], [2, 'Difícil'], [3, 'Bom'], [4, 'Fácil']]
@@ -74,7 +74,7 @@ export default function Cards() {
                 </div>
               ) : <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
               <div className="flex justify-between mt-auto">
-                {caps.tts ? <button className="btn sm ghost" onClick={e => { e.stopPropagation(); speak([{ text: (c.front || c.lemma).replace(/\*\*/g, '') }], code).catch(() => {}) }}>▶ Ouvir</button> : <span />}
+                {canSpeak() ? <button className="btn sm ghost" onClick={e => { e.stopPropagation(); speak([{ text: (c.front || c.lemma).replace(/\*\*/g, '') }], code).catch(() => {}) }}>▶ Ouvir</button> : <span />}
                 {!flip && <button className="btn sm">Virar</button>}
               </div>
             </div>

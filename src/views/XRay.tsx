@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { app, L, saveCur, addCards } from '../state'
 import { byCode } from '../lib/languages'
 import { wordXrayPrompt, sentXrayPrompt } from '../lib/prompts'
-import { speak } from '../lib/claude'
 import { useAsk, useCaps } from '../ui'
 
 export const ROLE_COLOR: Record<string, string> = {
@@ -16,8 +15,9 @@ const Row = ({ k, children }: { k: string; children: React.ReactNode }) => child
 ) : null
 
 /** Análise linguística sob demanda (só aparece quando o leitor toca): realce de forma sem poluir a leitura. */
-export function WordXRay({ word, sentence }: { word: string; sentence: string }) {
-  const code = app.global.current, d = L(code), lang = byCode(code), c = d.cur
+type Host = { host?: any; save?: () => void }
+export function WordXRay({ word, sentence, host, save = () => saveCur() }: { word: string; sentence: string } & Host) {
+  const code = app.global.current, d = L(code), lang = byCode(code), c = host || d.cur
   const caps = useCaps(), ask = useAsk()
   const key = word + '|' + sentence.slice(0, 80)
   const cached = (c as any)?.xray?.w?.[key]
@@ -28,7 +28,7 @@ export function WordXRay({ word, sentence }: { word: string; sentence: string })
     const j = await ask.run<any>(wordXrayPrompt(code, d.prof.level, word, sentence))
     if (!j) return
     setX(j)
-    if (c) { const cx = ((c as any).xray ||= { w: {}, s: {} }); cx.w[key] = j; saveCur() }
+    if (c) { const cx = ((c as any).xray ||= { w: {}, s: {} }); cx.w[key] = j; save() }
   }
   if (!x) return <div><button className="btn sm" disabled={ask.busy || !caps.ai} onClick={run}>{ask.busy ? 'Analisando…' : 'Raio-X da palavra'}</button>{ask.node}</div>
   return (
@@ -37,7 +37,7 @@ export function WordXRay({ word, sentence }: { word: string; sentence: string })
         <span className="font-read text-[24px] font-semibold" style={{ fontFamily: lang.font }}>{x.lemma}</span>
         {x.translit && <span className="text-muted">{x.translit}</span>}
         {x.ipa && <span className="text-muted font-mono text-sm">/{String(x.ipa).replace(/^\/|\/$/g, '')}/</span>}
-        {caps.tts && <button className="btn sm ghost !min-h-8" onClick={() => speak([{ text: word }, { text: sentence }], code, 0.85).catch(() => {})}>▶</button>}
+        
       </div>
       <p className="my-1.5">{x.meaning}</p>
       <Row k="Classe">{x.pos}</Row>
@@ -52,13 +52,13 @@ export function WordXRay({ word, sentence }: { word: string; sentence: string })
       <Row k="Família">{x.family?.length ? x.family.join(' · ') : null}</Row>
       <Row k="Uso real">{x.examples?.length ? x.examples.map((e: any, i: number) => <div key={i} className="mb-1"><span className="font-read" style={{ fontFamily: lang.font }}>{e.t}</span> <span className="text-muted text-sm">{e.pt}</span></div>) : null}</Row>
       {x.tip && <p className="border-l-[3px] border-l-y pl-3 text-sm mt-3">{x.tip}</p>}
-      <button className="btn sm mt-3" disabled={added} onClick={() => { addCards([{ word: x.lemma, lemma: x.lemma, front: sentence.replace(word, `**${word}**`), de: [x.morph, x.government].filter(Boolean).join(' · '), pt: x.meaning, translit: x.translit }], 'leitura', c?.title || 'Raio-X'); setAdded(true) }}>{added ? 'Card criado' : 'Criar card com esta análise'}</button>
+      <button className="btn sm mt-3" disabled={added} onClick={() => { addCards([{ word: x.lemma, lemma: x.lemma, front: sentence.replace(word, `**${word}**`), de: [x.morph, x.government].filter(Boolean).join(' · '), pt: x.meaning, translit: x.translit }], host ? 'ouvir' : 'leitura', c?.title || 'Raio-X'); setAdded(true) }}>{added ? 'Card criado' : 'Criar card com esta análise'}</button>
     </div>
   )
 }
 
-export function SentXRay({ sentence }: { sentence: string }) {
-  const code = app.global.current, d = L(code), lang = byCode(code), c = d.cur
+export function SentXRay({ sentence, host, save = () => saveCur() }: { sentence: string } & Host) {
+  const code = app.global.current, d = L(code), lang = byCode(code), c = host || d.cur
   const caps = useCaps(), ask = useAsk()
   const key = sentence.slice(0, 120)
   const cached = (c as any)?.xray?.s?.[key]
@@ -68,7 +68,7 @@ export function SentXRay({ sentence }: { sentence: string }) {
     const j = await ask.run<any>(sentXrayPrompt(code, d.prof.level, sentence))
     if (!j) return
     setX(j)
-    if (c) { const cx = ((c as any).xray ||= { w: {}, s: {} }); cx.s[key] = j; saveCur() }
+    if (c) { const cx = ((c as any).xray ||= { w: {}, s: {} }); cx.s[key] = j; save() }
   }
   if (!x) return <div><button className="btn sm ghost" disabled={ask.busy || !caps.ai} onClick={run}>{ask.busy ? 'Analisando…' : 'Raio-X da frase'}</button>{ask.node}</div>
   const roles = [...new Set<string>((x.parts || []).map((p: any) => p.role))]

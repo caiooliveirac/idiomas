@@ -4,10 +4,10 @@ import { app, L, bump, saveCur, saveText, saveLex, saveProf, day, saveDay, addCa
 import { byCode, isBeginner, nonLatin } from '../lib/languages'
 import { THEMES, readingPrompt, glossPrompt } from '../lib/prompts'
 import { tokenize, norm, sentences, today, boldMarks } from '../lib/text'
-import { speak, stopSpeaking } from '../lib/claude'
+import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Empty } from '../ui'
 import RecastBox from './Recast'
-import { WordXRay, SentXRay } from './XRay'
+import { WordSheet } from './WordSheet'
 import { prepPrompt } from '../lib/prompts'
 import { isNew } from '../lib/fsrs'
 
@@ -36,7 +36,7 @@ const toParas = (t: string) => t.split(/\n\s*\n|\n/).map(s => s.trim()).filter(B
 
 export default function Read() {
   const code = app.global.current, d = L(code), lang = byCode(code), lv = d.prof.level, beg = isBeginner(lv)
-  const caps = useCaps(), ask = useAsk(), gl = useAsk()
+  const caps = useCaps(), ask = useAsk()
   const [theme, setTheme] = useState(beg ? 'viagem' : 'serie')
   const [len, setLen] = useState(LENS[lv.slice(0, 2)] || 450)
   const [own, setOwn] = useState('')
@@ -82,11 +82,6 @@ export default function Read() {
     if (d.marked.has(k)) { d.marked.delete(k); setSheet(null) } else { d.marked.add(k); setSheet({ w, s: sent }) }
     saveCur(); bump()
   }
-  async function explain() {
-    if (!sheet || !c) return
-    const j = await gl.run<any>(glossPrompt(code, lv, [{ w: sheet.w, s: sheet.s }]), 'quick')
-    const it = j?.items?.[0]; if (it) { c.glossary.push({ ...it, w: sheet.w }); saveCur(); bump() }
-  }
   // Ler ouvindo: cada frase vira uma linha de TTS com id próprio; onLine diz qual frase está soando e ela acende no texto.
   async function play(from = 0) {
     if (speaking) { stopSpeaking(); setSpeaking(''); return }
@@ -94,9 +89,8 @@ export default function Read() {
     const lines = sents.flatMap((ss, pi) => pi < from ? [] : ss.map((t, si) => ({ text: t, id: `p${pi}s${si}` })))
     if (!lines.length) return
     setSpeaking(lines[0].id)
-    const un = caps.tts?.onLine?.(({ id }: any) => id && setSpeaking(String(id)))
-    try { await speak(lines, code, rate) } catch {}
-    un?.(); setSpeaking('')
+    await speak(lines, code, rate, id => setSpeaking(id))
+    setSpeaking('')
   }
   async function finish() {
     if (!c) return
@@ -161,7 +155,7 @@ export default function Read() {
                 <span className="inline-flex rounded-lg border-2 border-ink overflow-hidden text-sm font-bold">{(['marcar', 'analisar'] as const).map(m => <button key={m} className={'px-3 min-h-8 ' + (mode === m ? 'bg-ink text-bg' : '')} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : 'Toque analisa'}</button>)}</span>
                 {c.paragraphs_translit && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, tr: !s.tr }))}>{show.tr ? 'Ocultar' : 'Mostrar'} transliteração</button>}
                 {c.paragraphs_pt && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, pt: !s.pt }))}>{show.pt ? 'Ocultar' : 'Mostrar'} tradução</button>}
-                {caps.tts && <><button className="btn sm ghost" onClick={() => play(0)}>{speaking ? '■ Parar' : '▶ Ler ouvindo'}</button>
+                {canSpeak() && <><button className="btn sm ghost" onClick={() => play(0)}>{speaking ? '■ Parar' : '▶ Ler ouvindo'}</button>
                   <select className="input !min-h-9 !w-auto !py-1 text-sm" value={rate} onChange={e => setRate(+e.target.value)}>{[0.7, 0.85, 1, 1.15].map(r => <option key={r} value={r}>{String(r).replace('.', ',')}×</option>)}</select></>}
               </span>
             </div>
@@ -213,17 +207,7 @@ export default function Read() {
         </div>
       )}
 
-      <AnimatePresence>{sheet && (
-        <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: .16 }}
-          className="fixed inset-x-0 bottom-0 z-40 bg-bg border-t-[3px] border-t-y shadow-[0_-8px_28px_rgb(0_0_0/.14)] gut pt-4" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))' }}>
-          <div className="max-w-[760px] mx-auto relative max-h-[72vh] overflow-auto pr-1">
-            <button className="absolute right-0 -top-2 w-11 h-11 text-2xl text-muted" aria-label="Fechar" onClick={() => setSheet(null)}>×</button>
-            {g ? <><div className="font-read text-[22px] font-semibold" style={{ fontFamily: lang.font }}>{g.lemma || g.w}</div>{g.translit && <div className="text-sm text-muted">{g.translit}</div>}<p className="my-1">{g.gloss}</p><p className="text-sm text-muted">PT: {g.pt}</p></>
-              : <><div className="font-read text-[22px] font-semibold" style={{ fontFamily: lang.font }}>{sheet.w}</div><p className="text-sm text-muted">Sem glosa no texto.</p><button className="btn sm mt-2" disabled={gl.busy || !caps.ai} onClick={explain}>Explicar</button>{gl.node}</>}
-            <div className="mt-4 pt-3 border-t border-line flex flex-col gap-4"><WordXRay word={sheet.w} sentence={sheet.s} />{sheet.s && <div><div className="text-sm text-muted mb-1 font-read" style={{ fontFamily: lang.font }}>“{sheet.s}”</div><SentXRay sentence={sheet.s} /></div>}</div>
-          </div>
-        </motion.div>
-      )}</AnimatePresence>
+      <AnimatePresence>{sheet && <WordSheet key={sheet.w + sheet.s} w={sheet.w} s={sheet.s} gloss={g} onClose={() => setSheet(null)} onGloss={it => { c?.glossary.push(it); saveCur(); bump() }} />}</AnimatePresence>
       {sheet && <div className="h-[70vh]" />}
     </div></div>
   )
