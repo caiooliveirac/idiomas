@@ -4,6 +4,8 @@ import { byCode } from '../lib/languages'
 import { analysisPrompt } from '../lib/prompts'
 import { today } from '../lib/text'
 import { useAsk, useCaps, Panel, Stat } from '../ui'
+import { VocabBars, vocabNote } from './Train'
+import { go } from '../state'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -42,7 +44,7 @@ export default function Progress() {
     cards: { total: d.cards.length, firmes: d.cards.filter(c => (c.S || 0) >= 21).length, lapsos: d.cards.reduce((s, c) => s + (c.lapses || 0), 0) },
     textos: T.slice(-10).map(t => ({ data: t.date, tema: t.theme, cobertura: t.coverage, palavras: t.words, desconhecidas: t.unknown.slice(0, 15) })),
     escuta: d.listen.slice(-10).map(x => ({ data: x.date, tipo: x.kind, min: x.minutes, acerto: x.score })),
-    lacunas: p.gaps, exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size,
+    lacunas: p.gaps, vocabulario_estimado: p.vocabTests?.at(-1)?.est ?? null, ditados_e_shadowing: days.reduce((s, x) => s + (x.drills || 0), 0), exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size,
     dias: days.sort((a, b) => (a.id < b.id ? -1 : 1)).slice(-30).map(x => ({ d: x.id, rev: x.reviews, erro: x.again, novas: x.newCards, leituras: x.readings, palavras: x.words, escuta_min: Math.round(x.listenSec / 60), output: x.outputs, min_por_aba: Object.fromEntries(Object.entries(x.sec).map(([k, v]) => [k, Math.round(v / 60)])) })),
   })
   const set = (k: 'minutes' | 'newPerDay' | 'examDate' | 'retention', v: any) => { (p as any)[k] = v; saveProf(code); bump() }
@@ -58,6 +60,11 @@ export default function Progress() {
       </div>
       <div className="grid grid-cols-2 max-[800px]:grid-cols-1 gap-6">
         <Panel title="Cobertura por texto"><CoverageChart pts={T} /><p className="text-sm text-muted mt-2">Linha vermelha: 98% de palavras conhecidas, o limiar da leitura confortável (Hu e Nation, 2000).</p></Panel>
+        <Panel title="Vocabulário estimado">{p.vocabTests?.length ? <>
+          <div className="flex flex-wrap items-baseline gap-3 mb-3"><span className="display num text-[40px]">≈ {p.vocabTests.at(-1)!.est.toLocaleString('pt-BR')}</span><span className="text-sm text-muted">das 5.000 mais frequentes{p.vocabTests.length > 1 ? ` · antes ${p.vocabTests.at(-2)!.est.toLocaleString('pt-BR')} (${p.vocabTests.at(-2)!.date})` : ''}</span></div>
+          <VocabBars t={p.vocabTests.at(-1)!} /><p className="text-sm text-muted mt-3">{vocabNote(p.vocabTests.at(-1)!.est)}</p></>
+          : <><p className="text-muted">Ainda sem medida. O teste leva 3 minutos e mostra quanto falta para assistir sem legenda.</p><button className="btn sm mt-3" onClick={() => go('treinar')}>Fazer o teste</button></>}
+        </Panel>
         <Panel title="Lacunas: onde estão os erros">
           {G.length ? <>
             <div className="flex flex-col gap-2">{G.map(([k, v]) => <div key={k} className="grid grid-cols-[10em_minmax(0,1fr)_2.5em] max-[600px]:grid-cols-[7.5em_minmax(0,1fr)_2em] gap-2.5 items-center text-sm"><span>{k}</span><span className="h-3.5 bg-c0 rounded overflow-hidden"><b className="block h-full bg-red" style={{ width: `${v / mx * 100}%` }} /></span><span className="num text-right">{v}</span></div>)}</div>
