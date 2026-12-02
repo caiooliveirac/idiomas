@@ -71,8 +71,8 @@ export const LISTEN_TOPICS: Record<string, string> = {
 export function listenPrompt(lang: string, level: Level, topic: string, minutes: number) {
   const L = byCode(lang), beg = isBeginner(level)
   return `Write the script of ${LISTEN_TOPICS[topic]} in ${L.pt} (${lang}) for listening practice by ${LEARNER}, level ${level}. Spoken, natural style${beg ? ', but slow and simple: very frequent words, short turns, repetition' : ' with fillers, interruptions and reformulations typical of real podcasts, slightly above the learner\'s reading level'}. About ${Math.round(minutes * (beg ? 90 : 140))} words.
-Return ONLY JSON {"title":string,"speakers":{"A":"name","B":"name"},"lines":[{"s":"A"|"B","t":"what they say (one turn)"}],"questions":["4 questions in Portuguese, answerable only by listening, from gist to detail"],"key":["4 short answers in Portuguese"],"vocab":[{"w":"word or chunk as heard","pt":"Portuguese"}]}
-vocab: 6-10 items the learner probably did not know.`
+Return ONLY JSON {"title":string,"speakers":{"A":"name","B":"name"},"lines":[{"s":"A"|"B","t":"what they say (one turn)"}],"questions":["4 questions in Portuguese, answerable only by listening, from gist to detail"],"key":["4 short answers in Portuguese"],"vocab":[{"w":"the word exactly as it appears in the script (single inflected form)","lemma":"dictionary form (nouns with article)"${nonLatin(L) ? ',"translit":"romanization"' : ''},"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese in this context"}]}
+vocab: 8-15 items, ONLY words this learner at ${level} probably does not know yet (above their level or domain-specific); skip words they should already know.`
 }
 
 export function analysisPrompt(lang: string, level: Level, data: unknown) {

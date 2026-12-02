@@ -19,7 +19,8 @@ export interface Reading {
   id: string; theme: string; title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]
   glossary: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; questions: string[]; summary?: string; folge?: number | null; answer?: string; started: number
 }
-export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; cur: Reading | null; marked: Set<string>; loaded: boolean }
+export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; cur: Reading | null; marked: Set<string>; ep?: Episode | null; loaded: boolean }
+export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
 export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number }
 
 const SERIES_DE = 'Folge 1 „Nachtdienst“: Rafael, brasilianischer Assistenzarzt der Inneren Medizin im Stadtklinikum Nord in Berlin, hat Nachtdienst. Herr Brandt (78, Herzinsuffizienz) wurde mit fast 4 kg Gewichtszunahme aufgenommen; seine Waage zu Hause misst, aber niemand sieht die Daten. Rafael notiert: „Was wäre, wenn die Waage selbst Alarm schlagen könnte?“, denkt an DiGA („Apps auf Rezept“) und speichert die Datei „Idee_Waage“.'
@@ -66,13 +67,14 @@ const lp = (c: string, n = '') => `l-${c}${n ? '/' + n : ''}`
 export async function loadLang(code: string) {
   if (app.data[code]?.loaded) return app.data[code]
   const lvl = app.global.langs[code]?.level || 'A0'
-  const [prof, cards, days, texts, listen, lex, cur] = await Promise.all([
+  const [prof, cards, days, texts, listen, lex, cur, ep] = await Promise.all([
     db.get<LangProfile>(lp(code)), db.list<Card>(lp(code, 'cards')), db.list<Day>(lp(code, 'days')), db.list<TextRec>(lp(code, 'texts')),
     db.list<ListenRec>(lp(code, 'listen')), db.get<{ known: string[] }>(lp(code, 'meta/lexicon')), db.get<{ text: Reading; marked: string[] }>(lp(code, 'meta/current')),
+    db.get<{ ep: Episode }>(lp(code, 'meta/episode')),
   ])
   const d: LangData = {
     prof: { ...defaultProfile(code, lvl), ...(prof || {}) }, cards: cards || [], days: {}, texts: (texts || []).sort((a, b) => (a.id < b.id ? -1 : 1)),
-    listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), lex: new Set(lex?.known || []), cur: cur?.text || null, marked: new Set(cur?.marked || []), loaded: true,
+    listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), lex: new Set(lex?.known || []), cur: cur?.text || null, marked: new Set(cur?.marked || []), ep: ep?.ep || null, loaded: true,
   }
   ;(days || []).forEach(x => { d.days[x.id] = { ...emptyDay(x.id), ...x } })
   d.prof.level = lvl
@@ -105,6 +107,7 @@ export const delCard = (id: string, code = app.global.current) => { L(code).card
 export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
 export const saveLex = (code = app.global.current) => { const d = L(code); const a = [...d.lex]; if (a.length > 15000) d.lex = new Set(a.slice(-15000)); db.put(lp(code, 'meta/lexicon'), { known: [...d.lex] }, 500) }
+export const saveEp = (code = app.global.current) => { const d = L(code); if (d.ep) db.put(lp(code, 'meta/episode'), { ep: d.ep }, 1000); else db.del(lp(code, 'meta/episode')) }
 export const saveCur = (code = app.global.current) => { const d = L(code); if (d.cur) db.put(lp(code, 'meta/current'), { text: d.cur, marked: [...d.marked] }, 1000); else db.del(lp(code, 'meta/current')) }
 
 export function addCards(raw: Partial<Card>[], domain: string, source: string, code = app.global.current) {

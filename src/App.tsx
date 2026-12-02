@@ -1,7 +1,8 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { app, useApp, go, setLang, queueFor, focusLangs, maintainLangs, day, saveDay, L } from './state'
+import { caps, onCaps, mountSoundButton, setAudioNotifier, audio } from './lib/claude'
+import { app, toast, useApp, go, setLang, queueFor, focusLangs, maintainLangs, day, saveDay, L } from './state'
 import { byCode } from './lib/languages'
 import Today from './views/Today'
 import Read from './views/Read'
@@ -58,7 +59,10 @@ export default function App() {
   useApp()
   useEffect(() => {
     const h = location.hash.slice(1); if (VIEWS[h]) app.view = h
+    setAudioNotifier(toast)
   }, [])
+  const slot = useRef<HTMLSpanElement>(null)
+  useEffect(() => { let done = false; const f = () => { if (!done && caps.tts && slot.current) { done = true; const el = slot.current; mountSoundButton(el).then(() => { if (!audio.soundDrawn) el.style.display = 'none' }) } }; f(); return onCaps(f) }, [])
   const V = VIEWS[app.view] || Today
   const cur = byCode(app.global.current)
   const due = L() ? queueFor().length : 0
@@ -68,6 +72,7 @@ export default function App() {
         <div className="gut"><div className="wrap flex flex-wrap items-center gap-x-5 gap-y-1 py-2 min-h-[58px]">
           <div className="display text-[20px] flex items-center gap-2"><i className="inline-block w-[18px] h-[22px] bg-y border-2 border-ink" />Idiomas</div>
           <LangSwitch />
+          <span ref={slot} className="inline-block w-10 h-10 flex-none" aria-hidden />
           <nav className="scroll-x flex gap-1 ml-auto max-[820px]:ml-0 max-[820px]:w-full" aria-label="Seções">
             {TABS.map(([k, n]) => (
               <button key={k} className={'tab flex-none rounded-md px-3 min-h-10 font-bold whitespace-nowrap ' + (app.view === k ? 'bg-y text-yk' : 'text-muted hover:text-ink')}

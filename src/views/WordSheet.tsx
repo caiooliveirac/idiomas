@@ -1,0 +1,52 @@
+import type React from 'react'
+import { motion } from 'motion/react'
+import { app, L } from '../state'
+import { byCode } from '../lib/languages'
+import { glossPrompt } from '../lib/prompts'
+import { speak, canSpeak } from '../lib/claude'
+import { useAsk, useCaps } from '../ui'
+import { WordXRay, SentXRay } from './XRay'
+
+export interface Gloss { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }
+
+/**
+ * Painel inferior ao tocar numa palavra (Ler e Ouvir).
+ * Ouvir a palavra e a frase não gasta nada. Palavras novas já vêm explicadas (glossário pré-carregado);
+ * as demais só chamam o Claude se você pedir: explicação rápida, Raio-X da palavra ou da frase.
+ */
+export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children }: {
+  w: string; s: string; gloss?: Gloss | null; onClose: () => void; onGloss?: (g: Gloss) => void; host?: any; save?: () => void; children?: React.ReactNode
+}) {
+  const code = app.global.current, lang = byCode(code), lv = L(code).prof.level
+  const caps = useCaps(), gl = useAsk()
+  async function explain() {
+    const j = await gl.run<any>(glossPrompt(code, lv, [{ w, s }]), 'quick')
+    const it = j?.items?.[0]; if (it) onGloss?.({ ...it, w })
+  }
+  const say = (t: string, r = 0.85) => speak([{ text: t }], code, r)
+  return (
+    <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: .16 }}
+      className="fixed inset-x-0 bottom-0 z-40 bg-bg border-t-[3px] border-t-y shadow-[0_-8px_28px_rgb(0_0_0/.14)] gut pt-4" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))' }}>
+      <div className="max-w-[760px] mx-auto relative max-h-[72vh] overflow-auto pr-1">
+        <button className="absolute right-0 -top-2 w-11 h-11 text-2xl text-muted" aria-label="Fechar" onClick={onClose}>×</button>
+        <div className="flex flex-wrap items-baseline gap-x-3 pr-12">
+          <span className="font-read text-[24px] font-semibold" style={{ fontFamily: lang.font }} lang={code}>{gloss?.lemma || w}</span>
+          {gloss?.translit && <span className="text-muted">{gloss.translit}</span>}
+        </div>
+        {canSpeak() && <div className="flex flex-wrap gap-2 mt-2">
+          <button className="btn sm" onClick={() => say(w, 0.8)}>▶ Palavra</button>
+          {s && <button className="btn sm" onClick={() => say(s)}>▶ Frase</button>}
+          {s && <button className="btn sm ghost" onClick={() => say(s, 0.7)}>▶ Frase devagar</button>}
+        </div>}
+        {gloss?.gloss || gloss?.pt ? <div className="mt-2">{gloss.gloss && <p className="my-1">{gloss.gloss}</p>}{gloss.pt && <p className="text-sm text-muted">PT: {gloss.pt}</p>}</div>
+          : <div className="mt-2"><p className="text-sm text-muted">Sem explicação pronta: pelo seu nível esta palavra provavelmente já é conhecida.</p>
+            <button className="btn sm mt-1.5" disabled={gl.busy || !caps.ai} onClick={explain}>{gl.busy ? 'Explicando…' : 'Explicar rápido'}</button>{gl.node}</div>}
+        {children}
+        <div className="mt-4 pt-3 border-t border-line flex flex-col gap-4">
+          <WordXRay word={w} sentence={s} host={host} save={save} />
+          {s && <div><div className="text-sm text-muted mb-1 font-read" style={{ fontFamily: lang.font }} lang={code}>“{s}”</div><SentXRay sentence={s} host={host} save={save} /></div>}
+        </div>
+      </div>
+    </motion.div>
+  )
+}

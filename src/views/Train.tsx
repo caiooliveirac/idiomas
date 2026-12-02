@@ -4,7 +4,7 @@ import { app, L, bump, day, saveDay, saveProf, type VocabTest } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
 import { vocabTestPrompt } from '../lib/prompts'
 import { sentences, tokenize, norm, wordDiff, today, countWords } from '../lib/text'
-import { speak, stopSpeaking } from '../lib/claude'
+import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Empty } from '../ui'
 
 type Mode = 'ditado' | 'shadowing' | 'vocab'
@@ -42,7 +42,7 @@ function useDrill(code: string) {
 function PlayBar({ text, code, slow, setSlow }: { text: string; code: string; slow: boolean; setSlow: (b: boolean) => void }) {
   const caps = useCaps()
   const [on, setOn] = useState(false)
-  if (!caps.tts) return <p className="text-sm text-muted">A voz só funciona com a página aberta no claude.ai.</p>
+  if (!canSpeak()) return <p className="text-sm text-muted">A voz só funciona com a página aberta no claude.ai.</p>
   return <div className="flex flex-wrap gap-2 items-center">
     <button className="btn y" onClick={async () => { if (on) { stopSpeaking(); setOn(false); return } setOn(true); await speak([{ text }], code, slow ? 0.75 : 1).catch(() => {}); setOn(false) }}>{on ? '■ Parar' : '▶ Ouvir a frase'}</button>
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={slow} onChange={e => setSlow(e.target.checked)} /> devagar</label>
