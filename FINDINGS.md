@@ -1,0 +1,187 @@
+# FINDINGS — pesquisa dos LLMs de fronteira (consolidada em 2026-12-03)
+
+Arquivo vivo. Registra **toda** contribuição recebida, com crédito, e para onde ela foi. Nenhuma ideia some em silêncio: cada uma tem um ID e um destino (workstream do [ROADMAP.md](ROADMAP.md), decisão em [DECISIONS.md](DECISIONS.md), arquivo de residência ou "rejeitada com motivo").
+
+## Fontes
+
+| Código | Fonte | Situação |
+|---|---|---|
+| **GK** | Grok: resposta inicial, prompt-mestre e adendo "Pesquisa, políticas e diretrizes obrigatórias" | Lido inteiro |
+| **GM** | Gemini: resposta inicial, protocolo anti-deriva, prompt da Thread 0 e "Adendo técnico de arquitetura" | Lido inteiro |
+| **GP** | GPT: "Contribuição técnica: learning engineering, pesquisa open source e inovação educacional" (25 seções) | Lido inteiro |
+| **MT** | Meta AI: só veio o link de compartilhamento `meta.ai/share/c/2PYriBhWBi` | **Pendente.** O site bloqueia leitura automática (robots.txt). Quando o Caio colar o texto, um agente acrescenta as ideias aqui com o prefixo MT |
+
+Também já existia, de rodadas anteriores: `docs/poliglotismo.md` e o doc de pesquisa do PR #10 (https://claude.ai/artifact/PG1egWaLzCc39nyJ2XwF1z), com a shortlist que gerou Estúdio, mapa de palavras e mineração.
+
+## O que o app já tem (auditoria rápida em 2026-12-03, commit 2b9c5fd)
+
+Tudo é parametrizado por idioma (`l-<lang>/…`) e nível CEFR. Artifact React 19 + TS + Vite, um único HTML, capacidades `db`, `user`, `sample`, `tts`, `dictation` (+ navegador do app desktop para "ler de um link").
+
+| Área | Já existe | Lacuna que as pesquisas apontam |
+|---|---|---|
+| Agendador | FSRS-5 próprio (`src/lib/fsrs.ts`, 57 linhas, pesos padrão), retenção 85/90/95 % no Progresso, cards nascem de palavras, erros, Estúdio e episódios | **Não há log de revisões** (o card guarda só o estado). Sem log não há otimizador, nem métricas de calibração, nem knowledge tracing. Sem FSRS-6, sem prova-prazo, sem balanceamento de carga, sem dias de plantão. `examDate` existe no perfil mas não afeta a agenda |
+| Leitura | i+1 com cobertura ao vivo (~98 %), série narrativa, textos reais (biblioteca/pedidos), Raio-X por palavra e frase, análise gramatical/sintática/semântica, ler ouvindo | Léxico é um `Set` de formas "conhecidas" + cards. Não há estados 0–5 por lema (LUTE/LingQ), nem sentido/registro/colocação |
+| Escuta e mídia | Ouvir (podcasts gerados a 2 vozes), Estúdio (legendas .srt/.vtt, transcrição colada, mídia local sincronizada), ditado ao vivo, mapa de palavras antes de assistir | Frase minerada não guarda contexto anterior/posterior, timestamp, fonte e licença de forma estruturada; um item não vira vários formatos |
+| Produção | Recast, conversa com papel (paciente, recepcionista, investidor), fluência 4/3/2, reescrita de memória, toque nas palavras | Conversa não tem estado de cenário, objetivo verificável, personagem persistente nem avaliador pós-sessão que gere cards em lote |
+| Treino | Ditado, shadowing, medidor de vocabulário | Shadowing sem pontuação; não há alternância Ouvir/Falar/Digitar do mesmo item |
+| Poliglotismo | Pontes L3, interferência medida, escada de idiomas, manutenção espaçada | Ok; ligar interferência ao motor de misconceptions |
+| Gamificação | Metas de input por minutos, marcos 10–1500 h, sequência com congelamento | Sem progressão por competência, sem campanha/chefes, sem recompensa ligada à retenção real |
+| Dados | Tudo gerado pelo Claude ou trazido pelo usuário | Nenhuma base linguística aberta (frequência, Tatoeba, Wiktionary, UD, CEFR) |
+| Engenharia | Sem testes automatizados, sem lint; build `npm run build` | O DoD de todas as fontes exige testes; precisa de harness (vitest) |
+
+## Matriz de rastreabilidade das ideias
+
+Legenda de destino: `Wnn` = workstream do roadmap; `D-nn` = decisão; `RES` = `docs/residencia-ideias.md` (outro repo); `JÁ` = já existe; `REJ` = rejeitada (motivo em DECISIONS.md).
+
+### Algoritmo e agenda
+| ID | Ideia | Fonte | Destino |
+|---|---|---|---|
+| I-01 | Otimizador pessoal de parâmetros FSRS a partir do histórico | GK, GM, GP | W02 (depende de W01) |
+| I-02 | Migrar para FSRS-6 (ou a versão estável atual) via `ts-fsrs`, preservando histórico | GK, GM, GP | W02 |
+| I-03 | Retenção desejada ajustável | GK | JÁ (85/90/95 %); W02 amplia por idioma/domínio |
+| I-04 | Load balancing e easy days | GK, GM | W02 |
+| I-05 | "Escudo de plantão": dias bloqueados ou de carga reduzida | GM | W02 (agenda) + W08 (sequência) |
+| I-06 | Exam deadline: nada vence depois da prova; revisão final na semana anterior | GM | W02 (usa `examDate` já existente) |
+| I-07 | Knowledge tracing (BKT, PFA, IRT/Rasch, Elo, DKT via pyKT), começando simples e interpretável | GP | W09 |
+| I-08 | Distinguir ausência de evidência de ausência de competência | GP | W09 |
+| I-09 | `srs-benchmark` para comparar algoritmos | GK | W02 |
+
+### Modelo do estudante e direção
+| ID | Ideia | Fonte | Destino |
+|---|---|---|---|
+| I-10 | Learning Event Store: toda evidência de todas as modalidades, idempotente e versionada | GP | W01 |
+| I-11 | Níveis de evidência: reconhece, recupera sem pista, compreende, aplica, produz espontâneo, transfere, retém | GP | W09 |
+| I-12 | Misconception Engine (confusões, generalizações, dependência de pistas) | GP | W09 (liga a `gaps` e `interf` já existentes) |
+| I-13 | Learning Director determinístico e explicável ("por que esta atividade agora") | GP | W09 (substitui a lógica do Hoje) |
+| I-14 | Knowledge graph / pré-requisitos sem banco de grafos | GP | W09 (grafo leve em JSON) |
+| I-15 | Métrica principal = competência adquirida por minuto; XP e sequência são secundários | GP | D-03 |
+| I-16 | Experimentos N-of-1 (modalidades comparadas, recuperação a 1/7/30 dias) | GP | W13 |
+
+### Input, léxico e mineração
+| ID | Ideia | Fonte | Destino |
+|---|---|---|---|
+| I-20 | Léxico com estados 0 novo, 1–3 aprendendo, 4 conhecido, 5 ignorado, cores no texto | GM (LUTE/LingKuma) | W03 |
+| I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | W03 + W10 |
+| I-22 | Sentence Explosion: JSON {tradução contextual, quebra gramatical, nuance nativa, prompt de imagem} | GM | W03 (o Raio-X atual é a base) |
+| I-23 | Mineração estilo asbplayer: frase + áudio + imagem + contexto + timestamp + fonte | GP, GM | W04 |
+| I-24 | GameSentenceMiner (OCR, jogos, automação) | GP | W04 (pesquisa; OCR fora do Artifact) |
+| I-25 | Pipelines Whisper + spaCy + FFmpeg | GM | REJ no Artifact (D-01); W04 usa legendas/ditado do navegador |
+| I-26 | Pré-ensino antes de consumir, estimar cobertura antes | GP | JÁ parcial (mapa de palavras); W04 completa |
+| I-27 | Não minerar milhares de frases; priorizar valor informativo e relevância | GP | W04 (regra de seleção) |
+| I-28 | Leitor sobre web/EPUB/PDF/YouTube | GM (LingKuma) | JÁ parcial (textos reais, Estúdio); EPUB/PDF em W04 |
+| I-29 | TTS Edge | GM | REJ (D-01: usamos `tts` do Artifact e voz do sistema) |
+
+### Formatos, jogos e fala
+| ID | Ideia | Fonte | Destino |
+|---|---|---|---|
+| I-30 | Mesmo item em vários modos: flashcard, cloze, ditado, shadowing, reconstrução, digitar, múltipla escolha | GM (Loopky, Klappa), GP | W05 |
+| I-31 | Minijogos LangTrainer: bricks, matching, crosswords, fly game, diálogo tolerante a erro | GK | W05 |
+| I-32 | Shadowing com pontuação; Listen/Speak/Type | GM | W11 |
+| I-33 | Não usar confiança de ASR como nota de pronúncia | GP | W11 (regra) |
+| I-34 | Conversa oral aberta, preferencialmente por voz | GP | W06 + W11 |
+
+### Cenários, RPG e visual
+| ID | Ideia | Fonte | Destino |
+|---|---|---|---|
+| I-40 | Scenario Engine com estado explícito; o software é dono do estado, o LLM só interpreta e narra | GK, GM, GP | W06 |
+| I-41 | Missões comunicativas (aeroporto, hotel, hospital, burocracia, congresso, pitch) | GK, GM, GP | W06 |
+| I-42 | Personagens persistentes com memória narrativa separada da pedagógica | GP (COSYworld) | W06 |
+| I-43 | Diretor pedagógico insere construções-alvo sem repetição artificial | GP | W06 + W09 |
+| I-44 | Avaliador pós-sessão: erros gramaticais/pragmáticos → cards em 1 clique | GM | W06 |
+| I-45 | Famílias de jogo: detetive, escape room, mercado com orçamento, negociação, entrevista | GP | W06 (biblioteca de missões) |
+| I-46 | Cena visual reutilizada nos 25 idiomas (objetos, ações, regiões, relações espaciais) | GP | W07 |
+| I-47 | Image occlusion (hide one / hide all, coordenadas 0–1, grupos) | GK, GM | W07 |
+| I-48 | Imagens mnemônicas geradas | GK, GM | W07 (SVG gerado pelo Claude; D-05) |
+| I-49 | Mapa/território estilo Retention Royale; moedas = revisões × retenção × fator | GK | W08 |
+| I-50 | RPG por domínio: XP por árvore de habilidade, quest log, boss battle após zerar a semana | GM (askesis) | W08 |
+| I-51 | Chefe só cai com evidência (itens inéditos, recuperação independente, reavaliação) | GP | W08 + W09 |
+| I-52 | Engine de gamificação desacoplada consumindo eventos | GK, GM | W08 (consome W01) |
+
+### Dados abertos
+| ID | Ideia | Fonte | Destino |
+|---|---|---|---|
+| I-60 | Language Data Engineering com matriz idioma × modalidade × licença | GP | W10 |
+| I-61 | Tatoeba, OPUS, Kaikki/Wiktextract, Universal Dependencies, UniversalCEFR, Common Voice | GP | W10 |
+| I-62 | FLEURS, UniMorph, Open Multilingual WordNet, CEFR-J, SUBTLEX, Leipzig, Wikidata, Commons, Gutenberg, LibriVox, learner corpora | GP | W10 (prospecção) |
+| I-63 | Calibrar dificuldade/CEFR com dados, sem supor que vocabulário basta | GP | W13 |
+
+### Agentes e governança
+| ID | Ideia | Fonte | Destino |
+|---|---|---|---|
+| I-70 | MCP/CLI para agentes criarem cards, verem pontos fracos, registrarem revisão conversacional | GK (Engram, spacedrep), GM | W12 (via ArtifactData; D-06) |
+| I-71 | Arquivos vivos ROADMAP/FINDINGS/DECISIONS | GK, GM, GP | JÁ (este PR) |
+| I-72 | Spec por thread com checklist `- [ ]` que permite retomar | GM | D-08 (`docs/specs/`) |
+| I-73 | 1 worktree/branch por thread | GM | D-08 |
+| I-74 | DoD bloqueante: build + typecheck + testes + critérios item a item | GM, GK | D-07 |
+| I-75 | Mínimo 2 ciclos implementar→criticar→refinar; buscar 3–5 repos extras por feature | GK | D-07 |
+| I-76 | Classificar cada achado (reuso direto, adaptação, inspiração, rejeição…) | GP | regra deste arquivo (coluna "Uso") |
+| I-77 | PROGRAM_STATE legível por máquina; nenhuma proposta some | GP | `docs/program-state.json` (D-08) |
+| I-78 | Revisão independente para mudanças de alto impacto | GP | D-07 |
+| I-79 | Comparar A) Artifact puro, B) Artifact + infra externa, C) app independente | GP | D-01 (fica A, reavaliar por gatilho) |
+
+### Itens de residência médica
+Todos os itens de medicina (AgentClinic, PatientSim, PTB-XL, provas oficiais, questões mutantes etc.) foram para [docs/residencia-ideias.md](docs/residencia-ideias.md). Não são implementados aqui.
+
+## Catálogo de repositórios e bases (idiomas e núcleo comum)
+
+Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspiração (arquitetural, pedagógica, UX), pesquisa, rejeição.
+
+| Base | URL | Citada por | Workstream | Uso previsto |
+|---|---|---|---|---|
+| open-spaced-repetition (org) | https://github.com/open-spaced-repetition | GK, GM, GP | W02 | Referência |
+| ts-fsrs | https://github.com/open-spaced-repetition/ts-fsrs | GK, GM, GP | W02 | Reuso direto ou port (checar tamanho no bundle) |
+| fsrs-rs / fsrs-browser (otimizador em WASM) | https://github.com/open-spaced-repetition/fsrs-rs | GK, GM | W02 | Pesquisa: otimizador rodando no navegador |
+| py-fsrs, go-fsrs | org acima | GK, GM | W02 | Referência |
+| awesome-fsrs | https://github.com/open-spaced-repetition/awesome-fsrs | GK, GM | W02 | Pesquisa (exam deadline, load balancing) |
+| srs-benchmark | https://github.com/open-spaced-repetition/srs-benchmark | GK | W02 | Pesquisa / avaliação |
+| Engram, spacedrep (SRS via MCP/CLI) | buscar no GitHub | GK | W12 | Inspiração arquitetural |
+| neuron | buscar no GitHub | GK | W02 | Pesquisa |
+| Retention Royale (add-on Anki 311670562; paper Medical Science Educator 2026) | https://ankiweb.net/shared/info/311670562 | GK | W08 | Inspiração pedagógica (fórmula de moedas) |
+| Carden (extensão Chrome) | buscar | GK | W08 | Inspiração UX |
+| gami.fied | buscar | GK | W08 | Inspiração arquitetural |
+| Romflz/askesis-project | https://github.com/Romflz/askesis-project | GM | W08 | Inspiração |
+| topic:gamified-productivity | https://github.com/topics/gamified-productivity | GM | W08 | Prospecção |
+| Clones de Duolingo (Lingo, Lang) | buscar | GK | W08 | Rejeição provável (XP de volume); estudar só o que liga a desempenho |
+| raydac/langtrainer | https://github.com/raydac/langtrainer | GK | W05 | Adaptação (bricks, matching, crossword) |
+| Loopky | buscar | GM | W05, W11 | Inspiração (Listen/Speak/Type) |
+| Klappa | buscar | GM | W05 | Inspiração (um deck, vários formatos) |
+| LUTE v3 | https://github.com/luteorg | GM, GP | W03 | Inspiração arquitetural (termos, relações, estados) |
+| LingKuma | buscar | GM | W03 | Inspiração (Sentence Explosion, cores) |
+| LinguaCafe | https://github.com/simjanos-dev/LinguaCafe | GP | W03 | Inspiração |
+| asbplayer | https://github.com/asbplayer/asbplayer | GP | W04 | Inspiração (mineração em mídia) |
+| GameSentenceMiner | https://github.com/bpwhelan/GameSentenceMiner | GP | W04 | Pesquisa |
+| topic:sentence-mining | https://github.com/topics/sentence-mining | GM | W04 | Prospecção |
+| topic:immersion-learning | https://github.com/topics/immersion-learning | GM | W04 | Prospecção |
+| FreeLingo, Tlum, Psittacus, OpenMAIC | buscar | GK | W06, W04 | Pesquisa (tutores IA, sala multiagente) |
+| COSYworld | https://github.com/cosylanguages/COSYworld | GP | W06 | Inspiração (mundo, personagens, missões) |
+| Influent | https://store.steampowered.com/app/274980/Influent/ | GP | W07 | Inspiração pedagógica (exploração de objetos) |
+| Noun Town | https://www.noun.town/ | GP | W06, W07 | Inspiração pedagógica |
+| Lingotown, Xenolexia RPG, Nihongo Quest, Phrasing, Murmur Falls, Lector, MiningCat | buscar e confirmar | GP | W06 | Prospecção |
+| Spatial Lingo (Meta) | buscar | GK | W07 | Inspiração (rotular objetos do ambiente); câmera = capacidade a verificar |
+| inkjs | https://github.com/inkle/inkjs | GP | W06 | Comparar com motor próprio |
+| H5P Branching Scenario | https://github.com/h5p/h5p-branching-scenario | GP | W06 | Inspiração de formato de autoria |
+| Twine | https://twinery.org/ | GP | W06 | Inspiração |
+| XState | https://github.com/statelyai/xstate | GP | W06 | Comparar (máquina de estados) |
+| Phaser, RPG-JS | https://github.com/phaserjs/phaser, https://github.com/RSamaium/RPG-JS | GP | W06, W08 | Provável rejeição (peso no single-file); registrar |
+| image-occlusion-enhanced | https://github.com/glutanimate/image-occlusion-enhanced | GK | W07 | Adaptação |
+| image-occlusion-in-browser | https://github.com/krmanik/image-occlusion-in-browser | GK | W07 | Adaptação |
+| Segment Anything e grounding visual | buscar | GP | W07 | Pesquisa (fora do runtime) |
+| pyBKT | https://github.com/CAHLR/pyBKT | GP | W09 | Reimplementação mínima em TS |
+| pyKT | https://github.com/pykt-team/pykt-toolkit | GP | W09 | Pesquisa |
+| ASSISTments, EdNet | buscar | GP | W09 | Datasets para testar algoritmos |
+| Tatoeba | https://tatoeba.org/en/downloads | GP | W10 | Dados (licença por frase/áudio) |
+| OPUS | https://opus.nlpl.eu/ | GP | W10 | Dados (confirmar endereço) |
+| Kaikki / Wiktextract | https://kaikki.org/dictionary/, https://github.com/tatuylonen/wiktextract | GP | W10, W03 | Dados (lemas, flexões, IPA) |
+| Universal Dependencies | https://universaldependencies.org/ | GP | W10 | Dados (morfologia, construções) |
+| UniversalCEFR data directory | https://github.com/UniversalCEFR/universalcefr-data-directory | GP | W13, W10 | Dados (calibração CEFR) |
+| Mozilla Common Voice | https://common-voice.github.io/common-voice-docs/en/datasets/ | GP | W10, W11 | Dados (vozes diversas) |
+| FLEURS, UniMorph, OMW, CEFR-J, SUBTLEX, Leipzig, Wikidata, Commons, Gutenberg, LibriVox | buscar | GP | W10 | Prospecção |
+
+## Lacunas que nenhum dos LLMs viu (achados desta consolidação)
+
+1. **O app não guarda log de revisões.** Os três falam em otimizador e knowledge tracing, mas nenhum percebeu que o dado não existe. Cada dia sem log é dado perdido. Por isso W01 é a primeira onda.
+2. **Limites reais do Artifact.** A página não tem rede, então Whisper, FFmpeg, spaCy, Edge TTS, servidor MCP e downloads de datasets em runtime não cabem. As alternativas que cabem estão em D-01, D-05 e D-06.
+3. **O "MCP" já existe de outra forma.** Sessões do Claude leem e escrevem o banco do Artifact pela ferramenta ArtifactData (já usado na busca diária de textos). W12 formaliza isso em vez de construir servidor.
+4. **Sem harness de testes.** Todos exigem testes no DoD; o repo não tem nenhum. W01 instala o vitest e o script `check`.
+5. **Tamanho do bundle.** Tudo vai num HTML único (limite 16 MB). Dados linguísticos precisam ser compactos e por idioma (W10 decide o formato).
+6. **Escala de 25 idiomas.** Qualquer dado ou cena precisa de um plano para idiomas sem `Intl.Segmenter` bom ou com escrita não latina (zh, ja, th, ar, he, ko). Cada workstream testa pelo menos de, ja e ar.
