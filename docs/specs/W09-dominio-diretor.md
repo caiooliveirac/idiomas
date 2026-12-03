@@ -180,6 +180,22 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 
 Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; (2) BKT+esquecimento e logitdec empatam em AUC; logitdec calibra melhor; (3) PFA sem intercepto por item é fraco. **Escolha:** BKT com esquecimento por nível de evidência para o rótulo (interpretável: "probabilidade de saber") e `logitdec` como estimador de apoio para a incerteza e para o diretor ordenar itens; os dois são O(1) por evento. Os números são de matemática escolar, não de idiomas: servem para escolher a família de modelo, não os parâmetros finais.
 
+**Avaliação offline em EdNet KT1** (2026-12-03, rodada no Mac; `docs/specs/W09/ednet-prep.py` + o mesmo `eval-kt.py`). Um shard do espelho `mgor/EDNet` no Hugging Face (o link oficial do Google Drive estourou a cota), amostra de 2.988 alunos, 450.614 respostas, 142 habilidades (1ª tag da questão), 66% de acerto, 70.424 sequências aluno×habilidade, mesmo split e grade:
+
+| Modelo | Log loss | RMSE | AUC |
+|---|---|---|---|
+| constante (média do teste) | 0,653 | | 0,5 |
+| BKT padrão | 0,728 | 0,502 | 0,596 |
+| BKT ajustado (.6, .05, .3, .2) | 0,653 | 0,479 | 0,597 |
+| BKT + esquecimento ajustado (.6, .3, .3, .2, forget .05) | 0,645 | 0,476 | 0,600 |
+| Elo (α .4, β .05, θ₀ .5) | 0,639 | 0,473 | 0,599 |
+| PFA só contagens | 0,735 | 0,489 | 0,593 |
+| **logitdec ajustado** (β₀ .5, γ .3, d .9) | **0,639** | **0,473** | **0,609** |
+| parâmetros do app (ASSISTments): BKT+esquecimento | 0,686 | 0,490 | 0,597 |
+| parâmetros do app (ASSISTments): logitdec | 0,649 | 0,476 | 0,605 |
+
+Conclusões: (1) no EdNet (TOEIC, muitas questões por tag e dificuldade por item forte) nenhum modelo só por habilidade passa muito da constante: AUC ~0,60, contra 0,83 no ASSISTments; quem manda é a dificuldade do item, que estes modelos não têm. (2) Os parâmetros de BKT do app, tirados do ASSISTments, **descalibram** fora dele (pior que a constante); os do logitdec transferem quase sem perda. (3) Para o app, isso reforça o logitdec como estimador de apoio robusto e pede, quando houver revisões reais suficientes, reajustar os parâmetros do BKT nos dados do próprio Caio em vez de confiar nos do ASSISTments. Nada muda no código agora.
+
 ## 9. Ciclos de crítica
 ### Ciclo 1 (2026-12-03, fatias 1, 2 e 3a)
 **Contra o pyBKT.** Forward idêntico ao `predict_onestep` (9 sequências, 5 casas decimais). Chute/deslize por nível = `multigs`. Diferença assumida: esquecimento por **dia** (não por passo), porque um aluno real fica dias sem ver o item; o pyBKT conta passos. Parâmetros fixos, não ajustados por EM (um aluno só); o script offline fica para recalibrar com o log.

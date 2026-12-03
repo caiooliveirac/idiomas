@@ -169,7 +169,7 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 | [x] | Segment Anything | GP | README | fora do runtime | limite do Artifact |
 | [x] | pyBKT, pyKT, LKT | GP | código | W09 BKT e avaliação offline |  |
 | [x] | ASSISTments 2009 | GP | dados baixados | W09 avaliação offline |  |
-| [ ] | EdNet | GP | não baixado | — | não feito (sem bloqueio) |
+| [x] | EdNet | GP | KT1 (1 shard, 450 mil respostas) baixado no Mac pelo espelho do Hugging Face | W09 avaliação offline (seção 8): AUC ~0,60; parâmetros de BKT do ASSISTments não transferem, logitdec sim | |
 | [x] | Armin | MT | código (ansanabria/armin; W12 diz "não localizado", W09 cita: corrigir) | W09 grafo |  |
 | [x] | Math Academy, Make It Stick | MT | site e livro | W09 intercalação | sem código público |
 | [x] | Etude, Anki IO, AnKing, Nutation, MemoCard | MT | código/doc | W02, W05, W07 |  |
