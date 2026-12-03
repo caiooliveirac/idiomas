@@ -107,6 +107,11 @@ describe('combos de sinergia', () => {
     expect(recoveredIn(hint, days)).toEqual([])
     const drill = [ev({ kind: 'drill', item: 'd1', result: 'fail' }, T0 - DAY), ev({ kind: 'drill', item: 'd1', result: 'ok' }, T0)]
     expect(recoveredIn(drill, days)).toEqual(['d1'])
+    const self = [
+      ev({ kind: 'shadowing', modality: 'speak', item: 's1', result: 'fail', meta: { self: 1, asr: false } } as any, T0 - DAY),
+      ev({ kind: 'shadowing', modality: 'speak', item: 's1', result: 'ok', meta: { self: 4, asr: false } } as any, T0),
+    ]
+    expect(recoveredIn(self, days)).toEqual([])                               // autoavaliação não é evidência
   })
   it('memória longa conta revisões vencidas com ≥ 21 dias', () => {
     expect(longRecalls([rev('a', 3, T0, 25), rev('b', 3, T0, 20), rev('c', 1, T0, 30), rev('d', 3, T0, 30, 1)], days)).toBe(1)

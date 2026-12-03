@@ -12,6 +12,7 @@ import { tracks, type Best } from '../lib/game/tracks'
 import { hero } from '../lib/game/hero'
 import { bossView, weekLemmas, type BossRec } from '../lib/game/boss'
 import { totalH } from '../lib/input'
+import { BOSS_EVT } from './Boss'
 import {
   beast, combos, gearOf, focusOf, pickFocus, suggestFocus, recordKill, killsBy, BEASTS, type Focus, type Bestiary,
 } from '../lib/game/rpg'
@@ -30,7 +31,12 @@ export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: 
   const [best] = useDoc<Best>(`l-${code}/game/best`)
   const [focusRec, setFocusRec] = useDoc<Focus>(`l-${code}/game/focus`)
   const [bestiary, setBestiary] = useDoc<Bestiary>(`l-${code}/game/bestiary`)
-  const [bossRec] = useDoc<BossRec>(`l-${code}/game/boss-${week}`)
+  const [bossRec, setBossRec] = useDoc<BossRec>(`l-${code}/game/boss-${week}`)
+  useEffect(() => {
+    const f = (e: Event) => { const r = (e as CustomEvent<BossRec>).detail; if (r && r.lang === code && r.week === week) setBossRec(r) }
+    window.addEventListener(BOSS_EVT, f)
+    return () => window.removeEventListener(BOSS_EVT, f)
+  }, [code, week])
   const ready = d && best !== undefined && focusRec !== undefined && bestiary !== undefined && bossRec !== undefined
   const now = Date.now()
 

@@ -17,7 +17,7 @@
 // Rejeitado do mentor: Base Lv por XP (I-114), Job Lv, liga com rivais fictícios. Puro.
 
 import type { LearningEvent } from '../events'
-import { dayOf, TRACKS, TRACK_PT, type Track } from './economy'
+import { dayOf, xpFor, TRACKS, TRACK_PT, type Track } from './economy'
 import { weekDays, weekStart } from './week'
 import type { Attr } from './hero'
 import { seedOf } from './quests'
@@ -143,8 +143,11 @@ export type ComboId = 'triade' | 'ciclo' | 'ponte' | 'longa' | 'chefe'
 export interface Combo { id: ComboId; title: string; desc: string; have: number; need: number; done: boolean; locked?: string; go: string; next: string }
 
 const cleanReview = (e: LearningEvent) => e.kind === 'review' && !!e.grade && e.grade >= 2 && !(e.hints && e.hints > 0)
-const failOf = (e: LearningEvent) => (e.kind === 'review' ? e.grade === 1 : e.result === 'fail')
-const okOf = (e: LearningEvent) => (e.kind === 'review' ? cleanReview(e) : e.result === 'ok' && !(e.hints && e.hints > 0))
+/** Autoavaliação (ex.: shadowing com `self` sem reconhecimento de voz) não é evidência, nem de erro nem de acerto. */
+const selfRated = (e: LearningEvent) => !!e.meta && 'self' in e.meta && e.meta.asr !== true
+const failOf = (e: LearningEvent) => (e.kind === 'review' ? e.grade === 1 : e.result === 'fail' && !selfRated(e))
+/** Acerto fora de card: só o que a economia aceita como evidência (xpFor > 0), sem pista. */
+const okOf = (e: LearningEvent) => (e.kind === 'review' ? cleanReview(e) : e.result === 'ok' && !(e.hints && e.hints > 0) && xpFor(e) > 0)
 
 /**
  * Erros recuperados na semana: o mesmo item, errado antes, acertado de primeira e sem pista em OUTRO dia (não vale
