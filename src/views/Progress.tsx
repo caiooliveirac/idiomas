@@ -13,6 +13,7 @@ import { AgendaPanel } from './Agenda'
 import { applyAgenda } from '../lib/schedule/live'
 import EventLogPanel from './EventLog'
 import ExportData from './ExportData'
+import { Competence } from './Lab'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -97,6 +98,7 @@ export default function Progress() {
         </Panel>
         <InputHours code={code} />
         <EventLogPanel code={code} />
+        <Competence code={code} />
         <Panel title="Lacunas: onde estão os erros">
           {G.length ? <>
             <div className="flex flex-col gap-2">{G.map(([k, v]) => <div key={k} className="grid grid-cols-[10em_minmax(0,1fr)_2.5em] max-[600px]:grid-cols-[7.5em_minmax(0,1fr)_2em] gap-2.5 items-center text-sm"><span>{k}</span><span className="h-3.5 bg-c0 rounded overflow-hidden"><b className="block h-full bg-red" style={{ width: `${v / mx * 100}%` }} /></span><span className="num text-right">{v}</span></div>)}</div>

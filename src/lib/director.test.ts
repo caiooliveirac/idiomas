@@ -90,3 +90,12 @@ describe('adendo Meta', () => {
     expect(get(p, 'contraste')!.why).toMatch(/base/)
   })
 })
+
+describe('revisão do Codex (PR #20/#36)', () => {
+  it('bloco de contraste fica feito quando o remédio foi feito hoje', () => {
+    const misc = [{ id: 'g', title: 'x', n14: 4, remedy: 'produzir' as const }]
+    expect(get(plan(base({ misc })), 'contraste')!.done).toBe(false)
+    expect(get(plan(base({ misc, done: { produzir: true } })), 'contraste')!.done).toBe(true)
+    expect(get(plan(base({ misc: [{ ...misc[0], remedy: 'pontes' }], done: { contraste: true } })), 'contraste')!.done).toBe(true)
+  })
+})

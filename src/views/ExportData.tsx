@@ -10,8 +10,9 @@ import { Panel } from '../ui'
 
 const C: any = (globalThis as any).claude
 // Coleções que não ficam em memória mas fazem parte dos dados (biblioteca, caixa de entrada, eventos do W01, cenários do W06).
-const EXTRA = ['library', 'library-req', 'inbox', 'events', 'scn/runs', 'scn/chars', 'scn/drafts']
-const EXTRA_DOCS = ['agent/summary', 'scn/active', 'meta/episode', 'meta/studio', 'meta/current']
+// `meta` inteiro cobre léxico, estudo, episódio, fala (meta/speech) e pontes (meta/bridge-*); `clips` guarda o áudio minerado.
+const EXTRA = ['library', 'library-req', 'inbox', 'events', 'scn/runs', 'scn/chars', 'scn/drafts', 'meta', 'clips']
+const EXTRA_DOCS = ['agent/summary', 'scn/active']
 
 async function save(filename: string, data: string, type: string) {
   try {
@@ -27,11 +28,12 @@ async function save(filename: string, data: string, type: string) {
 export default function ExportData() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const used = LANGS.filter(l => app.global.langs[l.code]?.status !== 'later' || app.data[l.code]?.cards.length).map(l => l.code)
-
   async function run(kind: 'json' | 'csv') {
     setBusy(true); setMsg('Juntando os dados…')
     try {
+      // Um idioma entra se está em uso ou se já tem perfil salvo (mesmo que hoje esteja em "depois" e não carregado).
+      const saved = await Promise.all(LANGS.map(l => app.data[l.code]?.loaded ? true : db.get(`l-${l.code}`).then(x => !!x).catch(() => false)))
+      const used = LANGS.filter((l, i) => app.global.langs[l.code]?.status !== 'later' || saved[i]).map(l => l.code)
       await Promise.all(used.map(loadLang))
       const byLang: Record<string, Card[]> = Object.fromEntries(used.map(c => [c, app.data[c]?.cards || []]))
       if (kind === 'csv') {

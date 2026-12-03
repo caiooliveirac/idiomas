@@ -1,5 +1,7 @@
 import { byCode, isBeginner, nonLatin, type Level } from './languages'
 import { bridges, knownLine } from './polyglot'
+import type { MissionDef, MissionRun } from './scenario/types'
+import { openObjectives, revealable, presentCast } from './scenario/engine'
 
 export const LEARNER = 'a Brazilian physician (native Portuguese, German B2, good English) who builds digital-health startups and programs with AI'
 
@@ -59,7 +61,7 @@ ${knownLine(lang)}${others.length ? ` Also currently studying: ${others.join(', 
 ${speech ? 'The text was dictated (speech-to-text): ignore punctuation/capitalization problems, focus on grammar and word choice.' : ''}
 Learner text:
 """${text.slice(0, 6000)}"""
-Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","src":"ISO code of the source language if the error is interference, else empty","hint":"very short explanation in Portuguese"}],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
+Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","src":"ISO code of the source language if the error is interference, else empty","hint":"very short explanation in Portuguese"}],"used":["categories from the same list that the learner used CORRECTLY at least once in this text (positive evidence; only when clearly attempted)"],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
 Max 4 chunks. List every real error, not style preferences.`
 }
 
@@ -131,20 +133,6 @@ export function vocabAssistPrompt(lang: string, words: string[], needPseudo: boo
   return `${needPseudo ? `Invent 15 pseudowords for a Yes/No vocabulary test (Meara's X_Lex) in ${L.pt} (code ${lang}): strings that look perfectly plausible in ${L.pt} (real characters/kana/syllable blocks combined the way real words are, typical length and structure of nouns, verbs and adjectives) but are NOT real words in any common dictionary. Double-check each one.
 ` : ''}Give a standard romanization (pinyin with tones / Hepburn romaji / Revised Romanization / standard transliteration) for each of these ${L.pt} words${needPseudo ? ' and for each pseudoword' : ''}: ${words.join(', ')}
 Return ONLY JSON {${needPseudo ? '"pseudo":["15 pseudowords"],' : ''}"translit":{"word":"romanization"}}`
-}
-
-/** Conversa com papel (role-play): o Claude é o interlocutor e faz recast implícito da sua última fala (Lyster e Ranta, 1997; hipótese da interação de Long). */
-export function rolePrompt(lang: string, level: Level, situation: string, history: { who: 'eu' | 'ele'; t: string }[]) {
-  const L = byCode(lang), beg = isBeginner(level)
-  const first = !history.length
-  return `You are role-playing in ${L.pt} (${lang}) with ${LEARNER}, level ${level}. Situation: ${situation}.
-${first ? 'Invent a concrete scenario (names, place, the problem) and open the conversation as the other person.' : 'Continue the conversation as the other person.'}
-Stay in role; speak naturally at the learner's level${beg ? ' (short, simple sentences, very frequent words)' : ' (natural spoken register, slightly above their level)'}; 1-3 sentences per turn; ask questions that push the learner to say more. Never lecture inside the role.
-${first ? '' : `Conversation so far:
-${history.map(h => (h.who === 'eu' ? 'LEARNER: ' : 'YOU: ') + h.t).join('\n')}
-`}
-Return ONLY JSON {${first ? '"scenario":{"title":"short title in Portuguese","you":"who the learner is, Portuguese","partner":"who you are, Portuguese","goal":"what the learner must achieve, Portuguese"},' : ''}"reply":"your next turn in ${L.pt}"${beg ? ',"reply_pt":"Portuguese translation"' : ''},"recast":"${first ? '' : "the learner's LAST turn minimally corrected, or empty string if it was correct"}","note":"${first ? '' : 'if recast is not empty: a 3-8 word Portuguese hint on what was wrong'}","hint":"one short suggestion in Portuguese of what the learner could say next","done":false}
-Set done true only when the learner has achieved the goal and the conversation has naturally ended.`
 }
 
 /** Pontes de intercompreensão (EuroCom, "sete peneiras": Klein e Stegmann, 2000; Meißner) + transferência seletiva em L3 (Rothman; Westergaard et al.).
@@ -265,4 +253,125 @@ export function explodePrompt(lang: string, level: Level, sentence: string, cont
 Sentence: "${sentence}"${context ? `\nSurrounding context (for meaning only): "${context.slice(0, 600)}"` : ''}
 Return ONLY JSON {"natural":"natural Portuguese translation that fits this context","literal":"close word-by-word Portuguese rendering"${nonLatin(L) ? ',"translit":"romanization of the whole sentence"' : ''},"chunks":[{"t":"consecutive chunk of the sentence, in order, covering the whole sentence","role":"one of: ${ROLES.join(', ')}","gloss":"Portuguese meaning of the chunk","note":"very short grammar note in Portuguese, or empty"}],"words":[{"w":"each word exactly as written in the sentence (skip punctuation and numbers)","lemma":"dictionary form (nouns with article/gender where the language has it; verbs in infinitive/dictionary form)","pos":"part of speech in Portuguese","pt":"Portuguese meaning HERE, 1-4 words","register":"only if marked: coloquial, formal, técnico, médico, gíria, regional; else empty"}],"grammar":[{"name":"structure name in ${L.pt} and Portuguese","why":"1-2 sentences in Portuguese on how it works here"}],"nuance":"what a native speaker hears that a translation misses: tone, politeness, implication, register, cultural note; 1-3 sentences in Portuguese","collocations":[{"t":"fixed combination taken from this sentence, in ${L.pt}","pt":"Portuguese","lemma":"its key lemma"}],"mnemonic":{"for":"the hardest word or chunk for this learner","hook":"a vivid, concrete memory hook in Portuguese (keyword method, sound-alike, image or link to Portuguese/German/English/medicine)"}}
 Rules: max 2 grammar items, max 4 collocations (only real ones that occur in the sentence), "words" lists every word of the sentence once (max 30). Concatenating chunks[].t must reproduce the sentence.`
+}
+
+// ---------- W13: nível CEFR e experimentos N-of-1 ----------
+const CEFR_SCALE = 'A1 (isolated phrases, top-1000 words), A2 (simple connected sentences on daily topics), B1 (straightforward texts on familiar topics, some subordinate clauses), B2 (detailed texts, abstract topics, varied syntax), C1 (long, complex, implicit meaning, idiomatic), C2 (any text, dense or literary)'
+
+/** Segunda opinião sobre o nível de um texto: o Claude avalia por dimensão (vocabulário, gramática, discurso), não por impressão única. */
+export function cefrRatePrompt(lang: string, text: string) {
+  const L = byCode(lang)
+  return `Rate the CEFR reading level of this ${L.pt} (code ${lang}) text for a learner. Scale: ${CEFR_SCALE}.
+Judge three dimensions separately (vocabulary frequency/abstractness, grammar/syntax complexity, discourse: cohesion, implicitness, text type) and then give an overall level. Use half steps with "+" only when clearly between two levels.
+Return ONLY JSON {"level":"A1|A2|B1|B2|C1|C2 (optionally with +)","vocab":"level","grammar":"level","discourse":"level","why":"one or two sentences in Portuguese naming the concrete features (words, structures) that set the level"}
+TEXT:
+${text.slice(0, 6000)}`
+}
+
+/** Itens equivalentes para um experimento N-of-1: palavras novas do mesmo nível, com frase-exemplo e lacuna. */
+export function expItemsPrompt(lang: string, level: Level, n: number, avoid: string[], candidates: string[]) {
+  const L = byCode(lang)
+  return `Build ${n} ${L.pt} (code ${lang}) vocabulary items for a within-learner memory experiment with ${LEARNER}, level ${level}.
+All items must be EQUIVALENT in difficulty: concrete or common words of about the same frequency band just above level ${level} (likely unknown, but useful), similar length, no cognates of Portuguese, English or Spanish (the learner would guess them), no proper nouns, no multi-word phrases unless the language writes them as one unit.
+${candidates.length ? `Prefer words from this list of words the learner marked as unknown while reading (skip cognates and very rare ones): ${candidates.slice(0, 80).join(', ')}.` : ''}
+Do not use: ${avoid.slice(-400).join(', ') || '(none)'}.
+For each: the dictionary form exactly as the learner should type it (nouns WITHOUT article; for Japanese and Chinese use the usual written form), a short Portuguese translation, and one natural example sentence at level ${level} in which the word appears exactly once, written with the word replaced by "___".${nonLatin(L) ? ' Add the romanization of the word.' : ''}
+Return ONLY JSON {"items":[{"w":"word","pt":"Portuguese","ex":"sentence with ___","exPt":"Portuguese translation of the sentence"${nonLatin(L) ? ',"tr":"romanization"' : ''}}]}`
+}
+
+/** Sonda de leitura ou escuta: um texto curto por nível, com perguntas de compreensão objetivas. */
+export function probePrompt(lang: string, levels: string[], skill: 'leitura' | 'escuta') {
+  const L = byCode(lang)
+  return `Create a short ${skill === 'escuta' ? 'LISTENING (the text will be read aloud by TTS, so write it as natural speech: a monologue or short dialogue)' : 'READING'} placement probe in ${L.pt} (code ${lang}) for ${LEARNER}.
+For EACH of these CEFR levels: ${levels.join(', ')}, write one text calibrated to exactly that level (scale: ${CEFR_SCALE}). Length: A1 40 words, A2 70, B1 110, B2 150, C1 180 (for ja/zh count characters sensibly). Topics: everyday life, health, travel or technology, different per level.
+For each text, 3 multiple-choice comprehension questions with 4 options and exactly one correct answer, testing gist, a detail and an inference. Questions and options in ${'Portuguese for A1-A2 texts, in the target language from B1 up'}. Wrong options must be plausible.
+Return ONLY JSON {"texts":[{"level":"A2","title":"...","text":"...","qs":[{"q":"...","opts":["...","...","...","..."],"a":index_of_correct_0_to_3}]}]}`
+}
+
+/** Avaliação de produção escrita ou falada por descritores do CEFR (alcance, correção, coerência, interação). */
+export function productionRatePrompt(lang: string, task: string, text: string, speech: boolean) {
+  const L = byCode(lang)
+  return `You are a certified ${L.exam} rater. Rate this ${speech ? 'spoken (transcribed by speech-to-text: ignore punctuation and capitalization)' : 'written'} ${L.pt} (code ${lang}) production by ${LEARNER} against the CEFR descriptors for range, accuracy, coherence and task fulfilment. Scale: ${CEFR_SCALE}.
+Task: ${task}
+Return ONLY JSON {"level":"A1|A2|B1|B2|C1|C2 (optionally with +)","range":"level","accuracy":"level","coherence":"level","why":"two sentences in Portuguese with concrete evidence from the text","next":"one Portuguese sentence: what would move it to the next level"}
+PRODUCTION:
+${text.slice(0, 5000)}`
+}
+
+// ---------- Missões (W06): o Claude interpreta e narra; o motor (src/lib/scenario) decide o estado ----------
+
+/** Versão dos prompts de missão; vai para cada sessão (D-34). Suba quando mudar o que conta como objetivo. */
+export const MISSION_PROMPT_V = 1
+
+export interface MissionCharCtx { char: string; role: string; name?: string; traits?: string; rapport?: number; memories?: string[]; lastSeen?: string }
+
+const levelStyle = (lv: Level) => isBeginner(lv)
+  ? 'Speak simply: short sentences, the most frequent words, one idea per sentence, repeat key words. Add a Portuguese translation of every line you say.'
+  : 'Speak naturally for the setting (natural spoken register, idioms where a native would use them), slightly above the learner\'s level.'
+
+function charLines(cs: MissionCharCtx[]) {
+  return cs.map(c => `- ${c.char}: ${c.name || '(new: invent a name typical of the culture)'}, ${c.role}${c.traits ? `; traits: ${c.traits}` : ''}${c.rapport ? `; relationship with the learner: ${c.rapport > 0 ? '+' : ''}${c.rapport} on -3..3` : ''}${c.memories?.length ? `\n  This character remembers from earlier meetings (${c.lastSeen || 'before'}), use it naturally if it fits, e.g. greet them as someone you know:\n  ${c.memories.map(m => '• ' + m).join('\n  ')}` : ''}`).join('\n')
+}
+
+/** Abertura: nomes e mundo oculto coerentes com a cultura do idioma, primeira fala. */
+export function missionOpenPrompt(lang: string, level: Level, m: MissionDef, cs: MissionCharCtx[], targets: string[]) {
+  const L = byCode(lang), beg = isBeginner(level)
+  return `You are the narrator and the characters of a communicative role-play mission in ${L.pt} (${L.native}, code ${lang}) for ${LEARNER}, level ${level}. The software controls the game state; you write the world and the lines.
+Mission: ${m.title} (${m.pt}). Setting: ${m.setting}. The learner plays: ${m.learnerRole}.
+Characters (keep known names exactly):
+${charLines(cs)}
+1. For every NEW character, invent a name typical of a ${L.pt}-speaking country and 2-4 Portuguese words of personality.
+2. Invent the hidden world facts below, concrete, coherent with each other and with local customs (currency, institutions, names, places). Write each value in ${L.pt}${nonLatin(L) ? ' (native script)' : ''}, short (max 15 words):
+${m.slots.map(s => `- ${s.id}: ${s.en}`).join('\n')}
+3. Open the scene as ${presentCast(m, { phase: m.phases[0].id } as MissionRun)[0]}: 1-3 sentences in ${L.pt} that greet the learner and leave room for them to act. Do not reveal any hidden fact yet.
+The learner will practise these functions; do not mention them: ${targets.join('; ') || '(none)'}.
+${levelStyle(level)}
+Return ONLY JSON {"names":{${cs.map(c => `"${c.char}":"name"`).join(',')}},"traits":{"<char>":"Portuguese personality words, only for new characters"},"world":{${m.slots.map(s => `"${s.id}":"value"`).join(',')}},"scene":"one Portuguese sentence describing where the learner is","opening":{"speaker":"${m.cast[0].char}","reply":"first line in ${L.pt}"${beg ? ',"reply_pt":"Portuguese"' : ''}},"hint":"one short Portuguese suggestion of how the learner could start"}`
+}
+
+/** Turno: o Claude responde em papel e PROPÕE o que mudou; o motor só aceita o que conseguir verificar. */
+export function missionTurnPrompt(lang: string, level: Level, m: MissionDef, run: MissionRun, cs: MissionCharCtx[], targets: { id: string; en: string }[], learner: string) {
+  const L = byCode(lang), beg = isBeginner(level)
+  const phase = m.phases.find(p => p.id === run.phase)!, here = presentCast(m, run)
+  const open = openObjectives(m, run), can = new Set([...run.revealed, ...revealable(m, run).map(s => s.id)])
+  const elicitBy = (slot: string) => m.objectives.find(o => o.slot === slot)
+  const hist = run.transcript.slice(-14).map(t => (t.who === 'eu' ? 'LEARNER' : (run.names[t.who] || t.who)) + ': ' + t.t).join('\n')
+  return `You are playing a communicative role-play mission in ${L.pt} (${lang}) with ${LEARNER}, level ${level}. The software owns the game state: you only PROPOSE changes, with evidence; invented evidence is rejected.
+Mission: ${m.title}. Setting: ${m.setting}. Scene: ${run.scene || ''}. The learner plays: ${m.learnerRole}.
+Present now (only they may speak): ${here.join(', ')}.
+${charLines(cs.filter(c => here.includes(c.char)))}
+Current phase: ${phase.pt}. Open objectives the learner may achieve now (id: what counts):
+${open.map(o => `- ${o.id}: ${o.en}${o.mustMention ? ' (must name the right ' + o.mustMention + ')' : ''}`).join('\n') || '- (none)'}
+Already achieved: ${Object.keys(run.done).join(', ') || '(none)'}.
+Hidden world facts (stay consistent with them):
+${m.slots.map(s => `- ${s.id} = "${run.world[s.id]}": ${can.has(s.id) ? 'you may say it' : `SECRET for now. Reveal it only when the learner achieves "${elicitBy(s.id)?.id || s.revealAfter}"; if asked earlier, deflect naturally in role`}`).join('\n')}
+${m.vars.length ? `State values (propose a change of -1, 0 or +1 each turn, only if the learner's turn clearly justifies it): ${m.vars.map(v => `${v.id}=${run.vars[v.id]} (${v.en}, range ${v.min}-${v.max})`).join('; ')}.` : ''}
+Director's request: create natural opportunities (at most one every two turns, never forced, never named) for the learner to use: ${targets.map(t => `${t.id} = ${t.en}`).join('; ') || '(none)'}.
+Conversation so far:
+${hist || '(start)'}
+LEARNER (new turn): ${learner}
+
+Rules:
+- Stay in role, 1-3 sentences, react to what the learner actually said; ask a question that moves the mission forward when it stalls. Never lecture or correct inside the role. ${levelStyle(level)}
+- If the learner's new turn achieves an open objective, claim it with "quote" = an exact substring copied character by character from the LEARNER's new turn (not from earlier turns, not paraphrased). When you claim an objective that reveals a fact, give that fact in your reply.
+${run.feedback === 'prompt' ? `- "recast": the learner's new turn minimally corrected, or "" if correct (kept hidden until the end). "note": if there is an error, a CLUE in Portuguese that lets the learner self-correct WITHOUT giving the correct form (e.g. "o verbo vai para o fim", "qual caso pede 'mit'?"), max 10 words.` : `- "recast": the learner's new turn minimally corrected (keep their meaning), or "" if correct. "note": if recast is not empty, 3-8 Portuguese words on what was wrong.`}
+- "options": 2-3 different things the learner could say next in ${L.pt} at level ${level} (one clearly best for the mission, one acceptable, one plausible but weaker); they are shown only if the learner gets stuck.
+- "targets_used": only if the learner actually used one of the director's functions, with the exact quote.
+- "memory": 0-2 short Portuguese facts this character would remember about the learner as a person or about what happened (never language errors).
+- "rapport": -1, 0 or 1 for how the learner's turn affects the speaking character.
+- "end": true only if the conversation has naturally finished.
+Return ONLY JSON {"speaker":"${here[0]}","reply":"your line in ${L.pt}"${beg ? ',"reply_pt":"Portuguese"' : ''},"claims":[{"objective":"id","quote":"exact substring"}],"reveal":["fact ids you stated"],"vars":{${m.vars.map(v => `"${v.id}":0`).join(',')}},"rapport":0,"targets_used":[{"target":"id","quote":"exact substring"}],"recast":"","note":"","memory":[{"text":"Portuguese","importance":1}],"hint":"one short Portuguese suggestion of what to say next, without the words","options":["…","…"],"end":false}`
+}
+
+/** Avaliador pós-sessão (GM): erros gramaticais e pragmáticos, versões melhores e cards. O resumo de objetivos vem do código. */
+export function missionDebriefPrompt(lang: string, level: Level, m: MissionDef, run: MissionRun) {
+  const L = byCode(lang)
+  const lines = run.transcript.map(t => (t.who === 'eu' ? 'LEARNER: ' : (run.names[t.who] || t.who) + ': ') + t.t).join('\n').slice(-9000)
+  return `You are a ${L.pt} (${lang}) teacher debriefing ${LEARNER}, level ${level}, after a role-play mission: ${m.title} (${m.learnerRole}; ${m.setting}). Ending: ${run.ending}.
+${knownLine(lang)} If an error comes from another language, use category "Interferência de outra língua" and set "src" to its ISO code.
+Learner turns may come from speech-to-text: ignore punctuation and capitalisation.
+Transcript:
+${lines}
+Return ONLY JSON {"errors":[{"orig":"wrong fragment from a LEARNER turn","fix":"corrected","cat":"one of: ${ERROR_CATS.join(', ')}","src":"","hint":"short Portuguese explanation"}],"pragmatics":[{"orig":"learner's words","better":"what a native would say in this situation","why":"Portuguese: register, politeness, directness, cultural expectation"}],"lines":[{"orig":"one important learner turn","natural":"how a native in this role would say it"}],"cards":[{"lemma":"word or chunk the learner needed or misused","front":"natural sentence from this situation with the form in **double asterisks**"${nonLatin(L) ? ',"translit":"romanization"' : ''},"gloss":"short explanation in ${isBeginner(level) ? 'Portuguese' : 'simple ' + L.pt}","pt":"Portuguese","why":"3-8 Portuguese words"}],"praise":"one specific thing done well, Portuguese","focus":"one concrete priority for next time, Portuguese","cefr":"estimated level of the learner's turns"}
+Every real error, max 10; pragmatics max 4; lines max 3; ${run.maxTurns && run.maxTurns <= 8 ? 'cards: exactly 2, each a whole useful SENTENCE from this situation (the lemma is the sentence chunk)' : 'cards 4-8'}.`
 }

@@ -27,6 +27,7 @@ export function validateMission(m: MissionDef): string[] {
   m.objectives.forEach(o => {
     ;(o.requires || []).forEach(r => { if (!O.has(r)) errs.push(`objetivo ${o.id}: pré-requisito inexistente ${r}`) })
     if (o.slot && !S.has(o.slot)) errs.push(`objetivo ${o.id}: slot inexistente ${o.slot}`)
+    if (o.exclusiveFrom && !S.has(o.exclusiveFrom)) errs.push(`objetivo ${o.id}: slot inexistente ${o.exclusiveFrom}`)
     if (o.mustMention && !S.has(o.mustMention)) errs.push(`objetivo ${o.id}: slot inexistente ${o.mustMention}`)
   })
   m.slots.forEach(s => { if (s.revealAfter && !O.has(s.revealAfter)) errs.push(`slot ${s.id}: objetivo inexistente ${s.revealAfter}`) })

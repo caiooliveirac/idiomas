@@ -23,7 +23,7 @@ export const detetive: MissionDef = {
     { id: 'q_detalhe', pt: 'Descobrir algo fora do comum', en: 'asks whether anything unusual happened', kind: 'elicit', slot: 'detalhe', requires: ['q_quem'] },
     { id: 'q_alibi', pt: 'Confrontar um álibi', en: 'asks about where a specific suspect was / checks an alibi', kind: 'elicit', slot: 'alibi', requires: ['q_detalhe'] },
     { id: 'reconstruir', pt: 'Reconstruir a noite em voz alta', en: 'summarises the sequence of events in their own words', kind: 'convey', requires: ['q_alibi', 'q_hora'] },
-    { id: 'acusar', pt: 'Acusar o culpado pelo nome', en: 'names the person they believe took the laptop', kind: 'decide', mustMention: 'culpado', requires: ['reconstruir'] },
+    { id: 'acusar', pt: 'Acusar o culpado pelo nome', en: 'names the person they believe took the laptop', kind: 'decide', mustMention: 'culpado', exclusiveFrom: 'suspeitos', requires: ['reconstruir'] },
   ],
   phases: [
     { id: 'entrada', pt: 'Entrada', objectives: ['acalmar'], exit: { all: ['acalmar'] }, next: 'interrogar' },

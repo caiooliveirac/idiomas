@@ -139,20 +139,22 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 - [x] Avaliação offline em ASSISTments 2009 (seção 8).
 - [x] Registrar bases e extras em FINDINGS.md com "Uso".
 - [x] Escrever esta spec e atualizar `docs/program-state.json`.
-- [ ] **Bloqueio:** W01 mergeado (eventos + vitest + `npm run check`). Conferir o schema real de `LearningEvent` e ajustar a tabela da seção 3.
+- [x] W01 mergeado; schema real de `LearningEvent` conferido (mapa final no cabeçalho de `src/lib/mastery/evidence.ts`).
 - [x] Fatia 1: `src/lib/mastery/{types,bkt}.ts` + testes de paridade com pyBKT (fixture `fixtures/bkt-pybkt.json`, gerada por `gen-pybkt.py` com pyBKT 1.4), monotonicidade, esquecimento e rótulos.
 - [x] Fatia 1: `index.ts` (build incremental e idempotente, implicação entre níveis, resumo, incertos) + testes.
-- [ ] Fatia 1b: `evidence.ts` (adaptador do W01) + gravar snapshot em `meta/mastery` — espera `src/lib/events.ts`.
+- [x] Fatia 1b: `evidence.ts` (adaptador do W01, 8 testes) + `useMastery` reconstrói do log e grava cache em `l-<lang>/meta/mastery`; gapEx anterior ao primeiro recast com categorias entra como legado.
 - [x] Fatia 1: teste sintético (`synthetic.test.ts`: AUC ≥ 0,75, calibração por decil ≤ 0,08, estado final AUC ≥ 0,9).
 - [x] Fatia 2: `director.ts` + 15 testes; `Today.tsx` usa o plano, mostra o porquê, etiqueta (prioridade/reforço/sondagem/leve) e seletor de objetivo (`prof.goal`).
 - [x] Fatia 3a: `misconceptions.ts` sobre `gapEx` e `interf` (confusão, supergeneralização, interferência, dependência de pista via snapshot) + 13 testes em de, ja e ar; remédio no diretor.
-- [ ] Fatia 3b: prompt do recast devolve `used` (evidência positiva de construção) e o recast grava evento — espera W01.
+- [x] Fatia 3b: prompt do recast devolve `used`; o evento `output_recast` grava `meta.cats` e `meta.used` (aditivo, sem mudar o schema, D-32).
 - [x] Fatia 4: painel de domínio em Progresso (`src/views/Mastery.tsx`): grafo de construções com rótulo por nó, tracejado neutro para sem evidência, misconceptions com exemplo e remédio.
 - [x] Grafo de pré-requisitos (`src/lib/mastery/prereq.ts`) em DAG com validação de ciclo que lista o caminho, desbloqueio por maestria ≥ 0,8 ou estabilidade ≥ 7 d, grafo de construções por idioma (acíclico nos 25, testado) e ordem das misconceptions pela base (`byPrereq`), usada pelo diretor.
 - [x] Ciclo de crítica 1 (contra pyBKT/LKT/Pelánek) registrado na seção 9.
 - [x] Ciclo de crítica 2 registrado na seção 9.
 - [x] Teste em de, ja e ar (lógica: testes com lemas e frases das três escritas; UI: capturas do Hoje e do painel em de e ja no desktop e ar no celular).
 - [x] Publicação do Artifact v12 com o diretor no Hoje.
+- [x] Sondagem ligada: o diretor recebe o número de itens incertos em recuperar/produzir do snapshot.
+- [x] Painel mostra palavras por nível de evidência e acerto na 1ª tentativa por origem do card.
 - [ ] Atualizar program-state, spec (feito, evidência, pendências, próxima ação) e memória do projeto.
 
 ## 8. Pesquisa: o que foi lido e o que se concluiu
@@ -221,11 +223,17 @@ Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; 
 - **Pendências:** fatias 1b, 3b e 4, grafo de pré-requisitos, ciclo 2, ligar sondagem (`uncertain`) quando houver snapshot.
 - **Próxima ação exata:** quando `src/lib/events.ts` existir no main, escrever `src/lib/mastery/evidence.ts` (mapa da §3) e gravar `l-<lang>/meta/mastery` a partir do log.
 
+### Revisão automática (Codex) dos PRs #20, #36 e #45, tratada em 2026-12-03
+- **Contraste nunca ficava feito** (real): agora o bloco fica feito quando a atividade-remédio foi feita hoje. Teste novo.
+- **Intercalação se perdia entre notas** (real): a tela de cards recalcula a fila a cada nota e mostra só a primeira; `queueFor` agora lembra os últimos 5 tópicos mostrados e `interleave` recebe esse histórico. Teste novo.
+- **Vizinhos ativados por acerto** (real): a recência vinha da última revisão; agora vem da última falha no log (`lastFailures`), e sem data conhecida o par fica "resolvendo". Teste novo.
+- **"logitdec perde a suavização"** (não é bug): o LKT original (`LKT/R/lkt-feature-computation.R`, `logitdec`) também decai o pseudocontador inicial (`c(1, v) * d^(w:0)`). Mantido igual à referência, que foi a que avaliamos em ASSISTments.
+
 ## Handoff (D-31)
 **Arquivos do W09:** `src/lib/mastery/{types,bkt,index,misconceptions,neighbors,prereq,session}.ts` e testes, `src/lib/mastery/fixtures/*`, `src/lib/director.ts` e teste, `src/views/Mastery.tsx`; aditivos em `src/views/Today.tsx` (diretor), `src/views/Progress.tsx` (painel), `src/state.tsx` (`prof.goal`, fila intercalada).
-**Testes:** `npm run check` → 164 passando (W09: bkt 20, synthetic 1, director 17, misconceptions 18, prereq 9, session 7). `npm run build` → `dist/artifact.html` 648 KB.
-**Não feito:** adaptador de eventos do W01 (`evidence.ts`), snapshot em `l-<lang>/meta/mastery`, `used` no recast, sondagem ligada ao snapshot, exibir acerto na 1ª tentativa, cota de 20 % de novos na fila (W02).
+**Testes:** `npm run check` → 164 passando (W09: bkt 20, synthetic 1, director 17, misconceptions 18, prereq 9, session 7, evidence 8); total no main 315. `npm run build` → `dist/artifact.html` 648 KB.
+**Não feito:** cota de 20 % de novos na fila (decisão do W02, dono da agenda); recalibrar parâmetros do BKT com dados reais (precisa de ~2.000 eventos); bloco de sondagem abre a aba Cards inteira, não uma fila só dos incertos.
 **A próxima sessão precisa saber:** sem o log, o domínio de construções vem só de erros (peso 0,5). Os parâmetros do BKT são fixos por nível; recalibrar com `docs/specs/W09/eval-kt.py` adaptado ao CSV do W01 quando houver ~2.000 eventos.
 **5 formas de falhar:** (1) evidência só negativa faz tudo parecer frágil; (2) o LLM classifica errado a categoria do erro e o grafo acusa a construção errada; (3) vizinhos formais em idiomas aglutinantes (fi, hu, tr) geram pares demais; (4) o diretor depende de `sec` por aba, e tempo com a aba aberta sem estudar infla a modalidade; (5) parâmetros de ASSISTments (matemática) não valem para idiomas.
 **3 pontos fracos e mitigação:** (a) sem acertos de construção → pedir `used` no recast (fatia 3b) e dar peso igual; (b) cansaço medido por sinais grosseiros → acrescentar tempo de resposta quando o W01 gravar `ms`; (c) grafo de construções é genérico por traços → deixar o Claude propor arestas por idioma via caixa de entrada do W12, validadas por `addEdge` (recusa ciclo).
-**Próximo passo exato:** quando `src/lib/events.ts` existir no main, criar `src/lib/mastery/evidence.ts` com o mapa da §3 e chamar `build()` sobre os eventos no carregamento do idioma, gravando `l-<lang>/meta/mastery`.
+**Próximo passo exato:** depois de ~4 semanas de uso, exportar os eventos (W01/W12), rodar `docs/specs/W09/eval-kt.py` adaptado sobre as revisões reais e ajustar `PARAMS` em `bkt.ts`; propor ao W02 usar `buildSession` (cota de novos com pré-requisito).

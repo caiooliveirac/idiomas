@@ -7,7 +7,7 @@ import { useAsk, Mic } from '../ui'
 import { TapText, Say } from './WordSheet'
 import { logEvent } from '../lib/events'
 
-interface RecastRes { recast: string; natural?: string; errors?: { orig: string; fix: string; cat: string; hint: string; src?: string }[]; praise?: string; comment?: string; chunks?: { t: string; pt: string }[]; cefr?: string }
+interface RecastRes { recast: string; natural?: string; errors?: { orig: string; fix: string; cat: string; hint: string; src?: string }[]; praise?: string; comment?: string; chunks?: { t: string; pt: string }[]; cefr?: string; used?: string[] }
 
 /** Caixa de produção com recast: texto ou fala, correção mínima, versão nativa, erros categorizados que alimentam as lacunas. */
 export default function RecastBox({ ctx, speech, initial = '', onChange, placeholder }: { ctx: string; speech?: boolean; initial?: string; onChange?: (t: string) => void; placeholder?: string }) {
@@ -34,7 +34,7 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
     })
     p.gapEx = p.gapEx.slice(0, 50); saveProf()
     day().outputs++; saveDay(); setRes(j);
-    logEvent({ kind: 'output_recast', modality: speech ? 'speak' : 'write', result: (j.errors || []).length ? 'partial' : 'ok', n: words, src: 'recast', meta: { errors: (j.errors || []).length } }, code)
+    logEvent({ kind: 'output_recast', modality: speech ? 'speak' : 'write', result: (j.errors || []).length ? 'partial' : 'ok', n: words, src: 'recast', meta: { errors: (j.errors || []).length, cats: [...new Set((j.errors || []).map(e => (ERROR_CATS.includes(e.cat) ? e.cat : 'Outro')))].join('|'), used: [...new Set((j.used || []).filter(c => ERROR_CATS.includes(c) && c !== 'Outro' && c !== 'Interferência de outra língua'))].join('|') } }, code)
     setMade(0); setRe(null); bump()
   }
 

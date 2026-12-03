@@ -246,6 +246,9 @@ Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificaca
 | Generative Agents, Park et al. 2023 (extra) | https://github.com/joonspk-research/generative_agents | `reverie/.../cognitive_modules/retrieve.py`: recuperação por recência (decaimento), importância e relevância, pesos `gw = [0.5, 3, 2]` | Adaptação: `memory.ts` `score()` com os mesmos pesos; relevância por tags da missão em vez de embeddings |
 | SillyTavern World Info (extra) | https://docs.sillytavern.app/usage/core-concepts/worldinfo/ | Entradas de lore injetadas só quando palavras-chave aparecem no contexto recente | Inspiração: só as lembranças relevantes vão ao prompt (top 5), não a memória inteira |
 | Task-based language teaching, Ellis 2003 / Long 2015 (extra) | Ellis, *Task-based Language Learning and Teaching* (OUP, 2003); Long, *Second Language Acquisition and Task-Based Language Teaching* (Wiley, 2015) | Tarefa = foco no sentido, lacuna de informação, resultado não linguístico | Critério de autoria: cada missão tem slots ocultos (lacuna de informação) e finais com resultado concreto |
+| LingoLooper (prospecção, adendo Meta) | https://apps.apple.com/app/id1670913076 | Fechado. Loja: 1.000+ avatares em mundo 3D, "loops" curtos (100+ missões), sugestões do que dizer na tela, feedback de vocabulário/gramática/estilo, história dos avatares desbloqueada como "descoberta" | Adotado: frases possíveis (só depois de 2 falas sem avanço, D-35). Ideia para depois: traços do personagem revelados como descoberta. Rejeitado: moedas e liga (D-03, D-35) |
+| AI LingoPlay (prospecção) | https://topai.tools/t/ai-lingoplay | Página de diretório: 30+ role-plays (pedir café) com feedback imediato; sem mecânica de estado | Nada novo além do que o motor já faz |
+| LingoQuest, Langtopia (prospecção) | buscados em 2026-12-03 | Não encontrei página do produto com mecânica descrita | Sem uso; refazer a busca se o Caio tiver o link |
 
 ## W11 · bases estudadas e referências extras (2026-12-03)
 
@@ -399,6 +402,19 @@ O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada
 | OpenTutor | https://github.com/zijinz456/OpenTutor | ver acima | Inspiração |
 | CardOverflow | https://github.com/CardOverflow/CardOverflow | O clone falhou (o GitHub pediu autenticação); não foi estudado no código. Registro só de pesquisa: sync com CouchDB/PouchDB | Rejeitado por ora (D-36: um usuário só, o `db` já sincroniza) |
 | Mochi (formato de exportação) | https://mochi.cards/docs/import-and-export/mochi-format-reference/ | `.mochi` é um zip com `data.json` ou `data.edn` e mídias; topo `:version 2`, `:decks`, `:cards`; cada card leva `:reviews` com `:date`, `:due`, `:interval` e `:remembered?` | Adaptação: o export do app tem `format` + `v` no topo e o estado do FSRS dentro de cada card |
+### W13 · bases estudadas no código (2026-12-03)
+| Base | URL | O que foi lido | Uso |
+|---|---|---|---|
+| UniversalCEFR data directory | https://github.com/UniversalCEFR/universalcefr-data-directory | Schema JSON (`lang`, `format`, `category`, `cefr_level`, `license`) e as 26 bases; dados no Hugging Face (bloqueado nesta sessão) | Pesquisa + dados: porta de entrada; ReadMe++ e DEplain vieram daqui |
+| ReadMe++ (extra) | https://github.com/tareknaous/readme | Planilhas por idioma (Sentence, Rating 1–6, Domain), splits | Dados: ajuste e teste do estimador em ar, en, fr, ru (CC BY-SA-NC, fora do repo) |
+| DEplain-web (extra) | https://github.com/rstodden/DEPlain | `manual/open/plain-text/test.csv`: pares simples × originais com `simple_level`/`complex_level` | Dados: validação do alemão; mostrou que comprimento de palavra não separa níveis no alemão |
+| OpenJLPT (extra) | https://github.com/evanclan/OpenJLPT | `data/json/grammar/n*.json` (exemplos por nível), `kanji/n*.json`, analisador por kanji | Reuso direto: lista de kanji por nível (7 KB, CC BY/CC BY-SA) + dados rotulados do japonês |
+| jReadability (extra) | https://github.com/joshdavham/jreadability | Fórmula de Lee e Hasebe: frase média + % kango/wago/verbos/partículas (precisa de MeCab) | Adaptação: frase + nível dos kanji, sem dicionário |
+| CEFR-J / olp-en-cefrj | https://github.com/openlanguageprofiles/olp-en-cefrj | CSVs de vocabulário (headword, pos, CEFR) e gramática (item, nível) | Inspiração: perfil lexical por nível; encaixe `rank` do estimador para a lista do W10 |
+| cefrpy (extra) | https://github.com/Maximax67/cefrpy | `CEFRAnalyzer`: nível por palavra e POS (só inglês) | Pesquisa: confirma que nível de palavra exige lista por idioma |
+| cefr-readability-classifier | https://github.com/happyadilh/cefr-readability-classifier | TF-IDF de caracteres + SVM; acurácia não reproduzida | Rejeição: modelo pesado e não verificável para o bundle |
+| Roediger e Karpicke 2006; Rowland 2014; Adesope et al. 2017; Cepeda et al. 2006; Kornell e Bjork 2008; Swain 1985/2005 | — | Achados e tamanhos de efeito | Base do protocolo E01 (`docs/experiments/E01-…`), com nível de evidência declarado |
+| Milton 2010; Milton e Alexiou 2009 | — | Tamanho de vocabulário (das 5.000 mais frequentes) por nível CEFR | Reuso direto: `vocabToLevel` |
 ## W10 · bases estudadas e referências extras (2026-12-03)
 
 Estudadas no formato e no código, não só no README (D-07). Detalhe por idioma em [docs/data/matriz.md](docs/data/matriz.md); tamanho e cobertura de cada pacote em [docs/data/packs.md](docs/data/packs.md).
