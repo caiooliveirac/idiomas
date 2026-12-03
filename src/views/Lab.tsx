@@ -26,8 +26,10 @@ const fmtLv = (x: number) => Number.isNaN(x) ? '–' : `${cefrName(x)} (${x.toFi
 
 // ---------- dados ----------
 export const listAssess = (code: string) => db.list<Assessment>(lp(code, 'cefr/assess')).then(a => a.sort((x, y) => x.t - y.t))
-function saveAssess(code: string, skill: Skill, method: Method, x: number, detail?: any): Assessment {
-  const t = Date.now(), a: Assessment = { id: 'a' + t.toString(36), date: today(), t, skill, method, x: +x.toFixed(2), studyMin: Math.round(studyMinutes(L(code).days)), detail }
+function saveAssess(code: string, skill: Skill, method: Method, x: number, detail?: any, at?: { t: number; date: string }): Assessment {
+  // id com sufixo aleatório: a autoavaliação grava várias habilidades no mesmo milissegundo
+  const t = at?.t ?? Date.now(), date = at?.date ?? today()
+  const a: Assessment = { id: 'a' + t.toString(36) + Math.random().toString(36).slice(2, 6), date, t, skill, method, x: +x.toFixed(2), studyMin: Math.round(studyMinutes(L(code).days, date)), detail }
   db.put(lp(code, 'cefr/assess/' + a.id), a); return a
 }
 export const listExps = (code: string) => db.list<Experiment>(lp(code, 'exp')).then(a => a.sort((x, y) => y.created - x.created))
@@ -178,7 +180,8 @@ function Assess() {
             <b>{SKILLS[s]}</b>
             <span className="text-sm max-[600px]:col-start-1">{a ? <><b className="num">{fmtLv(a.x)}</b> <span className="text-muted">· {METHODS[a.method]} · {a.date}</span></> : <span className="text-muted">sem medida</span>}{self && <span className="text-muted"> · você acha: {cefrName(self.x)}</span>}{due.includes(s) && <span className="tag ml-2" style={{ background: 'var(--y)', color: 'var(--yk)' }}>{a ? 'refazer' : 'fazer'}</span>}</span>
             <span className="max-[600px]:row-start-1 max-[600px]:col-start-2">{s === 'vocabulario'
-              ? (vt ? <button className="btn sm ghost" onClick={() => { saveAssess(code, 'vocabulario', 'simnao', vocabToLevel(vt.est), { est: vt.est, date: vt.date }); reload() }}>Registrar teste de {vt.date}</button> : <button className="btn sm ghost" onClick={() => go('treinar')}>Fazer teste</button>)
+              ? (vt ? (list.some(x => x.method === 'simnao' && x.detail?.date === vt.date) ? <button className="btn sm ghost" onClick={() => go('treinar')}>Novo teste</button>
+                : <button className="btn sm ghost" onClick={() => { saveAssess(code, 'vocabulario', 'simnao', vocabToLevel(vt.est), { est: vt.est, date: vt.date }, { t: new Date(vt.date + 'T12:00:00').getTime(), date: vt.date }); reload() }}>Registrar teste de {vt.date}</button>) : <button className="btn sm ghost" onClick={() => go('treinar')}>Fazer teste</button>)
               : <button className="btn sm" disabled={!caps.ai} onClick={() => setMode(s)}>Avaliar</button>}</span>
           </div>
         })}</div>
@@ -205,7 +208,7 @@ function GenCheck({ list }: { list: Assessment[] }) {
 type Step = { it: ExpItem; kind: 'view' | 'recall' | 'write' }
 function plan(e: Experiment): Step[] {
   const r = rng(e.seed + 1), shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
-  const its = e.items.filter(x => !x.done)
+  const its = [...e.items]   // plano fixo pela semente; o progresso fica em e.pos
   const second = (it: ExpItem): Step['kind'] => it.arm === 'restudy' ? 'view' : it.arm === 'output' ? 'write' : 'recall'
   return [
     ...shuffle(its.map(it => ({ it, kind: 'view' as const }))),
@@ -217,7 +220,7 @@ function plan(e: Experiment): Step[] {
 function Study({ e, onDone }: { e: Experiment; onDone: () => void }) {
   const code = e.lang, lang = byCode(code)
   const steps = useMemo(() => plan(e), [e.id])
-  const [i, setI] = useState(0)
+  const [i, setI] = useState(Math.min(e.pos || 0, Math.max(0, steps.length - 1)))
   const [ans, setAns] = useState('')
   const [fb, setFb] = useState<null | boolean>(null)
   const t0 = useRef(Date.now())
@@ -228,7 +231,7 @@ function Study({ e, onDone }: { e: Experiment; onDone: () => void }) {
     const last = !steps.slice(i + 1).some(x => x.it.id === s.it.id)
     if (last) s.it.done = true
     if (i + 1 >= steps.length) { e.studiedAt = Date.now(); saveExp(e); onDone(); return }
-    saveExp(e, 800); setI(i + 1)
+    e.pos = i + 1; saveExp(e, 800); setI(i + 1)
   }
   if (!s) return null
   const W = <b className="font-read text-[28px]" style={{ fontFamily: lang.font }} lang={code}>{s.it.w}</b>
@@ -283,7 +286,7 @@ function ExpCard({ e, onOpen }: { e: Experiment; onOpen: (m: 'study' | 'test' | 
       <p className="text-sm text-muted">{e.arms.map(a => ARMS[a].pt).join(' × ')} · {new Date(e.created).toLocaleDateString('pt-BR')}</p>
       <p className="text-sm">{!e.studiedAt ? `Estudo do dia 0: ${studied}/${e.items.length} itens.` : fin ? 'Terminado.' : due ? `Teste de ${due.delay} ${due.delay === 1 ? 'dia' : 'dias'} disponível agora.` : nx ? `Próximo teste: ${new Date(nx).toLocaleDateString('pt-BR')}.` : ''}</p>
       <div className="flex flex-wrap gap-2">
-        {!e.studiedAt && <button className="btn sm" onClick={() => onOpen('study')}>{studied ? 'Continuar estudo' : 'Estudar (10–15 min)'}</button>}
+        {!e.studiedAt && <button className="btn sm" onClick={() => onOpen('study')}>{studied || e.pos ? 'Continuar estudo' : 'Estudar (10–15 min)'}</button>}
         {due && <button className="btn sm y" onClick={() => onOpen('test')}>Fazer o teste</button>}
         {e.studiedAt && <button className="btn sm ghost" onClick={() => onOpen('view')}>Resultado</button>}
       </div>
