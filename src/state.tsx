@@ -93,6 +93,7 @@ export async function loadLang(code: string) {
     db.list<ListenRec>(lp(code, 'listen')), db.get<{ known: string[] }>(lp(code, 'meta/lexicon')), db.get<{ text: Reading; marked: string[] }>(lp(code, 'meta/current')),
     db.get<{ ep: Episode }>(lp(code, 'meta/episode')), db.get<{ s: StudioSess }>(lp(code, 'meta/studio')), db.get<{ e: Record<string, string> }>(lp(code, 'meta/lexstate')),
   ])
+  if (lxs) lexStateSeen.add(code)
   const d: LangData = {
     prof: { ...defaultProfile(code, lvl), ...(prof || {}) }, cards: cards || [], days: {}, texts: (texts || []).sort((a, b) => (a.id < b.id ? -1 : 1)),
     listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), ...fromDocs(lex, lxs), cur: cur?.text || null, marked: new Set(cur?.marked || []), ep: ep?.ep || null, studio: st?.s || null, loaded: true,
@@ -131,7 +132,8 @@ export const delCard = (id: string, code = app.global.current) => { const clip =
 export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
 /** Léxico com estados (W03): `meta/lexicon` continua igual; `meta/lexstate` guarda status manual, lema, glosa e registro. */
-export const saveLex = (code = app.global.current) => { const d = L(code), x = toDocs(d); db.put(lp(code, 'meta/lexicon'), x.known, 500); if (d.lx && Object.keys(d.lx).length) db.put(lp(code, 'meta/lexstate'), x.state, 500) }
+const lexStateSeen = new Set<string>()   // idiomas cujo lexstate já existe: gravar mesmo vazio, senão "Automático" na última entrada não persiste
+export const saveLex = (code = app.global.current) => { const d = L(code), x = toDocs(d); db.put(lp(code, 'meta/lexicon'), x.known, 500); if (lexStateSeen.has(code) || Object.keys(d.lx || {}).length) { lexStateSeen.add(code); db.put(lp(code, 'meta/lexstate'), x.state, 500) } }
 export const saveEp = (code = app.global.current) => { const d = L(code); if (d.ep) db.put(lp(code, 'meta/episode'), { ep: d.ep }, 1000); else db.del(lp(code, 'meta/episode')) }
 export const saveStudio = (code = app.global.current, delay = 1500) => { const d = L(code); if (d.studio) db.put(lp(code, 'meta/studio'), { s: d.studio }, delay); else db.del(lp(code, 'meta/studio')) }
 export const saveCur = (code = app.global.current) => { const d = L(code); if (d.cur) db.put(lp(code, 'meta/current'), { text: d.cur, marked: [...d.marked] }, 1000); else db.del(lp(code, 'meta/current')) }

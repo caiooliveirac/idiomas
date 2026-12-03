@@ -165,3 +165,16 @@ describe('lista do léxico', () => {
     expect(listRows(d, { limit: 2 }).rows).toHaveLength(2)
   })
 })
+
+describe('card de frase inteira (revisão do Codex no #28)', () => {
+  it('não marca as palavras da frase como aprendendo nem conhecidas', () => {
+    const d: LexData = { lex: new Set(), cards: [card('ich liebe dich', 'Ich liebe dich.', { front: 'Ich liebe dich.', state: 'review', S: 40 })], lx: {} }
+    expect(wordStatus(d, 'liebe')).toBe(0)
+    const d2: LexData = { lex: new Set(), cards: [card('x', 'Ich liebe dich', { front: 'Ich liebe dich' })], lx: {} }
+    expect(wordStatus(d2, 'liebe')).toBe(0)
+  })
+  it('lema curto de card de palavra continua ensinando', () => {
+    const d: LexData = { lex: new Set(), cards: [card('freue', 'sich freuen auf', { front: 'Ich **freue** mich auf dich.' })], lx: {} }
+    expect(wordStatus(d, 'freuen')).toBe(1)
+  })
+})

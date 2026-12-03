@@ -94,6 +94,11 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 - LinguaCafe/Migaku tratam card maduro como conhecido; antes o card ficava "aprendendo" para sempre. Agora ≥ 21 dias em revisão → 4 (não muda a cobertura, só a cor e a contagem).
 - Timestamps por entrada custavam ~15 bytes cada; trocados por ordem de inserção (LRU).
 
+**Revisão independente (Codex no PR #28), corrigida no PR seguinte.**
+- `light-dark(13%, 24%)` dentro de `color-mix` é inválido: trocado por `light-dark(color-mix(…13%…), color-mix(…24%…))`; cor computada conferida em claro e escuro no Chromium.
+- "Automático" na última entrada manual não persistia (o `lexstate` só era gravado com entradas): agora grava sempre que o doc já existiu.
+- Card de frase inteira com até 4 palavras ensinava as palavras soltas ("Ich liebe dich."): `isSentenceCard` (pontuação final ou lema = frente sem `**`) exclui; teste novo.
+
 ## Handoff (D-31)
 
 **Arquivos:** `src/lib/lexicon/{index,explode,cache}.ts` (fatia 2: `listRows`, `originOf`, `pruneExplosions`, `oldest`), testes `lexicon.test.ts` e `explode.test.ts`, `src/lib/words.ts`, `src/views/{WordSheet,XRay,Read,Studio}.tsx`, `src/lib/prompts.ts` (`explodePrompt`), `src/state.tsx` (3 linhas), `src/index.css`.
