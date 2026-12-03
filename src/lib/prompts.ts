@@ -375,3 +375,11 @@ ${lines}
 Return ONLY JSON {"errors":[{"orig":"wrong fragment from a LEARNER turn","fix":"corrected","cat":"one of: ${ERROR_CATS.join(', ')}","src":"","hint":"short Portuguese explanation"}],"pragmatics":[{"orig":"learner's words","better":"what a native would say in this situation","why":"Portuguese: register, politeness, directness, cultural expectation"}],"lines":[{"orig":"one important learner turn","natural":"how a native in this role would say it"}],"cards":[{"lemma":"word or chunk the learner needed or misused","front":"natural sentence from this situation with the form in **double asterisks**"${nonLatin(L) ? ',"translit":"romanization"' : ''},"gloss":"short explanation in ${isBeginner(level) ? 'Portuguese' : 'simple ' + L.pt}","pt":"Portuguese","why":"3-8 Portuguese words"}],"praise":"one specific thing done well, Portuguese","focus":"one concrete priority for next time, Portuguese","cefr":"estimated level of the learner's turns"}
 Every real error, max 10; pragmatics max 4; lines max 3; ${run.maxTurns && run.maxTurns <= 8 ? 'cards: exactly 2, each a whole useful SENTENCE from this situation (the lemma is the sentence chunk)' : 'cards 4-8'}.`
 }
+
+/** W08 · Chefe semanal: frases INÉDITAS com lacuna para os lemas da semana. O código valida e decide. */
+export function bossPrompt(lang: string, level: Level, lemmas: string[], n: number, avoid: string[]) {
+  const L = byCode(lang)
+  return `Write ${n} NEW ${L.pt} (${lang}) sentences at level ${level} for ${LEARNER}, to test whether they can USE these words in contexts they have never seen: ${lemmas.join('; ')}.
+Rules: one sentence per item; each item tests one of the words above (spread them, max 2 items per word); replace exactly the inflected form of that word with ___ (three underscores, once); the gap must be solvable from context alone; everyday, travel, tech or medical contexts; do NOT reuse or paraphrase any of these sentences: ${avoid.slice(-60).join(' | ') || '(none)'}.
+Return ONLY JSON {"items":[{"lemma":"the word from the list exactly as given","text":"sentence with ___","answer":"exact form that fills the gap"${nonLatin(L) ? ',"translit":"romanization of the full sentence"' : ''}${isBeginner(level) ? ',"pt":"Portuguese translation of the full sentence"' : ''}}]}`
+}

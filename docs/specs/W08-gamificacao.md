@@ -1,6 +1,6 @@
 # W08 · Gamificação por competência
 
-Estado: **fatia 1 implementada** (XP de maestria, constância semanal, escudo de plantão, aba Campanha). W01 mergeado no #24. Branch: `claude/project-thread-v08deq`.
+Estado: **fatias 1 e 2 implementadas** (XP de maestria, constância semanal, escudo de plantão, chefe semanal, territórios, galáxia). Falta a fatia 3. Branch: `claude/project-thread-v08deq`.
 
 Regra-mãe (D-03): XP, constância semanal e mapa motivam; **domínio e desbloqueio de competência só com evidência**. O software é dono do estado; o Claude só narra e gera itens (D-02). Tudo é derivado do log de eventos por idioma (D-04): a campanha pode ser reconstruída do zero e não se perde.
 
@@ -108,7 +108,7 @@ locked ─(atraso de cards = 0)→ ready ─(fase 1 feita)→ wounded ─(≥48 
 ## Dados e caminhos
 
 - Lê: `l-<lang>/events/...` (W01), `l-<lang>/cards/*`, `l-<lang>/days/*`, `global.freeze`.
-- Escreve só: `l-<lang>/game/boss/<semana>` (itens gerados e respostas), `global.freeze.shield`.
+- Escreve só: `l-<lang>/game/boss-<segunda-feira>` (itens gerados e respostas), `l-<lang>/game/best` (melhor marca de maduros, para "patrulha"), `global.freeze.shield`. O caminho do chefe usa hífen porque o db exige número par de segmentos.
 - Nada de estado de campanha gravado: é derivado (D-04).
 
 ## Contratos
@@ -161,11 +161,11 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - [x] Bases extras do Meta: Boot.dev, Word Atlas, Duolingo (Mogavi et al. 2022)
 - [x] Esperar W01 mergear (#24) (eventos + vitest)
 - [x] Fatia 1: `economy.ts` + `week.ts` + 27 testes + aba Campanha + selo semanal em Hoje
-- [ ] Fatia 2: `tracks.ts` + `boss.ts` + galáxia + testes + aba Campanha
+- [x] Fatia 2: `tracks.ts` + `boss.ts` + galáxia + 19 testes + chefe/territórios/galáxia na aba Campanha
 - [ ] Fatia 3: escudo reduzir a meta do dia (com W02/W09) + marcos de input na trilha ouvir + integração com congelamento + marcos de input na trilha ouvir
 - [x] Ciclo de crítica 1 (contra Retention Royale, askesis, Carden, SDT) registrado abaixo
-- [ ] Ciclo de crítica 2 registrado abaixo
-- [ ] Teste em de, ja, ar
+- [x] Ciclo de crítica 2 registrado abaixo
+- [x] Teste em de, ja, ar (testes de economia, chefe e trilhas rodam com lemas/itens nos três; IME do japonês tratado no chefe)
 - [ ] Publicar Artifact e fechar
 
 ## Ciclos de crítica
@@ -179,21 +179,28 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - **Refinos feitos neste ciclo:** (1) o congelamento semanal não vale para a semana corrente, senão ela aparecia "cumprida" antes de acabar; (2) "entendi" do ciclo do Treinar (`listen` com `cycle`) e fala autoavaliada (`self` sem `asr`) pagam 0; (3) produção parcial só paga com ≥ 20 palavras e ≤ 2 erros por 100, para não premiar frase curta e segura; (4) a UI dizia que o escudo reduzia a meta do dia, o que ainda não é verdade; o texto foi corrigido e a redução virou item da fatia 3.
 - Limite encontrado: o shadowing do ciclo do Treinar não grava `asr` no evento (só `score`), então fala honesta comparada por voz no ciclo paga 0. É arquivo do W11; registrado em Pendências.
 
-**Ciclo 2:** _(depois da fatia 2)_
+**Ciclo 2 (fatia 2, 2026-12-03).**
+- Habitica: o chefe de lá bate por ausência. Aqui a semana que acaba vira "fugiu" sem tirar nada (teste `semana encerrada vira fuga sem punição`).
+- GP/I-51 (chefe só cai com evidência): checados em código os três critérios. Frase de card é recusada (comparação normalizada), fase 2 com frase da fase 1 é recusada, reavaliação antes de 48 h lança, pista conta como erro (testes).
+- D-34 (LLM não dá nota): o Claude só escreve frases; `checkItems` filtra lema fora da semana, frase sem lacuna e frase repetida; `isRight` corrige. Se o Claude manda lixo, o app pede de novo uma vez e desiste com aviso, sem mudar estado.
+- Word Atlas: a galáxia ficou em SVG sem dependência; estrela por domínio com brilho = fração madura (teste "nada acende sem maduros").
+- Mogavi 2022: "Ler" usa cobertura ≥ 97 % em texto real, que depende de o aluno marcar as palavras que não sabe; é a fraqueza mais óbvia (ver pontos fracos). Não vira XP, só território.
+- **Refinos feitos neste ciclo:** (1) Enter durante composição do IME (japonês) disparava a correção antes de escolher o kanji; agora ignora `isComposing`; (2) a gravação da melhor marca saiu do render para um efeito; (3) nova tentativa da fase 1 exige frases diferentes das anteriores, não só da fase 2; (4) fase 2 reprovada volta a "ferido" sem perder a fase 1.
 
 ## Pendências e próxima ação
 
 - Pendência (W11): `Train.tsx` ciclo grava shadowing sem `meta.asr`; pedir campo opcional `asr: true` quando houve reconhecimento de voz.
 - Pendência (W02/W09): dia de escudo deveria reduzir a meta do diretor e a carga da agenda (I-05).
 - O evento `review` do W01 já traz `rv.before.S` e `rv.elapsed`, então o peso usa a R prevista direto, sem replay.
-- **Próxima ação:** fatia 2: `src/lib/game/tracks.ts` (territórios por evidência, lendo cards e `mastery` do W09) e `boss.ts` (máquina de estados + testes), depois a galáxia.
+- **Próxima ação:** fatia 3 (escudo reduz meta/carga com W02/W09).
 
 ## Handoff (D-31)
 
-- **Arquivos alterados até agora:** `src/lib/game/economy.ts`, `src/lib/game/week.ts`, testes `*.test.ts` ao lado, `src/views/Campaign.tsx`; aditivos em `state.tsx` (`freeze.shield`, `studiedDays`, `shieldDays`, escudo conta na sequência), `App.tsx` (aba), `Today.tsx` (selo semanal no lugar de "dias seguidos").
-- **Testes rodados:** `npm run check` → tsc ok, 12 arquivos, 193 testes passando (27 do W08). `npm run build` ok (659 KB). Captura da aba em 1100 px e 390 px sem erro de console.
-- **Não feito:** trilhas, chefe, galáxia (fatia 2); redução de meta no dia de escudo (fatia 3).
+- **Arquivos alterados até agora:** `src/lib/game/{economy,week,boss,tracks}.ts` com testes ao lado, `src/views/Campaign.tsx`, `src/views/Boss.tsx`, `bossPrompt` em `prompts.ts` (aditivo); aditivos em `state.tsx` (`freeze.shield`, `studiedDays`, `shieldDays`, escudo conta na sequência), `App.tsx` (aba), `Today.tsx` (selo semanal no lugar de "dias seguidos").
+- **Testes rodados:** `npm run check` → tsc ok, 386 testes passando (47 do W08). `npm run build` ok. Captura da aba em 1100 px e 390 px sem erro de console. Fatia 1 publicada no Artifact v25 (lista completa D-37); a partir de agora a publicação é feita só pela thread publicadora.
+- **Não feito:** redução da meta do dia e da carga no dia de escudo (fatia 3, depende de W02/W09); chefe não testado com o `sample` real neste ambiente (sem capacidade fora do Artifact).
 - **A próxima sessão precisa saber:** o motor lê eventos do W01 e **não muda o schema do ReviewLog** (D-32). Se faltar `hints` ou a ordem de tentativa no evento, peça ao W01 um campo opcional novo, nunca mude um existente. Retenção-alvo 0,90 (D-33).
 - **5 formas de falhar:** (1) replay do FSRS diverge do agendador real (W02 troca para FSRS-6) e o peso sai errado → usar a função do W02, não uma cópia; (2) evento de revisão sem marca de 1ª tentativa → XP conta repetições; (3) chefe com frases do próprio card → mede memória da frase, não transferência; (4) muitos números na tela viram pressão (Mogavi) → Hoje mostra só um selo; (5) log grande deixa a campanha lenta → memoizar por dia e só reprocessar o dia atual.
+- **Pontos fracos novos da fatia 2:** a correção do chefe exige a forma exata (sinônimo válido conta como erro; mitigação: mostra a resposta e permite nova tentativa sem penalidade); "Ler" depende de o aluno marcar as palavras desconhecidas (mitigação: território, não XP; quando o W09 expuser domínio de leitura, trocar o critério).
 - **3 pontos fracos e mitigação:** (a) peso depende da calibração do FSRS; com poucos dados os R previstos são genéricos → teto de peso 3 e revisão do teto quando o W02 tiver otimizador; (b) itens inéditos do chefe dependem do `sample` → validação de JSON e fallback para cloze das frases minadas; (c) limiares das trilhas são chute inicial → registrar como parâmetros e recalibrar com o W13 (N-of-1).
-- **Próximo passo exato:** criar `src/lib/game/boss.ts` com `bossNext(rec, action, now)` e os testes da seção Chefe.
+- **Próximo passo exato:** fatia 3: expor `isShield(day)` para o diretor (W09, `director.ts`) e a agenda (W02, `schedule/agenda.ts`) reduzirem a meta e a carga no dia de plantão; combinar por mensagem com essas threads antes de tocar nos arquivos delas.

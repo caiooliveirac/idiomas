@@ -9,6 +9,11 @@ import { langName } from '../lib/polyglot'
 import { effectiveW } from '../lib/fsrs'
 import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
+import Boss from './Boss'
+import * as db from '../lib/store'
+import { tracks, galaxy, type Best, type TrackView } from '../lib/game/tracks'
+import { totalH } from '../lib/input'
+import { THEMES } from '../lib/prompts'
 
 const WD = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 const fmt = (n: number) => (Math.round(n) === n ? String(n) : n.toFixed(1).replace('.', ','))
@@ -78,6 +83,13 @@ export default function Campaign() {
       </section>
 
       <section className="mb-10">
+        <h2 className="display text-[22px] mb-3">Chefe</h2>
+        <Boss code={code} />
+      </section>
+
+      {evs && <Territories code={code} evs={evs} />}
+
+      <section className="mb-10">
         <h2 className="display text-[22px] mb-3">XP da semana por habilidade</h2>
         {!led ? <p className="text-muted">Lendo o histórico…</p> : (
           <div className="grid gap-2.5">
@@ -106,5 +118,72 @@ export default function Campaign() {
         </div>
       </section>
     </div></div>
+  )
+}
+
+const ST: Record<string, { c: string; t: string }> = {
+  won: { c: 'bg-ink text-bg border-ink', t: 'conquistado' },
+  evidence: { c: 'border-dashed border-ink', t: 'falta evidência' },
+  patrol: { c: 'border-red text-red', t: 'precisa de patrulha' },
+  locked: { c: 'border-line text-muted', t: 'a conquistar' },
+}
+
+/** Trilhas por habilidade e galáxia de tópicos, só com evidência. */
+function Territories({ code, evs }: { code: string; evs: LearningEvent[] }) {
+  const d = L(code)
+  const [best, setBest] = useState<Best | null>(null)
+  useEffect(() => { let live = true; db.get<Best>(`l-${code}/game/best`).then(b => { if (live) setBest(b || {}) }).catch(() => live && setBest({})); return () => { live = false } }, [code])
+  const r = best && d ? tracks({ cards: d.cards, events: evs, inputHours: totalH(d), best }) : null
+  const grew = !!r && (r.best.vocab || 0) > (best?.vocab || 0)
+  useEffect(() => { if (grew && r) db.put(`l-${code}/game/best`, r.best, 2000) }, [grew, code])
+  if (!r || !d) return null
+  const stars = galaxy(d.cards)
+  return (
+    <>
+      <section className="mb-10">
+        <h2 className="display text-[22px] mb-1">Territórios</h2>
+        <p className="text-sm text-muted mb-4 max-w-[68ch]">Cada território cai só com evidência medida. Em Ouvir, as horas abrem o território, mas ele só fica seu com compreensão medida em escutas com perguntas.</p>
+        <div className="grid gap-5">{r.views.map(v => <TrackRow key={v.id} v={v} />)}</div>
+      </section>
+      <section className="mb-10">
+        <h2 className="display text-[22px] mb-1">Galáxia de tópicos</h2>
+        <p className="text-sm text-muted mb-3 max-w-[68ch]">Uma estrela por tópico dos seus cards. O tamanho é quantos cards há; o brilho é a fração já firme (≥ 21 dias). Estrela apagada não é falha: é o que ainda não ficou.</p>
+        <Galaxy stars={stars} />
+      </section>
+    </>
+  )
+}
+
+function TrackRow({ v }: { v: TrackView }) {
+  return (
+    <div>
+      <div className="flex justify-between gap-2 text-sm mb-1.5"><b className="font-semibold">{v.label}</b><span className="text-muted">{v.unit}</span></div>
+      <div className="flex flex-wrap gap-1.5">
+        {v.nodes.map(n => (
+          <div key={n.id} className={'border rounded-md px-2 py-1 text-[12.5px] ' + ST[n.state].c} title={(n.hint || '') + ` · ${ST[n.state].t} · ${n.have}/${n.need}`}>
+            {n.label}{n.state === 'won' ? ' ✓' : n.state === 'patrol' ? ' ↺' : ''}
+          </div>
+        ))}
+      </div>
+      {v.nodes.filter(n => n.state === 'evidence').slice(0, 1).map(n => <p key={n.id} className="text-[12.5px] text-muted mt-1.5">{n.hint}</p>)}
+    </div>
+  )
+}
+
+function Galaxy({ stars }: { stars: { id: string; label: string; n: number; lit: number; mature: number }[] }) {
+  if (!stars.length) return <p className="text-muted text-sm">Ainda sem cards neste idioma.</p>
+  const W = 640, H = 300, cx = W / 2, cy = H / 2, max = Math.max(...stars.map(s => s.n))
+  const pos = stars.map((s, i) => { const a = i * 2.399963, r = 30 + 110 * Math.sqrt((i + 0.5) / stars.length); return { s, x: cx + Math.cos(a) * r * 1.9, y: cy + Math.sin(a) * r } })
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto rounded-lg" style={{ background: 'var(--ink)' }} role="img" aria-label="Galáxia de tópicos">
+      {pos.map(({ s, x, y }) => {
+        const rad = 4 + 14 * Math.sqrt(s.n / max)
+        return <g key={s.id}>
+          <circle cx={x} cy={y} r={rad + 6} fill="var(--y)" opacity={0.25 * s.lit} />
+          <circle cx={x} cy={y} r={rad} fill="var(--y)" opacity={0.15 + 0.85 * s.lit} />
+          <text x={x} y={y + rad + 13} textAnchor="middle" fontSize="11" fill="var(--bg)" opacity={0.85}>{(THEMES[s.label]?.pt || s.label).slice(0, 22)} · {s.mature}/{s.n}</text>
+        </g>
+      })}
+    </svg>
   )
 }
