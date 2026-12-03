@@ -13,6 +13,7 @@ import argparse
 import html
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -95,6 +96,20 @@ def choose(info: dict) -> dict | None:
             'page': info.get('descriptionurl', ''), 'user': info.get('user', '')}
 
 
+def fetch_patient(url: str, dest: str, waits=(30, 120)) -> str | None:
+    """O Wikimedia devolve 429 em rajadas: espera e tenta de novo; se insistir, pula o arquivo em vez de abortar o lote."""
+    for w in (0, *waits):
+        if w:
+            print(f'download falhou, nova tentativa em {w}s: {url}', file=sys.stderr)
+            time.sleep(w)
+        try:
+            return fetch(url, dest, quiet=True)
+        except subprocess.CalledProcessError:
+            pass
+    print(f'pulado: {url}', file=sys.stderr)
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('lang')
@@ -122,7 +137,7 @@ def main():
     if a.limit:
         items = items[:a.limit]
     tmp = tempfile.mkdtemp(prefix='ll-')
-    skipped = {'licença': 0, 'palavra': 0, 'formato': 0}
+    skipped = {'licença': 0, 'palavra': 0, 'formato': 0, 'download': 0}
     for i in range(0, len(items), 40):
         chunk = items[i:i + 40]
         infos = file_info([t for _, t in chunk])
@@ -141,7 +156,10 @@ def main():
             if c['ext'] not in ('mp3', 'ogg', 'wav'):
                 skipped['formato'] += 1
                 continue
-            path = fetch(c['src'], os.path.join(tmp, f'{li}.{c["ext"]}'), quiet=True)
+            path = fetch_patient(c['src'], os.path.join(tmp, f'{li}.{c["ext"]}'))
+            if not path:
+                skipped['download'] += 1
+                continue
             med = place_media(a.out, lang, 'lingualibre', path, c['ext'])
             os.remove(path)
             b.write('recordings', {**med, 'lang': lang, 'sentence_id': None, 'word': norm_form(pack.lemmas[li], lang),
@@ -149,7 +167,7 @@ def main():
                                    'url': c['page'] or src['item'].format(item=urllib.parse.quote(t.replace(' ', '_'))),
                                    'speaker': c['user'], 'gender': '', 'duration_ms': None,
                                    'kind': 'derived' if c['ext'] == 'mp3' and t.endswith('.wav') else 'original'})
-            time.sleep(0.05)
+            time.sleep(0.5)
     b.params['skipped'] = skipped
     man = b.close()
     print(man['counts'], skipped)
