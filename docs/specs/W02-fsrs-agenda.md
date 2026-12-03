@@ -147,6 +147,11 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
   3. Tempo do otimizador no thread principal (Node, dados sintéticos): 1.071 revisões 0,9 s; 4.332 revisões 1,9 s; 10.724 revisões 3,1 s. Aceito por ora (D-14 põe o gatilho em 10 s): o botão mostra "Otimizando…" e roda só quando pedido. Worker inline fica como pendência.
   4. Aceito como limite: cards que venceram durante um plantão (atrasados) não são reespalhados; a fila já os ordena por menor lembrança, que é o que o `advance/postpone` do helper faz.
 
+### 2026-12-03 · revisão do Codex no #27 (3 achados, todos reais e corrigidos)
+1. Dia leve calculava metade do que sobrava, então dava para estudar a cota inteira aos poucos. Agora `newAllowance(cota, hoje, carga, cfg, feitos)` corta na metade da cota e desconta os feitos.
+2. Card com vencimento exatamente no dia da prova não era antecipado (`c.due !== exam`). Exclusão removida; prova amanhã continua no próprio dia (não há antes).
+3. O fuzz sorteado por nota podia pôr Bom antes de Difícil. As datas finais agora são monotônicas (sobe até a da nota anterior, que já respeitou prova e plantão). O teste falha sem a correção.
+
 ## Handoff (D-31)
 - **Arquivos:** `src/lib/fsrs.ts` (FSRS-6, `CardContent`/`CardState`, `nextState`, leech, `checkW`, `effectiveW`), `src/lib/schedule/{agenda,live,optimize,history,simulate}.ts`, testes `src/lib/schedule/{fsrs,agenda,optimize,sim-history}.test.ts` + `sim.testutil.ts` + `fsrs6.fixture.json`, `scripts/fsrs/fixture.mjs`, `src/views/{Cards,Agenda,Calibration}.tsx`, aditivo em `src/state.tsx` e `src/views/Progress.tsx`.
 - **Testes:** `npm run check` → 487 passed. Fixture: `mkdir /tmp/fx && cd /tmp/fx && npm i ts-fsrs@5.4.2 && node <repo>/scripts/fsrs/fixture.mjs`.

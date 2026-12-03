@@ -187,10 +187,14 @@ export function nextStates(c: CardState, now: number, o?: number | SchedOpts, id
   }
   let prev = 0
   for (const g of grades) if (reviewIvl[g] != null) { reviewIvl[g] = Math.min(Math.max(reviewIvl[g]!, prev ? prev + 1 : 0), maxIvl); prev = reviewIvl[g]! }
+  let prevDay = 0
   for (const g of grades) {
     if (reviewIvl[g] != null) {
       const m = memNext(g), d = reviewIvl[g]!
-      const day = plan ? plan({ ...stateOf(c), ...m, id }, d, now, g) : dayNo(now) + d
+      // o planejador sorteia cada nota com semente própria; a data final continua monotônica (Bom nunca antes de Difícil).
+      // prevDay já respeitou prova e plantão, então subir até ele não fura nenhuma restrição.
+      const day = Math.max(plan ? plan({ ...stateOf(c), ...m, id }, d, now, g) : dayNo(now) + d, prevDay)
+      prevDay = day
       out[g] = { ...base, ...m, state: 'review', step: 0, sched: Math.max(1, day - dayNo(now)), due: dayStart(day), lapses: c.lapses || 0 }
       if (st === 'review') out[g].lapseRun = 0
       continue
