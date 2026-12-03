@@ -9,10 +9,13 @@
 // Puro: recebe os dias ativos como conjunto de chaves yyyy-mm-dd.
 
 import { dkey } from '../text'
+import type { Block } from '../schedule/agenda'
 
 export const WEEK_GOAL0 = 5
 export const WEEK_GOAL_MIN = 2
 export const SHIELD_MONTH_MAX = 12
+/** Minutos do plano do dia (diretor do W09) num dia de plantão: o mínimo que mantém o hábito. */
+export const SHIELD_MIN = 10
 
 const parse = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d) }
 const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
@@ -79,4 +82,37 @@ export function toggleShield(list: string[], day: string, today: string): { list
   if (day < today) return { error: 'O escudo se marca antes do plantão, não depois.' }
   if (shieldsInMonth(list, day.slice(0, 7)) >= SHIELD_MONTH_MAX) return { error: `No máximo ${SHIELD_MONTH_MAX} dias de plantão por mês.` }
   return { list: [...list, day].sort() }
+}
+
+// ---------- escudo = plantão da agenda do W02 (uma fonte só) ----------
+
+export const SHIELD_NOTE = 'plantão'
+
+/** Dias cobertos por bloqueios da agenda (plantão, viagem), off ou leve. */
+export function blockDays(blocks: Block[]): string[] {
+  const out: string[] = []
+  for (const b of blocks) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(b.from)) continue
+    const z = b.to && /^\d{4}-\d{2}-\d{2}$/.test(b.to) ? b.to : b.from
+    for (let d = parse(b.from), i = 0; dkey(d) <= z && i < 370; d = addDays(d, 1), i++) out.push(dkey(d))
+  }
+  return [...new Set(out)].sort()
+}
+
+/**
+ * Marca/desmarca um dia de plantão como bloqueio "leve" de um dia na agenda do W02. Assim a agenda
+ * reduz a carga de cards, o diretor reduz a meta e a semana conta o dia, tudo da mesma lista.
+ * Bloqueio de vários dias (feito na Agenda) não se desmarca daqui.
+ */
+export function toggleShieldBlock(blocks: Block[], day: string, today: string): { blocks: Block[] } | { error: string } {
+  const covered = blockDays(blocks)
+  if (covered.includes(day)) {
+    const single = blocks.find(b => b.from === day && (!b.to || b.to === day))
+    if (!single) return { error: 'Este dia faz parte de um bloqueio maior: edite na Agenda.' }
+    if (day < today) return { error: 'Dia passado não muda.' }
+    return { blocks: blocks.filter(b => b !== single) }
+  }
+  const r = toggleShield(covered, day, today)
+  if ('error' in r) return r
+  return { blocks: [...blocks, { from: day, to: day, mode: 'light', note: SHIELD_NOTE }] }
 }

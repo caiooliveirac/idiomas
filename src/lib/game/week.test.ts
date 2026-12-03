@@ -58,3 +58,20 @@ describe('escudo de plantão', () => {
     expect('list' in toggleShield(l, '2027-01-02', '2026-12-03')).toBe(true)
   })
 })
+
+import { blockDays, toggleShieldBlock } from './week'
+describe('escudo pela agenda do W02', () => {
+  it('expande bloqueios em dias', () => {
+    expect(blockDays([{ from: '2026-12-30', to: '2027-01-01', mode: 'off' }])).toEqual(['2026-12-30', '2026-12-31', '2027-01-01'])
+  })
+  it('marca como bloqueio leve de um dia e desmarca', () => {
+    const r = toggleShieldBlock([], '2026-12-05', '2026-12-03')
+    expect(r).toEqual({ blocks: [{ from: '2026-12-05', to: '2026-12-05', mode: 'light', note: 'plantão' }] })
+    expect(toggleShieldBlock((r as any).blocks, '2026-12-05', '2026-12-03')).toEqual({ blocks: [] })
+  })
+  it('não desmarca dia de um bloqueio maior nem marca dia passado', () => {
+    const b = [{ from: '2026-12-10', to: '2026-12-12', mode: 'off' as const }]
+    expect('error' in toggleShieldBlock(b, '2026-12-11', '2026-12-03')).toBe(true)
+    expect('error' in toggleShieldBlock([], '2026-12-01', '2026-12-03')).toBe(true)
+  })
+})

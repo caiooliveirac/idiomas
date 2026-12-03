@@ -108,7 +108,7 @@
       "depends": [
         "W01"
       ],
-      "state": "fatias 1 e 2 (XP, semana, escudo, chefe, territórios, galáxia)",
+      "state": "concluído",
       "spec": "docs/specs/W08-gamificacao.md",
       "branch": "claude/project-thread-v08deq",
       "prs": [
@@ -116,7 +116,7 @@
         30,
         42
       ],
-      "next": "fatia 3: escudo reduz meta/carga com W02/W09"
+      "next": "reabrir só pelos gatilhos do Handoff (W09 domínio por habilidade, W11 asr no ciclo)"
     },
     {
       "id": "W09",

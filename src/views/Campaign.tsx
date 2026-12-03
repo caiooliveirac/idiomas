@@ -1,10 +1,12 @@
 // W08 · Campanha: XP de maestria, constância semanal e escudo de plantão.
 // O estado é derivado do log de eventos (W01); nada aqui declara domínio (D-03).
 import { useEffect, useState } from 'react'
-import { app, useApp, L, bump, saveGlobal, studiedDays, shieldDays, toast } from '../state'
+import { app, useApp, L, studiedDays, shieldDays, toast } from '../state'
 import { readEvents, type LearningEvent } from '../lib/events'
 import { xpLedger, TRACKS, TRACK_PT, dayOf } from '../lib/game/economy'
-import { weekState, weekDays, toggleShield, shieldsInMonth, SHIELD_MONTH_MAX } from '../lib/game/week'
+import { weekState, weekDays, toggleShieldBlock, shieldsInMonth, SHIELD_MONTH_MAX } from '../lib/game/week'
+import { agendaOf } from '../lib/schedule/agenda'
+import { setAgenda } from '../lib/schedule/live'
 import { langName } from '../lib/polyglot'
 import { effectiveW } from '../lib/fsrs'
 import { dkey, today } from '../lib/text'
@@ -44,16 +46,16 @@ export default function Campaign() {
     return z
   })()
   const maxTrack = Math.max(1, ...Object.values(weekByTrack))
-  const sh = app.global.freeze?.shield || []
+  const sh = [...shieldDays()]
   const next14 = Array.from({ length: 14 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() + i); return dkey(x) })
   const act = studiedDays()
 
   function flip(k: string) {
-    const r = toggleShield(sh, k, t)
+    const cfg = agendaOf(app.global.agenda)
+    const r = toggleShieldBlock(cfg.blocked, k, t)
     if ('error' in r) { toast(r.error); return }
-    const f = app.global.freeze || (app.global.freeze = { have: 0, used: [], earned: [] })
-    f.shield = r.list.filter(x => x >= dkey(new Date(Date.now() - 120 * 864e5)))
-    saveGlobal(); bump()
+    const n = setAgenda({ ...cfg, blocked: r.blocks })
+    if (n) toast(`${n} revisões replanejadas por causa do plantão.`)
   }
 
   return (
@@ -107,7 +109,7 @@ export default function Campaign() {
 
       <section className="mb-10">
         <h2 className="display text-[22px] mb-1">Escudo de plantão</h2>
-        <p className="text-sm text-muted mb-3 max-w-[68ch]">Marque antes os dias de plantão. Eles contam como dia de estudo na semana e na sequência, sem gastar congelamento. Até {SHIELD_MONTH_MAX} por mês; este mês: {shieldsInMonth(sh, t.slice(0, 7))}.</p>
+        <p className="text-sm text-muted mb-3 max-w-[68ch]">Marque antes os dias de plantão. Eles contam como dia de estudo na semana e na sequência, sem gastar congelamento; a agenda alivia os cards e o plano do dia vira o mínimo (cerca de 10 min). É a mesma lista de plantões da Agenda. Até {SHIELD_MONTH_MAX} por mês; este mês: {shieldsInMonth(sh, t.slice(0, 7))}.</p>
         <div className="grid grid-cols-7 max-[600px]:grid-cols-4 gap-1.5">
           {next14.map(k => {
             const on = sh.includes(k), dt = new Date(k + 'T12:00')

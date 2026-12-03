@@ -3,6 +3,7 @@ import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
 import { dueQueue, schedule, effectiveW, dayNo, type Card, type FsrsFit } from './lib/fsrs'
 import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
+import { blockDays } from './lib/game/week'
 import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
@@ -187,9 +188,9 @@ const studied = (k: string) => Object.values(app.data).some(d => { const x = d.d
 /** W08: dias com estudo real (para a constância semanal). */
 export const studiedDays = () => { const s = new Set<string>(); for (const d of Object.values(app.data)) for (const [k, x] of Object.entries(d.days)) if (x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec)) s.add(k); return s }
 /** W08: dias de escudo de plantão marcados. */
-export const shieldDays = () => new Set(app.global.freeze?.shield || [])
+export const shieldDays = () => new Set([...(app.global.freeze?.shield || []), ...blockDays(agendaOf(app.global.agenda).blocked)])
 /** Dia conta para a sequência com qualquer estudo, congelamento gasto ou escudo de plantão (W08). */
-const activeDay = (k: string) => (app.global.freeze?.used || []).includes(k) || (app.global.freeze?.shield || []).includes(k) || studied(k)
+const activeDay = (k: string) => (app.global.freeze?.used || []).includes(k) || shieldDays().has(k) || studied(k)
 export function streak(): number {
   let n = 0; const d = new Date()
   if (!activeDay(dkey(d))) d.setDate(d.getDate() - 1)
