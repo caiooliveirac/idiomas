@@ -25,8 +25,7 @@ O shadowing do Treinar dava uma porcentagem do tipo "o reconhecedor entendeu X %
 
 ## Adendo do Meta (PR #23, D-30 a D-36)
 
-- [x] Emitir `encounter` em ditado e shadowing (I-88). `src/lib/speech/events.ts`: por tentativa, 1 evento da atividade (`dictation` | `shadowing` | `listen`, no formato `EventInput` do W01) + 1 `encounter` por palavra distinta da frase, com `result` ok/fail conforme a palavra apareceu na transcrição (`done` quando só há autoavaliação). Emitido no Ditado, no Shadowing (etapa 4 ao receber a transcrição; etapas 1–3 e sem ditado, na autoavaliação) e no Ciclo. Testado em de, ar e ja (`events.test.ts`, 6 testes).
-- [ ] Ligar no log do W01: assim que `src/lib/events.ts` estiver no main, uma linha em `main.tsx` ou `state.tsx`: `setSpeechSink((e, lang) => logEvent(e, lang))`. Até lá os eventos ficam numa fila em memória (até 200). Depende do W01 aceitar o kind `encounter` (adendo dele).
+- [x] Emitir `encounter` em ditado e shadowing (I-88). `src/lib/speech/events.ts` usa o contrato do W01 (`encounterEvent`, mergeado no #24): um evento por tentativa com as palavras da frase-alvo em `items` (forma `norm`, a do léxico) e as que o ditado/reconhecedor não trouxe em `meta.missed` ("a|b"), além de `via`, `stage` e `asr`. `result` fica `done`, como o contrato fixa. O evento da atividade (`dictation`/`shadowing`/`listen`) continua sendo o que o W01 instrumentou em `Train.tsx`. Emitido no Ditado, no Shadowing (na autoavaliação, junto do evento do W01) e no Ciclo. `events.test.ts` (5 testes) valida com `validateEvent` em de, ar e ja.
 - [x] D-32: não toca o ReviewLog nem cria contrato novo; `SpeechEvent` é subconjunto estrutural de `EventInput`.
 - [x] D-35: nada de pontos, vidas ou XP; a resposta (texto da frase) só aparece depois da tentativa; nenhuma mensagem punitiva.
 
@@ -89,9 +88,9 @@ Nada de áudio no banco. Nenhuma mistura entre idiomas: o cache e o caminho são
 
 **Arquivos.** `src/lib/speech/{compare,cycle,history,recorder,useListen,events}.ts`, `Report.tsx`, `VoiceTurn.tsx`, testes `compare.test.ts`, `cycle.test.ts`, `events.test.ts`; `src/views/Train.tsx`; aditivo em `src/views/Produce.tsx` (modo voz); FINDINGS (bases do W11), DECISIONS D-12.
 
-**Testes.** `npm run check` → `Tests 147 passed (147)` após o adendo (34 do W11). E2E Playwright a 380 px em de, ja e ar com `dictation`/`tts` simulados: ciclo, shadowing etapa 4, conversa por voz; `scrollWidth` 380.
+**Testes.** `npm run check` → `Tests 171 passed (171)` após o adendo e o merge do W01 (33 do W11). E2E Playwright a 380 px em de, ja e ar com `dictation`/`tts` simulados: ciclo, shadowing etapa 4, conversa por voz; `scrollWidth` 380.
 
-**O que não foi feito.** Ligação com o log do W01 (fila pronta, falta uma linha). Leitura em kana como alvo alternativo. Voz nas missões (W06 avisado). Verificação real do MediaRecorder dentro da moldura do Artifact (só detectado em execução).
+**O que não foi feito.** Leitura em kana como alvo alternativo. Voz nas missões (W06 avisado). Verificação real do MediaRecorder dentro da moldura do Artifact (só detectado em execução).
 
 **O que a próxima sessão precisa saber.** O `tts` rejeita `busy` enquanto o ditado escuta e `start()` do ditado exige clique síncrono: não tente auto-ouvir depois da resposta. O alinhamento por caractere vale para ja/zh/th; o item do `encounter` continua por palavra (Segmenter).
 
@@ -100,7 +99,7 @@ Nada de áudio no banco. Nenhuma mistura entre idiomas: o cache e o caminho são
 2. Japonês: o ditado escreve em kanji o que o alvo tem em kana (ou o contrário) e a cobertura cai sem erro do aluno.
 3. Números e abreviações ("3" × "drei", "Dr." × "Doktor") contam como troca.
 4. O tempo do modelo inclui a latência do `tts`, então a razão de ritmo sai otimista para o aluno.
-5. A fila em memória dos eventos se perde ao fechar a página antes de o W01 ser ligado.
+5. Frase longa com muitas palavras perdidas gera `meta.missed` grande; o W01 não limita o tamanho de `meta`. Mitigação futura: cortar em 40 palavras.
 
 **3 pontos fracos e mitigação.**
 1. Sem medida de prosódia: só a razão de duração. Mitigação: gravação local e etapa de autoavaliação; rever se o runtime entregar áudio (gatilho do D-12).
@@ -109,4 +108,4 @@ Nada de áudio no banco. Nenhuma mistura entre idiomas: o cache e o caminho são
 
 ## Próxima ação
 
-Quando o W01 mergear `events.ts` com o kind `encounter`: ligar `setSpeechSink` (uma linha), rodar `npm run check`, publicar. Demais pendências dependem de W03/W10 e W06.
+Nada pendente no escopo do W11. Retomar quando: W03/W10 tiverem leitura em kana (alvo alternativo no `compare`), W06 pedir o `VoiceTurn` nas missões, ou o runtime liberar áudio do ditado (gatilho do D-12).

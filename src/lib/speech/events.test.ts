@@ -1,54 +1,41 @@
 import { describe, it, expect } from 'vitest'
-import { speechEvents, sentenceWords, emitSpeech, setSpeechSink, pendingSpeech } from './events'
+import { speechEncounter, sentenceWords } from './events'
 import { compare } from './compare'
+import { validateEvent, makeEvent } from '../events'
 
-describe('eventos do W11', () => {
-  it('ditado em alemão: evento da atividade + encounter por palavra, com a que faltou como fail', () => {
+const valid = (e: any, lang: string) => validateEvent(makeEvent(e, lang, 1_765_000_000_000), lang)
+
+describe('encounter do W11 (contrato do W01)', () => {
+  it('ditado em alemão: palavras em items, a perdida em meta.missed', () => {
     const t = 'Der Patient hat seit gestern Fieber.'
     const r = compare(t, 'Der Patient hat gestern Fieber', 'de')
-    const ev = speechEvents(t, 'de', 'digitar', r.coverage, { report: r })
-    expect(ev[0]).toMatchObject({ kind: 'dictation', modality: 'write', result: 'partial', n: 6 })
-    const enc = ev.filter(e => e.kind === 'encounter')
-    expect(enc.map(e => e.item)).toEqual(['der', 'patient', 'hat', 'seit', 'gestern', 'fieber'])
-    expect(enc.find(e => e.item === 'seit')!.result).toBe('fail')
-    expect(enc.filter(e => e.result === 'ok').length).toBe(5)
+    const e = speechEncounter(t, 'de', 'digitar', { report: r })!
+    expect(e).toMatchObject({ kind: 'encounter', result: 'done', modality: 'write', n: 6 })
+    expect(e.items).toEqual(['der', 'patient', 'hat', 'seit', 'gestern', 'fieber'])
+    expect(e.meta).toMatchObject({ via: 'dictation', missed: 'seit' })
+    expect(valid(e, 'de')).toEqual([])
   })
-  it('shadowing em árabe: modalidade fala, palavras sem repetição', () => {
-    const t = 'أنا طبيب، أنا هنا'
-    const r = compare(t, 'انا طبيب انا هنا', 'ar')
-    const ev = speechEvents(t, 'ar', 'falar', r.coverage, { report: r, self: 2, stage: 'repetir' })
-    expect(ev[0]).toMatchObject({ kind: 'shadowing', modality: 'speak', result: 'ok' })
-    expect(ev[0].meta).toMatchObject({ self: 2, stage: 'repetir', asr: true })
-    expect(ev.filter(e => e.kind === 'encounter').length).toBe(3)
-  })
-  it('árabe: palavra perdida bate com a forma normalizada (harakat e alef)', () => {
+  it('árabe: perdida casa pela normalização da comparação, item na forma do léxico', () => {
     const t = 'أَنَا طَبِيبٌ فِي المُسْتَشْفَى'
     const r = compare(t, 'انا طبيب المستشفي', 'ar')
-    const enc = speechEvents(t, 'ar', 'falar', r.coverage, { report: r }).filter(e => e.kind === 'encounter')
-    expect(enc.map(e => e.item)).toEqual(['انا', 'طبيب', 'في', 'المستشفي'])
-    expect(enc.find(e => e.item === 'في')!.result).toBe('fail')
+    const e = speechEncounter(t, 'ar', 'falar', { report: r, stage: 'repetir' })!
+    expect(e.items!.length).toBe(4)
+    expect(String(e.meta!.missed).split('|').length).toBe(1)
+    expect(e.meta).toMatchObject({ via: 'shadowing', asr: true, stage: 'repetir' })
+    expect(valid(e, 'ar')).toEqual([])
   })
-  it('japonês: item por palavra (Segmenter), falha se um caractere dela faltou', () => {
+  it('japonês: item por palavra; perdida se um caractere dela faltou', () => {
     const t = '明日は雨です'
     expect(sentenceWords(t, 'ja').length).toBeGreaterThan(1)
     const r = compare(t, '明日雨です', 'ja')
-    const enc = speechEvents(t, 'ja', 'digitar', r.coverage, { report: r }).filter(e => e.kind === 'encounter')
-    expect(enc.some(e => e.result === 'fail' && e.item!.includes('は'))).toBe(true)
-    expect(enc.some(e => e.result === 'ok')).toBe(true)
+    const e = speechEncounter(t, 'ja', 'digitar', { report: r })!
+    expect(String(e.meta!.missed)).toContain('は')
+    expect(String(e.meta!.missed).split('|').length).toBeLessThan(e.items!.length)
+    expect(valid(e, 'ja')).toEqual([])
   })
-  it('ouvir só com autoavaliação: encontros "done"', () => {
-    const ev = speechEvents('Guten Morgen', 'de', 'ouvir', 1)
-    expect(ev[0]).toMatchObject({ kind: 'listen', result: 'ok' })
-    expect(ev.slice(1).every(e => e.result === 'done')).toBe(true)
+  it('sem transcrição (ouvir, autoavaliação): sem missed', () => {
+    const e = speechEncounter('Guten Morgen, Herr Doktor', 'de', 'ouvir')!
+    expect(e.modality).toBe('listen'); expect(e.meta!.missed).toBeUndefined(); expect(e.items).toEqual(['guten', 'morgen', 'herr', 'doktor'])
   })
-  it('fila até ligar o sink, depois entrega em ordem', () => {
-    setSpeechSink(null)
-    emitSpeech(speechEvents('eins zwei', 'de', 'ouvir', 1), 'de')
-    expect(pendingSpeech()).toBe(3)
-    const got: string[] = []
-    setSpeechSink((e, lang) => got.push(lang + ':' + e.kind))
-    expect(got).toEqual(['de:listen', 'de:encounter', 'de:encounter'])
-    expect(pendingSpeech()).toBe(0)
-    setSpeechSink(null)
-  })
+  it('frase sem palavras não gera evento', () => { expect(speechEncounter('…', 'de', 'ouvir')).toBeNull() })
 })

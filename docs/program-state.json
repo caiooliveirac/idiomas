@@ -12,11 +12,13 @@
       "title": "Eventos, log de revisões e harness de testes",
       "wave": 0,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W01.md (criar)",
-      "branch": null,
-      "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "state": "em andamento",
+      "spec": "docs/specs/W01-eventos.md",
+      "branch": "claude/project-thread-vjz48x",
+      "prs": [
+        12
+      ],
+      "next": "mergear fatia 2 (events.ts + instrumentação), publicar e verificar um evento real no db"
     },
     {
       "id": "W02",

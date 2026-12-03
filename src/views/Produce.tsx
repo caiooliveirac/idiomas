@@ -10,6 +10,7 @@ import RecastBox from './Recast'
 import { TapText, Say } from './WordSheet'
 import { ROT } from './Today'
 import { VoiceTurn } from '../lib/speech/VoiceTurn'
+import { logEvent } from '../lib/events'
 
 const KINDS: Record<string, { pt: string; d: string; speech?: boolean }> = {
   escrever: { pt: 'Texto de prova', d: 'exam-style writing task (forum post, email, opinion)' },
@@ -60,6 +61,7 @@ function Conversation({ kind }: { kind: string }) {
     setTxt(''); stopSpeaking()
     const h: Turn[] = [...turns, { who: 'eu', t }]
     setTurns(h); day().outputs++; saveDay(); step(h)
+    logEvent({ kind: 'roleplay_turn', modality: 'write', result: 'done', n: t.split(/\s+/).length, src: 'falar', meta: { turn: h.filter(x => x.who === 'eu').length } }, code)
   }
   const mine = turns.filter(t => t.who === 'eu')
   if (!turns.length) return <div className="panel">
@@ -122,7 +124,7 @@ function Fluency({ topic }: { topic: string }) {
     clearInterval(timer.current); setLeft(0)
     const used = Math.max(1, Math.round((Date.now() - t0.current) / 1000))
     const d = caps.dict; if (d?.active?.()) d.stop().catch(() => {})
-    setTimeout(() => { setOuts(o => [...o, { t: acc.current.trim(), s: used }]); setRound(r => r + 1); day().outputs++; saveDay() }, d ? 700 : 0)
+    setTimeout(() => { setOuts(o => [...o, { t: acc.current.trim(), s: used }]); setRound(r => r + 1); day().outputs++; saveDay(); logEvent({ kind: 'output_recast', modality: 'speak', result: 'done', n: used, src: 'falar', meta: { mode: 'fluencia', round, words: acc.current.trim().split(/\s+/).filter(Boolean).length } }, code) }, d ? 700 : 0)
   }
   function start() {
     acc.current = ''; setLive(''); t0.current = Date.now(); setLeft(secs[round])

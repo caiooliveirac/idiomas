@@ -316,3 +316,18 @@ O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada
 | llm-tutor | W12 | Pesquisa |
 | GMENEcho, OpenLabyrinth, Onco-Shikshak, Amboss, qbanks | — | Residência (docs/residencia-ideias.md) |
 
+
+## W01 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | Onde olhei | Workstream | Uso |
+|---|---|---|---|---|
+| fsrs-optimizer (schema de review logs) | https://github.com/open-spaced-repetition/fsrs-optimizer | README "Review Logs Schema"; `fsrs_optimizer.py` (`anki_extract`, `create_time_series`: ordena por card e tempo, `delta_t = -1` na 1ª linha, descarta histórico que não começa em New, `float_delta_t`) | W01, W02 | **Reuso direto do formato**: export `card_id,review_time,review_rating,review_state,review_duration`. Validado: CSV gerado pelo `events.ts` treinou 21 pesos no `Optimizer` (log loss 0,261 → 0,241) |
+| ts-fsrs `ReviewLog` | https://github.com/open-spaced-repetition/ts-fsrs | `packages/fsrs/src/legacy/models.ts` (rating, state, due, stability, difficulty, scheduled_days, learning_steps, review; `elapsed_days` saiu e vem de `card.last_review`); há agendador FSRS-7 em `scheduler/default-scheduler.fsrs7.spec.ts` | W01, W02 | **Adaptação**: `rv` guarda estado antes, S/D antes e depois, `scheduled`, e `last` exato em ms |
+| fsrs-rs `FSRSItem`/`FSRSReview` | https://github.com/open-spaced-repetition/fsrs-rs | `src/dataset.rs` (rating 1–4 + `delta_t` fracionário; o primeiro deve ser 0) | W01, W02 | **Inspiração**: `elapsed` fracionário permite montar `FSRSItem` sem perder revisões no mesmo dia |
+| py-fsrs `ReviewLog` | https://github.com/open-spaced-repetition/py-fsrs | `fsrs/review_log.py` (card_id, rating, review_datetime, review_duration) | W01, W02 | **Referência**: o mínimo que todo otimizador aceita; o nosso é superconjunto |
+| Anki revlog | https://github.com/ankitects/anki | `rslib/src/revlog/mod.rs` (id = ms, cid, ease 0–4, ivl, lastIvl, factor, time ms, type 0 learn/1 review/2 relearn/3 filtered/4 manual/5 rescheduled) | W01 | **Inspiração**: id por tempo, duração em ms, tipos de revisão; `ease 0`/manual equivaleria a um reset de card (o app não tem) |
+| anki-revlogs-10k / srs-benchmark | https://github.com/open-spaced-repetition/srs-benchmark | README (727 M revisões; filtra revisões manuais e de deck filtrado; revisões no mesmo dia só refinam) | W01, W02 | **Pesquisa**: confirma que guardar same-day com tempo exato vale a pena |
+| xAPI (Experience API) | https://github.com/adlnet/xAPI-Spec | statement `actor/verb/object/result{success,score,duration}/context/timestamp`, `id` UUID do cliente para idempotência | W01, W12 | **Inspiração arquitetural**: `kind`≈verb, `item`≈object, `result/grade/ms`≈result; id gerado no cliente |
+| IMS Caliper Analytics | https://www.imsglobal.org/activity/caliper | perfis de evento (Assessment, Media, Reading) | W01 | **Inspiração**: um tipo por atividade em vez de evento genérico |
+| Padrão outbox / event sourcing leve | https://martinfowler.com/eaaDev/EventSourcing.html | fila local, só remove após gravar; consumidor idempotente | W01 | **Adaptação**: fila no localStorage + união por id no documento |
+| Limites do `db` do Artifact | (tipos do runtime, contrato 0.2.100) | 25.000 documentos por artifact, 256 KiB por documento, last-writer-wins, `quota_exceeded` | W01, todos | **Restrição**: motivou lotes por mês + aparelho + parte |
