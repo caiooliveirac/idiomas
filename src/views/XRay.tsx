@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react'
 import { app, L, saveCur, addCards, saveLex, bump } from '../state'
 import { byCode } from '../lib/languages'
 import { wordXrayPrompt, sentXrayPrompt, explodePrompt } from '../lib/prompts'
-import { link, wordStatus } from '../lib/lexicon'
-import { normalizeExplosion, applyToLexicon, type Explosion } from '../lib/lexicon/explode'
+import { link, wordStatus, encounterItems } from '../lib/lexicon'
+import { logEvent, encounterEvent } from '../lib/events'
+import { tokenize } from '../lib/text'
+import { normalizeExplosion, applyToLexicon, sentKey, type Explosion } from '../lib/lexicon/explode'
 import { loadExplosion, peekExplosion, saveExplosion } from '../lib/lexicon/cache'
 import { useAsk, useCaps } from '../ui'
 import { DeepSent } from './Analysis'
@@ -129,6 +131,12 @@ export function SentExplosion({ sentence, context = '', auto = false, host }: { 
     setX(j); saveExplosion(code, sentence, j)
     if (applyToLexicon(d, j, sentence)) { saveLex(code); bump() }
   }
+  // uma explosão vista = um encontro com as palavras da frase (e seus lemas)
+  useEffect(() => {
+    if (!x) return
+    const enc = encounterEvent(encounterItems(d, tokenize(sentence, code).filter(t => t.word).map(t => t.t)), { item: sentKey(sentence), modality: host ? 'listen' : 'read', src: 'explosao' })
+    if (enc) logEvent(enc, code)
+  }, [!!x, sentence])
   const card = (key: string, lemma: string, front: string, pt: string, de = '') => {
     addCards([{ word: lemma, lemma, front, pt, de }], host ? 'ouvir' : 'leitura', (host || d.cur)?.title || 'Explosão'); setAdded(a => new Set(a).add(key))
   }

@@ -60,7 +60,7 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 - [x] Cores funcionam em de, ja (sem espaços) e ar (RTL) — Playwright: classes `lx s0…s5` conferidas nas três; capturas em 1200 e 390 px.
 - [x] Explosão em cache por frase (`l-<lang>/xs/<sentKey>`, cache abriu sem Claude no teste de tela).
 - [x] Cobertura recalculada bate com a antiga em textos de teste (3 idiomas), com uma diferença intencional documentada (artigo de card).
-- [ ] Emitir `encounter` ao ler e tocar palavras (adendo do Meta) — depende de `events.ts` do W01, ainda fora do main.
+- [x] Emitir `encounter` ao ler e tocar palavras (adendo do Meta): o W01 já emite ao concluir leitura/Estúdio; o W03 acrescenta o lema de cada forma aos `items` (`encounterItems`), emite um `encounter` por explosão de frase vista (src `explosao`) e um `mark_word` com `{st, from}` a cada mudança manual de estado (src `lexico`). Verificado no localStorage após o flush: `items` de ja trouxe 行き e 行く.
 - [x] Estudar Orbit/Quantum Country e HSK Nest; Lexidesk e Ordkort como prospecção (FINDINGS).
 
 ## Checklist
@@ -75,7 +75,7 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 - [x] Ciclo 1 de crítica e refino
 - [x] Ciclo 2 de crítica e refino
 - [ ] PR mergeado e Artifact publicado (fatia 1)
-- [ ] `encounter` (após W01)
+- [x] `encounter` com lemas + `mark_word` de estado manual
 
 ## Ciclos de crítica
 
@@ -97,7 +97,7 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 
 **Testes:** `npm run check` → `tsc -p . && vitest run`: 164+ testes passando no total do repo (23 do W03 na fatia 1). `npm run build` → `dist/artifact.html` 615 KB.
 
-**Não feito:** `encounter`; termos multipalavra; perguntas de revisão no texto; lista/edição do léxico inteiro.
+**Não feito:** termos multipalavra; perguntas de revisão no texto; lista/edição do léxico inteiro.
 
 **5 formas de falhar**
 1. Sessões antigas abertas em outro aparelho salvam `meta/lexicon` sem saber do `lexstate`: não apagam nada (docs separados), mas podem reintroduzir no `known` uma forma que o usuário marcou como nova; o status manual continua vencendo.
@@ -107,15 +107,14 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 5. Cache de explosão cresce um doc por frase; o `db` tem teto de documentos por banco (`quota_exceeded`). Sem limpeza ainda.
 
 **3 pontos fracos e mitigação**
-1. Sem log de eventos: estado manual não tem histórico. Mitigar quando o W01 entrar (emitir `mark_word`/`encounter`).
+1. O estado manual vive só no `lexstate` (o log tem o `mark_word`, mas ninguém reconstrói o léxico a partir dele ainda). Mitigação: `rebuild` do léxico a partir do log numa fatia futura (D-04).
 2. Sem tela do léxico inteiro (buscar, filtrar, desfazer em lote). Próxima fatia.
 3. Lemas dependem do Claude; o pacote do W10 tornará isso determinístico.
 
-**Próximo passo exato:** mergear o PR da fatia 1, publicar o Artifact; depois, quando `events.ts` do W01 estiver no main, emitir `encounter` em `finish()` do Ler e no toque de palavra (um evento por leitura com as formas encontradas, não um por palavra).
+**Próximo passo exato:** fatia 2 — tela do léxico (lista por estado, busca, mudança em lote) dentro do painel do Ler/Progresso, e limpeza do cache `xs/`.
 
 ## Pendências
 
-- `encounter` (W01).
 - Tela "Léxico" (lista por estado, busca, mudar em lote).
 - Revisão dentro do texto à la Orbit: cards vencidos cujas palavras aparecem no texto ganham pergunta no fim do parágrafo (combinar com W02/W05).
 - Limpeza do cache `xs/` (mais antigos que N dias ou acima de M docs).

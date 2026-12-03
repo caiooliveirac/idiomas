@@ -5,6 +5,7 @@ import { sentences, tokenize, norm } from '../lib/text'
 import { app, L, saveLex, bump } from '../state'
 import { wordStatus, setStatus, clearStatus, link, counts, ST_NAME, type St } from '../lib/lexicon'
 import { profile } from '../lib/words'
+import { logEvent } from '../lib/events'
 import { byCode } from '../lib/languages'
 import { glossPrompt } from '../lib/prompts'
 import { speak, canSpeak } from '../lib/claude'
@@ -104,7 +105,7 @@ export function StatusPicker({ w }: { w: string }) {
   const k = norm(w)
   if (!k) return null
   const st = wordStatus(d, w), e = d.lx?.[k], manual = e?.s !== undefined
-  const pick = (s: St) => { setStatus(d, w, s); saveLex(code); bump(); set(x => x + 1) }
+  const pick = (s: St) => { const from = st; setStatus(d, w, s); saveLex(code); bump(); set(x => x + 1); logEvent({ kind: 'mark_word', modality: 'read', result: 'done', item: k, src: 'lexico', meta: { st: s, from } }, code) }
   const auto = () => { clearStatus(d, w); saveLex(code); bump(); set(x => x + 1) }
   return (
     <div className="mt-3">

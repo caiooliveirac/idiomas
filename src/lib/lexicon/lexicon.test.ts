@@ -138,3 +138,12 @@ describe('persistência', () => {
     expect(Object.keys(d.lx!)).toEqual(['bx', 'ax'])
   })
 })
+
+describe('encontros (W01 encounter)', () => {
+  it('itens incluem a forma e o lema conhecido, sem números nem repetição', async () => {
+    const { encounterItems, link } = await import('./index')
+    const d: LexData = { lex: new Set(), cards: [], lx: {} }
+    link(d, 'ging', 'gehen'); link(d, 'المستشفى', 'مستشفى')
+    expect(encounterItems(d, ['Ging', 'ging', 'nach', '2024', 'المستشفى'])).toEqual(['ging', 'gehen', 'nach', 'المستشفى', 'مستشفى'])
+  })
+})

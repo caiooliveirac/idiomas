@@ -203,3 +203,17 @@ export function counts(d: LexData) {
   keys.forEach(k => { c[wordStatus(d, k)]++ })
   return c
 }
+
+/**
+ * Itens de um evento `encounter` (W01): as formas vistas e, junto, o lema de cada uma quando o
+ * léxico o conhece. Assim o reencontro de "ging" também conta para "gehen" (FINDINGS I-88).
+ */
+export function encounterItems(d: LexData, forms: Iterable<string>): string[] {
+  const out = new Set<string>()
+  for (const f of forms) {
+    const k = norm(f); if (!k || /^\d+$/.test(k)) continue
+    out.add(k)
+    const l = d.lx?.[k]?.l; if (l) out.add(l)
+  }
+  return [...out]
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, bump, saveCur, saveText, saveLex, saveProf, day, saveDay, addCards, go, type Reading } from '../state'
-import { markRestKnown, link } from '../lib/lexicon'
+import { markRestKnown, link, encounterItems } from '../lib/lexicon'
 import { LexLegend, useLexColors } from './WordSheet'
 import { byCode, isBeginner, nonLatin } from '../lib/languages'
 import { THEMES, readingPrompt, glossPrompt } from '../lib/prompts'
@@ -16,6 +16,7 @@ import { TextAnalysis } from './Analysis'
 import { markRead, listLib } from '../lib/sources'
 import { isNew } from '../lib/fsrs'
 import { profile, wordClass } from '../lib/words'
+import { logEvent, encounterEvent } from '../lib/events'
 
 const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
 
@@ -114,12 +115,14 @@ export default function Read() {
     const k = norm(w); if (!k) return
     if (mode !== 'marcar') { setSheet({ w, s: sent }); return }
     if (d.marked.has(k)) { d.marked.delete(k); setSheet(null) } else { d.marked.add(k); setSheet({ w, s: sent }) }
+    logEvent({ kind: 'mark_word', modality: 'read', result: 'done', item: k, src: 'ler', meta: { on: d.marked.has(k), text: c?.id || '' } }, code)
     saveCur(); bump()
   }
   // Ler ouvindo: cada frase vira uma linha de TTS com id próprio; onLine diz qual frase está soando e ela acende no texto.
   async function play(from = 0) {
     if (speaking) { stopSpeaking(); setSpeaking(''); return }
     const dd = day(); dd.listened++; saveDay()
+    logEvent({ kind: 'listen', modality: 'listen', result: 'done', item: c?.id, src: 'ler', meta: { mode: 'ler-ouvindo' } }, code)
     const lines = sents.flatMap((ss, pi) => pi < from ? [] : ss.map((t, si) => ({ text: t, id: `p${pi}s${si}` })))
     if (!lines.length) return
     setSpeaking(lines[0].id)
@@ -147,6 +150,8 @@ export default function Read() {
     saveText({ id: c.id, date: today(), title: c.title, theme: c.theme, folge: c.folge || null, words, unknown: [...d.marked], coverage: +cov.toFixed(4), ...(c.source ? { url: c.source.url, source: c.source.name } : {}) })
     if (c.theme === 'serie' && c.summary) { d.prof.series = { ...d.prof.series, folge: c.folge || d.prof.series.folge + 1, summary: c.summary }; saveProf() }
     const dd = day(); dd.readings++; dd.words += words; saveDay(); saveLex()
+    const enc = encounterEvent(encounterItems(d, all.filter(t => t.word).map(t => t.t)), { item: c.id, modality: 'read', src: 'ler' }); if (enc) logEvent(enc, code)
+    logEvent({ kind: 'read_done', modality: 'read', result: 'done', item: c.id, n: words, src: 'ler', meta: { coverage: +cov.toFixed(4), unknown: d.marked.size, cards: n, theme: c.theme, real: !!c.source } }, code)
     d.cur = null; d.marked = new Set(); saveCur(); setDone({ cov, cards: n, words }); setSheet(null); bump()
   }
 
