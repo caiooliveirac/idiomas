@@ -59,7 +59,7 @@ ${knownLine(lang)}${others.length ? ` Also currently studying: ${others.join(', 
 ${speech ? 'The text was dictated (speech-to-text): ignore punctuation/capitalization problems, focus on grammar and word choice.' : ''}
 Learner text:
 """${text.slice(0, 6000)}"""
-Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","src":"ISO code of the source language if the error is interference, else empty","hint":"very short explanation in Portuguese"}],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
+Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","src":"ISO code of the source language if the error is interference, else empty","hint":"very short explanation in Portuguese"}],"used":["categories from the same list that the learner used CORRECTLY at least once in this text (positive evidence; only when clearly attempted)"],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
 Max 4 chunks. List every real error, not style preferences.`
 }
 

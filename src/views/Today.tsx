@@ -2,6 +2,8 @@ import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, saveProf
 import { plan, GOAL_PT, type DirectorInput, type Goal, type PlanItem } from '../lib/director'
 import { detect, briefs } from '../lib/mastery/misconceptions'
 import { grammarGraph, byPrereq } from '../lib/mastery/prereq'
+import { uncertain } from '../lib/mastery'
+import { useMastery } from './Mastery'
 import { isNew } from '../lib/fsrs'
 import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
@@ -78,9 +80,11 @@ function directorInput(code: string): DirectorInput {
 }
 
 function Plan({ code }: { code: string }) {
+  const live = useMastery(code)
   const lang = byCode(code), d = L(code), lv = app.global.langs[code].level
   if (!d) return null
-  const P = plan(directorInput(code)), items = P.items
+  const now = Date.now(), unc = live ? uncertain(live.snap, 'rcl', now, 999).length + uncertain(live.snap, 'prd', now, 999).length : 0
+  const P = plan({ ...directorInput(code), uncertain: unc }), items = P.items
   const m = P.total
   const next = items.findIndex(it => !it.done)
   const left = items.filter(it => !it.done).reduce((a, it) => a + it.min, 0)

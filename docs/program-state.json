@@ -115,14 +115,16 @@
       "depends": [
         "W01"
       ],
-      "state": "fatias 1, 2, 3a mergeadas; espera eventos do W01",
+      "state": "entregue: domínio ligado ao log, diretor, grafo, misconceptions; pendente só recalibração com dados reais e cota de novos (W02)",
       "spec": "docs/specs/W09-dominio-diretor.md",
       "branch": "claude/project-thread-dbfcwd",
       "prs": [
         15,
-        20
+        20,
+        21,
+        36
       ],
-      "next": "evidence.ts sobre src/lib/events.ts quando o W01 mergear"
+      "next": "recalibrar PARAMS do BKT após ~2.000 eventos; combinar buildSession com W02"
     },
     {
       "id": "W10",
