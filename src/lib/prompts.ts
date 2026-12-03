@@ -124,6 +124,15 @@ Return ONLY JSON {"bands":[{"band":1000,"words":["12 lemmas"]},{"band":2000,"wor
 Nouns without articles. Double-check that every pseudoword is not a real word.`
 }
 
+/** W10: o teste de vocabulário vem do pacote de dados (faixas reais de frequência); o Claude só completa
+ *  pseudopalavras em escritas não alfabéticas e a romanização. As pseudopalavras voltam conferidas contra o pacote. */
+export function vocabAssistPrompt(lang: string, words: string[], needPseudo: boolean) {
+  const L = byCode(lang)
+  return `${needPseudo ? `Invent 15 pseudowords for a Yes/No vocabulary test (Meara's X_Lex) in ${L.pt} (code ${lang}): strings that look perfectly plausible in ${L.pt} (real characters/kana/syllable blocks combined the way real words are, typical length and structure of nouns, verbs and adjectives) but are NOT real words in any common dictionary. Double-check each one.
+` : ''}Give a standard romanization (pinyin with tones / Hepburn romaji / Revised Romanization / standard transliteration) for each of these ${L.pt} words${needPseudo ? ' and for each pseudoword' : ''}: ${words.join(', ')}
+Return ONLY JSON {${needPseudo ? '"pseudo":["15 pseudowords"],' : ''}"translit":{"word":"romanization"}}`
+}
+
 /** Conversa com papel (role-play): o Claude é o interlocutor e faz recast implícito da sua última fala (Lyster e Ranta, 1997; hipótese da interação de Long). */
 export function rolePrompt(lang: string, level: Level, situation: string, history: { who: 'eu' | 'ele'; t: string }[]) {
   const L = byCode(lang), beg = isBeginner(level)

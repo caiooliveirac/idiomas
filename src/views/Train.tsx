@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { app, L, bump, day, saveDay, saveProf, type VocabTest } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
-import { vocabTestPrompt } from '../lib/prompts'
+import { vocabTestPrompt, vocabAssistPrompt } from '../lib/prompts'
+import { loadPack } from '../data/lang/pack'
+import { buildVocabTest, packSelfSufficient, testItems } from '../data/lang/vocabtest'
 import { sentences, tokenize, norm, wordDiff, today, countWords } from '../lib/text'
 import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Empty } from '../ui'
@@ -254,17 +256,20 @@ function VocabMeter({ code }: { code: string }) {
   const [k, setK] = useState(0)
   const [yes] = useState(() => new Set<string>())
   const [res, setRes] = useState<VocabTest | null>(null)
+  // W10: o pacote de dados do idioma (lang/<code>.json) dá as faixas reais de frequência e as pseudopalavras.
+  const [pack, setPack] = useState<{ self: boolean; credit?: string } | null>(null)
+  useEffect(() => { loadPack(code).then(ix => setPack(ix ? { self: packSelfSufficient(ix, lang.script) } : null)) }, [code])
+  const [building, setBuilding] = useState(false)
   async function startTest() {
-    const j = await ask.run<any>(vocabTestPrompt(code, Date.now() % 997))
-    if (!j?.bands?.length || !j?.pseudo?.length) return
-    const it = [...j.bands.flatMap((b: any) => (b.words || []).map((w: string) => ({ w, k: b.band + ':' + w }))), ...j.pseudo.map((w: string) => ({ w, k: 'p:' + w }))]
-    for (let i = it.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [it[i], it[r]] = [it[r], it[i]] }
-    yes.clear(); setT(j); setItems(it); setK(0); setRes(null)
+    setBuilding(true)
+    const j = await buildVocabTest({ code, script: lang.script, nonLatin: lang.script !== 'latin', ai: caps.ai, seed: Date.now() % 100000, load: loadPack, ask: q => ask.run<any>(q), assistPrompt: vocabAssistPrompt, fullPrompt: vocabTestPrompt }).finally(() => setBuilding(false))
+    if (!j) return
+    yes.clear(); setT(j); setItems(testItems(j)); setK(0); setRes(null)
   }
   function answer(y: boolean) {
     if (y) yes.add(items[k].k)
     if (k + 1 < items.length) { setK(k + 1); return }
-    const r = scoreVocab(t, yes); setRes(r); setT(null)
+    const r = { ...scoreVocab(t, yes), src: t.src }; setRes(r); setT(null)
     p.vocabTests = [...(p.vocabTests || []), r].slice(-20); saveProf(code); bump()
   }
   useEffect(() => {
@@ -290,8 +295,9 @@ function VocabMeter({ code }: { code: string }) {
       {last.fa > 0.2 && <p className="text-sm text-red mt-2">Muitos "conheço" em palavras inventadas: o resultado fica pouco confiável. Refaça marcando só o que você realmente reconhece.</p>}
       <p className="text-sm mt-3">{vocabNote(last.est)}</p>
     </div>}
-    <div><button className="btn y" disabled={ask.busy || !caps.ai} onClick={startTest}>{ask.busy ? 'Montando o teste…' : last ? 'Refazer o teste' : 'Começar o teste'}</button>{ask.node}</div>
-    {!caps.ai && <p className="text-sm text-muted">O teste é montado pelo Claude com a página aberta no claude.ai.</p>}
+    <div><button className="btn y" disabled={building || ask.busy || !(caps.ai || pack?.self)} onClick={startTest}>{building || ask.busy ? 'Montando o teste…' : last ? 'Refazer o teste' : 'Começar o teste'}</button>{ask.node}</div>
+    {pack ? <p className="text-xs text-muted">Faixas de frequência reais por lema e pseudopalavras conferidas contra o vocabulário do idioma. Dados: wordfreq, Universal Dependencies e UniMorph (licenças CC BY-SA; detalhes em docs/data/matriz.md).</p>
+      : !caps.ai && <p className="text-sm text-muted">O teste é montado pelo Claude com a página aberta no claude.ai.</p>}
   </div>
 }
 

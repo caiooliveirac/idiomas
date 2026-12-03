@@ -120,11 +120,11 @@
       "title": "Engenharia de dados linguísticos",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W10.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W10-dados-linguisticos.md",
+      "branch": "claude/project-thread-ucnzov",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "Fatia 1 (pacotes dos 25 + medidor de vocabulário) em PR; depois Kaikki (IPA/gênero) e Tatoeba quando houver rede para esses hosts"
     },
     {
       "id": "W11",
