@@ -10,6 +10,7 @@ export interface LibItem {
   id: string; title: string; url: string; source: string; license: string; author?: string
   topic: string; level: string; words: number; paragraphs: string[]; full: boolean
   summary_pt?: string; date: string; published?: string; req?: string; read?: string
+  needsReview?: boolean   // trazido por agente pela caixa de entrada (W12, text.add)
 }
 export interface LibReq { id: string; topic: string; note: string; created: number; status: 'fila' | 'pronto' | 'falhou'; done?: number; items?: string[]; msg?: string }
 
