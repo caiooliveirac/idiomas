@@ -140,6 +140,11 @@ Resultado gravado pelo app:
 - knowledge-graph-mcp tem `ready_to_learn`; não temos grafo ainda, então `getGraph` foi documentado como pendente do W09 em vez de inventar um grafo falso.
 - Refino: `scenario.draft` reaproveita o validador do W06 em vez de duplicar regras.
 
+**Revisão do Codex no #34 (P1 e 2×P2)**
+- P1, revisão gravada duas vezes no log (prefixos `ag` e `ea`): já estava corrigido antes do merge. Ficou um caminho só, com `agentEventId` = `ea:<rid>`, o formato do W01.
+- P2, o export ignorava idiomas em "depois" que não estavam carregados: agora entra todo idioma com perfil salvo no `db`.
+- P2, o export não levava `clips/` (áudio minerado), `meta/speech` e `meta/bridge-*`: agora leva a coleção `meta` inteira e `clips`.
+
 ## Decisões
 
 - Auto-aplicar o que passa na validação (sem fila de aprovação): ver Escopo.
