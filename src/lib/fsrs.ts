@@ -34,6 +34,7 @@ export interface Card {
   step?: number
   /** Dias agendados na última revisão (0 = passo em minutos). */
   sched?: number
+  needsReview?: boolean   // criado por agente (W12): fica fora da fila até o Caio aprovar
 }
 
 const round8 = (x: number) => Math.round(x * 1e8) / 1e8

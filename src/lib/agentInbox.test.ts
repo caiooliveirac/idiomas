@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { validate, scriptOk, applyReviews, pendingFirst, processInbox, buildSummary, describe as say, LIMITS, type Ctx } from './agentInbox'
 import { schedule, type Card } from './fsrs'
+import { consulta } from '../data/missions/consulta'
 
 const NOW = Date.UTC(2026, 11, 3, 12)
 const H = 36e5
@@ -153,7 +154,7 @@ describe('fila e avisos', () => {
   })
   it('descreve em português', () => {
     const v = validate(doc('de', 'cards.add', { cards: [{ lemma: 'die Waage' }, { lemma: '病院' }] }), ctx('de'))
-    expect(say(v.plan, v.status, v.problems)).toBe('teste criou 1 card (1 recusado).')
+    expect(say(v.plan, v.status, v.problems)).toBe('teste criou 1 card para revisar (1 recusado).')
     const r = validate(doc('de', 'x', {}), ctx('de'))
     expect(say(r.plan, r.status, r.problems)).toBe('Um agente: pedido recusado (unknown_kind).')
   })
@@ -164,15 +165,18 @@ describe('processInbox', () => {
     const log: string[] = [], written: any[] = []
     let cards: Card[] = [card('c1', 'die Waage', { state: 'review', S: 5, D: 5, last: NOW - 6 * 864e5, due: NOW, reps: 3 })]
     let params: any = null
+    const texts: any[] = [], missions: any[] = []
     const deps = {
       ctx: (code: string): Ctx => ({ lang: code, level: 'B1', now: NOW, cards }),
       addCards: (cs: any[]) => { const ids = cs.map((c, i) => 'n' + i); cards = [...cards, ...cs.map((c, i) => ({ ...c, id: ids[i], created: NOW }))]; return ids },
       saveReviewed: (cs: Card[]) => { cs.forEach(c => { cards = cards.map(x => (x.id === c.id ? c : x)) }) },
       saveParams: (p: any) => { params = p },
+      saveText: (id: string, x: any) => { texts.push([id, x]) },
+      saveScenario: (id: string, m: any) => { missions.push([id, m]) },
       write: (d: any) => written.push(d),
       notify: (m: string) => log.push(m),
     }
-    return { deps, log, written, get cards() { return cards }, get params() { return params } }
+    return { deps, log, written, texts, missions, get cards() { return cards }, get params() { return params } }
   }
   it('aplica, grava o resultado e é idempotente entre cargas', () => {
     const t = mk()
@@ -186,7 +190,7 @@ describe('processInbox', () => {
     expect(out.map(d => [d.id, d.status])).toEqual([['a', 'partial'], ['b', 'applied'], ['c', 'applied']])
     expect(out[0].result).toMatchObject({ applied: 1, created: ['n0'], problems: [{ i: 1, code: 'duplicate' }] })
     expect(t.cards.find(c => c.id === 'c1')?.last).toBe(NOW - H)
-    expect(t.log).toEqual(['teste criou 1 card (1 recusado).', 'teste registrou 1 revisão conversada.', 'teste: Bom dia'])
+    expect(t.log).toEqual(['teste criou 1 card para revisar (1 recusado).', 'teste registrou 1 revisão conversada.', 'teste: Bom dia'])
     // segunda carga: os documentos já processados não mudam nada; um pedido novo com o mesmo rid é recusado
     const again = processInbox('de', [...out, doc('de', 'review.log', { reviews: [{ rid: 'r1', card: 'c1', grade: 1, at: NOW }] }, { id: 'e' })], t.deps)
     expect(again.map(d => [d.id, d.status, d.result?.problems[0]?.code])).toEqual([['e', 'rejected', 'repeated']])
@@ -213,8 +217,71 @@ describe('buildSummary', () => {
 describe('avisos agrupados', () => {
   it('mais de 3 pedidos viram um aviso só', () => {
     const msgs: string[] = []
-    const deps = { ctx: (c: string): Ctx => ({ lang: c, level: 'B1', now: NOW, cards: [] }), addCards: () => [], saveReviewed: () => {}, saveParams: () => {}, write: () => {}, notify: (m: string) => msgs.push(m) }
+    const deps = { ctx: (c: string): Ctx => ({ lang: c, level: 'B1', now: NOW, cards: [] }), addCards: () => [], saveReviewed: () => {}, saveParams: () => {}, saveText: () => {}, saveScenario: () => {}, write: () => {}, notify: (m: string) => msgs.push(m) }
     processInbox('de', [1, 2, 3, 4].map(i => doc('de', 'note', { text: 'n' + i }, { id: 'n' + i })).concat([doc('de', 'zzz', {}, { id: 'z' })]), deps)
     expect(msgs).toEqual(['5 pedidos de agentes processados: 4 aplicados, 1 recusados.'])
+  })
+})
+
+describe('text.add', () => {
+  it('aceita texto em de, ja e ar e conta palavras', () => {
+    const de = validate(doc('de', 'text.add', { title: 'Herzinsuffizienz', text: 'Die Patientin hat Atemnot.\n\nSie nimmt zu.', level: 'B2', url: 'http://x' }), ctx('de'))
+    expect(de.status).toBe('ok')
+    if (de.plan?.kind !== 'text.add') throw new Error()
+    expect(de.plan.text).toMatchObject({ paragraphs: ['Die Patientin hat Atemnot.', 'Sie nimmt zu.'], words: 7, level: 'B2', url: '', license: 'uso pessoal' })
+    const ja = validate(doc('ja', 'text.add', { title: '病院', paragraphs: ['今日は病院に行きました。MRIを受けました。'] }), ctx('ja'))
+    expect(ja.status).toBe('ok')
+    const ar = validate(doc('ar', 'text.add', { title: 'مستشفى', text: 'ذهبت إلى المستشفى اليوم.' }), ctx('ar'))
+    expect(ar.status).toBe('ok')
+  })
+  it('recusa texto em outro idioma, vazio, grande ou com HTML', () => {
+    expect(validate(doc('ja', 'text.add', { title: 't', text: 'Das ist Deutsch.' }), ctx('ja')).problems[0].code).toBe('wrong_script')
+    expect(validate(doc('de', 'text.add', { title: 't', text: '   ' }), ctx('de')).problems[0].code).toBe('bad_payload')
+    expect(validate(doc('de', 'text.add', { title: 't', text: 'Wort '.repeat(5000) }), ctx('de')).problems[0].code).toBe('too_many')
+    expect(validate(doc('de', 'text.add', { title: 't', text: 'Ein <b>Text</b>' }), ctx('de')).problems[0].code).toBe('bad_field')
+    expect(validate(doc('de', 'text.add', { text: 'Ein Text' }), ctx('de')).problems[0].code).toBe('bad_field')
+  })
+})
+
+describe('scenario.draft', () => {
+  it('aceita missão válida do W06 e recusa missão quebrada com os erros do validador', () => {
+    expect(validate(doc('de', 'scenario.draft', { mission: consulta }), ctx('de')).status).toBe('ok')
+    const broken = { ...consulta, phases: [{ ...consulta.phases[0], objectives: ['nao-existe'] }] }
+    const v = validate(doc('de', 'scenario.draft', { mission: broken }), ctx('de'))
+    expect(v.status).toBe('rejected')
+    expect(v.problems.length).toBeGreaterThan(0)
+    expect(validate(doc('de', 'scenario.draft', {}), ctx('de')).problems[0].code).toBe('bad_payload')
+  })
+  it('processInbox grava texto e rascunho com o id do pedido', () => {
+    const msgs: string[] = [], texts: any[] = [], missions: any[] = []
+    const deps = { ctx: (c: string): Ctx => ({ lang: c, level: 'B1', now: NOW, cards: [] }), addCards: () => [], saveReviewed: () => {}, saveParams: () => {}, saveText: (id: string, x: any) => texts.push(id), saveScenario: (id: string) => missions.push(id), write: () => {}, notify: (m: string) => msgs.push(m) }
+    const out = processInbox('de', [doc('de', 'text.add', { title: 'T', text: 'Ein Text.' }, { id: 't1' }), doc('de', 'scenario.draft', { mission: consulta }, { id: 'm1' })], deps)
+    expect(out.map(d => d.status)).toEqual(['applied', 'applied'])
+    expect([texts, missions]).toEqual([['t1'], ['m1']])
+  })
+})
+
+describe('summary: vencidos e revisão', () => {
+  it('lista vencidos sem os que esperam revisão e conta needsReview', () => {
+    const cards = [card('a', 'eins', { state: 'review', due: NOW - H }), card('b', 'zwei', { state: 'review', due: NOW - 2 * H, needsReview: true }), card('c', 'drei', { needsReview: true, domain: 'agente' })]
+    const s = buildSummary({ lang: 'de', level: 'B1', now: NOW, cards, due: 1, newLeft: 0, gaps: {}, gapEx: [], lexSize: 0, days: [] })
+    expect(s.dueList.map(c => c.id)).toEqual(['a'])
+    expect(s.needsReview).toBe(2)
+    expect(s.domains).toEqual([{ k: 'outro', n: 2 }, { k: 'agente', n: 1 }])
+  })
+})
+
+describe('revisão conversada no log do W01', () => {
+  it('gera eventos review válidos, com id estável por rid', async () => {
+    const { reviewTrail, agentEventId } = await import('./agentInbox')
+    const { reviewEvent, makeEvent, validateEvent } = await import('./events')
+    const base = [card('c1', 'die Waage', { state: 'review', S: 5, D: 5, last: NOW - 6 * 864e5, due: NOW - 864e5, reps: 3 })]
+    const trail = reviewTrail(base, [{ rid: 'r 2', card: 'c1', grade: 3, at: NOW - H }, { rid: 'r1', card: 'c1', grade: 1, at: NOW - 2 * H }])
+    expect(trail.map(x => x.r.rid)).toEqual(['r1', 'r 2'])
+    expect(trail[1].before).toEqual(trail[0].after)
+    const evs = trail.map(({ r, before, after }) => makeEvent(reviewEvent(before, after, r.grade, r.at, 0.9, { id: agentEventId(r.rid), src: 'agente' }), 'de', NOW))
+    evs.forEach(e => expect(validateEvent(e, 'de')).toEqual([]))
+    expect(evs.map(e => e.id)).toEqual(['ea:r1', 'ea:r 2'])
+    expect(evs[0]).toMatchObject({ kind: 'review', src: 'agente', grade: 1, result: 'fail', t: NOW - 2 * H })
   })
 })

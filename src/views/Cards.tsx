@@ -11,6 +11,7 @@ import { useAsk, useCaps, Panel } from '../ui'
 import { VisualCard, MnemoBox } from '../lib/visual/Stage'
 import { logEvent, reviewEvent } from '../lib/events'
 import { MinedCtx } from './MinedCtx'
+import AgentReview from './AgentReview'
 
 /** Replaneja a agenda (plantões, prova) uma vez por sessão ao abrir os cards. */
 let replanned = false
@@ -66,6 +67,7 @@ export default function Cards() {
         <h1 className="display text-[clamp(28px,3.4vw,38px)]">Cards · <span style={{ fontFamily: lang.font }}>{lang.native}</span></h1>
         <div className="text-sm text-muted flex flex-wrap gap-x-2"><b className="text-ink">{queue.length} agora</b><span>· {fresh} novos</span><span>· {mature}/{d.cards.length} firmes</span><span>· hoje {day(code).reviews}</span></div>
       </div>
+      <AgentReview />
       <AnimatePresence mode="wait">
         {!c ? (
           <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[300px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] p-8 pt-10 flex flex-col items-center justify-center text-center gap-3 before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">

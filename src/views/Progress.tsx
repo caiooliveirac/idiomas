@@ -7,10 +7,12 @@ import { useAsk, useCaps, Panel, Stat } from '../ui'
 import { VocabBars, vocabNote } from './Train'
 import { go } from '../state'
 import { langName, bridges } from '../lib/polyglot'
+import MasteryPanel from './Mastery'
 import { MARKS, totalH, markOf, goalMin, goalCheck } from '../lib/input'
 import { AgendaPanel } from './Agenda'
 import { applyAgenda } from '../lib/schedule/live'
 import EventLogPanel from './EventLog'
+import ExportData from './ExportData'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -119,6 +121,7 @@ export default function Progress() {
           <button className="btn mt-3" disabled={ask.busy || !caps.ai} onClick={async () => { const j = await ask.run<any>(analysisPrompt(code, p.level, summary()), 'complex'); if (j) { p.analysis = { date: today(), ...j }; saveProf(code); bump() } }}>{ask.busy ? 'Analisando…' : 'Analisar meu progresso'}</button>
           {ask.node}
         </Panel>
+        <ExportData />
         <Panel title="Ritmo e prova">
           <div className="flex flex-wrap gap-3 items-end">
             <label className="field w-28">Min/dia<input className="input" type="number" min={10} max={180} step={5} value={p.minutes} onChange={e => set('minutes', Math.max(10, Math.min(180, +e.target.value || 30)))} /></label>
@@ -130,6 +133,7 @@ export default function Progress() {
         </Panel>
         <AgendaPanel code={code} />
       </div>
+      <MasteryPanel code={code} />
       <details className="mt-6"><summary className="cursor-pointer font-bold py-2">Dados para analisar no chat com o Claude</summary>
         <textarea className="input font-mono text-xs" rows={8} readOnly value={JSON.stringify(summary(), null, 1)} />
         <button className="btn sm ghost mt-2" onClick={() => navigator.clipboard?.writeText(JSON.stringify(summary())).catch(() => {})}>Copiar</button>

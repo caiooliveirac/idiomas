@@ -3,10 +3,11 @@ import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
 import { dueQueue, schedule, effectiveW, dayNo, type Card, type FsrsFit } from './lib/fsrs'
 import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
+import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
 import { fromDocs, toDocs, type LexMap } from './lib/lexicon'
-import { processInbox, buildSummary, type InboxDoc, type FsrsParams } from './lib/agentInbox'
+import { processInbox, buildSummary, agentEventId, type InboxDoc, type FsrsParams } from './lib/agentInbox'
 import { startEvents, logEvent, reviewEvent } from './lib/events'
 
 export interface LangProfile {
@@ -152,11 +153,18 @@ export function setLang(code: string) { app.global.current = code; saveGlobal();
 export function setStatus(code: string, status: Status) { app.global.langs[code].status = status; saveGlobal(); if (status !== 'later') loadLang(code); bump() }
 export function setLevel(code: string, level: Level) { app.global.langs[code].level = level; if (L(code)) { L(code).prof.level = level; saveProf(code) } saveGlobal(); bump() }
 
+/** Fila do dia: a agenda (W02) decide o quê; a ordem é intercalada por tópico, no máx. 5 seguidos do mesmo domínio (W09). */
 export const queueFor = (code = app.global.current) => {
   const d = L(code); if (!d) return []
   const now = Date.now(), cfg = agendaOf(app.global.agenda)
   const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
-  return dueQueue(d.cards, newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+  const q = dueQueue(d.cards.filter(c => !c.needsReview), newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+  return interleave(q.map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c)
+}
+/** Aprova (ou corrige e aprova) um card criado por agente: a partir daí ele entra na fila (W12). */
+export function approveCard(id: string, patch: Partial<Card> = {}, code = app.global.current) {
+  const c = L(code)?.cards.find(x => x.id === id); if (!c) return
+  Object.assign(c, patch); delete c.needsReview; saveCard(c, code); bump()
 }
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
@@ -200,19 +208,26 @@ export async function checkInbox(code: string) {
     const docs = await db.list<InboxDoc>(lp(code, 'inbox'))
     const done = processInbox(code, docs, {
       ctx: c => ({ lang: c, level: L(c).prof.level, now: Date.now(), cards: L(c).cards }),
-      addCards: (cs, domain, source) => { const before = new Set(L(code).cards.map(c => c.id)); addCards(cs, domain, source, code); return L(code).cards.filter(c => !before.has(c.id)).map(c => c.id) },
+      addCards: (cs, domain, source) => {
+        const before = new Set(L(code).cards.map(c => c.id)); addCards(cs, domain, source, code)
+        const made = L(code).cards.filter(c => !before.has(c.id))
+        made.forEach(c => { c.needsReview = true; saveCard(c, code) })   // D-35: conteúdo de agente nasce para revisão
+        return made.map(c => c.id)
+      },
       saveReviewed: (cs, rs) => {
         const x = L(code), byId = new Map(cs.map(c => [c.id, c])), wasNew = x.cards.filter(c => byId.has(c.id) && (!c.state || c.state === 'new')).length
         // W01: cada revisão conversada vira evento de revisão (id derivado do rid: reprocessar não duplica)
         const cur = new Map(x.cards.map(c => [c.id, c])), ret = x.prof.retention
-        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
+        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: agentEventId(r.rid), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
         x.cards = x.cards.map(c => byId.get(c.id) || c); cs.forEach(c => saveCard(c, code))
         const dy = day(code); dy.reviews += rs.length; dy.newCards += wasNew; dy.again += rs.filter(r => r.grade === 1).length; saveDay(code)
       },
       saveParams: p => { L(code).prof.fsrsParams = p; saveProf(code) },
+      saveText: (id, t) => db.put(lp(code, 'library/' + id), { id, ...t, full: true, date: today(), needsReview: true }),
+      saveScenario: (id, m) => db.put(lp(code, 'scn/drafts/' + id), { id, mission: m, needsReview: true, created: Date.now() }),
       write: doc => db.put(lp(code, 'inbox/' + doc.id), doc),
       notify: toast,
-    }, d.prof.retention)
+    }, { ret: d.prof.retention, w: effectiveW(d.prof, app.global) })
     if (done.length) bump()
     const days = Object.values(d.days).sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => ({ id: x.id, reviews: x.reviews, again: x.again, minutes: Math.round(Object.values(x.sec || {}).reduce((s, n) => s + n, 0) / 60) }))
     db.put(lp(code, 'agent/summary'), buildSummary({
