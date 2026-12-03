@@ -1,6 +1,6 @@
 # W08 · Gamificação por competência
 
-Estado: **fatias 1 e 2 implementadas** (XP de maestria, constância semanal, escudo de plantão, chefe semanal, territórios, galáxia). Falta a fatia 3. Branch: `claude/project-thread-v08deq`.
+Estado: **concluído** (fatias 1–3). Todos os itens do ROADMAP W08 e do adendo Meta feitos; nada rejeitado além do registrado em "Não entra". Branch: `claude/project-thread-v08deq`.
 
 Regra-mãe (D-03): XP, constância semanal e mapa motivam; **domínio e desbloqueio de competência só com evidência**. O software é dono do estado; o Claude só narra e gera itens (D-02). Tudo é derivado do log de eventos por idioma (D-04): a campanha pode ser reconstruída do zero e não se perde.
 
@@ -99,7 +99,10 @@ locked ─(atraso de cards = 0)→ ready ─(fase 1 feita)→ wounded ─(≥48 
 - Fase 2 (reavaliação ≥ 48 h depois): 8 itens **diferentes**, mesmos lemas; passa com ≥ 70 %.
 - Item com pista conta como erro para o chefe. O chefe não altera cards nem domínio; grava eventos `boss_item` (pede ao W01 o kind, ou usa `review` com `src: 'boss'`).
 
-## Escudo de plantão (fatia 3)
+## Escudo de plantão (fatia 3) [MELHORIA: integrado à agenda do W02 em vez de lista própria]
+
+Implementado: o escudo é um bloqueio `light` de um dia em `global.agenda.blocked` (nota "plantão"), gravado por `setAgenda` do W02, que replaneja as revisões. `shieldDays()` = dias desses bloqueios (+ a lista antiga `freeze.shield`, só leitura). No dia de escudo o Hoje passa ao diretor `minutes = min(minutos, 10)`. Texto original abaixo, mantido como histórico.
+
 
 - `app.global.freeze.shield: string[]` (dias `yyyy-mm-dd` marcados com antecedência). Dia de escudo conta para a sequência como o congelamento e baixa a meta do dia para "mínimo de plantão" (cards vencidos ou 5 min de escuta).
 - Escudo não custa congelamento; limite de 12 dias por mês para não virar férias disfarçadas. XP não compra nada: não há loja (evita recompensa tangível contingente, Deci et al. 1999).
@@ -162,11 +165,11 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - [x] Esperar W01 mergear (#24) (eventos + vitest)
 - [x] Fatia 1: `economy.ts` + `week.ts` + 27 testes + aba Campanha + selo semanal em Hoje
 - [x] Fatia 2: `tracks.ts` + `boss.ts` + galáxia + 19 testes + chefe/territórios/galáxia na aba Campanha
-- [ ] Fatia 3: escudo reduzir a meta do dia (com W02/W09) + marcos de input na trilha ouvir + integração com congelamento + marcos de input na trilha ouvir
+- [x] Fatia 3: escudo = bloqueio leve da agenda do W02 (uma lista só; a agenda alivia os cards), plano do diretor cai para 10 min no dia de plantão, escudo conta na semana e na sequência; marcos de input viraram os territórios de Ouvir (fatia 2)
 - [x] Ciclo de crítica 1 (contra Retention Royale, askesis, Carden, SDT) registrado abaixo
 - [x] Ciclo de crítica 2 registrado abaixo
 - [x] Teste em de, ja, ar (testes de economia, chefe e trilhas rodam com lemas/itens nos três; IME do japonês tratado no chefe)
-- [ ] Publicar Artifact e fechar
+- [x] Publicar Artifact e fechar (v25 pela própria thread; v38 e seguintes pela thread publicadora, regra do coordenador)
 
 ## Ciclos de crítica
 
@@ -192,15 +195,15 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - Pendência (W11): `Train.tsx` ciclo grava shadowing sem `meta.asr`; pedir campo opcional `asr: true` quando houve reconhecimento de voz.
 - Pendência (W02/W09): dia de escudo deveria reduzir a meta do diretor e a carga da agenda (I-05).
 - O evento `review` do W01 já traz `rv.before.S` e `rv.elapsed`, então o peso usa a R prevista direto, sem replay.
-- **Próxima ação:** fatia 3 (escudo reduz meta/carga com W02/W09).
+- **Próxima ação:** nenhuma; workstream fechado. Reabrir só pelos gatilhos do Handoff.
 
 ## Handoff (D-31)
 
 - **Arquivos alterados até agora:** `src/lib/game/{economy,week,boss,tracks}.ts` com testes ao lado, `src/views/Campaign.tsx`, `src/views/Boss.tsx`, `bossPrompt` em `prompts.ts` (aditivo); aditivos em `state.tsx` (`freeze.shield`, `studiedDays`, `shieldDays`, escudo conta na sequência), `App.tsx` (aba), `Today.tsx` (selo semanal no lugar de "dias seguidos").
 - **Testes rodados:** `npm run check` → tsc ok, 386 testes passando (47 do W08). `npm run build` ok. Captura da aba em 1100 px e 390 px sem erro de console. Fatia 1 publicada no Artifact v25 (lista completa D-37); a partir de agora a publicação é feita só pela thread publicadora.
-- **Não feito:** redução da meta do dia e da carga no dia de escudo (fatia 3, depende de W02/W09); chefe não testado com o `sample` real neste ambiente (sem capacidade fora do Artifact).
+- **Não feito:** chefe não testado com o `sample` real neste ambiente (sem capacidade fora do Artifact): na primeira vez que o Caio abrir, conferir se as frases passam em `checkItems`. Pendência W11 (`asr` no ciclo do Treinar) continua.
 - **A próxima sessão precisa saber:** o motor lê eventos do W01 e **não muda o schema do ReviewLog** (D-32). Se faltar `hints` ou a ordem de tentativa no evento, peça ao W01 um campo opcional novo, nunca mude um existente. Retenção-alvo 0,90 (D-33).
 - **5 formas de falhar:** (1) replay do FSRS diverge do agendador real (W02 troca para FSRS-6) e o peso sai errado → usar a função do W02, não uma cópia; (2) evento de revisão sem marca de 1ª tentativa → XP conta repetições; (3) chefe com frases do próprio card → mede memória da frase, não transferência; (4) muitos números na tela viram pressão (Mogavi) → Hoje mostra só um selo; (5) log grande deixa a campanha lenta → memoizar por dia e só reprocessar o dia atual.
 - **Pontos fracos novos da fatia 2:** a correção do chefe exige a forma exata (sinônimo válido conta como erro; mitigação: mostra a resposta e permite nova tentativa sem penalidade); "Ler" depende de o aluno marcar as palavras desconhecidas (mitigação: território, não XP; quando o W09 expuser domínio de leitura, trocar o critério).
 - **3 pontos fracos e mitigação:** (a) peso depende da calibração do FSRS; com poucos dados os R previstos são genéricos → teto de peso 3 e revisão do teto quando o W02 tiver otimizador; (b) itens inéditos do chefe dependem do `sample` → validação de JSON e fallback para cloze das frases minadas; (c) limiares das trilhas são chute inicial → registrar como parâmetros e recalibrar com o W13 (N-of-1).
-- **Próximo passo exato:** fatia 3: expor `isShield(day)` para o diretor (W09, `director.ts`) e a agenda (W02, `schedule/agenda.ts`) reduzirem a meta e a carga no dia de plantão; combinar por mensagem com essas threads antes de tocar nos arquivos delas.
+- **Próximo passo exato:** nenhum obrigatório. Se reabrir: (1) quando o W09 expuser domínio por habilidade, trocar os critérios locais de `tracks.ts` pelos dele; (2) quando o W11 gravar `asr` no ciclo, a fala do Treinar passa a render XP sem mudar nada aqui.

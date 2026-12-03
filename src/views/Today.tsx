@@ -1,4 +1,4 @@
-import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, saveProf, bump, type Day } from '../state'
+import { app, shieldDays, go, setLang, queueFor, focusLangs, maintainLangs, day, L, saveProf, bump, type Day } from '../state'
 import { plan, GOAL_PT, type DirectorInput, type Goal, type PlanItem } from '../lib/director'
 import { detect, briefs } from '../lib/mastery/misconceptions'
 import { grammarGraph, byPrereq } from '../lib/mastery/prereq'
@@ -9,6 +9,7 @@ import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
 import { weekNow } from './Campaign'
+import { SHIELD_MIN } from '../lib/game/week'
 import { THEMES } from '../lib/prompts'
 import { reactivationDue, clashes, langName } from '../lib/polyglot'
 import { coverVars } from '../lib/covers'
@@ -69,7 +70,7 @@ function directorInput(code: string, live?: { evs: any[] } | null): DirectorInpu
   const revs14 = w14.reduce((a, x) => a + (x.reviews || 0), 0)
   const exam = d.prof.examDate ? Math.ceil((Date.parse(d.prof.examDate + 'T12:00:00') - now) / 864e5) : null
   return {
-    minutes: d.prof.minutes, beginner: isBeginner(lv), goal: d.prof.goal || 'escuta', due, newLeft: Math.max(0, q - due),
+    minutes: shieldDays().has(today()) ? Math.min(d.prof.minutes, SHIELD_MIN) : d.prof.minutes, beginner: isBeginner(lv), goal: d.prof.goal || 'escuta', due, newLeft: Math.max(0, q - due),
     secPerCard: revs14 >= 20 ? sec(w14, 'cards') / revs14 : 8,
     week: { ler: sec(w7, 'ler') / 60, ouvir: (sec(w7, 'ouvir') + sec(w7, 'estudio')) / 60, treinar: sec(w7, 'treinar') / 60, produzir: sec(w7, 'produzir') / 60 },
     today: { min: Object.values(dd.sec || {}).reduce((a, b) => a + b, 0) / 60, reviews: dd.reviews, again: dd.again },
