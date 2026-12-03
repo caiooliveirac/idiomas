@@ -102,7 +102,7 @@ Resultado gravado pelo app:
 - [x] Fatia 1: `agentInbox.ts` com validação dos quatro kinds + 26 testes (de, ja, ar, sr)
 - [x] Fatia 1: ler a caixa no `loadLang`, aplicar, gravar resultado, aviso no app; PR #16 mergeado, Artifact v11 publicado (capacidades mantidas: db, user, sample, tts, dictation, mcp host:claude_browser)
 - [x] Fatia 1: `docs/agent-api.md`; o lado do agente foi testado com ArtifactData (batch de 3 pedidos gravado em `data/users/me/l-de/inbox`, 2026-12-03 12:55 UTC)
-- [ ] Teste ponta a ponta: pedidos de teste gravados (`w12-teste-cards-…` deve voltar `partial` com 2 cards e `wrong_script` no item 2; `w12-teste-idioma-errado-…` `rejected`/`bad_lang`; `w12-teste-recado-…` `applied`). Falta o Caio abrir o app em alemão; conferir os documentos depois
+- [x] Teste ponta a ponta (conferido com ArtifactData em 2026-12-03 14:15 UTC, depois de o Caio abrir o app em alemão às 14:03): `w12-teste-cards-…` voltou `partial` com 2 cards criados (`cmx7mkw4n0`, `cmx7mkw4n1`) e `wrong_script` no item 2; `w12-teste-idioma-errado-…` `rejected`/`bad_lang`; `w12-teste-recado-…` `applied`. `l-de/agent/summary` gravado (25 cards, 5 vencidos, `dueList`, `domains`, `needsReview: 1`, ou seja, um dos dois cards de agente já foi aprovado na tela)
 - [x] `review.log` com idempotência por `rid` (guardado no `result.created` do próprio pedido, sem depender do W01)
 - [x] `review.log` grava evento `review` com `src: "agente"` no log do W01 (id estável `ea:<rid>`, o mesmo formato do W01, teste valida com `validateEvent`)
 - [x] `agent/summary` (pontos fracos) gravado pelo app a cada abertura
@@ -122,7 +122,7 @@ Resultado gravado pelo app:
 - [x] Ciclo de crítica 2 e refino
 - [x] Testes em de, ja e ar (unitários; ponta a ponta só em de)
 - [x] PRs #13, #16, #18, #34, #43, #50 mergeados; publicação do #50 pedida à thread publicadora (regra do coordenador: só ela publica)
-- [ ] DoD D-07 completo; program-state.json atualizado (falta só o teste ponta a ponta acima)
+- [x] DoD D-07 completo; program-state.json atualizado
 
 ## Ciclos de crítica
 
@@ -179,4 +179,4 @@ Resultado gravado pelo app:
 
 ## Próxima ação
 
-Único item aberto: quando o Caio abrir o app em alemão, conferir com ArtifactData (`list` em `data/users/me/l-de/inbox` e `get` em `l-de/agent/summary`) se os 3 pedidos de teste voltaram com o status esperado, registrar aqui e fechar o W12. O check-in agendado (trig_01CoxhQue2AVS9yCAMMsP4bN, 18:58 UTC) faz essa conferência.
+Nenhuma: W12 fechado. Evoluções futuras entram por um novo workstream ou pela caixa de entrada.
