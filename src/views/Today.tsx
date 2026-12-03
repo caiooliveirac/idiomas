@@ -1,4 +1,4 @@
-import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, streak, saveProf, bump, type Day } from '../state'
+import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, saveProf, bump, type Day } from '../state'
 import { plan, GOAL_PT, type DirectorInput, type Goal, type PlanItem } from '../lib/director'
 import { detect, briefs } from '../lib/mastery/misconceptions'
 import { grammarGraph, byPrereq } from '../lib/mastery/prereq'
@@ -6,6 +6,7 @@ import { isNew } from '../lib/fsrs'
 import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
+import { weekNow } from './Campaign'
 import { THEMES } from '../lib/prompts'
 import { reactivationDue, clashes, langName } from '../lib/polyglot'
 import { coverVars } from '../lib/covers'
@@ -126,6 +127,7 @@ function Plan({ code }: { code: string }) {
 export default function Today() {
   const now = new Date(), F = focusLangs(), M = maintainLangs()
   const totalDue = [...F, ...M].reduce((a, l) => a + queueFor(l.code).length, 0)
+  const wk = weekNow()
   const words = Object.values(app.data).reduce((a, d) => a + Object.values(d.days).reduce((s, x) => s + (x.words || 0), 0), 0)
   const listenMin = Object.values(app.data).reduce((a, d) => a + d.listen.reduce((s, x) => s + (x.minutes || 0), 0), 0)
   return (
@@ -136,7 +138,7 @@ export default function Today() {
             <div className="kicker">{WD[now.getDay()]}, {now.getDate()} de {MO[now.getMonth()]}</div>
             <h1 className="display text-[clamp(34px,4.6vw,54px)] mt-2">{F.length ? <>Hoje: {F.map((l, i) => <span key={l.code}>{i > 0 && ' e '}<em className="italic">{l.pt.toLowerCase()}</em></span>)}{M.length ? <span className="text-muted">, mais revisão</span> : ''}.</> : 'Escolha um idioma de foco.'}</h1>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5em,1fr))] max-[520px]:grid-cols-2 gap-x-6 gap-y-5 mt-8 pt-5 border-t border-yline">
-              <Stat n={streak()} label={'dias seguidos' + (app.global.freeze?.have ? ` · ${app.global.freeze.have} ${app.global.freeze.have === 1 ? 'congelamento' : 'congelamentos'}` : '')} />
+              <button className="text-left" onClick={() => go('campanha')} aria-label="Abrir a campanha"><Stat n={`${wk.current.credited}/${wk.goal}`} label={'dias na semana' + (wk.run ? ` · ${wk.run} ${wk.run === 1 ? 'semana cumprida' : 'semanas cumpridas'}` : '')} tone={wk.current.met ? 'var(--ok)' : undefined} /></button>
               <Stat n={totalDue} label="cards agora" />
               <Stat n={words.toLocaleString('pt-BR')} label="palavras lidas" />
               <Stat n={Math.round(listenMin)} label="min de escuta" />

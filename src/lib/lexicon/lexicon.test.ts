@@ -147,3 +147,21 @@ describe('encontros (W01 encounter)', () => {
     expect(encounterItems(d, ['Ging', 'ging', 'nach', '2024', 'المستشفى'])).toEqual(['ging', 'gehen', 'nach', 'المستشفى', 'مستشفى'])
   })
 })
+
+describe('lista do léxico', () => {
+  it('filtra por faixa, busca por forma/lema/glosa e explica a origem', async () => {
+    const { listRows, link, setStatus } = await import('./index')
+    const d: LexData = { lex: new Set(['haus', 'gehen']), cards: [card('baum', 'der Baum')], lx: {} }
+    link(d, 'ging', 'gehen', { g: 'foi' }); setStatus(d, 'Berlin', 5)
+    const all = listRows(d)
+    expect(all.total).toBe(5)
+    expect(all.rows[0].k).toBe('berlin')
+    expect(Object.fromEntries(all.rows.map(r => [r.k, r.origin]))).toEqual({ berlin: 'manual', ging: 'lema', baum: 'card', haus: 'lido', gehen: 'lido' })
+    expect(listRows(d, { band: 'ignored' }).rows.map(r => r.k)).toEqual(['berlin'])
+    expect(listRows(d, { band: 'learning' }).rows.map(r => r.k)).toEqual(['baum'])
+    expect(listRows(d, { q: 'geh' }).rows.map(r => r.k).sort()).toEqual(['gehen', 'ging'])
+    expect(listRows(d, { q: 'foi' }).rows.map(r => r.k)).toEqual(['ging'])
+    expect(listRows(d, { band: 'manual' }).total).toBe(1)
+    expect(listRows(d, { limit: 2 }).rows).toHaveLength(2)
+  })
+})

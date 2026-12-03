@@ -79,7 +79,7 @@ export default function RealSources({ onRead }: { onRead: (t: RealText) => void 
                 <li key={it.id} className="py-3 border-b border-line">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <button className="text-left font-semibold font-read text-[18px] hover:underline" style={{ fontFamily: lang.font }} onClick={() => setOpen(open === it.id ? null : it.id)}>{it.title}{it.read && <span className="tag ml-2 align-middle">lido</span>}</button>
-                    <span className="flex flex-wrap gap-1.5"><span className="tag">{it.level}</span><span className="tag">{SRC_TOPICS[it.topic] || it.topic}</span>{it.full && <span className="tag">{it.words} palavras</span>}</span>
+                    <span className="flex flex-wrap gap-1.5"><span className="tag">{it.level}</span><span className="tag">{SRC_TOPICS[it.topic] || it.topic}</span>{it.needsReview && !it.read && <span className="tag" title="Texto trazido por um agente: confira antes de estudar">de agente · revisar</span>}{it.full && <span className="tag">{it.words} palavras</span>}</span>
                   </div>
                   <p className="text-sm text-muted mt-0.5">{it.source} · {it.license}{it.published ? ` · ${it.published}` : ''}{seen != null ? ` · ${Math.round(seen * 100)}% das palavras você já viu no app` : ''}</p>
                   {it.summary_pt && <p className="text-sm mt-1">{it.summary_pt}</p>}

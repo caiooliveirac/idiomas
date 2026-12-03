@@ -8,6 +8,7 @@ import { THEMES, cardsPrompt } from '../lib/prompts'
 import { boldMarks, norm } from '../lib/text'
 import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Panel } from '../ui'
+import { VisualCard, MnemoBox } from '../lib/visual/Stage'
 import { logEvent, reviewEvent } from '../lib/events'
 import { MinedCtx } from './MinedCtx'
 import AgentReview from './AgentReview'
@@ -78,19 +79,20 @@ export default function Cards() {
           <motion.div key={c.id + flip} initial={{ opacity: 0, rotateX: flip ? -8 : 0, y: flip ? 0 : 10 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: .18 }}>
             <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 cursor-pointer before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
               <div className="flex justify-between gap-3 text-[13px] text-muted"><span>{THEMES[c.domain || '']?.pt || c.domain}{c.source ? ' · ' + c.source : ''}</span><span>{isNew(c) ? 'novo' : c.state === 'review' ? `estabilidade ${(c.S || 0).toFixed(1)} d${R != null ? ` · lembrança ${Math.round(R * 100)}%` : ''}` : 'aprendendo'}</span></div>
-              <div className="sent font-read text-[clamp(21px,2.6vw,28px)] leading-snug" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(c.front || '**' + c.lemma + '**') }} />
+              {c.vis ? <VisualCard card={c} flip={flip} code={code} /> : <div className="sent font-read text-[clamp(21px,2.6vw,28px)] leading-snug" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(c.front || '**' + c.lemma + '**') }} />}
               {flip ? (
                 <div className="border-t border-dashed border-line pt-3.5">
                   <div className="font-read text-[22px] font-semibold" style={{ fontFamily: lang.font }}>{c.lemma}</div>
                   {c.translit && <div className="text-sm text-muted">{c.translit}</div>}
                   {c.de && <p className="my-1">{c.de}</p>}
-                  <p className="text-muted">PT: {c.pt}</p>
+                  {c.pt && <p className="text-muted">PT: {c.pt}</p>}
                   {c.why && <p className="text-sm text-muted mt-1">{c.why}</p>}
                   {c.ctx && <MinedCtx c={c} code={code} />}
+                  <MnemoBox card={c} code={code} />
                 </div>
-              ) : <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
+              ) : !c.vis && <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
               <div className="flex justify-between mt-auto">
-                {canSpeak() ? <button className="btn sm ghost" onClick={e => { e.stopPropagation(); speak([{ text: (c.front || c.lemma).replace(/\*\*/g, '') }], code).catch(() => {}) }}>▶ Ouvir</button> : <span />}
+                {canSpeak() && (!c.vis || flip) ? <button className="btn sm ghost" onClick={e => { e.stopPropagation(); speak([{ text: (c.vis ? c.lemma : c.front || c.lemma).replace(/\*\*/g, '') }], code).catch(() => {}) }}>▶ Ouvir</button> : <span />}
                 {!flip && <button className="btn sm">Virar</button>}
               </div>
             </div>

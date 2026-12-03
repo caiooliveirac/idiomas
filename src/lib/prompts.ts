@@ -124,6 +124,15 @@ Return ONLY JSON {"bands":[{"band":1000,"words":["12 lemmas"]},{"band":2000,"wor
 Nouns without articles. Double-check that every pseudoword is not a real word.`
 }
 
+/** W10: o teste de vocabulário vem do pacote de dados (faixas reais de frequência); o Claude só completa
+ *  pseudopalavras em escritas não alfabéticas e a romanização. As pseudopalavras voltam conferidas contra o pacote. */
+export function vocabAssistPrompt(lang: string, words: string[], needPseudo: boolean) {
+  const L = byCode(lang)
+  return `${needPseudo ? `Invent 15 pseudowords for a Yes/No vocabulary test (Meara's X_Lex) in ${L.pt} (code ${lang}): strings that look perfectly plausible in ${L.pt} (real characters/kana/syllable blocks combined the way real words are, typical length and structure of nouns, verbs and adjectives) but are NOT real words in any common dictionary. Double-check each one.
+` : ''}Give a standard romanization (pinyin with tones / Hepburn romaji / Revised Romanization / standard transliteration) for each of these ${L.pt} words${needPseudo ? ' and for each pseudoword' : ''}: ${words.join(', ')}
+Return ONLY JSON {${needPseudo ? '"pseudo":["15 pseudowords"],' : ''}"translit":{"word":"romanization"}}`
+}
+
 /** Conversa com papel (role-play): o Claude é o interlocutor e faz recast implícito da sua última fala (Lyster e Ranta, 1997; hipótese da interação de Long). */
 export function rolePrompt(lang: string, level: Level, situation: string, history: { who: 'eu' | 'ele'; t: string }[]) {
   const L = byCode(lang), beg = isBeginner(level)
@@ -196,6 +205,31 @@ Sentence: "${sentence}"
 Context (surrounding text): "${context.slice(0, 1200)}"
 Return ONLY JSON {"clauses":[{"t":"clause text exactly as in the sentence","type":"oração principal | subordinada (substantiva/adjetiva/adverbial + tipo: causal, concessiva, relativa, final, condicional, temporal…) | infinitiva | coordenada","depth":0 for main clauses, 1 for clauses depending on a main clause, 2 for deeper,"link":"conjunction/relative pronoun that introduces it, or empty","verb":"finite or main verb","tam":"tense, mood, aspect and voice of that verb in Portuguese, e.g. 'Präteritum, indicativo, voz passiva com werden'"}],"roles":[{"t":"phrase exactly as in the sentence","role":"semantic role in Portuguese: agente, paciente, experienciador, beneficiário, instrumento, lugar, tempo, causa, finalidade, modo, tema…","note":"very short"}],"theme_rheme":"which part is known information (tema) and which is new (rema), and why this word order","modality":"modality, hedging or evaluation in the sentence (or empty)","pragmatics":"implicature, tone or what the author wants the reader to think (or empty)","ambiguity":"possible ambiguity or tricky reading (or empty)","vs_pt":"how Portuguese would build the same sentence differently and the typical Brazilian mistake","simple":"the sentence rewritten in simpler ${L.native} at level ${level}"}
 Clauses in sentence order; the clause texts together should cover the sentence.`
+}
+
+// ---------- W07 · cenas visuais (o software valida tudo antes de gravar; D-02) ----------
+export function scenePackPrompt(lang: string, level: Level, scene: { pt: string; objects: { k: string; pt: string }[]; relations: { a: string; rel: string; b: string }[]; actions: { who: string; verb: string; obj?: string }[] }) {
+  const L = byCode(lang)
+  return `You label a simple picture for a ${L.pt} (${L.native}, code ${lang}) learner at CEFR ${level}. Picture: "${scene.pt}" (Portuguese title).
+Objects (key = Portuguese meaning): ${scene.objects.map(o => `${o.k} = ${o.pt}`).join('; ')}.
+Spatial relations, in this order: ${scene.relations.map((r, i) => `${i}) ${r.a} ${r.rel.replace('_', ' ')} ${r.b}`).join('; ') || '(none)'}.
+Actions, in this order: ${scene.actions.map((a, i) => `${i}) ${a.who} ${a.verb}${a.obj ? ' ' + a.obj : ''}`).join('; ') || '(none)'}.
+Rules: the most common everyday word for each object; nouns with article/gender marker when the language has one (German "die Tasse", French "la tasse"); no article for languages without one. One short, natural sentence per relation and per action, present tense, simple (A1–A2). Plus 2–3 instructions in the imperative asking to tap one object, described by its use or position, not by its name ("Tap the thing you read").${nonLatin(L) ? ' Give "translit" (standard romanization) for every object' + (lang === 'ja' ? ' and "reading" in hiragana for words with kanji' : '') + '.' : ''}
+Return ONLY JSON {"items":{"<key>":{"w":"word as shown on a label (with article if any)","lemma":"dictionary form without article"${nonLatin(L) ? ',"translit":"romanization"' : ''}${lang === 'ja' ? ',"reading":"hiragana"' : ''}}},"rel":["sentence for relation 0", "..."],"act":["sentence for action 0", "..."],"ins":[{"t":"instruction","a":"<key of the right object>"}]}`
+}
+
+export function newScenePrompt(theme: string) {
+  return `Draw a simple flat illustration for a vocabulary game as JSON primitives on an 800×500 canvas (origin top-left). Theme (Portuguese): "${theme}". Everyday, concrete, culturally neutral; no text, no letters, no logos.
+Primitives: ["r",x,y,w,h,color,rx?] rectangle · ["c",cx,cy,r,color] circle · ["e",cx,cy,rx,ry,color] ellipse · ["p","x,y x,y x,y",color] polygon · ["l",x1,y1,x2,y2,color,width?] line. Colors: #hex or one of wall, floor, wood, dark, ink, white, grey, steel, red, orange, yellow, green, leaf, blue, sky, teal, purple, pink, skin, skin2, hair, glass, cream, brown.
+Make 8–10 clearly separated, recognizable objects (person/animal allowed), each built from 2–8 primitives that stay inside the canvas. Background (walls, floor, sky) goes in "bg". Objects later in the list are drawn on top.
+Add 5–7 spatial relations that are TRUE in your coordinates: on (bottom of A touches top of B, A's centre x over B), under (A inside B's x-range and lower than B's top), above (A entirely higher than B), left_of, right_of, next_to (horizontal gap < 60 and vertical overlap), in. They will be checked geometrically and false ones dropped. Add 1–2 actions (who + English verb).
+Return ONLY JSON {"pt":"short Portuguese title","env":"casa|cidade|transporte|compras|trabalho|natureza|outro","bg":[...],"objects":[{"k":"snake_case_english_key","pt":"Portuguese noun","kind":"obj|person|animal|place","shapes":[...]}],"relations":[{"a":"key","rel":"on","b":"key"}],"actions":[{"who":"key","verb":"wait","obj":"key?"}]}`
+}
+
+export function mnemoPrompt(lang: string, word: string, pt: string) {
+  const L = byCode(lang)
+  return `Create a visual mnemonic for the ${L.pt} (${lang}) word "${word}" (meaning in Portuguese: "${pt}") for a Brazilian learner. Find a vivid keyword link (sound-alike in Portuguese, or a striking image of the meaning) and draw ONE simple flat picture of it with primitives on a 400×260 canvas: ["r",x,y,w,h,color,rx?], ["c",cx,cy,r,color], ["e",cx,cy,rx,ry,color], ["p","x,y x,y …",color], ["l",x1,y1,x2,y2,color,width?]; colors #hex. 8–30 primitives, all inside the canvas, no text.
+Return ONLY JSON {"caption":"one sentence in Portuguese explaining the link (keyword in CAPS)","shapes":[...]}`
 }
 
 // ---- W04 · Mineração 2.0 ----
