@@ -1,8 +1,13 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
-import { app, L, saveCur, addCards } from '../state'
+import { app, L, saveCur, addCards, saveLex, bump } from '../state'
 import { byCode } from '../lib/languages'
-import { wordXrayPrompt, sentXrayPrompt } from '../lib/prompts'
+import { wordXrayPrompt, sentXrayPrompt, explodePrompt } from '../lib/prompts'
+import { link, wordStatus, encounterItems } from '../lib/lexicon'
+import { logEvent, encounterEvent } from '../lib/events'
+import { tokenize } from '../lib/text'
+import { normalizeExplosion, applyToLexicon, sentKey, type Explosion } from '../lib/lexicon/explode'
+import { loadExplosion, peekExplosion, saveExplosion } from '../lib/lexicon/cache'
 import { useAsk, useCaps } from '../ui'
 import { DeepSent } from './Analysis'
 
@@ -30,6 +35,7 @@ export function WordXRay({ word, sentence, host, save = () => saveCur() }: { wor
     if (!j) return
     setX(j)
     if (c) { const cx = ((c as any).xray ||= { w: {}, s: {} }); cx.w[key] = j; save() }
+    if (j.lemma && link(d, word, j.lemma, { g: j.meaning, r: j.register && j.register.length < 30 ? j.register : undefined })) { saveLex(code); bump() }
   }
   if (!x) return <div><button className="btn sm" disabled={ask.busy || !caps.ai} onClick={run}>{ask.busy ? 'Analisando…' : 'Raio-X da palavra'}</button>{ask.node}</div>
   return (
@@ -89,6 +95,85 @@ export function SentXRay({ sentence, host, save = () => saveCur() }: { sentence:
       {x.structures?.map((s: any, i: number) => <div key={i} className="mt-2"><b>{s.name}</b><p className="text-sm text-muted">{s.why}</p></div>)}
       {x.variation?.t && <p className="mt-2 text-sm"><b>Dito de outro jeito:</b> <span className="font-read" style={{ fontFamily: lang.font }}>{x.variation.t}</span> <span className="text-muted">{x.variation.pt}</span></p>}
       <DeepSent sentence={sentence} host={host} save={save} />
+    </div>
+  )
+}
+
+/**
+ * Sentence Explosion: a frase inteira aberta de uma vez (tradução no contexto, blocos com função,
+ * cada palavra com lema e sentido, nuance de nativo, colocações e gancho mnemônico).
+ * Cache por frase no db do idioma; o que ela ensina sobre lemas entra no léxico.
+ */
+export function SentExplosion({ sentence, context = '', auto = false, host }: { sentence: string; context?: string; auto?: boolean } & Host) {
+  const code = app.global.current, d = L(code), lang = byCode(code)
+  const caps = useCaps(), ask = useAsk()
+  const [x, setX] = useState<Explosion | null>(() => peekExplosion(code, sentence))
+  const [loading, setLoading] = useState(!x)
+  const [added, setAdded] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    let live = true
+    const hit = peekExplosion(code, sentence); setX(hit); setAdded(new Set())
+    if (hit) { setLoading(false); return }
+    setLoading(true)
+    loadExplosion(code, sentence).then(r => {
+      if (!live) return
+      setLoading(false)
+      if (r) { setX(r); if (applyToLexicon(d, r, sentence)) { saveLex(code); bump() } }   // cache também ensina lemas (idempotente)
+      else if (auto && caps.ai) run()
+    })
+    return () => { live = false }
+  }, [code, sentence])
+  async function run() {
+    const raw = await ask.run<any>(explodePrompt(code, d.prof.level, sentence, context))
+    if (!raw) return
+    const j = normalizeExplosion(raw)
+    if (!j) { ask.setMsg('A resposta veio incompleta. Toque em “Explodir a frase” de novo.'); return }
+    setX(j); saveExplosion(code, sentence, j)
+    if (applyToLexicon(d, j, sentence)) { saveLex(code); bump() }
+  }
+  // uma explosão vista = um encontro com as palavras da frase (e seus lemas)
+  useEffect(() => {
+    if (!x) return
+    const enc = encounterEvent(encounterItems(d, tokenize(sentence, code).filter(t => t.word).map(t => t.t)), { item: sentKey(sentence), modality: host ? 'listen' : 'read', src: 'explosao' })
+    if (enc) logEvent(enc, code)
+  }, [!!x, sentence])
+  const card = (key: string, lemma: string, front: string, pt: string, de = '') => {
+    addCards([{ word: lemma, lemma, front, pt, de }], host ? 'ouvir' : 'leitura', (host || d.cur)?.title || 'Explosão'); setAdded(a => new Set(a).add(key))
+  }
+  if (!x) return <div>{loading ? <p className="text-sm text-muted">Procurando no cache…</p> : <button className="btn sm y" disabled={ask.busy || !caps.ai} onClick={run}>{ask.busy ? 'Explodindo…' : 'Explodir a frase'}</button>}{ask.node}</div>
+  const font = { fontFamily: lang.font }, dir = lang.rtl ? 'rtl' : 'ltr', spaced = /\s/.test(sentence.trim())
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <p className="font-read text-[19px] leading-[2.1] m-0" dir={dir} lang={code} style={font}>
+          {x.chunks.map((p, i) => <span key={i}>{i > 0 && spaced ? ' ' : ''}<span title={[p.role, p.gloss, p.note].filter(Boolean).join(' · ')} className="rounded px-1 mx-[1px]" style={{ background: `color-mix(in srgb, ${ROLE_COLOR[p.role] || '#6b7280'} 16%, transparent)`, boxShadow: `inset 0 -3px 0 ${ROLE_COLOR[p.role] || '#6b7280'}` }}>{p.t}</span></span>)}
+        </p>
+        {x.translit && <p className="text-sm text-muted m-0">{x.translit}</p>}
+        <p className="mt-2 mb-0"><b>No contexto:</b> {x.natural}</p>
+        {x.literal && <p className="text-sm text-muted m-0">Ao pé da letra: {x.literal}</p>}
+      </div>
+      {x.chunks.some(p => p.gloss || p.note) && <div>{x.chunks.filter(p => p.gloss || p.note).map((p, i) => <div key={i} className="grid grid-cols-[minmax(0,10em)_minmax(0,1fr)] max-[600px]:grid-cols-1 gap-x-3 py-1 border-b border-line text-[15px]">
+        <span className="font-read" dir={dir} lang={code} style={{ ...font, color: ROLE_COLOR[p.role] }}>{p.t}</span><span>{p.gloss}{p.note && <span className="text-muted text-sm"> · {p.note}</span>}</span></div>)}</div>}
+      {x.words.length > 0 && <div>
+        <h4 className="text-sm font-bold text-muted mb-1">Palavra por palavra</h4>
+        <div className="flex flex-wrap gap-1.5">{x.words.map((w, i) => { const st = wordStatus(d, w.w); return <span key={i} className={'chip lxon'} title={[w.pos, w.register].filter(Boolean).join(' · ')}>
+          <span className={'w lx s' + st} lang={code} style={font}>{w.w}</span>{w.lemma && w.lemma !== w.w && <span className="text-muted"> ← {w.lemma}</span>} · {w.pt}</span> })}</div>
+      </div>}
+      {x.nuance && <p className="border-l-[3px] border-l-y pl-3 text-[15px] m-0"><b>Nuance de nativo.</b> {x.nuance}</p>}
+      {x.grammar.map((g, i) => <div key={i}><b>{g.name}</b><p className="text-sm text-muted m-0">{g.why}</p></div>)}
+      {x.collocations.length > 0 && <div>
+        <h4 className="text-sm font-bold text-muted mb-1">Colocações</h4>
+        {x.collocations.map((c, i) => <div key={i} className="flex flex-wrap items-center gap-2 py-1 border-b border-line">
+          <span className="font-read" lang={code} style={font}>{c.t}</span><span className="text-muted text-sm flex-1">{c.pt}</span>
+          <button className="btn sm ghost" disabled={added.has('c' + i)} onClick={() => card('c' + i, c.t, sentence.includes(c.t) ? sentence.replace(c.t, `**${c.t}**`) : `**${c.t}**`, c.pt || '', 'colocação')}>{added.has('c' + i) ? 'Card criado' : '+ card'}</button>
+        </div>)}
+      </div>}
+      {x.mnemonic && <p className="text-[15px] m-0 rounded-lg bg-ysoft px-3 py-2"><b>Para lembrar{x.mnemonic.for ? <> <span className="font-read" lang={code} style={font}>{x.mnemonic.for}</span></> : ''}:</b> {x.mnemonic.hook}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn sm" disabled={added.has('s')} onClick={() => card('s', sentence.slice(0, 80), sentence, x.natural, 'frase inteira')}>{added.has('s') ? 'Card da frase criado' : 'Criar card da frase inteira'}</button>
+        <button className="btn sm ghost" disabled={ask.busy || !caps.ai} onClick={run}>{ask.busy ? 'Refazendo…' : 'Refazer'}</button>
+      </div>
+      {ask.node}
     </div>
   )
 }

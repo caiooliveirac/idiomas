@@ -1,10 +1,12 @@
 import { useEffect, useReducer } from 'react'
 import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
-import { dueQueue, schedule, type Card } from './lib/fsrs'
+import { dueQueue, schedule, effectiveW, dayNo, type Card, type FsrsFit } from './lib/fsrs'
+import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
 import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
+import { fromDocs, toDocs, type LexMap } from './lib/lexicon'
 import { processInbox, buildSummary, type InboxDoc, type FsrsParams } from './lib/agentInbox'
 import { startEvents, logEvent, reviewEvent } from './lib/events'
 
@@ -18,6 +20,7 @@ export interface LangProfile {
   mineCap?: number                  // W04: limite diário de frases mineradas no Estúdio (padrão 15)
   inputGoal?: number                // meta diária de input compreensível (min)
   inputBase?: number                // horas de input antes do app (estimativa do próprio aluno)
+  fsrs?: FsrsFit                    // pesos FSRS-6 otimizados no app para este idioma (W02)
   goal?: 'escuta' | 'leitura' | 'fala' | 'prova'   // objetivo do idioma, usado pelo diretor do dia (W09)
   fsrsParams?: FsrsParams           // pesos do FSRS vindos de um agente (W12, caixa de entrada); quem usa é o W02
 }
@@ -33,13 +36,13 @@ export interface Reading {
   alt?: { title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]; glossary: Reading['glossary']; questions: string[] }
   analysis?: any; xray?: any
 }
-export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
+export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; lx?: LexMap; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
 /** Sessão do Estúdio: legenda ou transcrição de mídia real (ou ditado ao vivo) estudada frase a frase. */
 export interface StudioSess { id: string; title: string; kind: 'timed' | 'stamped' | 'text' | 'live'; cues: Cue[]; marked: string[]; mined: number[]; pos: number; sec: number; created: number; media?: string; xray?: any
   /** W04: tema, link/licença da fonte, avaliações de palavras pelo Claude e pré-ensino já visto */
   topic?: string; url?: string; lic?: string; rate?: Record<string, import('./lib/mining/types').WordRating>; pre?: boolean }
 export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
-export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] } }
+export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] }; agenda?: AgendaCfg; fsrs?: FsrsFit }
 
 const SERIES_DE = 'Folge 1 „Nachtdienst“: Rafael, brasilianischer Assistenzarzt der Inneren Medizin im Stadtklinikum Nord in Berlin, hat Nachtdienst. Herr Brandt (78, Herzinsuffizienz) wurde mit fast 4 kg Gewichtszunahme aufgenommen; seine Waage zu Hause misst, aber niemand sieht die Daten. Rafael notiert: „Was wäre, wenn die Waage selbst Alarm schlagen könnte?“, denkt an DiGA („Apps auf Rezept“) und speichert die Datei „Idee_Waage“.'
 
@@ -85,14 +88,14 @@ const lp = (c: string, n = '') => `l-${c}${n ? '/' + n : ''}`
 export async function loadLang(code: string) {
   if (app.data[code]?.loaded) return app.data[code]
   const lvl = app.global.langs[code]?.level || 'A0'
-  const [prof, cards, days, texts, listen, lex, cur, ep, st] = await Promise.all([
+  const [prof, cards, days, texts, listen, lex, cur, ep, st, lxs] = await Promise.all([
     db.get<LangProfile>(lp(code)), db.list<Card>(lp(code, 'cards')), db.list<Day>(lp(code, 'days')), db.list<TextRec>(lp(code, 'texts')),
     db.list<ListenRec>(lp(code, 'listen')), db.get<{ known: string[] }>(lp(code, 'meta/lexicon')), db.get<{ text: Reading; marked: string[] }>(lp(code, 'meta/current')),
-    db.get<{ ep: Episode }>(lp(code, 'meta/episode')), db.get<{ s: StudioSess }>(lp(code, 'meta/studio')),
+    db.get<{ ep: Episode }>(lp(code, 'meta/episode')), db.get<{ s: StudioSess }>(lp(code, 'meta/studio')), db.get<{ e: Record<string, string> }>(lp(code, 'meta/lexstate')),
   ])
   const d: LangData = {
     prof: { ...defaultProfile(code, lvl), ...(prof || {}) }, cards: cards || [], days: {}, texts: (texts || []).sort((a, b) => (a.id < b.id ? -1 : 1)),
-    listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), lex: new Set(lex?.known || []), cur: cur?.text || null, marked: new Set(cur?.marked || []), ep: ep?.ep || null, studio: st?.s || null, loaded: true,
+    listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), ...fromDocs(lex, lxs), cur: cur?.text || null, marked: new Set(cur?.marked || []), ep: ep?.ep || null, studio: st?.s || null, loaded: true,
   }
   ;(days || []).forEach(x => { d.days[x.id] = { ...emptyDay(x.id), ...x } })
   d.prof.level = lvl
@@ -127,7 +130,8 @@ export const saveCard = (c: Card, code = app.global.current) => db.put(lp(code, 
 export const delCard = (id: string, code = app.global.current) => { const clip = L(code).cards.find(c => c.id === id)?.ctx?.clip; if (clip && !L(code).cards.some(c => c.id !== id && c.ctx?.clip === clip)) db.del(lp(code, 'clips/' + clip)); logEvent({ kind: 'card_delete', modality: 'recall', result: 'done', item: id, src: 'cards' }, code); L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
 export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
-export const saveLex = (code = app.global.current) => { const d = L(code); const a = [...d.lex]; if (a.length > 15000) d.lex = new Set(a.slice(-15000)); db.put(lp(code, 'meta/lexicon'), { known: [...d.lex] }, 500) }
+/** Léxico com estados (W03): `meta/lexicon` continua igual; `meta/lexstate` guarda status manual, lema, glosa e registro. */
+export const saveLex = (code = app.global.current) => { const d = L(code), x = toDocs(d); db.put(lp(code, 'meta/lexicon'), x.known, 500); if (d.lx && Object.keys(d.lx).length) db.put(lp(code, 'meta/lexstate'), x.state, 500) }
 export const saveEp = (code = app.global.current) => { const d = L(code); if (d.ep) db.put(lp(code, 'meta/episode'), { ep: d.ep }, 1000); else db.del(lp(code, 'meta/episode')) }
 export const saveStudio = (code = app.global.current, delay = 1500) => { const d = L(code); if (d.studio) db.put(lp(code, 'meta/studio'), { s: d.studio }, delay); else db.del(lp(code, 'meta/studio')) }
 export const saveCur = (code = app.global.current) => { const d = L(code); if (d.cur) db.put(lp(code, 'meta/current'), { text: d.cur, marked: [...d.marked] }, 1000); else db.del(lp(code, 'meta/current')) }
@@ -149,8 +153,14 @@ export function setLang(code: string) { app.global.current = code; saveGlobal();
 export function setStatus(code: string, status: Status) { app.global.langs[code].status = status; saveGlobal(); if (status !== 'later') loadLang(code); bump() }
 export function setLevel(code: string, level: Level) { app.global.langs[code].level = level; if (L(code)) { L(code).prof.level = level; saveProf(code) } saveGlobal(); bump() }
 
-/** Fila do dia: a agenda do FSRS decide o quê; a ordem é intercalada por tópico (no máx. 5 seguidos do mesmo domínio, W09). */
-export const queueFor = (code = app.global.current) => { const d = L(code); if (!d) return []; return interleave(dueQueue(d.cards, d.prof.newPerDay - day(code).newCards).map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c) }
+/** Fila do dia: a agenda (W02) decide o quê; a ordem é intercalada por tópico, no máx. 5 seguidos do mesmo domínio (W09). */
+export const queueFor = (code = app.global.current) => {
+  const d = L(code); if (!d) return []
+  const now = Date.now(), cfg = agendaOf(app.global.agenda)
+  const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
+  const q = dueQueue(d.cards, newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+  return interleave(q.map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c)
+}
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
 
@@ -198,7 +208,7 @@ export async function checkInbox(code: string) {
         const x = L(code), byId = new Map(cs.map(c => [c.id, c])), wasNew = x.cards.filter(c => byId.has(c.id) && (!c.state || c.state === 'new')).length
         // W01: cada revisão conversada vira evento de revisão (id derivado do rid: reprocessar não duplica)
         const cur = new Map(x.cards.map(c => [c.id, c])), ret = x.prof.retention
-        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, ret); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
+        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
         x.cards = x.cards.map(c => byId.get(c.id) || c); cs.forEach(c => saveCard(c, code))
         const dy = day(code); dy.reviews += rs.length; dy.newCards += wasNew; dy.again += rs.filter(r => r.grade === 1).length; saveDay(code)
       },
