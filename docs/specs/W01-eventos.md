@@ -87,7 +87,7 @@ CSV `card_id,review_time,review_rating,review_state,review_duration` (README "Re
 - [x] Schema documentado aqui.
 - [x] Adendo do Meta: `encounter`, append-only testado, contratos em `src/contracts/`.
 - [x] PR da fatia 2 mergeado (#24) e Artifact publicado (versão 14).
-- [ ] Verificação no Artifact publicado: um evento real em `l-de/events/…` lido com ArtifactData.
+- [x] Verificação no Artifact publicado (2026-12-03, 14:15 UTC): `data/users/me/l-de/events/2026-12~e7492o~0` lido com ArtifactData, 19 eventos do Caio (11 `review` com `rv` completo e `ms`, 5 `mark_word`, 2 `card_add`, 1 `encounter`), todos `lang: de`, `cefr: B2.1`. 5 cards com histórico completo desde New (entram no export do otimizador); 6 eram de antes do log (estado 1) e ficam fora por padrão, como previsto.
 
 ## Checklist
 - [x] Spec
@@ -98,8 +98,8 @@ CSV `card_id,review_time,review_rating,review_state,review_duration` (README "Re
 - [x] Ciclo 1 de crítica e refino
 - [x] Ciclo 2 de crítica e refino
 - [x] Merge + publicação
-- [ ] Verificação no db real (aguarda a primeira revisão do Caio no app publicado)
-- [ ] program-state.json atualizado como "concluída"
+- [x] Verificação no db real (ver critério acima)
+- [x] program-state.json atualizado como "concluída"
 - [x] Depois do merge do W02 (#27): `rebuildCard(card, eventos, { w })` reaplica o FSRS-6 com os pesos e toma `due`/`sched` do log (a agenda decide o dia com a carga do momento). `rv.after.sched` acrescentado como campo opcional (D-32). Teste com planner que empurra 3 dias e pesos pessoais
 
 **Ciclo 3 (revisão independente do Codex no PR #24).** Três achados reais, corrigidos no PR seguinte: (a) o tamanho do lote era medido em caracteres UTF-16, e japonês/árabe passavam de 256 KiB em bytes; agora `jsonBytes` mede UTF-8 e um evento sozinho tem teto de 32 KB (teste com 600 ditados em japonês); (b) no modo localStorage, `setNow` engolia falha de cota e a fila era limpa; agora lança e os eventos ficam na fila; (c) o id do evento de revisão do inbox truncava o `rid` e podia colidir; agora é `ea:` + `rid` inteiro.

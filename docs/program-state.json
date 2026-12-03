@@ -39,7 +39,7 @@
       "title": "Eventos, log de revisões e harness de testes",
       "wave": 0,
       "depends": [],
-      "state": "entregue no código (log, revlog, instrumentação); aberto até haver um evento real em l-de/events (auditoria 2026-12-03: 0 eventos)",
+      "state": "concluída (2026-12-03): 19 eventos reais em l-de/events verificados com ArtifactData",
       "spec": "docs/specs/W01-eventos.md",
       "branch": "claude/project-thread-vjz48x",
       "prs": [
@@ -48,7 +48,7 @@
         31,
         37
       ],
-      "next": "abrir o app publicado, fazer uma revisão e ler l-de/events com ArtifactData; então marcar a verificação no db real na spec"
+      "next": "nenhuma; novas modalidades chamam logEvent (ver spec)"
     },
     {
       "id": "W02",
