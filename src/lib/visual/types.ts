@@ -44,4 +44,8 @@ export interface OcclSet { id: string; title: string; img: string; iw: number; i
 /** Referência visual guardada no card do FSRS (campo opcional `vis`). */
 export type VisRef = { k: 'scene'; s: string; o: string } | { k: 'occl'; s: string; g: number }
 
-export interface Mnemo { caption: string; shapes: Prim[]; w: number; h: number }
+export interface Mnemo { caption: string; shapes: Prim[]; w: number; h: number; keyword?: string }
+
+/** Palácio da memória (experimental): uma cena vira o palácio; a rota passa pelos objetos (loci), 1 palavra por locus. */
+export interface PalaceStop { o: string; card: string; word: string; pt?: string; story?: string }
+export interface Palace { scene: string; lang: string; stops: PalaceStop[]; created: number; walks: number }
