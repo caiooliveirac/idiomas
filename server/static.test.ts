@@ -8,6 +8,8 @@ describe('áudio publicado', () => {
     expect(resolveAudio('/audio/de/index.html')).toBe('de/index.html')
     expect(resolveAudio('/audio/de/manifest.json')).toBe('de/manifest.json')
     expect(resolveAudio('/audio/de/eleven/01-wohnung.mp3')).toBe('de/eleven/01-wohnung.mp3')
+    expect(resolveAudio('/audio/de/human.json')).toBe('de/human.json')
+    expect(resolveAudio('/audio/de/human/892.mp3')).toBe('de/human/892.mp3')
   })
 
   it('recusa travessia, outro sufixo e idioma fora do padrão', () => {

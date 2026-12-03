@@ -8,6 +8,8 @@ Plataforma pessoal para aprender até 25 idiomas até o **B1** (alemão rumo ao 
 
 **Teste de ouvido (alemão):** https://idiomas.mnrs.com.br/audio/de/ — mp3 gerados uma vez. A prática está em `docs/audio-elevenlabs.md` (D-76).
 
+**Voz humana (alemão):** caderno alemão em https://idiomas.mnrs.com.br/#ouvir — gravações do Tatoeba com a licença de cada autor. Prática em `docs/audio-humano.md` (D-77).
+
 ## Método
 
 | Módulo | O que faz | Base |
