@@ -26,7 +26,11 @@ export interface LexEntry {
 }
 export type LexMap = Record<string, LexEntry>
 
-export interface LexData { lex: Set<string>; cards: Card[]; lx?: LexMap }
+export interface LexData {
+  lex: Set<string>; cards: Card[]; lx?: LexMap
+  /** Lema vindo do pacote de dados do idioma (W10: UD + UniMorph), já em `lemmaKey`. Usado só quando a forma não tem lema próprio. */
+  lem?: (k: string) => string | undefined
+}
 
 export const MAX_KNOWN = 15000
 export const MAX_ENTRIES = 20000
@@ -98,10 +102,13 @@ export function wordStatus(d: LexData, w: string): St {
   if (!k || /^\d+$/.test(k)) return 4
   const s = own(d, k)
   if (s !== undefined) return s
-  const l = d.lx?.[k]?.l
+  const l = lemmaFor(d, k)
   if (l && l !== k) { const p = own(d, l); if (p !== undefined) return p }
   return 0
 }
+
+/** Lema da forma: o do léxico (escolhido/aprendido) vence o do pacote do W10. */
+export const lemmaFor = (d: LexData, k: string) => d.lx?.[k]?.l || d.lem?.(k)
 
 export const isKnownish = (s: St) => s === 4 || s === 5
 export const isLearning = (s: St) => s >= 1 && s <= 3
@@ -219,7 +226,7 @@ export function encounterItems(d: LexData, forms: Iterable<string>): string[] {
   for (const f of forms) {
     const k = norm(f); if (!k || /^\d+$/.test(k)) continue
     out.add(k)
-    const l = d.lx?.[k]?.l; if (l) out.add(l)
+    const l = lemmaFor(d, k); if (l && l !== k) out.add(l)
   }
   return [...out]
 }
@@ -232,7 +239,7 @@ export function originOf(d: LexData, k: string): Origin {
   if (d.lx?.[k]?.s !== undefined) return 'manual'
   if (cardMap(d.cards).has(k)) return 'card'
   if (d.lex.has(k)) return 'lido'
-  const l = d.lx?.[k]?.l
+  const l = lemmaFor(d, k)
   if (l && l !== k && wordStatus(d, l) !== 0) return 'lema'
   return 'nova'
 }

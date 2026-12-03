@@ -6,7 +6,8 @@ import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
 import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
-import { fromDocs, toDocs, type LexMap } from './lib/lexicon'
+import { fromDocs, toDocs, lemmaKey, type LexMap } from './lib/lexicon'
+import { loadPack, lemmaOf } from './data/lang/pack'
 import { processInbox, buildSummary, agentEventId, type InboxDoc, type FsrsParams } from './lib/agentInbox'
 import { startEvents, logEvent, reviewEvent } from './lib/events'
 
@@ -36,7 +37,7 @@ export interface Reading {
   alt?: { title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]; glossary: Reading['glossary']; questions: string[] }
   analysis?: any; xray?: any
 }
-export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; lx?: LexMap; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
+export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; lx?: LexMap; lem?: (k: string) => string | undefined; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
 /** Sessão do Estúdio: legenda ou transcrição de mídia real (ou ditado ao vivo) estudada frase a frase. */
 export interface StudioSess { id: string; title: string; kind: 'timed' | 'stamped' | 'text' | 'live'; cues: Cue[]; marked: string[]; mined: number[]; pos: number; sec: number; created: number; media?: string; xray?: any
   /** W04: tema, link/licença da fonte, avaliações de palavras pelo Claude e pré-ensino já visto */
@@ -101,6 +102,8 @@ export async function loadLang(code: string) {
   ;(days || []).forEach(x => { d.days[x.id] = { ...emptyDay(x.id), ...x } })
   d.prof.level = lvl
   app.data[code] = d
+  // W03 + W10: lemas do pacote do idioma ligam flexões ao lema na cobertura (sem gravar nada no db)
+  loadPack(code).then(ix => { if (!ix) return; const memo = new Map<string, string | undefined>(); d.lem = k => { if (!memo.has(k)) { const r = lemmaOf(ix, k); memo.set(k, r ? lemmaKey(r.lemma) : undefined) } return memo.get(k) }; bump() }).catch(() => {})
   if (!prof) saveProf(code)
   bump()
   checkInbox(code)
