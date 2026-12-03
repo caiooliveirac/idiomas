@@ -21,13 +21,13 @@ function pool(code: string) {
 
 const words = (s: string, code: string) => tokenize(s, code).filter(t => t.word).map(t => norm(t.t)).filter(Boolean).join(' ')
 
-function score(target: string, got: string, code: string) {
+export function score(target: string, got: string, code: string) {
   const diff = wordDiff(words(target, code), words(got, code))
   const n = diff.filter(x => x.op !== 'ins').length || 1
   return { diff, pct: diff.filter(x => x.op === 'eq').length / n }
 }
 
-function Diff({ diff }: { diff: { t: string; op: string }[] }) {
+export function Diff({ diff }: { diff: { t: string; op: string }[] }) {
   return <p className="font-read text-[19px] leading-[1.9]">{diff.map((x, i) => <span key={i} className={'mr-1.5 rounded px-0.5 ' + (x.op === 'del' ? 'bg-ysoft underline decoration-2 decoration-[var(--ok)]' : x.op === 'ins' ? 'line-through decoration-2 text-red' : '')} title={x.op === 'del' ? 'faltou ou estava diferente' : x.op === 'ins' ? 'não estava no áudio' : ''}>{x.t}</span>)}</p>
 }
 

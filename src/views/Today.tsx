@@ -5,6 +5,7 @@ import { Stat } from '../ui'
 import { THEMES } from '../lib/prompts'
 import { reactivationDue, clashes, langName } from '../lib/polyglot'
 import { coverVars } from '../lib/covers'
+import { inputSec, totalH, markOf, goalMin } from '../lib/input'
 
 const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 const MO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -14,7 +15,7 @@ export const ROT = [
   { t: 'ia', o: 'falar', l: 'ia' }, { t: 'prova', o: 'escrever', l: 'startup' }, { t: 'serie', o: 'falar', l: 'noticias' },
 ]
 
-const score = (x?: Day) => !x ? 0 : (x.reviews || 0) / 15 + (x.readings || 0) + (x.outputs || 0) + (x.listened ? 1 : 0) + (x.newCards || 0) / 10
+const score = (x?: Day) => !x ? 0 : (x.reviews || 0) / 15 + (x.readings || 0) + (x.outputs || 0) + (x.listened ? 1 : 0) + (x.newCards || 0) / 10 + inputSec(x) / 900
 
 function Heat() {
   const weeks = 20, end = new Date(); end.setHours(0, 0, 0, 0)
@@ -32,6 +33,24 @@ function Heat() {
   )
 }
 
+/** Meta de input compreensível do dia e o próximo marco de horas neste idioma. */
+function InputBar({ code }: { code: string }) {
+  const d = L(code), got = Math.round(inputSec(day(code)) / 60), g = goalMin(d), h = totalH(d), mk = markOf(h)
+  const ok = got >= g
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[600px]:grid-cols-1 gap-x-8 gap-y-3 py-3.5 border-b border-line text-sm">
+      <div>
+        <div className="flex justify-between gap-2"><span><b className="font-semibold">Input hoje</b> <span className="text-muted">escuta e leitura que você entende</span></span><span className="num" style={ok ? { color: 'var(--ok)' } : undefined}>{got}/{g} min</span></div>
+        <div className="h-1.5 rounded-full bg-c0 overflow-hidden mt-1.5"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, got / g * 100)}%`, background: ok ? 'var(--ok)' : 'var(--y)' }} /></div>
+      </div>
+      <div>
+        <div className="flex justify-between gap-2"><span><b className="font-semibold">{h < 10 ? h.toFixed(1).replace('.', ',') : Math.round(h)} h</b> <span className="text-muted">{mk.next ? `rumo a ${mk.next.h} h: ${mk.next.t.toLowerCase()}` : 'todos os marcos'}</span></span></div>
+        <div className="h-1.5 rounded-full bg-c0 overflow-hidden mt-1.5"><i className="block h-full rounded-full bg-ink" style={{ width: `${Math.min(100, mk.frac * 100)}%` }} /></div>
+      </div>
+    </div>
+  )
+}
+
 function Plan({ code }: { code: string }) {
   const lang = byCode(code), d = L(code), lv = app.global.langs[code].level, r = ROT[new Date().getDay()], dd = day(code)
   if (!d) return null
@@ -39,7 +58,7 @@ function Plan({ code }: { code: string }) {
   const items = [
     { v: 'cards', min: Math.round(m * .2), t: 'Revisar cards (FSRS)', p: q ? `${q} cards agora. Lembrar antes de virar é o que fixa a memória.` : 'Nada pendente agora.', done: dd.reviews > 0 && q === 0 },
     { v: 'ler', min: Math.round(m * .3), t: `Ler: ${THEMES[isBeginner(lv) ? 'viagem' : r.t].pt}`, p: 'Input compreensível a ~98% de cobertura. Marque o que não souber.', done: dd.readings > 0 },
-    { v: 'ouvir', min: Math.round(m * .17), t: 'Ouvir sem legenda', p: 'Podcast gerado no seu nível, com perguntas antes da transcrição.', done: dd.listened > 0 },
+    { v: 'ouvir', min: Math.round(m * .17), t: 'Ouvir sem legenda', p: 'Episódio gerado no seu nível, ou vídeo e podcast reais frase a frase no Estúdio.', done: dd.listened > 0 },
     { v: 'treinar', min: Math.round(m * .08), t: 'Ditado e shadowing', p: 'Cinco frases da sua leitura: escrever o que ouve e repetir em voz alta.', done: (dd.drills || 0) >= 5 },
     { v: 'produzir', min: Math.round(m * .25), t: r.o === 'falar' ? 'Falar com recast' : 'Escrever com recast', p: 'Cada erro vira dado em Lacunas e pode virar card.', done: dd.outputs > 0 },
   ]
@@ -57,6 +76,7 @@ function Plan({ code }: { code: string }) {
         </div>
         <span className="text-sm text-muted num">{left ? `faltam ${left} de ${m} min` : `${m} min feitos`}</span>
       </div>
+      <InputBar code={code} />
       <ol className="list-none m-0 p-0">
         {items.map((it, i) => (
           <li key={i} onClick={() => { setLang(code); go(it.v) }} className={'group grid grid-cols-[4.2em_minmax(0,1fr)_auto] gap-x-4 gap-y-2 items-center py-4 border-b border-line relative cursor-pointer max-[600px]:grid-cols-[3.4em_minmax(0,1fr)_auto] ' + (i === next ? 'before:absolute before:-left-3 before:top-3 before:bottom-3 before:w-[3px] before:rounded before:bg-y max-[600px]:before:-left-2' : '')}>
@@ -88,7 +108,7 @@ export default function Today() {
             <div className="kicker">{WD[now.getDay()]}, {now.getDate()} de {MO[now.getMonth()]}</div>
             <h1 className="display text-[clamp(34px,4.6vw,54px)] mt-2">{F.length ? <>Hoje: {F.map((l, i) => <span key={l.code}>{i > 0 && ' e '}<em className="italic">{l.pt.toLowerCase()}</em></span>)}{M.length ? <span className="text-muted">, mais revisão</span> : ''}.</> : 'Escolha um idioma de foco.'}</h1>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5em,1fr))] max-[520px]:grid-cols-2 gap-x-6 gap-y-5 mt-8 pt-5 border-t border-yline">
-              <Stat n={streak()} label="dias seguidos" />
+              <Stat n={streak()} label={'dias seguidos' + (app.global.freeze?.have ? ` · ${app.global.freeze.have} ${app.global.freeze.have === 1 ? 'congelamento' : 'congelamentos'}` : '')} />
               <Stat n={totalDue} label="cards agora" />
               <Stat n={words.toLocaleString('pt-BR')} label="palavras lidas" />
               <Stat n={Math.round(listenMin)} label="min de escuta" />

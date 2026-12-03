@@ -7,6 +7,7 @@ import { useAsk, useCaps, Panel, Stat } from '../ui'
 import { VocabBars, vocabNote } from './Train'
 import { go } from '../state'
 import { langName, bridges } from '../lib/polyglot'
+import { MARKS, totalH, markOf, goalMin, goalCheck } from '../lib/input'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -30,6 +31,29 @@ function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: 
   )
 }
 
+function InputHours({ code }: { code: string }) {
+  const d = L(code), h = totalH(d), mk = markOf(h), g = goalMin(d), gc = goalCheck(d)
+  const setGoal = (n: number) => { d.prof.inputGoal = Math.max(5, Math.min(240, n)); saveProf(code); bump() }
+  return (
+    <Panel title="Horas de input">
+      <div className="flex flex-wrap items-baseline gap-3 mb-3"><span className="display num text-[40px]">{h < 10 ? h.toFixed(1).replace('.', ',') : Math.round(h)} h</span><span className="text-sm text-muted">de escuta e leitura compreensível em {byCode(code).pt.toLowerCase()}</span></div>
+      <ol className="list-none m-0 p-0 flex flex-col">{MARKS.map((m, i) => {
+        const done = i < mk.done, now = i === mk.done
+        return <li key={m.h} className={'grid grid-cols-[4.5em_minmax(0,1fr)] gap-3 py-1.5 border-b border-line text-sm ' + (done ? '' : now ? '' : 'text-muted')}>
+          <span className="num font-semibold" style={done ? { color: 'var(--ok)' } : undefined}>{done ? '✓ ' : ''}{m.h} h</span>
+          <span><b className={now ? 'font-semibold' : 'font-normal'}>{m.t}</b>{now && <span className="text-muted"> · faltam {Math.ceil(m.h - h)} h</span>}<br /><span className="text-muted text-[13px]">{m.p}</span></span>
+        </li>
+      })}</ol>
+      <div className="flex flex-wrap items-end gap-3 mt-4">
+        <label className="field w-36">Meta diária (min)<input className="input" type="number" min={5} max={240} step={5} value={g} onChange={e => setGoal(+e.target.value || 30)} /></label>
+        <label className="field w-40">Horas antes do app<input className="input" type="number" min={0} max={20000} step={10} value={d.prof.inputBase || 0} onChange={e => { d.prof.inputBase = Math.max(0, +e.target.value || 0); saveProf(code); bump() }} /></label>
+        {gc.suggest && <button className="btn sm ghost" onClick={() => setGoal(gc.suggest!)}>{gc.suggest > g ? 'Subir' : 'Baixar'} para {gc.suggest} min</button>}
+      </div>
+      <p className="text-sm text-muted mt-2">Meta cumprida em {gc.hit} dos últimos 7 dias. O ideal é acertar quase sempre (6 de 7): meta fácil de cumprir todo dia vence meta heroica que quebra a sequência. Os marcos são ordens de grandeza para quem aprende por input, não promessas.</p>
+    </Panel>
+  )
+}
+
 export default function Progress() {
   const code = app.global.current, d = L(code), lang = byCode(code), p = d.prof
   const caps = useCaps(), ask = useAsk()
@@ -45,7 +69,7 @@ export default function Progress() {
     cards: { total: d.cards.length, firmes: d.cards.filter(c => (c.S || 0) >= 21).length, lapsos: d.cards.reduce((s, c) => s + (c.lapses || 0), 0) },
     textos: T.slice(-10).map(t => ({ data: t.date, tema: t.theme, cobertura: t.coverage, palavras: t.words, desconhecidas: t.unknown.slice(0, 15) })),
     escuta: d.listen.slice(-10).map(x => ({ data: x.date, tipo: x.kind, min: x.minutes, acerto: x.score })),
-    lacunas: p.gaps, interferencia: p.interf || {}, vocabulario_estimado: p.vocabTests?.at(-1)?.est ?? null, ditados_e_shadowing: days.reduce((s, x) => s + (x.drills || 0), 0), exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size,
+    lacunas: p.gaps, interferencia: p.interf || {}, vocabulario_estimado: p.vocabTests?.at(-1)?.est ?? null, ditados_e_shadowing: days.reduce((s, x) => s + (x.drills || 0), 0), exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size, horas_input: +totalH(d).toFixed(1), meta_input_min: goalMin(d), frases_mineradas_estudio: d.cards.filter(c => c.domain === 'estudio').length,
     dias: days.sort((a, b) => (a.id < b.id ? -1 : 1)).slice(-30).map(x => ({ d: x.id, rev: x.reviews, erro: x.again, novas: x.newCards, leituras: x.readings, palavras: x.words, escuta_min: Math.round(x.listenSec / 60), output: x.outputs, min_por_aba: Object.fromEntries(Object.entries(x.sec).map(([k, v]) => [k, Math.round(v / 60)])) })),
   })
   const set = (k: 'minutes' | 'newPerDay' | 'examDate' | 'retention', v: any) => { (p as any)[k] = v; saveProf(code); bump() }
@@ -66,6 +90,7 @@ export default function Progress() {
           <VocabBars t={p.vocabTests.at(-1)!} /><p className="text-sm text-muted mt-3">{vocabNote(p.vocabTests.at(-1)!.est)}</p></>
           : <><p className="text-muted">Ainda sem medida. O teste leva 3 minutos e mostra quanto falta para assistir sem legenda.</p><button className="btn sm mt-3" onClick={() => go('treinar')}>Fazer o teste</button></>}
         </Panel>
+        <InputHours code={code} />
         <Panel title="Lacunas: onde estão os erros">
           {G.length ? <>
             <div className="flex flex-col gap-2">{G.map(([k, v]) => <div key={k} className="grid grid-cols-[10em_minmax(0,1fr)_2.5em] max-[600px]:grid-cols-[7.5em_minmax(0,1fr)_2em] gap-2.5 items-center text-sm"><span>{k}</span><span className="h-3.5 bg-c0 rounded overflow-hidden"><b className="block h-full bg-red" style={{ width: `${v / mx * 100}%` }} /></span><span className="num text-right">{v}</span></div>)}</div>

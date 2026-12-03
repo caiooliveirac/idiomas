@@ -13,6 +13,7 @@ import RealSources, { type RealText } from './Sources'
 import { TextAnalysis } from './Analysis'
 import { markRead, listLib } from '../lib/sources'
 import { isNew } from '../lib/fsrs'
+import { profile } from '../lib/words'
 
 const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
 
@@ -62,6 +63,7 @@ export default function Read() {
   useEffect(() => { if (speaking) document.querySelector(`[data-s="${speaking}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [speaking])
   useEffect(() => () => { stopSpeaking() }, [])
   const all = toks.flat(2).filter(t => t.word)
+  const mapEst = useMemo(() => (c && d.lex.size + d.cards.length >= 300 ? profile(d, c.paragraphs.join('\n'), code) : null), [c, code, d.lex.size, d.cards.length])
   const unk = all.filter(t => d.marked.has(norm(t.t))).length
   const cov = all.length ? 1 - unk / all.length : 1
 
@@ -232,6 +234,7 @@ export default function Read() {
               <div className="flex justify-between text-sm text-muted"><span>85%</span><span>meta 98%</span><span>100%</span></div>
               <p className="text-sm mt-2.5">{all.length} palavras · {unk} desconhecidas · {d.marked.size} marcadas</p>
               <p className="text-sm text-muted">{cov < 0.95 ? 'Difícil demais: o próximo virá mais fácil.' : cov >= 0.98 ? 'Zona ideal de input compreensível.' : 'Perto do ideal.'}</p>
+              {mapEst && <p className="text-sm text-muted mt-2 pt-2 border-t border-line">Pelo seu mapa de palavras, a estimativa era <b className="text-ink num">{(mapEst.cov * 100).toFixed(1).replace('.', ',')}%</b> ({mapEst.fresh} palavras nunca vistas com o app).</p>}
             </div>
             <div className="panel">
               <h3 className="font-bold mb-2">Marcadas</h3>

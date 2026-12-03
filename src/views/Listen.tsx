@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
-import { app, L, day, saveDay, saveListen, addCards, bump, saveEp, type Episode } from '../state'
+import { app, L, day, saveDay, saveListen, addCards, bump, saveEp, go, type Episode } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
 import { LISTEN_TOPICS, listenPrompt } from '../lib/prompts'
 import { speak, stopSpeaking, canSpeak, engineName } from '../lib/claude'
@@ -114,6 +114,8 @@ export default function Listen() {
             <p className="text-sm text-muted mb-3">Registre vídeos e podcasts de verdade que você ouviu sem legenda. Isso entra no seu progresso.</p>
             <label className="field">O que você ouviu<input className="input" value={ext.title} onChange={e => setExt({ ...ext, title: e.target.value })} placeholder="ex.: episódio de podcast, vídeo do YouTube" /></label>
             <div className="flex items-end gap-2 mt-2"><label className="field w-28">Minutos<input className="input" type="number" min={1} value={ext.min} onChange={e => setExt({ ...ext, min: +e.target.value })} /></label><button className="btn" onClick={logExt}>Registrar</button></div>
+            <p className="text-sm text-muted mt-4 pt-3 border-t border-line">Tem a legenda ou a transcrição? No Estúdio você estuda o vídeo frase a frase, vê quanto já entende e minera frases para os cards.</p>
+            <button className="btn sm ghost mt-2" onClick={() => go('estudio')}>Abrir o Estúdio →</button>
           </Panel>
           <Panel title="Últimas escutas">
             {d.listen.slice(-6).reverse().map(x => <div key={x.id} className="flex justify-between gap-3 py-1.5 border-b border-line text-sm"><span className="truncate">{x.title}</span><span className="num text-muted">{Math.round(x.minutes)} min{x.score != null ? ` · ${Math.round(x.score * 100)}%` : ''}</span></div>)}
