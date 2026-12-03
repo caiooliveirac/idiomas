@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, queueFor, day, saveDay, saveCard, delCard, addCards, bump, go } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
@@ -7,6 +7,7 @@ import { THEMES, cardsPrompt } from '../lib/prompts'
 import { boldMarks, norm } from '../lib/text'
 import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Panel } from '../ui'
+import { logEvent, reviewEvent } from '../lib/events'
 
 const GRADES: [Grade, string][] = [[1, 'Errei'], [2, 'Difícil'], [3, 'Bom'], [4, 'Fácil']]
 
@@ -24,10 +25,15 @@ export default function Cards() {
   const queue = queueFor(code), c = queue[0], now = Date.now()
   const mature = d.cards.filter(x => (x.S || 0) >= 21).length, fresh = d.cards.filter(isNew).length
 
+  // W01: tempo desde que o card apareceu até a nota (review_duration do FSRS), limitado a 20 min
+  const shown = useRef({ id: '', t: 0 })
+  if (c && shown.current.id !== c.id) shown.current = { id: c.id, t: Date.now() }
   function rate(g: Grade) {
     if (!c) return
     const dd = day(code); if (isNew(c)) dd.newCards++; dd.reviews++; if (g === 1) dd.again++; saveDay(code)
-    Object.assign(c, schedule(c, g, Date.now(), d.prof.retention)); saveCard(c, code); setFlip(false); bump()
+    const t = Date.now(), before = { ...c }, after = schedule(c, g, t, d.prof.retention)
+    logEvent(reviewEvent(before, after, g, t, d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), meta: { flipped: flip } }), code)
+    Object.assign(c, after); saveCard(c, code); setFlip(false); shown.current = { id: '', t: 0 }; bump()
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {

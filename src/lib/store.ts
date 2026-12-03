@@ -8,6 +8,7 @@
 //   l-<lang>/listen/<id>        -> escutas (geradas e externas)
 //   l-<lang>/meta/lexicon       -> formas de palavras reconhecidas
 //   l-<lang>/meta/current       -> leitura em andamento
+//   l-<lang>/events/<yyyy-mm>~<disp>~<parte> -> log de eventos de aprendizagem em lotes (events.ts)
 
 type DocData = Record<string, any>
 const C: any = (globalThis as any).claude
@@ -76,6 +77,13 @@ export function put(n: string, data: unknown, delay = 0) {
   clearTimeout(timers[n])
   if (delay) timers[n] = setTimeout(run, delay)
   else run()
+}
+
+/** Grava já e devolve a promessa (para quem precisa saber se gravou, como a fila de eventos). */
+export async function setNow(n: string, data: unknown) {
+  const v = JSON.parse(JSON.stringify(data))
+  if (S.db) await S.db.doc(P(n)).set(v)
+  else LS.set(P(n), v)
 }
 
 export function del(n: string) {

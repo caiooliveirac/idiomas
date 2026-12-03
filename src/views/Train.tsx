@@ -12,6 +12,7 @@ import { useListen } from '../lib/speech/useListen'
 import { canRecord, recordBlocked, startRecording, type Rec } from '../lib/speech/recorder'
 import { loadSpeech, saveSpeech } from '../lib/speech/history'
 import { MODS, MOD_PT, keyOf, nextMod, pick, proven, record, summary, type Mod, type SpeechMeta, type Try } from '../lib/speech/cycle'
+import { logEvent, pctResult } from '../lib/events'
 
 type Mode = 'ciclo' | 'ditado' | 'shadowing' | 'vocab'
 
@@ -41,19 +42,27 @@ function useDrill(code: string) {
   const list = useMemo(() => pool(code), [code])
   const [i, setI] = useState(0)
   const cur = list[i % Math.max(1, list.length)]
-  const log = () => { const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay() }
+  // W01: com kind, além de contar o treino do dia, grava o evento
+  const log = (kind?: 'dictation' | 'shadowing', pct = 0, meta: Record<string, string | number | boolean> = {}) => {
+    const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay()
+    if (kind && cur) logEvent({ kind, modality: kind === 'dictation' ? 'listen' : 'speak', result: pctResult(pct), item: cur.t.slice(0, 120), src: 'treino', meta: { score: Math.round(pct * 100) / 100, ...meta } }, code)
+  }
   return { list, i, cur, next: () => setI(x => x + 1), log }
 }
 
 /** Toca a frase e mede quanto a voz do modelo levou (só quando toca até o fim), para comparar o ritmo do aluno. */
 function PlayBar({ text, code, slow, setSlow, onPlayed, label = '▶ Ouvir a frase' }: { text: string; code: string; slow: boolean; setSlow: (b: boolean) => void; onPlayed?: (ms: number) => void; label?: string }) {
   const [on, setOn] = useState(false)
+  const run = useRef(0) // cada toque em Parar (ou desmontagem) invalida a medida em curso
+  useEffect(() => () => { run.current++ }, [])
   if (!canSpeak()) return <p className="text-sm text-muted">A voz só funciona com a página aberta no claude.ai.</p>
   return <div className="flex flex-wrap gap-2 items-center">
     <button className="btn y" onClick={async () => {
-      if (on) { stopSpeaking(); setOn(false); return }
-      setOn(true); const t0 = performance.now(); let ok = true
+      if (on) { run.current++; stopSpeaking(); setOn(false); return }
+      setOn(true); const t0 = performance.now(), me = ++run.current; let ok = true
+      // speak() resolve também quando é interrompido ou falha (ele mesmo avisa o erro); só conta a reprodução que não foi cancelada.
       await speak([{ text }], code, slow ? 0.75 : 1).catch(() => { ok = false })
+      if (me !== run.current) return
       setOn(false); const ms = performance.now() - t0
       if (ok && ms > 400) onPlayed?.(ms)
     }}>{on ? '■ Parar' : label}</button>
@@ -66,7 +75,10 @@ function SelfRecorder() {
   const [rec, setRec] = useState<Rec | null>(null)
   const [url, setUrl] = useState('')
   const [blocked, setBlocked] = useState(recordBlocked())
-  useEffect(() => () => { rec?.cancel(); if (url) URL.revokeObjectURL(url) }, [])
+  const live = useRef<{ rec: Rec | null; url: string }>({ rec: null, url: '' })
+  live.current = { rec, url }
+  // Ao trocar de modo ou sair, para o microfone e libera o áudio atuais (não os do primeiro render).
+  useEffect(() => () => { live.current.rec?.cancel(); if (live.current.url) URL.revokeObjectURL(live.current.url) }, [])
   if (!canRecord()) return null
   if (blocked) return <p className="text-xs text-muted m-0" lang="pt">A gravação local está bloqueada nesta janela (o Artifact não libera o microfone para a página). O ditado continua funcionando.</p>
   return <div className="flex flex-wrap items-center gap-2 text-sm" lang="pt">
@@ -88,7 +100,7 @@ function Dictation({ code }: { code: string }) {
   const [hist, setHist] = useState<number[]>([])
   if (!cur) return <Empty title="Sem frases para o ditado">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   const check = () => {
-    const r = compare(cur.t, typed, code); setRes(r); setHist(h => [...h, r.coverage]); log()
+    const r = compare(cur.t, typed, code); setRes(r); setHist(h => [...h, r.coverage]); log('dictation', r.coverage)
     loadSpeech(code).then(m => { record(m, cur.t, { m: 'digitar', s: r.coverage, d: today() }, cur.src); saveSpeech(code) })
   }
   return <div className="flex flex-col gap-3" lang={code}>
@@ -129,6 +141,7 @@ function Shadowing({ code }: { code: string }) {
   const saveTry = (k: number) => {
     setSelf(k)
     // Só a etapa medida (ou a fala sem ditado nenhum) entra no histórico do ciclo; murmurar e ler junto são aquecimento.
+    logEvent({ kind: 'shadowing', modality: 'speak', result: pctResult(res ? res.coverage : [0.4, 0.75, 1][k]), item: cur.t.slice(0, 120), src: 'treino', meta: { stage: st, self: k, asr: !!res, ...(res ? { score: Math.round(res.coverage * 100) / 100 } : {}) } }, code)
     if (st !== 'repetir') { log(); return }
     loadSpeech(code).then(m => { record(m, cur.t, { m: 'falar', s: res ? res.coverage : [0.4, 0.75, 1][k], self: k, asr: !!res, d: today() }, cur.src); saveSpeech(code) })
   }
@@ -180,7 +193,10 @@ function Cycle({ code }: { code: string }) {
   if (!list.length) return <Empty title="Sem frases para o ciclo">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   if (!meta || !cur) return <p className="text-muted">Carregando…</p>
   const rec = meta.items[keyOf(cur.t)]
-  const done = (s: number, extra: Partial<Try> = {}) => { record(meta, cur.t, { m: cur.mod, s, d: today(), ...extra }, cur.src); saveSpeech(code); const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay(); force(x => x + 1) }
+  const done = (s: number, extra: Partial<Try> = {}) => {
+    record(meta, cur.t, { m: cur.mod, s, d: today(), ...extra }, cur.src); saveSpeech(code)
+    logEvent({ kind: cur.mod === 'ouvir' ? 'listen' : cur.mod === 'digitar' ? 'dictation' : 'shadowing', modality: cur.mod === 'ouvir' ? 'listen' : cur.mod === 'digitar' ? 'write' : 'speak', result: pctResult(s), item: cur.t.slice(0, 120), src: 'treino', meta: { cycle: true, score: Math.round(s * 100) / 100 } }, code)
+    const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay(); force(x => x + 1) }
   const advance = () => {
     stopSpeaking(); setTyped(''); setRes(null); setHeard(null); setSelf(undefined); setPlayed(0); modelMs.current = 0
     const r = meta.items[keyOf(cur.t)], nm = nextMod(r)
