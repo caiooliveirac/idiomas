@@ -1,6 +1,6 @@
 # W08 · Gamificação por competência
 
-Estado: **pesquisa e spec prontas; código espera o W01** (log de eventos + vitest). Branch: `claude/project-thread-v08deq`.
+Estado: **fatia 1 implementada** (XP de maestria, constância semanal, escudo de plantão, aba Campanha). W01 mergeado no #24. Branch: `claude/project-thread-v08deq`.
 
 Regra-mãe (D-03): XP, constância semanal e mapa motivam; **domínio e desbloqueio de competência só com evidência**. O software é dono do estado; o Claude só narra e gera itens (D-02). Tudo é derivado do log de eventos por idioma (D-04): a campanha pode ser reconstruída do zero e não se perde.
 
@@ -159,31 +159,41 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - [x] Spec e program-state.json
 - [x] Adendo Meta lido (D-30..D-36) e incorporado: XP 10/3/0, semana 0–7, galáxia, Handoff, marcações
 - [x] Bases extras do Meta: Boot.dev, Word Atlas, Duolingo (Mogavi et al. 2022)
-- [ ] Esperar W01 mergear (eventos + vitest)
-- [ ] Fatia 1: `economy.ts` + testes + XP da semana no selo de Hoje
+- [x] Esperar W01 mergear (#24) (eventos + vitest)
+- [x] Fatia 1: `economy.ts` + `week.ts` + 27 testes + aba Campanha + selo semanal em Hoje
 - [ ] Fatia 2: `tracks.ts` + `boss.ts` + galáxia + testes + aba Campanha
-- [ ] Fatia 3: `week.ts` (sessões na semana) + `shield.ts` + integração com congelamento + marcos de input na trilha ouvir
-- [ ] Ciclo de crítica 1 (contra Retention Royale, askesis, Carden, SDT) registrado abaixo
+- [ ] Fatia 3: escudo reduzir a meta do dia (com W02/W09) + marcos de input na trilha ouvir + integração com congelamento + marcos de input na trilha ouvir
+- [x] Ciclo de crítica 1 (contra Retention Royale, askesis, Carden, SDT) registrado abaixo
 - [ ] Ciclo de crítica 2 registrado abaixo
 - [ ] Teste em de, ja, ar
 - [ ] Publicar Artifact e fechar
 
 ## Ciclos de crítica
 
-_(preencher)_
+**Ciclo 1 (fatia 1, 2026-12-03).** Critiquei o código contra as bases:
+- Retention Royale: o farm por cards fáceis existia na fórmula original; aqui o teste "200 revisões fáceis < 20 no prazo" passa com 0 XP para as fáceis. Atrasar de propósito também não compensa (teste de XP por dia de calendário).
+- Carden: trocar todas as notas 3 por 4 não muda o total (teste).
+- askesis: XP é derivado do log, então não se perde; mas o askesis paga erro (4 XP) para premiar presença. Mantive 0 no erro (D-35, Meta) e deixei a presença na constância semanal, que é separada do XP.
+- SDT/Deci 1999: tirei a loja que a spec original previa (moedas comprando escudo). Escudo é de graça e limitado por mês; XP não compra nada.
+- Mogavi 2022 (Duolingo): a sequência diária saiu do destaque em Hoje; no lugar, "dias na semana" com congelamento semanal automático.
+- **Refinos feitos neste ciclo:** (1) o congelamento semanal não vale para a semana corrente, senão ela aparecia "cumprida" antes de acabar; (2) "entendi" do ciclo do Treinar (`listen` com `cycle`) e fala autoavaliada (`self` sem `asr`) pagam 0; (3) produção parcial só paga com ≥ 20 palavras e ≤ 2 erros por 100, para não premiar frase curta e segura; (4) a UI dizia que o escudo reduzia a meta do dia, o que ainda não é verdade; o texto foi corrigido e a redução virou item da fatia 3.
+- Limite encontrado: o shadowing do ciclo do Treinar não grava `asr` no evento (só `score`), então fala honesta comparada por voz no ciclo paga 0. É arquivo do W11; registrado em Pendências.
+
+**Ciclo 2:** _(depois da fatia 2)_
 
 ## Pendências e próxima ação
 
-- Pendência: o W01 ainda não mergeou. O motor depende do tipo `LearningEvent` e do vitest.
-- Pendência: pedir ao W01 que o evento `review` leve `card_id`, `grade`, `hints` e o estado FSRS anterior (ou que o replay seja possível), e um `src` livre para `boss`.
-- **Próxima ação:** quando `src/lib/events.ts` estiver em `main`, criar `src/lib/game/economy.ts` com `coinsFor` e os testes da seção Economia.
+- Pendência (W11): `Train.tsx` ciclo grava shadowing sem `meta.asr`; pedir campo opcional `asr: true` quando houve reconhecimento de voz.
+- Pendência (W02/W09): dia de escudo deveria reduzir a meta do diretor e a carga da agenda (I-05).
+- O evento `review` do W01 já traz `rv.before.S` e `rv.elapsed`, então o peso usa a R prevista direto, sem replay.
+- **Próxima ação:** fatia 2: `src/lib/game/tracks.ts` (territórios por evidência, lendo cards e `mastery` do W09) e `boss.ts` (máquina de estados + testes), depois a galáxia.
 
 ## Handoff (D-31)
 
-- **Arquivos alterados até agora:** `docs/specs/W08-gamificacao.md`, `FINDINGS.md` (seção W08), `docs/program-state.json`. Nenhum código.
-- **Testes rodados:** nenhum (sem código; o vitest vem do W01).
-- **Não feito:** todo o motor (`src/lib/game/*`), `Campaign.tsx`, integração em Hoje/Progresso.
+- **Arquivos alterados até agora:** `src/lib/game/economy.ts`, `src/lib/game/week.ts`, testes `*.test.ts` ao lado, `src/views/Campaign.tsx`; aditivos em `state.tsx` (`freeze.shield`, `studiedDays`, `shieldDays`, escudo conta na sequência), `App.tsx` (aba), `Today.tsx` (selo semanal no lugar de "dias seguidos").
+- **Testes rodados:** `npm run check` → tsc ok, 12 arquivos, 193 testes passando (27 do W08). `npm run build` ok (659 KB). Captura da aba em 1100 px e 390 px sem erro de console.
+- **Não feito:** trilhas, chefe, galáxia (fatia 2); redução de meta no dia de escudo (fatia 3).
 - **A próxima sessão precisa saber:** o motor lê eventos do W01 e **não muda o schema do ReviewLog** (D-32). Se faltar `hints` ou a ordem de tentativa no evento, peça ao W01 um campo opcional novo, nunca mude um existente. Retenção-alvo 0,90 (D-33).
 - **5 formas de falhar:** (1) replay do FSRS diverge do agendador real (W02 troca para FSRS-6) e o peso sai errado → usar a função do W02, não uma cópia; (2) evento de revisão sem marca de 1ª tentativa → XP conta repetições; (3) chefe com frases do próprio card → mede memória da frase, não transferência; (4) muitos números na tela viram pressão (Mogavi) → Hoje mostra só um selo; (5) log grande deixa a campanha lenta → memoizar por dia e só reprocessar o dia atual.
 - **3 pontos fracos e mitigação:** (a) peso depende da calibração do FSRS; com poucos dados os R previstos são genéricos → teto de peso 3 e revisão do teto quando o W02 tiver otimizador; (b) itens inéditos do chefe dependem do `sample` → validação de JSON e fallback para cloze das frases minadas; (c) limiares das trilhas são chute inicial → registrar como parâmetros e recalibrar com o W13 (N-of-1).
-- **Próximo passo exato:** quando `src/lib/events.ts` e o vitest estiverem em `main`, criar `src/lib/game/economy.ts` com `xpFor(ev, snapshot, alvo)` e os testes da seção Economia.
+- **Próximo passo exato:** criar `src/lib/game/boss.ts` com `bossNext(rec, action, now)` e os testes da seção Chefe.
