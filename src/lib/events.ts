@@ -21,8 +21,8 @@ export const EVENT_V = 1
 
 export type EventKind =
   | 'review' | 'mark_word' | 'read_done' | 'listen' | 'output_recast' | 'dictation' | 'shadowing'
-  | 'mine' | 'roleplay_turn' | 'drill' | 'card_add' | 'card_delete'
-export const EVENT_KINDS: EventKind[] = ['review', 'mark_word', 'read_done', 'listen', 'output_recast', 'dictation', 'shadowing', 'mine', 'roleplay_turn', 'drill', 'card_add', 'card_delete']
+  | 'mine' | 'roleplay_turn' | 'drill' | 'card_add' | 'card_delete' | 'encounter'
+export const EVENT_KINDS: EventKind[] = ['review', 'mark_word', 'read_done', 'listen', 'output_recast', 'dictation', 'shadowing', 'mine', 'roleplay_turn', 'drill', 'card_add', 'card_delete', 'encounter']
 export type Modality = 'read' | 'listen' | 'speak' | 'write' | 'recall'
 export const MODALITIES: Modality[] = ['read', 'listen', 'speak', 'write', 'recall']
 /** ok = acertou/recuperou; fail = errou; partial = parcial; done = atividade concluída sem nota. */
@@ -61,6 +61,7 @@ export interface LearningEvent {
   src: string               // quem gravou: 'cards', 'ler', 'ouvir', 'estudio', 'falar', 'treino', 'recast', 'w05'…
   v: number                 // versão do schema
   rv?: ReviewInfo
+  items?: string[]          // encounter: formas/lemas vistos neste contexto (normalizados, sem repetição)
   meta?: Record<string, string | number | boolean>
 }
 export type EventInput = Omit<LearningEvent, 'id' | 't' | 'v' | 'lang'> & { id?: string; t?: number; lang?: string }
@@ -100,12 +101,35 @@ export function validateEvent(e: any, lang?: string): string[] {
     const r = e.rv
     if (!r || ![0, 1, 2, 3].includes(r.state) || !isNum(r.elapsed) || !isNum(r.scheduled) || !isNum(r.ret)) err.push('rv')
   }
+  if (e.items !== undefined && (!Array.isArray(e.items) || e.items.length > ENCOUNTER_MAX || e.items.some((x: unknown) => typeof x !== 'string' || !x || x.length > 80))) err.push('items')
+  if (e.kind === 'encounter' && !(Array.isArray(e.items) && e.items.length)) err.push('encounter sem items')
   if (e.meta !== undefined && (typeof e.meta !== 'object' || Object.values(e.meta).some(v => !['string', 'number', 'boolean'].includes(typeof v)))) err.push('meta')
   return err
 }
 
 /** Nota 0–1 (ditado, shadowing, compreensão) → resultado. */
 export const pctResult = (p: number): Result => (p >= 0.9 ? 'ok' : p >= 0.5 ? 'partial' : 'fail')
+
+// ---------- encontros (EncounterLog, I-88) ----------
+
+export const ENCOUNTER_MAX = 2000
+/**
+ * Um evento por contexto (texto lido, sessão do Estúdio, missão), não por palavra: um texto de
+ * 300 palavras vira 1 evento de ~3 KB em vez de 300 eventos. `item` é o contexto; `items`, as
+ * formas vistas (normalizadas, sem repetição, no máximo ENCOUNTER_MAX).
+ */
+export function encounterEvent(forms: Iterable<string>, ctx: { item?: string; modality: Modality; src: string; meta?: LearningEvent['meta'] }): EventInput | null {
+  const items = [...new Set([...forms].map(f => String(f).trim()).filter(f => f && f.length <= 80))].slice(0, ENCOUNTER_MAX)
+  if (!items.length) return null
+  return { kind: 'encounter', result: 'done', n: items.length, items, ...ctx }
+}
+
+/** Quantas vezes cada forma foi encontrada (para W02/W03/W13). */
+export function encounterCounts(events: LearningEvent[]): Map<string, { n: number; last: number }> {
+  const m = new Map<string, { n: number; last: number }>()
+  for (const e of events) if (e.kind === 'encounter') for (const f of e.items || []) { const x = m.get(f); m.set(f, { n: (x?.n || 0) + 1, last: Math.max(x?.last || 0, e.t) }) }
+  return m
+}
 
 // ---------- revisão de card ----------
 
@@ -323,7 +347,9 @@ export const flushEvents = () => (log ? log.flush() : Promise.resolve(0))
 export async function readEvents(lang: string, kind?: EventKind): Promise<LearningEvent[]> {
   const chunks = await db.list<Chunk>(evPath(lang))
   let all: LearningEvent[] = []
-  for (const c of chunks) if (c?.lang === lang && Array.isArray(c.events)) all = mergeEvents(all, c.events)
+  // ordem de gravação (mês, parte numérica): em id repetido vale a primeira versão gravada (append-only)
+  const ok = chunks.filter(c => c?.lang === lang && Array.isArray(c.events)).sort((a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : a.part - b.part))
+  for (const c of ok) all = mergeEvents(all, c.events)
   all = mergeEvents(all, log ? log.pending(lang) : [])
   return kind ? all.filter(e => e.kind === kind) : all
 }

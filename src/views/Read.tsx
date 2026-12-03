@@ -14,7 +14,7 @@ import { TextAnalysis } from './Analysis'
 import { markRead, listLib } from '../lib/sources'
 import { isNew } from '../lib/fsrs'
 import { profile } from '../lib/words'
-import { logEvent } from '../lib/events'
+import { logEvent, encounterEvent } from '../lib/events'
 
 const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
 
@@ -143,6 +143,7 @@ export default function Read() {
     saveText({ id: c.id, date: today(), title: c.title, theme: c.theme, folge: c.folge || null, words, unknown: [...d.marked], coverage: +cov.toFixed(4), ...(c.source ? { url: c.source.url, source: c.source.name } : {}) })
     if (c.theme === 'serie' && c.summary) { d.prof.series = { ...d.prof.series, folge: c.folge || d.prof.series.folge + 1, summary: c.summary }; saveProf() }
     const dd = day(); dd.readings++; dd.words += words; saveDay(); saveLex()
+    const enc = encounterEvent(all.filter(t => t.word).map(t => norm(t.t)), { item: c.id, modality: 'read', src: 'ler' }); if (enc) logEvent(enc, code)
     logEvent({ kind: 'read_done', modality: 'read', result: 'done', item: c.id, n: words, src: 'ler', meta: { coverage: +cov.toFixed(4), unknown: d.marked.size, cards: n, theme: c.theme, real: !!c.source } }, code)
     d.cur = null; d.marked = new Set(); saveCur(); setDone({ cov, cards: n, words }); setSheet(null); bump()
   }

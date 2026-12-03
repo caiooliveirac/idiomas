@@ -16,7 +16,7 @@ import { profile, oneT, statusOf, verdict } from '../lib/words'
 import { useAsk, useCaps, Panel, Empty, Mic } from '../ui'
 import { score, Diff } from './Train'
 import { WordSheet, type Gloss } from './WordSheet'
-import { logEvent, pctResult } from '../lib/events'
+import { logEvent, pctResult, encounterEvent } from '../lib/events'
 
 type Media = { url: string; name: string; video: boolean }
 // o arquivo de mídia vive só nesta aba do navegador; guardado por idioma para sobreviver à troca de seção
@@ -264,6 +264,7 @@ function Session({ s }: { s: StudioSess }) {
     const n = picks.length ? await mine(code, s, picks, ask.run, !!caps.ai) : 0
     saveListen({ id: 'x' + Date.now(), date: today(), title: s.title, kind: 'externo', minutes: Math.round((s.sec || 0) / 6) / 10 }, code)
     const dd = day(code); dd.listened++; dd.words += words; saveDay(code); saveLex(code)
+    const enc = encounterEvent(toks.flatMap(ts => ts.filter(t => t.word).map(t => norm(t.t))), { item: s.id, modality: 'listen', src: 'estudio' }); if (enc) logEvent(enc, code)
     logEvent({ kind: 'listen', modality: 'listen', result: 'done', item: s.id, n: Math.round(s.sec || 0), src: 'estudio', meta: { words, marked: s.marked.length, kind: s.kind, title: s.title.slice(0, 80) } }, code)
     d.studio = null; saveStudio(code); setDrill(null)
     toast(`Sessão concluída: ${Math.round((s.sec || 0) / 60)} min de escuta, ${words} palavras, ${n + s.mined.length} frases no FSRS.`)

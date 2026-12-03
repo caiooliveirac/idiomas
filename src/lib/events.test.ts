@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { schedule, DAY, MIN, type Card, type Grade } from './fsrs'
 import {
   makeEvent, validateEvent, reviewEvent, rebuildCard, mergeEvents, revlogRows, revlogCsv, REVLOG_HEADER, summarize,
-  chunkId, monthKey, EventLog, CHUNK_MAX_BYTES, type Chunk, type EventStore, type LearningEvent,
+  chunkId, monthKey, EventLog, CHUNK_MAX_BYTES, encounterEvent, encounterCounts, ENCOUNTER_MAX, type Chunk, type EventStore, type LearningEvent,
 } from './events'
+import * as contracts from '../contracts'
 
 const T0 = Date.UTC(2026, 11, 3, 9, 0, 0)
 let seed = 1
@@ -216,5 +217,52 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     const [a, b] = await Promise.all([log.flush(), log.flush()])
     expect(a + b).toBe(2) // a mesma promessa
     expect(f.all('de')).toHaveLength(1)
+  })
+})
+
+describe('encounter (EncounterLog)', () => {
+  it('um evento por contexto, formas sem repetição, em de, ja e ar', () => {
+    for (const [lang, forms] of [['de', ['haus', 'das', 'haus']], ['ja', ['家', 'に', '家']], ['ar', ['بيت', 'في', 'بيت']]] as const) {
+      const e = makeEvent(encounterEvent(forms, { item: 't1', modality: 'read', src: 'ler' })!, lang, T0, rand)
+      expect(e.items).toEqual([forms[0], forms[1]])
+      expect(e.n).toBe(2)
+      expect(validateEvent(e, lang)).toEqual([])
+    }
+  })
+  it('sem formas não gera evento; corta em ENCOUNTER_MAX; valida items', () => {
+    expect(encounterEvent([], { modality: 'read', src: 'ler' })).toBeNull()
+    const many = encounterEvent(Array.from({ length: ENCOUNTER_MAX + 50 }, (_, i) => 'w' + i), { modality: 'listen', src: 'estudio' })!
+    expect(many.items).toHaveLength(ENCOUNTER_MAX)
+    const e = makeEvent({ kind: 'encounter', modality: 'read', result: 'done', src: 'ler' }, 'de', T0, rand)
+    expect(validateEvent(e)).toContain('encounter sem items')
+    expect(validateEvent({ ...e, items: [1] })).toContain('items')
+  })
+  it('encounterCounts soma encontros e guarda o último', () => {
+    const a = makeEvent(encounterEvent(['haus', 'baum'], { modality: 'read', src: 'ler' })!, 'de', T0, rand)
+    const b = makeEvent(encounterEvent(['haus'], { modality: 'listen', src: 'estudio' })!, 'de', T0 + DAY, rand)
+    const m = encounterCounts([a, b])
+    expect(m.get('haus')).toEqual({ n: 2, last: T0 + DAY })
+    expect(m.get('baum')).toEqual({ n: 1, last: T0 })
+  })
+})
+
+describe('append-only (D-32)', () => {
+  it('nenhum flush altera ou remove evento já gravado', async () => {
+    const f = fakeStore(), log = new EventLog(f.store, 'd')
+    for (let i = 0; i < 30; i++) log.record(ev('de', T0 + i * MIN))
+    await log.flush()
+    const before = JSON.stringify(f.all('de'))
+    for (let i = 0; i < 300; i++) log.record(ev('de', T0 + DAY + i, { meta: { s: 'x'.repeat(500) } }))
+    await log.flush()
+    // conflito: alguém tenta regravar um id antigo com outro conteúdo; a versão gravada vence
+    const old = JSON.parse(before)[0]
+    log.record({ ...old, result: 'fail' }); await log.flush()
+    const after = f.all('de')
+    expect(JSON.stringify(after.slice(0, 30))).toBe(before)
+    expect(after).toHaveLength(330)
+  })
+  it('contratos reexportam o schema', () => {
+    expect(contracts.EVENT_KINDS).toContain('encounter')
+    expect(contracts.REVLOG_HEADER).toBe(REVLOG_HEADER)
   })
 })

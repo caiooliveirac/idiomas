@@ -4,7 +4,7 @@ import { readEvents, flushEvents, summarize, revlogRows, revlogCsv, type Learnin
 
 const KIND_PT: Record<string, string> = {
   review: 'revisões', mark_word: 'palavras marcadas', read_done: 'leituras', listen: 'escutas', output_recast: 'produções', dictation: 'ditados',
-  shadowing: 'shadowing', mine: 'frases mineradas', roleplay_turn: 'falas em conversa', drill: 'treinos', card_add: 'cards criados', card_delete: 'cards apagados',
+  shadowing: 'shadowing', mine: 'frases mineradas', roleplay_turn: 'falas em conversa', drill: 'treinos', card_add: 'cards criados', card_delete: 'cards apagados', encounter: 'encontros com palavras',
 }
 
 /** W01: contador do log de aprendizagem e export das revisões para o otimizador FSRS. */
