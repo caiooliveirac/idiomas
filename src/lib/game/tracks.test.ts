@@ -62,3 +62,17 @@ describe('galáxia', () => {
     expect(mature(cs[3])).toBe(false)
   })
 })
+
+describe('missões na trilha Falar (W15, D-42)', () => {
+  it('objetivo aceito por voz (com citação literal) avança Falar; turno, revelação, texto e fim não', async () => {
+    const { toEventInput } = await import('../scenario/evidence')
+    const evid = (i: number, result: 'objective' | 'turn' | 'reveal' | 'end', modality: 'speak' | 'write', detail?: string) =>
+      makeEvent(toEventInput({ id: `run-${i}-${result}`, t: T0 + i, lang: 'de', kind: 'roleplay_turn', item: 'apotheke/o' + i, modality, result, detail, src: 'w06', v: 1 }, 3), 'de', T0 + i)
+    const evs = [
+      ...Array.from({ length: 10 }, (_, i) => evid(i, 'objective', 'speak', 'Ich hätte gern etwas gegen Kopfschmerzen')),
+      evid(20, 'turn', 'speak', '1'), evid(21, 'reveal', 'speak'), evid(22, 'objective', 'write', 'Ich brauche ein Rezept'), evid(23, 'end', 'speak', 'success'),
+    ]
+    const n = view(tracks({ cards: [], events: evs, inputHours: 0 }), 'falar').nodes
+    expect(n[0].have).toBe(10); expect(n[0].state).toBe('won')
+  })
+})

@@ -203,6 +203,21 @@ describe('processInbox', () => {
   })
 })
 
+describe('grafo no resumo (W15, I-105)', () => {
+  it('expõe nós, arestas, domínio por nó e o que está travado', async () => {
+    const { grammarGraph } = await import('./mastery/prereq')
+    const g = grammarGraph('de')
+    const node = (n: string) => (n === 'Gênero/Artigo' ? { label: 'nao_sabe', p: 0.2, n: 4 } : { label: 'sem_evidencia', p: 0.3, n: 0 })
+    const s = buildSummary({ lang: 'de', level: 'B2.1', now: NOW, cards: [], due: 0, newLeft: 0, gaps: {}, gapEx: [], lexSize: 0, days: [], graph: g, node })
+    const conc = s.graph!.nodes.find(x => x.id === 'Concordância')!
+    expect(conc.pre).toContain('Gênero/Artigo')
+    expect(conc.unlocked).toBe(false); expect(conc.missing).toEqual(['Gênero/Artigo'])
+    expect(s.graph!.nodes.find(x => x.id === 'Ordem das palavras')!.unlocked).toBe(true)
+    expect(s.graph!.edges).toContainEqual(['Gênero/Artigo', 'Concordância'])
+    expect(JSON.parse(JSON.stringify(s)).graph.nodes.length).toBe(g.nodes.length)
+  })
+})
+
 describe('buildSummary', () => {
   it('lista sanguessugas, difíceis e lacunas', () => {
     const cards = [card('a', 'eins', { state: 'review', lapses: 4, D: 8 }), card('b', 'zwei', { state: 'review', lapses: 0, D: 9 }), card('c', 'drei')]

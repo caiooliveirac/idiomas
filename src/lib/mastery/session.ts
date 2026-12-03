@@ -6,7 +6,15 @@
 // atrasado pode descer algumas posições para quebrar uma sequência longa do mesmo tópico.
 
 export interface SessionItem { id: string; topic: string; isNew: boolean; prereqOk?: boolean }
-export interface SessionOpts { maxRun: number; newShare: number; minNew: number }
+export interface SessionOpts {
+  maxRun: number; newShare: number; minNew: number
+  /** Teto vindo da agenda do W02 (`newAllowance`): plantão, dia leve, teto diário. Sem ele, só a cota de ~20 %. */
+  maxNew?: number
+  /** Revisões e novos já feitos hoje: a cota vale para o dia, não para o que resta da fila (a tela recalcula a cada nota). */
+  doneReviews?: number; doneNew?: number
+  /** Tópicos já mostrados antes deste cálculo, para o limite de seguidos valer entre notas. */
+  recent?: string[]
+}
 export const DEFAULT_SESSION: SessionOpts = { maxRun: 5, newShare: 0.2, minNew: 5 }
 
 /** Reordena para que nunca haja mais de `maxRun` itens seguidos do mesmo tópico (quando há alternativa). Estável. */
@@ -27,13 +35,15 @@ export function interleave<T extends { topic: string }>(xs: T[], maxRun = 5, rec
  * (com piso de `minNew` para quem está começando e não tem revisões), novos espalhados entre as revisões, e tudo
  * intercalado por tópico.
  */
-export function buildSession(items: SessionItem[], o: SessionOpts = DEFAULT_SESSION) {
+export function buildSession<T extends SessionItem>(items: T[], o: SessionOpts = DEFAULT_SESSION) {
   const reviews = items.filter(x => !x.isNew)
   const eligible = items.filter(x => x.isNew && x.prereqOk !== false)
   const locked = items.filter(x => x.isNew && x.prereqOk === false)
-  const cap = Math.max(Math.min(o.minNew, eligible.length), Math.floor((reviews.length * o.newShare) / (1 - o.newShare)))
+  const doneR = o.doneReviews || 0, doneN = o.doneNew || 0
+  const share = Math.max(o.minNew, Math.floor(((reviews.length + doneR) * o.newShare) / (1 - o.newShare)))
+  const cap = Math.max(0, Math.min(share - doneN, eligible.length, o.maxNew ?? Infinity))
   const fresh = eligible.slice(0, cap), deferred = eligible.slice(cap)
-  const merged: SessionItem[] = []
+  const merged: T[] = []
   const every = fresh.length ? Math.max(1, Math.floor(reviews.length / fresh.length)) : Infinity
   let r = 0, f = 0
   while (r < reviews.length || f < fresh.length) {
@@ -41,7 +51,7 @@ export function buildSession(items: SessionItem[], o: SessionOpts = DEFAULT_SESS
     if (f < fresh.length) merged.push(fresh[f++])
     if (every === Infinity) break
   }
-  return { order: interleave(merged, o.maxRun), deferred, locked }
+  return { order: interleave(merged, o.maxRun, o.recent || []), deferred, locked }
 }
 
 /** Acerto na 1ª tentativa por tópico: só a primeira resposta de cada item em cada dia conta (sem dica = tentativa limpa). */

@@ -15,6 +15,8 @@ import RealSources, { type RealText } from './Sources'
 import { TextAnalysis } from './Analysis'
 import { markRead, listLib } from '../lib/sources'
 import { isNew } from '../lib/fsrs'
+import { inTextPrompts } from '../lib/schedule/intext'
+import InTextReview from './InTextReview'
 import { profile, wordClass } from '../lib/words'
 import { logEvent, encounterEvent } from '../lib/events'
 
@@ -67,6 +69,8 @@ export default function Read() {
   useEffect(() => { if (speaking) document.querySelector(`[data-s="${speaking}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [speaking])
   useEffect(() => () => { stopSpeaking() }, [])
   const all = toks.flat(2).filter(t => t.word)
+  // W15 (I-88): cards vencidos que aparecem no texto ganham pergunta no fim do parágrafo; fixos enquanto o texto está aberto
+  const inText = useMemo(() => (c ? inTextPrompts(toks.map(ts => ts.flat().filter(t => t.word).map(t => norm(t.t))), c.paragraphs, d.cards, Date.now(), { noSpaces: ['ja', 'zh', 'th'].includes(code) }) : {}), [c?.id, toks, code])
   const mapEst = useMemo(() => (c && d.lex.size + d.cards.length >= 300 ? profile(d, c.paragraphs.join('\n'), code) : null), [c, code, d.lex.size, d.cards.length])
   const unk = all.filter(t => d.marked.has(norm(t.t))).length
   const cov = all.length ? 1 - unk / all.length : 1
@@ -221,6 +225,7 @@ export default function Read() {
                   </p>
                   {show.tr && c.paragraphs_translit?.[pi] && <p className="text-[15px] text-muted font-sans m-0 mt-1" dir="ltr">{c.paragraphs_translit[pi]}</p>}
                   {show.pt && c.paragraphs_pt?.[pi] && <p className="text-[15px] text-muted font-sans m-0 mt-1" dir="ltr">{c.paragraphs_pt[pi]}</p>}
+                  {inText[pi] && (() => { const card = d.cards.find(x => x.id === inText[pi]); return card ? <InTextReview key={card.id} card={card} code={code} /> : null })()}
                 </div>
               ))}
             </div>

@@ -142,3 +142,9 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Republicação.** Arquivos extras de um Artifact persistem quando outra thread republica só a página; quem regerar um pacote publica de novo com `files: {"lang/<c>.json": "src/data/lang/packs/<c>.json"}`.
 **Licenças.** Os pacotes derivam de dados CC BY-SA (wordfreq, UD, UniMorph) e, em it/ar/hu/pl, de treebanks CC BY-NC-SA: uso pessoal e não comercial; a tela que usa os dados mostra a atribuição. Se o app virar produto, trocar esses treebanks.
 **Gatilho para rever.** Se o runtime do Artifact bloquear `fetch` de arquivos irmãos, embutir só o pacote do idioma em foco.
+
+## D-42 · Objetivo de missão por voz conta na trilha Falar (2026-12-03, W15)
+**Decisão.** Na campanha (W08, `src/lib/game/tracks.ts`), um evento `roleplay_turn` com `modality: 'speak'`, `meta.w06 = 'objective'` e `meta.quote` não vazia conta como uma fala reconhecida na trilha Falar (`missionSpeak`). Turnos, revelações, fins de missão e objetivos cumpridos por texto não contam.
+**Motivo.** A trilha só aceitava `meta.score ≥ 0,85`, que as missões não gravam (a nota delas é por objetivo, D-34): missões nunca avançavam Falar. O objetivo aceito já é evidência validada em código: o motor do W06 só aceita com citação literal da fala transcrita do aluno, na fase certa e com o que precisava ser dito (D-11). XP (W08) não muda.
+**Contratos (D-32).** Nenhum schema muda: `roleplay_turn` e `toEventInput` ficam como estão; muda só a leitura que a trilha faz de eventos que já existem. Por isso não fica BLOQUEADO; a revisão independente pode reverter só esta leitura.
+**Gatilho para rever.** Se o W11 passar a comparar a transcrição da missão com um alvo (score), trocar o critério para o score; se objetivos curtos demais inflarem a trilha, exigir citação com ≥ 4 palavras.

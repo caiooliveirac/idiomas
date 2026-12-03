@@ -4,7 +4,8 @@ import { L } from '../state'
 import { byCode } from '../lib/languages'
 import { today } from '../lib/text'
 import { grammarGraph, layers, prereqsOf, secured, type Graph } from '../lib/mastery/prereq'
-import { build, label, pNow, summary, LEVELS, LEVEL_PT, LABEL_PT, type Evidence, type Label, type Snapshot } from '../lib/mastery'
+import { build, summary, LEVELS, LEVEL_PT, LABEL_PT, type Label, type Snapshot } from '../lib/mastery'
+import { legacyEvidence, constructionState, setSnap } from '../lib/mastery/live'
 import { detect } from '../lib/mastery/misconceptions'
 import { fromEvents, attempts, legacyCutoff, lastFailures } from '../lib/mastery/evidence'
 import { firstTry } from '../lib/mastery/session'
@@ -36,7 +37,7 @@ export function useMastery(code: string): Live | null {
     if (fresh || loading[code] || !L(code)) return
     loading[code] = readEvents(code).then(evs => {
       const live = { snap: computeMastery(code, evs), evs, at: Date.now() }
-      cache[code] = live
+      cache[code] = live; setSnap(code, live.snap)
       db.put(`l-${code}/meta/mastery`, { v: live.snap.v, upTo: live.snap.upTo, n: Object.keys(live.snap.items).length, items: live.snap.items }, 2000)
       return live
     }).catch(() => ({ snap: computeMastery(code, []), evs: [], at: Date.now() })).finally(() => { loading[code] = undefined; force(x => x + 1) }) as Promise<Live>
@@ -52,17 +53,7 @@ const TONE: Record<Label, { fill: string; stroke: string; dash?: string; text: s
   domina: { fill: 'color-mix(in srgb, var(--ok) 14%, transparent)', stroke: 'var(--ok)', text: 'var(--ink)' },
 }
 
-/** Evidência de construções que já existe sem o log do W01: cada erro do recast é uma falha em produzir. */
-export function legacyEvidence(gapEx: { cat: string; date: string }[]): Evidence[] {
-  return gapEx.filter(e => e?.cat && e.date).map((e, i) => ({ t: Date.parse(e.date + 'T12:00:00') + i, item: 'c:' + e.cat, level: 'prd' as const, ok: false, w: 0.5, modality: 'produzir' }))
-  // w = 0,5: o recast só registra erros, não acertos (viés de seleção). Até o `used` do recast (W01) trazer evidência positiva,
-  // duas falhas dão "incerto" e só um padrão repetido vira "não sabe ainda".
-}
-
-export function constructionState(snap: Snapshot, cat: string, now: number) {
-  const s = snap.items['c:' + cat]?.lv.prd
-  return { label: label(s, 'prd', now), p: pNow(s, 'prd', now).p, n: s?.n || 0 }
-}
+export { legacyEvidence, constructionState }
 
 function GraphSvg({ g, st }: { g: Graph; st: (n: string) => ReturnType<typeof constructionState> }) {
   const ls = layers(g), W = 170, H = 46, gx = 22, gy = 40
