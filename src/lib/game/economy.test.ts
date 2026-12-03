@@ -23,6 +23,12 @@ describe('economia: revisão de card', () => {
     expect(predictedR(e)!).toBeCloseTo(0.9, 2)
     expect(xpFor(e)).toBeCloseTo(XP_FIRST, 0)
   })
+  it('revisão gravada pelo FSRS-6 (meta.model 6) também dá R≈0,9 no prazo', () => {
+    const c = reviewCard(10, T0 - 10 * DAY)
+    const e = rev(c, 3, T0, 'de', { meta: { model: 6 } })
+    expect(predictedR(e)!).toBeCloseTo(0.9, 2)
+    expect(xpFor(e)).toBeCloseTo(XP_FIRST, 0)
+  })
   it('Hard, Good e Easy pagam igual (nota honesta; anti-Carden)', () => {
     const c = reviewCard(10, T0 - 10 * DAY)
     const xs = ([2, 3, 4] as Grade[]).map(g => xpFor(rev(c, g, T0)))

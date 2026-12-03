@@ -11,7 +11,7 @@
 // Puro: não toca em db, DOM nem relógio.
 
 import type { LearningEvent } from '../events'
-import { retrievability } from '../fsrs'
+import { modelFor, FSRS5_W } from '../fsrs'
 import { dkey } from '../text'
 
 export const XP_FIRST = 10
@@ -28,15 +28,17 @@ export const TRACK_PT: Record<Track, string> = { vocab: 'Vocabulário', ouvir: '
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x))
 
 /** Retrievabilidade prevista no instante da revisão (só cards em Review com S conhecido). */
-export function predictedR(e: LearningEvent): number | null {
+export function predictedR(e: LearningEvent, w?: readonly number[] | null): number | null {
   const rv = e.rv
   if (!rv || rv.state !== 2 || !rv.before?.S || rv.elapsed < 0) return null
-  return retrievability(rv.elapsed, rv.before.S)
+  // revisão gravada pelo FSRS-6 (W02) traz meta.model = 6; antes disso, FSRS-5
+  const M = modelFor(e.meta?.model === 6 ? w : FSRS5_W)
+  return Math.pow(1 + M.factor * rv.elapsed / rv.before.S, M.decay)
 }
 
 /** Peso de uma revisão de card. 0 para novo, aprendendo, reaprendendo ou adiantado. */
-export function reviewWeight(e: LearningEvent, target = 0.9): number {
-  const R = predictedR(e)
+export function reviewWeight(e: LearningEvent, target = 0.9, w?: readonly number[] | null): number {
+  const R = predictedR(e, w)
   if (R === null || R > target + EARLY) return 0
   return clamp((1 - R) / (1 - target), 0, W_MAX)
 }
@@ -48,11 +50,11 @@ const score = (e: LearningEvent) => (typeof e.meta?.score === 'number' ? (e.meta
  * XP de um evento isolado (sem olhar se é 1ª tentativa; quem garante isso é xpLedger).
  * Só eventos com evidência objetiva pagam.
  */
-export function xpFor(e: LearningEvent, target = 0.9): number {
+export function xpFor(e: LearningEvent, target = 0.9, w?: readonly number[] | null): number {
   if (e.kind === 'review') {
     if (!e.grade) return 0
-    const w = reviewWeight(e, target)
-    return Math.round(baseOf(e.grade >= 2, e.hints) * w * 10) / 10
+    const k = reviewWeight(e, target, w)
+    return Math.round(baseOf(e.grade >= 2, e.hints) * k * 10) / 10
   }
   if (e.result === 'done' || e.result === 'fail') return 0
   // autoavaliação não é evidência
@@ -104,7 +106,7 @@ export interface Ledger { total: number; byDay: Record<string, number>; byTrack:
  * paga; repetir a mesma frase do ditado no mesmo dia rende 0. Cards já têm a regra embutida:
  * depois de um erro o card sai de Review e pesa 0 até voltar a vencer.
  */
-export function xpLedger(events: LearningEvent[], target = 0.9): Ledger {
+export function xpLedger(events: LearningEvent[], target = 0.9, w?: readonly number[] | null): Ledger {
   const L: Ledger = { total: 0, byDay: {}, byTrack: { vocab: 0, ouvir: 0, ler: 0, falar: 0, escrever: 0 }, paid: 0 }
   const seen = new Set<string>()
   for (const e of [...events].sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1))) {
@@ -114,7 +116,7 @@ export function xpLedger(events: LearningEvent[], target = 0.9): Ledger {
       if (seen.has(k)) continue
       seen.add(k)
     }
-    const x = xpFor(e, target)
+    const x = xpFor(e, target, w)
     if (!x) continue
     L.total += x; L.paid++
     L.byDay[day] = (L.byDay[day] || 0) + x

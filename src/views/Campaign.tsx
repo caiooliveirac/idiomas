@@ -6,6 +6,7 @@ import { readEvents, type LearningEvent } from '../lib/events'
 import { xpLedger, TRACKS, TRACK_PT, dayOf } from '../lib/game/economy'
 import { weekState, weekDays, toggleShield, shieldsInMonth, SHIELD_MONTH_MAX } from '../lib/game/week'
 import { langName } from '../lib/polyglot'
+import { effectiveW } from '../lib/fsrs'
 import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
 
@@ -26,15 +27,15 @@ export default function Campaign() {
   const code = app.global.current, d = L(code)
   const evs = useEvents(code)
   const ws = weekNow(), t = today()
-  const target = d?.prof.retention || 0.9
-  const led = evs ? xpLedger(evs, target) : null
+  const target = d?.prof.retention || 0.9, W = effectiveW(d?.prof as any, app.global)
+  const led = evs ? xpLedger(evs, target, W) : null
   const wk = weekDays(ws.current.start)
   const weekXp = led ? wk.reduce((s, k) => s + (led.byDay[k] || 0), 0) : 0
   const weekByTrack = (() => {
     const z = Object.fromEntries(TRACKS.map(k => [k, 0])) as Record<string, number>
     if (!evs) return z
     const ks = new Set(wk), sub = evs.filter(e => ks.has(dayOf(e.t)))
-    const l = xpLedger(sub, target); for (const k of TRACKS) z[k] = l.byTrack[k]
+    const l = xpLedger(sub, target, W); for (const k of TRACKS) z[k] = l.byTrack[k]
     return z
   })()
   const maxTrack = Math.max(1, ...Object.values(weekByTrack))
