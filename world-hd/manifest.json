@@ -1,0 +1,976 @@
+{
+ "generated": "2026-12-03",
+ "base": "/dados/world",
+ "note": "GLBs gerados com gltfpack 0.24.0 -cc (texturas jpg 1k embutidas; precisa MeshoptDecoder). Fonte glTF 1k Poly Haven ao lado.",
+ "items": [
+  {
+   "id": "Barrel_01",
+   "kind": "model",
+   "file": "hd/models/Barrel_01/Barrel_01.glb",
+   "title": "Barrel_01",
+   "author": "Jorge Camacho",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/Barrel_01",
+   "bytes": 630404,
+   "sha256": "f80ebc45ef241a19461b634a398b07d590f4561c94a1c704f184c349151387b9",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "Lantern_01",
+   "kind": "model",
+   "file": "hd/models/Lantern_01/Lantern_01.glb",
+   "title": "Lantern 01",
+   "author": "Rajil Jose Macatangay",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/Lantern_01",
+   "bytes": 882208,
+   "sha256": "6fb4c4bc9ed7cba143e12142181a5f62ca662257a5a21bedf14bebb90a7946d8",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "WoodenChair_01",
+   "kind": "model",
+   "file": "hd/models/WoodenChair_01/WoodenChair_01.glb",
+   "title": "Wooden Chair 01",
+   "author": "Jake Mobley",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/WoodenChair_01",
+   "bytes": 656876,
+   "sha256": "2848a421a94e943e0098d86acbce39a8e2278b5d452824de0c6cf27620cad47a",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "boulder_01",
+   "kind": "model",
+   "file": "hd/models/boulder_01/boulder_01.glb",
+   "title": "Boulder 01",
+   "author": "Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/boulder_01",
+   "bytes": 3220236,
+   "sha256": "3eb89d696ca76b5403308a9d4667301d66b7d4f873049dcc7db472817c956c24",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "fire_hydrant",
+   "kind": "model",
+   "file": "hd/models/fire_hydrant/fire_hydrant.glb",
+   "title": "Fire Hydrant",
+   "author": "Gon\u00e7alo Fel\u00edcio",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/fire_hydrant",
+   "bytes": 3959824,
+   "sha256": "f42306e77f2d7010ff9090a4fa380a4092809ac78770413ea7733bdf084e7e0d",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "folding_wooden_stool",
+   "kind": "model",
+   "file": "hd/models/folding_wooden_stool/folding_wooden_stool.glb",
+   "title": "Folding Wooden Stool",
+   "author": "Ulan Cabanilla",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/folding_wooden_stool",
+   "bytes": 2119872,
+   "sha256": "76ffc9858a2f919420b5da4c6abd0f86390fc13c95d80ab1fa6b928d5fb35115",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "gallinera_chair",
+   "kind": "model",
+   "file": "hd/models/gallinera_chair/gallinera_chair.glb",
+   "title": "Gallinera Chair",
+   "author": "Ulan Cabanilla",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/gallinera_chair",
+   "bytes": 2084036,
+   "sha256": "b14ca9e1bbf659dfc494c2cd81d4f7f13ca87d7a62997dd4282a1845cc5c0b3f",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "gallinera_table",
+   "kind": "model",
+   "file": "hd/models/gallinera_table/gallinera_table.glb",
+   "title": "Gallinera Table",
+   "author": "Ulan Cabanilla",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/gallinera_table",
+   "bytes": 1690080,
+   "sha256": "a695c3a81f9a38eaa38ada92451c996927bac6fd3329453015c04d1436e1aa1b",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "island_tree_01",
+   "kind": "model",
+   "file": "hd/models/island_tree_01/island_tree_01.glb",
+   "title": "Island Tree 01",
+   "author": "Rob Tuytel, Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/island_tree_01",
+   "bytes": 17839800,
+   "sha256": "6860b0d24cc3c28973b84bf4093bb5ac647bfd48a4d18de89aa172de9bf9cbe5",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "island_tree_01",
+   "kind": "model",
+   "file": "hd/models/island_tree_01/island_tree_01_lite.glb",
+   "title": "Island Tree 01",
+   "author": "Rob Tuytel, Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/island_tree_01",
+   "bytes": 8712156,
+   "sha256": "bd3f3e233f7aa04f4337ec04f1a57cf63de80df4536f1a24b69de37641b3c0a1",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "lite"
+  },
+  {
+   "id": "large_castle_door",
+   "kind": "model",
+   "file": "hd/models/large_castle_door/large_castle_door.glb",
+   "title": "Large Castle Door",
+   "author": "Tina",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/large_castle_door",
+   "bytes": 2929484,
+   "sha256": "b527de46059e704bf9777749ac4d843140e549bccf441b2cbf673f143f872cf8",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "large_iron_gate",
+   "kind": "model",
+   "file": "hd/models/large_iron_gate/large_iron_gate.glb",
+   "title": "Large Iron Gate",
+   "author": "Josh Dean",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/large_iron_gate",
+   "bytes": 2356344,
+   "sha256": "fb5599e55ecde4583bcadac7b8a6ec301e01ca693da2c4952a08483a553a6ff0",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "metal_trash_can",
+   "kind": "model",
+   "file": "hd/models/metal_trash_can/metal_trash_can.glb",
+   "title": "Metal Trash Can",
+   "author": "GurJas Studios",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/metal_trash_can",
+   "bytes": 4693048,
+   "sha256": "8cb6f37239091f14ee41c5675bfc6a21ebfc4eaa787730e83ea2501ae1e6edea",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "modular_metal_gutter",
+   "kind": "model",
+   "file": "hd/models/modular_metal_gutter/modular_metal_gutter.glb",
+   "title": "Modular Metal Gutter",
+   "author": "Maxim Domnin",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/modular_metal_gutter",
+   "bytes": 1828308,
+   "sha256": "0f8baebfcc44c7094778bdba931b9240671a42a79f8a7a1ae2b1bf52e9e91d3f",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "modular_street_seating",
+   "kind": "model",
+   "file": "hd/models/modular_street_seating/modular_street_seating.glb",
+   "title": "Modular Street Seating",
+   "author": "Stuart Attenborrow",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/modular_street_seating",
+   "bytes": 6827464,
+   "sha256": "cf861d45d776009e17a595968894c85e982b0030fa210e43b8912e1306762b59",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "modular_urban_apartments_facade",
+   "kind": "model",
+   "file": "hd/models/modular_urban_apartments_facade/modular_urban_apartments_facade.glb",
+   "title": "Modular Urban Apartments Facade",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/modular_urban_apartments_facade",
+   "bytes": 9347544,
+   "sha256": "0c41be49911d977ba4fd0abcb12146abc31ff680a5a9481d1c6b5d5f7a69e02a",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "outdoor_table_chair_set_01",
+   "kind": "model",
+   "file": "hd/models/outdoor_table_chair_set_01/outdoor_table_chair_set_01.glb",
+   "title": "Outdoor Table Chair Set 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+   "bytes": 880600,
+   "sha256": "f003f5c8918e7691481fa6a90d6b561412f1d125b4e9b5ffa37fab94d0e3d023",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "painted_wooden_bench",
+   "kind": "model",
+   "file": "hd/models/painted_wooden_bench/painted_wooden_bench.glb",
+   "title": "Painted Wooden Bench",
+   "author": "Kirill Sannikov",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/painted_wooden_bench",
+   "bytes": 1970408,
+   "sha256": "3a91abbc14d81d46f9b82e6de8244d2f341c7d695741de8daf91669421a91928",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "planter_box_01",
+   "kind": "model",
+   "file": "hd/models/planter_box_01/planter_box_01.glb",
+   "title": "Planter Box 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/planter_box_01",
+   "bytes": 2149152,
+   "sha256": "7e30c644b071e1ed2e10dc5053ff48d3d26c1714751c420366faf59daa66b31b",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "planter_box_02",
+   "kind": "model",
+   "file": "hd/models/planter_box_02/planter_box_02.glb",
+   "title": "Planter Box 02",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/planter_box_02",
+   "bytes": 2191712,
+   "sha256": "48007c7193a41587e0140a033ef21f93a17b2dfc9cd15444ce685d20755a5829",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "planter_pot_clay",
+   "kind": "model",
+   "file": "hd/models/planter_pot_clay/planter_pot_clay.glb",
+   "title": "Planter Pot Clay",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/planter_pot_clay",
+   "bytes": 1738668,
+   "sha256": "bad1d8436e79dc632df9a346d74c49faf7538662606b1935d84be54cb51deaa1",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "potted_plant_01",
+   "kind": "model",
+   "file": "hd/models/potted_plant_01/potted_plant_01.glb",
+   "title": "Potted Plant 01",
+   "author": "Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/potted_plant_01",
+   "bytes": 2064360,
+   "sha256": "cdad6709c8b24456286e8aab6d26e10eafaf34be2c385e459b230fe513ce5d39",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "potted_plant_02",
+   "kind": "model",
+   "file": "hd/models/potted_plant_02/potted_plant_02.glb",
+   "title": "Potted Plant 02",
+   "author": "Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/potted_plant_02",
+   "bytes": 1231480,
+   "sha256": "5f435c9b7bc9b8523a3c705ed120934a48ecd9bb26d619bcf2bbd5fd69ae839f",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "round_wooden_table_01",
+   "kind": "model",
+   "file": "hd/models/round_wooden_table_01/round_wooden_table_01.glb",
+   "title": "Round Wooden Table 01",
+   "author": "Ulan Cabanilla",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/round_wooden_table_01",
+   "bytes": 362228,
+   "sha256": "3617194965e8649b6866c92369522b6fc71064a2e31614fa1e76d9f0f8653858",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "shrub_01",
+   "kind": "model",
+   "file": "hd/models/shrub_01/shrub_01.glb",
+   "title": "Shrub 01",
+   "author": "Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/shrub_01",
+   "bytes": 2538548,
+   "sha256": "e55b9e7ce6b69755f0a5b2984cdf32176327efe6e90dfa6275bdac2a5c297f45",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "shrub_02",
+   "kind": "model",
+   "file": "hd/models/shrub_02/shrub_02.glb",
+   "title": "Shrub 02",
+   "author": "Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/shrub_02",
+   "bytes": 1376492,
+   "sha256": "bd6949e6c3a61ad7097ced9cf6d326e07529b0515e9da643188a3687b81f9ba4",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "stone_01",
+   "kind": "model",
+   "file": "hd/models/stone_01/stone_01.glb",
+   "title": "Stone 01",
+   "author": "Dario Barresi, Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/stone_01",
+   "bytes": 2801136,
+   "sha256": "8cf12df8c093ec94f2f84205839b254f6f938a198cf259c16f7e9ebb1356aa51",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "street_lamp_01",
+   "kind": "model",
+   "file": "hd/models/street_lamp_01/street_lamp_01.glb",
+   "title": "Street Lamp 01",
+   "author": "Josh Dean",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/street_lamp_01",
+   "bytes": 1878420,
+   "sha256": "3f426780f4e8f87be2c00d0edd4f1120164d580572fceafdfaa35a4f84765cb4",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "street_lamp_02",
+   "kind": "model",
+   "file": "hd/models/street_lamp_02/street_lamp_02.glb",
+   "title": "Street Lamp 02",
+   "author": "Josh Dean",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/street_lamp_02",
+   "bytes": 1758240,
+   "sha256": "6cff78df1c233060dff0cde6207e2a82daed784f2878a6f95f0f15b4a098d32a",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "trashbag",
+   "kind": "model",
+   "file": "hd/models/trashbag/trashbag.glb",
+   "title": "Trashbag",
+   "author": "Benny Weimer",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/trashbag",
+   "bytes": 1620860,
+   "sha256": "4abdd5cc99b5a6b79b3554219fdee9b6a7ec4bab65ea0e4534b5efb8d7394034",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "tree_small_02",
+   "kind": "model",
+   "file": "hd/models/tree_small_02/tree_small_02.glb",
+   "title": "Tree Small 02",
+   "author": "Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/tree_small_02",
+   "bytes": 21695800,
+   "sha256": "41a51e985e33980f1250cfae581eb2da785ec5981c14c26bb759f88f62e984ff",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "tree_small_02",
+   "kind": "model",
+   "file": "hd/models/tree_small_02/tree_small_02_lite.glb",
+   "title": "Tree Small 02",
+   "author": "Rico Cilliers",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/tree_small_02",
+   "bytes": 9330116,
+   "sha256": "de160c1d71bd1d726417c367b48237804f349b0b292ba123d6435fc90820e0dc",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "lite"
+  },
+  {
+   "id": "utility_box_01",
+   "kind": "model",
+   "file": "hd/models/utility_box_01/utility_box_01.glb",
+   "title": "Utility Box 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/utility_box_01",
+   "bytes": 1866276,
+   "sha256": "6cfb09fa0b7028de39e5f4aab7e8a7823eaa52550e68682a3b7c10e30934516d",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "water_manhole_cover",
+   "kind": "model",
+   "file": "hd/models/water_manhole_cover/water_manhole_cover.glb",
+   "title": "Water Manhole Cover",
+   "author": "Raunox",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/water_manhole_cover",
+   "bytes": 2176808,
+   "sha256": "907449a4fd942209df9a65af742983db880ab889eb1ca6a754ca996e2a3ea427",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wicker_basket_01",
+   "kind": "model",
+   "file": "hd/models/wicker_basket_01/wicker_basket_01.glb",
+   "title": "Wicker Basket 01",
+   "author": "Kuutti Siitonen",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wicker_basket_01",
+   "bytes": 2255876,
+   "sha256": "4a80a35478a9201d4c77bf9bb0998de3b67b9809735722a7309a3e001acfbcc0",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wine_barrel_01",
+   "kind": "model",
+   "file": "hd/models/wine_barrel_01/wine_barrel_01.glb",
+   "title": "Wine Barrel 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wine_barrel_01",
+   "bytes": 624472,
+   "sha256": "30c6a55a541b9a09f0cd232dffb5f032ad0a76026db40911182b2bd1b883decb",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wooden_barrels_01",
+   "kind": "model",
+   "file": "hd/models/wooden_barrels_01/wooden_barrels_01.glb",
+   "title": "Wooden Barrels 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wooden_barrels_01",
+   "bytes": 6495300,
+   "sha256": "6d250cdef6df4bc904adbf27d7779dc864ccda7f8c575d704665ef29766d720d",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wooden_bucket_01",
+   "kind": "model",
+   "file": "hd/models/wooden_bucket_01/wooden_bucket_01.glb",
+   "title": "Wooden Bucket 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wooden_bucket_01",
+   "bytes": 2211996,
+   "sha256": "b5bf1dceef10c037d9f8b9f14bc7aca4dd791479443214303904ed3e285d29b0",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wooden_crate_01",
+   "kind": "model",
+   "file": "hd/models/wooden_crate_01/wooden_crate_01.glb",
+   "title": "Wooden Crate 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wooden_crate_01",
+   "bytes": 2130640,
+   "sha256": "189a7299544f840409fc847c486fe0ff4bcfb6b80edd639f044bdbdcc7028318",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wooden_crate_02",
+   "kind": "model",
+   "file": "hd/models/wooden_crate_02/wooden_crate_02.glb",
+   "title": "Wooden Crate 02",
+   "author": "James Ray Cock, Jurita Burger",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wooden_crate_02",
+   "bytes": 2121296,
+   "sha256": "8da055cafc63fa845f989fb3d87b4aa01cde85784bc7d36894a4a9e6ae598d66",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wooden_lantern_01",
+   "kind": "model",
+   "file": "hd/models/wooden_lantern_01/wooden_lantern_01.glb",
+   "title": "Wooden Lantern 01",
+   "author": "James Ray Cock",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wooden_lantern_01",
+   "bytes": 3562280,
+   "sha256": "5b9ce2cf90fe593021e72a2d9c5e29ac7f52b844b18388ce8d10642c2f85d432",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "wooden_picnic_table",
+   "kind": "model",
+   "file": "hd/models/wooden_picnic_table/wooden_picnic_table.glb",
+   "title": "Wooden Picnic Table",
+   "author": "Ulan Cabanilla",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wooden_picnic_table",
+   "bytes": 4089292,
+   "sha256": "bdbcdbad2d5327e74ed1c01b43ed86cb0a115e986d48828897e333f9a29209c0",
+   "extensionsRequired": [
+    "KHR_mesh_quantization",
+    "EXT_meshopt_compression"
+   ],
+   "variant": "full"
+  },
+  {
+   "id": "clay_roof_tiles_02",
+   "kind": "texture",
+   "file": "hd/tex/clay_roof_tiles_02/clay_roof_tiles_02_arm_2k.jpg",
+   "title": "Clay Roof Tiles 02",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "bytes": 2014906,
+   "sha256": "8e7cb954ebff60591bb19fb950f6e85727793caca16077bc2b42222e050efbb7"
+  },
+  {
+   "id": "clay_roof_tiles_02",
+   "kind": "texture",
+   "file": "hd/tex/clay_roof_tiles_02/clay_roof_tiles_02_diff_2k.jpg",
+   "title": "Clay Roof Tiles 02",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "bytes": 3459427,
+   "sha256": "570e1878985993bf81433d785b4fa2d4ab9f6d32447706193089b11ff0851731"
+  },
+  {
+   "id": "clay_roof_tiles_02",
+   "kind": "texture",
+   "file": "hd/tex/clay_roof_tiles_02/clay_roof_tiles_02_nor_gl_2k.jpg",
+   "title": "Clay Roof Tiles 02",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "bytes": 3526539,
+   "sha256": "762e2f18ba063fe3c587955be9f8a0a6e8e75cee4057e188970d1ec70a880194"
+  },
+  {
+   "id": "cobblestone_floor_08",
+   "kind": "texture",
+   "file": "hd/tex/cobblestone_floor_08/cobblestone_floor_08_arm_2k.jpg",
+   "title": "Cobblestone Floor 08",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/cobblestone_floor_08",
+   "bytes": 805558,
+   "sha256": "c963cb6e73960e0a0562a2650d13fc6a259ef57e85945ed3b47d502697df4c03"
+  },
+  {
+   "id": "cobblestone_floor_08",
+   "kind": "texture",
+   "file": "hd/tex/cobblestone_floor_08/cobblestone_floor_08_diff_2k.jpg",
+   "title": "Cobblestone Floor 08",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/cobblestone_floor_08",
+   "bytes": 2289909,
+   "sha256": "9aaf7db7f660f03d0c5c129c11e83caa828fb8bca63f8cd5154d450ffc4c340f"
+  },
+  {
+   "id": "cobblestone_floor_08",
+   "kind": "texture",
+   "file": "hd/tex/cobblestone_floor_08/cobblestone_floor_08_nor_gl_2k.jpg",
+   "title": "Cobblestone Floor 08",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/cobblestone_floor_08",
+   "bytes": 3948187,
+   "sha256": "42dd5fc2da4a858f9c076c9ac5002857a1c064f8f4c4ffb12fafecffb84e96cc"
+  },
+  {
+   "id": "dark_wooden_planks",
+   "kind": "texture",
+   "file": "hd/tex/dark_wooden_planks/dark_wooden_planks_arm_2k.jpg",
+   "title": "Dark Wooden Planks",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/dark_wooden_planks",
+   "bytes": 3171369,
+   "sha256": "f1ac45d462735e24fbc443d7825a5528bf7a7dafd9d42597cb40172bec339d58"
+  },
+  {
+   "id": "dark_wooden_planks",
+   "kind": "texture",
+   "file": "hd/tex/dark_wooden_planks/dark_wooden_planks_diff_2k.jpg",
+   "title": "Dark Wooden Planks",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/dark_wooden_planks",
+   "bytes": 2884395,
+   "sha256": "527fa684c78d0a3b4fbfa87b9e2b48691215fcac8af0bf79fc6e01cefb4c4647"
+  },
+  {
+   "id": "dark_wooden_planks",
+   "kind": "texture",
+   "file": "hd/tex/dark_wooden_planks/dark_wooden_planks_nor_gl_2k.jpg",
+   "title": "Dark Wooden Planks",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/dark_wooden_planks",
+   "bytes": 2930852,
+   "sha256": "047941a8e483d941abf6562270abd2c91d30d65e0a339fca0b1d3df125e92154"
+  },
+  {
+   "id": "leafy_grass",
+   "kind": "texture",
+   "file": "hd/tex/leafy_grass/leafy_grass_arm_2k.jpg",
+   "title": "Leafy Grass",
+   "author": "Charlotte Baglioni",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/leafy_grass",
+   "bytes": 4116600,
+   "sha256": "70d61c669fe9d186a84f5bb50e8a337083014d7e46534306a89d47d48fd5eb0e"
+  },
+  {
+   "id": "leafy_grass",
+   "kind": "texture",
+   "file": "hd/tex/leafy_grass/leafy_grass_diff_2k.jpg",
+   "title": "Leafy Grass",
+   "author": "Charlotte Baglioni",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/leafy_grass",
+   "bytes": 4766204,
+   "sha256": "8e1c6d21365d4b89bc5a35ab664da98a78dbc3ab9ba6100474881c8619a5b113"
+  },
+  {
+   "id": "leafy_grass",
+   "kind": "texture",
+   "file": "hd/tex/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+   "title": "Leafy Grass",
+   "author": "Charlotte Baglioni",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/leafy_grass",
+   "bytes": 6047262,
+   "sha256": "df0cf0ce96e653f033e5b934d5b12995464bda027aa53bd12e329be889aa9f45"
+  },
+  {
+   "id": "plastered_wall_04",
+   "kind": "texture",
+   "file": "hd/tex/plastered_wall_04/plastered_wall_04_arm_2k.jpg",
+   "title": "Plastered Wall 04",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plastered_wall_04",
+   "bytes": 1079967,
+   "sha256": "01034a617bb4ecf42da38bfa5abe70b3e8f5b76f73f783f43b68ffd06865e205"
+  },
+  {
+   "id": "plastered_wall_04",
+   "kind": "texture",
+   "file": "hd/tex/plastered_wall_04/plastered_wall_04_diff_2k.jpg",
+   "title": "Plastered Wall 04",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plastered_wall_04",
+   "bytes": 1465312,
+   "sha256": "aaf0e693291d51d13531480625a942f950fed23f6b1d1008ee0e91f2a23a7b1e"
+  },
+  {
+   "id": "plastered_wall_04",
+   "kind": "texture",
+   "file": "hd/tex/plastered_wall_04/plastered_wall_04_nor_gl_2k.jpg",
+   "title": "Plastered Wall 04",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plastered_wall_04",
+   "bytes": 1760685,
+   "sha256": "904f6ca0b569754502675b8891b5d6aad1d8a07f938e8a43cf385170a21a12dc"
+  },
+  {
+   "id": "red_brick",
+   "kind": "texture",
+   "file": "hd/tex/red_brick/red_brick_arm_2k.jpg",
+   "title": "Red Brick",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/red_brick",
+   "bytes": 2800082,
+   "sha256": "2e732048bffd98207d6f35d37390a84c06ca9a16d086d0cea3fd7bc7cb80ec28"
+  },
+  {
+   "id": "red_brick",
+   "kind": "texture",
+   "file": "hd/tex/red_brick/red_brick_diff_2k.jpg",
+   "title": "Red Brick",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/red_brick",
+   "bytes": 3169072,
+   "sha256": "a1ae5ba7e63026971ceaf68ebbcf8982d9c2dadde1c99996c49b8ac1160af995"
+  },
+  {
+   "id": "red_brick",
+   "kind": "texture",
+   "file": "hd/tex/red_brick/red_brick_nor_gl_2k.jpg",
+   "title": "Red Brick",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/red_brick",
+   "bytes": 4327452,
+   "sha256": "dd2ce5b5c42f04f02fce555d53eae42503733a0a42e76ae9a18bfb9d0680da5b"
+  },
+  {
+   "id": "white_plaster_rough_01",
+   "kind": "texture",
+   "file": "hd/tex/white_plaster_rough_01/white_plaster_rough_01_arm_2k.jpg",
+   "title": "White Plaster Rough 01",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/white_plaster_rough_01",
+   "bytes": 1498782,
+   "sha256": "6e1cf382b9793cb7b9479a7f6271671dee3dfd1e49063e10cf2ca5840bd02284"
+  },
+  {
+   "id": "white_plaster_rough_01",
+   "kind": "texture",
+   "file": "hd/tex/white_plaster_rough_01/white_plaster_rough_01_diff_2k.jpg",
+   "title": "White Plaster Rough 01",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/white_plaster_rough_01",
+   "bytes": 2771885,
+   "sha256": "194545715b5c03e8715cbedf2f3ae9de164789ad7eb6c7a74a640f6483b0a89d"
+  },
+  {
+   "id": "white_plaster_rough_01",
+   "kind": "texture",
+   "file": "hd/tex/white_plaster_rough_01/white_plaster_rough_01_nor_gl_2k.jpg",
+   "title": "White Plaster Rough 01",
+   "author": "Rob Tuytel",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/white_plaster_rough_01",
+   "bytes": 1287677,
+   "sha256": "af92612ba58e9d18cd222fc7d13f84b53851444c2e18c671c16016cd9e4a265a"
+  },
+  {
+   "id": "wood_planks",
+   "kind": "texture",
+   "file": "hd/tex/wood_planks/wood_planks_arm_2k.jpg",
+   "title": "Wood Planks",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wood_planks",
+   "bytes": 1469083,
+   "sha256": "b89b3fe4e9bc95f6c80b3488eb2101266dee69d9fbd165bcc962f7ac5924586e"
+  },
+  {
+   "id": "wood_planks",
+   "kind": "texture",
+   "file": "hd/tex/wood_planks/wood_planks_diff_2k.jpg",
+   "title": "Wood Planks",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wood_planks",
+   "bytes": 2387732,
+   "sha256": "caa1e71809521050fe0753ee7c17aa2faf32055fe53aff013415bc459dd23ea7"
+  },
+  {
+   "id": "wood_planks",
+   "kind": "texture",
+   "file": "hd/tex/wood_planks/wood_planks_nor_gl_2k.jpg",
+   "title": "Wood Planks",
+   "author": "Amal Kumar",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wood_planks",
+   "bytes": 2906326,
+   "sha256": "908d0fe05d5abd963f2e518776bbff0db9617d3ccbb09e5e8503290572caaf27"
+  },
+  {
+   "id": "worn_plaster_wall",
+   "kind": "texture",
+   "file": "hd/tex/worn_plaster_wall/worn_plaster_wall_arm_2k.jpg",
+   "title": "Worn Plaster Wall",
+   "author": "Dimitrios Savva",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/worn_plaster_wall",
+   "bytes": 1644844,
+   "sha256": "228ec3a51edbb51c1442ffe15b94656f3e15e748e23c138216199681e4928863"
+  },
+  {
+   "id": "worn_plaster_wall",
+   "kind": "texture",
+   "file": "hd/tex/worn_plaster_wall/worn_plaster_wall_diff_2k.jpg",
+   "title": "Worn Plaster Wall",
+   "author": "Dimitrios Savva",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/worn_plaster_wall",
+   "bytes": 3096042,
+   "sha256": "1cf28fcd1a0aa5873055fbfaf791e4a1528e03d3eeea8f66af23aba651e71f54"
+  },
+  {
+   "id": "worn_plaster_wall",
+   "kind": "texture",
+   "file": "hd/tex/worn_plaster_wall/worn_plaster_wall_nor_gl_2k.jpg",
+   "title": "Worn Plaster Wall",
+   "author": "Dimitrios Savva",
+   "license": "CC0-1.0",
+   "source": "https://polyhaven.com/a/worn_plaster_wall",
+   "bytes": 2935964,
+   "sha256": "ffc110c57a6f98416a9cec390aeee80e1c6a3e6be627cfabfa041a55ccf96546"
+  }
+ ]
+}
