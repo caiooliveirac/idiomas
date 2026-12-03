@@ -14,15 +14,24 @@ const loader = new GLTFLoader()
 loader.setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF | null>>()
 
-/** Caminho relativo: no Artifact os arquivos são extras do mesmo artefato; no site, /world/ (D-85). */
+/** Caminho relativo: no site, /world/ (D-85). */
 export function kitUrl(id: string, base = '') {
   const k = (kit as { id: string; file: string }[]).find(x => x.id === id)
   return k ? base + k.file : null
 }
+/** No Artifact (que recusa .glb como arquivo extra) o kit vem embutido em base64 por scripts/artifact.mjs. */
+function embedded(id: string): ArrayBuffer | null {
+  const b64 = (globalThis as { __IDIOMAS_KIT?: Record<string, string> }).__IDIOMAS_KIT?.[id]
+  if (!b64) return null
+  const bin = atob(b64), out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out.buffer
+}
+
 export function loadKit(id: string, base = ''): Promise<GLTF | null> {
   if (!cache.has(id)) {
-    const u = kitUrl(id, base)
-    cache.set(id, u ? loader.loadAsync(u).catch(() => null) : Promise.resolve(null))
+    const buf = embedded(id), u = kitUrl(id, base)
+    cache.set(id, buf ? loader.parseAsync(buf, '').catch(() => null) : u ? loader.loadAsync(u).catch(() => null) : Promise.resolve(null))
   }
   return cache.get(id)!
 }
