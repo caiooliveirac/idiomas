@@ -27,7 +27,8 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [x] Sonda `/mcp` com `idiomas_ping` (sem dado do aluno), testada local
 - [ ] Caio adiciona `https://idiomas.mnrs.com.br/mcp` como conector personalizado e o Artifact chama `idiomas_ping` (espera deploy e a publicação, que é da thread "Trazer textos reais da web")
 - [x] Caio aprova a fonte única no Postgres (D-75)
-- [ ] Caio escolhe o login do site (mnrs-portal ou Cloudflare Access); até lá, `/api` e as ferramentas de progresso exigem um token do `.env`
+- [x] Caio escolheu Cloudflare Access (Google) em 2026-12-03. Ligado: app "Idiomas" só com o e-mail dele (código por e-mail até existir o cliente OAuth do Google), `/mcp` e `/health` em bypass; `idiomas_ping` pelo conector e a tela de login do site conferidos
+- [ ] Caio cria o cliente OAuth no Google Cloud (redirect `https://<equipe>.cloudflareaccess.com/cdn-cgi/access/callback`) e o provedor Google entra no app "Idiomas"
 - [x] Migration `002_sync.sql`: tabela `sync_doc` (um documento do app por caminho, `rev` como cursor)
 - [x] `POST /api/sync` com `Authorization: Bearer <IDIOMAS_TOKEN>` e `idiomas_sync` em `/mcp/<token>`; sem token ou sem banco respondem 401/404/503
 - [x] Fusão por tipo no servidor (`server/syncMerge.mjs`): card por revisões (apagar vence), dia pelo maior contador, eventos por união, resto pelo mais recente
@@ -68,4 +69,4 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - **Limite herdado:** `store.list` lê até 1.000 documentos por coleção; a semeadura de um idioma com mais de 1.000 cards manda só os primeiros (os outros sobem quando forem gravados de novo).
 - **Testes:** `npm run check`.
 - **5 formas de falhar:** (1) conector personalizado não responder dentro do Artifact; (2) Cloudflare bloquear POST do claude.ai como bot; (3) login do conector exigir OAuth que o servidor ainda não tem; (4) dois aparelhos offline por dias divergirem além do que o merge por evento cobre (card apagado num lado e revisado no outro); (5) crédito do ElevenLabs acabar no meio de um lote.
-- **3 pontos fracos e mitigação:** (a) sonda aberta na internet → só ping, sem dado; tudo de progresso nasce com login; (b) dependência do magalu no ar → o `db` do Artifact continua cache e a fila sobe depois; (c) custo de voz → cache por hash e teto no servidor.
+- **3 pontos fracos e mitigação:** (a) sonda aberta na internet → só ping, sem dado; site atrás do Cloudflare Access e progresso só com token; (b) dependência do magalu no ar → o `db` do Artifact continua cache e a fila sobe depois; (c) custo de voz → cache por hash e teto no servidor.
