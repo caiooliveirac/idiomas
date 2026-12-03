@@ -42,7 +42,7 @@ export interface StudioSess { id: string; title: string; kind: 'timed' | 'stampe
   /** W04: tema, link/licença da fonte, avaliações de palavras pelo Claude e pré-ensino já visto */
   topic?: string; url?: string; lic?: string; rate?: Record<string, import('./lib/mining/types').WordRating>; pre?: boolean }
 export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
-export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] }; agenda?: AgendaCfg; fsrs?: FsrsFit }
+export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[]; shield?: string[] }; agenda?: AgendaCfg; fsrs?: FsrsFit }
 
 const SERIES_DE = 'Folge 1 „Nachtdienst“: Rafael, brasilianischer Assistenzarzt der Inneren Medizin im Stadtklinikum Nord in Berlin, hat Nachtdienst. Herr Brandt (78, Herzinsuffizienz) wurde mit fast 4 kg Gewichtszunahme aufgenommen; seine Waage zu Hause misst, aber niemand sieht die Daten. Rafael notiert: „Was wäre, wenn die Waage selbst Alarm schlagen könnte?“, denkt an DiGA („Apps auf Rezept“) und speichert die Datei „Idee_Waage“.'
 
@@ -169,8 +169,14 @@ export function approveCard(id: string, patch: Partial<Card> = {}, code = app.gl
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
 
-/** Dia conta para a sequência com qualquer estudo, ou se um congelamento foi gasto nele. */
-const activeDay = (k: string) => (app.global.freeze?.used || []).includes(k) || Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec) })
+/** Dia com estudo real em algum idioma (sem contar congelamento nem escudo). */
+const studied = (k: string) => Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec) })
+/** W08: dias com estudo real (para a constância semanal). */
+export const studiedDays = () => { const s = new Set<string>(); for (const d of Object.values(app.data)) for (const [k, x] of Object.entries(d.days)) if (x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec)) s.add(k); return s }
+/** W08: dias de escudo de plantão marcados. */
+export const shieldDays = () => new Set(app.global.freeze?.shield || [])
+/** Dia conta para a sequência com qualquer estudo, congelamento gasto ou escudo de plantão (W08). */
+const activeDay = (k: string) => (app.global.freeze?.used || []).includes(k) || (app.global.freeze?.shield || []).includes(k) || studied(k)
 export function streak(): number {
   let n = 0; const d = new Date()
   if (!activeDay(dkey(d))) d.setDate(d.getDate() - 1)
