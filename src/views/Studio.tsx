@@ -166,6 +166,7 @@ function Start() {
             <li><b>Música:</b> cole a letra; cada verso vira uma frase.</li>
             <li><b>Podcast sem transcrição:</b> use “Ouvir junto, ao vivo”.</li>
             <li><b>Livro EPUB</b> (sem DRM): cada capítulo vira uma sessão, com a cobertura de cada um antes de abrir.</li>
+            <li><b>PDF:</b> abra o arquivo, selecione tudo (Ctrl+A), copie e cole aqui. Cada frase vira uma linha.</li>
           </ol>
         </Panel>
         <Panel title="Por que funciona">
