@@ -128,9 +128,9 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 
 ## D-37 · Lista canônica de capacidades do Artifact (2026-12-03)
 **Decisão.** Toda publicação do app passa exatamente:
-`{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}]}}`
+`{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}, {"server": "idiomas", "tools": ["idiomas_ping", "idiomas_sync"]}]}}`
 **Motivo.** O parâmetro `capabilities` da ferramenta Artifact é uma declaração completa: o que não for repetido é revogado. Uma publicação com lista parcial tirou o `mcp` e desligou o “Ler direto de um link”. `downloads` entra para exportar arquivos (W01/W12); sem ela, o export cai para copiar o texto.
-**Como aplicar.** Publique a partir da `main` atual com este objeto inteiro. Para adicionar ou remover uma capacidade, mude este item, a tabela do `README.md` e o `CLAUDE.md` no mesmo PR. Omitir `capabilities` num republish mantém o que está guardado, mas não corrige uma lista errada.
+**Como aplicar.** Publique a partir da `main` atual com este objeto inteiro. O servidor `idiomas` (W19, D-75) é o conector personalizado do Caio; sem ele adicionado no claude.ai, a sincronização mostra o aviso no painel e o resto do app segue igual. Para adicionar ou remover uma capacidade, mude este item, a tabela do `README.md` e o `CLAUDE.md` no mesmo PR. Omitir `capabilities` num republish mantém o que está guardado, mas não corrige uma lista errada.
 
 ## D-38 · Dados linguísticos: um arquivo por idioma publicado ao lado do Artifact (2026-12-03, W10)
 **Decisão.** Os pacotes de dados (frequência, lemas, frases exemplo, pseudopalavras) são gerados fora do app por `scripts/data/build_pack.py`, versionados em `src/data/lang/packs/<lang>.json` e publicados como arquivos extras do mesmo Artifact (`lang/<lang>.json`, campo `files` da publicação). A página busca só o idioma em uso, sob demanda, e cai no comportamento anterior (Claude) se o arquivo faltar.

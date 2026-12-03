@@ -35,7 +35,7 @@ npm run build    # gera dist/artifact.html, pronto para publicar como Artifact
 Toda publicação passa **exatamente** este objeto em `capabilities` (ele substitui o que estava guardado; faltou um item, a função some):
 
 ```json
-{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}]}}
+{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}, {"server": "idiomas", "tools": ["idiomas_ping", "idiomas_sync"]}]}}
 ```
 
 | Capacidade | Para quê |
@@ -46,6 +46,7 @@ Toda publicação passa **exatamente** este objeto em `capabilities` (ele substi
 | `dictation` | ditado na fala, shadowing |
 | `downloads` | exportar revisões (CSV do FSRS) e dados (JSON/CSV) como arquivo |
 | `mcp` `host:claude_browser` (`preview_start`, `get_page_text`) | Ler › Textos reais › “Ler direto de um link” no app desktop do Claude |
+| `mcp` `idiomas` (`idiomas_ping`, `idiomas_sync`) | Progresso › Sincronização: o progresso no Postgres do magalu, igual ao do site (W19, D-75). Conector personalizado com `https://idiomas.mnrs.com.br/mcp/<token>` |
 
 Ao adicionar uma capacidade nova, atualize a D-37, esta tabela e o `CLAUDE.md` no mesmo PR.
 

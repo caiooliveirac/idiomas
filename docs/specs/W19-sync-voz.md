@@ -34,8 +34,8 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [x] Cliente (`src/lib/sync.ts`): toda gravação do `store` marca o caminho; rodada puxa antes de mandar num aparelho novo, semeia uma vez, manda e puxa; recarrega o idioma que mudou
 - [x] Painel "Sincronização" em Progresso (status, "Sincronizar agora", token no site)
 - [x] Testado ponta a ponta com Postgres 16 local: dois aparelhos, card fundido por reps, 401 sem token, 413 acima de 2 MB, navegador conectando pelo painel
-- [ ] No magalu: rodar `002_sync.sql`, pôr `IDIOMAS_TOKEN` e o acesso ao Postgres no `.env` do app, reiniciar o pm2
-- [ ] Caio adiciona o conector personalizado "idiomas" com `https://idiomas.mnrs.com.br/mcp/<token>`; depois a D-37 ganha `{"server": "idiomas", "tools": ["idiomas_ping", "idiomas_sync"]}` e a thread publicadora republica
+- [x] No magalu: `002_sync.sql` rodada, `IDIOMAS_TOKEN` e PG* no `.env` do app, pm2 reiniciado; `/api/sync` e `/mcp/<token>` respondem (2026-12-03)
+- [ ] Caio adiciona o conector personalizado "idiomas" com `https://idiomas.mnrs.com.br/mcp/<token>`; a D-37 já tem `{"server": "idiomas", "tools": ["idiomas_ping", "idiomas_sync"]}`; falta a thread publicadora republicar
 - [ ] Primeira semeadura: abrir o Artifact com o conector ligado (ele manda tudo); depois abrir o site e colar o token
 - [ ] `voices.ts` com as vozes escolhidas pelo Caio (3 prévias por idioma, começando pelo alemão)
 - [ ] TTS com cache no servidor e teto de créditos
