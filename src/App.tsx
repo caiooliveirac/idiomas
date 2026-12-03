@@ -8,6 +8,7 @@ import { applyCover, coverVars } from './lib/covers'
 import Today from './views/Today'
 import Read from './views/Read'
 import Listen from './views/Listen'
+import Studio from './views/Studio'
 import Train from './views/Train'
 import Cards from './views/Cards'
 import Produce from './views/Produce'
@@ -16,8 +17,8 @@ import Atlas from './views/Atlas'
 import Bridges from './views/Bridges'
 import { SheetHost } from './views/WordSheet'
 
-const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['produzir', 'Falar e escrever'], ['pontes', 'Pontes'], ['progresso', 'Progresso'], ['idiomas', 'Idiomas']]
-const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, treinar: Train, cards: Cards, produzir: Produce, pontes: Bridges, progresso: Progress, idiomas: Atlas }
+const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['estudio', 'Estúdio'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['produzir', 'Falar e escrever'], ['pontes', 'Pontes'], ['progresso', 'Progresso'], ['idiomas', 'Idiomas']]
+const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, estudio: Studio, treinar: Train, cards: Cards, produzir: Produce, pontes: Bridges, progresso: Progress, idiomas: Atlas }
 
 // tempo ativo por habilidade (só conta com a aba visível e interação nos últimos 2 min)
 let lastInput = Date.now()

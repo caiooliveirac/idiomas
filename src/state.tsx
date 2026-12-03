@@ -3,6 +3,7 @@ import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
 import { dueQueue, type Card } from './lib/fsrs'
 import { today, norm, dkey } from './lib/text'
+import type { Cue } from './lib/subs'
 
 export interface LangProfile {
   level: Level; minutes: number; newPerDay: number; retention: number; examDate: string
@@ -11,6 +12,7 @@ export interface LangProfile {
   analysis: null | { date: string; summary: string; focus: string[]; risk: string; levelEstimate: string }
   vocabTests?: VocabTest[]
   interf?: Record<string, number>   // erros de interferência por idioma de origem (pt, es, de…)
+  inputGoal?: number                // meta diária de input compreensível (min)
 }
 export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
 export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }
@@ -24,9 +26,11 @@ export interface Reading {
   alt?: { title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]; glossary: Reading['glossary']; questions: string[] }
   analysis?: any; xray?: any
 }
-export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; cur: Reading | null; marked: Set<string>; ep?: Episode | null; loaded: boolean }
+export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
+/** Sessão do Estúdio: legenda ou transcrição de mídia real (ou ditado ao vivo) estudada frase a frase. */
+export interface StudioSess { id: string; title: string; kind: 'timed' | 'stamped' | 'text' | 'live'; cues: Cue[]; marked: string[]; mined: number[]; pos: number; sec: number; created: number; media?: string; xray?: any }
 export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
-export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number }
+export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] } }
 
 const SERIES_DE = 'Folge 1 „Nachtdienst“: Rafael, brasilianischer Assistenzarzt der Inneren Medizin im Stadtklinikum Nord in Berlin, hat Nachtdienst. Herr Brandt (78, Herzinsuffizienz) wurde mit fast 4 kg Gewichtszunahme aufgenommen; seine Waage zu Hause misst, aber niemand sieht die Daten. Rafael notiert: „Was wäre, wenn die Waage selbst Alarm schlagen könnte?“, denkt an DiGA („Apps auf Rezept“) und speichert die Datei „Idee_Waage“.'
 
@@ -72,14 +76,14 @@ const lp = (c: string, n = '') => `l-${c}${n ? '/' + n : ''}`
 export async function loadLang(code: string) {
   if (app.data[code]?.loaded) return app.data[code]
   const lvl = app.global.langs[code]?.level || 'A0'
-  const [prof, cards, days, texts, listen, lex, cur, ep] = await Promise.all([
+  const [prof, cards, days, texts, listen, lex, cur, ep, st] = await Promise.all([
     db.get<LangProfile>(lp(code)), db.list<Card>(lp(code, 'cards')), db.list<Day>(lp(code, 'days')), db.list<TextRec>(lp(code, 'texts')),
     db.list<ListenRec>(lp(code, 'listen')), db.get<{ known: string[] }>(lp(code, 'meta/lexicon')), db.get<{ text: Reading; marked: string[] }>(lp(code, 'meta/current')),
-    db.get<{ ep: Episode }>(lp(code, 'meta/episode')),
+    db.get<{ ep: Episode }>(lp(code, 'meta/episode')), db.get<{ s: StudioSess }>(lp(code, 'meta/studio')),
   ])
   const d: LangData = {
     prof: { ...defaultProfile(code, lvl), ...(prof || {}) }, cards: cards || [], days: {}, texts: (texts || []).sort((a, b) => (a.id < b.id ? -1 : 1)),
-    listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), lex: new Set(lex?.known || []), cur: cur?.text || null, marked: new Set(cur?.marked || []), ep: ep?.ep || null, loaded: true,
+    listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), lex: new Set(lex?.known || []), cur: cur?.text || null, marked: new Set(cur?.marked || []), ep: ep?.ep || null, studio: st?.s || null, loaded: true,
   }
   ;(days || []).forEach(x => { d.days[x.id] = { ...emptyDay(x.id), ...x } })
   d.prof.level = lvl
@@ -98,7 +102,7 @@ export async function boot() {
     const active = LANGS.filter(l => app.global.langs[l.code]?.status !== 'later').map(l => l.code)
     await db.withTimeout(Promise.all([...new Set([app.global.current, ...active])].map(loadLang)), 20000)
   } catch (e) { console.warn(e); toast('Não consegui carregar todos os dados. Tente recarregar a página.') }
-  app.ready = true; bump()
+  app.ready = true; checkFreeze(); bump()
 }
 
 // ---------- mutations ----------
@@ -113,6 +117,7 @@ export const saveText = (t: TextRec, code = app.global.current) => { L(code).tex
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
 export const saveLex = (code = app.global.current) => { const d = L(code); const a = [...d.lex]; if (a.length > 15000) d.lex = new Set(a.slice(-15000)); db.put(lp(code, 'meta/lexicon'), { known: [...d.lex] }, 500) }
 export const saveEp = (code = app.global.current) => { const d = L(code); if (d.ep) db.put(lp(code, 'meta/episode'), { ep: d.ep }, 1000); else db.del(lp(code, 'meta/episode')) }
+export const saveStudio = (code = app.global.current, delay = 1500) => { const d = L(code); if (d.studio) db.put(lp(code, 'meta/studio'), { s: d.studio }, delay); else db.del(lp(code, 'meta/studio')) }
 export const saveCur = (code = app.global.current) => { const d = L(code); if (d.cur) db.put(lp(code, 'meta/current'), { text: d.cur, marked: [...d.marked] }, 1000); else db.del(lp(code, 'meta/current')) }
 
 export function addCards(raw: Partial<Card>[], domain: string, source: string, code = app.global.current) {
@@ -134,10 +139,30 @@ export const queueFor = (code = app.global.current) => { const d = L(code); if (
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
 
+/** Dia conta para a sequência com qualquer estudo, ou se um congelamento foi gasto nele. */
+const activeDay = (k: string) => (app.global.freeze?.used || []).includes(k) || Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec) })
 export function streak(): number {
-  const any = (k: string) => Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards) })
   let n = 0; const d = new Date()
-  if (!any(dkey(d))) d.setDate(d.getDate() - 1)
-  while (any(dkey(d))) { n++; d.setDate(d.getDate() - 1) }
+  if (!activeDay(dkey(d))) d.setDate(d.getDate() - 1)
+  while (activeDay(dkey(d))) { n++; d.setDate(d.getDate() - 1) }
   return n
+}
+/**
+ * Congelamento de sequência (ideia do Duolingo): ganha 1 a cada 7 dias seguidos, guarda até 2,
+ * e ele cobre sozinho um dia perdido. A sequência premia constância, não maratona.
+ */
+export function checkFreeze() {
+  const f = app.global.freeze || (app.global.freeze = { have: 0, used: [], earned: [] })
+  const y = new Date(); y.setDate(y.getDate() - 1)
+  const y2 = new Date(); y2.setDate(y2.getDate() - 2)
+  let changed = false
+  if (!activeDay(dkey(y)) && activeDay(dkey(y2)) && f.have > 0) { f.used.push(dkey(y)); f.have--; changed = true; toast('Um congelamento cobriu o dia de ontem: sua sequência continua.') }
+  const n = streak()
+  if (n > 0 && n % 7 === 0) {
+    const s = new Date(); if (!activeDay(dkey(s))) s.setDate(s.getDate() - 1); s.setDate(s.getDate() - n + 1)
+    const key = dkey(s) + '+' + n
+    if (!f.earned.includes(key)) { f.earned.push(key); f.earned = f.earned.slice(-20); if (f.have < 2) { f.have++; toast(`${n} dias seguidos: você ganhou um congelamento de sequência.`) } changed = true }
+  }
+  f.used = f.used.slice(-60)
+  if (changed) saveGlobal()
 }
