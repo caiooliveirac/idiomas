@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import difficulty, grammar_tags, norm_text, object_key, sentence_id, sources  # noqa: E402
 from fleurs import pick_recordings  # noqa: E402
 from lingualibre import candidate_lemma, choose, word_of  # noqa: E402
+from thorsten import CaseModel, truecase  # noqa: E402
+from common import Pack  # noqa: E402
 
 
 class Ids(unittest.TestCase):
@@ -67,6 +69,29 @@ class LinguaLibre(unittest.TestCase):
         self.assertEqual((c['license'], c['author'], c['ext']), ('CC BY-SA 4.0', 'Ana', 'mp3'))
         bad = {**ok, 'extmetadata': {'LicenseShortName': {'value': 'Fair use'}}}
         self.assertIsNone(choose(bad))
+
+
+class Thorsten(unittest.TestCase):
+    TRAIN = ['Ich liebe dich.', 'Ich liebe sie.', 'Wir liebe ihn nicht.', 'Die Liebe ist groß.', 'Seine Liebe bleibt.',
+             'Wir essen morgen.', 'Sie essen morgen.', 'Er kommt morgen.', 'Das Essen ist gut.', 'Ein Essen ist warm.',
+             'Mein Zimmer ist klein.', 'Das Zimmer ist hell.', 'Ein Zimmer ist frei.', 'Seine Haut ist hell.', 'Die Haut ist weich.', 'Ihre Haut ist rot.']
+
+    def test_truecase_contexto(self):
+        p, m = Pack('de'), CaseModel().train(self.TRAIN)
+        # a revisão do Codex: o POS único do pacote subia 'liebe', 'morgen' e 'essen' em qualquer frase
+        self.assertEqual(truecase('ich liebe dich.', p, m), 'Ich liebe dich.')
+        self.assertEqual(truecase('die liebe ist groß. wir essen morgen.', p, m), 'Die Liebe ist groß. Wir essen morgen.')
+        self.assertEqual(truecase('das essen ist gut.', p, m), 'Das Essen ist gut.')
+
+    def test_truecase_composto(self):
+        p, m = Pack('de'), CaseModel().train(self.TRAIN)
+        # composto não visto sobe só com as duas partes no pacote e a cabeça maiúscula no corpus
+        self.assertEqual(truecase('bei fettiger haut ist das arbeitszimmer klein.', p, m), 'Bei fettiger Haut ist das Arbeitszimmer klein.')
+
+    def test_registered(self):
+        s = sources()['thorsten']
+        self.assertTrue(s['redistribute'])
+        self.assertEqual(s['license'], 'CC0')
 
 
 if __name__ == '__main__':

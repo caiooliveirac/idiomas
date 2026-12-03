@@ -92,10 +92,31 @@ class Pack:
         li = self.form_lemma.get(k)
         return li if li is not None else self.lidx.get(k)
 
+    def words(self, text: str) -> list[str]:
+        """Palavras da frase. ko/th/vi pelo analisador (seg.py), zh/ja (e th sem analisador) por maior casamento
+        com as formas do pacote, o resto por espaço."""
+        if self.lang in ('ko', 'th', 'vi'):
+            if not hasattr(self, '_an'):
+                from seg import analyzer_for
+                self._an = analyzer_for(self.lang)
+            toks = self._an(text) if self._an else None
+            if toks is not None:
+                return [t.lemma for t in toks if t.content]
+            # o analisador recusa frase com nome próprio (None): a análise cai no caminho sem analisador,
+            # nunca numa lista vazia que faria a frase parecer ter 0 palavras
+        if self.lang in ('zh', 'ja', 'th'):
+            from extras import segment
+            forms = self.form_lemma
+            out = []
+            for run in _WORD.findall(text):
+                seg = segment(norm_form(run, self.lang), forms)
+                out.extend(seg if seg else [run])
+            return out
+        return [w for w in _WORD.findall(text) if not w.isdigit()]
+
     def analyze(self, text: str) -> dict:
-        """Lemas do pacote na frase, rank do mais raro e palavras desconhecidas. Escritas sem espaço contam
-        só o que o pacote reconhece (a segmentação de verdade está em scripts/data/seg.py)."""
-        words = [w for w in _WORD.findall(text) if not w.isdigit()]
+        """Lemas do pacote na frase, rank do mais raro e palavras desconhecidas."""
+        words = self.words(text)
         lis, unknown = [], 0
         for w in words:
             li = self.lemma_of(w)
