@@ -133,5 +133,6 @@ export function sanitizeMnemo(raw: any): Mnemo | null {
   const w = 400, h = 260
   const shapes: Prim[] = (Array.isArray(raw?.shapes) ? raw.shapes : []).slice(0, 40).filter((p: any) => !checkPrim(p, w, h))
   if (shapes.length < 2) return null
-  return { caption: String(raw?.caption || '').slice(0, 220), shapes, w, h }
+  const keyword = String(raw?.keyword || '').trim().slice(0, 40)
+  return { caption: String(raw?.caption || '').slice(0, 220), shapes, w, h, ...(keyword ? { keyword } : {}) }
 }

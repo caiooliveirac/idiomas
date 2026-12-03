@@ -8,7 +8,7 @@ import { L, saveCard, bump } from '../../state'
 import type { Card } from '../fsrs'
 import { SCENES, sceneById } from '../../data/scenes'
 import { builtinPack } from '../../data/scenes/packs'
-import type { LangPack, Mnemo, OcclSet, Scene, VisRef } from './types'
+import type { LangPack, Mnemo, OcclSet, Palace, Scene, VisRef } from './types'
 import { validateScene } from './scene'
 import { groupAnswer, planCards } from './occlusion'
 import { logEvent } from '../events'
@@ -111,3 +111,13 @@ export async function getMnemo(lang: string, cardId: string): Promise<Mnemo | nu
   return mnemos.get(k) || null
 }
 export function saveMnemo(lang: string, cardId: string, m: Mnemo) { mnemos.set(lang + '/' + cardId, m); db.put(lp(lang, 'mnemo/' + cardId), m); bump() }
+
+// ---------- palácio da memória (experimental) ----------
+const palaces = new Map<string, Palace | null>()
+export async function getPalace(lang: string, scene: string): Promise<Palace | null> {
+  const k = lang + '/' + scene
+  if (!palaces.has(k)) palaces.set(k, await db.get<Palace>(lp(lang, 'palace/' + scene)).catch(() => null))
+  return palaces.get(k) || null
+}
+export function savePalace(p: Palace) { palaces.set(p.lang + '/' + p.scene, p); db.put(lp(p.lang, 'palace/' + p.scene), p, 400); bump() }
+export function delPalace(lang: string, scene: string) { palaces.set(lang + '/' + scene, null); db.del(lp(lang, 'palace/' + scene)); bump() }

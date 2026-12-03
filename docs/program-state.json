@@ -90,11 +90,13 @@
       "title": "Cenas visuais e image occlusion",
       "wave": 1,
       "depends": [],
-      "state": "em andamento",
+      "state": "concluída (falta teste ao vivo com sample)",
       "spec": "docs/specs/W07-cenas-visuais.md",
       "branch": "claude/project-thread-oc8auq",
-      "prs": [],
-      "next": "fatia 2: card de palavra-chave, palácio da memória experimental, pacote gerado pelo Claude testado ao vivo"
+      "prs": [
+        44
+      ],
+      "next": "testar ao vivo no claude.ai: pacote em es, cena nova, palavra-chave"
     },
     {
       "id": "W08",
