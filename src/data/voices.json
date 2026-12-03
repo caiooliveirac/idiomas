@@ -1,0 +1,644 @@
+{
+ "v": 1,
+ "made": "2026-12-03",
+ "source": "ElevenLabs creative_list_voices (catálogo, ordenado por uso); prévias gratuitas, sem gerar áudio",
+ "langs": {
+  "de": {
+   "candidates": [
+    {
+     "id": "Seca2SXp7hIZ3wdrjhWc",
+     "name": "Alexander Stein",
+     "g": "m",
+     "desc": "A warm, deep & natural German male voice with a rich, resonant bass-baritone tone. Sophisticated, articulate & engaging, with refined delivery, natural pacing a",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/dff6e810821f4285a99a4660b14c1c1c/voices/Seca2SXp7hIZ3wdrjhWc/iEKuFuPIoCNOXApSi2uO.mp3"
+    },
+    {
+     "id": "uvysWDLbKpA4XvpD3GI6",
+     "name": "Leonie",
+     "g": "f",
+     "desc": "A captivating female German studio-quality voice. Calm and confident feminine tone.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/uvysWDLbKpA4XvpD3GI6/ezhAOHUNyJPqr5RGmaxn.mp3"
+    },
+    {
+     "id": "TUKJhQmz3RPYBNAgC5A1",
+     "name": "Helmut",
+     "g": "m",
+     "desc": "DE: Warme, tiefe und vertrauenswürdige Stimme. Multilingual (Deutsch/Englisch) optimiert für E-Learning, Corporate Narration, Dokumentationen und Hörbücher. EN:",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/a8627938b60344caa6fb81ce54a4a05d/voices/TUKJhQmz3RPYBNAgC5A1/Bn2T17DJ6Y84urinZDLE.mp3"
+    },
+    {
+     "id": "lzvBSKYbNWDD0a6BaJSK",
+     "name": "Petra PeFraVe Pro",
+     "g": "f",
+     "desc": "Petra is well educated and graduated. Her elaborative spelling is perfectly native german for all matters. Perfectly well for Audiobooks and E-Learning.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/b5hhUYzRnTN48rrcLhzf7xjDifJ3/voices/lzvBSKYbNWDD0a6BaJSK/118d7a1d-2006-4852-b784-b512de0a3bdf.mp3"
+    }
+   ],
+   "chosen": {
+    "narr": "Seca2SXp7hIZ3wdrjhWc",
+    "second": "uvysWDLbKpA4XvpD3GI6",
+    "by": "D-76"
+   }
+  },
+  "en": {
+   "candidates": [
+    {
+     "id": "WZlYpi1yf6zJhNWXih74",
+     "name": "Hope",
+     "g": "f",
+     "desc": "A calm, confident, and authoritative voice with clear enunciation—ideal for corporate trainings, tutorials, and IVRs.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/sD92HnMHS9WZLXKNTKxmnC8XmJ32/voices/WZlYpi1yf6zJhNWXih74/s3SNMV6LwXSMvoHFgP48.mp3"
+    },
+    {
+     "id": "Gfpl8Yo74Is0W6cPUWWT",
+     "name": "Max",
+     "g": "m",
+     "desc": "A friendly, articulate eLearning voice, great for teaching, documentaries, and explainers",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/Gfpl8Yo74Is0W6cPUWWT/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiQ0VaWHhmZENmRWZ5WEQ3eVVOS0lQY3VDS2FCMyIsImZpbGVuYW1lIjoiMWVkMGU2YWYtNTcxYi00YjhlLTlhYTItNzcxNWNmMjRkMDFiLm1wMyIsInRpbWVzdGFtcCI6MTc5NjMyNDQwMDAwMDAwMH0%3D"
+    },
+    {
+     "id": "Aa6nEBJJMKJwJkCx8VU2",
+     "name": "Quentin",
+     "g": "m",
+     "desc": "A deep, articulate American male voice with a calm authority and clear enunciation. Quentin’s tone brings clarity to complex ideas and warmth to storytelling. I",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/f05ba25e25fc468d8f10e4da894d36b7/voices/Aa6nEBJJMKJwJkCx8VU2/Jjk2LhXGigKZzoLINPd2.mp3"
+    }
+   ]
+  },
+  "es": {
+   "candidates": [
+    {
+     "id": "x5IDPSl4ZUbhosMmVFTk",
+     "name": "Lúminā",
+     "g": "f",
+     "desc": "Una voz femenina neutral y versátil, caracterizada por su claridad y un tono suave y directo. Lúminā transmite el contenido con precisión y elegancia, lo que la",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/x5IDPSl4ZUbhosMmVFTk/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiQTl1VE52dWh1Q2NjTTdZajl5Nml4aUVqenNpMiIsImZpbGVuYW1lIjoiUVBsWlN6cW93S0NVTW1KTTE5dE8ubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "SDVJaMLoJa7wc3s2sn7d",
+     "name": "Lydia",
+     "g": "f",
+     "desc": "Warm, dynamic, clear",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/xfUAh4PHDnPEpIVBn9V1eSD7mkG3/voices/SDVJaMLoJa7wc3s2sn7d/1atwAszwKf5JQPc4uggT.mp3"
+    },
+    {
+     "id": "gbTn1bmCvNgk0QEAVyfM",
+     "name": "Enrique M. Nieto",
+     "g": "m",
+     "desc": "Mexican Spanish. Narrative",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/gbTn1bmCvNgk0QEAVyfM/VzDkkwZdN7zNxcnMeEsc.mp3"
+    }
+   ]
+  },
+  "fr": {
+   "candidates": [
+    {
+     "id": "5OnMHwgTFgvPVwE8jP6B",
+     "name": "Anaïs",
+     "g": "f",
+     "desc": "Middle aged French female voice. Warm and clear, ideal for podcasting, e-learning and news content",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/FyWpm6xUx8PZjvR3q3SsYEXjmlj1/voices/5OnMHwgTFgvPVwE8jP6B/hyOFlAxqmCLW3fVQQMAG.mp3"
+    },
+    {
+     "id": "nbiTBaMRdSobTQJDzIWm",
+     "name": "Antoine",
+     "g": "m",
+     "desc": "A male adult voice, composed and formal, with a well-controlled neutral tone. Its timbre resembles that of an actor accustomed to delivering precise and articul",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/nbiTBaMRdSobTQJDzIWm/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiUWt4RXIwYVBZY1lndjljQ0VmaFVvY0lsVlRKMyIsImZpbGVuYW1lIjoib3dDRWdlMjVuQ1lDbER5cFFERHkubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "K7gx0ylJdff0yjM2uVQS",
+     "name": "Jeanne Mance",
+     "g": "f",
+     "desc": "Authentic French Canadian female voice, perfect for teaching, e-learning, and information sharing. Warm, friendly, and engaging tone.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/eFmYIzNi7fVTAUiSkCFaPtNH8aQ2/voices/K7gx0ylJdff0yjM2uVQS/Ky5MZg2iu3cQm2YO5DHt.mp3"
+    }
+   ]
+  },
+  "it": {
+   "candidates": [
+    {
+     "id": "HuK8QKF35exsCh2e7fLT",
+     "name": "Carmelo La Rosa",
+     "g": "m",
+     "desc": "Middle Age Pro Talent. Perfect for e-learning, webinar, news, workshop, istitutional.",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/HuK8QKF35exsCh2e7fLT/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiI5ZjUyMTlhOGI2OTU0NWM3YTVmMjk0OGJjMmU5ZTBlZiIsImZpbGVuYW1lIjoiVVY4ZkhuYW9BUlIzWTJwOGZHRksubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "RXoaSpLaWTEckJgPUBG3",
+     "name": "Tiziana italian Storyteller",
+     "g": "f",
+     "desc": "Smart and friendly Italian radio voice, adult, podcast style, voice for stories, travel videos, discoveries, food, history, gossip, music, interviews.",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/RXoaSpLaWTEckJgPUBG3/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiR05xR3dBdmNtOVQyenRpVW5LZGV2UjVRYVBFMiIsImZpbGVuYW1lIjoicEFXRm5TUDFKMzRJVUZkcExnQ2UubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "Ha21jUwaMwdgQvqNslSM",
+     "name": "Fabi",
+     "g": "m",
+     "desc": "A middle-aged Italian male voice, rich and resonant, embodies warmth and calm, ideal for tutorials, audiobook narrations, and news reading. With a subtle Italia",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/Ha21jUwaMwdgQvqNslSM/chJvmEXdVln183Y5mu1u.mp3"
+    }
+   ]
+  },
+  "zh": {
+   "candidates": [
+    {
+     "id": "MI36FIkp9wRP7cpWKPTl",
+     "name": "Evan Zhao",
+     "g": "m",
+     "desc": "A calm and trustworthy Mandarin male voice with smooth rhythm and warm tone — perfect for audiobooks, language content, and emotional narration.  声音清晰温和，语调自然，适合",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/Z4YmgeFNh2To6n9dYoppEePJeMr1/voices/MI36FIkp9wRP7cpWKPTl/ZdfInoVLSM5izvMkRQFp.mp3"
+    },
+    {
+     "id": "9lHjugDhwqoxA5MhX0az",
+     "name": "Anna Su",
+     "g": "f",
+     "desc": "A youthful and bright Chinese female voice with a soft, friendly tone — warm, conversational, and effortlessly engaging, like a friend catching up with you over",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/iWxuY2XaYrWRf6GQxIUY2M0J0gJ3/voices/9lHjugDhwqoxA5MhX0az/55SoO0ERY953JPIuC271.mp3"
+    },
+    {
+     "id": "hZTuv9Zqrq4yHYrEmF1r",
+     "name": "Adam Li",
+     "g": "m",
+     "desc": "声音温和，语调自然，略带低频质感，像夜里电台里的那把嗓子。它不急不躁，却能一字一句吸引注意，适合讲故事、旁白、有声书，也适合那些需要安静说服力的场合。Smooth and steady with a touch of depth—like something you’d hear on late-night radio",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/quDcGrthgkcACCa12rwG8Xzyp5Q2/voices/hZTuv9Zqrq4yHYrEmF1r/MReL0fdboS5j8sjxEN0K.mp3"
+    }
+   ]
+  },
+  "ja": {
+   "candidates": [
+    {
+     "id": "3JDquces8E8bkmvbh6Bc",
+     "name": "Otani",
+     "g": "m",
+     "desc": "Japanese narrative voice, and suitable for audible",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/3JDquces8E8bkmvbh6Bc/PZchZFPBnPlog5kS1miM.mp3"
+    },
+    {
+     "id": "RBnMinrYKeccY3vaUxlZ",
+     "name": "Sakura Suzuki",
+     "g": "f",
+     "desc": "Japanese woman podcasts.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/UrcdU1rXzdbwz0d0HgWFznu0C4q1/voices/RBnMinrYKeccY3vaUxlZ/5WcEzRG3P6U6j5pwJfrT.mp3"
+    },
+    {
+     "id": "4lOQ7A2l7HPuG7UIHiKA",
+     "name": "Kyoko",
+     "g": "f",
+     "desc": "Calm and young Anime-friendly Japanese female voice.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/VQbyGemIGSSisJ0y5l2GPuTMLxo2/voices/4lOQ7A2l7HPuG7UIHiKA/g3KGPTAhbg1xfN40SNN3.mp3"
+    }
+   ]
+  },
+  "ko": {
+   "candidates": [
+    {
+     "id": "z6Kj0hecH20CdetSElRT",
+     "name": "Jennie",
+     "g": "f",
+     "desc": "Informative and youthful, exuding professionalism with a friendly, engaging tone that captivates listeners. It’s perfect for podcasts, tutorials, and content cr",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/gQj40MTS0aYNIcMt6naYRDbytw63/voices/z6Kj0hecH20CdetSElRT/5ff8eff0-fffa-4ba7-aa8b-1a2bbd92364c.mp3"
+    },
+    {
+     "id": "4JJwo477JUAx3HV0T7n7",
+     "name": "Yohan Koo",
+     "g": "m",
+     "desc": "Speakers with a confident voice and good diction",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/UPGTftLKsJNDsHc1gJFtr9NuzVy2/voices/4JJwo477JUAx3HV0T7n7/tHnNNBfrYAs43momAwan.mp3"
+    },
+    {
+     "id": "PDoCXqBQFGsvfO0hNkEs",
+     "name": "KKC HQ",
+     "g": "m",
+     "desc": "Young Male Korean with Bright Voice.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/70d7b643ae574688b481ad2842214f21/voices/PDoCXqBQFGsvfO0hNkEs/HBkpkZhm2qtrGEs3SRyg.mp3"
+    }
+   ]
+  },
+  "ar": {
+   "candidates": [
+    {
+     "id": "rPNcQ53R703tTmtue1AT",
+     "name": "Mazen Lawand",
+     "g": "m",
+     "desc": "Warm, Dynamic, and Confident | Arabic-English Bilingual Voice, A versatile male voice with a warm tone, natural clarity, and subtle authority. Perfect for narra",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/4acdacdfb7724a85a991004c4b2907e3/voices/rPNcQ53R703tTmtue1AT/mcHBML9LE3BlDH6Bc51u.mp3"
+    },
+    {
+     "id": "XTa3iQyMA6f1qrI4F6kZ",
+     "name": "EchoAura — The arabic Voice of Emotion & Clarity صوت عربي",
+     "g": "f",
+     "desc": "Arabic warm expressive female voice designed to bring stories and scripts to life. Its tone balances natural clarity with emotional depth, making it perfect for",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/XTa3iQyMA6f1qrI4F6kZ/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJmYjEzYjVlZmU0Y2I0MGQzOWRhMjAxYjQ2ZmFjMjJlYiIsImZpbGVuYW1lIjoiSXgzc3NNNXhZeEtnUk5lVjVURW0ubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "A9ATTqUUQ6GHu0coCz8t",
+     "name": "Hamid",
+     "g": "m",
+     "desc": "Young voice male, Perfect for news.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/A9ATTqUUQ6GHu0coCz8t/52WpzlQwppmSVSQXa65L.mp3"
+    }
+   ]
+  },
+  "ru": {
+   "candidates": [
+    {
+     "id": "TUQNWEvVPBLzMBSVDPUA",
+     "name": "Alex Bell",
+     "g": "m",
+     "desc": "STUDIO HIGH QUALITY PROFESSIONAL VC – NARRATIVE and STORY / Deep, confidence, multilingual",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/44c8749f186847bdbd9d3528691abac4/voices/TUQNWEvVPBLzMBSVDPUA/UzWaQN5WUSe5p5VTm1Z5.mp3"
+    },
+    {
+     "id": "txnCCHHGKmYIwrn7HfHQ",
+     "name": "Alexandr Vlasov",
+     "g": "m",
+     "desc": "A unique Russian male voice: rich, calm and versatile, perfect for YouTube, audiobooks, ads, and lectures. Combining emotional depth with clarity, it adapts sea",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/4c37c646e393427a98404da71421521a/voices/txnCCHHGKmYIwrn7HfHQ/9X9MXSKyYdsdkoNjOwY4.mp3"
+    },
+    {
+     "id": "ogi2DyUAKJb7CEdqqvlU",
+     "name": "Stanislav",
+     "g": "m",
+     "desc": "Premium deep male voice designed for AI agents, assistants, storytelling and professional narration. Calm, confident and highly intelligible delivery suitable",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/b91c9e2a029545e9b07b630cbe60251b/voices/ogi2DyUAKJb7CEdqqvlU/ey3unSMbRlFFOfGePC7z.mp3"
+    }
+   ]
+  },
+  "nl": {
+   "candidates": [
+    {
+     "id": "YUdpWWny7k5yb4QCeweX",
+     "name": "Ruth",
+     "g": "f",
+     "desc": "Young Female professional voiceover. Warm, articulate and engaging. Perfect for instructional, educational, corporate, and audiobook narration.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/a406896418f84cebba6603a069608149/voices/YUdpWWny7k5yb4QCeweX/aO95JWH4YnKn54sc6BpL.mp3"
+    },
+    {
+     "id": "dLPO5AsXc3FZDbTh1IKa",
+     "name": "Ido",
+     "g": "m",
+     "desc": "A professional, warm and friendly Dutch voice with no accent. Young to middle-aged. For commercials, e-learning, e-books, narration etc etc.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/jP3PwIUWe1P2evwWhH5wYYMIxde2/voices/dLPO5AsXc3FZDbTh1IKa/G2Dg9i8mYc6R6ier63Yi.mp3"
+    },
+    {
+     "id": "7qdUFMklKPaaAVMsBTBt",
+     "name": "Roos dutch professional voice",
+     "g": "f",
+     "desc": "Fris, jong, warm, vrolijk, toegankelijk.",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/7qdUFMklKPaaAVMsBTBt/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiI2YjQ1Mzc5ZGE1ODQ0ODJiYWFkZWM2NjJjMjU5YWVmMCIsImZpbGVuYW1lIjoiYWIyMTQ0NzktZTE5Yi00MTFkLWJkZTUtY2I5NGE2OGVkODM3Lm1wMyIsInRpbWVzdGFtcCI6MTc5NjMyNDQwMDAwMDAwMH0%3D"
+    }
+   ]
+  },
+  "sv": {
+   "candidates": [
+    {
+     "id": "4Ct5uMEndw4cJ7q0Jx0l",
+     "name": "Elin Nilsson",
+     "g": "f",
+     "desc": "Versatile Swedish female voice ideal for narration, audiobooks, e-learning, support systems, voice assistants, news, meditation and therapy. Designed for maximu",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/gzzlgU2eOCM4mGVeLO7E5zVABNH3/voices/4Ct5uMEndw4cJ7q0Jx0l/5c2e97c0-0656-47c7-8ed3-edb586056f26.mp3"
+    },
+    {
+     "id": "aSLKtNoVBZlxQEMsnGL2",
+     "name": "Sanna Hartfield",
+     "g": "f",
+     "desc": "Professional Swedish Narrator for audio books, e-learning and documentaries. A calm and soothing, smooth and velvety Stockholm accent.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/aSLKtNoVBZlxQEMsnGL2/g7yysxvG83AAWczMihDs.mp3"
+    },
+    {
+     "id": "x0u3EW21dbrORJzOq1m9",
+     "name": "Adam Composer Stockholm",
+     "g": "m",
+     "desc": "Middle-aged, deep and resonant, smooth and pleasant, rich with experience. From Sweden, neutral accent. Calm and reassuring, promoting relaxation, trustworthy",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/Clk6kdJ10yNzb14pOOqXKi1y5qW2/voices/x0u3EW21dbrORJzOq1m9/ffda0752-26f1-4341-8f31-161771679941.mp3"
+    }
+   ]
+  },
+  "no": {
+   "candidates": [
+    {
+     "id": "uNsWM1StCcpydKYOjKyu",
+     "name": "Mia Starset",
+     "g": "f",
+     "desc": "A clear and bright Norwegian female voice with a standard Oslo accent. Perfect for social media such as podcasts, commercials and advertisement, but also E-lear",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/QKdDeznZ5rOjD7lKF6P6ID3jhJM2/voices/uNsWM1StCcpydKYOjKyu/868f87d5-7724-4786-a7fa-a48e01b2ba54.mp3"
+    },
+    {
+     "id": "xF681s0UeE04gsf0mVsJ",
+     "name": "Olaf the Norwegian",
+     "g": "m",
+     "desc": "Middle aged male from Oslo, Norway. Perfect for long form content. Studio quality audio.",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/xF681s0UeE04gsf0mVsJ/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiNU5ac2Jscng3U1UwTk94ZUxXZXI3MXpzcFZ3MSIsImZpbGVuYW1lIjoiM2RjNmRmZDEtOWRhOS00ZGU3LThlYmItZDdhODE2ZDc4MjE1Lm1wMyIsInRpbWVzdGFtcCI6MTc5NjMyNDQwMDAwMDAwMH0%3D"
+    },
+    {
+     "id": "EpYEY8MWJrUGskHBoNMA",
+     "name": "Erik",
+     "g": "m",
+     "desc": "Norwegian male, 40s",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/874d0ea9f5f04b44b5d2247b1354245a/voices/EpYEY8MWJrUGskHBoNMA/IwvVxe3iDUWUwD3eqAUP.mp3"
+    }
+   ]
+  },
+  "da": {
+   "candidates": [
+    {
+     "id": "4RklGmuxoAskAbGXplXN",
+     "name": "Camilla",
+     "g": "f",
+     "desc": "A Danish female voice with a light and clear tone, perfect for professional settings. This voice is engaging, approachable, and ensures excellent clarity, makin",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/GLHtjme4TaMqpVNVgCCfnTTP9V83/voices/4RklGmuxoAskAbGXplXN/0kCsINU8zBYHxnARRVuj.mp3"
+    },
+    {
+     "id": "qhEux886xDKbOdF7jkFP",
+     "name": "Peter",
+     "g": "m",
+     "desc": "A middle-aged Danish speaker trained for reading audio books and speaking informational and educational videos",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/SSkZbuwOOuMWwDdLqxaAaVoAaI63/voices/qhEux886xDKbOdF7jkFP/CN2AcSQbdFelH935S6wh.mp3"
+    },
+    {
+     "id": "xj6X4BCUsv9oxohm1E8o",
+     "name": "Søren K",
+     "g": "m",
+     "desc": "With a clear, confident, and versatile tone, this voice is ideal for both advertisements and informational content.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/0p667waJGmdxAmxAjBz7Bn3ffbs1/voices/xj6X4BCUsv9oxohm1E8o/90bceee2-33ad-4d97-8a44-84bf43c1f600.mp3"
+    }
+   ]
+  },
+  "fi": {
+   "candidates": [
+    {
+     "id": "YSabzCJMvEHDduIDMdwV",
+     "name": "Aurora",
+     "g": "f",
+     "desc": "Friendly and professional - perfect for conversations and narration.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/5849aab0fe5d41b6900406393e93407d/voices/YSabzCJMvEHDduIDMdwV/2kWo0RqG5nwi2Mc8dP23.mp3"
+    },
+    {
+     "id": "JMfkzZiSsox62UXcXUqM",
+     "name": "Jaakko",
+     "g": "m",
+     "desc": "Finnish male voice for V2",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/d83501083c7646bba14f9de45fe658a8/voices/JMfkzZiSsox62UXcXUqM/xYL6fnjYv1TNC8DzHGyN.mp3"
+    },
+    {
+     "id": "Gp43kq9FsSlavD7esRtx",
+     "name": "Väinö",
+     "g": "m",
+     "desc": "Vanhempi, matala ja sielukas miesääni, jonka rauhallinen kerronta sopii hyvin esimerkiksi äänikirjoihin, videoiden ääneksi yms.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/k6cgt5bEPYPPZl30WtnGqsy6Uv62/voices/Gp43kq9FsSlavD7esRtx/156dc605-e2bb-4d9e-80ce-2eb1c893e055.mp3"
+    }
+   ]
+  },
+  "sr": {
+   "candidates": [
+    {
+     "id": "0jvpZ98RZwx5FBOSZAc3",
+     "name": "Maja",
+     "g": "f",
+     "desc": "A young female voice for engaging narrations and audiobooks. Perfect for Balkan languages like Croatian, Serbian, Bosnian and Montenegrin.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/rYCSsa1P6SP8cO23wL8zOyAON8C2/voices/0jvpZ98RZwx5FBOSZAc3/f6345350-d393-4e50-b33d-a968e35f5b12.mp3"
+    },
+    {
+     "id": "adxhr4Ei7ASJ3Cz7fxwX",
+     "name": "Slobodan",
+     "g": "m",
+     "desc": "A calm voice with Serbian accent, being steady with clarity. Ideal for narrating Croatian/Bosnian/Serbian language.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/syjNf9g6SwUCrX6i9O9x6sWdOkJ3/voices/adxhr4Ei7ASJ3Cz7fxwX/02bb0f7c-500b-40cc-a528-5217cf9d2258.mp3"
+    },
+    {
+     "id": "O9XgmQnaZveORWl6mTHm",
+     "name": "Tomislav",
+     "g": "m",
+     "desc": "A calm voice with Croatian accent. Steady and clear. Great for stories and narration. Ideal for Balkan languages (Croatian, Serbian, Bosnian).",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/O9XgmQnaZveORWl6mTHm/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJlMTMxOTBhYTA4YzY0M2RjOGY5N2U4MThlYmY5Y2ZkMSIsImZpbGVuYW1lIjoiaDIzQ1RnUDVDaEttem1NanlZQ1YubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    }
+   ]
+  },
+  "hu": {
+   "candidates": [
+    {
+     "id": "M336tBVZHWWiWb4R54ui",
+     "name": "David Clean",
+     "g": "m",
+     "desc": "A hangom mély tónusú, természetes és barátságos. Nem tolakodó, mégis könnyen figyelmet kelt és bizalmat ébreszt. Ideális választás olyan tartalmakhoz, ahol hite",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/6b8a385000d74357bb4d658bfdf301e0/voices/M336tBVZHWWiWb4R54ui/uxc8WAoUc3HLYjbOXuZL.mp3"
+    },
+    {
+     "id": "7B7mSWflzRSaO1yGeJH6",
+     "name": "Gábor magyar hangja",
+     "g": "m",
+     "desc": "Gábor meleg, természetes és magabiztos magyar hangja kiválóan alkalmas narrációkhoz, reklámokhoz, podcastokhoz és ügyfélkommunikációhoz is. Letisztult artikulác",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/m5EpmTtkJiTeTLjgf0p8BSnlS1e2/voices/7B7mSWflzRSaO1yGeJH6/285cd002-9c0c-486c-ae59-922f9e7e244d.mp3"
+    },
+    {
+     "id": "xjlfQQ3ynqiEyRpArrT8",
+     "name": "Vera",
+     "g": "f",
+     "desc": "A young, professional, female, energetic voice – lively and captivating, ideal for commercials.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/8Ouy1S5qE8Ww08g1I2kbgNdWvDV2/voices/xjlfQQ3ynqiEyRpArrT8/fb50230c-5d38-4fb6-9c8f-3db2aa5d7847.mp3"
+    }
+   ]
+  },
+  "cs": {
+   "candidates": [
+    {
+     "id": "KIDKfqJyZ6ASuyzsKfh5",
+     "name": "Jan",
+     "g": "m",
+     "desc": "35-year-old Czech man with a kind voice, ideal for audiobooks, narration, or educational content.",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/KIDKfqJyZ6ASuyzsKfh5/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoic2pKV0xSbHFqOFc5QXJKSWJYRlpZRURjeGpRMiIsImZpbGVuYW1lIjoiZGY4NTY4MjYtMjc1NC00OTFhLWI3NjYtMjViNWJmZDNlM2I3Lm1wMyIsInRpbWVzdGFtcCI6MTc5NjMyNDQwMDAwMDAwMH0%3D"
+    },
+    {
+     "id": "MpbYQvoTmXjHkaxtLiSh",
+     "name": "Anet 2.0",
+     "g": "f",
+     "desc": "Young female voice ideal for commercial voiceovers.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/Lxslac0DMQfxUxRl8QN7Z94dYON2/voices/MpbYQvoTmXjHkaxtLiSh/hS3NsIINKt5zDt0MdAkF.mp3"
+    },
+    {
+     "id": "daJ4gHLkIVFskWuoLuDX",
+     "name": "Oliver",
+     "g": "m",
+     "desc": "A calm, conversational Czech male in his mid-30s that is smooth and engaging - ideal for podcasts and narrations.",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/daJ4gHLkIVFskWuoLuDX/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiSFk4OEg0VXE5N1RHS1FSMU1kVWF5bllJZXBaMiIsImZpbGVuYW1lIjoiQlZDMkNWNHZkSmhMdGdkMFh4T0YubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    }
+   ]
+  },
+  "pl": {
+   "candidates": [
+    {
+     "id": "N0GCuK2B0qwWozQNTS8F",
+     "name": "Magdalena | PL",
+     "g": "f",
+     "desc": "Low-pitched, warm, clear and emotionally present. The voice for projects that need calm strength, subtlety, and human rhythm — from narration to voiceovers and",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/YlIj2XeXrsQMcg7bgHoRSZCzRcu2/voices/N0GCuK2B0qwWozQNTS8F/PqhjD3HxJ0MP4R5cSdEZ.mp3"
+    },
+    {
+     "id": "H5xTcsAIeS5RAykjz57a",
+     "name": "Alex",
+     "g": "m",
+     "desc": "Middle aged European (polish) Male with a stead & calm voice. Great for documentaries, audiobook, ads.",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/H5xTcsAIeS5RAykjz57a/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiT0w1NVlLQUxlYWI3bHlJZkRLd2UwbDJiMWJSMiIsImZpbGVuYW1lIjoiOGZlNGJhNDctZjEwNy00Yjc3LTk2MWMtZWYzYTNlOTM5OTU1Lm1wMyIsInRpbWVzdGFtcCI6MTc5NjMyNDQwMDAwMDAwMH0%3D"
+    },
+    {
+     "id": "o2xdfKUpc1Bwq7RchZuW",
+     "name": "Piotr",
+     "g": "m",
+     "desc": "A warm, low, and calm voice that inspires trust. Perfect for commercials, films, and audiobooks.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/WREaahKO7NZBbjp6DTUFGPrnqHD3/voices/o2xdfKUpc1Bwq7RchZuW/FVTB9TXCDzUSEKDPzIvD.mp3"
+    }
+   ]
+  },
+  "tr": {
+   "candidates": [
+    {
+     "id": "IuRRIAcbQK5AQk1XevPj",
+     "name": "Doga",
+     "g": "m",
+     "desc": "Doga is currently Turkey’s most popular AI voice, designed to provide an exceptionally human-like experience with flawless fluency and authenticity. Each word h",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/bd6a6321e92640508e2b718a1b5e23a8/voices/IuRRIAcbQK5AQk1XevPj/DFsxWqP6BarYayDsnKSA.mp3"
+    },
+    {
+     "id": "oPC5I9GKjMReiaM29gjY",
+     "name": "Gökçe Deniz",
+     "g": "f",
+     "desc": "The voice of a young Turkish woman. A fun, energetic, and emotional woman. An exciting, dynamic, clear tone suitable for storytelling. perfect for tutorials, te",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/oPC5I9GKjMReiaM29gjY/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJiMzI5NWZkNzdhMDM0Y2I2YTAzYmQ5YjRlNmM5ZjcwMyIsImZpbGVuYW1lIjoiVENIcHZocG9TMm5aN3djdVQ2UHkubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "7VqWGAWwo2HMrylfKrcm",
+     "name": "Fatih Yıldırım",
+     "g": "m",
+     "desc": "a young turkish male voice energetic male voice with a clear and dynamic tone , perfect tutorials, tech reviews and engaging ,content slight warmth and confiden",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/OtUBACOPLZQxBWkdPFojsMctFZ93/voices/7VqWGAWwo2HMrylfKrcm/7282011b-0180-4ac0-8d75-8e87c7f2439d.mp3"
+    }
+   ]
+  },
+  "el": {
+   "candidates": [
+    {
+     "id": "PaZ8laODC1yRxHTPYJFh",
+     "name": "Christos",
+     "g": "m",
+     "desc": "Greek, steady middle-aged male voice. Excellent for Narration, Audiobooks, E-learning, Advertisement, Documentaries,Storytelling",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/z5PbgN7dTVdC7u0rKOHxzARwDzC3/voices/PaZ8laODC1yRxHTPYJFh/R5kHzTJHWbiFPWjNgkAc.mp3"
+    },
+    {
+     "id": "aTP4J5SJLQl74WTSRXKW",
+     "name": "Eleni",
+     "g": "f",
+     "desc": "A calm female youthful voice. Best for narration or testimonials.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/255baaabcfc84b5eb4f04d692be78392/voices/aTP4J5SJLQl74WTSRXKW/hyr8Eu2OJQ9xgjKnIet3.mp3"
+    },
+    {
+     "id": "5DAtyqt3LGjv9jkjNVFd",
+     "name": "Eugene",
+     "g": "m",
+     "desc": "Expressive and calm Greek male voice (for audiobooks, stories, podcasts, fairytales, voiceovers)",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/BWIAlj31dDNny5DwqoZoNP8NyZl1/voices/5DAtyqt3LGjv9jkjNVFd/3ec27ae8-a1de-4f1d-bfdc-03e57437f429.mp3"
+    }
+   ]
+  },
+  "he": {
+   "candidates": [
+    {
+     "id": "l7Q9rbdCC6j3J5dNlOOg",
+     "name": "Itamar",
+     "g": "m",
+     "desc": "A native Israeli Hebrew speaker with a clear, natural male voice, measured pacing, and a conversational delivery. His distinctly Israeli sound suits educational",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/2cf84e2c406a428ba5a71afcae5e9e29/voices/l7Q9rbdCC6j3J5dNlOOg/jdxUPWpMODIfqHDqw2kq.mp3"
+    },
+    {
+     "id": "s0T0DT6EAPeX57MQpn3I",
+     "name": "Danit",
+     "g": "f",
+     "desc": "A native Israeli female voice speaking Hebrew in a natural, conversational style. Well suited to personal storytelling, podcasts, educational videos, and everyd",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/947e3b228fe84fa383b8ee77a8b85848/voices/s0T0DT6EAPeX57MQpn3I/WFQS83ayaO8lRbZntYKF.mp3"
+    },
+    {
+     "id": "ZiofZHcEBTn5sRySe5h8",
+     "name": "Nimrod",
+     "g": "m",
+     "desc": "A natural, warm and confident Israeli male voice with clear native Hebrew pronunciation and an engaging, conversational tone.  Versatile and expressive, with a",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/00aac8baa6c9425589864457667156c5/voices/ZiofZHcEBTn5sRySe5h8/w17Hu4vGOIuQDUplD9x1.mp3"
+    }
+   ]
+  },
+  "id": {
+   "candidates": [
+    {
+     "id": "I7sakys8pBZ1Z5f0UhT9",
+     "name": "Putri Maharani",
+     "g": "f",
+     "desc": "The voice that transforms words into unforgettable experiences. With a warm, expressive tone and a storytelling style that captivates hearts, Putri Maharani voi",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/kpstv3iMbHg7V8ZE8rXn9zVKouq1/voices/I7sakys8pBZ1Z5f0UhT9/46f47948-560b-4921-bdbe-d59b885a0a7f.mp3"
+    },
+    {
+     "id": "1k39YpzqXZn52BgyLyGO",
+     "name": "Bee Ard",
+     "g": "m",
+     "desc": "Natural multilingual voice with a clear, dynamic voice that commands attention and conveys emotion, this voice brings your words to life—whether it's delivering",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/494f8d6f5fe246d4bded1d532247731c/voices/1k39YpzqXZn52BgyLyGO/6JmVI7Jz427UvLa76ZVD.mp3"
+    },
+    {
+     "id": "plgKUYgnlZ1DCNh54DwJ",
+     "name": "Dakocan Young Male for Social Media + Storytelling",
+     "g": "m",
+     "desc": "An Indonesian young adult male voice with casual tone. Applicable for podcast, casual voice over and storytelling.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/3eec0209b926438181358e9dff604f79/voices/plgKUYgnlZ1DCNh54DwJ/HejSq6IywpJ4DZNrJGpv.mp3"
+    }
+   ]
+  },
+  "vi": {
+   "candidates": [
+    {
+     "id": "qByVAGjXwGlkcRDJoiHg",
+     "name": "Kieu Linh",
+     "g": "f",
+     "desc": "A real Vietnamese female voice with a natural Ho Chi Minh City accent. Trained on a broad and diverse body of recordings across multiple vocal styles, from casu",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/29ca19d1407e47fc86008497a8499f88/voices/qByVAGjXwGlkcRDJoiHg/e95723e3-1ba6-4b30-b302-6e4bcbf5b808.mp3"
+    },
+    {
+     "id": "3VnrjnYrskPMDsapTr8X",
+     "name": "VietNam DangTungDuy 2",
+     "g": "m",
+     "desc": "A deep, warm voice of a Vietnamese man in his early 30s—perfect for communication, education, storytelling, and short videos. His voice exudes clarity and warmt",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/COsSJJG6gjWu8B6HtAYraUqntxT2/voices/3VnrjnYrskPMDsapTr8X/rTtnskqz8S0pmuxMwNB3.mp3"
+    },
+    {
+     "id": "UsgbMVmY3U59ijwK5mdh",
+     "name": "Trieu Duong",
+     "g": "m",
+     "desc": "A young male from Ho Chi Minh city with southern accent,   and soft voice. perfect choice for narrative and story telling",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/UsgbMVmY3U59ijwK5mdh/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJhODZjMjc1ZmQyMTk0ZjcwOTFkMGMyNjdmYWVmYmRhYyIsImZpbGVuYW1lIjoiZjkwMGEwNDAtMGFiZS00N2RiLWFlYjQtYzIwYjYzMDU2NDMzLm1wMyIsInRpbWVzdGFtcCI6MTc5NjMyNDQwMDAwMDAwMH0%3D"
+    }
+   ]
+  },
+  "th": {
+   "candidates": [
+    {
+     "id": "7XW5JhaNn90bnFojQ5DA",
+     "name": "Mali",
+     "g": "f",
+     "desc": "Natural Thai female voice with a clear, warm, and friendly tone. Ideal for Thai vocabulary learning, language education, pronunciation practice, educational vid",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/7XW5JhaNn90bnFojQ5DA/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJlY2E3ZTQxZjY1MGQ0YTAxYWExMzNhYWU3ZmMzNmViOCIsImZpbGVuYW1lIjoiRDZIc21GOXZPVDc0WFo1VnhIczQubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "jucSqawHKM1rUNf78oZQ",
+     "name": "Duang",
+     "g": "m",
+     "desc": "A deep, warm Thai male narrator with a mature, grounded tone and natural conversational pacing. Clear, expressive, and reassuring without sounding overly dramat",
+     "preview": "https://api.us.elevenlabs.io/v1/voices/jucSqawHKM1rUNf78oZQ/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiIwYmU4MDk0NzJjYzY0ODM5YTYxNzhiN2QzNDk1ODIzNCIsImZpbGVuYW1lIjoiZ0pHaGFFZWpMTnBHWkkxWVIwUDgubXAzIiwidGltZXN0YW1wIjoxNzk2MzI0NDAwMDAwMDAwfQ%3D%3D"
+    },
+    {
+     "id": "xYmBpJREC3WfqEFpbPvO",
+     "name": "Songkran",
+     "g": "m",
+     "desc": "A middle-age man, calm voice. Suitable for narration.",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/92ec9385dbcc4c9381167ffe394ffaa1/voices/xYmBpJREC3WfqEFpbPvO/c61bfafc-3836-4eec-96e5-223cbfc40983.mp3"
+    }
+   ]
+  }
+ }
+}

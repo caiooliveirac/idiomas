@@ -79,6 +79,25 @@ describe('SyncEngine', () => {
     expect(web.l.m.get('global')).toEqual({ current: 'de' })
   })
 
+  it('voz escolhida no site antes de ligar a sync sobe, e a mais recente vence (D-79, achado do Codex)', async () => {
+    const srv = memStore()
+    const art = device(srv, 'artifact')
+    art.l.m.set('l-de', { level: 'B2' })
+    art.l.m.set('l-de/voice', { narr: 'A'.repeat(20), t: 100 })
+    await art.e.round()
+    const web = device(srv, 'web-1')
+    web.l.m.set('l-de', { level: 'A0' })
+    web.l.m.set('l-es', { level: 'A0' })
+    web.l.m.set('l-de/voice', { narr: 'B'.repeat(20), t: 200 })
+    web.l.m.set('l-es/voice', { narr: 'C'.repeat(20), t: 50 })
+    await web.e.round()
+    expect(srv.docs.get('l-de/voice').data.narr).toBe('B'.repeat(20))
+    expect(srv.docs.get('l-es/voice').data.narr).toBe('C'.repeat(20))
+    expect(srv.docs.get('l-de').data.level).toBe('B2')
+    await art.e.round()
+    expect(art.l.m.get('l-de/voice').narr).toBe('B'.repeat(20))
+  })
+
   it('estudo nos dois lados no mesmo dia: cards pelo que revisou mais, dia somando o melhor', async () => {
     const srv = memStore()
     const art = device(srv, 'artifact'), web = device(srv, 'web-1')
