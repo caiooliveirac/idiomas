@@ -16,11 +16,15 @@ export const W_BOUNDS: readonly [number, number][] = [
 ]
 export const LEARN_STEPS = [1, 10], RELEARN_STEPS = [10]   // minutos, como o DefaultScheduler do ts-fsrs
 
+import type { VisRef } from './visual/types'
+
 export type Grade = 1 | 2 | 3 | 4
 export type CardState = 'new' | 'learning' | 'review' | 'relearning'
 export interface Card {
   id: string; word: string; lemma: string; front: string; de?: string; pt?: string; why?: string; translit?: string
   domain?: string; source?: string; created: number
+  /** W07: card visual (objeto numa cena ou grupo de oclusão numa imagem). */
+  vis?: VisRef
   /** W04: contexto da frase minerada de mídia real (fonte, tempo, vizinhas, tradução, clipe) */
   ctx?: MineCtx
   state?: CardState; due?: number; S?: number; D?: number; reps?: number; lapses?: number; last?: number
