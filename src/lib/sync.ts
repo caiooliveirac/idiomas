@@ -44,6 +44,8 @@ export const STATE_PATH = 'sync/state'
 const MAX_ITEMS = 150
 /** Documentos que o servidor funde em vez de escolher um lado (server/syncMerge.mjs). */
 const MERGEABLE = /^l-[a-z]{2}\/(cards|days|events)\/[^/]+$/
+/** Escolhas do aluno que nunca nascem de um padrão (D-79): sobem de qualquer aparelho com o próprio `t`. */
+const CHOICE = /^l-[a-z]{2}\/voice$/
 
 /** Coleções de cada idioma que a semeadura percorre. `meta`, `game`, `scn` e `agent` trazem os documentos soltos. */
 export const LANG_COLS = ['cards', 'days', 'texts', 'listen', 'library', 'library-req', 'inbox', 'events', 'xs', 'game', 'meta', 'clips', 'frames',
@@ -90,6 +92,10 @@ export class SyncEngine {
       // O resto (perfil, global…) entra com t=0 e perde para o servidor, o que protege de perfil padrão.
       const all = await this.seedPaths()
       for (const p of all) if (MERGEABLE.test(p) && !(p in this.st.dirty)) this.st.dirty[p] = 0
+      for (const p of all) if (CHOICE.test(p) && !(p in this.st.dirty)) {
+        const d = await this.d.get(p).catch(() => null) as { t?: unknown } | null
+        this.st.dirty[p] = typeof d?.t === 'number' && Number.isFinite(d.t) ? d.t : 0
+      }
       this.d.saveState?.(this.st)
       await this.pull()
       if (pullOnly) return
@@ -116,6 +122,7 @@ export class SyncEngine {
       const base = `l-${code}`
       if (!(await this.d.get(base).catch(() => null))) continue   // idioma nunca aberto aqui
       out.push(base)
+      if (await this.d.get(`${base}/voice`).catch(() => null)) out.push(`${base}/voice`)
       for (const c of LANG_COLS) await lists(`${base}/${c}`)
     }
     return [...new Set(out)].filter(p => !skipPath(p))

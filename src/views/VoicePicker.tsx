@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { candidates, choose, loadVoice, saveVoice, type VoiceChoice } from '../lib/voices'
 import { byCode } from '../lib/languages'
+import { onSyncStatus } from '../lib/sync'
 import { Panel } from '../ui'
 
 export default function VoicePicker({ code }: { code: string }) {
@@ -10,7 +11,13 @@ export default function VoicePicker({ code }: { code: string }) {
   const [playing, setPlaying] = useState('')
   const [miss, setMiss] = useState(false)
   const audio = useRef<HTMLAudioElement | null>(null)
-  useEffect(() => { let on = true; loadVoice(code).then(x => { if (on) setV(x) }); return () => { on = false; audio.current?.pause() } }, [code])
+  useEffect(() => {
+    let on = true
+    const load = () => { loadVoice(code).then(x => { if (on) setV(x) }) }
+    load()
+    const off = onSyncStatus(load)   // outro aparelho pode ter trocado a voz
+    return () => { on = false; off(); audio.current?.pause() }
+  }, [code])
   if (!list.length) return null
   const play = (id: string, url: string) => {
     audio.current?.pause()
