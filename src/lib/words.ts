@@ -1,51 +1,43 @@
 // Mapa de palavras por idioma (ideia do Lute/LingQ): cada forma que você já viu tem um estado.
-//   conhecida  -> está no léxico do idioma (lida sem marcar)
-//   aprendendo -> virou card (FSRS)
-//   nova       -> nunca vista com o app
+//   conhecida  -> estado 4 (lida sem marcar) ou 5 (ignorada)
+//   aprendendo -> estados 1–3 (card FSRS ou escolha manual)
+//   nova       -> estado 0
+// Os estados finos vivem em lib/lexicon (W03); aqui ficam cobertura e frases 1T.
 // Com isso a cobertura de qualquer texto ou legenda pode ser estimada ANTES de ler ou assistir,
 // e as frases com exatamente uma palavra nova (frases 1T, i+1 puro) aparecem primeiro para minerar.
 import { tokenize, norm } from './text'
-import type { Card } from './fsrs'
+import { wordStatus, cardMap, type LexData, type St } from './lexicon'
 
 export type WStat = 'known' | 'learning' | 'new'
 
-interface Lex { lex: Set<string>; cards: Card[] }
+type Lex = LexData
 
-const learnCache = new WeakMap<Card[], { n: number; set: Set<string> }>()
-export function learningSet(d: Lex) {
-  const c = learnCache.get(d.cards)
-  if (c && c.n === d.cards.length) return c.set
-  const set = new Set<string>()
-  d.cards.forEach(x => {
-    if (x.word) set.add(norm(x.word))
-    String(x.lemma || '').split(/[\s,;/()]+/).map(norm).filter(w => w.length > 2).forEach(w => set.add(w))
-  })
-  learnCache.set(d.cards, { n: d.cards.length, set })
-  return set
-}
+/** Formas e lemas que estão em cards (compatível com a versão anterior). */
+export function learningSet(d: Lex) { return new Set(cardMap(d.cards).keys()) }
 
-export function statusOf(d: Lex, w: string): WStat {
-  const k = norm(w)
-  if (!k || /^\d+$/.test(k)) return 'known'
-  if (learningSet(d).has(k)) return 'learning'
-  return d.lex.has(k) ? 'known' : 'new'
-}
+/** Estado em três faixas, derivado do léxico com estados (0 nova, 1–3 aprendendo, 4–5 conhecida/ignorada). */
+export const band = (s: St): WStat => (s === 0 ? 'new' : s <= 3 ? 'learning' : 'known')
+export function statusOf(d: Lex, w: string): WStat { return band(wordStatus(d, w)) }
 
-export interface TextProfile { total: number; known: number; learning: number; fresh: number; cov: number; newTypes: [string, number][] }
+/** Classe CSS da palavra no texto: `lx s0`…`lx s5` (cores definidas em index.css). */
+export const wordClass = (d: Lex, w: string) => ' lx s' + wordStatus(d, w)
+
+export interface TextProfile { total: number; known: number; learning: number; fresh: number; cov: number; newTypes: [string, number][]; by: Record<St, number> }
 
 /** Cobertura estimada pelo mapa: conhecidas + aprendendo sobre o total de palavras corridas. */
 export function profile(d: Lex, text: string, lang: string): TextProfile {
   let known = 0, learning = 0, fresh = 0
-  const types = new Map<string, number>()
+  const types = new Map<string, number>(), by = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Record<St, number>
   for (const t of tokenize(text, lang)) {
     if (!t.word) continue
-    const s = statusOf(d, t.t)
+    const st = wordStatus(d, t.t), s = band(st)
+    by[st]++
     if (s === 'known') known++
     else if (s === 'learning') learning++
     else { fresh++; const k = norm(t.t); types.set(k, (types.get(k) || 0) + 1) }
   }
   const total = known + learning + fresh
-  return { total, known, learning, fresh, cov: total ? (known + learning) / total : 1, newTypes: [...types].sort((a, b) => b[1] - a[1]) }
+  return { total, known, learning, fresh, cov: total ? (known + learning) / total : 1, newTypes: [...types].sort((a, b) => b[1] - a[1]), by }
 }
 
 /** Frases com exatamente uma palavra nova (e não marcadas como já mineradas). */

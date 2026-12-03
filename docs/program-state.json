@@ -16,9 +16,10 @@
       "spec": "docs/specs/W01-eventos.md",
       "branch": "claude/project-thread-vjz48x",
       "prs": [
-        12
+        12,
+        24
       ],
-      "next": "mergear fatia 2 (events.ts + instrumentação), publicar e verificar um evento real no db"
+      "next": "verificar o primeiro evento real em l-de/events; após o merge do W02 (#27), rebuildCard com opções do agendador"
     },
     {
       "id": "W02",
@@ -27,33 +28,35 @@
       "depends": [
         "W01"
       ],
-      "state": "especificada",
-      "spec": "docs/specs/W02.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W02-fsrs-agenda.md",
+      "branch": "claude/project-thread-1e1p5p",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "fatia 4: otimizador e métricas; fatia 5 liga ao log do W01"
     },
     {
       "id": "W03",
       "title": "Léxico com estados e Sentence Explosion",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W03.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W03-lexico.md",
+      "branch": "claude/project-thread-zlnfwh",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "mergear a fatia 1, publicar; depois emitir encounter quando events.ts (W01) estiver no main"
     },
     {
       "id": "W04",
       "title": "Mineração 2.0 em mídia real",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W04.md (criar)",
-      "branch": null,
-      "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "state": "concluída",
+      "spec": "docs/specs/W04-mineracao.md",
+      "branch": "claude/project-thread-xtw76w",
+      "prs": [
+        25
+      ],
+      "next": "nenhuma obrigatória; ideias em Pendências da spec"
     },
     {
       "id": "W05",

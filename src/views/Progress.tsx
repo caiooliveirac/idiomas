@@ -7,7 +7,10 @@ import { useAsk, useCaps, Panel, Stat } from '../ui'
 import { VocabBars, vocabNote } from './Train'
 import { go } from '../state'
 import { langName, bridges } from '../lib/polyglot'
+import MasteryPanel from './Mastery'
 import { MARKS, totalH, markOf, goalMin, goalCheck } from '../lib/input'
+import { AgendaPanel } from './Agenda'
+import { applyAgenda } from '../lib/schedule/live'
 import EventLogPanel from './EventLog'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
@@ -73,7 +76,7 @@ export default function Progress() {
     lacunas: p.gaps, interferencia: p.interf || {}, vocabulario_estimado: p.vocabTests?.at(-1)?.est ?? null, ditados_e_shadowing: days.reduce((s, x) => s + (x.drills || 0), 0), exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size, horas_input: +totalH(d).toFixed(1), meta_input_min: goalMin(d), frases_mineradas_estudio: d.cards.filter(c => c.domain === 'estudio').length,
     dias: days.sort((a, b) => (a.id < b.id ? -1 : 1)).slice(-30).map(x => ({ d: x.id, rev: x.reviews, erro: x.again, novas: x.newCards, leituras: x.readings, palavras: x.words, escuta_min: Math.round(x.listenSec / 60), output: x.outputs, min_por_aba: Object.fromEntries(Object.entries(x.sec).map(([k, v]) => [k, Math.round(v / 60)])) })),
   })
-  const set = (k: 'minutes' | 'newPerDay' | 'examDate' | 'retention', v: any) => { (p as any)[k] = v; saveProf(code); bump() }
+  const set = (k: 'minutes' | 'newPerDay' | 'examDate' | 'retention', v: any) => { (p as any)[k] = v; saveProf(code); if (k === 'examDate') applyAgenda(); bump() }
   const left = p.examDate ? Math.ceil((new Date(p.examDate).getTime() - Date.now()) / 864e5) : null
 
   return (
@@ -121,12 +124,14 @@ export default function Progress() {
           <div className="flex flex-wrap gap-3 items-end">
             <label className="field w-28">Min/dia<input className="input" type="number" min={10} max={180} step={5} value={p.minutes} onChange={e => set('minutes', Math.max(10, Math.min(180, +e.target.value || 30)))} /></label>
             <label className="field w-28">Novos/dia<input className="input" type="number" min={0} max={50} value={p.newPerDay} onChange={e => set('newPerDay', Math.max(0, Math.min(50, +e.target.value || 0)))} /></label>
-            <label className="field w-32">Retenção<select className="input" value={p.retention} onChange={e => set('retention', +e.target.value)}>{[0.85, 0.9, 0.95].map(r => <option key={r} value={r}>{Math.round(r * 100)}%</option>)}</select></label>
+            <label className="field w-32">Retenção<select className="input" value={p.retention} onChange={e => set('retention', +e.target.value)}>{[0.8, 0.85, 0.88, 0.9, 0.92, 0.95].map(r => <option key={r} value={r}>{Math.round(r * 100)}%</option>)}</select></label>
             <label className="field">Data da prova<input className="input" type="date" value={p.examDate} onChange={e => set('examDate', e.target.value)} /></label>
           </div>
-          <p className="text-sm text-muted mt-3">Exame de referência: {lang.exam}. {left != null && left > 0 ? `Faltam ${left} dias: cerca de ${Math.round(left * p.minutes / 60)} horas no ritmo atual e ${Math.round(left * p.newPerDay * 0.85).toLocaleString('pt-BR')} palavras novas retidas.` : 'Retenção de 90% é o padrão recomendado do FSRS; 95% dobra a carga de revisões.'}</p>
+          <p className="text-sm text-muted mt-3">Exame de referência: {lang.exam}. {left != null && left > 0 ? `Faltam ${left} dias: cerca de ${Math.round(left * p.minutes / 60)} horas no ritmo atual e ${Math.round(left * p.newPerDay * 0.85).toLocaleString('pt-BR')} palavras novas retidas.` : 'Retenção de 90% é o padrão recomendado do FSRS; 95% dobra a carga de revisões.'} {p.examDate ? 'Com data de prova, nenhum card vence depois da véspera e a última revisão de cada um cai na semana anterior.' : ''}</p>
         </Panel>
+        <AgendaPanel code={code} />
       </div>
+      <MasteryPanel code={code} />
       <details className="mt-6"><summary className="cursor-pointer font-bold py-2">Dados para analisar no chat com o Claude</summary>
         <textarea className="input font-mono text-xs" rows={8} readOnly value={JSON.stringify(summary(), null, 1)} />
         <button className="btn sm ghost mt-2" onClick={() => navigator.clipboard?.writeText(JSON.stringify(summary())).catch(() => {})}>Copiar</button>
