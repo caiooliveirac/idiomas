@@ -2,53 +2,60 @@
 
 Estado: **pesquisa e spec prontas; código espera o W01** (log de eventos + vitest). Branch: `claude/project-thread-v08deq`.
 
-Regra-mãe (D-03): moedas, sequência e mapa motivam; **domínio e desbloqueio de competência só com evidência**. O software é dono do estado; o Claude só narra e gera itens (D-02). Tudo é derivado do log de eventos por idioma (D-04): a campanha pode ser reconstruída do zero e não se perde.
+Regra-mãe (D-03): XP, constância semanal e mapa motivam; **domínio e desbloqueio de competência só com evidência**. O software é dono do estado; o Claude só narra e gera itens (D-02). Tudo é derivado do log de eventos por idioma (D-04): a campanha pode ser reconstruída do zero e não se perde.
 
 ## Escopo
 
 **Entra**
 1. Motor puro `src/lib/game/*` que lê `LearningEvent[]` (W01) + cards e devolve `CampaignState` por idioma. Sem React, sem `db`, testável.
-2. Economia de moedas no espírito do Retention Royale, corrigida para não ser farmável (ver "Economia").
+2. Economia de XP de maestria (uma moeda só) no espírito do Retention Royale, corrigida para não ser farmável (ver "Economia").
 3. Campanha por idioma com cinco trilhas de habilidade (ouvir, ler, falar, escrever, vocabulário), cada uma com territórios que só se conquistam por evidência.
 4. Chefe semanal por idioma: libera ao zerar o atraso de cards; cai só com itens inéditos, sem pista e com reavaliação ≥ 48 h depois.
 5. Escudo de plantão: dias marcados antes (plantão) preservam a sequência e trocam a meta por um mínimo. Integra o congelamento que já existe em `state.tsx`.
 6. Marcos de horas de input (`input.ts`) viram os territórios da trilha "ouvir".
 7. Aba Campanha (`src/views/Campaign.tsx`) e um selo pequeno em Hoje.
+8. Constância semanal no lugar da sequência diária (adendo Meta): "sessões na semana" 0–7, com 1 congelamento semanal automático. Quebrar a semana não apaga nada e não mostra mensagem punitiva (D-35).
+9. Galáxia de tópicos dominados: grafo SVG por idioma em que cada estrela é um tópico (domínio dos cards, tema do texto, lema-família) e só acende com evidência (cards maduros / domínio do W09).
 
 **Não entra**
 - Rankings sociais, multiplayer, comparação com outras pessoas (Hanus & Fox 2015: placar e medalhas baixaram motivação intrínseca e nota).
 - XP ou moeda por volume (minutos, cards vistos, cards novos).
 - Punição (perder moedas, chefe que "bate" por dia perdido como no Habitica). Ausência não tira nada; só deixa de render.
-- Loja com itens que compram domínio. Moedas compram só escudo extra e enfeites do mapa.
+- Loja, baús aleatórios e qualquer coisa que se compre com XP (D-35; Boot.dev e Duolingo como contraexemplo).
 - Cálculo de domínio por item (W09) e agenda (W02). Leio o que eles expuserem.
 
 ## Bases estudadas (código lido) e o que tirei de cada uma
 
 | Base | O que o código faz | Uso aqui |
 |---|---|---|
-| Retention Royale (Whitford et al., Med Sci Educ 2026;36:1509, DOI 10.1007/s40670-026-02721-8) | `Coins = Cards Reviewed × Retention Rate × 10`; moedas compram tropas para conquistar territórios. Paper de 3 páginas, **sem avaliação** (N=0). | Ideia de território conquistado e moeda ligada a retenção. **Falha:** retenção média é farmável com cards fáceis ou revisando antes da hora. Corrigido com surpresa por card (abaixo). |
+| Retention Royale (Whitford et al., Med Sci Educ 2026;36:1509, DOI 10.1007/s40670-026-02721-8) | `Coins = Cards Reviewed × Retention Rate × 10`; moedas compram tropas para conquistar territórios. Paper de 3 páginas, **sem avaliação** (N=0). | Ideia de território conquistado e moeda ligada a retenção. **Falha:** retenção média é farmável com cards fáceis ou revisando antes da hora. Corrigido com peso por incerteza do card (abaixo). |
 | askesis-project (`packages/core/src/gamification.ts`) | XP: 4 por Again, 8 por acerto, Hard=Good=Easy ("honest grading"); multiplicador de sequência até ×1,5; 36 troféus recalculados do histórico ("não dá para perder"); missões diárias com semente determinística pela data e meta limitada pela capacidade do dia. | Reuso de ideias: nota honesta (botão não muda moeda), conquistas **derivadas do log**, missões determinísticas por data e limitadas pelo que é possível hoje. Rejeito: XP por volume e multiplicador de sequência. |
 | Carden (`chrome-extension/js/overlay.js:391`) | `points += quality*15 + 50`: a nota que o próprio aluno dá multiplica os pontos. | **Anti-padrão** registrado: premiar a autoavaliação incentiva inflar a nota e estraga o FSRS. Teste explícito contra isso. |
 | Habitica (`website/server/libs/cron.js:278`) | Chefe causa dano por tarefa diária não feita (`progress.down`); dano no chefe vem de tarefas marcadas. | Ideia de chefe de campanha. Rejeito o dano por ausência (punitivo, risco de burnout) e o dano por autodeclaração. |
 | gami.fied | Só achei uma página de produto (peerlist), sem código público. | Não estudável; registrado como sem código. |
 | topic:gamified-productivity | Prospecção: quase todos XP por tarefa concluída (volume). | Confirma D-10 (rejeitar volume). |
 | Autodeterminação (Ryan & Deci 2000; Deci, Koestner & Ryan 1999, meta-análise de 128 estudos) | Recompensa tangível esperada e contingente à tarefa reduz motivação intrínseca; feedback informativo de competência não. | Moeda é **feedback de competência** (quanto você lembrou do que estava difícil), não pagamento por fazer. Autonomia: o aluno escolhe a trilha; nada é obrigatório para o chefe. |
+| Boot.dev "The Game" (extra Meta) | Lição perde 50 % do XP se pedir ajuda ao tutor e 100 % se ver a solução; sequência de 7 dias com Frozen Flames; conquistas ficam mesmo se a sequência cai. Tem leaderboard de XP diário. | Regra 10/3/0 e sequência semanal. Rejeito leaderboard e baús aleatórios (loot box). |
+| Word Atlas (extra Meta) | Mapa WebGL2 de vocabulário por tópico + FSRS (ts-fsrs). | Galáxia em SVG por evidência. |
+| Duolingo como contraexemplo (Mogavi et al., L@S 2022, 357 posts + 30.618 comentários + 15 entrevistas) | Farm de XP repetindo lições fáceis, trapaça em ligas, sequência mantida com lição mínima, "binge" sem retenção; abandono após perder sequência de 110 dias. | Cada mau uso vira teste: lição fácil repetida rende 0; nada de ligas; perder a semana não apaga nada. |
 | Sailer & Homner 2020 (Educ Psychol Rev, meta-análise) | Gamificação tem efeito pequeno a médio em resultado cognitivo (g≈0,49), motivacional (g≈0,36) e comportamental (g≈0,25); efeito mais estável quando há ficção/narrativa e competição-com-colaboração. | Narrativa (mapa e chefe) vale; competição social fica fora (só 1 pessoa). |
 
 ## Economia (fatia 1)
 
-Para cada evento `review` com nota, o motor reconstrói o estado FSRS do card até aquele momento e calcula a retrievabilidade prevista `R` no instante da revisão.
+Uma moeda só: **XP de maestria**. Junta a regra do Meta (XP só pela 1ª tentativa: 10 / 3 após dica / 0 no erro) com a correção do Retention Royale (pagar pela dificuldade real, não pela média). [MELHORIA sobre Retention Royale; INSPIRADO EM: adendo Meta, Boot.dev]
 
-- Acerto (nota ≥ 2) num card em revisão: `moedas = round(100 × (1 − R)) × f`, onde `f` é o fator de modalidade (reconhecimento 1, escuta 1,25, produção escrita/oral 1,5) e vale 0,5 se houve pista (`hints > 0`).
-- Hard, Good e Easy pagam igual (nota honesta).
-- Erro (nota 1): 0. Nunca negativo.
-- Card novo ou em aprendizagem (passos de minutos): 0. Aprender não é ainda evidência de retenção.
-- Revisão adiantada (`R > retenção-alvo + 0,03`): 0.
-- Teto `R` mínimo 0,5 no cálculo (atraso não rende mais do que isso por revisão).
+`xp = base × peso`
 
-Por que não dá para farmar: o valor esperado por revisão no prazo (R=0,9) é 0,9 × 10 = 9; um card fácil revisado cedo (R=0,98) rende 0; atrasar para R=0,7 dá 0,7 × 30 = 21 por revisão, mas o intervalo fica ~4,4× maior, então rende menos moeda por dia de calendário e ainda perde memória. Os testes verificam essas três contas.
+- `base` vem **só da 1ª tentativa** do item naquela sessão: 10 se acertou sem pista, 3 se acertou depois de dica, 0 se errou. Tentativas seguintes do mesmo item na sessão: 0. Hard, Good e Easy têm a mesma base (nota honesta, como no askesis); a nota do aluno nunca multiplica XP (anti-padrão do Carden).
+- `peso` mede o quanto o acerto era incerto:
+  - card em revisão: `peso = clamp((1 − R) / (1 − alvo), 0, 3)`, com `R` = retrievabilidade prevista pelo FSRS no instante (replay do log) e `alvo` = retenção desejada (0,90, D-33). No prazo, peso ≈ 1 → 10 XP. Card fácil adiantado (R=0,98) → 2 XP. Revisão com `R > alvo + 0,03` → 0.
+  - card novo ou em passos de minutos: peso 0. Aprender ainda não é evidência de retenção.
+  - item inédito (pergunta de compreensão, frase nova do chefe, produção avaliada, ditado): peso 1, multiplicado pelo fator de modalidade (reconhecimento 1, escuta 1,25, produção 1,5).
+- Nunca negativo. Minutos, cards vistos, abrir o app: 0 (D-35).
 
-Outras fontes de moeda (fatia 2, só com evidência medida): pergunta de compreensão certa em leitura/escuta (`read_done`/`listen` com `result` ≥ 0,8), ditado com acerto ≥ 90 %, recast sem erro numa produção nova. Volume (minutos, palavras lidas) não paga moeda; minutos continuam alimentando só os marcos de input, que medem exposição e assim são apresentados.
+Por que não dá para farmar: no prazo (R=0,9) o valor esperado é 0,9 × 10 = 9 por revisão; card fácil revisado cedo rende 0–2; atrasar para R=0,7 dá peso 3 → 0,7 × 30 = 21 por revisão, mas o intervalo fica ~4,4× maior (FSRS: t ∝ R⁻² − 1), então rende menos XP por dia de calendário e ainda perde memória. Os testes verificam essas contas.
+
+Outras fontes de XP (fatia 2, só com evidência medida, 1ª tentativa): pergunta de compreensão certa em leitura/escuta (`read_done`/`listen` com `result` ≥ 0,8), ditado com acerto ≥ 90 %, recast sem erro numa produção nova. Volume (minutos, palavras lidas) não paga XP; minutos continuam alimentando só os marcos de input, que medem exposição e assim são apresentados.
 
 ## Campanha
 
@@ -63,6 +70,20 @@ Cinco trilhas por idioma. Cada território tem um critério de evidência; conqu
 | Escrever | produções com taxa de erro por 100 palavras abaixo do limiar do nível, em textos inéditos |
 
 Limiares exatos ficam em `src/lib/game/tracks.ts` com teste por trilha. Quando o W09 expuser domínio por habilidade, a trilha troca o critério local pelo dele.
+
+## Constância semanal (fatia 3) [INSPIRADO EM: Boot.dev "The Game", streak de 7 dias e Frozen Flames, https://blog.boot.dev/wiki/the-game, proprietário (só ideia)]
+
+Avaliação pedida pelo Meta. Decisão do W08: **adotar** "sessões na semana" como métrica principal de constância e manter a sequência diária só como número secundário em Progresso.
+
+- Semana ISO, 0–7 dias com estudo real (o mesmo critério de `activeDay` de `state.tsx`).
+- Meta semanal adaptativa (padrão 5), no mesmo espírito do `goalCheck` de `input.ts`: sobe se cumprida 4 semanas seguidas, desce se falhar 3.
+- 1 congelamento semanal automático (cobre um dia; não acumula). Os congelamentos atuais (`global.freeze.have`) continuam valendo.
+- Dia de escudo de plantão conta como dia ativo.
+- Trade-off: para um médico com plantões, a semana absorve a irregularidade sem ansiedade de perder a sequência (Mogavi et al. 2022: usuários largam a conta ao perder a sequência; trapaça para mantê-la). Perde-se o empurrão diário; mitigação: o lembrete do dia continua em Hoje, sem número de sequência em destaque.
+
+## Galáxia de tópicos [INSPIRADO EM: Word Atlas, https://github.com/designfuchen/word-atlas, MIT código / CC BY 4.0 conteúdo (confirmar no repo)] [IDEIA ORIGINAL: estrela só acende com evidência]
+
+Word Atlas mostra um mapa de vocabulário por tópico (WebGL2). Aqui: SVG simples (sem dependência, D-01), estrelas agrupadas em constelações por domínio. Estrela = tópico; brilho = fração de itens maduros; apagada se a evidência envelheceu ("precisa de patrulha"). Nenhuma estrela acende por minutos ou cards vistos. Trade-off: menos bonito que WebGL, mas pesa ~0 no HTML único.
 
 ## Chefe semanal (fatia 2)
 
@@ -81,13 +102,13 @@ locked ─(atraso de cards = 0)→ ready ─(fase 1 feita)→ wounded ─(≥48 
 ## Escudo de plantão (fatia 3)
 
 - `app.global.freeze.shield: string[]` (dias `yyyy-mm-dd` marcados com antecedência). Dia de escudo conta para a sequência como o congelamento e baixa a meta do dia para "mínimo de plantão" (cards vencidos ou 5 min de escuta).
-- Escudo não custa congelamento; limite de 12 dias por mês para não virar férias disfarçadas. Comprar escudo extra com moedas é permitido (é motivação, não domínio).
+- Escudo não custa congelamento; limite de 12 dias por mês para não virar férias disfarçadas. XP não compra nada: não há loja (evita recompensa tangível contingente, Deci et al. 1999).
 - Combinar com o W02 (I-05): o W02 usa os mesmos dias para reduzir a carga da agenda.
 
 ## Dados e caminhos
 
 - Lê: `l-<lang>/events/...` (W01), `l-<lang>/cards/*`, `l-<lang>/days/*`, `global.freeze`.
-- Escreve só: `l-<lang>/game/boss/<semana>` (itens gerados e respostas), `l-<lang>/game/wallet` (gastos: escudos/enfeites comprados; o saldo é derivado = ganho do log − gastos), `global.freeze.shield`.
+- Escreve só: `l-<lang>/game/boss/<semana>` (itens gerados e respostas), `global.freeze.shield`.
 - Nada de estado de campanha gravado: é derivado (D-04).
 
 ## Contratos
@@ -114,11 +135,14 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - Chefe: não sai de `locked` com atraso > 0; fase 2 antes de 48 h é rejeitada; itens da fase 2 ≠ fase 1; item com pista conta como erro; `escaped` no fim da semana sem penalidade; transição inválida lança.
 - Trilhas: conquista com o limiar exato; "patrulha" quando maduros caem; nenhum território da trilha muda só com minutos.
 - Escudo: dia de escudo mantém a sequência; teto mensal.
+- XP 1ª tentativa: 10 / 3 com dica / 0 no erro; 2ª tentativa do mesmo item na sessão = 0; repetir 50 vezes uma revisão fácil = 0.
+- Semana: 0–7, congelamento semanal cobre 1 dia e não acumula; semana falhada não altera XP, territórios nem galáxia.
+- Galáxia: estrela não acende só com minutos; apaga quando os maduros caem.
 - Idiomas: rodar a campanha com eventos de `de`, `ja`, `ar` (lemas em latim, kana/kanji, árabe) sem misturar caminhos.
 
 ## Critérios de aceitação
 
-1. Nenhuma moeda vem de volume puro (teste).
+1. Nenhum XP vem de volume puro (teste).
 2. Nenhum território, chefe ou rótulo de nível declara domínio só por esforço (teste + revisão da UI).
 3. Chefe exige itens inéditos, sem pista e reavaliação posterior (teste).
 4. Campanha reconstruída do log dá o mesmo resultado em duas execuções (teste de determinismo).
@@ -133,10 +157,12 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - [x] 3–5 extras: Habitica (cron.js), Sailer & Homner 2020, Deci/Koestner/Ryan 1999, Hanus & Fox 2015
 - [x] Registrar em FINDINGS.md
 - [x] Spec e program-state.json
+- [x] Adendo Meta lido (D-30..D-36) e incorporado: XP 10/3/0, semana 0–7, galáxia, Handoff, marcações
+- [x] Bases extras do Meta: Boot.dev, Word Atlas, Duolingo (Mogavi et al. 2022)
 - [ ] Esperar W01 mergear (eventos + vitest)
-- [ ] Fatia 1: `economy.ts` + testes + saldo de moedas no selo de Hoje
-- [ ] Fatia 2: `tracks.ts` + `boss.ts` + testes + aba Campanha
-- [ ] Fatia 3: `shield.ts` + integração com congelamento + marcos de input na trilha ouvir
+- [ ] Fatia 1: `economy.ts` + testes + XP da semana no selo de Hoje
+- [ ] Fatia 2: `tracks.ts` + `boss.ts` + galáxia + testes + aba Campanha
+- [ ] Fatia 3: `week.ts` (sessões na semana) + `shield.ts` + integração com congelamento + marcos de input na trilha ouvir
 - [ ] Ciclo de crítica 1 (contra Retention Royale, askesis, Carden, SDT) registrado abaixo
 - [ ] Ciclo de crítica 2 registrado abaixo
 - [ ] Teste em de, ja, ar
@@ -151,3 +177,13 @@ _(preencher)_
 - Pendência: o W01 ainda não mergeou. O motor depende do tipo `LearningEvent` e do vitest.
 - Pendência: pedir ao W01 que o evento `review` leve `card_id`, `grade`, `hints` e o estado FSRS anterior (ou que o replay seja possível), e um `src` livre para `boss`.
 - **Próxima ação:** quando `src/lib/events.ts` estiver em `main`, criar `src/lib/game/economy.ts` com `coinsFor` e os testes da seção Economia.
+
+## Handoff (D-31)
+
+- **Arquivos alterados até agora:** `docs/specs/W08-gamificacao.md`, `FINDINGS.md` (seção W08), `docs/program-state.json`. Nenhum código.
+- **Testes rodados:** nenhum (sem código; o vitest vem do W01).
+- **Não feito:** todo o motor (`src/lib/game/*`), `Campaign.tsx`, integração em Hoje/Progresso.
+- **A próxima sessão precisa saber:** o motor lê eventos do W01 e **não muda o schema do ReviewLog** (D-32). Se faltar `hints` ou a ordem de tentativa no evento, peça ao W01 um campo opcional novo, nunca mude um existente. Retenção-alvo 0,90 (D-33).
+- **5 formas de falhar:** (1) replay do FSRS diverge do agendador real (W02 troca para FSRS-6) e o peso sai errado → usar a função do W02, não uma cópia; (2) evento de revisão sem marca de 1ª tentativa → XP conta repetições; (3) chefe com frases do próprio card → mede memória da frase, não transferência; (4) muitos números na tela viram pressão (Mogavi) → Hoje mostra só um selo; (5) log grande deixa a campanha lenta → memoizar por dia e só reprocessar o dia atual.
+- **3 pontos fracos e mitigação:** (a) peso depende da calibração do FSRS; com poucos dados os R previstos são genéricos → teto de peso 3 e revisão do teto quando o W02 tiver otimizador; (b) itens inéditos do chefe dependem do `sample` → validação de JSON e fallback para cloze das frases minadas; (c) limiares das trilhas são chute inicial → registrar como parâmetros e recalibrar com o W13 (N-of-1).
+- **Próximo passo exato:** quando `src/lib/events.ts` e o vitest estiverem em `main`, criar `src/lib/game/economy.ts` com `xpFor(ev, snapshot, alvo)` e os testes da seção Economia.
