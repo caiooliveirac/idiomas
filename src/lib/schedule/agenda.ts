@@ -125,15 +125,18 @@ export function planDay(a: PlanArgs): PlanResult {
 }
 
 /** Cards novos permitidos hoje: zero em dia bloqueado, metade em dia leve, zero se a carga prevista já passou do teto. */
-export function newAllowance(left: number, today: number, loadToday: number, cfg: AgendaCfg) {
-  if (left <= 0) return 0
+/**
+ * Novos liberados hoje. `quota` é a cota diária inteira e `done` os novos já introduzidos hoje: a metade do dia
+ * leve vale sobre a cota, não sobre o que sobrou (revisão do Codex no #27: com cota 10 e 5 feitos, sobram 0).
+ */
+export function newAllowance(quota: number, today: number, loadToday: number, cfg: AgendaCfg, done = 0) {
   const m = dayMode(cfg, today)
   if (m === 'off') return 0
   const e = cfg.easy[weekday(today)] ?? 1
   if (e <= 0 && m !== 'light') return 0
-  let n = m === 'light' || e < 1 ? Math.ceil(left / 2) : left
-  if (cfg.cap > 0 && loadToday >= cfg.cap) n = 0
-  return n
+  const cap = m === 'light' || e < 1 ? Math.ceil(quota / 2) : quota
+  if (cfg.cap > 0 && loadToday >= cfg.cap) return 0
+  return Math.max(0, cap - done)
 }
 
 export interface Move { id: string; from: number; to: number; why: string }
@@ -151,7 +154,7 @@ export function reconcile(cards: { id: string; due: number; last: number | null 
     if (c.due <= today) continue
     const lastDay = c.last ?? today
     let to: number | null = null, why = ''
-    if (exam != null && exam > today && c.due > exam - 1 && c.due !== exam) {
+    if (exam != null && exam > today && c.due > exam - 1) {
       const [lo, hi] = examWindow(c.due - today, c.due - today, today, exam)
       to = bestDay(today + lo, today + hi); why = 'semana da prova'
     } else if (c.due - today <= horizon && dayMode(cfg, c.due) === 'off') {
