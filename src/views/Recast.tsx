@@ -78,7 +78,7 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
           {(res.chunks || []).length > 0 && <><h3 className="font-bold mt-4">Blocos para adotar</h3><div className="flex flex-wrap gap-1.5 mt-1">{res.chunks!.map((c, i) => <span key={i} className="chip"><TapText as="span" text={c.t} /> · <span className="text-muted">{c.pt}</span> <Say text={c.t} className="text-muted" /></span>)}</div></>}
           <button className="btn sm mt-4" disabled={made > 0} onClick={() => {
             const n = addCards([
-              ...(res.errors || []).map(e => ({ lemma: e.fix, front: `“${e.orig}” → **${e.fix}**`, de: e.hint, pt: e.cat })),
+              ...(res.errors || []).map(e => ({ lemma: e.fix, front: `“${e.orig}” → **${e.fix}**`, de: e.hint, pt: e.cat, cat: e.cat })),
               ...(res.chunks || []).map(c => ({ lemma: c.t, front: `**${c.t}**`, pt: c.pt })),
             ], 'recast', 'Recast')
             setMade(Math.max(1, n))

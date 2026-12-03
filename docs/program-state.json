@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-03",
-  "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#69) agrupando pela branch de cada thread; estados conferidos nas specs",
+  "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
     "GM": "lido",
@@ -30,7 +30,7 @@
         69
       ]
     },
-    "governance": "D-42: PR que toca agendador, log ou contratos espera a revisão automática antes do merge; CI (check + build) em cada PR",
+    "governance": "D-43: PR que toca agendador, log ou contratos espera a revisão automática antes do merge; CI (check + build) em cada PR",
     "audit": "2026-12-03: https://claude.ai/artifact/UegX3zis6NwafPFpyZvgYJ · prompts P1–P5 em /mnt/project-files/auditoria/prompts-correcao.md"
   },
   "workstreams": [
@@ -253,6 +253,27 @@
         65
       ],
       "next": "Caio roda o E01 no Laboratório; com ≥200 revisões, registrar o veredito do EncounterLog em docs/experiments/E02"
+    },
+    {
+      "id": "W15",
+      "title": "Costura do que foi feito em paralelo (P2 da auditoria)",
+      "wave": 2,
+      "depends": [
+        "W02",
+        "W05",
+        "W06",
+        "W08",
+        "W09",
+        "W12",
+        "W13"
+      ],
+      "state": "concluída: os seis itens feitos, com testes",
+      "spec": "docs/specs/W15-costura.md",
+      "branch": "claude/project-thread-wvi01t",
+      "prs": [
+        70
+      ],
+      "next": "verificar no app publicado com dados reais (P1)"
     }
   ]
 }

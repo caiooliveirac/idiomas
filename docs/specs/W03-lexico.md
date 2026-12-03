@@ -125,4 +125,4 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 
 ## Pendências
 
-- Revisão dentro do texto à la Orbit: cards vencidos cujas palavras aparecem no texto ganham pergunta no fim do parágrafo (combinar com W02/W05).
+- ~~Revisão dentro do texto à la Orbit~~: feita no W15 (`src/lib/schedule/intext.ts`, `src/views/InTextReview.tsx`).

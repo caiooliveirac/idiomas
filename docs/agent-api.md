@@ -39,9 +39,15 @@ Carregue a ferramenta com `ToolSearch` → `select:ArtifactData`. Todos os camin
   "last7": [{ "id": "2026-12-03", "reviews": 40, "again": 6, "minutes": 52 }],
   "dueList": [{ "id": "c…", "lemma": "abklären", "pt": "investigar", "due": 1764… }],
   "needsReview": 3,
-  "domains": [{ "k": "medicina", "n": 120 }]
+  "domains": [{ "k": "medicina", "n": 120 }],
+  "graph": {
+    "nodes": [{ "id": "Concordância", "layer": 1, "pre": ["Gênero/Artigo", "Conjugação"], "label": "nao_sabe", "p": 0.21, "n": 5, "secured": false, "unlocked": false, "missing": ["Gênero/Artigo"] }],
+    "edges": [["Gênero/Artigo", "Concordância"]]
+  }
 }
 ```
+
+`graph` (W15) é o grafo de pré-requisitos das construções do idioma (as categorias de erro do recast, `src/lib/mastery/prereq.ts`), com o domínio de cada nó no nível "produz" do modelo do W09: `label` é `sem_evidencia`, `incerto`, `nao_sabe`, `aprendendo` ou `domina`; `p` é a probabilidade de saber (null sem evidência); `n` o número de evidências. `secured` = maestria ≥ 0,8. `unlocked` é falso quando algum pré-requisito tem evidência e ainda está frágil (`missing`); sem evidência não trava. Cards novos de uma construção travada ficam fora da fila do dia até a base firmar. Para sugerir o que estudar, comece pelos nós com `missing` vazio e `label` `nao_sabe`.
 
 ## Operações de um "MCP de estudo" e como fazê-las aqui
 
@@ -54,7 +60,7 @@ O Meta propôs um MCP com estas ferramentas. Aqui elas viram leituras com Artifa
 | `createCardsFromPDF` / de texto | você lê o PDF ou texto, escolhe as palavras i+1 (exclua as que estão em `meta/lexicon` e nos cards) e manda `cards.add` com `why` citando a fonte; para o Caio **ler** o texto no app, mande também `text.add` |
 | `createSimulationFromText` | pedido `scenario.draft` com uma missão no formato do W06 |
 | `getDueCards` | `agent/summary` → `dueList` (até 30, mais atrasados primeiro) |
-| `getGraph` | ainda não existe grafo de pré-requisitos (W09); por enquanto `gaps`, `domains` e `recentErrors` do resumo |
+| `getGraph` | `agent/summary` → `graph` (nós, arestas, domínio por nó e o que está travado); detalhes acima |
 
 ## Tudo que um agente cria nasce para revisão
 

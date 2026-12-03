@@ -51,3 +51,19 @@ describe('critério dos 7 dias', () => {
     expect(rec.v).toBe('100%'); expect(rec.src).toContain('experimentos'); expect(rec.ok).toBe(true)
   })
 })
+
+describe('conversa diária pelos eventos do W06 (W15, I-107)', () => {
+  const turn = (n: number, w06 = 'turn') => ({ t: now - n * D, kind: 'roleplay_turn', meta: { w06 } })
+  it('conta dias com fala do aluno numa missão, não dias com qualquer produção', () => {
+    const evs = [turn(0), turn(0), turn(1), turn(5), turn(2, 'objective'), { t: now - 3 * D, kind: 'output_recast', meta: {} }, turn(9)]
+    const cen = success7({ ...data(), events: evs }, [], now).parts.find(p => p.k === 'cen')!
+    expect(cen.v).toBe('3 de 7 dias'); expect(cen.src).toContain('roleplay_turn'); expect(cen.ok).toBe(false)
+  })
+  it('sete dias seguidos de missão cumprem o critério', () => {
+    const cen = success7({ ...data(), events: [0, 1, 2, 3, 4, 5, 6].map(n => turn(n)) }, [], now).parts.find(p => p.k === 'cen')!
+    expect(cen.ok).toBe(true)
+  })
+  it('log ainda não lido: cai no proxy e diz que é proxy', () => {
+    expect(success7(data(), [], now).parts.find(p => p.k === 'cen')!.src).toContain('proxy')
+  })
+})
