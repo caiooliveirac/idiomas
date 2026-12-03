@@ -31,6 +31,8 @@ export interface SyncDeps {
   idle(): Promise<void>
   send(body: SyncBody): Promise<SyncResp>
   device: string
+  /** semeia também os documentos que não se fundem (padrão: só o Artifact) */
+  seedAll?: boolean
   /** teto de bytes por rodada (o MCP fica menor que o HTTP) */
   maxBytes: number
   langs?: string[]
@@ -91,7 +93,10 @@ export class SyncEngine {
       this.d.saveState?.(this.st)
       await this.pull()
       if (pullOnly) return
-      for (const p of all) if (!(p in this.st.dirty) && !(this.pulled.has(p))) this.st.dirty[p] = 0
+      // Perfil, global e o resto só são semeados pelo Artifact, que foi a autoridade até a D-75. Um navegador
+      // ligado antes dele mandaria os padrões (A0, idioma atual) e eles passariam por cima do perfil real
+      // quando o Artifact puxasse pela primeira vez. Mudança feita de verdade no site sobe normalmente.
+      if (this.d.seedAll ?? this.d.device === 'artifact') for (const p of all) if (!(p in this.st.dirty) && !(this.pulled.has(p))) this.st.dirty[p] = 0
       this.st.seeded = true
       this.d.saveState?.(this.st)
     } else if (pullOnly) {

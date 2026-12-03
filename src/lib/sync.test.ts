@@ -63,6 +63,22 @@ describe('SyncEngine', () => {
     expect(web.l.m.get('l-de')).toEqual({ level: 'B2' })
   })
 
+  it('navegador ligado antes do Artifact não manda perfil padrão por cima do real', async () => {
+    const srv = memStore()
+    const web = device(srv, 'web-1')
+    web.l.m.set('global', { current: 'en' })
+    web.l.m.set('l-de', { level: 'A0' })
+    web.l.m.set('l-de/days/d1', { id: 'd1', reviews: 3 })
+    await web.e.round()
+    expect([...srv.docs.keys()]).toEqual(['l-de/days/d1'])
+    const art = device(srv, 'artifact')
+    art.l.m.set('global', { current: 'de' })
+    art.l.m.set('l-de', { level: 'B2' })
+    await art.e.round(); await web.e.round()
+    expect(web.l.m.get('l-de')).toEqual({ level: 'B2' })
+    expect(web.l.m.get('global')).toEqual({ current: 'de' })
+  })
+
   it('estudo nos dois lados no mesmo dia: cards pelo que revisou mais, dia somando o melhor', async () => {
     const srv = memStore()
     const art = device(srv, 'artifact'), web = device(srv, 'web-1')
