@@ -98,13 +98,15 @@
       "depends": [
         "W01"
       ],
-      "state": "fatia 1 (XP de maestria, semana, escudo, aba Campanha)",
+      "state": "fatias 1 e 2 (XP, semana, escudo, chefe, territórios, galáxia)",
       "spec": "docs/specs/W08-gamificacao.md",
       "branch": "claude/project-thread-v08deq",
       "prs": [
-        14
+        14,
+        30,
+        42
       ],
-      "next": "fatia 2: tracks.ts + boss.ts + galáxia"
+      "next": "fatia 3: escudo reduz meta/carga com W02/W09"
     },
     {
       "id": "W09",
