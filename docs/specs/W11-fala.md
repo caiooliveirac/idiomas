@@ -21,7 +21,7 @@ O shadowing do Treinar dava uma porcentagem do tipo "o reconhecedor entendeu X %
 **Não entra**
 - Modelo acústico próprio, nota de pronúncia por fonema, GOP (sem rede nem CPU no Artifact, D-01; e o reconhecedor da plataforma não entrega áudio nem confiança).
 - Shadowing simultâneo medido: o `tts` rejeita `busy` enquanto o ditado escuta (contrato `tts.d.ts`/`dictation.d.ts`), e o microfone captaria o próprio áudio. D-12.
-- Gravação direta no log do W01: `events.ts` ainda não está no main; os eventos ficam prontos e em fila (ver Adendo do Meta).
+- Evento de atividade novo: o W01 já registra dictation/shadowing/listen em `Train.tsx`; o W11 só acrescenta o `encounter`.
 
 ## Adendo do Meta (PR #23, D-30 a D-36)
 
