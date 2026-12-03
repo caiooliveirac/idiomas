@@ -217,3 +217,50 @@ export function encounterItems(d: LexData, forms: Iterable<string>): string[] {
   }
   return [...out]
 }
+
+export type Origin = 'manual' | 'card' | 'lido' | 'lema' | 'nova'
+export interface LexRow { k: string; st: St; origin: Origin; l?: string; g?: string; r?: string }
+
+/** De onde vem o estado da forma (para a lista do léxico explicar cada cor). */
+export function originOf(d: LexData, k: string): Origin {
+  if (d.lx?.[k]?.s !== undefined) return 'manual'
+  if (cardMap(d.cards).has(k)) return 'card'
+  if (d.lex.has(k)) return 'lido'
+  const l = d.lx?.[k]?.l
+  if (l && l !== k && wordStatus(d, l) !== 0) return 'lema'
+  return 'nova'
+}
+
+/**
+ * Lista do léxico inteiro com filtro por faixa e busca (forma, lema ou glosa).
+ * Ordem: o mexido por último primeiro (entradas do lexstate na ordem LRU invertida), depois o resto.
+ */
+export function listRows(d: LexData, o: { band?: 'all' | 'new' | 'learning' | 'known' | 'ignored' | 'manual'; q?: string; limit?: number } = {}): { rows: LexRow[]; total: number } {
+  const q = norm(o.q || ''), gq = (o.q || '').trim().toLocaleLowerCase()
+  const seen = new Set<string>(), keys: string[] = []
+  const push = (k: string) => { if (k && !seen.has(k)) { seen.add(k); keys.push(k) } }
+  Object.keys(d.lx || {}).reverse().forEach(push)
+  ;[...cardMap(d.cards).keys()].forEach(push)
+  ;[...d.lex].reverse().forEach(push)
+  const want = (st: St, k: string) => {
+    switch (o.band || 'all') {
+      case 'new': return st === 0
+      case 'learning': return st >= 1 && st <= 3
+      case 'known': return st === 4
+      case 'ignored': return st === 5
+      case 'manual': return d.lx?.[k]?.s !== undefined
+      default: return true
+    }
+  }
+  const rows: LexRow[] = []
+  let total = 0
+  for (const k of keys) {
+    const st = wordStatus(d, k)
+    if (!want(st, k)) continue
+    const e = d.lx?.[k]
+    if (q && !k.includes(q) && !(e?.l || '').includes(q) && !(gq && (e?.g || '').toLocaleLowerCase().includes(gq))) continue
+    total++
+    if (rows.length < (o.limit ?? 200)) rows.push({ k, st, origin: originOf(d, k), l: e?.l, g: e?.g, r: e?.r })
+  }
+  return { rows, total }
+}

@@ -52,3 +52,13 @@ describe('explosão alimenta o léxico', () => {
     expect(wordStatus(d, 'ging')).toBe(2)
   })
 })
+
+describe('limpeza do cache de explosões', () => {
+  it('apaga só as mais antigas acima do teto', async () => {
+    const { oldest } = await import('./cache')
+    const docs = Array.from({ length: 10 }, (_, i) => ({ id: 'x' + i, t: 100 - i }))
+    expect(oldest(docs, 10)).toEqual([])
+    expect(oldest(docs, 7).sort()).toEqual(['x7', 'x8', 'x9'])
+    expect(oldest([{ id: 'a' }, { id: 'b', t: 5 }], 1)).toEqual(['a'])
+  })
+})

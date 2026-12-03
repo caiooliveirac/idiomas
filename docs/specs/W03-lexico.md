@@ -1,6 +1,6 @@
 # W03 · Léxico com estados e Sentence Explosion
 
-Estado: **fatia 1 em PR** (léxico com estados, cores no Ler e no Estúdio, estado da palavra no painel, Sentence Explosion com cache). Branch `claude/project-thread-zlnfwh`.
+Estado: **fatias 1 e 2 entregues.** Fatia 1 (PR #28, Artifact versão 19): léxico com estados, cores no Ler e no Estúdio, estado da palavra no painel, Sentence Explosion com cache, `encounter` com lemas. Fatia 2: lista do léxico inteiro (busca, filtro, lote) e limpeza do cache de explosões. Branch `claude/project-thread-zlnfwh`.
 Dono: `src/lib/words.ts`, `src/lib/lexicon/*`, `src/views/WordSheet.tsx`, `src/views/XRay.tsx`. Aditivo: `Read.tsx` (cores, modo "Toque explode", legenda), `Studio.tsx` (cores, 3 linhas), `prompts.ts` (`explodePrompt`), `state.tsx` (carregar/salvar `lexstate`), `index.css` (classes `.lxon .lx.sN`).
 
 ## Problema
@@ -74,7 +74,10 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 - [x] Sentence Explosion + cache + alimenta léxico
 - [x] Ciclo 1 de crítica e refino
 - [x] Ciclo 2 de crítica e refino
-- [ ] PR mergeado e Artifact publicado (fatia 1)
+- [x] PR mergeado e Artifact publicado (fatia 1: PR #28, versão 19)
+- [x] Fatia 2: lista do léxico (`listRows`, `originOf`, `LexBrowser` no painel "Léxico neste texto") com busca por forma/lema/glosa, filtro por estado, mudança em lote com `mark_word` (`lote: true`) [INSPIRADO EM: LUTE, lista de termos]
+- [x] Fatia 2: limpeza do cache `xs/` (teto 600 frases por idioma, a cada 25 explosões novas apaga as mais antigas; `oldest` testado)
+- [x] PR da fatia 2 mergeado e Artifact publicado (D-37: capacidades completas)
 - [x] `encounter` com lemas + `mark_word` de estado manual
 
 ## Ciclos de crítica
@@ -93,28 +96,26 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 
 ## Handoff (D-31)
 
-**Arquivos:** `src/lib/lexicon/{index,explode,cache}.ts`, testes `lexicon.test.ts` e `explode.test.ts`, `src/lib/words.ts`, `src/views/{WordSheet,XRay,Read,Studio}.tsx`, `src/lib/prompts.ts` (`explodePrompt`), `src/state.tsx` (3 linhas), `src/index.css`.
+**Arquivos:** `src/lib/lexicon/{index,explode,cache}.ts` (fatia 2: `listRows`, `originOf`, `pruneExplosions`, `oldest`), testes `lexicon.test.ts` e `explode.test.ts`, `src/lib/words.ts`, `src/views/{WordSheet,XRay,Read,Studio}.tsx`, `src/lib/prompts.ts` (`explodePrompt`), `src/state.tsx` (3 linhas), `src/index.css`.
 
-**Testes:** `npm run check` → `tsc -p . && vitest run`: 164+ testes passando no total do repo (23 do W03 na fatia 1). `npm run build` → `dist/artifact.html` 615 KB.
+**Testes:** `npm run check` → `tsc -p . && vitest run`: 284 testes passando no total do repo (26 do W03). Playwright: lista do léxico em 1200 e 390 px, 12 linhas com origem certa, lote "Conhecidas" aplicado. `npm run build` → `dist/artifact.html` 615 KB.
 
-**Não feito:** termos multipalavra; perguntas de revisão no texto; lista/edição do léxico inteiro.
+**Não feito:** termos multipalavra (inclui verbos separáveis do alemão: em "rief … an", o "an" aparece como nova); perguntas de revisão no texto.
 
 **5 formas de falhar**
 1. Sessões antigas abertas em outro aparelho salvam `meta/lexicon` sem saber do `lexstate`: não apagam nada (docs separados), mas podem reintroduzir no `known` uma forma que o usuário marcou como nova; o status manual continua vencendo.
 2. O modelo devolve lema errado na explosão e liga uma forma desconhecida a um lema conhecido: cobertura superestimada para aquela forma. Mitigação: só liga formas presentes na frase; estado manual vence; "Automático" e "Nova" no painel.
 3. `Intl.Segmenter` corta japonês de jeito diferente do modelo ("行き/ま/した"): a forma do modelo não casa com o token. Mitigação parcial: `whole.includes` aceita a forma; o token "ま" continua sem estado.
 4. Orçamento de bytes corta entradas antigas sem aviso quando o léxico passa de ~10 000 entradas com glosa.
-5. Cache de explosão cresce um doc por frase; o `db` tem teto de documentos por banco (`quota_exceeded`). Sem limpeza ainda.
+5. Cache de explosão: a limpeza lista até 1000 docs de uma vez (carrega as explosões inteiras); se o teto do `db` chegar antes, `quota_exceeded` aparece no toast. Mitigação: teto de 600 por idioma.
 
 **3 pontos fracos e mitigação**
 1. O estado manual vive só no `lexstate` (o log tem o `mark_word`, mas ninguém reconstrói o léxico a partir dele ainda). Mitigação: `rebuild` do léxico a partir do log numa fatia futura (D-04).
-2. Sem tela do léxico inteiro (buscar, filtrar, desfazer em lote). Próxima fatia.
+2. Verbos separáveis e outras expressões multipalavra ficam com a partícula solta como "nova" (ex.: "an" de "anrufen"). Mitigação: ignorar a partícula ou esperar o pacote do W10 + detecção multipalavra.
 3. Lemas dependem do Claude; o pacote do W10 tornará isso determinístico.
 
-**Próximo passo exato:** fatia 2 — tela do léxico (lista por estado, busca, mudança em lote) dentro do painel do Ler/Progresso, e limpeza do cache `xs/`.
+**Próximo passo exato:** nada obrigatório do ROADMAP W03 em aberto. Quando o W10 entregar o pacote de lemas do alemão, preencher `lexstate.e[forma].l` a partir dele (contrato acima) e medir a variação de cobertura; depois avaliar detecção multipalavra.
 
 ## Pendências
 
-- Tela "Léxico" (lista por estado, busca, mudar em lote).
 - Revisão dentro do texto à la Orbit: cards vencidos cujas palavras aparecem no texto ganham pergunta no fim do parágrafo (combinar com W02/W05).
-- Limpeza do cache `xs/` (mais antigos que N dias ou acima de M docs).
