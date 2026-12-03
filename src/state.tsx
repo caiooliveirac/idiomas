@@ -4,6 +4,7 @@ import { LANGS, type Level, type Status } from './lib/languages'
 import { dueQueue, type Card } from './lib/fsrs'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
+import { processInbox, buildSummary, type InboxDoc, type FsrsParams } from './lib/agentInbox'
 
 export interface LangProfile {
   level: Level; minutes: number; newPerDay: number; retention: number; examDate: string
@@ -14,6 +15,8 @@ export interface LangProfile {
   interf?: Record<string, number>   // erros de interferência por idioma de origem (pt, es, de…)
   inputGoal?: number                // meta diária de input compreensível (min)
   inputBase?: number                // horas de input antes do app (estimativa do próprio aluno)
+  goal?: 'escuta' | 'leitura' | 'fala' | 'prova'   // objetivo do idioma, usado pelo diretor do dia (W09)
+  fsrsParams?: FsrsParams           // pesos do FSRS vindos de um agente (W12, caixa de entrada); quem usa é o W02
 }
 export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
 export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }
@@ -91,6 +94,7 @@ export async function loadLang(code: string) {
   app.data[code] = d
   if (!prof) saveProf(code)
   bump()
+  checkInbox(code)
   return d
 }
 
@@ -104,6 +108,7 @@ export async function boot() {
     await db.withTimeout(Promise.all([...new Set([app.global.current, ...active])].map(loadLang)), 20000)
   } catch (e) { console.warn(e); toast('Não consegui carregar todos os dados. Tente recarregar a página.') }
   app.ready = true; checkFreeze(); bump()
+  try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkInbox(app.global.current) }) } catch { /* sem DOM */ }
 }
 
 // ---------- mutations ----------
@@ -166,4 +171,34 @@ export function checkFreeze() {
   }
   f.used = f.used.slice(-60)
   if (changed) saveGlobal()
+}
+
+// ---------- caixa de entrada para agentes (W12, docs/agent-api.md) ----------
+const inboxAt: Record<string, number> = {}
+/** Lê l-<lang>/inbox, aplica o que passa na validação e grava o resumo l-<lang>/agent/summary. No máximo 1×/min por idioma. */
+export async function checkInbox(code: string) {
+  const d = L(code)
+  if (!d?.loaded || Date.now() - (inboxAt[code] || 0) < 60e3) return
+  inboxAt[code] = Date.now()
+  try {
+    const docs = await db.list<InboxDoc>(lp(code, 'inbox'))
+    const done = processInbox(code, docs, {
+      ctx: c => ({ lang: c, level: L(c).prof.level, now: Date.now(), cards: L(c).cards }),
+      addCards: (cs, domain, source) => { const before = new Set(L(code).cards.map(c => c.id)); addCards(cs, domain, source, code); return L(code).cards.filter(c => !before.has(c.id)).map(c => c.id) },
+      saveReviewed: (cs, rs) => {
+        const x = L(code), byId = new Map(cs.map(c => [c.id, c])), wasNew = x.cards.filter(c => byId.has(c.id) && (!c.state || c.state === 'new')).length
+        x.cards = x.cards.map(c => byId.get(c.id) || c); cs.forEach(c => saveCard(c, code))
+        const dy = day(code); dy.reviews += rs.length; dy.newCards += wasNew; dy.again += rs.filter(r => r.grade === 1).length; saveDay(code)
+      },
+      saveParams: p => { L(code).prof.fsrsParams = p; saveProf(code) },
+      write: doc => db.put(lp(code, 'inbox/' + doc.id), doc),
+      notify: toast,
+    }, d.prof.retention)
+    if (done.length) bump()
+    const days = Object.values(d.days).sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => ({ id: x.id, reviews: x.reviews, again: x.again, minutes: Math.round(Object.values(x.sec || {}).reduce((s, n) => s + n, 0) / 60) }))
+    db.put(lp(code, 'agent/summary'), buildSummary({
+      lang: code, level: d.prof.level, now: Date.now(), cards: d.cards, due: queueFor(code).filter(c => c.state && c.state !== 'new').length,
+      newLeft: Math.max(0, d.prof.newPerDay - day(code).newCards), gaps: d.prof.gaps, gapEx: d.prof.gapEx, interf: d.prof.interf, focus: d.prof.analysis?.focus, lexSize: d.lex.size, days,
+    }), 2000)
+  } catch (e) { console.warn('caixa de entrada', e) }
 }

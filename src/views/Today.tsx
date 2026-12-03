@@ -1,4 +1,7 @@
-import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, streak, type Day } from '../state'
+import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, streak, saveProf, bump, type Day } from '../state'
+import { plan, GOAL_PT, type DirectorInput, type Goal, type PlanItem } from '../lib/director'
+import { detect, briefs } from '../lib/mastery/misconceptions'
+import { isNew } from '../lib/fsrs'
 import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
@@ -7,6 +10,7 @@ import { reactivationDue, clashes, langName } from '../lib/polyglot'
 import { coverVars } from '../lib/covers'
 import { inputSec, totalH, markOf, goalMin } from '../lib/input'
 
+const TAG: Record<NonNullable<PlanItem['tag']>, string> = { prioridade: 'prioridade', 'reforço': 'reforço', sondagem: 'sondagem', leve: 'leve' }
 const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 const MO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 // rotação semanal (índice = getDay)
@@ -51,17 +55,31 @@ function InputBar({ code }: { code: string }) {
   )
 }
 
+/** Entrada do diretor (W09) a partir do que já está no banco deste idioma. */
+function directorInput(code: string): DirectorInput {
+  const d = L(code), lv = app.global.langs[code].level, r = ROT[new Date().getDay()], dd = day(code), now = Date.now()
+  const q = queueFor(code).length, due = d.cards.filter(c => !isNew(c) && (c.due || 0) <= now).length
+  const last = (n: number) => Array.from({ length: n }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - i); return d.days[dkey(x)] }).filter(Boolean) as Day[]
+  const w7 = last(7), w14 = last(14), sec = (xs: Day[], v: string) => xs.reduce((a, x) => a + (x.sec?.[v] || 0), 0)
+  const revs14 = w14.reduce((a, x) => a + (x.reviews || 0), 0)
+  const exam = d.prof.examDate ? Math.ceil((Date.parse(d.prof.examDate + 'T12:00:00') - now) / 864e5) : null
+  return {
+    minutes: d.prof.minutes, beginner: isBeginner(lv), goal: d.prof.goal || 'escuta', due, newLeft: Math.max(0, q - due),
+    secPerCard: revs14 >= 20 ? sec(w14, 'cards') / revs14 : 8,
+    week: { ler: sec(w7, 'ler') / 60, ouvir: (sec(w7, 'ouvir') + sec(w7, 'estudio')) / 60, treinar: sec(w7, 'treinar') / 60, produzir: sec(w7, 'produzir') / 60 },
+    today: { min: Object.values(dd.sec || {}).reduce((a, b) => a + b, 0) / 60, reviews: dd.reviews, again: dd.again },
+    hour: new Date().getHours(), examInDays: exam,
+    misc: briefs(detect(d.prof.gapEx || [], d.prof.interf, today())),
+    done: { cards: dd.reviews > 0 && q === 0, ler: dd.readings > 0, ouvir: dd.listened > 0, treinar: (dd.drills || 0) >= 5, produzir: dd.outputs > 0 },
+    labels: { ler: `Ler: ${THEMES[isBeginner(lv) ? 'viagem' : r.t].pt}`, produzir: r.o === 'falar' ? 'Falar com recast' : 'Escrever com recast' },
+  }
+}
+
 function Plan({ code }: { code: string }) {
-  const lang = byCode(code), d = L(code), lv = app.global.langs[code].level, r = ROT[new Date().getDay()], dd = day(code)
+  const lang = byCode(code), d = L(code), lv = app.global.langs[code].level
   if (!d) return null
-  const m = d.prof.minutes, q = queueFor(code).length
-  const items = [
-    { v: 'cards', min: Math.round(m * .2), t: 'Revisar cards (FSRS)', p: q ? `${q} cards agora. Lembrar antes de virar é o que fixa a memória.` : 'Nada pendente agora.', done: dd.reviews > 0 && q === 0 },
-    { v: 'ler', min: Math.round(m * .3), t: `Ler: ${THEMES[isBeginner(lv) ? 'viagem' : r.t].pt}`, p: 'Input compreensível a ~98% de cobertura. Marque o que não souber.', done: dd.readings > 0 },
-    { v: 'ouvir', min: Math.round(m * .17), t: 'Ouvir sem legenda', p: 'Episódio gerado no seu nível, ou vídeo e podcast reais frase a frase no Estúdio.', done: dd.listened > 0 },
-    { v: 'treinar', min: Math.round(m * .08), t: 'Ditado e shadowing', p: 'Cinco frases da sua leitura: escrever o que ouve e repetir em voz alta.', done: (dd.drills || 0) >= 5 },
-    { v: 'produzir', min: Math.round(m * .25), t: r.o === 'falar' ? 'Falar com recast' : 'Escrever com recast', p: 'Cada erro vira dado em Lacunas e pode virar card.', done: dd.outputs > 0 },
-  ]
+  const P = plan(directorInput(code)), items = P.items
+  const m = P.total
   const next = items.findIndex(it => !it.done)
   const left = items.filter(it => !it.done).reduce((a, it) => a + it.min, 0)
   return (
@@ -77,6 +95,14 @@ function Plan({ code }: { code: string }) {
         <span className="text-sm text-muted num">{left ? `faltam ${left} de ${m} min` : `${m} min feitos`}</span>
       </div>
       <InputBar code={code} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-3 text-[13px] text-muted">
+        <span>{P.note || 'Ordem e minutos escolhidos pelo diretor do dia; cada linha diz por quê.'}</span>
+        <label className="flex items-center gap-1.5">Objetivo
+          <select className="bg-transparent border-b border-line text-ink" value={d.prof.goal || 'escuta'} onChange={e => { d.prof.goal = e.target.value as Goal; saveProf(code); bump() }}>
+            {(Object.keys(GOAL_PT) as Goal[]).map(g => <option key={g} value={g}>{GOAL_PT[g]}</option>)}
+          </select>
+        </label>
+      </div>
       <ol className="list-none m-0 p-0">
         {items.map((it, i) => (
           <li key={i} onClick={() => { setLang(code); go(it.v) }} className={'group grid grid-cols-[4.2em_minmax(0,1fr)_auto] gap-x-4 gap-y-2 items-center py-4 border-b border-line relative cursor-pointer max-[600px]:grid-cols-[3.4em_minmax(0,1fr)_auto] ' + (i === next ? 'before:absolute before:-left-3 before:top-3 before:bottom-3 before:w-[3px] before:rounded before:bg-y max-[600px]:before:-left-2' : '')}>
@@ -84,7 +110,7 @@ function Plan({ code }: { code: string }) {
               {it.done ? <svg width="26" height="26" viewBox="0 0 24 24" aria-label="feito"><path d="M5 12.5 10 17 19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg> : it.min}
               {!it.done && <small className="font-sans text-[13px] ml-0.5 text-muted tracking-normal">min</small>}
             </div>
-            <div><h3 className={'font-semibold text-[16.5px] ' + (it.done ? 'text-muted' : '')}>{it.t}</h3><p className="text-sm text-muted mt-0.5">{it.p}</p></div>
+            <div><h3 className={'font-semibold text-[16.5px] ' + (it.done ? 'text-muted' : '')}>{it.t}{it.tag && !it.done && <span className="tag ml-2 align-middle">{TAG[it.tag]}</span>}</h3><p className="text-sm text-muted mt-0.5"><span className="sr-only">Por quê: </span>{it.why}</p></div>
             <button className={'btn sm ' + (i === next ? '' : 'ghost max-[600px]:!px-0 max-[600px]:w-9 max-[600px]:border-transparent group-hover:border-ink')} aria-label={it.t} onClick={e => { e.stopPropagation(); setLang(code); go(it.v) }}>
               {i === next ? (it.done ? 'De novo' : 'Começar') : <><span className="max-[600px]:hidden">{it.done ? 'De novo' : 'Abrir'}</span><span className="min-[601px]:hidden text-[18px] text-muted" aria-hidden>›</span></>}
             </button>
