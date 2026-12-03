@@ -5,19 +5,22 @@
 // de `result` (o contrato fixa 'done' para encounter).
 import { tokenize, norm } from '../text'
 import { encounterEvent, type EventInput } from '../events'
-import { normalizeFor, type Report } from './compare'
+import { units, type Report } from './compare'
 import type { Mod } from './cycle'
 
 const MODALITY: Record<Mod, 'listen' | 'write' | 'speak'> = { ouvir: 'listen', digitar: 'write', falar: 'speak' }
 const VIA: Record<Mod, string> = { ouvir: 'listen', digitar: 'dictation', falar: 'shadowing' }
 
-/** Palavras da frase: [forma do léxico (norm), forma da comparação (normalizeFor)], sem repetição. */
-export function sentenceWords(t: string, code: string): [string, string][] {
-  const seen = new Set<string>(), out: [string, string][] = []
+/**
+ * Palavras da frase: [forma do léxico (norm), unidades da comparação], sem repetição. As unidades vêm de
+ * `units()`, a mesma função do compare: "L'hôpital" vira ["l", "hôpital"] e "ที่" um único grupo com as marcas.
+ */
+export function sentenceWords(t: string, code: string): [string, string[]][] {
+  const seen = new Set<string>(), out: [string, string[]][] = []
   for (const x of tokenize(t, code)) {
     if (!x.word) continue
     const lex = norm(x.t); if (!lex || seen.has(lex)) continue
-    seen.add(lex); out.push([lex, normalizeFor(x.t, code).replace(/\s+/g, '')])
+    seen.add(lex); out.push([lex, units(x.t, code)])
   }
   return out
 }
@@ -29,7 +32,7 @@ export function speechEncounter(target: string, code: string, mod: Mod, opts: { 
   const missed: string[] = []
   if (r) {
     const gone = new Set(r.unit === 'word' ? r.ops.filter(o => (o.op === 'miss' || o.op === 'sub') && o.ref).map(o => o.ref!) : r.missing)
-    for (const [lex, cmp] of words) if (r.unit === 'word' ? gone.has(cmp) : [...cmp].some(c => gone.has(c))) missed.push(lex)
+    for (const [lex, us] of words) if (us.some(u => gone.has(u))) missed.push(lex)
   }
   const meta: Record<string, string | number | boolean> = { via: VIA[mod], w11: 1 }
   if (r) { meta.missed = missed.join('|'); meta.asr = mod === 'falar' }
