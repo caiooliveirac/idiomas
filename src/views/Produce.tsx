@@ -9,6 +9,7 @@ import { countWords } from '../lib/text'
 import RecastBox from './Recast'
 import { TapText, Say } from './WordSheet'
 import { ROT } from './Today'
+import { VoiceTurn } from '../lib/speech/VoiceTurn'
 
 const KINDS: Record<string, { pt: string; d: string; speech?: boolean }> = {
   escrever: { pt: 'Texto de prova', d: 'exam-style writing task (forum post, email, opinion)' },
@@ -39,6 +40,7 @@ function Conversation({ kind }: { kind: string }) {
   const [voice, setVoice] = useState(true)
   const [done, setDone] = useState(false)
   const [review, setReview] = useState(false)
+  const [handsFree, setHandsFree] = useState(false) // W11: modo conversa por voz
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [turns.length])
   useEffect(() => () => { stopSpeaking() }, [])
@@ -53,8 +55,8 @@ function Conversation({ kind }: { kind: string }) {
     setTurns(h); setHint(j.hint || ''); setShowHint(false); if (j.done) setDone(true)
     if (voice && canSpeak()) speak([{ text: j.reply, voice: 'glassy' }], code)
   }
-  function send() {
-    const t = txt.trim(); if (!t || ask.busy) return
+  function send(spoken?: string) {
+    const t = (spoken ?? txt).trim(); if (!t || ask.busy) return
     setTxt(''); stopSpeaking()
     const h: Turn[] = [...turns, { who: 'eu', t }]
     setTurns(h); day().outputs++; saveDay(); step(h)
@@ -63,6 +65,7 @@ function Conversation({ kind }: { kind: string }) {
   if (!turns.length) return <div className="panel">
     <p className="mb-3">{FMTS.conversa.d}</p>
     <label className="flex items-center gap-2 text-sm mb-3"><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> o Claude responde em voz alta</label>
+    {caps.dict && <label className="flex items-center gap-2 text-sm mb-3"><input type="checkbox" checked={handsFree} onChange={e => { setHandsFree(e.target.checked); if (e.target.checked) setVoice(true) }} /> modo voz: um botão para falar, a fala vai sozinha</label>}
     <button className="btn y" disabled={ask.busy || !caps.ai} onClick={() => step([])}>{ask.busy ? 'Montando a cena…' : 'Começar a conversa'}</button>{ask.node}
   </div>
   return <div className="flex flex-col gap-4">
@@ -80,11 +83,18 @@ function Conversation({ kind }: { kind: string }) {
       <div ref={end} />
     </div>
     {ask.node}
-    {!done ? <div className="panel !p-3">
+    {!done && handsFree && caps.dict ? <div className="panel !p-3">
+      <VoiceTurn code={code} disabled={ask.busy} onSend={t => send(t)} />
+      <div className="flex flex-wrap items-center gap-2 mt-1">
+        {hint && <button className="btn sm ghost" onClick={() => setShowHint(s => !s)}>{showHint ? hint : 'Dica'}</button>}
+        <button className="btn sm ghost" onClick={() => setHandsFree(false)}>Escrever</button>
+        <button className="btn sm ghost ml-auto" disabled={!mine.length} onClick={() => { setDone(true); stopSpeaking() }}>Encerrar</button>
+      </div>
+    </div> : !done ? <div className="panel !p-3">
       <textarea className="input" rows={2} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'} value={txt} onChange={e => setTxt(e.target.value)} placeholder="Responda falando ou escrevendo…" onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
       <div className="flex flex-wrap items-center gap-2 mt-2">
         <Mic value={txt} onText={setTxt} />
-        <button className="btn" disabled={!txt.trim() || ask.busy} onClick={send}>{ask.busy ? 'Ouvindo…' : 'Enviar'}</button>
+        <button className="btn" disabled={!txt.trim() || ask.busy} onClick={() => send()}>{ask.busy ? 'Ouvindo…' : 'Enviar'}</button>
         {hint && <button className="btn sm ghost" onClick={() => setShowHint(s => !s)}>{showHint ? hint : 'Dica'}</button>}
         <button className="btn sm ghost ml-auto" disabled={!mine.length} onClick={() => { setDone(true); stopSpeaking() }}>Encerrar</button>
       </div>
