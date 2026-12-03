@@ -79,12 +79,14 @@ export function hitMask(masks: Mask[], x: number, y: number): Mask | undefined {
 /**
  * Grupos como os ordinais do Anki: máscaras sem grupo (g ≤ 0) recebem primeiro os números que faltam
  * na sequência e depois os seguintes; grupos existentes são mantidos (o card continua o mesmo).
+ * Com `used` (maior grupo que já existiu no conjunto), números de grupos apagados NÃO são reaproveitados:
+ * assim um card apagado não "ressuscita" com outra resposta e o histórico FSRS de outro objeto.
  */
-export function assignGroups(masks: Mask[]): Mask[] {
-  const used = new Set(masks.filter(m => m.g > 0).map(m => m.g))
-  const max = Math.max(0, ...used)
+export function assignGroups(masks: Mask[], used?: number): Mask[] {
+  const have = new Set(masks.filter(m => m.g > 0).map(m => m.g))
+  const max = Math.max(0, used || 0, ...have)
   const missing: number[] = []
-  for (let i = 1; i <= max; i++) if (!used.has(i)) missing.push(i)
+  if (used === undefined) for (let i = 1; i <= max; i++) if (!have.has(i)) missing.push(i)
   let next = max + 1
   return masks.map(m => m.g > 0 ? m : { ...m, g: missing.length ? missing.shift()! : next++ })
 }

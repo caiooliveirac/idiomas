@@ -13,7 +13,7 @@ import type { LangPack, Scene } from '../lib/visual/types'
 import { REL_PT } from '../lib/visual/types'
 import { sanitizePack, sanitizeScene, sceneSvg, svgDataUrl } from '../lib/visual/scene'
 import { checkName, instructionRounds, listenRounds, nameRounds, recallScore, whereRounds, type Round, type Verdict } from '../lib/visual/activities'
-import { addSceneCards, allScenes, delGenScene, findScene, genScenes, loadPack, savePack, sceneCardCount } from '../lib/visual/store'
+import { addSceneCards, allScenes, delGenScene, saveGenScene, findScene, genScenes, loadPack, savePack, sceneCardCount } from '../lib/visual/store'
 import { SceneView, type Tone } from '../lib/visual/Stage'
 import OcclEditor from '../lib/visual/OcclEditor'
 
@@ -26,6 +26,7 @@ const ACTS: [Act, string, string][] = [
   ['onde', 'Onde está?', 'Escolha a frase que descreve os dois objetos destacados.'],
   ['lembrar', 'Lembrar', 'Observe, esconda a cena e descreva de memória.'],
 ]
+const ptOf = (s: Scene, k: string) => s.objects.find(o => o.k === k)?.pt || k
 const countDrill = (code: string) => { const d = day(code); d.drills = (d.drills || 0) + 1; saveDay(code) }
 
 export default function Scenes() {
@@ -43,8 +44,8 @@ export default function Scenes() {
           <h1 className="display text-[clamp(28px,3.4vw,38px)]">Cenas · <span style={{ fontFamily: lang.font }}>{lang.native}</span></h1>
         </div>
         <div className="seg" role="group" aria-label="Modo">
-          <button aria-pressed={tab === 'cenas'} onClick={() => setTab('cenas')}>Cenas</button>
-          <button aria-pressed={tab === 'oclusao'} onClick={() => setTab('oclusao')}>Oclusão de imagem</button>
+          <button aria-pressed={tab === 'cenas'} onClick={() => setTab('cenas')} style={{ flex: 'none' }}>Cenas</button>
+          <button aria-pressed={tab === 'oclusao'} onClick={() => setTab('oclusao')} style={{ flex: 'none' }}>Oclusão de imagem</button>
         </div>
       </div>
       {tab === 'oclusao' ? <OcclEditor key={code} /> : scene ? <SceneRoom key={scene.id + code} scene={scene} onBack={() => setSel('')} /> : <SceneShelf onPick={setSel} />}
@@ -130,7 +131,7 @@ function SceneRoom({ scene, onBack }: { scene: Scene; onBack: () => void }) {
       </div>
     ) : (<>
       <div className="scroll-x -mx-1 px-1 mb-4"><div className="seg" role="group" aria-label="Atividade">
-        {ACTS.map(([k, n]) => <button key={k} aria-pressed={act === k} onClick={() => setAct(k)} className="whitespace-nowrap">{n}</button>)}
+        {ACTS.map(([k, n]) => <button key={k} aria-pressed={act === k} onClick={() => setAct(k)} style={{ flex: 'none' }}>{n}</button>)}
       </div></div>
       <p className="text-sm text-muted mb-3">{ACTS.find(a => a[0] === act)![2]}</p>
       <div lang={code} dir="ltr">
@@ -177,7 +178,7 @@ function Explore({ scene, pack, beg }: { scene: Scene; pack: LangPack; beg: bool
             <Word code={code} w={it.w} size={30} />
             {(it.reading || it.translit) && <div className="text-sm text-muted">{[it.reading, it.translit].filter(Boolean).join(' · ')}</div>}
             {pt && <div className="mt-1">{o.pt}</div>}
-            {rels.map(x => <p key={x.t} className="mt-2 font-read" dir={byCode(code).rtl ? 'rtl' : 'ltr'} style={{ fontFamily: byCode(code).font }}>{x.t} {pt && <span className="text-sm text-muted">({x.r.a} {REL_PT[x.r.rel]} {x.r.b})</span>}</p>)}
+            {rels.map(x => <p key={x.t} className="mt-2 font-read" dir={byCode(code).rtl ? 'rtl' : 'ltr'} style={{ fontFamily: byCode(code).font }}>{x.t} {pt && <span className="text-sm text-muted">({ptOf(scene, x.r.a)} {REL_PT[x.r.rel]} {ptOf(scene, x.r.b)})</span>}</p>)}
             {canSpeak() && <button className="btn sm ghost mt-2" onClick={() => say([it.w, ...rels.map(x => x.t)].join('. '), code)}>▶ Ouvir de novo</button>}
           </motion.div>
         ) : <p className="text-muted text-sm">Toque num objeto da cena.</p>}
@@ -202,18 +203,21 @@ function Done({ ok, n, restart }: { ok: number; n: number; restart: () => void }
 function TapGame({ scene, pack, make, listenFirst }: { scene: Scene; pack: LangPack; make: (s: Scene, p: LangPack, seed: number) => Round[]; listenFirst?: boolean }) {
   const code = pack.lang, lang = byCode(code)
   const g = useRounds(() => make(scene, pack, Date.now() % 100000))
-  const [fb, setFb] = useState<null | { k: string; good: boolean }>(null)
+  const [fb, setFb] = useState<null | { k: string; good: boolean; reveal: boolean }>(null)
+  const [miss, setMiss] = useState(0)
   const [show, setShow] = useState(!listenFirst || !canSpeak())
   const r = g.r as Extract<Round, { kind: 'tap' }> | undefined
   useEffect(() => { if (r) say(r.say, code) }, [g.i, g.rounds]) // eslint-disable-line
   if (!r) return <Done ok={g.ok} n={g.rounds.length} restart={g.restart} />
+  // D-35: o certo só aparece depois da 2ª tentativa errada (ou de "Mostrar"); na 1ª, o app diz o nome do que foi tocado.
   function tap(k: string) {
     if (fb) return
-    const good = k === r!.a
-    setFb({ k, good }); countDrill(code)
-    setTimeout(() => { setFb(null); g.next(good) }, good ? 700 : 1700)
+    const good = k === r!.a, reveal = !good && miss >= 1
+    setFb({ k, good, reveal }); countDrill(code)
+    if (good || reveal) setTimeout(() => { setFb(null); setMiss(0); g.next(good && miss === 0) }, good ? 700 : 1800)
+    else { say(pack.items[k]?.w || '', code); setTimeout(() => { setFb(null); setMiss(1) }, 1200) }
   }
-  const marks: Record<string, Tone> = fb ? (fb.good ? { [fb.k]: 'ok' } : { [fb.k]: 'bad', [r.a]: 'ok' }) : {}
+  const marks: Record<string, Tone> = fb ? (fb.good ? { [fb.k]: 'ok' } : fb.reveal ? { [fb.k]: 'bad', [r.a]: 'ok' } : { [fb.k]: 'bad' }) : {}
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
       <SceneView scene={scene} marks={marks} onTap={tap} lang={code} labels={fb && !fb.good ? { [fb.k]: pack.items[fb.k]?.w } : undefined} />
@@ -223,9 +227,9 @@ function TapGame({ scene, pack, make, listenFirst }: { scene: Scene; pack: LangP
         <div className="flex flex-wrap gap-2 mt-3">
           {canSpeak() && <button className="btn sm" onClick={() => say(r.say, code)}>▶ Ouvir</button>}
           {listenFirst && canSpeak() && <button className="btn sm ghost" aria-pressed={show} onClick={() => setShow(x => !x)}>{show ? 'Só áudio' : 'Mostrar texto'}</button>}
-          <button className="btn sm ghost" onClick={() => g.next(false)}>Pular</button>
+          <button className="btn sm ghost" onClick={() => { setFb({ k: r.a, good: false, reveal: true }); setTimeout(() => { setFb(null); setMiss(0); g.next(false) }, 1800) }}>Mostrar</button>
         </div>
-        {fb && <p className={'mt-3 font-semibold ' + (fb.good ? 'text-ok' : 'text-red')}>{fb.good ? 'Isso.' : 'Não: o certo está marcado em verde.'}</p>}
+        {fb && <p className={'mt-3 font-semibold ' + (fb.good ? 'text-ok' : 'text-red')}>{fb.good ? 'Isso.' : fb.reveal ? 'O certo está marcado em verde.' : 'Esse não é. Tente de novo.'}</p>}
       </div>
     </div>
   )
@@ -235,12 +239,18 @@ const VERDICT: Record<Verdict, [string, string]> = { certo: ['Certo.', 'text-ok'
 function NameGame({ scene, pack }: { scene: Scene; pack: LangPack }) {
   const code = pack.lang, lang = byCode(code)
   const g = useRounds(() => nameRounds(scene, pack, Date.now() % 100000))
-  const [txt, setTxt] = useState(''), [v, setV] = useState<Verdict | null>(null)
+  const [txt, setTxt] = useState(''), [v, setV] = useState<Verdict | null>(null), [tries, setTries] = useState(0), [hint, setHint] = useState<Verdict | null>(null)
   const r = g.r
   if (!r) return <Done ok={g.ok} n={g.rounds.length} restart={g.restart} />
   const it = pack.items[r.a]
-  function check() { if (!txt.trim()) return; const x = checkName(txt, it, code); setV(x); countDrill(code); say(it.w, code) }
-  function next() { g.next(v === 'certo'); setTxt(''); setV(null) }
+  // D-35: 1ª tentativa errada → dica (veredito + primeira letra e tamanho); resposta só na 2ª ou com "Não sei".
+  function check() {
+    if (!txt.trim()) return
+    const x = checkName(txt, it, code); countDrill(code)
+    if (x === 'certo' || tries >= 1) { setV(x); say(it.w, code) } else { setHint(x); setTries(1) }
+  }
+  function next() { g.next(v === 'certo' && tries === 0); setTxt(''); setV(null); setTries(0); setHint(null) }
+  const bare = it.lemma, clue = [...bare][0] + ' ' + '_ '.repeat(Math.max(0, [...bare].length - 1)).trim()
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
       <SceneView scene={scene} marks={{ [r.a]: v ? (v === 'certo' ? 'ok' : 'bad') : 'focus' }} labels={v ? { [r.a]: it.w } : undefined} lang={code} />
@@ -252,6 +262,7 @@ function NameGame({ scene, pack }: { scene: Scene; pack: LangPack }) {
         <div className="flex flex-wrap gap-2 mt-3">
           {!v ? <><button className="btn y" onClick={check}>Conferir</button><Mic value={txt} onText={setTxt} /><button className="btn ghost" onClick={() => { setV('errado'); say(it.w, code) }}>Não sei</button></> : <button className="btn y" onClick={next}>Próximo</button>}
         </div>
+        {hint && !v && <p className="mt-3 text-red font-semibold">{VERDICT[hint][0]} Tente de novo. <span className="text-muted font-normal">Dica: <span dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }}>{clue}</span></span></p>}
         {v && <div className="mt-3"><p className={'font-semibold ' + VERDICT[v][1]}>{VERDICT[v][0]}</p><Word code={code} w={it.w} />{(it.reading || it.translit) && <div className="text-sm text-muted">{[it.reading, it.translit].filter(Boolean).join(' · ')}</div>}</div>}
       </div>
     </div>

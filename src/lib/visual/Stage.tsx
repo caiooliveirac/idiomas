@@ -46,7 +46,7 @@ export function SceneView({ scene, marks = {}, labels, onTap, hidden, dim, lang,
         ) })}
         {!hidden && labels && Object.entries(labels).map(([k, t]) => { const b = boxes[k]; if (!b || !t) return null
           const y = b.y > 34 ? b.y - 10 : b.y + b.h + 26, x = Math.min(scene.w - 60, Math.max(60, b.x + b.w / 2))
-          return <text key={k} x={x} y={y} textAnchor="middle" direction={L?.rtl ? 'rtl' : 'ltr'} pointerEvents="none" style={{ fontFamily: L?.font, fontSize: 22, fontWeight: 600, paintOrder: 'stroke', stroke: 'var(--bg)', strokeWidth: 6, fill: 'var(--ink)' }}>{t}</text>
+          return <text key={k} x={x} y={y} textAnchor="middle" direction={L?.rtl ? 'rtl' : 'ltr'} pointerEvents="none" style={{ fontFamily: L?.font, fontSize: 26, fontWeight: 600, paintOrder: 'stroke', stroke: '#fbfaf7', strokeWidth: 7, fill: '#1d1d1b' }}>{t}</text>
         })}
       </svg>
       {hidden && <div className="absolute inset-0 grid place-items-center text-muted text-sm">Cena escondida: descreva de memória.</div>}

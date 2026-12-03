@@ -222,3 +222,31 @@ export function mnemoPrompt(lang: string, word: string, pt: string) {
   return `Create a visual mnemonic for the ${L.pt} (${lang}) word "${word}" (meaning in Portuguese: "${pt}") for a Brazilian learner. Find a vivid keyword link (sound-alike in Portuguese, or a striking image of the meaning) and draw ONE simple flat picture of it with primitives on a 400×260 canvas: ["r",x,y,w,h,color,rx?], ["c",cx,cy,r,color], ["e",cx,cy,rx,ry,color], ["p","x,y x,y …",color], ["l",x1,y1,x2,y2,color,width?]; colors #hex. 8–30 primitives, all inside the canvas, no text.
 Return ONLY JSON {"caption":"one sentence in Portuguese explaining the link (keyword in CAPS)","shapes":[...]}`
 }
+
+// ---- W04 · Mineração 2.0 ----
+/** O Claude avalia palavras novas de uma mídia real: só interpreta (frequência, relevância, glosa); o código escolhe (D-02). */
+export function rateWordsPrompt(lang: string, level: Level, words: { w: string; s: string }[], topic = '') {
+  const L = byCode(lang)
+  return `You help ${LEARNER} decide which unknown ${L.pt} (${lang}) words from a real ${topic ? topic + ' ' : ''}video/podcast are worth learning first. Level in this language: ${level}.
+For each word (given with one sentence where it occurs) return ONLY JSON {"items":[{"w":"word exactly as given","lemma":"dictionary form"${nonLatin(L) ? ',"translit":"romanization"' : ''},"f":1-5,"rel":0-2,"skip":true|false,"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese translation in this context"}]}.
+f = general frequency in the language: 5 among the ~1000 most common words, 4 top ~3000, 3 top ~8000, 2 less common, 1 rare or niche.
+rel = relevance for this learner: 2 central to technology/AI programming or medicine, 1 useful in everyday life, 0 neither.
+skip = true for proper names, interjections, filler, transcription errors and foreign words that are not ${L.pt}.
+${words.map(i => `- ${i.w} | ${i.s}`).join('\n')}`
+}
+
+/** Frase minerada rica: lema, glosa e tradução da palavra e da frase inteira. */
+export function minePrompt(lang: string, level: Level, items: { w: string; s: string }[]) {
+  const L = byCode(lang)
+  return `For each ${L.pt} (${lang}) word in its sentence from a real video/podcast, return ONLY JSON {"items":[{"w":"word exactly as given","lemma":"dictionary form (nouns with article/gender where relevant)"${nonLatin(L) ? ',"translit":"romanization of the word"' : ''},"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese translation of the word in this context","tr":"natural Portuguese translation of the whole sentence"}]}.
+${items.map(i => `- ${i.w} | ${i.s}`).join('\n')}`
+}
+
+/** Sentence Explosion (W03): tudo o que a frase tem, de uma vez, em JSON validado por lib/lexicon/explode.ts. */
+export function explodePrompt(lang: string, level: Level, sentence: string, context = '') {
+  const L = byCode(lang)
+  return `You are a native ${L.pt} (code ${lang}) teacher helping ${LEARNER} (level ${level}) fully understand ONE sentence they tapped while reading or listening. All explanations in Brazilian Portuguese.
+Sentence: "${sentence}"${context ? `\nSurrounding context (for meaning only): "${context.slice(0, 600)}"` : ''}
+Return ONLY JSON {"natural":"natural Portuguese translation that fits this context","literal":"close word-by-word Portuguese rendering"${nonLatin(L) ? ',"translit":"romanization of the whole sentence"' : ''},"chunks":[{"t":"consecutive chunk of the sentence, in order, covering the whole sentence","role":"one of: ${ROLES.join(', ')}","gloss":"Portuguese meaning of the chunk","note":"very short grammar note in Portuguese, or empty"}],"words":[{"w":"each word exactly as written in the sentence (skip punctuation and numbers)","lemma":"dictionary form (nouns with article/gender where the language has it; verbs in infinitive/dictionary form)","pos":"part of speech in Portuguese","pt":"Portuguese meaning HERE, 1-4 words","register":"only if marked: coloquial, formal, técnico, médico, gíria, regional; else empty"}],"grammar":[{"name":"structure name in ${L.pt} and Portuguese","why":"1-2 sentences in Portuguese on how it works here"}],"nuance":"what a native speaker hears that a translation misses: tone, politeness, implication, register, cultural note; 1-3 sentences in Portuguese","collocations":[{"t":"fixed combination taken from this sentence, in ${L.pt}","pt":"Portuguese","lemma":"its key lemma"}],"mnemonic":{"for":"the hardest word or chunk for this learner","hook":"a vivid, concrete memory hook in Portuguese (keyword method, sound-alike, image or link to Portuguese/German/English/medicine)"}}
+Rules: max 2 grammar items, max 4 collocations (only real ones that occur in the sentence), "words" lists every word of the sentence once (max 30). Concatenating chunks[].t must reproduce the sentence.`
+}

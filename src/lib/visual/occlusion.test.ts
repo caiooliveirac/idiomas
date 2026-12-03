@@ -23,8 +23,15 @@ describe('estados das máscaras', () => {
 describe('salvar conjunto', () => {
   it('limpa riscos e numera grupos', () => {
     const s = cleanSet(set([{ ...m('a', 0), w: 0.001 }, m('b', 0, ' Tür '), m('c', 2)]))
-    expect(s.masks.map(x => [x.id, x.g, x.label])).toEqual([['b', 1, 'Tür'], ['c', 2, 'c']])
+    expect(s.masks.map(x => [x.id, x.g, x.label])).toEqual([['b', 3, 'Tür'], ['c', 2, 'c']])
     expect(s.title).toBe('Mapa')
+  })
+  it('grupo apagado não é reaproveitado (o card antigo não herda outra resposta)', () => {
+    const a = cleanSet(set([m('a', 0), m('b', 0), m('c', 0)]))
+    expect(a.maxG).toBe(3)
+    const b = cleanSet({ ...a, masks: [...a.masks.filter(x => x.g !== 2), m('d', 0, 'nova')] })
+    expect(b.masks.map(x => x.g)).toEqual([1, 3, 4])
+    expect(planCards(b.masks, [{ id: 'c1', g: 1 }, { id: 'c2', g: 2 }, { id: 'c3', g: 3 }])).toEqual({ keep: [{ g: 1, id: 'c1' }, { g: 3, id: 'c3' }], create: [4], remove: ['c2'] })
   })
   it('valida resposta e imagem', () => {
     expect(validateSet(set([m('a', 1, ' ')]))).toContain('máscara 1 sem resposta')

@@ -16,8 +16,8 @@ export const groupAnswer = (masks: Mask[], g: number) => [...new Set(masks.filte
 
 /** Limpa um conjunto antes de gravar: descarta riscos minúsculos, preenche grupos, corta rótulos. */
 export function cleanSet(set: OcclSet): OcclSet {
-  const masks = assignGroups(set.masks.filter(bigEnough).map(m => ({ ...m, label: m.label.trim().slice(0, 80) })))
-  return { ...set, masks, title: set.title.trim().slice(0, 80) || 'Imagem' }
+  const masks = assignGroups(set.masks.filter(bigEnough).map(m => ({ ...m, label: m.label.trim().slice(0, 80) })), set.maxG ?? 0)
+  return { ...set, masks, maxG: Math.max(set.maxG ?? 0, ...masks.map(m => m.g)), title: set.title.trim().slice(0, 80) || 'Imagem' }
 }
 export function validateSet(set: OcclSet): string[] {
   const e: string[] = []

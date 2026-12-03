@@ -37,7 +37,9 @@ export interface Box { x: number; y: number; w: number; h: number }
 
 export interface Mask { id: string; shape: 'rect' | 'ellipse'; x: number; y: number; w: number; h: number; label: string; g: number }
 export type OcclMode = 'ao' | 'oa' // ao: esconder todas, adivinhar uma · oa: esconder uma, adivinhar uma (nomes do image-occlusion-enhanced)
-export interface OcclSet { id: string; title: string; img: string; iw: number; ih: number; masks: Mask[]; mode: OcclMode; created: number; updated: number; scene?: string }
+export interface OcclSet { id: string; title: string; img: string; iw: number; ih: number; masks: Mask[]; mode: OcclMode; created: number; updated: number; scene?: string
+  /** maior grupo que já existiu: grupos apagados não são reaproveitados */
+  maxG?: number }
 
 /** Referência visual guardada no card do FSRS (campo opcional `vis`). */
 export type VisRef = { k: 'scene'; s: string; o: string } | { k: 'occl'; s: string; g: number }
