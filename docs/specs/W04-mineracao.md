@@ -18,6 +18,7 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - Recorte de áudio da mídia local (Web Audio + MediaRecorder Opus 24 kbps, como asbplayer/mpvacious), em fila e em silêncio, guardado em `l-<lang>/clips/<id>`; "▶ Áudio original" no verso do card.
 - Importar EPUB sem dependência (ZIP lido à mão + `DecompressionStream('deflate-raw')`), capítulo a capítulo com cobertura por capítulo; DRM recusado com mensagem.
 - Tema da mídia (Tecnologia e IA, Medicina, Outro), link e licença no início da sessão; prioridade de conteúdo do Caio entra na relevância.
+- Adendo do Meta (PR #23): 1 card = 1 palavra nova (o card é da `target` de maior valor; frases com 3+ novas nunca entram); frase real antes de inventada (toda frase do Estúdio é de mídia real; o gerador de cards do Claude fica no W05/W02); critério "2000 palavras → 20 frases i+1, 0 com 3+" testado; áudio por frase (clipe original com mídia local, senão a voz do app no ▶ Ouvir); bases extras subs2srs, LingQ, HSK Nest. Clipes identificados por SHA-256 (D-36).
 
 **Não entra**
 - OCR de jogos e captura de tela (GameSentenceMiner): fora do Artifact (D-01). Registrado em FINDINGS.
@@ -30,7 +31,7 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 | Caminho | Conteúdo |
 |---|---|
 | `l-<lang>/cards/<id>` | card FSRS com `ctx?: MineCtx` (ver `src/lib/mining/types.ts`) |
-| `l-<lang>/clips/<clipId>` | `{ data: dataURL Opus, mime, bytes, t }`, até 180 KB (≈ 15 s a 24 kbps ocupa ~45 KB) |
+| `l-<lang>/clips/<clipId>` (`h` + 24 hex do SHA-256 do áudio) | `{ data: dataURL Opus, mime, bytes, t }`, até 180 KB (≈ 15 s a 24 kbps ocupa ~45 KB) |
 | `l-<lang>/meta/studio` | sessão com `topic`, `url`, `lic`, `rate` (avaliações), `pre` (pré-ensino visto) |
 | `l-<lang>` (perfil) | `mineCap` |
 
@@ -39,7 +40,9 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - `selectSentences(d, sents, lang, { cap, minedToday, mined, errs, ratings, allowTwo }) → Candidate[]` com `i, s, targets, target, learning, len, score, diff, why`.
 - `preteach(d, sents, lang, { max=10, min=5, target=.98, ratings }) → { words: {k,w,n,first,v}[], total, covNow, covAfter }`.
 - `buildCtx(cues, i, base) → MineCtx` sem campos `undefined`; `around`, `ctxLine`, `clipWindow`.
-- `recordClip(url, a, b) → Blob|null`; `saveClip(code, id, blob)`, `playClip(code, id)`, `dropClip`.
+- `recordClip(url, a, b) → Blob|null`; `saveClip(code, blob) → id|null` (id = `clipId(blob)`, SHA-256), `playClip(code, id)`, `dropClip`.
+- `selectSentences` também recebe `times` (pula fala < 0,6 s ou > 15 s) e ignora linhas repetidas.
+- ReviewLog intocado (D-32): `ctx` mora no card, não no log.
 - `parseEpub(buf) → { title, author?, chapters: { title, paras[] }[] }`; erros `not_zip`, `bad_zip`, `drm`, `no_opf`.
 - Combinação com W02: `ctx` é opcional e ignorado pelo agendador; nada muda em `schedule()`.
 
@@ -53,7 +56,8 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 
 - [x] Uma sessão real do Estúdio produz cards com contexto e fonte (Playwright: `ctx` com prev/next, a/b, src, url, topic, why, clip).
 - [x] Pré-ensino visível antes do play (painel "Antes de dar play" acima do player; some ao tocar "Pronto, dar play").
-- [x] Testes do seletor (23 testes do W04 no `npm run check`).
+- [x] Testes do seletor (28 testes do W04 no `npm run check`, 169 no total).
+- [x] Adendo do Meta: texto de 2000 palavras → 20 frases i+1 com 1 palavra nova cada e 0 com 3+ (teste "adendo do Meta").
 - [x] Funciona com legenda ja e de (e ar): capturas em de/ja/ar com candidatos e pré-ensino.
 - [x] Recorte de áudio com mídia local, sem FFmpeg.
 - [x] EPUB importado sem dependência nova.
@@ -67,7 +71,8 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - [x] Fatia 1: seletor, pré-ensino, ctx, clipe, EPUB, integração no Estúdio e no verso do card
 - [x] Ciclo 1 de crítica e refino (abaixo)
 - [ ] PR da fatia 1 mergeado e Artifact publicado
-- [ ] Ciclo 2 de crítica e refino
+- [x] Ciclo 2 de crítica e refino (abaixo)
+- [x] Adendo do Meta aplicado (regra 1 card = 1 nova, critério de 2000 palavras, SHA-256 dos clipes, seção Handoff)
 - [ ] Fatia 2: PDF (ou rejeição com motivo em DECISIONS), evento `mine` quando o `events.ts` do W01 existir
 - [ ] Teste em uso real com o Caio (podcast de IA em alemão)
 
@@ -77,6 +82,11 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 1. Frases com 2 palavras novas marcavam as duas como "vistas" e só mineravam a primeira, sumindo com a segunda da fila. O `card_score` do AnkiMorphs trata cada morfema desconhecido como alvo próprio. Refino: `Candidate.target` (a de maior valor) vira o card e só ela entra na deduplicação; a outra continua elegível em outra frase. Teste "frase com 2 novas…".
 2. Nomes próprios (Maria, Rafael) contavam como palavra nova e geravam i+1 falsos. O AnkiMorphs ignora nomes pelo POS do spaCy; sem spaCy (D-01), heurística: maiúscula fora do início da frase em línguas que não capitalizam substantivos; o alemão fica de fora. O Claude pode marcar `skip`. Teste "nomes próprios…".
 3. O botão "Minerar frase" (escolha manual) não levava motivo. Refino: herda o motivo do seletor ou "escolhida por você".
+
+**Ciclo 2 (contra subs2srs, adendo do Meta e D-36).**
+1. O subs2srs (`WorkerSubs.cs`) descarta linhas duplicadas (`ExcludeDuplicateLinesEnabled`) e falas mais curtas ou mais longas que um limite (`ExcludeShorterThanTime`/`ExcludeLongerThanTime`). Aqui, refrões de música e legendas duplicadas viravam candidatos repetidos, e falas de 30 s geravam clipes cortados no teto de 15 s. Refino: `selectSentences` ignora repetidas e recebe `times`. Testes "refino do ciclo 2".
+2. O id do clipe era aleatório; D-36 pede mídia por hash. Refino: `clipId()` = SHA-256 do áudio; o mesmo trecho minerado duas vezes ocupa um documento só. Teste `clipId`.
+3. Verificado o critério do Meta com corpus sintético de 2000+ palavras (20 i+1, 20 com 2 novas, 20 com 3 novas): com limite 20 saem as 20 i+1; nenhuma com 3+ aparece em nenhuma configuração.
 
 ## Limites conhecidos
 
@@ -91,3 +101,35 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 ## Próxima ação
 
 Abrir o PR da fatia 1, mergear, publicar o Artifact com db, user, sample, tts, dictation e mcp host:claude_browser; depois fazer o ciclo 2 e a fatia 2.
+
+## Handoff (D-31)
+
+**Arquivos.** Novos: `src/lib/mining/{types,select,preteach,context,clip,epub}.ts`, `select.test.ts`, `epub.test.ts`, `src/views/MinedCtx.tsx`, esta spec. Alterados: `src/views/Studio.tsx`; aditivo em `fsrs.ts`, `state.tsx`, `prompts.ts`, `Cards.tsx`, `FINDINGS.md`, `docs/program-state.json`.
+
+**Testes.** `npm run check` → `Test Files 13 passed`, `Tests 169 passed` (28 do W04). `npm run build` → `dist/artifact.html 657 KB`. Playwright (`vite preview`, modo local): de/ja/ar com candidatos e pré-ensino; card minerado com `ctx` completo e clipe `l-de/clips/h77e68f…` (~10 KB por 3 s).
+
+**Marcas.**
+- [INSPIRADO EM: asbplayer, https://github.com/asbplayer/asbplayer, MIT] contexto por raio e gravação silenciosa do clipe.
+- [INSPIRADO EM: AnkiMorphs, https://github.com/mortii/anki-morphs, MPL-2.0] pontuação com desconhecidas dominando, alvo de comprimento e reforço.
+- [INSPIRADO EM: anki_miner, https://github.com/0xzerolight/anki_miner, licença no repositório] seleção gulosa por cobertura e fluxo do EPUB.
+- [INSPIRADO EM: mpvacious, https://github.com/Ajatt-Tools/mpvacious, GPL-3.0] Opus 24 kbps e linha "Título · tempo" (só a ideia, nenhum código copiado).
+- [INSPIRADO EM: subs2srs (Ajatt-Tools), https://github.com/Ajatt-Tools/subs2srs, GPL-3.0] filtros de duplicata e duração (só a ideia).
+- [IDEIA ORIGINAL] motivo da escolha visível no candidato e no verso do card; trade-off: mais texto na tela, mas o Caio entende por que aquela frase e pode discordar.
+- [IDEIA ORIGINAL] pré-ensino com "Aprender / Já sei" que alimenta o mapa antes do play; trade-off: um passo a mais antes de assistir (some com "Pronto, dar play").
+- [MELHORIA] i+1 do PR #10 listava frases na ordem do texto; agora a ordem tem critério e limite (evidência: testes de ordenação e de limite).
+
+**O que não foi feito.** PDF de texto; evento `mine`/`encounter` no log (o `events.ts` do W01 ainda não está no main); captura de quadro do vídeo; corte por VAD; edição da frase antes de minerar (juntar com a vizinha).
+
+**5 formas de falhar.**
+1. Navegador sem `MediaRecorder` Opus ou sem `createMediaElementSource` (Safari antigo): o card fica sem clipe, em silêncio. Mitigação: `canClip()` e remoção do id quando falha.
+2. O banco do Artifact enche com clipes: `put` avisa "Banco cheio"; mitigação futura é migrar o clipe para a capacidade `assets`.
+3. Legenda automática sem pontuação junta frases longas demais e o seletor as pune por comprimento, deixando poucas candidatas. Mitigação: `mergeSentences` corta em 220 caracteres e 1,6 s de pausa; o Claude pode reavaliar.
+4. Mapa de palavras pequeno (< 300) faz quase tudo parecer novo: poucas i+1 e pré-ensino com palavras triviais. Mitigação: "Já sei" no pré-ensino e o aviso "Seu mapa ainda é pequeno".
+5. Avaliação do Claude errada (frequência ou skip): só muda a ordem, nunca cria card sozinha (D-02); o Caio vê o motivo.
+
+**3 pontos fracos e mitigação.**
+1. Sem lematização, flexões contam como palavras diferentes (ar com clíticos, de com declinação). Mitigação: W03 entrega o léxico por lema; `statusOf` é o único ponto a trocar.
+2. Gravar clipe exige tocar o trecho em tempo real. Mitigação: fila em segundo plano; no futuro, decodificar só o trecho com `decodeAudioData` em arquivos MP3.
+3. Frequência geral vem do Claude, não de lista medida. Mitigação: W10 fornece listas de frequência e `wordValue` aceita trocar a fonte.
+
+**Próximo passo exato.** Mergear o PR #25, publicar o Artifact (redeploy mantendo as capacidades guardadas) e abrir a fatia 2: avaliar `pdfjs-dist` no HTML único (medir KB) e decidir PDF; emitir `mine` quando o `events.ts` do W01 mergear.

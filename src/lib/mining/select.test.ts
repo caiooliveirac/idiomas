@@ -150,3 +150,43 @@ describe('refino do ciclo 1', () => {
     expect(two).toBeUndefined()
   })
 })
+
+describe('adendo do Meta: texto de 2000 palavras', () => {
+  // 120 palavras conhecidas; 20 frases com exatamente 1 nova, 20 com 2 e 20 com 3+; o resto só conhecidas
+  const known = Array.from({ length: 120 }, (_, k) => 'w' + 'abcdefghijklmnopqrstuvwxyz'[k % 26] + 'k'.repeat(1 + Math.floor(k / 26)))
+  const kw = (k: number) => known[k % known.length]
+  const sent = (k: number, extra: string[]) => {
+    const ws = Array.from({ length: 8 - extra.length }, (_, j) => kw(k * 7 + j))
+    ws.splice(3, 0, ...extra)
+    return ws.join(' ') + '.'
+  }
+  const sents: string[] = []
+  let k = 0
+  for (let n = 0; n < 20; n++) sents.push(sent(k++, ['einsneu' + 'xyzq'[n % 4] + 'z'.repeat(n)]))
+  for (let n = 0; n < 20; n++) sents.push(sent(k++, ['zweia' + 'z'.repeat(n), 'zweib' + 'z'.repeat(n)]))
+  for (let n = 0; n < 20; n++) sents.push(sent(k++, ['dreia' + 'z'.repeat(n), 'dreib' + 'z'.repeat(n), 'dreic' + 'z'.repeat(n)]))
+  while (sents.join(' ').split(/\s+/).length < 2000) sents.push(sent(k++, []))
+  const d = lexy(known)
+  it('o corpus tem pelo menos 2000 palavras', () => expect(sents.join(' ').split(/\s+/).length).toBeGreaterThanOrEqual(2000))
+  it('limite de 20 → 20 frases i+1 com 1 palavra nova cada e 0 com 3+', () => {
+    const out = selectSentences(d, sents, 'de', { cap: 20 })
+    expect(out).toHaveLength(20)
+    expect(out.every(c => c.targets.length === 1)).toBe(true)
+    const all = selectSentences(d, sents, 'de')
+    expect(all.some(c => c.targets.length >= 3)).toBe(false)
+  })
+})
+
+describe('refino do ciclo 2 (subs2srs)', () => {
+  const d = lexy(['wir', 'sind', 'hier', 'und', 'heute', 'alle'])
+  it('linha repetida conta uma vez só', () => {
+    const out = selectSentences(d, ['Wir sind heute alle hier, Freunde.', 'Wir sind heute alle hier, Freunde.'], 'de')
+    expect(out).toHaveLength(1)
+    expect(out[0].i).toBe(0)
+  })
+  it('fala curta ou longa demais sai', () => {
+    const s = ['Wir sind heute alle hier, Freunde.', 'Heute sind wir alle hier, Leute.', 'Hier sind wir heute alle, Kollegen.']
+    const out = selectSentences(d, s, 'de', { times: [{ a: 0, b: 0.3 }, { a: 1, b: 30 }, { a: 40, b: 43 }] })
+    expect(out.map(c => c.i)).toEqual([2])
+  })
+})

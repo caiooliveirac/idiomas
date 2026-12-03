@@ -44,6 +44,8 @@ export interface SelectOpts {
   ratings?: Ratings
   /** aceita frases com 2 palavras novas quando faltam i+1 (padrão: sim) */
   allowTwo?: boolean
+  /** tempos das falas (segundos; -1 sem tempo). Como o subs2srs, sai fala curta (< 0,6 s) ou longa (> 15 s) demais */
+  times?: { a: number; b: number }[]
 }
 
 const LEN_LO = 5, LEN_HI = 14
@@ -83,8 +85,15 @@ export function selectSentences(d: Lexy, sents: string[], lang: string, o: Selec
   const status = new Map<string, WStat>()
   const st = (w: string) => { const k = norm(w); if (!status.has(k)) status.set(k, statusOf(d, w)); return status.get(k)! }
   const cands: Candidate[] = []
+  const dup = new Set<string>()
   sents.forEach((s, i) => {
     if (mined.has(i)) return
+    // linhas repetidas (refrão, legenda duplicada) só contam uma vez, como ExcludeDuplicateLines do subs2srs
+    const key = norm(s.replace(/\s+/g, ''))
+    if (dup.has(key)) return
+    dup.add(key)
+    const tm = o.times?.[i]
+    if (tm && tm.a >= 0 && tm.b > tm.a && (tm.b - tm.a < 0.6 || tm.b - tm.a > 15)) return
     const words = tokenize(s, lang).filter(t => t.word)
     const len = words.length
     if (len < 3) return

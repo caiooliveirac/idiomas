@@ -71,3 +71,11 @@ describe('clipMime', () => {
     expect(clipMime(() => false)).toBe(null)
   })
 })
+
+describe('clipId', () => {
+  it('SHA-256 do conteúdo: igual para o mesmo áudio, diferente para outro', async () => {
+    const { clipId } = await import('./clip')
+    const a = await clipId(new Blob([new Uint8Array([1, 2, 3])])), b = await clipId(new Blob([new Uint8Array([1, 2, 3])])), c = await clipId(new Blob([new Uint8Array([3])]))
+    expect(a).toBe(b); expect(a).not.toBe(c); expect(a).toMatch(/^h[0-9a-f]{24}$/)
+  })
+})

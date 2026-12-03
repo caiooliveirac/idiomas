@@ -76,8 +76,9 @@ function clipAll(code: string, url: string, cards: ReturnType<typeof L>['cards']
   cards.forEach(c => {
     clipChain = clipChain.then(async () => {
       const x = c.ctx!, blob = typeof x.a === 'number' && typeof x.b === 'number' ? await recordClip(url, x.a, x.b) : null
-      const ok = blob ? await saveClip(code, x.clip!, blob) : null
-      if (!ok) { delete x.clip; saveCard(c, code) }
+      const id = blob ? await saveClip(code, blob) : null
+      if (id) x.clip = id; else delete x.clip
+      saveCard(c, code)
     })
   })
   clipChain = clipChain.then(() => { if (cards.some(c => c.ctx?.clip)) toast('Áudio original guardado nos cards.') })
@@ -261,7 +262,7 @@ function Session({ s }: { s: StudioSess }) {
   const errs = useMemo(() => errorWords(d.prof.gapEx, code), [d.prof.gapEx.length, code])
   const [rv, setRv] = useState(0) // muda quando chegam avaliações do Claude
   const today0 = minedToday(d.cards)
-  const ones: Candidate[] = useMemo(() => selectSentences(d, sents, code, { cap: capOf(code), minedToday: today0, mined: s.mined, errs, ratings: s.rate }), [allText, d.lex.size, d.cards.length, s.mined.length, rv, today0, d.prof.mineCap])
+  const ones: Candidate[] = useMemo(() => selectSentences(d, sents, code, { cap: capOf(code), minedToday: today0, mined: s.mined, errs, ratings: s.rate, times: s.cues }), [allText, d.lex.size, d.cards.length, s.mined.length, rv, today0, d.prof.mineCap])
   const pre = useMemo(() => preteach(d, sents, code, { ratings: s.rate }), [allText, d.lex.size, d.cards.length, rv])
   async function rateWords() {
     const base = selectSentences(d, sents, code, { mined: s.mined, errs }).slice(0, 30)

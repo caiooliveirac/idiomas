@@ -48,11 +48,18 @@ export async function recordClip(url: string, a: number, b: number): Promise<Blo
 
 const blobToData = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b) })
 
+/** Id do clipe pelo conteúdo (SHA-256, D-36): o mesmo trecho gravado duas vezes vira um documento só. */
+export async function clipId(blob: Blob) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))
+  return 'h' + [...h.slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
 const clipPath = (code: string, id: string) => `l-${code}/clips/${id}`
 
 /** Guarda o clipe no banco do idioma. Devolve o id, ou null se ficou grande demais. */
-export async function saveClip(code: string, id: string, blob: Blob) {
+export async function saveClip(code: string, blob: Blob) {
   if (blob.size > MAX_BYTES) return null
+  const id = await clipId(blob)
   put(clipPath(code, id), { data: await blobToData(blob), mime: blob.type, bytes: blob.size, t: Date.now() })
   return id
 }
