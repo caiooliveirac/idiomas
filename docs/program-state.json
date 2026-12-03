@@ -69,11 +69,11 @@
       "title": "Motor de cenários e missões",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W06.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W06-cenarios.md",
+      "branch": "claude/project-thread-13cyzf",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "fatia 2: prompts, aba Missões, retomada e migração da conversa com papel"
     },
     {
       "id": "W07",
