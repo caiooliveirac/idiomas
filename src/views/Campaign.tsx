@@ -17,6 +17,7 @@ import { tracks, galaxy, type Best } from '../lib/game/tracks'
 import { totalH } from '../lib/input'
 import { THEMES } from '../lib/prompts'
 import { HeroAndQuests, TerritoryMap, Trophies, LeechBoss } from './CampaignDepth'
+import { RpgWeek } from './CampaignRpg'
 
 const WD = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 const fmt = (n: number) => (Math.round(n) === n ? String(n) : n.toFixed(1).replace('.', ','))
@@ -96,6 +97,8 @@ export default function Campaign() {
         <Boss code={code} />
         {evs && <div className="mt-5"><LeechBoss code={code} evs={evs} /></div>}
       </section>
+
+      {evs && led && <RpgWeek code={code} evs={evs} weekByTrack={weekByTrack} byDay={led.byDay} />}
 
       {evs && <Territories code={code} evs={evs} />}
 
