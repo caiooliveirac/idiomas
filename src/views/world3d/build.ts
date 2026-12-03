@@ -28,6 +28,19 @@ function embedded(id: string): ArrayBuffer | null {
   return out.buffer
 }
 
+const MIME: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', hdr: 'application/octet-stream', glb: 'model/gltf-binary' }
+const blobs = new Map<string, string>()
+/** URL de um arquivo do kit: no Artifact, um blob do base64 embutido; no site, /world/…. */
+export function kitAsset(id: string, base = ''): string | null {
+  const known = blobs.get(id)
+  if (known) return known
+  const buf = embedded(id), u = kitUrl(id, base)
+  if (!buf || !u) return u
+  const url = URL.createObjectURL(new Blob([buf], { type: MIME[u.split('.').pop() || ''] || 'application/octet-stream' }))
+  blobs.set(id, url)
+  return url
+}
+
 export function loadKit(id: string, base = ''): Promise<GLTF | null> {
   if (!cache.has(id)) {
     const buf = embedded(id), u = kitUrl(id, base)
@@ -41,6 +54,46 @@ const std = (color: string, extra: Partial<THREE.MeshStandardMaterialParameters>
 function shadowAll(o: THREE.Object3D, cast = true, receive = true) {
   o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = cast; m.receiveShadow = receive } })
 }
+
+// ---------------------------------------------------------------- texturas PBR (Poly Haven, CC0)
+
+export type PbrName = 'cobble' | 'roof' | 'brick' | 'grass' | 'plaster'
+type PbrSet = { c?: THREE.Texture; n?: THREE.Texture; r?: THREE.Texture }
+const PBR: Partial<Record<PbrName, PbrSet>> = {}
+const texLoader = new THREE.TextureLoader()
+
+/** Baixa as texturas uma vez antes de montar a cena; o que faltar fica com a textura de canvas. */
+export async function preloadPbr(base = '') {
+  const one = (id: string, color: boolean) => {
+    const u = kitAsset(id, base)
+    if (!u) return Promise.resolve(undefined)
+    return texLoader.loadAsync(u).then(t => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8
+      t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace
+      return t
+    }).catch(() => undefined)
+  }
+  const names: PbrName[] = ['cobble', 'roof', 'brick', 'grass', 'plaster']
+  await Promise.all(names.map(async n => {
+    const [c, nn, r] = await Promise.all([n === 'plaster' ? undefined : one(`tex-${n}-c`, true), one(`tex-${n}-n`, false), one(`tex-${n}-r`, false)])
+    PBR[n] = { c, n: nn, r }
+  }))
+  return Object.values(PBR).some(x => x?.n)
+}
+
+/** Imagem da cor (para desenhar no canvas da fachada). */
+export const pbrImage = (n: PbrName) => (PBR[n]?.c?.image as CanvasImageSource | undefined) || null
+
+/** Material com as texturas de um conjunto, repetidas rx × ry vezes; off alinha o mapa de relevo com o canvas. */
+export function pbrMat(n: PbrName, rx: number, ry: number, extra: Partial<THREE.MeshStandardMaterialParameters> = {}, off: [number, number] = [0, 0], useColor = true) {
+  const set = PBR[n], rep = (t?: THREE.Texture) => { if (!t) return undefined; const c = t.clone(); c.repeat.set(rx, ry); c.offset.set(...off); return c }
+  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, ...extra })
+  if (useColor && set?.c) m.map = rep(set.c)
+  if (set?.n) { m.normalMap = rep(set.n); m.normalScale = new THREE.Vector2(1, 1) }
+  if (set?.r) { const r = rep(set.r)!; m.roughnessMap = r; m.aoMap = r; m.aoMapIntensity = 0.8 }
+  return m
+}
+export const hasPbr = (n: PbrName) => !!PBR[n]?.n
 
 /** Escala um modelo para a altura pedida e apoia no chão. */
 function box(o: THREE.Object3D) {
@@ -71,7 +124,7 @@ export function signMesh(s: Sign, height = 0.9) {
 export function label(text: string, h = 0.42, bg?: string, fg?: string) {
   const { t, aspect } = labelTex(text, bg, fg)
   // tamanho fixo na tela: perto da câmera a etiqueta não cobre a cena
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false }))
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false, toneMapped: false, fog: false }))
   sp.scale.set(h * aspect * 0.11, h * 0.11, 1)
   sp.renderOrder = 10
   return sp
@@ -85,7 +138,8 @@ const FACE_ROT = [0, Math.PI / 2, Math.PI, -Math.PI / 2]
 function gable(w: number, d: number, rise: number, color: string, gableColor: string) {
   const g = new THREE.Group(), ov = 0.35, hw = w / 2 + ov, hd = d / 2 + ov
   const slope = Math.hypot(hd, rise)
-  const mat = std('#ffffff', { map: tiles(color) })
+  const tint = new THREE.Color('#ffffff').lerp(new THREE.Color(color), 0.45)
+  const mat = hasPbr('roof') ? pbrMat('roof', hw, slope / 1.6, { color: tint }) : std('#ffffff', { map: tiles(color) })
   for (const s of [-1, 1]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.16, slope), mat)
     p.position.set(0, rise / 2, s * hd / 2)
@@ -109,7 +163,19 @@ export function building(b: Building, accent: string, seed: number) {
   const fh = b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
   const H = b.floors * fh
   const plaster = b.plaster || '#ece4d4'
-  const mk = (w: number, front: boolean, i: number) => std('#ffffff', { map: facade(b.style, w, H, b.floors, plaster, front, seed * 4 + i) })
+  const T = 1.1 // metros por ladrilho da textura de tijolo
+  const mk = (w: number, front: boolean, i: number) => {
+    const map = facade(b.style, w, H, b.floors, plaster, front, seed * 4 + i, b.style === 'brick' ? pbrImage('brick') : null, T)
+    const rough = map.userData.rough as THREE.Texture
+    // relevo: tijolo alinhado com o desenho do canvas; reboco nas casas
+    if (b.style === 'brick' && hasPbr('brick')) {
+      const m = pbrMat('brick', w / T, H / T, { roughness: 1 }, [0, (1 - (H / T) % 1) % 1], false); m.map = map; m.roughnessMap = rough; return m
+    }
+    if (b.style !== 'glass' && hasPbr('plaster')) {
+      const m = pbrMat('plaster', w / 2.4, H / 2.4, { roughness: 1 }, [0, 0], false); m.map = map; m.roughnessMap = rough; m.normalScale.set(0.7, 0.7); m.aoMap = null; return m
+    }
+    return std('#ffffff', { map, roughness: 1, roughnessMap: rough, ...(b.style === 'glass' ? { metalness: 0.4 } : {}) })
+  }
   // faces do BoxGeometry: +x, -x, +y, -y, +z (frente), -z
   const top = std(b.style === 'glass' ? '#2b3a46' : b.style === 'klinik' ? '#d9dcdb' : '#6b6259')
   const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, H, b.d), [mk(b.d, false, 1), mk(b.d, false, 2), top, top, mk(b.w, true, 0), mk(b.w, false, 3)])
@@ -223,6 +289,8 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 2.2, 12), std('#b5ad9f')); col.position.y = 1.1; g.add(col)
         shadowAll(g); return g
       }, base)
+      // arenito, como os Marktbrunnen (o kit vem azul-claro)
+      o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh) for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) { mt.map = null; mt.color?.set('#cbb592'); mt.roughness = 0.9 } })
       // água e coluna com figura, para o brunnen ter cara de praça alemã
       const water = new THREE.Mesh(new THREE.CircleGeometry(1.75 * s / 4.2, 24), std('#5d8fb0', { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 }))
       water.rotation.x = -Math.PI / 2; water.position.y = 0.42 * s / 4.2
@@ -319,12 +387,18 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
 
 // ---------------------------------------------------------------- bonecos
 
-const MODEL: Record<Look['model'], { id: string; h: number }> = { adventurer: { id: 'adventurer', h: 1.8 }, hooded: { id: 'hooded-adventurer', h: 1.75 }, worker: { id: 'worker', h: 1.78 } }
+const MODEL: Record<Look['model'], { id: string; h: number }> = {
+  adventurer: { id: 'adventurer', h: 1.8 }, hooded: { id: 'hooded-adventurer', h: 1.75 }, worker: { id: 'worker', h: 1.78 },
+  // humanos realistas do Quaternius (Animated Men/Women)
+  man: { id: 'man', h: 1.8 }, suit: { id: 'suit', h: 1.82 }, shirt: { id: 'shirt', h: 1.8 },
+  woman: { id: 'woman', h: 1.7 }, dress: { id: 'dress', h: 1.68 }, alt: { id: 'alt', h: 1.7 },
+}
 
 /** Ações por nome de clipe (Quaternius usa "CharacterArmature|Run", o worker usa "HumanArmature|Man_Run"). */
 const CLIP: Record<string, string[]> = {
-  idle: ['Idle', 'Man_Idle', 'Idle_Neutral'], walk: ['Walk', 'Man_Walk'], run: ['Run', 'Man_Run'], roll: ['Roll', 'Man_RunningJump', 'Man_Jump'],
-  wave: ['Wave', 'Man_Clapping'], interact: ['Interact', 'Man_Standing', 'Wave'], cheer: ['Man_Clapping', 'Wave'],
+  idle: ['Idle', 'Man_Idle', 'Female_Idle', 'Idle_Neutral'], walk: ['Walk', 'Man_Walk', 'Female_Walk'], run: ['Run', 'Man_Run', 'Female_Run'],
+  roll: ['Roll', 'Man_Roll', 'Female_Roll', 'Man_RunningJump', 'Man_Jump'],
+  wave: ['Wave', 'Man_Clapping', 'Female_Clapping'], interact: ['Interact', 'Man_Standing', 'Female_Standing', 'Wave'], cheer: ['Man_Clapping', 'Female_Clapping', 'Wave'],
 }
 
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
@@ -353,7 +427,8 @@ export async function person(look: Look, base: string): Promise<Rig> {
       if (!c) return mt
       const n = (mt as THREE.MeshStandardMaterial).clone(); n.color = new THREE.Color(c); return n
     }
-    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(recolor) : recolor(mesh.material)
+    const fixMetal = (mt: THREE.Material) => { const sm = mt as THREE.MeshStandardMaterial; if (sm.isMeshStandardMaterial) { sm.metalness = 0; sm.roughness = Math.max(0.55, sm.roughness) } return mt }
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(x => fixMetal(recolor(x))) : fixMetal(recolor(mesh.material))
   })
   const wrap = fit(root, m.h * (look.scale || 1))
   const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}

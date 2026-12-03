@@ -43,9 +43,13 @@ export type Facade = 'fachwerk' | 'klinik' | 'glass' | 'brick' | 'funk' | 'plain
  * Fachada de w × h metros. front = lado da porta. Enxaimel: vigas escuras nos andares, montantes, cruzes de Santo André
  * entre as janelas, térreo em pedra.
  */
-export function facade(style: Facade, w: number, h: number, floors: number, plaster: string, front: boolean, seed = 1) {
+export function facade(style: Facade, w: number, h: number, floors: number, plaster: string, front: boolean, seed = 1, brickImg: CanvasImageSource | null = null, brickM = 1.1) {
   const [c, g] = canvas(w * PX, h * PX), W = c.width, H = c.height, fh = H / floors, r = rnd(seed * 31 + 5)
+  // mapa de rugosidade do mesmo tamanho: parede fosca (branco), vidro liso (escuro) que reflete o céu
+  const [rc, rg] = canvas(w * PX / 2, h * PX / 2)
+  rg.fillStyle = '#ffffff'; rg.fillRect(0, 0, rc.width, rc.height)
   const win = (x: number, y: number, ww: number, wh: number, frame = '#3b2a1d', glass = '#5b7a93') => {
+    rg.fillStyle = '#1a1a1a'; rg.fillRect(x / 2, y / 2, ww / 2, wh / 2)
     g.fillStyle = frame; g.fillRect(x - 3, y - 3, ww + 6, wh + 6)
     g.fillStyle = glass; g.fillRect(x, y, ww, wh)
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, ww * 0.45, wh)
@@ -84,19 +88,25 @@ export function facade(style: Facade, w: number, h: number, floors: number, plas
     }
   } else if (style === 'klinik') {
     g.fillStyle = '#f3f4f2'; g.fillRect(0, 0, W, H)
-    for (let f = 0; f < floors; f++) { g.fillStyle = '#7ea6c4'; g.fillRect(0, f * fh + fh * 0.28, W, fh * 0.42); g.fillStyle = '#d6dde2'; for (let x = 0; x < W; x += 60) g.fillRect(x, f * fh + fh * 0.28, 4, fh * 0.42) }
+    for (let f = 0; f < floors; f++) { g.fillStyle = '#7ea6c4'; g.fillRect(0, f * fh + fh * 0.28, W, fh * 0.42); rg.fillStyle = '#222'; rg.fillRect(0, (f * fh + fh * 0.28) / 2, W / 2, fh * 0.21); g.fillStyle = '#d6dde2'; for (let x = 0; x < W; x += 60) g.fillRect(x, f * fh + fh * 0.28, 4, fh * 0.42) }
     g.fillStyle = '#c8102e'; g.fillRect(0, H - fh - 10, W, 10)
     if (front) { g.fillStyle = '#9ec3da'; g.fillRect(W / 2 - 90, H - fh * 0.82, 180, fh * 0.82); g.fillStyle = '#e9eef1'; g.fillRect(W / 2 - 2, H - fh * 0.82, 4, fh * 0.82) }
   } else if (style === 'glass') {
     const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#4b6a82'); gr.addColorStop(1, '#22313f')
     g.fillStyle = gr; g.fillRect(0, 0, W, H)
+    rg.fillStyle = '#262626'; rg.fillRect(0, 0, rc.width, rc.height)
     g.fillStyle = 'rgba(220,235,245,.35)'
     for (let x = 0; x < W; x += 36) g.fillRect(x, 0, 3, H)
     for (let y = 0; y < H; y += fh) g.fillRect(0, y, W, 5)
     g.fillStyle = 'rgba(255,255,255,.10)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W * 0.4, 0); g.lineTo(0, H * 0.7); g.fill()
   } else if (style === 'brick') {
     g.fillStyle = '#8f3b24'; g.fillRect(0, 0, W, H)
-    for (let y = 0; y < H; y += 10) for (let x = ((y / 10) % 2) * 12; x < W; x += 24) { g.fillStyle = `rgba(${150 + r() * 40},${60 + r() * 20},${40},0.5)`; g.fillRect(x, y, 22, 8) }
+    const pat = brickImg ? g.createPattern(brickImg, 'repeat') : null
+    if (pat) { // foto de tijolo (Poly Haven), na escala de brickM metros por ladrilho
+      const iw = (brickImg as HTMLImageElement).width || 512
+      pat.setTransform(new DOMMatrix().scale((brickM * PX) / iw))
+      g.fillStyle = pat; g.fillRect(0, 0, W, H)
+    } else for (let y = 0; y < H; y += 10) for (let x = ((y / 10) % 2) * 12; x < W; x += 24) { g.fillStyle = `rgba(${150 + r() * 40},${60 + r() * 20},${40},0.5)`; g.fillRect(x, y, 22, 8) }
     for (let i = 0; i < cols; i++) win(i * colW + colW * 0.15, fh * 0.2, colW * 0.7, fh * 0.55, '#e7e1d6', '#7795ab')
     if (front) { g.fillStyle = '#3b3b3b'; g.fillRect(W / 2 - 50, H - fh * 0.7, 100, fh * 0.7) }
   } else { // funk
@@ -104,7 +114,10 @@ export function facade(style: Facade, w: number, h: number, floors: number, plas
     for (let f = 0; f < floors; f++) for (let i = 0; i < cols; i++) win(i * colW + colW * 0.2, f * fh + fh * 0.22, colW * 0.6, fh * 0.5, '#41505c', '#6e8ea6')
     if (front) { g.fillStyle = '#1f4e79'; g.fillRect(W / 2 - 45, H - fh * 0.75, 90, fh * 0.75) }
   }
-  return tex(c)
+  const t = tex(c), rt = new THREE.CanvasTexture(rc)
+  rt.colorSpace = THREE.NoColorSpace
+  t.userData.rough = rt
+  return t
 }
 
 /** Telhado de telhas (repetido ao longo da água). */

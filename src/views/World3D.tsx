@@ -9,13 +9,13 @@ import { byCode } from '../lib/languages'
 import { greet, type Npc, type Station } from '../lib/game/city'
 import type { Gear } from '../lib/game/rpg'
 import { missionById } from '../data/missions'
-import { worldFor, placeNpcs, type Near, type SayCtx } from '../lib/world/worlds'
+import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
 import CityMap, { goTo } from './CityMap'
 import Missions from './Missions'
 import type { Engine } from './world3d/engine'
 
-type Avatar = 'adventurer' | 'hooded' | 'worker'
-const AVATARS: [Avatar, string][] = [['adventurer', 'Viajante'], ['hooded', 'Capuz'], ['worker', 'Paisana']]
+type Avatar = Look['model']
+const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
 const PREF = 'idiomas.campanha.vista'
 
 export interface World3DProps {
@@ -65,7 +65,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   // aparência guardada por idioma (I-154)
   useEffect(() => {
     let live = true
-    db.get<{ model: Avatar }>(`l-${p.code}/game/avatar`).then(r => live && setAvatar(r?.model || 'adventurer')).catch(() => live && setAvatar('adventurer'))
+    db.get<{ model: Avatar }>(`l-${p.code}/game/avatar`).then(r => live && setAvatar(r?.model || 'man')).catch(() => live && setAvatar('man'))
     return () => { live = false }
   }, [p.code])
   const pick = (m: Avatar) => { setAvatar(m); db.put(`l-${p.code}/game/avatar`, { model: m, t: Date.now() }, 0) }

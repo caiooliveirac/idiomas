@@ -248,7 +248,8 @@ Pedido do Caio: Campanha em 3D com boneco de qualidade, cenário típico de cada
 |---|---|---|---|---|---|---|
 | [x] | I-163 | Campanha em 3D, cenário por idioma, NPCs no idioma | Caio | implementado (alemão) | `World3D.tsx`, `world3d/`, `lib/world/worlds.ts` | outros 24 com cidade genérica |
 | [x] | I-164 | Morador de missão abre o cenário dentro da cidade | Caio | implementado | Notaufnahme, Gründerzentrum, Wochenmarkt | |
-| [ ] | I-165 | Humanos do Quaternius (médica, mulheres) | W21 | aberto | | quaternius.com não abre da nuvem: baixar no Mac |
+| [x] | I-165 | Humanos do Quaternius (médica, mulheres) | W21 | implementado | jogador (Ele/Ela) e moradores | veio do Hugging Face, sem o Mac |
+| [x] | I-172 | Céu HDRI, texturas PBR, AO e bloom | Caio | implementado | `world3d/engine.ts`, `public/world/tex`, `public/world/env` | pós só no modo alto de desktop |
 | [ ] | I-166 | Interior da Notaufnahme | W21 | aberto | | |
 | [ ] | I-167 | Cenário próprio do grupo A | W21 | aberto | | um PR por idioma |
 | [ ] | I-168 | Fala do morador em mp3 com a voz do idioma | W21 | aberto | | D-76/D-79 |

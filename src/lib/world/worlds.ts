@@ -39,7 +39,7 @@ export interface Prop { kind: PropKind; x: number; z: number; rot?: number; scal
 export interface MissionNpc { mission: string; name: string; x: number; z: number; look: Look; line: string }
 
 /** Aparência: modelo do kit + cores por nome de material. */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded'; colors?: Record<string, string>; scale?: number }
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt'; colors?: Record<string, string>; scale?: number }
 
 export interface World {
   code: string
@@ -67,6 +67,12 @@ export interface SayCtx { lemma?: string; beast?: string; weak?: Track; left?: n
 const TRACK_DE: Record<Track, string> = { vocab: 'Wortschatz', ouvir: 'Hören', ler: 'Lesen', falar: 'Sprechen', escrever: 'Schreiben' }
 
 const WORKER = (shirt: string, pants: string, skin = '#a8754f', hair = '#2a1d14'): Look => ({ model: 'worker', colors: { Shirt: shirt, Pants: pants, Skin: skin, Hair: hair } })
+// humanos do Quaternius (Animated Men/Women): materiais Shirt, Pants, Skin, Hair, Dress
+const MAN = (shirt: string, pants: string, skin: string, hair: string): Look => ({ model: 'man', colors: { Shirt: shirt, Pants: pants, Skin: skin, Hair: hair } })
+const WOMAN = (shirt: string, pants: string, skin: string, hair: string): Look => ({ model: 'woman', colors: { Shirt: shirt, Pants: pants, Skin: skin, Hair: hair } })
+const DRESS = (dress: string, skin: string, hair: string): Look => ({ model: 'dress', colors: { Dress: dress, Skin: skin, Hair: hair } })
+/** Jaleco branco sobre roupa azul de plantão. */
+const DOCTOR: Look = { model: 'suit', colors: { Shirt: '#eef2f4', Pants: '#3f6f93', Details: '#7fa7c6', Skin: '#d9a57c', Hair: '#5b4636' } }
 const HOODED = (cloak: string, trim: string, skin = '#e0b48a'): Look => ({ model: 'hooded', colors: { Metal: cloak, Metal_Dark: trim, White: '#e9e4da', Skin: skin, Gold: trim } })
 
 function sayDe(n: Npc, c: SayCtx): string {
@@ -114,15 +120,15 @@ const DE_NAME: Record<string, string> = {
 }
 
 const DE_LOOK: Record<string, Look> = {
-  Arquivista: HOODED('#5a6b7d', '#2f3a46'),
-  'Bibliotecária': HOODED('#7a2e3a', '#3b1a20', '#f0c9a4'),
-  Radialista: WORKER('#d9a441', '#2c3440', '#c58b63'),
-  Pregoeiro: WORKER('#2e5e4e', '#3a2a1e', '#e2b591', '#8a5a2b'),
-  'Escrivã': HOODED('#41506b', '#1e2736', '#8d5a3c'),
-  'Mestre de Combos': WORKER('#c0392b', '#1d1d1d', '#6b4430'),
+  Arquivista: WOMAN('#5a6b7d', '#2f3a46', '#e9bf9a', '#7a7a7a'),
+  'Bibliotecária': DRESS('#7a2e3a', '#f0c9a4', '#3b2a1d'),
+  Radialista: MAN('#d9a441', '#2c3440', '#c58b63', '#1d1d1d'),
+  Pregoeiro: { model: 'shirt' },
+  'Escrivã': WOMAN('#41506b', '#1e2736', '#8d5a3c', '#1a1a1a'),
+  'Mestre de Combos': MAN('#c0392b', '#1d1d1d', '#6b4430', '#111111'),
   Domadora: HOODED('#6b4f2a', '#2e2412', '#d8a77c'),
   'Guarda da Arena': WORKER('#34495e', '#1b2631', '#b57e5a'),
-  Viajante: WORKER('#7f8c8d', '#2c3e50'),
+  Viajante: { model: 'woman' },
 }
 
 const LINDEN = (x: number, z: number, s = 1.25): Prop => ({ kind: 'tree', x, z, scale: s })
@@ -159,9 +165,9 @@ export const DE_WORLD: World = {
     { kind: 'bush', x: -12, z: 9, scale: 2 }, { kind: 'bush', x: 3, z: 10, scale: 2 }, { kind: 'flower', x: -11, z: 9.5, scale: 2.5 }, { kind: 'flower', x: 2, z: 10.5, scale: 2.5 },
   ],
   missionNpcs: [
-    { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: WORKER('#f4f6f7', '#5d8aa8', '#d9a57c', '#5b4636'), line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
-    { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: HOODED('#111827', '#10b981', '#f1c8a0'), line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
-    { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: HOODED('#b45309', '#78350f', '#c99366'), line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
+    { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
+    { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
+    { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: DRESS('#b45309', '#c99366', '#1f1410'), line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
   ],
   spawn: { x: 0, z: 7.5 },
   roleName: DE_NAME,

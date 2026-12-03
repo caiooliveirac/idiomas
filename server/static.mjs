@@ -94,11 +94,13 @@ const types = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
   '.glb': 'model/gltf-binary',
+  '.hdr': 'image/vnd.radiance',
   '.md': 'text/markdown; charset=utf-8',
 }
 
@@ -156,7 +158,7 @@ createServer((req, res) => {
   if (url.pathname.startsWith('/world/')) {
     let rel = ''
     try { rel = decodeURIComponent(url.pathname.slice('/world/'.length)) } catch { return send(res, 400, 'caminho') }
-    if (rel.includes('\0') || !/\.(glb|png|json|md)$/.test(rel)) return send(res, 404, 'sem modelo')
+    if (rel.includes('\0') || !/\.(glb|png|jpg|hdr|json|md)$/.test(rel)) return send(res, 404, 'sem modelo')
     for (const base of worldRoots) if (file(res, inside(base, rel), 'public, max-age=604800', req.method)) return
     return send(res, 404, 'sem modelo')
   }

@@ -6,7 +6,7 @@ Pedido do Caio: a Campanha deixa de ser 2.5D e vira 3D de verdade. Boneco de qua
 
 1. **Fatia vertical do alemão** (este PR): "Altstadt am Markt" em three.js, com o boneco animado, os seis prédios da Campanha (D-84) como prédios alemães, três moradores de missão (Notaufnahme, Gründerzentrum, Wochenmarkt) e os NPCs do `city.ts` falando alemão.
 2. **Uso real**: o Caio anda na cidade no celular e no Mac, e as missões abertas pelos moradores viram evidência no log (W01). Ajustar câmera, velocidade e falas com o que ele disser.
-3. **Personagens melhores** (site primeiro): o pacote de humanos do Quaternius com médica, mulheres e roupa civil, baixado no Mac (a nuvem não alcança quaternius.com) e servido de `/dados/world` no magalu. O Artifact fica com o kit pequeno.
+3. **Salto de render** (feito, PR deste ciclo): humanos realistas do Quaternius, texturas PBR e céu HDRI do Poly Haven, ambiente PMREM, sombra suave, vidro que reflete o céu e pós-processamento no modo alto. Tudo CC0 e embutido no Artifact (7,4 MB).
 4. **Interiores**: entrar na Notaufnahme vira uma cena própria (sala de triagem, Kabine 3) onde a missão `consulta` acontece em volta do paciente.
 5. **Os outros 24**: uma planta por idioma, com prédios e placas da cultura local, na ordem do grupo A da lista do Caio (en, es, fr, it, zh, ja, ko, ar, ru). Até lá, cada idioma abre a cidade genérica, sem placa em alemão.
 
@@ -15,7 +15,9 @@ Pedido do Caio: a Campanha deixa de ser 2.5D e vira 3D de verdade. Boneco de qua
 ```
 src/lib/world/worlds.ts     puro: planta por idioma, falas no idioma-alvo, colisão, onde cada NPC fica, o que está perto
 src/lib/world/kit.json      lista do kit 3D: autor, licença, origem, bytes e sha256 de cada arquivo
-public/world/kit/*.glb      9 modelos CC0 (1,5 MB); créditos em public/world/CREDITS.md
+public/world/kit/*.glb      15 modelos CC0 (bonecos, carros, árvores, chafariz); créditos em public/world/CREDITS.md
+public/world/tex/*.jpg      texturas PBR do Poly Haven a 512 px (cor, normal, arm)
+public/world/env/           céu HDRI do Poly Haven: sky.jpg (fundo) e sky-env.hdr (luz de ambiente)
 src/views/world3d/          three.js: textura em canvas (enxaimel, telha, placa, cartaz), montagem e motor
 src/views/World3D.tsx       a tela: canvas, joystick, diálogo, missão embutida, escolha de aparência, volta ao 2.5D
 server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world) antes de public/world
@@ -26,12 +28,14 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - **Missão dentro da cidade.** O morador de missão abre `Missions` embutida abaixo da cena (`initial` + `embedded`), com o mesmo motor de cenário do W06.
 - **Falas.** No alemão, cada papel do `city.ts` tem nome e fala alemães (`DE_ROLE`, `DE_NAME`, `sayDe`); a bibliotecária cita o título do texto do dia, a domadora cita a palavra sanguessuga, a guarda cita a fera, o HP e a fraqueza. O botão 🔊 lê a fala com a voz do app. O desafio aparece em português embaixo (UI em PT; sem glosa a partir do B1).
 - **Fallback em camadas.** Sem os `.glb` (Artifact sem os arquivos extras, rede): bonecos e árvores simples, a cidade continua. Sem WebGL ou com erro no motor: a cidade 2.5D do PR #100. O botão 3D/2.5D fica guardado no `localStorage`.
+- **Render.** Ambiente PMREM do HDRI e fundo equiretangular; sol na direção do brilho do céu; sombra PCF suave que segue o boneco; fachada com mapa de rugosidade (vidro liso reflete o céu, parede fosca) e relevo de reboco ou tijolo; etiquetas numa cena à parte, desenhada por cima. No modo alto de desktop: MSAA, GTAO lendo a profundidade da própria cena e bloom leve; a queda automática tira primeiro o pós e depois a sombra.
 - **Celular.** Pixel ratio no máximo 1,75 (1 no modo leve), sombra só no modo alto, qualidade cai sozinha depois de 3 s abaixo de ~30 fps, laço parado fora da tela e com a aba oculta, etiquetas em tamanho fixo de tela.
 
 ## Repositórios estudados
 
 - [INSPIRADO EM: mentor-residencia, `src/components/HospitalHub.tsx` via a cidade 2.5D da D-84] prédios que abrem as abas e morador com balão de fala; aqui o balão virou diálogo no idioma-alvo com 🔊 e o prédio ganhou porta e fachada típicas.
 - [INSPIRADO EM: KenneyNL/Starter-Kit-City-Builder (commit 4535092)] controles de câmera (WASD, roda para aproximar, arrastar para girar) e o chafariz `pavement-fountain`; lá a câmera é de construtor, aqui segue o boneco em terceira pessoa e não atravessa prédio.
+- [INSPIRADO EM: codepawl/quaternius-glb (Hugging Face)] a camada "objects" com GLB já em meshopt e os clipes preservados; daqui vieram os humanos, recompactados com `gltfpack -cc`.
 - [INSPIRADO EM: netnetdev/net-forge, pacote `@netforge/asset-library-files@0.2.0`] o `NOTICE` com origem e licença por pacote; aqui virou `kit.json` com bytes e sha256 por arquivo e um teste que confere os dois.
 
 ## Ciclos (implementar → criticar → refinar)
@@ -44,6 +48,11 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 ### Ciclo 2
 - Criticar: as árvores continuavam pretas do lado da sombra e a câmera entrava na copa; os rótulos da aparência se sobrepunham a 390 px; faltava ver o build de produção sem os modelos (caso do Artifact).
 - Refinar: o glTF sem `metallicFactor` vale metal = 1, que sem mapa de ambiente fica preto; metal zerado e sombreamento plano. Braço da câmera encurta ao cruzar um prédio, árvore/poste entre câmera e boneco some. Rótulos curtos (Viajante, Capuz, Paisana). Build servido sem `world/`: bonecos simples e cidade inteira; servido pelo `static.mjs`: kit completo.
+
+### Ciclo 3 (salto de qualidade gráfica, pedido do Caio)
+- Implementar: humanos do Quaternius (Animated Men/Women, Hugging Face `codepawl/quaternius-glb`, `gltfpack -cc`), texturas PBR e HDRI do Poly Haven (Hugging Face), HDRLoader + PMREM, `pbrMat`, pós-processamento.
+- Criticar (no Chromium): o céu saía de cabeça para baixo (o EXRLoader inverte as linhas); o paralelepípedo ficava grande demais para o boneco; o GTAO desenhava as normais com os bonecos na pose de origem e manchava o chão atrás deles; as etiquetas também entravam na AO; o chafariz do kit ficava azul-claro contra o arenito.
+- Refinar: linhas invertidas na conversão; ladrilho de 1,4 m; GTAO lê a `DepthTexture` do próprio desenho (os dois buffers do compositor dividem a mesma), sem segundo desenho; etiquetas numa cena de sobreposição; chafariz em arenito sem o mapa do kit.
 
 ## Checklist
 
@@ -68,8 +77,15 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [ ] Republicar o Artifact com a página nova (thread "Trazer textos reais da web")
 - [ ] O Caio andar na Altstadt no celular e dizer o que trava (câmera, velocidade, tamanho do joystick)
 
+### Salto de qualidade gráfica (ciclo 3)
+- [x] I-165 Humanos do Quaternius (Animated Men/Women: casual, terno, camisa, vestido, alternativa), CC0, via Hugging Face; jogador escolhe Ele, Ela, Viajante ou Capuz; Dr. Weber de jaleco branco sobre roupa azul
+- [x] Texturas PBR do Poly Haven (paralelepípedo, telha, tijolo, grama, reboco), 512 px, registradas no `kit.json` com sha256
+- [x] Céu HDRI do Poly Haven: fundo + luz de ambiente PMREM; névoa na cor do horizonte; sol do lado do brilho do céu
+- [x] Sombra suave, vidro que reflete o céu, relevo de reboco e tijolo alinhado ao desenho
+- [x] Pós-processamento só no modo alto de desktop (MSAA, GTAO pela profundidade, bloom); queda automática tira o pós antes da sombra
+- [x] `/world/` do site serve também `.jpg` e `.hdr`; o kit inteiro (3,9 MB) vai embutido no `artifact.html` (7,4 MB, abaixo de 16 MB), visto no Chromium sem a pasta `world/`
+
 ### Próximas fatias (abertas, com motivo)
-- [ ] I-165 Pacote de humanos do Quaternius (médica, enfermeiro, mulheres em roupa civil), baixado no Mac e servido de `/dados/world`; hoje as moradoras usam o `hooded-adventurer` recolorido
 - [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
 - [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma
 - [ ] I-168 Fala do morador com a voz fixa do idioma (D-79) em mp3 gerado uma vez (D-76), em vez da voz do navegador
@@ -78,6 +94,8 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [ ] I-171 Teste de desempenho num Android médio (meta: 30 fps no modo leve)
 
 ### Rejeitado (com motivo)
+- ~~Pós-processamento no celular~~: o GTAO e o bloom dobram o custo do quadro; no celular a meta é 30 fps no modo leve (I-171)
+- ~~GTAO com desenho próprio de normais~~: põe boneco com esqueleto na pose de origem e mancha o chão; a profundidade da cena basta
 - ~~react-three-fiber/drei~~: soma peso e uma camada a mais ao Artifact de arquivo único, e o motor cabe em ~400 linhas de three.js
 - ~~Modelos com licença CC BY ou de loja (Mixamo, Sketchfab)~~: a regra é CC0 ou licença que deixe redistribuir sem amarra; o Mixamo não deixa redistribuir o arquivo cru
 - ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente; o método pede minutos de estudo, não exploração

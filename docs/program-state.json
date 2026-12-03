@@ -353,11 +353,11 @@
         "W08",
         "W06"
       ],
-      "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0, NPCs em alemão, missões embutidas",
+      "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0 com humanos Quaternius, texturas PBR e céu HDRI do Poly Haven, NPCs em alemão, missões embutidas",
       "spec": "docs/specs/W21-mundo-3d.md",
       "branch": "claude/project-thread-cx045e",
       "prs": [],
-      "next": "publicar o kit world/kit/* no Artifact; Caio andar no celular; humanos do Quaternius via /dados/world"
+      "next": "republicar o Artifact; Caio andar no celular; interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
     }
   ]
 }

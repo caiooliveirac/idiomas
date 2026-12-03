@@ -114,8 +114,8 @@ describe('kit 3D', () => {
       expect(createHash('sha256').update(b).digest('hex'), k.id).toBe(k.sha256)
     }
   })
-  it('o kit inteiro fica abaixo de 3 MB (Artifact e celular)', () => {
-    expect(kit.reduce((s, k) => s + k.bytes, 0)).toBeLessThan(3 * 1024 * 1024)
+  it('o kit inteiro fica abaixo de 6 MB (Artifact embutido abaixo de 16 MB, celular)', () => {
+    expect(kit.reduce((s, k) => s + k.bytes, 0)).toBeLessThan(6 * 1024 * 1024)
   })
   it('os créditos citam cada arquivo', () => {
     const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
