@@ -546,3 +546,32 @@ Clonados e lidos nesta sessão (commit da `main` de cada um em 2026-12-03). Clas
 | Open Multilingual Wordnet (https://github.com/omwn/omw-data) | licença de cada wordnet; todas permitem redistribuição | `wns/*/wn-data-*.tab` dos 25 idiomas (OMW 1.x e extraídos do Wiktionary), OpenWN-PT e Princeton | Reuso direto dos dados | Sentidos por lema com glosa PT na ficha (D-72); `docs/data/lex.md` tem a cobertura por idioma |
 | CEFR-J Vocabulary Profile 1.5 + Octanove C1/C2 (https://github.com/openlanguageprofiles/olp-en-cefrj) | uso livre com citação; Octanove CC BY-SA 4.0 | os dois CSV | Reuso direto | Nível CEFR do inglês por lema (5.058 lemas) na ficha, ao lado do KELLY |
 | UD (mesmos treebanks do pacote) | a de cada treebank | árvores de dependência | Reuso direto | Colocações por lema (D-72) |
+
+## W20 · Corpus Engine: proposta do GPT sobre a `main` (2026-12-03)
+
+O Caio trouxe uma análise do GPT que leu `docs/data/matriz.md`, `packs.md`, `extras.py`, `sources.py`, `pack.ts` e a spec do W10. Itens viraram I-124 a I-145; destino na spec [W20](docs/specs/W20-corpus-engine.md) e regra na D-78. Conferências desta thread:
+
+| ID | Ideia | Destino | O que a checagem achou |
+|---|---|---|---|
+| I-124 | Corpus Engine separado dos pacotes: frase como entidade, Postgres + armazenamento de áudio | W20, D-78 | adotado; Postgres do magalu já é a fonte única (D-75) |
+| I-125 | Abstrair fonte e licença por item; desacoplar `tx`/`realCardFront` do Tatoeba | W20 P0 | `SourceRef`, `cx`, registro `sources.json` |
+| I-126 | Corrigir segmentação/lematização de ko, th, vi antes de importar mais | W20 P0, W10 | causa real: eojeol × morfema (ko), corte de 6 letras e pacote sem POS (th), sílaba × palavra e POS ausente (vi); corrigido com kiwipiepy, PyThaiNLP e underthesea |
+| I-127 | Vários contextos por lema, não um | W20 | `lemmas[]` com índice GIN e busca por lema |
+| I-128 | Dificuldade ≠ frequência: estrutura, chunks, velocidade, registro, dificuldade observada | W20, W13 | parcial: estimativa por tamanho, rank e desconhecidas; estruturas por regra no alemão |
+| I-129 | FLEURS (CC BY 4.0, 102 idiomas, mesmas frases) | W20 fatia 1 | baixa da nuvem a ~70 MB/s; tradução PT humana pelo mesmo id (pt_br) |
+| I-130 | Lingua Libre (voz de palavra) | W20 fatia 1 | dump parado desde 2022 (Help:Download_datasets); lido pela categoria do Commons |
+| I-131 | CoVoST 2 | bloqueado | áudio é Common Voice: obtido pelo MDC, que proíbe re-hospedar |
+| I-132 | FSI/DLI | W20 P2 | domínio público em geral, mas conferir cada edição e gravação |
+| I-133 | Wikivoyage phrasebooks para os cenários | W20 P2, W06 | CC BY-SA 4.0 no texto |
+| I-134 | DRAL (conversa es-en) | W20 P2 | licença a conferir no pacote |
+| I-135 | Multilingual LibriSpeech | W20 P3 | CC BY 4.0, 8 idiomas |
+| I-136 | VoxPopuli | W20 P3 | CC0, B2+ |
+| I-137 | FLORES+ só para avaliação; separação física estudo/avaliação | W20, W13 | tabela separada + guarda de vazamento; FLEURS test já vai para avaliação |
+| I-138 | OPUS por subcorpus licenciado | W20 P4 | sem resposta também do Mac (W10) |
+| I-139 | Common Voice: CC0 não autoriza re-hospedar pelo MDC | D-78 | confirmado nos termos de 06/05/2026; o repositório do HF está vazio desde out/2025 |
+| I-140 | IA como curadora: classificar, enriquecer, traduzir, sem apagar a distinção original/derivado/sintético | W20 | campo `kind` em tradução, gravação e proveniência |
+| I-141 | Matriz mensurável dos 25 idiomas por fonte | W20 | `scripts/corpus/report.mjs` → `docs/data/corpus.md` |
+| I-142 | Integração só conta quando o aluno aprende e há evidência | W20, D-78 | ditado grava `dictation` |
+| I-143 | Busca pedagógica adaptativa pelo diretor | W20 → W09 | a API tem os filtros; o diretor ainda não chama |
+| I-144 | Mesma frase, várias habilidades, nota por habilidade | W20 → W05 | ausente |
+| I-145 | Metas progressivas (~20 mil frases/idioma, 40 % com áudio, ~10 GB) | W20 | processo; gatilho do bucket na D-78 |

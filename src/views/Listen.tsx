@@ -8,6 +8,7 @@ import { useAsk, useCaps, Panel, Empty } from '../ui'
 import { today, sentences, tokenize, norm } from '../lib/text'
 import { WordSheet, type Gloss } from './WordSheet'
 import { HumanVoices } from './HumanVoices'
+import { CorpusDictation } from './CorpusDictation'
 import { logEvent, pctResult } from '../lib/events'
 
 const TOPIC_PT: Record<string, string> = { ia: 'Podcast de IA e programação', medicina: 'Podcast médico', startup: 'Entrevista com fundador de healthtech', viagem: 'Conversa de viagem', noticias: 'Notícias de ciência e saúde' }
@@ -117,6 +118,7 @@ export default function Listen() {
           )}
         </div>
         <aside className="flex flex-col gap-4">
+          <CorpusDictation code={code} />
           <HumanVoices code={code} />
           <Panel title="Escuta real">
             <p className="text-sm text-muted mb-3">Registre vídeos e podcasts de verdade que você ouviu sem legenda. Isso entra no seu progresso.</p>

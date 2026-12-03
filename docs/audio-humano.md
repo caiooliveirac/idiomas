@@ -53,6 +53,8 @@ O corpo tem de ser mp3, não o HTML do app.
 
 ## O que mais existe, e por que não entrou neste lote
 
+Desde 2026-12-03 o FLEURS e a Lingua Libre entram pelo Corpus Engine (W20, D-78): mídia fora do git, no servidor, com licença por arquivo. O texto abaixo é o motivo de não entrarem *neste* lote do git.
+
 - **Lingua Libre** (Wikimedia). Pronúncia de palavra por falante, em geral CC BY-SA 4.0, arquivo no Wikimedia Commons. Serve para o lema, não para a frase com tradução. O dump por idioma está parado desde 2022; o arquivo é wav. Fica para um lote de palavra, convertido só se a licença do arquivo concreto permitir, com o nome do falante na tela.
 - **Common Voice** (Mozilla). Frases lidas por voluntários, CC0. O download do corpus pede conta no commonvoice.mozilla.org. Continua no ROADMAP até o Caio criar a conta. Não dá para publicar o corpus inteiro: são gigabytes, e a frase nem sempre tem tradução em português.
 - **FLEURS** (Google). Leitura em muitos idiomas, CC BY 4.0. É corpus de avaliação, frase longa, sem o recorte i+1 do pacote. Não substitui o Tatoeba aqui.

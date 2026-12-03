@@ -159,3 +159,7 @@ Lido o teste gerado de cada idioma (faixas 1, 3 e 5 + pseudopalavras) e comparad
 
 ## Próxima ação
 Ver "Próximo passo exato" no Handoff.
+
+## Nota da W20 (2026-12-03)
+
+A falta de frases reais em ko (85), th (0) e vi (884) era de segmentação e POS, não de dado: ver `scripts/data/seg.py` e a spec [W20](W20-corpus-engine.md). O `pick_tatoeba` aceita um analisador por idioma; regerar esses três pacotes no Mac.

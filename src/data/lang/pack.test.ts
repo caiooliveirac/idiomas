@@ -93,8 +93,15 @@ describe('pack: Kaikki e Tatoeba (W10 fatia 2)', () => {
     expect(realCardFront(ix, 'gehen')).toBeNull()
   })
   it('frase real com tradução e link de atribuição', () => {
-    expect(realOf(ix, 'Haus')[0]).toEqual({ text: 'Das Haus ist groß.', tr: 'A casa é grande.', trLang: 'pt', id: 42, author: 'ana', url: 'https://tatoeba.org/sentences/show/42' })
+    expect(realOf(ix, 'Haus')[0]).toEqual({ text: 'Das Haus ist groß.', tr: 'A casa é grande.', trLang: 'pt', id: 42, author: 'ana', url: 'https://tatoeba.org/sentences/show/42',
+      ref: { source: 'tatoeba', item: '42', license: 'CC BY 2.0 FR', author: 'ana' } })
     expect(realOf(indexPack(mini), 'Haus')).toEqual([])
+  })
+  it('W20: frase real de outra fonte (cx), com licença própria, sem acoplar ao Tatoeba', () => {
+    const j = indexPack({ ...mini, cx: [[2, 'Das Haus ist alt.', 'A casa é velha.', 'pt', 'fleurs', 'de_de/train/7', '', 'CC BY 4.0'], [2, 'sem licença', 'x', 'pt', 'fleurs', '1', '', '']] })
+    expect(realOf(j, 'Haus')).toHaveLength(1)
+    expect(realOf(j, 'Haus')[0]).toMatchObject({ id: 0, ref: { source: 'fleurs', license: 'CC BY 4.0' }, url: 'https://huggingface.co/datasets/google/fleurs' })
+    expect(realCardFront(j, 'Haus')).toMatchObject({ front: 'Das **Haus** ist alt.', ctx: { src: 'FLEURS', lic: 'CC BY 4.0' } })
   })
 })
 
