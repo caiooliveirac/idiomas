@@ -24,7 +24,7 @@ export interface LangProfile {
   goal?: 'escuta' | 'leitura' | 'fala' | 'prova'   // objetivo do idioma, usado pelo diretor do dia (W09)
   fsrsParams?: FsrsParams           // pesos do FSRS vindos de um agente (W12, caixa de entrada); quem usa é o W02
 }
-export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
+export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[]; src?: 'pack' | 'claude' }
 export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }
 export interface TextRec { id: string; date: string; title: string; theme: string; folge?: number | null; words: number; unknown: string[]; coverage: number; url?: string; source?: string }
 export interface ListenRec { id: string; date: string; title: string; kind: 'gerado' | 'externo'; minutes: number; score?: number | null }

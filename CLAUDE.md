@@ -6,3 +6,4 @@
 - Toda funcionalidade é parametrizada pelo código do idioma (`src/lib/languages.ts`) e pelo nível CEFR. Nunca misture dados entre idiomas: use os caminhos `l-<lang>/…`.
 - Os prompts ficam em `src/lib/prompts.ts`. Mantenha o método: i+1 com ~98% de cobertura, narrow input, FSRS, recast e escuta diária.
 - Programa de evolução: leia `ROADMAP.md`, `DECISIONS.md` e `FINDINGS.md` antes de começar qualquer workstream. Cada workstream mantém `docs/specs/Wnn-*.md` com checklist e só fecha quando todos os itens estão feitos ou rejeitados com motivo (D-07). Medicina não entra aqui: registre em `docs/residencia-ideias.md`.
+- Dados linguísticos (W10, D-38): os pacotes `lang/<código>.json` são arquivos extras do mesmo Artifact. Publicar só a página os mantém; nunca mande `files` com `lang/*` em `null`. Ao regerar um pacote (`scripts/data/build_pack.py`), publique com `files: {"lang/<c>.json": "src/data/lang/packs/<c>.json"}`.
