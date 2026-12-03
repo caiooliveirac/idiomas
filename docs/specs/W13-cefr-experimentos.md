@@ -44,7 +44,7 @@ Nenhum contrato compartilhado foi alterado (D-32): não toca ReviewLog, Learning
 - [x] Funciona em de, ja e ar (testes unitários + E2E ja/ar; RTL com `dir="auto"`).
 - [x] UI em português; conteúdo no idioma-alvo; perguntas da sonda em PT até A2.
 - [x] Dois ciclos de crítica e refino (abaixo).
-- [x] PR mergeado e Artifact publicado (ver Handoff).
+- [x] PR #46 mergeado (squash c3e3fa7) e Artifact publicado como versão 31 (1796303454-8db4) com a lista completa da D-37.
 - [x] **I-88: testar se o EncounterLog melhora a previsão.** `src/lib/cefr/encounter.ts` lê o log do W01 (eventos `review` com `rv` e `encounter`), trata o encontro como revisão parcial de peso w ∈ {0…1}, escolhe w nas primeiras 75% e mede log loss nas últimas 25% com teste pareado (ganho só com z > 2). Testes sintéticos: acha o efeito quando ele existe (z > 2) e não inventa ganho quando não existe. Rodando no Laboratório → Semana. **O veredito real depende de dados**: mínimo 200 revisões e 30 com encontro antes (o painel diz quanto falta).
 - [ ] Primeiro registro real do E01 (depende do Caio rodar o experimento; o protocolo diz onde colar).
 

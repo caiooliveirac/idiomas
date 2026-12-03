@@ -176,11 +176,13 @@
       "title": "Avaliação CEFR e experimentos N-of-1",
       "wave": 1,
       "depends": [],
-      "state": "em andamento: fatia 1 entregue",
+      "state": "entregue; aguarda dados reais (E01 e EncounterLog)",
       "spec": "docs/specs/W13-cefr-experimentos.md",
       "branch": "claude/project-thread-67v7gv",
-      "prs": [],
-      "next": "I-88 (EncounterLog) quando o W01 tiver o evento encounter; primeiro registro do E01 pelo Caio"
+      "prs": [
+        46
+      ],
+      "next": "Caio roda o E01 no Laboratório; com ≥200 revisões, registrar o veredito do EncounterLog em docs/experiments/E02; reajustar o alemão com a lista de frequência do W10"
     }
   ]
 }
