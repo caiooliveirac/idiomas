@@ -66,3 +66,4 @@ Arquivos de todos: `App.tsx`, `state.tsx`, `prompts.ts`, `package.json`, FINDING
 - **Uso no app.** Uma semana real (I-108). O E01 no Laboratório. Com histórico bastante, o otimizador por idioma (D-14) e o veredito do EncounterLog (I-88).
 - **Dado, no Mac.** `python3 scripts/data/build_lex.py all` para o registro do Kaikki (W18). Conta do Common Voice, se o Caio criar. Áudio do Tatoeba: commit local `audio-tatoeba`, sem os mp3 e sem push.
 - **Olhar no claude.ai.** Uma missão inteira em de, ja e ar (W06). Uma cena nova (W07).
+- **Ponte (D-73).** O mensageiro funde o backup do Artifact com o Postgres `idiomas` no magalu. Não há corrida sozinha: a página não alcança o servidor, e um timer no magalu não alcança o claude.ai.
