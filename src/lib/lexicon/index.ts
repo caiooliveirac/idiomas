@@ -52,6 +52,12 @@ export function cardStatus(c: Card): St {
   return 4
 }
 
+/** Card de frase inteira (explosão): o lema é a própria frase. Não ensina as palavras soltas. */
+export const isSentenceCard = (c: Card) => {
+  const l = String(c.lemma || '').trim()
+  return /[.!?…。！？؟]$/.test(l) || (!!l && l === String(c.front || '').replace(/\*\*/g, '').trim().slice(0, l.length) && !/\*\*/.test(c.front || '') && /\s/.test(l))
+}
+
 const cardCache = new WeakMap<Card[], { n: number; sig: number; m: Map<string, St> }>()
 /** Mapa forma/lema → estado de aprendizagem a partir dos cards (o card mais avançado vence). */
 export function cardMap(cards: Card[]): Map<string, St> {
@@ -66,7 +72,7 @@ export function cardMap(cards: Card[]): Map<string, St> {
     // lema curto ("der Hund", "sich freuen auf") ensina suas palavras; card de frase inteira não
     const parts = String(c.lemma || '').split(/[\s,;/()]+/).filter(Boolean)
     // (artigos como "die" em "die Atemnot" ficam de fora: antes viravam "aprendendo" e poluíam a cobertura)
-    if (parts.length <= 4) parts.filter(p => !ARTS.test(p)).map(norm).filter(w => w.length > 2).forEach(w => put(w, s))
+    if (parts.length <= 4 && !isSentenceCard(c)) parts.filter(p => !ARTS.test(p)).map(norm).filter(w => w.length > 2).forEach(w => put(w, s))
   })
   cardCache.set(cards, { n: cards.length, sig, m })
   return m
