@@ -7,6 +7,7 @@ import { speak, stopSpeaking, canSpeak, engineName } from '../lib/claude'
 import { useAsk, useCaps, Panel, Empty } from '../ui'
 import { today, sentences, tokenize, norm } from '../lib/text'
 import { WordSheet, type Gloss } from './WordSheet'
+import { logEvent, pctResult } from '../lib/events'
 
 const TOPIC_PT: Record<string, string> = { ia: 'Podcast de IA e programação', medicina: 'Podcast médico', startup: 'Entrevista com fundador de healthtech', viagem: 'Conversa de viagem', noticias: 'Notícias de ciência e saúde' }
 
@@ -40,16 +41,21 @@ export default function Listen() {
     await speak(ls, code, rate, id => setPlaying(+String(id).slice(1)))
     setPlaying(-1)
     const dd = day(); dd.listened++; dd.listenSec += Math.round((Date.now() - t0) / 1000); saveDay(); bump()
+    logEvent({ kind: 'listen', modality: 'listen', result: 'done', item: ep.id, n: Math.round((Date.now() - t0) / 1000), src: 'ouvir', meta: { from, only: !!only } }, code)
   }
   function rate4(n: number) {
     setScore(n)
+    const q = Math.max(1, ep!.questions.length)
+    logEvent({ kind: 'listen', modality: 'listen', result: pctResult(n / q), item: ep!.id, src: 'ouvir', meta: { score: Math.round(n / q * 100) / 100, comprehension: true } }, code)
     saveListen({ id: 'g' + Date.now(), date: today(), title: ep!.title, kind: 'gerado', minutes: mins * plays, score: n / Math.max(1, ep!.questions.length) })
     bump()
   }
   function logExt() {
     if (!ext.title.trim() || ext.min <= 0) return
     saveListen({ id: 'x' + Date.now(), date: today(), title: ext.title.trim(), kind: 'externo', minutes: ext.min })
-    const dd = day(); dd.listened++; dd.listenSec += ext.min * 60; saveDay(); setExt({ title: '', min: 20 }); bump()
+    const dd = day(); dd.listened++; dd.listenSec += ext.min * 60; saveDay()
+    logEvent({ kind: 'listen', modality: 'listen', result: 'done', n: ext.min * 60, src: 'ouvir', meta: { external: true, title: ext.title.trim().slice(0, 80) } }, code)
+    setExt({ title: '', min: 20 }); bump()
   }
   const toks = useMemo(() => (ep ? ep.lines.map(l => sentences(l.t, code).map(s => ({ s, ts: tokenize(s, code) }))) : []), [ep, code])
   const glossFor = (w: string): Gloss | undefined => { const k = norm(w); return ep?.vocab.find(v => norm(v.w) === k || (v.w.includes(' ') && v.w.split(/\s+/).some(x => norm(x) === k && k.length > 3))) }
