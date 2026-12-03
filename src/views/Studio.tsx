@@ -44,6 +44,11 @@ const capOf = (code: string) => L(code).prof.mineCap ?? 15
 /** Frase minerada rica: card com lema, glosa, tradução da frase, vizinhas, fonte, tempo e (com mídia local) o clipe original. */
 async function mine(code: string, s: StudioSess, picks: Pick[], run: ReturnType<typeof useAsk>['run'], ai: boolean) {
   const d = L(code), lv = d.prof.level
+  // limite diário vale para toda entrada (lista, frase manual, pré-ensino, concluir)
+  const left = Math.max(0, capOf(code) - minedToday(d.cards))
+  if (picks.length > left) toast(left ? `Limite de hoje (${capOf(code)}): ${picks.length - left} ficaram de fora. Dá para mudar o limite em “Frases para minerar”.` : `Limite de hoje (${capOf(code)} frases) atingido. Dá para mudar em “Frases para minerar”.`)
+  picks = picks.slice(0, left)
+  if (!picks.length) return 0
   const items = picks.map(p => ({ ...p, s: s.cues[p.i].t, g: null as any }))
   if (ai && items.length) {
     const j = await run<any>(minePrompt(code, lv, items.map(x => ({ w: x.form, s: x.s }))), 'quick')

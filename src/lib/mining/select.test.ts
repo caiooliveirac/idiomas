@@ -190,3 +190,13 @@ describe('refino do ciclo 2 (subs2srs)', () => {
     expect(out.map(c => c.i)).toEqual([2])
   })
 })
+
+describe('revisão do Codex no #25', () => {
+  it('i+1 vem antes de i+2 mesmo quando o i+2 se repete muito', () => {
+    const d = lexy(['we', 'see', 'the', 'today', 'and'])
+    const sents = ['we see the zebra today', ...Array.from({ length: 20 }, (_, k) => 'we see the cat and dog today' + ' '.repeat(k))]
+    const out = selectSentences(d, sents, 'en', { cap: 1 })
+    expect(out).toHaveLength(1)
+    expect(out[0].targets).toEqual(['zebra'])
+  })
+})
