@@ -191,7 +191,7 @@ export default function Train() {
   return (
     <div className="gut"><div className="wrap pt-7">
       <h1 className="display text-[clamp(30px,4.2vw,48px)] mb-5">Treinar o ouvido em {lang.pt.toLowerCase()}</h1>
-      <div className="flex flex-wrap gap-2 mb-2">{MODES.map(([k, t]) => <button key={k} className={'btn sm ' + (m === k ? '' : 'ghost')} onClick={() => { stopSpeaking(); setM(k) }}>{t}</button>)}</div>
+      <div className="seg flex-wrap mb-2.5 max-w-full" role="group">{MODES.map(([k, t]) => <button key={k} aria-pressed={m === k} className="min-h-9" onClick={() => { stopSpeaking(); setM(k) }}>{t}</button>)}</div>
       <p className="text-sm text-muted mb-5">{MODES.find(x => x[0] === m)![2]}</p>
       <div className="panel max-w-[760px]" key={code + m}>{m === 'ditado' ? <Dictation code={code} /> : m === 'shadowing' ? <Shadowing code={code} /> : <VocabMeter code={code} />}</div>
     </div></div>

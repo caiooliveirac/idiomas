@@ -25,15 +25,15 @@ export function useAsk() {
 }
 
 export const Panel = ({ title, children, className = '' }: { title?: ReactNode; children: ReactNode; className?: string }) => (
-  <section className={'panel ' + className}>{title && <h2 className="display text-[21px] mb-3">{title}</h2>}{children}</section>
+  <section className={'panel ' + className}>{title && <h2 className="display text-[20px] mb-3">{title}</h2>}{children}</section>
 )
 
 export const Stat = ({ n, label, tone }: { n: ReactNode; label: string; tone?: string }) => (
-  <div><div className="display num text-[clamp(28px,3.4vw,40px)]" style={tone ? { color: tone } : undefined}>{n}</div><div className="text-[13px] mt-1 opacity-80">{label}</div></div>
+  <div><div className="font-read font-medium num leading-none tracking-[-.02em] text-[clamp(30px,3.6vw,42px)]" style={tone ? { color: tone } : undefined}>{n}</div><div className="text-[13px] mt-1.5 text-muted">{label}</div></div>
 )
 
 export const Empty = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="border-2 border-dashed border-line rounded-xl p-7 text-center text-muted"><h2 className="display text-ink text-[22px] mb-2">{title}</h2>{children}</div>
+  <div className="empty border-y border-line py-10 px-2 text-center text-muted"><h2 className="display text-ink text-[24px] mb-2 font-medium italic">{title}</h2><div className="max-w-[52ch] mx-auto">{children}</div></div>
 )
 
 export function Mic({ onText, value }: { onText: (t: string) => void; value: string }) {

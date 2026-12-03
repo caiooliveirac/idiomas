@@ -183,7 +183,7 @@ export default function Read() {
             <div className="flex flex-wrap justify-between items-center gap-2 mb-1" dir="ltr">
               <span className="text-sm text-muted">{c.folge ? `Episódio ${c.folge}` : c.theme === 'real' ? (c.adapted ? 'Texto real, versão adaptada ao seu nível' : 'Texto real') : c.theme === 'proprio' ? 'Texto importado' : THEMES[c.theme]?.pt}{c.cefr ? ` · nível ${c.cefr}` : ''}</span>
               <span className="flex flex-wrap gap-2">
-                <span className="inline-flex rounded-lg border-2 border-ink overflow-hidden text-sm font-bold">{(['marcar', 'analisar'] as const).map(m => <button key={m} className={'px-3 min-h-8 ' + (mode === m ? 'bg-ink text-bg' : '')} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : 'Toque analisa'}</button>)}</span>
+                <span className="seg" role="group">{(['marcar', 'analisar'] as const).map(m => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : 'Toque analisa'}</button>)}</span>
                 {c.theme === 'real' && !c.alt && <button className="btn sm ghost" disabled={ask.busy || !caps.ai} onClick={adapt}>Adaptar ao meu nível</button>}
                 {c.alt && <button className="btn sm ghost" onClick={swapVersion}>{c.adapted ? 'Ver o original' : 'Ver a versão adaptada'}</button>}
                 {c.paragraphs_translit && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, tr: !s.tr }))}>{show.tr ? 'Ocultar' : 'Mostrar'} transliteração</button>}
