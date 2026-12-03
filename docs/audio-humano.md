@@ -59,7 +59,7 @@ Desde 2026-12-03 o FLEURS e a Lingua Libre entram pelo Corpus Engine (W20, D-78)
 - **Common Voice** (Mozilla). Frases lidas por voluntários, CC0. O download do corpus pede conta no commonvoice.mozilla.org. Continua no ROADMAP até o Caio criar a conta. Não dá para publicar o corpus inteiro: são gigabytes, e a frase nem sempre tem tradução em português.
 - **FLEURS** (Google). Leitura em muitos idiomas, CC BY 4.0. É corpus de avaliação, frase longa, sem o recorte i+1 do pacote. Não substitui o Tatoeba aqui.
 - **Multilingual LibriSpeech / LibriVox**. Leitura de livro em domínio público ou CC BY 4.0. Capítulo, não frase de estudo.
-- **Forvo**. Não há licença aberta para republicar as pronúncias. Fica de fora.
+- **Forvo e Wikimedia, ao vivo (D-80).** A ficha da palavra, no site, tem "Outras vozes". O servidor pergunta o Forvo (chave `FORVO_KEY` no `.env`, nunca no git) e o Wikimedia Commons (arquivo do Wiktionary e da Lingua Libre). A página toca o link deles. O mp3 não é gravado. O link do Forvo vale cerca de 2 horas. Sem a chave, o Forvo responde "sem chave no servidor" e o Wikimedia continua.
 
 ## O que não fazer
 

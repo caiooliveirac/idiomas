@@ -14,7 +14,7 @@ import { WordXRay, SentXRay, SentExplosion } from './XRay'
 import { loadPack, wordInfo, infoLine, realOf, lemmaOf, type PackIx } from '../data/lang/pack'
 import { humanCredit, loadHuman, playHuman, type HumanClip } from '../data/lang/human'
 import { loadLex, lexInfo, senseLine, type LexIx } from '../data/lang/lex'
-import { wordAudio } from '../lib/corpus/client'
+import { liveVoices, speakHere, wordAudio, type LiveClip } from '../lib/corpus/client'
 import { attribution } from '../lib/corpus/sources'
 import type { WordRecording } from '../lib/corpus/types'
 
@@ -79,20 +79,44 @@ export function PackFacts({ w, alt, code, s }: { w: string; alt?: string; code: 
   )
 }
 
-/** W20: pronúncia da palavra por um falante (Lingua Libre), servida pelo site. No Artifact não aparece. */
+const PROV: Record<string, string> = { forvo: 'Forvo', wikimedia: 'Wikimedia' }
+
+/** W20: pronúncia gravada no corpus. D-80: no site, o botão pergunta Forvo e Wikimedia sem guardar o arquivo. */
 export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: string }) {
   const ix = usePack(code)
   const [recs, setRecs] = useState<WordRecording[]>([])
+  const [live, setLive] = useState<LiveClip[] | null>(null)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
   const key = (ix && (lemmaOf(ix, alt || w)?.lemma || lemmaOf(ix, w)?.lemma)) || alt || w
-  useEffect(() => { let live = true; setRecs([]); wordAudio(code, key).then(r => { if (live) setRecs(r) }); return () => { live = false } }, [code, key])
+  useEffect(() => { let on = true; setRecs([]); setLive(null); setNote(''); wordAudio(code, key).then(r => { if (on) setRecs(r) }); return () => { on = false } }, [code, key])
   const r = recs[0]
-  if (!r) return null
-  const play = () => { try { void new Audio(r.src).play().catch(() => {}) } catch { /* sem áudio */ } }
+  const here = speakHere()
+  if (!r && !here) return null
+  const play = (src: string) => { try { void new Audio(src).play().catch(() => {}) } catch { /* sem áudio */ } }
+  async function more() {
+    setBusy(true)
+    const j = await liveVoices(code, key)
+    setLive(j.items)
+    setNote(j.providers.filter(p => !p.ok && p.detail).map(p => `${PROV[p.id] || p.id}: ${p.detail}`).join(' · '))
+    setBusy(false)
+  }
   return (
-    <p className="m-0 mt-2 text-sm flex flex-wrap items-center gap-1.5">
-      <button type="button" className="btn sm" onClick={play}>▶ Falante nativo</button>
-      <a className="text-muted underline" href={r.url} target="_blank" rel="noopener noreferrer">Lingua Libre · voz: {r.author || r.speaker || 'anônimo'} ({r.license})</a>
-    </p>
+    <div className="m-0 mt-2 text-sm flex flex-col gap-1.5">
+      {r && <p className="m-0 flex flex-wrap items-center gap-1.5">
+        <button type="button" className="btn sm" onClick={() => play(r.src)}>▶ Falante nativo</button>
+        <a className="text-muted underline" href={r.url} target="_blank" rel="noopener noreferrer">Lingua Libre · voz: {r.author || r.speaker || 'anônimo'} ({r.license})</a>
+      </p>}
+      {here && <p className="m-0 flex flex-wrap items-center gap-1.5">
+        <button type="button" className="btn sm" disabled={busy} onClick={more}>{busy ? 'Buscando…' : 'Outras vozes'}</button>
+        {live?.map(c => <span key={c.url} className="inline-flex items-center gap-1">
+          <button type="button" className="btn sm" onClick={() => play(c.url)}>▶ {PROV[c.provider]}</button>
+          {c.page ? <a className="text-muted underline" href={c.page} target="_blank" rel="noopener noreferrer">{c.user || 'anônimo'} ({c.lic})</a> : <span className="text-muted">{c.user || 'anônimo'} ({c.lic})</span>}
+        </span>)}
+        {note && <span className="text-muted">{note}</span>}
+        {live && !live.length && !note && <span className="text-muted">Nenhuma gravação nesses provedores.</span>}
+      </p>}
+    </div>
   )
 }
 

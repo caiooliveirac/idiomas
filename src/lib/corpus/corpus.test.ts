@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { corpusQueryString, dictationScore, searchCorpus } from './client'
+import { corpusQueryString, dictationScore, liveUrlOk, liveVoices, searchCorpus } from './client'
 import { attribution, itemUrl, SOURCES, sourceInfo } from './sources'
 
 const sha = 'a'.repeat(64)
 describe('Corpus Engine no cliente', () => {
   it('registro de fontes: Common Voice não é redistribuível; FLORES+ é só avaliação', () => {
     expect(sourceInfo('commonvoice')?.redistribute).toBe(false)
+    expect(sourceInfo('forvo')?.redistribute).toBe(false)
     expect(sourceInfo('flores_plus')?.role).toBe('eval')
     expect(new Set(SOURCES.map(s => s.id)).size).toBe(SOURCES.length)
     for (const s of SOURCES) expect(s.license).toBeTruthy()
@@ -23,6 +24,19 @@ describe('Corpus Engine no cliente', () => {
       { id: sha, src: `/media/corpus/de/fleurs/aa/${sha}.mp3`, license: '', source: 'fleurs' }] }] }))
     expect(items[0].recordings).toHaveLength(1)
     expect(await searchCorpus({ lang: 'de' }, async () => { throw new Error('sem rede') })).toEqual([])
+  })
+  it('voz ao vivo só toca host permitido', async () => {
+    expect(liveUrlOk('https://apifree.forvo.com/audio/a.mp3')).toBe(true)
+    expect(liveUrlOk('https://upload.wikimedia.org/wikipedia/commons/a/a.ogg')).toBe(true)
+    expect(liveUrlOk('https://evil.example/a.mp3')).toBe(false)
+    expect(liveUrlOk('http://apifree.forvo.com/a.mp3')).toBe(false)
+    const j = await liveVoices('de', 'Hund', async () => ({ items: [
+      { provider: 'forvo', url: 'https://apifree.forvo.com/audio/a.mp3', user: 'ana', lic: 'Forvo', page: 'https://forvo.com/word/Hund/#de' },
+      { provider: 'forvo', url: 'https://evil.example/a.mp3', user: 'x', lic: 'Forvo', page: 'https://forvo.com/word/Hund/' },
+      { provider: 'wikimedia', url: 'https://upload.wikimedia.org/wikipedia/commons/a/a.ogg', user: 'k', lic: 'CC BY-SA 4.0', page: 'javascript:alert(1)' },
+    ], providers: [{ id: 'forvo', ok: true, detail: '' }] }))
+    expect(j.items).toHaveLength(2)
+    expect(j.items[1].page).toBe('')
   })
   it('nota do ditado por palavra, na ordem', () => {
     expect(dictationScore('Es hängt vom Wetter ab.', 'es hängt vom wetter ab').score).toBe(1)

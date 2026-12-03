@@ -36,6 +36,12 @@
       "terms": "Discursos do Parlamento Europeu com transcrição. B2+." },
     { "id": "opus", "name": "OPUS (seleção)", "url": "https://opus.nlpl.eu/", "item": "https://opus.nlpl.eu/",
       "license": "por subcorpus", "redistribute": false, "role": "study", "status": "planejado", "priority": "P4",
-      "terms": "Licença varia por subcorpus; só entra o subcorpus com licença conferida." }
+      "terms": "Licença varia por subcorpus; só entra o subcorpus com licença conferida." },
+    { "id": "forvo", "name": "Forvo", "url": "https://forvo.com/", "item": "https://forvo.com/word/{item}/",
+      "license": "termo do Forvo", "redistribute": false, "role": "study", "status": "ativo", "priority": "P1",
+      "terms": "Uso pessoal pela API. O link do áudio vale cerca de 2 h. É proibido guardar o mp3. A chave fica no servidor (FORVO_KEY), nunca no git." },
+    { "id": "wikimedia", "name": "Wikimedia Commons", "url": "https://commons.wikimedia.org/", "item": "https://commons.wikimedia.org/wiki/{item}",
+      "license": "por arquivo", "redistribute": false, "role": "study", "status": "ativo", "priority": "P1",
+      "terms": "Pronúncia do Wiktionary e da Lingua Libre, tocada no endereço do Commons. A licença é a do arquivo. O mp3 não é copiado para o servidor." }
   ]
 }

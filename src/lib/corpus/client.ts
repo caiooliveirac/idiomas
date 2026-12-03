@@ -49,6 +49,43 @@ export function wordAudio(lang: string, w: string, get: Get = defaultGet): Promi
 }
 export const forgetWordAudio = () => wordCache.clear()
 
+const LIVE_HOSTS = new Set(['apifree.forvo.com', 'apicommercial.forvo.com', 'audio.forvo.com', 'upload.wikimedia.org'])
+const PAGE_HOSTS = new Set(['forvo.com', 'www.forvo.com', 'commons.wikimedia.org'])
+
+export interface LiveClip { provider: 'forvo' | 'wikimedia'; url: string; user: string; lic: string; page: string }
+export interface LiveProvider { id: string; ok: boolean; detail: string }
+
+/** URL de áudio que a página pode tocar: https e host do provedor. */
+export function liveUrlOk(u: string): boolean {
+  try {
+    const x = new URL(u)
+    return x.protocol === 'https:' && !x.username && LIVE_HOSTS.has(x.hostname)
+  } catch { return false }
+}
+
+export function speakHere(): boolean {
+  if (typeof location === 'undefined') return false
+  const h = location.hostname
+  return h === 'idiomas.mnrs.com.br' || h === '127.0.0.1' || h === 'localhost'
+}
+
+const pageOk = (u: string) => {
+  try { const x = new URL(u); return x.protocol === 'https:' && PAGE_HOSTS.has(x.hostname) } catch { return false }
+}
+
+/** Forvo e Wikimedia, no clique. Sem cache: o link do Forvo expira e o termo proíbe guardar o áudio. */
+export async function liveVoices(lang: string, w: string, get: Get = defaultGet): Promise<{ items: LiveClip[]; providers: LiveProvider[] }> {
+  const empty = { items: [] as LiveClip[], providers: [] as LiveProvider[] }
+  try {
+    const j = await get(`/api/speak?lang=${encodeURIComponent(lang)}&w=${encodeURIComponent(w)}`)
+    if (!j) return empty
+    const items = (Array.isArray(j.items) ? j.items : []).filter((c: LiveClip) => (c?.provider === 'forvo' || c?.provider === 'wikimedia') && liveUrlOk(c.url) && !!c.lic)
+      .map((c: LiveClip) => ({ provider: c.provider, url: c.url, user: String(c.user || ''), lic: String(c.lic), page: pageOk(c.page) ? c.page : '' }))
+    const providers = (Array.isArray(j.providers) ? j.providers : []).filter((p: LiveProvider) => p && typeof p.id === 'string')
+    return { items, providers }
+  } catch { return empty }
+}
+
 /** Nota do ditado: fração de palavras da frase que o aluno escreveu na ordem (LCS por palavra, sem pontuação/caixa). */
 export function dictationScore(target: string, typed: string): { score: number; missed: string[] } {
   const w = (s: string) => s.normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}\s'’-]/gu, ' ').split(/\s+/).filter(Boolean)
