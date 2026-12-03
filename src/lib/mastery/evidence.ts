@@ -70,3 +70,10 @@ export function attempts(evs: LearningEvent[], topicOfCard: (id: string) => stri
 
 /** Primeiro registro de recast com categorias no log: erros do gapEx anteriores a ele entram como evidência legada. */
 export const legacyCutoff = (evs: LearningEvent[]) => evs.filter(e => e.kind === 'output_recast' && e.meta?.cats !== undefined).reduce((m, e) => Math.min(m, e.t), Infinity)
+
+/** Momento da última falha (Errei) de cada card, para a recência dos vizinhos confundíveis. */
+export function lastFailures(evs: LearningEvent[]) {
+  const m = new Map<string, number>()
+  for (const e of evs) if (e.kind === 'review' && e.item && e.grade === 1) m.set(e.item, Math.max(m.get(e.item) || 0, e.t))
+  return m
+}

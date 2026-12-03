@@ -3,7 +3,7 @@ import { plan, GOAL_PT, type DirectorInput, type Goal, type PlanItem } from '../
 import { detect, briefs } from '../lib/mastery/misconceptions'
 import { grammarGraph, byPrereq } from '../lib/mastery/prereq'
 import { uncertain } from '../lib/mastery'
-import { useMastery } from './Mastery'
+import { useMastery, cardsForNeighbors } from './Mastery'
 import { isNew } from '../lib/fsrs'
 import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
@@ -61,7 +61,7 @@ function InputBar({ code }: { code: string }) {
 }
 
 /** Entrada do diretor (W09) a partir do que já está no banco deste idioma. */
-function directorInput(code: string): DirectorInput {
+function directorInput(code: string, live?: { evs: any[] } | null): DirectorInput {
   const d = L(code), lv = app.global.langs[code].level, r = ROT[new Date().getDay()], dd = day(code), now = Date.now()
   const q = queueFor(code).length, due = d.cards.filter(c => !isNew(c) && (c.due || 0) <= now).length
   const last = (n: number) => Array.from({ length: n }, (_, i) => { const x = new Date(); x.setDate(x.getDate() - i); return d.days[dkey(x)] }).filter(Boolean) as Day[]
@@ -74,8 +74,8 @@ function directorInput(code: string): DirectorInput {
     week: { ler: sec(w7, 'ler') / 60, ouvir: (sec(w7, 'ouvir') + sec(w7, 'estudio')) / 60, treinar: sec(w7, 'treinar') / 60, produzir: sec(w7, 'produzir') / 60 },
     today: { min: Object.values(dd.sec || {}).reduce((a, b) => a + b, 0) / 60, reviews: dd.reviews, again: dd.again },
     hour: new Date().getHours(), examInDays: exam,
-    misc: byPrereq(briefs(detect(d.prof.gapEx || [], d.prof.interf, today(), undefined, now, d.cards.map(c => ({ lemma: c.lemma, lapses: c.lapses, last: c.last })))), grammarGraph(code)),
-    done: { cards: dd.reviews > 0 && q === 0, ler: dd.readings > 0, ouvir: dd.listened > 0, treinar: (dd.drills || 0) >= 5, produzir: dd.outputs > 0 },
+    misc: byPrereq(briefs(detect(d.prof.gapEx || [], d.prof.interf, today(), undefined, now, cardsForNeighbors(d.cards, live?.evs))), grammarGraph(code)),
+    done: { cards: dd.reviews > 0 && q === 0, ler: dd.readings > 0, ouvir: dd.listened > 0, treinar: (dd.drills || 0) >= 5, produzir: dd.outputs > 0, contraste: (dd.drills || 0) > 0 },
     labels: { ler: `Ler: ${THEMES[isBeginner(lv) ? 'viagem' : r.t].pt}`, produzir: r.o === 'falar' ? 'Falar com recast' : 'Escrever com recast' },
   }
 }
@@ -85,7 +85,7 @@ function Plan({ code }: { code: string }) {
   const lang = byCode(code), d = L(code), lv = app.global.langs[code].level
   if (!d) return null
   const now = Date.now(), unc = live ? uncertain(live.snap, 'rcl', now, 999).length + uncertain(live.snap, 'prd', now, 999).length : 0
-  const P = plan({ ...directorInput(code), uncertain: unc }), items = P.items
+  const P = plan({ ...directorInput(code, live), uncertain: unc }), items = P.items
   const m = P.total
   const next = items.findIndex(it => !it.done)
   const left = items.filter(it => !it.done).reduce((a, it) => a + it.min, 0)

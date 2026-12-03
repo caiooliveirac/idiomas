@@ -43,3 +43,10 @@ describe('acerto na 1ª tentativa', () => {
     expect(r['Partícula'].rate).toBe(1)
   })
 })
+
+describe('intercalação entre notas (revisão do Codex)', () => {
+  it('considera os tópicos já mostrados antes do recálculo da fila', () => {
+    const o = interleave([...it_(3, 'a'), ...it_(2, 'b')], 5, ['a', 'a', 'a', 'a', 'a'])
+    expect(o[0].topic).toBe('b')
+  })
+})
