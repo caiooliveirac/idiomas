@@ -320,11 +320,13 @@
         "W04",
         "W10"
       ],
-      "state": "em andamento: onda 1 (I-28 PDF, I-75 regra de ciclos, CardOverflow)",
+      "state": "em andamento: onda 1 mergeada (#80); onda 2 (I-21 sentidos/colocações, OMW, CEFR-J)",
       "spec": "docs/specs/W18-postergados.md",
       "branch": "claude/project-thread-8f9o1h",
-      "prs": [],
-      "next": "onda 2: I-21 sentidos/colocações/registro, OMW e CEFR-J"
+      "prs": [
+        80
+      ],
+      "next": "registro por lema no Mac (build_lex.py all com kaikki.org)"
     }
   ]
 }

@@ -11,7 +11,8 @@ import { glossPrompt } from '../lib/prompts'
 import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps } from '../ui'
 import { WordXRay, SentXRay, SentExplosion } from './XRay'
-import { loadPack, wordInfo, infoLine, realOf, type PackIx } from '../data/lang/pack'
+import { loadPack, wordInfo, infoLine, realOf, lemmaOf, type PackIx } from '../data/lang/pack'
+import { loadLex, lexInfo, senseLine, type LexIx } from '../data/lang/lex'
 
 /** W10 (Kaikki + Tatoeba): gênero, plural e IPA do lema e uma frase real com tradução, sem gastar nada. */
 export function usePack(code: string) {
@@ -20,16 +21,27 @@ export function usePack(code: string) {
   return ix
 }
 
+/** W18 (I-21): sentidos, colocações e registro do lema; arquivo à parte, baixado na primeira ficha aberta. */
+export function useLex(code: string) {
+  const [ix, setIx] = useState<LexIx | null>(null)
+  useEffect(() => { let live = true; setIx(null); loadLex(code).then(x => { if (live) setIx(x) }).catch(() => {}); return () => { live = false } }, [code])
+  return ix
+}
+
 export function PackFacts({ w, alt, code, s }: { w: string; alt?: string; code: string; s?: string }) {
-  const ix = usePack(code), lang = byCode(code)
-  if (!ix) return null
+  const ix = usePack(code), lx = useLex(code), lang = byCode(code)
+  if (!ix && !lx) return null
   const keys = [w, alt].filter(Boolean) as string[]
-  const info = keys.map(k => wordInfo(ix, k)).find(Boolean) || null
-  const real = keys.flatMap(k => realOf(ix, k)).filter(r => r.text !== s)[0]
-  if (!info && !real) return null
+  const info = ix ? keys.map(k => wordInfo(ix, k)).find(Boolean) || null : null
+  const real = ix ? keys.flatMap(k => realOf(ix, k)).filter(r => r.text !== s)[0] : undefined
+  const lex = lx ? lexInfo(lx, ...keys.map(k => (ix ? lemmaOf(ix, k)?.lemma : undefined)), ...keys) : null
+  if (!info && !real && !lex) return null
   return (
     <div className="mt-2 text-sm flex flex-col gap-1">
       {info && <p className="m-0 font-read" style={{ fontFamily: lang.font }} lang={code}>{infoLine(info, code)}</p>}
+      {lex?.reg || lex?.cefrj ? <p className="m-0 flex flex-wrap gap-1.5">{lex.reg && <span className="chip">{lex.reg}</span>}{lex.cefrj && !info?.cefr && <span className="chip">{lex.cefrj} (CEFR-J)</span>}</p> : null}
+      {lex && lex.senses.length > 0 && <p className="m-0"><span className="text-muted">Sentidos: </span>{senseLine(lex.senses)}</p>}
+      {lex && lex.colloc.length > 0 && <p className="m-0"><span className="text-muted">Combina com: </span><span className="font-read" style={{ fontFamily: lang.font }} lang={code}>{lex.colloc.join(' · ')}</span></p>}
       {real && <div className="m-0">
         <span className="text-muted">Frase real: </span><span className="font-read" style={{ fontFamily: lang.font }} lang={code}>{real.text}</span>
         <span className="text-muted"> · {real.trLang === 'pt' ? 'PT' : 'EN'}: {real.tr}</span>
