@@ -1,6 +1,6 @@
 # W07 · Cenas visuais multilíngues e image occlusion
 
-Estado: **concluído (fatias 1 e 2)**; pendente só o teste ao vivo com `sample` · branch `claude/project-thread-oc8auq` · dono: thread W07
+Estado: **concluído (fatias 1, 2 e 3)**; pendente só o teste ao vivo com `sample` · branches `claude/project-thread-oc8auq` (1–2), `claude/project-thread-hfwgtu` (3) · dono: thread W07
 Fontes: ROADMAP.md §W07, FINDINGS I-46, I-47, I-48, DECISIONS D-01, D-02, D-05, D-07.
 
 ## Escopo
@@ -66,6 +66,23 @@ Regras de validação (`validateScene`, `validatePack`, `validateOccl`): chaves 
 - [x] RTL correto no árabe (rótulos e frases), fontes certas em ja/ar.
 - [x] Build passa, testes passam, PR mergeado, Artifact publicado.
 
+## Fatia 3 (2026-12-03): viagem, 7 idiomas prontos, Pares e "o que já sei"
+Pedido do Caio: tocar o que ficou adiado ou só parcial nos recursos visuais. O que a fatia 2 deixou como ponto fraco virou escopo.
+- [x] 3 cenas de viagem desenhadas em primitivas (aeroporto, quarto de hotel, restaurante): 8 cenas no total, relações conferidas na geometria.
+- [x] Vocabulário embutido em **de, ja, ar, en, es, fr, it** para as 8 cenas (56 pacotes): sem rede nem Claude nos 7 idiomas. es/fr/it com artigo (gênero; antes de vogal, indefinido, porque "l'" esconde o gênero).
+- [x] Pares figura ↔ palavra (`pairStages`, `pairTry`, `objectSvg`): etapas de até 6 que repetem pares da anterior, como o modo Images do LangTrainer; "Misturar cenas" intercala todas as cenas do idioma (palavra repetida fica uma vez). Evento `drill` com `act: pares`.
+- [x] "O que já sei" (`know.ts`): na cena, objeto acende verde (card maduro ou palavra conhecida no léxico) ou azul (aprendendo); na estante, uma fileira de pontos por cena. Só evidência (D-35).
+- [x] Lembrar aceita formas extras (`forms`: Äpfel, Stühle, Pass, men…), também pedidas no prompt do pacote gerado. Corrige a falha 4 do Handoff.
+- [x] Toque: `pickTarget` dá preferência a um objeto 6× menor colado no toque (maçã sobre a mesa, chave ao lado do abajur). Corrige a falha 3.
+- [x] Bug achado: o artigo francês/italiano por regex comia letras ("les tomates" → "s tomates", "insalata" → "nsalata"). Corrigido, com teste; "l'addition" conta como certo para "une addition".
+- [x] Testes (50 no W07), `npm run check` verde, capturas Playwright: de 1200 px claro (aeroporto, Pares), es 390 px escuro (estante, restaurante, Pares), ar 390 px claro (hotel, Pares RTL).
+
+### Ciclo 3 (2026-12-03), contra LangTrainer Images, Mayer e as capturas
+1. **Sobreposição maior que a prometida.** Com 8 objetos, a 2ª etapa repete 4 (a última etapa fica presa ao fim da lista, como no LangTrainer). O texto dizia "repete 1 ou 2"; agora diz "repete alguns pares". O teste confere 1–2 só nas etapas do meio.
+2. **Pares no celular.** Com 2 colunas, as palavras ficavam abaixo da dobra e cada par pedia rolagem. Agora 3 colunas a 390 px: as 6 figuras e a 1ª palavra cabem na tela.
+3. **RTL.** No árabe, "· 1 erro" saía invertido dentro do botão RTL; agora o aviso vai em `dir=ltr`.
+4. **Figura sem contexto.** O travesseiro recortado sozinho é uma forma creme ambígua. Mantido de propósito: Pares vem depois de Explorar e o recorte é o mesmo desenho da cena (contiguidade de Mayer); registrado como ponto fraco.
+
 ## Checklist
 - [x] Ler CLAUDE, ROADMAP, DECISIONS, FINDINGS e o código (Cards, state, fsrs, claude, store, ui).
 - [x] Estudar bases obrigatórias no código: image-occlusion-enhanced (ngen.py), image-occlusion-in-browser (normal.js/group.js), Anki IO nativo (rslib + ts/routes/image-occlusion), Spatial Lingo (AssistantAI.cs), Segment Anything (README/API de prompts), Influent (página e reviews; sem código).
@@ -118,9 +135,11 @@ Regras de validação (`validateScene`, `validatePack`, `validateOccl`): chaves 
 - **Não feito:** geração ao vivo de pacote/cena/mnemônico/história (o ambiente de teste não tem `sample`; validação coberta por testes). Polígono livre no editor (rejeitado, ver Escopo).
 - **5 formas de falhar:** (1) o Claude devolve cena com objetos sobrepostos ou ilegíveis que passam na validação; (2) imagem de oclusão acima de ~220 KB mesmo comprimida (foto panorâmica) e o save falha; (3) toque em objeto pequeno no celular cai no vizinho (raio de 18 unidades); (4) `recallScore` não reconhece flexões irregulares (Apfel→Äpfel) e subconta; (5) o pacote gerado tem a palavra certa mas frase de relação que contradiz o desenho.
 - **3 pontos fracos e mitigação:** cenas esquemáticas (mitigar com cenas geradas por tema e oclusão sobre fotos do Caio); avaliação de "Lembrar" é por substring (mitigar com o léxico do W03 e o recast que já roda junto); imagens no `db` ocupam espaço (mitigar migrando para `assets` se a D-37 passar a incluir a capacidade).
+- **Fatia 3, arquivos:** `src/data/scenes/{index,packs,packs-latin,pack-util}.ts`, `src/lib/visual/{know,activities,geometry,scene,store}.ts`, `Stage.tsx` (`pickTarget`), `src/views/Scenes.tsx` (Pares, KnowDots), `.vis-shake` em `index.css`.
 - **Próximo passo exato:** o Caio (ou uma sessão no claude.ai) testar ao vivo: preparar a Cozinha em espanhol, criar uma cena "farmácia", gerar uma palavra-chave num card esquecido. Se algum falhar, ajustar o prompt em `src/lib/prompts.ts` (W07) e os limites de `sanitize*`.
 
 ## Registro de sessão
+- 2026-12-03: fatia 3 (pedido do Caio: o que ficou adiado nos recursos visuais): cenas de viagem, 7 idiomas embutidos, Pares, o que já sei, correções; ciclo 3.
 - 2026-12-03: spec criada; bases estudadas; fatia 1 implementada, testada, criticada e mergeada (PR #44, publicada pela thread de textos reais como v30).
 - 2026-12-03: fatia 2 (adendo Meta): dual coding, palavra-chave, palácio; ciclo 2.
 

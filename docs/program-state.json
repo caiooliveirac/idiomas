@@ -134,9 +134,9 @@
       "title": "Cenas visuais e image occlusion",
       "wave": 1,
       "depends": [],
-      "state": "concluída (fatias 1 e 2); falta teste ao vivo com sample",
+      "state": "concluída (fatias 1, 2 e 3); falta teste ao vivo com sample",
       "spec": "docs/specs/W07-cenas-visuais.md",
-      "branch": "claude/project-thread-oc8auq",
+      "branch": "claude/project-thread-hfwgtu",
       "prs": [
         44,
         57,

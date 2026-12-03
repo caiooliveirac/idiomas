@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 import type { Card } from '../fsrs'
 import type { Box, LangPack, Mask, OcclSet, Scene } from './types'
-import { shapesBox } from './geometry'
+import { pickTarget, shapesBox } from './geometry'
 import { mnemoSvg, sceneInner, sanitizeMnemo } from './scene'
 import { maskStates, type MaskState } from './occlusion'
 import { findScene, genScenes, getMnemo, getOccl, loadPack, occlNow, packNow, saveMnemo } from './store'
@@ -20,7 +20,7 @@ export function useBoxes(s: Scene | null | undefined) {
 
 /**
  * Cena em SVG. O desenho vem de primitivas validadas (nunca de markup cru), então pode ir como innerHTML.
- * Toque: o objeto sob o dedo; se cair no fundo, o objeto mais próximo num raio de 18 unidades (alvos pequenos no celular).
+ * Toque: `pickTarget` (objeto sob o dedo, com preferência para um objeto pequeno colado nele; no fundo, o mais próximo num raio de 18 unidades).
  */
 export function SceneView({ scene, marks = {}, labels, onTap, hidden, dim, lang, className = '' }: {
   scene: Scene; marks?: Record<string, Tone>; labels?: Record<string, string>; onTap?: (k: string) => void; hidden?: boolean; dim?: boolean; lang?: string; className?: string
@@ -39,11 +39,11 @@ export function SceneView({ scene, marks = {}, labels, onTap, hidden, dim, lang,
   function tap(e: React.MouseEvent<SVGSVGElement>) {
     if (!onTap || hidden) return
     const hit = (e.target as Element).closest?.('[data-k]')?.getAttribute('data-k')
-    if (hit) return onTap(hit)
-    const svg = ref.current, m = svg?.getScreenCTM(); if (!svg || !m) return
+    const svg = ref.current, m = svg?.getScreenCTM()
+    if (!svg || !m) { if (hit) onTap(hit); return }
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
-    const near = Object.entries(boxes).filter(([, b]) => p.x >= b.x - 18 && p.x <= b.x + b.w + 18 && p.y >= b.y - 18 && p.y <= b.y + b.h + 18).sort((a, b) => a[1].w * a[1].h - b[1].w * b[1].h)[0]
-    if (near) onTap(near[0])
+    const k = pickTarget(boxes, p.x, p.y, hit)
+    if (k) onTap(k)
   }
   return (
     <div className={'relative rounded-[12px] overflow-hidden border border-line bg-panel ' + className}>

@@ -111,5 +111,69 @@ const market: Scene = {
   actions: [{ who: 'seller', verb: 'sell', obj: 'bread' }],
 }
 
-export const SCENES: Scene[] = [kitchen, living, station, street, market]
+// ---- fatia 3 (2026-12-03): três cenas de viagem, o uso que o Caio mais quer nos 25 idiomas ----
+const prov3 = { by: 'claude-autor' as const, date: '2026-12-03', note: 'W07 fatia 3, cenas de viagem desenhadas à mão em primitivas' }
+
+const airport: Scene = {
+  id: 'aeroporto', v: 1, pt: 'Aeroporto', env: 'viagem', w: 800, h: 500, prov: prov3,
+  bg: [['r', 0, 0, 800, 330, '#e6e9ec'], ['r', 0, 330, 800, 170, '#c9ccd0'], ['l', 0, 330, 800, 330, 'steel', 3]],
+  objects: [
+    { k: 'window', pt: 'janela', shapes: [['r', 30, 40, 400, 170, 'steel', 6], ['r', 40, 50, 380, 150, 'sky']] },
+    { k: 'airplane', pt: 'avião', shapes: [['p', '135,122 118,92 140,92 168,118', 'white'], ['e', 240, 125, 110, 16, 'white'], ['p', '225,128 200,165 222,165 262,128', 'grey'], ['c', 335, 122, 6, 'glass'], ['r', 180, 120, 120, 3, 'blue']] },
+    { k: 'sign', pt: 'placa', shapes: [['l', 560, 30, 560, 60, 'ink', 2], ['l', 680, 30, 680, 60, 'ink', 2], ['r', 520, 60, 200, 50, 'blue', 6], ['p', '538,92 562,80 566,86 548,96', 'white'], ['r', 590, 76, 110, 8, 'white'], ['r', 590, 90, 80, 6, 'white']] },
+    { k: 'clerk', pt: 'atendente', kind: 'person', shapes: [['r', 590, 195, 56, 60, 'teal', 10], ['c', 618, 175, 20, 'skin2'], ['e', 618, 162, 20, 9, 'hair']] },
+    { k: 'counter', pt: 'balcão de check-in', shapes: [['r', 480, 250, 260, 20, 'wood', 4], ['r', 490, 270, 240, 110, '#8a6a4e', 3], ['r', 600, 300, 60, 40, '#a8835f', 3]] },
+    { k: 'passport', pt: 'passaporte', shapes: [['r', 515, 232, 26, 18, '#7a1f3d', 2], ['c', 528, 241, 4, 'cream']] },
+    { k: 'passenger', pt: 'passageiro', kind: 'person', shapes: [['r', 343, 360, 12, 60, 'ink'], ['r', 360, 360, 12, 60, 'ink'], ['r', 338, 290, 40, 72, 'orange', 8], ['c', 358, 272, 16, 'skin']] },
+    { k: 'suitcase', pt: 'mala', shapes: [['r', 410, 330, 6, 40, 'steel', 2], ['r', 390, 368, 46, 56, 'purple', 6], ['c', 398, 428, 5, 'ink'], ['c', 428, 428, 5, 'ink']] },
+  ],
+  relations: [
+    { a: 'airplane', rel: 'in', b: 'window' }, { a: 'sign', rel: 'above', b: 'counter' }, { a: 'passport', rel: 'on', b: 'counter' },
+    { a: 'suitcase', rel: 'next_to', b: 'passenger' }, { a: 'passenger', rel: 'left_of', b: 'counter' }, { a: 'window', rel: 'left_of', b: 'sign' },
+  ],
+  actions: [{ who: 'clerk', verb: 'check', obj: 'passport' }, { who: 'passenger', verb: 'wait' }],
+}
+
+const hotel: Scene = {
+  id: 'hotel', v: 1, pt: 'Quarto de hotel', env: 'viagem', w: 800, h: 500, prov: prov3,
+  bg: [['r', 0, 0, 800, 320, '#e9dfd0'], ['r', 0, 320, 800, 180, '#b88f68'], ['l', 0, 320, 800, 320, 'dark', 3]],
+  objects: [
+    { k: 'wardrobe', pt: 'armário', shapes: [['r', 30, 90, 150, 300, 'wood', 6], ['l', 105, 100, 105, 380, 'dark', 3], ['c', 95, 240, 5, 'cream'], ['c', 115, 240, 5, 'cream']] },
+    { k: 'picture', pt: 'quadro', shapes: [['r', 300, 80, 140, 90, 'dark', 3], ['r', 308, 88, 124, 74, '#cfe3d2'], ['p', '308,162 360,110 400,150 432,125 432,162', 'leaf'], ['c', 410, 106, 9, 'yellow']] },
+    { k: 'bed', pt: 'cama', shapes: [['r', 230, 200, 280, 90, 'dark', 8], ['r', 220, 270, 330, 60, 'white', 8], ['r', 320, 272, 230, 58, 'blue', 8], ['r', 228, 330, 12, 30, 'dark'], ['r', 530, 330, 12, 30, 'dark']] },
+    { k: 'pillow', pt: 'travesseiro', shapes: [['r', 240, 248, 70, 30, 'cream', 12]] },
+    { k: 'towel', pt: 'toalha', shapes: [['r', 420, 256, 60, 16, 'pink', 4], ['r', 420, 266, 60, 4, 'white']] },
+    { k: 'nightstand', pt: 'criado-mudo', shapes: [['r', 580, 280, 100, 90, 'wood', 4], ['r', 592, 318, 76, 4, 'dark'], ['c', 630, 340, 4, 'cream']] },
+    { k: 'lamp', pt: 'abajur', shapes: [['r', 626, 212, 8, 54, 'steel'], ['p', '600,215 660,215 648,180 612,180', 'yellow'], ['e', 630, 270, 22, 8, 'dark']] },
+    { k: 'key', pt: 'chave', shapes: [['c', 664, 272, 6, '#c9a227'], ['l', 670, 272, 682, 272, '#c9a227', 3]] },
+  ],
+  relations: [
+    { a: 'pillow', rel: 'on', b: 'bed' }, { a: 'towel', rel: 'on', b: 'bed' }, { a: 'lamp', rel: 'on', b: 'nightstand' },
+    { a: 'key', rel: 'next_to', b: 'lamp' }, { a: 'nightstand', rel: 'right_of', b: 'bed' }, { a: 'picture', rel: 'above', b: 'bed' },
+    { a: 'wardrobe', rel: 'left_of', b: 'bed' },
+  ],
+  actions: [],
+}
+
+const restaurant: Scene = {
+  id: 'restaurante', v: 1, pt: 'Restaurante', env: 'viagem', w: 800, h: 500, prov: prov3,
+  bg: [['r', 0, 0, 800, 320, '#efe2cf'], ['r', 0, 320, 800, 180, '#a0764f'], ['l', 0, 320, 800, 320, 'dark', 3], ['r', 0, 150, 800, 8, '#d9c4a3']],
+  objects: [
+    { k: 'chair', pt: 'cadeira', shapes: [['r', 150, 220, 14, 110, 'wood', 3], ['r', 150, 320, 90, 14, 'wood', 3], ['r', 152, 334, 10, 92, 'dark'], ['r', 228, 334, 10, 92, 'dark']] },
+    { k: 'customer', pt: 'cliente', kind: 'person', shapes: [['r', 200, 314, 52, 14, 'ink'], ['r', 240, 314, 12, 70, 'ink'], ['r', 175, 240, 48, 80, 'green', 10], ['c', 199, 222, 18, 'skin'], ['e', 199, 210, 18, 8, 'hair']] },
+    { k: 'table', pt: 'mesa', shapes: [['r', 250, 280, 300, 16, 'cream', 3], ['r', 250, 296, 300, 40, 'cream', 2], ['r', 270, 336, 12, 90, 'dark'], ['r', 518, 336, 12, 90, 'dark']] },
+    { k: 'menu', pt: 'cardápio', shapes: [['r', 300, 244, 36, 36, 'red', 2], ['r', 306, 252, 24, 4, 'cream'], ['r', 306, 260, 18, 3, 'cream'], ['r', 306, 266, 20, 3, 'cream']] },
+    { k: 'glass', pt: 'copo', shapes: [['p', '400,250 420,250 417,280 403,280', '#cfe6f2'], ['p', '402,262 418,262 417,280 403,280', 'sky']] },
+    { k: 'bottle', pt: 'garrafa', shapes: [['r', 440, 232, 22, 48, 'leaf', 5], ['r', 446, 218, 10, 16, 'leaf', 2], ['r', 442, 248, 18, 14, 'cream', 2]] },
+    { k: 'bill', pt: 'conta', shapes: [['r', 490, 258, 30, 22, 'white', 1], ['r', 494, 263, 22, 2, 'ink'], ['r', 494, 268, 16, 2, 'ink'], ['r', 494, 274, 20, 2, 'ink']] },
+    { k: 'waiter', pt: 'garçom', kind: 'person', shapes: [['r', 612, 350, 13, 70, 'ink'], ['r', 630, 350, 13, 70, 'ink'], ['r', 606, 270, 44, 82, 'white', 8], ['r', 614, 280, 28, 70, 'ink', 6], ['p', '620,272 636,272 628,280', 'red'], ['c', 628, 250, 17, 'skin2']] },
+  ],
+  relations: [
+    { a: 'menu', rel: 'on', b: 'table' }, { a: 'glass', rel: 'on', b: 'table' }, { a: 'bottle', rel: 'next_to', b: 'glass' },
+    { a: 'bill', rel: 'on', b: 'table' }, { a: 'chair', rel: 'left_of', b: 'table' }, { a: 'waiter', rel: 'right_of', b: 'table' },
+  ],
+  actions: [{ who: 'customer', verb: 'read', obj: 'menu' }],
+}
+
+export const SCENES: Scene[] = [kitchen, living, station, street, market, airport, hotel, restaurant]
 export const sceneById = (id: string) => SCENES.find(s => s.id === id)

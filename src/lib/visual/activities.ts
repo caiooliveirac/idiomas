@@ -13,8 +13,10 @@ export function shuffle<T>(xs: T[], r: () => number): T[] {
 }
 
 const ARTICLES: Record<string, RegExp> = {
-  de: /^(der|die|das|den|dem|des|ein|eine|einen)\s+/i, en: /^(the|a|an)\s+/i, fr: /^(le|la|les|l'|l’|un|une|des)\s*/i,
-  es: /^(el|la|los|las|un|una)\s+/i, it: /^(il|lo|la|i|gli|le|l'|l’|un|uno|una)\s*/i, nl: /^(de|het|een)\s+/i,
+  de: /^(der|die|das|den|dem|des|ein|eine|einen)\s+/i, en: /^(the|a|an)\s+/i, fr: /^(?:(?:les|le|la|un|une|des)\s+|l['’]\s*)/i,
+  es: /^(el|la|los|las|un|una)\s+/i,
+  // fr/it: o elidido (l', un') cola na palavra; os outros exigem espaço (antes, "les" virava "le" + "s tomates" e "insalata" perdia o "i")
+  it: /^(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|(?:l|un)['’]\s*)/i, nl: /^(de|het|een)\s+/i,
   pt: /^(o|a|os|as|um|uma)\s+/i, sv: /^(en|ett)\s+/i, da: /^(en|et)\s+/i, no: /^(en|ei|et)\s+/i, el: /^(ο|η|το|οι|τα)\s+/i,
 }
 /** Normaliza para comparar respostas: minúsculas, sem pontuação; no árabe e no hebraico tira sinais vocálicos e o artigo ال. */
@@ -24,7 +26,7 @@ export function normAnswer(s: string, lang: string): string {
   if (lang === 'he') t = t.replace(/[֑-ׇ]/g, '')
   return t.replace(/[\s\p{P}\p{S}]+/gu, ' ').trim()
 }
-const stripArticle = (s: string, lang: string) => (ARTICLES[lang] ? s.replace(ARTICLES[lang], '') : s)
+export const stripArticle = (s: string, lang: string) => (ARTICLES[lang] ? s.replace(ARTICLES[lang], '') : s)
 
 export type Verdict = 'certo' | 'artigo' | 'quase' | 'errado'
 /**
@@ -40,6 +42,8 @@ export function checkName(given: string, item: LangPack['items'][string], lang: 
   if (item.translit) ok.add(normAnswer(item.translit, lang)).add(normAnswer(item.translit.normalize('NFD').replace(/[̀-ͯ]/g, ''), lang))
   if (ok.has(g)) return 'certo'
   const bare = normAnswer(stripArticle(given.trim(), lang), lang)
+  // fr/it: "l'addition" é o artigo definido certo de "une addition" (a elisão esconde o gênero, não é erro)
+  if ((lang === 'fr' || lang === 'it') && /^l['’]/i.test(given.trim()) && ok.has(bare) && /^[aeiouhàâéèêîôûœ]/i.test(bare)) return 'certo'
   if (ARTICLES[lang] && bare !== g && ok.has(bare)) return 'artigo'
   for (const o of ok) if (o && lev(o, g) <= (o.length > 5 ? 1 : 0)) return 'quase'
   for (const o of ok) if (o && bare && lev(o, bare) <= (o.length > 5 ? 1 : 0)) return 'quase'
@@ -57,13 +61,14 @@ export function lev(a: string, b: string): number {
   return prev[B.length]
 }
 
-/** "Lembrar": quais objetos o aluno mencionou na descrição feita de memória. Procura o lema (sem artigo) como substring normalizada. */
+/** "Lembrar": quais objetos o aluno mencionou na descrição feita de memória. Procura o lema (sem artigo) e as formas extras
+ *  do pacote (plurais irregulares, nome curto) como prefixo de palavra normalizado. */
 export function recallScore(text: string, s: Scene, p: LangPack): { hit: string[]; miss: string[] } {
   const lang = p.lang, t = ' ' + normAnswer(text, lang) + ' '
   const hit: string[] = [], miss: string[] = []
   for (const o of s.objects) {
     const it = p.items[o.k]; if (!it) continue
-    const forms = [it.lemma, stripArticle(it.w, lang), it.reading || ''].map(f => normAnswer(f, lang)).filter(f => f.length >= 1)
+    const forms = [it.lemma, stripArticle(it.w, lang), it.reading || '', ...(it.forms || [])].map(f => normAnswer(f, lang)).filter(f => f.length >= 1)
     // línguas com espaço: exige início de palavra (evita "Uhr" dentro de "Fuhre") e aceita sufixo (Tasse → Tassen);
     // árabe/hebraico aceitam prefixos clíticos (و, ب, ل…); ja/zh/th: substring simples
     const spaced = !['ja', 'zh', 'th'].includes(lang)
@@ -97,4 +102,43 @@ export function whereRounds(s: Scene, p: LangPack, seed: number): Round[] {
     const opts = shuffle([i, ...others], r)
     return { kind: 'where' as const, a: rel.a, b: rel.b, options: opts.map(j => p.rel[j]), correct: opts.indexOf(i) }
   })
+}
+
+// ---------- Pares: figura ↔ palavra ----------
+/**
+ * Etapas de até `size` pares, como o modo Images do LangTrainer (`ImagesModule.nextStageStart`, Apache-2.0):
+ * a etapa seguinte repete 1–2 pares da anterior, o que força recuperar de novo o que acabou de ser casado,
+ * e a última etapa termina exatamente no fim da lista.
+ */
+export function pairStages<T>(items: T[], seed: number, size = 6): T[][] {
+  const r = rng(seed), xs = shuffle(items, r), out: T[][] = []
+  if (!xs.length) return out
+  const n = Math.min(size, xs.length), maxStart = xs.length - n
+  let start = 0
+  for (;;) {
+    out.push(xs.slice(start, start + n))
+    if (start + n >= xs.length) break
+    const repeat = 1 + Math.floor(r() * Math.min(2, n))
+    start = Math.min(start + Math.max(1, n - repeat), maxStart)
+  }
+  return out
+}
+export interface PairState { done: Record<string, 'ok' | 'shown'>; miss: Record<string, number> }
+export type PairVerdict = 'ok' | 'wrong' | 'shown'
+/**
+ * Uma tentativa de casar a palavra `word` com a figura `pic` (ambas identificadas pelo id do item).
+ * Errou → conta 1 erro para a palavra; no 2º erro a resposta é mostrada (D-35: resposta só depois de tentar).
+ */
+export function pairTry(st: PairState, word: string, pic: string): { st: PairState; v: PairVerdict } {
+  if (st.done[word] || st.done[pic]) return { st, v: 'wrong' }
+  if (word === pic) return { st: { ...st, done: { ...st.done, [word]: 'ok' } }, v: 'ok' }
+  const m = (st.miss[word] || 0) + 1
+  const next: PairState = { done: st.done, miss: { ...st.miss, [word]: m } }
+  if (m >= 2) return { st: { ...next, done: { ...st.done, [word]: 'shown' } }, v: 'shown' }
+  return { st: next, v: 'wrong' }
+}
+/** Na mistura de cenas, a mesma palavra com duas figuras (Fenster na cozinha e no aeroporto) seria ambígua: fica a primeira. */
+export function uniqueByWord<T extends { w: string }>(xs: T[]): T[] {
+  const seen = new Set<string>()
+  return xs.filter(x => { const k = x.w.toLocaleLowerCase(); if (seen.has(k)) return false; seen.add(k); return true })
 }
