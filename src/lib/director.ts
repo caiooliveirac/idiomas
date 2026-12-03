@@ -3,7 +3,7 @@
 // Spec e regras: docs/specs/W09-dominio-diretor.md §4.
 
 export type Goal = 'escuta' | 'leitura' | 'fala' | 'prova'
-export type Act = 'cards' | 'contraste' | 'sondagem' | 'ler' | 'ouvir' | 'treinar' | 'produzir'
+export type Act = 'cards' | 'contraste' | 'sondagem' | 'ler' | 'ouvir' | 'treinar' | 'produzir' | 'missao'
 export const GOAL_PT: Record<Goal, string> = { escuta: 'entender vídeo e podcast', leitura: 'ler com fluência', fala: 'falar', prova: 'passar na prova' }
 
 /** Uma misconception ativa já resumida para o diretor (ver mastery/misconceptions.ts). */
@@ -24,13 +24,15 @@ export interface DirectorInput {
   uncertain?: number                    // itens "incertos" em recuperar/produzir
   done?: Partial<Record<Act, boolean>>
   labels?: Partial<Record<Act, string>> // títulos vindos da tela (tema da leitura, falar ou escrever)
+  /** Dia de simulação (rotação "falar" ou objetivo fala/prova): a âncora da sessão vira uma missão curta (I-99). */
+  sim?: boolean
 }
 
 export interface PlanItem { a: Act; v: string; min: number; t: string; why: string; done: boolean; tag?: 'prioridade' | 'reforço' | 'sondagem' | 'leve' }
 
-const VIEW: Record<Act, string> = { cards: 'cards', contraste: 'pontes', sondagem: 'cards', ler: 'ler', ouvir: 'ouvir', treinar: 'treinar', produzir: 'produzir' }
+const VIEW: Record<Act, string> = { cards: 'cards', contraste: 'pontes', sondagem: 'cards', ler: 'ler', ouvir: 'ouvir', treinar: 'treinar', produzir: 'produzir', missao: 'missoes' }
 const TITLE: Record<Act, string> = {
-  cards: 'Revisar cards (FSRS)', contraste: 'Contraste do erro que mais se repete', sondagem: 'Sondagem rápida', ler: 'Ler', ouvir: 'Ouvir sem legenda', treinar: 'Ditado e shadowing', produzir: 'Falar ou escrever com recast',
+  cards: 'Revisar cards (FSRS)', contraste: 'Contraste do erro que mais se repete', sondagem: 'Sondagem rápida', ler: 'Ler', ouvir: 'Ouvir sem legenda', treinar: 'Ditado e shadowing', produzir: 'Falar ou escrever com recast', missao: 'Missão curta (simulação)',
 }
 
 /** Participação-alvo do tempo de input/produção por objetivo (cards ficam fora: são calculados pela fila). */
@@ -135,5 +137,31 @@ export function plan(i: DirectorInput): Plan {
     if (tired && k === 'ouvir') why.push(`Mais leve porque ${tired}.`)
     out.push(mk(k, mins[x], why.join(' '), behind[k] ? 'reforço' : tired && k === 'ouvir' ? 'leve' : undefined))
   })
+  anchor(out, i, tired, mk)
   return { note: tired ? `Hoje mais curto (${M} min): ${tired}.` : null, total: M, items: out }
+}
+
+export const ANCHOR_MIN = 5
+/**
+ * I-99: toda sessão tem uma âncora de contexto, uma leitura graduada ou uma simulação curta (missão).
+ * Em dia de simulação o bloco de produção vira missão (fala numa missão conta como produção, D-42). Nos outros dias,
+ * se o orçamento não deixou leitura, uma leitura curta entra tirando minutos do maior bloco de input/produção.
+ * O total do dia não muda. Cansado, a âncora fica a leitura (missão pede mais esforço).
+ */
+function anchor(out: PlanItem[], i: DirectorInput, tired: string | null, mk: (a: Act, min: number, why: string, tag?: PlanItem['tag']) => PlanItem) {
+  const done = i.done || {}
+  const prod = out.findIndex(x => x.a === 'produzir')
+  if (i.sim && !tired && prod >= 0 && out[prod].min >= ANCHOR_MIN) {
+    const p = out[prod]
+    out[prod] = { ...mk('missao', p.min, `Hoje é dia de simulação: uma missão curta com personagens é a produção do dia, e cada fala sua vira dado de lacuna. ${p.why}`), done: !!done.missao || p.done }
+    return
+  }
+  const ler = out.find(x => x.a === 'ler')
+  if (ler && ler.min >= MIN_BLOCK) { ler.why += ' É a leitura graduada da sessão: o vocabulário revisado aparece em contexto.'; return }
+  const mods = out.filter(x => x.a === 'ouvir' || x.a === 'treinar' || x.a === 'produzir')
+  const donor = mods.sort((a, b) => b.min - a.min)[0]
+  if (!donor || donor.min < MIN_BLOCK + ANCHOR_MIN) return
+  donor.min -= ANCHOR_MIN
+  if (ler) { ler.min += ANCHOR_MIN; ler.why += ' É a leitura graduada da sessão.'; return }
+  out.push(mk('ler', ANCHOR_MIN, 'Leitura graduada curta: toda sessão tem um texto no seu nível, onde o vocabulário revisado aparece em contexto.'))
 }

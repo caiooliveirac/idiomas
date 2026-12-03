@@ -274,6 +274,43 @@
         70
       ],
       "next": "verificar no app publicado com dados reais (P1)"
+    },
+    {
+      "id": "W16",
+      "title": "Completar os parciais das pesquisas (P5)",
+      "wave": 2,
+      "depends": [
+        "W06",
+        "W05",
+        "W04",
+        "W13",
+        "W12"
+      ],
+      "state": "concluída: I-45, I-31, I-23, I-16; LanguageTool pronto, roda só fora da nuvem (D-53)",
+      "spec": "docs/specs/W16-parciais.md",
+      "branch": "claude/project-thread-ai3pds",
+      "prs": [
+        72
+      ],
+      "next": "rodar scripts/lt/check.ts contra LanguageTool real no Mac (P3)"
+    },
+    {
+      "id": "W17",
+      "title": "Pendências do checklist (fora gamificação, visual e rede)",
+      "wave": 2,
+      "depends": [
+        "W02",
+        "W09",
+        "W12",
+        "W13"
+      ],
+      "state": "concluída: I-99, I-103, I-91, I-09, teste de I-108; pesquisa pendente fechada",
+      "spec": "docs/specs/W17-pendencias.md",
+      "branch": "claude/project-thread-w61xpv",
+      "prs": [
+        76
+      ],
+      "next": "uso real: I-108 (semana), I-09 (≥ 400 revisões), I-88 (teste do W13)"
     }
   ]
 }

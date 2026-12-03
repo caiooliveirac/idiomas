@@ -76,8 +76,9 @@ function directorInput(code: string, live?: { evs: any[] } | null): DirectorInpu
     today: { min: Object.values(dd.sec || {}).reduce((a, b) => a + b, 0) / 60, reviews: dd.reviews, again: dd.again },
     hour: new Date().getHours(), examInDays: exam,
     misc: byPrereq(briefs(detect(d.prof.gapEx || [], d.prof.interf, today(), undefined, now, cardsForNeighbors(d.cards, live?.evs))), grammarGraph(code)),
-    done: { cards: dd.reviews > 0 && q === 0, ler: dd.readings > 0, ouvir: dd.listened > 0, treinar: (dd.drills || 0) >= 5, produzir: dd.outputs > 0, contraste: (dd.drills || 0) > 0 },
+    done: { cards: dd.reviews > 0 && q === 0, ler: dd.readings > 0, ouvir: dd.listened > 0, treinar: (dd.drills || 0) >= 5, produzir: dd.outputs > 0, contraste: (dd.drills || 0) > 0, missao: (dd.sec?.missoes || 0) >= 180 },
     labels: { ler: `Ler: ${THEMES[isBeginner(lv) ? 'viagem' : r.t].pt}`, produzir: r.o === 'falar' ? 'Falar com recast' : 'Escrever com recast' },
+    sim: r.o === 'falar' || d.prof.goal === 'fala' || d.prof.goal === 'prova',
   }
 }
 
