@@ -183,3 +183,15 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Decisão.** O LanguageTool (I-116) não roda na página: precisa de servidor Java e dicionários morfológicos de centenas de MB, e a página não tem rede (D-01). Uma sessão fora do app (Mac do Caio com `docker run erikvl87/languagetool`, ou o servidor público com até 20 pedidos/min) checa as produções com `scripts/lt/check.ts`, e `src/lib/agents/languagetool.ts` transforma as correções em pedido `cards.add` da caixa de entrada (W12), que nasce para revisão. Cobre 14 dos 25 idiomas do app. No app, o feedback continua sendo o recast do Claude.
 **Motivo.** O LanguageTool é um segundo avaliador baseado em regras, barato e reproduzível, bom para o alemão, onde o Claude é o único avaliador hoje. Servidor local evita mandar texto do Caio para fora.
 **Gatilho para rever.** O app passar a guardar as produções inteiras (hoje só os erros do recast ficam em `gapEx`); aí o lote pode ler do banco em vez de um arquivo colado.
+
+*D-60 e D-61 vêm do W17 (pendências do checklist). A faixa D-60+ foi escolhida para não colidir com as threads de gamificação e visual, que rodam em paralelo.*
+
+## D-60 · Importar cards pela caixa de entrada, nunca direto (2026-12-03, W17)
+**Decisão.** CSV/TSV, JSON e o "Notas em texto puro" do Anki entram pela aba Progresso → Exportar e importar, mas o importador (`src/lib/importCards.ts`) só escreve pedidos `cards.add` em `l-<lang>/inbox` do idioma atual. A caixa do W12 valida e os cards nascem `needsReview`. Linhas marcadas com outro idioma ficam de fora. O estado do FSRS de um backup não é restaurado: o card volta novo.
+**Motivo.** Um caminho só de entrada de conteúdo, com as mesmas regras de escrita, glosa até o A2 e duplicatas (D-35), e nada de misturar idiomas. Restaurar estado de memória de outro programa daria intervalos que o modelo deste app não produziu e contaminaria o otimizador.
+**Gatilho para rever.** Migração de um baralho grande do Anki com histórico (aí o caminho é o da D-16: conversor fora do app gravando `review.log`).
+
+## D-61 · Benchmark de algoritmos só lê (2026-12-03, W17)
+**Decisão.** "Comparar algoritmos" mostra FSRS-6, os pesos em uso, FSRS-5, SM-2 e a média de acertos nas revisões do idioma, sem trocar nada. Trocar pesos continua sendo só pelo otimizador do W02, com hold-out.
+**Motivo.** Com poucas revisões a ordem é ruído; a comparação serve para ver se o FSRS ganha do piso nos dados do Caio, não para escolher agendador.
+**Gatilho para rever.** Mais de 1.000 revisões em um idioma com o SM-2 ganhando do FSRS no log loss.

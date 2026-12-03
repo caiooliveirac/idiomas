@@ -99,3 +99,27 @@ describe('revisão do Codex (PR #20/#36)', () => {
     expect(get(plan(base({ misc: [{ ...misc[0], remedy: 'pontes' }], done: { contraste: true } })), 'contraste')!.done).toBe(true)
   })
 })
+
+describe('âncora da sessão (I-99): 1 leitura graduada ou 1 simulação curta', () => {
+  const has = (p: ReturnType<typeof plan>) => p.items.some(x => (x.a === 'ler' || x.a === 'missao') && x.min > 0)
+  it('todo plano tem leitura ou missão, e o total não muda', () => {
+    for (const goal of ['escuta', 'leitura', 'fala', 'prova'] as const) for (const m of [10, 15, 30, 60]) for (const sim of [false, true]) for (const due of [0, 30, 600]) {
+      const p = plan(base({ goal, minutes: m, sim, due }))
+      expect(has(p)).toBe(true); expect(sum(p)).toBe(p.total)
+    }
+  })
+  it('dia de simulação troca a produção por uma missão curta', () => {
+    const p = plan(base({ sim: true }))
+    expect(get(p, 'produzir')).toBeUndefined()
+    const m = get(p, 'missao')!
+    expect(m.v).toBe('missoes'); expect(m.why).toMatch(/simulação/)
+    expect(plan(base({ sim: true, done: { missao: true } })).items.find(x => x.a === 'missao')!.done).toBe(true)
+  })
+  it('cansado, a âncora fica a leitura', () => {
+    const p = plan(base({ sim: true, hour: 23 }))
+    expect(get(p, 'missao')).toBeUndefined(); expect(has(p)).toBe(true)
+  })
+  it('sem simulação, a leitura existente é marcada como a leitura graduada', () => {
+    expect(get(plan(base()), 'ler')!.why).toMatch(/leitura graduada/)
+  })
+})

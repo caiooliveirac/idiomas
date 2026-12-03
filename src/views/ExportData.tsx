@@ -1,6 +1,8 @@
 // W12 · botão de exportação completa (D-36). Usa a capacidade `downloads`; sem ela, cai no download do navegador.
 import { useState } from 'react'
-import { app, loadLang } from '../state'
+import { app, loadLang, checkInbox } from '../state'
+import { parseDeck, toInboxDocs } from '../lib/importCards'
+import { byCode } from '../lib/languages'
 import * as db from '../lib/store'
 import { LANGS } from '../lib/languages'
 import { buildExport, cardsCsv } from '../lib/exportData'
@@ -29,6 +31,23 @@ async function save(filename: string, data: string, type: string) {
 export default function ExportData() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [imsg, setImsg] = useState('')
+  /** I-91: arquivo → pedidos cards.add na caixa do idioma atual; a caixa valida e os cards nascem para revisão (D-54). */
+  async function importFile(f: File | undefined) {
+    if (!f) return
+    const code = app.global.current, lang = byCode(code)
+    try {
+      setImsg('Lendo ' + f.name + '…')
+      const p = parseDeck(await f.text(), f.name)
+      const { docs, other } = toInboxDocs(p.rows, code, Date.now(), f.name)
+      if (!docs.length) { setImsg(`Nenhum card de ${lang.pt.toLowerCase()} em ${f.name}${other ? ` (${other} de outros idiomas ficaram de fora)` : ''}${p.skipped.length ? `; ${p.skipped.length} linha(s) sem palavra-alvo` : ''}.`); return }
+      await loadLang(code)
+      for (const d of docs) await db.setNow(`l-${code}/inbox/${d.id}`, d)
+      await checkInbox(code, true)
+      const n = docs.reduce((a, d) => a + d.payload.cards.length, 0)
+      setImsg(`${n} card(s) de ${lang.pt.toLowerCase()} enviados para a caixa de entrada${other ? `; ${other} de outros idiomas ficaram de fora` : ''}${p.skipped.length ? `; ${p.skipped.length} linha(s) sem palavra-alvo` : ''}. Os aceitos aparecem nos Cards marcados para revisão; duplicados e escrita errada são recusados.`)
+    } catch { setImsg('Não consegui ler o arquivo. Use CSV, TSV, JSON ou o "Notas em texto puro" do Anki.') }
+  }
   async function run(kind: 'json' | 'csv') {
     setBusy(true); setMsg('Juntando os dados…')
     try {
@@ -60,13 +79,17 @@ export default function ExportData() {
   }
 
   return (
-    <Panel title="Exportar meus dados">
+    <Panel title="Exportar e importar">
       <p className="text-sm text-muted mb-3">Tudo o que o app guarda, de todos os idiomas em uso: perfil, cards com o estado do FSRS, dias, textos, léxico, biblioteca, eventos e cenários. Serve de backup e para levar a outro programa.</p>
       <div className="flex flex-wrap gap-2">
         <button className="btn sm y" disabled={busy} onClick={() => run('json')}>Baixar tudo (JSON)</button>
         <button className="btn sm" disabled={busy} onClick={() => run('csv')}>Baixar cards (CSV)</button>
       </div>
       {msg && <div className="status mt-2" role="status">{msg}</div>}
+      <h3 className="font-semibold mt-5 mb-1">Importar cards</h3>
+      <p className="text-sm text-muted mb-2">Para o idioma atual: CSV ou TSV (palavra, tradução), JSON (backup deste app ou lista de objetos) ou, do Anki, Arquivo → Exportar → "Notas em texto puro". O pacote .apkg não entra no navegador. Tudo passa pela caixa de entrada: cards repetidos ou fora da escrita do idioma são recusados e os aceitos nascem marcados para revisão.</p>
+      <input type="file" accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json" className="text-sm" onChange={e => { importFile(e.target.files?.[0]); e.target.value = '' }} />
+      {imsg && <div className="status mt-2" role="status">{imsg}</div>}
     </Panel>
   )
 }
