@@ -171,7 +171,7 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - [x] Teste em de, ja, ar (testes de economia, chefe e trilhas rodam com lemas/itens nos três; IME do japonês tratado no chefe)
 - [x] Publicar Artifact e fechar (v25 pela própria thread; v38 e seguintes pela thread publicadora, regra do coordenador)
 
-## Fatia 4 · Aprofundamento (2026-12-03, branch `claude/project-thread-tuqixq`, D-54)
+## Fatia 4 · Aprofundamento (2026-12-03, branch `claude/project-thread-tuqixq`, D-62)
 
 Pedido do Caio: tocar o que ficou adiado ou raso na gamificação (RPG, quests, território, bosses, conquistas), sem ferir D-03/D-35.
 
