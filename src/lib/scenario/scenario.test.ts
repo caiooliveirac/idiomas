@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import { MISSIONS, missionById } from '../../data/missions'
 import { validateMission, phasePath } from './validate'
-import { newRun, step, finish, openObjectives, revealable, summary } from './engine'
+import { newRun, step, finish, openObjectives, revealable, summary, grade, retry, stalled } from './engine'
 import { normQ, quoteIn, mentions } from './normalize'
 import { pickTargets } from './director'
-import { newCharacter, remember, recall, meet, MEM_CAP } from './memory'
+import { newCharacter, remember, recall, meet, forget, MEM_CAP } from './memory'
 import type { MissionDef, MissionRun, Proposal } from './types'
+import { toEventInput } from './evidence'
+import { makeEvent, validateEvent } from '../events'
 
 const consulta = missionById('consulta')!
 const W = { queixa: 'Brustschmerzen', inicio: 'seit gestern Abend', remedios: 'Ramipril', alergia: 'Penicillin', medo: 'Vater hatte Herzinfarkt', hipotese: 'Angina pectoris' }
@@ -47,7 +49,14 @@ describe('normalização de citações em várias escritas', () => {
     expect(quoteIn('متى بدأ الألم', 'مرحبا، مَتَى بَدَأَ الأَلَمُ؟')).toBe(true)
     expect(quoteIn('هل عندك حساسية', 'متى بدأ الألم؟')).toBe(false)
   })
-  it('citação curta demais não vale', () => expect(quoteIn('a', 'a b c')).toBe(false))
+  it('citação curta demais não vale', () => {
+    expect(quoteIn('a', 'a b c')).toBe(false)
+    const r = say(start(), 'Guten Abend, ich bin Dr. Silva.', { claims: [{ objective: 'apresentar', quote: 'ich' }] })
+    expect(r.rejected[0].why).toBe('citação curta demais')
+    // fala curta inteira vale; japonês aceita 3 caracteres
+    expect(say(start(), 'Silva.', { claims: [{ objective: 'apresentar', quote: 'Silva' }] }).accepted).toContain('objetivo apresentar')
+    expect(say(start(), 'シルバです', { claims: [{ objective: 'apresentar', quote: 'シルバ' }] }, consulta).accepted).toContain('objetivo apresentar')
+  })
   it('menção a nome', () => {
     expect(mentions('Ich glaube, es war Frau Hoffmann.', 'Lena Hoffmann')).toBe(true)
     expect(mentions('Es war Herr Klein.', 'Lena Hoffmann')).toBe(false)
@@ -98,8 +107,9 @@ describe('motor: estado só muda por transição válida (D-02)', () => {
   })
   it('turno repetido não duplica evidência (idempotência)', () => {
     const r1 = say(start(), 'Ich bin Dr. Silva.', { claims: [{ objective: 'apresentar', quote: 'Ich bin Dr. Silva' }] }).run
-    const again = step(consulta, { ...r1, turn: r1.turn - 1, lastKey: r1.lastKey }, 'Ich bin Dr. Silva.', null)
-    expect(again.rejected[0].why).toBe('turno repetido')
+    const again = step(consulta, r1, 'Ich bin Dr. Silva.', null)
+    expect(again.rejected[0].why).toBe('turno repetido'); expect(again.run).toBe(r1)
+    expect(step(consulta, r1, 'Was führt Sie her?', null).run.turn).toBe(2)
   })
   it('sessão encerrada não aceita turnos', () => {
     const r = finish(consulta, start())
@@ -201,6 +211,10 @@ describe('missão de detetive: acusação verificada em código', () => {
     const ok = say(r, 'Nein, es war Paul Klein.', { claims: [{ objective: 'acusar', quote: 'es war Paul Klein' }] }, m).run
     expect(ok.ending).toBe('resolvido')
   })
+  it('acusar todos os suspeitos de uma vez não vale', () => {
+    const r = go([...base, ['Paul Klein, Lena Hoffmann oder Sara Yıldız!', 'acusar', 'Paul Klein, Lena Hoffmann oder Sara Yıldız']])
+    expect(r.status).toBe('active'); expect(r.log.at(-1)!.why).toBe('cita mais de um candidato')
+  })
 })
 
 describe('diretor pedagógico', () => {
@@ -236,9 +250,84 @@ describe('memória narrativa dos personagens', () => {
     c = remember(c, [{ text: 'M0', importance: 1 }], 'a', [], 0)
     expect(c.memory.length).toBe(MEM_CAP)
   })
+  it('o aluno pode apagar uma lembrança', () => {
+    let c = remember(newCharacter('x', 'de', 'A', ''), [{ text: 'Mag Kaffee', importance: 2 }, { text: 'Ist Arzt', importance: 4 }], 'm', [], 5)
+    c = forget(c, 5, 'Mag Kaffee')
+    expect(c.memory.map(m => m.text)).toEqual(['Ist Arzt'])
+  })
   it('encontro acumula relação limitada a −3..3', () => {
     let c = newCharacter('x', 'ar', 'سارة', '')
     c = meet(c, 'consulta', 5, 1); c = meet(c, 'congresso', 2, 2)
     expect(c.rapport).toBe(3); expect(c.met).toBe(2); expect(c.missions).toEqual(['consulta', 'congresso'])
+  })
+})
+
+describe('adendo do Meta: nota em código, caminho de volta, missão curta, escolhas', () => {
+  it('nota por dimensão é função determinística das evidências (D-34)', () => {
+    let r = start()
+    r = say(r, 'Ich bin Dr. Silva.', { claims: [{ objective: 'apresentar', quote: 'Ich bin Dr. Silva' }], rapport: 1 }).run
+    r = say(r, 'Was führen Sie her?', { recast: 'Was führt Sie her?', note: 'conjugação', claims: [{ objective: 'q_queixa', quote: 'Was führen Sie her' }], targets_used: [{ target: 'questions', quote: 'Was führen Sie her' }] }).run
+    const g = grade(consulta, r)
+    expect(g.tarefa).toBe(Math.round(100 * 2 / 8))      // 2 de 8 principais
+    expect(g.precisao).toBe(50)                           // 1 de 2 falas sem correção
+    expect(g.alvos).toBe(50)                              // 1 de 2 alvos
+    expect(grade(consulta, r)).toEqual(g)
+    expect(g.interacao).toBeGreaterThan(50)
+  })
+  it('caminho de volta: final ruim reabre na mesma fase, clima volta ao início', () => {
+    let r = start()
+    for (let i = 0; i < 4; i++) r = say(r, 'Na und? ' + i, { vars: { confianca: -1 } }).run
+    expect(r.outcome).toBe('fail')
+    const again = retry(consulta, r)
+    expect(again.status).toBe('active'); expect(again.vars.confianca).toBe(2); expect(again.phase).toBe(r.phase); expect(again.retries).toBe(1)
+    expect(say(again, 'Entschuldigung, ich bin Dr. Silva.', { claims: [{ objective: 'apresentar', quote: 'ich bin Dr. Silva' }] }).run.phase).toBe('anamnese')
+    expect(retry(consulta, again)).toBe(again) // sessão ativa não muda
+  })
+  it('missão curta: 8 falas e correção por pista', () => {
+    let r = newRun(consulta, 'de', 'A2', { world: W, names: {}, targets: ['questions', 'time'], maxTurns: 8, feedback: 'prompt' }, 1, 's')
+    expect(r.feedback).toBe('prompt')
+    for (let i = 0; i < 8; i++) r = say(r, 'Hallo ' + i, {}).run
+    expect(r.status).toBe('done'); expect(r.turn).toBe(8); expect(r.ending).toBe('tempo')
+    expect(newRun(consulta, 'de', 'A2', { world: W, names: {}, targets: [], maxTurns: 99 }).maxTurns).toBe(consulta.maxTurns)
+  })
+  it('opções guardadas e contador de falas sem avanço', () => {
+    let r = say(start(), 'Hallo', { options: ['Ich bin Dr. Silva.', 'Guten Abend!', 'x', 'y'] }).run
+    expect(r.options).toHaveLength(3); expect(stalled(r)).toBe(1)
+    r = say(r, 'Ich bin Dr. Silva.', { claims: [{ objective: 'apresentar', quote: 'Ich bin Dr. Silva' }] }).run
+    expect(stalled(r)).toBe(0)
+  })
+})
+
+describe('evidência vira LearningEvent válido do W01', () => {
+  it('objetivo, turno e final', () => {
+    let r = say(start(), 'Ich bin Dr. Silva.', { claims: [{ objective: 'apresentar', quote: 'Ich bin Dr. Silva' }] }).run
+    r = finish(consulta, r)
+    const ins = r.events.map(e => toEventInput(e, 1))
+    expect(ins.map(x => x.result)).toEqual(['done', 'ok', 'partial'])
+    for (const x of ins) expect(validateEvent(makeEvent({ ...x, t: Date.now() }, 'de', Date.now()))).toEqual([]) // no app, t é o relógio real
+    expect(new Set(ins.map(x => x.id)).size).toBe(ins.length)
+  })
+})
+
+describe('achados da revisão do PR #47', () => {
+  it('ة antes de pontuação', () => expect(quoteIn('حساسية', 'هل عندك حساسية؟')).toBe(true))
+  it('variável "ruim" invertida na interação', () => {
+    const m = missionById('detetive')!
+    const calm = newRun(m, 'de', 'B1', { world: {}, names: {}, targets: [] }, 1, 'a'); calm.vars.nervos = 0
+    const tense = newRun(m, 'de', 'B1', { world: {}, names: {}, targets: [] }, 1, 'b'); tense.vars.nervos = 5
+    expect(grade(m, calm).interacao).toBeGreaterThan(grade(m, tense).interacao)
+  })
+  it('recomeçar de final parcial reabre o objetivo final e limpa o debriefing', () => {
+    const m = missionById('pitch')!
+    let r = newRun(m, 'de', 'B1', { world: {}, names: {}, targets: [] }, 1, 'p')
+    const L: [string, string][] = [['Das Problem ist die Herzinsuffizienz.', 'abrir'], ['Unsere Waage sendet Daten.', 'solucao'], ['Wir sind DiGA-konform.', 'resp1'], ['Die Krankenkassen zahlen.', 'resp2'], ['Wir brauchen 500.000 Euro.', 'pedido']]
+    for (const [t, o] of L) r = say(r, t, { claims: [{ objective: o, quote: t }] }, m).run
+    expect(r.ending).toBe('talvez')
+    const again = retry(m, { ...r, debrief: { praise: 'x' } })
+    expect(again.done.pedido).toBeUndefined(); expect(again.phase).toBe('pedido'); expect(again.debrief).toBeUndefined()
+    let x = again
+    for (let i = 0; i < 2; i++) x = say(x, 'Die Rendite ist hoch ' + i, { vars: { interesse: 1 } }, m).run
+    x = say(x, 'Also: 500.000 Euro für den Vertrieb.', { claims: [{ objective: 'pedido', quote: '500.000 Euro für den Vertrieb' }] }, m).run
+    expect(x.ending).toBe('term')
   })
 })

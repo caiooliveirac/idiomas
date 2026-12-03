@@ -39,11 +39,13 @@
       "title": "Léxico com estados e Sentence Explosion",
       "wave": 1,
       "depends": [],
-      "state": "em andamento",
+      "state": "concluída",
       "spec": "docs/specs/W03-lexico.md",
       "branch": "claude/project-thread-zlnfwh",
-      "prs": [],
-      "next": "mergear a fatia 1, publicar; depois emitir encounter quando events.ts (W01) estiver no main"
+      "prs": [
+        28
+      ],
+      "next": "aguardar pacote de lemas do W10 para preencher lexstate.l; avaliar multipalavra"
     },
     {
       "id": "W04",
@@ -74,22 +76,25 @@
       "title": "Motor de cenários e missões",
       "wave": 1,
       "depends": [],
-      "state": "em andamento",
+      "state": "entregue; falta validar com o Claude real",
       "spec": "docs/specs/W06-cenarios.md",
       "branch": "claude/project-thread-13cyzf",
-      "prs": [],
-      "next": "fatia 2: prompts, aba Missões, retomada e migração da conversa com papel"
+      "prs": [
+        17,
+        47
+      ],
+      "next": "ligar run.events ao log do W01 quando events.ts existir; checar vazamento de slot na fala"
     },
     {
       "id": "W07",
       "title": "Cenas visuais e image occlusion",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W07.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W07-cenas-visuais.md",
+      "branch": "claude/project-thread-oc8auq",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "fatia 2: card de palavra-chave, palácio da memória experimental, pacote gerado pelo Claude testado ao vivo"
     },
     {
       "id": "W08",
@@ -115,14 +120,16 @@
       "depends": [
         "W01"
       ],
-      "state": "fatias 1, 2, 3a mergeadas; espera eventos do W01",
+      "state": "entregue: domínio ligado ao log, diretor, grafo, misconceptions; pendente só recalibração com dados reais e cota de novos (W02)",
       "spec": "docs/specs/W09-dominio-diretor.md",
       "branch": "claude/project-thread-dbfcwd",
       "prs": [
         15,
-        20
+        20,
+        21,
+        36
       ],
-      "next": "evidence.ts sobre src/lib/events.ts quando o W01 mergear"
+      "next": "recalibrar PARAMS do BKT após ~2.000 eventos; combinar buildSession com W02"
     },
     {
       "id": "W10",
@@ -132,8 +139,10 @@
       "state": "em andamento",
       "spec": "docs/specs/W10-dados-linguisticos.md",
       "branch": "claude/project-thread-ucnzov",
-      "prs": [],
-      "next": "Fatia 1 (pacotes dos 25 + medidor de vocabulário) em PR; depois Kaikki (IPA/gênero) e Tatoeba quando houver rede para esses hosts"
+      "prs": [
+        41
+      ],
+      "next": "Kaikki (IPA/gênero/plural) e Tatoeba no pipeline quando a rede permitir esses hosts"
     },
     {
       "id": "W11",
@@ -155,25 +164,31 @@
       "depends": [
         "W01"
       ],
-      "state": "em andamento",
+      "state": "entregue; falta o teste ponta a ponta (Caio abrir o app em alemão)",
       "spec": "docs/specs/W12-api-agentes.md",
       "branch": "claude/project-thread-u3rwcg",
       "prs": [
         13,
-        16
+        16,
+        18,
+        34,
+        43,
+        50
       ],
-      "next": "conferir os pedidos de teste da caixa de entrada depois que o Caio abrir o app; ciclo de crítica 2; evento review do W01"
+      "next": "conferir os 3 pedidos de teste em l-de/inbox e l-de/agent/summary depois que o Caio abrir o app; publicação do #50 pedida à thread publicadora"
     },
     {
       "id": "W13",
       "title": "Avaliação CEFR e experimentos N-of-1",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W13.md (criar)",
-      "branch": null,
-      "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "state": "entregue; aguarda dados reais (E01 e EncounterLog)",
+      "spec": "docs/specs/W13-cefr-experimentos.md",
+      "branch": "claude/project-thread-67v7gv",
+      "prs": [
+        46
+      ],
+      "next": "Caio roda o E01 no Laboratório; com ≥200 revisões, registrar o veredito do EncounterLog em docs/experiments/E02; reajustar o alemão com a lista de frequência do W10"
     }
   ]
 }

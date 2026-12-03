@@ -15,7 +15,7 @@ export const detetive: MissionDef = {
     { id: 'alibi', pt: 'Álibi que não fecha', en: 'which suspect\'s alibi contradicts the odd detail', revealAfter: 'q_alibi' },
     { id: 'culpado', pt: 'Culpado', en: 'the full name of the guilty person (one of the three suspects, consistent with the clues)' },
   ],
-  vars: [{ id: 'nervos', pt: 'Nervosismo da testemunha', en: 'witness stress: rises with aggressive or accusing questions, falls with calm ones; at 5 the witness stops talking', min: 0, max: 5, start: 2, maxStep: 1 }],
+  vars: [{ id: 'nervos', pt: 'Nervosismo da testemunha', en: 'witness stress: rises with aggressive or accusing questions, falls with calm ones; at 5 the witness stops talking', min: 0, max: 5, start: 2, maxStep: 1, bad: true }],
   objectives: [
     { id: 'acalmar', pt: 'Apresentar-se e acalmar a testemunha', en: 'introduces themself and reassures the witness', kind: 'social' },
     { id: 'q_hora', pt: 'Descobrir quando o notebook foi visto', en: 'asks when the laptop was last seen', kind: 'elicit', slot: 'hora' },
@@ -23,7 +23,7 @@ export const detetive: MissionDef = {
     { id: 'q_detalhe', pt: 'Descobrir algo fora do comum', en: 'asks whether anything unusual happened', kind: 'elicit', slot: 'detalhe', requires: ['q_quem'] },
     { id: 'q_alibi', pt: 'Confrontar um álibi', en: 'asks about where a specific suspect was / checks an alibi', kind: 'elicit', slot: 'alibi', requires: ['q_detalhe'] },
     { id: 'reconstruir', pt: 'Reconstruir a noite em voz alta', en: 'summarises the sequence of events in their own words', kind: 'convey', requires: ['q_alibi', 'q_hora'] },
-    { id: 'acusar', pt: 'Acusar o culpado pelo nome', en: 'names the person they believe took the laptop', kind: 'decide', mustMention: 'culpado', requires: ['reconstruir'] },
+    { id: 'acusar', pt: 'Acusar o culpado pelo nome', en: 'names the person they believe took the laptop', kind: 'decide', mustMention: 'culpado', exclusiveFrom: 'suspeitos', requires: ['reconstruir'] },
   ],
   phases: [
     { id: 'entrada', pt: 'Entrada', objectives: ['acalmar'], exit: { all: ['acalmar'] }, next: 'interrogar' },

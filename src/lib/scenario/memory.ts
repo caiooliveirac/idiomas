@@ -47,3 +47,8 @@ export function ago(t: number, now: number): string {
   const d = Math.floor((now - t) / DAY)
   return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`
 }
+
+/** O aluno controla a memória (como no FreeLingo): esquecer uma lembrança é definitivo. */
+export function forget(c: CharacterState, t: number, text: string): CharacterState {
+  return { ...c, memory: c.memory.filter(m => !(m.t === t && m.text === text)) }
+}

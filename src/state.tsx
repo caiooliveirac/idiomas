@@ -6,7 +6,8 @@ import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
 import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
-import { fromDocs, toDocs, type LexMap } from './lib/lexicon'
+import { fromDocs, toDocs, lemmaKey, type LexMap } from './lib/lexicon'
+import { loadPack, lemmaOf } from './data/lang/pack'
 import { processInbox, buildSummary, agentEventId, type InboxDoc, type FsrsParams } from './lib/agentInbox'
 import { startEvents, logEvent, reviewEvent } from './lib/events'
 
@@ -36,7 +37,7 @@ export interface Reading {
   alt?: { title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]; glossary: Reading['glossary']; questions: string[] }
   analysis?: any; xray?: any
 }
-export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; lx?: LexMap; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
+export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; lx?: LexMap; lem?: (k: string) => string | undefined; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
 /** Sessão do Estúdio: legenda ou transcrição de mídia real (ou ditado ao vivo) estudada frase a frase. */
 export interface StudioSess { id: string; title: string; kind: 'timed' | 'stamped' | 'text' | 'live'; cues: Cue[]; marked: string[]; mined: number[]; pos: number; sec: number; created: number; media?: string; xray?: any
   /** W04: tema, link/licença da fonte, avaliações de palavras pelo Claude e pré-ensino já visto */
@@ -93,6 +94,7 @@ export async function loadLang(code: string) {
     db.list<ListenRec>(lp(code, 'listen')), db.get<{ known: string[] }>(lp(code, 'meta/lexicon')), db.get<{ text: Reading; marked: string[] }>(lp(code, 'meta/current')),
     db.get<{ ep: Episode }>(lp(code, 'meta/episode')), db.get<{ s: StudioSess }>(lp(code, 'meta/studio')), db.get<{ e: Record<string, string> }>(lp(code, 'meta/lexstate')),
   ])
+  if (lxs) lexStateSeen.add(code)
   const d: LangData = {
     prof: { ...defaultProfile(code, lvl), ...(prof || {}) }, cards: cards || [], days: {}, texts: (texts || []).sort((a, b) => (a.id < b.id ? -1 : 1)),
     listen: (listen || []).sort((a, b) => (a.id < b.id ? -1 : 1)), ...fromDocs(lex, lxs), cur: cur?.text || null, marked: new Set(cur?.marked || []), ep: ep?.ep || null, studio: st?.s || null, loaded: true,
@@ -100,6 +102,8 @@ export async function loadLang(code: string) {
   ;(days || []).forEach(x => { d.days[x.id] = { ...emptyDay(x.id), ...x } })
   d.prof.level = lvl
   app.data[code] = d
+  // W03 + W10: lemas do pacote do idioma ligam flexões ao lema na cobertura (sem gravar nada no db)
+  loadPack(code).then(ix => { if (!ix) return; const memo = new Map<string, string | undefined>(); d.lem = k => { if (!memo.has(k)) { const r = lemmaOf(ix, k); memo.set(k, r ? lemmaKey(r.lemma) : undefined) } return memo.get(k) }; bump() }).catch(() => {})
   if (!prof) saveProf(code)
   bump()
   checkInbox(code)
@@ -131,7 +135,8 @@ export const delCard = (id: string, code = app.global.current) => { const clip =
 export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
 /** Léxico com estados (W03): `meta/lexicon` continua igual; `meta/lexstate` guarda status manual, lema, glosa e registro. */
-export const saveLex = (code = app.global.current) => { const d = L(code), x = toDocs(d); db.put(lp(code, 'meta/lexicon'), x.known, 500); if (d.lx && Object.keys(d.lx).length) db.put(lp(code, 'meta/lexstate'), x.state, 500) }
+const lexStateSeen = new Set<string>()   // idiomas cujo lexstate já existe: gravar mesmo vazio, senão "Automático" na última entrada não persiste
+export const saveLex = (code = app.global.current) => { const d = L(code), x = toDocs(d); db.put(lp(code, 'meta/lexicon'), x.known, 500); if (lexStateSeen.has(code) || Object.keys(d.lx || {}).length) { lexStateSeen.add(code); db.put(lp(code, 'meta/lexstate'), x.state, 500) } }
 export const saveEp = (code = app.global.current) => { const d = L(code); if (d.ep) db.put(lp(code, 'meta/episode'), { ep: d.ep }, 1000); else db.del(lp(code, 'meta/episode')) }
 export const saveStudio = (code = app.global.current, delay = 1500) => { const d = L(code); if (d.studio) db.put(lp(code, 'meta/studio'), { s: d.studio }, delay); else db.del(lp(code, 'meta/studio')) }
 export const saveCur = (code = app.global.current) => { const d = L(code); if (d.cur) db.put(lp(code, 'meta/current'), { text: d.cur, marked: [...d.marked] }, 1000); else db.del(lp(code, 'meta/current')) }
@@ -159,8 +164,16 @@ export const queueFor = (code = app.global.current) => {
   const now = Date.now(), cfg = agendaOf(app.global.agenda)
   const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
   const q = dueQueue(d.cards.filter(c => !c.needsReview), newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
-  return interleave(q.map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c)
+  // a tela de cards recalcula a fila a cada nota e mostra só o primeiro: lembramos os tópicos já mostrados
+  // para que o limite de 5 seguidos valha entre notas, não só dentro de um cálculo
+  const head = qHead[code], rec = (qRecent[code] ||= [])
+  if (head && !q.some(c => c.id === head.id)) { rec.push(head.topic); if (rec.length > 5) rec.shift() }
+  const out = interleave(q.map(c => ({ c, topic: c.domain || 'geral' })), 5, rec).map(x => x.c)
+  qHead[code] = out[0] ? { id: out[0].id, topic: out[0].domain || 'geral' } : undefined
+  return out
 }
+const qHead: Record<string, { id: string; topic: string } | undefined> = {}
+const qRecent: Record<string, string[]> = {}
 /** Aprova (ou corrige e aprova) um card criado por agente: a partir daí ele entra na fila (W12). */
 export function approveCard(id: string, patch: Partial<Card> = {}, code = app.global.current) {
   const c = L(code)?.cards.find(x => x.id === id); if (!c) return
