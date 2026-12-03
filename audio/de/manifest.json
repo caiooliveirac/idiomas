@@ -1,0 +1,129 @@
+{
+  "v": 1,
+  "lang": "de",
+  "model": "eleven_v4",
+  "flow_id": "22mDiyMMi4E3MUnzCRh0",
+  "made": "2026-12-03",
+  "voices": {
+    "alexander": {
+      "id": "Seca2SXp7hIZ3wdrjhWc",
+      "name": "Alexander Stein – Prime E-Learning Voice",
+      "role": "narração"
+    },
+    "leonie": {
+      "id": "uvysWDLbKpA4XvpD3GI6",
+      "name": "Leonie",
+      "role": "segunda voz"
+    }
+  },
+  "clips": [
+    {
+      "id": "01-wohnung",
+      "file": "eleven/01-wohnung.mp3",
+      "voice": "alexander",
+      "scene": "Perto de casa",
+      "de": "Ich wohne in einer kleinen Wohnung in der Nähe vom Bahnhof.",
+      "pt": "Moro num apartamento pequeno perto da estação.",
+      "generation_id": "Eg2S8ELtWxxR8Cm0cIgM",
+      "credits": 59,
+      "sha256": "ca6616701994bd4723590c614fa477f9f6f6cf0af75ba22804a7ca3bc30844a6",
+      "bytes": 71921
+    },
+    {
+      "id": "02-strasse",
+      "file": "eleven/02-strasse.mp3",
+      "voice": "alexander",
+      "scene": "Perto de casa",
+      "de": "Die Straße ist nass, und der Fluss führt viel mehr Wasser als gestern.",
+      "pt": "A rua está molhada, e o rio está com bem mais água do que ontem.",
+      "generation_id": "4LZELUFhw5HaIxo8Gsof",
+      "credits": 70,
+      "sha256": "65fa2d38e27a09129f12627c1c1cfdb78a2d78796e7c7902873571b4f25f616b",
+      "bytes": 88640
+    },
+    {
+      "id": "03-krankenhaus",
+      "file": "eleven/03-krankenhaus.mp3",
+      "voice": "alexander",
+      "scene": "Perto de casa",
+      "de": "Das Krankenhaus liegt hinter dem Bahnhof, neben der alten Apotheke.",
+      "pt": "O hospital fica atrás da estação, ao lado da farmácia antiga.",
+      "generation_id": "BULfiXTPta5k3rMxVJtg",
+      "credits": 67,
+      "sha256": "e3f99269e12d6b1ba2ecc7bbcea92be9bd9b351c244366f2da18e561f7ba62d0",
+      "bytes": 82370
+    },
+    {
+      "id": "04-patient",
+      "file": "eleven/04-patient.mp3",
+      "voice": "alexander",
+      "scene": "O prontuário",
+      "de": "Der Patient hat seit zwei Tagen Fieber und Schmerzen in der Brust.",
+      "pt": "O paciente está com febre e dores no peito há dois dias.",
+      "generation_id": "1vndujYniGMJrQYIssC4",
+      "credits": 66,
+      "sha256": "97dd691f966170383dc71c268ebee783d0dac83aa80f47913c063b5896eaf25a",
+      "bytes": 82370
+    },
+    {
+      "id": "05-update",
+      "file": "eleven/05-update.mp3",
+      "voice": "alexander",
+      "scene": "A tela",
+      "de": "Das Update dauert ein paar Minuten. Bitte schließ das Fenster nicht.",
+      "pt": "A atualização leva alguns minutos. Por favor, não feche a janela. (du, informal)",
+      "generation_id": "SUnNQm6Ir09A7ArR3FT5",
+      "credits": 68,
+      "sha256": "265419c0ac84cb62673ac2f44697b2b8ef94626b1ee2f01ac58b057c2c698e65",
+      "bytes": 79444
+    },
+    {
+      "id": "06-morgen",
+      "file": "eleven/06-morgen.mp3",
+      "voice": "alexander",
+      "scene": "No consultório",
+      "de": "Guten Morgen. Was fehlt Ihnen heute?",
+      "pt": "Bom dia. O que o senhor está sentindo hoje? (Sie)",
+      "generation_id": "JntODritNvB7qtQ1zPal",
+      "credits": 36,
+      "sha256": "f08483103072a2d0afd5b382fb283426308fab1104b297eb5673d8588635fa4c",
+      "bytes": 58964
+    },
+    {
+      "id": "07-schwindlig",
+      "file": "eleven/07-schwindlig.mp3",
+      "voice": "leonie",
+      "scene": "No consultório",
+      "de": "Mir ist seit gestern schwindlig, und ich habe schlecht geschlafen.",
+      "pt": "Estou com tontura desde ontem e dormi mal.",
+      "generation_id": "443QzCYtnDNyw7ULpxjh",
+      "credits": 66,
+      "sha256": "642cdb5cdc8e2008ebe63704b36be1ab5c76ad784eaba5fba894bec2dc1d5472",
+      "bytes": 79444
+    },
+    {
+      "id": "08-kopf",
+      "file": "eleven/08-kopf.mp3",
+      "voice": "alexander",
+      "scene": "No consultório",
+      "de": "Haben Sie auch Kopfschmerzen oder nur Schwindel?",
+      "pt": "O senhor também tem dor de cabeça, ou só tontura?",
+      "generation_id": "q4pjM2DTQ0ajTz9lUfQ3",
+      "credits": 48,
+      "sha256": "8cea70e8045a28c1cef62c1052930e64bc08144f3a783b06b2b0ff11c5980a61",
+      "bytes": 66906
+    },
+    {
+      "id": "09-beides",
+      "file": "eleven/09-beides.mp3",
+      "voice": "leonie",
+      "scene": "No consultório",
+      "de": "Beides. Die Kopfschmerzen sind leicht, der Schwindel ist stärker.",
+      "pt": "Os dois. A dor de cabeça é leve; a tontura é mais forte.",
+      "generation_id": "8kL6yn4ntheFWIEAHDLN",
+      "credits": 65,
+      "sha256": "cd58f128fc39c4e3c87ea62565a59d1caf4234301492a00e73fddff4639796d1",
+      "bytes": 89893
+    }
+  ]
+}

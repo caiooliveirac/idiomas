@@ -220,6 +220,10 @@ Cada corrida faz o mesmo com o mesmo par de entradas. O Postgres fica com cards,
 
 O agendamento não volta por essa caixa. Se o servidor estudou mais, o Postgres guarda esse estado; o Artifact só fica sabendo quando o próximo backup, já com a revisão feita no app, for o lado mais estudado. Áudio (hash, texto, voz, `at`) mora no Postgres; o backup do app ainda não o traz.
 
+## Áudio ElevenLabs (D-76)
+
+Frase sem gravação do Tatoeba: uma linha no `audio/<lang>/manifest.json` e `node scripts/audio/generate.mjs audio/<lang>/manifest.json` no Mac em que o MCP da ElevenLabs já está autorizado. O mp3 entra no git. O site só lê o arquivo. Não chame a API a partir do HTML ou do Artifact, não grave token no repositório e não apague um `generation_id` para “tentar de novo” sem decidir pagar outra vez. O passo a passo e o teto da conta estão em `docs/audio-elevenlabs.md`. Este áudio não volta pela caixa de entrada.
+
 ## Limpeza
 
 Documentos processados podem ser apagados depois de 30 dias, **exceto** `review.log`, cujo `result.created` guarda os `rid` usados para não aplicar a mesma revisão duas vezes.

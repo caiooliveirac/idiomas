@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/audio/de/">
+<title>Teste de ouvido — alemão</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=Literata:opsz,wght@7..72,460..650&display=swap">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbf9f4, #141310);
+    --ink: light-dark(#1b1a16, #ece8de);
+    --muted: light-dark(#66625a, #a29d92);
+    --line: light-dark(#e6e1d5, #2c2a25);
+    --y: #f2c200;
+    --yk: #17150f;
+    --panel: light-dark(#f4f1e9, #1b1a17);
+  }
+  * { box-sizing: border-box }
+  html { text-rendering: optimizeLegibility }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.5 "Schibsted Grotesk", system-ui, sans-serif;
+  }
+  main { max-width: 40rem; margin: 0 auto; padding: 2.2rem 1.25rem 4rem }
+  a { color: inherit }
+  .kicker {
+    margin: 0; font-size: 12px; font-weight: 650; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  h1 {
+    margin: .35rem 0 0; font-family: Literata, Georgia, serif; font-weight: 620;
+    font-size: clamp(2rem, 5vw, 2.7rem); letter-spacing: -.02em; line-height: 1.05;
+  }
+  .lede { margin: .9rem 0 0; max-width: 36rem; color: var(--muted) }
+  .back { display: inline-block; margin-top: 1.1rem; font-size: .9rem }
+  section { margin-top: 2.2rem }
+  .scene {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    border-top: 1px solid var(--line); padding-top: .85rem;
+  }
+  h2 {
+    margin: 0; font-family: Literata, Georgia, serif; font-size: 1.25rem; font-weight: 600;
+  }
+  button.sceneplay {
+    min-height: 44px; padding: 0 .9rem; border: 0; border-radius: 7px;
+    background: var(--y); color: var(--yk); font: inherit; font-weight: 650; cursor: pointer;
+  }
+  button.sceneplay:focus-visible, summary:focus-visible { outline: 2px solid var(--y); outline-offset: 3px }
+  article { padding: 1rem 0 1.15rem; border-bottom: 1px solid var(--line) }
+  .who { margin: 0 0 .45rem; font-size: .82rem; color: var(--muted) }
+  .who b { color: var(--ink); font-weight: 650 }
+  audio { width: 100%; height: 42px }
+  details { margin-top: .7rem }
+  summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center }
+  .de {
+    margin: .35rem 0 0; font-family: Literata, Georgia, serif;
+    font-size: 1.35rem; line-height: 1.45;
+  }
+  .pt { margin: .25rem 0 0; color: var(--muted) }
+  #err { min-height: 1.4em; color: light-dark(#b8202f, #ff7a80) }
+  footer { margin-top: 2rem; color: var(--muted); font-size: .9rem }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Alemão · teste de ouvido</p>
+  <h1>Nove frases, duas vozes.</h1>
+  <p class="lede">Ouça antes de abrir a frase. Alexander narra. Leonie responde no consultório. A quinta frase muda de registro: é a tela, no <i>du</i>, não o médico.</p>
+  <p><a class="back" href="/">Voltar ao app</a></p>
+  <p id="err" role="status"></p>
+  <div id="sheet"><p class="lede">Carregando as frases…</p></div>
+  <footer>Gerado uma vez e guardado neste site. Esta página não pede áudio de novo.</footer>
+</main>
+<script>
+const err = document.getElementById('err')
+const sheet = document.getElementById('sheet')
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+function groupsOf(clips) {
+  const groups = []
+  for (const clip of clips) {
+    const last = groups[groups.length - 1]
+    if (!last || last.scene !== clip.scene) groups.push({ scene: clip.scene, clips: [clip] })
+    else last.clips.push(clip)
+  }
+  return groups
+}
+
+let run = 0
+let driven = null
+const audios = () => [...document.querySelectorAll('audio')]
+async function playFiles(files) {
+  const mine = ++run
+  err.textContent = ''
+  for (const el of audios()) el.pause()
+  for (const file of files) {
+    if (mine !== run) return
+    const el = audios().find(a => a.getAttribute('src') === file)
+    if (!el) return
+    driven = el
+    el.currentTime = 0
+    try { await el.play() }
+    catch { if (mine === run) err.textContent = 'O navegador segurou o áudio. Use o controle da frase.'; return }
+    await new Promise(resolve => {
+      const done = () => { clearInterval(watch); resolve() }
+      el.addEventListener('ended', done, { once: true })
+      const watch = setInterval(() => { if (mine !== run) done() }, 250)
+    })
+  }
+  if (mine === run) driven = null
+}
+document.addEventListener('play', ev => {
+  if (!(ev.target instanceof HTMLAudioElement) || ev.target === driven) return
+  driven = null
+  run++
+  for (const el of audios()) if (el !== ev.target) el.pause()
+}, true)
+
+function draw(manifest) {
+  const names = Object.fromEntries(Object.entries(manifest.voices).map(([k, v]) => [k, v.name]))
+  sheet.replaceChildren()
+  for (const group of groupsOf(manifest.clips)) {
+    const section = document.createElement('section')
+    const head = document.createElement('div')
+    head.className = 'scene'
+    const h2 = document.createElement('h2')
+    h2.textContent = group.scene
+    head.append(h2)
+    if (group.clips.length > 1) {
+      const btn = document.createElement('button')
+      btn.className = 'sceneplay'
+      btn.type = 'button'
+      btn.textContent = 'Ouvir a cena'
+      btn.addEventListener('click', () => playFiles(group.clips.map(c => c.file)))
+      head.append(btn)
+    }
+    section.append(head)
+    for (const clip of group.clips) {
+      const art = document.createElement('article')
+      const who = names[clip.voice] || clip.voice
+      art.innerHTML =
+        `<p class="who"><b>${esc(who)}</b></p>` +
+        `<audio controls preload="none" src="${esc(clip.file)}"></audio>` +
+        `<details><summary>Frase e glosa</summary>` +
+        `<p class="de" lang="de">${esc(clip.de)}</p>` +
+        `<p class="pt">${esc(clip.pt)}</p></details>`
+      section.append(art)
+    }
+    sheet.append(section)
+  }
+}
+
+fetch('manifest.json', { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
+  .then(draw)
+  .catch(() => { sheet.textContent = ''; err.textContent = 'Não achei o manifesto deste teste.' })
+</script>
+<noscript>O teste precisa de JavaScript para montar a lista. Os mp3 estão em eleven/.</noscript>
+</body>
+</html>

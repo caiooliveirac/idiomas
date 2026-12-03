@@ -1,5 +1,6 @@
 // Página do app no magalu (D-74) e fonte única do progresso (W19, D-75).
 //   GET  /, /lang/<c>.json      build do Vite e pacotes linguísticos
+//   GET  /audio/<xx>/…          mp3 já gerados (D-76); não chama a ElevenLabs
 //   POST /api/sync               rodada de sincronização; Authorization: Bearer <IDIOMAS_TOKEN>
 //   POST /mcp, /mcp/<token>      conector do claude.ai para o Artifact (mcp.mjs)
 // Configuração no .env da raiz (fora do git): IDIOMAS_TOKEN (≥ 24 caracteres) e DATABASE_URL ou PGHOST/PGUSER/
@@ -11,14 +12,16 @@ import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { mcpRoute, readJson } from './mcp.mjs'
+import { resolveAudio } from './audioPath.mjs'
 import { runSync, pgStore, SyncError } from './sync.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
 const packs = join(root, 'src/data/lang/packs')
 const lexs = join(root, 'src/data/lang/lex')
+const audioRoot = join(root, 'audio')
 const host = '127.0.0.1'
-const port = 3160
+const port = Number(process.env.PORT) || 3160
 let commit = null
 try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim() } catch { /* sem git */ }
 
@@ -75,6 +78,7 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
 }
 
 function inside(base, rel) {
@@ -88,12 +92,15 @@ function send(res, status, body) {
   res.end(body)
 }
 
-function file(res, path, cache) {
+function file(res, path, cache, method = 'GET') {
   if (!path || !existsSync(path) || !statSync(path).isFile()) return false
   res.writeHead(200, {
     'content-type': types[extname(path)] || 'application/octet-stream',
+    'content-length': statSync(path).size,
     'cache-control': cache,
+    'x-content-type-options': 'nosniff',
   })
+  if (method === 'HEAD') { res.end(); return true }
   createReadStream(path).pipe(res)
   return true
 }
@@ -115,8 +122,15 @@ createServer((req, res) => {
   const lang = url.pathname.match(/^\/lang\/([a-z]{2})(\.lex)?\.json$/)
   if (lang) {
     const path = inside(lang[2] ? lexs : packs, `${lang[1]}.json`)
-    if (file(res, path, 'public, max-age=86400')) return
+    if (file(res, path, 'public, max-age=86400', req.method)) return
     return send(res, 404, 'sem pacote')
+  }
+  if (url.pathname === '/audio' || url.pathname.startsWith('/audio/')) {
+    const rel = resolveAudio(url.pathname)
+    const path = rel && inside(audioRoot, rel)
+    const cache = rel && rel.endsWith('.mp3') ? 'public, max-age=86400' : 'no-store'
+    if (file(res, path, cache, req.method)) return
+    return send(res, 404, 'sem áudio')
   }
   let rel = 'index.html'
   if (url.pathname !== '/') {
@@ -126,8 +140,8 @@ createServer((req, res) => {
   if (rel.includes('\0')) return send(res, 400, 'caminho')
   const asset = inside(dist, rel)
   const cache = rel === 'index.html' ? 'no-store' : 'public, max-age=31536000, immutable'
-  if (file(res, asset, cache)) return
-  if (file(res, join(dist, 'index.html'), 'no-store')) return
+  if (file(res, asset, cache, req.method)) return
+  if (file(res, join(dist, 'index.html'), 'no-store', req.method)) return
   send(res, 404, 'sem build')
 }).listen(port, host, () => {
   console.log(`idiomas em http://${host}:${port}`)
