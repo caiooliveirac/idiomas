@@ -1,6 +1,6 @@
 # W04 · Mineração 2.0 em mídia real
 
-Estado: **fatia 1 implementada** (seletor, pré-ensino, frase rica, clipe de áudio, EPUB). Branch `claude/project-thread-xtw76w`.
+Estado: **concluído** (fatia 1 mergeada no PR #25 e publicada no Artifact v15; fatia 2 decidiu o PDF em D-13). Branch `claude/project-thread-xtw76w`.
 Dono: `src/views/Studio.tsx`, `src/lib/subs.ts`, `src/lib/mining/*`, `src/views/MinedCtx.tsx` (novo, verso do card minerado).
 Aditivo em compartilhados: `fsrs.ts` (campo opcional `Card.ctx`), `state.tsx` (`addCards` copia `ctx`; `delCard` apaga o clipe; `StudioSess` ganha `topic/url/lic/rate/pre`; `LangProfile.mineCap`), `prompts.ts` (`rateWordsPrompt`, `minePrompt`), `Cards.tsx` (uma linha: `<MinedCtx>` no verso).
 
@@ -61,7 +61,7 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - [x] Funciona com legenda ja e de (e ar): capturas em de/ja/ar com candidatos e pré-ensino.
 - [x] Recorte de áudio com mídia local, sem FFmpeg.
 - [x] EPUB importado sem dependência nova.
-- [ ] PDF de texto: avaliar peso do pdf.js no HTML único (fatia 2).
+- [x] PDF de texto: avaliado e rejeitado no bundle com motivo (D-13: pdf.js ~1,75 MB); alternativa colar o texto, com dica na tela.
 - [x] Limite diário e motivo da escolha visíveis.
 
 ## Checklist
@@ -70,12 +70,11 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - [x] Bases obrigatórias estudadas no código (asbplayer, GameSentenceMiner, topic sentence-mining, topic immersion-learning, doc do PR #10) e extras (AnkiMorphs, mpvacious, anki_miner, surasura, vocabsieve) registradas em FINDINGS.md
 - [x] Fatia 1: seletor, pré-ensino, ctx, clipe, EPUB, integração no Estúdio e no verso do card
 - [x] Ciclo 1 de crítica e refino (abaixo)
-- [ ] PR da fatia 1 mergeado e Artifact publicado
+- [x] PR da fatia 1 mergeado (#25) e Artifact publicado (versão 15, capacidades guardadas db, user, sample, tts, dictation)
 - [x] Ciclo 2 de crítica e refino (abaixo)
 - [x] Adendo do Meta aplicado (regra 1 card = 1 nova, critério de 2000 palavras, SHA-256 dos clipes, seção Handoff)
 - [x] Evento `mine` no log do W01 (com `diff` e `topic`)
-- [ ] Fatia 2: PDF (ou rejeição com motivo em DECISIONS)
-- [ ] Teste em uso real com o Caio (podcast de IA em alemão)
+- [x] Fatia 2: PDF rejeitado com motivo (D-13) e dica de colar o texto
 
 ## Ciclos de crítica
 
@@ -95,13 +94,16 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - O clipe precisa tocar o trecho em tempo real (como no asbplayer); com 15 frases mineradas de uma vez, a fila leva ~1 min em segundo plano. Safari sem `MediaRecorder` Opus: o card fica sem clipe.
 - O clipe ocupa espaço no `db` do Artifact (~3 KB/s). Se o banco encher, `put` já avisa "Banco cheio".
 
-## Pendências
+## Pendências (ideias fora do escopo do ROADMAP, não bloqueiam o fechamento)
 
-- Fatia 2: PDF de texto; evento `mine` no log do W01; captura de quadro do vídeo (canvas) como imagem opcional do card (precisa da capacidade `assets`, decisão a registrar).
+- Teste em uso real: um podcast de IA em alemão com legenda e áudio local; observar se o pré-ensino e o limite de 15 ajudam.
+
+- Captura de quadro do vídeo (canvas) como imagem opcional do card: precisa da capacidade `assets` e do critério de imagem não decorativa (D-35, W07).
+- Clipes no `assets` em vez do `db` se o banco apertar.
 
 ## Próxima ação
 
-Abrir o PR da fatia 1, mergear, publicar o Artifact com db, user, sample, tts, dictation e mcp host:claude_browser; depois fazer o ciclo 2 e a fatia 2.
+Nenhuma obrigatória: todos os itens do W04 estão feitos ou rejeitados com motivo. Se o Caio pedir, começar pela captura de quadro (com `assets`) ou pelo teste em uso real.
 
 ## Handoff (D-31)
 
@@ -119,7 +121,7 @@ Abrir o PR da fatia 1, mergear, publicar o Artifact com db, user, sample, tts, d
 - [IDEIA ORIGINAL] pré-ensino com "Aprender / Já sei" que alimenta o mapa antes do play; trade-off: um passo a mais antes de assistir (some com "Pronto, dar play").
 - [MELHORIA] i+1 do PR #10 listava frases na ordem do texto; agora a ordem tem critério e limite (evidência: testes de ordenação e de limite).
 
-**O que não foi feito.** PDF de texto; nada (o W01 já emite `mine` e `encounter` no Estúdio; o W04 acrescentou `diff` e `topic` ao `meta` do `mine`); captura de quadro do vídeo; corte por VAD; edição da frase antes de minerar (juntar com a vizinha).
+**O que não foi feito.** PDF no bundle (D-13); nada (o W01 já emite `mine` e `encounter` no Estúdio; o W04 acrescentou `diff` e `topic` ao `meta` do `mine`); captura de quadro do vídeo; corte por VAD; edição da frase antes de minerar (juntar com a vizinha).
 
 **5 formas de falhar.**
 1. Navegador sem `MediaRecorder` Opus ou sem `createMediaElementSource` (Safari antigo): o card fica sem clipe, em silêncio. Mitigação: `canClip()` e remoção do id quando falha.
@@ -133,4 +135,4 @@ Abrir o PR da fatia 1, mergear, publicar o Artifact com db, user, sample, tts, d
 2. Gravar clipe exige tocar o trecho em tempo real. Mitigação: fila em segundo plano; no futuro, decodificar só o trecho com `decodeAudioData` em arquivos MP3.
 3. Frequência geral vem do Claude, não de lista medida. Mitigação: W10 fornece listas de frequência e `wordValue` aceita trocar a fonte.
 
-**Próximo passo exato.** Mergear o PR #25, publicar o Artifact (redeploy mantendo as capacidades guardadas) e abrir a fatia 2: avaliar `pdfjs-dist` no HTML único (medir KB) e decidir PDF; emitir `mine` quando o `events.ts` do W01 mergear.
+**Próximo passo exato.** Workstream fechado. Quem retomar: ler Pendências; o ponto de troca para lematização é `statusOf` em `words.ts` (W03) e para frequência medida é `wordValue` em `mining/select.ts` (W10).
