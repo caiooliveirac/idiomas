@@ -1,0 +1,185 @@
+# W09 · Domínio, misconceptions e diretor do dia
+
+Spec viva do workstream W09 (ROADMAP.md). Ideias cobertas: I-07, I-08, I-11, I-12, I-13, I-14 (e a parte W09 de I-43 e I-51). Decisões que governam: D-01 (sem rede, HTML único), D-02 (software dono do estado), D-03 (competência > volume), D-04 (eventos primeiro), D-07 (pronto), D-08 (propriedade de arquivos).
+
+**Estado:** pesquisa e spec feitas; código bloqueado até o W01 (log de eventos + vitest) mergear.
+**Branch:** `claude/project-thread-dbfcwd`.
+
+## 1. Escopo
+
+### Entra
+1. **Modelo de domínio por item e por construção** (`src/lib/mastery/`), com seis níveis de evidência e incerteza explícita:
+   | Nível | Código | O que conta como evidência | Chute (guess) | Deslize (slip) |
+   |---|---|---|---|---|
+   | Reconhece | `rec` | escolher entre opções, ouvir-e-escolher, tocar a palavra certa, marcar como conhecida no Ler | 0,25 | 0,10 |
+   | Recupera sem pista | `rcl` | card de frente para verso sem dica, digitar, ditado da palavra | 0,05 | 0,10 |
+   | Compreende em contexto | `cmp` | palavra não marcada num texto lido/ouvido com pergunta de compreensão certa; frase do Estúdio entendida sem Raio-X | 0,15 | 0,10 |
+   | Produz | `prd` | usada certa num recast, numa fala de conversa/missão, num cloze de produção | 0,02 | 0,15 |
+   | Transfere | `trf` | produzida certa num contexto/modalidade diferente de onde foi aprendida (ex.: aprendida lendo, usada falando numa missão) | 0,01 | 0,15 |
+   | Retém | `ret` | recuperação certa depois de ≥ 21 dias sem exposição ao item | 0,05 | 0,10 |
+   Os parâmetros por nível seguem a variante *multigs* do pyBKT (chute e deslize por "classe" de exercício) e os limites que o pyBKT usa para inicializar (`guess ≤ 0,4`, `slip ≤ 0,3`, `learn ≤ 0,4`).
+2. **Estimador**: BKT com esquecimento por nível (forward do HMM de dois estados, igual ao `predict_onestep` do pyBKT) + contagem efetiva de evidência com decaimento (LKT `logitdec`) para a incerteza. Tudo em TS puro, sem dependências.
+3. **"Sem evidência" ≠ "não sabe"** (I-08). Cada estimativa sai com um rótulo:
+   - `sem evidência`: nenhum evento neste nível;
+   - `incerto`: evidência efetiva < 2 ou intervalo largo;
+   - `não sabe`: p < 0,35 com evidência ≥ 2;
+   - `aprendendo`: 0,35 ≤ p < 0,8;
+   - `domina`: p ≥ 0,8 com evidência ≥ 2.
+   A UI nunca pinta `sem evidência` de vermelho.
+4. **Motor de misconceptions** (I-12) que junta o que hoje está espalhado:
+   - `gaps` e `gapEx` do perfil (categorias de erro do recast),
+   - `interf` (erros por idioma de origem, `polyglot.ts`),
+   - eventos `output_recast` com `errors[]` (orig → fix, cat, src),
+   - lapsos de cards e respostas trocadas (quando o W05 registrar a resposta dada).
+   Tipos: `confusao` (par A↔B que se trocam: *seit/sein*, は/が, ذ/ز), `interferencia` (forma de outra língua: *pero* no italiano), `supergeneralizacao` (mesma categoria errada em ≥ 3 itens distintos), `dependencia_de_pista` (acerta `rec`/com dica, erra `rcl`/sem dica). Cada uma com contagem, última ocorrência, exemplos, estado (ativa / resolvendo / resolvida) e remédio sugerido.
+5. **Grafo leve de pré-requisitos** (I-14) em JSON: construção → construções que dependem dela (ex.: `Caso/Declinação` antes de `Preposição/Partícula` em de/ru/pl/cs; `Conjugação` antes de `Tempo/Aspecto`). Só para ordenar o que o diretor ataca primeiro; sem banco de grafos.
+6. **Diretor do dia determinístico** (`src/lib/director.ts`, I-13): recebe tempo disponível, revisões vencidas, domínio, incerteza, minutos por modalidade nos últimos 7 dias, sinais de fadiga, objetivo e nível, e devolve a lista do Hoje em ordem, com minutos e **um porquê legível por atividade**. Substitui as porcentagens fixas de `Today.tsx` (20/30/17/8/25) mantendo os mesmos destinos (cards, ler, ouvir, treinar, produzir) e acrescentando: `sondagem` (itens incertos), `contraste` (misconception ativa → Pontes ou drill de pares) e `reativar` (manutenção).
+7. **Ganchos aditivos**: prompt do recast pede também `used` (construções usadas certas) para haver evidência positiva de construção; `Today.tsx` passa a pedir o plano ao diretor; `polyglot.ts` expõe as interferências para o motor de misconceptions.
+8. **Painel de domínio** pequeno em Progresso (ou no próprio Hoje): por nível de evidência, quantos itens `domina / aprendendo / não sabe / incerto / sem evidência`, e as 3 misconceptions ativas.
+
+### Não entra
+- Deep knowledge tracing (DKT, AKT, SAINT, etc. do pyKT): um aluno só, poucos milhares de eventos; registrado como pesquisa.
+- Ajuste de parâmetros por EM no app: os parâmetros ficam fixos por nível; um script offline (`docs/specs/W09/eval-kt.py`) mede e, se valer a pena, recomenda novos valores (mesmo padrão do otimizador do W02: roda fora, grava no perfil).
+- Agendamento de cards (W02 continua dono do FSRS; o diretor só lê quantos estão vencidos).
+- Economia/moedas/chefes (W08 consome `mastery` mas não é implementado aqui).
+
+## 2. Dados e caminhos no `db`
+
+Tudo por idioma, nunca misturado (CLAUDE.md):
+
+| Caminho | Conteúdo | Origem |
+|---|---|---|
+| `l-<lang>/events/…` | log de eventos (dono: W01) | W01 |
+| `l-<lang>/meta/mastery` | snapshot derivado `{v, upTo, items: {[itemId]: ItemMastery}, cons: {[cat]: ItemMastery}}` | W09, reconstruível do log |
+| `l-<lang>/meta/misconceptions` | `{v, upTo, list: Misconception[]}` | W09, reconstruível do log + `gapEx` legado |
+| `l-<lang>` (perfil) | `gaps`, `gapEx`, `interf` continuam (leitura); nada novo obrigatório | legado |
+
+O snapshot é cache: se `v` mudar ou estiver corrompido, recalcula do log (D-04). `upTo` = id/tempo do último evento aplicado, para atualização incremental.
+
+Itens: `w:<lema normalizado>` para palavras (mesmo `norm` de `text.ts`, que funciona com ja e ar), `c:<categoria>` para construções (as `ERROR_CATS`), `card:<id>` resolvido para o lema do card.
+
+## 3. Contratos
+
+```ts
+// src/lib/mastery/types.ts
+export type Level = 'rec' | 'rcl' | 'cmp' | 'prd' | 'trf' | 'ret'
+export interface Evidence { t: number; item: string; level: Level; ok: boolean; hints?: number; modality: string; src?: string }
+export interface LevelState { p: number; n: number; nEff: number; last: number; okLast?: boolean }
+export interface ItemMastery { item: string; lv: Partial<Record<Level, LevelState>>; ctx: string[] /* modalidades onde já acertou */ }
+export type Label = 'sem_evidencia' | 'incerto' | 'nao_sabe' | 'aprendendo' | 'domina'
+
+// src/lib/mastery/bkt.ts
+export function step(s: LevelState | undefined, ev: Evidence, now: number): LevelState   // pura
+export function label(s: LevelState | undefined): Label                                   // pura
+// src/lib/mastery/evidence.ts
+export function fromEvent(e: LearningEvent): Evidence[]   // adaptador do schema do W01 (tabela de mapeamento abaixo)
+// src/lib/mastery/index.ts
+export function build(events: LearningEvent[], prev?: Snapshot): Snapshot                 // pura, idempotente
+export function summary(s: Snapshot): Record<Level, Record<Label, number>>
+// src/lib/mastery/misconceptions.ts
+export function detect(events: LearningEvent[], legacy: { gapEx; interf }, snap: Snapshot): Misconception[]
+// src/lib/director.ts
+export interface DirectorInput { now: Date; minutes: number; level: CEFR; due: number; newLeft: number; secPerCard: number;
+  modal7d: Record<Modality, number>; today: { min: number; again: number; reviews: number; done: Record<string, boolean> };
+  snap: SnapshotSummary; misconceptions: Misconception[]; goal: 'escuta' | 'leitura' | 'fala' | 'prova'; examDate?: string; maintain?: boolean }
+export interface PlanItem { v: string; min: number; t: string; why: string; done: boolean; tag?: 'prioridade' | 'reforço' | 'sondagem' }
+export function plan(i: DirectorInput): PlanItem[]                                          // pura, determinística
+```
+
+### Mapeamento evento → evidência (a confirmar contra o schema final do W01)
+| `kind` W01 | Evidência |
+|---|---|
+| `review` (grade 1–4, sem dica) | `rcl` ok = grade ≥ 2; se intervalo desde a última exposição ≥ 21 d, também `ret` |
+| `review` com `hints > 0` ou formato de escolha (W05) | `rec` |
+| `mark_word` (marcada como desconhecida) | `cmp` falha para o lema; palavras **não** marcadas num `read_done` com cobertura alta: `cmp` acerto fraco (peso 0,3) só para lemas com card ou já vistos |
+| `read_done` / `listen` com perguntas | `cmp` para a construção-alvo do texto (se houver) |
+| `output_recast` | para cada `errors[]`: `prd` falha em `c:<cat>` e (se `orig`→`fix` for lexical) em `w:<fix>`; para `used[]`: `prd` acerto; acerto em modalidade nova → `trf` |
+| `roleplay_turn` | como `output_recast`, modalidade `fala` |
+| `dictation`, `shadowing` | `rcl` (ditado) por palavra perdida/acertada quando o W11 registrar o diff |
+| `mine` | nenhuma evidência de domínio (só exposição) |
+
+## 4. Diretor: regras (determinísticas, cada uma gera o "porquê")
+
+Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já foi feito hoje):
+1. **Revisões vencidas primeiro**, estimadas em `due × secPerCard` (do log; padrão 8 s). Teto: 40 % de M. Se não couber, avisa e reduz cards novos a zero ("atraso de N cards: hoje sem cards novos para não aumentar a dívida").
+2. **Objetivo e modalidade pouco treinada**: alvo de participação por objetivo (escuta: ouvir 35 %, ler 25 %, produzir 20 %, treinar 10 %, cards resto). Modalidade com déficit > 50 % do alvo nos últimos 7 dias ganha bônus e o porquê diz isso ("só 12 min de escuta nesta semana; alvo 70").
+3. **Misconception ativa** com ≥ 3 ocorrências em 14 dias → bloco `contraste` de 5 min (Pontes se for interferência; drill de pares/cloze se for confusão; recast focado na categoria se for supergeneralização). Respeita o grafo: pré-requisito antes.
+4. **Incerteza**: se ≥ 15 itens `incerto` em `rcl`/`prd`, bloco `sondagem` de 3 min (os mais incertos e de maior valor).
+5. **Fadiga** (sinais simples e honestos): taxa de `again` de hoje > 35 % em ≥ 20 revisões, ou > 90 min já estudados, ou sessão iniciada depois das 23 h → encurta tudo para o mínimo, troca produção por escuta leve, e diz por quê.
+6. **Prova** (`examDate` < 60 dias): peso maior a `treinar` e `produzir` escritos.
+7. **Manutenção**: idiomas em manutenção recebem só cards + `reativar` quando `reactivationDue` (já existe).
+8. **Arredondamento** a minutos inteiros ≥ 3, soma = M, ordem estável (mesma entrada → mesma saída).
+
+## 5. Plano de testes (vitest, depois do W01)
+- `bkt.test.ts`: (a) paridade com o forward do pyBKT para um modelo dado à mão (fixture JSON gerada uma vez com pyBKT e versionada); (b) monotonicidade (acerto nunca baixa p; erro nunca sobe); (c) esquecimento: p cai com o tempo sem evidência; (d) rótulos: 0 eventos → `sem_evidencia`, 1 acerto → `incerto`, 5 erros → `nao_sabe`.
+- `synthetic.test.ts`: gera 200 itens por processo BKT conhecido (como `pyBKT/generate/synthetic_data`) e exige recuperação: AUC ≥ 0,75 e calibração (erro médio por decil) ≤ 0,08.
+- `evidence.test.ts`: mapeamento de cada `kind`; idempotência (`build(evs)` = `build(evs, build(evs[:k]))` incremental).
+- `misconceptions.test.ts`: par confuso detectado a partir de recasts sintéticos em de (*seit/sein*), ja (は/が) e ar (ذ/ز); supergeneralização exige ≥ 3 itens distintos; dependência de pista; resolução depois de N acertos.
+- `director.test.ts`: determinismo; soma de minutos; atraso grande zera novos; fadiga encurta; modalidade em déficit aparece com porquê; idioma em manutenção; cada item tem `why` não vazio e em português.
+- **Avaliação offline** (`docs/specs/W09/eval-kt.py`, roda fora do app): ASSISTments 2009 skill-builder (`pyBKT-examples/data/as.csv`), previsão um passo à frente, split por aluno. Resultados na seção 8.
+
+## 6. Critérios de aceitação
+- [ ] O Hoje é montado pelo diretor e cada atividade mostra o porquê.
+- [ ] "Sem evidência" aparece diferente de "não sabe" na UI (cor neutra, texto diferente).
+- [ ] Domínio por nível de evidência visível para pelo menos palavras com card e construções do recast.
+- [ ] Misconceptions ativas aparecem com exemplo e remédio, e o diretor agenda o remédio.
+- [ ] Todos os testes da seção 5 passam em `npm run check`; `npm run build` passa.
+- [ ] Funciona em de, ja e ar (testes com lemas das três escritas; UI conferida em ja e ar).
+- [ ] Snapshot reconstruível do log; apagar `meta/mastery` não perde nada.
+- [ ] PRs mergeados e Artifact publicado com db, user, sample, tts e dictation.
+
+## 7. Checklist
+
+- [x] Ler CLAUDE.md, ROADMAP (W09, regras, propriedade), DECISIONS (D-01..D-10), FINDINGS (linhas W09 e catálogo).
+- [x] Ler o código que será tocado: `Today.tsx`, `state.tsx`, `polyglot.ts`, `Recast.tsx`, `fsrs.ts`, `store.ts`, `prompts.ts` (recast), `Progress.tsx` (lacunas).
+- [x] Estudar pyBKT no código (`fit/predict_onestep.py`, `models/Model.py`, `generate/random_model_uni.py`).
+- [x] Estudar pyKT no código (lista de modelos e pré-processamento de ASSISTments/EdNet/slepemapy).
+- [x] Estudar PFA/LKT no código (`LKT/R/lkt-feature-computation.R`: `propdec`, `logitdec`, recência).
+- [x] Estudar Elo com incerteza (Pelánek 2016) e HLR do Duolingo (`halflife-regression/experiment.py`).
+- [x] Avaliação offline em ASSISTments 2009 (seção 8).
+- [x] Registrar bases e extras em FINDINGS.md com "Uso".
+- [x] Escrever esta spec e atualizar `docs/program-state.json`.
+- [ ] **Bloqueio:** W01 mergeado (eventos + vitest + `npm run check`). Conferir o schema real de `LearningEvent` e ajustar a tabela da seção 3.
+- [ ] Fatia 1: `src/lib/mastery/{types,bkt}.ts` + testes de paridade com pyBKT, monotonicidade, esquecimento e rótulos.
+- [ ] Fatia 1: `evidence.ts` (adaptador do W01) + `index.ts` (build incremental, snapshot em `meta/mastery`) + testes.
+- [ ] Fatia 1: teste sintético (recuperação de parâmetros conhecidos).
+- [ ] Fatia 2: `director.ts` + testes; `Today.tsx` usa o plano e mostra o porquê. PR + publicação.
+- [ ] Fatia 3: prompt do recast devolve `used`; `misconceptions.ts` + testes (de, ja, ar); remédio no diretor. PR + publicação.
+- [ ] Fatia 4: painel de domínio (rótulos, sem evidência ≠ não sabe) + misconceptions na UI. PR + publicação.
+- [ ] Grafo de pré-requisitos em JSON (`src/lib/mastery/prereq.ts`) usado pelo diretor.
+- [ ] Ciclo de crítica 1 (contra pyBKT/LKT/Pelánek) registrado na seção 9.
+- [ ] Ciclo de crítica 2 registrado na seção 9.
+- [ ] Teste em de, ja e ar (lógica e UI) com evidência.
+- [ ] Atualizar program-state, spec (feito, evidência, pendências, próxima ação) e memória do projeto.
+
+## 8. Pesquisa: o que foi lido e o que se concluiu
+
+**pyBKT** (CAHLR). Forward do HMM de 2 estados em `predict_onestep_states`: matriz de transição `[[1-learn, forget],[learn, 1-forget]]`, emissão `P(certo) = guess·(1-p) + (1-slip)·p`. Variantes úteis para nós: `multigs` (chute/deslize por classe de exercício → nossos níveis de evidência), `forgets` (esquecimento), `multilearn` (aprendizagem por recurso → por modalidade). Inicialização: `learn ≤ 0,4`, `guess ≤ 0,4`, `slip ≤ 0,3`, priors Dirichlet. O EM não serve para um aluno só com poucos dados; fica offline.
+
+**pyKT** (pykt-team). ~60 modelos profundos (DKT, AKT, SAKT, SAINT, simpleKT, dkt_forget…) e pré-processadores de ASSISTments 2009–2017, EdNet, Junyi, slepemapy (prática adaptativa de geografia do grupo do Pelánek). Conclusão: todos precisam de milhares de alunos; para um aluno, pesquisa apenas. O `dkt_forget` confirma que modelar esquecimento é o ganho principal.
+
+**LKT / PFA** (Pavlik). PFA: `logit P = β_skill + γ·sucessos + ρ·falhas`. O LKT generaliza com recursos decaídos: `logitdec(v, d) = log((1 + Σ acertos·d^idade) / (1 + Σ erros·d^idade))`, janela de 60. Simples, interpretável e incremental (duas somas por item).
+
+**Elo com incerteza** (Pelánek 2016, *Computers & Education*): `θ += K·(certo − P)`, com `K = α / (1 + β·n)` para que as primeiras respostas mexam mais. Duolingo Birdbrain usa a mesma ideia (habilidade do aluno × dificuldade do exercício). **HLR** (Settles e Meeder 2016, Duolingo): meia-vida `h = 2^(θ·x)` com `x = (√(1+acertos), √(1+erros), …)`; inspira o decaimento, mas o FSRS já cobre retenção de cards.
+
+**Avaliação offline em ASSISTments 2009** (421.318 respostas originais, 39.308 sequências aluno×habilidade, 20 % dos alunos no teste, grade de parâmetros em 1/3 do treino):
+
+| Modelo | Log loss | RMSE | AUC |
+|---|---|---|---|
+| BKT padrão (prior .3, learn .15, guess .2, slip .1) | 0,510 | 0,407 | 0,794 |
+| BKT ajustado (.6, .05, .3, .1) | 0,495 | 0,401 | 0,799 |
+| **BKT + esquecimento** (.6, .15, .2, .1, forget .02) | 0,474 | 0,391 | **0,831** |
+| Elo com incerteza (α 1,2, β .05, θ₀ 1) | 0,488 | 0,404 | 0,783 |
+| PFA só com contagens (sem intercepto por habilidade) | 0,671 | 0,432 | 0,732 |
+| **logitdec (LKT)** (β₀ .5, γ .6, d .8) | **0,430** | **0,379** | 0,831 |
+
+Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; (2) BKT+esquecimento e logitdec empatam em AUC; logitdec calibra melhor; (3) PFA sem intercepto por item é fraco. **Escolha:** BKT com esquecimento por nível de evidência para o rótulo (interpretável: "probabilidade de saber") e `logitdec` como estimador de apoio para a incerteza e para o diretor ordenar itens; os dois são O(1) por evento. Os números são de matemática escolar, não de idiomas: servem para escolher a família de modelo, não os parâmetros finais.
+
+## 9. Ciclos de crítica
+(preencher na implementação)
+
+## 10. Sessão de 2026-12-03
+- **Feito:** leitura completa, estudo das bases no código, avaliação offline, spec, FINDINGS, program-state.
+- **Evidência:** tabela da seção 8 (script em `docs/specs/W09/eval-kt.py`).
+- **Pendências:** tudo de código depende do W01.
+- **Próxima ação exata:** quando o W01 mergear, `git pull origin main`, ler `src/lib/events.ts` e `vitest.config.ts`, ajustar a tabela da seção 3 e começar a Fatia 1 por `src/lib/mastery/bkt.ts` + `bkt.test.ts`.

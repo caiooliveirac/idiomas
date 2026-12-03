@@ -201,6 +201,7 @@ Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificaca
 | Sailer & Homner 2020 (extra) | https://doi.org/10.1007/s10648-019-09498-w | W08 | Pesquisa | Meta-análise: efeito cognitivo g≈0,49, motivacional ≈0,36, comportamental ≈0,25; narrativa ajuda |
 | Deci, Koestner & Ryan 1999 (extra) | https://doi.org/10.1037/0033-2909.125.6.627 | W08 | Pesquisa | Recompensa tangível esperada e contingente à tarefa reduz motivação intrínseca; feedback de competência não. Moeda do W08 é apresentada como feedback |
 | Hanus & Fox 2015 (extra) | https://doi.org/10.1016/j.compedu.2014.08.019 | W08 | Pesquisa | Placar e medalhas em curso reduziram motivação intrínseca e nota; W08 fica sem ranking |
+
 ## W12 · Bases estudadas no código (2026-12-03)
 
 | Base | URL | O que o código mostra | Uso |
@@ -211,3 +212,16 @@ Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificaca
 | mcp-ankiconnect 0.7 | https://pypi.org/project/mcp-ankiconnect/ | `submit_reviews` em lote com notas por nome (`wrong/hard/good/easy`) e validação que devolve erro textual ao LLM em vez de falhar calado; `addNote` com `allowDuplicate: false`; prompt de revisão: uma pergunta por turno, notas só no fim | Adaptação: notas aceitas por número ou nome; prompt de revisão conversacional no `agent-api.md` |
 | Memora MCP 0.1 (ts-fsrs) | https://www.npmjs.com/package/@servation/memora-mcp | Agenda diária sem passos curtos (`learning_steps: []`); `create_deck` limpa e corta cards (`MAX_CARDS`), regras de Wozniak (atômico, resposta curta, sem ambiguidade) na descrição da ferramenta | Inspiração: regras de qualidade do card no contrato; limite por pedido |
 | Idempotent consumer / inbox pattern | https://microservices.io/patterns/communication-style/idempotent-consumer.html | Consumidor registra o id da mensagem processada e ignora repetidas | Reuso conceitual: `doc_id` da caixa de entrada como chave, status gravado no próprio documento |
+
+## W09 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | Workstream | Uso | O que se aproveitou |
+|---|---|---|---|---|
+| pyBKT (estudado) | https://github.com/CAHLR/pyBKT | W09 | Adaptação (port mínimo em TS) | Forward de `predict_onestep`; variantes `multigs` (chute/deslize por nível de evidência) e `forgets`; limites de inicialização |
+| pyKT (estudado) | https://github.com/pykt-team/pykt-toolkit | W09 | Pesquisa | DKT/AKT/`dkt_forget` exigem milhares de alunos: fora. Pré-processadores de ASSISTments/EdNet/slepemapy |
+| ASSISTments 2009 (amostra do pyBKT-examples) | https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv | W09 | Dados de teste offline | Comparação BKT × BKT+esquecimento × Elo × PFA × logitdec (spec W09 §8) |
+| LKT, Logistic Knowledge Tracing (extra) | https://github.com/imrryr/LKT | W09 | Adaptação | `logitdec`/`propdec` (sucessos e falhas decaídos) como estimador de apoio; melhor log loss no teste |
+| PFA, Pavlik, Cen e Koedinger 2009 (extra) | https://www.stat.cmu.edu/~brian/nynke/726-2021/project%20HCI%20Prereqs%20(Elaine,%20Smeet%20&%20Zhou)/articles/Pavlik,%20Cen%20Kodeinger%2009.pdf | W09 | Inspiração | Sucessos e falhas como preditores separados |
+| Elo em sistemas adaptativos, Pelánek 2016 (extra) | https://www.fi.muni.cz/~xpelanek/publications/CAE-elo.pdf | W09 | Inspiração | Função de incerteza `K = α/(1+β·n)`; ideia de sondar itens incertos |
+| Duolingo half-life regression (extra) | https://github.com/duolingo/halflife-regression | W09, W02 | Pesquisa | Meia-vida com √(1+acertos), √(1+erros); FSRS já cobre retenção de cards |
+| Duolingo Birdbrain (extra) | https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain | W09 | Inspiração | Habilidade × dificuldade atualizadas a cada exercício para escolher a sessão |
