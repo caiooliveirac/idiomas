@@ -11,7 +11,7 @@ Gerado por `scripts/data/build_pack.py`. Cobertura = fração dos tokens de pala
 | it | 932 | 20000 | 13499 | 7434 | 1500 | 73% | 82% | 92% | 2000 | 3559 | 3124 | 4420 | 4634 | wordfreq, ud, unimorph, kaikki, kelly, tatoeba |
 | zh | 710 | 20000 | 19945 | 57 | 138 | 64% | 75% | 88% | 2000 | 0 | 0 | 0 | 7173 | wordfreq, ud, kelly, tatoeba |
 | ja | 775 | 20000 | 18351 | 2056 | 953 | 73% | 82% | 92% | 2000 | 0 | 0 | 0 | 0 | wordfreq, ud, unimorph, tatoeba |
-| ko | 528 | 20000 | 19258 | 1279 | 168 | 74% | 82% | 89% | 85 | 0 | 0 | 0 | 0 | wordfreq, ud, unimorph, tatoeba |
+| ko | 738 | 20000 | 19258 | 1279 | 168 | 74% | 82% | 89% | 2000 | 0 | 0 | 0 | 0 | wordfreq, ud, unimorph, tatoeba |
 | ar | 796 | 20000 | 10173 | 10893 | 376 | 62% | 76% | 90% | 2000 | 0 | 0 | 0 | 4596 | wordfreq, ud, unimorph, kelly, tatoeba |
 | ru | 969 | 20000 | 10450 | 11044 | 208 | 47% | 57% | 73% | 859 | 3051 | 3085 | 4586 | 4939 | wordfreq, ud, unimorph, kaikki, kelly, tatoeba |
 | nl | 889 | 20000 | 15783 | 4952 | 1285 | 73% | 80% | 89% | 2000 | 2971 | 2686 | 3717 | 0 | wordfreq, ud, unimorph, kaikki, tatoeba |
@@ -27,5 +27,5 @@ Gerado por `scripts/data/build_pack.py`. Cobertura = fração dos tokens de pala
 | el | 925 | 20000 | 16912 | 4320 | 172 | 66% | 72% | 79% | 1106 | 0 | 0 | 0 | 0 | wordfreq, ud, unimorph, tatoeba |
 | he | 719 | 20000 | 8867 | 11807 | 269 | 64% | 75% | 89% | 2000 | 0 | 0 | 0 | 0 | wordfreq, ud, unimorph, tatoeba |
 | id | 671 | 20000 | 14495 | 5814 | 468 | 67% | 78% | 89% | 1842 | 0 | 0 | 0 | 0 | wordfreq, ud, unimorph, tatoeba |
-| vi | 327 | 10441 | 10441 | 0 | 67 | 69% | 72% | 72% | 884 | 0 | 0 | 0 | 0 | wordfreq, ud, tatoeba |
-| th | 674 | 15000 | 15000 | 0 | 0 | 86% | 93% | 97% | 0 | 0 | 0 | 0 | 0 | tnc, ud |
+| vi | 433 | 10441 | 10441 | 0 | 67 | 69% | 72% | 72% | 1837 | 0 | 0 | 0 | 0 | wordfreq, ud, tatoeba |
+| th | 824 | 15000 | 15000 | 0 | 0 | 86% | 93% | 97% | 1262 | 0 | 0 | 0 | 0 | tnc, ud, tatoeba |
