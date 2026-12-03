@@ -3,10 +3,14 @@ export const MIN = 6e4, DAY = 864e5
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621]
 const DECAY = -0.5, FACTOR = 19 / 81
 
+import type { VisRef } from './visual/types'
+
 export type Grade = 1 | 2 | 3 | 4
 export interface Card {
   id: string; word: string; lemma: string; front: string; de?: string; pt?: string; why?: string; translit?: string
   domain?: string; source?: string; created: number
+  /** W07: card visual (objeto numa cena ou grupo de oclusão numa imagem). */
+  vis?: VisRef
   state?: 'new' | 'learning' | 'review' | 'relearning'; due?: number; S?: number; D?: number; reps?: number; lapses?: number; last?: number
 }
 
