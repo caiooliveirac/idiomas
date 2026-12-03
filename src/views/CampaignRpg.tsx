@@ -15,7 +15,7 @@ import { bossView, weekLemmas, type BossRec } from '../lib/game/boss'
 import { totalH } from '../lib/input'
 import { BOSS_EVT } from './Boss'
 import { useQuests } from './CampaignDepth'
-import CityMap from './CityMap'
+import World3D from './World3D'
 import { leechBoss } from '../lib/game/leech'
 import { stations, npcs } from '../lib/game/city'
 import { sheet, classBonus, CLASS_PT, JOB_MAX, type Sheet, type Skill } from '../lib/game/levels'
@@ -61,8 +61,10 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
     const sh6 = sheet(evs, h.attrs, target, w)
     const v = beast({ lang: code, week, today: t, weekByTrack: wbt, byDay, shieldDays: shN, focus, gear, combos: cs, skill: classBonus(sh6.tree, focus) })
     const due = d.cards.filter(c => !isNew(c) && !c.suspended && !c.needsReview && (c.due || 0) <= now).length
-    const city = { due, newCards: d.cards.filter(isNew).length, beast: v, quests: qs, combos: cs, leech: leechBoss(d.cards, evs) }
-    return { h, gear, cs, v, focus, shN, sh6, st: stations(city), np: npcs(code, city) }
+    const leech = leechBoss(d.cards, evs)
+    const city = { due, newCards: d.cards.filter(isNew).length, beast: v, quests: qs, combos: cs, leech }
+    const say = { lemma: leech && leech.state === 'open' ? leech.open[0]?.lemma : undefined, beast: v.def.name, weak: v.def.weak, left: v.left, text: d.cur?.title }
+    return { h, gear, cs, v, focus, shN, sh6, st: stations(city), np: npcs(code, city), say }
   })()
 
   const killed = calc?.v.defeated && !(bestiary && bestiary[week])
@@ -73,7 +75,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
   }, [killed, code, week])
 
   if (!calc) return <p className="text-muted text-sm mb-10">Lendo a fera da semana…</p>
-  const { h, gear, cs, v, focus, shN, sh6, st, np } = calc
+  const { h, gear, cs, v, focus, shN, sh6, st, np, say } = calc
   const sug = suggestFocus(h.weak, v.def)
 
   function choose(k: Track) {
@@ -86,7 +88,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
   const kills = killsBy(bestiary)
   return (
     <>
-      <CityMap code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} />
+      <World3D code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated} />
       <SheetPanel s={sh6} focus={focus} />
       <section className="mb-10" id="fera" style={{ scrollMarginTop: 80 }}>
         <h2 className="display text-[22px] mb-1">Fera da semana</h2>
