@@ -1,0 +1,67 @@
+# W21 · Mundo 3D por idioma (2026-12-03)
+
+Pedido do Caio: a Campanha deixa de ser 2.5D e vira 3D de verdade. Boneco de qualidade com boa mobilidade, um cenário por idioma com traços da cultura local, e moradores (NPCs) falando aquele idioma que entregam os casos de uso e os textos que o app já tem. Sem modelagem à mão: modelos prontos com licença que permite redistribuir. Começa pelo alemão (B2.1, foco em medicina) antes dos 25. Decisão: D-85. Ideias: I-163 a I-171.
+
+## Plano curto
+
+1. **Fatia vertical do alemão** (este PR): "Altstadt am Markt" em three.js, com o boneco animado, os seis prédios da Campanha (D-84) como prédios alemães, três moradores de missão (Notaufnahme, Gründerzentrum, Wochenmarkt) e os NPCs do `city.ts` falando alemão.
+2. **Uso real**: o Caio anda na cidade no celular e no Mac, e as missões abertas pelos moradores viram evidência no log (W01). Ajustar câmera, velocidade e falas com o que ele disser.
+3. **Personagens melhores** (site primeiro): o pacote de humanos do Quaternius com médica, mulheres e roupa civil, baixado no Mac (a nuvem não alcança quaternius.com) e servido de `/dados/world` no magalu. O Artifact fica com o kit pequeno.
+4. **Interiores**: entrar na Notaufnahme vira uma cena própria (sala de triagem, Kabine 3) onde a missão `consulta` acontece em volta do paciente.
+5. **Os outros 24**: uma planta por idioma, com prédios e placas da cultura local, na ordem do grupo A da lista do Caio (en, es, fr, it, zh, ja, ko, ar, ru). Até lá, cada idioma abre a cidade genérica, sem placa em alemão.
+
+## Arquitetura (o que já é código)
+
+```
+src/lib/world/worlds.ts     puro: planta por idioma, falas no idioma-alvo, colisão, onde cada NPC fica, o que está perto
+src/lib/world/kit.json      lista do kit 3D: autor, licença, origem, bytes e sha256 de cada arquivo
+public/world/kit/*.glb      9 modelos CC0 (1,5 MB); créditos em public/world/CREDITS.md
+src/views/world3d/          three.js: textura em canvas (enxaimel, telha, placa, cartaz), montagem e motor
+src/views/World3D.tsx       a tela: canvas, joystick, diálogo, missão embutida, escolha de aparência, volta ao 2.5D
+server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world) antes de public/world
+```
+
+- **Sem react-three-fiber.** O motor é three.js puro, carregado por `import()` só quando a Campanha abre. O Artifact continua um arquivo só (2 MB com o three).
+- **Os desafios continuam do `city.ts`.** O mundo só decide onde e como o morador fala. Aceitar leva à aba onde a evidência acontece; nada no mundo paga XP (D-03, D-35, D-84).
+- **Missão dentro da cidade.** O morador de missão abre `Missions` embutida abaixo da cena (`initial` + `embedded`), com o mesmo motor de cenário do W06.
+- **Falas.** No alemão, cada papel do `city.ts` tem nome e fala alemães (`DE_ROLE`, `DE_NAME`, `sayDe`); a bibliotecária cita o título do texto do dia, a domadora cita a palavra sanguessuga, a guarda cita a fera, o HP e a fraqueza. O botão 🔊 lê a fala com a voz do app. O desafio aparece em português embaixo (UI em PT; sem glosa a partir do B1).
+- **Fallback em camadas.** Sem os `.glb` (Artifact sem os arquivos extras, rede): bonecos e árvores simples, a cidade continua. Sem WebGL ou com erro no motor: a cidade 2.5D do PR #100. O botão 3D/2.5D fica guardado no `localStorage`.
+- **Celular.** Pixel ratio no máximo 1,75 (1 no modo leve), sombra só no modo alto, qualidade cai sozinha depois de 3 s abaixo de ~30 fps, laço parado fora da tela e com a aba oculta, etiquetas em tamanho fixo de tela.
+
+## Checklist
+
+### Fatia vertical do alemão
+- [x] Assets com licença verificada: Quaternius (adventurer, hooded-adventurer, worker, dragon-whelp) e Kenney (ambulance, sedan, tree-oak, tree-pine, fountain), todos CC0; origem, bytes e sha256 em `kit.json`; teste confere arquivo, licença e créditos
+- [x] Textura do chafariz (Kenney, `Textures/colormap.png` externo) embutida no `.glb`, para servir de um arquivo só
+- [x] Arbustos e jardineiras do kit trocados por geometria própria (o `.glb` deles ficava preto sem normais)
+- [x] Árvores do kit: metal zerado e sombreamento plano (sem `metallicFactor` o glTF vale metal = 1 e a árvore ficava preta)
+- [x] Altstadt: Fachwerk (Stadtarchiv, Stadtbibliothek, Apotheke com o "A" vermelho, Bäckerei), Funkhaus com antena, Klinikum com marquise e ambulância, Gründerzentrum de vidro, Turnhalle de tijolo, Marktbrunnen, Litfaßsäule com cartazes em alemão, Bühne, Wochenmarkt, placa da U-Bahn, tílias, bancos, postes, arena com o dragão da fera
+- [x] Boneco: andar, correr (Shift caminha), rolar (Espaço), girar a câmera arrastando, roda/pinça para aproximar, tocar no chão ou no morador para ir até ele, joystick analógico no celular
+- [x] Câmera não atravessa prédio; árvore, poste ou coluna entre a câmera e o boneco some enquanto atrapalha
+- [x] Moradores animados viram para você e acenam; marca ! (desafio), ✓ (feito), ✦ (missão); pendência das portas (cards vencidos) flutua sobre a porta
+- [x] Diálogo em alemão com 🔊, desafio em português e botão que leva à aba ou abre a missão embutida
+- [x] Aparência escolhida e guardada por idioma em `l-<lang>/game/avatar` (parte da I-154)
+- [x] Outros 24 idiomas: cidade genérica na cor do caderno, placas por pictograma e cumprimento no idioma; sem alemão na placa (teste)
+- [x] `/world/` no `server/static.mjs` com `IDIOMAS_WORLD_DIR` antes de `public/world`, caminho validado
+- [x] Testes: planta sem sobreposição, portas e moradores em chão livre, NPCs sem empilhar, falas alemãs sem rótulo em português, kit CC0 com sha256
+- [x] Visto no Chromium (desktop 1280 e celular 390), com o kit e sem ele
+
+### Depende de outra thread ou do Caio
+- [ ] Publicar o Artifact com os arquivos do kit (thread "Trazer textos reais da web"): `files` com cada `world/kit/<id>.glb` → `public/world/kit/<id>.glb` e `world/CREDITS.md`; nunca `null` nesses caminhos (CLAUDE.md)
+- [ ] O Caio andar na Altstadt no celular e dizer o que trava (câmera, velocidade, tamanho do joystick)
+- [ ] Ver se o Artifact serve `.glb` como arquivo extra; se não servir, a cidade fica com bonecos simples lá e completa no site
+
+### Próximas fatias (abertas, com motivo)
+- [ ] I-165 Pacote de humanos do Quaternius (médica, enfermeiro, mulheres em roupa civil), baixado no Mac e servido de `/dados/world`; hoje as moradoras usam o `hooded-adventurer` recolorido
+- [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
+- [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma
+- [ ] I-168 Fala do morador com a voz fixa do idioma (D-79) em mp3 gerado uma vez (D-76), em vez da voz do navegador
+- [ ] I-169 Moradores que andam por rotas (padeiro abre a loja de manhã, rádio à noite) ligados à hora do dia do aluno
+- [ ] I-170 Lemas do pacote nas placas e cartazes (i+1 ambiental): a Litfaßsäule mostra frases com 1 palavra nova do aluno
+- [ ] I-171 Teste de desempenho num Android médio (meta: 30 fps no modo leve)
+
+### Rejeitado (com motivo)
+- ~~react-three-fiber/drei~~: soma peso e uma camada a mais ao Artifact de arquivo único, e o motor cabe em ~400 linhas de three.js
+- ~~Modelos com licença CC BY ou de loja (Mixamo, Sketchfab)~~: a regra é CC0 ou licença que deixe redistribuir sem amarra; o Mixamo não deixa redistribuir o arquivo cru
+- ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente; o método pede minutos de estudo, não exploração
+- ~~XP por explorar, por falar com NPC ou por entrar em prédio~~: D-03/D-84, só evidência paga

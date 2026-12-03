@@ -1,0 +1,92 @@
+[
+ {
+  "id": "adventurer",
+  "file": "world/kit/adventurer.glb",
+  "author": "Quaternius",
+  "title": "Adventurer (personagem animado)",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 621164,
+  "sha256": "05a9210725e5e6c154b4c0bcba6ac1ae8d185501e85a196c69f3b8a92ba3194d"
+ },
+ {
+  "id": "hooded-adventurer",
+  "file": "world/kit/hooded-adventurer.glb",
+  "author": "Quaternius",
+  "title": "Hooded Adventurer (personagem animado)",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 569028,
+  "sha256": "d57645bdecd71a4dbd9a6113835711cd79ada3a4b73f81a5c86bbe14e86cc4cf"
+ },
+ {
+  "id": "worker",
+  "file": "world/kit/worker.glb",
+  "author": "Quaternius",
+  "title": "Worker (homem animado)",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 188768,
+  "sha256": "ba034a087e5f26c43da0f8213dd3cb5cbcee057bf195fde4f66f5aa2951b7727"
+ },
+ {
+  "id": "dragon-whelp",
+  "file": "world/kit/dragon-whelp.glb",
+  "author": "Quaternius",
+  "title": "Dragon Whelp (monstro animado)",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 96084,
+  "sha256": "fd7eaf15d621873ad1525a1d41de82b90f5c2e7a51d280a43310e4bda4399546"
+ },
+ {
+  "id": "ambulance",
+  "file": "world/kit/ambulance.glb",
+  "author": "Kenney",
+  "title": "Car Kit · ambulance",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 39344,
+  "sha256": "faa6771e6b196d659a9f9c0ba6641beca2214ecb9db18ff22c95bbbf9504e988"
+ },
+ {
+  "id": "sedan",
+  "file": "world/kit/sedan.glb",
+  "author": "Kenney",
+  "title": "Car Kit · sedan",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 32048,
+  "sha256": "68276daf41b3a8d32e5417aac8095c1abbfea1d3857b69e6863a6c5210fb5783"
+ },
+ {
+  "id": "tree-oak",
+  "file": "world/kit/tree-oak.glb",
+  "author": "Kenney",
+  "title": "Nature Kit · tree oak",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 5812,
+  "sha256": "874b530b24d92f9cb8ee04ac0883d52bc6269582b14f268b8324296cb54c53d5"
+ },
+ {
+  "id": "tree-pine",
+  "file": "world/kit/tree-pine.glb",
+  "author": "Kenney",
+  "title": "Nature Kit · tree pine",
+  "license": "CC0-1.0",
+  "via": "npm @netforge/asset-library-files@0.2.0",
+  "bytes": 6140,
+  "sha256": "29abd5450f000b0e7b2580f9b3a32d8ab2f74dc1b2c8ec2d2fcaa5942d61e19a"
+ },
+ {
+  "id": "fountain",
+  "file": "world/kit/fountain.glb",
+  "author": "Kenney",
+  "title": "Starter Kit City Builder · pavement-fountain (textura colormap.png embutida)",
+  "license": "CC0-1.0",
+  "via": "github.com/KenneyNL/Starter-Kit-City-Builder@4535092",
+  "bytes": 24208,
+  "sha256": "02338f8d99916bf5b91f94b5487219420219815cd41f347f1b60bd9781ae7746"
+ }
+]

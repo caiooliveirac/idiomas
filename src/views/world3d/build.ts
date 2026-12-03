@@ -1,0 +1,372 @@
+// W21 (D-85): monta prédios, objetos e bonecos do mundo. Modelos do kit CC0 (public/world/kit, créditos em
+// public/world/CREDITS.md); se um arquivo não carregar (Artifact sem os arquivos, rede), entra a forma simples.
+import * as THREE from 'three'
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import type { Building, Prop, Look, Sign } from '../../lib/world/worlds'
+import kit from '../../lib/world/kit.json'
+import { facade, tiles, signTex, posters, stripes, sand, labelTex } from './textures'
+
+// ---------------------------------------------------------------- kit
+
+const loader = new GLTFLoader()
+loader.setMeshoptDecoder(MeshoptDecoder)
+const cache = new Map<string, Promise<GLTF | null>>()
+
+/** Caminho relativo: no Artifact os arquivos são extras do mesmo artefato; no site, /world/ (D-85). */
+export function kitUrl(id: string, base = '') {
+  const k = (kit as { id: string; file: string }[]).find(x => x.id === id)
+  return k ? base + k.file : null
+}
+export function loadKit(id: string, base = ''): Promise<GLTF | null> {
+  if (!cache.has(id)) {
+    const u = kitUrl(id, base)
+    cache.set(id, u ? loader.loadAsync(u).catch(() => null) : Promise.resolve(null))
+  }
+  return cache.get(id)!
+}
+
+const std = (color: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...extra })
+
+function shadowAll(o: THREE.Object3D, cast = true, receive = true) {
+  o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = cast; m.receiveShadow = receive } })
+}
+
+/** Escala um modelo para a altura pedida e apoia no chão. */
+function box(o: THREE.Object3D) {
+  // clone de boneco com esqueleto: as matrizes dos ossos só existem depois de skeleton.update()
+  o.updateMatrixWorld(true)
+  o.traverse(x => { const sm = x as THREE.SkinnedMesh; if (sm.isSkinnedMesh) { sm.skeleton.update(); sm.computeBoundingBox() } })
+  return new THREE.Box3().setFromObject(o)
+}
+
+/** Escala um modelo para a altura pedida e apoia no chão. Devolve um grupo em metros (filhos novos não herdam a escala). */
+function fit(o: THREE.Object3D, height: number) {
+  const s = box(o).getSize(new THREE.Vector3())
+  o.scale.multiplyScalar(height / (s.y || 1))
+  o.position.y -= box(o).min.y
+  const g = new THREE.Group(); g.add(o)
+  return g
+}
+
+// ---------------------------------------------------------------- placas
+
+export function signMesh(s: Sign, height = 0.9) {
+  const { t, aspect } = signTex(s.text, s.bg, s.fg, s.sub)
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(height * aspect, height), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }))
+  m.castShadow = false
+  return m
+}
+
+export function label(text: string, h = 0.42, bg?: string, fg?: string) {
+  const { t, aspect } = labelTex(text, bg, fg)
+  // tamanho fixo na tela: perto da câmera a etiqueta não cobre a cena
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false }))
+  sp.scale.set(h * aspect * 0.11, h * 0.11, 1)
+  sp.renderOrder = 10
+  return sp
+}
+
+// ---------------------------------------------------------------- prédios
+
+const FACE_ROT = [0, Math.PI / 2, Math.PI, -Math.PI / 2]
+
+/** Telhado de duas águas ao longo de x, com beiral. */
+function gable(w: number, d: number, rise: number, color: string, gableColor: string) {
+  const g = new THREE.Group(), ov = 0.35, hw = w / 2 + ov, hd = d / 2 + ov
+  const slope = Math.hypot(hd, rise)
+  const mat = std('#ffffff', { map: tiles(color) })
+  for (const s of [-1, 1]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.16, slope), mat)
+    p.position.set(0, rise / 2, s * hd / 2)
+    p.rotation.x = s * Math.atan2(rise, hd)
+    g.add(p)
+  }
+  const tri = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, rise)])
+  const tg = new THREE.ShapeGeometry(tri)
+  for (const s of [-1, 1]) {
+    const m = new THREE.Mesh(tg, std(gableColor, { side: THREE.DoubleSide }))
+    m.rotation.y = Math.PI / 2
+    m.position.x = s * w / 2
+    g.add(m)
+  }
+  shadowAll(g)
+  return g
+}
+
+export function building(b: Building, accent: string, seed: number) {
+  const g = new THREE.Group()
+  const fh = b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
+  const H = b.floors * fh
+  const plaster = b.plaster || '#ece4d4'
+  const mk = (w: number, front: boolean, i: number) => std('#ffffff', { map: facade(b.style, w, H, b.floors, plaster, front, seed * 4 + i) })
+  // faces do BoxGeometry: +x, -x, +y, -y, +z (frente), -z
+  const top = std(b.style === 'glass' ? '#2b3a46' : b.style === 'klinik' ? '#d9dcdb' : '#6b6259')
+  const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, H, b.d), [mk(b.d, false, 1), mk(b.d, false, 2), top, top, mk(b.w, true, 0), mk(b.w, false, 3)])
+  body.position.y = H / 2
+  body.castShadow = body.receiveShadow = true
+  g.add(body)
+  if (b.style === 'fachwerk' || b.style === 'plain') {
+    const r = gable(b.w, b.d, b.d * 0.55, b.roof || accent, plaster)
+    r.position.y = H
+    g.add(r)
+  } else {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.3, 0.35, b.d + 0.3), std(b.style === 'brick' ? '#5b2a1a' : '#9aa3a8'))
+    cap.position.y = H + 0.17; cap.castShadow = true; g.add(cap)
+  }
+  if (b.style === 'funk') {
+    const mast = new THREE.Group()
+    for (let i = 0; i < 6; i++) {
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.2, 8), std(i % 2 ? '#ffffff' : '#c8102e'))
+      seg.position.y = 0.6 + i * 1.2; mast.add(seg)
+    }
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), std('#ff4040', { emissive: '#ff2020', emissiveIntensity: 1.5 }))
+    lamp.position.y = 7.4; mast.add(lamp)
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3), std('#e5e7eb', { side: THREE.DoubleSide }))
+    dish.rotation.x = -Math.PI / 2.6; dish.position.set(-b.w / 4, 0.8, 0)
+    mast.add(dish)
+    mast.position.set(b.w / 4, H + 0.35, 0)
+    shadowAll(mast); g.add(mast)
+  }
+  if (b.style === 'klinik') {
+    // marquise da entrada da emergência
+    const can = new THREE.Mesh(new THREE.BoxGeometry(6, 0.25, 2.6), std('#e5e7eb'))
+    can.position.set(0, 3.2, b.d / 2 + 1.3); can.castShadow = true; g.add(can)
+    for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), std('#9ca3af')); p.position.set(s * 2.8, 1.6, b.d / 2 + 2.4); g.add(p) }
+  }
+  if (b.sign) {
+    const s = signMesh(b.sign, b.sign.sub ? 1.05 : 0.8)
+    const maxW = b.w * 0.8, sw = (s.geometry as THREE.PlaneGeometry).parameters.width
+    if (sw > maxW) s.scale.setScalar(maxW / sw)
+    s.position.set(0, b.style === 'klinik' ? 3.75 : fh + 0.55, b.d / 2 + 0.04)
+    g.add(s)
+    if (b.id === 'apotheke') { // "A" gótico pendurado
+      const a = signMesh({ text: 'A', bg: '#c8102e', fg: '#ffffff' }, 1.1)
+      a.position.set(b.w / 2 - 0.2, fh * 1.5, b.d / 2 + 0.75); a.rotation.y = Math.PI / 2; g.add(a)
+      const a2 = a.clone(); a2.rotation.y = -Math.PI / 2; a2.position.x += 0.01; g.add(a2)
+    }
+  }
+  g.position.set(b.x, 0, b.z)
+  g.rotation.y = FACE_ROT[b.face]
+  return g
+}
+
+// ---------------------------------------------------------------- objetos
+
+function treeFallback(pine: boolean) {
+  const g = new THREE.Group()
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.2, 6), std('#6b4a2f'))
+  trunk.position.y = 0.6; g.add(trunk)
+  const top = pine ? new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.4, 7), std('#2f6b47')) : new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), std('#4f8a3c', { flatShading: true }))
+  top.position.y = pine ? 2.2 : 2.0; g.add(top)
+  shadowAll(g)
+  return g
+}
+
+async function kitProp(id: string, height: number, fallback: () => THREE.Object3D, base: string) {
+  const k = await loadKit(id, base)
+  if (!k) return fallback()
+  const o = k.scene.clone(true)
+  o.traverse(x => {
+    const m = x as THREE.Mesh
+    // modelos "unlit" do kit vêm sem normais; sem elas o material com luz fica preto
+    if (m.isMesh && !m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals()
+    if (m.isMesh && m.material) {
+      // árvores do kit vêm "unlit": troca por material com luz para casar com o resto
+      const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]
+      // e sem metallicFactor o glTF vale metal = 1, que sem mapa de ambiente fica preto: zera e usa sombreamento plano
+      const lit = mats.map(mt => {
+        if (mt.type === 'MeshBasicMaterial') return std('#' + (mt as unknown as THREE.MeshBasicMaterial).color.getHexString(), { flatShading: true, vertexColors: !!m.geometry.getAttribute('color') })
+        const c = mt.clone() as THREE.MeshStandardMaterial; c.flatShading = true; c.metalness = 0; c.roughness = Math.max(0.6, c.roughness ?? 1)
+        if (/^leafs/.test(mt.name)) c.color.set(/Dark/.test(mt.name) ? '#3f7a3a' : '#5c9a45') // tília, não o verde-água do kit
+        return c
+      })
+      m.material = Array.isArray(m.material) ? lit : lit[0]
+    }
+  })
+  shadowAll(o)
+  return fit(o, height)
+}
+
+export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) => void): Promise<THREE.Object3D> {
+  const s = p.scale || 1
+  let o: THREE.Object3D
+  switch (p.kind) {
+    case 'tree': o = await kitProp('tree-oak', 4.2 * s, () => treeFallback(false), base); break
+    case 'pine': o = await kitProp('tree-pine', 5 * s, () => treeFallback(true), base); break
+    case 'bush': {
+      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 * s / 2, 1), std('#4f7a35', { flatShading: true }))
+      b.scale.y = 0.7; b.position.y = 0.3 * s / 2; b.castShadow = true; o = new THREE.Group(); o.add(b); break
+    }
+    case 'flower': { // beet: jardineira com flores
+      const g = new THREE.Group(), box = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 0.6), std('#7c5c3b')); box.position.y = 0.18; g.add(box)
+      const cols = ['#d62828', '#f4a261', '#e9c46a', '#c8102e', '#ffffff']
+      for (let i = 0; i < 10; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), std(cols[i % cols.length])); f.position.set(-0.65 + (i % 5) * 0.32, 0.42, i < 5 ? -0.12 : 0.12); g.add(f) }
+      shadowAll(g, true, false); o = g; break
+    }
+    case 'ambulance': o = await kitProp('ambulance', 2.5, () => new THREE.Mesh(new THREE.BoxGeometry(2, 2, 4.6), std('#f8fafc')), base); break
+    case 'car': o = await kitProp('sedan', 1.5, () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 4), std('#64748b')), base); break
+    case 'fountain': {
+      o = await kitProp('fountain', 0.6 * s, () => {
+        const g = new THREE.Group()
+        const basin = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, 0.6, 24), std('#9a9387')); basin.position.y = 0.3; g.add(basin)
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 2.2, 12), std('#b5ad9f')); col.position.y = 1.1; g.add(col)
+        shadowAll(g); return g
+      }, base)
+      // água e coluna com figura, para o brunnen ter cara de praça alemã
+      const water = new THREE.Mesh(new THREE.CircleGeometry(1.75 * s / 4.2, 24), std('#5d8fb0', { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 }))
+      water.rotation.x = -Math.PI / 2; water.position.y = 0.42 * s / 4.2
+      o.add(water)
+      break
+    }
+    case 'litfass': {
+      const g = new THREE.Group()
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 2.7, 24, 1, true), std('#ffffff', { map: posters(p.text || []) }))
+      col.position.y = 1.55; g.add(col)
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.2, 24), std('#2f4f3a')); ring.position.y = 0.1; g.add(ring)
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.78, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), std('#2f4f3a')); cap.position.y = 2.9; g.add(cap)
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), std('#c9a227', { metalness: 0.6, roughness: 0.3 })); tip.position.y = 3.72; g.add(tip)
+      shadowAll(g); o = g; break
+    }
+    case 'bench': {
+      const g = new THREE.Group(), wood = std('#8b5a2b'), iron = std('#2d2d2d')
+      for (let i = 0; i < 3; i++) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.12), wood); sl.position.set(0, 0.45, -0.12 + i * 0.13); g.add(sl) }
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 0.06), wood); back.position.set(0, 0.75, -0.2); back.rotation.x = -0.15; g.add(back)
+      for (const sx of [-0.7, 0.7]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.4), iron); l.position.set(sx, 0.22, 0); g.add(l) }
+      shadowAll(g); o = g; break
+    }
+    case 'lamp': {
+      const g = new THREE.Group(), iron = std('#1f2a2e')
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.6, 8), iron); pole.position.y = 1.8; g.add(pole)
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.45, 6), std('#fff3c4', { emissive: '#ffd27a', emissiveIntensity: 0.8 })); head.position.y = 3.75; g.add(head)
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.25, 6), iron); hat.position.y = 4.1; g.add(hat)
+      shadowAll(g); o = g; break
+    }
+    case 'ubahn': {
+      const g = new THREE.Group()
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3, 0.14), std('#374151')); pole.position.y = 1.5; g.add(pole)
+      const u = signMesh({ text: p.text?.[0] || 'U', bg: '#1d4ed8', fg: '#ffffff' }, 0.9); u.position.set(0, 3.2, 0.08); g.add(u)
+      const ub = u.clone(); ub.rotation.y = Math.PI; ub.position.z = -0.08; g.add(ub)
+      if (p.text?.[1]) { const n = signMesh({ text: p.text[1], bg: '#f8fafc', fg: '#111827' }, 0.42); n.position.set(0, 2.45, 0.08); g.add(n) }
+      // escada descendo
+      const hole = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 3.2), std('#3f3f46')); hole.position.set(1.8, 0.03, 0); g.add(hole)
+      for (const sx of [0.55, 3.05]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1, 3.2), std('#9ca3af')); r.position.set(sx, 0.5, 0); g.add(r) }
+      shadowAll(g); o = g; break
+    }
+    case 'stall': {
+      const g = new THREE.Group()
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(3, 0.95, 1.1), std('#8b5a2b')); counter.position.y = 0.48; g.add(counter)
+      for (const [sx, sz] of [[-1.4, -0.5], [1.4, -0.5], [-1.4, 0.5], [1.4, 0.5]]) { const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), std('#4b3621')); p2.position.set(sx, 1.2, sz); g.add(p2) }
+      const awn = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 1.8), std('#ffffff', { map: stripes('#c8102e', '#f8f5ef') })); awn.position.y = 2.4; awn.rotation.x = 0.18; g.add(awn)
+      const fruit = ['#d62828', '#f77f00', '#2b9348', '#fcbf49', '#7b2cbf']
+      for (let i = 0; i < 5; i++) {
+        const crate = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.45), std('#c8a26b')); crate.position.set(-1.1 + i * 0.55, 1.05, 0.1); g.add(crate)
+        for (let j = 0; j < 4; j++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 5), std(fruit[i])); f.position.set(-1.2 + i * 0.55 + (j % 2) * 0.18, 1.2, (j < 2 ? 0 : 0.18)); g.add(f) }
+      }
+      if (p.text?.[0]) { const s2 = signMesh({ text: p.text[0], bg: '#fef3c7', fg: '#7c2d12' }, 0.42); s2.position.set(0, 2.05, 0.92); g.add(s2) }
+      shadowAll(g); o = g; break
+    }
+    case 'stage': {
+      const g = new THREE.Group()
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.3, 0.5, 8), std('#7c5c3b')); st.position.y = 0.25; g.add(st)
+      const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 6), std('#111')); mic.position.set(0, 1.2, 0.6); g.add(mic)
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), std('#333')); ball.position.set(0, 1.92, 0.6); g.add(ball)
+      if (p.text?.[0]) { const s2 = signMesh({ text: p.text[0], bg: '#111827', fg: '#fde68a' }, 0.5); s2.position.set(0, 0.25, 2.32); g.add(s2) }
+      shadowAll(g); o = g; break
+    }
+    case 'arena': {
+      const g = new THREE.Group()
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 32), std('#ffffff', { map: sand() })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; floor.receiveShadow = true; g.add(floor)
+      const wall = std('#b9a58a')
+      const segs = 20
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2
+        if (Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.45) continue // entrada a oeste
+        const blk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6 + (i % 2) * 0.5, 0.6), wall)
+        blk.position.set(Math.cos(a) * 5.3, 0.8, Math.sin(a) * 5.3); blk.rotation.y = -a + Math.PI / 2; g.add(blk)
+      }
+      for (const sz of [-1.3, 1.3]) {
+        const flag = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4, 0.1), std('#3f3f46')); flag.position.set(-5.5, 2, sz); g.add(flag)
+        const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.3), std('#b91c1c', { side: THREE.DoubleSide })); cloth.position.set(-5.5, 3.2, sz + 0.5); cloth.rotation.y = Math.PI / 2; g.add(cloth)
+      }
+      if (p.text?.[0]) { const s2 = signMesh({ text: p.text[0], bg: '#3f1d1d', fg: '#fde68a' }, 0.6); s2.position.set(-5.9, 2.4, 0); s2.rotation.y = -Math.PI / 2; g.add(s2) }
+      shadowAll(g)
+      const beast = await loadKit('dragon-whelp', base)
+      if (beast && onBeast) {
+        const raw = cloneSkinned(beast.scene); shadowAll(raw)
+        const b2 = fit(raw, 2.4); b2.position.y = 0.8
+        b2.userData.clips = beast.animations; b2.userData.root = raw
+        g.add(b2); onBeast(b2)
+      }
+      o = g; break
+    }
+    default: o = new THREE.Group()
+  }
+  o.position.set(p.x, 0, p.z)
+  if (p.rot) o.rotation.y = p.rot
+  return o
+}
+
+// ---------------------------------------------------------------- bonecos
+
+const MODEL: Record<Look['model'], { id: string; h: number }> = { adventurer: { id: 'adventurer', h: 1.8 }, hooded: { id: 'hooded-adventurer', h: 1.75 }, worker: { id: 'worker', h: 1.78 } }
+
+/** Ações por nome de clipe (Quaternius usa "CharacterArmature|Run", o worker usa "HumanArmature|Man_Run"). */
+const CLIP: Record<string, string[]> = {
+  idle: ['Idle', 'Man_Idle', 'Idle_Neutral'], walk: ['Walk', 'Man_Walk'], run: ['Run', 'Man_Run'], roll: ['Roll', 'Man_RunningJump', 'Man_Jump'],
+  wave: ['Wave', 'Man_Clapping'], interact: ['Interact', 'Man_Standing', 'Wave'], cheer: ['Man_Clapping', 'Wave'],
+}
+
+export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
+
+/** Boneco do kit com cores por material; se o arquivo faltar, um boneco simples (cápsula + cabeça). */
+export async function person(look: Look, base: string): Promise<Rig> {
+  const m = MODEL[look.model]
+  const g = await loadKit(m.id, base)
+  if (!g) {
+    const root = new THREE.Group()
+    const col = look.colors?.Shirt || look.colors?.Metal || '#64748b'
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.8, 4, 10), std(col)); body.position.y = 0.75; root.add(body)
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), std(look.colors?.Skin || '#e0b48a')); head.position.y = 1.55; root.add(head)
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.1), std(look.colors?.Skin || '#e0b48a')); nose.position.set(0, 1.55, 0.22); root.add(nose)
+    shadowAll(root, true, false)
+    return { root, mixer: null, actions: {}, cur: 'idle', fake: true }
+  }
+  const root = cloneSkinned(g.scene)
+  root.traverse(x => {
+    const mesh = x as THREE.Mesh
+    if (!mesh.isMesh) return
+    mesh.castShadow = true; mesh.receiveShadow = false
+    mesh.frustumCulled = false
+    const recolor = (mt: THREE.Material) => {
+      const c = look.colors?.[mt.name]
+      if (!c) return mt
+      const n = (mt as THREE.MeshStandardMaterial).clone(); n.color = new THREE.Color(c); return n
+    }
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(recolor) : recolor(mesh.material)
+  })
+  const wrap = fit(root, m.h * (look.scale || 1))
+  const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}
+  const byName = new Map(g.animations.map(a => [a.name.split('|').pop()!, a]))
+  for (const [k, names] of Object.entries(CLIP)) {
+    const clip = names.map(n => byName.get(n)).find(Boolean)
+    if (clip) actions[k] = mixer.clipAction(clip)
+  }
+  for (const k of ['roll', 'wave', 'interact', 'cheer']) if (actions[k]) { actions[k].setLoop(THREE.LoopOnce, 1); actions[k].clampWhenFinished = true }
+  actions.idle?.play()
+  return { root: wrap, mixer, actions, cur: 'idle', fake: false }
+}
+
+/** Troca de animação com transição curta. */
+export function play(r: Rig, k: string, fade = 0.2, speed = 1) {
+  const a = r.actions[k]
+  if (!a) return false
+  a.timeScale = speed
+  if (r.cur === k && a.isRunning()) return true
+  const prev = r.actions[r.cur]
+  a.reset().fadeIn(fade).play()
+  if (prev && prev !== a) prev.fadeOut(fade)
+  r.cur = k
+  return true
+}

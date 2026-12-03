@@ -240,12 +240,29 @@ Elementos do RPG clínico do repo `mentor-residencia` do Caio (`src/lib/rpg.ts`)
 | [x] | I-161 | Base Lv e Job Lv | MR | implementado | D-84 | só XP de maestria; nada para distribuir |
 | [x] | I-162 | Equipamento visível no boneco | MR | implementado | fone, livro, pena e microfone no grau 2; aura por Base Lv 10/30/60 | |
 
+## 4c. Mundo 3D por idioma (W21, 2026-12-03)
+
+Pedido do Caio: Campanha em 3D com boneco de qualidade, cenário típico de cada idioma e moradores falando o idioma. Spec [W21](specs/W21-mundo-3d.md), decisão D-85.
+
+| ✓ | ID | Insight | Fonte | Situação | Onde foi útil | Bloqueio / motivo |
+|---|---|---|---|---|---|---|
+| [x] | I-163 | Campanha em 3D, cenário por idioma, NPCs no idioma | Caio | implementado (alemão) | `World3D.tsx`, `world3d/`, `lib/world/worlds.ts` | outros 24 com cidade genérica |
+| [x] | I-164 | Morador de missão abre o cenário dentro da cidade | Caio | implementado | Notaufnahme, Gründerzentrum, Wochenmarkt | |
+| [ ] | I-165 | Humanos do Quaternius (médica, mulheres) | W21 | aberto | | quaternius.com não abre da nuvem: baixar no Mac |
+| [ ] | I-166 | Interior da Notaufnahme | W21 | aberto | | |
+| [ ] | I-167 | Cenário próprio do grupo A | W21 | aberto | | um PR por idioma |
+| [ ] | I-168 | Fala do morador em mp3 com a voz do idioma | W21 | aberto | | D-76/D-79 |
+| [ ] | I-169 | Rotina dos moradores pela hora do dia | W21 | aberto | | |
+| [ ] | I-170 | Placas e cartazes com lemas i+1 | W21 | aberto | | |
+| [ ] | I-171 | Desempenho num Android médio | W21 | aberto | | precisa do aparelho |
+
 ## 5. O que só você destrava
 
 - **Rede da nuvem:** destravado no Mac do Caio em 2026-12-03 (P3): Tatoeba, Kaikki, UniversalCEFR e LanguageTool. Ainda fora: OPUS (sem resposta também do Mac) e o clone do CardOverflow. Leipzig e FLEURS abrem do Mac, mas não têm uso definido. Comandos em `docs/specs/W10-dados-linguisticos.md`, "Fatia 2".
 - **Cadastro:** Common Voice (baixar com a sua conta). Mesmo com a conta, os termos do Mozilla Data Collective não deixam servir o áudio pelo site (D-78).
 - **Corpus (W20):** manter o Mac ligado para a corrida no magalu (FLEURS e Lingua Libre) e para regerar ko, th e vi.
 - **Registro por lema (I-21):** rodar `python3 scripts/data/build_lex.py all` no Mac (precisa do kaikki.org) e publicar os `lang/<c>.lex.json`.
+- **Mundo 3D (W21):** andar na Altstadt no celular e dizer o que trava; publicar o Artifact com `world/kit/*` (thread publicadora).
 - **Uso real:** I-09, I-16, I-88, I-108 e tudo marcado "não testado ao vivo" só se provam com você usando o app (prompt P1).
 
 Nenhum item conhecido ficou de fora por paywall de artigo. O que não foi acessível: o código do add-on do Retention Royale (só o paper foi lido) e produtos fechados, estudados pelo site ou pela loja.

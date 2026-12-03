@@ -606,4 +606,12 @@ Fonte: `caiooliveirac/mentor-residencia` em fb5c43e (`src/components/HospitalHub
 | I-160 | Árvore de skills por classe com pré-requisitos e ultimate | W08 fatia 6 | implementado: 5 classes × 3 tiers, pré-requisitos de evidência |
 | I-161 | Base Lv e Job Lv | W08 fatia 6 | implementado sobre XP de maestria (D-84 revê a rejeição I-153) |
 | I-162 | Equipamento visível no boneco | W08 fatia 6 | implementado: fone, livro, pena e microfone aparecem com o grau 2 da trilha; aura pela Base Lv |
-
+| I-163 | Campanha em 3D com boneco animado, cenário por idioma e moradores no idioma-alvo | W21 | implementado: fatia do alemão (D-85) |
+| I-164 | Morador de missão abre o cenário do W06 dentro da cidade | W21 | implementado: Notaufnahme (consulta), Gründerzentrum (pitch), Wochenmarkt (mercado) |
+| I-165 | Humanos do Quaternius com médica e mulheres em roupa civil | W21 | aberto: baixar no Mac e servir de /dados/world |
+| I-166 | Interior da Notaufnahme para a missão consulta | W21 | aberto |
+| I-167 | Cenário próprio para os idiomas do grupo A | W21 | aberto: um PR por idioma |
+| I-168 | Fala do morador com a voz fixa do idioma em mp3 | W21 | aberto: depende de D-76/D-79 |
+| I-169 | Moradores com rotina pela hora do dia | W21 | aberto |
+| I-170 | Placas e cartazes com lemas i+1 do aluno | W21 | aberto |
+| I-171 | Teste de desempenho num Android médio | W21 | aberto: meta 30 fps no modo leve |

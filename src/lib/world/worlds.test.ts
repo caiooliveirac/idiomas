@@ -1,0 +1,124 @@
+// W21 (D-85): planta da cidade, falas e licença do kit 3D.
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { DE_WORLD, worldFor, colliders, resolve, placeNpcs, nearest, doorOf } from './worlds'
+import { stations, npcs, greet, type CityIn } from '../game/city'
+import { MISSIONS } from '../../data/missions'
+import { LANGS } from '../languages'
+import kit from './kit.json'
+
+const city: CityIn = {
+  due: 4, newCards: 2, combos: [{ id: 'triade', title: 'Tríade', have: 1, need: 3, next: 'Leia um texto', go: 'ler', done: false, locked: false } as never],
+  beast: { def: { name: 'Vergissmeinnicht', weak: 'ouvir', lore: '' }, hp: 100, left: 60, defeated: false } as never,
+  quests: [
+    { kind: 'ler', label: 'Ler um texto', why: 'Input do dia', go: 'ler', done: false } as never,
+    { kind: 'falar', label: 'Falar 2 min', why: 'Produção', go: 'produzir', done: true } as never,
+    { kind: 'chefe', label: 'Chefe', why: 'Semana', go: 'campanha', done: false } as never,
+  ],
+  leech: { state: 'open', open: [{ lemma: 'Verantwortung' }] } as never,
+}
+
+describe('mundo alemão', () => {
+  const st = stations(city)
+
+  it('tem uma porta para cada prédio da Campanha', () => {
+    const inWorld = new Set([...DE_WORLD.buildings.map(b => b.station), ...DE_WORLD.props.map(p => p.station)].filter(Boolean))
+    for (const s of st) expect(inWorld.has(s.id), s.id).toBe(true)
+  })
+
+  it('só oferece missões que existem', () => {
+    const ids = new Set(MISSIONS.map(m => m.id))
+    for (const m of DE_WORLD.missionNpcs) expect(ids.has(m.mission), m.mission).toBe(true)
+    for (const b of DE_WORLD.buildings) if (b.mission) expect(ids.has(b.mission), b.mission).toBe(true)
+  })
+
+  it('prédios não se sobrepõem e cabem no mapa', () => {
+    const { boxes } = colliders(DE_WORLD)
+    for (let i = 0; i < boxes.length; i++) {
+      const a = boxes[i]
+      expect(a.x0).toBeGreaterThan(-DE_WORLD.W / 2); expect(a.x1).toBeLessThan(DE_WORLD.W / 2)
+      expect(a.z0).toBeGreaterThan(-DE_WORLD.D / 2); expect(a.z1).toBeLessThan(DE_WORLD.D / 2)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const b = boxes[j], overlap = a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1
+        expect(overlap, `${DE_WORLD.buildings[i].id} × ${DE_WORLD.buildings[j].id}`).toBe(false)
+      }
+    }
+  })
+
+  it('portas, início e moradores de missão ficam em chão livre', () => {
+    const col = colliders(DE_WORLD)
+    const free = (x: number, z: number) => { const [rx, rz] = resolve(DE_WORLD, col, x, z); return Math.hypot(rx - x, rz - z) < 1e-6 }
+    expect(free(DE_WORLD.spawn.x, DE_WORLD.spawn.z)).toBe(true)
+    for (const b of DE_WORLD.buildings) { const d = doorOf(b); expect(free(d.x, d.z), b.id).toBe(true) }
+    for (const m of DE_WORLD.missionNpcs) expect(free(m.x, m.z), m.mission).toBe(true)
+  })
+
+  it('resolve tira o boneco de dentro de um prédio', () => {
+    const col = colliders(DE_WORLD), b = DE_WORLD.buildings[0]
+    const [x, z] = resolve(DE_WORLD, col, b.x, b.z)
+    const box = col.boxes[0]
+    expect(x <= box.x0 || x >= box.x1 || z <= box.z0 || z >= box.z1).toBe(true)
+  })
+
+  it('coloca cada NPC da Campanha sem empilhar, com nome alemão e fala no idioma-alvo', () => {
+    const list = npcs('de', city), placed = placeNpcs(DE_WORLD, list)
+    expect(placed.length).toBe(list.length)
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+      expect(Math.hypot(placed[i].x - placed[j].x, placed[i].z - placed[j].z), `${placed[i].npc.id} × ${placed[j].npc.id}`).toBeGreaterThan(1)
+    }
+    const lines = placed.map(p => DE_WORLD.say(p.npc, { lemma: 'Verantwortung', beast: 'Vergissmeinnicht', weak: 'ouvir', left: 60, text: 'Die Notaufnahme' }))
+    expect(lines.join(' ')).toMatch(/Verantwortung/)
+    expect(lines.join(' ')).toMatch(/Vergissmeinnicht mit 60 Lebenspunkten/)
+    expect(lines.join(' ')).toMatch(/„Die Notaufnahme“/)
+    // nenhuma fala alemã carrega o rótulo em português do desafio
+    for (const l of lines) expect(l).not.toMatch(/Ler um texto|Falar 2 min|Missão cumprida/)
+    // missão cumprida muda a fala
+    const done = placed.find(p => p.npc.done)!
+    expect(DE_WORLD.say(done.npc, {})).toMatch(/Gut gesprochen/)
+  })
+
+  it('o mais perto vence e nada fora do alcance', () => {
+    const list = npcs('de', city), placed = placeNpcs(DE_WORLD, list)
+    const m = DE_WORLD.missionNpcs[0]
+    expect(nearest(DE_WORLD, placed, st, m.x + 0.5, m.z)).toMatchObject({ kind: 'mission', id: m.mission })
+    const arq = DE_WORLD.buildings.find(b => b.station === 'arquivo')!, d = doorOf(arq)
+    const n = nearest(DE_WORLD, [], st, d.x, d.z)
+    expect(n).toMatchObject({ kind: 'station', id: 'arquivo' })
+    expect(nearest(DE_WORLD, [], st, 0, 23 - 1.5)).toBe(null)
+  })
+})
+
+describe('outros idiomas', () => {
+  it('todos os 25 abrem uma cidade; só o alemão tem cenário próprio por enquanto', () => {
+    for (const l of LANGS) {
+      const w = worldFor(l.code, greet(l.code), '#c0c0c0')
+      expect(w.code).toBe(l.code)
+      expect(w.buildings.length).toBeGreaterThan(3)
+      expect(w.full).toBe(l.code === 'de')
+    }
+  })
+  it('a cidade genérica não mostra placa em alemão', () => {
+    const w = worldFor('ja', greet('ja'), '#c0c0c0')
+    const txt = [...w.buildings.map(b => b.sign?.text || ''), ...w.props.flatMap(p => p.text || []), ...w.missionNpcs.map(m => m.line + m.name)].join(' ')
+    expect(txt).not.toMatch(/Stadt|Klinikum|Bühne|Wochenmarkt|Notaufnahme|Gründer/)
+  })
+})
+
+describe('kit 3D', () => {
+  it('cada arquivo é CC0, existe e bate com o sha256 registrado', () => {
+    for (const k of kit) {
+      expect(k.license).toBe('CC0-1.0')
+      const b = readFileSync(new URL(`../../../public/${k.file}`, import.meta.url))
+      expect(b.length, k.id).toBe(k.bytes)
+      expect(createHash('sha256').update(b).digest('hex'), k.id).toBe(k.sha256)
+    }
+  })
+  it('o kit inteiro fica abaixo de 3 MB (Artifact e celular)', () => {
+    expect(kit.reduce((s, k) => s + k.bytes, 0)).toBeLessThan(3 * 1024 * 1024)
+  })
+  it('os créditos citam cada arquivo', () => {
+    const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
+    for (const k of kit) expect(cr, k.id).toContain(k.id)
+  })
+})
