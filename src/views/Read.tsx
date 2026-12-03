@@ -17,7 +17,7 @@ import { markRead, listLib } from '../lib/sources'
 import { isNew } from '../lib/fsrs'
 import { inTextPrompts } from '../lib/schedule/intext'
 import InTextReview from './InTextReview'
-import { profile, wordClass } from '../lib/words'
+import { profile, tBands, tBandsLine, wordClass } from '../lib/words'
 import { logEvent, encounterEvent } from '../lib/events'
 
 const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
@@ -72,6 +72,7 @@ export default function Read() {
   // W15 (I-88): cards vencidos que aparecem no texto ganham pergunta no fim do parágrafo; fixos enquanto o texto está aberto
   const inText = useMemo(() => (c ? inTextPrompts(toks.map(ts => ts.flat().filter(t => t.word).map(t => norm(t.t))), c.paragraphs, d.cards, Date.now(), { noSpaces: ['ja', 'zh', 'th'].includes(code) }) : {}), [c?.id, toks, code])
   const mapEst = useMemo(() => (c && d.lex.size + d.cards.length >= 300 ? profile(d, c.paragraphs.join('\n'), code) : null), [c, code, d.lex.size, d.cards.length])
+  const bands = useMemo(() => (c ? tBands(d, c.paragraphs.flatMap(p => sentences(p, code)), code) : null), [c, code, d.lex.size, d.cards.length])
   const unk = all.filter(t => d.marked.has(norm(t.t))).length
   const cov = all.length ? 1 - unk / all.length : 1
 
@@ -252,6 +253,7 @@ export default function Read() {
               <p className="text-sm mt-2.5">{all.length} palavras · {unk} desconhecidas · {d.marked.size} marcadas</p>
               <p className="text-sm text-muted">{cov < 0.95 ? 'Difícil demais: o próximo virá mais fácil.' : cov >= 0.98 ? 'Zona ideal de input compreensível.' : 'Perto do ideal.'}</p>
               {mapEst && <p className="text-sm text-muted mt-2 pt-2 border-t border-line">Pelo seu mapa de palavras, a estimativa era <b className="text-ink num">{(mapEst.cov * 100).toFixed(1).replace('.', ',')}%</b> ({mapEst.fresh} palavras nunca vistas com o app).</p>}
+              {bands && bands.n > 0 && <p className="text-sm text-muted mt-2">{bands.t0} frases já suas · {bands.t1} com 1 nova · {bands.t2} com 2 · {bands.t3} com 3 ou mais. {tBandsLine(bands, d.lex.size + d.cards.length)}</p>}
             </div>
             <div className="panel">
               <h3 className="font-bold mb-2">Marcadas</h3>

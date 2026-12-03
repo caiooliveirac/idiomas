@@ -14,7 +14,7 @@ import { minePrompt, rateWordsPrompt } from '../lib/prompts'
 import { tokenize, norm, sentences, today } from '../lib/text'
 import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { parseSubs, cueAt, fmtT, hasTime, type Cue } from '../lib/subs'
-import { profile, statusOf, verdict, wordClass } from '../lib/words'
+import { profile, statusOf, tBands, tBandsLine, verdict, wordClass } from '../lib/words'
 import { selectSentences, minedToday, errorWords, difficulty, type Candidate } from '../lib/mining/select'
 import { preteach } from '../lib/mining/preteach'
 import { buildCtx } from '../lib/mining/context'
@@ -287,6 +287,7 @@ function Session({ s }: { s: StudioSess }) {
   const allText = useMemo(() => s.cues.map(c => c.t).join('\n'), [s.cues.length, s.id])
   const prof = useMemo(() => profile(d, allText, code), [allText, d.lex.size, d.cards.length])
   const sents = useMemo(() => s.cues.map(c => c.t), [s.cues.length, s.id])
+  const bands = useMemo(() => tBands(d, sents, code), [allText, d.lex.size, d.cards.length, code])
   const errs = useMemo(() => errorWords(d.prof.gapEx, code), [d.prof.gapEx.length, code])
   const [rv, setRv] = useState(0) // muda quando chegam avaliações do Claude
   const today0 = minedToday(d.cards)
@@ -511,6 +512,8 @@ function Session({ s }: { s: StudioSess }) {
           <div className="flex justify-between text-[12px] text-muted mt-1"><span>85%</span><span>98%</span><span>100%</span></div>
           <p className="font-semibold mt-3">{v.t}</p><p className="text-sm text-muted">{v.p}</p>
           <p className="text-sm mt-2 num">{prof.total.toLocaleString('pt-BR')} palavras · {prof.fresh} novas · {prof.learning} em aprendizado</p>
+          {bands.n > 0 && <p className="text-sm text-muted mt-2">{bands.t0} já suas · {bands.t1} com 1 nova · {bands.t2} com 2 · {bands.t3} com 3 ou mais</p>}
+          {bands.n > 0 && <p className="text-sm">{tBandsLine(bands, d.lex.size + d.cards.length)}</p>}
           {prof.newTypes.length > 0 && <div className="flex flex-wrap gap-1.5 mt-3">{prof.newTypes.slice(0, 14).map(([w, n]) => <button key={w} className={'chip ' + (marked.has(w) ? 'mark' : '')} style={{ fontFamily: lang.font }} onClick={() => { const i = toks.findIndex(ts => ts.some(t => norm(t.t) === w)); if (i >= 0) { setCur(i); setShown(x => new Set(x).add(i)) } }}>{w}{n > 1 ? <span className="text-muted"> ×{n}</span> : null}</button>)}</div>}
         </Panel>
         <Panel title="Frases para minerar">
