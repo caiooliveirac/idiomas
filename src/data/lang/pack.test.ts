@@ -107,7 +107,7 @@ describe('pack: Kaikki e Tatoeba (W10 fatia 2)', () => {
 
 describe('W20: alvo dentro de pedaço sem espaço (ko, th)', () => {
   const ko: Pack = { v: 1, lang: 'ko', built: 'x', top: 4, sources: [], forms: ['사람', '이', '보', '물'], z: [60, 60, 50, 50],
-    lemmas: ['사람', '이', '보다', '물'], pos: 'NFVN', fl: [-1, -1, 2, -1],
+    lemmas: ['사람', '이', '보다', '물'], pos: 'NFVN', fl: [-1, -1, 2, -1],  ex: [],
     tx: [[0, '사람이 많아요.', 'Tem muita gente.', 'pt', 1, 'a'], [2, '영화를 봤어요.', 'Vi um filme.', 'pt', 2, 'b'], [3, '그 동물은 커요.', 'x', 'pt', 3, 'c']] }
   const ix = indexPack(ko)
   it('marca o radical no começo do eojeol e não no meio de outra palavra', () => {
@@ -116,7 +116,7 @@ describe('W20: alvo dentro de pedaço sem espaço (ko, th)', () => {
     expect(realCardFront(ix, '물')).toBeNull()   // 물 dentro de 동물 não conta
   })
   it('tailandês acha a palavra dentro da sequência', () => {
-    const th = indexPack({ v: 1, lang: 'th', built: 'x', top: 2, sources: [], forms: ['ชอบ', 'กิน'], z: [50, 50], lemmas: ['ชอบ', 'กิน'], pos: 'VV', fl: [-1, -1],
+    const th = indexPack({ v: 1, lang: 'th', built: 'x', top: 2, sources: [], forms: ['ชอบ', 'กิน'], z: [50, 50], lemmas: ['ชอบ', 'กิน'], pos: 'VV', fl: [-1, -1], ex: [],
       tx: [[1, 'ฉันชอบกินข้าว', 'Gosto de comer arroz.', 'pt', 9, 'd']] })
     expect(realCardFront(th, 'กิน')?.front).toBe('ฉันชอบ**กิน**ข้าว')
   })
