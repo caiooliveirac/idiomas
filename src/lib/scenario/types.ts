@@ -37,6 +37,8 @@ export interface ObjectiveDef {
   slot?: string
   /** A citação do aluno precisa conter o valor deste slot (ex.: acusar o culpado pelo nome). */
   mustMention?: string
+  /** Slot com candidatos separados por vírgula (ex.: suspeitos): a citação não pode citar mais de um (evita acusar todos). */
+  exclusiveFrom?: string
   optional?: boolean
 }
 
@@ -108,7 +110,16 @@ export interface MissionRun {
   outcome?: EndingDef['outcome']
   scene?: string
   hint?: string
+  options?: string[]
   debrief?: any
+  /** Missão curta (ex.: 8 falas) sobrepõe o maxTurns da definição. */
+  /** versão dos prompts de missão que interpretaram esta sessão (D-34: registrar quem interpretou) */
+  promptV?: number
+  maxTurns?: number
+  /** recast: correção implícita na hora; prompt: só uma pista, sem resposta pronta (Lyster e Ranta, 1997), recast no fim */
+  feedback?: 'recast' | 'prompt'
+  /** quantas vezes o aluno voltou atrás ou recomeçou de um final ruim */
+  retries?: number
   /** chave do último turno aplicado: repetir o mesmo turno não duplica nada */
   lastKey?: string
 }
@@ -127,6 +138,8 @@ export interface Proposal {
   memory?: { text: string; importance: number }[]
   targets_used?: { target: string; quote: string }[]
   hint?: string
+  /** 2-3 falas possíveis do aluno (nó com escolhas); a UI só mostra depois de 2 tentativas sem avanço ou pedido (D-35) */
+  options?: string[]
   end?: boolean
 }
 

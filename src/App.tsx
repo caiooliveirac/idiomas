@@ -12,6 +12,7 @@ import Studio from './views/Studio'
 import Train from './views/Train'
 import Cards from './views/Cards'
 import Produce from './views/Produce'
+import Missions from './views/Missions'
 import Progress from './views/Progress'
 import Campaign from './views/Campaign'
 import Atlas from './views/Atlas'
@@ -20,8 +21,8 @@ import Scenes from './views/Scenes'
 import Lab from './views/Lab'
 import { SheetHost } from './views/WordSheet'
 
-const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['estudio', 'Estúdio'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['cenas', 'Cenas'], ['produzir', 'Falar e escrever'], ['pontes', 'Pontes'], ['campanha', 'Campanha'], ['progresso', 'Progresso'], ['lab', 'Laboratório'], ['idiomas', 'Idiomas']]
-const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, estudio: Studio, treinar: Train, cards: Cards, cenas: Scenes, produzir: Produce, pontes: Bridges, campanha: Campaign, progresso: Progress, lab: Lab, idiomas: Atlas }
+const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['estudio', 'Estúdio'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['cenas', 'Cenas'], ['produzir', 'Falar e escrever'], ['missoes', 'Missões'], ['pontes', 'Pontes'], ['campanha', 'Campanha'], ['progresso', 'Progresso'], ['lab', 'Laboratório'], ['idiomas', 'Idiomas']]
+const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, estudio: Studio, treinar: Train, cards: Cards, cenas: Scenes, produzir: Produce, missoes: () => <Missions />, pontes: Bridges, campanha: Campaign, progresso: Progress, lab: Lab, idiomas: Atlas }
 
 // tempo ativo por habilidade (só conta com a aba visível e interação nos últimos 2 min)
 let lastInput = Date.now()

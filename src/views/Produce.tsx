@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
 import { app, L, day, saveDay } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
-import { taskPrompt, rolePrompt } from '../lib/prompts'
-import { speak, stopSpeaking, canSpeak } from '../lib/claude'
-import { useAsk, useCaps, Panel, Mic } from '../ui'
+import { taskPrompt } from '../lib/prompts'
+import Missions from './Missions'
+import { stopSpeaking } from '../lib/claude'
+import { useAsk, useCaps, Panel } from '../ui'
 import { countWords } from '../lib/text'
 import RecastBox from './Recast'
 import { TapText, Say } from './WordSheet'
 import { ROT } from './Today'
-import { VoiceTurn } from '../lib/speech/VoiceTurn'
 import { logEvent } from '../lib/events'
 
 const KINDS: Record<string, { pt: string; d: string; speech?: boolean }> = {
@@ -23,92 +22,15 @@ const KINDS: Record<string, { pt: string; d: string; speech?: boolean }> = {
 }
 const FMTS: Record<string, { pt: string; d: string }> = {
   tarefa: { pt: 'Tarefa com recast', d: 'Você produz um texto ou fala inteira e recebe a correção mínima, a versão nativa e os erros categorizados.' },
-  conversa: { pt: 'Conversa com papel', d: 'O Claude faz o outro lado (paciente, recepcionista, investidor), responde em voz e corrige sua última fala de forma implícita, como um nativo faria.' },
+  conversa: { pt: 'Conversa com papel', d: 'Vira uma missão: o Claude faz o outro lado (paciente, atendente, investidora), com objetivos que o app confere, personagens que lembram de você e avaliação no fim. Todas as missões estão na aba Missões.' },
   fluencia: { pt: 'Fluência 4/3/2', d: 'Você fala o mesmo conteúdo três vezes com cada vez menos tempo. Repetir sob pressão de tempo aumenta a fluência sem perder precisão (Nation, 1989).' },
 }
 interface Task { title: string; task: string; points?: string[]; size?: string; phrases?: { t: string; pt: string }[] }
 
 // ---------- Conversa com papel ----------
-type Turn = { who: 'eu' | 'ele'; t: string; pt?: string; recast?: string; note?: string }
-function Conversation({ kind }: { kind: string }) {
-  const code = app.global.current, lang = byCode(code), lv = L(code).prof.level
-  const caps = useCaps(), ask = useAsk()
-  const [sc, setSc] = useState<any>(null)
-  const [turns, setTurns] = useState<Turn[]>([])
-  const [hint, setHint] = useState('')
-  const [showHint, setShowHint] = useState(false)
-  const [txt, setTxt] = useState('')
-  const [voice, setVoice] = useState(true)
-  const [done, setDone] = useState(false)
-  const [review, setReview] = useState(false)
-  const [handsFree, setHandsFree] = useState(false) // W11: modo conversa por voz
-  const end = useRef<HTMLDivElement>(null)
-  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [turns.length])
-  useEffect(() => () => { stopSpeaking() }, [])
-  async function step(hist: Turn[]) {
-    const j = await ask.run<any>(rolePrompt(code, lv, KINDS[kind].d, hist.map(h => ({ who: h.who, t: h.t }))))
-    if (!j?.reply) return
-    if (j.scenario) setSc(j.scenario)
-    const h = [...hist]
-    const last = h[h.length - 1]
-    if (last?.who === 'eu' && j.recast && j.recast.trim() !== last.t.trim()) h[h.length - 1] = { ...last, recast: j.recast, note: j.note }
-    h.push({ who: 'ele', t: j.reply, pt: j.reply_pt })
-    setTurns(h); setHint(j.hint || ''); setShowHint(false); if (j.done) setDone(true)
-    if (voice && canSpeak()) speak([{ text: j.reply, voice: 'glassy' }], code)
-  }
-  function send(spoken?: string) {
-    const t = (spoken ?? txt).trim(); if (!t || ask.busy) return
-    setTxt(''); stopSpeaking()
-    const h: Turn[] = [...turns, { who: 'eu', t }]
-    setTurns(h); day().outputs++; saveDay(); step(h)
-    logEvent({ kind: 'roleplay_turn', modality: 'write', result: 'done', n: t.split(/\s+/).length, src: 'falar', meta: { turn: h.filter(x => x.who === 'eu').length } }, code)
-  }
-  const mine = turns.filter(t => t.who === 'eu')
-  if (!turns.length) return <div className="panel">
-    <p className="mb-3">{FMTS.conversa.d}</p>
-    <label className="flex items-center gap-2 text-sm mb-3"><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> o Claude responde em voz alta</label>
-    {caps.dict && <label className="flex items-center gap-2 text-sm mb-3"><input type="checkbox" checked={handsFree} onChange={e => { setHandsFree(e.target.checked); if (e.target.checked) setVoice(true) }} /> modo voz: um botão para falar, a fala vai sozinha</label>}
-    <button className="btn y" disabled={ask.busy || !caps.ai} onClick={() => step([])}>{ask.busy ? 'Montando a cena…' : 'Começar a conversa'}</button>{ask.node}
-  </div>
-  return <div className="flex flex-col gap-4">
-    {sc && <div className="panel !py-3 text-sm"><b>{sc.title}</b><div>Você: {sc.you} · Do outro lado: {sc.partner}</div><div className="text-muted">Objetivo: {sc.goal}</div></div>}
-    <div className="flex flex-col gap-3">
-      {turns.map((t, i) => t.who === 'ele'
-        ? <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="self-start max-w-[88%] rounded-2xl rounded-bl-sm bg-panel border border-line px-4 py-3">
-            <div className="flex items-start gap-2"><TapText text={t.t} className="m-0 text-[18px] flex-1" /><Say text={t.t} /></div>
-            {t.pt && <p className="text-sm text-muted mt-1">{t.pt}</p>}
-          </motion.div>
-        : <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="self-end max-w-[88%] rounded-2xl rounded-br-sm bg-ink text-bg px-4 py-3">
-            <p className="font-read text-[17px] m-0" lang={code} style={{ fontFamily: lang.font }}>{t.t}</p>
-            {t.recast && <div className="mt-2 pt-2 border-t border-[color-mix(in_srgb,var(--bg)_25%,transparent)] text-[15px]"><span className="text-y font-bold font-sans text-xs uppercase tracking-wide">Melhor assim</span> <span className="font-read" style={{ fontFamily: lang.font }}>{t.recast}</span>{t.note && <div className="text-xs opacity-75 font-sans">{t.note}</div>}</div>}
-          </motion.div>)}
-      <div ref={end} />
-    </div>
-    {ask.node}
-    {!done && handsFree && caps.dict ? <div className="panel !p-3">
-      <VoiceTurn code={code} disabled={ask.busy} onSend={t => send(t)} />
-      <div className="flex flex-wrap items-center gap-2 mt-1">
-        {hint && <button className="btn sm ghost" onClick={() => setShowHint(s => !s)}>{showHint ? hint : 'Dica'}</button>}
-        <button className="btn sm ghost" onClick={() => setHandsFree(false)}>Escrever</button>
-        <button className="btn sm ghost ml-auto" disabled={!mine.length} onClick={() => { setDone(true); stopSpeaking() }}>Encerrar</button>
-      </div>
-    </div> : !done ? <div className="panel !p-3">
-      <textarea className="input" rows={2} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'} value={txt} onChange={e => setTxt(e.target.value)} placeholder="Responda falando ou escrevendo…" onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
-      <div className="flex flex-wrap items-center gap-2 mt-2">
-        <Mic value={txt} onText={setTxt} />
-        <button className="btn" disabled={!txt.trim() || ask.busy} onClick={() => send()}>{ask.busy ? 'Ouvindo…' : 'Enviar'}</button>
-        {hint && <button className="btn sm ghost" onClick={() => setShowHint(s => !s)}>{showHint ? hint : 'Dica'}</button>}
-        <button className="btn sm ghost ml-auto" disabled={!mine.length} onClick={() => { setDone(true); stopSpeaking() }}>Encerrar</button>
-      </div>
-    </div> : <div className="panel">
-      <h3 className="font-bold">Conversa encerrada: {mine.length} falas suas, {mine.filter(t => t.recast).length} corrigidas no caminho.</h3>
-      <p className="text-sm text-muted mb-3">Agora um recast completo de tudo o que você disse: os erros entram em Lacunas e podem virar cards.</p>
-      {!review ? <button className="btn" onClick={() => setReview(true)}>Corrigir tudo</button>
-        : <RecastBox ctx={`Role-play (${sc?.title || KINDS[kind].pt}). Learner turns from a spoken conversation; partner said: ${turns.filter(t => t.who === 'ele').map(t => t.t).join(' / ').slice(0, 1500)}`} speech initial={mine.map(t => t.t).join('\n')} />}
-      <button className="btn ghost mt-3" onClick={() => { setTurns([]); setSc(null); setDone(false); setReview(false) }}>Nova conversa</button>
-    </div>}
-  </div>
-}
+// Migrada para o motor de missões (W06): o mesmo pedido vira uma missão com objetivos verificáveis,
+// personagens que lembram de você e debriefing. As outras situações ficam na aba Missões.
+const ROLE_MISSION: Record<string, string> = { consulta: 'consulta', viagem: 'aeroporto', apresentar: 'pitch', falar: 'congresso' }
 
 // ---------- Fluência 4/3/2 ----------
 function Fluency({ topic }: { topic: string }) {
@@ -195,7 +117,7 @@ export default function Produce() {
           <div className="seg flex-wrap" role="group">{Object.entries(FMTS).map(([key, v]) => <button key={key} aria-pressed={fmt === key} className="min-h-9" onClick={() => { stopSpeaking(); setFmt(key) }}>{v.pt}</button>)}</div>
           <p className="text-sm text-muted mt-2">{FMTS[fmt].d}</p>
         </div>}
-        {f === 'conversa' ? <Conversation key={kind} kind={kind} /> : <>
+        {f === 'conversa' ? <Missions key={kind} initial={ROLE_MISSION[kind] || 'consulta'} embedded /> : <>
           {taskBox}
           <div className="mt-4">{f === 'fluencia' ? <Fluency key={kind + (task?.title || '')} topic={task ? `${task.title}: ${task.task}` : k.d} /> : <RecastBox key={kind + (task?.title || '')} ctx={task ? `${task.title}: ${task.task}` : k.d} speech={k.speech} />}</div>
         </>}
