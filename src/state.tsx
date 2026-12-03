@@ -231,9 +231,9 @@ export function checkFreeze() {
 // ---------- caixa de entrada para agentes (W12, docs/agent-api.md) ----------
 const inboxAt: Record<string, number> = {}
 /** Lê l-<lang>/inbox, aplica o que passa na validação e grava o resumo l-<lang>/agent/summary. No máximo 1×/min por idioma. */
-export async function checkInbox(code: string) {
+export async function checkInbox(code: string, force = false) {
   const d = L(code)
-  if (!d?.loaded || Date.now() - (inboxAt[code] || 0) < 60e3) return
+  if (!d?.loaded || (!force && Date.now() - (inboxAt[code] || 0) < 60e3)) return
   inboxAt[code] = Date.now()
   try {
     const docs = await db.list<InboxDoc>(lp(code, 'inbox'))

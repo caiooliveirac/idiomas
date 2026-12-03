@@ -184,6 +184,18 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Motivo.** O LanguageTool é um segundo avaliador baseado em regras, barato e reproduzível, bom para o alemão, onde o Claude é o único avaliador hoje. Servidor local evita mandar texto do Caio para fora.
 **Gatilho para rever.** O app passar a guardar as produções inteiras (hoje só os erros do recast ficam em `gapEx`); aí o lote pode ler do banco em vez de um arquivo colado.
 
+*D-60 e D-61 vêm do W17 (pendências do checklist). A faixa D-60+ foi escolhida para não colidir com as threads de gamificação e visual, que rodam em paralelo.*
+
+## D-60 · Importar cards pela caixa de entrada, nunca direto (2026-12-03, W17)
+**Decisão.** CSV/TSV, JSON e o "Notas em texto puro" do Anki entram pela aba Progresso → Exportar e importar, mas o importador (`src/lib/importCards.ts`) só escreve pedidos `cards.add` em `l-<lang>/inbox` do idioma atual. A caixa do W12 valida e os cards nascem `needsReview`. Linhas marcadas com outro idioma ficam de fora. O estado do FSRS de um backup não é restaurado: o card volta novo.
+**Motivo.** Um caminho só de entrada de conteúdo, com as mesmas regras de escrita, glosa até o A2 e duplicatas (D-35), e nada de misturar idiomas. Restaurar estado de memória de outro programa daria intervalos que o modelo deste app não produziu e contaminaria o otimizador.
+**Gatilho para rever.** Migração de um baralho grande do Anki com histórico (aí o caminho é o da D-16: conversor fora do app gravando `review.log`).
+
+## D-61 · Benchmark de algoritmos só lê (2026-12-03, W17)
+**Decisão.** "Comparar algoritmos" mostra FSRS-6, os pesos em uso, FSRS-5, SM-2 e a média de acertos nas revisões do idioma, sem trocar nada. Trocar pesos continua sendo só pelo otimizador do W02, com hold-out.
+**Motivo.** Com poucas revisões a ordem é ruído; a comparação serve para ver se o FSRS ganha do piso nos dados do Caio, não para escolher agendador.
+**Gatilho para rever.** Mais de 1.000 revisões em um idioma com o SM-2 ganhando do FSRS no log loss.
+
 ## D-54 · Conquistas, missões do dia e personagem só por evidência (2026-12-03, W08 fatia 4)
 **Decisão.** A campanha ganha (1) conquistas por maestria derivadas do log e gravadas com a data da 1ª vez em `l-<lang>/game/trophies` (não se perdem); (2) até 3 missões do dia (1 em dia de plantão), sorteadas por (idioma, dia) a partir do estado da campanha e gravadas em `l-<lang>/game/quests-<dia>`; (3) ficha de personagem cujo posto e atributos são territórios conquistados, nunca XP; (4) mapa de territórios em colmeia; (5) chefe das sanguessugas, permanente, domado só por acerto de 1ª tentativa ≥ 7 dias depois do último erro.
 **Motivo.** O pedido era aprofundar a gamificação (RPG, quests, bosses, conquistas) sem cair em D-35. Por isso: missão **não paga nada à parte** (a evidência que a cumpre já rende o XP normal), conquista nenhuma conta lição, minutos ou dias abertos, e o nível do personagem não sobe por pontos (I-114 rejeitado continua rejeitado). Nenhum schema muda (D-32): tudo lê eventos e cards existentes.
