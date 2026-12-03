@@ -38,4 +38,13 @@ describe('aceitar e desfazer pesos (revisão P4 do #62)', () => {
     expect(undoFit(p, g)).toBe(true); expect(g.fsrs).toBeUndefined()
     expect(canUndoFit(p, g)).toBe(false)
   })
+  it('não desfaz um ajuste global mais novo aceito em outro idioma (Codex no #71)', () => {
+    const g0 = fit(1, 'global'), gDe = fit(2, 'global'), gJa = fit(3, 'global')
+    const de: FitProf = {}, ja: FitProf = {}, g: FitGlobal = { fsrs: g0 }
+    acceptFit(de, g, gDe); acceptFit(ja, g, gJa)
+    expect(undoFit(de, g)).toBe(false)
+    expect(g.fsrs).toBe(gJa)
+    expect(undoFit(ja, g)).toBe(true)
+    expect(g.fsrs).toBe(gDe)
+  })
 })

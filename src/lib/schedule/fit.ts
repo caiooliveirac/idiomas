@@ -4,13 +4,14 @@
 import type { FsrsFit } from '../fsrs'
 
 /** O que havia antes do último ajuste aceito neste idioma. Ausente = não havia. */
-export interface FitUndo { scope: 'lang' | 'global'; lang?: FsrsFit; global?: FsrsFit }
+/** `applied`: `at` do ajuste global aceito aqui; o desfazer só mexe no global se ele ainda for esse (outro idioma pode ter aceitado um mais novo). */
+export interface FitUndo { scope: 'lang' | 'global'; lang?: FsrsFit; global?: FsrsFit; applied?: string }
 export interface FitProf { fsrs?: FsrsFit; fsrsUndo?: FitUndo; fsrsPrev?: FsrsFit }
 export interface FitGlobal { fsrs?: FsrsFit }
 
 /** Aplica o ajuste aceito. Devolve se o global mudou (para gravar). */
 export function acceptFit(p: FitProf, g: FitGlobal, f: FsrsFit): boolean {
-  p.fsrsUndo = { scope: f.scope, ...(p.fsrs ? { lang: p.fsrs } : {}), ...(g.fsrs ? { global: g.fsrs } : {}) }
+  p.fsrsUndo = { scope: f.scope, ...(p.fsrs ? { lang: p.fsrs } : {}), ...(g.fsrs ? { global: g.fsrs } : {}), ...(f.scope === 'global' ? { applied: f.at } : {}) }
   delete p.fsrsPrev
   if (f.scope === 'global') { g.fsrs = f; delete p.fsrs; return true }
   p.fsrs = f
@@ -28,6 +29,7 @@ export function undoFit(p: FitProf, g: FitGlobal): boolean {
   if (u) {
     if (u.lang) p.fsrs = u.lang; else delete p.fsrs
     if (u.scope !== 'global') return false
+    if (g.fsrs?.at !== u.applied) return false   // global já trocado por ajuste mais novo: não apagar o trabalho de outro idioma
     if (u.global) g.fsrs = u.global; else delete g.fsrs
     return true
   }
