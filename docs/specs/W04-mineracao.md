@@ -83,6 +83,8 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 2. Nomes próprios (Maria, Rafael) contavam como palavra nova e geravam i+1 falsos. O AnkiMorphs ignora nomes pelo POS do spaCy; sem spaCy (D-01), heurística: maiúscula fora do início da frase em línguas que não capitalizam substantivos; o alemão fica de fora. O Claude pode marcar `skip`. Teste "nomes próprios…".
 3. O botão "Minerar frase" (escolha manual) não levava motivo. Refino: herda o motivo do seletor ou "escolhida por você".
 
+**Revisão do Codex no #25 (PR #33).** 1) Duas palavras novas muito repetidas venciam o bônus fixo do i+1; agora a ordenação compara primeiro o número de novas (teste "revisão do Codex"). 2) O limite diário só valia para a lista automática; agora vale em `mine()`, para todas as entradas, com aviso de quantas ficaram de fora.
+
 **Ciclo 2 (contra subs2srs, adendo do Meta e D-36).**
 1. O subs2srs (`WorkerSubs.cs`) descarta linhas duplicadas (`ExcludeDuplicateLinesEnabled`) e falas mais curtas ou mais longas que um limite (`ExcludeShorterThanTime`/`ExcludeLongerThanTime`). Aqui, refrões de música e legendas duplicadas viravam candidatos repetidos, e falas de 30 s geravam clipes cortados no teto de 15 s. Refino: `selectSentences` ignora repetidas e recebe `times`. Testes "refino do ciclo 2".
 2. O id do clipe era aleatório; D-36 pede mídia por hash. Refino: `clipId()` = SHA-256 do áudio; o mesmo trecho minerado duas vezes ocupa um documento só. Teste `clipId`.
