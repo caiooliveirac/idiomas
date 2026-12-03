@@ -1,6 +1,6 @@
 # W06 · Motor de cenários, missões e personagens persistentes
 
-Dono: thread W06 · Branch: `claude/project-thread-13cyzf` · Estado: entregue (fatias 1 e 2); pendências abaixo · PRs: #17, #24
+Dono: thread W06 · Branch: `claude/project-thread-13cyzf` · Estado: entregue (fatias 1 e 2); pendências abaixo · PRs: #17, #47 · Artifact v32 (2026-12-03)
 Fontes: ROADMAP.md §W06, FINDINGS I-34, I-40 a I-45, D-01, D-02, D-03, D-07.
 
 ## Escopo
@@ -92,7 +92,7 @@ Regras de validação (puro, em `engine.ts`):
 - [x] Ciclo de crítica 1 registrado
 - [x] Ciclo de crítica 2 registrado
 - [x] Teste em de, ja, ar (unitário + UI com Claude simulado)
-- [x] Build, PR mergeado, Artifact publicado (fatia 2)
+- [x] Build, PR mergeado, Artifact publicado (fatia 2): PR #47, Artifact v32 com as capacidades da D-37
 - [x] Eventos ligados ao log do W01: `scenario/evidence.ts` converte cada evidência em `LearningEvent` `roleplay_turn` (src `missoes`, id estável, `meta.w06`, `meta.promptV`); teste valida com `validateEvent` do W01
 - [x] Rascunhos de missão de agentes (W12, `scenario.draft` em `l-<lang>/scn/drafts/*`): revalidados ao carregar, listados em Missões para aprovar ou apagar; aprovados entram na biblioteca do idioma
 - [ ] Verificar com o Claude real (sample) uma sessão completa em de, ja e ar e ajustar os prompts (só possível dentro do claude.ai)
