@@ -21,6 +21,7 @@ export const withTimeout = <T,>(p: Promise<T>, ms: number) =>
 export async function initStore() {
   try {
     if (C?.use) {
+      // oxlint-disable-next-line react-hooks/rules-of-hooks -- C.use é a API de capacidades do Artifact, não o hook use() do React
       const [db, user] = await withTimeout(Promise.all([C.use('db'), C.use('user')]), 12000)
       if (db && user) { S.db = db; S.uid = await user.id(); S.mode = 'db'; return }
     }

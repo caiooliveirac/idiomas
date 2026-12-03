@@ -69,6 +69,7 @@ export function sourcesFor(code: string): { open: { name: string; url: string; n
 const C: any = (globalThis as any).claude
 const BROWSER = 'host:claude_browser'
 let mcpP: Promise<any> | null = null
+// oxlint-disable-next-line react-hooks/rules-of-hooks -- C.use é a API de capacidades do Artifact, não o hook use() do React
 const mcp = () => (mcpP ||= C?.use ? C.use('mcp').catch(() => null) : Promise.resolve(null))
 
 /** true quando a página está no app desktop do Claude com o navegador embutido disponível. */

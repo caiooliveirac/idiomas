@@ -524,7 +524,7 @@ function Session({ s }: { s: StudioSess }) {
 
 /** Ditado ou repetição da frase atual, com comparação palavra por palavra. */
 function CueDrill({ code, text, mode, onPlay }: { code: string; text: string; mode: 'ditado' | 'repetir'; onPlay: () => void }) {
-  const lang = byCode(code)
+  const lang = byCode(code), cap = useCaps()   // hook no topo: chamado dentro do ramo de 'repetir' ele mudava a ordem dos hooks (lint P4)
   const [typed, setTyped] = useState('')
   const [res, setRes] = useState<null | ReturnType<typeof score>>(null)
   const check = () => {
@@ -536,7 +536,7 @@ function CueDrill({ code, text, mode, onPlay }: { code: string; text: string; mo
       <div className="flex flex-wrap items-center gap-2 mb-2" lang="pt"><b>{mode === 'ditado' ? 'Escreva o que ouviu' : 'Ouça e repita em voz alta'}</b><button className="btn sm ghost ml-auto" onClick={onPlay}>▶ Ouvir de novo</button></div>
       {mode === 'ditado'
         ? <textarea className="input font-read text-[18px]" rows={2} dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} value={typed} disabled={!!res} onChange={e => setTyped(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (typed.trim() && !res) check() } }} placeholder="…" />
-        : <div className="flex flex-wrap items-center gap-2"><Mic value={typed} onText={setTyped} />{typed && <span className="font-read text-muted" style={{ fontFamily: lang.font }}>{typed}</span>}{!useCaps().dict && <span className="text-sm text-muted" lang="pt">Sem microfone aqui: repita e compare lendo a frase.</span>}</div>}
+        : <div className="flex flex-wrap items-center gap-2"><Mic value={typed} onText={setTyped} />{typed && <span className="font-read text-muted" style={{ fontFamily: lang.font }}>{typed}</span>}{!cap.dict && <span className="text-sm text-muted" lang="pt">Sem microfone aqui: repita e compare lendo a frase.</span>}</div>}
       {!res ? <button className="btn sm mt-2" disabled={!typed.trim()} onClick={check} lang="pt">Comparar</button> : <div className="mt-3" lang="pt">
         <div className="flex justify-between items-baseline"><span className="text-sm text-muted">Sublinhado: faltou ou veio diferente. Riscado: não estava no áudio.</span><span className="display num text-[28px]" style={{ color: res.pct >= .9 ? 'var(--ok)' : res.pct < .6 ? 'var(--red)' : undefined }}>{Math.round(res.pct * 100)}%</span></div>
         <Diff diff={res.diff} />

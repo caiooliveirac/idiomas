@@ -5,7 +5,8 @@ import { readEvents } from '../lib/events'
 import { FSRS6_W, checkW, type FsrsFit, type Metrics } from '../lib/fsrs'
 import { optimize, evaluate, RECOMMENDED, type OptResult } from '../lib/schedule/optimize'
 import { historiesFromEvents } from '../lib/schedule/history'
-import { simulateLoad, type SimResult } from '../lib/schedule/simulate'
+import { simulateLoad, combineSims, type SimResult } from '../lib/schedule/simulate'
+import { acceptFit, undoFit, canUndoFit, undoRestoresPrevious, type FitProf } from '../lib/schedule/fit'
 import { weightsFor, applyAgenda } from '../lib/schedule/live'
 import { LANGS } from '../lib/languages'
 
@@ -22,7 +23,7 @@ export function Calibration({ code }: { code: string }) {
   const [busy, setBusy] = useState(''), [res, setRes] = useState<OptResult & { scope: 'lang' | 'global' } | null>(null)
   const [info, setInfo] = useState<{ n: number; incomplete: number; cur: Metrics | null } | null>(null)
   const [sim, setSim] = useState<SimResult[] | null>(null)
-  const fit = p.fsrs, prev = (p as any).fsrsPrev as FsrsFit | undefined
+  const fit = p.fsrs, fp = p as typeof p & FitProf
   const agentBad = p.fsrsParams?.w ? checkW(p.fsrsParams.w) : null
   const usingDefault = weightsFor(code).every((x, i) => Math.abs(x - FSRS6_W[i]) < 1e-9)
 
@@ -51,14 +52,14 @@ export function Calibration({ code }: { code: string }) {
   function accept() {
     if (!res?.accepted) return
     const f: FsrsFit = { w: res.w, at: new Date().toISOString(), n: res.reviews, scope: res.scope, mode: res.mode, before: res.holdout?.before ?? res.before, after: res.holdout?.after ?? res.after }
-    if (p.fsrs) (p as any).fsrsPrev = p.fsrs
-    if (res.scope === 'global') { app.global.fsrs = f; saveGlobal(); delete p.fsrs } else p.fsrs = f
+    if (acceptFit(fp, app.global, f)) saveGlobal()
     saveProf(code); setRes(null); applyAgenda(); bump()
   }
-  function undo() { if (prev) { p.fsrs = prev; delete (p as any).fsrsPrev } else delete p.fsrs; saveProf(code); bump() }
+  function undo() { if (undoFit(fp, app.global)) saveGlobal(); saveProf(code); bump() }
   function simulate() {
-    const w = weightsFor(code), now = Date.now(), cards = Object.values(app.data).flatMap(x => x.cards)
-    setSim([0.85, 0.9, 0.95].map(r => simulateLoad(cards, r, { now, w, newPerDay: Object.values(app.data).reduce((a, x) => a + (x.prof.newPerDay || 0), 0) })))
+    // cada idioma com os próprios pesos e a própria cota de novos (como o agendamento real); a carga soma
+    const now = Date.now(), langs = Object.entries(app.data)
+    setSim([0.85, 0.9, 0.95].map(r => combineSims(langs.length ? langs.map(([lc, x]) => simulateLoad(x.cards, r, { now, w: weightsFor(lc), newPerDay: x.prof.newPerDay || 0 })) : [simulateLoad([], r, { now })])))
   }
 
   return (
@@ -75,7 +76,7 @@ export function Calibration({ code }: { code: string }) {
         <button className="btn sm ghost" disabled={!!busy} onClick={measure}>{busy === 'medindo' ? 'Medindo…' : 'Medir calibração'}</button>
         <button className="btn sm" disabled={!!busy} onClick={run}>{busy === 'otimizando' ? 'Otimizando…' : 'Otimizar pesos'}</button>
         <button className="btn sm ghost" onClick={simulate}>Simular carga</button>
-        {fit && <button className="btn sm ghost" onClick={undo}>{prev ? 'Voltar aos pesos anteriores' : 'Voltar ao padrão'}</button>}
+        {canUndoFit(fp, app.global) && <button className="btn sm ghost" onClick={undo}>{undoRestoresPrevious(fp) ? 'Voltar aos pesos anteriores' : 'Voltar ao padrão'}</button>}
       </div>
       <label className="flex items-center gap-2 text-sm mt-3"><input type="checkbox" checked={!!(p as any).encounterR} onChange={e => { (p as any).encounterR = e.target.checked; saveProf(code); bump() }} /> Experimental: contar palavras encontradas lendo e ouvindo como reforço na lembrança exibida (não muda o agendamento)</label>
       {info && <p className="text-sm mt-3">{info.n} revisões com histórico completo{info.incomplete ? ` · ${info.incomplete} cards antigos ficam de fora (sem histórico desde o começo)` : ''}.{info.n < RECOMMENDED ? ` Com menos de ${RECOMMENDED} revisões o ajuste é provisório.` : ''}</p>}

@@ -5,7 +5,7 @@ Estado: **em andamento (fatias 1 e 2 entregues)** · branch `claude/project-thre
 ## Escopo
 
 **Entra**
-- Um card (item) treinado em vários formatos. Card engine programável (adendo Meta, D-15): um tipo por pasta em `src/lib/formats/types/<id>/`, com `available`, `prepare(card, ctx, seed)` e `grade`. Tipos: frente e verso, ouvir e escolher, contrastivo (vizinhos confundíveis), lacuna, lacuna de ouvido, digitar, ditado, montar a frase (bricks), frase sua (produção corrigida pelo Claude).
+- Um card (item) treinado em vários formatos. Card engine programável (adendo Meta, D-18): um tipo por pasta em `src/lib/formats/types/<id>/`, com `available`, `prepare(card, ctx, seed)` e `grade`. Tipos: frente e verso, ouvir e escolher, contrastivo (vizinhos confundíveis), lacuna, lacuna de ouvido, digitar, ditado, montar a frase (bricks), frase sua (produção corrigida pelo Claude).
 - Minijogos em grupo, na aba **Jogos**: pares, palavras cruzadas, rajada (Leitner em grupos de 7) e blocos em série.
 - Rotação de formato guiada por evidência, explicada na tela.
 - Correção com respostas alternativas, acentos (quase-acerto), sinais opcionais (árabe, hebraico), escrita sem espaços (ja, zh, th, ko) e RTL.
@@ -83,7 +83,7 @@ Estado: **em andamento (fatias 1 e 2 entregues)** · branch `claude/project-thre
 
 ## Handoff (D-31)
 
-**Arquivos.** Novos: `src/lib/formats/{answer,item,engine,rotation,crossword,leitner,log,index}.ts`, `src/lib/formats/types/{flip,choose,contrast,cloze,audio-cloze,type,dictation,bricks,produce}/index.ts`, testes `src/lib/formats/{formats,engine,log}.test.ts`, `src/views/DrillCard.tsx`, `src/views/Drills.tsx`. Aditivos: `src/views/Cards.tsx` (render por formato, nota sugerida, fx), `src/lib/fsrs.ts` (campo `fx?`), `src/lib/prompts.ts` (`producePrompt`), `src/App.tsx` (aba Jogos), FINDINGS, DECISIONS (D-15, D-16), program-state.
+**Arquivos.** Novos: `src/lib/formats/{answer,item,engine,rotation,crossword,leitner,log,index}.ts`, `src/lib/formats/types/{flip,choose,contrast,cloze,audio-cloze,type,dictation,bricks,produce}/index.ts`, testes `src/lib/formats/{formats,engine,log}.test.ts`, `src/views/DrillCard.tsx`, `src/views/Drills.tsx`. Aditivos: `src/views/Cards.tsx` (render por formato, nota sugerida, fx), `src/lib/fsrs.ts` (campo `fx?`), `src/lib/prompts.ts` (`producePrompt`), `src/App.tsx` (aba Jogos), FINDINGS, DECISIONS (D-18, antes D-15b; D-16), program-state.
 
 **Testes rodados.** `npm run check` → tsc sem erros, vitest 610 passed (79 do W05), depois do rebase sobre W02/W07/W08. `npm run build` → `dist/artifact.html` 1039 KB. PR #63 (squash em main). Publicação pedida à thread publicadora "Trazer textos reais da web" (regra do coordenador: só ela publica). Telas verificadas com Playwright (mock de `sample`/`tts`, dados em localStorage): lacuna em de (certo, quase, erro duas vezes com dica), frase sua com Claude simulado e Enter aceitando a nota, ditado em ar, frente e verso em ja, cruzadas em de/ar, blocos em ar, pares em ja, a 390 px e 900 px.
 

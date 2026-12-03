@@ -1,6 +1,6 @@
 # W04 · Mineração 2.0 em mídia real
 
-Estado: **concluído** (fatia 1 mergeada no PR #25 e publicada no Artifact v15; fatia 2 decidiu o PDF em D-13). Branch `claude/project-thread-xtw76w`.
+Estado: **concluído** (fatia 1 mergeada no PR #25 e publicada no Artifact v15; fatia 2 decidiu o PDF em D-17). Branch `claude/project-thread-xtw76w`.
 Dono: `src/views/Studio.tsx`, `src/lib/subs.ts`, `src/lib/mining/*`, `src/views/MinedCtx.tsx` (novo, verso do card minerado).
 Aditivo em compartilhados: `fsrs.ts` (campo opcional `Card.ctx`), `state.tsx` (`addCards` copia `ctx`; `delCard` apaga o clipe; `StudioSess` ganha `topic/url/lic/rate/pre`; `LangProfile.mineCap`), `prompts.ts` (`rateWordsPrompt`, `minePrompt`), `Cards.tsx` (uma linha: `<MinedCtx>` no verso).
 
@@ -61,7 +61,7 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - [x] Funciona com legenda ja e de (e ar): capturas em de/ja/ar com candidatos e pré-ensino.
 - [x] Recorte de áudio com mídia local, sem FFmpeg.
 - [x] EPUB importado sem dependência nova.
-- [x] PDF de texto: avaliado e rejeitado no bundle com motivo (D-13: pdf.js ~1,75 MB); alternativa colar o texto, com dica na tela.
+- [x] PDF de texto: avaliado e rejeitado no bundle com motivo (D-17: pdf.js ~1,75 MB); alternativa colar o texto, com dica na tela.
 - [x] Limite diário e motivo da escolha visíveis.
 
 ## Checklist
@@ -74,7 +74,7 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - [x] Ciclo 2 de crítica e refino (abaixo)
 - [x] Adendo do Meta aplicado (regra 1 card = 1 nova, critério de 2000 palavras, SHA-256 dos clipes, seção Handoff)
 - [x] Evento `mine` no log do W01 (com `diff` e `topic`)
-- [x] Fatia 2: PDF rejeitado com motivo (D-13) e dica de colar o texto
+- [x] Fatia 2: PDF rejeitado com motivo (D-17) e dica de colar o texto
 
 ## Ciclos de crítica
 
@@ -123,7 +123,7 @@ Nenhuma obrigatória: todos os itens do W04 estão feitos ou rejeitados com moti
 - [IDEIA ORIGINAL] pré-ensino com "Aprender / Já sei" que alimenta o mapa antes do play; trade-off: um passo a mais antes de assistir (some com "Pronto, dar play").
 - [MELHORIA] i+1 do PR #10 listava frases na ordem do texto; agora a ordem tem critério e limite (evidência: testes de ordenação e de limite).
 
-**O que não foi feito.** PDF no bundle (D-13); nada (o W01 já emite `mine` e `encounter` no Estúdio; o W04 acrescentou `diff` e `topic` ao `meta` do `mine`); captura de quadro do vídeo; corte por VAD; edição da frase antes de minerar (juntar com a vizinha).
+**O que não foi feito.** PDF no bundle (D-17); nada (o W01 já emite `mine` e `encounter` no Estúdio; o W04 acrescentou `diff` e `topic` ao `meta` do `mine`); captura de quadro do vídeo; corte por VAD; edição da frase antes de minerar (juntar com a vizinha).
 
 **5 formas de falhar.**
 1. Navegador sem `MediaRecorder` Opus ou sem `createMediaElementSource` (Safari antigo): o card fica sem clipe, em silêncio. Mitigação: `canClip()` e remoção do id quando falha.

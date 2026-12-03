@@ -16,6 +16,7 @@ const EXTRA_DOCS = ['agent/summary', 'scn/active']
 
 async function save(filename: string, data: string, type: string) {
   try {
+    // oxlint-disable-next-line react-hooks/rules-of-hooks -- C.use é a API de capacidades do Artifact, não o hook use() do React
     const dl = C?.use ? await C.use('downloads') : null
     if (dl) { await dl.save({ filename, data: new Blob([data], { type }) }); return 'ok' }
   } catch (e: any) { if (e?.code === 'declined') return 'declined'; if (e?.code && e.code !== 'unavailable') return 'erro: ' + e.code }

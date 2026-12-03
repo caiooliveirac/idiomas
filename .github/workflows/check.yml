@@ -1,0 +1,28 @@
+# DoD D-07: typecheck + lint + testes e build em cada PR e em cada push na main.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run build
+      - name: Tamanho do HTML único (limite do Artifact 16 MB)
+        run: |
+          s=$(stat -c %s dist/artifact.html); echo "dist/artifact.html: $s bytes"
+          test "$s" -lt 16000000
