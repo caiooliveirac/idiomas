@@ -76,12 +76,12 @@
       "title": "Motor de cenários e missões",
       "wave": 1,
       "depends": [],
-      "state": "entregue",
+      "state": "entregue; falta validar com o Claude real",
       "spec": "docs/specs/W06-cenarios.md",
       "branch": "claude/project-thread-13cyzf",
       "prs": [
         17,
-        "fatia 2"
+        47
       ],
       "next": "ligar run.events ao log do W01 quando events.ts existir; checar vazamento de slot na fala"
     },
