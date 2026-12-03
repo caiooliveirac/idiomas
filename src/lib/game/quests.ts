@@ -109,7 +109,7 @@ export function checkQuest(q: Quest, x: { day: string; events: LearningEvent[]; 
     }
     case 'escuta': have = today.some(e => e.kind === 'listen' && e.meta?.comprehension === true && (num(e.meta?.score) ?? (e.result === 'ok' ? 1 : 0)) >= COMP_MIN) ? 1 : 0; break
     case 'ler': have = today.some(e => e.kind === 'read_done' && e.meta?.real === true && (num(e.meta?.coverage) ?? 0) >= READ_COVER) ? 1 : 0; break
-    case 'falar': have = today.some(e => missionSpeak(e) || ((e.kind === 'shadowing' || e.kind === 'roleplay_turn') && e.modality === 'speak' && (num(e.meta?.score) ?? 0) >= SPEAK_MIN && !(e.meta && 'self' in e.meta && e.meta.asr !== true))) ? 1 : 0; break
+    case 'falar': have = today.some(e => missionSpeak(e) || ((e.kind === 'shadowing' || e.kind === 'roleplay_turn') && e.modality === 'speak' && (num(e.meta?.score) ?? 0) >= SPEAK_MIN && !(e.meta && 'self' in e.meta && e.meta.asr !== true) && !(e.meta?.cycle === true && e.meta?.asr !== true))) ? 1 : 0; break
     case 'escrever': have = today.some(e => (e.kind === 'dictation' || e.kind === 'output_recast') && e.result === 'ok') ? 1 : 0; break
   }
   return { ...q, have: Math.min(have, q.need), done: have >= q.need }

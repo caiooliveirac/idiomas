@@ -93,6 +93,12 @@ describe('conquistas por maestria', () => {
     expect(got([self])).toBe(false)
     expect(got([asr])).toBe(true)
   })
+  it('ditado limpo exige 100 % (ok com 90 % não basta)', () => {
+    const views = tracks({ cards: [], events: [], inputHours: 0 }).views
+    const got = (e: LearningEvent) => trophies({ events: [e], cards: [], bosses: [], views, target: 0.9 }, {}, T0).list.find(t => t.id === 'ditado-limpo')!.ok
+    expect(got(ev({ kind: 'dictation', modality: 'write', result: 'ok', meta: { score: 0.92 } }))).toBe(false)
+    expect(got(ev({ kind: 'dictation', modality: 'write', result: 'ok', meta: { score: 1 } }))).toBe(true)
+  })
   it('ids únicos e todos com descrição', () => {
     expect(new Set(TROPHIES.map(t => t.id)).size).toBe(TROPHIES.length)
     for (const t of TROPHIES) expect(t.desc.length).toBeGreaterThan(10)
@@ -129,6 +135,12 @@ describe('missões do dia', () => {
     expect(checkQuest(esc, { day: x.day, events: [ev({ kind: 'dictation', modality: 'write', result: 'ok' }, T0 + 5)], cards: x.cards, now: T0 }).done).toBe(true)
     // evidência de ontem não cumpre a missão de hoje
     expect(checkQuest(esc, { day: x.day, events: [ev({ kind: 'dictation', modality: 'write', result: 'ok' }, T0 - DAY)], cards: x.cards, now: T0 }).done).toBe(false)
+  })
+  it('fala do ciclo do Treinar autoavaliada (sem asr) não cumpre a missão de falar', () => {
+    const q = { kind: 'falar' as const, label: '', why: '', need: 1, go: 'missoes' }
+    const chk = (meta: any) => checkQuest(q, { day: day(T0), events: [ev({ kind: 'shadowing', modality: 'speak', result: 'ok', meta }, T0 + 1)], cards: [], now: T0 }).done
+    expect(chk({ cycle: true, score: 1 })).toBe(false)
+    expect(chk({ cycle: true, score: 0.9, asr: true })).toBe(true)
   })
   it('patrulha conta só acertos de 1ª tentativa em cards vencidos', () => {
     const q = { kind: 'patrulha' as const, label: '', why: '', need: 10, go: 'cards' }
