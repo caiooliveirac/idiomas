@@ -2,7 +2,7 @@
 
 Spec viva do workstream W09 (ROADMAP.md). Ideias cobertas: I-07, I-08, I-11, I-12, I-13, I-14 (e a parte W09 de I-43 e I-51). Decisões que governam: D-01 (sem rede, HTML único), D-02 (software dono do estado), D-03 (competência > volume), D-04 (eventos primeiro), D-07 (pronto), D-08 (propriedade de arquivos).
 
-**Estado:** pesquisa e spec feitas; código bloqueado até o W01 (log de eventos + vitest) mergear.
+**Estado:** spec (PR #15) e fatias 1, 2 e 3a (PR #20) mergeadas e publicadas (Artifact v12). Falta o que depende dos eventos do W01: adaptador, snapshot no `db`, `used` no recast, painel de domínio, sondagem real.
 **Branch:** `claude/project-thread-dbfcwd`.
 
 ## 1. Escopo
@@ -140,16 +140,19 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 - [x] Registrar bases e extras em FINDINGS.md com "Uso".
 - [x] Escrever esta spec e atualizar `docs/program-state.json`.
 - [ ] **Bloqueio:** W01 mergeado (eventos + vitest + `npm run check`). Conferir o schema real de `LearningEvent` e ajustar a tabela da seção 3.
-- [ ] Fatia 1: `src/lib/mastery/{types,bkt}.ts` + testes de paridade com pyBKT, monotonicidade, esquecimento e rótulos.
-- [ ] Fatia 1: `evidence.ts` (adaptador do W01) + `index.ts` (build incremental, snapshot em `meta/mastery`) + testes.
-- [ ] Fatia 1: teste sintético (recuperação de parâmetros conhecidos).
-- [ ] Fatia 2: `director.ts` + testes; `Today.tsx` usa o plano e mostra o porquê. PR + publicação.
-- [ ] Fatia 3: prompt do recast devolve `used`; `misconceptions.ts` + testes (de, ja, ar); remédio no diretor. PR + publicação.
+- [x] Fatia 1: `src/lib/mastery/{types,bkt}.ts` + testes de paridade com pyBKT (fixture `fixtures/bkt-pybkt.json`, gerada por `gen-pybkt.py` com pyBKT 1.4), monotonicidade, esquecimento e rótulos.
+- [x] Fatia 1: `index.ts` (build incremental e idempotente, implicação entre níveis, resumo, incertos) + testes.
+- [ ] Fatia 1b: `evidence.ts` (adaptador do W01) + gravar snapshot em `meta/mastery` — espera `src/lib/events.ts`.
+- [x] Fatia 1: teste sintético (`synthetic.test.ts`: AUC ≥ 0,75, calibração por decil ≤ 0,08, estado final AUC ≥ 0,9).
+- [x] Fatia 2: `director.ts` + 15 testes; `Today.tsx` usa o plano, mostra o porquê, etiqueta (prioridade/reforço/sondagem/leve) e seletor de objetivo (`prof.goal`).
+- [x] Fatia 3a: `misconceptions.ts` sobre `gapEx` e `interf` (confusão, supergeneralização, interferência, dependência de pista via snapshot) + 13 testes em de, ja e ar; remédio no diretor.
+- [ ] Fatia 3b: prompt do recast devolve `used` (evidência positiva de construção) e o recast grava evento — espera W01.
 - [ ] Fatia 4: painel de domínio (rótulos, sem evidência ≠ não sabe) + misconceptions na UI. PR + publicação.
 - [ ] Grafo de pré-requisitos em JSON (`src/lib/mastery/prereq.ts`) usado pelo diretor.
-- [ ] Ciclo de crítica 1 (contra pyBKT/LKT/Pelánek) registrado na seção 9.
+- [x] Ciclo de crítica 1 (contra pyBKT/LKT/Pelánek) registrado na seção 9.
 - [ ] Ciclo de crítica 2 registrado na seção 9.
 - [ ] Teste em de, ja e ar (lógica e UI) com evidência.
+- [x] Publicação do Artifact v12 com o diretor no Hoje.
 - [ ] Atualizar program-state, spec (feito, evidência, pendências, próxima ação) e memória do projeto.
 
 ## 8. Pesquisa: o que foi lido e o que se concluiu
@@ -176,10 +179,23 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; (2) BKT+esquecimento e logitdec empatam em AUC; logitdec calibra melhor; (3) PFA sem intercepto por item é fraco. **Escolha:** BKT com esquecimento por nível de evidência para o rótulo (interpretável: "probabilidade de saber") e `logitdec` como estimador de apoio para a incerteza e para o diretor ordenar itens; os dois são O(1) por evento. Os números são de matemática escolar, não de idiomas: servem para escolher a família de modelo, não os parâmetros finais.
 
 ## 9. Ciclos de crítica
-(preencher na implementação)
+### Ciclo 1 (2026-12-03, fatias 1, 2 e 3a)
+**Contra o pyBKT.** Forward idêntico ao `predict_onestep` (9 sequências, 5 casas decimais). Chute/deslize por nível = `multigs`. Diferença assumida: esquecimento por **dia** (não por passo), porque um aluno real fica dias sem ver o item; o pyBKT conta passos. Parâmetros fixos, não ajustados por EM (um aluno só); o script offline fica para recalibrar com o log.
+**Contra LKT/Pelánek.** O logitdec entra só como segunda opinião: quando discorda do BKT em mais de 0,45, o rótulo vira "incerto" em vez de afirmar domínio. A evidência efetiva com decaimento faz o papel da função de incerteza do Elo (`K = α/(1+βn)`): pouca evidência recente = incerto.
+**Problemas achados e corrigidos.**
+1. `build` incremental começava em `upTo = 0` e descartava evidências com t = 0 (teste pegou). Agora `upTo = -1`.
+2. O bloco de contraste de uma confusão levava à aba Cards, onde nada de contraste existe: clique inútil. Agora confusão leva a Falar e escrever com a instrução concreta ("4 frases com seit e sein, peça recast"); interferência leva às Pontes.
+3. Na captura em de/ja/ar, o porquê aparecia genérico para todas as linhas. Agora cada linha diz o motivo específico (atraso, modalidade para trás com minutos, prova, cansaço) e só cai no texto padrão quando não há motivo especial.
+**Evidência.** `npm run check`: 53 testes passando; captura do Hoje com de (B2.1), ja (A1) e ar (A0) em foco, sem erros no console.
 
 ## 10. Sessão de 2026-12-03
 - **Feito:** leitura completa, estudo das bases no código, avaliação offline, spec, FINDINGS, program-state.
 - **Evidência:** tabela da seção 8 (script em `docs/specs/W09/eval-kt.py`).
 - **Pendências:** tudo de código depende do W01.
 - **Próxima ação exata:** quando o W01 mergear, `git pull origin main`, ler `src/lib/events.ts` e `vitest.config.ts`, ajustar a tabela da seção 3 e começar a Fatia 1 por `src/lib/mastery/bkt.ts` + `bkt.test.ts`.
+
+## 11. Sessão de 2026-12-03 (tarde)
+- **Feito:** fatias 1, 2 e 3a (PR #20), Artifact v12 publicado. 76 testes no momento do merge (113 no main depois dos outros workstreams).
+- **Arquivos:** `src/lib/mastery/{types,bkt,index,misconceptions}.ts` + testes, `src/lib/director.ts` + testes, `src/views/Today.tsx`, `src/state.tsx` (`prof.goal`).
+- **Pendências:** fatias 1b, 3b e 4, grafo de pré-requisitos, ciclo 2, ligar sondagem (`uncertain`) quando houver snapshot.
+- **Próxima ação exata:** quando `src/lib/events.ts` existir no main, escrever `src/lib/mastery/evidence.ts` (mapa da §3) e gravar `l-<lang>/meta/mastery` a partir do log.

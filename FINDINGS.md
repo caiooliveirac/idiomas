@@ -143,7 +143,7 @@ Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspir
 | topic:gamified-productivity | https://github.com/topics/gamified-productivity | GM | W08 | Prospecção |
 | Clones de Duolingo (Lingo, Lang) | buscar | GK | W08 | Rejeição provável (XP de volume); estudar só o que liga a desempenho |
 | raydac/langtrainer | https://github.com/raydac/langtrainer | GK | W05 | Adaptação (bricks, matching, crossword) |
-| Loopky | buscar | GM | W05, W11 | Inspiração (Listen/Speak/Type) |
+| Loopky | não localizado (ver W11) | GM | W05, W11 | Inspiração (Listen/Speak/Type) |
 | Klappa | buscar | GM | W05 | Inspiração (um deck, vários formatos) |
 | LUTE v3 | https://github.com/luteorg | GM, GP | W03 | Inspiração arquitetural (termos, relações, estados) |
 | LingKuma | buscar | GM | W03 | Inspiração (Sentence Explosion, cores) |
@@ -225,3 +225,34 @@ Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificaca
 | Elo em sistemas adaptativos, Pelánek 2016 (extra) | https://www.fi.muni.cz/~xpelanek/publications/CAE-elo.pdf | W09 | Inspiração | Função de incerteza `K = α/(1+β·n)`; ideia de sondar itens incertos |
 | Duolingo half-life regression (extra) | https://github.com/duolingo/halflife-regression | W09, W02 | Pesquisa | Meia-vida com √(1+acertos), √(1+erros); FSRS já cobre retenção de cards |
 | Duolingo Birdbrain (extra) | https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain | W09 | Inspiração | Habilidade × dificuldade atualizadas a cada exercício para escolher a sessão |
+
+## W06 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | O que o código mostra | Uso |
+|---|---|---|---|
+| COSYworld | https://github.com/cosylanguages/COSYworld | `data/dialogues/*.json`: grafo de nós com `npcLine`, `playerOptions[{text,nextNodeId,rewardXP,grammarId}]`; `js/quests/quest_engine.js`: quests com `objectives`, `steps`, `checkUnlockConditions` (`prerequisiteQuest`, `discoveredObjects`); `js/dialogue/dialogue.js`: `npcRelationships`/`friendshipGain` por NPC | Adaptação: objetivos + pré-requisitos + relação por personagem. Rejeitado: opções fechadas e XP por clique (D-03); texto só em inglês |
+| inkjs | https://github.com/inkle/inkjs | `StoryState.ToJson/LoadJson` serializa tudo; `BindExternalFunction` deixa o hospedeiro decidir; `ObserveVariable` | Inspiração: estado de sessão JSON versionado (`MissionRun.v`, `missionV`). Rejeitado como runtime (D-11) |
+| XState v6 | https://github.com/statelyai/xstate | `packages/core/src/transition.ts`: `transition(logic, snapshot, event)` puro → `[next, effects]`; `isUnhandled`; `fsm.ts` com guardas e patch de contexto | Inspiração: `step()` puro com `rejected[]` explícito. Rejeitado como dependência (D-11) |
+| H5P Branching Scenario | https://github.com/h5p/h5p-branching-scenario | `semantics.json`: conteúdo com `nextContentId`, telas finais com `endScreenScore`; `src/scripts/scoring.js`: `findBranchingPaths` enumera caminhos até finais e pula laços | Adaptação: `validateMission` + `phasePath` (fase inalcançável, laço, nenhum final de sucesso) |
+| Twine (twinejs) | https://github.com/klembot/twinejs | `src/util/parse-links.ts`: extrai `[[links]]`, setters e links externos; editor marca links quebrados | Adaptação: validador de referências quebradas (objetivo, slot, fase, personagem) |
+| Noun Town | https://store.steampowered.com/app/1643100/Noun_Town_VR_Language_Learning/ | Fechado. Loja: 16 NPCs por voz, relação que aprofunda com interação, registro formal × informal, roleplay (pedir café), minijogos de vocabulário | Inspiração pedagógica: personagens recorrentes com relação; registro como alvo (`polite`, `hedge`) |
+| Influent | https://store.steampowered.com/app/274980/Influent/ | Fechado: exploração de objetos da casa com nome e áudio | Fica para W07 (cenas); W06 só usa a ideia de mundo coerente |
+| FreeLingo | https://github.com/ArtCC/freelingo | `backend/app/services/memory_service.py`: memória do aluno como fatos curtos (≤200 caracteres), teto 150, 20 no prompt, despejo dos mais velhos; README: memória controlada pelo usuário | Adaptação: `MemoryEntry` curta (160), teto 40 por personagem, 5 no prompt |
+| Tlum | https://flathub.org/en/apps/com.tercad.tlum | Fechado: cards, escrita, ditado, comparação de pronúncia; sem conversa | Sem uso em W06 (relevante a W05/W11) |
+| OpenMAIC | https://github.com/THU-MAIC/OpenMAIC | `lib/types/chat.ts`: `DirectorState` acumulado e passado entre requisições por agente; o diretor decide quem fala | Inspiração: diretor separado do personagem; o estado do diretor (alvos, usos) é do código |
+| Generative Agents, Park et al. 2023 (extra) | https://github.com/joonspk-research/generative_agents | `reverie/.../cognitive_modules/retrieve.py`: recuperação por recência (decaimento), importância e relevância, pesos `gw = [0.5, 3, 2]` | Adaptação: `memory.ts` `score()` com os mesmos pesos; relevância por tags da missão em vez de embeddings |
+| SillyTavern World Info (extra) | https://docs.sillytavern.app/usage/core-concepts/worldinfo/ | Entradas de lore injetadas só quando palavras-chave aparecem no contexto recente | Inspiração: só as lembranças relevantes vão ao prompt (top 5), não a memória inteira |
+| Task-based language teaching, Ellis 2003 / Long 2015 (extra) | Ellis, *Task-based Language Learning and Teaching* (OUP, 2003); Long, *Second Language Acquisition and Task-Based Language Teaching* (Wiley, 2015) | Tarefa = foco no sentido, lacuna de informação, resultado não linguístico | Critério de autoria: cada missão tem slots ocultos (lacuna de informação) e finais com resultado concreto |
+
+## W11 · bases estudadas e referências extras (2026-12-03)
+
+| Base | URL | Workstream | Uso | O que se aproveitou |
+|---|---|---|---|---|
+| Loopky (obrigatória) | não localizado | W11, W05 | Inspiração (só o conceito do GM) | Busca na web não encontrou app ou repositório com esse nome. O conceito citado (Listen/Speak/Type do mesmo item) virou o ciclo Ouvir → Digitar → Falar (`cycle.ts`) |
+| Mozilla Common Voice (obrigatória) | https://common-voice.github.io/common-voice-docs/en/datasets/ | W11, W10 | Pesquisa | Frases lidas validadas por ouvintes (votos por clipe), metadados de sotaque. Fora do runtime (D-01). Inspirou a autoavaliação "ouça e julgue" ao lado da medida automática |
+| speechocean762 (obrigatória, dataset de avaliação de pronúncia) | https://arxiv.org/abs/2104.01378 | W11 | Pesquisa | 5.000 enunciados em inglês de falantes de mandarim, notas de especialistas em frase/palavra/fonema: precisão, fluência, completude, prosódia. Mostra que nota de pronúncia exige modelo treinado com nota humana; o app mede só completude e ritmo e deixa precisão e prosódia para autoavaliação |
+| Literatura de shadowing: Hamada 2016/2018; Kadota 2019 (obrigatória) | https://journals.sagepub.com/doi/10.1177/0033688218771380 | W11 | Adaptação | Shadowing como sequência de etapas (murmurar, leitura paralela, shadowing, foco em prosódia) e distinção entre shadowing e repetição atrasada. Virou as 4 etapas do Shadowing; só a repetição é medida |
+| jiwer (extra) | https://github.com/jitsi/jiwer | W11 | Adaptação (port em TS) | `process.py`: alinhamento de Levenshtein (rapidfuzz `opcodes`) com substituição, omissão e inserção; WER = (S+D+I)/N; CER por caractere. Adotado, com custo de substituição graduado pela semelhança |
+| Whisper `BasicTextNormalizer` (extra) | https://github.com/openai/whisper/blob/main/whisper/normalizers/basic.py | W11 | Adaptação | Remover `[...]`/`(...)`, NFKC, pontuação e símbolos viram espaço, minúsculas. Não copiado: a remoção geral de diacríticos (mudaria palavras em de, fr, vi); no lugar, regras por idioma (ar, he, ja) |
+| Azure Pronunciation Assessment, docs e Transparency Note (extra) | https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment | W11 | Inspiração, com rejeição | Modo roteirizado com `EnableMiscue` marca Omission/Insertion contra o texto de referência e dá completude e fluência; a nota de transparência alerta para limites com sotaques e fala não nativa. Adotados os tipos de erro; rejeitada a nota de pronúncia (sem modelo acústico, D-01) |
+| Contratos `dictation` e `tts` do Artifact (extra) | runtime 0.2.100, `dictation.d.ts`, `tts.d.ts` | W11 | Restrição | A plataforma segura o microfone e entrega só texto; `start()` exige gesto do usuário; `tts.speak()` rejeita `busy` durante o ditado. Logo: sem shadowing simultâneo medido, um toque por turno no modo voz (D-12) |

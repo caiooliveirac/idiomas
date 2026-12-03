@@ -90,17 +90,17 @@ Resultado gravado pelo app:
 - [x] Spec (este arquivo) e program-state.json
 - [x] Esperar o merge do W01 (vitest mergeado no #12; `events.ts` ainda não existe, ver fatia 2)
 - [x] Fatia 1: `agentInbox.ts` com validação dos quatro kinds + 26 testes (de, ja, ar, sr)
-- [ ] Fatia 1: ler a caixa no `loadLang`, aplicar, gravar resultado, aviso no app; build, PR, merge, publicar (código pronto; falta PR e publicação)
-- [ ] Fatia 1: `docs/agent-api.md` com exemplos reais testados com ArtifactData (escrito; falta o teste real)
-- [ ] Teste ponta a ponta: sessão do Claude cria cards e o app aceita/rejeita (evidência na spec)
+- [x] Fatia 1: ler a caixa no `loadLang`, aplicar, gravar resultado, aviso no app; PR #16 mergeado, Artifact v11 publicado (capacidades mantidas: db, user, sample, tts, dictation, mcp host:claude_browser)
+- [x] Fatia 1: `docs/agent-api.md`; o lado do agente foi testado com ArtifactData (batch de 3 pedidos gravado em `data/users/me/l-de/inbox`, 2026-12-03 12:55 UTC)
+- [ ] Teste ponta a ponta: pedidos de teste gravados (`w12-teste-cards-…` deve voltar `partial` com 2 cards e `wrong_script` no item 2; `w12-teste-idioma-errado-…` `rejected`/`bad_lang`; `w12-teste-recado-…` `applied`). Falta o Caio abrir o app em alemão; conferir os documentos depois
 - [x] `review.log` com idempotência por `rid` (guardado no `result.created` do próprio pedido, sem depender do W01)
 - [ ] Fatia 2: `review.log` grava evento `review` com `src: "agent"` quando o `events.ts` do W01 existir
 - [x] `agent/summary` (pontos fracos) gravado pelo app a cada abertura
 - [x] `fsrs.params` validado e guardado em `prof.fsrsParams`
 - [ ] Combinar com o W02 o uso de `prof.fsrsParams`
-- [ ] Tarefa agendada semanal "Cards dos meus erros"
+- [x] Tarefa agendada semanal "Cards dos meus erros" (trig_01JWB5BMgjnbQJ1yFUZYmmce, domingo 05:23 São Paulo, sessão nova a cada execução)
 - [ ] Prompt da tarefa semanal do otimizador (ativa quando o W02 entregar)
-- [ ] Atualizar o prompt da busca diária para citar o contrato
+- [~] Rejeitado: a ferramenta não permite editar o prompt de uma tarefa que abre sessão nova; recriar perderia o histórico, e o prompt atual já segue o contrato da biblioteca (que o `agent-api.md` documenta)
 - [x] Ciclo de crítica 1 (contra spacedrep/Engram) e refino
 - [ ] Ciclo de crítica 2 e refino
 - [x] Testes em de, ja e ar (unitários; ponta a ponta só em de)
@@ -129,4 +129,4 @@ Resultado gravado pelo app:
 
 ## Próxima ação
 
-PR da fatia 1, publicar o Artifact, gravar um `cards.add` real com ArtifactData e conferir o resultado depois que o app abrir.
+Conferir com ArtifactData (`list` em `data/users/me/l-de/inbox`) se os 3 pedidos de teste voltaram com o status esperado e se `l-de/agent/summary` existe; registrar a evidência aqui e fazer o ciclo de crítica 2. Quando o `events.ts` do W01 mergear, gravar evento `review` com `src: "agent"` no `saveReviewed`.

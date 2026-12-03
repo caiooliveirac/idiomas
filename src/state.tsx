@@ -17,6 +17,7 @@ export interface LangProfile {
   inputGoal?: number                // meta diária de input compreensível (min)
   inputBase?: number                // horas de input antes do app (estimativa do próprio aluno)
   fsrs?: FsrsFit                    // pesos FSRS-6 otimizados no app para este idioma (W02)
+  goal?: 'escuta' | 'leitura' | 'fala' | 'prova'   // objetivo do idioma, usado pelo diretor do dia (W09)
   fsrsParams?: FsrsParams           // pesos do FSRS vindos de um agente (W12, caixa de entrada); quem usa é o W02
 }
 export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
