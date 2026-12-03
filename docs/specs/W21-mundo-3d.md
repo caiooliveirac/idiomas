@@ -7,10 +7,7 @@ Pedido do Caio: a Campanha deixa de ser 2.5D e vira 3D de verdade. Boneco de qua
 1. **Fatia vertical do alemão** (este PR): "Altstadt am Markt" em three.js, com o boneco animado, os seis prédios da Campanha (D-84) como prédios alemães, três moradores de missão (Notaufnahme, Gründerzentrum, Wochenmarkt) e os NPCs do `city.ts` falando alemão.
 2. **Uso real**: o Caio anda na cidade no celular e no Mac, e as missões abertas pelos moradores viram evidência no log (W01). Ajustar câmera, velocidade e falas com o que ele disser.
 3. **Salto de render** (feito, PR deste ciclo): humanos realistas do Quaternius, texturas PBR e céu HDRI do Poly Haven, ambiente PMREM, sombra suave, vidro que reflete o céu e pós-processamento no modo alto. Tudo CC0 e embutido no Artifact (7,4 MB).
-<<<<<<< HEAD
 3b. **Alta definição no site** (feito): pacote HD em `/world/hd` com objetos do Poly Haven (CC0) e casas fotográficas do Objaverse (Lost_Gecko, CC-BY), só no site; o Artifact fica com o kit leve.
-=======
->>>>>>> 8e59176cafc5df5c29865362b77c364a0f5bfc32
 4. **Interiores**: entrar na Notaufnahme vira uma cena própria (sala de triagem, Kabine 3) onde a missão `consulta` acontece em volta do paciente.
 5. **Os outros 24**: uma planta por idioma, com prédios e placas da cultura local, na ordem do grupo A da lista do Caio (en, es, fr, it, zh, ja, ko, ar, ru). Até lá, cada idioma abre a cidade genérica, sem placa em alemão.
 
@@ -39,10 +36,7 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 
 - [INSPIRADO EM: mentor-residencia, `src/components/HospitalHub.tsx` via a cidade 2.5D da D-84] prédios que abrem as abas e morador com balão de fala; aqui o balão virou diálogo no idioma-alvo com 🔊 e o prédio ganhou porta e fachada típicas.
 - [INSPIRADO EM: KenneyNL/Starter-Kit-City-Builder (commit 4535092)] controles de câmera (WASD, roda para aproximar, arrastar para girar) e o chafariz `pavement-fountain`; lá a câmera é de construtor, aqui segue o boneco em terceira pessoa e não atravessa prédio.
-<<<<<<< HEAD
 - [INSPIRADO EM: allenai/objaverse (Hugging Face)] metadados com licença e autor de cada modelo do Sketchfab; daqui saiu a busca por casas de enxaimel CC-BY sem conta.
-=======
->>>>>>> 8e59176cafc5df5c29865362b77c364a0f5bfc32
 - [INSPIRADO EM: codepawl/quaternius-glb (Hugging Face)] a camada "objects" com GLB já em meshopt e os clipes preservados; daqui vieram os humanos, recompactados com `gltfpack -cc`.
 - [INSPIRADO EM: netnetdev/net-forge, pacote `@netforge/asset-library-files@0.2.0`] o `NOTICE` com origem e licença por pacote; aqui virou `kit.json` com bytes e sha256 por arquivo e um teste que confere os dois.
 
@@ -62,14 +56,11 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - Criticar (no Chromium): o céu saía de cabeça para baixo (o EXRLoader inverte as linhas); o paralelepípedo ficava grande demais para o boneco; o GTAO desenhava as normais com os bonecos na pose de origem e manchava o chão atrás deles; as etiquetas também entravam na AO; o chafariz do kit ficava azul-claro contra o arenito.
 - Refinar: linhas invertidas na conversão; ladrilho de 1,4 m; GTAO lê a `DepthTexture` do próprio desenho (os dois buffers do compositor dividem a mesma), sem segundo desenho; etiquetas numa cena de sobreposição; chafariz em arenito sem o mapa do kit.
 
-<<<<<<< HEAD
 ### Ciclo 4 (alta definição no site, pedido do Caio: "ainda parece Minecraft")
 - Implementar: pacote HD baixado no magalu pelo Remote Control (Poly Haven) e pelo `scripts/world/hd_buildings.mjs` (Objaverse); `hdManifest`, `hdObject`, troca de postes, árvores e chafariz, casas fotográficas no lugar das caixas de enxaimel, casas de fundo.
 - Criticar (no Chromium): o manifest veio como `{items}` e com o mesmo id para a árvore e a versão _lite; as casas do Lost_Gecko vinham cinza (material spec-gloss, que o three.js não lê mais); o banco HD é um banco de igreja; a árvore HD tampava a câmera.
 - Refinar: o manifest é lido pelo nome do arquivo; conversão para metal-rough com gltf-transform antes do gltfpack; banco continua o desenhado; raio de sumir maior para árvore HD; o chafariz virou o obelisco de Nivelles.
 
-=======
->>>>>>> 8e59176cafc5df5c29865362b77c364a0f5bfc32
 ## Checklist
 
 ### Fatia vertical do alemão
@@ -101,7 +92,6 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Pós-processamento só no modo alto de desktop (MSAA, GTAO pela profundidade, bloom); queda automática tira o pós antes da sombra
 - [x] `/world/` do site serve também `.jpg` e `.hdr`; o kit inteiro (3,9 MB) vai embutido no `artifact.html` (7,4 MB, abaixo de 16 MB), visto no Chromium sem a pasta `world/`
 
-<<<<<<< HEAD
 ### Alta definição no site (ciclo 4)
 - [x] Pacote HD do Poly Haven (40 objetos CC0) em `/dados/world/hd`, com manifest (autor, fonte, sha256)
 - [x] Casas fotográficas do Objaverse (Lost_Gecko, CC BY 4.0) por `scripts/world/hd_buildings.mjs`; créditos com autor e link em `/world/CREDITS.md` e link abaixo da cena; teste confere crédito de cada casa
@@ -111,8 +101,6 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [ ] Ligar `IDIOMAS_WORLD_DIR=/dados/world` no site (espera o OK do Caio no servidor)
 - [ ] I-174 Pessoas realistas
 
-=======
->>>>>>> 8e59176cafc5df5c29865362b77c364a0f5bfc32
 ### Próximas fatias (abertas, com motivo)
 - [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
 - [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma
