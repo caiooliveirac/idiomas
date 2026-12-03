@@ -1,6 +1,6 @@
 # W12 · API para agentes (ArtifactData) e tarefas agendadas
 
-Estado: **spec + pesquisa** (código depois do merge do W01, como pede o ROADMAP).
+Estado: **fatia 1 implementada** (W01 harness mergeado no #12).
 Branch: `claude/project-thread-u3rwcg`. Dono dos arquivos: `docs/agent-api.md`, `src/lib/agentInbox.ts` (+ `agentInbox.test.ts`). Aditivo em `state.tsx` (ler a caixa de entrada no `loadLang`).
 
 ## Problema
@@ -88,25 +88,35 @@ Resultado gravado pelo app:
 - [x] Referências extras: mcp-ankiconnect, Memora MCP, padrão idempotent consumer / inbox
 - [x] Registrar em FINDINGS.md
 - [x] Spec (este arquivo) e program-state.json
-- [ ] Esperar o merge do W01 (vitest, `events.ts`)
-- [ ] Fatia 1: `agentInbox.ts` (validação de `cards.add` e `note`) + testes de, ja, ar
-- [ ] Fatia 1: ler a caixa no `loadLang`, aplicar, gravar resultado, aviso no app; build, PR, merge, publicar
-- [ ] Fatia 1: `docs/agent-api.md` com exemplos reais testados com ArtifactData
+- [x] Esperar o merge do W01 (vitest mergeado no #12; `events.ts` ainda não existe, ver fatia 2)
+- [x] Fatia 1: `agentInbox.ts` com validação dos quatro kinds + 26 testes (de, ja, ar, sr)
+- [ ] Fatia 1: ler a caixa no `loadLang`, aplicar, gravar resultado, aviso no app; build, PR, merge, publicar (código pronto; falta PR e publicação)
+- [ ] Fatia 1: `docs/agent-api.md` com exemplos reais testados com ArtifactData (escrito; falta o teste real)
 - [ ] Teste ponta a ponta: sessão do Claude cria cards e o app aceita/rejeita (evidência na spec)
-- [ ] Fatia 2: `review.log` com eventos do W01 e idempotência por `rid`
-- [ ] Fatia 2: `agent/summary` (pontos fracos) gravado pelo app
-- [ ] Fatia 3: `fsrs.params` (combinar formato com o W02)
+- [x] `review.log` com idempotência por `rid` (guardado no `result.created` do próprio pedido, sem depender do W01)
+- [ ] Fatia 2: `review.log` grava evento `review` com `src: "agent"` quando o `events.ts` do W01 existir
+- [x] `agent/summary` (pontos fracos) gravado pelo app a cada abertura
+- [x] `fsrs.params` validado e guardado em `prof.fsrsParams`
+- [ ] Combinar com o W02 o uso de `prof.fsrsParams`
 - [ ] Tarefa agendada semanal "Cards dos meus erros"
 - [ ] Prompt da tarefa semanal do otimizador (ativa quando o W02 entregar)
 - [ ] Atualizar o prompt da busca diária para citar o contrato
-- [ ] Ciclo de crítica 1 (contra spacedrep/Engram) e refino
+- [x] Ciclo de crítica 1 (contra spacedrep/Engram) e refino
 - [ ] Ciclo de crítica 2 e refino
-- [ ] Testes em de, ja e ar
+- [x] Testes em de, ja e ar (unitários; ponta a ponta só em de)
 - [ ] DoD D-07 completo; program-state.json atualizado
 
 ## Ciclos de crítica
 
-(a preencher)
+**Ciclo 1 (2026-12-03), contra spacedrep, Engram, mcp-ankiconnect e Memora**
+- Engram valida o lote inteiro antes de aplicar ("um lote meio aplicado é um rasgo"). Aqui aplicamos parcialmente (`partial`), mas é seguro porque o `doc_id` nunca é reprocessado e cada revisão tem `rid`: reenviar um `review.log` inteiro não conta nada duas vezes. Teste: "é idempotente entre cargas". Mantido, e documentado no contrato.
+- Engram separa tutor e avaliador para não inflar notas. Não dá para impor no app; virou regra no contrato ("na dúvida, a nota menor").
+- spacedrep devolve `{error, message, suggestion}`. Nossas mensagens já dizem o que fazer; os códigos ficaram fechados e listados.
+- mcp-ankiconnect aceita notas por nome: aceitamos `again/wrong/hard/good/easy` além de 1–4.
+- Memora corta o lote em `MAX_CARDS`; nós recusamos (`too_many`) para o agente saber que precisa dividir, em vez de perder cards calado.
+- Refinos: revisões de card novo agora contam em `newCards` do dia; vários pedidos de uma vez viram um aviso só.
+
+**Ciclo 2**: pendente (depois do teste ponta a ponta).
 
 ## Decisões
 
@@ -119,4 +129,4 @@ Resultado gravado pelo app:
 
 ## Próxima ação
 
-Esperar o W01 mergear (branch `claude/project-thread-vjz48x` já tem o vitest). Depois: fatia 1.
+PR da fatia 1, publicar o Artifact, gravar um `cards.add` real com ArtifactData e conferir o resultado depois que o app abrir.
