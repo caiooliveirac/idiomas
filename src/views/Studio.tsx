@@ -16,6 +16,7 @@ import { profile, oneT, statusOf, verdict } from '../lib/words'
 import { useAsk, useCaps, Panel, Empty, Mic } from '../ui'
 import { score, Diff } from './Train'
 import { WordSheet, type Gloss } from './WordSheet'
+import { logEvent, pctResult } from '../lib/events'
 
 type Media = { url: string; name: string; video: boolean }
 // o arquivo de mídia vive só nesta aba do navegador; guardado por idioma para sobreviver à troca de seção
@@ -37,6 +38,7 @@ async function mine(code: string, s: StudioSess, picks: { i: number; form: strin
   }
   const n = addCards(items.map(x => ({ word: norm(x.form), lemma: x.g?.lemma || x.form, front: x.s.replace(x.form, `**${x.form}**`), de: x.g?.gloss || '', pt: x.g?.pt || '', translit: x.g?.translit, why: 'Frase minerada de ' + s.title })), 'estudio', s.title, code)
   items.forEach(x => { if (!s.mined.includes(x.i)) s.mined.push(x.i) })
+  items.forEach(x => logEvent({ kind: 'mine', modality: 'listen', result: 'done', item: norm(x.form), src: 'estudio', meta: { cue: x.i, title: s.title.slice(0, 80) } }, code))
   saveStudio(code); bump()
   return n
 }
@@ -262,6 +264,7 @@ function Session({ s }: { s: StudioSess }) {
     const n = picks.length ? await mine(code, s, picks, ask.run, !!caps.ai) : 0
     saveListen({ id: 'x' + Date.now(), date: today(), title: s.title, kind: 'externo', minutes: Math.round((s.sec || 0) / 6) / 10 }, code)
     const dd = day(code); dd.listened++; dd.words += words; saveDay(code); saveLex(code)
+    logEvent({ kind: 'listen', modality: 'listen', result: 'done', item: s.id, n: Math.round(s.sec || 0), src: 'estudio', meta: { words, marked: s.marked.length, kind: s.kind, title: s.title.slice(0, 80) } }, code)
     d.studio = null; saveStudio(code); setDrill(null)
     toast(`Sessão concluída: ${Math.round((s.sec || 0) / 60)} min de escuta, ${words} palavras, ${n + s.mined.length} frases no FSRS.`)
     bump()
@@ -369,7 +372,10 @@ function CueDrill({ code, text, mode, onPlay }: { code: string; text: string; mo
   const lang = byCode(code)
   const [typed, setTyped] = useState('')
   const [res, setRes] = useState<null | ReturnType<typeof score>>(null)
-  const check = () => { setRes(score(text, typed, code)); const dd = day(code); dd.drills = (dd.drills || 0) + 1; saveDay(code) }
+  const check = () => {
+    const r = score(text, typed, code); setRes(r); const dd = day(code); dd.drills = (dd.drills || 0) + 1; saveDay(code)
+    logEvent({ kind: mode === 'ditado' ? 'dictation' : 'shadowing', modality: mode === 'ditado' ? 'listen' : 'speak', result: pctResult(r.pct), item: text.slice(0, 120), src: 'estudio', meta: { score: Math.round(r.pct * 100) / 100 } }, code)
+  }
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="panel mt-4" lang={code}>
       <div className="flex flex-wrap items-center gap-2 mb-2" lang="pt"><b>{mode === 'ditado' ? 'Escreva o que ouviu' : 'Ouça e repita em voz alta'}</b><button className="btn sm ghost ml-auto" onClick={onPlay}>▶ Ouvir de novo</button></div>
