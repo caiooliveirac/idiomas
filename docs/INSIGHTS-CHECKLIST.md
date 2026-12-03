@@ -1,0 +1,195 @@
+# Checklist de insights das IAs
+
+Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **GM** Gemini, **GP** GPT, **MT** Meta AI, **ER** Amazon Ergo. A origem, o texto completo e o destino original de cada ideia estão em [FINDINGS.md](../FINDINGS.md); as decisões, em [DECISIONS.md](../DECISIONS.md). Situação conferida na auditoria de 2026-12-03 (código da `main` em 7d87782, testes, banco real do app); relatório em https://claude.ai/artifact/UegX3zis6NwafPFpyZvgYJ.
+
+## Como ler
+
+- **Caixa:** `[x]` quando está resolvido (implementado, ou rejeitado com motivo); `[ ]` quando ainda há trabalho.
+- **Situação:** implementado · parcial · ausente · rejeitado · processo (regra de trabalho, não código).
+- **Bloqueio**, quando não foi feito por inteiro:
+  - *rede da nuvem*: o proxy das sessões cloud não alcança o host (tatoeba.org, kaikki.org, huggingface.co, opus.nlpl.eu, wortschatz.uni-leipzig.de). **Você destrava** rodando o pipeline no seu computador (Remote Control) ou liberando o host na política de rede do ambiente.
+  - *cadastro/paywall*: o download pede conta ou pagamento (ex.: Common Voice pede cadastro). **Você destrava** baixando com a sua conta.
+  - *licença*: a licença não permite o uso pretendido.
+  - *limite do Artifact*: a página não tem rede nem processamento pesado e vai num HTML único (D-01).
+  - *decisão de design*: rejeitado ou adiado de propósito, com decisão registrada.
+  - *sem código público* / *não encontrado*: só foi possível estudar pelo site, ou a referência não existe com esse nome.
+  - *depende de uso real*: o código existe, mas só se prova com dados do seu uso.
+  - *não feito (sem bloqueio)*: dava para fazer e não foi feito; é dívida.
+- **Ao vivo?** `não testado ao vivo` marca o que só foi testado fora do claude.ai (ainda não rodou com o `sample` real).
+
+## 1. Ideias (I-01 a I-108: Grok, Gemini, GPT e Meta)
+
+| ✓ | ID | Insight | Fonte | Situação | Onde foi útil | Bloqueio / motivo |
+|---|---|---|---|---|---|---|
+| [x] | I-01 | Otimizador pessoal de parâmetros FSRS a partir do histórico | GK, GM, GP | implementado | W02 `schedule/optimize.ts`, Calibração | W02, porte do fsrs-rs com hold-out; só testado em dados simulados; não testado ao vivo |
+| [x] | I-02 | Migrar para FSRS-6 (ou a versão estável atual) via `ts-fsrs`, preservando histórico | GK, GM, GP | implementado | W02 `lib/fsrs.ts` | paridade com ts-fsrs reproduzida nesta auditoria |
+| [x] | I-03 | Retenção desejada ajustável | GK | implementado | perfil por idioma | por idioma no perfil |
+| [x] | I-04 | Load balancing e easy days | GK, GM | implementado | W02 `schedule/agenda.ts` | schedule/agenda.ts, porte do load_balancer do Anki |
+| [x] | I-05 | "Escudo de plantão": dias bloqueados ou de carga reduzida | GM | implementado | W02 agenda + W08 semana | W02 antecipa revisões; W08 integra na semana (#67) |
+| [x] | I-06 | Exam deadline: nada vence depois da prova; revisão final na semana anterior | GM | implementado | W02 `examWindow` | examWindow com testes de borda |
+| [x] | I-07 | Knowledge tracing (BKT, PFA, IRT/Rasch, Elo, DKT via pyKT), começando simples e interpretável | GP | implementado | W09 `mastery/bkt.ts` | BKT com esquecimento + logitdec; avaliado em ASSISTments |
+| [x] | I-08 | Distinguir ausência de evidência de ausência de competência | GP | implementado | W09 painel de domínio | rótulo sem_evidencia e tracejado no painel |
+| [ ] | I-09 | `srs-benchmark` para comparar algoritmos | GK | parcial | W02 | depende de uso real: métricas adotadas; benchmark não rodado com os dados do app |
+| [x] | I-10 | Learning Event Store: toda evidência de todas as modalidades, idempotente e versionada | GP | implementado | W01 `lib/events.ts` | events.ts, 13 tipos, instrumentado em 12 telas; 0 eventos reais ainda; não testado ao vivo |
+| [x] | I-11 | Níveis de evidência: reconhece, recupera sem pista, compreende, aplica, produz espontâneo, transfere, retém | GP | implementado | W09 `mastery/evidence.ts` | mastery/evidence.ts |
+| [x] | I-12 | Misconception Engine (confusões, generalizações, dependência de pistas) | GP | implementado | W09 `mastery/misconceptions.ts` | confusão, supergeneralização, interferência, pista |
+| [x] | I-13 | Learning Director determinístico e explicável ("por que esta atividade agora") | GP | implementado | W09 `director.ts`, Hoje | director.ts no Hoje, porquê por linha |
+| [x] | I-14 | Knowledge graph / pré-requisitos sem banco de grafos | GP | implementado | W09 `mastery/prereq.ts` | prereq.ts, acíclico nos 25 idiomas |
+| [x] | I-15 | Métrica principal = competência adquirida por minuto; XP e sequência são secundários | GP | implementado | W13 Laboratório | painel no Laboratório |
+| [ ] | I-16 | Experimentos N-of-1 (modalidades comparadas, recuperação a 1/7/30 dias) | GP | parcial | W13 `lib/experiments.ts` | depende de uso real: protocolo e tela prontos; nenhum rodando |
+| [x] | I-20 | Léxico com estados 0 novo, 1–3 aprendendo, 4 conhecido, 5 ignorado, cores no texto | GM (LUTE/LingKuma) | implementado | W03 `lib/lexicon` | migração sem perda testada em de, ja, ar |
+| [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico | rede da nuvem: sem IPA (Kaikki bloqueado) |
+| [x] | I-22 | Sentence Explosion: JSON {tradução contextual, quebra gramatical, nuance nativa, prompt de imagem} | GM | implementado | W03 `lexicon/explode.ts` | com cache por frase |
+| [ ] | I-23 | Mineração estilo asbplayer: frase + áudio + imagem + contexto + timestamp + fonte | GP, GM | parcial | W04 Estúdio, `mining/clip.ts` | não feito (sem bloqueio): contexto, tempo, fonte e clipe de áudio; sem imagem |
+| [x] | I-24 | GameSentenceMiner (OCR, jogos, automação) | GP | rejeitado | W04 (pesquisa; OCR fora do Artifact) | limite do Artifact: OCR fora do Artifact (D-01), registrado como pesquisa |
+| [x] | I-25 | Pipelines Whisper + spaCy + FFmpeg | GM | rejeitado | REJ no Artifact (D-01); W04 usa legendas/ditado do navegador | limite do Artifact: D-10 |
+| [x] | I-26 | Pré-ensino antes de consumir, estimar cobertura antes | GP | implementado | W04 Estúdio | W04 antes do play |
+| [x] | I-27 | Não minerar milhares de frases; priorizar valor informativo e relevância | GP | implementado | W04 `mining/select.ts` | seletor com teste de 2000 palavras |
+| [ ] | I-28 | Leitor sobre web/EPUB/PDF/YouTube | GM (LingKuma) | parcial | W04 `mining/epub.ts` | decisão de design: EPUB sim; PDF só colando (D-13 duplicada) |
+| [x] | I-29 | TTS Edge | GM | rejeitado | REJ (D-01: usamos `tts` do Artifact e voz do sistema) | decisão de design: D-10 |
+| [x] | I-30 | Mesmo item em vários modos: flashcard, cloze, ditado, shadowing, reconstrução, digitar, múltipla escolha | GM (Loopky, Klappa), GP | implementado | W05 `lib/formats` | 9 tipos em pastas, rotação por evidência |
+| [ ] | I-31 | Minijogos LangTrainer: bricks, matching, crosswords, fly game, diálogo tolerante a erro | GK | parcial | W05 aba Jogos | não feito (sem bloqueio): blocos, pares, cruzadas, rajada; sem fly game e diálogo tolerante |
+| [x] | I-32 | Shadowing com pontuação; Listen/Speak/Type | GM | implementado | W11 Treinar | W11 |
+| [x] | I-33 | Não usar confiança de ASR como nota de pronúncia | GP | implementado | W11 (D-12) | D-12 |
+| [x] | I-34 | Conversa oral aberta, preferencialmente por voz | GP | implementado | W06 + W11 | modo voz nas missões; não testado ao vivo; não testado ao vivo |
+| [x] | I-40 | Scenario Engine com estado explícito; o software é dono do estado, o LLM só interpreta e narra | GK, GM, GP | implementado | W06 `lib/scenario` | D-11, step() puro; não testado ao vivo |
+| [x] | I-41 | Missões comunicativas (aeroporto, hotel, hospital, burocracia, congresso, pitch) | GK, GM, GP | implementado | W06 `data/missions` | 6 missões; não testado ao vivo |
+| [x] | I-42 | Personagens persistentes com memória narrativa separada da pedagógica | GP (COSYworld) | implementado | W06 personagens | memória narrativa separada; não testado ao vivo |
+| [x] | I-43 | Diretor pedagógico insere construções-alvo sem repetição artificial | GP | implementado | W06 prompt de turno | pedido no prompt de turno; não testado ao vivo |
+| [x] | I-44 | Avaliador pós-sessão: erros gramaticais/pragmáticos → cards em 1 clique | GM | implementado | W06 debriefing | debriefing com nota em código; não testado ao vivo |
+| [ ] | I-45 | Famílias de jogo: detetive, escape room, mercado com orçamento, negociação, entrevista | GP | parcial | W06 | não feito (sem bloqueio): detetive e pitch; faltam escape room, mercado, entrevista |
+| [x] | I-46 | Cena visual reutilizada nos 25 idiomas (objetos, ações, regiões, relações espaciais) | GP | implementado | W07 `data/scenes` | 5 cenas embutidas em de, ja, ar; outras via Claude; não testado ao vivo |
+| [x] | I-47 | Image occlusion (hide one / hide all, coordenadas 0–1, grupos) | GK, GM | implementado | W07 `visual/OcclEditor.tsx` | editor com testes de geometria; não testado ao vivo |
+| [x] | I-48 | Imagens mnemônicas geradas | GK, GM | implementado | W07 palavra-chave | SVG e palavra-chave (D-05); não testado ao vivo |
+| [x] | I-49 | Mapa/território estilo Retention Royale; moedas = revisões × retenção × fator | GK | implementado | W08 territórios | com correção: paga por 1 − R |
+| [x] | I-50 | RPG por domínio: XP por árvore de habilidade, quest log, boss battle após zerar a semana | GM (askesis) | implementado | W08 trilhas e chefe | trilhas e chefe semanal |
+| [x] | I-51 | Chefe só cai com evidência (itens inéditos, recuperação independente, reavaliação) | GP | implementado | W08 `game/boss.ts` | boss.ts, travado por atraso |
+| [x] | I-52 | Engine de gamificação desacoplada consumindo eventos | GK, GM | implementado | W08 `lib/game` | lib/game desacoplado |
+| [x] | I-60 | Language Data Engineering com matriz idioma × modalidade × licença | GP | implementado | W10 `docs/data/matriz.md` | docs/data/matriz.md, 25 idiomas |
+| [ ] | I-61 | Tatoeba, OPUS, Kaikki/Wiktextract, Universal Dependencies, UniversalCEFR, Common Voice | GP | parcial | W10 `scripts/data` | rede da nuvem: UD, wordfreq, UniMorph sim; Tatoeba, Kaikki, HF não |
+| [ ] | I-62 | FLEURS, UniMorph, Open Multilingual WordNet, CEFR-J, SUBTLEX, Leipzig, Wikidata, Commons, Gutenberg, LibriVox, learner corpora | GP | parcial | W10 matriz | rede da nuvem, cadastro/paywall: listadas na matriz, poucas usadas |
+| [ ] | I-63 | Calibrar dificuldade/CEFR com dados, sem supor que vocabulário basta | GP | parcial | W13 `lib/cefr` | rede da nuvem: validado; alemão fraco (±1 em 47 %) |
+| [ ] | I-70 | MCP/CLI para agentes criarem cards, verem pontos fracos, registrarem revisão conversacional | GK (Engram, spacedrep), GM | parcial | W12 `lib/agentInbox.ts` | depende de uso real: inbox validada em testes; ponta a ponta pendente |
+| [x] | I-71 | Arquivos vivos ROADMAP/FINDINGS/DECISIONS | GK, GM, GP | implementado | raiz do repo | ROADMAP, FINDINGS, DECISIONS |
+| [x] | I-72 | Spec por thread com checklist `- [ ]` que permite retomar | GM | implementado | `docs/specs` | 13 specs com checklist |
+| [x] | I-73 | 1 worktree/branch por thread | GM | implementado | branches `claude/*` | uma branch por sessão |
+| [ ] | I-74 | DoD bloqueante: build + typecheck + testes + critérios item a item | GM, GK | parcial | D-07, `npm run check` | não feito (sem bloqueio): sem lint nem CI |
+| [ ] | I-75 | Mínimo 2 ciclos implementar→criticar→refinar; buscar 3–5 repos extras por feature | GK | parcial | specs (ciclos de crítica) | feito às pressas: registrados, mas feitos em minutos |
+| [x] | I-76 | Classificar cada achado (reuso direto, adaptação, inspiração, rejeição…) | GP | implementado | FINDINGS | em todas as seções de bases |
+| [ ] | I-77 | PROGRAM_STATE legível por máquina; nenhuma proposta some | GP | parcial | `docs/program-state.json` | não feito (sem bloqueio): existe, desatualizado |
+| [ ] | I-78 | Revisão independente para mudanças de alto impacto | GP | parcial | D-07 | não feito (sem bloqueio): revisão automática depois do merge |
+| [x] | I-79 | Comparar A) Artifact puro, B) Artifact + infra externa, C) app independente | GP | implementado | D-01 | D-01 |
+| [x] | I-80 | HANDOFF ao fim de cada sessão: arquivos, testes (comando + saída), o que não foi feito, **5 formas de a solução falhar**, **3 pontos fracos** e mitigação | MT | implementado | seção Handoff das specs | 13 de 13 specs |
+| [x] | I-81 | STATE.md quando o contexto acaba: onde parou, próximo passo exato, decisões pendentes | MT | implementado | specs | checklist + próxima ação |
+| [x] | I-82 | Marcar `[IDEIA ORIGINAL]` + trade-off e `[INSPIRADO EM: nome + link + licença]`; propor `[MELHORIA]` com evidência | MT | implementado | specs | nas specs |
+| [x] | I-83 | Contratos congelados; mudança só por ADR com estado "BLOQUEADO POR DECISÃO" | MT | implementado | `src/contracts` | src/contracts + D-32 |
+| [x] | I-84 | Separar `Card` (conteúdo versionado), `CardState` (memória) e `ReviewLog` (história, append-only para sempre) | MT | implementado | W01 + W02 (D-15) | D-15 (duplicada) |
+| [x] | I-85 | Scheduler como função pura `nextState(state, rating, now, params)`; o scheduler nunca sabe o tipo do card | MT | implementado | W02 `nextState` | fsrs.ts |
+| [x] | I-86 | `desiredRetention` por deck, padrão 0.85; `maxIntervalDays` | MT | implementado | W02 Agenda | padrão 0,90 por D-33 |
+| [x] | I-87 | Otimizador lê ReviewLog em CSV, devolve pesos + **relatório de hold-out**; snapshot dos pesos antigos | MT | implementado | W02 Calibração | Calibração |
+| [ ] | I-88 | **EncounterLog**: ver a palavra em leitura, frase ou missão registra encontro e ajusta retrievability (FSRS sozinho subestima o reencontro fora do app) | MT | parcial | W01 evento, W02 Cards, W13 Lab | decisão de design, depende de uso real: evento e teste no Lab; só muda a lembrança exibida |
+| [ ] | I-89 | Grupos de vizinhos confundíveis (`nearNeighbourGroup`) para treinar discriminação | MT | parcial | W09 `mastery/neighbors.ts` | não feito (sem bloqueio): no W09; o formato contrastivo não os usa |
+| [x] | I-90 | Card engine programável: cada tipo é uma pasta; tipos v1 cloze, image-occlusion, keyword, decision, qbank, audio-cloze; 5 variações por seed sem quebrar o corretor | MT | implementado | W05 `formats/types/*` | tipos por pasta, 5 variações por semente |
+| [ ] | I-91 | Importar e exportar `.apkg` do Anki, CSV e JSON; exportação completa em 1 clique, sem lock-in | MT | parcial | W12 Exportar | limite do Artifact: export JSON/CSV; .apkg rejeitado (D-16) |
+| [x] | I-92 | Grafo de pré-requisitos em DAG, validação de ciclo a cada inserção (lista o caminho), nó liberado quando requisitos têm estabilidade ≥ limiar ou maestria ≥ 0,8; UI em grafo | MT | implementado | W09 + W08 galáxia | lista o caminho; galáxia no W08 |
+| [x] | I-93 | Dual coding com regras de Mayer (coerência, sinalização, contiguidade, sem redundância); **proibido imagem decorativa**; checklist "sem a imagem o card fica mais fraco?" | MT | implementado | W07 `visual/dual.ts` | visual/dual.ts |
+| [x] | I-94 | Card de palavra-chave (keyword method: palavra, pronúncia, palavra-chave sonora, cena, imagem, significado) | MT | implementado | W07 | W07 fatia 2 |
+| [x] | I-95 | Palácio da memória: rota conhecida, 1 cena por locus, revisão = caminhar na rota | MT | implementado | W07 palácio | experimental |
+| [x] | I-96 | 1 card = 1 palavra nova ou 1 estrutura; frase real > frase inventada; card sempre difícil é dividido ou apagado; suspender após 3 erros seguidos (leech) com motivo | MT | implementado | W04 seletor, W02 leech | seletor W04; suspende após 3 erros |
+| [x] | I-97 | Motor de simulação determinístico: LLM gera conteúdo mas **não decide nota**; nó com escolhas, feedback imediato, nota por dimensão, erro não trava; ao fim gera cards; formato JSON + player (Twine/SugarCube) | MT | implementado | W06 (D-34) | D-34 |
+| [x] | I-98 | Missão de idiomas: 8 turnos com personagem, correção sem entregar resposta pronta, 2 cards de frase no fim | MT | implementado | W06 formato Curta | formato Curta |
+| [ ] | I-99 | Construtor de sessão: intercalar tópicos (nunca mais de 5 seguidos do mesmo), ~20 % novos só se pré-requisitos liberados, 1 simulação curta ou leitura graduada por sessão | MT | parcial | W09 `mastery/session.ts` | não feito (sem bloqueio): intercalação ligada; cota de 20 % só nos testes |
+| [x] | I-100 | Dica só depois de 1 tentativa; resposta só depois de 2 tentativas ou pedido explícito; métrica = acerto na 1ª tentativa por tópico | MT | implementado | W05 + W09 | D-35, firstTry |
+| [x] | I-101 | Gamificação só por maestria: XP 10 na 1ª tentativa, 3 após dica, 0 no erro; sequência = sessões na semana (0–7) com 1 congelamento semanal; quebrar sequência não apaga nada; sem ranking global; progresso = tópicos dominados acendendo num grafo | MT | implementado | W08 | 10/3/0, semana 0–7 |
+| [x] | I-102 | Lista de proibidos: PBL raso, vidas que punem erro, XP por clique/tempo de tela/abrir app, card com 5 fatos, imagem decorativa, IA que dá a resposta antes da tentativa, mudar schema do ReviewLog | MT | implementado | D-35 | D-35 |
+| [ ] | I-103 | Analytics: retenção prevista, carga 7/30 dias para 0,85 vs 0,90 ("se quiser 0,90, +38 % de revisões"), curva de esquecimento por card, relatório semanal (tópicos que mais caíram, confusões, frases que mais erram) | MT | parcial | W02 simulador, W13 `cefr/report.ts` | não feito (sem bloqueio): simulador e relatório; parte por proxy |
+| [x] | I-104 | Sync local-first com SQLite, relógio de Lamport por card, mídia por hash SHA-256 com cache LRU | MT | rejeitado | D-36 | decisão de design: em parte, D-36 |
+| [ ] | I-105 | MCP com `listDecks`, `createCard`, `createCardsFromPDF`, `createSimulationFromText`, `getDueCards`, `getGraph`; card gerado por agente nasce `needsReview` e não publica direto | MT | parcial | W12 `docs/agent-api.md` | não feito (sem bloqueio): getGraph ausente na API |
+| [x] | I-106 | Separar papéis por modelo: barato executa, médio desenha e revisa, fronteira gerencia e cobra DoD | MT | processo | coordenação | recomendação ao coordenador; não verificável no repo |
+| [ ] | I-107 | Critério de sucesso: ler texto real, gerar frases i+1, jogar 1 cenário por dia e lembrar as palavras em 7 dias | MT | parcial | W13 `cefr/report.ts` | não feito (sem bloqueio): medido com proxies |
+| [ ] | I-108 | Integração final de ponta a ponta (importar texto → frases → sessão → missão → analytics → exportar) | MT | ausente | fase de integração | depende de uso real: não começou |
+
+## 2. Amazon Ergo (ER), recebido em 2026-12-03
+
+O Ergo disse que não navegou nesta sessão e não viu o repositório: a lista é de projetos conhecidos. Itens que repetem ideias anteriores apontam para elas.
+
+| ✓ | ID | Insight | Fonte | Situação | Onde foi útil | Bloqueio / motivo |
+|---|---|---|---|---|---|---|
+| [ ] | I-109 | Estudar o LibreLingo pela separação entre conteúdo (cursos, lições) e plataforma | ER | parcial | missões (`data/missions`), cenas (`data/scenes`) e pacotes (`lang/*.json`) já são dados separados do código | não feito (sem bloqueio): o repositório não foi estudado no código; aplicabilidade média (modelo de curso por lições não combina com i+1 e leitura real) |
+| [x] | I-110 | Usar o duolingo-clone como referência de XP, corações e progresso | ER | rejeitado | W08 fez gamificação própria | decisão de design: D-10 e D-35: corações punem erro e XP por volume é proibido; o repo também não declara licença clara para copiar |
+| [x] | I-111 | H5P + h5p-standalone no MVP (Flashcards, Dialog Cards, Memory Game, Question Set) | ER | rejeitado | W05 já cobre os mesmos tipos (flip, pares, escolha, sequência de perguntas); W06 estudou o H5P Branching Scenario | limite do Artifact, decisão de design: h5p-standalone carrega pacotes .h5p, bibliotecas e jQuery em vários arquivos, fora do HTML único (D-01); e as notas ficariam fora do FSRS e do log (D-15, formatos). Aplicabilidade baixa |
+| [x] | I-112 | Lute e LWT para leitura, consulta de palavras e vocabulário | ER | implementado | W03 estudou LUTE v3 e LWT no código: estados 0–5, lema, cores no texto |  |
+| [x] | I-113 | Anki e Mnemosyne como referência; usar uma biblioteca FSRS (ts-fsrs, py-fsrs) em vez de incorporar o app | ER | implementado | W02: porte do ts-fsrs com paridade testada; Mnemosyne não estudado (sem ganho sobre o FSRS) |  |
+| [ ] | I-114 | Moodle Level Up XP como modelo de regras de pontos e níveis | ER | ausente | — | não feito (sem bloqueio): não estudado; aplicabilidade baixa: o W08 já tem regras em código por evidência, e níveis por pontos tendem a premiar volume (D-03) |
+| [ ] | I-115 | VocabSieve para criar cards a partir do conteúdo que o aluno encontra | ER | parcial | Ler (marcar palavras), Estúdio (mineração rica, W04) e Raio-X já criam cards do conteúdo | não feito (sem bloqueio): o repositório não foi estudado; aplicabilidade média (dicionários e consulta em lote) |
+| [ ] | I-116 | LanguageTool para feedback gramatical na produção escrita | ER | ausente | hoje o feedback vem do recast do Claude (`Recast.tsx`, categorias de erro) | limite do Artifact: servidor Java ou API HTTP; a página não tem rede (D-01). Possível pela opção B: uma sessão fora do app checa as produções em lote e grava os erros pela caixa de entrada (W12). Aplicabilidade média, sobretudo para de, fr, es, pt, nl, pl, ru |
+| [ ] | I-117 | Fontes de conteúdo: Tatoeba (frases, traduções, áudio), Kaikki/Wiktextract, Common Voice, OPUS | ER | parcial | W10: só UD, wordfreq (que inclui legendas do OPUS) e UniMorph entraram nos pacotes | rede da nuvem, cadastro/paywall: tatoeba.org, kaikki.org e opus.nlpl.eu bloqueados na nuvem; Common Voice pede cadastro. Reforça I-61 |
+| [ ] | I-118 | Importador do Tatoeba que valida idioma, tamanho da frase e tradução/áudio antes de gerar exercício | ER | ausente | — | rede da nuvem: depende de I-117; licença do áudio é por gravação (matriz do W10) |
+| [x] | I-119 | Motor próprio de gamificação com XP, níveis, sequência diária, missões e conquistas | ER | implementado | W08: XP por maestria, semana 0–7, chefe, territórios, galáxia; missões no W06 | decisão de design: sequência diária trocada por sessões na semana (I-101); conquistas por volume ficam fora (D-35) |
+| [x] | I-120 | Ranking opcional e por temporadas | ER | rejeitado | — | decisão de design: I-101 e D-35: sem ranking global; um usuário só |
+| [x] | I-121 | Modelo Course → Unit → Lesson → Exercise → Attempt, com UserProgress, ReviewCard, XpEvent, Quest, Achievement, Streak | ER | rejeitado | o equivalente é o log único de eventos (D-04): Attempt ≈ `LearningEvent`, XpEvent derivado em `game/economy.ts` | decisão de design: o app não é organizado por lições: o caminho é i+1 sobre textos reais, cards FSRS e missões |
+| [x] | I-122 | Eventos (exercise_answered, review_completed…) alimentam a gamificação, com regras de XP idempotentes | ER | implementado | W01 eventos com id idempotente e união por id; W08 `xpLedger` não paga duas vezes a mesma chave |  |
+| [x] | I-123 | Cuidados: repo sem LICENSE só como referência, não reutilizar marca ou assets, preferir módulos a fork, checar manutenção | ER | implementado | marcas `[INSPIRADO EM: nome + link + licença]` nas specs; licenças dos dados em D-38; nenhum fork |  |
+
+## 3. Bases e repositórios
+
+Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
+
+| ✓ | Base | Fonte | Como foi estudada | Onde foi útil | Bloqueio |
+|---|---|---|---|---|---|
+| [x] | ts-fsrs | GK, GM, GP, ER | código | W02 paridade FSRS-6 (fixture reproduzido na auditoria) |  |
+| [x] | fsrs-rs / fsrs-browser | GK, GM | código | W02 método do otimizador; WASM rejeitado (D-14) | limite do Artifact |
+| [x] | py-fsrs, FSRS-Optimizer | GK, GM, MT | código | W01 CSV testado no fsrs-optimizer; W02 simulador |  |
+| [x] | awesome-fsrs, srs-benchmark | GK | código | W02 métricas e load balancing |  |
+| [x] | Engram, spacedrep | GK | código | W12 contrato da caixa de entrada |  |
+| [x] | neuron | GK | não encontrado | — | não encontrado |
+| [x] | Retention Royale | GK | paper (código do add-on não acessível) | W08 fórmula de moedas, corrigida | sem código público |
+| [x] | Carden | GK | código | W08 anti-padrão registrado |  |
+| [x] | gami.fied | GK | só página de produto | — | sem código público |
+| [x] | askesis-project | GM | código | W08 |  |
+| [x] | Clones de Duolingo | GK, ER | não estudado | rejeitado (D-10) | decisão de design |
+| [x] | raydac/langtrainer | GK | código | W05 bricks, pares, cruzadas |  |
+| [x] | Loopky | GM | código (jvsena42/loopky) | W05 corretor estrito × tolerante; W11 |  |
+| [x] | Klappa | GM | site (fechado) | W05 | sem código público |
+| [x] | LUTE v3, LWT | GM, GP, ER | código | W03 |  |
+| [x] | LingKuma | GM | site | W03 cores e explosão |  |
+| [x] | LinguaCafe | GP | código | W03 |  |
+| [x] | asbplayer | GP | código | W04 |  |
+| [x] | GameSentenceMiner | GP | código | W04 (OCR fora do Artifact) | limite do Artifact |
+| [x] | FreeLingo, OpenMAIC | GK | código | W06 memória do aluno, diretor |  |
+| [x] | Tlum | GK | loja (fechado) | — | sem código público |
+| [ ] | Psittacus | GK | não estudado | — | não feito (sem bloqueio) |
+| [x] | COSYworld | GP | código | W06 personagens |  |
+| [x] | Influent, Noun Town, LingoLooper | GP, MT | loja (fechados) | W06/W07 inspiração | sem código público |
+| [ ] | Lingotown, Xenolexia, Nihongo Quest, Phrasing, Murmur Falls, Lector, MiningCat | GP | não estudados | fila de pesquisa sem dono no ROADMAP | não feito (sem bloqueio) |
+| [x] | Spatial Lingo | GK | código | W07 |  |
+| [x] | inkjs, XState, Twine, H5P Branching | GP | código | W06 (D-11) |  |
+| [x] | Phaser, RPG-JS | GP | não estudados | rejeitados (D-10) | decisão de design |
+| [x] | image-occlusion-enhanced, image-occlusion-in-browser | GK | código | W07 editor de oclusão |  |
+| [x] | Segment Anything | GP | README | fora do runtime | limite do Artifact |
+| [x] | pyBKT, pyKT, LKT | GP | código | W09 BKT e avaliação offline |  |
+| [x] | ASSISTments 2009 | GP | dados baixados | W09 avaliação offline |  |
+| [ ] | EdNet | GP | não baixado | — | não feito (sem bloqueio) |
+| [x] | Armin | MT | código (ansanabria/armin; W12 diz "não localizado", W09 cita: corrigir) | W09 grafo |  |
+| [x] | Math Academy, Make It Stick | MT | site e livro | W09 intercalação | sem código público |
+| [x] | Etude, Anki IO, AnKing, Nutation, MemoCard | MT | código/doc | W02, W05, W07 |  |
+| [x] | Exam Turtle, HSK Nest, Lexidesk, llm-tutor | MT | não encontrados | substitutos estudados | não encontrado |
+| [ ] | CardOverflow | MT | clone pediu autenticação | — | rede da nuvem |
+| [ ] | Tatoeba | GP, ER | não baixado | — | rede da nuvem |
+| [ ] | Kaikki / Wiktextract | GP, ER | código do extrator lido; dados não baixados | — | rede da nuvem |
+| [x] | Universal Dependencies, UniMorph, wordfreq | GP | dados baixados | W10 pacotes dos 25 idiomas | licença |
+| [ ] | UniversalCEFR | GP | diretório lido; dados no Hugging Face | W13 (3 das 26 bases, via GitHub) | rede da nuvem |
+| [ ] | OPUS | GP, ER | não consultado | só indireto, pelo wordfreq | rede da nuvem |
+| [ ] | Leipzig Corpora | GP | não consultado | — | rede da nuvem |
+| [ ] | Common Voice | GP, ER | página de datasets | — | cadastro/paywall |
+| [ ] | FLEURS | GP | paper | — | rede da nuvem |
+| [ ] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | índice lido | — | não feito (sem bloqueio) |
+| [ ] | LibreLingo, Moodle Level Up XP, VocabSieve, LanguageTool, Mnemosyne, h5p-standalone | ER | não estudados no código (chegaram depois da auditoria) | ver I-109 a I-116 | não feito (sem bloqueio) |
+
+## 4. O que só você destrava
+
+- **Rede da nuvem:** Tatoeba, Kaikki, OPUS, Leipzig, FLEURS, o resto do UniversalCEFR (Hugging Face) e o clone do CardOverflow. Caminho: rodar `scripts/data/build_pack.py` e `scripts/cefr/` no seu computador via Remote Control, ou liberar esses hosts na política de rede do ambiente. Prompt pronto: P3 em `/mnt/project-files/auditoria/prompts-correcao.md`.
+- **Cadastro:** Common Voice (baixar com a sua conta).
+- **Uso real:** I-09, I-16, I-70, I-88, I-108 e tudo marcado "não testado ao vivo" só se provam com você usando o app (prompt P1).
+
+Nenhum item conhecido ficou de fora por paywall de artigo. O que não foi acessível: o código do add-on do Retention Royale (só o paper foi lido) e produtos fechados, estudados pelo site ou pela loja.
