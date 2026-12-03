@@ -143,7 +143,7 @@ Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspir
 | topic:gamified-productivity | https://github.com/topics/gamified-productivity | GM | W08 | Prospecção |
 | Clones de Duolingo (Lingo, Lang) | buscar | GK | W08 | Rejeição provável (XP de volume); estudar só o que liga a desempenho |
 | raydac/langtrainer | https://github.com/raydac/langtrainer | GK | W05 | Adaptação (bricks, matching, crossword) |
-| Loopky | buscar | GM | W05, W11 | Inspiração (Listen/Speak/Type) |
+| Loopky | não localizado (ver W11) | GM | W05, W11 | Inspiração (Listen/Speak/Type) |
 | Klappa | buscar | GM | W05 | Inspiração (um deck, vários formatos) |
 | LUTE v3 | https://github.com/luteorg | GM, GP | W03 | Inspiração arquitetural (termos, relações, estados) |
 | LingKuma | buscar | GM | W03 | Inspiração (Sentence Explosion, cores) |
@@ -243,6 +243,19 @@ Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificaca
 | Generative Agents, Park et al. 2023 (extra) | https://github.com/joonspk-research/generative_agents | `reverie/.../cognitive_modules/retrieve.py`: recuperação por recência (decaimento), importância e relevância, pesos `gw = [0.5, 3, 2]` | Adaptação: `memory.ts` `score()` com os mesmos pesos; relevância por tags da missão em vez de embeddings |
 | SillyTavern World Info (extra) | https://docs.sillytavern.app/usage/core-concepts/worldinfo/ | Entradas de lore injetadas só quando palavras-chave aparecem no contexto recente | Inspiração: só as lembranças relevantes vão ao prompt (top 5), não a memória inteira |
 | Task-based language teaching, Ellis 2003 / Long 2015 (extra) | Ellis, *Task-based Language Learning and Teaching* (OUP, 2003); Long, *Second Language Acquisition and Task-Based Language Teaching* (Wiley, 2015) | Tarefa = foco no sentido, lacuna de informação, resultado não linguístico | Critério de autoria: cada missão tem slots ocultos (lacuna de informação) e finais com resultado concreto |
+
+## W11 · bases estudadas e referências extras (2026-12-03)
+
+| Base | URL | Workstream | Uso | O que se aproveitou |
+|---|---|---|---|---|
+| Loopky (obrigatória) | não localizado | W11, W05 | Inspiração (só o conceito do GM) | Busca na web não encontrou app ou repositório com esse nome. O conceito citado (Listen/Speak/Type do mesmo item) virou o ciclo Ouvir → Digitar → Falar (`cycle.ts`) |
+| Mozilla Common Voice (obrigatória) | https://common-voice.github.io/common-voice-docs/en/datasets/ | W11, W10 | Pesquisa | Frases lidas validadas por ouvintes (votos por clipe), metadados de sotaque. Fora do runtime (D-01). Inspirou a autoavaliação "ouça e julgue" ao lado da medida automática |
+| speechocean762 (obrigatória, dataset de avaliação de pronúncia) | https://arxiv.org/abs/2104.01378 | W11 | Pesquisa | 5.000 enunciados em inglês de falantes de mandarim, notas de especialistas em frase/palavra/fonema: precisão, fluência, completude, prosódia. Mostra que nota de pronúncia exige modelo treinado com nota humana; o app mede só completude e ritmo e deixa precisão e prosódia para autoavaliação |
+| Literatura de shadowing: Hamada 2016/2018; Kadota 2019 (obrigatória) | https://journals.sagepub.com/doi/10.1177/0033688218771380 | W11 | Adaptação | Shadowing como sequência de etapas (murmurar, leitura paralela, shadowing, foco em prosódia) e distinção entre shadowing e repetição atrasada. Virou as 4 etapas do Shadowing; só a repetição é medida |
+| jiwer (extra) | https://github.com/jitsi/jiwer | W11 | Adaptação (port em TS) | `process.py`: alinhamento de Levenshtein (rapidfuzz `opcodes`) com substituição, omissão e inserção; WER = (S+D+I)/N; CER por caractere. Adotado, com custo de substituição graduado pela semelhança |
+| Whisper `BasicTextNormalizer` (extra) | https://github.com/openai/whisper/blob/main/whisper/normalizers/basic.py | W11 | Adaptação | Remover `[...]`/`(...)`, NFKC, pontuação e símbolos viram espaço, minúsculas. Não copiado: a remoção geral de diacríticos (mudaria palavras em de, fr, vi); no lugar, regras por idioma (ar, he, ja) |
+| Azure Pronunciation Assessment, docs e Transparency Note (extra) | https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment | W11 | Inspiração, com rejeição | Modo roteirizado com `EnableMiscue` marca Omission/Insertion contra o texto de referência e dá completude e fluência; a nota de transparência alerta para limites com sotaques e fala não nativa. Adotados os tipos de erro; rejeitada a nota de pronúncia (sem modelo acústico, D-01) |
+| Contratos `dictation` e `tts` do Artifact (extra) | runtime 0.2.100, `dictation.d.ts`, `tts.d.ts` | W11 | Restrição | A plataforma segura o microfone e entrega só texto; `start()` exige gesto do usuário; `tts.speak()` rejeita `busy` durante o ditado. Logo: sem shadowing simultâneo medido, um toque por turno no modo voz (D-12) |
 
 ## Contribuição do Meta (MT), incorporada em 2026-12-03
 

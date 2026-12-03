@@ -66,6 +66,11 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 **Regras do motor (D-02 aplicado).** O Claude só propõe objetivos cumpridos com **citação literal** da fala do aluno; o código confere a citação (normalização para qualquer escrita), a fase, os pré-requisitos e, quando a missão exige, que o nome/valor certo foi dito (`mustMention`). Slots ocultos só se revelam quando a condição em código vale. Variáveis têm passo e faixa limitados; relação ±1 por turno. Cada recusa fica no log da sessão.
 **Gatilho para rever.** Se as missões passarem a precisar de estados paralelos ou hierárquicos (ex.: duas cenas simultâneas), reavaliar XState; se o Caio quiser escrever cenas à mão com escolhas fechadas, reavaliar ink.
 
+## D-12 · Fala: medir o que o reconhecedor permite, sem simultaneidade (2026-12-03)
+**Decisão.** O W11 mede fala comparando a transcrição do `dictation` com o alvo (Levenshtein, WER/CER, ordem, ritmo) e chama isso de "o que o reconhecedor entendeu", nunca de pronúncia. Shadowing simultâneo (falar com o áudio tocando) é treinado sem nota; a etapa medida é a repetição logo depois do áudio. Japonês, chinês e tailandês comparam por caractere. O modo conversa por voz exige um toque por turno. A gravação para se ouvir usa MediaRecorder só quando a moldura libera o microfone, e o áudio nunca sai da página.
+**Motivo.** O contrato do runtime: o ditado entrega texto, não som nem confiança; `start()` só com gesto; `tts` rejeita `busy` enquanto o ditado escuta. Pronúncia exige modelo treinado com nota humana (speechocean762), que não cabe no Artifact (D-01). Fonte: GP (I-33), GM (I-32), literatura de shadowing (Hamada, Kadota).
+**Gatilho para rever.** O runtime passar a entregar áudio ou confiança por palavra, ou permitir ditado e voz ao mesmo tempo; ou uma opção B (processar fora) com modelo de pronúncia aberto para os idiomas do Caio.
+
 ---
 *D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
 
