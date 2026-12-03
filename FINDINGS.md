@@ -316,3 +316,11 @@ O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada
 | llm-tutor | W12 | Pesquisa |
 | GMENEcho, OpenLabyrinth, Onco-Shikshak, Amboss, qbanks | — | Residência (docs/residencia-ideias.md) |
 
+
+### W08 · bases extras do adendo Meta (2026-12-03)
+
+| Base | URL | Workstream | Uso | Achado |
+|---|---|---|---|---|
+| Boot.dev "The Game" | https://blog.boot.dev/wiki/the-game | W08 | Inspiração (proprietário) | Ver a solução zera o XP da lição, pedir ajuda corta 50 %; sequência de 7 dias com Frozen Flames. Rejeitados: leaderboard e baús |
+| Word Atlas | https://github.com/designfuchen/word-atlas | W08 | Inspiração UX | Mapa de vocabulário por tópico (WebGL2) + ts-fsrs; W08 faz galáxia em SVG acesa só por evidência |
+| Mogavi et al., "When Gamification Spoils Your Learning" (L@S 2022) | https://doi.org/10.1145/3491140.3528274 | W08 | Pesquisa (contraexemplo Duolingo) | Farm de XP, trapaça em ligas e sequência, abandono após perder sequência; vira casos de teste do W08 |
