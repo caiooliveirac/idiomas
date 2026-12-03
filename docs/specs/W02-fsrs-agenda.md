@@ -106,6 +106,14 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
 - [ ] Fatia 5 (depois do W01): ler o log, otimizar por idioma/global, salvar no perfil, painel de calibração.
 - [x] Ciclo de crítica 1 registrado (diário, sessão 1).
 - [ ] Ciclo de crítica 2 registrado.
+- [ ] Adendo Meta (PR #23): separar tipos `CardContent`/`CardState` e scheduler puro `nextState(state, rating, now, params)` que ignora o conteúdo.
+- [x] Adendo Meta: `maxIntervalDays` (é `AgendaCfg.maxIvl`, configurável no painel).
+- [ ] Adendo Meta: otimizador com relatório de hold-out (treino/validação por tempo) e snapshot dos pesos anteriores (desfazer).
+- [ ] Adendo Meta: simulador de carga 7/30 dias comparando retenção 0,85 × 0,90 (D-33).
+- [ ] Adendo Meta: curva de esquecimento por card (na ficha do card).
+- [ ] Adendo Meta: leech: suspender após 3 erros seguidos, com motivo e sugestão de dividir.
+- [ ] Adendo Meta: uso experimental do EncounterLog (encontros fora dos cards) na retrievability, atrás de chave.
+- [ ] Adendo Meta: bases extras FSRS-Optimizer, SSP-MMC-FSRS, simulador FSRS, Exam Turtle no FINDINGS.
 - [ ] Teste em de, ja e ar.
 - [ ] Build, PR mergeado e Artifact publicado a cada fatia.
 - [ ] program-state.json atualizado.
@@ -129,6 +137,14 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
   3. Easy day "folga" ainda liberava metade dos novos; no Anki easy days não mexem em novos, mas aqui um card novo gera passos no mesmo dia. Corrigido: folga = 0 novos, leve = metade.
   4. A carga do card sendo agendado entrava na própria conta. Corrigido: `loadAll(except)`.
   5. Aceito como limite: mudar o intervalo máximo não encurta cards já agendados; vale para as próximas revisões.
+
+## Handoff (D-31)
+- **Arquivos:** `src/lib/fsrs.ts`, `src/lib/schedule/{agenda,live}.ts`, `src/lib/schedule/{fsrs,agenda}.test.ts`, `src/lib/schedule/fsrs6.fixture.json`, `scripts/fsrs/fixture.mjs`, `src/views/{Cards,Agenda}.tsx`, aditivo em `src/state.tsx` (tipos `fsrs`, `agenda`; `queueFor` com cota e pesos) e `src/views/Progress.tsx` (painel, retenções 0,80–0,95, replanejar ao mudar a prova).
+- **Testes:** `npm run check` → 192 passed (W02: 52). Fixture: `cd /tmp/fx && npm i ts-fsrs@5.4.2 && node scripts/fsrs/fixture.mjs`.
+- **Não feito:** otimizador, métricas, leitura do log do W01, itens do adendo Meta acima.
+- **5 formas de falhar:** (1) fuso/horário de verão desloca `dayNo` e um card vence um dia antes ou depois; (2) carga contada só com idiomas carregados (os `later` ficam fora); (3) plantão muito longo (> 60 dias) deixa cards sem dia livre e eles ficam no primeiro dia depois, em pilha; (4) `effectiveW` aceitando pesos ruins de um agente (só há clip, não validação de perda); (5) mudança de agenda em dois aparelhos ao mesmo tempo (última gravação vence).
+- **3 pontos fracos e mitigação:** pilha depois de bloqueio longo → reconcile espalha no máximo por carga, falta um "spread" pós-bloqueio como o `schedule_break` (próximo ciclo); pesos de agente sem validação → otimizador vai avaliar pesos da inbox antes de usar; S de cards antigos herdado do FSRS-5 → o otimizador com histórico refaz S/D dos cards com log completo.
+- **Marcas:** [INSPIRADO EM: Anki load_balancer.rs, https://github.com/ankitects/anki, AGPL-3.0, porte da fórmula] [INSPIRADO EM: ts-fsrs, https://github.com/open-spaced-repetition/ts-fsrs, MIT] [INSPIRADO EM: Etude capToDeadline, https://github.com/Zibhelina/etude, MIT] [IDEIA ORIGINAL: plantão antecipa em vez de adiar; trade-off: revisão antecipada rende menos estabilidade, mas não arrisca esquecer] [MELHORIA: prévia dos botões igual ao resultado (semente determinística); evidência: teste e navegador].
 
 ## Próxima ação
 Fatia 4: `schedule/optimize.ts` (pré-treino S0, Adam com gradiente numérico, L2, recência, aceite só se melhora) e `evaluate` (log loss, RMSE bins, AUC), testados com dados sintéticos.

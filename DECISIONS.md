@@ -81,3 +81,26 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 **Motivo.** `fsrs-browser` exige memória WASM compartilhada (`crossOriginIsolated`) e worker separado, que o Artifact não oferece; `@open-spaced-repetition/binding` é nativo. O volume de um aluno (milhares de revisões) cabe em segundos no navegador. Rodar fora dependeria de tarefa agendada e de exportar dados pessoais.
 **Gatilho para rever.** Otimização lenta (> 10 s) ou pesos que não batem com os do `py-fsrs` nos mesmos dados.
 
+---
+*D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
+
+## D-30 · Não reiniciar o programa com T00–T14 (2026-12-03)
+O Meta sugeriu 15 threads novas começando por uma auditoria isolada. As W01–W13 já rodam e cobrem os temas; a equivalência está em FINDINGS ("Contribuição do Meta"). Os temas só de residência (T05, T07) foram para `docs/residencia-ideias.md`.
+
+## D-31 · Handoff obrigatório dentro da spec (2026-12-03)
+Toda spec `docs/specs/Wnn-*.md` ganha uma seção **Handoff**, atualizada ao fim de cada sessão: arquivos alterados; testes rodados (comando + saída resumida); o que não foi feito; o que a próxima sessão precisa saber; **5 formas de a solução falhar**; **3 pontos fracos** e como mitigar; próximo passo exato. Marcar `[IDEIA ORIGINAL]` (com trade-off), `[INSPIRADO EM: nome + link + licença]` e `[MELHORIA]` (com evidência) no texto da spec. Não criar HANDOFF.md/STATE.md na raiz, para não haver conflito entre threads. Recomendação ao coordenador: tarefas de execução podem ir para modelo mais barato; revisão de DoD e conflitos entre threads, para o modelo mais forte.
+
+## D-32 · Contratos de dados (2026-12-03)
+Tipos compartilhados (`ReviewLog`, `LearningEvent`, `CardState`, item de caixa de entrada) ficam em `src/contracts/` (ou no arquivo onde o W01/W12 já os definiu, reexportados de lá). Mudar a semântica de um contrato, o significado de uma nota (Rating) ou o schema do ReviewLog exige uma entrada nova neste arquivo, marcada **BLOQUEADO POR DECISÃO** até revisão independente (outra thread ou o Caio). O ReviewLog é append-only: só se acrescentam campos opcionais.
+
+## D-33 · Retenção padrão continua 0,90 (2026-12-03)
+O Meta sugere 0,85 por padrão. Mantemos 0,90 até o W02 ter o simulador de carga e dados do log; a troca vira decisão com o trade-off medido ("0,90 custa +X % de revisões").
+
+## D-34 · Quem dá a nota nos cenários (2026-12-03)
+Conciliação entre o Meta (LLM nunca decide a nota) e o GP (LLM interpreta ação aberta). Regra: estado, transições, objetivos cumpridos e nota por dimensão são calculados em código a partir de critérios explícitos do cenário. O Claude pode interpretar a fala do aluno em uma intenção estruturada e apontar erros de língua (recast), e isso fica registrado com a versão do prompt avaliador, mas a nota final é uma função determinística dessas evidências. Nenhuma missão trava por erro: há feedback e caminho de volta.
+
+## D-35 · Proibidos (2026-12-03)
+Valem para todo workstream: pontos, medalhas ou ranking por completar lição; vidas/corações que punem erro; XP por clique, tempo de tela ou abrir o app; card com vários fatos (1 card = 1 palavra nova **ou** 1 estrutura); imagem decorativa; IA que mostra a resposta antes de o aluno tentar (dica só após 1 tentativa, resposta após 2 ou pedido explícito); mudar o schema do ReviewLog; quebra de sequência que apague progresso ou mostre mensagem punitiva. Conteúdo gerado por agente entra como `needsReview` (W12).
+
+## D-36 · Sync e mídia (2026-12-03)
+Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo: um só usuário e o `db` do Artifact já persiste entre aparelhos. Adotado: ReviewLog com merge por união (eventos com ID idempotente, W01), exportação completa em 1 clique em JSON/CSV (W12) e mídia identificada por hash SHA-256 se algum workstream passar a guardar mídia. Rever se aparecer perda de dados entre aparelhos.
