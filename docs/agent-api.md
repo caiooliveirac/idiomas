@@ -203,6 +203,23 @@ Você revisou cards com o Caio no chat (uma pergunta por vez; ele responde; voc�
 
 Em Progresso, "Exportar meus dados" baixa tudo num JSON (`format: "idiomas-export", v: 1`, com `global` e, por idioma, perfil, cards com estado do FSRS, dias, textos, léxico, biblioteca, caixa de entrada, eventos e cenários) e os cards num CSV. É o backup do Caio e a forma de levar os dados para outro programa (D-36).
 
+## Ponte com o Postgres (D-73)
+
+A página não fala com o magalu. Quem funde os dois bancos é o mensageiro, no Mac ou no servidor, com os dois lados na mão: o backup acima (ou um JSON `{ "v": 1, "at": <ms>, "langs": { "de": { "cards": [], "events": [], "audio": [], "gone": [] } } }`) e o Postgres `idiomas`.
+
+```bash
+# sem banco: imprime o SQL e grava os pedidos
+node --experimental-strip-types scripts/bridge/apply.ts backup.json --dry
+
+# no magalu, senha só no ~/.pgpass
+PGHOST=127.0.0.1 PGUSER=idiomas PGDATABASE=idiomas \
+  node --experimental-strip-types scripts/bridge/apply.ts backup.json
+```
+
+Cada corrida faz o mesmo com o mesmo par de entradas. O Postgres fica com cards, eventos e áudio. O arquivo `backup.inbox.json` lista só cards que o Artifact ainda não tem. Grave cada item com ArtifactData `set`: `url` do Artifact, `collection` e `doc_id` do item, `data` como está. O `doc_id` é estável para o mesmo lote de lemas; reenviar não duplica. O app aplica na próxima abertura (no máximo 1 vez por minuto). Card que já existe volta `duplicate` e não entra de novo.
+
+O agendamento não volta por essa caixa. Se o servidor estudou mais, o Postgres guarda esse estado; o Artifact só fica sabendo quando o próximo backup, já com a revisão feita no app, for o lado mais estudado. Áudio (hash, texto, voz, `at`) mora no Postgres; o backup do app ainda não o traz.
+
 ## Limpeza
 
 Documentos processados podem ser apagados depois de 30 dias, **exceto** `review.log`, cujo `result.created` guarda os `rid` usados para não aplicar a mesma revisão duas vezes.
