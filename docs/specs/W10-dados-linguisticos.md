@@ -67,11 +67,13 @@ buildVocabTest({...}): teste da tela do medidor (pacote → Claude completa → 
 - [x] Medidor de vocabulário usa o pacote (Claude só completa pseudopalavras/romanização; fallback total)
 - [x] Ciclo de crítica 1 registrado
 - [x] Pacotes dos outros 24 idiomas gerados
-- [ ] PR fatia 1 mergeado e Artifact publicado com `lang/*.json`
-- [ ] Carregamento de `lang/<c>.json` conferido no Artifact publicado
-- [ ] Ciclo de crítica 2 registrado
-- [ ] API avisada às threads W03, W04 e W13
-- [ ] Handoff final atualizado
+- [x] PR fatia 1 mergeado (#41) e Artifact publicado com os 25 `lang/*.json` (versão 27, capacidades da D-37)
+- [x] Carregamento de `lang/<c>.json` conferido no visualizador real do Artifact (fetch 200, 13.825 lemas de de; teste iniciado sem Claude)
+- [x] Ciclo de crítica 2 registrado
+- [x] API avisada às threads W03, W04 e W13
+- [x] Handoff final atualizado
+- [ ] Kaikki (IPA, gênero, plural) no pacote: bloqueado pela rede desta sessão (kaikki.org); próxima fatia
+- [ ] Tatoeba (frases traduzidas) no pacote: bloqueado pela rede desta sessão (tatoeba.org); próxima fatia
 
 ## Ciclos de crítica
 
@@ -88,8 +90,17 @@ Lido o teste gerado de cada idioma (faixas 1, 3 e 5 + pseudopalavras) e comparad
 | ko: wordfreq em morfemas × UD em eojeol (cobertura 22 %) | eojeol explodido em morfemas pelo lema e XPOS do UD; radical V/A exibido com -다 | cobertura 5k: 27 % → 82 % |
 | vi: nomes e inglês minusculizados (hamilton, mobile) | sem lematizador: palavra ASCII tão frequente em inglês quanto em vi → E | amostra da faixa 3 só com sílabas vietnamitas |
 
+### Ciclo 2 (2026-12-03): fatia publicada, criticada contra o uso real e contra D-38/D-35
+| Achado | Correção | Evidência |
+|--|--|--|
+| Dúvida central da D-38: o runtime deixa a página buscar arquivos irmãos? | conferido no visualizador real do Artifact (emulador oficial): `fetch('lang/de.json')` → 200 | relatório: "FETCH 200 lemmas=13825 href=/_f/v1/"; capturas do medidor com a nota de dados e o item "2 de 75" |
+| Sem a capacidade `sample` (fora do claude.ai), o medidor ficava desabilitado | com pacote alfabético o teste é montado só com dados | emulador sem capacidades: botão ativo, teste com 75 itens (60 reais + 15 pseudopalavras) |
+| A nota de licença citava wordfreq/UD/UniMorph para todos (tailandês usa TNC) | crédito gerado das `sources` do próprio pacote | `credit(ix.p)` em Train.tsx; teste `credit` no vitest |
+| D-35 (proibidos): nada de XP ou punição; IA não mostra resposta antes | o medidor não dá pontos; o Claude só gera pseudopalavras/romanização, conferidas contra o pacote | revisão do código de `buildVocabTest` |
+| X_Lex original usa 20 palavras por faixa; o app usa 12 | mantido (decisão anterior, teste de 3 min); registrado como limitação | — |
+
 ## Registro
-- 2026-12-03: spec criada; pipeline, pacotes dos 25 idiomas, runtime e medidor de vocabulário (fatia 1).
+- 2026-12-03: spec criada; pipeline, pacotes dos 25 idiomas, runtime e medidor de vocabulário (fatia 1, PR #41); publicação v27 com `lang/*.json`; ciclo 2 e crédito por pacote (fatia 2).
 
 ## Handoff (D-31)
 **Arquivos.** `scripts/data/{packlib,build_pack,sources,test_packlib}.py`, `scripts/data/README.md`; `src/data/lang/{pack,vocabtest}.ts`, `src/data/lang/pack.test.ts`, `src/data/lang/packs/*.json` (25); `docs/data/{matriz,packs}.md`; aditivos: `src/views/Train.tsx` (medidor), `src/lib/prompts.ts` (`vocabAssistPrompt`), `src/state.tsx` (`VocabTest.src`), FINDINGS.md, DECISIONS.md (D-38), program-state.
@@ -98,7 +109,7 @@ Lido o teste gerado de cada idioma (faixas 1, 3 e 5 + pseudopalavras) e comparad
 **Não feito.** Kaikki (IPA/gênero/plural) e Tatoeba (frases traduzidas, áudio) porque os hosts estão bloqueados nesta sessão; KELLY/CEFR-J (W13); exemplos de tailandês (0 frases do UD-TUD passaram no filtro).
 **5 formas de falhar.** (1) O runtime do Artifact bloquear `fetch('lang/<c>.json')`: o medidor cai no Claude sem erro, mas o pacote fica sem uso. (2) Uma publicação futura com `files: {...}` que omita ou mande `null` para `lang/*` apaga os pacotes. (3) Mudança de tokenização entre wordfreq e `Intl.Segmenter` (ja, zh, ko, th) faz `lemmaOf` errar em palavras compostas. (4) Pseudopalavra que é palavra real rara fora do wordfreq (gíria, termo técnico) pune o aluno injustamente. (5) Licença NC (it, ar, hu, pl) se o app virar produto.
 **3 pontos fracos e mitigação.** (a) vi mede sílabas, não palavras → usar o teste do Claude ou um segmentador de palavras vietnamitas no pipeline (pyvi). (b) Faixas de frequência ≠ nível CEFR → W13 calibra com KELLY/UniversalCEFR, a UI não afirma nível. (c) Frases exemplo vêm de notícia/web (UD), não de fala → trocar por Tatoeba/legendas quando houver rede.
-**Próximo passo exato.** Mergear a fatia 1, publicar com os 25 `lang/*.json` e abrir o medidor em alemão no Artifact para confirmar que a nota "Faixas de frequência reais…" aparece (pacote carregado).
+**Próximo passo exato.** Numa sessão com acesso a kaikki.org e downloads.tatoeba.org (ou com os arquivos baixados pelo Caio), acrescentar ao `build_pack.py` a leitura do JSONL do Kaikki (IPA, gênero, plural dos 20 mil lemas) e das frases do Tatoeba com tradução PT/EN; regerar e publicar com `files`.
 
 ## Pendências
 - Kaikki e Tatoeba no pipeline (aceitar arquivo local se o host seguir bloqueado).
