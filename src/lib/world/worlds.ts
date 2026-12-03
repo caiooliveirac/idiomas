@@ -188,6 +188,7 @@ export const DE_WORLD: World = {
     { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
     { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
     { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: DRESS('#b45309', '#c99366', '#1f1410'), line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
+<<<<<<< HEAD
   ],
   decor: [
     // casas de fundo fechando a praça (fotos de Troyes, CC-BY Lost_Gecko); fora do mapa, sem colisão
@@ -216,6 +217,8 @@ export const DE_WORLD: World = {
     { id: 'potted_plant_01', x: -19.4, z: 11.2, r: 0.3 }, { id: 'potted_plant_01', x: -12.6, z: 11.2, r: 0.3 },
     { id: 'modular_street_seating', x: -3.6, z: 11.4, r: 0 },
     { id: 'planter_box_01', x: 6, z: 11.6, r: 0.4 }, { id: 'planter_box_01', x: 13, z: 11.6, r: 0.4 },
+=======
+>>>>>>> 8e59176cafc5df5c29865362b77c364a0f5bfc32
   ],
   spawn: { x: 0, z: 7.5 },
   roleName: DE_NAME,

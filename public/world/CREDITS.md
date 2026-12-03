@@ -14,6 +14,7 @@ A lista com tamanho e sha256 de cada arquivo está em `src/lib/world/kit.json` e
 | fountain | Kenney | `models/pavement-fountain.glb` de https://github.com/KenneyNL/Starter-Kit-City-Builder (commit 4535092); o README diz "3D Models (CC0 licensed)" | CC0 1.0 |
 
 Casas em enxaimel (o desenho), placas, coluna de cartazes, piso de paralelepípedo e o resto do cenário alemão são geometria e texturas desenhadas pelo código (`src/views/world3d/`), sem arquivo externo.
+<<<<<<< HEAD
 
 ## Pacote HD do site (`/world/hd/`, servido de `IDIOMAS_WORLD_DIR`; não vai no Artifact)
 
@@ -34,3 +35,5 @@ Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licen
 - "Troyes Shop 6 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/e02bb836aa7d4bc5be71ecd1392a0d10 (CC BY 4.0)
 - "Troyes Shop 8 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/cf3825e1799e4b22af58f4938879d588 (CC BY 4.0)
 - "Obelisk Fountain [Nivelles, Belgium]" por Lost_Gecko, https://sketchfab.com/3d-models/865c11f09ecf4607829227a16304409b (CC BY 4.0)
+=======
+>>>>>>> 8e59176cafc5df5c29865362b77c364a0f5bfc32
