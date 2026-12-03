@@ -198,6 +198,25 @@ Return ONLY JSON {"clauses":[{"t":"clause text exactly as in the sentence","type
 Clauses in sentence order; the clause texts together should cover the sentence.`
 }
 
+// ---- W04 · Mineração 2.0 ----
+/** O Claude avalia palavras novas de uma mídia real: só interpreta (frequência, relevância, glosa); o código escolhe (D-02). */
+export function rateWordsPrompt(lang: string, level: Level, words: { w: string; s: string }[], topic = '') {
+  const L = byCode(lang)
+  return `You help ${LEARNER} decide which unknown ${L.pt} (${lang}) words from a real ${topic ? topic + ' ' : ''}video/podcast are worth learning first. Level in this language: ${level}.
+For each word (given with one sentence where it occurs) return ONLY JSON {"items":[{"w":"word exactly as given","lemma":"dictionary form"${nonLatin(L) ? ',"translit":"romanization"' : ''},"f":1-5,"rel":0-2,"skip":true|false,"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese translation in this context"}]}.
+f = general frequency in the language: 5 among the ~1000 most common words, 4 top ~3000, 3 top ~8000, 2 less common, 1 rare or niche.
+rel = relevance for this learner: 2 central to technology/AI programming or medicine, 1 useful in everyday life, 0 neither.
+skip = true for proper names, interjections, filler, transcription errors and foreign words that are not ${L.pt}.
+${words.map(i => `- ${i.w} | ${i.s}`).join('\n')}`
+}
+
+/** Frase minerada rica: lema, glosa e tradução da palavra e da frase inteira. */
+export function minePrompt(lang: string, level: Level, items: { w: string; s: string }[]) {
+  const L = byCode(lang)
+  return `For each ${L.pt} (${lang}) word in its sentence from a real video/podcast, return ONLY JSON {"items":[{"w":"word exactly as given","lemma":"dictionary form (nouns with article/gender where relevant)"${nonLatin(L) ? ',"translit":"romanization of the word"' : ''},"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese translation of the word in this context","tr":"natural Portuguese translation of the whole sentence"}]}.
+${items.map(i => `- ${i.w} | ${i.s}`).join('\n')}`
+}
+
 /** Sentence Explosion (W03): tudo o que a frase tem, de uma vez, em JSON validado por lib/lexicon/explode.ts. */
 export function explodePrompt(lang: string, level: Level, sentence: string, context = '') {
   const L = byCode(lang)

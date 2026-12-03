@@ -15,6 +15,7 @@ export interface LangProfile {
   analysis: null | { date: string; summary: string; focus: string[]; risk: string; levelEstimate: string }
   vocabTests?: VocabTest[]
   interf?: Record<string, number>   // erros de interferência por idioma de origem (pt, es, de…)
+  mineCap?: number                  // W04: limite diário de frases mineradas no Estúdio (padrão 15)
   inputGoal?: number                // meta diária de input compreensível (min)
   inputBase?: number                // horas de input antes do app (estimativa do próprio aluno)
   goal?: 'escuta' | 'leitura' | 'fala' | 'prova'   // objetivo do idioma, usado pelo diretor do dia (W09)
@@ -34,7 +35,9 @@ export interface Reading {
 }
 export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; lx?: LexMap; cur: Reading | null; marked: Set<string>; ep?: Episode | null; studio?: StudioSess | null; loaded: boolean }
 /** Sessão do Estúdio: legenda ou transcrição de mídia real (ou ditado ao vivo) estudada frase a frase. */
-export interface StudioSess { id: string; title: string; kind: 'timed' | 'stamped' | 'text' | 'live'; cues: Cue[]; marked: string[]; mined: number[]; pos: number; sec: number; created: number; media?: string; xray?: any }
+export interface StudioSess { id: string; title: string; kind: 'timed' | 'stamped' | 'text' | 'live'; cues: Cue[]; marked: string[]; mined: number[]; pos: number; sec: number; created: number; media?: string; xray?: any
+  /** W04: tema, link/licença da fonte, avaliações de palavras pelo Claude e pré-ensino já visto */
+  topic?: string; url?: string; lic?: string; rate?: Record<string, import('./lib/mining/types').WordRating>; pre?: boolean }
 export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
 export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] } }
 
@@ -121,7 +124,7 @@ export const saveProf = (code = app.global.current) => db.put(lp(code), L(code).
 export function day(code = app.global.current) { const d = L(code); const k = today(); return d.days[k] || (d.days[k] = emptyDay(k)) }
 export const saveDay = (code = app.global.current) => db.put(lp(code, 'days/' + day(code).id), day(code), 1500)
 export const saveCard = (c: Card, code = app.global.current) => db.put(lp(code, 'cards/' + c.id), c)
-export const delCard = (id: string, code = app.global.current) => { logEvent({ kind: 'card_delete', modality: 'recall', result: 'done', item: id, src: 'cards' }, code); L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
+export const delCard = (id: string, code = app.global.current) => { const clip = L(code).cards.find(c => c.id === id)?.ctx?.clip; if (clip && !L(code).cards.some(c => c.id !== id && c.ctx?.clip === clip)) db.del(lp(code, 'clips/' + clip)); logEvent({ kind: 'card_delete', modality: 'recall', result: 'done', item: id, src: 'cards' }, code); L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
 export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
 /** Léxico com estados (W03): `meta/lexicon` continua igual; `meta/lexstate` guarda status manual, lema, glosa e registro. */
@@ -136,6 +139,7 @@ export function addCards(raw: Partial<Card>[], domain: string, source: string, c
   raw.forEach((x, i) => {
     if (!x.lemma || have.has(norm(x.lemma))) return
     const c: Card = { id: 'c' + now.toString(36) + i, word: x.word || norm(String(x.lemma)).slice(0, 40), lemma: x.lemma, front: x.front || `**${x.lemma}**`, de: x.de || '', pt: x.pt || '', why: x.why, translit: x.translit, domain, source, created: now + i, state: 'new' }
+    if (x.ctx) c.ctx = x.ctx
     d.cards.push(c); saveCard(c, code); have.add(norm(c.lemma)); n++
     logEvent({ kind: 'card_add', modality: 'recall', result: 'done', item: c.id, src: source.slice(0, 60), meta: { domain, lemma: String(c.lemma).slice(0, 80) } }, code)
   })
