@@ -69,7 +69,21 @@ describe('estatística', () => {
     const R = r.arms.find(a => a.arm === 'retrieval')!, S = r.arms.find(a => a.arm === 'restudy')!
     expect(R.byDelay[1]).toMatchObject({ k: 10, n: 10, p: 1 }); expect(S.byDelay[1].p).toBe(0)
     expect(R.perMin).toBeCloseTo(1); expect(S.perMin).toBe(0)
-    expect(r.compare[0].p).toBeLessThan(0.001); expect(r.verdict).toContain('Recuperação')
+    expect(r.compare[0].p).toBeLessThan(0.001); expect(r.verdict).toContain('Recuperação'); expect(r.verdict).toContain('7 dias')
     expect(reportMd(e, 'Árabe')).toContain('| Recuperação | 10 | 10.0 |')
+  })
+})
+
+describe('desfecho principal pré-registrado', () => {
+  const mk = () => { const e = createExperiment({ lang: 'de', title: 't', arms: ['retrieval', 'restudy'], items: words(20), seed: 9, now: 0 }); e.studiedAt = 0; e.items.forEach(it => { it.done = true; it.studyMs = 30000 }); return e }
+  it('só o teste de 1 dia: aguarda o de 7', () => {
+    const e = mk(); e.items.forEach(it => recordTest(e, it.id, 1, '', 1, DAY, it.arm === 'retrieval'))
+    expect(results(e).verdict).toContain('Aguardando o desfecho principal (teste de 7 dias)')
+  })
+  it('com 30 dias diferente, o veredito continua no de 7', () => {
+    const e = mk()
+    e.items.forEach(it => { recordTest(e, it.id, 7, '', 1, 7 * DAY, true); recordTest(e, it.id, 30, '', 1, 30 * DAY, it.arm === 'retrieval') })
+    const v = results(e).verdict
+    expect(v).toContain('Sem diferença clara no desfecho principal (7 dias')
   })
 })
