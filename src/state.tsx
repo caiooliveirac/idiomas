@@ -14,11 +14,15 @@ export interface LangProfile {
 }
 export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
 export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }
-export interface TextRec { id: string; date: string; title: string; theme: string; folge?: number | null; words: number; unknown: string[]; coverage: number }
+export interface TextRec { id: string; date: string; title: string; theme: string; folge?: number | null; words: number; unknown: string[]; coverage: number; url?: string; source?: string }
 export interface ListenRec { id: string; date: string; title: string; kind: 'gerado' | 'externo'; minutes: number; score?: number | null }
 export interface Reading {
   id: string; theme: string; title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]
   glossary: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; questions: string[]; summary?: string; folge?: number | null; answer?: string; started: number
+  /** Texto real: fonte citada; alt guarda a outra versão (original ou adaptada) para alternar. */
+  source?: { name: string; url?: string; license?: string; author?: string }; libId?: string; cefr?: string; adapted?: boolean
+  alt?: { title: string; paragraphs: string[]; paragraphs_pt?: string[]; paragraphs_translit?: string[]; glossary: Reading['glossary']; questions: string[] }
+  analysis?: any; xray?: any
 }
 export interface LangData { prof: LangProfile; cards: Card[]; days: Record<string, Day>; texts: TextRec[]; listen: ListenRec[]; lex: Set<string>; cur: Reading | null; marked: Set<string>; ep?: Episode | null; loaded: boolean }
 export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
