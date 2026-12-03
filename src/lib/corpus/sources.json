@@ -3,7 +3,7 @@
   "sources": [
     { "id": "tatoeba", "name": "Tatoeba", "url": "https://tatoeba.org/", "item": "https://tatoeba.org/sentences/show/{item}",
       "license": "CC BY 2.0 FR", "redistribute": true, "role": "study", "status": "ativo", "priority": "P0",
-      "terms": "Texto CC BY 2.0 FR (algumas frases CC0). Áudio: licença por autor; vazia = sem uso fora do site (D-77)." },
+      "terms": "Texto CC BY 2.0 FR (algumas frases CC0). Áudio: licença por autor; vazia = sem uso fora do site (D-77). Na ficha, D-81 toca o link do Tatoeba sem copiar o mp3." },
     { "id": "fleurs", "name": "FLEURS (Google)", "url": "https://huggingface.co/datasets/google/fleurs", "item": "https://huggingface.co/datasets/google/fleurs",
       "license": "CC BY 4.0", "redistribute": true, "role": "both", "status": "ativo", "priority": "P1",
       "terms": "CC BY 4.0. As mesmas ~2.009 frases do FLORES lidas em 102 idiomas. train/dev = estudo; test = avaliação." },

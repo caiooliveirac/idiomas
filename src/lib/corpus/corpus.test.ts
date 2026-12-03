@@ -28,6 +28,7 @@ describe('Corpus Engine no cliente', () => {
   it('voz ao vivo só toca host permitido', async () => {
     expect(liveUrlOk('https://apifree.forvo.com/audio/a.mp3')).toBe(true)
     expect(liveUrlOk('https://upload.wikimedia.org/wikipedia/commons/a/a.ogg')).toBe(true)
+    expect(liveUrlOk('https://tatoeba.org/en/audio/download/230641')).toBe(true)
     expect(liveUrlOk('https://evil.example/a.mp3')).toBe(false)
     expect(liveUrlOk('http://apifree.forvo.com/a.mp3')).toBe(false)
     const j = await liveVoices('de', 'Hund', async () => ({ items: [

@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
-import { allowSpeak, fileTitles, forvoKey, forvoRequest, licenseOk, parseForvo, parseSpeak, parseWikimedia, resetSpeakLimit, safeAudioUrl, speakLookup } from './speak.mjs'
+import { allowSpeak, fileTitles, forvoKey, forvoRequest, licenseOk, parseForvo, parseSpeak, parseTatoeba, parseWikimedia, resetSpeakLimit, safeAudioUrl, speakLookup } from './speak.mjs'
 
 const KEY = 'abc12345xyz'
 const wiki = {
@@ -48,6 +48,21 @@ describe('voz ao vivo', () => {
     expect(items[0].page).toBe('https://commons.wikimedia.org/wiki/File:De-Hund.ogg')
     expect(fileTitles('de', 'Hund')).toContain('File:De-Hund.ogg')
     expect(fileTitles('en', 'dog').some(t => t.startsWith('File:En-us-'))).toBe(true)
+  })
+  it('Tatoeba: licença vazia fica de fora e o link é o download público', () => {
+    const items = parseTatoeba({ data: [
+      { id: 1, text: 'Der Hund knurrte.', audios: [{ id: 230641, author: 'gretelen', license: 'CC BY-NC 4.0' }, { id: 9, author: 'x', license: '' }] },
+      { id: 2, text: 'Sem licença.', audios: [{ id: 3, author: 'y', license: '' }] },
+      { id: 3, text: 'Outra.', audios: [{ id: 4, author: 'z', license: 'Licensing issue' }] },
+      { id: 4, text: 'Mais aberta.', audios: [{ id: 8, author: 'a', license: 'CC BY-NC 4.0' }, { id: 7, author: 'b', license: 'CC BY 4.0' }] },
+    ] })
+    expect(items.map(i => i.url)).toEqual([
+      'https://tatoeba.org/en/audio/download/230641',
+      'https://tatoeba.org/en/audio/download/7',
+    ])
+    expect(items[0].lic).toBe('CC BY-NC 4.0')
+    expect(items[0].page).toBe('https://tatoeba.org/sentences/show/1')
+    expect(items[1].user).toContain('b')
   })
   it('consulta os dois e omite a chave da resposta', async () => {
     const fetchImpl = async (url: string) => {

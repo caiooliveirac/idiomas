@@ -1,12 +1,24 @@
-// Voz ao vivo (D-80): GET /api/speak?lang=de&w=Hund
+// Voz ao vivo (D-80, D-81): GET /api/speak?lang=de&w=Hund
 // O servidor pergunta aos provedores e devolve o link. Não grava o áudio.
 // Forvo: o link vale cerca de 2 h e a chave fica só no .env (FORVO_KEY). Cache do mp3 é proibido pelo termo deles.
 // Wikimedia: arquivo do Commons (Wiktionary e Lingua Libre), servido por eles, com a licença do próprio arquivo.
+// Tatoeba: frase curta com gravação. Licença vazia fica de fora. O mp3 continua no Tatoeba.
 import { LANGS, PREFIX, ISO3 } from './speakLang.mjs'
 
 const WORD = /^[\p{L}\p{M}][\p{L}\p{M}\p{N}'’ .-]{0,39}$/u
 const FORVO_AUDIO = new Set(['apifree.forvo.com', 'apicommercial.forvo.com', 'audio.forvo.com'])
 const WIKI_AUDIO = new Set(['upload.wikimedia.org'])
+const TATOEBA_AUDIO = new Set(['tatoeba.org', 'www.tatoeba.org'])
+// Mesma ordem da D-77: licença mais aberta primeiro. Vazio e "Licensing issue" não entram.
+const TATOEBA_LIC = {
+  'CC0': 0,
+  'CC BY 4.0': 1, 'CC BY 3.0': 2,
+  'CC BY-SA 4.0': 3, 'CC BY-SA 3.0': 4,
+  'CC BY-NC 4.0': 5, 'CC BY-NC 3.0': 6,
+  'CC BY-NC-SA 4.0': 7, 'CC BY-NC-SA 3.0': 8,
+  'CC BY-ND 4.0': 9, 'CC BY-ND 3.0': 10,
+  'CC BY-NC-ND 4.0': 11, 'CC BY-NC-ND 3.0': 12,
+}
 const UA = 'idiomas-speak/1.0 (+https://idiomas.mnrs.com.br)'
 
 const hits = []
@@ -52,6 +64,31 @@ export function forvoRequest(key, host, lang, word) {
 }
 
 const clip = (provider, url, user, lic, page) => ({ provider, url, user: String(user || '').replace(/\s+/g, ' ').trim().slice(0, 80), lic: String(lic || '').slice(0, 80), page })
+
+export function tatoebaRequest(iso, word) {
+  const p = new URLSearchParams({ lang: iso, q: `=${word}`, has_audio: 'yes', include: 'audios', sort: 'words', limit: '8' })
+  return `https://api.tatoeba.org/v1/sentences?${p}`
+}
+
+/** Frases com gravação reutilizável. A URL é a do download público, não a do CSV antigo. */
+export function parseTatoeba(body) {
+  const rows = Array.isArray(body?.data) ? body.data : []
+  const out = []
+  for (const s of rows) {
+    if (!s || !Number.isInteger(s.id) || typeof s.text !== 'string') continue
+    const audios = (Array.isArray(s.audios) ? s.audios : [])
+      .filter(a => a && TATOEBA_LIC[a.license] !== undefined && Number.isInteger(a.id))
+    if (!audios.length) continue
+    audios.sort((a, b) => TATOEBA_LIC[a.license] - TATOEBA_LIC[b.license] || a.id - b.id)
+    const a = audios[0]
+    const url = `https://tatoeba.org/en/audio/download/${a.id}`
+    if (!safeAudioUrl(url, TATOEBA_AUDIO)) continue
+    const text = s.text.replace(/\s+/g, ' ').trim().slice(0, 42)
+    out.push(clip('tatoeba', url, `${a.author || 'anônimo'} · ${text}`, a.license, `https://tatoeba.org/sentences/show/${s.id}`))
+    if (out.length >= 3) break
+  }
+  return out
+}
 
 export function parseForvo(body, word, lang) {
   const items = Array.isArray(body?.items) ? body.items : []
@@ -155,13 +192,26 @@ async function lookupWiki(q, fetchImpl, signal) {
   }
 }
 
+async function lookupTatoeba(q, fetchImpl, signal) {
+  const iso = ISO3[q.lang]
+  if (!iso) return { status: { id: 'tatoeba', ok: false, detail: 'sem gravação' }, items: [] }
+  try {
+    const body = await getJson(fetchImpl, tatoebaRequest(iso, q.word), signal)
+    const items = parseTatoeba(body)
+    return { status: { id: 'tatoeba', ok: items.length > 0, detail: items.length ? '' : 'sem gravação' }, items }
+  } catch {
+    return { status: { id: 'tatoeba', ok: false, detail: 'fora do ar' }, items: [] }
+  }
+}
+
 /** Consulta os provedores. A resposta não contém a chave nem o URL que a carrega. */
 export async function speakLookup(q, env, fetchImpl, signal) {
-  const [a, b] = await Promise.all([
+  const [a, b, c] = await Promise.all([
     lookupForvo(q, env, fetchImpl, signal),
     lookupWiki(q, fetchImpl, signal),
+    lookupTatoeba(q, fetchImpl, signal),
   ])
-  return { word: q.word, lang: q.lang, providers: [a.status, b.status], items: [...a.items, ...b.items] }
+  return { word: q.word, lang: q.lang, providers: [a.status, b.status, c.status], items: [...a.items, ...b.items, ...c.items] }
 }
 
 export async function speakRoute(req, res, url, json, env = process.env, fetchImpl = globalThis.fetch) {
