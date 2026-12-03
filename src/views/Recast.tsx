@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { app, L, saveProf, day, saveDay, addCards, bump } from '../state'
+import { app, L, saveProf, day, saveDay, addCards, bump, focusLangs } from '../state'
+import { langName } from '../lib/polyglot'
 import { ERROR_CATS, recastPrompt } from '../lib/prompts'
 import { wordDiff, today } from '../lib/text'
 import { useAsk, Mic } from '../ui'
 import { TapText, Say } from './WordSheet'
 
-interface RecastRes { recast: string; natural?: string; errors?: { orig: string; fix: string; cat: string; hint: string }[]; praise?: string; comment?: string; chunks?: { t: string; pt: string }[]; cefr?: string }
+interface RecastRes { recast: string; natural?: string; errors?: { orig: string; fix: string; cat: string; hint: string; src?: string }[]; praise?: string; comment?: string; chunks?: { t: string; pt: string }[]; cefr?: string }
 
 /** Caixa de produção com recast: texto ou fala, correção mínima, versão nativa, erros categorizados que alimentam as lacunas. */
 export default function RecastBox({ ctx, speech, initial = '', onChange, placeholder }: { ctx: string; speech?: boolean; initial?: string; onChange?: (t: string) => void; placeholder?: string }) {
@@ -20,12 +21,14 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
 
   async function go() {
     if (words < 4) { ask.setMsg('Escreva ou fale pelo menos uma ou duas frases.'); return }
-    const j = await ask.run<RecastRes>(recastPrompt(code, d.prof.level, ctx, txt, !!speech))
+    const j = await ask.run<RecastRes>(recastPrompt(code, d.prof.level, ctx, txt, !!speech, focusLangs().filter(l => l.code !== code).map(l => l.pt)))
     if (!j) return
     const p = d.prof
     ;(j.errors || []).forEach(e => {
       const c = ERROR_CATS.includes(e.cat) ? e.cat : 'Outro'
       p.gaps[c] = (p.gaps[c] || 0) + 1
+      const src = String(e.src || '').toLowerCase().slice(0, 3)
+      if (c === 'Interferência de outra língua' && src && src !== code) { p.interf = p.interf || {}; p.interf[src] = (p.interf[src] || 0) + 1 }
       p.gapEx.unshift({ cat: c, orig: e.orig, fix: e.fix, date: today() })
     })
     p.gapEx = p.gapEx.slice(0, 50); saveProf()
@@ -66,7 +69,7 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
               {res.errors!.map((e, i) => (
                 <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-2.5 border-b border-line">
                   <div className="font-read"><s className="text-red">{e.orig}</s> → <b className="text-ok">{e.fix}</b> <Say text={e.fix} className="text-sm text-muted" /><div className="text-sm text-muted font-sans">{e.hint}</div></div>
-                  <span className="tag self-start">{e.cat}</span>
+                  <span className="tag self-start">{e.cat}{e.src && e.cat.startsWith('Interfer') ? ` · ${langName(e.src)}` : ''}</span>
                 </div>))}</>
           ) : <p className="font-bold mt-3">Sem erros.</p>}
           {(res.chunks || []).length > 0 && <><h3 className="font-bold mt-4">Blocos para adotar</h3><div className="flex flex-wrap gap-1.5 mt-1">{res.chunks!.map((c, i) => <span key={i} className="chip"><TapText as="span" text={c.t} /> · <span className="text-muted">{c.pt}</span> <Say text={c.t} className="text-muted" /></span>)}</div></>}

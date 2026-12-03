@@ -1,4 +1,5 @@
 import { byCode, isBeginner, nonLatin, type Level } from './languages'
+import { bridges, knownLine } from './polyglot'
 
 export const LEARNER = 'a Brazilian physician (native Portuguese, German B2, good English) who builds digital-health startups and programs with AI'
 
@@ -10,7 +11,7 @@ export const THEMES: Record<string, { pt: string; d: string }> = {
   prova: { pt: 'Temas de prova', d: 'typical proficiency-exam topics (work, environment, media, health, education, housing, society) written like a magazine article with clear arguments' },
 }
 
-export const ERROR_CATS = ['Caso/Declinação', 'Gênero/Artigo', 'Concordância', 'Ordem das palavras', 'Conjugação', 'Tempo/Aspecto', 'Preposição/Partícula', 'Conectivo', 'Escolha de palavra', 'Colocação', 'Ortografia/Escrita', 'Registro', 'Outro']
+export const ERROR_CATS = ['Caso/Declinação', 'Gênero/Artigo', 'Concordância', 'Ordem das palavras', 'Conjugação', 'Tempo/Aspecto', 'Preposição/Partícula', 'Conectivo', 'Escolha de palavra', 'Colocação', 'Ortografia/Escrita', 'Registro', 'Interferência de outra língua', 'Outro']
 
 const glossLang = (lv: Level) => (isBeginner(lv) ? 'Portuguese' : 'very simple target-language words')
 
@@ -26,6 +27,7 @@ ${beg ? 'Beginner rules: only the most frequent ~500 words plus cognates of Port
 Difficulty calibration: ${o.coverage}
 Recycle naturally (do not highlight) words the learner is currently learning: ${o.recycle.join(', ') || '(none yet)'}.
 ${o.gaps.length ? `Use often and naturally (input flood, no explanation) the structures behind the learner's most frequent error types: ${o.gaps.join(', ')}.` : ''}
+${knownLine(o.lang)} ${beg ? 'Cumulative enhancement: when two words fit equally, prefer the one transparent from these languages (true cognates, internationalisms) so coverage stays high.' : ''} In the glossary, if a word is a false friend of a similar-looking word in one of these languages, start its gloss with "⚠ falso amigo:".
 Prefer vocabulary that is frequent in the ${L.exam} exams and in real use for this theme. Natural, modern language.
 Return ONLY JSON: {"title":string,"paragraphs":[string]${beg ? ',"paragraphs_pt":["Portuguese translation of each paragraph"]' : ''}${nonLatin(L) ? ',"paragraphs_translit":["romanization of each paragraph (pinyin with tones / romaji / standard transliteration)"]' : ''},"glossary":[{"w":"exact word as written in the text","lemma":"dictionary form (nouns with article/gender and plural where relevant)"${nonLatin(L) ? ',"translit":"romanization"' : ''},"gloss":"short explanation in ${glossLang(o.level)}","pt":"Portuguese translation"}],"questions":["3 open questions in the target language${beg ? ' (very simple)' : ''} that need inference or personal medical/travel/tech experience"]${o.theme === 'serie' ? ',"summary":"the whole story so far including this episode, max 6 sentences, in Portuguese"' : ''}}
 Glossary: 15-30 entries for the words most likely unknown at this level.`
@@ -50,13 +52,14 @@ export function taskPrompt(lang: string, level: Level, kind: string) {
 Return ONLY JSON {"title":string,"task":"task text in the target language${isBeginner(level) ? ' (very simple) followed by a Portuguese translation in parentheses' : ''}","points":["0-4 content points"],"size":"e.g. 80 words / 1 minute","phrases":[{"t":"useful phrase in the target language","pt":"Portuguese"}]}`
 }
 
-export function recastPrompt(lang: string, level: Level, ctx: string, text: string, speech: boolean) {
+export function recastPrompt(lang: string, level: Level, ctx: string, text: string, speech: boolean, others: string[] = []) {
   const L = byCode(lang)
   return `You are a ${L.pt} (${lang}) teacher giving recast feedback to ${LEARNER}, level ${level}. Context/task: ${ctx}
+${knownLine(lang)}${others.length ? ` Also currently studying: ${others.join(', ')}.` : ''} Multilingual learners often import words, spellings or structures from a nearby language (cross-linguistic influence). When an error comes from another language (e.g. a Spanish word inside Italian, German word order inside Dutch, a Portuguese false friend), use category "Interferência de outra língua" and set "src" to that language's ISO code (pt, es, de, en…).
 ${speech ? 'The text was dictated (speech-to-text): ignore punctuation/capitalization problems, focus on grammar and word choice.' : ''}
 Learner text:
 """${text.slice(0, 6000)}"""
-Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","hint":"very short explanation in Portuguese"}],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
+Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","src":"ISO code of the source language if the error is interference, else empty","hint":"very short explanation in Portuguese"}],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
 Max 4 chunks. List every real error, not style preferences.`
 }
 
@@ -77,7 +80,7 @@ vocab: 8-15 items, ONLY words this learner at ${level} probably does not know ye
 
 export function analysisPrompt(lang: string, level: Level, data: unknown) {
   const L = byCode(lang)
-  return `You are an evidence-based language-acquisition coach. Analyse this learner's ${L.pt} data (${LEARNER}, level ${level}, goal: at least B1 and understanding videos/podcasts about medicine and tech without subtitles). Method: comprehensible input at ~98% coverage, narrow input, FSRS spaced repetition, output with recast, daily listening. Be concrete and honest; cite the numbers.
+  return `You are an evidence-based language-acquisition coach. Analyse this learner's ${L.pt} data (${LEARNER}, level ${level}, goal: at least B1 and understanding videos/podcasts about medicine and tech without subtitles). Method: comprehensible input at ~98% coverage, narrow input, FSRS spaced repetition, output with recast, daily listening. The learner is a multilingual building a 25-language portfolio: also comment on cross-linguistic interference (the "interferencia" field, errors by source language) and on transfer from the languages they already know. ${knownLine(lang)} Be concrete and honest; cite the numbers.
 Return ONLY JSON {"summary":"3-4 sentences in Portuguese","focus":["3-4 concrete priorities for next week, Portuguese"],"risk":"one risk or imbalance to watch, Portuguese (or empty)","levelEstimate":"CEFR estimate with one-line justification"}
 DATA:
 ${JSON.stringify(data)}`
@@ -90,7 +93,7 @@ export function wordXrayPrompt(lang: string, level: Level, word: string, sentenc
   return `You are a linguist helping ${LEARNER} (level ${level} in ${L.pt}, code ${lang}) understand one word exactly as used in a sentence. Be precise and practical; explanations in Portuguese.
 Word: "${word}"
 Sentence: "${sentence}"
-Return ONLY JSON {"lemma":"dictionary form (nouns with article/gender and plural)"${nonLatin(L) ? ',"translit":"romanization"' : ''},"ipa":"IPA of the word form","pos":"part of speech in Portuguese","morph":"morphology of THIS form in Portuguese, e.g. 'dativo, singular, feminino' or '3ª pessoa singular, Präteritum, verbo forte'","role":"syntactic function of the word in this sentence, in Portuguese","meaning":"meaning in this context, Portuguese","government":"valency/government pattern if verb, adjective or noun (e.g. 'warten auf + Akk'), else empty","collocations":[{"t":"frequent collocation","pt":"Portuguese"}],"frequency":"one of: top 1.000 | top 3.000 | top 5.000 | top 10.000 | rara","register":"neutral/coloquial/formal/técnico + short note","parts":"morphological breakdown for compounds/derivations (e.g. 'Gesundheit + s + Anwendung'), else empty","cognates":[{"lang":"português|alemão|inglês|espanhol","w":"related word","note":"true cognate or false friend"}],"family":["2-5 words of the same family"],"examples":[{"t":"short authentic-style example sentence","pt":"Portuguese"}],"tip":"one practical usage tip or common Brazilian learner mistake, Portuguese"}
+Return ONLY JSON {"lemma":"dictionary form (nouns with article/gender and plural)"${nonLatin(L) ? ',"translit":"romanization"' : ''},"ipa":"IPA of the word form","pos":"part of speech in Portuguese","morph":"morphology of THIS form in Portuguese, e.g. 'dativo, singular, feminino' or '3ª pessoa singular, Präteritum, verbo forte'","role":"syntactic function of the word in this sentence, in Portuguese","meaning":"meaning in this context, Portuguese","government":"valency/government pattern if verb, adjective or noun (e.g. 'warten auf + Akk'), else empty","collocations":[{"t":"frequent collocation","pt":"Portuguese"}],"frequency":"one of: top 1.000 | top 3.000 | top 5.000 | top 10.000 | rara","register":"neutral/coloquial/formal/técnico + short note","parts":"morphological breakdown for compounds/derivations (e.g. 'Gesundheit + s + Anwendung'), else empty","cognates":[{"lang":"${bridges(lang).map(b => b.pt.toLowerCase()).join('|')}","w":"related word in that language","note":"true cognate, partial cognate or false friend (and the trap, if any)"}],"family":["2-5 words of the same family"],"examples":[{"t":"short authentic-style example sentence","pt":"Portuguese"}],"tip":"one practical usage tip or common Brazilian learner mistake, Portuguese"}
 Max 4 collocations, 3 cognates, 2 examples. Only real, verifiable facts; leave a field empty if unsure.`
 }
 
@@ -133,4 +136,20 @@ ${history.map(h => (h.who === 'eu' ? 'LEARNER: ' : 'YOU: ') + h.t).join('\n')}
 `}
 Return ONLY JSON {${first ? '"scenario":{"title":"short title in Portuguese","you":"who the learner is, Portuguese","partner":"who you are, Portuguese","goal":"what the learner must achieve, Portuguese"},' : ''}"reply":"your next turn in ${L.pt}"${beg ? ',"reply_pt":"Portuguese translation"' : ''},"recast":"${first ? '' : "the learner's LAST turn minimally corrected, or empty string if it was correct"}","note":"${first ? '' : 'if recast is not empty: a 3-8 word Portuguese hint on what was wrong'}","hint":"one short suggestion in Portuguese of what the learner could say next","done":false}
 Set done true only when the learner has achieved the goal and the conversation has naturally ended.`
+}
+
+/** Pontes de intercompreensão (EuroCom, "sete peneiras": Klein e Stegmann, 2000; Meißner) + transferência seletiva em L3 (Rothman; Westergaard et al.).
+ *  Ensina a ler o idioma-alvo a partir de um idioma que o aprendiz já domina: correspondências regulares, léxico pan-europeu,
+ *  falsos amigos, o que NÃO transfere, e um treino de discriminação intercalado entre as duas línguas (Brunmair e Richter, 2019). */
+export function bridgePrompt(lang: string, level: Level, src: { code: string; name: string; level: string }) {
+  const L = byCode(lang), beg = isBeginner(level)
+  const srcName = src.code === 'pt' ? 'Portuguese' : src.name
+  return `You are a specialist in intercomprehension didactics (EuroCom "seven sieves", Klein & Stegmann) and third-language acquisition. Teach ${LEARNER} to exploit ${srcName} (their level: ${src.level}) to learn ${L.pt} (${lang}, their level: ${level}). Explanations in Portuguese; examples in both languages${nonLatin(L) ? ' (add romanization for every target-language item)' : ''}.
+Cover, with real, verifiable linguistic facts only:
+1. "correspondences": 6-10 REGULAR sound/spelling correspondences between ${srcName} and ${L.pt} that let the learner recognise words (e.g. pt "pl-" ↔ it "pi-": plano/piano). If the languages are not related, use instead shared loanwords/internationalisms and borrowing layers (e.g. Sino-Japanese/Sino-Korean, Arabic loans, Latin/Greek medical roots) that ARE regular.
+2. "falseFriends": 8-12 frequent false or partial friends that look alike but differ in meaning, with the trap explained${beg ? '' : '; include medical and tech ones'}.
+3. "grammar": 4-6 points where transferring from ${srcName} works (positive transfer) and 3-5 where it FAILS (negative transfer), each marked.
+4. "text": one ${beg ? '60-90' : '120-160'} word authentic-style paragraph in ${L.pt} about medicine or tech, written so that many words are guessable from ${srcName}, plus the list of guessable words.
+5. "quiz": 8 discrimination items mixing the two languages (interleaved), each a Portuguese meaning and two forms: the correct ${L.pt} form and the tempting ${srcName} form (or a hybrid a learner would produce). The learner must pick the ${L.pt} one.
+Return ONLY JSON {"intro":"2-3 sentences in Portuguese on how close the languages are and how much transfers","correspondences":[{"rule":"short rule, e.g. pt -ção ↔ es -ción","examples":[{"src":"${srcName} word","tgt":"${L.pt} word"${nonLatin(L) ? ',"translit":"romanization"' : ''},"pt":"meaning"}]}],"falseFriends":[{"tgt":"${L.pt} word"${nonLatin(L) ? ',"translit":"romanization"' : ''},"looks":"similar ${srcName} word","means":"what the ${L.pt} word really means, Portuguese","trap":"short Portuguese note"}],"grammar":[{"ok":true,"point":"short Portuguese explanation with a mini example"}],"text":{"t":"paragraph in ${L.pt}","guess":["guessable words exactly as written"]},"quiz":[{"pt":"meaning in Portuguese","right":"${L.pt} form","wrong":"tempting ${srcName}-like form","why":"3-10 Portuguese words"}]}`
 }
