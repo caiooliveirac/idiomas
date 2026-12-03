@@ -7,6 +7,7 @@ import { byCode, isBeginner } from '../lib/languages'
 import { speak, canSpeak } from '../lib/claude'
 import { scenePackPrompt, newScenePrompt } from '../lib/prompts'
 import { today } from '../lib/text'
+import { logEvent } from '../lib/events'
 import { useAsk, useCaps, Panel, Mic } from '../ui'
 import RecastBox from './Recast'
 import type { LangPack, Scene } from '../lib/visual/types'
@@ -27,7 +28,12 @@ const ACTS: [Act, string, string][] = [
   ['lembrar', 'Lembrar', 'Observe, esconda a cena e descreva de memória.'],
 ]
 const ptOf = (s: Scene, k: string) => s.objects.find(o => o.k === k)?.pt || k
-const countDrill = (code: string) => { const d = day(code); d.drills = (d.drills || 0) + 1; saveDay(code) }
+/** Conta no dia e grava o evento (W01): item = objeto na cena, para o W09 medir domínio por palavra. */
+function countDrill(code: string, act: Act, ok: boolean | null, scene: string, obj?: string, hints = 0) {
+  const d = day(code); d.drills = (d.drills || 0) + 1; saveDay(code)
+  const modality = act === 'ouvir' ? 'listen' : act === 'nomear' || act === 'lembrar' ? 'write' : 'read'
+  logEvent({ kind: 'drill', modality, result: ok === null ? 'done' : ok ? 'ok' : 'fail', hints, src: 'cenas', item: obj ? `${scene}:${obj}` : scene, meta: { act } }, code)
+}
 
 export default function Scenes() {
   const code = app.global.current, lang = byCode(code)
@@ -213,7 +219,7 @@ function TapGame({ scene, pack, make, listenFirst }: { scene: Scene; pack: LangP
   function tap(k: string) {
     if (fb) return
     const good = k === r!.a, reveal = !good && miss >= 1
-    setFb({ k, good, reveal }); countDrill(code)
+    setFb({ k, good, reveal }); countDrill(code, listenFirst ? 'ouvir' : 'instrucao', good, scene.id, r!.a, miss)
     if (good || reveal) setTimeout(() => { setFb(null); setMiss(0); g.next(good && miss === 0) }, good ? 700 : 1800)
     else { say(pack.items[k]?.w || '', code); setTimeout(() => { setFb(null); setMiss(1) }, 1200) }
   }
@@ -246,7 +252,7 @@ function NameGame({ scene, pack }: { scene: Scene; pack: LangPack }) {
   // D-35: 1ª tentativa errada → dica (veredito + primeira letra e tamanho); resposta só na 2ª ou com "Não sei".
   function check() {
     if (!txt.trim()) return
-    const x = checkName(txt, it, code); countDrill(code)
+    const x = checkName(txt, it, code); countDrill(code, 'nomear', x === 'certo', scene.id, r!.a, tries)
     if (x === 'certo' || tries >= 1) { setV(x); say(it.w, code) } else { setHint(x); setTries(1) }
   }
   function next() { g.next(v === 'certo' && tries === 0); setTxt(''); setV(null); setTries(0); setHint(null) }
@@ -276,7 +282,7 @@ function WhereGame({ scene, pack }: { scene: Scene; pack: LangPack }) {
   const r = g.r as Extract<Round, { kind: 'where' }> | undefined
   if (!scene.relations.length) return <p className="text-muted">Esta cena não tem relações espaciais.</p>
   if (!r) return <Done ok={g.ok} n={g.rounds.length} restart={g.restart} />
-  function choose(i: number) { if (pick !== null) return; setPick(i); countDrill(code); say(r!.options[r!.correct], code) }
+  function choose(i: number) { if (pick !== null) return; setPick(i); countDrill(code, 'onde', i === r!.correct, scene.id, r!.a); say(r!.options[r!.correct], code) }
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
       <SceneView scene={scene} marks={{ [r.a]: 'a', [r.b]: 'b' }} lang={code} />
@@ -314,7 +320,7 @@ function Recall({ scene, pack }: { scene: Scene; pack: LangPack }) {
           <label className="field">O que havia na cena e onde? Escreva ou fale em {lang.pt}.
             <textarea className="input min-h-[140px]" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} value={txt} onChange={e => setTxt(e.target.value)} />
           </label>
-          <div className="flex gap-2 mt-3"><button className="btn y" disabled={!txt.trim()} onClick={() => { setPhase('conferir'); countDrill(code) }}>Conferir</button><Mic value={txt} onText={setTxt} /></div>
+          <div className="flex gap-2 mt-3"><button className="btn y" disabled={!txt.trim()} onClick={() => { setPhase('conferir'); const x = recallScore(txt, scene, pack); logEvent({ kind: 'drill', modality: 'write', result: x.hit.length === scene.objects.length ? 'ok' : x.hit.length ? 'partial' : 'fail', n: x.hit.length, src: 'cenas', item: scene.id, meta: { act: 'lembrar', total: scene.objects.length } }, code); const d = day(code); d.drills = (d.drills || 0) + 1; saveDay(code) }}>Conferir</button><Mic value={txt} onText={setTxt} /></div>
         </div>}
         {res && <div className="panel">
           <div className="display text-[36px] num">{res.hit.length}/{scene.objects.length}</div>

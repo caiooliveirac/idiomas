@@ -85,11 +85,11 @@
       "title": "Cenas visuais e image occlusion",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W07.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W07-cenas-visuais.md",
+      "branch": "claude/project-thread-oc8auq",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "fatia 2: card de palavra-chave, palácio da memória experimental, pacote gerado pelo Claude testado ao vivo"
     },
     {
       "id": "W08",

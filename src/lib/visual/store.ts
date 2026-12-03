@@ -11,6 +11,7 @@ import { builtinPack } from '../../data/scenes/packs'
 import type { LangPack, Mnemo, OcclSet, Scene, VisRef } from './types'
 import { validateScene } from './scene'
 import { groupAnswer, planCards } from './occlusion'
+import { logEvent } from '../events'
 
 const lp = (c: string, n: string) => `l-${c}/${n}`
 const packs = new Map<string, LangPack | null>()
@@ -73,6 +74,8 @@ export function saveOccl(lang: string, set: OcclSet): { created: number; kept: n
     d.cards.push(c); saveCard(c, lang)
   })
   plan.remove.forEach(id => { d.cards = d.cards.filter(c => c.id !== id); db.del(lp(lang, 'cards/' + id)) })
+  if (plan.create.length) logEvent({ kind: 'card_add', modality: 'recall', result: 'done', n: plan.create.length, src: 'cenas', item: set.id, meta: { tipo: 'oclusao' } }, lang)
+  if (plan.remove.length) logEvent({ kind: 'card_delete', modality: 'recall', result: 'done', n: plan.remove.length, src: 'cenas', item: set.id, meta: { tipo: 'oclusao' } }, lang)
   bump()
   return { created: plan.create.length, kept: plan.keep.length, removed: plan.remove.length }
 }
@@ -96,6 +99,7 @@ export function addSceneCards(lang: string, s: Scene, p: LangPack, keys = s.obje
     const c: Card = { id: 'v' + now.toString(36) + i, word: it.lemma.slice(0, 40), lemma: it.w, front: '', pt: o.pt, translit: [it.reading, it.translit].filter(Boolean).join(' · ') || undefined, domain: 'visual', source: 'Cena: ' + s.pt, created: now + i, state: 'new', vis }
     d.cards.push(c); saveCard(c, lang); n++
   })
+  if (n) logEvent({ kind: 'card_add', modality: 'recall', result: 'done', n, src: 'cenas', item: s.id, meta: { tipo: 'cena' } }, lang)
   bump(); return n
 }
 export const sceneCardCount = (lang: string, sceneId: string) => (L(lang)?.cards || []).filter(c => c.vis?.k === 'scene' && c.vis.s === sceneId).length
