@@ -307,7 +307,9 @@
       "state": "concluída: I-99, I-103, I-91, I-09, teste de I-108; pesquisa pendente fechada",
       "spec": "docs/specs/W17-pendencias.md",
       "branch": "claude/project-thread-w61xpv",
-      "prs": [],
+      "prs": [
+        76
+      ],
       "next": "uso real: I-108 (semana), I-09 (≥ 400 revisões), I-88 (teste do W13)"
     }
   ]

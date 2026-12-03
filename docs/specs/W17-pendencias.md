@@ -1,6 +1,6 @@
 # W17 · Pendências do checklist de insights (fora gamificação, visual e rede)
 
-Pedido do Caio em 2026-12-03: tocar o que ficou parcial, ausente ou adiado em `docs/INSIGHTS-CHECKLIST.md`. Ficam fora: gamificação e recursos visuais (outras duas threads), e o que depende da rede bloqueada na nuvem (Tatoeba, Kaikki, OPUS, Hugging Face, LanguageTool real: thread do MacBook, P3). Decisões novas: D-60 e D-61 (faixa D-60+ para não colidir com as threads paralelas). Branch `claude/project-thread-w61xpv`.
+Pedido do Caio em 2026-12-03: tocar o que ficou parcial, ausente ou adiado em `docs/INSIGHTS-CHECKLIST.md`. Ficam fora: gamificação e recursos visuais (outras duas threads), e o que depende da rede bloqueada na nuvem (Tatoeba, Kaikki, OPUS, Hugging Face, LanguageTool real: thread do MacBook, P3). Decisões novas: D-60 e D-61 (faixa D-60+ para não colidir com as threads paralelas). Branch `claude/project-thread-w61xpv`, PR #76.
 
 ## Checklist
 
