@@ -25,6 +25,7 @@ import { useAsk, useCaps, Panel, Empty, Mic } from '../ui'
 import { score, Diff } from './Train'
 import { WordSheet, type Gloss } from './WordSheet'
 import { logEvent, pctResult, encounterEvent } from '../lib/events'
+import { loadPack, bandOf, type PackIx } from '../data/lang/pack'
 
 type Media = { url: string; name: string; video: boolean }
 // o arquivo de mídia vive só nesta aba do navegador; guardado por idioma para sobreviver à troca de seção
@@ -270,10 +271,13 @@ function Session({ s }: { s: StudioSess }) {
   const errs = useMemo(() => errorWords(d.prof.gapEx, code), [d.prof.gapEx.length, code])
   const [rv, setRv] = useState(0) // muda quando chegam avaliações do Claude
   const today0 = minedToday(d.cards)
-  const ones: Candidate[] = useMemo(() => selectSentences(d, sents, code, { cap: capOf(code), minedToday: today0, mined: s.mined, errs, ratings: s.rate, times: s.cues }), [allText, d.lex.size, d.cards.length, s.mined.length, rv, today0, d.prof.mineCap])
+  const [pack, setPack] = useState<PackIx | null>(null)
+  useEffect(() => { let live = true; setPack(null); loadPack(code).then(ix => live && setPack(ix)); return () => { live = false } }, [code])
+  const band = useMemo(() => pack ? (w: string) => bandOf(pack, w) : undefined, [pack])
+  const ones: Candidate[] = useMemo(() => selectSentences(d, sents, code, { cap: capOf(code), minedToday: today0, mined: s.mined, errs, ratings: s.rate, times: s.cues, band }), [allText, d.lex.size, d.cards.length, s.mined.length, rv, today0, d.prof.mineCap, band])
   const pre = useMemo(() => preteach(d, sents, code, { ratings: s.rate }), [allText, d.lex.size, d.cards.length, rv])
   async function rateWords() {
-    const base = selectSentences(d, sents, code, { mined: s.mined, errs }).slice(0, 30)
+    const base = selectSentences(d, sents, code, { mined: s.mined, errs, band }).slice(0, 30)
     const ws = new Map<string, { w: string; s: string }>()
     pre.words.forEach(x => ws.set(x.k, { w: x.w, s: sents[x.first] }))
     base.forEach(c => c.targets.forEach(w => { const k = norm(w); if (!ws.has(k) && ws.size < 40) ws.set(k, { w, s: c.s }) }))
