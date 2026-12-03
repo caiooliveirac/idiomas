@@ -1,6 +1,8 @@
 # ROADMAP — programa de evolução do app de idiomas
 
-Arquivo vivo. Consolida as contribuições de Grok, Gemini e GPT (Meta pendente) registradas em [FINDINGS.md](FINDINGS.md), com as decisões de [DECISIONS.md](DECISIONS.md). Estado legível por máquina: [docs/program-state.json](docs/program-state.json). Medicina: [docs/residencia-ideias.md](docs/residencia-ideias.md).
+Arquivo vivo. Consolida as contribuições de Grok, Gemini, GPT e Meta registradas em [FINDINGS.md](FINDINGS.md), com as decisões de [DECISIONS.md](DECISIONS.md). Estado legível por máquina: [docs/program-state.json](docs/program-state.json). Medicina: [docs/residencia-ideias.md](docs/residencia-ideias.md).
+
+**Critério de sucesso (Meta, I-107):** ler um texto real, gerar frases i+1, jogar 1 cenário por dia e lembrar as palavras 7 dias depois sem reencontrá-las nos cards.
 
 **Objetivo permanente:** o Caio entender vídeos sem legenda e podcasts de tecnologia e medicina, e chegar ao B1 nos idiomas escolhidos (alemão rumo ao C1). Tecnologia serve a isso. O método fica: i+1 com ~98 % de cobertura, narrow input, FSRS, recast e escuta diária.
 
@@ -135,3 +137,26 @@ Arquivos compartilhados por todos: `App.tsx` (rotas/abas), `state.tsx`, `prompts
 - Ler a contribuição do Meta quando o Caio colar o texto e acrescentar as ideias em FINDINGS.md.
 - Prospecção de jogos de idiomas indie (Lingotown, Xenolexia, Nihongo Quest, Phrasing, Murmur Falls, Lector, MiningCat) e de mecânicas de jogos não educacionais (GP §5.2, §9).
 - Ciência da aprendizagem com nível de evidência (GP §21), alimentando W09 e W13.
+
+---
+
+## Adendos do Meta por workstream (2026-12-03)
+Somam-se ao escopo de cada W. Detalhe e IDs em FINDINGS ("Contribuição do Meta"); regras em D-30 a D-36. Toda spec ganha a seção **Handoff** de D-31.
+
+- **W01:** ReviewLog append-only para sempre (D-32); novo tipo de evento `encounter` (palavra vista em leitura, frase, Estúdio ou missão) para o EncounterLog; merge por união com IDs idempotentes; contratos reexportados de `src/contracts/`.
+- **W02:** separar `Card` (conteúdo) de `CardState` (memória) com migração; scheduler puro `nextState(state, rating, now, params)` que ignora o tipo do card; `maxIntervalDays`; otimizador com relatório de hold-out e snapshot dos pesos; simulador de carga 7/30 dias comparando 0,85 e 0,90 (D-33); curva de esquecimento por card; leech: suspender após 3 erros seguidos com motivo e sugerir dividir; uso experimental do EncounterLog na retrievability. Bases extras: FSRS-Optimizer, SSP-MMC-FSRS, simulador FSRS, Exam Turtle.
+- **W03:** emitir `encounter` ao ler e tocar palavras; estudar Orbit/Quantum Country (perguntas de revisão dentro do texto) e HSK Nest; Lexidesk e Ordkort como prospecção.
+- **W04:** regra 1 card = 1 palavra nova ou 1 estrutura (nunca 3 novas); frase real antes de inventada; critério de teste: texto de 2000 palavras → 20 frases i+1 com 1 palavra nova cada e 0 com 3+, áudio por frase; bases extras subs2srs, LingQ, HSK Nest Reading Mode.
+- **W05:** card engine programável (cada tipo numa pasta, o scheduler só recebe Rating); tipos mínimos cloze, audio-cloze, contrastivo (vizinhos confundíveis); 5 variações por seed sem quebrar o corretor; escada de dicas: dica após 1 tentativa, resposta após 2 ou pedido (D-35); avaliar import de `.apkg`; bases extras Etude, tipos de nota do Anki, AnKing, MemoCard, Nutation.
+- **W06:** nota por dimensão calculada em código (D-34); nó com escolhas, feedback imediato e caminho de volta; missão de 8 turnos com correção sem resposta pronta e 2 cards de frase ao fim; formato JSON + player no espírito Twine/SugarCube; prospecção LingoQuest, LingoLooper, Langtopia, AI LingoPlay.
+- **W07:** regras de dual coding (Paivio, Mayer) e checklist "sem a imagem o card fica mais fraco?"; proibido imagem decorativa; card de palavra-chave (keyword method); palácio da memória experimental (rota + 1 cena por locus); máscaras como dado; bases extras Word Atlas, Neurako, Anki Image Occlusion, repositórios de memory palace.
+- **W08:** XP só por maestria na 1ª tentativa (10 / 3 após dica / 0 no erro); avaliar trocar a sequência diária por "sessões na semana" 0–7 com 1 congelamento semanal; quebrar sequência não apaga nada nem pune; sem ranking global; progresso como grafo ou galáxia de tópicos dominados; bases extras Word Atlas, Boot.dev, Duolingo como contraexemplo.
+- **W09:** grafo de pré-requisitos em DAG com validação de ciclo (lista o caminho), desbloqueio por estabilidade ≥ limiar ou maestria ≥ 0,8, visual em grafo; construtor de sessão com intercalação (no máx. 5 seguidos do mesmo tópico), ~20 % novos só com pré-requisitos liberados, 1 missão curta ou leitura graduada por sessão; métrica de acerto na 1ª tentativa por tópico; vizinhos confundíveis no motor de misconceptions; bases extras Armin, Math Academy, *Make It Stick*.
+- **W10:** sem adendo novo; os dados de frequência alimentam a regra "1 palavra nova por card" do W04.
+- **W11:** emitir `encounter` em ditado e shadowing; sem adendo de escopo.
+- **W12:** operações equivalentes ao MCP do Meta (listar, criar card, criar cards a partir de texto/PDF, criar cenário a partir de texto, ver vencidos, ver grafo) pela caixa de entrada; conteúdo de agente nasce `needsReview`; exportação completa em 1 clique em JSON/CSV (D-36); bases extras Armin MCP, llm-tutor, CardOverflow, Mochi.
+- **W13:** relatório semanal (tópicos que mais caíram, confusões, frases que mais erram) em markdown; medir o critério de sucesso dos 7 dias; testar se o EncounterLog melhora a previsão.
+
+## Fase de integração (sem thread ainda)
+Quando as W01–W13 fecharem: fluxo de ponta a ponta importar texto → frases → sessão → missão → analytics → exportar, sem erro, com feedback de uso real do Caio por uma semana (I-108).
+

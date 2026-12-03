@@ -65,3 +65,28 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 **Motivo.** inkjs resolve histórias *autoradas* (texto escrito à mão, escolhas fechadas); aqui o texto é gerado no idioma da sessão e a fala é aberta, então o runtime do ink (~150 KB) ficaria sem uso. XState v6 dá `transition()` puro e guardas, mas o nosso estado é pequeno e plano (fase, objetivos, slots, variáveis): uma máquina hierárquica adicionaria peso e um vocabulário que a missão não precisa. Pegamos as ideias: estado serializável e versionado (ink `StoryState.ToJson`), transição pura com "não tratado" explícito (XState `transition`/`isUnhandled`), enumeração de caminhos até finais (H5P `scoring.js`) e detecção de referências quebradas (Twine `parse-links.ts`).
 **Regras do motor (D-02 aplicado).** O Claude só propõe objetivos cumpridos com **citação literal** da fala do aluno; o código confere a citação (normalização para qualquer escrita), a fase, os pré-requisitos e, quando a missão exige, que o nome/valor certo foi dito (`mustMention`). Slots ocultos só se revelam quando a condição em código vale. Variáveis têm passo e faixa limitados; relação ±1 por turno. Cada recusa fica no log da sessão.
 **Gatilho para rever.** Se as missões passarem a precisar de estados paralelos ou hierárquicos (ex.: duas cenas simultâneas), reavaliar XState; se o Caio quiser escrever cenas à mão com escolhas fechadas, reavaliar ink.
+
+---
+*D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
+
+## D-30 · Não reiniciar o programa com T00–T14 (2026-12-03)
+O Meta sugeriu 15 threads novas começando por uma auditoria isolada. As W01–W13 já rodam e cobrem os temas; a equivalência está em FINDINGS ("Contribuição do Meta"). Os temas só de residência (T05, T07) foram para `docs/residencia-ideias.md`.
+
+## D-31 · Handoff obrigatório dentro da spec (2026-12-03)
+Toda spec `docs/specs/Wnn-*.md` ganha uma seção **Handoff**, atualizada ao fim de cada sessão: arquivos alterados; testes rodados (comando + saída resumida); o que não foi feito; o que a próxima sessão precisa saber; **5 formas de a solução falhar**; **3 pontos fracos** e como mitigar; próximo passo exato. Marcar `[IDEIA ORIGINAL]` (com trade-off), `[INSPIRADO EM: nome + link + licença]` e `[MELHORIA]` (com evidência) no texto da spec. Não criar HANDOFF.md/STATE.md na raiz, para não haver conflito entre threads. Recomendação ao coordenador: tarefas de execução podem ir para modelo mais barato; revisão de DoD e conflitos entre threads, para o modelo mais forte.
+
+## D-32 · Contratos de dados (2026-12-03)
+Tipos compartilhados (`ReviewLog`, `LearningEvent`, `CardState`, item de caixa de entrada) ficam em `src/contracts/` (ou no arquivo onde o W01/W12 já os definiu, reexportados de lá). Mudar a semântica de um contrato, o significado de uma nota (Rating) ou o schema do ReviewLog exige uma entrada nova neste arquivo, marcada **BLOQUEADO POR DECISÃO** até revisão independente (outra thread ou o Caio). O ReviewLog é append-only: só se acrescentam campos opcionais.
+
+## D-33 · Retenção padrão continua 0,90 (2026-12-03)
+O Meta sugere 0,85 por padrão. Mantemos 0,90 até o W02 ter o simulador de carga e dados do log; a troca vira decisão com o trade-off medido ("0,90 custa +X % de revisões").
+
+## D-34 · Quem dá a nota nos cenários (2026-12-03)
+Conciliação entre o Meta (LLM nunca decide a nota) e o GP (LLM interpreta ação aberta). Regra: estado, transições, objetivos cumpridos e nota por dimensão são calculados em código a partir de critérios explícitos do cenário. O Claude pode interpretar a fala do aluno em uma intenção estruturada e apontar erros de língua (recast), e isso fica registrado com a versão do prompt avaliador, mas a nota final é uma função determinística dessas evidências. Nenhuma missão trava por erro: há feedback e caminho de volta.
+
+## D-35 · Proibidos (2026-12-03)
+Valem para todo workstream: pontos, medalhas ou ranking por completar lição; vidas/corações que punem erro; XP por clique, tempo de tela ou abrir o app; card com vários fatos (1 card = 1 palavra nova **ou** 1 estrutura); imagem decorativa; IA que mostra a resposta antes de o aluno tentar (dica só após 1 tentativa, resposta após 2 ou pedido explícito); mudar o schema do ReviewLog; quebra de sequência que apague progresso ou mostre mensagem punitiva. Conteúdo gerado por agente entra como `needsReview` (W12).
+
+## D-36 · Sync e mídia (2026-12-03)
+Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo: um só usuário e o `db` do Artifact já persiste entre aparelhos. Adotado: ReviewLog com merge por união (eventos com ID idempotente, W01), exportação completa em 1 clique em JSON/CSV (W12) e mídia identificada por hash SHA-256 se algum workstream passar a guardar mídia. Rever se aparecer perda de dados entre aparelhos.
+
