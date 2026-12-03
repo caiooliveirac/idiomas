@@ -99,6 +99,8 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 - "Automático" na última entrada manual não persistia (o `lexstate` só era gravado com entradas): agora grava sempre que o doc já existiu.
 - Card de frase inteira com até 4 palavras ensinava as palavras soltas ("Ich liebe dich."): `isSentenceCard` (pontuação final ou lema = frente sem `**`) exclui; teste novo.
 
+**Integração com o W10 (pacotes de dados).** `LexData.lem` recebe o lema do pacote do idioma (`loadPack` + `lemmaOf`, UD + UniMorph) ao carregar o idioma; vale só quando a forma não tem lema próprio no `lexstate` (`lemmaFor`). Nada é gravado no db. Medido em `pack.test.ts` com o pacote real do alemão: uma frase clínica com os lemas conhecidos passou de 58,8 % para 94,1 % de cobertura estimada. Encontros (`encounter`) também levam o lema do pacote.
+
 ## Handoff (D-31)
 
 **Arquivos:** `src/lib/lexicon/{index,explode,cache}.ts` (fatia 2: `listRows`, `originOf`, `pruneExplosions`, `oldest`), testes `lexicon.test.ts` e `explode.test.ts`, `src/lib/words.ts`, `src/views/{WordSheet,XRay,Read,Studio}.tsx`, `src/lib/prompts.ts` (`explodePrompt`), `src/state.tsx` (3 linhas), `src/index.css`.
@@ -117,9 +119,9 @@ Orçamento: cada documento ≤ 230 KiB (o `db` recusa > 256 KiB, `db.d.ts`). `to
 **3 pontos fracos e mitigação**
 1. O estado manual vive só no `lexstate` (o log tem o `mark_word`, mas ninguém reconstrói o léxico a partir dele ainda). Mitigação: `rebuild` do léxico a partir do log numa fatia futura (D-04).
 2. Verbos separáveis e outras expressões multipalavra ficam com a partícula solta como "nova" (ex.: "an" de "anrufen"). Mitigação: ignorar a partícula ou esperar o pacote do W10 + detecção multipalavra.
-3. Lemas dependem do Claude; o pacote do W10 tornará isso determinístico.
+3. Lemas do pacote cobrem as 20 000 formas mais frequentes; fora disso, ainda dependem do Claude. ko (morfema), vi (sílaba) e ja/zh (segmentação do wordfreq) têm limites próprios (spec do W10).
 
-**Próximo passo exato:** nada obrigatório do ROADMAP W03 em aberto. Quando o W10 entregar o pacote de lemas do alemão, preencher `lexstate.e[forma].l` a partir dele (contrato acima) e medir a variação de cobertura; depois avaliar detecção multipalavra.
+**Próximo passo exato:** nada obrigatório do ROADMAP W03 em aberto. Pacote do W10 já ligado (lema em memória, sem gravar). Depois: avaliar detecção multipalavra (verbos separáveis) com os dados do UD.
 
 ## Pendências
 
