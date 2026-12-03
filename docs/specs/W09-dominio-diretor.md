@@ -2,7 +2,7 @@
 
 Spec viva do workstream W09 (ROADMAP.md). Ideias cobertas: I-07, I-08, I-11, I-12, I-13, I-14 (e a parte W09 de I-43 e I-51). Decisões que governam: D-01 (sem rede, HTML único), D-02 (software dono do estado), D-03 (competência > volume), D-04 (eventos primeiro), D-07 (pronto), D-08 (propriedade de arquivos).
 
-**Estado:** pesquisa e spec feitas; código bloqueado até o W01 (log de eventos + vitest) mergear.
+**Estado:** spec (PR #15) e fatias 1, 2 e 3a (PR #20) mergeadas e publicadas (Artifact v12). Falta o que depende dos eventos do W01: adaptador, snapshot no `db`, `used` no recast, painel de domínio, sondagem real.
 **Branch:** `claude/project-thread-dbfcwd`.
 
 ## 1. Escopo
@@ -152,6 +152,7 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 - [x] Ciclo de crítica 1 (contra pyBKT/LKT/Pelánek) registrado na seção 9.
 - [ ] Ciclo de crítica 2 registrado na seção 9.
 - [ ] Teste em de, ja e ar (lógica e UI) com evidência.
+- [x] Publicação do Artifact v12 com o diretor no Hoje.
 - [ ] Atualizar program-state, spec (feito, evidência, pendências, próxima ação) e memória do projeto.
 
 ## 8. Pesquisa: o que foi lido e o que se concluiu
@@ -192,3 +193,9 @@ Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; 
 - **Evidência:** tabela da seção 8 (script em `docs/specs/W09/eval-kt.py`).
 - **Pendências:** tudo de código depende do W01.
 - **Próxima ação exata:** quando o W01 mergear, `git pull origin main`, ler `src/lib/events.ts` e `vitest.config.ts`, ajustar a tabela da seção 3 e começar a Fatia 1 por `src/lib/mastery/bkt.ts` + `bkt.test.ts`.
+
+## 11. Sessão de 2026-12-03 (tarde)
+- **Feito:** fatias 1, 2 e 3a (PR #20), Artifact v12 publicado. 76 testes no momento do merge (113 no main depois dos outros workstreams).
+- **Arquivos:** `src/lib/mastery/{types,bkt,index,misconceptions}.ts` + testes, `src/lib/director.ts` + testes, `src/views/Today.tsx`, `src/state.tsx` (`prof.goal`).
+- **Pendências:** fatias 1b, 3b e 4, grafo de pré-requisitos, ciclo 2, ligar sondagem (`uncertain`) quando houver snapshot.
+- **Próxima ação exata:** quando `src/lib/events.ts` existir no main, escrever `src/lib/mastery/evidence.ts` (mapa da §3) e gravar `l-<lang>/meta/mastery` a partir do log.

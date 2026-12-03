@@ -9,7 +9,7 @@ Arquivo vivo. Registra **toda** contribuição recebida, com crédito, e para on
 | **GK** | Grok: resposta inicial, prompt-mestre e adendo "Pesquisa, políticas e diretrizes obrigatórias" | Lido inteiro |
 | **GM** | Gemini: resposta inicial, protocolo anti-deriva, prompt da Thread 0 e "Adendo técnico de arquitetura" | Lido inteiro |
 | **GP** | GPT: "Contribuição técnica: learning engineering, pesquisa open source e inovação educacional" (25 seções) | Lido inteiro |
-| **MT** | Meta AI: só veio o link de compartilhamento `meta.ai/share/c/2PYriBhWBi` | **Pendente.** O site bloqueia leitura automática (robots.txt). Quando o Caio colar o texto, um agente acrescenta as ideias aqui com o prefixo MT |
+| **MT** | Meta AI: "Prompt-mãe" com regras anti-deriva, contratos, arquitetura em 12 partes e 15 threads T00–T14 | Lido inteiro (colado pelo Caio em 2026-12-03). Ideias I-80 a I-105 e repos na seção "Contribuição do Meta" no fim deste arquivo. As 15 threads dele **não** foram abertas: foram mapeadas nas W01–W13 que já rodam |
 
 Também já existia, de rodadas anteriores: `docs/poliglotismo.md` e o doc de pesquisa do PR #10 (https://claude.ai/artifact/PG1egWaLzCc39nyJ2XwF1z), com a shortlist que gerou Estúdio, mapa de palavras e mineração.
 
@@ -256,6 +256,65 @@ Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificaca
 | Whisper `BasicTextNormalizer` (extra) | https://github.com/openai/whisper/blob/main/whisper/normalizers/basic.py | W11 | Adaptação | Remover `[...]`/`(...)`, NFKC, pontuação e símbolos viram espaço, minúsculas. Não copiado: a remoção geral de diacríticos (mudaria palavras em de, fr, vi); no lugar, regras por idioma (ar, he, ja) |
 | Azure Pronunciation Assessment, docs e Transparency Note (extra) | https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment | W11 | Inspiração, com rejeição | Modo roteirizado com `EnableMiscue` marca Omission/Insertion contra o texto de referência e dá completude e fluência; a nota de transparência alerta para limites com sotaques e fala não nativa. Adotados os tipos de erro; rejeitada a nota de pronúncia (sem modelo acústico, D-01) |
 | Contratos `dictation` e `tts` do Artifact (extra) | runtime 0.2.100, `dictation.d.ts`, `tts.d.ts` | W11 | Restrição | A plataforma segura o microfone e entrega só texto; `start()` exige gesto do usuário; `tts.speak()` rejeita `busy` durante o ditado. Logo: sem shadowing simultâneo medido, um toque por turno no modo voz (D-12) |
+
+## Contribuição do Meta (MT), incorporada em 2026-12-03
+
+O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada nas W01–W13 em andamento. Equivalência das threads dele: T00→este roadmap + D-30; T01→W02 (+W01); T02→W05; T03→W07; T04→W04 (+W03); T05, T07→residência; T06→W09; T08→W06; T09→W09 (+W05); T10→W08; T11→W02 (carga) + W13 (relatório); T12→W12 (portabilidade; sync rejeitado em parte); T13→W12; T14→fase de integração no ROADMAP.
+
+| ID | Ideia | Destino |
+|---|---|---|
+| I-80 | HANDOFF ao fim de cada sessão: arquivos, testes (comando + saída), o que não foi feito, **5 formas de a solução falhar**, **3 pontos fracos** e mitigação | D-31 (seção "Handoff" dentro da spec do WS) |
+| I-81 | STATE.md quando o contexto acaba: onde parou, próximo passo exato, decisões pendentes | D-31 (já coberto pela checklist da spec; reforçado) |
+| I-82 | Marcar `[IDEIA ORIGINAL]` + trade-off e `[INSPIRADO EM: nome + link + licença]`; propor `[MELHORIA]` com evidência | D-31 |
+| I-83 | Contratos congelados; mudança só por ADR com estado "BLOQUEADO POR DECISÃO" | D-32 (`src/contracts/` + entrada em DECISIONS.md) |
+| I-84 | Separar `Card` (conteúdo versionado), `CardState` (memória) e `ReviewLog` (história, append-only para sempre) | W01 (ReviewLog append-only) + W02 (separar Card de CardState com migração) |
+| I-85 | Scheduler como função pura `nextState(state, rating, now, params)`; o scheduler nunca sabe o tipo do card | W02 (assinatura) + W05 (tipos só entregam Rating) |
+| I-86 | `desiredRetention` por deck, padrão 0.85; `maxIntervalDays` | W02 (por idioma/domínio; o padrão atual 0.90 só muda com dados, D-33) |
+| I-87 | Otimizador lê ReviewLog em CSV, devolve pesos + **relatório de hold-out**; snapshot dos pesos antigos | W02 |
+| I-88 | **EncounterLog**: ver a palavra em leitura, frase ou missão registra encontro e ajusta retrievability (FSRS sozinho subestima o reencontro fora do app) | W01 (evento `encounter`), W03 (emite ao ler), W02 (uso no agendamento, experimental), W13 (testar se ajuda) |
+| I-89 | Grupos de vizinhos confundíveis (`nearNeighbourGroup`) para treinar discriminação | Em idiomas: pares confundidos, falsos cognatos, pares mínimos → W09 (misconceptions) + W05 (formato contrastivo). Versão clínica → residência |
+| I-90 | Card engine programável: cada tipo é uma pasta; tipos v1 cloze, image-occlusion, keyword, decision, qbank, audio-cloze; 5 variações por seed sem quebrar o corretor | W05 (qbank → residência; image-occlusion e keyword → W07; decision → W06) |
+| I-91 | Importar e exportar `.apkg` do Anki, CSV e JSON; exportação completa em 1 clique, sem lock-in | W12 (export/import JSON e CSV); `.apkg` exige SQLite em WASM: W05/W12 avaliam o peso no bundle |
+| I-92 | Grafo de pré-requisitos em DAG, validação de ciclo a cada inserção (lista o caminho), nó liberado quando requisitos têm estabilidade ≥ limiar ou maestria ≥ 0,8; UI em grafo | W09 (grafo de construções gramaticais e funções comunicativas) + W08 (visual "galáxia") |
+| I-93 | Dual coding com regras de Mayer (coerência, sinalização, contiguidade, sem redundância); **proibido imagem decorativa**; checklist "sem a imagem o card fica mais fraco?" | W07 (regra de aceitação) |
+| I-94 | Card de palavra-chave (keyword method: palavra, pronúncia, palavra-chave sonora, cena, imagem, significado) | W07 |
+| I-95 | Palácio da memória: rota conhecida, 1 cena por locus, revisão = caminhar na rota | W07 (experimental) |
+| I-96 | 1 card = 1 palavra nova ou 1 estrutura; frase real > frase inventada; card sempre difícil é dividido ou apagado; suspender após 3 erros seguidos (leech) com motivo | W04 (seleção) + W02 (leech) |
+| I-97 | Motor de simulação determinístico: LLM gera conteúdo mas **não decide nota**; nó com escolhas, feedback imediato, nota por dimensão, erro não trava; ao fim gera cards; formato JSON + player (Twine/SugarCube) | W06; conciliação com o GP em D-34 |
+| I-98 | Missão de idiomas: 8 turnos com personagem, correção sem entregar resposta pronta, 2 cards de frase no fim | W06 (critério de aceitação) |
+| I-99 | Construtor de sessão: intercalar tópicos (nunca mais de 5 seguidos do mesmo), ~20 % novos só se pré-requisitos liberados, 1 simulação curta ou leitura graduada por sessão | W09 (diretor) |
+| I-100 | Dica só depois de 1 tentativa; resposta só depois de 2 tentativas ou pedido explícito; métrica = acerto na 1ª tentativa por tópico | W05 (escada de dicas nos formatos) + W09 (métrica) + D-35 |
+| I-101 | Gamificação só por maestria: XP 10 na 1ª tentativa, 3 após dica, 0 no erro; sequência = sessões na semana (0–7) com 1 congelamento semanal; quebrar sequência não apaga nada; sem ranking global; progresso = tópicos dominados acendendo num grafo | W08 (avaliar trocar a sequência diária atual pela semanal) |
+| I-102 | Lista de proibidos: PBL raso, vidas que punem erro, XP por clique/tempo de tela/abrir app, card com 5 fatos, imagem decorativa, IA que dá a resposta antes da tentativa, mudar schema do ReviewLog | D-35 |
+| I-103 | Analytics: retenção prevista, carga 7/30 dias para 0,85 vs 0,90 ("se quiser 0,90, +38 % de revisões"), curva de esquecimento por card, relatório semanal (tópicos que mais caíram, confusões, frases que mais erram) | W02 (simulador de carga) + W13 (relatório semanal) |
+| I-104 | Sync local-first com SQLite, relógio de Lamport por card, mídia por hash SHA-256 com cache LRU | Rejeitado em parte (D-36): o `db` do Artifact já persiste e há um só usuário. Fica: ReviewLog com merge por união (W01) e mídia por hash se W04/W07 guardarem mídia |
+| I-105 | MCP com `listDecks`, `createCard`, `createCardsFromPDF`, `createSimulationFromText`, `getDueCards`, `getGraph`; card gerado por agente nasce `needsReview` e não publica direto | W12 (operações equivalentes na caixa de entrada; `needsReview` obrigatório para conteúdo de agente) |
+| I-106 | Separar papéis por modelo: barato executa, médio desenha e revisa, fronteira gerencia e cobra DoD | Processo (D-31, recomendação ao coordenador) |
+| I-107 | Critério de sucesso: ler texto real, gerar frases i+1, jogar 1 cenário por dia e lembrar as palavras em 7 dias | ROADMAP (objetivo) + W13 (medir) |
+| I-108 | Integração final de ponta a ponta (importar texto → frases → sessão → missão → analytics → exportar) | ROADMAP, fase de integração |
+
+### Repositórios citados pelo Meta (scouting)
+| Base | Workstream | Uso previsto |
+|---|---|---|
+| Armin (grafo de pré-requisitos + MCP) | W09, W12 | Inspiração arquitetural |
+| Etude (card programável) | W05 | Inspiração arquitetural |
+| Orbit / Quantum Country (mnemonic medium: revisão embutida no texto) | W03, W04 | Inspiração pedagógica: perguntas de revisão dentro da leitura |
+| HSK Nest (FSRS + leitura graduada + minijogo) | W03, W05 | Inspiração |
+| Word Atlas (imagem + FSRS + "galáxia") | W07, W08 | Inspiração de UX |
+| Exam Turtle (FSRS por tópico) | W02 | Pesquisa |
+| Twine + SugarCube | W06 | Inspiração (formato de autoria) |
+| MemoCard, Nutation, LexiDesk, Ordkort | W05, W03 | Prospecção (confirmar existência) |
+| FSRS-Optimizer, SSP-MMC-FSRS, simulador FSRS, estatísticas do Anki | W02, W13 | Pesquisa / reuso |
+| AnKing, tipos de nota do Anki | W05 | Inspiração |
+| Neurako, repositórios de memory palace, Anki Image Occlusion | W07 | Inspiração |
+| HSK Nest Reading Mode, LingQ, subs2srs | W04 | Inspiração |
+| Math Academy | W09 | Inspiração (grafo de conhecimento e domínio) |
+| LingoQuest, LingoLooper, Langtopia, AI LingoPlay | W06 | Prospecção |
+| iatroX, TrueLearn, livro *Make It Stick* | W09 | Pesquisa (sessão, retrieval) |
+| Duolingo (para **não** copiar), evidência de gamificação em llm-tutor, Boot.dev "sharpshooter" | W08 | Pesquisa |
+| CardOverflow (CouchDB/PouchDB), Mochi, sync do Anki | W12 | Pesquisa (portabilidade) |
+| llm-tutor | W12 | Pesquisa |
+| GMENEcho, OpenLabyrinth, Onco-Shikshak, Amboss, qbanks | — | Residência (docs/residencia-ideias.md) |
 
 ## W04 · bases estudadas no código e referências extras (2026-12-03)
 

@@ -4,7 +4,7 @@
     "GK": "lido",
     "GM": "lido",
     "GP": "lido",
-    "MT": "pendente: texto não acessível"
+    "MT": "lido: incorporado como I-80..I-108, D-30..D-36"
   },
   "workstreams": [
     {
@@ -106,11 +106,14 @@
       "depends": [
         "W01"
       ],
-      "state": "spec pronta; aguardando W01 para codar",
+      "state": "fatias 1, 2, 3a mergeadas; espera eventos do W01",
       "spec": "docs/specs/W09-dominio-diretor.md",
       "branch": "claude/project-thread-dbfcwd",
-      "prs": [],
-      "next": "quando W01 mergear: ler events.ts e começar src/lib/mastery/bkt.ts + testes"
+      "prs": [
+        15,
+        20
+      ],
+      "next": "evidence.ts sobre src/lib/events.ts quando o W01 mergear"
     },
     {
       "id": "W10",
@@ -131,7 +134,9 @@
       "state": "entregue",
       "spec": "docs/specs/W11-fala.md",
       "branch": "claude/project-thread-qj9l77",
-      "prs": [],
+      "prs": [
+        19
+      ],
       "next": "pendências dependentes: eventos (W01), leitura kana (W03/W10), voz nas missões (W06)"
     },
     {
