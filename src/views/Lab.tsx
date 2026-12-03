@@ -15,7 +15,7 @@ import { textFeatures } from '../lib/cefr/features'
 import { SKILLS, METHODS, CAN_DO, probeLevel, probeLevels, vocabToLevel, dueSkills, latest, gains, studyMinutes, type Assessment, type Skill, type Method } from '../lib/cefr/assess'
 import { weekly, weeklyMd, success7 } from '../lib/cefr/report'
 import { encounterRows, evalEncounter, type EncEval } from '../lib/cefr/encounter'
-import { readEvents } from '../lib/events'
+import { readEvents, type LearningEvent } from '../lib/events'
 import { loadPack, rankOf, type PackIx } from '../data/lang/pack'
 import { norm } from '../lib/text'
 import { ARMS, createExperiment, dueTests, nextTestAt, finished, recordTest, results, reportMd, checkAnswer, rng, type Arm, type Experiment, type ExpItem } from '../lib/experiments'
@@ -421,7 +421,9 @@ function Week() {
   const code = app.global.current, d = L(code), lang = byCode(code)
   const [xs, setXs] = useState<Experiment[]>([])
   useEffect(() => { listExps(code).then(setXs).catch(() => {}) }, [code])
-  const s = success7(d as any, xs), w = weekly(d as any), md = weeklyMd(w, lang.pt)
+  const [talk, setTalk] = useState<LearningEvent[] | undefined>()
+  useEffect(() => { setTalk(undefined); readEvents(code, 'roleplay_turn').then(setTalk).catch(() => {}) }, [code])
+  const s = success7({ ...d, events: talk } as any, xs), w = weekly(d as any), md = weeklyMd(w, lang.pt)
   return (
     <div className="grid grid-cols-2 max-[860px]:grid-cols-1 gap-6">
       <Panel title="Critério dos 7 dias">

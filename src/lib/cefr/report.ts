@@ -1,5 +1,5 @@
 // Relatório semanal (I-103) e critério de sucesso dos 7 dias (I-107), a partir do que o app já guarda.
-// Quando o log de eventos do W01 existir, as aproximações marcadas como "proxy" trocam de fonte sem mudar a saída.
+// "Uma conversa por dia" lê os eventos `roleplay_turn` do W06 (W15, I-107); o proxy por produção só vale enquanto o log não foi lido.
 import type { Experiment } from '../experiments'
 
 const DAY = 864e5
@@ -10,6 +10,13 @@ export interface RData {
   cards: { lemma: string; front?: string; lapses?: number; last?: number; state?: string; created: number; domain?: string; S?: number }[]
   days: Record<string, { readings?: number; outputs?: number; newCards?: number; reviews?: number; again?: number }>
   texts: { date: string; url?: string; source?: string; theme?: string }[]
+  /** Eventos do log (W01). Com eles, a conversa diária conta falas do aluno em missões (roleplay_turn). */
+  events?: { t: number; kind: string; meta?: Record<string, unknown> }[]
+}
+
+/** Dias (chave local) com pelo menos uma fala do aluno numa missão: evento roleplay_turn de turno (meta.w06 = 'turn'). */
+export function talkDays(evs: NonNullable<RData['events']>): Set<string> {
+  return new Set(evs.filter(e => e.kind === 'roleplay_turn' && e.meta?.w06 === 'turn').map(e => dk(e.t)))
 }
 
 export interface Weekly {
@@ -51,7 +58,8 @@ export function success7(d: RData, exps: Experiment[], now = Date.now()): Succes
   const from = dk(now - 6 * DAY), days = Array.from({ length: 7 }, (_, i) => dk(now - i * DAY))
   const real = d.texts.filter(t => t.date >= from && (t.url || t.source || t.theme === 'real')).length
   const mined = d.cards.filter(c => c.created >= now - 7 * DAY && (c.domain === 'estudio' || c.domain === 'mineracao')).length
-  const outDays = days.filter(k => (d.days[k]?.outputs || 0) > 0).length
+  const talk = d.events ? talkDays(d.events) : null
+  const outDays = talk ? days.filter(k => talk.has(k)).length : days.filter(k => (d.days[k]?.outputs || 0) > 0).length
   // lembrar em 7 dias: teste de 7 dias dos experimentos (medida direta); senão cards criados há 7–14 dias sem lapso (proxy)
   const t7 = exps.flatMap(e => e.items.flatMap(i => i.tests.filter(t => t.delay === 7 && t.at >= now - 7 * DAY)))
   const old = d.cards.filter(c => c.created >= now - 14 * DAY && c.created < now - 7 * DAY && c.state && c.state !== 'new')
@@ -59,7 +67,7 @@ export function success7(d: RData, exps: Experiment[], now = Date.now()): Succes
   const parts = [
     { k: 'real', t: 'Ler um texto real', ok: real >= 1, v: `${real} na semana`, src: 'textos lidos com fonte' },
     { k: 'i1', t: 'Minerar frases i+1', ok: mined >= 5, v: `${mined} frases`, src: 'cards do Estúdio/mineração (meta: 5)' },
-    { k: 'cen', t: 'Uma conversa ou cenário por dia', ok: outDays >= 7, v: `${outDays} de 7 dias`, src: 'dias com produção registrada (proxy até o W06 gravar eventos)' },
+    { k: 'cen', t: 'Uma conversa ou cenário por dia', ok: outDays >= 7, v: `${outDays} de 7 dias`, src: talk ? 'dias com fala sua numa missão (eventos roleplay_turn)' : 'dias com produção registrada (proxy enquanto o log não foi lido)' },
     { k: 'rec', t: 'Lembrar as palavras em 7 dias', ok: rec >= 0.8, v: Number.isNaN(rec) ? 'sem dados' : Math.round(rec * 100) + '%', src: t7.length ? 'teste de 7 dias dos experimentos' : 'cards de 7–14 dias sem lapso (proxy; meta 80%)' },
   ]
   return { parts, ok: parts.every(p => p.ok) }

@@ -7,6 +7,8 @@ import { schedule, type Card, type Grade, type SchedOpts } from './fsrs'
 import { norm, countWords } from './text'
 import { validateMission } from './scenario/validate'
 import type { MissionDef } from './scenario/types'
+import { layers, prereqsOf, secured, type Graph } from './mastery/prereq'
+import { prereqOk } from './mastery/queue'
 
 export const INBOX_V = 1
 export const KINDS = ['cards.add', 'review.log', 'note', 'fsrs.params', 'text.add', 'scenario.draft'] as const
@@ -295,6 +297,21 @@ export interface SummaryInput {
   gaps: Record<string, number>; gapEx: { cat: string; orig: string; fix: string; date: string }[]
   interf?: Record<string, number>; focus?: string[]; lexSize: number
   days: { id: string; reviews: number; again: number; minutes: number }[]
+  /** W15: grafo de pré-requisitos das construções (W09) e o domínio de cada nó. */
+  graph?: Graph; node?: (n: string) => { label: string; p: number; n: number } | undefined
+}
+
+/** Grafo para agentes (`getGraph`, I-105): nós com camada, pré-requisitos, domínio (BKT, nível "produz") e se estão liberados. */
+export function graphView(g: Graph, node: (n: string) => { label: string; p: number; n: number } | undefined) {
+  const layer = new Map<string, number>(); layers(g).forEach((l, i) => l.forEach(n => layer.set(n, i)))
+  return {
+    nodes: g.nodes.map(id => {
+      const s = node(id), pre = prereqsOf(g, id)
+      const ok = prereqOk(g, id, n => node(n))
+      return { id, layer: layer.get(id) ?? 0, pre, label: s?.label || 'sem_evidencia', p: s ? +s.p.toFixed(2) : null, n: s?.n || 0, secured: !!s && s.n > 0 && secured({ mastery: s.p }), unlocked: ok.ok, missing: ok.missing }
+    }),
+    edges: g.edges.map(e => [e.pre, e.dep] as [string, string]),
+  }
 }
 /** O que um agente precisa para ajudar sem baixar o banco inteiro: pontos fracos e ids para revisar. */
 export function buildSummary(s: SummaryInput) {
@@ -311,6 +328,7 @@ export function buildSummary(s: SummaryInput) {
     lexSize: s.lexSize, last7: s.days.slice(-7),
     dueList: s.cards.filter(c => c.state && c.state !== 'new' && !c.needsReview && (c.due || 0) <= s.now).sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 30).map(c => ({ id: c.id, lemma: c.lemma, pt: c.pt || undefined, due: c.due })),
     needsReview: s.cards.filter(c => c.needsReview).length,
+    graph: s.graph && s.node ? graphView(s.graph, s.node) : undefined,
     domains: Object.entries(s.cards.reduce((m, c) => { const k = c.domain || 'outro'; m[k] = (m[k] || 0) + 1; return m }, {} as Record<string, number>)).map(([k, n]) => ({ k, n })),
   }
 }

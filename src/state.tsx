@@ -1,10 +1,12 @@
 import { useEffect, useReducer } from 'react'
 import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
-import { dueQueue, schedule, effectiveW, dayNo, type Card, type FsrsFit } from './lib/fsrs'
+import { schedule, effectiveW, dayNo, isNew, type Card, type FsrsFit } from './lib/fsrs'
 import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
 import { blockDays } from './lib/game/week'
-import { interleave } from './lib/mastery/session'
+import { sessionQueue } from './lib/mastery/queue'
+import { grammarGraph } from './lib/mastery/prereq'
+import { snapFor, constructionState } from './lib/mastery/live'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
 import { fromDocs, toDocs, lemmaKey, type LexMap } from './lib/lexicon'
@@ -149,6 +151,7 @@ export function addCards(raw: Partial<Card>[], domain: string, source: string, c
     if (!x.lemma || have.has(norm(x.lemma))) return
     const c: Card = { id: 'c' + now.toString(36) + i, word: x.word || norm(String(x.lemma)).slice(0, 40), lemma: x.lemma, front: x.front || `**${x.lemma}**`, de: x.de || '', pt: x.pt || '', why: x.why, translit: x.translit, domain, source, created: now + i, state: 'new' }
     if (x.ctx) c.ctx = x.ctx
+    if (x.cat) c.cat = String(x.cat).slice(0, 40)
     d.cards.push(c); saveCard(c, code); have.add(norm(c.lemma)); n++
     logEvent({ kind: 'card_add', modality: 'recall', result: 'done', item: c.id, src: source.slice(0, 60), meta: { domain, lemma: String(c.lemma).slice(0, 80) } }, code)
   })
@@ -164,15 +167,21 @@ export const queueFor = (code = app.global.current) => {
   const d = L(code); if (!d) return []
   const now = Date.now(), cfg = agendaOf(app.global.agenda)
   const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
-  const q = dueQueue(d.cards.filter(c => !c.needsReview), newAllowance(d.prof.newPerDay, dayNo(now), load, cfg, day(code).newCards), now, effectiveW(d.prof, app.global))
+  const dy = day(code), g = grammarGraph(code), node = nodeOf(code)
   // a tela de cards recalcula a fila a cada nota e mostra só o primeiro: lembramos os tópicos já mostrados
   // para que o limite de 5 seguidos valha entre notas, não só dentro de um cálculo
   const head = qHead[code], rec = (qRecent[code] ||= [])
-  if (head && !q.some(c => c.id === head.id)) { rec.push(head.topic); if (rec.length > 5) rec.shift() }
-  const out = interleave(q.map(c => ({ c, topic: c.domain || 'geral' })), 5, rec).map(x => x.c)
+  if (head && !d.cards.some(c => c.id === head.id && !c.suspended && (isNew(c) || (c.due || 0) <= now))) { rec.push(head.topic); if (rec.length > 5) rec.shift() }
+  // W15: agenda (W02) decide quantos novos o dia comporta; o construtor de sessão (W09) aplica ~20 %, pré-requisito e espalhamento
+  const out = sessionQueue(d.cards.filter(c => !c.needsReview), {
+    now, w: effectiveW(d.prof, app.global), allowance: newAllowance(d.prof.newPerDay, dayNo(now), load, cfg, dy.newCards),
+    doneReviews: Math.max(0, dy.reviews - dy.newCards), doneNew: dy.newCards, recent: rec, graph: g, node,
+  }).queue
   qHead[code] = out[0] ? { id: out[0].id, topic: out[0].domain || 'geral' } : undefined
   return out
 }
+/** Domínio de uma construção (nó do grafo) agora: snapshot do log se já lido, senão os erros do recast. */
+const nodeOf = (code: string) => { const snap = snapFor(code, L(code).prof.gapEx), now = Date.now(); return (n: string) => constructionState(snap, n, now) }
 const qHead: Record<string, { id: string; topic: string } | undefined> = {}
 const qRecent: Record<string, string[]> = {}
 /** Aprova (ou corrige e aprova) um card criado por agente: a partir daí ele entra na fila (W12). */
@@ -253,6 +262,7 @@ export async function checkInbox(code: string) {
     db.put(lp(code, 'agent/summary'), buildSummary({
       lang: code, level: d.prof.level, now: Date.now(), cards: d.cards, due: queueFor(code).filter(c => c.state && c.state !== 'new').length,
       newLeft: Math.max(0, d.prof.newPerDay - day(code).newCards), gaps: d.prof.gaps, gapEx: d.prof.gapEx, interf: d.prof.interf, focus: d.prof.analysis?.focus, lexSize: d.lex.size, days,
+      graph: grammarGraph(code), node: nodeOf(code),
     }), 2000)
   } catch (e) { console.warn('caixa de entrada', e) }
 }

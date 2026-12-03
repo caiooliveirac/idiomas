@@ -41,6 +41,8 @@ export interface CardState {
 export interface CardContent {
   id: string; word: string; lemma: string; front: string; de?: string; pt?: string; why?: string; translit?: string
   domain?: string; source?: string; created: number
+  /** W15: construção do grafo de pré-requisitos que o card treina (categoria do recast). */
+  cat?: string
   /** W07: card visual (objeto numa cena ou grupo de oclusão numa imagem). */
   vis?: VisRef
   /** W04: contexto da frase minerada de mídia real (fonte, tempo, vizinhas, tradução, clipe) */

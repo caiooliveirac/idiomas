@@ -16,6 +16,7 @@ import { forgettingCurve } from '../lib/schedule/optimize'
 import { encounterR, encountersSince } from '../lib/schedule/history'
 import { readEvents, type LearningEvent } from '../lib/events'
 import { DAY } from '../lib/fsrs'
+import { getSnap } from '../lib/mastery/live'
 
 /** Curva de esquecimento do card (adendo Meta): R desde a última revisão, com hoje e o próximo vencimento. */
 function Curve({ S, last, due, w, now }: { S: number; last: number; due?: number; w: number[]; now: number }) {
@@ -54,7 +55,7 @@ export default function Cards() {
   // W05: o formato é escolhido na hora, pela evidência do item; o agendamento continua só no rate()
   const [fmtOn, setFmtOn] = useState(true)
   const [res, setRes] = useState<DrillResult | null>(null)
-  const fctx = useMemo(() => ctxFor(code, lv, d.cards, d.prof.gapEx), [code, lv, d.cards.length, d.prof.gapEx?.length, caps.ai])
+  const fctx = useMemo(() => ctxFor(code, lv, d.cards, d.prof.gapEx, { interf: d.prof.interf, snap: getSnap(code) }), [code, lv, d.cards.length, d.prof.gapEx?.length, caps.ai])
   // cards visuais (W07) têm formato próprio: ficam em frente e verso
   const pick = useMemo(() => c ? (fmtOn && !c.vis ? pickFormat(c, fctx) : { format: 'flip' as Format, reason: '' }) : null, [c?.id, c?.reps, fmtOn, fctx])
   const fmt: Format = pick?.format || 'flip'

@@ -7,7 +7,7 @@ import { speak, canSpeak, caps } from '../lib/claude'
 import { boldMarks, esc } from '../lib/text'
 import { charDiff, suggestGrade, type Verdict, type DiffTok } from '../lib/formats/answer'
 import { typeOf, type Ctx, type Format, type Graded } from '../lib/formats/engine'
-import { core } from '../lib/mastery/misconceptions'
+import { confusersFrom, confusersFor, type ConfuserSrc } from '../lib/formats/confusers'
 import '../lib/formats/types'
 import { produceVerdict } from '../lib/formats/types/produce'
 import { producePrompt } from '../lib/prompts'
@@ -23,20 +23,14 @@ export function tip(word: string) {
   return g[0] + g.slice(1, -1).map(ch => (/\s/.test(ch) ? ' ' : '·')).join('') + g[g.length - 1]
 }
 
-/** Pares confundidos a partir dos erros do recast (gapEx), no mesmo recorte mínimo do motor de misconceptions (W09). */
-export function confusersFrom(gapEx: { orig: string; fix: string }[] = []): Record<string, string[]> {
-  const m: Record<string, string[]> = {}
-  for (const e of gapEx) {
-    const [x, y] = core(e.orig, e.fix)
-    if (!x || !y || x === y || x.length > 24 || y.length > 24) continue
-    if (!(m[y] ||= []).includes(x)) m[y].push(x)
-    if (!(m[x] ||= []).includes(y)) m[x].push(y)
-  }
-  return m
-}
+export { confusersFrom }
 
-export const ctxFor = (code: string, level: string, deck: ItemLike[], gapEx?: { orig: string; fix: string }[]): Ctx =>
-  ({ lang: code, tts: canSpeak(), ai: !!caps.ai, deck, level, confusers: confusersFrom(gapEx) })
+/**
+ * Contexto dos formatos. Os distratores do contrastivo vêm das misconceptions ativas e dos vizinhos confundíveis
+ * do W09 antes dos pares soltos do recast (W15, I-89).
+ */
+export const ctxFor = (code: string, level: string, deck: ItemLike[], gapEx?: { orig: string; fix: string }[], more: Omit<ConfuserSrc, 'gapEx'> = {}): Ctx =>
+  ({ lang: code, tts: canSpeak(), ai: !!caps.ai, deck, level, confusers: confusersFor({ gapEx, cards: deck as ConfuserSrc['cards'], ...more }) })
 
 const VERDICT_PT: Record<Verdict, string> = { ok: 'Certo', near: 'Quase', wrong: 'Ainda não' }
 
