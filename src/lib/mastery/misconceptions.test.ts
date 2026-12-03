@@ -79,3 +79,10 @@ describe('vizinhos confundíveis', () => {
     expect(m.filter(x => x.kind === 'vizinhos').map(x => x.title)).toEqual(['Vizinhos: Haus ~ Maus'])
   })
 })
+
+describe('vizinhos: recência pela falha (revisão do Codex)', () => {
+  it('sem data de falha conhecida, o par não fica ativo', () => {
+    const m = detect([], {}, T, undefined, 0, [{ lemma: 'Haus', lapses: 1 }, { lemma: 'Maus', lapses: 1 }])
+    expect(m.find(x => x.kind === 'vizinhos')!.state).toBe('resolvendo')
+  })
+})

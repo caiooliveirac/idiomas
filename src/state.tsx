@@ -164,8 +164,16 @@ export const queueFor = (code = app.global.current) => {
   const now = Date.now(), cfg = agendaOf(app.global.agenda)
   const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
   const q = dueQueue(d.cards.filter(c => !c.needsReview), newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
-  return interleave(q.map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c)
+  // a tela de cards recalcula a fila a cada nota e mostra só o primeiro: lembramos os tópicos já mostrados
+  // para que o limite de 5 seguidos valha entre notas, não só dentro de um cálculo
+  const head = qHead[code], rec = (qRecent[code] ||= [])
+  if (head && !q.some(c => c.id === head.id)) { rec.push(head.topic); if (rec.length > 5) rec.shift() }
+  const out = interleave(q.map(c => ({ c, topic: c.domain || 'geral' })), 5, rec).map(x => x.c)
+  qHead[code] = out[0] ? { id: out[0].id, topic: out[0].domain || 'geral' } : undefined
+  return out
 }
+const qHead: Record<string, { id: string; topic: string } | undefined> = {}
+const qRecent: Record<string, string[]> = {}
 /** Aprova (ou corrige e aprova) um card criado por agente: a partir daí ele entra na fila (W12). */
 export function approveCard(id: string, patch: Partial<Card> = {}, code = app.global.current) {
   const c = L(code)?.cards.find(x => x.id === id); if (!c) return

@@ -107,9 +107,9 @@ Resultado gravado pelo app:
 - [x] `review.log` grava evento `review` com `src: "agente"` no log do W01 (id estável `ea:<rid>`, o mesmo formato do W01, teste valida com `validateEvent`)
 - [x] `agent/summary` (pontos fracos) gravado pelo app a cada abertura
 - [x] `fsrs.params` validado e guardado em `prof.fsrsParams`
-- [ ] Combinar com o W02 o uso de `prof.fsrsParams`
+- [x] Combinar com o W02 o uso de `prof.fsrsParams` (o W02 já lê em `effectiveW`, `src/lib/fsrs.ts:61`: vale o ajuste mais recente entre o do app e o do agente)
 - [x] Tarefa agendada semanal "Cards dos meus erros" (trig_01JWB5BMgjnbQJ1yFUZYmmce, domingo 05:23 São Paulo, sessão nova a cada execução)
-- [ ] Prompt da tarefa semanal do otimizador (ativa quando o W02 entregar)
+- [~] Rejeitado: tarefa semanal do otimizador. O W02 ajusta os pesos dentro do app (`FsrsFit`), e `effectiveW` já aceita pesos de agente via `fsrs.params` quando alguém quiser; uma tarefa externa duplicaria o trabalho
 - [~] Rejeitado: a ferramenta não permite editar o prompt de uma tarefa que abre sessão nova; recriar perderia o histórico, e o prompt atual já segue o contrato da biblioteca (que o `agent-api.md` documenta)
 - [x] Ciclo de crítica 1 (contra spacedrep/Engram) e refino
 - [x] Adendo Meta: `needsReview` em cards de agente, fora da fila, revisão em Cards
@@ -121,7 +121,8 @@ Resultado gravado pelo app:
 - [x] Badge "de agente · revisar" nos itens da biblioteca vindos de `text.add` (aditivo em Sources; some depois de lido)
 - [x] Ciclo de crítica 2 e refino
 - [x] Testes em de, ja e ar (unitários; ponta a ponta só em de)
-- [ ] DoD D-07 completo; program-state.json atualizado
+- [x] PRs #13, #16, #18, #34, #43, #50 mergeados; publicação do #50 pedida à thread publicadora (regra do coordenador: só ela publica)
+- [ ] DoD D-07 completo; program-state.json atualizado (falta só o teste ponta a ponta acima)
 
 ## Ciclos de crítica
 
@@ -178,4 +179,4 @@ Resultado gravado pelo app:
 
 ## Próxima ação
 
-Publicar o Artifact com `downloads`; avisar o W06 sobre `scn/drafts`. Conferir com ArtifactData (`list` em `data/users/me/l-de/inbox`) se os 3 pedidos de teste voltaram com o status esperado e se `l-de/agent/summary` existe; registrar a evidência aqui e fazer o ciclo de crítica 2.
+Único item aberto: quando o Caio abrir o app em alemão, conferir com ArtifactData (`list` em `data/users/me/l-de/inbox` e `get` em `l-de/agent/summary`) se os 3 pedidos de teste voltaram com o status esperado, registrar aqui e fechar o W12. O check-in agendado (trig_01CoxhQue2AVS9yCAMMsP4bN, 18:58 UTC) faz essa conferência.

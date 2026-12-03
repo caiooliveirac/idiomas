@@ -100,6 +100,8 @@ export function plan(i: DirectorInput): Plan {
   if (m && rest >= 12 && !tired) {
     const it = mk('contraste', 5, `“${m.title}” apareceu ${m.n14} vezes em 14 dias. ${m.advice || 'Treinar a diferença de propósito corrige mais rápido do que esperar o erro voltar.'}`, 'reforço')
     it.v = m.remedy === 'pontes' ? 'pontes' : m.remedy
+    // o bloco está feito quando a atividade-remédio foi feita hoje (recast, revisão ou treino; Pontes usa done.contraste)
+    it.done = m.remedy === 'pontes' ? !!done.contraste : !!done[m.remedy as Act]
     out.push(it); rest -= 5
   }
   // 3. Incerteza alta → sondagem curta.

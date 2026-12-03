@@ -89,8 +89,10 @@ export function detect(gapEx: GapEx[], interf: Record<string, number> | undefine
   for (const p of neighborPairs(cards).filter(p => p.both)) {
     const k = [p.a, p.b].sort().join(' ~ ')
     if (out.some(m => m.kind === 'confusao' && m.title === k.replace(' ~ ', ' ↔ '))) continue
-    const t = Math.max(lastOf.get(p.a) || 0, lastOf.get(p.b) || 0), last = t ? new Date(t).toISOString().slice(0, 10) : today
-    out.push({ id: 'viz:' + k, kind: 'vizinhos', title: `Vizinhos: ${k}`, n: 2, n14: stateOf(last, today) === 'ativa' ? 2 : 0, last, state: stateOf(last, today),
+    // recência = última FALHA (não a última revisão: acertar depois mostra que a confusão está passando)
+    const t = Math.max(lastOf.get(p.a) || 0, lastOf.get(p.b) || 0), last = t ? new Date(t).toISOString().slice(0, 10) : ''
+    const st: MiscState = t ? stateOf(last, today) : 'resolvendo'
+    out.push({ id: 'viz:' + k, kind: 'vizinhos', title: `Vizinhos: ${k}`, n: 2, n14: st === 'ativa' ? 2 : 0, last: last || today, state: st,
       examples: [{ orig: `${p.a} · ${p.b}`, fix: '' }], remedy: 'cards', advice: `As duas formas já falharam. Revise ${p.a} e ${p.b} lado a lado, cada uma numa frase que só ela completa.` })
   }
   const rank = { ativa: 0, resolvendo: 1, resolvida: 2 }
