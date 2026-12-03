@@ -213,7 +213,7 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     // segundo lote continua na última parte
     log.record(ev('de', T0 + 5000)); await log.flush()
     expect(f.all('de')).toHaveLength(1201)
-  })
+  }, 30_000)   // 1200 eventos grandes medidos em bytes: ~5,6 s no runner do CI, passava do limite padrão de 5 s
   it('mede bytes UTF-8: 600 ditados em japonês não passam do limite (revisão do Codex no #24)', async () => {
     const f = fakeStore(), log = new EventLog(f.store, 'd')
     const jp = '日本語の文を書き取りの練習で使います。'.repeat(7).slice(0, 120)
