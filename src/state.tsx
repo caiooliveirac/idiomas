@@ -13,6 +13,7 @@ export interface LangProfile {
   vocabTests?: VocabTest[]
   interf?: Record<string, number>   // erros de interferência por idioma de origem (pt, es, de…)
   inputGoal?: number                // meta diária de input compreensível (min)
+  inputBase?: number                // horas de input antes do app (estimativa do próprio aluno)
 }
 export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
 export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }
