@@ -224,7 +224,7 @@
       "depends": [
         "W01"
       ],
-      "state": "entregue; falta o teste ponta a ponta (inbox de l-de ainda pending na auditoria)",
+      "state": "concluído",
       "spec": "docs/specs/W12-api-agentes.md",
       "branch": "claude/project-thread-u3rwcg",
       "prs": [
@@ -236,7 +236,7 @@
         50,
         54
       ],
-      "next": "conferir os 3 pedidos de teste em l-de/inbox e l-de/agent/summary depois que o Caio abrir o app em alemão"
+      "next": "nenhuma; teste ponta a ponta conferido em 2026-12-03"
     },
     {
       "id": "W13",
