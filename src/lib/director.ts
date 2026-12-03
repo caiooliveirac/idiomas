@@ -95,7 +95,8 @@ export function plan(i: DirectorInput): Plan {
 
   let rest = M - cardsMin
   // 2. Misconception ativa e frequente → bloco de contraste (5 min), se houver tempo.
-  const m = (i.misc || []).filter(x => x.n14 >= 3).sort((a, b) => b.n14 - a.n14)[0]
+  // a lista chega ordenada pelo chamador (base do grafo de pré-requisitos primeiro); empate fica com a ordem recebida
+  const m = (i.misc || []).filter(x => x.n14 >= 3)[0]
   if (m && rest >= 12 && !tired) {
     const it = mk('contraste', 5, `“${m.title}” apareceu ${m.n14} vezes em 14 dias. ${m.advice || 'Treinar a diferença de propósito corrige mais rápido do que esperar o erro voltar.'}`, 'reforço')
     it.v = m.remedy === 'pontes' ? 'pontes' : m.remedy

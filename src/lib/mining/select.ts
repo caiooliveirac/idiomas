@@ -116,7 +116,8 @@ export function selectSentences(d: Lexy, sents: string[], lang: string, o: Selec
     if (learning) why.push(`reforça ${learning} em aprendizado`)
     cands.push({ i, s, targets, target: best, learning, len, score, diff: difficulty(targets.length, len, learning), why })
   })
-  cands.sort((a, b) => b.score - a.score || a.i - b.i)
+  // menos palavras novas sempre antes (i+1 > i+2), mesmo que a repetição de um i+2 pese muito; depois o valor
+  cands.sort((a, b) => a.targets.length - b.targets.length || b.score - a.score || a.i - b.i)
   // uma frase por palavra-alvo: a melhor
   const seen = new Set<string>(), out: Candidate[] = []
   for (const c of cands) {

@@ -82,8 +82,8 @@ export function put(n: string, data: unknown, delay = 0) {
 /** Grava já e devolve a promessa (para quem precisa saber se gravou, como a fila de eventos). */
 export async function setNow(n: string, data: unknown) {
   const v = JSON.parse(JSON.stringify(data))
-  if (S.db) await S.db.doc(P(n)).set(v)
-  else LS.set(P(n), v)
+  if (S.db) { await S.db.doc(P(n)).set(v); return }
+  localStorage.setItem('id:' + P(n), JSON.stringify(v))   // lança se cheio/bloqueado: a fila de eventos mantém e tenta de novo
 }
 
 export function del(n: string) {

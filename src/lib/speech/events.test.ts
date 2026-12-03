@@ -33,6 +33,15 @@ describe('encounter do W11 (contrato do W01)', () => {
     expect(String(e.meta!.missed).split('|').length).toBeLessThan(e.items!.length)
     expect(valid(e, 'ja')).toEqual([])
   })
+  it('francês com apóstrofo: palavra inteira omitida conta como perdida', () => {
+    const t = "L'hôpital est ouvert"
+    const e = speechEncounter(t, 'fr', 'falar', { report: compare(t, 'est ouvert', 'fr') })!
+    expect(String(e.meta!.missed)).toContain('hôpital')
+  })
+  it('tailandês: grupo com marcas combinantes perdido conta como perdido', () => {
+    const e = speechEncounter('ที่', 'th', 'falar', { report: compare('ที่', '', 'th') })!
+    expect(e.meta!.missed).toBe(e.items![0])
+  })
   it('sem transcrição (ouvir, autoavaliação): sem missed', () => {
     const e = speechEncounter('Guten Morgen, Herr Doktor', 'de', 'ouvir')!
     expect(e.modality).toBe('listen'); expect(e.meta!.missed).toBeUndefined(); expect(e.items).toEqual(['guten', 'morgen', 'herr', 'doktor'])

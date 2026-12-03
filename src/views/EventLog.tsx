@@ -20,9 +20,14 @@ export default function EventLogPanel({ code }: { code: string }) {
     const rows = revlogRows(evs!)
     const text = revlogCsv(rows)
     setCsv(text)
-    // O viewer do Artifact não deixa a página baixar arquivo (sem a capacidade downloads): copia e mostra o texto.
-    if (!navigator.clipboard) { setMsg('Copie o texto abaixo e salve como revlog.csv.'); return }
-    navigator.clipboard.writeText(text).then(() => setMsg(`${rows.length} revisões copiadas. Salve como revlog-${code}.csv.`)).catch(() => setMsg('Copie o texto abaixo e salve como revlog.csv.'))
+    // Com a capacidade downloads, salva o arquivo (chamado dentro do clique). Sem ela, ou se o leitor recusar: copia e mostra o texto.
+    const copy = () => {
+      if (!navigator.clipboard) { setMsg('Copie o texto abaixo e salve como revlog.csv.'); return }
+      navigator.clipboard.writeText(text).then(() => setMsg(`${rows.length} revisões copiadas. Salve como revlog-${code}.csv.`)).catch(() => setMsg('Copie o texto abaixo e salve como revlog.csv.'))
+    }
+    const C: any = (globalThis as any).claude
+    if (!C?.use) { copy(); return }
+    C.use('downloads').then((dl: any) => dl ? dl.save({ filename: `revlog-${code}.csv`, data: text }).then((r: any) => setMsg(r?.status === 'saved' ? `${rows.length} revisões salvas em revlog-${code}.csv.` : 'Arquivo entregue ao app do Claude.')) : copy()).catch(copy)
   }
   return (
     <Panel title="Registro de aprendizagem">

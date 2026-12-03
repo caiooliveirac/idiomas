@@ -4,8 +4,10 @@
 import { label } from './bkt'
 import type { Snapshot } from './index'
 import type { MiscBrief } from '../director'
+import { neighborPairs, type Lemmaish } from './neighbors'
+import { LANGS } from '../languages'
 
-export type MiscKind = 'confusao' | 'interferencia' | 'supergeneralizacao' | 'dependencia_de_pista'
+export type MiscKind = 'confusao' | 'interferencia' | 'supergeneralizacao' | 'dependencia_de_pista' | 'vizinhos'
 export type MiscState = 'ativa' | 'resolvendo' | 'resolvida'
 export interface GapEx { cat: string; orig: string; fix: string; date: string }
 export interface Misconception {
@@ -34,7 +36,7 @@ export function core(orig: string, fix: string): [string, string] {
   return [x, y]
 }
 
-export function detect(gapEx: GapEx[], interf: Record<string, number> | undefined, today: string, snap?: Snapshot, now = Date.now()): Misconception[] {
+export function detect(gapEx: GapEx[], interf: Record<string, number> | undefined, today: string, snap?: Snapshot, now = Date.now(), cards: (Lemmaish & { last?: number })[] = []): Misconception[] {
   const out: Misconception[] = []
   const recent = gapEx.filter(e => e && e.date)
 
@@ -69,7 +71,7 @@ export function detect(gapEx: GapEx[], interf: Record<string, number> | undefine
   const srcs = Object.entries(interf || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
   for (const [src, n] of srcs) {
     const last = ie.map(e => e.date).sort().at(-1) || today
-    out.push({ id: 'int:' + src, kind: 'interferencia', title: `Interferência do ${src}`, src, n, n14: srcs.length === 1 ? ie.filter(e => age(e.date, today) <= 14).length : Math.min(n, ie.filter(e => age(e.date, today) <= 14).length), last, state: ie.length ? stateOf(last, today) : 'ativa',
+    out.push({ id: 'int:' + src, kind: 'interferencia', title: `Interferência do ${src === 'pt' ? 'português' : LANGS.find(l => l.code === src)?.pt.toLowerCase() || src}`, src, n, n14: srcs.length === 1 ? ie.filter(e => age(e.date, today) <= 14).length : Math.min(n, ie.filter(e => age(e.date, today) <= 14).length), last, state: ie.length ? stateOf(last, today) : 'ativa',
       examples: ie.slice(0, 3).map(e => ({ orig: e.orig, fix: e.fix })), remedy: 'pontes', advice: 'Treino alternado das duas línguas na aba Pontes: é o remédio para a intrusão.' })
   }
 
@@ -81,6 +83,15 @@ export function detect(gapEx: GapEx[], interf: Record<string, number> | undefine
       out.push({ id: 'cue', kind: 'dependencia_de_pista', title: 'Reconhece, mas não lembra sem pista', n: dep.length, n14: dep.length, last, state: stateOf(last, today),
         examples: dep.slice(0, 3).map(it => ({ orig: it.item.replace(/^w:/, ''), fix: '' })), remedy: 'cards', advice: 'Treine sem opções: digitar ou dizer a palavra antes de ver a resposta.' })
     }
+  }
+  // 5. Vizinhos confundíveis: formas parecidas em que as duas já tiveram lapso (evidência, não só semelhança).
+  const lastOf = new Map(cards.map(c => [c.lemma, c.last || 0]))
+  for (const p of neighborPairs(cards).filter(p => p.both)) {
+    const k = [p.a, p.b].sort().join(' ~ ')
+    if (out.some(m => m.kind === 'confusao' && m.title === k.replace(' ~ ', ' ↔ '))) continue
+    const t = Math.max(lastOf.get(p.a) || 0, lastOf.get(p.b) || 0), last = t ? new Date(t).toISOString().slice(0, 10) : today
+    out.push({ id: 'viz:' + k, kind: 'vizinhos', title: `Vizinhos: ${k}`, n: 2, n14: stateOf(last, today) === 'ativa' ? 2 : 0, last, state: stateOf(last, today),
+      examples: [{ orig: `${p.a} · ${p.b}`, fix: '' }], remedy: 'cards', advice: `As duas formas já falharam. Revise ${p.a} e ${p.b} lado a lado, cada uma numa frase que só ela completa.` })
   }
   const rank = { ativa: 0, resolvendo: 1, resolvida: 2 }
   return out.sort((a, b) => rank[a.state] - rank[b.state] || b.n14 - a.n14 || b.n - a.n || a.id.localeCompare(b.id))
