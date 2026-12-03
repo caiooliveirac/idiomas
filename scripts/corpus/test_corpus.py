@@ -5,7 +5,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import difficulty, grammar_tags, norm_text, object_key, sentence_id, sources  # noqa: E402
 from fleurs import pick_recordings  # noqa: E402
-from lingualibre import choose, word_of  # noqa: E402
+from lingualibre import candidate_lemma, choose, word_of  # noqa: E402
 
 
 class Ids(unittest.TestCase):
@@ -13,6 +13,9 @@ class Ids(unittest.TestCase):
         self.assertEqual(sentence_id('de', 'Es hängt vom Wetter ab.'), sentence_id('de', 'es hängt  vom Wetter ab'))
         self.assertNotEqual(sentence_id('de', 'Es hängt vom Wetter ab.'), sentence_id('nl', 'Es hängt vom Wetter ab.'))
         self.assertEqual(norm_text('Hallo, Welt!'), 'hallo welt')
+        self.assertNotEqual(norm_text('ป่า'), norm_text('ป้า'))  # tom do tailandês é marca combinante
+        self.assertNotEqual(sentence_id('th', 'ป่า'), sentence_id('th', 'ป้า'))
+        self.assertEqual(norm_text('Wait—what?'), 'wait what')
         self.assertEqual(object_key('de', 'fleurs', 'ab' + '0' * 62, 'mp3'), f"corpus/de/fleurs/ab/ab{'0' * 62}.mp3")
 
 
@@ -50,6 +53,12 @@ class LinguaLibre(unittest.TestCase):
         self.assertEqual(word_of('File:LL-Q188 (deu)-Natschoba-Hund.wav', 'Natschoba'), 'Hund')
         self.assertEqual(word_of('File:LL-Q188 (deu)-Jean-Luc-Hand-in-Hand.wav', 'Jean-Luc'), 'Hand-in-Hand')
         self.assertIsNone(word_of('File:Outra coisa.wav', 'x'))
+
+    def test_candidate_with_hyphenated_user(self):
+        lidx = {'hund': 7, 'hand-in-hand': 9}
+        self.assertEqual(candidate_lemma('Jean-Luc-Hund', lidx, 'de'), 7)
+        self.assertEqual(candidate_lemma('Ana-Hand-in-Hand', lidx, 'de'), 9)
+        self.assertIsNone(candidate_lemma('Ana-Katze', lidx, 'de'))
 
     def test_license_gate(self):
         ok = {'extmetadata': {'LicenseShortName': {'value': 'CC BY-SA 4.0'}, 'Artist': {'value': '<a href="x">Ana</a>'}},

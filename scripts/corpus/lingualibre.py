@@ -42,6 +42,17 @@ def word_of(title: str, user: str) -> str | None:
     return rest.split('-', 1)[1].strip() if '-' in rest else None
 
 
+def candidate_lemma(rest: str, lidx: dict[str, int], lang: str) -> int | None:
+    """Lema provisório antes de saber o usuário: tenta cada sufixo depois de um hífen, do mais longo ao mais curto
+    ("Jean-Luc-Hund" -> "Luc-Hund", "Hund"). O word_of() com o usuário real confirma depois."""
+    parts = rest.split('-')
+    for i in range(1, len(parts)):
+        li = lidx.get(norm_form('-'.join(parts[i:]), lang))
+        if li is not None:
+            return li
+    return None
+
+
 def clean_artist(s: str) -> str:
     return html.unescape(re.sub(r'<[^>]+>', '', s or '')).strip()[:120]
 
@@ -103,9 +114,7 @@ def main():
         m = _TITLE.match(t)
         if not m:
             continue
-        # palavra provisória sem o usuário: confirmamos com o usuário real no file_info
-        tail = m.group(2).split('-', 1)[-1]
-        li = pack.lidx.get(norm_form(tail, lang))
+        li = candidate_lemma(m.group(2), pack.lidx, lang)
         if li is not None and li < a.top and li not in by_lemma:
             by_lemma[li] = t
     print(f'{n} arquivos na categoria; {len(by_lemma)} lemas do pacote até o rank {a.top}', file=sys.stderr)

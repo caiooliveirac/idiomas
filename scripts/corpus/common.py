@@ -36,13 +36,11 @@ def sources() -> dict[str, dict]:
 
 
 # ---------- ids estáveis ----------
-_PUNCT = re.compile(r"[^\w\s'’-]", re.U)
-
-
 def norm_text(text: str) -> str:
-    """Chave de deduplicação: NFC, minúsculas, sem pontuação, espaço único."""
+    """Chave de deduplicação: NFC, minúsculas, sem pontuação nem símbolo, espaço único. Marcas combinantes
+    (vogais e tons do tailandês, sinais do hindi, acentos decompostos) ficam: \\w do Python as descartaria."""
     t = unicodedata.normalize('NFC', text).casefold()
-    t = _PUNCT.sub(' ', t)
+    t = ''.join(' ' if unicodedata.category(ch)[0] in 'PSZC' and ch not in "'’-" else ch for ch in t)
     return ' '.join(t.split())
 
 
