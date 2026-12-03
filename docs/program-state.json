@@ -128,11 +128,11 @@
       "title": "Fala, pronúncia e escuta ativa",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W11.md (criar)",
-      "branch": null,
+      "state": "entregue",
+      "spec": "docs/specs/W11-fala.md",
+      "branch": "claude/project-thread-qj9l77",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "pendências dependentes: eventos (W01), leitura kana (W03/W10), voz nas missões (W06)"
     },
     {
       "id": "W12",
