@@ -141,11 +141,11 @@
       "depends": [
         "W01"
       ],
-      "state": "especificada",
-      "spec": "docs/specs/W12.md (criar)",
-      "branch": null,
+      "state": "spec",
+      "spec": "docs/specs/W12-api-agentes.md",
+      "branch": "claude/project-thread-u3rwcg",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "esperar merge do W01; depois fatia 1 (agentInbox.ts cards.add + note)"
     },
     {
       "id": "W13",
