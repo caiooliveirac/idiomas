@@ -86,7 +86,7 @@ CSV `card_id,review_time,review_rating,review_state,review_duration` (README "Re
 - [x] Export CSV abre no otimizador de referência: CSV gerado por este código, de um aluno simulado (400 cards, 330 dias, 3.207 revisões), passou por `fsrs_optimizer.Optimizer` (create_time_series → pretrain → train) e produziu 21 pesos; log loss 0,261 → 0,241.
 - [x] Schema documentado aqui.
 - [x] Adendo do Meta: `encounter`, append-only testado, contratos em `src/contracts/`.
-- [ ] PR da fatia 2 mergeado e Artifact publicado.
+- [x] PR da fatia 2 mergeado (#24) e Artifact publicado (versão 14).
 - [ ] Verificação no Artifact publicado: um evento real em `l-de/events/…` lido com ArtifactData.
 
 ## Checklist
@@ -97,8 +97,10 @@ CSV `card_id,review_time,review_rating,review_state,review_duration` (README "Re
 - [x] Fatia 2: events.ts + testes + instrumentação + painel
 - [x] Ciclo 1 de crítica e refino
 - [x] Ciclo 2 de crítica e refino
-- [ ] Merge + publicação + verificação no db real
+- [x] Merge + publicação
+- [ ] Verificação no db real (aguarda a primeira revisão do Caio no app publicado)
 - [ ] program-state.json atualizado como "concluída"
+- [ ] Depois do merge do W02 (#27): rebuildCard aceita as opções do agendador e compara S/D/state (due passa a depender da agenda)
 
 ## Marcas (D-31)
 - [INSPIRADO EM: fsrs-optimizer, https://github.com/open-spaced-repetition/fsrs-optimizer, BSD-3-Clause] schema do CSV de revisões.
@@ -125,7 +127,7 @@ CSV `card_id,review_time,review_rating,review_state,review_duration` (README "Re
 - Duas abas no mesmo aparelho podem fazer flush do mesmo documento ao mesmo tempo; a janela é pequena e a fila só é limpa depois da gravação, mas um evento pode se perder se as duas gravarem versões diferentes no mesmo instante. Aceito para uso pessoal.
 - Eventos anteriores a este PR não existem; cards antigos entram no otimizador quando forem reaprendidos (não há reset de card no app hoje).
 - `ms` mede do card aparecer até a nota, incluindo o tempo de virar; o Anki mede o mesmo.
-- Export baixa o arquivo quando o navegador deixa e sempre copia para a área de transferência e mostra o texto.
+- Export copia para a área de transferência e mostra o texto. O viewer do Artifact não deixa a página baixar arquivo sem a capacidade `downloads` (aviso na publicação v14); não a declaramos para não mudar a lista de capacidades que todas as threads publicam. Agentes leem o log direto pelo ArtifactData (W12).
 
 ## Handoff (D-31)
 - **Arquivos**: `src/lib/events.ts`, `src/lib/events.test.ts`, `src/contracts/index.ts`, `src/views/EventLog.tsx`, `vitest.config.ts`; aditivo em `package.json`, `src/lib/store.ts` (`setNow`), `src/state.tsx`, `Cards.tsx`, `Read.tsx`, `Listen.tsx`, `Studio.tsx`, `Produce.tsx`, `Recast.tsx`, `Bridges.tsx`, `Train.tsx`, `Progress.tsx`.
