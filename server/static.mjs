@@ -4,6 +4,7 @@
 //   POST /api/sync               rodada de sincronização; Authorization: Bearer <IDIOMAS_TOKEN>
 //   POST /mcp, /mcp/<token>      conector do claude.ai para o Artifact (mcp.mjs)
 //   GET  /api/corpus/*            Corpus Engine, só leitura (corpus.mjs, W20)
+//   GET  /api/speak?lang=&w=      voz ao vivo: Forvo (FORVO_KEY no .env) e Wikimedia; não grava o áudio (D-80)
 //   GET  /media/corpus/…          áudio do corpus, de IDIOMAS_MEDIA_DIR (fora do git)
 // Configuração no .env da raiz (fora do git): IDIOMAS_TOKEN (≥ 24 caracteres) e DATABASE_URL ou PGHOST/PGUSER/
 // PGDATABASE/PGPASSWORD. Sem eles a sincronização responde 503 e a página segue só com o navegador.
@@ -17,6 +18,7 @@ import { mcpRoute, readJson } from './mcp.mjs'
 import { resolveAudio } from './audioPath.mjs'
 import { runSync, pgStore, SyncError } from './sync.mjs'
 import { corpusRoute, mediaKey, mediaPath } from './corpus.mjs'
+import { speakRoute } from './speak.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -133,6 +135,7 @@ createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'método')
   const url = new URL(req.url || '/', 'http://127.0.0.1')
   if (url.pathname.startsWith('/api/corpus/')) return corpusRoute(req, res, url, corpusDb, json)
+  if (url.pathname === '/api/speak') return speakRoute(req, res, url, json)
   if (url.pathname.startsWith('/media/')) {
     const key = mediaKey(url.pathname)
     if (file(res, key && mediaPath(mediaDir, key), 'public, max-age=31536000, immutable', req.method)) return
