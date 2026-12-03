@@ -14,11 +14,15 @@ import type { LangPack, Scene } from '../lib/visual/types'
 import { REL_PT } from '../lib/visual/types'
 import { sanitizePack, sanitizeScene, sceneSvg, svgDataUrl } from '../lib/visual/scene'
 import { checkName, instructionRounds, listenRounds, nameRounds, recallScore, whereRounds, type Round, type Verdict } from '../lib/visual/activities'
+import { getPalace, savePalace, delPalace } from '../lib/visual/store'
+import { buildPalace } from '../lib/visual/palace'
+import type { Palace } from '../lib/visual/types'
+import { palaceStoryPrompt } from '../lib/prompts'
 import { addSceneCards, allScenes, delGenScene, saveGenScene, findScene, genScenes, loadPack, savePack, sceneCardCount } from '../lib/visual/store'
 import { SceneView, type Tone } from '../lib/visual/Stage'
 import OcclEditor from '../lib/visual/OcclEditor'
 
-type Act = 'explorar' | 'ouvir' | 'nomear' | 'instrucao' | 'onde' | 'lembrar'
+type Act = 'explorar' | 'ouvir' | 'nomear' | 'instrucao' | 'onde' | 'lembrar' | 'palacio'
 const ACTS: [Act, string, string][] = [
   ['explorar', 'Explorar', 'Toque nos objetos para ouvir e ler o nome.'],
   ['ouvir', 'Ouvir e tocar', 'Ouça a palavra e toque no objeto certo.'],
@@ -26,6 +30,7 @@ const ACTS: [Act, string, string][] = [
   ['instrucao', 'Seguir instrução', 'Leia ou ouça a frase e toque no que ela descreve.'],
   ['onde', 'Onde está?', 'Escolha a frase que descreve os dois objetos destacados.'],
   ['lembrar', 'Lembrar', 'Observe, esconda a cena e descreva de memória.'],
+  ['palacio', 'Palácio (exp.)', 'Experimental: a cena vira um palácio da memória. Cada objeto guarda uma das suas palavras mais esquecidas; percorra a rota e lembre.'],
 ]
 const ptOf = (s: Scene, k: string) => s.objects.find(o => o.k === k)?.pt || k
 /** Conta no dia e grava o evento (W01): item = objeto na cena, para o W09 medir domínio por palavra. */
@@ -147,6 +152,7 @@ function SceneRoom({ scene, onBack }: { scene: Scene; onBack: () => void }) {
         {act === 'nomear' && <NameGame scene={scene} pack={pack} />}
         {act === 'onde' && <WhereGame scene={scene} pack={pack} />}
         {act === 'lembrar' && <Recall scene={scene} pack={pack} />}
+        {act === 'palacio' && <PalaceRoom scene={scene} pack={pack} />}
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
         <button className="btn" onClick={() => { const n = addSceneCards(code, scene, pack); ask.setMsg(n ? `${n} cards criados: cada um mostra o objeto na cena e pede o nome.` : 'Todos os objetos desta cena já têm card.') }}>Criar cards desta cena</button>
@@ -332,4 +338,66 @@ function Recall({ scene, pack }: { scene: Scene; pack: LangPack }) {
       </div>
     </div>
   )
+}
+
+/** Palácio da memória (experimental, inspirado no KMind Palace): rota pelos objetos, 1 palavra difícil por locus, história absurda. */
+function PalaceRoom({ scene, pack }: { scene: Scene; pack: LangPack }) {
+  const code = pack.lang, lang = byCode(code), d = L(code)
+  const caps = useCaps(), ask = useAsk()
+  const [p, setP] = useState<Palace | null | undefined>(undefined)
+  const [mode, setMode] = useState<'ver' | 'andar'>('ver')
+  const [i, setI] = useState(0), [shown, setShown] = useState(false), [ok, setOk] = useState(0)
+  const [edit, setEdit] = useState('')
+  useEffect(() => { let live = true; getPalace(code, scene.id).then(x => live && setP(x)); return () => { live = false } }, [code, scene.id])
+  const loc = (k: string) => pack.items[k]?.w || k
+  if (p === undefined) return <p className="text-muted">Abrindo…</p>
+  if (!p || !p.stops.length) {
+    const can = buildPalace(scene, code, d.cards, Date.now()).stops.length
+    return (<div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+      <SceneView scene={scene} lang={code} />
+      <div className="panel">
+        <p className="text-sm text-muted mb-3">Método de loci: cada objeto da {scene.pt.toLowerCase()} guarda uma palavra que você já esqueceu pelo menos uma vez (ou a de menor estabilidade). A rota segue a ordem espacial dos objetos.</p>
+        {can ? <button className="btn y" onClick={() => { const x = buildPalace(scene, code, d.cards, Date.now()); savePalace(x); setP(x) }}>Montar com {can} palavras difíceis</button>
+          : <p className="text-muted">Ainda não há cards revisados neste idioma para guardar no palácio.</p>}
+      </div>
+    </div>)
+  }
+  const stop = p.stops[Math.min(i, p.stops.length - 1)]
+  const numbers = Object.fromEntries(p.stops.map((s, k) => [s.o, String(k + 1)]))
+  async function story(k: number) {
+    const st = p!.stops[k]
+    const j = await ask.run<{ story: string }>(palaceStoryPrompt(code, scene.pt, ptOf(scene, st.o), st.word, st.pt || ''), 'quick'); if (!j?.story) return
+    const np = { ...p!, stops: p!.stops.map((x, n) => n === k ? { ...x, story: String(j.story).slice(0, 240) } : x) }; savePalace(np); setP(np)
+  }
+  if (mode === 'andar') {
+    if (i >= p.stops.length) return <div className="panel text-center"><div className="display text-[40px] italic">{ok}/{p.stops.length}</div><p className="text-muted">palavras lembradas no percurso.</p><button className="btn y mt-2" onClick={() => { setI(0); setOk(0); setShown(false) }}>Percorrer de novo</button> <button className="btn ghost mt-2" onClick={() => { setMode('ver'); setI(0) }}>Ver o palácio</button></div>
+    const grade = (good: boolean) => { logEvent({ kind: 'drill', modality: 'recall', result: good ? 'ok' : 'fail', src: 'cenas', item: stop.card, meta: { act: 'palacio', locus: stop.o } }, code); if (good) setOk(x => x + 1); if (i === p.stops.length - 1) savePalace({ ...p, walks: p.walks + 1 }); setI(x => x + 1); setShown(false) }
+    return (<div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+      <SceneView scene={scene} marks={{ [stop.o]: shown ? 'ok' : 'focus' }} labels={{ [stop.o]: String(i + 1) }} lang={code} />
+      <div className="panel">
+        <div className="text-sm text-muted num mb-2">Parada {i + 1} de {p.stops.length} · <span style={{ fontFamily: lang.font }}>{loc(stop.o)}</span></div>
+        <p>Que palavra está guardada aqui? Pense antes de revelar.</p>
+        {!shown ? <button className="btn y mt-3" onClick={() => setShown(true)}>Revelar</button> : <>
+          <div className="mt-3"><Word code={code} w={stop.word} />{stop.pt && <div className="text-muted">{stop.pt}</div>}{stop.story && <p className="text-sm text-muted mt-1">{stop.story}</p>}</div>
+          <div className="flex gap-2 mt-3"><button className="btn" onClick={() => grade(false)}>Não lembrei</button><button className="btn y" onClick={() => grade(true)}>Lembrei</button></div>
+        </>}
+      </div>
+    </div>)
+  }
+  return (<div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+    <SceneView scene={scene} labels={numbers} lang={code} onTap={k => { const n = p.stops.findIndex(s => s.o === k); if (n >= 0) setI(n) }} marks={{ [stop.o]: 'focus' }} />
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2 flex-wrap"><button className="btn y" onClick={() => { setMode('andar'); setI(0); setOk(0); setShown(false) }}>Percorrer de memória</button><span className="text-sm text-muted self-center">{p.walks} percursos</span></div>
+      <ol className="flex flex-col gap-2">{p.stops.map((s, k) => (
+        <li key={s.o} className={'rounded-[10px] border px-3 py-2 ' + (k === i ? 'border-ink' : 'border-line')} onClick={() => setI(k)}>
+          <div className="flex justify-between gap-2 items-baseline"><span><span className="num text-muted">{k + 1}.</span> <span style={{ fontFamily: lang.font }}>{loc(s.o)}</span> → <b style={{ fontFamily: lang.font }} dir={lang.rtl ? 'rtl' : 'ltr'}>{s.word}</b></span><span className="text-sm text-muted">{s.pt}</span></div>
+          {k === i && (edit === s.o
+            ? <div className="mt-2"><textarea className="input min-h-[70px]" defaultValue={s.story || ''} id={'st-' + s.o} /><button className="btn sm mt-1" onClick={() => { const v = (document.getElementById('st-' + s.o) as HTMLTextAreaElement).value.slice(0, 240); const np = { ...p, stops: p.stops.map((x, n) => n === k ? { ...x, story: v } : x) }; savePalace(np); setP(np); setEdit('') }}>Guardar</button></div>
+            : <div className="mt-1 text-sm">{s.story ? <p className="text-muted">{s.story}</p> : <p className="text-muted">Imagine a palavra fazendo algo absurdo neste lugar.</p>}
+              <div className="flex gap-2 mt-1"><button className="btn sm ghost" onClick={() => setEdit(s.o)}>Escrever história</button>{caps.ai && <button className="btn sm ghost" disabled={ask.busy} onClick={() => story(k)}>{ask.busy ? '…' : 'História com o Claude'}</button>}</div></div>)}
+        </li>))}</ol>
+      {ask.node}
+      <button className="btn sm ghost self-start" onClick={() => { delPalace(code, scene.id); setP(null) }}>Desmontar o palácio</button>
+    </div>
+  </div>)
 }

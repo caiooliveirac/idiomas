@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { selectSentences, mediaFreq, minedToday, errorWords, difficulty } from './select'
+import { bandBonus, selectSentences, mediaFreq, minedToday, errorWords, difficulty } from './select'
 import { preteach } from './preteach'
 import { around, buildCtx, clipWindow, ctxLine } from './context'
 import type { Card } from '../fsrs'
@@ -198,5 +198,30 @@ describe('revisão do Codex no #25', () => {
     const out = selectSentences(d, sents, 'en', { cap: 1 })
     expect(out).toHaveLength(1)
     expect(out[0].targets).toEqual(['zebra'])
+  })
+})
+
+describe('W04 + W10: frequência do pacote escolhe o alvo', () => {
+  it('bandBonus favorece o top 1.000 e pune o raro', () => {
+    expect(bandBonus(1)).toBeGreaterThan(bandBonus(5))
+    expect(bandBonus(20)).toBeLessThan(0)
+    expect(bandBonus(null)).toBe(0)
+  })
+  it('sem nota do LLM, a frase cuja nova está no top 1.000 vem antes e ganha o porquê', () => {
+    const d = lexy(['ich', 'habe', 'heute', 'den', 'gesehen', 'eine', 'gekauft'])
+    const sents = ['ich habe heute den Rhinozeros gesehen', 'ich habe heute eine Zeitung gekauft']
+    const band = (w: string) => (w.toLowerCase() === 'zeitung' ? 1 : w.toLowerCase() === 'rhinozeros' ? 30 : null)
+    const out = selectSentences(d, sents, 'de', { band })
+    expect(out[0].target).toBe('Zeitung')
+    expect(out[0].why).toContain('top 1.000 do idioma')
+    const sem = selectSentences(d, sents, 'de')
+    expect(sem[0].target).toBe('Rhinozeros') // empate: ordem do texto
+  })
+  it('a nota do LLM continua mandando quando existe', () => {
+    const d = lexy(['ich', 'habe', 'heute', 'den', 'gesehen', 'eine', 'gekauft'])
+    const sents = ['ich habe heute den Rhinozeros gesehen', 'ich habe heute eine Zeitung gekauft']
+    const band = (w: string) => (w.toLowerCase() === 'zeitung' ? 1 : 30)
+    const out = selectSentences(d, sents, 'de', { band, ratings: { rhinozeros: { f: 5, rel: 2 }, zeitung: { f: 2 } } })
+    expect(out[0].target).toBe('Rhinozeros')
   })
 })

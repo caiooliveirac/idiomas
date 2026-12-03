@@ -43,7 +43,8 @@ export function mattr(words: string[], win = 25): number {
   return sum / (words.length - win + 1)
 }
 
-export interface FeatureOpts { script?: string; rank?: (w: string) => number | undefined }
+/** rank: posição de frequência da forma (1 = mais frequente); null/undefined = fora da lista (conta como rara). */
+export interface FeatureOpts { script?: string; rank?: (w: string) => number | null | undefined }
 
 export function textFeatures(text: string, lang: string, o: FeatureOpts = {}): TextFeatures {
   const script = o.script || 'latin'
@@ -70,7 +71,7 @@ export function textFeatures(text: string, lang: string, o: FeatureOpts = {}): T
     }
   }
   if (o.rank) {
-    const r = words.map(o.rank).filter((x): x is number => x != null)
+    const r = words.map(w => o.rank!(w) ?? Infinity)
     if (r.length) f.rare = r.filter(x => x > 2000).length / r.length
   }
   return f

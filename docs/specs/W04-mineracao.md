@@ -138,3 +138,10 @@ Nenhuma obrigatória: todos os itens do W04 estão feitos ou rejeitados com moti
 3. Frequência geral vem do Claude, não de lista medida. Mitigação: W10 fornece listas de frequência e `wordValue` aceita trocar a fonte.
 
 **Próximo passo exato.** Workstream fechado. Quem retomar: ler Pendências; o ponto de troca para lematização é `statusOf` em `words.ts` (W03) e para frequência medida é `wordValue` em `mining/select.ts` (W10).
+
+## Pós-fechamento: frequência do W10 na escolha do alvo
+
+- [x] `selectSentences` aceita `band` (faixa do lema em milhares, via `bandOf` do pacote `lang/<código>.json` do W10). Sem nota de frequência do LLM, o top 1.000 ganha +2,4 no valor, até 3 mil +1,2, e acima de 10 mil −1,2. A nota do LLM continua mandando quando existe (D-02: o código decide com dados, o LLM só complementa).
+- [x] Porquê "top 1.000 do idioma" no chip da frase.
+- [x] Studio carrega o pacote por idioma; sem pacote, o comportamento anterior fica igual.
+- [x] Testes: bandBonus, alvo do top 1.000 primeiro, nota do LLM prevalece.

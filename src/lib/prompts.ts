@@ -216,8 +216,15 @@ Return ONLY JSON {"pt":"short Portuguese title","env":"casa|cidade|transporte|co
 
 export function mnemoPrompt(lang: string, word: string, pt: string) {
   const L = byCode(lang)
-  return `Create a visual mnemonic for the ${L.pt} (${lang}) word "${word}" (meaning in Portuguese: "${pt}") for a Brazilian learner. Find a vivid keyword link (sound-alike in Portuguese, or a striking image of the meaning) and draw ONE simple flat picture of it with primitives on a 400×260 canvas: ["r",x,y,w,h,color,rx?], ["c",cx,cy,r,color], ["e",cx,cy,rx,ry,color], ["p","x,y x,y …",color], ["l",x1,y1,x2,y2,color,width?]; colors #hex. 8–30 primitives, all inside the canvas, no text.
-Return ONLY JSON {"caption":"one sentence in Portuguese explaining the link (keyword in CAPS)","shapes":[...]}`
+  return `Keyword method (Atkinson & Raugh) for the ${L.pt} (${lang}) word "${word}" (Portuguese meaning: "${pt}"), for a Brazilian learner.
+1) Pick ONE Portuguese keyword that sounds like the target word (or its stressed part). 2) Imagine one vivid, concrete scene where the KEYWORD interacts with the MEANING. 3) Draw that scene (not a decoration: the drawing must show both the keyword object and the meaning) with primitives on a 400×260 canvas: ["r",x,y,w,h,color,rx?], ["c",cx,cy,r,color], ["e",cx,cy,rx,ry,color], ["p","x,y x,y …",color], ["l",x1,y1,x2,y2,color,width?]; colors #hex. 8–30 primitives, all inside the canvas, no text.
+Return ONLY JSON {"keyword":"the Portuguese keyword","caption":"one sentence in Portuguese that contains the keyword in CAPS and links it to the meaning","shapes":[...]}`
+}
+
+export function palaceStoryPrompt(lang: string, place: string, locus: string, word: string, pt: string) {
+  const L = byCode(lang)
+  return `Method of loci. Place: "${place}" (Portuguese). Locus: the ${locus}. Word to remember: ${L.pt} "${word}" (Portuguese: "${pt}").
+Write ONE short, absurd, vivid sentence in Portuguese (max 25 words) where the meaning of the word does something unusual with/at the locus, so the learner sees it there. Include the target word itself once, in ${L.native}, in CAPS. Return ONLY JSON {"story":"..."}`
 }
 
 // ---- W04 · Mineração 2.0 ----

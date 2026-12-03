@@ -9,6 +9,7 @@ import { findScene, genScenes, getMnemo, getOccl, loadPack, occlNow, packNow, sa
 import { byCode } from '../languages'
 import { askJSON, caps, errMsg } from '../claude'
 import { mnemoPrompt } from '../prompts'
+import { imageEarns, mnemoEarns } from './dual'
 
 export type Tone = 'focus' | 'ok' | 'bad' | 'a' | 'b'
 const TONE: Record<Tone, string> = { focus: 'var(--red)', ok: 'var(--ok)', bad: 'var(--red)', a: 'var(--blue)', b: 'var(--red)' }
@@ -28,6 +29,13 @@ export function SceneView({ scene, marks = {}, labels, onTap, hidden, dim, lang,
   const ref = useRef<SVGSVGElement>(null)
   const inner = useMemo(() => sceneInner(scene), [scene])
   const L = lang ? byCode(lang) : null
+  // rótulos legíveis no celular: a fonte cresce quando a cena é desenhada estreita
+  const [fs, setFs] = useState(26)
+  useEffect(() => {
+    const el = ref.current; if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => { const w = el.clientWidth || scene.w; setFs(Math.round(26 * Math.min(2.2, Math.max(1, 560 / w)))) })
+    ro.observe(el); return () => ro.disconnect()
+  }, [scene.w])
   function tap(e: React.MouseEvent<SVGSVGElement>) {
     if (!onTap || hidden) return
     const hit = (e.target as Element).closest?.('[data-k]')?.getAttribute('data-k')
@@ -45,8 +53,8 @@ export function SceneView({ scene, marks = {}, labels, onTap, hidden, dim, lang,
           <rect key={k} x={b.x - 7} y={b.y - 7} width={b.w + 14} height={b.h + 14} rx={12} fill={t === 'ok' ? 'color-mix(in oklab, var(--ok) 14%, transparent)' : 'none'} stroke={TONE[t]} strokeWidth={5} pointerEvents="none" className="vis-mark" />
         ) })}
         {!hidden && labels && Object.entries(labels).map(([k, t]) => { const b = boxes[k]; if (!b || !t) return null
-          const y = b.y > 34 ? b.y - 10 : b.y + b.h + 26, x = Math.min(scene.w - 60, Math.max(60, b.x + b.w / 2))
-          return <text key={k} x={x} y={y} textAnchor="middle" direction={L?.rtl ? 'rtl' : 'ltr'} pointerEvents="none" style={{ fontFamily: L?.font, fontSize: 26, fontWeight: 600, paintOrder: 'stroke', stroke: '#fbfaf7', strokeWidth: 7, fill: '#1d1d1b' }}>{t}</text>
+          const y = b.y > fs + 8 ? b.y - 10 : b.y + b.h + fs, x = Math.min(scene.w - 60, Math.max(60, b.x + b.w / 2))
+          return <text key={k} x={x} y={y} textAnchor="middle" direction={L?.rtl ? 'rtl' : 'ltr'} pointerEvents="none" style={{ fontFamily: L?.font, fontSize: fs, fontWeight: 600, paintOrder: 'stroke', stroke: '#fbfaf7', strokeWidth: fs / 4, fill: '#1d1d1b' }}>{t}</text>
         })}
       </svg>
       {hidden && <div className="absolute inset-0 grid place-items-center text-muted text-sm">Cena escondida: descreva de memória.</div>}
@@ -128,7 +136,8 @@ export function MnemoBox({ card, code }: { card: Card; code: string }) {
     try {
       const j = await askJSON(mnemoPrompt(code, card.lemma, card.pt || ''), { tier: 'default' })
       const x = sanitizeMnemo(j)
-      if (!x) { setMsg('O desenho veio inválido. Tente de novo.'); return }
+      const ok = x && mnemoEarns(x)
+      if (!x || !ok?.ok) { setMsg('O mnemônico veio fraco (' + (ok?.why || 'desenho inválido') + '). Tente de novo.'); return }
       saveMnemo(code, card.id, x); setM(x); setMsg('')
     } catch (err) { setMsg(errMsg(err)) } finally { setBusy(false) }
   }
@@ -136,11 +145,12 @@ export function MnemoBox({ card, code }: { card: Card; code: string }) {
   if (m) return (
     <figure className="mt-3 flex gap-3 items-center max-[520px]:flex-col max-[520px]:items-start" onClick={e => e.stopPropagation()}>
       <div className="w-[180px] flex-none rounded-lg border border-line bg-panel overflow-hidden [&>svg]:block [&>svg]:w-full [&>svg]:h-auto" dangerouslySetInnerHTML={{ __html: mnemoSvg(m) }} />
-      <figcaption className="text-sm text-muted">{m.caption}</figcaption>
+      <figcaption className="text-sm text-muted">{m.keyword && <div className="text-ink font-semibold">Palavra-chave: {m.keyword}</div>}{m.caption}</figcaption>
     </figure>
   )
-  if (!caps.ai) return null
-  return <div className="mt-2 flex items-center gap-2"><button className="btn sm ghost" disabled={busy} onClick={make}>{busy ? 'Desenhando…' : '✎ Imagem mnemônica'}</button><span className="status text-sm">{msg}</span></div>
+  // Sem a imagem o card fica mais fraco? Só oferecemos depois de um esquecimento (D-35: nada de imagem decorativa).
+  if (!caps.ai || card.vis || !imageEarns(card).ok) return null
+  return <div className="mt-2 flex items-center gap-2 flex-wrap"><button className="btn sm ghost" disabled={busy} onClick={make} title="Método da palavra-chave: uma palavra em português com som parecido, ligada ao significado numa imagem">{busy ? 'Desenhando…' : '✎ Palavra-chave com imagem'}</button><span className="status text-sm">{msg}</span></div>
 }
 
 export type { LangPack }

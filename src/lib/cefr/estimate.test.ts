@@ -34,6 +34,7 @@ describe('traços', () => {
   it('lista de frequência opcional', () => {
     const f = textFeatures('der Hund und die Katze', 'de', { rank: w => ({ der: 1, und: 2, die: 3, hund: 900, katze: 5000 } as any)[w] })
     expect(f.rare).toBeCloseTo(1 / 5)
+    expect(textFeatures('der Hund xyz', 'de', { rank: w => ({ der: 1, hund: 900 } as any)[w] }).rare).toBeCloseTo(1 / 3)   // fora da lista conta como rara
   })
   it('níveis de kanji', () => { expect(kanjiLevel('日')).toBe(1); expect(kanjiLevel('氏')).toBe(5); expect(kanjiLevel('A')).toBe(6) })
 })
