@@ -14,7 +14,7 @@
 // Este arquivo é puro até a seção "runtime": a parte de cima não toca em db, DOM nem relógio
 // (o import do store só é usado lá embaixo).
 
-import { schedule, type Card, type Grade } from './fsrs'
+import { schedule, type Card, type Grade, type SchedOpts } from './fsrs'
 import * as db from './store'
 
 export const EVENT_V = 1
@@ -33,7 +33,8 @@ export const RESULTS: Result[] = ['ok', 'fail', 'partial', 'done']
 export type FsrsState = 0 | 1 | 2 | 3
 export const STATE_NUM: Record<NonNullable<Card['state']>, FsrsState> = { new: 0, learning: 1, review: 2, relearning: 3 }
 
-export interface MemSnap { S?: number; D?: number; due?: number; state?: FsrsState }
+/** `sched` (dias de calendário agendados, FSRS-6/W02) é opcional e acrescentado em 2026-12-03 (append-only, D-32). */
+export interface MemSnap { S?: number; D?: number; due?: number; state?: FsrsState; sched?: number }
 /** Bloco de revisão FSRS (só em kind 'review'). */
 export interface ReviewInfo {
   state: FsrsState          // estado do card ANTES desta revisão
@@ -139,6 +140,7 @@ const snap = (c: Card): MemSnap => {
   if (c.S !== undefined) s.S = c.S
   if (c.D !== undefined) s.D = c.D
   if (c.due !== undefined) s.due = c.due
+  if (c.sched !== undefined) s.sched = c.sched
   return s
 }
 const DAY_MS = 864e5
@@ -160,9 +162,15 @@ export function reviewEvent(before: Card, after: Card, grade: Grade, now: number
  * Reconstrói o estado do card reaplicando as revisões do log (D-04: estado derivado).
  * Só funciona para cards cujo histórico começa em New (os anteriores ao log não têm passado).
  */
-export function rebuildCard(base: Card, events: LearningEvent[]): Card {
+export function rebuildCard(base: Card, events: LearningEvent[], opts: Omit<SchedOpts, 'ret' | 'plan'> = {}): Card {
   let c: Card = { id: base.id, word: base.word, lemma: base.lemma, front: base.front, de: base.de, pt: base.pt, why: base.why, translit: base.translit, domain: base.domain, source: base.source, created: base.created, state: 'new' }
-  for (const e of events.filter(x => x.kind === 'review' && x.item === base.id).sort((a, b) => a.t - b.t)) c = schedule(c, e.grade!, e.t, e.rv?.ret ?? 0.9)
+  for (const e of events.filter(x => x.kind === 'review' && x.item === base.id).sort((a, b) => a.t - b.t)) {
+    c = schedule(c, e.grade!, e.t, { ...opts, ret: e.rv?.ret ?? 0.9 })
+    // a agenda (W02: prova, plantão, carga) decide o dia com dados do momento; o log guarda o que foi decidido
+    const a = e.rv?.after
+    if (a?.due !== undefined) c.due = a.due
+    if (a?.sched !== undefined) c.sched = a.sched
+  }
   for (const k of Object.keys(c) as (keyof Card)[]) if (c[k] === undefined) delete c[k]
   return c
 }

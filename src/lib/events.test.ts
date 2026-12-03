@@ -75,6 +75,16 @@ describe('rebuildCard (estado derivado do log)', () => {
     const shuffled = [...evs].reverse()
     expect(rebuildCard(newCard(), shuffled)).toEqual(card)
   })
+  it('com agenda (planner) e pesos pessoais: S/D/estado do modelo + due/sched do log (W02)', () => {
+    const w = [0.3, 1.5, 2.5, 9, 6.2, 0.8, 3, 0.002, 1.9, 0.17, 0.8, 1.5, 0.06, 0.26, 1.6, 0.6, 1.9, 0.54, 0.09, 0.07, 0.15]
+    const plan = (_c: Card, ivl: number, now: number) => Math.floor(now / DAY) + ivl + 3 // empurra 3 dias (plantão)
+    let c = newCard(); const evs: LearningEvent[] = []
+    for (const [g, t] of [[3, T0], [3, T0 + 10 * MIN], [3, T0 + 6 * DAY], [1, T0 + 30 * DAY], [3, T0 + 30 * DAY + 10 * MIN]] as [Grade, number][]) {
+      const a = schedule(c, g, t, { ret: 0.9, w, plan })
+      evs.push(makeEvent(reviewEvent(c, a, g, t, 0.9), 'de', t, rand)); c = a
+    }
+    expect(rebuildCard(newCard(), evs, { w })).toEqual(c)
+  })
   it('ignora revisões de outros cards', () => {
     const a = study(newCard('a', 'Haus'), [[3, T0], [3, T0 + 10 * MIN]])
     const b = study(newCard('b', 'Baum'), [[1, T0 + MIN]])
