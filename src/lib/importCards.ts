@@ -2,7 +2,7 @@
 // e JSON (backup do próprio app ou lista de objetos). O .apkg continua fora (D-16); o Anki exporta texto puro em
 // Arquivo → Exportar → "Notas em texto puro", e esse arquivo entra aqui.
 // Nada é gravado direto nos cards: o importador gera pedidos `cards.add` para a caixa de entrada do W12, que valida
-// escrita, glosa até o A2, duplicatas e marca tudo para revisão (D-35, D-54).
+// escrita, glosa até o A2, duplicatas e marca tudo para revisão (D-35, D-60).
 import { EXPORT_FORMAT } from './exportData'
 import { INBOX_V, LIMITS, type InboxDoc } from './agentInbox'
 

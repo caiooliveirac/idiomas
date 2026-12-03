@@ -13,9 +13,10 @@ import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
 import Boss from './Boss'
 import * as db from '../lib/store'
-import { tracks, galaxy, type Best, type TrackView } from '../lib/game/tracks'
+import { tracks, galaxy, type Best } from '../lib/game/tracks'
 import { totalH } from '../lib/input'
 import { THEMES } from '../lib/prompts'
+import { HeroAndQuests, TerritoryMap, Trophies, LeechBoss } from './CampaignDepth'
 
 const WD = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 const fmt = (n: number) => (Math.round(n) === n ? String(n) : n.toFixed(1).replace('.', ','))
@@ -67,6 +68,8 @@ export default function Campaign() {
       <h1 className="display text-[34px] mb-1">Campanha</h1>
       <p className="text-muted max-w-[68ch] mb-8">XP de maestria só nasce de evidência: acertar na 1ª tentativa o que estava difícil de lembrar, entender um áudio com perguntas, escrever o ditado, falar e ser comparado pelo reconhecimento de voz. Minutos, cards vistos e autoavaliação não rendem XP. Nada aqui se perde, e semana falhada não apaga nada.</p>
 
+      {evs && <HeroAndQuests code={code} evs={evs} />}
+
       <section className="mb-10">
         <h2 className="display text-[22px] mb-3">Esta semana</h2>
         <div className="grid grid-cols-3 max-[600px]:grid-cols-2 gap-6 mb-5">
@@ -91,6 +94,7 @@ export default function Campaign() {
       <section className="mb-10">
         <h2 className="display text-[22px] mb-3">Chefe</h2>
         <Boss code={code} />
+        {evs && <div className="mt-5"><LeechBoss code={code} evs={evs} /></div>}
       </section>
 
       {evs && <Territories code={code} evs={evs} />}
@@ -127,13 +131,6 @@ export default function Campaign() {
   )
 }
 
-const ST: Record<string, { c: string; t: string }> = {
-  won: { c: 'bg-ink text-bg border-ink', t: 'conquistado' },
-  evidence: { c: 'border-dashed border-ink', t: 'falta evidência' },
-  patrol: { c: 'border-red text-red', t: 'precisa de patrulha' },
-  locked: { c: 'border-line text-muted', t: 'a conquistar' },
-}
-
 /** Trilhas por habilidade e galáxia de tópicos, só com evidência. */
 function Territories({ code, evs }: { code: string; evs: LearningEvent[] }) {
   const d = L(code)
@@ -148,8 +145,13 @@ function Territories({ code, evs }: { code: string; evs: LearningEvent[] }) {
     <>
       <section className="mb-10">
         <h2 className="display text-[22px] mb-1">Territórios</h2>
-        <p className="text-sm text-muted mb-4 max-w-[68ch]">Cada território cai só com evidência medida. Em Ouvir, as horas abrem o território, mas ele só fica seu com compreensão medida em escutas com perguntas.</p>
-        <div className="grid gap-5">{r.views.map(v => <TrackRow key={v.id} v={v} />)}</div>
+        <p className="text-sm text-muted mb-4 max-w-[68ch]">Cada território cai só com evidência medida; nada se compra com XP. Em Ouvir, as horas abrem o território, mas ele só fica seu com compreensão medida em escutas com perguntas.</p>
+        <TerritoryMap views={r.views} />
+        <div className="grid gap-1 mt-3">{r.views.flatMap(v => v.nodes.filter(n => n.state === 'evidence').slice(0, 1).map(n => <p key={n.id} className="text-[12.5px] text-muted">{n.hint}</p>))}</div>
+      </section>
+      <section className="mb-10">
+        <h2 className="display text-[22px] mb-1">Conquistas</h2>
+        <Trophies code={code} evs={evs} views={r.views} />
       </section>
       <section className="mb-10">
         <h2 className="display text-[22px] mb-1">Galáxia de tópicos</h2>
@@ -157,22 +159,6 @@ function Territories({ code, evs }: { code: string; evs: LearningEvent[] }) {
         <Galaxy stars={stars} />
       </section>
     </>
-  )
-}
-
-function TrackRow({ v }: { v: TrackView }) {
-  return (
-    <div>
-      <div className="flex justify-between gap-2 text-sm mb-1.5"><b className="font-semibold">{v.label}</b><span className="text-muted">{v.unit}</span></div>
-      <div className="flex flex-wrap gap-1.5">
-        {v.nodes.map(n => (
-          <div key={n.id} className={'border rounded-md px-2 py-1 text-[12.5px] ' + ST[n.state].c} title={(n.hint || '') + ` · ${ST[n.state].t} · ${n.have}/${n.need}`}>
-            {n.label}{n.state === 'won' ? ' ✓' : n.state === 'patrol' ? ' ↺' : ''}
-          </div>
-        ))}
-      </div>
-      {v.nodes.filter(n => n.state === 'evidence').slice(0, 1).map(n => <p key={n.id} className="text-[12.5px] text-muted mt-1.5">{n.hint}</p>)}
-    </div>
   )
 }
 

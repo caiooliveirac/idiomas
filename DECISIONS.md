@@ -195,3 +195,7 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Decisão.** "Comparar algoritmos" mostra FSRS-6, os pesos em uso, FSRS-5, SM-2 e a média de acertos nas revisões do idioma, sem trocar nada. Trocar pesos continua sendo só pelo otimizador do W02, com hold-out.
 **Motivo.** Com poucas revisões a ordem é ruído; a comparação serve para ver se o FSRS ganha do piso nos dados do Caio, não para escolher agendador.
 **Gatilho para rever.** Mais de 1.000 revisões em um idioma com o SM-2 ganhando do FSRS no log loss.
+
+## D-62 · Conquistas, missões do dia e personagem só por evidência (2026-12-03, W08 fatia 4)
+**Decisão.** A campanha ganha (1) conquistas por maestria derivadas do log e gravadas com a data da 1ª vez em `l-<lang>/game/trophies` (não se perdem); (2) até 3 missões do dia (1 em dia de plantão), sorteadas por (idioma, dia) a partir do estado da campanha e gravadas em `l-<lang>/game/quests-<dia>`; (3) ficha de personagem cujo posto e atributos são territórios conquistados, nunca XP; (4) mapa de territórios em colmeia; (5) chefe das sanguessugas, permanente, domado só por acerto de 1ª tentativa ≥ 7 dias depois do último erro.
+**Motivo.** O pedido era aprofundar a gamificação (RPG, quests, bosses, conquistas) sem cair em D-35. Por isso: missão **não paga nada à parte** (a evidência que a cumpre já rende o XP normal), conquista nenhuma conta lição, minutos ou dias abertos, e o nível do personagem não sobe por pontos (I-114 rejeitado continua rejeitado). Nenhum schema muda (D-32): tudo lê eventos e cards existentes.

@@ -1,6 +1,6 @@
 # W08 · Gamificação por competência
 
-Estado: **concluído** (fatias 1–3). Todos os itens do ROADMAP W08 e do adendo Meta feitos; nada rejeitado além do registrado em "Não entra". Branch: `claude/project-thread-v08deq`.
+Estado: **concluído** (fatias 1–4; a fatia 4 aprofunda a campanha, ver abaixo). Todos os itens do ROADMAP W08 e do adendo Meta feitos; nada rejeitado além do registrado em "Não entra". Branch: `claude/project-thread-v08deq`.
 
 Regra-mãe (D-03): XP, constância semanal e mapa motivam; **domínio e desbloqueio de competência só com evidência**. O software é dono do estado; o Claude só narra e gera itens (D-02). Tudo é derivado do log de eventos por idioma (D-04): a campanha pode ser reconstruída do zero e não se perde.
 
@@ -170,6 +170,22 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - [x] Ciclo de crítica 2 registrado abaixo
 - [x] Teste em de, ja, ar (testes de economia, chefe e trilhas rodam com lemas/itens nos três; IME do japonês tratado no chefe)
 - [x] Publicar Artifact e fechar (v25 pela própria thread; v38 e seguintes pela thread publicadora, regra do coordenador)
+
+## Fatia 4 · Aprofundamento (2026-12-03, branch `claude/project-thread-tuqixq`, D-62)
+
+Pedido do Caio: tocar o que ficou adiado ou raso na gamificação (RPG, quests, território, bosses, conquistas), sem ferir D-03/D-35.
+
+- [x] **Conquistas por maestria** (`game/trophies.ts`, 18): lembrar de primeira após 30/90/180 dias, palavra resgatada, sanguessuga domada, retenção real ≥ alvo em 30 dias com 100 revisões vencidas, constelação acesa (tópico com ≥ 10 cards todos firmes), ouvido medido, todas as perguntas, texto real ≥ 97 %, missão pela voz, pronúncia ≥ 95 % por reconhecimento, ditado limpo, texto de ≥ 50 palavras sem correção, 1 e 4 chefes, chefe sem erro, bandeira em todas as trilhas. [INSPIRADO EM: askesis, troféus derivados do histórico] Data da 1ª vez gravada em `l-<lang>/game/trophies`; não se perde quando a evidência envelhece. Teste: 900 eventos de volume não dão nenhuma conquista.
+- [x] **Missões do dia** (`game/quests.ts`): candidatas saem do estado (patrulha, atraso com chefe trancado, chefe jogável, palavras que caíram na semana, escuta que falta para Ouvir, fronteira mais próxima de Ler/Falar/Escrever); prioridades 0–1 entram primeiro, o resto por sorteio com semente (idioma, dia); teto 3, ou 1 em plantão. Seleção gravada em `l-<lang>/game/quests-<dia>` para não mudar ao longo do dia. Só se cumprem com evidência do próprio dia; **não pagam XP** (D-35). Selo "missões do dia" no Hoje.
+- [x] **Ficha de personagem** (`game/hero.ts`): cinco atributos (Memória, Ouvido, Leitura, Voz, Pena) = fração de territórios conquistados por trilha; posto (Recruta → Lenda) pelo total de territórios; classe pelo atributo mais forte; patrulha não conta. [MELHORIA sobre Moodle Level Up XP: nível por evidência, não por pontos]
+- [x] **Mapa de territórios** em colmeia SVG (`hexMap`), uma linha por trilha, fronteira marcada ⚔, patrulha ↺; toque mostra o que falta. Substitui as fileiras de chips. [INSPIRADO EM: Retention Royale, territórios num mapa; nada se compra]
+- [x] **Chefe das sanguessugas** (`game/leech.ts`): permanente, lista as palavras que viraram sanguessuga; cada uma cai com acerto de 1ª tentativa ≥ 7 dias depois do último erro; suspensa fica aberta até ser reativada em Cards. Sem prazo e sem dano.
+- [x] Testes: `game/depth.test.ts` (24), inclusive de/ja/ar no chefe das sanguessugas e determinismo das missões.
+- [x] Ciclo de crítica 3 (abaixo).
+
+**Ciclo de crítica 3.** (1) Missão que paga bônus seria "pontos por completar tarefa" (D-35): tirei qualquer recompensa; a missão só aponta para onde a evidência vale mais hoje. (2) A missão "zere o atraso" sumia ao ser cumprida, porque a lista era recalculada do estado: agora a seleção do dia é gravada. (3) "Palavra resgatada" contava erro durante a aprendizagem (card novo): agora só erro em Review. (4) O sorteio favorecia as menos urgentes (peso invertido): corrigido e testado pelo determinismo. (5) Nível por XP foi considerado e rejeitado de novo (I-114): o posto usa territórios.
+
+**Handoff da fatia 4.** Arquivos: `src/lib/game/{trophies,quests,hero,leech}.ts`, `depth.test.ts`, `src/views/CampaignDepth.tsx`; aditivos em `Campaign.tsx` (seções novas) e `Today.tsx` (selo). Formas de falhar: (a) `db.list('l-<lang>/game')` sem permissão de listar → conquistas de chefe ficam em 0 (mitigação: só afeta 3 conquistas); (b) muitas conquistas na tela viram ruído → agrupadas por trilha, apagadas até conquistar; (c) missão de fala aponta para Missões, mas o shadowing do Treinar sem `asr` não cumpre (pendência W11 já registrada); (d) limiares (30/90/180 d, 100 revisões) são chute inicial → recalibrar com o W13; (e) o mapa fica pequeno em 390 px → rola na horizontal. Não testado ao vivo com dados reais.
 
 ## Ciclos de crítica
 

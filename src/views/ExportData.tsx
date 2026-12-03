@@ -32,7 +32,7 @@ export default function ExportData() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [imsg, setImsg] = useState('')
-  /** I-91: arquivo → pedidos cards.add na caixa do idioma atual; a caixa valida e os cards nascem para revisão (D-54). */
+  /** I-91: arquivo → pedidos cards.add na caixa do idioma atual; a caixa valida e os cards nascem para revisão (D-60). */
   async function importFile(f: File | undefined) {
     if (!f) return
     const code = app.global.current, lang = byCode(code)
