@@ -208,7 +208,7 @@ export async function checkInbox(code: string) {
         const x = L(code), byId = new Map(cs.map(c => [c.id, c])), wasNew = x.cards.filter(c => byId.has(c.id) && (!c.state || c.state === 'new')).length
         // W01: cada revisão conversada vira evento de revisão (id derivado do rid: reprocessar não duplica)
         const cur = new Map(x.cards.map(c => [c.id, c])), ret = x.prof.retention
-        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
+        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea:' + r.rid, src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
         x.cards = x.cards.map(c => byId.get(c.id) || c); cs.forEach(c => saveCard(c, code))
         const dy = day(code); dy.reviews += rs.length; dy.newCards += wasNew; dy.again += rs.filter(r => r.grade === 1).length; saveDay(code)
       },
