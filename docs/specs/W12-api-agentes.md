@@ -117,8 +117,8 @@ Resultado gravado pelo app:
 - [x] Adendo Meta: `dueList`, `needsReview`, `domains` no resumo
 - [x] Adendo Meta: exportação JSON/CSV em 1 clique (capacidade `downloads`) + testes
 - [x] Adendo Meta: bases extras no FINDINGS (Armin e llm-tutor não localizados por nome; substitutos estudados; CardOverflow sem acesso ao código)
-- [ ] Avisar o W06 de que `scn/drafts/*` existe para ele carregar
-- [ ] Badge "para revisar" nos itens da biblioteca vindos de `text.add` (Sources é de outra thread; pedir ou fazer aditivo)
+- [x] Avisar o W06 de que `scn/drafts/*` existe para ele carregar (mensagem à thread do W06 em 2026-12-03)
+- [x] Badge "de agente · revisar" nos itens da biblioteca vindos de `text.add` (aditivo em Sources; some depois de lido)
 - [x] Ciclo de crítica 2 e refino
 - [x] Testes em de, ja e ar (unitários; ponta a ponta só em de)
 - [ ] DoD D-07 completo; program-state.json atualizado
@@ -155,7 +155,7 @@ Resultado gravado pelo app:
 
 **Testes:** `npm run check` → `Tests 293 passed (293)` (tsc sem erros, depois do rebase sobre W01, W02, W03, W04 e W11); `npm run build` → `dist/artifact.html 713 KB`. As revisões conversadas usam os pesos efetivos do W02 (`effectiveW`).
 
-**O que não foi feito:** teste ponta a ponta do lado do app (precisa o Caio abrir o app em alemão); badge de revisão na biblioteca; W06 ainda não lê `scn/drafts`.
+**O que não foi feito:** teste ponta a ponta do lado do app (precisa o Caio abrir o app em alemão); o W06 ainda não lê `scn/drafts` (avisado). A publicação com o #34 foi feita por outra sessão a partir do main (conferido: a versão viva contém o painel "Criados por agentes").
 
 **O que a próxima sessão precisa saber:** a idempotência do `review.log` está nos próprios documentos da caixa (`result.created` guarda os `rid`), então não apague `review.log` processados. A capacidade `downloads` foi acrescentada à publicação: republique sempre com `db, user, sample, tts, dictation, downloads` + `mcp host:claude_browser [preview_start, get_page_text]`.
 
