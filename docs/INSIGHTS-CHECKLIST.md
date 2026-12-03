@@ -216,6 +216,24 @@ Proposta de tornar o Tatoeba uma fonte entre várias. Spec [W20](specs/W20-corpu
 | [ ] | I-144 | Uma frase, várias habilidades, nota por habilidade | GP | ausente | — | não feito (sem bloqueio): W05 |
 | [x] | I-145 | Metas progressivas de corpus (~20 mil/idioma, ~10 GB) | GP | processo | gatilho do bucket na D-78 | |
 
+## 4b. RPG do mentor-residencia (MR, 2026-12-03)
+
+Elementos do RPG clínico do repo `mentor-residencia` do Caio (`src/lib/rpg.ts`). Spec [W08, fatia 5](specs/W08-gamificacao.md), decisão D-81, texto em FINDINGS ("W08 fatia 5").
+
+| ✓ | ID | Insight | Fonte | Situação | Onde foi útil | Bloqueio / motivo |
+|---|---|---|---|---|---|---|
+| [x] | I-146 | MVP semanal com HP e registro de dano | MR | implementado | W08 `game/rpg.ts` (`beast`), Campanha "Fera da semana" | dano = XP de maestria já pago, nada novo paga XP |
+| [x] | I-147 | Chefe rotativo com fraqueza | MR | implementado | 5 feras (uma por trilha), fraqueza ×1,5 por (semana, idioma) | |
+| [x] | I-148 | Build que amplifica um tipo de evidência | MR | implementado | foco da semana ×1,35 em `l-<lang>/game/focus`, travado até domingo | |
+| [x] | I-149 | Combos de sinergia semanais | MR | implementado | tríade, ciclo do erro, ouvido→boca, memória longa, chefe; cada um tira 10 % do HP | sem XP à parte (D-62) |
+| [x] | I-150 | Equipamento 5 slots × 3 graus com próximo item | MR | implementado | `gearOf`: grau por territórios, patrulha enferruja e tira o bônus | |
+| [x] | I-151 | Álbum de cartas permanente | MR | implementado | bestiário em `l-<lang>/game/bestiary` | as 18 conquistas já eram o resto do álbum |
+| [x] | I-152 | Turma simulada com rivais fictícios | MR | rejeitado | trocado pelo ritmo do próprio aluno (HP e "à frente/atrás do seu ritmo") | decisão de design: D-35, ranking e gente inventada |
+| [x] | I-153 | Base Lv por XP, Job Lv | MR | rejeitado | posto por territórios já existe | decisão de design: I-114 |
+| [ ] | I-154 | Avatar customizável com equipamento visível | MR | ausente | — | decisão de design: sem arte própria ainda (D-05) |
+| [ ] | I-155 | Calibração por confiança declarada (certeza/dúvida/chute) | MR | ausente | — | não feito (sem bloqueio): pede campo opcional no evento (W01) e a pergunta no card (W05) |
+| [x] | I-156 | Skills passivas com nível | MR | implementado | absorvido pelo bônus do equipamento | uma camada a menos de número |
+
 ## 5. O que só você destrava
 
 - **Rede da nuvem:** destravado no Mac do Caio em 2026-12-03 (P3): Tatoeba, Kaikki, UniversalCEFR e LanguageTool. Ainda fora: OPUS (sem resposta também do Mac) e o clone do CardOverflow. Leipzig e FLEURS abrem do Mac, mas não têm uso definido. Comandos em `docs/specs/W10-dados-linguisticos.md`, "Fatia 2".
