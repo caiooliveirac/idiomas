@@ -76,11 +76,14 @@
       "title": "Motor de cenários e missões",
       "wave": 1,
       "depends": [],
-      "state": "em andamento",
+      "state": "entregue",
       "spec": "docs/specs/W06-cenarios.md",
       "branch": "claude/project-thread-13cyzf",
-      "prs": [],
-      "next": "fatia 2: prompts, aba Missões, retomada e migração da conversa com papel"
+      "prs": [
+        17,
+        "fatia 2"
+      ],
+      "next": "ligar run.events ao log do W01 quando events.ts existir; checar vazamento de slot na fala"
     },
     {
       "id": "W07",

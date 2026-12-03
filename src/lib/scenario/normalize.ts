@@ -38,3 +38,15 @@ export function mentions(text: string, value: string): boolean {
   // palavra significativa: 3+ letras latinas/cirílicas, ou 2+ em escritas densas (CJK, hangul)
   return v.split(' ').filter(w => [...w].length >= 3 || ([...w].length >= 2 && /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(w))).some(w => t.includes(w))
 }
+
+/** Quantos candidatos de uma lista "A (papel), B, C" a frase menciona. */
+export function countMentions(text: string, list: string): number {
+  return String(list || '').split(/[,;、，،]/).map(x => x.replace(/\(.*?\)|（.*?）/g, '').trim()).filter(Boolean).filter(c => mentions(text, c)).length
+}
+
+/** Citação curta demais não prova nada: pelo menos 6 caracteres significativos (3 em escritas densas), ou a fala inteira se for menor. */
+export function longEnough(quote: string, text: string): boolean {
+  const q = [...normQ(quote).replace(/\s/g, '')], t = [...normQ(text).replace(/\s/g, '')]
+  const dense = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u.test(quote)
+  return q.length >= Math.min(dense ? 3 : 6, t.length)
+}
