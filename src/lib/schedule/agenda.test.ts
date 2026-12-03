@@ -141,6 +141,16 @@ describe('reconcile', () => {
     const moves = reconcile([{ id: 'a', due: T + 2, last: T }], c, T, null, new Map())
     expect(moves[0].to).toBe(T + 5)
   })
+  it('adiamento depois de um bloqueio longo espalha em vez de empilhar no primeiro dia livre (crítica 2)', () => {
+    const c = cfg({ blocked: [{ from: iso(T + 1), to: iso(T + 20), mode: 'off' }] })
+    const cards = Array.from({ length: 40 }, (_, i) => ({ id: 'k' + i, due: T + 2 + (i % 18), last: T - 30 }))
+    const moves = reconcile(cards, c, T, null, new Map())
+    expect(moves).toHaveLength(40)
+    const per = new Map<number, number>(); for (const m of moves) per.set(m.to, (per.get(m.to) || 0) + 1)
+    expect(Math.min(...moves.map(m => m.to))).toBe(T + 21)
+    expect(Math.max(...per.values())).toBeLessThan(15)   // antes: os 40 caíam em T+21
+    expect(Math.max(...moves.map(m => m.to))).toBeLessThanOrEqual(T + 21 + Math.ceil(0.15 * 50))
+  })
   it('agenda sem bloqueio nem prova não move nada', () => {
     expect(reconcile([{ id: 'a', due: T + 9, last: T - 1 }], cfg(), T, null, new Map())).toEqual([])
   })

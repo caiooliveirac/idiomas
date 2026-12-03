@@ -81,6 +81,11 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 **Motivo.** `fsrs-browser` exige memória WASM compartilhada (`crossOriginIsolated`) e worker separado, que o Artifact não oferece; `@open-spaced-repetition/binding` é nativo. O volume de um aluno (milhares de revisões) cabe em segundos no navegador. Rodar fora dependeria de tarefa agendada e de exportar dados pessoais.
 **Gatilho para rever.** Otimização lenta (> 10 s) ou pesos que não batem com os do `py-fsrs` nos mesmos dados.
 
+## D-15 · Card e CardState separados nos tipos, juntos no db (2026-12-03, W02)
+**Decisão.** `src/lib/fsrs.ts` define `CardContent` (o que se estuda) e `CardState` (memória e agenda); `Card = CardContent & CardState`. O agendador puro `nextState(state, nota, agora, opções)` só lê e devolve `CardState` (`stateOf` extrai os campos de `STATE_KEYS`). No `db` cada card continua num único documento `l-<lang>/cards/<id>`: não há migração de dados.
+**Motivo.** O adendo do Meta pede o scheduler independente do conteúdo, o que os tipos já garantem. Partir o documento em dois dobraria as escritas a cada revisão e abriria a chance de conteúdo e estado ficarem dessincronizados entre aparelhos (D-36), sem ganho para um usuário só. O schema do ReviewLog (D-32) não muda.
+**Gatilho para rever.** Cards compartilhados entre pessoas (conteúdo comum, estado por pessoa) ou um baralho grande o bastante para que ler só os estados pese.
+
 ---
 ## D-13 · PDF fica fora do HTML único; EPUB entra sem dependência (2026-12-03, W04)
 **Decisão.** O Estúdio importa EPUB com um leitor de ZIP próprio e o `DecompressionStream` do navegador (zero KB de dependência). PDF não: o `pdfjs-dist` 6.5 custa ~1,75 MB minificado (`pdf.min.mjs` 474 KB + `pdf.worker.min.mjs` 1,27 MB), quase 3,6× o app inteiro (670 KB), carregado a cada abertura, inclusive no celular.
