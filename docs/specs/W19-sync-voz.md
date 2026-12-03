@@ -28,9 +28,15 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [ ] Caio adiciona `https://idiomas.mnrs.com.br/mcp` como conector personalizado e o Artifact chama `idiomas_ping` (espera deploy e a publicação, que é da thread "Trazer textos reais da web")
 - [x] Caio aprova a fonte única no Postgres (D-75)
 - [ ] Caio escolhe o login do site (mnrs-portal ou Cloudflare Access); até lá, `/api` e as ferramentas de progresso exigem um token do `.env`
-- [ ] Migration `002` (revisões, perfil, cursores) e `/api` com login
-- [ ] Ferramentas de progresso no `/mcp`, com o mesmo login
-- [ ] Fila offline e envio de eventos no Artifact e no site; semear com um "Baixar tudo"
+- [x] Migration `002_sync.sql`: tabela `sync_doc` (um documento do app por caminho, `rev` como cursor)
+- [x] `POST /api/sync` com `Authorization: Bearer <IDIOMAS_TOKEN>` e `idiomas_sync` em `/mcp/<token>`; sem token ou sem banco respondem 401/404/503
+- [x] Fusão por tipo no servidor (`server/syncMerge.mjs`): card por revisões (apagar vence), dia pelo maior contador, eventos por união, resto pelo mais recente
+- [x] Cliente (`src/lib/sync.ts`): toda gravação do `store` marca o caminho; rodada puxa antes de mandar num aparelho novo, semeia uma vez, manda e puxa; recarrega o idioma que mudou
+- [x] Painel "Sincronização" em Progresso (status, "Sincronizar agora", token no site)
+- [x] Testado ponta a ponta com Postgres 16 local: dois aparelhos, card fundido por reps, 401 sem token, 413 acima de 2 MB, navegador conectando pelo painel
+- [ ] No magalu: rodar `002_sync.sql`, pôr `IDIOMAS_TOKEN` e o acesso ao Postgres no `.env` do app, reiniciar o pm2
+- [ ] Caio adiciona o conector personalizado "idiomas" com `https://idiomas.mnrs.com.br/mcp/<token>`; depois a D-37 ganha `{"server": "idiomas", "tools": ["idiomas_ping", "idiomas_sync"]}` e a thread publicadora republica
+- [ ] Primeira semeadura: abrir o Artifact com o conector ligado (ele manda tudo); depois abrir o site e colar o token
 - [ ] `voices.ts` com as vozes escolhidas pelo Caio (3 prévias por idioma, começando pelo alemão)
 - [ ] TTS com cache no servidor e teto de créditos
 - [ ] Agente de conversa do alemão (pronto-socorro) com webhook que grava eventos
@@ -42,7 +48,11 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 
 **Ciclo 2 (último que grava vence, contra estudo offline nos dois lados).** Com o estado do card copiado inteiro, estudar o mesmo card no celular pelo site e no Artifact no mesmo dia perde uma das revisões. A regra "mais `reps` vence" escolhe um lado, não soma. Corrigido: a unidade que viaja é o evento de revisão (id idempotente, W01) e o agendamento é recalculado do log no servidor. O schema do ReviewLog não muda (D-35).
 
-**Ciclo 3 (voz, contra o custo e a consistência).** Gerar áudio no navegador exporia a chave e pagaria a mesma frase a cada toque. Voz escolhida "por cena" muda de timbre entre card e conversa. Corrigido: um registro de vozes por idioma, geração só no servidor, cache por hash e um agente por idioma em vez de um por cenário.
+**Ciclo 3 (fonte única, contra um aparelho novo).** A primeira versão do cliente mandava o que estava sujo e depois puxava. Num navegador novo, `loadLang` grava o perfil padrão (A0) antes de qualquer rodada, e esse perfil, mais recente, passaria por cima do B2 de verdade no servidor. Corrigido: a rodada de abertura só puxa e roda antes de carregar os idiomas; a semeadura de documentos antigos vai com `t=0`, que perde para o servidor onde não há soma. O teste "aparelho novo puxa antes de mandar" prende isso.
+
+**Ciclo 4 (fusão, contra estudo nos dois lados).** Recalcular o FSRS do log no servidor (ciclo 2) pediria o agendador em dois lugares. Ficou mais simples e sem perda: card fica com quem revisou mais e o outro lado só preenche campo vazio (a revisão perdida continua no log de eventos, que une por id); o dia soma o melhor de cada aparelho. Recalcular do log fica como gatilho se aparecer card com agendamento divergente.
+
+**Ciclo 5 (voz, contra o custo e a consistência).** Gerar áudio no navegador exporia a chave e pagaria a mesma frase a cada toque. Voz escolhida "por cena" muda de timbre entre card e conversa. Corrigido: um registro de vozes por idioma, geração só no servidor, cache por hash e um agente por idioma em vez de um por cenário.
 
 ## Marcas
 
@@ -53,7 +63,9 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 
 ## Handoff
 
-- **Arquivos:** `server/mcp.mjs`, `server/static.mjs` (rota `/mcp`), `src/lib/mcpServer.test.ts`, esta spec, D-75.
+- **Arquivos:** `server/mcp.mjs`, `server/sync.mjs`, `server/syncMerge.mjs`, `server/static.mjs`, `db/migrations/002_sync.sql`, `src/lib/sync.ts`, `src/lib/store.ts` (gancho de gravação, `rawSet`/`rawDel`/`idle`), `src/state.tsx` (`startSync` no `boot`, `reloadFrom`), `src/views/SyncPanel.tsx`, testes `src/lib/{sync,syncMerge,mcpServer}.test.ts`, esta spec, D-75.
+- **Ligar no magalu:** `psql -f db/migrations/002_sync.sql` no banco `idiomas`; no `.env` da raiz do app (fora do git) `IDIOMAS_TOKEN=<32+ caracteres aleatórios>` e `DATABASE_URL=postgres://idiomas@127.0.0.1/idiomas` (ou PGHOST/PGUSER/PGDATABASE, senha no `~/.pgpass`); `pm2 restart idiomas --update-env`.
+- **Limite herdado:** `store.list` lê até 1.000 documentos por coleção; a semeadura de um idioma com mais de 1.000 cards manda só os primeiros (os outros sobem quando forem gravados de novo).
 - **Testes:** `npm run check`.
 - **5 formas de falhar:** (1) conector personalizado não responder dentro do Artifact; (2) Cloudflare bloquear POST do claude.ai como bot; (3) login do conector exigir OAuth que o servidor ainda não tem; (4) dois aparelhos offline por dias divergirem além do que o merge por evento cobre (card apagado num lado e revisado no outro); (5) crédito do ElevenLabs acabar no meio de um lote.
 - **3 pontos fracos e mitigação:** (a) sonda aberta na internet → só ping, sem dado; tudo de progresso nasce com login; (b) dependência do magalu no ar → o `db` do Artifact continua cache e a fila sobe depois; (c) custo de voz → cache por hash e teto no servidor.

@@ -60,6 +60,21 @@ export async function list<T = DocData>(n: string): Promise<T[]> {
 }
 
 let chain: Promise<unknown> = Promise.resolve()
+// W19 (D-75): a sincronização com o servidor ouve cada gravação. rawSet/rawDel gravam sem avisar (o que veio do servidor).
+let writeHook: ((n: string, deleted: boolean) => void) | null = null
+export const setWriteHook = (f: typeof writeHook) => { writeHook = f }
+const told = (n: string, deleted: boolean) => { try { writeHook?.(n, deleted) } catch { /* a gravação local não depende da sync */ } }
+/** Espera as gravações já enfileiradas. */
+export const idle = () => chain.then(() => {}, () => {})
+export function rawSet(n: string, data: unknown) {
+  const v = JSON.parse(JSON.stringify(data))
+  chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).catch(e => console.warn('falha ao salvar', n, e))
+  return chain
+}
+export function rawDel(n: string) {
+  chain = chain.then(() => (S.db ? S.db.doc(P(n)).delete() : LS.del(P(n)))).catch(e => console.warn(e))
+  return chain
+}
 const timers: Record<string, ReturnType<typeof setTimeout>> = {}
 let onError: (m: string) => void = () => {}
 export const setErrorHandler = (f: (m: string) => void) => { onError = f }
@@ -69,6 +84,7 @@ export function put(n: string, data: unknown, delay = 0) {
   const run = () => {
     delete timers[n]
     const v = JSON.parse(JSON.stringify(data))
+    told(n, false)
     chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).catch((e: any) => {
       console.warn('falha ao salvar', n, e)
       if (e?.code === 'quota_exceeded') onError('Banco cheio: ' + (e.message || ''))
@@ -83,10 +99,12 @@ export function put(n: string, data: unknown, delay = 0) {
 /** Grava já e devolve a promessa (para quem precisa saber se gravou, como a fila de eventos). */
 export async function setNow(n: string, data: unknown) {
   const v = JSON.parse(JSON.stringify(data))
-  if (S.db) { await S.db.doc(P(n)).set(v); return }
+  if (S.db) { await S.db.doc(P(n)).set(v); told(n, false); return }
   localStorage.setItem('id:' + P(n), JSON.stringify(v))   // lança se cheio/bloqueado: a fila de eventos mantém e tenta de novo
+  told(n, false)
 }
 
 export function del(n: string) {
+  told(n, true)
   chain = chain.then(() => (S.db ? S.db.doc(P(n)).delete() : LS.del(P(n)))).catch(e => console.warn(e))
 }

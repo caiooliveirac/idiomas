@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react'
 import * as db from './lib/store'
+import { startSync } from './lib/sync'
 import { LANGS, type Level, type Status } from './lib/languages'
 import { schedule, effectiveW, dayNo, isNew, type Card, type FsrsFit } from './lib/fsrs'
 import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
@@ -115,8 +116,21 @@ export async function loadLang(code: string) {
   return d
 }
 
+/** W19: o servidor mandou documentos novos; recarrega o que está em memória. */
+export async function reloadFrom(paths: string[]) {
+  if (paths.includes('global')) {
+    const g = await db.get<Global>('global')
+    if (g) app.global = { ...defaultGlobal(), ...g, langs: { ...defaultGlobal().langs, ...(g.langs || {}) } }
+  }
+  const codes = new Set(paths.map(p => p.match(/^l-([a-z]{2})(\/|$)/)?.[1]).filter((c): c is string => !!c && !!app.data[c]?.loaded))
+  for (const c of codes) { app.data[c].loaded = false; await loadLang(c) }
+  bump()
+}
+
 export async function boot() {
   await db.initStore()
+  // W19 (D-75): antes de ler qualquer coisa, puxa do servidor o que mudou em outro aparelho
+  await startSync(reloadFrom).catch(e => console.warn('sync', e))
   startEvents({ lang: () => app.global.current, cefr: c => app.global.langs[c]?.level })
   try {
     const g = await db.withTimeout(db.get<Global>('global'), 15000)

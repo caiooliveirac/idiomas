@@ -13,6 +13,7 @@ import { AgendaPanel } from './Agenda'
 import { applyAgenda } from '../lib/schedule/live'
 import EventLogPanel from './EventLog'
 import ExportData from './ExportData'
+import SyncPanel from './SyncPanel'
 import { Competence } from './Lab'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
@@ -123,6 +124,7 @@ export default function Progress() {
           <button className="btn mt-3" disabled={ask.busy || !caps.ai} onClick={async () => { const j = await ask.run<any>(analysisPrompt(code, p.level, summary()), 'complex'); if (j) { p.analysis = { date: today(), ...j }; saveProf(code); bump() } }}>{ask.busy ? 'Analisando…' : 'Analisar meu progresso'}</button>
           {ask.node}
         </Panel>
+        <SyncPanel />
         <ExportData />
         <Panel title="Ritmo e prova">
           <div className="flex flex-wrap gap-3 items-end">

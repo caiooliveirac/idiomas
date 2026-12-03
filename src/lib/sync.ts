@@ -1,0 +1,273 @@
+// W19 · Fonte única do progresso (D-75). O Postgres do magalu guarda todos os documentos do app pelo mesmo
+// caminho relativo do db do Artifact; cada porta guarda uma cópia local (db do Artifact ou localStorage do site)
+// e troca com o servidor em rodadas: manda o que mudou aqui, recebe o que mudou lá.
+//
+// Transporte: no Artifact, a capacidade `mcp` chama o conector personalizado "idiomas" (ferramenta idiomas_sync,
+// em https://idiomas.mnrs.com.br/mcp/<token>). No site, POST /api/sync com o token guardado neste navegador.
+// A fusão por tipo de documento fica no servidor (server/syncMerge.mjs); a rodada é idempotente, então repetir
+// depois de uma falha ambígua não estraga nada.
+//
+// Ordem numa rodada: (1) se nunca sincronizou, puxa tudo antes de mandar qualquer coisa, para que os perfis
+// padrão de um aparelho novo não passem por cima do progresso de verdade; (2) semeia uma vez todos os documentos
+// locais com t=0 (perdem para o servidor, exceto onde a fusão soma: cards, dias, eventos); (3) manda o que está
+// sujo; (4) puxa até acabar.
+//
+// A parte de cima é pura (SyncEngine recebe tudo por injeção); o runtime fica em startSync.
+
+import * as db from './store'
+import { LANGS } from './languages'
+
+export interface Change { path: string; data: any; deleted: boolean; rev: number }
+export interface SyncResp { rev: number; head: number; more: boolean; written: number; changes: Change[] }
+export interface PushItem { path: string; data?: unknown; deleted?: boolean; t: number }
+export interface SyncBody { device: string; since: number; push: PushItem[]; maxBytes: number }
+export interface SyncState { v: 1; rev: number; dirty: Record<string, number>; seeded: boolean; last: number }
+
+export interface SyncDeps {
+  get(n: string): Promise<any | null>
+  list(n: string): Promise<any[]>
+  rawSet(n: string, d: unknown): Promise<unknown>
+  rawDel(n: string): Promise<unknown>
+  idle(): Promise<void>
+  send(body: SyncBody): Promise<SyncResp>
+  device: string
+  /** teto de bytes por rodada (o MCP fica menor que o HTTP) */
+  maxBytes: number
+  langs?: string[]
+  applied?(paths: string[]): void | Promise<void>
+  saveState?(st: SyncState): void
+}
+
+export const STATE_PATH = 'sync/state'
+const MAX_ITEMS = 150
+
+/** Coleções de cada idioma que a semeadura percorre. `meta`, `game`, `scn` e `agent` trazem os documentos soltos. */
+export const LANG_COLS = ['cards', 'days', 'texts', 'listen', 'library', 'library-req', 'inbox', 'events', 'xs', 'game', 'meta', 'clips', 'frames',
+  'palace', 'occl', 'scenes', 'mnemo', 'exp', 'stats', 'scn', 'scn/runs', 'scn/chars', 'scn/drafts', 'cefr/assess', 'agent']
+export const GLOBAL_DOCS = ['global']
+export const GLOBAL_COLS = ['visual/scenes']
+
+/** O que nunca viaja: o estado da própria sincronização. */
+export const skipPath = (n: string) => n === STATE_PATH || n.startsWith('sync/') || n.startsWith('local/')
+
+export const emptyState = (): SyncState => ({ v: 1, rev: 0, dirty: {}, seeded: false, last: 0 })
+
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+export class SyncEngine {
+  st: SyncState
+  private running: Promise<void> | null = null
+  constructor(private d: SyncDeps, st?: SyncState | null) {
+    this.st = st && st.v === 1 ? { ...emptyState(), ...st, dirty: { ...(st.dirty || {}) } } : emptyState()
+  }
+
+  get pending() { return Object.keys(this.st.dirty).length }
+
+  mark(n: string, t: number) {
+    if (skipPath(n)) return
+    this.st.dirty[n] = Math.max(t, this.st.dirty[n] || 0)
+    this.d.saveState?.(this.st)
+  }
+
+  /** Uma rodada completa. Chamadas sobrepostas esperam a mesma rodada. */
+  round(opts: { pullOnly?: boolean } = {}): Promise<void> {
+    if (this.running) return this.running
+    this.running = this.run(opts).finally(() => { this.running = null })
+    return this.running
+  }
+
+  private async run({ pullOnly = false }) {
+    await this.d.idle()
+    const first = !this.st.seeded && this.st.rev === 0
+    if (first || pullOnly) {
+      await this.pull()
+      if (pullOnly) return
+    }
+    if (!this.st.seeded) {
+      for (const p of await this.seedPaths()) if (!(p in this.st.dirty)) this.st.dirty[p] = 0
+      this.st.seeded = true
+      this.d.saveState?.(this.st)
+    }
+    await this.push()
+    await this.pull()
+  }
+
+  private async seedPaths(): Promise<string[]> {
+    const out: string[] = []
+    const lists = async (col: string) => { try { for (const x of await this.d.list(col)) if (x?.id) out.push(`${col}/${x.id}`) } catch { /* coleção ausente */ } }
+    for (const n of GLOBAL_DOCS) if (await this.d.get(n).catch(() => null)) out.push(n)
+    for (const c of GLOBAL_COLS) await lists(c)
+    for (const code of this.d.langs || LANGS.map(l => l.code)) {
+      const base = `l-${code}`
+      if (!(await this.d.get(base).catch(() => null))) continue   // idioma nunca aberto aqui
+      out.push(base)
+      for (const c of LANG_COLS) await lists(`${base}/${c}`)
+    }
+    return [...new Set(out)].filter(p => !skipPath(p))
+  }
+
+  private async push() {
+    for (;;) {
+      await this.d.idle()
+      const entries = Object.entries(this.st.dirty).sort((a, b) => a[1] - b[1])
+      if (!entries.length) return
+      const push: PushItem[] = []
+      const sent: Record<string, number> = {}
+      let size = 0
+      for (const [path, t] of entries) {
+        if (push.length >= MAX_ITEMS) break
+        const data = await this.d.get(path)
+        const item: PushItem = data == null ? { path, deleted: true, t } : { path, data, t }
+        const n = JSON.stringify(item).length
+        if (push.length && size + n > this.d.maxBytes * 0.8) break
+        push.push(item); sent[path] = t; size += n
+      }
+      const r = await this.d.send({ device: this.d.device, since: this.st.rev, push, maxBytes: this.d.maxBytes })
+      for (const [p, t] of Object.entries(sent)) if (this.st.dirty[p] === t) delete this.st.dirty[p]
+      await this.apply(r)
+    }
+  }
+
+  private async pull() {
+    for (let i = 0; i < 500; i++) {
+      const r = await this.d.send({ device: this.d.device, since: this.st.rev, push: [], maxBytes: this.d.maxBytes })
+      await this.apply(r)
+      if (!r.more || r.rev <= 0) return
+    }
+  }
+
+  private async apply(r: SyncResp) {
+    const touched: string[] = []
+    for (const c of r.changes || []) {
+      if (skipPath(c.path) || c.path in this.st.dirty) continue   // mudou aqui de novo: a próxima rodada manda
+      const cur = await this.d.get(c.path)
+      if (c.deleted) { if (cur != null) { await this.d.rawDel(c.path); touched.push(c.path) } continue }
+      if (sameJson(cur, c.data)) continue
+      await this.d.rawSet(c.path, c.data); touched.push(c.path)
+    }
+    if (typeof r.rev === 'number' && r.rev > this.st.rev) this.st.rev = r.rev
+    this.st.last = Date.now()
+    this.d.saveState?.(this.st)
+    if (touched.length) { await this.d.idle(); await this.d.applied?.(touched) }
+  }
+}
+
+// ---------- runtime ----------
+
+const C: any = (globalThis as any).claude
+export const CONNECTOR = 'idiomas'
+const TOKEN_KEY = 'idiomas:sync-token'
+const DEV_KEY = 'idiomas:device'
+
+export type SyncMode = 'off' | 'artifact' | 'web'
+export const syncStatus: { mode: SyncMode; why: string; busy: boolean; last: number; pending: number; err: string; rev: number } =
+  { mode: 'off', why: '', busy: false, last: 0, pending: 0, err: '', rev: 0 }
+const subs = new Set<() => void>()
+export const onSyncStatus = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
+const emit = () => subs.forEach(f => f())
+
+let engine: SyncEngine | null = null
+let timer: ReturnType<typeof setTimeout> | null = null
+
+export const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || '' } catch { return '' } }
+export function setToken(t: string) { try { if (t) localStorage.setItem(TOKEN_KEY, t.trim()); else localStorage.removeItem(TOKEN_KEY) } catch { /* sem storage */ } }
+
+function webDevice() {
+  try {
+    let d = localStorage.getItem(DEV_KEY)
+    if (!d) { d = 'web-' + Math.random().toString(36).slice(2, 10); localStorage.setItem(DEV_KEY, d) }
+    return d
+  } catch { return 'web' }
+}
+
+const payloadOf = (r: any) => {
+  if (r?.payload && typeof r.payload === 'object') return r.payload
+  const txt = typeof r?.payload === 'string' ? r.payload : (r?.content || []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('')
+  return JSON.parse(txt)
+}
+
+async function transport(): Promise<{ mode: SyncMode; why: string; send?: (b: SyncBody) => Promise<SyncResp>; device: string; maxBytes: number }> {
+  if (db.S.mode === 'db') {
+    // oxlint-disable-next-line react-hooks/rules-of-hooks -- C.use é a API de capacidades do Artifact, não o hook use() do React
+    const m = C?.use ? await C.use('mcp').catch(() => null) : null
+    if (!m) return { mode: 'off', why: 'Este Artifact não tem a capacidade mcp ou você não permitiu.', device: 'artifact', maxBytes: 0 }
+    return {
+      mode: 'artifact', why: '', device: 'artifact', maxBytes: 256 * 1024,
+      send: async b => payloadOf(await m.callTool(CONNECTOR, 'idiomas_sync', b)),
+    }
+  }
+  const token = getToken()
+  if (!token) return { mode: 'off', why: 'Cole o token deste aparelho para sincronizar.', device: webDevice(), maxBytes: 0 }
+  return {
+    mode: 'web', why: '', device: webDevice(), maxBytes: 1024 * 1024,
+    send: async b => {
+      const r = await fetch('/api/sync', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(b) })
+      if (!r.ok) throw { code: r.status === 401 ? 'token' : r.status === 503 ? 'sync_off' : 'http_' + r.status }
+      return r.json()
+    },
+  }
+}
+
+const errText = (e: any) => {
+  const c = e?.code || ''
+  if (c === 'server_not_connected') return `Falta o conector "${CONNECTOR}" no claude.ai (Configurações › Conectores).`
+  if (c === 'needs_reauth') return `Reconecte o conector "${CONNECTOR}" no claude.ai.`
+  if (c === 'not_granted' || c === 'approval_required') return 'O acesso ao conector não foi permitido nesta página.'
+  if (c === 'token') return 'Token recusado pelo servidor.'
+  if (c === 'sync_off') return 'A sincronização está desligada no servidor.'
+  if (c === 'tool_error') return 'O servidor recusou: ' + (e?.message || '')
+  return 'Sem conexão com o servidor agora; tento de novo depois.'
+}
+
+async function go(opts: { pullOnly?: boolean } = {}) {
+  if (!engine) return
+  syncStatus.busy = true; emit()
+  try { await engine.round(opts); syncStatus.err = '' }
+  catch (e) { syncStatus.err = errText(e); console.warn('sync', e) }
+  finally {
+    syncStatus.busy = false; syncStatus.last = engine.st.last; syncStatus.pending = engine.pending; syncStatus.rev = engine.st.rev; emit()
+  }
+}
+
+export const syncNow = () => go()
+
+function later(ms = 4000) {
+  if (timer) clearTimeout(timer)
+  timer = setTimeout(() => { timer = null; go() }, ms)
+}
+
+/**
+ * Liga a sincronização. Chame depois de initStore e antes de carregar os idiomas: a primeira rodada só puxa
+ * (com teto de tempo), e o resto corre em segundo plano. `onApplied` recebe os caminhos que vieram do servidor.
+ */
+export async function startSync(onApplied: (paths: string[]) => void | Promise<void>, bootMs = 10000) {
+  const t = await transport()
+  syncStatus.mode = t.mode; syncStatus.why = t.why; emit()
+  if (!t.send) { engine = null; return }
+  const st = await db.get<SyncState>(STATE_PATH).catch(() => null)
+  let saveT: ReturnType<typeof setTimeout> | null = null
+  let ready = false
+  engine = new SyncEngine({
+    get: n => db.get(n), list: n => db.list(n), rawSet: db.rawSet, rawDel: db.rawDel, idle: db.idle,
+    send: t.send, device: t.device, maxBytes: t.maxBytes,
+    applied: p => (ready ? onApplied(p) : undefined),
+    saveState: s => { syncStatus.pending = Object.keys(s.dirty).length; if (saveT) clearTimeout(saveT); saveT = setTimeout(() => db.rawSet(STATE_PATH, s), 800) },
+  }, st)
+  db.setWriteHook(n => { engine?.mark(n, Date.now()); later() })
+  await db.withTimeout(go({ pullOnly: true }), bootMs).catch(() => { /* segue com a cópia local */ })
+  ready = true
+  later(1500)
+  try {
+    setInterval(() => { if (document.visibilityState === 'visible') go() }, 90_000)
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') later(500) })
+    window.addEventListener('online', () => later(500))
+  } catch { /* sem DOM */ }
+}
+
+/** Troca o token do site e religa. */
+export async function connectWeb(token: string, onApplied: (paths: string[]) => void | Promise<void>) {
+  setToken(token)
+  db.setWriteHook(null)
+  await startSync(onApplied)
+  await syncNow()
+}

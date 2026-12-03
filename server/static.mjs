@@ -1,11 +1,17 @@
-// Página do app no magalu (D-74). Só lê arquivos: o build do Vite e os pacotes lang/.
-// Não fala com o Postgres. A ponte continua no mensageiro (scripts/bridge/apply.ts).
-import { createReadStream, existsSync, statSync } from 'node:fs'
+// Página do app no magalu (D-74) e fonte única do progresso (W19, D-75).
+//   GET  /, /lang/<c>.json      build do Vite e pacotes linguísticos
+//   POST /api/sync               rodada de sincronização; Authorization: Bearer <IDIOMAS_TOKEN>
+//   POST /mcp, /mcp/<token>      conector do claude.ai para o Artifact (mcp.mjs)
+// Configuração no .env da raiz (fora do git): IDIOMAS_TOKEN (≥ 24 caracteres) e DATABASE_URL ou PGHOST/PGUSER/
+// PGDATABASE/PGPASSWORD. Sem eles a sincronização responde 503 e a página segue só com o navegador.
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import { timingSafeEqual } from 'node:crypto'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { mcpRoute } from './mcp.mjs'
+import { mcpRoute, readJson } from './mcp.mjs'
+import { runSync, pgStore, SyncError } from './sync.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -15,6 +21,51 @@ const host = '127.0.0.1'
 const port = 3160
 let commit = null
 try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim() } catch { /* sem git */ }
+
+// .env simples: CHAVE=valor por linha; não sobrescreve o que já veio do ambiente
+try {
+  for (const line of readFileSync(join(root, '.env'), 'utf8').split('\n')) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/)
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2')
+  }
+} catch { /* sem .env */ }
+
+const TOKEN = (process.env.IDIOMAS_TOKEN || '').length >= 24 ? process.env.IDIOMAS_TOKEN : ''
+const hasDb = !!(process.env.DATABASE_URL || process.env.PGDATABASE)
+let storeP = null
+async function store() {
+  if (!TOKEN || !hasDb) { const e = new Error('sync_off'); e.code = 'sync_off'; throw e }
+  storeP ||= import('pg').then(({ default: pg }) => pgStore(new pg.Pool(process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL, max: 4 } : { max: 4 })))
+  return storeP
+}
+const sync = async body => runSync(await store(), body)
+
+function tokenOk(given) {
+  if (!TOKEN || typeof given !== 'string') return false
+  const a = Buffer.from(given), b = Buffer.from(TOKEN)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+function json(res, status, body) {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+  res.end(JSON.stringify(body))
+}
+
+async function apiSync(req, res) {
+  if (req.method !== 'POST') return json(res, 405, { error: 'método' })
+  const auth = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
+  if (!tokenOk(auth)) return json(res, 401, { error: 'token' })
+  let body
+  try { body = await readJson(req, 2 * 1024 * 1024) }
+  catch (e) { if (e.message !== 'aborted') json(res, e.message === 'too_big' ? 413 : 400, { error: e.message }); return }
+  try { json(res, 200, await sync(body)) }
+  catch (e) {
+    if (e instanceof SyncError) return json(res, 400, { error: e.message })
+    if (e?.code === 'sync_off') return json(res, 503, { error: 'sincronização desligada no servidor' })
+    console.warn('sync falhou', e?.message)
+    json(res, 500, { error: 'erro no servidor' })
+  }
+}
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -48,8 +99,16 @@ function file(res, path, cache) {
 }
 
 createServer((req, res) => {
-  // sonda MCP (W19, D-75): sem dado do aluno; rotas de progresso só com login
-  if ((req.url || '').split('?')[0] === '/mcp') return mcpRoute(req, res, { commit })
+  const pathname = (req.url || '').split('?')[0]
+  // W19, D-75: /mcp sem token só tem o ping; com token (no caminho, porque o conector não manda cabeçalho) sincroniza
+  if (pathname === '/mcp') return mcpRoute(req, res, { commit })
+  if (pathname.startsWith('/mcp/')) {
+    let given = ''
+    try { given = decodeURIComponent(pathname.slice(5)) } catch { /* caminho malformado */ }
+    if (!tokenOk(given)) return json(res, 404, { error: 'não encontrado' })
+    return mcpRoute(req, res, { commit, sync })
+  }
+  if (pathname === '/api/sync') return apiSync(req, res)
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'método')
   const url = new URL(req.url || '/', 'http://127.0.0.1')
   if (url.pathname === '/health') return send(res, 200, 'ok')
