@@ -131,7 +131,9 @@
       "state": "entregue",
       "spec": "docs/specs/W11-fala.md",
       "branch": "claude/project-thread-qj9l77",
-      "prs": [],
+      "prs": [
+        19
+      ],
       "next": "pendências dependentes: eventos (W01), leitura kana (W03/W10), voz nas missões (W06)"
     },
     {
