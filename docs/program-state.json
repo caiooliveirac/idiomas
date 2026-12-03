@@ -141,11 +141,14 @@
       "depends": [
         "W01"
       ],
-      "state": "spec",
+      "state": "em andamento",
       "spec": "docs/specs/W12-api-agentes.md",
       "branch": "claude/project-thread-u3rwcg",
-      "prs": [],
-      "next": "esperar merge do W01; depois fatia 1 (agentInbox.ts cards.add + note)"
+      "prs": [
+        13,
+        16
+      ],
+      "next": "conferir os pedidos de teste da caixa de entrada depois que o Caio abrir o app; ciclo de crítica 2; evento review do W01"
     },
     {
       "id": "W13",
