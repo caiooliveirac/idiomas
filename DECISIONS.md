@@ -1,0 +1,61 @@
+# DECISIONS — decisões de arquitetura (ADRs curtos)
+
+Arquivo vivo. Toda decisão relevante entra aqui com data, motivo e o que a reverteria. Decisões novas são acrescentadas no fim; não reescreva uma antiga, marque-a como "substituída por D-xx".
+
+---
+
+## D-01 · O app continua um Artifact do claude.ai (2026-12-03)
+**Decisão.** Ficamos na opção A do GPT (Artifact puro). Nada de servidor próprio, API paga ou app separado por enquanto.
+**Motivo.** Usa a assinatura do Caio sem chave, guarda dados no `db` privado, funciona no celular e no desktop, e já entrega leitura, escuta, cards, fala e Estúdio. O custo de migrar é alto e o ganho ainda não foi demonstrado.
+**Consequências (limites que todo workstream respeita).**
+- A página **não tem rede arbitrária**: nada de Whisper, FFmpeg, spaCy, Edge TTS ou download de dataset em runtime. Fala → `dictation`; voz → `tts` e voz do sistema; texto real → biblioteca no `db` alimentada por sessões do Claude e pelo navegador do app desktop.
+- O LLM vem só de `sample` (texto/JSON). Geração de imagem bitmap não existe; ver D-05.
+- Tudo vai num HTML único (`vite-plugin-singlefile`, limite 16 MB). Dependência nova precisa justificar o peso.
+- Dados pessoais em `data/users/<uid>/l-<lang>/…`; nunca misturar idiomas.
+**Gatilho para rever.** Um recurso de alto valor comprovado que exija rede ou processamento pesado (ex.: alinhamento palavra a palavra de áudio real). Nesse caso, primeiro a opção B (processar fora, numa sessão do Claude ou script local, e gravar o resultado no `db`).
+
+## D-02 · O software é dono do estado; o LLM interpreta e narra (2026-12-03)
+Vale para agenda, cenários, missões, gamificação e domínio. O Claude pode interpretar uma ação aberta, escrever falas, avaliar uma produção e sugerir, mas nunca altera estado sem passar por uma transição validada em código. Fonte: GP §10, GK, GM.
+
+## D-03 · Métrica principal é competência por minuto (2026-12-03)
+XP, moedas, sequência e minutos são métricas de motivação. Domínio e desbloqueios de competência dependem de evidência (eventos do W01, estimativas do W09). Recompensa narrativa pode reconhecer constância, mas não declarar domínio. Fonte: GP §3 e §16, GK (Retention Royale paga por retenção, não volume).
+
+## D-04 · Eventos primeiro: um log único de aprendizagem (2026-12-03)
+Toda modalidade grava eventos imutáveis num log por idioma (`l-<lang>/events/<yyyy-mm>` em lotes, ou documento por evento; W01 decide pelo custo do `db`). O log de revisões do FSRS é um tipo de evento. Estado derivado (cards, lexicon, mastery, campanha) pode ser reconstruído a partir dele. Gamificação, mastery e diretor só leem eventos; não acoplam a views.
+
+## D-05 · Visual sem gerador de imagem: SVG, mídia do usuário e bases licenciadas (2026-12-03)
+Cenas e mnemônicos visuais são **SVG gerado pelo Claude** (desenho simples, com IDs de regiões que viram hotspots) ou imagens que o Caio carrega. Image occlusion trabalha sobre qualquer imagem com máscaras em coordenadas normalizadas 0–1. Bitmaps gerados por IA ficam fora até haver capacidade no runtime.
+
+## D-06 · "MCP" = ArtifactData + tarefas agendadas (2026-12-03)
+Em vez de um servidor MCP, agentes externos (sessões do Claude, tarefas agendadas) leem e escrevem o `db` do Artifact com a ferramenta ArtifactData, seguindo um contrato documentado (W12). Já é assim na busca diária de textos reais.
+
+## D-07 · Definição de pronto comum a todo workstream (2026-12-03)
+Uma tarefa só termina quando:
+1. `npm run build` passa e `npm run check` (typecheck + testes, criado no W01) passa.
+2. Há testes automatizados para toda lógica pura nova (agenda, pontuação, máquina de estados, parsers).
+3. Cada critério de aceitação da spec foi verificado e marcado, com evidência (saída de teste, captura de tela ou passo manual descrito).
+4. Pelo menos **dois ciclos** de implementar → criticar contra as bases estudadas → refinar foram feitos e registrados na spec.
+5. O workstream estudou de verdade as bases obrigatórias (código, não só README) e buscou **3–5 referências extras**, registrando tudo em FINDINGS.md com a coluna "Uso".
+6. A feature funciona em pelo menos três idiomas de escritas diferentes (sugestão: de, ja, ar) ou explica por que não se aplica.
+7. A UI está em português, conteúdo no idioma-alvo, glosas em PT até o A2 (CLAUDE.md).
+8. O app foi publicado na URL do Artifact com as capacidades completas (CLAUDE.md + memória do projeto), e o PR foi mergeado.
+9. A spec tem "Próxima ação" e "Pendências"; o `docs/program-state.json` foi atualizado.
+Terminar uma tarefa não termina o workstream: o workstream só fecha quando todos os itens do roadmap dele estão concluídos ou rejeitados com motivo. Mudança de alto impacto (formato de dados, agendador) pede revisão independente por outra thread ou pelo Caio antes do merge.
+
+## D-08 · Como as threads trabalham em paralelo (2026-12-03)
+- Uma branch por thread (no ambiente cloud, a branch que a sessão recebe). Worktree local quando houver.
+- Cada workstream mantém `docs/specs/Wnn-<nome>.md` com: escopo (entra / não entra), dados e caminhos no `db`, contratos, plano de testes, critérios de aceitação e checklist `- [ ]`. Se o contexto acabar, a próxima sessão retoma pelo primeiro item não marcado.
+- **Propriedade de arquivos** (ROADMAP.md) evita conflito: cada thread só edita os arquivos dela; mudanças em arquivo compartilhado (`state.tsx`, `App.tsx`, `prompts.ts`, `package.json`) são pequenas, aditivas e entram por PR curto.
+- FINDINGS.md e program-state.json são compartilhados: acrescente, não reescreva; faça `git pull` antes de editar.
+
+## D-09 · Medicina fica fora deste repo (2026-12-03)
+Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como registro e não são implementadas aqui. O próprio GP recomenda não unificar os dois repositórios nem os bancos sem justificativa concreta.
+
+## D-10 · Rejeições registradas (2026-12-03)
+| Ideia | Motivo |
+|---|---|
+| Whisper + FFmpeg + spaCy no app (I-25) | Sem rede/CPU no Artifact (D-01). Alternativa: legendas, ditado do navegador, `Intl.Segmenter`, análise pelo Claude |
+| Edge TTS (I-29) | Já temos `tts` do Artifact e voz do sistema |
+| Mundo 3D, Phaser, RPG-JS como base | Peso no HTML único e custo alto; 2D ilustrado com SVG basta (o próprio GP diz que 3D não é obrigatório). Reavaliar se W06 provar necessidade |
+| Clones de Duolingo como modelo de gamificação | Premiam volume; contrariam D-03 |
+| Usar confiança de ASR como nota de pronúncia | Medida inválida (GP); W11 usa comparação de transcrição + autoavaliação |

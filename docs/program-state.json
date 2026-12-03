@@ -1,0 +1,162 @@
+{
+  "updated": "2026-12-03",
+  "sources": {
+    "GK": "lido",
+    "GM": "lido",
+    "GP": "lido",
+    "MT": "pendente: texto não acessível"
+  },
+  "workstreams": [
+    {
+      "id": "W01",
+      "title": "Eventos, log de revisões e harness de testes",
+      "wave": 0,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W01.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W02",
+      "title": "FSRS-6, agenda e otimizador",
+      "wave": 1,
+      "depends": [
+        "W01"
+      ],
+      "state": "especificada",
+      "spec": "docs/specs/W02.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W03",
+      "title": "Léxico com estados e Sentence Explosion",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W03.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W04",
+      "title": "Mineração 2.0 em mídia real",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W04.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W05",
+      "title": "Um item, vários formatos e minijogos",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W05.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W06",
+      "title": "Motor de cenários e missões",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W06.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W07",
+      "title": "Cenas visuais e image occlusion",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W07.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W08",
+      "title": "Gamificação por competência",
+      "wave": 1,
+      "depends": [
+        "W01"
+      ],
+      "state": "especificada",
+      "spec": "docs/specs/W08.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W09",
+      "title": "Domínio, misconceptions e diretor",
+      "wave": 1,
+      "depends": [
+        "W01"
+      ],
+      "state": "especificada",
+      "spec": "docs/specs/W09.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W10",
+      "title": "Engenharia de dados linguísticos",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W10.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W11",
+      "title": "Fala, pronúncia e escuta ativa",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W11.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W12",
+      "title": "API para agentes (ArtifactData)",
+      "wave": 1,
+      "depends": [
+        "W01"
+      ],
+      "state": "especificada",
+      "spec": "docs/specs/W12.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    },
+    {
+      "id": "W13",
+      "title": "Avaliação CEFR e experimentos N-of-1",
+      "wave": 1,
+      "depends": [],
+      "state": "especificada",
+      "spec": "docs/specs/W13.md (criar)",
+      "branch": null,
+      "prs": [],
+      "next": "ler ROADMAP.md e criar a spec"
+    }
+  ]
+}
