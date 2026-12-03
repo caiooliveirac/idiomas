@@ -66,6 +66,9 @@ Nenhum contrato compartilhado foi alterado (D-32): não toca ReviewLog, Learning
 - [IDEIA ORIGINAL] Competência por minuto como ganho de nível por 10 h entre avaliações objetivas. Trade-off: precisa de 2 avaliações e horas entre elas; até lá mostra "–".
 
 ## Handoff
+
+**Atualização P3 (2026-12-03, rodado no Mac do Caio):** alemão reajustado com MERLIN e ELG do UniversalCEFR (Hugging Face abre no Mac) e com o traço `rare` do pacote W10 só para `de`. Teste: ±1 nível 46,9% → 80,2%, MAE 1,51 → 0,78 (detalhe e quebra por fonte em `docs/experiments/cefr-validacao.md`, ciclo 4). Textos da web (DEplain) seguem fracos (38%), então o Claude continua pesando 0,7 no alemão (`CLAUDE_HEAVY`). O Laboratório passa o rank do pacote ao estimador; sem pacote o traço fica neutro. O ponto fraco (a) abaixo está resolvido para leitura graduada e aberto para textos da web.
+
 **Arquivos:** `src/lib/cefr/{features,estimate,calib,kanji,assess,report,encounter}.ts` + testes; `src/lib/experiments.ts` + teste; `src/views/Lab.tsx`; aditivos em `src/App.tsx`, `src/views/Progress.tsx`, `src/views/Today.tsx`, `src/lib/prompts.ts`; `scripts/cefr/{prepare.py,fit.py,dump.test.ts,validate.test.ts,vitest.config.ts}`; `docs/experiments/{cefr-validacao.md,E01-recuperacao-x-releitura.md}`.
 
 **Testes rodados:** `npm run check` → tsc limpo, 267 testes passando no main rebaseado (inclui W01, W04, W06, W09, W11, W12). `CEFR_DATA=… npx vitest run --config scripts/cefr/vitest.config.ts validate` → passou, MAE do TS = Python ±0,005. E2E Playwright 390 px: estudo ja 12 passos e 4 itens concluídos; aviso no Hoje; teste ar 4 itens gravados [certo, errado, certo, errado]; sem erros de página; scrollWidth 390.

@@ -11,6 +11,8 @@ import { useAsk, useCaps, Panel } from '../ui'
 import { VisualCard, MnemoBox } from '../lib/visual/Stage'
 import { logEvent, reviewEvent } from '../lib/events'
 import { MinedCtx } from './MinedCtx'
+import { usePack } from './WordSheet'
+import { realCardFront, wordInfo, infoLine } from '../data/lang/pack'
 import AgentReview from './AgentReview'
 import { forgettingCurve } from '../lib/schedule/optimize'
 import { encounterR, encountersSince } from '../lib/schedule/history'
@@ -84,10 +86,16 @@ export default function Cards() {
     }
     addEventListener('keydown', h); return () => removeEventListener('keydown', h)
   })
+  const packIx = usePack(code)
   async function gen() {
     const j = await ask.run<any>(cardsPrompt(code, lv, dom, n, d.cards.map(x => x.lemma)))
     if (!j?.cards) return
-    const k = addCards(j.cards.map((x: any) => ({ lemma: x.lemma, front: x.front, de: x.gloss, pt: x.pt, why: x.why, translit: x.translit })), dom, 'Vocabulário')
+    // I-96: frase real (Tatoeba, pacote W10) com tradução antes da frase gerada pelo Claude
+    const k = addCards(j.cards.map((x: any) => {
+      const r = packIx && !x.translit ? realCardFront(packIx, String(x.lemma || '')) : null
+      return r ? { lemma: x.lemma, front: r.front, de: x.gloss, pt: r.ctx.tr, why: x.why, ctx: r.ctx }
+        : { lemma: x.lemma, front: x.front, de: x.gloss, pt: x.pt, why: x.why, translit: x.translit }
+    }), dom, 'Vocabulário')
     ask.setMsg(`${k} cards novos.`)
   }
   const pv = c && flip ? preview(c, now, schedOpts(code)) : null
@@ -132,6 +140,7 @@ export default function Cards() {
               {flip ? (
                 <div className="border-t border-dashed border-line pt-3.5">
                   <div className="font-read text-[22px] font-semibold" style={{ fontFamily: lang.font }}>{c.lemma}</div>
+                  {packIx && (() => { const i = wordInfo(packIx, c.word) || wordInfo(packIx, c.lemma); return i ? <div className="text-sm text-muted font-read" style={{ fontFamily: lang.font }}>{infoLine(i, code)}</div> : null })()}
                   {c.translit && <div className="text-sm text-muted">{c.translit}</div>}
                   {c.de && <p className="my-1">{c.de}</p>}
                   {c.pt && <p className="text-muted">PT: {c.pt}</p>}

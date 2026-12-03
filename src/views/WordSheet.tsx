@@ -11,6 +11,33 @@ import { glossPrompt } from '../lib/prompts'
 import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps } from '../ui'
 import { WordXRay, SentXRay, SentExplosion } from './XRay'
+import { loadPack, wordInfo, infoLine, realOf, type PackIx } from '../data/lang/pack'
+
+/** W10 (Kaikki + Tatoeba): gênero, plural e IPA do lema e uma frase real com tradução, sem gastar nada. */
+export function usePack(code: string) {
+  const [ix, setIx] = useState<PackIx | null>(null)
+  useEffect(() => { let live = true; setIx(null); loadPack(code).then(x => { if (live) setIx(x) }).catch(() => {}); return () => { live = false } }, [code])
+  return ix
+}
+
+export function PackFacts({ w, alt, code, s }: { w: string; alt?: string; code: string; s?: string }) {
+  const ix = usePack(code), lang = byCode(code)
+  if (!ix) return null
+  const keys = [w, alt].filter(Boolean) as string[]
+  const info = keys.map(k => wordInfo(ix, k)).find(Boolean) || null
+  const real = keys.flatMap(k => realOf(ix, k)).filter(r => r.text !== s)[0]
+  if (!info && !real) return null
+  return (
+    <div className="mt-2 text-sm flex flex-col gap-1">
+      {info && <p className="m-0 font-read" style={{ fontFamily: lang.font }} lang={code}>{infoLine(info, code)}</p>}
+      {real && <div className="m-0">
+        <span className="text-muted">Frase real: </span><span className="font-read" style={{ fontFamily: lang.font }} lang={code}>{real.text}</span>
+        <span className="text-muted"> · {real.trLang === 'pt' ? 'PT' : 'EN'}: {real.tr}</span>
+        <a className="text-muted underline ml-1" href={real.url} target="_blank" rel="noopener noreferrer">Tatoeba{real.author ? `, ${real.author}` : ''} (CC BY 2.0 FR)</a>
+      </div>}
+    </div>
+  )
+}
 
 export interface Gloss { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }
 
@@ -42,6 +69,7 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
           <span className="font-read text-[24px] font-semibold" style={{ fontFamily: lang.font }} lang={code}>{gloss?.lemma || w}</span>
           {gloss?.translit && <span className="text-muted">{gloss.translit}</span>}
         </div>
+        <PackFacts w={w} alt={gloss?.lemma} code={code} s={s} />
         {canSpeak() && <div className="flex flex-wrap gap-2 mt-2">
           <button className="btn sm" onClick={() => say(w, 0.8)}>▶ Palavra</button>
           {s && <button className="btn sm" onClick={() => say(s)}>▶ Frase</button>}

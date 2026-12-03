@@ -13,8 +13,14 @@ export interface Pack {
   fl: number[]                    // forma -> índice do lema (-1: a forma é o próprio lema)
   ex: [number, string, number][]  // [lema, frase, fonte]
   pseudo?: string[]               // pseudopalavras validadas no pipeline contra o vocabulário completo do wordfreq
+  // W10 fatia 2 (Kaikki/Wiktextract e Tatoeba), opcionais:
+  g?: string                      // 1 char por lema: m f n c p(só plural) ou '-'
+  pl?: string[]                   // plural por lema: '' sem dado, '=' igual, '+X' lema+X, senão por extenso
+  ipa?: string[]                  // IPA por lema (só os mais frequentes)
+  tx?: [number, string, string, 'pt' | 'en', number, string][]  // [lema, frase real, tradução, idioma da tradução, id Tatoeba, autor]
 }
-export interface PackIx { p: Pack; form: Map<string, number>; lemma: Map<string, number>; ex: Map<number, string[]> }
+export interface RealSentence { text: string; tr: string; trLang: 'pt' | 'en'; id: number; author: string; url: string }
+export interface PackIx { p: Pack; form: Map<string, number>; lemma: Map<string, number>; ex: Map<number, string[]>; tx: Map<number, RealSentence[]> }
 
 /** Mesma normalização do pipeline (packlib.norm_form) e próxima do `norm` do app; tira vocalização em ar/he. */
 export function normKey(s: string, lang: string) {
@@ -34,7 +40,14 @@ export function indexPack(p: Pack): PackIx {
   p.forms.forEach((f, i) => { if (!form.has(f)) form.set(f, i) })
   p.lemmas.forEach((l, i) => { const k = normKey(l, p.lang); if (!lemma.has(k)) lemma.set(k, i) })
   for (const [li, t] of p.ex || []) { const a = ex.get(li) || []; a.push(t); ex.set(li, a) }
-  return { p, form, lemma, ex }
+  const tx = new Map<number, RealSentence[]>()
+  for (const r of Array.isArray(p.tx) ? p.tx : []) {
+    if (!Array.isArray(r) || typeof r[1] !== 'string' || typeof r[2] !== 'string') continue
+    const a = tx.get(r[0]) || []
+    a.push({ text: r[1], tr: r[2], trLang: r[3] === 'pt' ? 'pt' : 'en', id: Number(r[4]) || 0, author: String(r[5] || ''), url: `https://tatoeba.org/sentences/show/${Number(r[4]) || 0}` })
+    tx.set(r[0], a)
+  }
+  return { p, form, lemma, ex, tx }
 }
 
 // ---------- carregamento sob demanda ----------
@@ -80,6 +93,59 @@ export function lemmaOf(ix: PackIx, w: string): { lemma: string; rank: number; p
 export function examplesOf(ix: PackIx, w: string): string[] {
   const l = lemmaOf(ix, w)
   return l ? ix.ex.get(l.rank - 1) || [] : []
+}
+
+/** Frases reais (Tatoeba) com tradução, para o lema da forma. Preferir a uma frase gerada (I-96). */
+export function realOf(ix: PackIx, w: string): RealSentence[] {
+  const l = lemmaOf(ix, w)
+  return l ? ix.tx.get(l.rank - 1) || [] : []
+}
+
+/** I-96 (frase real > frase inventada): frente do card com a frase do Tatoeba e a forma do lema entre **,
+ *  e o contexto de atribuição (vai no verso pelo MinedCtx). null se o pacote não tem frase para o lema. */
+export function realCardFront(ix: PackIx, lemma: string): { front: string; tr: string; ctx: { src: string; url: string; author?: string; lic: string; tr: string; why: string[] } } | null {
+  const r = realOf(ix, lemma)[0]
+  if (!r) return null
+  const target = lemmaOf(ix, lemma)?.rank
+  let hit = false
+  const front = r.text.replace(/[\p{L}\p{M}'’-]+/gu, t => {
+    if (hit) return t
+    const l = lemmaOf(ix, t)
+    if (l && l.rank === target) { hit = true; return `**${t}**` }
+    return t
+  })
+  if (!hit) return null
+  return { front, tr: r.tr, ctx: { src: `Tatoeba #${r.id}${r.author ? `, ${r.author}` : ''}`, url: r.url, author: r.author || undefined, lic: 'CC BY 2.0 FR', tr: (r.trLang === 'en' ? 'EN: ' : '') + r.tr, why: ['frase real'] } }
+}
+
+// Artigo definido por gênero onde ele não depende do som seguinte (fr l', it lo/l' ficam com o nome do gênero).
+// sv/da: artigo indefinido (en/ett), que é o que se decora junto do substantivo.
+const ART: Record<string, Record<string, string>> = {
+  de: { m: 'der', f: 'die', n: 'das', p: 'die' }, es: { m: 'el', f: 'la', p: 'los' }, nl: { m: 'de', f: 'de', c: 'de', n: 'het', p: 'de' },
+  sv: { c: 'en', n: 'ett' }, da: { c: 'en', n: 'et' },
+}
+export const GENDER_PT: Record<string, string> = { m: 'masculino', f: 'feminino', n: 'neutro', c: 'comum', p: 'só plural' }
+
+/** Gênero, artigo, plural e IPA do lema (Kaikki). null quando o pacote não tem nada para ele. */
+export function wordInfo(ix: PackIx, w: string): { lemma: string; pos: string; g?: string; art?: string; plural?: string; ipa?: string } | null {
+  const l = lemmaOf(ix, w)
+  if (!l) return null
+  const i = l.rank - 1, p = ix.p
+  const g = p.g && p.g[i] && p.g[i] !== '-' ? p.g[i] : undefined
+  const code = p.pl?.[i] || ''
+  const plural = !code ? undefined : code === '=' ? l.lemma : code[0] === '+' ? l.lemma + code.slice(1) : code
+  const ipa = p.ipa?.[i] || undefined
+  if (!g && !plural && !ipa) return null
+  return { lemma: l.lemma, pos: l.pos, g, art: g ? ART[p.lang]?.[g] : undefined, plural, ipa }
+}
+
+/** Uma linha curta: "der Hund · Pl. die Hunde · /hʊnt/". */
+export function infoLine(i: NonNullable<ReturnType<typeof wordInfo>>, lang: string): string {
+  const parts: string[] = []
+  if (i.g) parts.push(i.art ? `${i.art} ${i.lemma}` : `${i.lemma} (${GENDER_PT[i.g] || i.g})`)
+  if (i.plural && i.g !== 'p') parts.push(`Pl. ${ART[lang]?.p ? ART[lang].p + ' ' : ''}${i.plural}`)
+  if (i.ipa) parts.push(`/${i.ipa}/`)
+  return parts.join(' · ')
 }
 
 /** Faixa de frequência do lema em milhares (1 = top 1.000), útil para "frequência" no Raio-X e no W03. */

@@ -23,6 +23,7 @@ export interface TextLevel {
   x: number                // nível contínuo 1..6 (NaN se não calibrado)
   cefr: Cefr | null
   band: [Cefr, Cefr] | null // faixa plausível, do erro absoluto médio medido no teste
+  lang?: string
   kind: CalibKind
   mae: number | null
   reasons: { t: string; dir: 1 | -1 }[]   // por que (português): o que puxa para cima ou para baixo
@@ -40,18 +41,20 @@ export function calibFor(lang: string, script: string): { c: Calib; kind: CalibK
 const derived = (f: TextFeatures): Record<string, number> => ({ ...(f as any), lmsl: Math.log(Math.max(1, f.msl)), lcommas: Math.log1p(f.commas) })
 
 // Traços correlacionados viram um motivo só (senão o ridge mostra "palavras longas ↑" e "poucas longas ↓" juntos).
-const GROUP: Record<string, string> = { lmsl: 'frase', lcommas: 'sub', mwl: 'palavra', longR: 'palavra', mattr: 'div', kanjiR: 'kanji', kanjiLvl: 'kanji', kanjiHard: 'kanji' }
+const GROUP: Record<string, string> = { lmsl: 'frase', lcommas: 'sub', mwl: 'palavra', longR: 'palavra', mattr: 'div', rare: 'raras', kanjiR: 'kanji', kanjiLvl: 'kanji', kanjiHard: 'kanji' }
 const LABEL: Record<string, (f: TextFeatures, up: boolean) => string> = {
   frase: (f, up) => up ? `frases longas (${f.msl.toFixed(0)} palavras por frase)` : `frases curtas (${f.msl.toFixed(0)} palavras por frase)`,
   sub: (f, up) => up ? `muitas orações encaixadas (${f.commas.toFixed(1).replace('.', ',')} vírgulas por frase)` : 'pouca subordinação',
   palavra: (f, up) => up ? `palavras longas (${Math.round(f.longR * 100)}% longas)` : `palavras curtas (${Math.round(f.longR * 100)}% longas)`,
   div: (_, up) => up ? 'vocabulário variado (pouca repetição)' : 'vocabulário repetido',
+  raras: (f, up) => up ? `muitas palavras raras (${Math.round((f.rare || 0) * 100)}% fora das 2.000 mais frequentes)` : 'vocabulário frequente',
   kanji: (f, up) => up ? `kanji de nível alto (${Math.round((f.kanjiHard || 0) * 100)}% N2–N1)` : 'kanji básicos, mais kana',
 }
 
 export function scoreWith(c: Calib, f: TextFeatures) {
   const d = derived(f)
-  const parts = c.feats.map((k, i) => ({ k, v: c.w[i + 1] * ((d[k] ?? 0) - c.mu[i]) / c.sd[i] }))
+  // traço ausente (ex.: `rare` sem o pacote de frequência carregado) entra pela média do treino: contribuição neutra
+  const parts = c.feats.map((k, i) => ({ k, v: c.w[i + 1] * ((d[k] ?? c.mu[i]) - c.mu[i]) / c.sd[i] }))
   const x = c.w[0] + parts.reduce((s, p) => s + p.v, 0)
   return { x: Math.min(c.hi + 0.49, Math.max(c.lo - 0.49, x)), parts }
 }
@@ -68,15 +71,19 @@ export function estimateText(text: string, lang: string, o: FeatureOpts = {}): T
   parts.forEach(p => { const k = GROUP[p.k] || p.k; g.set(k, (g.get(k) || 0) + p.v) })
   const reasons = [...g].filter(([, v]) => Math.abs(v) >= 0.15).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3)
     .map(([k, v]) => ({ t: LABEL[k]?.(f, v > 0) || k, dir: (v > 0 ? 1 : -1) as 1 | -1 }))
-  return { x, cefr: cefrName(x), band, kind: cal.kind, mae, reasons, f }
+  return { x, cefr: cefrName(x), band, kind: cal.kind, mae, reasons, f, lang }
 }
+
+/** Idiomas cujo modelo próprio passa na média, mas erra num tipo de texto que o app usa (docs/experiments/cefr-validacao.md):
+ *  de acerta ±1 em 80% no geral, mas só em ~40% dos textos da web do DEplain; o Claude continua pesando 0,7. */
+export const CLAUDE_HEAVY = new Set(['de'])
 
 /** Mistura com a nota do Claude quando houver. Peso do Claude maior onde o modelo local é emprestado ou fraco. */
 export function blend(t: TextLevel, llm?: number | null): number {
   const ok = llm != null && !Number.isNaN(llm)
   if (Number.isNaN(t.x)) return ok ? llm! : NaN
   if (!ok) return t.x
-  const wl = t.kind === 'proprio' && (t.mae || 9) < 0.8 ? 0.5 : 0.7
+  const wl = t.kind === 'proprio' && (t.mae || 9) < 0.8 && !CLAUDE_HEAVY.has(t.lang || '') ? 0.5 : 0.7
   return wl * llm! + (1 - wl) * t.x
 }
 

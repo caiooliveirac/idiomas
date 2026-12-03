@@ -43,7 +43,7 @@ function Measure() {
   const [pack, setPack] = useState<PackIx | null>(null)
   useEffect(() => { let live = true; setPack(null); loadPack(code).then(p => { if (live) setPack(p) }); return () => { live = false } }, [code])
   const rare = useMemo(() => pack && txt.trim() ? textFeatures(txt, code, { script: lang.script, rank: w => rankOf(pack, w) }).rare ?? null : null, [txt, pack])
-  const est: TextLevel | null = useMemo(() => txt.trim() ? estimateText(txt, code, { script: lang.script }) : null, [txt, code])
+  const est: TextLevel | null = useMemo(() => txt.trim() ? estimateText(txt, code, { script: lang.script, rank: pack ? (w: string) => rankOf(pack, w) : undefined }) : null, [txt, code, pack])
   const cov = useMemo(() => txt.trim() ? profile(d, txt, code) : null, [txt, code, d.lex.size, d.cards.length])
   useEffect(() => setLlm(null), [txt])
   const x = est ? blend(est, llm ? cefrNum(llm.level) : null) : NaN
@@ -89,6 +89,8 @@ function Measure() {
 
 // ---------- avaliações ----------
 function Probe({ skill, onDone }: { skill: 'leitura' | 'escuta'; onDone: () => void }) {
+  const [pack, setPack] = useState<PackIx | null>(null)
+  useEffect(() => { let live = true; loadPack(app.global.current).then(p => { if (live) setPack(p) }); return () => { live = false } }, [])
   const code = app.global.current, lang = byCode(code), d = L(code), ask = useAsk()
   const [p, setP] = useState<any>(null)
   const [ans, setAns] = useState<Record<string, number>>({})
@@ -96,7 +98,7 @@ function Probe({ skill, onDone }: { skill: 'leitura' | 'escuta'; onDone: () => v
   const start = async () => {
     const lv = probeLevels(latest(await listAssess(code), skill)?.x ?? cefrNum(d.prof.level))
     const j = await ask.run<any>(probePrompt(code, lv, skill), 'complex')
-    if (j?.texts?.length) setP({ ...j, texts: j.texts.map((t: any) => ({ ...t, est: estimateText(t.text, code, { script: lang.script }).x })) })
+    if (j?.texts?.length) setP({ ...j, texts: j.texts.map((t: any) => ({ ...t, est: estimateText(t.text, code, { script: lang.script, rank: pack ? (w: string) => rankOf(pack, w) : undefined }).x })) })
   }
   if (!p) return <div><p className="text-sm text-muted mb-3">Três textos curtos, um abaixo, um no e um acima do seu nível, com 3 perguntas cada. {skill === 'escuta' ? 'Você só ouve; o texto fica escondido.' : 'Leia uma vez e responda sem reler muito.'} Leva uns 10 minutos.</p><button className="btn" disabled={ask.busy} onClick={start}>{ask.busy ? 'Preparando…' : 'Começar'}</button>{ask.node}</div>
   const total = p.texts.reduce((s: number, t: any) => s + t.qs.length, 0), answered = Object.keys(ans).length

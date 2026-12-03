@@ -25,10 +25,12 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from packlib import iter_conllu_ko, norm_form, LemmaIndex, PackInput, build_pack, coverage, dumps, iter_conllu, iter_unimorph, read_cbpack, read_count_list  # noqa: E402
-from sources import PYTHAINLP_VER, TNC_SRC, FW_RAW, FW_SRC, LANGS, UD_RAW, UM_RAW, WORDFREQ_SRC, WORDFREQ_VER, ud_src, um_src  # noqa: E402
+from extras import iter_links, iter_tatoeba, kaikki_layers, pick_tatoeba, read_kaikki  # noqa: E402
+from sources import KAIKKI, KAIKKI_SRC, TATOEBA, TATOEBA_SRC, PYTHAINLP_VER, TNC_SRC, FW_RAW, FW_SRC, LANGS, UD_RAW, UM_RAW, WORDFREQ_SRC, WORDFREQ_VER, ud_src, um_src  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'src', 'data', 'lang', 'packs')
+BUDGET = 1_000_000  # bytes; o teste (pack.test.ts) aceita até 1 MiB
 CACHE = os.environ.get('IDIOMAS_DATA_CACHE', os.path.expanduser('~/.cache/idiomas-data'))
 
 
@@ -123,7 +125,7 @@ def unimorph_lines(code: str) -> list[str]:
     return lines
 
 
-def build(lang: str, top: int, examples: int) -> dict:
+def build(lang: str, top: int, examples: int, tx_cap: int = 2000, ipa_top: int = 5000) -> dict:
     cfg = LANGS[lang]
     top = min(top, cfg.get('top', top))  # escritas de 3 bytes por caractere (th) cabem no orçamento com menos formas
     print(f'[{lang}]', file=sys.stderr)
@@ -172,18 +174,92 @@ def build(lang: str, top: int, examples: int) -> dict:
             en_vocab.setdefault(norm_form(w, 'en'), z)
     inp = PackInput(lang, freq, idx, sents, sources, top, examples, ex_src, en_vocab=en_vocab, script_latin=cfg.get('latin', True))
     pack = build_pack(inp, dt.date.today().isoformat())
+    add_extras(lang, cfg, pack, tx_cap, ipa_top)
     os.makedirs(OUT, exist_ok=True)
     s = dumps(pack)
+    while len(s.encode()) > BUDGET and pack.get('tx'):  # D-38: ≤ 1 MB; corta primeiro as frases dos lemas menos frequentes
+        pack['tx'] = pack['tx'][: int(len(pack['tx']) * 0.9)]
+        s = dumps(pack)
     with open(os.path.join(OUT, f'{lang}.json'), 'w', encoding='utf-8') as f:
         f.write(s)
     stats = {
         'lang': lang, 'bytes': len(s.encode()), 'forms': len(pack['forms']), 'lemmas': len(pack['lemmas']),
         'mapped': sum(1 for x in pack['fl'] if x >= 0), 'examples': len(pack['ex']), 'pseudo': len(pack['pseudo']),
+        'tx': len(pack.get('tx', [])), 'gender': sum(1 for c in pack.get('g', '') if c != '-'),
+        'plural': sum(1 for x in pack.get('pl', []) if x), 'ipa': sum(1 for x in pack.get('ipa', []) if x),
         'cov2k': coverage(sents, pack['forms'], lang, 2000), 'cov5k': coverage(sents, pack['forms'], lang, 5000),
         'covAll': coverage(sents, pack['forms'], lang, len(pack['forms'])), 'sources': [x['id'] for x in sources],
     }
     print('  ' + json.dumps(stats), file=sys.stderr)
     return stats
+
+
+def fetch_curl(url: str, name: str) -> str | None:
+    """Arquivos grandes (Kaikki ~100 MB, Tatoeba): curl retoma e tenta de novo; urllib estoura o timeout."""
+    import subprocess
+    path = os.path.join(CACHE, name)
+    if os.path.exists(path):
+        return path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    r = subprocess.run(['curl', '-sfL', '--retry', '5', '-C', '-', '-o', path + '.part', url])
+    if r.returncode != 0:
+        return None
+    os.replace(path + '.part', path)
+    print(f'  baixado {name} ({os.path.getsize(path) / 1e6:.1f} MB)', file=sys.stderr)
+    return path
+
+
+def text_lines(path: str):
+    import bz2
+    import gzip
+    op = bz2.open if path.endswith('.bz2') else gzip.open if path.endswith('.gz') else open
+    with op(path, 'rt', encoding='utf-8') as f:
+        yield from f
+
+
+def add_extras(lang: str, cfg: dict, pack: dict, tx_cap: int, ipa_top: int):
+    """Kaikki (gênero, plural, IPA) e Tatoeba (frases reais com tradução). Sem rede para eles: o pacote sai sem as camadas."""
+    kname = cfg.get('kaikki')
+    if kname:
+        p = fetch_curl(KAIKKI.format(name=kname), f'kaikki/kaikki-{lang}.jsonl.gz')
+        if p:
+            kk = read_kaikki(text_lines(p), set(pack['lemmas']))
+            layers = kaikki_layers(pack['lemmas'], pack['pos'], kk, ipa_top)
+            if layers:
+                pack.update(layers)
+                pack['sources'].append(KAIKKI_SRC | {'use': 'gênero, plural e IPA dos lemas (' + kname + ')'})
+    t3 = cfg.get('t3')
+    if t3 and tx_cap:
+        base = TATOEBA + '/per_language'
+        sp = fetch_curl(f'{base}/{t3}/{t3}_sentences_detailed.tsv.bz2', f'tatoeba/{t3}_sentences_detailed.tsv.bz2')
+        trans: dict[int, list[tuple[str, str]]] = {}
+        for tl, t3b in (('pt', 'por'), ('en', 'eng')):
+            if t3b == t3:
+                continue
+            lp = fetch_curl(f'{base}/{t3}/{t3}-{t3b}_links.tsv.bz2', f'tatoeba/{t3}-{t3b}_links.tsv.bz2')
+            tp = fetch_curl(f'{base}/{t3b}/{t3b}_sentences_detailed.tsv.bz2', f'tatoeba/{t3b}_sentences_detailed.tsv.bz2')
+            if not (lp and tp):
+                continue
+            links: dict[int, list[int]] = {}
+            for a, b in iter_links(text_lines(lp)):
+                links.setdefault(b, []).append(a)
+            for tid, text, _ in iter_tatoeba(text_lines(tp)):
+                for sid in links.get(tid, ()):
+                    trans.setdefault(sid, []).append((tl, text))
+        if sp and trans:
+            form_rank = {f: i + 1 for i, f in enumerate(pack['forms'])}
+            lidx = {}
+            for i, l in enumerate(pack['lemmas']):
+                lidx.setdefault(norm_form(l, lang), i)
+            form_lemma = {}
+            for f, li in zip(pack['forms'], pack['fl']):
+                x = li if li >= 0 else lidx.get(f)
+                if x is not None:
+                    form_lemma[f] = x
+            tx = pick_tatoeba(iter_tatoeba(text_lines(sp)), trans, lang, form_rank, form_lemma, pack['pos'], norm_form, tx_cap)
+            if tx:
+                pack['tx'] = tx
+                pack['sources'].append(TATOEBA_SRC)
 
 
 def write_report(stats: list[dict]):

@@ -55,3 +55,32 @@ Com os pacotes por idioma do W10 (`src/data/lang/packs/<lang>.json`, 20.000 form
 | ru | 0,64 | 88,2% → 88,8% | 0,80 → 0,79 |
 
 **Decisão:** o ganho é pequeno e piora o árabe; o modelo calibrado fica sem a frequência (não depende de baixar o pacote). A frequência aparece como sinal separado em "Medidas" quando o pacote do idioma carrega. Por que tão pouco: nestas bases os textos simples mantêm as palavras de conteúdo do original (DEplain é simplificação do mesmo texto; ReadMe++ é por frase) e a dificuldade está na sintaxe. Isso confirma, com dado, a regra do ROADMAP de não supor que vocabulário basta. O alemão continua fraco: a próxima melhoria é ter textos alemães rotulados de B1 (elg-cefr-de ou merlin-de, via Hugging Face).
+
+## Ciclo 4: alemão com UniversalCEFR e o traço de frequência (P3, 2026-12-03, Mac do Caio)
+
+Rodado no Mac do Caio, onde o Hugging Face abre (na nuvem dava 401/bloqueio). `prepare.py` agora lê também
+`<pasta>/UniversalCEFR/merlin-de.json` (1.033 textos de aprendizes, CC BY-SA 4.0) e `elg-cefr-de.json`
+(509 textos de leitura de referência, CC BY-NC-SA 4.0), baixados de `huggingface.co/datasets/UniversalCEFR/{merlin_de,elg_cefr_de}`.
+O alemão passou de 289 para 1.823 textos rotulados (A1 101 · A2 522 · B1 421 · B2 438 · C1 130 · C2 211); split 70/30 com a mesma semente.
+O DEplain-web automático não acrescentou texto novo (os documentos já estavam no manual, deduplicados).
+
+| Alemão (teste, n = 541) | ±1 nível | exato | MAE | ρ |
+|---|---|---|---|---|
+| antes (só DEplain, ciclo 3) | 46,9% | | 1,51 | |
+| modelo base com os dados novos | 79,1% | 40,5% | 0,82 | 0,65 |
+| **+ `rare` (pacote W10), em uso** | **80,2%** | 43,1% | **0,78** | 0,68 |
+| o mesmo sem o pacote carregado (traço neutro) | 79,7% | 40,1% | 0,83 | |
+
+Meta do P3 (±1 ≥ 80% e MAE ≤ 0,8): **atingida no conjunto**, por pouco. Por fonte (mesmo modelo, teste):
+
+| Fonte | n | ±1 nível | MAE |
+|---|---|---|---|
+| MERLIN (escrita de aprendizes, A2–B2) | 308 | 93% | 0,52 |
+| ELG (leitura de referência) | 135 | 81% | 0,79 |
+| DEplain-web (textos da web e simplificações) | 98 | 38% | 1,59 |
+
+Leitura honesta: o ganho vem dos textos de aprendiz e de leitura graduada; textos reais da web (DEplain) continuam
+errando muito (rótulos A1/A2 × B2/C2 grosseiros, e o modelo puxa para o meio). Como o app lê justamente textos da web,
+**o peso do Claude no alemão fica em 0,7** (`CLAUDE_HEAVY` em `src/lib/cefr/estimate.ts`), apesar do MAE geral < 0,8.
+Treinar sem MERLIN não ajuda o DEplain (42%) e piora o resto. `rare` entra **só no alemão**: no ciclo 3 piorava o árabe.
+A implementação TS reproduz o Python (validate: MAE 0,784 nos dois). Traço ausente entra pela média do treino (neutro).

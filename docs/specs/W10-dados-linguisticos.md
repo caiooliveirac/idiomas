@@ -72,8 +72,44 @@ buildVocabTest({...}): teste da tela do medidor (pacote → Claude completa → 
 - [x] Ciclo de crítica 2 registrado
 - [x] API avisada às threads W03, W04 e W13
 - [x] Handoff final atualizado
-- [ ] Kaikki (IPA, gênero, plural) no pacote: bloqueado pela rede desta sessão (kaikki.org); próxima fatia
-- [ ] Tatoeba (frases traduzidas) no pacote: bloqueado pela rede desta sessão (tatoeba.org); próxima fatia
+- [x] Kaikki (IPA, gênero, plural) no pacote (P3, 2026-12-03, rodado no Mac do Caio): de, es, fr, it, nl, sv, da, pl, ru; campos `g`, `pl`, `ipa` (ver "Fatia 2")
+- [x] Tatoeba (frases traduzidas) no pacote (P3): até 2.000 frases por idioma com tradução PT (senão EN), id e autor por frase; campo `tx`
+- [x] Uso no app: ficha da palavra (artigo, plural, IPA, frase real com tradução e crédito) e cards (frase real antes da gerada, I-96; gênero e plural no verso)
+- [ ] Common Voice (áudio): exige conta do Caio no commonvoice.mozilla.org; pendente até ele criar e baixar (W11 decide o uso)
+
+## Fatia 2 (P3, 2026-12-03): Kaikki e Tatoeba
+
+**Onde roda:** no Mac do Caio (`~/Projetos/idiomas`), porque a rede da nuvem bloqueia kaikki.org, tatoeba.org e huggingface.co.
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install msgpack numpy openpyxl   # venv local, ignorado pelo git
+.venv/bin/python scripts/data/build_pack.py de        # baixa Kaikki (~100 MB gz) e Tatoeba (per_language) com curl, em cache
+.venv/bin/python -m unittest discover -s scripts/data
+```
+**Hosts conferidos daqui:** kaikki.org 200 · downloads.tatoeba.org 200 · huggingface.co 200 (UniversalCEFR sem gate) ·
+downloads.wortschatz-leipzig.de 200 (arquivos; a página de índice dá 403) · opus.nlpl.eu e object.pouta.csc.fi **sem resposta também do Mac** ·
+Common Voice exige conta.
+
+**Formato acrescentado** (opcional; pacotes antigos continuam válidos):
+```ts
+g?: string      // 1 char por lema: m f n c p(só plural) '-'
+pl?: string[]   // '' | '=' (igual) | '+X' (lema+X) | plural por extenso; paralelo a lemmas, pode ser mais curto
+ipa?: string[]  // só os 5.000 lemas mais frequentes
+tx?: [lema, frase, tradução, 'pt'|'en', idTatoeba, autor][]
+wordInfo(ix, w) / infoLine(info, lang) / realOf(ix, w) / realCardFront(ix, lemma)
+```
+**Seleção das frases:** uma por lema de conteúdo; todas as palavras dentro das 20 mil formas do pacote; 3–10 palavras;
+sem número; menor rank máximo das OUTRAS palavras (i+1) em faixas de 2 mil, PT antes de EN dentro da faixa, frase com autor
+antes de órfã. Se o pacote passar de 1.000.000 bytes, as frases dos lemas menos frequentes saem primeiro.
+
+**Licenças:** Kaikki = Wiktionary (CC BY-SA 4.0 / GFDL), compatível com o resto do pacote. Tatoeba = CC BY 2.0 FR
+(parte CC0); cada frase guarda id e autor e a interface mostra "Tatoeba, autor (CC BY 2.0 FR)" com link para a frase.
+
+**Medido (de):** 909 KB; gênero em 5.042 lemas, plural em 4.581, IPA em 4.160 (dos 5.000 mais frequentes), 2.000 frases
+reais (1.210 com tradução PT). Demais idiomas em `docs/data/packs.md`.
+
+**Limites:** gênero vem do cabeçalho do Wiktionary inglês; russo usa cabeçalho acentuado e tem menos gênero; o artigo só
+aparece onde não depende do som seguinte (de, es, nl; en/ett e en/et em sv/da); fr e it mostram o nome do gênero.
+Tatoeba tem frases de registro baixo ou temas adultos; não há filtro de conteúdo além de tamanho e vocabulário.
 
 ## Ciclos de crítica
 
