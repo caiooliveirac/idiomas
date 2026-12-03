@@ -1,0 +1,11 @@
+// Registra todos os tipos de card. Para criar um tipo novo: uma pasta com index.ts que chama register().
+import './flip'
+import './choose'
+import './contrast'
+import './cloze'
+import './audio-cloze'
+import './type'
+import './dictation'
+import './bricks'
+import './produce'
+export { allTypes, typeOf } from '../engine'

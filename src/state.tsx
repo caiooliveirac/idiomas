@@ -164,7 +164,7 @@ export const queueFor = (code = app.global.current) => {
   const d = L(code); if (!d) return []
   const now = Date.now(), cfg = agendaOf(app.global.agenda)
   const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
-  const q = dueQueue(d.cards.filter(c => !c.needsReview), newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+  const q = dueQueue(d.cards.filter(c => !c.needsReview), newAllowance(d.prof.newPerDay, dayNo(now), load, cfg, day(code).newCards), now, effectiveW(d.prof, app.global))
   // a tela de cards recalcula a fila a cada nota e mostra só o primeiro: lembramos os tópicos já mostrados
   // para que o limite de 5 seguidos valha entre notas, não só dentro de um cálculo
   const head = qHead[code], rec = (qRecent[code] ||= [])

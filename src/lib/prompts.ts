@@ -383,3 +383,12 @@ export function bossPrompt(lang: string, level: Level, lemmas: string[], n: numb
 Rules: one sentence per item; each item tests one of the words above (spread them, max 2 items per word); replace exactly the inflected form of that word with ___ (three underscores, once); the gap must be solvable from context alone; everyday, travel, tech or medical contexts; do NOT reuse or paraphrase any of these sentences: ${avoid.slice(-60).join(' | ') || '(none)'}.
 Return ONLY JSON {"items":[{"lemma":"the word from the list exactly as given","text":"sentence with ___","answer":"exact form that fills the gap"${nonLatin(L) ? ',"translit":"romanization of the full sentence"' : ''}${isBeginner(level) ? ',"pt":"Portuguese translation of the full sentence"' : ''}}]}`
 }
+
+// W05 · formato "frase sua": o aluno escreve uma frase própria com o item; o Claude só aponta uso e erros (D-02, D-34).
+export function producePrompt(lang: string, level: Level, lemma: string, model: string, answer: string) {
+  const L = byCode(lang)
+  return `${LEARNER} is practising ${L.pt} (${lang}) at level ${level}. Task: write ONE original sentence of their own using "${lemma}" (example of use: "${model.replace(/\*\*/g, '')}").
+Their sentence: """${answer.slice(0, 600)}"""
+Judge only this sentence. "uses" = the target item is used (any inflected form counts) with the right meaning. "errors" = real grammar, word-choice or spelling errors (not style). Be strict about the target item, lenient about content.
+Return ONLY JSON {"uses":boolean,"errors":number,"fix":"the corrected sentence in the target language, minimal changes (same as given if no errors)","note":"max 25 words in Portuguese: what was wrong or what was good"}`
+}

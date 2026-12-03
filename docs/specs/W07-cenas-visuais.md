@@ -84,7 +84,7 @@ Regras de validação (`validateScene`, `validatePack`, `validateOccl`): chaves 
 - [x] Proibidos D-35 conferidos: sem pontos/vidas; resposta só após tentativa; imagem só quando é pista; 1 card = 1 palavra (oclusão com grupo = 1 resposta).
 - [x] Ciclo de crítica 2 registrado.
 - [x] Teste manual em de, ja, ar (capturas).
-- [ ] PR(s) mergeado(s), Artifact publicado, program-state atualizado. (#44 mergeado e publicado; fatia 2 a seguir)
+- [x] PRs mergeados (#44, #57) e program-state atualizado. Publicação feita pela thread publicadora (D-37 / regra do coordenador): #44 na v30; #57 pedido em 2026-12-03.
 
 ## Ciclos de crítica
 

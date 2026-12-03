@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fx from './fsrs6.fixture.json'
+import { planDay, defaultAgenda } from './agenda'
 import { model, FSRS6_W, FSRS5_W, schedule, preview, retrievability, dueQueue, dayNo, dayStart, dayOfDate, migrateW, clipW, checkW, effectiveW, type Card, type Grade, DAY, MIN } from '../fsrs'
 
 describe('FSRS-6: paridade com ts-fsrs', () => {
@@ -149,5 +150,19 @@ describe('pesos vindos de agente (crítica 2)', () => {
     expect(effectiveW({ fsrsParams: { w: [1, 2], date: Date.now() } })).toEqual([...FSRS6_W])
     const ok = FSRS6_W.map((x, i) => (i === 3 ? x * 1.1 : x))
     expect(effectiveW({ fsrsParams: { w: ok, date: Date.now() } })[3]).toBeCloseTo(FSRS6_W[3] * 1.1, 6)
+  })
+})
+
+describe('ordem das notas com o planejador (revisão do Codex no #27)', () => {
+  it('Difícil ≤ Bom ≤ Fácil nas datas finais, mesmo com fuzz sorteado por nota', () => {
+    const now = Date.UTC(2026, 11, 3, 15), cfg = defaultAgenda()
+    const plan = (c: any, ivl: number, t: number, g: Grade) => planDay({ ivl, today: dayNo(t), seed: `${c.id}:${(c.reps || 0) + 1}:${g}`, load: () => 0, cfg, exam: null }).day
+    let checked = 0
+    for (let i = 0; i < 300; i++) {
+      const c: Card = { id: 'c' + i, word: 'x', lemma: 'x', front: 'x', created: 0, state: 'review', reps: 5, lapses: 0, S: 0.5 + (i % 40) * 0.6, D: 5, last: now - DAY * (1 + (i % 5)), due: now, v: 6 }
+      const p = preview(c, now, { ret: 0.9, plan })
+      expect(p[2].due!).toBeLessThanOrEqual(p[3].due!); expect(p[3].due!).toBeLessThanOrEqual(p[4].due!); checked++
+    }
+    expect(checked).toBe(300)
   })
 })

@@ -19,6 +19,8 @@ export interface ExpItem { id: string; w: string; pt: string; ex: string; exPt?:
 export interface Experiment {
   id: string; lang: string; title: string; arms: Arm[]; delays: number[]; seed: number; v: 1
   created: number; studiedAt: number | null; items: ExpItem[]; notes?: string
+  primary?: number   // desfecho principal pré-registrado (dias); padrão 7
+  pos?: number       // passo do estudo do dia 0 já feito (retomar sem repetir exposições)
 }
 
 /** PRNG determinístico (mulberry32) para o sorteio ser reprodutível a partir da semente gravada. */
@@ -136,11 +138,14 @@ export function results(e: Experiment): ExpResult {
     const A = arms[i].byDelay[di], B = arms[j].byDelay[di]
     if (A.n && B.n) compare.push({ delay, a: arms[i].arm, b: arms[j].arm, diff: A.p - B.p, p: fisher(A.k, A.n - A.k, B.k, B.n - B.k) })
   })
-  const fin = compare.filter(c => c.delay === Math.max(...compare.map(x => x.delay)))
+  // veredito só no desfecho principal pré-registrado (E01: 7 dias); 1 e 30 dias são secundários
+  const prim = e.primary ?? (e.delays.includes(7) ? 7 : e.delays[e.delays.length - 1])
+  const fin = compare.filter(c => c.delay === prim)
   const sig = fin.find(c => c.p < 0.05)
   const verdict = !compare.length ? 'Ainda sem testes suficientes.'
-    : sig ? `A ${Math.round(Math.abs(sig.diff) * 100)} pontos de diferença a ${sig.delay} dia(s), ${ARMS[sig.diff > 0 ? sig.a : sig.b].pt} lembrou mais (p = ${sig.p.toFixed(3)}). Vale para você e para estes itens.`
-      : `Sem diferença clara entre os braços até agora (p ≥ 0,05). Com ${e.items.length} itens, só diferenças grandes aparecem; repita o protocolo com itens novos antes de concluir.`
+    : !fin.length ? `Aguardando o desfecho principal (teste de ${prim} dias). Os testes já feitos são secundários.`
+    : sig ? `No desfecho principal (${prim} dias), ${ARMS[sig.diff > 0 ? sig.a : sig.b].pt} lembrou ${Math.round(Math.abs(sig.diff) * 100)} pontos a mais (p = ${sig.p.toFixed(3)}). Vale para você e para estes itens.`
+      : `Sem diferença clara no desfecho principal (${prim} dias; p ≥ 0,05). Com ${e.items.length} itens, só diferenças grandes aparecem; repita o protocolo com itens novos antes de concluir.`
   return { arms, compare, verdict }
 }
 

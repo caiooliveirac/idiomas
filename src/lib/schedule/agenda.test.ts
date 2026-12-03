@@ -151,6 +151,18 @@ describe('reconcile', () => {
     expect(Math.max(...per.values())).toBeLessThan(15)   // antes: os 40 caíam em T+21
     expect(Math.max(...moves.map(m => m.to))).toBeLessThanOrEqual(T + 21 + Math.ceil(0.15 * 50))
   })
+  it('card que vence no dia da prova também é antecipado (revisão do Codex no #27)', () => {
+    const moves = reconcile([{ id: 'a', due: T + 20, last: T - 10 }], cfg(), T, T + 20, new Map())
+    expect(moves).toHaveLength(1); expect(moves[0].to).toBeLessThan(T + 20); expect(moves[0].to).toBeGreaterThanOrEqual(T + 13)
+  })
+  it('dia leve: metade da cota inteira, descontando o que já entrou hoje (revisão do Codex no #27)', () => {
+    const light = cfg({ blocked: [{ from: iso(T), to: iso(T), mode: 'light' }] })
+    expect(newAllowance(10, T, 0, light, 0)).toBe(5)
+    expect(newAllowance(10, T, 0, light, 3)).toBe(2)
+    expect(newAllowance(10, T, 0, light, 5)).toBe(0)
+    expect(newAllowance(10, T, 0, light, 9)).toBe(0)
+    expect(newAllowance(10, T, 0, cfg(), 4)).toBe(6)
+  })
   it('agenda sem bloqueio nem prova não move nada', () => {
     expect(reconcile([{ id: 'a', due: T + 9, last: T - 1 }], cfg(), T, null, new Map())).toEqual([])
   })
