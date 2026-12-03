@@ -49,10 +49,10 @@ export function wordAudio(lang: string, w: string, get: Get = defaultGet): Promi
 }
 export const forgetWordAudio = () => wordCache.clear()
 
-const LIVE_HOSTS = new Set(['apifree.forvo.com', 'apicommercial.forvo.com', 'audio.forvo.com', 'upload.wikimedia.org'])
-const PAGE_HOSTS = new Set(['forvo.com', 'www.forvo.com', 'commons.wikimedia.org'])
+const LIVE_HOSTS = new Set(['apifree.forvo.com', 'apicommercial.forvo.com', 'audio.forvo.com', 'upload.wikimedia.org', 'tatoeba.org', 'www.tatoeba.org'])
+const PAGE_HOSTS = new Set(['forvo.com', 'www.forvo.com', 'commons.wikimedia.org', 'tatoeba.org', 'www.tatoeba.org'])
 
-export interface LiveClip { provider: 'forvo' | 'wikimedia'; url: string; user: string; lic: string; page: string }
+export interface LiveClip { provider: 'forvo' | 'wikimedia' | 'tatoeba'; url: string; user: string; lic: string; page: string }
 export interface LiveProvider { id: string; ok: boolean; detail: string }
 
 /** URL de áudio que a página pode tocar: https e host do provedor. */
@@ -79,7 +79,7 @@ export async function liveVoices(lang: string, w: string, get: Get = defaultGet)
   try {
     const j = await get(`/api/speak?lang=${encodeURIComponent(lang)}&w=${encodeURIComponent(w)}`)
     if (!j) return empty
-    const items = (Array.isArray(j.items) ? j.items : []).filter((c: LiveClip) => (c?.provider === 'forvo' || c?.provider === 'wikimedia') && liveUrlOk(c.url) && !!c.lic)
+    const items = (Array.isArray(j.items) ? j.items : []).filter((c: LiveClip) => (c?.provider === 'forvo' || c?.provider === 'wikimedia' || c?.provider === 'tatoeba') && liveUrlOk(c.url) && !!c.lic)
       .map((c: LiveClip) => ({ provider: c.provider, url: c.url, user: String(c.user || ''), lic: String(c.lic), page: pageOk(c.page) ? c.page : '' }))
     const providers = (Array.isArray(j.providers) ? j.providers : []).filter((p: LiveProvider) => p && typeof p.id === 'string')
     return { items, providers }

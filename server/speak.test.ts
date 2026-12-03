@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
-import { allowSpeak, fileTitles, forvoKey, forvoRequest, licenseOk, parseForvo, parseSpeak, parseWikimedia, resetSpeakLimit, safeAudioUrl, speakLookup } from './speak.mjs'
+import { allowSpeak, fileTitles, forvoKey, forvoRequest, licenseOk, parseForvo, parseSpeak, parseTatoeba, parseWikimedia, resetSpeakLimit, safeAudioUrl, speakLookup, wiktAudioTitles } from './speak.mjs'
 
 const KEY = 'abc12345xyz'
 const wiki = {
@@ -48,8 +48,72 @@ describe('voz ao vivo', () => {
     expect(items[0].page).toBe('https://commons.wikimedia.org/wiki/File:De-Hund.ogg')
     expect(fileTitles('de', 'Hund')).toContain('File:De-Hund.ogg')
     expect(fileTitles('en', 'dog').some(t => t.startsWith('File:En-us-'))).toBe(true)
+    expect(licenseOk('CC BY 2.0 fr')).toBe(true)
   })
-  it('consulta os dois e omite a chave da resposta', async () => {
+  it('Wiktionary: outra gravação da palavra entra; frase e outro idioma ficam de fora', () => {
+    expect(wiktAudioTitles('de', 'Hund', { items: [
+      { type: 'image', title: 'Datei:Dog_retrieving_stick.jpg' },
+      { type: 'audio', title: 'Medium:De-Hund.ogg' },
+      { type: 'audio', title: 'Medium:De-Hund2.ogg' },
+      { type: 'audio', title: 'Medium:De-at-Hund.ogg' },
+      { type: 'audio', title: 'Medium:De-gelehriger_Hund.ogg' },
+      { type: 'audio', title: 'Medium:Sv-hund.ogg' },
+    ] })).toEqual(['File:De-Hund.ogg', 'File:De-Hund2.ogg', 'File:De-at-Hund.ogg'])
+    expect(wiktAudioTitles('en', 'dog', { items: [
+      { type: 'audio', title: 'File:En-uk-dog.ogg' },
+      { type: 'audio', title: 'File:En-us-ne-dog.ogg' },
+      { type: 'audio', title: 'File:en-us-dog.ogg' },
+      { type: 'audio', title: 'File:Nl-dog.ogg' },
+      { type: 'audio', title: 'File:LL-Q1860_(eng)-Back_ache-dog.wav' },
+    ] })).toEqual(['File:En-uk-dog.ogg', 'File:En-us-ne-dog.ogg', 'File:en-us-dog.ogg'])
+    expect(wiktAudioTitles('fr', 'chien', { items: [
+      { type: 'audio', title: 'Fichier:Fr-chien.ogg' },
+      { type: 'audio', title: 'Fichier:LL-Q150_(fra)-Guilhelma-chien.wav' },
+    ] })).toEqual(['File:Fr-chien.ogg'])
+  })
+  it('Tatoeba: licença vazia fica de fora e o link é o download público', () => {
+    const items = parseTatoeba({ data: [
+      { id: 1, text: 'Der Hund knurrte.', audios: [{ id: 230641, author: 'gretelen', license: 'CC BY-NC 4.0' }, { id: 9, author: 'x', license: '' }] },
+      { id: 2, text: 'Sem licença.', audios: [{ id: 3, author: 'y', license: '' }] },
+      { id: 3, text: 'Outra.', audios: [{ id: 4, author: 'z', license: 'Licensing issue' }] },
+      { id: 4, text: 'Mais aberta.', audios: [{ id: 8, author: 'a', license: 'CC BY-NC 4.0' }, { id: 7, author: 'b', license: 'CC BY 4.0' }] },
+    ] })
+    expect(items.map(i => i.url)).toEqual([
+      'https://tatoeba.org/en/audio/download/230641',
+      'https://tatoeba.org/en/audio/download/7',
+    ])
+    expect(items[0].lic).toBe('CC BY-NC 4.0')
+    expect(items[0].page).toBe('https://tatoeba.org/sentences/show/1')
+    expect(items[1].user).toContain('b')
+  })
+  it('busca no Commons a gravação que só o Wiktionary lista', async () => {
+    const urls: string[] = []
+    const fetchImpl = async (url: string) => {
+      urls.push(String(url))
+      const u = String(url)
+      if (u.includes('wiktionary.org')) {
+        return { ok: true, json: async () => ({ items: [
+          { type: 'audio', title: 'Medium:De-Hund2.ogg' },
+          { type: 'audio', title: 'Medium:De-gelehriger_Hund.ogg' },
+        ] }) }
+      }
+      if (u.includes('De-Hund2.ogg')) {
+        return { ok: true, json: async () => ({ query: { pages: { '9': {
+          title: 'File:De-Hund2.ogg',
+          imageinfo: [{ user: 'Jeuwre', url: 'https://upload.wikimedia.org/wikipedia/commons/7/73/De-Hund2.ogg', extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' } } }],
+        } } } }) }
+      }
+      return { ok: true, json: async () => ({}) }
+    }
+    const body = await speakLookup({ lang: 'de', word: 'Hund' }, {}, fetchImpl, undefined)
+    const clip = body.items.find(i => i.url.includes('De-Hund2.ogg'))
+    expect(clip?.lic).toBe('CC BY-SA 4.0')
+    expect(clip?.user).toBe('Jeuwre')
+    expect(body.items.some(i => i.url.includes('gelehriger'))).toBe(false)
+    expect(urls.some(u => u.includes('gelehriger'))).toBe(false)
+    expect(urls.some(u => u.includes('forvo'))).toBe(false)
+  })
+  it('consulta os provedores e omite a chave da resposta', async () => {
     const fetchImpl = async (url: string) => {
       expect(String(url)).not.toMatch(/evil/)
       if (String(url).includes('forvo.com/key/')) {

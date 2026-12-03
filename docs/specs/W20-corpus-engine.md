@@ -36,6 +36,8 @@ fontes (sources.json) → importador (scripts/corpus/<fonte>.py) → lote em dis
 - [x] Ditado com voz humana no Ouvir: duas velocidades, vozes alternadas, nota por palavra (LCS), tradução PT, crédito de texto e voz; grava evento `dictation`
 - [x] Pronúncia do falante na ficha da palavra (Lingua Libre)
 - [x] Voz ao vivo na ficha (D-80): Forvo pela API, sem guardar o mp3, e Wikimedia (Wiktionary + Lingua Libre) no link do Commons. Sem `FORVO_KEY` o Forvo fica mudo e o Commons responde
+- [x] Tatoeba na mesma ficha (D-82): frase curta com áudio, licença da gravação, link `tatoeba.org/en/audio/download/<id>`, sem copiar o arquivo. Licença vazia fica de fora
+- [x] Wiktionary na mesma ficha (D-83): as outras gravações da mesma palavra no Commons, sem copiar. Frase de exemplo e outro idioma ficam de fora
 - [x] Matriz mensurável `scripts/corpus/report.mjs` → `docs/data/corpus.md`
 - [ ] No magalu: rodar `003_corpus.sql`, `IDIOMAS_MEDIA_DIR` no `.env`, importar FLEURS (train+dev) e Lingua Libre do alemão, carregar, reiniciar
 - [ ] Validar no site real: o painel toca o mp3, a nota sai, o evento `dictation` aparece no log; a ficha toca a palavra

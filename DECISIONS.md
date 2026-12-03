@@ -260,3 +260,12 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Motivo.** O pedido era copiar o que vale do mentor sem quebrar D-03/D-35/D-62. Nada disso paga XP: dano, combo e equipamento só reorganizam evidência que já pagou. Rejeitados do mentor: Base Lv por XP (I-114 continua rejeitado), Job Lv (o posto por territórios já existe), liga com rivais fictícios (ranking e gente inventada; trocada pelo ritmo do próprio aluno, dito como tal), avatar com customização de cabelo/pele (fica para quando houver arte própria, D-05) e calibração por confiança declarada (o app não pergunta "certeza/dúvida/chute"; registrado como ideia).
 **Gatilho para rever.** Se a fera cair toda semana sem esforço (HP baixo demais) ou nunca cair por 4 semanas, recalibrar o fator do HP com o W13.
 
+## D-82 · Tatoeba entra na voz ao vivo, sem copiar o mp3 (2026-12-03)
+**Decisão.** "Outras vozes" também pergunta o Tatoeba. A busca é `api.tatoeba.org/v1/sentences` com a palavra exata, `has_audio=yes`, as frases mais curtas primeiro. Entra a gravação cuja licença está na lista da D-77 (CC0, CC BY, CC BY-SA, CC BY-NC e as variantes ND). Licença vazia e "Licensing issue" ficam de fora. O link tocado é `https://tatoeba.org/en/audio/download/<id>`, que devolve o mp3. O arquivo não é copiado. A tela mostra o autor, um pedaço da frase e a licença, com o link da sentença.
+**Motivo.** Enquanto a chave do Forvo não existe, esta é a fonte de frase falada que já sabemos licenciar. O CSV antigo mente sobre o id do áudio; a API atual traz a licença da gravação.
+**Gatilho para rever.** O download público passar a exigir login, ou a licença na API divergir da página da frase.
+
+## D-83 · O Wiktionary aponta as outras gravações da mesma palavra (2026-12-03)
+**Decisão.** Além do nome convencional (`De-Hund.ogg`), "Outras vozes" lê a página do Wiktionary daquele idioma e pede ao Commons os áudios que são a própria palavra (`De-Hund2.ogg`, `De-at-Hund.ogg`, `En-us-ne-dog.ogg`). Frase de exemplo e áudio de outro idioma na mesma página ficam de fora. A licença continua a do arquivo no Commons. O mp3 não é copiado.
+**Motivo.** O nome convencional acha uma gravação. A página do verbete lista as outras, de outro falante ou de outra região, e o chute do nome não as vê.
+**Gatilho para rever.** O Wiktionary mudar o formato do nome do arquivo a ponto de a lista voltar vazia numa palavra que a página mostra.
