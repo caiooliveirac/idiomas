@@ -1,0 +1,335 @@
+// W07 · Cenas: vocabulário concreto numa imagem (codificação dual), com escuta, toque (TPR), produção e relações espaciais.
+// Mesma cena em qualquer idioma: só o pacote de palavras muda (l-<lang>/scenes/<cena> ou embutido para de/ja/ar).
+import { useEffect, useMemo, useState } from 'react'
+import { motion } from 'motion/react'
+import { app, L, day, saveDay, bump, go } from '../state'
+import { byCode, isBeginner } from '../lib/languages'
+import { speak, canSpeak } from '../lib/claude'
+import { scenePackPrompt, newScenePrompt } from '../lib/prompts'
+import { today } from '../lib/text'
+import { logEvent } from '../lib/events'
+import { useAsk, useCaps, Panel, Mic } from '../ui'
+import RecastBox from './Recast'
+import type { LangPack, Scene } from '../lib/visual/types'
+import { REL_PT } from '../lib/visual/types'
+import { sanitizePack, sanitizeScene, sceneSvg, svgDataUrl } from '../lib/visual/scene'
+import { checkName, instructionRounds, listenRounds, nameRounds, recallScore, whereRounds, type Round, type Verdict } from '../lib/visual/activities'
+import { addSceneCards, allScenes, delGenScene, saveGenScene, findScene, genScenes, loadPack, savePack, sceneCardCount } from '../lib/visual/store'
+import { SceneView, type Tone } from '../lib/visual/Stage'
+import OcclEditor from '../lib/visual/OcclEditor'
+
+type Act = 'explorar' | 'ouvir' | 'nomear' | 'instrucao' | 'onde' | 'lembrar'
+const ACTS: [Act, string, string][] = [
+  ['explorar', 'Explorar', 'Toque nos objetos para ouvir e ler o nome.'],
+  ['ouvir', 'Ouvir e tocar', 'Ouça a palavra e toque no objeto certo.'],
+  ['nomear', 'Nomear', 'Diga ou escreva o nome do objeto destacado.'],
+  ['instrucao', 'Seguir instrução', 'Leia ou ouça a frase e toque no que ela descreve.'],
+  ['onde', 'Onde está?', 'Escolha a frase que descreve os dois objetos destacados.'],
+  ['lembrar', 'Lembrar', 'Observe, esconda a cena e descreva de memória.'],
+]
+const ptOf = (s: Scene, k: string) => s.objects.find(o => o.k === k)?.pt || k
+/** Conta no dia e grava o evento (W01): item = objeto na cena, para o W09 medir domínio por palavra. */
+function countDrill(code: string, act: Act, ok: boolean | null, scene: string, obj?: string, hints = 0) {
+  const d = day(code); d.drills = (d.drills || 0) + 1; saveDay(code)
+  const modality = act === 'ouvir' ? 'listen' : act === 'nomear' || act === 'lembrar' ? 'write' : 'read'
+  logEvent({ kind: 'drill', modality, result: ok === null ? 'done' : ok ? 'ok' : 'fail', hints, src: 'cenas', item: obj ? `${scene}:${obj}` : scene, meta: { act } }, code)
+}
+
+export default function Scenes() {
+  const code = app.global.current, lang = byCode(code)
+  const [tab, setTab] = useState<'cenas' | 'oclusao'>('cenas')
+  const [sel, setSel] = useState<string>('')
+  const [, tick] = useState(0)
+  useEffect(() => { genScenes().then(() => tick(x => x + 1)) }, [])
+  const scene = sel ? findScene(sel) : null
+  return (
+    <div className="gut"><div className="wrap pt-7">
+      <div className="flex flex-wrap justify-between items-end gap-3 mb-5">
+        <div>
+          <div className="kicker">Vocabulário em imagem</div>
+          <h1 className="display text-[clamp(28px,3.4vw,38px)]">Cenas · <span style={{ fontFamily: lang.font }}>{lang.native}</span></h1>
+        </div>
+        <div className="seg" role="group" aria-label="Modo">
+          <button aria-pressed={tab === 'cenas'} onClick={() => setTab('cenas')} style={{ flex: 'none' }}>Cenas</button>
+          <button aria-pressed={tab === 'oclusao'} onClick={() => setTab('oclusao')} style={{ flex: 'none' }}>Oclusão de imagem</button>
+        </div>
+      </div>
+      {tab === 'oclusao' ? <OcclEditor key={code} /> : scene ? <SceneRoom key={scene.id + code} scene={scene} onBack={() => setSel('')} /> : <SceneShelf onPick={setSel} />}
+    </div></div>
+  )
+}
+
+function SceneShelf({ onPick }: { onPick: (id: string) => void }) {
+  const code = app.global.current, lang = byCode(code)
+  const caps = useCaps(), ask = useAsk()
+  const [theme, setTheme] = useState('')
+  const [info, setInfo] = useState('')
+  async function create() {
+    if (theme.trim().length < 3) { ask.setMsg('Descreva o tema em poucas palavras (ex.: farmácia, aeroporto, consultório de dentista).'); return }
+    setInfo('')
+    const raw = await ask.run<any>(newScenePrompt(theme.trim()), 'complex'); if (!raw) return
+    const r = sanitizeScene(raw, 'g-' + Date.now().toString(36), today())
+    if (!r.scene) { ask.setMsg('A cena veio com problemas (' + r.errors.slice(0, 2).join('; ') + '). Tente de novo.'); return }
+    saveGenScene(r.scene)
+    setInfo(r.dropped.length ? `${r.dropped.length} relação(ões) descartada(s) por não baterem com o desenho.` : '')
+    setTheme(''); onPick(r.scene.id)
+  }
+  const list = allScenes()
+  return (<>
+    <p className="text-muted max-w-[62ch] mb-5">A mesma cena serve para todos os idiomas: muda só o vocabulário. Toque, ouça, nomeie e descreva. Os objetos que você quiser fixar viram cards no FSRS com a própria imagem.</p>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4">
+      {list.map(s => { const n = sceneCardCount(code, s.id); return (
+        <button key={s.id} onClick={() => onPick(s.id)} className="text-left rounded-[12px] border border-line bg-raise hover:border-ink transition-colors overflow-hidden">
+          <img src={svgDataUrl(sceneSvg(s))} alt="" className="block w-full aspect-[8/5] object-cover bg-panel" />
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span><b className="font-read text-[17px]">{s.pt}</b><span className="text-muted text-sm"> · {s.objects.length} objetos</span></span>
+            {n > 0 ? <span className="tag" title="cards desta cena">{n} cards</span> : s.prov.by === 'claude-gerado' ? <span className="tag">nova</span> : null}
+          </div>
+        </button>) })}
+    </div>
+    <div className="mt-8 max-w-[720px]">
+      <Panel title="Nova cena com o Claude">
+        <p className="text-sm text-muted mb-3">O Claude desenha com formas simples e cada objeto vira uma região tocável. As relações espaciais que não baterem com o desenho são descartadas. Depois o vocabulário é gerado em {lang.pt} e em qualquer outro idioma que você abrir.</p>
+        <div className="flex flex-wrap gap-2 items-end">
+          <label className="field flex-[1_1_260px]">Tema<input className="input" value={theme} onChange={e => setTheme(e.target.value)} placeholder="ex.: farmácia, check-in no hotel, escritório" /></label>
+          <button className="btn" disabled={ask.busy || !caps.ai} onClick={create}>{ask.busy ? 'Desenhando…' : 'Criar cena'}</button>
+        </div>
+        {ask.node}{info && <p className="status">{info}</p>}
+        {!caps.ai && <p className="text-sm text-muted mt-2">Disponível com a página aberta no claude.ai.</p>}
+      </Panel>
+    </div>
+  </>)
+}
+
+function SceneRoom({ scene, onBack }: { scene: Scene; onBack: () => void }) {
+  const code = app.global.current, lang = byCode(code), d = L(code), beg = isBeginner(d.prof.level)
+  const caps = useCaps(), ask = useAsk()
+  const [pack, setPack] = useState<LangPack | null | undefined>(undefined)
+  const [act, setAct] = useState<Act>('explorar')
+  const [sure, setSure] = useState(false)
+  useEffect(() => { let live = true; loadPack(code, scene.id).then(p => live && setPack(p)); return () => { live = false } }, [code, scene.id])
+  async function prepare() {
+    const raw = await ask.run<any>(scenePackPrompt(code, d.prof.level, scene)); if (!raw) return
+    const r = sanitizePack(raw, scene, code, today())
+    if (!r.pack) { ask.setMsg('O vocabulário veio incompleto (' + r.errors.slice(0, 3).join('; ') + '). Tente de novo.'); return }
+    savePack(r.pack); setPack(r.pack)
+  }
+  const made = sceneCardCount(code, scene.id)
+  return (<div>
+    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <button className="btn sm ghost" onClick={onBack}>← Todas as cenas</button>
+      <div className="flex items-center gap-2 flex-wrap">
+        <b className="font-read text-[20px]">{scene.pt}</b>
+        {scene.prov.by === 'claude-gerado' && (sure
+          ? <button className="btn sm ghost" onClick={() => { delGenScene(scene.id); onBack() }}>Apagar cena?</button>
+          : <button className="btn sm ghost" onClick={() => setSure(true)} aria-label="Apagar cena">×</button>)}
+      </div>
+    </div>
+    {pack === undefined ? <p className="text-muted">Abrindo…</p> : !pack ? (
+      <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+        <SceneView scene={scene} />
+        <Panel title={`Vocabulário em ${lang.pt}`}>
+          <p className="text-sm text-muted mb-3">Esta cena ainda não tem palavras em {lang.native}. O Claude gera nomes, frases de posição e instruções no seu nível ({d.prof.level}); o app confere se cobriu todos os objetos antes de guardar.</p>
+          <button className="btn y" disabled={ask.busy || !caps.ai} onClick={prepare}>{ask.busy ? 'Preparando…' : 'Preparar a cena'}</button>
+          {ask.node}
+          {!caps.ai && <p className="text-sm text-muted mt-2">Disponível com a página aberta no claude.ai. Alemão, japonês e árabe já vêm prontos.</p>}
+        </Panel>
+      </div>
+    ) : (<>
+      <div className="scroll-x -mx-1 px-1 mb-4"><div className="seg" role="group" aria-label="Atividade">
+        {ACTS.map(([k, n]) => <button key={k} aria-pressed={act === k} onClick={() => setAct(k)} style={{ flex: 'none' }}>{n}</button>)}
+      </div></div>
+      <p className="text-sm text-muted mb-3">{ACTS.find(a => a[0] === act)![2]}</p>
+      <div lang={code} dir="ltr">
+        {act === 'explorar' && <Explore scene={scene} pack={pack} beg={beg} />}
+        {act === 'ouvir' && <TapGame key="ouvir" scene={scene} pack={pack} make={listenRounds} listenFirst />}
+        {act === 'instrucao' && <TapGame key="ins" scene={scene} pack={pack} make={instructionRounds} />}
+        {act === 'nomear' && <NameGame scene={scene} pack={pack} />}
+        {act === 'onde' && <WhereGame scene={scene} pack={pack} />}
+        {act === 'lembrar' && <Recall scene={scene} pack={pack} />}
+      </div>
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+        <button className="btn" onClick={() => { const n = addSceneCards(code, scene, pack); ask.setMsg(n ? `${n} cards criados: cada um mostra o objeto na cena e pede o nome.` : 'Todos os objetos desta cena já têm card.') }}>Criar cards desta cena</button>
+        {made > 0 && <button className="btn ghost" onClick={() => go('cards')}>Revisar ({made} cards)</button>}
+        {ask.node}
+      </div>
+    </>)}
+  </div>)
+}
+
+function Word({ code, w, size = 26 }: { code: string; w: string; size?: number }) {
+  const lang = byCode(code)
+  return <span className="font-read font-semibold" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font, fontSize: size }}>{w}</span>
+}
+const say = (t: string, code: string) => { if (canSpeak()) speak([{ text: t }], code).catch(() => {}) }
+
+function Explore({ scene, pack, beg }: { scene: Scene; pack: LangPack; beg: boolean }) {
+  const code = pack.lang
+  const [k, setK] = useState('')
+  const [labels, setLabels] = useState(false)
+  const [pt, setPt] = useState(beg)
+  const it = k ? pack.items[k] : null, o = scene.objects.find(x => x.k === k)
+  const pick = (x: string) => { setK(x); say(pack.items[x]?.w || '', code) }
+  const rels = scene.relations.map((r, i) => ({ r, t: pack.rel[i] })).filter(x => x.r.a === k || x.r.b === k)
+  return (
+    <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+      <SceneView scene={scene} marks={k ? { [k]: 'focus' } : {}} labels={labels ? Object.fromEntries(Object.entries(pack.items).map(([a, b]) => [a, b.w])) : undefined} onTap={pick} lang={code} />
+      <div>
+        <div className="flex flex-wrap gap-2 mb-3">
+          <button className="btn sm ghost" aria-pressed={labels} onClick={() => setLabels(x => !x)}>{labels ? 'Esconder rótulos' : 'Mostrar rótulos'}</button>
+          <button className="btn sm ghost" aria-pressed={pt} onClick={() => setPt(x => !x)}>{pt ? 'Esconder tradução' : 'Mostrar tradução'}</button>
+        </div>
+        {it && o ? (
+          <motion.div key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="panel">
+            <Word code={code} w={it.w} size={30} />
+            {(it.reading || it.translit) && <div className="text-sm text-muted">{[it.reading, it.translit].filter(Boolean).join(' · ')}</div>}
+            {pt && <div className="mt-1">{o.pt}</div>}
+            {rels.map(x => <p key={x.t} className="mt-2 font-read" dir={byCode(code).rtl ? 'rtl' : 'ltr'} style={{ fontFamily: byCode(code).font }}>{x.t} {pt && <span className="text-sm text-muted">({ptOf(scene, x.r.a)} {REL_PT[x.r.rel]} {ptOf(scene, x.r.b)})</span>}</p>)}
+            {canSpeak() && <button className="btn sm ghost mt-2" onClick={() => say([it.w, ...rels.map(x => x.t)].join('. '), code)}>▶ Ouvir de novo</button>}
+          </motion.div>
+        ) : <p className="text-muted text-sm">Toque num objeto da cena.</p>}
+        <div className="flex flex-wrap gap-1.5 mt-4">
+          {scene.objects.map(x => <button key={x.k} className={'btn sm ' + (x.k === k ? '' : 'ghost')} onClick={() => pick(x.k)}><span dir={byCode(code).rtl ? 'rtl' : 'ltr'} style={{ fontFamily: byCode(code).font }}>{pack.items[x.k]?.w}</span></button>)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function useRounds(make: () => Round[]) {
+  const [seed, setSeed] = useState(() => Date.now() % 100000)
+  const rounds = useMemo(make, [seed]) // eslint-disable-line
+  const [i, setI] = useState(0), [ok, setOk] = useState(0)
+  return { rounds, i, ok, r: rounds[i], next: (good: boolean) => { if (good) setOk(x => x + 1); setI(x => x + 1) }, restart: () => { setSeed(s => s + 1); setI(0); setOk(0) }, setSeed }
+}
+function Done({ ok, n, restart }: { ok: number; n: number; restart: () => void }) {
+  return <div className="panel text-center"><div className="display text-[40px] italic">{ok}/{n}</div><p className="text-muted">{ok === n ? 'Tudo certo.' : 'Os que errou valem um card: crie os cards da cena abaixo.'}</p><button className="btn y mt-2" onClick={restart}>De novo</button></div>
+}
+
+function TapGame({ scene, pack, make, listenFirst }: { scene: Scene; pack: LangPack; make: (s: Scene, p: LangPack, seed: number) => Round[]; listenFirst?: boolean }) {
+  const code = pack.lang, lang = byCode(code)
+  const g = useRounds(() => make(scene, pack, Date.now() % 100000))
+  const [fb, setFb] = useState<null | { k: string; good: boolean; reveal: boolean }>(null)
+  const [miss, setMiss] = useState(0)
+  const [show, setShow] = useState(!listenFirst || !canSpeak())
+  const r = g.r as Extract<Round, { kind: 'tap' }> | undefined
+  useEffect(() => { if (r) say(r.say, code) }, [g.i, g.rounds]) // eslint-disable-line
+  if (!r) return <Done ok={g.ok} n={g.rounds.length} restart={g.restart} />
+  // D-35: o certo só aparece depois da 2ª tentativa errada (ou de "Mostrar"); na 1ª, o app diz o nome do que foi tocado.
+  function tap(k: string) {
+    if (fb) return
+    const good = k === r!.a, reveal = !good && miss >= 1
+    setFb({ k, good, reveal }); countDrill(code, listenFirst ? 'ouvir' : 'instrucao', good, scene.id, r!.a, miss)
+    if (good || reveal) setTimeout(() => { setFb(null); setMiss(0); g.next(good && miss === 0) }, good ? 700 : 1800)
+    else { say(pack.items[k]?.w || '', code); setTimeout(() => { setFb(null); setMiss(1) }, 1200) }
+  }
+  const marks: Record<string, Tone> = fb ? (fb.good ? { [fb.k]: 'ok' } : fb.reveal ? { [fb.k]: 'bad', [r.a]: 'ok' } : { [fb.k]: 'bad' }) : {}
+  return (
+    <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+      <SceneView scene={scene} marks={marks} onTap={tap} lang={code} labels={fb && !fb.good ? { [fb.k]: pack.items[fb.k]?.w } : undefined} />
+      <div className="panel">
+        <div className="text-sm text-muted num mb-2">{g.i + 1} de {g.rounds.length} · {g.ok} certos</div>
+        {show ? <p className="font-read text-[22px] leading-snug" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }}>{r.prompt}</p> : <p className="text-muted">Ouça e toque no objeto.</p>}
+        <div className="flex flex-wrap gap-2 mt-3">
+          {canSpeak() && <button className="btn sm" onClick={() => say(r.say, code)}>▶ Ouvir</button>}
+          {listenFirst && canSpeak() && <button className="btn sm ghost" aria-pressed={show} onClick={() => setShow(x => !x)}>{show ? 'Só áudio' : 'Mostrar texto'}</button>}
+          <button className="btn sm ghost" onClick={() => { setFb({ k: r.a, good: false, reveal: true }); setTimeout(() => { setFb(null); setMiss(0); g.next(false) }, 1800) }}>Mostrar</button>
+        </div>
+        {fb && <p className={'mt-3 font-semibold ' + (fb.good ? 'text-ok' : 'text-red')}>{fb.good ? 'Isso.' : fb.reveal ? 'O certo está marcado em verde.' : 'Esse não é. Tente de novo.'}</p>}
+      </div>
+    </div>
+  )
+}
+
+const VERDICT: Record<Verdict, [string, string]> = { certo: ['Certo.', 'text-ok'], artigo: ['Palavra certa, artigo errado.', 'text-red'], quase: ['Quase: confira a grafia.', 'text-red'], errado: ['Não era isso.', 'text-red'] }
+function NameGame({ scene, pack }: { scene: Scene; pack: LangPack }) {
+  const code = pack.lang, lang = byCode(code)
+  const g = useRounds(() => nameRounds(scene, pack, Date.now() % 100000))
+  const [txt, setTxt] = useState(''), [v, setV] = useState<Verdict | null>(null), [tries, setTries] = useState(0), [hint, setHint] = useState<Verdict | null>(null)
+  const r = g.r
+  if (!r) return <Done ok={g.ok} n={g.rounds.length} restart={g.restart} />
+  const it = pack.items[r.a]
+  // D-35: 1ª tentativa errada → dica (veredito + primeira letra e tamanho); resposta só na 2ª ou com "Não sei".
+  function check() {
+    if (!txt.trim()) return
+    const x = checkName(txt, it, code); countDrill(code, 'nomear', x === 'certo', scene.id, r!.a, tries)
+    if (x === 'certo' || tries >= 1) { setV(x); say(it.w, code) } else { setHint(x); setTries(1) }
+  }
+  function next() { g.next(v === 'certo' && tries === 0); setTxt(''); setV(null); setTries(0); setHint(null) }
+  const bare = it.lemma, clue = [...bare][0] + ' ' + '_ '.repeat(Math.max(0, [...bare].length - 1)).trim()
+  return (
+    <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+      <SceneView scene={scene} marks={{ [r.a]: v ? (v === 'certo' ? 'ok' : 'bad') : 'focus' }} labels={v ? { [r.a]: it.w } : undefined} lang={code} />
+      <div className="panel">
+        <div className="text-sm text-muted num mb-2">{g.i + 1} de {g.rounds.length} · {g.ok} certos</div>
+        <label className="field">Como se chama o objeto destacado?
+          <input className="input" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} value={txt} onChange={e => setTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); v ? next() : check() } }} disabled={!!v} autoFocus />
+        </label>
+        <div className="flex flex-wrap gap-2 mt-3">
+          {!v ? <><button className="btn y" onClick={check}>Conferir</button><Mic value={txt} onText={setTxt} /><button className="btn ghost" onClick={() => { setV('errado'); say(it.w, code) }}>Não sei</button></> : <button className="btn y" onClick={next}>Próximo</button>}
+        </div>
+        {hint && !v && <p className="mt-3 text-red font-semibold">{VERDICT[hint][0]} Tente de novo. <span className="text-muted font-normal">Dica: <span dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }}>{clue}</span></span></p>}
+        {v && <div className="mt-3"><p className={'font-semibold ' + VERDICT[v][1]}>{VERDICT[v][0]}</p><Word code={code} w={it.w} />{(it.reading || it.translit) && <div className="text-sm text-muted">{[it.reading, it.translit].filter(Boolean).join(' · ')}</div>}</div>}
+      </div>
+    </div>
+  )
+}
+
+function WhereGame({ scene, pack }: { scene: Scene; pack: LangPack }) {
+  const code = pack.lang, lang = byCode(code)
+  const g = useRounds(() => whereRounds(scene, pack, Date.now() % 100000))
+  const [pick, setPick] = useState<number | null>(null)
+  const r = g.r as Extract<Round, { kind: 'where' }> | undefined
+  if (!scene.relations.length) return <p className="text-muted">Esta cena não tem relações espaciais.</p>
+  if (!r) return <Done ok={g.ok} n={g.rounds.length} restart={g.restart} />
+  function choose(i: number) { if (pick !== null) return; setPick(i); countDrill(code, 'onde', i === r!.correct, scene.id, r!.a); say(r!.options[r!.correct], code) }
+  return (
+    <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+      <SceneView scene={scene} marks={{ [r.a]: 'a', [r.b]: 'b' }} lang={code} />
+      <div className="panel">
+        <div className="text-sm text-muted num mb-2">{g.i + 1} de {g.rounds.length} · {g.ok} certos · <span style={{ color: 'var(--blue)' }}>azul</span> em relação ao <span className="text-red">vermelho</span></div>
+        <div className="flex flex-col gap-2">
+          {r.options.map((t, i) => (
+            <button key={i} onClick={() => choose(i)} className={'text-start rounded-[10px] border px-3.5 py-2.5 font-read text-[18px] transition-colors ' + (pick === null ? 'border-line2 bg-raise hover:border-ink' : i === r.correct ? 'border-[var(--ok)] bg-[color-mix(in_oklab,var(--ok)_10%,var(--bg))]' : i === pick ? 'border-[var(--red)] text-red' : 'border-line opacity-60')}
+              dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }}>{t}</button>))}
+        </div>
+        {pick !== null && <button className="btn y mt-3" onClick={() => { g.next(pick === r.correct); setPick(null) }}>Próximo</button>}
+      </div>
+    </div>
+  )
+}
+
+function Recall({ scene, pack }: { scene: Scene; pack: LangPack }) {
+  const code = pack.lang, lang = byCode(code)
+  const [phase, setPhase] = useState<'ver' | 'escrever' | 'conferir'>('ver')
+  const [left, setLeft] = useState(30)
+  const [txt, setTxt] = useState('')
+  useEffect(() => {
+    if (phase !== 'ver') return
+    const t = setInterval(() => setLeft(x => { if (x <= 1) { setPhase('escrever'); return 0 } return x - 1 }), 1000)
+    return () => clearInterval(t)
+  }, [phase])
+  const res = phase === 'conferir' ? recallScore(txt, scene, pack) : null
+  const marks: Record<string, Tone> = res ? Object.fromEntries([...res.hit.map(k => [k, 'ok' as Tone]), ...res.miss.map(k => [k, 'bad' as Tone])]) : {}
+  return (
+    <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+      <SceneView scene={scene} hidden={phase === 'escrever'} marks={marks} labels={phase === 'ver' || res ? Object.fromEntries(Object.entries(pack.items).map(([a, b]) => [a, b.w])) : undefined} lang={code} />
+      <div>
+        {phase === 'ver' && <div className="panel"><div className="display text-[40px] num">{left}s</div><p className="text-muted">Observe os objetos e onde estão. Depois a cena some.</p><button className="btn y mt-2" onClick={() => setPhase('escrever')}>Já memorizei</button></div>}
+        {phase === 'escrever' && <div className="panel">
+          <label className="field">O que havia na cena e onde? Escreva ou fale em {lang.pt}.
+            <textarea className="input min-h-[140px]" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} value={txt} onChange={e => setTxt(e.target.value)} />
+          </label>
+          <div className="flex gap-2 mt-3"><button className="btn y" disabled={!txt.trim()} onClick={() => { setPhase('conferir'); const x = recallScore(txt, scene, pack); logEvent({ kind: 'drill', modality: 'write', result: x.hit.length === scene.objects.length ? 'ok' : x.hit.length ? 'partial' : 'fail', n: x.hit.length, src: 'cenas', item: scene.id, meta: { act: 'lembrar', total: scene.objects.length } }, code); const d = day(code); d.drills = (d.drills || 0) + 1; saveDay(code) }}>Conferir</button><Mic value={txt} onText={setTxt} /></div>
+        </div>}
+        {res && <div className="panel">
+          <div className="display text-[36px] num">{res.hit.length}/{scene.objects.length}</div>
+          <p className="text-muted text-sm">objetos lembrados (verde). Os vermelhos ficaram de fora.</p>
+          {res.miss.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{res.miss.map(k => <span key={k} className="tag" style={{ fontFamily: lang.font }}>{pack.items[k]?.w}</span>)}</div>}
+          <div className="mt-4"><RecastBox key={txt} ctx={`Describe from memory a picture "${scene.pt}" that showed: ${scene.objects.map(o => pack.items[o.k]?.w).join(', ')}. Relations: ${pack.rel.join(' ')}`} initial={txt} /></div>
+          <button className="btn ghost mt-3" onClick={() => { setTxt(''); setLeft(30); setPhase('ver'); bump() }}>De novo</button>
+        </div>}
+      </div>
+    </div>
+  )
+}

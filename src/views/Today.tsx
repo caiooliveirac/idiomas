@@ -2,6 +2,8 @@ import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, saveProf
 import { plan, GOAL_PT, type DirectorInput, type Goal, type PlanItem } from '../lib/director'
 import { detect, briefs } from '../lib/mastery/misconceptions'
 import { grammarGraph, byPrereq } from '../lib/mastery/prereq'
+import { uncertain } from '../lib/mastery'
+import { useMastery } from './Mastery'
 import { isNew } from '../lib/fsrs'
 import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
@@ -11,6 +13,7 @@ import { THEMES } from '../lib/prompts'
 import { reactivationDue, clashes, langName } from '../lib/polyglot'
 import { coverVars } from '../lib/covers'
 import { inputSec, totalH, markOf, goalMin } from '../lib/input'
+import { LabDue } from './Lab'
 
 const TAG: Record<NonNullable<PlanItem['tag']>, string> = { prioridade: 'prioridade', 'reforço': 'reforço', sondagem: 'sondagem', leve: 'leve' }
 const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
@@ -78,9 +81,11 @@ function directorInput(code: string): DirectorInput {
 }
 
 function Plan({ code }: { code: string }) {
+  const live = useMastery(code)
   const lang = byCode(code), d = L(code), lv = app.global.langs[code].level
   if (!d) return null
-  const P = plan(directorInput(code)), items = P.items
+  const now = Date.now(), unc = live ? uncertain(live.snap, 'rcl', now, 999).length + uncertain(live.snap, 'prd', now, 999).length : 0
+  const P = plan({ ...directorInput(code), uncertain: unc }), items = P.items
   const m = P.total
   const next = items.findIndex(it => !it.done)
   const left = items.filter(it => !it.done).reduce((a, it) => a + it.min, 0)
@@ -147,6 +152,7 @@ export default function Today() {
         </div>
       </div>
       <div className="gut"><div className="wrap">
+        <div className="mt-6"><LabDue /></div>
         {F.map(l => <Plan key={l.code} code={l.code} />)}
         {!F.length && <p className="mt-8 flex flex-wrap items-center gap-3">Nenhum idioma em foco. <button className="btn sm" onClick={() => go('idiomas')}>Escolher na estante</button></p>}
         {M.length > 0 && (

@@ -59,7 +59,7 @@ ${knownLine(lang)}${others.length ? ` Also currently studying: ${others.join(', 
 ${speech ? 'The text was dictated (speech-to-text): ignore punctuation/capitalization problems, focus on grammar and word choice.' : ''}
 Learner text:
 """${text.slice(0, 6000)}"""
-Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","src":"ISO code of the source language if the error is interference, else empty","hint":"very short explanation in Portuguese"}],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
+Return ONLY JSON {"recast":"the learner's text minimally corrected (keep meaning and correct parts)","natural":"how an educated native speaker would say it","errors":[{"orig":"wrong fragment","fix":"corrected fragment","cat":"one of: ${ERROR_CATS.join(', ')}","src":"ISO code of the source language if the error is interference, else empty","hint":"very short explanation in Portuguese"}],"used":["categories from the same list that the learner used CORRECTLY at least once in this text (positive evidence; only when clearly attempted)"],"praise":"one specific thing done well, in Portuguese","comment":"1-2 sentences in Portuguese on content and task fulfilment","chunks":[{"t":"useful chunk to adopt","pt":"Portuguese"}],"cefr":"estimated level of this text"}
 Max 4 chunks. List every real error, not style preferences.`
 }
 
@@ -207,6 +207,31 @@ Return ONLY JSON {"clauses":[{"t":"clause text exactly as in the sentence","type
 Clauses in sentence order; the clause texts together should cover the sentence.`
 }
 
+// ---------- W07 · cenas visuais (o software valida tudo antes de gravar; D-02) ----------
+export function scenePackPrompt(lang: string, level: Level, scene: { pt: string; objects: { k: string; pt: string }[]; relations: { a: string; rel: string; b: string }[]; actions: { who: string; verb: string; obj?: string }[] }) {
+  const L = byCode(lang)
+  return `You label a simple picture for a ${L.pt} (${L.native}, code ${lang}) learner at CEFR ${level}. Picture: "${scene.pt}" (Portuguese title).
+Objects (key = Portuguese meaning): ${scene.objects.map(o => `${o.k} = ${o.pt}`).join('; ')}.
+Spatial relations, in this order: ${scene.relations.map((r, i) => `${i}) ${r.a} ${r.rel.replace('_', ' ')} ${r.b}`).join('; ') || '(none)'}.
+Actions, in this order: ${scene.actions.map((a, i) => `${i}) ${a.who} ${a.verb}${a.obj ? ' ' + a.obj : ''}`).join('; ') || '(none)'}.
+Rules: the most common everyday word for each object; nouns with article/gender marker when the language has one (German "die Tasse", French "la tasse"); no article for languages without one. One short, natural sentence per relation and per action, present tense, simple (A1–A2). Plus 2–3 instructions in the imperative asking to tap one object, described by its use or position, not by its name ("Tap the thing you read").${nonLatin(L) ? ' Give "translit" (standard romanization) for every object' + (lang === 'ja' ? ' and "reading" in hiragana for words with kanji' : '') + '.' : ''}
+Return ONLY JSON {"items":{"<key>":{"w":"word as shown on a label (with article if any)","lemma":"dictionary form without article"${nonLatin(L) ? ',"translit":"romanization"' : ''}${lang === 'ja' ? ',"reading":"hiragana"' : ''}}},"rel":["sentence for relation 0", "..."],"act":["sentence for action 0", "..."],"ins":[{"t":"instruction","a":"<key of the right object>"}]}`
+}
+
+export function newScenePrompt(theme: string) {
+  return `Draw a simple flat illustration for a vocabulary game as JSON primitives on an 800×500 canvas (origin top-left). Theme (Portuguese): "${theme}". Everyday, concrete, culturally neutral; no text, no letters, no logos.
+Primitives: ["r",x,y,w,h,color,rx?] rectangle · ["c",cx,cy,r,color] circle · ["e",cx,cy,rx,ry,color] ellipse · ["p","x,y x,y x,y",color] polygon · ["l",x1,y1,x2,y2,color,width?] line. Colors: #hex or one of wall, floor, wood, dark, ink, white, grey, steel, red, orange, yellow, green, leaf, blue, sky, teal, purple, pink, skin, skin2, hair, glass, cream, brown.
+Make 8–10 clearly separated, recognizable objects (person/animal allowed), each built from 2–8 primitives that stay inside the canvas. Background (walls, floor, sky) goes in "bg". Objects later in the list are drawn on top.
+Add 5–7 spatial relations that are TRUE in your coordinates: on (bottom of A touches top of B, A's centre x over B), under (A inside B's x-range and lower than B's top), above (A entirely higher than B), left_of, right_of, next_to (horizontal gap < 60 and vertical overlap), in. They will be checked geometrically and false ones dropped. Add 1–2 actions (who + English verb).
+Return ONLY JSON {"pt":"short Portuguese title","env":"casa|cidade|transporte|compras|trabalho|natureza|outro","bg":[...],"objects":[{"k":"snake_case_english_key","pt":"Portuguese noun","kind":"obj|person|animal|place","shapes":[...]}],"relations":[{"a":"key","rel":"on","b":"key"}],"actions":[{"who":"key","verb":"wait","obj":"key?"}]}`
+}
+
+export function mnemoPrompt(lang: string, word: string, pt: string) {
+  const L = byCode(lang)
+  return `Create a visual mnemonic for the ${L.pt} (${lang}) word "${word}" (meaning in Portuguese: "${pt}") for a Brazilian learner. Find a vivid keyword link (sound-alike in Portuguese, or a striking image of the meaning) and draw ONE simple flat picture of it with primitives on a 400×260 canvas: ["r",x,y,w,h,color,rx?], ["c",cx,cy,r,color], ["e",cx,cy,rx,ry,color], ["p","x,y x,y …",color], ["l",x1,y1,x2,y2,color,width?]; colors #hex. 8–30 primitives, all inside the canvas, no text.
+Return ONLY JSON {"caption":"one sentence in Portuguese explaining the link (keyword in CAPS)","shapes":[...]}`
+}
+
 // ---- W04 · Mineração 2.0 ----
 /** O Claude avalia palavras novas de uma mídia real: só interpreta (frequência, relevância, glosa); o código escolhe (D-02). */
 export function rateWordsPrompt(lang: string, level: Level, words: { w: string; s: string }[], topic = '') {
@@ -233,4 +258,47 @@ export function explodePrompt(lang: string, level: Level, sentence: string, cont
 Sentence: "${sentence}"${context ? `\nSurrounding context (for meaning only): "${context.slice(0, 600)}"` : ''}
 Return ONLY JSON {"natural":"natural Portuguese translation that fits this context","literal":"close word-by-word Portuguese rendering"${nonLatin(L) ? ',"translit":"romanization of the whole sentence"' : ''},"chunks":[{"t":"consecutive chunk of the sentence, in order, covering the whole sentence","role":"one of: ${ROLES.join(', ')}","gloss":"Portuguese meaning of the chunk","note":"very short grammar note in Portuguese, or empty"}],"words":[{"w":"each word exactly as written in the sentence (skip punctuation and numbers)","lemma":"dictionary form (nouns with article/gender where the language has it; verbs in infinitive/dictionary form)","pos":"part of speech in Portuguese","pt":"Portuguese meaning HERE, 1-4 words","register":"only if marked: coloquial, formal, técnico, médico, gíria, regional; else empty"}],"grammar":[{"name":"structure name in ${L.pt} and Portuguese","why":"1-2 sentences in Portuguese on how it works here"}],"nuance":"what a native speaker hears that a translation misses: tone, politeness, implication, register, cultural note; 1-3 sentences in Portuguese","collocations":[{"t":"fixed combination taken from this sentence, in ${L.pt}","pt":"Portuguese","lemma":"its key lemma"}],"mnemonic":{"for":"the hardest word or chunk for this learner","hook":"a vivid, concrete memory hook in Portuguese (keyword method, sound-alike, image or link to Portuguese/German/English/medicine)"}}
 Rules: max 2 grammar items, max 4 collocations (only real ones that occur in the sentence), "words" lists every word of the sentence once (max 30). Concatenating chunks[].t must reproduce the sentence.`
+}
+
+// ---------- W13: nível CEFR e experimentos N-of-1 ----------
+const CEFR_SCALE = 'A1 (isolated phrases, top-1000 words), A2 (simple connected sentences on daily topics), B1 (straightforward texts on familiar topics, some subordinate clauses), B2 (detailed texts, abstract topics, varied syntax), C1 (long, complex, implicit meaning, idiomatic), C2 (any text, dense or literary)'
+
+/** Segunda opinião sobre o nível de um texto: o Claude avalia por dimensão (vocabulário, gramática, discurso), não por impressão única. */
+export function cefrRatePrompt(lang: string, text: string) {
+  const L = byCode(lang)
+  return `Rate the CEFR reading level of this ${L.pt} (code ${lang}) text for a learner. Scale: ${CEFR_SCALE}.
+Judge three dimensions separately (vocabulary frequency/abstractness, grammar/syntax complexity, discourse: cohesion, implicitness, text type) and then give an overall level. Use half steps with "+" only when clearly between two levels.
+Return ONLY JSON {"level":"A1|A2|B1|B2|C1|C2 (optionally with +)","vocab":"level","grammar":"level","discourse":"level","why":"one or two sentences in Portuguese naming the concrete features (words, structures) that set the level"}
+TEXT:
+${text.slice(0, 6000)}`
+}
+
+/** Itens equivalentes para um experimento N-of-1: palavras novas do mesmo nível, com frase-exemplo e lacuna. */
+export function expItemsPrompt(lang: string, level: Level, n: number, avoid: string[], candidates: string[]) {
+  const L = byCode(lang)
+  return `Build ${n} ${L.pt} (code ${lang}) vocabulary items for a within-learner memory experiment with ${LEARNER}, level ${level}.
+All items must be EQUIVALENT in difficulty: concrete or common words of about the same frequency band just above level ${level} (likely unknown, but useful), similar length, no cognates of Portuguese, English or Spanish (the learner would guess them), no proper nouns, no multi-word phrases unless the language writes them as one unit.
+${candidates.length ? `Prefer words from this list of words the learner marked as unknown while reading (skip cognates and very rare ones): ${candidates.slice(0, 80).join(', ')}.` : ''}
+Do not use: ${avoid.slice(-400).join(', ') || '(none)'}.
+For each: the dictionary form exactly as the learner should type it (nouns WITHOUT article; for Japanese and Chinese use the usual written form), a short Portuguese translation, and one natural example sentence at level ${level} in which the word appears exactly once, written with the word replaced by "___".${nonLatin(L) ? ' Add the romanization of the word.' : ''}
+Return ONLY JSON {"items":[{"w":"word","pt":"Portuguese","ex":"sentence with ___","exPt":"Portuguese translation of the sentence"${nonLatin(L) ? ',"tr":"romanization"' : ''}}]}`
+}
+
+/** Sonda de leitura ou escuta: um texto curto por nível, com perguntas de compreensão objetivas. */
+export function probePrompt(lang: string, levels: string[], skill: 'leitura' | 'escuta') {
+  const L = byCode(lang)
+  return `Create a short ${skill === 'escuta' ? 'LISTENING (the text will be read aloud by TTS, so write it as natural speech: a monologue or short dialogue)' : 'READING'} placement probe in ${L.pt} (code ${lang}) for ${LEARNER}.
+For EACH of these CEFR levels: ${levels.join(', ')}, write one text calibrated to exactly that level (scale: ${CEFR_SCALE}). Length: A1 40 words, A2 70, B1 110, B2 150, C1 180 (for ja/zh count characters sensibly). Topics: everyday life, health, travel or technology, different per level.
+For each text, 3 multiple-choice comprehension questions with 4 options and exactly one correct answer, testing gist, a detail and an inference. Questions and options in ${'Portuguese for A1-A2 texts, in the target language from B1 up'}. Wrong options must be plausible.
+Return ONLY JSON {"texts":[{"level":"A2","title":"...","text":"...","qs":[{"q":"...","opts":["...","...","...","..."],"a":index_of_correct_0_to_3}]}]}`
+}
+
+/** Avaliação de produção escrita ou falada por descritores do CEFR (alcance, correção, coerência, interação). */
+export function productionRatePrompt(lang: string, task: string, text: string, speech: boolean) {
+  const L = byCode(lang)
+  return `You are a certified ${L.exam} rater. Rate this ${speech ? 'spoken (transcribed by speech-to-text: ignore punctuation and capitalization)' : 'written'} ${L.pt} (code ${lang}) production by ${LEARNER} against the CEFR descriptors for range, accuracy, coherence and task fulfilment. Scale: ${CEFR_SCALE}.
+Task: ${task}
+Return ONLY JSON {"level":"A1|A2|B1|B2|C1|C2 (optionally with +)","range":"level","accuracy":"level","coherence":"level","why":"two sentences in Portuguese with concrete evidence from the text","next":"one Portuguese sentence: what would move it to the next level"}
+PRODUCTION:
+${text.slice(0, 5000)}`
 }
