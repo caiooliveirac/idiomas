@@ -37,7 +37,7 @@ fontes (sources.json) → importador (scripts/corpus/<fonte>.py) → lote em dis
 - [x] Pronúncia do falante na ficha da palavra (Lingua Libre)
 - [x] Voz ao vivo na ficha (D-80): Forvo pela API, sem guardar o mp3, e Wikimedia (Wiktionary + Lingua Libre) no link do Commons. Sem `FORVO_KEY` o Forvo fica mudo e o Commons responde
 - [x] Matriz mensurável `scripts/corpus/report.mjs` → `docs/data/corpus.md`
-- [ ] No magalu: rodar `003_corpus.sql`, `IDIOMAS_MEDIA_DIR` no `.env`, importar FLEURS (train+dev) e Lingua Libre do alemão, carregar, reiniciar
+- [x] No magalu: `003_corpus.sql` aplicada, `IDIOMAS_MEDIA_DIR=/dados/idiomas/media` (volume de 250 GB em `/dados`), FLEURS do alemão carregado (1.609 frases de estudo, 347 de avaliação, 2.953 gravações, ~9,1 h); Lingua Libre do alemão em andamento
 - [ ] Validar no site real: o painel toca o mp3, a nota sai, o evento `dictation` aparece no log; a ficha toca a palavra
 - [ ] Regerar `docs/data/corpus.md` a partir do servidor (`--from https://idiomas.mnrs.com.br`)
 
@@ -45,7 +45,11 @@ fontes (sources.json) → importador (scripts/corpus/<fonte>.py) → lote em dis
 - [ ] Diretor (W09) chama a busca com o domínio do aluno (lemas conhecidos 90–98 %, estrutura-alvo, tema) em vez de filtro fixo (I-143)
 - [ ] Mesma frase, várias habilidades em dias diferentes: ditado, tradução reversa, reconstrução, transformação, produção; nota por habilidade (I-144, W05)
 - [ ] Card de frase do corpus no FSRS com `ctx` da fonte (W04/W02)
-- [ ] Demais idiomas do FLEURS (25 cobertos) e Lingua Libre onde houver gravação
+- [ ] Demais idiomas do FLEURS (25 cobertos) e Lingua Libre onde houver gravação: rodando no magalu (`run-fleurs.sh`, `run-ll.sh` em `/dados/idiomas/corpus-lotes`, retomáveis); en pronto
+- [ ] Tatoeba completo (`tatoeba.py`, todas as frases com voz de licença aberta) e Thorsten-Voice (`thorsten.py`, CC0, um falante em estúdio, caixa restaurada por `CaseModel`): importadores no ar (#97), alemão rodando no magalu
+- [x] Shtooka rejeitado: em 2026-12-03 `shtooka.net` redireciona para um domínio estranho e `download.shtooka.net` não resolve. Não usar até voltar por endereço confiável
+- [ ] FSI alemão: o Internet Archive tem itens com `publicdomain` (FSIGermanBasicCourse…); levantar unidades e entrar como aula longa, não card
+- [x] Forvo e YouGlish fora do acervo (sem licença de republicação); o Forvo entra só ao vivo pela D-80, sem gravar o arquivo
 - [ ] Estruturas gramaticais além do alemão (por regra ou pelo UD), chunks, velocidade de fala (palavras/s pelo áudio), dificuldade observada (W13)
 - [ ] Passe de IA para classificar tema/registro e traduzir o que falta, gravado como `synthetic` (I-140)
 - [ ] FLORES+ na tabela de avaliação (dataset com acesso por aceite no Hugging Face)
