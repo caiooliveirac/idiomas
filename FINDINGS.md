@@ -186,6 +186,21 @@ Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspir
 5. **Tamanho do bundle.** Tudo vai num HTML único (limite 16 MB). Dados linguísticos precisam ser compactos e por idioma (W10 decide o formato).
 6. **Escala de 25 idiomas.** Qualquer dado ou cena precisa de um plano para idiomas sem `Intl.Segmenter` bom ou com escrita não latina (zh, ja, th, ar, he, ko). Cada workstream testa pelo menos de, ja e ar.
 
+## W08 · bases estudadas (2026-12-03)
+
+Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificacao.md).
+
+| Base | URL | Workstream | Uso | Achado no código / texto |
+|---|---|---|---|---|
+| Retention Royale (paper) | https://doi.org/10.1007/s40670-026-02721-8 | W08 | Inspiração pedagógica, com correção | `Coins = Cards Reviewed × Retention Rate × 10`. Paper "Innovation" de 3 páginas, sem avaliação (N=0). Retenção média é farmável; W08 paga por card `100 × (1 − R prevista)` só no acerto |
+| Romflz/askesis-project | https://github.com/Romflz/askesis-project | W08 | Adaptação de ideias | `packages/core/src/gamification.ts`: Hard=Good=Easy pagam igual; conquistas recalculadas do histórico; missões determinísticas pela data e limitadas pela capacidade do dia. Rejeitado: XP por volume e multiplicador de sequência |
+| Carden | https://github.com/alyssaxuu/carden | W08 | Rejeição (anti-padrão) | `overlay.js:391` `points += quality*15 + 50`: autoavaliação multiplica pontos, incentiva inflar a nota |
+| gami.fied | https://peerlist.io/ronakdev/project/gamified | W08 | Sem código público | Não estudável |
+| topic:gamified-productivity | https://github.com/topics/gamified-productivity | W08 | Prospecção | Quase tudo XP por tarefa (volume); confirma D-10 |
+| Habitica (extra) | https://github.com/HabitRPG/habitica | W08 | Inspiração, com rejeição | `website/server/libs/cron.js:278`: chefe dá dano por diária não feita. Adotado chefe; rejeitada punição por ausência |
+| Sailer & Homner 2020 (extra) | https://doi.org/10.1007/s10648-019-09498-w | W08 | Pesquisa | Meta-análise: efeito cognitivo g≈0,49, motivacional ≈0,36, comportamental ≈0,25; narrativa ajuda |
+| Deci, Koestner & Ryan 1999 (extra) | https://doi.org/10.1037/0033-2909.125.6.627 | W08 | Pesquisa | Recompensa tangível esperada e contingente à tarefa reduz motivação intrínseca; feedback de competência não. Moeda do W08 é apresentada como feedback |
+| Hanus & Fox 2015 (extra) | https://doi.org/10.1016/j.compedu.2014.08.019 | W08 | Pesquisa | Placar e medalhas em curso reduziram motivação intrínseca e nota; W08 fica sem ranking |
 ## W12 · Bases estudadas no código (2026-12-03)
 
 | Base | URL | O que o código mostra | Uso |
