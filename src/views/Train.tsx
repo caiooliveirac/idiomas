@@ -48,12 +48,16 @@ function useDrill(code: string) {
 /** Toca a frase e mede quanto a voz do modelo levou (só quando toca até o fim), para comparar o ritmo do aluno. */
 function PlayBar({ text, code, slow, setSlow, onPlayed, label = '▶ Ouvir a frase' }: { text: string; code: string; slow: boolean; setSlow: (b: boolean) => void; onPlayed?: (ms: number) => void; label?: string }) {
   const [on, setOn] = useState(false)
+  const run = useRef(0) // cada toque em Parar (ou desmontagem) invalida a medida em curso
+  useEffect(() => () => { run.current++ }, [])
   if (!canSpeak()) return <p className="text-sm text-muted">A voz só funciona com a página aberta no claude.ai.</p>
   return <div className="flex flex-wrap gap-2 items-center">
     <button className="btn y" onClick={async () => {
-      if (on) { stopSpeaking(); setOn(false); return }
-      setOn(true); const t0 = performance.now(); let ok = true
+      if (on) { run.current++; stopSpeaking(); setOn(false); return }
+      setOn(true); const t0 = performance.now(), me = ++run.current; let ok = true
+      // speak() resolve também quando é interrompido ou falha (ele mesmo avisa o erro); só conta a reprodução que não foi cancelada.
       await speak([{ text }], code, slow ? 0.75 : 1).catch(() => { ok = false })
+      if (me !== run.current) return
       setOn(false); const ms = performance.now() - t0
       if (ok && ms > 400) onPlayed?.(ms)
     }}>{on ? '■ Parar' : label}</button>
@@ -66,7 +70,10 @@ function SelfRecorder() {
   const [rec, setRec] = useState<Rec | null>(null)
   const [url, setUrl] = useState('')
   const [blocked, setBlocked] = useState(recordBlocked())
-  useEffect(() => () => { rec?.cancel(); if (url) URL.revokeObjectURL(url) }, [])
+  const live = useRef<{ rec: Rec | null; url: string }>({ rec: null, url: '' })
+  live.current = { rec, url }
+  // Ao trocar de modo ou sair, para o microfone e libera o áudio atuais (não os do primeiro render).
+  useEffect(() => () => { live.current.rec?.cancel(); if (live.current.url) URL.revokeObjectURL(live.current.url) }, [])
   if (!canRecord()) return null
   if (blocked) return <p className="text-xs text-muted m-0" lang="pt">A gravação local está bloqueada nesta janela (o Artifact não libera o microfone para a página). O ditado continua funcionando.</p>
   return <div className="flex flex-wrap items-center gap-2 text-sm" lang="pt">
