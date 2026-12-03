@@ -1,6 +1,6 @@
 # W19 · Um progresso e uma voz entre o Artifact e o site (2026-12-03)
 
-Pedido do Caio: o progresso tem de ficar igual no Artifact e em idiomas.mnrs.com.br, e o ElevenLabs tem de servir de vários jeitos (TTS, conversa, ditado) com uma voz reconhecível por idioma. Plano para ele: [Idiomas: um progresso, uma voz](https://claude.ai/artifact/9UzPuxz6T4pBUhtVUQRf3J). Decisão: D-75 (proposta até o Caio aprovar a fonte única).
+Pedido do Caio: o progresso tem de ficar igual no Artifact e em idiomas.mnrs.com.br, e o ElevenLabs tem de servir de vários jeitos (TTS, conversa, ditado) com uma voz reconhecível por idioma. Plano para ele: [Idiomas: um progresso, uma voz](https://claude.ai/artifact/9UzPuxz6T4pBUhtVUQRf3J). Decisão: D-75, aprovada pelo Caio em 2026-12-03.
 
 ## Onde está hoje (main em ee05c1e)
 
@@ -26,7 +26,8 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [x] Plano com recomendação e decisões do Caio
 - [x] Sonda `/mcp` com `idiomas_ping` (sem dado do aluno), testada local
 - [ ] Caio adiciona `https://idiomas.mnrs.com.br/mcp` como conector personalizado e o Artifact chama `idiomas_ping` (espera deploy e a publicação, que é da thread "Trazer textos reais da web")
-- [ ] Caio aprova a fonte única no Postgres (D-75) e escolhe o login (mnrs-portal ou Cloudflare Access)
+- [x] Caio aprova a fonte única no Postgres (D-75)
+- [ ] Caio escolhe o login do site (mnrs-portal ou Cloudflare Access); até lá, `/api` e as ferramentas de progresso exigem um token do `.env`
 - [ ] Migration `002` (revisões, perfil, cursores) e `/api` com login
 - [ ] Ferramentas de progresso no `/mcp`, com o mesmo login
 - [ ] Fila offline e envio de eventos no Artifact e no site; semear com um "Baixar tudo"
