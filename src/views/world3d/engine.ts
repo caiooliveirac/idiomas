@@ -418,7 +418,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
         const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []
         for (const mt of mats) { for (const v of Object.values(mt)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); mt.dispose() }
       })
-      composer?.dispose(); scene.environment?.dispose(); (scene.background as THREE.Texture | null)?.isTexture && (scene.background as THREE.Texture).dispose()
+      composer?.passes.forEach(x => x.dispose()); composer?.dispose(); scene.environment?.dispose(); (scene.background as THREE.Texture | null)?.isTexture && (scene.background as THREE.Texture).dispose()
       renderer.dispose()
     },
   }
