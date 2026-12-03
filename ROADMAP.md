@@ -68,3 +68,4 @@ Arquivos de todos: `App.tsx`, `state.tsx`, `prompts.ts`, `package.json`, FINDING
 - **Dado, no Mac.** `python3 scripts/data/build_lex.py all` para o registro do Kaikki (W18). Conta do Common Voice, se o Caio criar. Áudio do Tatoeba: commit local `audio-tatoeba`, sem os mp3 e sem push.
 - **Olhar no claude.ai.** Uma missão inteira em de, ja e ar (W06). Uma cena nova (W07).
 - **Ponte (D-73).** O mensageiro funde o backup do Artifact com o Postgres `idiomas` no magalu. A página em idiomas.mnrs.com.br (D-74) não grava nesse banco. Não há corrida sozinha: um timer no magalu não alcança o claude.ai.
+- **Ouvido (D-76).** Nove frases em alemão em https://idiomas.mnrs.com.br/audio/de/ . Gerar sem repetir: `docs/audio-elevenlabs.md`. Não fecha a W19. O áudio do Tatoeba continua no commit local, sem push.

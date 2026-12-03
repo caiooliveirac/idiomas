@@ -4,6 +4,10 @@ Plataforma pessoal para aprender até 25 idiomas até o **B1** (alemão rumo ao 
 
 **App publicado:** https://claude.ai/artifact/2hz6NSeRahsasC4CzMDDsz
 
+**Página no magalu:** https://idiomas.mnrs.com.br — o mesmo app, em localStorage, sem o banco do Artifact.
+
+**Teste de ouvido (alemão):** https://idiomas.mnrs.com.br/audio/de/ — mp3 gerados uma vez. A prática está em `docs/audio-elevenlabs.md` (D-76).
+
 ## Método
 
 | Módulo | O que faz | Base |
