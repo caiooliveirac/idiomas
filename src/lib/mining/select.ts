@@ -46,6 +46,8 @@ export interface SelectOpts {
   allowTwo?: boolean
   /** tempos das falas (segundos; -1 sem tempo). Como o subs2srs, sai fala curta (< 0,6 s) ou longa (> 15 s) demais */
   times?: { a: number; b: number }[]
+  /** faixa de frequência do lema no idioma, em milhares (1 = top 1.000), vinda do pacote do W10 (bandOf). Usada quando o LLM não deu nota de frequência. */
+  band?: (w: string) => number | null
 }
 
 const LEN_LO = 5, LEN_HI = 14
@@ -64,11 +66,17 @@ export function mediaFreq(d: Lexy, sents: string[], lang: string) {
 }
 
 /** Valor de ensinar uma palavra nova agora (sem unidade; maior é melhor). */
-export function wordValue(k: string, count: number, r: Ratings | undefined, errs?: Set<string>) {
+export function bandBonus(b: number | null | undefined) {
+  if (b == null) return 0
+  return b <= 1 ? 2.4 : b <= 3 ? 1.2 : b <= 10 ? 0 : -1.2
+}
+
+export function wordValue(k: string, count: number, r: Ratings | undefined, errs?: Set<string>, band?: number | null) {
   const x = r?.[k]
   if (x?.skip) return 0
   let v = Math.log2(1 + count) * 2
   if (x?.f) v += (x.f - 3) * 1.2
+  else v += bandBonus(band)
   if (x?.rel) v += x.rel * 1.5
   if (errs?.has(k)) v += 2.5
   return Math.max(0.1, v)
@@ -102,7 +110,7 @@ export function selectSentences(d: Lexy, sents: string[], lang: string, o: Selec
     if (!targets.length || targets.length > 2) return
     if (targets.length === 2 && o.allowTwo === false) return
     const learning = new Set(words.filter(t => st(t.t) === 'learning').map(t => norm(t.t))).size
-    const vals = targets.map(w => wordValue(norm(w), freq.get(norm(w)) || 1, o.ratings, o.errs))
+    const vals = targets.map(w => wordValue(norm(w), freq.get(norm(w)) || 1, o.ratings, o.errs, o.band?.(w)))
     const lenPen = len < LEN_LO ? (LEN_LO - len) * 2 : len > LEN_HI ? (len - LEN_HI) * 0.8 : 0
     const score = (targets.length === 1 ? 100 : 40) + 10 * (vals.reduce((a, b) => a + b, 0) / vals.length) + Math.min(2, learning) * 1.5 - lenPen
     const why: string[] = [targets.length === 1 ? '1 palavra nova (i+1)' : '2 palavras novas']
@@ -110,7 +118,8 @@ export function selectSentences(d: Lexy, sents: string[], lang: string, o: Selec
     const c = freq.get(top) || 1
     if (c >= 2) why.push(`“${top}” aparece ${c}× nesta mídia`)
     const r = o.ratings?.[top]
-    if (r?.f && r.f >= 4) why.push('frequente no idioma')
+    const bd = r?.f ? null : o.band?.(best)
+    if ((r?.f && r.f >= 4) || bd === 1) why.push(bd === 1 ? 'top 1.000 do idioma' : 'frequente no idioma')
     if (r?.rel === 2) why.push('do seu tema')
     if (targets.some(w => o.errs?.has(norm(w)))) why.push('ligada a um erro seu')
     if (learning) why.push(`reforça ${learning} em aprendizado`)

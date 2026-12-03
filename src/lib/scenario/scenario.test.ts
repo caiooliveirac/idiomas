@@ -107,8 +107,9 @@ describe('motor: estado só muda por transição válida (D-02)', () => {
   })
   it('turno repetido não duplica evidência (idempotência)', () => {
     const r1 = say(start(), 'Ich bin Dr. Silva.', { claims: [{ objective: 'apresentar', quote: 'Ich bin Dr. Silva' }] }).run
-    const again = step(consulta, { ...r1, turn: r1.turn - 1, lastKey: r1.lastKey }, 'Ich bin Dr. Silva.', null)
-    expect(again.rejected[0].why).toBe('turno repetido')
+    const again = step(consulta, r1, 'Ich bin Dr. Silva.', null)
+    expect(again.rejected[0].why).toBe('turno repetido'); expect(again.run).toBe(r1)
+    expect(step(consulta, r1, 'Was führt Sie her?', null).run.turn).toBe(2)
   })
   it('sessão encerrada não aceita turnos', () => {
     const r = finish(consulta, start())
@@ -305,5 +306,28 @@ describe('evidência vira LearningEvent válido do W01', () => {
     expect(ins.map(x => x.result)).toEqual(['done', 'ok', 'partial'])
     for (const x of ins) expect(validateEvent(makeEvent({ ...x, t: Date.now() }, 'de', Date.now()))).toEqual([]) // no app, t é o relógio real
     expect(new Set(ins.map(x => x.id)).size).toBe(ins.length)
+  })
+})
+
+describe('achados da revisão do PR #47', () => {
+  it('ة antes de pontuação', () => expect(quoteIn('حساسية', 'هل عندك حساسية؟')).toBe(true))
+  it('variável "ruim" invertida na interação', () => {
+    const m = missionById('detetive')!
+    const calm = newRun(m, 'de', 'B1', { world: {}, names: {}, targets: [] }, 1, 'a'); calm.vars.nervos = 0
+    const tense = newRun(m, 'de', 'B1', { world: {}, names: {}, targets: [] }, 1, 'b'); tense.vars.nervos = 5
+    expect(grade(m, calm).interacao).toBeGreaterThan(grade(m, tense).interacao)
+  })
+  it('recomeçar de final parcial reabre o objetivo final e limpa o debriefing', () => {
+    const m = missionById('pitch')!
+    let r = newRun(m, 'de', 'B1', { world: {}, names: {}, targets: [] }, 1, 'p')
+    const L: [string, string][] = [['Das Problem ist die Herzinsuffizienz.', 'abrir'], ['Unsere Waage sendet Daten.', 'solucao'], ['Wir sind DiGA-konform.', 'resp1'], ['Die Krankenkassen zahlen.', 'resp2'], ['Wir brauchen 500.000 Euro.', 'pedido']]
+    for (const [t, o] of L) r = say(r, t, { claims: [{ objective: o, quote: t }] }, m).run
+    expect(r.ending).toBe('talvez')
+    const again = retry(m, { ...r, debrief: { praise: 'x' } })
+    expect(again.done.pedido).toBeUndefined(); expect(again.phase).toBe('pedido'); expect(again.debrief).toBeUndefined()
+    let x = again
+    for (let i = 0; i < 2; i++) x = say(x, 'Die Rendite ist hoch ' + i, { vars: { interesse: 1 } }, m).run
+    x = say(x, 'Also: 500.000 Euro für den Vertrieb.', { claims: [{ objective: 'pedido', quote: '500.000 Euro für den Vertrieb' }] }, m).run
+    expect(x.ending).toBe('term')
   })
 })

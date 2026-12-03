@@ -15,7 +15,7 @@ export const detetive: MissionDef = {
     { id: 'alibi', pt: 'Álibi que não fecha', en: 'which suspect\'s alibi contradicts the odd detail', revealAfter: 'q_alibi' },
     { id: 'culpado', pt: 'Culpado', en: 'the full name of the guilty person (one of the three suspects, consistent with the clues)' },
   ],
-  vars: [{ id: 'nervos', pt: 'Nervosismo da testemunha', en: 'witness stress: rises with aggressive or accusing questions, falls with calm ones; at 5 the witness stops talking', min: 0, max: 5, start: 2, maxStep: 1 }],
+  vars: [{ id: 'nervos', pt: 'Nervosismo da testemunha', en: 'witness stress: rises with aggressive or accusing questions, falls with calm ones; at 5 the witness stops talking', min: 0, max: 5, start: 2, maxStep: 1, bad: true }],
   objectives: [
     { id: 'acalmar', pt: 'Apresentar-se e acalmar a testemunha', en: 'introduces themself and reassures the witness', kind: 'social' },
     { id: 'q_hora', pt: 'Descobrir quando o notebook foi visto', en: 'asks when the laptop was last seen', kind: 'elicit', slot: 'hora' },

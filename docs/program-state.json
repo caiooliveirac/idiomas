@@ -164,14 +164,18 @@
       "depends": [
         "W01"
       ],
-      "state": "em andamento",
+      "state": "entregue; falta o teste ponta a ponta (Caio abrir o app em alemão)",
       "spec": "docs/specs/W12-api-agentes.md",
       "branch": "claude/project-thread-u3rwcg",
       "prs": [
         13,
-        16
+        16,
+        18,
+        34,
+        43,
+        50
       ],
-      "next": "conferir os pedidos de teste da caixa de entrada depois que o Caio abrir o app; ciclo de crítica 2; evento review do W01"
+      "next": "conferir os 3 pedidos de teste em l-de/inbox e l-de/agent/summary depois que o Caio abrir o app; publicação do #50 pedida à thread publicadora"
     },
     {
       "id": "W13",
