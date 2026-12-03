@@ -100,13 +100,13 @@
       "depends": [
         "W01"
       ],
-      "state": "spec pronta (com adendo Meta); código espera W01",
+      "state": "fatia 1 (XP de maestria, semana, escudo, aba Campanha)",
       "spec": "docs/specs/W08-gamificacao.md",
       "branch": "claude/project-thread-v08deq",
       "prs": [
         14
       ],
-      "next": "quando events.ts estiver em main: src/lib/game/economy.ts + testes"
+      "next": "fatia 2: tracks.ts + boss.ts + galáxia"
     },
     {
       "id": "W09",
@@ -129,11 +129,11 @@
       "title": "Engenharia de dados linguísticos",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W10.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W10-dados-linguisticos.md",
+      "branch": "claude/project-thread-ucnzov",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "Fatia 1 (pacotes dos 25 + medidor de vocabulário) em PR; depois Kaikki (IPA/gênero) e Tatoeba quando houver rede para esses hosts"
     },
     {
       "id": "W11",
