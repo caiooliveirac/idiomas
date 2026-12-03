@@ -17,6 +17,7 @@ export interface Pack {
   g?: string                      // 1 char por lema: m f n c p(só plural) ou '-'
   pl?: string[]                   // plural por lema: '' sem dado, '=' igual, '+X' lema+X, senão por extenso
   ipa?: string[]                  // IPA por lema (só os mais frequentes)
+  lv?: string                     // KELLY: nível CEFR por lema, '1'..'6' (A1..C2) ou '-'
   tx?: [number, string, string, 'pt' | 'en', number, string][]  // [lema, frase real, tradução, idioma da tradução, id Tatoeba, autor]
 }
 export interface RealSentence { text: string; tr: string; trLang: 'pt' | 'en'; id: number; author: string; url: string }
@@ -127,7 +128,7 @@ const ART: Record<string, Record<string, string>> = {
 export const GENDER_PT: Record<string, string> = { m: 'masculino', f: 'feminino', n: 'neutro', c: 'comum', p: 'só plural' }
 
 /** Gênero, artigo, plural e IPA do lema (Kaikki). null quando o pacote não tem nada para ele. */
-export function wordInfo(ix: PackIx, w: string): { lemma: string; pos: string; g?: string; art?: string; plural?: string; ipa?: string } | null {
+export function wordInfo(ix: PackIx, w: string): { lemma: string; pos: string; g?: string; art?: string; plural?: string; ipa?: string; cefr?: string } | null {
   const l = lemmaOf(ix, w)
   if (!l) return null
   const i = l.rank - 1, p = ix.p
@@ -135,8 +136,9 @@ export function wordInfo(ix: PackIx, w: string): { lemma: string; pos: string; g
   const code = p.pl?.[i] || ''
   const plural = !code ? undefined : code === '=' ? l.lemma : code[0] === '+' ? l.lemma + code.slice(1) : code
   const ipa = p.ipa?.[i] || undefined
-  if (!g && !plural && !ipa) return null
-  return { lemma: l.lemma, pos: l.pos, g, art: g ? ART[p.lang]?.[g] : undefined, plural, ipa }
+  const lv = Number(p.lv?.[i]), cefr = lv >= 1 && lv <= 6 ? ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'][lv - 1] : undefined
+  if (!g && !plural && !ipa && !cefr) return null
+  return { lemma: l.lemma, pos: l.pos, g, art: g ? ART[p.lang]?.[g] : undefined, plural, ipa, cefr }
 }
 
 /** Uma linha curta: "der Hund · Pl. die Hunde · /hʊnt/". */
@@ -145,6 +147,7 @@ export function infoLine(i: NonNullable<ReturnType<typeof wordInfo>>, lang: stri
   if (i.g) parts.push(i.art ? `${i.art} ${i.lemma}` : `${i.lemma} (${GENDER_PT[i.g] || i.g})`)
   if (i.plural && i.g !== 'p') parts.push(`Pl. ${ART[lang]?.p ? ART[lang].p + ' ' : ''}${i.plural}`)
   if (i.ipa) parts.push(`/${i.ipa}/`)
+  if (i.cefr) parts.push(`${i.cefr} (KELLY)`)
   return parts.join(' · ')
 }
 

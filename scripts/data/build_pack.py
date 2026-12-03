@@ -25,8 +25,8 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from packlib import iter_conllu_ko, norm_form, LemmaIndex, PackInput, build_pack, coverage, dumps, iter_conllu, iter_unimorph, read_cbpack, read_count_list  # noqa: E402
-from extras import iter_links, iter_tatoeba, kaikki_layers, pick_tatoeba, read_kaikki  # noqa: E402
-from sources import KAIKKI, KAIKKI_SRC, TATOEBA, TATOEBA_SRC, PYTHAINLP_VER, TNC_SRC, FW_RAW, FW_SRC, LANGS, UD_RAW, UM_RAW, WORDFREQ_SRC, WORDFREQ_VER, ud_src, um_src  # noqa: E402
+from extras import KELLY_FILES, kelly_layer, kelly_levels, iter_links, iter_tatoeba, kaikki_layers, pick_tatoeba, read_kaikki  # noqa: E402
+from sources import KELLY_SRC, KAIKKI, KAIKKI_SRC, TATOEBA, TATOEBA_SRC, PYTHAINLP_VER, TNC_SRC, FW_RAW, FW_SRC, LANGS, UD_RAW, UM_RAW, WORDFREQ_SRC, WORDFREQ_VER, ud_src, um_src  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'src', 'data', 'lang', 'packs')
@@ -185,7 +185,7 @@ def build(lang: str, top: int, examples: int, tx_cap: int = 2000, ipa_top: int =
     stats = {
         'lang': lang, 'bytes': len(s.encode()), 'forms': len(pack['forms']), 'lemmas': len(pack['lemmas']),
         'mapped': sum(1 for x in pack['fl'] if x >= 0), 'examples': len(pack['ex']), 'pseudo': len(pack['pseudo']),
-        'tx': len(pack.get('tx', [])), 'gender': sum(1 for c in pack.get('g', '') if c != '-'),
+        'tx': len(pack.get('tx', [])), 'kelly': sum(1 for c in pack.get('lv', '') if c != '-'), 'gender': sum(1 for c in pack.get('g', '') if c != '-'),
         'plural': sum(1 for x in pack.get('pl', []) if x), 'ipa': sum(1 for x in pack.get('ipa', []) if x),
         'cov2k': coverage(sents, pack['forms'], lang, 2000), 'cov5k': coverage(sents, pack['forms'], lang, 5000),
         'covAll': coverage(sents, pack['forms'], lang, len(pack['forms'])), 'sources': [x['id'] for x in sources],
@@ -228,6 +228,20 @@ def add_extras(lang: str, cfg: dict, pack: dict, tx_cap: int, ipa_top: int):
             if layers:
                 pack.update(layers)
                 pack['sources'].append(KAIKKI_SRC | {'use': 'gênero, plural e IPA dos lemas (' + kname + ')'})
+    if lang in KELLY_FILES:
+        url, sheet, wc, cc = KELLY_FILES[lang]
+        p = fetch_curl(url, f'kelly/{lang}-{os.path.basename(url)}')
+        if p:
+            try:
+                import xlrd  # só o pipeline precisa (pip install xlrd)
+                sh = xlrd.open_workbook(p).sheet_by_index(sheet)
+                rows = [(r[wc], r[cc]) for r in (sh.row_values(i) for i in range(1, sh.nrows)) if len(r) > max(wc, cc)]
+                lv = kelly_layer(pack['lemmas'], lang, kelly_levels(rows, lang, norm_form), norm_form)
+                if lv.strip('-'):
+                    pack['lv'] = lv
+                    pack['sources'].append(KELLY_SRC | {'license': 'CC BY 4.0' if lang == 'sv' else 'CC BY-NC-SA 2.0'})
+            except ImportError:
+                print('  xlrd ausente: KELLY ignorado', file=sys.stderr)
     t3 = cfg.get('t3')
     if t3 and tx_cap:
         base = TATOEBA + '/per_language'
@@ -271,16 +285,18 @@ def write_report(stats: list[dict]):
                 old[ln.split('|')[1].strip()] = ln.rstrip('\n')
     for s in stats:
         old[s['lang']] = (f"| {s['lang']} | {s['bytes'] / 1024:.0f} | {s['forms']} | {s['lemmas']} | {s['mapped']} | {s['examples']} | "
-                          f"{s['cov2k']:.0%} | {s['cov5k']:.0%} | {s['covAll']:.0%} | {', '.join(s['sources'])} |")
+                          f"{s['cov2k']:.0%} | {s['cov5k']:.0%} | {s['covAll']:.0%} | {s.get('tx', 0)} | {s.get('gender', 0)} | {s.get('plural', 0)} | "
+                          f"{s.get('ipa', 0)} | {s.get('kelly', 0)} | {', '.join(s['sources'])} |")
     order = list(LANGS)
     rows = [old[k] for k in order if k in old]
     with open(path, 'w', encoding='utf-8') as f:
         f.write('# Pacotes de dados linguísticos: tamanho e cobertura\n\n'
                 'Gerado por `scripts/data/build_pack.py`. Cobertura = fração dos tokens de palavra do treebank UD do idioma '
                 'cobertos pelas 2.000, 5.000 e todas as formas do pacote (proxy do quanto o pacote enxerga de texto real). '
-                '"Mapeadas" = formas com lema diferente da própria forma.\n\n'
-                '| Idioma | KB | Formas | Lemas | Mapeadas | Frases | Cob. 2k | Cob. 5k | Cob. total | Fontes |\n'
-                '|--|--|--|--|--|--|--|--|--|--|\n' + '\n'.join(rows) + '\n')
+                '"Mapeadas" = formas com lema diferente da própria forma. Frases = exemplos do UD; Tatoeba = frases reais com tradução; '
+                'Gênero, Plural, IPA = lemas com o dado do Kaikki; KELLY = lemas com nível CEFR.\n\n'
+                '| Idioma | KB | Formas | Lemas | Mapeadas | Frases | Cob. 2k | Cob. 5k | Cob. total | Tatoeba | Gênero | Plural | IPA | KELLY | Fontes |\n'
+                '|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|\n' + '\n'.join(rows) + '\n')
 
 
 def main():

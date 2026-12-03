@@ -38,7 +38,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-15 | Métrica principal = competência adquirida por minuto; XP e sequência são secundários | GP | implementado | W13 Laboratório | painel no Laboratório |
 | [x] | I-16 | Experimentos N-of-1 (modalidades comparadas, recuperação a 1/7/30 dias) | GP | implementado | W13 `lib/experiments.ts`; W16 `labInvite` no Hoje e lembretes `.ics` | W16 (D-52): o E01 se oferece sozinho no Hoje, cria os itens e abre o estudo; testes de 1/7/30 dias no calendário do aparelho. Primeiro resultado real ainda depende de uso; não testado ao vivo |
 | [x] | I-20 | Léxico com estados 0 novo, 1–3 aprendendo, 4 conhecido, 5 ignorado, cores no texto | GM (LUTE/LingKuma) | implementado | W03 `lib/lexicon` | migração sem perda testada em de, ja, ar |
-| [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico | rede da nuvem: sem IPA (Kaikki bloqueado) |
+| [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico + W10 pacote | P3 no Mac: IPA, gênero, plural (Kaikki) e nível CEFR (KELLY) por lema na ficha; faltam sentido, registro e colocação estruturados |
 | [x] | I-22 | Sentence Explosion: JSON {tradução contextual, quebra gramatical, nuance nativa, prompt de imagem} | GM | implementado | W03 `lexicon/explode.ts` | com cache por frase |
 | [x] | I-23 | Mineração estilo asbplayer: frase + áudio + imagem + contexto + timestamp + fonte | GP, GM | implementado | W04 Estúdio, `mining/clip.ts`; W16 `mining/frame.ts` | W16: quadro do vídeo local no meio da fala, por SHA-256 (D-36); só com vídeo local; não testado ao vivo |
 | [x] | I-24 | GameSentenceMiner (OCR, jogos, automação) | GP | rejeitado | W04 (pesquisa; OCR fora do Artifact) | limite do Artifact: OCR fora do Artifact (D-01), registrado como pesquisa |
@@ -183,7 +183,7 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 | [ ] | Leipzig Corpora | GP | arquivos abrem do Mac (deu_news_2023_10K: 200) | — | alcançável; sem uso definido ainda (GP §6.7) |
 | [ ] | Common Voice | GP, ER | página de datasets | — | cadastro/paywall |
 | [ ] | FLEURS | GP | Hugging Face abre do Mac | — | alcançável; áudio é decisão do W11 |
-| [ ] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | índice lido | — | não feito (sem bloqueio) |
+| [ ] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | índice lido | — | não feito (sem bloqueio) · KELLY baixado no Mac e em uso (`lv` em en, it, ru, ar, zh, sv) |
 | [x] | LibreLingo, Moodle Level Up XP, VocabSieve, LanguageTool | ER | código (W16) | FINDINGS, seção W16; I-109, I-114 a I-116 |  |
 | [x] | Mnemosyne, h5p-standalone | ER | não estudados no código | I-113, I-111 (ambos resolvidos sem eles) | rejeitado: baixa aplicabilidade (spec W17) |
 

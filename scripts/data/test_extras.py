@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from extras import dec_plural, enc_plural, kaikki_layers, pick_tatoeba, read_kaikki  # noqa: E402
+from extras import kelly_layer, kelly_levels, segment, dec_plural, enc_plural, kaikki_layers, pick_tatoeba, read_kaikki  # noqa: E402
 from packlib import norm_form  # noqa: E402
 
 
@@ -28,9 +28,11 @@ class Kaikki(unittest.TestCase):
             kline('Leute', 'noun', 'Leute pl'),
             kline('Mann', 'noun', 'Mann m (plural Männer)', [{'form': 'Männer', 'tags': ['plural']}]),
             kline('год', 'noun', 'го́д • (god) m inan (genitive го́да, nominative plural го́ды)', [{'form': 'го́ды', 'tags': ['nominative', 'plural']}]),
+            kline('día', 'noun', 'día m (plural días)', [{'form': 'días', 'tags': ['plural']}]),
             kline('gehen', 'verb', 'gehen (class 7)', ipa='[ˈɡeːən]'),
         ]
-        kk = read_kaikki(lines, {'Hund', 'Leute', 'Mann', 'gehen', 'год'})
+        kk = read_kaikki(lines, {'Hund', 'Leute', 'Mann', 'gehen', 'год', 'día'})
+        self.assertEqual(kk['día']['N'], {'g': 'm', 'pl': 'días'})
         self.assertEqual(kk['год']['N'], {'g': 'm', 'pl': 'го́ды'})
         self.assertEqual(kk['Hund']['N'], {'g': 'm', 'pl': 'Hunde'})
         self.assertEqual(kk['Hund']['ipa'], 'hʊnt')
@@ -65,6 +67,19 @@ class Tatoeba(unittest.TestCase):
         self.assertEqual(by[7][1], 'Ich sehe das Zebra.')
         self.assertNotIn(5, {t[4] for t in tx})   # Berlin fora das formas
         self.assertNotIn(4, {t[4] for t in tx})   # número
+
+
+    def test_segment_sem_espaco(self):
+        forms = {'我': 1, '喜欢': 2, '喜': 9, '猫': 3, '。': 99}
+        self.assertEqual(segment('我喜欢猫。', forms), ['我', '喜欢', '猫'])
+        self.assertIsNone(segment('我喜欢狗。', forms))
+
+
+class Kelly(unittest.TestCase):
+    def test_levels(self):
+        lv = kelly_levels([('di', 'A1'), ('il, lo, la', 'A1'), ('casa', '“A2”'), ('casa', 'B1'), ('cane', 'x')], 'it', norm_form)
+        self.assertEqual(lv, {'di': 1, 'il': 1, 'lo': 1, 'la': 1, 'casa': 2})
+        self.assertEqual(kelly_layer(['casa', 'cane', 'Di'], 'it', lv, norm_form), '2-1')
 
 
 if __name__ == '__main__':

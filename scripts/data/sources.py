@@ -64,6 +64,8 @@ PYTHAINLP_VER = '5.4.0'
 KAIKKI = 'https://kaikki.org/dictionary/{name}/kaikki.org-dictionary-{name}.jsonl.gz'
 KAIKKI_SRC = {'id': 'kaikki', 'name': 'Kaikki.org / Wiktextract (English Wiktionary)', 'url': 'https://kaikki.org/',
               'license': 'CC BY-SA 4.0 / GFDL (Wiktionary)', 'use': ''}
+KELLY_SRC = {'id': 'kelly', 'name': 'KELLY (listas de vocabulário por nível CEFR)', 'url': 'https://ssharoff.github.io/kelly/',
+             'license': '', 'use': 'nível CEFR do lema (A1–C2)'}
 TATOEBA = 'https://downloads.tatoeba.org/exports'
 TATOEBA_SRC = {'id': 'tatoeba', 'name': 'Tatoeba', 'url': 'https://tatoeba.org/',
                'license': 'CC BY 2.0 FR (algumas CC0); autor de cada frase em tatoeba.org/sentences/show/<id>',

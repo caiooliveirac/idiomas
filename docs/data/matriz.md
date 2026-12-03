@@ -80,6 +80,7 @@ A rede da nuvem bloqueava os hosts marcados *a conferir*. No Mac do Caio:
 | OPUS | opus.nlpl.eu, object.pouta.csc.fi | **sem resposta também do Mac** | continua só indireto, pelo wordfreq |
 | Common Voice | commonvoice.mozilla.org | exige conta | pendente: o Caio cria a conta e baixa; W11 decide |
 
-Tatoeba não entrou em zh, ja e th: o seletor separa palavras por espaço e essas escritas não têm (fica para uma fatia com o segmentador do UD).
+zh e ja usam segmentação por maior casamento contra as formas do pacote; th ficou sem frase (as do Tatoeba saem do vocabulário do pacote) e ko com poucas (85: as formas do pacote são palavras flexionadas, raras de casar).
+| KELLY | ssharoff.github.io/kelly · Språkbanken | 200; XLS com nível CEFR por palavra para en, it, ru, ar, zh (CC BY-NC-SA 2.0) e sv (CC BY 4.0); o norueguês só tem frequência | `lv` (nível A1–C2 por lema) nesses 6 idiomas |
 Kaikki ficou nos idiomas em que gênero e plural mudam o que se decora; o IPA vem junto. Os outros podem entrar com a mesma linha em `sources.py` (`_KAIKKI`).
 

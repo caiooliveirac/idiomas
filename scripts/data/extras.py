@@ -25,8 +25,10 @@ def kaikki_gender(e: dict) -> str | None:
     """Gênero de um substantivo: primeiro gênero no cabeçalho ('Hund m (strong, ...)')."""
     for h in e.get('head_templates') or []:
         # acento de tonicidade (ru, uk) sai antes de comparar; "год • (god) m inan": pula a romanização
-        exp = unicodedata.normalize('NFC', unicodedata.normalize('NFD', h.get('expansion') or '').replace('\u0301', ''))
+        exp = h.get('expansion') or ''
         word = e.get('word', '')
+        if not exp.startswith(word):
+            exp = unicodedata.normalize('NFC', unicodedata.normalize('NFD', exp).replace('\u0301', ''))
         if exp.startswith(word):
             rest = re.sub(r'^ • \([^)]*\)', '', exp[len(word):])
             m = re.match(r'^ (m|f|n|c)(?:\b|$)', rest)
@@ -143,6 +145,23 @@ def iter_links(lines: Iterable[str]) -> Iterator[tuple[int, int]]:
 
 
 _WORD = re.compile(r"[\w'’-]+", re.U)
+NO_SPACE = {'zh', 'ja', 'th'}
+
+
+def segment(text: str, forms: dict[str, int], maxlen: int = 6) -> list[str] | None:
+    """Escritas sem espaço (zh, ja, th): maior casamento à esquerda contra as formas do pacote.
+    None se sobrar um pedaço que não é forma conhecida (frase fora do vocabulário do pacote)."""
+    out = []
+    for run in _WORD.findall(text):
+        i = 0
+        while i < len(run):
+            for j in range(min(len(run), i + maxlen), i, -1):
+                if run[i:j] in forms:
+                    out.append(run[i:j]); i = j
+                    break
+            else:
+                return None
+    return out
 
 
 def pick_tatoeba(sents: Iterable[tuple[int, str, str]], trans: dict[int, list[tuple[str, int]]], lang: str,
@@ -154,10 +173,15 @@ def pick_tatoeba(sents: Iterable[tuple[int, str, str]], trans: dict[int, list[tu
     best: dict[int, tuple] = {}
     for sid, text, user in sents:
         tr = trans.get(sid)
-        if not tr or len(text) > 90 or any(ch.isdigit() for ch in text) or text[-1:] not in '.!?':
+        if not tr or len(text) > 90 or any(ch.isdigit() for ch in text) or (lang != 'th' and text[-1:] not in '.!?。！？'):
             continue
-        words = [norm(w, lang) for w in _WORD.findall(text)]
-        words = [w for w in words if w]
+        if lang in NO_SPACE:
+            words = segment(norm(text, lang), form_rank)
+            if words is None:
+                continue
+        else:
+            words = [norm(w, lang) for w in _WORD.findall(text)]
+            words = [w for w in words if w]
         if not (min_len <= len(words) <= max_len):
             continue
         ranks = [form_rank.get(w) for w in words]
@@ -176,3 +200,34 @@ def pick_tatoeba(sents: Iterable[tuple[int, str, str]], trans: dict[int, list[tu
                 best[li] = (key, [li, text, tt, tl, sid, user])
     order = sorted(best)[:cap]
     return [best[li][1] for li in order]
+
+
+# ---------- KELLY (nível CEFR por lema) ----------
+KELLY_FILES = {  # idioma: (arquivo em ssharoff.github.io/kelly ou Språkbanken, aba, coluna da palavra, coluna do CEFR)
+    'en': ('https://ssharoff.github.io/kelly/en_m3.xls', 0, 1, 3),
+    'it': ('https://ssharoff.github.io/kelly/it_m3.xls', 0, 0, 2),
+    'ru': ('https://ssharoff.github.io/kelly/ru_m3.xls', 0, 0, 1),
+    'ar': ('https://ssharoff.github.io/kelly/ar_m3.xls', 0, 4, 5),
+    'zh': ('https://ssharoff.github.io/kelly/zh_m3.xls', 0, 0, 1),
+    'sv': ('https://svn.spraakbanken.gu.se/sb-arkiv/pub/lexikon/kelly/Swedish-Kelly_M3_CEFR.xls', 1, 6, 3),
+}
+_LV = {'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6}
+
+
+def kelly_levels(rows: Iterable[tuple[str, str]], lang: str, norm) -> dict[str, int]:
+    """(palavra, CEFR) -> forma normalizada: nível mais baixo. 'il, lo, la' vira três entradas."""
+    out: dict[str, int] = {}
+    for word, cefr in rows:
+        lv = _LV.get(re.sub(r'[^A-C12]', '', str(cefr).upper())[:2])
+        if not lv:
+            continue
+        for w in re.split(r'[,/;]', str(word)):
+            k = norm(re.sub(r'\(.*?\)', '', w).strip(), lang)
+            if k and (k not in out or lv < out[k]):
+                out[k] = lv
+    return out
+
+
+def kelly_layer(lemmas: list[str], lang: str, levels: dict[str, int], norm) -> str:
+    """1 char por lema: '1'..'6' (A1..C2) ou '-'."""
+    return ''.join(str(levels[k]) if (k := norm(l, lang)) in levels else '-' for l in lemmas)

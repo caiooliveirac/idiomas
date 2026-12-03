@@ -95,6 +95,7 @@ g?: string      // 1 char por lema: m f n c p(só plural) '-'
 pl?: string[]   // '' | '=' (igual) | '+X' (lema+X) | plural por extenso; paralelo a lemmas, pode ser mais curto
 ipa?: string[]  // só os 5.000 lemas mais frequentes
 tx?: [lema, frase, tradução, 'pt'|'en', idTatoeba, autor][]
+lv?: string     // KELLY: '1'..'6' (A1..C2) por lema, ou '-'; en, it, ru, ar, zh, sv
 wordInfo(ix, w) / infoLine(info, lang) / realOf(ix, w) / realCardFront(ix, lemma)
 ```
 **Seleção das frases:** uma por lema de conteúdo; todas as palavras dentro das 20 mil formas do pacote; 3–10 palavras;
@@ -106,6 +107,10 @@ antes de órfã. Se o pacote passar de 1.000.000 bytes, as frases dos lemas meno
 
 **Medido (de):** 909 KB; gênero em 5.042 lemas, plural em 4.581, IPA em 4.160 (dos 5.000 mais frequentes), 2.000 frases
 reais (1.210 com tradução PT). Demais idiomas em `docs/data/packs.md`.
+
+**KELLY:** nível CEFR por lema (listas do projeto KELLY, Leeds e Språkbanken; `pip install xlrd` no venv). Aparece na ficha como "A2 (KELLY)". Não há KELLY para alemão.
+
+**zh/ja/th:** o seletor do Tatoeba segmenta por maior casamento contra as formas do pacote; th ficou sem frase e ko com 85.
 
 **Limites:** gênero vem do cabeçalho do Wiktionary inglês; russo usa cabeçalho acentuado e tem menos gênero; o artigo só
 aparece onde não depende do som seguinte (de, es, nl; en/ett e en/et em sv/da); fr e it mostram o nome do gênero.

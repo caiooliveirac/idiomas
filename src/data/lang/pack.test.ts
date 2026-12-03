@@ -77,6 +77,12 @@ describe('pack: Kaikki e Tatoeba (W10 fatia 2)', () => {
     expect(infoLine(i, 'de')).toBe('das Haus · Pl. die Häuser · /haʊ̯s/')
     expect(wordInfo(ix, 'geht')).toBeNull()
   })
+  it('nível CEFR do KELLY quando houver', () => {
+    const j = indexPack({ ...mini, lv: '1-2--' })
+    expect(wordInfo(j, 'haus')).toMatchObject({ cefr: 'A2' })
+    expect(infoLine(wordInfo(j, 'der')!, 'de')).toBe('A1 (KELLY)')
+    expect(wordInfo(j, 'geht')).toBeNull()
+  })
   it('decodifica plural relativo e igual ao singular', () => {
     const j = indexPack({ ...mini, g: '--nm-', pl: ['', '', '+e', '='] })
     expect(wordInfo(j, 'haus')!.plural).toBe('Hause')
