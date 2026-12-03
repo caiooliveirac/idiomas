@@ -47,6 +47,19 @@ describe('evidência', () => {
     expect(s.stats.every(x => x.level === 1)).toBe(true)
     expect(s.job).toBe(1)
   })
+  it('recast parcial paga XP mas não conta como produção sem erro', () => {
+    const words = Array.from({ length: 100 }, () => 'w').join(' ')
+    const evs = Array.from({ length: 6 }, (_, i) => ev({ kind: 'output_recast', modality: 'write', item: 'r' + i, result: 'partial', n: 100, meta: { errors: 1 }, text: words } as any, T0 + i * 1e3))
+    const e = evidence(evs)
+    expect(e.byKind.output_recast).toBe(6)
+    expect(e.clean.output_recast || 0).toBe(0)
+  })
+  it('combo e missão do chefe semanal levam a #chefe, não à fera', () => {
+    const combos = [{ id: 'chefe', title: 'Chefe', desc: '', have: 0, need: 1, done: false, go: 'campanha', next: '' }] as any
+    const quests = [{ kind: 'chefe', label: 'Chefe', why: '', need: 1, go: 'campanha', have: 0, done: false }] as any
+    const ns = npcs('de', { due: 0, newCards: 0, beast: null, quests, combos, leech: null })
+    expect(ns.map(n => n.go)).toEqual(['#chefe', '#chefe'])
+  })
   it('repetir o mesmo ditado no mesmo dia só conta uma vez', () => {
     const evs = Array.from({ length: 20 }, (_, i) => ev({ kind: 'dictation', modality: 'listen', item: 'd1', result: 'ok' }, T0 + i * 1e3))
     expect(evidence(evs).byKind.dictation).toBe(1)

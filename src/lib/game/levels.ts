@@ -28,13 +28,15 @@ export interface Evidence {
   total: number
   /** Eventos que pagaram, por tipo de evento (review, listen, dictation…). */
   byKind: Record<string, number>
+  /** Só os acertos limpos (result 'ok', sem pista): o parcial paga XP mas não conta como "sem erro". */
+  clean: Record<string, number>
   recovered: number
   longRecalls: number
 }
 
 export function evidence(events: LearningEvent[], target = 0.9, w?: readonly number[] | null): Evidence {
   const xp = Object.fromEntries(TRACKS.map(t => [t, 0])) as Record<Track, number>
-  const byKind: Record<string, number> = {}
+  const byKind: Record<string, number> = {}, clean: Record<string, number> = {}
   const seen = new Set<string>(), recasts = new Map<string, number>()
   const sorted = [...events].sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1))
   for (const e of sorted) {
@@ -53,10 +55,11 @@ export function evidence(events: LearningEvent[], target = 0.9, w?: readonly num
     }
     xp[trackOf(e)] += x
     byKind[e.kind] = (byKind[e.kind] || 0) + 1
+    if (e.result === 'ok' && !(e.hints && e.hints > 0)) clean[e.kind] = (clean[e.kind] || 0) + 1
   }
   const all = new Set(sorted.map(e => dayOf(e.t)))
   const total = TRACKS.reduce((s, t) => s + xp[t], 0)
-  return { xp, total, byKind, recovered: recoveredIn(sorted, all).length, longRecalls: longRecalls(sorted, all) }
+  return { xp, total, byKind, clean, recovered: recoveredIn(sorted, all).length, longRecalls: longRecalls(sorted, all) }
 }
 
 // ---------- Stats 1–99 ----------
@@ -140,7 +143,7 @@ function chain(specs: SkillSpec[]): Skill[] {
 export function skillTree(x: SkillIn): Record<Track, Skill[]> {
   const st = (id: StatId) => x.stats.find(s => s.id === id)?.level || 1
   const won = (t: Track) => x.attrs.find(a => a.id === t)?.won || 0
-  const k = (kind: string) => x.ev.byKind[kind] || 0
+  const k = (kind: string) => x.ev.clean[kind] || 0
   const pct = (b: number) => (lv: number) => `+${Math.round(lv * b * 100)} % de dano na fera com o foco nesta classe`
   return {
     vocab: chain([

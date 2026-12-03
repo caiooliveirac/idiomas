@@ -52,6 +52,8 @@ const QUEST_NPC: Record<string, { role: string; near: [number, number] }> = {
   ler: { role: 'Bibliotecária', near: [6.0, 2.8] }, escuta: { role: 'Radialista', near: [8.6, 2.9] },
   falar: { role: 'Pregoeiro', near: [3.3, 5.0] }, escrever: { role: 'Escrivã', near: [2.0, 4.6] }, chefe: { role: 'Guarda da Arena', near: [8.6, 5.0] },
 }
+/** O chefe semanal mora na seção #chefe da Campanha; a fera, em #fera. */
+const anchor = (go: string) => (go === 'campanha' ? '#chefe' : go)
 
 /**
  * Moradores com desafio. Um por missão do dia (até 3), um para o primeiro combo aberto, a domadora se houver
@@ -68,12 +70,12 @@ export function npcs(code: string, x: CityIn): Npc[] {
   for (const q of x.quests || []) {
     const m = QUEST_NPC[q.kind] || { role: 'Viajante', near: [6, 4] as [number, number] }
     const [px, py] = place(m.role, m.near)
-    out.push({ id: 'q-' + q.kind, role: m.role, x: px, y: py, line: q.done ? `${hi} Missão cumprida: ${q.label}.` : `${hi} ${q.label}. ${q.why}`, go: q.go, done: q.done, tint: out.length })
+    out.push({ id: 'q-' + q.kind, role: m.role, x: px, y: py, line: q.done ? `${hi} Missão cumprida: ${q.label}.` : `${hi} ${q.label}. ${q.why}`, go: anchor(q.go), done: q.done, tint: out.length })
   }
   const c = x.combos.find(k => !k.done && !k.locked)
   if (c) {
     const [px, py] = place('Mestre de Combos', [6.0, 4.2])
-    out.push({ id: 'c-' + c.id, role: 'Mestre de Combos', x: px, y: py, line: `${hi} Combo da semana: ${c.title} (${c.have}/${c.need}). ${c.next}.`, go: c.go === 'campanha' ? '#fera' : c.go, done: false, tint: out.length })
+    out.push({ id: 'c-' + c.id, role: 'Mestre de Combos', x: px, y: py, line: `${hi} Combo da semana: ${c.title} (${c.have}/${c.need}). ${c.next}.`, go: anchor(c.go), done: false, tint: out.length })
   }
   if (x.leech && x.leech.state === 'open' && x.leech.open.length) {
     const w = x.leech.open[0]

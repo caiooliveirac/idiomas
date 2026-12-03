@@ -94,7 +94,7 @@ export default function Campaign() {
         <p className="text-sm text-muted">Meta: {ws.goal} dias. Um congelamento por semana cobre um dia que faltar, sozinho. A meta sobe depois de 4 semanas cumpridas e desce depois de 3 que não deram certo. Melhor série: {ws.best} {ws.best === 1 ? 'semana' : 'semanas'}.</p>
       </section>
 
-      <section className="mb-10">
+      <section className="mb-10" id="chefe" style={{ scrollMarginTop: 80 }}>
         <h2 className="display text-[22px] mb-3">Chefe</h2>
         <Boss code={code} />
         {evs && <div className="mt-5"><LeechBoss code={code} evs={evs} /></div>}
