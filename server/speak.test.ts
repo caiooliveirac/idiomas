@@ -113,6 +113,40 @@ describe('voz ao vivo', () => {
     expect(urls.some(u => u.includes('gelehriger'))).toBe(false)
     expect(urls.some(u => u.includes('forvo'))).toBe(false)
   })
+  it('Lingua Libre continua depois que a palavra já preencheu três arquivos', async () => {
+    const fetchImpl = async (url: string) => {
+      const u = String(url)
+      if (u.includes('wiktionary.org')) {
+        return { ok: true, json: async () => ({ items: [
+          { type: 'audio', title: 'Medium:De-Hund2.ogg' },
+          { type: 'audio', title: 'Medium:De-at-Hund.ogg' },
+        ] }) }
+      }
+      if (u.includes('generator=search')) {
+        return { ok: true, json: async () => ({ query: { pages: { '8': {
+          title: 'File:LL-Q188_(deu)-Natschoba-Hund.wav',
+          imageinfo: [{ user: 'Natschoba', url: 'https://upload.wikimedia.org/wikipedia/commons/8/8/LL-Hund.wav', extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' } } }],
+        } } } }) }
+      }
+      if (u.includes('De-Hund2.ogg')) {
+        return { ok: true, json: async () => ({ query: { pages: {
+          '1': { title: 'File:De-Hund.ogg', imageinfo: [{ user: 'Kampy', url: 'https://upload.wikimedia.org/wikipedia/commons/a/aa/De-Hund.ogg', extmetadata: { LicenseShortName: { value: 'CC BY-SA 3.0' } } }] },
+          '2': { title: 'File:De-Hund2.ogg', imageinfo: [{ user: 'Jeuwre', url: 'https://upload.wikimedia.org/wikipedia/commons/7/73/De-Hund2.ogg', extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' } } }] },
+          '3': { title: 'File:De-at-Hund.ogg', imageinfo: [{ user: 'DerbethBot', url: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/De-at-Hund.ogg', extmetadata: { LicenseShortName: { value: 'CC BY 2.0 fr' } } }] },
+        } } }) }
+      }
+      return { ok: true, json: async () => ({ query: { pages: { '1': {
+        title: 'File:De-Hund.ogg',
+        imageinfo: [{ user: 'Kampy', url: 'https://upload.wikimedia.org/wikipedia/commons/a/aa/De-Hund.ogg', extmetadata: { LicenseShortName: { value: 'CC BY-SA 3.0' } } }],
+      } } } }) }
+    }
+    const body = await speakLookup({ lang: 'de', word: 'Hund' }, {}, fetchImpl, undefined)
+    const names = body.items.filter(i => i.provider === 'wikimedia').map(i => i.url)
+    expect(names.some(u => u.includes('De-Hund.ogg'))).toBe(true)
+    expect(names.some(u => u.includes('De-Hund2.ogg'))).toBe(true)
+    expect(names.some(u => u.includes('De-at-Hund.ogg'))).toBe(true)
+    expect(names.some(u => u.includes('LL-Hund.wav'))).toBe(true)
+  })
   it('consulta os provedores e omite a chave da resposta', async () => {
     const fetchImpl = async (url: string) => {
       expect(String(url)).not.toMatch(/evil/)

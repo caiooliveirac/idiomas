@@ -234,7 +234,8 @@ async function lookupWiki(q, fetchImpl, signal) {
     const listed = wiktAudioTitles(q.lang, q.word, wiktBodies)
     const extra = (guess ? listed.filter(t => !titles.includes(t)) : listed).slice(0, 8)
     if (extra.length && items.length < 3) takeClips([await commonsByTitles(extra, fetchImpl, signal).catch(() => null)], seen, items, 3)
-    takeClips([llBody], seen, items, 3)
+    // A Lingua Libre vem depois das gravações da palavra, e não no lugar delas.
+    takeClips([llBody], seen, items, 5)
     return { status: { id: 'wikimedia', ok: items.length > 0, detail: items.length ? '' : 'sem gravação' }, items }
   } catch {
     return { status: { id: 'wikimedia', ok: false, detail: 'fora do ar' }, items: [] }
