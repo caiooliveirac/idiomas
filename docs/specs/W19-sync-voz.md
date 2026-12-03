@@ -38,7 +38,9 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [x] No magalu: `002_sync.sql` rodada, `IDIOMAS_TOKEN` e PG* no `.env` do app, pm2 reiniciado; `/api/sync` e `/mcp/<token>` respondem (2026-12-03)
 - [ ] Caio adiciona o conector personalizado "idiomas" com `https://idiomas.mnrs.com.br/mcp/<token>`; a D-37 já tem `{"server": "idiomas", "tools": ["idiomas_ping", "idiomas_sync"]}`; falta a thread publicadora republicar
 - [ ] Primeira semeadura: abrir o Artifact com o conector ligado (ele manda tudo); depois abrir o site e colar o token
-- [ ] `voices.ts` com as vozes escolhidas pelo Caio (3 prévias por idioma, começando pelo alemão)
+- [x] Catálogo de vozes por idioma (`src/data/voices.json`, 3–4 nativas por idioma com prévia grátis) e painel "Voz do <idioma>" em Progresso; escolha em `l-<lang>/voice`, sincronizada (D-79)
+- [ ] Caio escolhe a voz de cada idioma que estuda ouvindo as prévias no site (o alemão já vem da D-76)
+- [ ] `scripts/audio/generate.mjs` lê a escolha do idioma (pela `/api/sync` com o token do Mac) em vez da voz escrita à mão no manifesto
 - [ ] TTS com cache no servidor e teto de créditos
 - [ ] Agente de conversa do alemão (pronto-socorro) com webhook que grava eventos
 - [ ] Scribe no site para ditado corrigido
@@ -64,7 +66,7 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 
 ## Handoff
 
-- **Arquivos:** `server/mcp.mjs`, `server/sync.mjs`, `server/syncMerge.mjs`, `server/static.mjs`, `db/migrations/002_sync.sql`, `src/lib/sync.ts`, `src/lib/store.ts` (gancho de gravação, `rawSet`/`rawDel`/`idle`), `src/state.tsx` (`startSync` no `boot`, `reloadFrom`), `src/views/SyncPanel.tsx`, testes `src/lib/{sync,syncMerge,mcpServer}.test.ts`, esta spec, D-75.
+- **Arquivos:** `server/mcp.mjs`, `server/sync.mjs`, `server/syncMerge.mjs`, `server/static.mjs`, `db/migrations/002_sync.sql`, `src/lib/sync.ts`, `src/lib/store.ts` (gancho de gravação, `rawSet`/`rawDel`/`idle`), `src/state.tsx` (`startSync` no `boot`, `reloadFrom`), `src/views/SyncPanel.tsx`, `src/lib/voices.ts`, `src/data/voices.json`, `src/views/VoicePicker.tsx`, testes `src/lib/{sync,syncMerge,mcpServer}.test.ts`, esta spec, D-75.
 - **Ligar no magalu:** `psql -f db/migrations/002_sync.sql` no banco `idiomas`; no `.env` da raiz do app (fora do git) `IDIOMAS_TOKEN=<32+ caracteres aleatórios>` e `DATABASE_URL=postgres://idiomas@127.0.0.1/idiomas` (ou PGHOST/PGUSER/PGDATABASE, senha no `~/.pgpass`); `pm2 restart idiomas --update-env`.
 - **Limite herdado:** `store.list` lê até 1.000 documentos por coleção; a semeadura de um idioma com mais de 1.000 cards manda só os primeiros (os outros sobem quando forem gravados de novo).
 - **Testes:** `npm run check`.

@@ -1,6 +1,6 @@
 # Áudio ElevenLabs — prática (D-76)
 
-A D-75 é outra decisão: a W19, fonte única de progresso no Postgres, aprovada pelo Caio. Este arquivo não a implementa. Não há `voices.ts`, nem chave no servidor, nem cache em `bridge_audio`. O que está aqui é o lote que dá para ouvir hoje.
+A D-75 é outra decisão: a W19, fonte única de progresso no Postgres, aprovada pelo Caio. Este arquivo não a implementa. Desde a D-79 existe o catálogo de vozes por idioma (`src/data/voices.json`, escolha em Progresso); não há chave no servidor nem cache em `bridge_audio`. O que está aqui é o lote que dá para ouvir hoje.
 
 O mp3 entra no git e o site só o entrega. A página, o Artifact e o servidor não chamam a ElevenLabs. Gerar de novo a cada toque estoura a conta; o arquivo publicado é o cache.
 

@@ -14,6 +14,7 @@ import { applyAgenda } from '../lib/schedule/live'
 import EventLogPanel from './EventLog'
 import ExportData from './ExportData'
 import SyncPanel from './SyncPanel'
+import VoicePicker from './VoicePicker'
 import { Competence } from './Lab'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
@@ -125,6 +126,7 @@ export default function Progress() {
           {ask.node}
         </Panel>
         <SyncPanel />
+        <VoicePicker code={code} />
         <ExportData />
         <Panel title="Ritmo e prova">
           <div className="flex flex-wrap gap-3 items-end">
