@@ -88,9 +88,9 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
 - [x] Testes reproduzem intervalos de referência do `ts-fsrs` para sequências fixas (16 sequências, 3 retenções, pesos padrão e personalizados).
 - [x] Migração testada com cards no formato real do db (`fsrs.test.ts`, bloco "migração").
 - [x] Prova-prazo e plantão com testes de borda (`agenda.test.ts`).
-- [ ] Otimizador produz pesos a partir do log do W01, com N mínimo e aviso na UI.
+- [x] Otimizador produz pesos a partir do log do W01, com N mínimo e aviso na UI (`history.ts` lê `readEvents`; Calibração avisa abaixo de 8 e de 400 revisões).
 - [x] Decisão do otimizador registrada em DECISIONS.md (D-14).
-- [ ] Métricas de calibração (log loss, RMSE bins) em Progresso.
+- [x] Métricas de calibração (log loss, RMSE bins, AUC) em Progresso › Agenda › Calibração do FSRS.
 
 ## Checklist
 
@@ -102,21 +102,21 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
 - [x] Fatia 1: FSRS-6 em `fsrs.ts` + fixture do ts-fsrs + testes de paridade e migração.
 - [x] Fatia 2: agenda (`schedule/agenda.ts`): prova, plantão, easy days, teto, balanceamento, reconcile + testes.
 - [x] Fatia 3: integração em Cards.tsx/state (planejar ao avaliar, prévia dos botões, fila por R) + UI de agenda (`Agenda.tsx` no Progresso).
-- [ ] Fatia 4: otimizador (`schedule/optimize.ts`) + métricas + testes sintéticos (não depende do W01).
-- [ ] Fatia 5 (depois do W01): ler o log, otimizar por idioma/global, salvar no perfil, painel de calibração.
+- [x] Fatia 4: otimizador (`schedule/optimize.ts`) + métricas + testes sintéticos (não depende do W01).
+- [x] Fatia 5 (depois do W01): ler o log, otimizar por idioma/global, salvar no perfil, painel de calibração.
 - [x] Ciclo de crítica 1 registrado (diário, sessão 1).
-- [ ] Ciclo de crítica 2 registrado.
-- [ ] Adendo Meta (PR #23): separar tipos `CardContent`/`CardState` e scheduler puro `nextState(state, rating, now, params)` que ignora o conteúdo.
+- [x] Ciclo de crítica 2 registrado (diário, adendo).
+- [x] Adendo Meta (PR #23): separar tipos `CardContent`/`CardState` e scheduler puro `nextState(state, rating, now, params)` que ignora o conteúdo.
 - [x] Adendo Meta: `maxIntervalDays` (é `AgendaCfg.maxIvl`, configurável no painel).
-- [ ] Adendo Meta: otimizador com relatório de hold-out (treino/validação por tempo) e snapshot dos pesos anteriores (desfazer).
-- [ ] Adendo Meta: simulador de carga 7/30 dias comparando retenção 0,85 × 0,90 (D-33).
-- [ ] Adendo Meta: curva de esquecimento por card (na ficha do card).
-- [ ] Adendo Meta: leech: suspender após 3 erros seguidos, com motivo e sugestão de dividir.
-- [ ] Adendo Meta: uso experimental do EncounterLog (encontros fora dos cards) na retrievability, atrás de chave.
-- [ ] Adendo Meta: bases extras FSRS-Optimizer, SSP-MMC-FSRS, simulador FSRS, Exam Turtle no FINDINGS.
-- [ ] Teste em de, ja e ar.
-- [ ] Build, PR mergeado e Artifact publicado a cada fatia.
-- [ ] program-state.json atualizado.
+- [x] Adendo Meta: otimizador com relatório de hold-out (treino/validação por tempo) e snapshot dos pesos anteriores (desfazer).
+- [x] Adendo Meta: simulador de carga 7/30 dias comparando retenção 0,85 × 0,90 (D-33).
+- [x] Adendo Meta: curva de esquecimento por card (na ficha do card).
+- [x] Adendo Meta: leech: suspender após 3 erros seguidos, com motivo e sugestão de dividir.
+- [x] Adendo Meta: uso experimental do EncounterLog (encontros fora dos cards) na retrievability, atrás de chave.
+- [x] Adendo Meta: bases extras FSRS-Optimizer, SSP-MMC-FSRS, simulador FSRS no FINDINGS; Exam Turtle não localizado (registrado, visto o Exam Scheduler do RemNote no lugar).
+- [x] Teste em de, ja e ar (navegador headless, ver diário).
+- [x] Build e PR mergeado a cada fatia (#27 e o PR do adendo). Publicação: por regra do coordenador, só a thread "Trazer textos reais da web" publica; pedido feito após o merge.
+- [x] program-state.json atualizado.
 
 ## Diário
 
@@ -138,17 +138,28 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
   4. A carga do card sendo agendado entrava na própria conta. Corrigido: `loadAll(except)`.
   5. Aceito como limite: mudar o intervalo máximo não encurta cards já agendados; vale para as próximas revisões.
 
+### 2026-12-03 · fatia do adendo do Meta e crítica 2
+- Feito: `CardContent`/`CardState` + `nextState` puro (D-15, um documento no db); leech (`lapseRun`, suspende com 3 erros seguidos em revisão, painel "Cards que não fixam" com motivo, sugestão de dividir e Reativar); curva de esquecimento no verso do card; `schedule/history.ts` (histórico completo a partir do log do W01: só cards cujo primeiro evento é `state: 0`); `views/Calibration.tsx` (Medir, Otimizar com hold-out dos 20 % mais recentes, Usar pesos novos com snapshot em `prof.fsrsPrev` e "Voltar aos pesos anteriores", escopo global abaixo de 400 revisões); `schedule/simulate.ts` (carga 7/30 dias em 0,85/0,90/0,95, novos do dia incluídos); encontros lendo/ouvindo na lembrança exibida, atrás de chave, sem mexer no agendamento.
+- Evidência: `npm run check` 487 testes; navegador headless com de, ja e ar: botões de "1 · 10 min / 2 · 10 d / 3 · 13 d / 4 · 16 d", ja "… 8 d / 9 d / 21 d", ar "… 7 d / 9 d / 20 d"; card de ar com 2 erros seguidos foi suspenso no terceiro; Calibração sem dados mostra "Poucos dados: 0 revisões avaliáveis (mínimo 8)"; sem erros no console.
+- **Crítica 2 (contra fsrs4anki-helper, FSRS-Optimizer e o Handoff anterior):**
+  1. Plantão longo empilhava todos os cards adiados no primeiro dia livre (o `schedule_break` do helper espalha). Corrigido: o adiamento escolhe o dia menos carregado entre o primeiro dia livre e mais ~15 % do intervalo. Teste: 40 cards num bloqueio de 20 dias não passam de 14 por dia (antes, 40 num dia).
+  2. Pesos vindos de agente (W12) só passavam por `clipW`. Agora `checkW` recusa tamanho errado, NaN, mais de 2 pesos fora dos limites ou S0 fora de ordem; `effectiveW` ignora e a Calibração diz por quê. Testes no bloco "pesos vindos de agente".
+  3. Tempo do otimizador no thread principal (Node, dados sintéticos): 1.071 revisões 0,9 s; 4.332 revisões 1,9 s; 10.724 revisões 3,1 s. Aceito por ora (D-14 põe o gatilho em 10 s): o botão mostra "Otimizando…" e roda só quando pedido. Worker inline fica como pendência.
+  4. Aceito como limite: cards que venceram durante um plantão (atrasados) não são reespalhados; a fila já os ordena por menor lembrança, que é o que o `advance/postpone` do helper faz.
+
 ## Handoff (D-31)
-- **Arquivos:** `src/lib/fsrs.ts`, `src/lib/schedule/{agenda,live}.ts`, `src/lib/schedule/{fsrs,agenda}.test.ts`, `src/lib/schedule/fsrs6.fixture.json`, `scripts/fsrs/fixture.mjs`, `src/views/{Cards,Agenda}.tsx`, aditivo em `src/state.tsx` (tipos `fsrs`, `agenda`; `queueFor` com cota e pesos) e `src/views/Progress.tsx` (painel, retenções 0,80–0,95, replanejar ao mudar a prova).
-- **Testes:** `npm run check` → 192 passed (W02: 52). Fixture: `cd /tmp/fx && npm i ts-fsrs@5.4.2 && node scripts/fsrs/fixture.mjs`.
-- **Não feito:** otimizador, métricas, leitura do log do W01, itens do adendo Meta acima.
-- **5 formas de falhar:** (1) fuso/horário de verão desloca `dayNo` e um card vence um dia antes ou depois; (2) carga contada só com idiomas carregados (os `later` ficam fora); (3) plantão muito longo (> 60 dias) deixa cards sem dia livre e eles ficam no primeiro dia depois, em pilha; (4) `effectiveW` aceitando pesos ruins de um agente (só há clip, não validação de perda); (5) mudança de agenda em dois aparelhos ao mesmo tempo (última gravação vence).
-- **3 pontos fracos e mitigação:** pilha depois de bloqueio longo → reconcile espalha no máximo por carga, falta um "spread" pós-bloqueio como o `schedule_break` (próximo ciclo); pesos de agente sem validação → otimizador vai avaliar pesos da inbox antes de usar; S de cards antigos herdado do FSRS-5 → o otimizador com histórico refaz S/D dos cards com log completo.
-- **Marcas:** [INSPIRADO EM: Anki load_balancer.rs, https://github.com/ankitects/anki, AGPL-3.0, porte da fórmula] [INSPIRADO EM: ts-fsrs, https://github.com/open-spaced-repetition/ts-fsrs, MIT] [INSPIRADO EM: Etude capToDeadline, https://github.com/Zibhelina/etude, MIT] [IDEIA ORIGINAL: plantão antecipa em vez de adiar; trade-off: revisão antecipada rende menos estabilidade, mas não arrisca esquecer] [MELHORIA: prévia dos botões igual ao resultado (semente determinística); evidência: teste e navegador].
+- **Arquivos:** `src/lib/fsrs.ts` (FSRS-6, `CardContent`/`CardState`, `nextState`, leech, `checkW`, `effectiveW`), `src/lib/schedule/{agenda,live,optimize,history,simulate}.ts`, testes `src/lib/schedule/{fsrs,agenda,optimize,sim-history}.test.ts` + `sim.testutil.ts` + `fsrs6.fixture.json`, `scripts/fsrs/fixture.mjs`, `src/views/{Cards,Agenda,Calibration}.tsx`, aditivo em `src/state.tsx` e `src/views/Progress.tsx`.
+- **Testes:** `npm run check` → 487 passed. Fixture: `mkdir /tmp/fx && cd /tmp/fx && npm i ts-fsrs@5.4.2 && node <repo>/scripts/fsrs/fixture.mjs`.
+- **Não feito:** reconstruir S/D dos cards antigos a partir do log (só cards com histórico completo, o que ainda não existe); otimizador em worker; FSRS-7 (D-13); CMRR.
+- **5 formas de falhar:** (1) fuso/horário de verão desloca `dayNo` e um card vence um dia antes ou depois; (2) carga contada só com idiomas carregados (os `later` ficam fora); (3) otimizador trava a tela alguns segundos com dezenas de milhares de revisões; (4) pesos globais aceitos num idioma muito diferente dos outros (ajuste global com < 400 revisões no idioma); (5) mudança de agenda ou de pesos em dois aparelhos ao mesmo tempo (última gravação vence).
+- **3 pontos fracos e mitigação:** S de cards antigos herdado do FSRS-5 → otimizar só com histórico completo e reconstruir quando houver; leech por "3 erros seguidos" ignora o tempo entre eles → o painel mostra o motivo e o Caio reativa; encontros experimentais usam k = 0,15 sem calibração → ficam atrás de chave e não mudam a agenda até o W13 medir.
+- **Marcas:** [INSPIRADO EM: Anki load_balancer.rs, https://github.com/ankitects/anki, AGPL-3.0, porte da fórmula] [INSPIRADO EM: ts-fsrs, https://github.com/open-spaced-repetition/ts-fsrs, MIT] [INSPIRADO EM: fsrs-rs, https://github.com/open-spaced-repetition/fsrs-rs, BSD-3, método do otimizador] [INSPIRADO EM: fsrs4anki-helper schedule_break, https://github.com/open-spaced-repetition/fsrs4anki-helper, MIT] [INSPIRADO EM: FSRS-Optimizer simulator, https://github.com/open-spaced-repetition/fsrs-optimizer, BSD-3] [INSPIRADO EM: Etude capToDeadline, https://github.com/Zibhelina/etude, MIT] [IDEIA ORIGINAL: plantão antecipa em vez de adiar; trade-off: revisão antecipada rende menos estabilidade, mas não arrisca esquecer] [IDEIA ORIGINAL: encontros lendo/ouvindo como reforço só na lembrança exibida] [MELHORIA: prévia dos botões igual ao resultado (semente determinística); evidência: teste e navegador] [MELHORIA: pesos de agente validados antes de usar; evidência: teste].
 
 ## Próxima ação
-Fatia 4: `schedule/optimize.ts` (pré-treino S0, Adam com gradiente numérico, L2, recência, aceite só se melhora) e `evaluate` (log loss, RMSE bins, AUC), testados com dados sintéticos.
+Quando houver ~400 revisões com histórico completo num idioma: rodar "Otimizar pesos" por idioma, comparar com `py-fsrs` nos mesmos dados (gatilho da D-14) e decidir a reconstrução de S/D dos cards.
 
 ## Pendências
-- Combinar com W01 o nome final de `readEvents` e do bloco `rv` (já alinhado por mensagem: `rv.{state,last,elapsed,scheduled,ret,before,after}`).
-- CMRR / gráfico carga × retenção (depois do log).
+- Reconstruir S/D a partir do log para cards com histórico completo.
+- Otimizador num worker inline se passar de 10 s.
+- CMRR / gráfico carga × retenção completo (hoje: 3 retenções).
+- FSRS-7 quando o histórico permitir (D-13).

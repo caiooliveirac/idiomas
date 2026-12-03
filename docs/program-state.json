@@ -28,11 +28,13 @@
       "depends": [
         "W01"
       ],
-      "state": "em andamento",
+      "state": "entregue: FSRS-6, agenda (prova, plantão, easy days, teto), otimizador com hold-out, calibração, simulador de carga, leech e curva",
       "spec": "docs/specs/W02-fsrs-agenda.md",
       "branch": "claude/project-thread-1e1p5p",
-      "prs": [],
-      "next": "fatia 4: otimizador e métricas; fatia 5 liga ao log do W01"
+      "prs": [
+        27
+      ],
+      "next": "reconstruir S/D dos cards com histórico completo pelo log; otimizador em worker se passar de 10 s; FSRS-7 quando houver histórico (D-13)"
     },
     {
       "id": "W03",

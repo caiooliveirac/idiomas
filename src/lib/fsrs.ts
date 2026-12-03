@@ -19,23 +19,39 @@ export const LEARN_STEPS = [1, 10], RELEARN_STEPS = [10]   // minutos, como o De
 import type { VisRef } from './visual/types'
 
 export type Grade = 1 | 2 | 3 | 4
-export type CardState = 'new' | 'learning' | 'review' | 'relearning'
-export interface Card {
-  id: string; word: string; lemma: string; front: string; de?: string; pt?: string; why?: string; translit?: string
-  domain?: string; source?: string; created: number
-  /** W07: card visual (objeto numa cena ou grupo de oclusão numa imagem). */
-  vis?: VisRef
-  /** W04: contexto da frase minerada de mídia real (fonte, tempo, vizinhas, tradução, clipe) */
-  ctx?: MineCtx
-  state?: CardState; due?: number; S?: number; D?: number; reps?: number; lapses?: number; last?: number
+export type Phase = 'new' | 'learning' | 'review' | 'relearning'
+/**
+ * Memória/agendamento do card (adendo Meta, W02): o agendador só lê e escreve isto e ignora o conteúdo.
+ * No db os dois continuam no mesmo documento `l-<lang>/cards/<id>` (D-15): separar é nos tipos e nas funções.
+ */
+export interface CardState {
+  state?: Phase; due?: number; S?: number; D?: number; reps?: number; lapses?: number; last?: number
   /** Versão do modelo que produziu S/D (ausente = 5, cards anteriores ao W02). */
   v?: 5 | 6
   /** Passo atual de (re)aprendizagem. */
   step?: number
   /** Dias agendados na última revisão (0 = passo em minutos). */
   sched?: number
-  needsReview?: boolean   // criado por agente (W12): fica fora da fila até o Caio aprovar
+  /** Erros seguidos em revisão (Again vindo de review); zera com acerto em revisão. */
+  lapseRun?: number
+  /** Sanguessuga (leech): fora da fila até reativar. */
+  suspended?: { at: number; why: string }
 }
+/** Conteúdo do card (o que se estuda). */
+export interface CardContent {
+  id: string; word: string; lemma: string; front: string; de?: string; pt?: string; why?: string; translit?: string
+  domain?: string; source?: string; created: number
+  /** W07: card visual (objeto numa cena ou grupo de oclusão numa imagem). */
+  vis?: VisRef
+  /** W04: contexto da frase minerada de mídia real (fonte, tempo, vizinhas, tradução, clipe) */
+  ctx?: MineCtx
+  /** W12: criado por agente; fica fora da fila até o Caio aprovar. */
+  needsReview?: boolean
+}
+export const STATE_KEYS = ['state', 'due', 'S', 'D', 'reps', 'lapses', 'last', 'v', 'step', 'sched', 'lapseRun', 'suspended'] as const
+export const stateOf = (c: CardState): CardState => { const o: any = {}; for (const k of STATE_KEYS) if ((c as any)[k] !== undefined) o[k] = (c as any)[k]; return o }
+export const LEECH_RUN = 3
+export interface Card extends CardContent, CardState {}
 
 const round8 = (x: number) => Math.round(x * 1e8) / 1e8
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x))
@@ -57,11 +73,25 @@ export interface Metrics { n: number; logLoss: number; rmseBins: number; auc: nu
 /** Resultado do otimizador guardado no perfil do idioma (prof.fsrs) ou no global (global.fsrs). */
 export interface FsrsFit { w: number[]; at: string; n: number; scope: 'lang' | 'global'; mode: 'default' | 's0' | 'full'; before?: Metrics; after?: Metrics }
 
+/**
+ * Valida pesos vindos de fora (agente via inbox, W12) antes de usar: null = ok, senão o motivo.
+ * clipW só prende nos limites; aqui recusa o que indica erro de cópia ou de modelo (tamanho, NaN, vários fora
+ * dos limites, S0 fora de ordem).
+ */
+export function checkW(w: unknown): string | null {
+  if (!Array.isArray(w) || (w.length !== 19 && w.length !== 21)) return 'precisa de 19 ou 21 números'
+  if (!w.every(x => typeof x === 'number' && Number.isFinite(x))) return 'há valores que não são números'
+  const out = w.filter((x, i) => x < W_BOUNDS[i][0] - 1e-9 || x > W_BOUNDS[i][1] + 1e-9).length
+  if (out > 2) return `${out} pesos fora dos limites do FSRS-6`
+  if (!(w[0] <= w[1] && w[1] <= w[2] && w[2] <= w[3])) return 'estabilidade inicial fora de ordem (Errei ≤ Difícil ≤ Bom ≤ Fácil)'
+  return null
+}
+
 /** Pesos efetivos: o ajuste mais recente do idioma (no app ou de um agente via inbox, W12), senão o global, senão o padrão. */
 export function effectiveW(prof?: { fsrs?: FsrsFit; fsrsParams?: { w: number[]; date: number } } | null, global?: { fsrs?: FsrsFit } | null): number[] {
   const opts: { w: number[]; t: number }[] = []
   if (prof?.fsrs?.w) opts.push({ w: prof.fsrs.w, t: Date.parse(prof.fsrs.at) || 0 })
-  if (prof?.fsrsParams?.w) opts.push({ w: prof.fsrsParams.w, t: +prof.fsrsParams.date || 0 })
+  if (prof?.fsrsParams?.w && !checkW(prof.fsrsParams.w)) opts.push({ w: prof.fsrsParams.w, t: +prof.fsrsParams.date || 0 })
   if (!opts.length && global?.fsrs?.w) opts.push({ w: global.fsrs.w, t: 0 })
   if (!opts.length) return [...FSRS6_W]
   try { return clipW(opts.sort((a, b) => b.t - a.t)[0].w) } catch { return [...FSRS6_W] }
@@ -126,23 +156,26 @@ export const elapsedDays = (last: number | undefined, now: number) => (last ? Ma
 
 // ---------- agendador ----------
 /** Decide o dia de vencimento de um intervalo em dias (agenda: prova, plantão, carga). Devolve o número do dia. */
-export type Planner = (c: Card, ivlDays: number, now: number, g: Grade) => number
-export interface SchedOpts { ret?: number; w?: readonly number[] | null; maxIvl?: number; plan?: Planner | null }
+export type Planner = (c: CardState & { id: string }, ivlDays: number, now: number, g: Grade) => number
+export interface SchedOpts { ret?: number; w?: readonly number[] | null; maxIvl?: number; plan?: Planner | null; leech?: number }
 const optsOf = (o?: number | SchedOpts): SchedOpts => (typeof o === 'number' ? { ret: o } : o || {})
 
-export const isNew = (c: Card) => !c.state || c.state === 'new'
-const mem = (c: Card): Mem | null => (c.S && c.D ? { S: c.S, D: c.D } : null)
+export const isNew = (c: CardState) => !c.state || c.state === 'new'
+const mem = (c: CardState): Mem | null => (c.S && c.D ? { S: c.S, D: c.D } : null)
 
-/** Próximo estado do card para cada nota (o que os botões mostram). */
-export function preview(c: Card, now: number, o?: number | SchedOpts): Record<Grade, Card> {
-  const { ret = 0.9, w, maxIvl = S_MAX, plan } = optsOf(o)
+/**
+ * Scheduler puro (adendo Meta): próximo estado de memória para cada nota, sem olhar o conteúdo.
+ * `id` só serve de semente para o planejador (balanceamento determinístico).
+ */
+export function nextStates(c: CardState, now: number, o?: number | SchedOpts, id = ''): Record<Grade, CardState> {
+  const { ret = 0.9, w, maxIvl = S_MAX, plan, leech = LEECH_RUN } = optsOf(o)
   const M = modelFor(w)
   const t = isNew(c) ? 0 : elapsedDays(c.last, now)
-  const base = { ...c, reps: (c.reps || 0) + 1, last: now, v: 6 as const }
+  const base: CardState = { ...stateOf(c), reps: (c.reps || 0) + 1, last: now, v: 6 }
   const st = c.state || 'new'
-  const out = {} as Record<Grade, Card>
+  const out = {} as Record<Grade, CardState>
   const memNext = (g: Grade) => M.step(isNew(c) ? null : mem(c), t, g)
-  const mins = (g: Grade, m: number, stepN: number, state: CardState): Card => ({ ...base, ...memNext(g), state, step: stepN, sched: 0, due: now + Math.round(m * MIN) })
+  const mins = (g: Grade, m: number, stepN: number, state: Phase): CardState => ({ ...base, ...memNext(g), state, step: stepN, sched: 0, due: now + Math.round(m * MIN) })
   // intervalos em dias para as notas que vão para revisão, mantidos monotônicos (ts-fsrs monotonic-interval)
   const reviewIvl: Partial<Record<Grade, number>> = {}
   const grades: Grade[] = [1, 2, 3, 4]
@@ -157,24 +190,38 @@ export function preview(c: Card, now: number, o?: number | SchedOpts): Record<Gr
   for (const g of grades) {
     if (reviewIvl[g] != null) {
       const m = memNext(g), d = reviewIvl[g]!
-      const day = plan ? plan({ ...c, ...m }, d, now, g) : dayNo(now) + d
+      const day = plan ? plan({ ...stateOf(c), ...m, id }, d, now, g) : dayNo(now) + d
       out[g] = { ...base, ...m, state: 'review', step: 0, sched: Math.max(1, day - dayNo(now)), due: dayStart(day), lapses: c.lapses || 0 }
+      if (st === 'review') out[g].lapseRun = 0
       continue
     }
-    if (st === 'review') { out[g] = { ...mins(g, RELEARN_STEPS[0], 0, 'relearning'), lapses: (c.lapses || 0) + 1 }; continue }
+    if (st === 'review') {
+      const run = (c.lapseRun || 0) + 1
+      out[g] = { ...mins(g, RELEARN_STEPS[0], 0, 'relearning'), lapses: (c.lapses || 0) + 1, lapseRun: run }
+      if (leech > 0 && run >= leech) out[g].suspended = { at: now, why: `${run} erros seguidos em revisão` }
+      continue
+    }
     const steps = st === 'relearning' ? RELEARN_STEPS : LEARN_STEPS
     const s = st === 'new' ? 0 : c.step || 0
-    const state: CardState = st === 'relearning' ? 'relearning' : 'learning'
+    const state: Phase = st === 'relearning' ? 'relearning' : 'learning'
     if (g === 1) out[g] = mins(g, steps[0], 0, state)
     else if (g === 2) out[g] = mins(g, steps.length > 1 ? (steps[0] + steps[1]) / 2 : steps[0] * 1.5, s, state)
     else out[g] = mins(g, steps[Math.min(s + 1, steps.length - 1)], s + 1, state)
   }
   return out
 }
+/** Scheduler puro para uma nota: `nextState(state, rating, now, params)`. */
+export const nextState = (c: CardState, g: Grade, now: number, o?: number | SchedOpts, id = '') => nextStates(c, now, o, id)[g]
+
+/** Próximo card para cada nota (o que os botões mostram). */
+export function preview(c: Card, now: number, o?: number | SchedOpts): Record<Grade, Card> {
+  const n = nextStates(c, now, o, c.id)
+  return { 1: { ...c, ...n[1] }, 2: { ...c, ...n[2] }, 3: { ...c, ...n[3] }, 4: { ...c, ...n[4] } }
+}
 
 /** Agenda o card com a nota dada. `o` pode ser só a retenção (assinatura antiga, usada pelo W01) ou opções. */
 export function schedule(c: Card, g: Grade, now: number, o?: number | SchedOpts): Card {
-  return preview(c, now, o)[g]
+  return { ...c, ...nextState(c, g, now, o, c.id) }
 }
 
 /** R atual do card (tempo fracionário, para exibir e ordenar). */
@@ -201,9 +248,9 @@ export const fmtNext = (c: Card, now: number) => (c.sched ? fmtInterval(c.sched 
  * (menor R em relação à retenção-alvo; padrão do Anki), depois novos até o limite.
  */
 export function dueQueue(cards: Card[], newLeft: number, now = Date.now(), w?: readonly number[] | null) {
-  const due = cards.filter(c => !isNew(c) && (c.due || 0) <= now)
+  const due = cards.filter(c => !isNew(c) && !c.suspended && (c.due || 0) <= now)
   const learn = due.filter(c => c.state !== 'review').sort((a, b) => (a.due || 0) - (b.due || 0))
   const rev = due.filter(c => c.state === 'review').map(c => [c, retrievability(c, now, w) ?? 1] as const).sort((a, b) => a[1] - b[1]).map(x => x[0])
-  const fresh = cards.filter(isNew).sort((a, b) => a.created - b.created).slice(0, Math.max(0, newLeft))
+  const fresh = cards.filter(c => isNew(c) && !c.suspended).sort((a, b) => a.created - b.created).slice(0, Math.max(0, newLeft))
   return [...learn, ...rev, ...fresh]
 }

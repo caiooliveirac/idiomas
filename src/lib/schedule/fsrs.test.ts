@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fx from './fsrs6.fixture.json'
-import { model, FSRS6_W, FSRS5_W, schedule, preview, retrievability, dueQueue, dayNo, dayStart, dayOfDate, migrateW, clipW, type Card, type Grade, DAY, MIN } from '../fsrs'
+import { model, FSRS6_W, FSRS5_W, schedule, preview, retrievability, dueQueue, dayNo, dayStart, dayOfDate, migrateW, clipW, checkW, effectiveW, type Card, type Grade, DAY, MIN } from '../fsrs'
 
 describe('FSRS-6: paridade com ts-fsrs', () => {
   it('pesos padrão idênticos', () => { expect([...FSRS6_W]).toEqual(fx.default_w) })
@@ -108,5 +108,46 @@ describe('dias de calendário', () => {
     expect(dayNo(dayStart(d))).toBe(d)
     expect(dayOfDate('2026-12-03')).toBe(d)
     expect(dayOfDate('')).toBeNull()
+  })
+})
+
+describe('scheduler puro e leech (adendo Meta)', () => {
+  it('nextState ignora o conteúdo do card', async () => {
+    const { nextState, stateOf } = await import('../fsrs')
+    const st = { state: 'review' as const, S: 20, D: 5, last: NOW - 20 * DAY, due: NOW, reps: 5, v: 6 as const }
+    const a = nextState(st, 3, NOW, 0.9, 'x'), b = schedule(card({ ...st, id: 'x', lemma: 'outra', front: 'nada' }), 3, NOW, 0.9)
+    expect(stateOf(b)).toEqual(a)
+    expect(Object.keys(a)).not.toContain('lemma')
+  })
+  it('3 erros seguidos em revisão suspendem o card e ele sai da fila; acerto zera a sequência', () => {
+    let c = card({ state: 'review', S: 5, D: 8, last: NOW - 5 * DAY, due: NOW, reps: 6, v: 6 })
+    let t = NOW
+    for (let i = 0; i < 2; i++) { c = schedule(c, 1, t); c = schedule(c, 3, t + 10 * MIN); t = c.due! + DAY }
+    expect(c.lapseRun).toBe(2); expect(c.suspended).toBeUndefined()
+    c = schedule(c, 1, t)
+    expect(c.suspended?.why).toMatch(/3 erros/)
+    expect(dueQueue([c], 5, t + DAY)).toHaveLength(0)
+    const ok = schedule({ ...card({ state: 'review', S: 5, D: 8, last: NOW - 5 * DAY, due: NOW, reps: 6, v: 6 }), lapseRun: 2 }, 3, NOW)
+    expect(ok.lapseRun).toBe(0)
+  })
+  it('leech desligável', () => {
+    let c = card({ state: 'review', S: 5, D: 8, last: NOW - 5 * DAY, due: NOW, reps: 6, v: 6, lapseRun: 5 })
+    c = schedule(c, 1, NOW, { leech: 0 })
+    expect(c.suspended).toBeUndefined()
+  })
+})
+
+describe('pesos vindos de agente (crítica 2)', () => {
+  it('checkW aceita o padrão e o FSRS-5 e recusa lixo', () => {
+    expect(checkW(FSRS6_W)).toBeNull(); expect(checkW(FSRS5_W.slice(0, 19))).toBeNull()
+    expect(checkW([1, 2, 3])).toMatch(/19 ou 21/)
+    expect(checkW([...FSRS6_W.slice(0, 20), NaN])).toMatch(/não são números/)
+    const bad = [...FSRS6_W]; bad[0] = 50; expect(checkW(bad)).toMatch(/ordem/)
+    const wild = FSRS6_W.map((x, i) => (i >= 4 && i < 8 ? 99 : x)); expect(checkW(wild)).toMatch(/fora dos limites/)
+  })
+  it('effectiveW ignora pesos de agente inválidos e cai no padrão', () => {
+    expect(effectiveW({ fsrsParams: { w: [1, 2], date: Date.now() } })).toEqual([...FSRS6_W])
+    const ok = FSRS6_W.map((x, i) => (i === 3 ? x * 1.1 : x))
+    expect(effectiveW({ fsrsParams: { w: ok, date: Date.now() } })[3]).toBeCloseTo(FSRS6_W[3] * 1.1, 6)
   })
 })

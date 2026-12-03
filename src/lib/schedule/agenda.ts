@@ -161,7 +161,13 @@ export function reconcile(cards: { id: string; due: number; last: number | null 
       while (near >= floor && dayMode(cfg, near) === 'off') near--
       to = near >= floor ? bestDay(Math.max(floor, near - Math.max(2, Math.ceil(0.15 * (c.due - lastDay)))), near, true) : null
       why = 'antecipado por plantão'
-      if (to == null) { for (let d = c.due + 1; d <= c.due + 60; d++) if (dayMode(cfg, d) !== 'off') { to = d; break } why = 'adiado por plantão' }
+      if (to == null) {
+        // adia espalhando (como o schedule_break do helper): primeiro dia livre + folga de ~15 % do intervalo, o menos carregado
+        let free = c.due + 1
+        while (free <= c.due + 60 && dayMode(cfg, free) === 'off') free++
+        to = free <= c.due + 60 ? bestDay(free, free + Math.max(2, Math.ceil(0.15 * (c.due - lastDay)))) ?? free : null
+        why = 'adiado por plantão'
+      }
     }
     if (to != null && to !== c.due) { bump(c.due, -1); bump(to, 1); moves.push({ id: c.id, from: c.due, to, why }) }
   }

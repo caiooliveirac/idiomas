@@ -5,6 +5,7 @@ import { dayNo, dayStart, dayOfDate } from '../lib/fsrs'
 import { dayMode, weekday, type AgendaCfg, type Block } from '../lib/schedule/agenda'
 import { agenda, setAgenda, loadAll, examDay } from '../lib/schedule/live'
 import { Panel } from '../ui'
+import { Calibration } from './Calibration'
 
 const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 const EASY: [number, string][] = [[1, 'normal'], [0.5, 'leve'], [0, 'folga']]
@@ -52,7 +53,7 @@ export function AgendaPanel({ code }: { code: string }) {
           <div className="flex flex-wrap gap-2 items-end">
             <label className="field w-40">De<input className="input" type="date" value={from} onChange={e => { setFrom(e.target.value); if (e.target.value > to) setTo(e.target.value) }} /></label>
             <label className="field w-40">Até<input className="input" type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label>
-            <label className="field w-32">Tipo<select className="input" value={mode} onChange={e => setMode(e.target.value as Block['mode'])}><option value="off">sem revisão</option><option value="light">dia leve</option></select></label>
+            <label className="field w-36">Tipo<select className="input" value={mode} onChange={e => setMode(e.target.value as Block['mode'])}><option value="off">sem revisão</option><option value="light">dia leve</option></select></label>
             <label className="field flex-[1_1_8em]">Nota<input className="input" value={note} onChange={e => setNote(e.target.value)} /></label>
             <button className="btn sm" disabled={!from || dayOfDate(from)! < today} onClick={() => save({ ...cfg, blocked: [...cfg.blocked.filter(b => (dayOfDate(b.to || b.from) ?? 0) >= today), { from, to: to || from, mode, note: note.trim() || undefined }] })}>Adicionar</button>
           </div>
@@ -83,6 +84,7 @@ export function AgendaPanel({ code }: { code: string }) {
         </div>
       </div>
       {msg && <p className="text-sm mt-3" role="status">{msg}</p>}
+      <Calibration code={code} />
     </Panel>
   )
 }

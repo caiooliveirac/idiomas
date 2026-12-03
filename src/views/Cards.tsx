@@ -12,6 +12,25 @@ import { VisualCard, MnemoBox } from '../lib/visual/Stage'
 import { logEvent, reviewEvent } from '../lib/events'
 import { MinedCtx } from './MinedCtx'
 import AgentReview from './AgentReview'
+import { forgettingCurve } from '../lib/schedule/optimize'
+import { encounterR, encountersSince } from '../lib/schedule/history'
+import { readEvents, type LearningEvent } from '../lib/events'
+import { DAY } from '../lib/fsrs'
+
+/** Curva de esquecimento do card (adendo Meta): R desde a última revisão, com hoje e o próximo vencimento. */
+function Curve({ S, last, due, w, now }: { S: number; last: number; due?: number; w: number[]; now: number }) {
+  const span = Math.max(((due || now) - last) / DAY * 1.6, (now - last) / DAY * 1.3, 7)
+  const pts = forgettingCurve(S, w, span, 48), W = 260, H = 64, lo = Math.min(0.5, ...pts.map(p => p.r))
+  const x = (t: number) => (t / span) * W, y = (r: number) => 4 + (1 - (r - lo) / (1 - lo)) * (H - 8)
+  const tn = (now - last) / DAY, td = due ? (due - last) / DAY : null
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[260px] h-16 mt-2" aria-label="Curva de esquecimento do card">
+      <path d={pts.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.r).toFixed(1)).join(' ')} fill="none" stroke="var(--y)" strokeWidth="2" />
+      <line x1={x(tn)} x2={x(tn)} y1={0} y2={H} stroke="var(--ink)" strokeDasharray="2 3" />
+      {td != null && td <= span && <line x1={x(td)} x2={x(td)} y1={0} y2={H} stroke="var(--line2)" />}
+    </svg>
+  )
+}
 
 /** Replaneja a agenda (plantões, prova) uma vez por sessão ao abrir os cards. */
 let replanned = false
@@ -57,7 +76,13 @@ export default function Cards() {
     ask.setMsg(`${k} cards novos.`)
   }
   const pv = c && flip ? preview(c, now, schedOpts(code)) : null
-  const R = c ? retrievability(c, now, weightsFor(code)) : null
+  const [enc, setEnc] = useState<LearningEvent[] | null>(null)
+  const encOn = !!(d.prof as any).encounterR
+  useEffect(() => { if (encOn) readEvents(code, 'encounter').then(setEnc).catch(() => setEnc([])); else setEnc(null) }, [code, encOn])
+  const R0 = c ? retrievability(c, now, weightsFor(code)) : null
+  const encN = c && enc && c.last ? encountersSince(enc, norm(c.lemma), c.last) : 0
+  const R = R0 != null && encN ? encounterR(R0, encN) : R0
+  const leeches = d.cards.filter(x => x.suspended)
   const next = d.cards.filter(x => !isNew(x)).sort((a, b) => (a.due || 0) - (b.due || 0))[0]
   const listed = d.cards.filter(x => !q || norm(x.lemma + ' ' + (x.pt || '')).includes(norm(q))).sort((a, b) => b.created - a.created).slice(0, 150)
 
@@ -89,6 +114,7 @@ export default function Cards() {
                   {c.why && <p className="text-sm text-muted mt-1">{c.why}</p>}
                   {c.ctx && <MinedCtx c={c} code={code} />}
                   <MnemoBox card={c} code={code} />
+                  {c.state === 'review' && c.S && c.last && <><Curve S={c.S} last={c.last} due={c.due} w={weightsFor(code)} now={now} /><p className="text-xs text-muted">Curva de esquecimento: linha tracejada é agora{encN ? `; vista ${encN}× lendo ou ouvindo desde a última revisão (experimental)` : ''}.</p></>}
                 </div>
               ) : !c.vis && <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
               <div className="flex justify-between mt-auto">
@@ -115,6 +141,13 @@ export default function Cards() {
           </div>
           {ask.node}
         </Panel>
+        {leeches.length > 0 && <Panel title="Cards que não fixam">
+          <p className="text-sm text-muted mb-2">Três erros seguidos em revisão tiram o card da fila. Repetir do mesmo jeito raramente resolve: divida em cards menores (só a palavra, a frase curta, o par que você confunde) ou reescreva com outro contexto.</p>
+          {leeches.map(x => <div key={x.id} className="flex items-start justify-between gap-3 py-2 border-b border-line text-sm">
+            <div><b style={{ fontFamily: lang.font }}>{x.lemma}</b><div className="text-muted">{x.pt} · {x.suspended!.why}</div></div>
+            <button className="btn sm ghost" onClick={() => { delete x.suspended; x.lapseRun = 0; saveCard(x, code); bump() }}>Reativar</button>
+          </div>)}
+        </Panel>}
         <Panel title="Baralho">
           <input className="input" type="search" placeholder="Buscar…" value={q} onChange={e => setQ(e.target.value)} />
           <div className="mt-2.5 max-h-[340px] overflow-auto">
