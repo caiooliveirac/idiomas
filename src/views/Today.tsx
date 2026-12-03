@@ -9,6 +9,7 @@ import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
 import { weekNow } from './Campaign'
+import { QuestStat } from './CampaignDepth'
 import { SHIELD_MIN } from '../lib/game/week'
 import { THEMES } from '../lib/prompts'
 import { reactivationDue, clashes, langName } from '../lib/polyglot'
@@ -144,6 +145,7 @@ export default function Today() {
             <h1 className="display text-[clamp(34px,4.6vw,54px)] mt-2">{F.length ? <>Hoje: {F.map((l, i) => <span key={l.code}>{i > 0 && ' e '}<em className="italic">{l.pt.toLowerCase()}</em></span>)}{M.length ? <span className="text-muted">, mais revisão</span> : ''}.</> : 'Escolha um idioma de foco.'}</h1>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5em,1fr))] max-[520px]:grid-cols-2 gap-x-6 gap-y-5 mt-8 pt-5 border-t border-yline">
               <button className="text-left" onClick={() => go('campanha')} aria-label="Abrir a campanha"><Stat n={`${wk.current.credited}/${wk.goal}`} label={'dias na semana' + (wk.run ? ` · ${wk.run} ${wk.run === 1 ? 'semana cumprida' : 'semanas cumpridas'}` : '')} tone={wk.current.met ? 'var(--ok)' : undefined} /></button>
+              <QuestStat />
               <Stat n={totalDue} label="cards agora" />
               <Stat n={words.toLocaleString('pt-BR')} label="palavras lidas" />
               <Stat n={Math.round(listenMin)} label="min de escuta" />
