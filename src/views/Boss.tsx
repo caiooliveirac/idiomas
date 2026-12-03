@@ -27,7 +27,11 @@ export default function Boss({ code }: { code: string }) {
     setRec(undefined); setQuiz(null)
     Promise.all([db.get<BossRec>(path(code, week)), readEvents(code)]).then(([r, evs]) => {
       if (!live) return
-      setRec(r && r.week === week ? r : null)
+      const cur = r && r.week === week ? r : null
+      setRec(cur)
+      // fase começada e não terminada (aba trocada, página recarregada): retoma do início com as mesmas frases
+      if (cur && cur.state === 'ready' && cur.p1 && !cur.p1.answers) setQuiz({ phase: 1, i: 0, answers: [], typed: '', hint: false, shown: null })
+      else if (cur && cur.state === 'wounded' && cur.p2 && !cur.p2.answers) setQuiz({ phase: 2, i: 0, answers: [], typed: '', hint: false, shown: null })
       setLemmas(weekLemmas(evs, d.cards, week))
     }).catch(() => { if (live) setRec(null) })
     return () => { live = false }
@@ -40,7 +44,7 @@ export default function Boss({ code }: { code: string }) {
 
   async function start(phase: 1 | 2) {
     const base = rec || newBoss(code, week, lemmas)
-    const avoid = [...(base.p1?.items || []), ...(base.p2?.items || [])].map(i => i.text)
+    const avoid = [...(base.old || []), ...(base.p1?.items || []), ...(base.p2?.items || [])].map(i => i.text)
     const n = phase === 1 ? P1_N : P2_N
     const seen = seenSentences(d.cards)
     for (let k = 0; k < 2; k++) {

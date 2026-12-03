@@ -138,3 +138,15 @@ describe('economia: idiomas e determinismo', () => {
     expect(xpLedger([...xs].reverse())).toEqual(xpLedger(xs))
   })
 })
+
+describe('economia: achados da revisão do Codex (#42)', () => {
+  it('tocar o episódio antes das perguntas não ocupa a 1ª tentativa', () => {
+    const play = ev({ kind: 'listen', modality: 'listen', result: 'done', item: 'ep1', n: 300 }, T0)
+    const quiz = ev({ kind: 'listen', modality: 'listen', result: 'ok', item: 'ep1', meta: { comprehension: true, score: 1 } }, T0 + 1000)
+    expect(xpLedger([play, quiz]).total).toBe(12.5)
+  })
+  it('recast sem item: no máximo 5 pagos por dia', () => {
+    const xs = Array.from({ length: 20 }, (_, i) => ev({ kind: 'output_recast', modality: 'write', result: 'ok', n: 30, meta: { errors: 0 } }, T0 + i))
+    expect(xpLedger(xs).paid).toBe(5)
+  })
+})

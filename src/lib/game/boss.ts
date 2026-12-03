@@ -19,7 +19,7 @@ export type BossState = 'ready' | 'wounded' | 'defeated' | 'escaped'
 export interface BossItem { lemma: string; text: string; answer: string; pt?: string; translit?: string }
 export interface BossAnswer { ok: boolean; hint: boolean; given?: string }
 export interface BossPhase { at: number; items: BossItem[]; answers?: BossAnswer[]; done?: number; score?: number }
-export interface BossRec { v: 1; week: string; lang: string; state: BossState; lemmas: string[]; p1?: BossPhase; p2?: BossPhase; tries: { p1: number; p2: number } }
+export interface BossRec { v: 1; week: string; lang: string; state: BossState; lemmas: string[]; p1?: BossPhase; p2?: BossPhase; tries: { p1: number; p2: number }; old?: BossItem[] }
 
 export type BossAction =
   | { type: 'start1'; items: BossItem[]; seen: Set<string> }
@@ -54,7 +54,7 @@ export const newBoss = (lang: string, week: string, lemmas: string[]): BossRec =
 /** Valida itens: lemas da semana, frase com lacuna, inédita e sem repetir a outra fase. */
 export function checkItems(items: BossItem[], rec: BossRec, seen: Set<string>, n: number, avoid: BossItem[] = []): string[] {
   const err: string[] = []
-  const lem = new Set(rec.lemmas.map(norm)), prev = new Set(avoid.map(i => sentKey(i.text)))
+  const lem = new Set(rec.lemmas.map(norm)), prev = new Set([...avoid, ...(rec.old || [])].map(i => sentKey(i.text))), batch = new Set<string>()
   if (!Array.isArray(items) || items.length < n) err.push(`precisa de ${n} itens`)
   for (const it of items || []) {
     if (!it || !it.text || !it.answer || !it.lemma) { err.push('item incompleto'); continue }
@@ -63,6 +63,8 @@ export function checkItems(items: BossItem[], rec: BossRec, seen: Set<string>, n
     const k = sentKey(it.text.replace('___', it.answer))
     if (seen.has(k)) err.push('frase já vista num card')
     if (prev.has(sentKey(it.text))) err.push('frase repetida de uma fase anterior')
+    if (batch.has(sentKey(it.text))) err.push('frase repetida no mesmo lote')
+    batch.add(sentKey(it.text))
   }
   return err
 }
@@ -80,6 +82,7 @@ export function bossNext(rec: BossRec, a: BossAction, now: number): BossRec {
       if (rec.state !== 'ready') fail('fase 1 só no estado pronto')
       if (rec.p1 && !rec.p1.answers) fail('fase 1 já em andamento')
       const e = checkItems(a.items, rec, a.seen, P1_N, rec.p1?.items || []); if (e.length) fail(e[0])
+      if (rec.p1) r.old = [...(rec.old || []), ...rec.p1.items].slice(-200)
       r.p1 = { at: now, items: a.items.slice(0, P1_N) }; r.tries.p1++
       return r
     }
@@ -105,7 +108,7 @@ export function bossNext(rec: BossRec, a: BossAction, now: number): BossRec {
       const s = phaseScore(a.answers)
       r.p2 = { ...r.p2!, answers: a.answers, done: now, score: s }
       if (s >= P2_PASS) r.state = 'defeated'
-      else delete r.p2   // nova tentativa com frases novas, sem penalidade
+      else { r.old = [...(rec.old || []), ...rec.p2!.items].slice(-200); delete r.p2 }   // nova tentativa com frases novas, sem penalidade
       return r
     }
     case 'expire':

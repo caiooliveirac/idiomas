@@ -19,6 +19,8 @@ export const XP_HINT = 3
 export const W_MAX = 3
 /** Folga acima do alvo: revisão com R maior que alvo + EARLY é adiantada e não paga. */
 export const EARLY = 0.03
+/** Produções sem identidade (recast) que pagam por dia. */
+export const RECAST_DAY = 5
 export const MOD_FACTOR: Record<string, number> = { recall: 1, read: 1, listen: 1.25, speak: 1.5, write: 1.5 }
 
 export type Track = 'vocab' | 'ouvir' | 'ler' | 'falar' | 'escrever'
@@ -108,13 +110,20 @@ export interface Ledger { total: number; byDay: Record<string, number>; byTrack:
  */
 export function xpLedger(events: LearningEvent[], target = 0.9, w?: readonly number[] | null): Ledger {
   const L: Ledger = { total: 0, byDay: {}, byTrack: { vocab: 0, ouvir: 0, ler: 0, falar: 0, escrever: 0 }, paid: 0 }
-  const seen = new Set<string>()
+  const seen = new Set<string>(), recasts = new Map<string, number>()
   for (const e of [...events].sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1))) {
     const day = dayOf(e.t)
-    if (e.kind !== 'review' && e.item) {
+    // só eventos avaliados ocupam a 1ª tentativa (tocar o episódio antes das perguntas não conta)
+    if (e.kind !== 'review' && e.item && e.result !== 'done') {
       const k = day + '|' + e.kind + '|' + e.item
       if (seen.has(k)) continue
       seen.add(k)
+    }
+    // produção sem item (recast): no máximo RECAST_DAY pagas por dia, para não farmar reenviando o mesmo texto
+    if (e.kind === 'output_recast' && !e.item && xpFor(e, target, w) > 0) {
+      const n = recasts.get(day) || 0
+      if (n >= RECAST_DAY) continue
+      recasts.set(day, n + 1)
     }
     const x = xpFor(e, target, w)
     if (!x) continue

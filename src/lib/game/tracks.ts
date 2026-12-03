@@ -32,7 +32,7 @@ export interface TrackInput { cards: Card[]; events: LearningEvent[]; inputHours
 export function evidence(x: TrackInput) {
   const ev = x.events
   const texts = new Set<string>()
-  for (const e of ev) if (e.kind === 'read_done' && e.item && (num(e.meta?.coverage) ?? 0) >= READ_COVER) texts.add(e.item)
+  for (const e of ev) if (e.kind === 'read_done' && e.item && e.meta?.real === true && (num(e.meta?.coverage) ?? 0) >= READ_COVER) texts.add(e.item)
   const speak = ev.filter(e => (e.kind === 'shadowing' || e.kind === 'roleplay_turn') && e.modality === 'speak' && (num(e.meta?.score) ?? 0) >= SPEAK_MIN && !(e.meta && 'self' in e.meta && e.meta.asr !== true)).length
   const write = ev.filter(e => (e.kind === 'dictation' && e.result === 'ok') || (e.kind === 'output_recast' && e.result === 'ok') || (e.kind === 'drill' && e.src === 'boss' && e.result === 'ok')).length
   const comp = ev.filter(e => e.kind === 'listen' && e.meta?.comprehension === true).sort((a, b) => a.t - b.t).slice(-COMP_N)

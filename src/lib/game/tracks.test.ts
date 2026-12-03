@@ -36,8 +36,8 @@ describe('trilhas', () => {
   })
   it('ler conta textos distintos com cobertura alta; falar ignora autoavaliação', () => {
     const evs = [
-      ev({ kind: 'read_done', item: 't1', meta: { coverage: 0.98 } }), ev({ kind: 'read_done', item: 't1', meta: { coverage: 0.99 } }, 1),
-      ev({ kind: 'read_done', item: 't2', meta: { coverage: 0.9 } }, 2),
+      ev({ kind: 'read_done', item: 't1', meta: { coverage: 0.98, real: true } }), ev({ kind: 'read_done', item: 't1', meta: { coverage: 0.99, real: true } }, 1),
+      ev({ kind: 'read_done', item: 't2', meta: { coverage: 0.9, real: true } }, 2), ev({ kind: 'read_done', item: 't3', meta: { coverage: 0.99, real: false } }, 3),
       ...Array.from({ length: 10 }, (_, i) => ev({ kind: 'shadowing', modality: 'speak', result: 'ok', meta: { score: 0.9, self: 2, asr: false } }, 10 + i)),
     ]
     const r = tracks({ cards: [], events: evs, inputHours: 0 })

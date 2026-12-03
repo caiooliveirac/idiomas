@@ -54,6 +54,10 @@ export default function Campaign() {
     const cfg = agendaOf(app.global.agenda)
     const r = toggleShieldBlock(cfg.blocked, k, t)
     if ('error' in r) { toast(r.error); return }
+    // histórico próprio: a Agenda apaga bloqueios passados, mas as semanas antigas continuam contando o plantão
+    const f = app.global.freeze || (app.global.freeze = { have: 0, used: [], earned: [] })
+    const on = r.blocks.length > cfg.blocked.length
+    f.shield = on ? [...new Set([...(f.shield || []), k])].sort() : (f.shield || []).filter(x => x !== k)
     const n = setAgenda({ ...cfg, blocked: r.blocks })
     if (n) toast(`${n} revisões replanejadas por causa do plantão.`)
   }
