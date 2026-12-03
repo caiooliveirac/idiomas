@@ -3,6 +3,7 @@ import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
 import { Stat } from '../ui'
 import { THEMES } from '../lib/prompts'
+import { reactivationDue, clashes, langName } from '../lib/polyglot'
 
 const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 const MO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -88,12 +89,19 @@ export default function Today() {
         {M.length > 0 && (
           <section className="mt-10">
             <h2 className="display text-[22px] mb-1">Manutenção</h2>
-            <p className="text-sm text-muted mb-3">Só os cards, para não esquecer enquanto o foco está em outro idioma.</p>
-            <div className="flex flex-wrap gap-2">{M.map(l => { const n = queueFor(l.code).length; return (
-              <button key={l.code} className={'btn sm ' + (n ? '' : 'ghost')} onClick={() => { setLang(l.code); go('cards') }}><span style={{ fontFamily: l.font }}>{l.native}</span> <span className="num">{n}</span></button>) })}</div>
+            <p className="text-sm text-muted mb-3 max-w-[70ch]">Cards todo dia e, de tempos em tempos, uma sessão curta de leitura ou escuta. O que já se aprendeu decai devagar e volta rápido, e reativações espaçadas seguram mais do que revisões concentradas (Bahrick, 1993). O intervalo cresce com o nível.</p>
+            <div className="flex flex-col">{M.map(l => { const n = queueFor(l.code).length, r = reactivationDue(l.code); return (
+              <div key={l.code} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 items-center py-2.5 border-b border-line" lang={l.code}>
+                <div><b style={{ fontFamily: l.font }}>{l.native}</b> <span className="text-sm text-muted">{l.pt} · {r.since == null ? 'sem input registrado' : r.since === 0 ? 'input hoje' : `último input há ${r.since} ${r.since === 1 ? 'dia' : 'dias'}`} · a cada {r.every} dias</span></div>
+                <div className="flex gap-2 justify-end flex-wrap">
+                  <button className={'btn sm ' + (n ? '' : 'ghost')} onClick={() => { setLang(l.code); go('cards') }}>Cards <span className="num">{n}</span></button>
+                  {r.due && <button className="btn sm y" onClick={() => { setLang(l.code); go('ler') }}>Reativar · 10 min</button>}
+                </div>
+              </div>) })}</div>
           </section>
         )}
-        <p className="mt-10 text-sm text-muted border-l-[3px] border-l-y pl-3">Regra anti-mistura: cada idioma tem seus próprios cards, textos e lacunas. Em foco ativo, combine idiomas distantes (alemão e japonês), nunca dois parecidos (espanhol e italiano).</p>
+        {clashes(F.map(l => l.code)).slice(0, 1).map(c => <p key={c.a + c.b} className="mt-6 panel !border-red text-sm">Você está com {langName(c.a)} e {langName(c.b)} em foco ao mesmo tempo. São línguas próximas e competem na memória. Estude cada uma num bloco separado do dia (de preferência com outra no meio) e use a aba Pontes para treinar a diferença entre as duas.</p>)}
+        <p className="mt-10 text-sm text-muted border-l-[3px] border-l-y pl-3">Regra anti-mistura: cada idioma tem seus próprios cards, textos e lacunas. Em foco ativo, combine idiomas distantes (alemão e japonês). Para idiomas parecidos, use a ponte: aprenda o novo a partir do que você já domina (italiano depois do espanhol no B1), não os dois do zero juntos.</p>
       </div></div>
     </>
   )

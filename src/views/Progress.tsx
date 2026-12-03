@@ -6,6 +6,7 @@ import { today } from '../lib/text'
 import { useAsk, useCaps, Panel, Stat } from '../ui'
 import { VocabBars, vocabNote } from './Train'
 import { go } from '../state'
+import { langName, bridges } from '../lib/polyglot'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -44,7 +45,7 @@ export default function Progress() {
     cards: { total: d.cards.length, firmes: d.cards.filter(c => (c.S || 0) >= 21).length, lapsos: d.cards.reduce((s, c) => s + (c.lapses || 0), 0) },
     textos: T.slice(-10).map(t => ({ data: t.date, tema: t.theme, cobertura: t.coverage, palavras: t.words, desconhecidas: t.unknown.slice(0, 15) })),
     escuta: d.listen.slice(-10).map(x => ({ data: x.date, tipo: x.kind, min: x.minutes, acerto: x.score })),
-    lacunas: p.gaps, vocabulario_estimado: p.vocabTests?.at(-1)?.est ?? null, ditados_e_shadowing: days.reduce((s, x) => s + (x.drills || 0), 0), exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size,
+    lacunas: p.gaps, interferencia: p.interf || {}, vocabulario_estimado: p.vocabTests?.at(-1)?.est ?? null, ditados_e_shadowing: days.reduce((s, x) => s + (x.drills || 0), 0), exemplos_erros: p.gapEx.slice(0, 12), palavras_reconhecidas: d.lex.size,
     dias: days.sort((a, b) => (a.id < b.id ? -1 : 1)).slice(-30).map(x => ({ d: x.id, rev: x.reviews, erro: x.again, novas: x.newCards, leituras: x.readings, palavras: x.words, escuta_min: Math.round(x.listenSec / 60), output: x.outputs, min_por_aba: Object.fromEntries(Object.entries(x.sec).map(([k, v]) => [k, Math.round(v / 60)])) })),
   })
   const set = (k: 'minutes' | 'newPerDay' | 'examDate' | 'retention', v: any) => { (p as any)[k] = v; saveProf(code); bump() }
@@ -71,6 +72,13 @@ export default function Progress() {
             <h3 className="font-bold mt-5 mb-1">Últimos exemplos</h3>
             {p.gapEx.slice(0, 6).map((e, i) => <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2 border-b border-line"><div className="font-read" style={{ fontFamily: lang.font }}><s className="text-red">{e.orig}</s> → <b className="text-ok">{e.fix}</b></div><span className="tag self-start">{e.cat}</span></div>)}
           </> : <p className="text-muted">Nenhum erro registrado ainda. Faça um recast em Falar e escrever ou nas perguntas da leitura.</p>}
+        </Panel>
+        <Panel title="Interferência entre idiomas">
+          {Object.keys(p.interf || {}).length ? <>
+            <p className="text-sm text-muted mb-3">Erros em {lang.pt.toLowerCase()} que vieram de outro idioma. Quanto mais parecidas as línguas, mais elas competem na hora de lembrar a palavra.</p>
+            <div className="flex flex-col gap-2">{Object.entries(p.interf!).sort((a, b) => b[1] - a[1]).map(([k, v]) => <div key={k} className="flex justify-between text-sm border-b border-line py-1.5"><span>do {langName(k)}</span><b className="num">{v}</b></div>)}</div>
+            <p className="text-sm mt-3">O que ajuda: a aba Pontes, com o treino que alterna as duas línguas para separar uma da outra, e não estudar as duas no mesmo bloco de tempo.</p>
+          </> : <p className="text-muted">Nenhuma interferência registrada. Quando um recast achar uma palavra ou estrutura de outro idioma ({bridges(code).map(b => langName(b.code)).join(', ')}), ela aparece aqui.</p>}
         </Panel>
         <Panel title="Análise do Claude">
           {p.analysis ? <>

@@ -10,6 +10,7 @@ export interface LangProfile {
   gaps: Record<string, number>; gapEx: { cat: string; orig: string; fix: string; date: string }[]
   analysis: null | { date: string; summary: string; focus: string[]; risk: string; levelEstimate: string }
   vocabTests?: VocabTest[]
+  interf?: Record<string, number>   // erros de interferência por idioma de origem (pt, es, de…)
 }
 export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
 export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }

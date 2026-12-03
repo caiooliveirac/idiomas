@@ -1,12 +1,13 @@
 import { app, setStatus, setLevel, setLang, go, focusLangs, L } from '../state'
 import { LANGS, LEVELS, TIER_NAMES, levelIdx, type Status } from '../lib/languages'
+import { clashes, ladderPicks, langName } from '../lib/polyglot'
 
 const ST: [Status, string][] = [['focus', 'Foco'], ['maintain', 'Manter'], ['later', 'Depois']]
 
 export default function Atlas() {
   const F = focusLangs()
-  const fams = F.map(l => l.family)
-  const clash = F.filter((l, i) => fams.indexOf(l.family) !== i && ['românica', 'germânica', 'eslava', 'urálica'].includes(l.family))
+  const clash = clashes(F.map(l => l.code))
+  const next = ladderPicks(3)
   const atB1 = LANGS.filter(l => levelIdx(app.global.langs[l.code].level) >= 3).length
   return (
     <>
@@ -18,7 +19,17 @@ export default function Atlas() {
         </div>
       </div></div>
       <div className="gut"><div className="wrap">
-        {(F.length > 3 || clash.length > 0) && <p className="mt-6 panel !border-red text-sm">{F.length > 3 ? `Você tem ${F.length} idiomas em foco. Acima de 3, o input de cada um fica fino demais para avançar. ` : ''}{clash.length ? `Atenção: ${clash.map(l => l.pt).join(', ')} são da mesma família de outro idioma em foco, e isso aumenta a interferência entre eles.` : ''}</p>}
+        {(F.length > 3 || clash.length > 0) && <p className="mt-6 panel !border-red text-sm">{F.length > 3 ? `Você tem ${F.length} idiomas em foco. Acima de 3, o input de cada um fica fino demais para avançar. ` : ''}{clash.length ? `Atenção: ${clash.map(c => `${langName(c.a)} e ${langName(c.b)}`).join('; ')} são próximos demais para ficarem em foco juntos: as palavras competem na memória e uma invade a outra. Deixe um deles chegar ao B1 e use-o de ponte para o outro.` : ''}</p>}
+        <section className="mt-8">
+          <h2 className="display text-[24px] mb-1">Próximos da escada</h2>
+          <p className="text-sm text-muted mb-3 max-w-[70ch]">Quem aprende a terceira língua em diante transfere da língua que percebe como mais próxima (Rothman; Westergaard). Por isso a ordem importa: começar um idioma colado a um que você já tem no B1 sai muito mais barato. Sugestões pela proximidade, pela prioridade do tier, sem bater com o foco atual e sem duas línguas parecidas entre si.</p>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">{next.map(x => (
+            <div key={x.l.code} className="rounded-xl border border-line p-4">
+              <div className="display text-[20px]" style={{ fontFamily: x.l.font }}>{x.l.native} <span className="text-sm text-muted font-bold">{x.l.pt}</span></div>
+              <p className="text-sm mt-1">{x.p >= .6 ? `Vem quase de graça a partir do ${langName(x.from)}.` : x.p >= .4 ? `Boa ponte a partir do ${langName(x.from)}.` : `Pouca transferência; o custo vem da distância (${x.l.fsi || '?'} h FSI).`}</p>
+              <button className="text-sm font-bold underline mt-2" onClick={() => setStatus(x.l.code, 'focus')}>Pôr em foco</button>
+            </div>))}</div>
+        </section>
         {([1, 2, 3, 4] as const).map(t => (
           <section key={t} className="mt-9">
             <h2 className="display text-[24px] mb-3">Tier {t} · {TIER_NAMES[t]}</h2>
