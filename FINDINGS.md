@@ -186,6 +186,33 @@ Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspir
 5. **Tamanho do bundle.** Tudo vai num HTML único (limite 16 MB). Dados linguísticos precisam ser compactos e por idioma (W10 decide o formato).
 6. **Escala de 25 idiomas.** Qualquer dado ou cena precisa de um plano para idiomas sem `Intl.Segmenter` bom ou com escrita não latina (zh, ja, th, ar, he, ko). Cada workstream testa pelo menos de, ja e ar.
 
+## W08 · bases estudadas (2026-12-03)
+
+Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificacao.md).
+
+| Base | URL | Workstream | Uso | Achado no código / texto |
+|---|---|---|---|---|
+| Retention Royale (paper) | https://doi.org/10.1007/s40670-026-02721-8 | W08 | Inspiração pedagógica, com correção | `Coins = Cards Reviewed × Retention Rate × 10`. Paper "Innovation" de 3 páginas, sem avaliação (N=0). Retenção média é farmável; W08 paga por card `100 × (1 − R prevista)` só no acerto |
+| Romflz/askesis-project | https://github.com/Romflz/askesis-project | W08 | Adaptação de ideias | `packages/core/src/gamification.ts`: Hard=Good=Easy pagam igual; conquistas recalculadas do histórico; missões determinísticas pela data e limitadas pela capacidade do dia. Rejeitado: XP por volume e multiplicador de sequência |
+| Carden | https://github.com/alyssaxuu/carden | W08 | Rejeição (anti-padrão) | `overlay.js:391` `points += quality*15 + 50`: autoavaliação multiplica pontos, incentiva inflar a nota |
+| gami.fied | https://peerlist.io/ronakdev/project/gamified | W08 | Sem código público | Não estudável |
+| topic:gamified-productivity | https://github.com/topics/gamified-productivity | W08 | Prospecção | Quase tudo XP por tarefa (volume); confirma D-10 |
+| Habitica (extra) | https://github.com/HabitRPG/habitica | W08 | Inspiração, com rejeição | `website/server/libs/cron.js:278`: chefe dá dano por diária não feita. Adotado chefe; rejeitada punição por ausência |
+| Sailer & Homner 2020 (extra) | https://doi.org/10.1007/s10648-019-09498-w | W08 | Pesquisa | Meta-análise: efeito cognitivo g≈0,49, motivacional ≈0,36, comportamental ≈0,25; narrativa ajuda |
+| Deci, Koestner & Ryan 1999 (extra) | https://doi.org/10.1037/0033-2909.125.6.627 | W08 | Pesquisa | Recompensa tangível esperada e contingente à tarefa reduz motivação intrínseca; feedback de competência não. Moeda do W08 é apresentada como feedback |
+| Hanus & Fox 2015 (extra) | https://doi.org/10.1016/j.compedu.2014.08.019 | W08 | Pesquisa | Placar e medalhas em curso reduziram motivação intrínseca e nota; W08 fica sem ranking |
+
+## W12 · Bases estudadas no código (2026-12-03)
+
+| Base | URL | O que o código mostra | Uso |
+|---|---|---|---|
+| spacedrep 0.5 (CLI + MCP para Anki/FSRS) | https://pypi.org/project/spacedrep/ | `mcp_server.py`: ferramentas pequenas (`add_card`, `add_cards_bulk`, `get_next_card`, `submit_review`, `list_cards` com filtros de estabilidade/retrievability, `get_review_history`). Dedup por pergunta+deck; lote aborta inteiro se um item colide (`batch_index`). `submit_review` guarda a resposta do aluno e um `feedback` para "o próximo agente", e o docstring manda o agente dar a nota comparando a resposta, nunca pedir número ao aluno. Erros estruturados `{error, message, suggestion}` | Adaptação: códigos de erro com sugestão, resposta + nota em `review.log`, validar o lote inteiro antes de aplicar |
+| Engram (nagisanzenin/engram, plugin de aprendizagem) | https://github.com/nagisanzenin/engram | `scripts/engram.py`: o agente ensina, um **avaliador cego** dá a nota e o motor determinístico agenda (FSRS-4.5). `cmd_receipt` valida todos os itens antes de aplicar qualquer um ("um lote meio aplicado é um rasgo"); `sid` por item torna o recibo idempotente; recibos são append-only; `kind` inventado é recusado porque ficaria invisível às métricas; confiança `null` nunca é inventada | Adaptação: `rid` por revisão, pré-validação total, kinds fechados, evento com `src: "agent"`. Inspiração: avaliador separado do tutor para a revisão conversacional |
+| Busca diária de textos reais (tarefa agendada existente) | trig_01W8mySY59k1gRyD55BgGNVP | Prompt longo com campos exatos de `library` e `library-req`, `if_version` nos updates e regra "nunca invente URL" | Reuso: vira o exemplo de tarefa no contrato; o W12 formaliza o padrão |
+| mcp-ankiconnect 0.7 | https://pypi.org/project/mcp-ankiconnect/ | `submit_reviews` em lote com notas por nome (`wrong/hard/good/easy`) e validação que devolve erro textual ao LLM em vez de falhar calado; `addNote` com `allowDuplicate: false`; prompt de revisão: uma pergunta por turno, notas só no fim | Adaptação: notas aceitas por número ou nome; prompt de revisão conversacional no `agent-api.md` |
+| Memora MCP 0.1 (ts-fsrs) | https://www.npmjs.com/package/@servation/memora-mcp | Agenda diária sem passos curtos (`learning_steps: []`); `create_deck` limpa e corta cards (`MAX_CARDS`), regras de Wozniak (atômico, resposta curta, sem ambiguidade) na descrição da ferramenta | Inspiração: regras de qualidade do card no contrato; limite por pedido |
+| Idempotent consumer / inbox pattern | https://microservices.io/patterns/communication-style/idempotent-consumer.html | Consumidor registra o id da mensagem processada e ignora repetidas | Reuso conceitual: `doc_id` da caixa de entrada como chave, status gravado no próprio documento |
+
 ## W09 · bases estudadas no código e referências extras (2026-12-03)
 
 | Base | URL | Workstream | Uso | O que se aproveitou |

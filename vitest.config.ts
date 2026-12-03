@@ -1,0 +1,7 @@
+import { defineConfig } from 'vitest/config'
+
+// Harness de testes (W01). Só lógica pura: nada de DOM nem capacidades do Artifact.
+// Testes ficam ao lado do código: src/**/*.test.ts.
+export default defineConfig({
+  test: { include: ['src/**/*.test.ts'], environment: 'node' },
+})
