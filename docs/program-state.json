@@ -28,11 +28,11 @@
       "depends": [
         "W01"
       ],
-      "state": "especificada",
-      "spec": "docs/specs/W02.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W02-fsrs-agenda.md",
+      "branch": "claude/project-thread-1e1p5p",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "fatia 4: otimizador e métricas; fatia 5 liga ao log do W01"
     },
     {
       "id": "W03",

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, queueFor, day, saveDay, saveCard, delCard, addCards, bump, go } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
-import { schedule, fmtInterval, isNew, type Grade } from '../lib/fsrs'
+import { schedule, preview, fmtInterval, fmtNext, isNew, retrievability, type Grade } from '../lib/fsrs'
+import { schedOpts, applyAgenda, weightsFor } from '../lib/schedule/live'
 import { THEMES, cardsPrompt } from '../lib/prompts'
 import { boldMarks, norm } from '../lib/text'
 import { speak, canSpeak } from '../lib/claude'
@@ -10,6 +11,8 @@ import { useAsk, useCaps, Panel } from '../ui'
 import { logEvent, reviewEvent } from '../lib/events'
 import { MinedCtx } from './MinedCtx'
 
+/** Replaneja a agenda (plantões, prova) uma vez por sessão ao abrir os cards. */
+let replanned = false
 const GRADES: [Grade, string][] = [[1, 'Errei'], [2, 'Difícil'], [3, 'Bom'], [4, 'Fácil']]
 
 export default function Cards() {
@@ -22,6 +25,7 @@ export default function Cards() {
   const [sure, setSure] = useState('')
   const [, tick] = useState(0)
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(t) }, [])
+  useEffect(() => { if (!replanned) { replanned = true; applyAgenda() } }, [])
 
   const queue = queueFor(code), c = queue[0], now = Date.now()
   const mature = d.cards.filter(x => (x.S || 0) >= 21).length, fresh = d.cards.filter(isNew).length
@@ -32,8 +36,8 @@ export default function Cards() {
   function rate(g: Grade) {
     if (!c) return
     const dd = day(code); if (isNew(c)) dd.newCards++; dd.reviews++; if (g === 1) dd.again++; saveDay(code)
-    const t = Date.now(), before = { ...c }, after = schedule(c, g, t, d.prof.retention)
-    logEvent(reviewEvent(before, after, g, t, d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), meta: { flipped: flip } }), code)
+    const t = Date.now(), o = schedOpts(code), before = { ...c }, after = schedule(c, g, t, o)
+    logEvent(reviewEvent(before, after, g, t, o.ret ?? d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), meta: { flipped: flip, model: 6 } }), code)
     Object.assign(c, after); saveCard(c, code); setFlip(false); shown.current = { id: '', t: 0 }; bump()
   }
   useEffect(() => {
@@ -50,6 +54,8 @@ export default function Cards() {
     const k = addCards(j.cards.map((x: any) => ({ lemma: x.lemma, front: x.front, de: x.gloss, pt: x.pt, why: x.why, translit: x.translit })), dom, 'Vocabulário')
     ask.setMsg(`${k} cards novos.`)
   }
+  const pv = c && flip ? preview(c, now, schedOpts(code)) : null
+  const R = c ? retrievability(c, now, weightsFor(code)) : null
   const next = d.cards.filter(x => !isNew(x)).sort((a, b) => (a.due || 0) - (b.due || 0))[0]
   const listed = d.cards.filter(x => !q || norm(x.lemma + ' ' + (x.pt || '')).includes(norm(q))).sort((a, b) => b.created - a.created).slice(0, 150)
 
@@ -69,7 +75,7 @@ export default function Cards() {
         ) : (
           <motion.div key={c.id + flip} initial={{ opacity: 0, rotateX: flip ? -8 : 0, y: flip ? 0 : 10 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: .18 }}>
             <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 cursor-pointer before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
-              <div className="flex justify-between gap-3 text-[13px] text-muted"><span>{THEMES[c.domain || '']?.pt || c.domain}{c.source ? ' · ' + c.source : ''}</span><span>{isNew(c) ? 'novo' : c.state === 'review' ? `estabilidade ${(c.S || 0).toFixed(1)} d` : 'aprendendo'}</span></div>
+              <div className="flex justify-between gap-3 text-[13px] text-muted"><span>{THEMES[c.domain || '']?.pt || c.domain}{c.source ? ' · ' + c.source : ''}</span><span>{isNew(c) ? 'novo' : c.state === 'review' ? `estabilidade ${(c.S || 0).toFixed(1)} d${R != null ? ` · lembrança ${Math.round(R * 100)}%` : ''}` : 'aprendendo'}</span></div>
               <div className="sent font-read text-[clamp(21px,2.6vw,28px)] leading-snug" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(c.front || '**' + c.lemma + '**') }} />
               {flip ? (
                 <div className="border-t border-dashed border-line pt-3.5">
@@ -89,7 +95,7 @@ export default function Cards() {
             {flip && <div className="grid grid-cols-4 gap-2 max-w-[720px] mx-auto mt-4">
               {GRADES.map(([g, l]) => (
                 <button key={g} onClick={() => rate(g)} className={'min-h-[60px] rounded-[10px] border font-semibold flex flex-col items-center justify-center gap-0.5 leading-tight transition-colors active:translate-y-px ' + (g === 1 ? 'border-[color-mix(in_oklab,var(--red)_45%,var(--bg))] text-red hover:bg-[color-mix(in_oklab,var(--red)_8%,var(--bg))]' : g === 3 ? 'bg-ink text-bg border-ink hover:opacity-90' : 'border-line2 bg-raise hover:border-ink')}>
-                  {l}<small className="font-normal text-xs opacity-70 num">{g} · {fmtInterval(schedule(c, g, now, d.prof.retention).due! - now)}</small></button>))}
+                  {l}<small className="font-normal text-xs opacity-70 num">{g} · {pv ? fmtNext(pv[g], now) : ''}</small></button>))}
             </div>}
           </motion.div>
         )}

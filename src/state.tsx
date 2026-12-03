@@ -1,7 +1,8 @@
 import { useEffect, useReducer } from 'react'
 import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
-import { dueQueue, schedule, type Card } from './lib/fsrs'
+import { dueQueue, schedule, effectiveW, dayNo, type Card, type FsrsFit } from './lib/fsrs'
+import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
 import { fromDocs, toDocs, type LexMap } from './lib/lexicon'
@@ -18,6 +19,7 @@ export interface LangProfile {
   mineCap?: number                  // W04: limite diário de frases mineradas no Estúdio (padrão 15)
   inputGoal?: number                // meta diária de input compreensível (min)
   inputBase?: number                // horas de input antes do app (estimativa do próprio aluno)
+  fsrs?: FsrsFit                    // pesos FSRS-6 otimizados no app para este idioma (W02)
   goal?: 'escuta' | 'leitura' | 'fala' | 'prova'   // objetivo do idioma, usado pelo diretor do dia (W09)
   fsrsParams?: FsrsParams           // pesos do FSRS vindos de um agente (W12, caixa de entrada); quem usa é o W02
 }
@@ -39,7 +41,7 @@ export interface StudioSess { id: string; title: string; kind: 'timed' | 'stampe
   /** W04: tema, link/licença da fonte, avaliações de palavras pelo Claude e pré-ensino já visto */
   topic?: string; url?: string; lic?: string; rate?: Record<string, import('./lib/mining/types').WordRating>; pre?: boolean }
 export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
-export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] } }
+export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] }; agenda?: AgendaCfg; fsrs?: FsrsFit }
 
 const SERIES_DE = 'Folge 1 „Nachtdienst“: Rafael, brasilianischer Assistenzarzt der Inneren Medizin im Stadtklinikum Nord in Berlin, hat Nachtdienst. Herr Brandt (78, Herzinsuffizienz) wurde mit fast 4 kg Gewichtszunahme aufgenommen; seine Waage zu Hause misst, aber niemand sieht die Daten. Rafael notiert: „Was wäre, wenn die Waage selbst Alarm schlagen könnte?“, denkt an DiGA („Apps auf Rezept“) und speichert die Datei „Idee_Waage“.'
 
@@ -150,7 +152,12 @@ export function setLang(code: string) { app.global.current = code; saveGlobal();
 export function setStatus(code: string, status: Status) { app.global.langs[code].status = status; saveGlobal(); if (status !== 'later') loadLang(code); bump() }
 export function setLevel(code: string, level: Level) { app.global.langs[code].level = level; if (L(code)) { L(code).prof.level = level; saveProf(code) } saveGlobal(); bump() }
 
-export const queueFor = (code = app.global.current) => { const d = L(code); if (!d) return []; return dueQueue(d.cards, d.prof.newPerDay - day(code).newCards) }
+export const queueFor = (code = app.global.current) => {
+  const d = L(code); if (!d) return []
+  const now = Date.now(), cfg = agendaOf(app.global.agenda)
+  const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
+  return dueQueue(d.cards, newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+}
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
 
@@ -198,7 +205,7 @@ export async function checkInbox(code: string) {
         const x = L(code), byId = new Map(cs.map(c => [c.id, c])), wasNew = x.cards.filter(c => byId.has(c.id) && (!c.state || c.state === 'new')).length
         // W01: cada revisão conversada vira evento de revisão (id derivado do rid: reprocessar não duplica)
         const cur = new Map(x.cards.map(c => [c.id, c])), ret = x.prof.retention
-        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, ret); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
+        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
         x.cards = x.cards.map(c => byId.get(c.id) || c); cs.forEach(c => saveCard(c, code))
         const dy = day(code); dy.reviews += rs.length; dy.newCards += wasNew; dy.again += rs.filter(r => r.grade === 1).length; saveDay(code)
       },
