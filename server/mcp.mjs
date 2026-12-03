@@ -45,7 +45,9 @@ export function handleRpc(msg, info = {}) {
     case 'tools/list':
       return ok(id, { tools: TOOLS })
     case 'tools/call': {
-      if (params?.name !== 'idiomas_ping') return fail(id, -32602, `ferramenta desconhecida: ${params?.name}`)
+      const name = params?.name
+      if (typeof name !== 'string') return fail(id, -32602, 'nome da ferramenta tem de ser texto')
+      if (name !== 'idiomas_ping') return fail(id, -32602, `ferramenta desconhecida: ${name.slice(0, 80)}`)
       const payload = { ok: true, server: SERVER.version, commit: info.commit || null, now: new Date(info.now ?? Date.now()).toISOString() }
       return ok(id, { content: [{ type: 'text', text: JSON.stringify(payload) }], structuredContent: payload, isError: false })
     }
@@ -75,6 +77,7 @@ export function mcpRoute(req, res, info) {
     if (size > MAX) req.destroy()
     else chunks.push(c)
   })
+  req.on('error', () => {})
   req.on('end', () => {
     let body
     try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')) }
@@ -83,7 +86,11 @@ export function mcpRoute(req, res, info) {
       return res.end(JSON.stringify(fail(null, -32700, 'JSON inválido')))
     }
     const list = Array.isArray(body) ? body : [body]
-    const out = list.map(m => handleRpc(m, info)).filter(Boolean)
+    // nenhum pedido derruba o processo, que é o mesmo da página e do /health
+    const out = list.map(m => {
+      try { return handleRpc(m, info) }
+      catch { return fail(typeof m?.id === 'string' || typeof m?.id === 'number' ? m.id : null, -32603, 'erro interno') }
+    }).filter(Boolean)
     if (!out.length) {
       res.writeHead(202, head)
       return res.end()

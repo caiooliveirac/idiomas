@@ -26,4 +26,8 @@ describe('sonda MCP (W19)', () => {
     expect(handleRpc({ jsonrpc: '2.0', id: 5, method: 'resources/list' }).error.code).toBe(-32601)
     expect(handleRpc({ id: 6, method: 'x' }).error.code).toBe(-32600)
   })
+  it('nome que não é texto vira erro de parâmetro, sem lançar (achado do Codex)', () => {
+    const r = handleRpc({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: { toString: null } } })
+    expect(r.error.code).toBe(-32602)
+  })
 })
