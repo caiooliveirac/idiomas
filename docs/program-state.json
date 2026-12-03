@@ -189,7 +189,7 @@
       "title": "Engenharia de dados linguísticos",
       "wave": 1,
       "depends": [],
-      "state": "em andamento: pacotes dos 25 idiomas publicados; Kaikki e Tatoeba bloqueados pela rede",
+      "state": "em andamento: pacotes dos 25 idiomas; fatia 2 (Kaikki: gênero/plural/IPA; Tatoeba: frases com tradução) rodada no Mac do Caio (P3)",
       "spec": "docs/specs/W10-dados-linguisticos.md",
       "branch": "claude/project-thread-ucnzov",
       "prs": [
@@ -197,7 +197,7 @@
         49,
         56
       ],
-      "next": "Kaikki (IPA/gênero/plural) e Tatoeba no pipeline quando a rede permitir esses hosts"
+      "next": "Publicar os lang/*.json regerados (thread do Artifact); Common Voice quando o Caio criar a conta; Tatoeba em zh/ja/th com segmentador"
     },
     {
       "id": "W11",
@@ -243,7 +243,7 @@
       "title": "Avaliação CEFR e experimentos N-of-1",
       "wave": 1,
       "depends": [],
-      "state": "entregue; aguarda dados reais (E01 e EncounterLog)",
+      "state": "entregue; alemão reajustado no P3 (±1 nível 80%, MAE 0,78); aguarda dados reais (E01 e EncounterLog)",
       "spec": "docs/specs/W13-cefr-experimentos.md",
       "branch": "claude/project-thread-67v7gv",
       "prs": [

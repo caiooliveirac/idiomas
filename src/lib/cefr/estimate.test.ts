@@ -81,3 +81,18 @@ describe('motivos', () => {
     }
   })
 })
+
+describe('alemão com o traço de frequência (P3)', () => {
+  it('usa `rare` quando há lista e fica neutro sem ela', () => {
+    expect(calibFor('de', 'latin')!.c.feats).toContain('rare')
+    const easyRank = (w: string) => (['ich', 'heiße', 'wohne', 'in', 'habe', 'einen', 'hund', 'der', 'ist', 'klein', 'wir', 'gehen', 'jeden', 'tag', 'den', 'park', 'anna', 'berlin'].includes(w.toLowerCase()) ? 100 : null)
+    const a = estimateText(DE_EASY, 'de', { rank: easyRank }), b = estimateText(DE_EASY, 'de')
+    expect(Number.isFinite(b.x)).toBe(true)
+    expect([a.cefr, b.cefr]).toEqual(['A1', 'A1'])
+    expect(estimateText(DE_HARD, 'de', { rank: () => null }).x).toBeGreaterThan(a.x)
+  })
+  it('o Claude continua pesando 0,7 no alemão (textos da web ainda erram)', () => {
+    const t = estimateText(DE_EASY, 'de')
+    expect(blend(t, 6)).toBeCloseTo(0.7 * 6 + 0.3 * t.x, 5)
+  })
+})

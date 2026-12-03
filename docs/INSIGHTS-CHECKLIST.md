@@ -38,7 +38,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-15 | Métrica principal = competência adquirida por minuto; XP e sequência são secundários | GP | implementado | W13 Laboratório | painel no Laboratório |
 | [x] | I-16 | Experimentos N-of-1 (modalidades comparadas, recuperação a 1/7/30 dias) | GP | implementado | W13 `lib/experiments.ts`; W16 `labInvite` no Hoje e lembretes `.ics` | W16 (D-52): o E01 se oferece sozinho no Hoje, cria os itens e abre o estudo; testes de 1/7/30 dias no calendário do aparelho. Primeiro resultado real ainda depende de uso; não testado ao vivo |
 | [x] | I-20 | Léxico com estados 0 novo, 1–3 aprendendo, 4 conhecido, 5 ignorado, cores no texto | GM (LUTE/LingKuma) | implementado | W03 `lib/lexicon` | migração sem perda testada em de, ja, ar |
-| [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico | rede da nuvem: sem IPA (Kaikki bloqueado) |
+| [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico + W10 pacote | P3 no Mac: IPA, gênero, plural (Kaikki) e nível CEFR (KELLY) por lema na ficha; faltam sentido, registro e colocação estruturados |
 | [x] | I-22 | Sentence Explosion: JSON {tradução contextual, quebra gramatical, nuance nativa, prompt de imagem} | GM | implementado | W03 `lexicon/explode.ts` | com cache por frase |
 | [x] | I-23 | Mineração estilo asbplayer: frase + áudio + imagem + contexto + timestamp + fonte | GP, GM | implementado | W04 Estúdio, `mining/clip.ts`; W16 `mining/frame.ts` | W16: quadro do vídeo local no meio da fala, por SHA-256 (D-36); só com vídeo local; não testado ao vivo |
 | [x] | I-24 | GameSentenceMiner (OCR, jogos, automação) | GP | rejeitado | W04 (pesquisa; OCR fora do Artifact) | limite do Artifact: OCR fora do Artifact (D-01), registrado como pesquisa |
@@ -66,9 +66,9 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-51 | Chefe só cai com evidência (itens inéditos, recuperação independente, reavaliação) | GP | implementado | W08 `game/boss.ts` | boss.ts, travado por atraso |
 | [x] | I-52 | Engine de gamificação desacoplada consumindo eventos | GK, GM | implementado | W08 `lib/game` | lib/game desacoplado |
 | [x] | I-60 | Language Data Engineering com matriz idioma × modalidade × licença | GP | implementado | W10 `docs/data/matriz.md` | docs/data/matriz.md, 25 idiomas |
-| [ ] | I-61 | Tatoeba, OPUS, Kaikki/Wiktextract, Universal Dependencies, UniversalCEFR, Common Voice | GP | parcial | W10 `scripts/data` | rede da nuvem: UD, wordfreq, UniMorph sim; Tatoeba, Kaikki, HF não |
+| [ ] | I-61 | Tatoeba, OPUS, Kaikki/Wiktextract, Universal Dependencies, UniversalCEFR, Common Voice | GP | parcial | W10 `scripts/data` (fatia 2, P3) | destravado no Mac (2026-12-03): Tatoeba, Kaikki e UniversalCEFR entraram; OPUS segue sem resposta também do Mac; Common Voice pede a conta do Caio |
 | [ ] | I-62 | FLEURS, UniMorph, Open Multilingual WordNet, CEFR-J, SUBTLEX, Leipzig, Wikidata, Commons, Gutenberg, LibriVox, learner corpora | GP | parcial | W10 matriz | rede da nuvem, cadastro/paywall: listadas na matriz, poucas usadas |
-| [ ] | I-63 | Calibrar dificuldade/CEFR com dados, sem supor que vocabulário basta | GP | parcial | W13 `lib/cefr` | rede da nuvem: validado; alemão fraco (±1 em 47 %) |
+| [x] | I-63 | Calibrar dificuldade/CEFR com dados, sem supor que vocabulário basta | GP | implementado | W13 `lib/cefr` + `scripts/cefr` (P3) | alemão com MERLIN e ELG (UniversalCEFR) e `rare`: ±1 nível 47% → 80%, MAE 1,51 → 0,78; textos da web ainda fracos, Claude pesa 0,7 no alemão (cefr-validacao, ciclo 4) |
 | [x] | I-70 | MCP/CLI para agentes criarem cards, verem pontos fracos, registrarem revisão conversacional | GK (Engram, spacedrep), GM | implementado | W12 `lib/agentInbox.ts` | ponta a ponta conferido no db real em 2026-12-03 (#73) |
 | [x] | I-71 | Arquivos vivos ROADMAP/FINDINGS/DECISIONS | GK, GM, GP | implementado | raiz do repo | ROADMAP, FINDINGS, DECISIONS |
 | [x] | I-72 | Spec por thread com checklist `- [ ]` que permite retomar | GM | implementado | `docs/specs` | 13 specs com checklist |
@@ -122,9 +122,9 @@ O Ergo disse que não navegou nesta sessão e não viu o repositório: a lista �
 | [x] | I-113 | Anki e Mnemosyne como referência; usar uma biblioteca FSRS (ts-fsrs, py-fsrs) em vez de incorporar o app | ER | implementado | W02: porte do ts-fsrs com paridade testada; Mnemosyne não estudado (sem ganho sobre o FSRS) |  |
 | [x] | I-114 | Moodle Level Up XP como modelo de regras de pontos e níveis | ER | rejeitado | W16: estudado no código (níveis por fórmula, anti-trapaça 10 ações/60 s e 180 s por ação repetida) | decisão de design: o W08 já é mais estrito (uma paga por (tipo, item) por dia); níveis por pontos premiam volume (D-03, D-35) |
 | [x] | I-115 | VocabSieve para criar cards a partir do conteúdo que o aluno encontra | ER | implementado | Ler, Estúdio (W04) e Raio-X já criam cards do conteúdo; W16 estudou o código | W16: frases 1T (i+1) já são o critério do W04. Propostas registradas em FINDINGS: histograma 0T/1T/2T/≥3T por texto e limiar menor para cognatos |
-| [ ] | I-116 | LanguageTool para feedback gramatical na produção escrita | ER | parcial | W16 `lib/agents/languagetool.ts`, `scripts/lt/check.ts` → caixa de entrada (W12) | rede da nuvem: ponte pronta e testada com servidor falso; o servidor real (local ou api.languagetool.org, 403 na nuvem) precisa rodar no Mac (P3). D-53 |
-| [ ] | I-117 | Fontes de conteúdo: Tatoeba (frases, traduções, áudio), Kaikki/Wiktextract, Common Voice, OPUS | ER | parcial | W10: só UD, wordfreq (que inclui legendas do OPUS) e UniMorph entraram nos pacotes | rede da nuvem, cadastro/paywall: tatoeba.org, kaikki.org e opus.nlpl.eu bloqueados na nuvem; Common Voice pede cadastro. Reforça I-61 |
-| [ ] | I-118 | Importador do Tatoeba que valida idioma, tamanho da frase e tradução/áudio antes de gerar exercício | ER | ausente | — | rede da nuvem: depende de I-117; licença do áudio é por gravação (matriz do W10) |
+| [x] | I-116 | LanguageTool para feedback gramatical na produção escrita | ER | implementado | W16 `lib/agents/languagetool.ts`, `scripts/lt/check.ts` → caixa de entrada (W12) | rodado no Mac com o servidor local (Docker, LT 6.8): pega caso, artigo, vírgula e ortografia; não pega ordem V2/verbo no fim nem concordância sem sugestão (`docs/experiments/languagetool-ponte.md`). D-53 |
+| [ ] | I-117 | Fontes de conteúdo: Tatoeba (frases, traduções, áudio), Kaikki/Wiktextract, Common Voice, OPUS | ER | parcial | W10 fatia 2: Tatoeba (frases + tradução) e Kaikki (gênero, plural, IPA) nos pacotes | áudio do Tatoeba e Common Voice ficam para o W11 (Common Voice pede a conta do Caio); OPUS sem resposta também do Mac |
+| [x] | I-118 | Importador do Tatoeba que valida idioma, tamanho da frase e tradução/áudio antes de gerar exercício | ER | implementado | `scripts/data/extras.py` (`pick_tatoeba`) + `realCardFront` | valida idioma pelo export por idioma, 3–10 palavras, vocabulário dentro do pacote, tradução PT/EN; áudio fica para o W11 |
 | [x] | I-119 | Motor próprio de gamificação com XP, níveis, sequência diária, missões e conquistas | ER | implementado | W08: XP por maestria, semana 0–7, chefe, territórios, galáxia; missões no W06 | W08 fatia 4: 18 conquistas por maestria (`game/trophies.ts`) e missões do dia (`game/quests.ts`), D-62. Sequência diária trocada por sessões na semana (I-101); conquistas por volume ficam fora (D-35) |
 | [x] | I-120 | Ranking opcional e por temporadas | ER | rejeitado | — | decisão de design: I-101 e D-35: sem ranking global; um usuário só |
 | [x] | I-121 | Modelo Course → Unit → Lesson → Exercise → Attempt, com UserProgress, ReviewCard, XpEvent, Quest, Achievement, Streak | ER | rejeitado | o equivalente é o log único de eventos (D-04): Attempt ≈ `LearningEvent`, XpEvent derivado em `game/economy.ts` | decisão de design: o app não é organizado por lições: o caminho é i+1 sobre textos reais, cards FSRS e missões |
@@ -175,21 +175,21 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 | [x] | Etude, Anki IO, AnKing, Nutation, MemoCard | MT | código/doc | W02, W05, W07 |  |
 | [x] | Exam Turtle, HSK Nest, Lexidesk, llm-tutor | MT | não encontrados | substitutos estudados | não encontrado |
 | [ ] | CardOverflow | MT | clone pediu autenticação | — | rede da nuvem |
-| [ ] | Tatoeba | GP, ER | não baixado | — | rede da nuvem |
-| [ ] | Kaikki / Wiktextract | GP, ER | código do extrator lido; dados não baixados | — | rede da nuvem |
+| [x] | Tatoeba | GP, ER | baixado no Mac (export per_language) | W10 fatia 2: `tx` nos pacotes | |
+| [x] | Kaikki / Wiktextract | GP, ER | baixado no Mac (de, es, fr, it, nl, sv, da, pl, ru) | W10 fatia 2: `g`, `pl`, `ipa` | |
 | [x] | Universal Dependencies, UniMorph, wordfreq | GP | dados baixados | W10 pacotes dos 25 idiomas | licença |
-| [ ] | UniversalCEFR | GP | diretório lido; dados no Hugging Face | W13 (3 das 26 bases, via GitHub) | rede da nuvem |
-| [ ] | OPUS | GP, ER | não consultado | só indireto, pelo wordfreq | rede da nuvem |
-| [ ] | Leipzig Corpora | GP | não consultado | — | rede da nuvem |
+| [x] | UniversalCEFR | GP | merlin_de e elg_cefr_de baixados do Hugging Face no Mac | W13 ciclo 4 | |
+| [ ] | OPUS | GP, ER | não consultado | só indireto, pelo wordfreq | opus.nlpl.eu e object.pouta.csc.fi sem resposta também do Mac (2026-12-03) |
+| [ ] | Leipzig Corpora | GP | arquivos abrem do Mac (deu_news_2023_10K: 200) | — | alcançável; sem uso definido ainda (GP §6.7) |
 | [ ] | Common Voice | GP, ER | página de datasets | — | cadastro/paywall |
-| [ ] | FLEURS | GP | paper | — | rede da nuvem |
-| [ ] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | índice lido | — | não feito (sem bloqueio) |
+| [ ] | FLEURS | GP | Hugging Face abre do Mac | — | alcançável; áudio é decisão do W11 |
+| [ ] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | índice lido | — | não feito (sem bloqueio) · KELLY baixado no Mac e em uso (`lv` em en, it, ru, ar, zh, sv) |
 | [x] | LibreLingo, Moodle Level Up XP, VocabSieve, LanguageTool | ER | código (W16) | FINDINGS, seção W16; I-109, I-114 a I-116 |  |
 | [x] | Mnemosyne, h5p-standalone | ER | não estudados no código | I-113, I-111 (ambos resolvidos sem eles) | rejeitado: baixa aplicabilidade (spec W17) |
 
 ## 4. O que só você destrava
 
-- **Rede da nuvem:** Tatoeba, Kaikki, OPUS, Leipzig, FLEURS, o resto do UniversalCEFR (Hugging Face) e o clone do CardOverflow. Caminho: rodar `scripts/data/build_pack.py` e `scripts/cefr/` no seu computador via Remote Control, ou liberar esses hosts na política de rede do ambiente. Prompt pronto: P3 em `/mnt/project-files/auditoria/prompts-correcao.md`.
+- **Rede da nuvem:** destravado no Mac do Caio em 2026-12-03 (P3): Tatoeba, Kaikki, UniversalCEFR e LanguageTool. Ainda fora: OPUS (sem resposta também do Mac) e o clone do CardOverflow. Leipzig e FLEURS abrem do Mac, mas não têm uso definido. Comandos em `docs/specs/W10-dados-linguisticos.md`, "Fatia 2".
 - **Cadastro:** Common Voice (baixar com a sua conta).
 - **Uso real:** I-09, I-16, I-88, I-108 e tudo marcado "não testado ao vivo" só se provam com você usando o app (prompt P1).
 

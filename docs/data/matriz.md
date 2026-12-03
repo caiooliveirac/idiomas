@@ -63,5 +63,24 @@ Notas da tabela:
 ## 3. Decisão de uso
 
 - **Em uso (pacote `lang/<código>.json`, D-38):** frequência (wordfreq/TNC/FrequencyWords), UD (lemas, POS, frases), UniMorph (formas → lema). Atribuição na tela do medidor.
-- **Próximas fatias, nesta ordem de valor:** Kaikki (IPA, gênero, plural para o W03), Tatoeba (frases com tradução para o W05, áudio quando a licença permitir), KELLY/CEFR-J (faixa → CEFR para o W13).
+- **Fatia 2 feita (P3):** Kaikki (IPA, gênero, plural) e Tatoeba (frases com tradução); ver seção 4. **Próximas:** áudio do Tatoeba quando a licença permitir, KELLY/CEFR-J (faixa → CEFR para o W13).
 - **Pesquisa, sem download:** OPUS, Leipzig, OMW, Common Voice, FLEURS, UniversalCEFR (este último vai para o W13).
+
+## 4. Fatia 2 (P3, 2026-12-03): medido no Mac do Caio
+
+A rede da nuvem bloqueava os hosts marcados *a conferir*. No Mac do Caio:
+
+| Base | Host | Resultado | Uso agora |
+|---|---|---|---|
+| Tatoeba | downloads.tatoeba.org | 200; export `per_language/<iso3>/` (frases detalhadas + links para por/eng) | `tx` nos pacotes (até 2.000 frases por idioma com tradução PT ou EN, id e autor) |
+| Kaikki / Wiktextract | kaikki.org | 200; `kaikki.org-dictionary-<Idioma>.jsonl.gz` de 12 a 103 MB | `g`, `pl`, `ipa` em de, es, fr, it, nl, sv, da, pl, ru |
+| UniversalCEFR | huggingface.co | 200, sem gate; `merlin_de` (CC BY-SA 4.0, 1.033 textos) e `elg_cefr_de` (CC BY-NC-SA 4.0, 509) | W13: reajuste do alemão (cefr-validacao, ciclo 4) |
+| Leipzig | downloads.wortschatz-leipzig.de | 200 nos arquivos (ex.: `deu_news_2023_10K.tar.gz`, 2,3 MB); índice 403 | nenhum ainda (sem uso definido, GP §6.7) |
+| FLEURS | huggingface.co/datasets/google/fleurs | alcançável | W11 decide (áudio) |
+| OPUS | opus.nlpl.eu, object.pouta.csc.fi | **sem resposta também do Mac** | continua só indireto, pelo wordfreq |
+| Common Voice | commonvoice.mozilla.org | exige conta | pendente: o Caio cria a conta e baixa; W11 decide |
+
+zh e ja usam segmentação por maior casamento contra as formas do pacote; th ficou sem frase (as do Tatoeba saem do vocabulário do pacote) e ko com poucas (85: as formas do pacote são palavras flexionadas, raras de casar).
+| KELLY | ssharoff.github.io/kelly · Språkbanken | 200; XLS com nível CEFR por palavra para en, it, ru, ar, zh (CC BY-NC-SA 2.0) e sv (CC BY 4.0); o norueguês só tem frequência | `lv` (nível A1–C2 por lema) nesses 6 idiomas |
+Kaikki ficou nos idiomas em que gênero e plural mudam o que se decora; o IPA vem junto. Os outros podem entrar com a mesma linha em `sources.py` (`_KAIKKI`).
+

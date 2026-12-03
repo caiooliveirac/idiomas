@@ -6,6 +6,10 @@ Clones esperados na pasta (git clone --depth 1):
   rstodden/DEPlain        alemão, documentos A1/A2 (Leichte/Einfache Sprache) x B2/C2 (originais)
   evanclan/OpenJLPT       japonês, frases-exemplo de 526 pontos gramaticais N5..N1 (CC BY-SA 4.0)
   tareknaous/readme       ReadMe++: frases rotuladas 1..6 (A1..C2) em ar, en, fr, ru, hi (CC BY-SA-NC 4.0)
+Opcional (P3, baixados do Hugging Face para <pasta>/UniversalCEFR/):
+  merlin-de.json          UniversalCEFR/merlin_de: 1.033 textos de aprendizes A1..C2 (CC BY-SA 4.0)
+  elg-cefr-de.json        UniversalCEFR/elg_cefr_de: 509 textos de leitura de referência A1..C2 (CC BY-NC-SA 4.0)
+DEplain-web-doc/auto (documentos alinhados automaticamente) entra junto do manual.
 Os dados não entram no repositório; só o resultado da validação (docs/experiments/cefr-validacao.md).
 """
 import csv, json, sys, os, random
@@ -26,6 +30,26 @@ for r in csv.DictReader(open(p, encoding='utf-8')):
         t = words_head(r[k].strip())
         if lv in LV and t and t not in seen:
             seen.add(t); rows.append({'lang': 'de', 'level': LV[lv], 'text': t, 'src': 'DEplain-web/' + r['domain'], 'license': r['license']})
+
+# de: DEplain-web automático (mais documentos, mesmos rótulos de nível); dedup pelo texto
+p = os.path.join(root, 'DEPlain/B__Document-level_Corpus/DEplain-web-doc/auto/open/plain-text/all.csv')
+if os.path.exists(p):
+    for r in csv.DictReader(open(p, encoding='utf-8')):
+        for k, lv in (('original', r.get('complex_level', '')), ('simplification', r.get('simple_level', ''))):
+            t = words_head((r.get(k) or '').strip())
+            if lv in LV and t and t not in seen:
+                seen.add(t); rows.append({'lang': 'de', 'level': LV[lv], 'text': t, 'src': 'DEplain-web-auto/' + r.get('domain', ''), 'license': r.get('license', '')})
+
+# de: UniversalCEFR (MERLIN = escrita de aprendizes; ELG = textos de leitura de referência)
+for f, tag in (('merlin-de.json', 'MERLIN'), ('elg-cefr-de.json', 'ELG')):
+    p = os.path.join(root, 'UniversalCEFR', f)
+    if not os.path.exists(p):
+        continue
+    for r in json.load(open(p, encoding='utf-8')):
+        t = words_head(' '.join((r.get('text') or '').split()))
+        lv = (r.get('cefr_level') or '').lower()
+        if lv in LV and len(t.split()) >= 20 and t not in seen:
+            seen.add(t); rows.append({'lang': 'de', 'level': LV[lv], 'text': t, 'src': tag, 'license': r.get('license', '')})
 
 # ja: OpenJLPT, exemplos de gramática agrupados por ponto gramatical
 for n, lv in (('n5', 1), ('n4', 2), ('n3', 3), ('n2', 4), ('n1', 5)):

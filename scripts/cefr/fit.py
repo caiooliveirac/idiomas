@@ -3,7 +3,8 @@ Uso: python3 scripts/cefr/fit.py features.jsonl > src/lib/cefr/calib.ts (o relat
 import json, sys, math
 import numpy as np
 rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
-FEATS = {'base': ['lmsl', 'mwl', 'longR', 'mattr', 'lcommas'], 'ja': ['lmsl', 'mwl', 'longR', 'lcommas', 'kanjiR', 'kanjiLvl', 'kanjiHard']}
+# de: + 'rare' (proporção fora das 2.000 formas mais frequentes do pacote W10), P3 2026-12-03
+FEATS = {'base': ['lmsl', 'mwl', 'longR', 'mattr', 'lcommas'], 'de': ['lmsl', 'mwl', 'longR', 'mattr', 'lcommas', 'rare'], 'ja': ['lmsl', 'mwl', 'longR', 'lcommas', 'kanjiR', 'kanjiLvl', 'kanjiHard']}
 def vec(f, names):
     d = dict(f); d['lmsl'] = math.log(max(1, f['msl'])); d['lcommas'] = math.log1p(f['commas'])
     return [d.get(n, 0.0) for n in names]
@@ -19,7 +20,7 @@ def auc(y, s):
 POOL = ['ar', 'de', 'en', 'fr', 'ru']   # escritas alfabéticas; vira o modelo "emprestado" dos outros idiomas
 out, rep = {}, []
 for lang in sorted(set(r['lang'] for r in rows)) + ['_pool']:
-    names = FEATS['ja'] if lang == 'ja' else FEATS['base']
+    names = FEATS.get(lang, FEATS['base'])
     R = [r for r in rows if (r['lang'] in POOL if lang == '_pool' else r['lang'] == lang)]
     tr = [r for r in R if r['split'] == 'train']; te = [r for r in R if r['split'] == 'test']
     X = np.array([vec(r['f'], names) for r in tr]); y = np.array([r['level'] for r in tr], float)

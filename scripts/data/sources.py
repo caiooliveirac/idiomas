@@ -59,3 +59,25 @@ TNC_SRC = {'id': 'tnc', 'name': 'Thai National Corpus, frequência de palavras (
            'url': 'https://github.com/PyThaiNLP/pythainlp/blob/dev/pythainlp/corpus/tnc_freq.txt',
            'license': 'Apache-2.0 (PyThaiNLP); lista TNC distribuída pelo projeto, uso de pesquisa', 'use': 'frequência'}
 PYTHAINLP_VER = '5.4.0'
+
+# W10 fatia 2 (P3): bases que a rede da nuvem bloqueava; rodam na máquina do Caio.
+KAIKKI = 'https://kaikki.org/dictionary/{name}/kaikki.org-dictionary-{name}.jsonl.gz'
+KAIKKI_SRC = {'id': 'kaikki', 'name': 'Kaikki.org / Wiktextract (English Wiktionary)', 'url': 'https://kaikki.org/',
+              'license': 'CC BY-SA 4.0 / GFDL (Wiktionary)', 'use': ''}
+KELLY_SRC = {'id': 'kelly', 'name': 'KELLY (listas de vocabulário por nível CEFR)', 'url': 'https://ssharoff.github.io/kelly/',
+             'license': '', 'use': 'nível CEFR do lema (A1–C2)'}
+TATOEBA = 'https://downloads.tatoeba.org/exports'
+TATOEBA_SRC = {'id': 'tatoeba', 'name': 'Tatoeba', 'url': 'https://tatoeba.org/',
+               'license': 'CC BY 2.0 FR (algumas CC0); autor de cada frase em tatoeba.org/sentences/show/<id>',
+               'use': 'frases reais com tradução PT (ou EN), uma por lema'}
+# Código ISO 639-3 do Tatoeba e nome do idioma no Kaikki (só onde gênero/plural/IPA do dicionário ajudam).
+_T3 = {'de': 'deu', 'en': 'eng', 'es': 'spa', 'fr': 'fra', 'it': 'ita', 'zh': 'cmn', 'ja': 'jpn', 'ko': 'kor', 'ar': 'ara',
+       'ru': 'rus', 'nl': 'nld', 'sv': 'swe', 'no': 'nob', 'da': 'dan', 'fi': 'fin', 'sr': 'srp', 'hu': 'hun', 'cs': 'ces',
+       'pl': 'pol', 'tr': 'tur', 'el': 'ell', 'he': 'heb', 'id': 'ind', 'vi': 'vie', 'th': 'tha'}
+_KAIKKI = {'de': 'German', 'es': 'Spanish', 'fr': 'French', 'it': 'Italian', 'nl': 'Dutch', 'sv': 'Swedish', 'da': 'Danish',
+           'pl': 'Polish', 'ru': 'Russian'}
+for _c, _cfg in LANGS.items():
+    if _c in _T3:
+        _cfg['t3'] = _T3[_c]
+    if _c in _KAIKKI:
+        _cfg['kaikki'] = _KAIKKI[_c]

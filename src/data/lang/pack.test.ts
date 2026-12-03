@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bandOf, credit, examplesOf, indexPack, lemmaOf, loadPack, forgetPacks, normKey, rankOf, validPack, type Pack } from './pack'
+import { bandOf, credit, examplesOf, indexPack, infoLine, realCardFront, realOf, wordInfo, lemmaOf, loadPack, forgetPacks, normKey, rankOf, validPack, type Pack } from './pack'
 import { ALPHABETIC, bandWords, packVocabTest, pseudowords, rankedLemmas, rng, testItems } from './vocabtest'
 
 const mini: Pack = {
@@ -68,6 +68,36 @@ const raw = (c: string) => RAW[`./packs/${c}.json`]
 const real = (c: string) => (raw(c) ? indexPack(JSON.parse(raw(c))) : null)
 const SCRIPT: Record<string, string> = { de: 'latin', ja: 'kana', ar: 'arabic' }
 
+describe('pack: Kaikki e Tatoeba (W10 fatia 2)', () => {
+  const ix = indexPack({ ...mini, g: '--n--', pl: ['', '', 'Häuser'], ipa: ['', '', 'haʊ̯s'],
+    tx: [[2, 'Das Haus ist groß.', 'A casa é grande.', 'pt', 42, 'ana']] })
+  it('dá gênero, artigo, plural e IPA pelo lema de qualquer forma', () => {
+    const i = wordInfo(ix, 'häuser')!
+    expect(i).toMatchObject({ lemma: 'Haus', g: 'n', art: 'das', plural: 'Häuser', ipa: 'haʊ̯s' })
+    expect(infoLine(i, 'de')).toBe('das Haus · Pl. die Häuser · /haʊ̯s/')
+    expect(wordInfo(ix, 'geht')).toBeNull()
+  })
+  it('nível CEFR do KELLY quando houver', () => {
+    const j = indexPack({ ...mini, lv: '1-2--' })
+    expect(wordInfo(j, 'haus')).toMatchObject({ cefr: 'A2' })
+    expect(infoLine(wordInfo(j, 'der')!, 'de')).toBe('A1 (KELLY)')
+    expect(wordInfo(j, 'geht')).toBeNull()
+  })
+  it('decodifica plural relativo e igual ao singular', () => {
+    const j = indexPack({ ...mini, g: '--nm-', pl: ['', '', '+e', '='] })
+    expect(wordInfo(j, 'haus')!.plural).toBe('Hause')
+    expect(wordInfo(j, 'gehen')!.plural).toBe('gehen')
+  })
+  it('frente de card com a frase real e a forma marcada', () => {
+    expect(realCardFront(ix, 'Haus')).toMatchObject({ front: 'Das **Haus** ist groß.', tr: 'A casa é grande.', ctx: { src: 'Tatoeba #42, ana', author: 'ana', lic: 'CC BY 2.0 FR' } })
+    expect(realCardFront(ix, 'gehen')).toBeNull()
+  })
+  it('frase real com tradução e link de atribuição', () => {
+    expect(realOf(ix, 'Haus')[0]).toEqual({ text: 'Das Haus ist groß.', tr: 'A casa é grande.', trLang: 'pt', id: 42, author: 'ana', url: 'https://tatoeba.org/sentences/show/42' })
+    expect(realOf(indexPack(mini), 'Haus')).toEqual([])
+  })
+})
+
 describe.each(['de', 'ja', 'ar'])('pacote real %s', code => {
   const ix = real(code)
   it.skipIf(!ix)('tem formato válido e tamanho dentro do orçamento (D-11: ≤ 1 MB)', () => {
@@ -75,6 +105,13 @@ describe.each(['de', 'ja', 'ar'])('pacote real %s', code => {
     const bytes = new TextEncoder().encode(raw(code)).byteLength
     expect(bytes).toBeLessThan(1024 * 1024)
     expect(ix!.p.sources.every(s => s.license && s.url)).toBe(true)
+  })
+  it.skipIf(!ix || code !== 'de')('de traz gênero, plural, IPA e frases reais com tradução', () => {
+    expect(wordInfo(ix!, 'Frauen')).toMatchObject({ lemma: 'Frau', art: 'die', plural: 'Frauen' })
+    expect(wordInfo(ix!, 'Mann')).toMatchObject({ art: 'der', plural: 'Männer' })
+    expect(ix!.tx.size).toBeGreaterThan(1000)
+    expect([...ix!.tx.values()].flat().filter(r => r.trLang === 'pt').length).toBeGreaterThan(500)
+    expect(ix!.p.sources.map(s => s.id)).toEqual(expect.arrayContaining(['kaikki', 'tatoeba']))
   })
   it.skipIf(!ix)('monta 5 faixas de 12 lemas distintos e reais', () => {
     const t = packVocabTest(ix!, SCRIPT[code], 7)
