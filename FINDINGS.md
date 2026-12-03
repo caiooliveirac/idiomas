@@ -483,7 +483,7 @@ Estudadas no formato e no código, não só no README (D-07). Detalhe por idioma
 
 ## Contribuição do Amazon Ergo (ER), incorporada em 2026-12-03
 
-Recebida depois das W01–W13. Situação, bloqueio e onde cada uma foi útil: [docs/INSIGHTS-CHECKLIST.md](docs/INSIGHTS-CHECKLIST.md), seção 2. Nada foi implementado nesta incorporação.
+Recebida depois das W01–W13. Situação, bloqueio e onde cada uma foi útil: [docs/INSIGHTS-CHECKLIST.md](docs/INSIGHTS-CHECKLIST.md), seção 2. Nada foi implementado nesta incorporação; o W16 estudou LibreLingo, VocabSieve, Level Up XP e LanguageTool no código (seção W16 abaixo).
 
 | ID | Ideia | Destino |
 |---|---|---|
@@ -505,12 +505,24 @@ Recebida depois das W01–W13. Situação, bloqueio e onde cada uma foi útil: [
 
 | Base (ER) | URL | Uso previsto |
 |---|---|---|
-| LibreLingo | https://github.com/LibreLingo/LibreLingo | Inspiração arquitetural (não estudado) |
+| LibreLingo | https://github.com/LibreLingo/LibreLingo | Inspiração (estudado no código no W16) |
 | duolingo-clone | https://github.com/adrianhajdin/duolingo-clone | Rejeição |
 | H5P / h5p-standalone | https://github.com/h5p/h5p-standalone | Rejeição (peso e formato) |
 | Lute v2 / LWT | https://github.com/jzohrab/lute · https://github.com/HugoFara/lwt | Já estudados no W03 (Lute v3) |
 | Mnemosyne | https://github.com/mnemosyne-proj/mnemosyne | Referência, sem uso |
-| Moodle Level Up XP | https://github.com/FMCorz/moodle-block_xp | Prospecção |
-| VocabSieve | https://github.com/FreeLanguageTools/vocabsieve | Prospecção |
-| LanguageTool | https://github.com/languagetool-org/languagetool | Pesquisa (fora do app) |
+| Moodle Level Up XP | https://github.com/FMCorz/moodle-block_xp | Rejeição após estudo no código (W16) |
+| VocabSieve | https://github.com/FreeLanguageTools/vocabsieve | Inspiração (estudado no código no W16) |
+| LanguageTool | https://github.com/languagetool-org/languagetool | Adaptação fora do app (W16, D-53) |
 | OPUS | https://opus.nlpl.eu/ | Dados (host bloqueado na nuvem) |
+
+## W16 · repositórios do Ergo e do LangTrainer estudados no código (2026-12-03)
+
+Clonados e lidos nesta sessão (commit da `main` de cada um em 2026-12-03). Classificação como nas outras seções.
+
+| Base | Licença | O que foi lido | Classificação | O que aproveitamos |
+|---|---|---|---|---|
+| LangTrainer `flygame/*`, `dialog/*` (https://github.com/raydac/langtrainer) | Apache-2.0 | `FlyGameModule` (relógio de 50 ms, voo de 20 s, `onMissedDeadline` mostra a resposta 5 s e reinicia a mesma palavra, tiro errado registra falha sem parar o voo), `DialogModule`, `DialogPhraseInputSupport` (`allowedTypoCount`: 0 até 4 letras, depois len/10 com teto 4), `InputEquivalenceSupport` (mapa de teclado e zona de dica pela próxima letra) | Adaptação | Voo e Diálogo da aba Jogos (I-31, D-51). A equivalência de teclado (digitar `a` para `ä`) já existia no `normalize` tolerante do W05 |
+| LibreLingo (https://github.com/LibreLingo/LibreLingo) | AGPL-3.0 | `librelingo_yaml_loader` (curso → módulo → skill em YAML: `New words`, `Phrases`, `Alternative versions`, `Also accepted`, `Mini-dictionary`), `librelingo_json_export/challenge_types.py` (cada palavra/frase gera vários desafios por função; id opaco por item+tipo; `chips` com distratores escolhidos pela menor distância de edição às peças certas, `max(n−1, 2)` distratores), `utils.calculate_number_of_levels` (1 + palavras/7 + frases/5) | Inspiração (AGPL: nada copiado) | (1) "versões alternativas" de uma fala → `alts` no diálogo; (2) distratores por distância de edição nos Blocos: proposta registrada, não feita (mexe na UI dos Blocos); (3) a separação conteúdo × plataforma já é o padrão do app (missões, cenas, pacotes), confirma I-109 sem trabalho novo. Rejeitado: o modelo de níveis por lição (I-121) |
+| VocabSieve (https://github.com/FreeLanguageTools/vocabsieve) | GPL-3.0 | `analyzer/BookAnalyzer.py` (classifica frases por número de palavras-alvo desconhecidas: 0T, 1T, 2T, ≥3T, em janelas de 80 frases, e simula quanto se aprende minerando as 1T), `tools.compute_word_score` e `getWordActionWeights` (palavra "conhecida" por pontos: visto 8, consultado 15, Anki maduro no contexto 30 / como alvo 70, jovem 20/40; limiar 100, e 25 para cognatos), importadores de destaques do Kindle e KOReader | Inspiração (GPL: nada copiado) | (1) a seleção do W04 (`mining/select.ts`) já prefere frases 1T (i+1); o histograma 0T/1T/2T/≥3T por texto é uma melhoria barata para o Estúdio e o Ler: proposta, não feita; (2) limiar menor para cognatos: relevante para o Caio (português, alemão e inglês) e para o EncounterLog (I-88): proposta registrada; (3) importar destaques do Kindle/KOReader: fora do Artifact (arquivo local), registrado |
+| Moodle Level Up XP (https://github.com/FMCorz/moodle-block_xp) | GPL-3.0 | `algo_levels_info` (níveis por fórmula: base 120, coeficiente 1,3, métodos flat/linear/relativo), `course_world_collection_strategy::can_capture_event` (anti-trapaça: no máximo 10 ações em 60 s e a mesma ação ignorada por 180 s), `default_course_world_config` (ranking, vizinhos no ranking) | Rejeição, com checagem | O W08 já é mais estrito que o anti-trapaça do Level Up (a mesma chave (tipo, item) paga uma vez por dia, `xpLedger`). Níveis por soma de pontos e ranking premiam volume (D-03, D-35): rejeitados. Nada a portar (I-114) |
+| LanguageTool (https://github.com/languagetool-org/languagetool) | LGPL-2.1 | `languagetool-core` (`Categories`: GRAMMAR, TYPOS, CASING, COMPOUNDING, CONFUSED_WORDS, PUNCTUATION, STYLE, TYPOGRAPHY…), módulo `de` (`AgreementRule` = `DE_AGREEMENT` em GRAMMAR, `CaseRule` = `DE_CASE` em CASING, ou seja, maiúscula e não caso gramatical; `grammar.xml` com ~1.080 regras; dicionários Morfologik binários), lista de módulos (31 idiomas; 14 batem com os do app) | Adaptação fora do app | Ponte em lote → caixa de entrada (I-116, D-53). Rodar na página: rejeitado (Java + dicionários, sem rede). O servidor público respondeu 403 pelo proxy da nuvem |

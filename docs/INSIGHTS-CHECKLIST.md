@@ -36,11 +36,11 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-13 | Learning Director determinístico e explicável ("por que esta atividade agora") | GP | implementado | W09 `director.ts`, Hoje | director.ts no Hoje, porquê por linha |
 | [x] | I-14 | Knowledge graph / pré-requisitos sem banco de grafos | GP | implementado | W09 `mastery/prereq.ts` | prereq.ts, acíclico nos 25 idiomas |
 | [x] | I-15 | Métrica principal = competência adquirida por minuto; XP e sequência são secundários | GP | implementado | W13 Laboratório | painel no Laboratório |
-| [ ] | I-16 | Experimentos N-of-1 (modalidades comparadas, recuperação a 1/7/30 dias) | GP | parcial | W13 `lib/experiments.ts` | depende de uso real: protocolo e tela prontos; nenhum rodando |
+| [x] | I-16 | Experimentos N-of-1 (modalidades comparadas, recuperação a 1/7/30 dias) | GP | implementado | W13 `lib/experiments.ts`; W16 `labInvite` no Hoje e lembretes `.ics` | W16 (D-52): o E01 se oferece sozinho no Hoje, cria os itens e abre o estudo; testes de 1/7/30 dias no calendário do aparelho. Primeiro resultado real ainda depende de uso; não testado ao vivo |
 | [x] | I-20 | Léxico com estados 0 novo, 1–3 aprendendo, 4 conhecido, 5 ignorado, cores no texto | GM (LUTE/LingKuma) | implementado | W03 `lib/lexicon` | migração sem perda testada em de, ja, ar |
 | [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico | rede da nuvem: sem IPA (Kaikki bloqueado) |
 | [x] | I-22 | Sentence Explosion: JSON {tradução contextual, quebra gramatical, nuance nativa, prompt de imagem} | GM | implementado | W03 `lexicon/explode.ts` | com cache por frase |
-| [ ] | I-23 | Mineração estilo asbplayer: frase + áudio + imagem + contexto + timestamp + fonte | GP, GM | parcial | W04 Estúdio, `mining/clip.ts` | não feito (sem bloqueio): contexto, tempo, fonte e clipe de áudio; sem imagem |
+| [x] | I-23 | Mineração estilo asbplayer: frase + áudio + imagem + contexto + timestamp + fonte | GP, GM | implementado | W04 Estúdio, `mining/clip.ts`; W16 `mining/frame.ts` | W16: quadro do vídeo local no meio da fala, por SHA-256 (D-36); só com vídeo local; não testado ao vivo |
 | [x] | I-24 | GameSentenceMiner (OCR, jogos, automação) | GP | rejeitado | W04 (pesquisa; OCR fora do Artifact) | limite do Artifact: OCR fora do Artifact (D-01), registrado como pesquisa |
 | [x] | I-25 | Pipelines Whisper + spaCy + FFmpeg | GM | rejeitado | REJ no Artifact (D-01); W04 usa legendas/ditado do navegador | limite do Artifact: D-10 |
 | [x] | I-26 | Pré-ensino antes de consumir, estimar cobertura antes | GP | implementado | W04 Estúdio | W04 antes do play |
@@ -48,7 +48,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [ ] | I-28 | Leitor sobre web/EPUB/PDF/YouTube | GM (LingKuma) | parcial | W04 `mining/epub.ts` | decisão de design: EPUB sim; PDF só colando (D-17) |
 | [x] | I-29 | TTS Edge | GM | rejeitado | REJ (D-01: usamos `tts` do Artifact e voz do sistema) | decisão de design: D-10 |
 | [x] | I-30 | Mesmo item em vários modos: flashcard, cloze, ditado, shadowing, reconstrução, digitar, múltipla escolha | GM (Loopky, Klappa), GP | implementado | W05 `lib/formats` | 9 tipos em pastas, rotação por evidência |
-| [ ] | I-31 | Minijogos LangTrainer: bricks, matching, crosswords, fly game, diálogo tolerante a erro | GK | parcial | W05 aba Jogos | não feito (sem bloqueio): blocos, pares, cruzadas, rajada; sem fly game e diálogo tolerante |
+| [x] | I-31 | Minijogos LangTrainer: bricks, matching, crosswords, fly game, diálogo tolerante a erro | GK | implementado | W05 aba Jogos; W16 `formats/fly.ts`, `formats/dialogue.ts` | W16 (D-51): Voo e Diálogo portados do código do LangTrainer; não testado ao vivo com o Claude |
 | [x] | I-32 | Shadowing com pontuação; Listen/Speak/Type | GM | implementado | W11 Treinar | W11 |
 | [x] | I-33 | Não usar confiança de ASR como nota de pronúncia | GP | implementado | W11 (D-12) | D-12 |
 | [x] | I-34 | Conversa oral aberta, preferencialmente por voz | GP | implementado | W06 + W11 | modo voz nas missões; não testado ao vivo; não testado ao vivo |
@@ -57,7 +57,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-42 | Personagens persistentes com memória narrativa separada da pedagógica | GP (COSYworld) | implementado | W06 personagens | memória narrativa separada; não testado ao vivo |
 | [x] | I-43 | Diretor pedagógico insere construções-alvo sem repetição artificial | GP | implementado | W06 prompt de turno | pedido no prompt de turno; não testado ao vivo |
 | [x] | I-44 | Avaliador pós-sessão: erros gramaticais/pragmáticos → cards em 1 clique | GM | implementado | W06 debriefing | debriefing com nota em código; não testado ao vivo |
-| [ ] | I-45 | Famílias de jogo: detetive, escape room, mercado com orçamento, negociação, entrevista | GP | parcial | W06 | não feito (sem bloqueio): detetive e pitch; faltam escape room, mercado, entrevista |
+| [x] | I-45 | Famílias de jogo: detetive, escape room, mercado com orçamento, negociação, entrevista | GP | implementado | W06; W16 `data/missions/{escape,mercado,negociacao,entrevista}.ts` | W16 (D-50): 10 missões; as 4 novas testadas em de, ja e ar com retomada; não testado ao vivo |
 | [x] | I-46 | Cena visual reutilizada nos 25 idiomas (objetos, ações, regiões, relações espaciais) | GP | implementado | W07 `data/scenes` | 5 cenas embutidas em de, ja, ar; outras via Claude; não testado ao vivo |
 | [x] | I-47 | Image occlusion (hide one / hide all, coordenadas 0–1, grupos) | GK, GM | implementado | W07 `visual/OcclEditor.tsx` | editor com testes de geometria; não testado ao vivo |
 | [x] | I-48 | Imagens mnemônicas geradas | GK, GM | implementado | W07 palavra-chave | SVG e palavra-chave (D-05); não testado ao vivo |
@@ -115,14 +115,14 @@ O Ergo disse que não navegou nesta sessão e não viu o repositório: a lista �
 
 | ✓ | ID | Insight | Fonte | Situação | Onde foi útil | Bloqueio / motivo |
 |---|---|---|---|---|---|---|
-| [ ] | I-109 | Estudar o LibreLingo pela separação entre conteúdo (cursos, lições) e plataforma | ER | parcial | missões (`data/missions`), cenas (`data/scenes`) e pacotes (`lang/*.json`) já são dados separados do código | não feito (sem bloqueio): o repositório não foi estudado no código; aplicabilidade média (modelo de curso por lições não combina com i+1 e leitura real) |
+| [x] | I-109 | Estudar o LibreLingo pela separação entre conteúdo (cursos, lições) e plataforma | ER | implementado | W16: estudado no código (YAML de curso, desafios gerados por item, alternativas); `alts` no Diálogo | AGPL: só ideia. Distratores por distância de edição nos Blocos ficaram como proposta em FINDINGS |
 | [x] | I-110 | Usar o duolingo-clone como referência de XP, corações e progresso | ER | rejeitado | W08 fez gamificação própria | decisão de design: D-10 e D-35: corações punem erro e XP por volume é proibido; o repo também não declara licença clara para copiar |
 | [x] | I-111 | H5P + h5p-standalone no MVP (Flashcards, Dialog Cards, Memory Game, Question Set) | ER | rejeitado | W05 já cobre os mesmos tipos (flip, pares, escolha, sequência de perguntas); W06 estudou o H5P Branching Scenario | limite do Artifact, decisão de design: h5p-standalone carrega pacotes .h5p, bibliotecas e jQuery em vários arquivos, fora do HTML único (D-01); e as notas ficariam fora do FSRS e do log (D-18, formatos). Aplicabilidade baixa |
 | [x] | I-112 | Lute e LWT para leitura, consulta de palavras e vocabulário | ER | implementado | W03 estudou LUTE v3 e LWT no código: estados 0–5, lema, cores no texto |  |
 | [x] | I-113 | Anki e Mnemosyne como referência; usar uma biblioteca FSRS (ts-fsrs, py-fsrs) em vez de incorporar o app | ER | implementado | W02: porte do ts-fsrs com paridade testada; Mnemosyne não estudado (sem ganho sobre o FSRS) |  |
-| [ ] | I-114 | Moodle Level Up XP como modelo de regras de pontos e níveis | ER | ausente | — | não feito (sem bloqueio): não estudado; aplicabilidade baixa: o W08 já tem regras em código por evidência, e níveis por pontos tendem a premiar volume (D-03) |
-| [ ] | I-115 | VocabSieve para criar cards a partir do conteúdo que o aluno encontra | ER | parcial | Ler (marcar palavras), Estúdio (mineração rica, W04) e Raio-X já criam cards do conteúdo | não feito (sem bloqueio): o repositório não foi estudado; aplicabilidade média (dicionários e consulta em lote) |
-| [ ] | I-116 | LanguageTool para feedback gramatical na produção escrita | ER | ausente | hoje o feedback vem do recast do Claude (`Recast.tsx`, categorias de erro) | limite do Artifact: servidor Java ou API HTTP; a página não tem rede (D-01). Possível pela opção B: uma sessão fora do app checa as produções em lote e grava os erros pela caixa de entrada (W12). Aplicabilidade média, sobretudo para de, fr, es, pt, nl, pl, ru |
+| [x] | I-114 | Moodle Level Up XP como modelo de regras de pontos e níveis | ER | rejeitado | W16: estudado no código (níveis por fórmula, anti-trapaça 10 ações/60 s e 180 s por ação repetida) | decisão de design: o W08 já é mais estrito (uma paga por (tipo, item) por dia); níveis por pontos premiam volume (D-03, D-35) |
+| [x] | I-115 | VocabSieve para criar cards a partir do conteúdo que o aluno encontra | ER | implementado | Ler, Estúdio (W04) e Raio-X já criam cards do conteúdo; W16 estudou o código | W16: frases 1T (i+1) já são o critério do W04. Propostas registradas em FINDINGS: histograma 0T/1T/2T/≥3T por texto e limiar menor para cognatos |
+| [ ] | I-116 | LanguageTool para feedback gramatical na produção escrita | ER | parcial | W16 `lib/agents/languagetool.ts`, `scripts/lt/check.ts` → caixa de entrada (W12) | rede da nuvem: ponte pronta e testada com servidor falso; o servidor real (local ou api.languagetool.org, 403 na nuvem) precisa rodar no Mac (P3). D-53 |
 | [ ] | I-117 | Fontes de conteúdo: Tatoeba (frases, traduções, áudio), Kaikki/Wiktextract, Common Voice, OPUS | ER | parcial | W10: só UD, wordfreq (que inclui legendas do OPUS) e UniMorph entraram nos pacotes | rede da nuvem, cadastro/paywall: tatoeba.org, kaikki.org e opus.nlpl.eu bloqueados na nuvem; Common Voice pede cadastro. Reforça I-61 |
 | [ ] | I-118 | Importador do Tatoeba que valida idioma, tamanho da frase e tradução/áudio antes de gerar exercício | ER | ausente | — | rede da nuvem: depende de I-117; licença do áudio é por gravação (matriz do W10) |
 | [x] | I-119 | Motor próprio de gamificação com XP, níveis, sequência diária, missões e conquistas | ER | implementado | W08: XP por maestria, semana 0–7, chefe, territórios, galáxia; missões no W06 | decisão de design: sequência diária trocada por sessões na semana (I-101); conquistas por volume ficam fora (D-35) |
@@ -184,7 +184,8 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 | [ ] | Common Voice | GP, ER | página de datasets | — | cadastro/paywall |
 | [ ] | FLEURS | GP | paper | — | rede da nuvem |
 | [ ] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | índice lido | — | não feito (sem bloqueio) |
-| [ ] | LibreLingo, Moodle Level Up XP, VocabSieve, LanguageTool, Mnemosyne, h5p-standalone | ER | não estudados no código (chegaram depois da auditoria) | ver I-109 a I-116 | não feito (sem bloqueio) |
+| [x] | LibreLingo, Moodle Level Up XP, VocabSieve, LanguageTool | ER | código (W16) | FINDINGS, seção W16; I-109, I-114 a I-116 |  |
+| [ ] | Mnemosyne, h5p-standalone | ER | não estudados no código | I-113, I-111 (ambos resolvidos sem eles) | não feito (sem bloqueio): baixa aplicabilidade |
 
 ## 4. O que só você destrava
 
