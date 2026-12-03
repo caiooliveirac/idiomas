@@ -12,7 +12,7 @@ import { glossPrompt } from '../lib/prompts'
 import { tokenize, norm, sentences, today } from '../lib/text'
 import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { parseSubs, cueAt, fmtT, hasTime, type Cue } from '../lib/subs'
-import { profile, oneT, statusOf, verdict } from '../lib/words'
+import { profile, oneT, statusOf, verdict, wordClass } from '../lib/words'
 import { useAsk, useCaps, Panel, Empty, Mic } from '../ui'
 import { score, Diff } from './Train'
 import { WordSheet, type Gloss } from './WordSheet'
@@ -297,9 +297,9 @@ function Session({ s }: { s: StudioSess }) {
             <select className="input !w-auto !min-h-9 !py-1 text-sm !bg-transparent !text-bg ml-auto" value={rate} onChange={e => setRate(+e.target.value)} aria-label="Velocidade">{[0.7, 0.85, 1, 1.15, 1.3].map(r => <option key={r} value={r} className="text-ink">{String(r).replace('.', ',')}×</option>)}</select>
           </div>
           <div className="text-sm opacity-60 num mb-1">{cur + 1}/{s.cues.length}{hasTime(c) ? ' · ' + fmtT(c.a) : ''}</div>
-          <p className={'font-read text-[clamp(20px,2.6vw,26px)] leading-snug transition-[filter] ' + (visible(cur) ? '' : 'blur-[7px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}
+          <p className={'font-read text-[clamp(20px,2.6vw,26px)] leading-snug transition-[filter] ' + (hl ? 'lxon ' : '') + (visible(cur) ? '' : 'blur-[7px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}
             onClick={() => { if (!visible(cur)) setShown(x => new Set(x).add(cur)) }}>
-            {toks[cur]?.map((t, k) => t.word ? <span key={k} tabIndex={0} onClick={e => { e.stopPropagation(); tap(t.t, cur) }} className={'w ' + (marked.has(norm(t.t)) ? 'on' : hl && statusOf(d, t.t) === 'new' ? 'nw' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
+            {toks[cur]?.map((t, k) => t.word ? <span key={k} tabIndex={0} onClick={e => { e.stopPropagation(); tap(t.t, cur) }} className={'w' + (hl ? wordClass(d, t.t) : '') + (marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
           </p>
           <div className="flex flex-wrap gap-2 mt-4">
             {!visible(cur) && <button className="btn sm y" onClick={() => setShown(x => new Set(x).add(cur))}>Mostrar (S)</button>}
@@ -317,7 +317,7 @@ function Session({ s }: { s: StudioSess }) {
           <span className="flex items-center gap-2"><span className="text-muted">Legenda</span><div className="seg" role="group" aria-label="Legenda">{([['oculta', 'Oculta'], ['depois', 'Depois da frase'], ['sempre', 'Sempre']] as const).map(([k, t]) => <button key={k} aria-pressed={subs === k} onClick={() => setSubs(k)}>{t}</button>)}</div></span>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={each} onChange={e => setEach(e.target.checked)} /> pausar a cada frase</label>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} /> repetir em loop</label>
-          <label className="flex items-center gap-1.5"><input type="checkbox" checked={hl} onChange={e => setHl(e.target.checked)} /> destacar palavras novas</label>
+          <label className="flex items-center gap-1.5"><input type="checkbox" checked={hl} onChange={e => setHl(e.target.checked)} /> cores do léxico (azul nova, sublinhado aprendendo)</label>
         </div>
 
         {/* transcrição */}
@@ -325,8 +325,8 @@ function Session({ s }: { s: StudioSess }) {
           {s.cues.map((x, i) => (
             <div key={i} data-c={i} className={'flex gap-3 py-2.5 px-1 border-b border-line last:border-0 ' + (i === cur ? 'bg-ysoft' : '')}>
               <button className="flex-none w-12 text-left text-[12px] text-muted num font-sans pt-1" dir="ltr" onClick={() => playFrom(i, true)} aria-label={`Tocar frase ${i + 1}`}>{hasTime(x) ? fmtT(x.a) : i + 1} ▸</button>
-              <p className={'m-0 flex-1 font-read text-[18px] leading-relaxed ' + (visible(i) ? '' : 'blur-[5px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} onClick={() => { if (!visible(i)) setShown(z => new Set(z).add(i)) }}>
-                {toks[i].map((t, k) => t.word ? <span key={k} onClick={e => { e.stopPropagation(); tap(t.t, i) }} className={'w ' + (marked.has(norm(t.t)) ? 'on' : hl && statusOf(d, t.t) === 'new' ? 'nw' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
+              <p className={'m-0 flex-1 font-read text-[18px] leading-relaxed ' + (hl ? 'lxon ' : '') + (visible(i) ? '' : 'blur-[5px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} onClick={() => { if (!visible(i)) setShown(z => new Set(z).add(i)) }}>
+                {toks[i].map((t, k) => t.word ? <span key={k} onClick={e => { e.stopPropagation(); tap(t.t, i) }} className={'w' + (hl ? wordClass(d, t.t) : '') + (marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
               </p>
               {s.mined.includes(i) && <span className="flex-none text-ok text-sm pt-1" title="frase minerada" dir="ltr">✓</span>}
             </div>
