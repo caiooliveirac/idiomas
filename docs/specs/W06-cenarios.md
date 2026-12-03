@@ -1,6 +1,6 @@
 # W06 · Motor de cenários, missões e personagens persistentes
 
-Dono: thread W06 · Branch: `claude/project-thread-13cyzf` · Estado: entregue (fatias 1 e 2); pendências abaixo · PRs: #17, #47 · Artifact v32 (2026-12-03)
+Dono: thread W06 · Branch: `claude/project-thread-13cyzf` · Estado: entregue (fatias 1 e 2); pendências abaixo · PRs: #17, #47, #52, #55 (correções da revisão do Codex) · Artifact v32–33 (2026-12-03)
 Fontes: ROADMAP.md §W06, FINDINGS I-34, I-40 a I-45, D-01, D-02, D-03, D-07.
 
 ## Escopo

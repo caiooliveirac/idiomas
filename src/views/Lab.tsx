@@ -11,10 +11,12 @@ import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { cefrRatePrompt, expItemsPrompt, probePrompt, productionRatePrompt, taskPrompt } from '../lib/prompts'
 import { estimateText, blend, fitFor, cefrNum, cefrName, type TextLevel } from '../lib/cefr/estimate'
 import { CALIB } from '../lib/cefr/calib'
+import { textFeatures } from '../lib/cefr/features'
 import { SKILLS, METHODS, CAN_DO, probeLevel, probeLevels, vocabToLevel, dueSkills, latest, gains, studyMinutes, type Assessment, type Skill, type Method } from '../lib/cefr/assess'
 import { weekly, weeklyMd, success7 } from '../lib/cefr/report'
 import { encounterRows, evalEncounter, type EncEval } from '../lib/cefr/encounter'
 import { readEvents } from '../lib/events'
+import { loadPack, rankOf, type PackIx } from '../data/lang/pack'
 import { norm } from '../lib/text'
 import { ARMS, createExperiment, dueTests, nextTestAt, finished, recordTest, results, reportMd, checkAnswer, rng, type Arm, type Experiment, type ExpItem } from '../lib/experiments'
 
@@ -36,6 +38,9 @@ function Measure() {
   const code = app.global.current, d = L(code), lang = byCode(code), caps = useCaps(), ask = useAsk()
   const [txt, setTxt] = useState('')
   const [llm, setLlm] = useState<any>(null)
+  const [pack, setPack] = useState<PackIx | null>(null)
+  useEffect(() => { let live = true; setPack(null); loadPack(code).then(p => { if (live) setPack(p) }); return () => { live = false } }, [code])
+  const rare = useMemo(() => pack && txt.trim() ? textFeatures(txt, code, { script: lang.script, rank: w => rankOf(pack, w) }).rare ?? null : null, [txt, pack])
   const est: TextLevel | null = useMemo(() => txt.trim() ? estimateText(txt, code, { script: lang.script }) : null, [txt, code])
   const cov = useMemo(() => txt.trim() ? profile(d, txt, code) : null, [txt, code, d.lex.size, d.cards.length])
   useEffect(() => setLlm(null), [txt])
@@ -72,6 +77,7 @@ function Measure() {
               <span>Diversidade (MATTR)</span><b>{est.f.mattr.toFixed(2)}</b>
               {est.f.kanjiR != null && <><span>Kanji</span><b>{pct(est.f.kanjiR)}</b></>}{est.f.kanjiHard != null && <><span>Kanji N2–N1</span><b>{pct(est.f.kanjiHard)}</b></>}
               {cov && <><span>Cobertura pelo seu mapa</span><b>{pct(cov.cov)}</b></>}
+              {rare != null && <><span>Fora das 2.000 mais frequentes</span><b>{pct(rare)}</b></>}
             </div></details>
         </>}
       </Panel>
