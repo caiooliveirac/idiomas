@@ -9,6 +9,7 @@ Arquivo vivo. Registra **toda** contribuição recebida, com crédito, e para on
 | **GK** | Grok: resposta inicial, prompt-mestre e adendo "Pesquisa, políticas e diretrizes obrigatórias" | Lido inteiro |
 | **GM** | Gemini: resposta inicial, protocolo anti-deriva, prompt da Thread 0 e "Adendo técnico de arquitetura" | Lido inteiro |
 | **GP** | GPT: "Contribuição técnica: learning engineering, pesquisa open source e inovação educacional" (25 seções) | Lido inteiro |
+| **ER** | Amazon Ergo: shortlist de bases de código e fontes de conteúdo, sem navegação (o próprio Ergo avisa que não viu o repositório) | Lido inteiro (colado pelo Caio em 2026-12-03). Ideias I-109 a I-123 na seção "Contribuição do Amazon Ergo" no fim deste arquivo |
 | **MT** | Meta AI: "Prompt-mãe" com regras anti-deriva, contratos, arquitetura em 12 partes e 15 threads T00–T14 | Lido inteiro (colado pelo Caio em 2026-12-03). Ideias I-80 a I-105 e repos na seção "Contribuição do Meta" no fim deste arquivo. As 15 threads dele **não** foram abertas: foram mapeadas nas W01–W13 que já rodam |
 
 Também já existia, de rodadas anteriores: `docs/poliglotismo.md` e o doc de pesquisa do PR #10 (https://claude.ai/artifact/PG1egWaLzCc39nyJ2XwF1z), com a shortlist que gerou Estúdio, mapa de palavras e mineração.
@@ -479,3 +480,37 @@ Estudadas no formato e no código, não só no README (D-07). Detalhe por idioma
 | WanaKana (extra) | https://github.com/WaniKani/WanaKana · MIT | Código (JS) | Rejeitada por ora | Romaji→kana no campo de digitação. O IME do sistema já resolve; dependência a mais no HTML único |
 | Kang, McDermott & Roediger 2007, "Test format and corrective feedback" (extra) | https://doi.org/10.1080/09541440601056620 | Artigo | Pesquisa | Teste de resposta curta (recuperação) com feedback rende mais que múltipla escolha → a escada sobe de reconhecer para recuperar e produzir; escolha só no primeiro degrau |
 
+
+## Contribuição do Amazon Ergo (ER), incorporada em 2026-12-03
+
+Recebida depois das W01–W13. Situação, bloqueio e onde cada uma foi útil: [docs/INSIGHTS-CHECKLIST.md](docs/INSIGHTS-CHECKLIST.md), seção 2. Nada foi implementado nesta incorporação.
+
+| ID | Ideia | Destino |
+|---|---|---|
+| I-109 | LibreLingo: separar conteúdo (cursos, lições, exercícios) da plataforma | Já é o padrão do app (missões, cenas e pacotes como dados); estudar o repo é opcional |
+| I-110 | duolingo-clone como referência de XP, corações e progresso | REJ (D-10, D-35) |
+| I-111 | H5P + h5p-standalone para atividades prontas (Flashcards, Dialog Cards, Memory Game, Question Set) | REJ: vários arquivos e jQuery fora do HTML único (D-01); W05 já cobre os tipos |
+| I-112 | Lute e LWT para leitura e vocabulário | JÁ (W03) |
+| I-113 | Anki/Mnemosyne só como referência; usar biblioteca FSRS | JÁ (W02) |
+| I-114 | Moodle Level Up XP como modelo de regras de pontos e níveis | Prospecção; baixa aplicabilidade (D-03) |
+| I-115 | VocabSieve: cards a partir do conteúdo encontrado | JÁ parcial (Ler, Estúdio); estudar o repo é opcional |
+| I-116 | LanguageTool para feedback gramatical na escrita | Fora do app (opção B de D-01) via caixa de entrada do W12; no app o recast do Claude |
+| I-117 | Tatoeba, Kaikki/Wiktextract, Common Voice e OPUS como fontes de conteúdo | W10 (reforça I-61); bloqueados pela rede da nuvem ou por cadastro |
+| I-118 | Importador do Tatoeba que valida idioma, tamanho e tradução/áudio | W10, depois de I-117 |
+| I-119 | Gamificação própria (XP, níveis, sequência, missões, conquistas) | JÁ (W08), com sequência semanal (I-101) e sem conquistas por volume (D-35) |
+| I-120 | Ranking opcional por temporadas | REJ (I-101, D-35) |
+| I-121 | Modelo Course → Unit → Lesson → Exercise → Attempt | REJ: o app não é por lições; o log de eventos (D-04) faz o papel de Attempt/XpEvent |
+| I-122 | Eventos alimentam a gamificação, com XP idempotente | JÁ (W01 ids idempotentes, W08 `xpLedger`) |
+| I-123 | Cuidados de licença, marca, fork e manutenção | JÁ (marcas nas specs, D-38) |
+
+| Base (ER) | URL | Uso previsto |
+|---|---|---|
+| LibreLingo | https://github.com/LibreLingo/LibreLingo | Inspiração arquitetural (não estudado) |
+| duolingo-clone | https://github.com/adrianhajdin/duolingo-clone | Rejeição |
+| H5P / h5p-standalone | https://github.com/h5p/h5p-standalone | Rejeição (peso e formato) |
+| Lute v2 / LWT | https://github.com/jzohrab/lute · https://github.com/HugoFara/lwt | Já estudados no W03 (Lute v3) |
+| Mnemosyne | https://github.com/mnemosyne-proj/mnemosyne | Referência, sem uso |
+| Moodle Level Up XP | https://github.com/FMCorz/moodle-block_xp | Prospecção |
+| VocabSieve | https://github.com/FreeLanguageTools/vocabsieve | Prospecção |
+| LanguageTool | https://github.com/languagetool-org/languagetool | Pesquisa (fora do app) |
+| OPUS | https://opus.nlpl.eu/ | Dados (host bloqueado na nuvem) |
