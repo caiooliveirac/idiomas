@@ -4,6 +4,8 @@ import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
+import { mcpRoute } from './mcp.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -11,6 +13,8 @@ const packs = join(root, 'src/data/lang/packs')
 const lexs = join(root, 'src/data/lang/lex')
 const host = '127.0.0.1'
 const port = 3160
+let commit = null
+try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim() } catch { /* sem git */ }
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -44,6 +48,8 @@ function file(res, path, cache) {
 }
 
 createServer((req, res) => {
+  // sonda MCP (W19, D-75): sem dado do aluno; rotas de progresso só com login
+  if ((req.url || '').split('?')[0] === '/mcp') return mcpRoute(req, res, { commit })
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'método')
   const url = new URL(req.url || '/', 'http://127.0.0.1')
   if (url.pathname === '/health') return send(res, 200, 'ok')

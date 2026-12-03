@@ -38,6 +38,7 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W16 | Parciais das pesquisas | [W16](docs/specs/W16-parciais.md) | feito |
 | W17 | Pendências do checklist | [W17](docs/specs/W17-pendencias.md) | feito no código; a semana de uso (I-108) não |
 | W18 | Itens que tinham ficado para depois | [W18](docs/specs/W18-postergados.md) | ondas 1 e 2 feitas (#80, #81); registro do Kaikki espera o Mac |
+| W19 | Um progresso e uma voz (Artifact + site) | [W19](docs/specs/W19-sync-voz.md) | sonda `/mcp`; fonte única aprovada (D-75), API em andamento |
 
 ## Propriedade de arquivos
 
