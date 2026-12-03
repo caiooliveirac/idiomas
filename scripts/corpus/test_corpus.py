@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import difficulty, grammar_tags, norm_text, object_key, sentence_id, sources  # noqa: E402
 from fleurs import pick_recordings  # noqa: E402
 from lingualibre import candidate_lemma, choose, word_of  # noqa: E402
+from thorsten import truecase  # noqa: E402
+from common import Pack  # noqa: E402
 
 
 class Ids(unittest.TestCase):
@@ -67,6 +69,19 @@ class LinguaLibre(unittest.TestCase):
         self.assertEqual((c['license'], c['author'], c['ext']), ('CC BY-SA 4.0', 'Ana', 'mp3'))
         bad = {**ok, 'extmetadata': {'LicenseShortName': {'value': 'Fair use'}}}
         self.assertIsNone(choose(bad))
+
+
+class Thorsten(unittest.TestCase):
+    def test_truecase(self):
+        p = Pack('de')
+        self.assertEqual(truecase('ich habe heute keine zeit. morgen gehe ich zum arzt.', p), 'Ich habe heute keine Zeit. Morgen gehe ich zum Arzt.')
+        # composto só sobe quando as duas partes existem: 'fettiger' não vira 'Fet-tiger'
+        self.assertEqual(truecase('bei fettiger haut ist das arbeitszimmer klein.', p), 'Bei fettiger Haut ist das Arbeitszimmer klein.')
+
+    def test_registered(self):
+        s = sources()['thorsten']
+        self.assertTrue(s['redistribute'])
+        self.assertEqual(s['license'], 'CC0')
 
 
 if __name__ == '__main__':
