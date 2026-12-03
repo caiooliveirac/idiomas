@@ -176,7 +176,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         )}
       </div>
       <div className="mt-2 flex justify-between gap-3 flex-wrap text-[12.5px] text-muted">
-        <span>{coarse ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador para ir até ele.' : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, arraste para girar a câmera, roda para aproximar, Enter para falar.'} Moradores com ! têm um desafio; ✦ é uma missão.</span>
+        <span>{coarse ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador para ir até ele.' : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, arraste para girar a câmera, roda para aproximar, Enter para falar.'} Moradores com ! têm um desafio; ✦ é uma missão.{!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT && <> <a href="world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos modelos 3D</a></>}</span>
         <span className="flex gap-1.5 items-center">Você:
           <span className="seg" role="group" aria-label="Aparência">
             {AVATARS.map(([k, l]) => <button key={k} aria-pressed={avatar === k} onClick={() => pick(k)}>{l}</button>)}

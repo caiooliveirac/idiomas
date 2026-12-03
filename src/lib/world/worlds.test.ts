@@ -7,6 +7,7 @@ import { stations, npcs, greet, type CityIn } from '../game/city'
 import { MISSIONS } from '../../data/missions'
 import { LANGS } from '../languages'
 import kit from './kit.json'
+import hdList from './hd-buildings.json'
 
 const city: CityIn = {
   due: 4, newCards: 2, combos: [{ id: 'triade', title: 'Tríade', have: 1, need: 3, next: 'Leia um texto', go: 'ler', done: false, locked: false } as never],
@@ -41,7 +42,8 @@ describe('mundo alemão', () => {
       expect(a.z0).toBeGreaterThan(-DE_WORLD.D / 2); expect(a.z1).toBeLessThan(DE_WORLD.D / 2)
       for (let j = i + 1; j < boxes.length; j++) {
         const b = boxes[j], overlap = a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1
-        expect(overlap, `${DE_WORLD.buildings[i].id} × ${DE_WORLD.buildings[j].id}`).toBe(false)
+        const nm = (k: number) => DE_WORLD.buildings[k]?.id ?? `casa de fundo ${k}`
+        expect(overlap, `${nm(i)} × ${nm(j)}`).toBe(false)
       }
     }
   })
@@ -86,6 +88,17 @@ describe('mundo alemão', () => {
     const n = nearest(DE_WORLD, [], st, d.x, d.z)
     expect(n).toMatchObject({ kind: 'station', id: 'arquivo' })
     expect(nearest(DE_WORLD, [], st, 0, 23 - 1.5)).toBe(null)
+  })
+})
+
+describe('pacote HD (site)', () => {
+  it('cada casa citada na planta existe na lista do Objaverse, com autor para o crédito CC-BY', () => {
+    const ids = new Set(hdList.map(h => h.id))
+    for (const b of DE_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
+    for (const d of DE_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
+    for (const h of hdList) { expect(h.author).toBeTruthy(); expect(h.uid).toMatch(/^[0-9a-f]{32}$/) }
+    const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
+    for (const h of hdList) expect(cr, h.id).toContain(h.title)
   })
 })
 

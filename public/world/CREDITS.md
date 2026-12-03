@@ -14,3 +14,23 @@ A lista com tamanho e sha256 de cada arquivo está em `src/lib/world/kit.json` e
 | fountain | Kenney | `models/pavement-fountain.glb` de https://github.com/KenneyNL/Starter-Kit-City-Builder (commit 4535092); o README diz "3D Models (CC0 licensed)" | CC0 1.0 |
 
 Casas em enxaimel (o desenho), placas, coluna de cartazes, piso de paralelepípedo e o resto do cenário alemão são geometria e texturas desenhadas pelo código (`src/views/world3d/`), sem arquivo externo.
+
+## Pacote HD do site (`/world/hd/`, servido de `IDIOMAS_WORLD_DIR`; não vai no Artifact)
+
+Objetos de rua e praça fotoescaneados do **Poly Haven** (https://polyhaven.com), CC0 1.0; autor e origem de cada um em `hd/manifest.json`.
+
+Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licença **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), obtidas pelo Objaverse (`allenai/objaverse` no Hugging Face); o material foi convertido para metal-rough e a malha compactada com gltfpack:
+
+- "Troyes House 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/772b15c392ed48b480562b72a660fadd (CC BY 4.0)
+- "Troyes House 2 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/6e96ac918e9e4bbaa78744d19883c1a7 (CC BY 4.0)
+- "Troyes House 3 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/0bbe8284b4db4c60970dd4ebb01ea6f2 (CC BY 4.0)
+- "Troyes Filler House 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/6ae88d504b2d464ab48e4b417d9c0d83 (CC BY 4.0)
+- "Troyes Corner Shop 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/af2cdfc8987f437c859ca84d587bfd33 (CC BY 4.0)
+- "Troyes Shop 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/3bdd2f7155594c869c06bcac68d53369 (CC BY 4.0)
+- "Troyes Shop 2 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/06f769ba852747019ba20472497b3ec3 (CC BY 4.0)
+- "Troyes Shop 3 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/f3631f00c3b949e99bf5f26b9b445edc (CC BY 4.0)
+- "Troyes Shop 4 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/cdd17184ae804b4a9ae611c01eed1011 (CC BY 4.0)
+- "Troyes Shop 5 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/30cb308a2d2e45fda94434243a7174f8 (CC BY 4.0)
+- "Troyes Shop 6 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/e02bb836aa7d4bc5be71ecd1392a0d10 (CC BY 4.0)
+- "Troyes Shop 8 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/cf3825e1799e4b22af58f4938879d588 (CC BY 4.0)
+- "Obelisk Fountain [Nivelles, Belgium]" por Lost_Gecko, https://sketchfab.com/3d-models/865c11f09ecf4607829227a16304409b (CC BY 4.0)

@@ -215,11 +215,13 @@ export function building(b: Building, accent: string, seed: number) {
     const maxW = b.w * 0.8, sw = (s.geometry as THREE.PlaneGeometry).parameters.width
     if (sw > maxW) s.scale.setScalar(maxW / sw)
     s.position.set(0, b.style === 'klinik' ? 3.75 : fh + 0.55, b.d / 2 + 0.04)
+    s.userData.keep = true
     g.add(s)
     if (b.id === 'apotheke') { // "A" gótico pendurado
       const a = signMesh({ text: 'A', bg: '#c8102e', fg: '#ffffff' }, 1.1)
       a.position.set(b.w / 2 - 0.2, fh * 1.5, b.d / 2 + 0.75); a.rotation.y = Math.PI / 2; g.add(a)
       const a2 = a.clone(); a2.rotation.y = -Math.PI / 2; a2.position.x += 0.01; g.add(a2)
+      a.userData.keep = a2.userData.keep = true
     }
   }
   g.position.set(b.x, 0, b.z)
@@ -453,4 +455,59 @@ export function play(r: Rig, k: string, fade = 0.2, speed = 1) {
   if (prev && prev !== a) prev.fadeOut(fade)
   r.cur = k
   return true
+}
+
+// ---------------------------------------------------------------- pacote HD (só no site)
+
+let hdIndex: Promise<Set<string> | null> | null = null
+/** Lista do pacote HD em /world/hd/manifest.json (Poly Haven, CC0, servido de /dados/world). No Artifact não existe: null. */
+export function hdManifest(base = ''): Promise<Set<string> | null> {
+  if (!hdIndex) {
+    hdIndex = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
+      ? fetch(base + 'world/hd/manifest.json').then(r => (r.ok ? r.json() : null)).catch(() => null)
+      : Promise.resolve(null)
+    ).then((raw: unknown) => {
+      type It = { id: string; file: string }
+      const m = Array.isArray(raw) ? (raw as It[]) : (raw as { items?: It[] } | null)?.items
+      return Array.isArray(m) ? new Set(m.filter(x => /\.glb$/.test(x.file)).map(x => x.file.split('/').pop()!.replace(/\.glb$/, ''))) : null
+    })
+  }
+  return hdIndex
+}
+
+const hdCache = new Map<string, Promise<GLTF | null>>()
+/** Um modelo do pacote HD, já em metros e apoiado no chão; pick fica com uma das duas variantes de um arquivo. */
+export async function hdObject(id: string, base = '', pick?: 'left' | 'right', house = false): Promise<THREE.Object3D | null> {
+  const url = house ? `${base}world/hd/buildings/${id}.glb` : `${base}world/hd/models/${id.replace(/_lite$/, '')}/${id}.glb`
+  if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
+  const g = await hdCache.get(url)!
+  if (!g) return null
+  const o = g.scene.clone(true)
+  o.traverse(x => {
+    const m = x as THREE.Mesh
+    if (!m.isMesh) return
+    m.castShadow = true; m.receiveShadow = true
+    for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) {
+      if (mt.map) mt.map.anisotropy = 8
+      if (house) { mt.metalness = 0; mt.roughness = Math.max(0.75, mt.roughness ?? 1) } // fachada de foto: fosca
+    }
+  })
+  if (pick) {
+    // arquivo com duas variantes lado a lado (uma nova, uma gasta): fica a metade pedida, recentrada
+    o.updateMatrixWorld(true)
+    const all = new THREE.Box3().setFromObject(o), mid = (all.min.x + all.max.x) / 2
+    const drop: THREE.Object3D[] = []
+    o.traverse(x => {
+      const m = x as THREE.Mesh
+      if (!m.isMesh) return
+      const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3())
+      if ((pick === 'left') !== (c.x < mid)) drop.push(m)
+    })
+    // (malha única com as duas variantes, como a lixeira: fica inteira)
+    for (const m of drop) m.parent?.remove(m)
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())
+    o.position.x -= c.x; o.position.z -= c.z
+  }
+  const g2 = new THREE.Group(); g2.add(o)
+  return g2
 }
