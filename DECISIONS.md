@@ -72,6 +72,11 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 **Gatilho para rever.** O runtime passar a entregar áudio ou confiança por palavra, ou permitir ditado e voz ao mesmo tempo; ou uma opção B (processar fora) com modelo de pronúncia aberto para os idiomas do Caio.
 
 ---
+## D-13 · PDF fica fora do HTML único; EPUB entra sem dependência (2026-12-03, W04)
+**Decisão.** O Estúdio importa EPUB com um leitor de ZIP próprio e o `DecompressionStream` do navegador (zero KB de dependência). PDF não: o `pdfjs-dist` 6.5 custa ~1,75 MB minificado (`pdf.min.mjs` 474 KB + `pdf.worker.min.mjs` 1,27 MB), quase 3,6× o app inteiro (670 KB), carregado a cada abertura, inclusive no celular.
+**Alternativa.** PDF de texto: abrir, selecionar tudo e colar no Estúdio (vira texto puro, frase a frase). A dica aparece na tela inicial do Estúdio.
+**Gatilho para rever.** Uso frequente de PDF pelo Caio, ou carregar o pdf.js sob demanda pela capacidade `assets` (um arquivo JS guardado no artifact, só baixado quando o usuário escolhe um PDF).
+
 *D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
 
 ## D-30 · Não reiniciar o programa com T00–T14 (2026-12-03)
