@@ -21,6 +21,7 @@ import { buildCtx } from '../lib/mining/context'
 import { canClip, recordClip, saveClip } from '../lib/mining/clip'
 import { grabFrame, saveFrame } from '../lib/mining/frame'
 import { parseEpub, type Book } from '../lib/mining/epub'
+import { parsePdf } from '../lib/mining/pdf'
 import type { Ratings } from '../lib/mining/types'
 import { useAsk, useCaps, Panel, Empty, Mic } from '../ui'
 import { score, Diff } from './Train'
@@ -137,6 +138,18 @@ function Start() {
     try { const b = await parseEpub(await f.arrayBuffer()); if (!b.chapters.length) throw new Error('vazio'); setBook(b); if (!title) setTitle(b.title) }
     catch (x: any) { setBook(null); setErr(x?.message === 'drm' ? 'Este EPUB tem DRM: o app não consegue abrir. Use um livro sem proteção.' : 'Não consegui ler este EPUB (' + (x?.message || 'erro') + ').') }
   }
+  async function pdf(f: File) {
+    setErr('')
+    try { const b = await parsePdf(await f.arrayBuffer(), f.name); if (!b.chapters.length) throw new Error('sem_texto'); setBook(b); if (!title) setTitle(b.title) }
+    catch (x: any) {
+      setBook(null)
+      const m = x?.message
+      setErr(m === 'encrypted' ? 'Este PDF é protegido por senha ou cifrado: o app não consegue abrir.'
+        : m === 'sem_texto' ? 'Este PDF não tem texto selecionável (parece escaneado). Sem OCR no app: use um PDF de texto ou cole o texto.'
+        : m === 'codificacao' ? 'As fontes deste PDF não dizem quais letras são (o texto sairia ilegível). Abra o PDF, selecione tudo e cole aqui.'
+        : 'Não consegui ler este PDF (' + (m || 'erro') + '). Abra o arquivo, selecione tudo e cole aqui.')
+    }
+  }
   function openChapter(b: Book, k: number) {
     const ch = b.chapters[k]
     open(ch.paras.flatMap(p => sentences(p, code)).map(t => ({ a: -1, b: -1, t })), 'text', `${b.title} · ${ch.title}`)
@@ -155,6 +168,7 @@ function Start() {
             <label className="field flex-[1_1_220px]">Título<input className="input" value={title} onChange={e => setTitle(e.target.value)} placeholder="ex.: podcast sobre IA, episódio 12" /></label>
             <label className="btn ghost cursor-pointer">Legenda .srt / .vtt / .txt<input type="file" accept=".srt,.vtt,.txt,.md,text/plain" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; setRaw(await f.text()); if (!title) setTitle(f.name.replace(/\.[^.]+$/, '')); e.target.value = '' }} /></label>
             <label className="btn ghost cursor-pointer">Livro .epub<input type="file" accept=".epub,application/epub+zip" hidden onChange={e => { const f = e.target.files?.[0]; if (f) epub(f); e.target.value = '' }} /></label>
+            <label className="btn ghost cursor-pointer">PDF<input type="file" accept=".pdf,application/pdf" hidden onChange={e => { const f = e.target.files?.[0]; if (f) pdf(f); e.target.value = '' }} /></label>
           </div>
           <div className="flex flex-wrap items-end gap-2 mt-3">
             <span className="field">Tema<div className="seg" role="group" aria-label="Tema">{TOPICS.map(([k, t]) => <button key={k} aria-pressed={topic === k} onClick={() => setTopic(k)}>{t}</button>)}</div></span>
@@ -162,7 +176,7 @@ function Start() {
             <label className="field flex-[0_1_160px]">Licença (opcional)<input className="input" value={lic} onChange={e => setLic(e.target.value)} placeholder="ex.: CC BY 4.0" /></label>
           </div>
           {book && <div className="mt-3 border-t border-line pt-3">
-            <div className="text-sm"><b>{book.title}</b>{book.author ? ' · ' + book.author : ''} · {book.chapters.length} capítulos. Escolha um: o app mostra quanto você já conhece em cada.</div>
+            <div className="text-sm"><b>{book.title}</b>{book.author ? ' · ' + book.author : ''} · {book.chapters.length} {book.chapters[0]?.title.startsWith('Página') ? 'partes' : 'capítulos'}. Escolha um: o app mostra quanto você já conhece em cada.</div>
             <div className="mt-2 max-h-[260px] overflow-auto">{book.chapters.map((ch, k) => {
               const txt = ch.paras.join('\n'), pr = profile(d, txt, code)
               return <button key={k} className="flex w-full justify-between gap-3 text-left text-sm py-1.5 border-b border-line" onClick={() => openChapter(book, k)}>
@@ -191,7 +205,7 @@ function Start() {
             <li><b>Música:</b> cole a letra; cada verso vira uma frase.</li>
             <li><b>Podcast sem transcrição:</b> use “Ouvir junto, ao vivo”.</li>
             <li><b>Livro EPUB</b> (sem DRM): cada capítulo vira uma sessão, com a cobertura de cada um antes de abrir.</li>
-            <li><b>PDF:</b> abra o arquivo, selecione tudo (Ctrl+A), copie e cole aqui. Cada frase vira uma linha.</li>
+            <li><b>PDF</b> de texto (artigo, apostila, livro): blocos de ~1.500 palavras viram sessões, como os capítulos do EPUB. PDF escaneado ou cifrado não abre: aí, selecione tudo, copie e cole aqui.</li>
           </ol>
         </Panel>
         <Panel title="Por que funciona">

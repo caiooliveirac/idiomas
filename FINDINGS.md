@@ -537,3 +537,9 @@ Clonados e lidos nesta sessão (commit da `main` de cada um em 2026-12-03). Clas
 | Xenolexia (https://github.com/hsnamr/xenolexia-objc) | AGPL-3.0 | README | Inspiração | Traduzir algumas palavras de um livro na língua materna (diglot weave): o oposto do método do app (input no idioma-alvo a ~98 %); registrado, não adotado |
 | Lingotown (https://github.com/TobiObeck/lingotown) | sem licença | árvore do projeto Unity (só scripts de exemplo do TextMesh Pro) | — | Sem código próprio de aprendizado para estudar |
 | Nihongo Quest, Phrasing, Murmur Falls, MiningCat | — | busca no GitHub | — | Nenhum repositório identificável com esses nomes (resultados homônimos sem relação) |
+
+## W18 · itens postergados do checklist (2026-12-03)
+
+| Base | Licença | O que foi lido | Uso | O que mudou no app |
+|---|---|---|---|---|
+| CardOverflow (https://github.com/dharmaturtle/CardOverflow; o link antigo `CardOverflow/CardOverflow` não existe, por isso o clone pedia login) | sem licença declarada | README, `CardOverflow.Pure.fsproj`, `Example.fs`, `Stack.fs`, `Projection.fs` | Referência (sem licença: nada copiado, I-123) | Confirma a D-15 e a D-04: o conteúdo (`Example`) é um fluxo de eventos com revisões numeradas, resumo da edição e `ParentId` para derivar de outro; o estado do usuário (`Stack`) é outro fluxo que aponta para uma revisão e só muda de revisão por evento explícito (`RevisionChanged`); idempotência por `CommandId`; snapshots compactam o fluxo. Proposta registrada, não adotada: quando um agente reescrever um card pela caixa (W12), guardar a revisão anterior e deixar o Caio escolher manter a antiga, como o `RevisionChanged`. O sync por CouchDB/PouchDB do registro antigo não aparece no código atual (Postgres + Equinox) |

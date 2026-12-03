@@ -311,6 +311,20 @@
         76
       ],
       "next": "uso real: I-108 (semana), I-09 (≥ 400 revisões), I-88 (teste do W13)"
+    },
+    {
+      "id": "W18",
+      "title": "Itens postergados do checklist",
+      "wave": 2,
+      "depends": [
+        "W04",
+        "W10"
+      ],
+      "state": "em andamento: onda 1 (I-28 PDF, I-75 regra de ciclos, CardOverflow)",
+      "spec": "docs/specs/W18-postergados.md",
+      "branch": "claude/project-thread-8f9o1h",
+      "prs": [],
+      "next": "onda 2: I-21 sentidos/colocações/registro, OMW e CEFR-J"
     }
   ]
 }

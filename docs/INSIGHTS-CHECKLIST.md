@@ -45,7 +45,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-25 | Pipelines Whisper + spaCy + FFmpeg | GM | rejeitado | REJ no Artifact (D-01); W04 usa legendas/ditado do navegador | limite do Artifact: D-10 |
 | [x] | I-26 | Pré-ensino antes de consumir, estimar cobertura antes | GP | implementado | W04 Estúdio | W04 antes do play |
 | [x] | I-27 | Não minerar milhares de frases; priorizar valor informativo e relevância | GP | implementado | W04 `mining/select.ts` | seletor com teste de 2000 palavras |
-| [ ] | I-28 | Leitor sobre web/EPUB/PDF/YouTube | GM (LingKuma) | parcial | W04 `mining/epub.ts` | decisão de design: EPUB sim; PDF só colando (D-17) |
+| [x] | I-28 | Leitor sobre web/EPUB/PDF/YouTube | GM (LingKuma) | implementado | W04 `mining/epub.ts`, W18 `mining/pdf.ts` (Estúdio) | W18 (D-71, revê a D-17): PDF de texto com leitor próprio de 11 KB, em blocos como os capítulos do EPUB; escaneado ou cifrado é recusado com a dica de colar; YouTube pela transcrição colada; web pela busca de textos reais; não testado ao vivo |
 | [x] | I-29 | TTS Edge | GM | rejeitado | REJ (D-01: usamos `tts` do Artifact e voz do sistema) | decisão de design: D-10 |
 | [x] | I-30 | Mesmo item em vários modos: flashcard, cloze, ditado, shadowing, reconstrução, digitar, múltipla escolha | GM (Loopky, Klappa), GP | implementado | W05 `lib/formats` | 9 tipos em pastas, rotação por evidência |
 | [x] | I-31 | Minijogos LangTrainer: bricks, matching, crosswords, fly game, diálogo tolerante a erro | GK | implementado | W05 aba Jogos; W16 `formats/fly.ts`, `formats/dialogue.ts` | W16 (D-51): Voo e Diálogo portados; W07 fatia 3: Pares figura ↔ palavra nas Cenas (modo Images do LangTrainer); não testado ao vivo com o Claude |
@@ -74,7 +74,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-72 | Spec por thread com checklist `- [ ]` que permite retomar | GM | implementado | `docs/specs` | 13 specs com checklist |
 | [x] | I-73 | 1 worktree/branch por thread | GM | implementado | branches `claude/*` | uma branch por sessão |
 | [x] | I-74 | DoD bloqueante: build + typecheck + testes + critérios item a item | GM, GK | implementado | D-07, D-44, `npm run check` (oxlint), CI `check.yml` | P4 (#71) |
-| [ ] | I-75 | Mínimo 2 ciclos implementar→criticar→refinar; buscar 3–5 repos extras por feature | GK | processo | specs (ciclos de crítica) | W16 e W17 com ciclos que mudaram código; as specs antigas seguem com ciclos curtos |
+| [x] | I-75 | Mínimo 2 ciclos implementar→criticar→refinar; buscar 3–5 repos extras por feature | GK | processo | W18 `src/lib/specs.test.ts` no `npm run check` | D-70: toda spec nova precisa de 2 ciclos e 3 repositórios (ou motivo em "Repos extras:"); as antigas ficam numa lista congelada que só encolhe |
 | [x] | I-76 | Classificar cada achado (reuso direto, adaptação, inspiração, rejeição…) | GP | implementado | FINDINGS | em todas as seções de bases |
 | [x] | I-77 | PROGRAM_STATE legível por máquina; nenhuma proposta some | GP | implementado | `docs/program-state.json` | atualizado no W17 (W16 e W17 incluídos) |
 | [x] | I-78 | Revisão independente para mudanças de alto impacto | GP | processo | D-43 | revisão automática **antes** do merge em agendador, log e contratos (P4) |
@@ -174,7 +174,7 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 | [x] | Math Academy, Make It Stick | MT | site e livro | W09 intercalação | sem código público |
 | [x] | Etude, Anki IO, AnKing, Nutation, MemoCard | MT | código/doc | W02, W05, W07 |  |
 | [x] | Exam Turtle, HSK Nest, Lexidesk, llm-tutor | MT | não encontrados | substitutos estudados | não encontrado |
-| [ ] | CardOverflow | MT | clone pediu autenticação | — | rede da nuvem |
+| [x] | CardOverflow | MT | código (W18: o repositório é dharmaturtle/CardOverflow; o link antigo não existe) | FINDINGS, seção W18: confirma D-04/D-15; proposta de revisão de card escolhida pelo usuário | sem licença: só leitura |
 | [x] | Tatoeba | GP, ER | baixado no Mac (export per_language) | W10 fatia 2: `tx` nos pacotes | |
 | [x] | Kaikki / Wiktextract | GP, ER | baixado no Mac (de, es, fr, it, nl, sv, da, pl, ru) | W10 fatia 2: `g`, `pl`, `ipa` | |
 | [x] | Universal Dependencies, UniMorph, wordfreq | GP | dados baixados | W10 pacotes dos 25 idiomas | licença |
