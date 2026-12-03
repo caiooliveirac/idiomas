@@ -96,7 +96,8 @@
       "spec": "docs/specs/W07-cenas-visuais.md",
       "branch": "claude/project-thread-oc8auq",
       "prs": [
-        44
+        44,
+        57
       ],
       "next": "testar ao vivo no claude.ai: pacote em es, cena nova, palavra-chave"
     },
