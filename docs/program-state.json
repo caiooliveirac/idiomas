@@ -47,11 +47,11 @@
       "title": "Mineração 2.0 em mídia real",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W04.md (criar)",
-      "branch": null,
+      "state": "fatia 1 implementada",
+      "spec": "docs/specs/W04-mineracao.md",
+      "branch": "claude/project-thread-xtw76w",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "mergear fatia 1, publicar, ciclo 2 e fatia 2 (PDF, evento mine)"
     },
     {
       "id": "W05",
