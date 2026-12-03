@@ -1,6 +1,6 @@
 # W11 · Fala, pronúncia e escuta ativa
 
-Estado: **fatia 1 e 2 implementadas** (este PR). Branch `claude/project-thread-qj9l77`.
+Estado: **entregue** no PR #19 (mergeado em e275563) e publicado no Artifact (versão 13). Branch `claude/project-thread-qj9l77`.
 Dono: `src/views/Train.tsx`, `src/lib/speech/*`. Aditivo: `src/views/Produce.tsx` (modo voz na conversa com papel, até o W06 migrar a conversa para o motor de cenários).
 
 ## Problema
@@ -66,7 +66,9 @@ Nada de áudio no banco. Nenhuma mistura entre idiomas: o cache e o caminho são
 ## Evidência
 
 - `npm run check`: 4 arquivos, 54 testes passando (inclui os do W01 e W12).
-- `npm run build`: `dist/artifact.html` ~630 KB.
+- `npm run build`: `dist/artifact.html` 637 KB.
+- PR https://github.com/caiooliveirac/idiomas/pull/19 mergeado; Artifact https://claude.ai/artifact/2hz6NSeRahsasC4CzMDDsz versão 13, capacidades mantidas (db, user, sample, tts, dictation, mcp do navegador do app desktop).
+- `check` após o rebase sobre W01, W06 e W12: 91 testes passando.
 - Capturas E2E (Playwright, 380 px) em de, ja e ar: ciclo (ouvir → digitar), shadowing etapa 4 com relatório; conversa por voz em de com dois turnos.
 
 ## Pendências
