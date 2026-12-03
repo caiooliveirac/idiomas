@@ -72,8 +72,8 @@ export default function Listen() {
           </div>
           {!ep ? <div className="mt-6"><Empty title="Nenhum episódio">Gere um episódio em {lang.pt.toLowerCase()} no nível {lv}. Duas vozes, ritmo de podcast, sobre os assuntos que você vai querer ouvir de verdade.</Empty></div> : (
             <div className="mt-6">
-              <div className="rounded-2xl bg-ink text-bg p-6 flex flex-wrap items-center gap-5">
-                <button className="w-20 h-20 rounded-full bg-y text-yk text-3xl font-bold flex-none" disabled={!canSpeak()} onClick={() => play()} aria-label={playing >= 0 ? 'Parar' : 'Tocar'}>{playing >= 0 ? '■' : '▶'}</button>
+              <div className="relative overflow-hidden rounded-[14px] bg-ink text-bg p-6 flex flex-wrap items-center gap-5 shadow-[var(--pop)]">
+                <button className="w-[72px] h-[72px] rounded-full bg-y text-yk text-2xl flex-none grid place-items-center transition-transform hover:scale-[1.04] active:scale-95 disabled:opacity-40" disabled={!canSpeak()} onClick={() => play()} aria-label={playing >= 0 ? 'Parar' : 'Tocar'}>{playing >= 0 ? '■' : '▶'}</button>
                 <div className="flex-1">
                   <div className="text-sm opacity-70">{TOPIC_PT[topic]} · {Object.values(ep.speakers || {}).join(' e ')}</div>
                   <div className="display text-[24px]" style={{ fontFamily: lang.font }}>{ep.title}</div>

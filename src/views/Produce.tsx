@@ -131,7 +131,7 @@ function Fluency({ topic }: { topic: string }) {
   return <div className="panel">
     <p className="mb-2">{FMTS.fluencia.d}</p>
     <p className="text-sm mb-3"><b>Tema:</b> {topic}</p>
-    <div className="flex gap-2 mb-4">{secs.map((s, i) => <div key={i} className={'flex-1 rounded-lg border-2 p-2 text-center ' + (i === round && round < 3 ? 'border-ink' : 'border-line')}>
+    <div className="flex gap-2 mb-4">{secs.map((s, i) => <div key={i} className={'flex-1 rounded-lg border p-2 text-center transition-colors ' + (i === round && round < 3 ? 'border-ink bg-raise shadow-[var(--shadow)]' : 'border-line')}>
       <div className="text-xs text-muted">Rodada {i + 1}</div><div className="display num text-[22px]">{i === round && running ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`}</div>
       {outs[i] && <div className="text-xs">{caps.dict ? `${countWords(outs[i].t, code)} palavras · ${wpm(outs[i])}/min` : 'feito'}</div>}
     </div>)}</div>
@@ -158,7 +158,7 @@ export default function Produce() {
   const k = KINDS[kind]
   const f = k.speech ? fmt : 'tarefa'
   const gaps = Object.entries(d.prof.gaps).sort((a, b) => b[1] - a[1]).slice(0, 5)
-  const chips = (speech: boolean) => Object.entries(KINDS).filter(([, v]) => !!v.speech === speech).map(([key, v]) => <button key={key} className={'chip ' + (key === kind ? 'mark' : '')} onClick={() => { setKind(key); setTask(null) }}>{v.pt}</button>)
+  const chips = (speech: boolean) => Object.entries(KINDS).filter(([, v]) => !!v.speech === speech).map(([key, v]) => <button key={key} className={'chip ' + (key === kind ? 'on' : '')} onClick={() => { setKind(key); setTask(null) }}>{v.pt}</button>)
   const taskBox = <div className="panel">
     {task ? <>
       <div className="flex items-start gap-2"><h3 className="font-bold flex-1">{task.title}</h3><Say text={task.task} label="▶ Ouvir a tarefa" /></div>
@@ -180,7 +180,7 @@ export default function Produce() {
           <div className="flex flex-wrap items-center gap-1.5"><span className="text-sm text-muted w-16">Falar</span>{chips(true)}</div>
         </div>
         {k.speech && <div className="mb-4">
-          <div className="inline-flex flex-wrap rounded-lg border-2 border-ink overflow-hidden text-sm font-bold">{Object.entries(FMTS).map(([key, v]) => <button key={key} className={'px-3 min-h-9 ' + (fmt === key ? 'bg-ink text-bg' : '')} onClick={() => { stopSpeaking(); setFmt(key) }}>{v.pt}</button>)}</div>
+          <div className="seg flex-wrap" role="group">{Object.entries(FMTS).map(([key, v]) => <button key={key} aria-pressed={fmt === key} className="min-h-9" onClick={() => { stopSpeaking(); setFmt(key) }}>{v.pt}</button>)}</div>
           <p className="text-sm text-muted mt-2">{FMTS[fmt].d}</p>
         </div>}
         {f === 'conversa' ? <Conversation key={kind} kind={kind} /> : <>

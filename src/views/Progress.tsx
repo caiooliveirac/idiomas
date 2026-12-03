@@ -13,7 +13,7 @@ function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: 
   const [W, setW] = useState(500)
   useEffect(() => { const el = ref.current!; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect() }, [])
   const H = 240, m = { l: 44, r: 14, t: 14, b: 26 }
-  if (!pts.length) return <div ref={ref} className="h-[240px] grid place-items-center text-muted border-2 border-dashed border-line rounded-xl">Leia o primeiro texto para começar a curva.</div>
+  if (!pts.length) return <div ref={ref} className="h-[240px] grid place-items-center text-muted font-read italic border-y border-line">Leia o primeiro texto para começar a curva.</div>
   const lo = Math.min(0.9, ...pts.map(p => p.coverage)) - 0.005
   const x = (i: number) => m.l + (pts.length === 1 ? (W - m.l - m.r) / 2 : i * (W - m.l - m.r) / (pts.length - 1))
   const y = (v: number) => m.t + (1 - (v - lo) / (1 - lo)) * (H - m.t - m.b)

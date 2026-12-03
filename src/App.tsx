@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { caps, onCaps, mountSoundButton, setAudioNotifier, audio } from './lib/claude'
 import { app, toast, useApp, go, setLang, queueFor, focusLangs, maintainLangs, day, saveDay, L } from './state'
 import { byCode } from './lib/languages'
+import { applyCover, coverVars } from './lib/covers'
 import Today from './views/Today'
 import Read from './views/Read'
 import Listen from './views/Listen'
@@ -35,21 +36,24 @@ function LangSwitch() {
   if (!list.find(l => l.code === cur.code)) list.unshift(cur)
   return (
     <div className="relative">
-      <button className="btn ghost sm" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-        <span style={{ fontFamily: cur.font }}>{cur.native}</span><span className="tag">{lvl}</span><span aria-hidden>▾</span>
+      <button className="flex items-center gap-2 rounded-md pl-2 pr-2.5 min-h-10 hover:bg-c0 transition-colors" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={`Idioma aberto: ${cur.pt}. Trocar`}>
+        <i className="spine" aria-hidden /><span className="font-read text-[17px] font-semibold" style={{ fontFamily: cur.font }}>{cur.native}</span><span className="tag">{lvl}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className={'text-muted transition-transform ' + (open ? 'rotate-180' : '')}><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .14 }}
-            className="absolute z-50 mt-2 w-64 rounded-xl border border-line bg-bg p-2 shadow-xl" onMouseLeave={() => setOpen(false)}>
+            className="absolute z-50 mt-1.5 w-72 rounded-xl border border-line bg-raise p-1.5 shadow-[var(--pop)]" onMouseLeave={() => setOpen(false)}>
+            <div className="kicker px-3 pt-2 pb-1.5">Cadernos abertos</div>
             {list.map(l => (
-              <button key={l.code} className="w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-panel"
+              <button key={l.code} className={'cov w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-panel ' + (l.code === cur.code ? 'bg-panel' : '')} style={coverVars(l.code)}
                 onClick={() => { setLang(l.code); setOpen(false) }}>
-                <span><b style={{ fontFamily: l.font }}>{l.native}</b> <span className="text-muted text-sm">{l.pt}</span></span>
-                <span className="flex items-center gap-1">{queueFor(l.code).length > 0 && <span className="tag" style={{ background: 'var(--red)', color: '#fff' }}>{queueFor(l.code).length}</span>}<span className="tag">{app.global.langs[l.code].level}</span></span>
+                <span className="flex items-center gap-2.5"><i className="spine" aria-hidden /><span><b className="font-read font-semibold" style={{ fontFamily: l.font }}>{l.native}</b> <span className="text-muted text-sm">{l.pt}</span></span></span>
+                <span className="flex items-center gap-1">{queueFor(l.code).length > 0 && <span className="tag" style={{ background: 'var(--red)', color: '#fff' }} title="cards para revisar">{queueFor(l.code).length}</span>}<span className="tag">{app.global.langs[l.code].level}</span></span>
               </button>
             ))}
-            <button className="w-full rounded-lg px-3 py-2 text-left text-sm font-bold hover:bg-panel" onClick={() => { go('idiomas'); setOpen(false) }}>Todos os 25 idiomas →</button>
+            <div className="h-px bg-line my-1.5 mx-2" />
+            <button className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-muted hover:text-ink hover:bg-panel" onClick={() => { go('idiomas'); setOpen(false) }}>Estante com os 25 idiomas →</button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -65,30 +69,32 @@ export default function App() {
   }, [])
   const slot = useRef<HTMLSpanElement>(null)
   useEffect(() => { let done = false; const f = () => { if (!done && caps.tts && slot.current) { done = true; const el = slot.current; mountSoundButton(el).then(() => { if (!audio.soundDrawn) el.style.display = 'none' }) } }; f(); return onCaps(f) }, [])
+  useEffect(() => { applyCover(app.global.current) }, [app.global.current])
   const V = VIEWS[app.view] || Today
   const cur = byCode(app.global.current)
   const due = L() ? queueFor().length : 0
   return (
     <>
-      <header className="sticky z-40 bg-bg border-b border-line" style={{ top: 'env(safe-area-inset-top,0px)' }}>
-        <div className="gut"><div className="wrap flex flex-wrap items-center gap-x-5 gap-y-1 py-2 min-h-[58px]">
-          <div className="display text-[20px] flex items-center gap-2"><i className="inline-block w-[18px] h-[22px] bg-y border-2 border-ink" />Idiomas</div>
+      <header className="sticky z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur-md" style={{ top: 'env(safe-area-inset-top,0px)' }}>
+        <div className="gut"><div className="wrap flex flex-wrap items-center gap-x-4 gap-y-0 min-h-[56px]">
+          <button className="font-read italic text-[19px] font-medium tracking-[-.01em] flex items-center gap-1.5" onClick={() => go('hoje')} aria-label="Idiomas, ir para Hoje">Idiomas</button>
+          <span className="w-px h-5 bg-line max-[520px]:hidden" aria-hidden />
           <LangSwitch />
           <span ref={slot} className="inline-block w-10 h-10 flex-none" aria-hidden />
-          <nav className="scroll-x flex gap-1 ml-auto max-[820px]:ml-0 max-[820px]:w-full" aria-label="Seções">
+          <nav className="scroll-x fade-x min-[1000px]:[mask-image:none] flex gap-0.5 ml-auto max-[1000px]:ml-0 max-[1000px]:w-full max-[1000px]:-mx-3 max-[1000px]:pr-6" aria-label="Seções">
             {TABS.map(([k, n]) => (
-              <button key={k} className={'tab flex-none rounded-md px-3 min-h-10 font-bold whitespace-nowrap ' + (app.view === k ? 'bg-y text-yk' : 'text-muted hover:text-ink')}
+              <button key={k} className="tab flex-none rounded-md px-3 min-h-11 whitespace-nowrap text-[15px]"
                 aria-current={app.view === k} onClick={() => go(k)}>
-                {n}{k === 'cards' && due > 0 && <span className="ml-1 inline-block min-w-5 rounded-full bg-red px-1.5 text-center text-xs leading-5 text-white">{due}</span>}
+                {n}{k === 'cards' && due > 0 && <span className="ml-1.5 inline-block min-w-5 rounded-full bg-red px-1.5 text-center text-[11px] font-semibold leading-5 text-white num">{due}</span>}
               </button>
             ))}
           </nav>
         </div></div>
       </header>
       <main lang={cur.code} className="pb-24">
-        {!app.ready || !L() ? <div className="gut"><div className="wrap py-16 text-muted">Carregando seus idiomas…</div></div> : (
+        {!app.ready || !L() ? <div className="gut"><div className="wrap py-16 text-muted">Abrindo seus cadernos…</div></div> : (
           <AnimatePresence mode="wait">
-            <motion.div key={app.view + app.global.current} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .18 }}>
+            <motion.div key={app.view + app.global.current} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: .08 } }} transition={{ duration: .22, ease: [.2, .7, .2, 1] }}>
               <V />
             </motion.div>
           </AnimatePresence>
@@ -97,7 +103,7 @@ export default function App() {
       </main>
       <div className="fixed left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2" style={{ bottom: 'calc(20px + env(safe-area-inset-bottom,0px))' }}>
         <AnimatePresence>{app.toasts.map(t => (
-          <motion.div key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-lg bg-ink px-4 py-2.5 text-sm text-bg max-w-[min(92vw,520px)]">{t.msg}</motion.div>
+          <motion.div key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-lg bg-ink px-4 py-2.5 text-sm text-bg max-w-[min(92vw,520px)] shadow-[var(--pop)]">{t.msg}</motion.div>
         ))}</AnimatePresence>
       </div>
     </>

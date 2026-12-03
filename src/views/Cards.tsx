@@ -54,14 +54,14 @@ export default function Cards() {
       </div>
       <AnimatePresence mode="wait">
         {!c ? (
-          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-[720px] mx-auto min-h-[300px] border-2 border-ink rounded-2xl shadow-[8px_8px_0_var(--y)] p-8 flex flex-col items-center justify-center text-center gap-3">
-            <div className="display text-[48px]">{d.cards.length ? 'Pronto.' : 'Vazio.'}</div>
+          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[300px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] p-8 pt-10 flex flex-col items-center justify-center text-center gap-3 before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
+            <div className="display text-[52px] font-medium italic">{d.cards.length ? 'Pronto.' : 'Vazio.'}</div>
             <p className="text-muted max-w-[34em]">{d.cards.length ? (next ? `Próximo card em ${fmtInterval((next.due || 0) - now)}.` : '') + (fresh ? ` ${fresh} novos esperando o limite de amanhã.` : '') : 'Os cards nascem das palavras que você marca ao ler, do vocabulário dos episódios e dos erros do recast. Ou gere abaixo.'}</p>
             <button className="btn y" onClick={() => go('ler')}>Ler um texto</button>
           </motion.div>
         ) : (
           <motion.div key={c.id + flip} initial={{ opacity: 0, rotateX: flip ? -8 : 0, y: flip ? 0 : 10 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: .18 }}>
-            <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="max-w-[720px] mx-auto min-h-[320px] border-2 border-ink rounded-2xl bg-bg shadow-[8px_8px_0_var(--y)] px-[clamp(18px,4vw,40px)] py-7 flex flex-col gap-3.5 cursor-pointer">
+            <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 cursor-pointer before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
               <div className="flex justify-between gap-3 text-[13px] text-muted"><span>{THEMES[c.domain || '']?.pt || c.domain}{c.source ? ' · ' + c.source : ''}</span><span>{isNew(c) ? 'novo' : c.state === 'review' ? `estabilidade ${(c.S || 0).toFixed(1)} d` : 'aprendendo'}</span></div>
               <div className="sent font-read text-[clamp(21px,2.6vw,28px)] leading-snug" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(c.front || '**' + c.lemma + '**') }} />
               {flip ? (
@@ -80,8 +80,8 @@ export default function Cards() {
             </div>
             {flip && <div className="grid grid-cols-4 gap-2 max-w-[720px] mx-auto mt-4">
               {GRADES.map(([g, l]) => (
-                <button key={g} onClick={() => rate(g)} className={'min-h-[58px] rounded-xl border-2 font-extrabold flex flex-col items-center justify-center leading-tight ' + (g === 1 ? 'border-red text-red' : g === 3 ? 'bg-ink text-bg border-ink' : 'border-ink')}>
-                  {l}<small className="font-medium text-xs opacity-70">{g} · {fmtInterval(schedule(c, g, now, d.prof.retention).due! - now)}</small></button>))}
+                <button key={g} onClick={() => rate(g)} className={'min-h-[60px] rounded-[10px] border font-semibold flex flex-col items-center justify-center gap-0.5 leading-tight transition-colors active:translate-y-px ' + (g === 1 ? 'border-[color-mix(in_oklab,var(--red)_45%,var(--bg))] text-red hover:bg-[color-mix(in_oklab,var(--red)_8%,var(--bg))]' : g === 3 ? 'bg-ink text-bg border-ink hover:opacity-90' : 'border-line2 bg-raise hover:border-ink')}>
+                  {l}<small className="font-normal text-xs opacity-70 num">{g} · {fmtInterval(schedule(c, g, now, d.prof.retention).due! - now)}</small></button>))}
             </div>}
           </motion.div>
         )}
