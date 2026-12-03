@@ -184,9 +184,9 @@ export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.stat
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
 
 /** Dia com estudo real em algum idioma (sem contar congelamento nem escudo). */
-const studied = (k: string) => Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec) })
+const studied = (k: string) => Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec || x.drills) })
 /** W08: dias com estudo real (para a constância semanal). */
-export const studiedDays = () => { const s = new Set<string>(); for (const d of Object.values(app.data)) for (const [k, x] of Object.entries(d.days)) if (x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec)) s.add(k); return s }
+export const studiedDays = () => { const s = new Set<string>(); for (const d of Object.values(app.data)) for (const [k, x] of Object.entries(d.days)) if (x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec || x.drills)) s.add(k); return s }
 /** W08: dias de escudo de plantão marcados. */
 export const shieldDays = () => new Set([...(app.global.freeze?.shield || []), ...blockDays(agendaOf(app.global.agenda).blocked)])
 /** Dia conta para a sequência com qualquer estudo, congelamento gasto ou escudo de plantão (W08). */

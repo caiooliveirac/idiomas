@@ -190,6 +190,8 @@ campaign(lang: string, ctx: GameCtx): CampaignState
 - Mogavi 2022: "Ler" usa cobertura ≥ 97 % em texto real, que depende de o aluno marcar as palavras que não sabe; é a fraqueza mais óbvia (ver pontos fracos). Não vira XP, só território.
 - **Refinos feitos neste ciclo:** (1) Enter durante composição do IME (japonês) disparava a correção antes de escolher o kanji; agora ignora `isComposing`; (2) a gravação da melhor marca saiu do render para um efeito; (3) nova tentativa da fase 1 exige frases diferentes das anteriores, não só da fase 2; (4) fase 2 reprovada volta a "ferido" sem perder a fase 1.
 
+**Revisão independente (Codex nos PRs #42 e #61, 2026-12-03), corrigida no PR seguinte:** evento de tocar o episódio (`done`) ocupava a 1ª tentativa e anulava o questionário; recast sem `item` podia ser reenviado para farmar (agora no máximo 5 por dia); dia só de Treinar não contava na semana (`drills`); a Agenda apaga plantões passados, então o escudo também fica em `freeze.shield` como histórico; fase do chefe interrompida ficava presa (agora retoma); frase repetida no mesmo lote e frases de fase 2 reprovada voltavam (agora recusadas, histórico em `rec.old`); Ler contava texto gerado como real (agora exige `meta.real`).
+
 ## Pendências e próxima ação
 
 - Pendência (W11): `Train.tsx` ciclo grava shadowing sem `meta.asr`; pedir campo opcional `asr: true` quando houve reconhecimento de voz.

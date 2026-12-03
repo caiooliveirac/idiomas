@@ -10,7 +10,7 @@ const LEX: Record<string, string[]> = {
   ar: ['محطة', 'موعد', 'تشخيص', 'مناوبة', 'وصفة', 'طوارئ', 'إحالة', 'ضغط'],
 }
 const cards = (lang: string): Card[] => LEX[lang].map((l, i) => ({ id: 'c' + i, word: l, lemma: l, front: `**${l}** steht im Satz ${i}.`, created: 0, state: 'review', S: 10 }))
-const items = (lang: string, n: number, tag = 'a'): BossItem[] => Array.from({ length: n }, (_, i) => { const l = LEX[lang][i % 8]; return { lemma: l, text: `${tag}${i} ___ ${tag}`, answer: l } })
+const items = (lang: string, n: number, tag = 'a'): BossItem[] => Array.from({ length: n }, (_, i) => { const l = LEX[lang][i % 8]; return { lemma: l, text: `${tag}${String.fromCharCode(97 + i)}x ___ ${tag}`, answer: l } })
 const ans = (n: number, ok: number, hint = 0): BossAnswer[] => Array.from({ length: n }, (_, i) => ({ ok: i < ok, hint: i < hint }))
 const boss = (lang = 'de') => newBoss(lang, WEEK, LEX[lang])
 const seen = seenSentences(cards('de'))
@@ -99,5 +99,20 @@ describe('chefe: idiomas', () => {
       expect(isRight(` ${LEX[lang][2]}. `, LEX[lang][2])).toBe(true)
       expect(isRight(LEX[lang][3], LEX[lang][2])).toBe(false)
     }
+  })
+})
+
+describe('chefe: achados da revisão do Codex (#61)', () => {
+  it('frase repetida no mesmo lote é recusada', () => {
+    const its = items('de', P1_N); its[1] = { ...its[0] }
+    expect(checkItems(its, boss(), seen, P1_N)).toContain('frase repetida no mesmo lote')
+  })
+  it('frases da fase 2 reprovada não voltam na tentativa seguinte', () => {
+    let r = bossNext(boss(), { type: 'start1', items: items('de', P1_N), seen }, T0)
+    r = bossNext(r, { type: 'finish1', answers: ans(P1_N, P1_N) }, T0 + H)
+    r = bossNext(r, { type: 'start2', items: items('de', P2_N, 'b'), seen }, T0 + H + GAP_MS)
+    r = bossNext(r, { type: 'finish2', answers: ans(P2_N, 1) }, T0 + H + GAP_MS + H)
+    expect(() => bossNext(r, { type: 'start2', items: items('de', P2_N, 'b'), seen }, T0 + H + GAP_MS + 2 * H)).toThrow(/repetida/)
+    expect(bossNext(r, { type: 'start2', items: items('de', P2_N, 'c'), seen }, T0 + H + GAP_MS + 2 * H).tries.p2).toBe(2)
   })
 })
