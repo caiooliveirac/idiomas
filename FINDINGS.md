@@ -185,3 +185,16 @@ Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspir
 4. **Sem harness de testes.** Todos exigem testes no DoD; o repo não tem nenhum. W01 instala o vitest e o script `check`.
 5. **Tamanho do bundle.** Tudo vai num HTML único (limite 16 MB). Dados linguísticos precisam ser compactos e por idioma (W10 decide o formato).
 6. **Escala de 25 idiomas.** Qualquer dado ou cena precisa de um plano para idiomas sem `Intl.Segmenter` bom ou com escrita não latina (zh, ja, th, ar, he, ko). Cada workstream testa pelo menos de, ja e ar.
+
+## W09 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | Workstream | Uso | O que se aproveitou |
+|---|---|---|---|---|
+| pyBKT (estudado) | https://github.com/CAHLR/pyBKT | W09 | Adaptação (port mínimo em TS) | Forward de `predict_onestep`; variantes `multigs` (chute/deslize por nível de evidência) e `forgets`; limites de inicialização |
+| pyKT (estudado) | https://github.com/pykt-team/pykt-toolkit | W09 | Pesquisa | DKT/AKT/`dkt_forget` exigem milhares de alunos: fora. Pré-processadores de ASSISTments/EdNet/slepemapy |
+| ASSISTments 2009 (amostra do pyBKT-examples) | https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv | W09 | Dados de teste offline | Comparação BKT × BKT+esquecimento × Elo × PFA × logitdec (spec W09 §8) |
+| LKT, Logistic Knowledge Tracing (extra) | https://github.com/imrryr/LKT | W09 | Adaptação | `logitdec`/`propdec` (sucessos e falhas decaídos) como estimador de apoio; melhor log loss no teste |
+| PFA, Pavlik, Cen e Koedinger 2009 (extra) | https://www.stat.cmu.edu/~brian/nynke/726-2021/project%20HCI%20Prereqs%20(Elaine,%20Smeet%20&%20Zhou)/articles/Pavlik,%20Cen%20Kodeinger%2009.pdf | W09 | Inspiração | Sucessos e falhas como preditores separados |
+| Elo em sistemas adaptativos, Pelánek 2016 (extra) | https://www.fi.muni.cz/~xpelanek/publications/CAE-elo.pdf | W09 | Inspiração | Função de incerteza `K = α/(1+β·n)`; ideia de sondar itens incertos |
+| Duolingo half-life regression (extra) | https://github.com/duolingo/halflife-regression | W09, W02 | Pesquisa | Meia-vida com √(1+acertos), √(1+erros); FSRS já cobre retenção de cards |
+| Duolingo Birdbrain (extra) | https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain | W09 | Inspiração | Habilidade × dificuldade atualizadas a cada exercício para escolher a sessão |

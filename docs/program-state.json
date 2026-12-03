@@ -106,11 +106,11 @@
       "depends": [
         "W01"
       ],
-      "state": "especificada",
-      "spec": "docs/specs/W09.md (criar)",
-      "branch": null,
+      "state": "spec pronta; aguardando W01 para codar",
+      "spec": "docs/specs/W09-dominio-diretor.md",
+      "branch": "claude/project-thread-dbfcwd",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "quando W01 mergear: ler events.ts e começar src/lib/mastery/bkt.ts + testes"
     },
     {
       "id": "W10",
