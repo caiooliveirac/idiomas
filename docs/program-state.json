@@ -106,11 +106,14 @@
       "depends": [
         "W01"
       ],
-      "state": "spec pronta; aguardando W01 para codar",
+      "state": "fatias 1, 2, 3a mergeadas; espera eventos do W01",
       "spec": "docs/specs/W09-dominio-diretor.md",
       "branch": "claude/project-thread-dbfcwd",
-      "prs": [],
-      "next": "quando W01 mergear: ler events.ts e começar src/lib/mastery/bkt.ts + testes"
+      "prs": [
+        15,
+        20
+      ],
+      "next": "evidence.ts sobre src/lib/events.ts quando o W01 mergear"
     },
     {
       "id": "W10",
