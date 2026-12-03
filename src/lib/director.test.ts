@@ -79,3 +79,14 @@ describe('apportion', () => {
   })
   it('peso zero fica zero', () => expect(apportion([1, 0, 1], 10)).toEqual([5, 0, 5]))
 })
+
+describe('adendo Meta', () => {
+  it('toda sessão tem leitura graduada (ou missão), mesmo cansado ou com atraso', () => {
+    for (const o of [{}, { due: 600 }, { today: { min: 100, reviews: 10, again: 0 } }, { goal: 'fala' as const }, { minutes: 15 }])
+      expect(get(plan(base(o)), 'ler')?.min || 0).toBeGreaterThanOrEqual(3)
+  })
+  it('respeita a ordem de prioridade das misconceptions recebidas (pré-requisito antes)', () => {
+    const p = plan(base({ misc: [{ id: 'gen:Caso/Declinação', title: 'base', n14: 3, remedy: 'produzir' }, { id: 'gen:Preposição/Partícula', title: 'depende', n14: 6, remedy: 'produzir' }] }))
+    expect(get(p, 'contraste')!.why).toMatch(/base/)
+  })
+})

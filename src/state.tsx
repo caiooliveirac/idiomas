@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react'
 import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
 import { dueQueue, type Card } from './lib/fsrs'
+import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
 import { processInbox, buildSummary, type InboxDoc, type FsrsParams } from './lib/agentInbox'
@@ -141,7 +142,8 @@ export function setLang(code: string) { app.global.current = code; saveGlobal();
 export function setStatus(code: string, status: Status) { app.global.langs[code].status = status; saveGlobal(); if (status !== 'later') loadLang(code); bump() }
 export function setLevel(code: string, level: Level) { app.global.langs[code].level = level; if (L(code)) { L(code).prof.level = level; saveProf(code) } saveGlobal(); bump() }
 
-export const queueFor = (code = app.global.current) => { const d = L(code); if (!d) return []; return dueQueue(d.cards, d.prof.newPerDay - day(code).newCards) }
+/** Fila do dia: a agenda do FSRS decide o quê; a ordem é intercalada por tópico (no máx. 5 seguidos do mesmo domínio, W09). */
+export const queueFor = (code = app.global.current) => { const d = L(code); if (!d) return []; return interleave(dueQueue(d.cards, d.prof.newPerDay - day(code).newCards).map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c) }
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
 

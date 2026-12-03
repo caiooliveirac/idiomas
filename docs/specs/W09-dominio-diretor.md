@@ -147,11 +147,11 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 - [x] Fatia 2: `director.ts` + 15 testes; `Today.tsx` usa o plano, mostra o porquê, etiqueta (prioridade/reforço/sondagem/leve) e seletor de objetivo (`prof.goal`).
 - [x] Fatia 3a: `misconceptions.ts` sobre `gapEx` e `interf` (confusão, supergeneralização, interferência, dependência de pista via snapshot) + 13 testes em de, ja e ar; remédio no diretor.
 - [ ] Fatia 3b: prompt do recast devolve `used` (evidência positiva de construção) e o recast grava evento — espera W01.
-- [ ] Fatia 4: painel de domínio (rótulos, sem evidência ≠ não sabe) + misconceptions na UI. PR + publicação.
-- [ ] Grafo de pré-requisitos em JSON (`src/lib/mastery/prereq.ts`) usado pelo diretor.
+- [x] Fatia 4: painel de domínio em Progresso (`src/views/Mastery.tsx`): grafo de construções com rótulo por nó, tracejado neutro para sem evidência, misconceptions com exemplo e remédio.
+- [x] Grafo de pré-requisitos (`src/lib/mastery/prereq.ts`) em DAG com validação de ciclo que lista o caminho, desbloqueio por maestria ≥ 0,8 ou estabilidade ≥ 7 d, grafo de construções por idioma (acíclico nos 25, testado) e ordem das misconceptions pela base (`byPrereq`), usada pelo diretor.
 - [x] Ciclo de crítica 1 (contra pyBKT/LKT/Pelánek) registrado na seção 9.
-- [ ] Ciclo de crítica 2 registrado na seção 9.
-- [ ] Teste em de, ja e ar (lógica e UI) com evidência.
+- [x] Ciclo de crítica 2 registrado na seção 9.
+- [x] Teste em de, ja e ar (lógica: testes com lemas e frases das três escritas; UI: capturas do Hoje e do painel em de e ja no desktop e ar no celular).
 - [x] Publicação do Artifact v12 com o diretor no Hoje.
 - [ ] Atualizar program-state, spec (feito, evidência, pendências, próxima ação) e memória do projeto.
 
@@ -188,6 +188,27 @@ Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; 
 3. Na captura em de/ja/ar, o porquê aparecia genérico para todas as linhas. Agora cada linha diz o motivo específico (atraso, modalidade para trás com minutos, prova, cansaço) e só cai no texto padrão quando não há motivo especial.
 **Evidência.** `npm run check`: 53 testes passando; captura do Hoje com de (B2.1), ja (A1) e ar (A0) em foco, sem erros no console.
 
+### Ciclo 2 (2026-12-03, adendo do Meta e painel)
+**Contra o Armin.** O Armin trava o dependente até todo pré-requisito estar em revisão com estabilidade ≥ piso. Adotado, mais a alternativa de maestria ≥ 0,8. A recusa de ciclo do Armin não diz onde está o ciclo; a nossa devolve o caminho (teste `a → b → c → a`).
+**Contra Math Academy / *Make It Stick*.** Intercalação ajuda discriminação, mas não pode bagunçar a prioridade da agenda: a reordenação é estável e só mexe quando há mais de 5 seguidos.
+**Problemas achados nas capturas e corrigidos.**
+1. Viés de seleção: o recast só registra erros, então duas falhas marcavam "não sabe ainda" sem nenhuma chance de acerto aparecer. Agora a evidência legada pesa 0,5 (duas falhas = incerto) até o `used` do recast trazer acertos.
+2. "Concordância" aparecia no grafo do japonês; idiomas sem concordância (ja, ko, zh, vi, th, id) não recebem mais esse nó por conjugação.
+3. Vizinhos Haus/Maus apareciam como "errado → certo"; agora aparecem lado a lado, sem tachado.
+4. Interferência sem exemplo datado mostrava "0 em 14 dias"; agora mostra o total, e o idioma aparece pelo nome.
+5. Ordem do contraste: confusão lexical não tem pré-requisito e não pode ser empurrada para o fim; `byPrereq` dá profundidade 0 a ela.
+**Evidência.** `npm run check`: 164 testes no main com os outros workstreams; capturas do painel em de e ja (desktop) e ar (celular, RTL), sem erros de página.
+
+### Adendo do Meta (PR #23, D-30 a D-36), aplicado em 2026-12-03
+- [x] Grafo de pré-requisitos em DAG com validação de ciclo (lista o caminho), desbloqueio por estabilidade ≥ limiar ou maestria ≥ 0,8, visual em grafo. [INSPIRADO EM: Armin, https://github.com/ansanabria/armin, MIT] [MELHORIA] caminho do ciclo e maestria como critério alternativo.
+- [x] Construtor de sessão (`src/lib/mastery/session.ts`): intercalação com no máx. 5 seguidos do mesmo tópico (ligada na fila de cards via `queueFor`, só ordem, sem mudar quantos), ~20 % de novos só com pré-requisito liberado (`buildSession`, com piso para quem começa). [INSPIRADO EM: Math Academy, https://mathacademy.com/how-our-ai-works, produto fechado] e *Make It Stick* (livro).
+- [x] 1 leitura graduada (ou missão) por sessão: o diretor sempre inclui Ler, mesmo com cansaço ou atraso (teste).
+- [x] Métrica de acerto na 1ª tentativa por tópico (`firstTry`), pura e testada. Exibição espera o log do W01.
+- [x] Vizinhos confundíveis no motor de misconceptions (`neighbors.ts`): forma parecida (edição ≤ 1–2 sem diacríticos; han/kana um caractere) e só vira misconception quando os dois itens já tiveram lapso. [IDEIA ORIGINAL] trade-off: semelhança formal sem lapso fica fora para não gerar alarme falso.
+- [x] Bases extras Armin, Math Academy e *Make It Stick* em FINDINGS.
+- [ ] Usar `buildSession` (cota de 20 % de novos) na fila: depende do W02 (dono da agenda) aceitar a política; hoje só a ordem intercalada está ligada. Combinar com W02.
+- [x] Proibidos (D-35): nada aqui dá pontos por volume, mostra resposta antes da tentativa ou pune; ReviewLog não foi tocado (D-32).
+
 ## 10. Sessão de 2026-12-03
 - **Feito:** leitura completa, estudo das bases no código, avaliação offline, spec, FINDINGS, program-state.
 - **Evidência:** tabela da seção 8 (script em `docs/specs/W09/eval-kt.py`).
@@ -199,3 +220,12 @@ Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; 
 - **Arquivos:** `src/lib/mastery/{types,bkt,index,misconceptions}.ts` + testes, `src/lib/director.ts` + testes, `src/views/Today.tsx`, `src/state.tsx` (`prof.goal`).
 - **Pendências:** fatias 1b, 3b e 4, grafo de pré-requisitos, ciclo 2, ligar sondagem (`uncertain`) quando houver snapshot.
 - **Próxima ação exata:** quando `src/lib/events.ts` existir no main, escrever `src/lib/mastery/evidence.ts` (mapa da §3) e gravar `l-<lang>/meta/mastery` a partir do log.
+
+## Handoff (D-31)
+**Arquivos do W09:** `src/lib/mastery/{types,bkt,index,misconceptions,neighbors,prereq,session}.ts` e testes, `src/lib/mastery/fixtures/*`, `src/lib/director.ts` e teste, `src/views/Mastery.tsx`; aditivos em `src/views/Today.tsx` (diretor), `src/views/Progress.tsx` (painel), `src/state.tsx` (`prof.goal`, fila intercalada).
+**Testes:** `npm run check` → 164 passando (W09: bkt 20, synthetic 1, director 17, misconceptions 18, prereq 9, session 7). `npm run build` → `dist/artifact.html` 648 KB.
+**Não feito:** adaptador de eventos do W01 (`evidence.ts`), snapshot em `l-<lang>/meta/mastery`, `used` no recast, sondagem ligada ao snapshot, exibir acerto na 1ª tentativa, cota de 20 % de novos na fila (W02).
+**A próxima sessão precisa saber:** sem o log, o domínio de construções vem só de erros (peso 0,5). Os parâmetros do BKT são fixos por nível; recalibrar com `docs/specs/W09/eval-kt.py` adaptado ao CSV do W01 quando houver ~2.000 eventos.
+**5 formas de falhar:** (1) evidência só negativa faz tudo parecer frágil; (2) o LLM classifica errado a categoria do erro e o grafo acusa a construção errada; (3) vizinhos formais em idiomas aglutinantes (fi, hu, tr) geram pares demais; (4) o diretor depende de `sec` por aba, e tempo com a aba aberta sem estudar infla a modalidade; (5) parâmetros de ASSISTments (matemática) não valem para idiomas.
+**3 pontos fracos e mitigação:** (a) sem acertos de construção → pedir `used` no recast (fatia 3b) e dar peso igual; (b) cansaço medido por sinais grosseiros → acrescentar tempo de resposta quando o W01 gravar `ms`; (c) grafo de construções é genérico por traços → deixar o Claude propor arestas por idioma via caixa de entrada do W12, validadas por `addEdge` (recusa ciclo).
+**Próximo passo exato:** quando `src/lib/events.ts` existir no main, criar `src/lib/mastery/evidence.ts` com o mapa da §3 e chamar `build()` sobre os eventos no carregamento do idioma, gravando `l-<lang>/meta/mastery`.

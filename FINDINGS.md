@@ -315,4 +315,6 @@ O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada
 | CardOverflow (CouchDB/PouchDB), Mochi, sync do Anki | W12 | Pesquisa (portabilidade) |
 | llm-tutor | W12 | Pesquisa |
 | GMENEcho, OpenLabyrinth, Onco-Shikshak, Amboss, qbanks | — | Residência (docs/residencia-ideias.md) |
-
+| Armin (estudado, extra do Meta) | https://github.com/ansanabria/armin | W09 | Adaptação (MIT) | `packages/core/src/prereq-graph.ts` (índice de adjacência, `wouldCreateCycleIndexed`) e `scheduler.ts:isPrereqSecured` (revisão + estabilidade ≥ piso) → `src/lib/mastery/prereq.ts`, com o caminho do ciclo e maestria ≥ 0,8 |
+| Math Academy (extra do Meta) | https://mathacademy.com/how-our-ai-works | W09 | Inspiração (fechado) | Grafo de conhecimento, intercalação e revisão implícita (FIRe, https://justinmath.com/individualized-spaced-repetition-in-hierarchical-knowledge-structures/) → construtor de sessão |
+| *Make It Stick* (Brown, Roediger e McDaniel, 2014; extra do Meta) | livro | W09 | Pesquisa | Prática intercalada e recuperação → limite de 5 seguidos e métrica de acerto na 1ª tentativa |

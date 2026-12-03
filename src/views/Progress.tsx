@@ -7,6 +7,7 @@ import { useAsk, useCaps, Panel, Stat } from '../ui'
 import { VocabBars, vocabNote } from './Train'
 import { go } from '../state'
 import { langName, bridges } from '../lib/polyglot'
+import MasteryPanel from './Mastery'
 import { MARKS, totalH, markOf, goalMin, goalCheck } from '../lib/input'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
@@ -125,6 +126,7 @@ export default function Progress() {
           <p className="text-sm text-muted mt-3">Exame de referência: {lang.exam}. {left != null && left > 0 ? `Faltam ${left} dias: cerca de ${Math.round(left * p.minutes / 60)} horas no ritmo atual e ${Math.round(left * p.newPerDay * 0.85).toLocaleString('pt-BR')} palavras novas retidas.` : 'Retenção de 90% é o padrão recomendado do FSRS; 95% dobra a carga de revisões.'}</p>
         </Panel>
       </div>
+      <MasteryPanel code={code} />
       <details className="mt-6"><summary className="cursor-pointer font-bold py-2">Dados para analisar no chat com o Claude</summary>
         <textarea className="input font-mono text-xs" rows={8} readOnly value={JSON.stringify(summary(), null, 1)} />
         <button className="btn sm ghost mt-2" onClick={() => navigator.clipboard?.writeText(JSON.stringify(summary())).catch(() => {})}>Copiar</button>
