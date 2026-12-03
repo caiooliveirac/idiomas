@@ -7,3 +7,6 @@ dist/
 audio/**/*.lock
 audio/**/*.part
 __pycache__/
+
+# W21: pacote HD (Poly Haven) servido só pelo site, de IDIOMAS_WORLD_DIR/hd
+public/world/hd

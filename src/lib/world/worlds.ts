@@ -17,6 +17,8 @@ export interface Sign { text: string; bg: string; fg: string; sub?: string }
 export interface Building {
   id: string
   style: BuildingStyle
+  /** Casa fotográfica do pacote HD (só no site) que substitui o volume desenhado; a placa continua. */
+  hd?: { id: string; scale?: number }
   /** Centro da base. */
   x: number; z: number
   w: number; d: number
@@ -51,6 +53,8 @@ export interface World {
   buildings: Building[]
   props: Prop[]
   missionNpcs: MissionNpc[]
+  /** Objetos fotoescaneados (Poly Haven, CC0) que só o site serve, de /world/hd (D-85, adendo 3). Sem eles a cena fica igual. */
+  decor?: Decor[]
   spawn: { x: number; z: number }
   /** Nome do papel (city.ts) no idioma-alvo, para a placa sobre a cabeça. */
   roleName: Record<string, string>
@@ -58,6 +62,22 @@ export interface World {
   roleLook: Record<string, Look>
   /** Fala do morador no idioma-alvo. */
   say: (n: Npc, ctx: SayCtx) => string
+}
+
+/** Modelo do pacote HD em escala real (metros). pick fica só com a metade esquerda/direita de um arquivo com duas variantes. r > 0 vira obstáculo. */
+export interface Decor {
+  id: string; x: number; z: number; y?: number; rot?: number; scale?: number; pick?: 'left' | 'right'; r?: number
+  /** Casa de fundo (hd/buildings): largura da fachada em metros e, se ficar dentro do mapa, a caixa de colisão [x0, z0, x1, z1]. */
+  house?: { w: number; box?: [number, number, number, number] }
+}
+
+/** Objeto da planta → modelo HD que o substitui quando o site serve /world/hd. */
+export const HD_FOR: Partial<Record<Prop['kind'], { id: string; scale: number; tree?: boolean; house?: boolean }>> = {
+  lamp: { id: 'street_lamp_01', scale: 1 },
+  /** obelisco com cocho de pedra (Lost_Gecko, CC-BY): scale = largura da base em metros */
+  fountain: { id: 'nivelles-fountain', scale: 3.2, house: true },
+  tree: { id: 'island_tree_01_lite', scale: 1.55, tree: true },
+  pine: { id: 'tree_small_02_lite', scale: 1.5, tree: true },
 }
 
 export interface SayCtx { lemma?: string; beast?: string; weak?: Track; left?: number; text?: string }
@@ -139,10 +159,10 @@ export const DE_WORLD: World = {
   sky: '#bcd3e6', fog: '#d9e2ea', ground: '#7d8b5a', plaza: '#a39b8e',
   buildings: [
     // Nordseite: Fachwerkzeile
-    { id: 'arquivo', style: 'fachwerk', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#efe6d2', roof: '#8e3b2a', sign: { text: 'Stadtarchiv', sub: 'Karteikarten', bg: '#2f3a46', fg: '#f3ead7' } },
-    { id: 'biblioteca', style: 'fachwerk', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#f2dcc0', roof: '#7a3324', sign: { text: 'Stadtbibliothek', sub: 'Lesen', bg: '#5b2333', fg: '#fbefe0' } },
-    { id: 'apotheke', style: 'fachwerk', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Apotheke', bg: '#c8102e', fg: '#ffffff' } },
-    { id: 'baeckerei', style: 'fachwerk', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#f6e7b9', roof: '#8a3a26', sign: { text: 'Bäckerei Schmidt', sub: 'seit 1898', bg: '#6b4423', fg: '#fff3d6' } },
+    { id: 'arquivo', hd: { id: 'troyes-house-1' }, style: 'fachwerk', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#efe6d2', roof: '#8e3b2a', sign: { text: 'Stadtarchiv', sub: 'Karteikarten', bg: '#2f3a46', fg: '#f3ead7' } },
+    { id: 'biblioteca', hd: { id: 'troyes-shop-1' }, style: 'fachwerk', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#f2dcc0', roof: '#7a3324', sign: { text: 'Stadtbibliothek', sub: 'Lesen', bg: '#5b2333', fg: '#fbefe0' } },
+    { id: 'apotheke', hd: { id: 'troyes-shop-4' }, style: 'fachwerk', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Apotheke', bg: '#c8102e', fg: '#ffffff' } },
+    { id: 'baeckerei', hd: { id: 'troyes-shop-5' }, style: 'fachwerk', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#f6e7b9', roof: '#8a3a26', sign: { text: 'Bäckerei Schmidt', sub: 'seit 1898', bg: '#6b4423', fg: '#fff3d6' } },
     { id: 'radio', style: 'funk', x: 17, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'radio', plaster: '#dfe3e6', sign: { text: 'Funkhaus', sub: 'Radio Altstadt', bg: '#1f4e79', fg: '#ffffff' } },
     // Südseite
     { id: 'klinikum', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', sign: { text: 'Klinikum · Notaufnahme', bg: '#c8102e', fg: '#ffffff' } },
@@ -168,6 +188,34 @@ export const DE_WORLD: World = {
     { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
     { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
     { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: DRESS('#b45309', '#c99366', '#1f1410'), line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
+  ],
+  decor: [
+    // casas de fundo fechando a praça (fotos de Troyes, CC-BY Lost_Gecko); fora do mapa, sem colisão
+    { id: 'troyes-house-2', x: -32.5, z: -14, rot: Math.PI / 2, house: { w: 8 } }, { id: 'troyes-house-3', x: -32.5, z: -5.5, rot: Math.PI / 2, house: { w: 8 } },
+    { id: 'troyes-shop-2', x: -32.5, z: 3, rot: Math.PI / 2, house: { w: 8.2 } }, { id: 'troyes-corner-1', x: -32.5, z: 11.5, rot: Math.PI / 2, house: { w: 7.5 } },
+    { id: 'troyes-shop-3', x: 32.5, z: -14, rot: -Math.PI / 2, house: { w: 8.2 } }, { id: 'troyes-shop-8', x: 32.5, z: -2, rot: -Math.PI / 2, house: { w: 14.4 } },
+    { id: 'troyes-shop-6', x: 32.5, z: 9, rot: -Math.PI / 2, house: { w: 7 } },
+    { id: 'troyes-house-1', x: -27, z: -27.5, house: { w: 8.4 } }, { id: 'troyes-filler-1', x: 25.5, z: -11.6, house: { w: 4.2, box: [23.4, -18.5, 27.6, -11.6] } },
+    { id: 'troyes-shop-6', x: 19.5, z: 16.5, rot: Math.PI, house: { w: 7, box: [16, 16.5, 23, 22.9] } }, { id: 'troyes-filler-1', x: 25.4, z: 16.5, rot: Math.PI, house: { w: 4.2, box: [23.3, 16.5, 27.5, 22.9] } },
+    // café da Bäckerei
+    { id: 'outdoor_table_chair_set_01', x: 5.4, z: -9.6, rot: 0.4, r: 0.6 }, { id: 'outdoor_table_chair_set_01', x: 9.8, z: -9.7, rot: -0.3, r: 0.6 },
+    { id: 'planter_box_01', x: 4.3, z: -11.2, r: 0.4 }, { id: 'planter_box_01', x: 10.6, z: -11.2, r: 0.4 },
+    { id: 'potted_plant_01', x: 3.4, z: -11.1, r: 0.3 },
+    // Apotheke
+    { id: 'planter_pot_clay', x: -1.9, z: -11.2, scale: 2.2 }, { id: 'planter_pot_clay', x: 1.9, z: -11.2, scale: 2.2 },
+    // Stadtarchiv: barril e caixotes
+    { id: 'wine_barrel_01', x: -22.6, z: -10.9, r: 0.45 }, { id: 'wooden_crate_01', x: -21.6, z: -10.8, rot: 0.3, r: 0.45 }, { id: 'wooden_crate_01', x: -21.6, z: -10.8, y: 0.34, rot: -0.2 },
+    // Wochenmarkt
+    { id: 'wooden_crate_01', x: 7.1, z: 4.9, rot: -0.3, r: 0.45 }, { id: 'wicker_basket_01', x: 7.1, z: 4.9, y: 0.34, rot: 0.4 },
+    { id: 'wooden_crate_01', x: 11.2, z: 2.6, rot: -0.5, r: 0.45 }, { id: 'wine_barrel_01', x: 12.2, z: 3.4, r: 0.45 },
+    // praça: lixeiras, hidrante, tampas de bueiro
+    { id: 'metal_trash_can', x: -6.2, z: 5.4, scale: 0.9, r: 0.9 }, { id: 'metal_trash_can', x: 6.6, z: -5.5, rot: Math.PI, scale: 0.9, r: 0.9 },
+    { id: 'fire_hydrant', x: -9.2, z: 11.2, pick: 'left', r: 0.3 },
+    { id: 'water_manhole_cover', x: 2.5, z: -3 }, { id: 'water_manhole_cover', x: -12, z: 3.2 }, { id: 'water_manhole_cover', x: 14, z: -2 },
+    // Klinikum e Gründerzentrum
+    { id: 'potted_plant_01', x: -19.4, z: 11.2, r: 0.3 }, { id: 'potted_plant_01', x: -12.6, z: 11.2, r: 0.3 },
+    { id: 'modular_street_seating', x: -3.6, z: 11.4, r: 0 },
+    { id: 'planter_box_01', x: 6, z: 11.6, r: 0.4 }, { id: 'planter_box_01', x: 13, z: 11.6, r: 0.4 },
   ],
   spawn: { x: 0, z: 7.5 },
   roleName: DE_NAME,
@@ -220,18 +268,29 @@ export interface Circle { x: number; z: number; r: number }
 
 const R_PROP: Partial<Record<PropKind, number>> = { fountain: 2.3, litfass: 0.75, tree: 0.45, pine: 0.4, lamp: 0.15, ubahn: 0.3, stage: 2.2, stall: 1.3, arena: 0, ambulance: 1.6, car: 1.4, bench: 0.8 }
 
-/** Obstáculos: caixas dos prédios e círculos dos objetos. A arena é um anel aberto (só a borda bloqueia). */
-export function colliders(w: World): { boxes: Box[]; circles: Circle[] } {
+/** Obstáculos de um enfeite HD. Só entram quando o modelo carregou (o Artifact e a falta do pacote não deixam obstáculo invisível). */
+export function decorColliders(d: Decor): { boxes: Box[]; circles: Circle[] } {
+  const boxes: Box[] = [], circles: Circle[] = []
+  if (d.r) circles.push({ x: d.x, z: d.z, r: d.r })
+  if (d.house?.box) { const [x0, z0, x1, z1] = d.house.box; boxes.push({ x0, z0, x1, z1 }) }
+  return { boxes, circles }
+}
+
+/** Obstáculos: caixas dos prédios e círculos dos objetos. A arena é um anel aberto (só a borda bloqueia).
+ *  `decor` são os enfeites HD já colocados (padrão: nenhum, a cena leve). */
+export function colliders(w: World, decor: Decor[] = []): { boxes: Box[]; circles: Circle[] } {
   const boxes = w.buildings.map(b => {
     const hw = (b.face % 2 === 0 ? b.w : b.d) / 2, hd = (b.face % 2 === 0 ? b.d : b.w) / 2
     return { x0: b.x - hw, z0: b.z - hd, x1: b.x + hw, z1: b.z + hd }
   })
-  const circles: Circle[] = []
+  const circles: Circle[] = [], extra: Box[] = []
   for (const p of w.props) {
     const r = (R_PROP[p.kind] ?? 0.3) * (p.kind === 'fountain' ? (p.scale || 1) / 4.2 : 1)
     if (r > 0) circles.push({ x: p.x, z: p.z, r })
   }
-  return { boxes, circles }
+  for (const d of decor) { const c = decorColliders(d); circles.push(...c.circles); extra.push(...c.boxes) }
+  // as caixas das casas de fundo vêm depois das dos prédios (o índice i de boxes continua sendo o do prédio i)
+  return { boxes: [...boxes, ...extra], circles }
 }
 
 /** Empurra (x, z) para fora dos obstáculos e para dentro do mapa. Raio do boneco 0,35 m. */
@@ -265,7 +324,7 @@ export interface Placed { npc: Npc; x: number; z: number; name: string; look: Lo
 
 /** Posiciona os NPCs da Campanha no mundo: estável para o mesmo estado, sem dois no mesmo lugar, fora de obstáculo. */
 export function placeNpcs(w: World, list: Npc[]): Placed[] {
-  const col = colliders(w), used: [number, number][] = []
+  const col = colliders(w, w.decor), used: [number, number][] = []
   const anchorOf = (role: string): [number, number] => {
     const key = ROLE_AT[role] || 'fountain'
     const b = w.buildings.find(x => x.station === key)

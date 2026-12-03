@@ -2,7 +2,7 @@
 // Terceira pessoa: andar e correr relativos à câmera, rolar, girar a câmera arrastando, aproximar com a roda ou pinça,
 // tocar no chão para ir até lá. A cena pausa fora da tela e a qualidade cai sozinha se o celular não der conta.
 import * as THREE from 'three'
-import { colliders, resolve, nearest, doorOf, type World, type Placed, type Near } from '../../lib/world/worlds'
+import { colliders, decorColliders, resolve, nearest, doorOf, HD_FOR, type World, type Placed, type Near } from '../../lib/world/worlds'
 import type { Station } from '../../lib/game/city'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -11,7 +11,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
-import { building, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, type Rig } from './build'
+import { building, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, hdManifest, hdObject, type Rig } from './build'
 import { cobble, grass } from './textures'
 
 export interface EngineOpts {
@@ -120,7 +120,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const ground = [g0, plaza]
 
   // prédios e objetos
-  w.buildings.forEach((b, i) => scene.add(building(b, o.accent, i + 1)))
+  const bGroups = w.buildings.map((b, i) => { const g = building(b, o.accent, i + 1); scene.add(g); return g })
   const mixers: THREE.AnimationMixer[] = []
   let beastObj: THREE.Object3D | null = null
   const props = await Promise.all(w.props.map(p => prop(p, base, p.kind === 'arena' && o.beastAlive ? (b) => {
@@ -269,6 +269,53 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
   }
 
+  /** Site com /world/hd: troca postes, bancos e árvores pelos modelos fotoescaneados e espalha os objetos da praça.
+   *  Carrega depois do primeiro quadro, para a cena abrir rápido; árvores HD (300 mil triângulos) só fora do celular. */
+  async function applyHd() {
+    const hd = await hdManifest(base)
+    if (!hd || !alive) return
+    // casa fotográfica: largura da fachada = largura do prédio, frente alinhada à frente dele; some o volume desenhado, fica a placa
+    const fitHouse = (x: THREE.Object3D, width: number, center = false) => {
+      const bb = new THREE.Box3().setFromObject(x), sz = bb.getSize(new THREE.Vector3())
+      const s = width / (sz.x || 1)
+      x.scale.setScalar(s)
+      x.position.set(-((bb.min.x + bb.max.x) / 2) * s, -bb.min.y * s, (center ? -(bb.min.z + bb.max.z) / 2 : -bb.max.z) * s)
+      const g = new THREE.Group(); g.add(x); return g
+    }
+    const swaps = w.props.map(async (p, i) => {
+      const m = HD_FOR[p.kind]
+      if (!m || !hd.has(m.id) || (m.tree && coarse)) return
+      const x0 = await hdObject(m.id, base, undefined, m.house)
+      if (!x0 || !alive) return
+      const x = m.house ? fitHouse(x0, m.scale, true) : x0
+      x.position.set(p.x, 0, p.z); x.rotation.y = p.rot || 0; if (!m.house) x.scale.setScalar(m.scale * (p.scale || 1))
+      scene.add(x); props[i].visible = false
+      if (m.tree) x.userData.hdTree = true
+      const f = fadeable.find(e => e.p === p); if (f) f.o = x
+    })
+    const houses = w.buildings.map(async (b, i) => {
+      if (!b.hd || !hd.has(b.hd.id)) return
+      const x = await hdObject(b.hd.id, base, undefined, true)
+      if (!x || !alive) return
+      const h = fitHouse(x, b.w * (b.hd.scale || 1)); h.position.z = b.d / 2
+      const g = bGroups[i]
+      for (const c of g.children) if (!c.userData.keep) c.visible = false; else c.position.z += 0.25
+      g.add(h)
+    })
+    const extras = (w.decor || []).filter(d => hd.has(d.id)).map(async d => {
+      const x0 = await hdObject(d.id, base, d.pick, !!d.house)
+      if (!x0 || !alive) return
+      const x = d.house ? fitHouse(x0, d.house.w) : x0
+      x.position.set(d.x, d.y || 0, d.z); x.rotation.y = d.rot || 0; if (!d.house) x.scale.setScalar(d.scale || 1)
+      scene.add(x)
+      // o obstáculo só existe se o modelo apareceu
+      const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
+    })
+    await Promise.all([...swaps, ...houses, ...extras])
+    hdCount = (w.decor || []).length
+  }
+  let hdCount = 0
+
   function makeComposer() {
     const v = new THREE.Vector2(); renderer.getSize(v)
     // a AO lê a profundidade da própria cena (sem segundo desenho: o desenho de normais do GTAO põe boneco com esqueleto na pose
@@ -380,7 +427,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz || 1
       const u = Math.max(0, Math.min(1, ((f.p.x - ax) * vx + (f.p.z - az) * vz) / l2))
       const d = Math.hypot(ax + vx * u - f.p.x, az + vz * u - f.p.z)
-      f.o.visible = !(u < 0.9 && d < (f.p.kind === 'lamp' ? 0.6 : 1.8) * (f.p.scale || 1))
+      f.o.visible = !(u < 0.9 && d < (f.p.kind === 'lamp' ? 0.6 : f.o.userData.hdTree ? 3.2 : 1.8) * (f.p.scale || 1))
     }
     camera.lookAt(C.tx, 1.3, C.tz)
     sun.position.set(C.tx + SUN.x, SUN.y, C.tz + SUN.z); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
@@ -393,9 +440,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   applyQ()
   size()
   // gancho para o teste de navegador (só no vite dev)
-  if (import.meta.env?.DEV) (o.canvas as HTMLCanvasElement & { __w3d?: unknown }).__w3d = { scene, me, P, C, THREE, post: (v?: boolean) => (v === undefined ? post : (post = v)) }
+  if (import.meta.env?.DEV) (o.canvas as HTMLCanvasElement & { __w3d?: unknown }).__w3d = { scene, me, P, C, THREE, hd: () => hdCount, post: (v?: boolean) => (v === undefined ? post : (post = v)) }
   renderer.compile(scene, camera)
   raf = requestAnimationFrame(frame)
+  void applyHd()
   o.onReady?.({ kit: !me.fake, ms: Math.round(performance.now() - t0) })
 
   const api: Engine = {
