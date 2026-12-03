@@ -368,6 +368,7 @@ export function Reminders({ e, big }: { e: Experiment; big?: boolean }) {
     if (!ics) { setMsg('Não há testes pela frente.'); return }
     const filename = `lembretes-${e.lang}-${e.id}.ics`, C: any = (globalThis as any).claude
     try {
+      // oxlint-disable-next-line react-hooks/rules-of-hooks -- C.use é a API de capacidades do Artifact, não o hook use() do React
       const dl = C?.use ? await C.use('downloads') : null
       if (dl) { await dl.save({ filename, data: new Blob([ics], { type: 'text/calendar' }) }); setMsg('Abra o arquivo para pôr os testes no calendário.'); return }
     } catch (x: any) { if (x?.code === 'declined') { setMsg('Download recusado.'); return } }
