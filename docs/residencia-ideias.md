@@ -36,3 +36,12 @@ Este repositório é só de idiomas (D-09). Tudo abaixo veio da pesquisa com Gro
 
 ## Gamificação médica
 - Retention Royale foi feito por estudantes de medicina contra burnout de Anki (GK). Campanhas com chefes temáticos que exigem desempenho em questões inéditas (GP §16). Escudo de plantão para dias de 24 h (GM).
+
+## Contribuição do Meta (2026-12-03)
+- Fatos clínicos: 1 card = 1 mecanismo, 1 sinal ou 1 conduta; todo conteúdo clínico com fonte e flag de revisão; proibido inventar dose ou conduta.
+- `nearNeighbourGroup`: 3–5 diagnósticos confundíveis (IAM, pericardite, dissecção, TEP, pneumotórax) treinados juntos para discriminação.
+- Pipeline de fatos (T05): de 1 guideline, 15 cards com fonte, 3 grupos de vizinhos, 0 cards com dose sem fonte. Bases: AnKing, Amboss, qbanks.
+- Simulação RPG clínica (T07): engine determinístico em JSON, nota por dimensão (diagnóstico, manejo, seguimento), erro não trava, 3 cards derivados por caso (oclusão do exame, vizinho confundível, conduta), conteúdo em PT com flag de adaptação local. Bases: Twine/SugarCube, GMENEcho, OpenLabyrinth, Onco-Shikshak.
+- Grafo de pré-requisitos clínico: fisiologia cardíaca → semiologia → ECG → diferencial de dor torácica → conduta.
+- Critério de sucesso: 20 min/dia por 30 dias sem sobrecarga, melhorando a discriminação entre vizinhos confundíveis.
+

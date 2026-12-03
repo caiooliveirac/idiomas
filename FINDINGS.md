@@ -9,7 +9,7 @@ Arquivo vivo. Registra **toda** contribuição recebida, com crédito, e para on
 | **GK** | Grok: resposta inicial, prompt-mestre e adendo "Pesquisa, políticas e diretrizes obrigatórias" | Lido inteiro |
 | **GM** | Gemini: resposta inicial, protocolo anti-deriva, prompt da Thread 0 e "Adendo técnico de arquitetura" | Lido inteiro |
 | **GP** | GPT: "Contribuição técnica: learning engineering, pesquisa open source e inovação educacional" (25 seções) | Lido inteiro |
-| **MT** | Meta AI: só veio o link de compartilhamento `meta.ai/share/c/2PYriBhWBi` | **Pendente.** O site bloqueia leitura automática (robots.txt). Quando o Caio colar o texto, um agente acrescenta as ideias aqui com o prefixo MT |
+| **MT** | Meta AI: "Prompt-mãe" com regras anti-deriva, contratos, arquitetura em 12 partes e 15 threads T00–T14 | Lido inteiro (colado pelo Caio em 2026-12-03). Ideias I-80 a I-105 e repos na seção "Contribuição do Meta" no fim deste arquivo. As 15 threads dele **não** foram abertas: foram mapeadas nas W01–W13 que já rodam |
 
 Também já existia, de rodadas anteriores: `docs/poliglotismo.md` e o doc de pesquisa do PR #10 (https://claude.ai/artifact/PG1egWaLzCc39nyJ2XwF1z), com a shortlist que gerou Estúdio, mapa de palavras e mineração.
 
@@ -143,7 +143,7 @@ Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspir
 | topic:gamified-productivity | https://github.com/topics/gamified-productivity | GM | W08 | Prospecção |
 | Clones de Duolingo (Lingo, Lang) | buscar | GK | W08 | Rejeição provável (XP de volume); estudar só o que liga a desempenho |
 | raydac/langtrainer | https://github.com/raydac/langtrainer | GK | W05 | Adaptação (bricks, matching, crossword) |
-| Loopky | buscar | GM | W05, W11 | Inspiração (Listen/Speak/Type) |
+| Loopky | não localizado (ver W11) | GM | W05, W11 | Inspiração (Listen/Speak/Type) |
 | Klappa | buscar | GM | W05 | Inspiração (um deck, vários formatos) |
 | LUTE v3 | https://github.com/luteorg | GM, GP | W03 | Inspiração arquitetural (termos, relações, estados) |
 | LingKuma | buscar | GM | W03 | Inspiração (Sentence Explosion, cores) |
@@ -185,3 +185,134 @@ Coluna **Uso** segue a classificação do GPT: reuso direto, adaptação, inspir
 4. **Sem harness de testes.** Todos exigem testes no DoD; o repo não tem nenhum. W01 instala o vitest e o script `check`.
 5. **Tamanho do bundle.** Tudo vai num HTML único (limite 16 MB). Dados linguísticos precisam ser compactos e por idioma (W10 decide o formato).
 6. **Escala de 25 idiomas.** Qualquer dado ou cena precisa de um plano para idiomas sem `Intl.Segmenter` bom ou com escrita não latina (zh, ja, th, ar, he, ko). Cada workstream testa pelo menos de, ja e ar.
+
+## W08 · bases estudadas (2026-12-03)
+
+Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificacao.md).
+
+| Base | URL | Workstream | Uso | Achado no código / texto |
+|---|---|---|---|---|
+| Retention Royale (paper) | https://doi.org/10.1007/s40670-026-02721-8 | W08 | Inspiração pedagógica, com correção | `Coins = Cards Reviewed × Retention Rate × 10`. Paper "Innovation" de 3 páginas, sem avaliação (N=0). Retenção média é farmável; W08 paga por card `100 × (1 − R prevista)` só no acerto |
+| Romflz/askesis-project | https://github.com/Romflz/askesis-project | W08 | Adaptação de ideias | `packages/core/src/gamification.ts`: Hard=Good=Easy pagam igual; conquistas recalculadas do histórico; missões determinísticas pela data e limitadas pela capacidade do dia. Rejeitado: XP por volume e multiplicador de sequência |
+| Carden | https://github.com/alyssaxuu/carden | W08 | Rejeição (anti-padrão) | `overlay.js:391` `points += quality*15 + 50`: autoavaliação multiplica pontos, incentiva inflar a nota |
+| gami.fied | https://peerlist.io/ronakdev/project/gamified | W08 | Sem código público | Não estudável |
+| topic:gamified-productivity | https://github.com/topics/gamified-productivity | W08 | Prospecção | Quase tudo XP por tarefa (volume); confirma D-10 |
+| Habitica (extra) | https://github.com/HabitRPG/habitica | W08 | Inspiração, com rejeição | `website/server/libs/cron.js:278`: chefe dá dano por diária não feita. Adotado chefe; rejeitada punição por ausência |
+| Sailer & Homner 2020 (extra) | https://doi.org/10.1007/s10648-019-09498-w | W08 | Pesquisa | Meta-análise: efeito cognitivo g≈0,49, motivacional ≈0,36, comportamental ≈0,25; narrativa ajuda |
+| Deci, Koestner & Ryan 1999 (extra) | https://doi.org/10.1037/0033-2909.125.6.627 | W08 | Pesquisa | Recompensa tangível esperada e contingente à tarefa reduz motivação intrínseca; feedback de competência não. Moeda do W08 é apresentada como feedback |
+| Hanus & Fox 2015 (extra) | https://doi.org/10.1016/j.compedu.2014.08.019 | W08 | Pesquisa | Placar e medalhas em curso reduziram motivação intrínseca e nota; W08 fica sem ranking |
+
+## W12 · Bases estudadas no código (2026-12-03)
+
+| Base | URL | O que o código mostra | Uso |
+|---|---|---|---|
+| spacedrep 0.5 (CLI + MCP para Anki/FSRS) | https://pypi.org/project/spacedrep/ | `mcp_server.py`: ferramentas pequenas (`add_card`, `add_cards_bulk`, `get_next_card`, `submit_review`, `list_cards` com filtros de estabilidade/retrievability, `get_review_history`). Dedup por pergunta+deck; lote aborta inteiro se um item colide (`batch_index`). `submit_review` guarda a resposta do aluno e um `feedback` para "o próximo agente", e o docstring manda o agente dar a nota comparando a resposta, nunca pedir número ao aluno. Erros estruturados `{error, message, suggestion}` | Adaptação: códigos de erro com sugestão, resposta + nota em `review.log`, validar o lote inteiro antes de aplicar |
+| Engram (nagisanzenin/engram, plugin de aprendizagem) | https://github.com/nagisanzenin/engram | `scripts/engram.py`: o agente ensina, um **avaliador cego** dá a nota e o motor determinístico agenda (FSRS-4.5). `cmd_receipt` valida todos os itens antes de aplicar qualquer um ("um lote meio aplicado é um rasgo"); `sid` por item torna o recibo idempotente; recibos são append-only; `kind` inventado é recusado porque ficaria invisível às métricas; confiança `null` nunca é inventada | Adaptação: `rid` por revisão, pré-validação total, kinds fechados, evento com `src: "agent"`. Inspiração: avaliador separado do tutor para a revisão conversacional |
+| Busca diária de textos reais (tarefa agendada existente) | trig_01W8mySY59k1gRyD55BgGNVP | Prompt longo com campos exatos de `library` e `library-req`, `if_version` nos updates e regra "nunca invente URL" | Reuso: vira o exemplo de tarefa no contrato; o W12 formaliza o padrão |
+| mcp-ankiconnect 0.7 | https://pypi.org/project/mcp-ankiconnect/ | `submit_reviews` em lote com notas por nome (`wrong/hard/good/easy`) e validação que devolve erro textual ao LLM em vez de falhar calado; `addNote` com `allowDuplicate: false`; prompt de revisão: uma pergunta por turno, notas só no fim | Adaptação: notas aceitas por número ou nome; prompt de revisão conversacional no `agent-api.md` |
+| Memora MCP 0.1 (ts-fsrs) | https://www.npmjs.com/package/@servation/memora-mcp | Agenda diária sem passos curtos (`learning_steps: []`); `create_deck` limpa e corta cards (`MAX_CARDS`), regras de Wozniak (atômico, resposta curta, sem ambiguidade) na descrição da ferramenta | Inspiração: regras de qualidade do card no contrato; limite por pedido |
+| Idempotent consumer / inbox pattern | https://microservices.io/patterns/communication-style/idempotent-consumer.html | Consumidor registra o id da mensagem processada e ignora repetidas | Reuso conceitual: `doc_id` da caixa de entrada como chave, status gravado no próprio documento |
+
+## W09 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | Workstream | Uso | O que se aproveitou |
+|---|---|---|---|---|
+| pyBKT (estudado) | https://github.com/CAHLR/pyBKT | W09 | Adaptação (port mínimo em TS) | Forward de `predict_onestep`; variantes `multigs` (chute/deslize por nível de evidência) e `forgets`; limites de inicialização |
+| pyKT (estudado) | https://github.com/pykt-team/pykt-toolkit | W09 | Pesquisa | DKT/AKT/`dkt_forget` exigem milhares de alunos: fora. Pré-processadores de ASSISTments/EdNet/slepemapy |
+| ASSISTments 2009 (amostra do pyBKT-examples) | https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv | W09 | Dados de teste offline | Comparação BKT × BKT+esquecimento × Elo × PFA × logitdec (spec W09 §8) |
+| LKT, Logistic Knowledge Tracing (extra) | https://github.com/imrryr/LKT | W09 | Adaptação | `logitdec`/`propdec` (sucessos e falhas decaídos) como estimador de apoio; melhor log loss no teste |
+| PFA, Pavlik, Cen e Koedinger 2009 (extra) | https://www.stat.cmu.edu/~brian/nynke/726-2021/project%20HCI%20Prereqs%20(Elaine,%20Smeet%20&%20Zhou)/articles/Pavlik,%20Cen%20Kodeinger%2009.pdf | W09 | Inspiração | Sucessos e falhas como preditores separados |
+| Elo em sistemas adaptativos, Pelánek 2016 (extra) | https://www.fi.muni.cz/~xpelanek/publications/CAE-elo.pdf | W09 | Inspiração | Função de incerteza `K = α/(1+β·n)`; ideia de sondar itens incertos |
+| Duolingo half-life regression (extra) | https://github.com/duolingo/halflife-regression | W09, W02 | Pesquisa | Meia-vida com √(1+acertos), √(1+erros); FSRS já cobre retenção de cards |
+| Duolingo Birdbrain (extra) | https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain | W09 | Inspiração | Habilidade × dificuldade atualizadas a cada exercício para escolher a sessão |
+
+## W06 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | O que o código mostra | Uso |
+|---|---|---|---|
+| COSYworld | https://github.com/cosylanguages/COSYworld | `data/dialogues/*.json`: grafo de nós com `npcLine`, `playerOptions[{text,nextNodeId,rewardXP,grammarId}]`; `js/quests/quest_engine.js`: quests com `objectives`, `steps`, `checkUnlockConditions` (`prerequisiteQuest`, `discoveredObjects`); `js/dialogue/dialogue.js`: `npcRelationships`/`friendshipGain` por NPC | Adaptação: objetivos + pré-requisitos + relação por personagem. Rejeitado: opções fechadas e XP por clique (D-03); texto só em inglês |
+| inkjs | https://github.com/inkle/inkjs | `StoryState.ToJson/LoadJson` serializa tudo; `BindExternalFunction` deixa o hospedeiro decidir; `ObserveVariable` | Inspiração: estado de sessão JSON versionado (`MissionRun.v`, `missionV`). Rejeitado como runtime (D-11) |
+| XState v6 | https://github.com/statelyai/xstate | `packages/core/src/transition.ts`: `transition(logic, snapshot, event)` puro → `[next, effects]`; `isUnhandled`; `fsm.ts` com guardas e patch de contexto | Inspiração: `step()` puro com `rejected[]` explícito. Rejeitado como dependência (D-11) |
+| H5P Branching Scenario | https://github.com/h5p/h5p-branching-scenario | `semantics.json`: conteúdo com `nextContentId`, telas finais com `endScreenScore`; `src/scripts/scoring.js`: `findBranchingPaths` enumera caminhos até finais e pula laços | Adaptação: `validateMission` + `phasePath` (fase inalcançável, laço, nenhum final de sucesso) |
+| Twine (twinejs) | https://github.com/klembot/twinejs | `src/util/parse-links.ts`: extrai `[[links]]`, setters e links externos; editor marca links quebrados | Adaptação: validador de referências quebradas (objetivo, slot, fase, personagem) |
+| Noun Town | https://store.steampowered.com/app/1643100/Noun_Town_VR_Language_Learning/ | Fechado. Loja: 16 NPCs por voz, relação que aprofunda com interação, registro formal × informal, roleplay (pedir café), minijogos de vocabulário | Inspiração pedagógica: personagens recorrentes com relação; registro como alvo (`polite`, `hedge`) |
+| Influent | https://store.steampowered.com/app/274980/Influent/ | Fechado: exploração de objetos da casa com nome e áudio | Fica para W07 (cenas); W06 só usa a ideia de mundo coerente |
+| FreeLingo | https://github.com/ArtCC/freelingo | `backend/app/services/memory_service.py`: memória do aluno como fatos curtos (≤200 caracteres), teto 150, 20 no prompt, despejo dos mais velhos; README: memória controlada pelo usuário | Adaptação: `MemoryEntry` curta (160), teto 40 por personagem, 5 no prompt |
+| Tlum | https://flathub.org/en/apps/com.tercad.tlum | Fechado: cards, escrita, ditado, comparação de pronúncia; sem conversa | Sem uso em W06 (relevante a W05/W11) |
+| OpenMAIC | https://github.com/THU-MAIC/OpenMAIC | `lib/types/chat.ts`: `DirectorState` acumulado e passado entre requisições por agente; o diretor decide quem fala | Inspiração: diretor separado do personagem; o estado do diretor (alvos, usos) é do código |
+| Generative Agents, Park et al. 2023 (extra) | https://github.com/joonspk-research/generative_agents | `reverie/.../cognitive_modules/retrieve.py`: recuperação por recência (decaimento), importância e relevância, pesos `gw = [0.5, 3, 2]` | Adaptação: `memory.ts` `score()` com os mesmos pesos; relevância por tags da missão em vez de embeddings |
+| SillyTavern World Info (extra) | https://docs.sillytavern.app/usage/core-concepts/worldinfo/ | Entradas de lore injetadas só quando palavras-chave aparecem no contexto recente | Inspiração: só as lembranças relevantes vão ao prompt (top 5), não a memória inteira |
+| Task-based language teaching, Ellis 2003 / Long 2015 (extra) | Ellis, *Task-based Language Learning and Teaching* (OUP, 2003); Long, *Second Language Acquisition and Task-Based Language Teaching* (Wiley, 2015) | Tarefa = foco no sentido, lacuna de informação, resultado não linguístico | Critério de autoria: cada missão tem slots ocultos (lacuna de informação) e finais com resultado concreto |
+
+## W11 · bases estudadas e referências extras (2026-12-03)
+
+| Base | URL | Workstream | Uso | O que se aproveitou |
+|---|---|---|---|---|
+| Loopky (obrigatória) | não localizado | W11, W05 | Inspiração (só o conceito do GM) | Busca na web não encontrou app ou repositório com esse nome. O conceito citado (Listen/Speak/Type do mesmo item) virou o ciclo Ouvir → Digitar → Falar (`cycle.ts`) |
+| Mozilla Common Voice (obrigatória) | https://common-voice.github.io/common-voice-docs/en/datasets/ | W11, W10 | Pesquisa | Frases lidas validadas por ouvintes (votos por clipe), metadados de sotaque. Fora do runtime (D-01). Inspirou a autoavaliação "ouça e julgue" ao lado da medida automática |
+| speechocean762 (obrigatória, dataset de avaliação de pronúncia) | https://arxiv.org/abs/2104.01378 | W11 | Pesquisa | 5.000 enunciados em inglês de falantes de mandarim, notas de especialistas em frase/palavra/fonema: precisão, fluência, completude, prosódia. Mostra que nota de pronúncia exige modelo treinado com nota humana; o app mede só completude e ritmo e deixa precisão e prosódia para autoavaliação |
+| Literatura de shadowing: Hamada 2016/2018; Kadota 2019 (obrigatória) | https://journals.sagepub.com/doi/10.1177/0033688218771380 | W11 | Adaptação | Shadowing como sequência de etapas (murmurar, leitura paralela, shadowing, foco em prosódia) e distinção entre shadowing e repetição atrasada. Virou as 4 etapas do Shadowing; só a repetição é medida |
+| jiwer (extra) | https://github.com/jitsi/jiwer | W11 | Adaptação (port em TS) | `process.py`: alinhamento de Levenshtein (rapidfuzz `opcodes`) com substituição, omissão e inserção; WER = (S+D+I)/N; CER por caractere. Adotado, com custo de substituição graduado pela semelhança |
+| Whisper `BasicTextNormalizer` (extra) | https://github.com/openai/whisper/blob/main/whisper/normalizers/basic.py | W11 | Adaptação | Remover `[...]`/`(...)`, NFKC, pontuação e símbolos viram espaço, minúsculas. Não copiado: a remoção geral de diacríticos (mudaria palavras em de, fr, vi); no lugar, regras por idioma (ar, he, ja) |
+| Azure Pronunciation Assessment, docs e Transparency Note (extra) | https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment | W11 | Inspiração, com rejeição | Modo roteirizado com `EnableMiscue` marca Omission/Insertion contra o texto de referência e dá completude e fluência; a nota de transparência alerta para limites com sotaques e fala não nativa. Adotados os tipos de erro; rejeitada a nota de pronúncia (sem modelo acústico, D-01) |
+| Contratos `dictation` e `tts` do Artifact (extra) | runtime 0.2.100, `dictation.d.ts`, `tts.d.ts` | W11 | Restrição | A plataforma segura o microfone e entrega só texto; `start()` exige gesto do usuário; `tts.speak()` rejeita `busy` durante o ditado. Logo: sem shadowing simultâneo medido, um toque por turno no modo voz (D-12) |
+
+## Contribuição do Meta (MT), incorporada em 2026-12-03
+
+O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada nas W01–W13 em andamento. Equivalência das threads dele: T00→este roadmap + D-30; T01→W02 (+W01); T02→W05; T03→W07; T04→W04 (+W03); T05, T07→residência; T06→W09; T08→W06; T09→W09 (+W05); T10→W08; T11→W02 (carga) + W13 (relatório); T12→W12 (portabilidade; sync rejeitado em parte); T13→W12; T14→fase de integração no ROADMAP.
+
+| ID | Ideia | Destino |
+|---|---|---|
+| I-80 | HANDOFF ao fim de cada sessão: arquivos, testes (comando + saída), o que não foi feito, **5 formas de a solução falhar**, **3 pontos fracos** e mitigação | D-31 (seção "Handoff" dentro da spec do WS) |
+| I-81 | STATE.md quando o contexto acaba: onde parou, próximo passo exato, decisões pendentes | D-31 (já coberto pela checklist da spec; reforçado) |
+| I-82 | Marcar `[IDEIA ORIGINAL]` + trade-off e `[INSPIRADO EM: nome + link + licença]`; propor `[MELHORIA]` com evidência | D-31 |
+| I-83 | Contratos congelados; mudança só por ADR com estado "BLOQUEADO POR DECISÃO" | D-32 (`src/contracts/` + entrada em DECISIONS.md) |
+| I-84 | Separar `Card` (conteúdo versionado), `CardState` (memória) e `ReviewLog` (história, append-only para sempre) | W01 (ReviewLog append-only) + W02 (separar Card de CardState com migração) |
+| I-85 | Scheduler como função pura `nextState(state, rating, now, params)`; o scheduler nunca sabe o tipo do card | W02 (assinatura) + W05 (tipos só entregam Rating) |
+| I-86 | `desiredRetention` por deck, padrão 0.85; `maxIntervalDays` | W02 (por idioma/domínio; o padrão atual 0.90 só muda com dados, D-33) |
+| I-87 | Otimizador lê ReviewLog em CSV, devolve pesos + **relatório de hold-out**; snapshot dos pesos antigos | W02 |
+| I-88 | **EncounterLog**: ver a palavra em leitura, frase ou missão registra encontro e ajusta retrievability (FSRS sozinho subestima o reencontro fora do app) | W01 (evento `encounter`), W03 (emite ao ler), W02 (uso no agendamento, experimental), W13 (testar se ajuda) |
+| I-89 | Grupos de vizinhos confundíveis (`nearNeighbourGroup`) para treinar discriminação | Em idiomas: pares confundidos, falsos cognatos, pares mínimos → W09 (misconceptions) + W05 (formato contrastivo). Versão clínica → residência |
+| I-90 | Card engine programável: cada tipo é uma pasta; tipos v1 cloze, image-occlusion, keyword, decision, qbank, audio-cloze; 5 variações por seed sem quebrar o corretor | W05 (qbank → residência; image-occlusion e keyword → W07; decision → W06) |
+| I-91 | Importar e exportar `.apkg` do Anki, CSV e JSON; exportação completa em 1 clique, sem lock-in | W12 (export/import JSON e CSV); `.apkg` exige SQLite em WASM: W05/W12 avaliam o peso no bundle |
+| I-92 | Grafo de pré-requisitos em DAG, validação de ciclo a cada inserção (lista o caminho), nó liberado quando requisitos têm estabilidade ≥ limiar ou maestria ≥ 0,8; UI em grafo | W09 (grafo de construções gramaticais e funções comunicativas) + W08 (visual "galáxia") |
+| I-93 | Dual coding com regras de Mayer (coerência, sinalização, contiguidade, sem redundância); **proibido imagem decorativa**; checklist "sem a imagem o card fica mais fraco?" | W07 (regra de aceitação) |
+| I-94 | Card de palavra-chave (keyword method: palavra, pronúncia, palavra-chave sonora, cena, imagem, significado) | W07 |
+| I-95 | Palácio da memória: rota conhecida, 1 cena por locus, revisão = caminhar na rota | W07 (experimental) |
+| I-96 | 1 card = 1 palavra nova ou 1 estrutura; frase real > frase inventada; card sempre difícil é dividido ou apagado; suspender após 3 erros seguidos (leech) com motivo | W04 (seleção) + W02 (leech) |
+| I-97 | Motor de simulação determinístico: LLM gera conteúdo mas **não decide nota**; nó com escolhas, feedback imediato, nota por dimensão, erro não trava; ao fim gera cards; formato JSON + player (Twine/SugarCube) | W06; conciliação com o GP em D-34 |
+| I-98 | Missão de idiomas: 8 turnos com personagem, correção sem entregar resposta pronta, 2 cards de frase no fim | W06 (critério de aceitação) |
+| I-99 | Construtor de sessão: intercalar tópicos (nunca mais de 5 seguidos do mesmo), ~20 % novos só se pré-requisitos liberados, 1 simulação curta ou leitura graduada por sessão | W09 (diretor) |
+| I-100 | Dica só depois de 1 tentativa; resposta só depois de 2 tentativas ou pedido explícito; métrica = acerto na 1ª tentativa por tópico | W05 (escada de dicas nos formatos) + W09 (métrica) + D-35 |
+| I-101 | Gamificação só por maestria: XP 10 na 1ª tentativa, 3 após dica, 0 no erro; sequência = sessões na semana (0–7) com 1 congelamento semanal; quebrar sequência não apaga nada; sem ranking global; progresso = tópicos dominados acendendo num grafo | W08 (avaliar trocar a sequência diária atual pela semanal) |
+| I-102 | Lista de proibidos: PBL raso, vidas que punem erro, XP por clique/tempo de tela/abrir app, card com 5 fatos, imagem decorativa, IA que dá a resposta antes da tentativa, mudar schema do ReviewLog | D-35 |
+| I-103 | Analytics: retenção prevista, carga 7/30 dias para 0,85 vs 0,90 ("se quiser 0,90, +38 % de revisões"), curva de esquecimento por card, relatório semanal (tópicos que mais caíram, confusões, frases que mais erram) | W02 (simulador de carga) + W13 (relatório semanal) |
+| I-104 | Sync local-first com SQLite, relógio de Lamport por card, mídia por hash SHA-256 com cache LRU | Rejeitado em parte (D-36): o `db` do Artifact já persiste e há um só usuário. Fica: ReviewLog com merge por união (W01) e mídia por hash se W04/W07 guardarem mídia |
+| I-105 | MCP com `listDecks`, `createCard`, `createCardsFromPDF`, `createSimulationFromText`, `getDueCards`, `getGraph`; card gerado por agente nasce `needsReview` e não publica direto | W12 (operações equivalentes na caixa de entrada; `needsReview` obrigatório para conteúdo de agente) |
+| I-106 | Separar papéis por modelo: barato executa, médio desenha e revisa, fronteira gerencia e cobra DoD | Processo (D-31, recomendação ao coordenador) |
+| I-107 | Critério de sucesso: ler texto real, gerar frases i+1, jogar 1 cenário por dia e lembrar as palavras em 7 dias | ROADMAP (objetivo) + W13 (medir) |
+| I-108 | Integração final de ponta a ponta (importar texto → frases → sessão → missão → analytics → exportar) | ROADMAP, fase de integração |
+
+### Repositórios citados pelo Meta (scouting)
+| Base | Workstream | Uso previsto |
+|---|---|---|
+| Armin (grafo de pré-requisitos + MCP) | W09, W12 | Inspiração arquitetural |
+| Etude (card programável) | W05 | Inspiração arquitetural |
+| Orbit / Quantum Country (mnemonic medium: revisão embutida no texto) | W03, W04 | Inspiração pedagógica: perguntas de revisão dentro da leitura |
+| HSK Nest (FSRS + leitura graduada + minijogo) | W03, W05 | Inspiração |
+| Word Atlas (imagem + FSRS + "galáxia") | W07, W08 | Inspiração de UX |
+| Exam Turtle (FSRS por tópico) | W02 | Pesquisa |
+| Twine + SugarCube | W06 | Inspiração (formato de autoria) |
+| MemoCard, Nutation, LexiDesk, Ordkort | W05, W03 | Prospecção (confirmar existência) |
+| FSRS-Optimizer, SSP-MMC-FSRS, simulador FSRS, estatísticas do Anki | W02, W13 | Pesquisa / reuso |
+| AnKing, tipos de nota do Anki | W05 | Inspiração |
+| Neurako, repositórios de memory palace, Anki Image Occlusion | W07 | Inspiração |
+| HSK Nest Reading Mode, LingQ, subs2srs | W04 | Inspiração |
+| Math Academy | W09 | Inspiração (grafo de conhecimento e domínio) |
+| LingoQuest, LingoLooper, Langtopia, AI LingoPlay | W06 | Prospecção |
+| iatroX, TrueLearn, livro *Make It Stick* | W09 | Pesquisa (sessão, retrieval) |
+| Duolingo (para **não** copiar), evidência de gamificação em llm-tutor, Boot.dev "sharpshooter" | W08 | Pesquisa |
+| CardOverflow (CouchDB/PouchDB), Mochi, sync do Anki | W12 | Pesquisa (portabilidade) |
+| llm-tutor | W12 | Pesquisa |
+| GMENEcho, OpenLabyrinth, Onco-Shikshak, Amboss, qbanks | — | Residência (docs/residencia-ideias.md) |
+

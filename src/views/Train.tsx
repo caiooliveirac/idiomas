@@ -6,8 +6,14 @@ import { vocabTestPrompt } from '../lib/prompts'
 import { sentences, tokenize, norm, wordDiff, today, countWords } from '../lib/text'
 import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Empty } from '../ui'
+import { compare, type Report } from '../lib/speech/compare'
+import { SpeechReport, SelfRate } from '../lib/speech/Report'
+import { useListen } from '../lib/speech/useListen'
+import { canRecord, recordBlocked, startRecording, type Rec } from '../lib/speech/recorder'
+import { loadSpeech, saveSpeech } from '../lib/speech/history'
+import { MODS, MOD_PT, keyOf, nextMod, pick, proven, record, summary, type Mod, type SpeechMeta, type Try } from '../lib/speech/cycle'
 
-type Mode = 'ditado' | 'shadowing' | 'vocab'
+type Mode = 'ciclo' | 'ditado' | 'shadowing' | 'vocab'
 
 /** Frases para treinar: da leitura aberta, das leituras recentes guardadas no cards e das frentes dos cards (mais frágeis primeiro). */
 function pool(code: string) {
@@ -39,13 +45,37 @@ function useDrill(code: string) {
   return { list, i, cur, next: () => setI(x => x + 1), log }
 }
 
-function PlayBar({ text, code, slow, setSlow }: { text: string; code: string; slow: boolean; setSlow: (b: boolean) => void }) {
-  const caps = useCaps()
+/** Toca a frase e mede quanto a voz do modelo levou (só quando toca até o fim), para comparar o ritmo do aluno. */
+function PlayBar({ text, code, slow, setSlow, onPlayed, label = '▶ Ouvir a frase' }: { text: string; code: string; slow: boolean; setSlow: (b: boolean) => void; onPlayed?: (ms: number) => void; label?: string }) {
   const [on, setOn] = useState(false)
   if (!canSpeak()) return <p className="text-sm text-muted">A voz só funciona com a página aberta no claude.ai.</p>
   return <div className="flex flex-wrap gap-2 items-center">
-    <button className="btn y" onClick={async () => { if (on) { stopSpeaking(); setOn(false); return } setOn(true); await speak([{ text }], code, slow ? 0.75 : 1).catch(() => {}); setOn(false) }}>{on ? '■ Parar' : '▶ Ouvir a frase'}</button>
+    <button className="btn y" onClick={async () => {
+      if (on) { stopSpeaking(); setOn(false); return }
+      setOn(true); const t0 = performance.now(); let ok = true
+      await speak([{ text }], code, slow ? 0.75 : 1).catch(() => { ok = false })
+      setOn(false); const ms = performance.now() - t0
+      if (ok && ms > 400) onPlayed?.(ms)
+    }}>{on ? '■ Parar' : label}</button>
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={slow} onChange={e => setSlow(e.target.checked)} /> devagar</label>
+  </div>
+}
+
+/** Gravar a própria voz e ouvir em seguida (quando a moldura do Artifact deixa usar o microfone). */
+function SelfRecorder() {
+  const [rec, setRec] = useState<Rec | null>(null)
+  const [url, setUrl] = useState('')
+  const [blocked, setBlocked] = useState(recordBlocked())
+  useEffect(() => () => { rec?.cancel(); if (url) URL.revokeObjectURL(url) }, [])
+  if (!canRecord()) return null
+  if (blocked) return <p className="text-xs text-muted m-0" lang="pt">A gravação local está bloqueada nesta janela (o Artifact não libera o microfone para a página). O ditado continua funcionando.</p>
+  return <div className="flex flex-wrap items-center gap-2 text-sm" lang="pt">
+    <button className={'btn sm ' + (rec ? '' : 'ghost')} style={rec ? { background: 'var(--red)', borderColor: 'var(--red)', color: '#fff' } : undefined} onClick={async () => {
+      if (rec) { const r = await rec.stop(); setRec(null); if (r) { if (url) URL.revokeObjectURL(url); setUrl(r.url) } return }
+      try { setRec(await startRecording()) } catch { setBlocked(true) }
+    }}>{rec ? '■ Parar gravação' : '◉ Gravar para me ouvir'}</button>
+    {url && <audio controls src={url} className="h-9 max-w-full" />}
+    {rec && <span className="text-muted">gravando no aparelho; nada sai da página</span>}
   </div>
 }
 
@@ -53,59 +83,138 @@ function Dictation({ code }: { code: string }) {
   const lang = byCode(code), lv = L(code).prof.level
   const { list, i, cur, next, log } = useDrill(code)
   const [typed, setTyped] = useState('')
-  const [res, setRes] = useState<null | ReturnType<typeof score>>(null)
+  const [res, setRes] = useState<null | Report>(null)
   const [slow, setSlow] = useState(isBeginner(lv))
   const [hist, setHist] = useState<number[]>([])
   if (!cur) return <Empty title="Sem frases para o ditado">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
-  const check = () => { const r = score(cur.t, typed, code); setRes(r); setHist(h => [...h, r.pct]); log() }
+  const check = () => {
+    const r = compare(cur.t, typed, code); setRes(r); setHist(h => [...h, r.coverage]); log()
+    loadSpeech(code).then(m => { record(m, cur.t, { m: 'digitar', s: r.coverage, d: today() }, cur.src); saveSpeech(code) })
+  }
   return <div className="flex flex-col gap-3" lang={code}>
     <div className="text-sm text-muted" lang="pt">Frase {i % list.length + 1} de {list.length} · {cur.src}{hist.length > 0 && ` · média ${Math.round(100 * hist.reduce((a, b) => a + b, 0) / hist.length)}%`}</div>
     <PlayBar text={cur.t} code={code} slow={slow} setSlow={setSlow} />
     <textarea className="input font-read text-[18px]" rows={3} dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} value={typed} disabled={!!res} onChange={e => setTyped(e.target.value)}
       onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!res && typed.trim()) check() } }} placeholder="Escreva o que ouviu…" />
-    {!res ? <div><button className="btn" disabled={!typed.trim()} onClick={check}>Conferir</button></div> : <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="panel !bg-bg" lang="pt">
-      <div className="flex justify-between items-baseline gap-2"><b>Comparação palavra por palavra</b><span className="display num text-[32px]" style={{ color: res.pct >= .9 ? 'var(--ok)' : res.pct < .6 ? 'var(--red)' : undefined }}>{Math.round(res.pct * 100)}%</span></div>
-      <Diff diff={res.diff} />
-      <p className="text-sm text-muted">Sublinhado: palavra do áudio que faltou ou veio diferente. Riscado: palavra que não estava no áudio.</p>
-      <p className="font-read text-[18px] mt-2" style={{ fontFamily: lang.font }} lang={code}>{cur.t}</p>
-      <button className="btn mt-3" onClick={() => { setTyped(''); setRes(null); next() }}>Próxima frase</button>
-    </motion.div>}
+    {!res ? <div><button className="btn" disabled={!typed.trim()} onClick={check}>Conferir</button></div> : <>
+      <SpeechReport r={res} what="ditado" code={code} font={lang.font} rtl={lang.rtl} />
+      <p className="font-read text-[18px]" style={{ fontFamily: lang.font }} dir={lang.rtl ? 'rtl' : 'ltr'} lang={code}>{cur.t}</p>
+      <div><button className="btn" onClick={() => { setTyped(''); setRes(null); next() }}>Próxima frase</button></div>
+    </>}
   </div>
 }
 
+// Etapas de shadowing (Kadota 2019; Hamada 2016/2018): do ouvir passivo à repetição colada no áudio.
+type Stage = 'murmurar' | 'paralela' | 'shadowing' | 'repetir'
+const STAGES: [Stage, string, string][] = [
+  ['murmurar', '1 · Murmurar', 'Ouça e murmure junto, baixinho, sem o texto. Só o som e o ritmo, sem se preocupar com as palavras.'],
+  ['paralela', '2 · Leitura paralela', 'Leia em voz alta junto com o áudio, vendo o texto, colando na velocidade e na entonação.'],
+  ['shadowing', '3 · Shadowing', 'Sem o texto, repita logo atrás do áudio (meio segundo de atraso), como uma sombra. Use fone para o microfone não pegar o áudio.'],
+  ['repetir', '4 · Repetir e medir', 'Ouça a frase inteira, depois repita de memória. Esta é a etapa medida: o reconhecedor de voz não funciona com o áudio tocando ao mesmo tempo.'],
+]
+
 function Shadowing({ code }: { code: string }) {
-  const caps = useCaps(), lang = byCode(code), lv = L(code).prof.level
+  const lang = byCode(code), lv = L(code).prof.level
   const { list, i, cur, next, log } = useDrill(code)
   const [slow, setSlow] = useState(isBeginner(lv))
-  const [see, setSee] = useState(true)
-  const [rec, setRec] = useState(false)
-  const [said, setSaid] = useState('')
-  const [res, setRes] = useState<null | ReturnType<typeof score>>(null)
-  const acc = useRef('')
-  useEffect(() => {
-    const dd = caps.dict; if (!dd || !rec) return
-    const u1 = dd.onPartial?.(({ text }: any) => setSaid((acc.current + ' ' + text).trim()))
-    const u2 = dd.onFinal?.(({ text }: any) => { acc.current = (acc.current + ' ' + text).trim(); setSaid(acc.current) })
-    const u3 = dd.onState?.(({ state }: any) => { if (state === 'idle') { setRec(false); if (acc.current) { setRes(score(cur.t, acc.current, code)); log() } } })
-    return () => { u1?.(); u2?.(); u3?.() }
-  }, [caps.dict, rec, cur?.t])
+  const [st, setSt] = useState<Stage>('murmurar')
+  const [see, setSee] = useState(false)
+  const [res, setRes] = useState<null | Report>(null)
+  const [self, setSelf] = useState<number | undefined>()
+  const [reps, setReps] = useState(0)
+  const modelMs = useRef(0)
+  const l = useListen(code, h => { const r = compare(cur.t, h.text, code, { durMs: h.ms, modelMs: modelMs.current }); setRes(r); log() })
+  useEffect(() => { setSee(st === 'paralela'); setRes(null); setSelf(undefined) }, [st])
   if (!cur) return <Empty title="Sem frases para repetir">Abra uma leitura ou crie alguns cards: as frases vêm de lá.</Empty>
-  const start = () => { acc.current = ''; setSaid(''); setRes(null); setRec(true); caps.dict.start({ language: code }).catch(() => setRec(false)) }
+  const saveTry = (k: number) => {
+    setSelf(k)
+    // Só a etapa medida (ou a fala sem ditado nenhum) entra no histórico do ciclo; murmurar e ler junto são aquecimento.
+    if (st !== 'repetir') { log(); return }
+    loadSpeech(code).then(m => { record(m, cur.t, { m: 'falar', s: res ? res.coverage : [0.4, 0.75, 1][k], self: k, asr: !!res, d: today() }, cur.src); saveSpeech(code) })
+  }
+  const nextOne = () => { setRes(null); setSelf(undefined); setReps(0); modelMs.current = 0; next() }
+  const sInfo = STAGES.find(s => s[0] === st)!
   return <div className="flex flex-col gap-3">
-    <div className="text-sm text-muted">Frase {i % list.length + 1} de {list.length} · {cur.src}</div>
-    <p className="text-sm">Ouça, repita em voz alta logo em seguida imitando ritmo e entonação, e compare. Comece vendo o texto; quando ficar fácil, esconda.</p>
-    <div className="flex flex-wrap gap-2 items-center"><PlayBar text={cur.t} code={code} slow={slow} setSlow={setSlow} /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={see} onChange={e => setSee(e.target.checked)} /> ver o texto</label></div>
+    <div className="seg flex-wrap max-w-full" role="group" aria-label="Etapa">{STAGES.map(([k, t]) => <button key={k} aria-pressed={st === k} className="min-h-9" onClick={() => setSt(k)}>{t}</button>)}</div>
+    <p className="text-sm m-0">{sInfo[2]}</p>
+    <div className="text-sm text-muted">Frase {i % list.length + 1} de {list.length} · {cur.src}{reps > 0 && ` · ${reps}× ouvida`}</div>
+    <div className="flex flex-wrap gap-2 items-center">
+      <PlayBar text={cur.t} code={code} slow={slow} setSlow={setSlow} onPlayed={ms => { modelMs.current = ms; setReps(r => r + 1) }} />
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={see} onChange={e => setSee(e.target.checked)} /> ver o texto</label>
+    </div>
     {see && <p className="font-read text-[21px]" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} lang={code}>{cur.t}</p>}
-    {caps.dict ? <div className="flex flex-wrap gap-2 items-center">
-      <button className={'btn ' + (rec ? '' : 'ghost')} style={rec ? { background: 'var(--red)', borderColor: 'var(--red)', color: '#fff' } : undefined} onClick={() => rec ? caps.dict.stop().catch(() => {}) : start()}>{rec ? '■ Terminei' : '● Repetir agora'}</button>
-      {said && <span className="font-read text-muted" style={{ fontFamily: lang.font }} lang={code}>{said}</span>}
-    </div> : <div className="flex flex-wrap gap-2">{['Travei', 'Quase', 'Saiu natural'].map((t, k) => <button key={t} className="btn ghost" onClick={() => { setRes({ diff: [], pct: [0.4, 0.75, 1][k] }); log() }}>{t}</button>)}<span className="text-sm text-muted self-center">Sem microfone aqui: avalie você mesmo.</span></div>}
-    {res && <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="panel !bg-bg">
-      <div className="flex justify-between items-baseline gap-2"><b>O reconhecimento de voz entendeu</b><span className="display num text-[32px]" style={{ color: res.pct >= .9 ? 'var(--ok)' : res.pct < .6 ? 'var(--red)' : undefined }}>{Math.round(res.pct * 100)}%</span></div>
-      {res.diff.length > 0 && <Diff diff={res.diff} />}
-      <p className="text-sm text-muted">Palavras sublinhadas não foram reconhecidas: costumam ser as de pronúncia mais distante do alvo. Ouça de novo só essa parte e repita.</p>
-      <div className="flex gap-2 mt-3"><button className="btn ghost" onClick={() => setRes(null)}>Repetir esta</button><button className="btn" onClick={() => { setRes(null); setSaid(''); next() }}>Próxima frase</button></div>
-    </motion.div>}
+    {st === 'repetir' && (l.available ? <div className="flex flex-wrap gap-2 items-center">
+      <button className={'btn ' + (l.on ? '' : 'ghost')} style={l.on ? { background: 'var(--red)', borderColor: 'var(--red)', color: '#fff' } : undefined} disabled={!reps && !l.on} onClick={() => { setRes(null); setSelf(undefined); l.toggle() }}>{l.on ? '■ Terminei' : '● Repetir agora'}</button>
+      {!reps && <span className="text-sm text-muted">Ouça a frase primeiro.</span>}
+      {l.partial && <span className="font-read text-muted" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} lang={code}>{l.partial}</span>}
+      {l.err && <span className="text-sm text-red">{l.err}</span>}
+    </div> : <p className="text-sm text-muted m-0">Sem ditado nesta janela (ele existe no Chrome e no app desktop do Claude). Repita em voz alta e avalie você mesmo abaixo.</p>)}
+    <SelfRecorder />
+    {res && <SpeechReport r={res} what="fala" code={code} font={lang.font} rtl={lang.rtl} rate={slow ? 0.75 : 1} />}
+    {(res || st !== 'repetir' || !l.available) && <SelfRate value={self} onPick={saveTry} />}
+    {(res || self != null) && <div className="flex gap-2 flex-wrap">
+      <button className="btn ghost" onClick={() => { setRes(null); setSelf(undefined) }}>Repetir esta</button>
+      <button className="btn" onClick={nextOne}>Próxima frase</button>
+    </div>}
+  </div>
+}
+
+// ---------- Ciclo: o mesmo item ouvido, digitado e falado ----------
+const UNDERSTOOD = ['Não entendi', 'Entendi parte', 'Entendi tudo'] as const
+
+function Cycle({ code }: { code: string }) {
+  const lang = byCode(code), lv = L(code).prof.level
+  const list = useMemo(() => pool(code), [code])
+  const [meta, setMeta] = useState<SpeechMeta | null>(null)
+  const [cur, setCur] = useState<null | { t: string; src: string; mod: Mod }>(null)
+  const [slow, setSlow] = useState(isBeginner(lv))
+  const [typed, setTyped] = useState('')
+  const [res, setRes] = useState<null | Report>(null)
+  const [heard, setHeard] = useState<number | null>(null)
+  const [self, setSelf] = useState<number | undefined>()
+  const [played, setPlayed] = useState(0)
+  const [, force] = useState(0)
+  const modelMs = useRef(0)
+  useEffect(() => { let live = true; loadSpeech(code).then(m => { if (!live) return; setMeta(m); setCur(pick(list, m)) }); return () => { live = false } }, [code, list])
+  const l = useListen(code, h => { if (!cur) return; const r = compare(cur.t, h.text, code, { durMs: h.ms, modelMs: modelMs.current }); setRes(r) })
+  if (!list.length) return <Empty title="Sem frases para o ciclo">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
+  if (!meta || !cur) return <p className="text-muted">Carregando…</p>
+  const rec = meta.items[keyOf(cur.t)]
+  const done = (s: number, extra: Partial<Try> = {}) => { record(meta, cur.t, { m: cur.mod, s, d: today(), ...extra }, cur.src); saveSpeech(code); const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay(); force(x => x + 1) }
+  const advance = () => {
+    stopSpeaking(); setTyped(''); setRes(null); setHeard(null); setSelf(undefined); setPlayed(0); modelMs.current = 0
+    const r = meta.items[keyOf(cur.t)], nm = nextMod(r)
+    // Mesma frase na próxima modalidade se acabou de provar esta; senão, outra frase (espaçar, não martelar).
+    setCur(nm && proven(r, cur.mod) && nm !== cur.mod ? { ...cur, mod: nm } : pick(list, meta, cur.t))
+  }
+  const sum = summary(meta)
+  const showText = cur.mod === 'ouvir' ? heard != null : cur.mod === 'digitar' ? !!res : !!res || self != null
+  const finished = cur.mod === 'ouvir' ? heard != null : cur.mod === 'digitar' ? !!res : self != null
+  return <div className="flex flex-col gap-3">
+    <div className="flex flex-wrap items-center gap-2 text-sm" lang="pt">
+      {MODS.map(m => <span key={m} className={'rounded-full px-3 py-1 border ' + (m === cur.mod ? 'border-ink font-bold' : 'border-line')} style={proven(rec, m) ? { background: 'var(--ysoft)' } : undefined}>{proven(rec, m) ? '✓ ' : ''}{MOD_PT[m]}</span>)}
+      <span className="text-muted ml-auto">{sum.done} de {sum.items} frases com o ciclo completo</span>
+    </div>
+    <p className="text-sm m-0" lang="pt">{cur.mod === 'ouvir' ? 'Ouça sem ver o texto. Entendeu?' : cur.mod === 'digitar' ? 'Ouça e escreva exatamente o que ouviu.' : 'Ouça e repita de memória, em voz alta.'} <span className="text-muted">· {cur.src}</span></p>
+    <PlayBar text={cur.t} code={code} slow={slow} setSlow={setSlow} onPlayed={ms => { modelMs.current = ms; setPlayed(p => p + 1) }} />
+    {cur.mod === 'ouvir' && heard == null && <div className="flex flex-wrap gap-2">{UNDERSTOOD.map((t, k) => <button key={t} className="btn ghost" disabled={!played} onClick={() => { setHeard(k); done([0, 0.5, 1][k]) }}>{t}</button>)}</div>}
+    {cur.mod === 'digitar' && !res && <>
+      <textarea className="input font-read text-[18px]" rows={2} dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} lang={code} value={typed} onChange={e => setTyped(e.target.value)} placeholder="Escreva o que ouviu…"
+        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && typed.trim()) { e.preventDefault(); const r = compare(cur.t, typed, code); setRes(r); done(r.coverage) } }} />
+      <div><button className="btn" disabled={!typed.trim()} onClick={() => { const r = compare(cur.t, typed, code); setRes(r); done(r.coverage) }}>Conferir</button></div>
+    </>}
+    {cur.mod === 'falar' && self == null && (l.available ? <div className="flex flex-wrap gap-2 items-center">
+      <button className={'btn ' + (l.on ? '' : 'ghost')} style={l.on ? { background: 'var(--red)', borderColor: 'var(--red)', color: '#fff' } : undefined} disabled={!played && !l.on} onClick={() => { setRes(null); l.toggle() }}>{l.on ? '■ Terminei' : '● Falar agora'}</button>
+      {l.partial && <span className="font-read text-muted" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} lang={code}>{l.partial}</span>}
+      {l.err && <span className="text-sm text-red">{l.err}</span>}
+    </div> : <p className="text-sm text-muted m-0" lang="pt">Sem ditado nesta janela: fale em voz alta, veja o texto e avalie você mesmo.</p>)}
+    {cur.mod === 'falar' && <SelfRecorder />}
+    {res && <SpeechReport r={res} what={cur.mod === 'falar' ? 'fala' : 'ditado'} code={code} font={lang.font} rtl={lang.rtl} />}
+    {cur.mod === 'falar' && (res || !l.available) && self == null && <SelfRate onPick={k => { setSelf(k); done(res ? res.coverage : [0.4, 0.75, 1][k], { self: k, asr: !!res }) }} />}
+    {showText && <p className="font-read text-[20px] m-0" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} lang={code}>{cur.t}</p>}
+    {finished && <div className="flex gap-2 flex-wrap" lang="pt">
+      <button className="btn" onClick={advance}>{proven(meta.items[keyOf(cur.t)], cur.mod) && nextMod(meta.items[keyOf(cur.t)]) ? `Agora: ${MOD_PT[nextMod(meta.items[keyOf(cur.t)])!]} →` : 'Próxima frase →'}</button>
+    </div>}
   </div>
 }
 
@@ -180,6 +289,7 @@ function VocabMeter({ code }: { code: string }) {
 }
 
 const MODES: [Mode, string, string][] = [
+  ['ciclo', 'Ouvir, digitar, falar', 'A mesma frase passa por três provas: entender de ouvido, escrever o que ouviu e dizer de memória. Só avança quando cada uma passa.'],
   ['ditado', 'Ditado', 'Ouça e escreva: treina a segmentação do som em palavras, o gargalo de quem lê bem e não entende de ouvido.'],
   ['shadowing', 'Shadowing', 'Ouça e repita logo em seguida: treina pronúncia, ritmo e a velocidade de processamento.'],
   ['vocab', 'Medidor de vocabulário', 'Estima quantas das 5.000 palavras mais frequentes você reconhece.'],
@@ -187,13 +297,13 @@ const MODES: [Mode, string, string][] = [
 
 export default function Train() {
   const code = app.global.current, lang = byCode(code)
-  const [m, setM] = useState<Mode>('ditado')
+  const [m, setM] = useState<Mode>('ciclo')
   return (
     <div className="gut"><div className="wrap pt-7">
-      <h1 className="display text-[clamp(30px,4.2vw,48px)] mb-5">Treinar o ouvido em {lang.pt.toLowerCase()}</h1>
+      <h1 className="display text-[clamp(30px,4.2vw,48px)] mb-5">Treinar ouvido e fala em {lang.pt.toLowerCase()}</h1>
       <div className="seg flex-wrap mb-2.5 max-w-full" role="group">{MODES.map(([k, t]) => <button key={k} aria-pressed={m === k} className="min-h-9" onClick={() => { stopSpeaking(); setM(k) }}>{t}</button>)}</div>
       <p className="text-sm text-muted mb-5">{MODES.find(x => x[0] === m)![2]}</p>
-      <div className="panel max-w-[760px]" key={code + m}>{m === 'ditado' ? <Dictation code={code} /> : m === 'shadowing' ? <Shadowing code={code} /> : <VocabMeter code={code} />}</div>
+      <div className="panel max-w-[760px]" key={code + m}>{m === 'ciclo' ? <Cycle code={code} /> : m === 'ditado' ? <Dictation code={code} /> : m === 'shadowing' ? <Shadowing code={code} /> : <VocabMeter code={code} />}</div>
     </div></div>
   )
 }

@@ -6,8 +6,9 @@
     "dev": "vite",
     "build": "vite build && node scripts/artifact.mjs",
     "preview": "vite preview",
-    "check": "tsc --noEmit -p . && vitest run",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "check": "tsc -p . && vitest run"
   },
   "author": "",
   "license": "ISC",
