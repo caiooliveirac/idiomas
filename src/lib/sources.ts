@@ -1,7 +1,7 @@
 // Textos reais da internet. A página do Artifact não acessa a web (a rede dela é bloqueada), então há três caminhos:
-// 1) Biblioteca: textos reais buscados por uma sessão do Claude e gravados em data/users/<uid>/l-<lang>/library/<id>.
-//    Texto integral só de fontes com licença aberta (Wikipédia, Klexikon, Vikidia, Simple English Wikipedia, domínio público);
-//    de fontes com copyright guardamos só título, resumo e link.
+// 1) Biblioteca: textos reais indicados por uma sessão do Claude e gravados em data/users/<uid>/l-<lang>/library/<id>
+//    com título, link, fonte, licença, nível estimado e resumo. As ferramentas de busca do Claude não devolvem o texto
+//    literal, então o texto em si chega pelo leitor (navegador do app desktop ou colado) e fica guardado no item.
 // 2) Pedidos: o leitor pede um assunto e o pedido fica em l-<lang>/library-req/<id>; a busca diária do Claude atende.
 // 3) Link direto: no app desktop do Claude, a página abre a URL no navegador embutido (host:claude_browser) e lê o texto.
 import * as db from './store'
@@ -23,6 +23,8 @@ export const listReqs = (code: string) => db.list<LibReq>(lp(code, 'library-req'
 export const saveReq = (code: string, r: LibReq) => db.put(lp(code, 'library-req/' + r.id), r)
 export const delReq = (code: string, id: string) => db.del(lp(code, 'library-req/' + id))
 export const markRead = (code: string, it: LibItem) => { it.read = new Date().toISOString().slice(0, 10); db.put(lp(code, 'library/' + it.id), it) }
+/** Guarda o texto que o leitor trouxe (navegador ou colado) no próprio item: uso pessoal, banco privado dele. */
+export const cacheText = (code: string, it: LibItem, paragraphs: string[]) => { Object.assign(it, { paragraphs, full: true, words: paragraphs.join(' ').split(/\s+/).length }); db.put(lp(code, 'library/' + it.id), it) }
 export const delItem = (code: string, id: string) => db.del(lp(code, 'library/' + id))
 
 /** Fontes boas por idioma: abertas (texto integral) e de qualidade para abrir pelo link. */
