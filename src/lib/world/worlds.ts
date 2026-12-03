@@ -268,8 +268,17 @@ export interface Circle { x: number; z: number; r: number }
 
 const R_PROP: Partial<Record<PropKind, number>> = { fountain: 2.3, litfass: 0.75, tree: 0.45, pine: 0.4, lamp: 0.15, ubahn: 0.3, stage: 2.2, stall: 1.3, arena: 0, ambulance: 1.6, car: 1.4, bench: 0.8 }
 
-/** Obstáculos: caixas dos prédios e círculos dos objetos. A arena é um anel aberto (só a borda bloqueia). */
-export function colliders(w: World): { boxes: Box[]; circles: Circle[] } {
+/** Obstáculos de um enfeite HD. Só entram quando o modelo carregou (o Artifact e a falta do pacote não deixam obstáculo invisível). */
+export function decorColliders(d: Decor): { boxes: Box[]; circles: Circle[] } {
+  const boxes: Box[] = [], circles: Circle[] = []
+  if (d.r) circles.push({ x: d.x, z: d.z, r: d.r })
+  if (d.house?.box) { const [x0, z0, x1, z1] = d.house.box; boxes.push({ x0, z0, x1, z1 }) }
+  return { boxes, circles }
+}
+
+/** Obstáculos: caixas dos prédios e círculos dos objetos. A arena é um anel aberto (só a borda bloqueia).
+ *  `decor` são os enfeites HD já colocados (padrão: nenhum, a cena leve). */
+export function colliders(w: World, decor: Decor[] = []): { boxes: Box[]; circles: Circle[] } {
   const boxes = w.buildings.map(b => {
     const hw = (b.face % 2 === 0 ? b.w : b.d) / 2, hd = (b.face % 2 === 0 ? b.d : b.w) / 2
     return { x0: b.x - hw, z0: b.z - hd, x1: b.x + hw, z1: b.z + hd }
@@ -279,8 +288,7 @@ export function colliders(w: World): { boxes: Box[]; circles: Circle[] } {
     const r = (R_PROP[p.kind] ?? 0.3) * (p.kind === 'fountain' ? (p.scale || 1) / 4.2 : 1)
     if (r > 0) circles.push({ x: p.x, z: p.z, r })
   }
-  for (const d of w.decor || []) if (d.r) circles.push({ x: d.x, z: d.z, r: d.r })
-  for (const d of w.decor || []) if (d.house?.box) { const [x0, z0, x1, z1] = d.house.box; extra.push({ x0, z0, x1, z1 }) }
+  for (const d of decor) { const c = decorColliders(d); circles.push(...c.circles); extra.push(...c.boxes) }
   // as caixas das casas de fundo vêm depois das dos prédios (o índice i de boxes continua sendo o do prédio i)
   return { boxes: [...boxes, ...extra], circles }
 }
@@ -316,7 +324,7 @@ export interface Placed { npc: Npc; x: number; z: number; name: string; look: Lo
 
 /** Posiciona os NPCs da Campanha no mundo: estável para o mesmo estado, sem dois no mesmo lugar, fora de obstáculo. */
 export function placeNpcs(w: World, list: Npc[]): Placed[] {
-  const col = colliders(w), used: [number, number][] = []
+  const col = colliders(w, w.decor), used: [number, number][] = []
   const anchorOf = (role: string): [number, number] => {
     const key = ROLE_AT[role] || 'fountain'
     const b = w.buildings.find(x => x.station === key)

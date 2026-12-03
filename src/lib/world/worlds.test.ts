@@ -35,7 +35,7 @@ describe('mundo alemão', () => {
   })
 
   it('prédios não se sobrepõem e cabem no mapa', () => {
-    const { boxes } = colliders(DE_WORLD)
+    const { boxes } = colliders(DE_WORLD, DE_WORLD.decor)
     for (let i = 0; i < boxes.length; i++) {
       const a = boxes[i]
       expect(a.x0).toBeGreaterThan(-DE_WORLD.W / 2); expect(a.x1).toBeLessThan(DE_WORLD.W / 2)
@@ -48,8 +48,16 @@ describe('mundo alemão', () => {
     }
   })
 
+  it('sem o pacote HD não sobra obstáculo invisível dos enfeites', () => {
+    const lite = colliders(DE_WORLD), full = colliders(DE_WORLD, DE_WORLD.decor)
+    expect(lite.boxes.length).toBe(DE_WORLD.buildings.length)
+    expect(full.boxes.length + full.circles.length).toBeGreaterThan(lite.boxes.length + lite.circles.length)
+    const [x, z] = resolve(DE_WORLD, lite, -6.2, 5.4)
+    expect(Math.hypot(x + 6.2, z - 5.4)).toBeLessThan(1e-6)
+  })
+
   it('portas, início e moradores de missão ficam em chão livre', () => {
-    const col = colliders(DE_WORLD)
+    const col = colliders(DE_WORLD, DE_WORLD.decor)
     const free = (x: number, z: number) => { const [rx, rz] = resolve(DE_WORLD, col, x, z); return Math.hypot(rx - x, rz - z) < 1e-6 }
     expect(free(DE_WORLD.spawn.x, DE_WORLD.spawn.z)).toBe(true)
     for (const b of DE_WORLD.buildings) { const d = doorOf(b); expect(free(d.x, d.z), b.id).toBe(true) }

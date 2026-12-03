@@ -2,7 +2,7 @@
 // Terceira pessoa: andar e correr relativos à câmera, rolar, girar a câmera arrastando, aproximar com a roda ou pinça,
 // tocar no chão para ir até lá. A cena pausa fora da tela e a qualidade cai sozinha se o celular não der conta.
 import * as THREE from 'three'
-import { colliders, resolve, nearest, doorOf, HD_FOR, type World, type Placed, type Near } from '../../lib/world/worlds'
+import { colliders, decorColliders, resolve, nearest, doorOf, HD_FOR, type World, type Placed, type Near } from '../../lib/world/worlds'
 import type { Station } from '../../lib/game/city'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -308,6 +308,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const x = d.house ? fitHouse(x0, d.house.w) : x0
       x.position.set(d.x, d.y || 0, d.z); x.rotation.y = d.rot || 0; if (!d.house) x.scale.setScalar(d.scale || 1)
       scene.add(x)
+      // o obstáculo só existe se o modelo apareceu
+      const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
     })
     await Promise.all([...swaps, ...houses, ...extras])
     hdCount = (w.decor || []).length
