@@ -39,11 +39,11 @@
       "title": "Léxico com estados e Sentence Explosion",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W03.md (criar)",
-      "branch": null,
+      "state": "em andamento",
+      "spec": "docs/specs/W03-lexico.md",
+      "branch": "claude/project-thread-zlnfwh",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "mergear a fatia 1, publicar; depois emitir encounter quando events.ts (W01) estiver no main"
     },
     {
       "id": "W04",
