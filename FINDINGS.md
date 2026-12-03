@@ -389,3 +389,13 @@ O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada
 | Pomki (extra, só descrição) | https://pomki.app/en/ | W02 | Inspiração | Prova com data: novos espalhados para todos serem vistos antes; card que voltaria depois da prova volta antes. Otimiza com `@open-spaced-repetition/binding` (nativo, não serve ao Artifact) |
 | Fórum do Anki: CMRR e gráfico carga × retenção (extra) | https://forums.ankiweb.net/t/about-minimum-recommended-retention-cmrr/54501 | W02 | Pesquisa (pendência) | A retenção mínima recomendada saiu do Anki em favor de um gráfico carga × retenção. Fica para depois do log |
 | neuron (citado pelo GK) | não localizado | W02 | — | Busca no GitHub e na web não achou projeto de SRS com esse nome; registrado para não sumir |
+## W12 · Bases extras do adendo do Meta (2026-12-03)
+
+| Base | URL | O que foi visto | Uso |
+|---|---|---|---|
+| Armin (MCP de grafo de pré-requisitos) | não localizado por nome | A busca não achou um repositório "Armin". Estudado no lugar o `knowledge-graph-mcp` 0.1.0 (mesma proposta): `server.py` com `add_node`, `add_edge(relation_type="prerequisite")`, `query_graph(query_type="ready_to_learn")` e `get_learning_path` (ordem topológica das dependências) | Pesquisa: `getGraph` fica para quando o W09 tiver o grafo; o resumo do W12 expõe `gaps`, `domains`, `recentErrors` até lá |
+| knowledge-graph-mcp 0.1.0 | https://pypi.org/project/knowledge-graph-mcp/ | ver acima | Inspiração arquitetural (consulta "pronto para aprender") |
+| llm-tutor | não localizado por nome | Estudado no lugar o OpenTutor (`zijinz456/OpenTutor`, MIT): `routers/export.py` exporta sessão em CSV e baralho para Anki; o agente proativo (`engine_jobs_proactive.py`) só notifica quando `needs_review` e pelo menos 2 conceitos urgentes | Adaptação: exportação CSV; regra de "só avisar quando vale a pena" na tarefa semanal (não grava nada se não houver resumo recente) |
+| OpenTutor | https://github.com/zijinz456/OpenTutor | ver acima | Inspiração |
+| CardOverflow | https://github.com/CardOverflow/CardOverflow | O clone falhou (o GitHub pediu autenticação); não foi estudado no código. Registro só de pesquisa: sync com CouchDB/PouchDB | Rejeitado por ora (D-36: um usuário só, o `db` já sincroniza) |
+| Mochi (formato de exportação) | https://mochi.cards/docs/import-and-export/mochi-format-reference/ | `.mochi` é um zip com `data.json` ou `data.edn` e mídias; topo `:version 2`, `:decks`, `:cards`; cada card leva `:reviews` com `:date`, `:due`, `:interval` e `:remembered?` | Adaptação: o export do app tem `format` + `v` no topo e o estado do FSRS dentro de cada card |
