@@ -88,5 +88,225 @@
   "via": "github.com/KenneyNL/Starter-Kit-City-Builder@4535092",
   "bytes": 24208,
   "sha256": "02338f8d99916bf5b91f94b5487219420219815cd41f347f1b60bd9781ae7746"
+ },
+ {
+  "id": "man",
+  "file": "world/kit/man.glb",
+  "author": "Quaternius",
+  "title": "Smooth Male Casual (Animated Men)",
+  "license": "CC0-1.0",
+  "via": "HF dataset codepawl/quaternius-glb (objects/animatedmen e animatedwomen), recompactado com gltfpack -cc",
+  "bytes": 274588,
+  "sha256": "a9ef989ffad71263e09e5382eb7302693d996b5f05440fe39da89880d8b8c9b8"
+ },
+ {
+  "id": "suit",
+  "file": "world/kit/suit.glb",
+  "author": "Quaternius",
+  "title": "Smooth Male Suit (Animated Men)",
+  "license": "CC0-1.0",
+  "via": "HF dataset codepawl/quaternius-glb (objects/animatedmen e animatedwomen), recompactado com gltfpack -cc",
+  "bytes": 290112,
+  "sha256": "be388ee5de20033528c573c434d4c2968cb907ebb37a70eadca5b1ab1a5bc93c"
+ },
+ {
+  "id": "shirt",
+  "file": "world/kit/shirt.glb",
+  "author": "Quaternius",
+  "title": "Smooth Male Shirt (Animated Men)",
+  "license": "CC0-1.0",
+  "via": "HF dataset codepawl/quaternius-glb (objects/animatedmen e animatedwomen), recompactado com gltfpack -cc",
+  "bytes": 276704,
+  "sha256": "b15333855f7e63e85fdf676505b4ad46f8c16dd328c15b987d0621b1071dea8b"
+ },
+ {
+  "id": "woman",
+  "file": "world/kit/woman.glb",
+  "author": "Quaternius",
+  "title": "Smooth Female Casual (Animated Women)",
+  "license": "CC0-1.0",
+  "via": "HF dataset codepawl/quaternius-glb (objects/animatedmen e animatedwomen), recompactado com gltfpack -cc",
+  "bytes": 271292,
+  "sha256": "ee2608653d512787b593aeebbb354b7bb5b8c0be35b823afe9164d36265372d2"
+ },
+ {
+  "id": "dress",
+  "file": "world/kit/dress.glb",
+  "author": "Quaternius",
+  "title": "Smooth Female Dress (Animated Women)",
+  "license": "CC0-1.0",
+  "via": "HF dataset codepawl/quaternius-glb (objects/animatedmen e animatedwomen), recompactado com gltfpack -cc",
+  "bytes": 273204,
+  "sha256": "63dbfc1926e7122bb4d9c57bdcc57e7b38803e6fb6eaf7f44fa99e9b523a1c76"
+ },
+ {
+  "id": "alt",
+  "file": "world/kit/alt.glb",
+  "author": "Quaternius",
+  "title": "Smooth Female Alternative (Animated Women)",
+  "license": "CC0-1.0",
+  "via": "HF dataset codepawl/quaternius-glb (objects/animatedmen e animatedwomen), recompactado com gltfpack -cc",
+  "bytes": 273436,
+  "sha256": "b7be138ff44e3aa714dcc3618f58f891ffc0b669b3cbf872e5c203e5a8a925dc"
+ },
+ {
+  "id": "tex-cobble-c",
+  "file": "world/tex/cobble-c.jpg",
+  "author": "Poly Haven",
+  "title": "cobblestone_floor_08 · cor (https://polyhaven.com/a/cobblestone_floor_08)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 54916,
+  "sha256": "42aadaff17cf8bdcb4ada9670bda940637750bd4945ac0abb2942b7f6e3ba9e0"
+ },
+ {
+  "id": "tex-cobble-n",
+  "file": "world/tex/cobble-n.jpg",
+  "author": "Poly Haven",
+  "title": "cobblestone_floor_08 · normal (GL) (https://polyhaven.com/a/cobblestone_floor_08)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 60375,
+  "sha256": "6bc26b44f3a83397c6d62acc4573284b4b7e69e102dcb87c7a2f209bf7aa81aa"
+ },
+ {
+  "id": "tex-cobble-r",
+  "file": "world/tex/cobble-r.jpg",
+  "author": "Poly Haven",
+  "title": "cobblestone_floor_08 · AO/rugosidade/metal (arm) (https://polyhaven.com/a/cobblestone_floor_08)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 42953,
+  "sha256": "c65df016c257f97c47a4b7f4e428854f727748e5ca2f419ec4000ab0c373bef8"
+ },
+ {
+  "id": "tex-roof-c",
+  "file": "world/tex/roof-c.jpg",
+  "author": "Poly Haven",
+  "title": "clay_roof_tiles_02 · cor (https://polyhaven.com/a/clay_roof_tiles_02)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 58023,
+  "sha256": "9f82f680895faaeb57ea062a9ec26f611f4b172f30f5b1da488705e90ca205a7"
+ },
+ {
+  "id": "tex-roof-n",
+  "file": "world/tex/roof-n.jpg",
+  "author": "Poly Haven",
+  "title": "clay_roof_tiles_02 · normal (GL) (https://polyhaven.com/a/clay_roof_tiles_02)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 63941,
+  "sha256": "b7a631adb1cc5d3ea3ee1bd5222808077bc5cf2f86c2f0916503e34a8081e8af"
+ },
+ {
+  "id": "tex-roof-r",
+  "file": "world/tex/roof-r.jpg",
+  "author": "Poly Haven",
+  "title": "clay_roof_tiles_02 · AO/rugosidade/metal (arm) (https://polyhaven.com/a/clay_roof_tiles_02)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 35787,
+  "sha256": "33c00eceb74b47db3a101f793e4f54b4070191e6974bce738f155858ce387dbc"
+ },
+ {
+  "id": "tex-brick-c",
+  "file": "world/tex/brick-c.jpg",
+  "author": "Poly Haven",
+  "title": "red_brick · cor (https://polyhaven.com/a/red_brick)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 40234,
+  "sha256": "6c03caba3a02e1a924fe04320ddf50e28dfa2cf990d85461b1ad17bcf86735c3"
+ },
+ {
+  "id": "tex-brick-n",
+  "file": "world/tex/brick-n.jpg",
+  "author": "Poly Haven",
+  "title": "red_brick · normal (GL) (https://polyhaven.com/a/red_brick)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 52355,
+  "sha256": "06c7ba0fac137e517a93034270b2fb784fb9323de7149b355855a8e33bb24abd"
+ },
+ {
+  "id": "tex-brick-r",
+  "file": "world/tex/brick-r.jpg",
+  "author": "Poly Haven",
+  "title": "red_brick · AO/rugosidade/metal (arm) (https://polyhaven.com/a/red_brick)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 29069,
+  "sha256": "b11b9fa31586129b5dd01525565ea9eac1a1d27ab4e08e953c888d39cf84eab5"
+ },
+ {
+  "id": "tex-grass-c",
+  "file": "world/tex/grass-c.jpg",
+  "author": "Poly Haven",
+  "title": "leafy_grass · cor (https://polyhaven.com/a/leafy_grass)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 70627,
+  "sha256": "c14850d3ffc2d74f2c8491a3ca51bcfd21552ee1305b31e9c1999867be7890ca"
+ },
+ {
+  "id": "tex-grass-n",
+  "file": "world/tex/grass-n.jpg",
+  "author": "Poly Haven",
+  "title": "leafy_grass · normal (GL) (https://polyhaven.com/a/leafy_grass)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 83698,
+  "sha256": "3b29cf5814ded907ff82dcc9e794e00887df8348efa7b26b59b91f4bf766cda8"
+ },
+ {
+  "id": "tex-grass-r",
+  "file": "world/tex/grass-r.jpg",
+  "author": "Poly Haven",
+  "title": "leafy_grass · AO/rugosidade/metal (arm) (https://polyhaven.com/a/leafy_grass)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 44905,
+  "sha256": "f35372bbcde675b3048b0b0020aff044c2e3eee7357f45c570d6064bf5e1c478"
+ },
+ {
+  "id": "tex-plaster-n",
+  "file": "world/tex/plaster-n.jpg",
+  "author": "Poly Haven",
+  "title": "white_plaster_rough_01 · normal (GL) (https://polyhaven.com/a/white_plaster_rough_01)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 17071,
+  "sha256": "da5714c5be2b6c757f168565b4af9c5bc706d2239d0e4be423086dbab1e4b062"
+ },
+ {
+  "id": "tex-plaster-r",
+  "file": "world/tex/plaster-r.jpg",
+  "author": "Poly Haven",
+  "title": "white_plaster_rough_01 · AO/rugosidade/metal (arm) (https://polyhaven.com/a/white_plaster_rough_01)",
+  "license": "CC0-1.0",
+  "via": "HF dataset hanshuo123i/polyhaven-textures-1k, reduzido para 512 px",
+  "bytes": 53400,
+  "sha256": "5b48d2ab7fc86f757ca70e9a007a1249b7db7b9df88322ce3296cac71fb68fb9"
+ },
+ {
+  "id": "sky",
+  "file": "world/env/sky.jpg",
+  "author": "Poly Haven",
+  "title": "Kloppenheim 06 (Pure Sky) · fundo LDR 1024×512 (https://polyhaven.com/a/kloppenheim_06_puresky)",
+  "license": "CC0-1.0",
+  "via": "HF dataset leodriesch/open-hdri-1k, EXR convertido",
+  "bytes": 27215,
+  "sha256": "170e8e3881edcca4073f035cd02d14ae5311334e8adba238b1d65c0318395417"
+ },
+ {
+  "id": "sky-env",
+  "file": "world/env/sky-env.hdr",
+  "author": "Poly Haven",
+  "title": "Kloppenheim 06 (Pure Sky) · luz de ambiente RGBE 256×128",
+  "license": "CC0-1.0",
+  "via": "HF dataset leodriesch/open-hdri-1k, EXR convertido",
+  "bytes": 131121,
+  "sha256": "3821745bbb463e7997b0dc9f71e6b6932cdd0286266df664737654698b8d31bc"
  }
 ]

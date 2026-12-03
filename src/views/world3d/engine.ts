@@ -4,7 +4,14 @@
 import * as THREE from 'three'
 import { colliders, resolve, nearest, doorOf, type World, type Placed, type Near } from '../../lib/world/worlds'
 import type { Station } from '../../lib/game/city'
-import { building, prop, person, play, label, type Rig } from './build'
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import type { Look } from '../../lib/world/worlds'
+import { building, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, type Rig } from './build'
 import { cobble, grass } from './textures'
 
 export interface EngineOpts {
@@ -12,7 +19,7 @@ export interface EngineOpts {
   world: World
   stations: Station[]
   placed: Placed[]
-  avatar: 'adventurer' | 'hooded' | 'worker'
+  avatar: Look['model']
   accent: string
   base?: string
   beastAlive: boolean
@@ -34,6 +41,9 @@ export interface Engine {
 }
 
 const tmpV = new THREE.Vector3()
+/** Brilho do sol no céu (pixel 627 de 1024 no equiretangular), girado para o sol bater na frente das casas do norte. */
+const SKY_YAW = 0
+const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2
 
 export async function createEngine(o: EngineOpts): Promise<Engine> {
   const t0 = performance.now()
@@ -46,33 +56,66 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
-  renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  // pós-processamento (oclusão de ambiente, brilho, MSAA) só no modo alto e enquanto o quadro aguentar
+  let post = q === 'alta' && !coarse
+  let composer: EffectComposer | null = null
   const applyQ = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 'alta' ? 1.75 : 1))
     renderer.shadowMap.enabled = q === 'alta'
     sun.castShadow = q === 'alta'
+    if (q === 'leve') post = false
+    if (composer) { const v = new THREE.Vector2(); renderer.getSize(v); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(v.x, v.y) }
     scene.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(mt => { mt.needsUpdate = true }) })
   }
 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(w.sky)
   scene.fog = new THREE.Fog(w.fog, 38, 90)
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200)
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400)
+  // etiquetas e marcas numa cena à parte, desenhada por cima depois do pós-processamento (sem sombra de AO nelas)
+  const overlay = new THREE.Scene()
+
+  // céu do Poly Haven (CC0): fundo em jpg e luz de ambiente em HDR pequeno; sem eles, cor lisa e luz hemisférica
+  async function loadSky() {
+    const bgU = kitAsset('sky', base), envU = kitAsset('sky-env', base)
+    const [bg, env] = await Promise.all([
+      bgU ? new THREE.TextureLoader().loadAsync(bgU).catch(() => null) : null,
+      envU ? new HDRLoader().loadAsync(envU).catch(() => null) : null,
+    ])
+    if (bg) { bg.mapping = THREE.EquirectangularReflectionMapping; bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg; scene.backgroundRotation.y = SKY_YAW }
+    if (env) {
+      env.mapping = THREE.EquirectangularReflectionMapping
+      const pm = new THREE.PMREMGenerator(renderer)
+      scene.environment = pm.fromEquirectangular(env).texture
+      scene.environmentRotation.y = SKY_YAW
+      scene.environmentIntensity = 0.75
+      env.dispose(); pm.dispose()
+      hemi.intensity = 0.55
+    }
+    if (bg || env) (scene.fog as THREE.Fog).color.set('#c9d5e2') // névoa na cor do horizonte do céu
+  }
 
   const hemi = new THREE.HemisphereLight('#fdf6e8', '#7a705c', 1.7)
   scene.add(hemi)
-  const sun = new THREE.DirectionalLight('#fff1d6', 2.4)
-  sun.position.set(-18, 30, 14)
+  const sun = new THREE.DirectionalLight('#ffe9c9', 3.1)
+  // o sol vem do mesmo lado do brilho no céu (alto, para a sombra não cobrir a praça)
+  const SUN = new THREE.Vector3(Math.cos(SUN_AZ), 1.25, Math.sin(SUN_AZ)).normalize().multiplyScalar(40)
+  sun.position.copy(SUN)
   sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 28, bottom: -28, near: 1, far: 80 })
-  sun.shadow.bias = -0.0005
-  sun.shadow.normalBias = 0.03
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 100 })
+  sun.shadow.bias = -0.0004
+  sun.shadow.normalBias = 0.035
+  sun.shadow.radius = 3
   scene.add(sun)
+  const [, pbrOk] = await Promise.all([loadSky(), preloadPbr(base)])
 
-  // chão: grama nas bordas, praça de paralelepípedo no meio
-  const g0 = new THREE.Mesh(new THREE.PlaneGeometry(w.W + 60, w.D + 60), new THREE.MeshStandardMaterial({ map: grass(w.ground), roughness: 1 }))
+  // chão: grama nas bordas, praça de paralelepípedo no meio (fotos PBR do Poly Haven; sem elas, canvas)
+  const gW = w.W + 160, gD = w.D + 160
+  const g0 = new THREE.Mesh(new THREE.PlaneGeometry(gW, gD), pbrOk && hasPbr('grass') ? pbrMat('grass', gW / 4, gD / 4, { color: w.code === 'de' ? '#ffffff' : w.ground }) : new THREE.MeshStandardMaterial({ map: grass(w.ground), roughness: 1 }))
   g0.rotation.x = -Math.PI / 2; g0.receiveShadow = true; scene.add(g0)
-  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(w.W - 2, w.D - 6), new THREE.MeshStandardMaterial({ map: cobble(w.plaza), roughness: 0.95 }))
+  const pW = w.W - 2, pD = w.D - 6
+  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(pW, pD), pbrOk && hasPbr('cobble') ? pbrMat('cobble', pW / 1.4, pD / 1.4, { color: w.code === 'de' ? '#f2ede4' : w.plaza }) : new THREE.MeshStandardMaterial({ map: cobble(w.plaza), roughness: 0.95 }))
   plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.01; plaza.receiveShadow = true; scene.add(plaza)
   const ground = [g0, plaza]
 
@@ -107,7 +150,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   async function buildNpcs(placed: Placed[], stations: Station[]) {
     stationsNow = stations
     for (const n of npcs) scene.remove(n.rig.root)
-    for (const m of marks) scene.remove(m)
+    for (const m of marks) overlay.remove(m)
     marks.length = 0
     const list: NpcRig[] = []
     const mk = async (look: Placed['look'], x: number, z: number, id: string, kind: 'npc' | 'mission', name: string, mark: string | null, markBg: string) => {
@@ -115,9 +158,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const yaw = Math.atan2(w.spawn.x - x, w.spawn.z - z)
       rig.root.position.set(x, 0, z); rig.root.rotation.y = yaw
       scene.add(rig.root)
-      const nm = label(name, 0.3); nm.position.set(x, 2.35, z); nm.visible = false; scene.add(nm); marks.push(nm)
+      const nm = label(name, 0.3); nm.position.set(x, 2.35, z); nm.visible = false; overlay.add(nm); marks.push(nm)
       let mk2: THREE.Sprite | null = null
-      if (mark) { mk2 = label(mark, 0.5, markBg, '#111'); mk2.position.set(x, 2.75, z); scene.add(mk2); marks.push(mk2) }
+      if (mark) { mk2 = label(mark, 0.5, markBg, '#111'); mk2.position.set(x, 2.75, z); overlay.add(mk2); marks.push(mk2) }
       list.push({ rig, x, z, yaw, id, kind, mark: mk2, name: nm, greeted: false })
     }
     await Promise.all([
@@ -130,7 +173,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const b = w.buildings.find(x => x.station === s.id), p = w.props.find(x => x.station === s.id)
       const at = b ? doorOf(b) : p ? { x: p.x, z: p.z } : null
       if (!at) continue
-      const sp = label(s.badge, 0.48, '#ef4444', '#fff'); sp.position.set(at.x, b ? 4.2 : 3.4, at.z); scene.add(sp); marks.push(sp)
+      const sp = label(s.badge, 0.48, '#ef4444', '#fff'); sp.position.set(at.x, b ? 4.2 : 3.4, at.z); overlay.add(sp); marks.push(sp)
     }
     npcs = list
   }
@@ -220,7 +263,29 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const cw = o.canvas.clientWidth || 720, ch = o.canvas.clientHeight || 420
     const c = renderer.domElement
     const pr = renderer.getPixelRatio()
-    if (c.width !== Math.round(cw * pr) || c.height !== Math.round(ch * pr)) { renderer.setSize(cw, ch, false); camera.aspect = cw / ch; camera.updateProjectionMatrix() }
+    if (c.width !== Math.round(cw * pr) || c.height !== Math.round(ch * pr)) {
+      renderer.setSize(cw, ch, false); camera.aspect = cw / ch; camera.updateProjectionMatrix()
+      composer?.setPixelRatio(pr); composer?.setSize(cw, ch)
+    }
+  }
+
+  function makeComposer() {
+    const v = new THREE.Vector2(); renderer.getSize(v)
+    // a AO lê a profundidade da própria cena (sem segundo desenho: o desenho de normais do GTAO põe boneco com esqueleto na pose
+    // de origem e mancha o chão); os dois buffers do compositor dividem a mesma textura de profundidade
+    const depth = new THREE.DepthTexture(v.x, v.y)
+    const rt = new THREE.WebGLRenderTarget(v.x, v.y, { type: THREE.HalfFloatType, samples: 4, depthTexture: depth })
+    const c = new EffectComposer(renderer, rt)
+    c.renderTarget2.depthTexture = depth
+    c.setPixelRatio(renderer.getPixelRatio()); c.setSize(v.x, v.y)
+    c.addPass(new RenderPass(scene, camera))
+    const ao = new GTAOPass(scene, camera, v.x, v.y, { depthTexture: depth })
+    ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 })
+    ao.blendIntensity = 0.85
+    c.addPass(ao)
+    c.addPass(new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92))
+    c.addPass(new OutputPass())
+    return c
   }
 
   function frame(now: number) {
@@ -230,7 +295,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     // qualidade automática: 3 s seguidos abaixo de ~30 fps derrubam sombra e resolução
-    if (q === 'alta') { samples++; if (dt > 0.034) slow++; if (samples > 180) { if (slow > 120) { q = 'leve'; applyQ() } samples = slow = 0 } }
+    // (primeiro sai o pós-processamento; se ainda pesar, sombra e resolução)
+    if (q === 'alta') { samples++; if (dt > 0.034) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ() } } samples = slow = 0 } }
     size()
 
     // entrada → direção relativa à câmera
@@ -317,15 +383,17 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       f.o.visible = !(u < 0.9 && d < (f.p.kind === 'lamp' ? 0.6 : 1.8) * (f.p.scale || 1))
     }
     camera.lookAt(C.tx, 1.3, C.tz)
-    sun.position.set(C.tx - 18, 30, C.tz + 14); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
+    sun.position.set(C.tx + SUN.x, SUN.y, C.tz + SUN.z); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
 
-    renderer.render(scene, camera)
+    if (post) { if (!composer) composer = makeComposer(); composer.render(dt) }
+    else renderer.render(scene, camera)
+    renderer.autoClear = false; renderer.render(overlay, camera); renderer.autoClear = true
   }
 
   applyQ()
   size()
   // gancho para o teste de navegador (só no vite dev)
-  if (import.meta.env?.DEV) (o.canvas as HTMLCanvasElement & { __w3d?: unknown }).__w3d = { scene, me, P, C, THREE }
+  if (import.meta.env?.DEV) (o.canvas as HTMLCanvasElement & { __w3d?: unknown }).__w3d = { scene, me, P, C, THREE, post: (v?: boolean) => (v === undefined ? post : (post = v)) }
   renderer.compile(scene, camera)
   raf = requestAnimationFrame(frame)
   o.onReady?.({ kit: !me.fake, ms: Math.round(performance.now() - t0) })
@@ -336,7 +404,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     turn(d) { C.yaw += d },
     interact() { if (near) o.onInteract(near) },
     setNpcs(placed, stations) { placedNow = placed; void buildNpcs(placed, stations) },
-    setQuality(x) { q = x; applyQ() },
+    setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
     quality: () => q,
     dispose() {
       alive = false
@@ -344,12 +412,13 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur)
       o.canvas.removeEventListener('pointerdown', down); o.canvas.removeEventListener('pointermove', move)
       o.canvas.removeEventListener('pointerup', up); o.canvas.removeEventListener('pointercancel', up); o.canvas.removeEventListener('wheel', wheel)
-      scene.traverse(x => {
+      for (const sc of [scene, overlay]) sc.traverse(x => {
         const m = x as THREE.Mesh
         if (m.geometry) m.geometry.dispose()
         const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []
         for (const mt of mats) { for (const v of Object.values(mt)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); mt.dispose() }
       })
+      composer?.dispose(); scene.environment?.dispose(); (scene.background as THREE.Texture | null)?.isTexture && (scene.background as THREE.Texture).dispose()
       renderer.dispose()
     },
   }

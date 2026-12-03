@@ -608,7 +608,8 @@ Fonte: `caiooliveirac/mentor-residencia` em fb5c43e (`src/components/HospitalHub
 | I-162 | Equipamento visível no boneco | W08 fatia 6 | implementado: fone, livro, pena e microfone aparecem com o grau 2 da trilha; aura pela Base Lv |
 | I-163 | Campanha em 3D com boneco animado, cenário por idioma e moradores no idioma-alvo | W21 | implementado: fatia do alemão (D-85) |
 | I-164 | Morador de missão abre o cenário do W06 dentro da cidade | W21 | implementado: Notaufnahme (consulta), Gründerzentrum (pitch), Wochenmarkt (mercado) |
-| I-165 | Humanos do Quaternius com médica e mulheres em roupa civil | W21 | aberto: baixar no Mac e servir de /dados/world |
+| I-165 | Humanos do Quaternius com médica e mulheres em roupa civil | W21 | implementado: 6 humanos CC0 via Hugging Face (D-85, adendo 2); médica = terno recolorido como jaleco |
+| I-172 | Render de qualidade: céu HDRI, texturas PBR, AO e bloom | W21 | implementado: Poly Haven CC0; pós-processamento só no modo alto de desktop |
 | I-166 | Interior da Notaufnahme para a missão consulta | W21 | aberto |
 | I-167 | Cenário próprio para os idiomas do grupo A | W21 | aberto: um PR por idioma |
 | I-168 | Fala do morador com a voz fixa do idioma em mp3 | W21 | aberto: depende de D-76/D-79 |
