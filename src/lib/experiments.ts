@@ -156,3 +156,61 @@ export function reportMd(e: Experiment, langName: string): string {
   const rows = r.arms.map(a => `| ${ARMS[a.arm].pt} | ${a.n} | ${a.studyMin.toFixed(1)} | ${a.byDelay.map(b => `${pc(b.p)} (${b.k}/${b.n}; IC ${pc(b.ci[0])}–${pc(b.ci[1])})`).join(' | ')} | ${a.perMin == null ? '–' : a.perMin.toFixed(2)} |`).join('\n')
   return `# ${e.title}\n\nIdioma: ${langName} · criado em ${new Date(e.created).toISOString().slice(0, 10)} · semente ${e.seed} · ${e.items.length} itens\n\n## Protocolo\n${e.arms.map(a => `- **${ARMS[a].pt}**: ${ARMS[a].how} (${ARMS[a].base})`).join('\n')}\n- Teste: ver a tradução e a frase com lacuna, digitar a palavra. Acento esquecido não conta como erro; 1 erro de digitação tolerado em palavras de 6+ letras.\n- Intervalos: ${e.delays.join(', ')} dias após o estudo.\n\n## Resultado\n${head}\n${rows}\n\n${r.verdict}\n\n## Comparações (Fisher exato)\n${r.compare.map(c => `- ${c.delay} d: ${ARMS[c.a].pt} − ${ARMS[c.b].pt} = ${Math.round(c.diff * 100)} pontos, p = ${c.p.toFixed(3)}`).join('\n') || '- ainda sem dados'}\n`
 }
+
+// ---------- W16 (I-16): o E01 começa sozinho, sem depender de memória ----------
+
+/** O que o Hoje mostra sobre o experimento, em ordem de prioridade. null = nada (não incomoda). */
+export type LabInvite =
+  | { kind: 'test'; e: Experiment; delay: number; n: number }
+  | { kind: 'study'; e: Experiment }
+  | { kind: 'start' }
+  | { kind: 'next'; e: Experiment; at: number; delay: number }
+export const INVITE_SNOOZE_DAYS = 7
+export const INVITE_MIN_CARDS = 20
+
+export function labInvite(exps: Experiment[], o: { now?: number; cards: number; snoozedUntil?: number; ai: boolean }): LabInvite | null {
+  const now = o.now ?? Date.now()
+  for (const e of exps) { const d = dueTests(e, now); if (d) return { kind: 'test', e, delay: d.delay, n: d.items.length } }
+  const open = exps.find(e => !e.studiedAt)
+  if (open) return { kind: 'study', e: open }
+  const running = exps.filter(e => e.studiedAt && !finished(e, now))
+  if (!running.length) {
+    // convite: só com cards bastantes (o aluno já sabe usar o app), Claude disponível para sortear itens e sem adiamento ativo
+    if (o.ai && o.cards >= INVITE_MIN_CARDS && !(o.snoozedUntil && o.snoozedUntil > now)) return { kind: 'start' }
+    return null
+  }
+  const nx = running.map(e => ({ e, at: nextTestAt(e, now)! })).filter(x => x.at).sort((a, b) => a.at - b.at)[0]
+  if (!nx) return null
+  const delay = nx.e.delays.find(d => Math.abs(nx.e.studiedAt! + testWindow(d, nx.e.delays)[0] * DAY - nx.at) < 1000) ?? 0
+  return { kind: 'next', e: nx.e, at: nx.at, delay }
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const icsDate = (t: number) => { const d = new Date(t); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}` }
+const icsStamp = (t: number) => { const d = new Date(t); return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z` }
+const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+
+/**
+ * Lembretes de 1, 7 e 30 dias como arquivo de calendário (.ics, RFC 5545): um evento de dia inteiro no primeiro dia
+ * de cada janela de teste, com alarme às 9h e a data-limite na descrição. O app não tem rede nem notificação (D-01);
+ * o calendário do aparelho é quem lembra. Eventos com UID estável: importar de novo atualiza em vez de duplicar.
+ */
+export function remindersIcs(e: Experiment, langName: string, now = Date.now()): string | null {
+  if (!e.studiedAt) return null
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//idiomas//E01//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+  for (const d of e.delays) {
+    const [a, b] = testWindow(d, e.delays), start = e.studiedAt + a * DAY, end = e.studiedAt + b * DAY
+    if (end < now) continue
+    const desc = `Teste de ${d} ${d === 1 ? 'dia' : 'dias'} do experimento "${e.title}" (${langName}). Leva ~3 min: abra o app, Laboratório > Experimentos. A janela fecha em ${new Date(end).toLocaleDateString('pt-BR')}. Não procure as palavras fora do app antes.`
+    lines.push('BEGIN:VEVENT', `UID:${e.id}-${d}d@idiomas`, `DTSTAMP:${icsStamp(now)}`, `DTSTART;VALUE=DATE:${icsDate(start)}`, `DTEND;VALUE=DATE:${icsDate(start + DAY)}`,
+      `SUMMARY:${icsText(`Idiomas: teste de ${d} ${d === 1 ? 'dia' : 'dias'} (${langName})`)}`, `DESCRIPTION:${icsText(desc)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER;RELATED=START:PT9H', `DESCRIPTION:${icsText('Teste do experimento (3 min)')}`, 'END:VALARM', 'END:VEVENT')
+  }
+  if (lines.length === 5) return null
+  lines.push('END:VCALENDAR')
+  // RFC 5545: linhas com no máximo 75 octetos, continuação com espaço; fim de linha CRLF
+  const fold = (l: string) => { const out: string[] = []; let cur = '', bytes = 0
+    for (const ch of l) { const n = new TextEncoder().encode(ch).length; if (bytes + n > 74) { out.push(cur); cur = ' '; bytes = 1 } cur += ch; bytes += n }
+    out.push(cur); return out.join('\r\n') }
+  return lines.map(fold).join('\r\n') + '\r\n'
+}

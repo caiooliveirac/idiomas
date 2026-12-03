@@ -1,7 +1,7 @@
 // Laboratório (W13): medir o nível de um texto, avaliar cada habilidade de tempos em tempos
 // e rodar experimentos N-of-1 (qual modalidade de estudo rende mais para você, por minuto).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { app, L, go, addCards, bump, toast } from '../state'
+import { app, L, go, addCards, bump, toast, saveProf } from '../state'
 import * as db from '../lib/store'
 import { byCode, type Level } from '../lib/languages'
 import { today } from '../lib/text'
@@ -18,7 +18,7 @@ import { encounterRows, evalEncounter, type EncEval } from '../lib/cefr/encounte
 import { readEvents, type LearningEvent } from '../lib/events'
 import { loadPack, rankOf, type PackIx } from '../data/lang/pack'
 import { norm } from '../lib/text'
-import { ARMS, createExperiment, dueTests, nextTestAt, finished, recordTest, results, reportMd, checkAnswer, rng, type Arm, type Experiment, type ExpItem } from '../lib/experiments'
+import { ARMS, createExperiment, dueTests, nextTestAt, finished, recordTest, results, reportMd, checkAnswer, rng, labInvite, remindersIcs, INVITE_SNOOZE_DAYS, type Arm, type Experiment, type ExpItem, type LabInvite } from '../lib/experiments'
 
 const lp = (c: string, n: string) => `l-${c}/${n}`
 const pct = (x: number) => Number.isNaN(x) ? '–' : Math.round(x * 100) + '%'
@@ -289,6 +289,7 @@ function ExpCard({ e, onOpen }: { e: Experiment; onOpen: (m: 'study' | 'test' | 
         {!e.studiedAt && <button className="btn sm" onClick={() => onOpen('study')}>{studied || e.pos ? 'Continuar estudo' : 'Estudar (10–15 min)'}</button>}
         {due && <button className="btn sm y" onClick={() => onOpen('test')}>Fazer o teste</button>}
         {e.studiedAt && <button className="btn sm ghost" onClick={() => onOpen('view')}>Resultado</button>}
+        {e.studiedAt && !fin && <Reminders e={e} />}
       </div>
     </div>
   )
@@ -320,21 +321,25 @@ function Experiments() {
   const [out, setOut] = useState(false)
   const reload = () => listExps(code).then(setList)
   useEffect(() => { reload() }, [code])
+  // W16 (I-16): o convite do Hoje cria o E01 com itens sorteados e abre o estudo direto
+  const auto = useRef(!!(app as any).labAutoCreate)
+  useEffect(() => { (app as any).labAutoCreate = undefined }, [])
+  useEffect(() => { if (auto.current && list && caps.ai && !ask.busy) { auto.current = false; create().then(e => { if (e) setOpen({ e, m: 'study' }) }) } }, [list, caps.ai])
   if (!list) return <p className="text-muted">Carregando…</p>
   if (open) {
     const back = () => { setOpen(null); reload(); bump() }
     return <><button className="btn sm ghost mb-4" onClick={() => setOpen(null)}>← Experimentos</button>
-      {open.m === 'study' ? <Study e={open.e} onDone={() => { toast('Estudo concluído. O primeiro teste abre amanhã.'); back() }} /> : open.m === 'test' ? <Test e={open.e} onDone={() => setOpen({ e: open.e, m: 'view' })} /> : <Result e={open.e} />}</>
+      {open.m === 'study' ? <Study e={open.e} onDone={() => { toast('Estudo concluído. O primeiro teste abre amanhã. Salve os lembretes no calendário.'); setOpen({ e: open.e, m: 'view' }) }} /> : open.m === 'test' ? <Test e={open.e} onDone={() => setOpen({ e: open.e, m: 'view' })} /> : <Result e={open.e} />}</>
   }
-  const create = async () => {
+  const create = async (): Promise<Experiment | null> => {
     const arms: Arm[] = out ? ['retrieval', 'restudy', 'output'] : ['retrieval', 'restudy']
     const known = new Set([...d.cards.map(c => c.lemma.toLocaleLowerCase()), ...list.flatMap(x => x.items.map(i => i.w.toLocaleLowerCase()))])
     const cands = [...new Set(d.texts.slice(-15).flatMap(t => t.unknown))].filter(w => !known.has(w.toLocaleLowerCase()))
     const j = await ask.run<any>(expItemsPrompt(code, d.prof.level as Level, n + 4, [...known], cands), 'complex')
     const items = (j?.items || []).filter((x: any) => x.w && x.pt && x.ex?.includes('___') && !known.has(String(x.w).toLocaleLowerCase())).slice(0, n)
-    if (items.length < arms.length * 4) { toast('Poucos itens válidos; tente de novo.'); return }
+    if (items.length < arms.length * 4) { toast('Poucos itens válidos; tente de novo.'); return null }
     const e = createExperiment({ lang: code, title: `${out ? 'Recuperação × releitura × produção' : 'Recuperação × releitura'} (${lang.pt.toLowerCase()}, ${today()})`, arms, items })
-    saveExp(e); setList([e, ...list])
+    saveExp(e); setList([e, ...(list || [])]); return e
   }
   return (
     <div className="flex flex-col gap-6">
@@ -344,7 +349,7 @@ function Experiments() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="field w-28">Itens<select className="input" value={n} onChange={ev => setN(+ev.target.value)}>{[12, 20, 30].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
           <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={out} onChange={ev => setOut(ev.target.checked)} /> Incluir braço de produção</label>
-          <button className="btn" disabled={ask.busy || !caps.ai} onClick={create}>{ask.busy ? 'Escolhendo palavras…' : 'Criar'}</button>
+          <button className="btn" disabled={ask.busy || !caps.ai} onClick={() => { create() }}>{ask.busy ? 'Escolhendo palavras…' : 'Criar'}</button>
         </div>
         {ask.node}
         <p className="text-sm text-muted mt-3">Regras para valer: não procure as palavras fora do app até o teste de 30 dias, não as estude em outro lugar e faça os testes na janela (o de 1 dia fica aberto até o dia 4, o de 7 até o dia 18, o de 30 até o dia 45). Os itens só vão para os Cards no fim. Protocolo completo em docs/experiments/ no repositório.</p>
@@ -355,17 +360,44 @@ function Experiments() {
   )
 }
 
-/** Aviso curto para o Hoje: há teste de experimento ou avaliação vencida neste idioma. */
-export function LabDue() {
-  const code = app.global.current
+/** Lembretes de 1/7/30 dias no calendário do aparelho (.ics), pela capacidade `downloads` ou download do navegador. */
+export function Reminders({ e, big }: { e: Experiment; big?: boolean }) {
   const [msg, setMsg] = useState('')
+  async function save() {
+    const ics = remindersIcs(e, byCode(e.lang).pt.toLowerCase())
+    if (!ics) { setMsg('Não há testes pela frente.'); return }
+    const filename = `lembretes-${e.lang}-${e.id}.ics`, C: any = (globalThis as any).claude
+    try {
+      const dl = C?.use ? await C.use('downloads') : null
+      if (dl) { await dl.save({ filename, data: new Blob([ics], { type: 'text/calendar' }) }); setMsg('Abra o arquivo para pôr os testes no calendário.'); return }
+    } catch (x: any) { if (x?.code === 'declined') { setMsg('Download recusado.'); return } }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setMsg('Abra o arquivo para pôr os testes no calendário.') } catch { setMsg('Não deu para baixar.') }
+  }
+  return <span className="inline-flex flex-col gap-1"><button className={'btn sm ' + (big ? 'y' : 'ghost')} onClick={save}>Lembretes no calendário</button>{msg && <span className="text-xs text-muted">{msg}</span>}</span>
+}
+
+/** Hoje (W16, I-16): o E01 se oferece sozinho, pede o estudo pendente, avisa o teste do dia e mostra o próximo. */
+export function LabDue() {
+  const code = app.global.current, d = L(code), caps = useCaps()
+  const [inv, setInv] = useState<LabInvite | null>(null)
+  const [, setTick] = useState(0)
   useEffect(() => {
     let live = true
-    listExps(code).then(xs => { const n = xs.filter(e => dueTests(e)).length; if (live && n) setMsg(n === 1 ? 'Há um teste de experimento para fazer hoje (3 min).' : `Há ${n} testes de experimento para hoje.`) }).catch(() => {})
+    listExps(code).then(xs => { if (live) setInv(labInvite(xs, { cards: d.cards.length, snoozedUntil: d.prof.labSnooze, ai: !!caps.ai })) }).catch(() => {})
     return () => { live = false }
-  }, [code])
-  if (!msg) return null
-  return <button className="w-full text-left panel flex items-center justify-between gap-3 mb-4" onClick={() => { (app as any).labTab = 'exp'; go('lab') }}><span>{msg}</span><span className="font-semibold whitespace-nowrap">Abrir →</span></button>
+  }, [code, caps.ai, d.prof.labSnooze])
+  if (!inv) return null
+  const open = (auto = false) => { (app as any).labTab = 'exp'; if (auto) (app as any).labAutoCreate = true; go('lab') }
+  const snooze = () => { d.prof.labSnooze = Date.now() + INVITE_SNOOZE_DAYS * 864e5; saveProf(code); setInv(null); setTick(x => x + 1) }
+  const row = (text: React.ReactNode, action: React.ReactNode) => <div className="w-full panel flex flex-wrap items-center justify-between gap-3 mb-4"><span>{text}</span><span className="flex gap-2 items-center">{action}</span></div>
+  const when = (t: number) => { const n = Math.ceil((t - Date.now()) / 864e5); return n <= 1 ? 'amanhã' : `em ${n} dias (${new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })})` }
+  switch (inv.kind) {
+    case 'test': return row(<>Teste de {inv.delay} {inv.delay === 1 ? 'dia' : 'dias'} do experimento: {inv.n} palavras, uns 3 minutos.</>, <button className="btn sm y" onClick={() => open()}>Fazer agora</button>)
+    case 'study': return row('O experimento foi criado e falta o estudo do dia 0 (10–15 min).', <button className="btn sm" onClick={() => open()}>Estudar</button>)
+    case 'start': return row(<><b>Experimento E01:</b> para você, lembrar ativamente rende mais que reler? 15 min hoje e 3 min em 1, 7 e 30 dias. O app sorteia as palavras e marca os testes.</>,
+      <><button className="btn sm y" onClick={() => open(true)}>Começar</button><button className="btn sm ghost" onClick={snooze}>Daqui a {INVITE_SNOOZE_DAYS} dias</button></>)
+    case 'next': return row(<span className="text-sm text-muted">Próximo teste do experimento {when(inv.at)}.</span>, <Reminders e={inv.e} />)
+  }
 }
 
 /** Painel de Progresso: competência por minuto (D-03), com definições explícitas. */

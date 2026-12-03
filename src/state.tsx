@@ -15,6 +15,8 @@ import { processInbox, buildSummary, agentEventId, type InboxDoc, type FsrsParam
 import { startEvents, logEvent, reviewEvent } from './lib/events'
 
 export interface LangProfile {
+  /** W16 (I-16): convite do E01 no Hoje adiado até esta data (epoch ms) */
+  labSnooze?: number
   level: Level; minutes: number; newPerDay: number; retention: number; examDate: string
   series: { title: string; folge: number; summary: string }
   gaps: Record<string, number>; gapEx: { cat: string; orig: string; fix: string; date: string }[]
@@ -134,7 +136,7 @@ export const saveProf = (code = app.global.current) => db.put(lp(code), L(code).
 export function day(code = app.global.current) { const d = L(code); const k = today(); return d.days[k] || (d.days[k] = emptyDay(k)) }
 export const saveDay = (code = app.global.current) => db.put(lp(code, 'days/' + day(code).id), day(code), 1500)
 export const saveCard = (c: Card, code = app.global.current) => db.put(lp(code, 'cards/' + c.id), c)
-export const delCard = (id: string, code = app.global.current) => { const clip = L(code).cards.find(c => c.id === id)?.ctx?.clip; if (clip && !L(code).cards.some(c => c.id !== id && c.ctx?.clip === clip)) db.del(lp(code, 'clips/' + clip)); logEvent({ kind: 'card_delete', modality: 'recall', result: 'done', item: id, src: 'cards' }, code); L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
+export const delCard = (id: string, code = app.global.current) => { const cx = L(code).cards.find(c => c.id === id)?.ctx, clip = cx?.clip, img = cx?.img; if (clip && !L(code).cards.some(c => c.id !== id && c.ctx?.clip === clip)) db.del(lp(code, 'clips/' + clip)); if (img && !L(code).cards.some(c => c.id !== id && c.ctx?.img === img)) db.del(lp(code, 'frames/' + img)); logEvent({ kind: 'card_delete', modality: 'recall', result: 'done', item: id, src: 'cards' }, code); L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
 export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
 /** Léxico com estados (W03): `meta/lexicon` continua igual; `meta/lexstate` guarda status manual, lema, glosa e registro. */

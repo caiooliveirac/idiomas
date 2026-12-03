@@ -19,6 +19,7 @@ import { selectSentences, minedToday, errorWords, difficulty, type Candidate } f
 import { preteach } from '../lib/mining/preteach'
 import { buildCtx } from '../lib/mining/context'
 import { canClip, recordClip, saveClip } from '../lib/mining/clip'
+import { grabFrame, saveFrame } from '../lib/mining/frame'
 import { parseEpub, type Book } from '../lib/mining/epub'
 import type { Ratings } from '../lib/mining/types'
 import { useAsk, useCaps, Panel, Empty, Mic } from '../ui'
@@ -75,6 +76,11 @@ async function mine(code: string, s: StudioSess, picks: Pick[], run: ReturnType<
     const made = d.cards.filter(c => c.ctx?.clip && recs.some(r => r.ctx.clip === c.ctx!.clip))
     clipAll(code, media!.url, made)
   }
+  // W16 (I-23): com vídeo local, a imagem do momento entra no card (quadro do meio da fala)
+  if (media?.video && hasTime(s.cues[0])) {
+    const made = d.cards.filter(c => c.ctx?.sess === s.id && typeof c.ctx.a === 'number' && !c.ctx.img && recs.some(r => r.ctx.a === c.ctx!.a && r.front === c.front))
+    frameAll(code, media.url, made)
+  }
   return n
 }
 
@@ -90,6 +96,19 @@ function clipAll(code: string, url: string, cards: ReturnType<typeof L>['cards']
     })
   })
   clipChain = clipChain.then(() => { if (cards.some(c => c.ctx?.clip)) toast('Áudio original guardado nos cards.') })
+}
+
+/** Quadros do vídeo, na mesma fila dos clipes (um <video> escondido de cada vez). */
+function frameAll(code: string, url: string, cards: ReturnType<typeof L>['cards']) {
+  if (!cards.length) return
+  cards.forEach(c => {
+    clipChain = clipChain.then(async () => {
+      const x = c.ctx!, blob = typeof x.a === 'number' ? await grabFrame(url, x.a, typeof x.b === 'number' ? x.b : x.a) : null
+      const id = blob ? await saveFrame(code, blob) : null
+      if (id) { x.img = id; saveCard(c, code) }
+    })
+  })
+  clipChain = clipChain.then(() => { if (cards.some(c => c.ctx?.img)) toast('Imagem do momento guardada nos cards.') })
 }
 
 // ---------------- início: trazer mídia ----------------

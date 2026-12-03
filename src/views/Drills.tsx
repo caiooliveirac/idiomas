@@ -330,7 +330,7 @@ function FlyGame({ code, cards, again }: { code: string; cards: Card[]; again: (
     <div className="panel flex flex-col gap-3 max-w-[640px] mx-auto">
       <div className="flex justify-between text-sm text-muted"><span>grupo {p.bucket}/{p.buckets} · {p.graduated}/{p.total} derrubadas</span><button className="underline" onClick={togglePause}>{paused ? 'Continuar' : 'Pausar'}</button></div>
       <div className="relative h-28 rounded-[12px] bg-c0 overflow-hidden" aria-live="polite">
-        {f.phase === 'flying' && <div className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-read text-[clamp(18px,2.6vw,24px)] px-3 py-1 rounded-full bg-bg shadow-[var(--pop)] transition-[left] duration-100 ease-linear" style={lang.rtl ? { right: `${pos * 100}%`, transform: `translate(${pos * 100}%, -50%)` } : { left: `${pos * 100}%`, transform: `translate(-${pos * 100}%, -50%)` }}>{c.pt}</div>}
+        {f.phase === 'flying' && <div className="absolute top-1/2 whitespace-nowrap font-read text-[clamp(18px,2.6vw,24px)] px-3 py-1 rounded-full bg-bg shadow-[var(--pop)] transition-[left] duration-100 ease-linear" style={lang.rtl ? { right: `${pos * 100}%`, transform: `translate(${pos * 100}%, -50%)` } : { left: `${pos * 100}%`, transform: `translate(-${pos * 100}%, -50%)` }}>{c.pt}</div>}
         {f.phase === 'shown' && <div className="absolute inset-0 grid place-items-center text-center"><div><div className="text-sm text-red">Escapou. A resposta:</div><b className="font-read text-[26px]" style={font} lang={code}>{c.lemma}</b></div></div>}
         <div className="absolute bottom-0 left-0 h-1 bg-y" style={{ width: `${(1 - pos) * 100}%` }} aria-hidden />
       </div>
