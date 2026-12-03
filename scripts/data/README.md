@@ -1,6 +1,6 @@
 # Pipeline de dados linguísticos (W10)
 
-Roda **fora** do app (D-01): numa sessão do Claude ou na sua máquina. Gera um pacote JSON por idioma que é publicado ao lado do Artifact (D-13).
+Roda **fora** do app (D-01): numa sessão do Claude ou na sua máquina. Gera um pacote JSON por idioma que é publicado ao lado do Artifact (D-38).
 
 ```bash
 pip install msgpack

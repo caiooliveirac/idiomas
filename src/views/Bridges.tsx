@@ -6,6 +6,7 @@ import { bridges, known, langName, riskiest } from '../lib/polyglot'
 import * as db from '../lib/store'
 import { useAsk, useCaps, Panel, Empty } from '../ui'
 import { TapText, Say } from './WordSheet'
+import { logEvent } from '../lib/events'
 
 interface Lesson {
   date: string; src: string
@@ -61,6 +62,7 @@ export default function Bridges() {
     const l = { ...j, date: new Date().toISOString().slice(0, 10), src: s.code }
     setLes(l); setMade(0); setQuizOn(false); db.put(path(s.code), l)
     const dd = day(); dd.readings++; saveDay(); bump()
+    logEvent({ kind: 'read_done', modality: 'read', result: 'done', src: 'pontes', meta: { bridge: s.code } })
   }
 
   return (
@@ -96,7 +98,7 @@ export default function Bridges() {
             <details className="mt-3"><summary className="cursor-pointer text-sm font-bold">Palavras que dava para adivinhar ({les.text.guess?.length || 0})</summary><div className="flex flex-wrap gap-1.5 mt-2">{(les.text.guess || []).map((w, i) => <span key={i} className="chip">{w}</span>)}</div></details>
           </Panel>}
           {!!les.quiz?.length && <Panel title={`Contraste: ${lang.pt.toLowerCase()} ou ${langName(les.src)}?`} className="col-span-full">
-            {quizOn ? <Quiz items={les.quiz} code={code} onDone={() => { const dd = day(); dd.drills = (dd.drills || 0) + les.quiz!.length; saveDay() }} />
+            {quizOn ? <Quiz items={les.quiz} code={code} onDone={() => { const dd = day(); dd.drills = (dd.drills || 0) + les.quiz!.length; saveDay(); logEvent({ kind: 'drill', modality: 'read', result: 'done', n: les.quiz!.length, src: 'pontes', meta: { quiz: 'contraste', bridge: les.src } }, code) }} />
               : <><p className="text-sm text-muted">Alternar as duas línguas no mesmo treino ensina o cérebro a separá-las. É o remédio para a interferência.</p><button className="btn mt-2" onClick={() => setQuizOn(true)}>Começar ({les.quiz.length})</button></>}
           </Panel>}
         </div>

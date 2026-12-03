@@ -51,7 +51,7 @@ buildVocabTest({...}): teste da tela do medidor (pacote → Claude completa → 
 ## Critérios de aceitação
 1. Matriz cobre os 25 idiomas × 12 bases, com licença e restrição em cada base.
 2. Pipeline reproduzível com um comando por idioma, com cache e sem baixar o que não usa.
-3. Pacote de alemão ≤ orçamento de D-13, em uso pelo medidor de vocabulário.
+3. Pacote de alemão ≤ orçamento de D-38, em uso pelo medidor de vocabulário.
 4. Pacotes para os demais idiomas cobertos pelas bases (frequência para 25; lemas onde há UD/UniMorph).
 5. Testes passam (`npm run check` quando existir; vitest e unittest).
 6. Funciona em de, ja e ar.
@@ -62,7 +62,7 @@ buildVocabTest({...}): teste da tela do medidor (pacote → Claude completa → 
 - [x] `docs/data/matriz.md` completa (25 × 12), com o que foi medido e o que ficou "a conferir" por host bloqueado
 - [x] Pipeline `scripts/data/` com testes (11 testes unittest)
 - [x] Pacote de alemão gerado e medido (566 KB, 20 mil formas, 13,8 mil lemas, 990 frases, 200 pseudopalavras)
-- [x] Decisão D-13 (arquivo por idioma ao lado do Artifact; ≤ 1 MB por pacote)
+- [x] Decisão D-38 (arquivo por idioma ao lado do Artifact; ≤ 1 MB por pacote)
 - [x] Runtime `pack.ts` + `vocabtest.ts` com testes (vitest, pacotes reais de, ja, ar)
 - [x] Medidor de vocabulário usa o pacote (Claude só completa pseudopalavras/romanização; fallback total)
 - [x] Ciclo de crítica 1 registrado
@@ -92,7 +92,7 @@ Lido o teste gerado de cada idioma (faixas 1, 3 e 5 + pseudopalavras) e comparad
 - 2026-12-03: spec criada; pipeline, pacotes dos 25 idiomas, runtime e medidor de vocabulário (fatia 1).
 
 ## Handoff (D-31)
-**Arquivos.** `scripts/data/{packlib,build_pack,sources,test_packlib}.py`, `scripts/data/README.md`; `src/data/lang/{pack,vocabtest}.ts`, `src/data/lang/pack.test.ts`, `src/data/lang/packs/*.json` (25); `docs/data/{matriz,packs}.md`; aditivos: `src/views/Train.tsx` (medidor), `src/lib/prompts.ts` (`vocabAssistPrompt`), `src/state.tsx` (`VocabTest.src`), FINDINGS.md, DECISIONS.md (D-13), program-state.
+**Arquivos.** `scripts/data/{packlib,build_pack,sources,test_packlib}.py`, `scripts/data/README.md`; `src/data/lang/{pack,vocabtest}.ts`, `src/data/lang/pack.test.ts`, `src/data/lang/packs/*.json` (25); `docs/data/{matriz,packs}.md`; aditivos: `src/views/Train.tsx` (medidor), `src/lib/prompts.ts` (`vocabAssistPrompt`), `src/state.tsx` (`VocabTest.src`), FINDINGS.md, DECISIONS.md (D-38), program-state.
 **Testes.** `python3 -m unittest discover -s scripts/data` → 11 OK. `npm run check` → tsc + vitest, todos passam (inclui 20 testes do W10 com os pacotes reais de, ja, ar).
 **Marcas.** [INSPIRADO EM: X_Lex, Paul Meara — https://www.lognostics.co.uk/tools/ — ferramenta gratuita de pesquisa] teste sim/não por faixas com pseudopalavras. [INSPIRADO EM: wordfreq/exquisite-corpus — https://github.com/rspeer/wordfreq — Apache-2.0 + dados CC BY-SA 4.0] processar fora e publicar artefato pequeno. [IDEIA ORIGINAL] pseudopalavras por Markov validadas contra o vocabulário completo, em vez de pedir ao LLM (trade-off: algumas soam estranhas, mas nenhuma é palavra real conhecida; o LLM às vezes "inventava" palavras que existem). [IDEIA ORIGINAL] frase exemplo escolhida no espírito i+1: a frase em que todas as outras palavras são mais frequentes que o alvo. [MELHORIA] medidor de vocabulário: faixas reais de frequência por lema em vez de faixas imaginadas pelo LLM; funciona sem Claude nas escritas alfabéticas.
 **Não feito.** Kaikki (IPA/gênero/plural) e Tatoeba (frases traduzidas, áudio) porque os hosts estão bloqueados nesta sessão; KELLY/CEFR-J (W13); exemplos de tailandês (0 frases do UD-TUD passaram no filtro).

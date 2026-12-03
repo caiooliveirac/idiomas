@@ -25,8 +25,23 @@ npm run dev      # local: sem o Claude e sem o banco, usa localStorage
 npm run build    # gera dist/artifact.html, pronto para publicar como Artifact
 ```
 
-### Capacidades do Artifact usadas
-`sample` (Claude), `db` + `user` (dados privados por usuário), `tts` (voz), `dictation` (ditado).
+### Capacidades do Artifact (lista canônica, D-37)
+Toda publicação passa **exatamente** este objeto em `capabilities` (ele substitui o que estava guardado; faltou um item, a função some):
+
+```json
+{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}]}}
+```
+
+| Capacidade | Para quê |
+|---|---|
+| `db` + `user` | dados privados por usuário em `data/users/<uid>/` |
+| `sample` | o Claude gera textos, glosas, análises e recast |
+| `tts` | voz (ler ouvindo, Ouvir) |
+| `dictation` | ditado na fala, shadowing |
+| `downloads` | exportar revisões (CSV do FSRS) e dados (JSON/CSV) como arquivo |
+| `mcp` `host:claude_browser` (`preview_start`, `get_page_text`) | Ler › Textos reais › “Ler direto de um link” no app desktop do Claude |
+
+Ao adicionar uma capacidade nova, atualize a D-37, esta tabela e o `CLAUDE.md` no mesmo PR.
 
 ### Dados (`data/users/<uid>/`)
 ```

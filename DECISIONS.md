@@ -71,7 +71,22 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 **Motivo.** O contrato do runtime: o ditado entrega texto, não som nem confiança; `start()` só com gesto; `tts` rejeita `busy` enquanto o ditado escuta. Pronúncia exige modelo treinado com nota humana (speechocean762), que não cabe no Artifact (D-01). Fonte: GP (I-33), GM (I-32), literatura de shadowing (Hamada, Kadota).
 **Gatilho para rever.** O runtime passar a entregar áudio ou confiança por palavra, ou permitir ditado e voz ao mesmo tempo; ou uma opção B (processar fora) com modelo de pronúncia aberto para os idiomas do Caio.
 
+## D-13 · Agendador: FSRS-6 agora, FSRS-7 só com histórico completo (2026-12-03, W02)
+**Decisão.** O app passa a usar FSRS-6 (21 pesos, porte próprio em `src/lib/fsrs.ts`, paridade testada contra o `ts-fsrs`). Cards antigos mantêm S, D, due, reps e lapses; ganham `v: 6` na primeira revisão. Elapsed passa a ser contado em dias de calendário locais com virada às 4 h, e o due de uma revisão é o início do dia.
+**Motivo.** O FSRS-7 (padrão do ts-fsrs 6) precisa reconstruir a memória a partir do histórico completo de cada card, e o guia de migração do próprio ts-fsrs manda deixar no FSRS-6 os cards sem histórico. Nossos cards não têm histórico antes do W01. A migração FSRS-5 → 6 é quase exata: nos dois modelos S é o intervalo em que R = 90 %, então com retenção 0,9 o próximo intervalo não muda; muda só a forma da curva.
+**Gatilho para rever.** Alguns meses de log completo do W01 (cards criados depois do log) e um ganho de log loss medido com os nossos dados (`evaluate` do W02).
+
+## D-14 · Otimizador FSRS roda no app, em TypeScript (2026-12-03, W02)
+**Decisão.** Porte enxuto do método do `fsrs-rs` (pré-treino de S0, Adam com L2 para os pesos padrão, limites, recência, só aceita se a perda melhora) em `src/lib/schedule/optimize.ts`, rodando no navegador com o log do W01. Pesos por idioma só com dados suficientes; antes disso um ajuste global com todos os idiomas. O caminho externo continua aberto: uma sessão do Claude pode rodar `py-fsrs` e mandar pesos pela inbox (`fsrs.params`, W12); vale o ajuste mais recente.
+**Motivo.** `fsrs-browser` exige memória WASM compartilhada (`crossOriginIsolated`) e worker separado, que o Artifact não oferece; `@open-spaced-repetition/binding` é nativo. O volume de um aluno (milhares de revisões) cabe em segundos no navegador. Rodar fora dependeria de tarefa agendada e de exportar dados pessoais.
+**Gatilho para rever.** Otimização lenta (> 10 s) ou pesos que não batem com os do `py-fsrs` nos mesmos dados.
+
 ---
+## D-13 · PDF fica fora do HTML único; EPUB entra sem dependência (2026-12-03, W04)
+**Decisão.** O Estúdio importa EPUB com um leitor de ZIP próprio e o `DecompressionStream` do navegador (zero KB de dependência). PDF não: o `pdfjs-dist` 6.5 custa ~1,75 MB minificado (`pdf.min.mjs` 474 KB + `pdf.worker.min.mjs` 1,27 MB), quase 3,6× o app inteiro (670 KB), carregado a cada abertura, inclusive no celular.
+**Alternativa.** PDF de texto: abrir, selecionar tudo e colar no Estúdio (vira texto puro, frase a frase). A dica aparece na tela inicial do Estúdio.
+**Gatilho para rever.** Uso frequente de PDF pelo Caio, ou carregar o pdf.js sob demanda pela capacidade `assets` (um arquivo JS guardado no artifact, só baixado quando o usuário escolhe um PDF).
+
 *D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
 
 ## D-30 · Não reiniciar o programa com T00–T14 (2026-12-03)
@@ -95,8 +110,13 @@ Valem para todo workstream: pontos, medalhas ou ranking por completar lição; v
 ## D-36 · Sync e mídia (2026-12-03)
 Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo: um só usuário e o `db` do Artifact já persiste entre aparelhos. Adotado: ReviewLog com merge por união (eventos com ID idempotente, W01), exportação completa em 1 clique em JSON/CSV (W12) e mídia identificada por hash SHA-256 se algum workstream passar a guardar mídia. Rever se aparecer perda de dados entre aparelhos.
 
+## D-37 · Lista canônica de capacidades do Artifact (2026-12-03)
+**Decisão.** Toda publicação do app passa exatamente:
+`{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}]}}`
+**Motivo.** O parâmetro `capabilities` da ferramenta Artifact é uma declaração completa: o que não for repetido é revogado. Uma publicação com lista parcial tirou o `mcp` e desligou o “Ler direto de um link”. `downloads` entra para exportar arquivos (W01/W12); sem ela, o export cai para copiar o texto.
+**Como aplicar.** Publique a partir da `main` atual com este objeto inteiro. Para adicionar ou remover uma capacidade, mude este item, a tabela do `README.md` e o `CLAUDE.md` no mesmo PR. Omitir `capabilities` num republish mantém o que está guardado, mas não corrige uma lista errada.
 
-## D-13 · Dados linguísticos: um arquivo por idioma publicado ao lado do Artifact (2026-12-03, W10)
+## D-38 · Dados linguísticos: um arquivo por idioma publicado ao lado do Artifact (2026-12-03, W10)
 **Decisão.** Os pacotes de dados (frequência, lemas, frases exemplo, pseudopalavras) são gerados fora do app por `scripts/data/build_pack.py`, versionados em `src/data/lang/packs/<lang>.json` e publicados como arquivos extras do mesmo Artifact (`lang/<lang>.json`, campo `files` da publicação). A página busca só o idioma em uso, sob demanda, e cai no comportamento anterior (Claude) se o arquivo faltar.
 **Alternativas descartadas.** (a) Embutir no HTML: 25 × ~600 KB = ~15 MB, perto do limite de 16 MB e pesando a abertura de todo idioma. (b) Gravar no `db`: é dado público igual para todos, ocuparia a cota pessoal e exigiria escrita via ArtifactData a cada atualização.
 **Orçamento.** ≤ 1 MB por pacote (testado no vitest) e ≤ 20 MB somando os 25; o HTML principal não cresce. Hoje: ~0,6 MB por idioma (docs/data/packs.md).

@@ -4,18 +4,27 @@
 // - Cada palavra tem o estado do seu mapa (nova, aprendendo, conhecida): a cobertura sai antes de assistir.
 // - Minerar: um toque leva a frase inteira para o FSRS, com a palavra-alvo em destaque.
 // - Ao vivo: o ditado do app transcreve pelo microfone o que está tocando em outra aba (experimental).
+// - Mineração 2.0 (W04): pré-ensino antes do play, seletor com motivo e limite diário, frase rica
+//   (tradução, vizinhas, fonte, tempo, clipe do áudio original) e importação de EPUB.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { app, L, bump, day, saveDay, saveLex, saveListen, saveStudio, addCards, toast, type StudioSess } from '../state'
+import { app, L, bump, day, saveDay, saveLex, saveListen, saveStudio, saveProf, saveCard, addCards, toast, type StudioSess } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
-import { glossPrompt } from '../lib/prompts'
+import { minePrompt, rateWordsPrompt } from '../lib/prompts'
 import { tokenize, norm, sentences, today } from '../lib/text'
 import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { parseSubs, cueAt, fmtT, hasTime, type Cue } from '../lib/subs'
-import { profile, oneT, statusOf, verdict } from '../lib/words'
+import { profile, statusOf, verdict, wordClass } from '../lib/words'
+import { selectSentences, minedToday, errorWords, difficulty, type Candidate } from '../lib/mining/select'
+import { preteach } from '../lib/mining/preteach'
+import { buildCtx } from '../lib/mining/context'
+import { canClip, recordClip, saveClip } from '../lib/mining/clip'
+import { parseEpub, type Book } from '../lib/mining/epub'
+import type { Ratings } from '../lib/mining/types'
 import { useAsk, useCaps, Panel, Empty, Mic } from '../ui'
 import { score, Diff } from './Train'
 import { WordSheet, type Gloss } from './WordSheet'
+import { logEvent, pctResult, encounterEvent } from '../lib/events'
 
 type Media = { url: string; name: string; video: boolean }
 // o arquivo de mídia vive só nesta aba do navegador; guardado por idioma para sobreviver à troca de seção
@@ -28,17 +37,58 @@ function addListen(code: string, s: StudioSess, sec: number) {
   const dd = day(code); dd.listenSec += sec; saveDay(code); saveStudio(code, 4000)
 }
 
-async function mine(code: string, s: StudioSess, picks: { i: number; form: string }[], run: ReturnType<typeof useAsk>['run'], ai: boolean) {
-  const lv = L(code).prof.level
+type Pick = { i: number; form: string; why?: string[]; diff?: number }
+const TOPICS: [string, string][] = [['ia', 'Tecnologia e IA'], ['medicina', 'Medicina'], ['outro', 'Outro']]
+const capOf = (code: string) => L(code).prof.mineCap ?? 15
+
+/** Frase minerada rica: card com lema, glosa, tradução da frase, vizinhas, fonte, tempo e (com mídia local) o clipe original. */
+async function mine(code: string, s: StudioSess, picks: Pick[], run: ReturnType<typeof useAsk>['run'], ai: boolean) {
+  const d = L(code), lv = d.prof.level
+  // limite diário vale para toda entrada (lista, frase manual, pré-ensino, concluir)
+  const left = Math.max(0, capOf(code) - minedToday(d.cards))
+  if (picks.length > left) toast(left ? `Limite de hoje (${capOf(code)}): ${picks.length - left} ficaram de fora. Dá para mudar o limite em “Frases para minerar”.` : `Limite de hoje (${capOf(code)} frases) atingido. Dá para mudar em “Frases para minerar”.`)
+  picks = picks.slice(0, left)
+  if (!picks.length) return 0
   const items = picks.map(p => ({ ...p, s: s.cues[p.i].t, g: null as any }))
   if (ai && items.length) {
-    const j = await run<any>(glossPrompt(code, lv, items.map(x => ({ w: x.form, s: x.s }))), 'quick')
+    const j = await run<any>(minePrompt(code, lv, items.map(x => ({ w: x.form, s: x.s }))), 'quick')
     ;(j?.items || []).forEach((g: any) => { const it = items.find(x => norm(x.form) === norm(g.w)); if (it) it.g = g })
   }
-  const n = addCards(items.map(x => ({ word: norm(x.form), lemma: x.g?.lemma || x.form, front: x.s.replace(x.form, `**${x.form}**`), de: x.g?.gloss || '', pt: x.g?.pt || '', translit: x.g?.translit, why: 'Frase minerada de ' + s.title })), 'estudio', s.title, code)
+  const media = MEDIA[code], clips = !!media && hasTime(s.cues[0]) && canClip()
+  const stamp = Date.now().toString(36)
+  const recs = items.map((x, k) => {
+    const r = s.rate?.[norm(x.form)]
+    const nw = new Set(tokenize(x.s, code).filter(t => t.word && statusOf(d, t.t) === 'new').map(t => norm(t.t))).size || 1
+    const ctx = buildCtx(s.cues, x.i, {
+      sess: s.id, src: s.title, url: s.url, lic: s.lic, topic: s.topic, tr: x.g?.tr,
+      diff: x.diff ?? difficulty(nw, tokenize(x.s, code).filter(t => t.word).length, 0),
+      why: x.why, clip: clips ? 'k' + stamp + k : undefined,
+    })
+    return { word: norm(x.form), lemma: x.g?.lemma || r?.lemma || x.form, front: x.s.replace(x.form, `**${x.form}**`), de: x.g?.gloss || r?.gloss || '', pt: x.g?.pt || r?.pt || '', translit: x.g?.translit || r?.translit, why: 'Frase minerada de ' + s.title, ctx }
+  })
+  const n = addCards(recs, 'estudio', s.title, code)
   items.forEach(x => { if (!s.mined.includes(x.i)) s.mined.push(x.i) })
+  items.forEach(x => logEvent({ kind: 'mine', modality: 'listen', result: 'done', item: norm(x.form), src: 'estudio', meta: { cue: x.i, title: s.title.slice(0, 80), ...(x.diff ? { diff: x.diff } : {}), ...(s.topic ? { topic: s.topic } : {}) } }, code))
   saveStudio(code); bump()
+  if (clips) {
+    const made = d.cards.filter(c => c.ctx?.clip && recs.some(r => r.ctx.clip === c.ctx!.clip))
+    clipAll(code, media!.url, made)
+  }
   return n
+}
+
+/** Grava os clipes em fila, em segundo plano (tocam em silêncio, um de cada vez). */
+let clipChain: Promise<unknown> = Promise.resolve()
+function clipAll(code: string, url: string, cards: ReturnType<typeof L>['cards']) {
+  cards.forEach(c => {
+    clipChain = clipChain.then(async () => {
+      const x = c.ctx!, blob = typeof x.a === 'number' && typeof x.b === 'number' ? await recordClip(url, x.a, x.b) : null
+      const id = blob ? await saveClip(code, blob) : null
+      if (id) x.clip = id; else delete x.clip
+      saveCard(c, code)
+    })
+  })
+  clipChain = clipChain.then(() => { if (cards.some(c => c.ctx?.clip)) toast('Áudio original guardado nos cards.') })
 }
 
 // ---------------- início: trazer mídia ----------------
@@ -48,14 +98,28 @@ function Start() {
   const [raw, setRaw] = useState('')
   const [title, setTitle] = useState('')
   const [err, setErr] = useState('')
+  const [topic, setTopic] = useState('ia')
+  const [url, setUrl] = useState('')
+  const [lic, setLic] = useState('')
+  const [book, setBook] = useState<Book | null>(null)
   const open = (cues: Cue[], kind: StudioSess['kind'], t: string) => {
-    d.studio = { id: 's' + Date.now(), title: t || 'Mídia real', kind, cues: cues.slice(0, 2500), marked: [], mined: [], pos: 0, sec: 0, created: Date.now(), media: MEDIA[code]?.name }
+    const link = /^https:\/\//.test(url.trim()) ? url.trim() : undefined
+    d.studio = { id: 's' + Date.now(), title: t || 'Mídia real', kind, cues: cues.slice(0, 2500), marked: [], mined: [], pos: 0, sec: 0, created: Date.now(), media: MEDIA[code]?.name, topic, ...(link ? { url: link } : {}), ...(lic.trim() ? { lic: lic.trim().slice(0, 80) } : {}) }
     saveStudio(code, 0); bump()
   }
   function fromText() {
     const { cues, kind } = parseSubs(raw, code)
     if (cues.length < 2) { setErr('Não encontrei frases suficientes. Cole a legenda (.srt/.vtt), a transcrição do YouTube ou o texto.'); return }
     open(cues, kind, title.trim())
+  }
+  async function epub(f: File) {
+    setErr('')
+    try { const b = await parseEpub(await f.arrayBuffer()); if (!b.chapters.length) throw new Error('vazio'); setBook(b); if (!title) setTitle(b.title) }
+    catch (x: any) { setBook(null); setErr(x?.message === 'drm' ? 'Este EPUB tem DRM: o app não consegue abrir. Use um livro sem proteção.' : 'Não consegui ler este EPUB (' + (x?.message || 'erro') + ').') }
+  }
+  function openChapter(b: Book, k: number) {
+    const ch = b.chapters[k]
+    open(ch.paras.flatMap(p => sentences(p, code)).map(t => ({ a: -1, b: -1, t })), 'text', `${b.title} · ${ch.title}`)
   }
   function live() {
     const dc = caps.dict; if (!dc) return
@@ -70,7 +134,21 @@ function Start() {
           <div className="flex flex-wrap items-end gap-2">
             <label className="field flex-[1_1_220px]">Título<input className="input" value={title} onChange={e => setTitle(e.target.value)} placeholder="ex.: podcast sobre IA, episódio 12" /></label>
             <label className="btn ghost cursor-pointer">Legenda .srt / .vtt / .txt<input type="file" accept=".srt,.vtt,.txt,.md,text/plain" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; setRaw(await f.text()); if (!title) setTitle(f.name.replace(/\.[^.]+$/, '')); e.target.value = '' }} /></label>
+            <label className="btn ghost cursor-pointer">Livro .epub<input type="file" accept=".epub,application/epub+zip" hidden onChange={e => { const f = e.target.files?.[0]; if (f) epub(f); e.target.value = '' }} /></label>
           </div>
+          <div className="flex flex-wrap items-end gap-2 mt-3">
+            <span className="field">Tema<div className="seg" role="group" aria-label="Tema">{TOPICS.map(([k, t]) => <button key={k} aria-pressed={topic === k} onClick={() => setTopic(k)}>{t}</button>)}</div></span>
+            <label className="field flex-[1_1_200px]">Link da fonte (opcional)<input className="input" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://…" inputMode="url" /></label>
+            <label className="field flex-[0_1_160px]">Licença (opcional)<input className="input" value={lic} onChange={e => setLic(e.target.value)} placeholder="ex.: CC BY 4.0" /></label>
+          </div>
+          {book && <div className="mt-3 border-t border-line pt-3">
+            <div className="text-sm"><b>{book.title}</b>{book.author ? ' · ' + book.author : ''} · {book.chapters.length} capítulos. Escolha um: o app mostra quanto você já conhece em cada.</div>
+            <div className="mt-2 max-h-[260px] overflow-auto">{book.chapters.map((ch, k) => {
+              const txt = ch.paras.join('\n'), pr = profile(d, txt, code)
+              return <button key={k} className="flex w-full justify-between gap-3 text-left text-sm py-1.5 border-b border-line" onClick={() => openChapter(book, k)}>
+                <span className="truncate">{ch.title}</span><span className="text-muted num flex-none">{pr.total.toLocaleString('pt-BR')} palavras{d.lex.size + d.cards.length >= 300 ? ' · ' + Math.round(pr.cov * 1000) / 10 + '% conhecido' : ''}</span></button>
+            })}</div>
+          </div>}
           <textarea className="input mt-3" rows={7} value={raw} onChange={e => { setRaw(e.target.value); setErr('') }} placeholder={`Cole aqui a legenda, a transcrição do YouTube (com os tempos) ou a letra da música em ${lang.pt.toLowerCase()}…`} />
           <MediaPicker code={code} />
           <div className="flex flex-wrap gap-2 mt-3">
@@ -92,6 +170,8 @@ function Start() {
             <li><b>Arquivo .srt ou .vtt:</b> de filmes, séries e cursos. Com o vídeo ou o áudio no aparelho, abra os dois e tudo sincroniza.</li>
             <li><b>Música:</b> cole a letra; cada verso vira uma frase.</li>
             <li><b>Podcast sem transcrição:</b> use “Ouvir junto, ao vivo”.</li>
+            <li><b>Livro EPUB</b> (sem DRM): cada capítulo vira uma sessão, com a cobertura de cada um antes de abrir.</li>
+            <li><b>PDF:</b> abra o arquivo, selecione tudo (Ctrl+A), copie e cole aqui. Cada frase vira uma linha.</li>
           </ol>
         </Panel>
         <Panel title="Por que funciona">
@@ -119,6 +199,44 @@ function MediaPicker({ code, onPick }: { code: string; onPick?: () => void }) {
   )
 }
 
+
+/** Destaca as palavras-alvo dentro da frase. */
+function hiTargets(sent: string, targets: string[], code: string) {
+  const set = new Set(targets.map(norm))
+  return tokenize(sent, code).map((t, k) => t.word && set.has(norm(t.t)) ? <b key={k} className="bg-[var(--mark)] text-[var(--markk)] rounded px-0.5">{t.t}</b> : <span key={k}>{t.t}</span>)
+}
+
+/** Antes do play: as palavras que mais sobem a cobertura desta mídia (pré-ensino, FINDINGS I-26). */
+function PreTeachPanel({ code, s, pre, sents, busy, ai, onRate, onLearn, onKnow, onDone }: { code: string; s: StudioSess; pre: ReturnType<typeof preteach>; sents: string[]; busy: boolean; ai: boolean; onRate: () => void; onLearn: (k: string, w: string, i: number) => void; onKnow: (k: string) => void; onDone: () => void }) {
+  const lang = byCode(code), d = L(code)
+  const pct = (x: number) => (x * 100).toFixed(1).replace('.', ',') + '%'
+  const small = d.lex.size + d.cards.length < 300
+  return (
+    <motion.section initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="panel mt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="display text-[20px]">Antes de dar play</h2>
+        {!small && <span className="text-sm text-muted num">cobertura {pct(pre.covNow)} → {pct(pre.covAfter)} com estas {pre.words.length}</span>}</div>
+      <p className="text-sm text-muted mt-1 mb-3">As palavras novas que mais se repetem nesta mídia. Conheça-as agora e a escuta fica mais perto dos 98%.</p>
+      <div className="flex flex-col">
+        {pre.words.map(x => {
+          const r = s.rate?.[x.k], st = statusOf(d, x.w)
+          return <div key={x.k} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2 border-b border-line last:border-0 items-center">
+            <div className="min-w-0">
+              <div><b className="font-read text-[18px]" style={{ fontFamily: lang.font }} lang={code}>{r?.lemma || x.w}</b>{r?.translit && <span className="text-sm text-muted"> · {r.translit}</span>}<span className="text-sm text-muted num"> · {x.n}×</span>{r?.pt && <span className="text-sm"> · {r.pt}</span>}</div>
+              {r?.gloss && <div className="text-sm text-muted">{r.gloss}</div>}
+              <div className="text-sm text-muted truncate font-read" style={{ fontFamily: lang.font }} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}>{hiTargets(sents[x.first], [x.w], code)}</div>
+            </div>
+            {st === 'new' ? <div className="flex gap-1.5"><button className="btn sm" disabled={busy} onClick={() => onLearn(x.k, x.w, x.first)}>Aprender</button><button className="btn sm ghost" onClick={() => onKnow(x.k)}>Já sei</button></div>
+              : <span className="text-sm text-ok">{st === 'learning' ? '✓ card' : '✓ conhecida'}</span>}
+          </div>
+        })}
+      </div>
+      <div className="flex flex-wrap gap-2 mt-3">
+        <button className="btn sm y" onClick={onDone}>Pronto, dar play</button>
+        {ai && !pre.words.every(x => s.rate?.[x.k]) && <button className="btn sm ghost" disabled={busy} onClick={onRate}>{busy ? 'Perguntando…' : 'Ver significados (Claude)'}</button>}
+      </div>
+    </motion.section>
+  )
+}
 
 // ---------------- sessão ----------------
 function Session({ s }: { s: StudioSess }) {
@@ -148,7 +266,25 @@ function Session({ s }: { s: StudioSess }) {
   const toks = useMemo(() => s.cues.map(c => tokenize(c.t, code)), [s.cues.length, s.id, code])
   const allText = useMemo(() => s.cues.map(c => c.t).join('\n'), [s.cues.length, s.id])
   const prof = useMemo(() => profile(d, allText, code), [allText, d.lex.size, d.cards.length])
-  const ones = useMemo(() => oneT(d, s.cues.map(c => c.t), code).filter(x => !s.mined.includes(x.i)), [allText, d.lex.size, d.cards.length, s.mined.length])
+  const sents = useMemo(() => s.cues.map(c => c.t), [s.cues.length, s.id])
+  const errs = useMemo(() => errorWords(d.prof.gapEx, code), [d.prof.gapEx.length, code])
+  const [rv, setRv] = useState(0) // muda quando chegam avaliações do Claude
+  const today0 = minedToday(d.cards)
+  const ones: Candidate[] = useMemo(() => selectSentences(d, sents, code, { cap: capOf(code), minedToday: today0, mined: s.mined, errs, ratings: s.rate, times: s.cues }), [allText, d.lex.size, d.cards.length, s.mined.length, rv, today0, d.prof.mineCap])
+  const pre = useMemo(() => preteach(d, sents, code, { ratings: s.rate }), [allText, d.lex.size, d.cards.length, rv])
+  async function rateWords() {
+    const base = selectSentences(d, sents, code, { mined: s.mined, errs }).slice(0, 30)
+    const ws = new Map<string, { w: string; s: string }>()
+    pre.words.forEach(x => ws.set(x.k, { w: x.w, s: sents[x.first] }))
+    base.forEach(c => c.targets.forEach(w => { const k = norm(w); if (!ws.has(k) && ws.size < 40) ws.set(k, { w, s: c.s }) }))
+    const todo = [...ws.values()].filter(x => !s.rate?.[norm(x.w)])
+    if (!todo.length) return
+    const j = await ask.run<any>(rateWordsPrompt(code, lv, todo, TOPICS.find(t => t[0] === s.topic)?.[1].toLowerCase()), 'quick')
+    if (!j?.items) return
+    const r: Ratings = { ...(s.rate || {}) }
+    j.items.forEach((x: any) => { if (x?.w) r[norm(x.w)] = { lemma: x.lemma, f: +x.f || undefined, rel: +x.rel || 0, skip: !!x.skip, gloss: x.gloss, pt: x.pt, translit: x.translit } })
+    s.rate = r; saveStudio(code); setRv(x => x + 1)
+  }
   const v = verdict(prof.cov, prof.total, d.lex.size + d.cards.length)
   const c = s.cues[cur]
 
@@ -243,14 +379,20 @@ function Session({ s }: { s: StudioSess }) {
     if (!picks.length) picks = tk.filter(t => statusOf(d, t.t) === 'new')
     if (!picks.length) { toast('Toque primeiro na palavra que você quer aprender nesta frase.'); return }
     const uniq = [...new Map(picks.map(t => [norm(t.t), t.t])).values()].slice(0, 3)
-    const n = await mine(code, s, uniq.map(form => ({ i, form })), ask.run, !!caps.ai)
+    const cand = ones.find(x => x.i === i)
+    const n = await mine(code, s, uniq.map(form => ({ i, form, why: cand?.why || ['escolhida por você'], diff: cand?.diff })), ask.run, !!caps.ai)
     toast(n ? `Frase minerada: ${n} ${n === 1 ? 'card novo' : 'cards novos'}.` : 'Essas palavras já tinham card.')
   }
   async function mineOnes() {
     const sel = ones.slice(0, 15)
-    const n = await mine(code, s, sel.map(x => ({ i: x.i, form: x.w })), ask.run, !!caps.ai)
-    toast(`${n} frases i+1 mineradas para o FSRS.`)
+    const n = await mine(code, s, sel.map(x => ({ i: x.i, form: x.target, why: x.why, diff: x.diff })), ask.run, !!caps.ai)
+    toast(`${n} frases mineradas para o FSRS, com contexto e fonte.`)
   }
+  async function learnPre(k: string, w: string, i: number) {
+    const n = await mine(code, s, [{ i, form: w, why: ['pré-ensino: sobe a cobertura desta mídia'] }], ask.run, !!caps.ai)
+    toast(n ? `“${w}” virou card com a frase.` : `“${w}” já tinha card.`)
+  }
+  function knowPre(k: string) { d.lex.add(k); saveLex(code); bump() }
   async function finish() {
     if (s.kind === 'live' && caps.dict?.active?.()) await caps.dict.stop().catch(() => {})
     stopSpeaking(); vref.current?.pause()
@@ -262,6 +404,8 @@ function Session({ s }: { s: StudioSess }) {
     const n = picks.length ? await mine(code, s, picks, ask.run, !!caps.ai) : 0
     saveListen({ id: 'x' + Date.now(), date: today(), title: s.title, kind: 'externo', minutes: Math.round((s.sec || 0) / 6) / 10 }, code)
     const dd = day(code); dd.listened++; dd.words += words; saveDay(code); saveLex(code)
+    const enc = encounterEvent(toks.flatMap(ts => ts.filter(t => t.word).map(t => norm(t.t))), { item: s.id, modality: 'listen', src: 'estudio' }); if (enc) logEvent(enc, code)
+    logEvent({ kind: 'listen', modality: 'listen', result: 'done', item: s.id, n: Math.round(s.sec || 0), src: 'estudio', meta: { words, marked: s.marked.length, kind: s.kind, title: s.title.slice(0, 80) } }, code)
     d.studio = null; saveStudio(code); setDrill(null)
     toast(`Sessão concluída: ${Math.round((s.sec || 0) / 60)} min de escuta, ${words} palavras, ${n + s.mined.length} frases no FSRS.`)
     bump()
@@ -287,6 +431,8 @@ function Session({ s }: { s: StudioSess }) {
           <span className="text-sm text-muted flex-1 min-w-[14em]">{listening ? (partial ? <span className="font-read text-ink" style={{ fontFamily: lang.font }} lang={code}>{partial}</span> : 'Ouvindo… toque o áudio perto do microfone.') : 'Parado. A transcrição abaixo já pode ser estudada.'}</span>
         </div>}
 
+        {s.kind !== 'live' && !s.pre && pre.words.length > 0 && <PreTeachPanel code={code} s={s} pre={pre} sents={sents} busy={ask.busy} ai={!!caps.ai} onRate={rateWords} onLearn={learnPre} onKnow={knowPre} onDone={() => { s.pre = true; saveStudio(code); bump() }} />}
+
         {/* fala atual em destaque */}
         {c ? <div className="mt-4 rounded-[14px] bg-ink text-bg p-5 shadow-[var(--pop)]">
           <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -297,9 +443,9 @@ function Session({ s }: { s: StudioSess }) {
             <select className="input !w-auto !min-h-9 !py-1 text-sm !bg-transparent !text-bg ml-auto" value={rate} onChange={e => setRate(+e.target.value)} aria-label="Velocidade">{[0.7, 0.85, 1, 1.15, 1.3].map(r => <option key={r} value={r} className="text-ink">{String(r).replace('.', ',')}×</option>)}</select>
           </div>
           <div className="text-sm opacity-60 num mb-1">{cur + 1}/{s.cues.length}{hasTime(c) ? ' · ' + fmtT(c.a) : ''}</div>
-          <p className={'font-read text-[clamp(20px,2.6vw,26px)] leading-snug transition-[filter] ' + (visible(cur) ? '' : 'blur-[7px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}
+          <p className={'font-read text-[clamp(20px,2.6vw,26px)] leading-snug transition-[filter] ' + (hl ? 'lxon ' : '') + (visible(cur) ? '' : 'blur-[7px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}
             onClick={() => { if (!visible(cur)) setShown(x => new Set(x).add(cur)) }}>
-            {toks[cur]?.map((t, k) => t.word ? <span key={k} tabIndex={0} onClick={e => { e.stopPropagation(); tap(t.t, cur) }} className={'w ' + (marked.has(norm(t.t)) ? 'on' : hl && statusOf(d, t.t) === 'new' ? 'nw' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
+            {toks[cur]?.map((t, k) => t.word ? <span key={k} tabIndex={0} onClick={e => { e.stopPropagation(); tap(t.t, cur) }} className={'w' + (hl ? wordClass(d, t.t) : '') + (marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
           </p>
           <div className="flex flex-wrap gap-2 mt-4">
             {!visible(cur) && <button className="btn sm y" onClick={() => setShown(x => new Set(x).add(cur))}>Mostrar (S)</button>}
@@ -317,7 +463,7 @@ function Session({ s }: { s: StudioSess }) {
           <span className="flex items-center gap-2"><span className="text-muted">Legenda</span><div className="seg" role="group" aria-label="Legenda">{([['oculta', 'Oculta'], ['depois', 'Depois da frase'], ['sempre', 'Sempre']] as const).map(([k, t]) => <button key={k} aria-pressed={subs === k} onClick={() => setSubs(k)}>{t}</button>)}</div></span>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={each} onChange={e => setEach(e.target.checked)} /> pausar a cada frase</label>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} /> repetir em loop</label>
-          <label className="flex items-center gap-1.5"><input type="checkbox" checked={hl} onChange={e => setHl(e.target.checked)} /> destacar palavras novas</label>
+          <label className="flex items-center gap-1.5"><input type="checkbox" checked={hl} onChange={e => setHl(e.target.checked)} /> cores do léxico (azul nova, sublinhado aprendendo)</label>
         </div>
 
         {/* transcrição */}
@@ -325,8 +471,8 @@ function Session({ s }: { s: StudioSess }) {
           {s.cues.map((x, i) => (
             <div key={i} data-c={i} className={'flex gap-3 py-2.5 px-1 border-b border-line last:border-0 ' + (i === cur ? 'bg-ysoft' : '')}>
               <button className="flex-none w-12 text-left text-[12px] text-muted num font-sans pt-1" dir="ltr" onClick={() => playFrom(i, true)} aria-label={`Tocar frase ${i + 1}`}>{hasTime(x) ? fmtT(x.a) : i + 1} ▸</button>
-              <p className={'m-0 flex-1 font-read text-[18px] leading-relaxed ' + (visible(i) ? '' : 'blur-[5px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} onClick={() => { if (!visible(i)) setShown(z => new Set(z).add(i)) }}>
-                {toks[i].map((t, k) => t.word ? <span key={k} onClick={e => { e.stopPropagation(); tap(t.t, i) }} className={'w ' + (marked.has(norm(t.t)) ? 'on' : hl && statusOf(d, t.t) === 'new' ? 'nw' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
+              <p className={'m-0 flex-1 font-read text-[18px] leading-relaxed ' + (hl ? 'lxon ' : '') + (visible(i) ? '' : 'blur-[5px] select-none cursor-pointer')} style={{ fontFamily: lang.font }} onClick={() => { if (!visible(i)) setShown(z => new Set(z).add(i)) }}>
+                {toks[i].map((t, k) => t.word ? <span key={k} onClick={e => { e.stopPropagation(); tap(t.t, i) }} className={'w' + (hl ? wordClass(d, t.t) : '') + (marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span> : <span key={k}>{t.t}</span>)}
               </p>
               {s.mined.includes(i) && <span className="flex-none text-ok text-sm pt-1" title="frase minerada" dir="ltr">✓</span>}
             </div>
@@ -344,10 +490,18 @@ function Session({ s }: { s: StudioSess }) {
           <p className="text-sm mt-2 num">{prof.total.toLocaleString('pt-BR')} palavras · {prof.fresh} novas · {prof.learning} em aprendizado</p>
           {prof.newTypes.length > 0 && <div className="flex flex-wrap gap-1.5 mt-3">{prof.newTypes.slice(0, 14).map(([w, n]) => <button key={w} className={'chip ' + (marked.has(w) ? 'mark' : '')} style={{ fontFamily: lang.font }} onClick={() => { const i = toks.findIndex(ts => ts.some(t => norm(t.t) === w)); if (i >= 0) { setCur(i); setShown(x => new Set(x).add(i)) } }}>{w}{n > 1 ? <span className="text-muted"> ×{n}</span> : null}</button>)}</div>}
         </Panel>
-        <Panel title="Frases i+1">
-          <p className="text-sm text-muted mb-2">Frases com uma única palavra nova: as mais fáceis de fixar. Minere estas antes de assistir sem legenda.</p>
-          {ones.slice(0, 5).map(x => <button key={x.i} className="block w-full text-left text-sm py-1.5 border-b border-line font-read" style={{ fontFamily: lang.font }} lang={code} onClick={() => { setCur(x.i); setShown(z => new Set(z).add(x.i)) }}>{x.s.split(x.w).map((p, k, a) => <span key={k}>{p}{k < a.length - 1 && <b className="bg-[var(--mark)] text-[var(--markk)] rounded px-0.5">{x.w}</b>}</span>)}</button>)}
-          {ones.length ? <button className="btn sm mt-3" disabled={ask.busy || !caps.ai} onClick={mineOnes}>{ask.busy ? 'Minerando…' : `Minerar ${Math.min(15, ones.length)} para o FSRS`}</button> : <p className="text-sm text-muted">Nenhuma pendente.</p>}
+        <Panel title="Frases para minerar">
+          <p className="text-sm text-muted mb-2">Primeiro as frases com uma palavra nova só; depois as que repetem nesta mídia, as do seu tema e as ligadas aos seus erros. Uma frase por palavra.</p>
+          {ones.slice(0, 5).map(x => <button key={x.i} className="block w-full text-left py-2 border-b border-line" onClick={() => { setCur(x.i); setShown(z => new Set(z).add(x.i)) }}>
+            <span className="block text-sm font-read" style={{ fontFamily: lang.font }} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}>{hiTargets(x.s, x.targets, code)}</span>
+            <span className="flex flex-wrap gap-1 mt-1">{x.why.slice(0, 3).map(w => <span key={w} className="tag">{w}</span>)}<span className="tag" title="dificuldade estimada">nível {x.diff}/5</span></span>
+          </button>)}
+          {ones.length ? <button className="btn sm mt-3" disabled={ask.busy || !caps.ai} onClick={mineOnes}>{ask.busy ? 'Minerando…' : `Minerar ${Math.min(15, ones.length)} para o FSRS`}</button>
+            : <p className="text-sm text-muted">{today0 >= capOf(code) ? `Limite de hoje atingido (${capOf(code)} frases). Amanhã tem mais; o resto fica para a escuta.` : 'Nenhuma pendente.'}</p>}
+          <label className="flex items-center gap-2 text-sm text-muted mt-3">Limite por dia
+            <select className="input !w-auto !min-h-8 !py-0.5" value={capOf(code)} onChange={e => { d.prof.mineCap = +e.target.value; saveProf(code); bump() }}>{[5, 10, 15, 25, 40].map(n => <option key={n} value={n}>{n}</option>)}</select>
+            <span className="num">· hoje {today0}</span></label>
+          {caps.ai && <button className="btn sm ghost mt-2" disabled={ask.busy} onClick={rateWords}>{s.rate ? 'Reavaliar palavras com o Claude' : 'Avaliar frequência e tema com o Claude'}</button>}
         </Panel>
         <Panel title="Nesta sessão">
           <div className="grid grid-cols-3 gap-2 text-center">
@@ -369,7 +523,10 @@ function CueDrill({ code, text, mode, onPlay }: { code: string; text: string; mo
   const lang = byCode(code)
   const [typed, setTyped] = useState('')
   const [res, setRes] = useState<null | ReturnType<typeof score>>(null)
-  const check = () => { setRes(score(text, typed, code)); const dd = day(code); dd.drills = (dd.drills || 0) + 1; saveDay(code) }
+  const check = () => {
+    const r = score(text, typed, code); setRes(r); const dd = day(code); dd.drills = (dd.drills || 0) + 1; saveDay(code)
+    logEvent({ kind: mode === 'ditado' ? 'dictation' : 'shadowing', modality: mode === 'ditado' ? 'listen' : 'speak', result: pctResult(r.pct), item: text.slice(0, 120), src: 'estudio', meta: { score: Math.round(r.pct * 100) / 100 } }, code)
+  }
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="panel mt-4" lang={code}>
       <div className="flex flex-wrap items-center gap-2 mb-2" lang="pt"><b>{mode === 'ditado' ? 'Escreva o que ouviu' : 'Ouça e repita em voz alta'}</b><button className="btn sm ghost ml-auto" onClick={onPlay}>▶ Ouvir de novo</button></div>

@@ -60,3 +60,22 @@ describe('misconceptions', () => {
     expect(m.find(x => x.kind === 'dependencia_de_pista')?.n).toBe(3)
   })
 })
+
+import { confusable, neighborPairs } from './neighbors'
+describe('vizinhos confundíveis', () => {
+  it('de: seit/sein/seid; bekommen/bequem não (distância 3)', () => {
+    expect(confusable('seit', 'sein')).toBe(true); expect(confusable('sein', 'seid')).toBe(true)
+    expect(confusable('bekommen', 'bequem')).toBe(false); expect(confusable('Haus', 'Maus')).toBe(true)
+    expect(confusable('in', 'an')).toBe(false)               // curto demais: ruído
+  })
+  it('ja: um caractere diferente, mesmo tamanho', () => { expect(confusable('学生', '先生')).toBe(true); expect(confusable('学生', '学校生')).toBe(false) })
+  it('ar: harakat não contam, letra trocada conta', () => { expect(confusable('ذَهَبَ', 'ذهب')).toBe(false); expect(confusable('ذهب', 'زهب')).toBe(true) })
+  it('pares e evidência de lapso', () => {
+    const p = neighborPairs([{ lemma: 'seit', lapses: 1 }, { lemma: 'sein', lapses: 2 }, { lemma: 'Tisch' }])
+    expect(p).toEqual([{ a: 'seit', b: 'sein', both: true }])
+  })
+  it('vira misconception só com lapso nos dois', () => {
+    const m = detect([], {}, T, undefined, 0, [{ lemma: 'Haus', lapses: 1, last: Date.parse(T) }, { lemma: 'Maus', lapses: 1, last: Date.parse(T) }, { lemma: 'Hund', lapses: 0 }, { lemma: 'Mund', lapses: 3 }])
+    expect(m.filter(x => x.kind === 'vizinhos').map(x => x.title)).toEqual(['Vizinhos: Haus ~ Maus'])
+  })
+})

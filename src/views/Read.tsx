@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, bump, saveCur, saveText, saveLex, saveProf, day, saveDay, addCards, go, type Reading } from '../state'
+import { markRestKnown, link, encounterItems } from '../lib/lexicon'
+import { LexLegend, useLexColors } from './WordSheet'
 import { byCode, isBeginner, nonLatin } from '../lib/languages'
 import { THEMES, readingPrompt, glossPrompt } from '../lib/prompts'
 import { tokenize, norm, sentences, today, boldMarks } from '../lib/text'
@@ -13,7 +15,8 @@ import RealSources, { type RealText } from './Sources'
 import { TextAnalysis } from './Analysis'
 import { markRead, listLib } from '../lib/sources'
 import { isNew } from '../lib/fsrs'
-import { profile } from '../lib/words'
+import { profile, wordClass } from '../lib/words'
+import { logEvent, encounterEvent } from '../lib/events'
 
 const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
 
@@ -49,11 +52,12 @@ export default function Read() {
   const [speaking, setSpeaking] = useState('')
   const [rate, setRate] = useState(beg ? 0.85 : 1)
   const [done, setDone] = useState<null | { cov: number; cards: number; words: number }>(null)
-  const [mode, setMode] = useState<'marcar' | 'analisar'>('marcar')
+  const [mode, setMode] = useState<'marcar' | 'analisar' | 'frase'>('marcar')
   const [srcTitle, setSrcTitle] = useState('')
   const [prep, setPrep] = useState<any>(null)
   const [prepAdded, setPrepAdded] = useState(0)
   const prepAsk = useAsk()
+  const [lxOn, setLxOn] = useLexColors()
   const c = d.cur
 
   const sents = useMemo(() => (c ? c.paragraphs.map(p => sentences(p, code)) : []), [c, code])
@@ -109,14 +113,16 @@ export default function Read() {
   const glossFor = (w: string) => { const k = norm(w); return c?.glossary.find(g => norm(g.w) === k) }
   function tap(w: string, sent: string) {
     const k = norm(w); if (!k) return
-    if (mode === 'analisar') { setSheet({ w, s: sent }); return }
+    if (mode !== 'marcar') { setSheet({ w, s: sent }); return }
     if (d.marked.has(k)) { d.marked.delete(k); setSheet(null) } else { d.marked.add(k); setSheet({ w, s: sent }) }
+    logEvent({ kind: 'mark_word', modality: 'read', result: 'done', item: k, src: 'ler', meta: { on: d.marked.has(k), text: c?.id || '' } }, code)
     saveCur(); bump()
   }
   // Ler ouvindo: cada frase vira uma linha de TTS com id próprio; onLine diz qual frase está soando e ela acende no texto.
   async function play(from = 0) {
     if (speaking) { stopSpeaking(); setSpeaking(''); return }
     const dd = day(); dd.listened++; saveDay()
+    logEvent({ kind: 'listen', modality: 'listen', result: 'done', item: c?.id, src: 'ler', meta: { mode: 'ler-ouvindo' } }, code)
     const lines = sents.flatMap((ss, pi) => pi < from ? [] : ss.map((t, si) => ({ text: t, id: `p${pi}s${si}` })))
     if (!lines.length) return
     setSpeaking(lines[0].id)
@@ -126,7 +132,10 @@ export default function Read() {
   async function finish() {
     if (!c) return
     const words = all.length
-    all.forEach(t => { const k = norm(t.t); if (k.length > 1 && !d.marked.has(k)) d.lex.add(k) })
+    // léxico com estados: o que não foi marcado e ainda era novo vira conhecido (LUTE: mark rest as known);
+    // o glossário liga cada forma ao lema, para a cobertura reconhecer outras flexões depois
+    markRestKnown(d, all.map(t => t.t), d.marked)
+    c.glossary.forEach(g => link(d, g.w, g.lemma, { g: g.pt }))
     const sents = c.paragraphs.flatMap(p => sentences(p, code))
     const have = new Set(d.cards.map(x => x.word))
     const items = [...d.marked].filter(m => !have.has(m)).map(m => {
@@ -136,10 +145,13 @@ export default function Read() {
     })
     const miss = items.filter(i => !i.g)
     if (miss.length && caps.ai) { const j = await ask.run<any>(glossPrompt(code, lv, miss.map(i => ({ w: i.form, s: i.s }))), 'quick'); (j?.items || []).forEach((x: any) => { const it = miss.find(i => norm(i.form) === norm(x.w)); if (it) it.g = x }) }
+    items.forEach(i => i.g?.lemma && link(d, i.form, i.g.lemma, { g: i.g.pt }))
     const n = addCards(items.map(i => ({ word: i.m, lemma: i.g?.lemma || i.form, front: i.s ? i.s.replace(i.form, `**${i.form}**`) : `**${i.form}**`, de: i.g?.gloss || '', pt: i.g?.pt || '', translit: i.g?.translit })), c.theme, c.title)
     saveText({ id: c.id, date: today(), title: c.title, theme: c.theme, folge: c.folge || null, words, unknown: [...d.marked], coverage: +cov.toFixed(4), ...(c.source ? { url: c.source.url, source: c.source.name } : {}) })
     if (c.theme === 'serie' && c.summary) { d.prof.series = { ...d.prof.series, folge: c.folge || d.prof.series.folge + 1, summary: c.summary }; saveProf() }
     const dd = day(); dd.readings++; dd.words += words; saveDay(); saveLex()
+    const enc = encounterEvent(encounterItems(d, all.filter(t => t.word).map(t => t.t)), { item: c.id, modality: 'read', src: 'ler' }); if (enc) logEvent(enc, code)
+    logEvent({ kind: 'read_done', modality: 'read', result: 'done', item: c.id, n: words, src: 'ler', meta: { coverage: +cov.toFixed(4), unknown: d.marked.size, cards: n, theme: c.theme, real: !!c.source } }, code)
     d.cur = null; d.marked = new Set(); saveCur(); setDone({ cov, cards: n, words }); setSheet(null); bump()
   }
 
@@ -185,7 +197,7 @@ export default function Read() {
             <div className="flex flex-wrap justify-between items-center gap-2 mb-1" dir="ltr">
               <span className="text-sm text-muted">{c.folge ? `Episódio ${c.folge}` : c.theme === 'real' ? (c.adapted ? 'Texto real, versão adaptada ao seu nível' : 'Texto real') : c.theme === 'proprio' ? 'Texto importado' : THEMES[c.theme]?.pt}{c.cefr ? ` · nível ${c.cefr}` : ''}</span>
               <span className="flex flex-wrap gap-2">
-                <span className="seg" role="group">{(['marcar', 'analisar'] as const).map(m => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : 'Toque analisa'}</button>)}</span>
+                <span className="seg flex-wrap" role="group">{(['marcar', 'analisar', 'frase'] as const).map(m => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : m === 'analisar' ? 'Toque analisa' : 'Toque explode'}</button>)}</span>
                 {c.theme === 'real' && !c.alt && <button className="btn sm ghost" disabled={ask.busy || !caps.ai} onClick={adapt}>Adaptar ao meu nível</button>}
                 {c.alt && <button className="btn sm ghost" onClick={swapVersion}>{c.adapted ? 'Ver o original' : 'Ver a versão adaptada'}</button>}
                 {c.paragraphs_translit && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, tr: !s.tr }))}>{show.tr ? 'Ocultar' : 'Mostrar'} transliteração</button>}
@@ -196,14 +208,14 @@ export default function Read() {
             </div>
             <h2 className="display text-[30px] mb-3" style={{ fontFamily: lang.font }}>{c.title}</h2>
             {c.source && <p className="text-sm text-muted -mt-1 mb-4" dir="ltr">Fonte: {c.source.url && /^https:\/\//.test(c.source.url) ? <a className="underline" href={c.source.url} target="_blank" rel="noopener noreferrer">{c.source.name}</a> : c.source.name}{c.source.author ? ` · ${c.source.author}` : ''}{c.source.license ? ` · ${c.source.license}` : ''}{c.adapted ? ' · adaptado pelo Claude' : ''}</p>}
-            <div className="read" style={{ fontFamily: lang.font ? `${lang.font}, var(--font-read)` : undefined }} dir={lang.rtl ? 'rtl' : 'ltr'}>
+            <div className={'read' + (lxOn ? ' lxon' : '')} style={{ fontFamily: lang.font ? `${lang.font}, var(--font-read)` : undefined }} dir={lang.rtl ? 'rtl' : 'ltr'} lang={code}>
               {toks.map((ts, pi) => (
                 <div key={pi} className="mb-5">
                   <p className="m-0">
                     {ts.map((st, si) => { const on = speaking === `p${pi}s${si}`, sent = sents[pi][si]; return (<span key={si}>
                       <span data-s={`p${pi}s${si}`} className={'rounded transition-colors duration-200 ' + (on ? 'bg-ysoft shadow-[0_0_0_3px_var(--ysoft)]' : '')} onKeyDown={e => { const el = e.target as HTMLElement; if ((e.key === 'Enter' || e.key === ' ') && el.dataset.w) { e.preventDefault(); tap(el.dataset.w, sent) } }}>
                       {st.map((t, i) => t.word
-                        ? <span key={i} data-w={t.t} tabIndex={0} onClick={() => tap(t.t, sent)} className={'w' + (glossSet.has(norm(t.t)) ? ' g' : '') + (recyc.has(norm(t.t)) ? ' rc' : '') + (d.marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span>
+                        ? <span key={i} data-w={t.t} tabIndex={0} onClick={() => tap(t.t, sent)} className={'w' + (lxOn ? wordClass(d, t.t) : (recyc.has(norm(t.t)) ? ' rc' : '')) + (glossSet.has(norm(t.t)) ? ' g' : '') + (d.marked.has(norm(t.t)) ? ' on' : '')}>{t.t}</span>
                         : <span key={i}>{t.t}</span>)}
                       </span>{si < ts.length - 1 ? ' ' : ''}</span>) })}
                   </p>
@@ -239,13 +251,14 @@ export default function Read() {
             <div className="panel">
               <h3 className="font-bold mb-2">Marcadas</h3>
               <div className="flex flex-wrap gap-1.5">{[...d.marked].map(m => <button key={m} className="chip mark" onClick={() => { d.marked.delete(m); saveCur(); bump() }}>{m} ×</button>)}</div>
-              {!d.marked.size && <p className="text-sm text-muted">Toque nas palavras que você não conhece. Pontilhado: tem glosa. Azul: palavra que você está aprendendo.</p>}
+              {!d.marked.size && <p className="text-sm text-muted">Toque nas palavras que você não conhece. Pontilhado: tem glosa. Com as cores do léxico: fundo azul é nova, sublinhado âmbar é aprendendo (mais grosso, mais recente).</p>}
             </div>
+            <LexLegend text={c.paragraphs.join('\n')} on={lxOn} setOn={setLxOn} />
           </aside>
         </div>
       )}
 
-      <AnimatePresence>{sheet && <WordSheet key={sheet.w + sheet.s} w={sheet.w} s={sheet.s} gloss={g} onClose={() => setSheet(null)} onGloss={it => { c?.glossary.push(it); saveCur(); bump() }} />}</AnimatePresence>
+      <AnimatePresence>{sheet && <WordSheet key={sheet.w + sheet.s} w={sheet.w} s={sheet.s} gloss={g} focus={mode === 'frase' ? 'frase' : undefined} onClose={() => setSheet(null)} onGloss={it => { c?.glossary.push(it); saveCur(); bump() }} />}</AnimatePresence>
       {sheet && <div className="h-[70vh]" />}
     </div></div>
   )

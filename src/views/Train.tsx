@@ -14,8 +14,13 @@ import { useListen } from '../lib/speech/useListen'
 import { canRecord, recordBlocked, startRecording, type Rec } from '../lib/speech/recorder'
 import { loadSpeech, saveSpeech } from '../lib/speech/history'
 import { MODS, MOD_PT, keyOf, nextMod, pick, proven, record, summary, type Mod, type SpeechMeta, type Try } from '../lib/speech/cycle'
+import { logEvent, pctResult } from '../lib/events'
+import { speechEncounter } from '../lib/speech/events'
 
 type Mode = 'ciclo' | 'ditado' | 'shadowing' | 'vocab'
+
+/** Encontro das palavras da frase (adendo do Meta, I-88), além do evento da atividade que o W01 já grava. */
+const meet = (t: string, code: string, mod: Mod, opts: Parameters<typeof speechEncounter>[3] = {}) => { const e = speechEncounter(t, code, mod, opts); if (e) logEvent(e, code) }
 
 /** Frases para treinar: da leitura aberta, das leituras recentes guardadas no cards e das frentes dos cards (mais frágeis primeiro). */
 function pool(code: string) {
@@ -43,7 +48,11 @@ function useDrill(code: string) {
   const list = useMemo(() => pool(code), [code])
   const [i, setI] = useState(0)
   const cur = list[i % Math.max(1, list.length)]
-  const log = () => { const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay() }
+  // W01: com kind, além de contar o treino do dia, grava o evento
+  const log = (kind?: 'dictation' | 'shadowing', pct = 0, meta: Record<string, string | number | boolean> = {}) => {
+    const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay()
+    if (kind && cur) logEvent({ kind, modality: kind === 'dictation' ? 'listen' : 'speak', result: pctResult(pct), item: cur.t.slice(0, 120), src: 'treino', meta: { score: Math.round(pct * 100) / 100, ...meta } }, code)
+  }
   return { list, i, cur, next: () => setI(x => x + 1), log }
 }
 
@@ -97,8 +106,9 @@ function Dictation({ code }: { code: string }) {
   const [hist, setHist] = useState<number[]>([])
   if (!cur) return <Empty title="Sem frases para o ditado">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   const check = () => {
-    const r = compare(cur.t, typed, code); setRes(r); setHist(h => [...h, r.coverage]); log()
+    const r = compare(cur.t, typed, code); setRes(r); setHist(h => [...h, r.coverage]); log('dictation', r.coverage)
     loadSpeech(code).then(m => { record(m, cur.t, { m: 'digitar', s: r.coverage, d: today() }, cur.src); saveSpeech(code) })
+    meet(cur.t, code, 'digitar', { report: r, src: 'treino' })
   }
   return <div className="flex flex-col gap-3" lang={code}>
     <div className="text-sm text-muted" lang="pt">Frase {i % list.length + 1} de {list.length} · {cur.src}{hist.length > 0 && ` · média ${Math.round(100 * hist.reduce((a, b) => a + b, 0) / hist.length)}%`}</div>
@@ -138,6 +148,8 @@ function Shadowing({ code }: { code: string }) {
   const saveTry = (k: number) => {
     setSelf(k)
     // Só a etapa medida (ou a fala sem ditado nenhum) entra no histórico do ciclo; murmurar e ler junto são aquecimento.
+    logEvent({ kind: 'shadowing', modality: 'speak', result: pctResult(res ? res.coverage : [0.4, 0.75, 1][k]), item: cur.t.slice(0, 120), src: 'treino', meta: { stage: st, self: k, asr: !!res, ...(res ? { score: Math.round(res.coverage * 100) / 100 } : {}) } }, code)
+    meet(cur.t, code, 'falar', { report: res || undefined, stage: st })
     if (st !== 'repetir') { log(); return }
     loadSpeech(code).then(m => { record(m, cur.t, { m: 'falar', s: res ? res.coverage : [0.4, 0.75, 1][k], self: k, asr: !!res, d: today() }, cur.src); saveSpeech(code) })
   }
@@ -189,7 +201,11 @@ function Cycle({ code }: { code: string }) {
   if (!list.length) return <Empty title="Sem frases para o ciclo">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   if (!meta || !cur) return <p className="text-muted">Carregando…</p>
   const rec = meta.items[keyOf(cur.t)]
-  const done = (s: number, extra: Partial<Try> = {}) => { record(meta, cur.t, { m: cur.mod, s, d: today(), ...extra }, cur.src); saveSpeech(code); const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay(); force(x => x + 1) }
+  const done = (s: number, extra: Partial<Try> = {}, report?: Report) => {
+    record(meta, cur.t, { m: cur.mod, s, d: today(), ...extra }, cur.src); saveSpeech(code)
+    meet(cur.t, code, cur.mod, { report })
+    logEvent({ kind: cur.mod === 'ouvir' ? 'listen' : cur.mod === 'digitar' ? 'dictation' : 'shadowing', modality: cur.mod === 'ouvir' ? 'listen' : cur.mod === 'digitar' ? 'write' : 'speak', result: pctResult(s), item: cur.t.slice(0, 120), src: 'treino', meta: { cycle: true, score: Math.round(s * 100) / 100 } }, code)
+    const dd = day(); dd.drills = (dd.drills || 0) + 1; saveDay(); force(x => x + 1) }
   const advance = () => {
     stopSpeaking(); setTyped(''); setRes(null); setHeard(null); setSelf(undefined); setPlayed(0); modelMs.current = 0
     const r = meta.items[keyOf(cur.t)], nm = nextMod(r)
@@ -209,8 +225,8 @@ function Cycle({ code }: { code: string }) {
     {cur.mod === 'ouvir' && heard == null && <div className="flex flex-wrap gap-2">{UNDERSTOOD.map((t, k) => <button key={t} className="btn ghost" disabled={!played} onClick={() => { setHeard(k); done([0, 0.5, 1][k]) }}>{t}</button>)}</div>}
     {cur.mod === 'digitar' && !res && <>
       <textarea className="input font-read text-[18px]" rows={2} dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} lang={code} value={typed} onChange={e => setTyped(e.target.value)} placeholder="Escreva o que ouviu…"
-        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && typed.trim()) { e.preventDefault(); const r = compare(cur.t, typed, code); setRes(r); done(r.coverage) } }} />
-      <div><button className="btn" disabled={!typed.trim()} onClick={() => { const r = compare(cur.t, typed, code); setRes(r); done(r.coverage) }}>Conferir</button></div>
+        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && typed.trim()) { e.preventDefault(); const r = compare(cur.t, typed, code); setRes(r); done(r.coverage, {}, r) } }} />
+      <div><button className="btn" disabled={!typed.trim()} onClick={() => { const r = compare(cur.t, typed, code); setRes(r); done(r.coverage, {}, r) }}>Conferir</button></div>
     </>}
     {cur.mod === 'falar' && self == null && (l.available ? <div className="flex flex-wrap gap-2 items-center">
       <button className={'btn ' + (l.on ? '' : 'ghost')} style={l.on ? { background: 'var(--red)', borderColor: 'var(--red)', color: '#fff' } : undefined} disabled={!played && !l.on} onClick={() => { setRes(null); l.toggle() }}>{l.on ? '■ Terminei' : '● Falar agora'}</button>
@@ -219,7 +235,7 @@ function Cycle({ code }: { code: string }) {
     </div> : <p className="text-sm text-muted m-0" lang="pt">Sem ditado nesta janela: fale em voz alta, veja o texto e avalie você mesmo.</p>)}
     {cur.mod === 'falar' && <SelfRecorder />}
     {res && <SpeechReport r={res} what={cur.mod === 'falar' ? 'fala' : 'ditado'} code={code} font={lang.font} rtl={lang.rtl} />}
-    {cur.mod === 'falar' && (res || !l.available) && self == null && <SelfRate onPick={k => { setSelf(k); done(res ? res.coverage : [0.4, 0.75, 1][k], { self: k, asr: !!res }) }} />}
+    {cur.mod === 'falar' && (res || !l.available) && self == null && <SelfRate onPick={k => { setSelf(k); done(res ? res.coverage : [0.4, 0.75, 1][k], { self: k, asr: !!res }, res || undefined) }} />}
     {showText && <p className="font-read text-[20px] m-0" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} lang={code}>{cur.t}</p>}
     {finished && <div className="flex gap-2 flex-wrap" lang="pt">
       <button className="btn" onClick={advance}>{proven(meta.items[keyOf(cur.t)], cur.mod) && nextMod(meta.items[keyOf(cur.t)]) ? `Agora: ${MOD_PT[nextMod(meta.items[keyOf(cur.t)])!]} →` : 'Próxima frase →'}</button>
