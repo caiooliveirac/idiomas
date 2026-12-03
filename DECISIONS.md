@@ -109,3 +109,17 @@ Valem para todo workstream: pontos, medalhas ou ranking por completar lição; v
 
 ## D-36 · Sync e mídia (2026-12-03)
 Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo: um só usuário e o `db` do Artifact já persiste entre aparelhos. Adotado: ReviewLog com merge por união (eventos com ID idempotente, W01), exportação completa em 1 clique em JSON/CSV (W12) e mídia identificada por hash SHA-256 se algum workstream passar a guardar mídia. Rever se aparecer perda de dados entre aparelhos.
+
+## D-37 · Lista canônica de capacidades do Artifact (2026-12-03)
+**Decisão.** Toda publicação do app passa exatamente:
+`{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}]}}`
+**Motivo.** O parâmetro `capabilities` da ferramenta Artifact é uma declaração completa: o que não for repetido é revogado. Uma publicação com lista parcial tirou o `mcp` e desligou o “Ler direto de um link”. `downloads` entra para exportar arquivos (W01/W12); sem ela, o export cai para copiar o texto.
+**Como aplicar.** Publique a partir da `main` atual com este objeto inteiro. Para adicionar ou remover uma capacidade, mude este item, a tabela do `README.md` e o `CLAUDE.md` no mesmo PR. Omitir `capabilities` num republish mantém o que está guardado, mas não corrige uma lista errada.
+
+## D-38 · Dados linguísticos: um arquivo por idioma publicado ao lado do Artifact (2026-12-03, W10)
+**Decisão.** Os pacotes de dados (frequência, lemas, frases exemplo, pseudopalavras) são gerados fora do app por `scripts/data/build_pack.py`, versionados em `src/data/lang/packs/<lang>.json` e publicados como arquivos extras do mesmo Artifact (`lang/<lang>.json`, campo `files` da publicação). A página busca só o idioma em uso, sob demanda, e cai no comportamento anterior (Claude) se o arquivo faltar.
+**Alternativas descartadas.** (a) Embutir no HTML: 25 × ~600 KB = ~15 MB, perto do limite de 16 MB e pesando a abertura de todo idioma. (b) Gravar no `db`: é dado público igual para todos, ocuparia a cota pessoal e exigiria escrita via ArtifactData a cada atualização.
+**Orçamento.** ≤ 1 MB por pacote (testado no vitest) e ≤ 20 MB somando os 25; o HTML principal não cresce. Hoje: ~0,6 MB por idioma (docs/data/packs.md).
+**Republicação.** Arquivos extras de um Artifact persistem quando outra thread republica só a página; quem regerar um pacote publica de novo com `files: {"lang/<c>.json": "src/data/lang/packs/<c>.json"}`.
+**Licenças.** Os pacotes derivam de dados CC BY-SA (wordfreq, UD, UniMorph) e, em it/ar/hu/pl, de treebanks CC BY-NC-SA: uso pessoal e não comercial; a tela que usa os dados mostra a atribuição. Se o app virar produto, trocar esses treebanks.
+**Gatilho para rever.** Se o runtime do Artifact bloquear `fetch` de arquivos irmãos, embutir só o pacote do idioma em foco.

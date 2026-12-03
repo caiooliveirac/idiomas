@@ -3,13 +3,15 @@
 // com a ferramenta ArtifactData. O app valida aqui (funções puras, sem db nem React) e só então
 // aplica pelas mutações de sempre (D-02: o software é dono do estado; o agente só pede).
 import { LANGS, isBeginner, type Level } from './languages'
-import { schedule, type Card, type Grade } from './fsrs'
-import { norm } from './text'
+import { schedule, type Card, type Grade, type SchedOpts } from './fsrs'
+import { norm, countWords } from './text'
+import { validateMission } from './scenario/validate'
+import type { MissionDef } from './scenario/types'
 
 export const INBOX_V = 1
-export const KINDS = ['cards.add', 'review.log', 'note', 'fsrs.params'] as const
+export const KINDS = ['cards.add', 'review.log', 'note', 'fsrs.params', 'text.add', 'scenario.draft'] as const
 export type Kind = typeof KINDS[number]
-export const LIMITS = { cards: 50, reviews: 100, note: 280, lemma: 80, front: 400, gloss: 300, why: 300, answer: 600, reviewAgeDays: 7, futureMs: 5 * 60e3 }
+export const LIMITS = { cards: 50, reviews: 100, note: 280, lemma: 80, front: 400, gloss: 300, why: 300, answer: 600, reviewAgeDays: 7, futureMs: 5 * 60e3, textChars: 20000, paragraphs: 200, title: 160 }
 /** Domínios de card que um agente pode pedir; o resto vira "agente". */
 export const AGENT_DOMAINS = ['agente', 'serie', 'medicina', 'viagem', 'ia', 'prova', 'estudio']
 
@@ -35,6 +37,11 @@ export type Plan =
   | { kind: 'review.log'; source: string; reviews: Review[] }
   | { kind: 'note'; source: string; text: string }
   | { kind: 'fsrs.params'; source: string; params: FsrsParams }
+  | { kind: 'text.add'; source: string; text: AgentText }
+  | { kind: 'scenario.draft'; source: string; mission: MissionDef }
+
+/** Texto que um agente traz (ex.: PDF do Caio): vira item da biblioteca do Ler, marcado para revisão. */
+export interface AgentText { title: string; paragraphs: string[]; words: number; url: string; source: string; license: string; topic: string; level: string; summary_pt: string }
 
 export interface Verdict { status: 'ok' | 'partial' | 'rejected'; plan: Plan | null; problems: Problem[] }
 
@@ -97,6 +104,15 @@ export function validate(doc: unknown, ctx: Ctx): Verdict {
       return { status: 'ok', plan: { kind: 'note', source, text }, problems: [] }
     }
     case 'fsrs.params': return validateParams(p, ctx, source)
+    case 'text.add': return validateText(p, ctx, source)
+    case 'scenario.draft': {
+      const m = p.mission
+      if (!m || typeof m !== 'object' || Array.isArray(m)) return reject('bad_payload', 'payload.mission precisa ser uma missão no formato do W06 (src/lib/scenario/types.ts).')
+      let errs: string[]
+      try { errs = validateMission(m as MissionDef) } catch { errs = ['missão malformada'] }
+      if (errs.length) return { status: 'rejected', plan: null, problems: errs.slice(0, 20).map(msg => ({ code: 'bad_field' as Code, msg })) }
+      return { status: 'ok', plan: { kind: 'scenario.draft', source, mission: m as MissionDef }, problems: [] }
+    }
   }
 }
 
@@ -158,6 +174,28 @@ function validateReviews(p: any, ctx: Ctx, source: string): Verdict {
   return verdict({ kind: 'review.log', source, reviews }, problems, p.reviews.length, reviews.length)
 }
 
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+function validateText(p: any, ctx: Ctx, source: string): Verdict {
+  const title = str(p.title, LIMITS.title)
+  if (!title || hasMarkup(title)) return reject('bad_field', `title obrigatório, até ${LIMITS.title} caracteres, sem HTML.`)
+  const raw: unknown[] = Array.isArray(p.paragraphs) ? p.paragraphs : typeof p.text === 'string' ? p.text.split(/\n\s*\n/) : []
+  const paragraphs = raw.filter((x): x is string => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  if (!paragraphs.length) return reject('bad_payload', 'Mande text (parágrafos separados por linha em branco) ou paragraphs[].')
+  if (paragraphs.length > LIMITS.paragraphs || paragraphs.join('').length > LIMITS.textChars) return reject('too_many', `Texto grande demais (até ${LIMITS.textChars} caracteres e ${LIMITS.paragraphs} parágrafos); divida em partes.`)
+  if (paragraphs.some(hasMarkup)) return reject('bad_field', 'Sem HTML no texto.')
+  // A maioria das letras precisa ser da escrita do idioma (nomes próprios e siglas em latim passam).
+  const letters = [...paragraphs.join(' ')].filter(ch => /\p{L}/u.test(ch))
+  const inScript = letters.filter(ch => scriptOk(ch, ctx.lang)).length
+  if (!letters.length || inScript / letters.length < 0.7) return reject('wrong_script', `O texto não parece estar em ${ctx.lang}.`)
+  const url = typeof p.url === 'string' && /^https:\/\//.test(p.url) ? p.url.slice(0, 500) : ''
+  const level = CEFR.includes(p.level) ? p.level : ''
+  return { status: 'ok', problems: [], plan: { kind: 'text.add', source, text: {
+    title, paragraphs, words: countWords(paragraphs.join(' '), ctx.lang), url,
+    source: str(p.source, 80) || source, license: str(p.license, 120) || 'uso pessoal', topic: str(p.topic, 40) || 'agente', level,
+    summary_pt: str(p.summary_pt, 400) || '',
+  } } }
+}
+
 function validateParams(p: any, ctx: Ctx, source: string): Verdict {
   const w = p.w
   if (!Array.isArray(w) || ![19, 21].includes(w.length) || !w.every((n: unknown) => typeof n === 'number' && Number.isFinite(n)))
@@ -172,17 +210,25 @@ function validateParams(p: any, ctx: Ctx, source: string): Verdict {
 }
 
 // ---------- aplicação pura ----------
-/** Aplica revisões validadas ao FSRS do app, em ordem de tempo. Devolve só os cards alterados. */
-export function applyReviews(cards: Card[], reviews: Review[], retention = 0.9): Card[] {
-  const out = new Map<string, Card>()
-  const byId = new Map(cards.map(c => [c.id, c]))
+/** Cada revisão com o card antes e depois, em ordem de tempo (para o log de eventos do W01). */
+export function reviewTrail(cards: Card[], reviews: Review[], retention: number | SchedOpts = 0.9): { r: Review; before: Card; after: Card }[] {
+  const cur = new Map(cards.map(c => [c.id, c])), out: { r: Review; before: Card; after: Card }[] = []
   for (const r of [...reviews].sort((a, b) => a.at - b.at)) {
-    const c = out.get(r.card) || byId.get(r.card)
-    if (!c) continue
-    out.set(r.card, schedule(c, r.grade, r.at, retention))
+    const before = cur.get(r.card)
+    if (!before) continue
+    const after = schedule(before, r.grade, r.at, retention)
+    cur.set(r.card, after); out.push({ r, before, after })
   }
+  return out
+}
+/** Aplica revisões validadas ao FSRS do app, em ordem de tempo. Devolve só os cards alterados. */
+export function applyReviews(cards: Card[], reviews: Review[], retention: number | SchedOpts = 0.9): Card[] {
+  const out = new Map<string, Card>()
+  for (const x of reviewTrail(cards, reviews, retention)) out.set(x.r.card, x.after)
   return [...out.values()]
 }
+/** Id de evento estável por rid: o mesmo pedido processado em dois aparelhos gera o mesmo evento (merge por união, D-36). */
+export const agentEventId = (rid: string) => 'ea:' + rid
 
 /** Só documentos pendentes, mais antigos primeiro, e no máximo `max` por carga (o resto fica para a próxima). */
 export function pendingFirst<T extends { status?: string; created?: number; id: string }>(docs: T[], max = 20): T[] {
@@ -195,10 +241,12 @@ export function describe(plan: Plan | null, status: Verdict['status'], problems:
   const extra = problems.length ? ` (${problems.length} recusado${problems.length > 1 ? 's' : ''})` : ''
   if (!plan) return `${who}: pedido recusado (${problems[0]?.code || 'erro'}).`
   switch (plan.kind) {
-    case 'cards.add': return `${who} criou ${plan.cards.length} card${plan.cards.length > 1 ? 's' : ''}${extra}.`
+    case 'cards.add': return `${who} criou ${plan.cards.length} card${plan.cards.length > 1 ? 's' : ''} para revisar${extra}.`
     case 'review.log': return `${who} registrou ${plan.reviews.length} revis${plan.reviews.length > 1 ? 'ões' : 'ão'} conversada${plan.reviews.length > 1 ? 's' : ''}${extra}.`
     case 'note': return `${who}: ${plan.text}`
     case 'fsrs.params': return `${who} enviou novos parâmetros do FSRS${status === 'ok' ? '' : extra}.`
+    case 'text.add': return `${who} pôs na biblioteca o texto "${plan.text.title}" (revise antes de ler).`
+    case 'scenario.draft': return `${who} propôs a missão "${plan.mission.title}" (rascunho para revisar).`
   }
 }
 
@@ -208,6 +256,8 @@ export interface Deps {
   addCards: (cards: NewCard[], domain: string, source: string) => string[]   // devolve os ids criados
   saveReviewed: (cards: Card[], reviews: Review[]) => void
   saveParams: (p: FsrsParams) => void
+  saveText: (id: string, t: AgentText) => void
+  saveScenario: (id: string, m: MissionDef) => void
   write: (doc: InboxDoc) => void
   notify: (msg: string) => void
 }
@@ -218,7 +268,7 @@ export const appliedRids = (docs: InboxDoc[]) =>
   new Set(docs.filter(d => d.kind === 'review.log' && d.status !== 'pending').flatMap(d => d.result?.created || []))
 
 /** Processa os pedidos pendentes de um idioma: valida, aplica, grava o resultado no próprio documento e avisa. */
-export function processInbox(code: string, docs: InboxDoc[], deps: Deps, retention = 0.9, max = 20): InboxDoc[] {
+export function processInbox(code: string, docs: InboxDoc[], deps: Deps, retention: number | SchedOpts = 0.9, max = 20): InboxDoc[] {
   const seen = appliedRids(docs), done: InboxDoc[] = [], msgs: string[] = []
   for (const doc of pendingFirst(docs, max)) {
     const c = deps.ctx(code)
@@ -228,6 +278,8 @@ export function processInbox(code: string, docs: InboxDoc[], deps: Deps, retenti
     if (p?.kind === 'cards.add') created = deps.addCards(p.cards, p.domain, p.source)
     else if (p?.kind === 'review.log') { deps.saveReviewed(applyReviews(c.cards, p.reviews, retention), p.reviews); created = p.reviews.map(r => r.rid); created.forEach(r => seen.add(r)) }
     else if (p?.kind === 'fsrs.params') deps.saveParams(p.params)
+    else if (p?.kind === 'text.add') { deps.saveText(doc.id, p.text); created = [doc.id] }
+    else if (p?.kind === 'scenario.draft') { deps.saveScenario(doc.id, p.mission); created = [doc.id] }
     const out: InboxDoc = { ...doc, status: STATUS[v.status], result: { at: c.now, applied: created.length || (p ? 1 : 0), created, problems: v.problems.slice(0, 60) } }
     deps.write(out); msgs.push(describe(p, v.status, v.problems)); done.push(out)
   }
@@ -257,5 +309,8 @@ export function buildSummary(s: SummaryInput) {
     leeches: leeches.map(pick), hard: hard.map(pick),
     gaps: top(s.gaps), recentErrors: s.gapEx.slice(0, 12), interference: top(s.interf), focus: s.focus || [],
     lexSize: s.lexSize, last7: s.days.slice(-7),
+    dueList: s.cards.filter(c => c.state && c.state !== 'new' && !c.needsReview && (c.due || 0) <= s.now).sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 30).map(c => ({ id: c.id, lemma: c.lemma, pt: c.pt || undefined, due: c.due })),
+    needsReview: s.cards.filter(c => c.needsReview).length,
+    domains: Object.entries(s.cards.reduce((m, c) => { const k = c.domain || 'outro'; m[k] = (m[k] || 0) + 1; return m }, {} as Record<string, number>)).map(([k, n]) => ({ k, n })),
   }
 }

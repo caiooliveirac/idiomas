@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest'
+import { bandOf, credit, examplesOf, indexPack, lemmaOf, loadPack, forgetPacks, normKey, rankOf, validPack, type Pack } from './pack'
+import { ALPHABETIC, bandWords, packVocabTest, pseudowords, rankedLemmas, rng, testItems } from './vocabtest'
+
+const mini: Pack = {
+  v: 1, lang: 'de', built: '2026-12-03', top: 6,
+  sources: [{ id: 'wordfreq', name: 'wordfreq 3.1.1 (x)', url: 'u', license: 'CC BY-SA 4.0 (dados) / Apache-2.0', use: 'frequência' }],
+  forms: ['der', 'ist', 'haus', 'häuser', 'geht', 'berlin'],
+  z: [70, 68, 55, 45, 50, 50],
+  lemmas: ['der', 'sein', 'Haus', 'gehen', 'Berlin'],
+  pos: 'FFNVP',
+  fl: [-1, 1, -1, 2, 3, -1],
+  ex: [[2, 'Das Haus ist alt.', 0]],
+}
+
+describe('pack: consultas', () => {
+  const ix = indexPack(mini)
+  it('valida o formato', () => {
+    expect(validPack(mini)).toBe(true)
+    expect(validPack({ ...mini, z: [1] })).toBe(false)
+    expect(validPack(null)).toBe(false)
+  })
+  it('rank, lema, faixa e exemplos', () => {
+    expect(rankOf(ix, 'Haus')).toBe(3)
+    expect(rankOf(ix, 'Katze')).toBeNull()
+    expect(lemmaOf(ix, 'Häuser')).toEqual({ lemma: 'Haus', rank: 3, pos: 'N' })
+    expect(lemmaOf(ix, 'ist')?.lemma).toBe('sein')
+    expect(lemmaOf(ix, 'gehen')?.lemma).toBe('gehen')     // lema que não está nas formas
+    expect(bandOf(ix, 'geht')).toBe(1)
+    expect(examplesOf(ix, 'häuser')).toEqual(['Das Haus ist alt.'])
+    expect(credit(mini)).toBe('wordfreq 3.1.1 (CC BY-SA 4.0)')
+  })
+  it('normaliza árabe e hebraico sem vocalização e mantém trema', () => {
+    expect(normKey('مِفْتَاح', 'ar')).toBe('مفتاح')
+    expect(normKey('שָׁלוֹם', 'he')).toBe('שלום')
+    expect(normKey('Häuser!', 'de')).toBe('häuser')
+  })
+  it('carrega sob demanda, guarda em cache e devolve null quando falta', async () => {
+    forgetPacks()
+    let calls = 0
+    const get = async (u: string) => { calls++; return u === 'lang/de.json' ? mini : null }
+    expect(await loadPack('de', get)).not.toBeNull()
+    await loadPack('de', get)
+    expect(calls).toBe(1)
+    expect(await loadPack('ja', get)).toBeNull()
+    expect(await loadPack('fr', async () => { throw new Error('sem rede') })).toBeNull()
+    expect(await loadPack('es', async () => ({ ...mini, lang: 'de' }))).toBeNull()   // idioma trocado: recusa
+  })
+})
+
+describe('vocabtest: utilidades', () => {
+  it('rng é determinístico', () => {
+    const a = rng(42), b = rng(42)
+    expect([a(), a(), a()]).toEqual([b(), b(), b()])
+  })
+  it('itens trazem a chave que scoreVocab espera', () => {
+    const it = testItems({ bands: [{ band: 1000, words: ['a', 'b'] }], pseudo: ['x'] }, rng(1))
+    expect(it.map(x => x.k).sort()).toEqual(['1000:a', '1000:b', 'p:x'])
+  })
+  it('nomes próprios ficam fora do ranking', () => {
+    expect(rankedLemmas(indexPack(mini), 'latin').map(x => x.w)).not.toContain('Berlin')
+  })
+})
+
+// Testes com os pacotes reais (gerados pelo pipeline). Garantem a qualidade em três escritas: de, ja, ar.
+const RAW = import.meta.glob('./packs/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const raw = (c: string) => RAW[`./packs/${c}.json`]
+const real = (c: string) => (raw(c) ? indexPack(JSON.parse(raw(c))) : null)
+const SCRIPT: Record<string, string> = { de: 'latin', ja: 'kana', ar: 'arabic' }
+
+describe.each(['de', 'ja', 'ar'])('pacote real %s', code => {
+  const ix = real(code)
+  it.skipIf(!ix)('tem formato válido e tamanho dentro do orçamento (D-11: ≤ 1 MB)', () => {
+    expect(validPack(ix!.p)).toBe(true)
+    const bytes = new TextEncoder().encode(raw(code)).byteLength
+    expect(bytes).toBeLessThan(1024 * 1024)
+    expect(ix!.p.sources.every(s => s.license && s.url)).toBe(true)
+  })
+  it.skipIf(!ix)('monta 5 faixas de 12 lemas distintos e reais', () => {
+    const t = packVocabTest(ix!, SCRIPT[code], 7)
+    expect(t.bands.map(b => b.band)).toEqual([1000, 2000, 3000, 4000, 5000])
+    for (const b of t.bands) {
+      expect(b.words).toHaveLength(12)
+      expect(new Set(b.words).size).toBe(12)
+      for (const w of b.words) {
+        const l = lemmaOf(ix!, w)
+        expect(l, w).not.toBeNull()
+        expect(l!.pos).not.toBe('P')
+      }
+    }
+    // mesma semente = mesmo teste; outra semente = outro teste
+    expect(packVocabTest(ix!, SCRIPT[code], 7).bands).toEqual(t.bands)
+    expect(packVocabTest(ix!, SCRIPT[code], 8).bands).not.toEqual(t.bands)
+  })
+  it.skipIf(!ix)('pseudopalavras: nenhuma é forma ou lema conhecido; escrita não alfabética fica para o Claude', () => {
+    const ps = pseudowords(ix!, SCRIPT[code], rng(3))
+    if (!ALPHABETIC.has(SCRIPT[code])) { expect(ps).toEqual([]); return }
+    expect(ps).toHaveLength(15)
+    for (const w of ps) {
+      expect(rankOf(ix!, w), w).toBeNull()
+      expect(lemmaOf(ix!, w), w).toBeNull()
+      expect([...w].length).toBeGreaterThanOrEqual(4)
+    }
+  })
+})
+
+describe('pacote real de: sanidade linguística', () => {
+  const ix = real('de')
+  it.skipIf(!ix)('formas flexionadas apontam para o lema com a grafia do dicionário', () => {
+    expect(lemmaOf(ix!, 'Häuser')?.lemma).toBe('Haus')
+    expect(lemmaOf(ix!, 'ging')?.lemma).toBe('gehen')
+    expect(lemmaOf(ix!, 'ist')?.lemma).toBe('sein')
+    expect(bandOf(ix!, 'Haus')).toBe(1)
+  })
+  it.skipIf(!ix)('pseudopalavras alemãs não são compostos de palavras conhecidas', () => {
+    for (const w of pseudowords(ix!, 'latin', rng(11))) expect(/^(haus|arzt|zeit)/i.test(w) && /(haus|arzt|zeit)$/i.test(w)).toBe(false)
+  })
+})
+
+describe('bandWords sem conteúdo suficiente usa X/D como reserva', () => {
+  it('não quebra com pacote mínimo', () => {
+    const b = bandWords(indexPack(mini), 'latin', rng(1))
+    expect(b[0].words.length).toBeGreaterThan(0)
+    expect(b[4].words).toEqual([])
+  })
+})

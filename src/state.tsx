@@ -7,7 +7,7 @@ import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
 import { fromDocs, toDocs, type LexMap } from './lib/lexicon'
-import { processInbox, buildSummary, type InboxDoc, type FsrsParams } from './lib/agentInbox'
+import { processInbox, buildSummary, agentEventId, type InboxDoc, type FsrsParams } from './lib/agentInbox'
 import { startEvents, logEvent, reviewEvent } from './lib/events'
 
 export interface LangProfile {
@@ -24,7 +24,7 @@ export interface LangProfile {
   goal?: 'escuta' | 'leitura' | 'fala' | 'prova'   // objetivo do idioma, usado pelo diretor do dia (W09)
   fsrsParams?: FsrsParams           // pesos do FSRS vindos de um agente (W12, caixa de entrada); quem usa é o W02
 }
-export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[] }
+export interface VocabTest { date: string; est: number; fa: number; bands: { band: number; hit: number; adj: number }[]; src?: 'pack' | 'claude' }
 export interface Day { id: string; reviews: number; again: number; newCards: number; readings: number; words: number; listened: number; listenSec: number; outputs: number; drills?: number; sec: Record<string, number> }
 export interface TextRec { id: string; date: string; title: string; theme: string; folge?: number | null; words: number; unknown: string[]; coverage: number; url?: string; source?: string }
 export interface ListenRec { id: string; date: string; title: string; kind: 'gerado' | 'externo'; minutes: number; score?: number | null }
@@ -42,7 +42,7 @@ export interface StudioSess { id: string; title: string; kind: 'timed' | 'stampe
   /** W04: tema, link/licença da fonte, avaliações de palavras pelo Claude e pré-ensino já visto */
   topic?: string; url?: string; lic?: string; rate?: Record<string, import('./lib/mining/types').WordRating>; pre?: boolean }
 export interface Episode { id: string; title: string; topic: string; minutes: number; speakers: Record<string, string>; lines: { s: string; t: string }[]; questions: string[]; key: string[]; vocab: { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }[]; xray?: any }
-export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[] }; agenda?: AgendaCfg; fsrs?: FsrsFit }
+export interface Global { current: string; langs: Record<string, { status: Status; level: Level }>; minutes: number; freeze?: { have: number; used: string[]; earned: string[]; shield?: string[] }; agenda?: AgendaCfg; fsrs?: FsrsFit }
 
 const SERIES_DE = 'Folge 1 „Nachtdienst“: Rafael, brasilianischer Assistenzarzt der Inneren Medizin im Stadtklinikum Nord in Berlin, hat Nachtdienst. Herr Brandt (78, Herzinsuffizienz) wurde mit fast 4 kg Gewichtszunahme aufgenommen; seine Waage zu Hause misst, aber niemand sieht die Daten. Rafael notiert: „Was wäre, wenn die Waage selbst Alarm schlagen könnte?“, denkt an DiGA („Apps auf Rezept“) und speichert die Datei „Idee_Waage“.'
 
@@ -158,14 +158,25 @@ export const queueFor = (code = app.global.current) => {
   const d = L(code); if (!d) return []
   const now = Date.now(), cfg = agendaOf(app.global.agenda)
   const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
-  const q = dueQueue(d.cards, newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+  const q = dueQueue(d.cards.filter(c => !c.needsReview), newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
   return interleave(q.map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c)
+}
+/** Aprova (ou corrige e aprova) um card criado por agente: a partir daí ele entra na fila (W12). */
+export function approveCard(id: string, patch: Partial<Card> = {}, code = app.global.current) {
+  const c = L(code)?.cards.find(x => x.id === id); if (!c) return
+  Object.assign(c, patch); delete c.needsReview; saveCard(c, code); bump()
 }
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')
 
-/** Dia conta para a sequência com qualquer estudo, ou se um congelamento foi gasto nele. */
-const activeDay = (k: string) => (app.global.freeze?.used || []).includes(k) || Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec) })
+/** Dia com estudo real em algum idioma (sem contar congelamento nem escudo). */
+const studied = (k: string) => Object.values(app.data).some(d => { const x = d.days[k]; return x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec) })
+/** W08: dias com estudo real (para a constância semanal). */
+export const studiedDays = () => { const s = new Set<string>(); for (const d of Object.values(app.data)) for (const [k, x] of Object.entries(d.days)) if (x && (x.reviews || x.readings || x.outputs || x.listened || x.newCards || x.listenSec)) s.add(k); return s }
+/** W08: dias de escudo de plantão marcados. */
+export const shieldDays = () => new Set(app.global.freeze?.shield || [])
+/** Dia conta para a sequência com qualquer estudo, congelamento gasto ou escudo de plantão (W08). */
+const activeDay = (k: string) => (app.global.freeze?.used || []).includes(k) || (app.global.freeze?.shield || []).includes(k) || studied(k)
 export function streak(): number {
   let n = 0; const d = new Date()
   if (!activeDay(dkey(d))) d.setDate(d.getDate() - 1)
@@ -203,19 +214,26 @@ export async function checkInbox(code: string) {
     const docs = await db.list<InboxDoc>(lp(code, 'inbox'))
     const done = processInbox(code, docs, {
       ctx: c => ({ lang: c, level: L(c).prof.level, now: Date.now(), cards: L(c).cards }),
-      addCards: (cs, domain, source) => { const before = new Set(L(code).cards.map(c => c.id)); addCards(cs, domain, source, code); return L(code).cards.filter(c => !before.has(c.id)).map(c => c.id) },
+      addCards: (cs, domain, source) => {
+        const before = new Set(L(code).cards.map(c => c.id)); addCards(cs, domain, source, code)
+        const made = L(code).cards.filter(c => !before.has(c.id))
+        made.forEach(c => { c.needsReview = true; saveCard(c, code) })   // D-35: conteúdo de agente nasce para revisão
+        return made.map(c => c.id)
+      },
       saveReviewed: (cs, rs) => {
         const x = L(code), byId = new Map(cs.map(c => [c.id, c])), wasNew = x.cards.filter(c => byId.has(c.id) && (!c.state || c.state === 'new')).length
         // W01: cada revisão conversada vira evento de revisão (id derivado do rid: reprocessar não duplica)
         const cur = new Map(x.cards.map(c => [c.id, c])), ret = x.prof.retention
-        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
+        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, { ret, w: effectiveW(L(code).prof, app.global) }); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: agentEventId(r.rid), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
         x.cards = x.cards.map(c => byId.get(c.id) || c); cs.forEach(c => saveCard(c, code))
         const dy = day(code); dy.reviews += rs.length; dy.newCards += wasNew; dy.again += rs.filter(r => r.grade === 1).length; saveDay(code)
       },
       saveParams: p => { L(code).prof.fsrsParams = p; saveProf(code) },
+      saveText: (id, t) => db.put(lp(code, 'library/' + id), { id, ...t, full: true, date: today(), needsReview: true }),
+      saveScenario: (id, m) => db.put(lp(code, 'scn/drafts/' + id), { id, mission: m, needsReview: true, created: Date.now() }),
       write: doc => db.put(lp(code, 'inbox/' + doc.id), doc),
       notify: toast,
-    }, d.prof.retention)
+    }, { ret: d.prof.retention, w: effectiveW(d.prof, app.global) })
     if (done.length) bump()
     const days = Object.values(d.days).sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => ({ id: x.id, reviews: x.reviews, again: x.again, minutes: Math.round(Object.values(x.sec || {}).reduce((s, n) => s + n, 0) / 60) }))
     db.put(lp(code, 'agent/summary'), buildSummary({

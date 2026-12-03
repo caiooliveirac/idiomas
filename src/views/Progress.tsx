@@ -12,6 +12,7 @@ import { MARKS, totalH, markOf, goalMin, goalCheck } from '../lib/input'
 import { AgendaPanel } from './Agenda'
 import { applyAgenda } from '../lib/schedule/live'
 import EventLogPanel from './EventLog'
+import ExportData from './ExportData'
 
 function CoverageChart({ pts }: { pts: { title: string; date: string; coverage: number }[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -120,6 +121,7 @@ export default function Progress() {
           <button className="btn mt-3" disabled={ask.busy || !caps.ai} onClick={async () => { const j = await ask.run<any>(analysisPrompt(code, p.level, summary()), 'complex'); if (j) { p.analysis = { date: today(), ...j }; saveProf(code); bump() } }}>{ask.busy ? 'Analisando…' : 'Analisar meu progresso'}</button>
           {ask.node}
         </Panel>
+        <ExportData />
         <Panel title="Ritmo e prova">
           <div className="flex flex-wrap gap-3 items-end">
             <label className="field w-28">Min/dia<input className="input" type="number" min={10} max={180} step={5} value={p.minutes} onChange={e => set('minutes', Math.max(10, Math.min(180, +e.target.value || 30)))} /></label>

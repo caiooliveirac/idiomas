@@ -22,4 +22,19 @@ export function saveExplosion(lang: string, s: string, x: Explosion) {
   const p = path(lang, s)
   mem.set(p, x)
   db.put(p, { s: s.slice(0, 500), x, t: Date.now() })
+  if (++saves % PRUNE_EVERY === 0) pruneExplosions(lang).catch(() => {})
+}
+
+/** Teto de frases explodidas guardadas por idioma; acima disso apaga as mais antigas. */
+export const KEEP = 600
+const PRUNE_EVERY = 25
+let saves = 0
+export const oldest = (docs: { id: string; t?: number }[], keep = KEEP) =>
+  docs.length <= keep ? [] : [...docs].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(0, docs.length - keep).map(x => x.id)
+
+export async function pruneExplosions(lang: string, keep = KEEP) {
+  const docs = await db.list<{ id: string; t?: number }>(`l-${lang}/xs`)
+  const del = oldest(docs, keep)
+  del.forEach(id => { db.del(`l-${lang}/xs/${id}`); for (const k of mem.keys()) if (k.endsWith('/' + id)) mem.delete(k) })
+  return del.length
 }

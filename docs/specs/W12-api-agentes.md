@@ -1,6 +1,6 @@
 # W12 · API para agentes (ArtifactData) e tarefas agendadas
 
-Estado: **fatia 1 implementada** (W01 harness mergeado no #12).
+Estado: **fatia 2 implementada** (adendo do Meta: needsReview, text.add, scenario.draft, exportação).
 Branch: `claude/project-thread-u3rwcg`. Dono dos arquivos: `docs/agent-api.md`, `src/lib/agentInbox.ts` (+ `agentInbox.test.ts`). Aditivo em `state.tsx` (ler a caixa de entrada no `loadLang`).
 
 ## Problema
@@ -14,7 +14,7 @@ Sessões do Claude (uma conversa, uma tarefa agendada, outra thread) já escreve
 - Caixa de entrada por idioma: `data/users/<uid>/l-<lang>/inbox/<id>`. O agente só cria documentos com `status: "pending"`; o app valida (função pura), aplica pelas mutações já existentes (`addCards`, `schedule`) e grava de volta `status` + `result` no mesmo documento.
 - Tipos de pedido v1:
   - `cards.add`: criar cards (até 50 por pedido).
-  - `review.log`: revisão conversacional (o agente fez a pergunta no chat, deu a nota; o app aplica o FSRS e grava o evento do W01 com `src: "agent"`).
+  - `review.log`: revisão conversacional (o agente fez a pergunta no chat, deu a nota; o app aplica o FSRS e grava o evento do W01 com `src: "agente"`).
   - `note`: recado curto para o Caio (aparece como aviso no app), por exemplo "8 cards novos sobre DiGA".
   - `fsrs.params`: pesos do otimizador vindos de fora (W02 vai consumir; o W12 só valida forma e guarda em `prof.fsrsParams`).
 - Resumo para agentes: o app grava `l-<lang>/agent/summary` (nível, cards devidos, sanguessugas, lacunas e erros recentes, interferência, ids de cards com lema) para que um agente leia pontos fracos sem baixar mil cards.
@@ -81,6 +81,16 @@ Resultado gravado pelo app:
 - `docs/agent-api.md` com exemplos de cada kind e das leituras.
 - Pelo menos uma tarefa agendada nova usando o contrato.
 
+## Adendo do Meta (PR #23, D-30 a D-36)
+
+- Operações equivalentes ao MCP do Meta (I-105) pela caixa de entrada e pelo resumo; tabela em `docs/agent-api.md`. [INSPIRADO EM: MCP proposto pelo Meta (contribuição no FINDINGS, sem código)]
+- Todo conteúdo de agente nasce `needsReview` (D-35): cards ficam **fora da fila** até aprovação no topo de Cards (`AgentReview.tsx`); textos e missões levam a marca. [IDEIA ORIGINAL] Trade-off: a fila não engorda com cards ruins, mas um card só começa a contar depois que o Caio aprova (custa um toque por card; "Aprovar todos" reduz para um).
+- `text.add`: texto (de um PDF, por exemplo) vira item da biblioteca do Ler. [MELHORIA] sobre colar texto à mão: vem validado (escrita do idioma ≥ 70 %, tamanho, sem HTML).
+- `scenario.draft`: missão do W06 validada com o próprio `validateMission` e guardada em `l-<lang>/scn/drafts/<id>`.
+- Exportação em 1 clique, JSON completo e CSV dos cards (D-36), em Progresso. [INSPIRADO EM: formato .mochi (versão no topo, histórico no card), https://mochi.cards/docs/import-and-export/mochi-format-reference/, formato documentado publicamente] [INSPIRADO EM: OpenTutor routers/export.py, https://github.com/zijinz456/OpenTutor, MIT]
+- Resumo ganhou `dueList` (getDueCards), `needsReview` e `domains` (listDecks).
+- Bases extras no FINDINGS ("W12 · Bases extras do adendo do Meta").
+
 ## Checklist
 
 - [x] Ler CLAUDE.md, ROADMAP, DECISIONS, FINDINGS e o código (`store.ts`, `state.tsx`, `fsrs.ts`, `sources.ts`)
@@ -94,7 +104,7 @@ Resultado gravado pelo app:
 - [x] Fatia 1: `docs/agent-api.md`; o lado do agente foi testado com ArtifactData (batch de 3 pedidos gravado em `data/users/me/l-de/inbox`, 2026-12-03 12:55 UTC)
 - [ ] Teste ponta a ponta: pedidos de teste gravados (`w12-teste-cards-…` deve voltar `partial` com 2 cards e `wrong_script` no item 2; `w12-teste-idioma-errado-…` `rejected`/`bad_lang`; `w12-teste-recado-…` `applied`). Falta o Caio abrir o app em alemão; conferir os documentos depois
 - [x] `review.log` com idempotência por `rid` (guardado no `result.created` do próprio pedido, sem depender do W01)
-- [ ] Fatia 2: `review.log` grava evento `review` com `src: "agent"` quando o `events.ts` do W01 existir
+- [x] `review.log` grava evento `review` com `src: "agente"` no log do W01 (id estável `ea:<rid>`, o mesmo formato do W01, teste valida com `validateEvent`)
 - [x] `agent/summary` (pontos fracos) gravado pelo app a cada abertura
 - [x] `fsrs.params` validado e guardado em `prof.fsrsParams`
 - [ ] Combinar com o W02 o uso de `prof.fsrsParams`
@@ -102,7 +112,14 @@ Resultado gravado pelo app:
 - [ ] Prompt da tarefa semanal do otimizador (ativa quando o W02 entregar)
 - [~] Rejeitado: a ferramenta não permite editar o prompt de uma tarefa que abre sessão nova; recriar perderia o histórico, e o prompt atual já segue o contrato da biblioteca (que o `agent-api.md` documenta)
 - [x] Ciclo de crítica 1 (contra spacedrep/Engram) e refino
-- [ ] Ciclo de crítica 2 e refino
+- [x] Adendo Meta: `needsReview` em cards de agente, fora da fila, revisão em Cards
+- [x] Adendo Meta: `text.add` e `scenario.draft` + testes (de, ja, ar)
+- [x] Adendo Meta: `dueList`, `needsReview`, `domains` no resumo
+- [x] Adendo Meta: exportação JSON/CSV em 1 clique (capacidade `downloads`) + testes
+- [x] Adendo Meta: bases extras no FINDINGS (Armin e llm-tutor não localizados por nome; substitutos estudados; CardOverflow sem acesso ao código)
+- [ ] Avisar o W06 de que `scn/drafts/*` existe para ele carregar
+- [ ] Badge "para revisar" nos itens da biblioteca vindos de `text.add` (Sources é de outra thread; pedir ou fazer aditivo)
+- [x] Ciclo de crítica 2 e refino
 - [x] Testes em de, ja e ar (unitários; ponta a ponta só em de)
 - [ ] DoD D-07 completo; program-state.json atualizado
 
@@ -116,7 +133,12 @@ Resultado gravado pelo app:
 - Memora corta o lote em `MAX_CARDS`; nós recusamos (`too_many`) para o agente saber que precisa dividir, em vez de perder cards calado.
 - Refinos: revisões de card novo agora contam em `newCards` do dia; vários pedidos de uma vez viram um aviso só.
 
-**Ciclo 2**: pendente (depois do teste ponta a ponta).
+**Ciclo 2 (2026-12-03), contra o adendo do Meta, OpenTutor, Mochi e knowledge-graph-mcp**
+- Meta: "card gerado por agente não publica direto". A fatia 1 aplicava direto na fila; agora o card nasce `needsReview` e fica fora da fila. Teste: resumo exclui `needsReview` de `dueList`; `queueFor` filtra.
+- Mochi põe versão no topo e histórico dentro do card; nosso export faz o mesmo (`format`, `v`, cards com S/D/reps/lapses/last). O ReviewLog completo depende do W01 e entra no export pela coleção `events`, sem mudar schema (D-32).
+- OpenTutor exporta CSV de sessão; o nosso CSV neutraliza fórmulas de planilha (`=`, `+`, `-`, `@`) e usa BOM para o Excel abrir acentos. Teste: `csvCell`.
+- knowledge-graph-mcp tem `ready_to_learn`; não temos grafo ainda, então `getGraph` foi documentado como pendente do W09 em vez de inventar um grafo falso.
+- Refino: `scenario.draft` reaproveita o validador do W06 em vez de duplicar regras.
 
 ## Decisões
 
@@ -127,6 +149,28 @@ Resultado gravado pelo app:
 
 - Desfazer um pedido aplicado (apagar os cards que ele criou): avaliar na fatia 2; o `result` guarda os ids criados para isso.
 
+## Handoff (D-31)
+
+**Arquivos alterados nesta sessão:** `src/lib/agentInbox.ts`, `src/lib/agentInbox.test.ts`, `src/lib/exportData.ts`, `src/lib/exportData.test.ts`, `src/views/AgentReview.tsx`, `src/views/ExportData.tsx`, `docs/agent-api.md`, este arquivo; aditivos em `src/state.tsx` (`checkInbox`, `approveCard`, filtro de `needsReview` no `queueFor`, `prof.fsrsParams`), `src/lib/fsrs.ts` (campo opcional `needsReview` no Card), `src/views/Cards.tsx` (monta `AgentReview`), `src/views/Progress.tsx` (monta `ExportData`), FINDINGS.md, program-state.json.
+
+**Testes:** `npm run check` → `Tests 293 passed (293)` (tsc sem erros, depois do rebase sobre W01, W02, W03, W04 e W11); `npm run build` → `dist/artifact.html 713 KB`. As revisões conversadas usam os pesos efetivos do W02 (`effectiveW`).
+
+**O que não foi feito:** teste ponta a ponta do lado do app (precisa o Caio abrir o app em alemão); badge de revisão na biblioteca; W06 ainda não lê `scn/drafts`.
+
+**O que a próxima sessão precisa saber:** a idempotência do `review.log` está nos próprios documentos da caixa (`result.created` guarda os `rid`), então não apague `review.log` processados. A capacidade `downloads` foi acrescentada à publicação: republique sempre com `db, user, sample, tts, dictation, downloads` + `mcp host:claude_browser [preview_start, get_page_text]`.
+
+**5 formas de falhar**
+1. O Caio não abre o app por dias: os pedidos ficam `pending` e a tarefa semanal grava de novo. Mitigação: a tarefa pula idiomas sem resumo recente (≤ 10 dias).
+2. Dois aparelhos abertos processam o mesmo pedido ao mesmo tempo (o `db` não tem transação aqui): cards duplicados são barrados por lema, mas um `review.log` poderia ser aplicado duas vezes. Mitigação parcial: teto de 1×/min por aparelho; correção real: gravar `processing` com `if_version` quando o runtime expuser versão.
+3. Agente manda card com tradução errada: entra `needsReview` e só vai para a fila com aprovação.
+4. Caixa de entrada cresce além de 1000 docs (limite do `list`): pedidos novos podem ficar de fora. Mitigação: limpeza documentada (apagar processados com mais de 30 dias, menos `review.log`).
+5. `downloads` indisponível (Android, visitante): cai no download do navegador, que pode ser bloqueado no iframe; a mensagem de erro aparece.
+
+**3 pontos fracos e mitigação**
+1. Aprovação manual vira atrito se um agente mandar 50 cards: "Aprovar todos" e lista de no máximo 30 por vez.
+2. Validação de escrita aceita palavras inventadas na escrita certa: a revisão humana (needsReview) cobre.
+3. Export JSON pode ficar grande (anos de eventos): ainda cabe; se passar de 16 MB, dividir por idioma.
+
 ## Próxima ação
 
-Conferir com ArtifactData (`list` em `data/users/me/l-de/inbox`) se os 3 pedidos de teste voltaram com o status esperado e se `l-de/agent/summary` existe; registrar a evidência aqui e fazer o ciclo de crítica 2. Quando o `events.ts` do W01 mergear, gravar evento `review` com `src: "agent"` no `saveReviewed`.
+Publicar o Artifact com `downloads`; avisar o W06 sobre `scn/drafts`. Conferir com ArtifactData (`list` em `data/users/me/l-de/inbox`) se os 3 pedidos de teste voltaram com o status esperado e se `l-de/agent/summary` existe; registrar a evidência aqui e fazer o ciclo de crítica 2.

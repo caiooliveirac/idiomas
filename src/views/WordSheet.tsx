@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { sentences, tokenize, norm } from '../lib/text'
 import { app, L, saveLex, bump } from '../state'
-import { wordStatus, setStatus, clearStatus, link, counts, ST_NAME, type St } from '../lib/lexicon'
+import { wordStatus, setStatus, clearStatus, link, counts, listRows, ST_NAME, type St, type Origin } from '../lib/lexicon'
 import { profile } from '../lib/words'
 import { logEvent } from '../lib/events'
 import { byCode } from '../lib/languages'
@@ -137,6 +137,7 @@ export function LexLegend({ text, on, setOn }: { text: string; on: boolean; setO
   const p = useMemo(() => profile(d, text, code), [text, code, app.v])
   const all = useMemo(() => counts(d), [code, app.v])
   const pct = (n: number) => (p.total ? Math.round(n / p.total * 100) : 0)
+  const [open, setOpen] = useState(false)
   const bar: [St | 'l', string, number][] = [[4, 'var(--c0)', p.by[4] + p.by[5]], ['l', 'light-dark(#d97706, #f59e0b)', p.by[1] + p.by[2] + p.by[3]], [0, 'color-mix(in oklab, var(--blue) 45%, transparent)', p.by[0]]]
   return (
     <div className="panel">
@@ -150,6 +151,50 @@ export function LexLegend({ text, on, setOn }: { text: string; on: boolean; setO
         {p.by[5] > 0 && <span className="lxkey">ignorada {p.by[5]}</span>}
       </div>
       <p className="text-[13px] text-muted mt-2 mb-0">No idioma todo: {all[4]} conhecidas, {all[1] + all[2] + all[3]} aprendendo, {all[5]} ignoradas. Toque numa palavra para mudar o estado.</p>
+      <button className="btn sm ghost mt-2" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Fechar o léxico' : 'Abrir o léxico inteiro'}</button>
+      {open && <LexBrowser />}
+    </div>
+  )
+}
+
+const ORIGIN: Record<Origin, string> = { manual: 'escolhido por você', card: 'pelo card', lido: 'lida sem marcar', lema: 'pelo lema', nova: '' }
+const BANDS = [['all', 'Todas'], ['learning', 'Aprendendo'], ['known', 'Conhecidas'], ['ignored', 'Ignoradas'], ['manual', 'Escolhidas']] as const
+
+/** O léxico inteiro do idioma: busca, filtro por estado e mudança em lote (LUTE: lista de termos). */
+export function LexBrowser() {
+  const code = app.global.current, d = L(code), lang = byCode(code)
+  const [band, setBand] = useState<(typeof BANDS)[number][0]>('all')
+  const [q, setQ] = useState('')
+  const [sel, setSel] = useState<Set<string>>(new Set())
+  const [, tick] = useState(0)
+  const { rows, total } = listRows(d, { band, q, limit: 150 })
+  const apply = (s: St | 'auto', keys: string[]) => {
+    keys.forEach(k => { const from = wordStatus(d, k); if (s === 'auto') clearStatus(d, k); else setStatus(d, k, s); logEvent({ kind: 'mark_word', modality: 'read', result: 'done', item: k, src: 'lexico', meta: { st: s === 'auto' ? -1 : s, from, lote: keys.length > 1 } }, code) })
+    saveLex(code); bump(); setSel(new Set()); tick(x => x + 1)
+  }
+  const toggle = (k: string) => setSel(x => { const n = new Set(x); if (n.has(k)) n.delete(k); else n.add(k); return n })
+  return (
+    <div className="mt-3 pt-3 border-t border-line">
+      <input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar forma, lema ou glosa…" aria-label="Buscar no léxico" />
+      <span className="seg flex-wrap mt-2" role="group" aria-label="Filtrar por estado">{BANDS.map(([k, t]) => <button key={k} aria-pressed={band === k} onClick={() => { setBand(k); setSel(new Set()) }}>{t}</button>)}</span>
+      <p className="text-[13px] text-muted my-2">{total} {total === 1 ? 'palavra' : 'palavras'}{total > rows.length ? `, mostrando as ${rows.length} mexidas por último` : ''}.</p>
+      {sel.size > 0 && <div className="flex flex-wrap gap-1.5 items-center mb-2 text-sm"><b>{sel.size} selecionadas:</b>
+        <button className="btn sm ghost" onClick={() => apply(4, [...sel])}>Conhecidas</button>
+        <button className="btn sm ghost" onClick={() => apply(5, [...sel])}>Ignorar</button>
+        <button className="btn sm ghost" onClick={() => apply(0, [...sel])}>Novas</button>
+        <button className="btn sm ghost" onClick={() => apply('auto', [...sel])}>Automático</button></div>}
+      <ul className="max-h-[340px] overflow-auto m-0 p-0 list-none lxon">
+        {rows.map(r => <li key={r.k} className="flex items-start gap-2 py-1.5 border-b border-line text-sm">
+          <input type="checkbox" className="mt-1" checked={sel.has(r.k)} onChange={() => toggle(r.k)} aria-label={'Selecionar ' + r.k} />
+          <div className="flex-1 min-w-0">
+            <span className={'w lx s' + r.st + ' font-read text-[16px]'} lang={code} dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }}>{r.k}</span>
+            {r.l && r.l !== r.k && <span className="text-muted"> ← <span lang={code} style={{ fontFamily: lang.font }}>{r.l}</span></span>}
+            {r.g && <span className="text-muted"> · {r.g}</span>}
+            <div className="text-[12px] text-muted">{ST_NAME[r.st]}{ORIGIN[r.origin] ? ' · ' + ORIGIN[r.origin] : ''}{r.r ? ' · ' + r.r : ''}</div>
+          </div>
+        </li>)}
+      </ul>
+      {!rows.length && <p className="text-sm text-muted">Nada aqui ainda.</p>}
     </div>
   )
 }
