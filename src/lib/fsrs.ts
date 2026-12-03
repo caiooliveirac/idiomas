@@ -1,6 +1,7 @@
 // FSRS-6 (Free Spaced Repetition Scheduler), porte fiel do modelo FSRS-6 do ts-fsrs (open-spaced-repetition).
 // Paridade conferida em src/lib/schedule/fsrs.test.ts contra a fixture gerada pelo ts-fsrs (scripts/fsrs/fixture.mjs).
 // Spec: docs/specs/W02-fsrs-agenda.md. A agenda (prova, plantão, carga) fica em src/lib/schedule/agenda.ts e entra pelo hook `plan`.
+import type { MineCtx } from './mining/types'
 export const MIN = 6e4, DAY = 864e5
 
 /** Pesos padrão do FSRS-6 (ts-fsrs / fsrs-rs). */
@@ -20,6 +21,8 @@ export type CardState = 'new' | 'learning' | 'review' | 'relearning'
 export interface Card {
   id: string; word: string; lemma: string; front: string; de?: string; pt?: string; why?: string; translit?: string
   domain?: string; source?: string; created: number
+  /** W04: contexto da frase minerada de mídia real (fonte, tempo, vizinhas, tradução, clipe) */
+  ctx?: MineCtx
   state?: CardState; due?: number; S?: number; D?: number; reps?: number; lapses?: number; last?: number
   /** Versão do modelo que produziu S/D (ausente = 5, cards anteriores ao W02). */
   v?: 5 | 6

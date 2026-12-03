@@ -316,6 +316,44 @@ O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada
 | llm-tutor | W12 | Pesquisa |
 | GMENEcho, OpenLabyrinth, Onco-Shikshak, Amboss, qbanks | — | Residência (docs/residencia-ideias.md) |
 
+
+### W08 · bases extras do adendo Meta (2026-12-03)
+
+| Base | URL | Workstream | Uso | Achado |
+|---|---|---|---|---|
+| Boot.dev "The Game" | https://blog.boot.dev/wiki/the-game | W08 | Inspiração (proprietário) | Ver a solução zera o XP da lição, pedir ajuda corta 50 %; sequência de 7 dias com Frozen Flames. Rejeitados: leaderboard e baús |
+| Word Atlas | https://github.com/designfuchen/word-atlas | W08 | Inspiração UX | Mapa de vocabulário por tópico (WebGL2) + ts-fsrs; W08 faz galáxia em SVG acesa só por evidência |
+| Mogavi et al., "When Gamification Spoils Your Learning" (L@S 2022) | https://doi.org/10.1145/3491140.3528274 | W08 | Pesquisa (contraexemplo Duolingo) | Farm de XP, trapaça em ligas e sequência, abandono após perder sequência; vira casos de teste do W08 |
+## W01 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | Onde olhei | Workstream | Uso |
+|---|---|---|---|---|
+| fsrs-optimizer (schema de review logs) | https://github.com/open-spaced-repetition/fsrs-optimizer | README "Review Logs Schema"; `fsrs_optimizer.py` (`anki_extract`, `create_time_series`: ordena por card e tempo, `delta_t = -1` na 1ª linha, descarta histórico que não começa em New, `float_delta_t`) | W01, W02 | **Reuso direto do formato**: export `card_id,review_time,review_rating,review_state,review_duration`. Validado: CSV gerado pelo `events.ts` treinou 21 pesos no `Optimizer` (log loss 0,261 → 0,241) |
+| ts-fsrs `ReviewLog` | https://github.com/open-spaced-repetition/ts-fsrs | `packages/fsrs/src/legacy/models.ts` (rating, state, due, stability, difficulty, scheduled_days, learning_steps, review; `elapsed_days` saiu e vem de `card.last_review`); há agendador FSRS-7 em `scheduler/default-scheduler.fsrs7.spec.ts` | W01, W02 | **Adaptação**: `rv` guarda estado antes, S/D antes e depois, `scheduled`, e `last` exato em ms |
+| fsrs-rs `FSRSItem`/`FSRSReview` | https://github.com/open-spaced-repetition/fsrs-rs | `src/dataset.rs` (rating 1–4 + `delta_t` fracionário; o primeiro deve ser 0) | W01, W02 | **Inspiração**: `elapsed` fracionário permite montar `FSRSItem` sem perder revisões no mesmo dia |
+| py-fsrs `ReviewLog` | https://github.com/open-spaced-repetition/py-fsrs | `fsrs/review_log.py` (card_id, rating, review_datetime, review_duration) | W01, W02 | **Referência**: o mínimo que todo otimizador aceita; o nosso é superconjunto |
+| Anki revlog | https://github.com/ankitects/anki | `rslib/src/revlog/mod.rs` (id = ms, cid, ease 0–4, ivl, lastIvl, factor, time ms, type 0 learn/1 review/2 relearn/3 filtered/4 manual/5 rescheduled) | W01 | **Inspiração**: id por tempo, duração em ms, tipos de revisão; `ease 0`/manual equivaleria a um reset de card (o app não tem) |
+| anki-revlogs-10k / srs-benchmark | https://github.com/open-spaced-repetition/srs-benchmark | README (727 M revisões; filtra revisões manuais e de deck filtrado; revisões no mesmo dia só refinam) | W01, W02 | **Pesquisa**: confirma que guardar same-day com tempo exato vale a pena |
+| xAPI (Experience API) | https://github.com/adlnet/xAPI-Spec | statement `actor/verb/object/result{success,score,duration}/context/timestamp`, `id` UUID do cliente para idempotência | W01, W12 | **Inspiração arquitetural**: `kind`≈verb, `item`≈object, `result/grade/ms`≈result; id gerado no cliente |
+| IMS Caliper Analytics | https://www.imsglobal.org/activity/caliper | perfis de evento (Assessment, Media, Reading) | W01 | **Inspiração**: um tipo por atividade em vez de evento genérico |
+| Padrão outbox / event sourcing leve | https://martinfowler.com/eaaDev/EventSourcing.html | fila local, só remove após gravar; consumidor idempotente | W01 | **Adaptação**: fila no localStorage + união por id no documento |
+| Limites do `db` do Artifact | (tipos do runtime, contrato 0.2.100) | 25.000 documentos por artifact, 256 KiB por documento, last-writer-wins, `quota_exceeded` | W01, todos | **Restrição**: motivou lotes por mês + aparelho + parte |
+
+## W04 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | URL | O que o código mostra | Uso |
+|---|---|---|---|
+| asbplayer (obrigatória) | https://github.com/asbplayer/asbplayer | `common/src/model.ts` `CardModel`: `subtitle`, `surroundingSubtitles`, `subtitleFileName`, `url`, `audio`, `image`, `mediaTimestamp`; `common/util/util.ts` `surroundingSubtitles(subs, i, countRadius, timeRadius)` (padrão 2 falas / 10 s); `common/audio-clip/audio-clip.ts` `FileAudioClipper.clip()`: `<audio>` escondido + `createMediaElementSource` → `MediaStreamDestination` + `MediaRecorder` Opus, folga 0 ms / 500 ms | Adaptação: `MineCtx` (frase, vizinhas, tempo, fonte, link), `around()` com raio 1 fala/10 s, `recordClip()` com o mesmo caminho silencioso. Não copiado: captura de quadro (fica para a fatia 2) |
+| GameSentenceMiner (obrigatória) | https://github.com/bpwhelan/GameSentenceMiner | `vad.py` corta o áudio do replay com Silero/FireRed e pré-rolagem limpa; `session_review.py` fila durável para revisar os cards ao fim da sessão (`prepare_dialogue_change` escolhe várias linhas); `gametext.py` linha anterior como contexto; OCR/texthooker para jogos | Pesquisa: OCR e OBS ficam fora (D-01). VAD rejeitado (modelo ONNX no bundle); folga fixa basta com legenda temporizada. A revisão ao concluir já existe no Estúdio (marcadas viram cards) |
+| topic:sentence-mining (obrigatória) | https://github.com/topics/sentence-mining | Mais estrelas: earthworm (frases por digitação), GameSentenceMiner, vocabsieve, Chimahon (EPUB + mangá), SubMiner (mpv + Yomitan), anki_miner | Prospecção: daqui saíram vocabsieve e anki_miner |
+| topic:immersion-learning (obrigatória) | https://github.com/topics/immersion-learning | anki_miner, lingua-miner (Migaku local), JitenMPV (destaca palavras conhecidas), surasura (frequência da própria biblioteca), Mizune | Prospecção: daqui saiu surasura |
+| Doc de pesquisa do PR #10 (obrigatória) | https://claude.ai/artifact/PG1egWaLzCc39nyJ2XwF1z | Shortlist de repositórios e o desenho do Estúdio (subs2srs, Language Reactor, 1T) | Ponto de partida: o Estúdio já tinha 1T e mapa de palavras; W04 completa seleção, contexto e áudio |
+| AnkiMorphs (extra) | https://github.com/mortii/anki-morphs | `recalc/card_score.py`: penalidade por morfema desconhecido domina (`MORPH_UNKNOWN_PENALTY`), depois prioridade (arquivo de frequência), alvo de comprimento 4–6 morfemas e de 1–2 em aprendizado com coeficientes; cards sem novidade vão para o fim | Adaptação: `selectSentences` (i+1 domina, valor do alvo, comprimento 5–14 palavras, reforço de até 2 em aprendizado) |
+| mpvacious (extra) | https://github.com/Ajatt-Tools/mpvacious | `config/default_config.conf`: `audio_format=opus`, `audio_bitrate=24k`, `audio_padding`, `miscinfo_format=%n EP%d (%t)`, campo de legenda secundária | Adaptação: Opus 24 kbps no clipe; `ctxLine()` "Título · mm:ss"; `tr` no lugar da legenda secundária |
+| anki_miner (extra) | https://github.com/0xzerolight/anki_miner | `services/corpus_aggregator.py` `rank_select` modo `COVERAGE_PCT` (menor prefixo do ranking que atinge a cobertura); `services/readability.py` (cobertura por arquivo); `services/reading/epub_source.py` (container.xml → OPF → spine, DRM recusado, ruby removido) | Adaptação: `preteach()` guloso até 98%; `parseEpub()` no mesmo fluxo, sem dependência |
+| surasura (extra) | https://github.com/SonicSandbox/surasura | README: "a única lista de frequência que importa é a feita das suas séries e livros"; % conhecido e palavras novas por episódio/capítulo; EPUB por capítulo | Inspiração: frequência dentro da mídia pesa no valor; capítulos do EPUB com cobertura antes de abrir |
+| vocabsieve (extra) | https://github.com/FreeLanguageTools/vocabsieve | Minerador simples: frase + palavra + definição + lema, com rastreio de palavras conhecidas | Referência de UX: um toque por frase; confirmou o desenho atual do botão "Minerar frase" |
+
 ## W02 · bases estudadas no código e referências extras (2026-12-03)
 
 | Base | URL | Workstream | Uso | O que se aproveitou |

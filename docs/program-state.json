@@ -12,11 +12,13 @@
       "title": "Eventos, log de revisões e harness de testes",
       "wave": 0,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W01.md (criar)",
-      "branch": null,
-      "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "state": "em andamento",
+      "spec": "docs/specs/W01-eventos.md",
+      "branch": "claude/project-thread-vjz48x",
+      "prs": [
+        12
+      ],
+      "next": "mergear fatia 2 (events.ts + instrumentação), publicar e verificar um evento real no db"
     },
     {
       "id": "W02",
@@ -47,11 +49,11 @@
       "title": "Mineração 2.0 em mídia real",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W04.md (criar)",
-      "branch": null,
+      "state": "fatia 1 implementada",
+      "spec": "docs/specs/W04-mineracao.md",
+      "branch": "claude/project-thread-xtw76w",
       "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "next": "mergear fatia 1, publicar, ciclo 2 e fatia 2 (PDF, evento mine)"
     },
     {
       "id": "W05",
@@ -93,10 +95,12 @@
       "depends": [
         "W01"
       ],
-      "state": "spec pronta; código espera W01",
+      "state": "spec pronta (com adendo Meta); código espera W01",
       "spec": "docs/specs/W08-gamificacao.md",
       "branch": "claude/project-thread-v08deq",
-      "prs": [],
+      "prs": [
+        14
+      ],
       "next": "quando events.ts estiver em main: src/lib/game/economy.ts + testes"
     },
     {

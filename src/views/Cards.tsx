@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, queueFor, day, saveDay, saveCard, delCard, addCards, bump, go } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
@@ -8,6 +8,8 @@ import { THEMES, cardsPrompt } from '../lib/prompts'
 import { boldMarks, norm } from '../lib/text'
 import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Panel } from '../ui'
+import { logEvent, reviewEvent } from '../lib/events'
+import { MinedCtx } from './MinedCtx'
 
 /** Replaneja a agenda (plantões, prova) uma vez por sessão ao abrir os cards. */
 let replanned = false
@@ -28,10 +30,15 @@ export default function Cards() {
   const queue = queueFor(code), c = queue[0], now = Date.now()
   const mature = d.cards.filter(x => (x.S || 0) >= 21).length, fresh = d.cards.filter(isNew).length
 
+  // W01: tempo desde que o card apareceu até a nota (review_duration do FSRS), limitado a 20 min
+  const shown = useRef({ id: '', t: 0 })
+  if (c && shown.current.id !== c.id) shown.current = { id: c.id, t: Date.now() }
   function rate(g: Grade) {
     if (!c) return
     const dd = day(code); if (isNew(c)) dd.newCards++; dd.reviews++; if (g === 1) dd.again++; saveDay(code)
-    Object.assign(c, schedule(c, g, Date.now(), schedOpts(code))); saveCard(c, code); setFlip(false); bump()
+    const t = Date.now(), o = schedOpts(code), before = { ...c }, after = schedule(c, g, t, o)
+    logEvent(reviewEvent(before, after, g, t, o.ret ?? d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), meta: { flipped: flip, model: 6 } }), code)
+    Object.assign(c, after); saveCard(c, code); setFlip(false); shown.current = { id: '', t: 0 }; bump()
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -77,6 +84,7 @@ export default function Cards() {
                   {c.de && <p className="my-1">{c.de}</p>}
                   <p className="text-muted">PT: {c.pt}</p>
                   {c.why && <p className="text-sm text-muted mt-1">{c.why}</p>}
+                  {c.ctx && <MinedCtx c={c} code={code} />}
                 </div>
               ) : <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
               <div className="flex justify-between mt-auto">
