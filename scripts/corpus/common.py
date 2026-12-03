@@ -93,16 +93,18 @@ class Pack:
         return li if li is not None else self.lidx.get(k)
 
     def words(self, text: str) -> list[str]:
-        """Palavras da frase. ko/th/vi pelo analisador (seg.py), zh/ja por maior casamento com as formas do
-        pacote, o resto por espaço. Sem o analisador instalado, cai no espaço."""
+        """Palavras da frase. ko/th/vi pelo analisador (seg.py), zh/ja (e th sem analisador) por maior casamento
+        com as formas do pacote, o resto por espaço."""
         if self.lang in ('ko', 'th', 'vi'):
             if not hasattr(self, '_an'):
                 from seg import analyzer_for
                 self._an = analyzer_for(self.lang)
-            if self._an:
-                toks = self._an(text) or []
+            toks = self._an(text) if self._an else None
+            if toks is not None:
                 return [t.lemma for t in toks if t.content]
-        if self.lang in ('zh', 'ja'):
+            # o analisador recusa frase com nome próprio (None): a análise cai no caminho sem analisador,
+            # nunca numa lista vazia que faria a frase parecer ter 0 palavras
+        if self.lang in ('zh', 'ja', 'th'):
             from extras import segment
             forms = self.form_lemma
             out = []

@@ -4,8 +4,8 @@ Fonte: Thorsten-Voice/TV-44kHz-Full no Hugging Face (parquet, sem aceite de term
 TV-2022.10-Neutral (12.451), TV-2021.02-Neutral (22.671), TV-2021.06-Emotional (2.020), TV-2023.09-Hessisch (2.106).
 Por padrão só os neutros: o emocional exagera e o hessisch é dialeto.
 
-O texto vem todo em minúsculas. Restauramos a maiúscula do começo e dos substantivos pelo POS do pacote do W10
-(N/P) e marcamos a frase como 'derived': o texto original está no Hugging Face pelo source_item (subconjunto/id). CC0 deixa derivar,
+O texto vem todo em minúsculas. Restauramos a caixa por contagem nas frases alemãs do Tatoeba (CaseModel,
+com a palavra anterior como contexto) e marcamos a frase como 'derived': o texto original está no Hugging Face pelo source_item (subconjunto/id). CC0 deixa derivar,
 então o wav vira mp3 64 kbps (mesmo caminho do FLEURS).
 
   python3 scripts/corpus/thorsten.py --out /dados/idiomas/corpus-lotes/thorsten-de [--subsets TV-2022.10-Neutral,TV-2021.02-Neutral]
@@ -35,20 +35,72 @@ def shards(subset: str) -> list[str]:
     return sorted(x['path'] for x in tree if x['path'].endswith('.parquet'))
 
 
-def truecase(text: str, pack: Pack) -> str:
-    """Maiúscula no começo da frase e nos substantivos e nomes próprios que o pacote conhece."""
-    def up(m: re.Match) -> str:
+class CaseModel:
+    """Truecaser por contagem num corpus alemão com caixa correta (as frases do Tatoeba). Para cada palavra fora do
+    começo da frase conta minúscula x maiúscula, sozinha e depois da palavra anterior. 'liebe' depois de 'ich' fica
+    minúscula; 'Liebe' depois de 'die' sobe. Sem evidência clara, fica minúscula (errar para baixo é menos grave)."""
+
+    def __init__(self):
+        self.uni: dict[str, list[int]] = {}
+        self.bi: dict[tuple[str, str], list[int]] = {}
+
+    def train(self, sentences) -> 'CaseModel':
+        for text in sentences:
+            prev = None
+            for m in re.finditer(r"[.!?]|[\w'’-]+", text):
+                w = m.group(0)
+                if w in '.!?':
+                    prev = None
+                    continue
+                if prev is not None and w[:1].isalpha() and not (len(w) > 1 and w.isupper()):
+                    k = w.lower()
+                    cap = 1 if w[:1].isupper() else 0
+                    self.uni.setdefault(k, [0, 0])[cap] += 1
+                    self.bi.setdefault((prev, k), [0, 0])[cap] += 1
+                prev = w.lower()
+        return self
+
+    def upper(self, prev: str | None, w: str) -> bool | None:
+        """True/False quando o corpus decide; None quando não conhece a palavra."""
+        b = self.bi.get((prev, w)) if prev else None
+        if b and max(b) >= 0.8 * sum(b):
+            return b[1] > b[0]
+        u = self.uni.get(w)
+        if u and sum(u) >= 3:
+            return u[1] >= 0.8 * sum(u)
+        return None
+
+
+def truecase(text: str, pack: Pack, model: CaseModel) -> str:
+    """Maiúscula no começo da frase e onde o corpus de caixa correta manda. Composto que o corpus não viu sobe só
+    se as duas partes existem no pacote e a cabeça é substantivo sem ambiguidade no corpus."""
+    out, prev, last = [], None, 0
+    for m in re.finditer(r"[.!?]|[\w'’-]+", text.strip()):
         w = m.group(0)
-        li = pack.lemma_of(w)
-        if li is None:  # composto desconhecido: as duas partes no pacote (com ou sem -s- de ligação), a cabeça decide
-            li = next((x for i in range(3, len(w) - 3) if (x := pack.lemma_of(w[i:])) is not None
-                       and (pack.lemma_of(w[:i]) is not None or (w[i - 1] == 's' and pack.lemma_of(w[:i - 1]) is not None))), None)
-        if li is not None and li < len(pack.pos) and pack.pos[li] in 'NP':
-            return w[:1].upper() + w[1:]
-        return w
-    t = _TOK.sub(up, text.strip())
-    # começo da frase e depois de . ! ?
-    return re.sub(r'(^|[.!?]\s+)(\w)', lambda m: m.group(1) + m.group(2).upper(), t)
+        out.append(text.strip()[last:m.start()])
+        last = m.end()
+        if w in '.!?':
+            out.append(w)
+            prev = None
+            continue
+        up = model.upper(prev, w) if prev is not None else True
+        if up is None:
+            up = False
+            for i in range(3, len(w) - 3):
+                head, mod = w[i:], w[:i]
+                if pack.lemma_of(head) is not None and (pack.lemma_of(mod) is not None or (mod.endswith('s') and pack.lemma_of(mod[:-1]) is not None)):
+                    up = bool(model.upper(None, head))
+                    break
+        out.append(w[:1].upper() + w[1:] if up else w)
+        prev = w.lower()
+    out.append(text.strip()[last:])
+    return ''.join(out)
+
+
+def case_model(sp: str) -> CaseModel:
+    from extras import iter_tatoeba
+    from tatoeba import lines
+    return CaseModel().train(t for _, t, _ in iter_tatoeba(lines(sp)))
 
 
 def rows(path: str):
@@ -71,6 +123,11 @@ def main():
     lang = 'de'
     src = sources()['thorsten']
     pack = Pack(lang)
+    # caixa correta aprendida das frases alemãs do Tatoeba (o mesmo arquivo que o tatoeba.py usa)
+    sp = fetch('https://downloads.tatoeba.org/exports/per_language/deu/deu_sentences_detailed.tsv.bz2',
+               os.path.join(CACHE, 'tatoeba', 'deu_sentences_detailed.tsv.bz2'))
+    model = case_model(sp)
+    print(f'modelo de caixa: {len(model.uni)} palavras', file=sys.stderr)
     b = Bundle(a.out, 'thorsten', lang, '2024-TV-44kHz-Full', {'subsets': a.subsets, 'limit': a.limit, 'max_words': a.max_words})
     tmp = tempfile.mkdtemp(prefix='thorsten-')
     seen: set[str] = set()
@@ -82,7 +139,7 @@ def main():
             print(f'{sp}: lendo', file=sys.stderr, flush=True)
             for r in rows(local):
                 raw = (r.get('text') or '').strip()
-                text = truecase(raw, pack)
+                text = truecase(raw, pack, model)
                 an = pack.analyze(text)
                 if not raw or an['n_words'] > a.max_words:
                     skipped['longa'] += 1
