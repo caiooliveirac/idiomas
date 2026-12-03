@@ -34,6 +34,16 @@ export function sceneSvg(s: Scene): string {
 export const svgDataUrl = (svg: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
 export const mnemoSvg = (m: Mnemo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${m.w} ${m.h}">${shapesSvg(m.shapes)}</svg>`
 
+/**
+ * Figura de um objeto sozinho, recortada da cena (sem fundo): é o referente da palavra, não decoração (D-35).
+ * Caixa quadrada com folga, para que objetos finos (pessoa, semáforo) não fiquem esticados no cartão.
+ */
+export function objectSvg(s: Scene, k: string, pad = 10): string {
+  const o = s.objects.find(x => x.k === k); if (!o) return ''
+  const b = shapesBox(o.shapes), side = Math.max(b.w, b.h) + 2 * pad
+  const x = b.x + b.w / 2 - side / 2, y = b.y + b.h / 2 - side / 2
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(x)} ${n(y)} ${n(side)} ${n(side)}">${shapesSvg(o.shapes)}</svg>`
+}
 export const objBox = (s: Scene, k: string) => { const o = s.objects.find(x => x.k === k); return o ? shapesBox(o.shapes) : null }
 
 // ---------- validação ----------
@@ -118,7 +128,7 @@ export function sanitizePack(raw: any, s: Scene, lang: string, date: string): { 
   const items: LangPack['items'] = {}
   s.objects.forEach(o => {
     const it = raw?.items?.[o.k]
-    if (it) items[o.k] = { w: String(it.w || it.lemma || '').slice(0, 60), lemma: String(it.lemma || it.w || '').slice(0, 60), ...(it.translit ? { translit: String(it.translit).slice(0, 80) } : {}) }
+    if (it) items[o.k] = { w: String(it.w || it.lemma || '').slice(0, 60), lemma: String(it.lemma || it.w || '').slice(0, 60), ...(it.translit ? { translit: String(it.translit).slice(0, 80) } : {}), ...(Array.isArray(it.forms) && it.forms.length ? { forms: it.forms.slice(0, 4).map((f: any) => String(f).slice(0, 40)).filter(Boolean) } : {}) }
   })
   const rel = (Array.isArray(raw?.rel) ? raw.rel : []).map((t: any) => String(t || '').slice(0, 160)).slice(0, s.relations.length)
   const act = s.actions.map((a, i) => ({ t: String(raw?.act?.[i]?.t ?? raw?.act?.[i] ?? '').slice(0, 160), a: a.who }))

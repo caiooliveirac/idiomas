@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SCENES } from '../../data/scenes'
 import { builtinPack } from '../../data/scenes/packs'
-import { checkName, instructionRounds, listenRounds, normAnswer, recallScore, whereRounds } from './activities'
+import { checkName, instructionRounds, listenRounds, normAnswer, pairStages, pairTry, recallScore, stripArticle, uniqueByWord, whereRounds } from './activities'
 
 const kitchen = SCENES[0]
 const de = builtinPack('de', 'cozinha')!, ja = builtinPack('ja', 'cozinha')!, ar = builtinPack('ar', 'cozinha')!
@@ -65,5 +65,58 @@ describe('rodadas', () => {
         expect(new Set(r.options).size).toBe(r.options.length)
       }
     }
+  })
+})
+
+describe('fatia 3', () => {
+  it('artigo fr/it: "les" e "i" não comem a palavra; elisão cola', () => {
+    expect(stripArticle('les tomates', 'fr')).toBe('tomates')
+    expect(stripArticle('lampe', 'fr')).toBe('lampe')
+    expect(stripArticle("l'horloge", 'fr')).toBe('horloge')
+    expect(stripArticle('insalata', 'it')).toBe('insalata')
+    expect(stripArticle('i pomodori', 'it')).toBe('pomodori')
+    expect(stripArticle("un'impiegata", 'it')).toBe('impiegata')
+    expect(stripArticle('gli occhi', 'it')).toBe('occhi')
+  })
+  it('Lembrar aceita plural irregular e nome curto (forms)', () => {
+    const s = SCENES.find(x => x.id === 'cozinha')!
+    const r = recallScore('Zwei Äpfel und drei Stühle', s, builtinPack('de', 'cozinha')!)
+    expect(r.hit).toEqual(expect.arrayContaining(['apple', 'chair']))
+    const a = SCENES.find(x => x.id === 'aeroporto')!
+    expect(recallScore('Der Pass liegt auf dem Schalter.', a, builtinPack('de', 'aeroporto')!).hit).toEqual(expect.arrayContaining(['passport', 'counter']))
+    expect(recallScore('Two men and women', SCENES.find(x => x.id === 'rua')!, builtinPack('en', 'rua')!).hit).toContain('man')
+    expect(recallScore('Les tomates et le pain', SCENES.find(x => x.id === 'feira')!, builtinPack('fr', 'feira')!).hit).toEqual(expect.arrayContaining(['tomatoes', 'bread']))
+  })
+  it('Nomear em es/fr/it: com ou sem artigo; artigo trocado vira "artigo"', () => {
+    const it = builtinPack('fr', 'restaurante')!.items.bill
+    expect(checkName("l'addition", it, 'fr')).toBe('certo')
+    expect(checkName('addition', it, 'fr')).toBe('certo')
+    expect(checkName('la carte', builtinPack('fr', 'restaurante')!.items.menu, 'fr')).toBe('certo')
+    expect(checkName('le carte', builtinPack('fr', 'restaurante')!.items.menu, 'fr')).toBe('artigo')
+    expect(checkName('el mesa', builtinPack('es', 'cozinha')!.items.table, 'es')).toBe('artigo')
+  })
+  it('Pares: etapas de até 6, sobreposição de 1–2 e fim exato (LangTrainer)', () => {
+    const xs = Array.from({ length: 20 }, (_, i) => i)
+    for (const seed of [1, 2, 3, 99]) {
+      const st = pairStages(xs, seed)
+      expect(st.every(s => s.length === 6)).toBe(true)
+      expect(new Set(st.flat()).size).toBe(20)
+      for (let i = 1; i < st.length; i++) {
+        const overlap = st[i].filter(x => st[i - 1].includes(x)).length
+        expect(overlap).toBeGreaterThanOrEqual(1)
+        if (i < st.length - 1) expect(overlap).toBeLessThanOrEqual(2)
+      }
+    }
+    expect(pairStages([1, 2, 3], 5)).toHaveLength(1)
+    expect(pairStages([], 5)).toEqual([])
+    expect(pairStages(xs, 7)).toEqual(pairStages(xs, 7))
+  })
+  it('Pares: erro conta, 2º erro mostra a resposta; acerto trava o par', () => {
+    let s = { done: {}, miss: {} } as Parameters<typeof pairTry>[0]
+    let r = pairTry(s, 'a', 'b'); expect(r.v).toBe('wrong'); s = r.st
+    r = pairTry(s, 'a', 'c'); expect(r.v).toBe('shown'); expect(r.st.done.a).toBe('shown'); s = r.st
+    r = pairTry(s, 'b', 'b'); expect(r.v).toBe('ok'); s = r.st
+    expect(pairTry(s, 'c', 'b').v).toBe('wrong') // figura já casada não aceita outra palavra
+    expect(uniqueByWord([{ w: 'das Fenster' }, { w: 'das fenster' }, { w: 'der Tisch' }])).toHaveLength(2)
   })
 })

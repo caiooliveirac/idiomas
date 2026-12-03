@@ -1,20 +1,12 @@
-// Pacotes de idioma embutidos para as 5 cenas em alemão, japonês e árabe (três escritas diferentes, D-07 §6).
-// Os outros idiomas geram o pacote com o Claude e guardam em l-<lang>/scenes/<cena>.
+// Pacotes de idioma embutidos. Cenas da casa, estação, rua e feira (fatia 1) e de viagem (fatia 3: aeroporto, hotel,
+// restaurante) em alemão, japonês e árabe (três escritas diferentes, D-07 §6); inglês, espanhol, francês e italiano
+// vêm de packs-latin.ts. Os outros idiomas geram o pacote com o Claude e guardam em l-<lang>/scenes/<cena>.
 // rel[i] descreve scene.relations[i]; act[i] descreve scene.actions[i]; ins são instruções do tipo "toque em…".
 import type { LangPack } from '../../lib/visual/types'
+import { P } from './pack-util'
+import { LATIN_PACKS } from './packs-latin'
 
-const prov = { by: 'claude-autor' as const, date: '2026-12-03' }
-type It = [w: string, translit?: string, reading?: string]
-/** lemma: alemão sem artigo; outros idiomas = a própria palavra. */
-function P(lang: string, scene: string, items: Record<string, It>, rel: string[], ins: [string, string][], act: [string, string][]): LangPack {
-  const it: LangPack['items'] = {}
-  for (const [k, [w, translit, reading]] of Object.entries(items)) {
-    it[k] = { w, lemma: lang === 'de' ? w.replace(/^(der|die|das)\s+/i, '') : w, ...(translit ? { translit } : {}), ...(reading ? { reading } : {}) }
-  }
-  return { lang, scene, v: 1, items: it, rel, ins: ins.map(([t, a]) => ({ t, a })), act: act.map(([t, a]) => ({ t, a })), prov }
-}
-
-export const PACKS: LangPack[] = [
+const DJA: LangPack[] = [
   // ---------------- Deutsch ----------------
   P('de', 'cozinha',
     { window: ['das Fenster'], fridge: ['der Kühlschrank'], chair: ['der Stuhl'], table: ['der Tisch'], lamp: ['die Lampe'], plate: ['der Teller'], cup: ['die Tasse'], apple: ['der Apfel'], cat: ['die Katze'] },
@@ -95,6 +87,55 @@ export const PACKS: LangPack[] = [
     ['المظلة فوق البسطة.', 'الطماطم على البسطة.', 'الموز بجانب الطماطم.', 'الخبز على البسطة.', 'الميزان على يمين الخبز.', 'السلة على يسار البسطة.', 'بطاقة السعر فوق الموز.'],
     [['اضغط على الشيء الذي نزن به الفاكهة.', 'scale'], ['اضغط على الخضار الحمراء.', 'tomatoes']],
     [['البائعة تبيع الفاكهة والخبز.', 'seller']]),
+  // ---------------- fatia 3: viagem (de, ja, ar) ----------------
+  P('de', 'aeroporto',
+    { window: ['das Fenster'], airplane: ['das Flugzeug'], sign: ['das Schild'], clerk: ['die Mitarbeiterin'], counter: ['der Check-in-Schalter'], passport: ['der Reisepass'], passenger: ['der Passagier'], suitcase: ['der Koffer'] },
+    ['Durch das Fenster sieht man das Flugzeug.', 'Das Schild hängt über dem Check-in-Schalter.', 'Der Reisepass liegt auf dem Schalter.', 'Der Koffer steht neben dem Passagier.', 'Der Passagier steht links vom Schalter.', 'Das Fenster ist links vom Schild.'],
+    [['Tipp auf das Dokument, das man an der Grenze zeigt.', 'passport'], ['Tipp auf das, was fliegt.', 'airplane'], ['Tipp auf die Person, die am Schalter arbeitet.', 'clerk']],
+    [['Die Mitarbeiterin kontrolliert den Reisepass.', 'clerk'], ['Der Passagier wartet in der Schlange.', 'passenger']]),
+  P('de', 'hotel',
+    { wardrobe: ['der Kleiderschrank'], picture: ['das Bild'], bed: ['das Bett'], pillow: ['das Kopfkissen'], towel: ['das Handtuch'], nightstand: ['der Nachttisch'], lamp: ['die Lampe'], key: ['der Schlüssel'] },
+    ['Das Kopfkissen liegt auf dem Bett.', 'Das Handtuch liegt auf dem Bett.', 'Die Lampe steht auf dem Nachttisch.', 'Der Schlüssel liegt neben der Lampe.', 'Der Nachttisch steht rechts vom Bett.', 'Das Bild hängt über dem Bett.', 'Der Kleiderschrank steht links vom Bett.'],
+    [['Tipp auf das, womit man die Tür öffnet.', 'key'], ['Tipp auf das, wo man die Kleidung aufhängt.', 'wardrobe'], ['Tipp auf das, womit man sich abtrocknet.', 'towel']],
+    []),
+  P('de', 'restaurante',
+    { chair: ['der Stuhl'], customer: ['der Gast'], table: ['der Tisch'], menu: ['die Speisekarte'], glass: ['das Glas'], bottle: ['die Flasche'], bill: ['die Rechnung'], waiter: ['der Kellner'] },
+    ['Die Speisekarte liegt auf dem Tisch.', 'Das Glas steht auf dem Tisch.', 'Die Flasche steht neben dem Glas.', 'Die Rechnung liegt auf dem Tisch.', 'Der Stuhl steht links vom Tisch.', 'Der Kellner steht rechts vom Tisch.'],
+    [['Tipp auf das, was man am Ende bezahlt.', 'bill'], ['Tipp auf die Person, die das Essen bringt.', 'waiter'], ['Tipp auf das, woraus man trinkt.', 'glass']],
+    [['Der Gast liest die Speisekarte.', 'customer']]),
+  P('ja', 'aeroporto',
+    { window: ['窓', 'mado', 'まど'], airplane: ['飛行機', 'hikōki', 'ひこうき'], sign: ['看板', 'kanban', 'かんばん'], clerk: ['係員', 'kakariin', 'かかりいん'], counter: ['チェックインカウンター', 'chekkuin kauntā'], passport: ['パスポート', 'pasupōto'], passenger: ['乗客', 'jōkyaku', 'じょうきゃく'], suitcase: ['スーツケース', 'sūtsukēsu'] },
+    ['飛行機が窓から見えます。', '看板はチェックインカウンターの上にかかっています。', 'パスポートはカウンターの上にあります。', 'スーツケースは乗客の隣にあります。', '乗客はカウンターの左にいます。', '窓は看板の左にあります。'],
+    [['国境で見せる書類をタップしてください。', 'passport'], ['空を飛ぶものをタップしてください。', 'airplane'], ['カウンターで働いている人をタップしてください。', 'clerk']],
+    [['係員がパスポートを確認しています。', 'clerk'], ['乗客は列に並んで待っています。', 'passenger']]),
+  P('ja', 'hotel',
+    { wardrobe: ['クローゼット', 'kurōzetto'], picture: ['絵', 'e', 'え'], bed: ['ベッド', 'beddo'], pillow: ['枕', 'makura', 'まくら'], towel: ['タオル', 'taoru'], nightstand: ['ナイトテーブル', 'naito tēburu'], lamp: ['電気スタンド', 'denki sutando', 'でんきスタンド'], key: ['鍵', 'kagi', 'かぎ'] },
+    ['枕はベッドの上にあります。', 'タオルはベッドの上にあります。', '電気スタンドはナイトテーブルの上にあります。', '鍵は電気スタンドの隣にあります。', 'ナイトテーブルはベッドの右にあります。', '絵はベッドの上の壁にかかっています。', 'クローゼットはベッドの左にあります。'],
+    [['ドアを開けるものをタップしてください。', 'key'], ['服をかけるところをタップしてください。', 'wardrobe'], ['体をふくものをタップしてください。', 'towel']],
+    []),
+  P('ja', 'restaurante',
+    { chair: ['いす', 'isu'], customer: ['お客さん', 'okyakusan', 'おきゃくさん'], table: ['テーブル', 'tēburu'], menu: ['メニュー', 'menyū'], glass: ['コップ', 'koppu'], bottle: ['瓶', 'bin', 'びん'], bill: ['伝票', 'denpyō', 'でんぴょう'], waiter: ['ウェイター', 'ueitā'] },
+    ['メニューはテーブルの上にあります。', 'コップはテーブルの上にあります。', '瓶はコップの隣にあります。', '伝票はテーブルの上にあります。', 'いすはテーブルの左にあります。', 'ウェイターはテーブルの右にいます。'],
+    [['最後に払うものをタップしてください。', 'bill'], ['料理を運ぶ人をタップしてください。', 'waiter'], ['飲むときに使うものをタップしてください。', 'glass']],
+    [['お客さんはメニューを読んでいます。', 'customer']]),
+  P('ar', 'aeroporto',
+    { window: ['نافذة', 'nāfidha'], airplane: ['طائرة', 'ṭāʾira'], sign: ['لافتة', 'lāfita'], clerk: ['موظفة', 'muwaẓẓafa'], counter: ['مكتب تسجيل الوصول', 'maktab tasjīl al-wuṣūl'], passport: ['جواز السفر', 'jawāz as-safar'], passenger: ['مسافر', 'musāfir'], suitcase: ['حقيبة سفر', 'ḥaqībat safar'] },
+    ['الطائرة تظهر من النافذة.', 'اللافتة معلّقة فوق مكتب تسجيل الوصول.', 'جواز السفر على المكتب.', 'حقيبة السفر بجانب المسافر.', 'المسافر على يسار المكتب.', 'النافذة على يسار اللافتة.'],
+    [['اضغط على الوثيقة التي نُظهرها على الحدود.', 'passport'], ['اضغط على الشيء الذي يطير.', 'airplane'], ['اضغط على الشخص الذي يعمل في المكتب.', 'clerk']],
+    [['الموظفة تفحص جواز السفر.', 'clerk'], ['المسافر ينتظر في الطابور.', 'passenger']]),
+  P('ar', 'hotel',
+    { wardrobe: ['خزانة', 'khizāna'], picture: ['لوحة', 'lawḥa'], bed: ['سرير', 'sarīr'], pillow: ['وسادة', 'wisāda'], towel: ['منشفة', 'minshafa'], nightstand: ['طاولة جانبية', 'ṭāwila jānibiyya'], lamp: ['مصباح', 'miṣbāḥ'], key: ['مفتاح', 'miftāḥ'] },
+    ['الوسادة على السرير.', 'المنشفة على السرير.', 'المصباح على الطاولة الجانبية.', 'المفتاح بجانب المصباح.', 'الطاولة الجانبية على يمين السرير.', 'اللوحة معلّقة فوق السرير.', 'الخزانة على يسار السرير.'],
+    [['اضغط على الشيء الذي يفتح الباب.', 'key'], ['اضغط على المكان الذي نعلّق فيه الملابس.', 'wardrobe'], ['اضغط على الشيء الذي نجفّف به أجسامنا.', 'towel']],
+    []),
+  P('ar', 'restaurante',
+    { chair: ['كرسي', 'kursī'], customer: ['زبون', 'zabūn'], table: ['طاولة', 'ṭāwila'], menu: ['قائمة الطعام', 'qāʾimat aṭ-ṭaʿām'], glass: ['كأس', 'kaʾs'], bottle: ['زجاجة', 'zujāja'], bill: ['فاتورة', 'fātūra'], waiter: ['نادل', 'nādil'] },
+    ['قائمة الطعام على الطاولة.', 'الكأس على الطاولة.', 'الزجاجة بجانب الكأس.', 'الفاتورة على الطاولة.', 'الكرسي على يسار الطاولة.', 'النادل على يمين الطاولة.'],
+    [['اضغط على الشيء الذي ندفعه في النهاية.', 'bill'], ['اضغط على الشخص الذي يحضر الطعام.', 'waiter'], ['اضغط على الشيء الذي نشرب منه.', 'glass']],
+    [['الزبون يقرأ قائمة الطعام.', 'customer']]),
 ]
 
+export const PACKS: LangPack[] = [...DJA, ...LATIN_PACKS]
+/** Idiomas com vocabulário embutido em todas as cenas da casa, cidade e viagem. */
+export const BUILTIN_LANGS = [...new Set(PACKS.map(p => p.lang))]
 export const builtinPack = (lang: string, scene: string) => PACKS.find(p => p.lang === lang && p.scene === scene) || null

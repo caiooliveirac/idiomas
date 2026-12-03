@@ -463,6 +463,7 @@ Estudadas no formato e no código, não só no README (D-07). Detalhe por idioma
 | TPR, Total Physical Response (Asher 1969) | Literatura | "Seguir instrução": a frase no idioma-alvo pede uma ação (tocar) e a compreensão é medida pela ação, sem tradução | Pesquisa (regra de design) |
 | Método da palavra-chave (Atkinson & Raugh 1975) | Literatura | Mnemônico visual: palavra-chave em português parecida no som + imagem que liga as duas | Pesquisa (regra de design) |
 | Neurako (produto fechado; indiehackers.com/post/turn-the-world-into-flashcards-why-we-built-neurako) | Sem código; texto dos autores | "Transformar o mundo em flashcards" a partir de fotos: no app, é a oclusão sobre fotos do próprio Caio (sem reconhecimento automático, D-01) | Inspiração (UX) |
+| LangTrainer modo Images (raydac/langtrainer, Apache-2.0) — fatia 3 | `langtrainer-app/.../modules/images/ImagesModule.java`: etapas `STAGE_SIZE = 6`; `nextStageStart` repete 1–2 itens da etapa anterior (`repeatCount = 1 + random(min(2, n))`) e prende a última etapa no fim da lista; arrastar rótulos para as figuras, conferência só quando tudo está posto (`isSolved`), botão de ajuda mostra os rótulos | Pares figura ↔ palavra com a mesma lógica de etapas (`pairStages`); toque em vez de arrasto (celular), retorno por par e resposta só no 2º erro (D-35); figura recortada da própria cena (`objectSvg`) | Adaptação |
 
 ## W05 · bases estudadas no código e referências extras (2026-12-03)
 

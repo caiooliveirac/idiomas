@@ -12,20 +12,23 @@ import { useAsk, useCaps, Panel, Mic } from '../ui'
 import RecastBox from './Recast'
 import type { LangPack, Scene } from '../lib/visual/types'
 import { REL_PT } from '../lib/visual/types'
-import { sanitizePack, sanitizeScene, sceneSvg, svgDataUrl } from '../lib/visual/scene'
-import { checkName, instructionRounds, listenRounds, nameRounds, recallScore, whereRounds, type Round, type Verdict } from '../lib/visual/activities'
+import { objectSvg, sanitizePack, sanitizeScene, sceneSvg, svgDataUrl } from '../lib/visual/scene'
+import { checkName, instructionRounds, listenRounds, nameRounds, pairStages, pairTry, recallScore, rng, shuffle, uniqueByWord, whereRounds, type PairState, type Round, type Verdict } from '../lib/visual/activities'
 import { getPalace, savePalace, delPalace } from '../lib/visual/store'
 import { buildPalace } from '../lib/visual/palace'
 import type { Palace } from '../lib/visual/types'
 import { palaceStoryPrompt } from '../lib/prompts'
-import { addSceneCards, allScenes, delGenScene, saveGenScene, findScene, genScenes, loadPack, savePack, sceneCardCount } from '../lib/visual/store'
+import { addSceneCards, allScenes, delGenScene, saveGenScene, findScene, genScenes, loadPack, packNow, savePack, sceneCardCount, sceneKnowNow } from '../lib/visual/store'
+import { knowSummary, type Know } from '../lib/visual/know'
+import { BUILTIN_LANGS } from '../data/scenes/packs'
 import { SceneView, type Tone } from '../lib/visual/Stage'
 import OcclEditor from '../lib/visual/OcclEditor'
 
-type Act = 'explorar' | 'ouvir' | 'nomear' | 'instrucao' | 'onde' | 'lembrar' | 'palacio'
+type Act = 'explorar' | 'ouvir' | 'pares' | 'nomear' | 'instrucao' | 'onde' | 'lembrar' | 'palacio'
 const ACTS: [Act, string, string][] = [
   ['explorar', 'Explorar', 'Toque nos objetos para ouvir e ler o nome.'],
   ['ouvir', 'Ouvir e tocar', 'Ouça a palavra e toque no objeto certo.'],
+  ['pares', 'Pares', 'Case cada figura com a palavra: toque numa palavra e depois na figura. Em etapas de até 6; cada etapa repete alguns pares da anterior para você lembrar de novo.'],
   ['nomear', 'Nomear', 'Diga ou escreva o nome do objeto destacado.'],
   ['instrucao', 'Seguir instrução', 'Leia ou ouça a frase e toque no que ela descreve.'],
   ['onde', 'Onde está?', 'Escolha a frase que descreve os dois objetos destacados.'],
@@ -81,7 +84,7 @@ function SceneShelf({ onPick }: { onPick: (id: string) => void }) {
   }
   const list = allScenes()
   return (<>
-    <p className="text-muted max-w-[62ch] mb-5">A mesma cena serve para todos os idiomas: muda só o vocabulário. Toque, ouça, nomeie e descreva. Os objetos que você quiser fixar viram cards no FSRS com a própria imagem.</p>
+    <p className="text-muted max-w-[62ch] mb-5">A mesma cena serve para todos os idiomas: muda só o vocabulário. Toque, ouça, case, nomeie e descreva. Os objetos que você quiser fixar viram cards no FSRS com a própria imagem. Os pontos sob cada cena acendem com evidência: card maduro ou palavra que você marcou como conhecida.</p>
     <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4">
       {list.map(s => { const n = sceneCardCount(code, s.id); return (
         <button key={s.id} onClick={() => onPick(s.id)} className="text-left rounded-[12px] border border-line bg-raise hover:border-ink transition-colors overflow-hidden">
@@ -90,6 +93,7 @@ function SceneShelf({ onPick }: { onPick: (id: string) => void }) {
             <span><b className="font-read text-[17px]">{s.pt}</b><span className="text-muted text-sm"> · {s.objects.length} objetos</span></span>
             {n > 0 ? <span className="tag" title="cards desta cena">{n} cards</span> : s.prov.by === 'claude-gerado' ? <span className="tag">nova</span> : null}
           </div>
+          <KnowDots k={sceneKnowNow(code, s)} />
         </button>) })}
     </div>
     <div className="mt-8 max-w-[720px]">
@@ -137,7 +141,7 @@ function SceneRoom({ scene, onBack }: { scene: Scene; onBack: () => void }) {
           <p className="text-sm text-muted mb-3">Esta cena ainda não tem palavras em {lang.native}. O Claude gera nomes, frases de posição e instruções no seu nível ({d.prof.level}); o app confere se cobriu todos os objetos antes de guardar.</p>
           <button className="btn y" disabled={ask.busy || !caps.ai} onClick={prepare}>{ask.busy ? 'Preparando…' : 'Preparar a cena'}</button>
           {ask.node}
-          {!caps.ai && <p className="text-sm text-muted mt-2">Disponível com a página aberta no claude.ai. Alemão, japonês e árabe já vêm prontos.</p>}
+          {!caps.ai && <p className="text-sm text-muted mt-2">Disponível com a página aberta no claude.ai. {BUILTIN_LANGS.map(c => byCode(c).pt).join(', ')} já vêm prontos nas cenas embutidas.</p>}
         </Panel>
       </div>
     ) : (<>
@@ -148,6 +152,7 @@ function SceneRoom({ scene, onBack }: { scene: Scene; onBack: () => void }) {
       <div lang={code} dir="ltr">
         {act === 'explorar' && <Explore scene={scene} pack={pack} beg={beg} />}
         {act === 'ouvir' && <TapGame key="ouvir" scene={scene} pack={pack} make={listenRounds} listenFirst />}
+        {act === 'pares' && <PairsGame key="pares" scene={scene} pack={pack} />}
         {act === 'instrucao' && <TapGame key="ins" scene={scene} pack={pack} make={instructionRounds} />}
         {act === 'nomear' && <NameGame scene={scene} pack={pack} />}
         {act === 'onde' && <WhereGame scene={scene} pack={pack} />}
@@ -174,17 +179,22 @@ function Explore({ scene, pack, beg }: { scene: Scene; pack: LangPack; beg: bool
   const [k, setK] = useState('')
   const [labels, setLabels] = useState(false)
   const [pt, setPt] = useState(beg)
+  const [know, setKnow] = useState(false)
+  const kn = useMemo(() => (know ? sceneKnowNow(code, scene) : {}), [know, code, scene])
+  const knowMarks: Record<string, Tone> = Object.fromEntries(Object.entries(kn).filter(([, v]) => v > 0).map(([a, v]) => [a, v === 2 ? 'ok' : 'a'] as [string, Tone]))
   const it = k ? pack.items[k] : null, o = scene.objects.find(x => x.k === k)
   const pick = (x: string) => { setK(x); say(pack.items[x]?.w || '', code) }
   const rels = scene.relations.map((r, i) => ({ r, t: pack.rel[i] })).filter(x => x.r.a === k || x.r.b === k)
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
-      <SceneView scene={scene} marks={k ? { [k]: 'focus' } : {}} labels={labels ? Object.fromEntries(Object.entries(pack.items).map(([a, b]) => [a, b.w])) : undefined} onTap={pick} lang={code} />
+      <SceneView scene={scene} marks={{ ...knowMarks, ...(k ? { [k]: 'focus' as Tone } : {}) }} labels={labels ? Object.fromEntries(Object.entries(pack.items).map(([a, b]) => [a, b.w])) : undefined} onTap={pick} lang={code} />
       <div>
         <div className="flex flex-wrap gap-2 mb-3">
           <button className="btn sm ghost" aria-pressed={labels} onClick={() => setLabels(x => !x)}>{labels ? 'Esconder rótulos' : 'Mostrar rótulos'}</button>
           <button className="btn sm ghost" aria-pressed={pt} onClick={() => setPt(x => !x)}>{pt ? 'Esconder tradução' : 'Mostrar tradução'}</button>
+          <button className="btn sm ghost" aria-pressed={know} onClick={() => setKnow(x => !x)}>{know ? 'Esconder o que já sei' : 'O que já sei'}</button>
         </div>
+        {know && <KnowLegend k={kn} />}
         {it && o ? (
           <motion.div key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="panel">
             <Word code={code} w={it.w} size={30} />
@@ -400,4 +410,93 @@ function PalaceRoom({ scene, pack }: { scene: Scene; pack: LangPack }) {
       <button className="btn sm ghost self-start" onClick={() => { delPalace(code, scene.id); setP(null) }}>Desmontar o palácio</button>
     </div>
   </div>)
+}
+
+// ---------- fatia 3: o que já sei ----------
+function KnowDots({ k }: { k: Record<string, Know> }) {
+  const v = Object.values(k), sum = knowSummary(k)
+  return (
+    <div className="px-3.5 pb-2.5 -mt-1 flex items-center gap-1" aria-label={`${sum.firm} firmes e ${sum.learning} aprendendo de ${sum.total}`} title={`${sum.firm} firmes · ${sum.learning} aprendendo · ${sum.total - sum.firm - sum.learning} sem evidência`}>
+      {v.map((x, i) => <span key={i} className="inline-block w-[7px] h-[7px] rounded-full" style={{ background: x === 2 ? 'var(--ok)' : x === 1 ? 'color-mix(in oklab, var(--blue) 55%, transparent)' : 'var(--line2)' }} />)}
+    </div>
+  )
+}
+function KnowLegend({ k }: { k: Record<string, Know> }) {
+  const s = knowSummary(k)
+  return <p className="text-sm text-muted mb-3"><span className="text-ok font-semibold">{s.firm} firmes</span> (card maduro ou palavra conhecida) · <span style={{ color: 'var(--blue)' }} className="font-semibold">{s.learning} aprendendo</span> · {s.total - s.firm - s.learning} sem evidência ainda.</p>
+}
+
+// ---------- fatia 3: Pares (figura ↔ palavra) ----------
+interface PairItem { id: string; scene: Scene; k: string; w: string; pack: LangPack }
+/**
+ * Pares figura ↔ palavra. [INSPIRADO EM: LangTrainer modo Images · github.com/raydac/langtrainer · Apache-2.0]
+ * Diferenças: toque em vez de arrastar (celular), retorno por par em vez de só no fim, e a resposta só aparece no 2º erro.
+ * "Misturar cenas" intercala os objetos de todas as cenas com vocabulário neste idioma (palavra repetida fica uma vez).
+ */
+function PairsGame({ scene, pack }: { scene: Scene; pack: LangPack }) {
+  const code = pack.lang, lang = byCode(code)
+  const [mix, setMix] = useState(false)
+  const [seed, setSeed] = useState(() => Date.now() % 100000)
+  const items = useMemo<PairItem[]>(() => {
+    const from = (s: Scene, p: LangPack) => s.objects.filter(o => p.items[o.k]).map(o => ({ id: s.id + ':' + o.k, scene: s, k: o.k, w: p.items[o.k].w, pack: p }))
+    if (!mix) return from(scene, pack)
+    const all = allScenes().flatMap(s => { const p = s.id === scene.id ? pack : packNow(code, s.id); return p ? from(s, p) : [] })
+    return uniqueByWord(all)
+  }, [mix, scene, pack, code])
+  const stages = useMemo(() => pairStages(items, seed), [items, seed])
+  const [si, setSi] = useState(0)
+  const [st, setSt] = useState<PairState>({ done: {}, miss: {} })
+  const [word, setWord] = useState(''), [pic, setPic] = useState('')
+  const [flash, setFlash] = useState('')
+  const [score, setScore] = useState({ ok: 0, n: 0 })
+  const stage = stages[si] || []
+  const words = useMemo(() => shuffle(stage, rng(seed + si * 7919)), [stage, seed, si])
+  const thumbs = useMemo(() => Object.fromEntries(stage.map(x => [x.id, svgDataUrl(objectSvg(x.scene, x.k))])), [stage])
+  const restart = (m = mix) => { setMix(m); setSeed(x => x + 1); setSi(0); setSt({ done: {}, miss: {} }); setWord(''); setPic(''); setScore({ ok: 0, n: 0 }) }
+  function attempt(w: string, p: string) {
+    const r = pairTry(st, w, p)
+    setWord(''); setPic('')
+    const it = stage.find(x => x.id === w)!
+    if (r.v === 'wrong') { setSt(r.st); setFlash(p); setTimeout(() => setFlash(''), 650); return }
+    setSt(r.st); say(it.w, code)
+    const first = r.v === 'ok' && !st.miss[w]
+    setScore(x => ({ ok: x.ok + (first ? 1 : 0), n: x.n + 1 }))
+    countDrill(code, 'pares', first, it.scene.id, it.k, st.miss[w] || 0)
+  }
+  const pickWord = (id: string) => { if (st.done[id]) return; if (pic) attempt(id, pic); else setWord(w => (w === id ? '' : id)) }
+  const pickPic = (id: string) => { if (st.done[id]) return; if (word) attempt(word, id); else setPic(p => (p === id ? '' : id)) }
+  if (!items.length) return <p className="text-muted">Nada para casar nesta cena.</p>
+  if (si >= stages.length) return <Done ok={score.ok} n={score.n} restart={() => restart()} />
+  const stageDone = stage.every(x => st.done[x.id])
+  const font = { fontFamily: lang.font }, dir = lang.rtl ? 'rtl' : 'ltr'
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span className="text-sm text-muted num">Etapa {si + 1} de {stages.length} · {score.ok} de primeira</span>
+        <button className="btn sm ghost" aria-pressed={mix} onClick={() => restart(!mix)} title="Intercalar objetos de todas as cenas com vocabulário neste idioma">{mix ? 'Só esta cena' : 'Misturar cenas'}</button>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] max-[860px]:grid-cols-1 gap-6 items-start">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {stage.map(x => { const d = st.done[x.id], sel = pic === x.id, bad = flash === x.id
+            return (
+              <button key={x.id} onClick={() => pickPic(x.id)} disabled={!!d} aria-pressed={sel} aria-label={d ? x.w : 'figura'}
+                className={'rounded-[12px] border bg-panel p-1.5 sm:p-2 flex flex-col items-center gap-1 transition-colors ' + (bad ? 'border-[var(--red)] vis-shake' : d === 'ok' ? 'border-[var(--ok)]' : d === 'shown' ? 'border-[var(--yellow,#c9a227)]' : sel ? 'border-ink' : 'border-line hover:border-ink')}>
+                <img src={thumbs[x.id]} alt="" className="block w-full aspect-square object-contain" draggable={false} />
+                <span className={'min-h-[1.5em] text-[15px] font-semibold ' + (d === 'ok' ? 'text-ok' : '')} dir={dir} style={font}>{d ? x.w : ''}</span>
+              </button>) })}
+        </div>
+        <div className="panel">
+          <p className="text-sm text-muted mb-2">{word ? 'Agora toque na figura.' : pic ? 'Agora toque na palavra.' : 'Toque numa palavra (ou numa figura).'}</p>
+          <div className="flex flex-col gap-2">
+            {words.map(x => { const d = st.done[x.id]
+              return <button key={x.id} onClick={() => pickWord(x.id)} disabled={!!d} aria-pressed={word === x.id}
+                className={'text-start rounded-[10px] border px-3.5 py-2 font-read text-[19px] transition-colors ' + (d ? 'border-line opacity-45' : word === x.id ? 'border-ink bg-[color-mix(in_oklab,var(--y)_30%,var(--bg))]' : 'border-line2 bg-raise hover:border-ink')}
+                dir={dir} style={font}>{x.w}{(st.miss[x.id] || 0) > 0 && !d && <span className="text-sm text-red ms-2" dir="ltr" style={{ fontFamily: "inherit" }}>· 1 erro</span>}</button> })}
+          </div>
+          {stageDone && <button className="btn y mt-3" onClick={() => { setSi(i => i + 1); setSt({ done: {}, miss: {} }) }}>{si + 1 < stages.length ? 'Próxima etapa' : 'Ver resultado'}</button>}
+          {canSpeak() && <p className="text-sm text-muted mt-3">Cada acerto fala a palavra.</p>}
+        </div>
+      </div>
+    </div>
+  )
 }

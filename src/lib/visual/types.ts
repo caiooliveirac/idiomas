@@ -26,7 +26,7 @@ export interface Scene {
 /** Vocabulário de uma cena num idioma. rel[i] descreve scene.relations[i]; act[i] descreve scene.actions[i]. */
 export interface LangPack {
   lang: string; scene: string; v: 1
-  items: Record<string, { w: string; lemma: string; translit?: string; reading?: string }>
+  items: Record<string, { w: string; lemma: string; translit?: string; reading?: string; forms?: string[] /* aceitas no Lembrar */ }>
   rel: string[]
   ins: { t: string; a: string }[]
   act: { t: string; a: string }[]

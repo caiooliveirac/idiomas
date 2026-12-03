@@ -12,6 +12,8 @@ import type { LangPack, Mnemo, OcclSet, Palace, Scene, VisRef } from './types'
 import { validateScene } from './scene'
 import { groupAnswer, planCards } from './occlusion'
 import { logEvent } from '../events'
+import { cardStatus, wordStatus } from '../lexicon'
+import { sceneKnow, type Know } from './know'
 
 const lp = (c: string, n: string) => `l-${c}/${n}`
 const packs = new Map<string, LangPack | null>()
@@ -121,3 +123,12 @@ export async function getPalace(lang: string, scene: string): Promise<Palace | n
 }
 export function savePalace(p: Palace) { palaces.set(p.lang + '/' + p.scene, p); db.put(lp(p.lang, 'palace/' + p.scene), p, 400); bump() }
 export function delPalace(lang: string, scene: string) { palaces.set(lang + '/' + scene, null); db.del(lp(lang, 'palace/' + scene)); bump() }
+
+// ---------- "o que já sei" (fatia 3) ----------
+/** Estado de cada objeto da cena no idioma aberto: card da cena e léxico (ver know.ts). */
+export function sceneKnowNow(lang: string, s: Scene): Record<string, Know> {
+  const d = L(lang)
+  if (!d) return {}
+  const cards = new Map((d.cards || []).filter(c => c.vis?.k === 'scene' && c.vis.s === s.id).map(c => [(c.vis as { o: string }).o, c]))
+  return sceneKnow(s, packNow(lang, s.id), k => { const c = cards.get(k); return c ? cardStatus(c) : undefined }, w => wordStatus(d, w))
+}
