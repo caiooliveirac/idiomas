@@ -1,8 +1,8 @@
-// Voz ao vivo (D-80, D-81): GET /api/speak?lang=de&w=Hund
+// Voz ao vivo (D-80, D-82, D-83): GET /api/speak?lang=de&w=Hund
 // O servidor pergunta aos provedores e devolve o link. Não grava o áudio.
 // Forvo: o link vale cerca de 2 h e a chave fica só no .env (FORVO_KEY). Cache do mp3 é proibido pelo termo deles.
-// Wikimedia: arquivo do Commons (Wiktionary e Lingua Libre), servido por eles, com a licença do próprio arquivo.
-// Tatoeba: frase curta com gravação. Licença vazia fica de fora. O mp3 continua no Tatoeba.
+// Wikimedia: arquivo do Commons (nome convencional, os que o Wiktionary lista para a mesma palavra, e Lingua Libre).
+// Tatoeba (D-82): frase curta com gravação. Licença vazia fica de fora. O mp3 continua no Tatoeba.
 import { LANGS, PREFIX, ISO3 } from './speakLang.mjs'
 
 const WORD = /^[\p{L}\p{M}][\p{L}\p{M}\p{N}'’ .-]{0,39}$/u
@@ -103,16 +103,51 @@ export function parseForvo(body, word, lang) {
   return out
 }
 
-export function fileTitles(lang, word) {
-  const pref = PREFIX[lang]
-  if (!pref) return []
+function wordForms(lang, word) {
   let cap = word
   try { cap = word.replace(/^\p{L}/u, c => c.toLocaleUpperCase(lang)) } catch { /* locale desconhecida: fica a forma original */ }
-  const forms = [...new Set([word, cap])]
-  const prefs = lang === 'en' ? ['En-us', 'En-uk', 'En'] : [pref]
+  return [...new Set([word, cap])]
+}
+
+function prefixes(lang) {
+  if (!PREFIX[lang]) return []
+  return lang === 'en' ? ['En-us', 'En-uk', 'En'] : [PREFIX[lang]]
+}
+
+export function fileTitles(lang, word) {
+  const prefs = prefixes(lang)
+  if (!prefs.length) return []
   const out = []
-  for (const p of prefs) for (const f of forms) for (const ext of ['ogg', 'mp3']) out.push(`File:${p}-${f}.${ext}`)
+  for (const p of prefs) for (const f of wordForms(lang, word)) for (const ext of ['ogg', 'mp3']) out.push(`File:${p}-${f}.${ext}`)
   return out.slice(0, 8)
+}
+
+/** Uma página por forma (Hund e hund). O host é o código do idioma, já fechado na lista. */
+export function wiktionaryRequests(lang, word) {
+  if (!prefixes(lang).length) return []
+  return wordForms(lang, word).map(f => `https://${lang}.wiktionary.org/api/rest_v1/page/media-list/${encodeURIComponent(f)}`)
+}
+
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Áudios da página que são a palavra neste idioma. Frase de exemplo e outro idioma ficam de fora. */
+export function wiktAudioTitles(lang, word, bodies) {
+  const prefs = prefixes(lang)
+  if (!prefs.length || !word) return []
+  const re = new RegExp(`^(?:${prefs.map(escRe).join('|')})-(?:[a-z]{2}-)?${escRe(word)}(?:[-_ ]?\\d{1,2})?\\.(?:ogg|mp3|oga|wav|opus)$`, 'i')
+  const lists = Array.isArray(bodies) ? bodies : [bodies]
+  const out = []
+  for (const body of lists) {
+    for (const it of (Array.isArray(body?.items) ? body.items : [])) {
+      if (!it || it.type !== 'audio') continue
+      const raw = String(it.title || '')
+      const i = raw.indexOf(':')
+      const name = (i >= 0 ? raw.slice(i + 1) : raw).trim()
+      if (!re.test(name)) continue
+      out.push(`File:${name}`)
+    }
+  }
+  return [...new Set(out)].slice(0, 8)
 }
 
 const textOf = html => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
@@ -161,31 +196,45 @@ async function lookupForvo(q, env, fetchImpl, signal) {
   }
 }
 
+function commonsByTitles(titles, fetchImpl, signal) {
+  if (!titles.length) return Promise.resolve(null)
+  const p = new URLSearchParams({ action: 'query', titles: titles.join('|'), prop: 'imageinfo', iiprop: 'url|user|extmetadata', format: 'json' })
+  return getJson(fetchImpl, `https://commons.wikimedia.org/w/api.php?${p}`, signal)
+}
+
+function takeClips(bodies, seen, into, limit) {
+  for (const b of bodies) for (const it of parseWikimedia(b)) {
+    if (seen.has(it.url) || into.length >= limit) continue
+    seen.add(it.url)
+    into.push(it)
+  }
+}
+
 async function lookupWiki(q, fetchImpl, signal) {
   const titles = fileTitles(q.lang, q.word)
   const iso = ISO3[q.lang]
-  const calls = []
-  if (titles.length) {
-    const p = new URLSearchParams({ action: 'query', titles: titles.join('|'), prop: 'imageinfo', iiprop: 'url|user|extmetadata', format: 'json' })
-    calls.push(getJson(fetchImpl, `https://commons.wikimedia.org/w/api.php?${p}`, signal))
-  }
-  if (iso) {
-    const qy = `incategory:"Lingua_Libre_pronunciation-${iso}" intitle:"${q.word}"`
-    const p = new URLSearchParams({ action: 'query', generator: 'search', gsrsearch: qy, gsrnamespace: '6', gsrlimit: '2', prop: 'imageinfo', iiprop: 'url|user|extmetadata', format: 'json' })
-    calls.push(getJson(fetchImpl, `https://commons.wikimedia.org/w/api.php?${p}`, signal))
-  }
-  if (!calls.length) return { status: { id: 'wikimedia', ok: false, detail: 'sem gravação' }, items: [] }
+  const ll = iso
+    ? getJson(fetchImpl, `https://commons.wikimedia.org/w/api.php?${new URLSearchParams({
+      action: 'query', generator: 'search', gsrnamespace: '6', gsrlimit: '2', prop: 'imageinfo', iiprop: 'url|user|extmetadata', format: 'json',
+      gsrsearch: `incategory:"Lingua_Libre_pronunciation-${iso}" intitle:"${q.word}"`,
+    })}`, signal).catch(() => null)
+    : Promise.resolve(null)
+  const wikt = Promise.all(wiktionaryRequests(q.lang, q.word).map(u => getJson(fetchImpl, u, signal).catch(() => null)))
   try {
-    const bodies = await Promise.all(calls.map(c => c.catch(() => null)))
-    if (bodies.every(b => !b)) return { status: { id: 'wikimedia', ok: false, detail: 'fora do ar' }, items: [] }
+    const [guess, llBody, wiktBodies] = await Promise.all([
+      commonsByTitles(titles, fetchImpl, signal).catch(() => null),
+      ll,
+      wikt,
+    ])
+    const wiktOk = Array.isArray(wiktBodies) && wiktBodies.some(Boolean)
+    if (!guess && !llBody && !wiktOk) return { status: { id: 'wikimedia', ok: false, detail: 'fora do ar' }, items: [] }
     const seen = new Set()
     const items = []
-    for (const b of bodies) for (const it of parseWikimedia(b)) {
-      if (seen.has(it.url)) continue
-      seen.add(it.url)
-      items.push(it)
-      if (items.length >= 3) break
-    }
+    takeClips([guess], seen, items, 3)
+    const listed = wiktAudioTitles(q.lang, q.word, wiktBodies)
+    const extra = (guess ? listed.filter(t => !titles.includes(t)) : listed).slice(0, 8)
+    if (extra.length && items.length < 3) takeClips([await commonsByTitles(extra, fetchImpl, signal).catch(() => null)], seen, items, 3)
+    takeClips([llBody], seen, items, 3)
     return { status: { id: 'wikimedia', ok: items.length > 0, detail: items.length ? '' : 'sem gravação' }, items }
   } catch {
     return { status: { id: 'wikimedia', ok: false, detail: 'fora do ar' }, items: [] }

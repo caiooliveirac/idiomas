@@ -187,6 +187,21 @@ Pedido do Caio: tocar o que ficou adiado ou raso na gamificação (RPG, quests, 
 
 **Handoff da fatia 4.** Arquivos: `src/lib/game/{trophies,quests,hero,leech}.ts`, `depth.test.ts`, `src/views/CampaignDepth.tsx`; aditivos em `Campaign.tsx` (seções novas) e `Today.tsx` (selo). Formas de falhar: (a) `db.list('l-<lang>/game')` sem permissão de listar → conquistas de chefe ficam em 0 (mitigação: só afeta 3 conquistas); (b) muitas conquistas na tela viram ruído → agrupadas por trilha, apagadas até conquistar; (c) missão de fala aponta para Missões, mas o shadowing do Treinar sem `asr` não cumpre (pendência W11 já registrada); (d) limiares (30/90/180 d, 100 revisões) são chute inicial → recalibrar com o W13; (e) o mapa fica pequeno em 390 px → rola na horizontal. Não testado ao vivo com dados reais.
 
+## Fatia 5 · RPG do mentor-residencia (2026-12-03, branch `claude/project-thread-dd4djl`, D-81)
+
+Pedido do Caio: trazer os elementos do RPG clínico do repo `mentor-residencia` dele. [INSPIRADO EM: mentor-residencia, `src/lib/rpg.ts` e `src/app/missoes/page.tsx`, código do próprio Caio] Mapeamento do que ele tem e o idiomas não tinha: build, equipamento por slot com tiers, skills passivas, MVP semanal com HP e log de dano, cartas colecionáveis com raridade, combos de sinergia semanais com XP, gear visível no avatar com customização, liga simulada, Base/Job Lv.
+
+- [x] **Fera da semana** (`beast`): HP = média de XP das 4 semanas fechadas (piso 60), −12 % por dia de plantão (até −45 %); dano por trilha = XP de maestria da semana × (1 + fraqueza 0,5 + foco 0,35 + equipamento 0,1/0,2); combo fechado tira 10 % do HP. Linha "à frente/atrás do seu ritmo" pelo dia da semana.
+- [x] **Fraqueza rotativa**: 5 feras, uma por trilha; a da semana sai de (nº da semana + semente do idioma) mod 5.
+- [x] **Foco da semana** (`pickFocus`): uma trilha, travada até domingo; sugestão = ponto fraco da ficha ou fraqueza da fera.
+- [x] **Combos** (`combos`): tríade de trilhas, ciclo do erro (`recoveredIn`: mesmo item errado antes e acertado de primeira sem pista em outro dia), ouvido→boca, memória longa (5 revisões vencidas com ≥ 21 dias), chefe semanal. Sem XP.
+- [x] **Equipamento** (`gearOf`): um item por trilha, grau 2 com 1/3 dos territórios e 3 com 2/3; patrulha enferruja (sem bônus).
+- [x] **Bestiário** (`recordKill`): a fera derrubada é gravada uma vez com a data e nunca apaga.
+- [x] Rejeitados com motivo: Base Lv por XP e Job Lv (I-114), liga com rivais fictícios (D-35), skills passivas (absorvidas pelo equipamento). Postergados: avatar (I-154) e calibração por confiança (I-155).
+- [x] Testes: `game/rpg.test.ts` (13), inclusive "500 eventos de volume não tiram HP nem fecham combo".
+
+**Ciclo de crítica 4.** (1) No mentor, combo fechado soma XP; aqui isso seria pagar por completar tarefa (D-35, D-62): combo só tira HP. (2) A liga do mentor compara com médicos inventados cujo XP é o seu ritmo disfarçado; trocar por "você nas últimas 4 semanas" mantém o efeito de alvo calibrado sem enganar. (3) HP fixo (como os 260 do mentor) ou cai sempre ou nunca: HP pelo próprio ritmo resolve, e o piso evita fera de 0 HP para quem começa. (4) Escolher o foco no domingo, depois de ver onde já houve XP, viraria otimização do número: o foco trava ao ser escolhido, e a sugestão é o ponto fraco. (5) O ciclo do erro contaria o passo de reaprendizagem da mesma sessão: exige outro dia.
+
 ## Ciclos de crítica
 
 **Ciclo 1 (fatia 1, 2026-12-03).** Critiquei o código contra as bases:

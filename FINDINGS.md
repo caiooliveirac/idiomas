@@ -575,3 +575,22 @@ O Caio trouxe uma análise do GPT que leu `docs/data/matriz.md`, `packs.md`, `ex
 | I-143 | Busca pedagógica adaptativa pelo diretor | W20 → W09 | a API tem os filtros; o diretor ainda não chama |
 | I-144 | Mesma frase, várias habilidades, nota por habilidade | W20 → W05 | ausente |
 | I-145 | Metas progressivas (~20 mil frases/idioma, 40 % com áudio, ~10 GB) | W20 | processo; gatilho do bucket na D-78 |
+
+## W08 fatia 5 · RPG do mentor-residencia (MR, 2026-12-03)
+
+Fonte: o repo `caiooliveirac/mentor-residencia` do próprio Caio (`src/lib/rpg.ts`, `src/app/missoes/`, `src/lib/missions.ts`), lido em 63e80c7. Decisão D-81.
+
+| ID | Ideia | Destino | O que a checagem achou |
+|---|---|---|---|
+| I-146 | MVP semanal com HP e registro de dano por tipo de evidência | W08 fatia 5 | implementado: fera da semana, dano = XP de maestria × multiplicadores |
+| I-147 | Chefe rotativo por tema (banca), com fraqueza | W08 fatia 5 | implementado: 5 feras, uma por trilha, fraqueza ×1,5 gira por semana e idioma |
+| I-148 | Build escolhida que amplifica um tipo de evidência | W08 fatia 5 | implementado: foco da semana ×1,35, travado até domingo |
+| I-149 | Combos de sinergia semanais (variedade, ciclo do erro, transferência, calibração, chefe) | W08 fatia 5 | implementado sem XP: tríade, ciclo do erro, ouvido→boca, memória longa, chefe |
+| I-150 | Equipamento em 5 slots × 3 graus com "próximo item" e requisito | W08 fatia 5 | implementado: um slot por trilha, grau por territórios, patrulha enferruja |
+| I-151 | Álbum de cartas colecionáveis permanentes, com raridade | W08 fatia 5 | implementado como bestiário; as 18 conquistas já cobriam o resto |
+| I-152 | Turma simulada: rivais fictícios calibrados ao seu ritmo | W08 fatia 5 | trocado pelo ritmo do próprio aluno (HP e "à frente/atrás do seu ritmo"); rivais inventados rejeitados (D-35) |
+| I-153 | Base Lv por XP e Job Lv por skills/cartas | — | rejeitado: nível por pontos (I-114); o posto por territórios já existe |
+| I-154 | Avatar customizável com equipamento visível | W08 | postergado: sem arte própria ainda (D-05) |
+| I-155 | Calibração por confiança declarada (certeza/dúvida/chute) e "acerto firme" | W05/W08 | ausente: o app não pergunta confiança; seria campo novo opcional no evento |
+| I-156 | Skills passivas com nível derivado dos atributos | W08 fatia 5 | absorvido pelo bônus do equipamento (uma camada a menos de número) |
+

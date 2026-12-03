@@ -15,6 +15,8 @@ const path = (code: string, week: string) => `l-${code}/game/boss-${week}`
 const STATUS: Record<string, string> = { locked: 'Trancado', ready: 'À espera', wounded: 'Ferido', defeated: 'Derrubado', escaped: 'Fugiu' }
 const fmtAt = (t: number) => new Date(t).toLocaleString('pt-BR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
+export const BOSS_EVT = 'idiomas:boss'
+
 export default function Boss({ code }: { code: string }) {
   const d = L(code), lv = app.global.langs[code]?.level || 'A0', week = weekStart(today())
   const [rec, setRec] = useState<BossRec | null | undefined>(undefined)
@@ -40,7 +42,8 @@ export default function Boss({ code }: { code: string }) {
   if (rec === undefined || !d) return <p className="text-muted">Lendo o chefe da semana…</p>
   const backlog = d.cards.filter(c => !isNew(c) && (c.due || 0) <= Date.now()).length
   const v = bossView(rec, { week, today: today(), backlog, lemmas: lemmas.length, now: Date.now() })
-  const save = (r: BossRec) => { setRec(r); db.put(path(code, week), r) }
+  // avisa a fera da semana (CampaignRpg), que lê o mesmo documento só ao montar
+  const save = (r: BossRec) => { setRec(r); db.put(path(code, week), r); window.dispatchEvent(new CustomEvent(BOSS_EVT, { detail: r })) }
 
   async function start(phase: 1 | 2) {
     const base = rec || newBoss(code, week, lemmas)

@@ -3,13 +3,16 @@
   "sources": [
     { "id": "tatoeba", "name": "Tatoeba", "url": "https://tatoeba.org/", "item": "https://tatoeba.org/sentences/show/{item}",
       "license": "CC BY 2.0 FR", "redistribute": true, "role": "study", "status": "ativo", "priority": "P0",
-      "terms": "Texto CC BY 2.0 FR (algumas frases CC0). Áudio: licença por autor; vazia = sem uso fora do site (D-77). Na ficha, D-81 toca o link do Tatoeba sem copiar o mp3." },
+      "terms": "Texto CC BY 2.0 FR (algumas frases CC0). Áudio: licença por autor; vazia = sem uso fora do site (D-77). Na ficha, D-82 toca o link do Tatoeba sem copiar o mp3." },
     { "id": "fleurs", "name": "FLEURS (Google)", "url": "https://huggingface.co/datasets/google/fleurs", "item": "https://huggingface.co/datasets/google/fleurs",
       "license": "CC BY 4.0", "redistribute": true, "role": "both", "status": "ativo", "priority": "P1",
       "terms": "CC BY 4.0. As mesmas ~2.009 frases do FLORES lidas em 102 idiomas. train/dev = estudo; test = avaliação." },
     { "id": "lingualibre", "name": "Lingua Libre (Wikimedia)", "url": "https://lingualibre.org/", "item": "https://commons.wikimedia.org/wiki/{item}",
       "license": "CC BY-SA 4.0", "redistribute": true, "role": "study", "status": "ativo", "priority": "P1",
       "terms": "Licença por arquivo no Wikimedia Commons (em geral CC BY-SA 4.0); o falante é o autor. Dump por idioma parado desde 2022: lemos a categoria do Commons." },
+    { "id": "thorsten", "name": "Thorsten-Voice", "url": "https://huggingface.co/datasets/Thorsten-Voice/TV-44kHz-Full", "item": "https://huggingface.co/datasets/Thorsten-Voice/TV-44kHz-Full",
+      "license": "CC0", "redistribute": true, "role": "study", "status": "ativo", "priority": "P1",
+      "terms": "CC0 (TV-44kHz-Full; a versão 24 kHz é CC BY 4.0). Um falante nativo alemão em estúdio. O texto vem em minúsculas: a maiúscula é restaurada pelo pacote e a frase fica marcada como derived." },
     { "id": "flores_plus", "name": "FLORES+ (Open Language Data Initiative)", "url": "https://huggingface.co/datasets/openlanguagedata/flores_plus", "item": "https://huggingface.co/datasets/openlanguagedata/flores_plus",
       "license": "CC BY-SA 4.0", "redistribute": true, "role": "eval", "status": "planejado", "priority": "P3",
       "terms": "Benchmark. Só avaliação, em tabela separada. As frases do FLEURS saem do FLORES: o que cair no estudo pelo FLEURS sai da avaliação." },
@@ -42,6 +45,6 @@
       "terms": "Uso pessoal pela API. O link do áudio vale cerca de 2 h. É proibido guardar o mp3. A chave fica no servidor (FORVO_KEY), nunca no git." },
     { "id": "wikimedia", "name": "Wikimedia Commons", "url": "https://commons.wikimedia.org/", "item": "https://commons.wikimedia.org/wiki/{item}",
       "license": "por arquivo", "redistribute": false, "role": "study", "status": "ativo", "priority": "P1",
-      "terms": "Pronúncia do Wiktionary e da Lingua Libre, tocada no endereço do Commons. A licença é a do arquivo. O mp3 não é copiado para o servidor." }
+      "terms": "Pronúncia do Wiktionary e da Lingua Libre, tocada no endereço do Commons. A página do Wiktionary lista as outras gravações da mesma palavra (D-83). A licença é a do arquivo. O mp3 não é copiado para o servidor." }
   ]
 }
