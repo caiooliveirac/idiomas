@@ -109,3 +109,9 @@ Valem para todo workstream: pontos, medalhas ou ranking por completar lição; v
 
 ## D-36 · Sync e mídia (2026-12-03)
 Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo: um só usuário e o `db` do Artifact já persiste entre aparelhos. Adotado: ReviewLog com merge por união (eventos com ID idempotente, W01), exportação completa em 1 clique em JSON/CSV (W12) e mídia identificada por hash SHA-256 se algum workstream passar a guardar mídia. Rever se aparecer perda de dados entre aparelhos.
+
+## D-37 · Lista canônica de capacidades do Artifact (2026-12-03)
+**Decisão.** Toda publicação do app passa exatamente:
+`{"db": {}, "user": {}, "sample": {}, "tts": {}, "dictation": {}, "downloads": true, "mcp": {"servers": [{"server": "host:claude_browser", "tools": ["preview_start", "get_page_text"]}]}}`
+**Motivo.** O parâmetro `capabilities` da ferramenta Artifact é uma declaração completa: o que não for repetido é revogado. Uma publicação com lista parcial tirou o `mcp` e desligou o “Ler direto de um link”. `downloads` entra para exportar arquivos (W01/W12); sem ela, o export cai para copiar o texto.
+**Como aplicar.** Publique a partir da `main` atual com este objeto inteiro. Para adicionar ou remover uma capacidade, mude este item, a tabela do `README.md` e o `CLAUDE.md` no mesmo PR. Omitir `capabilities` num republish mantém o que está guardado, mas não corrige uma lista errada.
