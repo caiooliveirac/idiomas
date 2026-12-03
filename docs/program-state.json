@@ -16,9 +16,10 @@
       "spec": "docs/specs/W01-eventos.md",
       "branch": "claude/project-thread-vjz48x",
       "prs": [
-        12
+        12,
+        24
       ],
-      "next": "mergear fatia 2 (events.ts + instrumentação), publicar e verificar um evento real no db"
+      "next": "verificar o primeiro evento real em l-de/events; após o merge do W02 (#27), rebuildCard com opções do agendador"
     },
     {
       "id": "W02",
@@ -49,11 +50,13 @@
       "title": "Mineração 2.0 em mídia real",
       "wave": 1,
       "depends": [],
-      "state": "fatia 1 implementada",
+      "state": "concluída",
       "spec": "docs/specs/W04-mineracao.md",
       "branch": "claude/project-thread-xtw76w",
-      "prs": [],
-      "next": "mergear fatia 1, publicar, ciclo 2 e fatia 2 (PDF, evento mine)"
+      "prs": [
+        25
+      ],
+      "next": "nenhuma obrigatória; ideias em Pendências da spec"
     },
     {
       "id": "W05",
