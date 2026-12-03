@@ -11,10 +11,11 @@ export function normQ(s: string): string {
     .toLowerCase()
     .replace(ARABIC_MARKS, '')
     .replace(HEBREW_MARKS, '')
-    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة(?=\s|$)/g, 'ه')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
     .replace(/[\p{P}\p{S}]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+    .replace(/ة(?=\s|$)/g, 'ه')   // depois da pontuação: "حساسية؟" e "حساسية" ficam iguais
 }
 
 /** Versão sem nenhum espaço, para escritas sem separação de palavras ou quando o ditado junta/separa termos. */

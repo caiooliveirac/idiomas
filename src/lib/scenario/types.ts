@@ -25,7 +25,8 @@ export interface CastRef {
 /** Informação que o mundo guarda e o personagem só revela quando a condição em código permite. */
 export interface SlotDef { id: string; pt: string; en: string; revealAfter?: string }
 
-export interface VarDef { id: string; pt: string; en: string; min: number; max: number; start: number; maxStep: number }
+/** bad: quanto maior, pior (ex.: nervosismo); a nota de interação inverte. */
+export interface VarDef { id: string; pt: string; en: string; min: number; max: number; start: number; maxStep: number; bad?: boolean }
 
 export interface ObjectiveDef {
   id: string

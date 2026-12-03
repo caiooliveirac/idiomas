@@ -78,7 +78,8 @@ export interface StepResult {
 export function step(m: MissionDef, prev: MissionRun, learnerText: string, p: Proposal | null, now = Date.now(), modality: 'speak' | 'write' = 'write'): StepResult {
   const rejected: StepResult['rejected'] = [], accepted: string[] = [], events: EvidenceEvent[] = [], memory: StepResult['memory'] = []
   const text = String(learnerText || '').trim()
-  const key = prev.turn + ':' + hash(text)
+  // turno repetido = a mesma fala reenviada logo em seguida (reenvio após falha de rede, duplo toque)
+  const key = hash(text)
   if (prev.status !== 'active') return { run: prev, accepted, rejected: [{ what: 'turno', why: 'sessão encerrada' }], events, memory, ended: true }
   if (!text) return { run: prev, accepted, rejected: [{ what: 'turno', why: 'fala vazia' }], events, memory, ended: false }
   if (prev.lastKey === key) return { run: prev, accepted, rejected: [{ what: 'turno', why: 'turno repetido' }], events, memory, ended: false }
@@ -227,7 +228,7 @@ export function grade(m: MissionDef, run: MissionRun) {
   const req = m.objectives.filter(o => !o.optional), opt = m.objectives.filter(o => o.optional)
   const rd = req.filter(o => run.done[o.id] != null).length, od = opt.filter(o => run.done[o.id] != null).length
   const tarefa = Math.min(100, Math.round(100 * rd / Math.max(1, req.length) + (opt.length ? 15 * od / opt.length : 0)))
-  const vs = m.vars.map(v => (run.vars[v.id] - v.min) / (v.max - v.min))
+  const vs = m.vars.map(v => { const x = (run.vars[v.id] - v.min) / (v.max - v.min); return v.bad ? 1 - x : x })
   const rs = Object.values(run.rapport).map(r => (r - RAPPORT_MIN) / (RAPPORT_MAX - RAPPORT_MIN))
   const all = [...vs, ...rs]
   const interacao = Math.round(100 * (all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0.5))
@@ -241,7 +242,13 @@ export function grade(m: MissionDef, run: MissionRun) {
 export function retry(m: MissionDef, prev: MissionRun, now = Date.now()): MissionRun {
   if (prev.status === 'active' || prev.outcome === 'success') return prev
   const run: MissionRun = structuredClone(prev)
-  run.status = 'active'; run.ending = undefined; run.outcome = undefined; run.updated = now
+  // os objetivos que dispararam o final voltam a ficar abertos (senão o mesmo final parcial dispara de novo)
+  const e = m.endings.find(x => x.id === prev.ending)
+  const term = [...(e?.when.all || []), ...(e?.when.any || [])].filter(o => run.done[o] != null)
+  term.forEach(o => { delete run.done[o]; delete run.quotes[o] })
+  const first = term.map(o => m.phases.findIndex(p => p.objectives.includes(o))).filter(i => i >= 0).sort((a, b) => a - b)[0]
+  if (first != null && first < phaseIdx(m, run.phase)) run.phase = m.phases[first].id
+  run.status = 'active'; run.ending = undefined; run.outcome = undefined; run.updated = now; run.debrief = undefined
   run.retries = (run.retries || 0) + 1
   m.vars.forEach(v => { run.vars[v.id] = v.start })
   Object.keys(run.rapport).forEach(k => { run.rapport[k] = Math.max(0, run.rapport[k]) })
