@@ -88,16 +88,17 @@
       "title": "Mineração 2.0 em mídia real",
       "wave": 1,
       "depends": [],
-      "state": "concluída (PDF rejeitado com motivo, D-17)",
+      "state": "concluída; PDF de texto no W18 (#80, D-71); histograma de frases no #82",
       "spec": "docs/specs/W04-mineracao.md",
       "branch": "claude/project-thread-xtw76w",
       "prs": [
         25,
         32,
         39,
-        58
+        58,
+        82
       ],
-      "next": "histograma 0T/1T/2T/≥3T no Estúdio e no Ler; o resto fica em Pendências da spec"
+      "next": "nenhuma obrigatória; ideias em Pendências da spec"
     },
     {
       "id": "W05",
@@ -320,11 +321,12 @@
         "W04",
         "W10"
       ],
-      "state": "em andamento: onda 1 mergeada (#80); onda 2 (I-21 sentidos/colocações, OMW, CEFR-J)",
+      "state": "ondas 1 e 2 mergeadas (#80, #81); registro do Kaikki espera rede no Mac",
       "spec": "docs/specs/W18-postergados.md",
       "branch": "claude/project-thread-8f9o1h",
       "prs": [
-        80
+        80,
+        81
       ],
       "next": "registro por lema no Mac (build_lex.py all com kaikki.org)"
     }
