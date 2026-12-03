@@ -56,7 +56,7 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 
 - [x] Uma sessão real do Estúdio produz cards com contexto e fonte (Playwright: `ctx` com prev/next, a/b, src, url, topic, why, clip).
 - [x] Pré-ensino visível antes do play (painel "Antes de dar play" acima do player; some ao tocar "Pronto, dar play").
-- [x] Testes do seletor (28 testes do W04 no `npm run check`, 169 no total).
+- [x] Testes do seletor (28 testes do W04 no `npm run check`, 194 no total).
 - [x] Adendo do Meta: texto de 2000 palavras → 20 frases i+1 com 1 palavra nova cada e 0 com 3+ (teste "adendo do Meta").
 - [x] Funciona com legenda ja e de (e ar): capturas em de/ja/ar com candidatos e pré-ensino.
 - [x] Recorte de áudio com mídia local, sem FFmpeg.
@@ -73,7 +73,8 @@ O Estúdio (PR #10) minerava só "frase + palavra" sem contexto, sem fonte, sem 
 - [ ] PR da fatia 1 mergeado e Artifact publicado
 - [x] Ciclo 2 de crítica e refino (abaixo)
 - [x] Adendo do Meta aplicado (regra 1 card = 1 nova, critério de 2000 palavras, SHA-256 dos clipes, seção Handoff)
-- [ ] Fatia 2: PDF (ou rejeição com motivo em DECISIONS), evento `mine` quando o `events.ts` do W01 existir
+- [x] Evento `mine` no log do W01 (com `diff` e `topic`)
+- [ ] Fatia 2: PDF (ou rejeição com motivo em DECISIONS)
 - [ ] Teste em uso real com o Caio (podcast de IA em alemão)
 
 ## Ciclos de crítica
@@ -106,7 +107,7 @@ Abrir o PR da fatia 1, mergear, publicar o Artifact com db, user, sample, tts, d
 
 **Arquivos.** Novos: `src/lib/mining/{types,select,preteach,context,clip,epub}.ts`, `select.test.ts`, `epub.test.ts`, `src/views/MinedCtx.tsx`, esta spec. Alterados: `src/views/Studio.tsx`; aditivo em `fsrs.ts`, `state.tsx`, `prompts.ts`, `Cards.tsx`, `FINDINGS.md`, `docs/program-state.json`.
 
-**Testes.** `npm run check` → `Test Files 13 passed`, `Tests 169 passed` (28 do W04). `npm run build` → `dist/artifact.html 657 KB`. Playwright (`vite preview`, modo local): de/ja/ar com candidatos e pré-ensino; card minerado com `ctx` completo e clipe `l-de/clips/h77e68f…` (~10 KB por 3 s).
+**Testes.** `npm run check` → `Test Files 12 passed`, `Tests 194 passed` (28 do W04). `npm run build` → `dist/artifact.html 657 KB`. Playwright (`vite preview`, modo local): de/ja/ar com candidatos e pré-ensino; card minerado com `ctx` completo e clipe `l-de/clips/h77e68f…` (~10 KB por 3 s).
 
 **Marcas.**
 - [INSPIRADO EM: asbplayer, https://github.com/asbplayer/asbplayer, MIT] contexto por raio e gravação silenciosa do clipe.
@@ -118,7 +119,7 @@ Abrir o PR da fatia 1, mergear, publicar o Artifact com db, user, sample, tts, d
 - [IDEIA ORIGINAL] pré-ensino com "Aprender / Já sei" que alimenta o mapa antes do play; trade-off: um passo a mais antes de assistir (some com "Pronto, dar play").
 - [MELHORIA] i+1 do PR #10 listava frases na ordem do texto; agora a ordem tem critério e limite (evidência: testes de ordenação e de limite).
 
-**O que não foi feito.** PDF de texto; evento `mine`/`encounter` no log (o `events.ts` do W01 ainda não está no main); captura de quadro do vídeo; corte por VAD; edição da frase antes de minerar (juntar com a vizinha).
+**O que não foi feito.** PDF de texto; nada (o W01 já emite `mine` e `encounter` no Estúdio; o W04 acrescentou `diff` e `topic` ao `meta` do `mine`); captura de quadro do vídeo; corte por VAD; edição da frase antes de minerar (juntar com a vizinha).
 
 **5 formas de falhar.**
 1. Navegador sem `MediaRecorder` Opus ou sem `createMediaElementSource` (Safari antigo): o card fica sem clipe, em silêncio. Mitigação: `canClip()` e remoção do id quando falha.

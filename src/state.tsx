@@ -1,10 +1,11 @@
 import { useEffect, useReducer } from 'react'
 import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
-import { dueQueue, type Card } from './lib/fsrs'
+import { dueQueue, schedule, type Card } from './lib/fsrs'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
 import { processInbox, buildSummary, type InboxDoc, type FsrsParams } from './lib/agentInbox'
+import { startEvents, logEvent, reviewEvent } from './lib/events'
 
 export interface LangProfile {
   level: Level; minutes: number; newPerDay: number; retention: number; examDate: string
@@ -103,6 +104,7 @@ export async function loadLang(code: string) {
 
 export async function boot() {
   await db.initStore()
+  startEvents({ lang: () => app.global.current, cefr: c => app.global.langs[c]?.level })
   try {
     const g = await db.withTimeout(db.get<Global>('global'), 15000)
     if (g) app.global = { ...defaultGlobal(), ...g, langs: { ...defaultGlobal().langs, ...(g.langs || {}) } }
@@ -121,7 +123,7 @@ export const saveProf = (code = app.global.current) => db.put(lp(code), L(code).
 export function day(code = app.global.current) { const d = L(code); const k = today(); return d.days[k] || (d.days[k] = emptyDay(k)) }
 export const saveDay = (code = app.global.current) => db.put(lp(code, 'days/' + day(code).id), day(code), 1500)
 export const saveCard = (c: Card, code = app.global.current) => db.put(lp(code, 'cards/' + c.id), c)
-export const delCard = (id: string, code = app.global.current) => { const clip = L(code).cards.find(c => c.id === id)?.ctx?.clip; if (clip) db.del(lp(code, 'clips/' + clip)); L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
+export const delCard = (id: string, code = app.global.current) => { const clip = L(code).cards.find(c => c.id === id)?.ctx?.clip; if (clip && !L(code).cards.some(c => c.id !== id && c.ctx?.clip === clip)) db.del(lp(code, 'clips/' + clip)); logEvent({ kind: 'card_delete', modality: 'recall', result: 'done', item: id, src: 'cards' }, code); L(code).cards = L(code).cards.filter(c => c.id !== id); db.del(lp(code, 'cards/' + id)); bump() }
 export const saveText = (t: TextRec, code = app.global.current) => { L(code).texts.push(t); db.put(lp(code, 'texts/' + t.id), t) }
 export const saveListen = (t: ListenRec, code = app.global.current) => { L(code).listen.push(t); db.put(lp(code, 'listen/' + t.id), t) }
 export const saveLex = (code = app.global.current) => { const d = L(code); const a = [...d.lex]; if (a.length > 15000) d.lex = new Set(a.slice(-15000)); db.put(lp(code, 'meta/lexicon'), { known: [...d.lex] }, 500) }
@@ -137,6 +139,7 @@ export function addCards(raw: Partial<Card>[], domain: string, source: string, c
     const c: Card = { id: 'c' + now.toString(36) + i, word: x.word || norm(String(x.lemma)).slice(0, 40), lemma: x.lemma, front: x.front || `**${x.lemma}**`, de: x.de || '', pt: x.pt || '', why: x.why, translit: x.translit, domain, source, created: now + i, state: 'new' }
     if (x.ctx) c.ctx = x.ctx
     d.cards.push(c); saveCard(c, code); have.add(norm(c.lemma)); n++
+    logEvent({ kind: 'card_add', modality: 'recall', result: 'done', item: c.id, src: source.slice(0, 60), meta: { domain, lemma: String(c.lemma).slice(0, 80) } }, code)
   })
   bump(); return n
 }
@@ -191,6 +194,9 @@ export async function checkInbox(code: string) {
       addCards: (cs, domain, source) => { const before = new Set(L(code).cards.map(c => c.id)); addCards(cs, domain, source, code); return L(code).cards.filter(c => !before.has(c.id)).map(c => c.id) },
       saveReviewed: (cs, rs) => {
         const x = L(code), byId = new Map(cs.map(c => [c.id, c])), wasNew = x.cards.filter(c => byId.has(c.id) && (!c.state || c.state === 'new')).length
+        // W01: cada revisão conversada vira evento de revisão (id derivado do rid: reprocessar não duplica)
+        const cur = new Map(x.cards.map(c => [c.id, c])), ret = x.prof.retention
+        for (const r of [...rs].sort((p, q) => p.at - q.at)) { const c0 = cur.get(r.card); if (!c0) continue; const c1 = schedule(c0, r.grade, r.at, ret); logEvent(reviewEvent(c0, c1, r.grade, r.at, ret, { id: 'ea' + r.rid.replace(/[^\w-]/g, '').slice(0, 60), src: 'agente', meta: { via: 'inbox' } }), code); cur.set(r.card, c1) }
         x.cards = x.cards.map(c => byId.get(c.id) || c); cs.forEach(c => saveCard(c, code))
         const dy = day(code); dy.reviews += rs.length; dy.newCards += wasNew; dy.again += rs.filter(r => r.grade === 1).length; saveDay(code)
       },
