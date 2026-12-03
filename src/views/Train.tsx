@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { app, L, bump, day, saveDay, saveProf, type VocabTest } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
 import { vocabTestPrompt, vocabAssistPrompt } from '../lib/prompts'
-import { loadPack } from '../data/lang/pack'
+import { loadPack, credit } from '../data/lang/pack'
 import { buildVocabTest, packSelfSufficient, testItems } from '../data/lang/vocabtest'
 import { sentences, tokenize, norm, wordDiff, today, countWords } from '../lib/text'
 import { speak, stopSpeaking, canSpeak } from '../lib/claude'
@@ -274,7 +274,7 @@ function VocabMeter({ code }: { code: string }) {
   const [res, setRes] = useState<VocabTest | null>(null)
   // W10: o pacote de dados do idioma (lang/<code>.json) dá as faixas reais de frequência e as pseudopalavras.
   const [pack, setPack] = useState<{ self: boolean; credit?: string } | null>(null)
-  useEffect(() => { loadPack(code).then(ix => setPack(ix ? { self: packSelfSufficient(ix, lang.script) } : null)) }, [code])
+  useEffect(() => { loadPack(code).then(ix => setPack(ix ? { self: packSelfSufficient(ix, lang.script), credit: credit(ix.p) } : null)) }, [code])
   const [building, setBuilding] = useState(false)
   async function startTest() {
     setBuilding(true)
@@ -312,7 +312,7 @@ function VocabMeter({ code }: { code: string }) {
       <p className="text-sm mt-3">{vocabNote(last.est)}</p>
     </div>}
     <div><button className="btn y" disabled={building || ask.busy || !(caps.ai || pack?.self)} onClick={startTest}>{building || ask.busy ? 'Montando o teste…' : last ? 'Refazer o teste' : 'Começar o teste'}</button>{ask.node}</div>
-    {pack ? <p className="text-xs text-muted">Faixas de frequência reais por lema e pseudopalavras conferidas contra o vocabulário do idioma. Dados: wordfreq, Universal Dependencies e UniMorph (licenças CC BY-SA; detalhes em docs/data/matriz.md).</p>
+    {pack ? <p className="text-xs text-muted">Faixas de frequência reais por lema e pseudopalavras conferidas contra o vocabulário do idioma. Dados: {pack.credit}.</p>
       : !caps.ai && <p className="text-sm text-muted">O teste é montado pelo Claude com a página aberta no claude.ai.</p>}
   </div>
 }
