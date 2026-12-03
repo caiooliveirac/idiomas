@@ -153,3 +153,47 @@ Cover, with real, verifiable linguistic facts only:
 5. "quiz": 8 discrimination items mixing the two languages (interleaved), each a Portuguese meaning and two forms: the correct ${L.pt} form and the tempting ${srcName} form (or a hybrid a learner would produce). The learner must pick the ${L.pt} one.
 Return ONLY JSON {"intro":"2-3 sentences in Portuguese on how close the languages are and how much transfers","correspondences":[{"rule":"short rule, e.g. pt -ção ↔ es -ción","examples":[{"src":"${srcName} word","tgt":"${L.pt} word"${nonLatin(L) ? ',"translit":"romanization"' : ''},"pt":"meaning"}]}],"falseFriends":[{"tgt":"${L.pt} word"${nonLatin(L) ? ',"translit":"romanization"' : ''},"looks":"similar ${srcName} word","means":"what the ${L.pt} word really means, Portuguese","trap":"short Portuguese note"}],"grammar":[{"ok":true,"point":"short Portuguese explanation with a mini example"}],"text":{"t":"paragraph in ${L.pt}","guess":["guessable words exactly as written"]},"quiz":[{"pt":"meaning in Portuguese","right":"${L.pt} form","wrong":"tempting ${srcName}-like form","why":"3-10 Portuguese words"}]}`
 }
+
+// ---------- Textos reais (web) ----------
+/** Glossário e perguntas para um texto real importado (biblioteca, link ou colado). */
+export function importPrompt(lang: string, level: Level, text: string) {
+  const L = byCode(lang)
+  return `For this authentic ${L.pt} (${lang}) text read by ${LEARNER} at level ${level}, return ONLY JSON {"title":string,"cefr":"estimated CEFR level of the text","glossary":[{"w":"exact word in text","lemma":"dictionary form"${nonLatin(L) ? ',"translit":"romanization"' : ''},"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese"}],"questions":["3 open questions in the target language that need inference or the learner's medical/tech/travel experience"]}
+Glossary: 15-30 entries, ONLY words this learner probably does not know at ${level} (skip the ones they should know).
+
+TEXT:
+${text.slice(0, 12000)}`
+}
+
+/** Versão graduada de um texto real (graded reader): mesmo conteúdo e mesma ordem, vocabulário e sintaxe no nível i+1. */
+export function adaptPrompt(lang: string, level: Level, title: string, text: string, coverage: string) {
+  const L = byCode(lang), beg = isBeginner(level)
+  return `Rewrite this authentic ${L.pt} (${lang}) text as a graded-reader version for ${LEARNER} at level ${level} (comprehensible input, i+1, ~98% known words). Keep the same facts, order and key domain terms (they are what the learner needs for real sources), but use ${beg ? 'the ~800 most frequent words, short main clauses, present/perfect tenses and repetition' : 'frequent vocabulary, clearer sentences, at most one subordinate clause per sentence'}. Do not add facts. Keep it in ${L.native}.
+Calibration from the learner's recent coverage: ${coverage}
+Return ONLY JSON {"title":string,"paragraphs":[string]${beg ? ',"paragraphs_pt":["Portuguese translation of each paragraph"]' : ''}${nonLatin(L) ? ',"paragraphs_translit":["romanization of each paragraph"]' : ''},"glossary":[{"w":"exact word as written in your version","lemma":"dictionary form"${nonLatin(L) ? ',"translit":"romanization"' : ''},"gloss":"short explanation in ${glossLang(level)}","pt":"Portuguese"}],"questions":["3 open questions in the target language"],"kept_terms":["5-12 key terms from the original kept on purpose"]}
+
+ORIGINAL ("${title}"):
+${text.slice(0, 12000)}`
+}
+
+/** Análise do texto inteiro: gênero, estrutura, coesão, gramática em uso, campos semânticos e o que está nas entrelinhas. */
+export function textAnalysisPrompt(lang: string, level: Level, title: string, text: string) {
+  const L = byCode(lang)
+  return `You are a linguist and reading coach. Analyse this ${L.pt} (${lang}) text for ${LEARNER}, level ${level}. Goal: help them read real sources (news, medical and tech articles) with understanding of grammar, syntax and meaning. All explanations in Portuguese; quotes exactly as in the text.
+Return ONLY JSON {"genre":"text type and purpose","register":"register and tone, with 1 short justification","gist":"2-3 sentence summary","structure":[{"p":paragraph number starting at 1,"role":"what this paragraph does in the argument (introduz, define, contrasta, exemplifica, conclui…)"}],"connectors":[{"t":"connector exactly as in text","fn":"logical function (causa, concessão, contraste, consequência, adição, tempo…)","pt":"Portuguese equivalent"}],"cohesion":[{"t":"pronoun/demonstrative/synonym exactly as in text","ref":"what it refers back or forward to"}],"grammar":[{"name":"structure in the target language + Portuguese name","ex":"one example quoted from the text","why":"1-2 sentences: form and why it is used here"}],"fields":[{"name":"semantic field in Portuguese","words":["words from the text"]}],"between_lines":["2-4 inferences, implicit assumptions, stance or bias of the author"],"cefr":"estimated CEFR level of the text","for_you":"one concrete reading strategy for this kind of text at the learner's level"}
+Max 8 connectors, 6 cohesion items, 5 grammar items, 4 fields.
+
+TITLE: ${title}
+TEXT:
+${text.slice(0, 12000)}`
+}
+
+/** Análise profunda de uma frase: hierarquia de orações, papéis semânticos, tema/rema e comparação com o português. */
+export function deepSentPrompt(lang: string, level: Level, sentence: string, context: string) {
+  const L = byCode(lang)
+  return `You are a linguist. Give a deep syntactic, semantic and pragmatic analysis of one ${L.pt} (${lang}) sentence for ${LEARNER}, level ${level}. Explanations in Portuguese; quotes exactly as in the sentence.
+Sentence: "${sentence}"
+Context (surrounding text): "${context.slice(0, 1200)}"
+Return ONLY JSON {"clauses":[{"t":"clause text exactly as in the sentence","type":"oração principal | subordinada (substantiva/adjetiva/adverbial + tipo: causal, concessiva, relativa, final, condicional, temporal…) | infinitiva | coordenada","depth":0 for main clauses, 1 for clauses depending on a main clause, 2 for deeper,"link":"conjunction/relative pronoun that introduces it, or empty","verb":"finite or main verb","tam":"tense, mood, aspect and voice of that verb in Portuguese, e.g. 'Präteritum, indicativo, voz passiva com werden'"}],"roles":[{"t":"phrase exactly as in the sentence","role":"semantic role in Portuguese: agente, paciente, experienciador, beneficiário, instrumento, lugar, tempo, causa, finalidade, modo, tema…","note":"very short"}],"theme_rheme":"which part is known information (tema) and which is new (rema), and why this word order","modality":"modality, hedging or evaluation in the sentence (or empty)","pragmatics":"implicature, tone or what the author wants the reader to think (or empty)","ambiguity":"possible ambiguity or tricky reading (or empty)","vs_pt":"how Portuguese would build the same sentence differently and the typical Brazilian mistake","simple":"the sentence rewritten in simpler ${L.native} at level ${level}"}
+Clauses in sentence order; the clause texts together should cover the sentence.`
+}

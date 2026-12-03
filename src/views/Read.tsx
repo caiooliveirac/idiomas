@@ -8,7 +8,10 @@ import { speak, stopSpeaking, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Empty } from '../ui'
 import RecastBox from './Recast'
 import { WordSheet } from './WordSheet'
-import { prepPrompt } from '../lib/prompts'
+import { prepPrompt, importPrompt, adaptPrompt } from '../lib/prompts'
+import RealSources, { type RealText } from './Sources'
+import { TextAnalysis } from './Analysis'
+import { markRead, listLib } from '../lib/sources'
 import { isNew } from '../lib/fsrs'
 
 const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
@@ -72,8 +75,34 @@ export default function Read() {
     if (own.trim().length < 40) { ask.setMsg('Cole um texto um pouco maior.'); return }
     d.cur = { id: 't' + Date.now(), theme: 'proprio', title: srcTitle.trim() || 'Texto importado', paragraphs: toParas(own), glossary: [], questions: [], started: Date.now() }
     d.marked = new Set(); setDone(null); saveCur(); bump()
-    const j = await ask.run<any>(`For this ${lang.pt} (${code}) text read by a ${lv} learner, return ONLY JSON {"title":string,"glossary":[{"w":"exact word in text","lemma":"dictionary form","gloss":"short explanation","pt":"Portuguese"}],"questions":["3 open questions in the target language"]} with 15-30 glossary entries.\n\nTEXT:\n${own.slice(0, 12000)}`)
-    if (j && d.cur) { Object.assign(d.cur, { title: srcTitle.trim() || j.title || d.cur.title, glossary: j.glossary || [], questions: j.questions || [] }); saveCur(); bump() }
+    const j = await ask.run<any>(importPrompt(code, lv, own))
+    if (j && d.cur) { Object.assign(d.cur, { title: srcTitle.trim() || j.title || d.cur.title, glossary: j.glossary || [], questions: j.questions || [], cefr: j.cefr }); saveCur(); bump() }
+  }
+  // Texto real da web (biblioteca ou link): abre com a fonte citada; glossário e perguntas vêm depois, sem travar a leitura.
+  async function openReal(t: RealText) {
+    const id = 't' + Date.now()
+    d.cur = { id, theme: 'real', title: t.title, paragraphs: t.paragraphs, glossary: [], questions: [], started: Date.now(), source: t.source, libId: t.libId, cefr: t.level }
+    d.marked = new Set(); setDone(null); saveCur(); bump(); window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (t.libId) listLib(code).then(a => { const it = a.find(x => x.id === t.libId); if (it) markRead(code, it) }).catch(() => {})
+    if (!caps.ai) return
+    const j = await ask.run<any>(importPrompt(code, lv, t.paragraphs.join('\n\n')))
+    if (j && d.cur?.id === id) { Object.assign(d.cur, { glossary: j.glossary || [], questions: j.questions || [], cefr: j.cefr || d.cur.cefr }); saveCur(); bump() }
+  }
+  // Graded reader: reescreve o texto real no nível i+1 mantendo fatos e termos-chave; o original continua a um toque.
+  async function adapt() {
+    if (!c) return
+    const j = await ask.run<any>(adaptPrompt(code, lv, c.title, c.paragraphs.join('\n\n'), covAdvice(code)))
+    if (!j || !Array.isArray(j.paragraphs) || !d.cur) return
+    const cur = d.cur
+    cur.alt = { title: cur.title, paragraphs: cur.paragraphs, paragraphs_pt: cur.paragraphs_pt, paragraphs_translit: cur.paragraphs_translit, glossary: cur.glossary, questions: cur.questions }
+    Object.assign(cur, { title: j.title || cur.title, paragraphs: j.paragraphs.map(String), paragraphs_pt: j.paragraphs_pt, paragraphs_translit: j.paragraphs_translit, glossary: j.glossary || [], questions: j.questions?.length ? j.questions : cur.questions, adapted: true })
+    d.marked = new Set(); saveCur(); bump()
+  }
+  function swapVersion() {
+    const cur = d.cur; if (!cur?.alt) return
+    const now = { title: cur.title, paragraphs: cur.paragraphs, paragraphs_pt: cur.paragraphs_pt, paragraphs_translit: cur.paragraphs_translit, glossary: cur.glossary, questions: cur.questions }
+    Object.assign(cur, cur.alt, { adapted: !cur.adapted }); cur.alt = now
+    saveCur(); bump()
   }
   const glossFor = (w: string) => { const k = norm(w); return c?.glossary.find(g => norm(g.w) === k) }
   function tap(w: string, sent: string) {
@@ -106,7 +135,7 @@ export default function Read() {
     const miss = items.filter(i => !i.g)
     if (miss.length && caps.ai) { const j = await ask.run<any>(glossPrompt(code, lv, miss.map(i => ({ w: i.form, s: i.s }))), 'quick'); (j?.items || []).forEach((x: any) => { const it = miss.find(i => norm(i.form) === norm(x.w)); if (it) it.g = x }) }
     const n = addCards(items.map(i => ({ word: i.m, lemma: i.g?.lemma || i.form, front: i.s ? i.s.replace(i.form, `**${i.form}**`) : `**${i.form}**`, de: i.g?.gloss || '', pt: i.g?.pt || '', translit: i.g?.translit })), c.theme, c.title)
-    saveText({ id: c.id, date: today(), title: c.title, theme: c.theme, folge: c.folge || null, words, unknown: [...d.marked], coverage: +cov.toFixed(4) })
+    saveText({ id: c.id, date: today(), title: c.title, theme: c.theme, folge: c.folge || null, words, unknown: [...d.marked], coverage: +cov.toFixed(4), ...(c.source ? { url: c.source.url, source: c.source.name } : {}) })
     if (c.theme === 'serie' && c.summary) { d.prof.series = { ...d.prof.series, folge: c.folge || d.prof.series.folge + 1, summary: c.summary }; saveProf() }
     const dd = day(); dd.readings++; dd.words += words; saveDay(); saveLex()
     d.cur = null; d.marked = new Set(); saveCur(); setDone({ cov, cards: n, words }); setSheet(null); bump()
@@ -120,10 +149,12 @@ export default function Read() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="field flex-[1_1_220px]">Tema<select className="input" value={theme} onChange={e => setTheme(e.target.value)}>
             {Object.entries(THEMES).map(([k, v]) => <option key={k} value={k}>{k === 'serie' ? `Série “${d.prof.series.title}”, episódio ${d.prof.series.folge + 1}` : v.pt}</option>)}
+            <option value="real">Textos reais da web (biblioteca, pedidos e links)</option>
             <option value="proprio">Colar um texto meu</option></select></label>
-          {theme !== 'proprio' && <label className="field flex-[0_1_150px]">Tamanho<select className="input" value={len} onChange={e => setLen(+e.target.value)}>{[120, 180, 260, 380, 500, 750].map(n => <option key={n} value={n}>{n} palavras</option>)}</select></label>}
-          {theme !== 'proprio' && <button className="btn y" disabled={ask.busy || !caps.ai} onClick={generate}>{ask.busy ? 'Gerando…' : 'Gerar texto'}</button>}
+          {theme !== 'proprio' && theme !== 'real' && <label className="field flex-[0_1_150px]">Tamanho<select className="input" value={len} onChange={e => setLen(+e.target.value)}>{[120, 180, 260, 380, 500, 750].map(n => <option key={n} value={n}>{n} palavras</option>)}</select></label>}
+          {theme !== 'proprio' && theme !== 'real' && <button className="btn y" disabled={ask.busy || !caps.ai} onClick={generate}>{ask.busy ? 'Gerando…' : 'Gerar texto'}</button>}
         </div>
+        {theme === 'real' && <RealSources onRead={openReal} />}
         {theme === 'proprio' && <div className="mt-3 flex flex-col gap-2">
           <div className="flex flex-wrap items-end gap-2">
             <label className="field flex-[1_1_220px]">Título ou fonte<input className="input" value={srcTitle} onChange={e => setSrcTitle(e.target.value)} placeholder="ex.: episódio 12 do podcast X, vídeo sobre insuficiência cardíaca" /></label>
@@ -150,9 +181,11 @@ export default function Read() {
         <div className="grid grid-cols-[minmax(0,1fr)_340px] max-[900px]:grid-cols-1 gap-9 items-start mt-7">
           <article className="max-w-[700px]" dir={lang.rtl ? 'rtl' : 'ltr'}>
             <div className="flex flex-wrap justify-between items-center gap-2 mb-1" dir="ltr">
-              <span className="text-sm text-muted">{c.folge ? `Episódio ${c.folge}` : THEMES[c.theme]?.pt}</span>
+              <span className="text-sm text-muted">{c.folge ? `Episódio ${c.folge}` : c.theme === 'real' ? (c.adapted ? 'Texto real, versão adaptada ao seu nível' : 'Texto real') : c.theme === 'proprio' ? 'Texto importado' : THEMES[c.theme]?.pt}{c.cefr ? ` · nível ${c.cefr}` : ''}</span>
               <span className="flex flex-wrap gap-2">
                 <span className="inline-flex rounded-lg border-2 border-ink overflow-hidden text-sm font-bold">{(['marcar', 'analisar'] as const).map(m => <button key={m} className={'px-3 min-h-8 ' + (mode === m ? 'bg-ink text-bg' : '')} onClick={() => setMode(m)}>{m === 'marcar' ? 'Toque marca' : 'Toque analisa'}</button>)}</span>
+                {c.theme === 'real' && !c.alt && <button className="btn sm ghost" disabled={ask.busy || !caps.ai} onClick={adapt}>Adaptar ao meu nível</button>}
+                {c.alt && <button className="btn sm ghost" onClick={swapVersion}>{c.adapted ? 'Ver o original' : 'Ver a versão adaptada'}</button>}
                 {c.paragraphs_translit && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, tr: !s.tr }))}>{show.tr ? 'Ocultar' : 'Mostrar'} transliteração</button>}
                 {c.paragraphs_pt && <button className="btn sm ghost" onClick={() => setShow(s => ({ ...s, pt: !s.pt }))}>{show.pt ? 'Ocultar' : 'Mostrar'} tradução</button>}
                 {canSpeak() && <><button className="btn sm ghost" onClick={() => play(0)}>{speaking ? '■ Parar' : '▶ Ler ouvindo'}</button>
@@ -160,6 +193,7 @@ export default function Read() {
               </span>
             </div>
             <h2 className="display text-[30px] mb-3" style={{ fontFamily: lang.font }}>{c.title}</h2>
+            {c.source && <p className="text-sm text-muted -mt-1 mb-4" dir="ltr">Fonte: {c.source.url && /^https:\/\//.test(c.source.url) ? <a className="underline" href={c.source.url} target="_blank" rel="noopener noreferrer">{c.source.name}</a> : c.source.name}{c.source.author ? ` · ${c.source.author}` : ''}{c.source.license ? ` · ${c.source.license}` : ''}{c.adapted ? ' · adaptado pelo Claude' : ''}</p>}
             <div className="read" style={{ fontFamily: lang.font ? `${lang.font}, var(--font-read)` : undefined }} dir={lang.rtl ? 'rtl' : 'ltr'}>
               {toks.map((ts, pi) => (
                 <div key={pi} className="mb-5">
@@ -176,6 +210,7 @@ export default function Read() {
                 </div>
               ))}
             </div>
+            <TextAnalysis key={c.id + (c.adapted ? 'a' : 'o')} title={c.title} paragraphs={c.paragraphs} />
             {c.questions.length > 0 && (
               <div className="panel mt-7" dir="ltr">
                 <h2 className="display text-[21px] mb-2">Depois de ler</h2>

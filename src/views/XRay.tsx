@@ -4,6 +4,7 @@ import { app, L, saveCur, addCards } from '../state'
 import { byCode } from '../lib/languages'
 import { wordXrayPrompt, sentXrayPrompt } from '../lib/prompts'
 import { useAsk, useCaps } from '../ui'
+import { DeepSent } from './Analysis'
 
 export const ROLE_COLOR: Record<string, string> = {
   'sujeito': '#2448c9', 'verbo': '#c8102e', 'objeto direto': '#137a43', 'objeto indireto': '#b45309', 'objeto preposicionado': '#7c3aed',
@@ -87,6 +88,7 @@ export function SentXRay({ sentence, host, save = () => saveCur() }: { sentence:
       <p className="mt-3"><b>Tradução:</b> {x.natural}</p>
       {x.structures?.map((s: any, i: number) => <div key={i} className="mt-2"><b>{s.name}</b><p className="text-sm text-muted">{s.why}</p></div>)}
       {x.variation?.t && <p className="mt-2 text-sm"><b>Dito de outro jeito:</b> <span className="font-read" style={{ fontFamily: lang.font }}>{x.variation.t}</span> <span className="text-muted">{x.variation.pt}</span></p>}
+      <DeepSent sentence={sentence} host={host} save={save} />
     </div>
   )
 }
