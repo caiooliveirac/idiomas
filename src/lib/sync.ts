@@ -40,6 +40,8 @@ export interface SyncDeps {
 
 export const STATE_PATH = 'sync/state'
 const MAX_ITEMS = 150
+/** Documentos que o servidor funde em vez de escolher um lado (server/syncMerge.mjs). */
+const MERGEABLE = /^l-[a-z]{2}\/(cards|days|events)\/[^/]+$/
 
 /** Coleções de cada idioma que a semeadura percorre. `meta`, `game`, `scn` e `agent` trazem os documentos soltos. */
 export const LANG_COLS = ['cards', 'days', 'texts', 'listen', 'library', 'library-req', 'inbox', 'events', 'xs', 'game', 'meta', 'clips', 'frames',
@@ -57,6 +59,8 @@ const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
 export class SyncEngine {
   st: SyncState
   private running: Promise<void> | null = null
+  /** caminhos que o servidor já mandou nesta sessão: a semeadura não os reenvia */
+  private pulled = new Set<string>()
   constructor(private d: SyncDeps, st?: SyncState | null) {
     this.st = st && st.v === 1 ? { ...emptyState(), ...st, dirty: { ...(st.dirty || {}) } } : emptyState()
   }
@@ -78,15 +82,21 @@ export class SyncEngine {
 
   private async run({ pullOnly = false }) {
     await this.d.idle()
-    const first = !this.st.seeded && this.st.rev === 0
-    if (first || pullOnly) {
+    if (!this.st.seeded) {
+      // Antes do primeiro puxão, o que se soma (cards, dias, eventos) fica marcado com a versão local: o puxão
+      // pula caminho marcado, e o envio funde no servidor em vez de o servidor apagar o estudo deste aparelho.
+      // O resto (perfil, global…) entra com t=0 e perde para o servidor, o que protege de perfil padrão.
+      const all = await this.seedPaths()
+      for (const p of all) if (MERGEABLE.test(p) && !(p in this.st.dirty)) this.st.dirty[p] = 0
+      this.d.saveState?.(this.st)
       await this.pull()
       if (pullOnly) return
-    }
-    if (!this.st.seeded) {
-      for (const p of await this.seedPaths()) if (!(p in this.st.dirty)) this.st.dirty[p] = 0
+      for (const p of all) if (!(p in this.st.dirty) && !(this.pulled.has(p))) this.st.dirty[p] = 0
       this.st.seeded = true
       this.d.saveState?.(this.st)
+    } else if (pullOnly) {
+      await this.pull()
+      return
     }
     await this.push()
     await this.pull()
@@ -140,6 +150,7 @@ export class SyncEngine {
     const touched: string[] = []
     for (const c of r.changes || []) {
       if (skipPath(c.path) || c.path in this.st.dirty) continue   // mudou aqui de novo: a próxima rodada manda
+      this.pulled.add(c.path)
       const cur = await this.d.get(c.path)
       if (c.deleted) { if (cur != null) { await this.d.rawDel(c.path); touched.push(c.path) } continue }
       if (sameJson(cur, c.data)) continue

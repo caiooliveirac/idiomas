@@ -46,6 +46,23 @@ describe('SyncEngine', () => {
     expect(web.l.m.get('l-de/cards/a')).toEqual({ id: 'a', reps: 7, last: 100 })
   })
 
+  it('ligar a sync num aparelho que já estudou não perde o estudo dele (achado do Codex)', async () => {
+    const srv = memStore()
+    const art = device(srv, 'artifact')
+    art.l.m.set('l-de', { level: 'B2' })
+    art.l.m.set('l-de/cards/a', { id: 'a', reps: 2, last: 10 })
+    await art.e.round()
+    const web = device(srv, 'web-1')
+    web.l.m.set('l-de', { level: 'A0' })
+    web.l.m.set('l-de/cards/a', { id: 'a', reps: 10, last: 99 })
+    web.l.m.set('l-de/days/d1', { id: 'd1', reviews: 30 })
+    await web.e.round()
+    expect(web.l.m.get('l-de/cards/a').reps).toBe(10)
+    expect(srv.docs.get('l-de/cards/a').data.reps).toBe(10)
+    expect(srv.docs.get('l-de/days/d1').data.reviews).toBe(30)
+    expect(web.l.m.get('l-de')).toEqual({ level: 'B2' })
+  })
+
   it('estudo nos dois lados no mesmo dia: cards pelo que revisou mais, dia somando o melhor', async () => {
     const srv = memStore()
     const art = device(srv, 'artifact'), web = device(srv, 'web-1')

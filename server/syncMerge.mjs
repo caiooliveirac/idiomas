@@ -2,8 +2,9 @@
 // e testado em src/lib/syncMerge.test.ts.
 //
 // Cada documento chega com `t` (quando o aparelho o gravou). Por tipo de caminho:
-//   card   l-xx/cards/<id>        quem tem mais revisões (reps, depois last) leva o agendamento; apagar vence
-//                                 (lápide, como o `gone` da D-73); o outro lado só preenche campo vazio.
+//   card   l-xx/cards/<id>        o agendamento (SCHED) vem de quem tem mais revisões (reps, depois last);
+//                                 o conteúdo (frente, tradução, suspensão, aprovação) vem de quem gravou por
+//                                 último, inclusive campo removido. Apagar vence (lápide, como o `gone` da D-73).
 //   dia    l-xx/days/<data>       contadores pelo maior valor de cada lado, `sec` por chave; nada se perde
 //                                 quando os dois aparelhos estudaram no mesmo dia.
 //   eventos l-xx/events/<id>      união por id do evento (log imutável, W01).
@@ -26,16 +27,19 @@ export function kindOf(path) {
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v)
 
-function fill(keep, other) {
-  const o = { ...keep }
-  for (const [k, v] of Object.entries(other)) if ((o[k] === undefined || o[k] === null || o[k] === '') && v !== undefined) o[k] = v
-  return o
-}
+/** Campos do FSRS (STATE_KEYS de src/lib/fsrs.ts menos `suspended`, que é decisão do aluno e segue o mais recente). */
+export const SCHED = ['state', 'due', 'S', 'D', 'reps', 'lapses', 'last', 'v', 'step', 'sched', 'lapseRun']
 
-export function mergeCard(a, b) {
+/** a e b com o instante de gravação de cada um. */
+export function mergeCard(a, aT, b, bT) {
   const ka = [num(a.reps), num(a.last)], kb = [num(b.reps), num(b.last)]
-  const bWins = kb[0] > ka[0] || (kb[0] === ka[0] && kb[1] > ka[1])
-  return bWins ? fill(b, a) : fill(a, b)
+  const bNewer = num(bT) >= num(aT)
+  const bSched = kb[0] > ka[0] || (kb[0] === ka[0] && (kb[1] > ka[1] || (kb[1] === ka[1] && bNewer)))
+  const content = bNewer ? b : a, sched = bSched ? b : a
+  const o = {}
+  for (const [k, v] of Object.entries(content)) if (!SCHED.includes(k)) o[k] = v
+  for (const k of SCHED) if (sched[k] !== undefined) o[k] = sched[k]
+  return o
 }
 
 export function mergeDay(a, b) {
@@ -77,7 +81,7 @@ export function resolve(path, cur, inc) {
     if (cur.deleted) return null
     if (incoming.deleted) return { data: null, deleted: true, at }
     if (!isObj(cur.data) || !isObj(incoming.data)) return t >= num(cur.at) ? incoming : null
-    const data = mergeCard(cur.data, incoming.data)
+    const data = mergeCard(cur.data, cur.at, incoming.data, t)
     return same(data, cur.data) ? null : { data, deleted: false, at }
   }
   if ((kind === 'day' || kind === 'events') && !cur.deleted && !incoming.deleted && isObj(cur.data) && isObj(incoming.data)) {
@@ -89,6 +93,13 @@ export function resolve(path, cur, inc) {
   return incoming
 }
 
-function same(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b)
+/** JSON com chaves ordenadas: a ordem das chaves não conta como mudança. */
+function stable(v) {
+  if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']'
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
+  return JSON.stringify(v) ?? 'null'
+}
+
+export function same(a, b) {
+  return stable(a) === stable(b)
 }

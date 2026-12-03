@@ -26,6 +26,13 @@ describe('resolve', () => {
     expect(r.data).toMatchObject({ reps: 5, due: 99, pt: 'casa' })
     expect(resolve('l-de/cards/a', { ...cur, data: { ...cur.data, pt: 'casa' } }, inc)).toBeNull()
   })
+  it('card: conteúdo mais recente vence, inclusive campo removido, sem mexer no agendamento (achado do Codex)', () => {
+    const cur = { data: { id: 'a', reps: 5, last: 10, due: 99, front: 'velha', suspended: { at: 1, why: 'leech' } }, deleted: false, at: 100 }
+    const reativado = { data: { id: 'a', reps: 5, last: 10, due: 99, front: 'nova' }, t: 200 }
+    expect(resolve('l-de/cards/a', cur, reativado).data).toEqual({ id: 'a', front: 'nova', reps: 5, last: 10, due: 99 })
+    const antigo = { data: { id: 'a', reps: 9, last: 50, due: 300, front: 'antiga' }, t: 50 }
+    expect(resolve('l-de/cards/a', cur, antigo).data).toEqual({ id: 'a', front: 'velha', suspended: { at: 1, why: 'leech' }, reps: 9, last: 50, due: 300 })
+  })
   it('card: apagar vence e não volta', () => {
     const cur = { data: { id: 'a', reps: 5 }, deleted: false, at: 100 }
     expect(resolve('l-de/cards/a', cur, { deleted: true, t: 1 })).toMatchObject({ deleted: true, data: null })
@@ -62,6 +69,13 @@ describe('runSync', () => {
     expect(a2.more).toBe(false)
     const again = await runSync(st, { device: 'artifact', since: a2.rev })
     expect(again.changes).toEqual([])
+  })
+  it('quem perde a fusão recebe a versão do servidor, mesmo com o cursor adiante (achado do Codex)', async () => {
+    const st = memStore()
+    const a = await runSync(st, { device: 'a', since: 0, push: [{ path: 'global', data: { v: 'novo' }, t: 100 }] })
+    const r = await runSync(st, { device: 'b', since: a.rev, push: [{ path: 'global', data: { v: 'velho' }, t: 1 }] })
+    expect(r.written).toBe(0)
+    expect(r.changes).toEqual([{ path: 'global', data: { v: 'novo' }, deleted: false, rev: 1 }])
   })
   it('pagina pelo tamanho', async () => {
     const st = memStore()

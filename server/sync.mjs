@@ -33,17 +33,23 @@ export function checkBody(body) {
 
 /**
  * store: { tx(fn) } onde fn recebe { get(path), put(path, rec, device) } e
- *        changes(since, limit) → [{ path, data, deleted, rev }], head() → maior rev.
+ *        changes(since, limit) → [{ path, data, deleted, rev }], head() → maior rev, rows(paths) → as linhas atuais.
+ * As transações de escrita são em fila (uma por vez): a revisão nasce na ordem do commit, então um leitor
+ * nunca vê a revisão 11 antes de a 10 existir, e dois aparelhos que criam o mesmo caminho se fundem.
  */
 export async function runSync(store, raw) {
   const { device, since, push, maxBytes } = checkBody(raw)
   let written = 0
+  // Caminhos mandados que perderam a fusão: o aparelho recebe a versão do servidor para não ficar divergente,
+  // mesmo que o cursor dele já tenha passado dessa revisão.
+  const kept = []
   if (push.length) {
     await store.tx(async t => {
       for (const p of push) {
         const cur = await t.get(p.path)
         const r = resolve(p.path, cur, p)
         if (r) { await t.put(p.path, r, device); written++ }
+        else if (cur) kept.push(p.path)
       }
     })
   }
@@ -57,7 +63,9 @@ export async function runSync(store, raw) {
     changes.push(r); size += n; rev = r.rev
   }
   const head = await store.head()
-  return { rev, head, more: rev < head, written, changes }
+  const have = new Set(changes.map(c => c.path))
+  const extra = kept.length ? (await store.rows(kept.filter(p => !have.has(p)))) : []
+  return { rev, head, more: rev < head, written, changes: [...changes, ...extra] }
 }
 
 /** Banco em memória com a mesma semântica do Postgres, para os testes. */
@@ -77,6 +85,9 @@ export function memStore() {
         .map(([path, d]) => ({ path, data: d.data, deleted: d.deleted, rev: d.rev }))
     },
     async head() { return seq },
+    async rows(paths) {
+      return paths.filter(p => docs.has(p)).map(p => { const d = docs.get(p); return { path: p, data: d.data, deleted: d.deleted, rev: d.rev } })
+    },
   }
 }
 
@@ -87,6 +98,8 @@ export function pgStore(pool) {
       const c = await pool.connect()
       try {
         await c.query('BEGIN')
+        // uma escrita por vez no banco inteiro: revisões em ordem de commit e fusão contra a linha que venceu
+        await c.query('SELECT pg_advisory_xact_lock(7460019)')
         await fn({
           get: async p => {
             const r = await c.query('SELECT data, deleted, at_ms FROM sync_doc WHERE path = $1 FOR UPDATE', [p])
@@ -116,6 +129,11 @@ export function pgStore(pool) {
     async head() {
       const r = await pool.query('SELECT COALESCE(MAX(rev), 0) AS h FROM sync_doc')
       return Number(r.rows[0].h)
+    },
+    async rows(paths) {
+      if (!paths.length) return []
+      const r = await pool.query('SELECT path, data, deleted, rev FROM sync_doc WHERE path = ANY($1)', [paths])
+      return r.rows.map(x => ({ path: x.path, data: x.data, deleted: x.deleted, rev: Number(x.rev) }))
     },
   }
 }
