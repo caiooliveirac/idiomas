@@ -18,11 +18,18 @@ export function clean(s: unknown): string {
     .replace(/\s+/g, ' ').trim()
 }
 
+/** Separador pelas primeiras linhas, contando só fora de aspas; ganha o que aparece em mais linhas (consistência). */
+export function guessSep(body: string): string {
+  const lines = body.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).slice(0, 20)
+  const outside = (l: string, c: string) => { let n = 0, q = false; for (const ch of l) { if (ch === '"') q = !q; else if (!q && ch === c) n++ } return n }
+  const score = (c: string) => { const ns = lines.map(l => outside(l, c)); return [ns.filter(n => n > 0).length, ns.reduce((a, b) => a + b, 0)] }
+  return (['\t', ';', ','] as const).map(c => [c, ...score(c)] as const).sort((a, b) => b[1] - a[1] || b[2] - a[2])[0][0]
+}
+
 /** CSV/TSV com aspas (RFC 4180). Separador: o do cabeçalho do Anki, senão o mais frequente na 1ª linha (tab, ;, ,). */
 export function splitRows(text: string, sep?: string): string[][] {
   const body = text.replace(/^﻿/, '')
-  const first = body.split(/\r?\n/).find(l => l.trim() && !l.startsWith('#')) || ''
-  const s = sep || (['\t', ';', ','] as const).map(c => [c, first.split(c).length] as const).sort((a, b) => b[1] - a[1])[0][0]
+  const s = sep || guessSep(body)
   const rows: string[][] = []
   let row: string[] = [], cell = '', q = false
   for (let i = 0; i < body.length; i++) {

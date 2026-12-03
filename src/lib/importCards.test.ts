@@ -22,6 +22,10 @@ describe('importar cards (I-91)', () => {
     expect(p.format).toBe('csv')
     expect(p.rows.map(r => r.pt)).toEqual(['insuficiência cardíaca; crônica', 'pronto-socorro'])
   })
+  it('separador ignora o que está entre aspas (achado do Codex no #76)', () => {
+    const p = parseDeck('Hund,"cachorro; cão; canino"\nKatze,gato\n')
+    expect(p.rows.map(r => [r.lemma, r.pt])).toEqual([['Hund', 'cachorro; cão; canino'], ['Katze', 'gato']])
+  })
   it('CSV com cabeçalho reconhece frase e marca a palavra', () => {
     const p = parseDeck('palavra,frase,tradução\nbellt,Der Hund bellt laut.,late\n')
     expect(p.rows[0]).toMatchObject({ lemma: 'bellt', front: 'Der Hund bellt laut.', pt: 'late' })
