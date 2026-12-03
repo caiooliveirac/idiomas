@@ -40,3 +40,18 @@ Transferência para idiomas sem rótulo (treina nos outros quatro alfabéticos, 
 - **Japonês vai bem**, em parte porque os exemplos do OpenJLPT são curtos e o nível dos kanji (lista de Waller, também via OpenJLPT) acompanha o nível gramatical. Fontes diferentes do mesmo projeto: risco de otimismo.
 - **ReadMe++ é por frase**; os textos do app são parágrafos. O modelo responde a médias por frase, então serve, mas o erro em parágrafos reais ainda não foi medido.
 - O estimador não substitui o Claude nem o mapa de palavras: a UI mostra os três sinais separados (forma, cobertura pessoal, opinião do Claude).
+
+## Ciclo 3: lista de frequência do W10 (2026-12-03)
+
+Com os pacotes por idioma do W10 (`src/data/lang/packs/<lang>.json`, 20.000 formas), medi o traço `rare` (proporção de palavras fora das 2.000 formas mais frequentes; fora da lista conta como rara) e a média de log(rank).
+
+| Idioma | AUC de `rare` (≤A2 × ≥B2) | ±1 nível sem → com frequência | MAE sem → com |
+|---|---|---|---|
+| de | 0,56 | 46,9% → 48,0% | 1,51 → 1,47 |
+| ja | 0,55 | 98,8% → 98,2% | 0,50 → 0,49 |
+| ar | 0,48 | 87,9% → 86,9% | 0,72 → 0,75 |
+| en | 0,70 | 96,6% → 97,3% | 0,57 → 0,53 |
+| fr | 0,60 | 93,5% → 94,1% | 0,57 → 0,55 |
+| ru | 0,64 | 88,2% → 88,8% | 0,80 → 0,79 |
+
+**Decisão:** o ganho é pequeno e piora o árabe; o modelo calibrado fica sem a frequência (não depende de baixar o pacote). A frequência aparece como sinal separado em "Medidas" quando o pacote do idioma carrega. Por que tão pouco: nestas bases os textos simples mantêm as palavras de conteúdo do original (DEplain é simplificação do mesmo texto; ReadMe++ é por frase) e a dificuldade está na sintaxe. Isso confirma, com dado, a regra do ROADMAP de não supor que vocabulário basta. O alemão continua fraco: a próxima melhoria é ter textos alemães rotulados de B1 (elg-cefr-de ou merlin-de, via Hugging Face).
