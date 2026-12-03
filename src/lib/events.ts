@@ -95,6 +95,7 @@ export function validateEvent(e: any, lang?: string): string[] {
   for (const k of ['ms', 'hints', 'n'] as const) if (e[k] !== undefined && (!isNum(e[k]) || e[k] < 0)) err.push(k)
   if (typeof e.src !== 'string' || !e.src) err.push('src')
   if (!isNum(e.v)) err.push('v')
+  if (!err.length && jsonBytes(e) > EVENT_MAX_BYTES) err.push('grande demais')
   if (e.kind === 'review') {
     if (!e.item) err.push('review sem item')
     if (![1, 2, 3, 4].includes(e.grade)) err.push('review sem grade')
@@ -171,7 +172,12 @@ export function rebuildCard(base: Card, events: LearningEvent[]): Card {
 export const monthKey = (t: number) => new Date(t).toISOString().slice(0, 7)
 export const chunkId = (month: string, dev: string, part: number) => `${month}~${dev}~${part}`
 export const CHUNK_MAX_BYTES = 180_000
-export const chunkBytes = (c: { events: LearningEvent[] }) => JSON.stringify(c).length
+/** Bytes UTF-8 do JSON (o limite do db é em bytes; ja/ar/zh ocupam 2–3 bytes por caractere). */
+const enc = new TextEncoder()
+export const jsonBytes = (x: unknown) => enc.encode(JSON.stringify(x)).length
+export const chunkBytes = (c: { events: LearningEvent[] }) => jsonBytes(c)
+/** Um evento sozinho nunca passa disto (garante que sempre cabe num lote). */
+export const EVENT_MAX_BYTES = 32_000
 
 /** União por id, ordenada por tempo. Idempotente: mergeEvents(a, a) = a. */
 export function mergeEvents(a: LearningEvent[], b: LearningEvent[]): LearningEvent[] {
@@ -263,7 +269,7 @@ export class EventLog {
           if (!rest.length) break
           // cabe quanto couber; o resto vai para a parte seguinte (documento cheio)
           let size = chunkBytes(cur), n = 0
-          for (const e of rest) { const s = JSON.stringify(e).length + 1; if (size + s > CHUNK_MAX_BYTES && (cur.events.length || n)) break; size += s; n++ }
+          for (const e of rest) { const s = jsonBytes(e) + 1; if (size + s > CHUNK_MAX_BYTES && (cur.events.length || n)) break; size += s; n++ }
           if (n) {
             const take = rest.slice(0, n)
             await this.store.setChunk(lang, id, { ...cur, events: mergeEvents(cur.events, take) })

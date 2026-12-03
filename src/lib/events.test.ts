@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { schedule, DAY, MIN, type Card, type Grade } from './fsrs'
 import {
   makeEvent, validateEvent, reviewEvent, rebuildCard, mergeEvents, revlogRows, revlogCsv, REVLOG_HEADER, summarize,
-  chunkId, monthKey, EventLog, CHUNK_MAX_BYTES, encounterEvent, encounterCounts, ENCOUNTER_MAX, type Chunk, type EventStore, type LearningEvent,
+  chunkId, monthKey, EventLog, CHUNK_MAX_BYTES, encounterEvent, encounterCounts, ENCOUNTER_MAX, jsonBytes, EVENT_MAX_BYTES, type Chunk, type EventStore, type LearningEvent,
 } from './events'
 import * as contracts from '../contracts'
 
@@ -198,11 +198,23 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     for (let i = 0; i < 1200; i++) log.record(ev('de', T0 + i, { meta: { s: big } }))
     expect(await log.flush()).toBe(1200)
     expect(f.docs.size).toBeGreaterThan(1)
-    for (const c of f.docs.values()) expect(JSON.stringify(c).length).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
+    for (const c of f.docs.values()) expect(jsonBytes(c)).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
     expect(f.all('de')).toHaveLength(1200)
     // segundo lote continua na última parte
     log.record(ev('de', T0 + 5000)); await log.flush()
     expect(f.all('de')).toHaveLength(1201)
+  })
+  it('mede bytes UTF-8: 600 ditados em japonês não passam do limite (revisão do Codex no #24)', async () => {
+    const f = fakeStore(), log = new EventLog(f.store, 'd')
+    const jp = '日本語の文を書き取りの練習で使います。'.repeat(7).slice(0, 120)
+    for (let i = 0; i < 600; i++) log.record(ev('ja', T0 + i, { kind: 'dictation', modality: 'listen', result: 'ok', item: jp }))
+    expect(await log.flush()).toBe(600)
+    expect(f.docs.size).toBeGreaterThan(1)
+    for (const c of f.docs.values()) expect(jsonBytes(c)).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
+  })
+  it('evento acima de EVENT_MAX_BYTES é inválido', () => {
+    const e = ev('ar', T0, { meta: { s: 'ب'.repeat(EVENT_MAX_BYTES / 2) } })
+    expect(validateEvent(e)).toContain('grande demais')
   })
   it('meses diferentes vão para documentos diferentes', async () => {
     const f = fakeStore(), log = new EventLog(f.store, 'd')

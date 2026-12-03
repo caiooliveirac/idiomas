@@ -102,6 +102,8 @@ CSV `card_id,review_time,review_rating,review_state,review_duration` (README "Re
 - [ ] program-state.json atualizado como "concluída"
 - [ ] Depois do merge do W02 (#27): rebuildCard aceita as opções do agendador e compara S/D/state (due passa a depender da agenda)
 
+**Ciclo 3 (revisão independente do Codex no PR #24).** Três achados reais, corrigidos no PR seguinte: (a) o tamanho do lote era medido em caracteres UTF-16, e japonês/árabe passavam de 256 KiB em bytes; agora `jsonBytes` mede UTF-8 e um evento sozinho tem teto de 32 KB (teste com 600 ditados em japonês); (b) no modo localStorage, `setNow` engolia falha de cota e a fila era limpa; agora lança e os eventos ficam na fila; (c) o id do evento de revisão do inbox truncava o `rid` e podia colidir; agora é `ea:` + `rid` inteiro.
+
 ## Marcas (D-31)
 - [INSPIRADO EM: fsrs-optimizer, https://github.com/open-spaced-repetition/fsrs-optimizer, BSD-3-Clause] schema do CSV de revisões.
 - [INSPIRADO EM: ts-fsrs, https://github.com/open-spaced-repetition/ts-fsrs, MIT] campos do `rv` (estado, S/D, scheduled).
