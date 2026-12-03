@@ -5,7 +5,7 @@
 import type { ItemLike } from './item'
 import type { Verdict } from './answer'
 
-export type Format = 'flip' | 'choose' | 'contrast' | 'cloze' | 'audio-cloze' | 'type' | 'dictation' | 'bricks' | 'produce' | 'pairs' | 'crossword' | 'rajada'
+export type Format = 'flip' | 'choose' | 'contrast' | 'cloze' | 'audio-cloze' | 'type' | 'dictation' | 'bricks' | 'produce' | 'pairs' | 'crossword' | 'rajada' | 'voo' | 'dialogo'
 export type Modality = 'read' | 'listen' | 'speak' | 'write' | 'recall'
 
 export interface Ctx {

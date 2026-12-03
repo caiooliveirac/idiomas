@@ -9,8 +9,8 @@ export interface FxStat { n: number; ok: number; last: number; streak: number }
 export type Fx = Partial<Record<Format, FxStat>>
 export interface FxCard extends ItemLike { fx?: Fx; state?: string; lapses?: number }
 
-const GAME_PT: Partial<Record<Format, string>> = { pairs: 'pares', crossword: 'cruzadas', rajada: 'rajada' }
-const GAME_MOD: Partial<Record<Format, Modality>> = { pairs: 'recall', crossword: 'write', rajada: 'write' }
+const GAME_PT: Partial<Record<Format, string>> = { pairs: 'pares', crossword: 'cruzadas', rajada: 'rajada', voo: 'voo', dialogo: 'diálogo' }
+const GAME_MOD: Partial<Record<Format, Modality>> = { pairs: 'recall', crossword: 'write', rajada: 'write', voo: 'write', dialogo: 'write' }
 export const FORMAT_PT = new Proxy({} as Record<Format, string>, { get: (_t, k: string) => typeOf(k as Format)?.pt || GAME_PT[k as Format] || k })
 export const MODALITY = new Proxy({} as Record<Format, Modality>, { get: (_t, k: string) => typeOf(k as Format)?.modality || GAME_MOD[k as Format] || 'recall' })
 
@@ -18,7 +18,7 @@ export const MODALITY = new Proxy({} as Record<Format, Modality>, { get: (_t, k:
 export const LADDER: { key: string; pt: string; formats: Format[]; optional?: boolean }[] = [
   { key: 'reconhece', pt: 'reconhecer', formats: ['flip', 'choose', 'pairs'] },
   { key: 'discrimina', pt: 'distinguir dos parecidos', formats: ['contrast'], optional: true },
-  { key: 'recupera', pt: 'recuperar escrevendo', formats: ['cloze', 'type', 'crossword', 'rajada'] },
+  { key: 'recupera', pt: 'recuperar escrevendo', formats: ['cloze', 'type', 'crossword', 'rajada', 'voo'] },
   { key: 'compreende', pt: 'entender de ouvido e ordenar a frase', formats: ['audio-cloze', 'dictation', 'bricks'] },
   { key: 'produz', pt: 'produzir', formats: ['produce'] },
 ]

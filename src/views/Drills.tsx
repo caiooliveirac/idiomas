@@ -1,8 +1,9 @@
 // W05 · Laboratório de minijogos. Prática extra sobre os cards: não mexe na agenda do FSRS,
 // só acumula evidência por formato (que a rotação dos Cards usa) e grava eventos.
-// Bases: LangTrainer (bars/pares, crossword, fly game/rajada, bricks), h5p-crossword, Loopky (correção).
+// Bases: LangTrainer (bars/pares, crossword, rajada = FlyLeitnerSession, voo = FlyGameModule, diálogo = DialogModule, bricks),
+// h5p-crossword, Loopky (correção). Voo e diálogo entraram no W16 (I-31).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { app, L, day, saveDay, saveCard, bump, go } from '../state'
+import { app, L, day, saveDay, saveCard, bump, go, toast } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
 import { isNew, type Card } from '../lib/fsrs'
 import { judge, charDiff, type DiffTok, type Verdict } from '../lib/formats/answer'
@@ -12,15 +13,20 @@ import { buildCrossword, cwCells, type Crossword } from '../lib/formats/crosswor
 import { newRajada, nextItem, answer as rjAnswer, progress as rjProgress, type Rajada } from '../lib/formats/leitner'
 import { logDrill } from '../lib/formats/log'
 import { speak, canSpeak } from '../lib/claude'
-import { Empty } from '../ui'
+import { flightMs, launch, position, tick, shoot, relaunch, ANSWER_SHOW_MS, type Fly } from '../lib/formats/fly'
+import { nextHint, newDState, submitLine, finishedD, parseDialogue, dialogueFromCards, type Dialogue, type DState } from '../lib/formats/dialogue'
+import { dialoguePrompt, THEMES } from '../lib/prompts'
+import { Empty, useAsk, useCaps } from '../ui'
 import DrillCard, { Diff, tip, ctxFor } from './DrillCard'
 
-type Game = 'pairs' | 'crossword' | 'rajada' | 'bricks'
+type Game = 'pairs' | 'crossword' | 'rajada' | 'voo' | 'bricks' | 'dialogo'
 const GAMES: { k: Game; t: string; p: string }[] = [
   { k: 'pairs', t: 'Pares', p: 'Ligue cada palavra ao seu significado. Reconhecer rápido.' },
   { k: 'crossword', t: 'Cruzadas', p: 'Pequena grade com as suas palavras. Recuperar a grafia.' },
   { k: 'rajada', t: 'Rajada', p: 'Grupos de 7: cada palavra precisa sair certa 3 vezes seguidas. Erro volta ao começo.' },
+  { k: 'voo', t: 'Voo', p: 'A palavra atravessa a tela: escreva antes que ela saia. Errou o tiro, ela continua voando.' },
   { k: 'bricks', t: 'Blocos', p: 'Cinco frases dos seus cards para montar na ordem certa.' },
+  { k: 'dialogo', t: 'Diálogo', p: 'Faça um lado de um diálogo curto, digitando cada fala. Erro de digitação pequeno passa.' },
 ]
 
 /** Cards para treinar: os mais frágeis já vistos primeiro (estabilidade baixa, lapsos), depois novos. */
@@ -76,6 +82,8 @@ export default function Drills() {
       {game === 'pairs' && <Pairs key={'p' + seed} code={code} cards={distinctMeanings(pool(usable, 12, seed)).slice(0, 6)} again={() => setSeed(s => s + 1)} />}
       {game === 'crossword' && <Cross key={'c' + seed} code={code} cards={pool(usable, 10, seed)} again={() => setSeed(s => s + 1)} />}
       {game === 'rajada' && <Burst key={'r' + seed} code={code} cards={pool(usable, 14, seed)} again={() => setSeed(s => s + 1)} />}
+      {game === 'voo' && <FlyGame key={'v' + seed} code={code} cards={pool(usable, 14, seed)} again={() => setSeed(s => s + 1)} />}
+      {game === 'dialogo' && <DialogueGame key={'d' + seed} code={code} cards={usable} again={() => setSeed(s => s + 1)} />}
       {game === 'bricks' && <BrickRun key={'b' + seed} code={code} cards={pool(usable.filter(c => bricks(c.front || '', code)), 5, seed)} again={() => setSeed(s => s + 1)} />}
     </div></div>
   )
@@ -278,3 +286,120 @@ function BrickRun({ code, cards, again }: { code: string; cards: Card[]; again: 
   )
 }
 
+
+// ---------- Voo (W16, I-31) ----------
+function FlyGame({ code, cards, again }: { code: string; cards: Card[]; again: () => void }) {
+  const lang = byCode(code), font = { fontFamily: lang.font }, slow = isBeginner(L(code).prof.level)
+  const msOf = (i: number) => flightMs(cards[i]?.lemma || '', code, slow)
+  const [f, setF] = useState<Fly>(() => { const r = newRajada(cards.length); const i = nextItem(r); return launch(r, i, Date.now(), msOf(i)) })
+  const [now, setNow] = useState(Date.now())
+  const [val, setVal] = useState('')
+  const [miss, setMiss] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const credited = useRef(new Set<number>())
+  const inp = useRef<HTMLInputElement>(null)
+  const finished = useRef(false)
+  // relógio: 10 quadros por segundo bastam para a barra; pausa congela o voo
+  useEffect(() => {
+    if (paused || f.phase === 'done') return
+    const id = setInterval(() => setNow(Date.now()), 100)
+    return () => clearInterval(id)
+  }, [paused, f.phase])
+  useEffect(() => {
+    if (paused) return
+    if (f.phase === 'flying') {
+      const nf = tick(f, now)
+      if (nf !== f) { if (!credited.current.has(f.i)) { credited.current.add(f.i); credit(code, cards[f.i], 'voo', 'wrong') } setF(nf); setVal('') }
+    } else if (f.phase === 'shown' && now - f.launched >= ANSWER_SHOW_MS) setF(relaunch(f, now, msOf(f.i)))
+  }, [now])
+  useEffect(() => { inp.current?.focus() }, [f.i, f.phase])
+  useEffect(() => { if (f.phase === 'done' && !finished.current) { finished.current = true; round(code, 'voo') } }, [f.phase])
+  const p = rjProgress(f.r)
+  if (f.phase === 'done') return <Done title="Céu limpo." line={`${p.total} palavras derrubadas: ${f.hits} acertos, ${f.r.misses} falhas, ${f.missed} escaparam.`} again={again} />
+  const c = cards[f.i], pos = position(f, now)
+  // pausar volta o relógio do voo para não punir a pausa
+  const togglePause = () => { if (paused) { const d = Date.now() - now; setF(x => ({ ...x, launched: x.launched + d })); setNow(Date.now()) } setPaused(!paused) }
+  function fire() {
+    if (f.phase !== 'flying' || !val.trim()) return
+    const j = judge(val, [c.lemma, surface(c)], code), ok = j.verdict !== 'wrong'
+    if (!credited.current.has(f.i)) { credited.current.add(f.i); credit(code, c, 'voo', j.verdict, { ms: Date.now() - f.launched }) }
+    const t = Date.now()
+    setF(shoot(f, ok, t, msOf)); setNow(t); setVal(''); setMiss(!ok)
+  }
+  return (
+    <div className="panel flex flex-col gap-3 max-w-[640px] mx-auto">
+      <div className="flex justify-between text-sm text-muted"><span>grupo {p.bucket}/{p.buckets} · {p.graduated}/{p.total} derrubadas</span><button className="underline" onClick={togglePause}>{paused ? 'Continuar' : 'Pausar'}</button></div>
+      <div className="relative h-28 rounded-[12px] bg-c0 overflow-hidden" aria-live="polite">
+        {f.phase === 'flying' && <div className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-read text-[clamp(18px,2.6vw,24px)] px-3 py-1 rounded-full bg-bg shadow-[var(--pop)] transition-[left] duration-100 ease-linear" style={lang.rtl ? { right: `${pos * 100}%`, transform: `translate(${pos * 100}%, -50%)` } : { left: `${pos * 100}%`, transform: `translate(-${pos * 100}%, -50%)` }}>{c.pt}</div>}
+        {f.phase === 'shown' && <div className="absolute inset-0 grid place-items-center text-center"><div><div className="text-sm text-red">Escapou. A resposta:</div><b className="font-read text-[26px]" style={font} lang={code}>{c.lemma}</b></div></div>}
+        <div className="absolute bottom-0 left-0 h-1 bg-y" style={{ width: `${(1 - pos) * 100}%` }} aria-hidden />
+      </div>
+      <input ref={inp} className="input font-read text-lg" lang={code} dir={lang.rtl ? 'rtl' : 'ltr'} style={font} value={val} disabled={f.phase !== 'flying' || paused} onChange={e => { setVal(e.target.value); setMiss(false) }} onKeyDown={e => { if (e.key === 'Enter') fire() }} aria-label={`Em ${lang.pt}: ${c.pt}`} placeholder="Escreva e Enter para derrubar" autoComplete="off" autoCapitalize="off" spellCheck={false} />
+      {miss && f.phase === 'flying' && <div className="text-sm"><span className="text-red">Tiro errado (a palavra volta para a caixa 1). Dica: </span><span className="font-read text-lg" style={font}>{tip(c.lemma)}</span></div>}
+      <div className="flex gap-2"><button className="btn" onClick={fire} disabled={f.phase !== 'flying' || paused}>Derrubar</button>
+        {canSpeak() && f.phase === 'shown' && <button className="btn ghost" onClick={() => speak([{ text: c.lemma }], code)}>Ouvir</button>}</div>
+    </div>
+  )
+}
+
+// ---------- Diálogo tolerante a erro (W16, I-31) ----------
+const DLG_THEMES = ['marcar uma consulta por telefone', 'pedir informação na rua', 'conversa com colega no plantão', 'check-in no hotel', 'reunião rápida sobre um bug', 'na farmácia']
+function DialogueGame({ code, cards, again }: { code: string; cards: Card[]; again: () => void }) {
+  const lang = byCode(code), font = { fontFamily: lang.font }, d0 = L(code), caps = useCaps(), ask = useAsk()
+  const [dlg, setDlg] = useState<Dialogue | null>(null)
+  const [s, setS] = useState<DState | null>(null)
+  const [val, setVal] = useState('')
+  const [fb, setFb] = useState<{ kind: 'near' | 'shown' | 'retry'; exp: string } | null>(null)
+  const [hint, setHint] = useState(false)
+  const t0 = useRef(Date.now())
+  const inp = useRef<HTMLInputElement>(null)
+  useEffect(() => { inp.current?.focus() }, [s?.pos])
+  async function make() {
+    const words = pool(cards, 20).map(c => c.lemma)
+    const theme = DLG_THEMES[Math.floor(Math.random() * DLG_THEMES.length)] + (isBeginner(d0.prof.level) ? '' : '; ' + THEMES.viagem.d)
+    const j = caps.ai ? await ask.run<any>(dialoguePrompt(code, d0.prof.level, words, theme), 'quick') : null
+    const d = (j && parseDialogue(j, code, 'd' + Date.now().toString(36))) || dialogueFromCards(cards, code)
+    if (!d) { toast(caps.ai ? 'O diálogo veio incompleto; tente de novo.' : 'Sem o Claude, o diálogo usa frases mineradas com tradução, e ainda não há 3.'); return }
+    setDlg(d); setS(newDState(d, 'b')); t0.current = Date.now()
+  }
+  useEffect(() => { make() }, [])
+  if (!dlg || !s) return <div className="panel text-center py-8">{ask.busy ? 'Escrevendo um diálogo com as suas palavras…' : <button className="btn" onClick={make}>Criar diálogo</button>}{ask.node}</div>
+  if (finishedD(dlg, s)) return <Done title="Diálogo feito." line={`${s.firstTry} de ${dlg.lines.filter(l => l.who === 'b').length} falas certas de primeira${s.near ? `, ${s.near} com erro de digitação` : ''}${s.shown ? `, ${s.shown} mostradas` : ''}.`} again={again} />
+  const line = dlg.lines[s.pos]
+  const play = (t: string) => canSpeak() && speak([{ text: t }], code)
+  function submit(reveal = false) {
+    if (fb && fb.kind !== 'retry') { setFb(null); setVal(''); setHint(false); t0.current = Date.now(); return }
+    if (!reveal && !val.trim()) return
+    const r = submitLine(dlg!, 'b', s!, val, reveal)
+    const item = `dlg:${dlg!.id}:${s!.pos}`
+    if (r.advanced) logDrill('dialogo', item, r.reveal ? 'wrong' : r.check.verdict, code, { ms: Date.now() - t0.current, hints: hint ? 1 : 0 })
+    setS(r.s)
+    if (r.reveal) setFb({ kind: 'shown', exp: r.check.expected })
+    else if (r.check.verdict === 'near') setFb({ kind: 'near', exp: r.check.expected })
+    else if (!r.advanced) { setFb({ kind: 'retry', exp: '' }); return }
+    else { setVal(''); setHint(false); t0.current = Date.now() }
+    if (finishedD(dlg!, r.s)) round(code, 'dialogo')
+    // a fala seguinte do outro lado toca sozinha
+    const nx = dlg!.lines[r.s.pos - 1]
+    if (r.advanced && nx?.who === 'a') play(nx.t)
+  }
+  const h = hint ? nextHint(val, line.t, code) : null
+  return (
+    <div className="panel flex flex-col gap-3 max-w-[680px] mx-auto">
+      <div className="flex justify-between text-sm text-muted"><span>{dlg.title}{dlg.src === 'cards' ? ' (sem o Claude)' : ''}</span><span>fala {dlg.lines.slice(0, s.pos + 1).filter(l => l.who === 'b').length} de {dlg.lines.filter(l => l.who === 'b').length}</span></div>
+      <div className="flex flex-col gap-2" lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}>
+        {dlg.lines.slice(0, s.pos).map((l, i) => <div key={i} className={'max-w-[85%] rounded-[12px] px-3 py-2 font-read ' + (l.who === 'a' ? 'bg-c0 self-start' : 'bg-ink text-bg self-end')} style={font}>
+          {l.t}{l.who === 'a' && canSpeak() && <button className="ml-2 text-xs underline" onClick={() => play(l.t)} aria-label="Ouvir">▶</button>}</div>)}
+      </div>
+      <div className="text-sm"><span className="text-muted">Diga: </span><b>{line.pt}</b></div>
+      <input ref={inp} className="input font-read text-lg" lang={code} dir={lang.rtl ? 'rtl' : 'ltr'} style={font} value={val} readOnly={!!fb && fb.kind !== 'retry'} onChange={e => { setVal(e.target.value); if (fb?.kind === 'retry') setFb(null) }} onKeyDown={e => { if (e.key === 'Enter') submit() }} aria-label={`Sua fala em ${lang.pt}`} placeholder={lang.native} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+      {fb?.kind === 'retry' && <div className="text-sm text-red">Ainda não. Tente de novo{h ? '' : ' ou peça a próxima letra'}.</div>}
+      {h && h.next && <div className="text-sm"><span className="text-muted">{h.right} letras certas; a próxima é </span><b className="font-read text-lg" style={font}>{h.next}</b></div>}
+      {fb && fb.kind !== 'retry' && <div className={fb.kind === 'near' ? 'text-yk' : 'text-red'} role="status">{fb.kind === 'near' ? 'Passou, com erro de digitação. Certo: ' : 'A fala: '}<b className="font-read" style={font}>{fb.exp}</b></div>}
+      <div className="flex gap-2 flex-wrap"><button className="btn" onClick={() => submit()}>{fb && fb.kind !== 'retry' ? 'Continuar' : 'OK'}</button>
+        {(!fb || fb.kind === 'retry') && s.tries >= 1 && !hint && <button className="btn ghost" onClick={() => setHint(true)}>Próxima letra</button>}
+        {(!fb || fb.kind === 'retry') && <button className="btn ghost ml-auto" onClick={() => submit(true)}>Mostrar</button>}</div>
+      {ask.node}
+    </div>
+  )
+}

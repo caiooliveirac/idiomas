@@ -392,3 +392,12 @@ Their sentence: """${answer.slice(0, 600)}"""
 Judge only this sentence. "uses" = the target item is used (any inflected form counts) with the right meaning. "errors" = real grammar, word-choice or spelling errors (not style). Be strict about the target item, lenient about content.
 Return ONLY JSON {"uses":boolean,"errors":number,"fix":"the corrected sentence in the target language, minimal changes (same as given if no errors)","note":"max 25 words in Portuguese: what was wrong or what was good"}`
 }
+
+// W16 · I-31: diálogo tolerante a erro (LangTrainer). Diálogo curto i+1 com as palavras do aluno; o aluno digita o lado "b"
+// a partir do sentido em português. O código valida o JSON e corrige as falas (D-02).
+export function dialoguePrompt(lang: string, level: Level, words: string[], theme: string) {
+  const L = byCode(lang)
+  return `Write a short natural ${L.pt} (${lang}) dialogue at level ${level} for ${LEARNER} to practise typing one side of it. Situation: ${theme}.
+Rules: 6 to 8 lines alternating "a" (the other person) and "b" (the learner), starting with "a"; each line max 14 words; ~98% of the words must be known at ${level} (i+1): reuse naturally some of these words the learner is studying: ${words.slice(0, 20).join(', ') || '(none)'}; real spoken register of the target culture, no textbook clichés; "pt" is a natural Brazilian Portuguese rendering of the same line (meaning, not word-for-word); for "b" lines, "alts" lists up to 2 other equally correct ways to say exactly the same thing (empty if none).
+Return ONLY JSON {"title":"2-5 words in Portuguese","lines":[{"who":"a|b","t":"line in ${L.pt}","pt":"Portuguese","alts":["…"]}]}`
+}

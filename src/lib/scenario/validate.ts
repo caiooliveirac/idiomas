@@ -79,9 +79,11 @@ function pathProblems(m: MissionDef): string[] {
   m.phases.forEach(p => { if (!path.includes(p.id)) errs.push(`fase inalcançável: ${p.id}`) })
   const last = m.phases.find(p => p.id === path[path.length - 1])
   if (last?.next) errs.push(`laço de fases em ${last.next}`)
-  // existe final de sucesso alcançável se todos os objetivos forem cumpridos
+  // existe final de sucesso alcançável se todos os objetivos forem cumpridos e o clima estiver no melhor ponto
+  // (máximo; mínimo nas variáveis "ruins", como gasto ou distância entre as partes)
   const all = Object.fromEntries(m.objectives.map(o => [o.id, 1]))
-  const ok = m.endings.some(e => e.outcome === 'success' && condHolds(e.when, all, Object.fromEntries(m.vars.map(v => [v.id, v.max])), 3, m.maxTurns))
+  const best = Object.fromEntries(m.vars.map(v => [v.id, v.bad ? v.min : v.max]))
+  const ok = m.endings.some(e => e.outcome === 'success' && condHolds(e.when, all, best, 3, m.maxTurns))
   if (!ok) errs.push('nenhum final de sucesso alcançável')
   return errs
 }
