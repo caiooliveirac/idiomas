@@ -91,3 +91,22 @@ export function assignGroups(masks: Mask[], used?: number): Mask[] {
   return masks.map(m => m.g > 0 ? m : { ...m, g: missing.length ? missing.shift()! : next++ })
 }
 export const groupsOf = (masks: Mask[]) => [...new Set(masks.map(m => m.g))].sort((a, b) => a - b)
+
+// ---------- toque na cena ----------
+const inBox = (b: Box, x: number, y: number, pad = 0) => x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad
+/**
+ * Qual objeto o toque quis dizer. `hit` é o objeto cujo desenho está sob o dedo (DOM), se houver.
+ * - Fundo: o menor objeto num raio de `pad` (18 unidades ≈ 9 px a 390 px de largura).
+ * - Em cima de um objeto grande: se um objeto pelo menos 6× menor está a até `near` unidades, ele ganha.
+ *   Sem isso, a maçã sobre a mesa ou a chave ao lado do abajur quase não se acertam no celular (W07, falha 3 do Handoff).
+ */
+export function pickTarget(boxes: Record<string, Box>, x: number, y: number, hit?: string | null, pad = 18, near = 10): string | null {
+  const area = (b: Box) => Math.max(1, b.w * b.h)
+  if (hit && boxes[hit]) {
+    const ha = area(boxes[hit])
+    const small = Object.entries(boxes).filter(([k, b]) => k !== hit && area(b) * 6 <= ha && inBox(b, x, y, near)).sort((a, b) => area(a[1]) - area(b[1]))[0]
+    return small ? small[0] : hit
+  }
+  const c = Object.entries(boxes).filter(([, b]) => inBox(b, x, y, pad)).sort((a, b) => area(a[1]) - area(b[1]))[0]
+  return c ? c[0] : null
+}

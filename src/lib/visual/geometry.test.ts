@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assignGroups, bigEnough, dragBox, hitMask, moveBox, primBox, relationHolds, resizeBox, shapesBox } from './geometry'
+import { assignGroups, bigEnough, dragBox, hitMask, moveBox, pickTarget, primBox, relationHolds, resizeBox, shapesBox } from './geometry'
 import type { Mask } from './types'
 
 const m = (id: string, x: number, y: number, w: number, h: number, g = 0, shape: Mask['shape'] = 'rect'): Mask => ({ id, shape, x, y, w, h, label: id, g })
@@ -63,5 +63,20 @@ describe('máscaras normalizadas', () => {
   it('grupos preenchem buracos e mantêm os existentes (como os ordinais do Anki)', () => {
     const out = assignGroups([m('a', 0, 0, .1, .1, 1), m('b', 0, 0, .1, .1, 3), m('c', 0, 0, .1, .1), m('d', 0, 0, .1, .1), m('e', 0, 0, .1, .1, 3)])
     expect(out.map(x => x.g)).toEqual([1, 3, 2, 4, 3])
+  })
+})
+
+describe('pickTarget (toque, fatia 3)', () => {
+  const boxes = { table: { x: 150, y: 270, w: 320, h: 150 }, apple: { x: 385, y: 232, w: 30, h: 38 }, chair: { x: 60, y: 200, w: 80, h: 214 } }
+  it('objeto pequeno colado num grande ganha o toque perto dele', () => {
+    expect(pickTarget(boxes, 400, 275, 'table')).toBe('apple')
+    expect(pickTarget(boxes, 300, 330, 'table')).toBe('table')
+  })
+  it('no fundo: o menor objeto num raio de 18; longe de tudo: nada', () => {
+    expect(pickTarget(boxes, 420, 228)).toBe('apple')
+    expect(pickTarget(boxes, 700, 50)).toBeNull()
+  })
+  it('objeto de tamanho parecido não rouba o toque', () => {
+    expect(pickTarget(boxes, 145, 300, 'chair')).toBe('chair')
   })
 })

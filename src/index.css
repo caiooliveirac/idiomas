@@ -144,6 +144,9 @@ button.chip:hover { border-color: var(--line2) }
 .heat i.now { outline: 1.5px solid var(--ink); outline-offset: 1px }
 .fig svg text { paint-order: stroke; stroke: var(--raise); stroke-width: 4px; font-size: 12.5px; fill: var(--muted) }
 [dir=rtl].read { text-align: right }
+/* W07 Pares: tremida curta na figura errada (some com reduced-motion) */
+@keyframes vis-shake { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.vis-shake { animation: vis-shake .3s ease-in-out 2 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 }
 @layer components {
