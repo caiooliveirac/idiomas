@@ -38,7 +38,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-15 | Métrica principal = competência adquirida por minuto; XP e sequência são secundários | GP | implementado | W13 Laboratório | painel no Laboratório |
 | [x] | I-16 | Experimentos N-of-1 (modalidades comparadas, recuperação a 1/7/30 dias) | GP | implementado | W13 `lib/experiments.ts`; W16 `labInvite` no Hoje e lembretes `.ics` | W16 (D-52): o E01 se oferece sozinho no Hoje, cria os itens e abre o estudo; testes de 1/7/30 dias no calendário do aparelho. Primeiro resultado real ainda depende de uso; não testado ao vivo |
 | [x] | I-20 | Léxico com estados 0 novo, 1–3 aprendendo, 4 conhecido, 5 ignorado, cores no texto | GM (LUTE/LingKuma) | implementado | W03 `lib/lexicon` | migração sem perda testada em de, ja, ar |
-| [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico + W10 pacote | P3 no Mac: IPA, gênero, plural (Kaikki) e nível CEFR (KELLY) por lema na ficha; faltam sentido, registro e colocação estruturados |
+| [ ] | I-21 | Representar lema, forma, sentido, registro, colocação, pronúncia (não só palavra→tradução) | GP | parcial | W03 léxico + W10 pacote + W18 `lang/<c>.lex.json` (ficha da palavra) | W18 (D-72): sentidos com glosa PT (OMW) e colocações (UD) nos 25 idiomas; IPA, gênero, plural e CEFR já vinham do P3. Falta só o registro: código pronto, mas o kaikki.org é bloqueado na nuvem; sai quando `build_lex.py all` rodar no Mac |
 | [x] | I-22 | Sentence Explosion: JSON {tradução contextual, quebra gramatical, nuance nativa, prompt de imagem} | GM | implementado | W03 `lexicon/explode.ts` | com cache por frase |
 | [x] | I-23 | Mineração estilo asbplayer: frase + áudio + imagem + contexto + timestamp + fonte | GP, GM | implementado | W04 Estúdio, `mining/clip.ts`; W16 `mining/frame.ts` | W16: quadro do vídeo local no meio da fala, por SHA-256 (D-36); só com vídeo local; não testado ao vivo |
 | [x] | I-24 | GameSentenceMiner (OCR, jogos, automação) | GP | rejeitado | W04 (pesquisa; OCR fora do Artifact) | limite do Artifact: OCR fora do Artifact (D-01), registrado como pesquisa |
@@ -67,7 +67,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-52 | Engine de gamificação desacoplada consumindo eventos | GK, GM | implementado | W08 `lib/game` | lib/game desacoplado |
 | [x] | I-60 | Language Data Engineering com matriz idioma × modalidade × licença | GP | implementado | W10 `docs/data/matriz.md` | docs/data/matriz.md, 25 idiomas |
 | [ ] | I-61 | Tatoeba, OPUS, Kaikki/Wiktextract, Universal Dependencies, UniversalCEFR, Common Voice | GP | parcial | W10 `scripts/data` (fatia 2, P3) | destravado no Mac (2026-12-03): Tatoeba, Kaikki e UniversalCEFR entraram; OPUS segue sem resposta também do Mac; Common Voice pede a conta do Caio |
-| [ ] | I-62 | FLEURS, UniMorph, Open Multilingual WordNet, CEFR-J, SUBTLEX, Leipzig, Wikidata, Commons, Gutenberg, LibriVox, learner corpora | GP | parcial | W10 matriz | rede da nuvem, cadastro/paywall: listadas na matriz, poucas usadas |
+| [ ] | I-62 | FLEURS, UniMorph, Open Multilingual WordNet, CEFR-J, SUBTLEX, Leipzig, Wikidata, Commons, Gutenberg, LibriVox, learner corpora | GP | parcial | W10 matriz, W18 camada léxica | em uso: UniMorph, OMW e CEFR-J (W18), SUBTLEX (dentro do wordfreq), learner corpora (MERLIN, ELG); faltam FLEURS e LibriVox (áudio, W11), Leipzig, Wikidata, Commons e Gutenberg (rede da nuvem: Mac) |
 | [x] | I-63 | Calibrar dificuldade/CEFR com dados, sem supor que vocabulário basta | GP | implementado | W13 `lib/cefr` + `scripts/cefr` (P3) | alemão com MERLIN e ELG (UniversalCEFR) e `rare`: ±1 nível 47% → 80%, MAE 1,51 → 0,78; textos da web ainda fracos, Claude pesa 0,7 no alemão (cefr-validacao, ciclo 4) |
 | [x] | I-70 | MCP/CLI para agentes criarem cards, verem pontos fracos, registrarem revisão conversacional | GK (Engram, spacedrep), GM | implementado | W12 `lib/agentInbox.ts` | ponta a ponta conferido no db real em 2026-12-03 (#73) |
 | [x] | I-71 | Arquivos vivos ROADMAP/FINDINGS/DECISIONS | GK, GM, GP | implementado | raiz do repo | ROADMAP, FINDINGS, DECISIONS |
@@ -183,7 +183,7 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 | [ ] | Leipzig Corpora | GP | arquivos abrem do Mac (deu_news_2023_10K: 200) | — | alcançável; sem uso definido ainda (GP §6.7) |
 | [ ] | Common Voice | GP, ER | página de datasets | — | cadastro/paywall |
 | [ ] | FLEURS | GP | Hugging Face abre do Mac | — | alcançável; áudio é decisão do W11 |
-| [ ] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | índice lido | — | não feito (sem bloqueio) · KELLY baixado no Mac e em uso (`lv` em en, it, ru, ar, zh, sv) |
+| [x] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | dados baixados (W18 na nuvem; KELLY no Mac) | W18 sentidos com glosa PT nos 25 idiomas; CEFR-J no inglês; KELLY (`lv`) em en, it, ru, ar, zh, sv | |
 | [x] | LibreLingo, Moodle Level Up XP, VocabSieve, LanguageTool | ER | código (W16) | FINDINGS, seção W16; I-109, I-114 a I-116 |  |
 | [x] | Mnemosyne, h5p-standalone | ER | não estudados no código | I-113, I-111 (ambos resolvidos sem eles) | rejeitado: baixa aplicabilidade (spec W17) |
 
@@ -191,6 +191,7 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 
 - **Rede da nuvem:** destravado no Mac do Caio em 2026-12-03 (P3): Tatoeba, Kaikki, UniversalCEFR e LanguageTool. Ainda fora: OPUS (sem resposta também do Mac) e o clone do CardOverflow. Leipzig e FLEURS abrem do Mac, mas não têm uso definido. Comandos em `docs/specs/W10-dados-linguisticos.md`, "Fatia 2".
 - **Cadastro:** Common Voice (baixar com a sua conta).
+- **Registro por lema (I-21):** rodar `python3 scripts/data/build_lex.py all` no Mac (precisa do kaikki.org) e publicar os `lang/<c>.lex.json`.
 - **Uso real:** I-09, I-16, I-88, I-108 e tudo marcado "não testado ao vivo" só se provam com você usando o app (prompt P1).
 
 Nenhum item conhecido ficou de fora por paywall de artigo. O que não foi acessível: o código do add-on do Retention Royale (só o paper foi lido) e produtos fechados, estudados pelo site ou pela loja.

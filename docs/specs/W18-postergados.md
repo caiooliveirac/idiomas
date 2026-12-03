@@ -21,9 +21,11 @@ IDs: 83 implementados, 9 rejeitados, 7 parciais, 3 processo (1 aberto). Abertos:
 - [x] Onda 1 · I-28: PDF de texto no Estúdio sem dependência (`src/lib/mining/pdf.ts`, ~11 KB no bundle), mesmo fluxo do EPUB; escaneado, cifrado e fonte sem ToUnicode recusados com mensagem (D-71)
 - [x] Onda 1 · I-75: regra de 2 ciclos e 3 repositórios verificada em `src/lib/specs.test.ts`, com lista congelada que só encolhe (D-70)
 - [x] Onda 1 · CardOverflow estudado no código (README, `CardOverflow.Pure/Example.fs`, `Stack.fs`, `Projection.fs`)
-- [ ] Onda 2 · I-21: sentidos (OMW → glosas PT), colocações (UD) e registro (Kaikki, roda no Mac) por lema, na ficha
-- [ ] Onda 2 · OMW e CEFR-J nos pacotes
-- [ ] Checklist e contagem antes/depois atualizados a cada onda
+- [x] Onda 1 mergeada (PR #80)
+- [x] Onda 2 · I-21: sentidos com glosa PT (OMW) e colocações (UD) para os 25 idiomas em `lang/<c>.lex.json`, na ficha da palavra (D-72); cobertura em `docs/data/lex.md`
+- [ ] Onda 2 · I-21, registro: código pronto (`lexlib.kaikki_register`, testado), mas o kaikki.org é bloqueado na nuvem e na VM do Mac; sai quando `python3 scripts/data/build_lex.py all` rodar no Mac com rede (thread de dados). **Rejeitado aqui, com motivo: rede.**
+- [x] Onda 2 · OMW e CEFR-J em uso (CEFR-J: 5.058 lemas do inglês)
+- [x] Checklist atualizado a cada onda
 
 ## Ciclos de crítica
 
@@ -31,16 +33,23 @@ IDs: 83 implementados, 9 rejeitados, 7 parciais, 3 processo (1 aberto). Abertos:
 
 **Ciclo 2 (regra de ciclos, contra as 16 specs).** A primeira regex só via `**Ciclo N`; metade das specs usa `### Ciclo N`, e a contagem dava falso negativo. A lista congelada nasceu com 8 specs; o próprio teste mostrou que W02 já cumpria a regra de repositórios, W06 a de ciclos e W12 a de repositórios, e eles saíram dela. A lista só pode encolher: se uma spec antiga passa a cumprir a regra, o teste falha até o nome sair.
 
+**Ciclo 3 (sentidos, contra amostras de de e es).** Amostra de 30 lemas da primeira geração: glosas repetidas por maiúscula e plural ("Hospital, hospital, Hospitais"), definições no lugar de glosa ("Cabeça e pescoço"), nomes próprios com sentido inventado (Johannes → "john", London → "londrina"), sentido inglês redundante ao lado do português ("Punkt": ponto · point) e a mesma glosa em três sentidos ("interpretação"). Correções: `tidy` (minúsculas, sem plural de outra glosa, sem expressões de 3+ palavras), nome próprio com maiúscula fica fora, sentido só em inglês entra apenas se não há PT ou se é o dominante (fair → "just"), e cada glosa aparece uma vez. O inglês ganhou "bank" de volta: o pacote o marca como nome próprio (EWT) e o filtro de classe o descartava.
+
+**Ciclo 4 (colocações, contra os 25 treebanks).** O árabe saiu com 2 colocações: o UD (PADT) traz lemas vocalizados e o pacote não; o encontro passou a ser pela forma normalizada (`norm_form`), mantendo a grafia vocalizada na exibição (ajuda a ler). O tailandês saiu com 0: o TUD não tem lema (usa-se a forma) e o pacote não tem classe (vale qualquer lema). O coreano mostrava "길 알리+어+주+어": o lema do UD é o eojeol segmentado, e agora fica só o primeiro morfema, como no pacote. O sintagma preposicional saía partido ("auf sitzen Bank"); agora fica junto ("sitzen auf Bank").
+
 ## Marcas
 
 - [INSPIRADO EM: pdf.js, https://github.com/mozilla/pdf.js, Apache-2.0, rejeitado pelo peso (D-17); serve de régua do que um leitor completo cobre e este não (Type3, `/Differences`, ordem por posição)]
 - [INSPIRADO EM: Poppler pdftotext, https://poppler.freedesktop.org/, GPL, usado só como referência de saída nos testes manuais]
 - [INSPIRADO EM: CardOverflow, https://github.com/dharmaturtle/CardOverflow, sem licença declarada, só leitura (I-123)]
+- [INSPIRADO EM: Open Multilingual Wordnet, https://github.com/omwn/omw-data, licenças abertas por wordnet, reuso dos dados]
+- [INSPIRADO EM: Sketch Engine / logDice (Rychlý 2008), método publicado, para ordenar colocações]
 - [IDEIA ORIGINAL: PDF em blocos de ~1.500 palavras como "capítulos", com a cobertura de cada bloco antes de abrir; trade-off: o corte não respeita capítulos reais, mas o PDF não os marca de forma confiável]
 
 ## Handoff
 
-- **Arquivos:** `src/lib/mining/pdf.ts`, `src/lib/mining/pdf.test.ts`, `src/lib/mining/fixtures/arztbesuch.pdf` (gerado pelo Chrome), `src/views/Studio.tsx`, `src/lib/specs.test.ts`, `src/node-test.d.ts`.
+- **Onda 2:** `scripts/data/lexlib.py`, `scripts/data/build_lex.py`, `scripts/data/test_lexlib.py`, `src/data/lang/lex.ts`, `src/data/lang/lex.test.ts`, `src/data/lang/lex/*.json`, `docs/data/lex.md`, `src/views/WordSheet.tsx`. Publicar com `files: {"lang/<c>.lex.json": "src/data/lang/lex/<c>.json"}` para os 25.
+- **Arquivos (onda 1):** `src/lib/mining/pdf.ts`, `src/lib/mining/pdf.test.ts`, `src/lib/mining/fixtures/arztbesuch.pdf` (gerado pelo Chrome), `src/views/Studio.tsx`, `src/lib/specs.test.ts`, `src/node-test.d.ts`.
 - **Testes:** `npm run check`.
 - **Não feito:** OCR de PDF escaneado (fora do Artifact, D-01); fontes Type1 com `/Differences` sem ToUnicode saem só pelo WinAnsi.
 - **5 formas de falhar:** (1) PDF de duas colunas sai na ordem do content stream, que pode intercalar colunas; (2) fonte Type3 ou com codificação própria sem ToUnicode cai no aviso de "codificação" mesmo quando parte do texto seria legível; (3) PDF muito grande (> 50 MB) em celular pode estourar memória na conversão para string; (4) hifenização de palavras com maiúscula no meio (substantivos alemães quebrados antes da maiúscula) não é desfeita; (5) cabeçalho que muda a cada página (nome do capítulo corrente) só sai se repetir em metade das páginas.
