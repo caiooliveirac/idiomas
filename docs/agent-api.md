@@ -36,9 +36,29 @@ Carregue a ferramenta com `ToolSearch` → `select:ArtifactData`. Todos os camin
   "recentErrors": [{ "cat": "Preposição/Partícula", "orig": "…", "fix": "…", "date": "2026-12-02" }],
   "interference": [{ "k": "pt", "n": 3 }],
   "focus": ["…"], "lexSize": 5230,
-  "last7": [{ "id": "2026-12-03", "reviews": 40, "again": 6, "minutes": 52 }]
+  "last7": [{ "id": "2026-12-03", "reviews": 40, "again": 6, "minutes": 52 }],
+  "dueList": [{ "id": "c…", "lemma": "abklären", "pt": "investigar", "due": 1764… }],
+  "needsReview": 3,
+  "domains": [{ "k": "medicina", "n": 120 }]
 }
 ```
+
+## Operações de um "MCP de estudo" e como fazê-las aqui
+
+O Meta propôs um MCP com estas ferramentas. Aqui elas viram leituras com ArtifactData ou pedidos na caixa de entrada (D-06):
+
+| Ferramenta do MCP | Como fazer |
+|---|---|
+| `listDecks` | ler `agent/summary` (`domains`, `cards`) ou listar `l-<lang>/cards` |
+| `createCard` | pedido `cards.add` com 1 card |
+| `createCardsFromPDF` / de texto | você lê o PDF ou texto, escolhe as palavras i+1 (exclua as que estão em `meta/lexicon` e nos cards) e manda `cards.add` com `why` citando a fonte; para o Caio **ler** o texto no app, mande também `text.add` |
+| `createSimulationFromText` | pedido `scenario.draft` com uma missão no formato do W06 |
+| `getDueCards` | `agent/summary` → `dueList` (até 30, mais atrasados primeiro) |
+| `getGraph` | ainda não existe grafo de pré-requisitos (W09); por enquanto `gaps`, `domains` e `recentErrors` do resumo |
+
+## Tudo que um agente cria nasce para revisão
+
+Cards de `cards.add` entram com `needsReview: true` e **ficam fora da fila** até o Caio aprovar, corrigir ou apagar (aparecem no topo de Cards). Textos de `text.add` e missões de `scenario.draft` também levam `needsReview: true`. Isto vale para todo agente (D-35).
 
 ## Caixa de entrada: como pedir
 
@@ -47,7 +67,7 @@ Crie **um documento novo** por pedido em `data/users/me/l-<lang>/inbox`, com `do
 ```json
 {
   "v": 1,
-  "kind": "cards.add | review.log | note | fsrs.params",
+  "kind": "cards.add | review.log | note | fsrs.params | text.add | scenario.draft",
   "lang": "de",
   "created": 1764770000000,
   "from": { "agent": "nome curto que aparece no app", "session": "opcional" },
@@ -136,13 +156,21 @@ Você revisou cards com o Caio no chat (uma pergunta por vez; ele responde; voc�
 
 `payload`: `w` (19 números para FSRS-5 ou 21 para FSRS-6), `retention` opcional (0,7–0,97), `n_reviews` e `metrics` (ex.: `{ "rmse": 0.031, "logloss": 0.32 }`) opcionais. O app guarda em `prof.fsrsParams`; quem passa a usar é o W02. Só envie pesos otimizados com revisões suficientes (o W02 define o mínimo).
 
+### `text.add`: texto para ler (de um PDF, por exemplo)
+
+`payload`: `title` (até 160 caracteres), `text` (parágrafos separados por linha em branco) ou `paragraphs[]`, até 20 000 caracteres; opcionais `url` (só https), `source`, `license`, `topic`, `level` (A1–C2), `summary_pt`. Pelo menos 70 % das letras precisam ser da escrita do idioma. Vira um item da biblioteca do Ler (`library/<doc_id>`, `full: true`). Só use para material que o Caio tem direito de ler (o PDF dele, texto aberto); nunca copie artigos com copyright: para isso, a biblioteca leva só o link.
+
+### `scenario.draft`: missão a partir de um texto
+
+`payload.mission`: uma missão no formato `MissionDef` do W06 (`src/lib/scenario/types.ts`; exemplos em `src/data/missions/`). O app roda o mesmo validador do W06 (`validateMission`): objetivos, fases, condições e finais precisam se referir uns aos outros. Se passar, fica em `l-<lang>/scn/drafts/<doc_id>` como rascunho para revisar; os erros do validador voltam em `problems`.
+
 ### Códigos de recusa
 
 | Código | Significa |
 |---|---|
 | `bad_doc`, `bad_version`, `bad_payload` | formato errado; confira `v: 1` e `payload` |
 | `bad_lang` | `lang` diferente do idioma do caminho |
-| `unknown_kind` | tipo não aceito (missões ficam para o W06) |
+| `unknown_kind` | tipo não aceito |
 | `too_many` | mais de 50 cards ou 100 revisões |
 | `bad_field` | campo faltando, longo demais, com HTML, `front` sem `**…**`, nota inválida |
 | `wrong_script` | lema fora da escrita do idioma |
@@ -164,6 +192,10 @@ Você revisou cards com o Caio no chat (uma pergunta por vez; ele responde; voc�
 | Busca diária de textos reais | todo dia, 04:47 (São Paulo) | responde `library-req` e põe notícias em alemão na biblioteca |
 | Cards dos meus erros | domingo, 05:30 (São Paulo) | lê `agent/summary` de cada idioma ativo e cria `cards.add` a partir de `recentErrors` e sanguessugas |
 | Otimizador FSRS (W02) | semanal, quando o W02 entregar o export | lê o log de revisões, otimiza fora do app e envia `fsrs.params` |
+
+## Exportação
+
+Em Progresso, "Exportar meus dados" baixa tudo num JSON (`format: "idiomas-export", v: 1`, com `global` e, por idioma, perfil, cards com estado do FSRS, dias, textos, léxico, biblioteca, caixa de entrada, eventos e cenários) e os cards num CSV. É o backup do Caio e a forma de levar os dados para outro programa (D-36).
 
 ## Limpeza
 
