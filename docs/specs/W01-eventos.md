@@ -144,3 +144,6 @@ Mergear a fatia 2, publicar o Artifact, fazer uma revisão real e ler `l-de/even
 
 ## Pendências
 Nenhuma do escopo além da verificação no db real.
+
+### Revisão independente pós-merge (P4, 2026-12-03)
+Ver `docs/reviews/2026-12-03-P4-W01-W02.md`. Contratos e append-only (D-32) conferidos sem problema. Corrigido: flush agora roda sob Web Locks (`webLock()`), porque duas abas do mesmo aparelho podiam apagar eventos uma da outra no mesmo lote. Observações para o dono: `rebuildCard` usa um só conjunto de pesos; `validateEvent` não confere a forma de `rv.before/after`.

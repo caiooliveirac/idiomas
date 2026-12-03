@@ -86,23 +86,24 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 **Motivo.** O adendo do Meta pede o scheduler independente do conteúdo, o que os tipos já garantem. Partir o documento em dois dobraria as escritas a cada revisão e abriria a chance de conteúdo e estado ficarem dessincronizados entre aparelhos (D-36), sem ganho para um usuário só. O schema do ReviewLog (D-32) não muda.
 **Gatilho para rever.** Cards compartilhados entre pessoas (conteúdo comum, estado por pessoa) ou um baralho grande o bastante para que ler só os estados pese.
 
----
-## D-13 · PDF fica fora do HTML único; EPUB entra sem dependência (2026-12-03, W04)
-**Decisão.** O Estúdio importa EPUB com um leitor de ZIP próprio e o `DecompressionStream` do navegador (zero KB de dependência). PDF não: o `pdfjs-dist` 6.5 custa ~1,75 MB minificado (`pdf.min.mjs` 474 KB + `pdf.worker.min.mjs` 1,27 MB), quase 3,6× o app inteiro (670 KB), carregado a cada abertura, inclusive no celular.
-**Alternativa.** PDF de texto: abrir, selecionar tudo e colar no Estúdio (vira texto puro, frase a frase). A dica aparece na tela inicial do Estúdio.
-**Gatilho para rever.** Uso frequente de PDF pelo Caio, ou carregar o pdf.js sob demanda pela capacidade `assets` (um arquivo JS guardado no artifact, só baixado quando o usuário escolhe um PDF).
-
-*D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
-
-## D-15 · Formatos de card: um tipo por pasta, o agendador só recebe a nota (2026-12-03, W05)
-**Decisão.** Cada tipo de exercício mora em `src/lib/formats/types/<id>/index.ts` e declara `available`, `prepare(card, ctx, seed)` (vista + gabarito, determinístico pela semente, até 5 variações) e `grade` (correção pura). O FSRS não conhece o tipo: o aluno confirma a nota sugerida e só ela entra no `schedule()`. O formato é escolhido na hora pela evidência por formato (`card.fx`) numa escada reconhecer → distinguir → recuperar → compreender → produzir. Minijogos (pares, cruzadas, rajada, blocos) não reagendam: só somam evidência e eventos `drill`.
-**Motivo.** É o "card engine programável" do Meta (I-85, I-90) e o modelo do Etude (type.json/prepare/grade), sem rodar código de terceiros: tipos são módulos TypeScript do próprio repo, testados. A nota nunca é decidida pela máquina (Loopky: "nothing here picks an SRS grade"); a sugestão nunca é "Fácil", porque acertar digitando não mede facilidade e "Fácil" infla o intervalo.
-**Gatilho para rever.** O W13 mostrar que algum formato prevê pior a retenção (ex.: escolha múltipla dá falsa segurança); aí o formato perde peso na escada.
-
 ## D-16 · Importar `.apkg` do Anki: não no app por ora (2026-12-03, W05)
 **Decisão.** O app não lê `.apkg`. O caminho é fora do app: uma sessão do Claude (ou script local) abre o pacote com `sqlite3`/`zstd`, converte notas em cards (frente com **marca**, `pt`, `lemma`) e os entrega pela caixa de entrada do W12 como `needsReview` (D-35).
 **Motivo.** Um `.apkg` é um zip com SQLite (`collection.anki2`, ou `collection.anki21b` comprimido com zstd no formato novo) e mídia. Ler no navegador exige SQLite em WASM (o Etude usa `@sqlite.org/sqlite-wasm`, ~1 MB de WASM, ~1,3 MB em base64 no HTML único), um descompressor zstd e unzip, para um uso raro. O Etude também mostra o custo real: notetypes com templates, add-ons e `{{type:}}` precisam de tradução caso a caso. Cards do Anki de outras pessoas ainda costumam ter vários fatos por card (proibido em D-35).
 **Gatilho para rever.** O Caio ter um baralho próprio grande do Anki para migrar; nesse caso, primeiro o conversor fora do app, e só se for recorrente carregar o WASM sob demanda.
+
+## D-17 · PDF fica fora do HTML único; EPUB entra sem dependência (2026-12-03, W04)
+**Decisão.** O Estúdio importa EPUB com um leitor de ZIP próprio e o `DecompressionStream` do navegador (zero KB de dependência). PDF não: o `pdfjs-dist` 6.5 custa ~1,75 MB minificado (`pdf.min.mjs` 474 KB + `pdf.worker.min.mjs` 1,27 MB), quase 3,6× o app inteiro (670 KB), carregado a cada abertura, inclusive no celular.
+**Alternativa.** PDF de texto: abrir, selecionar tudo e colar no Estúdio (vira texto puro, frase a frase). A dica aparece na tela inicial do Estúdio.
+**Gatilho para rever.** Uso frequente de PDF pelo Caio, ou carregar o pdf.js sob demanda pela capacidade `assets` (um arquivo JS guardado no artifact, só baixado quando o usuário escolhe um PDF).
+*Antes D-13b (número duplicado; renumerada em 2026-12-03, P4).*
+
+## D-18 · Formatos de card: um tipo por pasta, o agendador só recebe a nota (2026-12-03, W05)
+**Decisão.** Cada tipo de exercício mora em `src/lib/formats/types/<id>/index.ts` e declara `available`, `prepare(card, ctx, seed)` (vista + gabarito, determinístico pela semente, até 5 variações) e `grade` (correção pura). O FSRS não conhece o tipo: o aluno confirma a nota sugerida e só ela entra no `schedule()`. O formato é escolhido na hora pela evidência por formato (`card.fx`) numa escada reconhecer → distinguir → recuperar → compreender → produzir. Minijogos (pares, cruzadas, rajada, blocos) não reagendam: só somam evidência e eventos `drill`.
+**Motivo.** É o "card engine programável" do Meta (I-85, I-90) e o modelo do Etude (type.json/prepare/grade), sem rodar código de terceiros: tipos são módulos TypeScript do próprio repo, testados. A nota nunca é decidida pela máquina (Loopky: "nothing here picks an SRS grade"); a sugestão nunca é "Fácil", porque acertar digitando não mede facilidade e "Fácil" infla o intervalo.
+**Gatilho para rever.** O W13 mostrar que algum formato prevê pior a retenção (ex.: escolha múltipla dá falsa segurança); aí o formato perde peso na escada.
+*Antes D-15b (número duplicado; renumerada em 2026-12-03, P4).*
+
+*D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
 
 ## D-30 · Não reiniciar o programa com T00–T14 (2026-12-03)
 O Meta sugeriu 15 threads novas começando por uma auditoria isolada. As W01–W13 já rodam e cobrem os temas; a equivalência está em FINDINGS ("Contribuição do Meta"). Os temas só de residência (T05, T07) foram para `docs/residencia-ideias.md`.
@@ -131,10 +132,6 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Motivo.** O parâmetro `capabilities` da ferramenta Artifact é uma declaração completa: o que não for repetido é revogado. Uma publicação com lista parcial tirou o `mcp` e desligou o “Ler direto de um link”. `downloads` entra para exportar arquivos (W01/W12); sem ela, o export cai para copiar o texto.
 **Como aplicar.** Publique a partir da `main` atual com este objeto inteiro. Para adicionar ou remover uma capacidade, mude este item, a tabela do `README.md` e o `CLAUDE.md` no mesmo PR. Omitir `capabilities` num republish mantém o que está guardado, mas não corrige uma lista errada.
 
-## D-41 · Nível de texto: modelo leve calibrado por idioma, com erro exposto (2026-12-03, W13)
-**Decisão.** O nível de um texto vem de traços medidos no aparelho (frase, subordinação, palavra, diversidade, kanji) num ridge ajustado fora do app em textos rotulados (ReadMe++, DEplain, OpenJLPT) e embutido como coeficientes (`src/lib/cefr/calib.ts`, 4 KB). Idiomas sem rótulo usam a calibração conjunta dos alfabéticos marcada como "emprestada" (faixa ≥ ±1,2); th, zh e ko ficam sem estimativa local. A opinião do Claude entra como segundo avaliador, com peso maior onde o local é fraco (alemão).
-**Motivo.** Cabe no HTML único e roda offline (D-01); validação em `docs/experiments/cefr-validacao.md`. Rejeitados: classificador TF-IDF/SVM (peso, não reproduzível), modelo neural no navegador (peso), só o Claude (sem medida de erro).
-**Gatilho para rever.** Lista de frequência do W10 disponível (reajustar com o traço `rare`) ou acesso ao Hugging Face para as outras bases do UniversalCEFR.
 ## D-38 · Dados linguísticos: um arquivo por idioma publicado ao lado do Artifact (2026-12-03, W10)
 **Decisão.** Os pacotes de dados (frequência, lemas, frases exemplo, pseudopalavras) são gerados fora do app por `scripts/data/build_pack.py`, versionados em `src/data/lang/packs/<lang>.json` e publicados como arquivos extras do mesmo Artifact (`lang/<lang>.json`, campo `files` da publicação). A página busca só o idioma em uso, sob demanda, e cai no comportamento anterior (Claude) se o arquivo faltar.
 **Alternativas descartadas.** (a) Embutir no HTML: 25 × ~600 KB = ~15 MB, perto do limite de 16 MB e pesando a abertura de todo idioma. (b) Gravar no `db`: é dado público igual para todos, ocuparia a cota pessoal e exigiria escrita via ArtifactData a cada atualização.
@@ -143,8 +140,24 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Licenças.** Os pacotes derivam de dados CC BY-SA (wordfreq, UD, UniMorph) e, em it/ar/hu/pl, de treebanks CC BY-NC-SA: uso pessoal e não comercial; a tela que usa os dados mostra a atribuição. Se o app virar produto, trocar esses treebanks.
 **Gatilho para rever.** Se o runtime do Artifact bloquear `fetch` de arquivos irmãos, embutir só o pacote do idioma em foco.
 
+## D-41 · Nível de texto: modelo leve calibrado por idioma, com erro exposto (2026-12-03, W13)
+**Decisão.** O nível de um texto vem de traços medidos no aparelho (frase, subordinação, palavra, diversidade, kanji) num ridge ajustado fora do app em textos rotulados (ReadMe++, DEplain, OpenJLPT) e embutido como coeficientes (`src/lib/cefr/calib.ts`, 4 KB). Idiomas sem rótulo usam a calibração conjunta dos alfabéticos marcada como "emprestada" (faixa ≥ ±1,2); th, zh e ko ficam sem estimativa local. A opinião do Claude entra como segundo avaliador, com peso maior onde o local é fraco (alemão).
+**Motivo.** Cabe no HTML único e roda offline (D-01); validação em `docs/experiments/cefr-validacao.md`. Rejeitados: classificador TF-IDF/SVM (peso, não reproduzível), modelo neural no navegador (peso), só o Claude (sem medida de erro).
+**Gatilho para rever.** Lista de frequência do W10 disponível (reajustar com o traço `rare`) ou acesso ao Hugging Face para as outras bases do UniversalCEFR.
+
 ## D-42 · Objetivo de missão por voz conta na trilha Falar (2026-12-03, W15)
 **Decisão.** Na campanha (W08, `src/lib/game/tracks.ts`), um evento `roleplay_turn` com `modality: 'speak'`, `meta.w06 = 'objective'` e `meta.quote` não vazia conta como uma fala reconhecida na trilha Falar (`missionSpeak`). Turnos, revelações, fins de missão e objetivos cumpridos por texto não contam.
 **Motivo.** A trilha só aceitava `meta.score ≥ 0,85`, que as missões não gravam (a nota delas é por objetivo, D-34): missões nunca avançavam Falar. O objetivo aceito já é evidência validada em código: o motor do W06 só aceita com citação literal da fala transcrita do aluno, na fase certa e com o que precisava ser dito (D-11). XP (W08) não muda.
 **Contratos (D-32).** Nenhum schema muda: `roleplay_turn` e `toEventInput` ficam como estão; muda só a leitura que a trilha faz de eventos que já existem. Por isso não fica BLOQUEADO; a revisão independente pode reverter só esta leitura.
 **Gatilho para rever.** Se o W11 passar a comparar a transcrição da missão com um alvo (score), trocar o critério para o score; se objetivos curtos demais inflarem a trilha, exigir citação com ≥ 4 palavras.
+
+## D-43 · Revisão automática antes do merge em agendador, log e contratos (2026-12-03, P4)
+**Decisão.** PR que toca `src/lib/fsrs.ts`, `src/lib/schedule/**`, `src/lib/events.ts`, `src/contracts/**` ou `src/lib/agentInbox.ts` só mergeia depois de (1) o workflow `check` passar e (2) a revisão automática do Codex ter comentado no PR **e** cada achado estar corrigido ou respondido no próprio PR com o motivo. Se a revisão não vier em 30 min, outra thread (ou o Caio) revisa no lugar e registra em `docs/reviews/`. Mudança de semântica de contrato continua exigindo entrada BLOQUEADO POR DECISÃO (D-32). Demais PRs: basta o `check` verde.
+**Motivo.** #24, #27 e #62 (W01 e W02) mergearam em 9 s a 5 min, antes da revisão do Codex; os achados do #62 ficaram sem tratamento até a revisão P4 (`docs/reviews/2026-12-03-P4-W01-W02.md`). A D-07 já pedia revisão independente, mas sem regra prática ninguém esperava.
+**Como aplicar.** Antes do merge, conferir com `gh api repos/caiooliveirac/idiomas/pulls/<n>/reviews` e `/comments`. Não vale empurrar commit vazio nem fechar e reabrir o PR para chamar a revisão.
+**Gatilho para rever.** Se a espera travar o trabalho paralelo com frequência, trocar por revisão por outra thread em lote, uma vez por onda.
+
+## D-44 · Lint com oxlint, só regras de correção; CI em cada PR (2026-12-03, P4)
+**Decisão.** `npm run check` = `tsc` + `npm run lint` + `vitest`. O lint é o **oxlint** (`.oxlintrc.json`): categoria *correctness* como erro, mais `rules-of-hooks`; nada de estilo. Desligadas por ruído neste código: `exhaustive-deps` e as regras do React Compiler (`immutability`, `purity`, `refs`, `set-state-in-effect`, `preserve-manual-memoization`), porque o app muda estado global e chama `bump()` de propósito; `no-unused-vars`, `no-useless-escape` e `no-unused-expressions` (estilo). O workflow `.github/workflows/check.yml` roda `npm ci`, `npm run check`, `npm run build` e confere o HTML abaixo de 16 MB em cada PR e push na `main`.
+**Motivo.** O DoD do Gemini pedia lint zerado e o repo não tinha lint nem CI. O ESLint com `typescript-eslint` não roda aqui: o parser exige `typescript < 6.1` e o repo usa o TypeScript 7 (compilador nativo, sem a API JS que o parser carrega). O oxlint lê TS/TSX sozinho, implementa as regras do ESLint, React e TypeScript com os mesmos nomes, não tem dependência e roda em menos de 1 s. O primeiro passe achou um hook dentro de ramo (`Studio.tsx`) e um `t * DAY * 0` num teste.
+**Gatilho para rever.** `typescript-eslint` suportar o TS 7, ou uma regra que só exista no ESLint fazer falta.

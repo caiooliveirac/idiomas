@@ -119,14 +119,14 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 - **Avaliação offline** (`docs/specs/W09/eval-kt.py`, roda fora do app): ASSISTments 2009 skill-builder (`pyBKT-examples/data/as.csv`), previsão um passo à frente, split por aluno. Resultados na seção 8.
 
 ## 6. Critérios de aceitação
-- [ ] O Hoje é montado pelo diretor e cada atividade mostra o porquê.
-- [ ] "Sem evidência" aparece diferente de "não sabe" na UI (cor neutra, texto diferente).
-- [ ] Domínio por nível de evidência visível para pelo menos palavras com card e construções do recast.
-- [ ] Misconceptions ativas aparecem com exemplo e remédio, e o diretor agenda o remédio.
-- [ ] Todos os testes da seção 5 passam em `npm run check`; `npm run build` passa.
-- [ ] Funciona em de, ja e ar (testes com lemas das três escritas; UI conferida em ja e ar).
-- [ ] Snapshot reconstruível do log; apagar `meta/mastery` não perde nada.
-- [ ] PRs mergeados e Artifact publicado com db, user, sample, tts e dictation.
+- [x] O Hoje é montado pelo diretor e cada atividade mostra o porquê. *Evidência (P4):* `src/views/Today.tsx:89` monta `plan(...)` e a linha 121 mostra `it.why` em cada item; `director.test.ts` exige `why` não vazio em português.
+- [x] "Sem evidência" aparece diferente de "não sabe" na UI (cor neutra, texto diferente). *Evidência (P4):* `src/views/Mastery.tsx:48` (tom transparente e tracejado só para `sem_evidencia`), texto explicativo na linha 103; `bkt.test.ts` "Rótulos: sem evidência ≠ não sabe".
+- [x] Domínio por nível de evidência visível para pelo menos palavras com card e construções do recast. *Evidência (P4):* `Mastery.tsx` mostra o grafo de construções (recast) e as barras por nível (`LEVELS`) das palavras com histórico; painel ligado em `Progress.tsx:138`.
+- [x] Misconceptions ativas aparecem com exemplo e remédio, e o diretor agenda o remédio. *Evidência (P4):* `Mastery.tsx:131–136` (título, exemplo orig → fix, `advice`); `director.ts:97–102` cria o bloco `contraste` com a view do remédio; testes em `director.test.ts`.
+- [x] Todos os testes da seção 5 passam em `npm run check`; `npm run build` passa. *Evidência (P4):* `bkt`, `synthetic`, `evidence`, `misconceptions` e `director` existem em `src/lib/mastery/` e `src/lib/`; `npm run check` (com lint) no branch da revisão P4: 43 arquivos, 632 testes passando; `npm run build` passa (1.042 KB).
+- [x] Funciona em de, ja e ar (testes com lemas das três escritas; UI conferida em ja e ar). *Evidência (P4):* `misconceptions.test.ts` cobre *seit/sein*, は/が e ذ/ز; capturas de UI registradas nos ciclos 1 e 2 (seção 9).
+- [x] Snapshot reconstruível do log; apagar `meta/mastery` não perde nada. *Evidência (P4):* `useMastery` (`Mastery.tsx:16–40`) sempre reconstrói com `build(fromEvents(readEvents(...)))` e só **grava** `l-<lang>/meta/mastery` como cache; nenhum código lê esse documento (grep), então apagá-lo não muda nada.
+- [x] PRs mergeados e Artifact publicado com db, user, sample, tts e dictation. *Evidência (P4):* #15, #20, #21, #36, #45 e #53 mergeados; publicação v12 registrada no checklist; a lista completa de capacidades passou a valer em toda publicação pela D-37 (#38).
 
 ## 7. Checklist
 
@@ -155,7 +155,7 @@ Ordem de decisão, com orçamento de minutos `M = prof.minutes` (menos o que já
 - [x] Publicação do Artifact v12 com o diretor no Hoje.
 - [x] Sondagem ligada: o diretor recebe o número de itens incertos em recuperar/produzir do snapshot.
 - [x] Painel mostra palavras por nível de evidência e acerto na 1ª tentativa por origem do card.
-- [ ] Atualizar program-state, spec (feito, evidência, pendências, próxima ação) e memória do projeto.
+- [x] Atualizar program-state, spec (feito, evidência, pendências, próxima ação) e memória do projeto. *Evidência (P4):* program-state reconstruído na revisão P4; critérios da seção 6 marcados com evidência.
 
 ## 8. Pesquisa: o que foi lido e o que se concluiu
 

@@ -168,3 +168,6 @@ Quando houver ~400 revisões com histórico completo num idioma: rodar "Otimizar
 - Otimizador num worker inline se passar de 10 s.
 - CMRR / gráfico carga × retenção completo (hoje: 3 retenções).
 - FSRS-7 quando o histórico permitir (D-13).
+
+### Revisão independente pós-merge (P4, 2026-12-03)
+Ver `docs/reviews/2026-12-03-P4-W01-W02.md`. D-13, D-15 e D-32 conferidas sem problema. Os três achados do Codex no #62 estavam sem tratamento e foram corrigidos: aceitar/desfazer pesos globais (`schedule/fit.ts`), carga dos novos no dia em que entram e simulação por idioma somada (`combineSims`). Testes em `fit.test.ts` e `sim-history.test.ts`.

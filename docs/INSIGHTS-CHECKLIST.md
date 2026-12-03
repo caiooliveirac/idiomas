@@ -45,7 +45,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-25 | Pipelines Whisper + spaCy + FFmpeg | GM | rejeitado | REJ no Artifact (D-01); W04 usa legendas/ditado do navegador | limite do Artifact: D-10 |
 | [x] | I-26 | Pré-ensino antes de consumir, estimar cobertura antes | GP | implementado | W04 Estúdio | W04 antes do play |
 | [x] | I-27 | Não minerar milhares de frases; priorizar valor informativo e relevância | GP | implementado | W04 `mining/select.ts` | seletor com teste de 2000 palavras |
-| [ ] | I-28 | Leitor sobre web/EPUB/PDF/YouTube | GM (LingKuma) | parcial | W04 `mining/epub.ts` | decisão de design: EPUB sim; PDF só colando (D-13 duplicada) |
+| [ ] | I-28 | Leitor sobre web/EPUB/PDF/YouTube | GM (LingKuma) | parcial | W04 `mining/epub.ts` | decisão de design: EPUB sim; PDF só colando (D-17) |
 | [x] | I-29 | TTS Edge | GM | rejeitado | REJ (D-01: usamos `tts` do Artifact e voz do sistema) | decisão de design: D-10 |
 | [x] | I-30 | Mesmo item em vários modos: flashcard, cloze, ditado, shadowing, reconstrução, digitar, múltipla escolha | GM (Loopky, Klappa), GP | implementado | W05 `lib/formats` | 9 tipos em pastas, rotação por evidência |
 | [ ] | I-31 | Minijogos LangTrainer: bricks, matching, crosswords, fly game, diálogo tolerante a erro | GK | parcial | W05 aba Jogos | não feito (sem bloqueio): blocos, pares, cruzadas, rajada; sem fly game e diálogo tolerante |
@@ -83,7 +83,7 @@ Arquivo vivo. Um insight por linha, de todas as IAs consultadas: **GK** Grok, **
 | [x] | I-81 | STATE.md quando o contexto acaba: onde parou, próximo passo exato, decisões pendentes | MT | implementado | specs | checklist + próxima ação |
 | [x] | I-82 | Marcar `[IDEIA ORIGINAL]` + trade-off e `[INSPIRADO EM: nome + link + licença]`; propor `[MELHORIA]` com evidência | MT | implementado | specs | nas specs |
 | [x] | I-83 | Contratos congelados; mudança só por ADR com estado "BLOQUEADO POR DECISÃO" | MT | implementado | `src/contracts` | src/contracts + D-32 |
-| [x] | I-84 | Separar `Card` (conteúdo versionado), `CardState` (memória) e `ReviewLog` (história, append-only para sempre) | MT | implementado | W01 + W02 (D-15) | D-15 (duplicada) |
+| [x] | I-84 | Separar `Card` (conteúdo versionado), `CardState` (memória) e `ReviewLog` (história, append-only para sempre) | MT | implementado | W01 + W02 (D-15) | D-15 |
 | [x] | I-85 | Scheduler como função pura `nextState(state, rating, now, params)`; o scheduler nunca sabe o tipo do card | MT | implementado | W02 `nextState` | fsrs.ts |
 | [x] | I-86 | `desiredRetention` por deck, padrão 0.85; `maxIntervalDays` | MT | implementado | W02 Agenda | padrão 0,90 por D-33 |
 | [x] | I-87 | Otimizador lê ReviewLog em CSV, devolve pesos + **relatório de hold-out**; snapshot dos pesos antigos | MT | implementado | W02 Calibração | Calibração |
@@ -117,7 +117,7 @@ O Ergo disse que não navegou nesta sessão e não viu o repositório: a lista �
 |---|---|---|---|---|---|---|
 | [ ] | I-109 | Estudar o LibreLingo pela separação entre conteúdo (cursos, lições) e plataforma | ER | parcial | missões (`data/missions`), cenas (`data/scenes`) e pacotes (`lang/*.json`) já são dados separados do código | não feito (sem bloqueio): o repositório não foi estudado no código; aplicabilidade média (modelo de curso por lições não combina com i+1 e leitura real) |
 | [x] | I-110 | Usar o duolingo-clone como referência de XP, corações e progresso | ER | rejeitado | W08 fez gamificação própria | decisão de design: D-10 e D-35: corações punem erro e XP por volume é proibido; o repo também não declara licença clara para copiar |
-| [x] | I-111 | H5P + h5p-standalone no MVP (Flashcards, Dialog Cards, Memory Game, Question Set) | ER | rejeitado | W05 já cobre os mesmos tipos (flip, pares, escolha, sequência de perguntas); W06 estudou o H5P Branching Scenario | limite do Artifact, decisão de design: h5p-standalone carrega pacotes .h5p, bibliotecas e jQuery em vários arquivos, fora do HTML único (D-01); e as notas ficariam fora do FSRS e do log (D-15, formatos). Aplicabilidade baixa |
+| [x] | I-111 | H5P + h5p-standalone no MVP (Flashcards, Dialog Cards, Memory Game, Question Set) | ER | rejeitado | W05 já cobre os mesmos tipos (flip, pares, escolha, sequência de perguntas); W06 estudou o H5P Branching Scenario | limite do Artifact, decisão de design: h5p-standalone carrega pacotes .h5p, bibliotecas e jQuery em vários arquivos, fora do HTML único (D-01); e as notas ficariam fora do FSRS e do log (D-18, formatos). Aplicabilidade baixa |
 | [x] | I-112 | Lute e LWT para leitura, consulta de palavras e vocabulário | ER | implementado | W03 estudou LUTE v3 e LWT no código: estados 0–5, lema, cores no texto |  |
 | [x] | I-113 | Anki e Mnemosyne como referência; usar uma biblioteca FSRS (ts-fsrs, py-fsrs) em vez de incorporar o app | ER | implementado | W02: porte do ts-fsrs com paridade testada; Mnemosyne não estudado (sem ganho sobre o FSRS) |  |
 | [ ] | I-114 | Moodle Level Up XP como modelo de regras de pontos e níveis | ER | ausente | — | não feito (sem bloqueio): não estudado; aplicabilidade baixa: o W08 já tem regras em código por evidência, e níveis por pontos tendem a premiar volume (D-03) |

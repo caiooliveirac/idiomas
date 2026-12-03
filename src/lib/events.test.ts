@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { schedule, DAY, MIN, type Card, type Grade } from './fsrs'
 import {
   makeEvent, validateEvent, reviewEvent, rebuildCard, mergeEvents, revlogRows, revlogCsv, REVLOG_HEADER, summarize,
-  chunkId, monthKey, EventLog, CHUNK_MAX_BYTES, encounterEvent, encounterCounts, ENCOUNTER_MAX, jsonBytes, EVENT_MAX_BYTES, type Chunk, type EventStore, type LearningEvent,
+  chunkId, monthKey, EventLog, CHUNK_MAX_BYTES, encounterEvent, encounterCounts, ENCOUNTER_MAX, jsonBytes, EVENT_MAX_BYTES, webLock, type FlushLock, type Chunk, type EventStore, type LearningEvent,
 } from './events'
 import * as contracts from '../contracts'
 
@@ -239,6 +239,45 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     const [a, b] = await Promise.all([log.flush(), log.flush()])
     expect(a + b).toBe(2) // a mesma promessa
     expect(f.all('de')).toHaveLength(1)
+  })
+})
+
+describe('duas abas do mesmo aparelho (revisão P4 do #24)', () => {
+  // As duas abas compartilham a fila (localStorage) e o id do aparelho, então gravam no mesmo lote.
+  // getChunk lento deixa as duas lerem o lote vazio antes de qualquer gravação.
+  function twoTabs(lock?: FlushLock) {
+    const f = fakeStore()
+    // a aba A lê devagar: B grava primeiro e A sobrescreve com o lote que leu antes
+    const slow = (ms: number): EventStore => ({ ...f.store, getChunk: async (l, id) => { const c = await f.store.getChunk(l, id); await new Promise(r => setTimeout(r, ms)); return c } })
+    const a = new EventLog(slow(15), 'pc', lock), b = new EventLog(slow(1), 'pc', lock)
+    return { f, a, b }
+  }
+  it('sem trava, a última gravação pode apagar a outra (o risco existe)', async () => {
+    const { f, a, b } = twoTabs()
+    a.record(ev('de', T0))
+    const pa = a.flush()
+    b.record(ev('de', T0 + 1))
+    await Promise.all([pa, b.flush()])
+    expect(f.all('de').length).toBeLessThan(2)
+  })
+  it('com a trava entre abas, nada se perde', async () => {
+    let tail: Promise<unknown> = Promise.resolve()
+    const mutex: FlushLock = run => { const p = tail.then(run); tail = p.catch(() => {}); return p }
+    const { f, a, b } = twoTabs(mutex)
+    a.record(ev('de', T0))
+    const pa = a.flush()
+    b.record(ev('de', T0 + 1))
+    await Promise.all([pa, b.flush()])
+    await a.flush(); await b.flush()
+    expect(f.all('de')).toHaveLength(2)
+    expect(f.queue()).toEqual([])
+  })
+  it('webLock usa navigator.locks quando existe e cai para execução direta sem ele', async () => {
+    const names: string[] = []
+    const nav = { locks: { request: (n: string, cb: () => Promise<number>) => { names.push(n); return cb() } } }
+    expect(await webLock(nav)(async () => 7)).toBe(7)
+    expect(names).toEqual(['idiomas:events:flush'])
+    expect(await webLock({})(async () => 8)).toBe(8)
   })
 })
 

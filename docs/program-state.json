@@ -1,10 +1,37 @@
 {
   "updated": "2026-12-03",
+  "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
     "GM": "lido",
     "GP": "lido",
     "MT": "lido: incorporado como I-80..I-108, D-30..D-36"
+  },
+  "program": {
+    "prs": {
+      "base do app (antes do programa)": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "roadmap e decisões": [
+        11,
+        23,
+        38
+      ],
+      "checklist de insights": [
+        69
+      ]
+    },
+    "governance": "D-43: PR que toca agendador, log ou contratos espera a revisão automática antes do merge; CI (check + build) em cada PR",
+    "audit": "2026-12-03: https://claude.ai/artifact/UegX3zis6NwafPFpyZvgYJ · prompts P1–P5 em /mnt/project-files/auditoria/prompts-correcao.md"
   },
   "workstreams": [
     {
@@ -12,14 +39,16 @@
       "title": "Eventos, log de revisões e harness de testes",
       "wave": 0,
       "depends": [],
-      "state": "em andamento",
+      "state": "entregue no código (log, revlog, instrumentação); aberto até haver um evento real em l-de/events (auditoria 2026-12-03: 0 eventos)",
       "spec": "docs/specs/W01-eventos.md",
       "branch": "claude/project-thread-vjz48x",
       "prs": [
         12,
-        24
+        24,
+        31,
+        37
       ],
-      "next": "verificar o primeiro evento real em l-de/events; após o merge do W02 (#27), rebuildCard com opções do agendador"
+      "next": "abrir o app publicado, fazer uma revisão e ler l-de/events com ArtifactData; então marcar a verificação no db real na spec"
     },
     {
       "id": "W02",
@@ -28,37 +57,45 @@
       "depends": [
         "W01"
       ],
-      "state": "entregue: FSRS-6, agenda (prova, plantão, easy days, teto), otimizador com hold-out, calibração, simulador de carga, leech e curva",
+      "state": "entregue: FSRS-6, agenda (prova, plantão, dias leves, teto), otimizador com hold-out, calibração, simulador de carga, leech e curva; achados do Codex no #62 corrigidos na revisão P4",
       "spec": "docs/specs/W02-fsrs-agenda.md",
       "branch": "claude/project-thread-1e1p5p",
       "prs": [
-        27
+        27,
+        62,
+        66
       ],
-      "next": "reconstruir S/D dos cards com histórico completo pelo log; otimizador em worker se passar de 10 s; FSRS-7 quando houver histórico (D-13)"
+      "next": "com ~400 revisões de histórico completo num idioma: otimizar por idioma e comparar com py-fsrs (D-14); decidir buildSession (cota de novos do W09); FSRS-7 quando houver histórico (D-13)"
     },
     {
       "id": "W03",
       "title": "Léxico com estados e Sentence Explosion",
       "wave": 1,
       "depends": [],
-      "state": "concluída",
+      "state": "concluída (fatias 1 e 2; lemas do pacote do W10 ligados no #56)",
       "spec": "docs/specs/W03-lexico.md",
       "branch": "claude/project-thread-zlnfwh",
       "prs": [
-        28
+        28,
+        40,
+        48,
+        56
       ],
-      "next": "aguardar pacote de lemas do W10 para preencher lexstate.l; avaliar multipalavra"
+      "next": "avaliar unidades multipalavra; leitura em kana para o W11"
     },
     {
       "id": "W04",
       "title": "Mineração 2.0 em mídia real",
       "wave": 1,
       "depends": [],
-      "state": "concluída",
+      "state": "concluída (PDF rejeitado com motivo, D-17)",
       "spec": "docs/specs/W04-mineracao.md",
       "branch": "claude/project-thread-xtw76w",
       "prs": [
-        25
+        25,
+        32,
+        39,
+        58
       ],
       "next": "nenhuma obrigatória; ideias em Pendências da spec"
     },
@@ -67,10 +104,12 @@
       "title": "Um item, vários formatos e minijogos",
       "wave": 1,
       "depends": [],
-      "state": "concluído",
+      "state": "concluída para o escopo do ROADMAP (fatias 1 e 2)",
       "spec": "docs/specs/W05-formatos-minijogos.md",
       "branch": "claude/project-thread-yql46p",
-      "prs": [63],
+      "prs": [
+        63
+      ],
       "next": "passar os pares ativos de misconceptions do W09 para ctxFor (contrastivo); depois W13 medir retenção por meta.format"
     },
     {
@@ -78,26 +117,30 @@
       "title": "Motor de cenários e missões",
       "wave": 1,
       "depends": [],
-      "state": "entregue; falta validar com o Claude real",
+      "state": "entregue (fatias 1 e 2, eventos roleplay_turn já no log do W01); falta validar com o Claude real",
       "spec": "docs/specs/W06-cenarios.md",
       "branch": "claude/project-thread-13cyzf",
       "prs": [
         17,
-        47
+        47,
+        52,
+        55,
+        59
       ],
-      "next": "ligar run.events ao log do W01 quando events.ts existir; checar vazamento de slot na fala"
+      "next": "sessão completa com o sample real em de, ja e ar e ajuste dos prompts; checar vazamento de slot na fala"
     },
     {
       "id": "W07",
       "title": "Cenas visuais e image occlusion",
       "wave": 1,
       "depends": [],
-      "state": "concluída (falta teste ao vivo com sample)",
+      "state": "concluída (fatias 1 e 2); falta teste ao vivo com sample",
       "spec": "docs/specs/W07-cenas-visuais.md",
       "branch": "claude/project-thread-oc8auq",
       "prs": [
         44,
-        57
+        57,
+        64
       ],
       "next": "testar ao vivo no claude.ai: pacote em es, cena nova, palavra-chave"
     },
@@ -108,13 +151,16 @@
       "depends": [
         "W01"
       ],
-      "state": "concluído",
+      "state": "concluída (fatias 1–3, achados do Codex corrigidos no #68)",
       "spec": "docs/specs/W08-gamificacao.md",
       "branch": "claude/project-thread-v08deq",
       "prs": [
         14,
         30,
-        42
+        42,
+        61,
+        67,
+        68
       ],
       "next": "reabrir só pelos gatilhos do Handoff (W09 domínio por habilidade, W11 asr no ciclo)"
     },
@@ -125,27 +171,31 @@
       "depends": [
         "W01"
       ],
-      "state": "entregue: domínio ligado ao log, diretor, grafo, misconceptions; pendente só recalibração com dados reais e cota de novos (W02)",
+      "state": "entregue: os 8 critérios de aceitação conferidos no código na revisão P4; aberto só o buildSession com cota de novos (depende do W02) e a recalibração com dados reais",
       "spec": "docs/specs/W09-dominio-diretor.md",
       "branch": "claude/project-thread-dbfcwd",
       "prs": [
         15,
         20,
         21,
-        36
+        36,
+        45,
+        53
       ],
-      "next": "recalibrar PARAMS do BKT após ~2.000 eventos; combinar buildSession com W02"
+      "next": "combinar buildSession com o W02; recalibrar PARAMS do BKT após ~2.000 eventos"
     },
     {
       "id": "W10",
       "title": "Engenharia de dados linguísticos",
       "wave": 1,
       "depends": [],
-      "state": "em andamento",
+      "state": "em andamento: pacotes dos 25 idiomas publicados; Kaikki e Tatoeba bloqueados pela rede",
       "spec": "docs/specs/W10-dados-linguisticos.md",
       "branch": "claude/project-thread-ucnzov",
       "prs": [
-        41
+        41,
+        49,
+        56
       ],
       "next": "Kaikki (IPA/gênero/plural) e Tatoeba no pipeline quando a rede permitir esses hosts"
     },
@@ -154,13 +204,18 @@
       "title": "Fala, pronúncia e escuta ativa",
       "wave": 1,
       "depends": [],
-      "state": "entregue",
+      "state": "concluída",
       "spec": "docs/specs/W11-fala.md",
       "branch": "claude/project-thread-qj9l77",
       "prs": [
-        19
+        19,
+        22,
+        26,
+        29,
+        33,
+        35
       ],
-      "next": "pendências dependentes: eventos (W01), leitura kana (W03/W10), voz nas missões (W06)"
+      "next": "retomar quando houver leitura em kana (W03/W10), VoiceTurn nas missões (W06) ou áudio do ditado no runtime (D-12)"
     },
     {
       "id": "W12",
@@ -169,7 +224,7 @@
       "depends": [
         "W01"
       ],
-      "state": "entregue; falta o teste ponta a ponta (Caio abrir o app em alemão)",
+      "state": "entregue; falta o teste ponta a ponta (inbox de l-de ainda pending na auditoria)",
       "spec": "docs/specs/W12-api-agentes.md",
       "branch": "claude/project-thread-u3rwcg",
       "prs": [
@@ -178,9 +233,10 @@
         18,
         34,
         43,
-        50
+        50,
+        54
       ],
-      "next": "conferir os 3 pedidos de teste em l-de/inbox e l-de/agent/summary depois que o Caio abrir o app; publicação do #50 pedida à thread publicadora"
+      "next": "conferir os 3 pedidos de teste em l-de/inbox e l-de/agent/summary depois que o Caio abrir o app em alemão"
     },
     {
       "id": "W13",
@@ -191,9 +247,33 @@
       "spec": "docs/specs/W13-cefr-experimentos.md",
       "branch": "claude/project-thread-67v7gv",
       "prs": [
-        46
+        46,
+        51,
+        60,
+        65
       ],
-      "next": "Caio roda o E01 no Laboratório; com ≥200 revisões, registrar o veredito do EncounterLog em docs/experiments/E02; reajustar o alemão com a lista de frequência do W10"
+      "next": "Caio roda o E01 no Laboratório; com ≥200 revisões, registrar o veredito do EncounterLog em docs/experiments/E02"
+    },
+    {
+      "id": "W15",
+      "title": "Costura do que foi feito em paralelo (P2 da auditoria)",
+      "wave": 2,
+      "depends": [
+        "W02",
+        "W05",
+        "W06",
+        "W08",
+        "W09",
+        "W12",
+        "W13"
+      ],
+      "state": "concluída: os seis itens feitos, com testes",
+      "spec": "docs/specs/W15-costura.md",
+      "branch": "claude/project-thread-wvi01t",
+      "prs": [
+        70
+      ],
+      "next": "verificar no app publicado com dados reais (P1)"
     }
   ]
 }

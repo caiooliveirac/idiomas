@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { historiesFromEvents, encountersSince, encounterR } from './history'
-import { simulateLoad } from './simulate'
+import { simulateLoad, combineSims } from './simulate'
 import { schedule, DAY, type Card } from '../fsrs'
 import type { LearningEvent } from '../events'
 
@@ -47,5 +47,24 @@ describe('EncounterLog experimental', () => {
     expect(encounterR(0.8, 0)).toBe(0.8)
     expect(encounterR(0.8, 1)).toBeCloseTo(0.83, 6)
     expect(encounterR(0.8, 50)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('simulador: novos e vários idiomas (revisão P4 do #62)', () => {
+  const fresh = (n: number): Card[] => Array.from({ length: n }, (_, i) => ({ id: 'n' + i, word: 'w', lemma: 'n' + i, front: 'w', created: i, state: 'new' }))
+  it('baralho só de novos tem carga no dia em que entram (passos de aprendizagem)', () => {
+    const s = simulateLoad(fresh(30), 0.9, { now: NOW, newPerDay: 10 })
+    expect(s.reviews[0]).toBe(20)
+    expect(s.total7).toBeGreaterThanOrEqual(60)
+  })
+  it('soma por idioma: cada um com os próprios pesos e a própria cota', () => {
+    const wSlow = [0.1, 0.2, 0.3, 0.5, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542]
+    const a = simulateLoad(fresh(20), 0.9, { now: NOW, newPerDay: 5 }), b = simulateLoad(fresh(20), 0.9, { now: NOW, newPerDay: 2, w: wSlow })
+    const c = combineSims([a, b])
+    expect(c.reviews[0]).toBe(a.reviews[0] + b.reviews[0])
+    expect(c.total30).toBeCloseTo(a.total30 + b.total30, 9)
+    expect(c.newPerDay).toBe(7)
+    expect(c.avgR).toBeGreaterThanOrEqual(Math.min(a.avgR, b.avgR) - 1e-9)
+    expect(c.avgR).toBeLessThanOrEqual(Math.max(a.avgR, b.avgR) + 1e-9)
   })
 })

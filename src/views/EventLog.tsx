@@ -27,6 +27,7 @@ export default function EventLogPanel({ code }: { code: string }) {
     }
     const C: any = (globalThis as any).claude
     if (!C?.use) { copy(); return }
+    // oxlint-disable-next-line react-hooks/rules-of-hooks -- C.use é a API de capacidades do Artifact, não o hook use() do React
     C.use('downloads').then((dl: any) => dl ? dl.save({ filename: `revlog-${code}.csv`, data: text }).then((r: any) => setMsg(r?.status === 'saved' ? `${rows.length} revisões salvas em revlog-${code}.csv.` : 'Arquivo entregue ao app do Claude.')) : copy()).catch(copy)
   }
   return (

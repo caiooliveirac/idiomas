@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { step, pCorrect, PARAMS, DAY } from './bkt'
+import { step, pCorrect, PARAMS } from './bkt'
 import type { LevelState } from './types'
 
 // Dados sintéticos pelo processo gerador do BKT (como pyBKT/generate/synthetic_data): o estimador
@@ -21,7 +21,7 @@ describe('estimador em dados sintéticos', () => {
         const pred = s ? s.p : k.prior
         const ok = truth ? R() > k.slip : R() < k.guess
         y.push(+ok); p.push(pCorrect(pred, k))
-        s = step(s, { t: t * DAY * 0, item: 'i' + item, level: 'rcl', ok })
+        s = step(s, { t: 0, item: 'i' + item, level: 'rcl', ok })
         if (!truth && R() < k.learn) truth = true
       }
       known.push(+truth); est.push(s!.p)

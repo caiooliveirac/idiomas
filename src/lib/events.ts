@@ -241,9 +241,13 @@ export interface EventStore {
   setPart(lang: string, month: string, part: number): void
 }
 
+/** Exclusão mútua entre abas (Web Locks). Sem ela, duas abas do mesmo aparelho leem o mesmo lote e a última gravação apaga a outra. */
+export type FlushLock = <T>(run: () => Promise<T>) => Promise<T>
+const noLock: FlushLock = run => run()
+
 export class EventLog {
   private flushing: Promise<number> | null = null
-  constructor(private store: EventStore, public dev: string) {}
+  constructor(private store: EventStore, public dev: string, private lock: FlushLock = noLock) {}
 
   record(e: LearningEvent) {
     const q = this.store.loadQueue()
@@ -253,7 +257,7 @@ export class EventLog {
 
   /** Grava a fila no db. Devolve quantos eventos saíram da fila. Não roda dois flushes ao mesmo tempo. */
   flush(): Promise<number> {
-    if (!this.flushing) this.flushing = this.doFlush().finally(() => { this.flushing = null })
+    if (!this.flushing) this.flushing = this.lock(() => this.doFlush()).finally(() => { this.flushing = null })
     return this.flushing
   }
 
@@ -315,6 +319,13 @@ let log: EventLog | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
 let ctx: { lang: () => string; cefr: (lang: string) => string | undefined } = { lang: () => 'de', cefr: () => undefined }
 
+/** navigator.locks quando existe (todas as abas do mesmo app e aparelho compartilham a fila e o documento do lote). */
+export function webLock(nav: any = typeof navigator !== 'undefined' ? navigator : undefined): FlushLock {
+  const locks = nav?.locks
+  if (!locks?.request) return noLock
+  return run => locks.request('idiomas:events:flush', () => run())
+}
+
 function runtimeStore(): EventStore {
   const qk = () => 'id:evq:' + (db.S.uid || 'local')
   return {
@@ -330,7 +341,7 @@ function runtimeStore(): EventStore {
 /** Liga o log depois do initStore(). Esvazia a fila pendente e agenda flushes. */
 export function startEvents(c: typeof ctx) {
   ctx = c
-  log = new EventLog(runtimeStore(), deviceId())
+  log = new EventLog(runtimeStore(), deviceId(), webLock())
   const now = () => { log!.flush().catch(() => {}) }
   try {
     addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') now() })
@@ -347,7 +358,7 @@ export function logEvent(x: EventInput, lang?: string): LearningEvent | null {
     const e = makeEvent({ cefr: ctx.cefr(code), ...x }, code, Date.now())
     const err = validateEvent(e)
     if (err.length) { console.warn('evento inválido', err, e); return null }
-    if (!log) log = new EventLog(runtimeStore(), deviceId())
+    if (!log) log = new EventLog(runtimeStore(), deviceId(), webLock())
     log.record(e)
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => { log!.flush().catch(() => {}) }, 4000)

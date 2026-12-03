@@ -8,9 +8,11 @@ const emit = () => listeners.forEach(f => f())
 
 export function initCaps() {
   if (!C?.use) return
+  /* oxlint-disable react-hooks/rules-of-hooks -- C.use é a API de capacidades do Artifact, não o hook use() do React */
   C.use('sample').then((s: any) => { caps.ai = s; emit() }).catch(() => {})
   C.use('tts').then((t: any) => { caps.tts = t; emit() }).catch(() => {})
   C.use('dictation').then((d: any) => { caps.dict = d; emit() }).catch(() => {})
+  /* oxlint-enable react-hooks/rules-of-hooks */
 }
 
 export const errMsg = (e: any) => ({
