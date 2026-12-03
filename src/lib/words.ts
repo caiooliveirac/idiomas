@@ -50,6 +50,37 @@ export function oneT(d: Lex, sents: string[], lang: string) {
   return out
 }
 
+/** Frases por quantidade de palavras novas distintas: 0T, 1T, 2T, ≥3T. Aprendendo não conta como nova. Frase com menos de 3 palavras fica de fora, como o seletor. */
+export interface TBands { n: number; t0: number; t1: number; t2: number; t3: number }
+
+export function tBands(d: Lex, sents: string[], lang: string): TBands {
+  const b: TBands = { n: 0, t0: 0, t1: 0, t2: 0, t3: 0 }
+  for (const s of sents) {
+    const words = tokenize(s, lang).filter(t => t.word)
+    if (words.length < 3) continue
+    b.n++
+    const nw = new Set(words.filter(t => statusOf(d, t.t) === 'new').map(t => norm(t.t))).size
+    if (nw === 0) b.t0++
+    else if (nw === 1) b.t1++
+    else if (nw === 2) b.t2++
+    else b.t3++
+  }
+  return b
+}
+
+/** Uma frase para a tela. Com o mapa pequeno, não chama o texto de difícil: quase tudo ainda é "novo". */
+export function tBandsLine(b: TBands, mapSize: number): string {
+  if (!b.n) return ''
+  if (mapSize < 300) return 'O mapa ainda é pequeno: quase toda palavra conta como nova. Este retrato fica fiel depois de algumas leituras.'
+  if (b.t0 === b.n) return 'Nenhuma palavra nova nestas frases. Serve para fluência, não para card novo.'
+  const hard = b.t3 > b.t1 && b.t3 * 4 >= b.n
+  const um = b.t1 === 1
+  if (b.t1 > 0 && hard) return `${b.t1} ${um ? 'frase' : 'frases'} com uma palavra nova para minerar. As de 3 ou mais, ouça com legenda.`
+  if (hard) return 'Muitas frases com 3 ou mais palavras novas. Melhor frase a frase, com legenda, do que minerar agora.'
+  if (b.t1 > 0) return `${b.t1} ${um ? 'frase tem' : 'frases têm'} uma palavra nova: é o que vale minerar.`
+  return 'Quase nada com uma palavra nova só. Dá para escutar; minerar rende pouco.'
+}
+
 /** Leitura do número: pronto (≥98%), com apoio (95–98%), difícil (<95%). Tom em português para a interface. */
 export function verdict(cov: number, total: number, mapSize: number) {
   if (mapSize < 300) return { tone: 'muted', t: 'Seu mapa ainda é pequeno', p: 'O app só conhece as palavras que você já leu ou ouviu com ele. A estimativa melhora a cada sessão concluída.' }

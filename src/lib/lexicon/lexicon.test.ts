@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { wordStatus, setStatus, clearStatus, link, markRestKnown, fromDocs, toDocs, encodeEntry, decodeEntry, cardStatus, lemmaKey, counts, DOC_BUDGET, type LexData } from './index'
-import { profile, statusOf, oneT } from '../words'
+import { profile, statusOf, oneT, tBands, tBandsLine } from '../words'
 import { tokenize, norm } from '../text'
 import type { Card } from '../fsrs'
 
@@ -89,6 +89,29 @@ describe('estados', () => {
     const before = profile(d, 'Er geht heute', 'de').cov
     link(d, 'geht', 'gehen')
     expect(profile(d, 'Er geht heute', 'de').cov).toBeGreaterThan(before)
+  })
+  it('histograma 0T/1T/2T/≥3T conta tipos novos, ignora frase curta e palavra em aprendizado', () => {
+    const known = 'der die das ist ein eine und ich du wir heute morgen arzt patient hat haben nicht mit dem den zu im in sehr gut'.split(' ')
+    const d: LexData = { lex: new Set(known), cards: [card('Krankenhaus', 'Krankenhaus')], lx: {} }
+    const b = tBands(d, [
+      'Der Patient hat heute Fieber.',
+      'Ich habe Fieber und Husten.',
+      'Der Arzt ist im Krankenhaus mit Fieber.',
+      'Wir haben heute eine Visite.',
+      'Das ist gut.',
+      'Fieber!',
+      'Fieber Fieber ist gut.',
+    ], 'de')
+    expect(b).toEqual({ n: 6, t0: 1, t1: 4, t2: 0, t3: 1 })
+    expect(tBandsLine(b, 400)).toMatch(/4 frases têm uma palavra nova/)
+    expect(tBandsLine(b, 40)).toMatch(/mapa ainda é pequeno/)
+    expect(tBandsLine(tBands(d, ['Das ist gut.', 'Der Arzt ist im Krankenhaus.'], 'de'), 400)).toMatch(/fluência/)
+    const ja = tBands({ lex: new Set(['今日', 'は', 'です']), cards: [], lx: {} }, ['今日は今日です。', '病院は休みです。'], 'ja')
+    expect(ja.n).toBe(2)
+    expect(ja.t0 + ja.t1 + ja.t2 + ja.t3).toBe(2)
+    expect(ja.t3 + ja.t2 + ja.t1).toBeGreaterThan(0)
+    const ar = tBands({ lex: new Set(['ذهب', 'الطبيب', 'إلى', 'اليوم']), cards: [], lx: {} }, ['ذهب الطبيب إلى المستشفى اليوم'], 'ar')
+    expect(ar).toEqual({ n: 1, t0: 0, t1: 1, t2: 0, t3: 0 })
   })
   it('ignorada conta como compreendida e sai das frases 1T', () => {
     const d: LexData = { lex: new Set(['ich', 'wohne', 'in']), cards: [], lx: {} }

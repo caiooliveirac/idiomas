@@ -139,6 +139,14 @@ Nenhuma obrigatória: todos os itens do W04 estão feitos ou rejeitados com moti
 
 **Próximo passo exato.** Workstream fechado. Quem retomar: ler Pendências; o ponto de troca para lematização é `statusOf` em `words.ts` (W03) e para frequência medida é `wordValue` em `mining/select.ts` (W10).
 
+## Pós-fechamento: histograma de frases (VocabSieve)
+
+- [x] `tBands` em `words.ts` conta frases com 0, 1, 2 ou 3+ palavras novas distintas (aprendendo não entra; frase com menos de 3 palavras fica de fora). O Estúdio e o Ler mostram a contagem e uma frase do que fazer. [INSPIRADO EM: VocabSieve, https://github.com/FreeLanguageTools/vocabsieve, GPL-3.0, só a ideia do histograma 0T/1T/2T/≥3T]
+
+### Ciclos de crítica
+1. Contra o `BookAnalyzer` do VocabSieve: lá a janela é de 80 frases e "T" é palavra-alvo desconhecida. Aqui o texto inteiro entra de uma vez (uma sessão do Estúdio já é curta) e "nova" é o estado 0 do léxico, o mesmo critério do seletor. Contar ocorrências em vez de tipos faria "Fieber … Fieber" virar 2T; o teste prende a contagem por forma normalizada.
+2. Com o mapa abaixo de 300 formas, quase tudo cai em ≥3T e a frase pareceria "difícil demais". A linha avisa que o mapa ainda é pequeno, no mesmo espírito do `verdict`.
+
 ## Pós-fechamento: frequência do W10 na escolha do alvo
 
 - [x] `selectSentences` aceita `band` (faixa do lema em milhares, via `bandOf` do pacote `lang/<código>.json` do W10). Sem nota de frequência do LLM, o top 1.000 ganha +2,4 no valor, até 3 mil +1,2, e acima de 10 mil −1,2. A nota do LLM continua mandando quando existe (D-02: o código decide com dados, o LLM só complementa).
