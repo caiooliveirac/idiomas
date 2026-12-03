@@ -12,6 +12,7 @@ import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps } from '../ui'
 import { WordXRay, SentXRay, SentExplosion } from './XRay'
 import { loadPack, wordInfo, infoLine, realOf, lemmaOf, type PackIx } from '../data/lang/pack'
+import { humanCredit, loadHuman, playHuman, type HumanClip } from '../data/lang/human'
 import { loadLex, lexInfo, senseLine, type LexIx } from '../data/lang/lex'
 
 /** W10 (Kaikki + Tatoeba): gênero, plural e IPA do lema e uma frase real com tradução, sem gastar nada. */
@@ -19,6 +20,29 @@ export function usePack(code: string) {
   const [ix, setIx] = useState<PackIx | null>(null)
   useEffect(() => { let live = true; setIx(null); loadPack(code).then(x => { if (live) setIx(x) }).catch(() => {}); return () => { live = false } }, [code])
   return ix
+}
+
+/** D-77: manifesto das gravações humanas deste idioma. Uma busca por sessão. */
+export function useHumanMap(code: string) {
+  const [map, setMap] = useState<Map<number, HumanClip> | null>(null)
+  useEffect(() => {
+    let live = true
+    setMap(null)
+    loadHuman(code).then(m => { if (live) setMap(m) })
+    return () => { live = false }
+  }, [code])
+  return map
+}
+
+function HumanLine({ code, id }: { code: string; id: number }) {
+  const clip = useHumanMap(code)?.get(id)
+  if (!clip) return null
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5 ml-1">
+      <button type="button" className="btn sm" onClick={() => playHuman(code, clip)}>▶ Gravação</button>
+      <a className="text-muted underline" href={`https://tatoeba.org/sentences/show/${id}`} target="_blank" rel="noopener noreferrer">{humanCredit(clip)}</a>
+    </span>
+  )
 }
 
 /** W18 (I-21): sentidos, colocações e registro do lema; arquivo à parte, baixado na primeira ficha aberta. */
@@ -46,6 +70,7 @@ export function PackFacts({ w, alt, code, s }: { w: string; alt?: string; code: 
         <span className="text-muted">Frase real: </span><span className="font-read" style={{ fontFamily: lang.font }} lang={code}>{real.text}</span>
         <span className="text-muted"> · {real.trLang === 'pt' ? 'PT' : 'EN'}: {real.tr}</span>
         <a className="text-muted underline ml-1" href={real.url} target="_blank" rel="noopener noreferrer">Tatoeba{real.author ? `, ${real.author}` : ''} (CC BY 2.0 FR)</a>
+        <HumanLine code={code} id={real.id} />
       </div>}
     </div>
   )

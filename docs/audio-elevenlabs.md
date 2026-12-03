@@ -61,7 +61,7 @@ Uma voz por papel, no idioma inteiro, até uma troca consciente. A troca é um a
 
 O modelo deste lote é `eleven_v4` (o atual de ponta; o e-learning estável é o `eleven_multilingual_v2`). Não gere os dois para a mesma frase. Se o `v4` soar atuado demais, um arquivo com outro nome no `eleven_multilingual_v2`. O script só aceita esses dois ids.
 
-O áudio humano licenciado do Tatoeba continua preferível quando a frase existir. O branch local `audio-tatoeba` não entra neste lote e não deve ser publicado sem os mp3.
+O áudio humano licenciado do Tatoeba continua preferível quando a frase existir. Esse lote é o D-77 (`docs/audio-humano.md`), arquivo à parte. O branch local `audio-tatoeba` não entra e não deve ser publicado.
 
 ## Publicar
 

@@ -1,0 +1,458 @@
+{
+  "v": 1,
+  "lang": "de",
+  "source": "tatoeba",
+  "built": "2026-12-03",
+  "clips": [
+    {
+      "id": 342615,
+      "file": "human/342615.mp3",
+      "user": "MisterTrouser",
+      "lic": "CC BY 4.0",
+      "audioId": 745036,
+      "bytes": 9829,
+      "sha256": "f82f551fb9341c3320767d9b435dab741207ae39899569089843ca8c9a22b814"
+    },
+    {
+      "id": 344643,
+      "file": "human/344643.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 28568,
+      "bytes": 10050,
+      "sha256": "9cfff79e4d8b7b0425b15f78470e18d4e7acbaa6755876ed6a4854de3e9107c6"
+    },
+    {
+      "id": 349824,
+      "file": "human/349824.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 28650,
+      "bytes": 8967,
+      "sha256": "2b06b161fc7e48983bbe5724e78e941627799572279bc0ff19b84ea67ec35f16"
+    },
+    {
+      "id": 356289,
+      "file": "human/356289.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 566461,
+      "bytes": 8960,
+      "sha256": "24332c47d2843f366ddf53583e7d28a5577c594c0a47f945c4528e92d7ed17c4"
+    },
+    {
+      "id": 357476,
+      "file": "human/357476.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 28861,
+      "bytes": 10484,
+      "sha256": "054af8463b3627eb0f751506430b98f1c7aa358d0cbbf865eb24bc0c338f21eb"
+    },
+    {
+      "id": 357477,
+      "file": "human/357477.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 28862,
+      "bytes": 9191,
+      "sha256": "da89230e1016c9531845277b9f39be834ab30276de6c731f0f61a19e3cef09d1"
+    },
+    {
+      "id": 357774,
+      "file": "human/357774.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 28870,
+      "bytes": 9187,
+      "sha256": "075ade1ec7449548ca4564247ec41884abd789454d563fa70278e5d611e0b54a"
+    },
+    {
+      "id": 357792,
+      "file": "human/357792.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 28873,
+      "bytes": 10701,
+      "sha256": "aa023b9a6b95708cd7f91bf7ddfcb7206a89fe4cca38b7fcd204ada78b2bdb72"
+    },
+    {
+      "id": 359605,
+      "file": "human/359605.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 592933,
+      "bytes": 7655,
+      "sha256": "fc3ef5c4c40a75be7db51d569d161564eacf39ca4ddfbefd92d1bcd3f86ce308"
+    },
+    {
+      "id": 365639,
+      "file": "human/365639.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 28967,
+      "bytes": 9833,
+      "sha256": "426071f5742dfed0193a85eec795afadd6ff214cd35d1e86eaf785497ab5299f"
+    },
+    {
+      "id": 372396,
+      "file": "human/372396.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 592986,
+      "bytes": 7439,
+      "sha256": "8607f1d8fba55ab29af98d4afa792b40b4db88953a6f95a50a8b98ad11eb877c"
+    },
+    {
+      "id": 397015,
+      "file": "human/397015.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 566534,
+      "bytes": 9178,
+      "sha256": "a15d304e19d0ef5b38ea06583ab545b641146127cbbd6b8c3bf77c16c036b6fa"
+    },
+    {
+      "id": 411758,
+      "file": "human/411758.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 593023,
+      "bytes": 15018,
+      "sha256": "5b3581ea41f11bb83d6b69b71be67af6867124f503e15823996a47a720ff03fe"
+    },
+    {
+      "id": 424704,
+      "file": "human/424704.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 593030,
+      "bytes": 13506,
+      "sha256": "73183bfcbbfafadd5d5964b89179b754eb51054dfa0df671ceb563a7fa5ff053"
+    },
+    {
+      "id": 426452,
+      "file": "human/426452.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 33711,
+      "bytes": 10052,
+      "sha256": "68a3af4c30845c4326b1d952351f842f57f65d69de0579e4af73ed67dfabb56d"
+    },
+    {
+      "id": 438748,
+      "file": "human/438748.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 34328,
+      "bytes": 11358,
+      "sha256": "768c4ae470da4d7c664c9ad28d28599682d4b92f52a80e9a032d61004e637b6e"
+    },
+    {
+      "id": 441302,
+      "file": "human/441302.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 34366,
+      "bytes": 8324,
+      "sha256": "317308b108a6d9683958255438f92d4dc71a5e353d12b963ba5e0e57e831c353"
+    },
+    {
+      "id": 443356,
+      "file": "human/443356.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 34429,
+      "bytes": 9833,
+      "sha256": "a983833775f72172649a40d9f960ea55b2c48e3cd5778cdddd0472ff367ee3c5"
+    },
+    {
+      "id": 444985,
+      "file": "human/444985.mp3",
+      "user": "Yeti",
+      "lic": "CC BY 4.0",
+      "audioId": 34465,
+      "bytes": 8953,
+      "sha256": "33beeab4b3b70e177219e3f1e8b8f988a0e478ab050815929b88135a13af025b"
+    },
+    {
+      "id": 452574,
+      "file": "human/452574.mp3",
+      "user": "Yeti",
+      "lic": "CC BY 4.0",
+      "audioId": 34843,
+      "bytes": 10052,
+      "sha256": "a98676333c294e5632e5c83bf0ebbc2148ce357de30e908a7badf510292369c1"
+    },
+    {
+      "id": 453935,
+      "file": "human/453935.mp3",
+      "user": "Yeti",
+      "lic": "CC BY 4.0",
+      "audioId": 34966,
+      "bytes": 9603,
+      "sha256": "a58b46c017418bda86191ca41884abc9ec82d2bf79e4ce5c3b6fd5862855229a"
+    },
+    {
+      "id": 499783,
+      "file": "human/499783.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 565772,
+      "bytes": 9609,
+      "sha256": "4e70ecb281399ff4ad556558a3015acd2817c8c4d08effe2a2d31c821f47b911"
+    },
+    {
+      "id": 509817,
+      "file": "human/509817.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 38522,
+      "bytes": 8967,
+      "sha256": "1fb259cd6cc4363174bb6eff041413e14a075903917ac9ee52a27f79431c697d"
+    },
+    {
+      "id": 532564,
+      "file": "human/532564.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 39055,
+      "bytes": 9191,
+      "sha256": "91c7b368368762f565a6f73dcae641065e9c68056dc9bb88640c098fa3f23fda"
+    },
+    {
+      "id": 562292,
+      "file": "human/562292.mp3",
+      "user": "Yeti",
+      "lic": "CC BY 4.0",
+      "audioId": 39671,
+      "bytes": 9819,
+      "sha256": "7641fcad749b985364a73997e078f1cdb665ff84fc1f51c87a0b063de1a95c62"
+    },
+    {
+      "id": 576338,
+      "file": "human/576338.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 566620,
+      "bytes": 11122,
+      "sha256": "5b247b6a702a431cf2398311e12ffaf219cd6668d3901115eaad434459a0f7ca"
+    },
+    {
+      "id": 578188,
+      "file": "human/578188.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 40076,
+      "bytes": 9835,
+      "sha256": "93748fe96a234c29cf533a8165ffbd72ad02538f3406d63dd5af533c90fb6eab"
+    },
+    {
+      "id": 587040,
+      "file": "human/587040.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 695475,
+      "bytes": 14159,
+      "sha256": "f837267662d44a62261fa43118c2a9e34c671dde8ecad9c0bd1e45681e8512b0"
+    },
+    {
+      "id": 613643,
+      "file": "human/613643.mp3",
+      "user": "MisterTrouser",
+      "lic": "CC BY 4.0",
+      "audioId": 745091,
+      "bytes": 9612,
+      "sha256": "83728b2825174f81725ce77a53c4567ebb98c23d80ecaf109cc3d1112c77fb1e"
+    },
+    {
+      "id": 614638,
+      "file": "human/614638.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 41128,
+      "bytes": 11134,
+      "sha256": "6903610bb3bdbd0d4c7ff44ebdc57dd8b5a252cc1e52ad3514c97553caeec376"
+    },
+    {
+      "id": 621629,
+      "file": "human/621629.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 41345,
+      "bytes": 9616,
+      "sha256": "225d32cb1e4228b68d9e10b6d10f1d68163e99019d624650bd303baee2a8bed9"
+    },
+    {
+      "id": 657229,
+      "file": "human/657229.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 42205,
+      "bytes": 11131,
+      "sha256": "b3a040c525da2f91c6365467ab1651e6a5252df0c52d112dc3c798c175665740"
+    },
+    {
+      "id": 679333,
+      "file": "human/679333.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 42602,
+      "bytes": 8967,
+      "sha256": "75ed91bef41fa39aff7ccc86c949b5fe30e835eb475fc822802464c874355158"
+    },
+    {
+      "id": 710142,
+      "file": "human/710142.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 43944,
+      "bytes": 10483,
+      "sha256": "ec3bbcc118e8968ba59112d0e5912a405aeb788a8b15828f6b95a04b831d0e01"
+    },
+    {
+      "id": 749405,
+      "file": "human/749405.mp3",
+      "user": "moskytoo",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 484856,
+      "bytes": 13075,
+      "sha256": "eb3d2107201e3db34c1ab13c2a868582f8fc42c0ce90f8340375577eca312e26"
+    },
+    {
+      "id": 759474,
+      "file": "human/759474.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 44537,
+      "bytes": 10056,
+      "sha256": "77d26c69e4e8da7b1da710b83d0c4921300ad89b6e4f8972bfc79d9a6225d64b"
+    },
+    {
+      "id": 782072,
+      "file": "human/782072.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 45110,
+      "bytes": 10052,
+      "sha256": "0e4a373141b61f0f514bbcba0c8f701ed70dc889ce02e5b278bb6d9028fae96e"
+    },
+    {
+      "id": 784279,
+      "file": "human/784279.mp3",
+      "user": "moskytoo",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 484858,
+      "bytes": 11555,
+      "sha256": "0fa63dc46ca92954508c0a644af531549ba4bce995bf942021353eb825b44ca7"
+    },
+    {
+      "id": 789501,
+      "file": "human/789501.mp3",
+      "user": "Yeti",
+      "lic": "CC BY 4.0",
+      "audioId": 45286,
+      "bytes": 10684,
+      "sha256": "e152cb0826d3471d049e473d2b41603a798606088139e7510ead536e19a2c2f8"
+    },
+    {
+      "id": 797829,
+      "file": "human/797829.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 45429,
+      "bytes": 10055,
+      "sha256": "efa46a3dd519cd42d3c7a756116fad83c808f868db638fed39cc06a9949cf0ac"
+    },
+    {
+      "id": 823372,
+      "file": "human/823372.mp3",
+      "user": "Yeti",
+      "lic": "CC BY 4.0",
+      "audioId": 45738,
+      "bytes": 10700,
+      "sha256": "adecf860f425a05632df3694a0c505cb1c438540a8b9b5c0c1e26f9c6c47665a"
+    },
+    {
+      "id": 829803,
+      "file": "human/829803.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 45778,
+      "bytes": 9187,
+      "sha256": "d6469eaed43f92c4e0594aa6b214226a963ce5ead84c7a862207377c838baec5"
+    },
+    {
+      "id": 897646,
+      "file": "human/897646.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 47627,
+      "bytes": 10699,
+      "sha256": "c320070f15a4e3569cfa02380396f7247a5eb0630d88c9965e780041839bd4c4"
+    },
+    {
+      "id": 912884,
+      "file": "human/912884.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 790545,
+      "bytes": 68348,
+      "sha256": "09692017019e646a38db08b91e5d3aa1a961ed26b2fabb4d7533e45eac033f93"
+    },
+    {
+      "id": 924669,
+      "file": "human/924669.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 48467,
+      "bytes": 9619,
+      "sha256": "d6342dadfe1b610aea8272ddd84cfe00320dd2fa1691b2bc49d5a28477ab8903"
+    },
+    {
+      "id": 937605,
+      "file": "human/937605.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 48593,
+      "bytes": 13078,
+      "sha256": "ba6fbfa34b0d31e7ad3f0e1bfc485a013943fc11465efa090f7c1cfc7db34b06"
+    },
+    {
+      "id": 962521,
+      "file": "human/962521.mp3",
+      "user": "Yeti",
+      "lic": "CC BY 4.0",
+      "audioId": 49771,
+      "bytes": 8304,
+      "sha256": "aeed319d1a96992bc49eaaa624b147c84bfc715147ba823a8d1d1a70370c6dc1"
+    },
+    {
+      "id": 1098441,
+      "file": "human/1098441.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 63471,
+      "bytes": 8968,
+      "sha256": "c526bed0b7427edb5b899da7c66edd6c061b55834e6ac106f80872ec512d363b"
+    },
+    {
+      "id": 1131462,
+      "file": "human/1131462.mp3",
+      "user": "driini",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 711607,
+      "bytes": 11549,
+      "sha256": "f9089d4793af7ef18a7f3dd7a7719034b3a9997965cbe3c8091e3f0f9fb965aa"
+    },
+    {
+      "id": 1220792,
+      "file": "human/1220792.mp3",
+      "user": "gretelen",
+      "lic": "CC BY-NC 4.0",
+      "audioId": 67742,
+      "bytes": 8754,
+      "sha256": "102cc68868354db7830ef44537aed0704fe395727d0d3a50b12413df848ab298"
+    }
+  ]
+}

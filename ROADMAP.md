@@ -65,7 +65,8 @@ Arquivos de todos: `App.tsx`, `state.tsx`, `prompts.ts`, `package.json`, FINDING
 ## O que ainda não é código
 
 - **Uso no app.** Uma semana real (I-108). O E01 no Laboratório. Com histórico bastante, o otimizador por idioma (D-14) e o veredito do EncounterLog (I-88).
-- **Dado, no Mac.** `python3 scripts/data/build_lex.py all` para o registro do Kaikki (W18). Conta do Common Voice, se o Caio criar. Áudio do Tatoeba: commit local `audio-tatoeba`, sem os mp3 e sem push.
+- **Dado, no Mac.** `python3 scripts/data/build_lex.py all` para o registro do Kaikki (W18). Conta do Common Voice, se o Caio criar. O branch local `audio-tatoeba` não entra: o áudio humano publicado é o D-77.
 - **Olhar no claude.ai.** Uma missão inteira em de, ja e ar (W06). Uma cena nova (W07).
 - **Ponte (D-73).** O mensageiro funde o backup do Artifact com o Postgres `idiomas` no magalu. A página em idiomas.mnrs.com.br (D-74) não grava nesse banco. Não há corrida sozinha: um timer no magalu não alcança o claude.ai.
-- **Ouvido (D-76).** Nove frases em alemão em https://idiomas.mnrs.com.br/audio/de/ . Gerar sem repetir: `docs/audio-elevenlabs.md`. Não fecha a W19. O áudio do Tatoeba continua no commit local, sem push.
+- **Ouvido (D-76).** Nove frases geradas em alemão em https://idiomas.mnrs.com.br/audio/de/ . Gerar sem repetir: `docs/audio-elevenlabs.md`. Não fecha a W19.
+- **Voz humana (D-77).** Gravação do Tatoeba, com licença, nas frases do pacote de alemão. Prática: `docs/audio-humano.md`. No site, caderno alemão → Ouvir. Common Voice continua dependendo da conta do Caio.

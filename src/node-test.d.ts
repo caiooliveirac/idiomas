@@ -4,4 +4,9 @@ declare module 'node:fs' {
   export function readFileSync(p: URL | string): Uint8Array
   export function readFileSync(p: URL | string, enc: 'utf8'): string
   export function readdirSync(p: URL | string): string[]
+  export function existsSync(p: URL | string): boolean
+}
+declare module 'node:crypto' {
+  interface Hash { update(b: Uint8Array): Hash; digest(enc: 'hex'): string }
+  export function createHash(alg: 'sha256'): Hash
 }
