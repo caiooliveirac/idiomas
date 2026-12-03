@@ -10,18 +10,25 @@ O shadowing do Treinar dava uma porcentagem do tipo "o reconhecedor entendeu X %
 ## Escopo
 
 **Entra**
-- Comparação honesta (`src/lib/speech/compare.ts`): normalização por idioma, alinhamento de Levenshtein com substituição graduada (ok, quase, troca, omissão, inserção), WER/CER, cobertura do alvo, palavras fora de ordem, ritmo (unidades/min e razão de duração aluno/modelo), alvos alternativos (ex.: leitura em kana). Unidade por caractere para ja, zh e th.
+- [INSPIRADO EM: jiwer, https://github.com/jitsi/jiwer, Apache-2.0; Whisper BasicTextNormalizer, https://github.com/openai/whisper, MIT] Comparação honesta (`src/lib/speech/compare.ts`): normalização por idioma, alinhamento de Levenshtein com substituição graduada (ok, quase, troca, omissão, inserção), WER/CER, cobertura do alvo, palavras fora de ordem, ritmo (unidades/min e razão de duração aluno/modelo), alvos alternativos (ex.: leitura em kana). Unidade por caractere para ja, zh e th.
 - Relatório (`Report.tsx`) sem a palavra "pronúncia" na nota, com aviso explícito, botões ▶ para ouvir só a palavra que faltou e autoavaliação de ritmo/entonação separada da medida do reconhecedor.
-- Ciclo Ouvir → Digitar → Falar do mesmo item (`cycle.ts`, aba "Ouvir, digitar, falar"): só avança quando a modalidade passa (≥ 0,9 numa das 3 últimas tentativas); prefere terminar itens começados; troca de frase entre modalidades quando a anterior não passou (espaçamento).
-- Shadowing em etapas (Kadota; Hamada): murmurar, leitura paralela, shadowing, repetir e medir. Só a etapa 4 entra no histórico (as outras são aquecimento).
+- [MELHORIA] (evidência: antes o mesmo item nunca era treinado nas três modalidades; agora `cycle.test.ts` prova a progressão) Ciclo Ouvir → Digitar → Falar do mesmo item (`cycle.ts`, aba "Ouvir, digitar, falar"): só avança quando a modalidade passa (≥ 0,9 numa das 3 últimas tentativas); prefere terminar itens começados; troca de frase entre modalidades quando a anterior não passou (espaçamento).
+- [INSPIRADO EM: Hamada 2018, RELC, https://journals.sagepub.com/doi/10.1177/0033688218771380, artigo acadêmico; Kadota 2019] Shadowing em etapas (Kadota; Hamada): murmurar, leitura paralela, shadowing, repetir e medir. Só a etapa 4 entra no histórico (as outras são aquecimento).
 - Gravação local (`recorder.ts`, MediaRecorder) para se ouvir; detectada em execução e explicada quando a moldura bloqueia o microfone. Áudio não sai da página.
-- Modo conversa por voz (`VoiceTurn.tsx`, `useListen.ts`): um botão grande, um toque fala, outro envia; a resposta sai em voz. Ligado na conversa com papel e pronto para as missões do W06.
-- Ditado passa a usar a mesma comparação e grava a modalidade "digitar" no histórico do ciclo.
+- [IDEIA ORIGINAL] (trade-off: um toque por turno, imposto pelo ditado, em troca de nunca abrir o microfone sem gesto) Modo conversa por voz (`VoiceTurn.tsx`, `useListen.ts`): um botão grande, um toque fala, outro envia; a resposta sai em voz. Ligado na conversa com papel e pronto para as missões do W06.
+- [MELHORIA] (evidência: o LCS antigo contava troca como omissão + inserção; teste "separa omissão, inserção, quase e troca") Ditado passa a usar a mesma comparação e grava a modalidade "digitar" no histórico do ciclo.
 
 **Não entra**
 - Modelo acústico próprio, nota de pronúncia por fonema, GOP (sem rede nem CPU no Artifact, D-01; e o reconhecedor da plataforma não entrega áudio nem confiança).
 - Shadowing simultâneo medido: o `tts` rejeita `busy` enquanto o ditado escuta (contrato `tts.d.ts`/`dictation.d.ts`), e o microfone captaria o próprio áudio. D-12.
-- Eventos do W01 (`events.ts` ainda não existe no main): ver Pendências.
+- Gravação direta no log do W01: `events.ts` ainda não está no main; os eventos ficam prontos e em fila (ver Adendo do Meta).
+
+## Adendo do Meta (PR #23, D-30 a D-36)
+
+- [x] Emitir `encounter` em ditado e shadowing (I-88). `src/lib/speech/events.ts`: por tentativa, 1 evento da atividade (`dictation` | `shadowing` | `listen`, no formato `EventInput` do W01) + 1 `encounter` por palavra distinta da frase, com `result` ok/fail conforme a palavra apareceu na transcrição (`done` quando só há autoavaliação). Emitido no Ditado, no Shadowing (etapa 4 ao receber a transcrição; etapas 1–3 e sem ditado, na autoavaliação) e no Ciclo. Testado em de, ar e ja (`events.test.ts`, 6 testes).
+- [ ] Ligar no log do W01: assim que `src/lib/events.ts` estiver no main, uma linha em `main.tsx` ou `state.tsx`: `setSpeechSink((e, lang) => logEvent(e, lang))`. Até lá os eventos ficam numa fila em memória (até 200). Depende do W01 aceitar o kind `encounter` (adendo dele).
+- [x] D-32: não toca o ReviewLog nem cria contrato novo; `SpeechEvent` é subconjunto estrutural de `EventInput`.
+- [x] D-35: nada de pontos, vidas ou XP; a resposta (texto da frase) só aparece depois da tentativa; nenhuma mensagem punitiva.
 
 ## Dados e caminhos
 
@@ -78,6 +85,28 @@ Nada de áudio no banco. Nenhuma mistura entre idiomas: o cache e o caminho são
 - Verificar no Artifact publicado se o MediaRecorder é liberado pela moldura (a detecção cobre os dois casos).
 - W06: usar `VoiceTurn` nas missões quando o motor existir (avisado).
 
+## Handoff (D-31)
+
+**Arquivos.** `src/lib/speech/{compare,cycle,history,recorder,useListen,events}.ts`, `Report.tsx`, `VoiceTurn.tsx`, testes `compare.test.ts`, `cycle.test.ts`, `events.test.ts`; `src/views/Train.tsx`; aditivo em `src/views/Produce.tsx` (modo voz); FINDINGS (bases do W11), DECISIONS D-12.
+
+**Testes.** `npm run check` → `Tests 147 passed (147)` após o adendo (34 do W11). E2E Playwright a 380 px em de, ja e ar com `dictation`/`tts` simulados: ciclo, shadowing etapa 4, conversa por voz; `scrollWidth` 380.
+
+**O que não foi feito.** Ligação com o log do W01 (fila pronta, falta uma linha). Leitura em kana como alvo alternativo. Voz nas missões (W06 avisado). Verificação real do MediaRecorder dentro da moldura do Artifact (só detectado em execução).
+
+**O que a próxima sessão precisa saber.** O `tts` rejeita `busy` enquanto o ditado escuta e `start()` do ditado exige clique síncrono: não tente auto-ouvir depois da resposta. O alinhamento por caractere vale para ja/zh/th; o item do `encounter` continua por palavra (Segmenter).
+
+**5 formas de falhar.**
+1. O reconhecedor "corrige" a fala pelo contexto e dá 100 % a uma frase mal pronunciada (falso positivo). Mitigação: aviso fixo, autoavaliação e gravação separadas da cobertura.
+2. Japonês: o ditado escreve em kanji o que o alvo tem em kana (ou o contrário) e a cobertura cai sem erro do aluno.
+3. Números e abreviações ("3" × "drei", "Dr." × "Doktor") contam como troca.
+4. O tempo do modelo inclui a latência do `tts`, então a razão de ritmo sai otimista para o aluno.
+5. A fila em memória dos eventos se perde ao fechar a página antes de o W01 ser ligado.
+
+**3 pontos fracos e mitigação.**
+1. Sem medida de prosódia: só a razão de duração. Mitigação: gravação local e etapa de autoavaliação; rever se o runtime entregar áudio (gatilho do D-12).
+2. Limiar fixo de 0,9 para provar uma modalidade, igual para todos os idiomas. Mitigação: o W13 pode testar limiares por idioma com os eventos `encounter`.
+3. O histórico `meta/speech` é um documento único (até 300 itens); escrita concorrente em dois aparelhos pode perder tentativas. Mitigação: os eventos do W01 com merge por união (D-36) passam a ser a fonte de verdade.
+
 ## Próxima ação
 
-Workstream fechado nesta sessão; retomar só pelas pendências acima, que dependem de W01, W03/W10 e W06.
+Quando o W01 mergear `events.ts` com o kind `encounter`: ligar `setSpeechSink` (uma linha), rodar `npm run check`, publicar. Demais pendências dependem de W03/W10 e W06.
