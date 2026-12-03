@@ -23,6 +23,8 @@ export interface MineCtx {
   why?: string[]
   /** id do clipe de áudio original no banco (l-<lang>/clips/<id>) */
   clip?: string
+  /** W16 (I-23): id do quadro do vídeo no meio da fala (l-<lang>/frames/<id>, SHA-256) */
+  img?: string
   /** tema da mídia: ia, medicina, outro */
   topic?: string
 }

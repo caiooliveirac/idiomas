@@ -15,8 +15,8 @@ const start = (m: MissionDef = consulta, lang = 'de', world: Record<string, stri
 const say = (run: MissionRun, t: string, p: Proposal, m: MissionDef = consulta) => step(m, run, t, p, 2000 + run.turn)
 
 describe('biblioteca de missões', () => {
-  it('as 6 missões passam no validador', () => {
-    expect(MISSIONS.map(m => m.id)).toEqual(['consulta', 'aluguel', 'aeroporto', 'congresso', 'pitch', 'detetive'])
+  it('as 6 missões do W06 abrem a biblioteca e todas passam no validador', () => {
+    expect(MISSIONS.slice(0, 6).map(m => m.id)).toEqual(['consulta', 'aluguel', 'aeroporto', 'congresso', 'pitch', 'detetive'])
     for (const m of MISSIONS) expect(validateMission(m), m.id).toEqual([])
   })
   it('o caminho de fases passa por todas as fases', () => {

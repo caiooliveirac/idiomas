@@ -161,3 +161,25 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Decisão.** `npm run check` = `tsc` + `npm run lint` + `vitest`. O lint é o **oxlint** (`.oxlintrc.json`): categoria *correctness* como erro, mais `rules-of-hooks`; nada de estilo. Desligadas por ruído neste código: `exhaustive-deps` e as regras do React Compiler (`immutability`, `purity`, `refs`, `set-state-in-effect`, `preserve-manual-memoization`), porque o app muda estado global e chama `bump()` de propósito; `no-unused-vars`, `no-useless-escape` e `no-unused-expressions` (estilo). O workflow `.github/workflows/check.yml` roda `npm ci`, `npm run check`, `npm run build` e confere o HTML abaixo de 16 MB em cada PR e push na `main`.
 **Motivo.** O DoD do Gemini pedia lint zerado e o repo não tinha lint nem CI. O ESLint com `typescript-eslint` não roda aqui: o parser exige `typescript < 6.1` e o repo usa o TypeScript 7 (compilador nativo, sem a API JS que o parser carrega). O oxlint lê TS/TSX sozinho, implementa as regras do ESLint, React e TypeScript com os mesmos nomes, não tem dependência e roda em menos de 1 s. O primeiro passe achou um hook dentro de ramo (`Studio.tsx`) e um `t * DAY * 0` num teste.
 **Gatilho para rever.** `typescript-eslint` suportar o TS 7, ou uma regra que só exista no ESLint fazer falta.
+
+*D-50 a D-53 vêm do W16 (P5 da auditoria). A faixa D-50+ foi usada para não colidir com D-45 a D-49 de threads em paralelo.*
+
+## D-50 · Quatro famílias de jogo novas, com a regra de cada uma em código (2026-12-03, W16)
+**Decisão.** Escape room, mercado com orçamento, negociação e entrevista entram como missões de dados (`src/data/missions/*`), no formato do W06. O que decide o jogo é sempre estado em código: código da porta por `mustMention`, orçamento e distância entre as partes como variáveis com passo limitado, revelações por `revealAfter` (D-02, D-34). O validador passa a tratar variável "ruim" (`bad`) no mínimo ao verificar se o sucesso é alcançável.
+**Motivo.** I-45 (GP). O detetive já mostrava o padrão; as outras famílias eram texto no FINDINGS.
+**Gatilho para rever.** Uso real mostrar que o Claude não propõe o gasto do mercado com consistência; aí o preço vira slot numérico e o gasto passa a ser calculado em código a partir das quantidades.
+
+## D-51 · Voo e diálogo são minijogos, não formatos de card (2026-12-03, W16)
+**Decisão.** "Voo" (LangTrainer FlyGame) e "Diálogo" (LangTrainer Dialog) ficam na aba Jogos e gravam só eventos `drill` (D-15). O Voo soma evidência por formato no card, no degrau "recuperar", como a Rajada. O diálogo não é item de card: registra `item = dlg:<id>:<linha>` e fica fora da escada. A tolerância a erro de digitação do diálogo é a do LangTrainer (0 até 4 letras, 1 a cada 10, teto 4), só ali; os Cards continuam com o `judge` do W05, mais estrito.
+**Motivo.** I-31. Frase inteira digitada pede tolerância a erro de digitação; card de palavra não.
+**Gatilho para rever.** O W13 mostrar que acerto no Voo não prevê retenção (tempo curto mede velocidade, não memória); aí o Voo sai da escada.
+
+## D-52 · Lembretes do N-of-1 pelo calendário do aparelho (2026-12-03, W16)
+**Decisão.** O E01 se oferece no Hoje (`labInvite`) e, depois do estudo, oferece um `.ics` com os testes de 1, 7 e 30 dias (UID estável, alarme às 9h). Nada de notificação do navegador nem servidor.
+**Motivo.** I-16: o experimento não pode depender de o Caio lembrar. O Artifact não tem rede nem push (D-01); o calendário do aparelho já notifica. Alternativas descartadas: Notification API (pede permissão e só funciona com a página aberta), tarefa agendada que escreve na caixa de entrada (o app só lê a caixa quando abre, então não lembra ninguém).
+**Gatilho para rever.** Se o Caio não abrir o arquivo ou perder testes mesmo assim: uma tarefa agendada do Claude que manda e-mail no dia do teste.
+
+## D-53 · LanguageTool só por fora do app, em lote, pela caixa de entrada (2026-12-03, W16)
+**Decisão.** O LanguageTool (I-116) não roda na página: precisa de servidor Java e dicionários morfológicos de centenas de MB, e a página não tem rede (D-01). Uma sessão fora do app (Mac do Caio com `docker run erikvl87/languagetool`, ou o servidor público com até 20 pedidos/min) checa as produções com `scripts/lt/check.ts`, e `src/lib/agents/languagetool.ts` transforma as correções em pedido `cards.add` da caixa de entrada (W12), que nasce para revisão. Cobre 14 dos 25 idiomas do app. No app, o feedback continua sendo o recast do Claude.
+**Motivo.** O LanguageTool é um segundo avaliador baseado em regras, barato e reproduzível, bom para o alemão, onde o Claude é o único avaliador hoje. Servidor local evita mandar texto do Caio para fora.
+**Gatilho para rever.** O app passar a guardar as produções inteiras (hoje só os erros do recast ficam em `gapEx`); aí o lote pode ler do banco em vez de um arquivo colado.
