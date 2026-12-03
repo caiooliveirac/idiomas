@@ -69,6 +69,8 @@ export default function Campaign() {
       <h1 className="display text-[34px] mb-1">Campanha</h1>
       <p className="text-muted max-w-[68ch] mb-8">XP de maestria só nasce de evidência: acertar na 1ª tentativa o que estava difícil de lembrar, entender um áudio com perguntas, escrever o ditado, falar e ser comparado pelo reconhecimento de voz. Minutos, cards vistos e autoavaliação não rendem XP. Nada aqui se perde, e semana falhada não apaga nada.</p>
 
+      {evs && led && <RpgWeek code={code} evs={evs} weekByTrack={weekByTrack} byDay={led.byDay} target={target} w={W} />}
+
       {evs && <HeroAndQuests code={code} evs={evs} />}
 
       <section className="mb-10">
@@ -98,7 +100,6 @@ export default function Campaign() {
         {evs && <div className="mt-5"><LeechBoss code={code} evs={evs} /></div>}
       </section>
 
-      {evs && led && <RpgWeek code={code} evs={evs} weekByTrack={weekByTrack} byDay={led.byDay} />}
 
       {evs && <Territories code={code} evs={evs} />}
 

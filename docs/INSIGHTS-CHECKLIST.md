@@ -229,10 +229,16 @@ Elementos do RPG clínico do repo `mentor-residencia` do Caio (`src/lib/rpg.ts`)
 | [x] | I-150 | Equipamento 5 slots × 3 graus com próximo item | MR | implementado | `gearOf`: grau por territórios, patrulha enferruja e tira o bônus | |
 | [x] | I-151 | Álbum de cartas permanente | MR | implementado | bestiário em `l-<lang>/game/bestiary` | as 18 conquistas já eram o resto do álbum |
 | [x] | I-152 | Turma simulada com rivais fictícios | MR | rejeitado | trocado pelo ritmo do próprio aluno (HP e "à frente/atrás do seu ritmo") | decisão de design: D-35, ranking e gente inventada |
-| [x] | I-153 | Base Lv por XP, Job Lv | MR | rejeitado | posto por territórios já existe | decisão de design: I-114 |
-| [ ] | I-154 | Avatar customizável com equipamento visível | MR | ausente | — | decisão de design: sem arte própria ainda (D-05) |
+| [x] | I-153 | Base Lv por XP, Job Lv | MR | implementado | fatia 6: Base Lv pelo XP de maestria (curva crescente), Job Lv pela árvore de skills | revisto na D-84: o XP daqui já é só evidência; I-114 continua proibindo nível por volume |
+| [ ] | I-154 | Avatar customizável com equipamento visível | MR | parcial | fatia 6: o boneco na cidade mostra fone, livro, pena e microfone pelo grau da trilha e aura pela Base Lv | não feito (sem bloqueio): escolher cabelo, pele e roupa |
 | [ ] | I-155 | Calibração por confiança declarada (certeza/dúvida/chute) | MR | ausente | — | não feito (sem bloqueio): pede campo opcional no evento (W01) e a pergunta no card (W05) |
 | [x] | I-156 | Skills passivas com nível | MR | implementado | absorvido pelo bônus do equipamento | uma camada a menos de número |
+| [x] | I-157 | Mapa 2.5D andável com alas que abrem as páginas | MR | implementado | `views/CityMap.tsx`, `game/city.ts`: cidade do idioma, 6 prédios com pendências | sem dependência (canvas) |
+| [x] | I-158 | NPCs 2D com fala | MR | implementado | moradores cumprimentam no idioma-alvo e entregam desafios reais | rivais inventados continuam fora (I-152) |
+| [x] | I-159 | Stats 1–99 cumulativos com regra escrita | MR | implementado | `game/levels.ts` `stats`: MEM, OUV, LEI, VOZ, PEN, RET | |
+| [x] | I-160 | Árvore de skills com pré-requisitos e ultimate | MR | implementado | 15 skills (5 classes × 3 tiers); as da classe em foco somam dano na fera | |
+| [x] | I-161 | Base Lv e Job Lv | MR | implementado | D-84 | só XP de maestria; nada para distribuir |
+| [x] | I-162 | Equipamento visível no boneco | MR | implementado | fone, livro, pena e microfone no grau 2; aura por Base Lv 10/30/60 | |
 
 ## 5. O que só você destrava
 

@@ -79,6 +79,8 @@ export interface BeastIn {
   focus: Track | null
   gear: Gear[]
   combos: Combo[]
+  /** Bônus das skills da classe em foco (fatia 6, `levels.classBonus`); só vale na trilha do foco. */
+  skill?: number
 }
 
 export function beast(x: BeastIn): BeastView {
@@ -90,7 +92,7 @@ export function beast(x: BeastIn): BeastView {
     const g = x.gear.find(e => e.track === t), tags: string[] = []
     let m = 1
     if (def.weak === t) { m += WEAK_MULT; tags.push('fraqueza') }
-    if (x.focus === t) { m += FOCUS_MULT; tags.push('foco') }
+    if (x.focus === t) { m += FOCUS_MULT; tags.push('foco'); if (x.skill) { m += x.skill; tags.push('skills') } }
     if (g && !g.rusty && GEAR_MULT[g.tier]) { m += GEAR_MULT[g.tier]; tags.push(g.name) }
     log.push({ label: TRACK_PT[t], dmg: Math.round(base * m), tags })
   }

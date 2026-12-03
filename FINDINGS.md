@@ -594,3 +594,16 @@ Fonte: o repo `caiooliveirac/mentor-residencia` do próprio Caio (`src/lib/rpg.t
 | I-155 | Calibração por confiança declarada (certeza/dúvida/chute) e "acerto firme" | W05/W08 | ausente: o app não pergunta confiança; seria campo novo opcional no evento |
 | I-156 | Skills passivas com nível derivado dos atributos | W08 fatia 5 | absorvido pelo bônus do equipamento (uma camada a menos de número) |
 
+## W08 fatia 6 · Cidade 2.5D e níveis do mentor-residencia (MR, 2026-12-03)
+
+Fonte: `caiooliveirac/mentor-residencia` em fb5c43e (`src/components/HospitalHub.tsx`, `src/components/SkillTree.tsx`, `src/lib/rpg.ts`). Decisão D-84.
+
+| ID | Ideia | Destino | O que a checagem achou |
+|---|---|---|---|
+| I-157 | Mapa isométrico 2.5D andável com alas que abrem as páginas | W08 fatia 6 | implementado: cidade do idioma em canvas, 6 prédios com pendências |
+| I-158 | NPCs 2D com balão de fala | W08 fatia 6 | implementado como moradores que entregam desafios reais (missão, combo, sanguessuga, fera) |
+| I-159 | Stats cumulativos 1–99 com regra de subida escrita | W08 fatia 6 | implementado: 6 stats por XP de maestria da trilha e por retenção |
+| I-160 | Árvore de skills por classe com pré-requisitos e ultimate | W08 fatia 6 | implementado: 5 classes × 3 tiers, pré-requisitos de evidência |
+| I-161 | Base Lv e Job Lv | W08 fatia 6 | implementado sobre XP de maestria (D-84 revê a rejeição I-153) |
+| I-162 | Equipamento visível no boneco | W08 fatia 6 | implementado: fone, livro, pena e microfone aparecem com o grau 2 da trilha; aura pela Base Lv |
+
