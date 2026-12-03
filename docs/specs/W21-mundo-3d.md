@@ -64,9 +64,9 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Visto no Chromium (desktop 1280 e celular 390), com o kit e sem ele
 
 ### Depende de outra thread ou do Caio
-- [ ] Publicar o Artifact com os arquivos do kit (thread "Trazer textos reais da web"): `files` com cada `world/kit/<id>.glb` → `public/world/kit/<id>.glb` e `world/CREDITS.md`; nunca `null` nesses caminhos (CLAUDE.md)
+- [x] Kit no Artifact: o Artifact recusou `.glb` como arquivo extra (v56); `scripts/artifact.mjs` embute o kit em base64 só no `artifact.html` (4,1 MB), visto no Chromium sem a pasta `world/`
+- [ ] Republicar o Artifact com a página nova (thread "Trazer textos reais da web")
 - [ ] O Caio andar na Altstadt no celular e dizer o que trava (câmera, velocidade, tamanho do joystick)
-- [ ] Ver se o Artifact serve `.glb` como arquivo extra; se não servir, a cidade fica com bonecos simples lá e completa no site
 
 ### Próximas fatias (abertas, com motivo)
 - [ ] I-165 Pacote de humanos do Quaternius (médica, enfermeiro, mulheres em roupa civil), baixado no Mac e servido de `/dados/world`; hoje as moradoras usam o `hooded-adventurer` recolorido
