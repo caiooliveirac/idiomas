@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, queueFor, day, saveDay, saveCard, delCard, addCards, bump, go } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
@@ -31,6 +31,8 @@ function Curve({ S, last, due, w, now }: { S: number; last: number; due?: number
     </svg>
   )
 }
+import DrillCard, { ctxFor, type DrillResult } from './DrillCard'
+import { pickFormat, recordFx, evidenceLine, MODALITY, type Format } from '../lib/formats/rotation'
 
 /** Replaneja a agenda (plantões, prova) uma vez por sessão ao abrir os cards. */
 let replanned = false
@@ -49,6 +51,13 @@ export default function Cards() {
   useEffect(() => { if (!replanned) { replanned = true; applyAgenda() } }, [])
 
   const queue = queueFor(code), c = queue[0], now = Date.now()
+  // W05: o formato é escolhido na hora, pela evidência do item; o agendamento continua só no rate()
+  const [fmtOn, setFmtOn] = useState(true)
+  const [res, setRes] = useState<DrillResult | null>(null)
+  const fctx = useMemo(() => ctxFor(code, lv, d.cards, d.prof.gapEx), [code, lv, d.cards.length, d.prof.gapEx?.length, caps.ai])
+  // cards visuais (W07) têm formato próprio: ficam em frente e verso
+  const pick = useMemo(() => c ? (fmtOn && !c.vis ? pickFormat(c, fctx) : { format: 'flip' as Format, reason: '' }) : null, [c?.id, c?.reps, fmtOn, fctx])
+  const fmt: Format = pick?.format || 'flip'
   const mature = d.cards.filter(x => (x.S || 0) >= 21).length, fresh = d.cards.filter(isNew).length
 
   // W01: tempo desde que o card apareceu até a nota (review_duration do FSRS), limitado a 20 min
@@ -58,12 +67,17 @@ export default function Cards() {
     if (!c) return
     const dd = day(code); if (isNew(c)) dd.newCards++; dd.reviews++; if (g === 1) dd.again++; saveDay(code)
     const t = Date.now(), o = schedOpts(code), before = { ...c }, after = schedule(c, g, t, o)
-    logEvent(reviewEvent(before, after, g, t, o.ret ?? d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), meta: { flipped: flip, model: 6 } }), code)
-    Object.assign(c, after); saveCard(c, code); setFlip(false); shown.current = { id: '', t: 0 }; bump()
+    const ok = fmt === 'flip' ? g >= 3 : res?.verdict === 'ok'
+    const fm = fmt === 'flip' ? {} : { format: fmt, verdict: res?.verdict || 'none', tries: res?.tries || 0 }
+    logEvent(reviewEvent(before, after, g, t, o.ret ?? d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), modality: MODALITY[fmt], ...(res?.hints ? { hints: res.hints } : {}), meta: { flipped: flip, model: 6, ...fm } }), code)
+    after.fx = recordFx(c.fx, fmt, ok, t)
+    Object.assign(c, after); saveCard(c, code); setFlip(false); setRes(null); shown.current = { id: '', t: 0 }; bump()
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).matches('input,textarea,select') || !c) return
+      if (fmt !== 'flip' && !flip) return
+      if (flip && res && e.key === 'Enter') { e.preventDefault(); rate(res.grade); return }
       if (!flip && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); setFlip(true) }
       else if (flip && /^[1-4]$/.test(e.key)) rate(+e.key as Grade)
     }
@@ -93,6 +107,10 @@ export default function Cards() {
         <div className="text-sm text-muted flex flex-wrap gap-x-2"><b className="text-ink">{queue.length} agora</b><span>· {fresh} novos</span><span>· {mature}/{d.cards.length} firmes</span><span>· hoje {day(code).reviews}</span></div>
       </div>
       <AgentReview />
+      {c && <div className="max-w-[720px] mx-auto -mt-2 mb-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+        <span className="flex flex-wrap gap-x-2" title="Degraus de evidência deste item: o formato sobe quando o anterior foi provado">{evidenceLine(c, fctx).map(x => <span key={x.pt} className={x.ok ? 'text-ink' : ''}>{x.ok ? '✓' : x.seen ? '✗' : '·'} {x.pt}</span>)}</span>
+        <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={fmtOn} onChange={e => { setFmtOn(e.target.checked); setFlip(false); setRes(null) }} /> formatos variados</label>
+      </div>}
       <AnimatePresence mode="wait">
         {!c ? (
           <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[300px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] p-8 pt-10 flex flex-col items-center justify-center text-center gap-3 before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
@@ -101,8 +119,13 @@ export default function Cards() {
             <button className="btn y" onClick={() => go('ler')}>Ler um texto</button>
           </motion.div>
         ) : (
-          <motion.div key={c.id + flip} initial={{ opacity: 0, rotateX: flip ? -8 : 0, y: flip ? 0 : 10 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: .18 }}>
-            <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 cursor-pointer before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
+          <motion.div key={c.id + (c.reps || 0) + (fmt === 'flip' ? String(flip) : fmt)} initial={{ opacity: 0, rotateX: flip ? -8 : 0, y: flip ? 0 : 10 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: .18 }}>
+            {fmt !== 'flip' ? (
+              <div className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
+                <DrillCard card={c} format={fmt} reason={pick!.reason} code={code} level={lv} ctx={fctx} seed={(c.reps || 0) % 5} onResult={r => { setRes(r); setFlip(true) }} />
+                {c.ctx && res && <MinedCtx c={c} code={code} />}
+              </div>
+            ) : <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 cursor-pointer before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
               <div className="flex justify-between gap-3 text-[13px] text-muted"><span>{THEMES[c.domain || '']?.pt || c.domain}{c.source ? ' · ' + c.source : ''}</span><span>{isNew(c) ? 'novo' : c.state === 'review' ? `estabilidade ${(c.S || 0).toFixed(1)} d${R != null ? ` · lembrança ${Math.round(R * 100)}%` : ''}` : 'aprendendo'}</span></div>
               {c.vis ? <VisualCard card={c} flip={flip} code={code} /> : <div className="sent font-read text-[clamp(21px,2.6vw,28px)] leading-snug" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(c.front || '**' + c.lemma + '**') }} />}
               {flip ? (
@@ -116,15 +139,16 @@ export default function Cards() {
                   <MnemoBox card={c} code={code} />
                   {c.state === 'review' && c.S && c.last && <><Curve S={c.S} last={c.last} due={c.due} w={weightsFor(code)} now={now} /><p className="text-xs text-muted">Curva de esquecimento: linha tracejada é agora{encN ? `; vista ${encN}× lendo ou ouvindo desde a última revisão (experimental)` : ''}.</p></>}
                 </div>
-              ) : !c.vis && <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
+              ) : !c.vis && <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).{pick?.reason && fmtOn ? <span className="block text-[13px] mt-1"><span className="tag mr-1.5">frente e verso</span>{pick.reason}</span> : null}</p>}
               <div className="flex justify-between mt-auto">
                 {canSpeak() && (!c.vis || flip) ? <button className="btn sm ghost" onClick={e => { e.stopPropagation(); speak([{ text: (c.vis ? c.lemma : c.front || c.lemma).replace(/\*\*/g, '') }], code).catch(() => {}) }}>▶ Ouvir</button> : <span />}
                 {!flip && <button className="btn sm">Virar</button>}
               </div>
-            </div>
+            </div>}
+            {flip && res && <p id="sug" className="max-w-[720px] mx-auto mt-3 text-sm text-muted">Nota sugerida pela correção: <b className="text-ink">{GRADES.find(x => x[0] === res.grade)?.[1]}</b> (Enter). A nota é sua: troque se discordar.</p>}
             {flip && <div className="grid grid-cols-4 gap-2 max-w-[720px] mx-auto mt-4">
               {GRADES.map(([g, l]) => (
-                <button key={g} onClick={() => rate(g)} className={'min-h-[60px] rounded-[10px] border font-semibold flex flex-col items-center justify-center gap-0.5 leading-tight transition-colors active:translate-y-px ' + (g === 1 ? 'border-[color-mix(in_oklab,var(--red)_45%,var(--bg))] text-red hover:bg-[color-mix(in_oklab,var(--red)_8%,var(--bg))]' : g === 3 ? 'bg-ink text-bg border-ink hover:opacity-90' : 'border-line2 bg-raise hover:border-ink')}>
+                <button key={g} onClick={() => rate(g)} aria-describedby={res?.grade === g ? 'sug' : undefined} className={'min-h-[60px] rounded-[10px] border font-semibold flex flex-col items-center justify-center gap-0.5 leading-tight transition-colors active:translate-y-px ' + (res?.grade === g ? 'ring-2 ring-offset-2 ring-[var(--y)] ring-offset-[var(--bg)] ' : '') + (g === 1 ? 'border-[color-mix(in_oklab,var(--red)_45%,var(--bg))] text-red hover:bg-[color-mix(in_oklab,var(--red)_8%,var(--bg))]' : g === 3 ? 'bg-ink text-bg border-ink hover:opacity-90' : 'border-line2 bg-raise hover:border-ink')}>
                   {l}<small className="font-normal text-xs opacity-70 num">{g} · {pv ? fmtNext(pv[g], now) : ''}</small></button>))}
             </div>}
           </motion.div>

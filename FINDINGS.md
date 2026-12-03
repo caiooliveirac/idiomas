@@ -462,3 +462,20 @@ Estudadas no formato e no código, não só no README (D-07). Detalhe por idioma
 | TPR, Total Physical Response (Asher 1969) | Literatura | "Seguir instrução": a frase no idioma-alvo pede uma ação (tocar) e a compreensão é medida pela ação, sem tradução | Pesquisa (regra de design) |
 | Método da palavra-chave (Atkinson & Raugh 1975) | Literatura | Mnemônico visual: palavra-chave em português parecida no som + imagem que liga as duas | Pesquisa (regra de design) |
 | Neurako (produto fechado; indiehackers.com/post/turn-the-world-into-flashcards-why-we-built-neurako) | Sem código; texto dos autores | "Transformar o mundo em flashcards" a partir de fotos: no app, é a oclusão sobre fotos do próprio Caio (sem reconhecimento automático, D-01) | Inspiração (UX) |
+
+## W05 · bases estudadas no código e referências extras (2026-12-03)
+
+| Base | Link · licença | Tipo | Uso | O que veio dela |
+|---|---|---|---|---|
+| raydac/langtrainer (obrigatória) | https://github.com/raydac/langtrainer · Apache-2.0 | Código (Java) | Adaptação | `BricksPhraseSupport`: pontuação final fixa, rótulos sem maiúscula para não entregar a 1ª palavra, blocos iguais intercambiáveis. `CrosswordModule.canPlace`: célula vazia ou letra igual, vizinhos perpendiculares limpos, cabeças livres; RTL espelhando colunas. `FlyLeitnerSession`: baldes de 7, caixas 0–2, erro volta à 0 → "Rajada". `TypingComparisonUtils`/`PhraseWordSupport`: dica com 1ª e última letra |
+| Loopky (obrigatória) | https://github.com/jvsena42/loopky · ver LICENSE do repo | Código (Kotlin) | Adaptação | `AnswerMatcher`: estrito × tolerante, quase-acerto só por acento, parênteses não contam, CJK sem espaços, hífen deixa o espaço por conta de quem escreve, e a regra "a correção não escolhe a nota do SRS" |
+| Klappa (obrigatória) | https://klappa.app · fechado | Site | Inspiração | Quatro modos sobre o mesmo baralho (flashcards, escolha, escrever, teste) e FSRS-6; não descreve rotação nem correção, então a rotação por evidência é [IDEIA ORIGINAL] |
+| Anki `typeanswer.rs` (extra) | https://github.com/ankitects/anki · AGPL-3.0 | Código (Rust) | Inspiração | NFC, marcas combinantes, diff por caractere na resposta digitada → `charDiff` por grafema |
+| h5p-crossword (extra) | https://github.com/otacke/h5p-crossword · MIT | Código (JS) | Adaptação | Colocação em grupos: palavra que não cabe vai para a rodada seguinte; várias tentativas, fica a melhor grade |
+| Etude (adendo Meta) | https://github.com/Zibhelina/etude · AGPL-3.0 | Código (TS) | Inspiração arquitetural | Tipo de card = pasta com `type.json`, `prepare` (semente → vista + gabarito) e `grade` (score 0–1). "Hint instead of grade": resposta certa na forma errada não conta tentativa → `retry` na lacuna quando o aluno escreve a forma de dicionário. Import de `.apkg` via sqlite-wasm → base da D-16. Nenhum código copiado (AGPL) |
+| Nutation (adendo Meta) | https://github.com/xiongdy54/Nutation · ver LICENSE | README | Inspiração | CardLint (princípio da informação mínima, vazamento de pista) → `leaks()`: card cuja resposta aparece de novo na frase não vira lacuna |
+| MemoCard (adendo Meta) | https://github.com/kubk/memo-card · MIT | README | Prospecção | Existe (Telegram, FSRS, cards com respostas prontas); nada novo além do que Loopky/Klappa já dão |
+| Tipos de nota do Anki e AnKing (adendo Meta) | https://docs.ankiweb.net/editing.html#adding-a-note-type · https://www.ankihub.net/anking-notetypes | Documentação | Inspiração | Basic, reversed, cloze, type-in, occlusion; AnKing acrescenta campos de dica revelados sob demanda → a escada de dicas (D-35) |
+| WanaKana (extra) | https://github.com/WaniKani/WanaKana · MIT | Código (JS) | Rejeitada por ora | Romaji→kana no campo de digitação. O IME do sistema já resolve; dependência a mais no HTML único |
+| Kang, McDermott & Roediger 2007, "Test format and corrective feedback" (extra) | https://doi.org/10.1080/09541440601056620 | Artigo | Pesquisa | Teste de resposta curta (recuperação) com feedback rende mais que múltipla escolha → a escada sobe de reconhecer para recuperar e produzir; escolha só no primeiro degrau |
+
