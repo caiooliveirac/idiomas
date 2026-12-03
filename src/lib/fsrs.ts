@@ -47,6 +47,8 @@ export interface CardContent {
   ctx?: MineCtx
   /** W12: criado por agente; fica fora da fila até o Caio aprovar. */
   needsReview?: boolean
+  /** W05: evidência por formato de exercício (n, acertos, último, sequência). Só informa a rotação; o agendador ignora. */
+  fx?: import('./formats/rotation').Fx
 }
 export const STATE_KEYS = ['state', 'due', 'S', 'D', 'reps', 'lapses', 'last', 'v', 'step', 'sched', 'lapseRun', 'suspended'] as const
 export const stateOf = (c: CardState): CardState => { const o: any = {}; for (const k of STATE_KEYS) if ((c as any)[k] !== undefined) o[k] = (c as any)[k]; return o }

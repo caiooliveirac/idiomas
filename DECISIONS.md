@@ -94,6 +94,16 @@ Ideias de residência (GO/ENARE) vão para `docs/residencia-ideias.md` como regi
 
 *D-30 a D-36 vêm da contribuição do Meta (FINDINGS, I-80 a I-108). A faixa D-30+ foi reservada para não colidir com decisões que as threads W01–W13 acrescentam em paralelo.*
 
+## D-15 · Formatos de card: um tipo por pasta, o agendador só recebe a nota (2026-12-03, W05)
+**Decisão.** Cada tipo de exercício mora em `src/lib/formats/types/<id>/index.ts` e declara `available`, `prepare(card, ctx, seed)` (vista + gabarito, determinístico pela semente, até 5 variações) e `grade` (correção pura). O FSRS não conhece o tipo: o aluno confirma a nota sugerida e só ela entra no `schedule()`. O formato é escolhido na hora pela evidência por formato (`card.fx`) numa escada reconhecer → distinguir → recuperar → compreender → produzir. Minijogos (pares, cruzadas, rajada, blocos) não reagendam: só somam evidência e eventos `drill`.
+**Motivo.** É o "card engine programável" do Meta (I-85, I-90) e o modelo do Etude (type.json/prepare/grade), sem rodar código de terceiros: tipos são módulos TypeScript do próprio repo, testados. A nota nunca é decidida pela máquina (Loopky: "nothing here picks an SRS grade"); a sugestão nunca é "Fácil", porque acertar digitando não mede facilidade e "Fácil" infla o intervalo.
+**Gatilho para rever.** O W13 mostrar que algum formato prevê pior a retenção (ex.: escolha múltipla dá falsa segurança); aí o formato perde peso na escada.
+
+## D-16 · Importar `.apkg` do Anki: não no app por ora (2026-12-03, W05)
+**Decisão.** O app não lê `.apkg`. O caminho é fora do app: uma sessão do Claude (ou script local) abre o pacote com `sqlite3`/`zstd`, converte notas em cards (frente com **marca**, `pt`, `lemma`) e os entrega pela caixa de entrada do W12 como `needsReview` (D-35).
+**Motivo.** Um `.apkg` é um zip com SQLite (`collection.anki2`, ou `collection.anki21b` comprimido com zstd no formato novo) e mídia. Ler no navegador exige SQLite em WASM (o Etude usa `@sqlite.org/sqlite-wasm`, ~1 MB de WASM, ~1,3 MB em base64 no HTML único), um descompressor zstd e unzip, para um uso raro. O Etude também mostra o custo real: notetypes com templates, add-ons e `{{type:}}` precisam de tradução caso a caso. Cards do Anki de outras pessoas ainda costumam ter vários fatos por card (proibido em D-35).
+**Gatilho para rever.** O Caio ter um baralho próprio grande do Anki para migrar; nesse caso, primeiro o conversor fora do app, e só se for recorrente carregar o WASM sob demanda.
+
 ## D-30 · Não reiniciar o programa com T00–T14 (2026-12-03)
 O Meta sugeriu 15 threads novas começando por uma auditoria isolada. As W01–W13 já rodam e cobrem os temas; a equivalência está em FINDINGS ("Contribuição do Meta"). Os temas só de residência (T05, T07) foram para `docs/residencia-ideias.md`.
 

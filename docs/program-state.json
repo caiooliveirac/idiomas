@@ -67,11 +67,11 @@
       "title": "Um item, vários formatos e minijogos",
       "wave": 1,
       "depends": [],
-      "state": "especificada",
-      "spec": "docs/specs/W05.md (criar)",
-      "branch": null,
-      "prs": [],
-      "next": "ler ROADMAP.md e criar a spec"
+      "state": "concluído",
+      "spec": "docs/specs/W05-formatos-minijogos.md",
+      "branch": "claude/project-thread-yql46p",
+      "prs": [63],
+      "next": "passar os pares ativos de misconceptions do W09 para ctxFor (contrastivo); depois W13 medir retenção por meta.format"
     },
     {
       "id": "W06",
