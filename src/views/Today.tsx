@@ -1,6 +1,7 @@
 import { app, go, setLang, queueFor, focusLangs, maintainLangs, day, L, streak, saveProf, bump, type Day } from '../state'
 import { plan, GOAL_PT, type DirectorInput, type Goal, type PlanItem } from '../lib/director'
 import { detect, briefs } from '../lib/mastery/misconceptions'
+import { grammarGraph, byPrereq } from '../lib/mastery/prereq'
 import { isNew } from '../lib/fsrs'
 import { byCode, isBeginner } from '../lib/languages'
 import { dkey, today } from '../lib/text'
@@ -69,7 +70,7 @@ function directorInput(code: string): DirectorInput {
     week: { ler: sec(w7, 'ler') / 60, ouvir: (sec(w7, 'ouvir') + sec(w7, 'estudio')) / 60, treinar: sec(w7, 'treinar') / 60, produzir: sec(w7, 'produzir') / 60 },
     today: { min: Object.values(dd.sec || {}).reduce((a, b) => a + b, 0) / 60, reviews: dd.reviews, again: dd.again },
     hour: new Date().getHours(), examInDays: exam,
-    misc: briefs(detect(d.prof.gapEx || [], d.prof.interf, today())),
+    misc: byPrereq(briefs(detect(d.prof.gapEx || [], d.prof.interf, today(), undefined, now, d.cards.map(c => ({ lemma: c.lemma, lapses: c.lapses, last: c.last })))), grammarGraph(code)),
     done: { cards: dd.reviews > 0 && q === 0, ler: dd.readings > 0, ouvir: dd.listened > 0, treinar: (dd.drills || 0) >= 5, produzir: dd.outputs > 0 },
     labels: { ler: `Ler: ${THEMES[isBeginner(lv) ? 'viagem' : r.t].pt}`, produzir: r.o === 'falar' ? 'Falar com recast' : 'Escrever com recast' },
   }

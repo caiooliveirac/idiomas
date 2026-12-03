@@ -3,6 +3,7 @@ import * as db from './lib/store'
 import { LANGS, type Level, type Status } from './lib/languages'
 import { dueQueue, schedule, effectiveW, dayNo, type Card, type FsrsFit } from './lib/fsrs'
 import { agendaOf, newAllowance, type AgendaCfg } from './lib/schedule/agenda'
+import { interleave } from './lib/mastery/session'
 import { today, norm, dkey } from './lib/text'
 import type { Cue } from './lib/subs'
 import { fromDocs, toDocs, type LexMap } from './lib/lexicon'
@@ -152,11 +153,13 @@ export function setLang(code: string) { app.global.current = code; saveGlobal();
 export function setStatus(code: string, status: Status) { app.global.langs[code].status = status; saveGlobal(); if (status !== 'later') loadLang(code); bump() }
 export function setLevel(code: string, level: Level) { app.global.langs[code].level = level; if (L(code)) { L(code).prof.level = level; saveProf(code) } saveGlobal(); bump() }
 
+/** Fila do dia: a agenda (W02) decide o quê; a ordem é intercalada por tópico, no máx. 5 seguidos do mesmo domínio (W09). */
 export const queueFor = (code = app.global.current) => {
   const d = L(code); if (!d) return []
   const now = Date.now(), cfg = agendaOf(app.global.agenda)
   const load = cfg.cap > 0 ? Object.values(app.data).reduce((n, x) => n + x.cards.filter(c => c.state === 'review' && (c.due || 0) <= now).length + (x.days[today()]?.reviews || 0), 0) : 0
-  return dueQueue(d.cards, newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+  const q = dueQueue(d.cards, newAllowance(d.prof.newPerDay - day(code).newCards, dayNo(now), load, cfg), now, effectiveW(d.prof, app.global))
+  return interleave(q.map(c => ({ c, topic: c.domain || 'geral' }))).map(x => x.c)
 }
 export const focusLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'focus')
 export const maintainLangs = () => LANGS.filter(l => app.global.langs[l.code]?.status === 'maintain')

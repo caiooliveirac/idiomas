@@ -225,6 +225,9 @@ Detalhe e críticas em [docs/specs/W08-gamificacao.md](docs/specs/W08-gamificaca
 | Elo em sistemas adaptativos, Pelánek 2016 (extra) | https://www.fi.muni.cz/~xpelanek/publications/CAE-elo.pdf | W09 | Inspiração | Função de incerteza `K = α/(1+β·n)`; ideia de sondar itens incertos |
 | Duolingo half-life regression (extra) | https://github.com/duolingo/halflife-regression | W09, W02 | Pesquisa | Meia-vida com √(1+acertos), √(1+erros); FSRS já cobre retenção de cards |
 | Duolingo Birdbrain (extra) | https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain | W09 | Inspiração | Habilidade × dificuldade atualizadas a cada exercício para escolher a sessão |
+| Armin (estudado, extra do Meta) | https://github.com/ansanabria/armin | W09 | Adaptação (MIT) | `packages/core/src/prereq-graph.ts` (índice de adjacência, `wouldCreateCycleIndexed`) e `scheduler.ts:isPrereqSecured` (revisão + estabilidade ≥ piso) → `src/lib/mastery/prereq.ts`, com o caminho do ciclo e maestria ≥ 0,8 |
+| Math Academy (extra do Meta) | https://mathacademy.com/how-our-ai-works | W09 | Inspiração (fechado) | Grafo de conhecimento, intercalação e revisão implícita (FIRe, https://justinmath.com/individualized-spaced-repetition-in-hierarchical-knowledge-structures/) → construtor de sessão |
+| *Make It Stick* (Brown, Roediger e McDaniel, 2014; extra do Meta) | livro | W09 | Pesquisa | Prática intercalada e recuperação → limite de 5 seguidos e métrica de acerto na 1ª tentativa |
 
 ## W06 · bases estudadas no código e referências extras (2026-12-03)
 
@@ -339,6 +342,7 @@ O Meta propôs reiniciar com T00–T14. Não reiniciamos: cada ideia foi mapeada
 | Boot.dev "The Game" | https://blog.boot.dev/wiki/the-game | W08 | Inspiração (proprietário) | Ver a solução zera o XP da lição, pedir ajuda corta 50 %; sequência de 7 dias com Frozen Flames. Rejeitados: leaderboard e baús |
 | Word Atlas | https://github.com/designfuchen/word-atlas | W08 | Inspiração UX | Mapa de vocabulário por tópico (WebGL2) + ts-fsrs; W08 faz galáxia em SVG acesa só por evidência |
 | Mogavi et al., "When Gamification Spoils Your Learning" (L@S 2022) | https://doi.org/10.1145/3491140.3528274 | W08 | Pesquisa (contraexemplo Duolingo) | Farm de XP, trapaça em ligas e sequência, abandono após perder sequência; vira casos de teste do W08 |
+
 ## W01 · bases estudadas no código e referências extras (2026-12-03)
 
 | Base | URL | Onde olhei | Workstream | Uso |
