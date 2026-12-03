@@ -8,6 +8,7 @@ import { boldMarks, norm } from '../lib/text'
 import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Panel } from '../ui'
 import { logEvent, reviewEvent } from '../lib/events'
+import { MinedCtx } from './MinedCtx'
 
 const GRADES: [Grade, string][] = [[1, 'Errei'], [2, 'Difícil'], [3, 'Bom'], [4, 'Fácil']]
 
@@ -77,6 +78,7 @@ export default function Cards() {
                   {c.de && <p className="my-1">{c.de}</p>}
                   <p className="text-muted">PT: {c.pt}</p>
                   {c.why && <p className="text-sm text-muted mt-1">{c.why}</p>}
+                  {c.ctx && <MinedCtx c={c} code={code} />}
                 </div>
               ) : <p className="text-sm text-muted mt-auto">O que significa a palavra marcada? Lembre antes de virar (espaço).</p>}
               <div className="flex justify-between mt-auto">
