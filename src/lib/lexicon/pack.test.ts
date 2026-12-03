@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
 import { indexPack, lemmaOf } from '../../data/lang/pack'
 import { lemmaKey, wordStatus, encounterItems, type LexData } from './index'
 import { profile } from '../words'
 
-const pack = (code: string) => indexPack(JSON.parse(readFileSync(new URL(`../../data/lang/packs/${code}.json`, import.meta.url), 'utf8')))
+const RAW = import.meta.glob('../../data/lang/packs/{de,ja,ar}.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const pack = (code: string) => indexPack(JSON.parse(RAW[`../../data/lang/packs/${code}.json`]))
 const withPack = (code: string, d: LexData): LexData => { const ix = pack(code); return { ...d, lem: k => { const r = lemmaOf(ix, k); return r ? lemmaKey(r.lemma) : undefined } } }
 
 describe('lemas do pacote do W10 no léxico', () => {
@@ -18,7 +18,7 @@ describe('lemas do pacote do W10 no léxico', () => {
     expect(wordStatus(base, 'ging')).toBe(0)
     const own: LexData = withPack('de', { lex: new Set(['x']), cards: [], lx: { ging: { l: 'x' } } })
     expect(wordStatus(own, 'ging')).toBe(4)
-    console.log(`de: cobertura ${(before.cov * 100).toFixed(1)}% → ${(after.cov * 100).toFixed(1)}% com o pacote`)
+    expect(+(before.cov * 100).toFixed(1)).toBe(58.8); expect(+(after.cov * 100).toFixed(1)).toBe(94.1)
   })
   it('ar e ja: encontros levam o lema do pacote quando há', () => {
     const ar = withPack('ar', { lex: new Set(), cards: [], lx: {} })
