@@ -28,6 +28,23 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - **Fallback em camadas.** Sem os `.glb` (Artifact sem os arquivos extras, rede): bonecos e árvores simples, a cidade continua. Sem WebGL ou com erro no motor: a cidade 2.5D do PR #100. O botão 3D/2.5D fica guardado no `localStorage`.
 - **Celular.** Pixel ratio no máximo 1,75 (1 no modo leve), sombra só no modo alto, qualidade cai sozinha depois de 3 s abaixo de ~30 fps, laço parado fora da tela e com a aba oculta, etiquetas em tamanho fixo de tela.
 
+## Repositórios estudados
+
+- [INSPIRADO EM: mentor-residencia, `src/components/HospitalHub.tsx` via a cidade 2.5D da D-84] prédios que abrem as abas e morador com balão de fala; aqui o balão virou diálogo no idioma-alvo com 🔊 e o prédio ganhou porta e fachada típicas.
+- [INSPIRADO EM: KenneyNL/Starter-Kit-City-Builder (commit 4535092)] controles de câmera (WASD, roda para aproximar, arrastar para girar) e o chafariz `pavement-fountain`; lá a câmera é de construtor, aqui segue o boneco em terceira pessoa e não atravessa prédio.
+- [INSPIRADO EM: netnetdev/net-forge, pacote `@netforge/asset-library-files@0.2.0`] o `NOTICE` com origem e licença por pacote; aqui virou `kit.json` com bytes e sha256 por arquivo e um teste que confere os dois.
+
+## Ciclos (implementar → criticar → refinar)
+
+### Ciclo 1
+- Implementar: planta da Altstadt, motor three.js, bonecos do kit clonados com `SkeletonUtils`.
+- Criticar (no Chromium): os bonecos sumiam e um borrão preto aparecia perto da câmera. A caixa do clone com esqueleto saía deitada (64 unidades), o boneco encolhia para 2 % e esticava. O chafariz vinha sem textura (`Textures/colormap.png` externo). Etiquetas de nome cobriam metade da tela quando o morador estava perto. Arbustos do kit ficavam pretos.
+- Refinar: `skeleton.update()` antes de medir; `fit` devolve um grupo em metros (a água do chafariz deixou de herdar a escala); textura embutida no `.glb`; etiquetas em tamanho fixo de tela; arbusto e jardineira em geometria própria.
+
+### Ciclo 2
+- Criticar: as árvores continuavam pretas do lado da sombra e a câmera entrava na copa; os rótulos da aparência se sobrepunham a 390 px; faltava ver o build de produção sem os modelos (caso do Artifact).
+- Refinar: o glTF sem `metallicFactor` vale metal = 1, que sem mapa de ambiente fica preto; metal zerado e sombreamento plano. Braço da câmera encurta ao cruzar um prédio, árvore/poste entre câmera e boneco some. Rótulos curtos (Viajante, Capuz, Paisana). Build servido sem `world/`: bonecos simples e cidade inteira; servido pelo `static.mjs`: kit completo.
+
 ## Checklist
 
 ### Fatia vertical do alemão
