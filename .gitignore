@@ -6,3 +6,4 @@ dist/
 .env
 audio/**/*.lock
 audio/**/*.part
+__pycache__/

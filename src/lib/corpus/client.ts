@@ -1,0 +1,66 @@
+// Leitura do Corpus Engine pelo servidor do site (GET /api/corpus/*). No Artifact não há rede para o
+// servidor: as funções devolvem [] e a tela some, sem erro.
+import type { CorpusSentence, WordRecording } from './types'
+
+export interface CorpusQuery { lang: string; lemma?: string[]; grammar?: string[]; audio?: boolean; maxRank?: number; maxWords?: number; maxDifficulty?: number; exclude?: string[]; limit?: number; source?: string }
+
+export function corpusQueryString(q: CorpusQuery): string {
+  const p = new URLSearchParams({ lang: q.lang })
+  if (q.lemma?.length) p.set('lemma', q.lemma.join(','))
+  if (q.grammar?.length) p.set('grammar', q.grammar.join(','))
+  if (q.audio) p.set('audio', '1')
+  if (q.maxRank) p.set('maxRank', String(q.maxRank))
+  if (q.maxWords) p.set('maxWords', String(q.maxWords))
+  if (q.maxDifficulty !== undefined) p.set('maxDifficulty', String(q.maxDifficulty))
+  if (q.exclude?.length) p.set('exclude', q.exclude.slice(-20).join(','))
+  if (q.limit) p.set('limit', String(q.limit))
+  if (q.source) p.set('source', q.source)
+  return p.toString()
+}
+
+type Get = (u: string) => Promise<any>
+async function defaultGet(u: string) {
+  if (typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return null
+  const r = await fetch(u, { headers: { accept: 'application/json' } })
+  const ct = r.headers.get('content-type') || ''
+  return r.ok && ct.includes('json') ? r.json() : null
+}
+
+const okSentence = (x: any): x is CorpusSentence => !!x && typeof x.id === 'string' && typeof x.text === 'string' && Array.isArray(x.recordings) && Array.isArray(x.translations)
+const okSrc = (s: unknown) => typeof s === 'string' && /^\/media\/corpus\/[a-z]{2}\/[a-z0-9_]+\/[0-9a-f]{2}\/[0-9a-f]{64}\.(mp3|ogg|wav)$/.test(s)
+
+export async function searchCorpus(q: CorpusQuery, get: Get = defaultGet): Promise<CorpusSentence[]> {
+  try {
+    const j = await get(`/api/corpus/sentences?${corpusQueryString(q)}`)
+    return (Array.isArray(j?.items) ? j.items : []).filter(okSentence)
+      .map((s: CorpusSentence) => ({ ...s, recordings: s.recordings.filter(r => okSrc(r.src) && !!r.license) }))
+  } catch { return [] }
+}
+
+const wordCache = new Map<string, Promise<WordRecording[]>>()
+export function wordAudio(lang: string, w: string, get: Get = defaultGet): Promise<WordRecording[]> {
+  const k = `${lang}:${w.toLocaleLowerCase()}`
+  if (!wordCache.has(k)) {
+    wordCache.set(k, get(`/api/corpus/word?lang=${encodeURIComponent(lang)}&w=${encodeURIComponent(w)}`)
+      .then(j => (Array.isArray(j?.items) ? j.items : []).filter((r: WordRecording) => okSrc(r.src) && !!r.license))
+      .catch(() => []))
+  }
+  return wordCache.get(k)!
+}
+export const forgetWordAudio = () => wordCache.clear()
+
+/** Nota do ditado: fração de palavras da frase que o aluno escreveu na ordem (LCS por palavra, sem pontuação/caixa). */
+export function dictationScore(target: string, typed: string): { score: number; missed: string[] } {
+  const w = (s: string) => s.normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}\s'’-]/gu, ' ').split(/\s+/).filter(Boolean)
+  const a = w(target), b = w(typed)
+  if (!a.length) return { score: 0, missed: [] }
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+  const missed: string[] = []
+  let i = 0, j = 0
+  while (i < a.length) {
+    if (j < b.length && a[i] === b[j]) { i++; j++ } else if (j < b.length && dp[i][j + 1] >= dp[i + 1][j]) j++
+    else { missed.push(a[i]); i++ }
+  }
+  return { score: dp[0][0] / a.length, missed }
+}

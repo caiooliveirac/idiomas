@@ -25,6 +25,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from packlib import iter_conllu_ko, norm_form, LemmaIndex, PackInput, build_pack, coverage, dumps, iter_conllu, iter_unimorph, read_cbpack, read_count_list  # noqa: E402
+from seg import analyzer_for  # noqa: E402
 from extras import KELLY_FILES, kelly_layer, kelly_levels, iter_links, iter_tatoeba, kaikki_layers, pick_tatoeba, read_kaikki  # noqa: E402
 from sources import KELLY_SRC, KAIKKI, KAIKKI_SRC, TATOEBA, TATOEBA_SRC, PYTHAINLP_VER, TNC_SRC, FW_RAW, FW_SRC, LANGS, UD_RAW, UM_RAW, WORDFREQ_SRC, WORDFREQ_VER, ud_src, um_src  # noqa: E402
 
@@ -270,7 +271,9 @@ def add_extras(lang: str, cfg: dict, pack: dict, tx_cap: int, ipa_top: int):
                 x = li if li >= 0 else lidx.get(f)
                 if x is not None:
                     form_lemma[f] = x
-            tx = pick_tatoeba(iter_tatoeba(text_lines(sp)), trans, lang, form_rank, form_lemma, pack['pos'], norm_form, tx_cap)
+            analyze = analyzer_for(lang)  # ko, th, vi: segmentação e POS de verdade (W20 P0)
+            tx = pick_tatoeba(iter_tatoeba(text_lines(sp)), trans, lang, form_rank, form_lemma, pack['pos'], norm_form, tx_cap,
+                              max_len=14 if lang == 'vi' else 10, analyze=analyze, lidx=lidx)
             if tx:
                 pack['tx'] = tx
                 pack['sources'].append(TATOEBA_SRC)

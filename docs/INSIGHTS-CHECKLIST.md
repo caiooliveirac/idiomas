@@ -181,16 +181,46 @@ Licença dos dados: UD de it, ar, hu e pl é CC BY-NC-SA (uso pessoal ok, D-38).
 | [x] | UniversalCEFR | GP | merlin_de e elg_cefr_de baixados do Hugging Face no Mac | W13 ciclo 4 | |
 | [ ] | OPUS | GP, ER | não consultado | só indireto, pelo wordfreq | opus.nlpl.eu e object.pouta.csc.fi sem resposta também do Mac (2026-12-03) |
 | [ ] | Leipzig Corpora | GP | arquivos abrem do Mac (deu_news_2023_10K: 200) | — | alcançável; sem uso definido ainda (GP §6.7) |
-| [ ] | Common Voice | GP, ER | página de datasets | — | cadastro/paywall |
-| [ ] | FLEURS | GP | Hugging Face abre do Mac | — | alcançável; áudio é decisão do W11 |
+| [ ] | Common Voice | GP, ER | página de datasets; termos do Mozilla Data Collective (06/05/2026) | W20: `redistribute: false` (I-139) | cadastro/paywall; termos proíbem re-hospedar mesmo CC0 |
+| [ ] | FLEURS | GP | Hugging Face abre do Mac e, desde 2026-12-03, da nuvem | W20: importador, ditado com voz humana (I-129) | falta a corrida no magalu |
 | [x] | Open Multilingual Wordnet, CEFR-J, KELLY | GP | dados baixados (W18 na nuvem; KELLY no Mac) | W18 sentidos com glosa PT nos 25 idiomas; CEFR-J no inglês; KELLY (`lv`) em en, it, ru, ar, zh, sv | |
 | [x] | LibreLingo, Moodle Level Up XP, VocabSieve, LanguageTool | ER | código (W16) | FINDINGS, seção W16; I-109, I-114 a I-116 |  |
 | [x] | Mnemosyne, h5p-standalone | ER | não estudados no código | I-113, I-111 (ambos resolvidos sem eles) | rejeitado: baixa aplicabilidade (spec W17) |
 
-## 4. O que só você destrava
+## 4. Corpus Engine (GPT, 2026-12-03)
+
+Proposta de tornar o Tatoeba uma fonte entre várias. Spec [W20](specs/W20-corpus-engine.md), decisão D-78, texto em FINDINGS ("W20 · Corpus Engine").
+
+| ✓ | ID | Insight | Fonte | Situação | Onde foi útil | Bloqueio / motivo |
+|---|---|---|---|---|---|---|
+| [ ] | I-124 | Corpus Engine separado dos pacotes: frase como entidade no Postgres, áudio em armazenamento de objetos | GP | parcial | W20: migration 003, API, carregador | falta a corrida no magalu |
+| [x] | I-125 | Fonte e licença por item; frase real sem acoplamento ao Tatoeba | GP | implementado | `sources.json`, `SourceRef`, `cx` no pacote | |
+| [ ] | I-126 | Corrigir segmentação de ko, th, vi antes de importar mais | GP | parcial | `scripts/data/seg.py`, `test_seg.py` | rede da nuvem: regerar os 3 pacotes no Mac (Tatoeba) |
+| [x] | I-127 | Vários contextos por lema | GP | implementado | busca `?lemma=` com índice GIN | |
+| [ ] | I-128 | Dificuldade além de frequência (estrutura, chunks, velocidade, registro, observada) | GP | parcial | estimativa + estruturas do alemão | não feito (sem bloqueio): chunks, velocidade, outros idiomas |
+| [ ] | I-129 | FLEURS | GP | parcial | importador + ditado testados com Postgres local | falta a corrida no magalu |
+| [ ] | I-130 | Lingua Libre | GP | parcial | importador + "Falante nativo" na ficha | rede da nuvem (Commons); roda no magalu |
+| [ ] | I-131 | CoVoST 2 | GP | ausente | registro: `redistribute: false` | cadastro/paywall e termos do MDC no áudio |
+| [ ] | I-132 | FSI/DLI | GP | ausente | registro: planejado | licença: conferir cada edição |
+| [ ] | I-133 | Wikivoyage phrasebooks para os cenários (W06) | GP | ausente | registro: planejado | não feito (sem bloqueio) |
+| [ ] | I-134 | DRAL | GP | ausente | registro: planejado | licença a conferir |
+| [ ] | I-135 | Multilingual LibriSpeech | GP | ausente | registro: planejado P3 | não feito (sem bloqueio) |
+| [ ] | I-136 | VoxPopuli | GP | ausente | registro: planejado P3 | não feito (sem bloqueio) |
+| [ ] | I-137 | FLORES+ só avaliação; estudo e avaliação separados fisicamente | GP | parcial | `corpus_eval_sentence` + guarda de vazamento; FLEURS test na avaliação | FLORES+ pede aceite no Hugging Face |
+| [ ] | I-138 | OPUS por subcorpus licenciado | GP | ausente | registro: P4 | rede (sem resposta também do Mac) |
+| [x] | I-139 | Common Voice: CC0 não autoriza re-hospedar pelo MDC | GP | implementado | D-78, `redistribute: false` | decisão de design |
+| [ ] | I-140 | IA como curadora, com original/derivado/sintético separados | GP | parcial | campo `kind` em todas as linhas | não feito (sem bloqueio): o passe de IA |
+| [ ] | I-141 | Matriz dos 25 idiomas por fonte | GP | parcial | `scripts/corpus/report.mjs` | números reais depois da corrida no magalu |
+| [x] | I-142 | Integração só conta com aprendizado e evidência | GP | implementado | ditado grava `dictation` | processo |
+| [ ] | I-143 | Busca adaptativa pelo diretor com o domínio do aluno | GP | ausente | API pronta (filtros) | não feito (sem bloqueio): W09 |
+| [ ] | I-144 | Uma frase, várias habilidades, nota por habilidade | GP | ausente | — | não feito (sem bloqueio): W05 |
+| [x] | I-145 | Metas progressivas de corpus (~20 mil/idioma, ~10 GB) | GP | processo | gatilho do bucket na D-78 | |
+
+## 5. O que só você destrava
 
 - **Rede da nuvem:** destravado no Mac do Caio em 2026-12-03 (P3): Tatoeba, Kaikki, UniversalCEFR e LanguageTool. Ainda fora: OPUS (sem resposta também do Mac) e o clone do CardOverflow. Leipzig e FLEURS abrem do Mac, mas não têm uso definido. Comandos em `docs/specs/W10-dados-linguisticos.md`, "Fatia 2".
-- **Cadastro:** Common Voice (baixar com a sua conta).
+- **Cadastro:** Common Voice (baixar com a sua conta). Mesmo com a conta, os termos do Mozilla Data Collective não deixam servir o áudio pelo site (D-78).
+- **Corpus (W20):** manter o Mac ligado para a corrida no magalu (FLEURS e Lingua Libre) e para regerar ko, th e vi.
 - **Registro por lema (I-21):** rodar `python3 scripts/data/build_lex.py all` no Mac (precisa do kaikki.org) e publicar os `lang/<c>.lex.json`.
 - **Uso real:** I-09, I-16, I-88, I-108 e tudo marcado "não testado ao vivo" só se provam com você usando o app (prompt P1).
 

@@ -329,6 +329,21 @@
         81
       ],
       "next": "registro por lema no Mac (build_lex.py all com kaikki.org)"
+    },
+    {
+      "id": "W20",
+      "title": "Corpus Engine multifonte",
+      "wave": 3,
+      "depends": [
+        "W10",
+        "W01",
+        "W19"
+      ],
+      "state": "fatia FLEURS + Lingua Libre no código (D-78); segmentação ko/th/vi corrigida no pipeline",
+      "spec": "docs/specs/W20-corpus-engine.md",
+      "branch": "claude/project-thread-kygmc6",
+      "prs": [],
+      "next": "magalu: migration 003, importar FLEURS e Lingua Libre (de), validar no site; Mac: regerar ko/th/vi"
     }
   ]
 }

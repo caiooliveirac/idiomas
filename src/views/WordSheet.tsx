@@ -14,6 +14,9 @@ import { WordXRay, SentXRay, SentExplosion } from './XRay'
 import { loadPack, wordInfo, infoLine, realOf, lemmaOf, type PackIx } from '../data/lang/pack'
 import { humanCredit, loadHuman, playHuman, type HumanClip } from '../data/lang/human'
 import { loadLex, lexInfo, senseLine, type LexIx } from '../data/lang/lex'
+import { wordAudio } from '../lib/corpus/client'
+import { attribution } from '../lib/corpus/sources'
+import type { WordRecording } from '../lib/corpus/types'
 
 /** W10 (Kaikki + Tatoeba): gênero, plural e IPA do lema e uma frase real com tradução, sem gastar nada. */
 export function usePack(code: string) {
@@ -69,10 +72,27 @@ export function PackFacts({ w, alt, code, s }: { w: string; alt?: string; code: 
       {real && <div className="m-0">
         <span className="text-muted">Frase real: </span><span className="font-read" style={{ fontFamily: lang.font }} lang={code}>{real.text}</span>
         <span className="text-muted"> · {real.trLang === 'pt' ? 'PT' : 'EN'}: {real.tr}</span>
-        <a className="text-muted underline ml-1" href={real.url} target="_blank" rel="noopener noreferrer">Tatoeba{real.author ? `, ${real.author}` : ''} (CC BY 2.0 FR)</a>
+        <a className="text-muted underline ml-1" href={real.url} target="_blank" rel="noopener noreferrer">{attribution(real.ref)}</a>
         <HumanLine code={code} id={real.id} />
       </div>}
     </div>
+  )
+}
+
+/** W20: pronúncia da palavra por um falante (Lingua Libre), servida pelo site. No Artifact não aparece. */
+export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: string }) {
+  const ix = usePack(code)
+  const [recs, setRecs] = useState<WordRecording[]>([])
+  const key = (ix && (lemmaOf(ix, alt || w)?.lemma || lemmaOf(ix, w)?.lemma)) || alt || w
+  useEffect(() => { let live = true; setRecs([]); wordAudio(code, key).then(r => { if (live) setRecs(r) }); return () => { live = false } }, [code, key])
+  const r = recs[0]
+  if (!r) return null
+  const play = () => { try { void new Audio(r.src).play().catch(() => {}) } catch { /* sem áudio */ } }
+  return (
+    <p className="m-0 mt-2 text-sm flex flex-wrap items-center gap-1.5">
+      <button type="button" className="btn sm" onClick={play}>▶ Falante nativo</button>
+      <a className="text-muted underline" href={r.url} target="_blank" rel="noopener noreferrer">Lingua Libre · voz: {r.author || r.speaker || 'anônimo'} ({r.license})</a>
+    </p>
   )
 }
 
@@ -107,6 +127,7 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
           {gloss?.translit && <span className="text-muted">{gloss.translit}</span>}
         </div>
         <PackFacts w={w} alt={gloss?.lemma} code={code} s={s} />
+        <WordVoice code={code} w={w} alt={gloss?.lemma} />
         {canSpeak() && <div className="flex flex-wrap gap-2 mt-2">
           <button className="btn sm" onClick={() => say(w, 0.8)}>▶ Palavra</button>
           {s && <button className="btn sm" onClick={() => say(s)}>▶ Frase</button>}

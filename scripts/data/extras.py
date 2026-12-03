@@ -145,7 +145,8 @@ def iter_links(lines: Iterable[str]) -> Iterator[tuple[int, int]]:
 
 
 _WORD = re.compile(r"[\w'’-]+", re.U)
-NO_SPACE = {'zh', 'ja', 'th'}
+NO_SPACE = {'zh', 'ja', 'th'}  # th só cai aqui sem o PyThaiNLP (seg.py)
+_UPOS_CHAR = {'NOUN': 'N', 'VERB': 'V', 'ADJ': 'A', 'ADV': 'D'}
 
 
 def segment(text: str, forms: dict[str, int], maxlen: int = 6) -> list[str] | None:
@@ -166,14 +167,42 @@ def segment(text: str, forms: dict[str, int], maxlen: int = 6) -> list[str] | No
 
 def pick_tatoeba(sents: Iterable[tuple[int, str, str]], trans: dict[int, list[tuple[str, int]]], lang: str,
                  form_rank: dict[str, int], form_lemma: dict[str, int], pos: str, norm, cap: int,
-                 min_len: int = 3, max_len: int = 10, max_other_rank: int | None = None) -> list[list]:
+                 min_len: int = 3, max_len: int = 10, max_other_rank: int | None = None,
+                 analyze=None, lidx: dict[str, int] | None = None) -> list[list]:
     """Uma frase real por lema de conteúdo, no espírito do i+1 (mesmo critério de pick_examples):
     entre as frases com tradução que contêm o lema, a de OUTRAS palavras mais frequentes, depois PT antes de EN,
-    depois a mais curta. Frase sem autor (órfã) só entra se não houver outra."""
+    depois a mais curta. Frase sem autor (órfã) só entra se não houver outra.
+
+    `analyze` (seg.py, W20): analisador do idioma (ko, th, vi). A frase vira tokens com POS; só os de conteúdo
+    precisam estar no pacote (pelo lema, `lidx`), e o POS da âncora vem do analisador quando o pacote não tem."""
     best: dict[int, tuple] = {}
     for sid, text, user in sents:
         tr = trans.get(sid)
         if not tr or len(text) > 90 or any(ch.isdigit() for ch in text) or (lang != 'th' and text[-1:] not in '.!?。！？'):
+            continue
+        if analyze is not None:
+            toks = analyze(text)
+            if not toks:
+                continue
+            toks = [t for t in toks if t.content]
+            if not (min_len <= len(toks) <= max_len):
+                continue
+            lis = [(lidx or {}).get(norm(t.lemma, lang)) for t in toks]
+            if any(li is None for li in lis):
+                continue  # lema fora do pacote
+            tl, tt = min(tr, key=lambda x: (x[0] != 'pt', len(x[1])))
+            for i, (t, li) in enumerate(zip(toks, lis)):
+                if not t.anchor or li >= len(pos):
+                    continue
+                p = pos[li] if pos[li] in 'NVAD' else _UPOS_CHAR.get(t.upos, 'X')
+                if p not in 'NVAD':
+                    continue
+                other = max([x + 1 for j, x in enumerate(lis) if j != i] or [0])
+                if max_other_rank and other > max_other_rank:
+                    continue
+                key = (-(-other // 2000), tl != 'pt', other, not user, len(toks), sid)
+                if li not in best or key < best[li][0]:
+                    best[li] = (key, [li, text, tt, tl, sid, user])
             continue
         if lang in NO_SPACE:
             words = segment(norm(text, lang), form_rank)

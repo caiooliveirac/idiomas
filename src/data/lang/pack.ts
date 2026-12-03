@@ -1,6 +1,8 @@
 // Pacotes de dados linguísticos (W10). Gerados fora do app por scripts/data/build_pack.py e publicados
 // ao lado do Artifact como lang/<code>.json (D-11). Não entram no bundle: cada idioma é baixado só quando usado.
 // Contrato completo em docs/specs/W10-dados-linguisticos.md.
+import type { SourceRef } from '../../lib/corpus/types'
+import { attribution, itemUrl } from '../../lib/corpus/sources'
 
 export interface PackSource { id: string; name: string; url: string; license: string; use: string; split?: string }
 export interface Pack {
@@ -19,8 +21,11 @@ export interface Pack {
   ipa?: string[]                  // IPA por lema (só os mais frequentes)
   lv?: string                     // KELLY: nível CEFR por lema, '1'..'6' (A1..C2) ou '-'
   tx?: [number, string, string, 'pt' | 'en', number, string][]  // [lema, frase real, tradução, idioma da tradução, id Tatoeba, autor]
+  // W20 (Corpus Engine, P0): frase real de qualquer fonte, com licença própria. O tx continua lido (compatível).
+  cx?: [number, string, string, 'pt' | 'en', string, string, string, string][]  // [lema, frase, tradução, idioma, fonte, item, autor, licença]
 }
-export interface RealSentence { text: string; tr: string; trLang: 'pt' | 'en'; id: number; author: string; url: string }
+/** `id` e `url` ficam por compatibilidade (id numérico do Tatoeba; 0 em outra fonte). O crédito vem de `ref`. */
+export interface RealSentence { text: string; tr: string; trLang: 'pt' | 'en'; id: number; author: string; url: string; ref: SourceRef }
 export interface PackIx { p: Pack; form: Map<string, number>; lemma: Map<string, number>; ex: Map<number, string[]>; tx: Map<number, RealSentence[]> }
 
 /** Mesma normalização do pipeline (packlib.norm_form) e próxima do `norm` do app; tira vocalização em ar/he. */
@@ -42,11 +47,17 @@ export function indexPack(p: Pack): PackIx {
   p.lemmas.forEach((l, i) => { const k = normKey(l, p.lang); if (!lemma.has(k)) lemma.set(k, i) })
   for (const [li, t] of p.ex || []) { const a = ex.get(li) || []; a.push(t); ex.set(li, a) }
   const tx = new Map<number, RealSentence[]>()
+  const push = (li: number, r: RealSentence) => { const a = tx.get(li) || []; a.push(r); tx.set(li, a) }
   for (const r of Array.isArray(p.tx) ? p.tx : []) {
     if (!Array.isArray(r) || typeof r[1] !== 'string' || typeof r[2] !== 'string') continue
-    const a = tx.get(r[0]) || []
-    a.push({ text: r[1], tr: r[2], trLang: r[3] === 'pt' ? 'pt' : 'en', id: Number(r[4]) || 0, author: String(r[5] || ''), url: `https://tatoeba.org/sentences/show/${Number(r[4]) || 0}` })
-    tx.set(r[0], a)
+    const id = Number(r[4]) || 0, author = String(r[5] || '')
+    const ref: SourceRef = { source: 'tatoeba', item: String(id), license: 'CC BY 2.0 FR', author: author || undefined }
+    push(r[0], { text: r[1], tr: r[2], trLang: r[3] === 'pt' ? 'pt' : 'en', id, author, url: itemUrl(ref), ref })
+  }
+  for (const r of Array.isArray(p.cx) ? p.cx : []) {
+    if (!Array.isArray(r) || typeof r[1] !== 'string' || typeof r[2] !== 'string' || typeof r[4] !== 'string' || !r[7]) continue
+    const ref: SourceRef = { source: r[4], item: String(r[5] || ''), license: String(r[7]), author: r[6] ? String(r[6]) : undefined }
+    push(r[0], { text: r[1], tr: r[2], trLang: r[3] === 'pt' ? 'pt' : 'en', id: r[4] === 'tatoeba' ? Number(r[5]) || 0 : 0, author: String(r[6] || ''), url: itemUrl(ref), ref })
   }
   return { p, form, lemma, ex, tx }
 }
@@ -96,13 +107,13 @@ export function examplesOf(ix: PackIx, w: string): string[] {
   return l ? ix.ex.get(l.rank - 1) || [] : []
 }
 
-/** Frases reais (Tatoeba) com tradução, para o lema da forma. Preferir a uma frase gerada (I-96). */
+/** Frases reais (Tatoeba ou outra fonte do corpus, W20) com tradução, para o lema da forma. Preferir a uma frase gerada (I-96). */
 export function realOf(ix: PackIx, w: string): RealSentence[] {
   const l = lemmaOf(ix, w)
   return l ? ix.tx.get(l.rank - 1) || [] : []
 }
 
-/** I-96 (frase real > frase inventada): frente do card com a frase do Tatoeba e a forma do lema entre **,
+/** I-96 (frase real > frase inventada): frente do card com a frase real (qualquer fonte) e a forma do lema entre **,
  *  e o contexto de atribuição (vai no verso pelo MinedCtx). null se o pacote não tem frase para o lema. */
 export function realCardFront(ix: PackIx, lemma: string): { front: string; tr: string; ctx: { src: string; url: string; author?: string; lic: string; tr: string; why: string[] } } | null {
   const r = realOf(ix, lemma)[0]
@@ -116,7 +127,8 @@ export function realCardFront(ix: PackIx, lemma: string): { front: string; tr: s
     return t
   })
   if (!hit) return null
-  return { front, tr: r.tr, ctx: { src: `Tatoeba #${r.id}${r.author ? `, ${r.author}` : ''}`, url: r.url, author: r.author || undefined, lic: 'CC BY 2.0 FR', tr: (r.trLang === 'en' ? 'EN: ' : '') + r.tr, why: ['frase real'] } }
+  const src = attribution(r.ref).split(' · ')[0]
+  return { front, tr: r.tr, ctx: { src, url: r.url, author: r.author || undefined, lic: r.ref.license, tr: (r.trLang === 'en' ? 'EN: ' : '') + r.tr, why: ['frase real'] } }
 }
 
 // Artigo definido por gênero onde ele não depende do som seguinte (fr l', it lo/l' ficam com o nome do gênero).

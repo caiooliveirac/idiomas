@@ -3,6 +3,8 @@
 //   GET  /audio/<xx>/…          mp3 já gerados (D-76); não chama a ElevenLabs
 //   POST /api/sync               rodada de sincronização; Authorization: Bearer <IDIOMAS_TOKEN>
 //   POST /mcp, /mcp/<token>      conector do claude.ai para o Artifact (mcp.mjs)
+//   GET  /api/corpus/*            Corpus Engine, só leitura (corpus.mjs, W20)
+//   GET  /media/corpus/…          áudio do corpus, de IDIOMAS_MEDIA_DIR (fora do git)
 // Configuração no .env da raiz (fora do git): IDIOMAS_TOKEN (≥ 24 caracteres) e DATABASE_URL ou PGHOST/PGUSER/
 // PGDATABASE/PGPASSWORD. Sem eles a sincronização responde 503 e a página segue só com o navegador.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
@@ -14,6 +16,7 @@ import { execFileSync } from 'node:child_process'
 import { mcpRoute, readJson } from './mcp.mjs'
 import { resolveAudio } from './audioPath.mjs'
 import { runSync, pgStore, SyncError } from './sync.mjs'
+import { corpusRoute, mediaKey, mediaPath } from './corpus.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -42,6 +45,15 @@ async function store() {
   return storeP
 }
 const sync = async body => runSync(await store(), body)
+
+// Corpus (W20): só precisa do banco, não do token (conteúdo aberto, só leitura).
+let corpusPool = null
+async function corpusDb() {
+  if (!hasDb) throw new Error('sem banco')
+  corpusPool ||= import('pg').then(({ default: pg }) => new pg.Pool(process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL, max: 3 } : { max: 3 }))
+  return corpusPool
+}
+const mediaDir = process.env.IDIOMAS_MEDIA_DIR || ''
 
 function tokenOk(given) {
   if (!TOKEN || typeof given !== 'string') return false
@@ -79,6 +91,8 @@ const types = {
   '.png': 'image/png',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
 }
 
 function inside(base, rel) {
@@ -118,6 +132,12 @@ createServer((req, res) => {
   if (pathname === '/api/sync') return apiSync(req, res)
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'método')
   const url = new URL(req.url || '/', 'http://127.0.0.1')
+  if (url.pathname.startsWith('/api/corpus/')) return corpusRoute(req, res, url, corpusDb, json)
+  if (url.pathname.startsWith('/media/')) {
+    const key = mediaKey(url.pathname)
+    if (file(res, key && mediaPath(mediaDir, key), 'public, max-age=31536000, immutable', req.method)) return
+    return send(res, 404, 'sem mídia')
+  }
   if (url.pathname === '/health') return send(res, 200, 'ok')
   const lang = url.pathname.match(/^\/lang\/([a-z]{2})(\.lex)?\.json$/)
   if (lang) {
