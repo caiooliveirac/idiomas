@@ -6,7 +6,7 @@ import { today } from '../lib/text'
 import { grammarGraph, layers, prereqsOf, secured, type Graph } from '../lib/mastery/prereq'
 import { build, label, pNow, summary, LEVELS, LEVEL_PT, LABEL_PT, type Evidence, type Label, type Snapshot } from '../lib/mastery'
 import { detect } from '../lib/mastery/misconceptions'
-import { fromEvents, attempts, legacyCutoff } from '../lib/mastery/evidence'
+import { fromEvents, attempts, legacyCutoff, lastFailures } from '../lib/mastery/evidence'
 import { firstTry } from '../lib/mastery/session'
 import { readEvents, type LearningEvent } from '../lib/events'
 import { useEffect, useState } from 'react'
@@ -22,6 +22,11 @@ export function computeMastery(code: string, evs: LearningEvent[]): Snapshot {
   const cut = legacyCutoff(evs)
   const legacy = legacyEvidence((d.prof.gapEx || []).filter(e => Date.parse(e.date + 'T12:00:00') < cut))
   return build([...legacy, ...fromEvents(evs, { lemmaOfCard: id => byId.get(id), isItem: i => items.has(i) })])
+}
+/** Cards para os vizinhos confundíveis: recência pela última falha no log; sem log, só conta quem está reaprendendo agora. */
+export function cardsForNeighbors(cards: { id: string; lemma: string; lapses?: number; last?: number; state?: string }[], evs?: LearningEvent[]) {
+  const lf = evs ? lastFailures(evs) : new Map<string, number>()
+  return cards.map(c => ({ lemma: c.lemma, lapses: c.lapses, last: lf.get(c.id) ?? (c.state === 'relearning' ? c.last : undefined) }))
 }
 /** Hook: lê os eventos uma vez por minuto no máximo e devolve o snapshot (ou null enquanto carrega). */
 export function useMastery(code: string): Live | null {
@@ -88,7 +93,7 @@ export default function MasteryPanel({ code }: { code: string }) {
   const ft = live ? firstTry(attempts(live.evs, id => d.cards.find(c => c.id === id)?.domain)) : {}
   const nWords = Object.keys(snap.items).filter(i => i.startsWith('w:')).length
   const st = (n: string) => constructionState(snap, n, now)
-  const misc = detect(d.prof.gapEx || [], d.prof.interf, today(), snap, now, d.cards.map(c => ({ lemma: c.lemma, lapses: c.lapses, last: c.last }))).filter(m => m.state !== 'resolvida').slice(0, 4)
+  const misc = detect(d.prof.gapEx || [], d.prof.interf, today(), snap, now, cardsForNeighbors(d.cards, live?.evs)).filter(m => m.state !== 'resolvida').slice(0, 4)
   // atacar primeiro: construção com erro cujo pré-requisito também está frágil
   const order = g.nodes.filter(n => st(n).n > 0).map(n => ({ n, weak: prereqsOf(g, n).filter(p => !secured({ mastery: st(p).p }) && st(p).n > 0) })).filter(x => x.weak.length)
   const anyEvidence = g.nodes.some(n => st(n).n > 0)

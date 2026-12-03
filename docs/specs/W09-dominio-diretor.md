@@ -223,6 +223,12 @@ Conclusões: (1) esquecimento/recência é o maior ganho, como no `dkt_forget`; 
 - **Pendências:** fatias 1b, 3b e 4, grafo de pré-requisitos, ciclo 2, ligar sondagem (`uncertain`) quando houver snapshot.
 - **Próxima ação exata:** quando `src/lib/events.ts` existir no main, escrever `src/lib/mastery/evidence.ts` (mapa da §3) e gravar `l-<lang>/meta/mastery` a partir do log.
 
+### Revisão automática (Codex) dos PRs #20, #36 e #45, tratada em 2026-12-03
+- **Contraste nunca ficava feito** (real): agora o bloco fica feito quando a atividade-remédio foi feita hoje. Teste novo.
+- **Intercalação se perdia entre notas** (real): a tela de cards recalcula a fila a cada nota e mostra só a primeira; `queueFor` agora lembra os últimos 5 tópicos mostrados e `interleave` recebe esse histórico. Teste novo.
+- **Vizinhos ativados por acerto** (real): a recência vinha da última revisão; agora vem da última falha no log (`lastFailures`), e sem data conhecida o par fica "resolvendo". Teste novo.
+- **"logitdec perde a suavização"** (não é bug): o LKT original (`LKT/R/lkt-feature-computation.R`, `logitdec`) também decai o pseudocontador inicial (`c(1, v) * d^(w:0)`). Mantido igual à referência, que foi a que avaliamos em ASSISTments.
+
 ## Handoff (D-31)
 **Arquivos do W09:** `src/lib/mastery/{types,bkt,index,misconceptions,neighbors,prereq,session}.ts` e testes, `src/lib/mastery/fixtures/*`, `src/lib/director.ts` e teste, `src/views/Mastery.tsx`; aditivos em `src/views/Today.tsx` (diretor), `src/views/Progress.tsx` (painel), `src/state.tsx` (`prof.goal`, fila intercalada).
 **Testes:** `npm run check` → 164 passando (W09: bkt 20, synthetic 1, director 17, misconceptions 18, prereq 9, session 7, evidence 8); total no main 315. `npm run build` → `dist/artifact.html` 648 KB.

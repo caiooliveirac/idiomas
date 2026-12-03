@@ -10,10 +10,11 @@ export interface SessionOpts { maxRun: number; newShare: number; minNew: number 
 export const DEFAULT_SESSION: SessionOpts = { maxRun: 5, newShare: 0.2, minNew: 5 }
 
 /** Reordena para que nunca haja mais de `maxRun` itens seguidos do mesmo tópico (quando há alternativa). Estável. */
-export function interleave<T extends { topic: string }>(xs: T[], maxRun = 5): T[] {
+export function interleave<T extends { topic: string }>(xs: T[], maxRun = 5, recent: string[] = []): T[] {
   const pool = [...xs], out: T[] = []
+  const topics = () => [...recent, ...out.map(x => x.topic)]
   while (pool.length) {
-    const tail = out.slice(-maxRun)
+    const tail = topics().slice(-maxRun).map(topic => ({ topic }))
     const blocked = tail.length === maxRun && tail.every(x => x.topic === tail[0].topic) ? tail[0].topic : null
     const k = blocked == null ? 0 : pool.findIndex(x => x.topic !== blocked)
     out.push(pool.splice(k < 0 ? 0 : k, 1)[0])
