@@ -21,7 +21,7 @@ Trocar o FSRS-5 com pesos fixos por FSRS-6 sem perder o estado dos cards, fazer 
 
 **Não entra**
 - Gamificação (W08) e formatos de card (W05; ver contrato abaixo).
-- FSRS-7: exige histórico completo desde a criação de cada card (guia de migração do ts-fsrs). Cards antigos não têm. Reavaliar quando houver meses de log completo (D-11).
+- FSRS-7: exige histórico completo desde a criação de cada card (guia de migração do ts-fsrs). Cards antigos não têm. Reavaliar quando houver meses de log completo (D-13).
 - Cálculo de retenção ótima por simulação (CMRR): fica como pendência registrada; o Anki inclusive trocou o CMRR por um gráfico de carga × retenção.
 
 ## Dados e caminhos no `db` (sempre por idioma, exceto o que é da pessoa)
@@ -85,11 +85,11 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
 
 ## Critérios de aceitação (ROADMAP)
 
-- [ ] Testes reproduzem intervalos de referência do `ts-fsrs` para sequências fixas.
-- [ ] Migração testada com cards no formato real do db.
-- [ ] Prova-prazo e plantão com testes de borda.
+- [x] Testes reproduzem intervalos de referência do `ts-fsrs` para sequências fixas (16 sequências, 3 retenções, pesos padrão e personalizados).
+- [x] Migração testada com cards no formato real do db (`fsrs.test.ts`, bloco "migração").
+- [x] Prova-prazo e plantão com testes de borda (`agenda.test.ts`).
 - [ ] Otimizador produz pesos a partir do log do W01, com N mínimo e aviso na UI.
-- [ ] Decisão do otimizador registrada em DECISIONS.md.
+- [x] Decisão do otimizador registrada em DECISIONS.md (D-14).
 - [ ] Métricas de calibração (log loss, RMSE bins) em Progresso.
 
 ## Checklist
@@ -97,14 +97,14 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
 - [x] Ler CLAUDE.md, ROADMAP, DECISIONS, FINDINGS e o código (`fsrs.ts`, `Cards.tsx`, `state.tsx`, `Progress.tsx`).
 - [x] Estudar no código: ts-fsrs (modelo FSRS-6/7, middlewares, learning steps, migração de parâmetros), fsrs-rs (treino FSRS-6, pré-treino S0, L2, recência, mínimos), py-fsrs (optimizer), fsrs-browser (WASM + threads), srs-benchmark (métricas e resultados), wiki do awesome-fsrs (algoritmo e métricas), fsrs4anki-helper (load balance, easy days, schedule break, advance/postpone).
 - [x] Extras: Anki `load_balancer.rs` e `fuzz.rs`, Etude (prazo de prova com ts-fsrs), Pomki (prova + binding), discussão do CMRR no fórum do Anki.
-- [ ] Registrar bases em FINDINGS.md com a coluna Uso.
-- [ ] Decisões D-11 (modelo e migração) e D-12 (otimizador) em DECISIONS.md.
-- [ ] Fatia 1: FSRS-6 em `fsrs.ts` + fixture do ts-fsrs + testes de paridade e migração.
-- [ ] Fatia 2: agenda (`schedule/agenda.ts`): prova, plantão, easy days, teto, balanceamento, reconcile + testes.
-- [ ] Fatia 3: integração em Cards.tsx/state (planejar ao avaliar, prévia dos botões, fila por R) + UI de agenda (`Agenda.tsx` no Progresso).
+- [x] Registrar bases em FINDINGS.md com a coluna Uso.
+- [x] Decisões D-13 (modelo e migração) e D-14 (otimizador) em DECISIONS.md.
+- [x] Fatia 1: FSRS-6 em `fsrs.ts` + fixture do ts-fsrs + testes de paridade e migração.
+- [x] Fatia 2: agenda (`schedule/agenda.ts`): prova, plantão, easy days, teto, balanceamento, reconcile + testes.
+- [x] Fatia 3: integração em Cards.tsx/state (planejar ao avaliar, prévia dos botões, fila por R) + UI de agenda (`Agenda.tsx` no Progresso).
 - [ ] Fatia 4: otimizador (`schedule/optimize.ts`) + métricas + testes sintéticos (não depende do W01).
 - [ ] Fatia 5 (depois do W01): ler o log, otimizar por idioma/global, salvar no perfil, painel de calibração.
-- [ ] Ciclo de crítica 1 registrado.
+- [x] Ciclo de crítica 1 registrado (diário, sessão 1).
 - [ ] Ciclo de crítica 2 registrado.
 - [ ] Teste em de, ja e ar.
 - [ ] Build, PR mergeado e Artifact publicado a cada fatia.
@@ -120,8 +120,18 @@ Contrato com W05 (formatos): Cards.tsx mantém um único ponto onde a frente é 
   - **Pesos por deck pequeno pioram** (srs-benchmark): por idioma só com dados suficientes; antes disso, pesos globais.
   - O app hoje usa t fracionário em dias para R; FSRS-6 foi desenhado para dias inteiros (t = 0 aciona a fórmula de mesmo dia). Passo a usar dias de calendário locais com virada às 4 h (como o Anki).
 
+### 2026-12-03 · fatias 1–3
+- Feito: `fsrs.ts` FSRS-6 (porte do ts-fsrs, passos 1/10 min e relearning 10 min, intervalos monotônicos, dias de calendário com virada às 4 h, `preview` usado pelos botões), `schedule/agenda.ts` (prova, plantão, easy days, teto, balanceamento Anki, reconcile, cota de novos), `schedule/live.ts` (cola com o estado), `views/Agenda.tsx` no Progresso (previsão de 28 dias, plantões, semana, teto, intervalo máximo), Cards com prévia exata dos botões e "lembrança %".
+- Evidência: `npm run check` (fsrs.test.ts 28 testes, agenda.test.ts 24); navegador headless com cards de, ja e ar no localStorage: botões "1 · 10 min / 2 · 10 d / 3 · 13 d / 4 · 16 d", card salvo com `sched: 13`, `v: 6`, due às 04:00 do dia 13; sem erros no console.
+- **Crítica 1 (contra Anki, ts-fsrs, helper):**
+  1. Botão e resultado podiam divergir com balanceamento aleatório. Corrigido antes de codar: semente `id:reps:nota` determinística (como o fuzz do ts-fsrs 6), então a prévia é o que acontece.
+  2. Antecipar por plantão podia puxar um card de 60 dias para 50 dias antes (só porque o dia estava vazio). Corrigido: antecipa até o dia livre mais próximo com folga de ~15 % do intervalo (o helper do Anki usa custo `|dia − due|/intervalo` pelo mesmo motivo).
+  3. Easy day "folga" ainda liberava metade dos novos; no Anki easy days não mexem em novos, mas aqui um card novo gera passos no mesmo dia. Corrigido: folga = 0 novos, leve = metade.
+  4. A carga do card sendo agendado entrava na própria conta. Corrigido: `loadAll(except)`.
+  5. Aceito como limite: mudar o intervalo máximo não encurta cards já agendados; vale para as próximas revisões.
+
 ## Próxima ação
-Registrar FINDINGS e DECISIONS; gerar a fixture do ts-fsrs; implementar a fatia 1.
+Fatia 4: `schedule/optimize.ts` (pré-treino S0, Adam com gradiente numérico, L2, recência, aceite só se melhora) e `evaluate` (log loss, RMSE bins, AUC), testados com dados sintéticos.
 
 ## Pendências
 - Combinar com W01 o nome final de `readEvents` e do bloco `rv` (já alinhado por mensagem: `rv.{state,last,elapsed,scheduled,ret,before,after}`).

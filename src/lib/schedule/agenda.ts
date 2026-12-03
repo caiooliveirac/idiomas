@@ -129,7 +129,9 @@ export function newAllowance(left: number, today: number, loadToday: number, cfg
   if (left <= 0) return 0
   const m = dayMode(cfg, today)
   if (m === 'off') return 0
-  let n = m === 'light' || (cfg.easy[weekday(today)] ?? 1) < 1 ? Math.ceil(left / 2) : left
+  const e = cfg.easy[weekday(today)] ?? 1
+  if (e <= 0 && m !== 'light') return 0
+  let n = m === 'light' || e < 1 ? Math.ceil(left / 2) : left
   if (cfg.cap > 0 && loadToday >= cfg.cap) n = 0
   return n
 }

@@ -89,6 +89,10 @@ describe('plantão', () => {
     expect(newAllowance(10, T, 0, c)).toBe(0)
     expect(newAllowance(10, T, 0, cfg({ blocked: [{ from: iso(T), to: iso(T), mode: 'light' }] }))).toBe(5)
     expect(newAllowance(10, T, 0, cfg())).toBe(10)
+    const e = [1, 1, 1, 1, 1, 1, 1]; e[weekday(T)] = 0
+    expect(newAllowance(10, T, 0, cfg({ easy: e }))).toBe(0)
+    e[weekday(T)] = 0.5
+    expect(newAllowance(10, T, 0, cfg({ easy: e }))).toBe(5)
   })
 })
 
