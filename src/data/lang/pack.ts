@@ -113,22 +113,60 @@ export function realOf(ix: PackIx, w: string): RealSentence[] {
   return l ? ix.tx.get(l.rank - 1) || [] : []
 }
 
+// Escritas sem espaço entre palavras (ou com partícula colada, ko): a frase real do pacote foi escolhida por um
+// analisador (W20, seg.py), então o alvo pode estar dentro de um pedaço maior (사람이, ฉันชอบกิน).
+const GLUED = new Set(['ko', 'th', 'zh', 'ja'])
+const formsCache = new WeakMap<PackIx, Map<number, string[]>>()
+function formsOfLemma(ix: PackIx, li: number): string[] {
+  let m = formsCache.get(ix)
+  if (!m) {
+    m = new Map()
+    ix.p.forms.forEach((f, i) => { const l = ix.p.fl[i] >= 0 ? ix.p.fl[i] : ix.lemma.get(f); if (l !== undefined) { const a = m!.get(l) || []; a.push(f); m!.set(l, a) } })
+    formsCache.set(ix, m)
+  }
+  return m.get(li) || []
+}
+
+/** Marca o alvo com ** na frase. Primeiro por palavra inteira; em ko/th/zh/ja, também dentro do pedaço
+ *  (coreano só no começo do eojeol, onde fica o radical). null se não achar. */
+export function markTarget(ix: PackIx, text: string, li: number): string | null {
+  let hit = false
+  const front = text.replace(/[\p{L}\p{M}'’-]+/gu, t => {
+    if (hit) return t
+    const l = lemmaOf(ix, t)
+    if (l && l.rank - 1 === li) { hit = true; return `**${t}**` }
+    return t
+  })
+  if (hit) return front
+  const lang = ix.p.lang
+  if (!GLUED.has(lang)) return null
+  const lemma = ix.p.lemmas[li]
+  const cands = [...new Set([lemma, ...(lang === 'ko' && lemma.endsWith('다') && lemma.length > 1 ? [lemma.slice(0, -1)] : []), ...formsOfLemma(ix, li)])]
+    .filter(Boolean).sort((a, b) => b.length - a.length)
+  const low = text.toLocaleLowerCase()
+  for (const c of cands) {
+    let i = low.indexOf(c.toLocaleLowerCase())
+    while (i >= 0) {
+      const prev = i === 0 ? '' : text[i - 1]
+      if (lang !== 'ko' || !prev || /[\s\p{P}]/u.test(prev)) return `${text.slice(0, i)}**${text.slice(i, i + c.length)}**${text.slice(i + c.length)}`
+      i = low.indexOf(c.toLocaleLowerCase(), i + 1)
+    }
+  }
+  return null
+}
+
 /** I-96 (frase real > frase inventada): frente do card com a frase real (qualquer fonte) e a forma do lema entre **,
  *  e o contexto de atribuição (vai no verso pelo MinedCtx). null se o pacote não tem frase para o lema. */
 export function realCardFront(ix: PackIx, lemma: string): { front: string; tr: string; ctx: { src: string; url: string; author?: string; lic: string; tr: string; why: string[] } } | null {
-  const r = realOf(ix, lemma)[0]
-  if (!r) return null
   const target = lemmaOf(ix, lemma)?.rank
-  let hit = false
-  const front = r.text.replace(/[\p{L}\p{M}'’-]+/gu, t => {
-    if (hit) return t
-    const l = lemmaOf(ix, t)
-    if (l && l.rank === target) { hit = true; return `**${t}**` }
-    return t
-  })
-  if (!hit) return null
-  const src = attribution(r.ref).split(' · ')[0]
-  return { front, tr: r.tr, ctx: { src, url: r.url, author: r.author || undefined, lic: r.ref.license, tr: (r.trLang === 'en' ? 'EN: ' : '') + r.tr, why: ['frase real'] } }
+  if (!target) return null
+  for (const r of realOf(ix, lemma)) {
+    const front = markTarget(ix, r.text, target - 1)
+    if (!front) continue
+    const src = attribution(r.ref).split(' · ')[0]
+    return { front, tr: r.tr, ctx: { src, url: r.url, author: r.author || undefined, lic: r.ref.license, tr: (r.trLang === 'en' ? 'EN: ' : '') + r.tr, why: ['frase real'] } }
+  }
+  return null
 }
 
 // Artigo definido por gênero onde ele não depende do som seguinte (fr l', it lo/l' ficam com o nome do gênero).
