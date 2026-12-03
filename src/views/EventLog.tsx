@@ -20,11 +20,9 @@ export default function EventLogPanel({ code }: { code: string }) {
     const rows = revlogRows(evs!)
     const text = revlogCsv(rows)
     setCsv(text)
-    navigator.clipboard?.writeText(text).then(() => setMsg(`${rows.length} revisões copiadas.`)).catch(() => setMsg('Copie o texto abaixo.'))
-    try {
-      const u = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
-      const el = document.createElement('a'); el.href = u; el.download = `revlog-${code}.csv`; el.click(); setTimeout(() => URL.revokeObjectURL(u), 5000)
-    } catch { /* download bloqueado: fica o texto */ }
+    // O viewer do Artifact não deixa a página baixar arquivo (sem a capacidade downloads): copia e mostra o texto.
+    if (!navigator.clipboard) { setMsg('Copie o texto abaixo e salve como revlog.csv.'); return }
+    navigator.clipboard.writeText(text).then(() => setMsg(`${rows.length} revisões copiadas. Salve como revlog-${code}.csv.`)).catch(() => setMsg('Copie o texto abaixo e salve como revlog.csv.'))
   }
   return (
     <Panel title="Registro de aprendizagem">
