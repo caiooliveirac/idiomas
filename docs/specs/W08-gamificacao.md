@@ -202,6 +202,21 @@ Pedido do Caio: trazer os elementos do RPG clínico do repo `mentor-residencia` 
 
 **Ciclo de crítica 4.** (1) No mentor, combo fechado soma XP; aqui isso seria pagar por completar tarefa (D-35, D-62): combo só tira HP. (2) A liga do mentor compara com médicos inventados cujo XP é o seu ritmo disfarçado; trocar por "você nas últimas 4 semanas" mantém o efeito de alvo calibrado sem enganar. (3) HP fixo (como os 260 do mentor) ou cai sempre ou nunca: HP pelo próprio ritmo resolve, e o piso evita fera de 0 HP para quem começa. (4) Escolher o foco no domingo, depois de ver onde já houve XP, viraria otimização do número: o foco trava ao ser escolhido, e a sugestão é o ponto fraco. (5) O ciclo do erro contaria o passo de reaprendizagem da mesma sessão: exige outro dia.
 
+## Fatia 6 · Cidade 2.5D, NPCs e níveis (2026-12-03, branch `claude/project-thread-dd4djl`, D-84)
+
+Pedido do Caio: trazer a jogabilidade da versão nova do mentor-residencia (mapa 3D, bonecos NPC 2D com desafios) e repensar stats, skills, Base Lv e Skill/Job Lv. [INSPIRADO EM: mentor-residencia, `HospitalHub.tsx` e `SkillTree.tsx` em fb5c43e]
+
+- [x] **Cidade do idioma** (`views/CityMap.tsx`): canvas isométrico 12×8 com zoom pela largura, rotação Q/E, clique para andar (tocar num prédio leva à porta), setas/WASD e controle na tela, colisão com prédios, ordenação por profundidade, cores do caderno do idioma, balão de fala, Enter entra. Lista acessível de prédios e desafios logo abaixo. O laço para quando o mapa sai da tela.
+- [x] **Prédios** (`game/city.ts` `stations`): Arquivo (cards vencidos), Biblioteca, Rádio, Praça, Ginásio, Arena (HP da fera).
+- [x] **NPCs com desafio** (`npcs`): um por missão do dia, o mestre de combos, a domadora de sanguessugas e o guarda da arena; cumprimento em cada um dos 25 idiomas; desafio cumprido mostra ✓. Nenhum paga nada.
+- [x] **Stats 1–99** (`levels.ts` `stats`): 1 + (XP da trilha / passo)^0,8; Retenção por erros recuperados (3) e lembranças ≥ 21 d (1). Cumulativos.
+- [x] **Base Lv**: XP de maestria total, `50·(L−1)^1,6` até o 99.
+- [x] **Skills e Job Lv**: 15 skills com pré-requisito (stat, territórios, contagem de acertos do tipo); nível pela mesma evidência; Job Lv = 1 + soma. Bônus na fera só para a classe em foco.
+- [x] **Boneco**: fone/livro/pena/microfone no grau 2 da trilha, aura por Base Lv 10/30/60.
+- [x] Testes: `game/levels.test.ts` (11), inclusive "800 leituras sem nota e 50 falas autoavaliadas deixam tudo no nível 1" e "revisão adiantada não sobe Memória".
+
+**Ciclo de crítica 5.** (1) Base Lv era a peça mais perigosa (I-114). Ficou só sobre o XP de maestria, que já zera adiantada, repetição e autoavaliação; o teste de volume prova. (2) No mentor os NPCs eram rivais com XP inventado; aqui viraram moradores que apontam para o que vale mais hoje, sem tabela de classificação. (3) Stats lineares subiriam rápido demais na Memória (cards pagam muito): curva 0,8 e passo 100 na Memória, 40 nas outras. (4) Skill que começa grátis (no mentor a skill da build vinha no nível 5) virou "nenhuma grátis": todas pedem evidência. (5) O canvas roda a 60 fps: pausa fora da tela, e as teclas só valem com o mapa visível, para não roubar as setas do resto da página.
+
 ## Ciclos de crítica
 
 **Ciclo 1 (fatia 1, 2026-12-03).** Critiquei o código contra as bases:
