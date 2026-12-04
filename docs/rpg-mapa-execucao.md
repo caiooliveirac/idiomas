@@ -55,6 +55,7 @@ Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e 
 - `collections.ts`: conjuntos com peças, progresso, pistas das faltantes e receita de montagem atômica.
 - `quest.ts`: quest como grafo de estados (passos, rotas alternativas, checkpoints, ajuda escalonada em 5 níveis, viagem com retorno garantido), aplicada por um motor que só aceita transições declaradas.
 - `validate.ts`: validador anti-softlock que explora todos os estados alcançáveis e reprova a quest se algum estado não tiver caminho até o final, se uma pista pedir item inexistente ou se uma recompensa puder ser paga duas vezes.
+- `curriculum.ts` e [rpg-arquiteto-falas.md](rpg-arquiteto-falas.md): currículo "eu consigo…" por língua, regras de escrita de fala, domínio por unidade e crescimento de A0 para B1.
 - `pilotLines.ts`: fala, pergunta e opções de cada desafio da missão-piloto, no nível do perfil da língua do desafio.
 - `save.ts`: inventário em `rpg/inv`, progresso em `rpg/quest-<id>`, e `activeQuest(lang)` para o marcador do HUD.
 - `src/views/rpg/Adventure.tsx`: janela "Aventura" do modo Jogar (diário, desafio, ajuda, bolsa, carteira e coleção); a thread do HUD monta o botão, a opção no balão da Frau Yilmaz e o marcador.

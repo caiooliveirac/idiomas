@@ -418,7 +418,7 @@ const MODEL: Record<Look['model'], { id: string; h: number; kit?: string }> = {
 const CLIP: Record<string, string[]> = {
   idle: ['Idle', 'Man_Idle', 'Female_Idle', 'Idle_Neutral'], walk: ['Walk', 'Man_Walk', 'Female_Walk'], run: ['Run', 'Man_Run', 'Female_Run'],
   roll: ['Roll', 'Man_Roll', 'Female_Roll', 'Man_RunningJump', 'Man_Jump'],
-  wave: ['Wave', 'Man_Clapping', 'Female_Clapping'], interact: ['Interact', 'Man_Standing', 'Female_Standing', 'Wave'], cheer: ['Man_Clapping', 'Female_Clapping', 'Wave'],
+  wave: ['Wave', 'Man_Clapping', 'Female_Clapping'], interact: ['Interact', 'Man_Standing', 'Female_Standing', 'Wave'], cheer: ['Cheer', 'Man_Clapping', 'Female_Clapping', 'Wave'],
 }
 
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }

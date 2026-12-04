@@ -22,6 +22,7 @@ describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
   it('o hash da máscara depende do perfil, e a máscara não custa crédito', () => {
     expect(regionsHash('baker')).not.toBe(regionsHash('base_m'))
     expect(regionsHash('baker')).toBe(regionsHash('baker'))
-    expect(cost({ actions: { Idle: [], Wave: [] } })).toBe(41)
+    expect(cost({ actions: { Idle: [], Wave: [] } })).toBe(42) // 30 + checagem 1 + rig 5 + 2 × 3
+    expect(cost({ check: false, actions: { Idle: [], Wave: [] } })).toBe(41)
   })
 })

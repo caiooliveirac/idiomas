@@ -51,14 +51,14 @@ describe('elenco dos moradores (D-90)', () => {
 })
 
 describe('roteiro dirigido dos moradores (D-90)', () => {
-  it('toda fala tem npc com voz, texto limpo igual ao dito sem as tags, e id único', async () => {
-    const s = (await import('../../audio/de/npc/script.json')).default as any
+  it.each(['de', 'fr'])('toda fala (%s) tem npc com voz, texto limpo igual ao dito sem as tags, e id único', async lang => {
+    const s = (lang === 'de' ? await import('../../audio/de/npc/script.json') : await import('../../audio/fr/npc/script.json')).default as any
     const { npcVoice, npcRole } = await import('./voices')
     const ids = new Set<string>()
     for (const c of s.clips) {
       expect(ids.has(c.id), c.id).toBe(false); ids.add(c.id)
       expect(c.file).toBe(`${c.id}.mp3`)
-      expect(npcVoice('de', c.npc), c.id).toMatch(/^[A-Za-z0-9]{20}$/)
+      expect(npcVoice(lang, c.npc), c.id).toMatch(/^[A-Za-z0-9]{20}$/)
       const plain = c.say.replace(/\[[^\]]+\]\s*/g, '').replace(/\s+/g, ' ').trim()
       expect(plain, c.id).toBe(c.de)
     }
@@ -79,5 +79,20 @@ describe('NPCs do piloto RPG (PR #201) já com voz', () => {
     expect(npcVoice('de', 'frau-yilmaz')).toBe(npcVoice('de', 'mercado'))
     expect(npcVoice('de', 'herr-brandt')).not.toBe(npcVoice('de', 'herr-meier'))
     expect(npcVoice('fr', 'mme-laurent')).toBe('5OnMHwgTFgvPVwE8jP6B')
+  })
+})
+
+describe('falas da missão-piloto com voz dirigida', () => {
+  it('cada entrada piloto casa com o texto do pilotLines e tem a chave estável', async () => {
+    const { PILOT_LINES } = await import('./rpg/pilotLines')
+    for (const lang of ['de', 'fr'] as const) {
+      const s = (lang === 'de' ? await import('../../audio/de/npc/script.json') : await import('../../audio/fr/npc/script.json')).default as any
+      for (const c of s.clips.filter((x: any) => x.key?.startsWith('piloto-mapa/'))) {
+        const [, id, band] = c.key.split('/')
+        const l = PILOT_LINES.find(x => x.id === id)!
+        expect(l.lingua, c.id).toBe(lang)
+        expect((l.nivel as any)[band].fala, c.id).toBe(c.de)
+      }
+    }
   })
 })
