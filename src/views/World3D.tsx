@@ -32,6 +32,7 @@ import { activeQuest, type QuestView } from '../lib/rpg/save'
 import { L, app } from '../state'
 import { TapText } from './WordSheet'
 import { glossForLine } from '../lib/rpg/curriculum'
+import * as store from '../lib/store'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
 
@@ -116,6 +117,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
   const [play, setPlayS] = useState(playPref)
   const [win, setWin] = useState<Win>(null)
+  // ao sair da Aventura por qualquer caminho (X, Esc, U, outra janela), grava o que estava adiado e relê o passo
+  const wasAdv = useRef(false)
+  useEffect(() => {
+    if (wasAdv.current && win !== 'adv') { store.flushDelayed(); void store.idle().then(() => setQuestTick(t => t + 1)) }
+    wasAdv.current = win === 'adv'
+  }, [win])
   const [room, setRoom] = useState<{ room: Room; name: string; sub: string } | null>(null)
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
@@ -474,7 +481,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {win === 'journal' && hud && <JournalWin d={hud} marks={marks} onClose={() => setWin(null)} onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
             {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
               onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
-            {win === 'adv' && <Adventure lang={p.code} onClose={() => { setWin(null); setQuestTick(t => t + 1) }} />}
+            {win === 'adv' && <Adventure lang={p.code} onClose={() => setWin(null)} />}
             {win === 'menu' && (
               <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>
                 <div className="grid gap-4 text-sm">
