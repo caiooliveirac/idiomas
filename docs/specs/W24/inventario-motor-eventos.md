@@ -69,7 +69,7 @@ Colunas de reaproveitamento: **R** relógio/calendário, **G** gatilhos, **M** m
 | `src/lib/scenario/store.ts` · `loadScn`, `saveRun`, `saveChar`, `lp` | `l-<lang>/scn/runs`, `scn/active`, `scn/chars`; retoma a sessão em andamento | P | Molde de reentrada: um ponteiro `active` e o estado completo no documento |
 | `src/lib/scenario/memory.ts` · `remember`, `recall`, `meet`, `MEM_CAP` | Memória do personagem com teto de 40 e relação de −3 a 3. A recência só ordena a lembrança; a relação não cai sozinha | P, M | O efeito "NPC lembra do evento" grava aqui. Nenhuma perda por ausência já vale para a relação |
 | `src/lib/game/trophies.ts` · `trophies` (`stored`, `fresh`) | Data da primeira conquista em `l-<lang>/game/trophies`: conquistado uma vez, fica | P, I | Molde para lembrança de evento com data de procedência (RPG-31) |
-| `src/lib/sync.ts` · `SyncEngine`, `LANG_COLS`, `MERGEABLE`, `skipPath` | Rodada idempotente com o servidor; qualquer `put` marca o caminho como sujo; `LANG_COLS` só define o que a primeira semeadura percorre | S | Caminho novo `l-<lang>/world/…` já viaja depois de gravado. Para a semeadura inicial ele teria de entrar em `LANG_COLS` |
+| `src/lib/sync.ts` · `SyncEngine`, `LANG_COLS`, `MERGEABLE`, `skipPath` | Rodada idempotente com o servidor. Com o sync ligado, todo `put` marca o caminho como sujo (`mark`, pelo `setWriteHook` de `startSync`). Na primeira rodada (`run`, `!st.seeded`), `seedPaths` percorre `LANG_COLS`, mas no site só sobe o que casa com `MERGEABLE` ou `CHOICE`; o resto só é semeado com `seedAll` ou `device === 'artifact'` | S | Caminho novo `l-<lang>/world/…` viaja quando é gravado com o sync já ligado. O que foi gravado antes, no site, fica local: entrar em `LANG_COLS` não basta, falta uma regra de semeadura para o diário (seção 6) |
 | `server/syncMerge.mjs` · `kindOf`, `resolve`, `mergeEvents` | União por id só em `l-xx/events/*`; cards e dias têm fusão própria; o resto é "último a gravar vence" | S | Documento do mundo cai em "último vence". Com o dispositivo no nome do documento isso é seguro sem mudar o servidor |
 | `src/lib/sessionGuard.ts` (**M**) · `hold`, `release`, `busy`, `onIdle` | Marca sessão em andamento para segurar a troca de versão do app. O mundo já usa: `useSessionHold('mundo', …)` em `src/views/World3D.tsx` (**M**) | R, P | Sinal de "jogador presente em cena": é quando o dia de jogo pode andar e quando o save deve ser gravado antes de recarregar |
 
@@ -194,7 +194,7 @@ Web Push só entra se o dono reabrir o I-179. O gatilho já está escrito na D-8
 | Quem calcula `Ctx.ausentes` | Só o validador passa esse campo (`validate.ts`, **M**) | pequeno |
 | Save do mundo em `l-<lang>/world/…` com versão e migração | O mundo 3D só grava `l-<lang>/game/avatar` (`src/views/World3D.tsx`) | médio |
 | Inventário persistido | `src/lib/rpg/items.ts` (**M**): "nada aqui grava" | pequeno |
-| Diário de operações do mundo com união entre aparelhos | `kindOf` em `server/syncMerge.mjs` só une `l-xx/events/*` | pequeno com dispositivo no nome do documento; médio se mexer no servidor |
+| Diário de operações do mundo com união entre aparelhos | `kindOf` em `server/syncMerge.mjs` só une `l-xx/events/*` | pequeno com dispositivo no nome do documento, mais a regra de semeadura em `src/lib/sync.ts` (seção 6); médio se mexer no servidor |
 | Id estável ligando morador da praça ao personagem do W06 | `Npc.id` em `city.ts` é `'q-' + q.kind`; `CharacterState.id` é do elenco da missão | pequeno; é da r7r7t2 (#185) |
 | Relações entre NPCs e compromissos | `CharacterState` só tem a relação com o jogador | médio; RPG-28 |
 | Política de avisos do mundo: categorias, silêncio, teto, pausa, resumo | `Prefs` tem `on`, `hora`, `ultimo` | pequeno, puro |
@@ -217,7 +217,7 @@ O motor pode ficar inteiro fora dessa lista se seguir quatro regras:
 
 Onde o risco é real: se r6r6t4 propuser registrar `assistida`/`independente` como campo de primeiro nível do evento (ideia da #175), isso é campo opcional novo em `LearningEvent`. É permitido pela D-32 (append-only), mas passa pela D-43. Enquanto não for decidido, cabe em `meta`.
 
-Fora da D-43, mas sensíveis: `src/lib/sync.ts` (`LANG_COLS`, `MERGEABLE`) e `server/syncMerge.mjs` (`kindOf`). Mexer neles muda o servidor de produção. A proposta de persistência abaixo evita os dois.
+Fora da D-43, mas sensíveis: `src/lib/sync.ts` (`LANG_COLS`, `MERGEABLE`) e `server/syncMerge.mjs` (`kindOf`). Mexer em `kindOf` muda o servidor de produção, e a proposta de persistência abaixo o evita. `src/lib/sync.ts` não dá para evitar de todo: a semeadura inicial do diário do mundo pede uma mudança pequena no cliente (seção 6, "Semeadura inicial do sync").
 
 ### Issue #122 (mundo conectado)
 
@@ -299,7 +299,22 @@ Dia de jogo, estados de evento, inventário e compromissos são **derivados do d
 
 Ponto fraco conhecido: dois aparelhos sem rede que encerram o mesmo dia de jogo criam operações com ids diferentes para o mesmo ato. O id do ato deve ser derivado do conteúdo (`encerrar:<dia de jogo>`), não de relógio nem de sorteio, para que as duas colapsem na união.
 
-Semeadura inicial do sync: `world/log` precisa entrar em `LANG_COLS` de `src/lib/sync.ts` só para o caso de o jogador jogar antes de ligar o sync. É uma linha, fora da D-43, e pode esperar o primeiro PR de implementação.
+**Semeadura inicial do sync.** Pôr `world/log` em `LANG_COLS` de `src/lib/sync.ts` não resolve sozinho o caso de quem joga no site antes de ligar o sync. São três fatos do código:
+
+- Antes de `startSync` não há `writeHook` (`setWriteHook` só é chamado ali e em `connectWeb`), então nenhuma gravação anterior está em `SyncState.dirty`.
+- Na primeira rodada, `SyncEngine.run` chama `seedPaths` (que percorre `LANG_COLS`) e marca para envio só o que casa com `MERGEABLE` (`cards`, `days`, `events`) ou `CHOICE` (`voice`).
+- O resto só é marcado quando `seedAll` está ligado ou `device === 'artifact'`. `startSync` não passa `seedAll`, então no site vale só a regra do aparelho. O motivo está no comentário do próprio `run`: um navegador novo não pode subir padrões por cima do perfil real.
+
+`l-<lang>/world/log/*` não casa com nenhuma das duas expressões. No site, o diário gravado antes de ligar o sync seria descoberto e deixado local: o outro aparelho não receberia essa história. Só os lotes regravados depois (o do mês corrente, no próximo `put`) subiriam.
+
+O que precisa ser criado, junto com a entrada em `LANG_COLS`:
+
+- Uma terceira classe de caminho na semeadura, ao lado de `MERGEABLE` e `CHOICE`: documento que pertence a um aparelho só (o dispositivo está no nome) e por isso sobe de qualquer aparelho. Algo como `/^l-[a-z]{2}\/world\/log\/[^/]+$/`. O risco que a regra do Artifact evita não existe aqui: o lote não nasce de padrão e nenhum outro aparelho escreve nele.
+- Versão do envio: o `t` do próprio lote (instante da última operação), como `CHOICE` faz com `voice`, e não `0`. Em `resolve` de `server/syncMerge.mjs`, um documento comum com `t` menor que o `at` do servidor é recusado. Com `0`, um aparelho que perdeu o `sync/state` mas guardou os dados perderia para uma cópia mais velha do mesmo lote.
+- Teste em `src/lib/sync.test.ts`: site com diário anterior ao sync, primeira rodada, lotes enviados; e o caso do `sync/state` perdido.
+- `world/snap` e `world/seen` ficam fora dessa classe. O `snap` se refaz do diário e o `seen` pode valer só a partir da próxima gravação.
+
+`src/lib/sync.ts` está fora da D-43, mas é o sync de produção: a mudança é pequena e merece PR próprio, antes do primeiro PR que grave o diário. Alternativa sem tocar no sync, mais frágil: a cola `simStore` regravar os próprios lotes depois que o sync liga, para o `writeHook` marcá-los. Ela depende de a cola saber que a semeadura ainda não correu, e esse estado (`st.seeded`) é interno do `SyncEngine`.
 
 ## 7. Encaixe na W24 e pontos para as próximas partes
 
