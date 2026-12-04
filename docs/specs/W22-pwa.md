@@ -96,7 +96,7 @@ Integração da parte A:
 5. Nunca recarrega sozinho. Nada de `skipWaiting` no `install`, nem de `location.reload()` sem o toque do aluno.
 6. Como o shell é um arquivo só (o `three` também vai embutido), uma aba antiga controlada pelo SW novo não pede pedaço de JS que sumiu. O risco de versão misturada é só de dado (pacote novo numa tela velha), e o formato do pacote é validado (`validPack`).
 
-**Desligar em emergência.** `/?sw=0` desregistra o SW e apaga os caches `idiomas-*` na própria página. Para todos os aparelhos, publicar um `sw.js` que, no `activate`, apaga os caches, chama `registration.unregister()` e recarrega os clientes (`scripts/sw-kill.js`, guardado no repositório e não usado no build).
+**Desligar em emergência.** `/?sw=0` desregistra o SW e apaga os caches `idiomas-*` na própria página. Para todos os aparelhos, publicar um `sw.js` que, no `activate`, apaga os caches, chama `registration.unregister()` e recarrega os clientes com `sw=0` na URL para impedir um novo registro (`scripts/sw-kill.js`, guardado no repositório e não usado no build).
 
 ### 6. Artifact e servidor
 

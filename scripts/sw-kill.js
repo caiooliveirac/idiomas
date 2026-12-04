@@ -5,5 +5,9 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   await Promise.all(names.filter(name => name.startsWith('idiomas-')).map(name => caches.delete(name)))
   await self.registration.unregister()
   const windows = await self.clients.matchAll({ type: 'window' })
-  await Promise.allSettled(windows.map(client => client.navigate(client.url)))
+  await Promise.allSettled(windows.map(client => {
+    const url = new URL(client.url)
+    url.searchParams.set('sw', '0')
+    return client.navigate(url.href)
+  }))
 })()))

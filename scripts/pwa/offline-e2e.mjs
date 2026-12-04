@@ -21,6 +21,7 @@ let dropAck = true
 const originalShell = await readFile('dist/index.html', 'utf8')
 const version = originalShell.match(/<meta name="idiomas-build" content="([^"]+)">/)[1]
 let nextVersion = false
+let emergencyWorker = false
 
 // Mantém o servidor estático real e usa a fusão de produção sobre um banco em memória.
 const server = createServer(async (req, res) => {
@@ -50,6 +51,11 @@ const server = createServer(async (req, res) => {
   }
   const target = new URL(req.url, upstream)
   if (target.origin !== upstream.origin) { res.writeHead(400).end(); return }
+  if (emergencyWorker && target.pathname === '/sw.js') {
+    res.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-cache' })
+    res.end(await readFile(new URL('../sw-kill.js', import.meta.url)))
+    return
+  }
   if (nextVersion && (target.pathname === '/' || target.pathname === '/sw.js')) {
     try {
       const source = await fetch(target)
@@ -207,6 +213,28 @@ try {
   assert.deepEqual(workerRequests, [])
   assert.deepEqual(pageErrors, [])
   console.log('Artifact: app carregado sem registro, requisição do SW ou exceção JavaScript.')
+
+  const emergencyUrl = new URL('/?aba=estudar&sw=1#cards', origin)
+  await secondTab.goto(emergencyUrl.href)
+  await secondTab.waitForFunction(() => !!navigator.serviceWorker.controller)
+  emergencyWorker = true
+  await secondTab.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => {}))
+  emergencyUrl.searchParams.set('sw', '0')
+  await secondTab.waitForURL(emergencyUrl.href)
+  await page.waitForURL(url => url.searchParams.get('sw') === '0')
+  await secondTab.getByRole('navigation').first().waitFor()
+  const emergencyUrls = []
+  context.on('request', request => {
+    if (new URL(request.url()).pathname === '/sw.js') emergencyUrls.push(request.url())
+  })
+  await secondTab.reload()
+  assert.deepEqual(await secondTab.evaluate(async () => ({
+    controlled: !!navigator.serviceWorker.controller,
+    registrations: (await navigator.serviceWorker.getRegistrations()).length,
+    caches: (await caches.keys()).filter(name => name.startsWith('idiomas-')),
+  })), { controlled: false, registrations: 0, caches: [] })
+  assert.deepEqual(emergencyUrls, [])
+  console.log('Emergência: as duas abas voltaram com sw=0 e o reload manteve o app sem worker.')
 } finally {
   await browser?.close()
   server.close()
