@@ -191,6 +191,24 @@ export function routeDist(route: { x: number; z: number }[], x: number, z: numbe
   return route.length === 1 ? Math.hypot(route[0].x - x, route[0].z - z) : d
 }
 
+/** Distância entre dois segmentos: 0 se se cruzam, senão a menor distância de uma ponta ao outro segmento. */
+export function segSegDist(ax: number, az: number, bx: number, bz: number, cx: number, cz: number, dx: number, dz: number): number {
+  const cr = (ox: number, oz: number, px: number, pz: number, qx: number, qz: number) => (px - ox) * (qz - oz) - (pz - oz) * (qx - ox)
+  const d1 = cr(cx, cz, dx, dz, ax, az), d2 = cr(cx, cz, dx, dz, bx, bz), d3 = cr(ax, az, bx, bz, cx, cz), d4 = cr(ax, az, bx, bz, dx, dz)
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0
+  return Math.min(segDist(ax, az, cx, cz, dx, dz), segDist(bx, bz, cx, cz, dx, dz), segDist(cx, cz, ax, az, bx, bz), segDist(dx, dz, ax, az, bx, bz))
+}
+
+/** Menor distância entre dois percursos (polilinhas), contando cruzamentos. */
+export function routesDist(p: { x: number; z: number }[], q: { x: number; z: number }[]): number {
+  if (p.length === 1) return routeDist(q, p[0].x, p[0].z)
+  if (q.length === 1) return routeDist(p, q[0].x, q[0].z)
+  let d = Infinity
+  for (let i = 1; i < p.length; i++) for (let j = 1; j < q.length; j++)
+    d = Math.min(d, segSegDist(p[i - 1].x, p[i - 1].z, p[i].x, p[i].z, q[j - 1].x, q[j - 1].z, q[j].x, q[j].z))
+  return d
+}
+
 /**
  * Figurantes sem nome da cidade: estáveis para o mesmo mundo, com percurso em chão livre, longe das conversas
  * (2,5 m de cada morador de missão) e, quando usam a base de um personagem com nome (a `baker` é a Frau Yilmaz),
@@ -218,8 +236,8 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES): Ex
     const ok = (route: { x: number; z: number }[], base: BaseId) =>
       named.every(m => routeDist(route, m.x, m.z) >= (m.look.model === base ? SAME_FACE_M : 2.5))
       && routeDist(route, w.spawn.x, w.spawn.z) >= 2
-      // dois figurantes não dividem o mesmo corredor
-      && out.every(e => Math.min(...route.map(p => routeDist(e.route, p.x, p.z))) > 1.2)
+      // dois figurantes não dividem nem cruzam o mesmo corredor (o motor só para figurante diante do jogador)
+      && out.every(e => routesDist(e.route, route) > 1.2)
     let route: { x: number; z: number }[] | null = null
     let spare: { route: { x: number; z: number }[]; base: BaseId } | null = null
     for (let k = 0; k < 400 && !route; k++) {
