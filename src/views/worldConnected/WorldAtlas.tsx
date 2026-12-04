@@ -27,15 +27,20 @@ export default function WorldAtlas({ region, links, close, walk, travel }: Props
     return () => { element?.close() }
   }, [])
 
+  function finish(action: () => void) {
+    dialog.current?.close()
+    action()
+  }
+
   return (
     <dialog ref={dialog} aria-labelledby="world-atlas-title"
-      onCancel={event => { event.preventDefault(); close() }}
-      onClick={event => { if (event.target === event.currentTarget) close() }}
+      onCancel={event => { event.preventDefault(); finish(close) }}
+      onClick={event => { if (event.target === event.currentTarget) finish(close) }}
       className="m-auto max-h-[90svh] w-[min(94vw,58rem)] max-w-none rounded-xl border border-line bg-panel p-0 text-ink shadow-2xl backdrop:bg-[#172923]/65">
       <div className="p-3 sm:p-5">
         <header className="mb-3 flex items-center justify-between gap-3">
           <h2 className="display text-2xl" id="world-atlas-title">Mapa-múndi</h2>
-          <button className="btn sm ghost" onClick={close} autoFocus>Fechar</button>
+          <button className="btn sm ghost" onClick={() => finish(close)} autoFocus>Fechar</button>
         </header>
         <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr] sm:gap-4">
           <div>

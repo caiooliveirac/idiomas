@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
+import { greet } from '../../lib/game/city'
 import { byCode } from '../../lib/languages'
 import { atlasNodes, reachableOnAtlas } from '../../lib/world/atlas'
 import { connectedCatalog, notebookRegion, regionPlants } from '../../lib/world/regionCatalog'
@@ -56,14 +57,19 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         createFactory: renderer => worldVisualFactory(regions, renderer),
         onState(next) {
           latest.current = next
-          if (next.phase === 'fatal') { p.onFail(FAILURE); return }
+          if (next.phase === 'fatal') {
+            if (import.meta.env.DEV) console.error(FAILURE, next.error)
+            p.onFail(FAILURE)
+            return
+          }
           setState(next)
           if (next.phase === 'ready') setShownRegion(next.region)
           else { setTalk(null); setMission(null); setMarkedExit(null); setAtlas(false) }
         },
         onNear: setNear, onInteract: setTalk, onPath: ok => setRouteFailed(!ok), onQuality: setQuality,
       })
-    } catch {
+    } catch (error) {
+      if (import.meta.env.DEV) console.error(FAILURE, error)
       p.onFail(FAILURE)
     }
     return () => { latest.current = null; engine.current?.dispose(); engine.current = null }
@@ -97,7 +103,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
 
   function travelFromAtlas(id: string) {
     const live = latest.current
-    if (live?.phase !== 'ready' || !reachableOnAtlas(live.region.id, atlasNodes, routes).has(id)) return
+    if (live?.phase !== 'ready' || app.global.current !== p.code || !reachableOnAtlas(live.region.id, atlasNodes, routes).has(id)) return
     toggleAtlas(false)
     void engine.current?.travel({ id, spawn: 'home' })
   }
@@ -131,7 +137,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     const challenge = ownNotebook && resident.role ? p.npcs.find(x => x.role === resident.role && !x.done) : undefined
     return {
       title: resident.name, line: resident.greeting,
-      task: scenario ? `Missão · ${scenario.title}. ${scenario.pt}` : challenge?.line.replace(/^\S+\s/, ''),
+      task: scenario ? `Missão · ${scenario.title}. ${scenario.pt}` : challenge?.line.slice(greet(p.code).length).trimStart(),
       action: scenario ? { label: 'Começar a missão', run: () => study(interaction, () => openMission(scenario.id)) }
         : challenge && { label: 'Aceitar', run: () => study(interaction, () => goTo(challenge.go)) },
     }
@@ -144,7 +150,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   return (
     <section className="mb-10">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <h2 className="display text-[22px]" lang={shownRegion.lang}>{shownRegion.name}</h2>
+        <h2 className="display text-[22px]" lang={shownRegion.lang} aria-live="polite">{shownRegion.name}</h2>
         {p.controls}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 mb-2">
@@ -171,7 +177,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         {card && (
           <div className="absolute right-2 top-2 max-w-[min(24rem,calc(100%-1rem))] rounded-lg p-3 text-sm bg-panel border border-line shadow-sm" aria-live="polite">
             <div className="flex items-center justify-between gap-2">
-              <strong lang={ready.region.lang}>{card.title}</strong>
+              <strong lang={focus.target.label ? ready.region.lang : 'pt-BR'}>{card.title}</strong>
               {talk && <button className="btn sm ghost" onClick={() => setTalk(null)} aria-label="Fechar diálogo">✕</button>}
             </div>
             {!talk && <button className="btn sm ghost mt-2" onClick={() => engine.current?.interact()}>{focus.target.kind === 'station' ? 'Olhar' : 'Falar'}</button>}
