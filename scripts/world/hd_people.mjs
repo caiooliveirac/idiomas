@@ -19,8 +19,20 @@ const tmp = join(dir, 'hd/.tmp')
 mkdirSync(out, { recursive: true })
 mkdirSync(tmp, { recursive: true })
 
+function phenotype(b) {
+  // MakeHuman: gender 0 = mulher, 1 = homem. A chave entra no manifest para um GLB antigo (gênero invertido) ser refeito.
+  return createHash('sha256').update(JSON.stringify({
+    gender: b.gender, age: b.age, muscle: b.muscle, weight: b.weight, height: b.height,
+    race: b.race, skin: b.skin, hair: b.hair, clothes: b.clothes,
+  })).digest('hex')
+}
+
 const people = CATALOG.filter(b => b.kind === 'person')
-const pending = people.filter(b => !existsSync(join(out, `${b.id}.glb`)))
+const mf = join(dir, 'hd/manifest.json')
+const cur = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { items: [] }
+const prevItems = Array.isArray(cur) ? cur : (cur.items || [])
+const prevById = new Map(prevItems.filter(x => x.kind === 'person').map(x => [x.id, x]))
+const pending = people.filter(b => !existsSync(join(out, `${b.id}.glb`)) || prevById.get(b.id)?.phenotype !== phenotype(b))
 
 async function download(url, dest) {
   if (existsSync(dest) && statSync(dest).size > 0) return
@@ -79,12 +91,12 @@ async function ensureAddon(home) {
   execFileSync('unzip', ['-q', '-o', zip, '-d', ext], { stdio: 'inherit' })
 }
 
-const home = process.env.HD_PEOPLE_HOME || join(tmp, 'home')
-const blender = await blenderBin()
-const { assets, ual } = await ensureAssets()
-await ensureAddon(home)
-
 if (pending.length) {
+  console.log('refaz', pending.map(b => b.id).join(' '))
+  const home = process.env.HD_PEOPLE_HOME || join(tmp, 'home')
+  const blender = await blenderBin()
+  const { assets, ual } = await ensureAssets()
+  await ensureAddon(home)
   const rawDir = join(tmp, 'people-raw')
   mkdirSync(rawDir, { recursive: true })
   execFileSync(blender, ['-b', '--python-exit-code', '1', '--python', join(HERE, 'hd_people.py'), '--', rawDir, assets, ual, ...pending.map(b => b.id)], {
@@ -108,11 +120,9 @@ const items = people.map(b => {
     id: b.id, kind: 'person', file: `hd/people/${b.id}.glb`, title: b.title, author: b.author, license: 'CC0-1.0',
     source: 'https://www.makehumancommunity.org (makehuman system assets, CC0)',
     animation: 'Quaternius Universal Animation Library, CC0 (https://github.com/J-Ponzo/gltf-universal-animation-library)',
-    bytes: statSync(dst).size, sha256: createHash('sha256').update(buf).digest('hex'),
+    bytes: statSync(dst).size, sha256: createHash('sha256').update(buf).digest('hex'), phenotype: phenotype(b),
   }
 })
-const mf = join(dir, 'hd/manifest.json')
-const cur = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { items: [] }
-const list = (Array.isArray(cur) ? cur : cur.items).filter(x => x.kind !== 'person')
+const list = prevItems.filter(x => x.kind !== 'person')
 writeFileSync(mf, JSON.stringify({ ...(Array.isArray(cur) ? {} : cur), items: [...list, ...items] }, null, 1))
 console.log('manifest', mf, items.length, 'pessoas')

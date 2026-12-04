@@ -329,7 +329,21 @@ def glb_check(path):
     print("GLB", os.path.basename(path), len(data), "anims", names, "meshes", len(gltf.get("meshes") or []), flush=True)
 
 
+def check_gender(spec):
+    # MakeHuman (mpfb gender.json): 0 = mulher, 1 = homem. Pele e roupa têm de acompanhar o corpo.
+    g = float(spec["gender"])
+    male = spec["skin"].endswith("_male.mhmat") or any(c.startswith("male_") for c in spec["clothes"])
+    female = spec["skin"].endswith("_female.mhmat") or any(c.startswith("female_") for c in spec["clothes"])
+    if male and female:
+        raise SystemExit(spec["id"] + " mistura pele ou roupa de homem e de mulher")
+    if male and g < 0.5:
+        raise SystemExit(f"{spec['id']}: gender {g} gera corpo feminino (0=mulher, 1=homem) com assets masculinos")
+    if female and g > 0.5:
+        raise SystemExit(f"{spec['id']}: gender {g} gera corpo masculino (0=mulher, 1=homem) com assets femininos")
+
+
 def build(spec, src, services, out_dir, cap):
+    check_gender(spec)
     HumanService, AssetService, TargetService = services
     macro = TargetService.get_default_macro_info_dict()
     macro.update({k: spec[k] for k in ("gender", "age", "muscle", "weight", "height")})
@@ -419,7 +433,7 @@ def main():
     print("SRC", src.name, "fps", bpy.context.scene.render.fps, flush=True)
     os.makedirs(out_dir, exist_ok=True)
     for spec in people:
-        print("PERSON", spec["id"], flush=True)
+        print("PERSON", spec["id"], "gender", spec["gender"], flush=True)
         build(spec, src, services, out_dir, cap)
     print("PEOPLE_OK", len(people), flush=True)
 

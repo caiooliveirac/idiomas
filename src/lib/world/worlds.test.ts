@@ -125,6 +125,20 @@ describe('pacote HD (site)', () => {
       expect(cr, p.id).toContain(p.uid)
     }
   })
+
+  it('o gender do MakeHuman é 0 para mulher e 1 para homem, igual à pele e à roupa', () => {
+    for (const p of people) {
+      const skin = String(p.skin)
+      const male = skin.includes('_male.')
+      const female = skin.includes('_female.')
+      expect(male !== female, p.id).toBe(true)
+      expect(p.gender, p.id).toBe(male ? 1 : 0)
+      for (const c of p.clothes) {
+        if (c.startsWith('male_')) expect(male, `${p.id} ${c}`).toBe(true)
+        if (c.startsWith('female_')) expect(female, `${p.id} ${c}`).toBe(true)
+      }
+    }
+  })
 })
 
 describe('outros idiomas', () => {
