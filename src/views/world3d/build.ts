@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import type { Building, Prop, Look, Sign } from '../../lib/world/worlds'
+import { arenaWalls, type Building, type Prop, type Look, type Sign } from '../../lib/world/worlds'
 import kit from '../../lib/world/kit.json'
 import { facade, tiles, signTex, posters, stripes, sand, labelTex } from './textures'
 
@@ -388,12 +388,9 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
       const g = new THREE.Group()
       const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 32), std('#ffffff', { map: sand() })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; floor.receiveShadow = true; g.add(floor)
       const wall = std('#b9a58a')
-      const segs = 20
-      for (let i = 0; i < segs; i++) {
-        const a = (i / segs) * Math.PI * 2
-        if (Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.45) continue // entrada a oeste
-        const blk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6 + (i % 2) * 0.5, 0.6), wall)
-        blk.position.set(Math.cos(a) * 5.3, 0.8, Math.sin(a) * 5.3); blk.rotation.y = -a + Math.PI / 2; g.add(blk)
+      for (const seg of arenaWalls()) {
+        const blk = new THREE.Mesh(new THREE.BoxGeometry(seg.width, seg.height, seg.depth), wall)
+        blk.position.set(seg.x, 0.8, seg.z); blk.rotation.y = seg.yaw; g.add(blk)
       }
       for (const sz of [-1.3, 1.3]) {
         const flag = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4, 0.1), std('#3f3f46')); flag.position.set(-5.5, 2, sz); g.add(flag)

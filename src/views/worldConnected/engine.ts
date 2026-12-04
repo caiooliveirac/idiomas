@@ -72,7 +72,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.AgXToneMapping
-  const factory = options.createFactory(renderer)
+  let factory: RegionFactory<Bytes, RegionVisual>
+  try { factory = options.createFactory(renderer) }
+  catch (error) {
+    renderer.dispose()
+    renderer.forceContextLoss()
+    throw error
+  }
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 125)
   const sphere = { yaw: Math.PI / 4, dist: 18, arm: 1 }
   const actor: Actor = { x: 0, y: 0, z: 0, yaw: Math.PI, speed: 0 }
@@ -292,6 +298,12 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   function frame(now: number) {
     raf = 0
     if (!running || !visible || document.hidden) return
+    try { renderFrame(now) }
+    catch (error) { fail(error); return }
+    schedule()
+  }
+
+  function renderFrame(now: number) {
     const elapsed = last ? (now - last) / 1000 : 0
     const dt = frameStep(elapsed)
     last = now
@@ -314,7 +326,6 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       renderer.render(visual.scene, camera)
       drawnVisit = visit
     }
-    schedule()
   }
 
   function schedule() {

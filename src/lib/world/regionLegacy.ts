@@ -1,7 +1,7 @@
 // Adapta a planta leve do W21. O pacote HD do W21 continua exclusivo daquela vista.
 import { greet, type Npc } from '../game/city'
 import type { Lang } from '../languages'
-import { colliders, doorOf, placeNpcs, type BuildingStyle, type PropKind, type World } from './worlds'
+import { arenaWalls, colliders, doorOf, placeNpcs, type BuildingStyle, type PropKind, type World } from './worlds'
 import kit from './kit.json'
 import type { Obstacle, Point, RegionDef } from './region'
 import type { RegionAssets } from './regionValidation'
@@ -50,6 +50,17 @@ export function adaptLegacyRegion(world: World, options: Options): RegionDef {
       appearance: { light: `prop/${p.kind}` }, obstacle, station: p.station, access, sign: p.text?.[0],
     }
   })
+  // W21 testa o poste da estação e deixa a arena livre. No beta, a escada e os blocos visíveis também bloqueiam.
+  const obstacles: Obstacle[] = []
+  const subway = world.props.find(p => p.kind === 'ubahn')
+  if (subway) obstacles.push({
+    shape: 'box', bounds: { center: { x: subway.x + 1.8, z: subway.z }, width: 2.5, depth: 3.2, yaw: 0 },
+  })
+  for (const arena of world.props.filter(p => p.kind === 'arena')) {
+    for (const wall of arenaWalls()) obstacles.push({
+      shape: 'box', bounds: { center: { x: arena.x + wall.x, z: arena.z + wall.z }, width: wall.width, depth: wall.depth, yaw: wall.yaw },
+    })
+  }
   const publicRoles: Npc[] = Object.keys(world.roleName).map((role, i) => ({
     id: `morador-${i}`, role, x: 0, y: 0, line: greet(world.code), go: '', done: false, tint: 0,
   }))
@@ -59,7 +70,8 @@ export function adaptLegacyRegion(world: World, options: Options): RegionDef {
       appearance: { light: 'resident/worker' }, missionId: m.mission,
     })),
     ...placeNpcs(world, publicRoles).map(p => ({
-      id: p.npc.id, at: { x: p.x, z: p.z }, name: p.name, greeting: greet(world.code),
+      id: p.npc.id,
+      at: subway && p.npc.role === 'Viajante' ? { x: subway.x + 1.8, z: subway.z - 2.2 } : { x: p.x, z: p.z }, name: p.name, greeting: greet(world.code),
       appearance: { light: 'resident/worker' }, role: p.npc.role,
     })),
   ]
@@ -70,7 +82,7 @@ export function adaptLegacyRegion(world: World, options: Options): RegionDef {
     id: options.id, lang: world.code as Lang['code'], culture: options.culture, name: world.title,
     size: { width: world.W, depth: world.D },
     palette: { sky: world.sky, fog: world.fog, sun: '#ffe9c9', vegetation: world.ground },
-    terrain: { ground: { light: 'ground/plaza' }, paths: [], obstacles: [] },
+    terrain: { ground: { light: 'ground/plaza' }, paths: [], obstacles },
     spawns: { home: { ...world.spawn }, ...options.arrivals }, lots, props, residents, exits: options.exits,
     assets: { light, hd: [] }, budget: legacyBudget(light),
   }

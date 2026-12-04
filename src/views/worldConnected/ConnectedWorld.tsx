@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
 import { DE_WORLD, worldFor } from '../../lib/world/worlds'
@@ -64,10 +65,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   }
 
   function study(interaction: Interaction, action: () => void) {
-    if (isCurrent(interaction) && interaction.region.lang === p.code) action()
+    if (isCurrent(interaction) && interaction.region.lang === p.code && app.global.current === p.code) action()
   }
 
   function openMission(id: string) {
+    if (app.global.current !== p.code) return
     setMission(id)
     setTalk(null)
   }
