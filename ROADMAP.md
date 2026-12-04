@@ -41,7 +41,7 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W19 | Um progresso e uma voz (Artifact + site) | [W19](docs/specs/W19-sync-voz.md) | sync no código (D-75); falta ligar no magalu e o conector |
 | W20 | Corpus Engine multifonte (FLEURS, Lingua Libre, Tatoeba…) | [W20](docs/specs/W20-corpus-engine.md) | fatia FLEURS + Lingua Libre no código (D-78); falta a corrida no magalu |
 | W21 | Mundo 3D por idioma (Campanha) | [W21](docs/specs/W21-mundo-3d.md) | fatia do alemão no código (D-85); falta publicar o kit no Artifact e o uso real |
-| W22 | Mundo conectado por regiões | [W22](docs/specs/W22-mundo-conectado.md) | motor beta e travessia de teste (D-88); faltam o visual, a França e o atlas |
+| W22 | Mundo conectado por regiões | [W22](docs/specs/W22-mundo-conectado.md) | motor beta, travessia de teste e nova Altstadt (D-88); faltam a França e o atlas |
 
 ## Propriedade de arquivos
 

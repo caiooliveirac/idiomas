@@ -50,7 +50,9 @@
         "dpr": 2,
         "touch": true
       }
-    }
+    },
+    "nota": "ANGLE/SwiftShader sem GPU física. A amostra abaixo registra o tempo de software e sofre com a carga do contêiner. Validação de Android físico segue no W22.",
+    "contadores": "Regime e pico ao forçar renovação do mapa de sombra. A t4 não tinha PCF no beta. Estimativa das texturas inclui mipmaps e exclui os framebuffers."
   },
   "antes": {
     "commit": "f1c4a56",
@@ -71,7 +73,9 @@
               "canvas": [
                 1280,
                 720
-              ]
+              ],
+              "drawCallsComSombra": 230,
+              "triangulosComSombra": 33251
             },
             "estrada": {
               "fps": 2.61,
@@ -85,7 +89,9 @@
               "canvas": [
                 1280,
                 720
-              ]
+              ],
+              "drawCallsComSombra": 120,
+              "triangulosComSombra": 35582
             }
           },
           "alta": {
@@ -101,7 +107,9 @@
               "canvas": [
                 1280,
                 720
-              ]
+              ],
+              "drawCallsComSombra": 230,
+              "triangulosComSombra": 33251
             },
             "estrada": {
               "fps": 1.85,
@@ -115,7 +123,9 @@
               "canvas": [
                 1280,
                 720
-              ]
+              ],
+              "drawCallsComSombra": 120,
+              "triangulosComSombra": 35582
             }
           }
         },
@@ -178,7 +188,9 @@
               "canvas": [
                 390,
                 660
-              ]
+              ],
+              "drawCallsComSombra": 132,
+              "triangulosComSombra": 30075
             },
             "estrada": {
               "fps": 8.35,
@@ -192,7 +204,9 @@
               "canvas": [
                 390,
                 660
-              ]
+              ],
+              "drawCallsComSombra": 110,
+              "triangulosComSombra": 29796
             }
           },
           "alta": {
@@ -208,7 +222,9 @@
               "canvas": [
                 585,
                 990
-              ]
+              ],
+              "drawCallsComSombra": 132,
+              "triangulosComSombra": 30075
             },
             "estrada": {
               "fps": 4.39,
@@ -222,7 +238,9 @@
               "canvas": [
                 585,
                 990
-              ]
+              ],
+              "drawCallsComSombra": 110,
+              "triangulosComSombra": 29796
             }
           }
         },
@@ -269,6 +287,447 @@
           }
         ]
       }
+    }
+  },
+  "ciclo-1": {
+    "commit": "d268576",
+    "perfis": {
+      "desktop": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 95,
+              "triangulos": 61668,
+              "geometrias": 78,
+              "texturas": 63,
+              "canvas": [
+                1280,
+                720
+              ]
+            },
+            "estrada": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 61,
+              "triangulos": 46260,
+              "geometrias": 86,
+              "texturas": 78,
+              "canvas": [
+                1280,
+                720
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          }
+        ]
+      },
+      "celular": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 78,
+              "triangulos": 57618,
+              "geometrias": 61,
+              "texturas": 57,
+              "canvas": [
+                390,
+                660
+              ]
+            },
+            "estrada": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 57,
+              "triangulos": 44768,
+              "geometrias": 72,
+              "texturas": 74,
+              "canvas": [
+                390,
+                660
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          }
+        ]
+      }
+    }
+  },
+  "ciclo-2": {
+    "commit": "d268576",
+    "perfis": {
+      "desktop": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 71,
+              "triangulos": 52984,
+              "drawCallsComSombra": 76,
+              "triangulosComSombra": 57914,
+              "geometrias": 77,
+              "texturas": 40,
+              "canvas": [
+                1280,
+                720
+              ]
+            },
+            "estrada": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 46,
+              "triangulos": 37574,
+              "drawCallsComSombra": 52,
+              "triangulosComSombra": 43418,
+              "geometrias": 86,
+              "texturas": 44,
+              "canvas": [
+                1280,
+                720
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js",
+            "status": 200,
+            "bytes": 57529
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm",
+            "status": 200,
+            "bytes": 527333
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/manifest.json",
+            "status": 200,
+            "bytes": 5793
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2",
+            "status": 200,
+            "bytes": 13623
+          }
+        ]
+      }
+    }
+  },
+  "depois": {
+    "commit": "3ad653d",
+    "perfis": {
+      "desktop": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": 1,
+              "p50Ms": 850,
+              "p95Ms": 2499.9,
+              "quadros": 5,
+              "drawCalls": 69,
+              "triangulos": 52968,
+              "drawCallsComSombra": 69,
+              "triangulosComSombra": 52968,
+              "geometrias": 67,
+              "texturas": 38,
+              "texturaBytesEstimados": 19537072,
+              "canvas": [
+                1280,
+                720
+              ]
+            },
+            "estrada": {
+              "fps": 1.52,
+              "p50Ms": 716.6,
+              "p95Ms": 1000,
+              "quadros": 5,
+              "drawCalls": 46,
+              "triangulos": 36552,
+              "drawCallsComSombra": 46,
+              "triangulosComSombra": 36552,
+              "geometrias": 74,
+              "texturas": 42,
+              "texturaBytesEstimados": 19538224,
+              "canvas": [
+                1280,
+                720
+              ]
+            }
+          },
+          "alta": {
+            "praca": {
+              "fps": 0.14,
+              "p50Ms": 8349.7,
+              "p95Ms": 10049.6,
+              "quadros": 5,
+              "drawCalls": 79,
+              "triangulos": 65874,
+              "drawCallsComSombra": 85,
+              "triangulosComSombra": 71572,
+              "geometrias": 75,
+              "texturas": 52,
+              "texturaBytesEstimados": 19895968,
+              "canvas": [
+                1280,
+                720
+              ]
+            },
+            "estrada": {
+              "fps": 0.18,
+              "p50Ms": 6183,
+              "p95Ms": 7499.7,
+              "quadros": 5,
+              "drawCalls": 57,
+              "triangulos": 54822,
+              "drawCallsComSombra": 63,
+              "triangulosComSombra": 60954,
+              "geometrias": 83,
+              "texturas": 57,
+              "texturaBytesEstimados": 19897696,
+              "canvas": [
+                1280,
+                720
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js",
+            "status": 200,
+            "bytes": 57529
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm",
+            "status": 200,
+            "bytes": 527333
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/linden.904d9cfd06e038ca5ae36a5562737e91a279a3d24b31aa5fee73ee887f67e774.glb",
+            "status": 200,
+            "bytes": 23044
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/manifest.json",
+            "status": 200,
+            "bytes": 5793
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2",
+            "status": 200,
+            "bytes": 13623
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2",
+            "status": 200,
+            "bytes": 281562
+          }
+        ]
+      },
+      "celular": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": 1.72,
+              "p50Ms": 549.9,
+              "p95Ms": 1316.6,
+              "quadros": 5,
+              "drawCalls": 50,
+              "triangulos": 47972,
+              "drawCallsComSombra": 50,
+              "triangulosComSombra": 47972,
+              "geometrias": 52,
+              "texturas": 30,
+              "texturaBytesEstimados": 19537072,
+              "canvas": [
+                390,
+                660
+              ]
+            },
+            "estrada": {
+              "fps": 3.08,
+              "p50Ms": 316.7,
+              "p95Ms": 483.3,
+              "quadros": 6,
+              "drawCalls": 42,
+              "triangulos": 34916,
+              "drawCallsComSombra": 42,
+              "triangulosComSombra": 34916,
+              "geometrias": 65,
+              "texturas": 37,
+              "texturaBytesEstimados": 19538224,
+              "canvas": [
+                390,
+                660
+              ]
+            }
+          },
+          "alta": {
+            "praca": {
+              "fps": 0.8,
+              "p50Ms": 1333.3,
+              "p95Ms": 2133.2,
+              "quadros": 5,
+              "drawCalls": 57,
+              "triangulos": 57574,
+              "drawCallsComSombra": 63,
+              "triangulosComSombra": 63272,
+              "geometrias": 60,
+              "texturas": 44,
+              "texturaBytesEstimados": 19895968,
+              "canvas": [
+                585,
+                990
+              ]
+            },
+            "estrada": {
+              "fps": 1.05,
+              "p50Ms": 1133.3,
+              "p95Ms": 1399.9,
+              "quadros": 5,
+              "drawCalls": 52,
+              "triangulos": 49874,
+              "drawCallsComSombra": 58,
+              "triangulosComSombra": 56006,
+              "geometrias": 73,
+              "texturas": 52,
+              "texturaBytesEstimados": 19897696,
+              "canvas": [
+                585,
+                990
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js",
+            "status": 200,
+            "bytes": 57529
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm",
+            "status": 200,
+            "bytes": 527333
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/linden.904d9cfd06e038ca5ae36a5562737e91a279a3d24b31aa5fee73ee887f67e774.glb",
+            "status": 200,
+            "bytes": 23044
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/manifest.json",
+            "status": 200,
+            "bytes": 5793
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2",
+            "status": 200,
+            "bytes": 13623
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2",
+            "status": 200,
+            "bytes": 281562
+          }
+        ]
+      }
+    }
+  },
+  "peso": {
+    "unidade": "bytes",
+    "site": {
+      "indexAntes": 2188663,
+      "antesAtivosLeve": 988960,
+      "antesAtivosAlto": 988960,
+      "depoisKitCompartilhado": 809932,
+      "depoisManifesto": 5793,
+      "depoisPacoteLeve": 604278,
+      "depoisPacoteAlto": 908884,
+      "depoisAtivosLeve": 1414210,
+      "depoisAtivosAlto": 1718816,
+      "semPacote": 809932,
+      "revisaoPacote": "b411a786b4c737ab7dccbe86ecf80707cec2db9d4739160c20e2ffe04170e34a"
+    },
+    "artifact": {
+      "htmlAntes": 7761175,
+      "kitReferenciadoAntes": 988960,
+      "kitReferenciadoDepois": 809932,
+      "binariosRegionaisAdicionados": 0,
+      "tetoHtml": 16000000
     }
   }
 }
