@@ -42,12 +42,16 @@ describe('camada léxica (I-21, D-72)', () => {
       const j = JSON.parse(raw)
       expect(validLex(j) && j.lang === code).toBe(true)
       const lemmas = new Set(JSON.parse(PACKS[`./packs/${code}.json`]).lemmas as string[])
+      // Um expect por idioma, não por lema: são dezenas de milhares de lemas e o expect por item
+      // estourava os 5 s com a máquina carregada.
+      const bad: string[] = []
       for (const [l, ss] of Object.entries(j.sn || {}) as [string, any[]][]) {
-        expect(lemmas.has(l), `${code}: ${l} não é lema do pacote`).toBe(true)
-        expect(ss.length).toBeLessThanOrEqual(3)
-        for (const s of ss) expect(['pt', 'en']).toContain(s[2])
+        if (!lemmas.has(l)) bad.push(`${code}: ${l} não é lema do pacote`)
+        if (ss.length > 3) bad.push(`${code}: ${l} tem ${ss.length} sentidos`)
+        for (const s of ss) if (s[2] !== 'pt' && s[2] !== 'en') bad.push(`${code}: ${l} com glosa em ${s[2]}`)
       }
-      for (const l of Object.keys(j.co || {})) expect(lemmas.has(l), `${code}: ${l}`).toBe(true)
+      for (const l of Object.keys(j.co || {})) if (!lemmas.has(l)) bad.push(`${code}: ${l} (colocação) não é lema do pacote`)
+      expect(bad.slice(0, 20)).toEqual([])
     }
-  })
+  }, 30_000)
 })
