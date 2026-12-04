@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { withRegions, mergeManifest, regionsHash, cost } from './meshy_npc.mjs'
+import { withRegions, mergeManifest, regionsHash, cost, hasProfile } from './meshy_npc.mjs'
 
 describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
   const item = { id: 'baker', kind: 'person-ai', file: 'hd/people/baker.glb', sha256: 'x', spec: 's' }
@@ -22,6 +22,20 @@ describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
   it('o hash da máscara depende do perfil, e a máscara não custa crédito', () => {
     expect(regionsHash('baker')).not.toBe(regionsHash('base_m'))
     expect(regionsHash('baker')).toBe(regionsHash('baker'))
-    expect(cost({ actions: { Idle: [], Wave: [] } })).toBe(41)
+    expect(cost({ actions: { Idle: [], Wave: [] } })).toBe(42)          // com a checagem do rig (1)
+    expect(cost({ check: false, actions: { Idle: [], Wave: [] } })).toBe(41)
+  })
+
+  it('animal-ai também é trocado por id, sem mexer em pessoa de mesmo id', () => {
+    const dog = { id: 'dog', kind: 'animal-ai', file: 'hd/animals/dog.glb' }
+    const m = mergeManifest({ items: [{ id: 'dog', kind: 'animal-ai', old: true }, { id: 'baker', kind: 'person-ai' }] }, [dog])
+    expect(m.items).toEqual([{ id: 'baker', kind: 'person-ai' }, dog])
+  })
+
+  it('só ganha máscara quem tem perfil no npc_variants.py; animal nunca', () => {
+    const src = "PERFIS = {\n    'baker': [((0.9, 0.9, 0.9), [])],\n}"
+    expect(hasProfile({ id: 'baker' }, src)).toBe(true)
+    expect(hasProfile({ id: 'kid_girl' }, src)).toBe(false)
+    expect(hasProfile({ id: 'baker', kind: 'animal' }, src)).toBe(false)
   })
 })
