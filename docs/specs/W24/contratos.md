@@ -147,12 +147,13 @@ interface Turn extends Versioned {
   replyTo?: Id
   input: VoiceTurn
   intentId?: Id
+  playback?: { source: 'pack' | 'cache' | 'host'; ref: Id }
 }
 ```
 
 Conteúdo escreve `Dialogue`. A frente Voz abre o turno, registra a modalidade executada e propõe intenção; o jogador confirma transcrição, item e quantidade quando houver consequência. A regra da ação valida a intenção contra o contexto e o catálogo. HUD, quests e evidência leem. Em texto ou voz a mesma ação confirmada conserva `actionId`. Uma análise que chega após cancelar ou trocar turno é descartada. A mesma transcrição reentregue é retry. Um texto editado pode salvar a ação narrativa, mas a produção validada passa a escrita assistida, quando houver avaliação. Selecionar uma frase pronta avalia compreensão ou reconhecimento sob rubrica apropriada. Falar requer produção oral efetiva; confiança do ASR mede reconhecimento, conforme D-12.
 
-O site usa push-to-talk com autenticação no servidor, falas comuns em cache por voz/idioma/revisão/texto autorizado e fallback para a árvore local em texto. Artifact usa texto e capacidades do host onde houver. Áudio bruto, chaves, transcrição privada e conversa aberta ficam fora de cache compartilhado e do ledger. Por padrão, o turno livre é transitório. Se houver histórico privado opt-in, ele vai para o namespace do idioma, com exclusão e retenção próprias. A evidência guarda identificadores e resultado, sem áudio ou fala privada. Custo, franquia, latência, retenção do provedor e precisão de ASR em alemão ficam **a medir** pelo protocolo de #170; acesso de chat e credenciais da API são distintos. [Pesquisa de voz](../../research/freiburg-viva/02-voz-elevenlabs.md)
+O site usa push-to-talk com autenticação no servidor, falas comuns em cache pela chave da D-90 (modelo, voz, idioma, revisão de ajustes e texto autorizado) e fallback para a árvore local em texto. Artifact usa texto e capacidades do host onde houver. Áudio bruto, chaves, transcrição privada e conversa aberta ficam fora de cache compartilhado e do ledger. Por padrão, o turno livre é transitório. Se houver histórico privado opt-in, ele vai para o namespace do idioma, com exclusão e retenção próprias. A evidência guarda identificadores e resultado, sem áudio ou fala privada. Custo, franquia, latência, retenção do provedor e precisão de ASR em alemão ficam **a medir** pelo protocolo de #170; acesso de chat e credenciais da API são distintos. [Pesquisa de voz](../../research/freiburg-viva/02-voz-elevenlabs.md)
 
 ### Economia
 
@@ -230,7 +231,7 @@ interface Reputation extends Versioned {
 }
 ```
 
-Estabelecimentos e Progressão definem `Job`; o motor abre e conclui `Shift` no horário de mundo, a partir de tarefas autorizadas, uma vez por vaga recorrente. A mesma vaga do mesmo ofício, personagem e janela gera o mesmo ID. Cancelamento permite retomar/remarcar sem salário indevido. `Shift.completed` só se confirma na transação com o salário quando previsto. Progressão deriva marcos de ofício de ações concretas aceitas, em separado do Job Lv do W08. Skills de mundo são oportunidades verificáveis: localizar um fornecedor abre um fornecedor real no catálogo, e a skill não responde pelo jogador. Reputação deriva de compromissos narrativos confirmados, sem decaimento por ausência. Progresso de ofício e reputação podem abrir responsabilidades e convites. `Stat` é projeção de leitura de `sheet()` do W08 com os eventos e dados de estudo daquele idioma. Os readers são ficha, diretor, diário e interações. As definições de W08 e suas escalas vêm de `game/levels.ts`; o RPG lê o resultado pelo adaptador.
+Estabelecimentos e Progressão definem `Job`; o motor abre e conclui `Shift` no horário de mundo, a partir de tarefas autorizadas, uma vez por vaga recorrente. A mesma vaga do mesmo ofício, personagem e janela gera o mesmo ID. Cancelamento permite retomar/remarcar sem salário indevido. `Shift.completed` só se confirma na transação com o salário quando previsto. Progressão deriva marcos de ofício de ações concretas aceitas, em separado do Job Lv do W08. Um caminho de carreira válido declara a lista ordenada de marcos cursados; o nível de ofício é uma projeção dos marcos distintos concluídos. Refazer a mesma tarefa não preenche outro marco. Tarefas, ferramentas e balanço de carreira ficam para r2t5/RPG-12. Skills de mundo são oportunidades verificáveis: localizar um fornecedor abre um fornecedor real no catálogo, e a skill não responde pelo jogador. Reputação deriva de compromissos narrativos confirmados, sem decaimento por ausência. Progresso de ofício e reputação podem abrir responsabilidades e convites. `Stat` é projeção de leitura de `sheet()` do W08 com os eventos e dados de estudo daquele idioma. Os readers são ficha, diretor, diário e interações. As definições de W08 e suas escalas vêm de `game/levels.ts`; o RPG lê o resultado pelo adaptador.
 
 A separação é testável por entradas e saídas. O reducer de mundo retorna apenas alterações de mundo e, quando há uma observação linguística validada, um registro para a ponte W01. Os seletores de W08 recebem os eventos do idioma e os seus dados de estudo. O perfil CEFR vem da declaração do usuário e das avaliações do W13, por idioma; o RPG não possui `setLevel` nem escrita em perfil, avaliação, cards ou FSRS. Assim, para dois saves com a mesma evidência, avaliações e dados de estudo, variar saldo, reputação, relação, ofício, Base Lv exibido ou item mantém `Stat` e CEFR idênticos. Uma oportunidade pode levar mais tarde a uma avaliação real. Gastar, receber salário ou ganhar reputação não insere um atalho nessa avaliação.
 
@@ -246,6 +247,8 @@ type Gate =
 type Aid = 'gloss' | 'translation' | 'subtitle' | 'slow_audio' | 'model'
   | 'guided' | 'edited_transcript' | 'target_lookup'
 type SkillModality = Extract<Modality, 'read' | 'listen' | 'speak' | 'write'>
+type QuestVerb = 'perguntar' | 'ouvir' | 'ler' | 'examinar' | 'pegar' | 'trocar'
+  | 'comprar' | 'entregar' | 'combinar' | 'viajar' | 'anotar' | 'trabalhar'
 type Consequence =
   | { id: Id; kind: 'flag'; flagId: Id }
   | { id: Id; kind: 'relation'; npcId: Id; ruleId: Id }
@@ -285,7 +288,7 @@ interface QuestStep {
   failureId?: Id
   hintIds: readonly Id[]
   edges: readonly {
-    id: Id; to: Id; verb: string; requires?: readonly Gate[]
+    id: Id; to: Id; verb: QuestVerb; requires?: readonly Gate[]
     challengeId?: Id; outcome?: 'ok' | 'fail' | 'partial'
     assisted?: boolean
     rewardId?: Id; consequenceIds?: readonly Id[]
@@ -439,7 +442,7 @@ interface WorldCommit extends Versioned {
 }
 ```
 
-`actor.saveId` e `actor.characterId` formam o escopo `S` no quadro abaixo, serializado como `saveId:characterId`. O comando persistido inclui `id`, versão, ator, revisão esperada, verbo e referência à intenção/ação original. O motor resolve o restante pelos dados validados. O índice do save consulta a chave antes da transição, inclusive em retries pós-reload e em comandos com revisão esperada antiga. A mesma chave com payload canônico compatível devolve o recibo existente. A mesma chave com payload diferente é conflito, com exceção de alternativas do mesmo direito de recompensa: o recibo vencedor fica como está e a rota ainda pode oferecer o final narrativo equivalente. A intenção e os efeitos registrados são imutáveis. Uma compra repetida de propósito exige nova intenção de cliente, uma nova confirmação e saldo suficiente.
+`actor.saveId` e `actor.characterId` formam o escopo `S` no quadro abaixo, serializado como `saveId:characterId`. O comando persistido inclui `id`, versão, ator, revisão esperada, verbo e referência à intenção/ação original. O motor resolve o restante pelos dados validados. O índice do save consulta a chave antes da transição, inclusive em retries pós-reload e em comandos com revisão esperada antiga. A mesma chave com payload canônico compatível devolve o recibo existente. A mesma chave com payload diferente é conflito. Alternativas que convergem para o mesmo direito reutilizam a recompensa do recibo vencedor e preservam a conclusão narrativa. Uma instância concluída permanece concluída ao restaurar ou carregar o save. A intenção e os efeitos registrados são imutáveis. Uma compra repetida de propósito exige nova intenção de cliente, uma nova confirmação e saldo suficiente.
 
 | Efeito | Chave canônica | Condição verificada no commit |
 |---|---|---|
@@ -1492,7 +1495,7 @@ A montante, a banca oferece orientação por voz ou texto. A ação de referênc
 
 No caminho registrado, o personagem termina o turno, recebe 8 unidades de `euro`, compra morangos por 6 e completa a tarefa. A redução dos três lançamentos dá 2 euros, 1 porção de morangos e 1 miniatura. A miniatura é uma recompensa da ação de recolocar a placa. Nenhum débito ou crédito consulta `LearningEvidence`. O salário vem de `organizar-caixas` e a compra vem de `compra-morangos`; ambos ocorrem antes da única tentativa avaliada. O W01 aceita essa tentativa como `roleplay_turn/done` e `xpFor` devolve zero. Repetir a entrega, a recompensa e a tentativa, inclusive via texto e voz ou após mudar o dia, conserva os lançamentos e um único evento com o mesmo timestamp. A aritmética acima é a dos dados ficcionais da fixture.
 
-Estimativa de tamanho em bytes UTF-8 de JSON compacto. A auditoria mede o conjunto abaixo com `Buffer.byteLength(JSON.stringify(fixture), 'utf8')`. A estimativa para uma sessão usa uma abertura + número de commits × média observada, com contagem separada de lotes e projeções. São medidas do exemplo, sem modelos, mídia ou índices de persistência. Volume de playtest, velocidade de replay e FPS **a medir** em C3 com contagem de comandos aceitos, `jsonBytes`, tempo de recarga/replay em aparelho real e export antes/depois da sessão. [Auditoria da #214](../../evidencias/issue-214/validacao.md)
+Estimativa de tamanho em bytes UTF-8 de JSON compacto. A auditoria de 04/12/2026 mediu 3.657 bytes para o save de exemplo, 2.907 bytes para o recibo de conclusão e 537 bytes para o evento W01. O método é `Buffer.byteLength(JSON.stringify(fixture), 'utf8')`. Para estimar uma sessão, some abertura, recibos e eventos. Se todos os recibos tiverem o peso do exemplo de conclusão, use 2.907 bytes por recibo, mais os cabeçalhos dos lotes e as projeções. São medidas do exemplo, sem modelos, mídia ou índices de persistência. Volume de playtest, velocidade de replay e FPS **a medir** em C3 com contagem de comandos aceitos, `jsonBytes`, tempo de recarga/replay em aparelho real e export antes/depois da sessão. [Auditoria da #214](../../evidencias/issue-214/validacao.md)
 
 ## 7. C1 e dependências entre frentes
 
