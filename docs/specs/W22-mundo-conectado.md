@@ -6,7 +6,7 @@ A primeira fatia conecta a Altstadt e o Quartier Saint-Claire a pé, com mapa-m�
 
 ## Planta declarativa
 
-Contrato TypeScript para t4 materializar em `src/lib/world/region.ts`. Os dados são serializáveis, em metros como W21 (origem no centro, norte em −z). IDs de variantes visuais são referências ao catálogo, nunca URLs soltas. Uma planta pode incluir terreno plano ou malha de alturas de superfície única.
+Contrato TypeScript de `src/lib/world/region.ts`. Os dados são serializáveis, em metros como W21 (origem no centro, norte em −z). IDs de variantes visuais são referências ao catálogo, nunca URLs soltas. Uma planta pode incluir terreno plano ou malha de alturas de superfície única.
 
 ```ts
 import type { Lang } from '../languages'
@@ -35,11 +35,11 @@ export interface RegionDef {
   spawns: Readonly<Record<string, Point>> // 'home' obrigatório
   lots: readonly {
     id: string; bounds: Box; floors: number; appearance: Asset
-    station?: Station['id']; sign?: string
+    station?: Station['id']; door?: Point; sign?: string
   }[]
   props: readonly {
     id: string; at: Point; yaw?: number; scale?: number
-    appearance: Asset; obstacle?: Obstacle; sign?: string
+    appearance: Asset; obstacle?: Obstacle; station?: Station['id']; access?: Point; sign?: string
   }[]
   residents: readonly {
     id: string; at: Point; name: string; greeting: string; appearance: Asset
@@ -67,6 +67,8 @@ export interface AtlasNode {
 t4 valida catálogo e grafo antes de registrar regiões. Validar IDs únicos, código exato em `LANGS` (`byCode` aceita desconhecido com fallback), referências de ativos, estações emitidas por `stations()`, missões existentes para o idioma, limites e conectividade do chão. Pontos de interação e `home` devem ser alcançáveis, fora de colisão. Toda saída disponível precisa de rota de volta e chegada navegável fora de qualquer gatilho, com folga para o raio do avatar. Nós planejados não podem ser destinos de saída. Os orçamentos declarados podem ser menores que os globais.
 
 **Migração.** Manter `worldFor`, `DE_WORLD`, `ES_WORLD`, `placeNpcs` e `worlds.test.ts` como referência do fallback e sem mudança de contrato. t4 fornece adaptador puro para copiar dimensões, spawns, lotes, placas, props e estações de W21, com pontos de porta derivados de `doorOf` e colisores equivalentes à superfície leve. t5 fornece a sobreposição declarativa de `de-altstadt` (terreno, aparência, corredor e moradores). A Plaza Mayor (#116) ganha `es-plaza-mayor` pelo mesmo adaptador em fatia posterior, preservando as estações, arcadas e sinalização. O método `World.say` continua no W21. W22 usa cumprimentos escritos na planta e resolve desafios e missões pelo contrato atual, sem executar código dependente de idioma dentro do motor. Verificar paridade de estações, placas e acessos nos dados adaptados, além dos testes atuais. Uma nova região de um idioma em `LANGS` entra com planta, catálogo/manifest, nó e arestas declarativas, sem ramo por idioma no motor ou na UI. A fatia de dados aproveita a planta pura do W21 e o reuso de estações descrito em t2 §5.2.
+
+A implementação de t4 registra `de-altstadt` e `de-landstrasse`, um trecho de estrada de teste do mesmo idioma. O adaptador aproveita as plantas leves de W21 e declara também a escada e as paredes visíveis da arena como bloqueios no beta. O kit decodificado pertence à montagem atual. O motor recebe a fábrica visual por injeção, e a fábrica provisória em `worldConnected/prototype.ts` usa as peças leves de W21 e receitas locais.
 
 ## Mapa-múndi e fronteiras
 
@@ -134,7 +136,7 @@ No site, as variantes regionais Leve/Alto ficam fora do git e são pedidas só n
 
 ## Opção na Campanha e limites do estudo
 
-t6 integra um seletor no lugar do controle de vista da cidade acima do canvas em `CampaignRpg.tsx`, com «Mundo (beta)», «3D» e «2.5D». Guardar a seleção em `localStorage` na chave `l-<lang>/game/world-view` com `beta | 3d | 2d`, sem sincronização ou escrita no db. Na ausência de chave, respeitar `idiomas.campanha.vista` legado para 3D/2.5D; beta sempre opt-in. Storage indisponível mantém a escolha em memória. Falhas temporárias não alteram a preferência; permitir nova tentativa explícita. Resolver beta → 3D atual → 2.5D e respeitar seleção direta de 2.5D. Estações e acesso às missões de estudo existentes seguem disponíveis no caderno ativo mesmo em visita ou erro de render, por ações da Campanha fora do canvas. Só os destinos de estudo já existentes podem registrar a própria evidência. Sem schema, XP ou integração nova com FSRS/eventos. t2 §6 sustenta o isolamento de fallback; a chave por idioma replica a granularidade do avatar W21.
+t4 integra um seletor provisório no lugar do controle de vista da cidade acima do canvas em `CampaignRpg.tsx`, com «Mundo (beta)», «3D» e «2.5D». Guardar a seleção em `localStorage` na chave `l-<lang>/game/world-view` com `beta | 3d | 2d`, sem sincronização ou escrita no db. Na ausência de chave, respeitar `idiomas.campanha.vista` legado para 3D/2.5D; beta sempre opt-in. Storage indisponível mantém a escolha em memória. Falhas temporárias não alteram a preferência. Selecionar o beta de novo tenta reabrir. Resolver beta → 3D atual → 2.5D e respeitar seleção direta de 2.5D. Estações e acesso às missões de estudo existentes seguem disponíveis no caderno ativo mesmo em visita ou erro de render, por ações da Campanha fora do canvas. t6 mantém o seletor ao integrar a visita, o retorno e o atlas. Só os destinos de estudo já existentes podem registrar a própria evidência. Sem schema, XP ou integração nova com FSRS/eventos. t2 §6 sustenta o isolamento de fallback; a chave por idioma replica a granularidade do avatar W21.
 
 ## Ciclos da arquitetura
 
@@ -161,7 +163,7 @@ As observações de código, links e licenças estão na [pesquisa de mundo e ar
 
 | Parte | Arquivos sob sua responsabilidade | Interface |
 |---|---|---|
-| t4 · motor | `src/lib/world/{region,regionLegacy,navigation}.ts`, validação e testes correspondentes, `src/views/worldConnected/{engine,streaming,input}.ts` | Montagem/desmontagem, seleção de destino, controle e eventos transitórios de proximidade/viagem; recebe catálogo e fábrica visual injetados |
+| t4 · motor | `src/lib/world/{region,regionLegacy,navigation}.ts`, validação e testes correspondentes, `src/views/worldConnected/{engine,streaming,input}.ts` | Montagem/desmontagem, seleção de destino, controle e eventos transitórios de proximidade/viagem; recebe catálogo e fábrica visual injetados. A entrega inclui a fábrica provisória, a estrada de teste e o seletor funcional |
 | t5 · visual e Alemanha | `src/lib/world/regions/de-altstadt.ts`, `src/views/worldConnected/visual/`, `scripts/world/build_region.mjs`, `server/static.mjs`, `public/world/CREDITS.md` | Fábrica visual W22, catálogo e assets, paleta alemã, saída para `fr-saint-claire`; valida budgets e mantém script do Artifact como única via de embed do kit |
 | t6 · França, atlas e UI | `src/lib/world/regions/fr-saint-claire.ts`, `src/lib/world/{regionCatalog,atlas}.ts`, `src/views/worldConnected/{ConnectedWorld,WorldAtlas}.tsx`, `src/views/{CampaignRpg,World3D}.tsx` | Compõe motor e visual, registra as plantas, contrato de retorno e isolamento, preferências e fallback. Controle de vista de W21 aceita modo externo para evitar seletor duplo |
 | t7 · revisão | `docs/evidencias/issue-122/`, checklist desta spec | Evidências de estudo, licença, peso e desempenho |
@@ -169,10 +171,12 @@ As observações de código, links e licenças estão na [pesquisa de mundo e ar
 Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/schedule/**`, `src/lib/events.ts`, `src/contracts/**` ou `src/lib/agentInbox.ts` (D-43). W21 preserva seu motor, seus dados e seus testes.
 
 - [x] Confrontar dossiês e fixar escopo, contratos, limites e responsabilidades ([t3](../missoes/issue-122/t3.md)).
-- [ ] t4 testa validação de dados, ida/volta, colisão, corrida entre carregamentos e falha no destino; t5/t6 verificam paridade de estações e falas, rotas e controles em desktop e celular.
+- [x] t4 valida plantas, grafo de saída e chegada, conectividade e acesso a estações e moradores. Testa navegação, descarte, ida e volta, corrida entre carregamentos e recuperação de falha no destino. [Evidências da #134](../evidencias/issue-134/README.md)
+- [x] t4 demonstra a opção por idioma, o fallback, o Artifact offline e a travessia Altstadt ↔ Landstraße em desktop e celular emulado. [Capturas](../evidencias/issue-122/motor/) · [Peso](../evidencias/issue-122/peso.md)
+- [ ] t5/t6 verificam paridade de estações e falas na fatia final, rotas e controles em desktop e celular.
 - [ ] t5/t6 registram dois ciclos de implementação, crítica e refinamento nesta spec, com capturas equivalentes.
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
 - [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
 - [ ] t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
 
-**Próxima ação.** t4 materializa os contratos puros e testa navegação e ciclo de vida com duas plantas mínimas antes de ligar arte ou UI.
+**Próxima ação.** t5 monta a fábrica visual e a sobreposição declarativa da Altstadt. t6 liga o destino francês e o atlas.

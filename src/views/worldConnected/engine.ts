@@ -1,0 +1,389 @@
+// W22 · Renderizador por sessão, movimento e câmera independentes da fábrica visual.
+import * as THREE from 'three'
+import { createNavigation } from '../../lib/world/navigation'
+import { distance, heightAt, type Point, type RegionDef, type RegionExit } from '../../lib/world/region'
+import { outsideExits } from '../../lib/world/regionValidation'
+import { frameStep, inViewport, observeCanvas, occludesView } from '../world3d/viewport'
+import { bindInput } from './input'
+import { createStreaming, type Destination, type RegionFactory, type RegionVariant, type StreamState } from './streaming'
+
+const SPEED = 4.8
+const REACH = 2.6
+const PITCH = 0.72
+const FADE_MS = 150
+
+type Quality = 'alta' | 'leve'
+type Actor = Point & { y: number; yaw: number; speed: number }
+export type Target = { kind: 'station' | 'resident'; id: string; label: string; at: Point }
+export type Interaction = { region: RegionDef; visit: number; target: Target }
+type Pick = { kind: Target['kind'] | 'exit'; id: string; object: THREE.Object3D }
+
+export interface RegionVisual {
+  scene: THREE.Scene
+  ground: THREE.Object3D[]
+  picks: readonly Pick[]
+  cameraBlocks: readonly THREE.Box3[]
+  occluders?: readonly { object: THREE.Object3D; at: Point; radius: number }[]
+  update(actor: Actor, marker: Point | null, dt: number): void
+  dispose(): void
+}
+
+export type EngineState =
+  | Extract<StreamState, { phase: 'fatal' }>
+  | { phase: 'covering' | 'loading'; destination: RegionDef }
+  | { phase: 'ready'; region: RegionDef; visit: number; retry?: Destination }
+
+interface Options<Bytes> {
+  canvas: HTMLCanvasElement
+  regions: ReadonlyMap<string, RegionDef>
+  start: Destination
+  createFactory(renderer: THREE.WebGLRenderer): RegionFactory<Bytes, RegionVisual>
+  variant?: (quality: Quality) => RegionVariant
+  onState(state: EngineState): void
+  onNear?(interaction: Interaction | null): void
+  onInteract?(interaction: Interaction): void
+  onPath?(available: boolean): void
+  onQuality?(quality: Quality): void
+}
+
+function cover(signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    if (signal.aborted) { reject(signal.reason); return }
+    const abort = () => { clearTimeout(timer); reject(signal.reason) }
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener('abort', abort)
+      resolve()
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FADE_MS)
+    signal.addEventListener('abort', abort, { once: true })
+  })
+}
+
+function targetsFor(region: RegionDef): Target[] {
+  return [
+    ...region.lots.flatMap(lot => lot.station && lot.door ? [{ kind: 'station' as const, id: lot.station, label: lot.sign || '', at: lot.door }] : []),
+    ...region.props.flatMap(prop => prop.station && prop.access ? [{ kind: 'station' as const, id: prop.station, label: prop.sign || '', at: prop.access }] : []),
+    ...region.residents.map(resident => ({ kind: 'resident' as const, id: resident.id, label: resident.name, at: resident.at })),
+  ]
+}
+
+export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
+  const { canvas } = options
+  const coarse = matchMedia('(pointer: coarse)').matches
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' })
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.toneMapping = THREE.AgXToneMapping
+  let factory: RegionFactory<Bytes, RegionVisual>
+  try { factory = options.createFactory(renderer) }
+  catch (error) {
+    renderer.dispose()
+    renderer.forceContextLoss()
+    throw error
+  }
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 125)
+  const sphere = { yaw: Math.PI / 4, dist: 18, arm: 1 }
+  const actor: Actor = { x: 0, y: 0, z: 0, yaw: Math.PI, speed: 0 }
+  const target3 = new THREE.Vector3(), direction = new THREE.Vector3(), hit3 = new THREE.Vector3()
+  const raycaster = new THREE.Raycaster(), armRay = new THREE.Ray(), ndc = new THREE.Vector2()
+  const mountPicks = new Map<THREE.Object3D, Pick>()
+  let focus: Point = actor, safe: Point = actor
+  let nav: ReturnType<typeof createNavigation> | null = null
+  let targets: Target[] = []
+  let route: Point[] = [], waypoint = 0, marker: Point | null = null, then: Target | null = null
+  let near: Interaction | null = null, retry: Destination | undefined, visit = 0
+  let locked = true, running = true
+  let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
+  let visible = inViewport(canvas)
+  let quality: Quality = coarse ? 'leve' : 'alta'
+  let canvasWidth = 0, canvasHeight = 0, drawnVisit = 0
+
+  function setQuality(next: Quality) {
+    quality = next
+    sampleTime = sampleFrames = 0
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, next === 'alta' ? 1.5 : 1))
+    options.onQuality?.(next)
+  }
+
+  function cancelPath() {
+    route = []
+    waypoint = 0
+    marker = then = null
+    options.onPath?.(true)
+  }
+
+  function clearInteraction() {
+    near = null
+    options.onNear?.(null)
+  }
+
+  function emit(state: StreamState) {
+    if (state.phase === 'fatal') { fail(state.error); return }
+    if (state.phase === 'covering' || state.phase === 'loading') {
+      locked = true
+      input.reset()
+      cancelPath()
+      clearInteraction()
+      if (state.phase === 'loading') {
+        nav = null
+        targets = []
+        mountPicks.clear()
+      }
+      options.onState({ phase: state.phase, destination: state.destination })
+    }
+    if (state.phase === 'ready') {
+      const { region, at } = state.location
+      nav = createNavigation(region)
+      targets = targetsFor(region)
+      for (const pick of stream.current().visual.picks) mountPicks.set(pick.object, pick)
+      Object.assign(actor, at, { y: heightAt(region, at), speed: 0 })
+      safe = focus = { ...at }
+      sphere.arm = 1
+      retry = state.retry
+      visit++
+      locked = false
+      options.onState({ phase: 'ready', region, visit, retry })
+      stream.prefetch(actor)
+    }
+  }
+
+  const stream = createStreaming({ regions: options.regions, factory, variant: () => options.variant?.(quality) || 'local', cover, onState: emit })
+  const active = () => stream.current()?.location.region
+  const travel = (to: Destination) => stream.travel(to, safe)
+
+  function beginPath(point: Point, target?: Target) {
+    if (locked || !nav) return false
+    cancelPath()
+    const plan = target?.kind === 'resident' ? approach(target.at) : nav.path(actor, point, target ? 0 : undefined)
+    if (!plan) { options.onPath?.(false); return false }
+    route = plan
+    marker = plan.at(-1)
+    then = target || null
+    return true
+  }
+
+  function approach(point: Point) {
+    if (!nav) return null
+    if (distance(actor, point) <= REACH && nav.clear(actor, point)) return [{ x: actor.x, z: actor.z }]
+    const bearing = Math.atan2(actor.x - point.x, actor.z - point.z)
+    for (const turn of [0, -1, 1, -2, 2, -3, 3, 4]) {
+      const angle = bearing + turn * Math.PI / 4
+      const at = { x: point.x + 1.35 * Math.sin(angle), z: point.z + 1.35 * Math.cos(angle) }
+      if (!nav.clear(at, point)) continue
+      const path = nav.path(actor, at, 0)
+      if (path) return path
+    }
+    return nav.path(actor, point, 0)
+  }
+
+  function goToExit(id: string) {
+    const exit = active()?.exits.find(e => e.id === id)
+    return !!exit && beginPath(exit.at)
+  }
+
+  function tap(x: number, y: number) {
+    const visual = stream.current()?.visual
+    if (!visual || drawnVisit !== visit) return
+    const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    ndc.set(2 * (x - rect.left) / rect.width - 1, 1 - 2 * (y - rect.top) / rect.height)
+    raycaster.setFromCamera(ndc, camera)
+    const ground = raycaster.intersectObjects(visual.ground, false)[0]
+    for (const hit of raycaster.intersectObjects([...mountPicks.keys()], true)) {
+      if (ground && hit.distance > ground.distance + 0.05) break
+      let object: THREE.Object3D | null = hit.object
+      let pick: Pick | undefined
+      while (object && !pick && object.visible) { pick = mountPicks.get(object); object = object.parent }
+      if (!pick) continue
+      if (pick.kind === 'exit') { goToExit(pick.id); return }
+      const target = targets.find(t => t.kind === pick.kind && t.id === pick.id)
+      if (target) { beginPath(target.at, target); return }
+    }
+    if (ground) beginPath({ x: ground.point.x, z: ground.point.z })
+    else { cancelPath(); options.onPath?.(false) }
+  }
+
+  function interact(target = near?.target) {
+    const region = active()
+    if (!target || locked || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
+    options.onInteract?.({ region, visit, target })
+  }
+
+  function orbit(radians: number) { sphere.yaw += radians }
+  function zoom(factor: number) { sphere.dist = THREE.MathUtils.clamp(sphere.dist * factor, 12, 24) }
+  const input = bindInput(canvas, { enabled: () => !locked && running, cancelPath, tap, orbit, zoom, interact })
+
+  function move(dt: number, region: RegionDef) {
+    if (!nav) return
+    const before = { x: actor.x, z: actor.z }
+    const motion = input.direction(), manual = Math.hypot(motion.x, motion.z) > 0.08
+    const pathPoint = route[waypoint]
+    if (manual) {
+      const sin = Math.sin(sphere.yaw), cos = Math.cos(sphere.yaw)
+      Object.assign(actor, nav.move(actor, {
+        x: (motion.x * cos - motion.z * sin) * SPEED * dt,
+        z: (-motion.x * sin - motion.z * cos) * SPEED * dt,
+      }))
+    } else if (pathPoint) {
+      const d = distance(actor, pathPoint), step = Math.min(SPEED * dt, d)
+      if (d > 0) Object.assign(actor, nav.move(actor, { x: (pathPoint.x - actor.x) * step / d, z: (pathPoint.z - actor.z) * step / d }))
+      if (distance(actor, pathPoint) < 1e-6) waypoint++
+      if (waypoint === route.length) {
+        const target = then
+        cancelPath()
+        if (target) interact(target)
+      } else if (dt && distance(actor, before) < step * 0.2) cancelPath()
+    }
+
+    const dx = actor.x - before.x, dz = actor.z - before.z
+    actor.speed = dt ? Math.hypot(dx, dz) / dt : 0
+    actor.y = heightAt(region, actor)
+    if (actor.speed > 0.1) {
+      const turn = Math.atan2(dx, dz) - actor.yaw
+      actor.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 16))
+    }
+
+    // Guarda a última posição com folga antes da fronteira. As chegadas validadas também ficam fora de gatilhos.
+    if (outsideExits(region, actor)) safe = { x: actor.x, z: actor.z }
+    stream.prefetch(actor)
+    const exit = region.exits.find(e => distance(actor, e.at) <= e.radius)
+    if (exit) { enter(exit); return }
+
+    const closest = targets.reduce<Target | null>((candidate, target) =>
+      distance(actor, target.at) <= (candidate ? distance(actor, candidate.at) : REACH) && nav.clear(actor, target.at) ? target : candidate, null)
+    if (closest !== near?.target && (closest || near)) {
+      near = closest && { region, visit, target: closest }
+      options.onNear?.(near)
+    }
+  }
+
+  function enter(exit: RegionExit) { void travel({ id: exit.toRegion, spawn: exit.toSpawn }) }
+
+  function resize() {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
+    if (w === canvasWidth && h === canvasHeight) return
+    canvasWidth = w; canvasHeight = h
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    camera.fov = w < h ? 38 : 34
+    camera.updateProjectionMatrix()
+  }
+
+  function updateCamera(dt: number, region: RegionDef, visual: RegionVisual) {
+    const k = 1 - Math.exp(-dt * 11)
+    const follow = { x: focus.x + (actor.x - focus.x) * k, z: focus.z + (actor.z - focus.z) * k }
+    focus = nav?.clear(actor, follow) ? follow : { x: actor.x, z: actor.z }
+    target3.set(focus.x, heightAt(region, focus) + 1.25, focus.z)
+    direction.set(Math.sin(sphere.yaw) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(sphere.yaw) * Math.cos(PITCH))
+    armRay.set(target3, direction)
+    let dist = sphere.dist
+    for (const box of visual.cameraBlocks) {
+      const intersection = armRay.intersectBox(box, hit3)
+      if (intersection) {
+        const limit = box.containsPoint(target3) ? camera.near : target3.distanceTo(intersection)
+        dist = Math.min(dist, limit)
+      }
+    }
+    for (let s = 0.5; s <= dist; s += 0.5) {
+      armRay.at(s, hit3)
+      if (hit3.y < heightAt(region, hit3) + 0.25) { dist = s - 0.25; break }
+    }
+    const arm = Math.max(0.025, dist / sphere.dist)
+    sphere.arm += (arm - sphere.arm) * (arm < sphere.arm ? 1 : k)
+    armRay.at(sphere.dist * sphere.arm, camera.position)
+    camera.lookAt(target3)
+    for (const { object, at, radius } of visual.occluders || []) {
+      object.visible = !occludesView(camera.position.x, camera.position.z, actor.x, actor.z, at.x, at.z, radius)
+    }
+  }
+
+  function frame(now: number) {
+    raf = 0
+    if (!running || !visible || document.hidden) return
+    try { renderFrame(now) }
+    catch (error) { fail(error); return }
+    schedule()
+  }
+
+  function renderFrame(now: number) {
+    const elapsed = last ? (now - last) / 1000 : 0
+    const dt = frameStep(elapsed)
+    last = now
+    const current = stream.current()
+    if (current) {
+      const { location: { region }, visual } = current
+      if (!locked) {
+        if (quality === 'alta') {
+          sampleTime += elapsed; sampleFrames++
+          if (sampleTime >= 3) {
+            if (sampleFrames / sampleTime < 30) setQuality('leve')
+            sampleTime = sampleFrames = 0
+          }
+        }
+        move(dt, region)
+      } else actor.speed = 0
+      resize()
+      updateCamera(dt, region, visual)
+      visual.update(actor, marker, dt)
+      renderer.render(visual.scene, camera)
+      drawnVisit = visit
+    }
+  }
+
+  function schedule() {
+    if (running && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame)
+  }
+
+  function pause() {
+    cancelAnimationFrame(raf)
+    raf = last = sampleTime = sampleFrames = 0
+    input.reset()
+  }
+
+  function visibility() {
+    if (visible && !document.hidden) schedule()
+    else pause()
+  }
+
+  const listeners = new AbortController()
+  const unobserve = observeCanvas(canvas, inView => {
+    visible = inView
+    visibility()
+  })
+  document.addEventListener('visibilitychange', visibility, { signal: listeners.signal })
+  canvas.addEventListener('webglcontextlost', () => fail(new Error('Contexto WebGL perdido')), { signal: listeners.signal })
+
+  function dispose() {
+    if (!running) return
+    running = false
+    pause()
+    unobserve()
+    listeners.abort()
+    input.dispose()
+    stream.dispose()
+    mountPicks.clear()
+    renderer.dispose()
+    renderer.forceContextLoss()
+    if (import.meta.env.DEV) Reflect.deleteProperty(canvas, '__worldConnected')
+  }
+
+  function fail(error: unknown) {
+    dispose()
+    options.onState({ phase: 'fatal', error })
+  }
+
+  if (import.meta.env.DEV) Object.defineProperty(canvas, '__worldConnected', {
+    configurable: true,
+    value: {
+      drawnVisit: () => drawnVisit, info: renderer.info, camera, point: () => ({ x: actor.x, y: actor.y, z: actor.z }),
+      region: active, path: () => route.slice(waypoint), quality: () => quality,
+    },
+  })
+  setQuality(quality)
+  schedule()
+  void travel(options.start)
+  return {
+    dispose, travel, goToExit, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
+    retry: () => retry && travel(retry),
+  }
+}
+
+export type ConnectedEngine = ReturnType<typeof createConnectedEngine>

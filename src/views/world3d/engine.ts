@@ -13,6 +13,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
 import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
 import { cobble, grass } from './textures'
+import { frameStep, inViewport, observeCanvas, occludesView, TARGET_FRAME_SECONDS } from './viewport'
 
 export interface EngineOpts {
   canvas: HTMLCanvasElement
@@ -196,7 +197,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const stickV = { x: 0, y: 0 }
 
   // ---------------------------------------------------------------- entrada
-  const inView = () => { const r = o.canvas.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }
+  const inView = () => inViewport(o.canvas)
   const typing = (t: EventTarget | null) => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT' || e.isContentEditable) }
   const onKey = (e: KeyboardEvent) => {
     if (typing(e.target) || !inView()) return
@@ -265,8 +266,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // ---------------------------------------------------------------- laço
   let near: Near | null = null, nearKey = ''
   let raf = 0, last = performance.now(), visible = true, alive = true
-  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { visible = es.some(x => x.isIntersecting); if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }) : null
-  io?.observe(o.canvas)
+  const unobserve = observeCanvas(o.canvas, inView => {
+    visible = inView
+    if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+  })
   let slow = 0, samples = 0
 
   function size() {
@@ -369,10 +372,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (!alive) return
     if (!visible || document.hidden) return
     raf = requestAnimationFrame(frame)
-    const dt = Math.min(0.05, (now - last) / 1000); last = now
+    const dt = frameStep((now - last) / 1000); last = now
     // qualidade automática: 3 s seguidos abaixo de ~30 fps derrubam sombra e resolução
     // (primeiro sai o pós-processamento; se ainda pesar, sombra e resolução)
-    if (q === 'alta') { samples++; if (dt > 0.034) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ() } } samples = slow = 0 } }
+    if (q === 'alta') { samples++; if (dt > TARGET_FRAME_SECONDS) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ() } } samples = slow = 0 } }
     size()
 
     // entrada → direção relativa à câmera
@@ -453,10 +456,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     // árvore ou poste entre a câmera e você some enquanto atrapalha
     for (const f of fadeable) {
       const ax = camera.position.x, az = camera.position.z, bx = P.x, bz = P.z
-      const vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz || 1
-      const u = Math.max(0, Math.min(1, ((f.p.x - ax) * vx + (f.p.z - az) * vz) / l2))
-      const d = Math.hypot(ax + vx * u - f.p.x, az + vz * u - f.p.z)
-      f.o.visible = !(u < 0.9 && d < (f.p.kind === 'lamp' ? 0.6 : f.o.userData.hdTree ? 3.2 : 1.8) * (f.p.scale || 1))
+      const radius = (f.p.kind === 'lamp' ? 0.6 : f.o.userData.hdTree ? 3.2 : 1.8) * (f.p.scale || 1)
+      f.o.visible = !occludesView(ax, az, bx, bz, f.p.x, f.p.z, radius)
     }
     camera.lookAt(C.tx, 1.3, C.tz)
     sun.position.set(C.tx + SUN.x, SUN.y, C.tz + SUN.z); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
@@ -489,7 +490,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     quality: () => q,
     dispose() {
       alive = false
-      cancelAnimationFrame(raf); io?.disconnect()
+      cancelAnimationFrame(raf); unobserve()
       removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur)
       o.canvas.removeEventListener('pointerdown', down); o.canvas.removeEventListener('pointermove', move)
       o.canvas.removeEventListener('pointerup', up); o.canvas.removeEventListener('pointercancel', up); o.canvas.removeEventListener('wheel', wheel)
