@@ -1,0 +1,13 @@
+{
+  "_nota": "Apoio às fixtures. Usa a forma de ItemDef do núcleo (origin/main@801d8be, src/lib/rpg/items.ts) sem redefini-la. Os quatro primeiros itens são os de PILOT_ITEMS (src/lib/rpg/pilot.ts); os demais são exemplos para a receita, com nomes em curadoria.",
+  "itens": [
+    { "id": "karte-nord", "kind": "fragmento", "nome": "Kartenstück (Nord)", "glosa": "pedaço norte do mapa", "origem": "frau-yilmaz", "usos": ["mapa-breisgau"], "raridade": "incomum", "protegido": true, "unico": true },
+    { "id": "karte-sued", "kind": "fragmento", "nome": "Kartenstück (Süd)", "glosa": "pedaço sul do mapa", "origem": "herr-brandt", "usos": ["mapa-breisgau"], "raridade": "incomum", "protegido": true, "unico": true },
+    { "id": "notiz-fr", "kind": "documento", "nome": "Petit mot de Madame Laurent", "glosa": "bilhete em francês", "origem": "frau-yilmaz", "usos": ["piloto-mapa"], "raridade": "comum", "protegido": true, "unico": true },
+    { "id": "erdbeeren", "kind": "materia", "nome": "Erdbeeren", "glosa": "morangos", "origem": "frau-yilmaz", "usos": ["piloto-mapa"], "raridade": "comum" },
+    { "id": "holzleiste", "kind": "materia", "nome": "Holzleiste", "glosa": "ripa de madeira", "origem": "werkstatt-hof", "usos": ["rahmen-bauen"], "raridade": "comum" },
+    { "id": "glasscheibe", "kind": "materia", "nome": "Glasscheibe", "glosa": "placa de vidro", "origem": "herr-brandt", "usos": ["rahmen-bauen"], "raridade": "comum" },
+    { "id": "leim", "kind": "objeto", "nome": "Holzleim", "glosa": "cola de madeira", "origem": "werkstatt-hof", "usos": ["rahmen-bauen"], "raridade": "comum", "unico": true },
+    { "id": "bilderrahmen", "kind": "objeto", "nome": "Bilderrahmen", "glosa": "moldura", "origem": "rahmen-bauen", "usos": ["casa:exposicao-mapa"], "raridade": "incomum" }
+  ]
+}

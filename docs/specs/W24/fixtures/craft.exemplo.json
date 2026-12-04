@@ -1,0 +1,10 @@
+{
+  "_nota": "Comando de fabricação sobre inventory.exemplo.json (rev 5). Reenviar o mesmo comando devolve o mesmo resultado sem mudar nada.",
+  "comando": { "v": 1, "key": "craft:rahmen-bauen@1:c-7f3k2a", "recipe": "rahmen-bauen", "recipeVersion": 1, "expectedRev": 5, "t": 1796401200000 },
+  "esperado": {
+    "rev": 6,
+    "stacks": { "erdbeeren": 1, "bilderrahmen": 1 },
+    "uniquesMantidos": ["karte-nord", "notiz-fr", "karte-sued", "leim"],
+    "lancamento": { "op": "craft:rahmen-bauen@1:c-7f3k2a", "rev": 6, "kind": "usar", "t": 1796401200000, "remove": { "holzleiste": 2, "glasscheibe": 1 }, "add": { "bilderrahmen": 1 } }
+  }
+}

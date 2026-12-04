@@ -1,0 +1,63 @@
+{
+  "v": 1,
+  "id": "bilhete-da-feirante",
+  "version": 1,
+  "seed": "de-altstadt|2026-12-04|bilhete|1",
+  "dedupKey": "ler-documento>descobrir-endereco|frau-yilmaz|notiz-fr",
+  "origin": { "by": "curado", "createdAt": 1796400000000, "review": "pendente" },
+  "locale": { "home": "de-altstadt", "regions": ["de-altstadt"], "langs": ["fr"], "ui": "pt" },
+  "difficulty": { "mechanics": 1, "narrative": 2 },
+  "interests": { "tags": ["cotidiano", "mapas"] },
+  "sources": [
+    { "id": "s-bilhete", "kind": "ficcao", "title": "Bilhete da Madame Laurent (texto inventado para o jogo)" }
+  ],
+  "entities": { "npcs": ["frau-yilmaz"], "items": ["notiz-fr"], "places": ["mercado-da-praca"], "recipes": [], "collections": [] },
+  "challenges": {
+    "bilhete": { "lang": "fr", "modality": "read", "unit": "rpg:bilhete-da-feirante:bilhete", "accepts": "parafrase" }
+  },
+  "graph": {
+    "inicio": "markt",
+    "fins": ["fim"],
+    "nos": [
+      { "id": "markt", "regiao": "de-altstadt", "lugar": "mercado-da-praca", "checkpoint": true, "saidas": [
+        { "id": "ler", "acao": "ler", "para": "lido", "requer": { "notiz-fr": 1 }, "marca": ["endereco-laurent"], "challenge": "bilhete" },
+        { "id": "ler-ajuda", "acao": "ler", "para": "lido", "requer": { "notiz-fr": 1 }, "marca": ["endereco-laurent"], "challenge": "bilhete", "assistida": true }
+      ] },
+      { "id": "lido", "regiao": "de-altstadt", "lugar": "mercado-da-praca", "checkpoint": true, "saidas": [
+        { "id": "contar", "acao": "entregar", "para": "fim", "npc": "frau-yilmaz", "flags": ["endereco-laurent"] },
+        { "id": "anotar", "acao": "anotar", "para": "fim", "flags": ["endereco-laurent"] }
+      ] },
+      { "id": "fim", "regiao": "de-altstadt", "lugar": "mercado-da-praca", "saidas": [] }
+    ]
+  },
+  "variants": [
+    {
+      "bands": ["A0", "A1"],
+      "nodes": {
+        "markt": { "objetivo": "Descobrir no bilhete onde fica a padaria.", "ajuda": ["A Frau Yilmaz lhe deu um bilhete em francês.", "O bilhete está no seu inventário.", "Procure um nome de loja e um nome de praça.", "\"Boulangerie\" = padaria; \"place\" = praça.", "Toque nas duas palavras destacadas: Boulangerie Laurent, Place Saint-Claire.", "Abra o bilhete com a tradução ao lado."] },
+        "lido": { "objetivo": "Contar à Frau Yilmaz o que o bilhete diz.", "ajuda": ["Você já sabe o endereço.", "A Frau Yilmaz está na banca de frutas; se ela saiu, anote no diário.", "O diário guarda o endereço.", "\"Die Bäckerei ist in Frankreich\" = a padaria fica na França.", "Mostre o bilhete a ela.", "Anote o endereço no diário para seguir sem a conversa."] }
+      },
+      "edges": { "ler": "Achar no bilhete a padaria e a praça", "ler-ajuda": "Ler o bilhete com a tradução ao lado", "contar": "Mostrar o endereço à Frau Yilmaz", "anotar": "Anotar o endereço no diário" },
+      "challenges": { "bilhete": { "alvo": "achar no bilhete o nome da padaria e o da praça", "supports": ["instrucao_pt", "glosa", "imagem"], "material": "s-bilhete" } }
+    },
+    {
+      "bands": ["A2", "B1"],
+      "nodes": {
+        "markt": { "objetivo": "Ler o bilhete e descobrir onde está a última peça.", "ajuda": ["A Frau Yilmaz lhe deu um bilhete em francês.", "O bilhete está no seu inventário.", "Procure quem escreve, onde ela está e o que pede.", "\"Boulangerie\" = padaria; \"en échange\" = em troca.", "A segunda frase diz onde fica a padaria.", "Abra o bilhete com a tradução ao lado."] },
+        "lido": { "objetivo": "Contar à Frau Yilmaz o que o bilhete diz.", "ajuda": ["Você já sabe o endereço.", "A Frau Yilmaz está na banca de frutas; se ela saiu, anote no diário.", "O diário guarda o endereço.", "\"Die Bäckerei ist in Frankreich\" = a padaria fica na França.", "Mostre o bilhete a ela.", "Anote o endereço no diário para seguir sem a conversa."] }
+      },
+      "edges": { "ler": "Ler o bilhete", "ler-ajuda": "Ler o bilhete com a tradução ao lado", "contar": "Contar o endereço à Frau Yilmaz", "anotar": "Anotar o endereço no diário" },
+      "challenges": { "bilhete": { "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca", "supports": [], "material": "s-bilhete" } }
+    },
+    {
+      "bands": ["B2", "C1", "C2"],
+      "nodes": {
+        "markt": { "objetivo": "Ler o bilhete e entender o que a Madame Laurent deixa subentendido.", "ajuda": ["A Frau Yilmaz lhe deu um bilhete em francês.", "O bilhete está no seu inventário.", "Repare no tom da última frase.", "\"Sans faute\" = sem falta.", "Ela pede algo em troca sem dizer o quê; a pista está na assinatura.", "Abra o bilhete com a tradução ao lado."] },
+        "lido": { "objetivo": "Contar à Frau Yilmaz o que o bilhete diz.", "ajuda": ["Você já sabe o endereço.", "A Frau Yilmaz está na banca de frutas; se ela saiu, anote no diário.", "O diário guarda o endereço.", "\"Die Bäckerei ist in Frankreich\" = a padaria fica na França.", "Mostre o bilhete a ela.", "Anote o endereço no diário para seguir sem a conversa."] }
+      },
+      "edges": { "ler": "Ler o bilhete manuscrito", "ler-ajuda": "Ler o bilhete com a tradução ao lado", "contar": "Contar o endereço à Frau Yilmaz", "anotar": "Anotar o endereço no diário" },
+      "challenges": { "bilhete": { "alvo": "entender o bilhete manuscrito e o pedido implícito", "supports": [], "material": "s-bilhete" } }
+    }
+  ],
+  "budget": { "llmCallsToPlay": 0 }
+}
