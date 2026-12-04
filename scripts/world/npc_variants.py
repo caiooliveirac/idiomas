@@ -10,6 +10,8 @@ from mathutils import Vector
 T0 = time.time()
 a = sys.argv[sys.argv.index('--') + 1:]
 SRC, OUT = a[0], a[1]
+PERFIL = a[2] if len(a) > 2 else 'baker'
+QUAIS = [int(x) for x in a[3].split(',')] if len(a) > 3 else None   # índices das variantes a renderizar
 os.makedirs(OUT, exist_ok=True)
 tick = {}
 def mark(k): tick[k] = round(time.time() - T0, 1); print(f'[{tick[k]:7.1f}s] {k}', flush=True)
@@ -74,11 +76,32 @@ def feat(x):  # sRGB → (luz, croma a, croma b) aproximado, barato e bom o bast
     r, g, b = x[..., 0], x[..., 1], x[..., 2]
     L = 0.299 * r + 0.587 * g + 0.114 * b
     return np.stack([L * 1.0, (r - g) * 2.0, (b - (r + g) / 2) * 2.0], -1)
-proto = np.array([[0.93, 0.91, 0.89],   # avental branco
-                  [0.66, 0.75, 0.88],   # camisa azul-clara
-                  [0.10, 0.11, 0.16],   # calça marinho
-                  [0.85, 0.62, 0.52],   # pele
-                  [0.25, 0.15, 0.10]], np.float32)  # marrom (cabelo e sapatos)
+# Perfis: cada cor-semente vira uma região conforme a altura relativa (0 = pé, 1 = topo da cabeça).
+# 'avental' = camada de cima (avental, cardigã, jaqueta). Regras: lista de (h_min, h_max, região).
+NI = {n: i for i, n in enumerate(NAMES)}
+PERFIS = {
+    'baker': [((0.93, 0.91, 0.89), [(0, 1, 'avental')]), ((0.66, 0.75, 0.88), [(0, 1, 'camisa')]),
+              ((0.10, 0.11, 0.16), [(0, 0.06, 'sapatos'), (0.06, 0.80, 'calca'), (0.80, 1, 'cabelo')]),
+              ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
+              ((0.25, 0.15, 0.10), [(0, 0.12, 'sapatos'), (0.80, 1, 'cabelo')])],
+    'base_m': [((0.74, 0.74, 0.74), [(0, 1, 'camisa')]),
+               ((0.10, 0.11, 0.17), [(0, 0.05, 'sapatos'), (0.05, 0.80, 'calca'), (0.80, 1, 'cabelo')]),
+               ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
+               ((0.30, 0.19, 0.12), [(0, 0.10, 'sapatos'), (0.80, 1, 'cabelo')])],
+    'base_old': [((0.92, 0.92, 0.90), [(0, 0.85, 'camisa'), (0.85, 1, 'cabelo')]),
+                 ((0.72, 0.62, 0.48), [(0.30, 0.86, 'avental')]),
+                 ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
+                 ((0.36, 0.25, 0.16), [(0.06, 0.60, 'calca')]),
+                 ((0.62, 0.62, 0.62), [(0.85, 1, 'cabelo')]),
+                 ((0.10, 0.09, 0.09), [(0, 0.08, 'sapatos'), (0.08, 0.60, 'calca')])],
+    'base_young': [((0.93, 0.93, 0.92), [(0, 0.08, 'sapatos'), (0.08, 0.85, 'camisa')]),
+                   ((0.36, 0.46, 0.62), [(0.30, 0.86, 'avental')]),
+                   ((0.08, 0.08, 0.09), [(0.06, 0.60, 'calca'), (0, 0.06, 'sapatos')]),
+                   ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
+                   ((0.52, 0.38, 0.25), [(0.62, 1, 'cabelo')])],
+}
+seeds = PERFIS[PERFIL]
+proto = np.array([c for c, _ in seeds], np.float32)
 F = feat(rgb).reshape(-1, 3)
 C = feat(proto)
 rng = np.random.default_rng(0)
@@ -87,15 +110,10 @@ for _ in range(10):
     k = np.argmin(((smp[:, None] - C[None]) ** 2).sum(-1), 1)
     C = np.stack([smp[k == i].mean(0) if (k == i).any() else C[i] for i in range(len(C))])
 k = np.argmin(((F[:, None] - C[None]) ** 2).sum(-1), 1).reshape(H, W)
-lab = np.zeros((H, W), np.uint8)
-lab[k == 0] = 4; lab[k == 1] = 3; lab[k == 3] = 1
-dark = (k == 2) | (k == 4)
-lab[dark & (hrel > 0.80)] = 2                   # escuro na cabeça = cabelo
-lab[(k == 4) & (hrel <= 0.80) & (hrel < 0.12)] = 6   # marrom no pé = sapato
-lab[(k == 2) & (hrel <= 0.80) & (hrel >= 0.06)] = 5  # marinho no meio = calça
-lab[(k == 2) & (hrel < 0.06)] = 6               # escuro bem no chão = sapato
-# k == 4 entre o pé e a cabeça (sombra, cordão, sobrancelha) fica 'outro' e não muda de cor
-# olho e sobrancelha: escuro cercado de pele não é cabelo (senão o cabelo loiro deixa o olho branco)
+lab = np.zeros((H, W), np.uint8)   # o que não casa com regra nenhuma fica 'outro' (não muda de cor)
+for ci, (_, rules) in enumerate(seeds):
+    for h0, h1, reg in rules:
+        lab[(k == ci) & (hrel >= h0) & (hrel < h1 + (1e-6 if h1 >= 1 else 0))] = NI[reg]
 mark('k-means')
 
 # limpeza: moda numa janela 7x7 (abre/fecha morfológico por maioria)
@@ -121,8 +139,8 @@ def save_png(arr, name, jpg=False, size=None):
     return im
 COL = np.array([[0.5, 0.5, 0.5], [1.0, 0.55, 0.35], [0.55, 0.25, 0.05], [0.2, 0.45, 1.0], [1, 1, 1], [0.05, 0.05, 0.35], [0.9, 0.1, 0.6]], np.float32)
 idx = np.repeat((lab.astype(np.float32) / 255.0)[..., None], 3, -1)       # PNG de índice: valor = região (0..6)/255
-save_png(idx, 'mascara-regioes-indice.png')
-save_png(rgb * 0.45 + COL[lab] * 0.55, 'mascara-regioes-conferencia.jpg', jpg=True, size=1024)
+save_png(idx, f'{PERFIL}-mascara-regioes-indice.png')
+save_png(rgb * 0.45 + COL[lab] * 0.55, f'{PERFIL}-mascara-regioes-conferencia.jpg', jpg=True, size=1024)
 counts = {NAMES[i]: round(float((lab == i).mean()) * 100, 1) for i in range(len(NAMES))}
 print('regiões %', counts)
 
@@ -153,7 +171,7 @@ def recolor(spec):
 
 SKIN = {'claro': (0.93, 0.76, 0.66), 'medio_claro': (0.84, 0.63, 0.50), 'medio': (0.72, 0.50, 0.37), 'moreno': (0.56, 0.37, 0.26), 'escuro': (0.38, 0.24, 0.17)}
 HAIR = {'preto': (0.05, 0.045, 0.045), 'castanho': (0.24, 0.14, 0.08), 'loiro': (0.80, 0.66, 0.42), 'ruivo': (0.62, 0.24, 0.09), 'grisalho': (0.62, 0.61, 0.60)}
-V = [  # nome, cores, (altura, largura de ombro/quadril)
+VB = [  # baker — nome, cores, (altura, largura de ombro/quadril)
     ('original', {}, (1.0, 1.0)),
     ('preto · pele clara · camisa vinho · colete oliva', {'cabelo': HAIR['preto'], 'pele': SKIN['claro'], 'camisa': (0.45, 0.08, 0.10), 'avental': (0.33, 0.36, 0.20), 'calca': (0.35, 0.35, 0.36), 'sapatos': (0.06, 0.05, 0.05)}, (0.92, 0.94)),
     ('loiro · pele média-clara · camisa branca · avental marinho', {'cabelo': HAIR['loiro'], 'pele': SKIN['medio_claro'], 'camisa': (0.93, 0.93, 0.91), 'avental': (0.10, 0.14, 0.30), 'calca': (0.72, 0.64, 0.50), 'sapatos': (0.50, 0.34, 0.20)}, (1.05, 1.0)),
@@ -209,7 +227,25 @@ def render(path, w, h):
 
 tiles = []
 tmpd = os.path.join(OUT, 'tmp'); os.makedirs(tmpd, exist_ok=True)
-for vi, (name, spec, (h, w)) in enumerate(V):
+VARS = {
+    'baker': VB,
+    'base_m': [('original', {}, (1.0, 1.0)),
+               ('loiro · pele clara · camisa azul · calça cáqui', {'cabelo': HAIR['loiro'], 'pele': SKIN['claro'], 'camisa': (0.40, 0.55, 0.78), 'calca': (0.62, 0.56, 0.42), 'sapatos': (0.06, 0.05, 0.05)}, (0.95, 0.97)),
+               ('preto · pele escura · camisa vinho · calça cinza', {'cabelo': HAIR['preto'], 'pele': SKIN['escuro'], 'camisa': (0.45, 0.08, 0.12), 'calca': (0.30, 0.30, 0.32), 'sapatos': (0.30, 0.18, 0.10)}, (1.05, 1.06)),
+               ('ruivo · pele média · camisa verde · calça jeans', {'cabelo': HAIR['ruivo'], 'pele': SKIN['medio'], 'camisa': (0.25, 0.42, 0.26), 'calca': (0.20, 0.30, 0.50), 'sapatos': (0.12, 0.08, 0.05)}, (0.98, 1.02))],
+    'base_old': [('original', {}, (1.0, 1.0)),
+                 ('cardigã verde · camisa azul · calça cinza · pele média', {'avental': (0.28, 0.38, 0.26), 'camisa': (0.62, 0.72, 0.86), 'calca': (0.35, 0.35, 0.37), 'pele': SKIN['medio']}, (0.97, 1.03)),
+                 ('cardigã vinho · calça marinho · pele escura · cabelo branco', {'avental': (0.42, 0.10, 0.14), 'calca': (0.10, 0.12, 0.25), 'pele': SKIN['escuro'], 'cabelo': (0.85, 0.85, 0.84)}, (1.02, 0.97)),
+                 ('cardigã cinza · camisa xadrez não · calça bege · pele clara', {'avental': (0.45, 0.45, 0.47), 'calca': (0.70, 0.62, 0.48), 'pele': SKIN['claro']}, (0.94, 1.0))],
+    'base_young': [('original', {}, (1.0, 1.0)),
+                   ('preto · pele morena · jaqueta verde-oliva · camiseta preta', {'cabelo': HAIR['preto'], 'pele': SKIN['moreno'], 'avental': (0.33, 0.36, 0.20), 'camisa': (0.08, 0.08, 0.09)}, (1.03, 1.0)),
+                   ('loiro · pele clara · jaqueta bege · calça azul', {'cabelo': HAIR['loiro'], 'pele': SKIN['claro'], 'avental': (0.75, 0.66, 0.50), 'calca': (0.18, 0.26, 0.45)}, (0.95, 0.96)),
+                   ('ruivo · pele escura · jaqueta vermelha · camiseta amarela', {'cabelo': HAIR['ruivo'], 'pele': SKIN['escuro'], 'avental': (0.60, 0.10, 0.10), 'camisa': (0.90, 0.78, 0.30)}, (1.0, 1.04))],
+}
+V = VARS[PERFIL]
+idxs = QUAIS if QUAIS is not None else list(range(len(V)))
+for vi in idxs:
+    name, spec, (h, w) = V[vi]
     pix = rgb if not spec else recolor(spec)
     im = bpy.data.images.new(f'var{vi}', W, H, alpha=True)
     im.pixels.foreach_set(np.concatenate([pix, src[..., 3:]], -1).astype(np.float32).ravel())
@@ -227,11 +263,15 @@ for vi, (name, spec, (h, w)) in enumerate(V):
     tile[:, :BW] = full; tile[FH:, BW:] = face; tile[:FH, BW:] = prof   # de baixo para cima: rosto em cima, perfil embaixo
     tile[:, BW:BW + 2] = 0.12; tile[FH - 1:FH + 1, BW:] = 0.12
     tiles.append(tile)
+    save_png(np.clip(tile, 0, 1), f'{PERFIL}-tile-{vi}.png')
     mark(f'variante {vi}: {name} (h {h}, w {w})')
 
-rows = [np.concatenate(tiles[r * 3:r * 3 + 3], 1) for r in range(3)]
-grid = np.concatenate(rows[::-1], 0)      # linha 0 da imagem fica embaixo
-save_png(np.clip(grid, 0, 1), 'grade-variantes.jpg', jpg=True)
+if len(tiles) == 9:
+    rows = [np.concatenate(tiles[r * 3:r * 3 + 3], 1) for r in range(3)]
+    grid = np.concatenate(rows[::-1], 0)      # linha 0 da imagem fica embaixo
+    save_png(np.clip(grid, 0, 1), 'grade-variantes.jpg', jpg=True)
+else:
+    save_png(np.clip(np.concatenate(tiles, 1), 0, 1), f'{PERFIL}-linha.png')
 mark('grade')
 print('TEMPOS', tick)
-print('LEGENDA', [(i, n, hw) for i, (n, _, hw) in enumerate(V)])
+print('LEGENDA', [(i, V[i][0], V[i][2]) for i in idxs])
