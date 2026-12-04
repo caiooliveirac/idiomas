@@ -6,7 +6,7 @@
 import { applyOp, count, type Catalog, type Inventory } from './items'
 import { montar, type CollectionDef } from './collections'
 
-export type Verb = 'perguntar' | 'ouvir' | 'ler' | 'examinar' | 'pegar' | 'trocar' | 'comprar' | 'entregar' | 'combinar' | 'viajar' | 'anotar'
+export type Verb = 'perguntar' | 'ouvir' | 'ler' | 'examinar' | 'pegar' | 'trocar' | 'comprar' | 'entregar' | 'combinar' | 'viajar' | 'anotar' | 'trabalhar'
 export type Modality = 'ouvir' | 'ler' | 'falar' | 'escrever'
 
 export interface Edge {

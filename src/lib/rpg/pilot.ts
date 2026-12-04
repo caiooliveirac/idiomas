@@ -14,8 +14,18 @@ export const PILOT_ITEMS: ItemDef[] = [
   { id: 'carte-ouest', kind: 'fragmento', nome: 'Fragment de carte (ouest)', glosa: 'pedaço oeste do mapa', origem: 'mme-laurent', usos: ['mapa-breisgau'], raridade: 'raro', protegido: true, unico: true },
   { id: 'notiz-fr', kind: 'documento', nome: 'Petit mot de Madame Laurent', glosa: 'bilhete em francês', origem: 'frau-yilmaz', usos: ['piloto-mapa'], raridade: 'comum', protegido: true, unico: true },
   { id: 'erdbeeren', kind: 'materia', nome: 'Erdbeeren', glosa: 'morangos', origem: 'frau-yilmaz', usos: ['piloto-mapa'], raridade: 'comum' },
+  // D-91: a moeda é um item comum do inventário, ganha só por ação no mundo
+  { id: 'euro', kind: 'materia', nome: 'Euro', glosa: 'euro', origem: 'trabalho', usos: ['compra'], raridade: 'comum' },
   { id: 'karte-breisgau', kind: 'lembranca', nome: 'Illustrierte Karte des Breisgaus', glosa: 'mapa ilustrado da região, inteiro', origem: 'mapa-breisgau', usos: [], raridade: 'raro', protegido: true, unico: true },
 ]
+
+export const PILOT_NPCS: Record<string, { nome: string; papel: string; lingua: string }> = {
+  'frau-yilmaz': { nome: 'Frau Yilmaz', papel: 'feirante da banca de frutas', lingua: 'de' },
+  'herr-meier': { nome: 'Herr Meier', papel: 'dono da banca vizinha', lingua: 'de' },
+  'herr-brandt': { nome: 'Herr Brandt', papel: 'antiquário', lingua: 'de' },
+  'mme-laurent': { nome: 'Madame Laurent', papel: 'padeira', lingua: 'fr' },
+  'theo-laurent': { nome: 'Théo', papel: 'filho dela, no café', lingua: 'fr' },
+}
 
 export const PILOT_CATALOG = catalog(PILOT_ITEMS)
 
@@ -37,6 +47,8 @@ export type PilotLevel = 'A0' | 'B1'
 // narrativa separada da linguística). No A0 a fala vem curta, com modelo de frase; no B1, natural.
 const ALVO: Record<PilotLevel, Record<string, string>> = {
   A0: {
+    banca: 'entender "hier", "da" e "danke" enquanto ela aponta',
+    preco: 'perguntar "Was kostet das?" e entender o número',
     pedido: 'entender "Karte" e "fehlt" numa frase curta, com imagem',
     vizinho: 'entender "Sie kommt um drei" com o relógio na tela',
     antiquario: 'dizer "Ich suche ein Kartenstück" a partir do modelo',
@@ -48,6 +60,8 @@ const ALVO: Record<PilotLevel, Record<string, string>> = {
     receita: 'ler os números e os ingredientes da receita',
   },
   B1: {
+    banca: 'seguir as instruções dela para desmontar e guardar a banca',
+    preco: 'perguntar o preço, pechinchar com educação e pagar',
     pedido: 'entender o pedido e por que a peça faltante importa para ela',
     vizinho: 'entender o recado da vizinha de banca, com horário e motivo',
     antiquario: 'explicar o que procura e para quem',
@@ -88,14 +102,18 @@ export function pilotQuest(level: PilotLevel): QuestDef {
         ajuda: H('Faltam duas peças: a sul e a oeste. Comece pela sul.', 'O antiquário da rua do mercado, Herr Brandt, compra e vende papéis antigos.', 'O diário anotou: "Antiquariat Brandt, Marktgasse".', '"Antiquariat" = sebo, loja de livros e papéis antigos.', 'Vá até a porta do antiquário; há mais de um jeito de conseguir a peça.'),
         saidas: [
           { id: 'ir-antiquario', acao: 'examinar', texto: 'Ir até o antiquário', para: 'antiquario' },
+          { id: 'banca', acao: 'trabalhar', texto: 'Ajudar a Frau Yilmaz a desmontar a banca (paga 8 €)', npc: 'frau-yilmaz', para: 'pedido', op: 'trabalho-banca', dar: { euro: 8 }, desafio: { lingua: 'de', modalidade: 'ouvir', alvo: t.banca } },
+          { id: 'banca-ajuda', acao: 'trabalhar', texto: 'Ajudar na banca, com legenda', npc: 'frau-yilmaz', para: 'pedido', op: 'trabalho-banca', dar: { euro: 8 }, desafio: { lingua: 'de', modalidade: 'ouvir', alvo: t.banca }, assistida: true },
         ],
       },
       {
-        id: 'antiquario', regiao: 'de-altstadt', lugar: 'Antiquariat Brandt', objetivo: 'Conseguir o pedaço sul: troca, favor ou o aviso da porta.',
+        id: 'antiquario', regiao: 'de-altstadt', lugar: 'Antiquariat Brandt', objetivo: 'Conseguir o pedaço sul: compra, troca, favor ou o aviso da porta.',
         ajuda: H('O Herr Brandt tem o pedaço sul.', 'Fale com ele no balcão; se a loja estiver fechada, leia o aviso da porta.', 'Ele gosta de morangos e tem uma dedicatória que não consegue ler.', '"Tauschen" = trocar; "vorlesen" = ler em voz alta.', 'Ofereça os morangos ou escolha ler a dedicatória com ajuda.'),
         saidas: [
           { id: 'troca-sued', acao: 'trocar', texto: 'Trocar morangos pela peça', npc: 'herr-brandt', para: 'pedido2', op: 'karte-sued', tomar: { erdbeeren: 1 }, dar: { 'karte-sued': 1 }, desafio: { lingua: 'de', modalidade: 'falar', alvo: t.antiquario } },
           { id: 'troca-sued-ajuda', acao: 'trocar', texto: 'Trocar morangos pela peça, com frase-modelo', npc: 'herr-brandt', para: 'pedido2', op: 'karte-sued', tomar: { erdbeeren: 1 }, dar: { 'karte-sued': 1 }, desafio: { lingua: 'de', modalidade: 'falar', alvo: t.antiquario }, assistida: true },
+          { id: 'compra-sued', acao: 'comprar', texto: 'Comprar a peça (6 €)', npc: 'herr-brandt', para: 'pedido2', op: 'karte-sued', tomar: { euro: 6 }, dar: { 'karte-sued': 1 }, desafio: { lingua: 'de', modalidade: 'falar', alvo: t.preco } },
+          { id: 'compra-sued-ajuda', acao: 'comprar', texto: 'Comprar a peça, com frase-modelo (6 €)', npc: 'herr-brandt', para: 'pedido2', op: 'karte-sued', tomar: { euro: 6 }, dar: { 'karte-sued': 1 }, desafio: { lingua: 'de', modalidade: 'falar', alvo: t.preco }, assistida: true },
           { id: 'favor-sued', acao: 'ler', texto: 'Ler a dedicatória antiga para ele', npc: 'herr-brandt', para: 'pedido2', op: 'karte-sued', dar: { 'karte-sued': 1 }, desafio: { lingua: 'de', modalidade: 'ler', alvo: t.dedicatoria } },
           { id: 'favor-sued-ajuda', acao: 'ler', texto: 'Ler a dedicatória com glosas', npc: 'herr-brandt', para: 'pedido2', op: 'karte-sued', dar: { 'karte-sued': 1 }, desafio: { lingua: 'de', modalidade: 'ler', alvo: t.dedicatoria }, assistida: true },
           { id: 'aviso', acao: 'ler', texto: 'Ler o aviso na porta', para: 'antiquario', marca: ['recado-brandt'], desafio: { lingua: 'de', modalidade: 'ler', alvo: t.aviso } },
