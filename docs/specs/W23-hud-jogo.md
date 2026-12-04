@@ -63,7 +63,26 @@ Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorga
 - [x] Rádio no Funkhaus (skill 2 e a porta): tocar, perguntas depois do áudio, nota de compreensão, transcrição por fala (I-189)
 - [x] Mesma evidência que as abas: `reviewCore.ts` e `listenCore.ts`, com `meta.where = 'mundo'`; visto no evento de revisão gravado no teste
 - [x] Morador fala uma frase real com voz humana (Tatoeba do repositório; no site, também o Corpus Engine por `/api/corpus/sentences?audio=1`), preferindo a que tem palavra em revisão; ouvir antes de ler (I-190)
+- [x] Moradores reagem com fala pronta da ElevenLabs (D-90): arquivista no duelo (richtig/falsch), radialista na nota do rádio, despedida (tschuess) ao fechar o balão
 - [ ] Ler, Falar e escrever e Treinar como encontros (hoje abrem a aba inteira dentro do mundo)
 - [ ] O Caio jogar no celular e dizer o que atrapalha (tamanho dos botões, o que falta na tela)
 - [ ] Republicar o Artifact (thread publicadora)
 - [ ] I-187 Atalho do PWA "Mundo" abrir direto no modo Jogar (depois do W22)
+
+## Relação com a frente RPG (#168, `docs/rpg-visao-backlog.md`)
+
+Lido em 2026-12-04, depois dos commits de visão do Caio (RPG-01..RPG-26). O backlog pede "UI 2D contextual sobre o mundo 3D para tabuleiros, inventário, mapas, caderno de pistas e crafting", que é a camada deste workstream. A implementação dessas mecânicas espera a revisão do design da #168 e os contratos do C0 (Item, Inventory, Recipe, Collection, QuestGraph, Hint, Travel); até lá o W23 não cria regra de jogo, só a interface que os contratos vão alimentar.
+
+| Peça do HUD hoje | Uso previsto na frente RPG | ID |
+|---|---|---|
+| Diário (janela) e rastreador | Diário persistente com objetivo, último fato, pistas e próximo passo acionável | RPG-17, RPG-18 |
+| Balão e painel de conversa | Ajuda escalonada sob demanda (lembrar → indicar → glosar → exemplo → solução guiada), com evidência assistida separada | RPG-17, RPG-21 |
+| Mapa grande e minimapa | Marcas de pista, rota de viagem e retorno garantido | RPG-18, RPG-19 |
+| Janela de ficha | Inventário, coleções e álbum com proveniência e lacunas | RPG-16, RPG-17 |
+| Encontros (duelo de cards, rádio) | Desafios contextualizados com efeito no mundo, não pedágio | RPG-09, RPG-24 |
+| Janela de skills | Skills que nascem de ações, com nomes provisórios até a curadoria | RPG-07, RPG-20 |
+| Janela da fera | Combate deixa de ser o centro; a fera vira uma opção entre outras | RPG-20 |
+
+Fronteira combinada: a thread do mundo 3D fica com NPCs (inclusive cães e crianças), cidade e cena; o W23 fica com as janelas, o balão, o mapa e os encontros sobre ela.
+
+- [ ] Ligar diário, ajuda escalonada, inventário e coleções aos contratos do C0 quando a #168 aprovar o design (RPG-16, RPG-17, RPG-18)

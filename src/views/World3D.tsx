@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as db from '../lib/store'
 import { cover } from '../lib/covers'
 import { speak } from '../lib/claude'
+import { speakSituation } from '../lib/speech/eleven'
 import { byCode } from '../lib/languages'
 import { go as goView } from '../state'
 import { greet, type Npc, type Station } from '../lib/game/city'
@@ -16,6 +17,7 @@ import type { QuestCheck } from '../lib/game/quests'
 import { missionById } from '../data/missions'
 import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
 import CityMap, { goTo } from './CityMap'
+import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
 import { mapMarks, type Mark } from './world3d/hud/marks'
 import { Icon } from './world3d/hud/icons'
@@ -23,7 +25,8 @@ import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButt
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
 import { Duel } from './world3d/hud/Duel'
 import { Radio } from './world3d/hud/Radio'
-import { realLinesFor, pickLine, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
+import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
+import { npcRole } from '../lib/voices'
 import { L } from '../state'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
@@ -34,6 +37,9 @@ const PREF = 'idiomas.campanha.vista'
 const PLAY = 'idiomas.campanha.jogo'
 /** Avisa a Campanha para reler o histórico depois de uma atividade feita dentro do mundo. */
 export const REFRESH_EVT = 'idiomas:campanha-refresh'
+
+/** W22: o atalho "Mundo 3D" do manifest abre a Campanha já na vista 3D. */
+export function preferir3d() { try { localStorage.setItem(PREF, '3d') } catch { /* sem storage */ } }
 
 export interface World3DProps {
   code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; ctx: SayCtx; beastAlive: boolean
@@ -106,6 +112,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
   const [enc, setEnc] = useState<null | { kind: 'duel' | 'radio'; place: string }>(null)
+  useSessionHold('mundo', !!room || !!talk || !!enc)
   const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
   const [banner, setBanner] = useState(false)
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
@@ -217,7 +224,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     return [p.ctx.lemma, ...due].filter((x): x is string => !!x).map(x => x.replace(/^(der|die|das|el|la|le|il|lo) /i, '')).slice(0, 12)
   }, [p.code, p.ctx.lemma])
   useEffect(() => { let live = true; realLinesFor(p.code, studying).then(x => live && setReals(x)).catch(() => { /* sem frases reais */ }); return () => { live = false } }, [p.code])
-  const real = talk && cur && cur.kind !== 'station' ? pickLine(reals, `${cur.kind}:${cur.id}|${today()}`, studying) : null
+  // só frase da cena do morador (feira, pronto-socorro…); sem nenhuma, ele vai direto para a fala dele (D-90)
+  const scene = curNpc ? npcRole(p.code, curNpc.npc.id) : curMission ? curMission.mission : ''
+  // null enquanto a busca da cena não volta: escolher antes trocaria a frase no meio (e cortaria a primeira)
+  const [sceneReals, setSceneReals] = useState<RealLine[] | null>(null)
+  useEffect(() => { let live = true; setSceneReals(null); if (scene) sceneLinesFor(p.code, scene).then(x => live && setSceneReals(x)); return () => { live = false } }, [p.code, scene])
+  const real = talk && cur && cur.kind !== 'station' && scene && sceneReals ? pickScene([...sceneReals, ...reals], p.code, scene, `${cur.kind}:${cur.id}|${today()}`, studying) : null
   const [heard, setHeard] = useState<string | null>(null)
   const [realOn, setRealOn] = useState(false)
   const sayReal = (l: RealLine) => { setRealOn(true); void playLine(l).then(() => { setRealOn(false); setHeard(l.key) }) }
@@ -233,6 +245,13 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [typed, finish] = useTyped(talk ? balloonLine : null)
   // D-90: cada morador tem uma voz fixa (elenco do idioma em voices.json); no Artifact a voz do Claude ignora o campo
   const who = curNpc ? `npc:${curNpc.npc.id}` : curMission ? `npc:${curMission.mission}` : undefined
+  /** Despedida com fala pronta do morador (D-90), quando ele tem uma. */
+  const bye = () => {
+    setTalk(null)
+    let auto = true
+    try { auto = localStorage.getItem('idiomas.mundo.voz') !== '0' } catch { /* */ }
+    if (who && auto) void speakSituation(p.code, who.slice(4), 'tschuess')
+  }
   const say = (t: string) => { void speak([{ text: t, voice: who }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
   const task = curNpc ? curNpc.npc.line.replace(/^\S+!?\s/, '') : null
   const act: null | { label: string; run: () => void } = !cur ? null
@@ -393,7 +412,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 <div className="flex gap-1.5 mt-2.5 flex-wrap">
                   {act && <button className="btn sm y" onClick={act.run}>{act.label}</button>}
                   {line && <button className="btn sm hud-ghost" onClick={() => say(line)} aria-label="Ouvir a fala"><Icon n="sound" size={16} />Ouvir</button>}
-                  <button className="btn sm hud-ghost" onClick={() => setTalk(null)}>Até logo</button>
+                  <button className="btn sm hud-ghost" onClick={bye}>Até logo</button>
                 </div>
               </div>
             )}

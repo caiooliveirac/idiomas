@@ -5,6 +5,7 @@ import { loadHuman, humanUrl, humanCredit } from '../../../data/lang/human'
 import { loadPack, type PackIx } from '../../../data/lang/pack'
 import { searchCorpus } from '../../../lib/corpus/client'
 import { voicedSentences } from '../../HumanVoices'
+import { inScene, sceneWords } from '../../../lib/world/scenes'
 
 export interface RealLine { key: string; text: string; tr?: string; src: string; credit: string; url?: string; lemmas: string[] }
 
@@ -18,6 +19,27 @@ export function pickLine(list: RealLine[], seed: string, prefer: string[]): Real
   let h = 0
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   return pool[h % pool.length]
+}
+
+/** Só as frases da cena do morador; vazio quando nenhuma combina (aí ele não toca gravação). */
+export function pickScene(list: RealLine[], code: string, scene: string, seed: string, prefer: string[]): RealLine | null {
+  const words = sceneWords(code, scene)
+  return pickLine(list.filter(l => inScene(l.text, l.lemmas, words)), seed, prefer)
+}
+
+const sceneCache = new Map<string, Promise<RealLine[]>>()
+/** No site, busca no corpus frases com gravação que tenham as palavras da cena (uma vez por morador). */
+export function sceneLinesFor(code: string, scene: string): Promise<RealLine[]> {
+  const words = sceneWords(code, scene)
+  if (!words.length) return Promise.resolve([])
+  const k = `${code}:${scene}`
+  if (!sceneCache.has(k)) sceneCache.set(k, searchCorpus({ lang: code, audio: true, lemma: words.slice(0, 20), maxWords: 14, limit: 24 }).then(found => found.flatMap(s => {
+    const r = s.recordings[0]
+    if (!r) return []
+    const tr = s.translations.find(t => t.lang === 'pt') || s.translations.find(t => t.lang === 'en')
+    return [{ key: s.id, text: s.text, tr: tr?.text, src: r.src, credit: `${r.source}${r.author ? ' · voz: ' + r.author : ''} (${r.license})`, url: r.url, lemmas: s.lemmas.map(low) }]
+  })).catch(() => []))
+  return sceneCache.get(k)!
 }
 
 export async function realLinesFor(code: string, lemmas: string[], ix?: PackIx | null): Promise<RealLine[]> {

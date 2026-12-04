@@ -294,6 +294,63 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Motivo.** O Caio pediu as fontes interessantes mesmo quando cobrem um idioma só, desde que sejam dos importantes. Russo e inglês estão nesse grupo. Tocar o arquivo no endereço de origem não baixa o corpus.
 **Gatilho para rever.** O OpenRussian deixar de apontar para `/audio/shtooka/`, o ID3 deixar de trazer a licença, ou o dictionaryapi.dev tirar a licença do registro.
 
+## D-88 · O site vira PWA com service worker à mão; o Artifact continua sem SW (2026-12-04, W22, issue #126)
+**Decisão.**
+- **SW e versão.** Só o site registra service worker: `/sw.js`, escopo `/`. O registro (`src/lib/pwa.ts`) não acontece quando existe `globalThis.claude` ou `window.__IDIOMAS_KIT`, fora da janela de topo, fora de contexto seguro, ou com `?sw=0`. O SW é escrito à mão em `src/sw/` (TypeScript, partes puras testadas no vitest) e compilado no build por `scripts/sw.mjs` com a API do próprio Vite, sem Workbox nem dependência nova. A versão é `VER = <commit>-<sha256 do dist/index.html, 10 caracteres>`. Ela vai para o `sw.js` e para o meta `idiomas-build` do `index.html`. O `install` só grava o shell se o meta bater com a `VER`.
+- **Caches e tetos.**
+  - `idiomas-shell-<VER>`: navegação para `/` cache-first; as versões velhas saem no `activate`.
+  - `idiomas-fontes-v1`, 30 MB: CSS do Google em stale-while-revalidate, buscado em modo CORS; woff2 cache-first.
+  - `idiomas-lang-v1`, 60 MB: `/lang/*` e `human.json`; cache-first dentro da mesma versão, rede na primeira leitura depois de atualizar.
+  - `idiomas-audio-v1`, 60 MB e até 2 MB por arquivo: mp3 de `/audio` e `/media/corpus`, só o que foi tocado.
+  - `idiomas-mundo-v1`, 150 MB e até 30 MB por arquivo: `/world/**`, só o que foi aberto.
+  - `idiomas-meta-v1`: agenda e preferência do lembrete.
+
+  O despejo é LRU por bytes, com índice no IndexedDB `idiomas-sw`. Os tetos caem na proporção da cota quando `storage.estimate().quota` for menor que 600 MB. A página pede `storage.persist()` no app instalado. Pedido com `Range` recebe `206` recortado do blob, e o servidor passa a entender `Range` em `/audio` e `/media`.
+- **Fora do cache.** O SW nunca responde (nem guarda):
+  - método diferente de `GET`;
+  - `/api/*`, `/mcp*`, `/health` e `/sw.js`;
+  - pedido com `Authorization`;
+  - outra origem que não as fontes do Google (os mp3 da voz ao vivo seguem a D-80, D-82 e D-87);
+  - navegação que não seja para `/`;
+  - resposta redirecionada, opaca, parcial ou com tipo inesperado (a tela do Cloudflare Access).
+- **Fila offline.** A fila são o `events.ts` e o `sync.ts` que já existem: eventos por id e caminhos sujos com rodada idempotente. O SW não reenvia `POST` e não usa Background Sync de pedidos. A parte que falta é só do `sync.ts`: gravar o estado na hora em `pagehide`/`hidden`, rodar em `pageshow` e reconhecer sessão vencida do Access (código `login`, escape `/?entrar`). `events.ts` e `src/contracts` não mudam.
+- **Atualização.** O SW novo espera em `waiting`. A página mostra "Nova versão. Toque para atualizar." `SKIP_WAITING` só sai do toque. Durante uma sessão (`sessionGuard`), a atualização fica para o fim da sessão. Antes de recarregar, a página grava eventos, `store`, estado do sync e rascunho. Só a aba que pediu recarrega. Nada recarrega sozinho.
+- **iPhone e atalhos.**
+  - `mobile-web-app-capable` e `apple-mobile-web-app-capable`; barra `default`;
+  - 22 telas de abertura em retrato (11 tamanhos de iPhone × claro/escuro), geradas pelo ImageMagick e commitadas;
+  - atalhos `/?aba=estudar|campanha|mundo` lidos pelo `App.tsx` e trocados por `#<aba>`.
+- **Lembrete.**
+  - Camada 1 entra agora: a página grava a agenda no `idiomas-meta-v1`. O SW notifica por `periodicsync` (Chromium instalado), ou a página notifica por timer quando está aberta. A notificação só sai na hora escolhida, uma vez por dia, só com revisão vencida, e a permissão só é pedida por toque. No iPhone, há um `.ics` diário (padrão D-52).
+  - Camada 2 fica para depois: Web Push com VAPID e agendador no servidor lendo os cards do `sync_doc`.
+
+  O lembrete não grava estado nem fala com a caixa dos agentes. A D-52 continua para o E01.
+
+Detalhe e checklist: `docs/specs/W22-pwa.md`. Desenho e descartes: `docs/missoes/issue-126/t1.md`.
+
+**Motivo.** O Caio pediu o site instalável que estuda sem rede, sem perder revisão nem sessão. O shell já é um arquivo só (2,1 MB), então o pré-cache é um único pedido e não há pedaço de JS para sumir entre versões. Um SW à mão cabe em ~300 linhas e dá o que o Workbox não dá: teto em MB. Também prende a versão ao conteúdo do shell e conhece o Cloudflare Access na frente do site. A fila já era idempotente por desenho (W01, W19). Duplicá-la no SW criaria uma segunda fonte de verdade sem acesso ao `localStorage`. A camada 2 do lembrete pede migration manual e chave no magalu, que estão fora do auto-promote (D-74).
+
+**Alternativas descartadas.**
+- `vite-plugin-pwa`/Workbox: dependência pesada e expiração só por contagem.
+- Navegação network-first: a versão nova chegaria sem o aviso e o app baixaria 650 KB a cada abertura.
+- Background Sync de `POST /api/sync`: reenvio cego, fora do `SyncEngine`, e inexistente no Safari.
+- Cache de todo `/world/` e `/audio/` no `install`: dezenas a centenas de MB.
+- `black-translucent` na barra: texto branco sobre fundo claro.
+- Web Push já nesta W: depende do magalu e do sync ligado.
+
+**Parte B (#136), o que foi fechado na implementação.**
+- A guarda de sessão solta com 1,2 s de folga, para a pausa entre dois cards não liberar a troca de versão.
+- Antes de recarregar, as gravações com atraso são enfileiradas (`store.flushDelayed`). O rascunho do Falar e escrever fica no `localStorage` do aparelho a cada tecla, fora do sync.
+- "Estudar agora" usa a fila do dia (vencidos e novos liberados) e troca para o idioma que tem fila quando o aberto não tem.
+- O toque na notificação com o app aberto troca a aba por mensagem do SW, sem navegar.
+- Com o lembrete desligado, a página não grava agenda nem liga timer.
+
+**Gatilho para rever.**
+- Shell passar a ter mais de um arquivo (code splitting): o pré-cache passa a ser uma lista.
+- iPhone apagar os caches mesmo instalado.
+- O Caio usar o PWA no iPhone e o `.ics` não bastar: Web Push (camada 2, I-179).
+- O teto de 150 MB do mundo não comportar o HD que ele usa.
+- Algum navegador recusar o `206` montado pelo SW.
+
 ## D-89 · Interface de jogo sobre o mundo 3D, sem rolar a página (2026-12-04, W23)
 **Decisão.** A Campanha 3D ganha o modo Jogar: a cena em tela cheia com o HUD por cima (retrato com Base/Job Lv e semana, minimapa, rastreador de fera e missões, barra de skills por trilha, balão de fala preso à cabeça do morador) e janelas de ficha, skills, fera, mapa, diário e ajustes. Entrar numa casa, aceitar um desafio ou começar uma missão abre a atividade dentro do mundo, com uma transição de porta e "Voltar à praça"; o canvas some e o motor pausa enquanto você está dentro. O motor só ganhou `pose()`, `walkTo()` e `project()`. Os números vêm do que já existe (D-81, D-84): nada no HUD paga XP nem cria moeda.
 **Motivo.** O Caio achou que a parte em volta do mundo não parecia jogo: para ver missão, ficha, skills e mapa era preciso rolar a página. Num MMORPG isso fica na tela, por cima do mundo.
@@ -304,3 +361,8 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Decisão.** O site ganha `GET /api/tts?lang=&v=&t=` (`server/tts.mjs`). O servidor chama a ElevenLabs com a chave do `.env` (`ELEVENLABS_API_KEY`, nunca no git, no HTML ou no chat) e guarda o mp3 em `<IDIOMAS_MEDIA_DIR>/tts/<lang>/<aa>/<sha256>.mp3`, com a chave = sha256(modelo, voz, idioma, versão dos ajustes, texto). A segunda vez sai do disco e não gasta crédito. Só passam idioma do app, voz do `voices.json` daquele idioma (candidatas e elenco) e frase de até 400 caracteres. Há teto diário e mensal de caracteres pagos (`ELEVENLABS_DAILY_CHARS`, padrão 20.000; `ELEVENLABS_MONTHLY_CHARS`, padrão 200.000), gravado em `ledger.json` na mesma pasta, e no máximo 20 frases novas por minuto. O modelo é `eleven_v4` (o da D-76), trocável por `ELEVENLABS_MODEL`. Na página, `speak()` tenta essa voz primeiro quando está no site e a `/api/tts/status` diz que está ligada; qualquer falha na primeira linha cai na voz de antes (voz do Claude no Artifact, voz do sistema no site). Cada idioma pode ter um elenco (`cast`) de vozes nativas e um mapa `npcs`; um morador do mundo 3D fala sempre com a mesma voz (`npc:<id>`), escolhida pelo mapa ou pelo hash do id. Diálogos com falantes nomeados ganham narração, segunda voz e depois o elenco, em ordem de entrada. O alemão já tem 8 vozes no elenco e 3 moradores fixos (Dr. Weber, Lena, Frau Yilmaz).
 **Motivo.** O Caio assinou um plano pago da ElevenLabs para o desenvolvimento andar (2026-12-04). Gerar lote à mão no Mac (D-76) não alcança frase de NPC, diálogo nem texto novo. O cache por hash faz a conta crescer com frases distintas, não com toques.
 **Gatilho para rever.** O teto estourar com uso normal, voz de biblioteca recusar chamada pela API sem estar em "My Voices", o Artifact passar a alcançar o servidor (aí o `/mcp` entrega o mp3), ou gravação humana licenciada cobrir a mesma frase (ela continua preferida). Os mp3 da D-76 ficam no git.
+
+## D-91 · Moeda e loja no RPG do mundo, separadas da maestria (2026-12-04, RPG-06/16/22; revê parte da D-84)
+**Decisão.** O Caio liberou moeda gastável e compra no jogo (2026-12-04, thread "Executar propostas do GPT para o jogo", resposta ao mapa das propostas do `docs/rpg-visao-backlog.md`). A moeda é o euro de cada região (`euro` no catálogo de `src/lib/rpg/`), um item do inventário do personagem, que é um só para todas as regiões e fica em `rpg/*` fora de `l-<lang>/`. O inventário é o ledger: cada entrada e saída é uma operação com id, atômica e idempotente (`applyOp`). Ganha-se euro só por ação no mundo (trabalho, encomenda, venda de item não protegido); estudo, revisão, XP e evidência nunca rendem euro, e euro nunca compra XP, nível, stat, skill, pista de desafio nem nota. Preço é fixo no conteúdo; nada de sorteio pago nem loot box. Uma quest indispensável nunca depende só de dinheiro: o validador trata o euro como item não protegido e reprova a quest se perdê-lo ou gastá-lo trava o jogador. A evidência linguística das quests vai para `l-<lingua>/events` como `encounter` (rende zero XP), com a marca de independente ou assistida.
+**Motivo.** O backlog pede economia de suporte ao loop de exploração (RPG-06), compra como uma das rotas de quest multirrota (RPG-22) e utilidade visível para o que se coleta (RPG-16). A D-84 deixava loja fora da Campanha para não misturar recompensa com maestria (D-03, I-114); separar as moedas preserva isso.
+**Gatilho para rever.** Euro virar o motivo principal de jogar (playtest RPG-14 mostrar repetição de rota pelo maior pagamento), aparecer qualquer caminho de euro para XP ou de XP para euro, ou o multiplayer exigir mercado entre jogadores.

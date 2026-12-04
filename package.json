@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/artifact.mjs",
+    "build": "vite build && node scripts/sw.mjs && node scripts/artifact.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p .",
