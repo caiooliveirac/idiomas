@@ -53,6 +53,8 @@ export interface World {
   buildings: Building[]
   props: Prop[]
   missionNpcs: MissionNpc[]
+  /** Kinds de prop que o site pode trocar pelo modelo HD de HD_FOR; sem o campo, vale tudo. O ES_WORLD exclui o chafariz (o obelisco do pacote não é espanhol). */
+  hdProps?: PropKind[]
   /** Objetos fotoescaneados (Poly Haven, CC0) que só o site serve, de /world/hd (D-85, adendo 3). Sem eles a cena fica igual. */
   decor?: Decor[]
   spawn: { x: number; z: number }
@@ -275,12 +277,15 @@ export const ES_WORLD: World = {
   code: 'es', title: 'Plaza Mayor', full: true,
   W: 56, D: 46,
   sky: '#b7d3e6', fog: '#e2d9c8', ground: '#8a8a5a', plaza: '#b8a88e',
+  // Sem fachada espanhola CC0/CC-BY viável, o HD de prédios fica de fora (issue #115, revisão):
+  // só árvores e postes trocam; o chafariz continua procedural (hdProps exclui 'fountain').
+  hdProps: ['lamp', 'tree', 'pine'],
   buildings: [
     // Lado norte: fila de piedra con soportales (cena leve: plain com telhado de terracota)
-    { id: 'archivo', hd: { id: 'bordeaux-flat-1', scale: 0.55 }, style: 'plain', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#e6d5b0', roof: '#8e3b2a', sign: { text: 'Archivo', sub: 'Fichas', bg: '#2f3a46', fg: '#f3ead7' } },
-    { id: 'biblioteca', hd: { id: 'bordeaux-flat-1', scale: 0.55 }, style: 'plain', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#ecd8a8', roof: '#7a3324', sign: { text: 'Biblioteca', sub: 'Leer', bg: '#5b2333', fg: '#fbefe0' } },
-    { id: 'farmacia', hd: { id: 'bordeaux-flat-1', scale: 0.55 }, style: 'plain', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Farmacia', bg: '#00703c', fg: '#ffffff' } },
-    { id: 'panaderia', hd: { id: 'bordeaux-flat-1', scale: 0.55 }, style: 'plain', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#e9cfa0', roof: '#8a3a26', sign: { text: 'Panadería', sub: 'desde 1898', bg: '#6b4423', fg: '#fff3d6' } },
+    { id: 'archivo', style: 'plain', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#e6d5b0', roof: '#8e3b2a', sign: { text: 'Archivo', sub: 'Fichas', bg: '#2f3a46', fg: '#f3ead7' } },
+    { id: 'biblioteca', style: 'plain', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#ecd8a8', roof: '#7a3324', sign: { text: 'Biblioteca', sub: 'Leer', bg: '#5b2333', fg: '#fbefe0' } },
+    { id: 'farmacia', style: 'plain', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Farmacia', bg: '#00703c', fg: '#ffffff' } },
+    { id: 'panaderia', style: 'plain', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#e9cfa0', roof: '#8a3a26', sign: { text: 'Panadería', sub: 'desde 1898', bg: '#6b4423', fg: '#fff3d6' } },
     { id: 'radio', style: 'funk', x: 17, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'radio', plaster: '#d9d5c5', sign: { text: 'Radio', sub: 'Radio Plaza', bg: '#1f4e79', fg: '#ffffff' } },
     // Lado sur
     { id: 'hospital', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', sign: { text: 'Hospital · Urgencias', bg: '#c8102e', fg: '#ffffff' } },
@@ -308,13 +313,6 @@ export const ES_WORLD: World = {
     { mission: 'mercado', name: 'Sra. García · Puesto del mercado', x: 11, z: 5.6, look: DRESS('#b45309', '#c99366', '#1f1410'), line: '¡Fruta fresca, verdura fresca! ¿Qué va a ser? Hoy hay fresas de la vega.' },
   ],
   decor: [
-    // casas de fundo fechando a praça (fachadas de pedra com arcadas e sacadas, CC-BY Lost_Gecko); fora do mapa, sem colisão
-    { id: 'bordeaux-flat-1', x: -32.5, z: -14, rot: Math.PI / 2, house: { w: 8 } }, { id: 'bordeaux-flat-2', x: -32.5, z: -5.5, rot: Math.PI / 2, house: { w: 8 } },
-    { id: 'bordeaux-flat-1', x: -32.5, z: 3, rot: Math.PI / 2, house: { w: 8.2 } }, { id: 'bordeaux-flat-2', x: -32.5, z: 11.5, rot: Math.PI / 2, house: { w: 7.5 } },
-    { id: 'bordeaux-flat-1', x: 32.5, z: -14, rot: -Math.PI / 2, house: { w: 8.2 } }, { id: 'bordeaux-flat-2', x: 32.5, z: -2, rot: -Math.PI / 2, house: { w: 14.4 } },
-    { id: 'bordeaux-flat-1', x: 32.5, z: 9, rot: -Math.PI / 2, house: { w: 7 } },
-    { id: 'bordeaux-flat-2', x: -27, z: -27.5, house: { w: 8.4 } }, { id: 'bordeaux-flat-1', x: 25.5, z: -11.6, house: { w: 4.2, box: [23.4, -18.5, 27.6, -11.6] } },
-    { id: 'bordeaux-flat-1', x: 19.5, z: 16.5, rot: Math.PI, house: { w: 7, box: [16, 16.5, 23, 22.9] } }, { id: 'bordeaux-flat-2', x: 25.4, z: 16.5, rot: Math.PI, house: { w: 4.2, box: [23.3, 16.5, 27.5, 22.9] } },
     // café da Panadería
     { id: 'outdoor_table_chair_set_01', x: 5.4, z: -9.6, rot: 0.4, r: 0.6 }, { id: 'outdoor_table_chair_set_01', x: 9.8, z: -9.7, rot: -0.3, r: 0.6 },
     { id: 'planter_box_01', x: 4.3, z: -11.2, r: 0.4 }, { id: 'planter_box_01', x: 10.6, z: -11.2, r: 0.4 },

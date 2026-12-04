@@ -186,6 +186,17 @@ describe('mundo espanhol', () => {
     expect(n).toMatchObject({ kind: 'station', id: 'arquivo' })
     expect(nearest(ES_WORLD, [], st, 0, 23 - 1.5)).toBe(null)
   })
+
+  it('sem HD de prédios nem de fundo; só árvores e postes trocam no site', () => {
+    // Revisão da #115: as casas de Bordéus são mansardas parisienses estreitas com vãos e o
+    // obelisco do pacote não é espanhol, então o ES_WORLD fica com a cena leve e o chafariz procedural.
+    for (const b of ES_WORLD.buildings) expect(b.hd, b.id).toBeUndefined()
+    for (const d of ES_WORLD.decor || []) expect(d.house, d.id).toBeUndefined()
+    expect(ES_WORLD.hdProps).toEqual(['lamp', 'tree', 'pine'])
+    expect(ES_WORLD.hdProps).not.toContain('fountain')
+    // o alemão não restringe nada: todas as trocas de HD_FOR valem
+    expect(DE_WORLD.hdProps).toBeUndefined()
+  })
 })
 
 describe('pacote HD (site)', () => {

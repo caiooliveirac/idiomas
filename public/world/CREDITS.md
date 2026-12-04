@@ -37,5 +37,3 @@ Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licen
 - "Obelisk Fountain [Nivelles, Belgium]" por Lost_Gecko, https://sketchfab.com/3d-models/865c11f09ecf4607829227a16304409b (CC BY 4.0)
 
 - "Utrecht Stadhuis/City Hall" por Dybo, https://sketchfab.com/3d-models/4853a41f3ef4437d812bd80571fc4d67 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, processado com o pipeline metal-rough e gltfpack, redimensionado e sinalizado como Klinikum na Altstadt.
-- "Bordeaux Flat 1 corner [France]" por Lost_Gecko, https://sketchfab.com/3d-models/cde0ef76b4ab482bad79d29fe5fb7a88 (CC BY 4.0)
-- "Bordeaux Flat 2 corner [France]" por Lost_Gecko, https://sketchfab.com/3d-models/d390f8d7c3064060b03a753ec02c1da1 (CC BY 4.0)
