@@ -720,14 +720,25 @@
       "depoisAtivosLeve": 1414210,
       "depoisAtivosAlto": 1718816,
       "semPacote": 809932,
-      "revisaoPacote": "b411a786b4c737ab7dccbe86ecf80707cec2db9d4739160c20e2ffe04170e34a"
+      "revisaoPacote": "b411a786b4c737ab7dccbe86ecf80707cec2db9d4739160c20e2ffe04170e34a",
+      "indexDepois": 2356147
     },
     "artifact": {
       "htmlAntes": 7761175,
       "kitReferenciadoAntes": 988960,
       "kitReferenciadoDepois": 809932,
       "binariosRegionaisAdicionados": 0,
-      "tetoHtml": 16000000
+      "tetoHtml": 16000000,
+      "htmlDepois": 7928659,
+      "acrescimoHtml": 167484,
+      "transcodersEmbutidos": false
     }
+  },
+  "check": {
+    "comando": "npm run check && npm run build",
+    "versaoDoBuild": "8af2355",
+    "arquivosDeTeste": 81,
+    "testesAprovados": 1007,
+    "testesIgnorados": 3
   }
 }
