@@ -101,4 +101,13 @@ describe('voz ElevenLabs no servidor (D-90)', () => {
     const ok = await synth(c, { voice: DE, lang: 'de', text: 'Hallo' }, counting().f as any)
     expect(ok.hit).toBe(false)
   })
+
+  it('frases diferentes ao mesmo tempo não passam juntas do teto', async () => {
+    const c = ttsConfig({ ELEVENLABS_API_KEY: KEY, IDIOMAS_MEDIA_DIR: dir, ELEVENLABS_DAILY_CHARS: '10' }, root)
+    const { calls, f } = counting()
+    const r = await Promise.allSettled([synth(c, { voice: DE, lang: 'de', text: 'Zehn Zeich' }, f as any), synth(c, { voice: DE, lang: 'de', text: 'Andere zeh' }, f as any)])
+    expect(r.map(x => x.status).sort()).toEqual(['fulfilled', 'rejected'])
+    expect(calls.length).toBe(1)
+    expect(readLedger(c.dir).chars).toBe(10)
+  })
 })

@@ -61,12 +61,14 @@ function play(src: string, rate: number, me: number): Promise<void> {
  */
 export async function speakEleven(lines: Line[], lang: string, rate = 1, onLine?: (id: string, i: number) => void): Promise<boolean> {
   if (!lines.length || lines.some(l => l.text.length > 400)) return false
+  // A geração deste pedido é marcada antes de qualquer await: parar (ou um pedido mais novo) no meio cancela este.
+  stopEleven(); const me = run
   if (!(await elevenOn())) return false
   const ch = await loadVoice(lang).catch(() => null)
+  if (me !== run) return true
   const narr = ch?.narr || candidates(lang)[0]?.id
   if (!narr) return false
   const voices = pickVoices(lang, lines, narr, ch?.second)
-  stopEleven(); const me = run
   for (let i = 0; i < lines.length; i++) {
     if (me !== run) return true
     onLine?.(lines[i].id || String(i), i)

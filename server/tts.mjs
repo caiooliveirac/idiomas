@@ -104,6 +104,7 @@ export function elevenRequest(cfg, { voice, lang, text }) {
 }
 
 const inflight = new Map()
+let reserved = 0 // caracteres de gerações em andamento, ainda fora do ledger
 
 /** Devolve o caminho do mp3, gerando se preciso. Lança {status, msg}. */
 export async function synth(cfg, q, fetchImpl = fetch, now = new Date()) {
@@ -112,9 +113,12 @@ export async function synth(cfg, q, fetchImpl = fetch, now = new Date()) {
   if (existsSync(path) && statSync(path).size > 0) return { path, hit: true }
   if (inflight.has(hash)) return inflight.get(hash)
   const p = (async () => {
+    // Reserva os caracteres antes do primeiro await: frases diferentes ao mesmo tempo não passam juntas do teto.
     const l = readLedger(cfg.dir, now)
-    if (!canSpend(l, q.text.length, cfg)) throw { status: 429, msg: 'teto de caracteres da ElevenLabs atingido' }
+    if (!canSpend({ ...l, chars: l.chars + reserved, mchars: l.mchars + reserved }, q.text.length, cfg)) throw { status: 429, msg: 'teto de caracteres da ElevenLabs atingido' }
     if (!allowMiss(now.getTime())) throw { status: 429, msg: 'muitas frases novas por minuto' }
+    reserved += q.text.length
+    try {
     const { url, init } = elevenRequest(cfg, q)
     let r
     try { r = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(30_000) }) }
@@ -134,6 +138,7 @@ export async function synth(cfg, q, fetchImpl = fetch, now = new Date()) {
     l2.chars += q.text.length; l2.mchars += q.text.length; l2.misses += 1
     writeLedger(cfg.dir, l2)
     return { path, hit: false }
+    } finally { reserved -= q.text.length }
   })()
   inflight.set(hash, p)
   try { return await p } finally { inflight.delete(hash) }
