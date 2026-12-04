@@ -98,12 +98,12 @@
   ]
  },
  {
-  "id": "funkhaus",
+  "id": "funkhaus-recortado",
   "uid": "b9cabda9166f40f0820667126b9d55a7",
   "title": "Music School",
   "author": "vladikzhel",
   "license": "by",
-  "omitNodePrefix": "image_"
+  "cropMusicSchool": true
  },
  {
   "id": "gruenderzentrum",
