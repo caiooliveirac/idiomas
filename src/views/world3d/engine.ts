@@ -331,6 +331,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       scene.add(x)
       // o obstáculo só existe se o modelo apareceu
       const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
+      // casa de fundo também barra a câmera, com a altura real do modelo encaixado
+      if (d.house) { const hgt = new THREE.Box3().setFromObject(x).max.y; for (const b of c.boxes) tall.push({ ...b, h: hgt }) }
     })
     await Promise.all([...swaps, ...houses, ...extras])
     hdCount = (w.decor || []).length
