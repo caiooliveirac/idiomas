@@ -1,0 +1,23 @@
+{
+ "swiftshader": true,
+ "shots": {
+  "antes-praca": {
+   "people": 4,
+   "clips": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "roll": true,
+    "wave": true,
+    "interact": true
+   },
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "facing": null,
+   "fps": 0.5,
+   "draws": 0,
+   "triangles": 0,
+   "file": "docs/evidencias/issue-114/antes-praca.jpg"
+  }
+ },
+ "chromium": "159.0.8154.6"
+}

@@ -100,13 +100,30 @@ describe('mundo alemão', () => {
 })
 
 describe('pacote HD (site)', () => {
+  const people = hdList.filter(h => 'kind' in h && h.kind === 'person')
+  const houses = hdList.filter(h => !('kind' in h) || h.kind !== 'person')
+
   it('cada casa citada na planta existe na lista do Objaverse, com autor para o crédito CC-BY', () => {
-    const ids = new Set(hdList.map(h => h.id))
+    const ids = new Set(houses.map(h => h.id))
     for (const b of DE_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
     for (const d of DE_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
-    for (const h of hdList) { expect(h.author).toBeTruthy(); expect(h.uid).toMatch(/^[0-9a-f]{32}$/) }
+    for (const h of houses) { expect(h.author).toBeTruthy(); expect(h.uid).toMatch(/^[0-9a-f]{32}$/) }
     const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
-    for (const h of hdList) expect(cr, h.id).toContain(h.title)
+    for (const h of houses) expect(cr, h.id).toContain(h.title)
+  })
+
+  it('as pessoas realistas são CC0, com quatro aparências ou mais, e não usam o uid de uma casa', () => {
+    expect(people.map(p => p.id).sort()).toEqual(['alt', 'dress', 'man', 'shirt', 'suit', 'woman'])
+    const ids = new Set(houses.map(h => h.id))
+    const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
+    for (const p of people) {
+      expect(ids.has(p.id), p.id).toBe(false)
+      expect(p.author).toBeTruthy()
+      expect(p.uid).toMatch(/^mh-[a-z0-9-]+$/)
+      expect(p.license).toBe('CC0-1.0')
+      expect(cr, p.id).toContain(p.title)
+      expect(cr, p.id).toContain(p.uid)
+    }
   })
 })
 

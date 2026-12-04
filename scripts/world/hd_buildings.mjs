@@ -19,6 +19,7 @@ const paths = JSON.parse(gunzipSync(await get(HF + 'object-paths.json.gz')).toSt
 
 const items = []
 for (const b of HD_BUILDINGS) {
+  if (b.kind === 'person') continue
   const dst = join(out, `${b.id}.glb`)
   if (!existsSync(dst)) {
     const raw = join(tmp, `${b.uid}.glb`), mr = join(tmp, `${b.uid}.mr.glb`)

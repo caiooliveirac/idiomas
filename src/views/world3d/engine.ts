@@ -347,7 +347,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // Medição opt-in no Vite dev. Conta todos os passes, inclusive a sobreposição.
   const debug = {
-    scene, me, P, C, THREE, hd: () => hdCount,
+    scene, me, npcs: () => npcs, P, C, THREE, renderer, hd: () => hdCount,
     post: (v?: boolean) => (v === undefined ? post : (post = v)),
     info: renderer.info,
     view: undefined as ((camera: THREE.PerspectiveCamera) => void) | undefined,
