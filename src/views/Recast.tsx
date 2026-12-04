@@ -21,9 +21,9 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
   const code = app.global.current, d = L()
   const set = (t: string) => { setTxt(t); onChange?.(t); gravarRascunho(code, draftKey, t) }
   const words = (txt.match(/\p{L}+/gu) || []).length
-  // W22: texto ainda sem recast (ou recast a caminho) é sessão em andamento; o rascunho já está gravado
+  // W22: texto ainda sem recast (ou recast a caminho) é sessão em andamento; em Ler/Cenas (sem rascunho) segura ao editar ou pedir recast
   // a reescrita de memória não tem rascunho: segura a atualização até comparar ou sair dela
-  useSessionHold('escrita', (!!draftKey && (ask.busy || (!!txt.trim() && !res))) || (!!res && !!re && !re.done && !!re.t.trim()))
+  useSessionHold('escrita', ask.busy || (!!txt.trim() && !res && (!!draftKey || txt !== initial)) || (!!res && !!re && !re.done && !!re.t.trim()))
 
   async function go() {
     if (words < 4) { ask.setMsg('Escreva ou fale pelo menos uma ou duas frases.'); return }
