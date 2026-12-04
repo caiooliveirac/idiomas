@@ -89,7 +89,12 @@
   "title": "Victorian Factory",
   "author": "paolo.mercoglia",
   "drop": [
-   "ciminiera"
+   "ciminiera",
+   "rocker:",
+   "Boiler",
+   "ruotaInterna",
+   "RuotaEsterna",
+   "lambert1"
   ]
  }
 ]

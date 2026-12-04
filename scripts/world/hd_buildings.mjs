@@ -17,7 +17,8 @@ mkdirSync(out, { recursive: true }); mkdirSync(tmp, { recursive: true })
 const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); return Buffer.from(await r.arrayBuffer()) }
 const paths = JSON.parse(gunzipSync(await get(HF + 'object-paths.json.gz')).toString())
 
-// drop: malhas cujo nome contém um dos trechos saem do modelo (ex.: a chaminé de fábrica da Turnhalle). Mexe só no JSON do .glb;
+// drop: malhas cujo nome contém um dos trechos saem do modelo (ex.: a chaminé e o maquinário da fábrica que virou Turnhalle).
+// A casa é estática, então as animações também saem e o gltfpack pode fundir as malhas. Mexe só no JSON do .glb;
 // o gltfpack depois descarta a geometria órfã.
 const dropMeshes = (glb, drop) => {
   const len = glb.readUInt32LE(12), json = JSON.parse(glb.subarray(20, 20 + len).toString('utf8'))
@@ -27,6 +28,7 @@ const dropMeshes = (glb, drop) => {
     if (node.mesh !== undefined && drop.some(d => name.includes(d) || (node.name || '').includes(d))) { delete node.mesh; n++ }
   }
   if (!n) throw new Error(`drop ${drop} não achou malha`)
+  delete json.animations
   let txt = Buffer.from(JSON.stringify(json), 'utf8')
   txt = Buffer.concat([txt, Buffer.alloc((4 - (txt.length % 4)) % 4, 0x20)])
   const rest = glb.subarray(20 + len), head = Buffer.alloc(20)
