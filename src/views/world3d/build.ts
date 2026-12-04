@@ -209,9 +209,13 @@ function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number
   }
 }
 
+export function floorHeight(b: Building) {
+  return b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
+}
+
 export function building(b: Building, accent: string, seed: number, model?: THREE.Object3D) {
   const g = new THREE.Group()
-  const fh = b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
+  const fh = floorHeight(b)
   if (model) {
     shadowAll(model)
     g.add(model)

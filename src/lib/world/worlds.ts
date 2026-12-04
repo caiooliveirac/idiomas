@@ -17,8 +17,8 @@ export interface Sign { text: string; bg: string; fg: string; sub?: string }
 export interface Building {
   id: string
   style: BuildingStyle
-  /** Casa fotográfica do pacote HD (só no site) que substitui o volume desenhado; a placa continua. */
-  hd?: { id: string; scale?: number }
+  /** Modelo do pacote HD do site que substitui o volume desenhado e mantém a placa. */
+  hd?: { id: string; scale?: number; fitLot?: boolean; rotation?: number }
   /** Centro da base. */
   x: number; z: number
   w: number; d: number
@@ -53,6 +53,8 @@ export interface World {
   buildings: Building[]
   props: Prop[]
   missionNpcs: MissionNpc[]
+  /** Kinds de prop que o site pode trocar pelo modelo HD de HD_FOR; sem o campo, vale tudo. O ES_WORLD exclui o chafariz (o obelisco do pacote não é espanhol). */
+  hdProps?: PropKind[]
   /** Objetos fotoescaneados (Poly Haven, CC0) que só o site serve, de /world/hd (D-85, adendo 3). Sem eles a cena fica igual. */
   decor?: Decor[]
   spawn: { x: number; z: number }
@@ -163,11 +165,11 @@ export const DE_WORLD: World = {
     { id: 'biblioteca', hd: { id: 'troyes-shop-1' }, style: 'fachwerk', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#f2dcc0', roof: '#7a3324', sign: { text: 'Stadtbibliothek', sub: 'Lesen', bg: '#5b2333', fg: '#fbefe0' } },
     { id: 'apotheke', hd: { id: 'troyes-shop-4' }, style: 'fachwerk', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Apotheke', bg: '#c8102e', fg: '#ffffff' } },
     { id: 'baeckerei', hd: { id: 'troyes-shop-5' }, style: 'fachwerk', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#f6e7b9', roof: '#8a3a26', sign: { text: 'Bäckerei Schmidt', sub: 'seit 1898', bg: '#6b4423', fg: '#fff3d6' } },
-    { id: 'radio', style: 'funk', x: 17, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'radio', plaster: '#dfe3e6', sign: { text: 'Funkhaus', sub: 'Radio Altstadt', bg: '#1f4e79', fg: '#ffffff' } },
+    { id: 'radio', hd: { id: 'funkhaus-recortado', fitLot: true, rotation: 2 * Math.PI / 3 }, style: 'funk', x: 17, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'radio', plaster: '#dfe3e6', sign: { text: 'Funkhaus', sub: 'Radio Altstadt', bg: '#1f4e79', fg: '#ffffff' } },
     // Südseite
     { id: 'klinikum', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', hd: { id: 'klinikum', scale: 0.89 }, sign: { text: 'Klinikum · Notaufnahme', bg: '#c8102e', fg: '#ffffff' } },
-    { id: 'gruender', style: 'glass', x: -2, z: 15.5, w: 8, d: 7, floors: 4, face: 2, mission: 'pitch', sign: { text: 'Gründerzentrum', sub: 'Start-ups', bg: '#111827', fg: '#a7f3d0' } },
-    { id: 'ginasio', style: 'brick', x: 9.5, z: 15.5, w: 10, d: 7, floors: 2, face: 2, station: 'ginasio', sign: { text: 'Turnhalle', sub: 'Training', bg: '#7c2d12', fg: '#ffedd5' } },
+    { id: 'gruender', hd: { id: 'gruenderzentrum', fitLot: true }, style: 'glass', x: -2, z: 15.5, w: 8, d: 7, floors: 4, face: 2, mission: 'pitch', sign: { text: 'Gründerzentrum', sub: 'Start-ups', bg: '#111827', fg: '#a7f3d0' } },
+    { id: 'ginasio', style: 'brick', x: 9.5, z: 15.5, w: 10, d: 7, floors: 2, face: 2, station: 'ginasio', hd: { id: 'turnhalle' }, sign: { text: 'Turnhalle', sub: 'Training', bg: '#7c2d12', fg: '#ffedd5' } },
   ],
   props: [
     { kind: 'fountain', x: 0, z: 0, scale: 4.2 },
@@ -223,6 +225,120 @@ export const DE_WORLD: World = {
   say: sayDe,
 }
 
+// ---------------------------------------------------------------- Plaza Mayor espanhola (primeira cidade fora do alemão, issue #115)
+
+const TRACK_ES: Record<Track, string> = { vocab: 'Vocabulario', ouvir: 'Escuchar', ler: 'Leer', falar: 'Hablar', escrever: 'Escribir' }
+
+/** Papel do city.ts (português) → papel do morador espanhol. */
+const ES_ROLE: Record<string, string> = {
+  Arquivista: 'Archivista', 'Bibliotecária': 'Bibliotecaria', Radialista: 'Locutor', Pregoeiro: 'Pregonero', 'Escrivã': 'Escribana',
+  'Mestre de Combos': 'Entrenador', Domadora: 'Domadora', 'Guarda da Arena': 'Vigilante', Viajante: 'Viajero',
+}
+const esRole = (r: string) => ES_ROLE[r] || 'Viajero'
+
+const ES_NAME: Record<string, string> = {
+  Arquivista: 'Sra. Alfonso · Archivo', 'Bibliotecária': 'Sra. Vega · Biblioteca', Radialista: 'Marcos · Radio Plaza', Pregoeiro: 'El Pregonero',
+  'Escrivã': 'Sra. Marín · Secretaría', 'Mestre de Combos': 'Entrenador Sanz', Domadora: 'La Domadora', 'Guarda da Arena': 'Vigilante de la plaza', Viajante: 'Viajero',
+}
+
+function sayEs(n: Npc, c: SayCtx): string {
+  if (n.done) {
+    return ({
+      Archivista: 'Todo archivado. Hace tiempo que el Archivo no estaba tan ordenado.',
+      Bibliotecaria: 'Ya terminaste el texto. Mañana te dejo el siguiente.',
+      Locutor: '¡Gracias por escuchar! El próximo programa mañana por la mañana.',
+      Pregonero: '¡Bien hablado! Toda la plaza ha escuchado.',
+      Escribana: 'Tu texto está en mis manos. Las correcciones las tienes en el Archivo.',
+      Vigilante: `${c.beast || 'La bestia'} ha caído. El lunes llega la siguiente.`,
+    } as Record<string, string>)[esRole(n.role)] || 'Hecho. Buen trabajo.'
+  }
+  switch (esRole(n.role)) {
+    case 'Archivista': return n.id === 'q-resgate'
+      ? 'Algunas fichas se te escaparon el otro día. ¿Las recuperamos mientras casi las recuerdas?'
+      : '¡Buenos días! En el Archivo se acumulan las fichas. ¿Las revisamos juntos antes de que se llenen de polvo?'
+    case 'Bibliotecaria': return c.text
+      ? `Bienvenido a la Biblioteca Municipal. Te he apartado «${c.text}». Va justo a tu nivel.`
+      : 'Bienvenido a la Biblioteca Municipal. Para hoy te he apartado un texto justo a tu nivel.'
+    case 'Locutor': return '¡Aquí está Radio Plaza! Escucha el programa y cuéntame después qué has entendido.'
+    case 'Pregonero': return '¡Escuchen, escuchen! En la Plaza Mayor hoy se habla, no solo se escucha. ¡Atrévete!'
+    case 'Escribana': return 'Necesito unas líneas de ti. Escríbelas y te enseño cómo lo diría un nativo.'
+    case 'Entrenador': return 'Tres cosas en una semana y la combinación sale. Empieza por la más fácil.'
+    case 'Domadora': return c.lemma
+      ? `La palabra «${c.lemma}» se te resiste. La domamos: en siete días la repites sin mirar.`
+      : 'Una palabra se te resiste. La domamos juntos.'
+    case 'Vigilante': return c.beast
+      ? `¡Alto! En la arena espera ${c.beast}${c.left != null ? ` con ${Math.round(c.left)} puntos` : ''}. Es débil contra ${c.weak ? TRACK_ES[c.weak] : 'una buena preparación'}.`
+      : '¡Alto! La arena está vacía esta semana.'
+    default: return '¡Hola! Yo también soy nuevo en la ciudad. ¿Sabes dónde está la continuación?'
+  }
+}
+
+export const ES_WORLD: World = {
+  code: 'es', title: 'Plaza Mayor', full: true,
+  W: 56, D: 46,
+  sky: '#b7d3e6', fog: '#e2d9c8', ground: '#8a8a5a', plaza: '#b8a88e',
+  // Sem fachada espanhola CC0/CC-BY viável, o HD de prédios fica de fora (issue #115, revisão):
+  // só árvores e postes trocam; o chafariz continua procedural (hdProps exclui 'fountain').
+  hdProps: ['lamp', 'tree', 'pine'],
+  buildings: [
+    // Lado norte: fila de piedra con soportales (cena leve: plain com telhado de terracota)
+    { id: 'archivo', style: 'plain', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#e6d5b0', roof: '#8e3b2a', sign: { text: 'Archivo', sub: 'Fichas', bg: '#2f3a46', fg: '#f3ead7' } },
+    { id: 'biblioteca', style: 'plain', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#ecd8a8', roof: '#7a3324', sign: { text: 'Biblioteca', sub: 'Leer', bg: '#5b2333', fg: '#fbefe0' } },
+    { id: 'farmacia', style: 'plain', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Farmacia', bg: '#00703c', fg: '#ffffff' } },
+    { id: 'panaderia', style: 'plain', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#e9cfa0', roof: '#8a3a26', sign: { text: 'Panadería', sub: 'desde 1898', bg: '#6b4423', fg: '#fff3d6' } },
+    { id: 'radio', style: 'funk', x: 17, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'radio', plaster: '#d9d5c5', sign: { text: 'Radio', sub: 'Radio Plaza', bg: '#1f4e79', fg: '#ffffff' } },
+    // Lado sur
+    { id: 'hospital', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', sign: { text: 'Hospital · Urgencias', bg: '#c8102e', fg: '#ffffff' } },
+    { id: 'centro', style: 'glass', x: -2, z: 15.5, w: 8, d: 7, floors: 4, face: 2, mission: 'pitch', sign: { text: 'Centro de Innovación', sub: 'Start-ups', bg: '#111827', fg: '#a7f3d0' } },
+    { id: 'gimnasio', style: 'brick', x: 9.5, z: 15.5, w: 10, d: 7, floors: 2, face: 2, station: 'ginasio', sign: { text: 'Gimnasio', sub: 'Entrena', bg: '#7c2d12', fg: '#ffedd5' } },
+  ],
+  props: [
+    { kind: 'fountain', x: 0, z: 0, scale: 4.2 },
+    { kind: 'litfass', x: 6.5, z: -4.5, text: ['Hoy: concierto en la plaza', 'Piso en alquiler · 2 habitaciones', 'Primeros auxilios – curso el sábado'] },
+    { kind: 'stage', x: -9, z: 2, station: 'praca', text: ['Escenario'] },
+    { kind: 'stall', x: 9, z: 3.5, rot: -0.3, mission: 'mercado', text: ['Mercado'] },
+    { kind: 'arena', x: 21, z: 13, station: 'arena', text: ['Arena'] },
+    { kind: 'ubahn', x: -24, z: -2, text: ['M', 'Plaza Mayor'] },
+    { kind: 'ambulance', x: -20, z: 9.5, rot: Math.PI / 2 },
+    { kind: 'car', x: 25, z: -6, rot: 0 },
+    LINDEN(-24, -8), LINDEN(-14, -8), LINDEN(12, -8), LINDEN(24, -8, 1.4), LINDEN(-25, 8), LINDEN(-6, 10.5, 1.1), LINDEN(15, 9.5),
+    { kind: 'pine', x: 26, z: 3, scale: 1.3 }, { kind: 'pine', x: -26, z: 14, scale: 1.4 }, { kind: 'pine', x: 26, z: -18, scale: 1.2 },
+    { kind: 'bench', x: -4, z: 5.5, rot: 0 }, { kind: 'bench', x: 4, z: -5.5, rot: Math.PI }, { kind: 'bench', x: 16, z: -7.5, rot: 0 },
+    { kind: 'lamp', x: -6, z: -7 }, { kind: 'lamp', x: 6, z: 7 }, { kind: 'lamp', x: -15, z: 6 }, { kind: 'lamp', x: 15, z: 4 }, { kind: 'lamp', x: -22, z: -10 },
+    { kind: 'bush', x: -12, z: 9, scale: 2 }, { kind: 'bush', x: 3, z: 10, scale: 2 }, { kind: 'flower', x: -11, z: 9.5, scale: 2.5 }, { kind: 'flower', x: 2, z: 10.5, scale: 2.5 },
+  ],
+  missionNpcs: [
+    { mission: 'consulta', name: 'Dr. Ruiz · Urgencias', x: -14, z: 10.4, look: DOCTOR, line: 'Urgencias, soy el Dr. Ruiz. Hoy vamos cortos de personal. ¿Puedes atender al paciente de la cabina tres? Después necesito un parte breve.' },
+    { mission: 'pitch', name: 'Lucía · Centro de Innovación', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Mañana es el día de demostración y nos falta un pitch. ¿Tienes dos minutos para venderme tu idea?' },
+    { mission: 'mercado', name: 'Sra. García · Puesto del mercado', x: 11, z: 5.6, look: DRESS('#b45309', '#c99366', '#1f1410'), line: '¡Fruta fresca, verdura fresca! ¿Qué va a ser? Hoy hay fresas de la vega.' },
+  ],
+  decor: [
+    // café da Panadería
+    { id: 'outdoor_table_chair_set_01', x: 5.4, z: -9.6, rot: 0.4, r: 0.6 }, { id: 'outdoor_table_chair_set_01', x: 9.8, z: -9.7, rot: -0.3, r: 0.6 },
+    { id: 'planter_box_01', x: 4.3, z: -11.2, r: 0.4 }, { id: 'planter_box_01', x: 10.6, z: -11.2, r: 0.4 },
+    { id: 'potted_plant_01', x: 3.4, z: -11.1, r: 0.3 },
+    // Farmacia
+    { id: 'planter_pot_clay', x: -1.9, z: -11.2, scale: 2.2 }, { id: 'planter_pot_clay', x: 1.9, z: -11.2, scale: 2.2 },
+    // Archivo: barril e caixotes
+    { id: 'wine_barrel_01', x: -22.6, z: -10.9, r: 0.45 }, { id: 'wooden_crate_01', x: -21.6, z: -10.8, rot: 0.3, r: 0.45 }, { id: 'wooden_crate_01', x: -21.6, z: -10.8, y: 0.34, rot: -0.2 },
+    // Mercado
+    { id: 'wooden_crate_01', x: 7.1, z: 4.9, rot: -0.3, r: 0.45 }, { id: 'wicker_basket_01', x: 7.1, z: 4.9, y: 0.34, rot: 0.4 },
+    { id: 'wooden_crate_01', x: 11.2, z: 2.6, rot: -0.5, r: 0.45 }, { id: 'wine_barrel_01', x: 12.2, z: 3.4, r: 0.45 },
+    // praça: lixeiras, hidrante, tampas de bueiro
+    { id: 'metal_trash_can', x: -6.2, z: 5.4, scale: 0.9, r: 0.9 }, { id: 'metal_trash_can', x: 6.6, z: -5.5, rot: Math.PI, scale: 0.9, r: 0.9 },
+    { id: 'fire_hydrant', x: -9.2, z: 11.2, pick: 'left', r: 0.3 },
+    { id: 'water_manhole_cover', x: 2.5, z: -3 }, { id: 'water_manhole_cover', x: -12, z: 3.2 }, { id: 'water_manhole_cover', x: 14, z: -2 },
+    // Hospital e Centro
+    { id: 'potted_plant_01', x: -19.4, z: 11.2, r: 0.3 }, { id: 'potted_plant_01', x: -12.6, z: 11.2, r: 0.3 },
+    { id: 'modular_street_seating', x: -3.6, z: 11.4, r: 0 },
+    { id: 'planter_box_01', x: 6, z: 11.6, r: 0.4 }, { id: 'planter_box_01', x: 13, z: 11.6, r: 0.4 },
+  ],
+  spawn: { x: 0, z: 7.5 },
+  roleName: ES_NAME,
+  roleLook: DE_LOOK,
+  say: sayEs,
+}
+
 // ---------------------------------------------------------------- cidade genérica (os outros 24, até ganharem cenário)
 
 const GENERIC_LOOK: Record<string, Look> = DE_LOOK
@@ -249,7 +365,9 @@ const PICTO: Record<string, string> = {
 }
 
 export function worldFor(code: string, hi: string, accent: string): World {
-  return code === 'de' ? DE_WORLD : genericWorld(code, hi, accent)
+  if (code === 'de') return DE_WORLD
+  if (code === 'es') return ES_WORLD
+  return genericWorld(code, hi, accent)
 }
 
 // ---------------------------------------------------------------- portas, colisão e onde cada NPC fica
