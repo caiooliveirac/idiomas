@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "lang": "fr",
+ "model": "eleven_v4",
+ "made": "2026-12-04",
+ "source": "D-90: falas dirigidas dos moradores. `say` vai para a ElevenLabs com as tags do v4; `de` é o texto que a tela mostra (o campo se chama de em todas as línguas).",
+ "clips": [
+  {
+   "id": "piloto-laurent-a0",
+   "key": "piloto-mapa/laurent/A0",
+   "npc": "mme-laurent",
+   "sit": "piloto",
+   "say": "[warmly] [slowly] Bonjour ! Vous désirez ?",
+   "de": "Bonjour ! Vous désirez ?",
+   "pt": "Bom dia! O que deseja?",
+   "file": "piloto-laurent-a0.mp3"
+  },
+  {
+   "id": "piloto-laurent-b1",
+   "key": "piloto-mapa/laurent/B1",
+   "npc": "mme-laurent",
+   "sit": "piloto",
+   "say": "[cheerful] [busy] Bonjour ! Qu’est-ce que je vous sers ?",
+   "de": "Bonjour ! Qu’est-ce que je vous sers ?",
+   "pt": "Bom dia! O que vai ser?",
+   "file": "piloto-laurent-b1.mp3"
+  },
+  {
+   "id": "piloto-theo-a0",
+   "key": "piloto-mapa/theo/A0",
+   "npc": "theo-laurent",
+   "sit": "piloto",
+   "say": "[friendly] [slowly] Maman est au marché. [excited] Voilà la carte !",
+   "de": "Maman est au marché. Voilà la carte !",
+   "pt": "A mamãe está na feira. Aqui está o mapa!",
+   "file": "piloto-theo-a0.mp3"
+  },
+  {
+   "id": "piloto-theo-b1",
+   "key": "piloto-mapa/theo/B1",
+   "npc": "theo-laurent",
+   "sit": "piloto",
+   "say": "[casual] [quickly] Ma mère est au marché jusqu’à midi, mais elle m’a laissé le morceau de carte pour vous. [cheerful] Le voilà !",
+   "de": "Ma mère est au marché jusqu’à midi, mais elle m’a laissé le morceau de carte pour vous. Le voilà !",
+   "pt": "Minha mãe está na feira até o meio-dia, mas deixou comigo o pedaço do mapa para você. Aqui está!",
+   "file": "piloto-theo-b1.mp3"
+  }
+ ]
+}
