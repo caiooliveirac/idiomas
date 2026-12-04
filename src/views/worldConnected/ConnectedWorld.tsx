@@ -24,6 +24,7 @@ export interface ConnectedWorldProps extends World3DProps {
 
 export default function ConnectedWorld(p: ConnectedWorldProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const missionPanel = useRef<HTMLDivElement>(null)
   const engine = useRef<ConnectedEngine>(null)
   const latest = useRef<EngineState | null>(null)
   const [state, setState] = useState<EngineState | null>(null)
@@ -60,6 +61,12 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     }
     return () => { latest.current = null; engine.current?.dispose(); engine.current = null }
   }, [p.code, p.onFail, start])
+
+  useEffect(() => {
+    if (!mission) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    missionPanel.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+  }, [mission])
 
   function isCurrent(interaction: Interaction) {
     return latest.current?.phase === 'ready' && latest.current.visit === interaction.visit &&
@@ -154,7 +161,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         A região de destino não abriu. <button className="btn sm ghost" onClick={() => engine.current?.retry()}>Tentar travessia novamente</button>
       </div>}
       {mission && (
-        <div className="mt-4">
+        <div className="mt-4 scroll-mt-24" ref={missionPanel}>
           <button className="btn sm ghost mb-2" onClick={() => setMission(null)}>Fechar a missão</button>
           <Missions initial={mission} embedded />
         </div>
