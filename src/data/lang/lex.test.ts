@@ -33,21 +33,24 @@ describe('camada léxica (I-21, D-72)', () => {
     forgetLex()
   })
 
-  it('os 25 arquivos gerados: válidos, < 400 KB, glosas no idioma certo e lemas que existem no pacote', () => {
-    const codes = LANGS.map(l => l.code)
-    for (const code of codes) {
-      const raw = RAW[`./lex/${code}.json`]
-      expect(raw, `falta lex/${code}.json`).toBeTruthy()
-      expect(new TextEncoder().encode(raw).length).toBeLessThan(400_000)
-      const j = JSON.parse(raw)
-      expect(validLex(j) && j.lang === code).toBe(true)
-      const lemmas = new Set(JSON.parse(PACKS[`./packs/${code}.json`]).lemmas as string[])
-      for (const [l, ss] of Object.entries(j.sn || {}) as [string, any[]][]) {
-        expect(lemmas.has(l), `${code}: ${l} não é lema do pacote`).toBe(true)
-        expect(ss.length).toBeLessThanOrEqual(3)
-        for (const s of ss) expect(['pt', 'en']).toContain(s[2])
+  it.each(LANGS.map(l => l.code))('valida o arquivo léxico gerado (%s)', code => {
+    const raw = RAW[`./lex/${code}.json`]
+    expect(raw, `falta lex/${code}.json`).toBeTruthy()
+    expect(new TextEncoder().encode(raw).length).toBeLessThan(400_000)
+    const lex: unknown = JSON.parse(raw)
+    if (!validLex(lex) || lex.lang !== code) throw new Error(`formato ou idioma inválido em lex/${code}.json`)
+    const lemmas = new Set(JSON.parse(PACKS[`./packs/${code}.json`]).lemmas as string[])
+    for (const [lemma, senses] of Object.entries(lex.sn ?? {})) {
+      if (!lemmas.has(lemma)) throw new Error(`lema ausente do pacote: ${lemma}`)
+      if (senses.length > 3) throw new Error(`mais de três sentidos para ${lemma}`)
+      for (const sense of senses) {
+        if (sense[2] !== 'pt' && sense[2] !== 'en') {
+          throw new Error(`idioma de glosa inválido para ${lemma}: ${sense[2]}`)
+        }
       }
-      for (const l of Object.keys(j.co || {})) expect(lemmas.has(l), `${code}: ${l}`).toBe(true)
+    }
+    for (const lemma of Object.keys(lex.co ?? {})) {
+      if (!lemmas.has(lemma)) throw new Error(`lema de colocação ausente do pacote: ${lemma}`)
     }
   })
 })
