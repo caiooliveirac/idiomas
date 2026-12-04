@@ -16,6 +16,7 @@ import type { QuestCheck } from '../lib/game/quests'
 import { missionById } from '../data/missions'
 import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
 import CityMap, { goTo } from './CityMap'
+import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
 import { mapMarks, type Mark } from './world3d/hud/marks'
 import { Icon } from './world3d/hud/icons'
@@ -34,6 +35,9 @@ const PREF = 'idiomas.campanha.vista'
 const PLAY = 'idiomas.campanha.jogo'
 /** Avisa a Campanha para reler o histórico depois de uma atividade feita dentro do mundo. */
 export const REFRESH_EVT = 'idiomas:campanha-refresh'
+
+/** W22: o atalho "Mundo 3D" do manifest abre a Campanha já na vista 3D. */
+export function preferir3d() { try { localStorage.setItem(PREF, '3d') } catch { /* sem storage */ } }
 
 export interface World3DProps {
   code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; ctx: SayCtx; beastAlive: boolean
@@ -106,6 +110,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
   const [enc, setEnc] = useState<null | { kind: 'duel' | 'radio'; place: string }>(null)
+  useSessionHold('mundo', !!room || !!talk || !!enc)
   const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
   const [banner, setBanner] = useState(false)
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches

@@ -14,6 +14,7 @@ import { applyAgenda } from '../lib/schedule/live'
 import EventLogPanel from './EventLog'
 import ExportData from './ExportData'
 import SyncPanel from './SyncPanel'
+import ReminderPanel from './ReminderPanel'
 import VoicePicker from './VoicePicker'
 import { Competence } from './Lab'
 
@@ -126,6 +127,7 @@ export default function Progress() {
           {ask.node}
         </Panel>
         <SyncPanel />
+        <ReminderPanel />
         <VoicePicker code={code} />
         <ExportData />
         <Panel title="Ritmo e prova">

@@ -618,3 +618,27 @@ Fonte: `caiooliveirac/mentor-residencia` em fb5c43e (`src/components/HospitalHub
 | I-169 | Moradores com rotina pela hora do dia | W21 | aberto |
 | I-170 | Placas e cartazes com lemas i+1 do aluno | W21 | aberto |
 | I-171 | Teste de desempenho num Android médio | W21 | aberto: meta 30 fps no modo leve |
+
+## W22 · PWA do site (2026-12-04, issue #126)
+
+Fonte: pedido do Caio na #126 e leitura do código atual (`static.mjs`, `events.ts`, `sync.ts`, `store.ts`, `index.html`, `manifest.webmanifest`). Decisão D-88. Spec: `docs/specs/W22-pwa.md`.
+
+| ID | Ideia | Destino | O que a checagem achou |
+|---|---|---|---|
+| I-175 | SW à mão, versão = commit + hash do shell, meta `idiomas-build` conferido no `install` | W22 parte A | feito (#132, revisado #151): shell único pré-cacheado com conferência do meta |
+| I-176 | Um cache por tipo com teto em MB e LRU por bytes (fontes 30, lang 60, áudio 60, mundo 150) | W22 parte A | feito (#132, revisado #151): LRU por bytes em IndexedDB validado com 72 MiB forçados no Chromium |
+| I-177 | `206` montado do blob em cache e `Range` no `static.mjs` | W22 parte A | feito (#132, revisado #151): `206`/`416` no servidor e no SW; falta validar no Safari do iPhone |
+| I-178 | Telas de abertura do iPhone (11 × claro/escuro) e atalhos Estudar/Campanha/Mundo | W22 parte B | feito (#136, revisado #151): 22 PNGs `< 1 MB` e 3 atalhos no manifest; falta conferir no iPhone real |
+| I-179 | Lembrete por Web Push com VAPID e agendador lendo `sync_doc` | W22 camada 2 | adiado com gatilho (D-88). É o único caminho até o iPhone fechado |
+| I-180 | Sessão do Cloudflare Access vencida no app instalado: código `login` no sync e escape `/?entrar` | W22 partes A e B | feito (#132, #136): o `SyncPanel` mostra "Sessão do site expirou: toque para entrar" |
+| I-181 | Duas abas do site abertas: cada uma regrava `l-<lang>/days/<dia>` com a própria cópia a cada 15 s (tempo por habilidade), e a última apaga as revisões contadas pela outra. Visto no teste de navegador da W22 parte B; os cards e os eventos não são afetados | a definir (W19 ou W17) | aberto. Ideias: fundir o dia por máximo de cada campo ao gravar, ou ouvir o evento `storage` |
+
+Achados no código que o PWA corrige: `manifest.webmanifest` sai com `immutable` por 1 ano e `octet-stream`; sem `dist/sw.js`, o fallback do `static.mjs` devolveria `index.html` como script; o `<link>` das fontes sem `crossorigin` gera resposta opaca (~7 MB de cota cada no Chrome); o estado do sync é gravado com 800 ms de atraso e pode perder a marca de "sujo" se o iOS matar o app.
+
+| Referência | Uso |
+|---|---|
+| GoogleChrome/workbox (`workbox-range-requests`, `workbox-expiration`), MIT | desenho do 206 e do índice LRU no IndexedDB; sem a dependência |
+| vite-pwa/vite-plugin-pwa (`registerType: 'prompt'`, ReloadPrompt), MIT | fluxo `waiting` → aviso → `SKIP_WAITING` → `controllerchange` |
+| jakearchibald/svgomg, MIT | cache do shell nomeado pela versão, apagado no `activate` |
+| elegantapp/pwa-asset-generator, MIT | tabela de tamanhos do `apple-touch-startup-image` com claro/escuro; não entra como dependência (Puppeteer) |
+| web-push-libs/web-push, MIT | VAPID e `aes128gcm` para a camada 2 |
