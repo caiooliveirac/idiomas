@@ -441,7 +441,8 @@ export async function speakRoute(req, res, url, json, env = process.env, fetchIm
   try { q = parseSpeak(url.searchParams) } catch (e) { return json(res, 400, { error: e.message }) }
   if (!allowSpeak()) return json(res, 429, { error: 'muitas buscas' })
   let signal
-  try { signal = AbortSignal.timeout(8000) } catch { signal = undefined }
+  // 12 s: o Tatoeba, nesta rede, passou de 8 s e a frase sumia como "fora do ar".
+  try { signal = AbortSignal.timeout(12000) } catch { signal = undefined }
   try {
     return json(res, 200, await speakLookup(q, env, fetchImpl, signal))
   } catch (e) {
