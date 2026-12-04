@@ -337,6 +337,13 @@ Detalhe e checklist: `docs/specs/W22-pwa.md`. Desenho e descartes: `docs/missoes
 - `black-translucent` na barra: texto branco sobre fundo claro.
 - Web Push já nesta W: depende do magalu e do sync ligado.
 
+**Parte B (#136), o que foi fechado na implementação.**
+- A guarda de sessão solta com 1,2 s de folga, para a pausa entre dois cards não liberar a troca de versão.
+- Antes de recarregar, as gravações com atraso são enfileiradas (`store.flushDelayed`). O rascunho do Falar e escrever fica no `localStorage` do aparelho a cada tecla, fora do sync.
+- "Estudar agora" usa a fila do dia (vencidos e novos liberados) e troca para o idioma que tem fila quando o aberto não tem.
+- O toque na notificação com o app aberto troca a aba por mensagem do SW, sem navegar.
+- Com o lembrete desligado, a página não grava agenda nem liga timer.
+
 **Gatilho para rever.**
 - Shell passar a ter mais de um arquivo (code splitting): o pré-cache passa a ser uma lista.
 - iPhone apagar os caches mesmo instalado.

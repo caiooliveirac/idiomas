@@ -12,11 +12,15 @@ import { missionById } from '../data/missions'
 import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
 import CityMap, { goTo } from './CityMap'
 import Missions from './Missions'
+import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
 const PREF = 'idiomas.campanha.vista'
+
+/** W22: o atalho "Mundo 3D" do manifest abre a Campanha já na vista 3D. */
+export function preferir3d() { try { localStorage.setItem(PREF, '3d') } catch { /* sem storage */ } }
 
 export interface World3DProps {
   code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; ctx: SayCtx; beastAlive: boolean
@@ -58,6 +62,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [talk, setTalk] = useState<Near | null>(null)
   const [mission, setMission] = useState<string | null>(null)
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
+  useSessionHold('mundo', !!mission || !!talk)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   const lang = byCode(p.code)

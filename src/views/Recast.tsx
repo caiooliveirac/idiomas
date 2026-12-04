@@ -6,19 +6,24 @@ import { wordDiff, today } from '../lib/text'
 import { useAsk, Mic } from '../ui'
 import { TapText, Say } from './WordSheet'
 import { logEvent } from '../lib/events'
+import { useSessionHold } from '../lib/sessionGuard'
+import { gravarRascunho, lerRascunho } from '../lib/rascunho'
 
 interface RecastRes { recast: string; natural?: string; errors?: { orig: string; fix: string; cat: string; hint: string; src?: string }[]; praise?: string; comment?: string; chunks?: { t: string; pt: string }[]; cefr?: string; used?: string[] }
 
 /** Caixa de produção com recast: texto ou fala, correção mínima, versão nativa, erros categorizados que alimentam as lacunas. */
-export default function RecastBox({ ctx, speech, initial = '', onChange, placeholder }: { ctx: string; speech?: boolean; initial?: string; onChange?: (t: string) => void; placeholder?: string }) {
-  const [txt, setTxt] = useState(initial)
+export default function RecastBox({ ctx, speech, initial = '', onChange, placeholder, draftKey }: { ctx: string; speech?: boolean; initial?: string; onChange?: (t: string) => void; placeholder?: string; draftKey?: string }) {
+  const [txt, setTxt] = useState(() => initial || lerRascunho(app.global.current, draftKey))
   const [res, setRes] = useState<RecastRes | null>(null)
   const [made, setMade] = useState(0)
   const [re, setRe] = useState<null | { t: string; done: boolean }>(null)
   const ask = useAsk()
   const code = app.global.current, d = L()
-  const set = (t: string) => { setTxt(t); onChange?.(t) }
+  const set = (t: string) => { setTxt(t); onChange?.(t); gravarRascunho(code, draftKey, t) }
   const words = (txt.match(/\p{L}+/gu) || []).length
+  // W22: texto ainda sem recast (ou recast a caminho) é sessão em andamento; o rascunho já está gravado
+  // a reescrita de memória não tem rascunho: segura a atualização até comparar ou sair dela
+  useSessionHold('escrita', (!!draftKey && (ask.busy || (!!txt.trim() && !res))) || (!!res && !!re && !re.done && !!re.t.trim()))
 
   async function go() {
     if (words < 4) { ask.setMsg('Escreva ou fale pelo menos uma ou duas frases.'); return }
@@ -33,7 +38,7 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
       p.gapEx.unshift({ cat: c, orig: e.orig, fix: e.fix, date: today() })
     })
     p.gapEx = p.gapEx.slice(0, 50); saveProf()
-    day().outputs++; saveDay(); setRes(j);
+    day().outputs++; saveDay(); setRes(j); gravarRascunho(code, draftKey, '');
     logEvent({ kind: 'output_recast', modality: speech ? 'speak' : 'write', result: (j.errors || []).length ? 'partial' : 'ok', n: words, src: 'recast', meta: { errors: (j.errors || []).length, cats: [...new Set((j.errors || []).map(e => (ERROR_CATS.includes(e.cat) ? e.cat : 'Outro')))].join('|'), used: [...new Set((j.used || []).filter(c => ERROR_CATS.includes(c) && c !== 'Outro' && c !== 'Interferência de outra língua'))].join('|') } }, code)
     setMade(0); setRe(null); bump()
   }

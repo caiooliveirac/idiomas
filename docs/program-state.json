@@ -367,11 +367,11 @@
         "W01",
         "W19"
       ],
-      "state": "desenho e D-88 (#127, parte t1 da missão #126); spec com checklist dividido em parte A (SW, servidor, testes), B (UI, iPhone, atalhos, lembrete) e C (revisão offline)",
+      "state": "partes A (#132) e B (#136) feitas na mission/126: SW, cache offline, fila, faixa de atualização com guarda de sessão, telas de abertura e barra de status do iPhone, atalhos do manifest e lembrete de estudo (camada 1); falta a parte C (revisão offline real)",
       "spec": "docs/specs/W22-pwa.md",
       "branch": "mission/126",
       "prs": [],
-      "next": "parte A (t2): src/sw/policy.ts com o teste da tabela de rotas, depois handlers, sw.ts, scripts/sw.mjs, pwa.ts, static.mjs e sync.ts"
+      "next": "parte C (t4): revisão independente com teste offline real no navegador; laudo em docs/reviews/"
     }
   ]
 }

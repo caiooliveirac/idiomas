@@ -214,7 +214,7 @@ try {
   assert.deepEqual(pageErrors, [])
   console.log('Artifact: app carregado sem registro, requisição do SW ou exceção JavaScript.')
 
-  const emergencyUrl = new URL('/?aba=estudar&sw=1#cards', origin)
+  const emergencyUrl = new URL('/?origem=e2e&sw=1#cards', origin)
   await secondTab.goto(emergencyUrl.href)
   await secondTab.waitForFunction(() => !!navigator.serviceWorker.controller)
   emergencyWorker = true

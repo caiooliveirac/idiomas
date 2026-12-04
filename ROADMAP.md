@@ -41,7 +41,7 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W19 | Um progresso e uma voz (Artifact + site) | [W19](docs/specs/W19-sync-voz.md) | sync no código (D-75); falta ligar no magalu e o conector |
 | W20 | Corpus Engine multifonte (FLEURS, Lingua Libre, Tatoeba…) | [W20](docs/specs/W20-corpus-engine.md) | fatia FLEURS + Lingua Libre no código (D-78); falta a corrida no magalu |
 | W21 | Mundo 3D por idioma (Campanha) | [W21](docs/specs/W21-mundo-3d.md) | fatia do alemão no código (D-85); falta publicar o kit no Artifact e o uso real |
-| W22 | PWA do site: offline, atualização segura, iPhone, lembrete | [W22](docs/specs/W22-pwa.md) | desenho e D-88 (#127); parte A (SW, servidor) e parte B (UI, iPhone, lembrete) a implementar |
+| W22 | PWA do site: offline, atualização segura, iPhone, lembrete | [W22](docs/specs/W22-pwa.md) | desenho e D-88 (#127); parte A (SW, servidor, #132) e parte B (faixa de atualização, iPhone, atalhos, lembrete, #136) feitas; falta a parte C (revisão offline real) |
 
 ## Propriedade de arquivos
 
@@ -61,7 +61,7 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W12 | `docs/agent-api.md`, `src/lib/agentInbox.ts` | `state.tsx` |
 | W13 | `docs/experiments/*`, `src/lib/experiments.ts`, `src/lib/cefr/*` | `Progress.tsx` |
 | W21 | `src/lib/world/*`, `src/views/world3d/*`, `World3D.tsx`, `public/world/*` | `CampaignRpg.tsx`, `CityMap.tsx`, `city.ts`, `static.mjs` |
-| W22 | `src/sw/*`, `src/lib/pwa.ts`, `src/lib/sessionGuard.ts`, `src/lib/lembrete.ts`, `src/lib/atalho.ts`, `scripts/sw.mjs`, `scripts/pwa/*`, `public/splash/*`, `public/atalhos/*`, `public/manifest.webmanifest` | `static.mjs`, `sync.ts`, `artifact.mjs`, `index.html`, `main.tsx`, `App.tsx` |
+| W22 | `src/sw/*`, `src/lib/pwa.ts`, `src/lib/sessionGuard.ts`, `src/lib/updateFlow.ts`, `src/lib/lembrete.ts`, `src/lib/lembreteRun.ts`, `src/lib/rascunho.ts`, `src/lib/atalho.ts`, `src/views/UpdateBanner.tsx`, `src/views/ReminderPanel.tsx`, `scripts/sw.mjs`, `scripts/pwa/*`, `public/splash/*`, `public/atalhos/*`, `public/manifest.webmanifest` | `static.mjs`, `sync.ts`, `artifact.mjs`, `index.html`, `main.tsx`, `App.tsx` |
 | W20 | `scripts/corpus/*`, `src/lib/corpus/*`, `server/corpus.mjs`, `CorpusDictation.tsx`, `db/migrations/003_corpus.sql`, `scripts/data/seg.py` | `pack.ts`, `WordSheet.tsx`, `Listen.tsx`, `static.mjs` |
 
 W15–W18 não abriram pasta nova: editaram o dono da tabela e a própria spec.
