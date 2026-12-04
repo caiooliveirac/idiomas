@@ -59,7 +59,7 @@ it('instala só o shell do build, abre offline e limpa apenas versões antigas',
   await expect(worker().install()).rejects.toThrow('versão')
   expect(caches.size).toBe(0)
   online.mockImplementation(async request => {
-    if (request.url === origin + '/') return response('<meta name="idiomas-build" content="v1">', 'text/html')
+    if (request.url === origin + '/') return response("<head><meta content='v1' name=idiomas-build></head>", 'text/html')
     if (request.url.endsWith('.webmanifest')) return response('{"icons":[{"src":"/icone-192.png"}]}', 'application/manifest+json')
     return response('png', 'image/png')
   })

@@ -194,6 +194,7 @@ let engine: SyncEngine | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
 let saveTimer: ReturnType<typeof setTimeout> | null = null
 let watching = false
+let suspended = false
 
 export async function persistSyncState() {
   if (saveTimer) clearTimeout(saveTimer)
@@ -204,15 +205,21 @@ export async function persistSyncState() {
 function watchConnection() {
   if (watching || typeof window === 'undefined') return
   watching = true
+  suspended = document.visibilityState === 'hidden'
   const resume = async () => {
+    suspended = document.visibilityState === 'hidden'
     await flushEvents().catch(() => {})
     later(500)
   }
   window.addEventListener('online', resume)
   window.addEventListener('pageshow', event => { if (event.persisted) void resume() })
-  window.addEventListener('pagehide', () => { void persistSyncState() })
+  const suspend = () => {
+    suspended = true
+    void persistSyncState()
+  }
+  window.addEventListener('pagehide', suspend)
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') void persistSyncState()
+    if (document.visibilityState === 'hidden') suspend()
     else if (document.visibilityState === 'visible') void resume()
   })
   setInterval(() => { if (document.visibilityState === 'visible') void go() }, 90_000)
@@ -307,7 +314,15 @@ export async function startSync(onApplied: (paths: string[]) => void | Promise<v
     get: n => db.get(n), list: n => db.list(n), rawSet: db.rawSet, rawDel: db.rawDel, idle: db.idle,
     send: t.send, device: t.device, maxBytes: t.maxBytes,
     applied: p => (ready ? onApplied(p) : undefined),
-    saveState: s => { syncStatus.pending = Object.keys(s.dirty).length; if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(persistSyncState, 800) },
+    saveState: s => {
+      syncStatus.pending = Object.keys(s.dirty).length
+      if (suspended) {
+        void persistSyncState()
+        return
+      }
+      if (saveTimer) clearTimeout(saveTimer)
+      saveTimer = setTimeout(persistSyncState, 800)
+    },
   }, st)
   db.setWriteHook(n => { if (!skipPath(n)) { engine?.mark(n, Date.now()); later() } })
   await db.withTimeout(go({ pullOnly: true }), bootMs).catch(() => { /* segue com a cópia local */ })

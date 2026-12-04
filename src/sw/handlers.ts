@@ -1,5 +1,5 @@
 import type { CacheIndex } from './index'
-import { buckets, cacheable, evictLru, limitFor, oldShells, SHELL_PREFIX, sliceRange } from './policy'
+import { buckets, cacheable, evictLru, hasBuildVersion, limitFor, oldShells, SHELL_PREFIX, sliceRange } from './policy'
 import type { Bucket, Strategy } from './policy'
 
 interface Dependencies {
@@ -9,6 +9,20 @@ interface Dependencies {
   fetch(request: Request): Promise<Response>
   index: CacheIndex
   quota?(): Promise<number | undefined>
+}
+
+// Para corpos comprimidos ou sem tamanho declarado, interrompe a medição no teto.
+async function measure(response: Response, cap: number) {
+  const reader = response.clone().body?.getReader()
+  if (!reader) return 0
+  let bytes = 0
+  while (bytes <= cap) {
+    const { done, value } = await reader.read()
+    if (done) return bytes
+    bytes += value.byteLength
+  }
+  void reader.cancel().catch(() => {})
+  return bytes
 }
 
 export function createHandlers(d: Dependencies) {
@@ -26,7 +40,7 @@ export function createHandlers(d: Dependencies) {
   async function install() {
     const response = await d.fetch(new Request(root, { cache: 'reload' }))
     if (!cacheable(response, 'shell', root) ||
-        !(await response.clone().text()).includes(`<meta name="idiomas-build" content="${d.version}">`)) {
+        !hasBuildVersion(await response.clone().text(), d.version)) {
       throw new Error('O shell servido não corresponde à versão do service worker.')
     }
     const manifestUrl = new URL('/manifest.webmanifest', root).href
@@ -62,32 +76,34 @@ export function createHandlers(d: Dependencies) {
 
   async function store(cache: Cache, bucket: Bucket, url: string, response: Response) {
     const { name, maxFile } = buckets[bucket]
-    const declared = Number(response.headers.get('content-length'))
+    const declared = response.headers.get('content-length')
     const limit = limits.get(bucket) ?? limitFor(bucket, await d.quota?.().catch(() => undefined))
     const cap = Math.min(limit, maxFile)
-    if (declared > cap) return
-    // O Content-Length pode representar bytes comprimidos. Conte o corpo que o navegador entrega.
-    const bytes = (await response.clone().blob()).size
-    if (bytes > cap) return
-    await serialize(bucket, async () => {
-      const currentLimit = limits.get(bucket) ?? limit
-      if (bytes > currentLimit) return
-      const previous = await d.index.get(url)
-      const entry = { url, cache: name, bytes, at: Date.now(), version: d.version }
-      await d.index.put(entry)
-      try {
-        await cache.put(url, response)
-      } catch (error) {
-        if (previous) await d.index.put(previous)
-        else await d.index.delete(url)
-        if (error?.name === 'QuotaExceededError') {
-          limits.set(bucket, currentLimit / 2)
-          await trim(cache, name, currentLimit / 2)
+    try {
+      const bytes = declared !== null && !response.headers.has('content-encoding')
+        ? Number(declared) : await measure(response, cap)
+      if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > cap) return
+      await serialize(bucket, async () => {
+        const currentLimit = limits.get(bucket) ?? limit
+        if (bytes > currentLimit) return
+        const previous = await d.index.get(url)
+        await d.index.put({ url, cache: name, bytes, at: Date.now(), version: d.version })
+        try {
+          await cache.put(url, response)
+        } catch (error) {
+          if (previous) await d.index.put(previous)
+          else await d.index.delete(url)
+          if (error?.name === 'QuotaExceededError') {
+            limits.set(bucket, currentLimit / 2)
+            await trim(cache, name, currentLimit / 2)
+          }
+          return
         }
-        return
-      }
-      await trim(cache, name, currentLimit)
-    })
+        await trim(cache, name, currentLimit)
+      })
+    } finally {
+      if (!response.bodyUsed) void response.body?.cancel().catch(() => {})
+    }
   }
 
   async function handle(request: Request, kind: Strategy, background: (task: Promise<unknown>) => void) {
@@ -125,20 +141,24 @@ export function createHandlers(d: Dependencies) {
       if (bucket === 'fontes') Object.assign(options, { mode: 'cors', credentials: 'omit' })
       if (bucket === 'lang' && entry?.version !== d.version) options.cache = 'reload'
       const response = await d.fetch(new Request(request, options))
-      if (!cacheable(response, kind, url)) {
-        return cached ?? (range ? d.fetch(request) : response)
-      }
-      if (cache) background(store(cache, bucket, url, response.clone()).catch(() => {}))
-      return response
+      const valid = cacheable(response, kind, url)
+      if (cache && valid) background(store(cache, bucket, url, response.clone()).catch(() => {}))
+      return { response, valid }
     }
 
     if (cached && kind === 'font-css') {
-      background(network().then(response => response.body?.cancel()).catch(() => {}))
+      background(network().then(({ response }) => response.body?.cancel()).catch(() => {}))
       return cached
     }
     if (cached && (bucket !== 'lang' || entry?.version === d.version)) return respond(cached)
     try {
-      return respond(await network())
+      const { response, valid } = await network()
+      if (valid) return respond(response)
+      if (cached || range) {
+        void response.body?.cancel().catch(() => {})
+        return cached ?? d.fetch(request)
+      }
+      return response
     } catch (error) {
       if (cached) return respond(cached)
       if (range || bucket === 'fontes') return d.fetch(request)

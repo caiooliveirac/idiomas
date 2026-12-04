@@ -37,6 +37,17 @@ export function strategy(request: Request, origin: string): Strategy | undefined
   if (path.startsWith('/world/')) return 'mundo'
 }
 
+export function hasBuildVersion(html: string, version: string) {
+  const head = html.match(/<head(?:\s[^>]*)?>([\s\S]*?)<\/head\s*>/i)?.[1] ?? ''
+  const tags = head.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '').matchAll(/<meta\s+([^>]+)>/gi)
+  for (const [, attributes] of tags) {
+    const fields = new Map([...attributes.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)]
+      .map(([, key, double, single, bare]) => [key.toLowerCase(), double ?? single ?? bare]))
+    if (fields.get('name') === 'idiomas-build' && fields.get('content') === version) return true
+  }
+  return false
+}
+
 export function cacheable(response: Response, kind: Strategy, url: string) {
   if (!response.ok || response.status !== 200 || response.redirected ||
       !(response.type === 'basic' || (response.type === 'cors' && ['font-css', 'fontes'].includes(kind)))) return false

@@ -40,7 +40,7 @@ Só o site ganha service worker. O Artifact é o mesmo bundle, mas nunca registr
 | `idiomas-meta-v1` | `/__sw/agenda.json` e `/__sw/lembrete.json`, escritos pela página para o lembrete | só a página escreve; o SW lê | 1 entrada cada | — |
 
 - **Índice LRU.** Fica no IndexedDB `idiomas-sw`, store `lru`, com chave na URL e valor `{cache, bytes, at}`. `bytes` vem do `content-length` ou do `blob().size`. `at` é atualizado no acerto, no máximo uma gravação por URL a cada 10 min. Depois de cada `put`, sai a entrada mais antiga até o cache ficar abaixo do teto.
-- **Cota.** Se `navigator.storage.estimate().quota` for menor que 600 MB, os tetos de fontes, áudio e mundo caem na proporção `quota / 600 MB`, com piso de 10 MB cada. Se um `put` der `QuotaExceededError`, o cache em questão cai para 50 % do teto e a resposta segue sem cache. A página pede `navigator.storage.persist()` uma vez, só no modo instalado (`display-mode: standalone`).
+- **Cota.** Se `navigator.storage.estimate().quota` for menor que 600 MB, os tetos de fontes, áudio e mundo caem na proporção `quota / 600 MB`, com piso de 10 MB cada. Se um `put` der `QuotaExceededError`, o cache em questão cai para 50 % do teto e a resposta segue sem cache. A página pede `navigator.storage.persist()` uma vez, só no modo instalado (`display-mode: standalone`). Na primeira instalação, a página repassa ao SW as URLs de fontes e pacotes já solicitadas antes de ganhar controle.
 - **Só entra no cache** uma resposta `ok`, com `status 200`, `!redirected`, `type` `basic` (ou `cors` nas fontes) e `content-type` esperado: `text/html` no shell, `json` em `lang` e `meta`, `audio/*` (ou `octet-stream` do corpus) no áudio, e `model/*`, `image/*` ou `json` no mundo. A tela de login do Cloudflare Access, um 206 parcial e uma resposta opaca nunca entram.
 - **Fontes sem resposta opaca.** O CSS do Google é pedido em modo `no-cors` porque o `<link>` não tem `crossorigin`. O SW busca a mesma URL com `mode: 'cors', credentials: 'omit'`. A resposta CORS serve ao pedido `no-cors` e entra no cache sem o preenchimento de ~7 MB de resposta opaca. O `index.html` não muda.
 
@@ -76,7 +76,7 @@ Já cobre, sem mudar `events.ts` nem `src/contracts`:
 - Não duplica: evento une por id (`mergeEvents` e `syncMerge` no servidor), e card funde pelo número de revisões. Mandar a mesma rodada duas vezes é inofensivo (ciclos 2 e 4 da W19).
 - O SW não toca em `POST /api/sync`. Não há reenvio de corpo pelo SW nem Background Sync de pedidos: a fila mora no `localStorage`, que o SW não lê, e quem decide o que mandar é o `SyncEngine`.
 
-Falta (parte A, só em `sync.ts`):
+Integração da parte A:
 - Gravar o estado do sync (`dirty`) na hora em `pagehide` e em `visibilitychange → hidden`, além do atraso de 800 ms. No iPhone, o sistema mata o app suspenso e a marca de sujo se perderia. O card ficaria só no aparelho até a próxima gravação do mesmo caminho.
 - Tentar a rodada em `pageshow` com `persisted` (volta do bfcache, comum no iOS instalado).
 - Quando o SW ativar uma versão nova, ele avisa a página por `postMessage({type:'sw-ativo', ver})`. A página não sincroniza por causa disso; o aviso serve só à UI da parte B.
@@ -190,16 +190,16 @@ A camada 2 fica para depois porque pede migration manual e chave no magalu (fora
 Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e lembrete (t3). Parte C = revisão com teste offline real (t4).
 
 ### Item 1 da issue: service worker com estudo offline
-- [ ] (A) `src/sw/policy.ts`: rota → estratégia (tabela da seção 3), `cacheable(resp, kind)`, `parseRange`/`sliceRange`, `evictLru(entradas, teto)`, nomes dos caches e tetos como constantes exportadas
-- [ ] (A) `src/sw/handlers.ts`: shell cache-first, fontes (CSS SWR em modo CORS, woff2 cache-first), `lang` versionado, áudio e mundo só do que foi aberto com LRU por bytes e teto por arquivo, `Range` com `206`/`416`
-- [ ] (A) `src/sw/sw.ts`: `install` (pré-cache com conferência do meta), `activate` (apaga `idiomas-shell-*` antigos e `claim`), `fetch`, `message` (`SKIP_WAITING`, `VERSION`), `notificationclick` e `periodicsync` delegando para funções da parte B (`src/sw/lembrete.ts`)
-- [ ] (A) `scripts/sw.mjs` com `VER`, meta no `index.html` e `dist/sw.js` pela API `build()` do Vite; o `build` do `package.json` roda o passo; `scripts/sw-kill.js` guardado
-- [ ] (A) `src/lib/pwa.ts`: guarda do Artifact, registro, `update()` periódico, `onUpdate`, `applyUpdate` (com o gancho `beforeReload` da parte B), `/?sw=0`, `storage.persist()` no modo instalado
-- [ ] (A) `src/main.tsx`: chamar `registerPwa()` (uma linha)
-- [ ] (A) `server/static.mjs`: cabeçalhos do `sw.js`, do manifest, dos ícones e das telas; 404 sem `sw.js`; `Range` em `/audio` e `/media`
-- [ ] (A) `sync.ts`: estado do sync gravado na hora em `pagehide`/`hidden`, rodada em `pageshow` persistido, código `login`
-- [ ] (A) Testes vitest: `policy.test.ts` (cada linha da tabela de rotas, incluindo as excluídas), `handlers.test.ts` com `caches`/`fetch` falsos (shell offline, sem cache de opaca/redirecionada/206/login, LRU por bytes, `Range`, `lang` renovado após versão nova), `pwa.test.ts` (não registra no Artifact, em iframe, em http), `sync.test.ts` (offline mantém sujo; volta da rede manda uma vez; a mesma revisão mandada duas vezes não duplica), teste do servidor para `Range` e cabeçalhos
-- [ ] (A) `scripts/pwa/offline-e2e.mjs` (Chromium do Playwright via `npx -p playwright-core`, fora do `npm run check`): servir o build pelo `static.mjs`, abrir, esperar o SW, ficar offline, recarregar, revisar um card, voltar a rede e conferir que a rodada mandou o evento uma vez; capturas em `docs/evidencias/`
+- [x] (A) `src/sw/policy.ts`: rota → estratégia (tabela da seção 3), `cacheable(resp, kind)`, `parseRange`/`sliceRange`, `evictLru(entradas, teto)`, nomes dos caches e tetos como constantes exportadas
+- [x] (A) `src/sw/handlers.ts`: shell cache-first, fontes (CSS SWR em modo CORS, woff2 cache-first), `lang` versionado, áudio e mundo só do que foi aberto com LRU por bytes e teto por arquivo, `Range` com `206`/`416`
+- [x] (A) `src/sw/sw.ts`: `install` (pré-cache com conferência do meta), `activate` (apaga `idiomas-shell-*` antigos e `claim`), `fetch`, `message` (`SKIP_WAITING`, `VERSION`), `notificationclick` e `periodicsync` delegando para funções da parte B (`src/sw/lembrete.ts`)
+- [x] (A) `scripts/sw.mjs` com `VER`, meta no `index.html` e `dist/sw.js` pela API `build()` do Vite; o `build` do `package.json` roda o passo; `scripts/sw-kill.js` guardado
+- [x] (A) `src/lib/pwa.ts`: guarda do Artifact, registro, `update()` periódico, `onUpdate`, `applyUpdate` (com o gancho `beforeReload` da parte B), `/?sw=0`, `storage.persist()` no modo instalado
+- [x] (A) `src/main.tsx`: chamar `registerPwa()` (uma linha)
+- [x] (A) `server/static.mjs`: cabeçalhos do `sw.js`, do manifest, dos ícones e das telas; 404 sem `sw.js`; `Range` em `/audio` e `/media`
+- [x] (A) `sync.ts`: estado do sync gravado na hora em `pagehide`/`hidden`, rodada em `pageshow` persistido, código `login`
+- [x] (A) Testes vitest: `policy.test.ts` (cada linha da tabela de rotas, incluindo as excluídas), `handlers.test.ts` com `caches`/`fetch` falsos (shell offline, sem cache de opaca/redirecionada/206/login, LRU por bytes, `Range`, `lang` renovado após versão nova), `pwa.test.ts` (não registra no Artifact, em iframe, em http), `sync.test.ts` (offline mantém sujo; volta da rede manda uma vez; a mesma revisão mandada duas vezes não duplica), teste do servidor para `Range` e cabeçalhos
+- [x] (A) `scripts/pwa/offline-e2e.mjs` (Chromium do Playwright via `npx -p playwright-core`, fora do `npm run check`): servir o build pelo `static.mjs`, abrir, esperar o SW, ficar offline, recarregar, revisar um card, voltar a rede e conferir que a rodada mandou o evento uma vez; capturas em `docs/evidencias/`
 
 ### Item 2 da issue: atualização segura
 - [ ] (B) `src/lib/sessionGuard.ts`: `hold(chave)`/`release(chave)`/`busy()`/`onIdle(cb)`; `Cards`, `Train`, `Missions`, `Produce` e a missão embutida no `World3D` seguram durante a sessão
@@ -220,10 +220,11 @@ Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e
 - [ ] (—) Camada 2 (Web Push com VAPID): rejeitada nesta W, com motivo na D-88. Gatilho anotado e I-179 aberto
 
 ### Item 5 da issue: Artifact intacto
-- [ ] (A) Guarda no `pwa.ts` e limpeza do `artifact.mjs`, com teste; `dist/artifact.html` abre sem SW e sem erro de console
+- [x] (A) Guarda no `pwa.ts` e limpeza do `artifact.mjs`, com teste; `dist/artifact.html` abre sem SW e sem erro de console
 
 ### Item 6 da issue: verificação
-- [ ] (A, B) `npm run check && npm run build` verdes em cada PR
+- [x] (A) `npm run check && npm run build` verdes na parte A
+- [ ] (B) `npm run check && npm run build` verdes na parte B
 - [ ] (C) Revisão independente no Chromium:
   - instalar;
   - offline com o shell, as fontes e o pacote do idioma;
@@ -251,7 +252,7 @@ Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e
 | `package.json` (só o script `build`) | |
 
 - **Contrato entre A e B.** `pwa.ts` exporta `registerPwa()`, `onUpdate(cb)`, `applyUpdate()`, `setBeforeReload(fn)`, `pwaState` (`{controlled, waiting, atual, nova}`) e `writeMeta(path, json)`, que grava no `idiomas-meta-v1`. `sw.ts` importa `onPeriodicSync` e `onNotificationClick` de `src/sw/lembrete.ts`. Para a A não esperar a B, ela cria esse arquivo com funções vazias, e a B o preenche.
-- A parte B começa depois do merge da A em `mission/126`.
+- A parte B começa depois do merge da A em `mission/126`. A validação de A usou o servidor estático e a rotina real de fusão com um banco em memória, conforme o comando em `scripts/pwa/offline-e2e.mjs`.
 
 ## Ciclos de crítica
 
@@ -281,7 +282,7 @@ I-175 SW à mão com versão do shell. I-176 caches por tipo com teto em MB e LR
 
 ## Próxima ação
 
-Parte A (t2, codex): seguir a seção "Arquivos por parte" na coluna A, começando por `src/sw/policy.ts` e o teste da tabela de rotas.
+Parte B (t3): usar o contrato de atualização e os pontos de integração do lembrete da seção "Arquivos por parte".
 
 ## Pendências
 

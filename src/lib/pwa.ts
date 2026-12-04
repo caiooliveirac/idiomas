@@ -44,6 +44,7 @@ let registration: ServiceWorkerRegistration | undefined
 let requested: ServiceWorker | undefined
 let beforeReload: (() => void | Promise<void>) | undefined
 let applying = false
+let reloadMarkerUnavailable = false
 let started = false
 const RELOAD_KEY = 'idiomas:sw-update'
 
@@ -53,7 +54,7 @@ export function setBeforeReload(callback: typeof beforeReload) {
 
 export async function applyUpdate() {
   const waiting = registration?.waiting
-  if (!waiting || applying || !navigator.serviceWorker.controller) return
+  if (!waiting || waiting === requested || applying || !navigator.serviceWorker.controller) return
   applying = true
   try {
     await beforeReload?.()
@@ -63,7 +64,12 @@ export async function applyUpdate() {
     if (registration?.waiting !== waiting) return
     requested = waiting
     saveReloadMarker(true)
-    waiting.postMessage({ type: 'SKIP_WAITING' })
+    try { waiting.postMessage({ type: 'SKIP_WAITING' }) }
+    catch (error) {
+      requested = undefined
+      saveReloadMarker(false)
+      throw error
+    }
   } finally {
     applying = false
   }
@@ -74,7 +80,12 @@ function saveReloadMarker(pending: boolean) {
   try {
     if (pending) sessionStorage.setItem(RELOAD_KEY, '1')
     else sessionStorage.removeItem(RELOAD_KEY)
-  } catch { /* a aba também guarda o pedido em memória */ }
+  } catch { reloadMarkerUnavailable = true }
+}
+
+function hasReloadMarker() {
+  try { return reloadMarkerUnavailable || sessionStorage.getItem(RELOAD_KEY) !== null }
+  catch { return true }
 }
 
 function versionOf(worker: ServiceWorker) {
@@ -154,7 +165,7 @@ export async function registerPwa() {
   }
 
   workers.addEventListener('controllerchange', () => {
-    if (requested && workers.controller === requested) {
+    if (requested && workers.controller === requested && hasReloadMarker()) {
       saveReloadMarker(false)
       location.reload()
       return
