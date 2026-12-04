@@ -29,6 +29,13 @@ export function lerPrefs(x: unknown): Prefs {
   }
 }
 
+/** Outra aba mudou a preferência gravada: ligar/desligar e hora valem os do disco. O dia do último aviso é o mais novo,
+ *  salvo se a hora mudou (a hora nova vale já hoje, então o dia gravado junto com ela manda). */
+export function fundirPrefs(mem: Prefs, disco: Prefs): Prefs {
+  const ultimo = disco.hora !== mem.hora ? disco.ultimo : disco.ultimo > mem.ultimo ? disco.ultimo : mem.ultimo
+  return { on: disco.on, hora: disco.hora, ultimo }
+}
+
 export function lerAgenda(x: unknown): Agenda {
   const a = (x && typeof x === 'object' ? x : {}) as Partial<Agenda>
   const langs: Agenda['langs'] = {}

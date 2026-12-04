@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import {
-  AGENDA_MAX, deveNotificar, diaLocal, horaNoDia, icsDiario, lerAgenda, lerPrefs, montarAgenda, msAteProximo, atrasado,
+  AGENDA_MAX, deveNotificar, fundirPrefs, diaLocal, horaNoDia, icsDiario, lerAgenda, lerPrefs, montarAgenda, msAteProximo, atrasado,
   notificacao, textoLembrete, vencidos, type Prefs,
 } from './lembrete'
 
@@ -103,4 +103,13 @@ it('.ics diário na hora local, com UID fixo e o link de Estudar agora', () => {
   expect(ics).toContain('URL:https://idiomas.example/?aba=estudar\r\n')
   expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true)
   expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true)
+})
+
+it('fundirPrefs: outra aba desligou ou mudou a hora', () => {
+  const mem = { on: true, hora: '19:00', ultimo: '2026-12-03' }
+  // desligado em outra aba: vale o disco, e o dia mais novo fica
+  expect(fundirPrefs(mem, { on: false, hora: '19:00', ultimo: '' })).toEqual({ on: false, hora: '19:00', ultimo: '2026-12-03' })
+  expect(fundirPrefs(mem, { on: true, hora: '19:00', ultimo: '2026-12-04' }).ultimo).toBe('2026-12-04')
+  // hora nova zera o dia junto
+  expect(fundirPrefs(mem, { on: true, hora: '07:30', ultimo: '' })).toEqual({ on: true, hora: '07:30', ultimo: '' })
 })

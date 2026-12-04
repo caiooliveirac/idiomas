@@ -3,7 +3,7 @@
 import { app } from '../state'
 import { byCode } from './languages'
 import {
-  AGENDA_PATH, PREFS_KEY, PREFS_PATH, PREFS_PADRAO, RECONFERIR_MS, SYNC_TAG, atrasado, deveNotificar, diaLocal, horaValida, lerPrefs, montarAgenda,
+  AGENDA_PATH, PREFS_KEY, PREFS_PATH, PREFS_PADRAO, RECONFERIR_MS, SYNC_TAG, atrasado, deveNotificar, diaLocal, fundirPrefs, horaValida, lerPrefs, montarAgenda,
   msAteProximo, notificacao, vencidos, type Agenda, type Prefs, type Vencidos,
 } from './lembrete'
 import { META_CACHE } from '../sw/policy'
@@ -55,7 +55,22 @@ async function meta(path: string, json?: unknown): Promise<unknown> {
   } catch { return null }
 }
 
+/** Traz o que outra aba gravou (ligar/desligar, hora, dia do aviso). Devolve se algo mudou. */
+function adotar() {
+  let raw: string | null = null
+  try { raw = localStorage.getItem(PREFS_KEY) } catch { /* sem storage */ }
+  if (!raw) return false
+  let disco: Prefs
+  try { disco = lerPrefs(JSON.parse(raw)) } catch { return false }
+  const p = fundirPrefs(lembrete.prefs, disco), a = lembrete.prefs
+  if (p.on === a.on && p.hora === a.hora && p.ultimo === a.ultimo) return false
+  lembrete.prefs = p
+  return true
+}
+
 function salvar(patch: Partial<Prefs>) {
+  // parte do que está gravado: uma aba com estado velho não religa o lembrete que outra desligou
+  adotar()
   lembrete.prefs = { ...lembrete.prefs, ...patch }
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(lembrete.prefs)) } catch { /* sem storage */ }
   void meta(PREFS_PATH, lembrete.prefs)
@@ -85,6 +100,7 @@ export function agendarGravacao() {
 
 /** O SW pode ter notificado com o app fechado: o dia dele vale se for mais novo. */
 async function trazerUltimo() {
+  if (adotar()) emit()
   const sw = lerPrefs(await meta(PREFS_PATH))
   if (sw.ultimo > lembrete.prefs.ultimo) salvar({ ultimo: sw.ultimo })
 }
@@ -110,11 +126,13 @@ function armar(depois = false) {
 
 /** Hora marcada com a página aberta: notifica se houver revisão vencida e o dia ainda não teve aviso. */
 export async function conferir(agora = Date.now()) {
+  // o registro vem antes: entre ler a preferência (que outra aba pode ter mudado) e decidir não há espera
+  const reg = await registro()
   await trazerUltimo()
+  adotar()
   lembrete.permissao = permissaoAgora()
   const d = deveNotificar(lembrete.prefs, agendaAgora(agora), agora, lembrete.permissao)
   if (!d.notificar) return d.motivo
-  const reg = await registro()
   if (!reg) return 'sem-sw' as const
   const n = notificacao(d.vencidos, nomeIdioma)
   await reg.showNotification(n.title, n.options)
@@ -185,6 +203,14 @@ export function iniciarLembrete(abrir: () => void) {
   if (!lembrete.suporte.notif) return
   try {
     navigator.serviceWorker.addEventListener('message', event => { if (event.data?.type === 'lembrete-abrir') abrir() })
+    // outra aba ligou, desligou ou mudou a hora: esta aba acompanha na hora, sem esperar o próximo timer
+    window.addEventListener('storage', event => {
+      if (event.key !== null && event.key !== PREFS_KEY) return
+      if (!adotar()) return
+      if (!lembrete.prefs.on) lembrete.fundo = false
+      armar()
+      emit()
+    })
     const sair = () => { void gravarAgenda() }
     window.addEventListener('pagehide', sair)
     document.addEventListener('visibilitychange', () => {
