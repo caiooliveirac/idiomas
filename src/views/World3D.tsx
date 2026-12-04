@@ -192,7 +192,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const curMission = cur?.kind === 'mission' ? world.missionNpcs.find(x => x.mission === cur.id) : null
   const line = curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
   const [typed, finish] = useTyped(talk ? line : null)
-  const say = (t: string) => { void speak([{ text: t }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
+  // D-90: cada morador tem uma voz fixa (elenco do idioma em voices.json); no Artifact a voz do Claude ignora o campo
+  const who = curNpc ? `npc:${curNpc.npc.id}` : curMission ? `npc:${curMission.mission}` : undefined
+  const say = (t: string) => { void speak([{ text: t, voice: who }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
   const task = curNpc ? curNpc.npc.line.replace(/^\S+!?\s/, '') : null
   const act: null | { label: string; run: () => void } = !cur ? null
     : cur.kind === 'station' ? { label: 'Entrar', run: () => openGo(cur.go!, cur.name) }

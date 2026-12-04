@@ -1,4 +1,5 @@
 // Capacidades do Artifact: Claude (sample), voz (tts) e ditado (dictation). Todas opcionais.
+import { speakEleven, stopEleven, ttsStatus } from './speech/eleven'
 const C: any = (globalThis as any).claude
 
 export const caps: { ai: any; tts: any; dict: any } = { ai: null, tts: null, dict: null }
@@ -38,7 +39,7 @@ export type Line = { text: string; voice?: string; id?: string; language?: strin
 // Erros não são mais engolidos: viram uma mensagem clara.
 const BCP: Record<string, string> = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', ar: 'ar-SA', ru: 'ru-RU', nl: 'nl-NL', sv: 'sv-SE', no: 'nb-NO', da: 'da-DK', fi: 'fi-FI', sr: 'sr-RS', hu: 'hu-HU', cs: 'cs-CZ', pl: 'pl-PL', tr: 'tr-TR', el: 'el-GR', he: 'he-IL', id: 'id-ID', vi: 'vi-VN', th: 'th-TH' }
 const SS: SpeechSynthesis | null = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
-export const audio = { engine: '' as '' | 'claude' | 'sistema', soundDrawn: false, soundOn: true, denied: false, msg: '' }
+export const audio = { engine: '' as '' | 'claude' | 'sistema' | 'eleven', soundDrawn: false, soundOn: true, denied: false, msg: '' }
 let notify: (m: string) => void = () => {}
 export const setAudioNotifier = (f: (m: string) => void) => { notify = f }
 
@@ -51,8 +52,8 @@ export async function mountSoundButton(el: Element | null) {
     emit()
   } catch { /* sem botão: seguimos com o nosso */ }
 }
-export const canSpeak = () => !audio.denied && (!!caps.tts || !!SS)
-export const engineName = () => caps.tts && !audio.denied ? 'voz do Claude' : SS ? 'voz do sistema' : ''
+export const canSpeak = () => ttsStatus.on || (!audio.denied && (!!caps.tts || !!SS))
+export const engineName = () => !caps.tts && ttsStatus.on ? 'voz ElevenLabs' : caps.tts && !audio.denied ? 'voz do Claude' : SS ? 'voz do sistema' : ''
 
 function sysVoices(lang: string) {
   const all = SS?.getVoices() || [], tag = (BCP[lang] || lang).toLowerCase(), base = tag.split('-')[0]
@@ -92,6 +93,8 @@ const MSG: Record<string, string> = {
 export async function speak(lines: Line[], lang: string, rate = 1, onLine?: (id: string, i: number) => void) {
   lines = lines.filter(l => l.text?.trim()).flatMap(l => l.text.length <= 1900 ? [l] : (l.text.match(/[\s\S]{1,1900}(\s|$)/g) || [l.text]).map(t => ({ ...l, text: t })))
   if (!lines.length) return
+  // 0) No site, a voz ElevenLabs do servidor (D-90), com cache por frase. Falhou ou desligada: segue abaixo.
+  if (!caps.tts && await speakEleven(lines, lang, rate, onLine).catch(() => false)) { audio.engine = 'eleven'; emit(); return }
   const t = caps.tts
   if (t && !audio.denied) {
     audio.engine = 'claude'
@@ -117,4 +120,4 @@ export async function speak(lines: Line[], lang: string, rate = 1, onLine?: (id:
   audio.engine = 'sistema'
   try { await sysSpeak(lines, lang, rate, onLine) } catch (e: any) { notify('A voz do sistema falhou' + (e?.message ? ` (${e.message})` : '') + '.') }
 }
-export const stopSpeaking = () => { sysRun++; SS?.cancel(); return caps.tts?.stop?.().catch(() => {}) }
+export const stopSpeaking = () => { stopEleven(); sysRun++; SS?.cancel(); return caps.tts?.stop?.().catch(() => {}) }
