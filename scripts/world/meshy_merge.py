@@ -18,15 +18,21 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
 def imp(path):
-    before_obj, before_act = set(bpy.data.objects), list(bpy.data.actions)
+    before_obj = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
-    new_obj = [o for o in bpy.data.objects if o not in before_obj]
-    new_act = [x for x in bpy.data.actions if x not in before_act]
-    return new_obj, new_act
+    objects = [o for o in bpy.data.objects if o not in before_obj]
+    armature = next(o for o in objects if o.type == 'ARMATURE')
+    return objects, armature
 
 
-main_objs, _ = imp(sources['rigged'])
-arm = next(o for o in main_objs if o.type == 'ARMATURE')
+def tracks(armature):
+    if armature.animation_data is None:
+        return {}
+    return {track.name: track.strips[0].action for track in armature.animation_data.nla_tracks if track.strips}
+
+
+_, arm = imp(sources['rigged'])
+arm.animation_data_clear()
 for x in list(bpy.data.actions):
     bpy.data.actions.remove(x)
 
@@ -34,30 +40,32 @@ clips = []
 for name in ('Walk', 'Run'):
     p = sources.get(name)
     if p and os.path.exists(p):
-        objs, acts = imp(p)
-        if acts:
-            clips.append((name, acts[0]))
+        objs, source_arm = imp(p)
+        actions = tracks(source_arm)
+        if actions:
+            clips.append((name, next(iter(actions.values()))))
         for o in objs:
             bpy.data.objects.remove(o, do_unlink=True)
 for batch in sources['batches']:
     p = batch['file']
-    objs, acts = imp(p)
-    # bpy.data.actions vem em ordem alfabética: casa pelo nome da animação no próprio GLB, na ordem pedida
+    objs, source_arm = imp(p)
+    # A trilha do armature recebe o nome da animação no GLB. bpy.data.actions vem em ordem alfabética.
     with open(p, 'rb') as f:
         head = f.read(20)
         doc = json.loads(f.read(struct.unpack('<I', head[12:16])[0]))
-    gl_names = [a.get('name', '') for a in doc.get('animations', [])]
-    free = list(acts)  # cada ação serve a um clipe só (nomes vazios ou repetidos não podem pegar a mesma)
+    actions = tracks(source_arm)
     indexed = {}
-    for index, gl in enumerate(gl_names):
-        act = next((x for x in free if gl and x.name == gl), None)
-        if act is None and gl:
-            act = next((x for x in free if x.name.startswith(gl + '.')), None)
-        if act is None and len(gl_names) == 1 and len(free) == 1:
-            act = free[0]
-        if act:
-            free.remove(act)
-            indexed[index] = act
+    names = set()
+    for index, animation in enumerate(doc.get('animations', [])):
+        desired = (animation.get('name') or f'Anim_{index}').encode('utf-8')
+        name, suffix = desired[:63].decode('utf-8', errors='ignore'), 1
+        while name in names:
+            ending = f'.{suffix:03d}'
+            name = desired[:63 - len(ending)].decode('utf-8', errors='ignore') + ending
+            suffix += 1
+        names.add(name)
+        if name in actions:
+            indexed[index] = actions[name]
     used = set()
     for name, index in batch['clips'].items():
         if index not in indexed:

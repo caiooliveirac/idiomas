@@ -33,3 +33,5 @@ Execute `npm exec -- vitest run scripts/world/meshy_npc.test.mjs`. Os testes usa
 | Mudança de título, máscara e resolução local | IDs de modelo, rig e clipes anteriores reutilizados, sem chamadas |
 | Adição de `Roll` ao rig legado | Um POST de 3 créditos **simulados**, só para a ação nova. IDs e bytes antigos mantidos. A recuperação seguinte usa o cache |
 | Modelo no manifesto legado ou GLB órfão | O ID do manifesto é reaproveitado. Se só restarem os bytes, o gerador preserva o cache e bloqueia o POST |
+
+Também executei `meshy_merge.py` no Blender 4.0.2 com um esqueleto sintético, uma malha de um triângulo e dois lotes de animações. O lote antigo continha `ZuluIdle` e `AlphaWave`, nessa ordem no GLB, para exercitar a diferença em relação à ordem alfabética do Blender. O lote novo acrescentou `Roll`. O GLB exportado teve 7.060 bytes. A leitura dos canais de translação manteve a identidade de todas as ações, com valores finais de X `Idle=1`, `Wave=2`, `Walk=3`, `Run=4` e `Roll=5`.

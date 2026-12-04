@@ -200,7 +200,7 @@ async function submit(state, save, getClient, operation, input, ceiling, prerequ
   save()
   try {
     const response = await call('POST', ENDPOINTS[operation], input)
-    const taskId = response.result || response.id
+    const taskId = idIsValid(response?.result) ? response.result : response?.id
     complete(state, save, taskId)
     console.log(`${operation}: ${taskId} (${credits} créditos previstos)`)
   } catch (error) {
