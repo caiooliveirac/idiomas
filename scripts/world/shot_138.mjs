@@ -39,7 +39,17 @@ async function setup() {
   debug.scene.add(test.root)
   const npcs = debug.npcs().filter(n => n.rig.mixer)
   const outfits = npcs.map(n => { let o = null; n.rig.root.traverse(x => { if (x.userData.outfit) o = x.userData.outfit }); return { id: n.id, outfit: o } })
-  window.__shot = { debug, test, npcs, manifest, lib }
+  // Com o progresso vazio a praça tem poucos moradores: completa a fila até 6 com sementes fixas, pelo mesmo `person()`.
+  const have = outfits.filter(x => x.outfit).length
+  const extras = []
+  for (let i = 0; have + extras.length < 6; i++) {
+    const rig = await build.person({ model: i % 2 ? 'man' : 'woman', seed: 'de:praca-' + i }, '/')
+    if (!rig.mixer) break
+    debug.scene.add(rig.root)
+    extras.push({ id: 'praca-' + i, rig })
+    outfits.push({ id: 'praca-' + i, outfit: rig.root.getObjectByProperty ? (() => { let o = null; rig.root.traverse(x => { if (x.userData.outfit) o = x.userData.outfit }); return o })() : null })
+  }
+  window.__shot = { debug, test, npcs: [...npcs, ...extras], manifest, lib }
   const gl = canvas.getContext('webgl2')
   const ext = gl.getExtension('WEBGL_debug_renderer_info')
   return {
@@ -64,6 +74,7 @@ async function pose({ place, post }) {
       camera.fov = 40; camera.position.set(0.6, 1.45, z + 6.6); camera.lookAt(0, 0.95, z)
     } else {
       mine.forEach((n, i) => n.rig.root.position.set(70 + i, 0, 70))
+      window.__shot.npcs.forEach((n, i) => { if (!mine.includes(n) && String(n.id).startsWith('praca-')) n.rig.root.position.set(90 + i, 0, 90) })
       test.root.position.set(0, 0, z); test.root.rotation.y = place === 'tres-quartos' ? -0.7 : place === 'costas' ? Math.PI * 0.85 : 0
       still(test, 0.3)
       if (place === 'rosto') { camera.fov = 22; camera.position.set(0.25, 1.6, z + 1.9); camera.lookAt(0, 1.5, z) }
@@ -117,6 +128,6 @@ for (const [name, place, post] of [['teste-frente', 'frente', false], ['teste-tr
   console.log(name, JSON.stringify(sample))
 }
 delete report.outfitsKey
-report.stable = 'os mesmos moradores receberam as mesmas peças nas 4 recargas'
+report.stable = 'os mesmos moradores receberam as mesmas peças nas 3 recargas'
 writeFileSync(`${OUT}/medidas${ONLY.length ? '-' + ONLY.join('-') : ''}.json`, JSON.stringify(report, null, 1))
 await browser.close()

@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { request } from 'node:http'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
@@ -39,7 +40,8 @@ describe('caminho público /world/', () => {
   it('todo arquivo do repositório em public/world tem tipo liberado', () => {
     const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]))
     const root = new URL('../public/world', import.meta.url).pathname
-    const files = walk(root)
+    // `public/world/hd` é o pacote HD local (fora do git, pode ser link para IDIOMAS_WORLD_DIR): não entra
+    const files = readdirSync(root, { withFileTypes: true }).filter(e => e.name !== 'hd').flatMap(e => (e.isDirectory() ? walk(join(root, e.name)) : [join(root, e.name)]))
     expect(files.length).toBeGreaterThan(10)
     for (const f of files) expect(resolveWorld('/world/' + f.slice(root.length + 1)), f).not.toBeNull()
   })
@@ -111,7 +113,18 @@ describe('server/static.mjs entrega /world/ de IDIOMAS_WORLD_DIR', () => {
   it('tipo fora da tabela, pasta oculta e travessia dão 404', async () => {
     expect((await fetch(origin + '/world/hd/people/parts/nota.txt')).status).toBe(404)
     expect((await fetch(origin + '/world/hd/.tmp/segredo.json')).status).toBe(404)
-    expect((await fetch(origin + '/world/%2e%2e/package.json')).status).toBe(404)
+    // `..` (cru ou %2e%2e) é resolvido pelo URL antes da rota: sai de /world/ e cai na página (ou 404 sem dist/),
+    // nunca num arquivo fora das raízes
+    for (const path of ['/world/%2e%2e/package.json', '/world/../package.json', '/world/hd/%2e%2e/%2e%2e/.env']) {
+      const r = await new Promise<{ status: number; type: string; body: string }>((ok, fail) => {
+        request({ host: '127.0.0.1', port, path }, res => {
+          let body = ''
+          res.setEncoding('utf8').on('data', d => { body += d }).on('end', () => ok({ status: res.statusCode || 0, type: String(res.headers['content-type']), body }))
+        }).on('error', fail).end()
+      })
+      expect(r.status === 404 || r.type.startsWith('text/html'), path).toBe(true)
+      expect(r.body, path).not.toContain('"devDependencies"')
+    }
     expect((await fetch(origin + '/world/hd/people/parts/skins/outra.webp')).status).toBe(404)
   })
 })

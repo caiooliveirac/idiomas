@@ -41,8 +41,8 @@
   { "id": "top-polo", "slot": "top", "sex": ["m"], "src": "clothes/namuhekam_male_polo_shirt/namuhekam_male_polo_shirt.mhclo", "title": "Polo", "author": "Namuhekam", "license": "CC0-1.0", "pack": "shirts01_cc0" },
   { "id": "top-camiseta-m", "slot": "top", "sex": ["m"], "src": "clothes/elvs_crude_t-shirt_male/elvs_crude_t-shirt_male.mhclo", "title": "Camiseta solta", "author": "MakeHuman, editada por Elvaerwyn", "license": "CC0-1.0", "pack": "shirts01_cc0" },
 
-  { "id": "bottom-saia", "slot": "bottom", "sex": ["f"], "src": "clothes/toigo_tiered_mini_skirt/toigo_tiered_mini_skirt.mhclo", "title": "Saia de camadas", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "skirts01_cc0", "plaid": true },
-  { "id": "bottom-saia-longa", "slot": "bottom", "sex": ["f"], "src": "clothes/toigo_long_full_skirt/toigo_long_full_skirt.mhclo", "title": "Saia longa", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "skirts01_cc0" },
+  { "id": "bottom-saia", "slot": "bottom", "sex": ["f"], "src": "clothes/toigo_tiered_mini_skirt/toigo_tiered_mini_skirt.mhclo", "title": "Saia de camadas", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "skirts01_cc0", "plaid": true, "skirt": true },
+  { "id": "bottom-saia-longa", "slot": "bottom", "sex": ["f"], "src": "clothes/toigo_long_full_skirt/toigo_long_full_skirt.mhclo", "title": "Saia longa", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "skirts01_cc0", "skirt": true },
   { "id": "bottom-calca", "slot": "bottom", "sex": ["f", "m"], "src": "clothes/toigo_wool_pants/toigo_wool_pants.mhclo", "title": "Calça de lã", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "pants01_cc0" },
   { "id": "bottom-cargo", "slot": "bottom", "sex": ["m"], "src": "clothes/cortu_cargo_pants/cortu_cargo_pants.mhclo", "title": "Calça cargo", "author": "Cortu Johnstone", "license": "CC0-1.0", "pack": "pants01_cc0" },
 

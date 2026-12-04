@@ -10,7 +10,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -160,8 +160,9 @@ def mix_coords(obj):
     return out
 
 
-def covered(body, obj, depth=0.035):
+def covered(body, obj, depth=0.035, floor=None):
     # Roupa sem grupo de apagar no .mhclo: esconde o vértice do corpo que fica logo atrás do pano.
+    # `floor`: abaixo dessa altura o corpo fica (saia é aberta embaixo; sem a coxa aparece um buraco sob a barra).
     mw = obj.matrix_world
     tree = BVHTree.FromPolygons([mw @ v.co for v in obj.data.vertices], [tuple(p.vertices) for p in obj.data.polygons])
     pos = mix_coords(body).reshape(-1, 3)
@@ -173,6 +174,8 @@ def covered(body, obj, depth=0.035):
         if keep is not None and not any(g.group == keep.index for g in v.groups):
             continue
         p = bw @ Vector(pos[v.index])
+        if floor is not None and p.z < floor:
+            continue
         loc, _, _, dist = tree.find_nearest(p, depth)
         if loc is None:
             continue
@@ -180,6 +183,41 @@ def covered(body, obj, depth=0.035):
         if dist < 0.004 or (loc - p).dot(n) > 0:
             out.add(v.index)
     return out
+
+
+def hem_z(obj, torso=None):
+    # Altura da barra em metros. `torso` limita a |x| (a manga na pose A desce abaixo da barra do suéter).
+    mw = obj.matrix_world
+    zs = [(mw @ v.co).z for v in obj.data.vertices if torso is None or abs((mw @ v.co).x) < torso]
+    return min(zs) if zs else None
+
+
+def tuck_under(body, obj, cut, band=0.03, gap=-0.002):
+    # Saia ou calça por baixo da blusa: acima de `cut` o cós afunda 2 mm na pele (`gap` negativo), com transição de `band` metros.
+    # Sem isso os babados de cima atravessam a barra do suéter; rente à pele ainda furava a blusa justa na barriga.
+    # O corpo ali já sai pela máscara, então o cós continua visível com blusa curta e não há z-fight.
+    bw = body.matrix_world
+    tree = BVHTree.FromPolygons([bw @ v.co for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons])
+    mw = obj.matrix_world
+    inv = mw.inverted()
+    moved = 0
+    for v in obj.data.vertices:
+        p = mw @ v.co
+        t = (p.z - (cut - band)) / band
+        if t <= 0:
+            continue
+        loc, normal, _, dist = tree.find_nearest(p)
+        if loc is None:
+            continue
+        out = p - loc
+        # lado de fora do corpo: a normal da face mais próxima, virada para onde o pano já está
+        n = normal if normal.dot(out) >= 0 else -normal
+        w = min(1.0, t)
+        w = w * w * (3 - 2 * w)
+        v.co = inv @ p.lerp(loc + n * gap, w)
+        moved += 1
+    obj.data.update()
+    return moved
 
 
 def select_only(obj):
@@ -231,6 +269,73 @@ def export(path, rig, meshes, anims, morphs):
     bpy.ops.export_scene.gltf(**{k: v for k, v in kw.items() if k in known})
 
 
+# Dedos: graus de flexão por falange (01, 02, 03). Mão relaxada, dedos semiabertos; o mindinho fecha um pouco mais.
+RELAX = {"index": (10, 16, 10), "middle": (14, 20, 12), "ring": (18, 24, 14), "pinky": (22, 28, 16), "thumb": (4, 10, 8)}
+
+
+def finger_bones(rig):
+    return [f"{f}_{i}_{side}" for side in ("l", "r") for f in RELAX for i in ("01", "02", "03") if f"{f}_{i}_{side}" in rig.pose.bones]
+
+
+def relax_hands(rig, actions):
+    # A biblioteca de animação fecha o punho em todos os clipes, e o retarget copiava isso. No corpo base os dedos
+    # ficam numa pose fixa semiaberta: sai a curva de rotação de cada falange e entra a pose relaxada, igual em todo clipe.
+    # O eixo de flexão vem da geometria da mão em repouso (dedo × palma), sem depender do rolamento do osso.
+    hp.rest_pose(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="POSE")
+    world = rig.matrix_world
+    pose = {}
+    for side in ("l", "r"):
+        hand = rig.pose.bones["hand_" + side]
+        idx, pky = rig.pose.bones.get(f"index_01_{side}"), rig.pose.bones.get(f"pinky_01_{side}")
+        if idx is None or pky is None:
+            raise SystemExit("rig sem dedos: index_01/pinky_01 " + side)
+        origin = world @ hand.head
+        palm = ((world @ idx.head) - origin).cross((world @ pky.head) - origin).normalized()
+        if palm.z > 0:  # em repouso (pose A) a palma olha para baixo
+            palm = -palm
+        for finger, degs in RELAX.items():
+            chain = [rig.pose.bones.get(f"{finger}_{i}_{side}") for i in ("01", "02", "03")]
+            if any(b is None for b in chain):
+                continue
+            along = ((world @ chain[2].tail) - (world @ chain[0].head)).normalized()
+            if finger == "thumb":
+                # o polegar fecha em direção ao indicador, não à palma
+                toward = ((world @ idx.head) - (world @ chain[0].head)).normalized()
+            else:
+                toward = palm
+            axis = along.cross(toward)
+            if axis.length < 1e-4:
+                continue
+            axis.normalize()
+            for pb, deg in zip(chain, degs):
+                bpy.context.view_layer.update()
+                mw = world @ pb.matrix
+                turn = Quaternion(axis, np.radians(deg))
+                pb.matrix = world.inverted() @ Matrix.LocRotScale(mw.to_translation(), turn @ mw.to_quaternion(), mw.to_scale())
+                bpy.context.view_layer.update()
+                pose[pb.name] = (pb.rotation_mode, hp.rot_of(pb))
+        tip, base = world @ rig.pose.bones[f"middle_03_{side}"].tail, world @ rig.pose.bones[f"middle_01_{side}"].head
+        reach = (tip - base).length / sum(rig.pose.bones[f"middle_{i}_{side}"].length for i in ("01", "02", "03"))
+        # punho fechado encurta a distância base→ponta para menos de 0,5 do dedo esticado; aqui tem de ficar aberto
+        if not 0.8 < reach < 0.995 or (tip - base).normalized().dot(palm) <= 0:
+            raise SystemExit(f"mão {side} não ficou relaxada: alcance {reach:.3f}")
+        print("HAND", side, "alcance", round(reach, 3), flush=True)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for act in actions:
+        start, end = act.frame_range
+        for name, (mode, value) in pose.items():
+            path = f'pose.bones["{name}"].' + ("rotation_quaternion" if mode == "QUATERNION" else "rotation_euler")
+            for fc in [f for f in act.fcurves if f.data_path == path]:
+                act.fcurves.remove(fc)
+            for i, v in enumerate(value):
+                fc = act.fcurves.new(path, index=i, action_group=name)
+                fc.keyframe_points.insert(start, v)
+                fc.keyframe_points.insert(end, v)
+    hp.rest_pose(rig)
+
+
 def build_sex(sex, catalog, src, services, out_dir, assets):
     HumanService, TargetService, ClothesService = services
     spec = catalog["bodies"][sex]
@@ -280,7 +385,8 @@ def build_sex(sex, catalog, src, services, out_dir, assets):
         hidden = drain_delete_groups()
         if p["slot"] != "hair":
             bpy.context.view_layer.update()
-            hidden |= covered(body, obj)
+            # saia: só some o quadril, 8 cm acima da barra para cima; a coxa fica inteira por baixo do pano
+            hidden |= covered(body, obj, floor=hem_z(obj) + 0.08 if p.get("skirt") else None)
         entry = {"maskBit": None}
         if hidden and p["slot"] != "hair":
             if bit >= 12:
@@ -323,7 +429,8 @@ def build_sex(sex, catalog, src, services, out_dir, assets):
     for src_name, out_name in hp.CLIPS:
         hp.bake_clip(src, rig, src_name, out_name)
     hp.bake_wave(rig, bpy.data.actions["Idle"])
-    hp.rest_pose(rig)
+    relax_hands(rig, [bpy.data.actions[n] for n in hp.KEEP])
+    info["hands"] = "relaxadas"
 
     # Corpo: morphs, máscara na cor do vértice (4 bits por canal) e só os vértices do grupo "body".
     strip_modifiers(body)
@@ -361,6 +468,14 @@ def build_sex(sex, catalog, src, services, out_dir, assets):
         set_material(obj, make_material(p["id"], p["slot"], read_mhmat(mat_path)))
         for poly in obj.data.polygons:
             poly.use_smooth = True
+    # a barra mais baixa entre as blusas define até onde a saia ou a calça fica por baixo
+    hems = [hem_z(obj, torso=0.14) for p, obj, _ in part_objs if p["slot"] == "top"]
+    hems = [z for z in hems if z is not None]
+    for p, obj, _ in part_objs:
+        if p["slot"] == "bottom" and hems:
+            moved = tuck_under(body, obj, min(hems))
+            info["parts"][p["id"]]["tucked"] = moved
+            print(sex, "TUCK", p["id"], "barra das blusas", round(min(hems), 3), "vértices", moved, flush=True)
 
     sex_dir = os.path.join(out_dir, sex)
     os.makedirs(sex_dir, exist_ok=True)
