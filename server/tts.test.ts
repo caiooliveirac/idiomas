@@ -37,7 +37,7 @@ describe('voz ElevenLabs no servidor (D-90)', () => {
     expect(parseTts(new URLSearchParams(`lang=de&v=${DE}&t=Guten  Morgen`), v).text).toBe('Guten Morgen')
     expect(() => parseTts(new URLSearchParams(`lang=xx&v=${DE}&t=Hallo`), v)).toThrow()
     expect(() => parseTts(new URLSearchParams(`lang=es&v=${DE}&t=Hola`), v)).toThrow('voz')
-    expect(() => parseTts(new URLSearchParams(`lang=de&v=${DE}&t=${'a'.repeat(401)}`), v)).toThrow('texto')
+    expect(() => parseTts(new URLSearchParams(`lang=de&v=${DE}&t=${'a'.repeat(451)}`), v)).toThrow('texto')
     expect(() => parseTts(new URLSearchParams(`lang=de&v=${DE}&t=123`), v)).toThrow('texto')
   })
 
