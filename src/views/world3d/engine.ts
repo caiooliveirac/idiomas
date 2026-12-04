@@ -511,6 +511,16 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur)
       o.canvas.removeEventListener('pointerdown', down); o.canvas.removeEventListener('pointermove', move)
       o.canvas.removeEventListener('pointerup', up); o.canvas.removeEventListener('pointercancel', up); o.canvas.removeEventListener('wheel', wheel)
+      for (const rig of pilot?.rigs || []) {
+        rig.mixer?.stopAllAction()
+        rig.mixer?.uncacheRoot(rig.root)
+        const skeletons = new Set<THREE.Skeleton>()
+        rig.root.traverse(object => {
+          const mesh = object as THREE.SkinnedMesh
+          if (mesh.isSkinnedMesh) skeletons.add(mesh.skeleton)
+        })
+        skeletons.forEach(skeleton => skeleton.dispose())
+      }
       for (const sc of [scene, overlay]) sc.traverse(x => {
         const m = x as THREE.Mesh
         if (m.geometry) m.geometry.dispose()

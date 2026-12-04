@@ -495,11 +495,11 @@ type PilotResidents = PilotResult & { rigs: Rig[]; swap?: () => void }
 export async function pilotResidents(request: PilotRequest, base: string): Promise<PilotResidents> {
   const unavailable: PilotResidents = { status: 'indisponível', rigs: [] }
   try {
-    const response = await fetch(base + 'world/hd/piloto-141/' + request.candidate.toLowerCase() + '/manifest.json')
-    if (response.status === 404) return unavailable
+    const response = await fetch(base + 'world/hd/piloto-141/' + request.candidate.toLowerCase() + '/manifest.json', { cache: 'no-cache' })
+    if (response.status === 404 || (response.ok && response.headers.get('content-type')?.includes('text/html'))) return unavailable
     if (!response.ok) throw new Error('manifest do piloto')
     const entry = pilotEntry(await response.json(), request.candidate)
-    if (!entry) return unavailable
+    if (!entry) throw new Error('entrada do piloto')
 
     const url = new URL(base + 'world/' + entry.file, document.baseURI).href
     const asset = await loader.loadAsync(url)

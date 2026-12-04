@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { drawResidents, pilotEntry, pilotRequest } from './pilot'
 
 const catalog = {
@@ -37,5 +39,19 @@ describe('Piloto da Altstadt', () => {
     expect(pilotEntry(manifest, 'Y')).toBeNull()
     manifest.candidates.X.file = `hd/piloto-141/z/${sha256}.glb`
     expect(pilotEntry(manifest, 'X')).toBeNull()
+  })
+
+  it('confere o hash e os créditos do pacote redistribuível de evidência', () => {
+    const root = new URL('../../../docs/evidencias/issue-167/pacote/', import.meta.url)
+    const manifest = JSON.parse(readFileSync(new URL('hd/piloto-141/x/manifest.json', root), 'utf8'))
+    const entry = manifest.candidates.X
+    const parsed = pilotEntry(manifest, 'X')
+    expect(parsed).not.toBeNull()
+    expect(entry.license).toBe('CC0-1.0')
+    expect(entry.author).toContain('MakeHuman')
+    expect(entry.origin).toContain('#138')
+    const bytes = readFileSync(new URL(parsed!.file, root))
+    expect(bytes.length).toBe(entry.bytes)
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(entry.sha256)
   })
 })

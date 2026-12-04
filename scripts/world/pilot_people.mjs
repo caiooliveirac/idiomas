@@ -15,7 +15,8 @@ const contract = json(join(repo, 'src/lib/world/pilot-contract.json'))
 const revision = 'fdbcedc08e864897deab59231f5c80e590997171'
 const pr138 = 'https://github.com/caiooliveirac/idiomas/pull/148'
 const credits138 = {
-  author: 'MakeHuman Community e Quaternius', origin: '#138 / PR #148 @ ' + revision, license: 'CC0-1.0',
+  author: 'MakeHuman Community, MRT (toigo), Joel Palmius e Quaternius',
+  origin: '#138 / PR #148 @ ' + revision, license: 'CC0-1.0',
   source: pr138, animation: 'https://github.com/J-Ponzo/gltf-universal-animation-library',
 }
 const sourceFiles = [
@@ -24,7 +25,8 @@ const sourceFiles = [
 ]
 
 function prepare138(work) {
-  const cache = resolve(process.env.PILOT_138_DIR || join(work, '.tmp/piloto-141/138'))
+  const cache = externalDir(process.env.PILOT_138_DIR || work + '-fontes-141')
+  if (cache === work || cache.startsWith(work + '/')) throw new Error('guarde a fonte da #138 fora da pasta servida')
   const build = join(cache, 'hd/.tmp/parts-raw')
   const index = join(cache, 'hd/people/parts/manifest.json')
   if (!existsSync(index)) {
@@ -111,8 +113,12 @@ function validate(recipe) {
     if ([part.hair, part.outfit].some(x => x !== undefined && !/^[a-z0-9-]+$/.test(x))) throw new Error('ID de peça inválido')
   }
   for (const credit of sources) {
-    if (![credit.author, credit.origin, credit.license].every(s => typeof s === 'string' && s.trim()) || !/^https:\/\/[^ ]+/.test(credit.source)) {
+    if (![credit.author, credit.origin, credit.license].every(s => typeof s === 'string' && s.trim())) {
       throw new Error('informe autor, origem (inclua o ID da tarefa), URL e licença de cada fonte')
+    }
+    const url = URL.parse(credit.source)
+    if (url?.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+      throw new Error('informe uma URL pública de procedência, sem parâmetros nem credenciais')
     }
     if (release === 'redistribuível' && !['CC0-1.0', 'CC-BY-4.0'].includes(credit.license)) {
       throw new Error('o piloto da W22 exige CC0 ou CC BY para redistribuição')
