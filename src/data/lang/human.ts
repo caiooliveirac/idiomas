@@ -45,6 +45,8 @@ export function loadHuman(lang: string, get: (u: string) => Promise<any> = defau
 export const forgetHuman = () => cache.clear()
 
 let playing: HTMLAudioElement | null = null
+/** Para a gravação humana que estiver tocando (antes de outra fala entrar por cima). */
+export function stopHuman() { playing?.pause(); playing = null }
 /** Toca o mp3 publicado. false se o manifesto não aponta um caminho válido. */
 export async function playHuman(lang: string, c: HumanClip, rate = 1): Promise<boolean> {
   const u = humanUrl(lang, c)
