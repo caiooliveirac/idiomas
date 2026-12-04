@@ -9,7 +9,7 @@ const germanyRoad: RegionExit = {
 }
 // O catálogo da t6 troca a ligação provisória pela Route des Champs.
 export const ALTSTADT_FRANCE_EXIT: RegionExit = {
-  ...germanyRoad, toRegion: 'fr-saint-claire', toSpawn: 'alemanha', labelPt: 'Estrada para a França',
+  ...germanyRoad, toRegion: 'fr-saint-claire', toSpawn: 'allemagne', labelPt: 'Estrada para a França',
 }
 
 const legacy = adaptLegacyRegion(DE_WORLD, {

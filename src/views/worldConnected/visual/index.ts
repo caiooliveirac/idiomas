@@ -124,12 +124,12 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           if (plaque) sign(prop.sign!, matrix, plaque.x, plaque.y, plaque.z, plaque.width, plaque.height, plaque.color, plaque.yaw)
           if (kind === 'ubahn') sign('Marktplatz', matrix, 0.45, 2.42, 1.65, 1.26, 0.24, '#345d78')
           if (prop.station) {
-            const radius = kind === 'arena' ? 5.55 : kind === 'stage' ? 2.15 : 1.0
+            const radius = kind === 'arena' ? 5.55 : kind === 'stage' || kind === 'kiosk' ? 2.15 : 1.0
             const volume = pickBox(radius * 2, kind === 'arena' ? 2.65 : 3.4, radius * 2, at, y)
             scene.add(volume)
             picks.push({ kind: 'station', id: prop.station, object: volume })
           }
-          if (['tree', 'pine', 'stage', 'stall', 'herb-stall'].includes(kind)) {
+          if (['tree', 'pine', 'stage', 'kiosk', 'stall', 'herb-stall'].includes(kind)) {
             silhouettes.push({ at: { x: at.x + 1.78 * scale, z: at.z - 1.60 * scale }, x: 2.23 * scale,
               z: 0.92 * scale, yaw: 0.76 })
           }

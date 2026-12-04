@@ -89,6 +89,20 @@ describe('streaming de regiões', () => {
     expect(counts.scene).toBe(0)
   })
 
+  it('retoma as coordenadas seguras do caderno na volta, inclusive após falha no destino', async () => {
+    const { stream, mount, states } = harness()
+    await stream.travel(start)
+    const position = { x: -19.6, z: 2.8 }
+    await stream.travel(road, position)
+    mount.mockRejectedValueOnce(new Error('montagem'))
+    const resume = { ...start, position }
+    expect(await stream.travel(resume)).toBe(false)
+    expect(states.at(-1)).toMatchObject({ phase: 'ready', retry: resume })
+    expect(await stream.travel(resume)).toBe(true)
+    expect(stream.current().location.at).toEqual(position)
+    stream.dispose()
+  })
+
   it('mantém apenas a vizinha mais próxima e ignora a pré-carga substituída', async () => {
     const secondRoad = { ...LANDSTRASSE, id: 'de-outra-estrada' }
     const twoExits = { ...ALTSTADT, exits: [ALTSTADT.exits[0],

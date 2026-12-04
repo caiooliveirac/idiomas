@@ -227,16 +227,19 @@ function CampaignWorld(p: World3DProps) {
 
   function controls(current: WorldView) {
     return (
-      <div className="seg flex-wrap" role="group" aria-label="Vista da cidade">
-        <button aria-pressed={current === 'beta'} onClick={() => choose('beta', current)}>Mundo (beta)</button>
-        <button aria-pressed={current === '3d'} onClick={() => choose('3d', current)}>3D</button>
-        <button aria-pressed={current === '2d'} onClick={() => choose('2d', current)}>2.5D</button>
+      <div className="max-w-full space-y-1">
+        <div className="seg flex-wrap" role="group" aria-label="Vista da Campanha">
+          <button aria-pressed={current === 'beta'} aria-describedby="beta-world-description" onClick={() => choose('beta', current)}>Mundo (beta)</button>
+          <button aria-pressed={current === '3d'} onClick={() => choose('3d', current)}>3D atual</button>
+          <button aria-pressed={current === '2d'} onClick={() => choose('2d', current)}>Cidade 2.5D</button>
+        </div>
+        <p id="beta-world-description" className="text-xs text-muted">Prévia do mundo conectado. Viaje entre regiões com seu caderno atual.</p>
       </div>
     )
   }
 
   if (view === 'beta' && !failure) {
-    if (Beta) return <Beta {...p} controls={controls('beta')} onFail={setFailure} />
+    if (Beta) return <Beta {...p} controls={controls('beta')} onFail={setFailure} onNotebook={() => choose('3d', 'beta')} />
     return (
       <section className="mb-10">
         <div className="flex justify-end mb-2">{controls('beta')}</div>

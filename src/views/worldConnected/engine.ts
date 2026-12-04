@@ -9,8 +9,8 @@ import { createStreaming, type Destination, type RegionFactory, type RegionVaria
 
 const SPEED = 4.8
 const REACH = 2.6
-const PITCH = 0.72
 const FADE_MS = 150
+const DEFAULT_VIEW = { yaw: Math.PI / 4, pitch: 0.72, distance: 18, targetHeight: 1.25 }
 
 type Quality = 'alta' | 'leve'
 type Actor = Point & { y: number; yaw: number; speed: number }
@@ -39,6 +39,7 @@ interface Options<Bytes> {
   canvas: HTMLCanvasElement
   regions: ReadonlyMap<string, RegionDef>
   start: Destination
+  notebookRegion?: string
   createFactory(renderer: THREE.WebGLRenderer): RegionFactory<Bytes, RegionVisual>
   variant?: (quality: Quality) => RegionVariant
   onState(state: EngineState): void
@@ -83,17 +84,18 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     throw error
   }
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 125)
-  const sphere = { yaw: Math.PI / 4, dist: 18, arm: 1 }
+  const sphere = { ...DEFAULT_VIEW, arm: 1 }
   const actor: Actor = { x: 0, y: 0, z: 0, yaw: Math.PI, speed: 0 }
   const target3 = new THREE.Vector3(), direction = new THREE.Vector3(), hit3 = new THREE.Vector3()
   const raycaster = new THREE.Raycaster(), armRay = new THREE.Ray(), ndc = new THREE.Vector2()
   const mountPicks = new Map<THREE.Object3D, Pick>()
   let focus: Point = actor, safe: Point = actor
+  let notebookPoint: Point | undefined
   let nav: ReturnType<typeof createNavigation> | null = null
   let targets: Target[] = []
   let route: Point[] = [], waypoint = 0, marker: Point | null = null, then: Target | null = null
   let near: Interaction | null = null, retry: Destination | undefined, visit = 0
-  let locked = true, running = true
+  let locked = true, running = true, paused = false
   let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
   let visible = inViewport(canvas)
   let quality: Quality = coarse ? 'leve' : 'alta'
@@ -136,6 +138,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     }
     if (state.phase === 'ready') {
       const { region, at } = state.location
+      if (!state.retry) Object.assign(sphere, region.view || DEFAULT_VIEW)
       nav = createNavigation(region)
       targets = targetsFor(region)
       for (const pick of stream.current().visual.picks) mountPicks.set(pick.object, pick)
@@ -153,10 +156,19 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   const stream = createStreaming({ regions: options.regions, factory, variant: () => options.variant?.(quality) || 'local', cover, onState: emit })
   const active = () => stream.current()?.location.region
-  const travel = (to: Destination) => stream.travel(to, safe)
+  function travel(to: Destination) {
+    if (active()?.id === options.notebookRegion) notebookPoint = { ...safe }
+    return stream.travel(to, safe)
+  }
+
+  function returnToNotebook() {
+    if (options.notebookRegion && active()?.id !== options.notebookRegion) {
+      return travel({ id: options.notebookRegion, spawn: 'home', position: notebookPoint })
+    }
+  }
 
   function beginPath(point: Point, target?: Target) {
-    if (locked || !nav) return false
+    if (locked || paused || !nav) return false
     cancelPath()
     const plan = target?.kind === 'resident' ? approach(target.at) : nav.path(actor, point, target ? 0 : undefined)
     if (!plan) { options.onPath?.(false); return false }
@@ -185,6 +197,11 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     return !!exit && beginPath(exit.at)
   }
 
+  function markExit(id: string) {
+    const exit = active()?.exits.find(e => e.id === id)
+    if (exit && !locked) { cancelPath(); marker = exit.at }
+  }
+
   function tap(x: number, y: number) {
     const visual = stream.current()?.visual
     if (!visual || drawnVisit !== visit) return
@@ -209,13 +226,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function interact(target = near?.target) {
     const region = active()
-    if (!target || locked || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
+    if (!target || locked || paused || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
     options.onInteract?.({ region, visit, target })
   }
 
   function orbit(radians: number) { sphere.yaw += radians }
-  function zoom(factor: number) { sphere.dist = THREE.MathUtils.clamp(sphere.dist * factor, 12, 24) }
-  const input = bindInput(canvas, { enabled: () => !locked && running, cancelPath, tap, orbit, zoom, interact })
+  function zoom(factor: number) { sphere.distance = THREE.MathUtils.clamp(sphere.distance * factor, 12, 24) }
+  const input = bindInput(canvas, { enabled: () => !locked && !paused && running, cancelPath, tap, orbit, zoom, interact })
 
   function move(dt: number, region: RegionDef) {
     if (!nav) return
@@ -277,10 +294,11 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     const k = 1 - Math.exp(-dt * 11)
     const follow = { x: focus.x + (actor.x - focus.x) * k, z: focus.z + (actor.z - focus.z) * k }
     focus = nav?.clear(actor, follow) ? follow : { x: actor.x, z: actor.z }
-    target3.set(focus.x, heightAt(region, focus) + 1.25, focus.z)
-    direction.set(Math.sin(sphere.yaw) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(sphere.yaw) * Math.cos(PITCH))
+    target3.set(focus.x, heightAt(region, focus) + sphere.targetHeight, focus.z)
+    const horizontal = Math.cos(sphere.pitch)
+    direction.set(Math.sin(sphere.yaw) * horizontal, Math.sin(sphere.pitch), Math.cos(sphere.yaw) * horizontal)
     armRay.set(target3, direction)
-    let dist = sphere.dist
+    let dist = sphere.distance
     for (const box of visual.cameraBlocks) {
       const intersection = armRay.intersectBox(box, hit3)
       if (intersection) {
@@ -292,9 +310,9 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       armRay.at(s, hit3)
       if (hit3.y < heightAt(region, hit3) + 0.25) { dist = s - 0.25; break }
     }
-    const arm = Math.max(0.025, dist / sphere.dist)
+    const arm = Math.max(0.025, dist / sphere.distance)
     sphere.arm += (arm - sphere.arm) * (arm < sphere.arm ? 1 : k)
-    armRay.at(sphere.dist * sphere.arm, camera.position)
+    armRay.at(sphere.distance * sphere.arm, camera.position)
     camera.lookAt(target3)
     for (const { object, at, radius } of visual.occluders || []) {
       object.visible = !occludesView(camera.position.x, camera.position.z, actor.x, actor.z, at.x, at.z, radius)
@@ -340,13 +358,19 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   }
 
   function schedule() {
-    if (running && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame)
+    if (running && !paused && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame)
   }
 
   function pause() {
     cancelAnimationFrame(raf)
     raf = last = sampleTime = sampleFrames = 0
     input.reset()
+  }
+
+  function setPaused(next: boolean) {
+    paused = next
+    if (paused) { pause(); cancelPath() }
+    else schedule()
   }
 
   function visibility() {
@@ -392,7 +416,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   schedule()
   void travel(options.start)
   return {
-    dispose, travel, goToExit, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
+    dispose, travel, returnToNotebook, goToExit, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
     retry: () => retry && travel(retry),
   }
 }

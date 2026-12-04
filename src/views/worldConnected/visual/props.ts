@@ -145,6 +145,38 @@ export function propModel(kind: string): Model {
       round(detail, [0, 1.65, 0.58], [0.093, 0.13, 0.093], '#6a766d', shapes.rock)
       break
     }
+    case 'kiosk': {
+      round(body, [0, 0.15, 0], [2.03, 0.30, 2.03], stone, shapes.octagon)
+      round(body, [0, 0.32, 0], [1.92, 0.15, 1.92], '#b0967b', shapes.octagon)
+      for (let i = 0; i < 8; i++) {
+        const angle = (i + 0.5) * Math.PI / 4
+        const x = Math.cos(angle) * 1.72, z = Math.sin(angle) * 1.72
+        round(body, [x, 1.63, z], [0.08, 2.50, 0.08], '#4a645b', shapes.pole)
+        round(detail, [x, 0.53, z], [0.15, 0.29, 0.15], '#7d8976', shapes.octagon)
+        const next = angle + Math.PI / 4
+        const dx = Math.cos(next) * 1.72, dz = Math.sin(next) * 1.72
+        beam(body, [x, 2.51, z], [(x + dx) / 2, 2.83, (z + dz) / 2], 0.075, 0.085, '#527166')
+        beam(body, [dx, 2.51, dz], [(x + dx) / 2, 2.83, (z + dz) / 2], 0.075, 0.085, '#527166')
+      }
+      round(body, [0, 2.89, 0], [2.03, 0.18, 2.03], '#486258', shapes.octagon)
+      round(body, [0, 3.27, 0], [2.09, 0.70, 2.09], '#5e7d70', shapes.cone)
+      round(body, [0, 3.69, 0], [0.105, 0.19, 0.105], '#bb9b60', shapes.ball)
+      break
+    }
+    case 'stone-parapet': {
+      box(body, [0, 0.37, 0], [6.4, 0.74, 0.38], '#ad9e86')
+      box(body, [0, 0.76, 0], [6.51, 0.13, 0.46], '#caba9d')
+      for (const x of [-3.03, 3.03]) box(body, [x, 0.42, 0], [0.43, 0.94, 0.53], stone)
+      for (let i = 0; i < 10; i++) for (const side of [-1, 1]) {
+        const x = (i - 4.5) * 0.58
+        box(detail, [x, 0.26 + (i % 2) * 0.28, side * 0.197], [0.55, 0.23, 0.033], i % 3 ? stone : '#bca991')
+      }
+      break
+    }
+    case 'marker-post':
+      box(body, [0, 0.79, 0], [0.13, 1.58, 0.13], '#675846')
+      box(body, [0, 1.58, 0], [1.85, 0.42, 0.12], '#9d896e')
+      break
     case 'arena':
       round(body, [0, 0.033, 0], [4.86, 0.064, 4.86], '#b89564', shapes.round)
       for (const wall of arenaWalls()) {
@@ -250,6 +282,9 @@ export function propSign(prop: RegionProp) {
     case 'prop/herb-stall': return { y: 2.03, x: 0, z: 0.98, width: 1.70, height: 0.39, yaw: 0, color: '#4e6c55' }
     case 'prop/stall': return { y: 2.03, x: 0, z: 0.98, width: 2.14, height: 0.38, yaw: 0, color: '#744b36' }
     case 'prop/stage': return { y: 2.76, x: 0, z: 1.70, width: 1.55, height: 0.44, yaw: 0, color: '#3e6356' }
+    case 'prop/kiosk': return { y: 2.87, x: 1.94, z: 0, width: 1.77, height: 0.31, yaw: Math.PI / 2, color: '#426358' }
+    case 'prop/litfass': return { y: 2.40, x: 0, z: 0.66, width: 0.83, height: 0.22, yaw: 0, color: '#426358' }
+    case 'prop/marker-post': return { y: 1.58, x: 0, z: 0.063, width: 1.78, height: 0.37, yaw: 0, color: '#426358' }
     case 'prop/arena': return { y: 2.18, x: -5.32, z: 0, width: 1.62, height: 0.47, yaw: -Math.PI / 2, color: '#64413d' }
     case 'prop/ubahn': return { y: 2.86, x: 0.45, z: 1.65, width: 0.61, height: 0.62, yaw: 0, color: '#345d78' }
     default: return undefined

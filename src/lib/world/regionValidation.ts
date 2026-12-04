@@ -8,6 +8,7 @@ const ID = /^[a-z0-9]+(?:[/-][a-z0-9]+)*$/
 const LANG_CODES = new Set(LANGS.map(lang => lang.code))
 const STATIONS = new Set(stations({ due: 0, newCards: 0, beast: null, quests: null, combos: [], leech: null }).map(s => s.id))
 const positive = (n: number) => Number.isFinite(n) && n > 0
+const color = (value: string) => /^#[a-f\d]{6}$/i.test(value)
 export const outsideExits = (region: RegionDef, point: Point) =>
   region.exits.every(exit => distance(exit.at, point) > exit.radius + AVATAR_RADIUS)
 
@@ -41,7 +42,10 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
   }
   verify(ID.test(region.id) && LANG_CODES.has(region.lang) && !!region.name.trim() && !!region.culture.trim(), 'identidade da região inválida')
   verify(positive(width) && positive(depth) && width >= 2 && depth >= 2 && width <= 80 && depth <= 80, 'dimensões fora de 2–80 m')
-  verify(Object.values(region.palette).every(color => /^#[a-f\d]{6}$/i.test(color)), 'paleta inválida')
+  verify(Object.values(region.palette).every(color), 'paleta inválida')
+  const view = region.view
+  if (view) verify(Number.isFinite(view.yaw) && view.pitch >= 0.4 && view.pitch <= 0.82 &&
+    view.distance >= 12 && view.distance <= 24 && view.targetHeight >= 1 && view.targetHeight <= 3, 'enquadramento inválido')
   const grid = region.terrain.heights
   if (grid) verify(Number.isInteger(grid.columns) && Number.isInteger(grid.rows) && grid.columns >= 2 && grid.rows >= 2 &&
     grid.meters.length === grid.columns * grid.rows && grid.meters.every(Number.isFinite), 'altura do terreno inválida')
@@ -52,7 +56,8 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
   keys(region.exits.map(x => x.id), 'saídas')
   keys(Object.keys(region.spawns), 'chegadas')
   verify(Object.hasOwn(region.spawns, 'home'), 'chegada home obrigatória')
-  for (const lot of region.lots) verify(box(lot.bounds) && Number.isInteger(lot.floors) && lot.floors > 0, `lote inválido: ${lot.id}`)
+  for (const lot of region.lots) verify(box(lot.bounds) && Number.isInteger(lot.floors) && lot.floors > 0 &&
+    (!lot.finish || Object.values(lot.finish).every(color)), `lote inválido: ${lot.id}`)
   for (const [i, lot] of region.lots.entries()) {
     for (const other of region.lots.slice(i + 1)) {
       verify(!(projections(lot.bounds, other.bounds) && projections(other.bounds, lot.bounds)), `lotes sobrepostos: ${lot.id}, ${other.id}`)
@@ -63,6 +68,14 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
     verify(obstacle.shape === 'circle' ? positive(obstacle.radius) && inside(obstacle.center, obstacle.radius) : box(obstacle.bounds), 'obstáculo fora da planta ou sem dimensão')
   }
   for (const path of region.terrain.paths) verify(path.points.length >= 2 && positive(path.width) && path.points.every(p => inside(p)), 'traçado de estrada inválido')
+  const paint = region.terrain.paint
+  if (paint?.plaza) {
+    const { at, width: w, depth: d, stone, inlay } = paint.plaza
+    verify(positive(w) && positive(d) && inside(at, w / 2, d / 2) && color(stone) && color(inlay), 'pintura da praça inválida')
+  }
+  for (const field of paint?.fields || []) verify(inside(field.at) && positive(field.width) && positive(field.depth) &&
+    Number.isFinite(field.yaw) && color(field.color), 'talhão inválido')
+  if (paint?.stream) verify(inside({ x: paint.stream.x, z: 0 }) && positive(paint.stream.width) && color(paint.stream.color), 'pintura do riacho inválida')
   for (const lot of region.lots) if (lot.station) verify(STATIONS.has(lot.station) && !!lot.door, `estação ou porta inválida: ${lot.id}`)
   for (const prop of region.props) if (prop.station) verify(STATIONS.has(prop.station) && !!prop.access, `estação ou acesso inválido: ${prop.id}`)
   for (const [i, resident] of region.residents.entries()) {
@@ -123,9 +136,10 @@ export function validateRegions(regions: readonly RegionDef[], assets: RegionAss
   if (registry.size !== regions.length) errors.push('IDs de região repetidos')
   if (nodes.size !== atlas.length) errors.push('IDs de nó repetidos')
   for (const node of atlas) {
-    if (!ID.test(node.id) || !LANG_CODES.has(node.lang) || !node.name.trim() ||
+    if (!ID.test(node.id) || !LANG_CODES.has(node.lang) || !node.name.trim() || !node.place.trim() || !node.description.trim() ||
+      !['available', 'planned'].includes(node.status) ||
       ![node.map.u, node.map.v].every(n => Number.isFinite(n) && n >= 0 && n <= 1) ||
-      (node.status === 'available' && registry.get(node.id)?.lang !== node.lang)) errors.push(`${node.id}: nó do atlas inválido`)
+      (node.status === 'available' ? registry.get(node.id)?.lang !== node.lang : registry.has(node.id))) errors.push(`${node.id}: nó do atlas inválido`)
   }
   for (const region of regions) {
     errors.push(...regionErrors(region, assets).map(error => `${region.id}: ${error}`))
