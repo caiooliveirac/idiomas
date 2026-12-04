@@ -76,3 +76,7 @@ Arquivos de todos: `App.tsx`, `state.tsx`, `prompts.ts`, `package.json`, FINDING
 - **Ponte (D-73).** O mensageiro funde o backup do Artifact com o Postgres `idiomas` no magalu. A página em idiomas.mnrs.com.br (D-74) não grava nesse banco. Não há corrida sozinha: um timer no magalu não alcança o claude.ai.
 - **Ouvido (D-76).** Nove frases geradas em alemão em https://idiomas.mnrs.com.br/audio/de/ . Gerar sem repetir: `docs/audio-elevenlabs.md`. Não fecha a W19.
 - **Voz humana (D-77).** Gravação do Tatoeba, com licença, nas frases do pacote de alemão. Prática: `docs/audio-humano.md`. No site, caderno alemão → Ouvir. Common Voice continua dependendo da conta do Caio.
+
+## Frente RPG — Freiburg viva (#168)
+
+A visão de produto e o backlog obrigatório RPG-01 a RPG-15 estão em [docs/rpg-visao-backlog.md](docs/rpg-visao-backlog.md). A missão #168 deve converter os requisitos em spec W24, issues, dependências, responsáveis, checkpoints e testes; a #137 deve preservar esta frente no roadmap de fronteira. Prioridade não elimina pendências. A expansão para os 25 idiomas depende de validar a cidade-piloto e o motor de replicação. Pesquisa e protótipos isolados podem rodar em paralelo; implementação/publicação depende da revisão do design e integração coordenada com #122 e #141.
