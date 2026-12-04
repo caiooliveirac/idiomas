@@ -19,6 +19,7 @@ import { mcpRoute, readJson } from './mcp.mjs'
 import { resolveAudio } from './audioPath.mjs'
 import { runSync, pgStore, SyncError } from './sync.mjs'
 import { corpusRoute, mediaKey, mediaPath } from './corpus.mjs'
+import { parseRange } from '../src/sw/range.mjs'
 import { speakRoute } from './speak.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -29,9 +30,9 @@ const audioRoot = join(root, 'audio')
 // W21 (D-85): modelos do mundo 3D. IDIOMAS_WORLD_DIR (ex.: /dados/world) vem antes do public/world do repositório
 const worldRoots = [process.env.IDIOMAS_WORLD_DIR, join(root, 'public/world')].filter(Boolean).map(p => normalize(p).replace(/\/$/, ''))
 const host = '127.0.0.1'
-const port = Number(process.env.PORT) || 3160
+const port = Number(process.env.PORT || 3160)
 let commit = null
-try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim() } catch { /* sem git */ }
+try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { /* sem git */ }
 
 // .env simples: CHAVE=valor por linha; não sobrescreve o que já veio do ambiente
 try {
@@ -91,6 +92,7 @@ const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -115,16 +117,32 @@ function send(res, status, body) {
   res.end(body)
 }
 
-function file(res, path, cache, method = 'GET') {
-  if (!path || !existsSync(path) || !statSync(path).isFile()) return false
-  res.writeHead(200, {
+function file(req, res, path, cache, { ranges = false, worker = false } = {}) {
+  if (!path || !existsSync(path)) return false
+  const info = statSync(path)
+  if (!info.isFile()) return false
+  const headers = {
     'content-type': types[extname(path)] || 'application/octet-stream',
-    'content-length': statSync(path).size,
+    'content-length': info.size,
     'cache-control': cache,
     'x-content-type-options': 'nosniff',
-  })
-  if (method === 'HEAD') { res.end(); return true }
-  createReadStream(path).pipe(res)
+  }
+  if (worker) headers['service-worker-allowed'] = '/'
+  if (ranges) headers['accept-ranges'] = 'bytes'
+  const requested = ranges && req.method === 'GET' && !req.headers['if-range'] && req.headers.range
+  const range = requested ? parseRange(requested, info.size) : null
+  if (requested && !range) {
+    res.writeHead(416, { ...headers, 'content-range': `bytes */${info.size}`, 'content-length': 0 })
+    res.end()
+    return true
+  }
+  if (range) {
+    headers['content-range'] = `bytes ${range.start}-${range.end}/${info.size}`
+    headers['content-length'] = range.end - range.start + 1
+  }
+  res.writeHead(range ? 206 : 200, headers)
+  if (req.method === 'HEAD') { res.end(); return true }
+  createReadStream(path, range ?? undefined).pipe(res)
   return true
 }
 
@@ -145,28 +163,28 @@ createServer((req, res) => {
   if (url.pathname === '/api/speak') return speakRoute(req, res, url, json)
   if (url.pathname.startsWith('/media/')) {
     const key = mediaKey(url.pathname)
-    if (file(res, key && mediaPath(mediaDir, key), 'public, max-age=31536000, immutable', req.method)) return
+    if (file(req, res, key && mediaPath(mediaDir, key), 'public, max-age=31536000, immutable', { ranges: true })) return
     return send(res, 404, 'sem mídia')
   }
   if (url.pathname === '/health') return send(res, 200, 'ok')
   const lang = url.pathname.match(/^\/lang\/([a-z]{2})(\.lex)?\.json$/)
   if (lang) {
     const path = inside(lang[2] ? lexs : packs, `${lang[1]}.json`)
-    if (file(res, path, 'public, max-age=86400', req.method)) return
+    if (file(req, res, path, 'public, max-age=86400')) return
     return send(res, 404, 'sem pacote')
   }
   if (url.pathname.startsWith('/world/')) {
     let rel = ''
     try { rel = decodeURIComponent(url.pathname.slice('/world/'.length)) } catch { return send(res, 400, 'caminho') }
     if (rel.includes('\0') || !/\.(glb|png|jpg|hdr|json|md)$/.test(rel)) return send(res, 404, 'sem modelo')
-    for (const base of worldRoots) if (file(res, inside(base, rel), 'public, max-age=604800', req.method)) return
+    for (const base of worldRoots) if (file(req, res, inside(base, rel), 'public, max-age=604800')) return
     return send(res, 404, 'sem modelo')
   }
   if (url.pathname === '/audio' || url.pathname.startsWith('/audio/')) {
     const rel = resolveAudio(url.pathname)
     const path = rel && inside(audioRoot, rel)
     const cache = rel && rel.endsWith('.mp3') ? 'public, max-age=86400' : 'no-store'
-    if (file(res, path, cache, req.method)) return
+    if (file(req, res, path, cache, { ranges: !!rel?.endsWith('.mp3') })) return
     return send(res, 404, 'sem áudio')
   }
   let rel = 'index.html'
@@ -176,10 +194,16 @@ createServer((req, res) => {
   }
   if (rel.includes('\0')) return send(res, 400, 'caminho')
   const asset = inside(dist, rel)
-  const cache = rel === 'index.html' ? 'no-store' : 'public, max-age=31536000, immutable'
-  if (file(res, asset, cache, req.method)) return
-  if (file(res, join(dist, 'index.html'), 'no-store', req.method)) return
+  if (rel === 'sw.js' || rel === 'manifest.webmanifest') {
+    if (file(req, res, asset, 'no-cache', { worker: rel === 'sw.js' })) return
+    return send(res, 404, 'sem arquivo')
+  }
+  const pwaAsset = /^(?:icone-[^/]+\.png|apple-touch-icon\.png|splash\/|atalhos\/)/.test(rel)
+  const cache = rel === 'index.html' ? 'no-store' : pwaAsset ? 'public, max-age=86400' : 'public, max-age=31536000, immutable'
+  if (file(req, res, asset, cache)) return
+  if (pwaAsset) return send(res, 404, 'sem imagem')
+  if (file(req, res, join(dist, 'index.html'), 'no-store')) return
   send(res, 404, 'sem build')
-}).listen(port, host, () => {
-  console.log(`idiomas em http://${host}:${port}`)
+}).listen(port, host, function () {
+  console.log(`idiomas em http://${host}:${this.address().port}`)
 })

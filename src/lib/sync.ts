@@ -15,6 +15,7 @@
 // A parte de cima é pura (SyncEngine recebe tudo por injeção); o runtime fica em startSync.
 
 import * as db from './store'
+import { flushEvents } from './events'
 import { LANGS } from './languages'
 
 export interface Change { path: string; data: any; deleted: boolean; rev: number }
@@ -183,14 +184,39 @@ const TOKEN_KEY = 'idiomas:sync-token'
 const DEV_KEY = 'idiomas:device'
 
 export type SyncMode = 'off' | 'artifact' | 'web'
-export const syncStatus: { mode: SyncMode; why: string; busy: boolean; last: number; pending: number; err: string; rev: number } =
-  { mode: 'off', why: '', busy: false, last: 0, pending: 0, err: '', rev: 0 }
+export const syncStatus: { mode: SyncMode; why: string; busy: boolean; last: number; pending: number; err: string; code: string; rev: number } =
+  { mode: 'off', why: '', busy: false, last: 0, pending: 0, err: '', code: '', rev: 0 }
 const subs = new Set<() => void>()
 export const onSyncStatus = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 const emit = () => subs.forEach(f => f())
 
 let engine: SyncEngine | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
+let saveTimer: ReturnType<typeof setTimeout> | null = null
+let watching = false
+
+export async function persistSyncState() {
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = null
+  if (engine) await db.setNow(STATE_PATH, engine.st).catch(() => {})
+}
+
+function watchConnection() {
+  if (watching || typeof window === 'undefined') return
+  watching = true
+  const resume = async () => {
+    await flushEvents().catch(() => {})
+    later(500)
+  }
+  window.addEventListener('online', resume)
+  window.addEventListener('pageshow', event => { if (event.persisted) void resume() })
+  window.addEventListener('pagehide', () => { void persistSyncState() })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') void persistSyncState()
+    else if (document.visibilityState === 'visible') void resume()
+  })
+  setInterval(() => { if (document.visibilityState === 'visible') void go() }, 90_000)
+}
 
 export const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || '' } catch { return '' } }
 export function setToken(t: string) { try { if (t) localStorage.setItem(TOKEN_KEY, t.trim()); else localStorage.removeItem(TOKEN_KEY) } catch { /* sem storage */ } }
@@ -224,7 +250,11 @@ async function transport(): Promise<{ mode: SyncMode; why: string; send?: (b: Sy
   return {
     mode: 'web', why: '', device: webDevice(), maxBytes: 1024 * 1024,
     send: async b => {
-      const r = await fetch('/api/sync', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(b) })
+      const r = await fetch('/api/sync', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(b) }).catch(error => {
+        if (error instanceof TypeError && navigator.onLine === true) throw { code: 'login' }
+        throw error
+      })
+      if (r.redirected || (r.ok && r.headers.get('content-type')?.startsWith('text/html'))) throw { code: 'login' }
       if (!r.ok) throw { code: r.status === 401 ? 'token' : r.status === 503 ? 'sync_off' : 'http_' + r.status }
       return r.json()
     },
@@ -236,6 +266,7 @@ const errText = (e: any) => {
   if (c === 'server_not_connected') return `Falta o conector "${CONNECTOR}" no claude.ai (Configurações › Conectores).`
   if (c === 'needs_reauth') return `Reconecte o conector "${CONNECTOR}" no claude.ai.`
   if (c === 'not_granted' || c === 'approval_required') return 'O acesso ao conector não foi permitido nesta página.'
+  if (c === 'login') return 'Sessão do site expirou: toque para entrar.'
   if (c === 'token') return 'Token recusado pelo servidor.'
   if (c === 'sync_off') return 'A sincronização está desligada no servidor.'
   if (c === 'tool_error') return 'O servidor recusou: ' + (e?.message || '')
@@ -243,12 +274,13 @@ const errText = (e: any) => {
 }
 
 async function go(opts: { pullOnly?: boolean } = {}) {
-  if (!engine) return
+  const current = engine
+  if (!current) return
   syncStatus.busy = true; emit()
-  try { await engine.round(opts); syncStatus.err = '' }
-  catch (e) { syncStatus.err = errText(e); console.warn('sync', e) }
+  try { await current.round(opts); syncStatus.err = ''; syncStatus.code = '' }
+  catch (e) { syncStatus.err = errText(e); syncStatus.code = e?.code || ''; console.warn('sync', e) }
   finally {
-    syncStatus.busy = false; syncStatus.last = engine.st.last; syncStatus.pending = engine.pending; syncStatus.rev = engine.st.rev; emit()
+    syncStatus.busy = false; syncStatus.last = current.st.last; syncStatus.pending = current.pending; syncStatus.rev = current.st.rev; emit()
   }
 }
 
@@ -264,27 +296,23 @@ function later(ms = 4000) {
  * (com teto de tempo), e o resto corre em segundo plano. `onApplied` recebe os caminhos que vieram do servidor.
  */
 export async function startSync(onApplied: (paths: string[]) => void | Promise<void>, bootMs = 10000) {
+  watchConnection()
+  await persistSyncState()
   const t = await transport()
   syncStatus.mode = t.mode; syncStatus.why = t.why; emit()
   if (!t.send) { engine = null; return }
   const st = await db.get<SyncState>(STATE_PATH).catch(() => null)
-  let saveT: ReturnType<typeof setTimeout> | null = null
   let ready = false
   engine = new SyncEngine({
     get: n => db.get(n), list: n => db.list(n), rawSet: db.rawSet, rawDel: db.rawDel, idle: db.idle,
     send: t.send, device: t.device, maxBytes: t.maxBytes,
     applied: p => (ready ? onApplied(p) : undefined),
-    saveState: s => { syncStatus.pending = Object.keys(s.dirty).length; if (saveT) clearTimeout(saveT); saveT = setTimeout(() => db.rawSet(STATE_PATH, s), 800) },
+    saveState: s => { syncStatus.pending = Object.keys(s.dirty).length; if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(persistSyncState, 800) },
   }, st)
-  db.setWriteHook(n => { engine?.mark(n, Date.now()); later() })
+  db.setWriteHook(n => { if (!skipPath(n)) { engine?.mark(n, Date.now()); later() } })
   await db.withTimeout(go({ pullOnly: true }), bootMs).catch(() => { /* segue com a cópia local */ })
   ready = true
   later(1500)
-  try {
-    setInterval(() => { if (document.visibilityState === 'visible') go() }, 90_000)
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') later(500) })
-    window.addEventListener('online', () => later(500))
-  } catch { /* sem DOM */ }
 }
 
 /** Troca o token do site e religa. */
