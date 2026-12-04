@@ -49,3 +49,7 @@ Pessoas realistas (I-174), só no pacote HD. A malha, a pele e a roupa vêm do p
 - "Mulher jovem, pele escura (MakeHuman)" — MakeHuman Community, mh-young-african-female, CC0 1.0
 - "Mulher jovem, pele clara (MakeHuman)" — MakeHuman Community, mh-young-caucasian-female, CC0 1.0
 - "Mulher mais velha, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-older-asian-female, CC0 1.0
+
+## NPCs gerados por IA (teste, só no site)
+
+- "Frau Yilmaz (Marktstand)": gerada no Meshy (https://www.meshy.ai) no plano Pro do dono do app, que dá a saída como privada e de propriedade do assinante. Pipeline em `scripts/world/meshy_npc.mjs`.

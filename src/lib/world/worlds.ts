@@ -41,7 +41,8 @@ export interface Prop { kind: PropKind; x: number; z: number; rot?: number; scal
 export interface MissionNpc { mission: string; name: string; x: number; z: number; look: Look; line: string }
 
 /** Aparência: modelo do kit + cores por nome de material. */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt'; colors?: Record<string, string>; scale?: number }
+/** `baker` é o teste do Meshy (só no pacote HD do site; sem ele cai no vestido do kit). */
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker'; colors?: Record<string, string>; scale?: number }
 
 export interface World {
   code: string
@@ -189,7 +190,7 @@ export const DE_WORLD: World = {
   missionNpcs: [
     { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
     { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
-    { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: DRESS('#b45309', '#c99366', '#1f1410'), line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
+    { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: { ...DRESS('#b45309', '#c99366', '#1f1410'), model: 'baker' }, line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
   ],
   decor: [
     // casas de fundo fechando a praça (fotos de Troyes, CC-BY Lost_Gecko); fora do mapa, sem colisão
