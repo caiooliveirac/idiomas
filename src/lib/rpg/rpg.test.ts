@@ -87,6 +87,17 @@ describe('missão-piloto: o mapa da feirante', () => {
     ])
   })
 
+  it('rota por compra (D-91): trabalhar na banca paga 8 €, a peça custa 6 €, e o trabalho paga uma vez só', () => {
+    const def = pilotQuest('B1')
+    let { run, inv } = play(def, ['ouvir-pedido', 'ir-antiquario'])
+    expect(options(def, run, inv).find(o => o.edge.id === 'compra-sued')!.bloqueio).toMatch(/falta euro/)
+    run = abandonar(def, run)
+    ;({ run, inv } = play(def, ['ouvir-pedido', 'banca', 'banca-ajuda', 'ir-antiquario', 'compra-sued'], inv, run))
+    expect(count(inv, 'euro')).toBe(2)
+    expect(count(inv, 'karte-sued')).toBe(1)
+    expect(count(inv, 'erdbeeren')).toBe(2)
+  })
+
   it('rota assistida chega ao mesmo prêmio, e a evidência fica marcada como assistida', () => {
     const def = pilotQuest('A0')
     const { run, inv } = play(def, ['ouvir-pedido-ajuda', 'ir-antiquario', 'aviso-ajuda', 'fundkiste', 'bilhete-ajuda', 'viajar-fr', 'theo-ajuda', 'volta', 'montar'])
