@@ -117,6 +117,19 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Galpão de tijolo com empenas e janelas em arco no lugar da caixa `brick`, placa e estação `ginasio` mantidas, fallback procedural sem o pacote ([capturas](../evidencias/issue-113/))
 - [ ] Medir no Android físico junto com o resto do pacote HD (I-171)
 
+### NPCs por peças (issue #138, teste)
+
+- Ciclo 1: corpo base por sexo, 24 peças CC0 e 8 peles pelo `scripts/world/hd_parts.mjs`; sorteio por semente em `src/lib/world/parts.ts`. A primeira captura mostrou o boneco do kit: a semente de teste saía vazia e só as aparências `man/woman/…` entravam no sorteio. A semente passou a ser procurada em mais tentativas e todo morador com semente usa as peças.
+
+- [x] Biblioteca em `<pasta>/hd/people/parts/` (2 corpos, 7 cabelos, 5 de cima, 4 de baixo, 4 sapatos, 4 presets de rosto, 8 peles), tudo no esqueleto `game_engine`, com manifest (autor, licença, origem, bytes, sha256, triângulos)
+- [x] Sorteio determinístico por `idioma:id do morador`, tint por paleta, saia xadrez, teste de unidade
+- [x] Materiais: pele 2K com relevo e `sheen`/`clearcoat`, tecido com `sheen` e normal map, olho com `clearcoat`, cabelo/sobrancelha/cílio com alpha
+- [x] Celular (`coarse`) e Artifact: versão de um arquivo (I-174 ou kit)
+- [x] [Peso por peça](../evidencias/issue-138/README.md): até 2,4 MB por NPC montado
+- [ ] Triângulos: 42 a 55 mil antes da máscara (meta ~25 mil). Falta um corpo base decimado ou o proxy `female_generic`/`male_generic` como LOD
+- [ ] Rodar o gerador no servidor (`node scripts/world/hd_parts.mjs /dados/world`) e o Caio comparar com a referência
+- [ ] Bolsa e mais roupas (os pacotes CC BY `shirts02`, `pants02`, `hair02` têm peças melhores; pedem crédito por peça)
+
 ### Próximas fatias (abertas, com motivo)
 - [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
 - [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma
