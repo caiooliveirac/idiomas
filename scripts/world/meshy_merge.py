@@ -40,9 +40,11 @@ if os.path.exists(p):
         head = f.read(20)
         doc = json.loads(f.read(struct.unpack('<I', head[12:16])[0]))
     gl_names = [a.get('name', '') for a in doc.get('animations', [])]
+    free = list(acts)  # cada ação serve a um clipe só (nomes vazios ou repetidos não podem pegar a mesma)
     for name, gl in zip(order, gl_names):
-        act = next((x for x in acts if x.name == gl), None) or next((x for x in acts if x.name.startswith(gl)), None)
+        act = next((x for x in free if gl and x.name == gl), None) or next((x for x in free if gl and x.name.startswith(gl)), None)
         if act:
+            free.remove(act)
             clips.append((name, act))
         else:
             print('sem ação para', name, gl)
