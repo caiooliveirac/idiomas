@@ -19,7 +19,7 @@ import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/w
 import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
-import { mapMarks, type Mark } from './world3d/hud/marks'
+import { mapMarks, withQuest, QUEST_MARK, type Mark } from './world3d/hud/marks'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
@@ -27,7 +27,12 @@ import { Duel } from './world3d/hud/Duel'
 import { Radio } from './world3d/hud/Radio'
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
-import { L } from '../state'
+import { Adventure } from './rpg/Adventure'
+import { activeQuest, type QuestView } from '../lib/rpg/save'
+import { L, app } from '../state'
+import { TapText } from './WordSheet'
+import { glossForLine } from '../lib/rpg/curriculum'
+import * as store from '../lib/store'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
 
@@ -73,7 +78,7 @@ export default function World3D(p: World3DProps) {
   return <Scene {...p} toggle={toggle} onFail={setFailed} />
 }
 
-type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu'
+type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu' | 'adv'
 
 /** Texto que aparece letra a letra (fala do morador); toque completa. */
 function useTyped(text: string | null) {
@@ -100,7 +105,11 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const accent = cover(p.code).light
   const world = useMemo(() => worldFor(p.code, greet(p.code), accent), [p.code, accent])
   const placed = useMemo(() => placeNpcs(world, p.npcs), [world, p.npcs])
-  const marks = useMemo(() => mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [world, placed, p.stations])
+  /** Aventura ativa (missão-piloto do RPG): relida ao abrir o mundo e ao fechar a janela, porque o passo muda. */
+  const [quest, setQuest] = useState<QuestView | null>(null)
+  const [questTick, setQuestTick] = useState(0)
+  useEffect(() => { let on = true; void activeQuest(p.code).then(v => { if (on) setQuest(v) }).catch(() => { /* sem aventura */ }); return () => { on = false } }, [p.code, questTick])
+  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), quest && quest.estado !== 'feita' ? quest.npc : undefined), [world, placed, p.stations, quest])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [near, setNear] = useState<Near | null>(null)
   const [talk, setTalk] = useState<Near | null>(null)
@@ -108,6 +117,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
   const [play, setPlayS] = useState(playPref)
   const [win, setWin] = useState<Win>(null)
+  // ao sair da Aventura por qualquer caminho (X, Esc, U, outra janela), grava o que estava adiado e relê o passo
+  const wasAdv = useRef(false)
+  useEffect(() => {
+    if (wasAdv.current && win !== 'adv') { store.flushDelayed(); void store.idle().then(() => setQuestTick(t => t + 1)) }
+    wasAdv.current = win === 'adv'
+  }, [win])
   const [room, setRoom] = useState<{ room: Room; name: string; sub: string } | null>(null)
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
@@ -118,6 +133,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   const lang = byCode(p.code)
   const hud = p.hud
+  // tocar na palavra abre o painel do léxico (WordSheet), que usa o idioma aberto: só quando a fala é dele
+  const tap = p.code === app.global.current
 
   const setPlay = (b: boolean) => {
     setPlayS(b); setWin(null); setTalk(null); setEnc(null)
@@ -215,6 +232,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const cur = markOf(talk)
   const curNpc = cur?.kind === 'npc' ? placed.find(x => x.npc.id === cur.id) : null
   const curMission = cur?.kind === 'mission' ? world.missionNpcs.find(x => x.mission === cur.id) : null
+  // a pessoa do próximo passo da aventura oferece a janela no balão
+  const questHere = !!(quest && quest.estado !== 'feita' && cur && quest.npc && QUEST_MARK[quest.npc] === cur.id)
   const line = curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
   // frases reais com gravação humana (Tatoeba do repositório e, no site, o Corpus Engine): o morador fala uma delas
   const [reals, setReals] = useState<RealLine[]>([])
@@ -306,8 +325,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (room) return
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
-      const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast' }
-      if (w[k] && (hud || k === 'm' || k === 'j')) { e.preventDefault(); setWin(x => (x === w[k] ? null : w[k])) }
+      const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', ...(quest ? { u: 'adv' as Win } : {}) }
+      if (w[k] && (hud || k === 'm' || k === 'j' || k === 'u')) { e.preventDefault(); setWin(x => (x === w[k] ? null : w[k])) }
     }
     addEventListener('keydown', f)
     return () => removeEventListener('keydown', f)
@@ -372,7 +391,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 <Minimap world={world} marks={marks} pose={pose} accent={accent} size={miniSize} onOpen={() => setWin('map')} />
               </div>
               {hud && <Tracker d={hud} marks={marks} open={trackOpen} setOpen={setTrackOpen} onBeast={() => setWin('beast')}
-                onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
+                onQuest={qq => openGo(qq.go)} onMark={walkTo}
+                adv={quest && { title: quest.title, step: quest.step, done: quest.estado === 'feita' }} onAdv={() => setWin('adv')} />}
             </div>
 
             {/* balão de fala preso à cabeça do morador ou à porta */}
@@ -382,7 +402,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 {talk && real && heard !== real.key && !narrow ? (
                   <button className="hud-balloon-t" onClick={() => setHeard(real.key)} title="Mostrar o texto">{realOn ? 'Ouvindo…' : 'Ouça primeiro; toque para ler'}</button>
                 ) : talk && balloonLine && !narrow ? (
-                  <button className="hud-balloon-t" lang={p.code} style={{ fontFamily: lang?.font }} onClick={finish}>{typed}<span className="opacity-0">{balloonLine.slice(typed.length)}</span></button>
+                  typed.length >= balloonLine.length && tap
+                    ? <div className="hud-balloon-t tap"><TapText as="span" text={balloonLine} glossFor={glossForLine(p.code, balloonLine) as any} /></div>
+                    : <button className="hud-balloon-t" lang={p.code} style={{ fontFamily: lang?.font }} onClick={finish}>{typed}<span className="opacity-0">{balloonLine.slice(typed.length)}</span></button>
                 ) : !talk && (
                   <button className="hud-balloon-a" onClick={() => setTalk(near)}>{focusMark.kind === 'station' ? 'Entrar' : 'Falar'}{!coarse && <kbd>Enter</kbd>}</button>
                 )}
@@ -400,17 +422,18 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                       <div className="hud-real">
                         <button className="hud-roll sm flex-none" onClick={() => sayReal(real)} aria-label="Ouvir a frase real de novo"><Icon n={realOn ? 'sound' : 'play'} size={13} /></button>
                         {heard === real.key || (!narrow && !offscreen) ? (
-                          heard === real.key ? <span className="min-w-0"><span className="display text-[16.5px] leading-snug block" lang={p.code} style={{ fontFamily: lang?.font }}>{real.text}</span>{real.tr && <span className="text-[12px] opacity-70 block">{real.tr}</span>}<span className="text-[10.5px] opacity-55 block">voz humana · {real.credit}</span></span>
+                          heard === real.key ? <span className="min-w-0">{tap ? <TapText as="span" className="display text-[16.5px] leading-snug block" text={real.text} glossFor={glossForLine(p.code, real.text) as any} /> : <span className="display text-[16.5px] leading-snug block" lang={p.code} style={{ fontFamily: lang?.font }}>{real.text}</span>}{real.tr && <span className="text-[12px] opacity-70 block">{real.tr}</span>}<span className="text-[10.5px] opacity-55 block">voz humana · {real.credit}</span></span>
                             : <span className="text-[12.5px] opacity-80">Frase real, voz de uma pessoa. <button className="underline" onClick={() => setHeard(real.key)}>Ler</button></span>
                         ) : <button className="text-[12.5px] underline opacity-85 text-left" onClick={() => setHeard(real.key)}>{realOn ? 'Ouvindo… ' : ''}Frase real gravada por uma pessoa: toque para ler</button>}
                       </div>
                     )}
-                    {(offscreen || narrow || real) && line && <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>}
+                    {(offscreen || narrow || real) && line && (tap ? <TapText className="display text-[16.5px] leading-snug mt-0.5" text={line} glossFor={glossForLine(p.code, line) as any} /> : <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>)}
                     <p className="text-[12.5px] opacity-80 mt-0.5">{cur.kind === 'mission' ? cur.label : curNpc?.npc.done ? `${task} · feito` : `Desafio: ${task}`}</p>
                   </div>
                 </div>
                 <div className="flex gap-1.5 mt-2.5 flex-wrap">
                   {act && <button className="btn sm y" onClick={act.run}>{act.label}</button>}
+                  {questHere && <button className="btn sm y" onClick={() => { setTalk(null); setWin('adv') }}><Icon n="quest" size={15} />{quest!.estado === 'nova' ? 'Aventura nova' : 'Aventura'}</button>}
                   {line && <button className="btn sm hud-ghost" onClick={() => say(line)} aria-label="Ouvir a fala"><Icon n="sound" size={16} />Ouvir</button>}
                   <button className="btn sm hud-ghost" onClick={bye}>Até logo</button>
                 </div>
@@ -426,6 +449,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                       <i className="hud-sep" aria-hidden />
                       {hud && <MenuButton icon="person" label="Ficha" k="C" onClick={() => setWin('sheet')} />}
                       {hud && <MenuButton icon="star" label="Skills" k="K" onClick={() => setWin('skills')} />}
+                      {quest && <MenuButton icon="quest" label="Aventura" k="U" onClick={() => setWin('adv')} badge={quest.estado === 'nova' ? '!' : undefined} />}
                       <MenuButton icon="scroll" label="Diário" k="J" onClick={() => setWin('journal')} badge={todo ? `${todo}!` : undefined} />
                       <MenuButton icon="map" label="Mapa" k="M" onClick={() => setWin('map')} />
                     </>
@@ -457,6 +481,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {win === 'journal' && hud && <JournalWin d={hud} marks={marks} onClose={() => setWin(null)} onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
             {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
               onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
+            {win === 'adv' && <Adventure lang={p.code} onClose={() => setWin(null)} />}
             {win === 'menu' && (
               <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>
                 <div className="grid gap-4 text-sm">

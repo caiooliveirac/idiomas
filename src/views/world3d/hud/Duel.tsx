@@ -17,6 +17,7 @@ import DrillCard, { ctxFor, type DrillResult } from '../../DrillCard'
 import { MinedCtx } from '../../MinedCtx'
 import { VisualCard } from '../../../lib/visual/Stage'
 import { rateCard } from '../../reviewCore'
+import { TapText } from '../../WordSheet'
 import { speakSituation } from '../../../lib/speech/eleven'
 import { loadHuman, playHuman, stopHuman, humanCredit, type HumanClip } from '../../../data/lang/human'
 import { Icon } from './icons'
@@ -130,7 +131,10 @@ export function Duel({ code, place, hud, onClose, onFull }: { code: string; plac
               <button className="hud-card face" onClick={() => !flip && setFlip(true)} aria-label={flip ? 'Card virado' : 'Virar o card (espaço)'}>
                 <span className="hud-card-top"><span>{THEMES[c.domain || '']?.pt || c.domain}</span><span>{isNew(c) ? 'novo' : c.state === 'review' ? `firmeza ${(c.S || 0).toFixed(0)} d` : 'aprendendo'}</span></span>
                 {c.vis ? <span className="block"><VisualCard card={c} flip={flip} code={code} /></span>
-                  : <span className="sent font-read text-[clamp(21px,4.6vw,28px)] leading-snug block" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(front) }} />}
+                  : flip && code === app.global.current
+                    // virado: cada palavra abre tradução e explicação (o painel do léxico), sem entregar a resposta antes
+                    ? <TapText as="span" className="sent text-[clamp(21px,4.6vw,28px)] leading-snug block" text={front.replace(/\*\*/g, '')} />
+                    : <span className="sent font-read text-[clamp(21px,4.6vw,28px)] leading-snug block" dir={lang.rtl ? 'rtl' : 'ltr'} style={{ fontFamily: lang.font }} dangerouslySetInnerHTML={{ __html: boldMarks(front) }} />}
                 {c.vis ? (!flip && <span className="text-[13px] opacity-65 block mt-auto">Lembre antes de virar. Toque ou espaço.</span>) : flip ? (
                   <span className="hud-card-back">
                     <b className="font-read text-[22px] block" style={{ fontFamily: lang.font }}>{c.lemma}</b>
