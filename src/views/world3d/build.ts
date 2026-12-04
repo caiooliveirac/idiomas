@@ -7,6 +7,8 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { Building, Prop, Look, Sign } from '../../lib/world/worlds'
 import kit from '../../lib/world/kit.json'
 import { facade, tiles, signTex, posters, stripes, sand, labelTex } from './textures'
+import type { Variant } from '../../lib/world/variants'
+import { loadMask, tintMaterial, widen, type RegionInfo } from './variants'
 
 // ---------------------------------------------------------------- kit
 
@@ -408,6 +410,8 @@ const MODEL: Record<Look['model'], { id: string; h: number; kit?: string }> = {
   woman: { id: 'woman', h: 1.7 }, dress: { id: 'dress', h: 1.68 }, alt: { id: 'alt', h: 1.7 },
   // gerada pelo Meshy (scripts/world/meshy_npc.mjs); sem o pacote HD usa o vestido do kit
   baker: { id: 'baker', h: 1.68, kit: 'dress' },
+  // bases dos figurantes (issue #156); só aparecem com o pacote HD e a máscara de regiões
+  base_m: { id: 'base_m', h: 1.79, kit: 'man' }, base_old: { id: 'base_old', h: 1.72, kit: 'suit' }, base_young: { id: 'base_young', h: 1.66, kit: 'woman' },
 }
 
 /** Ações por nome de clipe (Quaternius usa "CharacterArmature|Run", o worker usa "HumanArmature|Man_Run"). */
@@ -420,7 +424,7 @@ const CLIP: Record<string, string[]> = {
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
 
 /** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
-const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker'])
+const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young'])
 
 /**
  * GLB do pacote HD, se o manifest citar o id. A frente medida no export é +Z (dedo à frente do pé;
@@ -436,10 +440,13 @@ async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
   return g?.scene ? g : null
 }
 
-/** Boneco do kit com cores por material; no site, a versão realista quando o pacote HD existe. Se o arquivo faltar, um boneco simples. */
-export async function person(look: Look, base: string): Promise<Rig> {
+/** Boneco do kit com cores por material; no site, a versão realista quando o pacote HD existe. Se o arquivo faltar, um boneco simples.
+ *  `variant` (figurante, issue #156) recolore pela máscara de regiões e mexe nas proporções; sem a máscara, nada muda. */
+export async function person(look: Look, base: string, variant?: Variant): Promise<Rig> {
   const m = MODEL[look.model]
   const hd = await loadHdPerson(m.id, base)
+  const reg = variant && hd ? (await hdRegions(base))?.get(m.id) : undefined
+  const mask = reg ? await loadMask(`${base}world/hd/people/${reg.file}`) : null
   const g = hd || await loadKit(m.kit || m.id, base)
   if (!g) {
     const root = new THREE.Group()
@@ -470,9 +477,12 @@ export async function person(look: Look, base: string): Promise<Rig> {
       if (hd) { if (sm.metalness >= 1 && !sm.metalnessMap) sm.metalness = 0; return mt }
       sm.metalness = 0; sm.roughness = Math.max(0.55, sm.roughness); return mt
     }
-    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(x => fixMetal(recolor(x))) : fixMetal(recolor(mesh.material))
+    const tint = (mt: THREE.Material) => (mask && reg && variant ? tintMaterial(mt, mask, variant, reg.means) : mt)
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(x => tint(fixMetal(recolor(x)))) : tint(fixMetal(recolor(mesh.material)))
   })
+  // a altura sai da pose de origem; a largura (ombro e quadril) entra depois, só em dois ossos
   const wrap = fit(root, m.h * (look.scale || 1))
+  if (mask && variant) { widen(root, variant.width); wrap.userData.variant = variant.seed }
   wrap.userData.model = look.model
   const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}
   const byName = new Map(g.animations.map(a => [a.name.split('|').pop()!, a]))
@@ -500,20 +510,44 @@ export function play(r: Rig, k: string, fade = 0.2, speed = 1) {
 
 // ---------------------------------------------------------------- pacote HD (só no site)
 
-let hdIndex: Promise<Set<string> | null> | null = null
-/** Lista do pacote HD em /world/hd/manifest.json (Poly Haven, CC0, servido de /dados/world). No Artifact não existe: null. */
-export function hdManifest(base = ''): Promise<Set<string> | null> {
-  if (!hdIndex) {
-    hdIndex = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
+type HdItem = { id: string; file: string; regions?: string; regionMeans?: (number[] | null)[] }
+let hdRaw: Promise<HdItem[] | null> | null = null
+function hdItems(base: string): Promise<HdItem[] | null> {
+  if (!hdRaw) {
+    hdRaw = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
       ? fetch(base + 'world/hd/manifest.json').then(r => (r.ok ? r.json() : null)).catch(() => null)
       : Promise.resolve(null)
     ).then((raw: unknown) => {
-      type It = { id: string; file: string }
-      const m = Array.isArray(raw) ? (raw as It[]) : (raw as { items?: It[] } | null)?.items
-      return Array.isArray(m) ? new Set(m.filter(x => /\.glb$/.test(x.file)).map(x => x.file.split('/').pop()!.replace(/\.glb$/, ''))) : null
+      const m = Array.isArray(raw) ? (raw as HdItem[]) : (raw as { items?: HdItem[] } | null)?.items
+      return Array.isArray(m) ? m.filter(x => x && typeof x.file === 'string') : null
     })
   }
+  return hdRaw
+}
+
+let hdIndex: Promise<Set<string> | null> | null = null
+/** Lista do pacote HD em /world/hd/manifest.json (Poly Haven, CC0, servido de /dados/world). No Artifact não existe: null. */
+export function hdManifest(base = ''): Promise<Set<string> | null> {
+  if (!hdIndex) hdIndex = hdItems(base).then(m => (m ? new Set(m.filter(x => /\.glb$/.test(x.file)).map(x => x.file.split('/').pop()!.replace(/\.glb$/, ''))) : null))
   return hdIndex
+}
+
+let hdReg: Promise<Map<string, RegionInfo> | null> | null = null
+/** Pessoas do pacote com máscara de regiões (`regions` e `regionMeans` no manifest, issue #156). Sem pacote: null. */
+export function hdRegions(base = ''): Promise<Map<string, RegionInfo> | null> {
+  if (!hdReg) {
+    hdReg = hdItems(base).then(m => {
+      if (!m) return null
+      const out = new Map<string, RegionInfo>()
+      for (const x of m) {
+        // só o nome do arquivo, ao lado do GLB: o manifest não escolhe caminho
+        if (typeof x.regions !== 'string' || !/^[\w.-]+\.png$/.test(x.regions) || !Array.isArray(x.regionMeans)) continue
+        out.set(x.file.split('/').pop()!.replace(/\.glb$/, ''), { file: x.regions, means: x.regionMeans })
+      }
+      return out
+    })
+  }
+  return hdReg
 }
 
 const hdCache = new Map<string, Promise<GLTF | null>>()
