@@ -21,6 +21,12 @@ import { mapMarks, type Mark } from './world3d/hud/marks'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
+import { Duel } from './world3d/hud/Duel'
+import { Radio } from './world3d/hud/Radio'
+import { realLinesFor, pickLine, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
+import { L } from '../state'
+import { today } from '../lib/text'
+import { isNew } from '../lib/fsrs'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
@@ -98,6 +104,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [win, setWin] = useState<Win>(null)
   const [room, setRoom] = useState<{ room: Room; name: string; sub: string } | null>(null)
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
+  /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
+  const [enc, setEnc] = useState<null | { kind: 'duel' | 'radio'; place: string }>(null)
   const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
   const [banner, setBanner] = useState(false)
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
@@ -105,7 +113,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const hud = p.hud
 
   const setPlay = (b: boolean) => {
-    setPlayS(b); setWin(null); setTalk(null)
+    setPlayS(b); setWin(null); setTalk(null); setEnc(null)
     try { localStorage.setItem(PLAY, b ? '1' : '0') } catch { /* sem storage */ }
     // celular: tela cheia de verdade esconde a barra do navegador (o iframe do Artifact pode recusar)
     if (coarse) {
@@ -169,11 +177,21 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     setTimeout(() => { setRoom({ room: r, name, sub }); setFade(null) }, reduce ? 0 : 520)
   }
   const leaveRoom = () => { setRoom(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
+  const leaveEnc = () => { setEnc(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
+  /** Do encontro para a aba completa (gerar palavras, baralho, ditado), ainda dentro do mundo. */
+  const fullOf = (e: { kind: 'duel' | 'radio'; place: string }) => { const go = e.kind === 'duel' ? 'cards' : 'ouvir'; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
+  // janela ou encontro aberto: o teclado é do HUD, não do boneco
+  useEffect(() => { eng.current?.setInput(!win && !enc && !room) }, [win, enc, room])
   const stationName = (go: string) => marks.find(m => m.kind === 'station' && m.go === go)?.name
   /** Destino de um desafio, missão do dia ou skill. */
   const openGo = (target: string, who?: string) => {
     if (target === '#fera') { setTalk(null); setWin('beast'); return }
     if (target === 'campanha' || target === '#chefe') { enter(who || 'Chefe da semana', 'Frases inéditas, sem pista', { kind: 'boss' }); return }
+    if (target === 'cards' || target === 'ouvir') {
+      setTalk(null); setWin(null); if (!play) setPlay(true)
+      setEnc({ kind: target === 'cards' ? 'duel' : 'radio', place: who || stationName(target) || (target === 'cards' ? 'Arquivo' : 'Rádio') })
+      return
+    }
     const r = ROOMS[target]
     if (r) { enter(who || stationName(target) || r.title, r.title, { kind: 'view', go: target }); return }
     setPlay(false); goTo(target)
@@ -191,7 +209,28 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const curNpc = cur?.kind === 'npc' ? placed.find(x => x.npc.id === cur.id) : null
   const curMission = cur?.kind === 'mission' ? world.missionNpcs.find(x => x.mission === cur.id) : null
   const line = curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
-  const [typed, finish] = useTyped(talk ? line : null)
+  // frases reais com gravação humana (Tatoeba do repositório e, no site, o Corpus Engine): o morador fala uma delas
+  const [reals, setReals] = useState<RealLine[]>([])
+  const studying = useMemo(() => {
+    const d = L(p.code), now = Date.now()
+    const due = d ? d.cards.filter(c => !isNew(c) && (c.due || 0) <= now).map(c => c.lemma) : []
+    return [p.ctx.lemma, ...due].filter((x): x is string => !!x).map(x => x.replace(/^(der|die|das|el|la|le|il|lo) /i, '')).slice(0, 12)
+  }, [p.code, p.ctx.lemma])
+  useEffect(() => { let live = true; realLinesFor(p.code, studying).then(x => live && setReals(x)).catch(() => { /* sem frases reais */ }); return () => { live = false } }, [p.code])
+  const real = talk && cur && cur.kind !== 'station' ? pickLine(reals, `${cur.kind}:${cur.id}|${today()}`, studying) : null
+  const [heard, setHeard] = useState<string | null>(null)
+  const [realOn, setRealOn] = useState(false)
+  const sayReal = (l: RealLine) => { setRealOn(true); void playLine(l).then(() => { setRealOn(false); setHeard(l.key) }) }
+  // ao abrir a conversa, o morador fala a frase real primeiro (ouvir antes de ler)
+  useEffect(() => {
+    setHeard(null)
+    let auto = true
+    try { auto = localStorage.getItem('idiomas.mundo.voz') !== '0' } catch { /* */ }
+    if (real && auto) sayReal(real)
+    return () => stopLine()
+  }, [real?.key, talk?.id])
+  const balloonLine = real ? (heard === real.key ? real.text : null) : line
+  const [typed, finish] = useTyped(talk ? balloonLine : null)
   // D-90: cada morador tem uma voz fixa (elenco do idioma em voices.json); no Artifact a voz do Claude ignora o campo
   const who = curNpc ? `npc:${curNpc.npc.id}` : curMission ? `npc:${curMission.mission}` : undefined
   const say = (t: string) => { void speak([{ text: t, voice: who }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
@@ -236,6 +275,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     const typing = (t: EventTarget | null) => !!(t as HTMLElement)?.closest?.('input, textarea, select, [contenteditable=true]')
     const f = (e: KeyboardEvent) => {
       if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (enc) return // o encontro cuida do próprio teclado (Esc, espaço, 1–4)
       const k = e.key.toLowerCase()
       if (k === 'escape') {
         if (room) { if (!(e.target as HTMLElement)?.closest?.('.hud-room-b')) leaveRoom() }
@@ -294,7 +334,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
           </div>
         )}
 
-        {play && !room && (
+        {play && !room && !enc && (
           <div className="hud-root">
             {ready && !ready.kit && <div className="hud-panel hud-note">Modelos 3D indisponíveis aqui: bonecos simples.</div>}
             {banner && <div className="hud-banner" aria-hidden><span className="kicker !text-[#f4efe4cc]">{p.title}</span><b className="display" style={{ fontFamily: lang?.font }}>{world.title}</b></div>}
@@ -320,8 +360,10 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {focusMark && (
               <div ref={balloon} className={'hud-balloon ' + (talk ? 'talk' : 'hint')} style={{ visibility: 'hidden' }}>
                 <span className="hud-balloon-n"><Icon n={markIcon(focusMark)} size={13} />{focusMark.name}</span>
-                {talk && line && !narrow ? (
-                  <button className="hud-balloon-t" lang={p.code} style={{ fontFamily: lang?.font }} onClick={finish}>{typed}<span className="opacity-0">{line!.slice(typed.length)}</span></button>
+                {talk && real && heard !== real.key && !narrow ? (
+                  <button className="hud-balloon-t" onClick={() => setHeard(real.key)} title="Mostrar o texto">{realOn ? 'Ouvindo…' : 'Ouça primeiro; toque para ler'}</button>
+                ) : talk && balloonLine && !narrow ? (
+                  <button className="hud-balloon-t" lang={p.code} style={{ fontFamily: lang?.font }} onClick={finish}>{typed}<span className="opacity-0">{balloonLine.slice(typed.length)}</span></button>
                 ) : !talk && (
                   <button className="hud-balloon-a" onClick={() => setTalk(near)}>{focusMark.kind === 'station' ? 'Entrar' : 'Falar'}{!coarse && <kbd>Enter</kbd>}</button>
                 )}
@@ -335,7 +377,16 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                   <span className="hud-portrait sm"><Icon n={markIcon(cur)} size={20} /></span>
                   <div className="min-w-0 flex-1">
                     <b className="text-[14px] block">{cur.name}</b>
-                    {(offscreen || narrow) && line && <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>}
+                    {real && (
+                      <div className="hud-real">
+                        <button className="hud-roll sm flex-none" onClick={() => sayReal(real)} aria-label="Ouvir a frase real de novo"><Icon n={realOn ? 'sound' : 'play'} size={13} /></button>
+                        {heard === real.key || (!narrow && !offscreen) ? (
+                          heard === real.key ? <span className="min-w-0"><span className="display text-[16.5px] leading-snug block" lang={p.code} style={{ fontFamily: lang?.font }}>{real.text}</span>{real.tr && <span className="text-[12px] opacity-70 block">{real.tr}</span>}<span className="text-[10.5px] opacity-55 block">voz humana · {real.credit}</span></span>
+                            : <span className="text-[12.5px] opacity-80">Frase real, voz de uma pessoa. <button className="underline" onClick={() => setHeard(real.key)}>Ler</button></span>
+                        ) : <button className="text-[12.5px] underline opacity-85 text-left" onClick={() => setHeard(real.key)}>{realOn ? 'Ouvindo… ' : ''}Frase real gravada por uma pessoa: toque para ler</button>}
+                      </div>
+                    )}
+                    {(offscreen || narrow || real) && line && <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>}
                     <p className="text-[12.5px] opacity-80 mt-0.5">{cur.kind === 'mission' ? cur.label : curNpc?.npc.done ? `${task} · feito` : `Desafio: ${task}`}</p>
                   </div>
                 </div>
@@ -407,6 +458,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             )}
           </div>
         )}
+
+        {play && !room && enc?.kind === 'duel' && <Duel code={p.code} place={enc.place} hud={hud} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'radio' && <Radio code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
 
         {fade && <DoorFade name={fade.name} sub={fade.sub} />}
 

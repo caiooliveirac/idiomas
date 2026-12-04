@@ -269,6 +269,9 @@ Pedido do Caio: Campanha em 3D com boneco de qualidade, cenário típico de cada
 | [x] | I-185 | Balão de fala preso à cabeça do morador | Caio | implementado | `engine.project`, `World3D.tsx` | letra a letra; opções embaixo |
 | [x] | I-186 | Entrar em casa e missão sem sair do mundo | Caio | implementado | `hud/Interior.tsx` | transição de porta; motor pausa |
 | [ ] | I-187 | Atalho "Mundo" do PWA abre no modo Jogar | W22 | aberto | | depois do #144 |
+| [x] | I-188 | Duelo de cards dentro do mundo | Caio | implementado | `hud/Duel.tsx`, `reviewCore.ts` | mesma nota da aba Cards |
+| [x] | I-189 | Rádio dentro do mundo | Caio | implementado | `hud/Radio.tsx`, `listenCore.ts` | perguntas só depois do áudio |
+| [x] | I-190 | Morador fala frase real com voz humana | Caio | implementado | `hud/realLines.ts` | Tatoeba do repo; Corpus Engine no site |
 
 ## 5. O que só você destrava
 

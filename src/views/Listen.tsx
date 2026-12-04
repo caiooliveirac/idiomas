@@ -3,15 +3,16 @@ import { AnimatePresence } from 'motion/react'
 import { app, L, day, saveDay, saveListen, addCards, bump, saveEp, go, type Episode } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
 import { LISTEN_TOPICS, listenPrompt } from '../lib/prompts'
-import { speak, stopSpeaking, canSpeak, engineName } from '../lib/claude'
+import { stopSpeaking, canSpeak, engineName } from '../lib/claude'
 import { useAsk, useCaps, Panel, Empty } from '../ui'
 import { today, sentences, tokenize, norm } from '../lib/text'
 import { WordSheet, type Gloss } from './WordSheet'
 import { HumanVoices } from './HumanVoices'
 import { CorpusDictation } from './CorpusDictation'
-import { logEvent, pctResult } from '../lib/events'
+import { logEvent } from '../lib/events'
+import { playEpisode, scoreEpisode } from './listenCore'
 
-const TOPIC_PT: Record<string, string> = { ia: 'Podcast de IA e programação', medicina: 'Podcast médico', startup: 'Entrevista com fundador de healthtech', viagem: 'Conversa de viagem', noticias: 'Notícias de ciência e saúde' }
+export const TOPIC_PT: Record<string, string> = { ia: 'Podcast de IA e programação', medicina: 'Podcast médico', startup: 'Entrevista com fundador de healthtech', viagem: 'Conversa de viagem', noticias: 'Notícias de ciência e saúde' }
 
 export default function Listen() {
   const code = app.global.current, d = L(code), lang = byCode(code), lv = d.prof.level
@@ -37,20 +38,11 @@ export default function Listen() {
     if (!ep) return
     if (playing >= 0) { stopSpeaking(); setPlaying(-1); return }
     if (!only) setPlays(p => p + 1)
-    const t0 = Date.now()
-    const ls = ep.lines.map((l, i) => ({ text: l.t, voice: l.s === 'A' ? 'buttery' : 'glassy', id: 'l' + i })).slice(from, only ? from + 1 : undefined)
-    setPlaying(from)
-    await speak(ls, code, rate, id => setPlaying(+String(id).slice(1)))
-    setPlaying(-1)
-    const dd = day(); dd.listened++; dd.listenSec += Math.round((Date.now() - t0) / 1000); saveDay(); bump()
-    logEvent({ kind: 'listen', modality: 'listen', result: 'done', item: ep.id, n: Math.round((Date.now() - t0) / 1000), src: 'ouvir', meta: { from, only: !!only } }, code)
+    await playEpisode(code, ep, { from, only, rate, onLine: setPlaying })
   }
   function rate4(n: number) {
     setScore(n)
-    const q = Math.max(1, ep!.questions.length)
-    logEvent({ kind: 'listen', modality: 'listen', result: pctResult(n / q), item: ep!.id, src: 'ouvir', meta: { score: Math.round(n / q * 100) / 100, comprehension: true } }, code)
-    saveListen({ id: 'g' + Date.now(), date: today(), title: ep!.title, kind: 'gerado', minutes: mins * plays, score: n / Math.max(1, ep!.questions.length) })
-    bump()
+    scoreEpisode(code, ep!, n, mins * plays)
   }
   function logExt() {
     if (!ext.title.trim() || ext.min <= 0) return

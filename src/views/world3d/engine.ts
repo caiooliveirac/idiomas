@@ -44,6 +44,8 @@ export interface Engine {
   walkTo(x: number, z: number, then?: Near): void
   /** HUD (balão de fala): ponto do mundo em pixels do canvas, ou null se estiver atrás da câmera ou fora da tela. */
   project(x: number, y: number, z: number): { x: number; y: number } | null
+  /** HUD: com uma janela de jogo aberta, o teclado é dela (Espaço não rola, 1–4 não andam). */
+  setInput(on: boolean): void
 }
 
 const tmpV = new THREE.Vector3()
@@ -202,10 +204,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const stickV = { x: 0, y: 0 }
 
   // ---------------------------------------------------------------- entrada
+  let inputOn = true
   const inView = () => { const r = o.canvas.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }
   const typing = (t: EventTarget | null) => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT' || e.isContentEditable) }
   const onKey = (e: KeyboardEvent) => {
-    if (typing(e.target) || !inView()) return
+    if (!inputOn || typing(e.target) || !inView()) return
     const k = e.key.toLowerCase()
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); P.target = null }
     else if (k === ' ' && !(e.target as HTMLElement)?.closest?.('button, a, summary')) { e.preventDefault(); api.roll() }
@@ -496,6 +499,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
     quality: () => q,
     pose: () => ({ x: P.x, z: P.z, yaw: P.yaw, cam: C.yaw }),
+    setInput(on) { inputOn = on; if (!on) { keys.clear(); stickV.x = 0; stickV.y = 0 } },
     walkTo(x, z, then) { const [rx, rz] = resolve(w, col, x, z); stickV.x = 0; stickV.y = 0; P.target = { x: rx, z: rz, then } },
     project(x, y, z) {
       const v = tmpV.set(x, y, z).project(camera)

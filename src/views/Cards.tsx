@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { app, L, queueFor, day, saveDay, saveCard, delCard, addCards, bump, go } from '../state'
+import { app, L, queueFor, day, saveCard, delCard, addCards, bump, go } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
-import { schedule, preview, fmtInterval, fmtNext, isNew, retrievability, type Grade } from '../lib/fsrs'
+import { preview, fmtInterval, fmtNext, isNew, retrievability, type Grade } from '../lib/fsrs'
 import { schedOpts, applyAgenda, weightsFor } from '../lib/schedule/live'
 import { THEMES, cardsPrompt } from '../lib/prompts'
 import { boldMarks, norm } from '../lib/text'
 import { speak, canSpeak } from '../lib/claude'
 import { useAsk, useCaps, Panel } from '../ui'
 import { VisualCard, MnemoBox } from '../lib/visual/Stage'
-import { logEvent, reviewEvent } from '../lib/events'
 import { MinedCtx } from './MinedCtx'
+import { rateCard } from './reviewCore'
 import { usePack } from './WordSheet'
 import { realCardFront, wordInfo, infoLine } from '../data/lang/pack'
 import AgentReview from './AgentReview'
@@ -35,7 +35,7 @@ function Curve({ S, last, due, w, now }: { S: number; last: number; due?: number
   )
 }
 import DrillCard, { ctxFor, type DrillResult } from './DrillCard'
-import { pickFormat, recordFx, evidenceLine, MODALITY, type Format } from '../lib/formats/rotation'
+import { pickFormat, evidenceLine, type Format } from '../lib/formats/rotation'
 
 /** Replaneja a agenda (plantões, prova) uma vez por sessão ao abrir os cards. */
 let replanned = false
@@ -68,13 +68,8 @@ export default function Cards() {
   if (c && shown.current.id !== c.id) shown.current = { id: c.id, t: Date.now() }
   function rate(g: Grade) {
     if (!c) return
-    const dd = day(code); if (isNew(c)) dd.newCards++; dd.reviews++; if (g === 1) dd.again++; saveDay(code)
-    const t = Date.now(), o = schedOpts(code), before = { ...c }, after = schedule(c, g, t, o)
-    const ok = fmt === 'flip' ? g >= 3 : res?.verdict === 'ok'
-    const fm = fmt === 'flip' ? {} : { format: fmt, verdict: res?.verdict || 'none', tries: res?.tries || 0 }
-    logEvent(reviewEvent(before, after, g, t, o.ret ?? d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), modality: MODALITY[fmt], ...(res?.hints ? { hints: res.hints } : {}), meta: { flipped: flip, model: 6, ...fm } }), code)
-    after.fx = recordFx(c.fx, fmt, ok, t)
-    Object.assign(c, after); saveCard(c, code); setFlip(false); setRes(null); shown.current = { id: '', t: 0 }; bump()
+    rateCard({ code, card: c, grade: g, format: fmt, res, flipped: flip, shownAt: shown.current.t })
+    setFlip(false); setRes(null); shown.current = { id: '', t: 0 }
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {

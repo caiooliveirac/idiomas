@@ -40,6 +40,11 @@ src/views/Campaign.tsx              relê o histórico ao sair de uma casa
 - Criticar: rótulo cobria o ícone de outra marca; dois moradores a 1 m viravam um ícone só; o balão saía pela esquerda da tela; o nome no retrato era cortado.
 - Refinar: o rótulo também evita os ícones; marcas coladas se afastam até 24 px; o balão fica dentro da tela com a ponta apontando para a cabeça; em tela estreita a fala vai para o painel; o retrato mostra só "Você".
 
+### Ciclo 3 (pedido do Caio: "o card abrir em tela de jogo, o áudio também", e "NPCs falando frases reais")
+- Implementar: duelo de cards e rádio como encontros sobre a cena (a carta e as teclas em relevo, notas 1–4, voz ao virar), em vez de abrir a aba inteira; a nota passa por `reviewCore.ts` e a escuta por `listenCore.ts`, os mesmos da aba (Cards e Ouvir foram refatorados para usar os dois). O morador abre a conversa falando uma frase real gravada por uma pessoa.
+- Criticar: Espaço virava o card e também fazia o boneco rolar; 1–4 davam nota e abriam a skill; a frase humana aparecia escrita antes de ser ouvida; o texto "sente o XP" na barra da fera não dizia nada.
+- Refinar: `engine.setInput(false)` com janela ou encontro aberto; o HUD ignora o teclado durante o encontro; a frase real toca primeiro e o texto só aparece depois do áudio ou no toque; a barra mostra o HP.
+
 Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorganiza dados que o app já calcula (D-81, D-84) sobre o motor do W21, e as convenções usadas (retrato no canto, minimapa preso ao jogador, barra de skills com teclas, ! e ◆ sobre a cabeça) são as de qualquer MMORPG; o que decidiu cada ajuste foram as capturas a 1280 e 390 px.
 
 ## Checklist
@@ -54,6 +59,11 @@ Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorga
 - [x] Janelas de ficha, skills, fera, diário e ajustes
 - [x] Visto no Chromium a 1280×800 e 390×844 (toque): HUD, mapa, conversa, ficha, interior
 - [x] Teste das marcas do mapa (`marks.test.ts`)
+- [x] Duelo de cards no Arquivo (skill 1 e a porta): carta em relevo, virar, notas 1–4, formatos do W05, voz ao virar, gravação humana do Tatoeba quando a frase do card é dela, combo de acertos de primeira (I-188)
+- [x] Rádio no Funkhaus (skill 2 e a porta): tocar, perguntas depois do áudio, nota de compreensão, transcrição por fala (I-189)
+- [x] Mesma evidência que as abas: `reviewCore.ts` e `listenCore.ts`, com `meta.where = 'mundo'`; visto no evento de revisão gravado no teste
+- [x] Morador fala uma frase real com voz humana (Tatoeba do repositório; no site, também o Corpus Engine por `/api/corpus/sentences?audio=1`), preferindo a que tem palavra em revisão; ouvir antes de ler (I-190)
+- [ ] Ler, Falar e escrever e Treinar como encontros (hoje abrem a aba inteira dentro do mundo)
 - [ ] O Caio jogar no celular e dizer o que atrapalha (tamanho dos botões, o que falta na tela)
 - [ ] Republicar o Artifact (thread publicadora)
 - [ ] I-187 Atalho do PWA "Mundo" abrir direto no modo Jogar (depois do W22)
