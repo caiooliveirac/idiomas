@@ -55,7 +55,8 @@ const WARDROBE: Record<string, Wardrobe> = {
 /** O que cada base aceita. `cima: false` = a malha não tem camada de cima; `keepHair` = peso de ficar com o cabelo da textura. */
 const BASE: Record<BaseId, { cima: boolean; hair: string[]; keepHair?: number; shoes?: Rgb[] }> = {
   baker: { cima: true, hair: ['preto', 'castanho', 'ruivo', 'loiro'] },
-  base_m: { cima: false, hair: ['preto', 'castanho', 'ruivo', 'loiro'] },
+  // homem: a barba e a sobrancelha ainda vazam do cabelo no modelo real (manchas no rosto com ruivo/loiro); só tons escuros
+  base_m: { cima: false, hair: ['preto', 'castanho'] },
   // senhor idoso: o cabelo grisalho é o da própria textura (não é tint); escurecer é a exceção
   base_old: { cima: true, hair: ['castanho', 'preto'], keepHair: 0.6 },
   // tênis: claros também
