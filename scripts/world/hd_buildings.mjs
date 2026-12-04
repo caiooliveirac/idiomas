@@ -1,4 +1,4 @@
-// W21 (D-85, adendo 3): baixa do Objaverse (Hugging Face allenai/objaverse) as casas fotográficas do Lost_Gecko (CC-BY 4.0),
+// W21 (D-85, adendo 3): baixa os prédios do Objaverse (Hugging Face allenai/objaverse),
 // converte o material spec-gloss para metal-rough (o three.js não lê KHR_materials_pbrSpecularGlossiness) e compacta com gltfpack.
 // Saída: <dir>/hd/buildings/<id>.glb e as entradas no <dir>/hd/manifest.json. Só o site serve (Artifact fica com o kit leve).
 // Uso: node scripts/world/hd_buildings.mjs /dados/world
