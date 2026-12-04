@@ -27,22 +27,29 @@ def surface(points, hex_color, shade=1):
                         for c in srgb) + (1,))
 
 
-def box(x, y, z, w, h, d, color, angle=0):
+def box(x, y, z, w, h, d, color, angle=0, *, back=True):
     points = [(x + a * cos(angle) - b * sin(angle),
                y + a * sin(angle) + b * cos(angle), z + c)
               for c in (-d / 2, d / 2)
               for a, b in [(-w / 2, -h / 2), (w / 2, -h / 2),
                            (w / 2, h / 2), (-w / 2, h / 2)]]
-    for indices, shade in [((3, 2, 1, 0), .86), ((4, 5, 6, 7), 1),
+    if back:
+        surface([points[i] for i in (3, 2, 1, 0)], color, .86)
+    for indices, shade in [((4, 5, 6, 7), 1),
                            ((0, 1, 5, 4), .72), ((2, 3, 7, 6), 1.09),
                            ((1, 2, 6, 5), .9), ((3, 0, 4, 7), .9)]:
         surface([points[i] for i in indices], color, shade)
 
 
-def beam(a, b, z, width=.17, depth=.19, color=OAK):
+def facing_panel(x, y, z, w, h, color):
+    surface([(x - w / 2, y - h / 2, z), (x + w / 2, y - h / 2, z),
+             (x + w / 2, y + h / 2, z), (x - w / 2, y + h / 2, z)], color)
+
+
+def beam(a, b, z, width=.17, depth=.19, color=OAK, *, back=False):
     dx, dy = b[0] - a[0], b[1] - a[1]
     box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z,
-        (dx ** 2 + dy ** 2) ** .5, width, depth, color, atan2(dy, dx))
+        (dx ** 2 + dy ** 2) ** .5, width, depth, color, atan2(dy, dx), back=back)
 
 
 def opening(x, bottom, w, h, z, door=False, shutters=True):
@@ -50,7 +57,7 @@ def opening(x, bottom, w, h, z, door=False, shutters=True):
     middle = bottom + h / 2
     trim = .13 if door else .085
     color = OAK if door else 'c2a478'
-    box(x, middle, z - .24, w, h, .06, OAK if door else GLASS)
+    facing_panel(x, middle, z - .21, w, h, OAK if door else GLASS)
     for side in (-1, 1):
         jamb = x + side * (w + trim) / 2
         box(jamb, middle, z - .07, trim, h, .32, color)
@@ -58,7 +65,7 @@ def opening(x, bottom, w, h, z, door=False, shutters=True):
             shutter = x + side * (w / 2 + .25)
             box(shutter, middle, z + .035, .27, h * .92, .09, TEAL)
             for t in (-.065, .065):
-                box(shutter + t, middle, z + .084, .015, h * .88, .012, '334c44')
+                facing_panel(shutter + t, middle, z + .086, .015, h * .88, '334c44')
     for y in (bottom, bottom + h):
         box(x, y, z - .04, w + 2 * trim, trim, .40, color)
     if door:
@@ -167,7 +174,7 @@ for z in (-3.5, 3.5):
     beam((0, EAVE), (0, EAVE + RISE), z, .20)
     for side in (-1, 1):
         beam((side * 3.96, EAVE), (0, EAVE + RISE), z, .21)
-        beam((side * 2.98, EAVE + .14), (side * .50, EAVE + 2.32), z, .17)
+        beam((side * 2.98, EAVE + .14), (side * .075, EAVE + 2.68), z - .013, .17)
         beam((side * 1.9, EAVE), (side * 1.9, EAVE + 1.74), z, .16)
 box(0, EAVE + 1.15, 3.57, .91, 1.54, .16, OAK)
 box(0, EAVE + 1.15, 3.675, .67, 1.26, .06, GLASS)
@@ -182,7 +189,7 @@ def roof_point(side, x, z, lift=0):
 
 for side in (-1, 1):
     for z in (-3.80, 3.80):
-        beam((0, EAVE + RISE + .045), (side * 4.29, EAVE - .235), z, .25, .19, END)
+        beam((0, EAVE + RISE + .045), (side * 4.29, EAVE - .235), z, .25, .19, END, back=True)
     box(side * 4.23, EAVE - .185, 0, .21, .23, 7.68, OAK)
     for z in (-3.27, -2.18, -1.09, 0, 1.09, 2.18, 3.27):
         box(side * 4.01, EAVE - .255, z, .37, .18, .15, END)
@@ -195,11 +202,13 @@ for side in (-1, 1):
             points = [roof_point(side, inner, a, .013), roof_point(side, outer, a, .047),
                       roof_point(side, outer, b - .012, .047), roof_point(side, inner, b - .012, .013)]
             surface(points if side < 0 else points[::-1], color)
-            lip = [points[1], roof_point(side, outer, a), roof_point(side, outer, b - .012), points[2]]
-            surface(lip if side < 0 else lip[::-1], color, .65)
-        surface([roof_point(side, inner, -3.90), roof_point(side, outer, -3.90),
-                 roof_point(side, outer, 3.90), roof_point(side, inner, 3.90)][::1 if side < 0 else -1],
-                '743927')
+        # A aresta inferior da fiada é contínua. As juntas aparecem na face superior.
+        lip = [roof_point(side, outer, -3.90, .047), roof_point(side, outer, -3.90),
+               roof_point(side, outer, 3.90), roof_point(side, outer, 3.90, .047)]
+        surface(lip if side < 0 else lip[::-1], '743927')
+    skirt = [roof_point(side, 0, -3.90), roof_point(side, 4.29, -3.90),
+             roof_point(side, 4.29, 3.90), roof_point(side, 0, 3.90)]
+    surface(skirt if side < 0 else skirt[::-1], '743927')
 for i in range(13):
     box(0, EAVE + RISE + .09, (i - 6) * .60, .32, .135, .599, '924630')
 
