@@ -165,7 +165,7 @@ export const DE_WORLD: World = {
     { id: 'baeckerei', hd: { id: 'troyes-shop-5' }, style: 'fachwerk', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#f6e7b9', roof: '#8a3a26', sign: { text: 'Bäckerei Schmidt', sub: 'seit 1898', bg: '#6b4423', fg: '#fff3d6' } },
     { id: 'radio', style: 'funk', x: 17, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'radio', plaster: '#dfe3e6', sign: { text: 'Funkhaus', sub: 'Radio Altstadt', bg: '#1f4e79', fg: '#ffffff' } },
     // Südseite
-    { id: 'klinikum', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', sign: { text: 'Klinikum · Notaufnahme', bg: '#c8102e', fg: '#ffffff' } },
+    { id: 'klinikum', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', hd: { id: 'klinikum', scale: 0.89 }, sign: { text: 'Klinikum · Notaufnahme', bg: '#c8102e', fg: '#ffffff' } },
     { id: 'gruender', style: 'glass', x: -2, z: 15.5, w: 8, d: 7, floors: 4, face: 2, mission: 'pitch', sign: { text: 'Gründerzentrum', sub: 'Start-ups', bg: '#111827', fg: '#a7f3d0' } },
     { id: 'ginasio', style: 'brick', x: 9.5, z: 15.5, w: 10, d: 7, floors: 2, face: 2, station: 'ginasio', sign: { text: 'Turnhalle', sub: 'Training', bg: '#7c2d12', fg: '#ffedd5' } },
   ],
