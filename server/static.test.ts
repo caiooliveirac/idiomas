@@ -114,4 +114,14 @@ describe('HTTP do site PWA', () => {
     expect(head.headers.get('content-length')).toBe('8')
     expect(await head.text()).toBe('')
   })
+
+  it('responde 503 em /api/sync quando não há IDIOMAS_TOKEN configurado', async () => {
+    const sync = await fetch(origin + '/api/sync', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer qualquer-token-para-teste' },
+      body: JSON.stringify({ device: 'teste', since: 0, push: [], maxBytes: 100000 }),
+    })
+    expect(sync.status).toBe(503)
+    expect(await sync.json()).toEqual({ error: 'sincronização desligada no servidor' })
+  })
 })

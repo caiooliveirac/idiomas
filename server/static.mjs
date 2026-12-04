@@ -74,6 +74,7 @@ function json(res, status, body) {
 
 async function apiSync(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'método' })
+  if (!TOKEN) return json(res, 503, { error: 'sincronização desligada no servidor' })
   const auth = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
   if (!tokenOk(auth)) return json(res, 401, { error: 'token' })
   let body
