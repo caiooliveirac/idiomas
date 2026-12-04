@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { mcpRoute, readJson } from './mcp.mjs'
 import { resolveAudio } from './audioPath.mjs'
+import { resolveWorld, worldType } from './worldPath.mjs'
 import { runSync, pgStore, SyncError } from './sync.mjs'
 import { corpusRoute, mediaKey, mediaPath } from './corpus.mjs'
 import { speakRoute } from './speak.mjs'
@@ -99,6 +100,7 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
@@ -119,10 +121,10 @@ function send(res, status, body) {
   res.end(body)
 }
 
-function file(res, path, cache, method = 'GET') {
+function file(res, path, cache, method = 'GET', type = '') {
   if (!path || !existsSync(path) || !statSync(path).isFile()) return false
   res.writeHead(200, {
-    'content-type': types[extname(path)] || 'application/octet-stream',
+    'content-type': type || types[extname(path)] || 'application/octet-stream',
     'content-length': statSync(path).size,
     'cache-control': cache,
     'x-content-type-options': 'nosniff',
@@ -161,10 +163,10 @@ createServer((req, res) => {
     return send(res, 404, 'sem pacote')
   }
   if (url.pathname.startsWith('/world/')) {
-    let rel = ''
-    try { rel = decodeURIComponent(url.pathname.slice('/world/'.length)) } catch { return send(res, 400, 'caminho') }
-    if (rel.includes('\0') || !/\.(glb|png|jpg|hdr|json|md)$/.test(rel)) return send(res, 404, 'sem modelo')
-    for (const base of worldRoots) if (file(res, inside(base, rel), 'public, max-age=604800', req.method)) return
+    // extensões e content-types em worldPath.mjs (glb, webp das peles, ktx2…)
+    const rel = resolveWorld(url.pathname)
+    if (!rel) return send(res, 404, 'sem modelo')
+    for (const base of worldRoots) if (file(res, inside(base, rel), 'public, max-age=604800', req.method, worldType(rel))) return
     return send(res, 404, 'sem modelo')
   }
   if (url.pathname === '/audio' || url.pathname.startsWith('/audio/')) {

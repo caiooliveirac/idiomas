@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolveWorld } from '../../server/worldPath.mjs'
 import { blenderBin, blenderEnv, download, ensureAddon, ensureAssets } from './hd_people.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -48,7 +49,12 @@ async function main() {
     if (b.skins.length) build.skins = b.skins
   }
   const pack = (src, dst) => execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', src, '-o', dst, '-cc', '-kv'], { stdio: 'inherit' })
-  const file = rel => ({ file: `hd/people/parts/${rel}`, bytes: statSync(join(out, rel)).size, sha256: sha(join(out, rel)) })
+  const file = rel => {
+    // tipo que o servidor não entrega em /world/ (server/worldPath.mjs) daria 404 em produção: para aqui
+    if (resolveWorld(`/world/hd/people/parts/${rel}`) !== `hd/people/parts/${rel}`) throw new Error(`server/worldPath.mjs não serve ${rel}`)
+    return fileInfo(rel)
+  }
+  const fileInfo = rel => ({ file: `hd/people/parts/${rel}`, bytes: statSync(join(out, rel)).size, sha256: sha(join(out, rel)) })
 
   const bodies = {}
   const parts = []
