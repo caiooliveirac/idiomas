@@ -7,11 +7,17 @@ import { LISTEN_TOPICS, listenPrompt } from '../../../lib/prompts'
 import { stopSpeaking, canSpeak, engineName } from '../../../lib/claude'
 import { useAsk, useCaps } from '../../../ui'
 import { playEpisode, scoreEpisode } from '../../listenCore'
+import { speakSituation } from '../../../lib/speech/eleven'
 import { TOPIC_PT } from '../../Listen'
 import { Icon } from './icons'
 
 export function Radio({ code, place, onClose, onFull }: { code: string; place: string; onClose: () => void; onFull: () => void }) {
   useApp()
+  /** O radialista comenta a nota com fala pronta (D-90), se a voz do mundo estiver ligada. */
+  const react = (r: number) => {
+    let on = true; try { on = localStorage.getItem('idiomas.mundo.voz') !== '0' } catch { /* */ }
+    if (on) void speakSituation(code, 'Radialista', r >= 2 / 3 ? 'richtig' : 'falsch')
+  }
   const d = L(code), lang = byCode(code), lv = d.prof.level
   const caps = useCaps(), ask = useAsk()
   const ep = d.ep || null
@@ -89,7 +95,7 @@ export function Radio({ code, place, onClose, onFull }: { code: string; place: s
                 ) : (
                   <div className="mt-3">
                     <div className="text-sm font-bold mb-1.5">Quantas você acertou só ouvindo?</div>
-                    <div className="flex gap-1.5 flex-wrap">{Array.from({ length: ep.questions.length + 1 }, (_, n) => <button key={n} className={'hud-key sm ' + (score === n ? 'y' : '')} onClick={() => { setScore(n); scoreEpisode(code, ep, n, mins * Math.max(1, plays), 'mundo') }}>{n}</button>)}</div>
+                    <div className="flex gap-1.5 flex-wrap">{Array.from({ length: ep.questions.length + 1 }, (_, n) => <button key={n} className={'hud-key sm ' + (score === n ? 'y' : '')} onClick={() => { setScore(n); scoreEpisode(code, ep, n, mins * Math.max(1, plays), 'mundo'); react(n / Math.max(1, ep.questions.length)) }}>{n}</button>)}</div>
                     {score != null && <p className="text-[13px] opacity-75 mt-2">Anotado. É isso que conta como evidência de escuta, não o tempo ouvido.</p>}
                     <button className="underline text-[13px] opacity-80 mt-2" onClick={() => setScript(x => !x)}>{script ? 'Esconder' : 'Ver'} a transcrição</button>
                   </div>

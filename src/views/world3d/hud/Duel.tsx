@@ -7,7 +7,7 @@ import { byCode } from '../../../lib/languages'
 import { preview, fmtNext, fmtInterval, isNew, type Grade } from '../../../lib/fsrs'
 import { schedOpts } from '../../../lib/schedule/live'
 import { boldMarks } from '../../../lib/text'
-import { speak, canSpeak } from '../../../lib/claude'
+import { speak, canSpeak, stopSpeaking } from '../../../lib/claude'
 import { THEMES } from '../../../lib/prompts'
 import { pickFormat, type Format } from '../../../lib/formats/rotation'
 import { getSnap } from '../../../lib/mastery/live'
@@ -17,7 +17,8 @@ import DrillCard, { ctxFor, type DrillResult } from '../../DrillCard'
 import { MinedCtx } from '../../MinedCtx'
 import { VisualCard } from '../../../lib/visual/Stage'
 import { rateCard } from '../../reviewCore'
-import { loadHuman, playHuman, humanCredit, type HumanClip } from '../../../data/lang/human'
+import { speakSituation } from '../../../lib/speech/eleven'
+import { loadHuman, playHuman, stopHuman, humanCredit, type HumanClip } from '../../../data/lang/human'
 import { Icon } from './icons'
 import type { HudData } from './Hud'
 
@@ -58,6 +59,8 @@ export function Duel({ code, place, hud, onClose, onFull }: { code: string; plac
     if (!c) return
     const r = rateCard({ code, card: c, grade: g, format: fmt, res, flipped: flip, shownAt: shown.current.t, where: 'mundo' })
     const first = r.ok && g >= 3
+    // a arquivista reage com fala pronta (D-90); sem clipe, fica em silêncio
+    if (voice && (first || g === 1)) { stopHuman(); stopSpeaking(); void speakSituation(code, 'Arquivista', first ? 'richtig' : 'falsch') }
     setRun(x => { const combo = first ? x.combo + 1 : 0; return { done: x.done + 1, first: x.first + (first ? 1 : 0), combo, best: Math.max(x.best, combo) } })
     setHit({ good: first, k: Date.now(), text: first ? 'Acerto de primeira' : g === 1 ? `Escapou. Volta em ${fmtInterval(Math.max(60e3, (r.after.due || now) - Date.now()))}` : 'Lembrou com esforço' })
     setFlip(false); setRes(null); shown.current = { id: '', t: 0 }
