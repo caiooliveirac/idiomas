@@ -1,0 +1,338 @@
+{
+ "swiftshader": true,
+ "shots": {
+  "praca": {
+   "extras": [
+    {
+     "id": "figurante-1",
+     "base": "baker",
+     "hair": "castanho",
+     "skin": "clara",
+     "h": 1.05,
+     "w": 1.014,
+     "tinted": true
+    },
+    {
+     "id": "figurante-2",
+     "base": "base_old",
+     "hair": null,
+     "skin": "clara",
+     "h": 1.002,
+     "w": 1.026,
+     "tinted": true
+    },
+    {
+     "id": "figurante-3",
+     "base": "base_young",
+     "hair": "loiro",
+     "skin": "media_clara",
+     "h": 0.959,
+     "w": 1.009,
+     "tinted": true
+    },
+    {
+     "id": "figurante-4",
+     "base": "base_m",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 0.934,
+     "w": 1.019,
+     "tinted": true
+    },
+    {
+     "id": "figurante-5",
+     "base": "baker",
+     "hair": "preto",
+     "skin": "media",
+     "h": 1.036,
+     "w": 1.06,
+     "tinted": true
+    },
+    {
+     "id": "figurante-6",
+     "base": "base_old",
+     "hair": null,
+     "skin": "escura",
+     "h": 0.952,
+     "w": 0.95,
+     "tinted": true
+    },
+    {
+     "id": "figurante-7",
+     "base": "base_young",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 1.038,
+     "w": 1.006,
+     "tinted": true
+    }
+   ],
+   "yilmaz": {
+    "model": "baker",
+    "variant": null
+   },
+   "fps": 0.2,
+   "draws": 1,
+   "triangles": 2,
+   "programs": 31,
+   "mesmoRostoM": [
+    25,
+    9.4
+   ],
+   "errors": []
+  },
+  "praca-perto": {
+   "extras": [
+    {
+     "id": "figurante-1",
+     "base": "baker",
+     "hair": "castanho",
+     "skin": "clara",
+     "h": 1.05,
+     "w": 1.014,
+     "tinted": true
+    },
+    {
+     "id": "figurante-2",
+     "base": "base_old",
+     "hair": null,
+     "skin": "clara",
+     "h": 1.002,
+     "w": 1.026,
+     "tinted": true
+    },
+    {
+     "id": "figurante-3",
+     "base": "base_young",
+     "hair": "loiro",
+     "skin": "media_clara",
+     "h": 0.959,
+     "w": 1.009,
+     "tinted": true
+    },
+    {
+     "id": "figurante-4",
+     "base": "base_m",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 0.934,
+     "w": 1.019,
+     "tinted": true
+    },
+    {
+     "id": "figurante-5",
+     "base": "baker",
+     "hair": "preto",
+     "skin": "media",
+     "h": 1.036,
+     "w": 1.06,
+     "tinted": true
+    },
+    {
+     "id": "figurante-6",
+     "base": "base_old",
+     "hair": null,
+     "skin": "escura",
+     "h": 0.952,
+     "w": 0.95,
+     "tinted": true
+    },
+    {
+     "id": "figurante-7",
+     "base": "base_young",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 1.038,
+     "w": 1.006,
+     "tinted": true
+    }
+   ],
+   "yilmaz": {
+    "model": "baker",
+    "variant": null
+   },
+   "fps": 0.2,
+   "draws": 1,
+   "triangles": 2,
+   "programs": 31,
+   "mesmoRostoM": [
+    25,
+    9.4
+   ],
+   "errors": []
+  },
+  "fila": {
+   "extras": [
+    {
+     "id": "figurante-1",
+     "base": "baker",
+     "hair": "castanho",
+     "skin": "clara",
+     "h": 1.05,
+     "w": 1.014,
+     "tinted": true
+    },
+    {
+     "id": "figurante-2",
+     "base": "base_old",
+     "hair": null,
+     "skin": "clara",
+     "h": 1.002,
+     "w": 1.026,
+     "tinted": true
+    },
+    {
+     "id": "figurante-3",
+     "base": "base_young",
+     "hair": "loiro",
+     "skin": "media_clara",
+     "h": 0.959,
+     "w": 1.009,
+     "tinted": true
+    },
+    {
+     "id": "figurante-4",
+     "base": "base_m",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 0.934,
+     "w": 1.019,
+     "tinted": true
+    },
+    {
+     "id": "figurante-5",
+     "base": "baker",
+     "hair": "preto",
+     "skin": "media",
+     "h": 1.036,
+     "w": 1.06,
+     "tinted": true
+    },
+    {
+     "id": "figurante-6",
+     "base": "base_old",
+     "hair": null,
+     "skin": "escura",
+     "h": 0.952,
+     "w": 0.95,
+     "tinted": true
+    },
+    {
+     "id": "figurante-7",
+     "base": "base_young",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 1.038,
+     "w": 1.006,
+     "tinted": true
+    }
+   ],
+   "yilmaz": {
+    "model": "baker",
+    "variant": null
+   },
+   "fps": 1.8,
+   "draws": 4,
+   "triangles": 8,
+   "programs": 31,
+   "mesmoRostoM": [
+    22.8,
+    20.7
+   ],
+   "errors": []
+  },
+  "rostos": {
+   "extras": [
+    {
+     "id": "figurante-1",
+     "base": "baker",
+     "hair": "castanho",
+     "skin": "clara",
+     "h": 1.05,
+     "w": 1.014,
+     "tinted": true
+    },
+    {
+     "id": "figurante-2",
+     "base": "base_old",
+     "hair": null,
+     "skin": "clara",
+     "h": 1.002,
+     "w": 1.026,
+     "tinted": true
+    },
+    {
+     "id": "figurante-3",
+     "base": "base_young",
+     "hair": "loiro",
+     "skin": "media_clara",
+     "h": 0.959,
+     "w": 1.009,
+     "tinted": true
+    },
+    {
+     "id": "figurante-4",
+     "base": "base_m",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 0.934,
+     "w": 1.019,
+     "tinted": true
+    },
+    {
+     "id": "figurante-5",
+     "base": "baker",
+     "hair": "preto",
+     "skin": "media",
+     "h": 1.036,
+     "w": 1.06,
+     "tinted": true
+    },
+    {
+     "id": "figurante-6",
+     "base": "base_old",
+     "hair": null,
+     "skin": "escura",
+     "h": 0.952,
+     "w": 0.95,
+     "tinted": true
+    },
+    {
+     "id": "figurante-7",
+     "base": "base_young",
+     "hair": "ruivo",
+     "skin": "escura",
+     "h": 1.038,
+     "w": 1.006,
+     "tinted": true
+    }
+   ],
+   "yilmaz": {
+    "model": "baker",
+    "variant": null
+   },
+   "fps": 0.8,
+   "draws": 2,
+   "triangles": 4,
+   "programs": 30,
+   "mesmoRostoM": [
+    21.8,
+    9.4
+   ],
+   "errors": []
+  },
+  "sem-mascara": {
+   "extras": [],
+   "yilmaz": {
+    "model": "baker",
+    "variant": null
+   },
+   "fps": 0.2,
+   "draws": 1,
+   "triangles": 2,
+   "programs": 30,
+   "mesmoRostoM": [],
+   "errors": []
+  }
+ }
+}

@@ -5,7 +5,11 @@
 // Retoma do ponto em que parou (estado em <dir>/hd/.tmp/meshy/<id>.json), então rodar de novo não gasta crédito à toa.
 // Chave: MESHY_API_KEY, ~/.config/meshy/api_key ou ~/.meshy_key (nunca no repositório).
 // Uso: node scripts/world/meshy_npc.mjs /dados/world [id...]   |   --dry mostra o custo estimado e sai.
-import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
+// Máscara de regiões (issue #156, figurantes recoloridos no shader): --regions roda o npc_variants.py --mask-only depois
+// do merge e grava <dir>/hd/people/<id>.regions.png (512², índice por pixel) + regions/regionMeans no item do manifest.
+// --regions-only faz só isso a partir do merged.glb que já está em <dir>/hd/.tmp/meshy/<id>/: não chama a API do Meshy,
+// não precisa de chave e não gasta crédito. Retomável: pula quem já tem a máscara em dia. --check <pasta> guarda a conferência.
+import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync, copyFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { homedir } from 'node:os'
@@ -61,12 +65,70 @@ async function pickActions(want) {
   return ids
 }
 
+const blenderBin = dir => process.env.BLENDER || process.env.HD_PEOPLE_BLENDER || [join(dir, 'hd/.tmp/blender/blender-4.2.9-linux-x64/blender'), 'blender'].find(b => b === 'blender' || existsSync(b))
+const sha1 = x => createHash('sha1').update(x).digest('hex').slice(0, 12)
+const specOf = n => sha1(JSON.stringify(n))
+const readJson = (f, alt) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : alt)
+
+/** merged.glb → textura reduzida → gltfpack → <dir>/hd/people/<id>.glb. Devolve o item do manifest. */
+function pack(n, dir, st) {
+  const raw = join(dir, 'hd/.tmp/meshy', n.id), merged = join(raw, 'merged.glb')
+  const dst = join(dir, 'hd/people', `${n.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
+  // texturas a 1K (NPC ocupa pouco da tela): o GLB cai de ~9 MB para ~2,5 MB. O gltfpack do npm não tem BasisU (-tc).
+  const small = join(raw, 'small.glb'), px = String(n.texture_px || 1024)
+  execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'resize', merged, small, '--width', px, '--height', px], { stdio: 'inherit' })
+  execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', small, '-o', dst, '-cc'], { stdio: 'inherit' })
+  const buf = readFileSync(dst)
+  console.log(`${n.id}: ${(buf.length / 1024).toFixed(0)} KB`)
+  // npc_standin.py deixa standin_cor.png ao lado do merged.glb: boneco sintético de teste, não é saída do Meshy
+  const standin = existsSync(join(raw, 'standin_cor.png'))
+  return {
+    id: n.id, kind: 'person-ai', file: `hd/people/${n.id}.glb`, title: standin ? `${n.title} (substituto sintético de teste)` : n.title,
+    author: standin ? 'Projeto Idiomas: substituto sintético de teste (scripts/world/npc_standin.py)' : 'Gerado no Meshy (plano Pro do dono do app)',
+    license: standin ? 'substituto sintético de teste, CC0 1.0' : 'Meshy Pro: saída privada, de propriedade do assinante',
+    source: standin ? 'substituto sintético de teste (scripts/world/npc_standin.py)' : `meshy task ${st.model}`,
+    bytes: statSync(dst).size, sha256: createHash('sha256').update(buf).digest('hex'), spec: specOf(n),
+  }
+}
+
+/** Item do manifest com a máscara de regiões; não perde os outros campos. */
+export const withRegions = (item, means) => ({ ...item, regions: `${item.id}.regions.png`, regionMeans: means })
+/** Muda quando o gerador da máscara muda (ou o perfil): aí a máscara guardada não vale mais. */
+export const regionsHash = id => sha1(readFileSync(join(HERE, 'npc_variants.py'), 'utf8') + '\0' + id)
+/** Junta itens novos ao manifest: troca person-ai de mesmo id, mantém o resto e os campos de topo. */
+export function mergeManifest(cur, items) {
+  const prev = Array.isArray(cur) ? cur : (cur?.items || [])
+  const ids = new Set(items.map(x => x.id))
+  return { ...(Array.isArray(cur) || !cur ? {} : cur), items: [...prev.filter(x => !(x.kind === 'person-ai' && ids.has(x.id))), ...items] }
+}
+
+/**
+ * Máscara de regiões do personagem (perfil = id) a partir do merged.glb. Não fala com o Meshy.
+ * Devolve as medianas por região (sRGB linear; null = região vazia) ou null se não há merged.glb.
+ */
+function regions(n, dir, check) {
+  const tmp = join(dir, 'hd/.tmp/meshy'), raw = join(tmp, n.id), merged = join(raw, 'merged.glb')
+  if (!existsSync(merged)) { console.warn(`${n.id}: sem ${merged}; a máscara fica para depois do merge`); return null }
+  const sf = join(tmp, `${n.id}.json`), st = readJson(sf, {})
+  const png = join(dir, 'hd/people', `${n.id}.regions.png`), info = join(raw, `${n.id}.regions.json`), hash = regionsHash(n.id)
+  const fresh = existsSync(png) && existsSync(info) && st.regions === hash && statSync(png).mtimeMs >= statSync(merged).mtimeMs
+  if (fresh) console.log(`${n.id}: máscara em dia`)
+  else {
+    // sem o HOME isolado do hd_people: o Blender do apt precisa achar o numpy do usuário (ou NPC_PYDEPS)
+    execFileSync(blenderBin(dir), ['-b', '--python-exit-code', '1', '--python', join(HERE, 'npc_variants.py'), '--', merged, raw, n.id, '--mask-only', ...(check ? ['--check', check] : [])], { stdio: 'inherit' })
+    mkdirSync(dirname(png), { recursive: true })
+    copyFileSync(join(raw, `${n.id}.regions.png`), png)
+    st.regions = hash; writeFileSync(sf, JSON.stringify(st, null, 1))
+  }
+  return JSON.parse(readFileSync(info, 'utf8')).means
+}
+
 async function make(n, dir) {
   const tmp = join(dir, 'hd/.tmp/meshy'); mkdirSync(tmp, { recursive: true })
   const sf = join(tmp, `${n.id}.json`)
   const st = existsSync(sf) ? JSON.parse(readFileSync(sf, 'utf8')) : {}
   const save = () => writeFileSync(sf, JSON.stringify(st, null, 1))
-  const spec = createHash('sha1').update(JSON.stringify(n)).digest('hex').slice(0, 12)
+  const spec = specOf(n)
   if (st.spec && st.spec !== spec) { console.log(`${n.id}: catálogo mudou, gera de novo`); for (const k of Object.keys(st)) delete st[k] }
   st.spec = spec
 
@@ -98,39 +160,39 @@ async function make(n, dir) {
 
   // um GLB só, com os clipes pelo nome que o motor procura (build.ts CLIP)
   const merged = join(raw, 'merged.glb')
-  const blender = process.env.BLENDER || process.env.HD_PEOPLE_BLENDER || [join(dir, 'hd/.tmp/blender/blender-4.2.9-linux-x64/blender'), 'blender'].find(b => b === 'blender' || existsSync(b))
+  const blender = blenderBin(dir)
   const clipOrder = Object.keys(st.clips || {}).join(',')
   execFileSync(blender, ['-b', '--python-exit-code', '1', '--python', join(HERE, 'meshy_merge.py'), '--', raw, merged, clipOrder],
     { env: blenderEnv(join(dir, 'hd/.tmp/home')), stdio: 'inherit' })
-  const dst = join(dir, 'hd/people', `${n.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
-  // texturas a 1K (NPC ocupa pouco da tela): o GLB cai de ~9 MB para ~2,5 MB. O gltfpack do npm não tem BasisU (-tc).
-  const small = join(raw, 'small.glb'), px = String(n.texture_px || 1024)
-  execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'resize', merged, small, '--width', px, '--height', px], { stdio: 'inherit' })
-  execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', small, '-o', dst, '-cc'], { stdio: 'inherit' })
-  const buf = readFileSync(dst)
-  console.log(`${n.id}: ${(buf.length / 1024).toFixed(0)} KB`)
-  return {
-    id: n.id, kind: 'person-ai', file: `hd/people/${n.id}.glb`, title: n.title, author: 'Gerado no Meshy (plano Pro do dono do app)',
-    license: 'Meshy Pro: saída privada, de propriedade do assinante', source: `meshy task ${st.model}`,
-    bytes: statSync(dst).size, sha256: createHash('sha256').update(buf).digest('hex'), spec,
-  }
+  return pack(n, dir, st)
 }
 
 async function main() {
   const args = process.argv.slice(2)
-  const dry = args.includes('--dry')
-  const [dir = process.env.IDIOMAS_WORLD_DIR || '/dados/world', ...only] = args.filter(a => a !== '--dry')
+  const flag = f => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true }
+  const ci = args.indexOf('--check'), check = ci >= 0 ? args.splice(ci, 2)[1] : null
+  const dry = flag('--dry'), only$ = flag('--regions-only'), withMask = flag('--regions') || only$
+  const [dir = process.env.IDIOMAS_WORLD_DIR || '/dados/world', ...only] = args
   const todo = NPCS.filter(n => !only.length || only.includes(n.id))
-  const total = todo.reduce((s, n) => s + cost(n), 0)
-  console.log(`${todo.length} personagem(ns), cerca de ${total} créditos`)
+  const total = only$ ? 0 : todo.reduce((s, n) => s + cost(n), 0)
+  console.log(`${todo.length} personagem(ns), cerca de ${total} créditos${only$ ? ' (só a máscara de regiões: não chama o Meshy)' : ''}`)
   if (dry) return
   const mf = join(dir, 'hd/manifest.json')
-  const items = []
-  for (const n of todo) items.push(await make(n, dir))
-  const cur = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { items: [] }
+  const cur = readJson(mf, { items: [] })
   const prev = Array.isArray(cur) ? cur : (cur.items || [])
-  const ids = new Set(items.map(x => x.id))
-  writeFileSync(mf, JSON.stringify({ ...(Array.isArray(cur) ? {} : cur), items: [...prev.filter(x => !(x.kind === 'person-ai' && ids.has(x.id))), ...items] }, null, 1))
+  const items = []
+  for (const n of todo) {
+    let it
+    if (only$) {
+      it = prev.find(x => x.kind === 'person-ai' && x.id === n.id)
+      const glb = join(dir, 'hd/people', `${n.id}.glb`), merged = join(dir, 'hd/.tmp/meshy', n.id, 'merged.glb')
+      if ((!it || !existsSync(glb)) && existsSync(merged)) it = pack(n, dir, readJson(join(dir, 'hd/.tmp/meshy', `${n.id}.json`), {}))
+      if (!it) { console.warn(`${n.id}: sem item no manifest e sem merged.glb; pulei`); continue }
+    } else it = await make(n, dir)
+    const means = withMask ? regions(n, dir, check) : null
+    items.push(means ? withRegions(it, means) : it)
+  }
+  writeFileSync(mf, JSON.stringify(mergeManifest(cur, items), null, 1))
   console.log('manifest', mf)
 }
 
