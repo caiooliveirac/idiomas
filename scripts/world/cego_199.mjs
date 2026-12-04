@@ -128,11 +128,22 @@ function install() {
         requestAnimationFrame(tick)
       })
     },
+    /**
+     * Fixa o estado, espera os quadros assentarem e lê o canvas logo depois de um desenho direto da cena.
+     * (No SwiftShader, ler o canvas com antialias ou depois do pós-processamento não termina: as capturas usam o perfil de toque.)
+     */
     async shoot(spec, settle, type, quality) {
       cego.spec = spec
       for (let i = 0; i < settle; i++) await cego.next()
-      await cego.next()
-      return canvas.toDataURL(type, quality)
+      return new Promise(ok => {
+        cego.grab = camera => {
+          cego.grab = null
+          // O motor desce sozinho para o Leve depois de ~180 quadros lentos: sem sombra, a captura é recusada e refeita.
+          if (!debug.renderer.shadowMap.enabled) return ok(null)
+          debug.renderer.render(debug.scene, camera)
+          ok(canvas.toDataURL(type, quality))
+        }
+      })
     },
     finish() {
       gl.finish()
@@ -180,6 +191,7 @@ function install() {
     camera.position.set(...s.cam.pos)
     camera.lookAt(...s.cam.look)
     camera.updateProjectionMatrix()
+    cego.grab?.(camera)
   }
   const ext = gl.getExtension('WEBGL_debug_renderer_info')
   return {
@@ -289,8 +301,8 @@ const shots = index => ({
   frente: { size: [720, 960], spec: { ...hero(index), pose: IDLE, cam: { fov: 30, pos: [SPOT.x, 1.0, SPOT.z + 4.3], look: [SPOT.x, 0.88, SPOT.z] } } },
   34: { size: [720, 960], spec: { ...hero(index), pose: IDLE, cam: { fov: 30, pos: [SPOT.x + Math.sin(0.7) * 4.3, 1.0, SPOT.z + Math.cos(0.7) * 4.3], look: [SPOT.x, 0.88, SPOT.z] } } },
   rosto: { size: [720, 720], spec: { ...hero(index), pose: IDLE, cam: { fov: 20, pos: [SPOT.x + 0.22, 1.56, SPOT.z + 1.75], look: [SPOT.x, 1.52, SPOT.z] } } },
-  distancia: { size: [960, 540], spec: { ...hero(index), pose: IDLE, cam: { fov: 50, pos: [SPOT.x, 1.4 + Math.sin(0.42) * 8.5, SPOT.z + Math.cos(0.42) * 8.5], look: [SPOT.x, 1.3, SPOT.z] } } },
-  praca: { size: [960, 540], spec: { pose: IDLE, foco: [ROW.x, ROW.z], cam: { fov: 40, pos: [0, 2.3, ROW.z + 8.2], look: [0, 0.95, ROW.z] } } },
+  distancia: { size: [720, 405], spec: { ...hero(index), pose: IDLE, cam: { fov: 50, pos: [SPOT.x, 1.4 + Math.sin(0.42) * 8.5, SPOT.z + Math.cos(0.42) * 8.5], look: [SPOT.x, 1.3, SPOT.z] } } },
+  praca: { size: [720, 405], spec: { pose: IDLE, foco: [ROW.x, ROW.z], cam: { fov: 40, pos: [0, 2.3, ROW.z + 8.2], look: [0, 0.95, ROW.z] } } },
 })
 
 /** Vídeo: mesma trilha (faixa leste–oeste em z = 8) e câmera lateral que acompanha a personagem. */
@@ -329,12 +341,13 @@ const { origin, assets } = await servers()
 const viewport = { width: 1280, height: 1000 }
 
 /** Abre a Campanha alemã pelo menu, como o jogador, e devolve a página pronta. `label` nulo é o controle sem piloto. */
-async function campaign(label, size) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 })
+async function campaign(label, size, { touch = false, dpr = 1 } = {}) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: dpr, hasTouch: touch })
   const page = await context.newPage()
   page.setDefaultTimeout(180000)
   const errors = []
-  page.on('pageerror', e => errors.push(e.message))
+  page.on('pageerror', e => { errors.push(e.message); if (process.env.CEGO_DEBUG) say('erro na página: ' + e.message) })
+  if (process.env.CEGO_DEBUG) page.on('console', m => m.text().startsWith('cego') && say(m.text()))
   let glb = null
   page.on('response', res => { if (/\/world\/hd\/piloto-141\/.*\.glb$/.test(new URL(res.url()).pathname)) glb = res })
   await page.route(url => url.origin !== new URL(origin).origin, route => route.abort())
@@ -356,6 +369,7 @@ async function campaign(label, size) {
   await page.waitForFunction(() => document.querySelector('main[lang="de"] canvas[role="img"]')?.__w3d)
   // O pacote HD do cenário (applyHd) chega depois do "pronto": espera a rede assentar para todas as letras verem a mesma praça.
   await page.waitForLoadState('networkidle').catch(() => {})
+  say('cena pronta em ' + loadMs + ' ms')
   const info = await page.evaluate(install)
   const light = page.getByRole('button', { name: 'Leve', exact: true })
   const quality = async q => {
@@ -366,10 +380,19 @@ async function campaign(label, size) {
     const e = performance.getEntriesByName(url)[0]
     return e ? Number(e.duration.toFixed(1)) : null
   }, glb.url()) : null
-  return { page, context, canvas, info, loadMs, glbMs, quality, resize, errors }
+  const shoot = async (spec, settle, type = 'image/png') => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const url = await page.evaluate(({ spec, settle, type }) => window.__cego.shoot(spec, settle, type, 0.93), { spec, settle, type })
+      if (url) return Buffer.from(url.split(',')[1], 'base64')
+      // O botão ainda mostra Alto: dois cliques devolvem a sombra ao motor.
+      await light.click(); await light.click()
+      settle = 3
+    }
+    throw new Error('a qualidade Alto não se manteve para a captura')
+  }
+  return { page, context, canvas, info, loadMs, glbMs, quality, resize, shoot, errors }
 }
 
-const png = (file, dataUrl) => writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'))
 const im = (tool, args) => execFileSync(tool, args, { stdio: ['ignore', 'ignore', 'inherit'] })
 /** Reduz o PNG para a paleta de 256 cores quando passa de 500 KB (regra das evidências). */
 function slim(file) {
@@ -398,19 +421,22 @@ try {
     const label = key.chave[letter].piloto
     const data = report.letras[letter] = { ...(report.letras[letter]?.disponivel ? report.letras[letter] : {}), disponivel: true, arquivo: facts }
 
-    if (stages.has('fotos') || stages.has('video')) {
-      const session = await campaign(label, [720, 960])
+    for (const stage of ['fotos', 'video']) {
+      if (!stages.has(stage)) continue
+      // Perfil de toque: Alto com sombra, sem pós. As fotos saem a 1,5× e são reduzidas; o vídeo sai a 1×.
+      const session = await campaign(label, stage === 'fotos' ? [720, 960] : [480, 360], { touch: true, dpr: stage === 'fotos' ? 1.5 : 1 })
       const { page, info } = session
       const index = pickHero(info.moradores, entry)
       data.elenco = { semente: seed, moradores: info.moradores, retratada: index + 1 }
       await session.quality('alta')
       const plan = shots(index)
 
-      if (stages.has('fotos')) {
+      if (stage === 'fotos') {
         for (const [name, shot] of Object.entries(plan)) {
           await session.resize(shot.size)
-          const url = await page.evaluate(({ spec }) => window.__cego.shoot({ ...spec, post: true }, 5, 'image/png'), shot)
-          png(join(out, `${letter}-${name}.png`), url)
+          const file = join(out, `${letter}-${name}.png`)
+          writeFileSync(file, await session.shoot(shot.spec, 3))
+          im('convert', [file, '-filter', 'Lanczos', '-resize', shot.size.join('x') + '!', '-strip', file])
           slim(join(out, `${letter}-${name}.png`))
           say(`${letter} ${name}`)
         }
@@ -435,7 +461,8 @@ try {
           const sameRig = before.every((b, i) => JSON.stringify(b.ossos) === JSON.stringify(after[i].ossos))
           const changed = before.every((b, i) => JSON.stringify(b.pecas) !== JSON.stringify(after[i].pecas))
           assert(sameRig, 'a troca substituiu ossos')
-          png(join(tmp, 'depois.png'), await page.evaluate(({ spec }) => window.__cego.shoot({ ...spec, post: true }, 5, 'image/png'), plan.praca))
+          writeFileSync(join(tmp, 'depois.png'), await session.shoot(plan.praca.spec, 3))
+          im('convert', [join(tmp, 'depois.png'), '-filter', 'Lanczos', '-resize', plan.praca.size.join('x') + '!', join(tmp, 'depois.png')])
           for (const [file, text] of [[join(out, `${letter}-praca.png`), 'antes da troca'], [join(tmp, 'depois.png'), 'depois de «Trocar peças»']]) {
             im('convert', [file, '-gravity', 'NorthWest', '-fill', '#ffffff', '-undercolor', '#000000b0', '-pointsize', '22', '-annotate', '+12+10', ` ${letter} · ${text} `, join(tmp, text.split(' ')[0] + '.png')])
           }
@@ -446,31 +473,29 @@ try {
           if (entry.hair.length === 2 && entry.outfits.length === 2) assert.deepEqual((await bones()).map(b => b.look), before.map(b => b.look))
         } else {
           data.troca = { troca: false, nota: 'A candidata não oferece troca de cabelo e roupa.' }
-          im('convert', ['-size', '960x200', 'xc:#20242c', '-gravity', 'center', '-fill', '#ffffff', '-pointsize', '26', '-annotate', '0', `${letter} · esta candidata não troca cabelo nem roupa`, join(out, `${letter}-troca.png`)])
+          im('convert', ['-size', '720x200', 'xc:#20242c', '-gravity', 'center', '-fill', '#ffffff', '-pointsize', '26', '-annotate', '0', `${letter} · esta candidata não troca cabelo nem roupa`, join(out, `${letter}-troca.png`)])
         }
         rmSync(tmp, { recursive: true, force: true })
         say(`${letter} troca`)
         data.censo = await page.evaluate(census, index)
       }
 
-      if (stages.has('video')) {
-        const fps = 24, size = [640, 480]
-        await session.resize(size)
+      if (stage === 'video') {
+        const fps = 12, size = [480, 360]
         const tl = timeline(info.duracoes)
         assert(tl.total >= 10 && tl.total <= 20, 'vídeo fora de 10 a 20 s')
         const frames = Math.round(tl.total * fps)
         const tmp = mkdtempSync(join(tmpdir(), 'cego-video-'))
-        await page.evaluate(spec => window.__cego.shoot({ ...spec, post: true }, 4, 'image/jpeg', 0.5), videoFrame(index, tl, 0))
+        await session.shoot(videoFrame(index, tl, 0), 3, 'image/jpeg')
         for (let i = 0; i < frames; i++) {
           const spec = videoFrame(index, tl, i / fps)
-          const url = await page.evaluate(spec => window.__cego.shoot({ ...spec, post: true }, 0, 'image/jpeg', 0.93), spec)
-          png(join(tmp, String(i).padStart(4, '0') + '.jpg'), url)
+          writeFileSync(join(tmp, String(i).padStart(4, '0') + '.jpg'), await session.shoot(spec, 0, 'image/jpeg'))
           if (i % 60 === 0) say(`${letter} vídeo ${i}/${frames}`)
         }
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', join(tmp, '%04d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', '-metadata', `title=${letter}`, join(out, `${letter}-movimento.mp4`)])
         // Tira de conferência: um quadro do meio de cada clipe.
         const mids = tl.parts.map(p => join(tmp, String(Math.round((p.start + p.len * 0.55) * fps)).padStart(4, '0') + '.jpg'))
-        im('montage', [...mids, '-tile', '6x1', '-geometry', '320x240+2+2', '-background', '#20242c', join(out, `${letter}-movimento-quadros.jpg`)])
+        im('montage', [...mids, '-tile', '6x1', '-geometry', '240x180+2+2', '-background', '#20242c', join(out, `${letter}-movimento-quadros.jpg`)])
         rmSync(tmp, { recursive: true, force: true })
         data.video = { fps, segundos: Number(tl.total.toFixed(2)), quadros: frames, resolucao: size, sequencia: tl.parts.map(p => ({ clipe: p.clip, inicio: Number(p.start.toFixed(2)), segundos: Number(p.len.toFixed(2)), velocidade: p.speed })) }
         say(`${letter} vídeo pronto`)
@@ -482,7 +507,7 @@ try {
   }
 
   if (stages.has('medidas')) {
-    const size = [960, 540]
+    const size = [720, 405]
     const run = async (label, q) => {
       const session = await campaign(label, size)
       await session.quality(q)
@@ -520,8 +545,8 @@ report.metodo = {
   roteiro: 'node scripts/world/cego_199.mjs',
   semente: seed,
   orcamentos: { personagem138: contract.character, regiaoW22Leve: contract.light, regiaoW22Alto: contract.high },
-  fotos: 'Qualidade Alto (sombra, MSAA 4x, oclusão de ambiente e brilho), DPR 1, luz fixa do motor (sol e céu da Altstadt), Idle parado em t = 0,4 s. Avatar, moradores do kit comum e etiquetas ocultos.',
-  video: 'Quadro a quadro em tempo de animação (24 qps), mesma trilha leste–oeste e mesma câmera lateral; não mede fluidez do aparelho.',
+  fotos: 'Qualidade Alto no perfil de toque do motor (sombra ligada, sem pós-processamento), desenhadas a 1,5× e reduzidas ao tamanho final; luz fixa do motor (sol e céu da Altstadt); Idle parado em t = 0,4 s. Avatar, moradores do kit comum e etiquetas ocultos.',
+  video: 'Quadro a quadro em tempo de animação (12 qps, 480 × 360, Alto com sombra e sem pós), mesma trilha leste–oeste e mesma câmera lateral; não mede fluidez do aparelho.',
   percurso: 'Volta elíptica de 120 quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish() e readPixels. Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).',
   memoriaDeTextura: 'Estimativa: largura × altura × 4 bytes (8 em meio-float) × 4/3 quando há mipmaps, por imagem única; não inclui alvos de renderização.',
 }

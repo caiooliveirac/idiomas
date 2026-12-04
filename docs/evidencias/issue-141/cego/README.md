@@ -27,7 +27,7 @@ Também ficam aqui a prancha [`comparacao.png`](comparacao.png), as medidas em [
 ## O que é igual para todas as letras
 
 - **Cena:** a Campanha alemã (Altstadt am Markt), aberta pelo menu do aplicativo, com a luz fixa do motor (mesmo sol e mesmo céu; a Altstadt não tem ciclo de hora).
-- **Qualidade:** Alto, com sombra, MSAA 4x, oclusão de ambiente e brilho, DPR 1. O roteiro confere a qualidade em cada captura.
+- **Qualidade:** Alto no perfil de toque do motor: sombra ligada, sem pós-processamento. As fotos são desenhadas a 1,5× e reduzidas ao tamanho final; o vídeo sai a 480 × 360 e 12 quadros por segundo. O roteiro confere a sombra em cada captura e refaz a foto se o motor tiver descido sozinho para o Leve.
 - **Câmera e lugar:** posições fixas no roteiro (`shots()` e `videoFrame()` em `scripts/world/cego_199.mjs`). A personagem das fotos fica em x = 0, z = 6,2, de frente para o sul.
 - **Pose e animação:** Idle parado em t = 0,4 s nas fotos. No vídeo os seis clipes entram na mesma ordem, com a mesma duração e a mesma velocidade de deslocamento (2,0 m/s andando e 5,2 m/s correndo, como no jogo).
 - **Quem aparece:** só a candidata. O avatar do jogador, os moradores do kit comum e as etiquetas ficam ocultos nas capturas. Eles voltam nas medidas de desempenho.
@@ -43,12 +43,14 @@ Precisa de Node 24, Chromium do Playwright, ImageMagick e ffmpeg. A partir da ra
 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/world/cego_199.mjs
 ```
 
-O roteiro sobe o Vite e o `server/static.mjs`, usa os modelos de `docs/evidencias/issue-167/pacote` (ou o `IDIOMAS_WORLD_DIR` passado como argumento), reaproveita a chave existente e regrava as capturas, o vídeo, as medidas e a prancha. Leva cerca de 25 minutos por letra com render por software. `CEGO_ETAPAS=fotos,video,medidas,prancha` limita as etapas. Para sortear de novo, apague a chave antes de rodar.
+O roteiro sobe o Vite e o `server/static.mjs`, usa os modelos de `docs/evidencias/issue-167/pacote` (ou o `IDIOMAS_WORLD_DIR` passado como argumento), reaproveita a chave existente e regrava as capturas, o vídeo, as medidas e a prancha. Leva de 25 a 40 minutos por letra com render por software. `CEGO_ETAPAS=fotos,video,medidas,prancha` limita as etapas. Para sortear de novo, apague a chave antes de rodar.
 
 Quando chegar o modelo de outra rota, instale-o no mesmo `IDIOMAS_WORLD_DIR` como descrito em `../integracao.md` e rode o comando de novo: a letra já sorteada para ela ganha as capturas.
 
 ## Limites
 
 - Sem GPU: o render é por software (SwiftShader). FPS e tempo de carga servem só para comparar as letras entre si e com o controle.
+- Ler o canvas com antialias ou depois do pós-processamento não termina no SwiftShader. Por isso as capturas não têm oclusão de ambiente nem brilho, e o serrilhado é suavizado pela redução de 1,5×. As medidas de desempenho no Alto incluem o pós.
+- PNG acima de 500 KB é reduzido a 256 cores com pontilhado. Uma granulação fina em áreas lisas vem dessa redução, não do modelo.
 - O vídeo é montado quadro a quadro em tempo de animação. Ele mostra deformação, clipping e leitura do movimento, mas não a fluidez num aparelho.
 - A cena medida é a Altstadt desta branch (W21). Os tetos da W22 entram como régua; a medida dentro da fábrica regional da W22 está no registro de integração.
