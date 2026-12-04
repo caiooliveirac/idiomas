@@ -158,6 +158,8 @@ A fábrica `worldVisualFactory(regions, renderer)` recebe a planta, lê bytes du
 
 Ambos os modos usam AgX, luz oblíqua e sombra de contato. O Leve desenha direto no canvas, com iluminação difusa e projeções suaves para os volumes estáticos. O Alto acrescenta PMREM a partir do céu pintado, material PBR e sombra PCF de 2048 px num recorte de 36 m, recalculado ao deslocar a área coberta. Com suporte a alvos em meia precisão, o Alto filtra as arestas com SMAA antes da saída AgX. As fachadas e a mobília são agrupadas por células de 20 m. Árvores e outros objetos recorrentes usam instâncias, com uma copa simplificada à distância. Os seis materiais do morador Worker viram uma malha animada com cor no vértice.
 
+Na órbita da câmera, paredes e telhados têm caixas de colisão separadas. A caixa do telhado vem dos vértices da cobertura já posicionados no lote e inclui os beirais e a cumeeira. [Ensaio na Apotheke](../evidencias/issue-150/#órbita-diante-da-apotheke)
+
 ### Ciclo 3 · Contraste e leitura do terreno
 
 A primeira montagem trouxe enxaimel com volume, o traçado oeste, talhões e um arco próprio. As capturas mostraram que a névoa apagava o fundo das casas, o chão ainda parecia uniforme e o tampo do tanque cobria a água. O registro da praça de desktop também apontou 95 chamadas e 61.668 triângulos em um quadro Leve sem renovar a sombra. Desloquei a névoa para depois da praça, variei desgaste, juntas e anéis do piso e elevei a superfície de água até dentro da borda do tanque. A malha animada combinada e a redução de densidade fora da área navegável baixaram o quadro equivalente para 71 chamadas e 52.984 triângulos em regime. [Capturas do primeiro ciclo](../evidencias/issue-150/)

@@ -197,5 +197,19 @@
     "fala": "Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?🔊",
     "idioma": "de",
     "missaoDoMorador": "pitch"
+  },
+  "cameraTelhado": {
+    "lote": "apotheke",
+    "ponto": {
+      "x": -0.000001950475358114545,
+      "y": 0,
+      "z": -2.9999991587959327
+    },
+    "camera": [
+      -0.03513367450505232,
+      8.145971416933039,
+      -10.854999923706057
+    ],
+    "braco": 10.452592646703946
   }
 }

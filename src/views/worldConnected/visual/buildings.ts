@@ -194,7 +194,8 @@ export function building(lot: RegionLot, seed: number) {
     }
   }
   const rise = timber ? Math.min(w * 0.43, 3.25) : civic ? 1.25 : 2.0
-  gableRoof(piece, front, w, d + (timber ? 0.28 : 0), h, rise, seed)
+  const roof = model()
+  gableRoof(roof, front, w, d + (timber ? 0.28 : 0), h, rise, seed)
   // Cornija e estrutura recuada na fachada dos edifícios cívicos.
   if (civic) {
     box(body, [0, h - 0.21, 0], [w + 0.41, 0.20, d + 0.37], limestone)
@@ -209,5 +210,5 @@ export function building(lot: RegionLot, seed: number) {
     box(body, [-w * .40, 2.98, z + .38], [.13, .65, .14], '#a65042')
     box(body, [-w * .40, 2.98, z + .38], [.14, .20, .58], '#a65042')
   }
-  return { piece, h, peak: h + rise, signY: civic ? 2.69 : signY, signZ: civic ? z + 0.52 : z + 0.29, color: front.shop || iron }
+  return { piece, roof, h, peak: h + rise, signY: civic ? 2.69 : signY, signZ: civic ? z + 0.52 : z + 0.29, color: front.shop || iron }
 }

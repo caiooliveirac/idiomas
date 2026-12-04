@@ -27,3 +27,7 @@ O segundo script abre a Campanha. O clique e teclado no desktop e o toque e joys
 Nos percursos automatizados a área do canvas foi limitada a 540 × 326 CSS px para reduzir o custo do SwiftShader. As capturas e os números do benchmark da Alemanha usam integralmente as dimensões registradas em `medidas.json`.
 
 [Campanha desktop](campanha-desktop-retorno.jpg) · [Campanha celular](campanha-celular-retorno.jpg) · [Fala de Lena](fala-de-lena.jpg) · [Artifact offline](artifact-offline.jpg) · [Site com o pacote](site-pacote-externo.jpg)
+
+## Órbita diante da Apotheke
+
+O cenário `cameraTelhado` no `check_150.mjs` caminha até o lado norte da fonte e gira a câmera 90° para testar a empena da Apotheke. Com o avatar no mesmo ponto da praça, a câmera passou de um braço de 23,99 m, com o avatar encoberto pelo telhado, para 10,45 m, com o avatar visível. O ensaio usa o Chromium headless com SwiftShader na janela de 1280 × 720. [Antes](camera-telhado-antes.jpg) · [Depois](camera-telhado.jpg) · [Medição](campanha.json)

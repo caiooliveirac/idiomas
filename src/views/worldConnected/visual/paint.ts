@@ -91,8 +91,10 @@ export class PaintCells {
       this.cells.set(key, { at: { x: x * 20, z: z * 20 }, body: [], detail: [] })
     }
     const cell = this.cells.get(key)!
-    if (piece.body.length) cell.body.push(geometry(piece.body, matrix))
+    const body = piece.body.length ? geometry(piece.body, matrix) : undefined
+    if (body) cell.body.push(body)
     if (piece.detail.length) cell.detail.push(geometry(piece.detail, matrix))
+    return body
   }
 
   finish(scene: T.Scene, material: T.Material) {

@@ -82,6 +82,12 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           const bounds = new T.Box3(new T.Vector3(-width / 2 - 0.10, 0, -depth / 2 - 0.10),
             new T.Vector3(width / 2 + 0.10, design.h + 0.27, depth / 2 + 0.10))
           cameraBlocks.push(bounds.applyMatrix4(matrix))
+          // Os beirais avançam sobre o lote apenas na altura da cobertura.
+          const roof = structural.add(center, matrix, design.roof)
+          if (roof) {
+            roof.computeBoundingBox()
+            cameraBlocks.push(roof.boundingBox!.expandByScalar(0.10))
+          }
           silhouettes.push({ at: { x: center.x + design.h * 0.36, z: center.z - design.h * 0.34 },
             x: width * 0.62 + design.h * 0.35, z: depth * 0.62, yaw: 0.61 })
           if (lot.sign) sign(lot.sign, matrix, 0, design.signY, design.signZ,

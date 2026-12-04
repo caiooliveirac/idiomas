@@ -178,6 +178,46 @@ async function fala(browser) {
   } finally { await context.close() }
 }
 
+async function cameraTelhado(browser) {
+  const context = await browser.newContext(desktop)
+  try {
+    const { page, canvas, errors } = await app(context, origin, true)
+    await drawn(page, 'de-altstadt')
+    await canvas.focus()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('e')
+    await page.waitForFunction(selector => {
+      const d = document.querySelector(selector).__worldConnected
+      return Math.abs(d.camera.position.z - d.point().z) < 0.01 && d.camera.position.x < -5
+    }, selector, { timeout })
+    const center = await project(canvas, { x: 0, y: 0, z: 7.5 })
+    await page.mouse.move(center.x, center.y)
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 100)
+    await page.waitForFunction(selector => document.querySelector(selector).__worldConnected.camera.position.x < -17.5,
+      selector, { timeout })
+    // Do lado norte da fonte, o braço passa pela empena da Apotheke ao orbitar para o norte.
+    const target = { x: 0, y: 0, z: -3 }
+    const walk = await project(canvas, target)
+    await page.mouse.click(walk.x, walk.y)
+    await page.waitForFunction(({ selector, target }) => {
+      const d = document.querySelector(selector).__worldConnected, p = d.point()
+      return d.path().length === 0 && Math.hypot(p.x - target.x, p.z - target.z) < 0.4
+    }, { selector, target }, { timeout })
+    for (let i = 0; i < 2; i++) await page.keyboard.press('e')
+    await page.waitForFunction(selector => {
+      const d = document.querySelector(selector).__worldConnected, p = d.point()
+      return d.camera.position.z < p.z - 5 && Math.abs(d.camera.position.x - p.x) < 0.05
+    }, selector, { timeout })
+    const { ponto, camera, braco } = await canvas.evaluate(c => {
+      const d = c.__worldConnected, ponto = d.point(), camera = d.camera.position
+      return { ponto, camera: camera.toArray(), braco: camera.distanceTo(camera.clone().set(ponto.x, ponto.y + 1.25, ponto.z)) }
+    })
+    await shoot(page, 'camera-telhado')
+    assert(braco > 9 && braco < 12, `A câmera deve encurtar diante do telhado (braço de ${braco.toFixed(2)} m)`)
+    assert.deepEqual(errors, [])
+    return { lote: 'apotheke', ponto, camera, braco }
+  } finally { await context.close() }
+}
+
 async function downgrade(browser) {
   const context = await browser.newContext(desktop)
   try {
@@ -247,7 +287,7 @@ async function built(browser) {
   } finally { await context.close() }
 }
 
-const scenarios = { desktop: b => controls(b, false), celular: b => controls(b, true), fala, downgrade, offline, site: built }
+const scenarios = { desktop: b => controls(b, false), celular: b => controls(b, true), fala, cameraTelhado, downgrade, offline, site: built }
 for (const [name, scenario] of Object.entries(scenarios)) {
   if (chosen.length && !chosen.includes(name)) continue
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=CDPScreenshotNewSurface'] })
