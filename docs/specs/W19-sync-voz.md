@@ -41,7 +41,9 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [x] Catálogo de vozes por idioma (`src/data/voices.json`, 3–4 nativas por idioma com prévia grátis) e painel "Voz do <idioma>" em Progresso; escolha em `l-<lang>/voice`, sincronizada (D-79)
 - [ ] Caio escolhe a voz de cada idioma que estuda ouvindo as prévias no site (o alemão já vem da D-76)
 - [ ] `scripts/audio/generate.mjs` lê a escolha do idioma (pela `/api/sync` com o token do Mac) em vez da voz escrita à mão no manifesto
-- [ ] TTS com cache no servidor e teto de créditos
+- [x] TTS com cache no servidor e teto de créditos (D-90, `server/tts.mjs`, `/api/tts`, `src/lib/speech/eleven.ts`; elenco de NPCs do alemão em `voices.json`)
+- [ ] Caio grava `ELEVENLABS_API_KEY` no `.env` do magalu (no terminal, nunca no chat) e confere `IDIOMAS_MEDIA_DIR`; `pm2 restart idiomas --update-env`; `/api/tts/status` diz `on: true`
+- [ ] Primeira frase ouvida no site com a voz do Alexander e uma fala de morador no mundo 3D
 - [ ] Agente de conversa do alemão (pronto-socorro) com webhook que grava eventos
 - [ ] Scribe no site para ditado corrigido
 

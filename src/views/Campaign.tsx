@@ -18,6 +18,7 @@ import { totalH } from '../lib/input'
 import { THEMES } from '../lib/prompts'
 import { HeroAndQuests, TerritoryMap, Trophies, LeechBoss } from './CampaignDepth'
 import { RpgWeek } from './CampaignRpg'
+import { REFRESH_EVT } from './World3D'
 
 const WD = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 const fmt = (n: number) => (Math.round(n) === n ? String(n) : n.toFixed(1).replace('.', ','))
@@ -28,6 +29,12 @@ export const weekNow = () => weekState(studiedDays(), shieldDays(), today())
 function useEvents(code: string) {
   const [evs, setEvs] = useState<LearningEvent[] | null>(null)
   useEffect(() => { let live = true; setEvs(null); readEvents(code).then(e => { if (live) setEvs(e) }).catch(() => { if (live) setEvs([]) }); return () => { live = false } }, [code])
+  // W23: atividade feita dentro do mundo 3D: relê sem desmontar a cena (evs não volta a null)
+  useEffect(() => {
+    const f = () => { readEvents(code).then(e => setEvs(e)).catch(() => { /* mantém o que tinha */ }) }
+    window.addEventListener(REFRESH_EVT, f)
+    return () => window.removeEventListener(REFRESH_EVT, f)
+  }, [code])
   return evs
 }
 

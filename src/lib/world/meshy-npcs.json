@@ -1,0 +1,90 @@
+[
+ {
+  "id": "baker",
+  "title": "Frau Yilmaz (Marktstand)",
+  "prompt": "realistic German woman market vendor, 40 years old, dark brown hair in a low bun, light blue linen shirt with rolled sleeves, long white apron, dark trousers, brown leather shoes, natural detailed skin, friendly face, game-ready character, A-pose, full body",
+  "texture_prompt": "photorealistic skin with pores, linen fabric weave, cotton apron, soft leather shoes",
+  "height": 1.68,
+  "polycount": 20000,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ]
+  }
+ },
+ {
+  "id": "base_m",
+  "title": "Figurante base: homem adulto",
+  "prompt": "realistic European man, 38 years old, short brown hair, light stubble, plain light grey cotton shirt tucked in, dark navy trousers, brown leather shoes, natural detailed skin, friendly neutral face, average build, game-ready character, A-pose, full body",
+  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton and wool fabric weave, leather shoes",
+  "height": 1.79,
+  "polycount": 20000,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ]
+  }
+ },
+ {
+  "id": "base_old",
+  "title": "Figurante base: senhor idoso",
+  "prompt": "realistic European elderly man, 72 years old, short grey hair, clean shaven, beige knit cardigan over a white collared shirt, brown corduroy trousers, dark leather shoes, natural wrinkled skin, kind face, slightly stooped, game-ready character, A-pose, full body",
+  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton and wool fabric weave, leather shoes",
+  "height": 1.72,
+  "polycount": 20000,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ]
+  }
+ },
+ {
+  "id": "base_young",
+  "title": "Figurante base: jovem estudante",
+  "prompt": "realistic young European woman, 21 years old, long straight light brown hair loose, plain white t-shirt under an open denim jacket, black jeans, white sneakers, natural detailed skin, friendly face, slim build, game-ready character, A-pose, full body",
+  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton and wool fabric weave, leather shoes",
+  "height": 1.66,
+  "polycount": 20000,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ]
+  }
+ }
+]

@@ -38,6 +38,14 @@ export interface Engine {
   setQuality(q: 'alta' | 'leve'): void
   quality(): 'alta' | 'leve'
   dispose(): void
+  /** HUD (minimapa): posição e direção do jogador e da câmera no chão. */
+  pose(): { x: number; z: number; yaw: number; cam: number }
+  /** HUD (mapa): andar até um ponto, respeitando as colisões; `then` abre a conversa ao chegar. */
+  walkTo(x: number, z: number, then?: Near): void
+  /** HUD (balão de fala): ponto do mundo em pixels do canvas, ou null se estiver atrás da câmera ou fora da tela. */
+  project(x: number, y: number, z: number): { x: number; y: number } | null
+  /** HUD: com uma janela de jogo aberta, o teclado é dela (Espaço não rola, 1–4 não andam). */
+  setInput(on: boolean): void
 }
 
 const tmpV = new THREE.Vector3()
@@ -196,10 +204,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const stickV = { x: 0, y: 0 }
 
   // ---------------------------------------------------------------- entrada
+  let inputOn = true
   const inView = () => { const r = o.canvas.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }
   const typing = (t: EventTarget | null) => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT' || e.isContentEditable) }
   const onKey = (e: KeyboardEvent) => {
-    if (typing(e.target) || !inView()) return
+    if (!inputOn || typing(e.target) || !inView()) return
     const k = e.key.toLowerCase()
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); P.target = null }
     else if (k === ' ' && !(e.target as HTMLElement)?.closest?.('button, a, summary')) { e.preventDefault(); api.roll() }
@@ -331,6 +340,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       scene.add(x)
       // o obstáculo só existe se o modelo apareceu
       const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
+      // casa de fundo também barra a câmera, com a altura real do modelo encaixado
+      if (d.house) { const hgt = new THREE.Box3().setFromObject(x).max.y; for (const b of c.boxes) tall.push({ ...b, h: hgt }) }
     })
     await Promise.all([...swaps, ...houses, ...extras])
     hdCount = (w.decor || []).length
@@ -487,6 +498,14 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     setNpcs(placed, stations) { placedNow = placed; void buildNpcs(placed, stations) },
     setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
     quality: () => q,
+    pose: () => ({ x: P.x, z: P.z, yaw: P.yaw, cam: C.yaw }),
+    setInput(on) { inputOn = on; if (!on) { keys.clear(); stickV.x = 0; stickV.y = 0 } },
+    walkTo(x, z, then) { const [rx, rz] = resolve(w, col, x, z); stickV.x = 0; stickV.y = 0; P.target = { x: rx, z: rz, then } },
+    project(x, y, z) {
+      const v = tmpV.set(x, y, z).project(camera)
+      if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) return null
+      return { x: (v.x + 1) / 2 * o.canvas.clientWidth, y: (1 - v.y) / 2 * o.canvas.clientHeight }
+    },
     dispose() {
       alive = false
       cancelAnimationFrame(raf); io?.disconnect()

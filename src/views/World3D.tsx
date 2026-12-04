@@ -1,34 +1,54 @@
 // W21 (D-85): a Campanha em 3D. Cidade do idioma com prédios típicos, moradores que falam o idioma-alvo e entregam os
 // desafios reais do city.ts (D-84) e as missões do W06. Sem WebGL, ou se o motor falhar, volta a cidade 2.5D.
-// Nada aqui paga XP: falar com um morador só leva à aba onde a evidência acontece.
+// W23 (D-89): "Jogar" põe a cena em tela cheia com a interface de jogo por cima (ficha, minimapa, rastreador, barra de
+// skills, balão de fala, mapa, diário); entrar numa casa abre a atividade dela ali mesmo, sem rolar a página.
+// Nada aqui paga XP: falar com um morador ou entrar numa casa só leva à atividade onde a evidência acontece.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as db from '../lib/store'
 import { cover } from '../lib/covers'
 import { speak } from '../lib/claude'
 import { byCode } from '../lib/languages'
+import { go as goView } from '../state'
 import { greet, type Npc, type Station } from '../lib/game/city'
 import type { Gear } from '../lib/game/rpg'
+import { TRACKS, type Track } from '../lib/game/economy'
+import type { QuestCheck } from '../lib/game/quests'
 import { missionById } from '../data/missions'
 import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
 import CityMap, { goTo } from './CityMap'
-import Missions from './Missions'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
+import { mapMarks, type Mark } from './world3d/hud/marks'
+import { Icon } from './world3d/hud/icons'
+import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
+import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
+import { Duel } from './world3d/hud/Duel'
+import { Radio } from './world3d/hud/Radio'
+import { realLinesFor, pickLine, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
+import { L } from '../state'
+import { today } from '../lib/text'
+import { isNew } from '../lib/fsrs'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
 const PREF = 'idiomas.campanha.vista'
+const PLAY = 'idiomas.campanha.jogo'
+/** Avisa a Campanha para reler o histórico depois de uma atividade feita dentro do mundo. */
+export const REFRESH_EVT = 'idiomas:campanha-refresh'
 
 /** W22: o atalho "Mundo 3D" do manifest abre a Campanha já na vista 3D. */
 export function preferir3d() { try { localStorage.setItem(PREF, '3d') } catch { /* sem storage */ } }
 
 export interface World3DProps {
   code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; ctx: SayCtx; beastAlive: boolean
+  /** Números da ficha, da fera e das missões para o HUD (W23). Sem eles, o HUD mostra só mapa e conversa. */
+  hud?: HudData
 }
 
 function pref(): '3d' | '2d' {
   try { return localStorage.getItem(PREF) === '2d' ? '2d' : '3d' } catch { return '3d' }
 }
+const playPref = () => { try { return localStorage.getItem(PLAY) === '1' } catch { return false } }
 
 export default function World3D(p: World3DProps) {
   const [mode, setMode] = useState<'3d' | '2d'>(pref)
@@ -51,21 +71,71 @@ export default function World3D(p: World3DProps) {
   return <Scene {...p} toggle={toggle} onFail={setFailed} />
 }
 
+type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu'
+
+/** Texto que aparece letra a letra (fala do morador); toque completa. */
+function useTyped(text: string | null) {
+  const [n, setN] = useState(0)
+  const timer = useRef(0)
+  useEffect(() => {
+    if (!text) return
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) { setN(text.length); return }
+    setN(0)
+    let i = 0
+    const t = window.setInterval(() => { i += 2; setN(i); if (i >= text.length) clearInterval(t) }, 28)
+    timer.current = t
+    return () => clearInterval(t)
+  }, [text])
+  // tocar completa de vez: o intervalo para, senão ele volta a esconder o resto
+  const finish = () => { clearInterval(timer.current); if (text) setN(text.length) }
+  return [text ? text.slice(0, n) : '', finish] as const
+}
+
 function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string) => void }) {
   const cv = useRef<HTMLCanvasElement | null>(null)
   const eng = useRef<Engine | null>(null)
   const accent = cover(p.code).light
   const world = useMemo(() => worldFor(p.code, greet(p.code), accent), [p.code, accent])
   const placed = useMemo(() => placeNpcs(world, p.npcs), [world, p.npcs])
+  const marks = useMemo(() => mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [world, placed, p.stations])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [near, setNear] = useState<Near | null>(null)
   const [talk, setTalk] = useState<Near | null>(null)
-  const [mission, setMission] = useState<string | null>(null)
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
-  useSessionHold('mundo', !!mission || !!talk)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
+  const [play, setPlayS] = useState(playPref)
+  const [win, setWin] = useState<Win>(null)
+  const [room, setRoom] = useState<{ room: Room; name: string; sub: string } | null>(null)
+  const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
+  /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
+  const [enc, setEnc] = useState<null | { kind: 'duel' | 'radio'; place: string }>(null)
+  useSessionHold('mundo', !!room || !!talk || !!enc)
+  const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
+  const [banner, setBanner] = useState(false)
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   const lang = byCode(p.code)
+  const hud = p.hud
+
+  const setPlay = (b: boolean) => {
+    setPlayS(b); setWin(null); setTalk(null); setEnc(null)
+    try { localStorage.setItem(PLAY, b ? '1' : '0') } catch { /* sem storage */ }
+    // celular: tela cheia de verdade esconde a barra do navegador (o iframe do Artifact pode recusar)
+    if (coarse) {
+      const d = document as Document & { webkitExitFullscreen?: () => void }
+      if (b) void document.documentElement.requestFullscreen?.().catch(() => { /* recusado: fica a tela cheia da página */ })
+      else if (document.fullscreenElement) void d.exitFullscreen?.().catch(() => { /* */ })
+    }
+  }
+  // tela cheia: a página por baixo não rola; o nome da cidade aparece por uns segundos
+  useEffect(() => {
+    if (!play) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    setBanner(true)
+    const t = setTimeout(() => setBanner(false), 3200)
+    return () => { document.body.style.overflow = prev; clearTimeout(t) }
+  }, [play])
 
   // aparência guardada por idioma (I-154)
   useEffect(() => {
@@ -87,7 +157,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       e = await m.createEngine({
         canvas: cv.current!, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
         onNear: setNear,
-        onInteract: n => { setTalk(n); if (n.kind === 'station') return },
+        onInteract: n => setTalk(n),
         onReady: info => setReady(info),
       })
       if (gone) { e.dispose(); return }
@@ -100,25 +170,136 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const sig = p.npcs.map(n => n.id + (n.done ? '+' : '')).join(',') + '|' + p.stations.map(s => s.id + (s.badge || '')).join(',')
   useEffect(() => { eng.current?.setNpcs(placed, p.stations) }, [sig])
 
-  const card = talk ? describe(talk) : near ? describe(near) : null
-  function describe(n: Near) {
-    if (n.kind === 'station') {
-      const s = p.stations.find(x => x.id === n.id)
-      const b = world.buildings.find(x => x.station === n.id) || world.props.find(x => x.station === n.id)
-      const de = b && 'sign' in b && b.sign ? b.sign.text : (b && 'text' in b && b.text?.[0]) || s?.label || n.id
-      return s ? { who: de, line: null, task: `${s.label} · ${s.sub}`, act: 'Entrar', go: () => goTo(s.go) } : null
+  const markOf = (n: Near | null) => (n ? marks.find(m => m.kind === n.kind && m.id === n.id) || null : null)
+  const pose = (): Pose | null => eng.current?.pose() || null
+
+  // ---------- entrar em casas, missões e janelas
+  const enter = (name: string, sub: string, r: Room) => {
+    setTalk(null); setWin(null)
+    if (!play) setPlay(true)
+    setFade({ name, sub })
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTimeout(() => { setRoom({ room: r, name, sub }); setFade(null) }, reduce ? 0 : 520)
+  }
+  const leaveRoom = () => { setRoom(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
+  const leaveEnc = () => { setEnc(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
+  /** Do encontro para a aba completa (gerar palavras, baralho, ditado), ainda dentro do mundo. */
+  const fullOf = (e: { kind: 'duel' | 'radio'; place: string }) => { const go = e.kind === 'duel' ? 'cards' : 'ouvir'; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
+  // janela ou encontro aberto: o teclado é do HUD, não do boneco
+  useEffect(() => { eng.current?.setInput(!win && !enc && !room) }, [win, enc, room])
+  const stationName = (go: string) => marks.find(m => m.kind === 'station' && m.go === go)?.name
+  /** Destino de um desafio, missão do dia ou skill. */
+  const openGo = (target: string, who?: string) => {
+    if (target === '#fera') { setTalk(null); setWin('beast'); return }
+    if (target === 'campanha' || target === '#chefe') { enter(who || 'Chefe da semana', 'Frases inéditas, sem pista', { kind: 'boss' }); return }
+    if (target === 'cards' || target === 'ouvir') {
+      setTalk(null); setWin(null); if (!play) setPlay(true)
+      setEnc({ kind: target === 'cards' ? 'duel' : 'radio', place: who || stationName(target) || (target === 'cards' ? 'Arquivo' : 'Rádio') })
+      return
     }
-    if (n.kind === 'mission') {
-      const m = world.missionNpcs.find(x => x.mission === n.id), def = missionById(n.id)
-      return m && def ? { who: m.name, line: m.line, task: `Missão: ${def.title}. ${def.pt}`, act: 'Começar a missão', go: () => { setMission(n.id); setTalk(null); setTimeout(() => document.getElementById('missao-3d')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) } } : null
-    }
-    const pl = placed.find(x => x.npc.id === n.id)
-    if (!pl) return null
-    const task = pl.npc.line.replace(/^\S+!?\s/, '')
-    return { who: pl.name, line: world.say(pl.npc, p.ctx), task: pl.npc.done ? task : `Desafio: ${task}`, act: pl.npc.done ? null : 'Aceitar', go: () => goTo(pl.npc.go) }
+    const r = ROOMS[target]
+    if (r) { enter(who || stationName(target) || r.title, r.title, { kind: 'view', go: target }); return }
+    setPlay(false); goTo(target)
+  }
+  const train = (t: Track) => openGo(TRACK_ROOM[t])
+  const walkTo = (m: Mark) => {
+    setWin(null); setTalk(null)
+    const a = Math.atan2((pose()?.x ?? m.x) - m.x, (pose()?.z ?? m.z + 1) - m.z)
+    const off = m.kind === 'station' ? 0 : 1.3
+    eng.current?.walkTo(m.x + Math.sin(a) * off, m.z + Math.cos(a) * off, { kind: m.kind, id: m.id, d: 0 })
   }
 
-  // joystick na tela (celular)
+  // ---------- conversa
+  const cur = markOf(talk)
+  const curNpc = cur?.kind === 'npc' ? placed.find(x => x.npc.id === cur.id) : null
+  const curMission = cur?.kind === 'mission' ? world.missionNpcs.find(x => x.mission === cur.id) : null
+  const line = curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
+  // frases reais com gravação humana (Tatoeba do repositório e, no site, o Corpus Engine): o morador fala uma delas
+  const [reals, setReals] = useState<RealLine[]>([])
+  const studying = useMemo(() => {
+    const d = L(p.code), now = Date.now()
+    const due = d ? d.cards.filter(c => !isNew(c) && (c.due || 0) <= now).map(c => c.lemma) : []
+    return [p.ctx.lemma, ...due].filter((x): x is string => !!x).map(x => x.replace(/^(der|die|das|el|la|le|il|lo) /i, '')).slice(0, 12)
+  }, [p.code, p.ctx.lemma])
+  useEffect(() => { let live = true; realLinesFor(p.code, studying).then(x => live && setReals(x)).catch(() => { /* sem frases reais */ }); return () => { live = false } }, [p.code])
+  const real = talk && cur && cur.kind !== 'station' ? pickLine(reals, `${cur.kind}:${cur.id}|${today()}`, studying) : null
+  const [heard, setHeard] = useState<string | null>(null)
+  const [realOn, setRealOn] = useState(false)
+  const sayReal = (l: RealLine) => { setRealOn(true); void playLine(l).then(() => { setRealOn(false); setHeard(l.key) }) }
+  // ao abrir a conversa, o morador fala a frase real primeiro (ouvir antes de ler)
+  useEffect(() => {
+    setHeard(null)
+    let auto = true
+    try { auto = localStorage.getItem('idiomas.mundo.voz') !== '0' } catch { /* */ }
+    if (real && auto) sayReal(real)
+    return () => stopLine()
+  }, [real?.key, talk?.id])
+  const balloonLine = real ? (heard === real.key ? real.text : null) : line
+  const [typed, finish] = useTyped(talk ? balloonLine : null)
+  // D-90: cada morador tem uma voz fixa (elenco do idioma em voices.json); no Artifact a voz do Claude ignora o campo
+  const who = curNpc ? `npc:${curNpc.npc.id}` : curMission ? `npc:${curMission.mission}` : undefined
+  const say = (t: string) => { void speak([{ text: t, voice: who }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
+  const task = curNpc ? curNpc.npc.line.replace(/^\S+!?\s/, '') : null
+  const act: null | { label: string; run: () => void } = !cur ? null
+    : cur.kind === 'station' ? { label: 'Entrar', run: () => openGo(cur.go!, cur.name) }
+      : cur.kind === 'mission' ? { label: 'Começar a missão', run: () => enter(cur.name, cur.label, { kind: 'mission', id: cur.id }) }
+        : curNpc && !curNpc.npc.done ? { label: 'Aceitar', run: () => openGo(curNpc.npc.go, stationName(curNpc.npc.go)) } : null
+  // porta: vai direto para a transição, sem conversa
+  useEffect(() => { if (talk?.kind === 'station' && cur?.go && play) { const c = cur; setTalk(null); openGo(c.go!, c.name) } }, [talk, play])
+  // tocar num morador na vitrine já entra no jogo, com a conversa aberta
+  useEffect(() => { if (talk && !play) { setPlayS(true); try { localStorage.setItem(PLAY, '1') } catch { /* sem storage */ } } }, [talk])
+
+  // balão sobre a cabeça, preso ao ponto do mundo
+  const balloon = useRef<HTMLDivElement | null>(null)
+  const focusMark = markOf(talk || near)
+  const [offscreen, setOffscreen] = useState(false)
+  useEffect(() => {
+    if (!focusMark || room) return
+    let raf = 0, off = false
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      const el = balloon.current, e = eng.current
+      if (!el || !e) return
+      const s = e.project(focusMark.x, focusMark.h, focusMark.z)
+      if (!s) { if (!off) { off = true; setOffscreen(true) } el.style.visibility = 'hidden'; return }
+      if (off) { off = false; setOffscreen(false) }
+      el.style.visibility = 'visible'
+      // fica inteiro na tela; a ponta do balão continua apontando para a cabeça
+      const bw = el.offsetWidth, bh = el.offsetHeight, W = cv.current?.clientWidth || innerWidth
+      const x = Math.max(bw / 2 + 8, Math.min(W - bw / 2 - 8, s.x)), y = Math.max(bh + 20, s.y)
+      el.style.setProperty('--tail', `${Math.max(-bw / 2 + 14, Math.min(bw / 2 - 14, s.x - x))}px`)
+      el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [focusMark?.kind, focusMark?.id, room, play])
+
+  // ---------- teclado do HUD (o motor já usa WASD, setas, Q/E, Shift, Espaço, Enter/F)
+  useEffect(() => {
+    if (!play) return
+    const typing = (t: EventTarget | null) => !!(t as HTMLElement)?.closest?.('input, textarea, select, [contenteditable=true]')
+    const f = (e: KeyboardEvent) => {
+      if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (enc) return // o encontro cuida do próprio teclado (Esc, espaço, 1–4)
+      const k = e.key.toLowerCase()
+      if (k === 'escape') {
+        if (room) { if (!(e.target as HTMLElement)?.closest?.('.hud-room-b')) leaveRoom() }
+        else if (win) setWin(null)
+        else if (talk) setTalk(null)
+        else setPlay(false)
+        return
+      }
+      if (room) return
+      const n = Number(k)
+      if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
+      const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast' }
+      if (w[k] && (hud || k === 'm' || k === 'j')) { e.preventDefault(); setWin(x => (x === w[k] ? null : w[k])) }
+    }
+    addEventListener('keydown', f)
+    return () => removeEventListener('keydown', f)
+  })
+
+  // ---------- joystick na tela (celular)
   const stick = useRef<{ id: number; cx: number; cy: number } | null>(null)
   const [knob, setKnob] = useState<[number, number]>([0, 0])
   const R = 44
@@ -132,76 +313,181 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   }
   const sUp = () => { stick.current = null; setKnob([0, 0]); eng.current?.stick(0, 0) }
 
-  const say = (t: string) => { void speak([{ text: t }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
+  const slots = TRACKS.map((t, i) => ({ track: t, key: String(i + 1), badge: t === 'vocab' ? hud?.due : undefined }))
+  const todo = marks.filter(m => m.kind === 'npc' && m.state === 'todo').length
+  const narrow = typeof innerWidth === 'number' && innerWidth < 640
+  const miniSize = narrow ? 104 : 148
+  const credits = !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
 
   return (
-    <section className="mb-10">
-      <div className="flex justify-between items-baseline gap-3 flex-wrap mb-2">
-        <h2 className="display text-[22px]">{world.full ? <span style={{ fontFamily: lang?.font }}>{world.title}</span> : p.title}</h2>
-        <div className="flex gap-1.5 items-center flex-wrap">
-          <button className="btn sm ghost" onClick={() => eng.current?.turn(Math.PI / 4)} title="Girar a câmera (Q)" aria-label="Girar a câmera para a esquerda">↺</button>
-          <button className="btn sm ghost" onClick={() => eng.current?.turn(-Math.PI / 4)} title="Girar a câmera (E)" aria-label="Girar a câmera para a direita">↻</button>
-          <button className="btn sm ghost" aria-pressed={q === 'leve'} title="Sem sombras e com menos pixels, para celular" onClick={() => { const n = q === 'alta' ? 'leve' : 'alta'; eng.current?.setQuality(n); setQ(n) }}>Leve</button>
-          {p.toggle}
+    <section className={play ? 'hud-full' : 'mb-10'} style={play ? { background: world.sky } : undefined} aria-label={play ? `${world.title}: jogo em tela cheia` : undefined}>
+      {!play && (
+        <div className="flex justify-between items-baseline gap-3 flex-wrap mb-2">
+          <h2 className="display text-[22px]">{world.full ? <span style={{ fontFamily: lang?.font }}>{world.title}</span> : p.title}</h2>
+          <div className="flex gap-1.5 items-center flex-wrap">{p.toggle}</div>
         </div>
-      </div>
-      <div className="relative rounded-lg border border-line overflow-hidden select-none" style={{ background: world.sky }}>
-        <canvas ref={cv} className="block w-full touch-none cursor-grab active:cursor-grabbing" style={{ height: 'clamp(340px, 62vw, 560px)' }}
+      )}
+      <div className={'relative overflow-hidden select-none ' + (play ? 'h-full' : 'rounded-lg border border-line')} style={{ background: world.sky }}>
+        <canvas ref={cv} className="block w-full touch-none cursor-grab active:cursor-grabbing" style={{ height: play ? '100dvh' : 'clamp(340px, 62vw, 560px)', display: room ? 'none' : undefined }}
           role="img" aria-label={`${world.title}: cidade em 3D. Arraste para girar a câmera, toque no chão para andar, WASD ou setas para andar, Shift para caminhar, Espaço para rolar, Enter para falar.`} />
         {!ready && <div className="absolute inset-0 grid place-items-center text-sm" style={{ color: '#1f2937' }}><span className="panel">Montando a cidade…</span></div>}
-        {ready && !ready.kit && <div className="absolute top-2 left-2 text-[11.5px] px-2 py-1 rounded" style={{ background: 'rgba(255,255,255,.85)', color: '#1f2937' }}>Modelos 3D indisponíveis aqui: bonecos simples.</div>}
 
-        {card && (
-          <div className="absolute left-2 right-2 bottom-2 sm:left-auto sm:w-[420px] rounded-lg p-3 shadow-sm" style={{ background: 'color-mix(in oklab, var(--bg) 94%, transparent)', border: '1px solid var(--line)' }} aria-live="polite">
-            <div className="flex justify-between gap-2 items-baseline">
-              <b className="font-semibold text-[14px]">{card.who}</b>
-              {talk && <button className="btn sm ghost" onClick={() => setTalk(null)} aria-label="Fechar">✕</button>}
-            </div>
-            {talk && card.line && (
-              <p className="display text-[17px] leading-snug mt-1" lang={p.code} style={{ fontFamily: lang?.font }}>
-                {card.line} <button className="btn sm ghost align-middle" onClick={() => say(card.line!)} aria-label="Ouvir a fala">🔊</button>
-              </p>
-            )}
-            {talk && <p className="text-[12.5px] text-muted mt-1">{card.task}</p>}
-            <div className="flex gap-2 mt-2 flex-wrap">
-              {!talk && <button className="btn sm" onClick={() => setTalk(near)}>{near?.kind === 'station' ? 'Olhar (Enter)' : 'Falar (Enter)'}</button>}
-              {talk && card.act && <button className="btn sm y" onClick={card.go}>{card.act}</button>}
-            </div>
+        {/* fora do jogo: a cena é uma vitrine com a porta de entrada */}
+        {!play && ready && (
+          <div className="absolute inset-0 grid place-items-center pointer-events-none">
+            <button className="btn y pointer-events-auto hud-enter" onClick={() => setPlay(true)}><Icon n="play" size={18} />Jogar{hud ? ` · Lv ${hud.sheet.base.level}` : ''}</button>
           </div>
         )}
 
-        {coarse && (
-          <>
-            <div className="absolute left-3 bottom-3 rounded-full touch-none" style={{ width: R * 2 + 24, height: R * 2 + 24, background: 'rgba(255,255,255,.28)', border: '1px solid rgba(0,0,0,.15)', display: card && talk ? 'none' : undefined }}
-              onPointerDown={sDown} onPointerMove={sMove} onPointerUp={sUp} onPointerCancel={sUp} aria-label="Controle de movimento">
-              <i className="absolute rounded-full" style={{ width: 44, height: 44, left: '50%', top: '50%', marginLeft: -22 + knob[0], marginTop: -22 + knob[1], background: 'rgba(255,255,255,.85)', border: '1px solid rgba(0,0,0,.2)' }} />
+        {play && !room && !enc && (
+          <div className="hud-root">
+            {ready && !ready.kit && <div className="hud-panel hud-note">Modelos 3D indisponíveis aqui: bonecos simples.</div>}
+            {banner && <div className="hud-banner" aria-hidden><span className="kicker !text-[#f4efe4cc]">{p.title}</span><b className="display" style={{ fontFamily: lang?.font }}>{world.title}</b></div>}
+
+            <div className="hud-tl">
+              {hud && <PlayerFrame d={hud} name="Você" onOpen={() => setWin('sheet')} />}
             </div>
-            {!card && <button className="btn sm absolute right-3 bottom-3" onClick={() => eng.current?.roll()} aria-label="Rolar">Rolar</button>}
-          </>
+
+            <div className="hud-tr">
+              <div className="flex gap-1.5 items-start">
+                <div className="grid gap-1.5">
+                  <MenuButton icon="exit" label="Sair do jogo" k="Esc" onClick={() => setPlay(false)} />
+                  <MenuButton icon="gear" label="Ajustes" onClick={() => setWin('menu')} />
+                  {coarse && <MenuButton icon="map" label="Mapa" onClick={() => setWin('map')} />}
+                </div>
+                <Minimap world={world} marks={marks} pose={pose} accent={accent} size={miniSize} onOpen={() => setWin('map')} />
+              </div>
+              {hud && <Tracker d={hud} marks={marks} open={trackOpen} setOpen={setTrackOpen} onBeast={() => setWin('beast')}
+                onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
+            </div>
+
+            {/* balão de fala preso à cabeça do morador ou à porta */}
+            {focusMark && (
+              <div ref={balloon} className={'hud-balloon ' + (talk ? 'talk' : 'hint')} style={{ visibility: 'hidden' }}>
+                <span className="hud-balloon-n"><Icon n={markIcon(focusMark)} size={13} />{focusMark.name}</span>
+                {talk && real && heard !== real.key && !narrow ? (
+                  <button className="hud-balloon-t" onClick={() => setHeard(real.key)} title="Mostrar o texto">{realOn ? 'Ouvindo…' : 'Ouça primeiro; toque para ler'}</button>
+                ) : talk && balloonLine && !narrow ? (
+                  <button className="hud-balloon-t" lang={p.code} style={{ fontFamily: lang?.font }} onClick={finish}>{typed}<span className="opacity-0">{balloonLine.slice(typed.length)}</span></button>
+                ) : !talk && (
+                  <button className="hud-balloon-a" onClick={() => setTalk(near)}>{focusMark.kind === 'station' ? 'Entrar' : 'Falar'}{!coarse && <kbd>Enter</kbd>}</button>
+                )}
+              </div>
+            )}
+
+            {/* opções da conversa */}
+            {talk && cur && cur.kind !== 'station' && (
+              <div className="hud-panel hud-dialog" aria-live="polite">
+                <div className="flex gap-2.5 items-start">
+                  <span className="hud-portrait sm"><Icon n={markIcon(cur)} size={20} /></span>
+                  <div className="min-w-0 flex-1">
+                    <b className="text-[14px] block">{cur.name}</b>
+                    {real && (
+                      <div className="hud-real">
+                        <button className="hud-roll sm flex-none" onClick={() => sayReal(real)} aria-label="Ouvir a frase real de novo"><Icon n={realOn ? 'sound' : 'play'} size={13} /></button>
+                        {heard === real.key || (!narrow && !offscreen) ? (
+                          heard === real.key ? <span className="min-w-0"><span className="display text-[16.5px] leading-snug block" lang={p.code} style={{ fontFamily: lang?.font }}>{real.text}</span>{real.tr && <span className="text-[12px] opacity-70 block">{real.tr}</span>}<span className="text-[10.5px] opacity-55 block">voz humana · {real.credit}</span></span>
+                            : <span className="text-[12.5px] opacity-80">Frase real, voz de uma pessoa. <button className="underline" onClick={() => setHeard(real.key)}>Ler</button></span>
+                        ) : <button className="text-[12.5px] underline opacity-85 text-left" onClick={() => setHeard(real.key)}>{realOn ? 'Ouvindo… ' : ''}Frase real gravada por uma pessoa: toque para ler</button>}
+                      </div>
+                    )}
+                    {(offscreen || narrow || real) && line && <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>}
+                    <p className="text-[12.5px] opacity-80 mt-0.5">{cur.kind === 'mission' ? cur.label : curNpc?.npc.done ? `${task} · feito` : `Desafio: ${task}`}</p>
+                  </div>
+                </div>
+                <div className="flex gap-1.5 mt-2.5 flex-wrap">
+                  {act && <button className="btn sm y" onClick={act.run}>{act.label}</button>}
+                  {line && <button className="btn sm hud-ghost" onClick={() => say(line)} aria-label="Ouvir a fala"><Icon n="sound" size={16} />Ouvir</button>}
+                  <button className="btn sm hud-ghost" onClick={() => setTalk(null)}>Até logo</button>
+                </div>
+              </div>
+            )}
+
+            {/* barra de skills e menus */}
+            {!talk && (
+              <div className={coarse ? 'hud-br-skills' : 'hud-bc'}>
+                <ActionBar slots={slots} focus={hud?.focus || null} vertical={coarse} onSlot={train}>
+                  {!coarse && (
+                    <>
+                      <i className="hud-sep" aria-hidden />
+                      {hud && <MenuButton icon="person" label="Ficha" k="C" onClick={() => setWin('sheet')} />}
+                      {hud && <MenuButton icon="star" label="Skills" k="K" onClick={() => setWin('skills')} />}
+                      <MenuButton icon="scroll" label="Diário" k="J" onClick={() => setWin('journal')} badge={todo ? `${todo}!` : undefined} />
+                      <MenuButton icon="map" label="Mapa" k="M" onClick={() => setWin('map')} />
+                    </>
+                  )}
+                </ActionBar>
+              </div>
+            )}
+
+            {coarse && !talk && (
+              <>
+                <div className="hud-stick" style={{ width: R * 2 + 24, height: R * 2 + 24 }}
+                  onPointerDown={sDown} onPointerMove={sMove} onPointerUp={sUp} onPointerCancel={sUp} aria-label="Controle de movimento">
+                  <i style={{ marginLeft: -22 + knob[0], marginTop: -22 + knob[1] }} />
+                </div>
+                <div className="hud-br">
+                  <button className="hud-roll" onClick={() => eng.current?.roll()} aria-label="Rolar"><Icon n="roll" size={18} /></button>
+                  {hud && <button className="hud-roll" onClick={() => setWin('sheet')} aria-label="Ficha"><Icon n="person" size={18} /></button>}
+                  <button className="hud-roll" onClick={() => setWin('journal')} aria-label="Diário"><Icon n="scroll" size={18} />{todo > 0 && <span className="hud-badge">{todo}</span>}</button>
+                  <button className="hud-act" disabled={!near} onClick={() => near && setTalk(near)} aria-label={near ? (near.kind === 'station' ? 'Entrar' : 'Falar') : 'Nada por perto'}>
+                    <Icon n={near?.kind === 'station' ? 'door' : 'chat'} size={26} />
+                  </button>
+                </div>
+              </>
+            )}
+
+            {win === 'sheet' && hud && <SheetWin d={hud} onClose={() => setWin(null)} onSkills={() => setWin('skills')} />}
+            {win === 'skills' && hud && <SkillsWin d={hud} onClose={() => setWin(null)} onTrain={train} />}
+            {win === 'beast' && hud && <BeastWin d={hud} onClose={() => setWin(null)} onTrain={train} />}
+            {win === 'journal' && hud && <JournalWin d={hud} marks={marks} onClose={() => setWin(null)} onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
+            {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
+              onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
+            {win === 'menu' && (
+              <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>
+                <div className="grid gap-4 text-sm">
+                  <label className="flex justify-between items-center gap-3"><span>Aparência</span>
+                    <span className="seg" role="group" aria-label="Aparência">{AVATARS.map(([k, l]) => <button key={k} aria-pressed={avatar === k} onClick={() => pick(k)}>{l}</button>)}</span>
+                  </label>
+                  <label className="flex justify-between items-center gap-3"><span>Gráficos <span className="text-muted">(Leve: sem sombras, para celular)</span></span>
+                    <span className="seg" role="group" aria-label="Gráficos">{(['alta', 'leve'] as const).map(x => <button key={x} aria-pressed={q === x} onClick={() => { eng.current?.setQuality(x); setQ(x) }}>{x === 'alta' ? 'Alta' : 'Leve'}</button>)}</span>
+                  </label>
+                  <div className="flex justify-between items-center gap-3"><span>Vista</span>{p.toggle}</div>
+                  <p className="text-muted text-[12.5px]">{coarse
+                    ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador ou no mapa para ir até lá.'
+                    : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, Q/E ou arrastar para girar, roda para aproximar, Enter para falar. 1–5 abrem as skills, C ficha, K skills, J diário, M mapa, B fera, Esc fecha.'}</p>
+                  {credits && <a href="world/CREDITS.md" target="_blank" rel="noreferrer" className="underline text-[12.5px]">Créditos dos modelos 3D</a>}
+                  <button className="btn sm ghost justify-self-start" onClick={() => { setPlay(false); goView('campanha') }}>Ver a página da Campanha</button>
+                </div>
+              </GameWindow>
+            )}
+          </div>
+        )}
+
+        {play && !room && enc?.kind === 'duel' && <Duel code={p.code} place={enc.place} hud={hud} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'radio' && <Radio code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+
+        {fade && <DoorFade name={fade.name} sub={fade.sub} />}
+
+        {play && room && (
+          <div className="hud-room" role="dialog" aria-modal="true" aria-label={room.name}>
+            <header className="hud-room-h">
+              <span className="hud-win-ic"><Icon n={room.room.kind === 'mission' ? 'diamond' : room.room.kind === 'boss' ? 'swords' : 'door'} size={20} /></span>
+              <span className="min-w-0"><b className="display text-[19px] block truncate" style={{ fontFamily: lang?.font }}>{room.name}</b><span className="text-[12.5px] text-muted block truncate">{room.sub}</span></span>
+              <button className="btn sm ml-auto" onClick={leaveRoom}><Icon n="exit" size={16} />Voltar à praça</button>
+            </header>
+            <div className="hud-room-b"><RoomBody room={room.room} code={p.code} /></div>
+          </div>
         )}
       </div>
-      <div className="mt-2 flex justify-between gap-3 flex-wrap text-[12.5px] text-muted">
-        <span>{coarse ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador para ir até ele.' : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, arraste para girar a câmera, roda para aproximar, Enter para falar.'} Moradores com ! têm um desafio; ✦ é uma missão.{!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT && <> <a href="world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos modelos 3D</a></>}</span>
-        <span className="flex gap-1.5 items-center">Você:
-          <span className="seg" role="group" aria-label="Aparência">
-            {AVATARS.map(([k, l]) => <button key={k} aria-pressed={avatar === k} onClick={() => pick(k)}>{l}</button>)}
-          </span>
-        </span>
-      </div>
-      {mission && (
-        <div id="missao-3d" className="mt-4" style={{ scrollMarginTop: 80 }}>
-          <div className="flex justify-between items-baseline mb-2"><span className="kicker">Missão aberta na cidade</span><button className="btn sm ghost" onClick={() => setMission(null)}>Fechar a missão</button></div>
-          <Missions initial={mission} embedded />
-        </div>
+
+      {!play && (
+        <p className="mt-2 text-[12.5px] text-muted">
+          {coarse ? 'Toque em Jogar: o mundo abre em tela cheia, com mapa, ficha, missões e as skills na tela.' : 'Jogar abre o mundo em tela cheia, com mapa, ficha, missões e as skills na tela (Esc sai).'} Moradores com ! têm um desafio; ◆ é uma missão.
+        </p>
       )}
-      <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-muted">Lista de prédios e desafios</summary>
-        <ul className="grid gap-1.5 mt-2">
-          {p.stations.map(s => <li key={s.id} className="flex justify-between gap-3"><span><b className="font-semibold">{s.label}</b> <span className="text-muted">· {s.sub}</span></span><button className="btn sm ghost" onClick={() => goTo(s.go)}>Ir</button></li>)}
-          {p.npcs.map(n => <li key={n.id} className="flex justify-between gap-3"><span><b className="font-semibold">{n.done ? '✓ ' : '! '}{n.role}:</b> <span className="text-muted">{n.line}</span></span>{!n.done && <button className="btn sm ghost flex-none" onClick={() => goTo(n.go)}>Ir</button>}</li>)}
-          {world.missionNpcs.filter(m => missionById(m.mission)).map(m => <li key={m.mission} className="flex justify-between gap-3"><span><b className="font-semibold">✦ {m.name}:</b> <span className="text-muted">{missionById(m.mission)!.title}</span></span><button className="btn sm ghost flex-none" onClick={() => setMission(m.mission)}>Abrir</button></li>)}
-        </ul>
-      </details>
     </section>
   )
 }
+
+export type { HudData, QuestCheck }

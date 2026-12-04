@@ -372,6 +372,20 @@
       "branch": "mission/126",
       "prs": [],
       "next": "conferências em aparelho real e produção pelo Caio: telas de abertura, barra de status, Safari Range e .ics no iPhone; periodicsync no Android instalado; Cloudflare Access em produção; camada 2 Web Push (I-179) pelo gatilho da D-88"
+    },
+    {
+      "id": "W23",
+      "title": "Interface de jogo sobre o mundo 3D",
+      "wave": 3,
+      "depends": [
+        "W21",
+        "W08"
+      ],
+      "state": "modo Jogar em tela cheia com HUD (retrato, minimapa, rastreador, skills, balão de fala), mapa grande, janelas e interiores (D-89)",
+      "spec": "docs/specs/W23-hud-jogo.md",
+      "branch": "claude/project-thread-o8yf1j",
+      "prs": [],
+      "next": "Caio jogar no celular e dizer o que atrapalha; republicar o Artifact; atalho Mundo do PWA no modo Jogar (I-187)"
     }
   ]
 }
