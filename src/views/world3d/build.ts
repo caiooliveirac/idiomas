@@ -158,10 +158,7 @@ function gable(w: number, d: number, rise: number, color: string, gableColor: st
   return g
 }
 
-export function building(b: Building, accent: string, seed: number) {
-  const g = new THREE.Group()
-  const fh = b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
-  const H = b.floors * fh
+function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number, H: number) {
   const plaster = b.plaster || '#ece4d4'
   const T = 1.1 // metros por ladrilho da textura de tijolo
   const mk = (w: number, front: boolean, i: number) => {
@@ -210,11 +207,22 @@ export function building(b: Building, accent: string, seed: number) {
     can.position.set(0, 3.2, b.d / 2 + 1.3); can.castShadow = true; g.add(can)
     for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), std('#9ca3af')); p.position.set(s * 2.8, 1.6, b.d / 2 + 2.4); g.add(p) }
   }
+}
+
+export function building(b: Building, accent: string, seed: number, model?: THREE.Object3D) {
+  const g = new THREE.Group()
+  const fh = b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
+  if (model) {
+    shadowAll(model)
+    g.add(model)
+  } else {
+    buildingShell(g, b, accent, seed, b.floors * fh)
+  }
   if (b.sign) {
     const s = signMesh(b.sign, b.sign.sub ? 1.05 : 0.8)
     const maxW = b.w * 0.8, sw = (s.geometry as THREE.PlaneGeometry).parameters.width
     if (sw > maxW) s.scale.setScalar(maxW / sw)
-    s.position.set(0, b.style === 'klinik' ? 3.75 : fh + 0.55, b.d / 2 + 0.04)
+    s.position.set(0, b.style === 'klinik' ? 3.75 : fh + 0.55, b.d / 2 + (model ? 0.24 : 0.04))
     s.userData.keep = true
     g.add(s)
     if (b.id === 'apotheke') { // "A" gótico pendurado
