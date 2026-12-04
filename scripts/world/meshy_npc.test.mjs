@@ -178,6 +178,35 @@ it('preserva os clipes e bytes anteriores quando acrescenta uma ação ao rig ex
   expect(fetchMock).not.toHaveBeenCalled()
 })
 
+it.each([400, 401, 402, 403, 404, 422, 429])('libera a reserva após recusa HTTP %i e aceita nova invocação explícita', async status => {
+  fetchMock.mockResolvedValueOnce(Response.json({ message: 'requisição recusada' }, { status }))
+    .mockResolvedValueOnce(Response.json({ id: 'new-model' }, { status: 202 }))
+
+  await expect(perform('model', 30)).rejects.toThrow(`HTTP ${status}`)
+  expect(state()).toMatchObject({ pending: null, tasks: [] })
+  expect(posts()).toHaveLength(1)
+  await expect(run(['--operation', 'model'])).rejects.toThrow('--max-credits')
+  expect(posts()).toHaveLength(1)
+
+  await perform('model', 30)
+  expect(posts()).toHaveLength(2)
+  expect(state()).toMatchObject({ pending: null, tasks: [{ taskId: 'new-model' }] })
+})
+
+it.each([
+  ['tempo de resposta esgotado', 408, null],
+  ['falha no gateway', 502, null],
+  ['sucesso sem ID', 202, '{"status":"PENDING"}'],
+  ['JSON incompleto', 202, '{'],
+])('mantém a reserva após resposta inconclusiva (%s, HTTP %i)', async (_scenario, status, body) => {
+  fetchMock.mockResolvedValueOnce(new Response(body, { status }))
+
+  await expect(perform('model', 30)).rejects.toThrow('envio de model incerto')
+  expect(state()).toMatchObject({ pending: { operation: 'model' }, tasks: [] })
+  await expect(perform('model', 30)).rejects.toThrow('reserva pendente')
+  expect(posts()).toHaveLength(1)
+})
+
 it('trata uma resposta perdida como incerta mesmo após editar a receita e recupera pelo ID reconciliado', async () => {
   fetchMock.mockRejectedValueOnce(new Error('conexão caiu após envio'))
   await expect(perform('model', 30)).rejects.toThrow('envio de model incerto')

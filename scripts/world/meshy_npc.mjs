@@ -19,6 +19,8 @@ const NPCS = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.jso
 // Estimativa do pipeline existente, em créditos. Conferir a tarifa vigente antes de autorizar.
 const PRICES = { model: 30, rig: 5, animations: 3 }
 const ENDPOINTS = { model: '/text-to-3d', rig: '/rigging', animations: '/animations' }
+// Recusas documentadas de criação de tarefa pela API v2.
+const REJECTED_SUBMISSIONS = new Set([400, 401, 402, 403, 404, 422, 429])
 const OPERATIONS = new Set(['model', 'rig', 'animations', 'recover', 'export', 'reconcile'])
 const digest = data => createHash('sha256').update(data).digest('hex')
 const key = value => digest(JSON.stringify(value))
@@ -85,6 +87,13 @@ async function withLock(path, run) {
   }
 }
 
+class MeshyHttpError extends Error {
+  constructor(method, path, status) {
+    super(`${method} ${path} → HTTP ${status}`)
+    this.status = status
+  }
+}
+
 function apiClient() {
   let token = process.env.MESHY_API_KEY?.trim()
   for (const file of [join(homedir(), '.config/meshy/api_key'), join(homedir(), '.meshy_key')]) {
@@ -97,7 +106,7 @@ function apiClient() {
       body: body ? JSON.stringify(body) : undefined,
       redirect: 'error', signal: AbortSignal.timeout(30_000),
     })
-    if (!response.ok) throw new Error(`${method} ${path} → HTTP ${response.status}`)
+    if (!response.ok) throw new MeshyHttpError(method, path, response.status)
     return response.json()
   }
 }
@@ -204,6 +213,11 @@ async function submit(state, save, getClient, operation, input, ceiling, prerequ
     complete(state, save, taskId)
     console.log(`${operation}: ${taskId} (${credits} créditos previstos)`)
   } catch (error) {
+    if (error instanceof MeshyHttpError && REJECTED_SUBMISSIONS.has(error.status)) {
+      state.pending = null
+      save()
+      throw new Error(`envio de ${operation} recusado: ${error.message}`, { cause: error })
+    }
     throw new Error(`envio de ${operation} incerto, confira o histórico e reconcilie a reserva antes de continuar`, { cause: error })
   }
 }

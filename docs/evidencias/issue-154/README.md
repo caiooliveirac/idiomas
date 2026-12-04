@@ -19,6 +19,7 @@ Para uma operação paga, informe uma pasta, um ID do catálogo, `--operation mo
 - O arquivo de estado continua em `hd/.tmp/meshy/<id>.json`. A migração inclui a cópia integral do estado anterior e reaproveita seus IDs e GLBs. O formato antigo guardava apenas o hash do catálogo inteiro, por isso a migração associa os IDs ao primeiro catálogo efetivo que vê. Migre com a receita remota que originou o cache se for alterar prompt, geometria ou altura. Na falta de um ID diante de evidência de cache correspondente, a operação paga para para conferir a origem.
 - A identidade do modelo vem da requisição remota. A do rig inclui o modelo e a altura. Os clipes são reaproveitados por ação da biblioteca no rig correspondente. Mudar título, máscara ou resolução de saída só afeta trabalho local, e acrescentar um clipe mantém os lotes anteriores.
 - Há uma trava por NPC na mesma pasta, compartilhada pelos executores. O gerador grava `pending` com operação, parâmetros, horário, valor previsto e teto antes do POST. Após receber o ID, grava o registro completo e remove `pending` numa substituição atômica. Um ID conhecido, inclusive de tarefa falha, permanece registrado para consulta.
+- Se o POST receber uma recusa documentada (HTTP 400, 401, 402, 403, 404, 422 ou 429), o gerador remove `pending` pela mesma escrita atômica antes de informar a recusa. Uma nova tentativa exige outra invocação explícita com teto de crédito. [Erros da API v2](https://docs.meshy.ai/en/api/v2/errors)
 - Se a resposta for inconclusiva, a reserva permanece pendente. Consulte o histórico do canal usando operação, parâmetros e horário registrados. Após confirmar a correspondência, `--operation reconcile --task-id ID_CONFIRMADO` registra o ID sem submeter. Se a execução foi interrompida abruptamente, confirme que nenhum executor ainda usa a reserva antes de remover o diretório vazio `<id>.json.lock`. O `pending` no JSON continua protegendo a retomada. Enquanto o resultado do envio estiver incerto, mantenha a reserva.
 
 ## Evidência com mocks sem rede
@@ -29,6 +30,8 @@ Execute `npm exec -- vitest run scripts/world/meshy_npc.test.mjs`. Os testes usa
 | --- | --- |
 | Simulação padrão, `--dry`, ID ausente, teto ausente, inválido, abaixo do preço ou zero | Zero requisições e nenhum estado de submissão gravado |
 | Dois processos com o mesmo NPC e pasta | Uma reserva já em disco ao iniciar o POST, um POST no total e um ID persistido |
+| Recusas HTTP 400, 401, 402, 403, 404, 422 e 429 | Reserva removida e status informado. O segundo POST só ocorre após nova invocação com teto explícito |
+| HTTP 408 ou 502, resposta de sucesso sem ID ou JSON incompleto | Reserva mantida em disco. A retomada bloqueia um segundo POST |
 | Processo morto após iniciar o envio ou resposta perdida | Retomada bloqueada até reconciliação. Recuperação pelo ID confirmado |
 | Mudança de título, máscara e resolução local | IDs de modelo, rig e clipes anteriores reutilizados, sem chamadas |
 | Adição de `Roll` ao rig legado | Um POST de 3 créditos **simulados**, só para a ação nova. IDs e bytes antigos mantidos. A recuperação seguinte usa o cache |
