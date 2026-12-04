@@ -73,10 +73,10 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
       sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
-      <div className="seg mb-3" role="tablist">
-        <button role="tab" aria-selected={tab === 'diario'} className={tab === 'diario' ? 'on' : ''} onClick={() => setTab('diario')}>Diário</button>
-        <button role="tab" aria-selected={tab === 'bolsa'} className={tab === 'bolsa' ? 'on' : ''} onClick={() => setTab('bolsa')}>Bolsa e coleção</button>
-        <button role="tab" aria-selected={tab === 'caderno'} className={tab === 'caderno' ? 'on' : ''} onClick={() => setTab('caderno')}>O que aprendi</button>
+      <div className="seg mb-3">
+        <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
+        <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
+        <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
       {tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : open ? (
@@ -87,7 +87,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         <div className="grid gap-3">
           {run.terminada ? (
             <div className="card p-4">
-              <p className="display text-[20px] mb-1">O mapa está na parede.</p>
+              <p className="display text-[20px] mb-1">Missão concluída</p>
               <p className="text-muted">{node.objetivo}</p>
               <p className="mt-2 text-[13.5px]">Desbloqueado: exposição do mapa na sua casa e uma pista para a próxima rota.</p>
             </div>
@@ -160,8 +160,8 @@ function Challenge({ edge, states, hasHelp, helpLevel, onDone, onBack }: { edge:
       <p className="text-[15px]"><b>{v.pergunta}</b></p>
       <div className="grid gap-2">
         {order.map(i => (
-          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className={'btn text-left justify-start' + (right && i === v.certa ? ' on' : '')} disabled={right || wrong.includes(i)}
-            onClick={() => { if (i === v.certa) setRight(true); else setWrong([...wrong, i]) }}>
+          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className={'btn text-left justify-start' + (right && i === v.certa ? ' y' : '')} disabled={(right && i !== v.certa) || wrong.includes(i)} aria-pressed={right && i === v.certa}
+            onClick={() => { if (right) return; if (i === v.certa) setRight(true); else setWrong([...wrong, i]) }}>
             <span>{v.opcoes[i]}{helped && v.opcoesGlosa && <span className="block text-[12.5px] text-muted">{v.opcoesGlosa[i]}</span>}</span>
           </button>
         ))}
