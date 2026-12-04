@@ -92,3 +92,24 @@ O corpo tem de ser mp3 (`ID3` no começo), não o HTML do app. `/health` continu
 ## Voltar atrás
 
 Revert do commit na `main`, ou `labctl rollback idiomas`. Os dois desfazem a página e os mp3. Não apagam o que a ElevenLabs já cobrou.
+
+## Voz ao vivo pelo servidor (D-90, desde 2026-12-04)
+
+Desde a D-90 o site também gera na hora: `GET /api/tts?lang=de&v=<voice_id>&t=<frase>` devolve o mp3 e guarda o arquivo. A mesma frase com a mesma voz e o mesmo modelo nunca é paga duas vezes. O lote acima continua valendo para o teste de ouvido.
+
+Ligar no magalu (o Caio, no terminal do servidor; a chave não passa pelo chat):
+
+```bash
+cd /home/ubuntu/idiomas
+read -rsp 'Chave ElevenLabs: ' K && echo "ELEVENLABS_API_KEY=$K" >> .env && unset K
+grep -q '^IDIOMAS_MEDIA_DIR=' .env || echo 'IDIOMAS_MEDIA_DIR=/dados/media' >> .env
+# opcionais: ELEVENLABS_DAILY_CHARS=20000  ELEVENLABS_MONTHLY_CHARS=200000  ELEVENLABS_MODEL=eleven_v4
+pm2 restart idiomas --update-env
+curl -fsS http://127.0.0.1:3160/api/tts/status   # {"on":true,...}
+```
+
+A chave pode ser restrita no painel da ElevenLabs a "Text to Speech" e com limite de créditos próprio; o teto do servidor é a segunda trava.
+
+Vozes da biblioteca (o elenco dos moradores) podem precisar estar em **My Voices** da conta para a API aceitar. Se a primeira fala de um morador voltar `voice_not_found`, adicione a voz pela biblioteca (o nome está em `src/data/voices.json`, campo `cast`) e toque de novo. A página cai na voz do sistema enquanto isso.
+
+Onde ver o gasto: `/api/tts/status` mostra os caracteres pagos no dia e no mês. O cabeçalho `x-tts-cache: hit|miss` de cada resposta diz se a frase saiu do disco.
