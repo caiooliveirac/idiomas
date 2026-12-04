@@ -1,0 +1,26 @@
+{
+  "mission": 141,
+  "issue": 154,
+  "provider": "Tripo",
+  "model": "P2-20260801",
+  "operation": "multiview_to_model",
+  "inputHash": "7144978e7f7f8d1555330e0dd1f77fbb8e77d496af98c3a4772ee6f916527b8b",
+  "inputHashFormat": "SHA-256 do UTF-8 de slot=sha256-em-hex\\n, na ordem front, left, back, right",
+  "inputs": [
+    { "slot": "front", "file": "../refs/frente.png", "bytes": 294630, "sha256": "667af57fef8509dad75538e74ff2d775c80a9e0733925af6d659ed8c68205d1d" },
+    { "slot": "left", "file": "../refs/esquerda.png", "bytes": 194307, "sha256": "73e5a62f67889a97ff49b1ea656a616dbd9a6c4af09c778f943b659c9f525789" },
+    { "slot": "back", "file": "../refs/tras.png", "bytes": 289852, "sha256": "276202a409c0464b5a11b447c089f9f1815d305a678c8eef3fcd11c99ac8d2b9" },
+    { "slot": "right", "file": "../refs/direita.png", "bytes": 187038, "sha256": "e4a53e33b50536b3f6f20cfe243239106ae7b8fc7224b5f0be90ea47495aaa22" }
+  ],
+  "plannedParameters": { "texture": true, "pbr": true, "texture_quality": "standard", "quad": false, "face_limit": 25000 },
+  "status": "concluida_sem_glb",
+  "reason": "Acesso ao saldo e histórico autorizados indisponível nesta execução",
+  "reservation": null,
+  "taskId": null,
+  "uploadAttempts": 0,
+  "submissionAttempts": 0,
+  "estimatedCost": { "credits": 110, "usd": 1.1, "source": "https://developers.tripo3d.ai/en/models/p2", "checkedOn": "2026-12-04" },
+  "newSpendThisRun": { "tripoCredits": 0, "meshyCredits": 0 },
+  "providerTaskCost": null,
+  "asset": null
+}
