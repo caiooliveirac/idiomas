@@ -9,6 +9,7 @@ interface Dependencies {
   fetch(request: Request): Promise<Response>
   index: CacheIndex
   quota?(): Promise<number | undefined>
+  lock?<T>(bucket: Bucket, action: () => Promise<T>): Promise<T>
 }
 
 // Para corpos comprimidos ou sem tamanho declarado, interrompe a medição no teto.
@@ -32,7 +33,9 @@ export function createHandlers(d: Dependencies) {
   const pending = new Map<Bucket, Promise<unknown>>()
 
   function serialize<T>(bucket: Bucket, action: () => Promise<T>): Promise<T> {
-    const task = (pending.get(bucket) ?? Promise.resolve()).catch(() => {}).then(action)
+    const task = (pending.get(bucket) ?? Promise.resolve()).catch(() => {}).then(
+      () => d.lock ? d.lock(bucket, action) : action(),
+    )
     pending.set(bucket, task)
     return task.finally(() => { if (pending.get(bucket) === task) pending.delete(bucket) })
   }

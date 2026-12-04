@@ -14,6 +14,8 @@ const handlers = createHandlers({
   caches: worker.caches,
   index: openIndex(),
   quota: async () => (await worker.navigator.storage?.estimate())?.quota,
+  lock: worker.navigator.locks && ((bucket, action) =>
+    worker.navigator.locks.request(`idiomas:sw:${bucket}`, action)),
 })
 
 worker.addEventListener('install', event => event.waitUntil(handlers.install()))

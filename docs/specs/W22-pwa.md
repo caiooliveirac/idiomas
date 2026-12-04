@@ -24,7 +24,7 @@ Só o site ganha service worker. O Artifact é o mesmo bundle, mas nunca registr
 
 - Fonte em TypeScript: `src/sw/policy.ts` (puro: rota → estratégia, LRU, `Range`, o que pode ir para o cache), `src/sw/handlers.ts` (estratégias com `caches`, `fetch` e índice injetados, testáveis no Node) e `src/sw/sw.ts` (só os listeners).
 - `scripts/sw.mjs` roda depois do `vite build`. (1) Calcula `VER = <commit>-<sha256(dist/index.html)[0..10]>`. (2) Insere `<meta name="idiomas-build" content="VER">` no `dist/index.html`. (3) Compila `src/sw/sw.ts` com a API `build()` do próprio Vite (lib, `iife`, sem dependência nova) para `dist/sw.js`, com `__SW_VERSION__ = VER`. O `build` do `package.json` vira `vite build && node scripts/sw.mjs && node scripts/artifact.mjs`.
-- A versão muda só quando o shell muda. Rebuild do mesmo código não pede atualização. O `sw.js` muda de bytes junto com o `index.html`, e é isso que dispara a atualização no navegador.
+- Um rebuild do mesmo commit e conteúdo não pede atualização. Para manter o horário real no rodapé (D-86), o Vite emite um marcador estável e o pós-build insere o horário do HTML depois de calcular o hash. O `sw.js` muda de bytes junto com o `index.html`, e é isso que dispara a atualização no navegador.
 - Na instalação, o SW baixa `/` com `cache: 'reload'`. Só grava se o `<meta name="idiomas-build">` do HTML bater com a própria `VER`. Se não bater (deploy no meio, página de login do Cloudflare Access), a instalação falha e o navegador tenta de novo depois. O meta é conferido em vez do hash do corpo porque o Cloudflare pode reescrever o HTML.
 - Workbox foi descartado: `workbox-expiration` limita por número de entradas e idade, não por MB. Além disso, `vite-plugin-pwa` traz `workbox-build` e dezenas de dependências para um SW de ~300 linhas.
 
@@ -80,7 +80,7 @@ Integração da parte A:
 - Gravar o estado do sync (`dirty`) na hora em `pagehide` e em `visibilitychange → hidden`, além do atraso de 800 ms. No iPhone, o sistema mata o app suspenso e a marca de sujo se perderia. O card ficaria só no aparelho até a próxima gravação do mesmo caminho.
 - Tentar a rodada em `pageshow` com `persisted` (volta do bfcache, comum no iOS instalado).
 - Quando o SW ativar uma versão nova, ele avisa a página por `postMessage({type:'sw-ativo', ver})`. A página não sincroniza por causa disso; o aviso serve só à UI da parte B.
-- Rodada que falha com `navigator.onLine === true` e `TypeError` (redirecionamento do Cloudflare Access barrado por CORS) ganha o código `login`. Assim o painel mostra "Sessão do site expirou: toque para entrar", que navega para `/?entrar` (parte B mostra).
+- Rodada que falha com `navigator.onLine === true` e `TypeError` (redirecionamento do Cloudflare Access barrado por CORS) ganha `syncStatus.code === 'login'`. Assim o painel mostra "Sessão do site expirou: toque para entrar", que navega para `/?entrar` (parte B mostra).
 
 `events.ts` e `src/contracts/**` não mudam. Se a parte A achar que precisa mudar, para e registra o motivo aqui antes, porque o PR passa a seguir a D-43.
 
@@ -249,7 +249,7 @@ Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e
 | `server/static.mjs` (+ teste) | `public/manifest.webmanifest` |
 | `src/lib/sync.ts` (+ teste) | `src/views/UpdateBanner.tsx`, `src/views/ReminderPanel.tsx`, `src/views/SyncPanel.tsx` (só o aviso `login`) |
 | `src/main.tsx` (uma linha) | `src/App.tsx` (faixa e `?aba=`), `Progress.tsx` (painel), `Cards`/`Train`/`Missions`/`Produce`/`World3D` (só `hold`/`release`) |
-| `package.json` (só o script `build`) | |
+| `package.json` (script `build`) e `vite.config.ts` (horário do rodapé após calcular a versão do shell) | |
 
 - **Contrato entre A e B.** `pwa.ts` exporta `registerPwa()`, `onUpdate(cb)`, `applyUpdate()`, `setBeforeReload(fn)`, `pwaState` (`{controlled, waiting, atual, nova}`) e `writeMeta(path, json)`, que grava no `idiomas-meta-v1`. `sw.ts` importa `onPeriodicSync` e `onNotificationClick` de `src/sw/lembrete.ts`. Para a A não esperar a B, ela cria esse arquivo com funções vazias, e a B o preenche.
 - A parte B começa depois do merge da A em `mission/126`. A validação de A usou o servidor estático e a rotina real de fusão com um banco em memória, conforme o comando em `scripts/pwa/offline-e2e.mjs`.

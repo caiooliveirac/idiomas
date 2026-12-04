@@ -1,14 +1,19 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, stat, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
 
 const file = 'dist/index.html'
 const html = await readFile(file, 'utf8')
-const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()
+let commit = 'dev'
+try {
+  commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+} catch { /* mesmo fallback do rodapé ao compilar sem checkout */ }
 const hash = createHash('sha256').update(html).digest('hex').slice(0, 10)
 const version = `${commit}-${hash}`
-await writeFile(file, html.replace('</head>', `  <meta name="idiomas-build" content="${version}">\n</head>`))
+const builtAt = (await stat(file)).mtime.toISOString()
+const shell = html.replace('IDIOMAS_BUILD_TIMESTAMP', builtAt)
+await writeFile(file, shell.replace('</head>', `  <meta name="idiomas-build" content="${version}">\n</head>`))
 
 await build({
   configFile: false,

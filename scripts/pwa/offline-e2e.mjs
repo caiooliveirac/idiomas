@@ -75,7 +75,7 @@ const origin = `http://127.0.0.1:${server.address().port}`
 let browser
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE })
-  const context = await browser.newContext({ viewport: { width: 1090, height: 760 }, locale: 'pt-BR' })
+  const context = await browser.newContext({ viewport: { width: 1090, height: 870 }, locale: 'pt-BR' })
   await context.addInitScript(seedToken => {
     if (location.pathname === '/artifact.html' || localStorage.getItem('pwa-e2e:seeded')) return
     localStorage.setItem('pwa-e2e:seeded', '1')
@@ -129,6 +129,7 @@ try {
   await grade.waitFor()
   if (process.env.PWA_SCREENSHOT) {
     await mkdir(dirname(process.env.PWA_SCREENSHOT), { recursive: true })
+    await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({ path: process.env.PWA_SCREENSHOT, animations: 'disabled', quality: 82, type: 'jpeg' })
   }
   await grade.click()

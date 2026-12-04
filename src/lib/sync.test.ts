@@ -1,7 +1,8 @@
 // W19 (D-75): duas portas com cópias locais convergem pelo servidor, sem perder progresso.
 import { describe, it, expect } from 'vitest'
 import { SyncEngine, type SyncDeps, type SyncBody } from './sync'
-import { EventLog, makeEvent, type Chunk, type LearningEvent } from './events'
+import { EventLog, makeEvent, reviewEvent, type Chunk, type LearningEvent } from './events'
+import { schedule, type Card } from './fsrs'
 // @ts-ignore módulo .mjs do servidor, sem tipos
 import { runSync, memStore } from '../../server/sync.mjs'
 
@@ -188,8 +189,12 @@ it('preserva revisões offline e mantém ids únicos mesmo com flush repetido e 
 
   await engine.round()
   online = false
-  const reviews = ['card-a', 'card-b'].map((item, i) =>
-    makeEvent({ item, kind: 'review', modality: 'recall', result: 'ok', grade: 3, src: 'cards' }, 'de', 1700000000000 + i))
+  const reviews = ['Haus', 'Hund'].map((word, i) => {
+    const now = 1700000000000 + i
+    const card: Card = { id: `card-${i}`, lemma: word, word, front: word, pt: '', domain: 'teste', created: now, state: 'new' }
+    const after = schedule(card, 3, now, { ret: 0.9 })
+    return makeEvent(reviewEvent(card, after, 3, now, 0.9), 'de', now)
+  })
   reviews.forEach(event => log.record(event))
   await Promise.all([log.flush(), log.flush()])
   // Simula o encerramento entre gravar o lote e limpar a fila.
