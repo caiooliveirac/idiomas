@@ -13,11 +13,124 @@
    },
    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
    "facing": null,
-   "fps": 0.5,
+   "fps": 0.8,
    "draws": 0,
    "triangles": 0,
    "file": "docs/evidencias/issue-114/antes-praca.jpg"
+  },
+  "antes-fila": {
+   "people": 4,
+   "clips": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "roll": true,
+    "wave": true,
+    "interact": true
+   },
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "facing": null,
+   "fps": 0.8,
+   "draws": 4,
+   "triangles": 8,
+   "file": "docs/evidencias/issue-114/antes-fila.jpg"
+  },
+  "depois-praca": {
+   "people": 4,
+   "clips": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "roll": true,
+    "wave": true,
+    "interact": true
+   },
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "facing": null,
+   "fps": 0.8,
+   "draws": 0,
+   "triangles": 0,
+   "file": "docs/evidencias/issue-114/depois-praca.jpg"
+  },
+  "depois-fila": {
+   "people": 4,
+   "clips": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "roll": true,
+    "wave": true,
+    "interact": true
+   },
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "facing": 0.995,
+   "fps": 0.8,
+   "draws": 4,
+   "triangles": 8,
+   "file": "docs/evidencias/issue-114/depois-fila.jpg"
+  },
+  "depois-andar": {
+   "people": 4,
+   "clips": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "roll": true,
+    "wave": true,
+    "interact": true
+   },
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "facing": 1,
+   "fps": 0.4,
+   "draws": 4,
+   "triangles": 8,
+   "file": "docs/evidencias/issue-114/depois-andar.jpg"
+  },
+  "depois-aceno": {
+   "people": 4,
+   "clips": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "roll": true,
+    "wave": true,
+    "interact": true
+   },
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "facing": 0.999,
+   "fps": 0.8,
+   "draws": 4,
+   "triangles": 8,
+   "file": "docs/evidencias/issue-114/depois-aceno.jpg"
   }
  },
- "chromium": "159.0.8154.6"
+ "chromium": "159.0.8154.6",
+ "nota": "Chromium 159 headless com SwiftShader (sem GPU). O FPS não vale para aparelho. A captura do Xvfb ficou na câmera de jogo; a fila de frente dos seis corpos é depois-corpos.jpg (Cycles, Blender 4.2).",
+ "quadril_sobre_ombro": {
+  "antes_genero_invertido": {
+   "man": 0.619,
+   "shirt": 0.625,
+   "suit": 0.632,
+   "woman": 0.588,
+   "alt": 0.587,
+   "dress": 0.61
+  },
+  "depois": {
+   "man": 0.587,
+   "shirt": 0.583,
+   "suit": 0.615,
+   "woman": 0.635,
+   "alt": 0.633,
+   "dress": 0.656
+  },
+  "como": "distância upperarm_l–r sobre thigh_l–r no esqueleto em repouso. Homem fica abaixo de mulher."
+ },
+ "glb_kb": {
+  "man": 2239,
+  "shirt": 2256,
+  "suit": 2065,
+  "woman": 2266,
+  "alt": 2325,
+  "dress": 2347
+ }
 }

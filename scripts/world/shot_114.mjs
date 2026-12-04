@@ -28,6 +28,7 @@ async function setup(variant) {
     onNear: () => {}, onInteract: () => {},
   })
   const debug = canvas.__w3d
+  debug.post(false)
   const rigs = [debug.me, ...debug.npcs().map(n => n.rig)].filter(r => r.mixer)
   // gltfpack tira o nome da malha; a aparência fica em userData.model (build.ts).
   const seen = new Set()
@@ -113,7 +114,15 @@ async function pose({ mode, place }) {
       camera.updateProjectionMatrix()
     }
   }
-  await new Promise(ok => setTimeout(ok, 250))
+  const deadline = performance.now() + 4000
+  while (!window.__shot.camera && performance.now() < deadline) {
+    await new Promise(ok => requestAnimationFrame(ok))
+  }
+  const cam = window.__shot.camera
+  if (cam) {
+    debug.view(cam)
+    debug.renderer.render(debug.scene, cam)
+  }
   let facing = null
   if (place === 'fila' && bone(debug.me.root, 'foot_l') && bone(debug.me.root, 'ball_l')) {
     const a = new THREE.Vector3(), b = new THREE.Vector3()
@@ -130,11 +139,11 @@ async function pose({ mode, place }) {
   await new Promise(ok => {
     const step = () => {
       frames++
-      if (performance.now() - t0 > 700) ok()
+      if (performance.now() - t0 > 1200) ok()
       else requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
-    setTimeout(ok, 1500)
+    setTimeout(ok, 2500)
   })
   return {
     facing,
@@ -210,9 +219,12 @@ for (const [variant, name, mode, place] of shots) {
   const browser = await chromium.launch({
     headless: !headed,
     ignoreDefaultArgs: headed ? ['--no-startup-window'] : [],
-    args: headed
-      ? ['--window-position=0,0', '--window-size=1280,720', '--disable-gpu-sandbox']
-      : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=CDPScreenshotNewSurface'],
+    args: [
+      '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+      ...(headed
+        ? ['--window-position=0,0', '--window-size=1280,720', '--disable-gpu-sandbox']
+        : ['--disable-features=CDPScreenshotNewSurface']),
+    ],
   })
   if (!report.chromium) report.chromium = browser.version()
   try {
