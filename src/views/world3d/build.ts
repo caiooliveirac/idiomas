@@ -505,7 +505,7 @@ let hdIndex: Promise<Set<string> | null> | null = null
 export function hdManifest(base = ''): Promise<Set<string> | null> {
   if (!hdIndex) {
     hdIndex = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
-      ? fetch(base + 'world/hd/manifest.json').then(r => (r.ok ? r.json() : null)).catch(() => null)
+      ? fetch(base + 'world/hd/manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
       : Promise.resolve(null)
     ).then((raw: unknown) => {
       type It = { id: string; file: string }

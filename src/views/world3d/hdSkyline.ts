@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Box, World } from '../../lib/world/worlds'
-import { loadKit } from './build'
+import { loadKit, pbrImage } from './build'
 import { facade, rnd, tiles } from './textures'
 
 const cell = 256
@@ -17,10 +17,25 @@ function skylineAtlas(spanish: boolean) {
     : ['#b8a68e', '#a39b88', '#b69d91', '#c3b398', '#b2a093', '#a9957a']
   const roofs = spanish ? ['#98634e', '#845644', '#a17158'] : ['#735549', '#806053', '#6d635e']
   const origin = (slot: number) => [(slot % 4) * cell, Math.floor(slot / 4) * cell] as const
+  const stone = pbrImage('cobble')
   for (const [i, color] of walls.entries()) {
     const style = !spanish && (i === 1 || i === 5) ? 'fachwerk' : 'plain'
     const texture = facade(style, i % 2 ? 7 : 9, 9, 3, color, true, i + 1)
-    ctx.drawImage(texture.image, ...origin(i), cell, cell)
+    const [x, y] = origin(i)
+    ctx.save()
+    ctx.filter = 'saturate(0.7) brightness(0.91)'
+    ctx.drawImage(texture.image, x, y, cell, cell)
+    ctx.filter = 'none'
+    if (stone) {
+      ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.31
+      ctx.drawImage(stone, 10 + i * 23, 25 + i * 14, 275, 308, x, y, cell, cell)
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1
+    }
+    const shade = ctx.createLinearGradient(x, y + cell * 0.57, x, y + cell)
+    shade.addColorStop(0, 'rgba(84,72,61,0)')
+    shade.addColorStop(1, 'rgba(64,59,52,0.28)')
+    ctx.fillStyle = shade; ctx.fillRect(x, y, cell, cell)
+    ctx.restore()
     texture.userData.rough.dispose()
     texture.dispose()
     ctx.fillStyle = color
@@ -91,6 +106,9 @@ function streetMesh(x: number, z: number, yaw: number) {
       const a: Point = [l - 0.5, h, front + 0.5], c: Point = [r + 0.5, h, front + 0.5]
       const d: Point = [r + 0.5, h, b - 0.5], e: Point = [l - 0.5, h, b - 0.5]
       for (const [u, v] of [[a, c], [c, d], [d, e], [e, a]]) triangle(u, v, tip, 9)
+      const y = tip[1], z = tip[2]
+      quad([center - 0.07, y, z], [center + 0.07, y, z], [center + 0.07, y + 1.25, z], [center - 0.07, y + 1.25, z], 9)
+      quad([center - 0.41, y + 0.77, z], [center + 0.41, y + 0.77, z], [center + 0.41, y + 0.93, z], [center - 0.41, y + 0.93, z], 9)
     },
     geometry() {
       const g = new THREE.BufferGeometry()
@@ -152,18 +170,25 @@ export function createHdSkyline(w: World, base: string, alive: () => boolean) {
   const spanish = w.code === 'es', random = rnd(spanish ? 492 : 246)
   const material = new THREE.MeshStandardMaterial({ map: skylineAtlas(spanish), roughness: 1 })
   const blockers: (Box & { h: number })[] = []
-  const trees: Tree[] = []
+  const trees: Tree[] = [
+    { x: 9.6, z: -31.15, h: 5.9, pine: false, angle: 0.4, tint: 0.97 },
+    { x: -10.5, z: -30.9, h: 6.2, pine: false, angle: 1.3, tint: 1.05 },
+    { x: 8.1, z: 29.8, h: 5.2, pine: false, angle: 1.2, tint: 1.05 },
+    { x: -11.4, z: 29.6, h: 6.4, pine: true, angle: 0.6, tint: 0.92 },
+    { x: 32.1, z: 12.7, h: 6.3, pine: false, angle: 1.5, tint: 1 },
+  ]
   for (const [side, yaw] of [0, -Math.PI / 2, Math.PI, Math.PI / 2].entries()) {
     const along = side % 2 ? w.D / 2 : w.W / 2
     const away = side % 2 ? w.W / 2 : w.D / 2
     for (const far of [false, true]) {
-      const setback = far ? 36 : 10.5
+      const setback = far ? 36 : 16
       const radius = away + setback
       const x = -Math.sin(yaw) * radius, z = -Math.cos(yaw) * radius
       const result = streetMesh(x, z, yaw)
       const span = along + setback + (side % 2 ? 0 : 4)
       for (let left = -span; left < span;) {
-        const width = Math.min(span - left, 6.4 + random() * 6.5)
+        const remaining = span - left
+        const width = remaining < 13 ? remaining : 6.4 + random() * 6.5
         if (width < 2.7) break
         const center = left + width / 2
         const front = (random() - 0.5) * (far ? 5 : 2.6), d = 5.3 + random() * 3.4
@@ -177,9 +202,9 @@ export function createHdSkyline(w: World, base: string, alive: () => boolean) {
             h: 4.7 + random() * 3.1, angle: random() * Math.PI, pine: random() > 0.7, tint: 0.72 + random() * 0.46,
           })
         }
-        left += width + (far ? 0.15 : 0.45 + random() * 1.4)
+        left += width + (far ? 0 : 0.45 + random() * 1.4)
       }
-      if (far) result.tower((side % 2 ? 1 : -1) * (10 + random() * 16), 3.2, spanish)
+      if (far) result.tower((side < 2 ? 1 : -1) * (10 + random() * 16), 3.2, spanish)
       const mesh = new THREE.Mesh(result.geometry(), material)
       mesh.name = 'fachadas e telhados do horizonte'
       group.add(mesh)
@@ -187,7 +212,7 @@ export function createHdSkyline(w: World, base: string, alive: () => boolean) {
   }
 
   const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(210, 210), new THREE.MeshStandardMaterial({ color: '#827c71', roughness: 1 }))
-  backdrop.rotation.x = -Math.PI / 2; backdrop.position.y = -0.03
+  backdrop.rotation.x = -Math.PI / 2; backdrop.position.y = -0.065
   backdrop.name = 'base dos quarteirões'; group.add(backdrop)
   const ready = addTrees(group, trees, base, alive)
   return { group, blockers, ready }

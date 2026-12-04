@@ -308,18 +308,18 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       g0.visible = plaza.visible = false
 
       scene.backgroundRotation.y = scene.environmentRotation.y = HD_SKY_YAW
-      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? '#dadde0' : w.fog, 18, 86)
+      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? '#dadde0' : w.fog, 16, 84)
       scene.environmentIntensity = 0.68
       hemi.color.set('#e8f1ff')
-      hemi.intensity = scene.environment ? 0.72 : 1.45
-      renderer.toneMappingExposure = 1.02
+      hemi.intensity = scene.environment ? 0.86 : 1.45
+      renderer.toneMappingExposure = 1.075
       renderer.shadowMap.type = THREE.PCFShadowMap
       sun.color.set('#ffe2bd')
-      sun.intensity = 2.15
-      sun.shadow.intensity = 0.84
+      sun.intensity = 2.22
+      sun.shadow.intensity = 0.74
       sun.shadow.radius = 3.8
       // Eleva o brilho baixo do amanhecer para manter luz direta nas passagens entre os lotes.
-      SUN.set(Math.cos(HD_SUN_AZ), 0.32, Math.sin(HD_SUN_AZ)).normalize().multiplyScalar(40)
+      SUN.set(Math.cos(HD_SUN_AZ), 0.43, Math.sin(HD_SUN_AZ)).normalize().multiplyScalar(40)
     }
     // casa fotográfica: largura da fachada = largura do prédio, frente alinhada à frente dele; some o volume desenhado, fica a placa
     const fitHouse = (x: THREE.Object3D, width: number, center = false, lot?: { height: number; depth: number }) => {

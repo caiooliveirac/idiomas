@@ -9,11 +9,12 @@ type Rect = readonly [west: number, north: number, east: number, south: number]
 type Surface = 'cobble' | 'asphalt' | 'paving' | 'grass'
 const surfaces = ['cobble', 'asphalt', 'paving', 'grass'] as const
 const width: Record<Surface, number> = { cobble: 2.5, asphalt: 2.8, paving: 2, grass: 2 }
-const height: Record<Surface, number> = { cobble: 0.029, asphalt: 0.012, paving: 0.005, grass: 0.035 }
+const height: Record<Surface, number> = { cobble: 0.024, asphalt: -0.019, paving: 0.024, grass: 0.049 }
 
 // A rua leste dobra antes da arena. As duas transversais passam atrás das fachadas.
 const streets: Rect[] = [
-  [-29.6, -27.5, -24.8, 25.7], [22.7, -27.5, 27.8, 7.4], [27.8, 2.6, 38, 7.4],
+  [-29.6, -27.5, -24.8, 25.7],
+  [22.7, -27.5, 27.8, -19.6], [22.7, -10.5, 27.8, 7.4], [27.8, 2.6, 41, 7.4],
   [-24.8, -27.5, 22.7, -21.5], [-24.8, 20.5, 38, 25.7],
   [-40, -27.5, -29.6, -21.5],
 ]
@@ -28,6 +29,15 @@ const verges: Rect[] = [
   [29.2, 8.25, 34.5, 17.5], [-19, -33, -2.25, -29], [3.2, -33, 15.5, -29],
   [-17.5, 27.2, -3.5, 31.5], [1.5, 27.2, 12.5, 31.5],
 ]
+
+/** Recorta os planos antes de mesclar as malhas para que calçada e asfalto possam ter alturas diferentes. */
+function without([l, t, r, b]: Rect, [x0, z0, x1, z1]: Rect): Rect[] {
+  const west = Math.max(l, x0), north = Math.max(t, z0)
+  const east = Math.min(r, x1), south = Math.min(b, z1)
+  if (west >= east || north >= south) return [[l, t, r, b]]
+  const parts: Rect[] = [[l, t, r, north], [l, south, r, b], [l, north, west, south], [east, north, r, south]]
+  return parts.filter(([w, n, e, s]) => w < e && n < s)
+}
 
 function addBatch(group: THREE.Group, pieces: THREE.BufferGeometry[], material: THREE.Material, name: string) {
   const geometry = mergeGeometries(pieces)
@@ -81,13 +91,13 @@ function kerbs() {
   edge(-24.72, -21.45, 28.45, true, 0.07)
   edge(-24.72, 9.43, 11.0, true, 0.07)
   edge(-29.68, -21.45, 41.88, true, 0.07)
-  edge(22.62, -21.45, 12.02, true, 0.07)
+  edge(22.62, -10.5, 1.07, true, 0.07)
   edge(22.62, -7.02, 14.5, true, 0.07)
-  edge(27.88, -21.45, 23.16, true, 0.07)
-  edge(27.88, 4.23, 3.22, true, 0.07)
-  edge(27.89, 2.52, 10.11, false, 0.07)
-  edge(22.70, 7.48, 15.3, false, 0.07)
-  edge(-24.71, -21.42, 47.32, false, 0.066)
+  edge(27.88, -10.5, 12.21, true, 0.07)
+  edge(27.89, 2.52, 13.11, false, 0.07)
+  edge(22.70, 7.48, 18.3, false, 0.07)
+  edge(22.7, -10.58, 5.1, false, 0.07)
+  edge(-24.71, -21.42, 47.41, false, 0.066)
   edge(-24.71, 20.42, 62.71, false, 0.066)
   for (const [x0, z0, x1, z1] of beds) {
     edge(x0, z0, x1 - x0, false, 0.105)
@@ -127,12 +137,12 @@ function makeDecals(group: THREE.Group) {
     ctx.beginPath(); ctx.moveTo(-length / 2, 0); ctx.lineTo(length / 2, 0); ctx.stroke()
     ctx.restore()
   }
-  ctx.fillStyle = '#dedbc9'; ctx.fillRect(7, 132, 114, 120)
+  ctx.fillStyle = '#d5cebb'; ctx.fillRect(7, 132, 114, 120)
   ctx.globalCompositeOperation = 'destination-out'
   for (let i = 0; i < 4700; i++) {
     const x = 5 + random() * 118, y = 130 + random() * 124
     const nearEdge = Math.min(x - 7, 121 - x, y - 132, 252 - y) < 4
-    ctx.fillStyle = nearEdge ? 'rgba(0,0,0,.7)' : 'rgba(0,0,0,.27)'
+    ctx.fillStyle = nearEdge ? 'rgba(0,0,0,.62)' : 'rgba(0,0,0,.2)'
     ctx.fillRect(x, y, 0.3 + random() * 2, 0.6 + random() * (nearEdge ? 5 : 2))
   }
   ctx.globalCompositeOperation = 'source-over'
@@ -160,13 +170,13 @@ function makeDecals(group: THREE.Group) {
       ((1 - Math.floor(cell / 2)) * 128 + 2 + uv.getY(i) * 124) / 256)
     pieces.push(g)
   }
-  for (const [x, z] of [[-27.2, -12.2], [-27.2, 3.6], [25.25, -1.3], [25.25, -18.2]]) {
+  for (const [x, z] of [[-27.2, -12.2], [-27.2, 3.6], [25.25, -1.3]]) {
     for (let i = -3; i <= 3; i++) mark(2, x + i * 0.59, z, 0.50, 2.6, height.asphalt, i % 2 === 0 ? 0 : Math.PI)
   }
-  for (const [x, z] of [[24.1, -4.5], [25.9, -12.4], [-27.1, -16.9], [-28.1, 12.8], [9.3, 23.4], [4.8, -24.1]]) {
+  for (const [x, z] of [[24.1, -4.5], [25.9, -8.4], [-27.1, -16.9], [-28.1, 12.8], [9.3, 23.4], [4.8, -24.1]]) {
     mark(3, x, z, 0.77, 0.77, height.asphalt, random() * Math.PI)
   }
-  for (const [x, z, scale] of [[25.5, -5.6, 2.3], [-27.75, 6.7, 1.8], [25.7, 0.6, 1.3], [-26.6, -8.5, 1.5], [23.95, -14.25, 2.2], [-27.5, 17.2, 1.8]]) {
+  for (const [x, z, scale] of [[25.5, -5.6, 2.3], [-27.75, 6.7, 1.8], [25.7, 0.6, 1.3], [-26.6, -8.5, 1.5], [26.6, -9.15, 1.8], [-27.5, 17.2, 1.8]]) {
     mark(0, x, z, scale * 0.55, scale, height.asphalt, (random() - 0.5) * 0.4)
   }
   for (const [x, z] of [[-14.2, -6.5], [12.3, -6.55], [19.55, 7.15], [-14.9, 6.8], [5.2, 6.2], [-19.35, -5.1]]) {
@@ -195,11 +205,14 @@ function lightMaterial(surface: Surface, w: World) {
 export function createHdGround(w: World, hd: Set<string>, base: string) {
   const group = new THREE.Group()
   group.name = 'chão em zonas HD'
+  const greens = [...beds, ...verges]
+  const plaza: Rect[] = [[-21.85, -8.65, 20.35, 8.25], [-20.95, 8.25, 18.25, 8.85]]
+  const carve = (land: Rect[], holes: Rect[]) => holes.reduce((plan, hole) => plan.flatMap(rect => without(rect, hole)), land)
   const lots: Record<Surface, Rect[]> = {
-    paving: [[-42, -38, 42, 38]],
-    asphalt: streets,
-    cobble: [[-21.85, -8.65, 20.35, 8.25], [-20.95, 8.25, 18.25, 8.85]],
-    grass: [...beds, ...verges],
+    paving: carve([[-49, -42, 49, 42]], [...streets, ...plaza, ...greens]),
+    asphalt: carve(streets, greens),
+    cobble: carve(plaza, greens),
+    grass: greens,
   }
   const flatMeshes = Object.fromEntries(surfaces.map(surface => {
     const pieces = lots[surface].map(rect => plane(rect, height[surface], width[surface]))
@@ -229,7 +242,7 @@ export function createHdGround(w: World, hd: Set<string>, base: string) {
       texture.anisotropy = 8
     }
     map.colorSpace = THREE.SRGBColorSpace
-    const color = { cobble: w.code === 'de' ? '#ece7e1' : '#f5e9d8', asphalt: '#d5d3ce', paving: '#dad4c9', grass: '#dfe1c8' }
+    const color = { cobble: w.code === 'de' ? '#f5f0e9' : '#f5e9d8', asphalt: '#e2e0db', paving: '#eee7db', grass: '#dfe1c8' }
     const relief = surface === 'asphalt' ? 0.42 : surface === 'cobble' ? 0.68 : 0.56
     high[i] = new THREE.MeshStandardMaterial({
       color: color[surface], vertexColors: true, map, normalMap, normalScale: new THREE.Vector2(relief, relief),
