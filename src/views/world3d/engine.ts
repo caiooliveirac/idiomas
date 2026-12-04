@@ -11,7 +11,8 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
-import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
+import { building, floorHeight, prop, person, pilotResidents, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
+import type { PilotRequest, PilotResult } from '../../lib/world/pilot'
 import { cobble, grass } from './textures'
 
 export interface EngineOpts {
@@ -23,10 +24,13 @@ export interface EngineOpts {
   accent: string
   base?: string
   beastAlive: boolean
+  pilot?: PilotRequest
   onNear: (n: Near | null) => void
   onInteract: (n: Near) => void
-  onReady?: (info: { kit: boolean; ms: number }) => void
+  onReady?: (info: EngineReady) => void
 }
+
+export interface EngineReady { kit: boolean; ms: number; pilot?: PilotResult & { canSwap: boolean } }
 
 export interface Engine {
   /** Vetor do joystick (-1..1, y para cima = frente). */
@@ -37,6 +41,8 @@ export interface Engine {
   setNpcs(placed: Placed[], stations: Station[]): void
   setQuality(q: 'alta' | 'leve'): void
   quality(): 'alta' | 'leve'
+  playPilot(action: string): void
+  swapPilot(): void
   dispose(): void
 }
 
@@ -189,6 +195,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   }
   await buildNpcs(o.placed, o.stations)
   let placedNow = o.placed
+  const pilot = o.pilot ? await pilotResidents(o.pilot, base) : null
+  pilot?.rigs.forEach((rig, i) => {
+    const [x, z] = resolve(w, col, w.spawn.x + (i - 2.5) * 1.45, w.spawn.z - 3)
+    rig.root.position.set(x, 0, z)
+    scene.add(rig.root)
+  })
 
   // câmera em órbita atrás do jogador
   const C = { yaw: 0, pitch: 0.42, dist: coarse ? 7.5 : 8.5, tx: P.x, tz: P.z, arm: 1 }
@@ -358,7 +370,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // Medição opt-in no Vite dev. Conta todos os passes, inclusive a sobreposição.
   const debug = {
-    scene, me, npcs: () => npcs, P, C, THREE, renderer, hd: () => hdCount,
+    scene, me, npcs: () => npcs, pilot: pilot?.rigs, P, C, THREE, renderer, hd: () => hdCount,
     post: (v?: boolean) => (v === undefined ? post : (post = v)),
     info: renderer.info,
     view: undefined as ((camera: THREE.PerspectiveCamera) => void) | undefined,
@@ -431,6 +443,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     if (beastObj) { beastObj.position.y = 0.9 + Math.sin(now / 600) * 0.25; beastObj.rotation.y += dt * 0.25 }
     me.mixer?.update(dt)
+    pilot?.rigs.forEach(rig => rig.mixer?.update(dt))
     for (const m of mixers) m.update(dt)
 
     // perto de algo?
@@ -477,7 +490,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   renderer.compile(scene, camera)
   raf = requestAnimationFrame(frame)
   void applyHd()
-  o.onReady?.({ kit: !me.fake, ms: Math.round(performance.now() - t0) })
+  o.onReady?.({
+    kit: !me.fake, ms: Math.round(performance.now() - t0),
+    pilot: pilot ? { status: pilot.status, url: pilot.url, canSwap: !!pilot.swap } : undefined,
+  })
 
   const api: Engine = {
     stick(x, y) { stickV.x = x; stickV.y = y; if (x || y) P.target = null },
@@ -487,6 +503,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     setNpcs(placed, stations) { placedNow = placed; void buildNpcs(placed, stations) },
     setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
     quality: () => q,
+    playPilot(action) { pilot?.rigs.forEach(rig => play(rig, action)) },
+    swapPilot() { pilot?.swap?.() },
     dispose() {
       alive = false
       cancelAnimationFrame(raf); io?.disconnect()

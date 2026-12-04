@@ -6,6 +6,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Building, Prop, Look, Sign } from '../../lib/world/worlds'
 import kit from '../../lib/world/kit.json'
+import pilotContract from '../../lib/world/pilot-contract.json'
+import { drawResidents, pilotEntry, type PilotRequest, type PilotResult } from '../../lib/world/pilot'
 import { facade, tiles, signTex, posters, stripes, sand, labelTex } from './textures'
 
 // ---------------------------------------------------------------- kit
@@ -472,8 +474,12 @@ export async function person(look: Look, base: string): Promise<Rig> {
   })
   const wrap = fit(root, m.h * (look.scale || 1))
   wrap.userData.model = look.model
+  return animatedRig(root, wrap, g.animations)
+}
+
+function animatedRig(root: THREE.Object3D, wrap: THREE.Object3D, clips: THREE.AnimationClip[]): Rig {
   const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}
-  const byName = new Map(g.animations.map(a => [a.name.split('|').pop()!, a]))
+  const byName = new Map(clips.map(a => [a.name.split('|').pop()!, a]))
   for (const [k, names] of Object.entries(CLIP)) {
     const clip = names.map(n => byName.get(n)).find(Boolean)
     if (clip) actions[k] = mixer.clipAction(clip)
@@ -481,6 +487,70 @@ export async function person(look: Look, base: string): Promise<Rig> {
   for (const k of ['roll', 'wave', 'interact', 'cheer']) if (actions[k]) { actions[k].setLoop(THREE.LoopOnce, 1); actions[k].clampWhenFinished = true }
   actions.idle?.play()
   return { root: wrap, mixer, actions, cur: 'idle', fake: false }
+}
+
+type PilotResidents = PilotResult & { rigs: Rig[]; swap?: () => void }
+
+/** Carrega uma vez e compartilha geometria e texturas entre os seis mixers. */
+export async function pilotResidents(request: PilotRequest, base: string): Promise<PilotResidents> {
+  const unavailable: PilotResidents = { status: 'indisponível', rigs: [] }
+  try {
+    const response = await fetch(base + 'world/hd/piloto-141/manifest.json')
+    if (response.status === 404) return unavailable
+    if (!response.ok) throw new Error('manifest do piloto')
+    const entry = pilotEntry(await response.json(), request.candidate)
+    if (!entry) return unavailable
+
+    const url = new URL(base + 'world/' + entry.file, document.baseURI).href
+    const asset = await loader.loadAsync(url)
+    const clips = pilotContract.clips.map(name => asset.animations.find(a => a.name === name && a.duration > 0 && a.tracks.length))
+    if (clips.some(clip => !clip)) throw new Error('clipes do piloto')
+    const changes: (() => void)[] = []
+    const rigs = drawResidents(request.seed, entry).map(look => {
+      const root = cloneSkinned(asset.scene)
+      const body = new Set<string>(), hair = new Set<string>(), outfits = new Set<string>()
+      const refresh: (() => void)[] = []
+      root.traverse(obj => {
+        const mesh = obj as THREE.SkinnedMesh
+        if (!mesh.isMesh) return
+        if (!mesh.isSkinnedMesh || !mesh.skeleton.getBoneByName('pelvis')) throw new Error('esqueleto do piloto')
+        mesh.castShadow = true
+        mesh.frustumCulled = false
+        const { pilotBody, pilotHair, pilotOutfit, pilotTint } = mesh.userData
+        if (pilotBody) body.add(pilotBody + '/' + (pilotOutfit || ''))
+        if (pilotHair) hair.add(pilotHair)
+        if (pilotOutfit && !pilotBody) outfits.add(pilotOutfit)
+        if (pilotTint) {
+          const tint = (material: THREE.Material) => {
+            const copy = (material as THREE.MeshStandardMaterial).clone()
+            copy.color.multiply(new THREE.Color(look.color))
+            return copy
+          }
+          mesh.material = Array.isArray(mesh.material) ? mesh.material.map(tint) : tint(mesh.material)
+        }
+        refresh.push(() => {
+          mesh.visible = (!pilotBody || pilotBody === look.body) && (!pilotHair || pilotHair === look.hair)
+            && (!pilotOutfit || pilotOutfit === look.outfit)
+        })
+      })
+      if (!entry.bodies.every(b => body.has(b + '/') || entry.outfits.every(o => body.has(b + '/' + o)))
+        || (entry.hair.length > 1 && !entry.hair.every(h => hair.has(h)))
+        || (entry.outfits.length > 1 && !entry.outfits.every(o => outfits.has(o)))) throw new Error('peças do piloto')
+      const update = () => refresh.forEach(fn => fn())
+      update()
+      changes.push(() => {
+        look.hair = entry.hair[(entry.hair.indexOf(look.hair) + 1) % entry.hair.length]
+        look.outfit = entry.outfits[(entry.outfits.indexOf(look.outfit) + 1) % entry.outfits.length]
+        update()
+      })
+      root.userData.look = look
+      return animatedRig(root, root, clips as THREE.AnimationClip[])
+    })
+    const swap = entry.hair.length > 1 || entry.outfits.length > 1 ? () => changes.forEach(change => change()) : undefined
+    return { status: 'carregado', url, rigs, swap }
+  } catch {
+    return { status: 'falha', rigs: [] }
+  }
 }
 
 /** Troca de animação com transição curta. */

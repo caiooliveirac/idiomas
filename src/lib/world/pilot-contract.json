@@ -1,0 +1,7 @@
+{
+  "height": 1.68,
+  "clips": ["Idle", "Walk", "Run", "Roll", "Wave", "Interact"],
+  "character": { "bytes": 3000000, "triangles": 25000 },
+  "light": { "bytes": 3000000, "triangles": 60000, "draws": 80, "textureBytes": 24000000 },
+  "high": { "bytes": 5000000, "triangles": 150000, "draws": 140, "textureBytes": 48000000 }
+}
