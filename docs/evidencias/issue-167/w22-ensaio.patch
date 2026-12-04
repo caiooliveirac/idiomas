@@ -1,0 +1,53 @@
+diff --git a/scripts/world/shot_150.browser.ts b/scripts/world/shot_150.browser.ts
+index eeb40ec..719dbce 100644
+--- a/scripts/world/shot_150.browser.ts
++++ b/scripts/world/shot_150.browser.ts
+@@ -6,0 +7 @@ import { prototypeFactory } from '../../src/views/worldConnected/prototype'
++import { pilotResidents, type Rig } from '../../src/views/world3d/build'
+@@ -7,0 +9,2 @@ import type { RegionVisual } from '../../src/views/worldConnected/engine'
++import { RegionResources } from '../../src/views/worldConnected/resources'
++import { contacts, contactTexture } from '../../src/views/worldConnected/visual/terrain'
+@@ -40 +43 @@ function textureBytes(scene: T.Scene) {
+-export async function createShot(before: boolean, profile: Profile) {
++export async function createShot(before: boolean, profile: Profile, pilot: boolean) {
+@@ -54,0 +58,2 @@ export async function createShot(before: boolean, profile: Profile) {
++  let residents: Rig[] = []
++  let owned: RegionResources | undefined
+@@ -57,0 +63 @@ export async function createShot(before: boolean, profile: Profile) {
++      owned?.dispose()
+@@ -65,0 +72,18 @@ export async function createShot(before: boolean, profile: Profile) {
++      if (pilot) {
++        const loaded = await pilotResidents({ candidate: 'X', seed: 'altstadt-141' }, '/')
++        if (loaded.status !== 'carregado' || loaded.rigs.length !== 6) throw new Error('X indisponível')
++        residents = loaded.rigs
++        owned = new RegionResources()
++        const feet = residents.map((_, i) => ({ x: (i - 2.5) * 1.45, z: 4.5 }))
++        residents.forEach((rig, i) => {
++          const p = feet[i]
++          rig.root.position.set(p.x, heightAt(ALTSTADT, p), p.z)
++          rig.root.traverse(object => { object.castShadow = false })
++          visual.scene.add(rig.root)
++          owned!.add(rig.root)
++          owned!.animate(rig.mixer)
++        })
++        const shadow = contacts(ALTSTADT, feet.map(at => ({ at, x: 0.65, z: 0.52 })), contactTexture())
++        visual.scene.add(shadow)
++        owned.add(shadow)
++      }
+@@ -76,0 +101 @@ export async function createShot(before: boolean, profile: Profile) {
++        residents.forEach(rig => rig.mixer?.update(dt))
+@@ -122,0 +148 @@ export async function createShot(before: boolean, profile: Profile) {
++      owned?.dispose()
+diff --git a/scripts/world/shot_150.mjs b/scripts/world/shot_150.mjs
+index 54c54b5..60df1c8 100644
+--- a/scripts/world/shot_150.mjs
++++ b/scripts/world/shot_150.mjs
+@@ -15 +15 @@ const profiles = {
+-  desktop: { width: 1280, height: 720, dpr: 1, touch: false },
++  desktop: { width: 540, height: 304, dpr: 1, touch: false },
+@@ -58 +58 @@ try {
+-    if (assetOrigin) await page.route(url => url.pathname.startsWith('/world/regions/'), async route => {
++    if (assetOrigin) await page.route(url => url.pathname.startsWith('/world/regions/') || url.pathname.startsWith('/world/hd/piloto-141/'), async route => {
+@@ -66 +66 @@ try {
+-      window.shot150 = await createShot(phase === 'antes', profile)
++      window.shot150 = await createShot(phase === 'antes', profile, phase === 'piloto')
