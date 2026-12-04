@@ -86,5 +86,75 @@
     "Explain"
    ]
   }
+ },
+ {
+  "id": "dog",
+  "kind": "animal",
+  "title": "Hund: Mischling (karamell)",
+  "prompt": "realistic medium-sized mixed-breed dog, short smooth caramel coat with lighter chest, floppy ears, friendly expression, standing on all four legs, side view, neutral pose, tail relaxed, single animal, no base, no collar, full body",
+  "texture_prompt": "photorealistic short dog fur, wet black nose, glossy brown eyes",
+  "height": 0.75,
+  "polycount": 15000,
+  "actions": {
+   "Idle": [
+    "Dog-Idle01"
+   ],
+   "Wave": [
+    "Dog-Wag Tail"
+   ],
+   "Interact": [
+    "Dog-Petted While Standing"
+   ]
+  }
+ },
+ {
+  "id": "kid_girl",
+  "title": "Kind: Mädchen (8 Jahre)",
+  "prompt": "realistic European girl, 8 years old, natural child proportions, hair in a ponytail, colorful striped t-shirt, denim dungarees, white sneakers, friendly realistic face, everyday street clothes, game-ready character, A-pose, full body",
+  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton fabric weave, denim, sneakers",
+  "height": 1.28,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ],
+   "Cheer": [
+    "Happy Jump Female",
+    "Happy Jump"
+   ]
+  }
+ },
+ {
+  "id": "kid_boy",
+  "title": "Kind: Junge (11 Jahre)",
+  "prompt": "realistic European boy, 11 years old, natural child proportions, short hair, plain hoodie, blue jeans, sneakers, friendly realistic face, everyday street clothes, game-ready character, A-pose, full body",
+  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton fabric weave, denim, sneakers",
+  "height": 1.45,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ],
+   "Cheer": [
+    "Happy Jump Male",
+    "Happy Jump"
+   ]
+  }
  }
 ]

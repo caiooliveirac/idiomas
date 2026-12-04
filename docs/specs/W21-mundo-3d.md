@@ -150,3 +150,17 @@ Quatro personagens do Meshy (`baker`, `base_m`, `base_old`, `base_young`) viram 
 - ~~Modelos com licença CC BY ou de loja (Mixamo, Sketchfab)~~: a regra é CC0 ou licença que deixe redistribuir sem amarra; o Mixamo não deixa redistribuir o arquivo cru
 - ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente; o método pede minutos de estudo, não exploração
 - ~~XP por explorar, por falar com NPC ou por entrar em prédio~~: D-03/D-84, só evidência paga
+
+## Crianças e animais (figurantes do Meshy, 04/12/2026)
+
+Bases geradas no Meshy: `kid_girl` (8 anos, 1,28 m), `kid_boy` (11 anos, 1,45 m) e `dog` (vira-lata caramelo, quadrúpede),
+em `/dados/world/hd/people/` e `/dados/world/hd/animals/` (kinds `person-ai` e `animal-ai`). Variações por máscara de regiões e semente, como os adultos.
+
+**Regra de contrato (obrigatória):** criança é sempre NPC **residente** dentro de uma família, com um adulto responsável por perto
+na simulação e na cena. Criança nunca entra em romance, comércio (vender, comprar, contratar, pagar) nem segue o jogador sozinha;
+não é companheira, não recebe pedidos de busca fora da vista do responsável e não é alvo de nenhum sistema de afinidade.
+Diálogo com criança é curto, simples e público (o responsável participa ou está no quadro). Testes de contrato devem barrar
+qualquer quest, evento do diretor ou relação que viole isso.
+
+Cachorro residente anda sempre com um dono figurante (coleira ou junto); o cão do jogador ou do vizinho é NPC âncora (nome e
+identidade fixos, RPG-29). Clipes do cachorro: Idle (Dog-Idle01), Walk e Run (do rig), Wave = abanar o rabo, Interact = receber carinho.

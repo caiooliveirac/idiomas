@@ -3,14 +3,15 @@
 import { speakHere } from '../corpus/client'
 import { candidates, loadVoice, npcMood, npcRole, npcVoice, voicePool } from '../voices'
 import deScript from '../../../audio/de/npc/script.json'
+import frScript from '../../../audio/fr/npc/script.json'
 
 type Line = { text: string; voice?: string; id?: string; language?: string }
 const ID = /^[A-Za-z0-9]{20}$/
 
 // ---------- Falas dirigidas já baixadas (audio/<lang>/npc/script.json, D-90)
 // Clipe com sha256 já foi gerado e está no repo. A página acha pelo texto que mostra (`de`).
-export type Clip = { id: string; npc: string; sit: string; say: string; de: string; pt: string; file: string; sha256?: string }
-const SCRIPTS: Record<string, { clips: Clip[] }> = { de: deScript as { clips: Clip[] } }
+export type Clip = { id: string; key?: string; npc: string; sit: string; say: string; de: string; pt: string; file: string; sha256?: string }
+const SCRIPTS: Record<string, { clips: Clip[] }> = { de: deScript as { clips: Clip[] }, fr: frScript as { clips: Clip[] } }
 const norm = (t: string) => t.normalize('NFC').replace(/\s+/g, ' ').trim()
 const baked = (lang: string) => (SCRIPTS[lang]?.clips ?? []).filter(c => !!c.sha256)
 export function bakedClip(lang: string, text: string): Clip | null {
@@ -109,3 +110,6 @@ export async function speakSituation(lang: string, npc: string, sit: string): Pr
   stopEleven(); const me = run
   try { await play(clipUrl(lang, c), 1, me); return true } catch { return false }
 }
+
+/** Fala de quest pela chave estável (ex.: piloto-mapa/banca/B1). Sem gravação pronta, cai no speak com a voz do NPC. */
+export const lineClip = (lang: string, key: string): Clip | null => baked(lang).find(c => c.key === key) ?? null

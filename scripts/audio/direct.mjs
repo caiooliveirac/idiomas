@@ -34,6 +34,8 @@ const voices = JSON.parse(readFileSync(join(root, 'src/data/voices.json'), 'utf8
 const pool = new Map([...(voices.candidates || []), ...(voices.cast || [])].map(v => [v.id, v]))
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
 function voiceOf(npc) {
+  const a = voices.npcAlias || {}
+  npc = a[npc] || a[`${npc.split('-')[0]}-*`] || npc
   const fixed = voices.npcs?.[npc]
   if (fixed && pool.has(fixed)) return fixed
   const base = voices.cast?.length ? voices.cast : voices.candidates
