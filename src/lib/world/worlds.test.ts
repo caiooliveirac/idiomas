@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { DE_WORLD, worldFor, colliders, resolve, placeNpcs, nearest, doorOf } from './worlds'
+import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve, placeNpcs, nearest, doorOf, type World } from './worlds'
 import { stations, npcs, greet, type CityIn } from '../game/city'
 import { MISSIONS } from '../../data/missions'
 import { LANGS } from '../languages'
@@ -99,11 +99,113 @@ describe('mundo alemão', () => {
   })
 })
 
+describe('mundo espanhol', () => {
+  const st = stations(city)
+
+  it('tem uma porta para cada prédio da Campanha', () => {
+    const inWorld = new Set([...ES_WORLD.buildings.map(b => b.station), ...ES_WORLD.props.map(p => p.station)].filter(Boolean))
+    for (const s of st) expect(inWorld.has(s.id), s.id).toBe(true)
+  })
+
+  it('só oferece missões que existem', () => {
+    const ids = new Set(MISSIONS.map(m => m.id))
+    for (const m of ES_WORLD.missionNpcs) expect(ids.has(m.mission), m.mission).toBe(true)
+    for (const b of ES_WORLD.buildings) if (b.mission) expect(ids.has(b.mission), b.mission).toBe(true)
+  })
+
+  it('prédios não se sobrepõem e cabem no mapa', () => {
+    const w: World = ES_WORLD
+    const { boxes } = colliders(w, w.decor)
+    for (let i = 0; i < boxes.length; i++) {
+      const a = boxes[i]
+      expect(a.x0).toBeGreaterThan(-w.W / 2); expect(a.x1).toBeLessThan(w.W / 2)
+      expect(a.z0).toBeGreaterThan(-w.D / 2); expect(a.z1).toBeLessThan(w.D / 2)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const b = boxes[j], overlap = a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1
+        const nm = (k: number) => w.buildings[k]?.id ?? `casa de fundo ${k}`
+        expect(overlap, `${nm(i)} × ${nm(j)}`).toBe(false)
+      }
+    }
+  })
+
+  it('sem o pacote HD não sobra obstáculo invisível dos enfeites', () => {
+    const lite = colliders(ES_WORLD), full = colliders(ES_WORLD, ES_WORLD.decor)
+    expect(lite.boxes.length).toBe(ES_WORLD.buildings.length)
+    expect(full.boxes.length + full.circles.length).toBeGreaterThan(lite.boxes.length + lite.circles.length)
+    const [x, z] = resolve(ES_WORLD, lite, -6.2, 5.4)
+    expect(Math.hypot(x + 6.2, z - 5.4)).toBeLessThan(1e-6)
+  })
+
+  it('portas, início e moradores de missão ficam em chão livre', () => {
+    const col = colliders(ES_WORLD, ES_WORLD.decor)
+    const free = (x: number, z: number) => { const [rx, rz] = resolve(ES_WORLD, col, x, z); return Math.hypot(rx - x, rz - z) < 1e-6 }
+    expect(free(ES_WORLD.spawn.x, ES_WORLD.spawn.z)).toBe(true)
+    for (const b of ES_WORLD.buildings) { const d = doorOf(b); expect(free(d.x, d.z), b.id).toBe(true) }
+    for (const m of ES_WORLD.missionNpcs) expect(free(m.x, m.z), m.mission).toBe(true)
+  })
+
+  it('resolve tira o boneco de dentro de um prédio', () => {
+    const col = colliders(ES_WORLD), b = ES_WORLD.buildings[0]
+    const [x, z] = resolve(ES_WORLD, col, b.x, b.z)
+    const box = col.boxes[0]
+    expect(x <= box.x0 || x >= box.x1 || z <= box.z0 || z >= box.z1).toBe(true)
+  })
+
+  it('coloca cada NPC da Campanha sem empilhar, com nome espanhol e fala no idioma-alvo', () => {
+    const list = npcs('es', city), placed = placeNpcs(ES_WORLD, list)
+    expect(placed.length).toBe(list.length)
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+      expect(Math.hypot(placed[i].x - placed[j].x, placed[i].z - placed[j].z), `${placed[i].npc.id} × ${placed[j].npc.id}`).toBeGreaterThan(1)
+    }
+    const lines = placed.map(p => ES_WORLD.say(p.npc, { lemma: 'responsabilidad', beast: 'bestia', weak: 'ouvir', left: 60, text: 'La biblioteca' }))
+    expect(lines.join(' ')).toMatch(/responsabilidad/)
+    expect(lines.join(' ')).toMatch(/bestia con 60 puntos/)
+    expect(lines.join(' ')).toMatch(/«La biblioteca»/)
+    // nenhuma fala espanhola carrega o rótulo em português do desafio
+    for (const l of lines) expect(l).not.toMatch(/Ler um texto|Falar 2 min|Missão cumprida/)
+    // missão cumprida muda a fala
+    const done = placed.find(p => p.npc.done)!
+    expect(ES_WORLD.say(done.npc, {})).toMatch(/Bien hablado/)
+    // placas em espanhol, sem alemão
+    const txt = [...ES_WORLD.buildings.map(b => b.sign?.text || ''), ...ES_WORLD.props.flatMap(p => p.text || []), ...ES_WORLD.missionNpcs.map(m => m.line + m.name)].join(' ')
+    expect(txt).toMatch(/Archivo/)
+    expect(txt).toMatch(/Biblioteca/)
+    expect(txt).toMatch(/Farmacia/)
+    expect(txt).toMatch(/Panadería/)
+    expect(txt).toMatch(/Hospital/)
+    expect(txt).toMatch(/Gimnasio/)
+    expect(txt).not.toMatch(/Stadt|Klinikum|Bühne|Wochenmarkt|Notaufnahme|Gründer|Apotheke|Bäckerei/)
+  })
+
+  it('o mais perto vence e nada fora do alcance', () => {
+    const list = npcs('es', city), placed = placeNpcs(ES_WORLD, list)
+    const m = ES_WORLD.missionNpcs[0]
+    expect(nearest(ES_WORLD, placed, st, m.x + 0.5, m.z)).toMatchObject({ kind: 'mission', id: m.mission })
+    const arq = ES_WORLD.buildings.find(b => b.station === 'arquivo')!, d = doorOf(arq)
+    const n = nearest(ES_WORLD, [], st, d.x, d.z)
+    expect(n).toMatchObject({ kind: 'station', id: 'arquivo' })
+    expect(nearest(ES_WORLD, [], st, 0, 23 - 1.5)).toBe(null)
+  })
+
+  it('sem HD de prédios nem de fundo; só árvores e postes trocam no site', () => {
+    // Revisão da #115: as casas de Bordéus são mansardas parisienses estreitas com vãos e o
+    // obelisco do pacote não é espanhol, então o ES_WORLD fica com a cena leve e o chafariz procedural.
+    for (const b of ES_WORLD.buildings) expect(b.hd, b.id).toBeUndefined()
+    for (const d of ES_WORLD.decor || []) expect(d.house, d.id).toBeUndefined()
+    expect(ES_WORLD.hdProps).toEqual(['lamp', 'tree', 'pine'])
+    expect(ES_WORLD.hdProps).not.toContain('fountain')
+    // o alemão não restringe nada: todas as trocas de HD_FOR valem
+    expect(DE_WORLD.hdProps).toBeUndefined()
+  })
+})
+
 describe('pacote HD (site)', () => {
   it('cada casa citada na planta existe na lista do Objaverse, com autor para o crédito CC-BY', () => {
     const ids = new Set(hdList.map(h => h.id))
     for (const b of DE_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
     for (const d of DE_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
+    for (const b of ES_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
+    for (const d of ES_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
     for (const h of hdList) { expect(h.author).toBeTruthy(); expect(h.uid).toMatch(/^[0-9a-f]{32}$/) }
     const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
     for (const h of hdList) {
@@ -118,12 +220,12 @@ describe('pacote HD (site)', () => {
 })
 
 describe('outros idiomas', () => {
-  it('todos os 25 abrem uma cidade; só o alemão tem cenário próprio por enquanto', () => {
+  it('todos os 25 abrem uma cidade; alemão e espanhol têm cenário próprio', () => {
     for (const l of LANGS) {
       const w = worldFor(l.code, greet(l.code), '#c0c0c0')
       expect(w.code).toBe(l.code)
       expect(w.buildings.length).toBeGreaterThan(3)
-      expect(w.full).toBe(l.code === 'de')
+      expect(w.full).toBe(l.code === 'de' || l.code === 'es')
     }
   })
   it('a cidade genérica não mostra placa em alemão', () => {

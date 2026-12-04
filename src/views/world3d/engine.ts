@@ -303,7 +303,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     const swaps = w.props.map(async (p, i) => {
       const m = HD_FOR[p.kind]
-      if (!m || !hd.has(m.id) || (m.tree && coarse)) return
+      if (!m || (w.hdProps && !w.hdProps.includes(p.kind)) || !hd.has(m.id) || (m.tree && coarse)) return
       const x0 = await hdObject(m.id, base, undefined, m.house)
       if (!x0 || !alive) return
       const x = m.house ? fitHouse(x0, m.scale, true) : x0
