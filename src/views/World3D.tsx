@@ -66,16 +66,20 @@ type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu'
 /** Texto que aparece letra a letra (fala do morador); toque completa. */
 function useTyped(text: string | null) {
   const [n, setN] = useState(0)
+  const timer = useRef(0)
   useEffect(() => {
     if (!text) return
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) { setN(text.length); return }
     setN(0)
     let i = 0
-    const t = setInterval(() => { i += 2; setN(i); if (i >= text.length) clearInterval(t) }, 28)
+    const t = window.setInterval(() => { i += 2; setN(i); if (i >= text.length) clearInterval(t) }, 28)
+    timer.current = t
     return () => clearInterval(t)
   }, [text])
-  return [text ? text.slice(0, n) : '', () => text && setN(text.length)] as const
+  // tocar completa de vez: o intervalo para, senão ele volta a esconder o resto
+  const finish = () => { clearInterval(timer.current); if (text) setN(text.length) }
+  return [text ? text.slice(0, n) : '', finish] as const
 }
 
 function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string) => void }) {

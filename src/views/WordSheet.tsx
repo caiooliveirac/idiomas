@@ -143,7 +143,7 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
   const say = (t: string, r = 0.85) => speak([{ text: t }], code, r)
   return (
     <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: .16 }}
-      className="fixed inset-x-0 bottom-0 z-40 bg-raise border-t border-line rounded-t-[16px] shadow-[var(--pop)] gut pt-5 before:absolute before:left-1/2 before:-translate-x-1/2 before:top-2 before:w-10 before:h-1 before:rounded-full before:bg-line2" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))' }}>
+      className="fixed inset-x-0 bottom-0 z-[49] bg-raise border-t border-line rounded-t-[16px] shadow-[var(--pop)] gut pt-5 before:absolute before:left-1/2 before:-translate-x-1/2 before:top-2 before:w-10 before:h-1 before:rounded-full before:bg-line2" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))' }}>
       <div className="max-w-[760px] mx-auto relative max-h-[72vh] overflow-auto pr-1">
         <button className="absolute right-0 -top-2 w-11 h-11 text-2xl text-muted" aria-label="Fechar" onClick={onClose}>×</button>
         <div className="flex flex-wrap items-baseline gap-x-3 pr-12">
