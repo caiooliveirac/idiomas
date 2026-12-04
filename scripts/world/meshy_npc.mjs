@@ -16,8 +16,13 @@ import { blenderEnv } from './hd_people.mjs'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const API = 'https://api.meshy.ai/openapi/v2'
 const NPCS = JSON.parse(readFileSync(join(HERE, '../../src/lib/world/meshy-npcs.json'), 'utf8'))
-// custo por personagem (docs.meshy.ai/en/api/pricing, dez/2026): 3D com textura 30, rig 5, animação 3 por ação
-export const cost = n => 30 + 5 + 3 * Object.keys(n.actions || {}).length
+// custo por personagem (docs.meshy.ai/en/api/pricing, dez/2026): 3D com textura 30, checagem do rig 1, rig 5, animação 3 por ação.
+// Os quatro primeiros (baker, base_*) foram feitos antes da checagem; entradas novas pagam o 1 a mais.
+export const cost = n => 30 + (n.check === false ? 0 : 1) + 5 + 3 * Object.keys(n.actions || {}).length
+// meshy-7 foi descontinuado para geometria (aposenta em 31/12/2026); meshy-7.1 é o substituto (o 'latest' de hoje).
+// O modelo não entra no hash da spec: trocar aqui não regenera os personagens já feitos.
+export const AI_MODEL = 'meshy-7.1'
+const isAnimal = n => n.kind === 'animal'
 
 function apiKey() {
   if (process.env.MESHY_API_KEY) return process.env.MESHY_API_KEY.trim()
@@ -49,9 +54,9 @@ async function download(url, dst) {
 }
 
 /** Escolhe ids da biblioteca (grátis) pelo nome exato e, senão, pelo primeiro que contém o termo. */
-async function pickActions(want) {
+async function pickActions(want, rigType = 'biped') {
   const lib = await call('GET', '/animations/library')
-  const list = (Array.isArray(lib) ? lib : lib.result || lib.items || lib.data || []).filter(a => (a.rig_type || 'biped') === 'biped')
+  const list = (Array.isArray(lib) ? lib : lib.result || lib.items || lib.data || []).filter(a => (a.rig_type || 'biped') === rigType)
   const ids = {}
   for (const [clip, names] of Object.entries(want)) {
     const low = names.map(n => n.toLowerCase())
@@ -72,20 +77,33 @@ async function make(n, dir) {
 
   if (!st.model) {
     const r = await call('POST', '/text-to-3d', {
-      prompt: n.prompt, ai_model: 'latest', should_texture: true, texture_model: 'meshy-7', enable_pbr: true,
+      prompt: n.prompt, ai_model: AI_MODEL, should_texture: true, texture_model: 'meshy-7', enable_pbr: true,
       texture_prompt: n.texture_prompt, texture_resolution: '2k', pose_mode: 'a-pose', should_remesh: true,
       target_polycount: n.polycount || 20000, target_formats: ['glb'],
     })
     st.model = r.result || r.id; save(); console.log(`${n.id}: 3D ${st.model}`)
   }
   await wait(st.model, `${n.id} 3D`)
+  // checagem (1 crédito): o modelo pode ganhar esqueleto? de que tipo? Se não, fica estático e não gasta o rig.
+  if (n.check !== false && !st.checked && !st.rig) {  // quem já tem rig (os 4 primeiros) não paga a checagem
+    if (!st.check) { const r = await call('POST', '/rigging/check', { input_task_id: st.model }); st.check = r.result || r.id; save() }
+    const c = out(await wait(st.check, `${n.id} checagem`))
+    st.checked = { riggable: c.riggable, animation_type: c.animation_type, reasons: c.reasons || [] }; save()
+    console.log(`${n.id}: checagem ${JSON.stringify(st.checked)}`)
+  }
+  const want = isAnimal(n) ? 'quadruped' : 'biped'
+  if (st.checked && (!st.checked.riggable || st.checked.animation_type !== want))
+    throw new Error(`${n.id}: Meshy não riga como ${want}: ${JSON.stringify(st.checked)} (modelo estático em ${st.model})`)
   if (!st.rig) {
-    const r = await call('POST', '/rigging', { input_task_id: st.model, height_meters: n.height || 1.7, skeleton_template: 'mixamo' })
+    const body = isAnimal(n)
+      ? { input_task_id: st.model, animation_type: 'quadruped', ...(n.height ? { height_meters: n.height } : {}) }
+      : { input_task_id: st.model, height_meters: n.height || 1.7, skeleton_template: 'mixamo' }
+    const r = await call('POST', '/rigging', body)
     st.rig = r.result || r.id; save(); console.log(`${n.id}: rig ${st.rig}`)
   }
   const rig = out(await wait(st.rig, `${n.id} rig`))
   if (!st.anim && Object.keys(n.actions || {}).length) {
-    st.clips = await pickActions(n.actions)
+    st.clips = await pickActions(n.actions, want)
     const ids = Object.values(st.clips)
     if (ids.length) { const r = await call('POST', '/animations', { rig_task_id: st.rig, action_ids: ids }); st.anim = r.result || r.id; save(); console.log(`${n.id}: animações ${st.anim}`) }
   }
@@ -102,7 +120,8 @@ async function make(n, dir) {
   const clipOrder = Object.keys(st.clips || {}).join(',')
   execFileSync(blender, ['-b', '--python-exit-code', '1', '--python', join(HERE, 'meshy_merge.py'), '--', raw, merged, clipOrder],
     { env: blenderEnv(join(dir, 'hd/.tmp/home')), stdio: 'inherit' })
-  const dst = join(dir, 'hd/people', `${n.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
+  const folder = isAnimal(n) ? 'animals' : 'people'
+  const dst = join(dir, 'hd', folder, `${n.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
   // texturas a 1K (NPC ocupa pouco da tela): o GLB cai de ~9 MB para ~2,5 MB. O gltfpack do npm não tem BasisU (-tc).
   const small = join(raw, 'small.glb'), px = String(n.texture_px || 1024)
   execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'resize', merged, small, '--width', px, '--height', px], { stdio: 'inherit' })
@@ -110,7 +129,7 @@ async function make(n, dir) {
   const buf = readFileSync(dst)
   console.log(`${n.id}: ${(buf.length / 1024).toFixed(0)} KB`)
   return {
-    id: n.id, kind: 'person-ai', file: `hd/people/${n.id}.glb`, title: n.title, author: 'Gerado no Meshy (plano Pro do dono do app)',
+    id: n.id, kind: isAnimal(n) ? 'animal-ai' : 'person-ai', file: `hd/${folder}/${n.id}.glb`, title: n.title, author: 'Gerado no Meshy (plano Pro do dono do app)',
     license: 'Meshy Pro: saída privada, de propriedade do assinante', source: `meshy task ${st.model}`,
     bytes: statSync(dst).size, sha256: createHash('sha256').update(buf).digest('hex'), spec,
   }
@@ -130,7 +149,7 @@ async function main() {
   const cur = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { items: [] }
   const prev = Array.isArray(cur) ? cur : (cur.items || [])
   const ids = new Set(items.map(x => x.id))
-  writeFileSync(mf, JSON.stringify({ ...(Array.isArray(cur) ? {} : cur), items: [...prev.filter(x => !(x.kind === 'person-ai' && ids.has(x.id))), ...items] }, null, 1))
+  writeFileSync(mf, JSON.stringify({ ...(Array.isArray(cur) ? {} : cur), items: [...prev.filter(x => !((x.kind === 'person-ai' || x.kind === 'animal-ai') && ids.has(x.id))), ...items] }, null, 1))
   console.log('manifest', mf)
 }
 
