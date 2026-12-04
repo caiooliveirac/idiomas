@@ -17,12 +17,31 @@ mkdirSync(out, { recursive: true }); mkdirSync(tmp, { recursive: true })
 const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); return Buffer.from(await r.arrayBuffer()) }
 const paths = JSON.parse(gunzipSync(await get(HF + 'object-paths.json.gz')).toString())
 
+// drop: malhas cujo nome contém um dos trechos saem do modelo (ex.: a chaminé de fábrica da Turnhalle). Mexe só no JSON do .glb;
+// o gltfpack depois descarta a geometria órfã.
+const dropMeshes = (glb, drop) => {
+  const len = glb.readUInt32LE(12), json = JSON.parse(glb.subarray(20, 20 + len).toString('utf8'))
+  let n = 0
+  for (const node of json.nodes || []) {
+    const name = node.mesh !== undefined ? json.meshes[node.mesh].name || '' : ''
+    if (node.mesh !== undefined && drop.some(d => name.includes(d) || (node.name || '').includes(d))) { delete node.mesh; n++ }
+  }
+  if (!n) throw new Error(`drop ${drop} não achou malha`)
+  let txt = Buffer.from(JSON.stringify(json), 'utf8')
+  txt = Buffer.concat([txt, Buffer.alloc((4 - (txt.length % 4)) % 4, 0x20)])
+  const rest = glb.subarray(20 + len), head = Buffer.alloc(20)
+  head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + txt.length + rest.length, 8)
+  head.writeUInt32LE(txt.length, 12); head.writeUInt32LE(0x4e4f534a, 16)
+  return Buffer.concat([head, txt, rest])
+}
+
 const items = []
 for (const b of HD_BUILDINGS) {
   const dst = join(out, `${b.id}.glb`)
   if (!existsSync(dst)) {
     const raw = join(tmp, `${b.uid}.glb`), mr = join(tmp, `${b.uid}.mr.glb`)
-    writeFileSync(raw, await get(HF + paths[b.uid]))
+    const glb = await get(HF + paths[b.uid])
+    writeFileSync(raw, b.drop ? dropMeshes(glb, b.drop) : glb)
     execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'metalrough', raw, mr], { stdio: 'ignore' })
     execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', mr, '-o', dst, '-cc'], { stdio: 'ignore' })
   }
