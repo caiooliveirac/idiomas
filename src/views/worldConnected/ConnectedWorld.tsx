@@ -41,7 +41,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [quality, setQuality] = useState<'alta' | 'leve'>('leve')
   const [mission, setMission] = useState<string | null>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
-  const legacy = worldFor(p.code, '', '#814434')
+  const regionalMissions = home?.residents.flatMap(resident => resident.missionId
+    ? [{ mission: resident.missionId, name: resident.name }] : [])
+  const missionLinks = regionalMissions?.length ? regionalMissions : worldFor(p.code, '', '#814434').missionNpcs
   const ready = state?.phase === 'ready' ? state : null
   const visiting = ready && ready.region.lang !== p.code
 
@@ -209,12 +211,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       {mission && (
         <div className="mt-4 scroll-mt-24" ref={missionPanel}>
           <button className="btn sm ghost mb-2" onClick={() => setMission(null)}>Fechar a missão</button>
-          <Missions initial={mission} embedded />
+          <Missions key={mission} initial={mission} embedded />
         </div>
       )}
-      <WorldStudyLinks stations={p.stations} npcs={p.npcs} missions={home
-        ? home.residents.flatMap(resident => resident.missionId ? [{ mission: resident.missionId, name: resident.name }] : [])
-        : legacy.missionNpcs} openMission={openMission} canStudy={() => app.global.current === p.code} />
+      <WorldStudyLinks stations={p.stations} npcs={p.npcs} missions={missionLinks}
+        openMission={openMission} canStudy={() => app.global.current === p.code} />
       {atlas && ready && <WorldAtlas region={ready.region} links={routes} close={() => toggleAtlas(false)} walk={markExit} travel={travelFromAtlas} />}
     </section>
   )

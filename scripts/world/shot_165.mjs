@@ -367,6 +367,33 @@ async function routes(lang, profile) {
   } finally { await context.close() }
 }
 
+async function missions() {
+  const context = await browser.newContext({ ...profiles.celular, reducedMotion: 'reduce' })
+  try {
+    const { page, errors } = await openCampaign(context, 'fr', { compact: true })
+    await enable(page, france)
+    const list = canvas(page).locator('xpath=ancestor::section[1]').locator('details').filter({ hasText: 'Lista de prédios e desafios' })
+    await list.getByText('Lista de prédios e desafios', { exact: true }).click()
+    const titles = ['Consulta no pronto-socorro', 'Pitch para investidora', 'Feira com orçamento']
+    const shortcuts = list.getByRole('button', { name: 'Abrir', exact: true })
+    assert.equal(await shortcuts.count(), titles.length)
+    await storageTrace(page, true)
+    for (const title of titles) {
+      const row = list.getByRole('listitem').filter({ hasText: title })
+      await row.getByRole('button', { name: 'Abrir', exact: true }).click()
+      await page.getByRole('heading', { name: title, exact: true }).waitFor()
+    }
+    await button(page, 'Fechar a missão').click()
+    assert.equal(await page.getByRole('heading', { name: titles.at(-1), exact: true }).count(), 0)
+    assert.equal(await page.evaluate(() => document.querySelector('main').lang), 'fr')
+    const scenarioAccesses = (await storageTrace(page)).filter(([, key]) => key.includes('/scn/'))
+    assert(scenarioAccesses.length > 0)
+    assert(scenarioAccesses.every(([action, key]) => action === 'getItem' && key.startsWith('id:local/l-fr/scn/')), JSON.stringify(scenarioAccesses))
+    assert.deepEqual(errors, [])
+    return { idioma: 'fr', regiao: france.id, missoesAbertas: titles, acessosAoCenario: scenarioAccesses }
+  } finally { await context.close() }
+}
+
 async function fallback() {
   const context = await browser.newContext(profiles.desktop)
   try {
@@ -474,6 +501,7 @@ try {
   }
   const verification = {
     escritorio: () => routes('de', profiles.desktop), celular: () => routes('fr', profiles.celular), fallback, semWebGL: noWebGL,
+    missoes: missions,
   }
   const selected = Object.entries(verification).filter(([name]) => run('visitas') || scenarios.includes(name))
   if (selected.length) {

@@ -173,5 +173,24 @@
         }
       }
     ]
+  },
+  "missoes": {
+    "idioma": "fr",
+    "regiao": "fr-saint-claire",
+    "missoesAbertas": [
+      "Consulta no pronto-socorro",
+      "Pitch para investidora",
+      "Feira com orçamento"
+    ],
+    "acessosAoCenario": [
+      [
+        "getItem",
+        "id:local/l-fr/scn/active"
+      ],
+      [
+        "getItem",
+        "id:local/l-fr/scn/stats"
+      ]
+    ]
   }
 }

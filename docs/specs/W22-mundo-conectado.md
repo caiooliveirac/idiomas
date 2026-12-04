@@ -231,7 +231,8 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] t5 preserva estações, falas e missões na Altstadt. [Evidências da #150](../evidencias/issue-150/)
 - [x] t6 registra a França, o atlas, os controles da Campanha e o guia de regiões. [Guia](../mundo-regioes.md)
 - [x] t6 verifica a travessia a pé nos dois sentidos, a viagem pelo mapa, a volta ao ponto seguro, as falas de visita, a entrada em Cards pelo caderno francês e o isolamento dos dados. [Verificações da #165](../evidencias/issue-165/)
-- [x] t6 mede peso e quadros do Saint-Claire em Chromium e verifica ida e volta no Artifact offline, com 7.952.899 bytes e zero requisições a `/world/`. [Medições da França](../evidencias/issue-122/franca/medidas.json) · [Ensaio offline](../evidencias/issue-165/artifact.json)
+- [x] t6 preserva os atalhos de missões do caderno quando a região de origem não tem moradores com missão. A regressão abre as três missões em Saint-Claire e verifica o acesso ao caderno francês. [Verificações da #165](../evidencias/issue-165/travessias.json)
+- [x] t6 mede peso e quadros do Saint-Claire em Chromium e verifica ida e volta no Artifact offline, abaixo de 16 MB e com zero requisições a `/world/`. [Medições da França](../evidencias/issue-122/franca/medidas.json) · [Ensaio offline](../evidencias/issue-165/artifact.json)
 - [x] t5 registra os dois ciclos da Altstadt, com capturas equivalentes, peso e contadores Chromium.
 - [x] t6 registra os ciclos de enquadramento e legibilidade do atlas. [Capturas e medições](../evidencias/issue-122/franca/)
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
