@@ -740,5 +740,10 @@
     "arquivosDeTeste": 81,
     "testesAprovados": 1007,
     "testesIgnorados": 3
+  },
+  "buildRevisaoCamera": {
+    "versaoDoBuild": "d533a91",
+    "indexHtmlBytes": 2356276,
+    "artifactHtmlBytes": 7928788
   }
 }
