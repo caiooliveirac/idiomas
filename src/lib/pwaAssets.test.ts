@@ -18,6 +18,7 @@ describe('iPhone', () => {
     expect(html).toContain('<meta name="mobile-web-app-capable" content="yes">')
     expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes">')
     expect(html).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="default">')
+    expect(html).toMatch(/<link\s+rel="stylesheet"\s+href="https:\/\/fonts\.googleapis\.com\/[^"]+"\s+crossorigin>/)
   })
 
   it('22 telas de abertura: o index.html é o que o script gera, e cada PNG tem o tamanho da media query', async () => {
