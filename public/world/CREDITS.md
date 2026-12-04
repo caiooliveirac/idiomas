@@ -49,3 +49,9 @@ Pessoas realistas (I-174), só no pacote HD. A malha, a pele e a roupa vêm do p
 - "Mulher jovem, pele escura (MakeHuman)" — MakeHuman Community, mh-young-african-female, CC0 1.0
 - "Mulher jovem, pele clara (MakeHuman)" — MakeHuman Community, mh-young-caucasian-female, CC0 1.0
 - "Mulher mais velha, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-older-asian-female, CC0 1.0
+
+## Piloto de personagens da Altstadt (#141 / #167)
+
+- **Modelo modular do piloto** (`hd/piloto-141/x/`). Corpo, rig e partes do MakeHuman Community, Chanel com franja, suéter, saia, calça, botas e pele com sardas de MRT (toigo), camiseta de Joel Palmius e animações da Universal Animation Library de Quaternius. Fontes e adaptações registradas no manifesto da candidata. Origem [#138 / PR #148](https://github.com/caiooliveirac/idiomas/pull/148), revisão `fdbcedc08e864897deab59231f5c80e590997171`. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- GLB adaptado com 836.516 bytes e SHA-256 `3fc531e14b7723afab5a03aa3b59f76019244062c1b9fba225466c2e564fa1f4`. O pacote de ensaio fica nas evidências da #167, com instalação exclusivamente via `IDIOMAS_WORLD_DIR`. O manifesto HD acompanha o binário e identifica os autores, a origem, a licença e o SHA-256 de cada fonte.
+- Tripo P2 (#154) e Rodin Gen-2.5 (#155) terminaram sem modelo recuperável. A licença de redistribuição de cada tarefa continua sem ativo para verificar.

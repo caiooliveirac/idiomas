@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "candidates": {
+    "X": {
+      "author": "MakeHuman Community, MRT (toigo), Joel Palmius e Quaternius",
+      "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+      "license": "CC0-1.0",
+      "source": "https://github.com/caiooliveirac/idiomas/pull/148",
+      "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+      "release": "redistribuível",
+      "bodies": [
+        "base",
+        "rosto-fino"
+      ],
+      "hair": [
+        "chanel",
+        "rabo"
+      ],
+      "outfits": [
+        "saia",
+        "calca"
+      ],
+      "colors": [
+        "#c59461",
+        "#56758a",
+        "#668069"
+      ],
+      "bones": 53,
+      "clips": [
+        "Wave",
+        "Walk",
+        "Run",
+        "Roll",
+        "Interact",
+        "Idle"
+      ],
+      "meshes": 16,
+      "materials": 11,
+      "textures": 20,
+      "images": [
+        {
+          "name": "skin-f-sardas-n",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "young_lightskinned_female_diffuse_freckles",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "bottom-calca-n",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Pants_wool",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "SkirtMini-blackLeather-NORM",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "SkirtMini-blackLeather",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "brows-n",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "eyebrow001",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "brown_eye",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "BakedHairNORMAL",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "AuburnHair",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "hair-rabo-n",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "ponytail01_diffuse",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "eyelashes01",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "BootsAnkle-norm",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "BootsAnkle",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "top-camiseta-f-n",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "CrudeFemaleTshirtDiffuse",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "shirt-knit-NORM",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "shirt-knit",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "triangles": 19079,
+      "equippedTriangles": 7001,
+      "combinations": [
+        {
+          "body": "base",
+          "hair": "chanel",
+          "outfit": "saia",
+          "triangles": 7000,
+          "draws": 8
+        },
+        {
+          "body": "base",
+          "hair": "chanel",
+          "outfit": "calca",
+          "triangles": 7000,
+          "draws": 8
+        },
+        {
+          "body": "base",
+          "hair": "rabo",
+          "outfit": "saia",
+          "triangles": 7000,
+          "draws": 8
+        },
+        {
+          "body": "base",
+          "hair": "rabo",
+          "outfit": "calca",
+          "triangles": 7000,
+          "draws": 8
+        },
+        {
+          "body": "rosto-fino",
+          "hair": "chanel",
+          "outfit": "saia",
+          "triangles": 7001,
+          "draws": 8
+        },
+        {
+          "body": "rosto-fino",
+          "hair": "chanel",
+          "outfit": "calca",
+          "triangles": 7000,
+          "draws": 8
+        },
+        {
+          "body": "rosto-fino",
+          "hair": "rabo",
+          "outfit": "saia",
+          "triangles": 7001,
+          "draws": 8
+        },
+        {
+          "body": "rosto-fino",
+          "hair": "rabo",
+          "outfit": "calca",
+          "triangles": 7000,
+          "draws": 8
+        }
+      ],
+      "min": [
+        -0.5134701728820801,
+        -0.22964978218078613,
+        -9.351879270980135e-10
+      ],
+      "max": [
+        0.5134701728820801,
+        0.2324148416519165,
+        1.7000372409820557
+      ],
+      "file": "hd/piloto-141/x/3fc531e14b7723afab5a03aa3b59f76019244062c1b9fba225466c2e564fa1f4.glb",
+      "sha256": "3fc531e14b7723afab5a03aa3b59f76019244062c1b9fba225466c2e564fa1f4",
+      "bytes": 836516,
+      "sources": [
+        {
+          "author": "MakeHuman Community (malha base, olhos, sobrancelhas, cílios); animações Quaternius",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "file": "body.raw.glb",
+          "sha256": "e9529496cde7160526a6e7284bb532b01a3a120bca8206e5e5b43f5113a4213a"
+        },
+        {
+          "author": "MRT (toigo), sobre a pele do MakeHuman",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "skins/toigo_light_skin_female_freckles/toigo_light_skin_female_freckles.mhmat",
+          "file": "young_lightskinned_female_diffuse_freckles.png",
+          "sha256": "8d8b7dac34f97ebdd8605b51d527ac6863685054b33e1004b3e309599542beaf"
+        },
+        {
+          "author": "MRT (toigo), sobre a pele do MakeHuman",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "skins/toigo_light_skin_female_freckles/toigo_light_skin_female_freckles.mhmat",
+          "file": "skin-f-sardas-n.png",
+          "sha256": "05d1ad7a3e3ec11fbb3828583a4fbd90c6d163d45f27f8c5b5d92b6167862399"
+        },
+        {
+          "author": "MRT (toigo)",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/hair01/hair01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
+          "file": "hair-bob-franja.raw.glb",
+          "sha256": "18ef9445be2b3564c11dedc8e48b1225125a22e1d9313246ba77d1b05c98183b"
+        },
+        {
+          "author": "MakeHuman Community",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "hair/ponytail01/ponytail01.mhclo",
+          "file": "hair-rabo.raw.glb",
+          "sha256": "c83a97a8c9832bde6688633b5dcd9b815179768456e475b7c18cddef8d6c14a6"
+        },
+        {
+          "author": "MRT (toigo)",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "clothes/toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+          "file": "top-sueter.raw.glb",
+          "sha256": "265c424620695ee945f7a65e22e13083b555078dd9fe37883dc56f6e251084cd"
+        },
+        {
+          "author": "MRT (toigo)",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/skirts01/skirts01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "clothes/toigo_tiered_mini_skirt/toigo_tiered_mini_skirt.mhclo",
+          "file": "bottom-saia.raw.glb",
+          "sha256": "1ff3eb13b8201593bd6180e594e483fc246cbb688909e38694ba9810be4c5cdf"
+        },
+        {
+          "author": "Joel Palmius",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "clothes/joepal_crude_t-shirt_female/joepal_crude_t-shirt_female.mhclo",
+          "file": "top-camiseta-f.raw.glb",
+          "sha256": "42036efe19452fa2461e6cfd5f51dc209cfe0c76caf12a6ef1031ac773380083"
+        },
+        {
+          "author": "MRT (toigo)",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "clothes/toigo_wool_pants/toigo_wool_pants.mhclo",
+          "file": "bottom-calca.raw.glb",
+          "sha256": "f442bc710966680bba29ee2307c09aa54b866735feba23062c1d7771e97c0ec6"
+        },
+        {
+          "author": "MRT (toigo)",
+          "origin": "#138 / PR #148 @ fdbcedc08e864897deab59231f5c80e590997171",
+          "license": "CC0-1.0",
+          "source": "https://files.makehumancommunity.org/asset_packs/shoes01/shoes01_cc0.zip",
+          "animation": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+          "asset": "clothes/toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
+          "file": "shoes-bota.raw.glb",
+          "sha256": "9fce2630555196879c1eb0ef6c5cad36f2bdbb290300bcde7df4fe167ec9294d"
+        }
+      ],
+      "tool": "Blender 4.2.9 LTS; gltfpack 0.24.0",
+      "manual": "Seleção das peças e paletas da #138, dois presets de rosto, máscara por conjunto, corte de alfa e alvos de redução por peça.",
+      "seconds": 12.2
+    }
+  }
+}

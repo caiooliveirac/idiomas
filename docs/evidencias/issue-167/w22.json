@@ -1,0 +1,259 @@
+{
+  "metodo": {
+    "chromium": "159.0.8154.6",
+    "descricao": "Fábrica real, câmera fixa, rajada requestAnimationFrame por vista, sincronização gl.finish + readPixels 1×1. Contadores incluem todos os passes. Sem ajuste automático durante a comparação.",
+    "duracaoMinimaMs": 1900,
+    "views": {
+      "praca": {
+        "point": {
+          "x": 0,
+          "z": 7.5
+        },
+        "target": [
+          0,
+          2.45,
+          0.5
+        ],
+        "offset": [
+          13.8,
+          14.2,
+          19.6
+        ]
+      },
+      "estrada": {
+        "point": {
+          "x": -19,
+          "z": 4.4
+        },
+        "target": [
+          -25.5,
+          1.8,
+          1.8
+        ],
+        "offset": [
+          15.5,
+          11.8,
+          15.5
+        ]
+      }
+    },
+    "perfis": {
+      "desktop": {
+        "width": 540,
+        "height": 304,
+        "dpr": 1,
+        "touch": false
+      },
+      "celular": {
+        "width": 390,
+        "height": 660,
+        "dpr": 2,
+        "touch": true
+      }
+    },
+    "commitW22": "9a7536a56f7e6c10ca170ca6090c03b1fe5ff1cf",
+    "cpu": "Intel Xeon Processor (Icelake)",
+    "semente": "altstadt-141",
+    "revisaoRegional": "89243f11b1752f4b567fb66aaadeb222ee39436ce5390b7a74a1302a20fe1541",
+    "cena": "Fábrica regional #150, com a geometria e os passes da Altstadt. O piloto adiciona 6 NPCs com sombra de contato instanciada.",
+    "ativos": "Soma por URL dos ativos recebidos. O Leve exclui os dois ativos exclusivos do Alto, lindeira e mapa normal. O manifesto do piloto é contado nas duas qualidades."
+  },
+  "controle": {
+    "commit": "9a7536a",
+    "perfis": {
+      "desktop": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 69,
+              "triangulos": 52968,
+              "drawCallsComSombra": 69,
+              "triangulosComSombra": 52968,
+              "geometrias": 67,
+              "texturas": 38,
+              "texturaBytesEstimados": 19537072,
+              "canvas": [
+                540,
+                304
+              ]
+            }
+          },
+          "alta": {
+            "praca": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 79,
+              "triangulos": 65874,
+              "drawCallsComSombra": 85,
+              "triangulosComSombra": 71572,
+              "geometrias": 75,
+              "texturas": 52,
+              "texturaBytesEstimados": 19895968,
+              "canvas": [
+                540,
+                304
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js",
+            "status": 200,
+            "bytes": 57529
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm",
+            "status": 200,
+            "bytes": 527333
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/linden.b30826b3e80cd015ed1e29d8e97fa2f2ce2edb4ca05b8965761345860a2bac62.glb",
+            "status": 200,
+            "bytes": 23048
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/manifest.json",
+            "status": 200,
+            "bytes": 5793
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2",
+            "status": 200,
+            "bytes": 13623
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2",
+            "status": 200,
+            "bytes": 281562
+          }
+        ],
+        "ativosBytes": {
+          "leve": 1414210,
+          "alto": 1718820
+        }
+      }
+    }
+  },
+  "piloto": {
+    "commit": "9a7536a",
+    "perfis": {
+      "desktop": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 118,
+              "triangulos": 94983,
+              "drawCallsComSombra": 118,
+              "triangulosComSombra": 94983,
+              "geometrias": 83,
+              "texturas": 65,
+              "texturaBytesEstimados": 46460763,
+              "canvas": [
+                540,
+                304
+              ]
+            }
+          },
+          "alta": {
+            "praca": {
+              "fps": null,
+              "p50Ms": null,
+              "p95Ms": null,
+              "quadros": 1,
+              "drawCalls": 128,
+              "triangulos": 107889,
+              "drawCallsComSombra": 134,
+              "triangulosComSombra": 113587,
+              "geometrias": 91,
+              "texturas": 79,
+              "texturaBytesEstimados": 46819659,
+              "canvas": [
+                540,
+                304
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/hd/piloto-141/x/3fc531e14b7723afab5a03aa3b59f76019244062c1b9fba225466c2e564fa1f4.glb",
+            "status": 200,
+            "bytes": 836516
+          },
+          {
+            "url": "/world/hd/piloto-141/x/manifest.json",
+            "status": 200,
+            "bytes": 10855
+          },
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js",
+            "status": 200,
+            "bytes": 57529
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm",
+            "status": 200,
+            "bytes": 527333
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/linden.b30826b3e80cd015ed1e29d8e97fa2f2ce2edb4ca05b8965761345860a2bac62.glb",
+            "status": 200,
+            "bytes": 23048
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/manifest.json",
+            "status": 200,
+            "bytes": 5793
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2",
+            "status": 200,
+            "bytes": 13623
+          },
+          {
+            "url": "/world/regions/de/de-altstadt/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2",
+            "status": 200,
+            "bytes": 281562
+          }
+        ],
+        "ativosBytes": {
+          "leve": 2261581,
+          "alto": 2566191
+        }
+      }
+    }
+  }
+}

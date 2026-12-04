@@ -10,13 +10,18 @@ import { greet, type Npc, type Station } from '../lib/game/city'
 import type { Gear } from '../lib/game/rpg'
 import { missionById } from '../data/missions'
 import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
+import { pilotRequest } from '../lib/world/pilot'
 import CityMap, { goTo } from './CityMap'
 import Missions from './Missions'
-import type { Engine } from './world3d/engine'
+import type { Engine, EngineReady } from './world3d/engine'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
 const PREF = 'idiomas.campanha.vista'
+const PILOT_ACTIONS = [
+  ['idle', 'Parado'], ['walk', 'Andar'], ['run', 'Correr'],
+  ['roll', 'Rolar'], ['wave', 'Acenar'], ['interact', 'Interagir'],
+]
 
 export interface World3DProps {
   code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; ctx: SayCtx; beastAlive: boolean
@@ -53,11 +58,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const accent = cover(p.code).light
   const world = useMemo(() => worldFor(p.code, greet(p.code), accent), [p.code, accent])
   const placed = useMemo(() => placeNpcs(world, p.npcs), [world, p.npcs])
+  const pilot = useMemo(() => pilotRequest(p.code, window.location.search), [p.code])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [near, setNear] = useState<Near | null>(null)
   const [talk, setTalk] = useState<Near | null>(null)
   const [mission, setMission] = useState<string | null>(null)
-  const [ready, setReady] = useState<{ kit: boolean } | null>(null)
+  const [ready, setReady] = useState<EngineReady | null>(null)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   const lang = byCode(p.code)
@@ -81,15 +87,16 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (!m.hasWebGL()) { p.onFail('Este aparelho não abriu o 3D (sem WebGL). Mostrando a cidade 2.5D.'); return }
       e = await m.createEngine({
         canvas: cv.current!, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
+        pilot: pilot ?? undefined,
         onNear: setNear,
         onInteract: n => { setTalk(n); if (n.kind === 'station') return },
-        onReady: info => setReady(info),
+        onReady: info => { if (!gone) setReady(info) },
       })
       if (gone) { e.dispose(); return }
       eng.current = e; setQ(e.quality())
     }).catch(err => { console.error(err); if (!gone) p.onFail('O 3D não abriu neste aparelho. Mostrando a cidade 2.5D.') })
     return () => { gone = true; e?.dispose(); eng.current = null }
-  }, [avatar, world])
+  }, [avatar, world, pilot])
 
   // desafios mudam (missão feita, fera caiu): só os moradores são refeitos
   const sig = p.npcs.map(n => n.id + (n.done ? '+' : '')).join(',') + '|' + p.stations.map(s => s.id + (s.badge || '')).join(',')
@@ -140,8 +147,20 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
           {p.toggle}
         </div>
       </div>
+      {pilot && <div className="flex items-center flex-wrap gap-2 mb-2 text-sm" aria-live="polite">
+        <span>Piloto {pilot.candidate}{ready?.pilot?.status === 'indisponível' ? ' · modelo indisponível' : ready?.pilot?.status === 'falha' ? ' · falha ao carregar o modelo' : ''}</span>
+        {ready?.pilot?.status === 'carregado' && <>
+          <label className="flex items-center gap-2">Animação dos moradores
+            <select className="btn sm ghost" defaultValue="idle" onChange={e => eng.current?.playPilot(e.target.value)}>
+              {PILOT_ACTIONS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>
+          {ready.pilot.canSwap && <button className="btn sm ghost" onClick={() => eng.current?.swapPilot()}>Trocar peças</button>}
+        </>}
+      </div>}
       <div className="relative rounded-lg border border-line overflow-hidden select-none" style={{ background: world.sky }}>
         <canvas ref={cv} className="block w-full touch-none cursor-grab active:cursor-grabbing" style={{ height: 'clamp(340px, 62vw, 560px)' }}
+          data-candidata={pilot?.candidate} data-piloto-status={ready?.pilot?.status} data-glb={ready?.pilot?.url}
           role="img" aria-label={`${world.title}: cidade em 3D. Arraste para girar a câmera, toque no chão para andar, WASD ou setas para andar, Shift para caminhar, Espaço para rolar, Enter para falar.`} />
         {!ready && <div className="absolute inset-0 grid place-items-center text-sm" style={{ color: '#1f2937' }}><span className="panel">Montando a cidade…</span></div>}
         {ready && !ready.kit && <div className="absolute top-2 left-2 text-[11.5px] px-2 py-1 rounded" style={{ background: 'rgba(255,255,255,.85)', color: '#1f2937' }}>Modelos 3D indisponíveis aqui: bonecos simples.</div>}
