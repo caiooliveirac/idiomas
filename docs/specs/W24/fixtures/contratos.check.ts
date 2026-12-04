@@ -137,8 +137,65 @@ describe('LanguageProfile v1', () => {
   })
 })
 
+/** Projeção de referência da 2.4.3 e 2.4.4. `kind` vem da passagem (tem NPC ou não), não da evidência. */
+function projetar(ev: any, kind: 'drill' | 'roleplay_turn'): EventInput & { id: string; t: number } {
+  const h = ev.help, ass = ev.mode === 'assisted'
+  const meta: Record<string, string | number | boolean> = { rpg: ev.v, mode: ev.mode, help: h.max, tt: h.touchedTarget ? 1 : 0, ae: h.assistedEdge ? 1 : 0 }
+  if (h.supports.length) meta.sup = h.supports.join('|')
+  Object.assign(meta, { band: ev.band, quest: ev.quest.id, qv: ev.quest.version, node: ev.quest.node, edge: ev.quest.edge, attempt: ev.attempt, planned: ev.modalityPlanned, target: ev.target })
+  if (ass) meta.outcome = ev.result
+  return {
+    id: ev.id, t: ev.t, lang: ev.lang, kind, item: ev.unit, modality: ev.modality, result: ass ? 'done' : ev.result,
+    ...(ass ? { hints: Math.max(1, h.supports.length) } : {}), cefr: ev.band, src: 'rpg', meta,
+  } as any
+}
+const META_STR = ['mode', 'band', 'quest', 'node', 'edge', 'attempt', 'planned', 'target'], META_NUM = ['help', 'tt', 'ae', 'qv']
+/** Volta da 2.4.4. Devolve null quando falta chave obrigatória: evento assim nunca vira evidência independente (LE-10). */
+function reconstruir(e: LearningEvent): any | null {
+  const m = e.meta
+  if (!m || m.rpg !== 1 || e.src !== 'rpg' || !e.item) return null
+  if (META_STR.some(k => typeof m[k] !== 'string') || META_NUM.some(k => typeof m[k] !== 'number')) return null
+  const ass = m.mode === 'assisted'
+  if (ass && typeof m.outcome !== 'string') return null
+  const result = ass ? m.outcome : e.result
+  return {
+    v: 1, id: e.id, attempt: m.attempt, t: e.t, lang: e.lang, band: m.band,
+    quest: { id: m.quest, version: m.qv, node: m.node, edge: m.edge },
+    unit: e.item, target: m.target, modality: e.modality, modalityPlanned: m.planned, result, mode: m.mode,
+    help: { max: m.help, touchedTarget: m.tt === 1, supports: typeof m.sup === 'string' ? m.sup.split('|') : [], assistedEdge: m.ae === 1 },
+    mastery: m.mode === 'independent' && result === 'ok',
+  }
+}
+
 describe('LearningEvidence v1 e o log W01', () => {
-  const ind = load('evidence.independente.json'), ass = load('evidence.assistida.json')
+  const ind = load('evidence.independente.json'), ass = load('evidence.assistida.json'), fb = load('evidence.fallback-leitura.json')
+  const TODAS: [string, any][] = [['independente', ind], ['assistida', ass], ['fallback de leitura', fb]]
+  it.each(TODAS)('%s: a projeção da evidência é o evento da fixture', (_n, x: any) => {
+    expect(projetar(x.evidencia, x.evento.kind)).toEqual(x.evento)
+  })
+  it.each(TODAS)('%s: ida e volta sem perda pelo evento gravado e validado (LE-10)', (_n, x: any) => {
+    const gravado: LearningEvent = JSON.parse(JSON.stringify(makeEvent(projetar(x.evidencia, x.evento.kind), x.evidencia.lang, x.evidencia.t)))
+    expect(validateEvent(gravado, x.evidencia.lang)).toEqual([])
+    expect(reconstruir(gravado)).toEqual(x.evidencia)
+  })
+  it('escuta concluída por leitura não se confunde com leitura planejada: só meta.planned as separa (LE-6)', () => {
+    const e = makeEvent(fb.evento as EventInput, 'fr', fb.evento.t)
+    expect(e.modality).toBe('read')
+    expect(reconstruir(e).modalityPlanned).toBe('listen')
+    const planejada = projetar({ ...fb.evidencia, modalityPlanned: 'read' }, 'drill')
+    const { planned: _a, ...semA } = fb.evento.meta, { planned: _b, ...semB } = planejada.meta as any
+    expect({ ...fb.evento, meta: semA }).toEqual({ ...planejada, meta: semB })
+  })
+  it('evento rpg sem alguma chave obrigatória não é reconstruído por adivinhação (LE-10)', () => {
+    const e = makeEvent(ind.evento as EventInput, 'fr', ind.evento.t)
+    for (const k of [...META_STR, ...META_NUM]) {
+      const { [k]: _fora, ...meta } = e.meta as any
+      expect(reconstruir({ ...e, meta }), k).toBeNull()
+    }
+    const a = makeEvent(ass.evento as EventInput, 'tr', ass.evento.t)
+    const { outcome: _o, ...semOutcome } = a.meta as any
+    expect(reconstruir({ ...a, meta: semOutcome })).toBeNull()
+  })
   const ev = (x: any): LearningEvent => makeEvent(x.evento as EventInput, x.evento.lang, x.evento.t)
   it.each([['independente', ind], ['assistida', ass]])('%s: o evento derivado é um LearningEvent válido, no idioma da interação', (_n, x: any) => {
     const e = ev(x)
@@ -167,7 +224,7 @@ describe('LearningEvidence v1 e o log W01', () => {
   })
   it('a assistida não ocupa a 1ª tentativa do dia: a independente posterior do mesmo alvo ainda paga', () => {
     const a = ev(ass)
-    const depois: LearningEvent = { ...a, id: 'rpg-at-depois', t: a.t + 60_000, result: 'ok', hints: undefined, meta: { rpg: 1, mode: 'independent', help: 0, band: 'A0', quest: 'fixture-tr-cay@1', edge: 'pedir-cay' } }
+    const depois: LearningEvent = { ...a, id: 'rpg-at-depois', t: a.t + 60_000, result: 'ok', hints: undefined, meta: { ...a.meta, mode: 'independent', help: 0, tt: 0, ae: 0, edge: 'pedir-cay', attempt: 'at-depois' } }
     delete (depois as any).hints
     expect(xpLedger([a, depois]).total).toBe(xpFor(depois))
     expect(xpFor(depois)).toBeGreaterThan(0)
@@ -240,8 +297,40 @@ describe('DirectorQuest v1 (RPG-21)', () => {
   it('V-16/V-17/V-19: dificuldade sem eixo linguístico, material com fonte e jogo sem chamada de LLM', () => {
     expect(Object.keys(dq.difficulty).sort()).toEqual(['mechanics', 'narrative'])
     const src = new Set(dq.sources.map((s: any) => s.id))
-    for (const v of dq.variants) for (const c of Object.values<any>(v.challenges)) if (c.material) expect(src.has(c.material)).toBe(true)
+    for (const m of Object.values<any>(dq.materials)) expect(src.has(m.source), m.source).toBe(true)
     for (const s of dq.sources) if (s.kind === 'fato') { expect(s.url).toBeTruthy(); expect(s.refDate).toBeTruthy() }
     expect(dq.budget.llmCallsToPlay).toBe(0)
+  })
+  it('V-25: todo desafio de leitura ou escuta resolve num material com o texto dentro do documento', () => {
+    for (const v of dq.variants) for (const [id, c] of Object.entries<any>(v.challenges)) {
+      const ch = dq.challenges[id]
+      if (ch.modality !== 'read' && ch.modality !== 'listen') continue
+      const m = dq.materials[c.material]
+      expect(m, `${id} em ${v.bands}`).toBeTruthy()
+      expect(m.text.trim().length).toBeGreaterThan(0)
+      expect(m.lang).toBe(ch.lang)
+      if (m.item) expect(dq.entities.items).toContain(m.item)
+      if (m.asset) expect(/^[a-z]+:\/\//i.test(m.asset)).toBe(false)
+      const temAssistida = edges.some((e: any) => e.challenge === id && e.assistida)
+      if (temAssistida || c.supports.includes('traducao')) expect((m.gloss || '').trim().length, 'gloss').toBeGreaterThan(0)
+    }
+  })
+  it('V-25: toda palavra do idioma-alvo citada na ajuda do nó do desafio está no material da mesma variante', () => {
+    let citadas = 0
+    for (const v of dq.variants) for (const n of dq.graph.nos) {
+      const ids = [...new Set<string>(n.saidas.map((e: any) => e.challenge).filter(Boolean))]
+      if (!ids.length) continue
+      const texto = ids.map(id => dq.materials[v.challenges[id].material].text).join('\n').toLowerCase()
+      for (const dica of v.nodes[n.id].ajuda) for (const m of dica.matchAll(/"([^"]+)" =/g)) { citadas++; expect(texto, `${m[1]} (${v.bands})`).toContain(m[1].toLowerCase()) }
+      const destacadas = /destacadas: (.+)\.$/.exec(v.nodes[n.id].ajuda[4])
+      if (destacadas) for (const t of destacadas[1].split(', ')) { citadas++; expect(texto, t).toContain(t.toLowerCase()) }
+    }
+    expect(citadas).toBeGreaterThan(0)
+  })
+  it('as respostas pedidas em cada faixa estão no texto que a faixa lê', () => {
+    const texto = (b: string) => dq.materials[dq.variants.find((v: any) => v.bands.includes(b)).challenges.bilhete.material].text
+    for (const b of ['A0', 'B1']) for (const t of ['Boulangerie Laurent', 'place Saint-Claire', 'en échange', 'fraises', 'Madame Laurent']) expect(texto(b)).toContain(t)
+    for (const t of ['Boulangerie Laurent', 'sans faute', 'fraises']) expect(texto('C1')).toContain(t)
+    expect(texto('C1')).not.toBe(texto('B1'))
   })
 })

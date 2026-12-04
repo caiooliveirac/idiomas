@@ -339,6 +339,7 @@ As três fontes têm escadas diferentes: 6 degraus no adendo (backlog, linha 52)
 | LE-7 | Concluir a passagem e ganhar o item não dependem de `mode` nem de `result`: o resultado narrativo é do grafo, a evidência é um registro à parte. Passagem sem desafio (pagar, pegar, viajar) não gera evidência nenhuma. |
 | LE-8 | A evidência assistida guarda `band`, `help` e `supports`. Ela serve para o diretor oferecer depois uma tentativa independente do mesmo alvo, com outra `attempt`. |
 | LE-9 | Evento antigo do W06 sem informação de ajuda é tratado como "ajuda desconhecida" quando for preciso afirmar independência. Nada é reescrito no log. |
+| LE-10 | **Ida e volta sem perda.** `reconstruir(projetar(e))` é igual a `e` para toda evidência válida, pela tabela da 2.4.4. Evento `rpg` sem alguma chave obrigatória não vira evidência independente. Campo novo na evidência só entra com a sua chave em `meta` e com `meta.rpg` incrementado. |
 
 #### 2.4.3 Como se projeta em `LearningEvent`, sem alterá-lo
 
@@ -351,19 +352,49 @@ Uma evidência vira um `EventInput` comum. Nenhum tipo, campo ou validação de 
 | `kind` | `roleplay_turn` se a passagem tem NPC e a modalidade é `speak` ou `write`; senão `drill` | o mesmo |
 | `item` | `evidence.unit` | `evidence.unit` |
 | `result` | `ok`, `partial` ou `fail` | **sempre `done`** (atividade concluída sem nota); o desfecho vai em `meta.outcome` |
-| `hints` | ausente | número de apoios e degraus ≥ 4 usados (≥ 1) |
+| `hints` | ausente | `max(1, help.supports.length)` |
 | `cefr` | `band` | `band` |
 | `src` | `'rpg'` | `'rpg'` |
-| `meta` | `{ rpg: 1, mode: 'independent', help, band, quest: '<id>@<versão>', edge }` | o mesmo com `mode: 'assisted'`, `sup: 'traducao\|modelo'`, `outcome` |
+| `meta` | as chaves da tabela abaixo, com `mode: 'independent'` | as mesmas, com `mode: 'assisted'` e `outcome` |
 | proibido em `meta` | — | `w06`, `score`, `comprehension`, `asr` (são as chaves que as trilhas leem como prova) |
 
 Por que `done` na assistida: é o único valor de `Result` que `xpFor` zera **e** que `xpLedger` não trata como 1ª tentativa. A assistida não paga e também não "gasta" a vez de uma tentativa independente do mesmo alvo no mesmo dia. Conferido contra o código atual em [fixtures/contratos.check.ts](fixtures/contratos.check.ts): a fixture assistida dá `xpFor = 0`, `xpLedger.total = 0`, `missionSpeak = false`, trilha Falar 0, `levels.evidence().total = 0` e nenhuma evidência de domínio; a independente posterior do mesmo alvo ainda paga; e o mesmo ato gravado como `ok` com pista pagaria XP, que é o erro que o contrato impede.
 
 Usar `done` para "concluído com ajuda" é um uso novo de um valor existente. Proponho registrar isso numa decisão nova (D-32 pede entrada em `DECISIONS.md` quando a semântica de um contrato muda), com revisão do Codex se a implementação preferir um campo opcional novo em `LearningEvent`.
 
-A evidência inteira se reconstrói a partir do evento (`meta` carrega modo, degrau, apoios, faixa, quest e passagem), então o log continua a única fonte (D-04). Não proponho um segundo arquivo de evidências.
+#### 2.4.4 Reconstrução: o evento guarda a evidência inteira
 
-Fixtures: [fixtures/evidence.independente.json](fixtures/evidence.independente.json) e [fixtures/evidence.assistida.json](fixtures/evidence.assistida.json), cada uma com a evidência e o evento derivado.
+O log continua a única fonte (D-04) e não há um segundo arquivo de evidências. Para isso valer, **todo** campo de `LearningEvidenceV1` tem lugar no evento. `meta` só aceita valor escalar (`validateEvent` **[código]**), então cada campo composto vira chaves planas:
+
+| Campo da evidência | Onde fica no evento | Forma |
+|---|---|---|
+| `v` | `meta.rpg` | número; `1` nesta versão |
+| `id`, `t`, `lang` | `id`, `t`, `lang` | iguais |
+| `attempt` | `meta.attempt` | texto |
+| `band` | `meta.band` (e `cefr`, que é cópia) | texto |
+| `quest.id` | `meta.quest` | texto |
+| `quest.version` | `meta.qv` | número |
+| `quest.node` | `meta.node` | texto |
+| `quest.edge` | `meta.edge` | texto |
+| `unit` | `item` | igual |
+| `target` | `meta.target` | texto; vai por extenso porque a versão da quest pode sair do catálogo |
+| `modality` | `modality` | igual |
+| `modalityPlanned` | `meta.planned` | texto; **sempre gravado**, mesmo quando igual a `modality` |
+| `result` | independente: `result`. Assistida: `meta.outcome` | texto |
+| `mode` | `meta.mode` | texto |
+| `help.max` | `meta.help` | número de 0 a 6 |
+| `help.touchedTarget` | `meta.tt` | `0` ou `1` |
+| `help.assistedEdge` | `meta.ae` | `0` ou `1` |
+| `help.supports` | `meta.sup` | apoios na ordem, separados por `\|`; chave ausente quando a lista é vazia |
+| `mastery` | não se grava | recalculado por LE-1 |
+
+O único dado que a ida precisa e a evidência não tem é `kind`, que vem da passagem (tem NPC ou não). A volta não precisa dele.
+
+`reconstruir(evento) → LearningEvidenceV1` é função pura dessas chaves. Um evento com `meta.rpg === 1` a que falte qualquer chave obrigatória **não** é reconstruído por adivinhação: é tratado como "ajuda desconhecida" e nunca como independente, igual ao LE-9. Isso está no invariante LE-10.
+
+Conferido em [fixtures/contratos.check.ts](fixtures/contratos.check.ts): para as três fixtures, `projetar(evidência)` é igual ao evento da fixture, o evento passa em `validateEvent` e `reconstruir(projetar(evidência))` devolve a evidência campo a campo. A terceira fixture é o caso que sem `planned` se perderia: escuta planejada, áudio indisponível, tentativa concluída por leitura (LE-6). O teste também mostra que, sem `meta.planned`, ela ficaria igual a uma leitura planejada, e que um evento sem uma das chaves é recusado.
+
+Fixtures: [fixtures/evidence.independente.json](fixtures/evidence.independente.json), [fixtures/evidence.assistida.json](fixtures/evidence.assistida.json) e [fixtures/evidence.fallback-leitura.json](fixtures/evidence.fallback-leitura.json), cada uma com a evidência e o evento derivado.
 
 ### 2.5 `LanguageProfile` v1 **[proposta]**
 
@@ -453,6 +484,7 @@ interface DirectorQuestV1 {
   difficulty: { mechanics: 1 | 2 | 3 | 4 | 5; narrative: 1 | 2 | 3 | 4 | 5 }   // passos, lógica, raridade. Sem eixo linguístico
   interests: { tags: string[]; params?: Record<string, string | number | boolean> }   // temas que o jogador configurou
   sources: { id: string; kind: 'fato' | 'ficcao'; title: string; url?: string; license?: string; refDate?: string; checkedAt?: string }[]
+  materials: Record<string, DirectorMaterial>   // o conteúdo jogável: o texto que se lê, a transcrição do que se ouve
   entities: { npcs: string[]; items: string[]; places: string[]; recipes: string[]; collections: string[] }   // mundo fechado
   challenges: Record<string, { lang: string; modality: 'read' | 'listen' | 'speak' | 'write'; unit: string; accepts: 'literal' | 'parafrase' | 'escolha' }>
   graph: {
@@ -464,9 +496,20 @@ interface DirectorQuestV1 {
     bands: Band[]                     // faixas que esta variante atende
     nodes: Record<string, { objetivo: string; ajuda: [string, string, string, string, string, string] }>   // degraus 1 a 6 da 2.4.1
     edges: Record<string, string>     // texto da ação, em português
-    challenges: Record<string, { alvo: string; supports: Support[]; material?: string }>   // material = id em sources
+    challenges: Record<string, { alvo: string; supports: Support[]; material?: string }>   // material = id em materials
   }[]
   budget: { llmCallsToPlay: 0; generation?: { tokensIn: number; tokensOut: number; usd: number } }
+}
+/** O material que o jogador de fato lê ou ouve. `sources` diz de onde veio; aqui está o conteúdo. */
+interface DirectorMaterial {
+  source: string                      // id em sources (procedência e licença)
+  lang: string                        // idioma do conteúdo; igual ao do desafio que o usa
+  kind: 'texto' | 'audio' | 'imagem'
+  text: string                        // obrigatório: o texto a ler, ou a transcrição do áudio (é o caminho por texto de V-19)
+  gloss?: string                      // tradução em português; obrigatória se algum apoio ou degrau oferece tradução
+  item?: string                       // item do inventário que carrega o material (o bilhete, a carta)
+  form?: 'impresso' | 'manuscrito'    // só apresentação
+  asset?: string                      // arquivo empacotado com o jogo (ex.: 'audio/fr/…mp3'); nunca URL externa. Sem ele, joga-se pelo `text`
 }
 /** Igual à Edge do núcleo, sem `texto` e com `challenge` (id) no lugar de `desafio`. */
 interface DirectorEdge {
@@ -476,7 +519,7 @@ interface DirectorEdge {
 }
 ```
 
-Como o schema separa as duas dificuldades: `difficulty` e `graph` são os mesmos para todo jogador. `variants` muda só texto, alvo linguístico, apoios e material. A faixa de cada idioma sai do `LanguageProfile` daquele idioma, então uma quest com `langs: ['de', 'fr']` pode servir alemão em B2 e francês em A0 na mesma partida.
+Como o schema separa as duas dificuldades: `difficulty` e `graph` são os mesmos para todo jogador. `variants` muda só texto, alvo linguístico, apoios e material: cada variante aponta para um id de `materials`, e duas variantes podem ler versões diferentes do mesmo bilhete sem mudar o grafo. O conteúdo fica no próprio documento (`materials[…].text`), porque `sources` só guarda procedência e sem o texto a quest não se joga sem LLM. A faixa de cada idioma sai do `LanguageProfile` daquele idioma, então uma quest com `langs: ['de', 'fr']` pode servir alemão em B2 e francês em A0 na mesma partida.
 
 ### 3.1 Validações estáticas antes de publicar
 
@@ -500,7 +543,7 @@ Uma quest só entra no jogo se todas passam. Falha em qualquer uma manda a propo
 | V-14 | **Variantes não mudam o jogo:** toda variante tem texto para os mesmos nós, passagens e desafios; nenhuma muda grafo, recompensa ou requisito. | não (hoje é garantido por construção em `pilotQuest`) |
 | V-15 | A variante que contém `A0` traz, em todo desafio, `instrucao_pt` e `glosa`; em desafio de fala, também `modelo` ou `opcoes`; em desafio de escuta, `audio_lento` ou `legenda`. | não |
 | V-16 | `difficulty` só tem `mechanics` e `narrative`. Nenhuma passagem exige faixa mínima de CEFR, Base Lv ou stat para o caminho essencial. | não |
-| V-17 | **Fontes:** todo material citado existe em `sources`; fonte `fato` tem `url`, `refDate` e licença que permite o uso; ficção é marcada como ficção; nada de medicina (D-09) nem de dado real de pessoa. | não |
+| V-17 | **Fontes:** todo `materials[…].source` existe em `sources`; fonte `fato` tem `url`, `refDate` e licença que permite o uso; ficção é marcada como ficção; nada de medicina (D-09) nem de dado real de pessoa. | não |
 | V-18 | **Deduplicação:** `dedupKey` não está entre as quests ativas nem entre as N últimas concluídas (N em curadoria). | não |
 | V-19 | **Sem IA para jogar:** `budget.llmCallsToPlay` é 0; todo texto necessário ao caminho essencial está no próprio documento; fala e escuta têm caminho por texto. | não |
 | V-20 | **Recompensa idempotente:** rotas alternativas para o mesmo destino compartilham `op`; nenhum estado alcançável tem mais de um item do que a soma das recompensas permite. | sim (`structure` e teto de duplicação em `validate`) |
@@ -508,14 +551,15 @@ Uma quest só entra no jogo se todas passam. Falha em qualquer uma manda a propo
 | V-22 | A exploração termina dentro do limite de estados. Estourar o limite é reprovação ("inconclusiva"), não aprovação. | sim (`MAX_STATES = 20000`, vira erro) |
 | V-23 | Fala e escuta acontecem no idioma da região do nó; leitura e escrita podem trazer outro idioma. O idioma do desafio é o que vai para a evidência (LE-3). | sim (`structure`: "desafio em … numa região de outra língua") |
 | V-24 | O LLM não inventa efeito: toda chave de `dar`, `tomar`, `montar` e `desbloqueia` é de um vocabulário fechado, com quantidades dentro do teto por raridade (teto em curadoria). | parcial: item fora do catálogo é erro; não há teto |
+| V-25 | **Material jogável:** todo desafio de leitura ou escuta tem `material` em todas as variantes; o id resolve em `materials`; o material tem `text` não vazio, `lang` igual ao do desafio e `source` existente; `item`, se houver, está em `entities.items`; `asset`, se houver, é caminho empacotado (não URL) e existe no pacote. Se a variante liga o apoio `traducao`, ou se o desafio tem passagem assistida, o material tem `gloss`. Toda palavra do idioma-alvo citada num degrau de ajuda do nó do desafio aparece no `text` da mesma variante. | não |
 
-As cinco validações que o enunciado nomeia estão em V-04 e V-05 (alcançabilidade do final), V-02 (existência de NPC, item e local), V-06 (dependência circular), V-07 a V-09 (pistas suficientes) e V-10 e V-11 (retorno de viagem).
+As cinco validações que o enunciado nomeia estão em V-04 e V-05 (alcançabilidade do final), V-02 (existência de NPC, item e local), V-06 (dependência circular), V-07 a V-09 e V-25 (pistas suficientes, com o material presente) e V-10 e V-11 (retorno de viagem).
 
 Depois das estáticas vem a simulação (RPG-21.7), que é da r4t3 e da r8t2: materializar cada variante, rodar `validate` e repetir com as falhas da r3r3t2 (NPC ausente, item perdido, saldo zero, IA e voz desligadas, recarga no meio).
 
 Custo e logs (RPG-21.10 e .11): `origin` e `budget.generation` registram quem gerou, com que prompt e a que custo. O teto diário e o cache seguem o molde de `server/tts.mjs` apontado na pesquisa do diretor (#173). Provedor e orçamento continuam em aberto.
 
-Fixture: [fixtures/director-quest.exemplo.json](fixtures/director-quest.exemplo.json), uma quest local mínima com três variantes (`A0–A1`, `A2–B1`, `B2–C2`) e um desafio de leitura em francês dentro de Freiburg.
+Fixture: [fixtures/director-quest.exemplo.json](fixtures/director-quest.exemplo.json), uma quest local mínima com três variantes (`A0–A1`, `A2–B1`, `B2–C2`) e um desafio de leitura em francês dentro de Freiburg. O bilhete vem inteiro em `materials`, em duas versões: a direta, lida de A0 a B1, e a manuscrita com o pedido subentendido, de B2 a C2. As duas são texto inventado e ainda não passaram por falante nativo.
 
 ## 4. Encaixe com Item, Collection, QuestGraph, Hint e Travel
 
@@ -555,7 +599,8 @@ Todas em [fixtures/](fixtures/). São exemplos mínimos, com nomes provisórios.
 | `profile.fr-intermediario.json` | `LanguageProfile` v1 | francês B1 declarado, escuta medida mais baixa |
 | `evidence.independente.json` | `LearningEvidence` v1 | leitura em francês com ajuda só de navegação; evento que paga |
 | `evidence.assistida.json` | `LearningEvidence` v1 | fala em turco com modelo e tradução; evento que não paga |
-| `director-quest.exemplo.json` | `DirectorQuest` v1 | quest local com três variantes de faixa |
+| `evidence.fallback-leitura.json` | `LearningEvidence` v1 | escuta planejada, concluída por leitura; só `meta.planned` a distingue de uma leitura planejada |
+| `director-quest.exemplo.json` | `DirectorQuest` v1 | quest local com três variantes de faixa e o texto do bilhete em `materials` |
 
 Verificação: [fixtures/contratos.check.ts](fixtures/contratos.check.ts) confere as fixtures contra os invariantes INV, R, LP, LE e as validações V que cabem numa quest sem viagem, importando `events.ts`, `economy.ts`, `tracks.ts`, `levels.ts`, `mastery/evidence.ts`, `languages.ts` e `cefr/estimate.ts` do app. Fica fora do `npm run check`. Para rodar, da raiz:
 
@@ -563,7 +608,7 @@ Verificação: [fixtures/contratos.check.ts](fixtures/contratos.check.ts) confer
 npx vitest run --config docs/specs/W24/fixtures/vitest.config.ts
 ```
 
-Resultado em 04/12/2026: 32 testes, todos passando. Saída em [docs/evidencias/issue-176/fixtures-check.txt](../../evidencias/issue-176/fixtures-check.txt).
+Resultado em 04/12/2026: 43 testes, todos passando. Saída em [docs/evidencias/issue-176/fixtures-check.txt](../../evidencias/issue-176/fixtures-check.txt).
 
 O que as fixtures não cobrem: `recuperar` (INV-7), corte de gravação (INV-10), ciclo de receitas (R-5), viagem (V-10, V-11) e dependência entre quests (V-06). São casos para a simulação da r4t3 e da r8t2.
 
@@ -576,9 +621,9 @@ O backlog (linha 80) manda C0 congelar só contratos estáveis: Item, Inventory,
 - A numeração da seção 1: RPG-16 a RPG-21 pela lista canônica, AD-16 a AD-20 como apelido da antiga, e os 25 critérios herdados.
 - Em `Inventory`: a forma `stacks` + `uniques` + `ledger`, o campo `v`, a chave de idempotência por operação e os invariantes INV-1 a INV-10.
 - Em `Recipe`: insumo com `consome`, produto, `repete`, comando com chave e os invariantes R-1 a R-8.
-- Em `LearningEvidence`: os dois modos, a regra LE-2 que os separa, a regra LE-1 (assistida não vale maestria), o idioma da interação (LE-3) e a projeção em `LearningEvent` sem mudar `events.ts`.
+- Em `LearningEvidence`: os dois modos, a regra LE-2 que os separa, a regra LE-1 (assistida não vale maestria), o idioma da interação (LE-3) e a projeção em `LearningEvent` sem mudar `events.ts` e a ida e volta sem perda (LE-10, chaves de `meta` da 2.4.4).
 - Em `LanguageProfile`: `Band` com A0, as três fontes do nível declarado, a regra de não servir acima do declarado e os invariantes LP-1 a LP-8.
-- Em `DirectorQuest`: a separação entre grafo e variantes, os campos `locale`, `difficulty` sem eixo linguístico, `seed`, `sources`, e a lista V-01 a V-24 como condição de publicação.
+- Em `DirectorQuest`: a separação entre grafo e variantes, os campos `locale`, `difficulty` sem eixo linguístico, `seed`, `sources`, `materials`, e a lista V-01 a V-25 como condição de publicação.
 - A regra de armazenamento: mundo num agregado neutro, evidência no idioma.
 
 **Continua aberto para curadoria do dono:**

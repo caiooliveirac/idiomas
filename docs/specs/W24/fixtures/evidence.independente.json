@@ -7,14 +7,14 @@
     "t": 1796400480000,
     "lang": "fr",
     "band": "B1",
-    "quest": { "id": "piloto-mapa", "version": 1, "node": "pedido2", "edge": "bilhete" },
+    "quest": {"id": "piloto-mapa", "version": 1, "node": "pedido2", "edge": "bilhete"},
     "unit": "rpg:piloto-mapa:bilhete",
     "target": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
     "modality": "read",
     "modalityPlanned": "read",
     "result": "ok",
     "mode": "independent",
-    "help": { "max": 2, "touchedTarget": false, "supports": [], "assistedEdge": false },
+    "help": {"max": 2, "touchedTarget": false, "supports": [], "assistedEdge": false},
     "mastery": true
   },
   "evento": {
@@ -27,6 +27,6 @@
     "result": "ok",
     "cefr": "B1",
     "src": "rpg",
-    "meta": { "rpg": 1, "mode": "independent", "help": 2, "band": "B1", "quest": "piloto-mapa@1", "edge": "bilhete" }
+    "meta": {"rpg": 1, "mode": "independent", "help": 2, "tt": 0, "ae": 0, "band": "B1", "quest": "piloto-mapa", "qv": 1, "node": "pedido2", "edge": "bilhete", "attempt": "at-1796400480000-k3p9xz", "planned": "read", "target": "entender o bilhete inteiro: quem, onde e o que ela pede em troca"}
   }
 }

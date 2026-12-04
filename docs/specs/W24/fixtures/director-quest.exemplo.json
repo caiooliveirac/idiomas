@@ -9,8 +9,20 @@
   "difficulty": { "mechanics": 1, "narrative": 2 },
   "interests": { "tags": ["cotidiano", "mapas"] },
   "sources": [
-    { "id": "s-bilhete", "kind": "ficcao", "title": "Bilhete da Madame Laurent (texto inventado para o jogo)" }
+    { "id": "s-bilhete", "kind": "ficcao", "title": "Bilhete da Madame Laurent (texto inventado para o jogo; francês sem revisão nativa)" }
   ],
+  "materials": {
+    "m-bilhete": {
+      "source": "s-bilhete", "lang": "fr", "kind": "texto", "item": "notiz-fr", "form": "impresso",
+      "text": "Chère Madame Yilmaz,\nLa dernière feuille de la carte est chez moi. Je tiens la Boulangerie Laurent, place Saint-Claire, à Saint-Claire. Envoyez-moi quelqu'un avant samedi. Je vous demande une seule chose en échange : des fraises de votre marché.\nAmicalement,\nMadame Laurent",
+      "gloss": "Cara senhora Yilmaz,\nA última folha do mapa está comigo. Eu cuido da Padaria Laurent, na praça Saint-Claire, em Saint-Claire. Mande alguém até sábado. Só lhe peço uma coisa em troca: morangos da sua feira.\nUm abraço,\nMadame Laurent"
+    },
+    "m-bilhete-manuscrito": {
+      "source": "s-bilhete", "lang": "fr", "kind": "texto", "item": "notiz-fr", "form": "manuscrito",
+      "text": "Chère Madame Yilmaz,\nLa dernière feuille de la carte dort chez moi, à la Boulangerie Laurent, place Saint-Claire. Envoyez-moi quelqu'un avant samedi, sans faute. Je ne demande pas grand-chose en échange : vous savez bien ce qui me manque ici.\nVotre Laurent, qui rêve encore de vos fraises",
+      "gloss": "Cara senhora Yilmaz,\nA última folha do mapa dorme aqui comigo, na Padaria Laurent, praça Saint-Claire. Mande alguém até sábado, sem falta. Não peço grande coisa em troca: a senhora sabe bem o que me faz falta aqui.\nSua Laurent, que ainda sonha com os seus morangos"
+    }
+  },
   "entities": { "npcs": ["frau-yilmaz"], "items": ["notiz-fr"], "places": ["mercado-da-praca"], "recipes": [], "collections": [] },
   "challenges": {
     "bilhete": { "lang": "fr", "modality": "read", "unit": "rpg:bilhete-da-feirante:bilhete", "accepts": "parafrase" }
@@ -34,11 +46,11 @@
     {
       "bands": ["A0", "A1"],
       "nodes": {
-        "markt": { "objetivo": "Descobrir no bilhete onde fica a padaria.", "ajuda": ["A Frau Yilmaz lhe deu um bilhete em francês.", "O bilhete está no seu inventário.", "Procure um nome de loja e um nome de praça.", "\"Boulangerie\" = padaria; \"place\" = praça.", "Toque nas duas palavras destacadas: Boulangerie Laurent, Place Saint-Claire.", "Abra o bilhete com a tradução ao lado."] },
+        "markt": { "objetivo": "Descobrir no bilhete onde fica a padaria.", "ajuda": ["A Frau Yilmaz lhe deu um bilhete em francês.", "O bilhete está no seu inventário.", "Procure um nome de loja e um nome de praça.", "\"Boulangerie\" = padaria; \"place\" = praça.", "Toque nas palavras destacadas: Boulangerie Laurent, place Saint-Claire.", "Abra o bilhete com a tradução ao lado."] },
         "lido": { "objetivo": "Contar à Frau Yilmaz o que o bilhete diz.", "ajuda": ["Você já sabe o endereço.", "A Frau Yilmaz está na banca de frutas; se ela saiu, anote no diário.", "O diário guarda o endereço.", "\"Die Bäckerei ist in Frankreich\" = a padaria fica na França.", "Mostre o bilhete a ela.", "Anote o endereço no diário para seguir sem a conversa."] }
       },
       "edges": { "ler": "Achar no bilhete a padaria e a praça", "ler-ajuda": "Ler o bilhete com a tradução ao lado", "contar": "Mostrar o endereço à Frau Yilmaz", "anotar": "Anotar o endereço no diário" },
-      "challenges": { "bilhete": { "alvo": "achar no bilhete o nome da padaria e o da praça", "supports": ["instrucao_pt", "glosa", "imagem"], "material": "s-bilhete" } }
+      "challenges": { "bilhete": { "alvo": "achar no bilhete o nome da padaria e o da praça", "supports": ["instrucao_pt", "glosa", "imagem"], "material": "m-bilhete" } }
     },
     {
       "bands": ["A2", "B1"],
@@ -47,7 +59,7 @@
         "lido": { "objetivo": "Contar à Frau Yilmaz o que o bilhete diz.", "ajuda": ["Você já sabe o endereço.", "A Frau Yilmaz está na banca de frutas; se ela saiu, anote no diário.", "O diário guarda o endereço.", "\"Die Bäckerei ist in Frankreich\" = a padaria fica na França.", "Mostre o bilhete a ela.", "Anote o endereço no diário para seguir sem a conversa."] }
       },
       "edges": { "ler": "Ler o bilhete", "ler-ajuda": "Ler o bilhete com a tradução ao lado", "contar": "Contar o endereço à Frau Yilmaz", "anotar": "Anotar o endereço no diário" },
-      "challenges": { "bilhete": { "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca", "supports": [], "material": "s-bilhete" } }
+      "challenges": { "bilhete": { "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca", "supports": [], "material": "m-bilhete" } }
     },
     {
       "bands": ["B2", "C1", "C2"],
@@ -56,7 +68,7 @@
         "lido": { "objetivo": "Contar à Frau Yilmaz o que o bilhete diz.", "ajuda": ["Você já sabe o endereço.", "A Frau Yilmaz está na banca de frutas; se ela saiu, anote no diário.", "O diário guarda o endereço.", "\"Die Bäckerei ist in Frankreich\" = a padaria fica na França.", "Mostre o bilhete a ela.", "Anote o endereço no diário para seguir sem a conversa."] }
       },
       "edges": { "ler": "Ler o bilhete manuscrito", "ler-ajuda": "Ler o bilhete com a tradução ao lado", "contar": "Contar o endereço à Frau Yilmaz", "anotar": "Anotar o endereço no diário" },
-      "challenges": { "bilhete": { "alvo": "entender o bilhete manuscrito e o pedido implícito", "supports": [], "material": "s-bilhete" } }
+      "challenges": { "bilhete": { "alvo": "entender o bilhete manuscrito e o pedido implícito", "supports": [], "material": "m-bilhete-manuscrito" } }
     }
   ],
   "budget": { "llmCallsToPlay": 0 }

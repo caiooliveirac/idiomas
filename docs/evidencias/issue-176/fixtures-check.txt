@@ -1,41 +1,52 @@
 
  RUN  v5.1.2 /work/repo
 
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > quantidades inteiras positivas e ids do catálogo (INV-1) 3ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > único fica em uniques, empilhável em stacks, nunca nos dois (INV-2) 1ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > o inventário é a soma do razão: nada some, nada se duplica (INV-3) 1ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > cada operação entra uma vez e a revisão só cresce (INV-4, INV-9) 0ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > item protegido nunca sai por venda nem descarte, e cada único aponta para o lançamento que o trouxe (INV-5, INV-6) 4ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > insumos e produto existem no catálogo e a receita não cria o próprio insumo (R-3, R-5) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > quantidades inteiras positivas e ids do catálogo (INV-1) 5ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > único fica em uniques, empilhável em stacks, nunca nos dois (INV-2) 2ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > o inventário é a soma do razão: nada some, nada se duplica (INV-3) 3ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > cada operação entra uma vez e a revisão só cresce (INV-4, INV-9) 2ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Inventory v1 > item protegido nunca sai por venda nem descarte, e cada único aponta para o lançamento que o trouxe (INV-5, INV-6) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > insumos e produto existem no catálogo e a receita não cria o próprio insumo (R-3, R-5) 1ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > não consome item protegido (R-4) 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > fabrica de uma vez e bate com o esperado da fixture (R-1) 1ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > repetir o comando não fabrica de novo (R-2) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > repetir o comando não fabrica de novo (R-2) 8ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > sem insumo, nada muda (R-1) 0ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > revisão velha é recusada sem efeito (INV-9) 0ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > LanguageProfile v1 > tr: idioma do catálogo, faixas válidas e nível declarado no tipo Level 1ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > Recipe v1 > revisão velha é recusada sem efeito (INV-9) 1ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LanguageProfile v1 > tr: idioma do catálogo, faixas válidas e nível declarado no tipo Level 2ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > LanguageProfile v1 > fr: idioma do catálogo, faixas válidas e nível declarado no tipo Level 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > LanguageProfile v1 > iniciante absoluto: A0 em tudo, sem dados e com todos os apoios (LP-2, LP-3) 1ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > LanguageProfile v1 > nenhuma modalidade passa do nível declarado; medida objetiva mais baixa reduz a carga (LP-4) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LanguageProfile v1 > nenhuma modalidade passa do nível declarado; medida objetiva mais baixa reduz a carga (LP-4) 1ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > LanguageProfile v1 > o código de hoje perde o A0 ao formatar: cefrNum("A0") = 0,5 e cefrName devolve A1 0ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > independente: o evento derivado é um LearningEvent válido, no idioma da interação 1ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > independente: a projeção da evidência é o evento da fixture 4ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > assistida: a projeção da evidência é o evento da fixture 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > fallback de leitura: a projeção da evidência é o evento da fixture 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > independente: ida e volta sem perda pelo evento gravado e validado (LE-10) 1ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > assistida: ida e volta sem perda pelo evento gravado e validado (LE-10) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > fallback de leitura: ida e volta sem perda pelo evento gravado e validado (LE-10) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > escuta concluída por leitura não se confunde com leitura planejada: só meta.planned as separa (LE-6) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > evento rpg sem alguma chave obrigatória não é reconstruído por adivinhação (LE-10) 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > independente: o evento derivado é um LearningEvent válido, no idioma da interação 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > assistida: o evento derivado é um LearningEvent válido, no idioma da interação 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > maestria só com modo independente, sem apoio que toque o alvo (LE-1, LE-2) 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > evidência assistida não paga XP de maestria, não conta na trilha Falar e não vira domínio (LE-1 no código atual) 2ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > a assistida não ocupa a 1ª tentativa do dia: a independente posterior do mesmo alvo ainda paga 3ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > a assistida não ocupa a 1ª tentativa do dia: a independente posterior do mesmo alvo ainda paga 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > a independente paga como 1ª tentativa sem pista e o reenvio com o mesmo id não paga de novo no dia 0ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > o que o contrato evita: o mesmo ato assistido gravado como acerto com pista pagaria XP hoje 1ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > LearningEvidence v1 e o log W01 > o que o contrato evita: o mesmo ato assistido gravado como acerto com pista pagaria XP hoje 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-01/V-02: versão, ids únicos e mundo fechado 1ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-03: idiomas do catálogo de 25 e cada desafio num idioma declarado 0ms
- ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-04/V-05: todo final é alcançável e de todo nó se chega a um final, mesmo sem nenhum NPC 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-04/V-05: todo final é alcançável e de todo nó se chega a um final, mesmo sem nenhum NPC 1ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-07: todo fato pedido é revelado por alguma passagem 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-08: todo desafio tem passagem assistida para o mesmo destino 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-10: finais na região de casa 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-13/V-14: as variantes cobrem as sete faixas sem sobra nem buraco e não mudam o grafo 1ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-15: a variante de iniciante absoluto traz instrução em português e glosa 0ms
  ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-16/V-17/V-19: dificuldade sem eixo linguístico, material com fonte e jogo sem chamada de LLM 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-25: todo desafio de leitura ou escuta resolve num material com o texto dentro do documento 0ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > V-25: toda palavra do idioma-alvo citada na ajuda do nó do desafio está no material da mesma variante 1ms
+ ✓ docs/specs/W24/fixtures/contratos.check.ts > DirectorQuest v1 (RPG-21) > as respostas pedidas em cada faixa estão no texto que a faixa lê 1ms
 
  Test Files  1 passed (1)
-      Tests  32 passed (32)
-   Start at  20:18:21
-   Duration  339ms (transform 63%, import 21%, tests 14%, worker 2%)
+      Tests  43 passed (43)
+   Start at  20:43:52
+   Duration  1.02s (transform 74%, import 14%, tests 9%, worker 2%)
 

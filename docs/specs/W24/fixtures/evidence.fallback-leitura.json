@@ -1,0 +1,32 @@
+{
+  "_nota": "Escuta planejada que virou leitura (LE-6): o áudio do anúncio não tocou e o jogador leu a transcrição, sem outro apoio. A evidência é de leitura e independente; `meta.planned` guarda que o desafio era de escuta. Sem essa chave, o evento seria igual ao de uma leitura planejada. Quest e nomes são exemplos.",
+  "evidencia": {
+    "v": 1,
+    "id": "rpg-at-1796402100000-h7r4dn",
+    "attempt": "at-1796402100000-h7r4dn",
+    "t": 1796402100000,
+    "lang": "fr",
+    "band": "B1",
+    "quest": {"id": "fixture-fr-annonce", "version": 1, "node": "fr-gare", "edge": "ouvir-anuncio"},
+    "unit": "rpg:fixture-fr-annonce:anuncio",
+    "target": "entender de que plataforma sai o trem de volta",
+    "modality": "read",
+    "modalityPlanned": "listen",
+    "result": "ok",
+    "mode": "independent",
+    "help": {"max": 1, "touchedTarget": false, "supports": [], "assistedEdge": false},
+    "mastery": true
+  },
+  "evento": {
+    "id": "rpg-at-1796402100000-h7r4dn",
+    "t": 1796402100000,
+    "lang": "fr",
+    "kind": "drill",
+    "item": "rpg:fixture-fr-annonce:anuncio",
+    "modality": "read",
+    "result": "ok",
+    "cefr": "B1",
+    "src": "rpg",
+    "meta": {"rpg": 1, "mode": "independent", "help": 1, "tt": 0, "ae": 0, "band": "B1", "quest": "fixture-fr-annonce", "qv": 1, "node": "fr-gare", "edge": "ouvir-anuncio", "attempt": "at-1796402100000-h7r4dn", "planned": "listen", "target": "entender de que plataforma sai o trem de volta"}
+  }
+}
