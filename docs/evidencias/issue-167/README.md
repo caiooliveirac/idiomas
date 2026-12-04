@@ -1,6 +1,7 @@
 # Evidências da integração · #167
 
 - [Registro da Campanha](campanha.json) e [praça com os seis moradores](x-praca.jpg). O navegador entrou pela aba Campanha no caderno alemão. O log guarda o URL e o SHA-256 do GLB, os clipes selecionados pelo controle da página e a troca no mesmo esqueleto.
+- [Prova no build servido por `server/static.mjs`](campanha-build.json). O teste de rede repetiu as quatro entradas com `IDIOMAS_WORLD_DIR`.
 - [Campanha sem parâmetro](controle-praca.jpg). O controle abriu pelo mesmo caminho e carregou o kit comum.
 - [Medições da W22](w22.json), [praça Leve](w22-x-leve.jpg) e [praça Alto](w22-x-alto.jpg). A fábrica regional da #150 roda com o elenco de teste e contato agrupado dos seis moradores.
 - [Pacote HD do piloto](pacote/hd/piloto-141/x/manifest.json). A pasta `pacote/` pode ser usada como `IDIOMAS_WORLD_DIR` para servir o GLB CC0 durante a revisão local. A árvore segue o mesmo formato da saída do gerador.

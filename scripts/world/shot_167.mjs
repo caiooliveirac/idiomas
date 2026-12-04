@@ -21,6 +21,7 @@ const cases = process.env.SHOT_LABEL ? [process.env.SHOT_LABEL] : ['controle', .
 assert(cases.every(c => c === 'controle' || labels.includes(c)), 'rótulo do teste inválido')
 const seed = 'altstadt-141'
 const viewport = { width: 1280, height: 880 }
+const canvasStyle = 'canvas[role="img"] { width: 540px !important; height: 340px !important; }'
 const clips = ['Idle', 'Walk', 'Run', 'Roll', 'Wave', 'Interact']
 const manifestPath = label => `hd/piloto-141/${label.toLowerCase()}/manifest.json`
 const sha = data => createHash('sha256').update(data).digest('hex')
@@ -114,17 +115,18 @@ async function screenshot(canvas, path) {
 }
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=CDPScreenshotNewSurface'] })
-const report = { chromium: browser.version(), cpu: cpus()[0].model, viewport, toqueEmulado: !!out, seed, casos: {} }
+const report = { chromium: browser.version(), cpu: cpus()[0].model, viewport, toqueEmulado: true, seed, casos: {} }
 try {
   if (out) await mkdir(out, { recursive: true })
   for (const label of cases) {
     const entry = entries[label]
-    const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: !!out })
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true })
     try {
       console.log('Campanha:', label)
       const page = await context.newPage()
       page.setDefaultTimeout(60000)
-      if (out) await page.addInitScript(() => {
+      // O navegador de CI usa SwiftShader. O modo Leve evita a composição de desktop em software.
+      await page.addInitScript(() => {
         Object.defineProperty(navigator, 'hardwareConcurrency', { value: 4 })
       })
       const responses = new Map(), errors = []
@@ -141,7 +143,7 @@ try {
         await route.fulfill({ response })
       })
       await page.goto(`${origin}/${label === 'controle' ? '' : `?piloto=${label}&semente=${seed}`}`, { waitUntil: 'domcontentloaded' })
-      if (out) await page.addStyleTag({ content: 'canvas[role="img"] { width: 540px !important; height: 340px !important; }' })
+      await page.addStyleTag({ content: canvasStyle })
       const campaign = page.getByRole('navigation', { name: 'Seções' }).getByRole('button', { name: 'Campanha', exact: true })
       await campaign.click()
       await page.getByRole('heading', { name: 'Altstadt am Markt', exact: true }).waitFor()
@@ -189,7 +191,7 @@ try {
           console.log(label, 'verificando a mesma semente após recarregar')
           await canvas.evaluate(c => { c.style.display = 'none' })
           await page.reload({ waitUntil: 'domcontentloaded' })
-          await page.addStyleTag({ content: 'canvas[role="img"] { width: 540px !important; height: 340px !important; }' })
+          await page.addStyleTag({ content: canvasStyle })
           await campaign.click()
           await page.getByLabel('Animação dos moradores').waitFor()
           await canvas.scrollIntoViewIfNeeded()
