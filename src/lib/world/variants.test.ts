@@ -127,6 +127,10 @@ describe('figurantes da cidade', () => {
     for (const e of only) expect(routeDist(e.route, yilmaz.x, yilmaz.z)).toBeGreaterThanOrEqual(SAME_FACE_M)
   })
 
+  it('os 7 figurantes da Altstadt usam as 4 bases', () => {
+    expect(new Set(extrasFor(DE_WORLD).map(e => e.variant.base))).toEqual(new Set(BASES))
+  })
+
   it('vai e volta: o rumo aponta para onde anda', () => {
     const e = extrasFor(DE_WORLD)[0], p0 = along(e, 10), p1 = along(e, 10.1)
     const d = Math.hypot(p1.x - p0.x, p1.z - p0.z)

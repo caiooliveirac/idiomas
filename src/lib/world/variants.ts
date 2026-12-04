@@ -206,10 +206,13 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES): Ex
     return true
   }
   const named = w.missionNpcs
+  // as bases se revezam numa ordem sorteada pela cidade: com 7 figurantes, as 4 aparecem
+  const order = [...bases], rs = rng(hashSeed(`${w.code}:bases`))
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rs() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
   const out: Extra[] = []
   for (let i = 0; i < n; i++) {
     const id = `figurante-${i + 1}`
-    let variant = variantFor(w.code, id, bases)
+    let variant = variantFor(w.code, id, [order[i % order.length]])
     const r = rng(hashSeed(`${w.code}:${id}:rota`))
     const point = () => ({ x: Math.round((r() - 0.5) * (w.W - 6) * 10) / 10, z: Math.round((r() - 0.5) * (w.D - 6) * 10) / 10 })
     const ok = (route: { x: number; z: number }[], base: BaseId) =>
@@ -218,15 +221,16 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES): Ex
       // dois figurantes não dividem o mesmo corredor
       && out.every(e => Math.min(...route.map(p => routeDist(e.route, p.x, p.z))) > 1.2)
     let route: { x: number; z: number }[] | null = null
+    let spare: { route: { x: number; z: number }[]; base: BaseId } | null = null
     for (let k = 0; k < 400 && !route; k++) {
       const a = point(), b = point(), d = Math.hypot(b.x - a.x, b.z - a.z)
       if (d < 9 || d > 30 || !clear(a, b)) continue
       const cand = [a, b]
-      if (ok(cand, variant.base)) { route = cand; break }
-      // o percurso serve, mas passa perto de quem tem o mesmo rosto: troca a base, não o caminho
-      const other = bases.filter(x => x !== variant.base).find(x => ok(cand, x))
-      if (other) { variant = variantFor(w.code, id, [other]); route = cand }
+      if (ok(cand, variant.base)) route = cand
+      else if (!spare) { const other = bases.find(x => x !== variant.base && ok(cand, x)); if (other) spare = { route: cand, base: other } }
     }
+    // nenhum percurso longe de quem tem o mesmo rosto: troca a base, não a regra
+    if (!route && spare) { variant = variantFor(w.code, id, [spare.base]); route = spare.route }
     if (!route) continue
     out.push({ id, variant, route, speed: 1.05 + r() * 0.3, phase: r() })
   }
