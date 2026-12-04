@@ -124,6 +124,9 @@ for floor in (1, 2):
         beam((x - .78, y + .17), (x, y + .94), z, .125)
         beam((x, y + .94), (x + .78, y + .17), z, .125)
 
+for x in (-.75, .75):
+    box(x, 3.64, 3.53, .20, .30, .40, OAK)
+
 # Fachadas laterais e traseira compartilham os mesmos módulos e paleta.
 def rotate_parts(start, side):
     for i in range(start, len(vertices)):
@@ -152,7 +155,7 @@ for floor in range(3):
     width, depth = [(3.74, 3.22), (3.83, 3.35), (4, 3.5)][floor]
     y = 3.1 * floor
     box(0, y + 1.55, -depth + .07, width * 2, 3.1, .14, CREAM)
-    box(0, y + .10, -depth, width * 2, .23, .23, OAK)
+    box(0, y + .115, -depth, width * 2, .23, .23, OAK)
     for x in (-width + .12, -1.35, 1.35, width - .12):
         box(x, y + 1.55, -depth, .2, 3.1, .2, OAK)
 
@@ -178,7 +181,7 @@ def roof_point(side, x, z, lift=0):
 
 
 for side in (-1, 1):
-    for z in (-3.82, 3.82):
+    for z in (-3.80, 3.80):
         beam((0, EAVE + RISE + .045), (side * 4.29, EAVE - .235), z, .25, .19, END)
     box(side * 4.23, EAVE - .185, 0, .21, .23, 7.68, OAK)
     for z in (-3.27, -2.18, -1.09, 0, 1.09, 2.18, 3.27):
@@ -198,7 +201,7 @@ for side in (-1, 1):
                  roof_point(side, outer, 3.90), roof_point(side, inner, 3.90)][::1 if side < 0 else -1],
                 '743927')
 for i in range(13):
-    box(0, EAVE + RISE + .09, (i - 6) * .60, .32, .135, .606, '924630')
+    box(0, EAVE + RISE + .09, (i - 6) * .60, .32, .135, .599, '924630')
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mesh = bpy.data.meshes.new('Enxaimel')
