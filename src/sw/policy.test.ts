@@ -34,6 +34,7 @@ describe('política do service worker', () => {
     expect(strategy(request('/api/sync', { method: 'POST' }), origin)).toBeUndefined()
     expect(strategy(request('/world/a.glb', { method: 'PUT' }), origin)).toBeUndefined()
     expect(strategy(request('/lang/de.json', { headers: { Authorization: 'Bearer teste' } }), origin)).toBeUndefined()
+    expect(strategy(request('/lang/de.json', { referrer: origin + '/?sw=0' }), origin)).toBeUndefined()
   })
 
   it('remove só os shells antigos e reduz tetos conforme a cota', () => {

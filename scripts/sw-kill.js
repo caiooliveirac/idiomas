@@ -7,7 +7,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
     try {
       const req = indexedDB.deleteDatabase('idiomas-sw')
       const timer = setTimeout(resolve, 1000)
-      req.onsuccess = req.onerror = req.onblocked = () => { clearTimeout(timer); resolve() }
+      req.onsuccess = req.onerror = () => { clearTimeout(timer); resolve() }
     } catch { resolve() }
   })
   await self.registration.unregister()

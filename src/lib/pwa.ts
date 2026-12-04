@@ -127,7 +127,7 @@ function deleteSwIndex() {
       if (typeof indexedDB === 'undefined') { resolve(); return }
       const req = indexedDB.deleteDatabase('idiomas-sw')
       const timer = setTimeout(resolve, 1000)
-      req.onsuccess = req.onerror = req.onblocked = () => { clearTimeout(timer); resolve() }
+      req.onsuccess = req.onerror = () => { clearTimeout(timer); resolve() }
     } catch { resolve() }
   })
 }
