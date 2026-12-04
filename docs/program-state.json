@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
@@ -358,6 +358,17 @@
       "branch": "claude/project-thread-cx045e",
       "prs": [],
       "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
+    },
+    {
+      "id": "W22",
+      "title": "Mundo conectado por regiões",
+      "wave": 3,
+      "depends": ["W21"],
+      "state": "arquitetura decidida (D-88, #130)",
+      "spec": "docs/specs/W22-mundo-conectado.md",
+      "branch": "mission/122",
+      "prs": [],
+      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas"
     }
   ]
 }

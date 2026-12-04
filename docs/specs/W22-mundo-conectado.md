@@ -1,0 +1,157 @@
+# W22 · Mundo conectado por regiões
+
+[D-88](../../DECISIONS.md#d-88--mundo-conectado-por-regiões-pequenas-na-campanha) · [Plano t3](../missoes/issue-122/t3.md) · [Pesquisa técnica](../pesquisa/issue-122-tecnica.md) · [Pesquisa de mundo e arte](../pesquisa/issue-122-mundo-e-arte.md)
+
+A primeira fatia conecta a Altstadt e o Quartier Saint-Claire a pé, com mapa-múndi e acesso pela opção «Mundo (beta)» da Campanha. W21 continua disponível. Há um jogador local. A praça de 56 × 46 m do W21 serve de referência de escala. Na primeira fatia cada zona fica dentro de 80 × 80 m, incluindo seu corredor. «RPG online isométrico» descreve câmera, navegação e conexão das cidades.
+
+## Planta declarativa
+
+Contrato TypeScript para t4 materializar em `src/lib/world/region.ts`. Os dados são serializáveis, em metros como W21 (origem no centro, norte em −z). IDs de variantes visuais são referências ao catálogo, nunca URLs soltas. Uma planta pode incluir terreno plano ou malha de alturas de superfície única.
+
+```ts
+import type { Lang } from '../languages'
+import type { Npc, Station } from '../game/city'
+
+type Point = { x: number; z: number }
+type Box = { center: Point; width: number; depth: number; yaw: number }
+type Asset = { light: string; hd?: string }
+type Obstacle = { shape: 'box'; bounds: Box }
+  | { shape: 'circle'; center: Point; radius: number }
+
+export interface RegionDef {
+  id: string
+  lang: Lang['code']
+  culture: string                // descrição cultural em português
+  name: string                   // topônimo no idioma-alvo
+  size: { width: number; depth: number }
+  palette: { sky: string; fog: string; sun: string; vegetation: string }
+  terrain: {
+    heights?: { columns: number; rows: number; meters: readonly number[] }
+    ground: Asset
+    splat?: Asset
+    paths: readonly { points: readonly Point[]; width: number; surface: Asset }[]
+    obstacles: readonly Obstacle[]
+  }
+  spawns: Readonly<Record<string, Point>> // 'home' obrigatório
+  lots: readonly {
+    id: string; bounds: Box; floors: number; appearance: Asset
+    station?: Station['id']; sign?: string
+  }[]
+  props: readonly {
+    id: string; at: Point; yaw?: number; scale?: number
+    appearance: Asset; obstacle?: Obstacle; sign?: string
+  }[]
+  residents: readonly {
+    id: string; at: Point; name: string; greeting: string; appearance: Asset
+    role?: Npc['role']; missionId?: string
+  }[]
+  exits: readonly {
+    id: string; kind: 'road' | 'portal'; at: Point; radius: number
+    preloadRadius: number; toRegion: string; toSpawn: string; labelPt: string
+  }[]
+  assets: { light: readonly string[]; hd: readonly string[] }
+  budget: { siteLightBytes: number; siteHighBytes: number; artifactAddedBytes: number }
+}
+
+export interface AtlasNode {
+  id: RegionDef['id']
+  lang: Lang['code']
+  name: string
+  map: { u: number; v: number } // coordenadas normalizadas, origem no canto superior esquerdo
+  status: 'available' | 'planned'
+}
+```
+
+`light` aponta para modelo de kit compartilhado ou receita procedural com geometria e material da mesma linha visual. `hd` é melhoria opcional. Cada lista declara o fechamento de dependências da variante, incluindo ambiente e animações. Manifest ausente não muda colisão, spawns e alvos. A geometria de bloqueio é declarada na planta e fica independente de LOD, variante ou êxito do download.
+
+t4 valida catálogo e grafo antes de registrar regiões. Validar IDs únicos, código exato em `LANGS` (`byCode` aceita desconhecido com fallback), referências de ativos, estações emitidas por `stations()`, missões existentes para o idioma, limites e conectividade do chão. Pontos de interação e `home` devem ser alcançáveis, fora de colisão. Toda saída disponível precisa de rota de volta e chegada navegável fora de qualquer gatilho, com folga para o raio do avatar. Nós planejados não podem ser destinos de saída. Os orçamentos declarados podem ser menores que os globais.
+
+**Migração.** Manter `worldFor`, `DE_WORLD`, `ES_WORLD`, `placeNpcs` e `worlds.test.ts` como referência do fallback e sem mudança de contrato. t4 fornece adaptador puro para copiar dimensões, spawns, lotes, placas, props e estações de W21, com pontos de porta derivados de `doorOf` e colisores equivalentes à superfície leve. t5 fornece a sobreposição declarativa de `de-altstadt` (terreno, aparência, corredor e moradores). A Plaza Mayor (#116) ganha `es-plaza-mayor` pelo mesmo adaptador em fatia posterior, preservando as estações, arcadas e sinalização. O método `World.say` continua no W21. W22 usa cumprimentos escritos na planta e resolve desafios e missões pelo contrato atual, sem executar código dependente de idioma dentro do motor. Verificar paridade de estações, placas e acessos nos dados adaptados, além dos testes atuais. Uma nova região de um idioma em `LANGS` entra com planta, catálogo/manifest, nó e arestas declarativas, sem ramo por idioma no motor ou na UI. A fatia de dados aproveita a planta pura do W21 e o reuso de estações descrito em t2 §5.2.
+
+## Mapa-múndi e fronteiras
+
+Um grafo usa `exits` para ligações caminháveis. O atlas referencia os mesmos IDs e agrega ligações de longa distância em uma lista declarativa de pares de nós (arestas bidirecionais), com validação das referências no catálogo. Mapa esquemático de autoria do projeto, com SVG e lista de destinos operável por teclado. O botão «Mapa-múndi» fica acima da cena beta. Selecionar um nó mostra nome local e descrição em português. «Ver saída» marca a estrada na região atual; «Viajar» para um nó disponível usa a mesma transição do portal e chega em `home`. Nós planejados aparecem sem ação de viagem.
+
+| Nó | Idioma | Posição (u, v) | Ligações do plano |
+|---|---|---|---|
+| `de-altstadt` · Altstadt am Markt | de | (0,49; 0,33) | Estrada ↔ França na primeira fatia |
+| `fr-saint-claire` · Quartier Saint-Claire | fr | (0,44; 0,42) | Estrada ↔ Alemanha, estrada ↔ Espanha planejada |
+| `es-plaza-mayor` · Plaza Mayor | es | (0,40; 0,51) | Estrada ↔ França, atlas ↔ Japão planejados |
+| `ja-machiya` · bairro histórico japonês | ja | (0,89; 0,45) | Atlas ↔ Espanha e ↔ China antiga planejados |
+| `zh-siheyuan` · bairro da China antiga | zh | (0,79; 0,48) | Atlas ↔ Japão planejado |
+
+A estrada da primeira fatia cruza a borda da Altstadt e reaparece na Route des Champs, com arco/ponte de referência comum e ponto de chegada fora do raio do portal. O atlas habilita apenas Alemanha e França. O desenho segue as zonas e o atlas de t2 §2, com distâncias de percurso ajustadas à Campanha.
+
+**Idioma de estudo e idioma da região são estados separados.** Com `activeLang === region.lang`, a Campanha injeta estações, desafios e missões do caderno atual. Uma fronteira de outro idioma abre **visita**, com UI em português, placas e cumprimentos estáticos no idioma local e indicação «Visitando · idioma de estudo: …». O anfitrião só passa ao motor dados públicos da planta: sem pendências, ações de estação, missões, dados do caderno visitado ou chamadas de voz que dependam do caderno. A proteção vale também no despacho de ações, inclusive clique que termina depois da troca. Visitar nunca chama `setLang`, lê ou grava o namespace estrangeiro, registra eventos ou paga XP.
+
+«Voltar ao meu caderno» retorna ao último ponto seguro da região do idioma ativo nesta montagem, ou a `home`; se esse idioma ainda não tem região, retorna à cidade W21. Cruzar a estrada de volta também retoma as ações do caderno quando os idiomas coincidem. A troca de idioma é ação explícita pelo seletor existente do app, que cancela a viagem, desmonta a cena e lê a preferência do novo idioma. O mundo não guarda posição de visita. A escolha diverge da sugestão de troca de caderno pelo atlas (t2 §2.2), para preservar a sessão de estudo e separar visita de aprendizagem conforme D-03/D-84.
+
+## Streaming e limites
+
+Cena three.js/WebGL criada por importação tardia na Campanha; um renderizador reutilizado por sessão beta. Depois de a região atual carregar, ao entrar a até 12–15 m de uma saída, pré-carregar **uma** vizinha (a saída mais próxima; o destino confirmado no atlas tem prioridade). Prefetch são manifesto e bytes em CPU/cache, sem cena, decode de textura ou upload na GPU. Cancelar ao mudar de vizinha, de idioma ou desmontar. A transição cancela input, limpa diálogo e destino do clique, cobre a cena com fade para opaco de aproximadamente 150 ms, libera a origem e monta o destino atrás da tela opaca; revelar com outro fade de 150 ms quando pronto. Exibir texto de carregamento em português se a espera passar do fade. Sem render simultâneo das duas cenas. O curso das estradas dá continuidade espacial, como em t2 §2.1; o fade opaco limita o pico de GPU que um crossfade de dois render targets criaria.
+
+Só uma transição em curso; usar `AbortController` e identificador de geração para descartar resultados atrasados inclusive em decoders sem cancelamento. Guardar origem e posição segura como dados até confirmação. Se o pacote opcional falhar, tentar destino leve; se a montagem leve falhar, reconstruir origem leve e oferecer nova tentativa; falha da origem, WebGL/contexto perdido ou import inviável aciona fallback da Campanha. Sem reentrada pelo mesmo portal até sair do raio. Durante teardown, remover a cena, parar animações, liberar geometria, materiais, texturas, skeletons, PMREM e targets exclusivos com `dispose()`, fechar bitmaps e revogar URLs transitórias. Recursos compartilhados têm dono explícito e contagem de referências; no unmount liberar também renderer, composer, loaders/workers, RAF e listeners.
+
+| Limite | Site Leve | Site Alto | Artifact Leve |
+|---|---:|---:|---:|
+| Bytes de ativos por região visitada (1 MB = 1.000.000 bytes) | 3 MB | 5 MB totais | 3 MB referenciados do kit existente; 0 MB de novos binários por região na primeira fatia |
+| Triângulos submetidos em um quadro | 60.000 | 150.000 | 60.000 |
+| Draw calls por quadro | 80 | 140 | 80 |
+| Texturas residentes (estimativa com mipmaps, sem framebuffer) | 24 MB | 48 MB | 24 MB |
+| FPS em percurso de referência | ≥30 em Android médio físico | alvo ≥45 em desktop | ≥30 no mesmo Android, se suportado pelo host |
+
+Contar manifesto externo, terreno, ambiente, texturas, modelos, animações, dependências compartilhadas e decoders usados no primeiro acesso com cache frio. Somar bytes de arquivos usados sem duplicar URLs; no Artifact registrar separadamente bytes do kit referenciados e o tamanho real do HTML (≤16.000.000 bytes, incluindo código e expansão base64). Os limites por quadro incluem passes de sombra e pós, atores e UI 3D. Orçamentos são tetos de projeto, a confirmar medindo; t2 §4/§6 estima 3–5 MB e 60 mil triângulos, enquanto t1 §2 mede custo por passe e a vantagem de reduzir DPR. A candidata de sombra no celular ainda registrou 296 draws e 87.265 triângulos: o resultado de +8% de tempo não aprova o orçamento. t5 precisa reduzir materiais, casters e geometria por LOD/instâncias e, se ainda exceder o teto, deixar a sombra direcional desligada no Leve. Se a média móvel cair abaixo de 30 fps por 3 s, Alto desce para Leve; no Leve retirar sombra direcional e manter contato, reduzir distância de detalhes e repetir a medição. Persistindo desempenho insuficiente, oferecer a vista 2.5D. DPR máximo 1 no Leve e 1,5 no Alto.
+
+## Câmera, movimento e colisão
+
+Perspectiva 3/4 em diagonal (yaw inicial 45°, pitch 0,72 rad, FOV 34° desktop / 38° retrato, distância inicial 18 m). Manter inclinação fixa e órbita horizontal com Q/E ou arraste; roda/pinça regula de 12 a 24 m. Bordas baixas próximas e vegetação/fachadas nas bordas distantes enquadram a cena. Atenuar oclusores entre câmera e avatar e aplicar visibilidade aos rótulos distantes. Testar leitura de placas e telhados em 390 px. A câmera e as bordas respondem ao corte documentado em t2 §1 e §2.3.
+
+Clique/toque distingue arraste (limiar 8 px, até 300 ms); raycast no chão encontra destino e exibe marcador. A* em grade de 0,5 m, com obstáculos dilatados pelo raio do avatar (0,35 m), sem corte diagonal de canto, com suavização por linha de visão usando a mesma ocupação. Ajustar clique fora da área apenas para célula alcançável próxima ou informar «Sem caminho». Para NPC/porta, navegar até ponto livre no alcance e confirmar a interação na chegada. Usar altura interpolada, caixas/círculos e resolução em passos curtos para todo movimento. Teclado (WASD/setas) e joystick assumem imediatamente e cancelam caminho/ação pendente; arraste e pinça só movem a câmera. W21 mantém seus controles e só a vista montada recebe input. A* mediu ~10 KB de RAM e 0,4 ms/consulta na Altstadt (t1 §3.6); navmesh pré-gerada/Recast, BVH e física ficam para quando a superfície simples deixar de cobrir uma região.
+
+## Salto visual e ativos
+
+Estilizado pictórico PBR com *trim sheets* por família cultural. Quaternius CC0 como base: Medieval Village, Stylized Nature, Downtown City e Fantasy Props MegaKits, Universal Base Characters e Universal Animation Library 1/2. Fachadas próprias Blender CC0 seguem a modularização do Stadtarchiv (#105); enxaimel alemão, calcário/ardósia francesa e arcadas ibéricas variam forma e paleta. Texturas/HDRI CC0 de ambientCG e Poly Haven com contraste e ruído fotográfico suavizados offline. A auditoria t2 §1/§4 encontrou choque entre avatares, props facetados e fotoescaneados e 6,52 milhões de triângulos na cena espanhola HD; o beta usa catálogo estilizado próprio. O material fotoescaneado, Kenney facetado e MakeHuman da D-85 continuam disponíveis pela vista W21. Só CC0 ou CC BY com crédito, inclusive em derivados. Nenhum mapa, arte, nome ficcional ou música de jogo existente. [Auditoria](../evidencias/issue-122/auditoria/)
+
+As cinco frentes abaixo selecionam o ranking t1 §4 e incorporam o diagnóstico t2. Alto preserva as cinco e aumenta detalhe dentro dos tetos.
+
+| Frente | Leve | Alto | Achado aplicado |
+|---|---|---|---|
+| 1. Volume e contato | Prédios modulares, AO assada no canal R e sombra de contato sob personagens e props principais | Mais detalhe geométrico e de textura; UV para lightmaps em arcadas quando houver necessidade | O Stadtarchiv mostra profundidade com GLB de ~71 KB; a auditoria encontrou caixas planas e personagens flutuando |
+| 2. Sombra direcional | PCF 1024, frustum de ~36 m, alinhado a texels e emissores seletivos | PCF 2048 no mesmo recorte | A candidata custou +8% em software com DPR 1. O r187 instalado converte o antigo `PCFSoftShadowMap` em `PCFShadowMap`; usar a constante efetiva |
+| 3. Terreno e borda | Altura moderada, mistura de até três superfícies, quebra de repetição e borda com LOD | Quarta superfície e mapas de normal/rugosidade onde couberem | Chão repetido e horizonte vazio dominam a auditoria; t1 estima 20–30 KB para heightmap/splat por região |
+| 4. Cor e leitura | AgX, céu/PMREM compartilhado, sol oblíquo e névoa por paleta; sem pós | AgX + SMAA, sem MSAA 4× ou GTAO integral | AgX sem custo adicional observado; a candidata com SMAA foi 3,74× mais rápida que o Alto atual em software |
+| 5. Água e volume de cena | Água com duas normais animadas, Fresnel e espuma de borda; materiais compartilhados e instâncias/merge por célula de ~20 m | Mesma água, geometria em LOD e silhueta distante feita com proxy local | Reflexos de cena de Water/Water2 multiplicam passes, e merge global piorou o recorte no celular |
+
+Oclusão em tela, bloom/LUT e lightmaps generalizados ficam para comparação posterior. As silhuetas remotas sugeridas no ranking Alto são proxies da própria região, contabilizados no orçamento; a vizinha continua em bytes. CSM/VSM, Draco, WebGPU/TSL e react-three-fiber ficam fora da fatia pelo custo descrito em t1 §5 e W21.
+
+### Pipeline e distribuição
+
+t5 entrega `scripts/world/build_region.mjs` com entrada de catálogo revisada (URL original, revisão/hash da fonte, licença e seleção de modelos), pasta de trabalho temporária e saída `IDIOMAS_WORLD_DIR/regions/<id>/`. Baixar fontes fixadas, converter em Blender quando necessário, gerar UV/trim sheets e LOD, compactar glTF com gltfpack/meshopt. Gerar texturas KTX2 (ETC1S para cor e máscaras quando adequado, UASTC para normais), com variante raster leve no kit/procedural quando o decoder ou formato não estiver disponível. t1 §3.3 mediu KTX2 praticamente neutro em download e ~7,8× menor em VRAM estimada, com risco de incorporar ~810 KB de transcoder no HTML único.
+
+O `manifest.json` versionado por esquema lista `regionId`, revisão do pacote e por entrada `id`, caminho relativo imutável por hash, variante/LOD, dependências, título, autor, URL de origem, licença e URL da licença, modificações, bytes e sha256 do resultado. Validar arquivos, licenças, hashes, referências e tetos antes de publicar o manifesto por último; conservar os arquivos da revisão anterior enquanto puderem ser referenciados pelo cache. Servir sob `/world/regions/<id>/`, com precedência já existente do `IDIOMAS_WORLD_DIR`. t5 amplia extensões/MIME para KTX2 e, se o loader usar arquivos externos, WASM, JS e BIN somente nos caminhos necessários, preservando a validação de caminhos e cache coerente entre manifesto e bytes. Link «Créditos dos ativos» na cena, com créditos do manifesto e do kit em `public/world/CREDITS.md`.
+
+No site, as variantes regionais Leve/Alto ficam fora do git e são pedidas só na Campanha beta. No Artifact, sem rede e sem loader KTX2, a mesma planta usa apenas receitas locais e referências ao kit leve já embutido por `scripts/artifact.mjs`; selecionar apenas peças compatíveis com a linha estilizada e completar as demais proceduralmente. Pacotes HD W21 e W22 ficam no site. Separar bootstrap do decoder do runtime offline e verificar o tamanho do HTML de saída, pois `import()` sozinho não impede inlining no singlefile (t1 §3.3). Site sem pacote carrega a mesma variante local por kit/receitas, sem alterar rotas, fala ou estações; falha de um ativo leve pode usar geometria procedural equivalente.
+
+## Opção na Campanha e limites do estudo
+
+t6 integra um seletor no lugar do controle de vista da cidade acima do canvas em `CampaignRpg.tsx`, com «Mundo (beta)», «3D» e «2.5D». Guardar a seleção em `localStorage` na chave `l-<lang>/game/world-view` com `beta | 3d | 2d`, sem sincronização ou escrita no db. Na ausência de chave, respeitar `idiomas.campanha.vista` legado para 3D/2.5D; beta sempre opt-in. Storage indisponível mantém a escolha em memória. Falhas temporárias não alteram a preferência; permitir nova tentativa explícita. Resolver beta → 3D atual → 2.5D e respeitar seleção direta de 2.5D. Estações e acesso às missões de estudo existentes seguem disponíveis no caderno ativo mesmo em visita ou erro de render, por ações da Campanha fora do canvas. Só os destinos de estudo já existentes podem registrar a própria evidência. Sem schema, XP ou integração nova com FSRS/eventos. t2 §6 sustenta o isolamento de fallback; a chave por idioma replica a granularidade do avatar W21.
+
+## Divisão e checklist (D-07)
+
+| Parte | Arquivos sob sua responsabilidade | Interface |
+|---|---|---|
+| t4 · motor | `src/lib/world/{region,regionLegacy,navigation}.ts`, validação e testes correspondentes, `src/views/worldConnected/{engine,streaming,input}.ts` | Montagem/desmontagem, seleção de destino, controle e eventos transitórios de proximidade/viagem; recebe catálogo e fábrica visual injetados |
+| t5 · visual e Alemanha | `src/lib/world/regions/de-altstadt.ts`, `src/views/worldConnected/visual/`, `scripts/world/build_region.mjs`, `server/static.mjs`, `public/world/CREDITS.md` | Fábrica visual W22, catálogo e assets, paleta alemã, saída para `fr-saint-claire`; valida budgets e mantém script do Artifact como única via de embed do kit |
+| t6 · França, atlas e UI | `src/lib/world/regions/fr-saint-claire.ts`, `src/lib/world/{regionCatalog,atlas}.ts`, `src/views/worldConnected/{ConnectedWorld,WorldAtlas}.tsx`, `src/views/{CampaignRpg,World3D}.tsx` | Compõe motor e visual, registra as plantas, contrato de retorno e isolamento, preferências e fallback. Controle de vista de W21 aceita modo externo para evitar seletor duplo |
+| t7 · revisão | `docs/evidencias/issue-122/`, checklist desta spec | Evidências de estudo, licença, peso e desempenho |
+
+Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/schedule/**`, `src/lib/events.ts`, `src/contracts/**` ou `src/lib/agentInbox.ts` (D-43). W21 preserva seu motor, seus dados e seus testes.
+
+- [x] Confrontar dossiês e fixar escopo, contratos, limites e responsabilidades ([t3](../missoes/issue-122/t3.md)).
+- [ ] t4 testa validação de dados, ida/volta, colisão, corrida entre carregamentos e falha no destino; t5/t6 verificam paridade de estações e falas, rotas e controles em desktop e celular.
+- [ ] t5/t6 registram dois ciclos de implementação, crítica e refinamento nesta spec, com capturas equivalentes. Consolidar referências obrigatórias e 3–5 extras com uso em FINDINGS, a partir do dossiê.
+- [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
+- [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
+- [ ] t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
+
+**Próxima ação.** t4 materializa os contratos puros e testa navegação e ciclo de vida com duas plantas mínimas antes de ligar arte ou UI.
