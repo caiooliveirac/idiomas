@@ -21,6 +21,7 @@ import Bridges from './views/Bridges'
 import Scenes from './views/Scenes'
 import Lab from './views/Lab'
 import { SheetHost } from './views/WordSheet'
+import { BUILD, versionLabel } from './lib/buildInfo'
 
 const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['estudio', 'Estúdio'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['jogos', 'Jogos'], ['cenas', 'Cenas'], ['produzir', 'Falar e escrever'], ['missoes', 'Missões'], ['pontes', 'Pontes'], ['campanha', 'Campanha'], ['progresso', 'Progresso'], ['lab', 'Laboratório'], ['idiomas', 'Idiomas']]
 const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, estudio: Studio, treinar: Train, cards: Cards, jogos: Drills, cenas: Scenes, produzir: Produce, missoes: () => <Missions />, pontes: Bridges, campanha: Campaign, progresso: Progress, lab: Lab, idiomas: Atlas }
@@ -106,6 +107,12 @@ export default function App() {
           </AnimatePresence>
         )}
         <SheetHost />
+        <footer className="gut mt-10" style={{ paddingBottom: 'env(safe-area-inset-bottom,0px)' }}>
+          <div className="wrap border-t border-line pt-3 text-center text-[11px] text-muted num"
+            title={`commit ${BUILD.commit} · build ${BUILD.time || 'sem data'} (UTC)`} aria-label={`Versão no ar: ${versionLabel(BUILD)}`}>
+            {versionLabel(BUILD)}
+          </div>
+        </footer>
       </main>
       <div className="fixed left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2" style={{ bottom: 'calc(20px + env(safe-area-inset-bottom,0px))' }}>
         <AnimatePresence>{app.toasts.map(t => (
