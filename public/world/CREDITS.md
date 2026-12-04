@@ -37,3 +37,4 @@ Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licen
 - "Obelisk Fountain [Nivelles, Belgium]" por Lost_Gecko, https://sketchfab.com/3d-models/865c11f09ecf4607829227a16304409b (CC BY 4.0)
 
 - "Utrecht Stadhuis/City Hall" por Dybo, https://sketchfab.com/3d-models/4853a41f3ef4437d812bd80571fc4d67 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, processado com o pipeline metal-rough e gltfpack, redimensionado e sinalizado como Klinikum na Altstadt.
+- "Victorian Factory" por paolo.mercoglia, https://sketchfab.com/3d-models/961eb80bb017465a8a900fb0bd0e8404 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, sem a chaminé, processado com o pipeline metal-rough e gltfpack, redimensionado e sinalizado como Turnhalle na Altstadt.

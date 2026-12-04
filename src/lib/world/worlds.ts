@@ -167,7 +167,7 @@ export const DE_WORLD: World = {
     // Südseite
     { id: 'klinikum', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', hd: { id: 'klinikum', scale: 0.89 }, sign: { text: 'Klinikum · Notaufnahme', bg: '#c8102e', fg: '#ffffff' } },
     { id: 'gruender', style: 'glass', x: -2, z: 15.5, w: 8, d: 7, floors: 4, face: 2, mission: 'pitch', sign: { text: 'Gründerzentrum', sub: 'Start-ups', bg: '#111827', fg: '#a7f3d0' } },
-    { id: 'ginasio', style: 'brick', x: 9.5, z: 15.5, w: 10, d: 7, floors: 2, face: 2, station: 'ginasio', sign: { text: 'Turnhalle', sub: 'Training', bg: '#7c2d12', fg: '#ffedd5' } },
+    { id: 'ginasio', style: 'brick', x: 9.5, z: 15.5, w: 10, d: 7, floors: 2, face: 2, station: 'ginasio', hd: { id: 'turnhalle' }, sign: { text: 'Turnhalle', sub: 'Training', bg: '#7c2d12', fg: '#ffedd5' } },
   ],
   props: [
     { kind: 'fountain', x: 0, z: 0, scale: 4.2 },

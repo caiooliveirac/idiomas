@@ -82,5 +82,19 @@
   "uid": "4853a41f3ef4437d812bd80571fc4d67",
   "title": "Utrecht Stadhuis/City Hall",
   "author": "Dybo"
+ },
+ {
+  "id": "turnhalle",
+  "uid": "961eb80bb017465a8a900fb0bd0e8404",
+  "title": "Victorian Factory",
+  "author": "paolo.mercoglia",
+  "drop": [
+   "ciminiera",
+   "rocker:",
+   "Boiler",
+   "ruotaInterna",
+   "RuotaEsterna",
+   "lambert1"
+  ]
  }
 ]
