@@ -11,7 +11,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
-import { building, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
+import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
 import { cobble, grass } from './textures'
 
 export interface EngineOpts {
@@ -143,7 +143,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   const col = colliders(w)
   // para a câmera não entrar em prédio nem ficar dentro de copa de árvore
-  const tall = w.buildings.map((b, i) => ({ ...col.boxes[i], h: b.floors * (b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1) + (b.style === 'fachwerk' || b.style === 'plain' ? b.d * 0.55 : 0.4) }))
+  const tall = w.buildings.map((b, i) => ({ ...col.boxes[i], h: b.floors * floorHeight(b) + (b.style === 'fachwerk' || b.style === 'plain' ? b.d * 0.55 : 0.4) }))
   const fadeable = props.map((x, i) => ({ o: x, p: w.props[i] })).filter(x => ['tree', 'pine', 'lamp', 'litfass'].includes(x.p.kind))
 
   // jogador
@@ -285,12 +285,21 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const hd = await hdManifest(base)
     if (!hd || !alive) return
     // casa fotográfica: largura da fachada = largura do prédio, frente alinhada à frente dele; some o volume desenhado, fica a placa
-    const fitHouse = (x: THREE.Object3D, width: number, center = false) => {
-      const bb = new THREE.Box3().setFromObject(x), sz = bb.getSize(new THREE.Vector3())
-      const s = width / (sz.x || 1)
-      x.scale.setScalar(s)
-      x.position.set(-((bb.min.x + bb.max.x) / 2) * s, -bb.min.y * s, (center ? -(bb.min.z + bb.max.z) / 2 : -bb.max.z) * s)
-      const g = new THREE.Group(); g.add(x); return g
+    const fitHouse = (x: THREE.Object3D, width: number, center = false, lot?: { height: number; depth: number }) => {
+      const bb = new THREE.Box3().setFromObject(x, !!lot), sz = bb.getSize(new THREE.Vector3())
+      const scaleX = width / (sz.x || 1)
+      const scaleY = lot ? lot.height / (sz.y || 1) : scaleX
+      const scaleZ = lot ? lot.depth / (sz.z || 1) : scaleX
+      // Escala nos eixos do lote, inclusive quando o modelo vem girado.
+      const fitted = new THREE.Group()
+      fitted.add(x)
+      fitted.scale.set(scaleX, scaleY, scaleZ)
+      fitted.position.set(
+        -((bb.min.x + bb.max.x) / 2) * scaleX,
+        -bb.min.y * scaleY,
+        (center ? -(bb.min.z + bb.max.z) / 2 : -bb.max.z) * scaleZ,
+      )
+      const g = new THREE.Group(); g.add(fitted); return g
     }
     const swaps = w.props.map(async (p, i) => {
       const m = HD_FOR[p.kind]
@@ -307,7 +316,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       if ((i === archiveIndex && archive) || !b.hd || !hd.has(b.hd.id)) return
       const x = await hdObject(b.hd.id, base, undefined, true)
       if (!x || !alive) return
-      const h = fitHouse(x, b.w * (b.hd.scale || 1)); h.position.z = b.d / 2
+      x.rotation.y = b.hd.rotation ?? 0
+      const lot = b.hd.fitLot ? { height: b.floors * floorHeight(b), depth: b.d } : undefined
+      const h = fitHouse(x, b.w * (b.hd.scale || 1), false, lot); h.position.z = b.d / 2
       const g = bGroups[i]
       for (const c of g.children) if (!c.userData.keep) c.visible = false; else c.position.z += 0.25
       g.add(h)
