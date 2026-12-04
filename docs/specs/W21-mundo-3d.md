@@ -110,6 +110,13 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] [Auditoria, capturas, protocolo de benchmark e plano modular](../evidencias/issue-105/README.md)
 - [ ] Medir a mesma vista em Android físico no modo Leve (I-171) antes de repetir o modelo pela praça. A referência arquitetônica desta issue se aplica ao alemão.
 
+### Turnhalle em alta definição (issue #113)
+
+- Ciclo 1: a "Victorian Factory" (paolo.mercoglia, CC BY 4.0, Objaverse) entrou no lote `ginasio`; a captura mostrou a chaminé de fábrica e o maquinário animado pela janela, com 181 malhas. O `hd_buildings.mjs` ganhou `drop` (malhas por nome, sem animação), e a casa caiu para 803 KB e 9 mil triângulos.
+
+- [x] Galpão de tijolo com empenas e janelas em arco no lugar da caixa `brick`, placa e estação `ginasio` mantidas, fallback procedural sem o pacote ([capturas](../evidencias/issue-113/))
+- [ ] Medir no Android físico junto com o resto do pacote HD (I-171)
+
 ### Próximas fatias (abertas, com motivo)
 - [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
 - [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma
