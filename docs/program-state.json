@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
@@ -358,6 +358,20 @@
       "branch": "claude/project-thread-cx045e",
       "prs": [],
       "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
+    },
+    {
+      "id": "W22",
+      "title": "PWA do site: offline, atualização segura, iPhone e lembrete",
+      "wave": 3,
+      "depends": [
+        "W01",
+        "W19"
+      ],
+      "state": "desenho e D-88 (#127, parte t1 da missão #126); spec com checklist dividido em parte A (SW, servidor, testes), B (UI, iPhone, atalhos, lembrete) e C (revisão offline)",
+      "spec": "docs/specs/W22-pwa.md",
+      "branch": "mission/126",
+      "prs": [],
+      "next": "parte A (t2): src/sw/policy.ts com o teste da tabela de rotas, depois handlers, sw.ts, scripts/sw.mjs, pwa.ts, static.mjs e sync.ts"
     }
   ]
 }

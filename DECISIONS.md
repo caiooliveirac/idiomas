@@ -293,3 +293,53 @@ Rejeitado por ora: SQLite local, relógio de Lamport e servidor de sync. Motivo:
 **Decisão.** "Outras vozes" ganha duas fontes de um idioma só. Russo: `api.openrussian.org/read/ru/<palavra>` só entra se o redirect for `https://s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/<hex>.mp3`, sem query. A licença e o falante saem do ID3 (TXXX `LICENSE` ou `SWAC_COLL_LICENSE`, e `SWAC_SPEAK_NAME`). Sem a frase Creative Commons no arquivo, o clipe fica de fora. O mp3 não é copiado. Inglês: `api.dictionaryapi.dev` devolve as gravações UK e US, com a licença do registro e a página do Commons quando houver. Outro caminho nesse host fica de fora. Thorsten-Voice continua só no importador: a busca passou de 12 s e o conjunto é cerca de 8 GB. FLEURS, Common Voice, o DWDS e o pacote Shtooka inteiro continuam de fora.
 **Motivo.** O Caio pediu as fontes interessantes mesmo quando cobrem um idioma só, desde que sejam dos importantes. Russo e inglês estão nesse grupo. Tocar o arquivo no endereço de origem não baixa o corpus.
 **Gatilho para rever.** O OpenRussian deixar de apontar para `/audio/shtooka/`, o ID3 deixar de trazer a licença, ou o dictionaryapi.dev tirar a licença do registro.
+
+## D-88 · O site vira PWA com service worker à mão; o Artifact continua sem SW (2026-12-04, W22, issue #126)
+**Decisão.**
+- **SW e versão.** Só o site registra service worker: `/sw.js`, escopo `/`. O registro (`src/lib/pwa.ts`) não acontece quando existe `globalThis.claude` ou `window.__IDIOMAS_KIT`, fora da janela de topo, fora de contexto seguro, ou com `?sw=0`. O SW é escrito à mão em `src/sw/` (TypeScript, partes puras testadas no vitest) e compilado no build por `scripts/sw.mjs` com a API do próprio Vite, sem Workbox nem dependência nova. A versão é `VER = <commit>-<sha256 do dist/index.html, 10 caracteres>`. Ela vai para o `sw.js` e para o meta `idiomas-build` do `index.html`. O `install` só grava o shell se o meta bater com a `VER`.
+- **Caches e tetos.**
+  - `idiomas-shell-<VER>`: navegação para `/` cache-first; as versões velhas saem no `activate`.
+  - `idiomas-fontes-v1`, 30 MB: CSS do Google em stale-while-revalidate, buscado em modo CORS; woff2 cache-first.
+  - `idiomas-lang-v1`, 60 MB: `/lang/*` e `human.json`; cache-first dentro da mesma versão, rede na primeira leitura depois de atualizar.
+  - `idiomas-audio-v1`, 60 MB e até 2 MB por arquivo: mp3 de `/audio` e `/media/corpus`, só o que foi tocado.
+  - `idiomas-mundo-v1`, 150 MB e até 30 MB por arquivo: `/world/**`, só o que foi aberto.
+  - `idiomas-meta-v1`: agenda e preferência do lembrete.
+
+  O despejo é LRU por bytes, com índice no IndexedDB `idiomas-sw`. Os tetos caem na proporção da cota quando `storage.estimate().quota` for menor que 600 MB. A página pede `storage.persist()` no app instalado. Pedido com `Range` recebe `206` recortado do blob, e o servidor passa a entender `Range` em `/audio` e `/media`.
+- **Fora do cache.** O SW nunca responde (nem guarda):
+  - método diferente de `GET`;
+  - `/api/*`, `/mcp*`, `/health` e `/sw.js`;
+  - pedido com `Authorization`;
+  - outra origem que não as fontes do Google (os mp3 da voz ao vivo seguem a D-80, D-82 e D-87);
+  - navegação que não seja para `/`;
+  - resposta redirecionada, opaca, parcial ou com tipo inesperado (a tela do Cloudflare Access).
+- **Fila offline.** A fila são o `events.ts` e o `sync.ts` que já existem: eventos por id e caminhos sujos com rodada idempotente. O SW não reenvia `POST` e não usa Background Sync de pedidos. A parte que falta é só do `sync.ts`: gravar o estado na hora em `pagehide`/`hidden`, rodar em `pageshow` e reconhecer sessão vencida do Access (código `login`, escape `/?entrar`). `events.ts` e `src/contracts` não mudam.
+- **Atualização.** O SW novo espera em `waiting`. A página mostra "Nova versão. Toque para atualizar." `SKIP_WAITING` só sai do toque. Durante uma sessão (`sessionGuard`), a atualização fica para o fim da sessão. Antes de recarregar, a página grava eventos, `store`, estado do sync e rascunho. Só a aba que pediu recarrega. Nada recarrega sozinho.
+- **iPhone e atalhos.**
+  - `mobile-web-app-capable` e `apple-mobile-web-app-capable`; barra `default`;
+  - 22 telas de abertura em retrato (11 tamanhos de iPhone × claro/escuro), geradas pelo ImageMagick e commitadas;
+  - atalhos `/?aba=estudar|campanha|mundo` lidos pelo `App.tsx` e trocados por `#<aba>`.
+- **Lembrete.**
+  - Camada 1 entra agora: a página grava a agenda no `idiomas-meta-v1`. O SW notifica por `periodicsync` (Chromium instalado), ou a página notifica por timer quando está aberta. A notificação só sai na hora escolhida, uma vez por dia, só com revisão vencida, e a permissão só é pedida por toque. No iPhone, há um `.ics` diário (padrão D-52).
+  - Camada 2 fica para depois: Web Push com VAPID e agendador no servidor lendo os cards do `sync_doc`.
+
+  O lembrete não grava estado nem fala com a caixa dos agentes. A D-52 continua para o E01.
+
+Detalhe e checklist: `docs/specs/W22-pwa.md`. Desenho e descartes: `docs/missoes/issue-126/t1.md`.
+
+**Motivo.** O Caio pediu o site instalável que estuda sem rede, sem perder revisão nem sessão. O shell já é um arquivo só (2,1 MB), então o pré-cache é um único pedido e não há pedaço de JS para sumir entre versões. Um SW à mão cabe em ~300 linhas e dá o que o Workbox não dá: teto em MB. Também prende a versão ao conteúdo do shell e conhece o Cloudflare Access na frente do site. A fila já era idempotente por desenho (W01, W19). Duplicá-la no SW criaria uma segunda fonte de verdade sem acesso ao `localStorage`. A camada 2 do lembrete pede migration manual e chave no magalu, que estão fora do auto-promote (D-74).
+
+**Alternativas descartadas.**
+- `vite-plugin-pwa`/Workbox: dependência pesada e expiração só por contagem.
+- Navegação network-first: a versão nova chegaria sem o aviso e o app baixaria 650 KB a cada abertura.
+- Background Sync de `POST /api/sync`: reenvio cego, fora do `SyncEngine`, e inexistente no Safari.
+- Cache de todo `/world/` e `/audio/` no `install`: dezenas a centenas de MB.
+- `black-translucent` na barra: texto branco sobre fundo claro.
+- Web Push já nesta W: depende do magalu e do sync ligado.
+
+**Gatilho para rever.**
+- Shell passar a ter mais de um arquivo (code splitting): o pré-cache passa a ser uma lista.
+- iPhone apagar os caches mesmo instalado.
+- O Caio usar o PWA no iPhone e o `.ics` não bastar: Web Push (camada 2, I-179).
+- O teto de 150 MB do mundo não comportar o HD que ele usa.
+- Algum navegador recusar o `206` montado pelo SW.
