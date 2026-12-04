@@ -1,7 +1,7 @@
 // W23: o estúdio do rádio dentro do mundo. Primeiro só o áudio, depois as perguntas e a nota de compreensão.
 // Toca e registra pelo mesmo listenCore da aba Ouvir (evento W01, dia, histórico de escuta).
 import { useEffect, useState } from 'react'
-import { L, useApp, bump, saveEp, type Episode } from '../../../state'
+import { app, L, useApp, bump, saveEp, type Episode } from '../../../state'
 import { byCode, isBeginner } from '../../../lib/languages'
 import { LISTEN_TOPICS, listenPrompt } from '../../../lib/prompts'
 import { stopSpeaking, canSpeak, engineName } from '../../../lib/claude'
@@ -9,6 +9,7 @@ import { useAsk, useCaps } from '../../../ui'
 import { playEpisode, scoreEpisode } from '../../listenCore'
 import { speakSituation } from '../../../lib/speech/eleven'
 import { TOPIC_PT } from '../../Listen'
+import { TapText } from '../../WordSheet'
 import { Icon } from './icons'
 
 export function Radio({ code, place, onClose, onFull }: { code: string; place: string; onClose: () => void; onFull: () => void }) {
@@ -108,7 +109,7 @@ export function Radio({ code, place, onClose, onFull }: { code: string; place: s
                 {ep.lines.map((l, i) => (
                   <p key={i} className={'flex gap-2 items-start mb-2 rounded ' + (i === playing ? 'hud-line-on' : '')}>
                     {canSpeak() && <button className="hud-roll sm flex-none" onClick={() => play(i, true)} aria-label="Ouvir esta fala"><Icon n="play" size={12} /></button>}
-                    <span><b className="font-sans text-[12.5px] opacity-70">{ep.speakers?.[l.s] || l.s}: </b>{l.t}</span>
+                    <span><b className="font-sans text-[12.5px] opacity-70">{ep.speakers?.[l.s] || l.s}: </b>{code === app.global.current ? <TapText as="span" text={l.t} /> : l.t}</span>
                   </p>
                 ))}
               </div>

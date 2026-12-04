@@ -7,7 +7,7 @@ import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
 import { speak } from '../../lib/claude'
-import { logEvent, readEvents, type Modality } from '../../lib/events'
+import { logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
 import { TapText } from '../WordSheet'
 import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count, type Inventory } from '../../lib/rpg/items'
@@ -29,13 +29,14 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  // domínio por unidade, por língua, a partir do log (uma leitura ao abrir; o que se faz aqui soma em memória)
-  const [states, setStates] = useState<Record<string, Map<string, UnitState>>>({})
-
+  // domínio por unidade, por língua: o log lido ao abrir mais o que se faz nesta sessão, pela mesma regra
+  // de unitStates (dois dias diferentes sem ajuda), para o crescimento A0→B1 valer já durante o jogo
+  const [evs, setEvs] = useState<Record<string, LearningEvent[]>>({})
   useEffect(() => { loadAdventure(def).then(x => setSt({ inv: x.inv, run: x.run })) }, [def])
   useEffect(() => {
-    for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setStates(m => ({ ...m, [l]: unitStates(ev) }))).catch(() => {})
+    for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setEvs(m => ({ ...m, [l]: [...ev, ...(m[l] || [])] }))).catch(() => {})
   }, [])
+  const states = useMemo(() => Object.fromEntries(Object.entries(evs).map(([l, ev]) => [l, unitStates(ev)])), [evs])
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
 
   if (!st) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
@@ -47,22 +48,13 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     const r = step(def, PILOT_CATALOG, run, inv, edgeId)
     if (r.ok === false) { setMsg(r.motivo); return }
     if (r.evidencia) {
-      logEvent({
+      const e = logEvent({
         kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
         item: `${def.id}/${r.evidencia.edge.replace(/-ajuda$/, '')}`, hints: r.evidencia.tipo === 'assistida' ? 1 : 0,
-        meta: { rpg: def.id, tipo: r.evidencia.tipo, tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
+        // independente só na 1ª tentativa sem ajuda; errar antes de acertar conta como prática assistida
+        meta: { rpg: def.id, tipo: r.evidencia.tipo === 'independente' && (extra?.tentativas ?? 1) === 1 ? 'independente' : 'assistida', tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
       }, r.evidencia.lingua)
-      // o caderno anda já nesta sessão: acerto sem ajuda na 1ª tentativa conta como uso independente
-      const l = r.evidencia.lingua, ev = r.evidencia
-      setStates(m => {
-        const cur = new Map(m[l] || [])
-        for (const u of extra?.unidades || []) {
-          const was = cur.get(u) || 'nova'
-          const indep = ev.tipo === 'independente' && (extra?.tentativas ?? 1) === 1
-          cur.set(u, indep ? (was === 'praticada' || was === 'dominada' ? was : 'praticada') : was === 'nova' ? 'apresentada' : was)
-        }
-        return { ...m, [l]: cur }
-      })
+      if (e) setEvs(m => ({ ...m, [e.lang]: [...(m[e.lang] || []), e] }))
     }
     const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
@@ -137,11 +129,13 @@ function Challenge({ edge, states, hasHelp, helpLevel, onDone, onBack }: { edge:
   const [showText, setShowText] = useState(line.modalidade !== 'ouvir')
   const [wrong, setWrong] = useState<number[]>([])
   const [right, setRight] = useState(false)
+  const [tapped, setTapped] = useState(false)
   const who = line.npc ? PILOT_NPCS[line.npc] : null
   const play = () => speak([{ text: v.fala, voice: line.npc ? `npc:${line.npc}` : undefined, language: line.lingua }], line.lingua).catch(() => {})
   useEffect(() => { if (line.modalidade !== 'ler') play() }, [edge.id])
   // em escuta, ver o texto já é ajuda: a evidência sai como assistida
-  const assisted = helped || (line.modalidade === 'ouvir' && showText)
+  // abrir o painel de uma palavra (tradução, IA) também é ajuda
+  const assisted = helped || tapped || (line.modalidade === 'ouvir' && showText)
   // tocar na palavra abre o painel do Ler (tradução, IA, raio-X) só quando a fala é da língua atual,
   // para não gravar palavra francesa no léxico alemão
   const tappable = line.lingua === app.global.current
@@ -153,7 +147,7 @@ function Challenge({ edge, states, hasHelp, helpLevel, onDone, onBack }: { edge:
     <div className="grid gap-3">
       <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : ''} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade} · {lvl}</p>
       <div className="card p-3">
-        {showText ? (tappable ? <TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
+        {showText ? (tappable ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setTapped(true) }} onKeyDownCapture={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).classList?.contains('w')) setTapped(true) }}><TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
           : <p className="text-muted">Escute com atenção.</p>}
         {helped && <p className="text-[13.5px] text-muted mt-1">{v.glosa}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
@@ -161,7 +155,7 @@ function Challenge({ edge, states, hasHelp, helpLevel, onDone, onBack }: { edge:
           {!showText && <button className="btn sm ghost" onClick={() => setShowText(true)}>Ver o texto</button>}
           {!helped && hasHelp && <button className="btn sm ghost" onClick={() => { setHelped(true); setShowText(true) }}>Mostrar tradução</button>}
         </div>
-        {showText && tappable && <p className="text-[12px] text-muted mt-1.5">Toque numa palavra para ver a tradução e pedir a explicação.</p>}
+        {showText && tappable && <p className="text-[12px] text-muted mt-1.5">Toque numa palavra para ver a tradução e pedir a explicação (conta como ajuda).</p>}
       </div>
       <p className="text-[15px]"><b>{v.pergunta}</b></p>
       <div className="grid gap-2">
