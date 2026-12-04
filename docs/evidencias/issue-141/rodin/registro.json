@@ -1,0 +1,68 @@
+{
+  "missao": 141,
+  "parte": "t3",
+  "issue": 155,
+  "data": "2026-12-04",
+  "provedor": "Hyper3D",
+  "modelo": "Rodin Gen-2.5",
+  "chave_reserva": "hyper3d/rodin-gen-2.5/sha256:60e692184f65d09a0a721d0337f5226a099d77f20b14624dc403a37891f1e7e4",
+  "estado": "concluida_sem_glb",
+  "motivo": "Acesso autenticado indisponível para verificar saldo autorizado e histórico da conta Rodin",
+  "reserva": "nao_efetuada",
+  "historico_conta_consultado": false,
+  "saldo_autorizado_verificado": false,
+  "limite_geracoes": 1,
+  "tentativas_submissao": 0,
+  "id_tarefa": null,
+  "custo": {
+    "creditos_estimados_por_geracao": 0.5,
+    "usd_equivalente_tarifa_publica": 0.75,
+    "creditos_gastos_nesta_rodada": 0,
+    "usd_gastos_nesta_rodada": 0,
+    "consumed_reportado_pela_api": null,
+    "creditos_novos_meshy_permitidos": 0,
+    "creditos_meshy_gastos": 0
+  },
+  "entrada": {
+    "pasta": "docs/evidencias/issue-141/refs",
+    "commit_origem": "e0cbca73d22d9c185f167c6202a1c3e71c93218a",
+    "vistas_em_ordem_de_envio": [
+      {
+        "arquivo": "frente.png",
+        "rotulo": "F",
+        "bytes": 294630,
+        "sha256": "667af57fef8509dad75538e74ff2d775c80a9e0733925af6d659ed8c68205d1d"
+      },
+      {
+        "arquivo": "tras.png",
+        "rotulo": "B",
+        "bytes": 289852,
+        "sha256": "276202a409c0464b5a11b447c089f9f1815d305a678c8eef3fcd11c99ac8d2b9"
+      },
+      {
+        "arquivo": "esquerda.png",
+        "rotulo": "L",
+        "bytes": 194307,
+        "sha256": "73e5a62f67889a97ff49b1ea656a616dbd9a6c4af09c778f943b659c9f525789"
+      },
+      {
+        "arquivo": "direita.png",
+        "rotulo": "R",
+        "bytes": 187038,
+        "sha256": "e4a53e33b50536b3f6f20cfe243239106ae7b8fc7224b5f0be90ea47495aaa22"
+      }
+    ]
+  },
+  "requisicao_planejada": {
+    "endpoint": "https://api.hyper3d.com/api/v2/rodin",
+    "tier": "Gen-2.5-Medium",
+    "geometry_file_format": "glb",
+    "mesh_mode": "Raw",
+    "quality": "extra-low",
+    "material": "PBR",
+    "texture_mode": "medium",
+    "uhd_texture": false,
+    "addons": []
+  },
+  "artefato": null
+}
