@@ -1,16 +1,21 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { deCatalog, sha256, verifyFiles } from './build_region.mjs'
+import { deCatalog, frCatalog, sha256, verifyFiles } from './build_region.mjs'
 import { CC0, selectEntries, validateManifest } from '../../src/lib/world/regions/manifest.mjs'
 
 const example = JSON.parse(await readFile(new URL('../../docs/evidencias/issue-150/manifest.json', import.meta.url), 'utf8'))
+const france = JSON.parse(await readFile(new URL('../../docs/evidencias/issue-122/franca/manifest.json', import.meta.url), 'utf8'))
 
 describe('manifesto regional do W22', () => {
-  it('confere o pacote publicado pelo pipeline com as fontes fixadas e os tetos de cada modo', () => {
-    expect(validateManifest(example, deCatalog)).toEqual(example)
-    expect(example.revision).toBe(sha256(JSON.stringify(example.entries)))
-    for (const { local: _local, ...source } of deCatalog.entries)
-      expect(example.entries.find(entry => entry.id === source.id)).toMatchObject(source)
+  it.each([[deCatalog, example], [frCatalog, france]])('confere as fontes e os tetos de $regionId', (catalog, manifest) => {
+    expect(validateManifest(manifest, catalog)).toEqual(manifest)
+    expect(manifest.revision).toBe(sha256(JSON.stringify(manifest.entries)))
+    expect(manifest.entries.map(entry => entry.id)).toEqual(catalog.entries.map(entry => entry.id))
+    for (const { local: _local, recipe: _recipe, conversion: _conversion, ...source } of catalog.entries)
+      expect(manifest.entries.find(entry => entry.id === source.id)).toMatchObject(source)
+  })
+
+  it('registra o hash da receita Blender', () => {
     const recipe = new URL('./region_linden.py', import.meta.url)
     return expect(readFile(recipe).then(sha256)).resolves.toBe(example.entries.find(entry => entry.id === 'linden').sourceSha256)
   })

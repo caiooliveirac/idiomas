@@ -10,6 +10,7 @@ export type Obstacle = { shape: 'box'; bounds: Box } | { shape: 'circle'; center
 export interface RegionLot {
   id: string; bounds: Box; floors: number; appearance: Asset
   station?: Station['id']; door?: Point; sign?: string
+  finish?: { walls: string; roof: string; trim: string; storefront?: string; awning?: string }
 }
 
 export interface RegionProp {
@@ -27,6 +28,12 @@ export interface RegionExit {
   toRegion: string; toSpawn: string; labelPt: string; sign?: string
 }
 
+export interface TerrainPaint {
+  plaza?: { at: Point; width: number; depth: number; stone: string; inlay: string }
+  fields?: readonly { at: Point; width: number; depth: number; color: string; yaw: number }[]
+  stream?: { x: number; width: number; color: string }
+}
+
 export interface RegionDef {
   id: string
   lang: Lang['code']
@@ -34,12 +41,14 @@ export interface RegionDef {
   name: string
   size: { width: number; depth: number }
   palette: { sky: string; fog: string; sun: string; vegetation: string }
+  view?: { yaw: number; pitch: number; distance: number; targetHeight: number }
   terrain: {
     heights?: { columns: number; rows: number; meters: readonly number[] }
     ground: Asset
     splat?: Asset
     paths: readonly { points: readonly Point[]; width: number; surface: Asset }[]
     obstacles: readonly Obstacle[]
+    paint?: TerrainPaint
   }
   spawns: Readonly<Record<string, Point>>
   lots: readonly RegionLot[]
@@ -54,6 +63,8 @@ export interface AtlasNode {
   id: RegionDef['id']
   lang: Lang['code']
   name: string
+  place: string                 // país ou referência geográfica em português
+  description: string          // usado também nas regiões planejadas
   map: { u: number; v: number }
   status: 'available' | 'planned'
 }

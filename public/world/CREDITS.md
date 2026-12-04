@@ -63,3 +63,9 @@ O pacote opcional fica em `IDIOMAS_WORLD_DIR/regions/de/de-altstadt/`. Os hashes
 | `linden` | *Winterlinde*, Projeto Idiomas. Modelo Blender original com pigmento nos vértices, compactado com Meshopt. [Receita](https://github.com/caiooliveirac/idiomas/blob/main/scripts/world/region_linden.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `904d9cfd06e038ca5ae36a5562737e91a279a3d24b31aa5fee73ee887f67e774` |
 
 O software de transcodificação **Basis Universal**, da **Binomial LLC**, acompanha o pacote opcional do site, em sua versão distribuída pelo [three.js r187](https://github.com/mrdoob/three.js/tree/r187/examples/jsm/libs/basis), sem modificações. O manifesto inclui os hashes de `basis-js`, `basis-wasm` e o arquivo `basis-license` com o [texto Apache 2.0](https://github.com/BinomialLLC/basis_universal/blob/v2_0_3/LICENSE).
+
+## Quartier Saint-Claire e mapa-múndi (W22, D-88)
+
+O **Projeto Idiomas** criou as fachadas, as placas, o quiosque, a ponte, os campos e o desenho SVG do atlas para esta Campanha. A arte original usa [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os personagens `adventurer` e `worker` vêm do kit CC0 de **Quaternius**. Os autores, origens e hashes dos modelos estão em `src/lib/world/kit.json`.
+
+O pacote opcional de Saint-Claire fica em `IDIOMAS_WORLD_DIR/regions/fr/fr-saint-claire/`. Usa as mesmas conversões CC0 de *White Plaster Rough 01* de **Rob Tuytel / Poly Haven** e o mesmo runtime **Basis Universal** (Apache 2.0) creditados acima. O [manifesto francês servido](/world/regions/fr/fr-saint-claire/manifest.json) registra os cinco arquivos com seus hashes de origem e de conversão, incluindo o texto da licença do software. As receitas locais e o atlas dispensam novos arquivos binários.

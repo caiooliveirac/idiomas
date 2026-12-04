@@ -50,7 +50,8 @@ describe('plantas do mundo conectado', () => {
   it('rejeita destino inexistente, planejado ou sem volta, e chegada em gatilho', () => {
     expect(validateRegions([ALTSTADT], ALTSTADT_ASSETS).join()).toContain('destino indisponível')
     expect(validateRegions([ALTSTADT, { ...LANDSTRASSE, exits: [] }], ALTSTADT_ASSETS).join()).toContain('sem rota de volta')
-    const planned = { id: LANDSTRASSE.id, name: LANDSTRASSE.name, lang: 'de', map: { u: 0.5, v: 0.5 }, status: 'planned' as const }
+    const planned = { id: LANDSTRASSE.id, name: LANDSTRASSE.name, lang: 'de', place: 'Alemanha',
+      description: 'Trecho de estrada', map: { u: 0.5, v: 0.5 }, status: 'planned' as const }
     expect(validateRegions([ALTSTADT, LANDSTRASSE], ALTSTADT_ASSETS, [planned]).join()).toContain('destino indisponível')
     const badArrival = { ...LANDSTRASSE, spawns: { home: LANDSTRASSE.exits[0].at } }
     expect(validateRegions([ALTSTADT, badArrival], ALTSTADT_ASSETS).join()).toContain('chegada em gatilho')

@@ -20,7 +20,7 @@ const fronts: Record<string, Front> = {
   ginasio: { plaster: '#b9795f', roof: '#8c5646', trim: '#915a44', shop: '#596a66', kind: 'workshop' },
 }
 const defaultFront: Front = { plaster: '#dbc19a', roof: '#8d5144', trim: wood, shop: iron, kind: 'gable' }
-const tint = (c: string, shade: number) => new T.Color(c).multiplyScalar(shade)
+const tint = (c: T.ColorRepresentation, shade: number) => new T.Color(c).multiplyScalar(shade)
 
 export function enamel(text: string, width: number, height: number, color = '#354a43', edge = '#cdb38b', serif = true) {
   const canvas = document.createElement('canvas')
@@ -116,7 +116,82 @@ function gableRoof(piece: Model, front: Front, w: number, d: number, h: number, 
   box(body, [chimneyX, h + rise * 0.84 + 0.84, -d * 0.22], [0.73, 0.14, 0.72], '#c1a17e')
 }
 
+// Alvenaria com telhado de quatro águas. Cores e uso comercial vêm da planta.
+function masonry(lot: RegionLot) {
+  const { width: w, depth: d } = lot.bounds
+  const front = lot.finish || { walls: '#d9c3a4', roof: '#526077', trim: '#63756b' }
+  const piece = model(), { body, detail } = piece
+  const roof = model()
+  const street = 2.90, floorHeight = 2.08, z = d / 2
+  const h = street + (lot.floors - 1) * floorHeight, color = front.storefront || front.trim
+  box(body, [0, h / 2, 0], [w, h, d], front.walls)
+  box(body, [0, 0.23, 0], [w + 0.12, 0.46, d + 0.13], '#b5a18b')
+  for (const y of [street, h - 0.14]) {
+    box(body, [0, y, 0], [w + 0.22, 0.14, d + 0.22], tint(front.walls, 1.09))
+    box(detail, [0, y - 0.12, z + 0.06], [w + 0.14, 0.06, 0.13], tint(front.walls, 0.77))
+  }
+  for (const x of [-w / 2 + 0.24, w / 2 - 0.24]) {
+    for (let y = 0.66, i = 0; y < h - 0.32; y += 0.46, i++)
+      box(body, [x, y, z + 0.025], [i % 2 ? 0.50 : 0.40, 0.41, 0.095], tint(front.walls, 1.05 + i % 3 * 0.025))
+  }
+  if (front.awning) {
+    box(body, [0, 1.43, z + 0.06], [w - 0.86, 2.21, 0.15], color)
+    box(body, [0, 0.55, z + 0.16], [w - 0.88, 0.46, 0.10], tint(color, 0.83))
+    canopy(body, 0, 2.50, z + 0.08, w - 0.96, front.awning, 1.25)
+  }
+  doorway(body, detail, z, color, !front.awning)
+  for (const side of [-1, 1]) {
+    window(body, detail, side * w * 0.28, 1.52, z + (front.awning ? 0.14 : 0), w * 0.24, 1.36, color, false)
+  }
+  for (let floor = 1; floor < lot.floors; floor++) {
+    const y = street + (floor - 0.46) * floorHeight
+    const bays = Math.floor(w / 2.20)
+    for (let bay = 0; bay < bays; bay++) {
+      const x = (bay - (bays - 1) / 2) * w / (bays + 0.42)
+      window(body, detail, x, y, z, 0.84, 1.31, front.trim)
+      box(body, [x, y + 0.74, z + 0.14], [1.19, 0.11, 0.18], tint(front.walls, 1.12))
+      if (front.awning) {
+        box(body, [x, y - 0.45, z + 0.29], [1.12, 0.055, 0.055], iron)
+        for (let bar = -3; bar <= 3; bar++) box(detail, [x + 0.164 * bar, y - 0.63, z + 0.29], [0.035, 0.36, 0.04], iron)
+      }
+    }
+    for (const side of [-1, 1]) for (const offset of [-0.24, 0.23]) {
+      const x = side * w / 2, zz = d * offset
+      box(body, [x, y, zz], [0.11, 1.36, 0.98], front.trim)
+      box(body, [x + side * 0.067, y, zz], [0.05, 1.14, 0.76], glass)
+      box(detail, [x + side * 0.10, y - 0.76, zz], [0.23, 0.12, 1.13], limestone)
+    }
+  }
+  const eaveX = w / 2 + 0.25, eaveZ = z + 0.25, ridge = Math.max(w / 2 - 1.50, 0.6)
+  const rise = Math.min(2.45, d * 0.36)
+  for (const side of [-1, 1]) {
+    const roofColor = tint(front.roof, side === 1 ? 1.08 : 0.87)
+    face(roof.body, [[-side * eaveX, h, side * eaveZ], [side * eaveX, h, side * eaveZ], [side * ridge, h + rise, 0],
+      [-side * eaveX, h, side * eaveZ], [side * ridge, h + rise, 0], [-side * ridge, h + rise, 0]], roofColor)
+    face(roof.body, [[side * eaveX, h, side * eaveZ], [side * eaveX, h, -side * eaveZ],
+      [side * ridge, h + rise, 0]], tint(front.roof, side === 1 ? 0.94 : 1.04))
+    for (let row = 1; row <= 7; row++) {
+      const t = row / 8, half = T.MathUtils.lerp(eaveX, ridge, t)
+      box(roof.detail, [0, h + rise * t + 0.027, side * eaveZ * (1 - t)], [half * 1.96, 0.046, 0.041], tint(roofColor, 0.87))
+    }
+    box(roof.body, [0, h + 0.027, side * eaveZ], [w + 0.62, 0.13, 0.14], front.roof)
+    box(roof.body, [side * eaveX, h + 0.027, 0], [0.14, 0.13, d + 0.56], front.roof)
+  }
+  box(roof.body, [0, h + rise + 0.025, 0], [ridge * 2 + 0.12, 0.13, 0.13], tint(front.roof, 1.21))
+  for (const x of [-w * 0.24, w * 0.24]) {
+    const y = h + rise * 0.48, zz = z * 0.57
+    box(roof.body, [x, y, zz - 0.30], [0.98, 0.93, 0.88], front.walls)
+    window(roof.body, roof.detail, x, y + 0.04, zz + 0.14, 0.53, 0.61, front.trim, false)
+    for (const sign of [-1, 1]) box(roof.body, [x + sign * 0.27, y + 0.57, zz - 0.30],
+      [0.64, 0.11, 1.12], front.roof, [0, 0, -sign * 0.37])
+  }
+  box(roof.body, [w * 0.22, h + rise * 0.88, -z * 0.31], [0.58, 1.30, 0.65], '#a9836c')
+  box(roof.body, [w * 0.22, h + rise * 0.88 + 0.68, -z * 0.31], [0.73, 0.13, 0.79], '#b5967d')
+  return { piece, roof, h, peak: h + rise + 0.7, signY: front.awning ? 3.10 : 2.60, signZ: z + 0.21, color }
+}
+
 export function building(lot: RegionLot, seed: number) {
+  if (lot.appearance.light === 'lot/masonry') return masonry(lot)
   const { width: w, depth: d } = lot.bounds
   const recipe = lot.appearance.light.slice('lot/'.length)
   const style = recipe.startsWith('altstadt-') ? recipe.slice('altstadt-'.length) : recipe

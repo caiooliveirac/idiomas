@@ -1,7 +1,7 @@
 import { distance, type Point, type RegionDef } from '../../lib/world/region'
 
 export type RegionVariant = 'high' | 'light' | 'local'
-export type Destination = { id: string; spawn: string }
+export type Destination = { id: string; spawn: string; position?: Point }
 export type Location = { region: RegionDef; at: Point }
 export interface Disposable { dispose(): void }
 
@@ -74,7 +74,7 @@ export function createStreaming<Bytes, Visual extends Disposable>(options: Strea
     const region = options.regions.get(destination.id)
     if (!region || !Object.hasOwn(region.spawns, destination.spawn)) return false
     const origin = active && { region: active.location.region, at: { ...(safePoint || active.location.at) } }
-    const at = { ...region.spawns[destination.spawn] }
+    const at = { ...(destination.position || region.spawns[destination.spawn]) }
     const variant = options.variant()
     const staged = neighbor?.region === region && neighbor.variant === variant ? neighbor : null
     if (staged) neighbor = null

@@ -1,6 +1,6 @@
 # W22 · Mundo conectado por regiões
 
-[D-88](../../DECISIONS.md#d-88--mundo-conectado-por-regiões-pequenas-na-campanha) · [Plano t3](../missoes/issue-122/t3.md) · [Pesquisa técnica](../pesquisa/issue-122-tecnica.md) · [Pesquisa de mundo e arte](../pesquisa/issue-122-mundo-e-arte.md)
+[D-88](../../DECISIONS.md#d-88--mundo-conectado-por-regiões-pequenas-na-campanha) · [Plano t3](../missoes/issue-122/t3.md) · [Pesquisa técnica](../pesquisa/issue-122-tecnica.md) · [Pesquisa de mundo e arte](../pesquisa/issue-122-mundo-e-arte.md) · [Guia de regiões](../mundo-regioes.md)
 
 A primeira fatia conecta a Altstadt e o Quartier Saint-Claire a pé, com mapa-múndi e acesso pela opção «Mundo (beta)» da Campanha. W21 continua disponível. Há um jogador local. A praça de 56 × 46 m do W21 serve de referência de escala. Na primeira fatia cada zona fica dentro de 80 × 80 m, incluindo seu corredor. «RPG online isométrico» descreve câmera, navegação e conexão das cidades.
 
@@ -17,6 +17,11 @@ type Box = { center: Point; width: number; depth: number; yaw: number }
 type Asset = { light: string; hd?: string }
 type Obstacle = { shape: 'box'; bounds: Box }
   | { shape: 'circle'; center: Point; radius: number }
+type TerrainPaint = {
+  plaza?: { at: Point; width: number; depth: number; stone: string; inlay: string }
+  fields?: readonly { at: Point; width: number; depth: number; color: string; yaw: number }[]
+  stream?: { x: number; width: number; color: string }
+}
 
 export interface RegionDef {
   id: string
@@ -25,17 +30,20 @@ export interface RegionDef {
   name: string                   // topônimo no idioma-alvo
   size: { width: number; depth: number }
   palette: { sky: string; fog: string; sun: string; vegetation: string }
+  view?: { yaw: number; pitch: number; distance: number; targetHeight: number }
   terrain: {
     heights?: { columns: number; rows: number; meters: readonly number[] }
     ground: Asset
     splat?: Asset
     paths: readonly { points: readonly Point[]; width: number; surface: Asset }[]
     obstacles: readonly Obstacle[]
+    paint?: TerrainPaint          // praça, talhões e riacho definidos pela planta
   }
   spawns: Readonly<Record<string, Point>> // 'home' obrigatório
   lots: readonly {
     id: string; bounds: Box; floors: number; appearance: Asset
     station?: Station['id']; door?: Point; sign?: string
+    finish?: { walls: string; roof: string; trim: string; storefront?: string; awning?: string }
   }[]
   props: readonly {
     id: string; at: Point; yaw?: number; scale?: number
@@ -57,6 +65,8 @@ export interface AtlasNode {
   id: RegionDef['id']
   lang: Lang['code']
   name: string
+  place: string                   // referência geográfica em português
+  description: string
   map: { u: number; v: number } // coordenadas normalizadas, origem no canto superior esquerdo
   status: 'available' | 'planned'
 }
@@ -76,10 +86,10 @@ Um grafo usa `exits` para ligações caminháveis. O atlas referencia os mesmos 
 
 | Nó | Idioma | Posição (u, v) | Ligações do plano |
 |---|---|---|---|
-| `de-altstadt` · Altstadt am Markt | de | (0,49; 0,33) | Estrada ↔ França na primeira fatia |
-| `fr-saint-claire` · Quartier Saint-Claire | fr | (0,44; 0,42) | Estrada ↔ Alemanha, estrada ↔ Espanha planejada |
-| `es-plaza-mayor` · Plaza Mayor | es | (0,40; 0,51) | Estrada ↔ França, atlas ↔ Japão planejados |
-| `ja-machiya` · bairro histórico japonês | ja | (0,89; 0,45) | Atlas ↔ Espanha e ↔ China antiga planejados |
+| `de-altstadt` · Altstadt am Markt | de | (0,49; 0,27) | Estrada ↔ França na primeira fatia |
+| `fr-saint-claire` · Quartier Saint-Claire | fr | (0,44; 0,34) | Estrada ↔ Alemanha, estrada ↔ Espanha planejada |
+| `es-plaza-mayor` · Plaza Mayor | es | (0,40; 0,40) | Estrada ↔ França, atlas ↔ Japão planejados |
+| `ja-machiya` · bairro histórico japonês | ja | (0,88; 0,42) | Atlas ↔ Espanha e ↔ China antiga planejados |
 | `zh-siheyuan` · bairro da China antiga | zh | (0,79; 0,48) | Atlas ↔ Japão planejado |
 
 A estrada da primeira fatia cruza a borda da Altstadt e reaparece na Route des Champs, com arco/ponte de referência comum e ponto de chegada fora do raio do portal. O atlas habilita apenas Alemanha e França. O desenho segue as zonas e o atlas de t2 §2, com distâncias de percurso ajustadas à Campanha.
@@ -106,7 +116,7 @@ Contar manifesto externo, terreno, ambiente, texturas, modelos, animações, dep
 
 ## Câmera, movimento e colisão
 
-Perspectiva 3/4 em diagonal (yaw inicial 45°, pitch 0,72 rad, FOV 34° desktop / 38° retrato, distância inicial 18 m). Manter inclinação fixa e órbita horizontal com Q/E ou arraste; roda/pinça regula de 12 a 24 m. Bordas baixas próximas e vegetação/fachadas nas bordas distantes enquadram a cena. Atenuar oclusores entre câmera e avatar e aplicar visibilidade aos rótulos distantes. Testar leitura de placas e telhados em 390 px. A câmera e as bordas respondem ao corte documentado em t2 §1 e §2.3.
+Perspectiva 3/4 em diagonal (yaw inicial 45°, pitch 0,72 rad, FOV 34° desktop / 38° retrato, distância inicial 18 m). A planta pode ajustar o enquadramento inicial. Na França, a câmera se abre e baixa para mostrar telhados e placas. A inclinação fica fixa durante a órbita com Q/E ou arraste. Roda e pinça regulam a distância entre 12 e 24 m. Bordas baixas próximas, vegetação e fachadas distantes enquadram a cena. A fábrica visual atenua oclusores entre câmera e avatar e oculta rótulos distantes. Testar leitura de placas e telhados em 390 px. A câmera e as bordas respondem ao corte documentado em t2 §1 e §2.3.
 
 Clique/toque distingue arraste (limiar 8 px, até 300 ms); raycast no chão encontra destino e exibe marcador. A* em grade de 0,5 m, com obstáculos dilatados pelo raio do avatar (0,35 m), sem corte diagonal de canto, com suavização por linha de visão usando a mesma ocupação. Ajustar clique fora da área apenas para célula alcançável próxima ou informar «Sem caminho». Para NPC/porta, navegar até ponto livre no alcance e confirmar a interação na chegada. Usar altura interpolada, caixas/círculos e resolução em passos curtos para todo movimento. Teclado (WASD/setas) e joystick assumem imediatamente e cancelam caminho/ação pendente; arraste e pinça só movem a câmera. W21 mantém seus controles e só a vista montada recebe input. A* mediu ~10 KB de RAM e 0,4 ms/consulta na Altstadt (t1 §3.6); navmesh pré-gerada/Recast, BVH e física ficam para quando a superfície simples deixar de cobrir uma região.
 
@@ -136,7 +146,7 @@ No site, as variantes regionais Leve/Alto ficam fora do git e são pedidas só n
 
 ## Opção na Campanha e limites do estudo
 
-t4 integra um seletor provisório no lugar do controle de vista da cidade acima do canvas em `CampaignRpg.tsx`, com «Mundo (beta)», «3D» e «2.5D». Guardar a seleção em `localStorage` na chave `l-<lang>/game/world-view` com `beta | 3d | 2d`, sem sincronização ou escrita no db. Na ausência de chave, respeitar `idiomas.campanha.vista` legado para 3D/2.5D; beta sempre opt-in. Storage indisponível mantém a escolha em memória. Falhas temporárias não alteram a preferência. Selecionar o beta de novo tenta reabrir. Resolver beta → 3D atual → 2.5D e respeitar seleção direta de 2.5D. Estações e acesso às missões de estudo existentes seguem disponíveis no caderno ativo mesmo em visita ou erro de render, por ações da Campanha fora do canvas. t6 mantém o seletor ao integrar a visita, o retorno e o atlas. Só os destinos de estudo já existentes podem registrar a própria evidência. Sem schema, XP ou integração nova com FSRS/eventos. t2 §6 sustenta o isolamento de fallback; a chave por idioma replica a granularidade do avatar W21.
+O seletor da Campanha oferece «Mundo (beta)», «3D atual» e «Cidade 2.5D», com uma explicação curta da prévia. A seleção fica em `localStorage` em `l-<lang>/game/world-view` com `beta | 3d | 2d`, sem sincronização ou escrita no db. Na ausência de chave, o seletor respeita `idiomas.campanha.vista` para 3D e 2.5D. O beta depende da escolha do aluno. Storage indisponível mantém a escolha em memória. Falhas temporárias preservam a preferência, que pode ser acionada novamente. A ordem de fallback é beta → 3D atual → 2.5D. Estações e missões do caderno ativo seguem disponíveis fora do canvas, inclusive em visita ou erro de render. Só atividades de estudo existentes registram evidência. t2 §6 sustenta o isolamento do fallback. A chave segue a granularidade do avatar W21.
 
 ## Ciclos da arquitetura
 
@@ -152,7 +162,7 @@ Os ciclos acima são da especificação. Os ciclos de implementação e mediçã
 
 ## Altstadt am Markt · implementação da #150
 
-A praça, as portas e as falas partem da planta da D-85. O perímetro navegável agora tem 76 × 62 m. O caminho oeste sai do paralelepípedo, passa pelo arco «Nach Frankreich» e continua entre pomares e talhões. A transição funciona para a Landstraße da t4 enquanto o catálogo francês é implementado. A t6 troca a ligação da saída `estrada` por `ALTSTADT_FRANCE_EXIT`, cuja chegada é `alemanha`, e usa a chegada `estrada` na volta. O portal, a passagem e a colisão ficam na planta, inclusive offline.
+A praça, as portas e as falas partem da planta da D-85. O perímetro navegável agora tem 76 × 62 m. O caminho oeste sai do paralelepípedo, passa pelo arco «Nach Frankreich» e continua entre pomares e talhões. A montagem da #150 usou a Landstraße da t4. A #165 registra `ALTSTADT_FRANCE_EXIT` com chegada `allemagne` na França e usa a chegada `estrada` na volta. O portal, a passagem e a colisão ficam na planta, inclusive offline.
 
 A fábrica `worldVisualFactory(regions, renderer)` recebe a planta, lê bytes durante a pré-carga e monta a arte por região. O catálogo `ALTSTADT_ASSETS` relaciona as receitas locais e os IDs disponíveis no pacote. Fachadas com alvenaria, enxaimel, beirais, vitrines recuadas e toldos usam cor nos vértices e uma folha de desgaste com AO no canal R. O chão varia em escala de pedra e em escala de rua. As três superfícies do Leve são paralelepípedo, estrada de cascalho e campos. A fonte usa duas ondas para as normais, Fresnel e espuma na borda. No Alto a linha se mantém com detalhes mais distantes, normal e rugosidade do revestimento e a lindeira Meshopt nos lotes próximos.
 
@@ -181,6 +191,20 @@ O catálogo baixa duas fontes do Poly Haven com SHA-256 fixado e gera a lindeira
 
 O Artifact e o site sem pacote montam o mesmo terreno, os mesmos prédios e a mesma rota com materiais e lindeiras procedurais. Quando o cliente passa 3 s abaixo de 30 fps no Alto, desce ao Leve. Após outros 3 s abaixo desse limite, retira as projeções dos volumes, mantém o contato sob atores e objetos e aproxima o corte de detalhes. O seletor mantém as vistas W21 e 2.5D disponíveis. [Créditos](../../public/world/CREDITS.md) · [Manifesto da revisão aferida](../evidencias/issue-150/manifest.json)
 
+## Quartier Saint-Claire e atlas · implementação da #165
+
+A planta francesa coloca a boulangerie, o Café des Tilleuls e o Bistrot du Marché em frente à praça de calcário. Peças de alvenaria, telhados de quatro águas, lucarnas e toldos recebem acabamento definido por lote. A Route des Champs passa por um riacho, campos de lavanda e trigo e o arco «Vers l’Allemagne». As seis estações da Campanha têm um acesso na planta. Os moradores oferecem falas francesas e vinculam papéis de desafio ao caderno francês.
+
+O grafo deriva as estradas das saídas das plantas e valida também as ligações declaradas do atlas. A Alemanha e a França aceitam viagem. Espanha, Japão e China antiga aparecem como «Em breve». O mapa pausa a navegação da cena, indica a região atual e permite marcar uma saída ou viajar para `home` pelo mesmo fade. Um caderno sem região abre a Altstadt como visita se o aluno escolher o beta. «Voltar ao meu caderno» retoma as coordenadas seguras da região de estudo na sessão, ou abre o 3D atual se o idioma ainda aguarda uma região. [Guia de regiões](../mundo-regioes.md)
+
+### Ciclo 5 · Leitura da praça
+
+A primeira montagem com a câmera da Altstadt mostrava o desenho do piso, mas cortava os telhados e deixava o toldo por cima da placa do café. A planta de Saint-Claire ganhou enquadramento mais aberto, alvo mais alto e inclinação menor. As placas comerciais subiram acima dos toldos. O contrato de câmera aceita os ajustes por planta e mantém o comportamento da Altstadt. [Capturas da França](../evidencias/issue-122/franca/)
+
+### Ciclo 6 · Legibilidade das rotas e retorno
+
+A primeira projeção do atlas deixava o ponto espanhol sobre o Atlântico. O contorno europeu e as posições dos nós foram revistos. A lista identifica o local atual com texto e `aria-current`, e o diálogo libera o foco no fechamento. Os testes distinguem marcar a saída, chegar caminhando e viajar para a praça pelo mapa. A volta ao caderno restaura o ponto seguro da sessão, enquanto a volta pela estrada chega no ponto fixo da fronteira. [Verificações da #165](../evidencias/issue-165/)
+
 ## Repositórios estudados no dossiê
 
 - [INSPIRADO EM: marginsystems/the-lost-storm, `data/world.json` e `data/zones/`] Atlas declarativo e bordas baixas junto à câmera.
@@ -205,11 +229,14 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] t4 valida plantas, grafo de saída e chegada, conectividade e acesso a estações e moradores. Testa navegação, descarte, ida e volta, corrida entre carregamentos e recuperação de falha no destino. [Evidências da #134](../evidencias/issue-134/README.md)
 - [x] t4 demonstra a opção por idioma, o fallback, o Artifact offline e a travessia Altstadt ↔ Landstraße em desktop e celular emulado. [Capturas](../evidencias/issue-122/motor/) · [Peso](../evidencias/issue-122/peso.md)
 - [x] t5 preserva estações, falas e missões na Altstadt. [Evidências da #150](../evidencias/issue-150/)
-- [ ] t6 verifica rotas, controles e falas na fatia franco-alemã.
+- [x] t6 registra a França, o atlas, os controles da Campanha e o guia de regiões. [Guia](../mundo-regioes.md)
+- [x] t6 verifica a travessia a pé nos dois sentidos, a viagem pelo mapa, a volta ao ponto seguro, as falas de visita, a entrada em Cards pelo caderno francês e o isolamento dos dados. [Verificações da #165](../evidencias/issue-165/)
+- [x] t6 preserva os atalhos de missões do caderno quando a região de origem não tem moradores com missão. A regressão abre as três missões em Saint-Claire e verifica o acesso ao caderno francês. [Verificações da #165](../evidencias/issue-165/travessias.json)
+- [x] t6 mede peso e quadros do Saint-Claire em Chromium e verifica ida e volta no Artifact offline, abaixo de 16 MB e com zero requisições a `/world/`. [Medições da França](../evidencias/issue-122/franca/medidas.json) · [Ensaio offline](../evidencias/issue-165/artifact.json)
 - [x] t5 registra os dois ciclos da Altstadt, com capturas equivalentes, peso e contadores Chromium.
-- [ ] t6 registra seus ciclos de implementação e crítica.
+- [x] t6 registra os ciclos de enquadramento e legibilidade do atlas. [Capturas e medições](../evidencias/issue-122/franca/)
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
 - [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
 - [ ] t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
 
-**Próxima ação.** t6 liga o destino francês e o atlas.
+**Próxima ação.** t7 faz a revisão independente e a medição em aparelho físico. Os três itens da t7 seguem abertos até essa rodada. Os quadros da #165 foram medidos em SwiftShader, por software.
