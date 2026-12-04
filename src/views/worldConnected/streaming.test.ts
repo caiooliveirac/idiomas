@@ -7,6 +7,8 @@ import { createStreaming, type RegionFactory, type RegionVariant, type StreamSta
 const start = { id: ALTSTADT.id, spawn: 'home' }
 const road = { id: LANDSTRASSE.id, spawn: 'home' }
 const back = { id: ALTSTADT.id, spawn: 'estrada' }
+const exitAt = ALTSTADT.exits[0].at
+const approach = { x: exitAt.x + 8, z: exitAt.z }
 function gate() {
   let release: () => void
   const wait = new Promise<void>(resolve => { release = resolve })
@@ -48,8 +50,8 @@ describe('streaming de regiões', () => {
     expect(await stream.travel(start)).toBe(true)
     for (let i = 0; i < 5; i++) {
       prepare.mockClear(); mount.mockClear()
-      stream.prefetch({ x: -17, z: 3 })
-      stream.prefetch({ x: -19, z: 3 })
+      stream.prefetch(approach)
+      stream.prefetch({ ...approach, x: approach.x - 2 })
       expect(prepare).toHaveBeenCalledTimes(1)
       expect(mount).not.toHaveBeenCalled()
       expect(counts).toEqual(one)
@@ -70,7 +72,7 @@ describe('streaming de regiões', () => {
   it('cancela a pré-carga descartada e não deixa terminar montagem após desmontar', async () => {
     const { stream, prepare, mount, build, counts, states } = harness()
     await stream.travel(start)
-    stream.prefetch({ x: -17, z: 3 })
+    stream.prefetch(approach)
     const signal = prepare.mock.calls.at(-1)[2]
     stream.prefetch({ x: 0, z: 0 })
     expect(signal.aborted).toBe(true)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALTSTADT, LANDSTRASSE } from './regions/de-altstadt'
+import { ALTSTADT, ALTSTADT_ASSETS, LANDSTRASSE } from './regions/de-altstadt'
 import { LEGACY_ASSETS, adaptLegacyRegion } from './regionLegacy'
 import { registerRegions, validateRegions } from './regionValidation'
 import { heightAt, type RegionDef } from './region'
@@ -8,14 +8,14 @@ import { DE_WORLD, ES_WORLD, doorOf } from './worlds'
 describe('plantas do mundo conectado', () => {
   it('registra Altstadt e estrada com dados serializáveis', () => {
     const regions = [ALTSTADT, LANDSTRASSE]
-    expect(validateRegions(regions, LEGACY_ASSETS)).toEqual([])
-    expect(registerRegions(regions, LEGACY_ASSETS).get('de-altstadt')).toBe(ALTSTADT)
+    expect(validateRegions(regions, ALTSTADT_ASSETS)).toEqual([])
+    expect(registerRegions(regions, ALTSTADT_ASSETS).get('de-altstadt')).toBe(ALTSTADT)
     expect(JSON.parse(JSON.stringify(ALTSTADT)).lots).toHaveLength(DE_WORLD.buildings.length)
   })
 
   it.each([DE_WORLD, ES_WORLD])('preserva a planta, placas e acessos da vista leve: $title', world => {
     const region = adaptLegacyRegion(world, { id: world.code, culture: 'Planta de referência', exits: [] })
-    expect(validateRegions([region], LEGACY_ASSETS)).toEqual([])
+    expect(validateRegions([region], ALTSTADT_ASSETS)).toEqual([])
     expect(region.spawns.home).toEqual(world.spawn)
     expect(region.size).toEqual({ width: world.W, depth: world.D })
     expect(region.lots.map(lot => [lot.id, lot.station, lot.sign, lot.door]))
@@ -32,17 +32,17 @@ describe('plantas do mundo conectado', () => {
     bad.lots[1].station = 'nunca'
     bad.assets.light = bad.assets.light.filter(x => x !== 'worker')
     bad.residents[0].missionId = 'nunca'
-    const errors = validateRegions([bad, LANDSTRASSE], LEGACY_ASSETS).join('\n')
+    const errors = validateRegions([bad, LANDSTRASSE], ALTSTADT_ASSETS).join('\n')
     for (const term of ['identidade', 'sobrepostos', 'estação', 'missão', 'dependência']) expect(errors).toContain(term)
   })
 
   it('rejeita destino inexistente, planejado ou sem volta, e chegada em gatilho', () => {
-    expect(validateRegions([ALTSTADT], LEGACY_ASSETS).join()).toContain('destino indisponível')
-    expect(validateRegions([ALTSTADT, { ...LANDSTRASSE, exits: [] }], LEGACY_ASSETS).join()).toContain('sem rota de volta')
+    expect(validateRegions([ALTSTADT], ALTSTADT_ASSETS).join()).toContain('destino indisponível')
+    expect(validateRegions([ALTSTADT, { ...LANDSTRASSE, exits: [] }], ALTSTADT_ASSETS).join()).toContain('sem rota de volta')
     const planned = { id: LANDSTRASSE.id, name: LANDSTRASSE.name, lang: 'de', map: { u: 0.5, v: 0.5 }, status: 'planned' as const }
-    expect(validateRegions([ALTSTADT, LANDSTRASSE], LEGACY_ASSETS, [planned]).join()).toContain('destino indisponível')
+    expect(validateRegions([ALTSTADT, LANDSTRASSE], ALTSTADT_ASSETS, [planned]).join()).toContain('destino indisponível')
     const badArrival = { ...LANDSTRASSE, spawns: { home: LANDSTRASSE.exits[0].at } }
-    expect(validateRegions([ALTSTADT, badArrival], LEGACY_ASSETS).join()).toContain('chegada em gatilho')
+    expect(validateRegions([ALTSTADT, badArrival], ALTSTADT_ASSETS).join()).toContain('chegada em gatilho')
   })
 
   it('verifica folga e conectividade de portas, moradores e chegadas', () => {
