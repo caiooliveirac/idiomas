@@ -495,7 +495,7 @@ type PilotResidents = PilotResult & { rigs: Rig[]; swap?: () => void }
 export async function pilotResidents(request: PilotRequest, base: string): Promise<PilotResidents> {
   const unavailable: PilotResidents = { status: 'indisponível', rigs: [] }
   try {
-    const response = await fetch(base + 'world/hd/piloto-141/manifest.json')
+    const response = await fetch(base + 'world/hd/piloto-141/' + request.candidate.toLowerCase() + '/manifest.json')
     if (response.status === 404) return unavailable
     if (!response.ok) throw new Error('manifest do piloto')
     const entry = pilotEntry(await response.json(), request.candidate)
@@ -503,20 +503,28 @@ export async function pilotResidents(request: PilotRequest, base: string): Promi
 
     const url = new URL(base + 'world/' + entry.file, document.baseURI).href
     const asset = await loader.loadAsync(url)
-    const clips = pilotContract.clips.map(name => asset.animations.find(a => a.name === name && a.duration > 0 && a.tracks.length))
-    if (clips.some(clip => !clip)) throw new Error('clipes do piloto')
+    const clips = asset.animations.filter(a => pilotContract.clips.includes(a.name) && a.duration > 0 && a.tracks.length)
+    if (!pilotContract.clips.every(name => clips.some(clip => clip.name === name))) throw new Error('clipes do piloto')
     const changes: (() => void)[] = []
     const rigs = drawResidents(request.seed, entry).map(look => {
       const root = cloneSkinned(asset.scene)
       const body = new Set<string>(), hair = new Set<string>(), outfits = new Set<string>()
       const refresh: (() => void)[] = []
+      let skeleton: THREE.Skeleton | undefined
       root.traverse(obj => {
         const mesh = obj as THREE.SkinnedMesh
         if (!mesh.isMesh) return
         if (!mesh.isSkinnedMesh || !mesh.skeleton.getBoneByName('pelvis')) throw new Error('esqueleto do piloto')
+        skeleton ??= mesh.skeleton
+        if (mesh.skeleton.bones.length !== skeleton.bones.length || mesh.skeleton.bones.some((b, i) => b !== skeleton!.bones[i])) {
+          throw new Error('peça fora do esqueleto comum')
+        }
+        mesh.bind(skeleton, mesh.bindMatrix)
         mesh.castShadow = true
         mesh.frustumCulled = false
-        const { pilotBody, pilotHair, pilotOutfit, pilotTint } = mesh.userData
+        let part: THREE.Object3D | null = mesh
+        while (part && !part.userData.pilotBody && !part.userData.pilotHair && !part.userData.pilotOutfit && !part.userData.pilotTint) part = part.parent
+        const { pilotBody, pilotHair, pilotOutfit, pilotTint } = part?.userData || {}
         if (pilotBody) body.add(pilotBody + '/' + (pilotOutfit || ''))
         if (pilotHair) hair.add(pilotHair)
         if (pilotOutfit && !pilotBody) outfits.add(pilotOutfit)
@@ -544,7 +552,7 @@ export async function pilotResidents(request: PilotRequest, base: string): Promi
         update()
       })
       root.userData.look = look
-      return animatedRig(root, root, clips as THREE.AnimationClip[])
+      return animatedRig(root, root, clips)
     })
     const swap = entry.hair.length > 1 || entry.outfits.length > 1 ? () => changes.forEach(change => change()) : undefined
     return { status: 'carregado', url, rigs, swap }
