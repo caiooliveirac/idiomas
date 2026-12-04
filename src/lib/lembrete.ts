@@ -99,6 +99,13 @@ export function msAteProximo(prefs: Prefs, agora: number) {
   return horaNoDia(prefs.hora, agora, 1) - agora
 }
 
+/** A hora de hoje já passou e o dia ainda não teve aviso: a página confere já, sem esperar amanhã. */
+export function atrasado(prefs: Prefs, agora: number) {
+  return agora >= horaNoDia(prefs.hora, agora) && prefs.ultimo !== diaLocal(agora)
+}
+/** Com a hora passada e nada vencido ainda, a página confere de novo neste intervalo (um card pode vencer à noite). */
+export const RECONFERIR_MS = 15 * 60_000
+
 /** Texto da notificação, em português. Ex.: "12 revisões esperando · alemão 8, japonês 4". */
 export function textoLembrete(v: Vencidos, nome: (code: string) => string) {
   const n = v.total

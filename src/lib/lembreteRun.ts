@@ -3,7 +3,7 @@
 import { app } from '../state'
 import { byCode } from './languages'
 import {
-  AGENDA_PATH, PREFS_KEY, PREFS_PATH, PREFS_PADRAO, SYNC_TAG, deveNotificar, diaLocal, horaValida, lerPrefs, montarAgenda,
+  AGENDA_PATH, PREFS_KEY, PREFS_PATH, PREFS_PADRAO, RECONFERIR_MS, SYNC_TAG, atrasado, deveNotificar, diaLocal, horaValida, lerPrefs, montarAgenda,
   msAteProximo, notificacao, vencidos, type Agenda, type Prefs, type Vencidos,
 } from './lembrete'
 import { META_CACHE } from '../sw/policy'
@@ -90,11 +90,22 @@ async function trazerUltimo() {
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null
-function armar() {
+let conferindo = false
+/** Arma a próxima conferência. Se a hora de hoje já passou sem aviso (app aberto ou de volta à frente depois da hora),
+ *  confere já; `depois` é a rearmação logo após uma conferência, que espera RECONFERIR_MS em vez de repetir na hora. */
+function armar(depois = false) {
   if (timer) clearTimeout(timer)
   timer = null
   if (!lembrete.prefs.on || lembrete.permissao !== 'granted') return
-  timer = setTimeout(async () => { await conferir().catch(() => {}); armar() }, Math.min(msAteProximo(lembrete.prefs, Date.now()) + 500, 2 ** 31 - 1))
+  // uma conferência em curso rearma sozinha ao terminar: não empilhar outra
+  if (conferindo) return
+  const agora = Date.now()
+  const ms = atrasado(lembrete.prefs, agora) ? (depois ? RECONFERIR_MS : 0) : msAteProximo(lembrete.prefs, agora) + 500
+  timer = setTimeout(async () => {
+    conferindo = true
+    try { await conferir() } catch { /* tenta de novo na próxima */ } finally { conferindo = false }
+    armar(true)
+  }, Math.min(ms, 2 ** 31 - 1))
 }
 
 /** Hora marcada com a página aberta: notifica se houver revisão vencida e o dia ainda não teve aviso. */
@@ -179,7 +190,7 @@ export function iniciarLembrete(abrir: () => void) {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') { sair(); return }
       lembrete.permissao = permissaoAgora()
-      void trazerUltimo().then(armar)
+      void trazerUltimo().then(() => armar())
       emit()
     })
   } catch { /* sem service worker neste contexto */ }

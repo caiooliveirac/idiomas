@@ -146,6 +146,8 @@ function Shadowing({ code }: { code: string }) {
   const modelMs = useRef(0)
   const l = useListen(code, h => { const r = compare(cur.t, h.text, code, { durMs: h.ms, modelMs: modelMs.current }); setRes(r); log() })
   useEffect(() => { setSee(st === 'paralela'); setRes(null); setSelf(undefined) }, [st])
+  // W22: microfone aberto ou fala ouvida ainda sem autoavaliação seguram a atualização
+  useSessionHold('shadowing', l.on || (!!res && self == null))
   if (!cur) return <Empty title="Sem frases para repetir">Abra uma leitura ou crie alguns cards: as frases vêm de lá.</Empty>
   const saveTry = (k: number) => {
     setSelf(k)
@@ -197,10 +199,11 @@ function Cycle({ code }: { code: string }) {
   const [self, setSelf] = useState<number | undefined>()
   const [played, setPlayed] = useState(0)
   const [, force] = useState(0)
-  useSessionHold('ciclo', !!typed.trim() && !res)
   const modelMs = useRef(0)
   useEffect(() => { let live = true; loadSpeech(code).then(m => { if (!live) return; setMeta(m); setCur(pick(list, m)) }); return () => { live = false } }, [code, list])
   const l = useListen(code, h => { if (!cur) return; const r = compare(cur.t, h.text, code, { durMs: h.ms, modelMs: modelMs.current }); setRes(r) })
+  // W22: seguram a atualização o texto digitado sem conferir e, na fala, o microfone aberto ou a fala ouvida ainda sem autoavaliação
+  useSessionHold('ciclo', (!!typed.trim() && !res) || (cur?.mod === 'falar' && self == null && (l.on || !!res)))
   if (!list.length) return <Empty title="Sem frases para o ciclo">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   if (!meta || !cur) return <p className="text-muted">Carregando…</p>
   const rec = meta.items[keyOf(cur.t)]

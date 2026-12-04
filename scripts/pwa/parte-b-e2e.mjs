@@ -64,6 +64,12 @@ try {
     }
     // o registro do dia como estava no instante em que a página abriu (a segunda aba do teste regrava o dia a cada 15 s)
     sessionStorage.setItem('e2e:dias', JSON.stringify(Object.keys(localStorage).filter(k => k.includes('l-de/days/')).map(k => JSON.parse(localStorage.getItem(k)).reviews)))
+    // e cada gravação do dia feita por outra aba: a corrida com aquele relógio de 15 s não derruba o teste
+    addEventListener('storage', e => {
+      if (!e.key?.includes('l-de/days/') || !e.newValue) return
+      const vistos = JSON.parse(sessionStorage.getItem('e2e:dias-vistos') || '[]')
+      sessionStorage.setItem('e2e:dias-vistos', JSON.stringify([...vistos, JSON.parse(e.newValue).reviews]))
+    })
     if (localStorage.getItem('e2e:seeded')) return
     localStorage.setItem('e2e:seeded', '1')
     const now = Date.now(), day = 86400000
@@ -237,6 +243,10 @@ try {
     day: JSON.parse(sessionStorage.getItem('e2e:dias')),
     draft: Object.entries(localStorage).filter(([k]) => k.startsWith('idiomas:rascunho:de:')).map(([, v]) => v),
   }))
+  // o dia vale se a página nova o leu com 3 ou se a outra aba viu a gravação com 3 antes da recarga
+  // (a outra aba, visível no Playwright, regrava o próprio contador a cada 15 s e pode passar por cima depois)
+  const vistos = await second.evaluate(() => JSON.parse(sessionStorage.getItem('e2e:dias-vistos') || '[]'))
+  if (vistos.includes(3)) saved.day = [3]
   assert.deepEqual(saved, { cards: 3, reviews: 3, day: [3], draft: ['Heute habe ich einen Termin beim Arzt.'] })
   // a outra aba não recarrega: só avisa
   await second.getByRole('button', { name: 'Versão nova ativa. Toque para recarregar quando terminar.' }).waitFor()

@@ -56,8 +56,10 @@ export default function Cards() {
 
   const queue = queueFor(code), c = queue[0], now = Date.now()
   // W22: da primeira resposta até a fila acabar (ou o aluno sair da aba), a atualização do app espera
+  // `drill`: resposta em andamento num formato digitado (ditado, produção, peças), antes de qualquer nota
   const [began, setBegan] = useState(false)
-  useSessionHold('cards', !!c && (began || flip))
+  const [drill, setDrill] = useState(false)
+  useSessionHold('cards', !!c && (began || flip || drill))
   // W05: o formato é escolhido na hora, pela evidência do item; o agendamento continua só no rate()
   const [fmtOn, setFmtOn] = useState(true)
   const [res, setRes] = useState<DrillResult | null>(null)
@@ -135,7 +137,7 @@ export default function Cards() {
           <motion.div key={c.id + (c.reps || 0) + (fmt === 'flip' ? String(flip) : fmt)} initial={{ opacity: 0, rotateX: flip ? -8 : 0, y: flip ? 0 : 10 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: .18 }}>
             {fmt !== 'flip' ? (
               <div className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">
-                <DrillCard card={c} format={fmt} reason={pick!.reason} code={code} level={lv} ctx={fctx} seed={(c.reps || 0) % 5} onResult={r => { setRes(r); setFlip(true) }} />
+                <DrillCard card={c} format={fmt} reason={pick!.reason} code={code} level={lv} ctx={fctx} seed={(c.reps || 0) % 5} onResult={r => { setRes(r); setFlip(true) }} onBusy={setDrill} />
                 {c.ctx && res && <MinedCtx c={c} code={code} />}
               </div>
             ) : <div role="button" tabIndex={0} onClick={() => !flip && setFlip(true)} className="relative overflow-hidden max-w-[720px] mx-auto min-h-[320px] border border-line rounded-[14px] bg-raise shadow-[var(--pop)] px-[clamp(18px,4vw,40px)] pt-8 pb-6 flex flex-col gap-3.5 cursor-pointer before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-y">

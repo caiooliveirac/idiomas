@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import {
-  AGENDA_MAX, deveNotificar, diaLocal, horaNoDia, icsDiario, lerAgenda, lerPrefs, montarAgenda, msAteProximo,
+  AGENDA_MAX, deveNotificar, diaLocal, horaNoDia, icsDiario, lerAgenda, lerPrefs, montarAgenda, msAteProximo, atrasado,
   notificacao, textoLembrete, vencidos, type Prefs,
 } from './lembrete'
 
@@ -72,6 +72,18 @@ it('agenda o horário: hoje se ainda não passou, senão amanhã', () => {
   // já avisou hoje (pelo SW, antes da hora da página): só amanhã
   expect(msAteProximo(on({ ultimo: diaLocal(at(18)) }), at(18, 0))).toBe(25 * H)
   expect(horaNoDia('19:00', at(3, 0), 1)).toBe(at(19, 0, 5))
+})
+
+it('hora de hoje passada sem aviso: confere já, em vez de esperar amanhã', () => {
+  expect(atrasado(on(), at(18, 59))).toBe(false)
+  expect(atrasado(on(), at(19, 0))).toBe(true)
+  expect(atrasado(on(), at(20, 0))).toBe(true)
+  // já avisou hoje: só amanhã
+  expect(atrasado(on({ ultimo: diaLocal(at(20)) }), at(20, 0))).toBe(false)
+  // aviso de ontem não vale para hoje
+  expect(atrasado(on({ ultimo: diaLocal(at(20, 0, 3)) }), at(20, 0))).toBe(true)
+  // e a decisão concorda: aberto às 20:00 com revisão vencida, notifica
+  expect(deveNotificar(on(), montarAgenda(cards, at(20, 0)), at(20, 0), 'granted').notificar).toBe(true)
 })
 
 it('preferência e agenda inválidas caem no padrão', () => {
