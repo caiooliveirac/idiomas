@@ -95,12 +95,56 @@
      "g": "f",
      "desc": "clara, didática",
      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/f0190a385dd24a3b92918789f70e3159/voices/NkMe1eztMQReztnhYfeX/QOcFf9hMcuwTjLcULfQ6.mp3"
+    },
+    {
+     "id": "KXxZd16DiBqt82nbarJx",
+     "name": "Lucy",
+     "g": "f",
+     "desc": "jovem, viva, conversa",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/JkMtMybti7dSnGjkDsVqAkUgccE3/voices/KXxZd16DiBqt82nbarJx/7ziMjJhvVwsqj0oNMemu.mp3"
     }
    ],
    "npcs": {
     "consulta": "gGjaVIGkCSfKUIBYtNT2",
     "pitch": "NE7AIW5DoJ7lUosXV2KR",
-    "mercado": "otF9rqKzRHFgfwf6serQ"
+    "mercado": "otF9rqKzRHFgfwf6serQ",
+    "Arquivista": "lzvBSKYbNWDD0a6BaJSK",
+    "Bibliotecária": "NkMe1eztMQReztnhYfeX",
+    "Radialista": "aTTiK3YzK3dXETpuDE2h",
+    "Pregoeiro": "TUKJhQmz3RPYBNAgC5A1",
+    "Escrivã": "zKHQdbB8oaQ7roNTiDTK",
+    "Mestre de Combos": "vmVmHDKBkkCgbLVIOJRb",
+    "Domadora": "uvysWDLbKpA4XvpD3GI6",
+    "Guarda da Arena": "J5U94vRbS9drxnawJcoc",
+    "Viajante": "KXxZd16DiBqt82nbarJx"
+   },
+   "npcMood": {
+    "consulta": "[hurried]",
+    "pitch": "[nervous]",
+    "mercado": "[cheerful]",
+    "Arquivista": "[warmly]",
+    "Bibliotecária": "[softly]",
+    "Radialista": "[excited]",
+    "Pregoeiro": "[dramatically]",
+    "Escrivã": "[calm]",
+    "Mestre de Combos": "[energetic]",
+    "Domadora": "[mischievously]",
+    "Guarda da Arena": "[serious]",
+    "Viajante": "[curious]"
+   },
+   "npcAlias": {
+    "q-patrulha": "Arquivista",
+    "q-atraso": "Arquivista",
+    "q-resgate": "Arquivista",
+    "q-ler": "Bibliotecária",
+    "q-escuta": "Radialista",
+    "q-falar": "Pregoeiro",
+    "q-escrever": "Escrivã",
+    "q-chefe": "Guarda da Arena",
+    "guarda": "Guarda da Arena",
+    "leech": "Domadora",
+    "c-*": "Mestre de Combos",
+    "q-*": "Viajante"
    }
   },
   "en": {

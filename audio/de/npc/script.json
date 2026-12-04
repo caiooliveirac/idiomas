@@ -1,0 +1,342 @@
+{
+ "v": 1,
+ "lang": "de",
+ "model": "eleven_v4",
+ "made": "2026-12-04",
+ "source": "D-90: roteiro de voz dos moradores da Altstadt. `say` vai para a ElevenLabs com as tags de direção do v4; `de` é o texto que a tela mostra e a chave de busca na página.",
+ "clips": [
+  {
+   "id": "albers-hallo",
+   "npc": "Arquivista",
+   "sit": "greet",
+   "say": "[warmly] Guten Tag! [short pause] Im Archiv stapeln sich die Karteikarten. [softly] Gehen wir sie zusammen durch, bevor sie verstauben?",
+   "de": "Guten Tag! Im Archiv stapeln sich die Karteikarten. Gehen wir sie zusammen durch, bevor sie verstauben?",
+   "pt": "Boa tarde! No arquivo as fichas estão se empilhando. Vamos passar por elas juntos antes que peguem poeira?",
+   "file": "albers-hallo.mp3"
+  },
+  {
+   "id": "albers-rettung",
+   "npc": "Arquivista",
+   "sit": "greet",
+   "say": "[cautiously] Ein paar Karten sind dir neulich entwischt. [warmly] Holen wir sie zurück, solange du sie noch fast weißt?",
+   "de": "Ein paar Karten sind dir neulich entwischt. Holen wir sie zurück, solange du sie noch fast weißt?",
+   "pt": "Algumas fichas te escaparam esses dias. Vamos recuperá-las enquanto você ainda quase as sabe?",
+   "file": "albers-rettung.mp3"
+  },
+  {
+   "id": "albers-fertig",
+   "npc": "Arquivista",
+   "sit": "done",
+   "say": "[happy] Alles abgelegt. [laughs softly] So ordentlich war das Archiv lange nicht!",
+   "de": "Alles abgelegt. So ordentlich war das Archiv lange nicht!",
+   "pt": "Tudo arquivado. Fazia tempo que o arquivo não ficava tão arrumado!",
+   "file": "albers-fertig.mp3"
+  },
+  {
+   "id": "lindner-hallo",
+   "npc": "Bibliotecária",
+   "sit": "greet",
+   "say": "[softly] Willkommen in der Stadtbibliothek. [whispers] Für heute habe ich einen Text zurückgelegt, der genau zu deinem Niveau passt.",
+   "de": "Willkommen in der Stadtbibliothek. Für heute habe ich einen Text zurückgelegt, der genau zu deinem Niveau passt.",
+   "pt": "Bem-vindo à biblioteca municipal. Separei para hoje um texto bem no seu nível.",
+   "file": "lindner-hallo.mp3"
+  },
+  {
+   "id": "lindner-fertig",
+   "npc": "Bibliotecária",
+   "sit": "done",
+   "say": "[warmly] Du hast den Text geschafft. [softly] Morgen lege ich dir den nächsten zurück.",
+   "de": "Du hast den Text geschafft. Morgen lege ich dir den nächsten zurück.",
+   "pt": "Você venceu o texto. Amanhã separo o próximo.",
+   "file": "lindner-fertig.mp3"
+  },
+  {
+   "id": "jonas-hallo",
+   "npc": "Radialista",
+   "sit": "greet",
+   "say": "[excited] Hier ist Radio Altstadt! [laughs] Hör dir die Sendung an und erzähl mir danach, was du verstanden hast.",
+   "de": "Hier ist Radio Altstadt! Hör dir die Sendung an und erzähl mir danach, was du verstanden hast.",
+   "pt": "Aqui é a Rádio Altstadt! Ouça o programa e depois me conte o que entendeu.",
+   "file": "jonas-hallo.mp3"
+  },
+  {
+   "id": "jonas-fertig",
+   "npc": "Radialista",
+   "sit": "done",
+   "say": "[cheerful] Danke fürs Zuhören! [short pause] Die nächste Sendung läuft morgen früh.",
+   "de": "Danke fürs Zuhören! Die nächste Sendung läuft morgen früh.",
+   "pt": "Obrigado por ouvir! O próximo programa vai ao ar amanhã cedo.",
+   "file": "jonas-fertig.mp3"
+  },
+  {
+   "id": "ausrufer-hallo",
+   "npc": "Pregoeiro",
+   "sit": "greet",
+   "say": "[shouting] Hört, hört! [dramatically] Auf dem Marktplatz wird heute gesprochen, nicht nur zugehört. [laughs] Trau dich!",
+   "de": "Hört, hört! Auf dem Marktplatz wird heute gesprochen, nicht nur zugehört. Trau dich!",
+   "pt": "Ouçam, ouçam! Hoje na praça se fala, não só se escuta. Coragem!",
+   "file": "ausrufer-hallo.mp3"
+  },
+  {
+   "id": "ausrufer-fertig",
+   "npc": "Pregoeiro",
+   "sit": "done",
+   "say": "[proudly] Gut gesprochen! [shouting] Der ganze Platz hat zugehört.",
+   "de": "Gut gesprochen! Der ganze Platz hat zugehört.",
+   "pt": "Bem falado! A praça inteira ouviu.",
+   "file": "ausrufer-fertig.mp3"
+  },
+  {
+   "id": "kranz-hallo",
+   "npc": "Escrivã",
+   "sit": "greet",
+   "say": "[calm] Ich brauche ein paar Zeilen von dir. [warmly] Schreib sie, und ich zeige dir, wie ein Muttersprachler es sagen würde.",
+   "de": "Ich brauche ein paar Zeilen von dir. Schreib sie, und ich zeige dir, wie ein Muttersprachler es sagen würde.",
+   "pt": "Preciso de algumas linhas suas. Escreva, e eu te mostro como um nativo diria.",
+   "file": "kranz-hallo.mp3"
+  },
+  {
+   "id": "kranz-fertig",
+   "npc": "Escrivã",
+   "sit": "done",
+   "say": "[pleased] Dein Text liegt bei mir. [softly] Die Korrekturen findest du im Archiv.",
+   "de": "Dein Text liegt bei mir. Die Korrekturen findest du im Archiv.",
+   "pt": "Seu texto está comigo. As correções você encontra no arquivo.",
+   "file": "kranz-fertig.mp3"
+  },
+  {
+   "id": "okafor-hallo",
+   "npc": "Mestre de Combos",
+   "sit": "greet",
+   "say": "[energetic] Drei Sachen in einer Woche, und die Kombination sitzt. [chuckles] Fang mit der leichtesten an.",
+   "de": "Drei Sachen in einer Woche, und die Kombination sitzt. Fang mit der leichtesten an.",
+   "pt": "Três coisas numa semana e o combo fica firme. Comece pela mais fácil.",
+   "file": "okafor-hallo.mp3"
+  },
+  {
+   "id": "wache-leer",
+   "npc": "Guarda da Arena",
+   "sit": "greet",
+   "say": "[serious] Halt! [short pause] [sighs] Die Arena ist diese Woche noch leer.",
+   "de": "Halt! Die Arena ist diese Woche noch leer.",
+   "pt": "Alto! A arena ainda está vazia esta semana.",
+   "file": "wache-leer.mp3"
+  },
+  {
+   "id": "reisende-hallo",
+   "npc": "Viajante",
+   "sit": "greet",
+   "say": "[curious] Hallo! Ich bin auch neu in der Stadt. [nervous] Weißt du, wo es hier weitergeht?",
+   "de": "Hallo! Ich bin auch neu in der Stadt. Weißt du, wo es hier weitergeht?",
+   "pt": "Oi! Também sou nova na cidade. Sabe para onde se vai daqui?",
+   "file": "reisende-hallo.mp3"
+  },
+  {
+   "id": "allgemein-fertig",
+   "npc": "Viajante",
+   "sit": "done",
+   "say": "[happy] Erledigt. Gute Arbeit!",
+   "de": "Erledigt. Gute Arbeit!",
+   "pt": "Feito. Bom trabalho!",
+   "file": "allgemein-fertig.mp3"
+  },
+  {
+   "id": "weber-hallo",
+   "npc": "consulta",
+   "sit": "greet",
+   "say": "[hurried] [breathless] Notaufnahme, Dr. Weber. [sighs] Wir sind heute unterbesetzt. [urgent] Kannst du den Patienten in Kabine drei übernehmen? [short pause] Danach brauche ich eine kurze Übergabe.",
+   "de": "Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.",
+   "pt": "Pronto-socorro, Dr. Weber. Hoje estamos com equipe reduzida. Você pode assumir o paciente da cabine três? Depois preciso de uma passagem de plantão curta.",
+   "file": "weber-hallo.mp3"
+  },
+  {
+   "id": "lena-hallo",
+   "npc": "pitch",
+   "sit": "greet",
+   "say": "[nervous] Morgen ist Demo Day, [laughs nervously] und uns fehlt noch ein Pitch. [hopeful] Hast du zwei Minuten, um mir deine Idee zu verkaufen?",
+   "de": "Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?",
+   "pt": "Amanhã é o Demo Day e ainda falta um pitch. Você tem dois minutos para me vender sua ideia?",
+   "file": "lena-hallo.mp3"
+  },
+  {
+   "id": "yilmaz-hallo",
+   "npc": "mercado",
+   "sit": "greet",
+   "say": "[shouting] [cheerful] Frisches Obst, frisches Gemüse! [warmly] Was darf’s denn sein? [excited] Heute gibt es Erdbeeren aus der Pfalz.",
+   "de": "Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.",
+   "pt": "Fruta fresca, verdura fresca! O que vai ser? Hoje tem morango do Palatinado.",
+   "file": "yilmaz-hallo.mp3"
+  },
+  {
+   "id": "weber-richtig",
+   "npc": "consulta",
+   "sit": "richtig",
+   "say": "[relieved] Sehr gut. [short pause] Genau so machen wir das.",
+   "de": "Sehr gut. Genau so machen wir das.",
+   "pt": "Muito bem. É exatamente assim que fazemos.",
+   "file": "weber-richtig.mp3"
+  },
+  {
+   "id": "weber-falsch",
+   "npc": "consulta",
+   "sit": "falsch",
+   "say": "[calm] Moment. [short pause] Schau noch mal auf die Vitalzeichen, bevor du entscheidest.",
+   "de": "Moment. Schau noch mal auf die Vitalzeichen, bevor du entscheidest.",
+   "pt": "Espera. Olhe de novo os sinais vitais antes de decidir.",
+   "file": "weber-falsch.mp3"
+  },
+  {
+   "id": "weber-notfall",
+   "npc": "consulta",
+   "sit": "notfall",
+   "say": "[urgent] [shouting] Reanimationsraum, sofort! [breathless] Der Patient wird instabil!",
+   "de": "Reanimationsraum, sofort! Der Patient wird instabil!",
+   "pt": "Sala de reanimação, já! O paciente está ficando instável!",
+   "file": "weber-notfall.mp3"
+  },
+  {
+   "id": "weber-tschuess",
+   "npc": "consulta",
+   "sit": "tschuess",
+   "say": "[tired] [warmly] Danke für die Hilfe. [sighs] Was für eine Schicht.",
+   "de": "Danke für die Hilfe. Was für eine Schicht.",
+   "pt": "Obrigado pela ajuda. Que plantão.",
+   "file": "weber-tschuess.mp3"
+  },
+  {
+   "id": "lena-richtig",
+   "npc": "pitch",
+   "sit": "richtig",
+   "say": "[excited] Ja! [laughs] Das ist es! Genau so musst du es morgen sagen.",
+   "de": "Ja! Das ist es! Genau so musst du es morgen sagen.",
+   "pt": "Isso! É isso! É exatamente assim que você tem que dizer amanhã.",
+   "file": "lena-richtig.mp3"
+  },
+  {
+   "id": "lena-falsch",
+   "npc": "pitch",
+   "sit": "falsch",
+   "say": "[hesitant] Hm… [short pause] das verstehe ich noch nicht ganz. Erklär es mir einfacher.",
+   "de": "Hm… das verstehe ich noch nicht ganz. Erklär es mir einfacher.",
+   "pt": "Hum… ainda não entendi bem. Me explica mais simples.",
+   "file": "lena-falsch.mp3"
+  },
+  {
+   "id": "lena-tschuess",
+   "npc": "pitch",
+   "sit": "tschuess",
+   "say": "[warmly] Danke dir! [whispers] Drück mir morgen die Daumen.",
+   "de": "Danke dir! Drück mir morgen die Daumen.",
+   "pt": "Valeu! Torce por mim amanhã.",
+   "file": "lena-tschuess.mp3"
+  },
+  {
+   "id": "yilmaz-richtig",
+   "npc": "mercado",
+   "sit": "richtig",
+   "say": "[laughs] Na also, du sprichst ja schon richtig gut Deutsch! [warmly] Das macht drei Euro fünfzig.",
+   "de": "Na also, du sprichst ja schon richtig gut Deutsch! Das macht drei Euro fünfzig.",
+   "pt": "Olha só, você já fala alemão muito bem! Dá três euros e cinquenta.",
+   "file": "yilmaz-richtig.mp3"
+  },
+  {
+   "id": "yilmaz-falsch",
+   "npc": "mercado",
+   "sit": "falsch",
+   "say": "[chuckles] Wie bitte? [slowly] Noch mal, ganz langsam. Ich habe Zeit.",
+   "de": "Wie bitte? Noch mal, ganz langsam. Ich habe Zeit.",
+   "pt": "Como? De novo, bem devagar. Eu tenho tempo.",
+   "file": "yilmaz-falsch.mp3"
+  },
+  {
+   "id": "yilmaz-feilschen",
+   "npc": "mercado",
+   "sit": "feilschen",
+   "say": "[sarcastic] Zwei Euro? [laughs] Für Erdbeeren aus der Pfalz? Na gut… [sighs] weil du es bist.",
+   "de": "Zwei Euro? Für Erdbeeren aus der Pfalz? Na gut… weil du es bist.",
+   "pt": "Dois euros? Por morangos do Palatinado? Tá bom… porque é você.",
+   "file": "yilmaz-feilschen.mp3"
+  },
+  {
+   "id": "yilmaz-tschuess",
+   "npc": "mercado",
+   "sit": "tschuess",
+   "say": "[cheerful] Schönen Tag noch! [shouting] Und bis Samstag!",
+   "de": "Schönen Tag noch! Und bis Samstag!",
+   "pt": "Bom dia pra você! E até sábado!",
+   "file": "yilmaz-tschuess.mp3"
+  },
+  {
+   "id": "albers-richtig",
+   "npc": "Arquivista",
+   "sit": "richtig",
+   "say": "[pleased] Richtig. [softly] Diese Karte kommt ins hintere Fach.",
+   "de": "Richtig. Diese Karte kommt ins hintere Fach.",
+   "pt": "Certo. Esta ficha vai para a gaveta do fundo.",
+   "file": "albers-richtig.mp3"
+  },
+  {
+   "id": "albers-falsch",
+   "npc": "Arquivista",
+   "sit": "falsch",
+   "say": "[gently] Nicht ganz. [short pause] Keine Sorge, die sehen wir morgen wieder.",
+   "de": "Nicht ganz. Keine Sorge, die sehen wir morgen wieder.",
+   "pt": "Não exatamente. Não se preocupe, a gente vê de novo amanhã.",
+   "file": "albers-falsch.mp3"
+  },
+  {
+   "id": "jonas-richtig",
+   "npc": "Radialista",
+   "sit": "richtig",
+   "say": "[excited] Volltreffer! [laughs] Du hast besser zugehört als mein Chef.",
+   "de": "Volltreffer! Du hast besser zugehört als mein Chef.",
+   "pt": "Na mosca! Você ouviu melhor que meu chefe.",
+   "file": "jonas-richtig.mp3"
+  },
+  {
+   "id": "jonas-falsch",
+   "npc": "Radialista",
+   "sit": "falsch",
+   "say": "[chuckles] Fast! [short pause] Spul noch mal zurück, die Stelle ist schnell.",
+   "de": "Fast! Spul noch mal zurück, die Stelle ist schnell.",
+   "pt": "Quase! Volta de novo, esse trecho é rápido.",
+   "file": "jonas-falsch.mp3"
+  },
+  {
+   "id": "wache-kampf",
+   "npc": "Guarda da Arena",
+   "sit": "kampf",
+   "say": "[deep voice] [dramatically] Das Tor ist offen. [whispers] Viel Glück da drin.",
+   "de": "Das Tor ist offen. Viel Glück da drin.",
+   "pt": "O portão está aberto. Boa sorte lá dentro.",
+   "file": "wache-kampf.mp3"
+  },
+  {
+   "id": "wache-sieg",
+   "npc": "Guarda da Arena",
+   "sit": "sieg",
+   "say": "[shouting] [excited] Die Bestie ist gefallen! [laughs] So etwas habe ich lange nicht gesehen!",
+   "de": "Die Bestie ist gefallen! So etwas habe ich lange nicht gesehen!",
+   "pt": "A fera caiu! Fazia tempo que eu não via algo assim!",
+   "file": "wache-sieg.mp3"
+  },
+  {
+   "id": "okafor-richtig",
+   "npc": "Mestre de Combos",
+   "sit": "richtig",
+   "say": "[excited] Kombo! [laughs] Weiter so, noch zwei!",
+   "de": "Kombo! Weiter so, noch zwei!",
+   "pt": "Combo! Continue assim, faltam duas!",
+   "file": "okafor-richtig.mp3"
+  },
+  {
+   "id": "lindner-falsch",
+   "npc": "Bibliotecária",
+   "sit": "falsch",
+   "say": "[whispers] Psst… [softly] lies den Absatz noch einmal, ganz in Ruhe.",
+   "de": "Psst… lies den Absatz noch einmal, ganz in Ruhe.",
+   "pt": "Psiu… leia o parágrafo de novo, com calma.",
+   "file": "lindner-falsch.mp3"
+  }
+ ]
+}
