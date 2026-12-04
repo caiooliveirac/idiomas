@@ -1,8 +1,8 @@
 {
   "v": 1,
   "owner": "local",
-  "rev": 5,
-  "stacks": { "erdbeeren": 1, "holzleiste": 2, "glasscheibe": 1 },
+  "rev": 6,
+  "stacks": { "erdbeeren": 1, "holzleiste": 3, "glasscheibe": 1 },
   "uniques": {
     "karte-nord": { "iid": "karte-nord#1", "op": "quest:piloto-mapa@1:pedido-yilmaz", "t": 1796400000000, "origem": { "regiao": "de-altstadt", "npc": "frau-yilmaz", "quest": "piloto-mapa" }, "protegido": true },
     "notiz-fr": { "iid": "notiz-fr#1", "op": "quest:piloto-mapa@1:pedido-yilmaz", "t": 1796400000000, "origem": { "regiao": "de-altstadt", "npc": "frau-yilmaz", "quest": "piloto-mapa" }, "protegido": true },
@@ -10,10 +10,11 @@
     "leim": { "iid": "leim#1", "op": "obter:leim:werkstatt-hof", "t": 1796400900000, "origem": { "regiao": "de-altstadt", "lugar": "werkstatt-hof" }, "protegido": false }
   },
   "ledger": [
-    { "op": "quest:piloto-mapa@1:pedido-yilmaz", "rev": 1, "kind": "obter", "t": 1796400000000, "add": { "karte-nord": 1, "notiz-fr": 1, "erdbeeren": 2 } },
-    { "op": "quest:piloto-mapa@1:karte-sued", "rev": 2, "kind": "trocar", "t": 1796400240000, "remove": { "erdbeeren": 1 }, "add": { "karte-sued": 1 } },
-    { "op": "obter:holzleiste:werkstatt-hof:1", "rev": 3, "kind": "obter", "t": 1796400600000, "add": { "holzleiste": 2 } },
-    { "op": "obter:glasscheibe:herr-brandt:1", "rev": 4, "kind": "obter", "t": 1796400720000, "add": { "glasscheibe": 1 } },
-    { "op": "obter:leim:werkstatt-hof", "rev": 5, "kind": "obter", "t": 1796400900000, "add": { "leim": 1 } }
+    { "op": "quest:piloto-mapa@1:pedido-yilmaz", "rev": 1, "kind": "obter", "t": 1796400000000, "add": { "karte-nord": 1, "notiz-fr": 1, "erdbeeren": 2 }, "origem": { "regiao": "de-altstadt", "npc": "frau-yilmaz", "quest": "piloto-mapa" } },
+    { "op": "quest:piloto-mapa@1:karte-sued", "rev": 2, "kind": "trocar", "t": 1796400240000, "remove": { "erdbeeren": 1 }, "lotes": { "erdbeeren": [{ "op": "quest:piloto-mapa@1:pedido-yilmaz", "qtd": 1 }] }, "add": { "karte-sued": 1 }, "origem": { "regiao": "de-altstadt", "npc": "herr-brandt", "quest": "piloto-mapa" } },
+    { "op": "obter:holzleiste:werkstatt-hof:1", "rev": 3, "kind": "obter", "t": 1796400600000, "add": { "holzleiste": 2 }, "origem": { "regiao": "de-altstadt", "lugar": "werkstatt-hof" } },
+    { "op": "obter:glasscheibe:herr-brandt:1", "rev": 4, "kind": "obter", "t": 1796400720000, "add": { "glasscheibe": 1 }, "origem": { "regiao": "de-altstadt", "npc": "herr-brandt" } },
+    { "op": "obter:leim:werkstatt-hof", "rev": 5, "kind": "obter", "t": 1796400900000, "add": { "leim": 1 }, "origem": { "regiao": "de-altstadt", "lugar": "werkstatt-hof" } },
+    { "op": "obter:holzleiste:herr-brandt:1", "rev": 6, "kind": "obter", "t": 1796401000000, "add": { "holzleiste": 1 }, "origem": { "regiao": "de-altstadt", "npc": "herr-brandt" } }
   ]
 }

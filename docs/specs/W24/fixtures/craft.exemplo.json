@@ -1,10 +1,21 @@
 {
-  "_nota": "Comando de fabricação sobre inventory.exemplo.json (rev 5). Reenviar o mesmo comando devolve o mesmo resultado sem mudar nada.",
-  "comando": { "v": 1, "key": "craft:rahmen-bauen@1:c-7f3k2a", "recipe": "rahmen-bauen", "recipeVersion": 1, "expectedRev": 5, "t": 1796401200000 },
+  "_nota": "Comando de fabricação sobre inventory.exemplo.json (rev 6). Reenviar o mesmo comando devolve o mesmo resultado sem mudar nada. As duas ripas saem do lote mais antigo (oficina); a que veio de Herr Brandt fica, com a procedência dela.",
+  "comando": { "v": 1, "key": "craft:rahmen-bauen@1:c-7f3k2a", "recipe": "rahmen-bauen", "recipeVersion": 1, "expectedRev": 6, "t": 1796401200000 },
   "esperado": {
-    "rev": 6,
-    "stacks": { "erdbeeren": 1, "bilderrahmen": 1 },
+    "rev": 7,
+    "stacks": { "erdbeeren": 1, "holzleiste": 1, "bilderrahmen": 1 },
     "uniquesMantidos": ["karte-nord", "notiz-fr", "karte-sued", "leim"],
-    "lancamento": { "op": "craft:rahmen-bauen@1:c-7f3k2a", "rev": 6, "kind": "usar", "t": 1796401200000, "remove": { "holzleiste": 2, "glasscheibe": 1 }, "add": { "bilderrahmen": 1 } }
+    "lancamento": {
+      "op": "craft:rahmen-bauen@1:c-7f3k2a", "rev": 7, "kind": "usar", "t": 1796401200000,
+      "remove": { "holzleiste": 2, "glasscheibe": 1 },
+      "lotes": { "holzleiste": [{ "op": "obter:holzleiste:werkstatt-hof:1", "qtd": 2 }], "glasscheibe": [{ "op": "obter:glasscheibe:herr-brandt:1", "qtd": 1 }] },
+      "add": { "bilderrahmen": 1 },
+      "origem": { "regiao": "de-altstadt", "lugar": "werkstatt-hof", "receita": "rahmen-bauen" }
+    },
+    "lotesAbertos": {
+      "erdbeeren": [{ "op": "quest:piloto-mapa@1:pedido-yilmaz", "qtd": 1, "origem": { "regiao": "de-altstadt", "npc": "frau-yilmaz", "quest": "piloto-mapa" } }],
+      "holzleiste": [{ "op": "obter:holzleiste:herr-brandt:1", "qtd": 1, "origem": { "regiao": "de-altstadt", "npc": "herr-brandt" } }],
+      "bilderrahmen": [{ "op": "craft:rahmen-bauen@1:c-7f3k2a", "qtd": 1, "origem": { "regiao": "de-altstadt", "lugar": "werkstatt-hof", "receita": "rahmen-bauen" } }]
+    }
   }
 }

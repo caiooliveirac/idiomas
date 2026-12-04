@@ -65,7 +65,7 @@ Cada critério recebe um identificador estável para o rastreio (r4t4). O texto 
 | Critério antigo | Destino | Situação |
 |---|---|---|
 | catálogo tipado | RPG-16.1 | coberto |
-| proveniência | RPG-16.1 (origem) e **RPG-16.h1**: a procedência fica gravada por exemplar obtido, não só no catálogo | herdado |
+| proveniência | RPG-16.1 (origem) e **RPG-16.h1**: a procedência fica gravada por exemplar obtido, não só no catálogo (INV-11 e INV-12 da 2.2: por aquisição, também para empilhável) | herdado |
 | inventário e uso | RPG-16.2, RPG-16.6 (consumo) | coberto |
 | diário de coleção | RPG-17.4 e **RPG-17.h1**: o progresso da coleção aparece no diário, com pista das peças que faltam | herdado |
 | recompensa concreta | RPG-17.3 | coberto |
@@ -171,7 +171,7 @@ Nenhum desses documentos foi reescrito aqui. A r4t4 e a r8t3 aplicam a tabela ao
 
 ### 2.2 `Inventory` v1 **[proposta]**
 
-Ponto de partida **[código]**: o núcleo tem `Inventory { items: Record<string, number>; ops: string[] }` e `applyOp` em `src/lib/rpg/items.ts` (`origin/main@801d8be`). `applyOp` é tudo ou nada, ignora operação já aplicada (`inv.ops.includes(op.id)`), recusa `vender` e `descartar` de item `protegido` e limita item `unico` a 1. Falta nele: versão, revisão para concorrência, procedência por exemplar, razão auditável (só guarda os ids das operações) e regra para `recuperar` (o tipo `OpKind` tem o valor, `applyOp` não o trata de modo especial).
+Ponto de partida **[código]**: o núcleo tem `Inventory { items: Record<string, number>; ops: string[] }` e `applyOp` em `src/lib/rpg/items.ts` (`origin/main@801d8be`). `applyOp` é tudo ou nada, ignora operação já aplicada (`inv.ops.includes(op.id)`), recusa `vender` e `descartar` de item `protegido` e limita item `unico` a 1. Falta nele: versão, revisão para concorrência, procedência por aquisição (único e empilhável), razão auditável (só guarda os ids das operações) e regra para `recuperar` (o tipo `OpKind` tem o valor, `applyOp` não o trata de modo especial).
 
 ```ts
 /** Documento persistido dentro de rpg/save. Neutro de idioma. */
@@ -183,13 +183,17 @@ interface InventoryV1 {
   uniques: Record<ItemId, UniqueHeld> // únicos: no máximo um exemplar por item
   ledger: LedgerEntry[]               // razão append-only; a verdade do inventário
 }
+/** Procedência de uma aquisição: onde, de quem, por qual quest ou receita. */
+interface Origem { regiao: string; npc?: string; lugar?: string; quest?: string; receita?: string }
 interface UniqueHeld {
-  iid: string                         // identidade do exemplar, estável: '<item>#<n>'
+  iid: string                         // identidade do exemplar, estável: '<item>#<n>', n = vez em que o item entrou
   op: string                          // lançamento que o trouxe
   t: number
-  origem: { regiao: string; npc?: string; lugar?: string; quest?: string }
-  protegido: boolean                  // cópia do catálogo no momento da obtenção
+  origem: Origem                      // cópia da `origem` do lançamento `op`
+  protegido: boolean                  // catálogo no momento da obtenção, ou herdado das peças consumidas (INV-6)
 }
+/** Parte de uma saída de empilhável: quantas unidades saíram do lote aberto pelo lançamento `op`. */
+interface LoteRef { op: string; qtd: number }
 interface LedgerEntry {
   op: string                          // chave de idempotência, única no razão
   rev: number                         // revisão que este lançamento criou
@@ -197,9 +201,14 @@ interface LedgerEntry {
   t: number
   add?: Record<ItemId, number>
   remove?: Record<ItemId, number>
+  origem?: Origem                     // obrigatória quando há `add`: vale para tudo o que este lançamento trouxe
+  lotes?: Record<ItemId, LoteRef[]>   // obrigatório para cada empilhável em `remove`: de que aquisições saiu
 }
 /** Todo pedido de mudança chega como comando; a resposta é dado, nunca exceção. */
-interface InventoryCommand { v: 1; op: string; kind: LedgerEntry['kind']; expectedRev: number; t: number; add?: Record<ItemId, number>; remove?: Record<ItemId, number> }
+interface InventoryCommand { v: 1; op: string; kind: LedgerEntry['kind']; expectedRev: number; t: number; add?: Record<ItemId, number>; remove?: Record<ItemId, number>
+  origem?: Origem                     // obrigatória quando há `add`
+  lotes?: Record<ItemId, LoteRef[]>   // opcional: escolhe os lotes; ausente = o mais antigo primeiro (INV-12)
+}
 type InventoryResult = { ok: true; inv: InventoryV1; repetida: boolean } | { ok: false; inv: InventoryV1; motivo: string }
 ```
 
@@ -213,16 +222,20 @@ Invariantes:
 | INV-4 | **Idempotência:** cada `op` entra no razão no máximo uma vez. Reenviar um comando já aplicado devolve `ok` com `repetida: true` e o mesmo documento. | repetir comando; recarregar e repetir |
 | INV-5 | **Atomicidade:** um comando aplica tudo ou nada. Falha devolve o documento de entrada intacto e um motivo em português. | comando com insumo faltando |
 | INV-6 | **Item de missão protegido:** item `protegido` não sai por `vender`, `descartar` nem `trocar` fora de quest. Só sai por `usar`, quando a receita, a coleção ou a quest que o consome está nos `usos` do item. O produto de uma montagem que consome peças protegidas nasce protegido. | tentar cada saída proibida |
-| INV-7 | **Recuperação sem segunda cópia:** `recuperar` só é aceito para item protegido que o razão mostra como obtido, que não está em mãos e que não foi consumido por um `usar` legítimo. O exemplar volta com o mesmo `iid`. | perder por falha injetada, recuperar, tentar recuperar de novo |
+| INV-7 | **Recuperação sem segunda cópia:** `recuperar` só é aceito para item protegido que o razão mostra como obtido, que não está em mãos e que não foi consumido por um `usar` legítimo. O exemplar volta com o mesmo `iid` e o lançamento `recuperar` repete a `origem` da aquisição original. | perder por falha injetada, recuperar, tentar recuperar de novo |
 | INV-8 | O inventário não tem campo de idioma e não guarda evidência. O nome exibido vem do catálogo. | leitura do schema |
 | INV-9 | **Concorrência:** comando com `expectedRev` diferente de `rev` é recusado sem efeito, salvo se o `op` já está no razão (aí vale INV-4). `rev` é igual ao número de lançamentos. | duas abas; fixture |
 | INV-10 | O jogador só vê "feito" depois que o agregado foi gravado. Falha de gravação deixa o comando pendente, nunca confirmado. | corte antes e depois da gravação |
+| INV-11 | **Procedência por aquisição (RPG-16.h1):** todo lançamento com `add` tem `origem`, uma só; o que vem de duas origens são dois lançamentos. Para empilhável, cada lançamento que o traz abre um **lote** `(op, item)` com a quantidade e a `origem` do lançamento. O saldo de um lote é o que entrou menos o que os `lotes` de saídas posteriores tiraram dele; nunca fica negativo, e a soma dos saldos dos lotes de um item é igual a `stacks[item]`. Para único, `uniques[item].origem` é igual à `origem` do lançamento `uniques[item].op`. Comando com `add` e sem `origem` é recusado. | recalcular os lotes abertos a partir do razão e comparar com `stacks`; entrada sem origem |
+| INV-12 | **Consumo por lote:** toda saída de empilhável grava em `lotes[item]` de que lotes saiu, somando exatamente a quantidade removida, sem lote repetido. Se o comando não nomeia lotes, sai primeiro o mais antigo (menor `rev`), seguindo até completar. O comando pode nomear os lotes quando a ficção pede um exemplar específico ("os morangos da Frau Yilmaz"). Lote inexistente, de outro item ou sem saldo recusa o comando sem efeito. A escolha fica gravada no lançamento e nunca é recalculada. Único não usa `lotes`: o lote dele é o próprio `uniques[item].op`. | saída sem lote nomeado, com lote nomeado e com lote sem saldo |
 
-Relação com o núcleo: `items` do núcleo é `stacks` mais um `1` para cada chave de `uniques`; `ops` é a lista de `ledger[].op`. A função de projeção é trivial e mantém `applyOp`, `montar`, `step` e `validate` funcionando sem mudança. O que o contrato pede ao núcleo fica na seção 4.
+Onde a procedência do empilhável fica gravada: no razão, que é persistido inteiro. `stacks` continua sendo só o total, uma projeção para leitura rápida, como `uniques`. Os lotes abertos são outra projeção do mesmo razão (entradas com `origem` menos as saídas com `lotes`), e é ela que a tela de inspeção do item (RPG-16.4) mostra: "2 da oficina do pátio, 1 de Herr Brandt". Não há um segundo mapa de lotes no documento para não criar duas verdades que possam divergir.
 
-Em aberto: compactação do razão quando ficar grande (proposta: fotografia do estado mais o conjunto de `op` já aplicados, mantendo INV-4); dono do `owner` quando houver mais de um jogador.
+Relação com o núcleo: `items` do núcleo é `stacks` mais um `1` para cada chave de `uniques`; `ops` é a lista de `ledger[].op`. A função de projeção é trivial e mantém `applyOp`, `montar`, `step` e `validate` funcionando sem mudança. Diferença a registrar: quando chega um item `unico` que já está em mãos, o `applyOp` do núcleo aceita a operação e descarta o excedente; este contrato recusa o comando inteiro (R-9), para que uma fabricação não gaste insumo sem entregar produto. O que o contrato pede ao núcleo fica na seção 4.
 
-Fixture: [fixtures/inventory.exemplo.json](fixtures/inventory.exemplo.json), com catálogo de apoio em [fixtures/catalogo.exemplo.json](fixtures/catalogo.exemplo.json).
+Em aberto: compactação do razão quando ficar grande (proposta: fotografia do estado, mais o conjunto de `op` já aplicados para manter INV-4, mais os lotes abertos com saldo e `origem` para manter INV-11 e INV-12); dono do `owner` quando houver mais de um jogador.
+
+Fixture: [fixtures/inventory.exemplo.json](fixtures/inventory.exemplo.json), com catálogo de apoio em [fixtures/catalogo.exemplo.json](fixtures/catalogo.exemplo.json). As ripas (`holzleiste`) vêm de duas origens, a oficina e Herr Brandt, e a troca dos morangos grava o lote de onde saiu.
 
 ### 2.3 `Recipe` v1 **[proposta]**
 
@@ -250,8 +263,11 @@ interface CraftCommandV1 {
   recipeVersion: number
   expectedRev: number
   t: number
+  onde?: { regiao: string; lugar?: string }   // obrigatório quando a receita não tem `onde`
 }
 ```
+
+A fabricação é um comando de inventário (2.2) com `kind: 'usar'`, `op` igual a `key`, `remove` com os insumos de `consome: true`, `add` com o produto e `origem` igual ao `onde` da receita (ou do comando) mais `receita: <id>`. Vale tudo o que vale para qualquer comando: único entra e sai por `uniques`, empilhável por `stacks`, e a saída de empilhável grava os lotes (INV-12).
 
 Chave de idempotência: para `repete: 'uma_vez'`, a chave é fixa, `craft:<id>` (mesma ideia do `montar:<coleção>` do núcleo). Para `repete: 'sempre'`, o cliente gera `craft:<id>@<version>:<sufixo>` **antes** de enviar e a guarda junto do comando pendente; clique duplo, reenvio e recarga reusam a mesma chave.
 
@@ -259,16 +275,17 @@ Chave de idempotência: para `repete: 'uma_vez'`, a chave é fixa, `craft:<id>` 
 |---|---|---|
 | R-1 | **Transação atômica:** ou todos os insumos existem, os consumíveis saem e o produto entra num único lançamento `usar`, ou nada muda. | fabricar com tudo; fabricar faltando um insumo |
 | R-2 | **Idempotência por chave:** o mesmo `key` fabrica uma vez. A repetição devolve o resultado já registrado. | repetir o comando |
-| R-3 | Insumos e produtos existem no catálogo, com quantidades inteiras positivas. | validação estática |
+| R-3 | Insumos e produtos existem no catálogo, com quantidades inteiras positivas. Item `unico` só aparece com quantidade 1. | validação estática |
 | R-4 | Receita não consome item protegido, salvo se o produto também é protegido e a receita está nos `usos` do item (INV-6). | validação estática |
 | R-5 | **Sem ganho em ciclo:** no grafo de receitas, nenhum ciclo devolve mais do que consome (A → 2 A, direto ou por outras receitas). | busca de ciclo no catálogo de receitas |
 | R-6 | Fabricar não paga XP nem gera evidência. Se a receita exigir ler uma instrução, o desafio é uma passagem da quest, e a evidência sai dela (2.4). | leitura do schema |
 | R-7 | `recipeVersion` diferente da versão atual recusa o comando sem efeito; o jogador vê a receita atualizada. | comando com versão velha |
 | R-8 | Receita `uma_vez` cujo produto é `unico`: depois de feita, o comando sempre devolve `repetida`. | repetir depois de recarregar |
+| R-9 | **Únicos na fabricação:** insumo `unico` consumido sai de `uniques` e nunca toca `stacks`; insumo `unico` com `consome: false` só precisa estar em `uniques`. Produto `unico` entra em `uniques` com `iid`, `op` igual à chave, `origem` da fabricação e `protegido` pelo catálogo ou herdado das peças (INV-6). Se o produto `unico` já está em mãos, o comando é recusado sem gastar insumo. Depois de qualquer fabricação valem INV-2, INV-3 e INV-11. | fabricar consumindo um único; montar três únicos num único; fabricar único que já se tem |
 
-Relação com coleção: a montagem de uma `CollectionDef` é o caso `kind: 'montar'`, `repete: 'uma_vez'`, insumos iguais a uma unidade de cada peça. O contrato não troca `montar` do núcleo; diz que as duas coisas obedecem aos mesmos R-1 a R-8.
+Relação com coleção: a montagem de uma `CollectionDef` é o caso `kind: 'montar'`, `repete: 'uma_vez'`, insumos iguais a uma unidade de cada peça. O contrato não troca `montar` do núcleo; diz que as duas coisas obedecem aos mesmos R-1 a R-9.
 
-Fixtures: [fixtures/recipe.exemplo.json](fixtures/recipe.exemplo.json) e o comando com resultado esperado em [fixtures/craft.exemplo.json](fixtures/craft.exemplo.json). Os nomes (`Bilderrahmen`, `Holzleiste`) são exemplo e passam pela curadoria.
+Fixtures: [fixtures/recipe.exemplo.json](fixtures/recipe.exemplo.json), o comando com resultado esperado em [fixtures/craft.exemplo.json](fixtures/craft.exemplo.json) (lançamento com `lotes` e `origem`, e os lotes que sobram) e [fixtures/recipe.montar.exemplo.json](fixtures/recipe.montar.exemplo.json), a montagem do mapa do núcleo escrita como receita: três peças únicas protegidas viram um produto único protegido. Os nomes (`Bilderrahmen`, `Holzleiste`) são exemplo e passam pela curadoria.
 
 ### 2.4 `LearningEvidence` v1 **[proposta]**
 
@@ -567,8 +584,8 @@ A r3r3t3 ainda não entregou esses cinco contratos. A tabela usa a definição q
 
 | Contrato vizinho | Definição de hoje (núcleo) | Como os contratos daqui se encaixam | Pedido a quem fechar o contrato |
 |---|---|---|---|
-| **Item** | `ItemDef` e `Catalog` em `items.ts`: `id`, `kind`, `nome`, `glosa`, `origem`, `usos`, `raridade`, `protegido?`, `unico?` | `Inventory` usa `unico` para escolher entre `stacks` e `uniques` e `protegido` para INV-6. `Recipe` cita itens por id. `UniqueHeld.origem` é a procedência do exemplar; `ItemDef.origem` continua sendo a do catálogo | `ItemDef` não tem `v`, não tem idioma do `nome` (hoje vem implícito da região) e não lista as formas de aquisição (RPG-16.1, RPG-16.h4). `usos` precisa aceitar id de receita |
-| **Collection** | `CollectionDef`, `progress`, `montar` em `collections.ts` | A montagem é o caso `kind: 'montar'` de `Recipe`, com os mesmos R-1 a R-8. O produto herda proteção (INV-6) | `CollectionDef` não tem `v` nem versão; a chave `montar:<id>` não leva versão. Faltam coleção entre regiões como dado e segunda forma de obter peça (RPG-17.7, .8), que hoje só existem dentro da quest-piloto |
+| **Item** | `ItemDef` e `Catalog` em `items.ts`: `id`, `kind`, `nome`, `glosa`, `origem`, `usos`, `raridade`, `protegido?`, `unico?` | `Inventory` usa `unico` para escolher entre `stacks` e `uniques` e `protegido` para INV-6. `Recipe` cita itens por id. `LedgerEntry.origem` é a procedência de cada aquisição (lote de empilhável ou exemplar único, INV-11); `ItemDef.origem` continua sendo a do catálogo | `ItemDef` não tem `v`, não tem idioma do `nome` (hoje vem implícito da região) e não lista as formas de aquisição (RPG-16.1, RPG-16.h4). `usos` precisa aceitar id de receita |
+| **Collection** | `CollectionDef`, `progress`, `montar` em `collections.ts` | A montagem é o caso `kind: 'montar'` de `Recipe`, com os mesmos R-1 a R-9. O produto herda proteção (INV-6) | `CollectionDef` não tem `v` nem versão; a chave `montar:<id>` não leva versão. Faltam coleção entre regiões como dado e segunda forma de obter peça (RPG-17.7, .8), que hoje só existem dentro da quest-piloto |
 | **QuestGraph** | `QuestDef`, `QNode`, `Edge`, `Run`, `step`, `restaurar`, `abandonar` em `quest.ts`; `validate` em `validate.ts` | `DirectorQuest.graph` é o `QuestDef` sem texto; `materializar` devolve um `QuestDef`. `step` devolve `Evidence`, que o adaptador completa até `LearningEvidence` | `Run` precisa guardar a faixa servida por idioma (LP-8) e o id de tentativa (LE-4). `Evidence` precisa de `result`: hoje passar pela passagem é sempre sucesso, então não há como registrar erro nem resposta parcial (RPG-18.9, "resposta inesperada"). `Edge.desafio` precisa de um id de desafio para a `unit` (LE-5) |
 | **Hint** | `QNode.ajuda` (tupla de 5 textos), `ajuda()` e `ASSISTED_FROM = 4` em `quest.ts` | `LearningEvidence.help.max` usa a escada de 6 da 2.4.1, com a tabela de conversão | Decidir 5 ou 6 degraus (proponho 6, separando "exemplo" de "solução guiada"). Marcar por degrau se ele mostra o alvo (`touchedTarget`): na quest-piloto o degrau 3 do nó `markt` cita "Karte" e "fehlt", que são o alvo de escuta, e hoje a evidência sai independente. `Run.ajuda` conta a ajuda por nó, mas a pista vista num nó pode valer para o desafio do seguinte |
 | **Travel** | `Edge.viagem { de, para }` e a regra "final na região de casa" em `validate.ts`; regiões pelos ids do atlas da #122 (`de-altstadt`, `fr-saint-claire`) | `Inventory` é neutro de idioma e atravessa a viagem intacto (RPG-19.10). Ao chegar, o próximo desafio resolve o `LanguageProfile` do idioma do desafio (LP-1). A evidência vai para o log desse idioma (LE-3) | Falta o estado de viagem em si (partida confirmada, chegada confirmada, retomada) e o custo; sem eles RPG-19.h1 não tem onde ser testado. V-10 pede volta sem moeda e sem desafio. O adaptador para `RegionExit` da #122 fica com quem fechar `Travel`, sem tocar na #122 |
@@ -591,10 +608,11 @@ Todas em [fixtures/](fixtures/). São exemplos mínimos, com nomes provisórios.
 
 | Arquivo | Contrato | O que mostra |
 |---|---|---|
-| `inventory.exemplo.json` | `Inventory` v1 | 3 empilháveis, 4 únicos (3 protegidos), razão de 5 lançamentos que fecha com o estado |
+| `inventory.exemplo.json` | `Inventory` v1 | 3 empilháveis, 4 únicos (3 protegidos), razão de 6 lançamentos com `origem` e `lotes` que fecha com o estado; ripas de duas origens |
 | `catalogo.exemplo.json` | apoio (forma de `ItemDef` do núcleo) | os 8 itens citados |
 | `recipe.exemplo.json` | `Recipe` v1 | 2 insumos consumidos, 1 ferramenta, 1 produto, repetível |
-| `craft.exemplo.json` | `CraftCommand` v1 | comando com chave e o inventário esperado depois |
+| `craft.exemplo.json` | `CraftCommand` v1 | comando com chave, o inventário esperado depois e os lotes que sobram |
+| `recipe.montar.exemplo.json` | `Recipe` v1 | montagem `uma_vez` de três peças únicas protegidas num produto único protegido |
 | `profile.tr-iniciante.json` | `LanguageProfile` v1 | turco, iniciante absoluto, sem dados |
 | `profile.fr-intermediario.json` | `LanguageProfile` v1 | francês B1 declarado, escuta medida mais baixa |
 | `evidence.independente.json` | `LearningEvidence` v1 | leitura em francês com ajuda só de navegação; evento que paga |
@@ -608,7 +626,7 @@ Verificação: [fixtures/contratos.check.ts](fixtures/contratos.check.ts) confer
 npx vitest run --config docs/specs/W24/fixtures/vitest.config.ts
 ```
 
-Resultado em 04/12/2026: 43 testes, todos passando. Saída em [docs/evidencias/issue-176/fixtures-check.txt](../../evidencias/issue-176/fixtures-check.txt).
+Resultado em 04/12/2026: 53 testes, todos passando. Saída em [docs/evidencias/issue-176/fixtures-check.txt](../../evidencias/issue-176/fixtures-check.txt).
 
 O que as fixtures não cobrem: `recuperar` (INV-7), corte de gravação (INV-10), ciclo de receitas (R-5), viagem (V-10, V-11) e dependência entre quests (V-06). São casos para a simulação da r4t3 e da r8t2.
 
@@ -619,8 +637,8 @@ O backlog (linha 80) manda C0 congelar só contratos estáveis: Item, Inventory,
 **Congela em C0, depois da revisão do dono:**
 
 - A numeração da seção 1: RPG-16 a RPG-21 pela lista canônica, AD-16 a AD-20 como apelido da antiga, e os 25 critérios herdados.
-- Em `Inventory`: a forma `stacks` + `uniques` + `ledger`, o campo `v`, a chave de idempotência por operação e os invariantes INV-1 a INV-10.
-- Em `Recipe`: insumo com `consome`, produto, `repete`, comando com chave e os invariantes R-1 a R-8.
+- Em `Inventory`: a forma `stacks` + `uniques` + `ledger`, o campo `v`, a chave de idempotência por operação e os invariantes INV-1 a INV-12, com a procedência por aquisição no razão e a saída por lote.
+- Em `Recipe`: insumo com `consome`, produto, `repete`, comando com chave e os invariantes R-1 a R-9.
 - Em `LearningEvidence`: os dois modos, a regra LE-2 que os separa, a regra LE-1 (assistida não vale maestria), o idioma da interação (LE-3) e a projeção em `LearningEvent` sem mudar `events.ts` e a ida e volta sem perda (LE-10, chaves de `meta` da 2.4.4).
 - Em `LanguageProfile`: `Band` com A0, as três fontes do nível declarado, a regra de não servir acima do declarado e os invariantes LP-1 a LP-8.
 - Em `DirectorQuest`: a separação entre grafo e variantes, os campos `locale`, `difficulty` sem eixo linguístico, `seed`, `sources`, `materials`, e a lista V-01 a V-25 como condição de publicação.

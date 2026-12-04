@@ -18,6 +18,8 @@ const craft = load('craft.exemplo.json')
 const BANDS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
 type Qty = Record<string, number>
+type Origem = { regiao: string; npc?: string; lugar?: string; quest?: string; receita?: string }
+type Lote = { op: string; qtd: number; origem: Origem }
 /** Projeção do razão: o inventário é a soma dos lançamentos (INV-3). */
 function fold(ledger: { add?: Qty; remove?: Qty }[]): Qty {
   const q: Qty = {}
@@ -29,22 +31,109 @@ function fold(ledger: { add?: Qty; remove?: Qty }[]): Qty {
   return q
 }
 const held = (i: any): Qty => ({ ...i.stacks, ...Object.fromEntries(Object.keys(i.uniques).map(id => [id, 1])) })
+const unico = (id: string) => !!cat.get(id)?.unico
 
-/** Fabricação de referência do contrato Recipe v1: tudo ou nada, idempotente pela chave (R-1, R-2). */
-function fabricar(i: any, r: any, cmd: any): { ok: boolean; inv: any; repetida?: boolean; motivo?: string } {
-  if (i.ledger.some((l: any) => l.op === cmd.key)) return { ok: true, inv: i, repetida: true }
+/** Lotes abertos dos empilháveis (INV-11): cada entrada é um lote; cada saída diz de que lotes tirou (INV-12). */
+function lotesAbertos(ledger: any[]): Record<string, Lote[]> {
+  const lotes: Record<string, Lote[]> = {}
+  for (const l of ledger) {
+    for (const [id, n] of Object.entries<number>(l.remove || {})) {
+      if (unico(id)) continue
+      const refs: { op: string; qtd: number }[] = l.lotes?.[id] || []
+      if (refs.reduce((s, r) => s + r.qtd, 0) !== n) throw new Error(`${l.op}: lotes de ${id} não somam ${n}`)
+      for (const r of refs) {
+        const lote = (lotes[id] || []).find(x => x.op === r.op)
+        if (!lote || lote.qtd < r.qtd) throw new Error(`${l.op}: lote ${r.op} de ${id} sem saldo`)
+        lote.qtd -= r.qtd
+      }
+    }
+    for (const [id, n] of Object.entries<number>(l.add || {})) if (!unico(id)) (lotes[id] ||= []).push({ op: l.op, qtd: n, origem: l.origem })
+  }
+  for (const id of Object.keys(lotes)) { lotes[id] = lotes[id].filter(x => x.qtd > 0); if (!lotes[id].length) delete lotes[id] }
+  return lotes
+}
+
+type Res = { ok: boolean; inv: any; repetida?: boolean; motivo?: string }
+/** Aplicação de referência de um comando de inventário (Inventory v1): tudo ou nada, idempotente pelo `op`.
+ *  Único entra e sai por `uniques`, empilhável por `stacks`; a saída de empilhável escolhe lotes (PEPS se o comando não disser). */
+function aplicar(i: any, cmd: any): Res {
+  if (i.ledger.some((l: any) => l.op === cmd.op)) return { ok: true, inv: i, repetida: true }
   if (cmd.expectedRev !== i.rev) return { ok: false, inv: i, motivo: 'revisão diferente da esperada' }
+  const remove: Qty = cmd.remove || {}, add: Qty = cmd.add || {}
+  for (const [id, n] of [...Object.entries(remove), ...Object.entries(add)]) {
+    if (!cat.has(id)) return { ok: false, inv: i, motivo: `item desconhecido: ${id}` }
+    if (!Number.isInteger(n) || n < 1 || (unico(id) && n !== 1)) return { ok: false, inv: i, motivo: `quantidade inválida de ${id}` }
+  }
+  const stacks: Qty = { ...i.stacks }, uniques: Record<string, any> = { ...i.uniques }, lotes: Record<string, { op: string; qtd: number }[]> = {}
+  const abertos = lotesAbertos(i.ledger)
+  let consumiuProtegido = false
+  for (const [id, n] of Object.entries(remove)) {
+    const def = cat.get(id)
+    if (def.protegido && (cmd.kind === 'vender' || cmd.kind === 'descartar')) return { ok: false, inv: i, motivo: `${def.glosa} é item de missão` }
+    if (def.unico) {
+      if (!uniques[id]) return { ok: false, inv: i, motivo: `falta ${id}` }
+      consumiuProtegido ||= uniques[id].protegido
+      delete uniques[id]
+      continue
+    }
+    if ((stacks[id] || 0) < n) return { ok: false, inv: i, motivo: `falta ${id}` }
+    let refs: { op: string; qtd: number }[] = cmd.lotes?.[id]
+    if (!refs) { // PEPS: o lote mais antigo sai primeiro
+      refs = []
+      let falta = n
+      for (const l of abertos[id] || []) { if (!falta) break; const q = Math.min(falta, l.qtd); refs.push({ op: l.op, qtd: q }); falta -= q }
+    }
+    const ok = refs.reduce((s, r) => s + r.qtd, 0) === n && refs.every(r => r.qtd > 0 && ((abertos[id] || []).find(l => l.op === r.op)?.qtd || 0) >= r.qtd) && new Set(refs.map(r => r.op)).size === refs.length
+    if (!ok) return { ok: false, inv: i, motivo: `lotes inválidos de ${id}` }
+    lotes[id] = refs
+    stacks[id] -= n
+    if (stacks[id] === 0) delete stacks[id]
+  }
+  if (Object.keys(add).length && !cmd.origem?.regiao) return { ok: false, inv: i, motivo: 'entrada sem procedência' }
+  for (const [id, n] of Object.entries(add)) {
+    const def = cat.get(id)
+    if (!def.unico) { stacks[id] = (stacks[id] || 0) + n; continue }
+    if (uniques[id]) return { ok: false, inv: i, motivo: `${def.glosa} já está no inventário` }
+    const vezes = i.ledger.filter((l: any) => l.kind !== 'recuperar' && l.add?.[id]).length
+    uniques[id] = { iid: `${id}#${vezes + 1}`, op: cmd.op, t: cmd.t, origem: cmd.origem, protegido: !!def.protegido || (cmd.kind === 'usar' && consumiuProtegido) }
+  }
+  const rev = i.rev + 1
+  const lanc: any = { op: cmd.op, rev, kind: cmd.kind, t: cmd.t }
+  if (Object.keys(remove).length) lanc.remove = remove
+  if (Object.keys(lotes).length) lanc.lotes = lotes
+  if (Object.keys(add).length) { lanc.add = add; lanc.origem = cmd.origem }
+  return { ok: true, inv: { ...i, rev, stacks, uniques, ledger: [...i.ledger, lanc] } }
+}
+
+/** Fabricação de referência do contrato Recipe v1: tudo ou nada, idempotente pela chave (R-1, R-2, R-9). */
+function fabricar(i: any, r: any, cmd: any): Res {
+  if (i.ledger.some((l: any) => l.op === cmd.key)) return { ok: true, inv: i, repetida: true }
   if (cmd.recipe !== r.id || cmd.recipeVersion !== r.version) return { ok: false, inv: i, motivo: 'receita ou versão diferente' }
+  const onde = r.onde || cmd.onde
+  if (!onde?.regiao) return { ok: false, inv: i, motivo: 'fabricação sem lugar' }
   const have = held(i)
   for (const x of r.insumos) if ((have[x.item] || 0) < x.qtd) return { ok: false, inv: i, motivo: `falta ${x.item}` }
   const remove: Qty = {}, add: Qty = {}
   for (const x of r.insumos) if (x.consome) remove[x.item] = x.qtd
   for (const x of r.produto) add[x.item] = x.qtd
-  const stacks: Qty = { ...i.stacks }
-  for (const [id, n] of Object.entries(remove)) { stacks[id] -= n; if (stacks[id] === 0) delete stacks[id] }
-  for (const [id, n] of Object.entries(add)) stacks[id] = (stacks[id] || 0) + n
-  const rev = i.rev + 1
-  return { ok: true, inv: { ...i, rev, stacks, ledger: [...i.ledger, { op: cmd.key, rev, kind: 'usar', t: cmd.t, remove, add }] } }
+  const origem: Origem = { regiao: onde.regiao, ...(onde.lugar ? { lugar: onde.lugar } : {}), ...(onde.npc ? { npc: onde.npc } : {}), receita: r.id }
+  return aplicar(i, { op: cmd.key, kind: 'usar', expectedRev: cmd.expectedRev, t: cmd.t, remove, add, origem })
+}
+/** O que todo inventário devolvido tem de cumprir: INV-1, INV-2, INV-3, INV-6 (apontador), INV-9, INV-11. */
+function coerente(i: any) {
+  for (const [id, n] of Object.entries(held(i))) { expect(cat.has(id), id).toBe(true); expect(Number.isInteger(n) && (n as number) > 0, `${id}: ${n}`).toBe(true) }
+  for (const id of Object.keys(i.stacks)) { expect(unico(id), id).toBe(false); expect(i.uniques[id]).toBeUndefined() }
+  for (const [id, u] of Object.entries<any>(i.uniques)) {
+    expect(unico(id), id).toBe(true)
+    const l = i.ledger.find((x: any) => x.op === u.op)
+    expect(l?.add?.[id], id).toBe(1)
+    expect(u.origem).toEqual(l.origem)
+  }
+  expect(fold(i.ledger)).toEqual(held(i))
+  expect(i.rev).toBe(i.ledger.length)
+  for (const l of i.ledger) if (l.add) expect(l.origem?.regiao, l.op).toBeTruthy()
+  const abertos = lotesAbertos(i.ledger)
+  expect(Object.fromEntries(Object.entries(abertos).map(([id, ls]) => [id, ls.reduce((s, l) => s + l.qtd, 0)]))).toEqual(i.stacks)
 }
 
 describe('Inventory v1', () => {
@@ -68,6 +157,34 @@ describe('Inventory v1', () => {
     for (const l of inv.ledger) if (l.kind === 'vender' || l.kind === 'descartar') for (const id of Object.keys(l.remove || {})) expect(cat.get(id).protegido, id).toBeFalsy()
     for (const [id, u] of Object.entries<any>(inv.uniques)) expect(inv.ledger.find((l: any) => l.op === u.op)?.add?.[id], id).toBe(1)
   })
+  it('procedência por lote: toda entrada tem origem e os lotes abertos somam o que está em mãos (INV-11)', () => {
+    coerente(inv)
+    const ripas = lotesAbertos(inv.ledger).holzleiste
+    expect(ripas.map(l => [l.qtd, l.origem.lugar || l.origem.npc])).toEqual([[2, 'werkstatt-hof'], [1, 'herr-brandt']])
+    expect(lotesAbertos(inv.ledger).erdbeeren).toEqual([{ op: 'quest:piloto-mapa@1:pedido-yilmaz', qtd: 1, origem: inv.ledger[0].origem }])
+  })
+  it('a saída de empilhável tira do lote mais antigo, ou do lote que o comando nomeia (INV-12)', () => {
+    const base = { kind: 'descartar', expectedRev: inv.rev, t: 1796401100000, remove: { holzleiste: 1 } }
+    const peps = aplicar(inv, { ...base, op: 'descartar:holzleiste:1' })
+    expect(peps.inv.ledger.at(-1).lotes).toEqual({ holzleiste: [{ op: 'obter:holzleiste:werkstatt-hof:1', qtd: 1 }] })
+    const nomeado = aplicar(inv, { ...base, op: 'descartar:holzleiste:2', lotes: { holzleiste: [{ op: 'obter:holzleiste:herr-brandt:1', qtd: 1 }] } })
+    expect(lotesAbertos(nomeado.inv.ledger).holzleiste.map(l => l.origem.lugar || l.origem.npc)).toEqual(['werkstatt-hof'])
+    for (const r of [peps, nomeado]) coerente(r.inv)
+    const tres = aplicar(inv, { ...base, op: 'descartar:holzleiste:3', remove: { holzleiste: 3 } })
+    expect(tres.inv.ledger.at(-1).lotes.holzleiste).toEqual([{ op: 'obter:holzleiste:werkstatt-hof:1', qtd: 2 }, { op: 'obter:holzleiste:herr-brandt:1', qtd: 1 }])
+    coerente(tres.inv)
+  })
+  it('lote sem saldo, lote de outro item ou entrada sem procedência: recusa sem efeito (INV-5, INV-11, INV-12)', () => {
+    const base = { kind: 'descartar', expectedRev: inv.rev, t: 1796401100000, remove: { holzleiste: 2 } }
+    for (const lotes of [[{ op: 'obter:holzleiste:herr-brandt:1', qtd: 2 }], [{ op: 'obter:glasscheibe:herr-brandt:1', qtd: 2 }], [{ op: 'obter:holzleiste:werkstatt-hof:1', qtd: 1 }]]) {
+      const r = aplicar(inv, { ...base, op: 'descartar:x', lotes: { holzleiste: lotes } })
+      expect(r.ok).toBe(false)
+      expect(r.inv).toBe(inv)
+    }
+    const semOrigem = aplicar(inv, { op: 'obter:x', kind: 'obter', expectedRev: inv.rev, t: 1, add: { erdbeeren: 1 } })
+    expect(semOrigem.ok).toBe(false)
+    expect(semOrigem.inv).toBe(inv)
+  })
 })
 
 describe('Recipe v1', () => {
@@ -86,7 +203,8 @@ describe('Recipe v1', () => {
     expect(r.inv.stacks).toEqual(craft.esperado.stacks)
     expect(Object.keys(r.inv.uniques)).toEqual(craft.esperado.uniquesMantidos)
     expect(r.inv.ledger.at(-1)).toEqual(craft.esperado.lancamento)
-    expect(fold(r.inv.ledger)).toEqual(held(r.inv))
+    expect(lotesAbertos(r.inv.ledger)).toEqual(craft.esperado.lotesAbertos)
+    coerente(r.inv)
   })
   it('repetir o comando não fabrica de novo (R-2)', () => {
     const a = fabricar(inv, recipe, craft.comando)
@@ -99,6 +217,63 @@ describe('Recipe v1', () => {
     const r = fabricar(pobre, recipe, craft.comando)
     expect(r.ok).toBe(false)
     expect(r.inv).toBe(pobre)
+  })
+  it('insumo único consumido sai de uniques, sem tocar em stacks (R-9, INV-2, INV-3)', () => {
+    const gasta = { ...recipe, insumos: recipe.insumos.map((x: any) => ({ ...x, consome: true })) }
+    const r = fabricar(inv, gasta, craft.comando)
+    expect(r.ok).toBe(true)
+    expect(r.inv.uniques.leim).toBeUndefined()
+    expect('leim' in r.inv.stacks).toBe(false)
+    expect(r.inv.ledger.at(-1).remove).toEqual({ holzleiste: 2, glasscheibe: 1, leim: 1 })
+    expect(r.inv.ledger.at(-1).lotes.leim).toBeUndefined()
+    expect(Object.keys(r.inv.uniques)).toEqual(['karte-nord', 'notiz-fr', 'karte-sued'])
+    coerente(r.inv)
+    const sem = fabricar(r.inv, gasta, { ...craft.comando, key: 'craft:rahmen-bauen@1:outra', expectedRev: r.inv.rev })
+    expect(sem.ok).toBe(false)
+    expect(sem.inv).toBe(r.inv)
+  })
+  describe('montagem com peças e produto únicos (R-8, R-9, INV-6)', () => {
+    const mont = load('recipe.montar.exemplo.json')
+    const origem = { regiao: 'fr-saint-claire', npc: 'mme-laurent', quest: 'piloto-mapa' }
+    const comOeste = aplicar(inv, { op: 'quest:piloto-mapa@1:carte-ouest', kind: 'obter', expectedRev: inv.rev, t: 1796402000000, add: { 'carte-ouest': 1 }, origem }).inv
+    const cmd = { v: 1, key: 'craft:mapa-breisgau', recipe: 'mapa-breisgau', recipeVersion: 1, expectedRev: comOeste.rev, t: 1796403000000, onde: { regiao: 'de-altstadt', lugar: 'casa' } }
+    it('a peça obtida fora entra em uniques com a procedência dela', () => {
+      expect(comOeste.uniques['carte-ouest']).toEqual({ iid: 'carte-ouest#1', op: 'quest:piloto-mapa@1:carte-ouest', t: 1796402000000, origem, protegido: true })
+      coerente(comOeste)
+    })
+    it('as três peças saem de uniques e o produto entra em uniques, protegido e com procedência', () => {
+      const r = fabricar(comOeste, mont, cmd)
+      expect(r.ok).toBe(true)
+      expect(Object.keys(r.inv.uniques).sort()).toEqual(['karte-breisgau', 'leim', 'notiz-fr'])
+      expect(r.inv.uniques['karte-breisgau']).toEqual({ iid: 'karte-breisgau#1', op: 'craft:mapa-breisgau', t: cmd.t, origem: { regiao: 'de-altstadt', lugar: 'casa', receita: 'mapa-breisgau' }, protegido: true })
+      expect(r.inv.stacks).toEqual(comOeste.stacks)
+      expect(r.inv.ledger.at(-1)).toEqual({ op: 'craft:mapa-breisgau', rev: comOeste.rev + 1, kind: 'usar', t: cmd.t, remove: { 'karte-nord': 1, 'karte-sued': 1, 'carte-ouest': 1 }, add: { 'karte-breisgau': 1 }, origem: { regiao: 'de-altstadt', lugar: 'casa', receita: 'mapa-breisgau' } })
+      coerente(r.inv)
+    })
+    it('repetir a montagem, mesmo com revisão nova, devolve repetida e não cria segundo mapa', () => {
+      const a = fabricar(comOeste, mont, cmd)
+      const b = fabricar(a.inv, mont, { ...cmd, expectedRev: a.inv.rev })
+      expect(b.repetida).toBe(true)
+      expect(b.inv).toBe(a.inv)
+    })
+    it('faltando uma peça, nada muda; sem `onde` na receita nem no comando, recusa', () => {
+      const falta = fabricar(inv, mont, { ...cmd, expectedRev: inv.rev })
+      expect(falta.ok).toBe(false)
+      expect(falta.inv).toBe(inv)
+      const { onde: _o, ...semOnde } = cmd
+      expect(fabricar(comOeste, mont, semOnde).ok).toBe(false)
+    })
+    it('produto único que já está em mãos recusa a fabricação inteira, sem gastar insumo', () => {
+      const dup = { ...recipe, id: 'leim-kochen', produto: [{ item: 'leim', qtd: 1 }], insumos: recipe.insumos.filter((x: any) => x.item !== 'leim') }
+      const r = fabricar(inv, dup, { ...craft.comando, key: 'craft:leim-kochen@1:a', recipe: 'leim-kochen' })
+      expect(r.ok).toBe(false)
+      expect(r.inv).toBe(inv)
+    })
+    it('a receita de montagem cumpre R-3 e R-4: únicos com quantidade 1 e peça protegida só em receita que está nos usos', () => {
+      for (const x of [...mont.insumos, ...mont.produto]) { expect(cat.get(x.item).unico, x.item).toBe(true); expect(x.qtd).toBe(1) }
+      for (const x of mont.insumos) expect(cat.get(x.item).usos).toContain(mont.id)
+      for (const p of mont.produto) expect(cat.get(p.item).protegido).toBe(true)
+    })
   })
   it('revisão velha é recusada sem efeito (INV-9)', () => {
     const r = fabricar(inv, recipe, { ...craft.comando, key: 'craft:rahmen-bauen@1:outra', expectedRev: 4 })
