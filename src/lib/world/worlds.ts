@@ -41,7 +41,9 @@ export interface Prop { kind: PropKind; x: number; z: number; rot?: number; scal
 export interface MissionNpc { mission: string; name: string; x: number; z: number; look: Look; line: string }
 
 /** Aparência: modelo do kit + cores por nome de material. */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt'; colors?: Record<string, string>; scale?: number }
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt'; colors?: Record<string, string>; scale?: number
+  /** Semente do sorteio de peças (issue #138): o motor põe o idioma e o id do morador; a mesma semente dá a mesma pessoa. */
+  seed?: string }
 
 export interface World {
   code: string

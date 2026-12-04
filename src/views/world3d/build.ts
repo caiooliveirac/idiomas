@@ -7,6 +7,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { Building, Prop, Look, Sign } from '../../lib/world/worlds'
 import kit from '../../lib/world/kit.json'
 import { facade, tiles, signTex, posters, stripes, sand, labelTex } from './textures'
+import { assemble } from './parts'
 
 // ---------------------------------------------------------------- kit
 
@@ -419,6 +420,7 @@ export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null;
 
 /** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
 const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt'])
+const FEMALE = new Set<Look['model']>(['woman', 'dress', 'alt'])
 
 /**
  * GLB do pacote HD, se o manifest citar o id. A frente medida no export é +Z (dedo à frente do pé;
@@ -437,8 +439,17 @@ async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
 /** Boneco do kit com cores por material; no site, a versão realista quando o pacote HD existe. Se o arquivo faltar, um boneco simples. */
 export async function person(look: Look, base: string): Promise<Rig> {
   const m = MODEL[look.model]
-  const hd = await loadHdPerson(m.id, base)
-  const g = hd || await loadKit(m.id, base)
+  // Morador com semente no site e fora do celular: pessoa sorteada da biblioteca de peças (issue #138).
+  // No celular (ponteiro grosso) fica a versão de um arquivo só, mais leve.
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  const parts = look.seed && !coarse
+    ? await assemble(look.seed, FEMALE.has(look.model) ? 'f' : look.model === 'hooded' ? undefined : 'm', base, url => {
+      if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
+      return hdCache.get(url)!
+    }).catch(() => null)
+    : null
+  const hd = parts ? null : await loadHdPerson(m.id, base)
+  const g = parts || hd || await loadKit(m.id, base)
   if (!g) {
     const root = new THREE.Group()
     const col = look.colors?.Shirt || look.colors?.Metal || '#64748b'
@@ -449,12 +460,13 @@ export async function person(look: Look, base: string): Promise<Rig> {
     root.userData.model = look.model
     return { root, mixer: null, actions: {}, cur: 'idle', fake: true }
   }
-  const root = cloneSkinned(g.scene)
+  const root = parts ? parts.scene : cloneSkinned(g.scene)
   root.traverse(x => {
     const mesh = x as THREE.Mesh
     if (!mesh.isMesh) return
     mesh.castShadow = true; mesh.receiveShadow = false
     mesh.frustumCulled = false
+    if (parts) return // materiais já montados por peça
     // textura assada: não repinta pelo nome do material do kit (Shirt, Skin, …)
     const recolor = (mt: THREE.Material) => {
       if (hd) return mt
@@ -470,10 +482,10 @@ export async function person(look: Look, base: string): Promise<Rig> {
     }
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(x => fixMetal(recolor(x))) : fixMetal(recolor(mesh.material))
   })
-  const wrap = fit(root, m.h * (look.scale || 1))
+  const wrap = fit(root, (parts ? parts.h : m.h) * (look.scale || 1))
   wrap.userData.model = look.model
   const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}
-  const byName = new Map(g.animations.map(a => [a.name.split('|').pop()!, a]))
+  const byName = new Map<string, THREE.AnimationClip>(g.animations.map(a => [a.name.split('|').pop()!, a]))
   for (const [k, names] of Object.entries(CLIP)) {
     const clip = names.map(n => byName.get(n)).find(Boolean)
     if (clip) actions[k] = mixer.clipAction(clip)

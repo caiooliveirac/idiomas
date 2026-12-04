@@ -1,0 +1,42 @@
+# Issue #138: orçamento de peso da biblioteca de peças
+
+Gerado por `node scripts/world/hd_parts.mjs <pasta>` (Blender 4.2.9 + MPFB2, gltfpack 0.24 `-cc -kv`, texturas WebP). Triângulos antes da máscara do corpo.
+
+| Peça | Sexo | KB | Triângulos | Autor | Licença |
+| --- | --- | ---: | ---: | --- | --- |
+| corpo base (malha, olhos, sobrancelhas, cílios, 6 clipes, 4 morphs de rosto) | f | 376 | 27488 | MakeHuman Community; animações Quaternius | CC0 1.0 |
+| corpo base (malha, olhos, sobrancelhas, cílios, 6 clipes, 4 morphs de rosto) | m | 376 | 27488 | MakeHuman Community; animações Quaternius | CC0 1.0 |
+| hair-bob-franja (Chanel com franja) | f | 300 | 4976 | MRT (toigo) | CC0 1.0 |
+| hair-longo (Cabelo longo) | f | 242 | 4108 | MakeHuman Community | CC0 1.0 |
+| hair-rabo (Rabo de cavalo) | f | 409 | 5352 | MakeHuman Community | CC0 1.0 |
+| hair-chanel (Chanel) | f | 321 | 8474 | MakeHuman Community | CC0 1.0 |
+| top-sueter (Suéter de tricô) | f | 321 | 4164 | MRT (toigo) | CC0 1.0 |
+| top-camiseta (Camiseta por dentro) | f | 126 | 2700 | MRT (toigo) | CC0 1.0 |
+| top-camiseta-f (Camiseta solta) | f | 48 | 2068 | Joel Palmius | CC0 1.0 |
+| bottom-saia (Saia de camadas) | f | 529 | 10656 | MRT (toigo) | CC0 1.0 |
+| bottom-saia-longa (Saia longa) | f | 816 | 5848 | MRT (toigo) | CC0 1.0 |
+| bottom-calca (Calça de lã) | f | 268 | 2674 | MRT (toigo) | CC0 1.0 |
+| shoes-bota (Bota de cano curto) | f | 54 | 4120 | MRT (toigo) | CC0 1.0 |
+| shoes-sapatilha (Sapatilha de pano) | f | 41 | 1004 | MRT (toigo) | CC0 1.0 |
+| shoes-sapato (Sapato baixo) | f | 73 | 3320 | MakeHuman Community | CC0 1.0 |
+| hair-curto-a (Curto penteado) | m | 296 | 3344 | MakeHuman Community | CC0 1.0 |
+| hair-curto-b (Curto) | m | 363 | 1050 | MakeHuman Community | CC0 1.0 |
+| hair-curto-c (Curto de lado) | m | 572 | 3678 | MakeHuman Community | CC0 1.0 |
+| top-sueter (Suéter de tricô) | m | 321 | 4164 | MRT (toigo) | CC0 1.0 |
+| top-camiseta (Camiseta por dentro) | m | 126 | 2700 | MRT (toigo) | CC0 1.0 |
+| top-polo (Polo) | m | 157 | 4106 | Namuhekam | CC0 1.0 |
+| top-camiseta-m (Camiseta solta) | m | 50 | 2068 | MakeHuman, editada por Elvaerwyn | CC0 1.0 |
+| bottom-calca (Calça de lã) | m | 268 | 2674 | MRT (toigo) | CC0 1.0 |
+| bottom-cargo (Calça cargo) | m | 120 | 392 | Cortu Johnstone | CC0 1.0 |
+| shoes-bota-m (Bota de cano curto) | m | 58 | 4120 | MRT (toigo) | CC0 1.0 |
+| shoes-sapato (Sapato baixo) | m | 73 | 3320 | MakeHuman Community | CC0 1.0 |
+| skin-f-clara (pele 2K, clara) + relevo 1K | f | 118 + 238 | — | MakeHuman Community | CC0 1.0 |
+| skin-f-sardas (pele 2K, clara com sardas) + relevo 1K | f | 100 + 328 | — | MRT (toigo), sobre a pele do MakeHuman | CC0 1.0 |
+| skin-f-asia (pele 2K, leste asiático) + relevo 1K | f | 93 + 197 | — | MakeHuman Community | CC0 1.0 |
+| skin-f-escura (pele 2K, escura) + relevo 1K | f | 58 + 216 | — | MakeHuman Community | CC0 1.0 |
+| skin-m-clara (pele 2K, clara) + relevo 1K | m | 99 + 238 | — | MakeHuman Community | CC0 1.0 |
+| skin-m-asia (pele 2K, leste asiático) + relevo 1K | m | 89 + 222 | — | MakeHuman Community | CC0 1.0 |
+| skin-m-escura (pele 2K, escura) + relevo 1K | m | 60 + 173 | — | MakeHuman Community | CC0 1.0 |
+| skin-m-meia-idade (pele 2K, clara, meia-idade) + relevo 1K | m | 103 + 231 | — | MakeHuman Community | CC0 1.0 |
+
+Pior caso montado: feminino 2,37 MB e 54,9 mil triângulos; masculino 1,90 MB e 42,1 mil triângulos (antes da máscara que tira o corpo coberto pela roupa). O peso cabe na meta de 3 MB; os triângulos passam da meta de 25 mil, porque só a malha base do MakeHuman tem 26,8 mil.
