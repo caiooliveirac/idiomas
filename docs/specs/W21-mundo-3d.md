@@ -101,6 +101,15 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [ ] Ligar `IDIOMAS_WORLD_DIR=/dados/world` no site (espera o OK do Caio no servidor)
 - [ ] I-174 Pessoas realistas
 
+### Stadtarchiv estilizado (issue #105)
+
+- Ciclo 1: o GLB entrou no lote do Arquivo. A checagem no navegador apontou beirais além da folga da câmera e a placa ganhou suportes no modelo. O encaixe passou a ser verificado pelo benchmark.
+- Ciclo 2: as capturas equivalentes mostraram a fachada com profundidade e o primeiro benchmark apontou o custo dos triângulos no SwiftShader. A malha passou a omitir faces embutidas das travessas, usar planos nos detalhes das janelas e compartilhar a aresta da fiada de telhas.
+
+- [x] GLB original CC0 no kit do site e do Artifact, com fallback para a casa procedural e precedência sobre a fotoescaneada no lote do Arquivo
+- [x] [Auditoria, capturas, protocolo de benchmark e plano modular](../evidencias/issue-105/README.md)
+- [ ] Medir a mesma vista em Android físico no modo Leve (I-171) antes de repetir o modelo pela praça. A referência arquitetônica desta issue se aplica ao alemão.
+
 ### Próximas fatias (abertas, com motivo)
 - [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
 - [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma

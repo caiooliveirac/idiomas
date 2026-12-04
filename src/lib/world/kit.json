@@ -308,5 +308,15 @@
   "via": "HF dataset leodriesch/open-hdri-1k, EXR convertido",
   "bytes": 131121,
   "sha256": "3821745bbb463e7997b0dc9f71e6b6932cdd0286266df664737654698b8d31bc"
+ },
+ {
+  "id": "stadtarchiv",
+  "file": "world/kit/stadtarchiv.glb",
+  "author": "Projeto Idiomas",
+  "title": "Stadtarchiv (enxaimel estilizado)",
+  "license": "CC0-1.0",
+  "via": "Modelo original: scripts/world/stadtarchiv.py (Blender e gltfpack)",
+  "bytes": 71476,
+  "sha256": "6f887e2f093c23187cf4ec8cc0ed4d5319d06c626bf6df336c20160927a90f61"
  }
 ]

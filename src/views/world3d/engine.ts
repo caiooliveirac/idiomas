@@ -11,7 +11,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
-import { building, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, hdManifest, hdObject, type Rig } from './build'
+import { building, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
 import { cobble, grass } from './textures'
 
 export interface EngineOpts {
@@ -108,7 +108,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   sun.shadow.normalBias = 0.035
   sun.shadow.radius = 3
   scene.add(sun)
-  const [, pbrOk] = await Promise.all([loadSky(), preloadPbr(base)])
+  const archiveIndex = w.code === 'de' ? w.buildings.findIndex(b => b.id === 'arquivo') : -1
+  const [, pbrOk, archive] = await Promise.all([
+    loadSky(),
+    preloadPbr(base),
+    archiveIndex >= 0 ? loadKit('stadtarchiv', base).catch(() => null) : null,
+  ])
 
   // chão: grama nas bordas, praça de paralelepípedo no meio (fotos PBR do Poly Haven; sem elas, canvas)
   const gW = w.W + 160, gD = w.D + 160
@@ -120,7 +125,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const ground = [g0, plaza]
 
   // prédios e objetos
-  const bGroups = w.buildings.map((b, i) => { const g = building(b, o.accent, i + 1); scene.add(g); return g })
+  const bGroups = w.buildings.map((b, i) => {
+    const model = i === archiveIndex ? archive?.scene.clone(true) : undefined
+    const g = building(b, o.accent, i + 1, model)
+    scene.add(g)
+    return g
+  })
   const mixers: THREE.AnimationMixer[] = []
   let beastObj: THREE.Object3D | null = null
   const props = await Promise.all(w.props.map(p => prop(p, base, p.kind === 'arena' && o.beastAlive ? (b) => {
@@ -294,7 +304,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const f = fadeable.find(e => e.p === p); if (f) f.o = x
     })
     const houses = w.buildings.map(async (b, i) => {
-      if (!b.hd || !hd.has(b.hd.id)) return
+      if ((i === archiveIndex && archive) || !b.hd || !hd.has(b.hd.id)) return
       const x = await hdObject(b.hd.id, base, undefined, true)
       if (!x || !alive) return
       const h = fitHouse(x, b.w * (b.hd.scale || 1)); h.position.z = b.d / 2
@@ -333,6 +343,14 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     c.addPass(new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92))
     c.addPass(new OutputPass())
     return c
+  }
+
+  // Medição opt-in no Vite dev. Conta todos os passes, inclusive a sobreposição.
+  const debug = {
+    scene, me, P, C, THREE, hd: () => hdCount,
+    post: (v?: boolean) => (v === undefined ? post : (post = v)),
+    info: renderer.info,
+    view: undefined as ((camera: THREE.PerspectiveCamera) => void) | undefined,
   }
 
   function frame(now: number) {
@@ -432,6 +450,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     camera.lookAt(C.tx, 1.3, C.tz)
     sun.position.set(C.tx + SUN.x, SUN.y, C.tz + SUN.z); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
 
+    if (import.meta.env?.DEV) {
+      debug.view?.(camera)
+      if (!renderer.info.autoReset) renderer.info.reset()
+    }
     if (post) { if (!composer) composer = makeComposer(); composer.render(dt) }
     else renderer.render(scene, camera)
     renderer.autoClear = false; renderer.render(overlay, camera); renderer.autoClear = true
@@ -440,7 +462,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   applyQ()
   size()
   // gancho para o teste de navegador (só no vite dev)
-  if (import.meta.env?.DEV) (o.canvas as HTMLCanvasElement & { __w3d?: unknown }).__w3d = { scene, me, P, C, THREE, hd: () => hdCount, post: (v?: boolean) => (v === undefined ? post : (post = v)) }
+  if (import.meta.env?.DEV) (o.canvas as HTMLCanvasElement & { __w3d?: unknown }).__w3d = debug
   renderer.compile(scene, camera)
   raf = requestAnimationFrame(frame)
   void applyHd()
