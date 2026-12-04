@@ -15,7 +15,7 @@ function tex(c: HTMLCanvasElement, repeat?: [number, number]) {
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat) }
   return t
 }
-const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
+export const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
 
 /** Paralelepípedo da praça (repetido). */
 export function cobble(base: string) {

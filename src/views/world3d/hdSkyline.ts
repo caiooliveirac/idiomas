@@ -1,0 +1,194 @@
+// W21 (#145): fachadas e telhados ao fundo, agrupados por quarteirão. A cidade jogável não entra nessa malha.
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { Box, World } from '../../lib/world/worlds'
+import { loadKit } from './build'
+import { facade, rnd, tiles } from './textures'
+
+const cell = 256
+const atlasSize = cell * 4
+
+function skylineAtlas(spanish: boolean) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = atlasSize
+  const ctx = canvas.getContext('2d')!
+  const walls = spanish
+    ? ['#bd9a7e', '#ad7d64', '#c3a983', '#b78c70', '#c1a493', '#a88768']
+    : ['#b8a68e', '#a39b88', '#b69d91', '#c3b398', '#b2a093', '#a9957a']
+  const roofs = spanish ? ['#98634e', '#845644', '#a17158'] : ['#735549', '#806053', '#6d635e']
+  const origin = (slot: number) => [(slot % 4) * cell, Math.floor(slot / 4) * cell] as const
+  for (const [i, color] of walls.entries()) {
+    const style = !spanish && (i === 1 || i === 5) ? 'fachwerk' : 'plain'
+    const texture = facade(style, i % 2 ? 7 : 9, 9, 3, color, true, i + 1)
+    ctx.drawImage(texture.image, ...origin(i), cell, cell)
+    texture.userData.rough.dispose()
+    texture.dispose()
+    ctx.fillStyle = color
+    ctx.fillRect(...origin(i + 10), cell, cell)
+  }
+  for (const [i, color] of [...roofs, spanish ? '#876557' : '#52615f'].entries()) {
+    const texture = tiles(color)
+    ctx.drawImage(texture.image, ...origin(i + 6), cell, cell)
+    texture.dispose()
+  }
+  // Os campanários reutilizam a célula de reboco, com uma abertura alta em arco.
+  const [x, y] = origin(15)
+  ctx.fillStyle = spanish ? '#c4ad94' : '#b8b1a6'
+  ctx.fillRect(x, y, cell, cell)
+  ctx.fillStyle = 'rgba(86,71,57,.25)'; ctx.fillRect(x, y + 53, cell, 7)
+  ctx.fillStyle = '#544b45'
+  ctx.beginPath(); ctx.roundRect(x + 92, y + 83, 72, 100, [36, 36, 0, 0]); ctx.fill()
+  ctx.fillStyle = '#756759'; ctx.fillRect(x + 125, y + 93, 6, 84)
+  ctx.fillStyle = 'rgba(70,60,50,.3)'; ctx.fillRect(x + 78, y + 183, 100, 8)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
+}
+
+type Point = [number, number, number]
+
+/** Fachadas, empenas e águas como planos texturizados em um único buffer por rua. */
+function streetMesh(x: number, z: number, yaw: number) {
+  const p: number[] = [], uv: number[] = []
+  const transform = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, 0, z)
+  const vert = (pos: Point, u: number, v: number, slot: number) => {
+    p.push(...pos)
+    uv.push(((slot % 4) * cell + 4 + u * (cell - 8)) / atlasSize,
+      ((3 - Math.floor(slot / 4)) * cell + 4 + v * (cell - 8)) / atlasSize)
+  }
+  const quad = (a: Point, b: Point, c: Point, d: Point, slot: number) => {
+    vert(a, 0, 0, slot); vert(b, 1, 0, slot); vert(c, 1, 1, slot)
+    vert(a, 0, 0, slot); vert(c, 1, 1, slot); vert(d, 0, 1, slot)
+  }
+  const triangle = (a: Point, b: Point, top: Point, slot: number) => {
+    vert(a, 0, 0, slot); vert(b, 1, 0, slot); vert(top, 0.5, 1, slot)
+  }
+  const wall = (left: number, right: number, front: number, back: number, bottom: number, top: number, slot: number) => {
+    quad([left, bottom, front], [right, bottom, front], [right, top, front], [left, top, front], slot)
+    quad([right, bottom, front], [right, bottom, back], [right, top, back], [right, top, front], slot)
+    quad([left, bottom, back], [left, bottom, front], [left, top, front], [left, top, back], slot)
+    quad([right, bottom, back], [left, bottom, back], [left, top, back], [right, top, back], slot)
+  }
+  return {
+    house(center: number, front: number, w: number, d: number, eaves: number, ridge: number, facadeSlot: number, roof: number) {
+      const l = center - w / 2, r = center + w / 2, b = front - d, m = (front + b) / 2
+      wall(l, r, front, b, -0.08, eaves, facadeSlot)
+      quad([l - 0.22, eaves - 0.08, front + 0.2], [r + 0.22, eaves - 0.08, front + 0.2],
+        [r + 0.22, ridge, m], [l - 0.22, ridge, m], roof)
+      quad([r + 0.22, eaves - 0.08, b - 0.2], [l - 0.22, eaves - 0.08, b - 0.2],
+        [l - 0.22, ridge, m], [r + 0.22, ridge, m], roof)
+      const plaster = 10 + facadeSlot % 5
+      triangle([r, eaves, front], [r, eaves, b], [r, ridge, m], plaster)
+      triangle([l, eaves, b], [l, eaves, front], [l, ridge, m], plaster)
+    },
+    tower(center: number, front: number, spanish: boolean) {
+      const h = spanish ? 19.1 : 21.8, w = spanish ? 5.5 : 4.1
+      const l = center - w / 2, r = center + w / 2, b = front - w
+      wall(l, r, front, b, -0.08, h - 5.5, 14)
+      wall(l - 0.26, r + 0.26, front + 0.26, b - 0.26, h - 5.5, h, 15)
+      const tip: Point = [center, h + (spanish ? 3.1 : 8.2), (front + b) / 2]
+      const a: Point = [l - 0.5, h, front + 0.5], c: Point = [r + 0.5, h, front + 0.5]
+      const d: Point = [r + 0.5, h, b - 0.5], e: Point = [l - 0.5, h, b - 0.5]
+      for (const [u, v] of [[a, c], [c, d], [d, e], [e, a]]) triangle(u, v, tip, 9)
+    },
+    geometry() {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3))
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+      g.computeVertexNormals()
+      return g.applyMatrix4(transform)
+    },
+    box(l: number, r: number, f: number, b: number, h: number) {
+      const bounds = new THREE.Box3(new THREE.Vector3(l, 0, b), new THREE.Vector3(r, h, f)).applyMatrix4(transform)
+      return { x0: bounds.min.x, z0: bounds.min.z, x1: bounds.max.x, z1: bounds.max.z, h }
+    },
+  }
+}
+
+type Tree = { x: number; z: number; h: number; pine: boolean; angle: number; tint: number }
+async function addTrees(group: THREE.Group, trees: Tree[], base: string, alive: () => boolean) {
+  const kits = await Promise.all([loadKit('tree-oak', base), loadKit('tree-pine', base)])
+  if (!alive()) return
+  const sources = kits.map(kit => {
+    const root = kit?.scene
+    const parts: { mesh: THREE.Mesh; foliage: boolean }[] = []
+    if (!root) return { parts, scale: 0, floor: 0 }
+    root.updateMatrixWorld(true)
+    const bounds = new THREE.Box3().setFromObject(root)
+    root.traverse(o => {
+      const m = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>
+      if (m.isMesh) parts.push({ mesh: m, foliage: m.material.name.startsWith('leafs') })
+    })
+    return { parts, scale: 1 / Math.max(bounds.max.y - bounds.min.y, 0.01), floor: bounds.min.y }
+  })
+  const pieces: THREE.BufferGeometry[] = []
+  for (const tree of trees) {
+    const { parts, scale, floor } = sources[Number(tree.pine)]
+    for (const { mesh, foliage } of parts) {
+      const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
+      g.applyMatrix4(mesh.matrixWorld).translate(0, -floor, 0)
+      const size = tree.h * scale
+      g.scale(size, size, size).rotateY(tree.angle).translate(tree.x, -0.02, tree.z)
+      const c = new THREE.Color(foliage ? (tree.pine ? '#51604d' : '#636e49') : '#64564b').multiplyScalar(tree.tint)
+      const n = g.getAttribute('position').count
+      const colors = new Float32Array(n * 3)
+      for (let i = 0; i < n; i++) c.toArray(colors, i * 3)
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+      pieces.push(g)
+    }
+  }
+  if (!pieces.length) return
+  const g = mergeGeometries(pieces)
+  pieces.forEach(p => p.dispose())
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }))
+  mesh.name = 'árvores do kit no entorno'
+  group.add(mesh)
+}
+
+export function createHdSkyline(w: World, base: string, alive: () => boolean) {
+  const group = new THREE.Group()
+  group.name = 'quarteirões fora do mapa HD'
+  const spanish = w.code === 'es', random = rnd(spanish ? 492 : 246)
+  const material = new THREE.MeshStandardMaterial({ map: skylineAtlas(spanish), roughness: 1 })
+  const blockers: (Box & { h: number })[] = []
+  const trees: Tree[] = []
+  for (const [side, yaw] of [0, -Math.PI / 2, Math.PI, Math.PI / 2].entries()) {
+    const along = side % 2 ? w.D / 2 : w.W / 2
+    const away = side % 2 ? w.W / 2 : w.D / 2
+    for (const far of [false, true]) {
+      const setback = far ? 36 : 10.5
+      const radius = away + setback
+      const x = -Math.sin(yaw) * radius, z = -Math.cos(yaw) * radius
+      const result = streetMesh(x, z, yaw)
+      const span = along + setback + (side % 2 ? 0 : 4)
+      for (let left = -span; left < span;) {
+        const width = Math.min(span - left, 6.4 + random() * 6.5)
+        if (width < 2.7) break
+        const center = left + width / 2
+        const front = (random() - 0.5) * (far ? 5 : 2.6), d = 5.3 + random() * 3.4
+        const eaves = 7.4 + random() * (far ? 7.1 : 4.4), ridge = eaves + (spanish ? 1.1 : 2.6) + random() * 2.7
+        result.house(center, front, width, d, eaves, ridge, Math.floor(random() * 6), 6 + Math.floor(random() * 3))
+        if (!far) blockers.push(result.box(left, left + width, front + 0.22, front - d - 0.2, ridge))
+        if (!far && random() > 0.17) {
+          const a = center + (random() - 0.5) * width, b = front + 2.35 + random() * 2.65
+          trees.push({
+            x: x + a * Math.cos(yaw) + b * Math.sin(yaw), z: z - a * Math.sin(yaw) + b * Math.cos(yaw),
+            h: 4.7 + random() * 3.1, angle: random() * Math.PI, pine: random() > 0.7, tint: 0.72 + random() * 0.46,
+          })
+        }
+        left += width + (far ? 0.15 : 0.45 + random() * 1.4)
+      }
+      if (far) result.tower((side % 2 ? 1 : -1) * (10 + random() * 16), 3.2, spanish)
+      const mesh = new THREE.Mesh(result.geometry(), material)
+      mesh.name = 'fachadas e telhados do horizonte'
+      group.add(mesh)
+    }
+  }
+
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(210, 210), new THREE.MeshStandardMaterial({ color: '#827c71', roughness: 1 }))
+  backdrop.rotation.x = -Math.PI / 2; backdrop.position.y = -0.03
+  backdrop.name = 'base dos quarteirões'; group.add(backdrop)
+  const ready = addTrees(group, trees, base, alive)
+  return { group, blockers, ready }
+}

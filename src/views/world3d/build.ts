@@ -501,7 +501,7 @@ export function play(r: Rig, k: string, fade = 0.2, speed = 1) {
 // ---------------------------------------------------------------- pacote HD (só no site)
 
 let hdIndex: Promise<Set<string> | null> | null = null
-/** Lista do pacote HD em /world/hd/manifest.json (Poly Haven, CC0, servido de /dados/world). No Artifact não existe: null. */
+/** GLBs por nome e mapas de chão por caminho do manifest. O Artifact usa o kit embutido. */
 export function hdManifest(base = ''): Promise<Set<string> | null> {
   if (!hdIndex) {
     hdIndex = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
@@ -510,7 +510,15 @@ export function hdManifest(base = ''): Promise<Set<string> | null> {
     ).then((raw: unknown) => {
       type It = { id: string; file: string }
       const m = Array.isArray(raw) ? (raw as It[]) : (raw as { items?: It[] } | null)?.items
-      return Array.isArray(m) ? new Set(m.filter(x => /\.glb$/.test(x.file)).map(x => x.file.split('/').pop()!.replace(/\.glb$/, ''))) : null
+      if (!Array.isArray(m)) return null
+      const files = new Set<string>()
+      for (const entry of m) {
+        const file = entry?.file
+        if (typeof file !== 'string') continue
+        if (file.endsWith('.glb')) files.add(file.slice(file.lastIndexOf('/') + 1, -4))
+        else if (/^hd\/tex\/ground-[a-z-]+\.jpg$/.test(file)) files.add(file)
+      }
+      return files
     })
   }
   return hdIndex

@@ -13,6 +13,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
 import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
 import { cobble, grass } from './textures'
+import { createHdGround } from './hdGround'
+import { createHdSkyline } from './hdSkyline'
 
 export interface EngineOpts {
   canvas: HTMLCanvasElement
@@ -50,6 +52,9 @@ const tmpV = new THREE.Vector3()
 /** Brilho do sol no céu (pixel 627 de 1024 no equiretangular), girado para o sol bater na frente das casas do norte. */
 const SKY_YAW = 0
 const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2
+// Pico do HDR de Kloppenheim em x=155 de 256. Gira o céu e a luz juntos.
+const HD_SKY_YAW = -1.40
+const HD_SUN_AZ = ((155.5 / 256) - 0.5) * Math.PI * 2 - HD_SKY_YAW
 
 export async function createEngine(o: EngineOpts): Promise<Engine> {
   const t0 = performance.now()
@@ -66,11 +71,13 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // pós-processamento (oclusão de ambiente, brilho, MSAA) só no modo alto e enquanto o quadro aguentar
   let post = q === 'alta' && !coarse
   let composer: EffectComposer | null = null
+  let hdGround: ReturnType<typeof createHdGround> | undefined
   const applyQ = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 'alta' ? 1.75 : 1))
     renderer.shadowMap.enabled = q === 'alta'
     sun.castShadow = q === 'alta'
     if (q === 'leve') post = false
+    hdGround?.setHigh(q === 'alta')
     if (composer) { const v = new THREE.Vector2(); renderer.getSize(v); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(v.x, v.y) }
     scene.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(mt => { mt.needsUpdate = true }) })
   }
@@ -290,6 +297,30 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   async function applyHd() {
     const hd = await hdManifest(base)
     if (!hd || !alive) return
+    let skylineReady: Promise<void> | undefined
+    if (!coarse && (w.code === 'de' || w.code === 'es')) {
+      const skyline = createHdSkyline(w, base, () => alive)
+      skylineReady = skyline.ready
+      tall.push(...skyline.blockers)
+      hdGround = createHdGround(w, hd, base)
+      hdGround.setHigh(q === 'alta')
+      scene.add(skyline.group, hdGround.group)
+      g0.visible = plaza.visible = false
+
+      scene.backgroundRotation.y = scene.environmentRotation.y = HD_SKY_YAW
+      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? '#dadde0' : w.fog, 18, 86)
+      scene.environmentIntensity = 0.68
+      hemi.color.set('#e8f1ff')
+      hemi.intensity = scene.environment ? 0.72 : 1.45
+      renderer.toneMappingExposure = 1.02
+      renderer.shadowMap.type = THREE.PCFShadowMap
+      sun.color.set('#ffe2bd')
+      sun.intensity = 2.15
+      sun.shadow.intensity = 0.84
+      sun.shadow.radius = 3.8
+      // Eleva o brilho baixo do amanhecer para manter luz direta nas passagens entre os lotes.
+      SUN.set(Math.cos(HD_SUN_AZ), 0.32, Math.sin(HD_SUN_AZ)).normalize().multiplyScalar(40)
+    }
     // casa fotográfica: largura da fachada = largura do prédio, frente alinhada à frente dele; some o volume desenhado, fica a placa
     const fitHouse = (x: THREE.Object3D, width: number, center = false, lot?: { height: number; depth: number }) => {
       const bb = new THREE.Box3().setFromObject(x, !!lot), sz = bb.getSize(new THREE.Vector3())
@@ -340,7 +371,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       // casa de fundo também barra a câmera, com a altura real do modelo encaixado
       if (d.house) { const hgt = new THREE.Box3().setFromObject(x).max.y; for (const b of c.boxes) tall.push({ ...b, h: hgt }) }
     })
-    await Promise.all([...swaps, ...houses, ...extras])
+    await Promise.all([skylineReady, ...swaps, ...houses, ...extras])
     hdCount = (w.decor || []).length
   }
   let hdCount = 0
@@ -508,6 +539,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur)
       o.canvas.removeEventListener('pointerdown', down); o.canvas.removeEventListener('pointermove', move)
       o.canvas.removeEventListener('pointerup', up); o.canvas.removeEventListener('pointercancel', up); o.canvas.removeEventListener('wheel', wheel)
+      hdGround?.dispose()
       for (const sc of [scene, overlay]) sc.traverse(x => {
         const m = x as THREE.Mesh
         if (m.geometry) m.geometry.dispose()
