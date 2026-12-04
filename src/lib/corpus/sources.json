@@ -12,7 +12,7 @@
       "terms": "Licença por arquivo no Wikimedia Commons (em geral CC BY-SA 4.0); o falante é o autor. Dump por idioma parado desde 2022: lemos a categoria do Commons." },
     { "id": "thorsten", "name": "Thorsten-Voice", "url": "https://huggingface.co/datasets/Thorsten-Voice/TV-44kHz-Full", "item": "https://huggingface.co/datasets/Thorsten-Voice/TV-44kHz-Full",
       "license": "CC0", "redistribute": true, "role": "study", "status": "ativo", "priority": "P1",
-      "terms": "CC0 (TV-44kHz-Full; a versão 24 kHz é CC BY 4.0). Um falante nativo alemão em estúdio. O texto vem em minúsculas: a maiúscula é restaurada pelo pacote e a frase fica marcada como derived." },
+      "terms": "CC0 (TV-44kHz-Full; a versão 24 kHz é CC BY 4.0). Um falante nativo alemão em estúdio. O texto vem em minúsculas: a maiúscula é restaurada pelo pacote e a frase fica marcada como derived. Não entra em Outras vozes: a busca do dataset passa de 12 s e o conjunto é cerca de 8 GB." },
     { "id": "flores_plus", "name": "FLORES+ (Open Language Data Initiative)", "url": "https://huggingface.co/datasets/openlanguagedata/flores_plus", "item": "https://huggingface.co/datasets/openlanguagedata/flores_plus",
       "license": "CC BY-SA 4.0", "redistribute": true, "role": "eval", "status": "planejado", "priority": "P3",
       "terms": "Benchmark. Só avaliação, em tabela separada. As frases do FLEURS saem do FLORES: o que cair no estudo pelo FLEURS sai da avaliação." },
@@ -45,6 +45,9 @@
       "terms": "Uso pessoal pela API. O link do áudio vale cerca de 2 h. É proibido guardar o mp3. A chave fica no servidor (FORVO_KEY), nunca no git." },
     { "id": "wikimedia", "name": "Wikimedia Commons", "url": "https://commons.wikimedia.org/", "item": "https://commons.wikimedia.org/wiki/{item}",
       "license": "por arquivo", "redistribute": false, "role": "study", "status": "ativo", "priority": "P1",
-      "terms": "Pronúncia do Wiktionary e da Lingua Libre, tocada no endereço do Commons. A página do Wiktionary lista as outras gravações da mesma palavra (D-83). A licença é a do arquivo. O mp3 não é copiado para o servidor." }
+      "terms": "Pronúncia do Wiktionary e da Lingua Libre, tocada no endereço do Commons. A página do Wiktionary lista as outras gravações da mesma palavra (D-83). A licença é a do arquivo. O mp3 não é copiado para o servidor." },
+    { "id": "shtooka", "name": "Shtooka", "url": "https://en.openrussian.org/", "item": "https://en.openrussian.org/ru/{item}",
+      "license": "por arquivo", "redistribute": false, "role": "study", "status": "ativo", "priority": "P1",
+      "terms": "Palavra russa. O OpenRussian redireciona para o mp3 do Shtooka em s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/. A licença sai do ID3 do arquivo. D-87 toca esse link e não copia o mp3. Outro caminho nesse host fica de fora. A coleção inteira não é baixada." }
   ]
 }

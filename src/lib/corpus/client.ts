@@ -50,16 +50,23 @@ export function wordAudio(lang: string, w: string, get: Get = defaultGet): Promi
 export const forgetWordAudio = () => wordCache.clear()
 
 const LIVE_HOSTS = new Set(['apifree.forvo.com', 'apicommercial.forvo.com', 'audio.forvo.com', 'upload.wikimedia.org', 'tatoeba.org', 'www.tatoeba.org'])
-const PAGE_HOSTS = new Set(['forvo.com', 'www.forvo.com', 'commons.wikimedia.org', 'tatoeba.org', 'www.tatoeba.org'])
+const PAGE_HOSTS = new Set(['forvo.com', 'www.forvo.com', 'commons.wikimedia.org', 'tatoeba.org', 'www.tatoeba.org', 'en.openrussian.org'])
+const LIVE_PROV = new Set(['forvo', 'wikimedia', 'tatoeba', 'shtooka', 'en-audio'])
+const SHTOOKA_PATH = /^\/openrussian\/audio\/shtooka\/[a-f0-9]{16,64}\.mp3$/i
 
-export interface LiveClip { provider: 'forvo' | 'wikimedia' | 'tatoeba'; url: string; user: string; lic: string; page: string }
+export interface LiveClip { provider: 'forvo' | 'wikimedia' | 'tatoeba' | 'shtooka' | 'en-audio'; url: string; user: string; lic: string; page: string }
 export interface LiveProvider { id: string; ok: boolean; detail: string }
 
-/** URL de áudio que a página pode tocar: https e host do provedor. */
+/** URL de áudio que a página pode tocar. S3 e o dicionário só no caminho da gravação, sem query. */
 export function liveUrlOk(u: string): boolean {
   try {
     const x = new URL(u)
-    return x.protocol === 'https:' && !x.username && LIVE_HOSTS.has(x.hostname)
+    if (x.protocol !== 'https:' || x.username || x.password) return false
+    if (x.hostname === 's3.eu-central-1.amazonaws.com') return x.search === '' && SHTOOKA_PATH.test(x.pathname)
+    if (x.hostname === 'api.dictionaryapi.dev') {
+      return x.search === '' && x.pathname.startsWith('/media/pronunciations/en/') && x.pathname.endsWith('.mp3') && !x.pathname.includes('..')
+    }
+    return LIVE_HOSTS.has(x.hostname)
   } catch { return false }
 }
 
@@ -73,13 +80,13 @@ const pageOk = (u: string) => {
   try { const x = new URL(u); return x.protocol === 'https:' && PAGE_HOSTS.has(x.hostname) } catch { return false }
 }
 
-/** Forvo e Wikimedia, no clique. Sem cache: o link do Forvo expira e o termo proíbe guardar o áudio. */
+/** Provedores ao vivo, no clique. Sem cache: o link do Forvo expira e o termo proíbe guardar o áudio. */
 export async function liveVoices(lang: string, w: string, get: Get = defaultGet): Promise<{ items: LiveClip[]; providers: LiveProvider[] }> {
   const empty = { items: [] as LiveClip[], providers: [] as LiveProvider[] }
   try {
     const j = await get(`/api/speak?lang=${encodeURIComponent(lang)}&w=${encodeURIComponent(w)}`)
     if (!j) return empty
-    const items = (Array.isArray(j.items) ? j.items : []).filter((c: LiveClip) => (c?.provider === 'forvo' || c?.provider === 'wikimedia' || c?.provider === 'tatoeba') && liveUrlOk(c.url) && !!c.lic)
+    const items = (Array.isArray(j.items) ? j.items : []).filter((c: LiveClip) => LIVE_PROV.has(c?.provider) && liveUrlOk(c.url) && !!c.lic)
       .map((c: LiveClip) => ({ provider: c.provider, url: c.url, user: String(c.user || ''), lic: String(c.lic), page: pageOk(c.page) ? c.page : '' }))
     const providers = (Array.isArray(j.providers) ? j.providers : []).filter((p: LiveProvider) => p && typeof p.id === 'string')
     return { items, providers }

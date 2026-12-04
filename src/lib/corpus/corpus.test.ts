@@ -7,6 +7,8 @@ describe('Corpus Engine no cliente', () => {
   it('registro de fontes: Common Voice não é redistribuível; FLORES+ é só avaliação', () => {
     expect(sourceInfo('commonvoice')?.redistribute).toBe(false)
     expect(sourceInfo('forvo')?.redistribute).toBe(false)
+    expect(sourceInfo('shtooka')?.redistribute).toBe(false)
+    expect(sourceInfo('shtooka')?.status).toBe('ativo')
     expect(sourceInfo('flores_plus')?.role).toBe('eval')
     expect(new Set(SOURCES.map(s => s.id)).size).toBe(SOURCES.length)
     for (const s of SOURCES) expect(s.license).toBeTruthy()
@@ -29,6 +31,12 @@ describe('Corpus Engine no cliente', () => {
     expect(liveUrlOk('https://apifree.forvo.com/audio/a.mp3')).toBe(true)
     expect(liveUrlOk('https://upload.wikimedia.org/wikipedia/commons/a/a.ogg')).toBe(true)
     expect(liveUrlOk('https://tatoeba.org/en/audio/download/230641')).toBe(true)
+    expect(liveUrlOk('https://s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/0123456789abcdef0123456789abcdef.mp3')).toBe(true)
+    expect(liveUrlOk('https://s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/0123456789abcdef0123456789abcdef.mp3?X-Amz-Signature=1')).toBe(false)
+    expect(liveUrlOk('https://s3.eu-central-1.amazonaws.com/openrussian/audio/other/0123456789abcdef0123456789abcdef.mp3')).toBe(false)
+    expect(liveUrlOk('https://api.dictionaryapi.dev/media/pronunciations/en/dog-uk.mp3')).toBe(true)
+    expect(liveUrlOk('https://api.dictionaryapi.dev/media/pronunciations/de/hund.mp3')).toBe(false)
+    expect(liveUrlOk('https://api.dictionaryapi.dev/media/pronunciations/en/dog-uk.mp3?x=1')).toBe(false)
     expect(liveUrlOk('https://evil.example/a.mp3')).toBe(false)
     expect(liveUrlOk('http://apifree.forvo.com/a.mp3')).toBe(false)
     const j = await liveVoices('de', 'Hund', async () => ({ items: [
@@ -38,6 +46,16 @@ describe('Corpus Engine no cliente', () => {
     ], providers: [{ id: 'forvo', ok: true, detail: '' }] }))
     expect(j.items).toHaveLength(2)
     expect(j.items[1].page).toBe('')
+    const shtooka = 'https://s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/0123456789abcdef0123456789abcdef.mp3'
+    const uk = 'https://api.dictionaryapi.dev/media/pronunciations/en/dog-uk.mp3'
+    const more = await liveVoices('ru', 'собака', async () => ({ items: [
+      { provider: 'shtooka', url: shtooka, user: 'Sakhno', lic: 'CC BY', page: 'https://en.openrussian.org/ru/%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0' },
+      { provider: 'shtooka', url: 'https://s3.eu-central-1.amazonaws.com/openrussian/audio/tts/abcd.mp3', user: 'x', lic: 'CC BY', page: '' },
+      { provider: 'en-audio', url: uk, user: 'Reino Unido', lic: 'CC BY 3.0 US', page: 'https://commons.wikimedia.org/w/index.php?curid=1' },
+      { provider: 'outro', url: uk, user: 'x', lic: 'CC BY', page: '' },
+    ], providers: [] }))
+    expect(more.items.map(i => i.provider)).toEqual(['shtooka', 'en-audio'])
+    expect(more.items[0].page).toContain('en.openrussian.org')
   })
   it('nota do ditado por palavra, na ordem', () => {
     expect(dictationScore('Es hängt vom Wetter ab.', 'es hängt vom wetter ab').score).toBe(1)

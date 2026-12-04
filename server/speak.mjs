@@ -3,12 +3,16 @@
 // Forvo: o link vale cerca de 2 h e a chave fica só no .env (FORVO_KEY). Cache do mp3 é proibido pelo termo deles.
 // Wikimedia: arquivo do Commons (nome convencional, os que o Wiktionary lista para a mesma palavra, e Lingua Libre).
 // Tatoeba (D-82): frase curta com gravação. Licença vazia fica de fora. O mp3 continua no Tatoeba.
+// Shtooka (D-87): russo, pelo OpenRussian. A licença é a que está no arquivo. O mp3 continua no S3 deles.
+// Inglês UK/US (D-87): o dictionaryapi.dev aponta a gravação do Wiktionary, com a licença de cada arquivo.
 import { LANGS, PREFIX, ISO3 } from './speakLang.mjs'
 
 const WORD = /^[\p{L}\p{M}][\p{L}\p{M}\p{N}'’ .-]{0,39}$/u
 const FORVO_AUDIO = new Set(['apifree.forvo.com', 'apicommercial.forvo.com', 'audio.forvo.com'])
 const WIKI_AUDIO = new Set(['upload.wikimedia.org'])
 const TATOEBA_AUDIO = new Set(['tatoeba.org', 'www.tatoeba.org'])
+const SHTOOKA_AUDIO = new Set(['s3.eu-central-1.amazonaws.com'])
+const EN_AUDIO = new Set(['api.dictionaryapi.dev'])
 // Mesma ordem da D-77: licença mais aberta primeiro. Vazio e "Licensing issue" não entram.
 const TATOEBA_LIC = {
   'CC0': 0,
@@ -242,6 +246,171 @@ async function lookupWiki(q, fetchImpl, signal) {
   }
 }
 
+const SHTOOKA_PATH = /^\/openrussian\/audio\/shtooka\/[a-f0-9]{16,64}\.mp3$/i
+
+/** O OpenRussian responde 302 para o mp3 do Shtooka. Outro host ou outro caminho não entra. */
+export function shtookaAudioUrl(status, location) {
+  if (status !== 301 && status !== 302 && status !== 303 && status !== 307 && status !== 308) return null
+  const url = safeAudioUrl(location, SHTOOKA_AUDIO)
+  if (!url) return null
+  const u = new URL(url)
+  if (u.search || !SHTOOKA_PATH.test(u.pathname)) return null
+  return url
+}
+
+function synchsafe(b, o) {
+  return ((b[o] & 127) << 21) | ((b[o + 1] & 127) << 14) | ((b[o + 2] & 127) << 7) | (b[o + 3] & 127)
+}
+
+function id3Text(data) {
+  if (!data.length) return ''
+  const enc = data[0]
+  const rest = data.subarray(1)
+  if (enc === 1 || enc === 2) {
+    const be = rest[0] === 0xFE && rest[1] === 0xFF
+    const body = (be || (rest[0] === 0xFF && rest[1] === 0xFE)) ? rest.subarray(2) : rest
+    return new TextDecoder(be ? 'utf-16be' : 'utf-16le').decode(body)
+  }
+  return new TextDecoder('latin1').decode(rest)
+}
+
+/** "Creative Commons BY" e as variantes. Sem essa frase no arquivo, a gravação fica de fora. */
+export function shtookaLicense(s) {
+  const t = String(s || '').toLowerCase().replace(/\s+/g, ' ')
+  if (!t.includes('creative commons') && !t.includes('cc0') && !t.includes('cc by')) return ''
+  if (t.includes('by-nc-sa') || t.includes('by nc sa')) return 'CC BY-NC-SA'
+  if (t.includes('by-nc-nd') || t.includes('by nc nd')) return 'CC BY-NC-ND'
+  if (t.includes('by-nc') || t.includes('by nc')) return 'CC BY-NC'
+  if (t.includes('by-sa') || t.includes('by sa')) return 'CC BY-SA'
+  if (t.includes('by-nd') || t.includes('by nd')) return 'CC BY-ND'
+  if (t.includes('cc0') || t.includes('public domain')) return 'CC0'
+  if (t.includes(' by') || t.endsWith('by')) return 'CC BY'
+  return ''
+}
+
+/** Lê a licença e o falante no começo do mp3. Não guarda o arquivo. */
+export function parseShtookaId3(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || [])
+  if (b.length < 10 || String.fromCharCode(b[0], b[1], b[2]) !== 'ID3' || (b[3] !== 3 && b[3] !== 4)) return null
+  const end = Math.min(b.length, 10 + synchsafe(b, 6))
+  let i = 10
+  let lic = ''
+  let user = ''
+  while (i + 10 <= end) {
+    const id = String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3])
+    if (id === '\0\0\0\0' || !/^[A-Z0-9]{4}$/.test(id)) break
+    const sz = b[3] === 4 ? synchsafe(b, i + 4) : ((b[i + 4] << 24) | (b[i + 5] << 16) | (b[i + 6] << 8) | b[i + 7]) >>> 0
+    if (!sz || i + 10 + sz > b.length) break
+    if (id === 'TXXX') {
+      const parts = id3Text(b.subarray(i + 10, i + 10 + sz)).split('\0').map(s => s.trim()).filter(Boolean)
+      const desc = (parts[0] || '').toUpperCase()
+      const val = parts.slice(1).join(' ').trim()
+      if (desc === 'LICENSE' || desc === 'SWAC_COLL_LICENSE') lic = shtookaLicense(val) || lic
+      if (desc === 'SWAC_SPEAK_NAME' && val) user = val
+      if (desc === 'SWAC_COLL_AUTHORS' && !user && val) user = val.split(',')[0].trim()
+    }
+    i += 10 + sz
+  }
+  if (!lic) return null
+  return { lic, user: (user || 'Shtooka').replace(/\s+/g, ' ').trim().slice(0, 80) }
+}
+
+function headerGet(headers, name) {
+  if (!headers) return ''
+  if (typeof headers.get === 'function') return headers.get(name) || headers.get(name.toLowerCase()) || ''
+  return headers[name] || headers[name.toLowerCase()] || ''
+}
+
+/** Só os primeiros bytes. O resto do mp3 não entra na memória. */
+async function firstBytes(res, max) {
+  const reader = res?.body?.getReader?.()
+  if (!reader) {
+    const all = new Uint8Array(await res.arrayBuffer())
+    return all.subarray(0, max)
+  }
+  const chunks = []
+  let n = 0
+  try {
+    while (n < max) {
+      const { done, value } = await reader.read()
+      if (done || !value) break
+      chunks.push(value)
+      n += value.length
+    }
+  } finally {
+    try { await reader.cancel() } catch { /* corpo já fechado */ }
+  }
+  const out = new Uint8Array(Math.min(n, max))
+  let o = 0
+  for (const c of chunks) {
+    const take = Math.min(c.length, out.length - o)
+    if (take > 0) out.set(c.subarray(0, take), o)
+    o += take
+  }
+  return out
+}
+
+async function lookupShtooka(q, fetchImpl, signal) {
+  if (q.lang !== 'ru') return null
+  const page = `https://en.openrussian.org/ru/${encodeURIComponent(q.word)}`
+  try {
+    const redir = await fetchImpl(`https://api.openrussian.org/read/ru/${encodeURIComponent(q.word)}`, { signal, redirect: 'manual', headers: { 'user-agent': UA } })
+    const audio = shtookaAudioUrl(redir?.status, headerGet(redir?.headers, 'location'))
+    if (!audio) return { status: { id: 'shtooka', ok: false, detail: redir?.status >= 500 ? 'fora do ar' : 'sem gravação' }, items: [] }
+    const head = await fetchImpl(audio, { signal, headers: { 'user-agent': UA, range: 'bytes=0-16383' } })
+    if (!head?.ok) return { status: { id: 'shtooka', ok: false, detail: 'fora do ar' }, items: [] }
+    const meta = parseShtookaId3(await firstBytes(head, 16384))
+    if (!meta) return { status: { id: 'shtooka', ok: false, detail: 'sem gravação' }, items: [] }
+    return { status: { id: 'shtooka', ok: true, detail: '' }, items: [clip('shtooka', audio, meta.user, meta.lic, page)] }
+  } catch {
+    return { status: { id: 'shtooka', ok: false, detail: 'fora do ar' }, items: [] }
+  }
+}
+
+export function enLicense(name) {
+  const s = String(name || '').trim()
+  const t = s.toLowerCase()
+  if (!s || /all rights|non-free|fair use/.test(t)) return ''
+  if (t.includes('public domain') || t === 'pd') return 'Public domain'
+  if (t.includes('cc0')) return 'CC0'
+  if (!/(^|[^a-z])by/.test(t)) return ''
+  return t.startsWith('cc') ? s : `CC ${s}`
+}
+
+/** Pronúncia UK/US que o dictionaryapi.dev tira do Wiktionary. Sem licença, fica de fora. */
+export function parseEnAudio(body) {
+  const rows = Array.isArray(body) ? body : []
+  const out = []
+  const seen = new Set()
+  for (const e of rows) {
+    for (const ph of (Array.isArray(e?.phonetics) ? e.phonetics : [])) {
+      const url = safeAudioUrl(ph?.audio, EN_AUDIO)
+      if (!url) continue
+      const u = new URL(url)
+      if (u.search || !u.pathname.startsWith('/media/pronunciations/en/') || !u.pathname.endsWith('.mp3') || u.pathname.includes('..')) continue
+      const lic = enLicense(ph?.license?.name)
+      if (!lic || seen.has(url)) continue
+      seen.add(url)
+      const region = u.pathname.includes('-uk.') ? 'Reino Unido' : u.pathname.includes('-us.') ? 'Estados Unidos' : 'inglês'
+      const page = safeAudioUrl(ph?.sourceUrl, new Set(['commons.wikimedia.org'])) || ''
+      out.push(clip('en-audio', url, region, lic, page))
+      if (out.length >= 2) return out
+    }
+  }
+  return out
+}
+
+async function lookupEnAudio(q, fetchImpl, signal) {
+  if (q.lang !== 'en') return null
+  try {
+    const body = await getJson(fetchImpl, `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.word)}`, signal)
+    const items = parseEnAudio(body)
+    return { status: { id: 'en-audio', ok: items.length > 0, detail: items.length ? '' : 'sem gravação' }, items }
+  } catch (e) {
+    return { status: { id: 'en-audio', ok: false, detail: e?.status === 404 ? 'sem gravação' : 'fora do ar' }, items: [] }
+  }
+}
+
 async function lookupTatoeba(q, fetchImpl, signal) {
   const iso = ISO3[q.lang]
   if (!iso) return { status: { id: 'tatoeba', ok: false, detail: 'sem gravação' }, items: [] }
@@ -256,12 +425,14 @@ async function lookupTatoeba(q, fetchImpl, signal) {
 
 /** Consulta os provedores. A resposta não contém a chave nem o URL que a carrega. */
 export async function speakLookup(q, env, fetchImpl, signal) {
-  const [a, b, c] = await Promise.all([
+  const parts = (await Promise.all([
     lookupForvo(q, env, fetchImpl, signal),
     lookupWiki(q, fetchImpl, signal),
     lookupTatoeba(q, fetchImpl, signal),
-  ])
-  return { word: q.word, lang: q.lang, providers: [a.status, b.status, c.status], items: [...a.items, ...b.items, ...c.items] }
+    lookupShtooka(q, fetchImpl, signal),
+    lookupEnAudio(q, fetchImpl, signal),
+  ])).filter(Boolean)
+  return { word: q.word, lang: q.lang, providers: parts.map(p => p.status), items: parts.flatMap(p => p.items) }
 }
 
 export async function speakRoute(req, res, url, json, env = process.env, fetchImpl = globalThis.fetch) {

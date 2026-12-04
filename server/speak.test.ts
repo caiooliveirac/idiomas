@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
-import { allowSpeak, fileTitles, forvoKey, forvoRequest, licenseOk, parseForvo, parseSpeak, parseTatoeba, parseWikimedia, resetSpeakLimit, safeAudioUrl, speakLookup, wiktAudioTitles } from './speak.mjs'
+import { allowSpeak, enLicense, fileTitles, forvoKey, forvoRequest, licenseOk, parseEnAudio, parseForvo, parseShtookaId3, parseSpeak, parseTatoeba, parseWikimedia, resetSpeakLimit, safeAudioUrl, shtookaAudioUrl, shtookaLicense, speakLookup, wiktAudioTitles } from './speak.mjs'
 
 const KEY = 'abc12345xyz'
 const wiki = {
@@ -167,9 +167,121 @@ describe('voz ao vivo', () => {
     expect(n).toBeGreaterThan(0)
     expect(body.providers.find(p => p.id === 'forvo')).toMatchObject({ ok: false, detail: 'sem chave no servidor' })
   })
+  it('alemão não espera Shtooka nem o dicionário inglês', async () => {
+    const urls: string[] = []
+    const fetchImpl = async (url: string) => { urls.push(String(url)); return { ok: true, json: async () => ({}) } }
+    const body = await speakLookup({ lang: 'de', word: 'Hund' }, {}, fetchImpl, undefined)
+    expect(urls.some(u => u.includes('openrussian') || u.includes('dictionaryapi'))).toBe(false)
+    expect(body.providers.some(p => p.id === 'shtooka' || p.id === 'en-audio')).toBe(false)
+  })
+  it('russo só toca o mp3 do Shtooka quando o redirect e a licença batem', async () => {
+    const audio = 'https://s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/0123456789abcdef0123456789abcdef.mp3'
+    expect(shtookaAudioUrl(302, audio)).toBe(audio)
+    expect(shtookaAudioUrl(200, audio)).toBeNull()
+    expect(shtookaAudioUrl(302, `${audio}?X-Amz-Signature=1`)).toBeNull()
+    expect(shtookaAudioUrl(302, 'https://tts.example/voz.mp3')).toBeNull()
+    expect(shtookaLicense('Creative Commons BY')).toBe('CC BY')
+    expect(shtookaLicense('Creative Commons BY-NC-SA')).toBe('CC BY-NC-SA')
+    expect(shtookaLicense('todos os direitos')).toBe('')
+    const mp3 = id3v23([
+      txxx('LICENSE', 'Creative Commons BY', false),
+      txxx('SWAC_SPEAK_NAME', 'Sergueï Sakhno', true),
+    ])
+    expect(parseShtookaId3(mp3)).toEqual({ lic: 'CC BY', user: 'Sergueï Sakhno' })
+    expect(parseShtookaId3(id3v23([txxx('SWAC_SPEAK_NAME', 'Ana', false)]))).toBeNull()
+    const fetchImpl = async (url: string) => {
+      const u = String(url)
+      if (u.includes('api.openrussian.org/read/ru/')) {
+        return { status: 302, ok: false, headers: { get: (n: string) => n.toLowerCase() === 'location' ? audio : '' } }
+      }
+      if (u.includes('/openrussian/audio/shtooka/')) return { ok: true, status: 206, arrayBuffer: async () => mp3.slice().buffer }
+      return { ok: true, json: async () => ({}) }
+    }
+    const body = await speakLookup({ lang: 'ru', word: 'собака' }, {}, fetchImpl, undefined)
+    const clip = body.items.find(i => i.provider === 'shtooka')
+    expect(clip?.lic).toBe('CC BY')
+    expect(clip?.user).toBe('Sergueï Sakhno')
+    expect(clip?.url).toBe(audio)
+    expect(clip?.page).toBe('https://en.openrussian.org/ru/%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0')
+    expect(body.providers.find(p => p.id === 'en-audio')).toBeUndefined()
+    const yandex = async (url: string) => {
+      if (String(url).includes('openrussian.org')) return { status: 302, ok: false, headers: { get: () => 'https://tts.example/voz.mp3' } }
+      return { ok: true, json: async () => ({}) }
+    }
+    const dropped = await speakLookup({ lang: 'ru', word: 'дом' }, {}, yandex, undefined)
+    expect(dropped.items.some(i => i.provider === 'shtooka')).toBe(false)
+    expect(dropped.providers.find(p => p.id === 'shtooka')?.detail).toBe('sem gravação')
+  })
+  it('inglês UK/US entra com a licença do registro', async () => {
+    expect(enLicense('BY 3.0 US')).toBe('CC BY 3.0 US')
+    expect(enLicense('BY-SA 3.0')).toBe('CC BY-SA 3.0')
+    expect(enLicense('All rights reserved')).toBe('')
+    const rows = [{ phonetics: [
+      { audio: 'https://api.dictionaryapi.dev/media/pronunciations/en/dog-uk.mp3', license: { name: 'BY 3.0 US' }, sourceUrl: 'https://commons.wikimedia.org/w/index.php?curid=1' },
+      { audio: 'https://api.dictionaryapi.dev/media/pronunciations/en/dog-us.mp3', license: { name: 'BY-SA 3.0' }, sourceUrl: 'https://commons.wikimedia.org/w/index.php?curid=2' },
+      { audio: 'https://evil.example/x.mp3', license: { name: 'BY 4.0' }, sourceUrl: 'https://commons.wikimedia.org/wiki/File:X' },
+      { audio: 'https://api.dictionaryapi.dev/media/pronunciations/en/nope.mp3', license: { name: '' } },
+    ] }]
+    const parsed = parseEnAudio(rows)
+    expect(parsed.map(i => i.user)).toEqual(['Reino Unido', 'Estados Unidos'])
+    expect(parsed.map(i => i.lic)).toEqual(['CC BY 3.0 US', 'CC BY-SA 3.0'])
+    const fetchImpl = async (url: string) => {
+      if (String(url).includes('dictionaryapi.dev')) return { ok: true, status: 200, json: async () => rows }
+      return { ok: true, json: async () => ({}) }
+    }
+    const body = await speakLookup({ lang: 'en', word: 'dog' }, {}, fetchImpl, undefined)
+    expect(body.items.filter(i => i.provider === 'en-audio')).toHaveLength(2)
+    expect(body.providers.find(p => p.id === 'shtooka')).toBeUndefined()
+    const missing = async (url: string) => {
+      if (String(url).includes('dictionaryapi.dev')) return { ok: false, status: 404, json: async () => ({}) }
+      return { ok: true, json: async () => ({}) }
+    }
+    const none = await speakLookup({ lang: 'en', word: 'dog' }, {}, missing, undefined)
+    expect(none.providers.find(p => p.id === 'en-audio')).toMatchObject({ ok: false, detail: 'sem gravação' })
+  })
   it('segura rajada', () => {
     for (let i = 0; i < 40; i++) expect(allowSpeak(1_000)).toBe(true)
     expect(allowSpeak(1_000)).toBe(false)
     expect(allowSpeak(61_001)).toBe(true)
   })
 })
+
+function concat(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
+  let o = 0
+  for (const p of parts) { out.set(p, o); o += p.length }
+  return out
+}
+
+function frame(id: string, body: Uint8Array): Uint8Array {
+  const size = new Uint8Array(4)
+  new DataView(size.buffer).setUint32(0, body.length)
+  const name = new Uint8Array(4)
+  for (let i = 0; i < 4; i++) name[i] = id.charCodeAt(i)
+  return concat([name, size, new Uint8Array(2), body])
+}
+
+function txxx(desc: string, value: string, utf16: boolean): Uint8Array {
+  const s = `${desc}\0${value}`
+  if (!utf16) {
+    const text = new Uint8Array(s.length)
+    for (let i = 0; i < s.length; i++) text[i] = s.charCodeAt(i) & 0xff
+    return frame('TXXX', concat([new Uint8Array([0]), text]))
+  }
+  const units = new Uint8Array(2 + s.length * 2)
+  units[0] = 0xFF
+  units[1] = 0xFE
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    units[2 + i * 2] = c & 0xff
+    units[3 + i * 2] = (c >> 8) & 0xff
+  }
+  return frame('TXXX', concat([new Uint8Array([1]), units]))
+}
+
+function id3v23(frames: Uint8Array[]): Uint8Array {
+  const payload = concat(frames)
+  const n = payload.length
+  const size = new Uint8Array([(n >> 21) & 127, (n >> 14) & 127, (n >> 7) & 127, n & 127])
+  return concat([new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0]), size, payload])
+}
