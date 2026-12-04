@@ -24,7 +24,7 @@ export interface RegionResident {
 
 export interface RegionExit {
   id: string; kind: 'road' | 'portal'; at: Point; radius: number; preloadRadius: number
-  toRegion: string; toSpawn: string; labelPt: string
+  toRegion: string; toSpawn: string; labelPt: string; sign?: string
 }
 
 export interface RegionDef {

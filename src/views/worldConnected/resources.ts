@@ -1,5 +1,5 @@
 import type {
-  AnimationMixer, BufferGeometry, DirectionalLight, Material, Object3D, Scene, ShaderMaterial,
+  AnimationMixer, BufferGeometry, DirectionalLight, InstancedMesh, Material, Object3D, Scene, ShaderMaterial,
   Skeleton, SkinnedMesh, Sprite, Texture,
 } from 'three'
 import type { Disposable } from './streaming'
@@ -21,7 +21,7 @@ export class RegionResources {
     const geometries = new Set<BufferGeometry>(), materials = new Set<Material>()
     const textures = new Set<Texture>(), skeletons = new Set<Skeleton>()
     const bitmaps = new Set<ImageBitmap>()
-    const shadows = new Set<Disposable>()
+    const shadows = new Set<Disposable>(), instances = new Set<InstancedMesh>()
     const texture = (value: unknown) => {
       if ((value as Texture | null)?.isTexture) textures.add(value as Texture)
     }
@@ -33,6 +33,7 @@ export class RegionResources {
       object.traverse(node => {
         const mesh = node as SkinnedMesh
         const scene = node as Scene
+        if ((node as InstancedMesh).isInstancedMesh) instances.add(node as InstancedMesh)
         if ((node as DirectionalLight).shadow) shadows.add((node as DirectionalLight).shadow)
         if (scene.isScene) { texture(scene.background); texture(scene.environment) }
         if (mesh.isSkinnedMesh) {
@@ -63,6 +64,7 @@ export class RegionResources {
         for (const image of Array.isArray(data) ? data : [data]) if (image instanceof ImageBitmap) bitmaps.add(image)
       }
     }
+    for (const mesh of instances) mesh.dispose()
     for (const geometry of geometries) geometry.dispose()
     for (const skeleton of skeletons) skeleton.dispose()
     for (const bitmap of bitmaps) bitmap.close()

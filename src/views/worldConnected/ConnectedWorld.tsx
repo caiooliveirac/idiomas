@@ -2,19 +2,17 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
-import { DE_WORLD, worldFor } from '../../lib/world/worlds'
-import { ALTSTADT, LANDSTRASSE } from '../../lib/world/regions/de-altstadt'
-import { LEGACY_ASSETS } from '../../lib/world/regionLegacy'
+import { worldFor } from '../../lib/world/worlds'
+import { ALTSTADT, ALTSTADT_ASSETS, LANDSTRASSE } from '../../lib/world/regions/de-altstadt'
 import { registerRegions } from '../../lib/world/regionValidation'
 import { goTo } from '../CityMap'
 import Missions from '../Missions'
 import WorldStudyLinks from '../WorldStudyLinks'
 import type { World3DProps } from '../World3D'
 import { createConnectedEngine, type ConnectedEngine, type EngineState, type Interaction } from './engine'
-import { prototypeFactory } from './prototype'
+import { worldVisualFactory } from './visual'
 
 const START = new Map([[ALTSTADT.lang, ALTSTADT]])
-const LEGACY = new Map([[ALTSTADT.id, DE_WORLD]])
 const FAILURE = 'O Mundo (beta) não abriu neste aparelho.'
 
 export interface ConnectedWorldProps extends World3DProps {
@@ -43,10 +41,12 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   useEffect(() => {
     if (!start) { p.onFail('O Mundo (beta) ainda não tem uma região para este idioma.'); return }
     try {
-      const regions = registerRegions([ALTSTADT, LANDSTRASSE], LEGACY_ASSETS)
+      const regions = registerRegions([ALTSTADT, LANDSTRASSE], ALTSTADT_ASSETS)
       engine.current = createConnectedEngine({
         canvas: canvas.current, regions, start: { id: start.id, spawn: 'home' },
-        createFactory: () => prototypeFactory(regions, LEGACY),
+        antialias: false,
+        variant: q => q === 'alta' ? 'high' : 'light',
+        createFactory: renderer => worldVisualFactory(regions, renderer),
         onState(next) {
           latest.current = next
           if (next.phase === 'fatal') { p.onFail(FAILURE); return }
@@ -154,7 +154,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       </div>
       <div className="flex flex-wrap justify-between gap-2 mt-2 text-[12.5px] text-muted">
         <span>{coarse ? 'Toque para andar · arraste para girar · pinça para aproximar' : 'Clique para andar · WASD ou setas · arraste para girar · roda para aproximar'}</span>
-        {!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT && <a href="world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos modelos 3D</a>}
+        {!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT && <a href="/world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos ativos</a>}
       </div>
       {routeFailed && <p className="text-sm text-muted mt-2" role="status">Sem caminho até esse ponto.</p>}
       {ready?.retry && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" role="status">

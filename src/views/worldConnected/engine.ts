@@ -25,6 +25,7 @@ export interface RegionVisual {
   cameraBlocks: readonly THREE.Box3[]
   occluders?: readonly { object: THREE.Object3D; at: Point; radius: number }[]
   update(actor: Actor, marker: Point | null, dt: number): void
+  render?(camera: THREE.PerspectiveCamera, quality: Quality, reduced: boolean): void
   dispose(): void
 }
 
@@ -34,6 +35,7 @@ export type EngineState =
   | { phase: 'ready'; region: RegionDef; visit: number; retry?: Destination }
 
 interface Options<Bytes> {
+  antialias?: boolean
   canvas: HTMLCanvasElement
   regions: ReadonlyMap<string, RegionDef>
   start: Destination
@@ -69,9 +71,10 @@ function targetsFor(region: RegionDef): Target[] {
 export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   const { canvas } = options
   const coarse = matchMedia('(pointer: coarse)').matches
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' })
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: options.antialias ?? !coarse, powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.AgXToneMapping
+  renderer.info.autoReset = false
   let factory: RegionFactory<Bytes, RegionVisual>
   try { factory = options.createFactory(renderer) }
   catch (error) {
@@ -94,11 +97,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
   let visible = inViewport(canvas)
   let quality: Quality = coarse ? 'leve' : 'alta'
+  let reduced = false
   let canvasWidth = 0, canvasHeight = 0, drawnVisit = 0
 
   function setQuality(next: Quality) {
     quality = next
     sampleTime = sampleFrames = 0
+    reduced = false
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, next === 'alta' ? 1.5 : 1))
     options.onQuality?.(next)
   }
@@ -139,6 +144,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       sphere.arm = 1
       retry = state.retry
       visit++
+      sampleTime = sampleFrames = 0
       locked = false
       options.onState({ phase: 'ready', region, visit, retry })
       stream.prefetch(actor)
@@ -311,10 +317,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     if (current) {
       const { location: { region }, visual } = current
       if (!locked) {
-        if (quality === 'alta') {
+        if (!reduced && elapsed > 0) {
           sampleTime += elapsed; sampleFrames++
           if (sampleTime >= 3) {
-            if (sampleFrames / sampleTime < 30) setQuality('leve')
+            if (sampleFrames / sampleTime < 30) {
+              if (quality === 'alta') setQuality('leve')
+              else reduced = true
+            }
             sampleTime = sampleFrames = 0
           }
         }
@@ -323,7 +332,9 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       resize()
       updateCamera(dt, region, visual)
       visual.update(actor, marker, dt)
-      renderer.render(visual.scene, camera)
+      renderer.info.reset()
+      if (visual.render) visual.render(camera, quality, reduced)
+      else renderer.render(visual.scene, camera)
       drawnVisit = visit
     }
   }
@@ -374,7 +385,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     configurable: true,
     value: {
       drawnVisit: () => drawnVisit, info: renderer.info, camera, point: () => ({ x: actor.x, y: actor.y, z: actor.z }),
-      region: active, path: () => route.slice(waypoint), quality: () => quality,
+      region: active, path: () => route.slice(waypoint), quality: () => quality, reduced: () => reduced,
     },
   })
   setQuality(quality)

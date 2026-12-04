@@ -128,9 +128,9 @@ Oclusão em tela, bloom/LUT e lightmaps generalizados ficam para comparação po
 
 ### Pipeline e distribuição
 
-t5 entrega `scripts/world/build_region.mjs` com entrada de catálogo revisada (URL original, revisão/hash da fonte, licença e seleção de modelos), pasta de trabalho temporária e saída `IDIOMAS_WORLD_DIR/regions/<id>/`. Baixar fontes fixadas, converter em Blender quando necessário, gerar UV/trim sheets e LOD, compactar glTF com gltfpack/meshopt. Gerar texturas KTX2 (ETC1S para cor e máscaras quando adequado, UASTC para normais), com variante raster leve no kit/procedural quando o decoder ou formato não estiver disponível. t1 §3.3 mediu KTX2 praticamente neutro em download e ~7,8× menor em VRAM estimada, com risco de incorporar ~810 KB de transcoder no HTML único.
+t5 entrega `scripts/world/build_region.mjs` com entrada de catálogo revisada (URL original, revisão/hash da fonte, licença e seleção de modelos), pasta de trabalho temporária e saída `IDIOMAS_WORLD_DIR/regions/<lang>/<id>/`. Baixar fontes fixadas, converter em Blender quando necessário, gerar UV/trim sheets e LOD, compactar glTF com gltfpack/meshopt. Gerar texturas KTX2 (ETC1S para cor e máscaras quando adequado, UASTC para normais), com variante raster leve no kit/procedural quando o decoder ou formato não estiver disponível. t1 §3.3 mediu KTX2 praticamente neutro em download e ~7,8× menor em VRAM estimada, com risco de incorporar ~810 KB de transcoder no HTML único.
 
-O `manifest.json` versionado por esquema lista `regionId`, revisão do pacote e por entrada `id`, caminho relativo imutável por hash, variante/LOD, dependências, título, autor, URL de origem, licença e URL da licença, modificações, bytes e sha256 do resultado. Validar arquivos, licenças, hashes, referências e tetos antes de publicar o manifesto por último; conservar os arquivos da revisão anterior enquanto puderem ser referenciados pelo cache. Servir sob `/world/regions/<id>/`, com precedência já existente do `IDIOMAS_WORLD_DIR`. t5 amplia extensões/MIME para KTX2 e, se o loader usar arquivos externos, WASM, JS e BIN somente nos caminhos necessários, preservando a validação de caminhos e cache coerente entre manifesto e bytes. Link «Créditos dos ativos» na cena, com créditos do manifesto e do kit em `public/world/CREDITS.md`.
+O `manifest.json` versionado por esquema lista `regionId`, revisão do pacote e por entrada `id`, caminho relativo imutável por hash, variante/LOD, dependências, título, autor, URL de origem, licença e URL da licença, modificações, bytes e sha256 do resultado. Validar arquivos, licenças, hashes, referências e tetos antes de publicar o manifesto por último; conservar os arquivos da revisão anterior enquanto puderem ser referenciados pelo cache. Servir sob `/world/regions/<lang>/<id>/`, com precedência já existente do `IDIOMAS_WORLD_DIR`. t5 amplia extensões/MIME para KTX2 e, se o loader usar arquivos externos, WASM, JS e BIN somente nos caminhos necessários, preservando a validação de caminhos e cache coerente entre manifesto e bytes. Link «Créditos dos ativos» na cena, com créditos do manifesto e do kit em `public/world/CREDITS.md`.
 
 No site, as variantes regionais Leve/Alto ficam fora do git e são pedidas só na Campanha beta. No Artifact, sem rede e sem loader KTX2, a mesma planta usa apenas receitas locais e referências ao kit leve já embutido por `scripts/artifact.mjs`; selecionar apenas peças compatíveis com a linha estilizada e completar as demais proceduralmente. Pacotes HD W21 e W22 ficam no site. Separar bootstrap do decoder do runtime offline e verificar o tamanho do HTML de saída, pois `import()` sozinho não impede inlining no singlefile (t1 §3.3). Site sem pacote carrega a mesma variante local por kit/receitas, sem alterar rotas, fala ou estações; falha de um ativo leve pode usar geometria procedural equivalente.
 
@@ -149,6 +149,37 @@ A proposta híbrida de t2 trouxe estrada, pré-carga e crossfade. Na revisão da
 A primeira seleção adotou a sombra de t1 pelo acréscimo de 8% no tempo medido. A conferência dos contadores mostrou 296 draws e 87.265 triângulos na candidata, acima dos dois tetos do Leve. A revisão passou a contar todos os passes e estabeleceu redução de casters, agrupamento por célula e desativação da direcional quando exceder os limites. A leitura do WebGLShadowMap do r187 também corrigiu a constante para PCF. A segunda revisão do empacotamento separou o decoder KTX2 do caminho offline porque o Vite singlefile pode embuti-lo mesmo com importação tardia.
 
 Os ciclos acima são da especificação. Os ciclos de implementação e medição em hardware ficam no checklist.
+
+## Altstadt am Markt · implementação da #150
+
+A praça, as portas e as falas partem da planta da D-85. O perímetro navegável agora tem 76 × 62 m. O caminho oeste sai do paralelepípedo, passa pelo arco «Nach Frankreich» e continua entre pomares e talhões. A transição funciona para a Landstraße da t4 enquanto o catálogo francês é implementado. A t6 troca a ligação da saída `estrada` por `ALTSTADT_FRANCE_EXIT`, cuja chegada é `alemanha`, e usa a chegada `estrada` na volta. O portal, a passagem e a colisão ficam na planta, inclusive offline.
+
+A fábrica `worldVisualFactory(regions, renderer)` recebe a planta, lê bytes durante a pré-carga e monta a arte por região. O catálogo `ALTSTADT_ASSETS` relaciona as receitas locais e os IDs disponíveis no pacote. Fachadas com alvenaria, enxaimel, beirais, vitrines recuadas e toldos usam cor nos vértices e uma folha de desgaste com AO no canal R. O chão varia em escala de pedra e em escala de rua. As três superfícies do Leve são paralelepípedo, estrada de cascalho e campos. A fonte usa duas ondas para as normais, Fresnel e espuma na borda. No Alto a linha se mantém com detalhes mais distantes, normal e rugosidade do revestimento e a lindeira Meshopt nos lotes próximos.
+
+Ambos os modos usam AgX, luz oblíqua e sombra de contato. O Leve desenha direto no canvas, com iluminação difusa e projeções suaves para os volumes estáticos. O Alto acrescenta PMREM a partir do céu pintado, material PBR e sombra PCF de 2048 px num recorte de 36 m, recalculado ao deslocar a área coberta. Com suporte a alvos em meia precisão, o Alto filtra as arestas com SMAA antes da saída AgX. As fachadas e a mobília são agrupadas por células de 20 m. Árvores e outros objetos recorrentes usam instâncias, com uma copa simplificada à distância. Os seis materiais do morador Worker viram uma malha animada com cor no vértice.
+
+Na órbita da câmera, paredes e telhados têm caixas de colisão separadas. A caixa do telhado vem dos vértices da cobertura já posicionados no lote e inclui os beirais e a cumeeira. [Ensaio na Apotheke](../evidencias/issue-150/#órbita-diante-da-apotheke)
+
+### Ciclo 3 · Contraste e leitura do terreno
+
+A primeira montagem trouxe enxaimel com volume, o traçado oeste, talhões e um arco próprio. As capturas mostraram que a névoa apagava o fundo das casas, o chão ainda parecia uniforme e o tampo do tanque cobria a água. O registro da praça de desktop também apontou 95 chamadas e 61.668 triângulos em um quadro Leve sem renovar a sombra. Desloquei a névoa para depois da praça, variei desgaste, juntas e anéis do piso e elevei a superfície de água até dentro da borda do tanque. A malha animada combinada e a redução de densidade fora da área navegável baixaram o quadro equivalente para 71 chamadas e 52.984 triângulos em regime. [Capturas do primeiro ciclo](../evidencias/issue-150/)
+
+### Ciclo 4 · Escala da feira e uso da praça
+
+A segunda captura já mostrava o tanque azul e a estrada em luz oblíqua. Havia muito espaço vazio entre a feira e as fachadas. O toldo da padaria escondia parte da própria placa e os dois telhados em primeiro plano na vista de teste da estrada encobriam a continuação do vale. Acrescentei uma banca de ervas, mesas, jardineiras e floreiras, subi as placas sobre os toldos e acentuei o anel de pedra que conduz à fonte. Agrupei as sombras dos moradores e passei a compartilhar as malhas das árvores entre células. No primeiro ensaio de quadros completos, a praça ultrapassou 60 mil triângulos ao atualizar o PCF e o tempo em software piorou. O terreno passou a ter a pintura pré-calculada em CPU, e o Leve passou a usar materiais difusos, sombra de contato e projeções suaves dos principais volumes. Mantive as câmeras da comparação e acrescentei uma vista pelo próprio caminho para registrar a continuidade da estrada. [Capturas e medições](../evidencias/issue-122/alemanha/)
+
+### Gerar e instalar o pacote da região
+
+Use Node do projeto, ImageMagick `convert`, Blender 4 com exportador glTF (NumPy disponível) e `toktx` do [KTX-Software](https://github.com/KhronosGroup/KTX-Software). O script usa `npx gltfpack@0.24.0` por padrão. `BLENDER`, `TOKTX`, `IM_CONVERT` e `GLTFPACK` permitem indicar executáveis locais.
+
+```sh
+IDIOMAS_WORLD_DIR=/dados/world node scripts/world/build_region.mjs de
+npm test -- scripts/world/build_region.test.mjs
+```
+
+O catálogo baixa duas fontes do Poly Haven com SHA-256 fixado e gera a lindeira original a partir da receita Blender. A cor usa ETC1S e a normal usa UASTC com mipmaps. O gerador verifica os arquivos finais, grava o manifesto por último por renomeação atômica e conserva revisões anteriores dos bytes. O site serve o manifesto com revalidação e os arquivos hashados em cache imutável. O wrapper JavaScript e o WASM do Basis têm licença de software documentada e ficam fora do HTML. O cliente verifica a procedência dos dois pelos hashes do three.js instalado antes de criar o worker. A seleção do pacote ocorre na montagem. Alternar a qualidade atualiza luz, LOD, pós-processamento e DPR na cena aberta. Os ativos opcionais da nova qualidade entram na próxima montagem.
+
+O Artifact e o site sem pacote montam o mesmo terreno, os mesmos prédios e a mesma rota com materiais e lindeiras procedurais. Quando o cliente passa 3 s abaixo de 30 fps no Alto, desce ao Leve. Após outros 3 s abaixo desse limite, retira as projeções dos volumes, mantém o contato sob atores e objetos e aproxima o corte de detalhes. O seletor mantém as vistas W21 e 2.5D disponíveis. [Créditos](../../public/world/CREDITS.md) · [Manifesto da revisão aferida](../evidencias/issue-150/manifest.json)
 
 ## Repositórios estudados no dossiê
 
@@ -173,10 +204,12 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] Confrontar dossiês e fixar escopo, contratos, limites e responsabilidades ([t3](../missoes/issue-122/t3.md)).
 - [x] t4 valida plantas, grafo de saída e chegada, conectividade e acesso a estações e moradores. Testa navegação, descarte, ida e volta, corrida entre carregamentos e recuperação de falha no destino. [Evidências da #134](../evidencias/issue-134/README.md)
 - [x] t4 demonstra a opção por idioma, o fallback, o Artifact offline e a travessia Altstadt ↔ Landstraße em desktop e celular emulado. [Capturas](../evidencias/issue-122/motor/) · [Peso](../evidencias/issue-122/peso.md)
-- [ ] t5/t6 verificam paridade de estações e falas na fatia final, rotas e controles em desktop e celular.
-- [ ] t5/t6 registram dois ciclos de implementação, crítica e refinamento nesta spec, com capturas equivalentes.
+- [x] t5 preserva estações, falas e missões na Altstadt. [Evidências da #150](../evidencias/issue-150/)
+- [ ] t6 verifica rotas, controles e falas na fatia franco-alemã.
+- [x] t5 registra os dois ciclos da Altstadt, com capturas equivalentes, peso e contadores Chromium.
+- [ ] t6 registra seus ciclos de implementação e crítica.
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
 - [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
 - [ ] t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
 
-**Próxima ação.** t5 monta a fábrica visual e a sobreposição declarativa da Altstadt. t6 liga o destino francês e o atlas.
+**Próxima ação.** t6 liga o destino francês e o atlas.
