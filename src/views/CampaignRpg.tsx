@@ -1,7 +1,7 @@
 // W08 fatias 5 e 6 (UI): cidade 2.5D com NPCs, ficha (stats 1–99, Base Lv, skills, Job Lv), fera da semana, foco,
 // combos de sinergia, equipamento e bestiário (D-81, D-84).
 // A lógica fica em src/lib/game/rpg.ts (puro, testado). Nada aqui paga XP: o dano é o XP de maestria que já existe.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { L, go, shieldDays, toast } from '../state'
 import * as db from '../lib/store'
 import type { LearningEvent } from '../lib/events'
@@ -15,7 +15,8 @@ import { bossView, weekLemmas, type BossRec } from '../lib/game/boss'
 import { totalH } from '../lib/input'
 import { BOSS_EVT } from './Boss'
 import { useQuests } from './CampaignDepth'
-import World3D from './World3D'
+import World3D, { type LegacyView, type World3DProps } from './World3D'
+import type { ConnectedWorldProps } from './worldConnected/ConnectedWorld'
 import { leechBoss } from '../lib/game/leech'
 import { stations, npcs } from '../lib/game/city'
 import { sheet, classBonus, CLASS_PT, JOB_MAX, type Sheet, type Skill } from '../lib/game/levels'
@@ -88,7 +89,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
   const kills = killsBy(bestiary)
   return (
     <>
-      <World3D code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated} />
+      <CampaignWorld key={code} code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated} />
       <SheetPanel s={sh6} focus={focus} />
       <section className="mb-10" id="fera" style={{ scrollMarginTop: 80 }}>
         <h2 className="display text-[22px] mb-1">Fera da semana</h2>
@@ -182,6 +183,67 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
           })}
         </div>
       </section>
+    </>
+  )
+}
+
+type WorldView = LegacyView | 'beta'
+const worldViewKey = (code: string) => `l-${code}/game/world-view`
+
+function initialWorldView(code: string): WorldView {
+  try {
+    const saved = localStorage.getItem(worldViewKey(code))
+    if (saved === 'beta' || saved === '3d' || saved === '2d') return saved
+    if (localStorage.getItem('idiomas.campanha.vista') === '2d') return '2d'
+  } catch { /* sem storage */ }
+  return '3d'
+}
+
+function CampaignWorld(p: World3DProps) {
+  const [view, setView] = useState(() => initialWorldView(p.code))
+  const [failure, setFailure] = useState<string | null>(null)
+  const [Beta, setBeta] = useState<ComponentType<ConnectedWorldProps> | null>(null)
+  const [legacyAttempt, setLegacyAttempt] = useState(0)
+  useEffect(() => {
+    if (view !== 'beta' || Beta || failure) return
+    let live = true
+    import('./worldConnected/ConnectedWorld').then(m => {
+      if (live) setBeta(() => m.default)
+    }).catch(() => { if (live) setFailure('O Mundo (beta) não abriu neste aparelho.') })
+    return () => { live = false }
+  }, [view, Beta, failure])
+
+  function choose(next: WorldView, current: WorldView) {
+    if (next === view && current === next && !failure) return
+    setFailure(null)
+    setView(next)
+    if (next === '3d' && current === '2d') setLegacyAttempt(n => n + 1)
+    try { localStorage.setItem(worldViewKey(p.code), next) } catch { /* escolha em memória */ }
+  }
+
+  function controls(current: WorldView) {
+    return (
+      <div className="seg flex-wrap" role="group" aria-label="Vista da cidade">
+        <button aria-pressed={current === 'beta'} onClick={() => choose('beta', current)}>Mundo (beta)</button>
+        <button aria-pressed={current === '3d'} onClick={() => choose('3d', current)}>3D</button>
+        <button aria-pressed={current === '2d'} onClick={() => choose('2d', current)}>2.5D</button>
+      </div>
+    )
+  }
+
+  if (view === 'beta' && !failure) {
+    if (Beta) return <Beta {...p} controls={controls('beta')} onFail={setFailure} />
+    return (
+      <section className="mb-10">
+        <div className="flex justify-end mb-2">{controls('beta')}</div>
+        <p className="panel text-sm" role="status">Abrindo o Mundo (beta)…</p>
+      </section>
+    )
+  }
+  return (
+    <>
+      {failure && <p className="text-sm text-muted mb-2" role="status">{failure} Mostrando a vista disponível.</p>}
+      <World3D key={legacyAttempt} {...p} mode={view === '2d' ? '2d' : '3d'} controls={controls} />
     </>
   )
 }
