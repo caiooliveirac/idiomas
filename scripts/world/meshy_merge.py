@@ -1,7 +1,7 @@
 # Junta o personagem do rigging do Meshy com os clipes (andar, correr e os da biblioteca) num GLB só.
 # blender -b --python meshy_merge.py -- <pasta> <saída.glb> <Idle,Wave,...>
 # <pasta> tem rigged.glb e, se houver, Walk.glb, Run.glb e clips.glb (um clipe por ação, na ordem pedida).
-import bpy, sys, os
+import bpy, sys, os, json, struct
 
 a = sys.argv[sys.argv.index('--') + 1:]
 src, dst = a[0], a[1]
@@ -35,8 +35,17 @@ for name in ('Walk', 'Run'):
 p = os.path.join(src, 'clips.glb')
 if os.path.exists(p):
     objs, acts = imp(p)
-    for name, act in zip(order, acts):
-        clips.append((name, act))
+    # bpy.data.actions vem em ordem alfabética: casa pelo nome da animação no próprio GLB, na ordem pedida
+    with open(p, 'rb') as f:
+        head = f.read(20)
+        doc = json.loads(f.read(struct.unpack('<I', head[12:16])[0]))
+    gl_names = [a.get('name', '') for a in doc.get('animations', [])]
+    for name, gl in zip(order, gl_names):
+        act = next((x for x in acts if x.name == gl), None) or next((x for x in acts if x.name.startswith(gl)), None)
+        if act:
+            clips.append((name, act))
+        else:
+            print('sem ação para', name, gl)
     for o in objs:
         bpy.data.objects.remove(o, do_unlink=True)
 
