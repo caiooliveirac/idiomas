@@ -41,10 +41,28 @@ export function kitAsset(id: string, base = ''): string | null {
   return url
 }
 
+export type KitLoader = (id: string, base?: string) => Promise<GLTF | null>
+
+/** Bytes do kit para a pré-carga do W22, sem passar pelo cache de modelos decodificados do W21. */
+export async function readKit(id: string, signal: AbortSignal, base = ''): Promise<ArrayBuffer | null> {
+  signal.throwIfAborted()
+  const bytes = embedded(id), url = kitUrl(id, base)
+  if (bytes || !url) return bytes
+  try {
+    const response = await fetch(url, { signal })
+    return response.ok ? await response.arrayBuffer() : null
+  } catch {
+    signal.throwIfAborted()
+    return null
+  }
+}
+
+export const parseKit = (bytes: ArrayBuffer) => loader.parseAsync(bytes, '').catch(() => null)
+
 export function loadKit(id: string, base = ''): Promise<GLTF | null> {
   if (!cache.has(id)) {
     const buf = embedded(id), u = kitUrl(id, base)
-    cache.set(id, buf ? loader.parseAsync(buf, '').catch(() => null) : u ? loader.loadAsync(u).catch(() => null) : Promise.resolve(null))
+    cache.set(id, buf ? parseKit(buf) : u ? loader.loadAsync(u).catch(() => null) : Promise.resolve(null))
   }
   return cache.get(id)!
 }
@@ -135,11 +153,11 @@ export function label(text: string, h = 0.42, bg?: string, fg?: string) {
 const FACE_ROT = [0, Math.PI / 2, Math.PI, -Math.PI / 2]
 
 /** Telhado de duas águas ao longo de x, com beiral. */
-function gable(w: number, d: number, rise: number, color: string, gableColor: string) {
+function gable(w: number, d: number, rise: number, color: string, gableColor: string, usePbr: boolean) {
   const g = new THREE.Group(), ov = 0.35, hw = w / 2 + ov, hd = d / 2 + ov
   const slope = Math.hypot(hd, rise)
   const tint = new THREE.Color('#ffffff').lerp(new THREE.Color(color), 0.45)
-  const mat = hasPbr('roof') ? pbrMat('roof', hw, slope / 1.6, { color: tint }) : std('#ffffff', { map: tiles(color) })
+  const mat = usePbr && hasPbr('roof') ? pbrMat('roof', hw, slope / 1.6, { color: tint }) : std('#ffffff', { map: tiles(color) })
   for (const s of [-1, 1]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.16, slope), mat)
     p.position.set(0, rise / 2, s * hd / 2)
@@ -158,17 +176,17 @@ function gable(w: number, d: number, rise: number, color: string, gableColor: st
   return g
 }
 
-function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number, H: number) {
+function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number, H: number, usePbr: boolean) {
   const plaster = b.plaster || '#ece4d4'
   const T = 1.1 // metros por ladrilho da textura de tijolo
   const mk = (w: number, front: boolean, i: number) => {
-    const map = facade(b.style, w, H, b.floors, plaster, front, seed * 4 + i, b.style === 'brick' ? pbrImage('brick') : null, T)
+    const map = facade(b.style, w, H, b.floors, plaster, front, seed * 4 + i, usePbr && b.style === 'brick' ? pbrImage('brick') : null, T)
     const rough = map.userData.rough as THREE.Texture
     // relevo: tijolo alinhado com o desenho do canvas; reboco nas casas
-    if (b.style === 'brick' && hasPbr('brick')) {
+    if (usePbr && b.style === 'brick' && hasPbr('brick')) {
       const m = pbrMat('brick', w / T, H / T, { roughness: 1 }, [0, (1 - (H / T) % 1) % 1], false); m.map = map; m.roughnessMap = rough; return m
     }
-    if (b.style !== 'glass' && hasPbr('plaster')) {
+    if (usePbr && b.style !== 'glass' && hasPbr('plaster')) {
       const m = pbrMat('plaster', w / 2.4, H / 2.4, { roughness: 1 }, [0, 0], false); m.map = map; m.roughnessMap = rough; m.normalScale.set(0.7, 0.7); m.aoMap = null; return m
     }
     return std('#ffffff', { map, roughness: 1, roughnessMap: rough, ...(b.style === 'glass' ? { metalness: 0.4 } : {}) })
@@ -180,7 +198,7 @@ function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number
   body.castShadow = body.receiveShadow = true
   g.add(body)
   if (b.style === 'fachwerk' || b.style === 'plain') {
-    const r = gable(b.w, b.d, b.d * 0.55, b.roof || accent, plaster)
+    const r = gable(b.w, b.d, b.d * 0.55, b.roof || accent, plaster, usePbr)
     r.position.y = H
     g.add(r)
   } else {
@@ -213,14 +231,14 @@ export function floorHeight(b: Building) {
   return b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
 }
 
-export function building(b: Building, accent: string, seed: number, model?: THREE.Object3D) {
+export function building(b: Building, accent: string, seed: number, model?: THREE.Object3D, usePbr = true) {
   const g = new THREE.Group()
   const fh = floorHeight(b)
   if (model) {
     shadowAll(model)
     g.add(model)
   } else {
-    buildingShell(g, b, accent, seed, b.floors * fh)
+    buildingShell(g, b, accent, seed, b.floors * fh, usePbr)
   }
   if (b.sign) {
     const s = signMesh(b.sign, b.sign.sub ? 1.05 : 0.8)
@@ -253,8 +271,8 @@ function treeFallback(pine: boolean) {
   return g
 }
 
-async function kitProp(id: string, height: number, fallback: () => THREE.Object3D, base: string) {
-  const k = await loadKit(id, base)
+async function kitProp(id: string, height: number, fallback: () => THREE.Object3D, base: string, kitLoader: KitLoader) {
+  const k = await kitLoader(id, base)
   if (!k) return fallback()
   const o = k.scene.clone(true)
   o.traverse(x => {
@@ -278,12 +296,12 @@ async function kitProp(id: string, height: number, fallback: () => THREE.Object3
   return fit(o, height)
 }
 
-export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) => void): Promise<THREE.Object3D> {
+export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) => void, kitLoader = loadKit): Promise<THREE.Object3D> {
   const s = p.scale || 1
   let o: THREE.Object3D
   switch (p.kind) {
-    case 'tree': o = await kitProp('tree-oak', 4.2 * s, () => treeFallback(false), base); break
-    case 'pine': o = await kitProp('tree-pine', 5 * s, () => treeFallback(true), base); break
+    case 'tree': o = await kitProp('tree-oak', 4.2 * s, () => treeFallback(false), base, kitLoader); break
+    case 'pine': o = await kitProp('tree-pine', 5 * s, () => treeFallback(true), base, kitLoader); break
     case 'bush': {
       const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 * s / 2, 1), std('#4f7a35', { flatShading: true }))
       b.scale.y = 0.7; b.position.y = 0.3 * s / 2; b.castShadow = true; o = new THREE.Group(); o.add(b); break
@@ -294,15 +312,15 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
       for (let i = 0; i < 10; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), std(cols[i % cols.length])); f.position.set(-0.65 + (i % 5) * 0.32, 0.42, i < 5 ? -0.12 : 0.12); g.add(f) }
       shadowAll(g, true, false); o = g; break
     }
-    case 'ambulance': o = await kitProp('ambulance', 2.5, () => new THREE.Mesh(new THREE.BoxGeometry(2, 2, 4.6), std('#f8fafc')), base); break
-    case 'car': o = await kitProp('sedan', 1.5, () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 4), std('#64748b')), base); break
+    case 'ambulance': o = await kitProp('ambulance', 2.5, () => new THREE.Mesh(new THREE.BoxGeometry(2, 2, 4.6), std('#f8fafc')), base, kitLoader); break
+    case 'car': o = await kitProp('sedan', 1.5, () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 4), std('#64748b')), base, kitLoader); break
     case 'fountain': {
       o = await kitProp('fountain', 0.6 * s, () => {
         const g = new THREE.Group()
         const basin = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, 0.6, 24), std('#9a9387')); basin.position.y = 0.3; g.add(basin)
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 2.2, 12), std('#b5ad9f')); col.position.y = 1.1; g.add(col)
         shadowAll(g); return g
-      }, base)
+      }, base, kitLoader)
       // arenito, como os Marktbrunnen (o kit vem azul-claro)
       o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh) for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) { mt.map = null; mt.color?.set('#cbb592'); mt.roughness = 0.9 } })
       // água e coluna com figura, para o brunnen ter cara de praça alemã
@@ -383,7 +401,7 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
       }
       if (p.text?.[0]) { const s2 = signMesh({ text: p.text[0], bg: '#3f1d1d', fg: '#fde68a' }, 0.6); s2.position.set(-5.9, 2.4, 0); s2.rotation.y = -Math.PI / 2; g.add(s2) }
       shadowAll(g)
-      const beast = await loadKit('dragon-whelp', base)
+      const beast = await kitLoader('dragon-whelp', base)
       if (beast && onBeast) {
         const raw = cloneSkinned(beast.scene); shadowAll(raw)
         const b2 = fit(raw, 2.4); b2.position.y = 0.8
@@ -435,10 +453,10 @@ async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
 }
 
 /** Boneco do kit com cores por material; no site, a versão realista quando o pacote HD existe. Se o arquivo faltar, um boneco simples. */
-export async function person(look: Look, base: string): Promise<Rig> {
+export async function person(look: Look, base: string, kitLoader?: KitLoader): Promise<Rig> {
   const m = MODEL[look.model]
-  const hd = await loadHdPerson(m.id, base)
-  const g = hd || await loadKit(m.id, base)
+  const hd = kitLoader ? null : await loadHdPerson(m.id, base)
+  const g = hd || await (kitLoader || loadKit)(m.id, base)
   if (!g) {
     const root = new THREE.Group()
     const col = look.colors?.Shirt || look.colors?.Metal || '#64748b'
