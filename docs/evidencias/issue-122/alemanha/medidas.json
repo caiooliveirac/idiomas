@@ -1,0 +1,274 @@
+{
+  "metodo": {
+    "chromium": "159.0.8154.6",
+    "descricao": "Fábrica real, câmera fixa, rajada requestAnimationFrame por vista, sincronização gl.finish + readPixels 1×1. Contadores incluem todos os passes. Sem ajuste automático durante a comparação.",
+    "duracaoMinimaMs": 1900,
+    "views": {
+      "praca": {
+        "point": {
+          "x": 0,
+          "z": 7.5
+        },
+        "target": [
+          0,
+          2.45,
+          0.5
+        ],
+        "offset": [
+          13.8,
+          14.2,
+          19.6
+        ]
+      },
+      "estrada": {
+        "point": {
+          "x": -19,
+          "z": 4.4
+        },
+        "target": [
+          -25.5,
+          1.8,
+          1.8
+        ],
+        "offset": [
+          15.5,
+          11.8,
+          15.5
+        ]
+      }
+    },
+    "perfis": {
+      "desktop": {
+        "width": 1280,
+        "height": 720,
+        "dpr": 1,
+        "touch": false
+      },
+      "celular": {
+        "width": 390,
+        "height": 660,
+        "dpr": 2,
+        "touch": true
+      }
+    }
+  },
+  "antes": {
+    "commit": "f1c4a56",
+    "perfis": {
+      "desktop": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": 2.44,
+              "p50Ms": 499.9,
+              "p95Ms": 550,
+              "quadros": 5,
+              "drawCalls": 230,
+              "triangulos": 33251,
+              "geometrias": 149,
+              "texturas": 132,
+              "canvas": [
+                1280,
+                720
+              ]
+            },
+            "estrada": {
+              "fps": 2.61,
+              "p50Ms": 483.3,
+              "p95Ms": 499.9,
+              "quadros": 5,
+              "drawCalls": 120,
+              "triangulos": 35582,
+              "geometrias": 158,
+              "texturas": 153,
+              "canvas": [
+                1280,
+                720
+              ]
+            }
+          },
+          "alta": {
+            "praca": {
+              "fps": 2.22,
+              "p50Ms": 549.9,
+              "p95Ms": 600.1,
+              "quadros": 5,
+              "drawCalls": 230,
+              "triangulos": 33251,
+              "geometrias": 149,
+              "texturas": 132,
+              "canvas": [
+                1280,
+                720
+              ]
+            },
+            "estrada": {
+              "fps": 1.85,
+              "p50Ms": 583.4,
+              "p95Ms": 899.9,
+              "quadros": 5,
+              "drawCalls": 120,
+              "triangulos": 35582,
+              "geometrias": 158,
+              "texturas": 153,
+              "canvas": [
+                1280,
+                720
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/ambulance.glb",
+            "status": 200,
+            "bytes": 39344
+          },
+          {
+            "url": "/world/kit/fountain.glb",
+            "status": 200,
+            "bytes": 24208
+          },
+          {
+            "url": "/world/kit/sedan.glb",
+            "status": 200,
+            "bytes": 32048
+          },
+          {
+            "url": "/world/kit/stadtarchiv.glb",
+            "status": 200,
+            "bytes": 71476
+          },
+          {
+            "url": "/world/kit/tree-oak.glb",
+            "status": 200,
+            "bytes": 5812
+          },
+          {
+            "url": "/world/kit/tree-pine.glb",
+            "status": 200,
+            "bytes": 6140
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          }
+        ]
+      },
+      "celular": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "modos": {
+          "leve": {
+            "praca": {
+              "fps": 7,
+              "p50Ms": 133.4,
+              "p95Ms": 266.7,
+              "quadros": 14,
+              "drawCalls": 132,
+              "triangulos": 30075,
+              "geometrias": 75,
+              "texturas": 99,
+              "canvas": [
+                390,
+                660
+              ]
+            },
+            "estrada": {
+              "fps": 8.35,
+              "p50Ms": 116.7,
+              "p95Ms": 150,
+              "quadros": 16,
+              "drawCalls": 110,
+              "triangulos": 29796,
+              "geometrias": 95,
+              "texturas": 130,
+              "canvas": [
+                390,
+                660
+              ]
+            }
+          },
+          "alta": {
+            "praca": {
+              "fps": 4.1,
+              "p50Ms": 266.6,
+              "p95Ms": 350,
+              "quadros": 8,
+              "drawCalls": 132,
+              "triangulos": 30075,
+              "geometrias": 76,
+              "texturas": 99,
+              "canvas": [
+                585,
+                990
+              ]
+            },
+            "estrada": {
+              "fps": 4.39,
+              "p50Ms": 233.4,
+              "p95Ms": 333.4,
+              "quadros": 9,
+              "drawCalls": 110,
+              "triangulos": 29796,
+              "geometrias": 95,
+              "texturas": 130,
+              "canvas": [
+                585,
+                990
+              ]
+            }
+          }
+        },
+        "assets": [
+          {
+            "url": "/world/kit/adventurer.glb",
+            "status": 200,
+            "bytes": 621164
+          },
+          {
+            "url": "/world/kit/ambulance.glb",
+            "status": 200,
+            "bytes": 39344
+          },
+          {
+            "url": "/world/kit/fountain.glb",
+            "status": 200,
+            "bytes": 24208
+          },
+          {
+            "url": "/world/kit/sedan.glb",
+            "status": 200,
+            "bytes": 32048
+          },
+          {
+            "url": "/world/kit/stadtarchiv.glb",
+            "status": 200,
+            "bytes": 71476
+          },
+          {
+            "url": "/world/kit/tree-oak.glb",
+            "status": 200,
+            "bytes": 5812
+          },
+          {
+            "url": "/world/kit/tree-pine.glb",
+            "status": 200,
+            "bytes": 6140
+          },
+          {
+            "url": "/world/kit/worker.glb",
+            "status": 200,
+            "bytes": 188768
+          }
+        ]
+      }
+    }
+  }
+}
