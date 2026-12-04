@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as db from '../lib/store'
 import { cover } from '../lib/covers'
 import { speak } from '../lib/claude'
+import { speakSituation } from '../lib/speech/eleven'
 import { byCode } from '../lib/languages'
 import { go as goView } from '../state'
 import { greet, type Npc, type Station } from '../lib/game/city'
@@ -238,6 +239,13 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [typed, finish] = useTyped(talk ? balloonLine : null)
   // D-90: cada morador tem uma voz fixa (elenco do idioma em voices.json); no Artifact a voz do Claude ignora o campo
   const who = curNpc ? `npc:${curNpc.npc.id}` : curMission ? `npc:${curMission.mission}` : undefined
+  /** Despedida com fala pronta do morador (D-90), quando ele tem uma. */
+  const bye = () => {
+    setTalk(null)
+    let auto = true
+    try { auto = localStorage.getItem('idiomas.mundo.voz') !== '0' } catch { /* */ }
+    if (who && auto) void speakSituation(p.code, who.slice(4), 'tschuess')
+  }
   const say = (t: string) => { void speak([{ text: t, voice: who }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
   const task = curNpc ? curNpc.npc.line.replace(/^\S+!?\s/, '') : null
   const act: null | { label: string; run: () => void } = !cur ? null
@@ -398,7 +406,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 <div className="flex gap-1.5 mt-2.5 flex-wrap">
                   {act && <button className="btn sm y" onClick={act.run}>{act.label}</button>}
                   {line && <button className="btn sm hud-ghost" onClick={() => say(line)} aria-label="Ouvir a fala"><Icon n="sound" size={16} />Ouvir</button>}
-                  <button className="btn sm hud-ghost" onClick={() => setTalk(null)}>Até logo</button>
+                  <button className="btn sm hud-ghost" onClick={bye}>Até logo</button>
                 </div>
               </div>
             )}
