@@ -102,6 +102,20 @@
      "g": "f",
      "desc": "jovem, viva, conversa",
      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/JkMtMybti7dSnGjkDsVqAkUgccE3/voices/KXxZd16DiBqt82nbarJx/7ziMjJhvVwsqj0oNMemu.mp3"
+    },
+    {
+     "id": "MMwckqU477oQxnAk1SgA",
+     "name": "Ben (calmo)",
+     "g": "m",
+     "desc": "meia-idade, conversa calma",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/fb4a273526394da1b409cb2ecb65e2d6/voices/MMwckqU477oQxnAk1SgA/pbgnpAI5WGQj8FvGl2V5.mp3"
+    },
+    {
+     "id": "kaGxVtjLwllv1bi2GFag",
+     "name": "David",
+     "g": "m",
+     "desc": "maduro, grave, narrador",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/1s6txvjQbkU1uz0AvLPDtD7zzxX2/voices/kaGxVtjLwllv1bi2GFag/bRYu0aslpguTx15xKXjk.mp3"
     }
    ],
    "npcs": {
@@ -116,7 +130,9 @@
     "Mestre de Combos": "vmVmHDKBkkCgbLVIOJRb",
     "Domadora": "uvysWDLbKpA4XvpD3GI6",
     "Guarda da Arena": "J5U94vRbS9drxnawJcoc",
-    "Viajante": "KXxZd16DiBqt82nbarJx"
+    "Viajante": "KXxZd16DiBqt82nbarJx",
+    "herr-meier": "MMwckqU477oQxnAk1SgA",
+    "herr-brandt": "kaGxVtjLwllv1bi2GFag"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -130,7 +146,9 @@
     "Mestre de Combos": "[energetic]",
     "Domadora": "[mischievously]",
     "Guarda da Arena": "[serious]",
-    "Viajante": "[curious]"
+    "Viajante": "[curious]",
+    "herr-meier": "[casual]",
+    "herr-brandt": "[thoughtfully]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
@@ -144,7 +162,8 @@
     "guarda": "Guarda da Arena",
     "leech": "Domadora",
     "c-*": "Mestre de Combos",
-    "q-*": "Viajante"
+    "q-*": "Viajante",
+    "frau-yilmaz": "mercado"
    }
   },
   "en": {
@@ -220,7 +239,15 @@
      "desc": "Authentic French Canadian female voice, perfect for teaching, e-learning, and information sharing. Warm, friendly, and engaging tone.",
      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/eFmYIzNi7fVTAUiSkCFaPtNH8aQ2/voices/K7gx0ylJdff0yjM2uVQS/Ky5MZg2iu3cQm2YO5DHt.mp3"
     }
-   ]
+   ],
+   "npcs": {
+    "mme-laurent": "5OnMHwgTFgvPVwE8jP6B",
+    "theo-laurent": "nbiTBaMRdSobTQJDzIWm"
+   },
+   "npcMood": {
+    "mme-laurent": "[warmly]",
+    "theo-laurent": "[casual]"
+   }
   },
   "it": {
    "candidates": [
