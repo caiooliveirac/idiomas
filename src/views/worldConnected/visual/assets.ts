@@ -1,4 +1,4 @@
-import { BufferAttribute, LoadingManager, RepeatWrapping, type BufferGeometry, type Texture, type WebGLRenderer, type Mesh } from 'three'
+import { LoadingManager, RepeatWrapping, type BufferGeometry, type Texture, type WebGLRenderer, type Mesh } from 'three'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { MANIFEST_LIMIT, selectEntries, validateManifest } from '../../../lib/world/regions/manifest.mjs'
 import type { RegionDef } from '../../../lib/world/region'
@@ -6,6 +6,7 @@ import { parseKit } from '../../world3d/build'
 import kit from '../../../lib/world/kit.json'
 import { RegionResources } from '../resources'
 import type { RegionVariant } from '../streaming'
+import { bakeLindenMesh } from './packedGeometry'
 
 export type Pack = Map<string, ArrayBuffer>
 export type RegionalArt = { grain?: Texture; normal?: Texture; linden?: BufferGeometry }
@@ -118,16 +119,7 @@ export async function decodeArt(pack: Pack, renderer: WebGLRenderer, signal: Abo
     const parts: Mesh[] = []
     gltf.scene.traverse(object => { if ((object as Mesh).isMesh) parts.push(object as Mesh) })
     if (parts.length !== 1 || !parts[0].geometry.hasAttribute('color')) throw new Error('Malha regional inválida')
-    const linden = parts[0].geometry.clone().applyMatrix4(parts[0].matrixWorld)
-    if (!linden.hasAttribute('uv')) {
-      const p = linden.getAttribute('position'), uv = new Float32Array(p.count * 2)
-      for (let i = 0; i < p.count; i++) {
-        uv[2 * i] = p.getX(i) * 0.33 + p.getZ(i) * 0.29
-        uv[2 * i + 1] = p.getY(i) * 0.32 + p.getZ(i) * 0.17
-      }
-      linden.setAttribute('uv', new BufferAttribute(uv, 2))
-    }
-    return { ...maps, linden }
+    return { ...maps, linden: bakeLindenMesh(parts[0]) }
   } catch (error) {
     maps.grain?.dispose()
     maps.normal?.dispose()
