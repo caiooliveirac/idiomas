@@ -7,12 +7,14 @@ import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
 import { speak } from '../../lib/claude'
-import { logEvent, type Modality } from '../../lib/events'
+import { logEvent, readEvents, type Modality } from '../../lib/events'
+import { TapText } from '../WordSheet'
+import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count, type Inventory } from '../../lib/rpg/items'
 import { progress } from '../../lib/rpg/collections'
 import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type Run } from '../../lib/rpg/quest'
 import { MAP_COLLECTION, PILOT_CATALOG, PILOT_NPCS, pilotQuest } from '../../lib/rpg/pilot'
-import { levelForCefr, lineFor, shuffled } from '../../lib/rpg/pilotLines'
+import { levelFor, levelForCefr, lineFor, shuffled } from '../../lib/rpg/pilotLines'
 import { loadAdventure, saveAdventure } from '../../lib/rpg/save'
 
 const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'speak', escrever: 'write' }
@@ -23,27 +25,44 @@ const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
   const def = useMemo(() => pilotQuest(levelOf('de')), [])
   const [st, setSt] = useState<{ inv: Inventory; run: Run } | null>(null)
-  const [tab, setTab] = useState<'diario' | 'bolsa'>('diario')
+  const [tab, setTab] = useState<'diario' | 'bolsa' | 'caderno'>('diario')
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  // domínio por unidade, por língua, a partir do log (uma leitura ao abrir; o que se faz aqui soma em memória)
+  const [states, setStates] = useState<Record<string, Map<string, UnitState>>>({})
 
   useEffect(() => { loadAdventure(def).then(x => setSt({ inv: x.inv, run: x.run })) }, [def])
+  useEffect(() => {
+    for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setStates(m => ({ ...m, [l]: unitStates(ev) }))).catch(() => {})
+  }, [])
+  const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
 
   if (!st) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
   const commit = (inv2: Inventory, run2: Run) => { setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
 
-  const go = (edgeId: string, extra?: { tentativas: number }) => {
+  const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
     const r = step(def, PILOT_CATALOG, run, inv, edgeId)
     if (r.ok === false) { setMsg(r.motivo); return }
     if (r.evidencia) {
       logEvent({
         kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
         item: `${def.id}/${r.evidencia.edge.replace(/-ajuda$/, '')}`, hints: r.evidencia.tipo === 'assistida' ? 1 : 0,
-        meta: { rpg: def.id, tipo: r.evidencia.tipo, tentativas: extra?.tentativas ?? 1, nivel: levelOf(r.evidencia.lingua) },
+        meta: { rpg: def.id, tipo: r.evidencia.tipo, tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
       }, r.evidencia.lingua)
+      // o caderno anda já nesta sessão: acerto sem ajuda na 1ª tentativa conta como uso independente
+      const l = r.evidencia.lingua, ev = r.evidencia
+      setStates(m => {
+        const cur = new Map(m[l] || [])
+        for (const u of extra?.unidades || []) {
+          const was = cur.get(u) || 'nova'
+          const indep = ev.tipo === 'independente' && (extra?.tentativas ?? 1) === 1
+          cur.set(u, indep ? (was === 'praticada' || was === 'dominada' ? was : 'praticada') : was === 'nova' ? 'apresentada' : was)
+        }
+        return { ...m, [l]: cur }
+      })
     }
     const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
@@ -65,11 +84,12 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       <div className="seg mb-3" role="tablist">
         <button role="tab" aria-selected={tab === 'diario'} className={tab === 'diario' ? 'on' : ''} onClick={() => setTab('diario')}>Diário</button>
         <button role="tab" aria-selected={tab === 'bolsa'} className={tab === 'bolsa' ? 'on' : ''} onClick={() => setTab('bolsa')}>Bolsa e coleção</button>
+        <button role="tab" aria-selected={tab === 'caderno'} className={tab === 'caderno' ? 'on' : ''} onClick={() => setTab('caderno')}>O que aprendi</button>
       </div>
 
-      {tab === 'bolsa' ? <Bag inv={inv} /> : open ? (
-        <Challenge edge={open} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
-          onDone={(assisted, tentativas) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas })}
+      {tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : open ? (
+        <Challenge edge={open} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
+          onDone={(assisted, tentativas, unidades) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades })}
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3">
@@ -108,45 +128,87 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   )
 }
 
-function Challenge({ edge, hasHelp, helpLevel, onDone, onBack }: { edge: Edge; hasHelp: boolean; helpLevel: number; onDone: (assisted: boolean, tentativas: number) => void; onBack: () => void }) {
+function Challenge({ edge, states, hasHelp, helpLevel, onDone, onBack }: { edge: Edge; states: Map<string, UnitState>; hasHelp: boolean; helpLevel: number; onDone: (assisted: boolean, tentativas: number, unidades: string[]) => void; onBack: () => void }) {
   const line = lineFor(edge.id)!
-  const v = line.nivel[levelOf(line.lingua)]
+  const lvl = levelFor(line, app.global.langs[line.lingua]?.level, states)
+  const v = line.nivel[lvl]
   const order = useMemo(() => shuffled(edge.id, v.opcoes.length), [edge.id, v.opcoes.length])
   const [helped, setHelped] = useState(helpLevel >= 4)
   const [showText, setShowText] = useState(line.modalidade !== 'ouvir')
   const [wrong, setWrong] = useState<number[]>([])
+  const [right, setRight] = useState(false)
   const who = line.npc ? PILOT_NPCS[line.npc] : null
   const play = () => speak([{ text: v.fala, voice: line.npc ? `npc:${line.npc}` : undefined, language: line.lingua }], line.lingua).catch(() => {})
   useEffect(() => { if (line.modalidade !== 'ler') play() }, [edge.id])
   // em escuta, ver o texto já é ajuda: a evidência sai como assistida
   const assisted = helped || (line.modalidade === 'ouvir' && showText)
+  // tocar na palavra abre o painel do Ler (tradução, IA, raio-X) só quando a fala é da língua atual,
+  // para não gravar palavra francesa no léxico alemão
+  const tappable = line.lingua === app.global.current
+  const glossFor = useMemo(() => glossForLine(line.lingua, v.fala, v.ensina), [line.lingua, v.fala])
+  const last = wrong[wrong.length - 1]
+  const units = v.ensina.map(unitById).filter(Boolean)
 
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : ''} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade}</p>
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : ''} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade} · {lvl}</p>
       <div className="card p-3">
-        {showText ? <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p> : <p className="text-muted">Escute com atenção.</p>}
+        {showText ? (tappable ? <TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
+          : <p className="text-muted">Escute com atenção.</p>}
         {helped && <p className="text-[13.5px] text-muted mt-1">{v.glosa}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
           {line.modalidade !== 'ler' && <button className="btn sm" onClick={play}><Icon n="sound" size={16} /> Ouvir de novo</button>}
           {!showText && <button className="btn sm ghost" onClick={() => setShowText(true)}>Ver o texto</button>}
           {!helped && hasHelp && <button className="btn sm ghost" onClick={() => { setHelped(true); setShowText(true) }}>Mostrar tradução</button>}
         </div>
+        {showText && tappable && <p className="text-[12px] text-muted mt-1.5">Toque numa palavra para ver a tradução e pedir a explicação.</p>}
       </div>
       <p className="text-[15px]"><b>{v.pergunta}</b></p>
       <div className="grid gap-2">
         {order.map(i => (
-          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className="btn text-left justify-start" disabled={wrong.includes(i)}
-            onClick={() => {
-              if (i === v.certa) onDone(assisted, wrong.length + 1)
-              else setWrong([...wrong, i])
-            }}>
+          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className={'btn text-left justify-start' + (right && i === v.certa ? ' on' : '')} disabled={right || wrong.includes(i)}
+            onClick={() => { if (i === v.certa) setRight(true); else setWrong([...wrong, i]) }}>
             <span>{v.opcoes[i]}{helped && v.opcoesGlosa && <span className="block text-[12.5px] text-muted">{v.opcoesGlosa[i]}</span>}</span>
           </button>
         ))}
       </div>
-      {wrong.length > 0 && <p className="text-[13.5px]">Não foi isso. Tente de novo{hasHelp && !helped ? ', ou peça a tradução' : ''}: errar aqui não tira nada.</p>}
-      <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>
+      {!right && last !== undefined && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Não foi isso.</b> {v.porque[last]} Tente de novo{hasHelp && !helped ? ' ou peça a tradução' : ''}: errar aqui não tira nada.</p>}
+      {right && (
+        <div className="grid gap-2">
+          <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}><b>Certo.</b> {v.porque[v.certa]}</p>
+          {units.length > 0 && <div className="text-[13.5px] grid gap-1">
+            <b>Você praticou</b>
+            {units.map(u => <p key={u!.id}>Eu consigo {u!.consigo}: {u!.chunks.slice(0, 3).map(c => `${c.t} (${c.pt})`).join(', ')}.{u!.gramatica ? <span className="block text-muted">{u!.gramatica}</span> : null}</p>)}
+          </div>}
+          <button className="btn justify-self-start" onClick={() => onDone(assisted, wrong.length + 1, v.ensina)}>Continuar</button>
+        </div>
+      )}
+      {!right && <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>}
+    </div>
+  )
+}
+
+function Notebook({ statesOf }: { statesOf: (l: string) => Map<string, UnitState> }) {
+  return (
+    <div className="grid gap-4">
+      {(['de', 'fr'] as const).map(l => {
+        const st = statesOf(l)
+        const us = UNITS.filter(u => u.lingua === l)
+        const done = us.filter(u => st.get(u.id) === 'dominada').length
+        return (
+          <section key={l}>
+            <h3 className="display text-[17px] mb-1">{l === 'de' ? 'Alemão' : 'Francês'} · {done}/{us.length} dominadas</h3>
+            <p className="text-[12.5px] text-muted mb-2">Dominar = resolver sem ajuda em dois dias diferentes. Quando você domina o básico de uma conversa, o mesmo morador passa a falar com você de um jeito mais natural.</p>
+            <ul className="grid gap-1.5">
+              {us.map(u => {
+                const s = st.get(u.id) || 'nova'
+                return <li key={u.id} className="flex gap-2 items-baseline"><Icon n={s === 'dominada' ? 'star' : s === 'nova' ? 'lock' : 'check'} size={15} />
+                  <span><b className="text-[12px] text-muted mr-1">{u.faixa}</b>Eu consigo {u.consigo} <span className="text-muted text-[12.5px]">· {STATE_NAME[s]}</span></span></li>
+              })}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }
