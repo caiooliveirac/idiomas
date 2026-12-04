@@ -24,7 +24,8 @@ import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButt
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
 import { Duel } from './world3d/hud/Duel'
 import { Radio } from './world3d/hud/Radio'
-import { realLinesFor, pickLine, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
+import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
+import { npcRole } from '../lib/voices'
 import { L } from '../state'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
@@ -222,7 +223,11 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     return [p.ctx.lemma, ...due].filter((x): x is string => !!x).map(x => x.replace(/^(der|die|das|el|la|le|il|lo) /i, '')).slice(0, 12)
   }, [p.code, p.ctx.lemma])
   useEffect(() => { let live = true; realLinesFor(p.code, studying).then(x => live && setReals(x)).catch(() => { /* sem frases reais */ }); return () => { live = false } }, [p.code])
-  const real = talk && cur && cur.kind !== 'station' ? pickLine(reals, `${cur.kind}:${cur.id}|${today()}`, studying) : null
+  // só frase da cena do morador (feira, pronto-socorro…); sem nenhuma, ele vai direto para a fala dele (D-90)
+  const scene = curNpc ? npcRole(p.code, curNpc.npc.id) : curMission ? curMission.mission : ''
+  const [sceneReals, setSceneReals] = useState<RealLine[]>([])
+  useEffect(() => { let live = true; setSceneReals([]); if (scene) sceneLinesFor(p.code, scene).then(x => live && setSceneReals(x)); return () => { live = false } }, [p.code, scene])
+  const real = talk && cur && cur.kind !== 'station' && scene ? pickScene([...sceneReals, ...reals], p.code, scene, `${cur.kind}:${cur.id}|${today()}`, studying) : null
   const [heard, setHeard] = useState<string | null>(null)
   const [realOn, setRealOn] = useState(false)
   const sayReal = (l: RealLine) => { setRealOn(true); void playLine(l).then(() => { setRealOn(false); setHeard(l.key) }) }
