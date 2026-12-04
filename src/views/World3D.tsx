@@ -29,7 +29,8 @@ import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLi
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
 import { activeQuest, type QuestView } from '../lib/rpg/save'
-import { L } from '../state'
+import { L, app } from '../state'
+import { TapText } from './WordSheet'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
 
@@ -124,6 +125,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   const lang = byCode(p.code)
   const hud = p.hud
+  // tocar na palavra abre o painel do léxico (WordSheet), que usa o idioma aberto: só quando a fala é dele
+  const tap = p.code === app.global.current
 
   const setPlay = (b: boolean) => {
     setPlayS(b); setWin(null); setTalk(null); setEnc(null)
@@ -391,7 +394,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 {talk && real && heard !== real.key && !narrow ? (
                   <button className="hud-balloon-t" onClick={() => setHeard(real.key)} title="Mostrar o texto">{realOn ? 'Ouvindo…' : 'Ouça primeiro; toque para ler'}</button>
                 ) : talk && balloonLine && !narrow ? (
-                  <button className="hud-balloon-t" lang={p.code} style={{ fontFamily: lang?.font }} onClick={finish}>{typed}<span className="opacity-0">{balloonLine.slice(typed.length)}</span></button>
+                  typed.length >= balloonLine.length && tap
+                    ? <div className="hud-balloon-t tap"><TapText as="span" text={balloonLine} /></div>
+                    : <button className="hud-balloon-t" lang={p.code} style={{ fontFamily: lang?.font }} onClick={finish}>{typed}<span className="opacity-0">{balloonLine.slice(typed.length)}</span></button>
                 ) : !talk && (
                   <button className="hud-balloon-a" onClick={() => setTalk(near)}>{focusMark.kind === 'station' ? 'Entrar' : 'Falar'}{!coarse && <kbd>Enter</kbd>}</button>
                 )}
@@ -409,12 +414,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                       <div className="hud-real">
                         <button className="hud-roll sm flex-none" onClick={() => sayReal(real)} aria-label="Ouvir a frase real de novo"><Icon n={realOn ? 'sound' : 'play'} size={13} /></button>
                         {heard === real.key || (!narrow && !offscreen) ? (
-                          heard === real.key ? <span className="min-w-0"><span className="display text-[16.5px] leading-snug block" lang={p.code} style={{ fontFamily: lang?.font }}>{real.text}</span>{real.tr && <span className="text-[12px] opacity-70 block">{real.tr}</span>}<span className="text-[10.5px] opacity-55 block">voz humana · {real.credit}</span></span>
+                          heard === real.key ? <span className="min-w-0">{tap ? <TapText as="span" className="display text-[16.5px] leading-snug block" text={real.text} /> : <span className="display text-[16.5px] leading-snug block" lang={p.code} style={{ fontFamily: lang?.font }}>{real.text}</span>}{real.tr && <span className="text-[12px] opacity-70 block">{real.tr}</span>}<span className="text-[10.5px] opacity-55 block">voz humana · {real.credit}</span></span>
                             : <span className="text-[12.5px] opacity-80">Frase real, voz de uma pessoa. <button className="underline" onClick={() => setHeard(real.key)}>Ler</button></span>
                         ) : <button className="text-[12.5px] underline opacity-85 text-left" onClick={() => setHeard(real.key)}>{realOn ? 'Ouvindo… ' : ''}Frase real gravada por uma pessoa: toque para ler</button>}
                       </div>
                     )}
-                    {(offscreen || narrow || real) && line && <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>}
+                    {(offscreen || narrow || real) && line && (tap ? <TapText className="display text-[16.5px] leading-snug mt-0.5" text={line} /> : <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>)}
                     <p className="text-[12.5px] opacity-80 mt-0.5">{cur.kind === 'mission' ? cur.label : curNpc?.npc.done ? `${task} · feito` : `Desafio: ${task}`}</p>
                   </div>
                 </div>

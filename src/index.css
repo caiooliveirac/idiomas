@@ -218,6 +218,9 @@ button.chip:hover { border-color: var(--line2) }
 .hud-balloon.hint { padding: 5px 6px 6px 10px; display: flex; gap: 8px; align-items: center; white-space: nowrap }
 .hud-balloon-n { display: flex; gap: 5px; align-items: center; font-size: 12px; font-weight: 700; color: #4a463d }
 .hud-balloon-t { display: block; text-align: left; font: 500 17px/1.35 Literata, Georgia, serif; margin-top: 2px; cursor: default }
+.hud-balloon-t.tap { cursor: auto }
+.hud-root .w, .hud-enc .w { cursor: pointer; border-radius: 3px; text-decoration: underline dotted rgb(255 255 255 / .35); text-underline-offset: 3px }
+.hud-root .w:hover, .hud-enc .w:hover { background: rgb(255 210 63 / .22) }
 .hud-balloon-a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 7px; background: var(--y); color: var(--yk); font-weight: 700; font-size: 13px }
 .hud-dialog { position: absolute; left: 50%; transform: translateX(-50%); bottom: var(--safe-b); width: min(520px, calc(100vw - 20px)); padding: 11px 12px }
 .btn.hud-ghost { background: transparent; color: #f4efe4; border-color: rgb(255 255 255 / .35) }
