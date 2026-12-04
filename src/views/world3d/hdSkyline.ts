@@ -86,23 +86,32 @@ function streetMesh(x: number, z: number, yaw: number) {
     quad([right, bottom, back], [left, bottom, back], [left, top, back], [right, top, back], slot)
   }
   return {
-    house(center: number, front: number, w: number, d: number, eaves: number, ridge: number, facadeSlot: number, roof: number) {
+    house(center: number, front: number, w: number, d: number, eaves: number, ridge: number, facadeSlot: number, roof: number, frontGable: boolean) {
       const l = center - w / 2, r = center + w / 2, b = front - d, m = (front + b) / 2
       wall(l, r, front, b, -0.08, eaves, facadeSlot)
+      const plaster = 10 + facadeSlot % 5
+      if (frontGable) {
+        quad([r + 0.22, eaves, front + 0.2], [r + 0.22, eaves, b - 0.2],
+          [center, ridge, b - 0.2], [center, ridge, front + 0.2], roof)
+        quad([l - 0.22, eaves, b - 0.2], [l - 0.22, eaves, front + 0.2],
+          [center, ridge, front + 0.2], [center, ridge, b - 0.2], roof)
+        triangle([l, eaves, front], [r, eaves, front], [center, ridge, front], plaster)
+        triangle([r, eaves, b], [l, eaves, b], [center, ridge, b], plaster)
+        return
+      }
       quad([l - 0.22, eaves - 0.08, front + 0.2], [r + 0.22, eaves - 0.08, front + 0.2],
         [r + 0.22, ridge, m], [l - 0.22, ridge, m], roof)
       quad([r + 0.22, eaves - 0.08, b - 0.2], [l - 0.22, eaves - 0.08, b - 0.2],
         [l - 0.22, ridge, m], [r + 0.22, ridge, m], roof)
-      const plaster = 10 + facadeSlot % 5
       triangle([r, eaves, front], [r, eaves, b], [r, ridge, m], plaster)
       triangle([l, eaves, b], [l, eaves, front], [l, ridge, m], plaster)
     },
     tower(center: number, front: number, spanish: boolean) {
-      const h = spanish ? 19.1 : 21.8, w = spanish ? 5.5 : 4.1
+      const h = spanish ? 19.1 : 20.2, w = spanish ? 5.5 : 4.1
       const l = center - w / 2, r = center + w / 2, b = front - w
       wall(l, r, front, b, -0.08, h - 5.5, 14)
       wall(l - 0.26, r + 0.26, front + 0.26, b - 0.26, h - 5.5, h, 15)
-      const tip: Point = [center, h + (spanish ? 3.1 : 8.2), (front + b) / 2]
+      const tip: Point = [center, h + (spanish ? 3.1 : 7.3), (front + b) / 2]
       const a: Point = [l - 0.5, h, front + 0.5], c: Point = [r + 0.5, h, front + 0.5]
       const d: Point = [r + 0.5, h, b - 0.5], e: Point = [l - 0.5, h, b - 0.5]
       for (const [u, v] of [[a, c], [c, d], [d, e], [e, a]]) triangle(u, v, tip, 9)
@@ -130,22 +139,32 @@ async function addTrees(group: THREE.Group, trees: Tree[], base: string, alive: 
   if (!alive()) return
   const sources = kits.map(kit => {
     const root = kit?.scene
-    const parts: { mesh: THREE.Mesh; foliage: boolean }[] = []
+    const parts: { geometry: THREE.BufferGeometry; foliage: boolean }[] = []
     if (!root) return { parts, scale: 0, floor: 0 }
     root.updateMatrixWorld(true)
     const bounds = new THREE.Box3().setFromObject(root)
     root.traverse(o => {
       const m = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>
-      if (m.isMesh) parts.push({ mesh: m, foliage: m.material.name.startsWith('leafs') })
+      if (!m.isMesh) return
+      const geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
+      const position = geometry.getAttribute('position')
+      // O kit usa coordenadas de 16 bits normalizadas. Decodifica antes de gravar posições em metros.
+      const vertices = new Float32Array(position.count * 3)
+      const point = new THREE.Vector3()
+      for (let i = 0; i < position.count; i++) point.fromBufferAttribute(position, i).toArray(vertices, i * 3)
+      geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3))
+      geometry.deleteAttribute('normal')
+      geometry.applyMatrix4(m.matrixWorld)
+      geometry.computeVertexNormals()
+      parts.push({ geometry, foliage: m.material.name.startsWith('leafs') })
     })
     return { parts, scale: 1 / Math.max(bounds.max.y - bounds.min.y, 0.01), floor: bounds.min.y }
   })
   const pieces: THREE.BufferGeometry[] = []
   for (const tree of trees) {
     const { parts, scale, floor } = sources[Number(tree.pine)]
-    for (const { mesh, foliage } of parts) {
-      const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
-      g.applyMatrix4(mesh.matrixWorld).translate(0, -floor, 0)
+    for (const { geometry, foliage } of parts) {
+      const g = geometry.clone().translate(0, -floor, 0)
       const size = tree.h * scale
       g.scale(size, size, size).rotateY(tree.angle).translate(tree.x, -0.02, tree.z)
       const c = new THREE.Color(foliage ? (tree.pine ? '#51604d' : '#636e49') : '#64564b').multiplyScalar(tree.tint)
@@ -156,6 +175,7 @@ async function addTrees(group: THREE.Group, trees: Tree[], base: string, alive: 
       pieces.push(g)
     }
   }
+  for (const { parts } of sources) for (const { geometry } of parts) geometry.dispose()
   if (!pieces.length) return
   const g = mergeGeometries(pieces)
   pieces.forEach(p => p.dispose())
@@ -172,6 +192,7 @@ export function createHdSkyline(w: World, base: string, alive: () => boolean) {
   const blockers: (Box & { h: number })[] = []
   const trees: Tree[] = [
     { x: 9.6, z: -31.15, h: 5.9, pine: false, angle: 0.4, tint: 0.97 },
+    { x: 18.9, z: -33.8, h: 6.4, pine: false, angle: 0.8, tint: 1.05 },
     { x: -10.5, z: -30.9, h: 6.2, pine: false, angle: 1.3, tint: 1.05 },
     { x: 8.1, z: 29.8, h: 5.2, pine: false, angle: 1.2, tint: 1.05 },
     { x: -11.4, z: 29.6, h: 6.4, pine: true, angle: 0.6, tint: 0.92 },
@@ -193,7 +214,8 @@ export function createHdSkyline(w: World, base: string, alive: () => boolean) {
         const center = left + width / 2
         const front = (random() - 0.5) * (far ? 5 : 2.6), d = 5.3 + random() * 3.4
         const eaves = 7.4 + random() * (far ? 7.1 : 4.4), ridge = eaves + (spanish ? 1.1 : 2.6) + random() * 2.7
-        result.house(center, front, width, d, eaves, ridge, Math.floor(random() * 6), 6 + Math.floor(random() * 3))
+        const wall = Math.floor(random() * 6), roof = 6 + Math.floor(random() * 3)
+        result.house(center, front, width, d, eaves, ridge, wall, roof, !spanish && wall % 3 === 1)
         if (!far) blockers.push(result.box(left, left + width, front + 0.22, front - d - 0.2, ridge))
         if (!far && random() > 0.17) {
           const a = center + (random() - 0.5) * width, b = front + 2.35 + random() * 2.65
