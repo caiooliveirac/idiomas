@@ -103,7 +103,10 @@ async function make(n, dir) {
   execFileSync(blender, ['-b', '--python-exit-code', '1', '--python', join(HERE, 'meshy_merge.py'), '--', raw, merged, clipOrder],
     { env: blenderEnv(join(dir, 'hd/.tmp/home')), stdio: 'inherit' })
   const dst = join(dir, 'hd/people', `${n.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
-  execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', merged, '-o', dst, '-cc', '-tc'], { stdio: 'inherit' })
+  // texturas a 1K (NPC ocupa pouco da tela): o GLB cai de ~9 MB para ~2,5 MB. O gltfpack do npm não tem BasisU (-tc).
+  const small = join(raw, 'small.glb'), px = String(n.texture_px || 1024)
+  execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'resize', merged, small, '--width', px, '--height', px], { stdio: 'inherit' })
+  execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', small, '-o', dst, '-cc'], { stdio: 'inherit' })
   const buf = readFileSync(dst)
   console.log(`${n.id}: ${(buf.length / 1024).toFixed(0)} KB`)
   return {
