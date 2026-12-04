@@ -192,6 +192,20 @@ export function routeDist(route: { x: number; z: number }[], x: number, z: numbe
   return route.length === 1 ? Math.hypot(route[0].x - x, route[0].z - z) : d
 }
 
+/** Menor distância entre dois percursos (segmentos inteiros): 0 quando se cruzam. */
+export function routesDist(p: { x: number; z: number }[], q: { x: number; z: number }[]): number {
+  let d = Infinity
+  for (let i = 1; i < p.length; i++) for (let j = 1; j < q.length; j++) {
+    const [a, b, c, e] = [p[i - 1], p[i], q[j - 1], q[j]]
+    const cr = (o: { x: number; z: number }, u: { x: number; z: number }, v: { x: number; z: number }) => (u.x - o.x) * (v.z - o.z) - (u.z - o.z) * (v.x - o.x)
+    const d1 = cr(c, e, a), d2 = cr(c, e, b), d3 = cr(a, b, c), d4 = cr(a, b, e)
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0
+    d = Math.min(d, segDist(a.x, a.z, c.x, c.z, e.x, e.z), segDist(b.x, b.z, c.x, c.z, e.x, e.z),
+      segDist(c.x, c.z, a.x, a.z, b.x, b.z), segDist(e.x, e.z, a.x, a.z, b.x, b.z))
+  }
+  return p.length === 1 || q.length === 1 ? Math.min(...p.map(a => routeDist(q, a.x, a.z)), ...q.map(a => routeDist(p, a.x, a.z))) : d
+}
+
 /**
  * Figurantes sem nome da cidade: estáveis para o mesmo mundo, com percurso em chão livre, longe das conversas
  * (2,5 m de cada morador de missão) e, quando usam a base de um personagem com nome (a `baker` é a Frau Yilmaz),
@@ -220,7 +234,8 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES): Ex
       named.every(m => routeDist(route, m.x, m.z) >= (m.look.model === base ? SAME_FACE_M : 2.5))
       && routeDist(route, w.spawn.x, w.spawn.z) >= 2
       // dois figurantes não dividem o mesmo corredor
-      && out.every(e => Math.min(...route.map(p => routeDist(e.route, p.x, p.z))) > 1.2)
+      // (o segmento inteiro, não só as pontas: senão dois percursos se cruzam e eles se atravessam)
+      && out.every(e => routesDist(route, e.route) > 1.2)
     let route: { x: number; z: number }[] | null = null
     let spare: { route: { x: number; z: number }[]; base: BaseId } | null = null
     for (let k = 0; k < 400 && !route; k++) {

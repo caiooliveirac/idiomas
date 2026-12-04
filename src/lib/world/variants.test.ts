@@ -1,7 +1,7 @@
 // W21 (issue #156): sorteio dos figurantes (semente → base, cores por região, proporções) e percursos.
 import { describe, it, expect } from 'vitest'
 import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve } from './worlds'
-import { variantFor, extrasFor, tints, along, routeDist, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
+import { variantFor, extrasFor, tints, along, routeDist, routesDist, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
 
 const ids = Array.from({ length: 400 }, (_, i) => `figurante-${i + 1}`)
 const sat = ([r, g, b]: Rgb) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0 }
@@ -97,6 +97,22 @@ describe('tint por região', () => {
 })
 
 describe('figurantes da cidade', () => {
+  it('percursos não se cruzam nem passam a menos de 1,2 m um do outro (segmento inteiro)', () => {
+    for (const w of [DE_WORLD, ES_WORLD]) {
+      const ex = extrasFor(w)
+      expect(ex.length).toBeGreaterThanOrEqual(5)
+      for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) expect(routesDist(ex[i].route, ex[j].route)).toBeGreaterThan(1.2)
+      // e, andando de verdade, nunca ficam colados (revisão do Codex no #221: 0,013 m em t=124,95 s)
+      for (let t = 0; t < 600; t += 0.25) for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) {
+        const a = along(ex[i], t), b = along(ex[j], t)
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.2)
+      }
+    }
+  })
+  it('routesDist acha o cruzamento', () => {
+    expect(routesDist([{ x: -1, z: 0 }, { x: 1, z: 0 }], [{ x: 0, z: -1 }, { x: 0, z: 1 }])).toBe(0)
+    expect(routesDist([{ x: 0, z: 0 }, { x: 2, z: 0 }], [{ x: 0, z: 2 }, { x: 2, z: 2 }])).toBeCloseTo(2)
+  })
   for (const w of [DE_WORLD, ES_WORLD, worldFor('ja', 'こんにちは', '#b91c1c')]) {
     it(`${w.code}: 6 a 8 figurantes estáveis, em chão livre`, () => {
       const a = extrasFor(w), col = colliders(w, w.decor)
