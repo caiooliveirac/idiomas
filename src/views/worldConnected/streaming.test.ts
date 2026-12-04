@@ -13,7 +13,7 @@ function gate() {
   return { wait, release }
 }
 
-function harness() {
+function harness(regions = [ALTSTADT, LANDSTRASSE]) {
   const counts = { scene: 0, geometry: 0, material: 0, texture: 0 }
   const states: StreamState[] = []
   const cover = vi.fn(async (_signal: AbortSignal) => {})
@@ -35,7 +35,7 @@ function harness() {
   }
   const mount = vi.fn<RegionFactory<RegionVariant, RegionResources>['mount']>(async () => build())
   const stream = createStreaming({
-    regions: new Map([ALTSTADT, LANDSTRASSE].map(r => [r.id, r])),
+    regions: new Map(regions.map(r => [r.id, r])),
     factory: { prepare, mount }, variant, cover, onState: state => states.push(state),
   })
   return { stream, counts, states, prepare, mount, variant, cover, build }
@@ -85,6 +85,27 @@ describe('streaming de regiões', () => {
     expect(await traveling).toBe(false)
     expect(states.at(-1).phase).toBe('loading')
     expect(counts.scene).toBe(0)
+  })
+
+  it('mantém apenas a vizinha mais próxima e ignora a pré-carga substituída', async () => {
+    const secondRoad = { ...LANDSTRASSE, id: 'de-outra-estrada' }
+    const twoExits = { ...ALTSTADT, exits: [ALTSTADT.exits[0],
+      { ...ALTSTADT.exits[0], id: 'outra', at: { x: -13, z: 3 }, toRegion: secondRoad.id },
+    ] }
+    const { stream, prepare, mount } = harness([twoExits, LANDSTRASSE, secondRoad])
+    await stream.travel(start)
+    const obsolete = gate()
+    prepare.mockImplementationOnce(async () => { await obsolete.wait; return 'local' })
+    stream.prefetch({ x: -24, z: 3 })
+    const old = prepare.mock.calls.at(-1)[2]
+    stream.prefetch({ x: -14, z: 3 })
+    expect(old.aborted).toBe(true)
+    expect(prepare.mock.calls.at(-1)[0]).toBe(secondRoad)
+    expect(await stream.travel({ id: secondRoad.id, spawn: 'home' })).toBe(true)
+    obsolete.release()
+    await obsolete.wait
+    expect(mount.mock.calls.map(call => call[0].id)).toEqual([ALTSTADT.id, secondRoad.id])
+    stream.dispose()
   })
 
   it('só libera a origem depois do fade e cancela a travessia que ainda espera', async () => {

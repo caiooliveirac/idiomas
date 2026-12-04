@@ -225,7 +225,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     } else if (pathPoint) {
       const d = distance(actor, pathPoint), step = Math.min(SPEED * dt, d)
       if (d > 0) Object.assign(actor, nav.move(actor, { x: (pathPoint.x - actor.x) * step / d, z: (pathPoint.z - actor.z) * step / d }))
-      if (distance(actor, pathPoint) < 0.025) waypoint++
+      if (distance(actor, pathPoint) < 1e-6) waypoint++
       if (waypoint === route.length) {
         const target = then
         cancelPath()

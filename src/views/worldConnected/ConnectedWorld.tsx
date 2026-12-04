@@ -27,6 +27,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const engine = useRef<ConnectedEngine>(null)
   const latest = useRef<EngineState | null>(null)
   const [state, setState] = useState<EngineState | null>(null)
+  const [shownRegion, setShownRegion] = useState(START.get(p.code))
   const [near, setNear] = useState<Interaction | null>(null)
   const [talk, setTalk] = useState<Interaction | null>(null)
   const [routeFailed, setRouteFailed] = useState(false)
@@ -36,7 +37,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const coarse = matchMedia('(pointer: coarse)').matches
   const legacy = worldFor(p.code, '', '#814434')
   const ready = state?.phase === 'ready' ? state : null
-  const title = ready?.region.name || start?.name || p.title
+  const title = shownRegion?.name || p.title
 
   useEffect(() => {
     if (!start) { p.onFail('O Mundo (beta) ainda não tem uma região para este idioma.'); return }
@@ -49,7 +50,8 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           latest.current = next
           if (next.phase === 'fatal') { p.onFail(FAILURE); return }
           setState(next)
-          if (next.phase !== 'ready') setTalk(null)
+          if (next.phase === 'ready') setShownRegion(next.region)
+          else setTalk(null)
         },
         onNear: setNear, onInteract: setTalk, onPath: ok => setRouteFailed(!ok), onQuality: setQuality,
       })
@@ -103,7 +105,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   return (
     <section className="mb-10">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <h2 className="display text-[22px]" lang={ready?.region.lang || p.code}>{title}</h2>
+        <h2 className="display text-[22px]" lang={shownRegion?.lang || p.code}>{title}</h2>
         {p.controls}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 mb-2">

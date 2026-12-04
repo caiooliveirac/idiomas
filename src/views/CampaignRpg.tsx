@@ -188,9 +188,12 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
 }
 
 type WorldView = LegacyView | 'beta'
+const sessionWorldViews = new Map<string, WorldView>()
 const worldViewKey = (code: string) => `l-${code}/game/world-view`
 
 function initialWorldView(code: string): WorldView {
+  const session = sessionWorldViews.get(code)
+  if (session) return session
   try {
     const saved = localStorage.getItem(worldViewKey(code))
     if (saved === 'beta' || saved === '3d' || saved === '2d') return saved
@@ -217,6 +220,7 @@ function CampaignWorld(p: World3DProps) {
     if (next === view && current === next && !failure) return
     setFailure(null)
     setView(next)
+    sessionWorldViews.set(p.code, next)
     if (next === '3d' && current === '2d') setLegacyAttempt(n => n + 1)
     try { localStorage.setItem(worldViewKey(p.code), next) } catch { /* escolha em memória */ }
   }

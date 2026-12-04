@@ -61,7 +61,8 @@ export function createStreaming<Bytes, Visual extends Disposable>(options: Strea
     cancelPrefetch()
     if (!nearest) return
     const controller = new AbortController(), signal = controller.signal
-    const result = options.factory.prepare(nearest, variant, signal).then<Prepared, Prepared>(
+    const request = async () => options.factory.prepare(nearest, variant, signal)
+    const result = request().then<Prepared, Prepared>(
       bytes => ({ ok: true, bytes }),
       error => ({ ok: false, error }),
     )
