@@ -402,11 +402,13 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
 
 // ---------------------------------------------------------------- bonecos
 
-const MODEL: Record<Look['model'], { id: string; h: number }> = {
+const MODEL: Record<Look['model'], { id: string; h: number; kit?: string }> = {
   adventurer: { id: 'adventurer', h: 1.8 }, hooded: { id: 'hooded-adventurer', h: 1.75 }, worker: { id: 'worker', h: 1.78 },
   // humanos realistas do Quaternius (Animated Men/Women)
   man: { id: 'man', h: 1.8 }, suit: { id: 'suit', h: 1.82 }, shirt: { id: 'shirt', h: 1.8 },
   woman: { id: 'woman', h: 1.7 }, dress: { id: 'dress', h: 1.68 }, alt: { id: 'alt', h: 1.7 },
+  // gerada pelo Meshy (scripts/world/meshy_npc.mjs); sem o pacote HD usa o vestido do kit
+  baker: { id: 'baker', h: 1.68, kit: 'dress' },
 }
 
 /** Ações por nome de clipe (Quaternius usa "CharacterArmature|Run", o worker usa "HumanArmature|Man_Run"). */
@@ -419,7 +421,7 @@ const CLIP: Record<string, string[]> = {
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
 
 /** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
-const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt'])
+const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker'])
 const FEMALE = new Set<Look['model']>(['woman', 'dress', 'alt'])
 
 /**
@@ -440,16 +442,17 @@ async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
 export async function person(look: Look, base: string): Promise<Rig> {
   const m = MODEL[look.model]
   // Morador com semente no site e fora do celular: pessoa sorteada da biblioteca de peças (issue #138).
-  // No celular (ponteiro grosso) fica a versão de um arquivo só, mais leve.
+  // No celular (ponteiro grosso) fica a versão de um arquivo só, mais leve. A `baker` (teste do Meshy) tem
+  // malha própria e não entra no sorteio.
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
-  const parts = look.seed && !coarse
+  const parts = look.seed && !coarse && look.model !== 'baker'
     ? await assemble(look.seed, FEMALE.has(look.model) ? 'f' : look.model === 'hooded' ? undefined : 'm', base, url => {
       if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
       return hdCache.get(url)!
     }).catch(() => null)
     : null
   const hd = parts ? null : await loadHdPerson(m.id, base)
-  const g = parts || hd || await loadKit(m.id, base)
+  const g = parts || hd || await loadKit(m.kit || m.id, base)
   if (!g) {
     const root = new THREE.Group()
     const col = look.colors?.Shirt || look.colors?.Metal || '#64748b'

@@ -61,3 +61,7 @@ Tudo **CC0 1.0**. Corpo base, olhos, sobrancelhas, cílios e parte dos cabelos, 
 - Peles: young/middleage caucasian, asian e african por MakeHuman Community; "Light skin female freckles" por MRT (toigo). O relevo fino da pele e de roupas sem normal map é derivado da própria textura pelo gerador.
 
 Autor, licença, origem, bytes, sha256 e triângulos de cada arquivo ficam em `hd/people/parts/manifest.json`; o catálogo de origem é `src/lib/world/people-parts.json`.
+
+## NPCs gerados por IA (teste, só no site)
+
+- "Frau Yilmaz (Marktstand)": gerada no Meshy (https://www.meshy.ai) no plano Pro do dono do app, que dá a saída como privada e de propriedade do assinante. Pipeline em `scripts/world/meshy_npc.mjs`.

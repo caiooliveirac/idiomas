@@ -35,3 +35,28 @@ export function choose(code: string, cur: VoiceChoice | null, role: 'narr' | 'se
 export function saveVoice(code: string, v: VoiceChoice) {
   put(`l-${code}/voice`, v)
 }
+
+// ---------- Elenco dos moradores (D-90)
+// Além das candidatas, um idioma pode ter um elenco (`cast`) de vozes nativas para NPCs e um mapa fixo
+// `npcs` (id da missão ou do morador → voz). Quem não está no mapa ganha uma voz do elenco pelo hash do id,
+// sempre a mesma, e do gênero pedido quando há.
+export const castOf = (code: string): VoiceCand[] => (DATA.langs[code] as LangEntry & { cast?: VoiceCand[] })?.cast ?? []
+const npcMap = (code: string): Record<string, string> => (DATA.langs[code] as LangEntry & { npcs?: Record<string, string> })?.npcs ?? {}
+
+export function hashStr(s: string): number {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) }
+  return h >>> 0
+}
+
+/** Todas as vozes que o servidor aceita para o idioma (candidatas e elenco). */
+export const voicePool = (code: string): VoiceCand[] => [...candidates(code), ...castOf(code)]
+
+/** Voz fixa de um morador. `g` restringe ao gênero quando o elenco tem. Sem elenco, usa as candidatas. */
+export function npcVoice(code: string, key: string, g?: 'm' | 'f'): string {
+  const fixed = npcMap(code)[key]
+  if (fixed && voicePool(code).some(v => v.id === fixed)) return fixed
+  const base = castOf(code).length ? castOf(code) : candidates(code)
+  const pool = g && base.some(v => v.g === g) ? base.filter(v => v.g === g) : base
+  return pool.length ? pool[hashStr(`${code}:${key}`) % pool.length].id : ''
+}
