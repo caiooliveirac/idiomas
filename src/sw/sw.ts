@@ -36,7 +36,7 @@ worker.addEventListener('fetch', event => {
   event.waitUntil(response.then(async () => {
     // A revalidação do CSS também pode iniciar uma gravação depois de devolver a cópia local.
     for (const task of background) await task
-  }))
+  }, () => {}))
 })
 
 worker.addEventListener('message', event => {
