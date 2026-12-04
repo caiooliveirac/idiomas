@@ -72,3 +72,12 @@ describe('roteiro dirigido dos moradores (D-90)', () => {
     for (const m of DE_WORLD.missionNpcs) expect(greet.has(m.line), m.mission).toBe(true)
   })
 })
+
+describe('NPCs do piloto RPG (PR #201) já com voz', () => {
+  it('ids novos têm voz nativa fixa e a Frau Yilmaz é a mesma da banca', async () => {
+    const { npcVoice } = await import('./voices')
+    expect(npcVoice('de', 'frau-yilmaz')).toBe(npcVoice('de', 'mercado'))
+    expect(npcVoice('de', 'herr-brandt')).not.toBe(npcVoice('de', 'herr-meier'))
+    expect(npcVoice('fr', 'mme-laurent')).toBe('5OnMHwgTFgvPVwE8jP6B')
+  })
+})

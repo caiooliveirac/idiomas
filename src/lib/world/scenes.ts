@@ -16,7 +16,14 @@ const DE: Record<string, string[]> = {
   'Guarda da Arena': ['kampf', 'kämpfen', 'tor', 'gefahr', 'mut', 'stark', 'halt', 'gewinnen'],
   Viajante: ['bahnhof', 'zug', 'weg', 'straße', 'hotel', 'reise', 'reisen', 'links', 'rechts', 'stadtplan', 'fahrkarte'],
 }
-const SCENES: Record<string, Record<string, string[]>> = { de: DE }
+DE['herr-meier'] = DE.mercado
+DE['herr-brandt'] = ['antik', 'antiquität', 'alt', 'karte', 'sammlung', 'wert', 'geschichte', 'kaufen', 'jahrhundert', 'buch']
+// RPG piloto (região fr-saint-claire): padaria e café
+const FR: Record<string, string[]> = {
+  'mme-laurent': ['pain', 'boulangerie', 'croissant', 'baguette', 'gâteau', 'acheter', 'euro', 'farine'],
+  'theo-laurent': ['café', 'thé', 'boire', 'table', 'serveur', 'carte', 'commander', 'addition'],
+}
+const SCENES: Record<string, Record<string, string[]>> = { de: DE, fr: FR }
 
 export const sceneWords = (code: string, key: string): string[] => SCENES[code]?.[key] ?? []
 
