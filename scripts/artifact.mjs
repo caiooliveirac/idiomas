@@ -3,6 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 const html = readFileSync('dist/index.html', 'utf8')
 const head = html.match(/<head>([\s\S]*?)<\/head>/i)[1]
+  .replace(/<link\s+[^>]*rel=["'](?:manifest|apple-touch-startup-image)["'][^>]*>/gi, '')
+  .replace(/<meta name="idiomas-build"[^>]*>/i, '')
   .replace(/<meta charset[^>]*>/i, '')
   .replace(/<meta name="viewport"[^>]*>/i, '')
 const body = html.match(/<body>([\s\S]*?)<\/body>/i)[1]
