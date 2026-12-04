@@ -44,16 +44,16 @@ export default function UpdateBanner() {
   const tap = () => { flow.tap().catch(e => console.warn('atualização', e)) }
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} role="status" aria-live="polite" data-update={phase}
-      className="flex items-stretch rounded-lg bg-ink text-bg text-sm shadow-[var(--pop)] max-w-[min(92vw,520px)] overflow-hidden">
+      className="flex items-stretch self-center w-max rounded-lg bg-ink text-bg text-sm shadow-[var(--pop)] max-w-[min(92vw,520px)] overflow-hidden">
       {phase === 'aviso' && <>
         <button className="px-4 py-2.5 text-left min-h-11 font-semibold" onClick={tap}>
           {kind === 'nova' ? 'Nova versão disponível. Toque para atualizar.' : 'Versão nova ativa. Toque para recarregar quando terminar.'}
         </button>
-        <button className="px-3 min-h-11 opacity-70 hover:opacity-100 border-l border-white/20" aria-label="Agora não" title="Agora não" onClick={() => setHidden(id)}>✕</button>
+        <button className="flex-none px-3 min-h-11 opacity-70 hover:opacity-100 border-l border-white/20" aria-label="Agora não" title="Agora não" onClick={() => setHidden(id)}>✕</button>
       </>}
       {phase === 'adiada' && <>
         <span className="px-4 py-2.5 self-center">Atualizo quando você terminar esta sessão.</span>
-        <button className="px-3 min-h-11 underline opacity-80 hover:opacity-100 border-l border-white/20" onClick={() => flow.undo()}>Cancelar</button>
+        <button className="flex-none px-3 min-h-11 underline opacity-80 hover:opacity-100 border-l border-white/20" onClick={() => flow.undo()}>Cancelar</button>
       </>}
       {phase === 'aplicando' && <span className="px-4 py-2.5">Atualizando…</span>}
     </motion.div>

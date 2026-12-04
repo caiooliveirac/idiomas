@@ -630,7 +630,8 @@ Fonte: pedido do Caio na #126 e leitura do código atual (`static.mjs`, `events.
 | I-177 | `206` montado do blob em cache e `Range` no `static.mjs` | W22 parte A | aberto. Hoje o servidor responde 200 inteiro, e o Safari pede `bytes=0-1` |
 | I-178 | Telas de abertura do iPhone (11 × claro/escuro) e atalhos Estudar/Campanha/Mundo | W22 parte B | aberto. O iOS ignora `shortcuts`; Android e desktop leem |
 | I-179 | Lembrete por Web Push com VAPID e agendador lendo `sync_doc` | W22 camada 2 | adiado com gatilho (D-88). É o único caminho até o iPhone fechado |
-| I-180 | Sessão do Cloudflare Access vencida no app instalado: código `login` no sync e escape `/?entrar` | W22 partes A e B | aberto. Sem isso, o app instalado só mostra "sem conexão" para sempre |
+| I-180 | Sessão do Cloudflare Access vencida no app instalado: código `login` no sync e escape `/?entrar` | W22 partes A e B | feito (#132, #136): o `SyncPanel` mostra "Sessão do site expirou: toque para entrar" |
+| I-181 | Duas abas do site abertas: cada uma regrava `l-<lang>/days/<dia>` com a própria cópia a cada 15 s (tempo por habilidade), e a última apaga as revisões contadas pela outra. Visto no teste de navegador da W22 parte B; os cards e os eventos não são afetados | a definir (W19 ou W17) | aberto. Ideias: fundir o dia por máximo de cada campo ao gravar, ou ouvir o evento `storage` |
 
 Achados no código que o PWA corrige: `manifest.webmanifest` sai com `immutable` por 1 ano e `octet-stream`; sem `dist/sw.js`, o fallback do `static.mjs` devolveria `index.html` como script; o `<link>` das fontes sem `crossorigin` gera resposta opaca (~7 MB de cota cada no Chrome); o estado do sync é gravado com 800 ms de atraso e pode perder a marca de "sujo" se o iOS matar o app.
 

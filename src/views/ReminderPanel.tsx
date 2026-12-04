@@ -50,7 +50,7 @@ export default function ReminderPanel() {
       <p className="text-sm text-muted mb-3">Uma notificação por dia, no horário que você escolher, e só quando houver revisão vencida. Nada é enviado a servidor: o lembrete mora neste aparelho.</p>
       <div className="status mb-3" role="status" data-lembrete={ligado ? 'on' : 'off'}>{estado}</div>
       <div className="flex flex-wrap gap-3 items-end">
-        <label className="field w-32">Horário
+        <label className="field w-40">Horário
           <input className="input num" type="time" value={prefs.hora} onChange={e => { mudarHora(e.target.value); setMsg('') }} />
         </label>
         {suporte.notif && (ligado

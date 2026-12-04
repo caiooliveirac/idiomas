@@ -202,29 +202,29 @@ Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e
 - [x] (A) `scripts/pwa/offline-e2e.mjs` (Chromium do Playwright via `npx -p playwright-core`, fora do `npm run check`): servir o build pelo `static.mjs`, abrir, esperar o SW, ficar offline, recarregar, revisar um card, voltar a rede e conferir que a rodada mandou o evento uma vez; capturas em `docs/evidencias/`
 
 ### Item 2 da issue: atualização segura
-- [ ] (B) `src/lib/sessionGuard.ts`: `hold(chave)`/`release(chave)`/`busy()`/`onIdle(cb)`; `Cards`, `Train`, `Missions`, `Produce` e a missão embutida no `World3D` seguram durante a sessão
-- [ ] (B) `src/views/UpdateBanner.tsx`: "Nova versão. Toque para atualizar.", estado "Atualizo quando você terminar esta sessão" e aviso para as outras abas; montado no `App.tsx`
-- [ ] (B) `beforeReload`: `flushEvents`, `db.idle`, estado do sync, rascunho do Falar e escrever; teste de que nada recarrega sem toque
+- [x] (B) `src/lib/sessionGuard.ts`: `hold(chave)`/`release(chave)`/`busy()`/`onIdle(cb)`; `Cards`, `Train`, `Missions`, `Produce` e a missão embutida no `World3D` seguram durante a sessão
+- [x] (B) `src/views/UpdateBanner.tsx`: "Nova versão. Toque para atualizar.", estado "Atualizo quando você terminar esta sessão" e aviso para as outras abas; montado no `App.tsx`
+- [x] (B) `beforeReload`: `flushEvents`, `db.idle`, estado do sync, rascunho do Falar e escrever; teste de que nada recarrega sem toque
 
 ### Item 3 da issue: iPhone e atalhos
-- [ ] (B) `index.html`: metas `mobile-web-app-capable`, `apple-mobile-web-app-capable` e `apple-mobile-web-app-status-bar-style=default`, e os 22 `apple-touch-startup-image`
-- [ ] (B) `scripts/pwa/splash.mjs` e `public/splash/*.png` (11 tamanhos × claro/escuro, < 1 MB no total)
-- [ ] (B) `public/manifest.webmanifest`: `shortcuts` (Estudar agora, Campanha, Mundo) e `public/atalhos/*-96.png`
-- [ ] (B) `App.tsx`: `?aba=estudar|campanha|mundo` com `replaceState` para `#<aba>`; teste da função pura de resolução (`src/lib/atalho.ts`)
-- [ ] (B) Aviso único de token no app instalado sem token; aviso "Sessão do site expirou" com o código `login` no `SyncPanel`
+- [x] (B) `index.html`: metas `mobile-web-app-capable`, `apple-mobile-web-app-capable` e `apple-mobile-web-app-status-bar-style=default`, e os 22 `apple-touch-startup-image`
+- [x] (B) `scripts/pwa/splash.mjs` e `public/splash/*.png` (11 tamanhos × claro/escuro, < 1 MB no total)
+- [x] (B) `public/manifest.webmanifest`: `shortcuts` (Estudar agora, Campanha, Mundo) e `public/atalhos/*-96.png`
+- [x] (B) `App.tsx`: `?aba=estudar|campanha|mundo` com `replaceState` para `#<aba>`; teste da função pura de resolução (`src/lib/atalho.ts`)
+- [x] (B) Aviso único de token no app instalado sem token; aviso "Sessão do site expirou" com o código `login` no `SyncPanel`
 
 ### Item 4 da issue: lembrete
-- [ ] (B) `src/lib/lembrete.ts` (puro: contar vencidos de `agenda.json` agora, decidir se notifica hoje, texto em português) com teste em de, ja e ar
-- [ ] (B) Página grava `agenda.json` e `lembrete.json` no `idiomas-meta-v1`; `src/sw/lembrete.ts` (o SW importa) com `periodicsync` e `notificationclick`
-- [ ] (B) `src/views/ReminderPanel.tsx` em Progresso: ativar só pelo toque, horário, estado da permissão, `.ics` diário para o iPhone, e o texto do que cada aparelho consegue
-- [ ] (—) Camada 2 (Web Push com VAPID): rejeitada nesta W, com motivo na D-88. Gatilho anotado e I-179 aberto
+- [x] (B) `src/lib/lembrete.ts` (puro: contar vencidos de `agenda.json` agora, decidir se notifica hoje, texto em português) com teste em de, ja e ar
+- [x] (B) Página grava `agenda.json` e `lembrete.json` no `idiomas-meta-v1`; `src/sw/lembrete.ts` (o SW importa) com `periodicsync` e `notificationclick`
+- [x] (B) `src/views/ReminderPanel.tsx` em Progresso: ativar só pelo toque, horário, estado da permissão, `.ics` diário para o iPhone, e o texto do que cada aparelho consegue
+- [x] (—) Camada 2 (Web Push com VAPID): rejeitada nesta W, com motivo na D-88. Gatilho anotado e I-179 aberto
 
 ### Item 5 da issue: Artifact intacto
 - [x] (A) Guarda no `pwa.ts` e limpeza do `artifact.mjs`, com teste; `dist/artifact.html` abre sem SW e sem erro de console
 
 ### Item 6 da issue: verificação
 - [x] (A) `npm run check && npm run build` verdes na parte A
-- [ ] (B) `npm run check && npm run build` verdes na parte B
+- [x] (B) `npm run check && npm run build` verdes na parte B
 - [ ] (C) Revisão independente no Chromium:
   - instalar;
   - offline com o shell, as fontes e o pacote do idioma;
@@ -238,6 +238,17 @@ Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e
   Laudo em `docs/reviews/`
 - [ ] (C) Lighthouse/DevTools "Installable" e o painel Application sem erro; o que não dá para testar sem iPhone (telas de abertura, barra de status, Safari `Range`) fica listado para o Caio conferir
 
+### Como a parte B ficou (t3, issue #136)
+
+- **Guarda de sessão.** `src/lib/sessionGuard.ts` (`hold`/`release`/`busy`/`onIdle` e o hook `useSessionHold`). Seguram: `Cards` (da primeira resposta ou do card virado até a fila acabar), ditado e ciclo do `Train` (texto digitado sem conferir), `Missions` (`Play`, que também cobre a missão embutida), `World3D` (conversa ou missão aberta), fluência do `Produce` (cronômetro correndo) e a caixa de recast do Falar e escrever (texto sem recast ou recast a caminho). `onIdle` só avisa depois de 1,2 s sem ninguém segurando, para a pausa entre dois cards não contar como fim de sessão.
+- **Fluxo do toque.** `src/lib/updateFlow.ts` é puro: `aviso` → (`adiada`) → `aplicando`. Só `tap()` chama `applyUpdate()`. A troca adiada pode ser cancelada. A outra aba mostra "Versão nova ativa. Toque para recarregar quando terminar." e recarrega só no toque, com a mesma guarda.
+- **Antes de recarregar.** `store.flushDelayed()` (novo) enfileira já as gravações que esperavam atraso (`saveDay` com 1,5 s, perfil, leitura em andamento), e depois o `applyUpdate` da parte A espera a fila, os eventos e o estado do sync. O rascunho do Falar e escrever é gravado a cada tecla em `localStorage` (`idiomas:rascunho:<idioma>:<tarefa>`, `src/lib/rascunho.ts`) e volta na próxima abertura.
+- **Atalhos.** `src/lib/atalho.ts`. "Estudar agora" olha a fila do dia (`queueFor`, que inclui os novos liberados pela agenda) do idioma aberto e, se ela estiver vazia, a dos outros idiomas em foco ou manutenção, trocando de idioma. Sem fila em nenhum, abre o Hoje. Os outros parâmetros da URL (ex.: `sw=0`) ficam. Os ícones saem em 96 e 192 px.
+- **Telas de abertura.** `scripts/pwa/splash.mjs` gera os 22 PNG, os 6 ícones dos atalhos e reescreve o bloco `splash:início … splash:fim` do `index.html`. Usa `magick` (ImageMagick 7) ou `convert` (6). Paleta indexada sem pontilhado, para o fundo ficar na cor exata do tema: 683 KB no total, o maior com 40 KB. Rodar duas vezes dá os mesmos bytes. O tamanho do iPhone Air (420×912 @3, 1260×2736) foi conferido.
+- **Lembrete.** `src/lib/lembrete.ts` (puro, usado pela página e pelo SW), `src/lib/lembreteRun.ts` (preferência, agenda, timer, `periodicsync`), `src/sw/lembrete.ts` e `src/views/ReminderPanel.tsx`. Com o lembrete desligado, nada é gravado no `idiomas-meta-v1` e não há timer. O toque na notificação com o app aberto manda `postMessage({type:'lembrete-abrir'})` e o app troca de aba sem navegar, para não derrubar uma sessão. Mudar a hora zera o "já avisei hoje". No Artifact o painel só oferece o `.ics`.
+- **Avisos.** `SyncPanel` mostra "Sessão do site expirou: toque para entrar." (código `login`), que grava tudo e navega para `/?entrar`. O Hoje mostra uma vez "App instalado: cole o token…" quando o app roda instalado e sem token.
+- **Teste no navegador.** `scripts/pwa/parte-b-e2e.mjs` (fora do `npm run check`, como o da parte A): atalhos, manifest pelo DevTools (`Page.getAppManifest` sem erro), lembrete com `periodicsync` disparado pelo DevTools, faixa de atualização com sessão em andamento e duas abas, tela de abertura escolhida pela media query e Artifact.
+
 ## Arquivos por parte (sem sobreposição)
 
 | Parte A (t2) | Parte B (t3) |
@@ -249,7 +260,7 @@ Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e
 | `server/static.mjs` (+ teste) | `public/manifest.webmanifest` |
 | `src/lib/sync.ts` (+ teste) | `src/views/UpdateBanner.tsx`, `src/views/ReminderPanel.tsx`, `src/views/SyncPanel.tsx` (só o aviso `login`) |
 | `src/main.tsx` (uma linha) | `src/App.tsx` (faixa e `?aba=`), `Progress.tsx` (painel), `Cards`/`Train`/`Missions`/`Produce`/`World3D` (só `hold`/`release`) |
-| `package.json` (script `build`) e `vite.config.ts` (horário do rodapé após calcular a versão do shell) | |
+| `package.json` (script `build`) e `vite.config.ts` (horário do rodapé após calcular a versão do shell) | `src/lib/updateFlow.ts`, `src/lib/lembreteRun.ts`, `src/lib/rascunho.ts`, `src/lib/pwaAssets.test.ts`, `scripts/pwa/parte-b-e2e.mjs`; `src/lib/store.ts` (só `flushDelayed`), `Recast.tsx` (rascunho), `Today.tsx` (aviso de token) |
 
 - **Contrato entre A e B.** `pwa.ts` exporta `registerPwa()`, `onUpdate(cb)`, `applyUpdate()`, `setBeforeReload(fn)`, `pwaState` (`{controlled, waiting, atual, nova}`) e `writeMeta(path, json)`, que grava no `idiomas-meta-v1`. `sw.ts` importa `onPeriodicSync` e `onNotificationClick` de `src/sw/lembrete.ts`. Para a A não esperar a B, ela cria esse arquivo com funções vazias, e a B o preenche.
 - A parte B começa depois do merge da A em `mission/126`. A validação de A usou o servidor estático e a rotina real de fusão com um banco em memória, conforme o comando em `scripts/pwa/offline-e2e.mjs`.
@@ -268,6 +279,9 @@ O cache-first simples de áudio guardaria a resposta inteira e a devolveria com 
 ### Ciclo 4 (lembrete sem servidor contra o iPhone)
 O `periodicsync` resolve o Android e o desktop, mas não existe no Safari. O único caminho até o iPhone fechado é o Web Push. Ele pede migration, chave VAPID, agendador no servidor e o sync ligado, e não cabe nesta W sem o Caio no magalu. Refinado: camada 1 agora, com o `.ics` diário honesto no iPhone (padrão D-52), e a camada 2 desenhada com gatilho (I-179).
 
+### Ciclo 5 (parte B no navegador: o que o teste real mostrou)
+A primeira versão da faixa confiava no `db.idle()` antes de recarregar. O teste no Chromium mostrou o furo: `saveDay` grava com 1,5 s de atraso, e a troca adiada dispara 1,2 s depois do último card, então o contador do dia podia ficar para trás. Refinado: `flushDelayed()` antes de esperar a fila. O mesmo teste mostrou que uma segunda aba aberta regrava o registro do dia com a cópia dela a cada 15 s (o tempo por habilidade), por cima das revisões feitas na primeira. Isso já existia antes do PWA e vale para qualquer documento local com duas abas; ficou registrado como I-181, fora desta W. Na tela de 390 px, a faixa herdava a largura do contêiner dos avisos (metade da tela) e quebrava em três linhas; passou a medir o próprio texto. O campo de hora cortava o "PM" nos aparelhos em formato de 12 horas e foi alargado.
+
 ## Marcas
 
 - [INSPIRADO EM: GoogleChrome/workbox, MIT, `workbox-range-requests` (206 a partir do blob em cache) e `workbox-expiration` (índice no IndexedDB); copiado só o desenho, sem a dependência, porque a expiração não limita por bytes]
@@ -278,14 +292,16 @@ O `periodicsync` resolve o Android e o desktop, mas não existe no Safari. O ún
 
 ## Ideias (FINDINGS)
 
-I-175 SW à mão com versão do shell. I-176 caches por tipo com teto em MB e LRU. I-177 `Range` 206 do cache. I-178 telas de abertura e atalhos. I-179 Web Push com VAPID (camada 2). I-180 aviso de sessão do Access vencida no app instalado.
+I-175 SW à mão com versão do shell. I-176 caches por tipo com teto em MB e LRU. I-177 `Range` 206 do cache. I-178 telas de abertura e atalhos. I-179 Web Push com VAPID (camada 2). I-180 aviso de sessão do Access vencida no app instalado. I-181 duas abas regravam o registro do dia.
 
 ## Próxima ação
 
-Parte B (t3): usar o contrato de atualização e os pontos de integração do lembrete da seção "Arquivos por parte".
+Parte C (t4): revisão independente com teste offline real. Os dois roteiros de navegador ajudam: `scripts/pwa/offline-e2e.mjs` (parte A) e `scripts/pwa/parte-b-e2e.mjs` (parte B).
 
 ## Pendências
 
 - Conferir num iPhone real: telas de abertura (claro e escuro), barra de status, áudio offline com `Range` no Safari e armazenamento separado do app instalado. Isso só o Caio consegue fazer.
 - Medir no Android médio quanto o teto de 150 MB do mundo ocupa de verdade com o HD.
 - Camada 2 do lembrete (I-179).
+- Num aparelho real: notificação do lembrete no Android instalado (o `periodicsync` depende do engajamento que o Chrome mede) e o `.ics` diário no Calendário do iPhone.
+- Duas abas abertas regravam o registro do dia uma por cima da outra (I-181).
