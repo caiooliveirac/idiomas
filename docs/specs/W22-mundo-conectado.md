@@ -136,6 +136,27 @@ No site, as variantes regionais Leve/Alto ficam fora do git e são pedidas só n
 
 t6 integra um seletor no lugar do controle de vista da cidade acima do canvas em `CampaignRpg.tsx`, com «Mundo (beta)», «3D» e «2.5D». Guardar a seleção em `localStorage` na chave `l-<lang>/game/world-view` com `beta | 3d | 2d`, sem sincronização ou escrita no db. Na ausência de chave, respeitar `idiomas.campanha.vista` legado para 3D/2.5D; beta sempre opt-in. Storage indisponível mantém a escolha em memória. Falhas temporárias não alteram a preferência; permitir nova tentativa explícita. Resolver beta → 3D atual → 2.5D e respeitar seleção direta de 2.5D. Estações e acesso às missões de estudo existentes seguem disponíveis no caderno ativo mesmo em visita ou erro de render, por ações da Campanha fora do canvas. Só os destinos de estudo já existentes podem registrar a própria evidência. Sem schema, XP ou integração nova com FSRS/eventos. t2 §6 sustenta o isolamento de fallback; a chave por idioma replica a granularidade do avatar W21.
 
+## Ciclos da arquitetura
+
+### Ciclo 1 · Da proposta de travessia ao contrato de carregamento
+
+A proposta híbrida de t2 trouxe estrada, pré-carga e crossfade. Na revisão da minuta, um crossfade com as duas cenas e a silhueta carregada da vizinha (t1, ranking Alto) contrariavam a meta de uma única cena na GPU. A especificação passou a usar pré-carga de bytes, fade opaco, proxy local e reconstrução da origem se o destino falhar. A revisão do fluxo de fronteira também separou a visita da troca explícita de caderno, que t2 cogitava colocar no atlas.
+
+### Ciclo 2 · Da seleção visual ao orçamento por quadro
+
+A primeira seleção adotou a sombra de t1 pelo acréscimo de 8% no tempo medido. A conferência dos contadores mostrou 296 draws e 87.265 triângulos na candidata, acima dos dois tetos do Leve. A revisão passou a contar todos os passes e estabeleceu redução de casters, agrupamento por célula e desativação da direcional quando exceder os limites. A leitura do WebGLShadowMap do r187 também corrigiu a constante para PCF. A segunda revisão do empacotamento separou o decoder KTX2 do caminho offline porque o Vite singlefile pode embuti-lo mesmo com importação tardia.
+
+Os ciclos acima são da especificação. Os ciclos de implementação e medição em hardware ficam no checklist.
+
+## Repositórios estudados no dossiê
+
+- [INSPIRADO EM: marginsystems/the-lost-storm, `data/world.json` e `data/zones/`] Atlas declarativo e bordas baixas junto à câmera.
+- [INSPIRADO EM: orion3dgames/t5c, `public/models/navmesh/`] Separação entre malha visual e superfície navegável por zona. O W22 usa grade.
+- [INSPIRADO EM: NASA-AMMOS/3DTilesRendererJS, fila de streaming e descarte] Cancelamento de pré-carga obsoleta e liberação explícita de recursos.
+- [INSPIRADO EM: playcanvas/engine, pipeline glTF] Combinação de Meshopt e Basis/KTX2 na variante servida pelo site.
+
+As observações de código, links e licenças estão na [pesquisa de mundo e arte, §2.4](../pesquisa/issue-122-mundo-e-arte.md#24-referências-públicas-open-source-verificadas-o-que-aproveitar-de-cada-uma) e o uso por decisão consta em [FINDINGS](../../FINDINGS.md#referências-de-arquitetura-do-w22).
+
 ## Divisão e checklist (D-07)
 
 | Parte | Arquivos sob sua responsabilidade | Interface |
@@ -149,7 +170,7 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 
 - [x] Confrontar dossiês e fixar escopo, contratos, limites e responsabilidades ([t3](../missoes/issue-122/t3.md)).
 - [ ] t4 testa validação de dados, ida/volta, colisão, corrida entre carregamentos e falha no destino; t5/t6 verificam paridade de estações e falas, rotas e controles em desktop e celular.
-- [ ] t5/t6 registram dois ciclos de implementação, crítica e refinamento nesta spec, com capturas equivalentes. Consolidar referências obrigatórias e 3–5 extras com uso em FINDINGS, a partir do dossiê.
+- [ ] t5/t6 registram dois ciclos de implementação, crítica e refinamento nesta spec, com capturas equivalentes.
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
 - [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
 - [ ] t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.

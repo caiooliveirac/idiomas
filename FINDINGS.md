@@ -618,3 +618,14 @@ Fonte: `caiooliveirac/mentor-residencia` em fb5c43e (`src/components/HospitalHub
 | I-169 | Moradores com rotina pela hora do dia | W21 | aberto |
 | I-170 | Placas e cartazes com lemas i+1 do aluno | W21 | aberto |
 | I-171 | Teste de desempenho num Android médio | W21 | aberto: meta 30 fps no modo leve |
+
+## Referências de arquitetura do W22
+
+A seleção parte dos exemplos de código estudados na [pesquisa #124, §2.4](docs/pesquisa/issue-122-mundo-e-arte.md#24-referências-públicas-open-source-verificadas-o-que-aproveitar-de-cada-uma) e das medidas da [pesquisa #123](docs/pesquisa/issue-122-tecnica.md).
+
+| Referência | Uso no W22 |
+|---|---|
+| marginsystems/the-lost-storm | Grafo de zonas e atlas em dados, bordas de cena que preservam a leitura da câmera em ângulo |
+| orion3dgames/t5c | Superfície navegável independente da malha visual, delimitada por zona |
+| NASA-AMMOS/3DTilesRendererJS | Cancelamento de downloads obsoletos e descarte explícito ao sair da zona |
+| playcanvas/engine | Pipeline glTF com Meshopt para malhas e Basis/KTX2 para texturas no site |
