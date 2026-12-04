@@ -230,10 +230,11 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] t4 demonstra a opção por idioma, o fallback, o Artifact offline e a travessia Altstadt ↔ Landstraße em desktop e celular emulado. [Capturas](../evidencias/issue-122/motor/) · [Peso](../evidencias/issue-122/peso.md)
 - [x] t5 preserva estações, falas e missões na Altstadt. [Evidências da #150](../evidencias/issue-150/)
 - [x] t6 registra a França, o atlas, os controles da Campanha e o guia de regiões. [Guia](../mundo-regioes.md)
+- [x] t6 verifica a travessia a pé nos dois sentidos, a viagem pelo mapa, a volta ao ponto seguro, as falas de visita, a entrada em Cards pelo caderno francês e o isolamento dos dados. [Verificações da #165](../evidencias/issue-165/)
 - [x] t5 registra os dois ciclos da Altstadt, com capturas equivalentes, peso e contadores Chromium.
 - [x] t6 registra os ciclos de enquadramento e legibilidade do atlas. [Capturas e medições](../evidencias/issue-122/franca/)
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
 - [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
 - [ ] t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
 
-**Próxima ação.** t7 faz a revisão independente e a medição em aparelho físico. Os três itens da t7 seguem abertos até essa rodada.
+**Próxima ação.** t7 faz a revisão independente e a medição em aparelho físico. Os três itens da t7 seguem abertos até essa rodada. Os quadros da #165 foram medidos em SwiftShader, por software.

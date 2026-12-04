@@ -1,0 +1,177 @@
+{
+  "chromium": "159.0.8154.6",
+  "celular": {
+    "idioma": "fr",
+    "viagemPeloAtlas": true,
+    "retornaAoPonto": true,
+    "mutacoes": [
+      "l-fr/game/world-view",
+      "id:local/l-fr/days/2026-12-04"
+    ],
+    "leiturasEstrangeiras": 0,
+    "estacao": "Archives → Cards",
+    "travessias": []
+  },
+  "fallback": {
+    "espanholVisita": true,
+    "voltouAo3dAtual": true,
+    "cidade25d": true
+  },
+  "semWebGL": {
+    "betaPara3dPara25d": true,
+    "preferenciaPreservada": true
+  },
+  "escritorio": {
+    "idioma": "de",
+    "viagemPeloAtlas": true,
+    "retornaAoPonto": true,
+    "mutacoes": [
+      "l-de/game/world-view",
+      "id:local/l-de/days/2026-12-04"
+    ],
+    "leiturasEstrangeiras": 0,
+    "estacao": null,
+    "travessias": [
+      {
+        "chegada": {
+          "regiao": "fr-saint-claire",
+          "visita": 4,
+          "ponto": {
+            "x": 28.3,
+            "y": 0.20999999999999974,
+            "z": 3
+          },
+          "geometria": 39,
+          "texturas": 24,
+          "qualidade": "leve",
+          "reduzido": true
+        },
+        "volta": {
+          "regiao": "de-altstadt",
+          "visita": 5,
+          "ponto": {
+            "x": -20.5,
+            "y": 0,
+            "z": 2.8
+          },
+          "geometria": 43,
+          "texturas": 26,
+          "qualidade": "leve",
+          "reduzido": true
+        }
+      },
+      {
+        "chegada": {
+          "regiao": "fr-saint-claire",
+          "visita": 6,
+          "ponto": {
+            "x": 28.3,
+            "y": 0.20999999999999974,
+            "z": 3
+          },
+          "geometria": 39,
+          "texturas": 24,
+          "qualidade": "leve",
+          "reduzido": true
+        },
+        "volta": {
+          "regiao": "de-altstadt",
+          "visita": 7,
+          "ponto": {
+            "x": -20.5,
+            "y": 0,
+            "z": 2.8
+          },
+          "geometria": 43,
+          "texturas": 26,
+          "qualidade": "leve",
+          "reduzido": true
+        }
+      },
+      {
+        "chegada": {
+          "regiao": "fr-saint-claire",
+          "visita": 8,
+          "ponto": {
+            "x": 28.3,
+            "y": 0.20999999999999974,
+            "z": 3
+          },
+          "geometria": 39,
+          "texturas": 24,
+          "qualidade": "leve",
+          "reduzido": true
+        },
+        "volta": {
+          "regiao": "de-altstadt",
+          "visita": 9,
+          "ponto": {
+            "x": -20.5,
+            "y": 0,
+            "z": 2.8
+          },
+          "geometria": 43,
+          "texturas": 26,
+          "qualidade": "leve",
+          "reduzido": true
+        }
+      },
+      {
+        "chegada": {
+          "regiao": "fr-saint-claire",
+          "visita": 10,
+          "ponto": {
+            "x": 28.3,
+            "y": 0.20999999999999974,
+            "z": 3
+          },
+          "geometria": 39,
+          "texturas": 24,
+          "qualidade": "leve",
+          "reduzido": true
+        },
+        "volta": {
+          "regiao": "de-altstadt",
+          "visita": 11,
+          "ponto": {
+            "x": -20.5,
+            "y": 0,
+            "z": 2.8
+          },
+          "geometria": 43,
+          "texturas": 26,
+          "qualidade": "leve",
+          "reduzido": true
+        }
+      },
+      {
+        "chegada": {
+          "regiao": "fr-saint-claire",
+          "visita": 12,
+          "ponto": {
+            "x": 28.3,
+            "y": 0.20999999999999974,
+            "z": 3
+          },
+          "geometria": 39,
+          "texturas": 24,
+          "qualidade": "leve",
+          "reduzido": true
+        },
+        "volta": {
+          "regiao": "de-altstadt",
+          "visita": 13,
+          "ponto": {
+            "x": -20.5,
+            "y": 0,
+            "z": 2.8
+          },
+          "geometria": 43,
+          "texturas": 26,
+          "qualidade": "leve",
+          "reduzido": true
+        }
+      }
+    ]
+  }
+}
