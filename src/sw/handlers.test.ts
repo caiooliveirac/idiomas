@@ -152,3 +152,19 @@ it('busca CSS em CORS e revalida sem atrasar a resposta do cache', async () => {
   for (const task of pending) await task
   expect(await (await getCss()).text()).toBe('novo')
 })
+
+it('mantém a entrada recém-gravada mesmo com Date.now() empatado e grava no cache antes do índice', async () => {
+  const { worker, online, entries, caches } = harness()
+  const mb = 1024 ** 2
+  const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1700000000000)
+  try {
+    online.mockImplementation(async () => response(new Uint8Array(2 * mb), 'audio/mpeg'))
+    const service = worker()
+    for (let i = 0; i < 6; i++) await service.get(`/audio/de/m-${i}.mp3`, 'audio')
+    expect(entries.has(origin + '/audio/de/m-0.mp3')).toBe(false)
+    expect(entries.has(origin + '/audio/de/m-5.mp3')).toBe(true)
+    expect(caches.get('idiomas-audio-v1')!.has(origin + '/audio/de/m-5.mp3')).toBe(true)
+  } finally {
+    nowSpy.mockRestore()
+  }
+})

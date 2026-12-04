@@ -367,11 +367,11 @@
         "W01",
         "W19"
       ],
-      "state": "partes A (#132) e B (#136) feitas na mission/126: SW, cache offline, fila, faixa de atualização com guarda de sessão, telas de abertura e barra de status do iPhone, atalhos do manifest e lembrete de estudo (camada 1); falta a parte C (revisão offline real)",
+      "state": "concluída no código na mission/126 (#127, #132, #136, #151): SW à mão, cache offline com LRU em bytes, fila idempotente, faixa de atualização com guarda de sessão, telas de abertura e atalhos, lembrete camada 1, Artifact sem SW e revisão independente no Chromium real (9 achados corrigidos, laudo em docs/reviews/2026-12-04-W22-pwa.md)",
       "spec": "docs/specs/W22-pwa.md",
       "branch": "mission/126",
       "prs": [],
-      "next": "parte C (t4): revisão independente com teste offline real no navegador; laudo em docs/reviews/"
+      "next": "conferências em aparelho real e produção pelo Caio: telas de abertura, barra de status, Safari Range e .ics no iPhone; periodicsync no Android instalado; Cloudflare Access em produção; camada 2 Web Push (I-179) pelo gatilho da D-88"
     }
   ]
 }

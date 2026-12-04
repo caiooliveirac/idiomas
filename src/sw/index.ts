@@ -10,13 +10,18 @@ export interface CacheIndex {
 export function openIndex(): CacheIndex {
   let db: Promise<IDBDatabase> | undefined
   async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>) {
-    db ??= new Promise((resolve, reject) => {
+    db ??= new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('idiomas-sw', 1)
       request.onupgradeneeded = () => {
         request.result.createObjectStore('lru', { keyPath: 'url' }).createIndex('cache', 'cache')
       }
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
+      request.onsuccess = () => {
+        const connection = request.result
+        connection.onversionchange = () => { connection.close(); db = undefined }
+        connection.onclose = () => { db = undefined }
+        resolve(connection)
+      }
+      request.onerror = () => { db = undefined; reject(request.error) }
     })
     const connection = await db
     return new Promise<T>((resolve, reject) => {

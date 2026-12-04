@@ -21,6 +21,12 @@ export function strategy(request: Request, origin: string): Strategy | undefined
   const path = url.pathname
   if (request.method !== 'GET' || request.headers.has('Authorization') ||
       /^\/(?:api(?:\/|$)|mcp|health$|sw\.js$)/.test(path)) return
+  if (request.referrer) {
+    try {
+      const ref = new URL(request.referrer)
+      if (ref.origin === origin && ref.searchParams.get('sw') === '0') return
+    } catch { /* referrer especial como about:client */ }
+  }
   if (request.mode === 'navigate') {
     if (url.origin === origin && (path === '/' || path === '/index.html') &&
         !url.searchParams.has('entrar') && url.searchParams.get('sw') !== '0') return 'shell'

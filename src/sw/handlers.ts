@@ -31,6 +31,7 @@ export function createHandlers(d: Dependencies) {
   const shell = SHELL_PREFIX + d.version
   const limits = new Map<Bucket, number>()
   const pending = new Map<Bucket, Promise<unknown>>()
+  let lastAt = 0
 
   function serialize<T>(bucket: Bucket, action: () => Promise<T>): Promise<T> {
     const task = (pending.get(bucket) ?? Promise.resolve()).catch(() => {}).then(
@@ -90,16 +91,21 @@ export function createHandlers(d: Dependencies) {
         const currentLimit = limits.get(bucket) ?? limit
         if (bytes > currentLimit) return
         const previous = await d.index.get(url)
-        await d.index.put({ url, cache: name, bytes, at: Date.now(), version: d.version })
         try {
           await cache.put(url, response)
         } catch (error) {
-          if (previous) await d.index.put(previous)
-          else await d.index.delete(url)
           if (error?.name === 'QuotaExceededError') {
             limits.set(bucket, currentLimit / 2)
             await trim(cache, name, currentLimit / 2)
           }
+          return
+        }
+        const at = Math.max(Date.now(), lastAt + 1)
+        lastAt = at
+        try {
+          await d.index.put({ url, cache: name, bytes, at, version: d.version })
+        } catch {
+          if (!previous) await cache.delete(url).catch(() => {})
           return
         }
         await trim(cache, name, currentLimit)

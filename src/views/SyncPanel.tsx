@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { syncStatus, onSyncStatus, syncNow, connectWeb, getToken, CONNECTOR } from '../lib/sync'
 import { reloadFrom } from '../state'
 import { S, flushDelayed, idle } from '../lib/store'
+import { flushEvents } from '../lib/events'
 import { persistSyncState } from '../lib/sync'
 import { go } from '../state'
 import { Panel } from '../ui'
@@ -16,6 +17,7 @@ const ago = (t: number) => {
 /** I-180: a sessão do Cloudflare Access venceu. `/?entrar` vai sempre à rede (o SW não responde) e refaz o login. */
 async function entrar() {
   flushDelayed()
+  await flushEvents().catch(() => {})
   await idle()
   await persistSyncState()
   location.assign('/?entrar')

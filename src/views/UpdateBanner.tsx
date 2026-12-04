@@ -40,7 +40,8 @@ export default function UpdateBanner() {
     return () => clearTimeout(t)
   }, [phase, flow])
   const id = kind + ':' + st.nova
-  if (!kind || (hidden === id && phase === 'aviso')) return null
+  const dismissed = !!hidden && (hidden === id || (hidden === kind + ':' && !!st.nova))
+  if (!kind || (dismissed && phase === 'aviso')) return null
   const tap = () => { flow.tap().catch(e => console.warn('atualização', e)) }
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} role="status" aria-live="polite" data-update={phase}

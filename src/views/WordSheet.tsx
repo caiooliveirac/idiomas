@@ -39,11 +39,13 @@ export function useHumanMap(code: string) {
 
 function HumanLine({ code, id }: { code: string; id: number }) {
   const clip = useHumanMap(code)?.get(id)
+  const [miss, setMiss] = useState(false)
   if (!clip) return null
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 ml-1">
-      <button type="button" className="btn sm" onClick={() => playHuman(code, clip)}>▶ Gravação</button>
+      <button type="button" className="btn sm" onClick={async () => setMiss(!(await playHuman(code, clip)))}>▶ Gravação</button>
       <a className="text-muted underline" href={`https://tatoeba.org/sentences/show/${id}`} target="_blank" rel="noopener noreferrer">{humanCredit(clip)}</a>
+      {miss && <span className="text-muted">O áudio não carregou.</span>}
     </span>
   )
 }
@@ -87,13 +89,17 @@ export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: str
   const [recs, setRecs] = useState<WordRecording[]>([])
   const [live, setLive] = useState<LiveClip[] | null>(null)
   const [note, setNote] = useState('')
+  const [miss, setMiss] = useState(false)
   const [busy, setBusy] = useState(false)
   const key = (ix && (lemmaOf(ix, alt || w)?.lemma || lemmaOf(ix, w)?.lemma)) || alt || w
-  useEffect(() => { let on = true; setRecs([]); setLive(null); setNote(''); wordAudio(code, key).then(r => { if (on) setRecs(r) }); return () => { on = false } }, [code, key])
+  useEffect(() => { let on = true; setRecs([]); setLive(null); setNote(''); setMiss(false); wordAudio(code, key).then(r => { if (on) setRecs(r) }); return () => { on = false } }, [code, key])
   const r = recs[0]
   const here = speakHere()
   if (!r && !here) return null
-  const play = (src: string) => { try { void new Audio(src).play().catch(() => {}) } catch { /* sem áudio */ } }
+  const play = async (src: string) => {
+    try { await new Audio(src).play(); setMiss(false) }
+    catch { setMiss(true) }
+  }
   async function more() {
     setBusy(true)
     const j = await liveVoices(code, key)
@@ -116,6 +122,7 @@ export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: str
         {note && <span className="text-muted">{note}</span>}
         {live && !live.length && !note && <span className="text-muted">Nenhuma gravação nesses provedores.</span>}
       </p>}
+      {miss && <p className="m-0 text-muted">O áudio não carregou.</p>}
     </div>
   )
 }
