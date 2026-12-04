@@ -3,7 +3,7 @@
 import { app } from '../state'
 import { byCode } from './languages'
 import {
-  AGENDA_PATH, PREFS_KEY, PREFS_PATH, PREFS_PADRAO, RECONFERIR_MS, SYNC_TAG, atrasado, deveNotificar, diaLocal, fundirPrefs, horaValida, lerPrefs, montarAgenda,
+  AGENDA_PATH, PREFS_KEY, PREFS_PATH, PREFS_PADRAO, RECONFERIR_MS, SYNC_TAG, adotarUltimoSw, atrasado, deveNotificar, diaLocal, fundirPrefs, horaValida, lerPrefs, montarAgenda,
   msAteProximo, notificacao, vencidos, type Agenda, type Prefs, type Vencidos,
 } from './lembrete'
 import { META_CACHE } from '../sw/policy'
@@ -98,11 +98,12 @@ export function agendarGravacao() {
   pend = setTimeout(() => { pend = null; void gravarAgenda() }, 5000)
 }
 
-/** O SW pode ter notificado com o app fechado: o dia dele vale se for mais novo. */
+/** O SW pode ter notificado com o app fechado: o dia dele vale se for mais novo e para a mesma hora. */
 async function trazerUltimo() {
   if (adotar()) emit()
   const sw = lerPrefs(await meta(PREFS_PATH))
-  if (sw.ultimo > lembrete.prefs.ultimo) salvar({ ultimo: sw.ultimo })
+  const ultimo = adotarUltimoSw(lembrete.prefs, sw)
+  if (ultimo !== lembrete.prefs.ultimo) salvar({ ultimo })
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null

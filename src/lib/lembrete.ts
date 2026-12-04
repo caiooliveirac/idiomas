@@ -36,6 +36,11 @@ export function fundirPrefs(mem: Prefs, disco: Prefs): Prefs {
   return { on: disco.on, hora: disco.hora, ultimo }
 }
 
+/** O SW pode ter notificado com o app fechado: só adota o dia dele se ainda for para a mesma hora configurada. */
+export function adotarUltimoSw(mem: Prefs, sw: Prefs): string {
+  return sw.hora === mem.hora && sw.ultimo > mem.ultimo ? sw.ultimo : mem.ultimo
+}
+
 export function lerAgenda(x: unknown): Agenda {
   const a = (x && typeof x === 'object' ? x : {}) as Partial<Agenda>
   const langs: Agenda['langs'] = {}

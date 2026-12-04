@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import {
-  AGENDA_MAX, deveNotificar, fundirPrefs, diaLocal, horaNoDia, icsDiario, lerAgenda, lerPrefs, montarAgenda, msAteProximo, atrasado,
+  AGENDA_MAX, adotarUltimoSw, deveNotificar, fundirPrefs, diaLocal, horaNoDia, icsDiario, lerAgenda, lerPrefs, montarAgenda, msAteProximo, atrasado,
   notificacao, textoLembrete, vencidos, type Prefs,
 } from './lembrete'
 
@@ -112,4 +112,9 @@ it('fundirPrefs: outra aba desligou ou mudou a hora', () => {
   expect(fundirPrefs(mem, { on: true, hora: '19:00', ultimo: '2026-12-04' }).ultimo).toBe('2026-12-04')
   // hora nova zera o dia junto
   expect(fundirPrefs(mem, { on: true, hora: '07:30', ultimo: '' })).toEqual({ on: true, hora: '07:30', ultimo: '' })
+})
+
+it('adotarUltimoSw: ignora aviso gravado pelo SW para uma hora antiga após mudar o horário', () => {
+  expect(adotarUltimoSw({ on: true, hora: '19:00', ultimo: '' }, { on: true, hora: '19:00', ultimo: '2026-12-04' })).toBe('2026-12-04')
+  expect(adotarUltimoSw({ on: true, hora: '20:00', ultimo: '' }, { on: true, hora: '19:00', ultimo: '2026-12-04' })).toBe('')
 })
