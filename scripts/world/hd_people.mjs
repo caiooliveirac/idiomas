@@ -3,21 +3,16 @@
 // retargetadas no Blender com o rig game_engine. Saída: <dir>/hd/people/<id>.glb e kind=person no manifest.
 // Uso: node scripts/world/hd_people.mjs /dados/world
 // Atalhos desta máquina (opcionais): HD_PEOPLE_BLENDER, HD_PEOPLE_ASSETS, HD_PEOPLE_UAL, HD_PEOPLE_HOME.
-import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, realpathSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const CATALOG = JSON.parse(readFileSync(new URL('../../src/lib/world/hd-buildings.json', import.meta.url), 'utf8'))
-const dir = process.argv[2] || process.env.IDIOMAS_WORLD_DIR || '/dados/world'
-const out = join(dir, 'hd/people')
-const tmp = join(dir, 'hd/.tmp')
-mkdirSync(out, { recursive: true })
-mkdirSync(tmp, { recursive: true })
 
 function phenotype(b) {
   // MakeHuman: gender 0 = mulher, 1 = homem. A chave entra no manifest para um GLB antigo (gênero invertido) ser refeito.
@@ -28,11 +23,6 @@ function phenotype(b) {
 }
 
 const people = CATALOG.filter(b => b.kind === 'person')
-const mf = join(dir, 'hd/manifest.json')
-const cur = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { items: [] }
-const prevItems = Array.isArray(cur) ? cur : (cur.items || [])
-const prevById = new Map(prevItems.filter(x => x.kind === 'person').map(x => [x.id, x]))
-const pending = people.filter(b => !existsSync(join(out, `${b.id}.glb`)) || prevById.get(b.id)?.phenotype !== phenotype(b))
 
 async function download(url, dest) {
   if (existsSync(dest) && statSync(dest).size > 0) return
@@ -48,10 +38,63 @@ function blenderVersion(bin) {
   return m ? [Number(m[1]), Number(m[2])] : [0, 0]
 }
 
-async function blenderBin() {
+function mpfbOk(major, minor) {
+  return major > 4 || (major === 4 && minor >= 2)
+}
+
+function resolveBlender(bin, pathEnv) {
+  let found = bin
+  if (!bin.includes('/')) {
+    for (const dir of String(pathEnv || '').split(':')) {
+      if (!dir) continue
+      const candidate = join(dir, bin)
+      if (existsSync(candidate)) {
+        found = candidate
+        break
+      }
+    }
+  }
+  try {
+    return realpathSync(found)
+  } catch {
+    return found
+  }
+}
+
+function isDir(path) {
+  try {
+    return statSync(path).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+// Pasta em que esse executável lê extensões quando o HOME está isolado.
+// 4.2.x usa .../blender/4.2/; o 4.3+ não abre a pasta 4.2. `portable/` ao lado do binário substitui o config.
+export function addonDirForBlender(home, bin, pathEnv = process.env.PATH) {
+  const resolved = resolveBlender(bin, pathEnv)
+  const [major, minor] = blenderVersion(resolved)
+  if (!mpfbOk(major, minor)) {
+    throw new Error(`Blender ${major}.${minor} em ${bin} não serve; o MPFB2 pede 4.2 ou mais novo`)
+  }
+  const portable = join(dirname(resolved), 'portable')
+  if (isDir(portable)) return join(portable, 'extensions', 'user_default')
+  return join(home, '.config', 'blender', `${major}.${minor}`, 'extensions', 'user_default')
+}
+
+// XDG_CONFIG_HOME e BLENDER_USER_* fariam o Blender ignorar o HOME isolado e não ver o addon.
+const BLOCKED_ENV = ['XDG_CONFIG_HOME', 'BLENDER_USER_RESOURCES', 'BLENDER_USER_CONFIG', 'BLENDER_USER_SCRIPTS', 'BLENDER_USER_EXTENSIONS', 'BLENDER_USER_DATAFILES']
+
+export function blenderEnv(home, base = process.env) {
+  const env = { ...base, HOME: home }
+  for (const key of BLOCKED_ENV) delete env[key]
+  return env
+}
+
+async function blenderBin(tmp) {
   if (process.env.HD_PEOPLE_BLENDER) return process.env.HD_PEOPLE_BLENDER
   const sys = blenderVersion('blender')
-  if (sys[0] > 4 || (sys[0] === 4 && sys[1] >= 2)) return 'blender'
+  if (mpfbOk(sys[0], sys[1])) return 'blender'
   const root = join(tmp, 'blender')
   const bin = join(root, 'blender-4.2.9-linux-x64/blender')
   if (!existsSync(bin)) {
@@ -63,7 +106,7 @@ async function blenderBin() {
   return bin
 }
 
-async function ensureAssets() {
+async function ensureAssets(tmp) {
   const assets = process.env.HD_PEOPLE_ASSETS || join(tmp, 'mh-assets')
   if (!existsSync(join(assets, 'skins'))) {
     const zip = join(tmp, 'makehuman_system_assets_cc0.zip')
@@ -81,48 +124,75 @@ async function ensureAssets() {
   return { assets, ual }
 }
 
-async function ensureAddon(home) {
-  const dest = join(home, '.config/blender/4.2/extensions/user_default/mpfb/__init__.py')
+async function ensureAddon(home, bin, tmp) {
+  const ext = addonDirForBlender(home, bin)
+  const dest = join(ext, 'mpfb', '__init__.py')
   if (existsSync(dest)) return
   const zip = join(tmp, 'mpfb2-latest.zip')
   await download('https://files.makehumancommunity.org/plugins/mpfb2-latest.zip', zip)
-  const ext = join(home, '.config/blender/4.2/extensions/user_default')
   mkdirSync(ext, { recursive: true })
   execFileSync('unzip', ['-q', '-o', zip, '-d', ext], { stdio: 'inherit' })
 }
 
-if (pending.length) {
-  console.log('refaz', pending.map(b => b.id).join(' '))
-  const home = process.env.HD_PEOPLE_HOME || join(tmp, 'home')
-  const blender = await blenderBin()
-  const { assets, ual } = await ensureAssets()
-  await ensureAddon(home)
-  const rawDir = join(tmp, 'people-raw')
-  mkdirSync(rawDir, { recursive: true })
-  execFileSync(blender, ['-b', '--python-exit-code', '1', '--python', join(HERE, 'hd_people.py'), '--', rawDir, assets, ual, ...pending.map(b => b.id)], {
-    env: { ...process.env, HOME: home },
-    stdio: 'inherit',
-  })
-  for (const b of pending) {
-    const raw = join(rawDir, `${b.id}.raw.glb`)
+async function main() {
+  const dir = process.argv[2] || process.env.IDIOMAS_WORLD_DIR || '/dados/world'
+  const out = join(dir, 'hd/people')
+  const tmp = join(dir, 'hd/.tmp')
+  mkdirSync(out, { recursive: true })
+  mkdirSync(tmp, { recursive: true })
+  const mf = join(dir, 'hd/manifest.json')
+  const cur = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { items: [] }
+  const prevItems = Array.isArray(cur) ? cur : (cur.items || [])
+  const prevById = new Map(prevItems.filter(x => x.kind === 'person').map(x => [x.id, x]))
+  const pending = people.filter(b => !existsSync(join(out, `${b.id}.glb`)) || prevById.get(b.id)?.phenotype !== phenotype(b))
+
+  if (pending.length) {
+    console.log('refaz', pending.map(b => b.id).join(' '))
+    const home = process.env.HD_PEOPLE_HOME || join(tmp, 'home')
+    const blender = await blenderBin(tmp)
+    const { assets, ual } = await ensureAssets(tmp)
+    await ensureAddon(home, blender, tmp)
+    const rawDir = join(tmp, 'people-raw')
+    mkdirSync(rawDir, { recursive: true })
+    execFileSync(blender, ['-b', '--python-exit-code', '1', '--python', join(HERE, 'hd_people.py'), '--', rawDir, assets, ual, ...pending.map(b => b.id)], {
+      env: blenderEnv(home),
+      stdio: 'inherit',
+    })
+    for (const b of pending) {
+      const raw = join(rawDir, `${b.id}.raw.glb`)
+      const dst = join(out, `${b.id}.glb`)
+      execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', raw, '-o', dst, '-cc'], { stdio: 'inherit' })
+      const bytes = statSync(dst).size
+      console.log(b.id, (bytes / 1024).toFixed(0) + ' KB')
+      if (bytes > 4 * 1024 * 1024) console.warn(b.id, 'acima de 4 MB depois do gltfpack')
+    }
+  }
+
+  const items = people.map(b => {
     const dst = join(out, `${b.id}.glb`)
-    execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', raw, '-o', dst, '-cc'], { stdio: 'inherit' })
-    const bytes = statSync(dst).size
-    console.log(b.id, (bytes / 1024).toFixed(0) + ' KB')
-    if (bytes > 4 * 1024 * 1024) console.warn(b.id, 'acima de 4 MB depois do gltfpack')
+    const buf = readFileSync(dst)
+    return {
+      id: b.id, kind: 'person', file: `hd/people/${b.id}.glb`, title: b.title, author: b.author, license: 'CC0-1.0',
+      source: 'https://www.makehumancommunity.org (makehuman system assets, CC0)',
+      animation: 'Quaternius Universal Animation Library, CC0 (https://github.com/J-Ponzo/gltf-universal-animation-library)',
+      bytes: statSync(dst).size, sha256: createHash('sha256').update(buf).digest('hex'), phenotype: phenotype(b),
+    }
+  })
+  const list = prevItems.filter(x => x.kind !== 'person')
+  writeFileSync(mf, JSON.stringify({ ...(Array.isArray(cur) ? {} : cur), items: [...list, ...items] }, null, 1))
+  console.log('manifest', mf, items.length, 'pessoas')
+}
+
+function isDirectRun() {
+  const arg = process.argv[1]
+  if (!arg) return false
+  try {
+    const invoked = pathToFileURL(realpathSync(arg)).href
+    const self = pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href
+    return invoked === self
+  } catch {
+    return false
   }
 }
 
-const items = people.map(b => {
-  const dst = join(out, `${b.id}.glb`)
-  const buf = readFileSync(dst)
-  return {
-    id: b.id, kind: 'person', file: `hd/people/${b.id}.glb`, title: b.title, author: b.author, license: 'CC0-1.0',
-    source: 'https://www.makehumancommunity.org (makehuman system assets, CC0)',
-    animation: 'Quaternius Universal Animation Library, CC0 (https://github.com/J-Ponzo/gltf-universal-animation-library)',
-    bytes: statSync(dst).size, sha256: createHash('sha256').update(buf).digest('hex'), phenotype: phenotype(b),
-  }
-})
-const list = prevItems.filter(x => x.kind !== 'person')
-writeFileSync(mf, JSON.stringify({ ...(Array.isArray(cur) ? {} : cur), items: [...list, ...items] }, null, 1))
-console.log('manifest', mf, items.length, 'pessoas')
+if (isDirectRun()) await main()
