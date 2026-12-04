@@ -1,4 +1,5 @@
-// W08 fatia 5 (UI): fera da semana, foco, combos de sinergia, equipamento e bestiário (D-81).
+// W08 fatias 5 e 6 (UI): cidade 2.5D com NPCs, ficha (stats 1–99, Base Lv, skills, Job Lv), fera da semana, foco,
+// combos de sinergia, equipamento e bestiário (D-81, D-84).
 // A lógica fica em src/lib/game/rpg.ts (puro, testado). Nada aqui paga XP: o dano é o XP de maestria que já existe.
 import { useEffect, useState } from 'react'
 import { L, go, shieldDays, toast } from '../state'
@@ -13,6 +14,12 @@ import { hero } from '../lib/game/hero'
 import { bossView, weekLemmas, type BossRec } from '../lib/game/boss'
 import { totalH } from '../lib/input'
 import { BOSS_EVT } from './Boss'
+import { useQuests } from './CampaignDepth'
+import World3D from './World3D'
+import { leechBoss } from '../lib/game/leech'
+import { stations, npcs } from '../lib/game/city'
+import { sheet, classBonus, CLASS_PT, JOB_MAX, type Sheet, type Skill } from '../lib/game/levels'
+import { byCode } from '../lib/languages'
 import {
   beast, combos, gearOf, focusOf, pickFocus, suggestFocus, recordKill, killsBy, BEASTS, type Focus, type Bestiary,
 } from '../lib/game/rpg'
@@ -26,7 +33,7 @@ function useDoc<T>(path: string) {
   return [v, setV] as const
 }
 
-export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: LearningEvent[]; weekByTrack: Record<string, number>; byDay: Record<string, number> }) {
+export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: string; evs: LearningEvent[]; weekByTrack: Record<string, number>; byDay: Record<string, number>; target: number; w?: readonly number[] | null }) {
   const d = L(code), t = today(), week = weekStart(t)
   const [best] = useDoc<Best>(`l-${code}/game/best`)
   const [focusRec, setFocusRec] = useDoc<Focus>(`l-${code}/game/focus`)
@@ -40,9 +47,10 @@ export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: 
   const ready = d && best !== undefined && focusRec !== undefined && bestiary !== undefined && bossRec !== undefined
   const now = Date.now()
 
+  const views = d && best !== undefined ? tracks({ cards: d.cards, events: evs, inputHours: totalH(d), best: best || {} }).views : null
+  const qs = useQuests(code, evs, views)
   const calc = (() => {
-    if (!ready || !d) return null
-    const views = tracks({ cards: d.cards, events: evs, inputHours: totalH(d), best: best || {} }).views
+    if (!ready || !d || !views) return null
     const h = hero(views), gear = gearOf(h.attrs)
     const backlog = d.cards.filter(c => !isNew(c) && !c.suspended && !c.needsReview && (c.due || 0) <= now).length
     const bv = bossView(bossRec && bossRec.week === week ? bossRec : null, { week, today: t, backlog, lemmas: weekLemmas(evs, d.cards, week).length, now })
@@ -50,8 +58,13 @@ export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: 
     const cs = combos({ week, events: evs, weekByTrack: wbt, boss: bv.status })
     const sh = new Set(weekDays(week)), shN = [...shieldDays()].filter(k => sh.has(k)).length
     const focus = focusOf(focusRec, week)
-    const v = beast({ lang: code, week, today: t, weekByTrack: wbt, byDay, shieldDays: shN, focus, gear, combos: cs })
-    return { h, gear, cs, v, focus, shN }
+    const sh6 = sheet(evs, h.attrs, target, w)
+    const v = beast({ lang: code, week, today: t, weekByTrack: wbt, byDay, shieldDays: shN, focus, gear, combos: cs, skill: classBonus(sh6.tree, focus) })
+    const due = d.cards.filter(c => !isNew(c) && !c.suspended && !c.needsReview && (c.due || 0) <= now).length
+    const leech = leechBoss(d.cards, evs)
+    const city = { due, newCards: d.cards.filter(isNew).length, beast: v, quests: qs, combos: cs, leech }
+    const say = { lemma: leech && leech.state === 'open' ? leech.open[0]?.lemma : undefined, beast: v.def.name, weak: v.def.weak, left: v.left, text: d.cur?.title }
+    return { h, gear, cs, v, focus, shN, sh6, st: stations(city), np: npcs(code, city), say }
   })()
 
   const killed = calc?.v.defeated && !(bestiary && bestiary[week])
@@ -62,7 +75,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: 
   }, [killed, code, week])
 
   if (!calc) return <p className="text-muted text-sm mb-10">Lendo a fera da semana…</p>
-  const { h, gear, cs, v, focus, shN } = calc
+  const { h, gear, cs, v, focus, shN, sh6, st, np, say } = calc
   const sug = suggestFocus(h.weak, v.def)
 
   function choose(k: Track) {
@@ -75,7 +88,9 @@ export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: 
   const kills = killsBy(bestiary)
   return (
     <>
-      <section className="mb-10">
+      <World3D code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated} />
+      <SheetPanel s={sh6} focus={focus} />
+      <section className="mb-10" id="fera" style={{ scrollMarginTop: 80 }}>
         <h2 className="display text-[22px] mb-1">Fera da semana</h2>
         <p className="text-sm text-muted mb-4 max-w-[68ch]">O HP é o seu próprio ritmo: a média de XP de maestria das últimas 4 semanas{shN ? `, com ${shN} ${shN === 1 ? 'dia' : 'dias'} de plantão descontados` : ''}. O dano é o XP que você já ganhou com evidência, multiplicado pela fraqueza da fera, pelo seu foco e pelo equipamento. Ela não pune: se escapar, a semana nova traz outra.</p>
         <div className={'panel ' + (v.defeated ? 'border-ok' : '')}>
@@ -108,7 +123,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: 
 
         <div className="mt-5">
           <div className="kicker mb-2">Foco da semana {focus ? `· ${TRACK_PT[focus]} (até domingo)` : ''}</div>
-          {focus ? <p className="text-sm text-muted">O XP de {TRACK_PT[focus]} tira 35 % a mais de HP nesta semana. Muda na segunda.</p> : (
+          {focus ? <p className="text-sm text-muted">O XP de {TRACK_PT[focus]} tira 35 % a mais de HP nesta semana{classBonus(sh6.tree, focus) ? `, mais ${Math.round(classBonus(sh6.tree, focus) * 100)} % das skills de ${CLASS_PT[focus]}` : ''}. Muda na segunda.</p> : (
             <>
               <p className="text-sm text-muted mb-2">Escolha uma trilha para esta semana: ela tira 35 % a mais de HP. Sugestão: {TRACK_PT[sug]}{h.weak && h.weak.id === sug ? ' (seu ponto fraco)' : ' (fraqueza da fera)'}.</p>
               <div className="flex flex-wrap gap-1.5">
@@ -168,5 +183,54 @@ export function RpgWeek({ code, evs, weekByTrack, byDay }: { code: string; evs: 
         </div>
       </section>
     </>
+  )
+}
+
+const KIND_PT: Record<Skill['kind'], string> = { passiva: 'passiva', ativa: 'ativa', ultimate: 'ultimate' }
+
+/** Ficha: Base Lv, Job Lv, stats 1–99 e árvore de skills por classe (fatia 6). */
+function SheetPanel({ s, focus }: { s: Sheet; focus: Track | null }) {
+  const [tab, setTab] = useState<Track>(focus || 'vocab')
+  const tree = s.tree[tab]
+  return (
+    <section className="mb-10">
+      <h2 className="display text-[22px] mb-1">Ficha</h2>
+      <p className="text-sm text-muted mb-4 max-w-[68ch]">Base Lv sobe com o XP de maestria (só 1ª tentativa e pesado pela incerteza, então repetir o fácil não sobe nada). Cada stat vai de 1 a 99 e nunca desce. Job Lv é a soma das skills, e skill só destrava com a evidência pedida. Não há ponto para distribuir nem nada para comprar.</p>
+      <div className="grid grid-cols-2 max-[600px]:grid-cols-1 gap-4 mb-5">
+        <div className="panel">
+          <div className="kicker">Base Lv</div>
+          <div className="display text-[30px]">{s.base.level}</div>
+          <div className="h-2 rounded-full bg-c0 overflow-hidden mt-1" role="meter" aria-valuemin={0} aria-valuemax={1} aria-valuenow={s.base.frac} aria-label="Progresso da Base Lv"><i className="block h-full rounded-full bg-ink" style={{ width: `${s.base.frac * 100}%` }} /></div>
+          <p className="text-[12.5px] text-muted mt-1">{s.base.need === null ? 'Nível máximo.' : `${fmt(s.base.xp)} XP de maestria · faltam ${s.base.need} para o Lv ${s.base.level + 1}`}</p>
+        </div>
+        <div className="panel">
+          <div className="kicker">Job Lv</div>
+          <div className="display text-[30px]">{s.job}<span className="text-muted text-[16px]"> / {JOB_MAX}</span></div>
+          <p className="text-[12.5px] text-muted mt-1">{TRACKS.reduce((n, t) => n + s.tree[t].filter(k => k.state !== 'locked').length, 0)} de {TRACKS.length * 3} skills abertas.</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(13em,1fr))] gap-2 mb-6">
+        {s.stats.map(x => (
+          <div key={x.id} className="rounded-lg border border-line p-3 text-sm">
+            <div className="flex justify-between items-baseline"><b className="font-semibold">{x.name} <span className="text-muted text-[12px]">{x.id}</span></b><span className="num text-[18px]">{x.level}</span></div>
+            <div className="h-1.5 rounded-full bg-c0 overflow-hidden mt-1.5"><i className="block h-full rounded-full bg-ink" style={{ width: `${x.frac * 100}%` }} /></div>
+            <p className="text-[12px] text-muted mt-1">{x.rule}.{x.next !== null ? ` Faltam ${x.next} para ${x.level + 1}.` : ''}</p>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-1.5 mb-3" role="tablist" aria-label="Classes">
+        {TRACKS.map(t => <button key={t} role="tab" aria-selected={tab === t} className={'btn sm ' + (tab === t ? '' : 'ghost')} onClick={() => setTab(t)}>{CLASS_PT[t]}{focus === t ? ' ●' : ''}</button>)}
+      </div>
+      <ol className="grid gap-2">
+        {tree.map(k => (
+          <li key={k.id} className={'rounded-lg border p-3 text-sm ' + (k.state === 'mastered' ? 'border-ok' : k.state === 'open' ? 'border-ink' : 'border-line')} style={k.state === 'locked' ? { opacity: 0.75 } : undefined}>
+            <div className="flex justify-between gap-3 flex-wrap"><b className="font-semibold">{k.state === 'locked' ? '🔒 ' : ''}Tier {k.tier} · {k.name} <span className="text-muted font-normal">· {KIND_PT[k.kind]}</span></b><span className="num">{k.level}/{k.max}</span></div>
+            <p className="text-[12.5px] mt-1">{k.effect}</p>
+            {k.state === 'locked' && <p className="text-[12.5px] text-muted mt-1">Precisa de: {[k.after ? `${k.after} aberta` : '', ...k.reqs.map(r => `${r.label} ${r.have}/${r.need}${r.ok ? ' ✓' : ''}`)].filter(Boolean).join(' · ')}</p>}
+          </li>
+        ))}
+      </ol>
+      <p className="text-[12.5px] text-muted mt-2">As skills da classe em foco (●) somam dano na fera da semana.</p>
+    </section>
   )
 }

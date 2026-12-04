@@ -81,7 +81,7 @@ export function PackFacts({ w, alt, code, s }: { w: string; alt?: string; code: 
 
 const PROV: Record<string, string> = { forvo: 'Forvo', wikimedia: 'Wikimedia', tatoeba: 'Tatoeba', shtooka: 'Shtooka', 'en-audio': 'UK/US' }
 
-/** W20: pronúncia gravada no corpus. No site, "Outras vozes" toca o link e não guarda o arquivo (D-80, D-84). */
+/** W20: pronúncia gravada no corpus. No site, "Outras vozes" toca o link e não guarda o arquivo (D-80, D-87). */
 export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: string }) {
   const ix = usePack(code)
   const [recs, setRecs] = useState<WordRecording[]>([])

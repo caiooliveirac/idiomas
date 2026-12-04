@@ -1,0 +1,51 @@
+# Créditos dos modelos 3D (W21, D-85)
+
+Todos os arquivos de `world/kit/`, `world/tex/` e `world/env/` são disponibilizados sob **CC0 1.0** (domínio público). O crédito não é exigido; damos assim mesmo.
+A lista com tamanho e sha256 de cada arquivo está em `src/lib/world/kit.json` e um teste confere os dois.
+
+| Arquivos | Autor | Origem | Licença |
+| --- | --- | --- | --- |
+| adventurer, hooded-adventurer, worker, dragon-whelp | Quaternius (https://quaternius.com) | cópias otimizadas (meshopt) do pacote npm `@netforge/asset-library-files@0.2.0`, que registra cada modelo na página do Quaternius no Poly Pizza (https://poly.pizza/u/Quaternius) marcada como CC0 | CC0 1.0 |
+| ambulance, sedan | Kenney (https://kenney.nl/assets/car-kit) | idem, `@netforge/asset-library-files@0.2.0` | CC0 1.0 |
+| tree-oak, tree-pine | Kenney (https://kenney.nl/assets/nature-kit) | idem | CC0 1.0 |
+| man, suit, shirt, woman, dress, alt | Quaternius (Animated Men Pack e Animated Women Pack, https://quaternius.com) | `objects/animatedmen__Smooth_Male_*` e `objects/animatedwomen__Smooth_Female_*` do dataset Hugging Face `codepawl/quaternius-glb` (LICENSES.md: CC0 1.0), recompactados com `gltfpack -cc` | CC0 1.0 |
+| tex-cobble-c, tex-cobble-n, tex-cobble-r, tex-roof-c, tex-roof-n, tex-roof-r, tex-brick-c, tex-brick-n, tex-brick-r, tex-grass-c, tex-grass-n, tex-grass-r, tex-plaster-n, tex-plaster-r (em `world/tex/`) | Poly Haven (https://polyhaven.com): cobblestone_floor_08, clay_roof_tiles_02, red_brick, leafy_grass, white_plaster_rough_01 | versões 1k do dataset Hugging Face `hanshuo123i/polyhaven-textures-1k`, reduzidas para 512 px (cor, normal GL e arm = AO/rugosidade/metal) | CC0 1.0 |
+| sky, sky-env (em `world/env/`) | Poly Haven, HDRI "Kloppenheim 06 (Pure Sky)" (https://polyhaven.com/a/kloppenheim_06_puresky) | EXR 1k do dataset Hugging Face `leodriesch/open-hdri-1k`, convertido em fundo jpg 1024×512 e luz de ambiente RGBE 256×128 | CC0 1.0 |
+| stadtarchiv | Projeto Idiomas | Modelo original gerado por `scripts/world/stadtarchiv.py` (Blender e gltfpack) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| fountain | Kenney | `models/pavement-fountain.glb` de https://github.com/KenneyNL/Starter-Kit-City-Builder (commit 4535092); o README diz "3D Models (CC0 licensed)" | CC0 1.0 |
+
+Casas em enxaimel procedurais, placas, coluna de cartazes, piso de paralelepípedo e o resto do cenário alemão são geometria e texturas desenhadas pelo código (`src/views/world3d/`), sem arquivo externo.
+
+## Pacote HD do site (`/world/hd/`, servido de `IDIOMAS_WORLD_DIR`; não vai no Artifact)
+
+Objetos de rua e praça fotoescaneados do **Poly Haven** (https://polyhaven.com), CC0 1.0; autor e origem de cada um em `hd/manifest.json`.
+
+Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licença **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), obtidas pelo Objaverse (`allenai/objaverse` no Hugging Face); o material foi convertido para metal-rough e a malha compactada com gltfpack:
+
+- "Troyes House 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/772b15c392ed48b480562b72a660fadd (CC BY 4.0)
+- "Troyes House 2 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/6e96ac918e9e4bbaa78744d19883c1a7 (CC BY 4.0)
+- "Troyes House 3 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/0bbe8284b4db4c60970dd4ebb01ea6f2 (CC BY 4.0)
+- "Troyes Filler House 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/6ae88d504b2d464ab48e4b417d9c0d83 (CC BY 4.0)
+- "Troyes Corner Shop 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/af2cdfc8987f437c859ca84d587bfd33 (CC BY 4.0)
+- "Troyes Shop 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/3bdd2f7155594c869c06bcac68d53369 (CC BY 4.0)
+- "Troyes Shop 2 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/06f769ba852747019ba20472497b3ec3 (CC BY 4.0)
+- "Troyes Shop 3 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/f3631f00c3b949e99bf5f26b9b445edc (CC BY 4.0)
+- "Troyes Shop 4 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/cdd17184ae804b4a9ae611c01eed1011 (CC BY 4.0)
+- "Troyes Shop 5 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/30cb308a2d2e45fda94434243a7174f8 (CC BY 4.0)
+- "Troyes Shop 6 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/e02bb836aa7d4bc5be71ecd1392a0d10 (CC BY 4.0)
+- "Troyes Shop 8 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/cf3825e1799e4b22af58f4938879d588 (CC BY 4.0)
+- "Obelisk Fountain [Nivelles, Belgium]" por Lost_Gecko, https://sketchfab.com/3d-models/865c11f09ecf4607829227a16304409b (CC BY 4.0)
+
+- "Utrecht Stadhuis/City Hall" por Dybo, https://sketchfab.com/3d-models/4853a41f3ef4437d812bd80571fc4d67 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, processado com o pipeline metal-rough e gltfpack, redimensionado e sinalizado como Klinikum na Altstadt.
+- "Victorian Factory" por paolo.mercoglia, https://sketchfab.com/3d-models/961eb80bb017465a8a900fb0bd0e8404 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, sem a chaminé, processado com o pipeline metal-rough e gltfpack, redimensionado e sinalizado como Turnhalle na Altstadt.
+- "Music School" por vladikzhel, https://sketchfab.com/3d-models/b9cabda9166f40f0820667126b9d55a7 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, processado com metal-rough, compactado com gltfpack, sem os planos de referência e o anexo baixo e adaptado ao lote e à sinalização do Funkhaus.
+- "Low rise wall to wall office building" por aitortilla01, https://sketchfab.com/3d-models/38dbab09788c4121bee3837e442d7d0f ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, processado com metal-rough, compactado com gltfpack e adaptado ao lote e à sinalização do Gründerzentrum.
+
+Pessoas realistas (I-174), só no pacote HD. A malha, a pele e a roupa vêm do pacote *makehuman system assets* (CC0 1.0), copyright Data Collection AB, Joel Palmius e Jonas Hauquier (https://www.makehumancommunity.org). As animações (parado, andar, correr, rolar, interagir) são a Universal Animation Library do Quaternius, CC0 1.0 (https://quaternius.com), espelho com o glTF em https://github.com/J-Ponzo/gltf-universal-animation-library, retargetadas para o esqueleto `game_engine` do MakeHuman. O aceno é um gesto curto composto em cima do parado. A ferramenta MPFB2 (GPL-3.0) só entra na geração e não é distribuída. Sem o pacote, o motor volta aos humanos estilizados do Quaternius.
+
+- "Homem jovem, pele escura (MakeHuman)" — MakeHuman Community, mh-young-african-male, CC0 1.0
+- "Homem jovem, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-young-asian-male, CC0 1.0
+- "Homem mais velho, pele clara (MakeHuman)" — MakeHuman Community, mh-older-caucasian-male, CC0 1.0
+- "Mulher jovem, pele escura (MakeHuman)" — MakeHuman Community, mh-young-african-female, CC0 1.0
+- "Mulher jovem, pele clara (MakeHuman)" — MakeHuman Community, mh-young-caucasian-female, CC0 1.0
+- "Mulher mais velha, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-older-asian-female, CC0 1.0

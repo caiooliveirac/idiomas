@@ -344,6 +344,20 @@
       "branch": "claude/project-thread-kygmc6",
       "prs": [],
       "next": "magalu: migration 003, importar FLEURS e Lingua Libre (de), validar no site; Mac: regerar ko/th/vi"
+    },
+    {
+      "id": "W21",
+      "title": "Mundo 3D por idioma (Campanha)",
+      "wave": 3,
+      "depends": [
+        "W08",
+        "W06"
+      ],
+      "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0 com humanos Quaternius, texturas PBR e céu HDRI do Poly Haven, NPCs em alemão, missões embutidas e Stadtarchiv estilizado em GLB CC0 (#105)",
+      "spec": "docs/specs/W21-mundo-3d.md",
+      "branch": "claude/project-thread-cx045e",
+      "prs": [],
+      "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
     }
   ]
 }

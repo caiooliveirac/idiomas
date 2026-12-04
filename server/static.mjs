@@ -1,6 +1,7 @@
 // Página do app no magalu (D-74) e fonte única do progresso (W19, D-75).
 //   GET  /, /lang/<c>.json      build do Vite e pacotes linguísticos
 //   GET  /audio/<xx>/…          mp3 já gerados (D-76); não chama a ElevenLabs
+//   GET  /world/…               modelos 3D da Campanha (D-85); IDIOMAS_WORLD_DIR antes de public/world
 //   POST /api/sync               rodada de sincronização; Authorization: Bearer <IDIOMAS_TOKEN>
 //   POST /mcp, /mcp/<token>      conector do claude.ai para o Artifact (mcp.mjs)
 //   GET  /api/corpus/*            Corpus Engine, só leitura (corpus.mjs, W20)
@@ -25,6 +26,8 @@ const dist = join(root, 'dist')
 const packs = join(root, 'src/data/lang/packs')
 const lexs = join(root, 'src/data/lang/lex')
 const audioRoot = join(root, 'audio')
+// W21 (D-85): modelos do mundo 3D. IDIOMAS_WORLD_DIR (ex.: /dados/world) vem antes do public/world do repositório
+const worldRoots = [process.env.IDIOMAS_WORLD_DIR, join(root, 'public/world')].filter(Boolean).map(p => normalize(p).replace(/\/$/, ''))
 const host = '127.0.0.1'
 const port = Number(process.env.PORT) || 3160
 let commit = null
@@ -91,10 +94,14 @@ const types = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
+  '.glb': 'model/gltf-binary',
+  '.hdr': 'image/vnd.radiance',
+  '.md': 'text/markdown; charset=utf-8',
 }
 
 function inside(base, rel) {
@@ -147,6 +154,13 @@ createServer((req, res) => {
     const path = inside(lang[2] ? lexs : packs, `${lang[1]}.json`)
     if (file(res, path, 'public, max-age=86400', req.method)) return
     return send(res, 404, 'sem pacote')
+  }
+  if (url.pathname.startsWith('/world/')) {
+    let rel = ''
+    try { rel = decodeURIComponent(url.pathname.slice('/world/'.length)) } catch { return send(res, 400, 'caminho') }
+    if (rel.includes('\0') || !/\.(glb|png|jpg|hdr|json|md)$/.test(rel)) return send(res, 404, 'sem modelo')
+    for (const base of worldRoots) if (file(res, inside(base, rel), 'public, max-age=604800', req.method)) return
+    return send(res, 404, 'sem modelo')
   }
   if (url.pathname === '/audio' || url.pathname.startsWith('/audio/')) {
     const rel = resolveAudio(url.pathname)

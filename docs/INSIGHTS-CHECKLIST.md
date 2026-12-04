@@ -229,10 +229,35 @@ Elementos do RPG clínico do repo `mentor-residencia` do Caio (`src/lib/rpg.ts`)
 | [x] | I-150 | Equipamento 5 slots × 3 graus com próximo item | MR | implementado | `gearOf`: grau por territórios, patrulha enferruja e tira o bônus | |
 | [x] | I-151 | Álbum de cartas permanente | MR | implementado | bestiário em `l-<lang>/game/bestiary` | as 18 conquistas já eram o resto do álbum |
 | [x] | I-152 | Turma simulada com rivais fictícios | MR | rejeitado | trocado pelo ritmo do próprio aluno (HP e "à frente/atrás do seu ritmo") | decisão de design: D-35, ranking e gente inventada |
-| [x] | I-153 | Base Lv por XP, Job Lv | MR | rejeitado | posto por territórios já existe | decisão de design: I-114 |
-| [ ] | I-154 | Avatar customizável com equipamento visível | MR | ausente | — | decisão de design: sem arte própria ainda (D-05) |
+| [x] | I-153 | Base Lv por XP, Job Lv | MR | implementado | fatia 6: Base Lv pelo XP de maestria (curva crescente), Job Lv pela árvore de skills | revisto na D-84: o XP daqui já é só evidência; I-114 continua proibindo nível por volume |
+| [ ] | I-154 | Avatar customizável com equipamento visível | MR | parcial | fatia 6: o boneco na cidade mostra fone, livro, pena e microfone pelo grau da trilha e aura pela Base Lv | não feito (sem bloqueio): escolher cabelo, pele e roupa |
 | [ ] | I-155 | Calibração por confiança declarada (certeza/dúvida/chute) | MR | ausente | — | não feito (sem bloqueio): pede campo opcional no evento (W01) e a pergunta no card (W05) |
 | [x] | I-156 | Skills passivas com nível | MR | implementado | absorvido pelo bônus do equipamento | uma camada a menos de número |
+| [x] | I-157 | Mapa 2.5D andável com alas que abrem as páginas | MR | implementado | `views/CityMap.tsx`, `game/city.ts`: cidade do idioma, 6 prédios com pendências | sem dependência (canvas) |
+| [x] | I-158 | NPCs 2D com fala | MR | implementado | moradores cumprimentam no idioma-alvo e entregam desafios reais | rivais inventados continuam fora (I-152) |
+| [x] | I-159 | Stats 1–99 cumulativos com regra escrita | MR | implementado | `game/levels.ts` `stats`: MEM, OUV, LEI, VOZ, PEN, RET | |
+| [x] | I-160 | Árvore de skills com pré-requisitos e ultimate | MR | implementado | 15 skills (5 classes × 3 tiers); as da classe em foco somam dano na fera | |
+| [x] | I-161 | Base Lv e Job Lv | MR | implementado | D-84 | só XP de maestria; nada para distribuir |
+| [x] | I-162 | Equipamento visível no boneco | MR | implementado | fone, livro, pena e microfone no grau 2; aura por Base Lv 10/30/60 | |
+
+## 4c. Mundo 3D por idioma (W21, 2026-12-03)
+
+Pedido do Caio: Campanha em 3D com boneco de qualidade, cenário típico de cada idioma e moradores falando o idioma. Spec [W21](specs/W21-mundo-3d.md), decisão D-85.
+
+| ✓ | ID | Insight | Fonte | Situação | Onde foi útil | Bloqueio / motivo |
+|---|---|---|---|---|---|---|
+| [x] | I-163 | Campanha em 3D, cenário por idioma, NPCs no idioma | Caio | implementado (alemão) | `World3D.tsx`, `world3d/`, `lib/world/worlds.ts` | outros 24 com cidade genérica |
+| [x] | I-164 | Morador de missão abre o cenário dentro da cidade | Caio | implementado | Notaufnahme, Gründerzentrum, Wochenmarkt | |
+| [x] | I-165 | Humanos do Quaternius (médica, mulheres) | W21 | implementado | jogador (Ele/Ela) e moradores | veio do Hugging Face, sem o Mac |
+| [x] | I-172 | Céu HDRI, texturas PBR, AO e bloom | Caio | implementado | `world3d/engine.ts`, `public/world/tex`, `public/world/env` | pós só no modo alto de desktop |
+| [x] | I-173 | Casas e objetos fotográficos no site | Caio | implementado | `/world/hd`, `scripts/world/hd_buildings.mjs` | só no site; Artifact sem |
+| [x] | I-174 | Pessoas realistas escaneadas | Caio | implementado no HD | `scripts/world/hd_people.mjs`, `build.ts` | MakeHuman CC0 + UAL Quaternius; Artifact no kit |
+| [ ] | I-166 | Interior da Notaufnahme | W21 | aberto | | |
+| [ ] | I-167 | Cenário próprio do grupo A | W21 | aberto | | um PR por idioma |
+| [ ] | I-168 | Fala do morador em mp3 com a voz do idioma | W21 | aberto | | D-76/D-79 |
+| [ ] | I-169 | Rotina dos moradores pela hora do dia | W21 | aberto | | |
+| [ ] | I-170 | Placas e cartazes com lemas i+1 | W21 | aberto | | |
+| [ ] | I-171 | Desempenho num Android médio | W21 | aberto | | precisa do aparelho |
 
 ## 5. O que só você destrava
 
@@ -240,6 +265,7 @@ Elementos do RPG clínico do repo `mentor-residencia` do Caio (`src/lib/rpg.ts`)
 - **Cadastro:** Common Voice (baixar com a sua conta). Mesmo com a conta, os termos do Mozilla Data Collective não deixam servir o áudio pelo site (D-78).
 - **Corpus (W20):** manter o Mac ligado para a corrida no magalu (FLEURS e Lingua Libre) e para regerar ko, th e vi.
 - **Registro por lema (I-21):** rodar `python3 scripts/data/build_lex.py all` no Mac (precisa do kaikki.org) e publicar os `lang/<c>.lex.json`.
+- **Mundo 3D (W21):** andar na Altstadt no celular e dizer o que trava; publicar o Artifact com `world/kit/*` (thread publicadora).
 - **Uso real:** I-09, I-16, I-88, I-108 e tudo marcado "não testado ao vivo" só se provam com você usando o app (prompt P1).
 
 Nenhum item conhecido ficou de fora por paywall de artigo. O que não foi acessível: o código do add-on do Retention Royale (só o paper foi lido) e produtos fechados, estudados pelo site ou pela loja.

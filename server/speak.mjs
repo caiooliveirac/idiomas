@@ -3,8 +3,8 @@
 // Forvo: o link vale cerca de 2 h e a chave fica só no .env (FORVO_KEY). Cache do mp3 é proibido pelo termo deles.
 // Wikimedia: arquivo do Commons (nome convencional, os que o Wiktionary lista para a mesma palavra, e Lingua Libre).
 // Tatoeba (D-82): frase curta com gravação. Licença vazia fica de fora. O mp3 continua no Tatoeba.
-// Shtooka (D-84): russo, pelo OpenRussian. A licença é a que está no arquivo. O mp3 continua no S3 deles.
-// Inglês UK/US (D-84): o dictionaryapi.dev aponta a gravação do Wiktionary, com a licença de cada arquivo.
+// Shtooka (D-87): russo, pelo OpenRussian. A licença é a que está no arquivo. O mp3 continua no S3 deles.
+// Inglês UK/US (D-87): o dictionaryapi.dev aponta a gravação do Wiktionary, com a licença de cada arquivo.
 import { LANGS, PREFIX, ISO3 } from './speakLang.mjs'
 
 const WORD = /^[\p{L}\p{M}][\p{L}\p{M}\p{N}'’ .-]{0,39}$/u

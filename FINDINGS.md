@@ -594,3 +594,27 @@ Fonte: o repo `caiooliveirac/mentor-residencia` do próprio Caio (`src/lib/rpg.t
 | I-155 | Calibração por confiança declarada (certeza/dúvida/chute) e "acerto firme" | W05/W08 | ausente: o app não pergunta confiança; seria campo novo opcional no evento |
 | I-156 | Skills passivas com nível derivado dos atributos | W08 fatia 5 | absorvido pelo bônus do equipamento (uma camada a menos de número) |
 
+## W08 fatia 6 · Cidade 2.5D e níveis do mentor-residencia (MR, 2026-12-03)
+
+Fonte: `caiooliveirac/mentor-residencia` em fb5c43e (`src/components/HospitalHub.tsx`, `src/components/SkillTree.tsx`, `src/lib/rpg.ts`). Decisão D-84.
+
+| ID | Ideia | Destino | O que a checagem achou |
+|---|---|---|---|
+| I-157 | Mapa isométrico 2.5D andável com alas que abrem as páginas | W08 fatia 6 | implementado: cidade do idioma em canvas, 6 prédios com pendências |
+| I-158 | NPCs 2D com balão de fala | W08 fatia 6 | implementado como moradores que entregam desafios reais (missão, combo, sanguessuga, fera) |
+| I-159 | Stats cumulativos 1–99 com regra de subida escrita | W08 fatia 6 | implementado: 6 stats por XP de maestria da trilha e por retenção |
+| I-160 | Árvore de skills por classe com pré-requisitos e ultimate | W08 fatia 6 | implementado: 5 classes × 3 tiers, pré-requisitos de evidência |
+| I-161 | Base Lv e Job Lv | W08 fatia 6 | implementado sobre XP de maestria (D-84 revê a rejeição I-153) |
+| I-162 | Equipamento visível no boneco | W08 fatia 6 | implementado: fone, livro, pena e microfone aparecem com o grau 2 da trilha; aura pela Base Lv |
+| I-163 | Campanha em 3D com boneco animado, cenário por idioma e moradores no idioma-alvo | W21 | implementado: fatia do alemão (D-85) |
+| I-164 | Morador de missão abre o cenário do W06 dentro da cidade | W21 | implementado: Notaufnahme (consulta), Gründerzentrum (pitch), Wochenmarkt (mercado) |
+| I-165 | Humanos do Quaternius com médica e mulheres em roupa civil | W21 | implementado: 6 humanos CC0 via Hugging Face (D-85, adendo 2); médica = terno recolorido como jaleco |
+| I-172 | Render de qualidade: céu HDRI, texturas PBR, AO e bloom | W21 | implementado: Poly Haven CC0; pós-processamento só no modo alto de desktop |
+| I-173 | Casas e objetos fotográficos no site (Objaverse CC-BY + Poly Haven CC0) | W21 | implementado: pacote HD em /world/hd (D-85, adendo 3) |
+| I-174 | Pessoas realistas (escaneadas) no lugar dos humanos Quaternius | W21 | implementado no pacote HD: corpos MakeHuman CC0 e animações Quaternius CC0 (o Objaverse CC0/CC-BY não tinha rig com parado/andar/correr/aceno); Artifact fica no kit |
+| I-166 | Interior da Notaufnahme para a missão consulta | W21 | aberto |
+| I-167 | Cenário próprio para os idiomas do grupo A | W21 | aberto: um PR por idioma |
+| I-168 | Fala do morador com a voz fixa do idioma em mp3 | W21 | aberto: depende de D-76/D-79 |
+| I-169 | Moradores com rotina pela hora do dia | W21 | aberto |
+| I-170 | Placas e cartazes com lemas i+1 do aluno | W21 | aberto |
+| I-171 | Teste de desempenho num Android médio | W21 | aberto: meta 30 fps no modo leve |

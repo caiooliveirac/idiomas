@@ -48,6 +48,6 @@
       "terms": "Pronúncia do Wiktionary e da Lingua Libre, tocada no endereço do Commons. A página do Wiktionary lista as outras gravações da mesma palavra (D-83). A licença é a do arquivo. O mp3 não é copiado para o servidor." },
     { "id": "shtooka", "name": "Shtooka", "url": "https://en.openrussian.org/", "item": "https://en.openrussian.org/ru/{item}",
       "license": "por arquivo", "redistribute": false, "role": "study", "status": "ativo", "priority": "P1",
-      "terms": "Palavra russa. O OpenRussian redireciona para o mp3 do Shtooka em s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/. A licença sai do ID3 do arquivo. D-84 toca esse link e não copia o mp3. Outro caminho nesse host fica de fora. A coleção inteira não é baixada." }
+      "terms": "Palavra russa. O OpenRussian redireciona para o mp3 do Shtooka em s3.eu-central-1.amazonaws.com/openrussian/audio/shtooka/. A licença sai do ID3 do arquivo. D-87 toca esse link e não copia o mp3. Outro caminho nesse host fica de fora. A coleção inteira não é baixada." }
   ]
 }

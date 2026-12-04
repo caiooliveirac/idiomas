@@ -6,5 +6,10 @@ const head = html.match(/<head>([\s\S]*?)<\/head>/i)[1]
   .replace(/<meta charset[^>]*>/i, '')
   .replace(/<meta name="viewport"[^>]*>/i, '')
 const body = html.match(/<body>([\s\S]*?)<\/body>/i)[1]
-writeFileSync('dist/artifact.html', head.trim() + '\n' + body.trim() + '\n')
-console.log('dist/artifact.html', (Buffer.byteLength(head + body) / 1024).toFixed(0) + ' KB')
+// W21 (D-85): o Artifact recusa .glb como arquivo extra; o kit 3D vai embutido em base64 só nesta página.
+// O site (dist/index.html) continua buscando /world/kit/*.glb.
+const kit = JSON.parse(readFileSync('src/lib/world/kit.json', 'utf8'))
+const emb = Object.fromEntries(kit.map(k => [k.id, readFileSync('public/' + k.file).toString('base64')]))
+const kitTag = `<script>window.__IDIOMAS_KIT=${JSON.stringify(emb)}</script>`
+writeFileSync('dist/artifact.html', head.trim() + '\n' + kitTag + '\n' + body.trim() + '\n')
+console.log('dist/artifact.html', (Buffer.byteLength(head + kitTag + body) / 1024).toFixed(0) + ' KB')
