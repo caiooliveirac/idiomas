@@ -611,7 +611,7 @@ Fonte: `caiooliveirac/mentor-residencia` em fb5c43e (`src/components/HospitalHub
 | I-165 | Humanos do Quaternius com médica e mulheres em roupa civil | W21 | implementado: 6 humanos CC0 via Hugging Face (D-85, adendo 2); médica = terno recolorido como jaleco |
 | I-172 | Render de qualidade: céu HDRI, texturas PBR, AO e bloom | W21 | implementado: Poly Haven CC0; pós-processamento só no modo alto de desktop |
 | I-173 | Casas e objetos fotográficos no site (Objaverse CC-BY + Poly Haven CC0) | W21 | implementado: pacote HD em /world/hd (D-85, adendo 3) |
-| I-174 | Pessoas realistas (escaneadas) no lugar dos humanos Quaternius | W21 | aberto: o Objaverse tem poucas com rig e animação; avaliar geração por IA ou pacote pago com licença web |
+| I-174 | Pessoas realistas (escaneadas) no lugar dos humanos Quaternius | W21 | implementado no pacote HD: corpos MakeHuman CC0 e animações Quaternius CC0 (o Objaverse CC0/CC-BY não tinha rig com parado/andar/correr/aceno); Artifact fica no kit |
 | I-166 | Interior da Notaufnahme para a missão consulta | W21 | aberto |
 | I-167 | Cenário próprio para os idiomas do grupo A | W21 | aberto: um PR por idioma |
 | I-168 | Fala do morador com a voz fixa do idioma em mp3 | W21 | aberto: depende de D-76/D-79 |

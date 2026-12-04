@@ -101,6 +101,8 @@ function cropMusicSchool(model, bin) {
 
 const items = []
 for (const b of HD_BUILDINGS) {
+  // Pessoas realistas saem de scripts/world/hd_people.mjs (MakeHuman), não do Objaverse.
+  if (b.kind === 'person') continue
   const license = { by: 'CC-BY-4.0', cc0: 'CC0-1.0' }[b.license ?? 'by']
   if (!license) throw new Error(`Licença inválida: ${b.id} (${b.license})`)
   const dst = join(out, `${b.id}.glb`)

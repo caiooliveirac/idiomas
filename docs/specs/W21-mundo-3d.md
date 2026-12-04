@@ -99,7 +99,7 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Postes, árvores e chafariz HD; café, barris, caixotes, vasos, lixeiras, hidrante e bueiros espalhados
 - [x] Artifact sem o pacote: cena igual à do ciclo 3
 - [ ] Ligar `IDIOMAS_WORLD_DIR=/dados/world` no site (espera o OK do Caio no servidor)
-- [ ] I-174 Pessoas realistas
+- [x] I-174 Pessoas realistas (MakeHuman CC0 + animações Quaternius CC0 no pacote HD; o kit estilizado continua no Artifact)
 
 ### Stadtarchiv estilizado (issue #105)
 

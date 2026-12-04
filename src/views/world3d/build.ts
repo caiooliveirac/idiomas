@@ -417,10 +417,28 @@ const CLIP: Record<string, string[]> = {
 
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
 
-/** Boneco do kit com cores por material; se o arquivo faltar, um boneco simples (cápsula + cabeça). */
+/** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
+const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt'])
+
+/**
+ * GLB do pacote HD, se o manifest citar o id. A frente medida no export é +Z (dedo à frente do pé;
+ * Blender −Y vira +Z no glTF). O motor já usa +Z como frente, então o modelo entra sem giro.
+ */
+async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
+  if (!HD_PEOPLE.has(id as Look['model'])) return null
+  const have = await hdManifest(base)
+  if (!have?.has(id)) return null
+  const url = `${base}world/hd/people/${id}.glb`
+  if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
+  const g = await hdCache.get(url)
+  return g?.scene ? g : null
+}
+
+/** Boneco do kit com cores por material; no site, a versão realista quando o pacote HD existe. Se o arquivo faltar, um boneco simples. */
 export async function person(look: Look, base: string): Promise<Rig> {
   const m = MODEL[look.model]
-  const g = await loadKit(m.id, base)
+  const hd = await loadHdPerson(m.id, base)
+  const g = hd || await loadKit(m.id, base)
   if (!g) {
     const root = new THREE.Group()
     const col = look.colors?.Shirt || look.colors?.Metal || '#64748b'
@@ -428,6 +446,7 @@ export async function person(look: Look, base: string): Promise<Rig> {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), std(look.colors?.Skin || '#e0b48a')); head.position.y = 1.55; root.add(head)
     const nose = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.1), std(look.colors?.Skin || '#e0b48a')); nose.position.set(0, 1.55, 0.22); root.add(nose)
     shadowAll(root, true, false)
+    root.userData.model = look.model
     return { root, mixer: null, actions: {}, cur: 'idle', fake: true }
   }
   const root = cloneSkinned(g.scene)
@@ -436,15 +455,23 @@ export async function person(look: Look, base: string): Promise<Rig> {
     if (!mesh.isMesh) return
     mesh.castShadow = true; mesh.receiveShadow = false
     mesh.frustumCulled = false
+    // textura assada: não repinta pelo nome do material do kit (Shirt, Skin, …)
     const recolor = (mt: THREE.Material) => {
+      if (hd) return mt
       const c = look.colors?.[mt.name]
       if (!c) return mt
       const n = (mt as THREE.MeshStandardMaterial).clone(); n.color = new THREE.Color(c); return n
     }
-    const fixMetal = (mt: THREE.Material) => { const sm = mt as THREE.MeshStandardMaterial; if (sm.isMeshStandardMaterial) { sm.metalness = 0; sm.roughness = Math.max(0.55, sm.roughness) } return mt }
+    const fixMetal = (mt: THREE.Material) => {
+      const sm = mt as THREE.MeshStandardMaterial
+      if (!sm.isMeshStandardMaterial) return mt
+      if (hd) { if (sm.metalness >= 1 && !sm.metalnessMap) sm.metalness = 0; return mt }
+      sm.metalness = 0; sm.roughness = Math.max(0.55, sm.roughness); return mt
+    }
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(x => fixMetal(recolor(x))) : fixMetal(recolor(mesh.material))
   })
   const wrap = fit(root, m.h * (look.scale || 1))
+  wrap.userData.model = look.model
   const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}
   const byName = new Map(g.animations.map(a => [a.name.split('|').pop()!, a]))
   for (const [k, names] of Object.entries(CLIP)) {

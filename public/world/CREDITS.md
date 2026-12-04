@@ -40,3 +40,12 @@ Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licen
 - "Victorian Factory" por paolo.mercoglia, https://sketchfab.com/3d-models/961eb80bb017465a8a900fb0bd0e8404 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, sem a chaminé, processado com o pipeline metal-rough e gltfpack, redimensionado e sinalizado como Turnhalle na Altstadt.
 - "Music School" por vladikzhel, https://sketchfab.com/3d-models/b9cabda9166f40f0820667126b9d55a7 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, processado com metal-rough, compactado com gltfpack, sem os planos de referência e o anexo baixo e adaptado ao lote e à sinalização do Funkhaus.
 - "Low rise wall to wall office building" por aitortilla01, https://sketchfab.com/3d-models/38dbab09788c4121bee3837e442d7d0f ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Obtido pelo Objaverse, processado com metal-rough, compactado com gltfpack e adaptado ao lote e à sinalização do Gründerzentrum.
+
+Pessoas realistas (I-174), só no pacote HD. A malha, a pele e a roupa vêm do pacote *makehuman system assets* (CC0 1.0), copyright Data Collection AB, Joel Palmius e Jonas Hauquier (https://www.makehumancommunity.org). As animações (parado, andar, correr, rolar, interagir) são a Universal Animation Library do Quaternius, CC0 1.0 (https://quaternius.com), espelho com o glTF em https://github.com/J-Ponzo/gltf-universal-animation-library, retargetadas para o esqueleto `game_engine` do MakeHuman. O aceno é um gesto curto composto em cima do parado. A ferramenta MPFB2 (GPL-3.0) só entra na geração e não é distribuída. Sem o pacote, o motor volta aos humanos estilizados do Quaternius.
+
+- "Homem jovem, pele escura (MakeHuman)" — MakeHuman Community, mh-young-african-male, CC0 1.0
+- "Homem jovem, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-young-asian-male, CC0 1.0
+- "Homem mais velho, pele clara (MakeHuman)" — MakeHuman Community, mh-older-caucasian-male, CC0 1.0
+- "Mulher jovem, pele escura (MakeHuman)" — MakeHuman Community, mh-young-african-female, CC0 1.0
+- "Mulher jovem, pele clara (MakeHuman)" — MakeHuman Community, mh-young-caucasian-female, CC0 1.0
+- "Mulher mais velha, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-older-asian-female, CC0 1.0

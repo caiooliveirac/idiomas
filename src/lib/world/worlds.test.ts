@@ -200,21 +200,52 @@ describe('mundo espanhol', () => {
 })
 
 describe('pacote HD (site)', () => {
+  const people = hdList.filter(h => 'kind' in h && h.kind === 'person')
+  const houses = hdList.filter(h => !('kind' in h) || h.kind !== 'person')
+
   it('cada casa citada na planta existe na lista do Objaverse, com autor para o crédito CC-BY', () => {
-    const ids = new Set(hdList.map(h => h.id))
+    const ids = new Set(houses.map(h => h.id))
     for (const b of DE_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
     for (const d of DE_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
     for (const b of ES_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
     for (const d of ES_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
-    for (const h of hdList) { expect(h.author).toBeTruthy(); expect(h.uid).toMatch(/^[0-9a-f]{32}$/) }
+    for (const h of houses) { expect(h.author).toBeTruthy(); expect(h.uid).toMatch(/^[0-9a-f]{32}$/) }
     const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
-    for (const h of hdList) {
+    for (const h of houses) {
       const credit = cr.split('\n').find(line => line.includes(h.uid))
       expect(credit, h.id).toContain(h.title)
       expect(credit, h.id).toContain(h.author)
-      const license = h.license ?? 'by'
+      const license = ('license' in h ? h.license : undefined) ?? 'by'
       expect(['by', 'cc0'], h.id).toContain(license)
       expect(credit, h.id).toContain(license === 'by' ? 'CC BY 4.0' : 'CC0 1.0')
+    }
+  })
+
+  it('as pessoas realistas são CC0, com quatro aparências ou mais, e não usam o uid de uma casa', () => {
+    expect(people.map(p => p.id).sort()).toEqual(['alt', 'dress', 'man', 'shirt', 'suit', 'woman'])
+    const ids = new Set(houses.map(h => h.id))
+    const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
+    for (const p of people) {
+      expect(ids.has(p.id), p.id).toBe(false)
+      expect(p.author).toBeTruthy()
+      expect(p.uid).toMatch(/^mh-[a-z0-9-]+$/)
+      expect(p.license).toBe('CC0-1.0')
+      expect(cr, p.id).toContain(p.title)
+      expect(cr, p.id).toContain(p.uid)
+    }
+  })
+
+  it('o gender do MakeHuman é 0 para mulher e 1 para homem, igual à pele e à roupa', () => {
+    for (const p of people) {
+      const skin = String(p.skin)
+      const male = skin.includes('_male.')
+      const female = skin.includes('_female.')
+      expect(male !== female, p.id).toBe(true)
+      expect(p.gender, p.id).toBe(male ? 1 : 0)
+      for (const c of p.clothes) {
+        if (c.startsWith('male_')) expect(male, `${p.id} ${c}`).toBe(true)
+        if (c.startsWith('female_')) expect(female, `${p.id} ${c}`).toBe(true)
+      }
     }
   })
 })
