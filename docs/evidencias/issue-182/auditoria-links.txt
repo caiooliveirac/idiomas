@@ -1,0 +1,13 @@
+links locais/âncoras quebrados: []
+76 URLs; 65 com 200
+202 https://doi.org/10.1109/TCIAIG.2014.2304692
+403 https://doi.org/10.1093/applin/5.3.196
+403 https://doi.org/10.1093/jcr/ucac029
+403 https://doi.org/10.1145/2628363.2628364
+403 https://doi.org/10.1145/2858036.2858566
+403 https://doi.org/10.1145/3173574.3174108
+403 https://doi.org/10.1145/3359183
+403 https://doi.org/10.1177/1046878110390784
+403 https://doi.org/10.1609/aimag.v34i1.2449
+403 https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors
+404 https://www.ftc.gov/news-events/news/press-releases/2022/09/ftc-report-shows-rise-sophisticated-dark-patterns-designed-trick-trap-consumers
