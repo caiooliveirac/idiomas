@@ -41,8 +41,8 @@ export interface Prop { kind: PropKind; x: number; z: number; rot?: number; scal
 export interface MissionNpc { mission: string; name: string; x: number; z: number; look: Look; line: string }
 
 /** Aparência: modelo do kit + cores por nome de material. */
-/** `baker` é o teste do Meshy (só no pacote HD do site; sem ele cai no vestido do kit). */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker'; colors?: Record<string, string>; scale?: number }
+/** `baker` e as `base_*` são do Meshy (só no pacote HD do site; sem ele caem num modelo do kit). */
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young'; colors?: Record<string, string>; scale?: number }
 
 export interface World {
   code: string

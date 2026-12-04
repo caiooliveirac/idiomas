@@ -1,14 +1,25 @@
-# W21 (I-174): quantos NPCs dá para tirar de UM personagem do Meshy só com variações grátis.
-# Máscara de regiões no espaço UV (cor + altura do corpo), recolorização que preserva o sombreado,
-# proporções pelo esqueleto e uma grade 3x3 renderizada (Cycles CPU). Não toca no pacote do site.
-# Uso: blender -b --python scripts/world/npc_variants.py -- <merged.glb> <pasta de saída>
+# W21 (I-174, issue #156): variantes grátis de UM personagem do Meshy.
+# Máscara de regiões no espaço UV (cor + altura + parte do corpo + ilha UV), recolorização que preserva o sombreado,
+# proporções pelo esqueleto e uma grade renderizada (Cycles CPU). Não toca no pacote do site.
+# Uso: blender -b --python scripts/world/npc_variants.py -- <merged.glb> <pasta de saída> [perfil] [0,1,2,3]
+#      blender -b --python scripts/world/npc_variants.py -- <merged.glb> <pasta> <perfil> --mask-only [--check <pasta>]
 #   (o GLB de entrada é o merged.glb do meshy_npc.mjs, ANTES do gltfpack: o importador do Blender não lê meshopt)
-import bpy, sys, os, time, math
+# --mask-only grava só o que o motor usa (src/views/world3d): <perfil>.regions.png, 512², 8 bits em cinza, valor cru do
+# pixel = região (0 outro, 1 pele, 2 cabelo, 3 camisa, 4 camada de cima, 5 calça, 6 sapatos), na mesma orientação da
+# textura de cor do GLB, e <perfil>.regions.json com a mediana (sRGB linear) da textura em cada região. Não renderiza.
+import bpy, sys, os, time, math, json, zlib, struct, site
+# Blender de distribuição (apt) usa o Python do sistema e pode não ter numpy: aceita o do usuário (pip install --user numpy)
+for _p in [os.environ.get('NPC_PYDEPS'), site.getusersitepackages()]:
+    if _p and os.path.isdir(_p) and _p not in sys.path: sys.path.append(_p)
 import numpy as np
 from mathutils import Vector
 
 T0 = time.time()
 a = sys.argv[sys.argv.index('--') + 1:]
+MASK_ONLY = '--mask-only' in a
+CHECK = a[a.index('--check') + 1] if '--check' in a else None
+if CHECK: del a[a.index('--check'):a.index('--check') + 2]
+a = [x for x in a if x != '--mask-only']
 SRC, OUT = a[0], a[1]
 PERFIL = a[2] if len(a) > 2 else 'baker'
 QUAIS = [int(x) for x in a[3].split(',')] if len(a) > 3 else None   # índices das variantes a renderizar
@@ -30,7 +41,8 @@ src = np.empty(W * H * 4, np.float32); IMG.pixels.foreach_get(src)
 src = src.reshape(H, W, 4)          # sRGB, linha 0 = v=0 (de baixo para cima)
 mark('importou')
 
-# ---------------------------------------------------------------- altura do corpo em cada texel (pose de repouso)
+# ---------------------------------------------------------------- mapas por texel tirados da malha (pose de repouso):
+# altura do corpo, parte do corpo (osso dominante), frente/costas (normal) e ilha UV
 arm.data.pose_position = 'REST'; bpy.context.view_layer.update()
 dg = bpy.context.evaluated_depsgraph_get()
 me = body.evaluated_get(dg).to_mesh()
@@ -38,24 +50,63 @@ me.calc_loop_triangles()
 uvl = me.uv_layers.active.data
 R = 512
 hmap = np.full((R, R), np.nan, np.float32)
+partmap = np.full((R, R), -1, np.int8)      # índice em PARTES
+nymap = np.zeros((R, R), np.float32)        # normal em Y do mundo: < 0 olha para a frente (o personagem olha para −Y)
+islmap = np.full((R, R), -1, np.int32)
 mw = body.matrix_world
 zs = np.array([(mw @ v.co).z for v in me.vertices], np.float32)
 zmin, zmax = float(zs.min()), float(zs.max())
-for t in me.loop_triangles:
+PARTES = ['cabeca', 'tronco', 'bracos', 'maos', 'pernas', 'pes']
+def parte(nome):
+    n = nome.split(':')[-1]
+    if 'Hand' in n: return 3
+    if 'Shoulder' in n or 'Arm' in n: return 2
+    if 'Foot' in n or 'Toe' in n: return 5
+    if 'Leg' in n: return 4
+    if 'Head' in n or 'Neck' in n or 'Eye' in n or 'Jaw' in n: return 0
+    return 1
+gpart = [parte(g.name) for g in body.vertex_groups]
+vpart = np.array([gpart[max(v.groups, key=lambda g: g.weight).group] if len(v.groups) else 1 for v in me.vertices], np.int8)
+# ilhas UV pela malha: triângulos que dividem um canto (mesmo vértice, mesmo UV) são da mesma ilha
+par = list(range(len(me.loop_triangles)))
+def find(i):
+    while par[i] != i: par[i] = par[par[i]]; i = par[i]
+    return i
+seen = {}
+for ti, t in enumerate(me.loop_triangles):
+    for vi, li in zip(t.vertices, t.loops):
+        u = uvl[li].uv; k = (vi, round(u[0] * 8192), round(u[1] * 8192))
+        if k in seen: par[find(ti)] = find(seen[k])
+        else: seen[k] = ti
+rot = mw.to_3x3()
+for ti, t in enumerate(me.loop_triangles):
     uv = np.array([uvl[l].uv[:] for l in t.loops], np.float32) * R
-    z = zs[list(t.vertices)].mean()
+    zt = zs[list(t.vertices)]; z = zt.mean()
     x0, y0 = np.floor(uv.min(0)).astype(int); x1, y1 = np.ceil(uv.max(0)).astype(int)
     x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, R - 1), min(y1, R - 1)
     if x1 < x0 or y1 < y0: continue
+    pv = [int(vpart[v]) for v in t.vertices]; pt = max(set(pv), key=pv.count); ny = (rot @ t.normal).y; isl = find(ti)
     gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
     (ax, ay), (bx, by), (cx, cy) = uv
     d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
-    if abs(d) < 1e-9: hmap[int(uv[:, 1].mean()) % R, int(uv[:, 0].mean()) % R] = z; continue
+    if abs(d) < 1e-9:
+        py, px = int(uv[:, 1].mean()) % R, int(uv[:, 0].mean()) % R
+        hmap[py, px] = z; partmap[py, px] = pt; nymap[py, px] = ny; islmap[py, px] = isl; continue
     l1 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / d
     l2 = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / d
     ins = (l1 >= -0.02) & (l2 >= -0.02) & (1 - l1 - l2 >= -0.02)
-    sub = hmap[y0:y1 + 1, x0:x1 + 1]; sub[ins] = z
+    sl = (slice(y0, y1 + 1), slice(x0, x1 + 1))
+    hmap[sl][ins] = (l1 * zt[0] + l2 * zt[1] + (1 - l1 - l2) * zt[2])[ins]; partmap[sl][ins] = pt; nymap[sl][ins] = ny; islmap[sl][ins] = isl
 body.evaluated_get(dg).to_mesh_clear()
+cover = ~np.isnan(hmap)                     # texel coberto por algum triângulo
+# altura dos olhos (0 = pé, 1 = topo): osso do olho se houver; senão o meio entre a base do crânio e o topo da cabeça
+def bone_z(*names):
+    for b in arm.data.bones:
+        if b.name.split(':')[-1] in names: return (arm.matrix_world @ b.head_local).z
+    return None
+ez, hz, tz = bone_z('LeftEye', 'RightEye'), bone_z('Head'), bone_z('HeadTop_End')
+EYE = (ez - zmin) / (zmax - zmin) if ez is not None else ((hz + tz) / 2 - zmin) / (zmax - zmin) if hz is not None and tz is not None else 0.935
+if not 0.90 < EYE < 0.96: EYE = 0.935
 # preenche as calhas (sangria entre ilhas) com a média dos vizinhos conhecidos
 for _ in range(40):
     m = np.isnan(hmap)
@@ -65,9 +116,10 @@ for _ in range(40):
     n = sum(np.roll(np.roll(c, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
     hmap = np.where(m & (n > 0), s / np.maximum(n, 1), hmap)
 hmap = np.nan_to_num(hmap, nan=(zmin + zmax) / 2)
-hrel = (np.repeat(np.repeat(hmap, H // R, 0), W // R, 1) - zmin) / (zmax - zmin)   # 0 = pé, 1 = topo da cabeça
+hrel512 = (hmap - zmin) / (zmax - zmin)
+hrel = np.repeat(np.repeat(hrel512, H // R, 0), W // R, 1)   # 0 = pé, 1 = topo da cabeça
 arm.data.pose_position = 'POSE'
-mark('mapa de altura')
+mark(f'mapas da malha (olhos em {EYE:.3f})')
 
 # ---------------------------------------------------------------- regiões por cor (k-means) + altura
 NAMES = ['outro', 'pele', 'cabelo', 'camisa', 'avental', 'calca', 'sapatos']
@@ -94,23 +146,6 @@ PERFIS = {
                  ((0.36, 0.25, 0.16), [(0.06, 0.60, 'calca')]),
                  ((0.62, 0.62, 0.62), [(0.85, 1, 'cabelo')]),
                  ((0.10, 0.09, 0.09), [(0, 0.08, 'sapatos'), (0.08, 0.60, 'calca')])],
-    'kid_girl': [((0.90, 0.68, 0.58), [(0, 1, 'pele')]),
-                 ((0.45, 0.32, 0.20), [(0.62, 1, 'cabelo')]),
-                 ((0.22, 0.35, 0.55), [(0.06, 0.78, 'calca')]),        # jardineira jeans
-                 ((0.95, 0.95, 0.95), [(0, 0.08, 'sapatos'), (0.45, 0.78, 'camisa')]),
-                 ((0.80, 0.25, 0.40), [(0.45, 0.78, 'camisa')]),       # listras da camiseta (até o ombro: acima é boca)
-                 ((0.95, 0.85, 0.40), [(0.45, 0.78, 'camisa')]),
-                 ((0.50, 0.72, 0.85), [(0.45, 0.78, 'camisa')])],
-    'kid_boy': [((0.90, 0.66, 0.56), [(0, 1, 'pele')]),
-                ((0.40, 0.27, 0.17), [(0.80, 1, 'cabelo')]),
-                ((0.42, 0.42, 0.45), [(0, 0.08, 'sapatos'), (0.42, 0.90, 'camisa')]),   # moletom (e a parte cinza do tênis)
-                ((0.20, 0.32, 0.50), [(0.05, 0.60, 'calca')]),
-                ((0.92, 0.92, 0.93), [(0, 0.08, 'sapatos'), (0.42, 0.90, 'camisa')]),
-                ((0.14, 0.14, 0.15), [(0, 0.06, 'sapatos')])],
-    'dog': [((0.80, 0.55, 0.33), [(0, 1, 'camisa')]),      # pelo caramelo
-            ((0.90, 0.84, 0.76), [(0, 1, 'avental')]),     # pelo claro (peito, patas, focinho)
-            ((0.15, 0.13, 0.13), [(0, 1, 'outro')]),       # nariz, olho, almofadas
-            ((0.80, 0.50, 0.52), [(0, 1, 'outro')])],      # língua e boca
     'base_young': [((0.93, 0.93, 0.92), [(0, 0.08, 'sapatos'), (0.08, 0.85, 'camisa')]),
                    ((0.36, 0.46, 0.62), [(0.30, 0.86, 'avental')]),
                    ((0.08, 0.08, 0.09), [(0.06, 0.60, 'calca'), (0, 0.06, 'sapatos')]),
@@ -140,41 +175,120 @@ def boxsum(x, r):
 votes = np.stack([boxsum((lab == i).astype(np.float32), 3) for i in range(len(NAMES))])
 lab = np.argmax(votes, 0).astype(np.uint8)
 del votes
-skinfrac = boxsum((lab == 1).astype(np.float32), 15) / 961.0
-lab[(lab == 2) & (skinfrac > {'kid_girl': 0.30, 'kid_boy': 0.30}.get(PERFIL, 0.45))] = 0   # criança: olho maior no rosto
-soft = np.stack([boxsum((lab == i).astype(np.float32), 2) / 25.0 for i in range(len(NAMES))])  # bordas suaves para o tint
-if PERFIL == 'dog':
-    # pelagem não tem borda nítida entre caramelo e creme: peso contínuo em vez de classe dura
-    mx, mn = rgb.max(-1), rgb.min(-1); sat = (mx - mn) / np.maximum(mx, 1e-4); Lr = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
-    # nariz, olho e almofada (escuros, sem cor) e língua/boca (rosado: azul >= verde); o resto é pelo
-    other = ((Lr < 0.30) & (sat < 0.45)) | ((rgb[..., 2] >= rgb[..., 1] * 0.98) & (rgb[..., 0] > rgb[..., 1] * 1.15))
-    soft[0] = boxsum(other.astype(np.float32), 2) / 25.0
-    soft[1:] = 0
-    fur = 1 - soft[0]
-    cream = np.clip((Lr - 0.66) / 0.14, 0, 1) * np.clip((0.40 - sat) / 0.18, 0, 1)
-    cream = boxsum(cream.astype(np.float32), 2) / 25.0
-    soft[3] = fur * (1 - cream); soft[4] = fur * cream
-    lab = np.where(soft[0] > 0.5, 0, np.where(cream > 0.5, 4, 3)).astype(np.uint8)
-mark('limpeza')
 
-def save_png(arr, name, jpg=False, size=None):
+# ---------------------------------------------------------------- correções a 512² com os mapas da malha (issue #156)
+S = W // R
+def moda(x):       # reduz por moda (média de índice inventaria região)
+    v = np.stack([(x == i).reshape(R, S, R, S).sum((1, 3)) for i in range(len(NAMES))])
+    return np.argmax(v, 0).astype(np.uint8)
+L = moda(lab)
+rgb512 = rgb.reshape(R, S, R, S, 3).mean((1, 3))
+lum512 = rgb512 @ np.array([0.299, 0.587, 0.114], np.float32)
+head, front = partmap == 0, nymap < -0.3
+OPC = {   # por perfil: o que a cor sozinha não resolve
+    'baker': {},
+    # barba por fazer e sobrancelha entravam no cabelo: na frente do rosto, abaixo dos olhos, é pele
+    'base_m': {'barba_pele': True},
+    # cardigã de tricô no tom da pele: tronco (acima da cintura) e braços que não são camisa viram camada de cima
+    'base_old': {'barba_pele': True, 'camada_corpo': {'cintura': 0.56, 'decote': 0.81}},
+    'base_young': {},
+}.get(PERFIL, {})
+
+# (d) camada de cima pela posição no corpo
+cc = OPC.get('camada_corpo')
+if cc:
+    braco = partmap == 2
+    tronco = (partmap == 1) & (hrel512 >= cc['cintura'])
+    L[braco & (L != NI['camisa'])] = NI['avental']
+    L[tronco & (L != NI['camisa']) & ~((L == NI['pele']) & (hrel512 >= cc['decote']))] = NI['avental']
+    L[(partmap == 1) & (L == NI['pele']) & (hrel512 < cc['cintura']) & (hrel512 > cc['cintura'] - 0.05)] = NI['avental']   # barra do cardigã
+
+# rosto: roupa não existe na cabeça (esclera e dente caíam em 'camisa'/'avental' pela cor)
+face_h = hrel512 > EYE - 0.07
+L[head & face_h & (L >= 3)] = 0
+# (b) mechas soltas: ilha UV que é quase só cabelo vira cabelo inteira (sem resto de 'outro' na borda da mecha)
+ids, inv = np.unique(islmap[cover], return_inverse=True)
+tot = np.bincount(inv, minlength=len(ids)).astype(np.float32)
+hair = np.bincount(inv, weights=(L[cover] == 2), minlength=len(ids)) / tot
+skinf = np.bincount(inv, weights=(L[cover] == 1), minlength=len(ids)) / tot
+hair_isl = ids[(hair > 0.5) & (skinf < 0.10)]
+ilha_cabelo = np.isin(islmap, hair_isl) & cover
+L[ilha_cabelo] = NI['cabelo']
+print(f'ilhas UV: {len(ids)}, de cabelo: {len(hair_isl)}')
+skin_l = float(np.median(lum512[head & (L == 1)])) if (head & (L == 1)).any() else 0.6
+# (c) barba: cabelo na frente do rosto e abaixo dos olhos vira pele (a nuca e a lateral de trás não entram)
+if OPC.get('barba_pele'):
+    L[head & ~ilha_cabelo & (nymap < 0.15) & (hrel512 < EYE - 0.008) & (hrel512 > EYE - 0.09) & (L == 2)] = 1
+# cabelo solto dentro da pele (pinta, sombra) não é cabelo; a sobrancelha volta logo abaixo
+sf = boxsum((L == 1).astype(np.float32), 4) / 81.0
+L[(L == 2) & head & front & (sf > 0.55)] = 0
+# (e) pele do rosto contígua: buraco 'outro' cercado de pele, fora da faixa dos olhos, é pele
+olho = head & front & (hrel512 > EYE - 0.012) & (hrel512 < EYE + 0.009)
+for _ in range(2):
+    sf = boxsum((L == 1).astype(np.float32), 3) / 49.0
+    L[head & (L == 0) & ~olho & (sf > 0.5)] = 1
+# (a) olhos fora (esclera clara e sem croma, íris e cílios escuros) e sobrancelhas no cabelo
+croma = rgb512[..., 0] - rgb512[..., 2]
+L[olho & ((L != 1) | (lum512 < skin_l * 0.55) | ((lum512 > skin_l * 1.08) & (croma < 0.12)))] = 0
+sobr = head & front & (hrel512 >= EYE + 0.007) & (hrel512 < EYE + 0.034) & ((lum512 < skin_l * 0.74) | ((croma < 0.12) & (lum512 < skin_l * 0.95)))   # escura, ou grisalha (sem croma)
+sobr &= boxsum(sobr.astype(np.float32), 1) >= 3          # ponto solto não é sobrancelha
+L[sobr] = NI['cabelo']
+
+L[ilha_cabelo] = NI['cabelo']
+# sangria: texel de calha pega o rótulo da ilha vizinha (4 px), para o filtro da textura de cor não mostrar borda
+L[~cover] = 0
+cov = cover.copy()
+for _ in range(4):
+    new, add = L.copy(), np.zeros_like(cov)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            m = ~cov & ~add & np.roll(np.roll(cov, dy, 0), dx, 1)
+            new[m] = np.roll(np.roll(L, dy, 0), dx, 1)[m]; add |= m
+    L, cov = new, cov | add
+lab = np.repeat(np.repeat(L, S, 0), S, 1)
+soft = np.stack([boxsum((lab == i).astype(np.float32), 2) / 25.0 for i in range(len(NAMES))])  # bordas suaves para o tint
+counts = {NAMES[i]: round(float((L[cover] == i).mean()) * 100, 1) for i in range(len(NAMES))}
+print('regiões % (texels cobertos)', counts)
+mark('limpeza e correções')
+
+def save_png(arr, name, jpg=False, size=None, out=None):
     h, w = arr.shape[:2]
     if size and size < w:
         s = w // size; arr = arr[::s, ::s]; h, w = arr.shape[:2]
     im = bpy.data.images.new(name, w, h, alpha=True)
     a4 = np.concatenate([arr, np.ones((h, w, 1), np.float32)], -1) if arr.shape[2] == 3 else arr
     im.pixels.foreach_set(a4.astype(np.float32).ravel())
-    im.filepath_raw = os.path.join(OUT, name); im.file_format = 'JPEG' if jpg else 'PNG'; im.save()
+    im.filepath_raw = os.path.join(out or OUT, name); im.file_format = 'JPEG' if jpg else 'PNG'
+    try: im.save(quality=82) if jpg else im.save()
+    except TypeError: im.save()
     return im
+def gray_png(path, g):     # PNG cinza de 8 bits com o valor exato (sem gerenciamento de cor); linha 0 do arquivo = topo
+    h, w = g.shape
+    raw = b''.join(b'\x00' + g[y].astype(np.uint8).tobytes() for y in range(h))
+    ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 0, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b''))
 COL = np.array([[0.5, 0.5, 0.5], [1.0, 0.55, 0.35], [0.55, 0.25, 0.05], [0.2, 0.45, 1.0], [1, 1, 1], [0.05, 0.05, 0.35], [0.9, 0.1, 0.6]], np.float32)
+lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+if MASK_ONLY:
+    # a textura do GLB tem a linha de cima em v=1 do Blender: o arquivo sai de cima para baixo, como ela
+    gray_png(os.path.join(OUT, f'{PERFIL}.regions.png'), L[::-1])
+    core = np.repeat(np.repeat(cover, S, 0), S, 1)
+    LINF = lin(rgb)
+    means = [[round(float(x), 5) for x in np.median(LINF[(lab == i) & core], 0)] if ((lab == i) & core).any() else None for i in range(len(NAMES))]
+    with open(os.path.join(OUT, f'{PERFIL}.regions.json'), 'w') as f:
+        json.dump({'size': R, 'regions': NAMES, 'eye': round(float(EYE), 4), 'percent': counts, 'means': means}, f)
+    if CHECK:
+        os.makedirs(CHECK, exist_ok=True)
+        save_png(rgb * 0.45 + COL[lab] * 0.55, f'{PERFIL}-regioes-conferencia.jpg', jpg=True, size=768, out=CHECK)
+    mark('máscara gravada')
+    print('TEMPOS', tick)
+    sys.exit(0)
 idx = np.repeat((lab.astype(np.float32) / 255.0)[..., None], 3, -1)       # PNG de índice: valor = região (0..6)/255
 save_png(idx, f'{PERFIL}-mascara-regioes-indice.png')
 save_png(rgb * 0.45 + COL[lab] * 0.55, f'{PERFIL}-mascara-regioes-conferencia.jpg', jpg=True, size=1024)
-counts = {NAMES[i]: round(float((lab == i).mean()) * 100, 1) for i in range(len(NAMES))}
-print('regiões %', counts)
 
 # ---------------------------------------------------------------- recolorização (linear, preserva sombreado)
-lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 srgb = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - 0.055)
 LIN = lin(rgb)
 lum = lambda x: x[..., 0] * 0.2126 + x[..., 1] * 0.7152 + x[..., 2] * 0.0722
@@ -185,11 +299,6 @@ def recolor(spec):
         w = soft[i][..., None]
         tgt = spec.get(name)
         if tgt is None: out += w * LIN; continue
-        if name == 'camisa' and 'manchas' in spec:   # pelo com manchas: ruído de baixa frequência no UV (corta nas costuras das ilhas)
-            t2 = lin(np.array(spec['manchas'], np.float32))
-            l = (lum(LIN) / max(lum(MEAN[i]), 1e-4)) ** 0.75
-            base = lin(np.array(tgt, np.float32)) * l[..., None]; spot = t2 * l[..., None]
-            out += w * (base * (1 - SPOTS[..., None]) + spot * SPOTS[..., None]); continue
         t = lin(np.array(tgt, np.float32))
         if name == 'pele':  # razão por canal: mantém lábio, bochecha e olho com a variação original
             r = LIN * (t / MEAN[i])
@@ -203,13 +312,6 @@ def recolor(spec):
         out += w * r
     return np.clip(srgb(out), 0, 1)
 
-def _spots():
-    r = np.random.default_rng(7); g = np.zeros((H // 64, W // 64), np.float32)
-    g[:] = r.random(g.shape)
-    big = np.kron(g, np.ones((64, 64), np.float32))
-    for _ in range(3): big = boxsum(big, 24) / (49.0 ** 2)
-    return np.clip((big - 0.55) * 12, 0, 1)
-SPOTS = _spots()
 SKIN = {'claro': (0.93, 0.76, 0.66), 'medio_claro': (0.84, 0.63, 0.50), 'medio': (0.72, 0.50, 0.37), 'moreno': (0.56, 0.37, 0.26), 'escuro': (0.38, 0.24, 0.17)}
 HAIR = {'preto': (0.05, 0.045, 0.045), 'castanho': (0.24, 0.14, 0.08), 'loiro': (0.80, 0.66, 0.42), 'ruivo': (0.62, 0.24, 0.09), 'grisalho': (0.62, 0.61, 0.60)}
 VB = [  # baker — nome, cores, (altura, largura de ombro/quadril)
@@ -226,19 +328,16 @@ VB = [  # baker — nome, cores, (altura, largura de ombro/quadril)
 
 # ---------------------------------------------------------------- esqueleto: altura e largura sem escalar a malha por igual
 pb = arm.pose.bones
-HUMANO = 'mixamorig:Hips' in pb      # quadrúpede do Meshy: hips, spine2, chest, head, tail*
-P = lambda n: pb['mixamorig:' + n] if HUMANO else pb[n]
-if HUMANO:
-    for n in ('Spine', 'LeftUpLeg', 'RightUpLeg', 'Neck', 'LeftShoulder', 'RightShoulder'):
-        arm.data.bones['mixamorig:' + n].inherit_scale = 'NONE'   # filhos herdam a posição, não a escala
+P = lambda n: pb['mixamorig:' + n]
+for n in ('Spine', 'LeftUpLeg', 'RightUpLeg', 'Neck', 'LeftShoulder', 'RightShoulder'):
+    arm.data.bones['mixamorig:' + n].inherit_scale = 'NONE'   # filhos herdam a posição, não a escala
 def lateral_scale(bone, s):
     m = (arm.matrix_world @ bone.bone.matrix_local).to_3x3()
     ax = max(range(3), key=lambda i: abs(m.col[i].normalized().x))   # eixo local mais alinhado com o X do mundo
     sc = [1.0, 1.0, 1.0]; sc[ax] = s; bone.scale = sc
 def proportions(h, w):
     arm.scale = (h, h, h)
-    if HUMANO: lateral_scale(P('Hips'), w); lateral_scale(P('Spine2'), w)
-    else: lateral_scale(P('chest'), w)   # animal: tamanho geral + peito mais largo ou mais fino
+    lateral_scale(P('Hips'), w); lateral_scale(P('Spine2'), w)
     bpy.context.view_layer.update()
 
 # ---------------------------------------------------------------- cena: luz, chão, câmeras
@@ -258,7 +357,7 @@ cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.ob
 def aim(obj, at):
     d = Vector(at) - obj.location; obj.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 def head_pos():
-    return arm.matrix_world @ (P('Head').head if HUMANO else P('head').tail)
+    return arm.matrix_world @ P('Head').head
 mark('cena')
 
 BW, BH, FS, FH = 440, 660, 226, 330   # corpo + coluna com rosto de frente e de perfil → bloco 666 x 660, grade 1998 x 1980
@@ -281,18 +380,6 @@ VARS = {
                  ('cardigã verde · camisa azul · calça cinza · pele média', {'avental': (0.28, 0.38, 0.26), 'camisa': (0.62, 0.72, 0.86), 'calca': (0.35, 0.35, 0.37), 'pele': SKIN['medio']}, (0.97, 1.03)),
                  ('cardigã vinho · calça marinho · pele escura · cabelo branco', {'avental': (0.42, 0.10, 0.14), 'calca': (0.10, 0.12, 0.25), 'pele': SKIN['escuro'], 'cabelo': (0.85, 0.85, 0.84)}, (1.02, 0.97)),
                  ('cardigã cinza · camisa xadrez não · calça bege · pele clara', {'avental': (0.45, 0.45, 0.47), 'calca': (0.70, 0.62, 0.48), 'pele': SKIN['claro']}, (0.94, 1.0))],
-    'kid_girl': [('original', {}, (1.0, 1.0)),
-                 ('loira · pele clara · jardineira rosa', {'cabelo': HAIR['loiro'], 'pele': SKIN['claro'], 'calca': (0.78, 0.42, 0.52)}, (0.96, 0.98)),
-                 ('preto · pele escura · jardineira oliva · camiseta amarela', {'cabelo': HAIR['preto'], 'pele': SKIN['escuro'], 'calca': (0.33, 0.36, 0.20), 'camisa': (0.92, 0.80, 0.30)}, (1.04, 1.02)),
-                 ('ruiva · pele média-clara · jardineira mostarda · camiseta azul', {'cabelo': HAIR['ruivo'], 'pele': SKIN['medio_claro'], 'calca': (0.72, 0.55, 0.20), 'camisa': (0.40, 0.58, 0.82)}, (0.98, 1.0))],
-    'kid_boy': [('original', {}, (1.0, 1.0)),
-                ('loiro · moletom vermelho · jeans preto', {'cabelo': HAIR['loiro'], 'pele': SKIN['claro'], 'camisa': (0.62, 0.10, 0.12), 'calca': (0.07, 0.07, 0.08)}, (0.95, 0.97)),
-                ('preto · pele morena · moletom verde · calça cáqui', {'cabelo': HAIR['preto'], 'pele': SKIN['moreno'], 'camisa': (0.22, 0.40, 0.25), 'calca': (0.60, 0.54, 0.40)}, (1.04, 1.03)),
-                ('castanho · pele escura · moletom marinho · tênis preto', {'cabelo': HAIR['castanho'], 'pele': SKIN['escuro'], 'camisa': (0.10, 0.13, 0.28), 'sapatos': (0.08, 0.08, 0.09)}, (1.0, 1.0))],
-    'dog': [('caramelo (original)', {}, (1.0, 1.0)),
-            ('preto com peito branco', {'camisa': (0.05, 0.045, 0.045), 'avental': (0.88, 0.86, 0.82)}, (1.08, 1.04)),
-            ('chocolate', {'camisa': (0.30, 0.17, 0.10), 'avental': (0.55, 0.40, 0.28)}, (0.92, 0.96)),
-            ('branco com manchas', {'camisa': (0.90, 0.88, 0.84), 'manchas': (0.22, 0.13, 0.08), 'avental': (0.92, 0.90, 0.86)}, (0.86, 0.97))],
     'base_young': [('original', {}, (1.0, 1.0)),
                    ('preto · pele morena · jaqueta verde-oliva · camiseta preta', {'cabelo': HAIR['preto'], 'pele': SKIN['moreno'], 'avental': (0.33, 0.36, 0.20), 'camisa': (0.08, 0.08, 0.09)}, (1.03, 1.0)),
                    ('loiro · pele clara · jaqueta bege · calça azul', {'cabelo': HAIR['loiro'], 'pele': SKIN['claro'], 'avental': (0.75, 0.66, 0.50), 'calca': (0.18, 0.26, 0.45)}, (0.95, 0.96)),
@@ -308,14 +395,12 @@ for vi in idxs:
     tex.image = im
     proportions(h, w); sc.frame_set(12)
     cam.data.lens = 50; cam.data.sensor_fit = 'VERTICAL'
-    if HUMANO: cam.location = (1.15, -3.9, 1.0); aim(cam, (0, 0, 0.86 * 1.0))
-    else: cam.location = (2.9, -2.5, 0.85); aim(cam, (0, 0.05, 0.42))
+    cam.location = (1.15, -3.9, 1.0); aim(cam, (0, 0, 0.86 * 1.0))
     full = render(os.path.join(tmpd, f'{vi}-corpo.png'), BW, BH)
-    face_c = head_pos() + Vector((0, 0, 0.10 * h)) if HUMANO else head_pos()
-    k = 1.0 if HUMANO else 1.15
-    cam.data.lens = 85; cam.location = face_c + Vector((0.25, -0.95, 0.0)) * k; aim(cam, face_c)
+    face_c = head_pos() + Vector((0, 0, 0.10 * h))
+    cam.data.lens = 85; cam.location = face_c + Vector((0.25, -0.95, 0.0)); aim(cam, face_c)
     face = render(os.path.join(tmpd, f'{vi}-rosto.png'), FS, FH)
-    cam.location = face_c + Vector((0.95, -0.12, 0.0)) * k; aim(cam, face_c)
+    cam.location = face_c + Vector((0.95, -0.12, 0.0)); aim(cam, face_c)
     prof = render(os.path.join(tmpd, f'{vi}-perfil.png'), FS, FH)
     tile = np.zeros((BH, BW + FS, 3), np.float32)
     tile[:, :BW] = full; tile[FH:, BW:] = face; tile[:FH, BW:] = prof   # de baixo para cima: rosto em cima, perfil embaixo
@@ -333,3 +418,4 @@ else:
 mark('grade')
 print('TEMPOS', tick)
 print('LEGENDA', [(i, V[i][0], V[i][2]) for i in idxs])
+
