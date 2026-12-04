@@ -2,13 +2,13 @@
 // combos de sinergia, equipamento e bestiário (D-81, D-84).
 // A lógica fica em src/lib/game/rpg.ts (puro, testado). Nada aqui paga XP: o dano é o XP de maestria que já existe.
 import { useEffect, useState } from 'react'
-import { L, go, shieldDays, toast } from '../state'
+import { L, go, shieldDays, studiedDays, toast } from '../state'
 import * as db from '../lib/store'
 import type { LearningEvent } from '../lib/events'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
 import { TRACKS, TRACK_PT, type Track } from '../lib/game/economy'
-import { weekStart, weekDays } from '../lib/game/week'
+import { weekStart, weekDays, weekState } from '../lib/game/week'
 import { tracks, type Best } from '../lib/game/tracks'
 import { hero } from '../lib/game/hero'
 import { bossView, weekLemmas, type BossRec } from '../lib/game/boss'
@@ -64,7 +64,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
     const leech = leechBoss(d.cards, evs)
     const city = { due, newCards: d.cards.filter(isNew).length, beast: v, quests: qs, combos: cs, leech }
     const say = { lemma: leech && leech.state === 'open' ? leech.open[0]?.lemma : undefined, beast: v.def.name, weak: v.def.weak, left: v.left, text: d.cur?.title }
-    return { h, gear, cs, v, focus, shN, sh6, st: stations(city), np: npcs(code, city), say }
+    return { h, gear, cs, v, focus, shN, sh6, st: stations(city), np: npcs(code, city), say, city }
   })()
 
   const killed = calc?.v.defeated && !(bestiary && bestiary[week])
@@ -75,7 +75,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
   }, [killed, code, week])
 
   if (!calc) return <p className="text-muted text-sm mb-10">Lendo a fera da semana…</p>
-  const { h, gear, cs, v, focus, shN, sh6, st, np, say } = calc
+  const { h, gear, cs, v, focus, shN, sh6, st, np, say, city } = calc
   const sug = suggestFocus(h.weak, v.def)
 
   function choose(k: Track) {
@@ -88,7 +88,8 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
   const kills = killsBy(bestiary)
   return (
     <>
-      <World3D code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated} />
+      <World3D code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated}
+        hud={{ sheet: sh6, beast: v, quests: qs, week: (() => { const ws = weekState(studiedDays(), shieldDays(), t); return { credited: ws.current.credited, goal: ws.goal } })(), focus, cls: h.cls, gear, due: city.due }} />
       <SheetPanel s={sh6} focus={focus} />
       <section className="mb-10" id="fera" style={{ scrollMarginTop: 80 }}>
         <h2 className="display text-[22px] mb-1">Fera da semana</h2>
