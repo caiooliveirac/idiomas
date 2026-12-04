@@ -4,40 +4,15 @@
     "v": 1,
     "id": "vinculo-cao",
     "rev": 3,
-    "owner": {
-      "worldId": "mundo-fixture",
-      "playerId": "jogador-fixture",
-      "characterId": "personagem-fixture"
-    },
-    "other": {
-      "kind": "companion",
-      "id": "cao-fixture"
-    },
+    "owner": {"worldId": "mundo-fixture", "playerId": "jogador-fixture", "characterId": "personagem-fixture"},
+    "other": {"kind": "companion", "id": "cao-fixture"},
     "kind": "animal",
-    "consent": {
-      "player": "accepted",
-      "other": "accepted"
-    },
+    "consent": {"player": "accepted", "other": "accepted"},
     "preferences": {
-      "player": {
-        "invites": true,
-        "accompaniment": true,
-        "topics": [
-          "passeio"
-        ]
-      },
-      "other": {
-        "topics": [
-          "passeio"
-        ],
-        "boundaries": [
-          "descanso-do-cao"
-        ]
-      }
+      "player": {"invites": true, "accompaniment": true, "topics": ["passeio"]},
+      "other": {"topics": ["passeio"], "boundaries": ["descanso-do-cao"]}
     },
-    "memoryPolicy": {
-      "maxEntries": 3
-    },
+    "memoryPolicy": {"maxEntries": 3},
     "memory": [
       {
         "v": 1,
@@ -46,35 +21,20 @@
         "causeEventId": "ev-lemb-passeio",
         "tick": 8,
         "kind": "shared_experience",
-        "actors": [
-          {
-            "kind": "player",
-            "id": "personagem-fixture"
-          },
-          {
-            "kind": "companion",
-            "id": "cao-fixture"
-          }
-        ],
+        "actors": [{"kind": "player", "id": "personagem-fixture"}, {"kind": "companion", "id": "cao-fixture"}],
         "factId": "pista-da-praca"
       }
     ],
     "requests": [
       {
         "id": "outro-passeio",
-        "proposedBy": {
-          "kind": "npc",
-          "id": "vizinho-fixture"
-        },
+        "proposedBy": {"kind": "npc", "id": "vizinho-fixture"},
         "topic": "passeio",
         "reasonFact": "pista-da-praca",
         "state": "offered",
         "offeredTick": 8,
         "preferredTick": 10,
-        "whenLate": {
-          "action": "reschedule",
-          "ref": "remarcar-outro-passeio"
-        },
+        "whenLate": {"action": "reschedule", "ref": "remarcar-outro-passeio"},
         "decline": {
           "reasonFact": "jogador-prefere-ir-so",
           "alternativeRef": "ler-quadro-avisos",
@@ -90,99 +50,51 @@
     "guardianNpcId": "vizinho-fixture",
     "home": "casa-do-vizinho-fixture",
     "state": "resting",
-    "helps": [
-      {
-        "action": "farejar-pista",
-        "alternativeEdge": "ler-quadro-avisos"
-      }
-    ]
+    "helps": [{"action": "farejar-pista", "alternativeEdge": "ler-quadro-avisos"}]
   },
-  "clock": {
-    "tick": 8,
-    "paused": true
-  },
+  "clock": {"tick": 8, "paused": true},
   "arc": {
     "v": 1,
     "id": "passeio-combinado",
     "version": 1,
     "theme": "vinculos",
-    "tags": [
-      "passeio"
-    ],
+    "tags": ["passeio"],
     "mechanic": "passeio-observacao",
     "templateId": "passeio-observacao",
     "objectiveKey": "reencontrar-cao",
     "chapters": [
       {
         "id": "caminhada",
-        "quest": {
-          "id": "passear-fixture",
-          "version": 1
-        },
+        "quest": {"id": "passear-fixture", "version": 1},
         "requiresFacts": [],
-        "endsWithFacts": [
-          "pista-da-praca"
-        ],
-        "next": [
-          "reencontro"
-        ],
-        "recap": {
-          "factId": "convite-passeio",
-          "nextAction": "escolher-trajeto"
-        }
+        "endsWithFacts": ["pista-da-praca"],
+        "next": ["reencontro"],
+        "recap": {"factId": "convite-passeio", "nextAction": "escolher-trajeto"}
       },
       {
         "id": "reencontro",
-        "quest": {
-          "id": "reencontrar-fixture",
-          "version": 1
-        },
-        "requiresFacts": [
-          "pista-da-praca"
-        ],
-        "endsWithFacts": [
-          "reencontro-encerrado"
-        ],
+        "quest": {"id": "reencontrar-fixture", "version": 1},
+        "requiresFacts": ["pista-da-praca"],
+        "endsWithFacts": ["reencontro-encerrado"],
         "next": [],
-        "recap": {
-          "factId": "pista-da-praca",
-          "nextAction": "oferecer-reencontro"
-        }
+        "recap": {"factId": "pista-da-praca", "nextAction": "oferecer-reencontro"}
       }
     ],
     "entryChapter": "caminhada",
-    "sources": [
-      {
-        "id": "passeio-combinado-ficcao",
-        "kind": "ficcao",
-        "title": "Situação inventada para a fixture."
-      }
-    ]
+    "sources": [{"id": "passeio-combinado-ficcao", "kind": "ficcao", "title": "Situação inventada para a fixture."}]
   },
   "arcRun": {
     "v": 1,
     "id": "passeio-combinado-run-fixture",
-    "arc": {
-      "id": "passeio-combinado",
-      "version": 1
-    },
-    "owner": {
-      "worldId": "mundo-fixture",
-      "playerId": "jogador-fixture",
-      "characterId": "personagem-fixture"
-    },
+    "arc": {"id": "passeio-combinado", "version": 1},
+    "owner": {"worldId": "mundo-fixture", "playerId": "jogador-fixture", "characterId": "personagem-fixture"},
     "rev": 2,
     "chapter": "reencontro",
     "checkpoint": null,
-    "completedChapters": [
-      "caminhada"
-    ],
+    "completedChapters": ["caminhada"],
     "status": "paused"
   },
-  "recap": {
-    "text": "Hier haben wir den Zettel gefunden.",
-    "glossPt": "Foi aqui que encontramos o bilhete."
-  },
+  "recap": {"text": "Hier haben wir den Zettel gefunden.", "glossPt": "Foi aqui que encontramos o bilhete."},
   "cases": [
     {
       "id": "recarga-apos-ausencia",
@@ -199,21 +111,12 @@
     {
       "id": "recusar-passeio",
       "action": "recusar-outro-passeio",
-      "expect": {
-        "requestState": "declined",
-        "consentPlayer": "accepted",
-        "alternative": "ler-quadro-avisos"
-      }
+      "expect": {"requestState": "declined", "consentPlayer": "accepted", "alternative": "ler-quadro-avisos"}
     },
     {
       "id": "cuidado-imediato",
       "action": "encaminhar-atendimento-ficticio",
-      "setup": {
-        "challengeAvailable": false,
-        "coin": 0,
-        "bondActive": false,
-        "guardianAvailable": false
-      },
+      "setup": {"challengeAvailable": false, "coin": 0, "bondActive": false, "guardianAvailable": false},
       "expect": {
         "companionState": "in_care",
         "challengePrerequisites": [],
