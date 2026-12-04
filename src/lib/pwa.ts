@@ -121,6 +121,17 @@ function retainLoadedResources() {
   addEventListener('pagehide', () => observer.disconnect(), { once: true })
 }
 
+function deleteSwIndex() {
+  return new Promise<void>(resolve => {
+    try {
+      if (typeof indexedDB === 'undefined') { resolve(); return }
+      const req = indexedDB.deleteDatabase('idiomas-sw')
+      const timer = setTimeout(resolve, 1000)
+      req.onsuccess = req.onerror = req.onblocked = () => { clearTimeout(timer); resolve() }
+    } catch { resolve() }
+  })
+}
+
 export async function registerPwa() {
   const env = {
     dev: import.meta.env.DEV,
@@ -139,6 +150,7 @@ export async function registerPwa() {
       .filter(item => item.scope === new URL('/', location.href).href)
       .map(item => item.unregister()))
     await Promise.all((await caches.keys()).filter(name => name.startsWith('idiomas-')).map(name => caches.delete(name)))
+    await deleteSwIndex()
     return
   }
 
@@ -149,19 +161,26 @@ export async function registerPwa() {
   pwaState.controlled = !!workers.controller
   saveReloadMarker(false)
 
+  let lastCandidate: ServiceWorker | undefined
   async function refresh(version?: string) {
     const controller = workers.controller
     const waiting = controller ? registration?.waiting : undefined
+    const candidate = waiting ?? controller ?? undefined
     pwaState.controlled = !!controller
     pwaState.waiting = !!waiting
-    pwaState.nova = ''
+    if (candidate !== lastCandidate) {
+      lastCandidate = candidate
+      pwaState.nova = ''
+    }
     emit()
-    const candidate = waiting ?? controller
     if (!candidate) return
     const next = waiting || version === undefined ? await versionOf(candidate) : version
     if (candidate !== (workers.controller && (registration?.waiting ?? workers.controller))) return
-    pwaState.nova = next === pwaState.atual ? '' : next
-    emit()
+    const nova = next === pwaState.atual ? '' : next
+    if (nova !== pwaState.nova) {
+      pwaState.nova = nova
+      emit()
+    }
   }
 
   workers.addEventListener('controllerchange', () => {

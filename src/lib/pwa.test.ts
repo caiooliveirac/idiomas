@@ -76,3 +76,43 @@ it('anuncia waiting e recarrega só após o pedido explícito e a troca de contr
     vi.unstubAllGlobals()
   }
 })
+
+it('/?sw=0 desregistra o SW e apaga caches idiomas-* e o IndexedDB idiomas-sw', async () => {
+  vi.resetModules()
+  vi.stubEnv('DEV', false)
+  const unregister = vi.fn(async () => true)
+  const deletedCaches: string[] = []
+  const deletedDbs: string[] = []
+  const serviceWorker = Object.assign(new EventTarget(), {
+    getRegistrations: vi.fn(async () => [{ scope: 'https://idiomas.example/', unregister }]),
+    register: vi.fn(),
+  })
+  const win = new EventTarget()
+  vi.stubGlobal('window', Object.assign(win, { top: win }))
+  vi.stubGlobal('isSecureContext', true)
+  vi.stubGlobal('location', { href: 'https://idiomas.example/?sw=0' })
+  vi.stubGlobal('navigator', { serviceWorker })
+  vi.stubGlobal('caches', {
+    keys: vi.fn(async () => ['idiomas-shell-v1', 'idiomas-audio-v1', 'outro']),
+    delete: vi.fn(async (name: string) => { deletedCaches.push(name); return true }),
+  })
+  vi.stubGlobal('indexedDB', {
+    deleteDatabase: vi.fn((name: string) => {
+      deletedDbs.push(name)
+      const req: { onsuccess?: () => void } = {}
+      queueMicrotask(() => req.onsuccess?.())
+      return req
+    }),
+  })
+  try {
+    const { registerPwa } = await import('./pwa')
+    await registerPwa()
+    expect(serviceWorker.register).not.toHaveBeenCalled()
+    expect(unregister).toHaveBeenCalledOnce()
+    expect(deletedCaches).toEqual(['idiomas-shell-v1', 'idiomas-audio-v1'])
+    expect(deletedDbs).toEqual(['idiomas-sw'])
+  } finally {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  }
+})
