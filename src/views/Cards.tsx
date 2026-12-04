@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSessionHold } from '../lib/sessionGuard'
 import { AnimatePresence, motion } from 'motion/react'
 import { app, L, queueFor, day, saveDay, saveCard, delCard, addCards, bump, go } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
@@ -54,6 +55,9 @@ export default function Cards() {
   useEffect(() => { if (!replanned) { replanned = true; applyAgenda() } }, [])
 
   const queue = queueFor(code), c = queue[0], now = Date.now()
+  // W22: da primeira resposta até a fila acabar (ou o aluno sair da aba), a atualização do app espera
+  const [began, setBegan] = useState(false)
+  useSessionHold('cards', !!c && (began || flip))
   // W05: o formato é escolhido na hora, pela evidência do item; o agendamento continua só no rate()
   const [fmtOn, setFmtOn] = useState(true)
   const [res, setRes] = useState<DrillResult | null>(null)
@@ -74,7 +78,7 @@ export default function Cards() {
     const fm = fmt === 'flip' ? {} : { format: fmt, verdict: res?.verdict || 'none', tries: res?.tries || 0 }
     logEvent(reviewEvent(before, after, g, t, o.ret ?? d.prof.retention, { ms: Math.min(12e5, t - shown.current.t), modality: MODALITY[fmt], ...(res?.hints ? { hints: res.hints } : {}), meta: { flipped: flip, model: 6, ...fm } }), code)
     after.fx = recordFx(c.fx, fmt, ok, t)
-    Object.assign(c, after); saveCard(c, code); setFlip(false); setRes(null); shown.current = { id: '', t: 0 }; bump()
+    Object.assign(c, after); saveCard(c, code); setFlip(false); setRes(null); setBegan(true); shown.current = { id: '', t: 0 }; bump()
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSessionHold } from '../lib/sessionGuard'
 import { motion } from 'motion/react'
 import { app, L, bump, day, saveDay, saveProf, type VocabTest } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
@@ -104,6 +105,7 @@ function Dictation({ code }: { code: string }) {
   const [res, setRes] = useState<null | Report>(null)
   const [slow, setSlow] = useState(isBeginner(lv))
   const [hist, setHist] = useState<number[]>([])
+  useSessionHold('ditado', !!typed.trim() && !res)
   if (!cur) return <Empty title="Sem frases para o ditado">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   const check = () => {
     const r = compare(cur.t, typed, code); setRes(r); setHist(h => [...h, r.coverage]); log('dictation', r.coverage)
@@ -195,6 +197,7 @@ function Cycle({ code }: { code: string }) {
   const [self, setSelf] = useState<number | undefined>()
   const [played, setPlayed] = useState(0)
   const [, force] = useState(0)
+  useSessionHold('ciclo', !!typed.trim() && !res)
   const modelMs = useRef(0)
   useEffect(() => { let live = true; loadSpeech(code).then(m => { if (!live) return; setMeta(m); setCur(pick(list, m)) }); return () => { live = false } }, [code, list])
   const l = useListen(code, h => { if (!cur) return; const r = compare(cur.t, h.text, code, { durMs: h.ms, modelMs: modelMs.current }); setRes(r) })
