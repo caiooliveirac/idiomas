@@ -10,7 +10,7 @@ Em um uso futuro autorizado, a pasta passada ao comando deve ser durável, compa
 node scripts/world/meshy_npc.mjs /caminho/compartilhado/world baker
 ```
 
-Para uma operação paga, informe uma pasta, um ID do catálogo, `--operation model|rig|animations` e `--max-credits N`. A previsão usa a tabela do pipeline já presente no projeto: 30 créditos para modelo PBR, 5 para rig e 3 por ação nova. O teto vale para a operação da invocação e é aplicado à previsão local antes de qualquer POST. Confirme a tarifa vigente do canal ao autorizar um teto. A tarifa é definida pelo provedor. Com cache integral, a execução pode reaproveitar o ID já registrado com teto zero.
+Para uma operação paga, informe uma pasta, um ID do catálogo, `--operation model|rig|animations` e `--max-credits N`. A tabela existente prevê 30 créditos para modelo PBR, 5 para rig e 3 por ação nova. O teto vale para a operação da invocação e é aplicado à previsão local antes de qualquer POST. Confirme a tarifa vigente do canal ao autorizar um teto. Com cache integral, a execução pode reaproveitar o ID já registrado com teto zero.
 
 `recover` consulta os IDs conhecidos e só baixa GLBs ausentes. `export` monta os GLBs recuperados localmente com Blender, aplica a resolução de saída e grava o pacote e o manifesto. O fluxo de geração e exportação depende das ferramentas Blender e `npx` que o pipeline original já usa.
 
