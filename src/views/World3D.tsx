@@ -19,7 +19,7 @@ import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/w
 import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
-import { mapMarks, type Mark } from './world3d/hud/marks'
+import { mapMarks, withQuest, QUEST_MARK, type Mark } from './world3d/hud/marks'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
@@ -27,6 +27,8 @@ import { Duel } from './world3d/hud/Duel'
 import { Radio } from './world3d/hud/Radio'
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
+import { Adventure } from './rpg/Adventure'
+import { activeQuest, type QuestView } from '../lib/rpg/save'
 import { L } from '../state'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
@@ -73,7 +75,7 @@ export default function World3D(p: World3DProps) {
   return <Scene {...p} toggle={toggle} onFail={setFailed} />
 }
 
-type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu'
+type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu' | 'adv'
 
 /** Texto que aparece letra a letra (fala do morador); toque completa. */
 function useTyped(text: string | null) {
@@ -100,7 +102,11 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const accent = cover(p.code).light
   const world = useMemo(() => worldFor(p.code, greet(p.code), accent), [p.code, accent])
   const placed = useMemo(() => placeNpcs(world, p.npcs), [world, p.npcs])
-  const marks = useMemo(() => mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [world, placed, p.stations])
+  /** Aventura ativa (missão-piloto do RPG): relida ao abrir o mundo e ao fechar a janela, porque o passo muda. */
+  const [quest, setQuest] = useState<QuestView | null>(null)
+  const [questTick, setQuestTick] = useState(0)
+  useEffect(() => { let on = true; void activeQuest(p.code).then(v => { if (on) setQuest(v) }).catch(() => { /* sem aventura */ }); return () => { on = false } }, [p.code, questTick])
+  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), quest && quest.estado !== 'feita' ? quest.npc : undefined), [world, placed, p.stations, quest])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [near, setNear] = useState<Near | null>(null)
   const [talk, setTalk] = useState<Near | null>(null)
@@ -215,6 +221,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const cur = markOf(talk)
   const curNpc = cur?.kind === 'npc' ? placed.find(x => x.npc.id === cur.id) : null
   const curMission = cur?.kind === 'mission' ? world.missionNpcs.find(x => x.mission === cur.id) : null
+  // a pessoa do próximo passo da aventura oferece a janela no balão
+  const questHere = !!(quest && quest.estado !== 'feita' && cur && quest.npc && QUEST_MARK[quest.npc] === cur.id)
   const line = curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
   // frases reais com gravação humana (Tatoeba do repositório e, no site, o Corpus Engine): o morador fala uma delas
   const [reals, setReals] = useState<RealLine[]>([])
@@ -306,8 +314,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (room) return
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
-      const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast' }
-      if (w[k] && (hud || k === 'm' || k === 'j')) { e.preventDefault(); setWin(x => (x === w[k] ? null : w[k])) }
+      const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', ...(quest ? { u: 'adv' as Win } : {}) }
+      if (w[k] && (hud || k === 'm' || k === 'j' || k === 'u')) { e.preventDefault(); setWin(x => (x === w[k] ? null : w[k])) }
     }
     addEventListener('keydown', f)
     return () => removeEventListener('keydown', f)
@@ -372,7 +380,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 <Minimap world={world} marks={marks} pose={pose} accent={accent} size={miniSize} onOpen={() => setWin('map')} />
               </div>
               {hud && <Tracker d={hud} marks={marks} open={trackOpen} setOpen={setTrackOpen} onBeast={() => setWin('beast')}
-                onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
+                onQuest={qq => openGo(qq.go)} onMark={walkTo}
+                adv={quest && { title: quest.title, step: quest.step, done: quest.estado === 'feita' }} onAdv={() => setWin('adv')} />}
             </div>
 
             {/* balão de fala preso à cabeça do morador ou à porta */}
@@ -411,6 +420,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 </div>
                 <div className="flex gap-1.5 mt-2.5 flex-wrap">
                   {act && <button className="btn sm y" onClick={act.run}>{act.label}</button>}
+                  {questHere && <button className="btn sm y" onClick={() => { setTalk(null); setWin('adv') }}><Icon n="quest" size={15} />{quest!.estado === 'nova' ? 'Aventura nova' : 'Aventura'}</button>}
                   {line && <button className="btn sm hud-ghost" onClick={() => say(line)} aria-label="Ouvir a fala"><Icon n="sound" size={16} />Ouvir</button>}
                   <button className="btn sm hud-ghost" onClick={bye}>Até logo</button>
                 </div>
@@ -426,6 +436,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                       <i className="hud-sep" aria-hidden />
                       {hud && <MenuButton icon="person" label="Ficha" k="C" onClick={() => setWin('sheet')} />}
                       {hud && <MenuButton icon="star" label="Skills" k="K" onClick={() => setWin('skills')} />}
+                      {quest && <MenuButton icon="quest" label="Aventura" k="U" onClick={() => setWin('adv')} badge={quest.estado === 'nova' ? '!' : undefined} />}
                       <MenuButton icon="scroll" label="Diário" k="J" onClick={() => setWin('journal')} badge={todo ? `${todo}!` : undefined} />
                       <MenuButton icon="map" label="Mapa" k="M" onClick={() => setWin('map')} />
                     </>
@@ -457,6 +468,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {win === 'journal' && hud && <JournalWin d={hud} marks={marks} onClose={() => setWin(null)} onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
             {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
               onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
+            {win === 'adv' && <Adventure lang={p.code} onClose={() => { setWin(null); setQuestTick(t => t + 1) }} />}
             {win === 'menu' && (
               <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>
                 <div className="grid gap-4 text-sm">

@@ -85,4 +85,5 @@ Lido em 2026-12-04, depois dos commits de visão do Caio (RPG-01..RPG-26). O bac
 
 Fronteira combinada: a thread do mundo 3D fica com NPCs (inclusive cães e crianças), cidade e cena; o W23 fica com as janelas, o balão, o mapa e os encontros sobre ela.
 
+- [x] Aventura (missão-piloto, PR #205) montada no modo Jogar: botão e tecla U, linha no rastreador, "Aventura nova" no balão da Frau Yilmaz, marcador laranja no mapa e no minimapa (`withQuest`)
 - [ ] Ligar diário, ajuda escalonada, inventário e coleções aos contratos do C0 quando a #168 aprovar o design (RPG-16, RPG-17, RPG-18)
