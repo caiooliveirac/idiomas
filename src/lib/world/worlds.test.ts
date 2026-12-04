@@ -106,7 +106,14 @@ describe('pacote HD (site)', () => {
     for (const d of DE_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
     for (const h of hdList) { expect(h.author).toBeTruthy(); expect(h.uid).toMatch(/^[0-9a-f]{32}$/) }
     const cr = readFileSync(new URL('../../../public/world/CREDITS.md', import.meta.url), 'utf8')
-    for (const h of hdList) expect(cr, h.id).toContain(h.title)
+    for (const h of hdList) {
+      const credit = cr.split('\n').find(line => line.includes(h.uid))
+      expect(credit, h.id).toContain(h.title)
+      expect(credit, h.id).toContain(h.author)
+      const license = h.license ?? 'by'
+      expect(['by', 'cc0'], h.id).toContain(license)
+      expect(credit, h.id).toContain(license === 'by' ? 'CC BY 4.0' : 'CC0 1.0')
+    }
   })
 })
 

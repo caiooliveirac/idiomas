@@ -96,5 +96,20 @@
    "RuotaEsterna",
    "lambert1"
   ]
+ },
+ {
+  "id": "funkhaus-recortado",
+  "uid": "b9cabda9166f40f0820667126b9d55a7",
+  "title": "Music School",
+  "author": "vladikzhel",
+  "license": "by",
+  "cropMusicSchool": true
+ },
+ {
+  "id": "gruenderzentrum",
+  "uid": "38dbab09788c4121bee3837e442d7d0f",
+  "title": "Low rise wall to wall office building",
+  "author": "aitortilla01",
+  "license": "by"
  }
 ]
