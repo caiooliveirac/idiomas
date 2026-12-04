@@ -168,10 +168,11 @@ export function trimSheet() {
 
 export function paintedMaterial(grain?: T.Texture, normal?: T.Texture) {
   const trim = trimSheet()
-  const material = new T.MeshStandardMaterial({
+  const high = new T.MeshStandardMaterial({
     vertexColors: true, roughness: 0.9, map: trim, normalMap: normal || null, normalScale: new T.Vector2(0.16, 0.16),
   })
-  material.onBeforeCompile = shader => {
+  const light = new T.MeshLambertMaterial({ vertexColors: true, map: trim })
+  const paint: T.Material['onBeforeCompile'] = shader => {
     shader.uniforms.painterGrain = { value: grain || trim }
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D painterGrain;')
@@ -185,6 +186,9 @@ export function paintedMaterial(grain?: T.Texture, normal?: T.Texture) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= mix(0.86, 1.07, texture2D(map, vMapUv).g);')
   }
   // RegionResources encontra também o mapa opcional, usado apenas pelo shader.
-  Object.assign(material, { painterGrain: grain })
-  return material
+  for (const material of [light, high]) {
+    material.onBeforeCompile = paint
+    Object.assign(material, { painterGrain: grain })
+  }
+  return { light, high }
 }

@@ -26,14 +26,14 @@ export function lighting(scene: T.Scene, palette: RegionDef['palette']) {
 
   const center = new T.Vector3(), snapped = new T.Vector3(), origin = new T.Vector3()
   let x = Infinity, z = Infinity, resolution = 0
-  return (at: Point, mode: Quality, reduced: boolean) => {
-    sun.castShadow = !reduced
-    if (reduced) {
+  return (at: Point, enabled: boolean) => {
+    sun.castShadow = enabled
+    if (!enabled) {
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null }
       resolution = 0
       return
     }
-    const size = mode === 'alta' ? 2048 : 1024
+    const size = 2048
     const nextX = Math.round(at.x / 4) * 4, nextZ = Math.round(at.z / 4) * 4
     if (size === resolution && nextX === x && nextZ === z) return
     if (size !== resolution) {
@@ -88,8 +88,8 @@ export function regionalRender(renderer: T.WebGLRenderer, scene: T.Scene) {
   const canFilter = renderer.extensions.has('EXT_color_buffer_float')
   let post: ReturnType<typeof smaaPipeline> | undefined
   return {
-    render(camera: T.Camera, quality: Quality, reduced: boolean) {
-      renderer.shadowMap.enabled = !reduced
+    render(camera: T.Camera, quality: Quality, directional: boolean) {
+      renderer.shadowMap.enabled = directional
       renderer.shadowMap.type = T.PCFShadowMap
       if (quality === 'alta' && canFilter) {
         post ||= smaaPipeline(renderer)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALTSTADT, ALTSTADT_ASSETS, LANDSTRASSE } from './regions/de-altstadt'
+import { ALTSTADT, ALTSTADT_ASSETS, ALTSTADT_FRANCE_EXIT, LANDSTRASSE } from './regions/de-altstadt'
 import { LEGACY_ASSETS, adaptLegacyRegion } from './regionLegacy'
 import { registerRegions, validateRegions } from './regionValidation'
 import { heightAt, type RegionDef } from './region'
@@ -11,6 +11,17 @@ describe('plantas do mundo conectado', () => {
     expect(validateRegions(regions, ALTSTADT_ASSETS)).toEqual([])
     expect(registerRegions(regions, ALTSTADT_ASSETS).get('de-altstadt')).toBe(ALTSTADT)
     expect(JSON.parse(JSON.stringify(ALTSTADT)).lots).toHaveLength(DE_WORLD.buildings.length)
+  })
+
+  it('preserva placas, portas e missões alemãs na região pintada', () => {
+    expect(ALTSTADT.lots.map(lot => [lot.id, lot.station, lot.sign, lot.door]))
+      .toEqual(DE_WORLD.buildings.map(b => [b.id, b.station, b.sign?.text, doorOf(b)]))
+    expect(ALTSTADT.residents.filter(resident => resident.missionId)
+      .map(resident => [resident.name, resident.missionId, resident.greeting]))
+      .toEqual(DE_WORLD.missionNpcs.map(npc => [npc.name, npc.mission, npc.line]))
+    expect(ALTSTADT_FRANCE_EXIT.at).toEqual(ALTSTADT.exits[0].at)
+    expect(ALTSTADT_FRANCE_EXIT.toRegion).toBe('fr-saint-claire')
+    expect(ALTSTADT.terrain.paths[0].points).toContainEqual(ALTSTADT_FRANCE_EXIT.at)
   })
 
   it.each([DE_WORLD, ES_WORLD])('preserva a planta, placas e acessos da vista leve: $title', world => {

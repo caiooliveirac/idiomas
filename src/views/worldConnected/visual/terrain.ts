@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { heightAt, type Point, type RegionDef } from '../../../lib/world/region'
+import { groundPigment } from './groundPigment'
 
 const smooth = T.MathUtils.smoothstep
 export function landscapeHeight(region: RegionDef, x: number, z: number) {
@@ -13,112 +14,43 @@ export function landscapeHeight(region: RegionDef, x: number, z: number) {
 }
 
 function groundMesh(region: RegionDef, material: T.Material, width: number, depth: number,
-  stepX: number, stepZ: number, x = 0, z = 0) {
+  stepX: number, stepZ: number, textureWidth: number, textureDepth: number, x = 0, z = 0) {
   const geometry = new T.PlaneGeometry(width, depth, Math.ceil(width / stepX), Math.ceil(depth / stepZ))
     .rotateX(-Math.PI / 2).translate(x, 0, z)
-  const p = geometry.getAttribute('position')
-  for (let i = 0; i < p.count; i++) p.setY(i, landscapeHeight(region, p.getX(i), p.getZ(i)))
+  const p = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
+  for (let i = 0; i < p.count; i++) {
+    p.setY(i, landscapeHeight(region, p.getX(i), p.getZ(i)))
+    uv.setXY(i, p.getX(i) / textureWidth + 0.5, 0.5 - p.getZ(i) / textureDepth)
+  }
   geometry.computeVertexNormals()
   const mesh = new T.Mesh(geometry, material)
   mesh.receiveShadow = true
   return mesh
 }
 
+function pigmentMaterial(region: RegionDef, width: number, depth: number, cols: number) {
+  const rows = Math.round(cols * depth / width)
+  const map = new T.DataTexture(groundPigment(region, width, depth, cols, rows), cols, rows)
+  map.colorSpace = T.SRGBColorSpace
+  map.generateMipmaps = true
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.magFilter = T.LinearFilter
+  map.anisotropy = 2
+  map.needsUpdate = true
+  return new T.MeshLambertMaterial({ map })
+}
+
 export function terrain(region: RegionDef) {
-  const town = region.terrain.ground.light === 'ground/painted-plaza'
-  const segments: T.Vector4[] = []
-  for (const path of region.terrain.paths) {
-    for (let i = 1; i < path.points.length; i++) {
-      const a = path.points[i - 1], b = path.points[i]
-      segments.push(new T.Vector4(a.x, a.z, b.x, b.z))
-      if (town && i === path.points.length - 1 && Math.abs(b.x) >= region.size.width / 2) {
-        segments.push(new T.Vector4(b.x, b.z, b.x + (b.x - a.x) * 1.8, b.z + (b.z - a.z) * 2.2))
-        segments.push(new T.Vector4(b.x + (b.x - a.x) * 1.8, b.z + (b.z - a.z) * 2.2, -76, b.z - 12))
-      }
-    }
-  }
-  const material = new T.MeshStandardMaterial({ roughness: 0.94 })
-  material.customProgramCacheKey = () => `landscape-${town}-${segments.length}`
-  material.onBeforeCompile = shader => {
-    shader.uniforms.pathSegments = { value: segments }
-    shader.uniforms.pathHalfWidth = { value: (region.terrain.paths[0]?.width || 4) / 2 }
-    shader.uniforms.grassBase = { value: new T.Color(region.palette.vegetation) }
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 terrainXZ;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nterrainXZ = position.xz;')
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
-      #include <common>
-      varying vec2 terrainXZ;
-      uniform vec3 grassBase;
-      uniform float pathHalfWidth;
-      ${segments.length ? `uniform vec4 pathSegments[${segments.length}];` : ''}
-      float terrainHash(vec2 cell) {
-        vec3 p = fract(vec3(cell.xyx) * 0.1031);
-        p += dot(p, p.yzx + 33.33);
-        return fract((p.x + p.y) * p.z);
-      }
-      float distanceToRoad(vec2 p, vec4 segment) {
-        vec2 a = segment.xy, ab = segment.zw - a;
-        float t = clamp(dot(p-a, ab) / max(0.0001, dot(ab,ab)), 0.0, 1.0);
-        return length(p - (a + t * ab));
-      }
-    `).replace('#include <color_fragment>', `
-      #include <color_fragment>
-      vec2 p = terrainXZ;
-      float drift = cos(p.x * .58 + cos(p.y * .36) * 1.5) * sin(p.y * .54) * .46
-        + cos(p.x * .19 - p.y * .25) * .54;
-      float mottle = cos(p.x * 1.77 - sin(p.y * 2.1)) * sin(p.y * 2.7) * .38
-        + cos(p.x * 5.8 + p.y * 6.2) * sin(p.y * 4.2 - p.x * 7.1) * .15;
-      vec3 grass = grassBase * (0.90 + drift * .15 + mottle * .12);
-      float road = 999.0;
-      ${segments.map((_, i) => `road = min(road, distanceToRoad(p, pathSegments[${i}]));`).join('\n')}
-      float ruts = cos(road / max(pathHalfWidth, 0.1) * 13.0);
-      vec3 gravel = vec3(.46, .315, .18) * (1.04 + drift * .15 + mottle * .21 - ruts * .055);
-      float meadow = smoothstep(pathHalfWidth * .72, pathHalfWidth * 1.30, road + drift * .4);
-      ${town ? `
-        // Talhões de contorno irregular. O ângulo do sulco muda entre os dois campos.
-        float fieldWest = 1.0 - smoothstep(0.85, 1.05, length((p-vec2(-42.,-15.))/vec2(16.,10.)) + .06 * drift);
-        float fieldNorth = 1.0 - smoothstep(.83, 1.07, length((p-vec2(-9.,-33.))/vec2(24.,9.)) + .07 * drift);
-        float fieldSouth = 1.0 - smoothstep(.83, 1.03, length((p-vec2(-45.,15.))/vec2(19.,12.)) + .08 * drift);
-        float stripe = .5 + .5 * cos(p.x * 3.35 + p.y * 2.45 + (p.y * p.y) * .026);
-        grass = mix(grass, vec3(.38,.29,.095) * (.86 + stripe * .23 + mottle * .18), fieldWest * .86);
-        grass = mix(grass, vec3(.29,.31,.116) * (.85 + stripe * .24 + drift * .15), fieldNorth * .8);
-        grass = mix(grass, vec3(.32,.23,.12) * (.94 + cos(p.x * 2.2 - p.y * 2.7) * .13 + mottle * .15), fieldSouth * .65);
-
-        // Fiadas deslocadas, tonalidade por pedra e escala ampla independente da malha.
-        vec2 cobble = vec2(p.x * 2.7 + p.y * .22, p.y * 3.9 - p.x * .31);
-        cobble += vec2(sin(p.y * 1.37) + sin(p.x * .62 + p.y * .31), cos(p.x * .91)) * .15;
-        cobble.x += mod(floor(cobble.y), 2.0) * 0.5 + terrainHash(vec2(0.0, floor(cobble.y))) * 0.7;
-        vec2 brick = floor(cobble);
-        float piece = terrainHash(brick);
-        vec2 fac = abs(fract(cobble) - 0.5);
-        float border = max(fac.x, fac.y) + pow(min(fac.x, fac.y), 3.0) * .85;
-        float distanceFade = smoothstep(13.0, 34.0, length(vViewPosition));
-        float mortar = smoothstep(.412, .505, border + piece * .026) * (1.0 - distanceFade * .65);
-        float beveled = smoothstep(.18, .45, -fract(cobble.y) + .55) * (1.0 - mortar);
-        vec3 flagstone = mix(vec3(.36,.31,.242), vec3(.48,.409,.304), piece);
-        float weather = cos(p.x * .79 + sin(p.y * .83) * 2.0) * sin(p.y * .71 - p.x * .34);
-        flagstone *= 1.0 + drift * .13 + mottle * .11 + beveled * .11 + weather * .115;
-        vec3 stone = mix(flagstone, vec3(.215,.192,.158), mortar * .66);
-        float townLimit = max(abs(p.x) - 22., abs(p.y) - 18.5);
-        float plaza = 1.0 - smoothstep(-.1, 2.2, townLimit + drift * 1.22);
-        float courtyard = length(vec2(p.x * .83, p.y));
-        float band = smoothstep(6.8, 7.05, courtyard) * (1.0 - smoothstep(7.63, 7.9, courtyard));
-        float smallBand = smoothstep(7.17, 7.22, courtyard) * (1.0 - smoothstep(7.47, 7.55, courtyard));
-        stone *= 1.0 - band * .34 + smallBand * .22;
-        stone = mix(stone, vec3(.40,.335,.244) * (1.0+drift*.16), smoothstep(-2.4, .2, townLimit + drift) * .37);
-        diffuseColor.rgb *= mix(mix(gravel, grass, meadow), stone, plaza);
-      ` : 'diffuseColor.rgb *= mix(gravel, grass, meadow);'}
-    `)
-  }
-
   const { width, depth } = region.size
-  const core = groundMesh(region, material, width, depth, 2, 2)
-  // Todas as tiras compartilham a mesma borda de 2 m da malha navegável.
-  const reach = 72
+  const urban = region.terrain.ground.light === 'ground/painted-plaza'
+  const inside = pigmentMaterial(region, width, depth, urban ? 1536 : 384)
+  const core = groundMesh(region, inside, width, depth, 2, 2, width, depth)
+  const reach = 64
+  const worldWidth = width + 2 * reach, worldDepth = depth + 2 * reach
+  const outside = pigmentMaterial(region, worldWidth, worldDepth, 512)
   const sides = [-1, 1].flatMap(side => [
-    groundMesh(region, material, reach, depth, 4, 2, side * (width + reach) / 2, 0),
-    groundMesh(region, material, width + 2 * reach, reach, 2, 4, 0, side * (depth + reach) / 2),
+    groundMesh(region, outside, reach, depth, 4, 2, worldWidth, worldDepth, side * (width + reach) / 2, 0),
+    groundMesh(region, outside, worldWidth, reach, 2, 4, worldWidth, worldDepth, 0, side * (depth + reach) / 2),
   ])
   return { core, sides }
 }
@@ -159,14 +91,14 @@ export function contactTexture() {
   return map
 }
 
-export type Contact = { at: Point; x: number; z: number; lifted?: number }
-export function contacts(region: RegionDef, footprints: Contact[], map: T.Texture) {
+export type Contact = { at: Point; x: number; z: number; yaw?: number; lifted?: number }
+export function contacts(region: RegionDef, footprints: Contact[], map: T.Texture, opacity = 0.66) {
   const geometry = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2)
-  const material = new T.MeshBasicMaterial({ color: '#3e3528', map, transparent: true, opacity: 0.66, depthWrite: false })
+  const material = new T.MeshBasicMaterial({ color: '#3e3528', map, transparent: true, opacity, depthWrite: false })
   const mesh = new T.InstancedMesh(geometry, material, footprints.length)
   const pose = new T.Matrix4()
-  for (const [i, { at, x, z, lifted }] of footprints.entries()) {
-    pose.makeScale(x, 1, z).setPosition(at.x, heightAt(region, at) + (lifted || 0.022), at.z)
+  for (const [i, { at, x, z, yaw, lifted }] of footprints.entries()) {
+    pose.makeRotationY(yaw || 0).scale(new T.Vector3(x, 1, z)).setPosition(at.x, heightAt(region, at) + (lifted || 0.022), at.z)
     mesh.setMatrixAt(i, pose)
   }
   return mesh

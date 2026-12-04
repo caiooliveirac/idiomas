@@ -29,7 +29,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         Promise.all(paintedPeople.filter(id => region.assets.light.includes(id)).map(async id => [id, await readKit(id, signal, '/')] as const)),
         prepareArt(region, variant, signal),
       ])
-      return { kit: new Map(kit.filter((entry): entry is readonly [string, ArrayBuffer] => !!entry[1])), pack }
+      return { kit: new Map(kit.filter(([, buffer]) => !!buffer)), pack }
     },
     async mount(region, bytes, signal) {
       const owned = new RegionResources(), scene = new T.Scene()
@@ -44,18 +44,18 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         const kit = new Map(models)
         const getKit: KitLoader = async id => kit.get(id) || null
         const art = await decodeArt(bytes.pack, renderer, signal)
-        const material = paintedMaterial(art.grain, art.normal)
-        owned.add(new T.Mesh(new T.BufferGeometry(), material))
-        owned.own({ dispose: () => { art.linden?.dispose() } })
-
-        scene.background = skyTexture(region.palette.sky)
-        scene.fog = new T.Fog(region.palette.fog, 30, 95)
-        const generator = new T.PMREMGenerator(renderer)
-        const environment = generator.fromEquirectangular(scene.background)
-        generator.dispose()
-        scene.environment = environment.texture
+        const { light: material, high: pbr } = paintedMaterial(art.grain, art.normal)
+        owned.add(new T.Mesh(art.linden || new T.BufferGeometry(), material))
+        const sky = skyTexture(region.palette.sky)
+        owned.add(new T.Mesh(new T.BufferGeometry(), pbr))
+        owned.own(sky)
+        scene.background = new T.Color(region.palette.sky)
+        const fog = new T.Fog(region.palette.fog, 30, 95)
+        scene.fog = fog
         scene.environmentIntensity = 0.42
-        owned.own({ dispose() { environment.dispose() } })
+        const hasFloat = renderer.extensions.has('EXT_color_buffer_float')
+        let environment: T.WebGLRenderTarget | null = null
+        owned.own({ dispose() { environment?.dispose() } })
         const setSun = lighting(scene, region.palette)
         const rendererPass = regionalRender(renderer, scene)
         owned.own(rendererPass)
@@ -64,7 +64,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         scene.add(land.core, ...land.sides)
 
         const structural = new PaintCells(), picks: RegionVisual['picks'][number][] = []
-        const cameraBlocks: T.Box3[] = [], footprints: Contact[] = []
+        const cameraBlocks: T.Box3[] = [], footprints: Contact[] = [], silhouettes: Contact[] = []
         const signRanges: { sign: T.Object3D; at: Point; range: number }[] = []
         function sign(text: string, matrix: T.Matrix4, x: number, y: number, z: number, w: number, h: number, color: string, yaw = 0) {
           const plate = enamel(text, w, h, color)
@@ -82,6 +82,8 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           const bounds = new T.Box3(new T.Vector3(-width / 2 - 0.10, 0, -depth / 2 - 0.10),
             new T.Vector3(width / 2 + 0.10, design.h + 0.27, depth / 2 + 0.10))
           cameraBlocks.push(bounds.applyMatrix4(matrix))
+          silhouettes.push({ at: { x: center.x + design.h * 0.36, z: center.z - design.h * 0.34 },
+            x: width * 0.62 + design.h * 0.35, z: depth * 0.62, yaw: 0.61 })
           if (lot.sign) sign(lot.sign, matrix, 0, design.signY, design.signZ,
             Math.min(width - 0.6, Math.max(2.5, lot.sign.length * 0.30)), 0.66, design.color)
           if (lot.station) {
@@ -121,9 +123,13 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             scene.add(volume)
             picks.push({ kind: 'station', id: prop.station, object: volume })
           }
-          if (['fountain', 'stall', 'tree', 'pine', 'bench', 'stage', 'ambulance', 'car'].includes(kind)) {
+          if (['tree', 'pine', 'stage', 'stall', 'herb-stall'].includes(kind)) {
+            silhouettes.push({ at: { x: at.x + 1.78 * scale, z: at.z - 1.60 * scale }, x: 2.23 * scale,
+              z: 0.92 * scale, yaw: 0.76 })
+          }
+          if (['fountain', 'stall', 'herb-stall', 'tree', 'pine', 'bench', 'stage', 'ambulance', 'car'].includes(kind)) {
             const radius = (kind === 'fountain' ? 2.4 : kind === 'stage' ? 2.36 : kind === 'tree' ? 1.25 : 1.36) * scale
-            footprints.push({ at, x: radius, z: radius * (kind === 'stall' || kind === 'bench' ? 0.57 : 0.89) })
+            footprints.push({ at, x: radius, z: radius * (kind.endsWith('stall') || kind === 'bench' ? 0.57 : 0.89) })
           }
         }
         const plants = new Map<string, ReturnType<typeof plantGeometries>>()
@@ -194,6 +200,8 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         const actors = [avatar, ...residents.map(r => r.rig)]
         for (const actor of actors) actor.root.traverse(object => { object.castShadow = false })
         if (footprints.length) scene.add(contacts(region, footprints, contact))
+        const castPaint = silhouettes.length ? contacts(region, silhouettes, contact, 0.42) : null
+        if (castPaint) scene.add(castPaint)
 
         const marker = new T.Mesh(new T.RingGeometry(0.35, 0.43, 24).rotateX(-Math.PI / 2),
           new T.MeshBasicMaterial({ color: '#f5dd96', polygonOffset: true, polygonOffsetFactor: -1 }))
@@ -201,6 +209,22 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         scene.add(marker)
         signal.throwIfAborted()
         let at: Point = region.spawns.home
+        const paintwork: T.Mesh[] = []
+        scene.traverse(object => {
+          if ((object as T.Mesh).material === material) paintwork.push(object as T.Mesh)
+        })
+        let richMaterials = false
+        function setMaterials(high: boolean) {
+          if (high === richMaterials) return
+          richMaterials = high
+          if (high && hasFloat && !environment) {
+            const generator = new T.PMREMGenerator(renderer)
+            try { environment = generator.fromEquirectangular(sky) } finally { generator.dispose() }
+          }
+          scene.environment = high ? environment?.texture || null : null
+          scene.background = high ? sky : new T.Color(region.palette.sky)
+          for (const mesh of paintwork) mesh.material = high ? pbr : material
+        }
 
         return {
           scene, ground: [land.core, ...land.sides], picks, cameraBlocks,
@@ -223,8 +247,11 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           },
           render(camera, quality, reduced) {
             const high = quality === 'alta'
+            setMaterials(high)
             structural.lod(at, high, reduced)
-            setSun(at, quality, reduced)
+            const directional = high && !reduced
+            setSun(at, directional)
+            if (castPaint) castPaint.visible = !directional && !reduced
             for (const [i, { resident, rig, badge }] of residents.entries()) {
               const visible = distance(at, resident.at) < (high ? 20 : reduced ? 11 : 14)
               rig.root.visible = visible
@@ -248,11 +275,11 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
                   occludesView(camera.position.x, camera.position.z, at.x, at.z, item.at.x, item.at.z, item.scale * 1.28)
                 if (hidden.has(i) === occludes) continue
                 if (occludes) hidden.add(i); else hidden.delete(i)
-                near.setMatrixAt(i, placement(item.at, item.y, item.yaw, occludes ? 0 : item.scale))
+                near.setMatrixAt(i, placement(item.at, item.y, item.yaw, occludes ? 0.0001 : item.scale))
                 near.instanceMatrix.needsUpdate = true
               }
             }
-            rendererPass.render(camera, quality, reduced)
+            rendererPass.render(camera, quality, directional)
           },
           dispose() { owned.dispose() },
         }
