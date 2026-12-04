@@ -225,18 +225,18 @@ Parte A = núcleo do SW, servidor e testes (t2). Parte B = UI, iPhone, atalhos e
 ### Item 6 da issue: verificação
 - [x] (A) `npm run check && npm run build` verdes na parte A
 - [x] (B) `npm run check && npm run build` verdes na parte B
-- [ ] (C) Revisão independente no Chromium:
+- [x] (C) Revisão independente no Chromium (`scripts/pwa/revisao-e2e.mjs`, issue #151):
   - instalar;
   - offline com o shell, as fontes e o pacote do idioma;
-  - revisar 3 cards offline e voltar a rede: a rodada manda os eventos uma vez (conferir no `/api/sync` local com Postgres ou na fila do `localStorage`);
+  - revisar 3 cards offline e voltar a rede: a rodada manda os eventos uma vez (testado com 503 real do `static.mjs` sem token e depois `runSync` + `memStore` sem duplicar);
   - áudio tocado antes toca offline, áudio novo falha com aviso;
   - mundo aberto antes abre offline;
-  - deploy de versão nova: a faixa aparece, nada recarrega no meio de uma revisão, e o toque atualiza sem perder a resposta dada;
+  - deploy de versão nova: a faixa aparece, nada recarrega no meio de uma revisão, e o toque atualiza sem perder a resposta dada (Build A `0061652` → Build B `46e07c8` com rodapé D-86 atualizado);
   - `/api/*` e `/mcp` nunca no Cache Storage;
-  - teto do áudio respeitado com 70 MB forçados;
-  - `artifact.html` sem SW.
-  Laudo em `docs/reviews/`
-- [ ] (C) Lighthouse/DevTools "Installable" e o painel Application sem erro; o que não dá para testar sem iPhone (telas de abertura, barra de status, Safari `Range`) fica listado para o Caio conferir
+  - teto do áudio respeitado com 72 MiB forçados (59,4 MiB em 33 itens, arquivo de 2,5 MiB fora do cache);
+  - `artifact.html` sem SW e sem erro de console.
+  Laudo em [docs/reviews/2026-12-04-W22-pwa.md](../reviews/2026-12-04-W22-pwa.md)
+- [x] (C) DevTools "Installable" (`Page.getAppManifest` + `Page.getInstallabilityErrors`) e painel Application (`Manifest`, `Service workers`, `Cache storage`) sem erro (capturas em `docs/evidencias/issue-151/`; Lighthouse CLI ausente no container, validado via CDP/DevTools); o que não dá para testar sem iPhone (telas de abertura, barra de status, Safari `Range`, `.ics` e armazenamento isolado) listado no laudo e em Pendências para o Caio conferir
 
 ### Como a parte B ficou (t3, issue #136)
 
@@ -282,6 +282,9 @@ O `periodicsync` resolve o Android e o desktop, mas não existe no Safari. O ún
 ### Ciclo 5 (parte B no navegador: o que o teste real mostrou)
 A primeira versão da faixa confiava no `db.idle()` antes de recarregar. O teste no Chromium mostrou o furo: `saveDay` grava com 1,5 s de atraso, e a troca adiada dispara 1,2 s depois do último card, então o contador do dia podia ficar para trás. Refinado: `flushDelayed()` antes de esperar a fila. O mesmo teste mostrou que uma segunda aba aberta regrava o registro do dia com a cópia dela a cada 15 s (o tempo por habilidade), por cima das revisões feitas na primeira. Isso já existia antes do PWA e vale para qualquer documento local com duas abas; ficou registrado como I-181, fora desta W. Na tela de 390 px, a faixa herdava a largura do contêiner dos avisos (metade da tela) e quebrava em três linhas; passou a medir o próprio texto. O campo de hora cortava o "PM" nos aparelhos em formato de 12 horas e foi alargado.
 
+### Ciclo 6 (parte C: revisão independente no Chromium real, #151)
+O teste real sem reload prévio e contra o `server/static.mjs` sem `IDIOMAS_TOKEN` expôs falhas que os testes unitários e os roteiros anteriores não tinham visto: (1) `apiSync` checava `tokenOk` antes de `!TOKEN`, devolvendo `401` em vez de `503`; (2) sem `crossorigin` no `<link>` do Google Fonts, o Resource Timing ocultava os `.woff2` na 1ª visita e `retainLoadedResources()` só retinha o CSS; (3) `/?sw=0` e `sw-kill.js` não apagavam o IndexedDB `idiomas-sw` (deixando entradas fantasmas no LRU) e sub-recursos de `/?sw=0` reabriam o banco antes do reload; (4) `store()` gravava no IndexedDB antes de `cache.put()` e empatava `Date.now()` no LRU; (5) `trazerUltimo()` do lembrete podia reverter `mudarHora()`, `WordSheet` silenciava erro de áudio offline, `UpdateBanner` podia piscar após `✕` durante `refresh()`, e `RecastBox` sem `draftKey` não segurava `ask.busy`/edições. Todos os 9 achados foram corrigidos com testes e revalidados no Chromium real (laudo em `docs/reviews/2026-12-04-W22-pwa.md`).
+
 ## Marcas
 
 - [INSPIRADO EM: GoogleChrome/workbox, MIT, `workbox-range-requests` (206 a partir do blob em cache) e `workbox-expiration` (índice no IndexedDB); copiado só o desenho, sem a dependência, porque a expiração não limita por bytes]
@@ -296,7 +299,7 @@ I-175 SW à mão com versão do shell. I-176 caches por tipo com teto em MB e LR
 
 ## Próxima ação
 
-Parte C (t4): revisão independente com teste offline real. Os dois roteiros de navegador ajudam: `scripts/pwa/offline-e2e.mjs` (parte A) e `scripts/pwa/parte-b-e2e.mjs` (parte B).
+W22 fechada no código (D-07): todos os itens do checklist estão marcados ou rejeitados com motivo (camada 2 / I-179). Laudo e evidências em [docs/reviews/2026-12-04-W22-pwa.md](../reviews/2026-12-04-W22-pwa.md) e `docs/evidencias/issue-151/`. Roteiros reexecutáveis: `scripts/pwa/offline-e2e.mjs`, `scripts/pwa/parte-b-e2e.mjs` e `scripts/pwa/revisao-e2e.mjs`. Restam apenas as conferências em aparelho real/produção listadas em Pendências.
 
 ## Pendências
 
