@@ -353,11 +353,11 @@
         "W08",
         "W06"
       ],
-      "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0 com humanos Quaternius, texturas PBR e céu HDRI do Poly Haven, NPCs em alemão, missões embutidas e Stadtarchiv estilizado em GLB CC0 (#105)",
+      "state": "Altstadt e Plaza Mayor em three.js (D-85), com kit leve e camada HD do site. As duas cidades têm piso em zonas com 2K e entorno urbano no desktop (#145)",
       "spec": "docs/specs/W21-mundo-3d.md",
       "branch": "claude/project-thread-cx045e",
       "prs": [],
-      "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
+      "next": "Gerar os mapas do piso com scripts/world/hd_ground.mjs no diretório HD do site. Pendências do W21 incluem republicar o Artifact, medir a cidade no celular (I-171), o interior da Notaufnahme (I-166) e os próximos cenários do grupo A (I-167)."
     },
     {
       "id": "W23",
