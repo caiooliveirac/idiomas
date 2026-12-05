@@ -37,9 +37,16 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   const departure = route && railRoutes[route]
   const [choice, setChoice] = useState<StageAction | null>(null)
   const [translated, setTranslated] = useState(false)
-  // A glosa já lida conta como ajuda mesmo ao ocultá-la ou voltar à lista
-  // e reabrir a mesma ação. A memória vale só para este painel e esta aresta.
-  const translatedEdges = useRef(new Set<string>())
+  // Voltar à lista desmonta Challenge. Conservar ajuda (incluindo glosa,
+  // transcrição e word sheet) e erros por aresta durante todo o painel.
+  const challengeMarks = useRef(new Map<string, { assisted: boolean; errors: number }>())
+  const markKey = (a: StageAction) => `${a.quest}/${a.edge.id}`
+  const marksFor = (a: StageAction) => challengeMarks.current.get(markKey(a)) || { assisted: false, errors: 0 }
+  const markAssisted = (a: StageAction) => challengeMarks.current.set(markKey(a), { ...marksFor(a), assisted: true })
+  const markError = (a: StageAction) => {
+    const marks = marksFor(a)
+    challengeMarks.current.set(markKey(a), { ...marks, errors: marks.errors + 1 })
+  }
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ texts: StageText[]; gained: string[]; saved: boolean; note?: string; epilogue?: ReturnType<typeof stageEpilogue> } | null>(null)
   const [error, setError] = useState('')
@@ -61,8 +68,10 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   const v = line && units ? line.nivel[levelFor(line, app.global.langs[line.lingua]?.level, units)] : null
   async function perform(a: StageAction, assisted = false, tentativas = 1, unidades: string[] = []) {
     if (busy) return
-    const edge = assisted || translatedEdges.current.has(a.edge.id) ? a.assisted : a.edge
-    if (!edge) return
+    const marks = marksFor(a)
+    // Inclusive se mudar para "Continuar com tradução" após errar.
+    tentativas = Math.max(tentativas, marks.errors + 1)
+    const edge = (assisted || marks.assisted || tentativas > 1) && a.assisted ? a.assisted : a.edge
     if (a.interaction.tipo === 'viagem') {
       if (!departure || !board({ quest: ESQUECIDO_ID, edge: edge.id, tentativas, unidades }))
         setError('A partida não foi confirmada. Aproxime-se do painel e tente novamente.')
@@ -105,9 +114,11 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
         </> : <>
           <Challenge key={choice.edge.id} edge={choice.edge} line={line} states={units} hasHelp={!!choice.assisted}
             helpLevel={snapshot?.runs[choice.quest]?.ajuda[snapshot.runs[choice.quest].no] || 0}
-            onDone={(assisted, attempts, u) => void perform(choice, (assisted || attempts > 1) && !!choice.assisted, attempts, u)} onBack={() => setChoice(null)} />
+            priorAssisted={marksFor(choice).assisted} priorErrors={marksFor(choice).errors}
+            onAssist={() => { markAssisted(choice) }} onWrong={() => markError(choice)}
+            onDone={(assisted, attempts, u) => void perform(choice, assisted, attempts, u)} onBack={() => setChoice(null)} />
           {choice.assisted && <button className="btn sm ghost" onClick={() => {
-            translatedEdges.current.add(choice.edge.id)
+            markAssisted(choice)
             setTranslated(true)
           }}>Ler com tradução e seguir</button>}
         </>}

@@ -110,7 +110,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     engine.current?.stick(0.1, 0)
     engine.current?.stick(0, 0)
   }, [])
-  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity)
+  // O Diário (Cidade) grava a mesma memória dos moradores. Suspender o hook
+  // até voltar do Diário força a releitura antes do próximo encontro no mundo.
+  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity && !diary && !refreshingStory)
   const activitiesButton = useRef<HTMLButtonElement>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
   const regionalMissions = home?.residents.flatMap(resident => resident.missionId
