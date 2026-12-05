@@ -36,13 +36,20 @@
         "acessoEm": "2026-12-05",
         "acesso": "parcial",
         "nota": "Resumo do GDC 2023 de Paweł Sasko consultado; vídeo integral não analisado. Destaca impacto, concisão, novidade, escolhas e consequências."
+      },
+      {
+        "url": "https://www.reddit.com/r/Witcher3/comments/1edzqys/i_believe_the_bloody_baron_questline_is_the_best/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Jogadores discutem preferência pelo arco, peso emocional e cansaço em novas partidas."
       }
     ],
     "evidencia": {
-      "positiva": "O entrevistador elogia a atuação e a complexidade do personagem; avaliação crítica de um jogador, não dado agregado.",
-      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "positiva": "Em discussão de 2024, jogadores valorizam complexidade moral e profundidade dos personagens; o crítico do PC Gamer também elogia a construção.",
+      "negativa": "No mesmo debate há quem considere a repetição da sequência cansativa nas novas partidas.",
       "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
-      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+      "limite": "Crítica e comentários auto-selecionados não medem satisfação geral; não transportar o tema trágico."
     },
     "antipadrao": "Converter tragédia em charme, desculpar abuso ou reduzir toda escolha a herói versus vilão.",
     "natureza": "recorrente",
@@ -127,13 +134,20 @@
         "acessoEm": "2026-12-05",
         "acesso": "parcial",
         "nota": "Resumo do GDC 2023 de Paweł Sasko consultado; vídeo integral não analisado. Destaca impacto, concisão, novidade, escolhas e consequências."
+      },
+      {
+        "url": "https://www.reddit.com/r/Witcher3/comments/1vcmnu6/just_finished_the_bloody_baron_quest_i_feel_awful/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Debate sobre impacto das escolhas e frustração com desfechos difíceis de antecipar."
       }
     ],
     "evidencia": {
-      "positiva": "O autor da matéria do PC Gamer valoriza os caminhos diferentes como motivo de revisitar a aventura.",
-      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "positiva": "Jogadores relatam impacto emocional e percepção de que suas decisões mudam as vidas ao redor.",
+      "negativa": "O mesmo debate inclui quem recarregou a partida por não prever o desfecho e quem questiona consequências que não ficam claras.",
       "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
-      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+      "limite": "Relatos anedóticos; cabe preservar impacto em escala leve e sinalizar consequências, não levar a tragédia à feira."
     },
     "antipadrao": "Falsa escolha: todos os caminhos terminam em texto igual ou punição secreta.",
     "natureza": "cotidiano",
@@ -218,13 +232,20 @@
         "acessoEm": "2026-12-05",
         "acesso": "lida",
         "nota": "Percurso turístico descreve Martinstor e ampliação do início do século XX; conferir datas finas no acervo."
+      },
+      {
+        "url": "https://www.reddit.com/r/witcher/comments/1da5a76/bloody_baronvelen/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de 2024 sobre ritmo, ambiente regional e preferências por diferentes regiões."
       }
     ],
     "evidencia": {
-      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
-      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "positiva": "Há quem considere a relação entre ambiente regional e arco narrativo um destaque do jogo.",
+      "negativa": "Outros consideram a sequência inicial arrastada ou o tom regional cansativo.",
       "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
-      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+      "limite": "Opiniões em tópico de fãs; não generalizar nem tratar intensidade dramática como qualidade."
     },
     "antipadrao": "Colar a mesma aventura em qualquer bairro, ou reduzir toda região a uma única tragédia.",
     "natureza": "misterio",

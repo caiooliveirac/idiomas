@@ -29,13 +29,20 @@
         "acessoEm": "2026-12-05",
         "acesso": "lida",
         "nota": "David Walgrave explica o princípio N+1: situações com soluções sistêmicas e alternativas quando recursos faltam."
+      },
+      {
+        "url": "https://fr.reddit.com/r/BaldursGate3/comments/1cdx0ot/funniest_thing_that_happened_on_bg3/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Jogadores narram situações não previstas na primeira partida, inclusive uma aparição decorrente de ignorar uma tarefa."
       }
     ],
     "evidencia": {
-      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "positiva": "Um participante aprecia que a não realização de uma tarefa muito antes produziu uma interação inesperada em outra sessão.",
       "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
       "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
-      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+      "limite": "Um relato de permutação não garante que toda escolha do jogo tenha alternativa satisfatória."
     },
     "antipadrao": "Fetch quest disfarçada: duas opções que só mandam ao mesmo destino e têm o mesmo custo.",
     "natureza": "cotidiano",
@@ -113,13 +120,20 @@
         "acessoEm": "2026-12-05",
         "acesso": "lida",
         "nota": "David Walgrave explica o princípio N+1: situações com soluções sistêmicas e alternativas quando recursos faltam."
+      },
+      {
+        "url": "https://no.reddit.com/r/BaldursGate3/comments/1nhs7ts/quests_that_are_auto_completed_when_entering/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Jogador relata confusão sobre encerramento automático de tarefas ao visitar outra área."
       }
     ],
     "evidencia": {
       "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
-      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "negativa": "Um jogador não esperava que entrar em uma região encerrasse objetivos anteriores e pergunta como poderia retomar o caminho.",
       "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
-      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+      "limite": "Relato específico sobre transição de região, não sobre toda missão; recomenda alternativas e avisos claros na cidade."
     },
     "antipadrao": "Softlock por NPC ausente, ou NPC substituto que sabe fatos que nunca poderia saber.",
     "natureza": "cotidiano",
