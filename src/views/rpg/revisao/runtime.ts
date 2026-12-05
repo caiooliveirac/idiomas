@@ -6,7 +6,9 @@ import * as db from '../../../lib/store'
 import { encounterEvent, logEvent, readEvents, type LearningEvent } from '../../../lib/events'
 import type { Card } from '../../../lib/fsrs'
 import { PERFIS, disponivel } from '../../../lib/rpg/revisao/perfis'
-import type { Encontro } from '../../../lib/rpg/revisao/adaptador'
+import { momentoCurado, type Encontro } from '../../../lib/rpg/revisao/adaptador'
+import { loadRun } from '../../../lib/rpg/save'
+import { storyOf } from '../../../lib/rpg/stories'
 import type { Entrada } from '../../../lib/rpg/revisao/avaliar'
 import { norm, tokenize } from '../../../lib/text'
 import {
@@ -46,11 +48,30 @@ async function vigente(e: Encontro) {
   return mesmoVencimento(e, c, Date.now()) && mesmoVencimento(e, salvo || undefined, Date.now()) ? c : undefined
 }
 
+// Uma sessão da história vive exatamente naquele nó. Retomar outra aba não transforma
+// a pergunta em pedido genérico da rua; um avanço de capítulo invalida até o recibo local.
+async function momentoAtivo(e: Encontro) {
+  if (!e.momento) return true
+  const m = momentoCurado(e.momento)
+  if (!m || m.id !== e.momento.id || m.npc !== e.npc || m.lingua !== e.lang || m.lugarId !== e.lugarId) return false
+  const def = storyOf(m.quest, 'A0')?.def
+  if (!def) return false
+  await db.idle()
+  const run = await loadRun(def)
+  return !run.terminada && run.no === m.no
+}
+
 export async function carregarRevisao(lang: string): Promise<DadosRevisao> {
   const [raw, historico] = await Promise.all([db.get(caminho(lang)), readEvents(lang)])
   let estado = restaurarFeedback(limpar(lang, raw, Date.now()), historico)
   // Card apagado, suspenso, editado na agenda ou avaliado direto: não cobrar a cena antiga.
-  if (estado.sessao && !estado.sessao.resultado && !mesmoVencimento(estado.sessao.encontro, cardAtual(estado.sessao.encontro), Date.now())) estado = sair(estado)
+  if (estado.sessao && (!await momentoAtivo(estado.sessao.encontro)
+    || (!estado.sessao.resultado && !mesmoVencimento(estado.sessao.encontro, cardAtual(estado.sessao.encontro), Date.now())))) estado = sair(estado)
+  const s = estado.sessao
+  if (s?.encontro.momento && !s.resultado && !s.consultouFonte
+    && historico.some(ev => ev.kind === 'encounter' && ev.t >= s.shownAt && ev.src.startsWith('rpg:item:') && ev.items?.includes(norm(s.encontro.cena.alvo)))) {
+    estado = { ...estado, sessao: { ...s, consultouFonte: true } }
+  }
   return { estado, historico }
 }
 
@@ -58,6 +79,9 @@ const guardar = (x: EstadoRevisao) => db.setNow(caminho(x.lang), x)
 
 function exposicao(s: Sessao, tipo: TipoExposicao) {
   const e = s.encontro
+  // As alternativas semânticas do pack estão em português; não fingir que são
+  // novas formas alemãs. O opt-in e a escolha constam na sessão/evidência da revisão.
+  if (tipo === 'opcoes' && e.cena.reconhecimentoAceita) return
   const texto = tipo === 'revelado' ? e.cena.alvo : tipo === 'opcoes' ? e.cena.opcoes!.join(' ') : e.cena.fala
   const formas = tokenize(texto, e.lang).filter(t => t.word).map(t => norm(t.t))
   const extra = metaExposicao(s, Date.now(), tipo)
@@ -68,10 +92,14 @@ function exposicao(s: Sessao, tipo: TipoExposicao) {
 export function abrirEncontro(e: Encontro): Promise<DadosRevisao> {
   return serial(e.lang, async () => {
     const d = await carregarRevisao(e.lang)
-    if (d.estado.sessao?.encontro.key === e.key) return d // retomada, não reinicia pistas
+    if (d.estado.sessao?.encontro.key === e.key && d.estado.sessao.encontro.momento?.id === e.momento?.id) return d // retomada, não reinicia pistas
     if (d.historico.some(ev => ev.id === reviewId(e)) || !await vigente(e)) throw new EncontroIndisponivel('Este pedido não está mais pendente. Você pode revisar direto.')
-    const p = PERFIS[e.lang]?.find(p => p.npc === e.npc)
-    if (!p || disponivel(p, new Date())?.lugar.id !== e.lugarId) throw new EncontroIndisponivel('A pessoa mudou de lugar. Este pedido pode esperar; a revisão direta continua disponível.')
+    if (e.momento) {
+      if (!await momentoAtivo(e)) throw new EncontroIndisponivel('A conversa já seguiu. A revisão direta continua disponível.')
+    } else {
+      const p = PERFIS[e.lang]?.find(p => p.npc === e.npc)
+      if (!p || disponivel(p, new Date())?.lugar.id !== e.lugarId) throw new EncontroIndisponivel('A pessoa mudou de lugar. Este pedido pode esperar; a revisão direta continua disponível.')
+    }
     const estado = iniciar(d.estado, e, Date.now())
     if (estado === d.estado) throw new EncontroIndisponivel('Já há um pedido aberto ou o limite de hoje foi atingido.')
     // Antes de mostrar a fala, persiste a sessão e reserva uma das visitas do dia.
@@ -121,9 +149,9 @@ export async function finalizarEncontro(lang: string, key: string, resposta: str
     // 'type' prova recuperação lexical, não competência de produzir frases inteiras.
     const { event } = rateCard({
       code: lang, card: c, grade: r.grade, where: 'npc:' + s.encontro.npc, format: escolha ? 'choose' : 'type',
-      flipped: s.pistas === 3, shownAt: Math.min(t, s.shownAt), eventId: reviewId(s.encontro),
+      flipped: s.pistas === 3 || !!s.consultouFonte, shownAt: Math.min(t, s.shownAt), eventId: reviewId(s.encontro),
       modality: escolha ? 'read' : canal === 'ditado' ? 'speak' : 'write',
-      res: { grade: r.grade, verdict: r.grade === 1 ? 'wrong' : r.independente || escolha ? 'ok' : 'near', ms: Math.max(0, t - s.shownAt), tries: 1, hints: s.pistas },
+      res: { grade: r.grade, verdict: r.grade === 1 ? 'wrong' : r.independente || escolha ? 'ok' : 'near', ms: Math.max(0, t - s.shownAt), tries: 1, hints: s.consultouFonte ? Math.max(1, s.pistas) : s.pistas },
       evidence: evidencia(feito, canal, d.historico),
     })
     // O recibo só fica concluído após as gravações enfileiradas pelo reviewCore.

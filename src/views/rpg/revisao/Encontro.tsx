@@ -28,6 +28,7 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
 }) {
   const { encontro: e, pistas, resultado: r } = s
   const cena = e.cena, npc = WORLD_NPCS[e.npc]
+  const historia = !!e.momento
   const [resposta, setResposta] = useState('')
   const [entrada, setEntrada] = useState<Entrada>('texto')
   const [escolha, setEscolha] = useState('')
@@ -38,12 +39,12 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
   return (
     <article className="grid gap-2.5" aria-label="Pedido de revisão por NPC">
       <header className="grid gap-1">
-        <div className="text-[12px] text-muted uppercase tracking-wider">{MODALIDADES[cena.modalidade]} · {cena.nivel}</div>
+        <div className="text-[12px] text-muted uppercase tracking-wider">{historia ? 'Na oficina, com a carta' : MODALIDADES[cena.modalidade]} · {cena.nivel}</div>
         <h3 className="display text-[23px] leading-tight">{npc.nome}</h3>
         <p className="flex items-baseline gap-1.5 text-[13px] text-muted"><Icon n="map" size={14} />{e.lugar}</p>
       </header>
       {!r && <>
-        <p className="text-[13.5px] leading-snug">{cena.motivo}</p>
+        <p className={historia ? "text-[13.5px] text-muted italic" : "text-[13.5px] leading-snug"}>{cena.motivo}</p>
         <div className="card p-2.5 grid gap-1.5 border-l-4" style={{ borderLeftColor: 'var(--y)' }}>
           <p lang={e.lang} className="font-read text-[18px] leading-snug">„{cena.fala}“</p>
           {cena.glosa && <p className="text-muted text-[13px] leading-snug">{cena.glosa}</p>}
@@ -54,7 +55,7 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
         <section role="status" className="card p-4 grid gap-2" style={{ borderTop: `3px solid var(--${r.grade === 1 ? 'red' : 'ok'})` }}>
           <div className="flex gap-2 flex-wrap items-baseline">
             <b className="text-[17px]" style={{ color: r.grade === 1 ? 'var(--red)' : 'var(--ok)' }}>
-              {r.grade === 1 ? (pistas === 3 ? 'Resposta revelada' : 'Vamos corrigir') : r.independente ? 'Você lembrou!' : 'Termo correto, com apoio'}
+              {r.grade === 1 ? (pistas === 3 ? 'Resposta revelada' : historia ? 'Vamos olhar a anotação juntos.' : 'Vamos corrigir') : r.independente ? 'Você lembrou!' : 'Termo correto, com apoio'}
             </b>
             <span className="tag">{NOTAS[r.grade]}</span>
           </div>
@@ -64,11 +65,11 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
             <b lang={e.lang} className="font-read text-[24px]">{r.correcao}</b>
             <button className="btn sm ghost ml-2" aria-label="Ouvir resposta" onClick={() => falar(e, r.correcao)}><Icon n="sound" size={16} /></button>
           </div>
-          {!r.correta && <p className="text-[13px] text-muted">Sentido procurado: {cena.pedido}.</p>}
-          {r.correta && r.grade !== 1 && <p className="text-[13px]">Forma aceita. O artigo é opcional nesta recuperação.</p>}
-          <p className="text-[14px]">{r.grade === 1 ? cena.reparo : cena.sucesso} {npc.nome} vai lembrar da sua ajuda.</p>
+          {!historia && !r.correta && <p className="text-[13px] text-muted">Sentido procurado: {cena.pedido}.</p>}
+          {r.correta && r.grade !== 1 && <p className="text-[13px]">{historia ? s.modo === 'reconhecimento' ? 'Sentido reconhecido, sem produção em alemão.' : 'Forma aceita da gravação.' : 'Forma aceita. O artigo é opcional nesta recuperação.'}</p>}
+          <p className="text-[14px]">{r.grade === 1 ? cena.reparo : cena.sucesso} {!historia && `${npc.nome} vai lembrar da sua ajuda.`}</p>
           <p className="text-muted text-[12.5px]">Agenda de Cards atualizada · {ESTAGIOS[estagio(e.lang, e.cardId, historico)]}</p>
-          <button className="btn y" disabled={busy} onClick={onSair}>Voltar às Pessoas</button>
+          <button className="btn y" disabled={busy} onClick={onSair}>{historia ? 'Continuar a conversa' : 'Voltar às Pessoas'}</button>
           <details className="text-[13px] text-muted">
             <summary className="cursor-pointer">Reler o pedido</summary>
             <p lang={e.lang} className="font-read text-[16px] mt-1">{cena.fala}</p>
@@ -81,13 +82,16 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
             {(cena.glosa || !cena.fala.includes(cena.pedido)) && <p className="text-[16px] font-semibold">{cena.pedido}</p>}
           </div>
           {pistas > 0 && <div className="rounded-lg border p-3 grid gap-1.5 text-[13.5px]" style={{ background: 'var(--soft)' }}>
-            {cena.pistas.slice(0, pistas).map((h, i) => <p key={i}><b>{i + 1}/3 · {PISTAS[i]}:</b> <span lang={i === 2 ? e.lang : undefined}>{h}</span></p>)}
+            {cena.pistas.slice(0, pistas).map((h, i) => <p key={i}><b>{historia ? 'Pista da fotografia' : `${i + 1}/3 · ${PISTAS[i]}`}:</b> <span lang={historia || i === 2 ? e.lang : undefined}>{h}</span></p>)}
+            {historia && cena.pistaGlosa && <p className="text-muted">{cena.pistaGlosa}</p>}
+            {historia && <button type="button" className="btn sm ghost justify-self-start" onClick={() => falar(e, cena.pistas[0])}><Icon n="sound" size={16} /> Ouvir a pista</button>}
             {pistas === 3 && <p className="text-muted">A resposta está visível. Se concluir, a nota será De novo; sair não muda o agendamento.</p>}
           </div>}
+          {s.consultouFonte && <p className="text-[13px] text-muted">Você voltou à ficha da lembrança nesta conversa. Se responder agora, será uma tentativa com a solução consultada; você também pode seguir sem nota.</p>}
           {temOpcoes ? (
             <fieldset disabled={busy} className="grid gap-1.5">
               <legend className="text-muted text-[12.5px] mb-1">Reconhecimento (não conta como produção)</legend>
-              {cena.opcoes!.map(o => <label key={o} className="card p-2 flex items-center gap-2" lang={e.lang}>
+              {cena.opcoes!.map(o => <label key={o} className="card p-2 flex items-center gap-2" lang={cena.reconhecimentoAceita ? "pt" : e.lang}>
                 <input type="radio" name="reconhecer" value={o} checked={escolha === o} onChange={() => setEscolha(o)} />{o}
               </label>)}
             </fieldset>
@@ -96,17 +100,18 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
               <label htmlFor="npc-resposta" className="block text-[13px] font-semibold mb-1">Sua resposta em {byCode(e.lang).pt.toLowerCase()}</label>
               <div className="flex items-stretch gap-2" lang={e.lang}>
                 <input id="npc-resposta" className="input min-w-0 flex-1" type="text" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={300}
-                  placeholder="Termo (artigo opcional)" disabled={busy} value={resposta} onChange={ev => { setResposta(ev.target.value); setEntrada('texto') }} />
+                  placeholder={historia ? "A frase que você lembra…" : "Termo (artigo opcional)"} disabled={busy} value={resposta} onChange={ev => { setResposta(ev.target.value); setEntrada('texto') }} />
                 {!busy && <Mic value={resposta} onText={t => { setResposta(t.slice(0, 300)); setEntrada('ditado') }} />}
               </div>
             </div>
           )}
-          <button type="submit" className="btn y w-full" disabled={busy || (!atual.trim() && pistas < 3)}>{busy ? 'Aguarde…' : pistas === 3 ? 'Concluir com ajuda' : 'Entregar resposta'}</button>
+          <button type="submit" className="btn y w-full" disabled={busy || (!atual.trim() && pistas < 3)}>{busy ? 'Aguarde…' : pistas === 3 ? 'Concluir com ajuda' : historia ? 'Responder à Frau Sommer' : 'Entregar resposta'}</button>
           <div className="flex flex-wrap gap-2">
-            {pistas < 3 && <button type="button" className="btn sm ghost flex-1" disabled={busy} onClick={onPista}>{PISTAS[pistas]} ({pistas + 1}/3)</button>}
-            <button type="button" className="btn sm ghost" disabled={busy} onClick={onSair}>Agora não</button>
+            {pistas < (historia ? 1 : 3) && <button type="button" className="btn sm ghost flex-1" disabled={busy} onClick={onPista}>{historia ? 'Pedir uma pista' : `${PISTAS[pistas]} (${pistas + 1}/3)`}</button>}
+            {historia && <button type="button" className="btn sm ghost" disabled={busy} onClick={() => onResponder('Não lembro', 'texto')}>Não lembro agora</button>}
+            <button type="button" className="btn sm ghost" disabled={busy} onClick={onSair}>{historia ? 'Só acompanhar (sem nota)' : 'Agora não'}</button>
           </div>
-          {pistas > 0 && pistas < 3 && !temOpcoes && cena.opcoes && <button type="button" className="text-[13px] underline justify-self-start" disabled={busy} onClick={onReconhecer}>Prefiro reconhecer entre opções</button>}
+          {(historia || pistas > 0) && pistas < 3 && !temOpcoes && cena.opcoes && <button type="button" className="text-[13px] underline justify-self-start" disabled={busy} onClick={onReconhecer}>{historia ? 'Lembro do sentido, não das palavras' : 'Prefiro reconhecer entre opções'}</button>}
         </form>
       )}
       <button className="btn sm ghost justify-self-start" disabled={busy} onClick={onDireta}>Revisar direto →</button>
@@ -114,9 +119,9 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
   )
 }
 
-export function RevisaoPessoas({ lang, w, prov, inv, onChange, onDireta, children }: {
+export function RevisaoPessoas({ lang, w, prov, inv, onChange, onDireta, onHistoria, children }: {
   lang: string; w: BondWorld; prov: Provenance; inv: Inventory
-  onChange: (w: BondWorld) => void; onDireta: () => void; children: ReactNode
+  onChange: (w: BondWorld) => void; onDireta: () => void; onHistoria: (quest: string) => void; children: ReactNode
 }) {
   useApp()
   const [dados, setDados] = useState<DadosRevisao | null>(null)
@@ -137,7 +142,7 @@ export function RevisaoPessoas({ lang, w, prov, inv, onChange, onDireta, childre
   // Consequência narrativa, não linguística, no vínculo que já existe. O termo,
   // a nota e a evidência ficam só no documento/log do idioma. Idempotente por dia.
   useEffect(() => {
-    if (!s?.resultado) return
+    if (!s?.resultado || s.encontro.momento) return
     const fato = s.resultado.grade === 1 ? 'pedido-npc:reparado' : 'pedido-npc:atendido'
     const next = lembrar(w, s.encontro.npc, fato)
     if (next !== w) onChange(next)
@@ -159,6 +164,19 @@ export function RevisaoPessoas({ lang, w, prov, inv, onChange, onDireta, childre
   const mutarCena = (f: () => Promise<DadosRevisao['estado']>) => acao(async () => ({ historico: dados?.historico || [], estado: await f() }))
   const fechar = () => { if (s) void mutarCena(() => fecharEncontro(lang, s.encontro.key)); stopSpeaking() }
   const perfil = L(lang)?.prof, fila = perfil && !s ? queueFor(lang) : [], agora = Date.now()
+  // Uma conversa que pertence ao Diário continua lá: não mostra o gabarito
+  // nem muda de contexto ao visitar a aba Pessoas durante a recuperação.
+  if (s?.encontro.momento && s.encontro.lang === lang) return (
+    <div className="grid gap-3">
+      <section className="card p-3 grid gap-2">
+        <p>Frau Sommer está com a carta sobre a bancada da oficina.</p>
+        <button className="btn" onClick={() => onHistoria(s.encontro.momento!.quest)}>Retomar a conversa no Diário</button>
+        {!s.resultado && <button className="btn sm ghost" disabled={busy} onClick={fechar}>Deixar este pedido para Cards</button>}
+        {erro && <p role="alert" className="text-red text-[13px]">{erro}</p>}
+      </section>
+      {children}
+    </div>
+  )
   if (s && s.encontro.lang === lang) return (
     <div ref={raiz} className="grid gap-3">
       {erro && <p role="alert" className="text-red text-[13px]">{erro}</p>}

@@ -267,18 +267,21 @@ export const FICHAS_LANTERNA: Record<string, FichaItem> = {
   },
 }
 
-// Handoff para r2t4: um único momento de recuperação com motivo dentro da carta. A seleção
-// semântica do Diário hoje é reconhecimento voluntário, NÃO produção lexical nem nota FSRS.
-// O adaptador poderá inserir a resposta aberta neste nó, levando a mesma consequência.
+// Momento de recuperação dentro da carta. O adaptador usa este conteúdo só quando
+// a expressão contextual está vencida; a história conserva as saídas sem revisão.
 export const LANTERNA_REENCONTROS = [{
   id: 'lanterna-gravacao-reencontro', lingua: 'de' as const, termo: 'lanterna-convite',
   quest: LANTERNA_CAP2, no: 'pergunta', npc: 'frau-sommer', lugarId: 'werkstatt',
   lugar: OFICINA, pergunta: LANTERNA_CENAS.pergunta, pista: LANTERNA_CENAS.pista,
   aceita: ['Ein Platz ist frei', 'Platz ist frei', 'Ein Platz ist noch frei', 'Der Platz ist frei', 'Ein freier Platz'],
+  reconhecimento: {
+    opcoes: ['Um aviso de fim do expediente', 'Um convite: havia um lugar para alguém se sentar'],
+    aceita: ['Um convite: havia um lugar para alguém se sentar'],
+  },
   criterio: 'Recuperar a expressão de lugar livre para se sentar. Para a nota de produção, aceitar as variantes curadas (caixa, espaços e pontuação externa não importam); reconhecer o sentido entre opções ou consultar a anotação não prova recuperação independente.',
   aoLembrar: 'Sommer escreve a frase no cartão e abre a carta.',
   aoEsquecer: 'Sommer consulta a anotação da primeira visita, escreve a frase sem repreensão e abre a mesma carta. Nenhum item, capítulo ou vínculo depende do acerto.',
-  rotas: { reconhecimento: 'lanterna-relembrar', pista: 'lanterna-pedir-pista', certo: 'lanterna-dizer-convite', esquecimento: 'lanterna-consultar' },
+  rotas: { reconhecimento: 'lanterna-relembrar', pista: 'lanterna-pedir-pista', certo: 'lanterna-dizer-convite', recuperacao: 'lanterna-recuperacao-certa', esquecimento: 'lanterna-consultar' },
   nos: { lembrou: 'lembrou', anotacao: 'anotacao', segue: 'segredo' },
 }] as const
 
@@ -371,6 +374,8 @@ export function lanternaQuest2(): QuestDef {
         ]),
       n('pergunta', OFICINA, 'Ela quer deixar um cartão junto à janela. A ponta do lápis espera o que você disser.',
         H('Ela quer a frase que vocês leram na primeira visita.', 'Pense no momento em que virou a lanterna.', 'Lembre da cadeira desocupada na fotografia.', 'Se não vier à memória, peça a anotação.', 'Ela guardou a anotação. Consulte-a e continuem a conversa.'), [
+          // Passagem consumida pelo recibo do adaptador; nunca é uma opção de produção sem tentativa na UI.
+          ir('lanterna-recuperacao-certa', 'Contar a frase que lembrou', 'lembrou', { acao: 'perguntar' }),
           ir('lanterna-relembrar', 'Tentar lembrar o sentido da frase', 'resposta', { acao: 'perguntar' }),
           ir('lanterna-pedir-pista', 'Pedir uma pista', 'pista', { acao: 'perguntar', marca: [LEMBRA_PISTA] }),
           ir('lanterna-consultar', 'Não lembro agora. Podemos consultar a anotação?', 'anotacao', { acao: 'perguntar' }),

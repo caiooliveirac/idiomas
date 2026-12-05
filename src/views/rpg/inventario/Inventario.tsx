@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp, L } from '../../../state'
 import { norm } from '../../../lib/text'
 import { byCode } from '../../../lib/languages'
-import { WORLD_CATALOG } from '../../../lib/rpg/stories'
+import { WORLD_CATALOG, storyOf } from '../../../lib/rpg/stories'
 import { count, type Inventory, type ItemDef } from '../../../lib/rpg/items'
 import type { Provenance, Origin } from '../../../lib/rpg/provenance'
 import { emptyCasa, lugaresDe, loadCasa, ondeEsta, reconciliar, type CasaState } from '../../../lib/rpg/casa'
@@ -30,12 +30,13 @@ function Selo({ ficha }: { ficha: FichaItem }) {
 interface Props {
   inv: Inventory
   inicial?: string
+  onDireta?: () => void
   prov: Provenance
   hist: Historico
   avaliacao: number
   onEfeito?: (ef: Efeito) => boolean
 }
-export function Inventario({ inv, prov, hist, avaliacao, onEfeito, inicial }: Props) {
+export function Inventario({ inv, prov, hist, avaliacao, onEfeito, inicial, onDireta }: Props) {
   const [visao, setVisao] = useState<'objetos' | 'historia'>('objetos')
   const [busca, setBusca] = useState('')
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
@@ -60,7 +61,7 @@ export function Inventario({ inv, prov, hist, avaliacao, onEfeito, inicial }: Pr
   const escolhido = selecionado ? CAT.get(selecionado) : undefined
   const voltar = () => setSelecionado(null)
   if (escolhido) return <Inspecao key={escolhido.id} d={escolhido} inv={inv} origem={prov[escolhido.id]} hist={hist}
-    casa={casaAtual} casaPronta={!!casa} avaliacao={avaliacao} onVoltar={voltar} onEfeito={onEfeito && (ef => {
+    onDireta={onDireta} casa={casaAtual} casaPronta={!!casa} avaliacao={avaliacao} onVoltar={voltar} onEfeito={onEfeito && (ef => {
       const ok = onEfeito(ef)
       if (ok && ef.casa) setCasa(ef.casa)
       return ok
@@ -99,8 +100,8 @@ export function Inventario({ inv, prov, hist, avaliacao, onEfeito, inicial }: Pr
   </div>
 }
 
-function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar, onEfeito }: {
-  d: ItemDef; inv: Inventory; origem?: Origin; hist: Historico; casa: CasaState; casaPronta: boolean; avaliacao: number; onVoltar: () => void; onEfeito?: Props['onEfeito']
+function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar, onEfeito, onDireta }: {
+  d: ItemDef; inv: Inventory; origem?: Origin; hist: Historico; casa: CasaState; casaPronta: boolean; avaliacao: number; onVoltar: () => void; onEfeito?: Props['onEfeito']; onDireta?: () => void
 }) {
   const { global } = useApp()
   const painel = useRef<HTMLElement>(null)
@@ -207,7 +208,7 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
             <span><b lang={lang}>{t.forma}</b>{glossario && <span className="text-muted text-[13px]"> · {t.glosa}</span>}
               <span lang={lang} className="block font-read text-[14px] mt-0.5">{t.frase}</span>
               {glossario && <span className="block text-muted text-[12.5px]">{t.traducao}</span>}
-              {t.fonte && <span className="block text-muted text-[11.5px]">{t.fonte.tipo === 'gravacao' ? 'Gravação da base' : t.fonte.tipo === 'recibo' ? 'Recibo de 1998' : 'Fala na oficina'} · O vidro vermelho</span>}
+              {t.fonte && <span className="block text-muted text-[11.5px]">{t.fonte.tipo === 'gravacao' ? 'Gravação' : t.fonte.tipo === 'recibo' ? 'Recibo' : 'Fala'} · {storyOf(t.fonte.quest, 'A0')?.def.titulo.split(' · ').at(-1) || t.fonte.quest}</span>}
               {salvo && <span className="block inv-term-saved">{salvo.mesmo ? 'Na revisão desde ' : 'Já está na sua revisão desde '}{new Date(salvo.desde).toLocaleDateString('pt-BR')}{!salvo.mesmo && ' · selecione para anexar este contexto'}</span>}
             </span>
           </label>
@@ -215,6 +216,7 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
         <button className="btn justify-center" disabled={!selecionados.length || !noIdioma} onClick={salvar}><Icon n="cards" size={18} /> Guardar na revisão{selecionados.length ? ` (${selecionados.length})` : ''}</button>
         {nota && <p className="inv-note text-[13px]" role="status">{nota}</p>}
         {termos.some(t => t.fonte) && <p className="text-[12px] text-muted">As cartas novas entram em Cards. Após a primeira revisão, o FSRS decide quando voltam a vencer; uma conversa futura pode reencontrar o que você guardou.</p>}
+        {onDireta && termos.some(t => t.fonte && jaSalvo(t)?.mesmo) && <button className="btn sm ghost justify-self-start" onClick={onDireta}>Abrir Cards</button>}
       </> : <p className="text-muted text-[13px]">Este objeto antigo ainda não tem termos curados. Você pode ouvir seu nome e consultar a procedência.</p>}
     </section>
 

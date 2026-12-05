@@ -37,6 +37,7 @@ export interface BagProps {
   inv: Inventory
   registro: RegistroPosse
   inspecionar?: string
+  onDireta?: () => void
   prov?: Provenance
   skills?: SkillLog
   /** grava inventário, procedência e skills (a Aventura salva) */
@@ -48,7 +49,7 @@ export interface BagProps {
 type Sub = 'rua' | 'feira' | 'lojas' | 'albuns' | 'bolsa'
 type Open = { key: string; fala: LootFala; then: (assistida: boolean, tentativas: number) => void }
 
-export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar, registro, inspecionar }: BagProps) {
+export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar, registro, inspecionar, onDireta }: BagProps) {
   const [sub, setSub] = useState<Sub>(inspecionar || !onChange ? 'bolsa' : 'rua')
   const [open, setOpen] = useState<Open | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -230,7 +231,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar, registro
       </>}
 
       {sub === 'lojas' && <Lojas inv={inv} onEfeito={aplicarEfeito} onInventario={() => { setSub('bolsa'); setMsg(null) }} />}
-      {sub === 'bolsa' && <Inventario inicial={inspecionar} inv={inv} prov={prov} hist={hist} avaliacao={aval} onEfeito={onChange && aplicarEfeito} />}
+      {sub === 'bolsa' && <Inventario inicial={inspecionar} onDireta={onDireta} inv={inv} prov={prov} hist={hist} avaliacao={aval} onEfeito={onChange && aplicarEfeito} />}
     </div>
   )
 }
