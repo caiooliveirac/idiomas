@@ -109,6 +109,7 @@ export function RetornoOficio1845({ visita, objetivo }: { visita: Visita1845; ob
   const conseq = consequencia1845(visita.run.no, visita.prov)
   const doc = conseq.documento
   const velocidade = visita.level === 'A0' ? 0.85 : 1
+  const [traducao, setTraducao] = useState(false) // tradução opcional, como nas demais falas da visita
 
   return (
     <div className="grid gap-3">
@@ -130,13 +131,16 @@ export function RetornoOficio1845({ visita, objetivo }: { visita: Visita1845; ob
         <section className="card p-3 grid gap-2" aria-label="Memória no arquivo">
           <h3 className="text-sm font-semibold">Dr. Lenz · Arquivo da cidade<span className="font-normal text-muted"> · lembra deste desfecho</span></h3>
           <TapText text={conseq.memoria.fala.de} code="de" className="text-[16px] leading-snug" />
-          <p className="text-sm text-muted" lang="pt">{conseq.memoria.fala.pt}</p>
-          <button
-            className="btn sm ghost justify-self-start"
-            onClick={() => void speak([{ text: conseq.memoria!.fala.de }], 'de', velocidade, undefined, { semServidor: true })}
-          >
-            <Icon n="sound" size={16} />Ouvir
-          </button>
+          {traducao && <p className="text-sm text-muted" lang="pt">{conseq.memoria.fala.pt}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="btn sm ghost"
+              onClick={() => void speak([{ text: conseq.memoria!.fala.de }], 'de', velocidade, undefined, { semServidor: true })}
+            >
+              <Icon n="sound" size={16} />Ouvir
+            </button>
+            <button className="btn sm ghost" aria-pressed={traducao} onClick={() => setTraducao(x => !x)}>{traducao ? 'Ocultar tradução' : 'Mostrar tradução'}</button>
+          </div>
         </section>
       )}
 
@@ -149,7 +153,7 @@ export function RetornoOficio1845({ visita, objetivo }: { visita: Visita1845; ob
       ) : (
         <aside className="rounded-lg border p-3 grid gap-1 text-sm">
           <h3 className="font-semibold">Outra rota com ofício (Investigação 1)</h3>
-          <p>Com Investigação 1, o livro de carga de 1845 abre um segundo caminho para a caixa 72 e gera um extrato próprio no Arquivo. {DICA_TREINO_1845}</p>
+          <p>Com Investigação 1, o livro de carga de 1845 abre um segundo caminho para a caixa 72 e gera um extrato próprio no Arquivo. {DICA_TREINO_1845} Depois, use "Visitar 1845 de novo" aqui embaixo.</p>
         </aside>
       )}
     </div>

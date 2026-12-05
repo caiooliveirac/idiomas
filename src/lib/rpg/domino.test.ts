@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
+  teclaDoDomino,
   DOMINO_MEMORIA,
   DOMINO_OPONENTE,
   DOMINO_PATH,
@@ -54,6 +55,16 @@ function makePartida(over: Partial<DominoPartida>): DominoPartida {
     ...over,
   }
 }
+
+it('retém do HUD só as teclas da mesa (1–7, P, E, D); setas e demais letras passam', () => {
+  for (const k of ['1', '7', 'p', 'P', 'e', 'D']) expect(teclaDoDomino(k)).toBe(true)
+  for (const k of ['8', '0', 'u', 'm', 'Escape', 'ArrowLeft', 'Enter', ' ']) expect(teclaDoDomino(k)).toBe(false)
+})
+
+it('revisão #311: a memória do bloqueio não afirma margem apertada nem quem travou (o estado não guarda isso)', () => {
+  const falas = Object.values(DOMINO_MEMORIA[DOMINO_OPONENTE]).map(f => f.de).join(' ')
+  expect(falas).not.toMatch(/knapp|zugemacht haben/i)
+})
 
 describe('dominó de bloqueio — motor puro', () => {
   it('gera conjunto duplo-seis com 28 pedras únicas e soma 168; distribui 7 para cada lado sem compra', () => {
@@ -457,6 +468,23 @@ describe('dominó — persistência, retomada idêntica, revanche e integridade 
   it('recupera com segurança de dados corrompidos ou cache expirado', async () => {
     expect(cleanDomino(null)).toEqual(emptyDomino())
     expect(cleanDomino({ v: 1, atual: { seed: 'x', maoJogador: [{ id: '6-6' }], maoOponente: [{ id: '6-6' }], mesa: [] } }).atual).toBeNull()
+
+    // Revisão #311: save parcial vira partida nova em vez de travar a vez ou quebrar a tela.
+    const boa = iniciarOuRetomar(emptyDomino(), '2026-12-05', 'seed-parcial').atual!
+    const lida = (atual: unknown) => cleanDomino(JSON.parse(JSON.stringify({ v: 1, atual }))).atual
+    expect(lida(boa)).toEqual(boa)
+    expect(lida({ ...boa, vez: undefined })).toBeNull()
+    expect(lida({ ...boa, vez: boa.quemAbre === 'jogador' ? 'oponente' : 'jogador' })).toBeNull()
+    expect(lida({ ...boa, pedraAbertura: (boa.quemAbre === 'jogador' ? boa.maoOponente : boa.maoJogador)[0].id })).toBeNull()
+    expect(lida({ ...boa, maoJogador: [...boa.maoJogador.slice(1), { id: '9-9' }] })).toBeNull()
+    expect(lida({ ...boa, maoOponente: boa.maoOponente.slice(1) })).toBeNull()
+    // cadeia: 6|6 + 6|0 encaixa; 6|6 + 0|0 não
+    const ids = (l: string[]) => l.map(id => ({ id }))
+    const meio = { ...boa, vez: 'jogador', turno: 2, maoJogador: ids(['1-1', '1-2', '1-3', '1-4', '1-5', '1-6']), maoOponente: ids(['2-2', '2-3', '2-4', '2-5', '2-6', '3-3']) }
+    expect(lida({ ...meio, mesa: [{ id: '6-6', esq: 6, dir: 6, por: 'jogador' }, { id: '0-6', esq: 6, dir: 0, por: 'oponente' }] })!.mesa).toHaveLength(2)
+    expect(lida({ ...meio, mesa: [{ id: '6-6', esq: 6, dir: 6, por: 'jogador' }, { id: '0-0', esq: 0, dir: 0, por: 'oponente' }] })).toBeNull()
+    expect(lida({ ...boa, ultimoEvento: { tipo: 'passou' } })!.ultimoEvento.tipo).toBe('inicio')
+    expect(lida({ ...boa, ultimoEvento: { tipo: 'fim', resultado: 'nada' } })!.ultimoEvento.tipo).toBe('inicio')
 
     vi.useFakeTimers()
     const pers = iniciarOuRetomar(emptyDomino(), '2026-12-05', 'seed-cache')

@@ -55,6 +55,12 @@ describe('A encomenda de 1845', () => {
     expect(v.run.evidencias).toEqual([])
   })
 
+  it('revisão #311: a procedência guarda a data local do aparelho, não a UTC', () => {
+    const tarde = new Date(2026, 11, 5, 23, 30).getTime() // 23h30 locais: em UTC-3 a data UTC já é dia 6
+    const v = acaoVisita1845(def, acaoVisita1845(def, decide(entra('A0')), A.despachar, {}, tarde), 'historia-1845-retornar-trem', {}, tarde).prov
+    expect(v[REGISTRO_1845].quando).toBe('2026-12-05')
+  })
+
   it.each(['A0', 'B1'] as const)('despacha por leitura %s e só registra compreensão após o retorno, sem XP', level => {
     const v = acao(decide(entra(level)), A.despachar)
     expect(v.run.no).toBe(N.trem)

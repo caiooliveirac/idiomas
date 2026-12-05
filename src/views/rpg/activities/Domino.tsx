@@ -24,7 +24,7 @@ import {
   precisaEscolherPonta,
   revanche,
   saveDomino,
-  simularPontas,
+  simularPontas, teclaDoDomino,
   somaPontos,
   turnoOponente,
   type DominoPartida,
@@ -245,11 +245,14 @@ export function Domino({
   // Atalhos de teclado: E/← (ponta esquerda), D/→ (ponta direita), Esc (cancelar seleção), P (passar), 1-7 (pedra da mão).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!atual || atual.fase !== 'jogando' || atual.vez !== 'jogador') return
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       const k = e.key.toLowerCase()
+      // Com a mesa aberta, as teclas do dominó não chegam ao HUD do mundo (1–5 abriam a sala de treino por trás).
+      if (teclaDoDomino(k)) e.stopPropagation()
+      if (!atual || atual.fase !== 'jogando' || atual.vez !== 'jogador') return
+      if (e.repeat) return
       if (selecionada && pedraSel) {
         if (k === 'escape') { e.preventDefault(); e.stopPropagation(); setSelecionada(null); return }
         if (k === 'e' || k === 'arrowleft') { e.preventDefault(); executarLance(pedraSel.id, 'esq'); return }
@@ -275,7 +278,8 @@ export function Domino({
 
   if (!pers || !atual) return <p className="text-muted">Arrumando a mesa de dominó…</p>
 
-  const ouvir = (de: string) => speak([{ text: de, voice: `npc:${atual.oponente}`, language: 'de' }], 'de').catch(() => {})
+  // semServidor: só a voz do host ou do navegador; as falas com contagem nunca viram frase paga no servidor.
+  const ouvir = (de: string) => speak([{ text: de, voice: `npc:${atual.oponente}`, language: 'de' }], 'de', 1, undefined, { semServidor: true }).catch(() => {})
   const simEsq = pedraSel ? simularPontas(atual.mesa, pedraSel, 'esq') : null
   const simDir = pedraSel ? simularPontas(atual.mesa, pedraSel, 'dir') : null
   const ultimaJogadaId = atual.ultimoEvento.tipo === 'jogou' ? atual.ultimoEvento.pedra : null

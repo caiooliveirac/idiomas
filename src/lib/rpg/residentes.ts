@@ -153,7 +153,7 @@ export const VISITANTE = {
 export const ESCUTAS = {
   baechle: {
     rotulo: 'Escutar o Bächle na Gerberau',
-    fala: { de: 'In der Gerberau plätschert das Bächle. Als jemand über den Gitterrost läuft, scheppert es kurz.', pt: 'Na Gerberau, a água do Bächle murmura. Quando alguém passa por cima da grade, ela faz um barulho por um instante.' },
+    fala: { de: 'In der Gerberau plätschert das Bächle. Wenn jemand über den Gitterrost läuft, scheppert es kurz.', pt: 'Na Gerberau, a água do Bächle murmura. Quando alguém passa por cima da grade, ela faz um barulho por um instante.' },
   },
   stadtgarten: {
     rotulo: 'Escutar junto ao lago no Stadtgarten',

@@ -270,16 +270,16 @@ function citacaoPartidaEncontro1(u: ResumoPartidaRef): { fala: Fala; proposta: F
     case 'bloqueio-jogador':
       return {
         fala: {
-          de: `Wie Sie neulich beim Domino den Tisch blockiert haben — ${u.pontosJogador} gegen ${u.pontosOponente} Augen, da war für mich nichts mehr zu machen!`,
-          pt: `O jeito que você travou a mesa no dominó outro dia — ${u.pontosJogador} a ${u.pontosOponente} pontos, não teve o que eu fazer!`,
+          de: `Als neulich beim Domino der Tisch zu war — ${u.pontosJogador} gegen ${u.pontosOponente} Augen, da war für mich nichts mehr zu machen!`,
+          pt: `Quando a mesa travou no dominó outro dia — ${u.pontosJogador} a ${u.pontosOponente} pontos, não teve o que eu fazer!`,
         },
         proposta: { de: 'eine Revanche', pt: 'uma revanche' },
       }
     case 'bloqueio-oponente':
       return {
         fala: {
-          de: `Unsere letzte Domino-Runde war ganz schön knapp — am Ende hat die Blockade mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen für mich entschieden.`,
-          pt: `Nossa última partida de dominó foi bem apertada — no fim o bloqueio decidiu para mim por ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
+          de: `Unsere letzte Domino-Runde ging bis zum Zählen — am Ende hat die Blockade mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen für mich entschieden.`,
+          pt: `Nossa última partida de dominó foi até a contagem — no fim o bloqueio decidiu para mim por ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
         },
         proposta: { de: 'Ihre Revanche', pt: 'a sua revanche' },
       }
@@ -327,24 +327,24 @@ function conviteCidadeEncontro1(
   const d = DESTINOS[destino]
   if (!moradora.nome) {
     return {
-      de: `Hätten Sie Lust, mit mir ${d.irDe} zu kommen für ${proposta.de}? Ganz ohne Eile, wenn es Ihnen passt.`,
+      de: `Hätten Sie Lust, auf ${proposta.de} mit mir ${d.irDe} zu kommen? Ganz ohne Eile, wenn es Ihnen passt.`,
       pt: `Você teria vontade de vir comigo ${d.irPt} para ${proposta.pt}? Sem pressa nenhuma, se der certo para você.`,
     }
   }
   if (moradora.estadoFavor === 'feito') {
     return {
-      de: `Hätten Sie Lust, mit mir ${d.irDe} zu kommen für ${proposta.de}? ${moradora.nome} hat mir erzählt, dass Sie ihr mit dem Rahmen geholfen haben — da haben wir gleich etwas zu plaudern.`,
+      de: `Hätten Sie Lust, auf ${proposta.de} mit mir ${d.irDe} zu kommen? ${moradora.nome} hat mir erzählt, dass Sie ihr mit dem Rahmen geholfen haben — da haben wir gleich etwas zu plaudern.`,
       pt: `Você teria vontade de vir comigo ${d.irPt} para ${proposta.pt}? A ${moradora.nome} me contou que você a ajudou com o quadro — já temos assunto para conversar.`,
     }
   }
   if (moradora.estadoFavor === 'recusado') {
     return {
-      de: `Hätten Sie Lust, mit mir ${d.irDe} zu kommen für ${proposta.de}? Vielleicht sehen wir dort auch ${moradora.nome} aus dem Viertel — ganz entspannt.`,
+      de: `Hätten Sie Lust, auf ${proposta.de} mit mir ${d.irDe} zu kommen? Vielleicht sehen wir dort auch ${moradora.nome} aus dem Viertel — ganz entspannt.`,
       pt: `Você teria vontade de vir comigo ${d.irPt} para ${proposta.pt}? Quem sabe a gente não vê lá também a ${moradora.nome}, aqui do bairro — bem tranquilo.`,
     }
   }
   return {
-    de: `Hätten Sie Lust, mit mir ${d.irDe} zu kommen für ${proposta.de}? Unterwegs kann ich Ihnen auch gern ${moradora.nome} aus dem Viertel vorstellen — ganz ohne Eile.`,
+    de: `Hätten Sie Lust, auf ${proposta.de} mit mir ${d.irDe} zu kommen? Unterwegs kann ich Ihnen auch gern ${moradora.nome} aus dem Viertel vorstellen — ganz ohne Eile.`,
     pt: `Você teria vontade de vir comigo ${d.irPt} para ${proposta.pt}? No caminho também posso te apresentar a ${moradora.nome}, aqui do bairro — sem pressa nenhuma.`,
   }
 }
@@ -392,7 +392,7 @@ export function respostaImediataConvite(
   }
   return {
     de: 'Alles gut, ein Nein ist völlig in Ordnung! Ich frage nicht noch einmal nach — wir sehen uns einfach so hier im Viertel.',
-    pt: 'Tudo bem, um "não" está perfeitamente ótimo! Não vou insistir — a gente se encontra normalmente por aqui no bairro.',
+    pt: 'Tudo bem, um "não" é uma resposta perfeitamente válida! Não vou insistir — a gente se encontra normalmente por aqui no bairro.',
   }
 }
 
@@ -417,7 +417,7 @@ function aberturaEncontro2(convite: RegistroConvite): Fala {
     }
   }
   return {
-    de: `Hallo! Schön, Sie hier zu treffen. Ich hab mir gemerkt, dass Ihnen die Einladung ${d.irDe} neulich nicht passte — gar kein Problem, das bleibt natürlich dabei.`,
+    de: `Hallo! Schön, Sie hier zu treffen. Ich hab mir gemerkt, dass Ihnen die Einladung ${d.irDe} neulich nicht passte — gar kein Problem, dabei bleibt es natürlich.`,
     pt: `Olá! Que bom te encontrar por aqui. Eu guardei na memória que o convite para ir ${d.irPt} não deu certo para você da outra vez — sem problema nenhum, fica combinado assim.`,
   }
 }
@@ -437,13 +437,13 @@ function memoriaPartidaEncontro2(u: ResumoPartidaRef, houveNovaPartida: boolean)
         }
       case 'bloqueio-jogador':
         return {
-          de: `Und unser Block-Domino vergesse ich nicht so schnell — wie Sie den Tisch mit ${u.pontosJogador} gegen ${u.pontosOponente} Augen zugemacht haben!`,
-          pt: `E não esqueço tão cedo do nosso dominó de bloqueio — o jeito que você fechou a mesa por ${u.pontosJogador} a ${u.pontosOponente} pontos!`,
+          de: `Und unser Block-Domino vergesse ich nicht so schnell — als der Tisch zu war, lagen Sie mit ${u.pontosJogador} gegen ${u.pontosOponente} Augen vorn!`,
+          pt: `E não esqueço tão cedo do nosso dominó de bloqueio — quando a mesa travou, você estava na frente por ${u.pontosJogador} a ${u.pontosOponente} pontos!`,
         }
       case 'bloqueio-oponente':
         return {
-          de: `Und an unser knappes Block-Domino denke ich noch: am Ende hatte ich mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen knapp die Nase vorn.`,
-          pt: `E ainda lembro do nosso dominó de bloqueio apertado: no fim eu levei por pouco, com ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
+          de: `Und an unser Block-Domino denke ich noch: am Ende hatte ich mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen die Nase vorn.`,
+          pt: `E ainda lembro do nosso dominó de bloqueio: no fim eu levei, com ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
         }
       case 'bloqueio-empate':
         return {
@@ -471,13 +471,13 @@ function memoriaPartidaEncontro2(u: ResumoPartidaRef, houveNovaPartida: boolean)
       }
     case 'bloqueio-jogador':
       return {
-        de: `Und in unserer neuen Domino-Runde haben Sie den Tisch ja glatt blockiert und mit ${u.pontosJogador} gegen ${u.pontosOponente} Augen gewonnen!`,
-        pt: `E na nossa nova partida de dominó você travou a mesa direitinho e venceu por ${u.pontosJogador} a ${u.pontosOponente} pontos!`,
+        de: `Und in unserer neuen Domino-Runde war der Tisch zu und Sie haben mit ${u.pontosJogador} gegen ${u.pontosOponente} Augen gewonnen!`,
+        pt: `E na nossa nova partida de dominó a mesa travou e você venceu por ${u.pontosJogador} a ${u.pontosOponente} pontos!`,
       }
     case 'bloqueio-oponente':
       return {
-        de: `Und in unserer neuen Domino-Runde gab es eine Blockade — diesmal hatte ich mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen knapp Glück.`,
-        pt: `E na nossa nova partida de dominó deu bloqueio — desta vez eu tive sorte por pouco, com ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
+        de: `Und in unserer neuen Domino-Runde gab es eine Blockade — diesmal hatte ich mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen die Nase vorn.`,
+        pt: `E na nossa nova partida de dominó deu bloqueio — desta vez eu fiquei na frente, com ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
       }
     case 'bloqueio-empate':
       return {
@@ -492,9 +492,13 @@ function memoriaPartidaEncontro2(u: ResumoPartidaRef, houveNovaPartida: boolean)
   }
 }
 
-export function falaEncontro2(convite: RegistroConvite, partidaAtual: ResumoPartidaRef): Fala {
+export function falaEncontro2(convite: RegistroConvite, partidaAtual: ResumoPartidaRef, hoje?: string): Fala {
   const houveNova = partidaAtual.chave !== convite.partidaOriginal.chave
-  const parteConvite = aberturaEncontro2(convite)
+  // No mesmo dia em que aceitou, o passeio ainda não aconteceu: ela confirma o combinado em vez de lembrar dele.
+  const d = DESTINOS[convite.destino]
+  const parteConvite = convite.decisao === 'aceitar' && hoje === convite.decididoEm
+    ? { de: `Es bleibt dabei: Wir gehen zusammen ${d.irDe}. Ich freue mich schon!`, pt: `Está combinado: vamos juntos ${d.irPt}. Já estou animada!` }
+    : aberturaEncontro2(convite)
   const partePartida = memoriaPartidaEncontro2(partidaAtual, houveNova)
   return {
     de: `${parteConvite.de} ${partePartida.de}`,
@@ -553,7 +557,7 @@ export function visaoEncontro(
     decisao: convite.decisao,
     houveNovaPartida,
     partida,
-    fala: falaEncontro2(convite, partida),
+    fala: falaEncontro2(convite, partida, iso(agora)),
     resumoPartidaPt: resumoPartidaPt(partida),
     // Em 'adiar', o convite segue disponível sem pressão; em 'recusar', a NPC não insiste; em 'aceitar', já foi aceito.
     opcoes: convite.decisao === 'adiar' ? ['aceitar', 'recusar'] : [],
@@ -652,7 +656,8 @@ export function registrarSegundoEncontro(
     vinculos = lembrar(vinculos, oponente, fatoMemoriaDomino(partida.resultado))
   }
 
-  const encontros = st.convite.encontros < 2 ? 2 : st.convite.encontros
+  // O segundo encontro é em outro dia: reabrir a conversa no dia da decisão não conta.
+  const encontros = st.convite.encontros < 2 && st.convite.decididoEm !== hoje ? 2 : st.convite.encontros
   if (
     vinculos === st.vinculos &&
     !mudouPartida &&

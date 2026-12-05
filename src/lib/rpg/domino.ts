@@ -171,8 +171,8 @@ const FALAS = {
     { de: 'Sie dürfen eröffnen! Ich bin gespannt, wie wir heute starten.', pt: 'Você pode abrir! Estou curiosa para ver como vamos começar hoje.' },
   ],
   abreOponente: [
-    { de: 'Ich hab den höchsten Pasch — dann fang ich mal an, gell?', pt: 'Estou com a maior dupla — então eu começo, tá bem?' },
-    { de: 'Die höchste liegt bei mir. Ich lege vor — jetzt sind Sie dran!', pt: 'A mais alta está comigo. Eu abro — agora é a sua vez!' },
+    { de: 'Ich hab den höchsten Stein — dann fang ich mal an, gell?', pt: 'Estou com a pedra mais alta — então eu começo, tá bem?' },
+    { de: 'Der höchste Stein liegt bei mir. Ich lege vor — jetzt sind Sie dran!', pt: 'A mais alta está comigo. Eu abro — agora é a sua vez!' },
   ],
   jogadaOponente: [
     { de: 'Da passt meiner genau dran.', pt: 'A minha pedra encaixa certinho aí.' },
@@ -198,7 +198,7 @@ const FALAS = {
   ],
   jogadorBateu: [
     { de: 'Schon alle Steine weg? Alle Achtung, Sie haben mich sauber geschlagen!', pt: 'Já acabou com todas as pedras? Meus parabéns, você me venceu direitinho!' },
-    { de: 'Oh, Sie sind raus! Noch eine Runde? Der Kaffee ist noch warm.', pt: 'Ah, você bateu! Mais uma rodada? O café ainda está quente.' },
+    { de: 'Oh, Sie sind fertig! Noch eine Runde? Der Kaffee ist noch warm.', pt: 'Ah, você bateu! Mais uma rodada? O café ainda está quente.' },
   ],
   oponenteBateu: [
     { de: 'Mein letzter Stein! Ha, die alte Dame hat noch ein paar Tricks.', pt: 'Minha última pedra! Há, a senhora aqui ainda tem uns truques.' },
@@ -209,7 +209,7 @@ const FALAS = {
     { de: 'Blockiert, und Sie gewinnen beim Zählen! Da haben Sie mich erwischt.', pt: 'Travou, e você vence na contagem! Nessa você me pegou.' },
   ],
   bloqueioOponente: [
-    { de: 'Blockiert! Zählen wir mal … diesmal hab ich weniger Punkte. Knapp war’s!', pt: 'Travou! Vamos contar… desta vez eu fiquei com menos pontos. Foi por pouco!' },
+    { de: 'Blockiert! Zählen wir mal … diesmal hab ich weniger Augen.', pt: 'Travou! Vamos contar… desta vez eu fiquei com menos pontos.' },
     { de: 'Nichts geht mehr — und meine Hand ist leichter. Was für eine Runde!', pt: 'Não sai mais nada — e minha mão ficou mais leve. Que rodada!' },
   ],
   bloqueioEmpate: [
@@ -236,12 +236,12 @@ export const DOMINO_MEMORIA: Record<string, Record<string, Fala>> = {
       pt: 'E aí, com vontade de uma revanche no dominó? As pedras já estão prontas.',
     },
     'domino-bloqueio-jogador': {
-      de: 'Wie Sie den Tisch beim Domino zugemacht haben! Und beim Zählen waren Sie auch noch vorn.',
-      pt: 'O jeito que você travou a mesa no dominó! E na contagem dos pontos ainda saiu na frente.',
+      de: 'Als beim Domino der Tisch zu war, lagen Sie beim Zählen vorn. Gut gespielt!',
+      pt: 'Quando a mesa travou no dominó, você estava na frente na contagem. Bem jogado!',
     },
     'domino-bloqueio-oponente': {
-      de: 'Unsere letzte Domino-Runde war ganz schön knapp — am Ende hat die Blockade entschieden!',
-      pt: 'Nossa última partida de dominó foi bem apertada — no fim o bloqueio decidiu!',
+      de: 'In unserer letzten Domino-Runde hat am Ende die Blockade entschieden — beim Zählen lag ich vorn!',
+      pt: 'Na nossa última partida de dominó o bloqueio decidiu no fim — na contagem eu fiquei na frente!',
     },
     'domino-bloqueio-empate': {
       de: 'Unentschieden beim Block-Domino, das passiert mir fast nie! Wir müssen das bald klären.',
@@ -759,9 +759,25 @@ function cleanFala(x: unknown): Fala {
   return FALAS.abreJogador[0]
 }
 
+/** Teclas que a mesa de dominó usa (1–7, P, E e D): a tela as retém enquanto está aberta. As setas seguem para a navegação da mão. */
+export const teclaDoDomino = (k: string): boolean => /^([1-7]|p|e|d)$/.test(k.toLowerCase())
+
 function cleanNums(x: unknown): number[] {
   if (!Array.isArray(x)) return []
   return [...new Set(x.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 6))]
+}
+
+/** Evento só vale com os campos que a tela lê; incompleto cai no evento de início. */
+function cleanEvento(x: unknown): EventoDomino | null {
+  if (!x || typeof x !== 'object') return null
+  const e = x as EventoDomino
+  const quem = (j: unknown) => j === 'jogador' || j === 'oponente'
+  const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0
+  if (e.tipo === 'inicio') return quem(e.quemAbre) && typeof e.pedraAbertura === 'string' ? e : null
+  if (e.tipo === 'jogou') return quem(e.por) && typeof e.pedra === 'string' && !!pedraPorId(e.pedra) && (e.ponta === 'esq' || e.ponta === 'dir') ? { ...e, dupla: !!e.dupla, travou: !!e.travou } : null
+  if (e.tipo === 'passou') return quem(e.por) && Array.isArray(e.pontas) && e.pontas.length === 2 && e.pontas.every(num) ? e : null
+  if (e.tipo === 'fim') return RESULTADOS_VALIDOS.includes(e.resultado) && num(e.pontosJogador) && num(e.pontosOponente) ? e : null
+  return null
 }
 
 function cleanPartida(x: unknown): DominoPartida | null {
@@ -775,15 +791,27 @@ function cleanPartida(x: unknown): DominoPartida | null {
   // Sanidade: nenhuma pedra duplicada entre mãos e mesa.
   const ids = [...maoJogador.map(t => t.id), ...maoOponente.map(t => t.id), ...mesa.map(t => t.id)]
   if (new Set(ids).size !== ids.length) return null
+  // Partida parcial não se conserta: pedra descartada, total diferente das 14 em jogo ou cadeia que não
+  // encaixa viram partida nova (antes travavam a vez do jogador ou a da oponente).
+  if (maoJogador.length !== p.maoJogador.length || maoOponente.length !== p.maoOponente.length || mesa.length !== p.mesa.length) return null
+  if (ids.length !== 14) return null
+  if (mesa.some((m, i) => i > 0 && mesa[i - 1].dir !== m.esq)) return null
   const fase = p.fase === 'encerrada' ? 'encerrada' : 'jogando'
   const resultado = p.resultado && RESULTADOS_VALIDOS.includes(p.resultado) ? p.resultado : null
   if (fase === 'encerrada' && !resultado) return null
+  const vez: Jogador = p.vez === 'oponente' ? 'oponente' : 'jogador'
+  if (fase === 'jogando') {
+    if (p.vez !== 'jogador' && p.vez !== 'oponente') return null
+    if (!maoJogador.length || !maoOponente.length) return null
+    // Mesa vazia: só quem abre joga, e com a pedra de abertura na mão.
+    if (!mesa.length && (p.quemAbre !== vez || !(vez === 'jogador' ? maoJogador : maoOponente).some(t => t.id === p.pedraAbertura))) return null
+  }
   return {
     seed: p.seed,
     rodada: typeof p.rodada === 'number' && p.rodada >= 1 ? Math.floor(p.rodada) : 1,
     oponente: typeof p.oponente === 'string' && p.oponente ? p.oponente : DOMINO_OPONENTE,
     fase,
-    vez: p.vez === 'oponente' ? 'oponente' : 'jogador',
+    vez,
     quemAbre: p.quemAbre === 'oponente' ? 'oponente' : 'jogador',
     pedraAbertura: typeof p.pedraAbertura === 'string' && pedraPorId(p.pedraAbertura) ? p.pedraAbertura : (maoJogador[0]?.id || maoOponente[0]?.id || '6-6'),
     maoJogador,
@@ -793,9 +821,8 @@ function cleanPartida(x: unknown): DominoPartida | null {
     passesSeguidos: typeof p.passesSeguidos === 'number' && p.passesSeguidos >= 0 ? Math.min(2, Math.floor(p.passesSeguidos)) : 0,
     turno: typeof p.turno === 'number' && p.turno >= 0 ? Math.floor(p.turno) : 0,
     resultado,
-    ultimoEvento: p.ultimoEvento && typeof p.ultimoEvento === 'object' && typeof p.ultimoEvento.tipo === 'string'
-      ? p.ultimoEvento
-      : { tipo: 'inicio', quemAbre: p.quemAbre === 'oponente' ? 'oponente' : 'jogador', pedraAbertura: p.pedraAbertura || '6-6' },
+    ultimoEvento: cleanEvento(p.ultimoEvento)
+      || { tipo: 'inicio', quemAbre: p.quemAbre === 'oponente' ? 'oponente' : 'jogador', pedraAbertura: typeof p.pedraAbertura === 'string' ? p.pedraAbertura : '6-6' },
     fala: cleanFala(p.fala),
   }
 }

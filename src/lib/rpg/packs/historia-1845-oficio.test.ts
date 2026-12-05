@@ -13,13 +13,13 @@ import { validate } from '../validate'
 import {
   ACOES_1845 as A, CANHOTO_1845, FONTES_1845, NOS_1845 as N, PISTAS_1845,
   QUEST_1845, REGISTRO_1845, VISITA_1845_PATH, acaoVisita1845, evento1845,
-  loadVisita1845, novaVisita1845, opcoes1845, quest1845, saveVisita1845, type Visita1845,
+  loadVisita1845, novaVisita1845, opcoes1845, quest1845, revisitar1845, saveVisita1845, type Visita1845,
 } from './historia-1845'
 import {
   ACOES_1845_OFICIO as AO, DICA_TREINO_1845, ERRO_1845_OFICIO, EXTRATO_1845, LUGAR_ARQUIVO_LENZ,
   MEMORIA_CHAVES_1845, NOS_1845_OFICIO as NO, PISTAS_1845_OFICIO, SKILL_1845_OFICIO,
   TAREFA_1845_OFICIO, consequencia1845, marcarErroTarefa1845, motivoSkill1845, passagemTreino1845,
-  praticarVisita1845, resolverAcao1845Oficio, tarefa1845Assistida,
+  FATO_1845_OFICIO, praticarVisita1845, resolverAcao1845Oficio, tarefa1845Assistida,
 } from './historia-1845-oficio'
 
 const docs = vi.hoisted(() => new Map<string, unknown>())
@@ -317,6 +317,62 @@ describe('Peça de ofício no capítulo de 1845 (#301)', () => {
     }
     expect(passagemTreino1845(def, base.run, A.cruzar)).toBeNull()
     expect(praticarVisita1845(def, base.run, A.cruzar, log)).toBe(log)
+  })
+
+  it('revisão #311: quem viu a triagem ou a recusa em português chega à guia como assistido; a ajuda só entrega a resposta do nível 4 em diante', () => {
+    const skills = efetivos({}, { 'sk-leserausweis': 1 })
+    const guia = (v: ReturnType<typeof entra>) => acaoVisita1845(def, acaoVisita1845(def, v, AO.abrirLivro, { skills }, agora), AO.prepararGuia, { skills }, agora)
+    // observou a triagem (explicada em português) e voltou ao posto
+    let v = acaoVisita1845(def, entra('B1'), A.acompanhar, { skills }, agora)
+    v = acaoVisita1845(def, v, A.anotarObservacao, { skills }, agora)
+    v = acaoVisita1845(def, v, 'historia-1845-rever', { skills }, agora)
+    expect(tarefa1845Assistida(guia(v).run)).toBe(true)
+    const fim = acaoVisita1845(def, guia(v), AO.encaminhar, { skills }, agora)
+    expect(fim.run.evidencias.at(-1)).toMatchObject({ edge: AO.encaminharAjuda, tipo: 'assistida' })
+    // recusa: o carregador explica em português qual caixa é a 72
+    let r = acaoVisita1845(def, entra('B1'), A.acompanhar, { skills }, agora)
+    r = acaoVisita1845(def, r, A.anotarObservacao, { skills }, agora)
+    r = acaoVisita1845(def, r, A.errar, { skills }, agora)
+    r = acaoVisita1845(def, r, 'historia-1845-recuperar', { skills }, agora)
+    expect(tarefa1845Assistida(guia(r).run)).toBe(true)
+    // sem nada disso, continua independente
+    expect(tarefa1845Assistida(guia(entra('B1')).run)).toBe(false)
+
+    // os níveis 1–3 (ainda independentes) não trazem destino nem glosa; a resposta fica do nível ASSISTED_FROM em diante
+    for (const no of [NO.livro, NO.tarefa]) {
+      const textos = nodeOf(def, no).ajuda!
+      expect(ASSISTED_FROM).toBe(4)
+      for (const t of textos.slice(0, ASSISTED_FROM - 1)) expect(t).not.toMatch(/=|Basel|quatro horas/)
+    }
+    expect(FATO_1845_OFICIO.url).toContain('wikipedia.org/wiki/Freiburg_(Breisgau)_Hauptbahnhof')
+    expect(FATO_1845_OFICIO.fonte).toMatch(/secundária/)
+  })
+
+  it('revisão #311: quem fechou pela rota gratuita visita de novo depois de treinar e chega ao livro de carga, sem documento nem evento em dobro', async () => {
+    let v = acaoVisita1845(def, entra('A0'), A.acompanhar, {}, agora)
+    v = acaoVisita1845(def, v, A.anotarObservacao, {}, agora)
+    v = acaoVisita1845(def, v, A.guardar, {}, agora)
+    v = acaoVisita1845(def, v, 'historia-1845-retornar-deposito', {}, agora)
+    expect(v.run.terminada).toBe(true)
+    expect(evento1845(v)).toBeNull()
+    const salva = (await saveVisita1845(def, v)).visita
+
+    const emAndamento = entra('A0')
+    expect(revisitar1845(def, emAndamento, 'A0')).toBe(emAndamento) // só depois de um desfecho
+    const nova = revisitar1845(def, salva, 'A0')
+    expect(nova).toMatchObject({ run: { no: def.inicio, terminada: false, flags: [], evidencias: [] }, revisao: salva.revisao })
+    expect((await saveVisita1845(def, nova)).atualizada).toBe(true)
+
+    const skills = efetivos({}, { 'sk-leserausweis': 1 })
+    let r = acaoVisita1845(def, (await loadVisita1845(def))!, A.entrar, { skills }, agora)
+    r = acaoVisita1845(def, r, AO.abrirLivro, { skills }, agora)
+    r = acaoVisita1845(def, r, AO.prepararGuia, { skills }, agora)
+    r = acaoVisita1845(def, r, AO.encaminhar, { skills }, agora)
+    const fim = acaoVisita1845(def, r, opcoes1845(def, r, { skills })[0].edge.id, { skills }, agora)
+    expect(fim.run.terminada).toBe(true)
+    expect(count(fim.inv, REGISTRO_1845)).toBe(1)
+    expect(count(fim.inv, EXTRATO_1845)).toBe(1)
+    expect(evento1845(fim)).toMatchObject({ id: 'rpg-historia-1845-encomenda-oficio-baldeacao', hints: 0 })
   })
 
   it('persiste tentativa errada na tarefa de ofício entre pausa, reload e retorno ao posto, mantendo a conclusão como assistida', async () => {

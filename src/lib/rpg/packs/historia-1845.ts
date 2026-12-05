@@ -8,6 +8,7 @@ import type { PilotLine } from '../pilotLines'
 import { cleanProvenance, registrar, type Provenance } from '../provenance'
 import { ASSISTED_FROM, nodeOf, options, start, step, type Ctx, type Edge, type QNode, type QuestDef, type Run } from '../quest'
 import { cleanInventory, cleanRun } from '../save'
+import { iso } from '../calendar'
 import type { Fala, StoryPack } from '../stories'
 import {
   ACOES_1845_OFICIO, FINS_1845_OFICIO, FONTES_1845_OFICIO, ITENS_1845_OFICIO,
@@ -210,6 +211,11 @@ export const novaVisita1845 = (def: QuestDef, level: PilotLevel): Visita1845 => 
   run: start(def), level, inv: emptyInventory(), prov: {}, revisao: 0,
 })
 
+/** Visita nova depois de um desfecho: recomeça o passo e a bolsa local (o documento volta a ser ganho uma vez só),
+ *  mantendo a revisão do save. Serve a quem fechou pela rota gratuita e depois treinou o ofício. */
+export const revisitar1845 = (def: QuestDef, visita: Visita1845, level: PilotLevel): Visita1845 =>
+  visita.run.terminada ? { ...novaVisita1845(def, level), revisao: visita.revisao } : visita
+
 export const opcoes1845 = (def: QuestDef, visita: Visita1845, ctx: Ctx = {}) =>
   options(def, visita.run, visita.inv, ctx).filter(({ edge }) => edge.id !== AJUDA_ID && edge.id !== ACOES_1845_OFICIO.encaminharAjuda)
 
@@ -241,7 +247,7 @@ export function acaoVisita1845(def: QuestDef, visita: Visita1845, id: string, ct
   const r = step(def, CATALOGO_1845, run, inv, id, ctx)
   if (r.ok === false) throw new Error(r.motivo)
   const destino = nodeOf(def, r.run.no)
-  const quando = new Date(em).toISOString().slice(0, 10)
+  const quando = iso(new Date(em)) // data local, como o resto do RPG (a UTC virava o dia às 21h de Brasília)
   const prov = registrar(visita.prov, inv, r.inv, CATALOGO_1845, { quando, lugar: destino.lugar, regiao: destino.regiao, quest: def.id, titulo: def.titulo })
   return { ...visita, run: r.run, inv: r.inv, prov, retornoEm: r.run.terminada ? em : visita.retornoEm }
 }
