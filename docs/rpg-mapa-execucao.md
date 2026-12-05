@@ -17,7 +17,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 |---|---|---|---|---|---|
 | RPG-01 | Contratos versionados, fixtures, eventos | em código (src/lib/rpg é o contrato; contratos em markdown da #168 viram referência) | `src/contracts/index.ts`, `LearningEvent` (W01) | #168 r2t1/r2t3 | contratos de NPC, item, quest, economia |
 | RPG-02 | Freiburg compacta, navmesh, orçamento mobile | em andamento (thread 3D: marcos de Freiburg) | Altstadt (W21), motor de regiões e salto visual em `mission/122` | #168 t1 (pesquisa Münsterplatz/OSM); thread 3D; #122 | decidir Freiburg real × Altstadt genérica; medir no celular |
-| RPG-03 | NPC com profissão, rotina, memória | em andamento (memória por NPC jogável; rotina por hora pendente) | NPCs por papel (`placeNpcs`), relação −3…3 no W06 (`scenario/memory.ts`) | #168 r7r7 (identidade); thread 3D (corpo) | agenda por hora (I-169), ID estável morador ↔ personagem W06 |
+| RPG-03 | NPC com profissão, rotina, memória | jogável (rotina por hora e lugar de 8 NPCs na aba Cidade; memória por NPC) | NPCs por papel (`placeNpcs`), `routines.ts` (`ondeEsta`, `proximaVez`, nunca some do mundo) | cidade viva (rotina); #168 r7r7 (identidade); thread 3D (corpo no lugar de `ondeEsta`) | residentes procedurais com rotina; 3D pôr o corpo onde a rotina diz |
 | RPG-04 | Estabelecimentos com mecânica distinta | jogável (antiquário, oficina, banca, arquivo) | Interiores abrem abas (W23) | #168 t5/r2t6 (bíblia) | mercado, farmácia, restaurante jogáveis |
 | RPG-05 | Conversa por voz push-to-talk | em andamento (thread de voz) | ElevenLabs no servidor com cache por NPC (D-90), frases reais | #168 t2 (pesquisa feita, PR #189); thread de vozes | conversa bidirecional, latência medida |
 | RPG-06 | Economia, ledger, inventário | jogável (euro, compra, venda) | euro como item do inventário, ledger por operação idempotente (D-91, liberado pelo Caio em 04/12) | **esta thread** | salários, preços e sinks além do piloto |
@@ -25,7 +25,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-08 | Motor de quests, 3 quests jogáveis | jogável (3 histórias, 5 com capítulos) | missões do dia W08 (`quests.ts`), cenários W06 | **esta thread** (núcleo); #168 r3r3t3/r4t3 (contratos) | ligar à praça e ao HUD |
 | RPG-09 | Aprendizagem transversal sem XP duplicado | jogável (evidência independente × assistida) | eventos W01, FSRS, recast, `xpFor` | #168 r5r5t2 | evidência assistida separada da independente |
 | RPG-10 | Diretor criativo adaptativo | pendente (depois do slice) | `director.ts`, `scenario/director.ts` | #168 r2t2 (pesquisa, PR #193) | provedor e orçamento |
-| RPG-11 | Eventos sociais, festival, dia/noite | jogável (Weihnachtsmarkt com reprise) | nada | #168 r6r6 | |
+| RPG-11 | Eventos sociais, festival, dia/noite | jogável (calendário real, manhã/tarde/noite abrem rotas, Weihnachtsmarkt com reprise) | `calendar.ts` (`worldNow`: evento do dia, momento, `aberto:<id>`) | **cidade viva** | festival jogável próprio (Fasnet) |
 | RPG-12 | Carreiras e patrimônio, casa | pendente (negócio próprio depois do slice) | nada | ninguém | depende de RPG-06/16 |
 | RPG-13 | Curadoria editorial de nomes e diálogos | pendente (revisão de nativo) | | #168 r4t2, r5r5t4 | revisão de falante nativo |
 | RPG-14 | Playtest com o Caio e amigos | pendente (precisa do slice publicado) | | ninguém | precisa de algo jogável (C2) |
@@ -40,12 +40,12 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-23 | Vínculos, animal, vizinho | jogável (Frau Keller e Luna, 3 capítulos) | `bonds.ts` (dias jogados, convite/recusa, memória limitada, marcos, companhia) e arco da vizinha Frau Keller e da cachorra Luna em 3 capítulos (`luna.ts`), aba Vizinhos na Aventura | **esta thread** (núcleo e 1º arco); #168 r5r5t5; thread 3D (corpo da Luna, seguir o jogador) | romance adulto, família, filhos, feira do bairro; corpo da Luna no mundo |
 | RPG-24 | Biblioteca de desafios linguísticos | jogável (32 desafios A0/B1) | duelo de cards, rádio (W23); 11 desafios da missão-piloto com fala real em alemão e francês, A0 e B1 (`pilotLines.ts`) | **esta thread** (piloto); #168 r5r5t4 | revisão de nativo; produção livre por voz |
 | RPG-25 | Arcos narrativos e variedade | pendente | | #168 r5r5t5 | |
-| RPG-26 | Motor de eventos e calendário de jogo | em código (calendário; overlay na thread 3D) | `week.ts` (calendário de estudo, não de mundo) | #168 r6r6t2/t4 | |
+| RPG-26 | Motor de eventos e calendário de jogo | jogável (8 eventos com regra de data, horário, feriados de BW; novidades desde a última visita) | `calendar.ts`, `acontecimentos.ts` | **cidade viva**; overlay na thread 3D | overlay 3D por evento |
 | RPG-27 | Episódios históricos (1120, 1845) | pendente (fontes de 1120/1845 prontas na #168) | | #168 r6r6t1 (fontes, Gemini) | |
 | RPG-28 | Agência e relações entre NPCs | em andamento (iniciativa e memória; relações entre NPCs pendentes) | NPC de vínculo convida por iniciativa própria e lembra de recusa e reencontro (`bonds.ts`) | **esta thread** (iniciativa); #168 r6r6t3/t6 | relações entre NPCs, desejos e reparação |
 | RPG-29 | Identidade persistente de NPC | em andamento (âncoras com corpo na thread 3D) | NPC Meshy com voz `npc:<id>` | #168 r7r7t2/t4; thread de vozes | âncora × residente × visitante |
 | RPG-30 | Pacotes de profissão e qualidade de conversa | pendente (pacote de profissão: astrônomo) | frases reais Tatoeba por NPC | #168 r7r7t3/t5 | |
-| RPG-31 | Calendário cultural (Fasnet, Natal) | em código (Weihnachtsmarkt com data verificada e reprise) | | #168 r7r7t1/t6 | |
+| RPG-31 | Calendário cultural (Fasnet, Natal) | jogável (Weihnachtsmarkt, Nikolaus, Fasnet pela Páscoa, 11.11, Mess', Weinfest, Münstermarkt; fontes no código) | `calendar.ts` (fontes FWTM, Narrenzunft) | **cidade viva**; #168 r7r7t1 (pesquisa usada) | pacote de festival jogável (`packs/festival-*.ts`) |
 
 ## Frentes do sandbox e divisão de arquivos (desde 04/12, 21h45)
 
@@ -57,7 +57,7 @@ Sete threads trabalham em paralelo, cada uma num aspecto do sandbox. Cada frente
 | Criar skills e classes que mudam o mundo | DC-3, DC-13 (skills), RPG de classes | `skills.ts`, `classes.ts` (novo), `views/rpg/tabs/Skills.tsx` |
 | Criar vínculos, família e vizinhos | DC-14, RPG-23/28, reputação como memória | `bonds.ts`, `luna.ts`, `packs/familia*.ts`, `packs/vizinhos*.ts`, `views/rpg/tabs/Neighbors.tsx` |
 | Criar casa, imóveis e patrimônio | DC-11 (estante), DC-12 | `provenance.ts`, `casa.ts`, `imoveis.ts` (novos), `views/rpg/tabs/Home.tsx` |
-| Criar calendário, festivais e cidade viva | DC-15, DC-17 | `calendar.ts`, `acontecimentos.ts` (novo), `packs/festival-*.ts` |
+| Criar calendário, festivais e cidade viva | DC-15, DC-17, RPG-03 (rotina), RPG-11/26/31 | `calendar.ts`, `routines.ts`, `acontecimentos.ts`, `packs/cidade-*.ts`, `packs/festival-*.ts`, `views/rpg/tabs/City.tsx`; grava em `rpg/cidade/…` |
 | Criar coleções, loot e economia | DC-8, D-91, RPG-16a/16b | `items.ts`, `collections.ts`, `economia.ts` (novo), `views/rpg/tabs/Bag.tsx` |
 | Criar mistérios e histórias da cidade | DC-9, DC-16 (1120/1845), DC-18 depois | `relogio.ts`, `packs/misterio-*.ts`, `packs/historia-*.ts` |
 
@@ -89,9 +89,9 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-12 Negócios e patrimônio | pendente | venda ao antiquário já existe; negócio próprio depois |
 | DC-13 Níveis, skills, reputação | jogável (skills); pendente (reputação) | `skills.ts`; reputação vira memória de NPC |
 | DC-14 Relações e vida | jogável | `bonds.ts`, Frau Keller e Luna |
-| DC-15 Eventos e temporadas | em código | `calendar.ts` (Weihnachtsmarkt, reprise); overlay na thread 3D |
+| DC-15 Eventos e temporadas | jogável | aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
 | DC-16 História viva | pendente | capítulo de 1120 ou 1845 (fontes prontas na #168) |
-| DC-17 Cidade que gera acontecimentos | pendente | depois do calendário: acontecimentos por regra |
+| DC-17 Cidade que gera acontecimentos | jogável | mural semanal determinístico e novidades desde a última visita (`acontecimentos.ts`); "A gata da Frau Sommer" (`packs/cidade-minka.ts`), em que conhecer a rotina da cidade abre atalho |
 | DC-18 Diretor adaptativo | pendente | depois de 3 histórias escritas à mão (para ter o formato) |
 | DC-19 Pedagogia sem interromper | jogável | todo desafio muda algo no mundo; ajuda conta como assistida |
 | DC-20 Nunca preso | jogável | validador com NPC ausente, item perdido, sem dinheiro, sem skill, evento que acaba |

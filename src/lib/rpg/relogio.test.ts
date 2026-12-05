@@ -111,9 +111,9 @@ describe('skills, calendário e procedência', () => {
   it('o mercado de Natal fica ativo na janela e em reprise fora dela', () => {
     const ev = WORLD_EVENTS[0]
     expect(inWindow(ev, new Date(2026, 11, 5))).toBe(true)
-    expect(inWindow(ev, new Date(2026, 6, 5))).toBe(false)
-    expect(activeEvents(new Date(2026, 6, 5))).toEqual([])
-    expect(activeEvents(new Date(2026, 6, 5), ['weihnachtsmarkt'])).toEqual(['weihnachtsmarkt'])
+    expect(inWindow(ev, new Date(2026, 7, 2))).toBe(false)
+    expect(activeEvents(new Date(2026, 7, 2))).toEqual([])
+    expect(activeEvents(new Date(2026, 7, 2), ['weihnachtsmarkt'])).toEqual(['weihnachtsmarkt'])
   })
 
   it('procedência registra a primeira vez e não reescreve', () => {
