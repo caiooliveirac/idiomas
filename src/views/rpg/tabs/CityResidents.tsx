@@ -27,7 +27,7 @@ function FalaCidade({ fala, onAjuda }: { fala: Fala; onAjuda?: () => void }) {
     }} /> : <p className={frase} lang="de">{fala.de}</p>}
     {(traducao || glosa) && <p className="text-[13px] text-muted" lang="pt-BR">{traducao ? fala.pt : glosa}</p>}
     <div className="flex flex-wrap gap-2">
-      <button type="button" className="btn sm ghost" onClick={() => speak([{ text: fala.de, language: 'de' }], 'de', 1, undefined, { hostOnly: true })}>
+      <button type="button" className="btn sm ghost" onClick={() => speak([{ text: fala.de, language: 'de' }], 'de', 1, undefined, { semServidor: true })}>
         <Icon n="sound" size={16} /> Ouvir
       </button>
       <button type="button" className="btn sm ghost" aria-pressed={traducao} onClick={() => {

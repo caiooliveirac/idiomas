@@ -90,11 +90,11 @@ const MSG: Record<string, string> = {
 }
 
 /** Fala as linhas em ordem. onLine recebe o id de cada linha quando ela começa a soar (para sincronizar o texto). */
-export async function speak(lines: Line[], lang: string, rate = 1, onLine?: (id: string, i: number) => void, opts: { hostOnly?: boolean } = {}) {
+export async function speak(lines: Line[], lang: string, rate = 1, onLine?: (id: string, i: number) => void, { semServidor = false } = {}) {
   lines = lines.filter(l => l.text?.trim()).flatMap(l => l.text.length <= 1900 ? [l] : (l.text.match(/[\s\S]{1,1900}(\s|$)/g) || [l.text]).map(t => ({ ...l, text: t })))
   if (!lines.length) return
   // 0) No site, a voz ElevenLabs do servidor (D-90), com cache por frase. Falhou ou desligada: segue abaixo.
-  if (!opts.hostOnly && !caps.tts && await speakEleven(lines, lang, rate, onLine).catch(() => false)) { audio.engine = 'eleven'; emit(); return }
+  if (!semServidor && !caps.tts && await speakEleven(lines, lang, rate, onLine).catch(() => false)) { audio.engine = 'eleven'; emit(); return }
   const t = caps.tts
   if (t && !audio.denied) {
     audio.engine = 'claude'
