@@ -7,7 +7,7 @@ import type { RegionVisual } from '../engine'
 import type { RegionResources } from '../resources'
 import { box, geometry, model, round } from './paint'
 
-import { mountStoryProp, type StoryViewSource } from './story'
+import { mountStoryProp, storyResidentLook, type StoryViewSource } from './story'
 
 const STOCK = ['#c6c9ac', '#eacda1', '#c89d8c', '#8fa9a0', '#f0e6d5', '#a4b3b2']
 type Part = ReturnType<typeof model>['body']
@@ -170,7 +170,7 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
   const avatar = await person({ model: 'adventurer', colors: { Green: '#708053', LightGreen: '#9a9f62' } }, '', undefined, kit)
   scene.add(avatar.root); owned.animate(avatar.mixer)
   const residents = await Promise.all(region.residents.map(async resident => {
-    const rig = await person({ model: resident.appearance.light === 'resident/woman' ? 'woman' : 'worker',
+    const rig = await person(storyResidentLook(resident.id) || { model: resident.appearance.light === 'resident/woman' ? 'woman' : 'worker',
       colors: { Shirt: '#eee6d5', Pants: '#476b67', Skin: '#e0b48a', Hair: '#6e4d38' } }, '', undefined, kit)
     rig.root.position.set(resident.at.x, 0, resident.at.z)
     const badge = label(resident.name, 0.25, '#416b5e', '#fff5dd')

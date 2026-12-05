@@ -13,7 +13,7 @@ import { actOnStage, fairDoorAction, fairDoorOpen, loadStage, stageActions, stag
 import { FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, storyRegion } from '../../lib/world/story/sites'
 import { ESQUECIDO_ID } from '../../lib/rpg/packs/relogio-esquecido'
 import { Adventure } from '../rpg/Adventure'
-import { StoryGuide, StoryPanel } from './StoryStage'
+import { StoryGuide, StoryPanel, type StoryFocus } from './StoryStage'
 import { activityFor } from './activities/registry'
 import { worldFor } from '../../lib/world/worlds'
 import { goTo } from '../CityMap'
@@ -59,9 +59,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [storySnapshot, setStorySnapshot] = useState<StageSnapshot | null>(null)
   const storyRef = useRef<StageSnapshot | null>(null)
   const [clock, setClock] = useState(() => new Date())
-  const [storyTalk, setStoryTalk] = useState<Interaction | null>(null)
+  const [storyTalk, setStoryTalk] = useState<StoryFocus | null>(null)
   const [guide, setGuide] = useState(false)
   const [diary, setDiary] = useState(false)
+  const [refreshingStory, setRefreshingStory] = useState(false)
+  const queuedWalk = useRef<string | null>(null)
   const [doorBusy, setDoorBusy] = useState(false)
   const doorBusyRef = useRef(false)
   const storyEnabled = p.code === 'de' || p.code === 'fr'
@@ -74,14 +76,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     projectionRef.current = stageView(s, new Date())
   }
   useEffect(() => {
-    if (!storyEnabled) return
     let live = true
-    void loadStage().then(s => { if (live) updateStory(s) })
+    if (storyEnabled) void loadStage().then(s => { if (live) updateStory(s) })
     let day = new Date().toDateString()
     const update = () => {
       const now = new Date()
       setClock(now)
-      if (now.toDateString() !== day) { day = now.toDateString(); void loadStage(now).then(s => { if (live) updateStory(s) }) }
+      if (storyEnabled && now.toDateString() !== day) { day = now.toDateString(); void loadStage(now).then(s => { if (live) updateStory(s) }) }
     }
     const timer = setInterval(update, 5000)
     document.addEventListener('visibilitychange', update)
@@ -95,13 +96,14 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const missionLinks = regionalMissions?.length ? regionalMissions : worldFor(p.code, '', '#814434').missionNpcs
   const ready = state?.phase === 'ready' ? state : null
   const visiting = ready && ready.region.lang !== p.code
-  const modalOpen = !!activity || !!localActivity || atlas || !!storyTalk || guide || diary || doorBusy
+  const modalOpen = !!activity || !!localActivity || atlas || !!storyTalk || guide || diary || refreshingStory || doorBusy
   const shownPlace = placeById(worldPlaces, shownRegion.id)
   const destinationPlace = state?.phase === 'covering' || state?.phase === 'loading'
     ? placeById(worldPlaces, state.destination.id) : placeById(worldPlaces, start.id)
   const localEntry = localActivity && activityFor(localActivity.region.id, localActivity.target.id)
   const level = (lang: string) => app.global.langs[lang]?.level || 'A0'
   useSessionHold('mundo', !!activity && typeof activity === 'object')
+  useSessionHold('rpg-palco', !!storyTalk || diary || doorBusy || refreshingStory)
 
   function closeActivity() {
     setActivity(null)
@@ -125,17 +127,21 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   function closeStory() { setStoryTalk(null); setTalk(null); focusScene() }
   function closeGuide() { setGuide(false); focusScene() }
   function closeDiary() {
-    void loadStage().then(updateStory).finally(() => { setDiary(false); focusScene() })
+    setDiary(false); setRefreshingStory(true)
+    void loadStage().then(updateStory).finally(() => { setRefreshingStory(false); focusScene() })
   }
   function walkStory(id: string) {
-    setGuide(false)
-    engine.current?.setPaused(false)
-    engine.current?.goToTarget(id)
-    focusScene()
+    queuedWalk.current = id
+    setGuide(false); setStoryTalk(null); setTalk(null)
   }
 
   useEffect(() => {
     engine.current?.setPaused(modalOpen)
+    if (!modalOpen && queuedWalk.current) {
+      const id = queuedWalk.current; queuedWalk.current = null
+      engine.current?.goToTarget(id)
+      focusScene()
+    }
   }, [modalOpen])
 
   useEffect(() => {
@@ -172,7 +178,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         antialias: false,
         variant: q => q === 'alta' ? 'high' : 'light',
         createFactory: renderer => worldVisualFactory(regions, renderer, () => projectionRef.current),
-        targetAvailable: (region, target) => projectionRef.current.visible(region.id, target.id, target.kind),
+        targetAvailable: (region, target) => {
+          if (!projectionRef.current.visible(region.id, target.id, target.kind)) return false
+          if (target.kind !== 'prop' || activityFor(region.id, target.id)) return true
+          // Props meramente decorativos não escondem o prompt de um morador vizinho.
+          return storyEnabled && (region.props.some(p => p.id === target.id && p.appearance.light.startsWith('story/')) ||
+            projectionRef.current.ambient(region.id, target.id))
+        },
         canTravel: (from, to) => from.id !== FREIBURG || to.id !== READING_ROOM || fairDoorOpen(new Date()),
         onDoor(interaction, exit) {
           if (exit.id !== FAIR_DOOR && exit.id !== FAIR_EXIT) return false
@@ -262,7 +274,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     missionPanel.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
   }, [mission])
 
-  function isCurrent(interaction: Interaction) {
+  function isCurrent(interaction: Pick<Interaction, 'region' | 'visit'>) {
     return latest.current?.phase === 'ready' && latest.current.visit === interaction.visit &&
       latest.current.region.id === interaction.region.id
   }
@@ -387,6 +399,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           {ready.region.exits.map(exit => (
           <button key={exit.id} className={`btn sm ${markedExit === exit.id ? '' : 'ghost'}`} onClick={() => {
             setMarkedExit(null)
+            engine.current?.setPaused(false)
             engine.current?.goToExit(exit.id)
           }}>{exit.kind === 'door' ? inside ? 'Ir à saída' : `Ir à ${exit.sign}` : exit.labelPt}</button>
           ))}
@@ -454,6 +467,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           : <span>Créditos dos ativos: personagens Quaternius (CC0 1.0) · cenário Projeto Idiomas (CC0 1.0)</span>}
       </div>
 
+      {refreshingStory && <p className="text-sm" role="status">Revendo o que ficou no Diário…</p>}
       {routeFailed && <p className="text-sm text-muted mt-2" role="status">Sem caminho até esse ponto.</p>}
       {ready?.retry && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" role="status" inert={modalOpen}>
         A região de destino não abriu. <button className="btn sm ghost" onClick={() => engine.current?.retry()}>Tentar travessia novamente</button>
@@ -481,8 +495,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         </Suspense>
       </GameWindow>}
       {storyTalk && ready && isCurrent(storyTalk) && <StoryPanel key={`${storyTalk.visit}:${storyTalk.target.id}`} interaction={storyTalk} snapshot={storySnapshot}
-        now={clock} close={closeStory} onSnapshot={updateStory} />}
-      {guide && ready && <StoryGuide snapshot={storySnapshot} now={clock} region={ready.region} close={closeGuide} walk={walkStory} openDiary={() => { setGuide(false); setDiary(true) }} />}
+        now={clock} close={closeStory} onSnapshot={updateStory} walk={walkStory} />}
+      {guide && ready && <StoryGuide snapshot={storySnapshot} now={clock} region={ready.region} close={closeGuide} walk={walkStory} openDiary={() => { setGuide(false); setDiary(true) }}
+        inspect={(id,name) => { setGuide(false); setStoryTalk({ region: ready.region, visit: ready.visit, target: { id, label: name, kind: 'prop' } }) }} />}
       {diary && <Adventure lang={p.code} initialStoryId={ESQUECIDO_ID} onClose={closeDiary} />}
       {atlas && ready && <WorldAtlas region={ready.region} links={routes} close={() => toggleAtlas(false)} walk={markExit} travel={travelFromAtlas} />}
     </section>

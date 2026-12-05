@@ -108,7 +108,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   let targets: Target[] = []
   let route: Point[] = [], waypoint = 0, marker: Point | null = null, then: Target | null = null
   let near: Interaction | null = null, retry: Destination | undefined, visit = 0
-  let locked = true, running = true, paused = false
+  let locked = true, running = true, paused = false, captureHeld = false
   let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
   let visible = inViewport(canvas)
   let quality: Quality = coarse ? 'leve' : 'alta'
@@ -430,7 +430,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   }
 
   function schedule() {
-    if (running && !paused && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame)
+    if (running && !paused && !captureHeld && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame)
   }
 
   function pause() {
@@ -483,6 +483,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     configurable: true,
     value: {
       drawnVisit: () => drawnVisit, info: renderer.info, camera, point: () => ({ x: actor.x, y: actor.y, z: actor.z }),
+      // Aferição/capturas reais em software: manter o último quadro, sem
+      // mudar posição, câmera, qualidade, cena, caminho ou save. Só em DEV.
+      holdFrame(freeze: boolean) {
+        captureHeld = freeze
+        if (freeze) { cancelAnimationFrame(raf); raf = last = 0 }
+        else schedule()
+      },
       region: active, yaw: () => actor.yaw, checkpoint: () => checkpoint, path: () => route.slice(waypoint), quality: () => quality, reduced: () => reduced,
     },
   })

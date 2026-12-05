@@ -41,7 +41,7 @@ export function residentInfo(npc: string, now: Date) {
 export function storyResident(id: 'frau-sommer' | 'herr-brandt', x: number, z: number): RegionResident {
   return {
     id, at: { x, z }, name: id === 'frau-sommer' ? 'Frau Sommer' : 'Herr Brandt',
-    greeting: 'Guten Tag!', appearance: { light: 'resident/worker' },
+    greeting: 'Guten Tag!', appearance: { light: id === 'frau-sommer' ? 'resident/woman' : 'resident/worker' },
   }
 }
 

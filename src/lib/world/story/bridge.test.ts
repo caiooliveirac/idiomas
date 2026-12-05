@@ -120,7 +120,7 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect(stageActions(s, FREIBURG, 'herr-brandt', market).map(a => a.edge.id)).toEqual(['re-brandt'])
     expect(stageActions(s, INN, 'herr-brandt', inn).map(a => a.edge.id)).toEqual(['re-brandt'])
     expect(stageActions(s, ANTIQUE, 'herr-brandt', market)).toEqual([])
-    expect((await action(FREIBURG, 'consulta-47', 're-gravura-ajuda', closed)).ok).toBe(true)
+    expect((await action(WORKSHOP, I.relogio, 're-gravura-ajuda', closed)).ok).toBe(true)
     expect(events.mock.calls.at(-1)[1]).toBe('fr')
     expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda', closed)).ok).toBe(true)
     expect((await loadAdventure(main)).run.no).toBe('trem')
@@ -160,6 +160,20 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect((await action(WORKSHOP,I.postal,'re-postal-ajuda',later,ESQUECIDO_POSTAL_ID)).ok).toBe(true)
     expect(stageView(await loadStage(later),later).visible(WORKSHOP,I.postal,'prop')).toBe(false)
     expect(conditionMatches({quest:ESQUECIDO_POSTAL_ID,terminada:true}, await loadStage(later))).toBe(true)
+  })
+
+  it('detalhes de vida não oferecem arestas nem prêmio e seguem condição/rotina', async () => {
+    const s = await loadStage(open)
+    expect(stageTexts(s,FREIBURG,'markt-yilmaz',open).map(t=>t.texto)).toEqual([
+      'Möchten Sie noch einen Apfel, Herr Meier?', 'Nachher, danke. Erst mal die Kisten!',
+    ])
+    expect(stageTexts(s,FREIBURG,'markt-yilmaz',closed)).toEqual([])
+    for (const target of ['mural-coro','barquinho-papel','kreidetafel']) {
+      expect(stageTexts(s,FREIBURG,target,open).length).toBeGreaterThan(0)
+      expect(stageActions(s,FREIBURG,target,open)).toEqual([])
+    }
+    expect(stageView(s,open).visible(FREIBURG,'minka-vitrine','prop')).toBe(false)
+    expect(events).not.toHaveBeenCalled()
   })
 
   it('todos os hotspots alemães implementados ficam em região navegável e fora dos colisores', () => {

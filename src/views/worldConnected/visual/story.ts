@@ -11,6 +11,12 @@ import type { RegionVisual } from '../engine'
 type Part = ReturnType<typeof model>['body']
 type Entry = { root: T.Group; tick(at: Point, dt: number): void }
 export type StoryViewSource = () => StageView
+// A mesma roupa, modelo e pigmento em todas as paragens da rotina.
+export const storyResidentLook = (id: string) => id === 'frau-sommer'
+  ? { model: 'woman' as const, colors: { Shirt: '#e2d4aa', Pants: '#4f6b61', Skin: '#e0b48a', Hair: '#6e5b4a' } }
+  : id === 'herr-brandt'
+    ? { model: 'worker' as const, colors: { Shirt: '#8d694b', Pants: '#4b514a', Skin: '#dab296', Hair: '#726c5c' } }
+    : null
 
 function clock(parts: Part, x: number, y: number, z: number, r: number, color = '#b89150') {
   // Mostrador frontal (cilindros deitados no eixo z), ponteiros e índices.
@@ -43,7 +49,7 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
     if (!onWall) {
       for (const side of [-1,1]) box(parts, [side*.42,.43,0], [.09,.86,.22], '#78553a')
     }
-    box(parts, [0,y,0], [w+.1,h+.1,.10], '#9b734b')
+    if (!onWall) box(parts, [0,y,0], [w+.1,h+.1,.10], '#9b734b')
     let text = prop.sign
     if (id === 'cartaz-ausstellung') text = 'Alte Reparaturbücher\nLeseraum nur während\nMünstermarkt oder\nWeihnachtsmarkt\nKopien im Kasten'
     else if (id === 'mural-coro') text = 'Chorprobe\nam Donnerstag\nNeue Stimmen\nwillkommen!'
@@ -165,7 +171,7 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
   return {root,tick(at,dt) {
     const view=get()
     const visible=view.visible(region.id,id,'prop')
-    root.visible=(kind==='showcase'||visible) && (!exterior||distance(at,prop.at)<22)
+    root.visible=(kind==='showcase'||visible) && (!exterior||distance(at,prop.at)< (kind==='paper'||kind==='boat'||kind==='cat' ? 12 : 15))
     variant?.(view.prop(region.id,id),visible)
     if(root.visible) animate?.(dt)
   }}

@@ -116,12 +116,14 @@ async function play(browser, name, profile) {
   // Sem chamadas externas. Atrasamos apenas o GLB local da farmacêutica até a
   // captura do estado de carregamento; nunca adulteramos a cena nem as posições.
   await page.route(url => url.origin !== new URL(origin).origin, route => route.abort())
-  let releaseKit
+  let releaseKit, delayWoman = false
   const kitGate = new Promise(resolve => { releaseKit = resolve })
-  await page.route('**/world/kit/woman.glb', async route => { await kitGate; await route.continue() })
+  await page.route('**/world/kit/woman.glb', async route => { if (delayWoman) await kitGate; await route.continue() })
   try {
     await page.goto(origin + '/#jogar', { waitUntil: 'domcontentloaded' })
     await waitRegion(streetId)
+    // Sommer também usa woman na praça desde #359; atrasar apenas a preparação da sala.
+    delayWoman = true
     assert.equal(await page.locator('section.connected-game').count(), 1)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     if (await button('Leve').getAttribute('aria-pressed') === 'false') await action(button('Leve'))

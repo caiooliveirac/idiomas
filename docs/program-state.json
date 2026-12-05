@@ -392,11 +392,11 @@
       "title": "Mundo conectado por regiões",
       "wave": 3,
       "depends": ["W21"],
-      "state": "beta: Alemanha e França conectadas (D-94); #317 t1 (#327) entrega lugares, portas, Apotheke jogável e local persistente por caderno (D-95), com jornada Chromium. Revisão integrada e aparelho físico ainda abertos",
+      "state": "beta: Alemanha e França conectadas (D-94); #317 t1 (#327) entrega lugares/portas/local (D-95), t2 (#328) Münsterplatz, r2t3 (#333) roteiro do relógio, r2t4 (#359) palco de Freiburg com bridge de quest e rotina. Revisão integrada e aparelho físico ainda abertos",
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
       "prs": [],
-      "next": "#317: integrar planta/fachadas t2, interiores e rotinas t3, viagem Haltestelle/trem t4; t5/t6: jornada integrada, benchmark físico e revisão antes de publicar"
+      "next": "#317: r2t5 materializar trem Haltestelle ↔ Gare, ato francês e retorno; r2t6/7 direção da jornada, benchmark físico e revisão antes de publicar"
     }
   ]
 }

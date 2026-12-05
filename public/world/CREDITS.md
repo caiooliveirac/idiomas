@@ -96,4 +96,4 @@ Piso, paredes recortadas, porta, balcão, estoque, aviso de horários e móveis 
 
 ## Palco de Freiburg — O relógio que ninguém buscou (#359)
 
-Fachadas da oficina e antiquário, sala lateral, Weinstube, relógios, livro, papel, escaninho, aviso da feira, retrato estilizado, cadeiras, barquinho, gata e placas são receitas procedurais originais do Projeto Idiomas, CC0 1.0, em `src/views/worldConnected/visual/{buildings,interior,story}.ts`. Usam apenas o kit Quaternius já creditado (`worker`, `adventurer`); nenhum binário, fotografia ou asset externo novo. Os estabelecimentos e os personagens desta história são ficcionais.
+Fachadas da oficina e antiquário, sala lateral, Weinstube, relógios, livro, papel, escaninho, aviso da feira, retrato estilizado, cadeiras, barquinho, gata e placas são receitas procedurais originais do Projeto Idiomas, CC0 1.0, em `src/views/worldConnected/visual/{buildings,interior,story}.ts`. Usam apenas o kit Quaternius já creditado (`worker`, `woman`, `adventurer`); nenhum binário, fotografia ou asset externo novo. Os estabelecimentos e os personagens desta história são ficcionais.

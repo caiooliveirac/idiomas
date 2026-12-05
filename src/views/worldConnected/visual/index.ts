@@ -13,7 +13,7 @@ import { gateway, instances, instancedKinds, plantGeometries, plantInstances, pr
 import { lighting, regionalRender } from './render'
 import { contacts, contactTexture, landscapeHeight, skyTexture, terrain, type Contact } from './terrain'
 import { fountainWater } from './water'
-import { mountFairDoor, mountStoryProp, type StoryViewSource } from './story'
+import { mountFairDoor, mountStoryProp, storyResidentLook, type StoryViewSource } from './story'
 import { mountInterior } from './interior'
 
 interface Prepared {
@@ -230,12 +230,12 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           new T.MeshBasicMaterial({ map: contact, color: '#382e21', transparent: true, opacity: 0.77, depthWrite: false }))
         scene.add(avatarContact)
         const residents = await Promise.all(region.residents.map(async (resident, i) => {
-          const rig = await person({ model: 'worker', colors: {
+          const rig = await person(storyResidentLook(resident.id) || { model: 'worker', colors: {
             Shirt: resident.missionId === 'consulta' ? '#ddd4bd' : cloth[i % cloth.length],
             Pants: i % 2 ? '#555e53' : '#566e7b', Skin: skin[i % skin.length], Hair: i % 3 === 0 ? '#605b53' : '#533e32',
           } }, '', undefined, getKit)
           const { x, z } = resident.at, y = heightAt(region, resident.at)
-          combineWorker(rig.root, owned)
+          if (resident.appearance.light !== 'resident/woman') combineWorker(rig.root, owned)
           rig.root.position.set(x, y, z)
           rig.root.rotation.y = 0.38 + i * 1.15
           const badge = label(resident.name, 0.28, 'rgba(37,53,47,.91)', '#fff2d5')

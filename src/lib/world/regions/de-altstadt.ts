@@ -127,7 +127,7 @@ const props: RegionProp[] = [
   storyProp('brandt-campainha', 'bell', -30.8, 13.78, -30.9, 12.35, 'Brandt · Klingel', 1.24, Math.PI),
   storyProp('cartaz-ausstellung', 'notice', -33.65, 13.77, -33.65, 12.55, 'Alte Reparaturbücher', 1.15, Math.PI),
   storyProp('consulta-47', 'letterbox', -32.1, 13.75, -32.1, 12.3, 'Nr. 47 · Kopien', 1.0, Math.PI),
-  storyProp('mural-coro', 'notice', -14.1, -12.2, -14.1, -10.8, 'Chorprobe', 1.0),
+  storyProp('mural-coro', 'notice', -15.8, -12.18, -15.8, -10.65, 'Chorprobe', 1.0),
   storyProp('barquinho-papel', 'boat', -7.9, 11.9, -7.9, 11.1, 'Schiffchen'),
   storyProp('kreidetafel', 'notice', -13.3, 12.8, -13.3, 11.5, 'Heute: Apfelkuchen!'),
   arena,
@@ -179,7 +179,7 @@ const residents: RegionDef['residents'] = [
 
 const localRecipes = ['ground/painted-plaza', 'ground/road', 'ground/schlossberg', ...lots.map(lot => lot.appearance.light),
   ...props.map(prop => prop.appearance.light)]
-const lightRecipes = [...new Set(['adventurer', 'resident/worker', 'worker', ...localRecipes])]
+const lightRecipes = [...new Set(['adventurer', 'resident/worker', 'worker', 'resident/woman', 'woman', ...localRecipes])]
 
 export const ALTSTADT: RegionDef = {
   id: 'de-altstadt', lang: 'de', name: 'Freiburg · Münsterplatz',
@@ -210,6 +210,7 @@ export const ALTSTADT: RegionDef = {
 export const ALTSTADT_ASSETS: RegionAssets = {
   ...LEGACY_ASSETS,
   // Também usado pela praça francesa; não depende de aparecer na planta alemã.
+  'resident/woman': { bytes: 0, offline: true, dependencies: ['woman'] },
   'prop/planter': { bytes: 0, offline: true },
   'prop/fountain': { bytes: 0, offline: true },
   ...Object.fromEntries(localRecipes.map(id => [id, { bytes: 0, offline: true }])),

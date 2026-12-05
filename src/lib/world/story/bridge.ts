@@ -14,7 +14,7 @@ import { logEvent, type Modality } from '../../events'
 import { ondeEsta } from '../../rpg/routines'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, physicalRegion, physicalTarget, residentAt, residentBell, residentInfo } from './sites'
-import type { StageCondition, StageInteraction, StageText } from './types'
+import type { StageAmbient, StageCondition, StageInteraction, StageText } from './types'
 
 const stories = Object.fromEntries([ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, 'cidade-minka'].map(id => [id, storyOf(id, 'A0')!]))
 const main = stories[ESQUECIDO_ID]
@@ -63,6 +63,9 @@ export const fairDoorText = (now: Date) => fairDoorOpen(now) ? PLAN.portas[0].ab
 const matches = (local: string, id: string, region: string, target: string) =>
   physicalRegion(local) === region && physicalTarget(local, id) === target
 
+const ambientAvailable = (a: StageAmbient, s: StageSnapshot | null, now: Date) =>
+  conditionMatches(a.quando, s) && !a.pessoas?.some(n => ondeEsta(n, now)?.lugar.id !== PLAN.locais[a.local].lugar)
+
 function changes(s: StageSnapshot | null, region: string, id: string) {
   return PLAN.mudancas.filter(c => matches(c.local, c.alvo, region, id) && conditionMatches(c.quando, s))
 }
@@ -71,7 +74,10 @@ function changes(s: StageSnapshot | null, region: string, id: string) {
 export function stageView(s: StageSnapshot | null, now: Date) {
   const visibility = new Map<string, boolean>()
   const props = new Map<string, string>()
+  const ambient = new Set<string>()
   const key = (region: string, id: string) => region + ':' + id
+  visibility.set(key(FREIBURG, RE_ITEM.canhoto), !!s)
+  visibility.set(key(`${FREIBURG}/werkstatt`, 'relogio-gaveta'), !!s)
   visibility.set(key(FREIBURG, 'minka-vitrine'), conditionMatches({ quest: 'cidade-minka', terminada: true }, s))
   visibility.set(key(`${FREIBURG}/werkstatt`, RE_ITEM.postal), false)
   visibility.set(key(`${FREIBURG}/werkstatt`, 'zweiter-stuhl'), false)
@@ -83,10 +89,13 @@ export function stageView(s: StageSnapshot | null, now: Date) {
     if (m.efeito.tipo === 'visibilidade') visibility.set(k, m.efeito.mostrar)
     if (m.efeito.tipo === 'prop') { props.set(k, m.efeito.estado); if (m.alvo === 'zweiter-stuhl') visibility.set(k, true) }
   }
+  for (const a of [...PLAN.textos, ...PLAN.vida])
+    if (ambientAvailable(a, s, now)) ambient.add(key(physicalRegion(a.local), physicalTarget(a.local, a.alvo)))
   // A conversa ambiental só existe enquanto ambos estão no mercado.
   const market = ['frau-yilmaz', 'herr-meier'].every(n => ondeEsta(n, now)?.lugar.id === 'muensterplatz')
   return {
     open: fairDoorOpen(now),
+    ambient(region: string, id: string) { return ambient.has(key(region, id)) },
     visible(region: string, id: string, kind: 'resident' | 'prop' | 'door' | 'station') {
       if (kind === 'resident') {
         if (id === 'herr-meier') return market
@@ -110,10 +119,17 @@ const postalReady = (s: StageSnapshot) => disponiveis(ESQUECIDO_BOND, s.bonds).s
   || s.bonds.bonds[ESQUECIDO_BOND.id]?.capitulos['re-postal-chegou'] === 'aceito'
 
 function locationMatches(i: StageInteraction, s: StageSnapshot, region: string, id: string, now: Date) {
+  // A peça pertence à Bolsa, não à geometria de um lugar. A inscrição pode
+  // ser examinada em Freiburg logo que o jogador a carrega, como no roteiro.
+  if (i.id === 're-gravura' && id === RE_ITEM.relogio)
+    return (region === FREIBURG || region.startsWith(FREIBURG + '/')) && count(s.inv, RE_ITEM.relogio) > 0
   if (i.porRotina) {
     // O mesmo diálogo de Brandt/Sommer no comércio, feira, Stammtisch ou
     // campainha de casa; sem forçar o NPC a ficar no local de trabalho.
-    if (id === i.porRotina && residentAt(id, region, now) && (region === FREIBURG || physicalRegion(i.local) === region || region === `${FREIBURG}/gasthaus`)) return true
+    const workplace = physicalRegion(i.local)
+    const inGermanStory = PLAN.locais[i.local].regiao === FREIBURG
+    const here = workplace === region || inGermanStory && (region === FREIBURG || region === `${FREIBURG}/gasthaus`)
+    if (id === i.porRotina && here && residentAt(id, region, now)) return true
     if (region === FREIBURG && residentBell(id, now) === i.porRotina && i.porRotina === 'herr-brandt') return true
     return false
   }
@@ -148,10 +164,11 @@ export function stageActions(s: StageSnapshot | null, region: string, target: st
 
 export function stageTexts(s: StageSnapshot | null, region: string, target: string, now: Date, cefr?: string): StageText[] {
   if (region === FREIBURG && target === FAIR_DOOR) return [fairDoorText(now)]
+  if (target === RE_ITEM.relogio && s && count(s.inv, RE_ITEM.relogio) > 0)
+    return PLAN.textos.find(t => t.id === 're-inscricao')!.textos.slice()
   const out: StageText[] = []
   for (const a of [...PLAN.textos, ...PLAN.vida]) {
-    if (!matches(a.local, a.alvo, region, target) || !conditionMatches(a.quando, s)) continue
-    if (a.pessoas?.some(n => ondeEsta(n, now)?.lugar.id !== PLAN.locais[a.local].lugar)) continue
+    if (!matches(a.local, a.alvo, region, target) || !ambientAvailable(a, s, now)) continue
     if (a.id === 're-anuncio-haltestelle') out.push(a.textos[levelForCefr(cefr) === 'A0' ? 0 : 1])
     else out.push(...a.textos)
   }
@@ -194,7 +211,7 @@ export function stageObjective(s: StageSnapshot | null) {
 export const stageItems = (s: StageSnapshot | null) => Object.values(RE_ITEM).flatMap(id => {
   const n = s ? count(s.inv, id) : 0
   const item = WORLD_CATALOG.get(id)
-  return n && item ? [{ id, name: item.nome, glosa: item.glosa, n }] : []
+  return n && item ? [{ id, name: item.nome, glosa: item.glosa, lingua: ([RE_ITEM.carta, RE_ITEM.foto, RE_ITEM.postal] as string[]).includes(id) ? 'fr' : 'de', n }] : []
 })
 
 export interface StageRequest {

@@ -5,7 +5,11 @@ import type { InteriorFurniture, RegionDef, RegionLot, RegionProp } from '../../
 import { ANTIQUE, FAIR_DOOR, FAIR_EXIT, INN, READING_ROOM, WORKSHOP, storyResident } from '../../story/sites'
 
 export const storyProp = (id: string, kind: string, x: number, z: number, ax: number, az: number, sign: string, elevation = 0, yaw = 0): RegionProp =>
-  ({ id, at: { x, z }, access: { x: ax, z: az }, appearance: { light: `story/${kind}` }, sign, elevation, yaw })
+  ({ id, at: { x, z }, access: { x: ax, z: az }, appearance: { light: `story/${kind}` }, sign, elevation, yaw,
+    ...(kind === 'notice' && elevation === 0 ? {
+      obstacle: { shape: 'box' as const, bounds: { center: { x, z }, width: 1.16, depth: .27, yaw } },
+    } : {}),
+  })
 
 const item = (id: string, kind: InteriorFurniture['kind'], x: number, z: number, w: number, d: number, height: number, color?: string): InteriorFurniture =>
   ({ id, kind, bounds: { center: { x, z }, width: w, depth: d, yaw: 0 }, height, color })
@@ -15,7 +19,8 @@ export const STORY_ASSETS = Object.fromEntries(['paper', 'notice', 'bell', 'lett
 
 function room(lot: RegionLot, id: string, name: string, culture: string, furniture: InteriorFurniture[], props: RegionProp[], residents: RegionDef['residents'], trim: string): RegionDef {
   const archive = id === READING_ROOM
-  const light = ['adventurer', 'worker', 'resident/worker', 'ground/interior', ...new Set(props.map(p => p.appearance.light))]
+  const models = [...new Set(['adventurer', ...residents.map(r => r.appearance.light === 'resident/woman' ? 'woman' : 'worker')])]
+  const light = [...new Set([...models, ...residents.map(r => r.appearance.light), 'ground/interior', ...props.map(p => p.appearance.light)])]
   return {
     id, kind: 'interior', parent: 'de-altstadt', parentLot: lot.id, lang: 'de', name, culture,
     size: { width: 9, depth: 8 },
@@ -30,7 +35,7 @@ function room(lot: RegionLot, id: string, name: string, culture: string, furnitu
       at: { x: 0, z: 3.1 }, radius: DOOR_RADIUS, preloadRadius: 5,
       toRegion: 'de-altstadt', toSpawn: `return-${lot.id}`, arrivalYaw: lot.bounds.yaw, labelPt: 'Sair · Münsterplatz', sign: 'Ausgang',
     }],
-    assets: { light, hd: [] }, budget: legacyBudget(['adventurer', 'worker']),
+    assets: { light, hd: [] }, budget: legacyBudget(models),
   }
 }
 
