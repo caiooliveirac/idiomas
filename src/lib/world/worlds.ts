@@ -42,7 +42,7 @@ export interface MissionNpc { mission: string; name: string; x: number; z: numbe
 
 /** Aparência: modelo do kit + cores por nome de material. */
 /** `baker` e as `base_*` são do Meshy (só no pacote HD do site; sem ele caem num modelo do kit). */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young' | 'kid_girl' | 'kid_boy' | 'dog' | 'keller'; colors?: Record<string, string>; scale?: number
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young' | 'kid_girl' | 'kid_boy' | 'dog' | 'keller' | 'player_m' | 'player_f' | 'weber' | 'lena'; colors?: Record<string, string>; scale?: number
   /** Semente do sorteio de peças (issue #138): o motor põe o idioma e o id do morador; a mesma semente dá a mesma pessoa. */
   seed?: string }
 
@@ -99,7 +99,7 @@ const MAN = (shirt: string, pants: string, skin: string, hair: string): Look => 
 const WOMAN = (shirt: string, pants: string, skin: string, hair: string): Look => ({ model: 'woman', colors: { Shirt: shirt, Pants: pants, Skin: skin, Hair: hair } })
 const DRESS = (dress: string, skin: string, hair: string): Look => ({ model: 'dress', colors: { Dress: dress, Skin: skin, Hair: hair } })
 /** Jaleco branco sobre roupa azul de plantão. */
-const DOCTOR: Look = { model: 'suit', colors: { Shirt: '#eef2f4', Pants: '#3f6f93', Details: '#7fa7c6', Skin: '#d9a57c', Hair: '#5b4636' } }
+const DOCTOR: Look = { model: 'weber', colors: { Shirt: '#eef2f4', Pants: '#3f6f93', Details: '#7fa7c6', Skin: '#d9a57c', Hair: '#5b4636' } }
 const HOODED = (cloak: string, trim: string, skin = '#e0b48a'): Look => ({ model: 'hooded', colors: { Metal: cloak, Metal_Dark: trim, White: '#e9e4da', Skin: skin, Gold: trim } })
 
 function sayDe(n: Npc, c: SayCtx): string {
@@ -199,7 +199,7 @@ export const DE_WORLD: World = {
   ],
   missionNpcs: [
     { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
-    { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
+    { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'lena' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
     { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: { ...DRESS('#b45309', '#c99366', '#1f1410'), model: 'baker' }, line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
     // RPG-23 (PR #239): a vizinha Frau Keller, dona da Luna, na porta de casa (a casa de fundo da Ostseite).
     // Modelo `keller` do Meshy quando o pacote tiver; sem ele, o vestido do kit.

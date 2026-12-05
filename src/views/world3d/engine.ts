@@ -24,7 +24,7 @@ import { gradePass, installDioramaToneMapping } from './grade'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
  *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
-export const EXTRAS_MOBILE = 3
+export const EXTRAS_MOBILE = 7 // igual ao computador desde 05/12 (Caio: roda bem no celular)
 export const EXTRAS_DESKTOP = 7
 
 export interface EngineOpts {
@@ -251,7 +251,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const reg = await hdRegions(base)
     const bases = BASES.filter(b => reg?.has(b))
     if (!bases.length || !alive) return
-    const comp = coarse ? {} : { kids: KIDS.filter(k => reg?.has(k)), dog: !!reg?.has('dog'), families: 2, dogs: 2 }
+    const comp = { kids: KIDS.filter(k => reg?.has(k)), dog: !!reg?.has('dog'), families: 2, dogs: 2 }
     for (const e of extrasFor(w, n, bases, placedNow, comp)) {
       // acompanhante só entra se o adulto entrou (criança nunca anda sozinha)
       if (e.follow && !extras.some(x => x.e.id === e.follow!.leader)) continue
