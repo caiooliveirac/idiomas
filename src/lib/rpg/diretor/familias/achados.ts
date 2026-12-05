@@ -52,7 +52,7 @@ const familia: Familia = {
       : l.id === 'gerberau' && ctx.hora < 15 ? 'Na ronda do canal, ' : ''
     // Paul pode relacionar um achado no canal à cidade real sem confundi-lo
     // com o barco de Mia: o achado é de outra pessoa, com estrela azul.
-    const fonte = l.id === 'gerberau' && o.id === 'barco' ? buscarFatos({ lingua: ctx.lingua, cidade: ctx.regiao, data: ctx.dia, tema: 'água', n: 56, seed: ctx.dia }).find(f => f.id === 'fato-fr-baechle-dreisam') : undefined
+    const fonte = l.id === 'gerberau' && o.id === 'barco' ? buscarFatos({ lingua: ctx.lingua, cidade: ctx.regiao, data: ctx.dia, anoDaCena: Number(ctx.dia.slice(0, 4)), tema: 'água', n: 56, seed: ctx.dia }).find(f => f.id === 'fato-fr-baechle-dreisam') : undefined
     const resumo = `${recado}${momento}${p.nome} guardou um achado: ${o.nome}. ${inc.necessidade} ${p.motivacao}${fonte ? ' Fato documentado: ' + fonte.texto : ''}`
     const objetoChave = `dir-achados:${p.id}:${o.id}:${ctx.dia}`
     const fatos = (valor: string) => [{ chave: objetoChave, valor }, { chave: memoriaChave, valor }]

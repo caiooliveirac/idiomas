@@ -28,7 +28,7 @@ export function origemDa(f: Familia, s: Slots, c: Contexto, consulta: ConsultaPa
     fatos: fatos.map(f => f.id) }
 }
 export const procurarFatos = (c: Contexto, ids: string[], tema: string | string[]) =>
-  buscarFatos({ lingua: c.lingua, cidade: c.regiao, data: c.dia, tema, n: 56, seed: c.dia }).filter(f => ids.includes(f.id))
+  buscarFatos({ lingua: c.lingua, cidade: c.regiao, data: c.dia, anoDaCena: Number(c.dia.slice(0, 4)), tema, n: 56, seed: c.dia }).filter(f => ids.includes(f.id))
 export const moradorNpc = (id: string) => {
   const r = residente(id)!
   return { nome: r.nome, papel: r.papel, lingua: 'de' }

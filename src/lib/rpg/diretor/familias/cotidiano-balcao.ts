@@ -45,7 +45,7 @@ const familia: Familia = {
     const novidade = anterior === 'confusao' ? 'Na última vez, o cliente acabou deixando um bilhete. Hoje o dono trouxe etiquetas maiores. ' :
       anterior === 'dividido' ? 'Você reconhece na ponta do balcão o sistema de duas filas que ajudou a inventar. ' : ''
     const amanha = c.hora >= Number(o.horaPt.replace('h', ''))
-    const depoisDoFimDaSemana = amanha && p.id !== SELIN && new Date(c.dia + 'T12:00:00').getDay() === 6
+    const depoisDoFimDaSemana = amanha && p.id !== SELIN && new Date(c.dia + 'T12:00:00Z').getUTCDay() === 6
     const horaDe = (depoisDoFimDaSemana ? 'am Montag um ' : amanha ? 'morgen um ' : 'um ') + o.hora
     const horaPt = (depoisDoFimDaSemana ? 'na segunda, às ' : amanha ? 'amanhã, às ' : 'às ') + o.horaPt
     const cliente = p.id === YILMAZ || p.id === SELIN ? { id: 'herr-brandt', nome: 'Herr Brandt' } : { id: 'frau-keller', nome: 'Frau Keller' }
