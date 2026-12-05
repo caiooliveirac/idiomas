@@ -11,6 +11,7 @@ import { applyOp, count, type Catalog, type Inventory, type OpResult } from './i
 import { montar, progress } from './collections'
 import { KISTEN, anuncios, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
 import type { SkillLog } from './skills'
+import { TROEDEL, TROEDEL_FECHA, TROEDEL_ITEMS, type Troedel } from './packs/loot-troedel'
 import { PAPEL, PAPEL_DO_LIVRO, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada } from './packs/loot-herbario'
 
 // Dia do jogo = data local AAAA-MM-DD; o índice é o número de dias desde 1970 (estável e sem fuso).
@@ -178,4 +179,59 @@ export function atender(inv: Inventory, dia: string, cat: Catalog, item?: string
   const it = item ?? ok.find(id => count(inv, id) > 0) ?? a.item
   if (!ok.includes(it)) return { ok: false, inv, motivo: 'o anúncio não pede isso' }
   return applyOp(inv, { id: `loot:anuncio:${dia}`, kind: 'vender', remove: { [it]: 1 }, add: { euro: a.preco } }, cat)
+}
+
+// ── Trödelstand (fatia 4): pechinchar em alemão. ──
+// Um objeto por dia, preço de turista. Comprar pelo preço pedido sempre dá. Pechinchar são três falas (abrir,
+// achar o defeito, oferecer); cada uma acertada de primeira tira um terço da distância entre o pedido e o alvo.
+// Com Barganha 1 ou mais e pelo menos dois acertos, ele tira mais um euro. O resultado fica gravado como uma
+// operação do dia (sem item): recarregar a página não deixa pechinchar de novo.
+const CAT_UNICOS = new Set(TROEDEL_ITEMS.filter(d => d.unico).map(d => d.id))
+export function troedelDoDia(dia: string, inv?: Inventory): Troedel {
+  const i = diaIndex(dia)
+  for (let k = 0; k < TROEDEL.length; k++) {
+    const t = TROEDEL[(i + k) % TROEDEL.length]
+    // peça única já comprada não volta para a banca: entra a seguinte da rotação
+    if (!inv || !CAT_UNICOS.has(t.item) || !inv.ops.some(o => o.startsWith('loot:troedel:') && o.endsWith(`:${t.item}`))) return t
+  }
+  return TROEDEL[i % TROEDEL.length]
+}
+
+export function precoPechinchado(t: Troedel, acertos: number, barganha = 0): number {
+  const k = Math.max(0, Math.min(3, Math.floor(acertos)))
+  const p = t.preco - Math.round((t.preco - t.alvo) * k / 3)
+  return barganha >= 1 && k >= 2 ? p - 1 : p
+}
+const PECH = (dia: string) => `loot:pechinchar:${dia}:`
+const FALA = (dia: string, passo: number) => `loot:pechincha:${dia}:${passo}:`
+export function precoCombinado(inv: Inventory, dia: string): number | null {
+  const op = inv.ops.find(o => o.startsWith(PECH(dia)))
+  return op ? Number(op.slice(PECH(dia).length)) : null
+}
+// Cada fala grava se saiu de primeira já no primeiro clique: recarregar ou trocar de aba no meio da conversa não
+// apaga um erro, e a conversa recomeça de onde parou.
+export function responderFala(inv: Inventory, dia: string, passo: number, dePrimeira: boolean, cat: Catalog): OpResult {
+  if (inv.ops.some(o => o.startsWith(FALA(dia, passo)))) return { ok: true, inv, repetida: true }
+  return applyOp(inv, { id: `${FALA(dia, passo)}${dePrimeira ? 1 : 0}`, kind: 'obter' }, cat)
+}
+export const falasFeitas = (inv: Inventory, dia: string): boolean[] =>
+  [0, 1, 2].map(i => inv.ops.find(o => o.startsWith(FALA(dia, i)))).filter((o): o is string => !!o).map(o => o.endsWith(':1'))
+export const acertosDoDia = (inv: Inventory, dia: string) => falasFeitas(inv, dia).filter(Boolean).length
+export function pechinchar(inv: Inventory, dia: string, barganha: number, cat: Catalog): OpResult {
+  if (precoCombinado(inv, dia) != null) return { ok: true, inv, repetida: true }
+  if (falasFeitas(inv, dia).length < 3) return { ok: false, inv, motivo: 'a conversa ainda não acabou' }
+  return applyOp(inv, { id: `${PECH(dia)}${precoPechinchado(troedelDoDia(dia, inv), acertosDoDia(inv, dia), barganha)}`, kind: 'obter' }, cat)
+}
+export const comprouTroedel = (inv: Inventory, dia: string) => inv.ops.some(o => o.startsWith(`loot:troedel:${dia}:`))
+export function comprarTroedel(inv: Inventory, dia: string, cat: Catalog): OpResult {
+  const t = troedelDoDia(dia, inv)
+  if (comprouTroedel(inv, dia)) return { ok: true, inv, repetida: true }
+  const preco = precoCombinado(inv, dia) ?? t.preco
+  return applyOp(inv, { id: `loot:troedel:${dia}:${t.item}`, kind: 'comprar', remove: { euro: preco }, add: { [t.item]: 1 } }, cat)
+}
+export function falaDoFecho(t: Troedel, acertos: number, barganha = 0) {
+  const p = precoPechinchado(t, acertos) // antes do euro da Barganha
+  const base = acertos >= 3 ? TROEDEL_FECHA.todos(p) : acertos >= 1 ? TROEDEL_FECHA.meio(p) : TROEDEL_FECHA.nada(p)
+  const extra = precoPechinchado(t, acertos, barganha) < p
+  return extra ? { de: `${base.de} ${TROEDEL_FECHA.barganha.de}`, pt: `${base.pt} ${TROEDEL_FECHA.barganha.pt}` } : base
 }

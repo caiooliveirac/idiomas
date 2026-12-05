@@ -12,6 +12,7 @@ import type { ItemDef } from '../items'
 import type { CollectionDef } from '../collections'
 import type { Npc, StoryPack } from '../stories'
 import { HERBARIO_COL, HERBARIO_ITEMS } from './loot-herbario'
+import { TROEDEL_ITEMS, TROEDEL_VENDA } from './loot-troedel'
 
 export interface LootFala {
   fala: string // texto na língua do lugar (placa, vitrine, recado, fala)
@@ -21,6 +22,7 @@ export interface LootFala {
   certa: number
   porque: string[] // por que cada opção está certa ou errada
   npc?: string
+  quem?: string // quem fala, quando não é NPC do elenco (ex.: o Trödler)
 }
 
 export const LOOT_NPCS: Record<string, Npc> = {
@@ -142,6 +144,7 @@ export const LOOT_ITEMS: ItemDef[] = [
   { id: 'loot-pfennig', kind: 'objeto', nome: 'ein Pfennig von 1950', glosa: 'moeda de 1 Pfennig de 1950, ainda com "Bank deutscher Länder"', origem: 'rua', usos: [], raridade: 'incomum' },
   { id: 'loot-teekanne', kind: 'objeto', nome: 'eine Teekanne', glosa: 'um bule (que não era para levar)', origem: 'rua', usos: [], raridade: 'comum' },
   ...HERBARIO_ITEMS,
+  ...TROEDEL_ITEMS,
   { id: 'loot-schluessel', kind: 'objeto', nome: 'ein Schlüsselbund mit rotem Anhänger', glosa: 'molho de chaves com chaveiro vermelho, achado no Bächle', origem: 'gerberau', usos: ['loot-achados-perdidos'], raridade: 'comum', protegido: true, unico: true },
 ]
 
@@ -157,6 +160,7 @@ export const LOOT_COLLECTIONS: CollectionDef[] = [
 export const PRECO_VENDA: Record<string, number> = {
   'loot-postkarte': 1, 'loot-kochbuch': 2, 'loot-teekanne': 2, 'loot-pfennig': 4, 'loot-greta-album': 30, 'loot-herbarium': 25,
   ...Object.fromEntries(POSTAIS.map(p => [p.item, 2])),
+  ...TROEDEL_VENDA,
 }
 
 export const lootPack: StoryPack = {
