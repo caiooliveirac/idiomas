@@ -5,9 +5,10 @@ import type { Edge, QuestDef } from '../quest'
 import type { ItemDef } from '../items'
 import type { PilotLine } from '../pilotLines'
 import type { Fala, Npc } from '../stories'
+import type { ArcDef } from '../arcos'
 import { FORMATO, type FalaJson, type HistoriaJson, type PacoteJson, type SaidaJson } from './formato'
 
-export interface HistoriaTs { def: QuestDef; diario: string; fim: string; falas: PilotLine[] }
+export interface HistoriaTs { def: QuestDef; diario?: string; fim: string; falas: PilotLine[] }
 export interface PacoteTs {
   pack: string
   lingua: 'de' | 'fr'
@@ -16,6 +17,7 @@ export interface PacoteTs {
   itens: readonly ItemDef[]
   fatos?: Record<string, string>
   memoria?: Record<string, Record<string, Fala>>
+  arcos?: ArcDef[]
   historias: HistoriaTs[]
 }
 
@@ -49,7 +51,7 @@ export function exportarPacote(p: PacoteTs): PacoteJson {
     const { id, nos, colecoes, ...cab } = h.def
     if (colecoes?.length) throw new Error(`${id}: coleções ainda não têm formato JSON (fatia futura)`)
     return {
-      id, diario: h.diario, fim: h.fim,
+      id, ...(h.diario !== undefined ? { diario: h.diario } : {}), fim: h.fim,
       quest: { ...cab, nos: nos.map(n => ({ ...n, saidas: saidas(n.saidas, p.lingua) })) },
       falas: h.falas.map(f => (f.lingua === p.lingua ? sem(f, 'lingua') : f) as FalaJson),
     }
@@ -59,6 +61,7 @@ export function exportarPacote(p: PacoteTs): PacoteJson {
   Object.assign(out, { npcs: p.npcs, itens: [...p.itens] })
   if (p.fatos) out.fatos = p.fatos
   if (p.memoria) out.memoria = p.memoria
+  if (p.arcos?.length) out.arcos = p.arcos.map(a => ({ ...a, capitulos: a.capitulos.map(c => ({ ...c })) }))
   out.historias = historias
   return out
 }

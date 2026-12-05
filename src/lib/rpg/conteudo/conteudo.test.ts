@@ -9,6 +9,7 @@ import { exportarPacote } from './exportar'
 import { validarForma, validarPacote } from './validar'
 import type { PacoteJson } from './formato'
 import padariaTs from './fixtures/padaria-ts.json'
+import paoTs from './fixtures/misterio-pao-ts.json'
 
 const pacotes = Object.values(PACOTES_JSON)
 const mundo = [...WORLD_CATALOG.values()]
@@ -39,7 +40,7 @@ describe('pipeline de conteúdo (historia/1)', () => {
   it.each(pacotes.map(p => [p.pack, p] as const))('%s: ida e volta exportar(compilar(json)) devolve o mesmo JSON', (_, p) => {
     const pack = compilarPacote(p)
     const volta = exportarPacote({
-      pack: p.pack, lingua: p.lingua, notas: p.notas, npcs: pack.npcs, itens: pack.items, fatos: pack.fatos, memoria: pack.memoria,
+      pack: p.pack, lingua: p.lingua, notas: p.notas, npcs: pack.npcs, itens: pack.items, fatos: pack.fatos, memoria: pack.memoria, arcos: pack.arcos,
       historias: p.historias.map(h => {
         const s = pack.story(h.id, 'A0')!
         const falas = h.falas.map(f => s.lineFor(f.id)!)
@@ -66,6 +67,37 @@ describe('pipeline de conteúdo (historia/1)', () => {
     expect(pack.memoria).toEqual(padariaTs.memoria)
     expect(pack.diario).toEqual(padariaTs.diario)
     expect(s.fim).toEqual(padariaTs.fim)
+  })
+})
+
+describe('mistério do pão em dado (arco em 3 capítulos)', () => {
+  it('idêntico à versão em código: arco, 3 quests, falas, itens, memórias e fins', () => {
+    const pack = pacoteJson('misterio-pao')
+    expect(pack.arcos).toEqual(paoTs.arcos)
+    expect(pack.diario).toBeUndefined()
+    const ids = ['pao-1', 'pao-2', 'pao-3']
+    ids.forEach((id, i) => {
+      const s = pack.story(id, 'B1')!
+      expect(s.def, id).toEqual(paoTs.quests[i])
+      expect(s.fim).toBe(paoTs.fins[i])
+      expect(s.arco).toEqual({ arc: pack.arcos![0], capitulo: id })
+    })
+    const linha = (id: string) => ids.map(q => pack.story(q, 'A0')!.lineFor(id)).find(Boolean)
+    expect(paoTs.falas.map(f => linha(f.id))).toEqual(paoTs.falas)
+    expect(pack.items).toEqual(paoTs.items)
+    expect(pack.npcs).toEqual(paoTs.npcs)
+    expect(pack.fatos).toEqual(paoTs.fatos)
+    expect(pack.memoria).toEqual(paoTs.memoria)
+  })
+
+  it('validador de arco reprova capítulo inexistente, gancho faltando e história solta', () => {
+    const base = () => structuredClone(PACOTES_JSON['misterio-pao']) as PacoteJson
+    let p = base(); p.arcos![0].capitulos[1].quest = 'pao-9'
+    expect(validarForma(p).join('\n')).toMatch(/pao-9 não é história/)
+    p = base(); delete p.arcos![0].capitulos[2].gancho
+    expect(validarForma(p).join('\n')).toMatch(/pao-3 sem gancho/)
+    p = base(); p.arcos![0].capitulos.pop()
+    expect(validarForma(p).join('\n')).toMatch(/pao-3: precisa de "diario" ou ser capítulo/)
   })
 })
 

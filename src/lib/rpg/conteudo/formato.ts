@@ -21,6 +21,7 @@ export const VOCAB = {
   kind: ['objeto', 'fragmento', 'documento', 'receita', 'materia', 'lembranca'],
   raridade: ['comum', 'incomum', 'raro'],
   nivel: ['A0', 'B1'],
+  tipoArco: ['misterio', 'historia'],
 } as const
 
 export type DesafioJson = { lingua?: string; modalidade: Edge['desafio']['modalidade']; alvo: string }
@@ -43,10 +44,19 @@ export interface FalaJson {
 
 export interface HistoriaJson {
   id: string // id da quest
-  diario: string // nome do botão no Diário
+  diario?: string // nome do botão no Diário; ausente só em capítulo de arco (o Diário mostra o arco)
   fim: string // o que a conclusão desbloqueia, em português
   quest: { version: number; titulo: string; casa: string; inicio: string; fins: string[]; nos: NoJson[] }
   falas: FalaJson[]
+}
+
+/** História em capítulos com gancho (arcos.ts): cada capítulo é uma história deste pacote. */
+export interface ArcoJson {
+  id: string
+  titulo: string
+  tipo: 'misterio' | 'historia'
+  lugar: string // onde começa, em português
+  capitulos: { quest: string; titulo: string; gancho?: string; depoisDe?: number }[] // em ordem; depoisDe = dias jogados
 }
 
 export interface PacoteJson {
@@ -58,5 +68,6 @@ export interface PacoteJson {
   itens: ItemDef[]
   fatos?: Record<string, string> // flag → frase em português ("falta descobrir: …")
   memoria?: Record<string, Record<string, Fala>> // npc → fato lembrado → fala
+  arcos?: ArcoJson[]
   historias: HistoriaJson[]
 }
