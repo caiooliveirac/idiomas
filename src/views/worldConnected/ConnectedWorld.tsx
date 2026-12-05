@@ -48,8 +48,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [slowNotice, setSlowNotice] = useState(false)
   const [mission, setMission] = useState<string | null>(null)
   const [activity, setActivity] = useState<'list' | 'beast' | Room | null>(null)
-  const clearTalk = useCallback(() => setTalk(null), [])
-  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, clearTalk)
+  const onTownsfolkTalk = useCallback(() => {
+    setTalk(null)
+    // Cancela qualquer rota pendente no engine sem editar engine.ts.
+    engine.current?.stick(0.1, 0)
+    engine.current?.stick(0, 0)
+  }, [])
+  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity)
   const activitiesButton = useRef<HTMLButtonElement>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
   const regionalMissions = home?.residents.flatMap(resident => resident.missionId
@@ -237,7 +242,6 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       <div className={`relative rounded-lg border border-line overflow-hidden select-none${p.gameHome ? ' connected-game-scene' : ''}`} style={{ background: '#253830' }} inert={!!activity}>
         <canvas ref={canvas} className="block w-full touch-none cursor-grab active:cursor-grabbing" tabIndex={0}
           style={p.gameHome ? undefined : { height: 'clamp(360px, 62vw, 560px)' }}
-          {...townsfolk.canvasHandlers}
           aria-label="Mundo conectado. Clique ou toque no chão para andar. Use WASD, setas ou o joystick. Arraste ou use Q e E para girar." />
         {ready && <WorldClockHud now={townsfolk.now} disabled={covered} onWait={townsfolk.waitTo} />}
         {coarse && ready && <Joystick key={ready.visit} move={(x, y) => engine.current?.stick(x, y)} />}

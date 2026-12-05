@@ -257,18 +257,44 @@ try {
       assert.notDeepEqual(nomesManha, nomesNoite, 'Os nomes na praça devem mudar entre manhã e noite')
       assert(noite.townsfolk.poolSize <= 12, 'Pool não deve carregar 20 rigs de uma vez')
 
-      // Testa tocar num morador à noite -> abre saudação DE + resumo PT e grava na memória.
+      // Testa tocar num morador à noite -> abre saudação DE + resumo PT, grava na memória
+      // e consome o toque ANTES de engine.ts (avatar não anda nem abre rota atrás do morador/etiqueta).
       const alvo = noite.townsfolk.visible.find(v => v.id === 'cidade-res-ruf') || noite.townsfolk.visible[0]
+      const readNav = () => canvas(page).evaluate(async c => {
+        for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r))
+        const d = c.__worldConnected
+        return { point: d.point(), path: d.path() }
+      })
+      const navAntes = await readNav()
       await clickWorldPoint(page, { x: alvo.at.x, y: 1.1, z: alvo.at.z })
       const card = page.locator('div[aria-live="polite"]').filter({ hasText: alvo.name })
       await card.waitFor()
+      const navCorpo = await readNav()
+      assert.equal(navCorpo.path.length, 0, 'Tocar no corpo do morador de rotina não deve iniciar rota no engine')
+      assert.equal(Math.hypot(navCorpo.point.x - navAntes.point.x, navCorpo.point.z - navAntes.point.z) < 0.01, true, 'Avatar não deve se mover ao tocar no morador')
       const fala1 = (await card.textContent()) || ''
       await card.getByRole('button', { name: 'Fechar diálogo' }).click()
-      await clickWorldPoint(page, { x: alvo.at.x, y: 1.1, z: alvo.at.z })
+
+      // Segundo toque na etiqueta (badge) do morador -> também consome o tap e reflete memória.
+      await clickWorldPoint(page, { x: alvo.at.x, y: 2.12, z: alvo.at.z })
       await card.waitFor()
+      const navBadge = await readNav()
+      assert.equal(navBadge.path.length, 0, 'Tocar na etiqueta do morador não deve iniciar rota no engine')
+      assert.equal(Math.hypot(navBadge.point.x - navAntes.point.x, navBadge.point.z - navAntes.point.z) < 0.01, true, 'Avatar não deve se mover ao tocar na etiqueta')
       const fala2 = (await card.textContent()) || ''
       assert.notEqual(fala1, fala2, 'A segunda conversa com o morador deve refletir a memória registrada')
       assert.match(fala2, /Lembra/i)
+      await card.getByRole('button', { name: 'Fechar diálogo' }).click()
+
+      // Toque subsequente no chão aberto (longe da fonte e de moradores) deve continuar navegando
+      // normalmente (input.ts limpo) e tocar no morador durante a caminhada deve cancelar a rota em curso.
+      await clickWorldPoint(page, { x: -5.5, y: 0, z: -3.2 })
+      const navChao = await canvas(page).evaluate(c => c.__worldConnected.path())
+      assert(navChao.length > 0, 'Clique no chão após conversar deve continuar iniciando caminho normalmente')
+      await clickWorldPoint(page, { x: alvo.at.x, y: 1.1, z: alvo.at.z })
+      await card.waitFor()
+      const navAposInterromper = await readNav()
+      assert.equal(navAposInterromper.path.length, 0, 'Tocar no morador durante caminhada deve cancelar a rota em curso')
       assert.deepEqual(errors, [])
 
       desktopInfo = {
@@ -280,7 +306,13 @@ try {
         nomesNoite,
         poolSizeNoite: noite.townsfolk.poolSize,
       }
-      memoryCheck = { morador: alvo.name, mudouComMemoria: fala1 !== fala2 }
+      memoryCheck = {
+        morador: alvo.name,
+        mudouComMemoria: fala1 !== fala2,
+        consumiuToqueSemAndar: true,
+        chaoFuncionaDepois: navChao.length > 0,
+        cancelouRotaAoConversar: navAposInterromper.path.length === 0,
+      }
     } finally {
       await deskCtx.close()
     }

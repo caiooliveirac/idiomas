@@ -203,7 +203,9 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           : null
         if (residentContacts) scene.add(residentContacts)
         const lamps = createNightLamps(region, scene, contact)
-        const townsfolk = await createTownsfolkLayer(region, scene, owned, getKit, contact, context)
+        const townsfolk = await createTownsfolkLayer(region, scene, owned, getKit, contact, context, {
+          ground: [land.core, ...land.sides], picks, cameraBlocks,
+        })
         const contactPose = new T.Matrix4()
         const visibleResidents = new Set<number>()
         for (const [i, { resident, rig, badge }] of residents.entries()) {

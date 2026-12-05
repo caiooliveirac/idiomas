@@ -47,6 +47,12 @@ export interface WorldVisualContext {
   onTownsfolkReady?: (handle: TownsfolkSceneHandle | null) => void
 }
 
+export interface TownsfolkPickOccluders {
+  ground: T.Object3D[]
+  picks: readonly { object: T.Object3D }[]
+  cameraBlocks: readonly T.Box3[]
+}
+
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 
 function partKey(name: string): keyof TownsfolkColors | 'other' {
@@ -220,6 +226,7 @@ export async function createTownsfolkLayer(
   getKit: KitLoader,
   contact: T.Texture,
   context?: WorldVisualContext,
+  occluders?: TownsfolkPickOccluders,
 ) {
   const hasTable = regionSpots(region.id).length > 0
   const getDate = context?.getDate || (() => new Date())
@@ -227,6 +234,7 @@ export async function createTownsfolkLayer(
   const contactPose = new T.Matrix4()
   const raycaster = new T.Raycaster()
   const ndc = new T.Vector2()
+  const blockHit = new T.Vector3()
 
   // 1 InstancedMesh compartilhado para todas as sombras de contato dos moradores de rotina.
   let shadows: T.InstancedMesh | null = null
@@ -345,24 +353,71 @@ export async function createTownsfolkLayer(
       ndc.set(2 * (clientX - rect.left) / rect.width - 1, 1 - 2 * (clientY - rect.top) / rect.height)
       raycaster.setFromCamera(ndc, lastCamera)
       const targets: T.Object3D[] = []
-      const owner = new Map<T.Object3D, PresentTownsfolk>()
+      const owner = new Map<T.Object3D, { person: PresentTownsfolk; isBadge: boolean }>()
       for (const slot of pool) {
         if (!slot.assigned || !slot.visible) continue
         targets.push(slot.rig.root)
-        owner.set(slot.rig.root, slot.assigned)
+        owner.set(slot.rig.root, { person: slot.assigned, isBadge: false })
         if (slot.badge.visible) {
           targets.push(slot.badge)
-          owner.set(slot.badge, slot.assigned)
+          owner.set(slot.badge, { person: slot.assigned, isBadge: true })
         }
       }
       if (!targets.length) return null
-      for (const hit of raycaster.intersectObjects(targets, true)) {
+      const hits = raycaster.intersectObjects(targets, true)
+      if (!hits.length) return null
+
+      // Só avalia oclusão se acertou algum morador de rotina (custo zero em cliques no chão).
+      const groundDist = occluders?.ground.length
+        ? (raycaster.intersectObjects(occluders.ground, false)[0]?.distance ?? Infinity)
+        : Infinity
+      let staticDist = Infinity
+      let staticBadgeDist = Infinity
+      if (occluders?.picks.length) {
+        const pickObjs = occluders.picks.map(p => p.object)
+        for (const h of raycaster.intersectObjects(pickObjs, true)) {
+          let node: T.Object3D | null = h.object
+          let visible = true
+          while (node) {
+            if (!node.visible) { visible = false; break }
+            node = node.parent
+          }
+          if (!visible) continue
+          if ((h.object as T.Sprite).isSprite) {
+            if (h.distance < staticBadgeDist) staticBadgeDist = h.distance
+          } else if (h.distance <= groundDist + 0.05 && h.distance < staticDist) {
+            staticDist = h.distance
+          }
+        }
+      }
+      let blockDist = Infinity
+      if (occluders?.cameraBlocks.length) {
+        for (const box of occluders.cameraBlocks) {
+          if (raycaster.ray.intersectBox(box, blockHit)) {
+            const d = raycaster.ray.origin.distanceTo(blockHit)
+            if (d < blockDist) blockDist = d
+          }
+        }
+      }
+
+      for (const hit of hits) {
         let node: T.Object3D | null = hit.object
+        let found: { person: PresentTownsfolk; isBadge: boolean } | undefined
         while (node && node.visible) {
-          const found = owner.get(node)
-          if (found) return found
+          found = owner.get(node)
+          if (found) break
           node = node.parent
         }
+        if (!found) continue
+        if (found.isBadge) {
+          // Etiquetas têm depthTest:false (aparecem acima de chão/prédios); só cedem a outra etiqueta estática mais próxima.
+          if (hit.distance <= staticBadgeDist + 0.05) return found.person
+          continue
+        }
+        if (hit.distance > groundDist + 0.05) continue
+        if (hit.distance > staticDist - 0.05) continue
+        if (hit.distance > blockDist - 0.05) continue
+        return found.person
       }
       return null
     },

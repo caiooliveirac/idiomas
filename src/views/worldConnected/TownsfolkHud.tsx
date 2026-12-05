@@ -1,6 +1,6 @@
 // HUD discreto da hora do jogo, controle de esperar (manhã/tarde/noite) e balão de conversa com
 // moradores de rotina (#390 / #385). Mantém ConnectedWorld.tsx pequeno e localizado.
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { speak } from '../../lib/claude'
 import { emptyWorld, type BondWorld } from '../../lib/rpg/bonds'
 import type { PresentTownsfolk } from '../../lib/world/presence'
@@ -24,7 +24,103 @@ import {
   type TownsfolkGreeting,
   type WorldClockState,
 } from '../../lib/world/townsfolkState'
+import { inViewport } from '../world3d/viewport'
 import type { TownsfolkSceneHandle, WorldVisualContext } from './visual/townsfolk'
+
+const TAP_DISTANCE = 8
+// Pequena folga sobre TAP_MS=300 de input.ts para evitar corrida de microssegundos no limite.
+const TAP_MS = 305
+
+export interface TapInterceptorOptions<T> {
+  host: EventTarget
+  canvas: HTMLCanvasElement
+  enabled: () => boolean
+  pick: (clientX: number, clientY: number, canvas: HTMLCanvasElement) => T | null
+  onHit: (hit: T) => void
+  inView?: (canvas: HTMLCanvasElement) => boolean
+  now?: () => number
+}
+
+function dispatchPointerCancel(canvas: HTMLCanvasElement, pointerId: number) {
+  if (typeof canvas.hasPointerCapture === 'function' && canvas.hasPointerCapture(pointerId)) {
+    try { canvas.releasePointerCapture(pointerId) } catch { /* captura já liberada */ }
+  }
+  const event = typeof PointerEvent === 'function'
+    ? new PointerEvent('pointercancel', { pointerId, bubbles: false })
+    : Object.assign(new Event('pointercancel', { bubbles: false }), { pointerId })
+  canvas.dispatchEvent(event)
+}
+
+/**
+ * Intercepta toques em moradores de rotina na fase de captura (no elemento pai do canvas),
+ * antes do listener nativo de `input.ts` no canvas. Quando há acerto, consome `pointerup`
+ * e limpa o ponteiro pendente de `input.ts` via `pointercancel`, impedindo que o engine
+ * inicie caminhada ou interação paralela atrás do morador/etiqueta (sem alterar `engine.ts`).
+ */
+export function bindTownsfolkTapInterceptor<T>(options: TapInterceptorOptions<T>) {
+  const { host, canvas, enabled, pick, onHit } = options
+  const inView = options.inView ?? inViewport
+  const now = options.now ?? (() => performance.now())
+  const pointers = new Map<number, { startX: number; startY: number; time: number; dragged: boolean }>()
+
+  const canUse = () => enabled() && inView(canvas) && (typeof document === 'undefined' || !document.hidden)
+  const reset = () => { pointers.clear() }
+
+  function onDown(raw: Event) {
+    const event = raw as PointerEvent
+    if (event.target !== canvas || event.button !== 0 || !canUse()) return
+    pointers.set(event.pointerId, { startX: event.clientX, startY: event.clientY, time: now(), dragged: false })
+    if (pointers.size > 1) {
+      for (const pointer of pointers.values()) pointer.dragged = true
+    }
+  }
+
+  function onMove(raw: Event) {
+    const event = raw as PointerEvent
+    const pointer = pointers.get(event.pointerId)
+    if (!pointer || pointer.dragged) return
+    if (Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > TAP_DISTANCE) {
+      pointer.dragged = true
+    }
+  }
+
+  function onCancel(raw: Event) {
+    const event = raw as PointerEvent
+    pointers.delete(event.pointerId)
+  }
+
+  function onUp(raw: Event) {
+    const event = raw as PointerEvent
+    const pointer = pointers.get(event.pointerId)
+    pointers.delete(event.pointerId)
+    if (event.target !== canvas || !pointer || pointer.dragged || !canUse()) return
+    if (now() - pointer.time > TAP_MS || Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) > TAP_DISTANCE) return
+    const hit = pick(event.clientX, event.clientY, canvas)
+    if (!hit) return
+    event.stopPropagation()
+    event.stopImmediatePropagation()
+    dispatchPointerCancel(canvas, event.pointerId)
+    onHit(hit)
+  }
+
+  const controller = new AbortController()
+  const captureOpts = { capture: true, signal: controller.signal }
+  host.addEventListener('pointerdown', onDown, captureOpts)
+  host.addEventListener('pointermove', onMove, captureOpts)
+  host.addEventListener('pointerup', onUp, captureOpts)
+  host.addEventListener('pointercancel', onCancel, captureOpts)
+  host.addEventListener('lostpointercapture', onCancel, captureOpts)
+  if (typeof window !== 'undefined') window.addEventListener('blur', reset, { signal: controller.signal })
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', reset, { signal: controller.signal })
+
+  return {
+    reset,
+    dispose() {
+      reset()
+      controller.abort()
+    },
+  }
+}
 
 export interface TownsfolkTalkState {
   person: PresentTownsfolk
@@ -44,6 +140,7 @@ export function useTownsfolkWorld(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   regionId: string,
   onOpenTalk: () => void,
+  interactive = true,
 ) {
   const [clock, setClock] = useState<WorldClockState>(readInitialClock)
   const [tick, setTick] = useState(0)
@@ -51,9 +148,11 @@ export function useTownsfolkWorld(
   const clockRef = useRef<WorldClockState>(clock)
   const bondsRef = useRef<BondWorld>(emptyWorld())
   const handleRef = useRef<TownsfolkSceneHandle | null>(null)
-  const tapStart = useRef<{ id: number; x: number; y: number; t: number } | null>(null)
+  const interactiveRef = useRef(interactive)
+  const tapInterceptorRef = useRef<{ reset(): void } | null>(null)
 
   clockRef.current = clock
+  interactiveRef.current = interactive
 
   useEffect(() => {
     let alive = true
@@ -123,20 +222,30 @@ export function useTownsfolkWorld(
     setTalk({ person, greeting })
   }, [onOpenTalk])
 
-  const onPointerDown = useCallback((event: PointerEvent<HTMLCanvasElement>) => {
-    if (event.button !== 0) return
-    tapStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now() }
-  }, [])
+  const openPersonRef = useRef(openPerson)
+  openPersonRef.current = openPerson
 
-  const onPointerUp = useCallback((event: PointerEvent<HTMLCanvasElement>) => {
-    const start = tapStart.current
-    tapStart.current = null
-    if (!start || start.id !== event.pointerId) return
-    if (performance.now() - start.t > 320 || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 9) return
+  useEffect(() => {
     const el = canvasRef.current
-    const hit = el && handleRef.current ? handleRef.current.pick(event.clientX, event.clientY, el) : null
-    if (hit) openPerson(hit)
-  }, [canvasRef, openPerson])
+    const host = el?.parentElement
+    if (!el || !host) return
+    const interceptor = bindTownsfolkTapInterceptor({
+      host,
+      canvas: el,
+      enabled: () => interactiveRef.current,
+      pick: (x, y, canvas) => handleRef.current?.pick(x, y, canvas) ?? null,
+      onHit: person => openPersonRef.current(person),
+    })
+    tapInterceptorRef.current = interceptor
+    return () => {
+      tapInterceptorRef.current = null
+      interceptor.dispose()
+    }
+  }, [canvasRef])
+
+  useEffect(() => {
+    if (!interactive) tapInterceptorRef.current?.reset()
+  }, [interactive])
 
   // `tick` garante atualização periódica do relógio no HUD mesmo sem interação.
   void tick
@@ -148,7 +257,6 @@ export function useTownsfolkWorld(
     closeTalk: useCallback(() => setTalk(null), []),
     waitTo,
     visualContext: visualContext.current,
-    canvasHandlers: { onPointerDown, onPointerUp },
   }
 }
 
