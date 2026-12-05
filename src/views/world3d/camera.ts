@@ -87,10 +87,10 @@ export function stepArm(arm: number, clear: number, dt: number) {
 
 /**
  * Diorama do conceito A (Art Bible §9, revisada em 05/12 depois da vitrine 1): câmera baixa, quase na altura de um
- * segundo andar, inclinação 21° (26° no celular em pé, para caber a largura; revisão da vitrine 2: céu, telhados e Münster no quadro), lente de 38° (40° em pé), jogador com
+ * segundo andar, inclinação 20° (26° no celular em pé, para caber a largura; vitrines 2 e 4: telhados e céu no quadro, jogador inteiro), lente de 40°, jogador com
  * ~17% da altura da tela no terço de baixo, de costas, e a fileira de fachadas, telhados e céu no quadro.
  */
-export const DIORAMA = { pitch: (21 * Math.PI) / 180, pitchPortrait: (26 * Math.PI) / 180, tiltMax: (3 * Math.PI) / 180, fov: 38, fovPortrait: 40, frac: 0.17, fracPortrait: 0.16, body: 1.75, frame: 0.68 } as const
+export const DIORAMA = { pitch: (20 * Math.PI) / 180, pitchPortrait: (26 * Math.PI) / 180, tiltMax: (3 * Math.PI) / 180, fov: 40, fovPortrait: 40, frac: 0.16, fracPortrait: 0.16, body: 1.75, feet: -0.8, feetPortrait: -0.66 } as const
 /** Ponto em que a câmera ainda é a de ombro (perto); daí até a distância do diorama ela muda aos poucos. */
 export const CLOSE_DIST = 5
 
@@ -107,8 +107,8 @@ export function dioramaDist(aspect: number) {
   return DIORAMA.body / (frac * 2 * Math.tan(fov / 2))
 }
 
-/** `frame` = deslocamento do jogador abaixo do centro da tela, em NDC (0 = centro; 0,4 = terço de baixo). */
-export interface Lens { s: number; pitch: number; fov: number; lookY: number; frame: number }
+/** `feet` = onde ficam os pés do jogador na tela, em NDC (-1 = borda de baixo; 0 = sem enquadramento de diorama). */
+export interface Lens { s: number; pitch: number; fov: number; lookY: number; feet: number }
 
 /**
  * Lente contínua pelo zoom: longe = diorama (padrão), perto = câmera de ombro. `s` = 1 no diorama, 0 no ombro;
@@ -122,7 +122,7 @@ export function lens(dist: number, aspect: number, tilt = 0): Lens {
     pitch: lerp(0.3 + tilt, Math.max(DEG * 20, Math.min(DEG * (aspect < 1 ? 30 : 26), (aspect < 1 ? DIORAMA.pitchPortrait : DIORAMA.pitch) + t)), s),
     fov: lerp(fovFor(aspect), dioramaFov(aspect), s),
     lookY: lerp(1.65, 0.9, s),
-    frame: DIORAMA.frame * s,
+    feet: (aspect < 1 ? DIORAMA.feetPortrait : DIORAMA.feet) * s,
   }
 }
 
@@ -171,11 +171,13 @@ export function lookAhead(vx: number, vz: number, lead = 0.35, max = 1.8) {
 }
 
 /**
- * Direção do olhar que põe o pivô `frame` (NDC) abaixo do centro da tela: a câmera olha um pouco acima do jogador,
- * para ele ficar no terço de baixo e as fachadas e o céu ocuparem o resto.
+ * Inclinação do olhar (abaixo do horizonte) que põe os pés do jogador em `feetNdc` (ex.: -0,72, logo acima da barra do
+ * HUD): ele fica inteiro no terço de baixo, e todo o resto do quadro vai para fachadas, telhados e céu. Parte da posição
+ * real da câmera (altura e distância no chão até o jogador), então vale também com o braço encurtado por colisão.
  */
-export function aimDepression(pitch: number, fovDeg: number, frame: number) {
-  return pitch - Math.atan(frame * Math.tan((fovDeg * Math.PI) / 360))
+export function feetAim(camY: number, ground: number, fovDeg: number, feetNdc: number) {
+  const feetDep = Math.atan2(camY, Math.max(0.1, ground))
+  return feetDep - Math.atan(-feetNdc * Math.tan((fovDeg * Math.PI) / 360))
 }
 
 /**

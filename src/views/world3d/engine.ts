@@ -18,7 +18,7 @@ import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
 import { createHdGround } from './hdGround'
 import { createHdSkyline } from './hdSkyline'
-import { DIORAMA, aimDepression, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, inForeground, lens, lookAhead, stepArm, talkShot, type Shot } from './camera'
+import { DIORAMA, feetAim, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, inForeground, lens, lookAhead, stepArm, talkShot, type Shot } from './camera'
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
@@ -215,6 +215,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const col = colliders(w)
   // para a câmera não entrar em prédio nem ficar dentro de copa de árvore
   const tall = w.buildings.map((b, i) => ({ ...col.boxes[i], h: b.floors * floorHeight(b) + (b.style === 'fachwerk' || b.style === 'plain' ? b.d * 0.55 : 0.4) }))
+  // objeto de cada caixa (prédio do mapa ou casa de fundo do pacote HD) que o diorama pode esconder; quarteirão do horizonte não tem
+  const tallObj: (THREE.Object3D | undefined)[] = []
   const fadeable = props.map((x, i) => ({ o: x, p: w.props[i] })).filter(x => ['tree', 'pine', 'lamp', 'litfass'].includes(x.p.kind))
 
   // jogador
@@ -324,7 +326,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // padrão: diorama semi-isométrico (Art Bible §9); aproximar com pinça/roda leva à câmera de ombro
   const C = { yaw: 0, tilt: 0, dist: 20, zoom: 20, zoomed: false, tx: P.x, tz: P.z, arm: 1, spin: 0, manual: 9, fov: 50, aspect: 1 }
   // prédios escondidos pelo corte do diorama (os que ficam entre a câmera e o jogador)
-  const cut = new Set<number>()
+  const cut = new Set<THREE.Object3D>(), hideNow = new Set<THREE.Object3D>()
+  let free: typeof tall = [], freeN = -1
+  const objOf = (i: number) => (i < w.buildings.length ? bGroups[i] : tallObj[i])
   // conversa: alvo fixo do enquadramento e mistura 0..1 entre a câmera de seguir e ele
   // (o último enquadramento fica guardado para a volta ser suave; `talking` diz se ainda vale)
   let shot: (Shot & { nx: number; nz: number }) | null = null
@@ -518,7 +522,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       // o obstáculo só existe se o modelo apareceu
       const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
       // casa de fundo também barra a câmera, com a altura real do modelo encaixado
-      if (d.house) { const hgt = new THREE.Box3().setFromObject(x).max.y; for (const b of c.boxes) tall.push({ ...b, h: hgt }) }
+      if (d.house) { const hgt = new THREE.Box3().setFromObject(x).max.y; for (const b of c.boxes) { tallObj[tall.length] = x; tall.push({ ...b, h: hgt }) } }
     })
     await Promise.all([skylineReady, ...swaps, ...houses, ...extras])
     hdCount = (w.decor || []).length
@@ -752,17 +756,18 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     // diorama (de longe): corta o prédio da frente em vez de puxar a câmera para dentro da rua;
     // de perto: encurta o braço se ele atravessar um prédio (na hora) e devolve devagar
     const dio = L.s * (1 - b) > 0.5
-    const houses = w.buildings.length
-    C.arm = stepArm(C.arm, armClear(C.tx, C.tz, C.yaw, r, h, dio ? tall.slice(houses) : tall), dt)
+    if (freeN !== tall.length) { freeN = tall.length; free = tall.filter((_, i) => !objOf(i)) }
+    C.arm = stepArm(C.arm, armClear(C.tx, C.tz, C.yaw, r, h, dio ? free : tall), dt)
     camera.position.set(C.tx + Math.sin(C.yaw) * r * C.arm, 1.4 + h * C.arm, C.tz + Math.cos(C.yaw) * r * C.arm)
     const cx = camera.position.x, cz = camera.position.z
     const pDepth = (P.x - cx) * -Math.sin(C.yaw) + (P.z - cz) * -Math.cos(C.yaw)
     const hfov = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * C.aspect) * 180 / Math.PI
-    for (let i = 0; i < houses; i++) {
-      // diorama: some o prédio do primeiro plano (entre a câmera e o jogador, dentro do quadro)
-      const hide = dio && inForeground(cx, cz, C.yaw, hfov, tall[i], pDepth)
-      if (hide !== cut.has(i)) { if (hide) cut.add(i); else cut.delete(i); bGroups[i].visible = !hide }
-    }
+    // diorama: some o prédio do primeiro plano (entre a câmera e o jogador, dentro do quadro); uma casa de fundo
+    // pode ter mais de uma caixa, então decide por objeto
+    hideNow.clear()
+    if (dio) for (let i = 0; i < tall.length; i++) { const obj = objOf(i); if (obj && inForeground(cx, cz, C.yaw, hfov, tall[i], pDepth)) hideNow.add(obj) }
+    for (const obj of cut) if (!hideNow.has(obj)) { obj.visible = true; cut.delete(obj) }
+    for (const obj of hideNow) if (!cut.has(obj)) { obj.visible = false; cut.add(obj) }
     // árvore ou poste entre a câmera e você some enquanto atrapalha
     for (const f of fadeable) {
       const ax = camera.position.x, az = camera.position.z, bx = P.x, bz = P.z
@@ -771,13 +776,17 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     // pivô: acima do ombro de perto (jogador abaixo do meio da tela), no chão no diorama
     camera.lookAt(C.tx, L.lookY + (1.3 - L.lookY) * b, C.tz)
-    // diorama: olha um pouco acima do jogador, para ele ficar no terço de baixo com as fachadas e o céu em cima
-    const fr = L.frame * (1 - b)
-    if (fr > 0.01) {
-      // parte da direção real até o pivô (com o braço encurtado por colisão, ela é mais íngreme que a órbita nominal)
+    // diorama: os pés do jogador logo acima da barra do HUD (ele inteiro no terço de baixo), o resto do quadro para
+    // fachadas, telhados e céu; parte da posição real da câmera, então vale com o braço encurtado
+    const ft = L.feet * (1 - b)
+    if (ft < -0.01) {
       camera.getWorldDirection(tmpDir)
-      const dep = aimDepression(Math.asin(Math.max(-1, Math.min(1, -tmpDir.y))), fov, fr)
       const hl = Math.hypot(tmpDir.x, tmpDir.z) || 1
+      const aim = feetAim(camera.position.y, Math.hypot(P.x - cx, P.z - cz), fov, ft)
+      // aproximando com a pinça (ft pequeno) mistura com o olhar de ombro
+      const cur = Math.asin(Math.max(-1, Math.min(1, -tmpDir.y)))
+      const k = Math.min(1, -ft / Math.abs(C.aspect < 1 ? DIORAMA.feetPortrait : DIORAMA.feet))
+      const dep = cur + (aim - cur) * k
       tmpV.set(cx + (tmpDir.x / hl) * Math.cos(dep), camera.position.y - Math.sin(dep), cz + (tmpDir.z / hl) * Math.cos(dep))
       camera.lookAt(tmpV)
     }
