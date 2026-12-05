@@ -4,9 +4,9 @@ import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { rnd } from './textures'
 
-const LEAF_TOP = new THREE.Color('#b9c66a') // verde-amarelado quente na luz
-const LEAF_MID = new THREE.Color('#7f9c62') // sálvia
-const LEAF_LOW = new THREE.Color('#3d573b') // sombra fria
+const LEAF_TOP = new THREE.Color('#c4bd5c') // verde-amarelado quente na luz
+const LEAF_MID = new THREE.Color('#7b9150') // sálvia
+const LEAF_LOW = new THREE.Color('#2f4430') // sombra fria
 const BARK = new THREE.Color('#5c4637')
 const BARK_DARK = new THREE.Color('#3b2a22')
 
