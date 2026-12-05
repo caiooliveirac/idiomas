@@ -4,6 +4,8 @@ import type { Card } from '../../fsrs'
 import { LEVELS, type Level } from '../../languages'
 import { dueInText, keysOf } from '../../schedule/intext'
 import { bandIx, glossForLine, unitById } from '../curriculum'
+import { rotulo } from '../cultura'
+import { CLASSES_FATO } from '../cultura/schema'
 import { levelForCefr, type PilotLine } from '../pilotLines'
 import type { PilotLevel } from '../pilot'
 import type { EvidenciaPendente, Instancia } from './types'
@@ -43,6 +45,11 @@ function ocorrencias(i: Cena, termo: string): Alvo['passos'] {
   })
 }
 const apareceNaFaixa = (a: Alvo, f: PilotLevel) => a.passos.some(p => p.faixas.includes(f))
+
+// A t5 também classifica fontes narradas em voz alta, não só documentos lidos.
+// São textos imutáveis: o rótulo audível precisa continuar antes do relato.
+const ROTULOS_FONTES = new Set(CLASSES_FATO.map(rotulo))
+export const falaDeFonte = (l: PilotLine): boolean => ROTULOS_FONTES.has(l.cena || '')
 
 /** A mesma normalização do in-text para reconhecer artigos/lemas, mas com fronteira de
  * palavra para não creditar 'Boot' dentro de Holzboot nem colar duas palavras distintas. */
@@ -147,7 +154,7 @@ export function prepararPedagogia(i: Instancia, dados: DadosAluno): Instancia {
     if (!m) continue
     // Uma deixa conversacional é para uma pessoa; nunca interpolar um recado
     // ou documento histórico como se fosse parte da fonte.
-    const linha = i.falas.find(l => l.lingua === i.lingua && l.modalidade !== 'ler' && l.npc &&
+    const linha = i.falas.find(l => l.lingua === i.lingua && (l.modalidade === 'ouvir' || l.modalidade === 'falar') && l.npc && !falaDeFonte(l) &&
       l.nivel.A0.fala.length + m.fala.length < 140 && l.nivel.B1.fala.length + m.fala.length < 400)
     if (!linha) continue
     const falas = i.falas.map(l => {

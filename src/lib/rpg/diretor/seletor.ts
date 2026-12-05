@@ -38,6 +38,7 @@ const de = (i: Instancia, dia: string) => diasEntre(i.momento.dia, dia)
 export function elegivel(w: EstadoDiretor, f: Familia, s: Slots, c: Contexto, gancho?: GanchoPendente): boolean {
   if (f.lingua !== c.lingua || f.regiao !== c.regiao || (f.somenteGancho && !gancho)) return false
   if (gancho && (gancho.familia !== f.id || gancho.prontoEm > c.dia ||
+    (gancho.prontoNoDiaJogado !== undefined && (c.diaJogado ?? 0) < gancho.prontoNoDiaJogado) ||
     (gancho.pessoa && s.pessoa.id !== gancho.pessoa) || (gancho.lugar && s.lugar.id !== gancho.lugar) ||
     (gancho.incidente && s.incidente.id !== gancho.incidente) || (gancho.objeto && s.objeto.id !== gancho.objeto))) return false
   if (![f.requer, s.incidente.requer, s.pessoa.requer, s.lugar.requer, s.objeto.requer].every(r => satisfaz(r, c, s))) return false
@@ -108,5 +109,5 @@ export function oferecer(w: EstadoDiretor, c0: Contexto, familias: readonly Fami
 
 /** Uma chamada por visita/dia, idempotente no mesmo contexto. Não roda com o app fechado. */
 export function sessao(w: EstadoDiretor, c: Contexto, diaJogado: number, familias: readonly Familia[] = FAMILIAS): EstadoDiretor {
-  return oferecer(simular(w, c, diaJogado), c, familias)
+  return oferecer(simular(w, c, diaJogado), { ...c, diaJogado }, familias)
 }

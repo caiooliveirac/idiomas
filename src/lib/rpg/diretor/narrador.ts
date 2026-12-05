@@ -10,6 +10,7 @@ import type { PilotLine } from '../pilotLines'
 import type { PilotLevel } from '../pilot'
 import { LEVELS, type Level } from '../../languages'
 import type { Consequencia, Instancia } from './types'
+import { falaDeFonte } from './pedagogia'
 
 type Par = { fala: string; glosa: string }
 const par = (fala: string, glosa: string): Par => ({ fala, glosa })
@@ -101,13 +102,14 @@ function molduras(i: Instancia) {
     gancho: ['O que ainda cabe descobrir?', 'Talvez valha voltar com outro olhar.', 'Uma pergunta para outra ocasião.', 'Por ora, é hora de seguir.'],
   }
 }
-// Uma citação/documento de uma aventura com fonte não recebe adorno dentro
-// do texto lido. Nas demais falas o próprio objeto resolvido pode aparecer
+// Uma citação/documento de uma aventura com fonte (inclusive a lenda ou o fato
+// contado em voz alta) e a escrita guiada da t5 não recebem adornos.
+// Nas demais falas o próprio objeto resolvido pode aparecer
 // como foco de uma pergunta, se o autor tiver dado o nome na língua-alvo.
 function moldurasFala(i: Instancia, l: PilotLine): Record<PilotLevel, Par[]> {
   const base = moldurasIdioma(i.lingua)
   const out: Record<PilotLevel, Par[]> = { A0: [], B1: [] }
-  if (!base || (l.modalidade === 'ler' && i.origem.fatos.length)) return out
+  if (!base || falaDeFonte(l) || l.modalidade === 'escrever' || (l.modalidade === 'ler' && i.origem.fatos.length)) return out
   const o = i.slots.objeto as Instancia['slots']['objeto'] & { de?: string; fr?: string }
   const nome = i.lingua === 'de' ? o.de : o.fr
   for (const f of FAIXAS) {

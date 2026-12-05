@@ -25,7 +25,7 @@ export interface PilotLine {
   id: string // id da passagem sem o sufixo -ajuda
   npc?: string
   lingua: 'de' | 'fr'
-  modalidade: 'ouvir' | 'ler' | 'falar'
+  modalidade: 'ouvir' | 'ler' | 'falar' | 'escrever' // escrever: frase-modelo guiada do Diretor
   cena?: string // intenção da cena, para a direção de voz
   nivel: Record<PilotLevel, LineVariant>
 }

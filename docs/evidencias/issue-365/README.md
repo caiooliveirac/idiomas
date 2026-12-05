@@ -37,7 +37,7 @@ npx vitest run src/lib/rpg/diretor --reporter=verbose --maxWorkers=1
 
 Spec: [W24-narrador-diretor.md](../../specs/W24-narrador-diretor.md).
 
-## Verificação completa final (rodada de correção)
+## Verificação completa anterior (rodada de correção de timeouts)
 
 A verificação anterior havia passado com `--testTimeout=30000` via CLI, mas o comando padrão voltou a falhar no teste agregado de `stories.test.ts`. A reprodução focal com o timeout padrão confirmou o problema: 8,497 s para validar todos os grafos/níveis, acima de 5 s. O teste de `relogio.test.ts` também já havia excedido esse limite em uma rodada anterior.
 
@@ -52,3 +52,16 @@ npm run check && npm run build
 - Verificação padrão, sem flags de timeout ou de workers: **exit 0** — TypeScript, lint, 136 arquivos de teste, **1581 testes aprovados e 3 ignorados preexistentes**, zero falhas. Vitest em 112,88 s; build singlefile, SW e Artifact concluídos. `dist/artifact.html` = 9.466.189 bytes (abaixo de 16 MB). [Saída da verificação](verificacao.txt). Não houve publicação.
 
 Histórico: nas tentativas da entrega inicial, a carga compartilhada provocou timeouts nos mesmos testes pesados. A primeira também apontou a marcação dos ciclos na nova spec; corrigida, `specs.test.ts` passou 28/28. Nesta rodada não foi preciso ampliar o timeout de toda a suíte.
+
+
+## Verificação após o merge local da missão (t5 + t6)
+
+O merge de `mission/342` na branch da t6 trouxe a entrega de mistérios históricos e Almanaque (commit `cd7b68e`). O único conflito textual era `stories.test.ts`: preservados o particionamento por história/faixa da t5 e a tolerância local de 30 s da t6, sem eliminar grafos ou asserções. Os contratos aditivos de origem dinâmica, escrita guiada e dias jogados foram preservados junto do narrador, cache e eventos contextuais.
+
+O gate narrativo e a recuperação situada de vocabulário agora mantêm literais também as fontes classificadas ouvidas (fato, tradição, lenda, hipótese) e a escrita guiada, além dos documentos lidos. Quatro testes novos, usando as famílias reais da t5 com `askJSON` simulado, verificam IDs da origem, integridade de fala/glosa e gabarito, recusa de adornos sobre fontes e escrita, aplicação de resposta válida e recarga do snapshot.
+
+- Focal após a resolução do conflito: `npx vitest run src/lib/rpg/diretor src/lib/rpg/stories.test.ts src/lib/rpg/relogio.test.ts --reporter=dot --maxWorkers=1` — 7 arquivos, 144 testes aprovados.
+- Focal do narrador com os quatro casos de integração: `npx vitest run src/lib/rpg/diretor/narrador.test.ts --reporter=verbose --maxWorkers=1` — 32 testes aprovados.
+- **Verificação final integrada:** `npm run check && npm run build` — exit 0, TypeScript e lint verdes, **138 arquivos, 1669 testes aprovados, 3 ignorados preexistentes**; Vitest em 152,24 s; build local singlefile, vendor, SW e Artifact concluídos. `dist/artifact.html` = 9.528.440 bytes, abaixo de 16 MB. [Log do merge](verificacao-merge.txt).
+
+As capturas e o relatório JSON acima são do playtest anterior à integração da t5; esta rodada acrescenta a evidência automatizada na árvore integrada e não refaz o playtest de navegador. As telas e famílias da t5 foram incorporadas pelo merge, sem reedição nesta parte; o diff em relação ao pai da missão não toca as áreas protegidas. Nada publicado, nenhum push, PR ou merge em main.

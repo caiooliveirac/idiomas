@@ -7,11 +7,12 @@ import { xpFor } from '../../game/economy'
 import type { Card } from '../../fsrs'
 import { emptyInventory } from '../items'
 import { emptyWorld } from '../bonds'
-import { FAMILIAS, contextoEm, compilar, vazio, transicao, jogar, reconciliar, fatosDe, ganchosPendentes, historiaDe, ultimaConsequencia,
+import { FAMILIAS, contextoEm, compilar, vazio, sessao, transicao, jogar, reconciliar, fatosDe, ganchosPendentes, historiaDe, ultimaConsequencia,
   cleanInstancia, prepararPedagogia, escolherAlvos, cleanPedagogia, evidenciasDeTermos, entradaNarrador, narrar, validarNarrativa, aplicarNarrativa, bolso,
   type EntradaNarrador, type Narrativa, type Instancia, type EstadoDiretor, type Recursos, type EvidenciaPendente } from './index'
 import { carregarDiretor, persistirDiretor, carregarRecursos, instanciaPath } from './save'
 import { cachePath, chaveNarrativa, enriquecerSobDemanda, preGerarLote, MAX_CHAMADAS_DIA, ORCAMENTO_NARRADOR } from './lote'
+import { falaDeFonte } from './pedagogia'
 
 vi.mock('../../claude', async importOriginal => {
   const mod = await importOriginal<typeof import('../../claude')>()
@@ -119,6 +120,42 @@ describe('Gate do narrador (askJSON simulado)', () => {
       expect(ultimaConsequencia(w1.instancias[0])!.gancho!.texto).toContain(i.desfechos.mural.gancho!.texto)
     }
     console.log('Narrador: 2 sementes distintas; grafo, rota, prêmio, fatos canônicos e gancho iguais ao bolso.')
+  })
+
+  it.each(['achado', 'exposicao', 'lenda', 'entrelinhas'])('integra a família histórica real %s sem alterar origem, fonte ou gabarito', async familia => {
+    const orig = sessao(vazio('integracao-t5-' + familia), contextoEm(new Date(T), recursos(), 'de', 'A0'), 1,
+      FAMILIAS.filter(f => f.id === 'dir-historia-' + familia)).instancias[0]
+    expect(orig.origem.padroes.length).toBeGreaterThan(0)
+    expect(orig.origem.fatos.length).toBeGreaterThan(0)
+    const i = plano(orig, [card('zusammen'), card('genau')])
+    const n = aplicarNarrativa(i, await narrar(i))
+    expect(n.texto).toBe('narrador')
+    const p = dados(vi.mocked(askJSON).mock.calls[0][0])
+    expect(p.padroes.map(x => x.id)).toEqual(orig.origem.padroes)
+    expect(p.fatos.map(x => x.id)).toEqual(orig.origem.fatos)
+    expect(bolso(n).def).toEqual(orig.def)
+    expect(n.desfechos).toEqual(orig.desfechos)
+    expect(n.origem).toEqual(orig.origem)
+    const protegidas = orig.falas.filter(l => falaDeFonte(l) || l.modalidade === 'escrever')
+    expect(protegidas.length).toBeGreaterThan(0)
+    if (familia === 'lenda') expect(protegidas.map(l => l.id)).toEqual(expect.arrayContaining(['lenda-voz', 'lenda-lenz']))
+    if (familia === 'exposicao') expect(protegidas.map(l => l.id)).toContain('expo-legenda')
+    for (const l of protegidas) {
+      expect(i.falas.find(x => x.id === l.id)).toEqual(l) // recuperação SRS não invade a fonte nem a escrita
+      expect(historiaDe(n).lineFor(l.id)).toEqual(l)
+      expect(p.passos.find(x => x.id === l.id)?.molduras).toEqual({ A0: [], B1: [] })
+      // Até um adorno permitido em diálogo livre é inválido no texto de fonte/escrita.
+      const adulterada = resposta(p), alvo = adulterada.falas.find(x => x.id === l.id)!
+      alvo.A0 = { fala: 'Bitte! ' + alvo.A0.fala, glosa: 'Por favor! ' + alvo.A0.glosa }
+      expect(validarNarrativa(i, adulterada)).toBeNull()
+    }
+    for (const l of orig.falas) for (const f of ['A0','B1'] as const) {
+      const v = historiaDe(n).lineFor(l.id)!.nivel[f]
+      expect(v).toMatchObject({ certa: l.nivel[f].certa, pergunta: l.nivel[f].pergunta, opcoes: l.nivel[f].opcoes })
+    }
+    const reload = cleanInstancia(JSON.parse(JSON.stringify(n)))!
+    expect(reload.texto).toBe('narrador')
+    expect(reload.narrativa).toEqual(n.narrativa)
   })
 
   it.each([

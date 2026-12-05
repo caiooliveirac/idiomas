@@ -22,6 +22,7 @@ export function consequenciaValida(c: Consequencia, podePagar: boolean): boolean
   if (c.memorias && (!Array.isArray(c.memorias) || c.memorias.some(m => !m || !npcExiste(m.npc) || !chaveSegura(m.fato)))) return false
   const g = c.gancho
   if (g && (!chaveSegura(g.familia) || !inteiro(g.esperaDias) || g.esperaDias > 366 || !texto(g.texto) ||
+    (g.esperaDiasJogados !== undefined && (!inteiro(g.esperaDiasJogados) || g.esperaDiasJogados > 366)) ||
     [g.pessoa, g.incidente, g.lugar, g.objeto].some(s => s !== undefined && !chaveSegura(s)))) return false
   const r = c.recompensa
   if (r) {
@@ -44,7 +45,8 @@ export function validarSnapshot(i: Instancia): boolean {
     const d = i.def
     if (!d || d.id !== i.id || d.version !== i.versao || !texto(d.titulo) || !chaveSegura(d.casa) ||
       !chaveSegura(d.inicio) || !strings(d.fins) || !Array.isArray(d.nos) || d.nos.length > 40 || d.colecoes || d.fins.includes(d.inicio)) return false
-    if (!strings(i.objetivos) || !i.objetivos.length || !strings(i.alternativas) || new Set(i.alternativas).size < 2 ||
+    if (!i.origem || !strings(i.origem.padroes) || !strings(i.origem.fatos) ||
+      !strings(i.objetivos) || !i.objetivos.length || !strings(i.alternativas) || new Set(i.alternativas).size < 2 ||
       !objeto(i.desfechos) || !Array.isArray(i.falas)) return false
     if (Object.keys(i.desfechos).length !== d.fins.length || new Set(d.fins).size !== d.fins.length) return false
     for (const f of d.fins) {
@@ -73,7 +75,7 @@ export function validarSnapshot(i: Instancia): boolean {
           const id = e.id.replace(/-ajuda$/, '')
           const l = linhas.get(id)
           if (!l || l.lingua !== i.lingua || l.lingua !== e.desafio.lingua || l.modalidade !== e.desafio.modalidade ||
-            !['ler', 'ouvir', 'falar'].includes(l.modalidade) || (l.npc && !npcExiste(l.npc))) return false
+            !['ler', 'ouvir', 'falar', 'escrever'].includes(l.modalidade) || (l.npc && !npcExiste(l.npc))) return false
           if (e.id.endsWith('-ajuda') !== !!e.assistida || !n.saidas.some(x => x.id === (e.assistida ? id : id + '-ajuda') && x.para === e.para)) return false
           used.add(id)
         } else if (e.assistida) return false
@@ -116,7 +118,7 @@ export function validarSnapshot(i: Instancia): boolean {
 
 export function compilar(f: Familia, s: Slots, c: Contexto, id: string, semente: number, gancho?: GanchoPendente): Instancia | null {
   try {
-    const r = f.compor(s, c, gancho)
+    const r = f.compor(s, { ...c, geracao: { semente, instancia: id } }, gancho)
     if (!r || !chaveSegura(f.id) || !inteiro(f.versao) || !texto(r.resumo) || !inteiro(f.minutos)) return null
     const def: QuestDef = {
       id, version: f.versao, titulo: r.titulo, casa: f.regiao, inicio: r.inicio, fins: Object.keys(r.desfechos),
@@ -126,7 +128,7 @@ export function compilar(f: Familia, s: Slots, c: Contexto, id: string, semente:
       id, familia: f.id, versao: f.versao, semente, lingua: f.lingua, natureza: f.natureza,
       tom: s.incidente.tom || f.tom, modalidade: s.incidente.modalidade || f.modalidade,
       intensidade: s.incidente.intensidade || f.intensidade, duracao: f.duracao, minutos: f.minutos,
-      origem: f.origem, slots: s,
+      origem: r.origem ?? f.origem, slots: s,
       momento: { dia: c.dia, hora: c.hora, nivel: c.nivel, eventos: [...c.eventos], paradeiro: c.paradeiros[s.pessoa.id] },
       venceOferta: somarDias(c.dia, Math.max(1, f.ofertaDias || 1)),
       venceRetomada: f.retomadaDias === undefined ? undefined : somarDias(c.dia, Math.max(1, f.retomadaDias)),
