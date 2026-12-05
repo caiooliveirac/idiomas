@@ -10,9 +10,8 @@ import type { Edge, QNode } from '../../quest'
 import type { Contexto, Familia, GanchoPendente, Origem, Pessoa, Slots } from '../types'
 
 // Pequenas ferramentas de autoria da t4 (sem estado de jogo, sem RNG, sem alterar o registro).
-// O compilador t1 lê f.origem logo após f.compor, antes do snapshot JSON síncrono.
-// Cada composição substitui a ficha inteira em this.origem, inclusive a lista de fatos.
-// TODO(t7): se o contrato ganhar origem no Roteiro, retornar esta ficha por valor em vez disso.
+// A proveniência dinâmica é devolvida por valor no Roteiro (contrato t5/t6),
+// sem mutar a família do registro global.
 export const regiao = 'de-altstadt'
 export const retrato = (p: Pessoa) => p.nome + ' ' + p.motivacao[0].toLocaleLowerCase('pt-BR') + p.motivacao.slice(1)
 export const loc = (id: string) => ({ id, nome: LUGARES[id].nome })
@@ -39,7 +38,7 @@ export function variante(fala: string, glosa: string, ensina: string[], pergunta
 export const fala = (id: string, modalidade: PilotLine['modalidade'], cena: string, A0: LineVariant, B1: LineVariant, npc?: string): PilotLine =>
   ({ id, modalidade, cena, lingua: 'de', nivel: { A0, B1 }, npc })
 export const desafio = (l: PilotLine, texto: string, para: string, alvo: string): Edge =>
-  ({ id: l.id, texto, para, acao: l.modalidade === 'falar' ? 'perguntar' : l.modalidade, desafio: { lingua: l.lingua, modalidade: l.modalidade, alvo } })
+  ({ id: l.id, texto, para, acao: l.modalidade === 'falar' ? 'perguntar' : l.modalidade === 'escrever' ? 'anotar' : l.modalidade, desafio: { lingua: l.lingua, modalidade: l.modalidade, alvo } })
 export const no = (id: string, lugar: string, objetivo: string, saidas: Edge[], ajuda?: QNode['ajuda']): QNode =>
   ({ id, regiao, lugar, objetivo, saidas, ajuda: ajuda || (saidas.length ? [
     'Este é um encontro com mais de um caminho; veja a necessidade antes de escolher.',
@@ -96,7 +95,7 @@ const familia: Familia = {
     }
     const fatos = procurarFatos(c, [fase === 'fugiu' ? 'fato-fr-baechle-limpeza' : 'fato-fr-baechle-barquinhos'], 'água')
     const cultura = fatos.map(f => `${f.classe === 'tradicao' ? 'Tradição documentada' : 'Fato documentado'}: ${f.texto}`).join(' ')
-    this.origem = origemDa(this, s, c, { modalidade: corrida ? ['negociacao', 'producao'] : ['busca', 'observacao'], tags: corrida ? ['colaboracao', 'multirrota'] : ['lugar', 'objeto', 'falha-produtiva'] }, fatos)
+    const origem = origemDa(this, s, c, { modalidade: corrida ? ['negociacao', 'producao'] : ['busca', 'observacao'], tags: corrida ? ['colaboracao', 'multirrota'] : ['lugar', 'objeto', 'falha-produtiva'] }, fatos)
     const gancho = { familia: this.id, incidente: 'corrida', objeto: o.id, esperaDias: 2, texto: 'Daqui a uns dias, Mia convidará novos pilotos para uma corrida entre vizinhos na Gerberau.' }
     const marcar = (valor: string) => [{ chave: k, valor }]
     const mem = (resultado: string) => [...memoria(p.id, 'dir-barquinho-' + resultado),
@@ -118,7 +117,7 @@ const familia: Familia = {
         variante('Wenn wir schon messen, dann bitte ganz genau!', 'Já que vamos medir, que seja com toda a precisão!', ['de.A2.propor', 'de.B1.negociar'], 'Como propor duas categorias sem desvalorizar ninguém?',
           ['Könnten wir zwei Preise vergeben, einen fürs Ankommen und einen für die Zeit?', 'Entscheiden wir erst nach dem Rennen, wer starten durfte.', 'Die langsameren Boote zählen einfach nicht.'],
           ['A proposta reconhece chegada e tempo.', 'Mudar as regras depois seria injusto.', 'A exclusão resolve só o problema de quem quer ganhar.'], ['Poderíamos dar dois prêmios, um pela chegada e outro pelo tempo?', 'Decidimos depois da corrida quem pôde largar.', 'Os barcos mais lentos simplesmente não contam.']), p.id)
-      return {
+      return { origem,
         titulo: 'Regata dos remendos', resumo, objetivos: ['Combinar regras que incluam quem não tem barco.', 'Ou orientar a largada e registrar os tempos como voluntário.'],
         inicio: 'largada', alternativas: ['acertado', 'cronica'], falas: [acordo],
         nos: [
@@ -161,7 +160,7 @@ const familia: Familia = {
         ['Würden Sie ein Reststück nehmen und die Stelle sichtbar lassen? Mia möchte die Geschichte behalten.', 'Malen Sie alles über, dann muss Mia es nicht wissen.', 'Werfen wir das Boot weg und kaufen ein neues.'],
         ['A proposta preserva o barco e a vontade da Mia.', 'Esconder contradiz o pedido da dona.', 'Substituir não preserva aquela história.'], ['Usaria uma sobra e deixaria o local visível? Mia quer guardar a história.', 'Pinte tudo por cima, assim Mia não precisa saber.', 'Vamos jogar fora o barco e comprar um novo.']), SOMMER)
     const perdido = fase === 'fugiu'
-    return {
+    return { origem,
       titulo: perdido ? 'O barquinho de Mia no Bächle' : 'A cicatriz do capitão', resumo,
       objetivos: perdido ? ['Perguntar rio abaixo, pedir o rodo emprestado ou observar a grade a partir da calçada.', 'Devolver o barco sem entrar no canal.'] : ['Recuperar a estabilidade do barco ou combinar um remendo que faça parte da história.'],
       alternativas: perdido ? ['resgate', 'ferramenta', 'observado'] : ['ferramenta', 'observado'],

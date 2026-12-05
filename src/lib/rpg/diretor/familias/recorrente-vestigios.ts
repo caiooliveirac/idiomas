@@ -41,12 +41,12 @@ const familia: Familia = {
     const conhecimento = c.fatos['conhecimento:linha-da-agua']
     if (conhecimento?.valor !== true) return null // nenhuma chave física, nem euro, nem skill substitui este olhar
     const ant = c.fatos[key]?.valor
-    const origem = p.id === SELIN ? 'gerberau' : 'muensterplatz', destino = p.id === SELIN ? 'cafe' : 'antiquariat'
+    const lugarInicial = p.id === SELIN ? 'gerberau' : 'muensterplatz', destino = p.id === SELIN ? 'cafe' : 'antiquariat'
     if (segundo) {
       if (!g || g.prontoEm > c.dia || g.incidente !== 'verso' || !ant || ant === 'fim' || s.lugar.id !== destino || c.fatos[key + ':objeto']?.valor !== o.id) return null
-    } else if (g || ant || s.lugar.id !== origem) return null
+    } else if (g || ant || s.lugar.id !== lugarInicial) return null
     if (c.hora < 7 || c.hora >= 23) return null
-    this.origem = origemDa(this, s, c, { modalidade: segundo ? ['producao', 'conversa'] : ['observacao', 'investigacao', 'conversa'],
+    const origem = origemDa(this, s, c, { modalidade: segundo ? ['producao', 'conversa'] : ['observacao', 'investigacao', 'conversa'],
       tags: segundo ? ['segredo', 'comunidade', 'memoria', 'nostalgia'] : ['ambiente', 'segredo', 'curiosidade', 'objeto'] })
     const gancho = { familia: this.id, pessoa: p.id, objeto: o.id, incidente: 'verso', lugar: destino, esperaDias: 2, texto: `${p.nome} vai guardar o desenho junto do primeiro caderno coletivo. O convite continua mesmo que você só queira ler.` }
     const marcar = (valor: string) => [{ chave: key, valor }, { chave: key + ':objeto', valor: o.id }]
@@ -56,7 +56,7 @@ const familia: Familia = {
       variante(o.longa, o.longaPt, ['de.A1.instrucoes', 'de.A1.onde'], 'Onde se encontra a palavra que falta?', [o.correta, o.errada, o.outra], ['A instrução determina o sentido e o ponto de leitura.', 'A instrução descarta esse sentido.', 'O recado não pede selecionar apenas uma marca.']))
     if (!segundo) {
       const resumo = `Você passa por ${lugar}. Num quadro removível emprestado pelos vizinhos há ${o.nome}. As outras pessoas veem um rabisco; você reconhece a ideia da linha da água aprendida antes. ${retrato(p)} Está recolhendo a prancheta, sem chamar ninguém. É uma brincadeira de moradores criada para o jogo; nenhuma inscrição histórica, grade ou prédio precisa ser tocado.`
-      return {
+      return { origem,
         titulo: 'Uma linha a mais no desenho', resumo, objetivos: ['Seguir o desenho usando o que aprendeu sobre a direção da água.', 'Ou interpretar a pequena legenda em alemão e testar outra leitura.'],
         inicio: 'quadro', alternativas: ['descobriu', 'leu'], falas: [ler],
         nos: [
@@ -85,7 +85,7 @@ const familia: Familia = {
       falaCena(c, ['Hier ist das Heft.', 'Aqui está o caderno.'], ['Die Zeichnung ist jetzt im Heft, wo jeder sie sich in Ruhe ansehen kann.', 'O desenho está agora no caderno, onde qualquer pessoa pode vê-lo com calma.'])
     const sabe = c.fatos['conhecimento:sentido-do-rastro']?.valor === true
     const resumo = `${p.nome} deixou a prancheta e agora tem um caderno. ${volta} Ao abrir na página de ${o.nome}, ${sabe ? 'você reconhece a palavra sem precisar consultar a legenda' : 'as duas pontas da linha estão juntas, com as legendas para quem passou sem olhar'}. Aparece o verso escrito por um vizinho fictício: „${o.lacuna}“ (${o.lacunaPt}). O caderno é de todos, com versos voluntários; não há prêmio por descobrir a pessoa que escreveu.`
-    return {
+    return { origem,
       titulo: 'A correspondência que ninguém precisa assinar', resumo, objetivos: ['Completar a página com um verso de resposta, sem nome obrigatório.', 'Ou preservar uma pergunta na página e deixar o caderno aberto aos próximos leitores.'],
       inicio: 'caderno', alternativas: ['resposta', 'leitura'], falas: [],
       nos: [

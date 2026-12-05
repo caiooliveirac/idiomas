@@ -164,10 +164,44 @@ repositórios de jogos para escrever estas aventuras originais não seria útil 
 
 ## Limites para costura criativa
 
-O contrato t1 copia `f.origem` logo depois da função síncrona `compor`; as famílias trocam essa
-ficha por valor em cada geração e o snapshot é isolado. Se t6/t7 oferecer origem no próprio
-roteiro, migrar a atribuição transitória para esse retorno é desejável. O resultado não contém
-estado global do jogador nem rede. A produção escrita usa montagem por escolhas, não escrita
-livre com avaliação. Desafios linguísticos continuam `PilotLine` / eventos W01 existentes.
+Na entrega original, o contrato t1 copiava `f.origem` após `compor`. No merge de t5/t6,
+as oito famílias adotam `Roteiro.origem`: cada geração devolve a ficha recuperada sem mutar
+o registro. O resultado não contém estado global do jogador nem rede. A produção escrita
+desta fatia continua sendo montagem por escolhas, não escrita livre com avaliação; a escrita
+guiada da t5 foi preservada. Desafios linguísticos continuam `PilotLine` / eventos W01 existentes.
 O segredo é ambiental na cena textual; os quadros e as novas rotinas ainda precisam aparecer
 fisicamente no mapa/HUD pela t7. Não há material publicado, revisão nativa final ou teste acústico.
+
+## Rodada de integração t5/t6 — base da missão `a33e0a44`
+
+- Resolvidos os conflitos dos quatro testes (`diretor.test.ts`, `save.test.ts`,
+  `relogio.test.ts`, `stories.test.ts`). Os casos que dependem de rotas das
+  sementes usam fixtures explícitos; a seleção geral passa a exercitar o registro
+  inteiro, inclusive os quatro mistérios. O teste do recibo da exposição, escrita
+  guiada e Almanaque é mantido. A validação de histórias continua separada por
+  grafo/faixa, com margem local de 30 s da t6; o relógio e o teste de volume UTF-8
+  conservam todos os cenários e asserções.
+- A simulação sem aceitar ofertas detectou dias sem vagas: as novas ofertas podem
+  ficar abertas por dois dias. O teste exige as três vagas ocupadas para admitir
+  um dia sem nova oferta, verifica o cooldown específico de cada família e
+  considera a exceção de pessoa/lugar somente no gancho de reencontro prometido.
+  O teste t1+t4 de três sementes continua exigindo novas ofertas todos os dias
+  em que o jogador encerra as anteriores.
+- Adotado `Roteiro.origem` nas oito famílias, preservando a consulta ao catálogo,
+  as sementes e os snapshots, sem mais atribuir a origem ao registro global.
+  Cada combinação testada confirma a origem do roteiro e a ausência de mutação
+  da família. O helper de desafio aceita a modalidade nova `escrever` do
+  `PilotLine` como ação `anotar`, sem mudar as rotas autorais.
+- `npx vitest run src/lib/rpg/diretor src/lib/rpg/relogio.test.ts src/lib/rpg/stories.test.ts --reporter=dot`:
+  175 casos passaram; o único caso inicialmente vermelho foi a expectativa de
+  oferta diária com as três vagas já ocupadas. Após a correção, o teste focado
+  de 5 sementes × 7 dias passou. As 1.972 composições t4 e os testes de história,
+  narrador, persistência, relógio e histórias estáticas passaram.
+- **Check final integrado:** `npm run check && npm run build` (sem ajustar workers),
+  exit 0, TypeScript e lint verdes, **139 arquivos de teste, 1.697 aprovados,
+  3 pulados preexistentes, zero falhas** (181,21 s no Vitest). Build singlefile,
+  vendor, SW e Artifact local de **9.641.691 bytes**, abaixo de 16 MB.
+- As capturas e os três saves desta evidência são da fatia anterior, t1+t4;
+  não foram substituídos por resultados escolhidos artificialmente após a
+  integração. A costura t7 deve repetir o playtest de UI com o registro inteiro.
+  Não houve alteração do núcleo pela t4, publicação ou envio ao remoto.

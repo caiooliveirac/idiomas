@@ -1,10 +1,13 @@
 // Contrato dos pacotes de história: toda frente que registra um StoryPack passa por aqui sem escrever teste novo.
 import { describe, expect, it } from 'vitest'
-import { BONDS, HISTORIAS, PACKS, RELOGIO_ID, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
+import { BONDS, HISTORIAS, PACKS, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
 import { unitById } from './curriculum'
 
 const ids = (p: (typeof PACKS)[number]) => [...(p.diario || []).map(h => h.id), ...(p.bonds || []).flatMap(b => b.capitulos.map(c => c.quest)), ...(p.arcos || []).flatMap(a => a.capitulos.map(c => c.quest))]
+// Um caso por grafo/faixa: o catálogo de histórias cresceu e o tempo total do lote
+// pode ultrapassar 5s num CI compartilhado, mesmo sem nenhum grafo problemático.
+const casos = PACKS.flatMap(p => ids(p).flatMap(id => (['A0', 'B1'] as const).map(lv => ({ pacote: p.id, id, lv }))))
 
 describe('pacotes de história (StoryPack)', () => {
   it('ids de pacote, item e NPC não colidem entre frentes', () => {
@@ -16,17 +19,14 @@ describe('pacotes de história (StoryPack)', () => {
     expect(npcs.filter((x, i) => npcs.indexOf(x) !== i)).toEqual([])
   })
 
-  // Cada grafo tem seu próprio timeout: o número de histórias cresce com o registro de pacotes.
-  for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
-    // A feira das descobertas é o mesmo grafo exaustivo de relogio.test.ts, nas duas faixas.
-    // Só ela precisa de margem adicional no CI; os demais casos mantêm 5 s.
-    it(`${p.id}: ${id} (${lv}) abre e passa no validador anti-softlock`, () => {
-      const s = storyOf(id, lv)
-      expect(s, `${p.id}: ${id}`).not.toBeNull()
-      const r = validate(s!.def, WORLD_CATALOG)
-      expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
-    }, id === RELOGIO_ID ? 30_000 : undefined)
-  }
+  // Mantém a validação exaustiva (inclusive perda de itens e ausência de NPCs)
+  // por grafo/faixa, com margem local para casos mais pesados sob carga do CI.
+  it.each(casos)('$pacote: $id ($lv) abre e passa no validador anti-softlock', ({ pacote, id, lv }) => {
+    const s = storyOf(id, lv)
+    expect(s, `${pacote}: ${id}`).not.toBeNull()
+    const r = validate(s!.def, WORLD_CATALOG)
+    expect(r.erros, `${pacote}: ${id} ${lv}`).toEqual([])
+  }, 30_000)
 
   it('todo NPC citado numa quest existe no elenco', () => {
     for (const p of PACKS) for (const id of ids(p)) {

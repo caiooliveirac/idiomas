@@ -9,6 +9,8 @@ import type { Npc } from '../stories'
 import type { BondWorld } from '../bonds'
 import type { SkillLog } from '../skills'
 import type { Provenance } from '../provenance'
+import type { PlanoPedagogico } from './pedagogia'
+import type { Narrativa } from './narrador'
 
 export type Natureza = 'ajuda' | 'misterio' | 'encontro'
 export type Tom = 'cotidiano' | 'afeto' | 'humor' | 'misterio' | 'descoberta' | 'dilema' | 'ciencia' | 'cultura' | 'nostalgia'
@@ -67,6 +69,9 @@ export interface Contexto {
   fatos: Readonly<Record<string, FatoCanonico>>
   encontros: readonly string[]
   preferencias?: readonly (Natureza | Tom | Interacao)[]
+  /** Preenchido pelo compilador para a recuperação determinística de slots externos. */
+  geracao?: { semente: number; instancia: string }
+  diaJogado?: number
 }
 export interface Momento {
   dia: string
@@ -78,6 +83,7 @@ export interface Momento {
 export interface Gancho {
   familia: string
   esperaDias: number // dias de calendário até a próxima oferta, não expira por ausência
+  esperaDiasJogados?: number // quando a continuidade depende de uma nova sessão jogada
   texto: string
   /** Filtros opcionais dos slots da próxima situação. O autor também recebe o gancho. */
   pessoa?: string
@@ -85,7 +91,7 @@ export interface Gancho {
   lugar?: string
   objeto?: string
 }
-export interface GanchoPendente extends Gancho { id: string; instancia: string; prontoEm: string }
+export interface GanchoPendente extends Gancho { id: string; instancia: string; prontoEm: string; prontoNoDiaJogado?: number }
 export interface Recompensa {
   itens?: Record<string, number> // euro faz parte do catálogo estático
   skills?: string[] // prática, não XP/CEFR
@@ -102,6 +108,8 @@ export interface Consequencia {
 export interface Desfecho extends Consequencia { estado: 'concluida' | 'falhou' }
 
 export interface Roteiro {
+  /** Se a proveniência depende dos slots recuperados, substitui a origem estática da família. */
+  origem?: Origem
   titulo: string
   resumo: string
   objetivos: string[]
@@ -164,6 +172,8 @@ export interface EvidenciaPendente {
   tentativas: number
   unidades: string[]
   integrada?: boolean
+  /** Exposição contextual, não uma nota FSRS nem uma medida isolada de domínio. */
+  termo?: { chave: string; card: string }
 }
 /** Recibo narrativo: deriva do roteiro (não da UI). Uma chave de recompensa por instância,
  * mesmo se houver duas rotas. O ledger e praticarChave são as autoridades sobre recursos. */
@@ -195,6 +205,14 @@ export interface Instancia {
   ganchoDe?: string
   estado: EstadoInstancia
   resumo: string
+  /** Snapshots anteriores à t6 são lidos como texto de bolso. */
+  texto?: 'narrador' | 'bolso'
+  narrativa?: Narrativa
+  /** A abertura original é mantida para revalidar/reverter o adorno no load. */
+  aberturaBolso?: { resumo: string; objetivo: string }
+  pedagogia?: PlanoPedagogico
+  /** Contexto de memória congelado na composição, nunca uma saída do modelo. */
+  memoriaNarrativa?: Fato[]
   objetivos: string[]
   alternativas: string[]
   def: QuestDef

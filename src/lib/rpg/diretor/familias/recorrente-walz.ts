@@ -52,7 +52,7 @@ const familia: Familia = {
     }
     const fatos = procurarFatos(c, ['fato-fr-walz-andanca', 'fato-fr-walz-vestes'], 'tradição')
     if (!fatos.some(f => f.id === 'fato-fr-walz-andanca')) return null
-    this.origem = origemDa(this, s, c, segundo ? { modalidade: ['producao', 'conversa'], tags: ['oficio', 'tradicao', 'nostalgia'] } :
+    const origem = origemDa(this, s, c, segundo ? { modalidade: ['producao', 'conversa'], tags: ['oficio', 'tradicao', 'nostalgia'] } :
       { modalidade: ['conversa', 'observacao'], tags: ['viagem', 'oficio', 'reencontro', 'objeto'] }, fatos)
     const gancho = { familia: this.id, esperaDias: 2, incidente: 'ritual', pessoa: JORIS, objeto: o.id, lugar: 'muensterplatz', texto: 'Joris vai montar uma demonstração em uma banca emprestada na feira. Você pode ir até sem ter ajudado no primeiro encontro.' }
     const marcar = (valor: string) => [{ chave: CHAVE, valor }, { chave: CHAVE + ':objeto', valor: o.id }]
@@ -68,7 +68,7 @@ const familia: Familia = {
         variante('Viele denken, sie müssten schon etwas können, bevor sie mitmachen dürfen.', 'Muita gente acha que já precisa saber algo antes de poder participar.', ['de.A2.propor', 'de.A2.argumentar'], 'Como convidar iniciantes sem promessa de título real?',
           ['Würden Sie ein Reststück zeigen, an dem jeder ohne Vorkenntnisse üben darf?', 'Lassen Sie nur ausgebildete Leute mitmachen.', 'Versprechen Sie allen einen richtigen Meisterbrief.'],
           ['A proposta oferece prática, não certificação.', 'Exclui iniciantes.', 'A brincadeira não certifica ninguém.'], ['Mostraria uma sobra em que todos possam praticar sem conhecimento prévio?', 'Deixe só os formados participarem.', 'Prometa a todos um certificado real de mestre.']), JORIS)
-      return {
+      return { origem,
         titulo: 'O homem que carrega poucas coisas', resumo, objetivos: ['Escolher uma demonstração simples com Joris.', 'Ou ouvir sua história de estrada e preparar um convite sem pré-requisito.'],
         inicio: 'chegou', alternativas: ['amostra', 'escutou'], falas: [perguntar],
         nos: [
@@ -107,7 +107,7 @@ const familia: Familia = {
         ['„erst“ marca o primeiro passo.', 'A instrução pede outra ordem.', 'Não é a ação pedida.']),
       variante(o.longa, o.longaPt, ['de.A1.instrucoes', 'de.A2.conselhos'], 'O que o oficial quer ensinar?', [o.certa, o.errada, o.outra],
         ['Esta ação respeita a ordem e a peça.', '„bevor“ / „zuerst“ estabelece a precedência.', 'Não é preciso executar uma ação diferente.']), JORIS)
-    return {
+    return { origem,
       titulo: 'A solenidade da caixa de sobras', resumo, objetivos: [`Demonstrar como ${o.gesto}.`, 'Ou tornar-se testemunha do gesto de outra pessoa e decidir o que fica no caderno.'],
       inicio: 'mesa', alternativas: ['demonstrou', 'testemunha', ...(conheceMarcas ? ['orientou'] : [])], falas: [pratica],
       nos: [

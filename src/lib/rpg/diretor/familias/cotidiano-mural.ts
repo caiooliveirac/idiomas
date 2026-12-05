@@ -84,7 +84,7 @@ const familia: Familia = {
     if (antes === 'claro' && !g) return null
     const suporte = s.lugar.id === 'stadtgarten' ? 'na prancheta que Nico trouxe ao banco do parque' : 'no quadro de avisos autorizado pela casa'
     const resumo = `${retrato(p)} Está aqui ${o.nome}, ${suporte}. ${g ? g.texto + ' ' : ''}${antes === 'torto' ? 'A versão anterior trouxe pessoas antes do horário; temos uma chance de publicar uma errata. ' : ''}${falaCena(c, ['Zu klein. Zu viele Wörter!', 'Pequeno demais. Palavras demais!'], ['Auf dem Zettel ist kein Platz mehr, dabei fehlt gerade das Wichtigste.', 'Não há mais espaço no bilhete, justo quando falta o mais importante.'])}`
-    this.origem = origemDa(this, s, c, { modalidade: ['producao', 'conversa'], tags: o.fase === 'wg' ? ['escuta', 'falha-produtiva', 'acessibilidade'] : ['colaboracao', 'comunidade', 'consequencia'] })
+    const origem = origemDa(this, s, c, { modalidade: ['producao', 'conversa'], tags: o.fase === 'wg' ? ['escuta', 'falha-produtiva', 'acessibilidade'] : ['colaboracao', 'comunidade', 'consequencia'] })
     const ler = fala('ler-miudos', 'ler', 'aviso rascunhado, abreviações que mudam o sentido',
       variante(o.curto, o.pt, [o.fase === 'wg' ? 'de.A1.moradia' : 'de.A1.favor'], 'O que o aviso combina?', [o.certa, o.enganosa, o.errada], ['É o compromisso escrito no aviso.', 'As indicações de horário ou valor não dizem isso.', 'O aviso não contém essa exigência.']),
       variante(o.longo, o.ptLongo, [o.fase === 'wg' ? 'de.A2.anuncio' : 'de.A2.recado'], 'Qual informação precisa sobreviver quando encurtarmos o texto?', [o.certa, o.enganosa, o.errada], ['A versão longa confirma este sentido, que o texto curto não pode perder.', 'A abreviação não autoriza trocar o compromisso.', 'Não há essa condição no texto.']))
@@ -95,7 +95,7 @@ const familia: Familia = {
       variante('Alle wissen doch, was ich gemeint habe. Oder?', 'Todo mundo sabe o que eu quis dizer. Ou não?', ['de.A2.argumentar', 'de.A2.planejar'], 'Como mostrar o problema sem humilhar quem escreveu?',
         ['Ich glaube, wir sollten die Zeit noch einmal ausschreiben, damit es keine Missverständnisse gibt.', 'Ich glaube, niemand kann hier lesen.', 'Wir brauchen überhaupt keine Zeitangabe.'],
         ['Explica a necessidade de clareza, não culpa o autor nem o leitor.', 'Julga as pessoas em vez de revisar o texto.', 'A hora é justamente o ponto em disputa.'], ['Acho que deveríamos escrever a hora por extenso, para não haver mal-entendidos.', 'Acho que ninguém aqui sabe ler.', 'Não precisamos indicar hora alguma.']), p.id)
-    return {
+    return { origem,
       titulo: o.fase === 'wg' ? 'Uma WG que cabe num papel' : 'O preço de uma palavra a menos', resumo,
       objetivos: ['Preparar um bilhete que preserve o compromisso; escolher o texto que realmente ficará no mural.', 'Ou transformar a explicação em uma conversa aberta com o autor.'],
       inicio: 'mural', alternativas: ['publicado', 'conversa', ...(temMural ? ['dupla'] : [])], falas: [ler, conversar],

@@ -54,6 +54,8 @@ function montar(f: Familia, s: Slots, c: Contexto, g?: GanchoPendente): Instanci
     throw new Error(`${f.id}/${chaveSlots(s)} • ${c.dia} ${c.hora}h: ${validate(def, WORLD_CATALOG).erros.join('; ') || 'snapshot inválido'}`)
   }
   expect(validate(i.def, WORLD_CATALOG).erros).toEqual([])
+  expect(i.origem).toEqual(r.origem) // o roteiro devolve a ficha sem mutar o registro
+  expect(f.origem).toEqual({ padroes: [], fatos: [] })
   expect(i.origem.padroes.length).toBeGreaterThan(0)
   for (const id of i.origem.padroes) {
     expect(padraoPorId(id)?.natureza).toBe(f.natureza === 'ajuda' ? 'cotidiano' : 'recorrente')

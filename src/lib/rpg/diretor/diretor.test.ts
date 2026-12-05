@@ -3,19 +3,17 @@ import { emptyInventory, applyOp } from '../items'
 import { emptyWorld } from '../bonds'
 import { WORLD_CATALOG } from '../stories'
 import { validate } from '../validate'
-import { FAMILIAS, combinacoes, compilar, contextoEm, contextoComEstado, vazio, sessao as sessaoReal, transicao, jogar, reconciliar,
+import { FAMILIAS, combinacoes, compilar, contextoEm, contextoComEstado, vazio, sessao, transicao, jogar, reconciliar,
   fatosDe, ganchosPendentes, totalAbertas, ofertasNoDia, somarDias, diasEntre, COOLDOWN, chaveSlots,
   cleanEstado, cleanInstancia, opDiretor, confirmarIntegracao, elegivel, satisfaz } from './index'
 import type { EstadoDiretor, Familia, GanchoPendente, Instancia, Recursos, Contexto, Comando } from './types'
 
-// Cenários de regressão dos dois contratos-semente. O playtest de catálogo completo está
-// em familias-t4.test.ts; não depende de um sorteio ainda escolher estes dois exemplos.
-const SEMENTES = FAMILIAS.filter(f => ['dir-achados', 'dir-caderno'].includes(f.id))
-const sessao = (w: EstadoDiretor, c: Contexto, dia: number, familias: readonly Familia[] = SEMENTES) => sessaoReal(w, c, dia, familias)
 const base = (): Recursos => ({ inv: emptyInventory(), bonds: { ...emptyWorld(), dia: 1 }, skills: {}, prov: {} })
 const dia0 = '2026-12-05'
 const em = (dia = dia0, r = base(), hora = 10) => contextoEm(new Date(`${dia}T${String(hora).padStart(2,'0')}:00:00`), r, 'de', 'A0')
-const seed = (s = 'semente-A') => sessao(vazio(s), em(), 1)
+// Os cenários com rotas/nomes fixos são fixtures; a seleção geral abaixo usa o registro completo.
+const FAMILIAS_BASE = FAMILIAS.filter(f => ['dir-achados', 'dir-caderno'].includes(f.id))
+const seed = (s = 'semente-A') => sessao(vazio(s), em(), 1, FAMILIAS_BASE)
 const achar = (w: EstadoDiretor, f = 'dir-achados') => w.instancias.find(i => i.familia === f)!
 function mudar(w: EstadoDiretor, i: Instancia, cmd: Comando, dia = dia0): EstadoDiretor {
   const r = transicao(w, i.id, cmd, dia, 1)
@@ -80,8 +78,8 @@ describe('Diretor de Mundo: gramática e compilação', () => {
 
 describe('Diretor de Mundo: seleção e continuidade', () => {
   it('mesma semente e estado dão o mesmo snapshot (não depende da ordem de registro)', () => {
-    const a = seed()
-    const b = sessao(vazio('semente-A'), em(), 1, [...SEMENTES].reverse())
+    const a = sessao(vazio('semente-A'), em(), 1)
+    const b = sessao(vazio('semente-A'), em(), 1, [...FAMILIAS].reverse())
     expect(a).toEqual(b)
     expect(sessao(a, em(), 1)).toBe(a)
     const x = cleanEstado({ semente: a.semente, visita: a.visita }, JSON.parse(JSON.stringify(a.instancias)), 'outra')
@@ -97,13 +95,18 @@ describe('Diretor de Mundo: seleção e continuidade', () => {
         w = sessao(w, em(dia), d + 1)
         expect(ofertasNoDia(w, dia)).toBeLessThanOrEqual(2)
         expect(totalAbertas(w)).toBeLessThanOrEqual(3)
-        expect(ofertasNoDia(w, dia)).toBeGreaterThan(0)
+        if (ofertasNoDia(w, dia) === 0) {
+          // Ofertas de dois dias continuam abertas: não criar uma quarta só por virar o dia.
+          expect(totalAbertas(w), `dia quieto: semente ${s}, ${dia}`).toBe(3)
+        }
         const novas = w.instancias.filter(i => i.momento.dia === dia)
         for (const i of novas) for (const x of w.instancias.filter(x => x.id !== i.id && x.momento.dia <= dia)) {
           const diff = diasEntre(x.momento.dia, dia)
-          if (x.familia === i.familia) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.familia)
-          if (x.slots.pessoa.id === i.slots.pessoa.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.pessoa)
-          if (x.slots.lugar.id === i.slots.lugar.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.lugar)
+          if (x.familia === i.familia) expect(diff).toBeGreaterThanOrEqual(Math.max(COOLDOWN.familia, FAMILIAS.find(f => f.id === i.familia)?.cooldownDias || 1))
+          // Só o gancho do encontro anterior pode excepcionar o cooldown de pessoa/lugar.
+          const prometido = i.ganchoDe?.startsWith(`dir:${x.id}:`)
+          if (!prometido && x.slots.pessoa.id === i.slots.pessoa.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.pessoa)
+          if (!prometido && x.slots.lugar.id === i.slots.lugar.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.lugar)
           if (x.tom === i.tom) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.tom)
         }
         dias.push(novas.map(i => [i.familia, chaveSlots(i.slots)]))
@@ -113,7 +116,7 @@ describe('Diretor de Mundo: seleção e continuidade', () => {
       sequencias.push(JSON.stringify(dias))
     }
     expect(new Set(sequencias).size).toBe(5)
-    const a = seed('save-0')
+    const a = sessao(vazio('save-0'), em(), 1)
     expect(assinatura(a)).not.toEqual(assinatura(sessao(vazio('save-0'), em(somarDias(dia0, 1)), 1)))
     console.log('Diretor: 5/5 sequências distintas em 7 dias; orçamento/cooldown respeitados.')
   })
@@ -136,8 +139,8 @@ describe('Diretor de Mundo: seleção e continuidade', () => {
     const g = ganchosPendentes(w)[0]
     expect(g.pessoa).toBe(i.slots.pessoa.id)
     expect(g.prontoEm).toBe(somarDias(dia0, 1))
-    expect(ganchosPendentes(sessao(w, em(), 1))).toEqual([g])
-    w = sessao(w, em(g.prontoEm), 2)
+    expect(ganchosPendentes(sessao(w, em(), 1, FAMILIAS_BASE))).toEqual([g])
+    w = sessao(w, em(g.prontoEm), 2, FAMILIAS_BASE)
     const j = w.instancias.find(j => j.ganchoDe === g.id)!
     expect(j.slots.pessoa.id).toBe(i.slots.pessoa.id)
     expect(j.slots.incidente.id).toBe('resposta')
@@ -222,7 +225,7 @@ describe('Diretor de Mundo: comandos, efeitos e save', () => {
     r.inv = { items: { euro: 19 }, ops: ['antes'] }
     r.skills = { avaliacao: ['antes'] }
     const dia = somarDias(dia0, 30)
-    const w2 = sessao(w, em(dia, r, 18), 2)
+    const w2 = sessao(w, em(dia, r, 18), 2, FAMILIAS_BASE)
     expect(achar(w2).estado).toBe('aceita')
     expect(achar(w2).run.no).toBe('confirmar')
     expect(w2.instancias.find(x => x.id === achar(w, 'dir-caderno').id)?.estado).toBe('falhou')
@@ -259,7 +262,7 @@ describe('Diretor de Mundo: limites em um elenco maior', () => {
     let w = seed()
     for (const i of w.instancias) w = mudar(w, i, 'aceitar')
     const dia1 = somarDias(dia0, 1)
-    w = sessao(w, em(dia1), 2, [...FAMILIAS, ...novas])
+    w = sessao(w, em(dia1), 2, [...FAMILIAS_BASE, ...novas])
     expect(totalAbertas(w)).toBe(3)
     expect(ofertasNoDia(w, dia1)).toBe(1)
     const original = achar(w)
@@ -267,7 +270,7 @@ describe('Diretor de Mundo: limites em um elenco maior', () => {
     w = mudar(w, original, 'arquivar', dia1)
     // Espera os cooldowns das pessoas e lugares (dois dias) sem cancelar nada aceito.
     const dia3 = somarDias(dia1, 2)
-    w = sessao(w, em(dia3), 4, [...FAMILIAS, ...novas])
+    w = sessao(w, em(dia3), 4, [...FAMILIAS_BASE, ...novas])
     for (const i of w.instancias.filter(i => i.estado === 'oferecida')) w = mudar(w, i, 'aceitar', dia3)
     expect(totalAbertas(w)).toBe(3)
     expect(transicao(w, original.id, 'retomar', dia3, 4).ok).toBe(false)
@@ -307,7 +310,7 @@ it('acesso conquistado nos Achados abre uma terceira rota no próximo Caderno, s
   w = agir(w, c, 'risada')
   expect(achar(w, 'dir-caderno').estado).toBe('falhou')
   const amanha = somarDias(dia0, 1)
-  w = sessao(w, em(amanha, reconciliar(w, base())), 2)
+  w = sessao(w, em(amanha, reconciliar(w, base())), 2, FAMILIAS_BASE)
   const novo = w.instancias.find(i => i.familia === c.familia && i.momento.dia === amanha)!
   expect(novo.ganchoDe).toBeTruthy()
   expect(novo.alternativas).toContain('mural-gestos')

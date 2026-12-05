@@ -51,7 +51,7 @@ const familia: Familia = {
     }
     const fatos = procurarFatos(c, ['fato-fr-muenster-gargulas'], 'catedral')
     if (!fatos.length) return null
-    this.origem = origemDa(this, s, c, segundo ? { modalidade: ['producao', 'observacao', 'conversa'], tags: ['colecao', 'memoria', 'reencontro'] } :
+    const origem = origemDa(this, s, c, segundo ? { modalidade: ['producao', 'observacao', 'conversa'], tags: ['colecao', 'memoria', 'reencontro'] } :
       { modalidade: ['observacao', 'investigacao', 'conversa'], tags: ['lugar', 'colecao', 'ambiente', 'reencontro'] }, fatos)
     const gancho = { familia: this.id, pessoa: IRIS, incidente: 'paginas', esperaDias: 1, texto: 'Iris levará o álbum ampliado a outra parte da cidade. Continua desenhando por conta própria.' }
     const marcar = (valor: string) => [{ chave: CHAVE, valor }, { chave: CHAVE + ':lugar', valor: s.lugar.id }, { chave: CHAVE + ':objeto', valor: o.id }, { chave: CHAVE + ':inicio', valor: c.dia }]
@@ -63,7 +63,7 @@ const familia: Familia = {
       variante(o.longa, o.ptLonga, ['de.A2.explicar', 'de.A1.onde'], 'Qual distinção Iris tenta preservar?', [o.detalhe, o.errado, o.outro], ['A linha está associada à água e sua direção.', 'Essa informação não foi indicada no desenho.', 'A função hidráulica não se deduz pelo enfeite.']), IRIS)
     if (!segundo) {
       const resumo = `${retrato(p)} ${lugarDesenho} Abre ${o.nome}. O plano pessoal é fazer um desenho por visita, mesmo quando ninguém passa. Fato documentado: ${fatos[0].texto} O álbum e os desenhos descritos são ficcionais. ${falaCena(c, ['Nicht nur schön. Wohin fließt das Wasser?', 'Não só bonito. Para onde corre a água?'], ['Ich suche nicht die schönste Figur, sondern eine Linie, der das Wasser folgen könnte.', 'Não procuro a figura mais bonita, mas uma linha que a água poderia seguir.'])}`
-      return {
+      return { origem,
         titulo: 'O caminho que a chuva desenha', resumo, objetivos: ['Observar o sentido de escoamento no esboço.', 'Ou ouvir Iris sobre o desenho e escolher uma legenda de função, não de aparência.'],
         inicio: 'esboco', alternativas: ['observado', 'legendado'], falas: [entender],
         nos: [
@@ -99,7 +99,7 @@ const familia: Familia = {
     const agenda = paradeiro(ROTINA_IRIS, momento(c))
     const encontro = agenda.lugar.id === s.lugar.id ? `Em ${lugar}, Iris` : `Iris combina com você outro ponto para folhear o álbum: ${lugar}. Lá, ela`
     const resumo = `${encontro} vira a pasta com cuidado: há ${novas === 1 ? 'um novo esboço feito' : novas + ' novos esboços feitos'} por ela desde a primeira visita, além de ${antiga}. Apresenta ${o.nome}. ${volta} A desenhista pensa em mostrar duas páginas numa pequena exposição de vizinhos (ficção), com a indicação de que não é um levantamento completo do Münster. Fato documentado: ${fatos[0].texto}`
-    return {
+    return { origem,
       titulo: 'As páginas que você não desenhou', resumo, objetivos: ['Organizar duas páginas por função e montar uma legenda para visitantes.', 'Ou ouvir Iris e escolher quais dúvidas devem continuar abertas.'],
       inicio: 'album', alternativas: ['exposto', 'duvidas'], falas: [entender],
       nos: [

@@ -5,6 +5,8 @@ import { praticarChave, treinosDe } from '../skills'
 import { lembrar } from '../bonds'
 import { registrar } from '../provenance'
 import { somarDias } from './contexto'
+import { evidenciasDeTermos } from './pedagogia'
+import { desfechoNarrado } from './narrador'
 import type { Comando, Consequencia, Contexto, EstadoDiretor, FatoCanonico, GanchoPendente, Instancia, Recibo, Recursos, Registro, EstadoInstancia } from './types'
 
 export const MAX_OFERTAS_DIA = 2
@@ -21,7 +23,10 @@ const diaSeguro = (w: EstadoDiretor, dia: string) => w.instancias.reduce((d, i) 
 const atualizar = (w: EstadoDiretor, i: Instancia): EstadoDiretor => ({ ...w, instancias: w.instancias.map(x => x.id === i.id ? i : x) })
 export const consequenciaDe = (i: Instancia, r: Recibo): Consequencia =>
   r.chave === 'final' ? i.desfechos[r.final!] : i[r.chave]
-export const ultimaConsequencia = (i: Instancia) => i.recibos.length ? consequenciaDe(i, i.recibos[i.recibos.length - 1]) : null
+export const ultimaConsequencia = (i: Instancia) => {
+  const r = i.recibos.at(-1)
+  return r ? r.chave === 'final' ? desfechoNarrado(i, r.final!) : consequenciaDe(i, r) : null
+}
 const reciboId = (i: Instancia, r: Recibo) => opDiretor(i, r.chave)
 
 /** A história persistida é a fonte dos fatos. Não guarda duas cópias (que poderiam divergir na sync).
@@ -64,7 +69,8 @@ export function ganchosPendentes(w: EstadoDiretor): GanchoPendente[] {
   return recibos(w).flatMap(({ i, r }) => {
     const g = consequenciaDe(i, r).gancho
     const id = reciboId(i, r)
-    return g && !usados.has(id) ? [{ ...g, id, instancia: i.id, prontoEm: somarDias(r.dia, g.esperaDias) }] : []
+    return g && !usados.has(id) ? [{ ...g, id, instancia: i.id, prontoEm: somarDias(r.dia, g.esperaDias),
+      ...(g.esperaDiasJogados === undefined ? {} : { prontoNoDiaJogado: r.diaJogado + g.esperaDiasJogados }) }] : []
   }).sort((a, b) => a.prontoEm.localeCompare(b.prontoEm) || a.id.localeCompare(b.id))
 }
 
@@ -127,10 +133,12 @@ function passoComRecursos(w: EstadoDiretor, i: Instancia, edge: string, dia: str
   const unidades = [...new Set((Array.isArray(extra?.unidades) ? extra.unidades : []).filter(u => unidadesDeclaradas.includes(u)))]
   const tentativas = Number.isSafeInteger(extra?.tentativas) ? Math.max(1, extra!.tentativas) : 1
   const eid = e && opDiretor(i, 'evidencia:' + e.edge.replace(/-ajuda$/, ''))
-  const evs = e && !i.evidencias.some(x => x.id === eid) ? [...i.evidencias, {
+  const turno = e && {
     id: eid!, t, evidencia: { ...e, tipo: tentativas > 1 ? 'assistida' as const : e.tipo },
     tentativas, unidades,
-  }] : i.evidencias
+  }
+  const novos = turno && !i.evidencias.some(ant => ant.id === turno.id) ? [turno, ...evidenciasDeTermos(i, turno)].filter(x => !i.evidencias.some(ant => ant.id === x.id)) : []
+  const evs = novos.length ? [...i.evidencias, ...novos] : i.evidencias
   const fim = r.run.terminada ? i.desfechos[r.run.no] : null
   return sucesso(w, registrarMarco({ ...i, run: r.run, evidencias: evs }, {
     dia, diaJogado, marco: 'passo', edge, estado: fim?.estado || 'aceita', texto: fim?.texto,
@@ -175,7 +183,8 @@ export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): Estad
       const ant = visitou.paradeiros[p.id], atual = c.paradeiros[p.id]
       if (ant && atual && ant !== atual) novidades.push(`${p.nome} mudou de lugar desde sua última visita. Consulte o paradeiro de hoje na aventura.`)
     }
-    for (const g of ganchosPendentes({ ...w, instancias: proximas })) if (g.prontoEm <= c.dia && g.prontoEm > visitou.dia) novidades.push(g.texto)
+    for (const g of ganchosPendentes({ ...w, instancias: proximas })) if (g.prontoEm <= c.dia && g.prontoEm > visitou.dia &&
+      (g.prontoNoDiaJogado ?? 0) <= diaJogado) novidades.push(g.texto)
   }
   const mudou = diaNovo || lugaresMudaram || novidades.length
   const visita = mudou ? { dia: c.dia, paradeiros: { ...c.paradeiros }, novidades: [...new Set([...novidades, ...(diaNovo ? [] : visitou?.novidades || [])])].slice(0, 5) } : visitou

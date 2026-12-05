@@ -39,7 +39,7 @@ const familia: Familia = {
     const k = 'dir-abrigo:' + p.id
     const antigo = c.fatos[k]?.valor
     const resumo = `${retrato(p)} ${g ? 'O aviso do mural reuniu duas pessoas para combinar um abrigo. ' : ''}${antigo === 'molhado' ? 'Da última conversa restou a ideia de um ponto seco para deixar bilhetes. ' : ''}${s.incidente.necessidade} ${troca ? 'Os dois donos voltaram para esclarecer a troca; ninguém vai emprestar o objeto alheio.' : ''} Há ${o.nome}: ${o.pista}. Começa uma garoa passageira nesta cena ficcional. ${c.eventos.includes('weihnachtsmarkt') ? 'Os embrulhos de Natal agora precisam de um lugar seco. ' : 'A calçada está molhada, mas não há urgência médica. '}${falaCena(c, ['Wer hat Zeit?', 'Quem tem tempo?'], ['Ein Schirm ist eigentlich genug, wenn man sich vorher einigt.', 'Um guarda-chuva basta, na verdade, quando se combina antes.'])}`
-    this.origem = origemDa(this, s, c, { modalidade: ['negociacao', 'conversa'], tags: troca ? ['ambiguidade', 'consequencia', 'multirrota'] : ['relacao', 'escuta', 'colaboracao'] })
+    const origem = origemDa(this, s, c, { modalidade: ['negociacao', 'conversa'], tags: troca ? ['ambiguidade', 'consequencia', 'multirrota'] : ['relacao', 'escuta', 'colaboracao'] })
     const emprestimo = fala('emprestimo', 'falar', 'preocupado com a devolução, mas aberto a emprestar', variante(
       `${o.de}. Wann zurück?`, `${o.nome}. Quando devolve?`, ['de.A1.emprestar'], 'Como pedir emprestado com um compromisso concreto?',
       [`Kann ich ${o.acc} ausleihen? Ich bringe ihn ${o.voltar} zurück.`.replace('bringe ihn', o.id === 'capa' ? 'bringe sie' : 'bringe ihn'), 'Das gehört jetzt mir.', `Vielleicht bringe ich ${o.id === 'capa' ? 'sie' : 'ihn'} irgendwann zurück.`],
@@ -53,7 +53,7 @@ const familia: Familia = {
       variante('Ich kann noch eine Weile hier bleiben, solange meine Tasche trocken bleibt. Die andere Person muss aber bald los.', 'Posso ficar um tempo aqui, desde que minha bolsa continue seca. A outra pessoa, porém, tem de partir logo.', ['de.A2.planejar', 'de.A1.cuidados'], 'Que dois compromissos podem coexistir?', ['Proteger a bolsa no local e deixar a outra pessoa sair logo', 'Mandar as duas pessoas embora já', 'Deixar a bolsa do lado de fora e esperar'],
         ['Uma aceita esperar; a outra precisa sair.', 'Não é preciso expulsar ninguém.', 'A condição de manter a bolsa seca seria violada.']), p.id)
     const gancho = { familia: 'dir-oficina', incidente: 'ajuste', esperaDias: 2, texto: 'A fita improvisada para distinguir os empréstimos virou uma conversa sobre como cuidar das pequenas coisas quebradas.' }
-    return {
+    return { origem,
       titulo: troca ? 'Seu guarda-chuva, minha pressa' : 'Um abrigo para dois', resumo,
       objetivos: ['Negociar um empréstimo com hora de devolução, sem expor dados de ninguém.', 'Ou reorganizar o abrigo para que cada necessidade seja atendida.'],
       inicio: 'coberto', alternativas: ['emprestado', 'partilhado', ...(troca ? ['identificado'] : [])], falas: [emprestimo, escuta],

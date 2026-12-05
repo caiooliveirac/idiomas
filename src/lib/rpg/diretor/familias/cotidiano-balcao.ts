@@ -52,7 +52,7 @@ const familia: Familia = {
     const resumo = `${novidade}${retrato(p)} ${s.incidente.necessidade} Diante de você: ${o.nome} (${o.pista}). ${cliente.nome} está de passagem e tem uma encomenda. ${p.nome} fica por perto e responde pelo caixa: você só organiza os pedidos, sem cobrar. ${falaCena(c,
       ['Nur zehn Minuten! Bitte!', 'Só dez minutos! Por favor!'],
       ['Wenn jemand fragt, wann ich zurück bin, sagen Sie bitte nicht „gleich“.', 'Se alguém perguntar quando volto, por favor não diga “já”.'])}`
-    this.origem = origemDa(this, s, c, { modalidade: fila ? ['negociacao', 'conversa'] : ['audio', 'observacao', 'conversa'],
+    const origem = origemDa(this, s, c, { modalidade: fila ? ['negociacao', 'conversa'] : ['audio', 'observacao', 'conversa'],
       tags: fila ? ['consequencia', 'acessibilidade', 'multirrota'] : ['escuta', 'calendario', 'oficio'] })
     const ouvir = fala('ouvir-cliente', 'ouvir', 'com pressa, tenta não soar irritado',
       variante(`${horaDe[0].toUpperCase() + horaDe.slice(1)}, nicht jetzt. Bitte reservieren.`, `${horaPt}, não agora. Por favor, reserve.`, ['de.A1.favor', 'de.A1.quando'], 'O cliente quer retirar quando?',
@@ -69,7 +69,7 @@ const familia: Familia = {
     const gancho = { familia: 'dir-mural', incidente: 'retirada', objeto: 'retirada',
       // A nova placa atravessa um balcão: o convite não repete imediatamente o lugar ou o tom.
       lugar: s.lugar.id === 'cafe' ? 'weinstube' : 'cafe', esperaDias: 1, texto: 'O balcão quer divulgar o novo sistema de reservas num recado que qualquer pessoa consiga entender.' }
-    return {
+    return { origem,
       titulo: fila ? 'Quem tem pressa, quem tem tempo' : `Dez minutos com ${p.nome}`, resumo, objetivos: ['Ouvir a hora da retirada e separar o que já está reservado.', 'Ou combinar uma retirada posterior sem furar a fila.'],
       inicio: 'balcao', alternativas: ['horario', 'reserva', ...(fila ? ['senhas'] : [])], falas: [ouvir, combinar],
       nos: [

@@ -37,7 +37,7 @@ const familia: Familia = {
     if (g && g.prontoEm > c.dia) return null
     const key = 'dir-oficina:' + o.id, anterior = c.fatos[key]?.valor
     const resumo = `${retrato(p)} ${g ? g.texto + ' ' : ''}${anterior === 'modelo' ? 'O primeiro modelo de vocês já serviu de exemplo a outra pessoa. ' : ''}${s.incidente.necessidade} Tem diante de si ${o.nome}. ${falaCena(c, ['Das passt fast!', 'Quase encaixa!'], ['Wenn es nur fast passt, hilft es selten, noch fester zu drücken.', 'Quando só quase encaixa, raramente adianta apertar com mais força.'])} Trata-se de uma amostra solta, sem mecanismo elétrico nem responsabilidade pela segurança de ninguém.`
-    this.origem = origemDa(this, s, c, { modalidade: ['observacao', 'conversa', 'producao'], tags: s.incidente.id === 'ajuste' ? ['ambiente', 'pista', 'oficio'] : ['colaboracao', 'objeto', 'memoria'] })
+    const origem = origemDa(this, s, c, { modalidade: ['observacao', 'conversa', 'producao'], tags: s.incidente.id === 'ajuste' ? ['ambiente', 'pista', 'oficio'] : ['colaboracao', 'objeto', 'memoria'] })
     const instrucoes = fala('sequencia', 'ler', 'instrução escrita em um retalho de papel para a peça de demonstração',
       variante(o.curta, o.curtaPt, ['de.A1.instrucoes'], 'Qual ordem o recado pede?', [o.correta, o.invertida, o.outra], ['„erst“ indica o primeiro passo; „dann“, o seguinte.', 'A sequência escrita começa antes desse passo.', 'Não pede cortar a peça.']),
       variante(o.longa, o.longaPt, ['de.A1.instrucoes', 'de.A2.conselhos'], 'Que instrução preserva a peça?', [o.correta, o.invertida, o.outra], ['É a ordem indicada pelo texto.', 'Forçar a troca antes de observar contraria a orientação.', 'O texto pede comparação, não corte.']))
@@ -48,7 +48,7 @@ const familia: Familia = {
       variante('Ich kann das Stück nicht mehr so benutzen wie früher. Aber wegwerfen möchte ich es auch nicht.', 'Já não consigo usar a peça como antes. Mas também não queria jogá-la fora.', ['de.A2.propor', 'de.A1.antigamente'], 'Como propor outro uso respeitando o dono?',
         ['Würden Sie es lieber als Muster behalten, damit wir anderen zeigen können, was nicht passt?', 'Ich nehme es mit, ohne Sie weiter zu fragen.', 'Wir müssen es unbedingt wieder wie früher benutzen.'],
         ['Um modelo preserva a lição com a autorização da pessoa.', 'É preciso consentimento.', 'A função antiga não é a única possível.'], ['Preferiria guardar como modelo, para mostrar a outros o que não encaixa?', 'Vou levar sem fazer mais perguntas.', 'Temos que usar exatamente como antes.']), p.id)
-    return {
+    return { origem,
       titulo: s.incidente.id === 'memoria' ? 'Não apague esta marca' : 'Quase encaixa não encaixa', resumo,
       objetivos: ['Observar a orientação da peça e testar uma montagem reversível.', 'Ou propor outro uso que mantenha a marca.'],
       inicio: 'amostra', alternativas: ['ajustado', 'modelo'], falas: [instrucoes, propor],
