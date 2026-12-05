@@ -1,7 +1,7 @@
 // W21 (issue #156): sorteio dos figurantes (semente → base, cores por região, proporções) e percursos.
 import { describe, it, expect } from 'vitest'
 import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve } from './worlds'
-import { variantFor, extrasFor, tints, along, routeDist, routesDist, segSegDist, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
+import { variantFor, extrasFor, tints, along, routeDist, routesDist, reverseT, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
 
 const ids = Array.from({ length: 400 }, (_, i) => `figurante-${i + 1}`)
 const sat = ([r, g, b]: Rgb) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0 }
@@ -97,6 +97,32 @@ describe('tint por região', () => {
 })
 
 describe('figurantes da cidade', () => {
+  it('percursos não se cruzam nem passam a menos de 1,2 m um do outro (segmento inteiro)', () => {
+    for (const w of [DE_WORLD, ES_WORLD]) {
+      const ex = extrasFor(w)
+      expect(ex.length).toBeGreaterThanOrEqual(5)
+      for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) expect(routesDist(ex[i].route, ex[j].route)).toBeGreaterThan(1.2)
+      // e, andando de verdade, nunca ficam colados (revisão do Codex no #221: 0,013 m em t=124,95 s)
+      for (let t = 0; t < 600; t += 0.25) for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) {
+        const a = along(ex[i], t), b = along(ex[j], t)
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.2)
+      }
+    }
+  })
+  it('desvia dos moradores da Campanha e dá meia-volta no mesmo ponto', () => {
+    const avoid = [{ x: 18.6, z: -10.1 }, { x: 0, z: 6 }, { x: -8, z: -4 }]
+    for (const e of extrasFor(ES_WORLD, 7, BASES, avoid)) for (const p of avoid) expect(routeDist(e.route, p.x, p.z)).toBeGreaterThanOrEqual(1.5)
+    const e = extrasFor(DE_WORLD)[0]
+    for (const t of [0, 3.3, 17.9, 40.2]) {
+      const a = along(e, t), b = along(e, reverseT(e, t))
+      expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(1e-6)
+      expect(Math.abs(Math.cos(a.yaw - b.yaw) + 1)).toBeLessThan(1e-6)
+    }
+  })
+  it('routesDist acha o cruzamento', () => {
+    expect(routesDist([{ x: -1, z: 0 }, { x: 1, z: 0 }], [{ x: 0, z: -1 }, { x: 0, z: 1 }])).toBe(0)
+    expect(routesDist([{ x: 0, z: 0 }, { x: 2, z: 0 }], [{ x: 0, z: 2 }, { x: 2, z: 2 }])).toBeCloseTo(2)
+  })
   for (const w of [DE_WORLD, ES_WORLD, worldFor('ja', 'こんにちは', '#b91c1c')]) {
     it(`${w.code}: 6 a 8 figurantes estáveis, em chão livre`, () => {
       const a = extrasFor(w), col = colliders(w, w.decor)
@@ -137,25 +163,6 @@ describe('figurantes da cidade', () => {
     expect(d).toBeGreaterThan(0.05); expect(d).toBeLessThan(0.2)
     expect(Math.sin(p0.yaw)).toBeCloseTo((p1.x - p0.x) / d, 1)
     expect(Math.cos(p0.yaw)).toBeCloseTo((p1.z - p0.z) / d, 1)
-  })
-
-  it('percursos de figurantes não se cruzam nem chegam a 1,2 m (nem andando)', () => {
-    for (const w of [DE_WORLD, ES_WORLD]) {
-      const ex = extrasFor(w)
-      for (let i = 0; i < ex.length; i++) for (let j = 0; j < i; j++) {
-        expect(routesDist(ex[i].route, ex[j].route)).toBeGreaterThan(1.2)
-        for (let t = 0; t < 200; t += 0.5) {
-          const a = along(ex[i], t), b = along(ex[j], t)
-          expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.2)
-        }
-      }
-    }
-  })
-
-  it('distância entre segmentos: cruzamento é zero', () => {
-    expect(segSegDist(0, 0, 10, 0, 5, -5, 5, 5)).toBe(0)
-    expect(segSegDist(0, 0, 10, 0, 0, 2, 10, 2)).toBeCloseTo(2)
-    expect(segSegDist(0, 0, 1, 0, 3, 0, 4, 0)).toBeCloseTo(2)
   })
 
   it('sem base com máscara, sem figurante', () => { expect(extrasFor(DE_WORLD, 7, [])).toEqual([]) })
