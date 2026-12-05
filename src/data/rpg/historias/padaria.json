@@ -435,8 +435,7 @@
               "fala": "Brezelteig: 1 kg Mehl · 600 ml Wasser · 20 g Salz · ½ Würfel Hefe · 10 Min. kneten",
               "glosa": "Massa de Brezel: 1 kg de farinha · 600 ml de água · 20 g de sal · ½ tablete de fermento · sovar 10 min",
               "ensina": [
-                "de.A1.receita",
-                "de.A1.peso"
+                "de.A1.receita"
               ],
               "pergunta": "Quanta farinha e quanto sal?",
               "opcoes": [
@@ -455,8 +454,7 @@
               "fala": "Brezelteig (für ca. 20 Stück): 1 kg Weizenmehl Type 550, 600 ml kaltes Wasser, 20 g Salz, 21 g frische Hefe. Hefe im Wasser auflösen, nicht mit dem Salz in Berührung bringen. 10 Min. kneten, 30 Min. ruhen lassen.",
               "glosa": "Massa de Brezel (umas 20 unidades): 1 kg de farinha de trigo tipo 550, 600 ml de água fria, 20 g de sal, 21 g de fermento fresco. Dissolver o fermento na água, sem encostar no sal. Sovar 10 min, descansar 30 min.",
               "ensina": [
-                "de.A1.receita",
-                "de.A1.peso"
+                "de.A1.receita"
               ],
               "pergunta": "O que fazer com o fermento, e quanto tempo a massa descansa?",
               "opcoes": [
@@ -530,8 +528,7 @@
               "fala": "Herr Gruber: „Zwei Brezeln, bitte.“ Eine Brezel kostet ein Euro zwanzig.",
               "glosa": "Herr Gruber: \"Duas Brezeln, por favor.\" Uma Brezel custa um euro e vinte.",
               "ensina": [
-                "de.A0.preco",
-                "de.A1.lojas"
+                "de.A0.preco"
               ],
               "pergunta": "Repita o pedido e diga o preço.",
               "opcoes": [
@@ -555,8 +552,7 @@
               "fala": "Herr Gruber: „Morgen! Zwei Brezeln und ein Weckle, aber bitte eins von gestern, die sind billiger. Ich hab’s nicht eilig.“ Brezel 1,20 €, Weckle 0,60 €, vom Vortag halber Preis.",
               "glosa": "Herr Gruber: \"Bom dia! Duas Brezeln e um pãozinho, mas, por favor, um de ontem, que é mais barato. Não estou com pressa.\" Brezel 1,20 €, pãozinho 0,60 €, do dia anterior pela metade.",
               "ensina": [
-                "de.A0.preco",
-                "de.A1.lojas"
+                "de.A0.preco"
               ],
               "pergunta": "Confirme o pedido com o pãozinho de ontem e diga o total.",
               "opcoes": [

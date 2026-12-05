@@ -53,8 +53,13 @@ describe('pipeline de conteúdo (historia/1)', () => {
     const pack = pacoteJson('padaria')
     const s = pack.story('pad-madrugada', 'B1')!
     expect(s.def).toEqual(padariaTs.quest)
-    expect(padariaTs.falas.map(f => s.lineFor(f.id))).toEqual(padariaTs.falas)
-    expect(s.lineFor('hug-teig-ajuda')).toEqual(padariaTs.falas[0])
+    // "ensina" foi corrigido depois da migração (regra 2: a fala precisa conter um chunk da unidade;
+    // docs/conteudo/PASSAGEM.md, fatia 2). Textos, opções e porquês continuam idênticos (o áudio bate).
+    const semEnsina = (l: any) => l && { ...l, nivel: Object.fromEntries(Object.entries(l.nivel).map(([k, v]: any) => [k, { ...v, ensina: undefined }])) }
+    expect(padariaTs.falas.map(f => semEnsina(s.lineFor(f.id)))).toEqual(padariaTs.falas.map(semEnsina))
+    expect(s.lineFor('hug-teig-ajuda')).toEqual(s.lineFor('hug-teig'))
+    const tirados = padariaTs.falas.flatMap(f => (['A0', 'B1'] as const).flatMap(n => f.nivel[n].ensina.filter(u => !s.lineFor(f.id)!.nivel[n].ensina.includes(u)).map(u => `${f.id}/${n}:${u}`)))
+    expect(tirados).toEqual(['rezept-wand/A0:de.A1.peso', 'rezept-wand/B1:de.A1.peso', 'gruber-kauf/A0:de.A1.lojas', 'gruber-kauf/B1:de.A1.lojas'])
     expect(pack.items).toEqual(padariaTs.items)
     expect(pack.npcs).toEqual(padariaTs.npcs)
     expect(pack.fatos).toEqual(padariaTs.fatos)
