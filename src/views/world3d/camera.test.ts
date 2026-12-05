@@ -60,23 +60,23 @@ describe('câmera do mundo 3D', () => {
     expect(clampDist(99)).toBe(CAM.maxDist)
   })
 
-  it('abre no enquadramento do conceito A: 23° (28° em pé), lente 38–40°, jogador ~17% no terço de baixo (Art Bible §9)', () => {
+  it('abre no enquadramento do conceito A: 21° (26° em pé), lente 38–40°, jogador ~17% no terço de baixo (Art Bible §9)', () => {
     const wide = 1440 / 900
     const d = dioramaDist(wide)
     expect(d).toBeLessThan(CAM.maxDist)
     const L = lens(d, wide)
     expect(L.s).toBeCloseTo(1)
-    expect(L.pitch * 180 / Math.PI).toBeCloseTo(23)
+    expect(L.pitch * 180 / Math.PI).toBeCloseTo(21)
     expect(L.fov).toBeGreaterThanOrEqual(35)
     expect(L.fov).toBeLessThanOrEqual(40)
     const frac = DIORAMA.body / (2 * d * Math.tan(L.fov * Math.PI / 360))
     expect(frac).toBeGreaterThanOrEqual(0.16)
     expect(frac).toBeLessThanOrEqual(0.18)
-    expect(L.frame).toBeGreaterThan(0.4) // terço de baixo
-    // o dedo ajusta só ±2°, dentro dos 22–26°
+    expect(L.frame).toBeGreaterThan(0.6) // terço de baixo
+    // o dedo ajusta ±3°, dentro dos 20–26°
     for (const t of [-1, 1]) {
       const p = lens(d, wide, t).pitch * 180 / Math.PI
-      expect(p).toBeGreaterThanOrEqual(22 - 1e-9)
+      expect(p).toBeGreaterThanOrEqual(20 - 1e-9)
       expect(p).toBeLessThanOrEqual(26 + 1e-9)
     }
     const tall = 390 / 844
