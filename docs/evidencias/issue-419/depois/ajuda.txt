@@ -1,0 +1,1 @@
+EVIDÊNCIA ANÚNCIO {"evidence":{"edge":"re-anuncio-ajuda","lingua":"de","modalidade":"ouvir","alvo":"entender um anúncio de chegada","tipo":"assistida"},"ev":{"key":"id:local/l-de/events/2026-12~mh43ur~0","item":"relogio-esquecido/re-anuncio","lang":"de","hints":1,"meta":{"rpg":"relogio-esquecido","tipo":"assistida","tentativas":1,"unidades":"de.A1.trem"}}}

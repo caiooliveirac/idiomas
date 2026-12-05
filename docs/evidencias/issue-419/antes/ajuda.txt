@@ -1,0 +1,64 @@
+celular movimento-manual de-altstadt chegada
+celular ir ao alvo alto-falante-chegada
+celular controle Pistas e Bolsa
+celular controle Durchsage
+celular controle Escutar o anúncio de chegada
+celular controle Ver o texto
+SHOT celular-anuncio-transcricao.jpg
+celular controle Voltar
+celular controle Escutar o anúncio de chegada
+celular controle Descer e não esquecer a bagagem
+celular controle Continuar
+AssertionError [ERR_ASSERTION]: transcrição vista, mas Run registrou independente
++ actual - expected
+
++ 'independente'
+- 'assistida'
+
+    at assistRegression (file:///work/repo/scripts/world/revisao-419.mjs:269:10)
+    at async file:///work/repo/scripts/world/revisao-419.mjs:282:37 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'independente',
+  expected: 'assistida',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+UI Münsterplatz
+
+Praça da catedral · Deutschland › Freiburg › Münsterplatz
+
+Voltar à praça
+Mapa-múndi
+Atividades
+↺
+↻
+Leve
+Ir à estação
+Pistas e Bolsa
+Estrada para a França
+Ir à Apotheke
+Ir à Uhrenwerkstatt Sommer
+Ir à Antiquariat Brandt
+Ir à Leseraum
+Ir à Weinstube am Bächle
+Durchsage
+Examinar
+Desempenho baixo neste aparelho.
+Abrir Cidade 2.5D
+✕
+Toque para andar · arraste para girar · pinça para aproximar
+Créditos dos ativos
+Durchsage
+Freiburg · Münsterplatz
+
+Auf der Bank liegt noch ein gelber Zettel.
+
+No banco ainda há um papel amarelo.
+
+🔊 Ouvir
+Voltar ao mundo
+A voz do sistema falhou (synthesis-failed).
+A voz do sistema falhou (synthesis-failed).
+celular falha de-altstadt chegada
+SHOT celular-falha.jpg

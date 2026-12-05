@@ -1,0 +1,24 @@
+SHOT 00-depois-branch-praca-desktop
+SHOT 00-depois-branch-praca-celular
+SHOT 01-celular-rua-freiburg
+SHOT 02-celular-fachada-oficina
+SHOT 03-celular-interior-oficina
+SHOT 04-celular-caderno-hanna
+SHOT 05-celular-saida-calcada
+SHOT 06-celular-leseraum-feira
+SHOT 07-celular-painel-partidas-gancho
+SHOT 08-celular-trem-vagao
+SHOT 09-celular-chegada-saint-claire
+SHOT 10-celular-reencontro-climax
+SHOT 11-celular-cafe-segunda-cadeira
+SHOT 13-celular-vitrine-relogio
+SHOT 12-celular-vizinho-vitrine
+SHOT 14-celular-pistas-postal-e-ganchos
+SHOT 15-celular-postal-relido-bolsa
+DESKTOP 1: inicio
+DESKTOP 2: trem -> Saint-Claire
+DESKTOP 3: Saint-Claire -> padaria -> familia
+DESKTOP 4: volta -> Freiburg -> reencontro familia
+SHOT 16-desktop-familia-reencontro
+SHOT 17-desktop-vitrine-hanna-reload
+JORNADA-317 OK! {"celular":{"freiburg":{"regiao":"de-altstadt","qualidade":"leve","fpsMedio":6.8,"maxDraws":56,"maxTriangulos":48089,"jsHeapMB":62.4,"jsHeapTotalMB":77.6,"geometrias":75,"texturas":36},"saintClaire":{"regiao":"fr-saint-claire","qualidade":"leve","fpsMedio":13.83,"maxDraws":49,"maxTriangulos":38640,"jsHeapMB":84.6,"jsHeapTotalMB":128.4,"geometrias":57,"texturas":29}},"desktop":{"freiburg":{"regiao":"de-altstadt","qualidade":"leve","fpsMedio":4.53,"maxDraws":76,"maxTriangulos":54619,"jsHeapMB":61.4,"jsHeapTotalMB":78.3,"geometrias":105,"texturas":57},"saintClaire":{"regiao":"fr-saint-claire","qualidade":"leve","fpsMedio":4.89,"maxDraws":58,"maxTriangulos":42804,"jsHeapMB":76.9,"jsHeapTotalMB":96.6,"geometrias":60,"texturas":29}}}

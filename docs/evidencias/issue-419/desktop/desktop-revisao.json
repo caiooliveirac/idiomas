@@ -1,0 +1,839 @@
+{
+  "perfil": "desktop",
+  "chromium": "159.0.8154.6",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "gpu": "SwiftShader (software, sem GPU física)",
+  "dpr": 0.7,
+  "calendario": "05/12/2026 11h → 22h → 11h",
+  "passos": [
+    {
+      "step": "movimento-manual",
+      "region": "de-altstadt",
+      "point": {
+        "x": -11.546745597386657,
+        "y": 0,
+        "z": 1.093492692684381
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -11.546745597386657,
+          "z": 1.093492692684381
+        },
+        "yaw": 2.0854366823933157,
+        "returns": []
+      },
+      "run": "chegada (sem save)",
+      "flags": [],
+      "items": {},
+      "quality": "alta",
+      "calls": 93,
+      "tris": 68369,
+      "before": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "after": {
+        "x": -11.546745597386657,
+        "y": 0,
+        "z": 1.093492692684381
+      },
+      "input": "W"
+    },
+    {
+      "step": "movimento-manual",
+      "region": "de-altstadt/werkstatt",
+      "point": {
+        "x": -0.15887166310113612,
+        "y": 0,
+        "z": 0.886411103446074
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": -0.15887166310113612,
+          "z": 0.886411103446074
+        },
+        "yaw": -2.891580628497456,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": "oficina",
+      "flags": [
+        "re-anuncio-ouvido"
+      ],
+      "items": {
+        "re-canhoto-47": 1
+      },
+      "quality": "leve",
+      "calls": 43,
+      "tris": 23072,
+      "before": {
+        "x": 0,
+        "y": 0,
+        "z": 1.4
+      },
+      "after": {
+        "x": -0.15887166310113612,
+        "y": 0,
+        "z": 0.886411103446074
+      },
+      "input": "W"
+    },
+    {
+      "step": "reload-oficina",
+      "region": "de-altstadt/werkstatt",
+      "point": {
+        "x": -0.15887166310113612,
+        "y": 0,
+        "z": 0.886411103446074
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": -0.15887166310113612,
+          "z": 0.886411103446074
+        },
+        "yaw": -2.891580628497456,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": "oficina",
+      "flags": [
+        "re-anuncio-ouvido"
+      ],
+      "items": {
+        "re-canhoto-47": 1
+      },
+      "quality": "alta",
+      "calls": 43,
+      "tris": 23072,
+      "reload": true
+    },
+    {
+      "step": "repeticao-sem-recompensa",
+      "region": "de-altstadt/werkstatt",
+      "point": {
+        "x": 2.1337783711624603,
+        "y": 0,
+        "z": -0.40664474266517314
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.1337783711624603,
+          "z": -0.40664474266517314
+        },
+        "yaw": 2.0844774734819462,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": "porta",
+      "flags": [
+        "re-anuncio-ouvido"
+      ],
+      "items": {
+        "re-canhoto-47": 1,
+        "re-taschenuhr-47": 1
+      },
+      "quality": "alta",
+      "calls": 39,
+      "tris": 22734
+    },
+    {
+      "step": "feira-encerrou-dentro-saida-livre",
+      "region": "de-altstadt",
+      "point": {
+        "x": -35.05,
+        "y": 0.3443999999999996,
+        "z": 11.6
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -35.05,
+          "z": 11.6
+        },
+        "yaw": 3.141592653589793,
+        "returns": []
+      },
+      "run": "trem",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1
+      },
+      "quality": "leve",
+      "calls": 67,
+      "tris": 43115
+    },
+    {
+      "step": "reload-vagao",
+      "region": "de-altstadt",
+      "point": {
+        "x": -28.7,
+        "y": 0,
+        "z": 8.5
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.7,
+          "z": 8.5
+        },
+        "yaw": 2.0249505501661207,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": false,
+          "trip": {
+            "route": "freiburg-saint-claire",
+            "phase": "aboard",
+            "announced": true,
+            "detail": "passenger"
+          }
+        }
+      },
+      "run": "archives",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "quality": "alta",
+      "calls": 0,
+      "tris": 0
+    },
+    {
+      "step": "trem-narrativo",
+      "region": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "y": 0.001999999999999993,
+        "z": 18.4
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "z": 18.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "visit",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.0249505501661207
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "archives",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "quality": "alta",
+      "calls": 71,
+      "tris": 48314
+    },
+    {
+      "step": "reload-saint-claire",
+      "region": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "y": 0.001999999999999993,
+        "z": 18.4
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "z": 18.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.0249505501661207,
+            "kind": "visit"
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "archives",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "quality": "leve",
+      "calls": 54,
+      "tris": 39804,
+      "reload": true
+    },
+    {
+      "step": "album-opcional-saida",
+      "region": "fr-saint-claire",
+      "point": {
+        "x": -11.7,
+        "y": 0,
+        "z": 1.6500000000000001
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -11.7,
+          "z": 1.6500000000000001
+        },
+        "yaw": 1.5707963267948966,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.0249505501661207,
+            "kind": "visit"
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "archives",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "quality": "leve",
+      "calls": 46,
+      "tris": 34988
+    },
+    {
+      "step": "trem-narrativo",
+      "region": "de-altstadt",
+      "point": {
+        "x": -26,
+        "y": 0,
+        "z": 9.5
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -26,
+          "z": 9.5
+        },
+        "yaw": 3.141592653589793,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "reencontro",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire",
+        "re-minuto-nosso",
+        "re-carta-lida",
+        "re-devolucao-familia"
+      ],
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1,
+        "re-lettre-elise": 1
+      },
+      "quality": "leve",
+      "calls": 77,
+      "tris": 48655
+    },
+    {
+      "step": "conclusao-familia",
+      "region": "de-altstadt/werkstatt",
+      "point": {
+        "x": 2.2942103845958233,
+        "y": 0,
+        "z": -0.43244914724479133
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "z": -0.43244914724479133
+        },
+        "yaw": 1.9501007328778768,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "fim-familia",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire",
+        "re-minuto-nosso",
+        "re-carta-lida",
+        "re-devolucao-familia",
+        "re-reencontro"
+      ],
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1
+      },
+      "quality": "leve",
+      "calls": 40,
+      "tris": 22890
+    },
+    {
+      "step": "reload-vitrine",
+      "region": "de-altstadt",
+      "point": {
+        "x": -30.74,
+        "y": 0.018500000000000006,
+        "z": -10.85
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -30.74,
+          "z": -10.85
+        },
+        "yaw": -1.893289627796892,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "fim-familia",
+      "flags": [
+        "re-anuncio-ouvido",
+        "re-gravura-lida",
+        "re-sala-muenstermarkt",
+        "re-saint-claire",
+        "re-minuto-nosso",
+        "re-carta-lida",
+        "re-devolucao-familia",
+        "re-reencontro"
+      ],
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1
+      },
+      "quality": "alta",
+      "calls": 88,
+      "tris": 52449,
+      "reload": true
+    }
+  ],
+  "capturas": [
+    "desktop-rua-inicial.jpg",
+    "desktop-anuncio-transcricao.jpg",
+    "desktop-diario-mesmo-canhoto.jpg",
+    "desktop-oficina-entrada.jpg",
+    "desktop-reload-oficina.jpg",
+    "desktop-sommer-repetida.jpg",
+    "desktop-oficina-calcada.jpg",
+    "desktop-vitrine-antes.jpg",
+    "desktop-gravura-compartilhada.jpg",
+    "desktop-porta-feira.jpg",
+    "desktop-sala-feira-aberta.jpg",
+    "desktop-painel-ida-historia.jpg",
+    "desktop-vagao-ida-historia.jpg",
+    "desktop-reload-vagao.jpg",
+    "desktop-gare-historia.jpg",
+    "desktop-reload-saint-claire.jpg",
+    "desktop-arquivo.jpg",
+    "desktop-padaria.jpg",
+    "desktop-escolha.jpg",
+    "desktop-painel-volta-historia.jpg",
+    "desktop-vagao-volta-historia.jpg",
+    "desktop-haltestelle-retorno-historia.jpg",
+    "desktop-reencontro-familia.jpg",
+    "desktop-vitrine-depois.jpg",
+    "desktop-vitrine-familia.jpg",
+    "desktop-reload-vitrine.jpg"
+  ],
+  "erros": [],
+  "framesCanvas": [
+    "desktop-rua-inicial.jpg",
+    "desktop-oficina-entrada.jpg",
+    "desktop-reload-oficina.jpg",
+    "desktop-oficina-calcada.jpg",
+    "desktop-porta-feira.jpg",
+    "desktop-sala-feira-aberta.jpg",
+    "desktop-gare-historia.jpg",
+    "desktop-reload-saint-claire.jpg",
+    "desktop-arquivo.jpg",
+    "desktop-padaria.jpg",
+    "desktop-haltestelle-retorno-historia.jpg",
+    "desktop-reload-vitrine.jpg"
+  ],
+  "ajuda": {
+    "evidence": {
+      "edge": "re-anuncio-ajuda",
+      "lingua": "de",
+      "modalidade": "ouvir",
+      "alvo": "entender um anúncio de chegada",
+      "tipo": "assistida"
+    },
+    "ev": {
+      "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-anuncio",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    }
+  },
+  "detalhesDiagnosticos": [
+    "desktop-vitrine-antes.jpg",
+    "desktop-vitrine-depois.jpg"
+  ],
+  "isolamento": {
+    "documentosDe": [
+      "id:local/l-de/days/2026-12-05",
+      "id:local/l-de/game/quests-2026-12-05"
+    ],
+    "eventosDeIguais": [
+      {
+        "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+        "item": "relogio-esquecido/re-trem",
+        "lang": "de",
+        "hints": 1,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "assistida",
+          "tentativas": 1,
+          "unidades": "de.A1.trem"
+        }
+      },
+      {
+        "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+        "item": "relogio-esquecido/re-sommer",
+        "lang": "de",
+        "hints": 1,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "assistida",
+          "tentativas": 1,
+          "unidades": "de.A1.relogio"
+        }
+      },
+      {
+        "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+        "item": "relogio-esquecido/re-anuncio",
+        "lang": "de",
+        "hints": 1,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "assistida",
+          "tentativas": 1,
+          "unidades": "de.A1.trem"
+        }
+      },
+      {
+        "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+        "item": "relogio-esquecido/re-canhoto",
+        "lang": "de",
+        "hints": 0,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "independente",
+          "tentativas": 1,
+          "unidades": "de.A1.relogio"
+        }
+      },
+      {
+        "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+        "item": "relogio-esquecido/re-livro",
+        "lang": "de",
+        "hints": 1,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "assistida",
+          "tentativas": 1,
+          "unidades": "de.A1.relogio"
+        }
+      }
+    ],
+    "perfilIgual": true,
+    "locFrIgual": true
+  },
+  "eventos": [
+    {
+      "key": "id:local/l-fr/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-album",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-nadia",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.familia,fr.B1.tempo"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-gravura",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-carta",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-retour",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A2.train"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-lucie",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-trem",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-sommer",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-anuncio",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-sommer-familia",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-canhoto",
+      "lang": "de",
+      "hints": 0,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "independente",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~7i3ipi~0",
+      "item": "relogio-esquecido/re-livro",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    }
+  ],
+  "resultado": "ok"
+}

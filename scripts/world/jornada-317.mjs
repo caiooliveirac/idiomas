@@ -31,7 +31,8 @@ const ARCHIVES = `${FR}/fr-archives`
 const LIBRARY = `${FR}/fr-bibliotheque`
 const BAKERY = `${FR}/fr-boulangerie`
 const PLAZA_VIEW = { camera: [-10, 22, 28], target: [0, 4.5, -5] }
-const TIMEOUT = 150_000
+const TIMEOUT = Number(process.env.JOURNEY_TIMEOUT_MS || 150_000)
+const DESKTOP_DPR = Number(process.env.JOURNEY_DESKTOP_DPR || 1)
 const equalPoint = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.02
 
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY ||= '1'
@@ -48,7 +49,7 @@ const summary = {
     chromium: browser.version(),
     renderer: 'Chromium WebGL/SwiftShader por software (sem GPU física)',
     viewportCelular: '390x844 (toque, DPR 1)',
-    viewportDesktop: '1280x800 (mouse/teclado, DPR 1)',
+    viewportDesktop: `1280x800 (mouse/teclado, DPR ${DESKTOP_DPR})`,
   },
   antesDepois: {},
   metricas: { celular: {}, desktop: {} },
@@ -60,7 +61,7 @@ const summary = {
 async function openContext({ mobile, dateMs, levels, allowedOrigin, storageState }) {
   const context = await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: mobile ? 1 : DESKTOP_DPR,
     hasTouch: mobile,
     isMobile: mobile,
     reducedMotion: 'reduce',
@@ -456,7 +457,7 @@ async function solveWithHelp(page, actionName, mobile) {
 
   await guideWalk(page, 'advent-zettel', mobile)
   await dlg(page).waitFor({ state: 'visible' })
-  await hit(page, btn(page, 'Guardar este segredo de dezembro'), mobile)
+  await hit(page, btn(page, 'Guardar este segredo da feira de Natal'), mobile)
   await hit(page, btn(page, 'Voltar ao mundo'), mobile)
 
   await guideWalk(page, 'baeckerei-verkauf', mobile)

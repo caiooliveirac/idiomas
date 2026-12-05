@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { actOnStage, christmasSecretOpen, conditionMatches, fairDoorOpen, fairDoorText, loadStage, recordStageMoment, stageActions, stageEpilogue, stageMemories, stageMoments, stageTexts, stageView } from './bridge'
+import { actOnStage, christmasSecretOpen, conditionMatches, fairDoorOpen, fairDoorText, loadStage, recordStageMoment, stageActions, stageEpilogue, stageMemories, stageMoments, stageTexts, stageView, storyDoorAction } from './bridge'
 import { ARCHIVES, BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, ANTIQUE, FAIR_DOOR, FAIR_EXIT, FREIBURG, INN, READING_ROOM, WORKSHOP, physicalRegion, physicalTarget, residentAt } from './sites'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, RE_FATO as F, RE_ITEM as I } from '../../rpg/packs/relogio-esquecido'
 import { loadAdventure, saveAdventure, loadProvenance, loadBonds, questPath } from '../../rpg/save'
-import { abandonar, step } from '../../rpg/quest'
+import { abandonar, options, step } from '../../rpg/quest'
 import { WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../rpg/stories'
 import { createNavigation } from '../navigation'
 import { connectedCatalog, regionPlants } from '../regionCatalog'
@@ -62,6 +62,38 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect((await action(WORKSHOP, 'frau-sommer', 're-sommer-ajuda')).ok).toBe(false)
     expect(stageView(await loadStage(open), open).visible(WORKSHOP, 'relogio-gaveta', 'prop')).toBe(false)
     expect((await loadAdventure(main)).inv.items[I.relogio]).toBe(1)
+  })
+
+  it('mantém a mesma classificação no Run e no log se houve mais de uma tentativa', async () => {
+    const result = await actOnStage({ region: FREIBURG, target: 'alto-falante-chegada', quest: ESQUECIDO_ID,
+      edge: 're-anuncio', tentativas: 2, unidades: ['de.A1.trem'] }, () => open)
+    expect(result.ok).toBe(true)
+    expect((await loadAdventure(main)).run.evidencias).toEqual([
+      expect.objectContaining({ edge: 're-anuncio-ajuda', tipo: 'assistida' }),
+    ])
+    expect(events.mock.calls[0][0]).toMatchObject({ hints: 1, meta: { tipo: 'assistida', tentativas: 2 } })
+    // Outra aresta do mesmo nó continua independente.
+    expect((await action(FREIBURG, I.canhoto, 're-canhoto')).ok).toBe(true)
+    expect((await loadAdventure(main)).run.evidencias.at(-1)?.tipo).toBe('independente')
+  })
+
+  it('sair fisicamente da Biblioteca fecha o álbum opcional sem ganhar a foto', async () => {
+    await workshop()
+    await action(FREIBURG, 'consulta-47', 're-copia-ajuda')
+    await action(FREIBURG, 'painel-partidas', 're-trem-ajuda')
+    await action(BIBLIOTHEQUE, 'album-fotos', 're-bibliotheque')
+    const before = await loadStage(open)
+    expect(before.runs[main.id].no).toBe('album')
+    expect(storyDoorAction(before, BIBLIOTHEQUE, 'street', open)?.edge.id).toBe('re-album-voltar')
+    expect(storyDoorAction(before, ARCHIVES, 'street', open)).toBeUndefined()
+    expect((await action(BIBLIOTHEQUE, 'street', 're-album-voltar')).ok).toBe(true)
+    const after = await loadStage(open)
+    expect(after.runs[main.id].no).toBe('archives')
+    expect(after.inv).toEqual(before.inv)
+    expect(after.runs[main.id].flags).not.toContain(F.segredo)
+    expect(stageView(after, open).visible(BIBLIOTHEQUE, 'photo-quai-verso', 'prop')).toBe(false)
+    expect(storyDoorAction(after, BIBLIOTHEQUE, 'street', open)).toBeUndefined()
+    expect((await action(ARCHIVES, 'nadia', 're-nadia-ajuda')).ok).toBe(true)
   })
 
   it('Diário → 3D no mesmo save, com retomada sem ressurgir o canhoto nem a peça', async () => {
@@ -134,6 +166,37 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect((await action(FREIBURG, FAIR_DOOR, 're-entrar-muenster', open)).ok).toBe(true)
     expect((await action(FREIBURG, FAIR_DOOR, 're-sair-sala', closed)).ok).toBe(true)
     expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda', closed)).ok).toBe(true)
+  })
+
+  it('retoma a escolha de família se só o inventário gravou a entrega antes de recarregar', async () => {
+    await workshop()
+    await action(FREIBURG, 'consulta-47', 're-copia-ajuda')
+    await action(FREIBURG, 'painel-partidas', 're-trem-ajuda')
+    await action(ARCHIVES, 'nadia', 're-nadia-ajuda')
+    await action(BOULANGERIE, 'lucie', 're-lucie-ajuda')
+    await action(BOULANGERIE, I.carta, 're-carta-ajuda')
+    const prior = await loadAdventure(main)
+    const r = step(main, WORLD_CATALOG, prior.run, prior.inv, 're-escolha-familia')
+    if (!r.ok) throw Error('operação inválida')
+    // D-91 grava inv e Run em documentos separados. Se a primeira escrita
+    // chegou mas a segunda não, a opção de emprestar uma peça já entregue
+    // não pode deixar o reencontro sem relógio.
+    await saveAdventure(main, r.inv, prior.run)
+    const partial = await loadStage(open)
+    expect(partial.inv.items[I.relogio]).toBeUndefined()
+    expect(partial.runs[main.id].no).toBe('carta')
+    expect(stageActions(partial, BOULANGERIE, 'mesa-choix', open).map(a => a.edge.id)).toEqual(['re-escolha-familia'])
+    // O Diário consulta o mesmo grafo, não um reparo só na UI 3D.
+    expect(options(main, partial.runs[main.id], partial.inv).find(o => o.edge.id === 're-escolha-vitrine')?.bloqueio).not.toBeNull()
+    expect((await action(BOULANGERIE, 'mesa-choix', 're-escolha-vitrine')).ok).toBe(false)
+    expect((await action(BOULANGERIE, 'mesa-choix', 're-escolha-familia')).ok).toBe(true)
+    expect((await action(SAINT_CLAIRE, 'alto-falante-volta', 're-retour-ajuda')).ok).toBe(true)
+    expect((await action(WORKSHOP, 'frau-sommer', 're-sommer-familia-ajuda')).ok).toBe(true)
+    const settled = await loadAdventure(main)
+    expect(settled.run.no).toBe('fim-familia')
+    expect(settled.run.flags).not.toContain(F.vitrine)
+    expect(settled.inv.items[I.relogio]).toBeUndefined()
+    expect(settled.inv.ops.filter(op => op.endsWith(':re-entrega-lucie'))).toHaveLength(1)
   })
 
   it.each(['familia','vitrine'])('projeta a memória depois do reencontro %s e o postal de dias jogados', async ending => {
@@ -292,11 +355,13 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect(stageView(s, june).visible(FREIBURG, 'advent-zettel', 'prop')).toBe(false)
     expect(stageMoments(s, FREIBURG, 'advent-zettel', open)).toHaveLength(1)
     expect(stageMoments(s, FREIBURG, 'advent-zettel', june)).toEqual([])
-    expect((await recordStageMoment('herr-brandt', 're-segredo-natal', () => open)).saved).toBe(true)
+    expect((await recordStageMoment(FREIBURG, 'advent-zettel', 'advent-zettel', () => closed)).ok).toBe(false)
+    expect((await loadBonds()).bonds['herr-brandt']?.memoria.some(m => m.fato === 're-segredo-natal')).toBeFalsy()
+    expect(await recordStageMoment(FREIBURG, 'advent-zettel', 'advent-zettel', () => open)).toMatchObject({ ok: true, saved: true })
 
     // 2. Objeto com história num interior: caderneta de bancada de Hanna na oficina.
     expect(stageTexts(s, WORKSHOP, 'hannas-lupe', open)[0].texto).toContain('14. Mai 1987')
-    expect((await recordStageMoment('frau-sommer', 're-caderno-hanna', () => open)).saved).toBe(true)
+    expect(await recordStageMoment(WORKSHOP, 'hannas-lupe', 'hannas-lupe', () => open)).toMatchObject({ ok: true, saved: true })
     s = await loadStage(open)
     expect(stageView(s, open).prop(WORKSHOP, 'hannas-lupe')).toBe('lido')
     expect(stageView(s, open).prop(FREIBURG, 'advent-zettel')).toBe('descoberto')
@@ -319,9 +384,12 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect(stageTexts(s, FREIBURG, 'baeckerei-verkauf', open)[0].texto).toContain('Une minute encore')
     expect(stageTexts(s, FREIBURG, 'kaufhaus-empfang', open)[0].texto).toContain('Tür bleibt noch zu')
     expect(stageMoments(s, FREIBURG, 'baeckerei-verkauf', open)[0].fato).toBe('re-vitrine-comentada-vitrine')
-    await recordStageMoment('baeckerei-verkauf', 're-vitrine-comentada-vitrine', () => open)
+    await recordStageMoment(FREIBURG, 'baeckerei-verkauf', 'vitrine-baeckerei-verkauf', () => open)
     expect(stageMoments(s, WORKSHOP, 'zweiter-stuhl', open)[0].fato).toBe('re-cafe-tomado')
-    await recordStageMoment('frau-sommer', 're-cafe-tomado', () => open)
+    expect(stageMoments(s, WORKSHOP, 'zweiter-stuhl', closed)).toEqual([])
+    expect((await recordStageMoment(WORKSHOP, 'zweiter-stuhl', 'cafe-segunda-cadeira', () => closed)).ok).toBe(false)
+    expect((await loadBonds()).bonds['frau-sommer'].memoria.some(m => m.fato === 're-cafe-tomado')).toBe(false)
+    expect(await recordStageMoment(WORKSHOP, 'zweiter-stuhl', 'cafe-segunda-cadeira', () => open)).toMatchObject({ ok: true, saved: true })
 
     // 4. Postal de Saint-Claire depois de dois dias jogados fica relível na Bolsa após guardado.
     await loadStage(new Date(2026, 11, 8, 10))
