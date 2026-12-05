@@ -28,6 +28,7 @@ import { BeastWin, GameWindow } from '../world3d/hud/Hud'
 import { RoomBody, ROOMS, TRACK_ROOM, type Room } from '../world3d/hud/Interior'
 import { createConnectedEngine, type ConnectedEngine, type EngineState, type Interaction } from './engine'
 import { worldVisualFactory } from './visual'
+import { TownsfolkCard, WorldClockHud, useTownsfolkWorld } from './TownsfolkHud'
 import WorldAtlas from './WorldAtlas'
 import './connectedGame.css'
 
@@ -102,6 +103,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     return () => { live = false; clearInterval(timer); document.removeEventListener('visibilitychange', update) }
   }, [p.code, storyEnabled])
   const [activity, setActivity] = useState<'list' | 'beast' | Room | null>(null)
+  const onTownsfolkTalk = useCallback(() => {
+    setTalk(null)
+    // Cancela qualquer rota pendente no engine sem editar engine.ts.
+    engine.current?.stick(0.1, 0)
+    engine.current?.stick(0, 0)
+  }, [])
+  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity)
   const activitiesButton = useRef<HTMLButtonElement>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
   const regionalMissions = home?.residents.flatMap(resident => resident.missionId
@@ -236,7 +244,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       setBoardError('')
       railRef.current = initialLocation.rail || initialRail
       setRail(railRef.current)
-      setShownRegion(regions.get(initialLocation.regionId))
+      setShownRegion(regions.get(initialLocation.regionId) || start)
       engine.current = createConnectedEngine({
         canvas: canvas.current, regions, locationContext, initialLocation,
         onLocation(location) {
@@ -249,7 +257,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         },
         antialias: false,
         variant: q => q === 'alta' ? 'high' : 'light',
-        createFactory: renderer => worldVisualFactory(regions, renderer, () => projectionRef.current),
+        createFactory: renderer => worldVisualFactory(regions, renderer, () => projectionRef.current, townsfolk.visualContext),
         targetAvailable: (region, target) => {
           if (!projectionRef.current.visible(region.id, target.id, target.kind)) return false
           if (target.kind !== 'prop' || activityFor(region.id, target.id) || routeAt(region.id, target.id)) return true
@@ -317,6 +325,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           setNear(interaction)
           setTalk(old => !interaction || interaction.target.kind === 'door' ? null : old)
         }, onInteract: interaction => {
+          townsfolk.closeTalk()
           const { region, target } = interaction
           const now = new Date()
           const prop = region.props.find(p => p.id === target.id)
@@ -521,8 +530,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         <canvas ref={canvas} className="block w-full touch-none cursor-grab active:cursor-grabbing" tabIndex={0}
           style={p.gameHome ? undefined : { height: 'clamp(360px, 62vw, 560px)' }}
           aria-label="Mundo conectado. Clique ou toque no chão para andar. Use WASD, setas ou o joystick. F ou Enter para interagir. Arraste ou use Q e E para girar." />
+        {ready && townsfolk.temElenco && !townsfolk.talk && <WorldClockHud now={townsfolk.now} disabled={covered || !townsfolk.ready || townsfolk.busy} error={townsfolk.error} onRetry={townsfolk.retry} onWait={townsfolk.waitTo} />}
         {coarse && ready && <Joystick key={ready.visit} move={(x, y) => engine.current?.stick(x, y)} />}
-        {card && (
+        {card && !townsfolk.talk && (
           <div className="connected-world-prompt absolute right-2 top-2 max-w-[min(24rem,calc(100%-1rem))] rounded-lg p-3 text-sm bg-panel border border-line shadow-sm" aria-live="polite" data-target={focus.target.id}>
             <div className="flex items-center justify-between gap-2">
               <strong lang={focus.target.label ? ready.region.lang : 'pt-BR'}>{card.title}</strong>
@@ -547,6 +557,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             {talk && card.task && <p className="text-muted mt-1">{card.task}</p>}
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
           </div>
+        )}
+        {townsfolk.talk && ready && (
+          <TownsfolkCard talk={townsfolk.talk} regionLang={ready.region.lang} studyCode={p.code} onClose={townsfolk.closeTalk} />
         )}
         {showStory && objective && !storyTalk && !guide && arrival === null && <div className="connected-story-goal" role="status">
           <span>{objective.title}</span><b lang={objective.node.regiao.startsWith('fr-') ? 'fr' : 'de'}>{objective.node.lugar}</b>

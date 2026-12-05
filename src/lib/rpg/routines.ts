@@ -172,13 +172,18 @@ export const rotinaDe = (npc: string) => ROTINAS.find(r => r.npc === npc)
 
 const min = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m }
 const vale = (b: Bloco, d: Date) => {
-  if (!b.dias.includes(d.getDay())) return false
-  const t = d.getHours() * 60 + d.getMinutes()
-  if (t < min(b.de) || t >= min(b.ate)) return false
+  const t = d.getHours() * 60 + d.getMinutes(), de = min(b.de), ate = min(b.ate)
+  // Bloco noturno pertence ao dia em que começou, inclusive depois de 00:00.
+  // O evento também é verificado naquele dia (ex.: feira de sábado não vira domingo).
+  let dia = d
+  if (de > ate && t < ate) {
+    dia = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)
+  } else if (t < de || (de <= ate && t >= ate)) return false
+  if (!b.dias.includes(dia.getDay())) return false
   if (!b.evento) return true
   // o evento conta pelo dia: a feirante monta a banca às 6h, antes da feira abrir às 7h30
   const ev = eventById(b.evento)
-  return !!ev && inWindow(ev, d)
+  return !!ev && inWindow(ev, dia)
 }
 
 export interface Paradeiro { npc: string; lugar: Lugar; faz: string; ate?: string; trabalhando: boolean }
