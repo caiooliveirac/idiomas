@@ -1,0 +1,63 @@
+{
+  "saves": [
+    {
+      "seed": "costura-5",
+      "rota": "etiqueta",
+      "nivel": "B1",
+      "id": "dir-bdjue8-2026-12-07-1",
+      "final": "legenda",
+      "origem": {
+        "padroes": [
+          "bib-micro-historia-do-objeto",
+          "bib-traducao-revisavel"
+        ],
+        "fatos": [
+          "fato-fr-universidade-aulas"
+        ]
+      },
+      "bolsa": {
+        "items": {
+          "euro": 3
+        },
+        "ops": [
+          "dir:dir-bdjue8-2026-12-07-1:recompensa"
+        ]
+      },
+      "evidencias": 3
+    },
+    {
+      "seed": "costura-5",
+      "rota": "mesa",
+      "nivel": "A0",
+      "id": "dir-bdjue8-2026-12-07-1",
+      "final": "consulta",
+      "origem": {
+        "padroes": [
+          "bib-micro-historia-do-objeto",
+          "bib-traducao-revisavel"
+        ],
+        "fatos": [
+          "fato-fr-universidade-aulas"
+        ]
+      },
+      "bolsa": {
+        "items": {
+          "dir-historia-mostruario": 1
+        },
+        "ops": [
+          "dir:dir-bdjue8-2026-12-07-1:recompensa"
+        ]
+      },
+      "evidencias": 2
+    },
+    {
+      "seed": "ponte",
+      "ausencia_dias": 30,
+      "reprise": "dir-k9qhfx-2026-12-23-0",
+      "estado": "concluida",
+      "bolsa_antes": null,
+      "bolsa_depois": null
+    }
+  ],
+  "erros_js": []
+}
