@@ -1,4 +1,5 @@
-// Fatos reais (reaproveitados de packs/padaria.ts e packs/festival-nikolaus.ts):
+// Fatos reais (reaproveitados de packs/padaria.ts, packs/festival-nikolaus.ts e a ficha de padeiro
+// em docs/specs/W24/pesquisa-calendario-profissoes.md, #168):
 // Dambedei: boneco de massa doce do Nikolaustag (6/12) no sul de Baden.
 // Weckle: nome regional para pãozinho em Baden. Lauge: solução alcalina que dá a casca típica da Brezel.
 // O banho de Lauge fica só com a profissional; esta atividade NÃO ensina a manipular soda.
@@ -52,8 +53,8 @@ export const ENCOMENDAS: readonly Encomenda[] = [
     id: 'forno-brezeln', cliente: 'herr-gruber', titulo: fala('Brezeln für Herrn Gruber', 'Brezeln para o Herr Gruber'),
     pedido: texto('Zehn Brezeln, bitte. Nicht zu salzig.', 'Dez Brezeln, por favor. Não muito salgadas.',
       'Für meinen Besuch hätte ich gern zehn Brezeln. Letztes Mal waren sie mir etwas zu salzig; nehmen Sie bitte das normale Hausrezept.', 'Para minha visita eu gostaria de dez Brezeln. Da última vez estavam um pouco salgadas para mim; por favor use a receita normal da casa.'),
-    instrucao: texto('Teig: 1 kg Mehl, 20 Gramm Salz. Erst Hefe ins Wasser geben, nicht aufs Salz. Frau Hug übernimmt die Lauge.', 'Massa: 1 kg de farinha, 20 gramas de sal. Primeiro colocar o fermento na água, não sobre o sal. Frau Hug cuida da soda.',
-      'Auf ein Kilo Mehl kommen zwanzig Gramm Salz. Erst die Hefe im Wasser auflösen, dann die restlichen Zutaten dazugeben. Nicht direkt aufs Salz geben. Die Lauge übernimmt Frau Hug.',
+    instrucao: texto('Teig: 1 kg Mehl, 20 Gramm Salz. Erst Hefe ins Wasser geben, nicht aufs Salz. Frau Hug macht das Laugenbad.', 'Massa: 1 kg de farinha, 20 gramas de sal. Primeiro colocar o fermento na água, não sobre o sal. Frau Hug cuida da soda.',
+      'Auf ein Kilo Mehl kommen zwanzig Gramm Salz. Erst die Hefe im Wasser auflösen, dann die restlichen Zutaten dazugeben. Nicht direkt aufs Salz geben. Die Arbeit mit der Lauge übernimmt Frau Hug.',
       'Para um quilo de farinha, entram vinte gramas de sal. Primeiro dissolver o fermento na água, depois acrescentar os ingredientes restantes. Não colocar diretamente sobre o sal. Frau Hug cuida da soda.'),
     decisoes: [
       {

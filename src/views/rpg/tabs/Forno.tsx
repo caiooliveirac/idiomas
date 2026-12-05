@@ -25,7 +25,7 @@ const nomesEtapa: Record<AndamentoForno['etapa'], string> = {
   pedido: 'Ler pedido', escolher: 'Preparar', assar: 'Assar', assada: 'Fornada pronta',
   conferir: 'Conferir', conferida: 'Fornada conferida', entregue: 'Entrega',
 }
-const nomesAjuda = ['','dica em português', 'glosa', 'Frau Hug aponta a resposta'] as const
+const nomesAjuda = ['', 'dica em português', 'glosa', 'Frau Hug aponta a resposta'] as const
 const nomeAlvo = (alvo: AlvoAjuda) => alvo === 'conferencia' ? 'Conferência' : alvo === 'recuperacao' ? 'Recuperação' : `Decisão ${alvo + 1}`
 
 function Texto({ fala, glosa }: { fala: Fala; glosa: boolean }) {
@@ -53,8 +53,10 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
   }, [dia])
   const c = ENCOMENDAS.find(x => x.id === f?.ativa)
   const a = c && f?.andamento[c.id]
-  // Ao trocar de etapa (ou decisão), leva o teclado ao novo conteúdo, inclusive após reload.
-  useEffect(() => { if (f?.ativa) foco.current?.focus() }, [f?.ativa, a?.etapa, a?.escolhas.length])
+  // Ao trocar etapa/decisão, concluir a gravação ou revelar nova ajuda, restaura o foco no conteúdo.
+  // Também ao voltar à lista, para não deixar o teclado no mundo 3D atrás do diálogo.
+  const pronto = f !== null
+  useEffect(() => { if (pronto) foco.current?.focus() }, [pronto, f?.ativa, a?.etapa, a?.escolhas.length, a?.ajudas, a?.resultado?.confirmada])
   if (!f) return <p className="text-muted" role="status">Abrindo o forno…</p>
   const avental = count(inv, 'pad-schuerze') > 0
   const pendente = ENCOMENDAS.find(x => {
@@ -115,7 +117,7 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
 
   if (!c || !a) return <section className="grid gap-3">
     <div>
-      <h3 className="display text-[19px]">Encomenda no forno</h3>
+      <h3 className="display text-[19px]" tabIndex={-1} ref={foco}>Encomenda no forno</h3>
       <p className="text-[13.5px]">Leia os pedidos em alemão, prepare a fornada pela receita da Frau Hug e confira antes de entregar. Se algo sair errado, a padaria tem massa de reserva: você pode assar de novo sem gastar nada.</p>
     </div>
     <p className="text-[12.5px] text-muted">
@@ -128,7 +130,7 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
       <h4 className="text-[14px] font-semibold">Encomendas do dia</h4>
       {encomendasDoDia(ENCOMENDAS, dia, f).map(x => {
         const st = f.andamento[x.id]
-        return <button key={x.id} className="btn text-left justify-start min-w-0" onClick={() => gravar(abrirEncomenda(f, x, nivel))}>
+        return <button key={x.id} className="btn ghost text-left justify-start min-w-0 !whitespace-normal py-2" onClick={() => gravar(abrirEncomenda(f, x, nivel))}>
           <span className="min-w-0">
             <b>{WORLD_NPCS[x.cliente].nome}</b> · <span lang="de">{x.titulo.de}</span>
             <span className="block text-[12.5px] text-muted">{x.titulo.pt} · {st?.resultado ? `${desfechoNome[st.resultado.desfecho]} · ${st.resultado.paga} €` : st ? nomesEtapa[st.etapa] : `${pagamento(x, 'certa', avental)} € se aceita`}</span>
@@ -150,7 +152,7 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
   const ajudaProva = nivelAjuda(a, 'conferencia')
   const proximaAjuda = (alvo: AlvoAjuda, n: number) => gravar(pedirAjuda(f, c, alvo, Math.min(3, n + 1) as NivelAjuda))
   const mostrarGlosa = a.etapa === 'pedido' || a.etapa === 'escolher'
-  const ajudaBtn = (alvo: AlvoAjuda, n: number) => n < 3 && <button className="btn sm ghost justify-self-start" onClick={() => proximaAjuda(alvo, n)}>
+  const ajudaBtn = (alvo: AlvoAjuda, n: number) => n < (a.etapa === 'pedido' ? 2 : 3) && <button className="btn sm ghost justify-self-start" onClick={() => proximaAjuda(alvo, n)}>
     {n === 0 ? 'Ajuda 1 · Dica em português' : n === 1 ? 'Ajuda 2 · Mostrar glosa' : 'Ajuda 3 · Perguntar à Frau Hug'}
   </button>
 
@@ -181,7 +183,7 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
       {a.etapa === 'escolher' && d && <div className="card p-3 grid gap-2">
         <h4 className="text-[15px] font-semibold">{d.pergunta}</h4>
         <div className="grid grid-cols-2 gap-2">
-          {d.opcoes.map((o, i) => <button key={i} className="btn min-w-0 !whitespace-normal !px-2 min-h-[48px]" onClick={() => gravar(escolher(f, c, idx, i === 0 ? 0 : 1))}>
+          {d.opcoes.map((o, i) => <button key={i} className="btn ghost min-w-0 !whitespace-normal !px-2 min-h-[48px]" onClick={() => gravar(escolher(f, c, idx, i === 0 ? 0 : 1))}>
             <span className="min-w-0"><span lang="de">{o.de}</span>{glosaReceita && <span className="block text-[12.5px] text-muted">{o.pt}</span>}</span>
           </button>)}
         </div>
@@ -222,13 +224,13 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
       </div>}
     </>}
     {r && <div className="card p-3 grid gap-2">
-      <h4 className="display text-[18px]" role="status">{desfechoNome[r.desfecho]} · {r.paga} €</h4>
+      <h4 className="display text-[18px]" aria-live="polite">{desfechoNome[r.desfecho]} · {r.paga} €</h4>
       <Texto fala={c.respostas[r.desfecho][a.nivel]} glosa />
       <p className="text-[13px]">{r.desfecho === 'ruim-entregue'
         ? 'O cliente recusou e a Frau Hug assumiu o pedido. Você pode seguir para a próxima encomenda.'
         : `Entrega aceita. ${r.avental ? `+${BONUS_AVENTAL} € do avental. ` : ''}${a.recuperou ? `−${CUSTO_REFAZER} € pelo tempo extra. ` : ''}O cartão da padaria fica na Bolsa.`}</p>
       <p className="text-[13px] font-semibold">Evidência {r.evidencia} · {a.ajudas.length ? 'Ajuda registrada' : 'Sem ajuda solicitada'}</p>
-      {a.ajudas.length > 0 && <ul className="grid gap-1 text-[13px]">{a.ajudas.map(h => <li key={h.alvo}>{nomeAlvo(h.alvo)}: nível {h.nivel} — {nomesAjuda[h.nivel]}</li>)}</ul>}
+      {a.ajudas.length > 0 && <ul className="grid gap-1 text-[13px]">{a.ajudas.map(h => <li key={h.alvo}>{nomeAlvo(h.alvo)}: nível {h.nivel} — {h.alvo === 'recuperacao' ? 'Frau Hug orienta a nova fornada' : nomesAjuda[h.nivel]}</li>)}</ul>}
       {(a.comparouErrado || r.desfecho === 'ruim-entregue' || a.recuperou) && <p className="text-[12.5px] text-muted">Houve erro, falta de conferência ou nova fornada: não conta como acerto independente.</p>}
       <div className="grid gap-1 border-t pt-2">
         <b className="text-[13px]">Primeira fornada e o porquê</b>

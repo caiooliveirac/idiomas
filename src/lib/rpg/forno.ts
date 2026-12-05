@@ -76,7 +76,7 @@ const inicio = (nivel: PilotLevel): AndamentoForno =>
 export function renovarForno(lista: readonly Encomenda[], f: Forno, dia: number): Forno {
   if (!lista.length || !lista.every(c => {
     const r = f.andamento[c.id]?.resultado
-    return r?.confirmada && r.dia < dia
+    return r?.confirmada && r.dia !== dia
   })) return f
   return { ...emptyForno(), rodada: f.rodada + 1 }
 }
@@ -85,7 +85,7 @@ export function encomendasDoDia(lista: readonly Encomenda[], dia: number, f: For
   return [
     ...lista.filter(c => !f.andamento[c.id]?.resultado),
     ...lista.filter(c => f.andamento[c.id]?.resultado?.dia === dia),
-    ...lista.filter(c => !!f.andamento[c.id]?.resultado && f.andamento[c.id].resultado!.dia !== dia),
+    ...lista.filter(c => { const r = f.andamento[c.id]?.resultado; return r && r.dia !== dia }),
   ]
 }
 export function abrirEncomenda(f: Forno, c: Encomenda, nivel: PilotLevel): Forno {
@@ -108,7 +108,7 @@ function comAjuda(a: AndamentoForno, alvo: AlvoAjuda, nivel: NivelAjuda): Andame
 export function pedirAjuda(f: Forno, c: Encomenda, alvo: AlvoAjuda, nivel: NivelAjuda): Forno {
   const a = f.andamento[c.id]
   if (!a || ![1, 2, 3].includes(nivel)) return f
-  const permitido = (a.etapa === 'pedido' && alvo === 0)
+  const permitido = (a.etapa === 'pedido' && alvo === 0 && nivel <= 2)
     || (a.etapa === 'escolher' && alvo === a.escolhas.length && !!c.decisoes[alvo])
     || (a.etapa === 'conferir' && alvo === 'conferencia')
   if (!permitido) return f

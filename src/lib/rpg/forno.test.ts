@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { FORNO_PATH, loadForno, saveForno } from './fornoSave'
 import { applyOp, count, emptyInventory, type Inventory } from './items'
 import { emptyWorld, lembrar, lembranca, tick } from './bonds'
 import { FATOS_MUNDO, MEMORIA_MUNDO, WORLD_CATALOG, WORLD_NPCS } from './stories'
@@ -183,6 +184,48 @@ describe('encomenda no forno', () => {
     expect(count(nova.inv, 'euro')).toBe(count(inv, 'euro') + c.paga)
     expect(count(nova.inv, LEMBRANCA_FORNO)).toBe(1)
     expect(nova.inv.ops.at(-1)).toBe(`forno:2:${c.id}:entrega`)
+  })
+
+  it('percorre todas as combinações binárias; cada etapa serializada preserva uma saída', () => {
+    for (const caso of ENCOMENDAS) for (let mask = 0; mask < 2 ** caso.decisoes.length; mask++) {
+      let f = novamente(abrirEncomenda(emptyForno(), caso, 'B1'))
+      f = novamente(lerPedido(f, caso))
+      const opcoes = caso.decisoes.map((_, i) => ((mask >> i) & 1) as Escolha)
+      for (let i = 0; i < opcoes.length; i++) {
+        f = novamente(escolher(f, caso, i, opcoes[i]))
+      }
+      f = novamente(assar(f, caso))
+      expect(entregarPara(f, emptyInventory(), caso).resultado.desfecho).toBe('ruim-entregue')
+      const certa = opcoes.every((o, i) => o === caso.decisoes[i].certa)
+      f = novamente(conferir(f, caso))
+      f = novamente(comparar(f, caso, certa))
+      expect(entregarPara(f, emptyInventory(), caso).resultado.desfecho).toBe(certa ? 'certa' : 'ruim-entregue')
+      if (!certa) {
+        f = novamente(recuperar(f, caso))
+        f = novamente(conferir(f, caso))
+        f = novamente(comparar(f, caso, true))
+        expect(entregarPara(f, emptyInventory(), caso).resultado.desfecho).toBe('recuperada')
+      }
+    }
+  })
+
+  it('usa o caminho próprio no store e limpa o documento ao carregar, inclusive durante uma gravação', async () => {
+    const docs = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => docs.get(k) ?? null,
+      setItem: (k: string, v: string) => { docs.set(k, v) },
+    })
+    try {
+      expect(FORNO_PATH).toBe('rpg/forno/encomendas')
+      expect(await loadForno()).toEqual(emptyForno())
+      const f = preparar(emptyForno(), c, erradas(c))
+      const gravou = saveForno(f)
+      expect(await loadForno()).toEqual(f)
+      expect(await gravou).toBe(true)
+      expect(JSON.parse(docs.get('id:local/rpg/forno/encomendas')!)).toEqual(f)
+      docs.set('id:local/rpg/forno/encomendas', JSON.stringify({ rodada: 'antiga', coisa: 'estranha' }))
+      expect(await loadForno()).toEqual(emptyForno())
+    } finally { vi.unstubAllGlobals() }
   })
 
   it('limpa dados antigos e corrompidos sem inventar pagamento, sem travar as encomendas', () => {
