@@ -399,7 +399,7 @@ async function campaign(label, size, { touch = false, dpr = 1 } = {}) {
 const im = (tool, args) => execFileSync(tool, args, { stdio: ['ignore', 'ignore', 'inherit'] })
 /** Reduz o PNG para a paleta de 256 cores quando passa de 500 KB (regra das evidências). */
 function slim(file) {
-  if (readFileSync(file).length > 500_000) im('convert', [file, '-dither', 'FloydSteinberg', '-colors', '256', '-define', 'png:compression-level=9', file])
+  if (readFileSync(file).length > 500_000) im('convert', [file, '-alpha', 'off', '-dither', 'FloydSteinberg', '-colors', '256', '-define', 'png:compression-level=9', 'PNG8:' + file])
 }
 
 /** A moradora mais próxima do figurino de referência: primeiro cabelo, primeira roupa e primeira cor do catálogo. */
@@ -459,15 +459,22 @@ try {
         const swap = page.getByRole('button', { name: 'Trocar peças' })
         const tmp = mkdtempSync(join(tmpdir(), 'cego-troca-'))
         if (await swap.count()) {
+          // A última foto pode ter deixado só a retratada à vista (CEGO_FOTOS parcial): a conferência dos seis
+          // esqueletos parte sempre da vista da praça, já assentada, e o «antes» da prancha sai deste mesmo quadro.
+          await session.resize(plan.praca.size)
+          writeFileSync(join(tmp, 'praca.png'), await session.shoot(plan.praca.spec, 3))
+          im('convert', [join(tmp, 'praca.png'), '-filter', 'Lanczos', '-resize', plan.praca.size.join('x') + '!', join(tmp, 'praca.png')])
           const before = await bones()
+          assert(before.length === 6 && before.every(b => b.ossos.length && b.pecas.length), 'a praça não mostra os seis moradores antes da troca')
           await swap.click()
           const after = await bones()
+          assert(after.every(a => a.ossos.length && a.pecas.length), 'a praça não mostra os seis moradores depois da troca')
           const sameRig = before.every((b, i) => JSON.stringify(b.ossos) === JSON.stringify(after[i].ossos))
           const changed = before.every((b, i) => JSON.stringify(b.pecas) !== JSON.stringify(after[i].pecas))
           assert(sameRig, 'a troca substituiu ossos')
           writeFileSync(join(tmp, 'depois.png'), await session.shoot(plan.praca.spec, 3))
           im('convert', [join(tmp, 'depois.png'), '-filter', 'Lanczos', '-resize', plan.praca.size.join('x') + '!', join(tmp, 'depois.png')])
-          for (const [file, text] of [[join(out, `${letter}-praca.png`), 'antes da troca'], [join(tmp, 'depois.png'), 'depois de «Trocar peças»']]) {
+          for (const [file, text] of [[join(tmp, 'praca.png'), 'antes da troca'], [join(tmp, 'depois.png'), 'depois de «Trocar peças»']]) {
             im('convert', [file, '-gravity', 'NorthWest', '-fill', '#ffffff', '-undercolor', '#000000b0', '-pointsize', '22', '-annotate', '+12+10', ` ${letter} · ${text} `, join(tmp, text.split(' ')[0] + '.png')])
           }
           im('convert', [join(tmp, 'antes.png'), join(tmp, 'depois.png'), '-append', join(out, `${letter}-troca.png`)])
