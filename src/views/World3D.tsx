@@ -38,12 +38,13 @@ import * as store from '../lib/store'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
 import { Talk } from './world3d/talk/Talk'
+import { GameMenu, GameMenuButton, leaveGame } from './world3d/GameMenu'
+import { GameCity } from './world3d/GameCity'
 import { canTalk, talkStatus, type TalkStatus } from '../lib/speech/convai'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
 const PREF = 'idiomas.campanha.vista'
-const PLAY = 'idiomas.campanha.jogo'
 /** Avisa a Campanha para reler o histórico depois de uma atividade feita dentro do mundo. */
 export const REFRESH_EVT = 'idiomas:campanha-refresh'
 
@@ -54,12 +55,12 @@ export interface World3DProps {
   code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; ctx: SayCtx; beastAlive: boolean
   /** Números da ficha, da fera e das missões para o HUD (W23). Sem eles, o HUD mostra só mapa e conversa. */
   hud?: HudData
+  gameHome?: boolean
 }
 
 function pref(): '3d' | '2d' {
   try { return localStorage.getItem(PREF) === '2d' ? '2d' : '3d' } catch { return '3d' }
 }
-const playPref = () => { try { return localStorage.getItem(PLAY) === '1' } catch { return false } }
 
 export default function World3D(p: World3DProps) {
   const [mode, setMode] = useState<'3d' | '2d'>(pref)
@@ -72,17 +73,18 @@ export default function World3D(p: World3DProps) {
     </div>
   )
   if (mode === '2d' || failed) {
+    if (p.gameHome) return <GameCity {...p} reason={failed} on3d={() => { setFailed(null); setPref('3d') }} onRefresh={() => dispatchEvent(new Event(REFRESH_EVT))} />
     return (
       <>
-        <div className="flex justify-end items-center gap-2 mb-1">{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
+        <div className="flex justify-end items-center gap-2 mb-1"><button className="btn sm y" onClick={() => goView('jogar')}><Icon n="play" size={16} />Jogar</button>{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
         <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title} />
       </>
     )
   }
-  return <Scene {...p} toggle={toggle} onFail={setFailed} />
+  return <Scene key={p.gameHome ? 'jogo' : 'campanha'} {...p} toggle={toggle} onFail={setFailed} />
 }
 
-type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu' | 'adv'
+type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu' | 'settings' | 'adv'
 
 /** Texto que aparece letra a letra (fala do morador); toque completa. */
 function useTyped(text: string | null) {
@@ -128,7 +130,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [talk, setTalk] = useState<Near | null>(null)
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
-  const [play, setPlayS] = useState(playPref)
+  const [play, setPlayS] = useState(!!p.gameHome)
   const playRef = useRef(play); playRef.current = play
   const [win, setWin] = useState<Win>(null)
   // ao sair da Aventura por qualquer caminho (X, Esc, U, outra janela), grava o que estava adiado e relê o passo
@@ -158,13 +160,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
 
   const setPlay = (b: boolean) => {
     setPlayS(b); setWin(null); setTalk(null); setEnc(null)
-    try { localStorage.setItem(PLAY, b ? '1' : '0') } catch { /* sem storage */ }
-    // celular: tela cheia de verdade esconde a barra do navegador (o iframe do Artifact pode recusar)
-    if (coarse) {
-      const d = document as Document & { webkitExitFullscreen?: () => void }
-      if (b) void document.documentElement.requestFullscreen?.().catch(() => { /* recusado: fica a tela cheia da página */ })
-      else if (document.fullscreenElement) void d.exitFullscreen?.().catch(() => { /* */ })
-    }
+
   }
   // tela cheia: a página por baixo não rola; o nome da cidade aparece por uns segundos
   useEffect(() => {
@@ -192,6 +188,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     let gone = false, e: Engine | null = null
     setReady(null)
     import('./world3d/engine').then(async m => {
+      if (gone) return
       if (!m.hasWebGL()) { p.onFail('Este aparelho não abriu o 3D (sem WebGL). Mostrando a cidade 2.5D.'); return }
       e = await m.createEngine({
         canvas: cv.current!, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
@@ -238,7 +235,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     }
     const r = ROOMS[target]
     if (r) { enter(who || stationName(target) || r.title, r.title, { kind: 'view', go: target }); return }
-    setPlay(false); goTo(target)
+    if (target.startsWith('#')) { setPlay(false); goTo(target) }
+    else leaveGame(target)
   }
   const train = (t: Track) => openGo(TRACK_ROOM[t])
   const walkTo = (m: Mark) => {
@@ -308,7 +306,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const anchor = !cur || cur.kind === 'station' ? null
     : [questHere ? quest!.npc! : '', ...Object.keys(QUEST_MARK).filter(k => QUEST_MARK[k] === cur.id), cur.id].find(k => k && canTalk(talkS, p.code, k)) || null
   useEffect(() => { if (!talk) setChat(null) }, [talk])
-  useEffect(() => { if (talk && !play) { setPlayS(true); try { localStorage.setItem(PLAY, '1') } catch { /* sem storage */ } } }, [talk])
+  useEffect(() => { if (talk && !play) setPlayS(true) }, [talk, play])
 
   // balão sobre a cabeça, preso ao ponto do mundo
   const balloon = useRef<HTMLDivElement | null>(null)
@@ -344,16 +342,17 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (enc) return // o encontro cuida do próprio teclado (Esc, espaço, 1–4)
       const k = e.key.toLowerCase()
       if (k === 'escape') {
-        if (room) { if (!(e.target as HTMLElement)?.closest?.('.hud-room-b')) leaveRoom() }
+        if (chat) setChat(null)
+        else if (room) { if (!(e.target as HTMLElement)?.closest?.('.hud-room-b')) leaveRoom() }
         else if (win) setWin(null)
         else if (talk) setTalk(null)
-        else setPlay(false)
+        else setWin('menu')
         return
       }
-      if (room) return
+      if (room || chat || talk) return
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
-      const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', ...(quest ? { u: 'adv' as Win } : {}) }
+      const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', u: 'adv' }
       if (w[k] && (hud || k === 'm' || k === 'j' || k === 'u')) { e.preventDefault(); setWin(x => (x === w[k] ? null : w[k])) }
     }
     addEventListener('keydown', f)
@@ -396,7 +395,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         {/* fora do jogo: a cena é uma vitrine com a porta de entrada */}
         {!play && ready && (
           <div className="absolute inset-0 grid place-items-center pointer-events-none">
-            <button className="btn y pointer-events-auto hud-enter" onClick={() => setPlay(true)}><Icon n="play" size={18} />Jogar{hud ? ` · Lv ${hud.sheet.base.level}` : ''}</button>
+            <button className="btn y pointer-events-auto hud-enter" onClick={() => goView('jogar')}><Icon n="play" size={18} />Jogar{hud ? ` · Lv ${hud.sheet.base.level}` : ''}</button>
           </div>
         )}
 
@@ -412,8 +411,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             <div className="hud-tr">
               <div className="flex gap-1.5 items-start">
                 <div className="grid gap-1.5">
-                  <MenuButton icon="exit" label="Sair do jogo" k="Esc" onClick={() => setPlay(false)} />
-                  <MenuButton icon="gear" label="Ajustes" onClick={() => setWin('menu')} />
+                  <GameMenuButton onClick={() => { setTalk(null); setWin('menu') }} />
                   {coarse && <MenuButton icon="map" label="Mapa" onClick={() => setWin('map')} />}
                 </div>
                 <Minimap world={world} marks={marks} pose={pose} accent={accent} size={miniSize} onOpen={() => setWin('map')} />
@@ -482,9 +480,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                   {!coarse && (
                     <>
                       <i className="hud-sep" aria-hidden />
-                      {hud && <MenuButton icon="person" label="Ficha" k="C" onClick={() => setWin('sheet')} />}
-                      {hud && <MenuButton icon="star" label="Skills" k="K" onClick={() => setWin('skills')} />}
-                      {quest && <MenuButton icon="quest" label="Aventura" k="U" onClick={() => setWin('adv')} badge={quest.estado === 'nova' ? '!' : undefined} />}
+                      {hud && <MenuButton icon="person" label="Níveis e ficha" k="C" onClick={() => setWin('sheet')} />}
+                      {hud && <MenuButton icon="star" label="Árvore de habilidades" k="K" onClick={() => setWin('skills')} />}
+                      <MenuButton icon="quest" label="Aventura" k="U" onClick={() => setWin('adv')} badge={quest?.estado === 'nova' ? '!' : undefined} />
                       <MenuButton icon="scroll" label="Diário" k="J" onClick={() => setWin('journal')} badge={todo ? `${todo}!` : undefined} />
                       <MenuButton icon="map" label="Mapa" k="M" onClick={() => setWin('map')} />
                     </>
@@ -503,7 +501,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                   <div className="hud-br-mini">
                   <button className="hud-roll" onClick={() => eng.current?.roll()} aria-label="Rolar"><Icon n="roll" size={18} /></button>
                   {hud && <button className="hud-roll" onClick={() => setWin('sheet')} aria-label="Ficha"><Icon n="person" size={18} /></button>}
-                  {quest && <button className="hud-roll" onClick={() => setWin('adv')} aria-label="Aventura"><Icon n="quest" size={18} />{quest.estado === 'nova' && <span className="hud-badge">!</span>}</button>}
+                  <button className="hud-roll" onClick={() => setWin('adv')} aria-label="Aventura"><Icon n="quest" size={18} />{quest?.estado === 'nova' && <span className="hud-badge">!</span>}</button>
                   <button className="hud-roll" onClick={() => setWin('journal')} aria-label="Diário"><Icon n="scroll" size={18} />{todo > 0 && <span className="hud-badge">{todo}</span>}</button>
                   </div>
                   <button className="hud-act" disabled={!near} onClick={() => near && setTalk(near)} aria-label={near ? (near.kind === 'station' ? 'Entrar' : 'Falar') : 'Nada por perto'}>
@@ -520,7 +518,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
               onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
             {win === 'adv' && <Adventure lang={p.code} onClose={() => setWin(null)} />}
-            {win === 'menu' && (
+            {win === 'menu' && <GameMenu onOpen={setWin} onClose={() => setWin(null)} onSettings={() => setWin('settings')} hasHud={!!hud} />}
+            {win === 'settings' && (
               <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>
                 <div className="grid gap-4 text-sm">
                   <label className="flex justify-between items-center gap-3"><span>Aparência</span>
@@ -534,7 +533,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                     ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador ou no mapa para ir até lá.'
                     : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, Q/E ou arrastar para girar, roda para aproximar, Enter para falar. 1–5 abrem as skills, C ficha, K skills, J diário, M mapa, B fera, Esc fecha.'}</p>
                   {credits && <a href="world/CREDITS.md" target="_blank" rel="noreferrer" className="underline text-[12.5px]">Créditos dos modelos 3D</a>}
-                  <button className="btn sm ghost justify-self-start" onClick={() => { setPlay(false); goView('campanha') }}>Ver a página da Campanha</button>
+                  <button className="btn sm ghost justify-self-start" onClick={() => leaveGame('campanha')}>Ver a página da Campanha</button>
                 </div>
               </GameWindow>
             )}
@@ -560,7 +559,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
 
       {!play && (
         <p className="mt-2 text-[12.5px] text-muted">
-          {coarse ? 'Toque em Jogar: o mundo abre em tela cheia, com mapa, ficha, missões e as skills na tela.' : 'Jogar abre o mundo em tela cheia, com mapa, ficha, missões e as skills na tela (Esc sai).'} Moradores com ! têm um desafio; ◆ é uma missão.
+          {coarse ? 'Toque em Jogar: o mundo abre em tela cheia, com mapa, ficha, missões e as skills na tela.' : 'Jogar abre o mundo em tela cheia, com mapa, ficha, missões e as skills na tela (Esc abre o menu).'} Moradores com ! têm um desafio; ◆ é uma missão.
         </p>
       )}
     </section>
