@@ -145,6 +145,9 @@
 /* Somente as falas precisam rolar em telas pequenas; desembarque/pular
    continua ao alcance de um toque, inclusive depois de restaurar o vagão. */
 .rail-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+/* O anúncio pode ficar mais longo, mas não deve deslocar a janela e os
+   botões sob o dedo durante o interlúdio. Só o corpo de falas rola. */
+.rail-dialog[open]:has(.rail-cabin) { height: min(94svh, 780px); }
 .rail-ticket, .rail-head, .rail-cabin, .rail-cabin-actions, .rail-footer { flex-shrink: 0; }
 .rail-dialog::backdrop { background: #182d2ae8; }
 .rail-ticket {

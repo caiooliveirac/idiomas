@@ -204,10 +204,21 @@ async function railTrip(first,from,to,withQuest,shot,forceReload=false) {
   assert.equal((await location()).rail.seen,!first)
   if(first) {
     assert.equal(await btn('Pular viagem').count(),0)
-    await click('Falar com passageiro')
-    await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.rail?.trip?.detail==='passenger',locKey)
-    await click('Olhar pela janela');await click('Falar com passageiro')
+    // Durante os três segundos do anúncio o diálogo pode mudar de altura.
+    // Esperar a fala final estabilizar antes dos toques de inspeção.
     await railDialog.getByText(/Próxima parada · anúncio/).waitFor()
+    async function look(name,detail) {
+      for(let i=0;i<3;i++){
+        await click(name)
+        try{
+          await page.waitForFunction(({key,detail})=>JSON.parse(localStorage.getItem(key)||'null')?.rail?.trip?.detail===detail,{key:locKey,detail},{timeout:6000,polling:120})
+          return
+        }catch(e){if(i===2)throw e}
+      }
+    }
+    await look('Falar com passageiro','passenger')
+    await look('Olhar pela janela','window')
+    await look('Falar com passageiro','passenger')
     await photo('02-vagao')
     await step('vagao-antes-reload')
     const before=await location(),r=await doc(runKey),i=await doc(invKey)
