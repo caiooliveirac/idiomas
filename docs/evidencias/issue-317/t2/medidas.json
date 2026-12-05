@@ -1,0 +1,1722 @@
+{
+  "ambiente": {
+    "chromium": "159.0.8154.6",
+    "renderer": "SwiftShader (software, sem GPU física)",
+    "metodo": "Campanha real, Leve, DPR 1; 4 quadros de aquecimento; rAF + gl.finish/readPixels; quadros completos do three.js. Enquadramento fixo para comparação."
+  },
+  "antes": {
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "home": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 878,
+          "altura": 560,
+          "dpr": 1
+        },
+        "fps": 5.81250518975116,
+        "duracaoMs": 3612.8999999910593,
+        "p50Ms": 175.29999999701977,
+        "p95Ms": 191.70000000298023,
+        "maxDraws": 50,
+        "maxTriangulos": 48030,
+        "quadros": [
+          {
+            "ms": 177.5,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 146.5,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 179.8999999910593,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 186.40000000596046,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 150.09999999403954,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 181.20000000298023,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 191.70000000298023,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 171.5,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 146.20000000298023,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 187.8999999910593,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 173.5,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 186.90000000596046,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 161.29999999701977,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 198.59999999403954,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 168.40000000596046,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 175.29999999701977,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 147.40000000596046,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 179.5,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 179.29999999701977,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 151.29999999701977,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          },
+          {
+            "ms": 172.5,
+            "draws": 50,
+            "triangulos": 48030,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 63,
+            "texturas": 39
+          }
+        ]
+      },
+      "norte": {
+        "view": {
+          "camera": [
+            -10,
+            22,
+            28
+          ],
+          "target": [
+            0,
+            4.5,
+            -5
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 878,
+          "altura": 560,
+          "dpr": 1
+        },
+        "fps": 4.796433710448557,
+        "duracaoMs": 3544.300000011921,
+        "p50Ms": 202.5,
+        "p95Ms": 301.30000001192093,
+        "maxDraws": 68,
+        "maxTriangulos": 51898,
+        "quadros": [
+          {
+            "ms": 205.40000000596046,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 196.5,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 212,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 202.20000000298023,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 188.20000000298023,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 202.5,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 213.79999999701977,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 185.20000000298023,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 200,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 188.79999999701977,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 203.5,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 220.3999999910593,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 198.30000001192093,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 196.5,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 204.19999998807907,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 301.30000001192093,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          },
+          {
+            "ms": 225.5,
+            "draws": 68,
+            "triangulos": 51898,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 76,
+            "texturas": 46
+          }
+        ]
+      },
+      "sul": {
+        "view": {
+          "camera": [
+            -12,
+            22,
+            -27
+          ],
+          "target": [
+            0,
+            4.5,
+            7
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 878,
+          "altura": 560,
+          "dpr": 1
+        },
+        "fps": 5.224947750535341,
+        "duracaoMs": 3636.3999999910593,
+        "p50Ms": 188.40000000596046,
+        "p95Ms": 252.70000000298023,
+        "maxDraws": 66,
+        "maxTriangulos": 52634,
+        "quadros": [
+          {
+            "ms": 214.5,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 168.59999999403954,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 189.1000000089407,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 220.69999998807907,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 233.1000000089407,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 232.5,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 252.70000000298023,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 160,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 195,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 165.79999999701977,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 162.29999999701977,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 187,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 175.20000000298023,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 193.70000000298023,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 145.29999999701977,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 196,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 169.8999999910593,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 188.40000000596046,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          },
+          {
+            "ms": 186.59999999403954,
+            "draws": 66,
+            "triangulos": 52634,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 81,
+            "texturas": 47
+          }
+        ]
+      }
+    },
+    "celular": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "home": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 349,
+          "altura": 360,
+          "dpr": 1
+        },
+        "fps": 10.110371556146227,
+        "duracaoMs": 3560.7000000029802,
+        "p50Ms": 72.40000000596046,
+        "p95Ms": 225.5,
+        "maxDraws": 45,
+        "maxTriangulos": 45082,
+        "quadros": [
+          {
+            "ms": 65.29999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 60.900000005960464,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 61.8999999910593,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 56.6000000089407,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 59.79999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 70.90000000596046,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 66,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 57.5,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 72.69999998807907,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 64.1000000089407,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 56.79999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 66.29999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 73.6000000089407,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 63.79999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 66.20000000298023,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 61,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 76.79999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 60.099999994039536,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 72.40000000596046,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 64,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 57.29999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 105.09999999403954,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 84.6000000089407,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 77.3999999910593,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 88.20000000298023,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 127,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 97.29999999701977,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 177,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 208,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 209.70000000298023,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 102,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 129.70000000298023,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 162.59999999403954,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 161.70000000298023,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 225.5,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          },
+          {
+            "ms": 250.90000000596046,
+            "draws": 45,
+            "triangulos": 45082,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 49,
+            "texturas": 33
+          }
+        ]
+      },
+      "norte": {
+        "view": {
+          "camera": [
+            -10,
+            22,
+            28
+          ],
+          "target": [
+            0,
+            4.5,
+            -5
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 349,
+          "altura": 360,
+          "dpr": 1
+        },
+        "fps": 9.426416819020822,
+        "duracaoMs": 3500.7999999970198,
+        "p50Ms": 95.3999999910593,
+        "p95Ms": 248.8999999910593,
+        "maxDraws": 63,
+        "maxTriangulos": 50590,
+        "quadros": [
+          {
+            "ms": 98.69999998807907,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 107,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 107.40000000596046,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 109.70000000298023,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 105.3999999910593,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 97.40000000596046,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 83.29999999701977,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 74.90000000596046,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 95.79999999701977,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 87.59999999403954,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 75.1000000089407,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 72.09999999403954,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 61.5,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 73.6000000089407,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 80.59999999403954,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 75.09999999403954,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 105.6000000089407,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 95.3999999910593,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 192.6000000089407,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 152.59999999403954,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 88.40000000596046,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 89.29999999701977,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 69.20000000298023,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 101.20000000298023,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 248.8999999910593,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 92.79999999701977,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 88.70000000298023,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 102.20000000298023,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 75.59999999403954,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 80.6000000089407,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 149,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 266.3999999910593,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          },
+          {
+            "ms": 97.1000000089407,
+            "draws": 63,
+            "triangulos": 50590,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 66,
+            "texturas": 39
+          }
+        ]
+      },
+      "sul": {
+        "view": {
+          "camera": [
+            -12,
+            22,
+            -27
+          ],
+          "target": [
+            0,
+            4.5,
+            7
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 349,
+          "altura": 360,
+          "dpr": 1
+        },
+        "fps": 13.39031339031339,
+        "duracaoMs": 3510,
+        "p50Ms": 72.29999999701977,
+        "p95Ms": 127.29999999701977,
+        "maxDraws": 63,
+        "maxTriangulos": 50574,
+        "quadros": [
+          {
+            "ms": 45,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 74.19999998807907,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 40.70000000298023,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 76.90000000596046,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 86.79999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 58.599999994039536,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 75.30000001192093,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 69.79999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 73.5,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 53.29999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 68.5,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 81.40000000596046,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 50.5,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 68.5,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 54.5,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 83.09999999403954,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 61.79999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 53.70000000298023,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 101.90000000596046,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 54.3999999910593,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 72.29999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 43.20000000298023,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 75.20000000298023,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 78.90000000596046,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 41.3999999910593,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 76.79999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 79.5,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 68.6000000089407,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 73.59999999403954,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 127.29999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 94,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 75,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 56.70000000298023,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 125.29999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 196.1000000089407,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 89.09999999403954,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 131.20000000298023,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 73,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 62.900000005960464,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 57.8999999910593,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 75.90000000596046,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 69.59999999403954,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 58.900000005960464,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 70.09999999403954,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 58.79999999701977,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 60.400000005960464,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          },
+          {
+            "ms": 85.90000000596046,
+            "draws": 63,
+            "triangulos": 50574,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 41
+          }
+        ]
+      }
+    }
+  }
+}
