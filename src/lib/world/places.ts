@@ -2,6 +2,7 @@
 import { LANGS, type Lang } from '../languages'
 import { LUGARES } from '../rpg/routines'
 import { lotEntry } from './doors'
+import { platforms } from './travel/rail'
 import { createNavigation } from './navigation'
 import type { Point, RegionDef } from './region'
 
@@ -38,12 +39,12 @@ const FREIBURG: Record<string, { labelPt: string; name: string; number: number; 
   kaufhaus: { name: 'Kaufhaus', labelPt: 'Loja de departamentos', number: 20 },
 }
 const SAINT_CLAIRE: Record<string, { labelPt: string; name?: string; number: number; rpgPlaceId?: string }> = {
-  boulangerie: { labelPt: 'Padaria', number: 2 },
+  boulangerie: { labelPt: 'Padaria', number: 2, rpgPlaceId: 'fr-boulangerie' },
   cafe: { labelPt: 'Café', number: 4 },
   bistrot: { labelPt: 'Bistrô', number: 6 },
   radio: { labelPt: 'Rádio', number: 8 },
-  archives: { labelPt: 'Arquivo', number: 10 },
-  bibliotheque: { labelPt: 'Biblioteca', number: 12 },
+  archives: { labelPt: 'Arquivo', number: 10, rpgPlaceId: 'fr-archives' },
+  bibliotheque: { labelPt: 'Biblioteca', number: 12, rpgPlaceId: 'fr-bibliotheque' },
   gymnase: { labelPt: 'Ginásio', number: 14 },
 }
 
@@ -83,6 +84,12 @@ export function createPlaces(regions: readonly RegionDef[]): Places {
     }
     const parent = result.find(p => p.id === region.id)
     if (!parent) continue
+    for (const stop of Object.values(platforms).filter(s => s.regionId === region.id)) {
+      if (!region.spawns[stop.spawn]) continue
+      result.push({ id: stop.placeId, kind: 'establishment', parent: parent.id, lang: region.lang,
+        name: stop.sign, labelPt: stop.labelPt, address: `${parent.address} · ${stop.spawn}`,
+        entry: { regionId: region.id, point: region.spawns[stop.spawn] }, rpgPlaceId: stop.lang === 'de' ? 'haltestelle' : 'fr-gare' })
+    }
     for (const lot of region.lots) {
       const meta = Object.hasOwn(area.lots, lot.id) ? area.lots[lot.id] : undefined
       result.push({

@@ -1,6 +1,7 @@
 // W22 · Renderizador por sessão, movimento e câmera independentes da fábrica visual.
 import * as THREE from 'three'
 import { arrive, destinationForExit, locationPoint, notebookDestination, type LocationContext, type WorldLocation } from '../../lib/world/location'
+import { initialRail, railDestination, railRoutes, reduceRail, type RailEvent } from '../../lib/world/travel/rail'
 import { createNavigation } from '../../lib/world/navigation'
 import { distance, heightAt, type Point, type RegionDef, type RegionExit } from '../../lib/world/region'
 import { outsideExits } from '../../lib/world/regionValidation'
@@ -108,7 +109,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   let targets: Target[] = []
   let route: Point[] = [], waypoint = 0, marker: Point | null = null, then: Target | null = null
   let near: Interaction | null = null, retry: Destination | undefined, visit = 0
-  let locked = true, running = true, paused = false
+  let locked = true, running = true, paused = !!checkpoint.rail?.trip
   let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
   let visible = inViewport(canvas)
   let quality: Quality = coarse ? 'leve' : 'alta'
@@ -195,14 +196,37 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function travel(to: Destination) {
     if (!running || (active() && options.canTravel?.(active(), to) === false)) return Promise.resolve(false)
+    const trip = checkpoint.rail?.trip
+    if (active() && trip) {
+      const dest = railDestination(trip.route)
+      if (trip.phase !== 'arriving' || to.id !== dest.id || to.spawn !== dest.spawn || to.position) return Promise.resolve(false)
+    }
     // Conserva a origem durante o fade e só grava o destino depois do mount.
     flushLocation()
     return stream.travel(to, safe, checkpoint.yaw)
   }
 
+  /** Só o palco da plataforma pode iniciar a viagem; confirma proximidade
+   * independentemente do painel React e grava a intenção antes da ponte. */
+  function railEvent(event: RailEvent) {
+    if (!running || !mounted || locked || stream.busy()) return false
+    if (event.type === 'board') {
+      const platform = targets.find(t => t.id === railRoutes[event.route]?.from.target)
+      if (active()?.id !== event.regionId || !platform || !nav ||
+        distance(actor, platform.at) > REACH || !nav.clear(actor, platform.at)) return false
+    }
+    const current = checkpoint.rail || initialRail
+    const rail = reduceRail(current, event)
+    if (rail === current) return false
+    checkpoint = { ...checkpoint, rail }
+    locationDirty = true
+    flushLocation()
+    return true
+  }
+
   async function returnToNotebook() {
     const { code, homeId, regions } = options.locationContext
-    if (locked || active()?.lang === code || regions.get(homeId)?.lang !== code) return false
+    if (locked || checkpoint.rail?.trip || active()?.lang === code || regions.get(homeId)?.lang !== code) return false
     const to = notebookDestination(checkpoint, options.locationContext)
     const room = active()
     if (room?.kind === 'interior') {
@@ -501,7 +525,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   schedule()
   void travel({ id: checkpoint.regionId, spawn: 'home', position: checkpoint.point, yaw: checkpoint.yaw })
   return {
-    dispose, travel, returnToNotebook, goToExit, goToTarget, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
+    dispose, travel, railEvent, returnToNotebook, goToExit, goToTarget, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
     retry: () => retry && travel(retry),
   }
 }

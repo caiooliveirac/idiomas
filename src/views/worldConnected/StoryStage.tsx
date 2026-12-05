@@ -7,7 +7,8 @@ import { levelFor } from '../../lib/rpg/pilotLines'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Challenge } from '../rpg/Challenge'
 import { actOnStage, stageActions, stageHint, stageItems, stageObjective, stageTexts, type StageAction, type StageSnapshot } from '../../lib/world/story/bridge'
-import { RE_ITEM } from '../../lib/rpg/packs/relogio-esquecido'
+import { RE_ITEM, ESQUECIDO_ID } from '../../lib/rpg/packs/relogio-esquecido'
+import { railRoutes, routeAt, type RailRequest } from '../../lib/world/travel/rail'
 import { FAIR_DOOR, residentInfo } from '../../lib/world/story/sites'
 import type { StageText } from '../../lib/world/story/types'
 import type { Interaction } from './engine'
@@ -25,11 +26,13 @@ export function Bilingual({ text, npc }: { text: StageText; npc?: string }) {
 /** O painel vive na própria cena; as opções são atos do lugar, não atalhos do Diário. */
 export type StoryFocus = Pick<Interaction, 'region' | 'visit'> & { target: Pick<Interaction['target'], 'kind' | 'id' | 'label'> }
 
-export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk }: {
-  interaction: StoryFocus; snapshot: StageSnapshot | null; now: Date; close(): void; onSnapshot(s: StageSnapshot): void; walk(id: string): void
+export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk, board }: {
+  interaction: StoryFocus; snapshot: StageSnapshot | null; now: Date; close(): void; onSnapshot(s: StageSnapshot): void; walk(id: string): void; board(request?: RailRequest): boolean
 }) {
   const { region, target } = interaction
   const actions = stageActions(snapshot, region.id, target.id, now)
+  const route = routeAt(region.id, target.id)
+  const departure = route && railRoutes[route]
   const [choice, setChoice] = useState<StageAction | null>(null)
   const [translated, setTranslated] = useState(false)
   // A glosa já lida conta como ajuda mesmo ao ocultá-la ou voltar à lista
@@ -41,7 +44,7 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   const [units, setUnits] = useState<Map<string, UnitState> | null>(null)
   const allTexts = stageTexts(snapshot, region.id, target.id, now, app.global.langs[region.lang]?.level)
   // Não dar a resposta traduzida antes de uma escuta/leitura independente.
-  const hasSameDocument = actions.some(a => ['re-anuncio', 're-canhoto', 're-livro', 're-postal', 're-gravura'].includes(a.edge.id))
+  const hasSameDocument = actions.some(a => ['re-anuncio', 're-canhoto', 're-livro', 're-postal', 're-gravura', 're-carta', 're-album', 're-trem', 're-retour'].includes(a.edge.id))
   const texts = hasSameDocument ? [] : allTexts
   const hint = stageHint(snapshot, target.id, now)
   const line = choice?.line
@@ -54,9 +57,14 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   }, [line])
   const v = line && units ? line.nivel[levelFor(line, app.global.langs[line.lingua]?.level, units)] : null
   async function perform(a: StageAction, assisted = false, tentativas = 1, unidades: string[] = []) {
-    if (busy || a.interaction.tipo === 'viagem') return
+    if (busy) return
     const edge = assisted || translatedEdges.current.has(a.edge.id) ? a.assisted : a.edge
     if (!edge) return
+    if (a.interaction.tipo === 'viagem') {
+      if (!departure || !board({ quest: ESQUECIDO_ID, edge: edge.id, tentativas, unidades }))
+        setError('A partida não foi confirmada. Aproxime-se do painel e tente novamente.')
+      return
+    }
     setBusy(true); setError('')
     try {
       const r = await actOnStage({ region: region.id, target: target.id, quest: a.quest, edge: edge.id, tentativas, unidades })
@@ -97,16 +105,27 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
           {!result.texts.length && result.gained.length === 0 && <p role="status">Feito.</p>}
         </> : <>
           {texts.map((t, i) => <Bilingual key={i} text={t} npc={npc} />)}
+          {departure && <div className="rail-departures">
+            <header lang={departure.from.lang}>{departure.from.lang === 'de' ? 'ABFAHRTEN' : 'DÉPARTS'}</header>
+            <div className="rail-departures-row">
+              <span>02</span><b lang={departure.to.lang}>{departure.to.lang === 'fr' ? 'Saint-Claire' : 'Freiburg'}</b>
+              <span lang={departure.from.lang}>{departure.from.lang === 'de' ? 'Einsteigen' : 'À quai'}</span>
+            </div>
+            {departure.from.lang === 'de' && <div className="rail-departures-row"><span>01</span><b lang="de">Freiburg Nord</b><span lang="de">Später</span></div>}
+            <small>Horários e linha fictícios · viagem livre, sem custo.</small>
+          </div>}
+          {departure && !actions.some(a => a.interaction.tipo === 'viagem') && <Bilingual text={departure.scene.painel} />}
+          {departure && !actions.some(a => a.interaction.tipo === 'viagem') && <button className="btn"
+            onClick={() => { if (!board()) setError('Aproxime-se do painel para embarcar.') }}>Embarcar para {departure.to.lang === 'fr' ? 'Saint-Claire' : 'Freiburg'}</button>}
           {target.id === FAIR_DOOR && <Bilingual text={PLAN.textos.find(t => t.id === 're-cartaz-feira')!.textos[0]} />}
           {npc && !texts.length && <Bilingual text={{ lingua: region.lang === 'fr' ? 'fr' : 'de', texto: region.residents.find(r => r.id === npc)?.greeting || (region.lang === 'fr' ? 'Bonjour!' : 'Guten Tag!'), glosa: 'Bom dia!' }} npc={npc} />}
           {hint && <p className="text-sm text-muted">{hint}</p>}
           {target.id === FAIR_DOOR && <button className="btn sm ghost justify-self-start" onClick={() => walk('consulta-47')}>Ir à caixa externa</button>}
         </>}
-        {actions.filter(a => a.interaction.tipo !== 'viagem' && (a.interaction.tipo !== 'porta' || a.edge.id === 're-sair-sala' && target.id === FAIR_DOOR)).map(a =>
+        {actions.filter(a => a.interaction.tipo !== 'porta' || a.edge.id === 're-sair-sala' && target.id === FAIR_DOOR).map(a =>
           <button className="btn text-left justify-start" key={a.edge.id} onClick={() => select(a)}>
             {a.edge.id === 're-sair-sala' ? 'Retomar pela caixa externa' : a.edge.texto}
           </button>)}
-        {actions.some(a => a.interaction.tipo === 'viagem') && <p className="text-sm text-muted">A pista já indica Saint-Claire. O embarque em 3D será a próxima etapa do Mundo (beta).</p>}
         <button className="btn sm ghost justify-self-start" onClick={close}>Voltar ao mundo</button>
       </>}
     </div>
@@ -122,19 +141,25 @@ export function StoryGuide({ snapshot, now, region, close, walk, openDiary, insp
     ...region.residents.map(r => ({ id: r.id, name: r.name })),
     ...region.props.filter(p => p.access).map(p => ({ id: p.id, name: p.sign })),
     ...region.exits.filter(e => e.kind === 'door').map(e => ({ id: e.id, name: e.sign })),
-  ].filter(t => stageActions(snapshot, region.id, t.id, now).length)
+  ].filter(t => stageActions(snapshot, region.id, t.id, now).some(a => a.edge.id !== 're-bibliotheque'))
+  const rail = routeAt(region.id)
+  if (rail && (!objective || ['trem', 'retour'].includes(objective.node.id) || objective.node.regiao !== region.id) && !available.some(t => t.id === railRoutes[rail].from.target))
+    available.push({ id: railRoutes[rail].from.target, name: railRoutes[rail].from.sign })
   const required = objective?.node.lugar
-  const npc = ['oficina', 'reencontro'].includes(objective?.node.id) ? 'frau-sommer' : objective?.node.id === 'porta' ? 'herr-brandt' : null
+  const npc = ['oficina', 'reencontro'].includes(objective?.node.id) ? 'frau-sommer' : objective?.node.id === 'porta' ? 'herr-brandt' : objective?.node.id === 'archives' ? 'nadia' : objective?.node.id === 'boulangerie' ? 'lucie' : null
   // Se o objetivo está do outro lado de uma porta, a caminhada termina
   // na soleira, não transporta nem inicia conversa à distância.
   const nextDoors = region.exits.filter(e => e.kind === 'door' && (
     required?.startsWith('Uhrenwerkstatt') && e.id === 'door-werkstatt' ||
-    required?.startsWith('Antiquariat') && ['door-antiquariat', FAIR_DOOR, 'door-gasthaus'].includes(e.id)))
+    required?.startsWith('Antiquariat') && ['door-antiquariat', FAIR_DOOR, 'door-gasthaus'].includes(e.id) ||
+    required?.startsWith('Archives') && e.id === 'door-archives' ||
+    required?.startsWith('Bibliothèque') && e.id === 'door-bibliotheque' ||
+    required?.startsWith('Boulangerie') && e.id === 'door-boulangerie'))
   for (const door of nextDoors) if (!available.some(t => t.id === door.id)) available.push({ id: door.id, name: door.sign })
   return <GameWindow title="Pistas e Bolsa" sub={objective?.title} icon="bag" onClose={close}>
     <div className="grid gap-3 text-sm">
       {objective && <><p><b>Próximo lugar:</b> {required}</p><p>{objective.node.objetivo}</p></>}
-      {npc && <p className="text-muted"><b>{npc === 'frau-sommer' ? 'Frau Sommer' : 'Herr Brandt'}:</b> {residentInfo(npc, now)}</p>}
+      {npc && <p className="text-muted"><b>{({ 'frau-sommer': 'Frau Sommer', 'herr-brandt': 'Herr Brandt', nadia: 'Nadia', lucie: 'Lucie' })[npc]}:</b> {residentInfo(npc, now)}</p>}
       {region.kind === 'interior' && objective && !available.length && <p className="text-muted">O próximo passo fica fora desta sala. Saia pela porta.</p>}
       {!snapshot && <p role="status">Lendo o progresso…</p>}
       {available.length > 0 && <div className="grid gap-1">

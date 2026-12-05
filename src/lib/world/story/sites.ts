@@ -5,6 +5,10 @@ import { ondeEsta } from '../../rpg/routines'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 
 export const FREIBURG = 'de-altstadt'
+export const SAINT_CLAIRE = 'fr-saint-claire'
+export const ARCHIVES = `${SAINT_CLAIRE}/fr-archives`
+export const BIBLIOTHEQUE = `${SAINT_CLAIRE}/fr-bibliotheque`
+export const BOULANGERIE = `${SAINT_CLAIRE}/fr-boulangerie`
 export const WORKSHOP = `${FREIBURG}/werkstatt`
 export const ANTIQUE = `${FREIBURG}/antiquariat`
 export const READING_ROOM = `${FREIBURG}/antiquariat-archiv`
@@ -25,6 +29,10 @@ export function residentAt(npc: string, region: string, now: Date): boolean {
     (p.lugar.id === 'werkstatt' ? region === WORKSHOP : p.lugar.id === 'muensterplatz' && region === FREIBURG)
   if (npc === 'herr-brandt') return !!p?.trabalhando &&
     (p.lugar.id === 'antiquariat' ? region === ANTIQUE : p.lugar.id === 'weinstube' ? region === INN : p.lugar.id === 'muensterplatz' && region === FREIBURG)
+  if (npc === 'nadia' || npc === 'ines' || npc === 'lucie') {
+    const room = { nadia: ARCHIVES, ines: BIBLIOTHEQUE, lucie: BOULANGERIE }[npc]
+    return !!p?.trabalhando && (p.lugar.id === 'fr-cafe' || p.lugar.id === 'fr-place' ? region === SAINT_CLAIRE : region === room)
+  }
   return true
 }
 
@@ -46,7 +54,7 @@ export function storyResident(id: 'frau-sommer' | 'herr-brandt', x: number, z: n
 }
 
 export function storyRegion(region: RegionDef) {
-  return region.id === FREIBURG || region.parent === FREIBURG
+  return [FREIBURG, SAINT_CLAIRE].includes(region.id) || [FREIBURG, SAINT_CLAIRE].includes(region.parent)
 }
 
 // Duas fachadas usam o mesmo alvo lógico placa-loja. A inscrição fica com o
@@ -56,6 +64,19 @@ export function physicalTarget(local: string, id: string): string {
   if (local === 'brandt-rua' && id === 're-taschenuhr-47') return 'consulta-47'
   if (id === 'bancas-frutas') return 'markt-yilmaz'
   if (id === 'placa-parada') return 'haltestelle'
+  if (id === 'placa-gare') return 'gare-saint-claire'
+  if (id === 'terrasse') return 'terrasse-cafe'
+  if (id === 'entrega-relogio-lucie' || id === 'emprestimo-relogio-sommer') return 'mesa-choix'
   if (id === 'saida-leseraum') return FAIR_EXIT
   return id
+}
+
+const frenchPeople = {
+  nadia: { name: 'Nadia', greeting: 'Bonjour ! Vous cherchez un document ?', role: 'Arquivista' },
+  ines: { name: 'Inès', greeting: 'Bonjour ! Vous aimez les romans policiers ?', role: 'Bibliotecária' },
+  lucie: { name: 'Lucie', greeting: 'Bonjour ! Les baguettes sortent du four.' },
+} as const
+
+export function frenchResident(id: keyof typeof frenchPeople, x: number, z: number): RegionResident {
+  return { id, at: { x, z }, ...frenchPeople[id], appearance: { light: 'resident/woman' } }
 }

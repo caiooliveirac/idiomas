@@ -16,7 +16,10 @@ export const storyResidentLook = (id: string) => id === 'frau-sommer'
   ? { model: 'woman' as const, colors: { Shirt: '#e2d4aa', Pants: '#4f6b61', Skin: '#e0b48a', Hair: '#6e5b4a' } }
   : id === 'herr-brandt'
     ? { model: 'worker' as const, colors: { Shirt: '#8d694b', Pants: '#4b514a', Skin: '#dab296', Hair: '#726c5c' } }
-    : null
+    : id === 'nadia' ? { model: 'woman' as const, colors: { Shirt: '#536f76', Pants: '#d5b99b', Skin: '#b9825d', Hair: '#42392f' } }
+      : id === 'ines' ? { model: 'woman' as const, colors: { Shirt: '#a86d62', Pants: '#566568', Skin: '#e6ba94', Hair: '#725039' } }
+        : id === 'lucie' ? { model: 'woman' as const, colors: { Shirt: '#f2ddbd', Pants: '#9a7054', Skin: '#e0b48a', Hair: '#694e36' } }
+          : null
 
 function clock(parts: Part, x: number, y: number, z: number, r: number, color = '#b89150') {
   // Mostrador frontal (cilindros deitados no eixo z), ponteiros e índices.
@@ -55,6 +58,7 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
     else if (id === 'mural-coro') text = 'Chorprobe\nam Donnerstag\nNeue Stimmen\nwillkommen!'
     else if (id === 'kreidetafel') text = 'Heute:\nApfelkuchen\nSolange er reicht!'
     else if (id === 'painel-partidas') text = 'Abfahrten\nGleis 1 · Freiburg Nord\nGleis 2 · Saint-Claire'
+    else if (id === 'alto-falante-volta') text = 'Départs\nVoie 2 · Freiburg\nProchain train'
     else if (id === 'placa-sommer') text = 'Reparaturen\nBitte klingeln'
     else if (id === 'placa-brandt') text = 'Bücher und\nalte Dinge'
     plaque(root,text,0,y,.061,w,h, id === 'cartaz-ausstellung' || id === 'mural-coro' ? '#775538' : '#354f48')
@@ -83,7 +87,7 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
     box(envelope,[0,.43,.12],[.42,.26,.034],'#f3db9d',[.12,0,-.1])
     box(envelope,[.09,.44,.15],[.11,.08,.015],'#a75e49')
     const paper = mesh(envelope)
-    const before = plaque(root,id==='consulta-47'?'Nr. 47\nKopien':'Briefkasten',0,.12,.2,.55,.27)
+    const before = plaque(root,id==='consulta-47'?'Nr. 47\nKopien':region.lang === 'fr' ? prop.sign : 'Briefkasten',0,.12,.2,.55,.27)
     const after = plaque(root,'Nr. 47\nnachgesehen',0,.12,.201,.55,.27,'#66583d')
     after.visible = false
     variant = state => { paper.visible = state !== 'consultado'; before.visible = state !== 'consultado'; after.visible = state === 'consultado' }
@@ -140,6 +144,68 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
       if(hanna) hanna.visible = portrait.visible
     }
     animate = dt => { if(watch.visible) pivot.rotation.z -= dt*Math.PI/30 }
+  } else if (kind === 'gare') {
+    // Plataforma em pedra, cobertura metálica, banco, relógio e trilhos
+    // cenográficos atrás do abrigo. Dimensões correspondem ao colisor.
+    box(parts,[0,.11,0],[6.4,.22,2.8],'#b4a48b')
+    box(parts,[0,.24,1.30],[6.4,.055,.16],'#e1ce9c')
+    for (let i=0;i<12;i++) box(parts,[(i-5.5)*.52,.035,-1.32],[.13,.07,1.0],'#866849')
+    for (const z of [-1.06,-1.65]) box(parts,[0,.09,z],[6.4,.08,.06],'#59656b')
+    for (const x of [-2.6,0,2.6]) for(const z of [-.98,.80])
+      box(parts,[x,1.47,z],[.12,2.65,.12],'#526868')
+    for(const x of [-1.42,1.42]) {
+      box(parts,[x,2.85,0],[2.9,.2,2.6],'#48666b',[0,0,x<0?.12:-.12])
+      box(parts,[x,2.77,1.17],[2.9,.18,.09],'#a9a58f')
+    }
+    box(parts,[0,1.35,-.98],[5.3,1.87,.08],'#9dafa9')
+    for(const x of [-1.8,1.8]) {
+      box(parts,[x,.68,-.5],[1.45,.16,.60],'#926c46')
+      box(parts,[x,1.08,-.76],[1.45,.68,.12],'#ad8558')
+      for(const dx of [-.55,.55]) box(parts,[x+dx,.41,-.5],[.11,.42,.4],'#526868')
+    }
+    plaque(root,'Gare de Saint-Claire',0,2.58,1.25,4.9,.43,'#304d54')
+    clock(parts,0,1.77,-.85,.74,'#526868')
+  } else if (kind === 'album') {
+    box(parts,[0,.045,0],[1.25,.09,.78],'#5c6d66')
+    for(const side of [-1,1]) {
+      box(parts,[side*.31,.11,0],[.59,.08,.73],'#e2cda5',[0,0,side*.06])
+      for(const z of [-.18,.18]) {
+        box(parts,[side*.31,.17,z],[.43,.018,.29],'#c19a6f')
+        box(parts,[side*.31,.185,z],[.35,.013,.22],'#857865')
+        box(parts,[side*.31,.195,z-.065],[.35,.012,.075],'#a8ab91')
+      }
+    }
+    // A folha não desaparece: o verso conhecido recebe uma marca.
+    const tag=plaque(root,'1987',.30,.21,.26,.25,.12,'#5d7265'); tag.rotation.x=-Math.PI/2
+    variant = state => { tag.visible = state === 'verso-conhecido' }
+  } else if (kind === 'photo') {
+    box(parts,[0,.035,0],[.72,.07,.48],'#e5d0aa',[0,.12,0])
+    box(parts,[0,.08,0],[.63,.022,.37],'#8f8b77',[0,.12,0])
+    for(const x of [-.15,.12]) {
+      parts.push({shape:shapes.ball,at:[x,.099,-.03],size:[.09,.02,.10],color:'#5c5449'})
+      box(parts,[x,.099,.07],[.14,.018,.16],'#6c6053')
+    }
+    box(parts,[0,.10,.20],[.36,.014,.025],'#f4dfb6')
+  } else if (kind === 'breads') {
+    for(let i=0;i<5;i++) {
+      const x=(i-2)*.34
+      parts.push({shape:shapes.ball,at:[x,.12,0],size:[.27,.19,.65],color:i%2?'#c58a48':'#dba462',rotation:[0,.15*i,0]})
+      for(const z of [-.16,0,.16]) box(parts,[x,.183,z],[.19,.017,.035],'#e8c283',[0,.32,0])
+    }
+  } else if (kind === 'cups') {
+    for(const x of [-.22,.22]) {
+      parts.push({shape:shapes.round,at:[x,.025,0],size:[.32,.04,.32],color:'#f0dfc1'})
+      parts.push({shape:shapes.round,at:[x,.13,0],size:[.22,.24,.22],color:'#f3e7cd'})
+      parts.push({shape:shapes.round,at:[x,.255,0],size:[.18,.015,.18],color:'#6d4d36'})
+      box(parts,[x+.13,.14,0],[.10,.10,.06],'#e5d5b9')
+    }
+  } else if (kind === 'clock') {
+    clock(parts,0,.28,.03,.48)
+    box(parts,[0,.025,0],[.66,.05,.40],'#9c7951')
+    box(parts,[0,.55,.03],[.08,.10,.08],'#bc955a')
+    const pivot=new T.Group(), hand=new T.Mesh(new T.BoxGeometry(.012,.13,.012),new T.MeshBasicMaterial({color:'#a45139'}))
+    pivot.position.set(0,.28,.124); hand.position.y=.065; pivot.add(hand); root.add(pivot)
+    animate = dt => { pivot.rotation.z -= dt*Math.PI/30 }
   } else if (kind === 'chair') {
     parts.push({shape:shapes.round,at:[0,.13,0],size:[.22,.24,.22],color:'#e5d5b9'})
     parts.push({shape:shapes.round,at:[0,.255,0],size:[.18,.015,.18],color:'#69442e'})
@@ -167,11 +233,11 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
   if(parts.length) mesh(parts)
   root.position.set(prop.at.x,heightAt(region,prop.at)+(prop.elevation||0),prop.at.z)
   root.rotation.y=prop.yaw||0
-  if(prop.access) picks.push({kind:'prop',id,object:root})
+  if(prop.access) picks.push(prop.station ? {kind:'station',id:prop.station,object:root} : {kind:'prop',id,object:root})
   return {root,tick(at,dt) {
     const view=get()
     const visible=view.visible(region.id,id,'prop')
-    root.visible=(kind==='showcase'||visible) && (!exterior||distance(at,prop.at)< (kind==='paper'||kind==='boat'||kind==='cat' ? 12 : 15))
+    root.visible=(kind==='showcase'||visible) && (!exterior||distance(at,prop.at)< (kind==='gare' ? 32 : kind==='paper'||kind==='boat'||kind==='cat' ? 12 : 15))
     variant?.(view.prop(region.id,id),visible)
     if(root.visible) animate?.(dt)
   }}
