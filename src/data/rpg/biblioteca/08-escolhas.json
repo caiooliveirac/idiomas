@@ -24,18 +24,18 @@
     ],
     "fontes": [
       {
-        "url": "https://www.dualshockers.com/baldur-gate-3-interview-2020/",
+        "url": "https://www.pcgamer.com/larian-studios-swen-vincke-is-loving-players-systems-based-hijinks-in-baldurs-gate-3-everybody-knows-about-the-owlbear-now/",
         "tipo": "entrevista",
         "acessoEm": "2026-12-05",
         "acesso": "lida",
-        "nota": "David Walgrave explica o princípio N+1: situações com soluções sistêmicas e alternativas quando recursos faltam."
+        "nota": "Entrevista com Swen Vincke na PC Gamer: liberdade sistêmica combinada à narrativa, permitindo soluções imprevistas e consistentes com as regras do mundo (substitui link morto da DualShockers)."
       },
       {
-        "url": "https://fr.reddit.com/r/BaldursGate3/comments/1cdx0ot/funniest_thing_that_happened_on_bg3/",
+        "url": "https://www.reddit.com/r/BaldursGate3/comments/1cdx0ot/funniest_thing_that_happened_on_bg3/",
         "tipo": "relato-de-jogador",
         "acessoEm": "2026-12-05",
-        "acesso": "lida",
-        "nota": "Jogadores narram situações não previstas na primeira partida, inclusive uma aparição decorrente de ignorar uma tarefa."
+        "acesso": "parcial",
+        "nota": "Jogadores narram situações não previstas na primeira partida; URL normalizada para www.reddit.com (sujeita a login/anti-bot na reverificação)."
       }
     ],
     "evidencia": {
@@ -115,18 +115,18 @@
     ],
     "fontes": [
       {
-        "url": "https://www.dualshockers.com/baldur-gate-3-interview-2020/",
+        "url": "https://www.pcgamer.com/larian-studios-swen-vincke-is-loving-players-systems-based-hijinks-in-baldurs-gate-3-everybody-knows-about-the-owlbear-now/",
         "tipo": "entrevista",
         "acessoEm": "2026-12-05",
         "acesso": "lida",
-        "nota": "David Walgrave explica o princípio N+1: situações com soluções sistêmicas e alternativas quando recursos faltam."
+        "nota": "Swen Vincke descreve o foco em unir liberdade sistêmica e narrativa para sustentar rotas alternativas quando o plano principal falha ou falta um recurso (substitui link morto da DualShockers)."
       },
       {
-        "url": "https://no.reddit.com/r/BaldursGate3/comments/1nhs7ts/quests_that_are_auto_completed_when_entering/",
+        "url": "https://www.reddit.com/r/BaldursGate3/comments/1nhs7ts/quests_that_are_auto_completed_when_entering/",
         "tipo": "relato-de-jogador",
         "acessoEm": "2026-12-05",
-        "acesso": "lida",
-        "nota": "Jogador relata confusão sobre encerramento automático de tarefas ao visitar outra área."
+        "acesso": "parcial",
+        "nota": "Jogador relata confusão sobre encerramento automático de tarefas ao visitar outra área; URL normalizada para www.reddit.com (sujeita a login/anti-bot)."
       }
     ],
     "evidencia": {
@@ -175,7 +175,7 @@
       "cabe": "Instituições fictícias com papéis e autorizações claros.",
       "cuidado": "Não apresentar formulário ou contato inventado como serviço real."
     },
-    "confianca": "alta",
+    "confianca": "media",
     "direitos": {
       "inspira": "Rota alternativa que respeita permissões e conhecimento.",
       "nuncaCopiar": "Personagens, diálogos, missões, arquitetura e habilidades distintivas."
@@ -206,11 +206,11 @@
     ],
     "fontes": [
       {
-        "url": "https://www.dualshockers.com/baldur-gate-3-interview-2020/",
+        "url": "https://www.eurogamer.net/divinity-baldurs-gate-3-choices-linear",
         "tipo": "entrevista",
         "acessoEm": "2026-12-05",
         "acesso": "lida",
-        "nota": "David Walgrave explica o princípio N+1: situações com soluções sistêmicas e alternativas quando recursos faltam."
+        "nota": "Entrevista com Swen Vincke e Adam Smith na Eurogamer sobre escolhas com consequências duradouras, nuances entre facções e reatividade narrativa em BG3 (substitui link morto da DualShockers)."
       }
     ],
     "evidencia": {
@@ -259,7 +259,7 @@
       "cabe": "Associações e atividades ficcionais com recurso compartilhado.",
       "cuidado": "Preservar acesso básico e não tratar direito essencial como barganha."
     },
-    "confianca": "alta",
+    "confianca": "media",
     "direitos": {
       "inspira": "Reatividade a interesses e escolhas.",
       "nuncaCopiar": "Personagens, alianças, cenas e decisões distintivas de BG3."

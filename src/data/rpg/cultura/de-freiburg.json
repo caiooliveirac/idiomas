@@ -962,7 +962,7 @@
         "verificacao": "consultada"
       }
     ],
-    "contexto": "Não atribuir cursos, salas ou matrícula de mulheres do século XXI à primeira turma.",
+    "contexto": "Não atribuir cursos, salas ou matrícula de mulheres do século XXI à primeira turma. Nota de fontes: o Uniseum informa 214 estudantes no início das aulas em 1460; a página geral de história da universidade registra 215 inscritos no primeiro semestre.",
     "usoNarrativo": "Comparar a primeira turma com o movimento estudantil atual."
   },
   {
@@ -1078,22 +1078,21 @@
     "certeza": "media",
     "fontes": [
       {
-        "url": "https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/der_industrialisierte_nationalstaat/nachhaltiges-freiburg/zeittafel.htm",
-        "instituicao": "Landesbildungsserver Baden-Württemberg",
-        "acesso": "2026-12-04",
-        "trecho": "A cronologia usada pela pesquisa da frente #168 situa a chegada da ferrovia em 1845.",
+        "url": "https://www.freiburg.de/pb/%2CLde_DE/231015.html",
+        "instituicao": "Prefeitura de Freiburg — Stadtgeschichte",
+        "acesso": "2026-12-05",
+        "trecho": "O resumo oficial da história municipal registra que em 1845 partiu o primeiro trem da nova estação de Freiburg rumo a Offenburg (substituindo o antigo link desativado de schule-bw.de).",
         "tipo": "institucional",
-        "verificacao": "herdada",
-        "nota": "docs/rpg-visao-backlog.md, registro de 04/12/2026; não refeita por instrução da #347."
+        "verificacao": "consultada"
       },
       {
         "url": "https://de.wikipedia.org/wiki/Freiburg_(Breisgau)_Hauptbahnhof",
         "instituicao": "Wikipedia (referência do episódio #312)",
         "acesso": "2026-12-05",
-        "trecho": "A pesquisa registrada no pack anterior indica 30/07/1845 e a locomotiva Zähringen.",
+        "trecho": "Registra a abertura solene da estação em 30 de julho de 1845 e a chegada do trem puxado pela locomotiva Zähringen.",
         "tipo": "referencia",
-        "verificacao": "herdada",
-        "nota": "Comentário do pack historia-trem.ts (#312, 05/12/2026); não reaberta por escopo. O detalhe do dia e nome ainda depende desse registro anterior. Em busca incidental de fotos apareceu um resultado de ficha do Augustinermuseum com data divergente (23/07; ficha não conferida integralmente): https://onlinesammlung.freiburg.de/en/object/F18DAAAC4AC63C99EBBFB09FFAFA7606. Pendência editorial; mantida a versão já curada com certeza média."
+        "verificacao": "consultada",
+        "nota": "Verificada na revisão #384 (05/12/2026); mantém certeza média pela pendência editorial sobre a ficha do Augustinermuseum (23/07 vs 30/07)."
       }
     ],
     "contexto": "O relógio de bolso, o convite, Anton Kern e a lista nominal do episódio são ficção do jogo. Não usar o evento antes de 30/07/1845. Não atribuir ao museu a confirmação dessa data sem conciliar seus catálogos. Até conciliar a divergência de catálogo, não usar a data do dia como única pista de um mistério.",
