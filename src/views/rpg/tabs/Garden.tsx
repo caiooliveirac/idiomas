@@ -2,7 +2,7 @@
 // Regras em src/lib/rpg/imoveis.ts; aqui só desenha e salva. Nada paga XP (D-84).
 import { useEffect, useState } from 'react'
 import { count, type Inventory } from '../../../lib/rpg/items'
-import { BEETE, SAATEN, colher, estadoBeet, loadGarten, plantar, saatById, saveGarten, temGarten, valorColheita, venderColheita, type GartenState } from '../../../lib/rpg/imoveis'
+import { BEETE, SAATEN, compraColheitaCheia, colher, estadoBeet, loadGarten, plantar, saatById, saveGarten, temGarten, valorColheita, venderColheita, type GartenState } from '../../../lib/rpg/imoveis'
 import { eDono } from '../../../lib/rpg/banca'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 
@@ -67,7 +67,7 @@ export function Garden({ inv, onInv }: { inv: Inventory; onInv?: (inv: Inventory
         <div className="mt-3 text-[13.5px]">
           <p>Na Bolsa: {colheita.map(s => `${count(inv, s.ernte)} × ${s.glosa}`).join(', ')}.</p>
           <button className="btn sm mt-1" onClick={() => { const r = venderColheita(st, inv, WORLD_CATALOG, dono); if (r.ok === false) setMsg(r.motivo); else { salvar(r); setMsg(`Vendido na banca: +${r.ganho} €.`) } }}>
-            Levar para a banca ({valor} €{dono ? '' : ', a Frau Yilmaz paga metade para revender'})
+            Levar para a banca ({valor} €{dono ? '' : compraColheitaCheia(inv) ? ', a Lea compra pelo preço cheio' : ', a Frau Yilmaz paga metade para revender'})
           </button>
         </div>
       )}

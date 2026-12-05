@@ -101,6 +101,7 @@ export function colher(st: GartenState, inv: Inventory, cat: Catalog, ix: number
 // Levar a colheita para a banca: como dono do ponto, o preço cheio; cobrindo o turno, a Frau Yilmaz
 // compra pela metade para revender.
 export function valorColheita(inv: Inventory, dono: boolean): number {
+  dono = dono || compraColheitaCheia(inv)
   const v = SAATEN.reduce((s, x) => s + count(inv, x.ernte) * x.venda, 0)
   return Math.floor(dono ? v : v / 2)
 }
@@ -129,3 +130,40 @@ export const GARTEN_PATH = 'rpg/casa/garten'
 const mem = estadoGravando(GARTEN_PATH, cleanGarten)
 export const loadGarten = mem.load
 export const saveGarten = mem.save
+
+// ---------- Loja na Altstadt (packs/casa-laden.ts) ----------
+// Um ponto vazio na Konviktstraße, pelo programa de uso temporário da cidade: você não paga aluguel
+// (abstrato, como o da moradia), escolhe quem opera e recebe uma parte por dia jogado. Cada lojista muda
+// o jogo de um jeito: a torrefação compra a colheita do jardim pelo preço cheio; o encadernador paga
+// pouco, mas todo dia; o conserto de celular paga mais e fecha um dia em quatro.
+export const LADEN_SCHLUESSEL = 'casa-laden-schluessel'
+export const LADEN_THEKE = 'casa-laden-theke'
+
+export interface Lojista { id: string; contrato: string; nome: string; negocio: string; porDia: number; falta?: (diaIx: number) => boolean; desculpa?: string; efeito: string }
+export const LOJISTAS: Lojista[] = [
+  { id: 'lea', contrato: 'casa-laden-vertrag-lea', nome: 'Lea Wehinger', negocio: 'Kaffeerösterei', porDia: 3, efeito: 'Compra a colheita do seu jardim pelo preço cheio, para o café da casa.' },
+  { id: 'sutter', contrato: 'casa-laden-vertrag-sutter', nome: 'Herr Sutter', negocio: 'Buchbinderei', porDia: 2, efeito: 'Paga pouco, mas nunca falha.' },
+  { id: 'emre', contrato: 'casa-laden-vertrag-emre', nome: 'Emre', negocio: 'Handyreparatur', porDia: 5, falta: ix => ix % 4 === 0, desculpa: 'Heute zu – die Ersatzteile hängen noch beim Zoll.', efeito: 'Paga mais, mas fecha um dia em quatro.' },
+]
+export const lojistaDe = (inv: Inventory) => count(inv, LADEN_SCHLUESSEL) > 0 ? LOJISTAS.find(l => count(inv, l.contrato) > 0) : undefined
+export const compraColheitaCheia = (inv: Inventory) => lojistaDe(inv)?.id === 'lea'
+
+const diaIx = (dia: string) => Math.floor(Date.parse(`${dia}T00:00:00Z`) / 864e5)
+
+export type RendaLoja = { estado: 'sem-loja' | 'sem-lojista' | 'recebido' | 'fechado' | 'a-receber'; lojista?: Lojista; valor: number }
+export function rendaDaLoja(inv: Inventory, dia: string): RendaLoja {
+  if (count(inv, LADEN_SCHLUESSEL) === 0) return { estado: 'sem-loja', valor: 0 }
+  const l = lojistaDe(inv)
+  if (!l) return { estado: 'sem-lojista', valor: 0 }
+  const valor = l.porDia + (count(inv, LADEN_THEKE) > 0 ? 1 : 0) // balcão montado: a loja vende mais
+  if (inv.ops.includes(`casa:laden:${dia}`)) return { estado: 'recebido', lojista: l, valor }
+  if (l.falta?.(diaIx(dia))) return { estado: 'fechado', lojista: l, valor: 0 }
+  return { estado: 'a-receber', lojista: l, valor }
+}
+
+export function receberDaLoja(inv: Inventory, cat: Catalog, dia: string) {
+  const r = rendaDaLoja(inv, dia)
+  if (r.estado === 'recebido') return { ok: true as const, inv, repetida: true }
+  if (r.estado !== 'a-receber') return { ok: false as const, inv, motivo: r.estado === 'fechado' ? `${r.lojista!.nome} não abriu hoje` : 'a loja ainda não tem quem opere' }
+  return applyOp(inv, { id: `casa:laden:${dia}`, kind: 'obter', add: { euro: r.valor } }, cat)
+}

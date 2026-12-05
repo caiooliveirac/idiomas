@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { applyOp, count, emptyInventory, type Inventory } from './items'
 import { WORLD_CATALOG } from './stories'
-import { GARTEN_SCHLUESSEL, SAATEN, cleanGarten, colher, emptyGarten, estadoBeet, naEpoca, plantar, saatById, valorColheita, venderColheita } from './imoveis'
+import { GARTEN_SCHLUESSEL, SAATEN, cleanGarten, receberDaLoja, rendaDaLoja, colher, emptyGarten, estadoBeet, naEpoca, plantar, saatById, valorColheita, venderColheita } from './imoveis'
 import { validate } from './validate'
 import { gartenQuest } from './packs/casa-kleingarten'
 
@@ -65,5 +65,36 @@ describe('Kleingarten (imoveis.ts)', () => {
   it('estado salvo sujo vira estado válido', () => {
     expect(cleanGarten({ beete: [{ saat: 'x', dia: '2026-12-01' }, { saat: 'knoblauch', dia: 'ontem' }, { saat: 'knoblauch', dia: '2026-12-01' }], plantios: -3 }))
       .toEqual({ beete: [null, null, { saat: 'knoblauch', dia: '2026-12-01' }], plantios: 0, vendas: 0 })
+  })
+})
+
+describe('loja na Altstadt (imoveis.ts)', () => {
+  const comLoja = (extra: Record<string, number>): Inventory => {
+    const r = applyOp(emptyInventory(), { id: 'l', kind: 'obter', add: { 'casa-laden-schluessel': 1, ...extra } }, cat)
+    if (r.ok === false) throw new Error(r.motivo)
+    return r.inv
+  }
+  it('a história passa no validador sem dinheiro nem skill', async () => {
+    const { ladenQuest } = await import('./packs/casa-laden')
+    expect(validate(ladenQuest(), cat).erros).toEqual([])
+  })
+  it('sem lojista não rende; com balcão rende 1 € a mais; uma vez por dia', () => {
+    expect(rendaDaLoja(emptyInventory(), '2026-12-05').estado).toBe('sem-loja')
+    expect(rendaDaLoja(comLoja({}), '2026-12-05').estado).toBe('sem-lojista')
+    const inv = comLoja({ 'casa-laden-vertrag-sutter': 1, 'casa-laden-theke': 1 })
+    expect(rendaDaLoja(inv, '2026-12-05')).toMatchObject({ estado: 'a-receber', valor: 3 })
+    const r = receberDaLoja(inv, cat, '2026-12-05')
+    if (r.ok === false) throw new Error(r.motivo)
+    expect(count(r.inv, 'euro')).toBe(3)
+    expect(rendaDaLoja(r.inv, '2026-12-05').estado).toBe('recebido')
+    const again = receberDaLoja(r.inv, cat, '2026-12-05')
+    expect(again.ok && count(again.inv, 'euro')).toBe(3)
+  })
+  it('o Emre fecha um dia em quatro; a Lea compra a colheita pelo preço cheio', () => {
+    const emre = comLoja({ 'casa-laden-vertrag-emre': 1 })
+    const dias = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].map(d => rendaDaLoja(emre, d).estado)
+    expect(dias.filter(e => e === 'fechado').length).toBe(1)
+    const lea = comLoja({ 'casa-laden-vertrag-lea': 1, 'casa-ernte-knoblauch': 3 })
+    expect(valorColheita(lea, false)).toBe(3)
   })
 })
