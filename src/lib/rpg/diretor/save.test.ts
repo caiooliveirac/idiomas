@@ -5,7 +5,7 @@ import { xpFor } from '../../game/economy'
 import { emptyInventory } from '../items'
 import { emptyWorld } from '../bonds'
 import { INV_PATH } from '../save'
-import { contextoEm, sessao, transicao, jogar, opDiretor } from './index'
+import { contextoEm, sessao, transicao, jogar, opDiretor, FAMILIAS } from './index'
 import { DIRETOR_PATH, carregarDiretor, carregarRecursos, instanciaPath, persistirDiretor } from './save'
 import type { Recursos } from './types'
 
@@ -24,9 +24,10 @@ describe('Diário persistido (store e log W01 reais, localStorage em memória)',
   it('recupera recibo interrompido, respeita o ledger e o id da evidência, inclusive ao mudar de mês', async () => {
     vi.useFakeTimers()
     vi.stubGlobal('localStorage', storageEmMemoria())
+    const familias = FAMILIAS.filter(f => ['dir-achados', 'dir-caderno'].includes(f.id))
     const r = base(), dia = '2026-12-31', t = Date.parse(dia + 'T10:00:00Z')
     const antes = await carregarDiretor(() => 'save-teste')
-    let w = sessao(antes, contextoEm(new Date(t), r, 'de', 'A0'), 1)
+    let w = sessao(antes, contextoEm(new Date(t), r, 'de', 'A0'), 1, familias)
     const i = w.instancias.find(i => i.familia === 'dir-achados')!
     w = transicao(w, i.id, 'aceitar', dia, 1).estado
     const p = jogar(w, i.id, i.def.inicio, 'aviso-ajuda', dia, t, r, {})
@@ -59,7 +60,7 @@ describe('Diário persistido (store e log W01 reais, localStorage em memória)',
     await flushEvents()
     expect(replay.recursos.inv).toEqual(salvo.recursos.inv)
     expect(await readEvents('de', 'roleplay_turn')).toEqual(ev)
-    const amanha = sessao(replay.estado, contextoEm(new Date('2027-01-01T10:00:00Z'), replay.recursos, 'de', 'A0'), 2)
+    const amanha = sessao(replay.estado, contextoEm(new Date('2027-01-01T10:00:00Z'), replay.recursos, 'de', 'A0'), 2, familias)
     const final = await persistirDiretor(replay.estado, amanha, replay.recursos)
     expect(final.recursos.inv).toEqual(salvo.recursos.inv)
     expect((await db.get<{ meses: string[] }>(DIRETOR_PATH))?.meses).toEqual(['2026-12','2027-01'])

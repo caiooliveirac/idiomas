@@ -3,11 +3,15 @@ import { emptyInventory, applyOp } from '../items'
 import { emptyWorld } from '../bonds'
 import { WORLD_CATALOG } from '../stories'
 import { validate } from '../validate'
-import { FAMILIAS, combinacoes, compilar, contextoEm, contextoComEstado, vazio, sessao, transicao, jogar, reconciliar,
+import { FAMILIAS, combinacoes, compilar, contextoEm, contextoComEstado, vazio, sessao as sessaoReal, transicao, jogar, reconciliar,
   fatosDe, ganchosPendentes, totalAbertas, ofertasNoDia, somarDias, diasEntre, COOLDOWN, chaveSlots,
   cleanEstado, cleanInstancia, opDiretor, confirmarIntegracao, elegivel, satisfaz } from './index'
 import type { EstadoDiretor, Familia, GanchoPendente, Instancia, Recursos, Contexto, Comando } from './types'
 
+// Cenários de regressão dos dois contratos-semente. O playtest de catálogo completo está
+// em familias-t4.test.ts; não depende de um sorteio ainda escolher estes dois exemplos.
+const SEMENTES = FAMILIAS.filter(f => ['dir-achados', 'dir-caderno'].includes(f.id))
+const sessao = (w: EstadoDiretor, c: Contexto, dia: number, familias: readonly Familia[] = SEMENTES) => sessaoReal(w, c, dia, familias)
 const base = (): Recursos => ({ inv: emptyInventory(), bonds: { ...emptyWorld(), dia: 1 }, skills: {}, prov: {} })
 const dia0 = '2026-12-05'
 const em = (dia = dia0, r = base(), hora = 10) => contextoEm(new Date(`${dia}T${String(hora).padStart(2,'0')}:00:00`), r, 'de', 'A0')
@@ -77,7 +81,7 @@ describe('Diretor de Mundo: gramática e compilação', () => {
 describe('Diretor de Mundo: seleção e continuidade', () => {
   it('mesma semente e estado dão o mesmo snapshot (não depende da ordem de registro)', () => {
     const a = seed()
-    const b = sessao(vazio('semente-A'), em(), 1, [...FAMILIAS].reverse())
+    const b = sessao(vazio('semente-A'), em(), 1, [...SEMENTES].reverse())
     expect(a).toEqual(b)
     expect(sessao(a, em(), 1)).toBe(a)
     const x = cleanEstado({ semente: a.semente, visita: a.visita }, JSON.parse(JSON.stringify(a.instancias)), 'outra')
