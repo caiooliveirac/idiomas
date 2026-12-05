@@ -23,24 +23,26 @@ A conclusão não é “reescrever tudo”: preservar o agendador, o contrato de
 
 ### Execução, não promessa
 
-Node v24.23.0, npm 11.21.3, checkout limpo e dependências já instaladas (`node_modules` presente, `npm ci` dispensado). Executei check e build uma vez, um após o outro, sem editar produto; tempos de parede medidos pelo `time` do Bash. A primeira tentativa de cronometrar usou `/usr/bin/time`, inexistente (`/bin/bash: line 1: /usr/bin/time: No such file or directory`); não chegou a rodar npm nessa tentativa. A execução válida:
+Node v24.23.0, npm 11.21.3, dependências já instaladas (`node_modules` presente, `npm ci` dispensado). Na auditoria inicial, `npm run check` passou em 45,547 s (Vitest 41,96 s) e `npm run build` em 4,002 s (Vite 3,18 s). A primeira tentativa de cronometrar usou `/usr/bin/time`, inexistente (`/bin/bash: line 1: /usr/bin/time: No such file or directory`); não chegou a rodar npm nessa tentativa. Todos os tempos de parede válidos foram medidos pelo `time` do Bash.
 
-| Comando | Resultado observado |
+**Rodada de correção (#139):** depois da auditoria verde, o check do orquestrador falhou por `TestTimeoutError: Test timed out in 5000ms.` em `src/data/lang/lex.test.ts:36` (947 passaram, 3 pulados, 1 falhou; Vitest 69,26 s, conforme log da issue). Na repetição local desta rodada o mesmo teste dos 25 pares de JSON levou 5,203 s, com a mesma falha de timeout; os outros 947 passaram e 3 foram pulados (check exit 1, 57,394 s; Vitest 49,42 s). O build não foi executado nessa tentativa, pois o check falhou. Conforme autorização específica do dono, aumentei **apenas** o timeout desse `it` para 30 s em `src/data/lang/lex.test.ts:53`, com comentário sobre a concorrência no servidor compartilhado. Nenhuma asserção, dado, timeout global ou código de produto mudou. A suíte isolada (`npx --no-install vitest run src/data/lang/lex.test.ts`) passou: 3/3 testes, 9,81 s de duração do Vitest. Em seguida, a verificação completa ficou verde:
+
+| Comando | Resultado observado na verificação final |
 |---|---|
-| `npm run check` (`package.json`: tsc → oxlint --deny-warnings → vitest run) | exit 0; 45,547 s (Vitest 41,96 s); **75/75 arquivos passaram, 948 testes passaram, 3 pulados, 951 total**, zero falhas. Sem erros do compilador/lint. |
-| `npm run build` (Vite + `scripts/artifact.mjs`) | exit 0; 4,002 s; Vite 8.4.1 compilou 625 módulos em 3,18 s; inlining de JS e CSS; sem aviso de chunk/erro. |
-| `du -sh dist; du -sb dist` | 15 MiB arredondados no disco; 14.647.927 bytes de tamanho aparente da árvore. |
-| `dist/index.html` | 2.133.143 bytes (Vite: 2.133,14 kB; gzip 649,86 kB). |
-| `dist/artifact.html` | 7.705.655 bytes (script: 7.525 KiB); ~48% de um teto de 16 MB decimais (D-01/D-85). |
+| `npm run check` (`package.json`: tsc → oxlint --deny-warnings → vitest run) | exit 0; 58,483 s (Vitest 53,06 s); **75/75 arquivos passaram, 948 testes passaram, 3 pulados, 951 total**, zero falhas. Sem erros do compilador/lint. |
+| `npm run build` (Vite + `scripts/artifact.mjs`) | exit 0; 7,007 s; Vite 8.4.1 compilou 625 módulos em 5,36 s; inlining de JS e CSS; sem avisos ou erros nesta execução. |
+| `du -sh dist; du -sb dist` | 15 MiB arredondados no disco; 14.647.929 bytes de tamanho aparente da árvore. |
+| `dist/index.html` | 2.133.144 bytes (Vite: 2.133,14 kB; gzip 649,87 kB). |
+| `dist/artifact.html` | 7.705.656 bytes (script: 7.525 KiB); ~48% de um teto de 16 MB decimais (D-01/D-85). |
 
-Saída-chave do Vitest:
+Saída-chave do Vitest final:
 ```text
  Test Files  75 passed (75)
       Tests  948 passed | 3 skipped (951)
-   Duration  41.96s (tests 64%, transform 22%, import 12%, worker 2%)
+   Duration  53.06s (tests 77%, import 14%, transform 7%, worker 2%)
 ```
 
-Os 3 skips são as duas variantes não alemãs do teste que exige gênero/plural/IPA alemães em `src/data/lang/pack.test.ts:133` (ja/ar) e o teste condicionado à presença do banner real de Blender 4.2.9 em `scripts/world/hd_people.test.mjs:79`. Não são falhas. **`src/data/lang/lex.test.ts` passou; não aumentei o timeout**. O runner indicou 75 workers isolados (~153 ms de startup cada; estimativa do próprio runner de ~11,34 s poupáveis sem isolamento — não medir como ganho nem desligar isolamento às cegas). O build mostrou apenas aviso informativo `[PLUGIN_TIMINGS]`: callbacks JS consumiram 2,3 s (72%), dos quais 2,1 s do Tailwind. A falha anterior de 5 s do teste de léxico, relatada na issue, é crível: o teste importa/globa todos os 50 JSON e parseia todos os pacotes; hoje não se repetiu. Propor medir estabilidade sob concorrência e limitar workers se necessário, não afrouxar o check.
+Os 3 skips são as duas variantes não alemãs do teste que exige gênero/plural/IPA alemães em `src/data/lang/pack.test.ts:133` (ja/ar) e o teste condicionado à presença do banner real de Blender 4.2.9 em `scripts/world/hd_people.test.mjs:79`. Não são falhas. O runner final indicou 75 workers isolados (~249 ms de startup cada; estimativa do próprio runner de ~18,41 s poupáveis sem isolamento — não medir como ganho nem desligar isolamento às cegas). Na auditoria inicial o build mostrou aviso informativo `[PLUGIN_TIMINGS]`: callbacks JS consumiram 2,3 s (72%), dos quais 2,1 s do Tailwind; não reapareceu na correção. Os tamanhos iniciais eram 2.133.143 bytes no site, 7.705.655 no Artifact e 14.647.927 na árvore dist; os dois HTML cresceram 1 byte cada, coerente com o `+` de árvore suja que `vite.config.ts` acrescenta à versão na hora do build. O conteúdo funcional é o mesmo da base auditada. O teste de léxico importa/globa todos os 50 JSON e parseia todos os pacotes; medir a estabilidade sob concorrência e investigar o custo no futuro, sem retirar cobertura nem afrouxar o restante do check. O limite localizado de 30 s reduz a fragilidade observada, não prova que a duração nunca voltará a excedê-lo.
 
 ### Distribuição dos testes
 

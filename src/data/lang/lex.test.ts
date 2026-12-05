@@ -33,6 +33,7 @@ describe('camada léxica (I-21, D-72)', () => {
     forgetLex()
   })
 
+  // Valida os 25 pares de JSON; a concorrência no servidor compartilhado pode ultrapassar 5 s.
   it('os 25 arquivos gerados: válidos, < 400 KB, glosas no idioma certo e lemas que existem no pacote', () => {
     const codes = LANGS.map(l => l.code)
     for (const code of codes) {
@@ -49,5 +50,5 @@ describe('camada léxica (I-21, D-72)', () => {
       }
       for (const l of Object.keys(j.co || {})) expect(lemmas.has(l), `${code}: ${l}`).toBe(true)
     }
-  })
+  }, 30_000)
 })
