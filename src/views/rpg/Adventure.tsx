@@ -10,21 +10,21 @@ import { app } from '../../state'
 import { speak } from '../../lib/claude'
 import { logEvent, readEvents, type LearningEvent } from '../../lib/events'
 import { TapText } from '../WordSheet'
-import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
-import { count, type Inventory } from '../../lib/rpg/items'
+import { glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
+import { count } from '../../lib/rpg/items'
 import { progress } from '../../lib/rpg/collections'
 import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type ChallengeAttempt } from '../../lib/rpg/quest'
-import { MAP_COLLECTION } from '../../lib/rpg/pilot'
 import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
 import { updateBonds, loadBonds } from '../../lib/rpg/save'
-import { NIVEIS, SKILLS, niveis, nivel, praticar, proximo, type SkillLog } from '../../lib/rpg/skills'
+import { SKILLS, niveis, nivel, praticar } from '../../lib/rpg/skills'
 import { activeEvents, eventById, WORLD_EVENTS } from '../../lib/rpg/calendar'
-import type { Provenance } from '../../lib/rpg/provenance'
 import { useAdventure } from './useAdventure'
-import { FATOS, MEMORIA_FALAS, VISITANTES } from '../../lib/rpg/relogio'
-import { BONDS, PILOT_ID, RELOGIO_ID, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
-import { acompanhar, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
-import { LUNA_GREETINGS } from '../../lib/rpg/luna'
+import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
+import { convidar, convites, encontrar, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
+import { Notebook } from './tabs/Notebook'
+import { Bag } from './tabs/Bag'
+import { Neighbors } from './tabs/Neighbors'
+import { Home } from './tabs/Home'
 
 const PILOT_CATALOG = WORLD_CATALOG
 const PILOT_NPCS = WORLD_NPCS
@@ -40,9 +40,6 @@ type Tab = 'diario' | 'pessoas' | 'bolsa' | 'casa' | 'caderno'
 // o HUD pede uma aba ao abrir a Aventura (window 'idiomas:rpg-abrir', detail {aba}); a janela pode montar depois
 let pedida: Tab | null = null
 if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'pessoas', 'bolsa', 'casa', 'caderno'].includes(a)) pedida = a })
-// histórias jogáveis pelo diário (os capítulos de vínculo entram por Pessoas)
-const HISTORIAS = [{ id: PILOT_ID, nome: 'O mapa da feirante' }, { id: RELOGIO_ID, nome: 'O relógio cuco' }]
-
 export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string; initialStoryId?: string; onClose: () => void }) {
   const [storyId, setStoryId] = useState(initialStoryId)
   const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
@@ -162,7 +159,7 @@ export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string
         <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
-      {tab === 'bolsa' ? <Bag inv={inv} provenance={st.provenance} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} /> : tab === 'pessoas' ? (
+      {tab === 'bolsa' ? <Bag inv={inv} provenance={st.provenance} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={st.skills} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
@@ -275,167 +272,6 @@ function Challenge({ edge, attempt, remember, line, states, hasHelp, helpLevel, 
         </div>
       )}
       {!right && <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>}
-    </div>
-  )
-}
-
-function Notebook({ statesOf }: { statesOf: (l: string) => Map<string, UnitState> }) {
-  return (
-    <div className="grid gap-4">
-      {(['de', 'fr'] as const).map(l => {
-        const st = statesOf(l)
-        const us = UNITS.filter(u => u.lingua === l)
-        const done = us.filter(u => st.get(u.id) === 'dominada').length
-        return (
-          <section key={l}>
-            <h3 className="display text-[17px] mb-1">{l === 'de' ? 'Alemão' : 'Francês'} · {done}/{us.length} reconhecidas em dois dias</h3>
-            <p className="text-[12.5px] text-muted mb-2">O caderno acompanha as expressões que você reconhece ao ler ou ouvir. Acertar sem ajuda em dois dias permite avançar a conversa.</p>
-            <ul className="grid gap-1.5">
-              {us.map(u => {
-                const s = st.get(u.id) || 'nova'
-                return <li key={u.id} className="flex gap-2 items-baseline"><Icon n={s === 'dominada' ? 'star' : s === 'nova' ? 'lock' : 'check'} size={15} />
-                  <span><b className="text-[12px] text-muted mr-1">{u.faixa}</b>Expressões para {u.consigo} <span className="text-muted text-[12.5px]">· {s === 'dominada' ? 'reconhecida em dois dias' : STATE_NAME[s]}</span></span></li>
-              })}
-            </ul>
-          </section>
-        )
-      })}
-    </div>
-  )
-}
-
-function Bag({ inv, provenance }: { inv: Inventory; provenance: Provenance }) {
-  const items = Object.entries(inv.items)
-  const col = progress(inv, MAP_COLLECTION)
-  return (
-    <div className="grid gap-4">
-      <section>
-        <h3 className="display text-[17px] mb-2">Bolsa</h3>
-        {items.length === 0 ? <p className="text-muted">Vazia. Explore e converse para encontrar coisas.</p> : (
-          <ul className="grid gap-1.5">
-            {items.map(([id, n]) => {
-              const d = WORLD_CATALOG.get(id)
-              const origin = provenance[id]
-              return <li key={id} className="flex gap-2 items-baseline"><b>{id === 'euro' ? `€ ${n}` : n > 1 ? `${n}×` : '·'}</b><span>{d?.nome ?? id}{origin && <small className="block text-muted">{origin.lugar} · {origin.quando.split('-').reverse().join('/')}</small>}</span><span className="text-muted text-[13px]">{d?.glosa}{d?.protegido ? ' · item de missão' : ''}</span></li>
-            })}
-          </ul>
-        )}
-      </section>
-      <section>
-        <h3 className="display text-[17px] mb-2">Coleção: {MAP_COLLECTION.nome}</h3>
-        <ul className="grid gap-1.5">
-          {MAP_COLLECTION.pecas.map(p => {
-            const tem = col.tem.includes(p.item)
-            return <li key={p.item} className="flex gap-2 items-baseline"><Icon n={tem ? 'check' : 'lock'} size={16} /><span>{tem ? PILOT_CATALOG.get(p.item)?.glosa : `Falta · ${p.pista}`}</span></li>
-          })}
-        </ul>
-        {col.completa && <p className="mt-2 text-[13.5px]">Coleção completa. O mapa montado está na bolsa.</p>}
-      </section>
-    </div>
-  )
-}
-
-// Vizinhos (RPG-23): quem você conhece, o que lembram de você e os capítulos que eles propõem.
-// Recusar não custa nada e não volta como cobrança; o que foi recusado dá para pedir depois.
-const b0lingua = (npc: string) => WORLD_NPCS[npc]?.lingua || 'de'
-
-function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; onPlay: (questId: string) => void; onChange: (change: (w: BondWorld) => BondWorld) => Promise<boolean> }) {
-  if (!w) return <p className="text-muted">Batendo na porta…</p>
-  // quem lembra de alguma aventura com você: a fala sai do fato mais recente que tem fala
-  const lembram = Object.entries(MEMORIA_FALAS).map(([npc, falas]) => {
-    const m = [...(w.bonds[npc]?.memoria || [])].reverse().find(x => falas[x.fato])
-    return m ? { npc, fala: falas[m.fato] } : null
-  }).filter(Boolean) as { npc: string; fala: { de: string; pt: string } }[]
-  return (
-    <div className="grid gap-4">
-      {lembram.length > 0 && <section className="grid gap-2">
-        <h3 className="display text-[17px]">Quem lembra de você</h3>
-        {lembram.map(({ npc, fala }) => <div key={npc} className="card p-3">
-          <p className="text-[12.5px] text-muted mb-1">{WORLD_NPCS[npc]?.nome}, {WORLD_NPCS[npc]?.papel}</p>
-          {b0lingua(npc) === app.global.current ? <TapText text={fala.de} glossFor={glossForLine('de', fala.de) as any} className="text-[16px] leading-snug" /> : <p lang="de" className="text-[16px] leading-snug">{fala.de}</p>}
-          <p className="text-[13px] text-muted mt-1">{fala.pt}</p>
-          <button className="btn sm mt-2" onClick={() => speak([{ text: fala.de, voice: `npc:${npc}`, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
-        </div>)}
-      </section>}
-      {BONDS.map(b => {
-        const st = w.bonds[b.id]
-        const g = LUNA_GREETINGS[greet[b.id] || 'rotina']
-        const convite = convites([b], w)[0]?.capitulo
-        const pedir = disponiveis(b, w).filter(c => c.id !== convite?.id)
-        const andamento = b.capitulos.filter(c => st?.capitulos[c.id] === 'aceito')
-        const feitos = b.capitulos.filter(c => st?.capitulos[c.id] === 'feito')
-        const podeCompanhia = b.capitulos.some(c => c.companheiro && st?.capitulos[c.id] === 'feito')
-        const who = WORLD_NPCS[b.npc]
-        const tappable = b.lingua === app.global.current
-        return (
-          <section key={b.id} className="grid gap-2">
-            <h3 className="display text-[17px]">{b.nome}</h3>
-            <div className="card p-3">
-              <p className="text-[12.5px] text-muted mb-1">{who?.nome}, {who?.papel}</p>
-              {tappable ? <TapText text={g.de} glossFor={glossForLine(b.lingua, g.de) as any} className="text-[16px] leading-snug" /> : <p lang={b.lingua} className="text-[16px] leading-snug">{g.de}</p>}
-              <p className="text-[13px] text-muted mt-1">{g.pt}</p>
-              <button className="btn sm mt-2" onClick={() => speak([{ text: g.de, voice: `npc:${b.npc}`, language: b.lingua }], b.lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
-            </div>
-            {convite && (
-              <div className="card p-3 grid gap-2">
-                <p className="text-[14.5px]"><b>{convite.titulo}.</b> {convite.convite}</p>
-                <div className="flex flex-wrap gap-2">
-                  <button className="btn" onClick={async () => { if (await onChange(w => responder(w, b.id, convite.id, 'aceitar'))) onPlay(convite.quest) }}>Aceitar</button>
-                  <button className="btn ghost" onClick={() => onChange(w => responder(w, b.id, convite.id, 'recusar'))}>Agora não</button>
-                </div>
-              </div>
-            )}
-            {andamento.map(c => <button key={c.id} className="btn justify-start" disabled={current === c.quest} onClick={() => onPlay(c.quest)}><Icon n="scroll" size={18} /> Continuar: {c.titulo}</button>)}
-            {pedir.map(c => <button key={c.id} className="btn ghost justify-start" onClick={async () => { if (await onChange(w => responder(w, b.id, c.id, 'aceitar'))) onPlay(c.quest) }}><Icon n="chat" size={18} /> Propor a {who?.nome}: {c.titulo}</button>)}
-            {feitos.length > 0 && <ul className="grid gap-1 text-[13.5px]">{feitos.map(c => <li key={c.id} className="flex gap-2 items-baseline"><Icon n="check" size={15} />{c.titulo}</li>)}</ul>}
-            {podeCompanhia && (
-              <label className="flex gap-2 items-center text-[14px]">
-                <input type="checkbox" checked={!!st?.companheiro} onChange={e => { const checked = e.target.checked; void onChange(w => acompanhar(w, b, checked)) }} />
-                A Luna passeia com você pelo mundo
-              </label>
-            )}
-            <p className="text-[12.5px] text-muted">Sem pressa: os capítulos esperam você. Ninguém fica doente, triste ou bravo se você passar um tempo fora, e recusar um convite não custa nada.</p>
-          </section>
-        )
-      })}
-    </div>
-  )
-}
-
-// Casa (direção §11): a estante conta a história das aventuras, com a procedência de cada objeto; e as
-// skills mostram o que cada uma já abre e quanto falta.
-function Home({ inv, prov, skills }: { inv: Inventory; prov: Provenance; skills: SkillLog }) {
-  const guardados = Object.keys(inv.items).filter(id => ['objeto', 'lembranca'].includes(WORLD_CATALOG.get(id)?.kind || '') && prov[id])
-  const fmt = (d: string) => d.split('-').reverse().join('/')
-  return (
-    <div className="grid gap-4">
-      <section>
-        <h3 className="display text-[17px] mb-2">Estante</h3>
-        {guardados.length === 0 ? <p className="text-muted">Vazia por enquanto. Objetos e lembranças das suas aventuras aparecem aqui, com a história de cada um.</p> : (
-          <ul className="grid gap-2">
-            {guardados.map(id => {
-              const d = WORLD_CATALOG.get(id)!
-              const o = prov[id]
-              return <li key={id} className="card p-3">
-                <p className="text-[15px]"><b lang="de">{d.nome}</b> <span className="text-muted text-[13px]">· {d.raridade}</span></p>
-                <p className="text-[13.5px]">{d.glosa}</p>
-                <p className="text-[12.5px] text-muted mt-1">{fmt(o.quando)} · {o.lugar} · {o.titulo}{o.evento ? ` · ${eventById(o.evento)?.de || o.evento}` : ''}{o.com ? ` · com ${WORLD_NPCS[o.com]?.nome || o.com}` : ''}</p>
-              </li>
-            })}
-          </ul>
-        )}
-      </section>
-      <section>
-        <h3 className="display text-[17px] mb-1">Habilidades</h3>
-        <p className="text-[12.5px] text-muted mb-2">Sobem fazendo coisas diferentes no mundo, não estudando nem pagando. Cada nível abre rotas a mais; nenhuma história exige skill.</p>
-        <ul className="grid gap-2">
-          {SKILLS.map(sk => {
-            const n = nivel(skills, sk.id), feito = skills[sk.id]?.length || 0, prox = proximo(skills, sk.id)
-            return <li key={sk.id}><p className="text-[14.5px]"><b>{sk.nome} {n}</b> <span className="text-muted text-[12.5px]">· {prox ? `${feito}/${prox} ações para o nível ${n + 1}` : `nível máximo (${NIVEIS.length})`}</span></p>
-              <p className="text-[13px] text-muted">Serve: {sk.quando.replace(/[.?]$/, m => m === '?' ? '?' : '')}{sk.quando.endsWith('?') ? '' : '.'} Abre: {sk.muda}.</p></li>
-          })}
-        </ul>
-      </section>
     </div>
   )
 }
