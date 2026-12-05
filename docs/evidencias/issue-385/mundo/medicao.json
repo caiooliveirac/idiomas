@@ -1,6 +1,6 @@
 {
-  "notaAmbiente": "Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); compare a medição pareada no mesmo minuto e os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).",
-  "loadavgExecucao": "13.67 9.93 11.20",
+  "notaAmbiente": "Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); a linha de base pareada é histórica de #390; compare os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).",
+  "loadavgExecucao": "18.52 19.01 18.87",
   "perfil": "celular 390x760 dpr 2 · modo Leve · de-altstadt",
   "antes": {
     "commit": "266584c",
@@ -31,7 +31,7 @@
       "loadavg": "14.27 16.81 13.44"
     },
     "comparacaoPareadaMesmoMinuto": {
-      "nota": "Medição pareada em sequência (worktree 266584c vs atual) sob mesma carga do host compartilhado (4 vCPUs, loadavg 14–16).",
+      "nota": "Medição pareada em sequência (worktree 266584c vs t3 #390 (histórico)) sob mesma carga do host compartilhado (4 vCPUs, loadavg 14–16).",
       "antes": {
         "loadavg": "14.27 16.81 13.44",
         "fpsMedio": 4.98,
@@ -59,10 +59,10 @@
     }
   },
   "depois": {
-    "artifactBytes": 9178057,
-    "indexBytes": 3610931,
-    "deltaArtifactBytes": 35368,
-    "deltaArtifactPct": 0.39,
+    "artifactBytes": 9262134,
+    "indexBytes": 3695008,
+    "deltaArtifactBytes": 119445,
+    "deltaArtifactPct": 1.31,
     "celularLeveManha": {
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "canvas": {
@@ -73,17 +73,17 @@
       "modos": [
         "leve"
       ],
-      "quadrosMedidos": 20,
-      "duracaoMs": 3042.7,
-      "fpsMedio": 6.57,
-      "fpsP5": 4.1,
-      "mediaMs": 152.13,
-      "p50Ms": 138.9,
-      "p95Ms": 244.2,
+      "quadrosMedidos": 10,
+      "duracaoMs": 3130,
+      "fpsMedio": 3.19,
+      "fpsP5": 1.94,
+      "mediaMs": 313,
+      "p50Ms": 283,
+      "p95Ms": 516,
       "draws": 58,
       "triangulos": 56230,
-      "geometrias": 57,
-      "texturas": 45,
+      "geometrias": 53,
+      "texturas": 43,
       "poolSize": 6,
       "moradoresVisiveis": 6,
       "reduzido": true
@@ -99,16 +99,16 @@
         "leve"
       ],
       "quadrosMedidos": 10,
-      "duracaoMs": 4938.7,
-      "fpsMedio": 2.02,
-      "fpsP5": 1.47,
-      "mediaMs": 493.87,
-      "p50Ms": 461.6,
-      "p95Ms": 681.1,
-      "draws": 60,
-      "triangulos": 56300,
-      "geometrias": 59,
-      "texturas": 45,
+      "duracaoMs": 3754,
+      "fpsMedio": 2.66,
+      "fpsP5": 2.09,
+      "mediaMs": 375.4,
+      "p50Ms": 377,
+      "p95Ms": 478,
+      "draws": 58,
+      "triangulos": 54446,
+      "geometrias": 55,
+      "texturas": 43,
       "poolSize": 6,
       "moradoresVisiveis": 6,
       "reduzido": true
@@ -128,40 +128,63 @@
       "semRecarregarRegiao": true,
       "nomesManha": [
         "Frau Keller",
-        "Frau Hug",
-        "Herr Gruber",
-        "Jonas Kern",
+        "Stefan Koch",
+        "Martina Seidel",
+        "Clara Vogel",
         "Selin",
         "Herr Kuhn"
       ],
       "nomesNoite": [
-        "Dr. Albrecht",
-        "Herr Brenner",
         "Herr Ruf",
-        "Frau Burkart",
-        "Paula",
-        "Nico Brugger"
+        "Lukas Baier",
+        "Hannah Becker",
+        "Amir Farahani",
+        "Nico Brugger",
+        "Stefan Koch"
       ],
-      "poolSizeNoite": 12
+      "poolSizeNoite": 6
     },
     "celular": {
+      "toqueRealNoMorador": true,
+      "poolAposTrocas": [
+        {
+          "pool": 6,
+          "geo": 55,
+          "tex": 43
+        },
+        {
+          "pool": 6,
+          "geo": 55,
+          "tex": 43
+        },
+        {
+          "pool": 6,
+          "geo": 55,
+          "tex": 43
+        },
+        {
+          "pool": 6,
+          "geo": 55,
+          "tex": 43
+        }
+      ],
       "horaManha": "09h00",
       "horaNoite": "20h30",
       "nomesManha": [
         "Frau Keller",
-        "Frau Hug",
-        "Herr Gruber",
-        "Jonas Kern",
+        "Stefan Koch",
+        "Martina Seidel",
+        "Clara Vogel",
         "Selin",
         "Herr Kuhn"
       ],
       "nomesNoite": [
-        "Dr. Albrecht",
-        "Herr Brenner",
         "Herr Ruf",
-        "Frau Burkart",
-        "Paula",
-        "Nico Brugger"
+        "Lukas Baier",
+        "Hannah Becker",
+        "Amir Farahani",
+        "Nico Brugger",
+        "Stefan Koch"
       ]
     }
   },
