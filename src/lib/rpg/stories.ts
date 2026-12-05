@@ -17,9 +17,12 @@ import { GUIA_PACK } from './packs/guia'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
+import { FESTIVAL_WICHTELN } from './packs/festival-wichteln'
+import { FESTIVAL_NIKOLAUS } from './packs/festival-nikolaus'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
+import { HISTORIA_TREM } from './packs/historia-trem'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
 import { casaPack } from './packs/casa-wohnung'
@@ -106,6 +109,9 @@ export const PACKS: StoryPack[] = [
   PADARIA_PACK,
   SOLAR_PACK,
   GUIA_PACK,
+  HISTORIA_TREM,
+  FESTIVAL_WICHTELN,
+  FESTIVAL_NIKOLAUS,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))

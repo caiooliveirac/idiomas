@@ -2693,6 +2693,83 @@
       }
      ],
      "diaPt": "Sou professora de alemão no colégio. No fim de semana organizo as cartas da minha avó."
+    },
+    "loot-mme-berthier": {
+     "nome": "Madame Berthier",
+     "papel": "fleuriste au marché de Saint-Claire",
+     "idade": "la soixantaine",
+     "onde": "Un stand de fleurs et de plantes au marché de Saint-Claire, sous la halle",
+     "rotina": "Marché le matin, jardin l'après-midi, le soir elle écrit des lettres",
+     "jeito": "Calme, précise, curieuse. Elle parle des plantes comme de vieilles amies.",
+     "registro": "Vouvoie les clients.",
+     "sabe": [
+      {
+       "fato": "La bruyère d'hiver (Erica carnea) fleurit de décembre à avril, même sous la neige.",
+       "fonte": "https://fr.wikipedia.org/wiki/Erica_carnea",
+       "em": "2026-12-05"
+      },
+      {
+       "fato": "Le petit houx (Ruscus aculeatus) porte sa baie rouge au milieu de ce qui ressemble à une feuille.",
+       "fonte": "https://fr.wikipedia.org/wiki/Fragon_petit-houx",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Une plante bien pressée dure plus longtemps qu'une photo.",
+      "En hiver, il faut regarder par terre : tout le monde regarde le ciel."
+     ],
+     "conta": [
+      {
+       "historia": "Elle échange des lettres et des cartes postales avec Herr Faller, à Fribourg, depuis des années.",
+       "ficcao": true
+      },
+      {
+       "historia": "Elle collectionne les cartes postales de Fribourg et en a une boîte pleine.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "reconnaître une plante d'hiver avec le guide",
+      "échanger une carte postale contre une plante pressée"
+     ],
+     "conhece": {
+      "loot-herr-faller": "son correspondant à Fribourg, collectionneur de cartes postales"
+     },
+     "limites": [
+      "Elle ne donne rien pendant la conversation ; le jeu décide."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Bonjour ! Vous venez de Fribourg ?",
+       "Bonjour. Vous cherchez une plante en particulier ?"
+      ],
+      "volta": [
+       "Ah, re-bonjour ! Votre herbier avance ?",
+       "Vous revoilà. Herr Faller m'a parlé de vous."
+      ]
+     },
+     "palavras": [
+      "plante",
+      "fleur",
+      "herbier",
+      "presser",
+      "feuille",
+      "baie",
+      "carte postale",
+      "hiver"
+     ],
+     "dia": "Le matin, je tiens mon stand au marché. L'après-midi, je suis au jardin, et le soir j'écris mes lettres.",
+     "historias": [
+      {
+       "de": "Depuis des années, j'écris à Herr Faller, à Fribourg. Lui m'envoie des cartes postales, moi je lui envoie des plantes pressées.",
+       "pt": "Há anos escrevo para o Herr Faller, em Freiburg. Ele me manda postais, eu mando plantas prensadas para ele."
+      },
+      {
+       "de": "Mon premier herbier, je l'ai fait à dix ans, avec les pages d'un vieil annuaire.",
+       "pt": "Meu primeiro herbário eu fiz aos dez anos, com as páginas de uma lista telefônica velha."
+      }
+     ],
+     "diaPt": "De manhã fico na minha banca do mercado. À tarde estou no jardim, e à noite escrevo minhas cartas."
     }
    }
   }

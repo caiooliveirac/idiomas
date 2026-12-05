@@ -180,6 +180,19 @@ describe('classes: aprendiz de um mestre (RPG-20, escolha do Caio em 05/12)', ()
     expect(cleanClasse({ modelo: 'origem', origem: 'comerciante' })).toEqual({})
     expect(cleanClasse({ modelo: 'mestre', mestre: 'antiquario' })).toEqual({ mestre: 'antiquario' })
   })
+
+  it('técnica no Job 3 dá +1 a mais; Comerciante pede 2 turnos na banca da Frau Yilmaz', async () => {
+    const { virarAprendiz, bonusClasse, JOB_TECNICA } = await import('./classes')
+    const c = { mestre: 'antiquario' }
+    const seis = { avaliacao: ['a', 'b', 'c', 'd', 'e', 'f'] }
+    expect(JOB_TECNICA).toBe(3)
+    expect(bonusClasse(c, { avaliacao: ['a'] })).toEqual({ avaliacao: 1 })
+    expect(bonusClasse(c, seis)).toEqual({ avaliacao: 2 })
+    expect(virarAprendiz({}, 'comerciante', { skills: {}, pareceresCertos: 0, turnosBanca: 1 }).ok).toBe(false)
+    expect(virarAprendiz({}, 'comerciante', { skills: {}, pareceresCertos: 0 }).ok).toBe(false)
+    const r = virarAprendiz({}, 'comerciante', { skills: {}, pareceresCertos: 0, turnosBanca: 2 })
+    expect(r.ok && r.c.mestre).toBe('comerciante')
+  })
 })
 
 describe('a bancada não acaba (revisão do PR #253)', () => {
