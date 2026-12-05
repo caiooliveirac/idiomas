@@ -33,7 +33,7 @@ const commit = (def: QuestDef, state: AdventureSnapshot): CommitFair => async (i
 async function play(def: QuestDef, ids: string[]) {
   for (const id of ids) {
     const s = await loadAdventure(def)
-    expect(await confirmFairAction(def, s, s.run, edge(def, s, id), commit(def, s))).toBe(true)
+    expect(await confirmFairAction(def, s, edge(def, s, id), commit(def, s))).toBe(true)
   }
   return loadAdventure(def)
 }
@@ -41,9 +41,9 @@ async function play(def: QuestDef, ids: string[]) {
 describe('evidência da Feira confirmada no save', () => {
   it('separa seleção independente de ajuda, no idioma da ação, sem produção, XP, FSRS ou domínio', async () => {
     const s = await play(fair, glassPath)
-    await confirmFairAction(fair, s, s.run, edge(fair, s, 'separar-vidro'), commit(fair, s))
+    await confirmFairAction(fair, s, edge(fair, s, 'separar-vidro'), commit(fair, s))
     let p = await play(photo, ['abrir-envelope', 'prova-invertida', 'devolver-invertida'])
-    await confirmFairAction(photo, p, s.run, edge(photo, p, 'arquivar-prova'), commit(photo, p))
+    await confirmFairAction(photo, p, edge(photo, p, 'arquivar-prova'), commit(photo, p))
     await events.flushEvents()
     const logged = await events.readEvents('de')
     expect(logged).toHaveLength(2)
@@ -61,14 +61,14 @@ describe('evidência da Feira confirmada no save', () => {
   it('não cria nova evidência se o visor já tinha sido adquirido e a passagem é repetida após reabrir', async () => {
     const s = await play(fair, glassPath)
     const e = edge(fair, s, 'separar-vidro')
-    await confirmFairAction(fair, s, s.run, e, commit(fair, s))
+    await confirmFairAction(fair, s, e, commit(fair, s))
     await events.flushEvents()
     const before = await events.readEvents('de')
     const saved = await loadAdventure(fair)
     expect(saved.inv.ops).toContain(opIdOf(fair, e))
     await saveAdventure(fair, saved.inv, abandonar(fair, saved.run), saved.revision)
     const retry = await play(fair, glassPath)
-    await confirmFairAction(fair, retry, retry.run, e, commit(fair, retry))
+    await confirmFairAction(fair, retry, e, commit(fair, retry))
     await events.flushEvents()
     expect(await events.readEvents('de')).toEqual(before)
     expect((await loadAdventure(fair)).run.evidencias).toHaveLength(1)
@@ -80,12 +80,12 @@ describe('evidência da Feira confirmada no save', () => {
     await events.flushEvents()
     const before = await events.readEvents('de')
     vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => { throw new Error('quota') })
-    await expect(confirmFairAction(fair, s, s.run, e, commit(fair, s))).rejects.toThrow('quota')
+    await expect(confirmFairAction(fair, s, e, commit(fair, s))).rejects.toThrow('quota')
     expect(await loadAdventure(fair)).toEqual(s)
     expect(await events.readEvents('de')).toEqual(before)
     const results = await Promise.allSettled([
-      confirmFairAction(fair, s, s.run, e, commit(fair, s)),
-      confirmFairAction(fair, s, s.run, e, commit(fair, s)),
+      confirmFairAction(fair, s, e, commit(fair, s)),
+      confirmFairAction(fair, s, e, commit(fair, s)),
     ])
     expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1)
     expect((results.find(r => r.status === 'rejected') as PromiseRejectedResult).reason).toBeInstanceOf(AdventureConflict)
@@ -99,14 +99,14 @@ describe('evidência da Feira confirmada no save', () => {
 
   it('pista de Brandt muda exclusivamente a assistência, nunca fatos de progresso, estado ou bolsa', async () => {
     const s = await play(fair, ['retirar-estojo'])
-    await confirmFairConversation(fair, s, s.run, { topic: 'vidro' }, commit(fair, s))
+    await confirmFairConversation(fair, s, { topic: 'vidro' }, commit(fair, s))
     const saved = await loadAdventure(fair)
     expect(saved.run.flags).toEqual(s.run.flags)
     expect(saved.run.no).toBe(s.run.no)
     expect(saved.inv).toEqual(s.inv)
     expect(step(fair, WORLD_CATALOG, saved.run, saved.inv, 'abrir-gavetas').ok).toBe(false)
     const answer = await play(fair, glassPath.slice(1))
-    await confirmFairAction(fair, answer, answer.run, edge(fair, answer, 'separar-vidro'), commit(fair, answer))
+    await confirmFairAction(fair, answer, edge(fair, answer, 'separar-vidro'), commit(fair, answer))
     expect((await loadAdventure(fair)).run.evidencias[0].tipo).toBe('assistida')
   })
 })
@@ -118,7 +118,7 @@ describe('conversa da Feira sem evidência inventada', () => {
     await db.setNow('rpg/conversa-herr-brandt', { topic: 'foto' })
     const observe = async (notice: FairObservation) => {
       const current = await loadAdventure(fair)
-      return confirmFairConversation(fair, current, current.run, notice, commit(fair, current))
+      return confirmFairConversation(fair, current, notice, commit(fair, current))
     }
     expect(await observe({ fallback: 'sem-microfone' })).toBe(true)
     expect((await loadAdventure(fair)).run.flags).toEqual(s.run.flags)
@@ -154,7 +154,7 @@ describe('conversa da Feira sem evidência inventada', () => {
     const s = await play(fair, ['retirar-estojo'])
     const observe = async (notice: FairObservation) => {
       const current = await loadAdventure(fair)
-      return confirmFairConversation(fair, current, current.run, notice, commit(fair, current))
+      return confirmFairConversation(fair, current, notice, commit(fair, current))
     }
     vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => { throw new Error('quota') })
     const answer = () => confirmedConversationTurn('Welches Glas passt?', '', 'B1', 'abertura', 'texto', observe)
@@ -166,4 +166,33 @@ describe('conversa da Feira sem evidência inventada', () => {
     await events.flushEvents()
     expect(await events.readEvents('de')).toHaveLength(1)
   })
+})
+
+it('a pista da foto consultada noutra aba continua assistida no arquivo após o conflito', async () => {
+  await play(fair, ['retirar-estojo', 'trocar-broche', 'retirar-calco', 'girar-estojo', 'restaurar-bussola', 'guardar-bussola'])
+  const archive = await play(photo, ['abrir-envelope'])
+  const primary = await loadAdventure(fair)
+  await confirmFairConversation(fair, primary, { topic: 'foto' }, commit(fair, primary))
+  // A aba que abriu o arquivo antes da pista carrega a revisão atual após o conflito,
+  // e deve ler as pistas do capítulo anterior dessa mesma revisão, não da montagem.
+  const e = edge(photo, archive, 'arquivar-prova')
+  await expect(confirmFairAction(photo, archive, e, commit(photo, archive))).rejects.toBeInstanceOf(AdventureConflict)
+  const fresh = await loadAdventure(photo)
+  await confirmFairAction(photo, fresh, e, commit(photo, fresh))
+  expect((await loadAdventure(photo)).run.evidencias[0].tipo).toBe('assistida')
+})
+
+it('resposta de gravação perdida após pagar não gera novo evento no reload', async () => {
+  const s = await play(fair, glassPath)
+  const e = edge(fair, s, 'separar-vidro')
+  const set = localStorage.setItem.bind(localStorage)
+  vi.spyOn(localStorage, 'setItem').mockImplementationOnce((key, value) => { set(key, value); throw new Error('resposta perdida') })
+  await expect(confirmFairAction(fair, s, e, commit(fair, s))).rejects.toThrow('resposta perdida')
+  expect(await events.readEvents('de')).toEqual([])
+  const reload = await loadAdventure(fair)
+  expect(reload.run.no).toBe('oficina')
+  expect(reload.inv.items['vidro-b17']).toBe(1)
+  expect(reload.inv.ops).toContain(opIdOf(fair, e))
+  await expect(confirmFairAction(fair, s, e, commit(fair, s))).rejects.toBeInstanceOf(AdventureConflict)
+  expect(await events.readEvents('de')).toEqual([])
 })

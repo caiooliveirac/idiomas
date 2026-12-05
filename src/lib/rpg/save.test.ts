@@ -212,19 +212,36 @@ describe('persistência da aventura', () => {
   })
 
   it('abre os saves #205, #250 e #239 juntos e mantém seus dados após a primeira ação da Feira', async () => {
+    // Formatos persistidos por 320cdef (#205), 2e90fc2 (#250) e 0b77440 (#239):
+    // literais independentes do start() atual, com ações e chaves do ledger antigas.
     const clock = relogioQuest()
-    const oldRun = { ...start(pilot), no: 'pedido' }
-    const clockRun = { ...start(clock), flags: ['legado'] }
+    const oldRun = {
+      quest: 'piloto-mapa', version: 1, no: 'pedido', checkpoint: 'pedido', flags: ['pedido-mapa'],
+      ajuda: {}, terminada: false,
+      evidencias: [{ edge: 'ouvir-pedido', lingua: 'de', modalidade: 'ouvir', alvo: 'entender o pedido e por que a peça faltante importa para ela', tipo: 'independente' }],
+    }
+    const clockRun = {
+      quest: 'feira-relogio', version: 1, no: 'fim', checkpoint: 'entscheidung',
+      flags: ['auftrag', 'tem-cuco', 'anleitung', 'q-alt'], ajuda: {}, terminada: true,
+      evidencias: [{ edge: 'brandt-uhr', lingua: 'de', modalidade: 'ouvir', alvo: 'entender o pedido e o trato', tipo: 'independente' }],
+    }
     const prov = { quando: '2026-12-01', lugar: 'oficina', regiao: 'de-altstadt', quest: clock.id, titulo: clock.titulo }
     const bonds = { dia: 12, ultimaData: '2026-12-04', bonds: { [LUNA_BOND.id]: {
-      capitulos: { [LUNA_BOND.capitulos[0].id]: 'feito' }, feitoEm: { [LUNA_BOND.capitulos[0].id]: 4 },
-      memoria: [{ dia: 4, fato: 'passeio' }], companheiro: true,
+      capitulos: { gassi: 'feito', pfote: 'feito', schlossberg: 'feito' },
+      feitoEm: { gassi: 4, pfote: 5, schlossberg: 8 },
+      memoria: [{ dia: 4, fato: 'feito:gassi' }, { dia: 5, fato: 'feito:pfote' }, { dia: 8, fato: 'feito:schlossberg' }],
+      companheiro: true, visto: '2026-12-04',
     } } }
-    await db.setNow(INV_PATH, { items: { euro: 11, kuckucksuhr: 1, erdbeeren: 2 }, ops: ['legado'] })
+    const oldInventory = {
+      items: { euro: 8, kuckucksuhr: 1, erdbeeren: 2, 'karte-nord': 1, 'notiz-fr': 1 },
+      ops: ['quest:piloto-mapa@1:pedido-yilmaz', 'quest:piloto-mapa@1:trabalho-banca',
+        'quest:feira-relogio@1:uhr', 'quest:feira-relogio@1:kuckuck-alt', 'quest:feira-relogio@1:restauro'],
+    }
+    await db.setNow(INV_PATH, oldInventory)
     await db.setNow(questPath(pilot.id), oldRun)
     await db.setNow(questPath(clock.id), clockRun)
     await db.setNow('rpg/prov', { kuckucksuhr: prov })
-    await db.setNow('rpg/skills', { avaliacao: [clock.id + ':marke'] })
+    await db.setNow('rpg/skills', { fabricacao: ['feira-relogio:einbauen-alt'] })
     await db.setNow('rpg/bonds', bonds)
     const first = await loadAdventure(FAIR_QUEST)
     const out = step(FAIR_QUEST, WORLD_CATALOG, first.run, first.inv, 'aceitar-estojo')
@@ -232,8 +249,8 @@ describe('persistência da aventura', () => {
     await saveAdventure(FAIR_QUEST, out.inv, out.run, first.revision, 'aceitar-estojo')
     for (const path of [INV_PATH, questPath(pilot.id), questPath(clock.id), 'rpg/prov', 'rpg/skills', 'rpg/bonds']) await db.rawDel(path)
     expect(await loadAdventure(clock)).toMatchObject({
-      inv: { items: { euro: 11, kuckucksuhr: 1, erdbeeren: 2, 'corpo-b17': 1 }, ops: ['legado', expect.any(String)] },
-      run: clockRun, provenance: { kuckucksuhr: prov }, skills: { avaliacao: [clock.id + ':marke'] }, bonds,
+      inv: { items: { ...oldInventory.items, 'corpo-b17': 1, 'broche-feira': 1 }, ops: [...oldInventory.ops, 'quest:feira-bussola@1:estojo'] },
+      run: clockRun, provenance: { kuckucksuhr: prov }, skills: { fabricacao: ['feira-relogio:einbauen-alt'] }, bonds,
     })
     expect((await loadAdventure(pilot)).run).toEqual(oldRun)
   })
@@ -250,7 +267,7 @@ describe('persistência da aventura', () => {
   })
 
   it.each([
-    { no: 'passo-inexistente' }, { checkpoint: 'inexistente' }, { flags: null },
+    { no: 'passo-inexistente' }, { checkpoint: 'inexistente' }, { flags: null }, { evidencias: [null] },
   ])('não reinicia uma missão da Feira corrompida da mesma versão (%j)', async patch => {
     const initial = await loadAdventure(FAIR_QUEST)
     const out = step(FAIR_QUEST, WORLD_CATALOG, initial.run, initial.inv, 'aceitar-estojo')
@@ -261,6 +278,19 @@ describe('persistência da aventura', () => {
     await db.setNow(ADVENTURE_PATH, saved)
     await expect(loadAdventure(FAIR_QUEST)).rejects.toThrow(/diário salvo/)
     expect(await db.get(ADVENTURE_PATH)).toEqual(saved)
+  })
+
+  it('um documento transacional JSON null não é uma aventura nova', async () => {
+    await db.setNow(ADVENTURE_PATH, null)
+    await expect(loadAdventure(FAIR_QUEST)).rejects.toThrow(/diário salvo/)
+    expect(localStorage.getItem('id:local/' + ADVENTURE_PATH)).toBe('null')
+  })
+
+  it('um inventário legado corrompido não é migrado por cima dos dados', async () => {
+    await db.setNow(INV_PATH, { items: { euro: '4' }, ops: ['legado'] })
+    await expect(loadAdventure(FAIR_QUEST)).rejects.toThrow(/diário salvo/)
+    expect(await db.get(ADVENTURE_PATH)).toBeNull()
+    expect(await db.get(INV_PATH)).toEqual({ items: { euro: '4' }, ops: ['legado'] })
   })
 
   it('não aceita saldo inválido nem chave op danificada no documento transacional', async () => {

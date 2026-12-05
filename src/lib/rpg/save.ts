@@ -59,6 +59,8 @@ interface AdventureSave {
 export interface AdventureSnapshot {
   inv: Inventory
   run: Run
+  /** Diários da mesma revisão: pistas de um capítulo não podem vir de uma cópia antiga. */
+  runs: Readonly<Record<string, Run>>
   fios: OpenThread[]
   nova: boolean
   provenance: Provenance
@@ -78,15 +80,19 @@ export class AdventureConflict extends Error {
 const invalidSave = () => new Error('Esta versão do jogo não conseguiu ler o diário salvo.')
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const validInventory = (v: unknown): v is Inventory => record(v) && record(v.items) &&
-  Object.values(v.items).every(n => typeof n === 'number' && Number.isSafeInteger(n) && n > 0) &&
+  Object.values(v.items).every(n => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0) &&
   Array.isArray(v.ops) && v.ops.every(o => typeof o === 'string')
+const validEvidence = (e: unknown) => record(e) && typeof e.edge === 'string' &&
+  typeof e.lingua === 'string' && typeof e.alvo === 'string' && typeof e.modalidade === 'string' &&
+  ['ler', 'ouvir', 'falar', 'escrever'].includes(e.modalidade) && (e.tipo === 'independente' || e.tipo === 'assistida')
 const validRun = (id: string, r: unknown): r is Run => record(r) && r.quest === id &&
   typeof r.version === 'number' && Number.isSafeInteger(r.version) && typeof r.no === 'string' &&
   typeof r.checkpoint === 'string' && typeof r.terminada === 'boolean' &&
   Array.isArray(r.flags) && r.flags.every(f => typeof f === 'string') &&
-  Array.isArray(r.evidencias) && record(r.ajuda)
+  Array.isArray(r.evidencias) && r.evidencias.every(validEvidence) && record(r.ajuda) &&
+  Object.values(r.ajuda).every(n => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 5)
 
-async function readSave(): Promise<AdventureSave> {
+async function readSave(retry = true): Promise<AdventureSave> {
   const data = await db.get<AdventureSave>(ADVENTURE_PATH, { strict: true })
   if (data !== null) {
     if (data.v !== 1 || typeof data.revision !== 'string' || !validInventory(data.inv) ||
@@ -104,6 +110,12 @@ async function readSave(): Promise<AdventureSave> {
   // Importa os diários de TODAS as quests ao migrar a bolsa global, inclusive se a primeira
   // atividade aberta depois da atualização for uma quest nova. Os documentos antigos ficam intactos.
   const docs = await db.list('rpg', { strict: true })
+  if (data === null && docs.some(d => d.id === 'aventura')) {
+    // null armazenado não equivale a documento ausente. Se outra aba acabou de
+    // criar a aventura entre get e list, relê uma vez em vez de iniciar outra.
+    if (retry) return readSave(false)
+    throw invalidSave()
+  }
   const runs: Record<string, Run> = {}
   let inv = emptyInventory()
   let provenance: Provenance = {}
@@ -156,7 +168,7 @@ function snapshot(def: QuestDef, data: AdventureSave): AdventureSnapshot {
   if (run && run.version === def.version &&
       (!def.nos.some(n => n.id === run.no) || !def.nos.some(n => n.id === run.checkpoint))) throw invalidSave()
   const fios = arcThreads(data.runs, data.arcLog, data.bonds.dia)
-  return { inv: data.inv, run: cleanRun(def, run), fios, nova: !run, revision: data.revision, provenance: data.provenance, skills: data.skills, bonds: data.bonds, bancada: data.bancada, classe: data.classe }
+  return { inv: data.inv, run: cleanRun(def, run), runs: data.runs, fios, nova: !run, revision: data.revision, provenance: data.provenance, skills: data.skills, bonds: data.bonds, bancada: data.bancada, classe: data.classe }
 }
 
 export async function loadAdventure(def: QuestDef): Promise<AdventureSnapshot> {

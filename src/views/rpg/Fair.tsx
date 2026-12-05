@@ -64,7 +64,7 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
   useEffect(() => { setHint('') }, [node.id])
 
   async function act(edge: Edge) {
-    await confirmFairAction(def, game.snapshot!, primary, edge, game.commit)
+    await confirmFairAction(def, game.snapshot!, edge, game.commit)
   }
   async function translate() {
     if (!translated) await game.commit(inv, { ...run, ajuda: { ...run.ajuda, [node.id]: 4 } })
@@ -74,7 +74,7 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
     if (await game.commit(inv, h.run)) setHint(h.texto)
   }
   async function rememberConversation(observation: FairObservation) {
-    return confirmFairConversation(def, game.snapshot!, primary, observation, game.commit)
+    return confirmFairConversation(def, game.snapshot!, observation, game.commit)
   }
   const broken = !inv.items['vidro-b17'] && !inv.ops.includes('montar:restauro-b17')
   return <GameWindow title={def.titulo} sub={node.lugar} icon="bag" wide onClose={onClose}

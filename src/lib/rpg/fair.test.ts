@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { WORLD_CATALOG as catalog } from './stories'
 import { FAIR_FOLLOWUP as photo, FAIR_QUEST as fair, fairLine, fairMemory, fairReadingAssisted } from './fair'
-import { type Inventory, count, emptyInventory } from './items'
+import { type Inventory, applyOp, count, emptyInventory } from './items'
 import { ajuda, options, start, step, type QuestDef, type Run } from './quest'
 import { validate } from './validate'
 
@@ -36,6 +36,25 @@ describe('Feira das descobertas', () => {
     expect(outcome.run.terminada).toBe(true)
     expect(outcome.run.evidencias.map(e => [e.modalidade, e.tipo])).toEqual([['ler', 'assistida']])
     expect(outcome.inv.items).toEqual({ 'broche-feira': 1, 'bussola-b17': 1 })
+  })
+
+  it('zero euros, broche perdido e vendedores/visitante ausentes não bloqueiam nenhum dos três destinos', () => {
+    const absent = ['herr-brandt', 'herr-meier', 'toni-wehrle']
+    const began = play(fair, ['retirar-estojo'], emptyInventory(), start(fair), absent)
+    const loss = applyOp(began.inv, { id: 'broche-ja-trocado', kind: 'trocar', remove: { 'broche-feira': 1 } }, catalog)
+    if (!loss.ok) throw new Error('broche')
+    const after = play(fair, [
+      'ver-ficha', 'voltar-ficha', 'ver-caderno', 'voltar-caderno', 'abrir-gavetas',
+      'vidro-estreito', 'devolver-estreito', 'vidro-curvo', 'devolver-curvo', 'separar-vidro-ajuda',
+      'testar-com-calco', 'soltar-agulha', 'girar-estojo', 'restaurar-bussola',
+    ], loss.inv, began.run, absent)
+    for (const [action, end] of [['vender-bussola', 'vendida'], ['expor-bussola', 'exposta'], ['guardar-bussola', 'guardada']]) {
+      const finished = play(fair, [action], after.inv, after.run, absent)
+      expect(finished.run).toMatchObject({ no: end, terminada: true })
+      const archived = play(photo, ['abrir-envelope', 'prova-nova', 'devolver-nova', 'prova-invertida', 'devolver-invertida', 'arquivar-prova-ajuda'], finished.inv, start(photo), absent)
+      expect(archived.run.terminada).toBe(true)
+      expect(archived.inv.items['foto-b17']).toBe(1)
+    }
   })
 
   it('comprar consome euros, trocar consome o broche, investigar conserva ambos', () => {
