@@ -1,0 +1,44 @@
+| Modo | Perfil | Entrada | Cache | Utilizável 1 → 2 (ms) | Δ tempo | Quadro 1 → 2 (ms) | Bytes 1 → 2 | Δ bytes |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Site | desktop | hoje | frio | 3600 → 3413 | -5.2% | — | 11.700.242 → 11.700.242 | +0 |
+| Site | desktop | hoje | quente | 2330 → 1742 | -25.2% | — | 297 → 297 | +0 |
+| Site | desktop | jogar | frio | 41092 → 36897 | -10.2% | 41074 → 36891 | 14.356.604 → 14.356.356 | -248 |
+| Site | desktop | jogar | quente | 36628 → 21156 | -42.2% | 36618 → 21132 | 1.022 → 1.022 | +0 |
+| Site | celular | hoje | frio | 3235 → 3176 | -1.8% | — | 11.701.428 → 11.700.499 | -929 |
+| Site | celular | hoje | quente | 1816 → 845 | -53.4% | — | 297 → 297 | +0 |
+| Site | celular | jogar | frio | 23132 → 10796 | -53.3% | 23098 → 10771 | 14.358.138 → 14.374.282 | +16144 |
+| Site | celular | jogar | quente | 18987 → 9373 | -50.6% | 18953 → 9332 | 798 → 798 | +0 |
+| Artifact local | desktop | hoje | frio | 4184 → 1686 | -59.7% | — | 11.200.849 → 11.200.849 | +0 |
+| Artifact local | desktop | hoje | quente | 2561 → 1863 | -27.2% | — | 297 → 297 | +0 |
+| Artifact local | desktop | jogar | frio | 43562 → 22896 | -47.4% | 43549 → 22892 | 11.125.134 → 11.125.134 | +0 |
+| Artifact local | desktop | jogar | quente | 29871 → 21257 | -28.8% | 29863 → 21241 | 13.377 → 13.377 | +0 |
+| Artifact local | celular | hoje | frio | 3376 → 2310 | -31.6% | — | 11.200.849 → 11.200.849 | +0 |
+| Artifact local | celular | hoje | quente | 1760 → 1338 | -24.0% | — | 297 → 297 | +0 |
+| Artifact local | celular | jogar | frio | 26284 → 20229 | -23.0% | 26243 → 19470 | 11.125.134 → 11.125.134 | +0 |
+| Artifact local | celular | jogar | quente | 24055 → 14179 | -41.1% | 24040 → 14141 | 13.377 → 13.377 | +0 |
+execução 1 2026-12-05T10:29:00.262Z 2026-12-05T10:48:51.844Z 1191.58281491 934eac4-938864e75b Google Chrome for Testing 159.0.8154.6 1.65.2
+execução 2 2026-12-05T10:48:54.423Z 2026-12-05T11:02:33.405Z 818.9813617479999 934eac4-938864e75b Google Chrome for Testing 159.0.8154.6 1.65.2
+PROVA: 2 execuções; 96 visitas; D-86/hash e bytes iguais; mediana/pior e totais CDP recalculados; 0 pageerrors.
+Razão máxima tempos: 2.4821121328947133 quadros: 2.1444354696438754 bytes: 1.0011243797768206
+HTTP erros: {(404, '/world/hd/manifest.json'): 39, (503, '/api/corpus/sentences'): 96, (404, '/world/hd/people/parts/manifest.json'): 24}
+Sem conclusão: 132 Sem início: 19 4883 Max parcial: 766
+Viewport Artifact celular: [(980, 2121)]
+Dobra desktop 12 / 12 topo 735 741 viewport 800
+Dobra celular 0 / 12 topo 1089 1095 viewport 844
+Console warning/error únicos: Counter({'Failed to load resource: the server responded with a status of 503 (Service Unavailable)': 96, 'Failed to load resource: the server responded with a status of 404 (Not Found)': 36, 'THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.': 24})
+quente Site desktop hoje 1 local [297, 297, 297] externo [0, 0, 0]
+quente Site desktop hoje 2 local [297, 297, 297] externo [0, 0, 0]
+quente Site desktop jogar 1 local [1022, 1022, 1022] externo [0, 0, 0]
+quente Site desktop jogar 2 local [1022, 1022, 1022] externo [0, 0, 0]
+quente Site celular hoje 1 local [297, 297, 297] externo [0, 215517, 0]
+quente Site celular hoje 2 local [297, 297, 297] externo [0, 0, 0]
+quente Site celular jogar 1 local [798, 798, 798] externo [0, 0, 0]
+quente Site celular jogar 2 local [798, 798, 798] externo [0, 0, 0]
+quente Artifact local, não o publicado desktop hoje 1 local [297, 297, 297] externo [0, 0, 0]
+quente Artifact local, não o publicado desktop hoje 2 local [297, 297, 297] externo [0, 0, 0]
+quente Artifact local, não o publicado desktop jogar 1 local [13377, 13377, 13377] externo [0, 0, 0]
+quente Artifact local, não o publicado desktop jogar 2 local [13377, 13377, 13377] externo [0, 0, 0]
+quente Artifact local, não o publicado celular hoje 1 local [297, 297, 297] externo [0, 0, 0]
+quente Artifact local, não o publicado celular hoje 2 local [297, 297, 297] externo [0, 0, 0]
+quente Artifact local, não o publicado celular jogar 1 local [13377, 13377, 13377] externo [0, 0, 0]
+quente Artifact local, não o publicado celular jogar 2 local [13377, 13377, 13377] externo [0, 0, 0]

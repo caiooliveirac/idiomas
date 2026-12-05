@@ -1,0 +1,77 @@
+$ PORT=0 node server/static.mjs
+idiomas em http://127.0.0.1:42027
+$ IDIOMAS_E2E_URL=http://127.0.0.1:42027 CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium-1255/chrome-linux64/chrome npx --yes -p playwright-core -c 'node scripts/pwa/medir.mjs'
+  frio http://127.0.0.1:42027/#hoje · marco 3860 ms
+  quente http://127.0.0.1:42027/#hoje · marco 2990 ms
+1/3 Site · desktop · #hoje: frio 3860 ms / 11700242 B, quente 2990 ms / 297 B
+  frio http://127.0.0.1:42027/#jogar · marco 37313 ms
+  quente http://127.0.0.1:42027/#jogar · marco 29965 ms
+1/3 Site · desktop · #jogar: frio 37313 ms / 14356356 B, quente 29965 ms / 1022 B
+  frio http://127.0.0.1:42027/#hoje · marco 3176 ms
+  quente http://127.0.0.1:42027/#hoje · marco 1042 ms
+1/3 Site · celular · #hoje: frio 3176 ms / 11700242 B, quente 1042 ms / 297 B
+  frio http://127.0.0.1:42027/#jogar · marco 18048 ms
+  quente http://127.0.0.1:42027/#jogar · marco 15556 ms
+1/3 Site · celular · #jogar: frio 18048 ms / 14374282 B, quente 15556 ms / 798 B
+  frio http://127.0.0.1:42027/artifact.html#hoje · marco 2438 ms
+  quente http://127.0.0.1:42027/artifact.html#hoje · marco 2540 ms
+1/3 Artifact local, não o publicado · desktop · #hoje: frio 2438 ms / 11200849 B, quente 2540 ms / 297 B
+  frio http://127.0.0.1:42027/artifact.html#jogar · marco 32002 ms
+  quente http://127.0.0.1:42027/artifact.html#jogar · marco 28451 ms
+1/3 Artifact local, não o publicado · desktop · #jogar: frio 32002 ms / 11125134 B, quente 28451 ms / 13377 B
+  frio http://127.0.0.1:42027/artifact.html#hoje · marco 2382 ms
+  quente http://127.0.0.1:42027/artifact.html#hoje · marco 1777 ms
+1/3 Artifact local, não o publicado · celular · #hoje: frio 2382 ms / 11200849 B, quente 1777 ms / 297 B
+  frio http://127.0.0.1:42027/artifact.html#jogar · marco 20229 ms
+  quente http://127.0.0.1:42027/artifact.html#jogar · marco 16299 ms
+1/3 Artifact local, não o publicado · celular · #jogar: frio 20229 ms / 11125134 B, quente 16299 ms / 13377 B
+  frio http://127.0.0.1:42027/#hoje · marco 3413 ms
+  quente http://127.0.0.1:42027/#hoje · marco 1742 ms
+2/3 Site · desktop · #hoje: frio 3413 ms / 11700242 B, quente 1742 ms / 297 B
+  frio http://127.0.0.1:42027/#jogar · marco 36897 ms
+  quente http://127.0.0.1:42027/#jogar · marco 18152 ms
+2/3 Site · desktop · #jogar: frio 36897 ms / 14343777 B, quente 18152 ms / 1022 B
+  frio http://127.0.0.1:42027/#hoje · marco 1553 ms
+  quente http://127.0.0.1:42027/#hoje · marco 591 ms
+2/3 Site · celular · #hoje: frio 1553 ms / 11702248 B, quente 591 ms / 297 B
+  frio http://127.0.0.1:42027/#jogar · marco 10796 ms
+  quente http://127.0.0.1:42027/#jogar · marco 7533 ms
+2/3 Site · celular · #jogar: frio 10796 ms / 14374282 B, quente 7533 ms / 798 B
+  frio http://127.0.0.1:42027/artifact.html#hoje · marco 1604 ms
+  quente http://127.0.0.1:42027/artifact.html#hoje · marco 1863 ms
+2/3 Artifact local, não o publicado · desktop · #hoje: frio 1604 ms / 11200849 B, quente 1863 ms / 297 B
+  frio http://127.0.0.1:42027/artifact.html#jogar · marco 19830 ms
+  quente http://127.0.0.1:42027/artifact.html#jogar · marco 21257 ms
+2/3 Artifact local, não o publicado · desktop · #jogar: frio 19830 ms / 11125134 B, quente 21257 ms / 13377 B
+  frio http://127.0.0.1:42027/artifact.html#hoje · marco 2310 ms
+  quente http://127.0.0.1:42027/artifact.html#hoje · marco 1338 ms
+2/3 Artifact local, não o publicado · celular · #hoje: frio 2310 ms / 11200849 B, quente 1338 ms / 297 B
+  frio http://127.0.0.1:42027/artifact.html#jogar · marco 17766 ms
+  quente http://127.0.0.1:42027/artifact.html#jogar · marco 13730 ms
+2/3 Artifact local, não o publicado · celular · #jogar: frio 17766 ms / 11125134 B, quente 13730 ms / 13377 B
+  frio http://127.0.0.1:42027/#hoje · marco 2993 ms
+  quente http://127.0.0.1:42027/#hoje · marco 1258 ms
+3/3 Site · desktop · #hoje: frio 2993 ms / 11700233 B, quente 1258 ms / 297 B
+  frio http://127.0.0.1:42027/#jogar · marco 23455 ms
+  quente http://127.0.0.1:42027/#jogar · marco 21156 ms
+3/3 Site · desktop · #jogar: frio 23455 ms / 14358619 B, quente 21156 ms / 1022 B
+  frio http://127.0.0.1:42027/#hoje · marco 4055 ms
+  quente http://127.0.0.1:42027/#hoje · marco 845 ms
+3/3 Site · celular · #hoje: frio 4055 ms / 11700499 B, quente 845 ms / 297 B
+  frio http://127.0.0.1:42027/#jogar · marco 10641 ms
+  quente http://127.0.0.1:42027/#jogar · marco 9373 ms
+3/3 Site · celular · #jogar: frio 10641 ms / 14374282 B, quente 9373 ms / 798 B
+  frio http://127.0.0.1:42027/artifact.html#hoje · marco 1686 ms
+  quente http://127.0.0.1:42027/artifact.html#hoje · marco 1250 ms
+3/3 Artifact local, não o publicado · desktop · #hoje: frio 1686 ms / 11200849 B, quente 1250 ms / 297 B
+  frio http://127.0.0.1:42027/artifact.html#jogar · marco 22896 ms
+  quente http://127.0.0.1:42027/artifact.html#jogar · marco 18557 ms
+3/3 Artifact local, não o publicado · desktop · #jogar: frio 22896 ms / 11125134 B, quente 18557 ms / 13377 B
+  frio http://127.0.0.1:42027/artifact.html#hoje · marco 2235 ms
+  quente http://127.0.0.1:42027/artifact.html#hoje · marco 910 ms
+3/3 Artifact local, não o publicado · celular · #hoje: frio 2235 ms / 11200849 B, quente 910 ms / 297 B
+  frio http://127.0.0.1:42027/artifact.html#jogar · marco 20523 ms
+  quente http://127.0.0.1:42027/artifact.html#jogar · marco 14179 ms
+3/3 Artifact local, não o publicado · celular · #jogar: frio 20523 ms / 11125134 B, quente 14179 ms / 13377 B
+OK: 24 pares / 48 visitas · 934eac4-938864e75b · /work/repo/docs/evidencias/issue-366
+exit 0; duração comando: 822 s
