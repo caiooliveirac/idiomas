@@ -109,7 +109,7 @@ describe('figurantes da cidade', () => {
         expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.2)
       }
     }
-  })
+  }, 30000) // 100 mil expects: estourava os 5 s com a máquina carregada
   it('desvia dos moradores da Campanha e dá meia-volta no mesmo ponto', () => {
     const avoid = [{ x: 18.6, z: -10.1 }, { x: 0, z: 6 }, { x: -8, z: -4 }]
     for (const e of extrasFor(ES_WORLD, 7, BASES, avoid)) for (const p of avoid) expect(routeDist(e.route, p.x, p.z)).toBeGreaterThanOrEqual(1.5)
