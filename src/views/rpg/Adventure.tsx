@@ -23,7 +23,7 @@ import { loadClasse } from '../../lib/rpg/bancadaSave'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
-import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
+import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
 import { Notebook } from './tabs/Notebook'
 import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
@@ -124,6 +124,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
+  const scene = story.sceneFor?.(node.id)
   const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
 
   const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
@@ -176,9 +177,22 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const visible = opts.filter(o => !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
   const col = story.colecao && progress(inv, story.colecao)
   const euros = count(inv, 'euro')
+  // Nos capítulos de prosa, o Diário é uma cena, não uma lista de todas as outras missões acima
+  // dela. Os outros fios continuam a um toque e o gancho deste arco fica à vista ao concluir.
+  const fioDoArco = (titulo: string) => !!story.arco && titulo.startsWith(story.arco.arc.titulo + ' · ')
+  const listaDiario = (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {HISTORIAS.map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => { setStoryId(h.id); setMsg(null); setHint(null) }}>{h.nome}</button>)}
+        {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
+      </div>
+      <Threads fios={scene && run.terminada ? arcos.fios.filter(f => !fioDoArco(f.titulo)) : arcos.fios} atual={storyId} onPlay={id => { setStoryId(id); setMsg(null); setHint(null) }} />
+    </>
+  )
+  const tituloCena = scene && story.arco?.arc.capitulos.find(c => c.quest === def.id)?.titulo
 
   return (
-    <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
+    <GameWindow title={tituloCena || def.titulo} icon="scroll" wide onClose={onClose}
       sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
       <div className="seg mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%', display: 'flex' }}>
@@ -202,14 +216,13 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3">
-          <div className="flex flex-wrap gap-2">
-            {HISTORIAS.map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => { setStoryId(h.id); setMsg(null); setHint(null) }}>{h.nome}</button>)}
-            {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
-          </div>
-          <Threads fios={arcos.fios} atual={storyId} onPlay={id => { setStoryId(id); setMsg(null); setHint(null) }} />
-          {WORLD_EVENTS.filter(e => e.regiao === node.regiao && def.nos.some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
+          {!scene && listaDiario}
+          {tituloCena && <p className="text-[13px] text-muted">{story.arco!.arc.titulo}</p>}
+          {scene && run.terminada && <Threads fios={arcos.fios.filter(f => fioDoArco(f.titulo))} atual={storyId} onPlay={id => { setStoryId(id); setMsg(null); setHint(null) }} />}
+          {WORLD_EVENTS.filter(e => e.regiao === node.regiao && (scene ? [node] : def.nos).some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
+          {scene && <CenaNarrativa key={def.id + '/' + node.id} cena={scene} />}
           {run.terminada ? (
             <div className="card p-4">
               <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
@@ -218,16 +231,16 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
             </div>
           ) : (
             <>
-              <p className="text-[16px]"><b>Objetivo:</b> {node.objetivo}</p>
+              <p className="text-[16px]">{!scene && <b>Objetivo: </b>}{node.objetivo}</p>
               {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
               {hint && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Ajuda {hint.nivel}/5:</b> {hint.texto}</p>}
               <div className="grid gap-2">
                 {visible.map(({ edge, bloqueio }) => (
-                  <button key={edge.id} className="btn text-left justify-start" disabled={!!bloqueio} title={bloqueio || undefined}
+                  <button key={edge.id} className="btn text-left justify-start" style={{ whiteSpace: 'normal', paddingBlock: 8 }} disabled={!!bloqueio} title={bloqueio || undefined}
                     onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
-                    <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : 'door'} size={18} />
-                    <span>{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] text-muted">{PILOT_NPCS[edge.npc].nome}</span> : null}
-                      {bloqueio && <span className="block text-[12.5px] text-muted">{bloqueio}</span>}</span>
+                    <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : edge.acao === 'perguntar' ? 'chat' : edge.acao === 'ouvir' ? 'ear' : edge.acao === 'ler' ? 'book' : 'door'} size={18} />
+                    <span className="min-w-0">{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] opacity-80">{PILOT_NPCS[edge.npc].nome}</span> : null}
+                      {bloqueio && <span className="block text-[12.5px] opacity-80">{bloqueio}</span>}</span>
                   </button>
                 ))}
               </div>
@@ -239,9 +252,38 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
             </>
           )}
           {col && story.colecao && <p className="text-[12.5px] text-muted">Mapa: {col.tem.length}/{story.colecao.pecas.length} peças{col.faltam[0] && !run.terminada ? ` · próxima pista: ${col.faltam[0].pista}` : ''}</p>}
+          {scene && <details className="border rounded-lg p-3">
+            <summary className="text-[13.5px] cursor-pointer">Outras histórias e fios do Diário</summary>
+            <div className="grid gap-3 mt-3">{listaDiario}</div>
+          </details>}
         </div>
       )}
     </GameWindow>
+  )
+}
+
+// Fala ou documento da história, não pergunta de exercício. Voz, tradução e palavras tocáveis
+// reaproveitam as mesmas ferramentas do Diário, mas ler/ouvir a cena não emite roleplay_turn.
+function CenaNarrativa({ cena }: { cena: StoryScene }) {
+  const cefr = app.global.langs[cena.lingua]?.level
+  const [traducao, setTraducao] = useState(!/^[BC]/.test(cefr || ''))
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => { ref.current?.closest('.hud-win-b')?.scrollTo({ top: 0 }) }, [])
+  return (
+    <section ref={ref} aria-label="Cena da história" className="card p-3 grid gap-2">
+      <p className="text-[13px] text-muted italic">{cena.contexto}</p>
+      {cena.npc && <p className="font-semibold text-[13.5px]">{PILOT_NPCS[cena.npc]?.nome}</p>}
+      <div style={{ whiteSpace: 'pre-line' }}>
+        {cena.lingua === app.global.current
+          ? <TapText text={cena.fala} glossFor={glossForLine(cena.lingua, cena.fala) as any} className="text-[17px] leading-snug" />
+          : <p className="text-[17px] leading-snug" lang={cena.lingua}>{cena.fala}</p>}
+      </div>
+      {traducao && <p className="text-[13.5px] text-muted whitespace-pre-line">{cena.glosa}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn sm" onClick={() => speak([{ text: cena.fala, voice: cena.npc ? `npc:${cena.npc}` : undefined, language: cena.lingua }], cena.lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+        <button className="btn sm ghost" aria-expanded={traducao} onClick={() => setTraducao(t => !t)}>{traducao ? 'Ocultar tradução' : 'Mostrar tradução'}</button>
+      </div>
+    </section>
   )
 }
 

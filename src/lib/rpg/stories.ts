@@ -26,14 +26,25 @@ import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { bancaPack } from './banca'
 import { gartenPack } from './packs/casa-kleingarten'
+import { LANTERNA_PACK } from './packs/lanterna'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
+
+/** Uma fala/inscrição situada, sem desafio nem evidência de avaliação. A ação continua na QuestDef. */
+export interface StoryScene {
+  lingua: 'de' | 'fr'
+  npc?: string
+  contexto: string // direção cênica em português
+  fala: string
+  glosa: string
+}
 
 export interface Story {
   id: string // id da quest
   def: QuestDef
   lineFor: (edgeId: string) => PilotLine | undefined
+  sceneFor?: (nodeId: string) => StoryScene | undefined
   colecao?: CollectionDef
   fim: string // o que a conclusão desbloqueia, em português
   vinculo?: { bond: BondDef; capitulo: string }
@@ -90,6 +101,7 @@ const luna: StoryPack = {
 export const PACKS: StoryPack[] = [
   piloto,
   relogio,
+  LANTERNA_PACK,
   luna,
   ASTRO_PACK,
   lootPack,

@@ -463,15 +463,21 @@
       {
        "historia": "In ihrer Schublade liegen einfache Ersatzkuckucke, die sie nur Leuten gibt, die ihr Werk respektieren.",
        "ficcao": true
+      },
+      {
+       "historia": "Emil Berger war ihr Lehrmeister. Seine Werkbank am Fenster hat sie übernommen. Von den ersten Wintern in Freiburg erzählt sie nur, wenn jemand in Ruhe zuhört.",
+       "ficcao": true
       }
      ],
      "propoe": [
       "eine Uhr Schritt für Schritt mit ihr reinigen und ölen",
-      "später auch andere Fundstücke restaurieren"
+      "später auch andere Fundstücke restaurieren",
+      "die Herkunft eines Fundstücks klären, auch wenn es nichts zu reparieren gibt"
      ],
      "conhece": {
       "herr-brandt": "bringt ihr seine Dachbodenfunde, redet zu viel dabei",
-      "toni-wehrle": "kennt die Familie Wehrle vom Hörensagen"
+      "toni-wehrle": "kennt die Familie Wehrle vom Hörensagen",
+      "dr-lenz": "fragt sie bei alten Fotografien nach deren Herkunft"
      },
      "limites": [
       "Sie repariert nichts, was jemand mit Gewalt geöffnet hat.",
@@ -495,13 +501,20 @@
       "Kuckuck",
       "Werkstatt",
       "Feder",
-      "Zahnrad"
+      "Zahnrad",
+      "Laterne",
+      "Gravur",
+      "Ladenschluss"
      ],
      "dia": "Ich arbeite von acht bis sechs, am Mittwochnachmittag ist zu. Ich repariere lieber, als dass ich verkaufe.",
      "historias": [
       {
        "de": "In meiner Schublade liegen ein paar einfache Kuckucke. Die bekommt nur, wer eine alte Uhr mit Respekt behandelt.",
        "pt": "Na minha gaveta tem alguns cucos simples. Só ganha quem trata um relógio antigo com respeito."
+      },
+      {
+       "de": "Bei Emil Berger habe ich das Handwerk gelernt. Seine Werkbank steht noch am Fenster.",
+       "pt": "Aprendi o ofício com Emil Berger. A bancada dele ainda está junto à janela."
       }
      ],
      "diaPt": "Trabalho das oito às seis; quarta à tarde fecha. Prefiro consertar a vender."
@@ -608,6 +621,10 @@
       {
        "historia": "Im Archiv liegt ein Brief von 1890, in dem der Uhrmacher Johann Wehrle einem Freiburger Kunden schreibt.",
        "ficcao": true
+      },
+      {
+       "historia": "Zur Geschichte der kleinen Werkstätten hat sie auch Bilder aus privaten Familienalben. Aus einem Foto allein lässt sich nicht ablesen, was die Menschen damals gedacht haben.",
+       "ficcao": true
       }
      ],
      "propoe": [
@@ -616,7 +633,8 @@
      ],
      "conhece": {
       "herr-brandt": "schickt ihr Fragen zu Jahreszahlen, die er schon zu wissen glaubt",
-      "jonas-kern": "hat ihr eine alte Brotform gezeigt"
+      "jonas-kern": "hat ihr eine alte Brotform gezeigt",
+      "frau-sommer": "kennt sie über Fotos alter Werkstätten"
      },
      "limites": [
       "Sie erfindet keine Jahreszahlen; was sie nicht belegen kann, sagt sie auch so.",
