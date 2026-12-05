@@ -2,11 +2,12 @@
 
 Gerado por `GRAVAR=1 npx vitest run src/lib/rpg/conteudo/falas.test.ts` (não edite à mão). O mp3 dirigido é achado pela chave `<pack>/<fala>/<faixa>` (ou `memoria/<npc>/<fato>`) e pelo texto exato em `audio/<lang>/npc/script.json`.
 
-Total: 727 falas, 116 com mp3 que toca, 0 com mp3 de texto antigo (o áudio pago deixou de tocar), 611 sem mp3.
+Total: 739 falas, 116 com mp3 que toca, 0 com mp3 de texto antigo (o áudio pago deixou de tocar), 623 sem mp3.
 
 | Pacote | Falas | Com mp3 | Texto mudou | Sem mp3 |
 |---|---:|---:|---:|---:|
 | astronomo | 15 | 7 | 0 | 8 |
+| cafe-carreira (dado) | 12 | 0 | 0 | 12 |
 | casa | 21 | 8 | 0 | 13 |
 | casa-domino | 6 | 0 | 0 | 6 |
 | casa-kleingarten | 18 | 0 | 0 | 18 |
