@@ -27,11 +27,13 @@ import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
 import { Duel } from './world3d/hud/Duel'
 import { Radio } from './world3d/hud/Radio'
 import { Reading } from './world3d/hud/Reading'
+import { Speak } from './world3d/hud/Speak'
+import { Gym } from './world3d/hud/Gym'
 
 /** Encontros de estudo dentro do mundo e a aba de cada um (mesmo núcleo, mesma evidência). */
-type EncKind = 'duel' | 'radio' | 'read'
-const ENC_GO: Record<EncKind, string> = { duel: 'cards', radio: 'ouvir', read: 'ler' }
-const ENC_PLACE: Record<EncKind, string> = { duel: 'Arquivo', radio: 'Rádio', read: 'Biblioteca' }
+type EncKind = 'duel' | 'radio' | 'read' | 'speak' | 'gym'
+const ENC_GO: Record<EncKind, string> = { duel: 'cards', radio: 'ouvir', read: 'ler', speak: 'produzir', gym: 'treinar' }
+const ENC_PLACE: Record<EncKind, string> = { duel: 'Arquivo', radio: 'Rádio', read: 'Biblioteca', speak: 'Praça', gym: 'Turnhalle' }
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
@@ -568,6 +570,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         )}
 
         {play && !room && enc?.kind === 'duel' && <Duel code={p.code} place={enc.place} hud={hud} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'gym' && <Gym code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'speak' && <Speak code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
         {play && !room && enc?.kind === 'read' && <Reading code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
         {play && !room && enc?.kind === 'radio' && <Radio code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
 
