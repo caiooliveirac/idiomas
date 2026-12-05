@@ -182,6 +182,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [photo, setPhoto] = useState(false)
   useEffect(() => { eng.current?.setTags(!photo) }, [photo, ready])
   useEffect(() => { if (!play) setPhoto(false) }, [play])
+  // qualquer interação (conversa, porta, encontro, janela) sai do modo foto, para nada acontecer escondido
+  useEffect(() => { if (photo && (talk || room || enc || win)) setPhoto(false) }, [photo, talk, room, enc, win])
   // rastreador recolhido por padrão (direção de arte: a cena primeiro); a escolha fica gravada
   const [trackOpen, setTrackOpenS] = useState(() => { try { return localStorage.getItem('idiomas.mundo.rastreador') === '1' } catch { return false } })
   const setTrackOpen = (b: boolean) => { setTrackOpenS(b); try { localStorage.setItem('idiomas.mundo.rastreador', b ? '1' : '0') } catch { /* */ } }
