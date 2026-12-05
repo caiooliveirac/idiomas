@@ -1,0 +1,22 @@
+Build local D-86: 934eac4-938864e75b
+$ wc -c dist/index.html dist/artifact.html
+ 3575563 dist/index.html
+ 9142689 dist/artifact.html
+12718252 total
+exit 0
+$ node scripts/pwa/orcamento.mjs
+OK: dist/index.html: 3575563 bytes (base 3575563, +0.000%) — dentro do orçamento
+OK: dist/artifact.html: 9142689 bytes (base 9142689, +0.000%) — dentro do orçamento
+OK: siteInicial: 4229516 bytes (base 4229516, +0.000%) — dentro do orçamento
+exit 0
+$ node scripts/pwa/orcamento.mjs --base "$BASE_TEMP" # referência reduzida em 6%
+FALHA: dist/index.html: 3575563 bytes (base 3361029, +6.383%) — aumento > 5% sem justificativa revisada para estes bytes
+FALHA: dist/artifact.html: 9142689 bytes (base 8594127, +6.383%) — aumento > 5% sem justificativa revisada para estes bytes
+FALHA: siteInicial: 4229516 bytes (base 3975745, +6.383%) — aumento > 5% sem justificativa revisada para estes bytes
+exit 1
+$ node scripts/pwa/orcamento.mjs # base versionada intacta
+OK: dist/index.html: 3575563 bytes (base 3575563, +0.000%) — dentro do orçamento
+OK: dist/artifact.html: 9142689 bytes (base 9142689, +0.000%) — dentro do orçamento
+OK: siteInicial: 4229516 bytes (base 4229516, +0.000%) — dentro do orçamento
+exit 0
+Cópia temporária descartada; JSON versionado permaneceu byte a byte igual durante o teste.

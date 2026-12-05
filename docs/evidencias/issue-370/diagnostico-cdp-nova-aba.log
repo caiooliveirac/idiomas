@@ -1,0 +1,25 @@
+$ PORT=0 node server/static.mjs
+idiomas em http://127.0.0.1:37013
+$ IDIOMAS_E2E_URL=http://127.0.0.1:37013 CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium-1255/chrome-linux64/chrome npx --yes -p playwright-core -c 'node scripts/pwa/medir.mjs'
+  frio http://127.0.0.1:37013/#hoje · marco 4631 ms
+  quente http://127.0.0.1:37013/#hoje · marco 3084 ms
+1/3 Site · desktop · #hoje: frio 4631 ms / 11700233 B, quente 3084 ms / 297 B
+  frio http://127.0.0.1:37013/#jogar · marco 47132 ms
+  quente http://127.0.0.1:37013/#jogar · marco 58980 ms
+1/3 Site · desktop · #jogar: frio 47132 ms / 14343759 B, quente 58980 ms / 1022 B
+  frio http://127.0.0.1:37013/#hoje · marco 4004 ms
+  quente http://127.0.0.1:37013/#hoje · marco 1720 ms
+1/3 Site · celular · #hoje: frio 4004 ms / 11700490 B, quente 1720 ms / 297 B
+  frio http://127.0.0.1:37013/#jogar · marco 22293 ms
+  quente http://127.0.0.1:37013/#jogar · marco 16367 ms
+1/3 Site · celular · #jogar: frio 22293 ms / 14343553 B, quente 16367 ms / 798 B
+  frio http://127.0.0.1:37013/artifact.html#hoje · marco 3918 ms
+  quente http://127.0.0.1:37013/artifact.html#hoje · marco 3178 ms
+1/3 Artifact local, não o publicado · desktop · #hoje: frio 3918 ms / 11200849 B, quente 3178 ms / 297 B
+  frio http://127.0.0.1:37013/artifact.html#jogar · marco 41966 ms
+Par Artifact local, não o publicado / desktop / #jogar falhou: CDP não respondeu: Network.enable
+FALHA medição: Error: CDP não respondeu: Network.enable
+    at Timeout._onTimeout (file:///work/repo/scripts/pwa/medir.mjs:189:14)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+exit 1; duração comando: 254 s

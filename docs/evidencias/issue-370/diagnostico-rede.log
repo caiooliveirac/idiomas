@@ -1,0 +1,68 @@
+  frio http://127.0.0.1:36659/#jogar · marco 60612 ms
+CDP pendentes: [
+  {
+    alvo: 'page',
+    url: 'http://127.0.0.1:36659/world/hd/manifest.json',
+    metodo: 'GET',
+    tipo: 'Fetch',
+    disco: false,
+    memoria: false,
+    sw: false,
+    fonteSW: null,
+    status: 404,
+    fim: 'pendente',
+    encodedDataLength: null
+  },
+  {
+    alvo: 'page',
+    url: 'http://127.0.0.1:36659/api/corpus/sentences?lang=de&lemma=Lampe&audio=1&maxWords=14&limit=24',
+    metodo: 'GET',
+    tipo: 'Fetch',
+    disco: false,
+    memoria: false,
+    sw: false,
+    fonteSW: null,
+    status: 503,
+    fim: 'pendente',
+    encodedDataLength: null
+  },
+  {
+    alvo: 'page',
+    url: 'http://127.0.0.1:36659/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24',
+    metodo: 'GET',
+    tipo: 'Fetch',
+    disco: false,
+    memoria: false,
+    sw: false,
+    fonteSW: null,
+    status: 503,
+    fim: 'pendente',
+    encodedDataLength: null
+  },
+  {
+    alvo: 'page',
+    url: 'http://127.0.0.1:36659/world/hd/people/parts/manifest.json',
+    metodo: 'GET',
+    tipo: 'Fetch',
+    disco: false,
+    memoria: false,
+    sw: true,
+    fonteSW: 'network',
+    status: 404,
+    fim: 'pendente',
+    encodedDataLength: null
+  }
+]
+Par Site / desktop / #jogar falhou: Tempo esgotado: rede CDP sem pendências e silenciosa
+file:///work/repo/scripts/pwa/medir.mjs:38
+  throw new Error(`Tempo esgotado: ${descricao}`)
+        ^
+
+Error: Tempo esgotado: rede CDP sem pendências e silenciosa
+    at esperar (file:///work/repo/scripts/pwa/medir.mjs:38:9)
+    at async Rede.estabilizar (file:///work/repo/scripts/pwa/medir.mjs:114:7)
+    at async visitar (file:///work/repo/scripts/pwa/medir.mjs:339:3)
+    at async par (file:///work/repo/scripts/pwa/medir.mjs:369:18)
+    at async file:///tmp/370-jogo.mjs:10:9
+
+Node.js v24.23.0

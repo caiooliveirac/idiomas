@@ -1,0 +1,11 @@
+{
+  "versao": "934eac4-938864e75b",
+  "data": "2026-12-05",
+  "referencia": "M1 #370: build local limpo; medição em docs/evidencias/issue-366/medicao.md",
+  "bytes": {
+    "dist/index.html": 3575563,
+    "dist/artifact.html": 9142689,
+    "siteInicial": 4229516
+  },
+  "justificativas": []
+}
