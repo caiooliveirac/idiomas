@@ -52,3 +52,40 @@ Em ordem de retorno por esforço. Cada passo é um PR pequeno.
 8. **Registro automático de packs.** Cada pack exporta falas e unidades; `stories.ts` e os testes de cobertura percorrem a lista de packs em vez de importar cada um à mão.
 9. **Imagens fora do Git.** ~111 MB de PNG/JPG no repositório pesam em cada clone dos containers. Evidências novas em JPG ≤ 300 KB; as antigas podem ir para `/dados` no magalu ou para os arquivos do projeto.
 10. **Índice do DECISIONS/FINDINGS.** Uma linha por decisão (ID, título, status), gerada por script, para o agente achar o ID sem abrir 200 KB.
+
+## Rodada 2 (05/12, depois do "precisamos mudar muito mais")
+
+### O que entrou
+
+- `node scripts/docs/indice.mjs | grep -i <tema>`: índice de uma linha por D-xx, I-xx, RPG-xx e DC-xx (~7 mil tokens no total, gerado na hora, nunca fica velho).
+- `node scripts/world/nota_imagem.cjs <captura>`: nota numérica contra o conceito A (distância ΔE numa grade 16x10; brilho, croma e contraste por terço da tela). Sem dependência nova (decodifica no Chromium do Playwright).
+- CLAUDE.md mais curto: publicação do Artifact, pacotes de idioma, áudio e voz foram para `docs/regras/publicar-dados-audio.md`, lido só por quem mexe nisso. Regra nova "uma sessão, uma meta".
+- `AGENTS.md` (Codex) e `GEMINI.md` apontam para o CLAUDE.md: as três IAs seguem as mesmas regras.
+
+### O que a nota mostrou nas 5 vitrines de hoje
+
+| Captura (computador, cena) | Distância ao conceito A |
+|---|---|
+| antes (fotográfico) | 24,4 |
+| vitrine 1 | 19,4 |
+| vitrine 2 | 19,2 |
+| vitrine 3 | 21,4 |
+| vitrine 4 | 21,0 |
+| vitrine 5 | 19,5 |
+
+O salto real foi um só (do fotográfico para o pintado). As vitrines 2 a 5 ficaram paradas entre 19 e 21: quatro rodadas de idas e vindas sem ganho mensurável no quadro inteiro. O que ainda separa do conceito, em número: céu com menos cor (croma −13 no terço de cima) e chão escuro (brilho −13 no terço de baixo). A nota não mede composição nem "dá vontade de entrar"; isso continua com a revisão de arte, mas uma por vez e só quando o número andar.
+
+### Captura
+
+Na nuvem, uma captura 1120x700 no vite dev sem o pacote HD levou 72 s (medido). No magalu, o perfil Alto com o pacote HD a 1440x900 passa de 25 min (SwiftShader, sem placa de vídeo). Iterar fica na nuvem; o magalu só para a vitrine.
+
+### Escopo (franco)
+
+- O backlog do RPG (`docs/rpg-visao-backlog.md`) tem 1 de 36 itens marcados como feitos e 19 P0 abertos, entre eles RPG-02 (a praça), RPG-04 (comprar, pedir, entrar nos lugares) e RPG-08 (motor de quests). As caixas podem estar desatualizadas, mas o padrão bate com o histórico: em dois dias saíram romance com tango, Fasnet, observatório, dominó, herbário, Kleingarten e loja, quase todos como abas e telas ao lado do mundo 3D, não como coisas que se fazem andando na praça.
+- Há missões abertas para uma segunda cidade (#424 França viva) e para a "fábrica de cidades dos 25 idiomas" (#435), contra a regra do próprio Caio de uma praça excepcional antes de outras cidades.
+- ~20 threads e centenas de execuções em dois dias, cada uma relendo o mesmo contexto e editando os mesmos arquivos (`engine.ts`, `Adventure.tsx`, `curriculum.ts`). Paralelismo nesse grau gera conflito, retrabalho e falha; ele só rende quando as frentes não se tocam.
+- Proposta: congelar frentes novas e as missões de outras cidades até existir um roteiro de 10 minutos jogável na praça (entrar, conversar com 3 moradores em alemão, cumprir um pedido na padaria, ganhar algo, ver a cidade reagir), com um teste e2e que o percorre sozinho. No máximo 2 ou 3 frentes ao mesmo tempo, cada uma dona de arquivos diferentes.
+
+### Proteção contra descarte (pedido do Caio, 05/12)
+
+A troca de "realista" (03/12) para "diorama pintado" (05/12) descartou fachadas HD, pessoas e texturas já pagas em tokens e créditos. Regra nova no CLAUDE.md, "Amostra antes de escalar": rumo novo começa com uma amostra em qualidade final aprovada pelo Caio no jogo rodando antes de qualquer produção em volume; mudar uma direção aprovada exige lista do que se descarta, do que se reaproveita e do custo, aprovada por ele; o novo entra ao lado, atrás de uma opção, sem apagar o aprovado.
