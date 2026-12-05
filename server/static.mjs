@@ -7,6 +7,7 @@
 //   GET  /api/corpus/*            Corpus Engine, só leitura (corpus.mjs, W20)
 //   GET  /api/speak?lang=&w=      voz ao vivo: Forvo (FORVO_KEY no .env) e Wikimedia; não grava o áudio (D-80)
 //   GET  /api/tts?lang=&v=&t=     voz ElevenLabs com cache (tts.mjs, D-90); /api/tts/status diz se está ligada
+//   /api/convai/{status,start,end} conversa por voz com NPCs (convai.mjs, D-93)
 //   GET  /media/corpus/…          áudio do corpus, de IDIOMAS_MEDIA_DIR (fora do git)
 // Configuração no .env da raiz (fora do git): IDIOMAS_TOKEN (≥ 24 caracteres) e DATABASE_URL ou PGHOST/PGUSER/
 // PGDATABASE/PGPASSWORD. Sem eles a sincronização responde 503 e a página segue só com o navegador.
@@ -18,11 +19,13 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { mcpRoute, readJson } from './mcp.mjs'
 import { resolveAudio } from './audioPath.mjs'
+import { resolveWorld, worldType } from './worldPath.mjs'
 import { runSync, pgStore, SyncError } from './sync.mjs'
 import { corpusRoute, mediaKey, mediaPath } from './corpus.mjs'
 import { parseRange } from '../src/sw/range.mjs'
 import { speakRoute } from './speak.mjs'
 import { ttsConfig, ttsRoute } from './tts.mjs'
+import { convaiConfig, convaiRoute } from './convai.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -64,6 +67,8 @@ async function corpusDb() {
 const mediaDir = process.env.IDIOMAS_MEDIA_DIR || ''
 // D-90: voz ElevenLabs com cache em disco; sem chave, /api/tts/status diz por quê e a página usa a voz de antes
 const tts = ttsConfig(process.env, root)
+// D-93: conversa por voz com NPCs (agentes ElevenLabs); a chave fica aqui, o navegador recebe só a URL assinada
+const convai = convaiConfig(process.env, root)
 
 function tokenOk(given) {
   if (!TOKEN || typeof given !== 'string') return false
@@ -102,12 +107,16 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
   '.glb': 'model/gltf-binary',
   '.hdr': 'image/vnd.radiance',
+  '.ktx2': 'image/ktx2',
+  '.wasm': 'application/wasm',
+  '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
 }
 
@@ -122,12 +131,12 @@ function send(res, status, body) {
   res.end(body)
 }
 
-function file(req, res, path, cache, { ranges = false, worker = false } = {}) {
+function file(req, res, path, cache, { ranges = false, worker = false, type = '' } = {}) {
   if (!path || !existsSync(path)) return false
   const info = statSync(path)
   if (!info.isFile()) return false
   const headers = {
-    'content-type': types[extname(path)] || 'application/octet-stream',
+    'content-type': type || types[extname(path)] || 'application/octet-stream',
     'content-length': info.size,
     'cache-control': cache,
     'x-content-type-options': 'nosniff',
@@ -162,6 +171,7 @@ createServer((req, res) => {
     return mcpRoute(req, res, { commit, sync })
   }
   if (pathname === '/api/sync') return apiSync(req, res)
+  if (pathname.startsWith('/api/convai/')) return convaiRoute(req, res, new URL(req.url || '/', 'http://127.0.0.1'), json, convai, readJson)
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'método')
   const url = new URL(req.url || '/', 'http://127.0.0.1')
   if (url.pathname.startsWith('/api/corpus/')) return corpusRoute(req, res, url, corpusDb, json)
@@ -180,10 +190,20 @@ createServer((req, res) => {
     return send(res, 404, 'sem pacote')
   }
   if (url.pathname.startsWith('/world/')) {
-    let rel = ''
-    try { rel = decodeURIComponent(url.pathname.slice('/world/'.length)) } catch { return send(res, 400, 'caminho') }
-    if (rel.includes('\0') || !/\.(glb|png|jpg|hdr|json|md)$/.test(rel)) return send(res, 404, 'sem modelo')
-    for (const base of worldRoots) if (file(req, res, inside(base, rel), 'public, max-age=604800')) return
+    // Pacotes regionais do Mundo (beta), W24/D-94: nomes com hash, só os formatos do manifesto.
+    if (url.pathname.startsWith('/world/regions/')) {
+      let rel = ''
+      try { rel = decodeURIComponent(url.pathname.slice('/world/'.length)) } catch { return send(res, 400, 'caminho') }
+      const region = /^regions\/[a-z]{2}\/[a-z0-9-]+\/(manifest\.json|[a-z0-9-]+\.[a-f0-9]{64}\.(?:glb|ktx2)|basis-js\.[a-f0-9]{64}\.js|basis-wasm\.[a-f0-9]{64}\.wasm|basis-license\.[a-f0-9]{64}\.txt)$/.exec(rel)
+      if (!region) return send(res, 404, 'sem arquivo regional')
+      const cache = region[1] === 'manifest.json' ? 'no-cache' : 'public, max-age=31536000, immutable'
+      for (const base of worldRoots) if (file(req, res, inside(base, rel), cache)) return
+      return send(res, 404, 'sem pacote regional')
+    }
+    // extensões e content-types em worldPath.mjs (glb, webp das peles, ktx2…)
+    const rel = resolveWorld(url.pathname)
+    if (!rel) return send(res, 404, 'sem modelo')
+    for (const base of worldRoots) if (file(req, res, inside(base, rel), 'public, max-age=604800', { type: worldType(rel) })) return
     return send(res, 404, 'sem modelo')
   }
   if (url.pathname === '/audio' || url.pathname.startsWith('/audio/')) {

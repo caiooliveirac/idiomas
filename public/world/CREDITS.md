@@ -50,8 +50,40 @@ Pessoas realistas (I-174), só no pacote HD. A malha, a pele e a roupa vêm do p
 - "Mulher jovem, pele clara (MakeHuman)" — MakeHuman Community, mh-young-caucasian-female, CC0 1.0
 - "Mulher mais velha, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-older-asian-female, CC0 1.0
 
+## Biblioteca de peças dos NPCs (issue #138), só no pacote HD (`/world/hd/people/parts/`)
+
+Tudo **CC0 1.0**. Corpo base, olhos, sobrancelhas, cílios e parte dos cabelos, peles e sapatos vêm do *makehuman system assets* (MakeHuman Community, https://www.makehumancommunity.org). As demais peças vêm dos pacotes CC0 da comunidade em https://files.makehumancommunity.org/asset_packs/ (`hair01_cc0`, `shirts01_cc0`, `skirts01_cc0`, `pants01_cc0`, `shoes01_cc0`, `skins01_cc0`), com a licença CC0 no cabeçalho de cada arquivo; o gerador recusa cabeçalho que cite outra licença. Animações: Universal Animation Library do Quaternius (CC0). O MPFB2 (GPL-3.0) só entra na geração.
+
+- Cabelos: "Blunt bob with bangs" por MRT (toigo); long01, ponytail01, bob01, short01, short02, short04 por MakeHuman Community.
+- Roupas de cima: "Fisherman sweater" e "Basic tucked t-shirt" por MRT (toigo); "Crude t-shirt female" por Joel Palmius; "Male polo shirt" por Namuhekam; "Crude t-shirt male" por MakeHuman, editada por Elvaerwyn.
+- Roupas de baixo: "Tiered mini skirt", "Long full skirt" e "Wool pants" por MRT (toigo); "Cargo pants" por Cortu Johnstone.
+- Sapatos: "Ankle boots" (feminina e masculina) e "MJ cloth shoes" por MRT (toigo); shoes01 por MakeHuman Community.
+- Peles: young/middleage caucasian, asian e african por MakeHuman Community; "Light skin female freckles" por MRT (toigo). O relevo fino da pele e de roupas sem normal map é derivado da própria textura pelo gerador.
+
+Autor, licença, origem, bytes, sha256 e triângulos de cada arquivo ficam em `hd/people/parts/manifest.json`; o catálogo de origem é `src/lib/world/people-parts.json`.
+
 ## NPCs gerados por IA (teste, só no site)
 
 - "Frau Yilmaz (Marktstand)": gerada no Meshy (https://www.meshy.ai) no plano Pro do dono do app, que dá a saída como privada e de propriedade do assinante. Pipeline em `scripts/world/meshy_npc.mjs`.
 - "Figurante base: homem adulto", "Figurante base: senhor idoso" e "Figurante base: jovem estudante": mesmas condições (Meshy Pro), usados como base dos figurantes recoloridos.
 - Figurantes sem nome (issue #156): os mesmos quatro personagens do Meshy, recoloridos em tempo real por uma máscara de regiões (`<id>.regions.png`, derivada da textura de cada um por `scripts/world/npc_variants.py`). Nenhum arquivo novo de terceiros; o crédito acima vale para eles.
+
+## Altstadt do Mundo (beta) (W24, D-94)
+
+A arquitetura, as placas, os móveis, a fonte, o terreno, os campos, o arco e as variantes locais de vegetação são arte original do **Projeto Idiomas**, sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), produzida pelas receitas de `src/views/worldConnected/visual/`. O Viajante e os moradores usam `adventurer` e `worker` do **Quaternius**, CC0 1.0, com novas paletas. Os créditos, as fontes e os hashes desses dois modelos estão na tabela do kit e em `src/lib/world/kit.json`.
+
+O pacote opcional fica em `IDIOMAS_WORLD_DIR/regions/de/de-altstadt/`. Os hashes abaixo correspondem à revisão aferida no ensaio da #150. O [manifesto servido](/world/regions/de/de-altstadt/manifest.json) registra os hashes de cada conversão, os da fonte e todas as modificações.
+
+| Arquivo no manifesto | Título, autor, origem e licença | SHA-256 do arquivo convertido |
+| --- | --- | --- |
+| `plaster-grain` | *White Plaster Rough 01*, Rob Tuytel / Poly Haven. Pigmento dessaturado e suavizado, KTX2 ETC1S. [Fonte](https://polyhaven.com/a/white_plaster_rough_01) · [CC0 1.0](https://polyhaven.com/license) | `0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea` |
+| `plaster-normal` | *White Plaster Rough 01*, Rob Tuytel / Poly Haven. Normal GL renormalizada, KTX2 UASTC. [Fonte](https://polyhaven.com/a/white_plaster_rough_01) · [CC0 1.0](https://polyhaven.com/license) | `819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa` |
+| `linden` | *Winterlinde*, Projeto Idiomas. Modelo Blender original com pigmento nos vértices, compactado com Meshopt. [Receita](https://github.com/caiooliveirac/idiomas/blob/main/scripts/world/region_linden.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `904d9cfd06e038ca5ae36a5562737e91a279a3d24b31aa5fee73ee887f67e774` |
+
+O software de transcodificação **Basis Universal**, da **Binomial LLC**, acompanha o pacote opcional do site, em sua versão distribuída pelo [three.js r187](https://github.com/mrdoob/three.js/tree/r187/examples/jsm/libs/basis), sem modificações. O manifesto inclui os hashes de `basis-js`, `basis-wasm` e o arquivo `basis-license` com o [texto Apache 2.0](https://github.com/BinomialLLC/basis_universal/blob/v2_0_3/LICENSE).
+
+## Quartier Saint-Claire e mapa-múndi (W24, D-94)
+
+O **Projeto Idiomas** criou as fachadas, as placas, o quiosque, a ponte, os campos e o desenho SVG do atlas para esta Campanha. A arte original usa [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os personagens `adventurer` e `worker` vêm do kit CC0 de **Quaternius**. Os autores, origens e hashes dos modelos estão em `src/lib/world/kit.json`.
+
+O pacote opcional de Saint-Claire fica em `IDIOMAS_WORLD_DIR/regions/fr/fr-saint-claire/`. Usa as mesmas conversões CC0 de *White Plaster Rough 01* de **Rob Tuytel / Poly Haven** e o mesmo runtime **Basis Universal** (Apache 2.0) creditados acima. O [manifesto francês servido](/world/regions/fr/fr-saint-claire/manifest.json) registra os cinco arquivos com seus hashes de origem e de conversão, incluindo o texto da licença do software. As receitas locais e o atlas dispensam novos arquivos binários.

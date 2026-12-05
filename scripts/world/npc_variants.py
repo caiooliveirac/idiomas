@@ -151,6 +151,30 @@ PERFIS = {
                    ((0.08, 0.08, 0.09), [(0.06, 0.60, 'calca'), (0, 0.06, 'sapatos')]),
                    ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
                    ((0.52, 0.38, 0.25), [(0.62, 1, 'cabelo')])],
+    # crianças e cachorro (do npc_variants_render.py, PR #206)
+    'kid_girl': [((0.90, 0.68, 0.58), [(0, 1, 'pele')]),
+                 ((0.45, 0.32, 0.20), [(0.62, 1, 'cabelo')]),
+                 ((0.22, 0.35, 0.55), [(0.06, 0.78, 'calca')]),        # jardineira jeans
+                 ((0.95, 0.95, 0.95), [(0, 0.08, 'sapatos'), (0.45, 0.78, 'camisa')]),
+                 ((0.80, 0.25, 0.40), [(0.45, 0.78, 'camisa')]),       # listras da camiseta (até o ombro: acima é boca)
+                 ((0.95, 0.85, 0.40), [(0.45, 0.78, 'camisa')]),
+                 ((0.50, 0.72, 0.85), [(0.45, 0.78, 'camisa')])],
+    'kid_boy': [((0.90, 0.66, 0.56), [(0, 1, 'pele')]),
+                ((0.40, 0.27, 0.17), [(0.80, 1, 'cabelo')]),
+                ((0.42, 0.42, 0.45), [(0, 0.08, 'sapatos'), (0.42, 0.90, 'camisa')]),   # moletom (e a parte cinza do tênis)
+                ((0.20, 0.32, 0.50), [(0.05, 0.60, 'calca')]),
+                ((0.92, 0.92, 0.93), [(0, 0.08, 'sapatos'), (0.42, 0.90, 'camisa')]),
+                ((0.14, 0.14, 0.15), [(0, 0.06, 'sapatos')])],
+    # Frau Keller (RPG-23): cardigã oliva = camada de cima, blusa creme, saia cinza = 'calça', cabelo grisalho curto
+    'keller': [((0.36, 0.38, 0.24), [(0.30, 0.86, 'avental')]),
+               ((0.90, 0.86, 0.78), [(0.45, 0.85, 'camisa'), (0.85, 1, 'cabelo')]),
+               ((0.45, 0.45, 0.47), [(0.08, 0.50, 'calca'), (0.85, 1, 'cabelo')]),
+               ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
+               ((0.66, 0.66, 0.66), [(0.85, 1, 'cabelo')]),
+               ((0.32, 0.22, 0.15), [(0, 0.08, 'sapatos')])],
+    # cachorro: 'camisa' = pelo principal (caramelo), 'avental' = pelo claro; o rótulo sai da regra explícita abaixo
+    'dog': [((0.80, 0.55, 0.33), [(0, 1, 'camisa')]), ((0.90, 0.84, 0.76), [(0, 1, 'avental')]),
+            ((0.15, 0.13, 0.13), [(0, 1, 'outro')]), ((0.80, 0.50, 0.52), [(0, 1, 'outro')])],
 }
 seeds = PERFIS[PERFIL]
 proto = np.array([c for c, _ in seeds], np.float32)
@@ -166,6 +190,13 @@ lab = np.zeros((H, W), np.uint8)   # o que não casa com regra nenhuma fica 'out
 for ci, (_, rules) in enumerate(seeds):
     for h0, h1, reg in rules:
         lab[(k == ci) & (hrel >= h0) & (hrel < h1 + (1e-6 if h1 >= 1 else 0))] = NI[reg]
+if PERFIL == 'dog':
+    # pelagem sem borda nítida: nariz, olho, almofada (escuros e sem cor) e língua (rosada) ficam; creme claro e sem
+    # saturação é o pelo claro; o resto é o pelo principal
+    mx, mn = rgb.max(-1), rgb.min(-1); sat = (mx - mn) / np.maximum(mx, 1e-4); Lr = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    other = ((Lr < 0.30) & (sat < 0.45)) | ((rgb[..., 2] >= rgb[..., 1] * 0.98) & (rgb[..., 0] > rgb[..., 1] * 1.15))
+    cream = (Lr > 0.73) & (sat < 0.31)
+    lab = np.where(other, 0, np.where(cream, NI['avental'], NI['camisa'])).astype(np.uint8)
 mark('k-means')
 
 # limpeza: moda numa janela 7x7 (abre/fecha morfológico por maioria)
@@ -192,6 +223,7 @@ OPC = {   # por perfil: o que a cor sozinha não resolve
     # cardigã de tricô no tom da pele: tronco (acima da cintura) e braços que não são camisa viram camada de cima
     'base_old': {'barba_pele': True, 'camada_corpo': {'cintura': 0.56, 'decote': 0.81}},
     'base_young': {},
+    'kid_girl': {}, 'kid_boy': {}, 'dog': {}, 'keller': {},
 }.get(PERFIL, {})
 
 # (d) camada de cima pela posição no corpo
@@ -247,7 +279,10 @@ skin_l = float(np.median(lum512[head & (L == 1)])) if (head & (L == 1)).any() el
 # (c) barba: cabelo na frente do rosto e abaixo dos olhos vira pele, do olho até o pescoço (no modelo real o cavanhaque
 # e a barba do pescoço ficavam abaixo da faixa antiga e saíam ruivos); a nuca e a lateral de trás não entram
 def barba():
-    if OPC.get('barba_pele'): L[rosto_baixo & ~ilha_cabelo & (L == 2)] = 1
+    if not OPC.get('barba_pele'): return
+    L[rosto_baixo & ~ilha_cabelo & (L == 2)] = 1
+    # costeleta e barba na lateral do rosto (abaixo da orelha): no modelo real o ruivo manchava aqui; a nuca fica cabelo
+    L[head & (nymap < 0.35) & (hrel512 < EYE - 0.015) & (hrel512 > EYE - 0.10) & (L == 2)] = 1
 barba()
 # cabelo solto dentro da pele (pinta, sombra) não é cabelo; a sobrancelha volta logo abaixo
 sf = boxsum((L == 1).astype(np.float32), 4) / 81.0
@@ -286,6 +321,18 @@ for _ in range(10):
 barba()
 
 L[ilha_cabelo] = NI['cabelo']
+# (f) pontinhos da cor original na roupa (barra do cardigã, jaqueta): moda 5×5 só no miolo da ilha UV (não atravessa
+# costura) e buraco 'outro' cercado de roupa vira roupa. Fora da cabeça, onde olho e boca precisam ficar 'outro'.
+miolo = cover.copy()
+for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1)):
+    miolo &= np.roll(np.roll(islmap, dy, 0), dx, 1) == islmap
+for _ in range(3):
+    v = np.stack([boxsum(((L == i) & cover).astype(np.float32), 2) for i in range(len(NAMES))])
+    best, frac = np.argmax(v, 0).astype(np.uint8), v.max(0) / 25.0
+    roupa = best >= NI['camisa']
+    L[miolo & ~head & roupa & (frac >= 0.6) & (best != L)] = best[miolo & ~head & roupa & (frac >= 0.6) & (best != L)]
+    buraco = cover & ~head & (L == 0) & roupa & (frac >= 0.45)
+    L[buraco] = best[buraco]
 # sangria: texel de calha pega o rótulo da ilha vizinha (4 px), para o filtro da textura de cor não mostrar borda
 L[~cover] = 0
 cov = cover.copy()

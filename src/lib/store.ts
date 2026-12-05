@@ -84,21 +84,29 @@ export function flushDelayed() {
 let onError: (m: string) => void = () => {}
 export const setErrorHandler = (f: (m: string) => void) => { onError = f }
 
-/** Grava o documento inteiro. Escritas são serializadas; `delay` agrupa escritas rápidas no mesmo doc. */
-export function put(n: string, data: unknown, delay = 0) {
+/** Grava o documento inteiro. Escritas são serializadas; `delay` agrupa escritas rápidas no mesmo doc.
+ *  A promessa diz quando a gravação que leva este dado (ou uma posterior do mesmo doc) terminou:
+ *  true se gravou, false se falhou de vez. Quem não precisa saber pode ignorá-la. */
+const waiters: Record<string, ((ok: boolean) => void)[]> = {}
+export function put(n: string, data: unknown, delay = 0): Promise<boolean> {
+  const done = new Promise<boolean>(res => { (waiters[n] ||= []).push(res) })
   const run = () => {
     delete timers[n]; delete delayed[n]
+    const w = waiters[n] || []
+    delete waiters[n]
     const v = JSON.parse(JSON.stringify(data))
     told(n, false)
-    chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).catch((e: any) => {
+    chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).then(() => { for (const f of w) f(true) }).catch((e: any) => {
       console.warn('falha ao salvar', n, e)
       if (e?.code === 'quota_exceeded') onError('Banco cheio: ' + (e.message || ''))
-      else if (e?.code === 'unavailable') setTimeout(() => put(n, data), 1500)
+      if (e?.code === 'unavailable') { (waiters[n] ||= []).push(...w); setTimeout(() => { put(n, data) }, 1500) }
+      else for (const f of w) f(false)
     })
   }
   clearTimeout(timers[n])
   if (delay) { timers[n] = setTimeout(run, delay); delayed[n] = run }
   else run()
+  return done
 }
 
 /** Grava já e devolve a promessa (para quem precisa saber se gravou, como a fila de eventos). */
