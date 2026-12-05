@@ -32,7 +32,7 @@ export function Reading({ code, place, onClose, onFull }: { code: string; place:
   }
   function tap(w: string, s: string) {
     if (!norm(w)) return
-    if (toggleMark(code, w, 'mundo')) openSheet({ w, s, gloss: glossFor(w), onGloss: it => { if (L(code).cur === c) { c?.glossary.push(it); saveCur(code); bump() } } })
+    if (toggleMark(code, w, 'mundo')) openSheet({ w, s, gloss: glossFor(w), auto: true, onGloss: it => { if (L(code).cur === c) { c?.glossary.push(it); saveCur(code); bump() } } })
     else openSheet(null)
   }
   async function finish() {
