@@ -1,0 +1,547 @@
+{
+  "formato": "historia/1",
+  "pack": "cafe-carreira",
+  "lingua": "de",
+  "notas": {
+    "fatosReais": [
+      "Em cafés alemães é comum perguntar \"zum Mitnehmen oder zum Hiertrinken?\" e oferecer leite de aveia (Hafermilch)",
+      "\"Stimmt so\" ao pagar quer dizer que o troco fica de gorjeta; \"zusammen oder getrennt?\" pergunta se a mesa paga junta ou separada",
+      "Muitos cafés dão desconto para quem traz o próprio copo (eigener Becher)"
+    ],
+    "ficcao": "O café da Augustinerplatz, o Herr Fehrenbach, os preços e o turno. Selin, Lena Vogt e Herr Kuhn são os residentes de residentes.ts (elenco único, mesmo id). Capítulo 1 de uma carreira (RPG-12, issue #496): ajudante → garçom → gerente → sócio; os capítulos seguintes esperam o sim do Caio."
+  },
+  "npcs": {
+    "cafe-fehrenbach": {
+      "nome": "Herr Fehrenbach",
+      "papel": "dono do café da Augustinerplatz",
+      "lingua": "de"
+    }
+  },
+  "itens": [
+    {
+      "id": "cafe-dienstplan",
+      "kind": "documento",
+      "nome": "der Dienstplan vom Café",
+      "glosa": "a escala de turnos do café, com o seu nome no sábado",
+      "origem": "cafe-fehrenbach",
+      "usos": [],
+      "raridade": "raro",
+      "unico": true
+    },
+    {
+      "id": "cafe-tamper",
+      "kind": "lembranca",
+      "nome": "Selins alter Tamper",
+      "glosa": "o socador de espresso velho da Selin, para você treinar em casa",
+      "origem": "cidade-res-selin",
+      "usos": [],
+      "raridade": "incomum",
+      "unico": true
+    }
+  ],
+  "fatos": {
+    "cafe-milch": "saber a regra do leite",
+    "cafe-karte": "conhecer os preços da lousa",
+    "cafe-bestellung": "atender o primeiro pedido da fila",
+    "cafe-kasse": "fechar uma conta no caixa"
+  },
+  "memoria": {
+    "cidade-res-vogt": {
+      "cafe-lena": {
+        "de": "Ah, die neue Aushilfe! Wie immer, bitte – Sie wissen ja schon.",
+        "pt": "Ah, o ajudante novo! O de sempre, por favor – você já sabe."
+      }
+    },
+    "cidade-res-kuhn": {
+      "cafe-trinkgeld": {
+        "de": "Na, was haben Sie mit meinem Trinkgeld gemacht? Stimmt so, wie immer!",
+        "pt": "E aí, o que você fez com a minha gorjeta? Pode ficar com o troco, como sempre!"
+      }
+    },
+    "cafe-fehrenbach": {
+      "cafe-samstag": {
+        "de": "Samstag um halb acht! Selin hat Ihnen schon eine Tasse hingestellt.",
+        "pt": "Sábado às sete e meia! A Selin já separou uma xícara para você."
+      }
+    },
+    "cidade-res-selin": {
+      "cafe-maschine": {
+        "de": "Und, wie ist dein Milchschaum heute? Zeig mal her!",
+        "pt": "E aí, como está a sua espuma de leite hoje? Mostra aí!"
+      }
+    }
+  },
+  "historias": [
+    {
+      "id": "cafe-aushilfe",
+      "diario": "Ajudante no café",
+      "fim": "Capítulo 1 da carreira no café. Com a escala de sábado, você volta como ajudante; o socador da Selin fica com você.",
+      "quest": {
+        "version": 1,
+        "titulo": "Um turno de ajudante no café",
+        "casa": "de-altstadt",
+        "inicio": "tresen",
+        "fins": [
+          "fim"
+        ],
+        "nos": [
+          {
+            "id": "tresen",
+            "regiao": "de-altstadt",
+            "lugar": "Café am Augustinerplatz, 7h30, atrás do balcão",
+            "checkpoint": true,
+            "objetivo": "Antes de abrir a porta: aprender a regra do leite e os preços da lousa. A Selin ensina.",
+            "ajuda": [
+              "Duas coisas antes das oito: o leite e os preços.",
+              "A Selin explica a máquina; os preços estão na lousa atrás do balcão.",
+              "Na fala da Selin, preste atenção em \"Milch\"; na lousa, nos números e em \"groß\".",
+              "\"Hafermilch\" = leite de aveia; \"groß\" = grande; \"zum Mitnehmen\" = para levar.",
+              "Ouça a Selin ou peça que ela mostre; leia a lousa ou fotografe para consultar depois."
+            ],
+            "saidas": [
+              {
+                "id": "selin-milch",
+                "acao": "ouvir",
+                "texto": "Ouvir a Selin explicar a máquina",
+                "npc": "cidade-res-selin",
+                "para": "tresen",
+                "feito": "cafe-milch",
+                "treina": [
+                  "fabricacao"
+                ],
+                "desafio": {
+                  "modalidade": "ouvir",
+                  "alvo": "entender a regra do leite"
+                },
+                "comAjuda": "Ouvir a Selin, com legenda"
+              },
+              {
+                "id": "selin-zeigen",
+                "acao": "perguntar",
+                "texto": "Pedir que a Selin faça um café na sua frente, devagar",
+                "npc": "cidade-res-selin",
+                "para": "tresen",
+                "feito": "cafe-milch"
+              },
+              {
+                "id": "milch-schild",
+                "acao": "examinar",
+                "texto": "Olhar as duas jarras: uma tem um desenho de aveia colado",
+                "para": "tresen",
+                "feito": "cafe-milch"
+              },
+              {
+                "id": "tafel-lesen",
+                "acao": "ler",
+                "texto": "Ler a lousa de preços",
+                "para": "tresen",
+                "feito": "cafe-karte",
+                "desafio": {
+                  "modalidade": "ler",
+                  "alvo": "ler preços e acréscimos"
+                },
+                "comAjuda": "Ler a lousa com glosas"
+              },
+              {
+                "id": "tafel-foto",
+                "acao": "anotar",
+                "texto": "Fotografar a lousa para consultar no balcão",
+                "para": "tresen",
+                "feito": "cafe-karte"
+              },
+              {
+                "id": "zum-ansturm",
+                "acao": "trabalhar",
+                "texto": "Oito horas: abrir a porta",
+                "flags": [
+                  "cafe-milch",
+                  "cafe-karte"
+                ],
+                "para": "ansturm"
+              }
+            ]
+          },
+          {
+            "id": "ansturm",
+            "regiao": "de-altstadt",
+            "lugar": "balcão do café, 8h, a fila da manhã",
+            "checkpoint": true,
+            "objetivo": "Atender o primeiro pedido da fila, ou manter o café andando enquanto a Selin atende.",
+            "ajuda": [
+              "A primeira da fila é a Lena, que vem todo dia antes da aula.",
+              "Ela pede no balcão; a Selin está do seu lado.",
+              "No pedido, preste atenção no tamanho e em \"Mitnehmen\".",
+              "\"einen großen\" = um grande; \"zum Mitnehmen\" = para levar; \"eigener Becher\" = copo próprio.",
+              "Repita o pedido com a frase-modelo, ou limpe as mesas enquanto a Selin atende."
+            ],
+            "saidas": [
+              {
+                "id": "lena-bestellung",
+                "acao": "trocar",
+                "texto": "Atender a Lena",
+                "npc": "cidade-res-vogt",
+                "para": "ansturm",
+                "feito": "cafe-bestellung",
+                "lembra": {
+                  "npc": "cidade-res-vogt",
+                  "fato": "cafe-lena"
+                },
+                "treina": [
+                  "barganha"
+                ],
+                "desafio": {
+                  "modalidade": "falar",
+                  "alvo": "atender: repetir o pedido e dizer o preço"
+                },
+                "comAjuda": "Atender a Lena, com frase-modelo"
+              },
+              {
+                "id": "selin-bedient",
+                "acao": "trabalhar",
+                "texto": "Preparar os copos enquanto a Selin atende",
+                "npc": "cidade-res-selin",
+                "para": "ansturm",
+                "feito": "cafe-bestellung"
+              },
+              {
+                "id": "tische-wischen",
+                "acao": "trabalhar",
+                "texto": "Limpar as mesas e recolher as xícaras enquanto a fila anda",
+                "para": "ansturm",
+                "feito": "cafe-bestellung"
+              },
+              {
+                "id": "zur-kasse",
+                "acao": "examinar",
+                "texto": "Nove horas: alguém chama do fundo para pagar",
+                "flags": [
+                  "cafe-bestellung"
+                ],
+                "para": "kasse"
+              }
+            ]
+          },
+          {
+            "id": "kasse",
+            "regiao": "de-altstadt",
+            "lugar": "caixa do café, 9h",
+            "checkpoint": true,
+            "objetivo": "Fechar a conta da mesa do fundo.",
+            "ajuda": [
+              "Quem chamou foi o Herr Kuhn, freguês antigo.",
+              "Ele paga no caixa; a Selin também sabe fechar a conta.",
+              "Preste atenção em quanto ele dá e no que ele diz no fim.",
+              "\"Stimmt so\" = pode ficar com o troco; \"getrennt\" = separado.",
+              "Ouça com legenda, chame a Selin ou imprima a nota e mostre o total."
+            ],
+            "saidas": [
+              {
+                "id": "kuhn-zahlen",
+                "acao": "ouvir",
+                "texto": "Atender o Herr Kuhn no caixa",
+                "npc": "cidade-res-kuhn",
+                "para": "kasse",
+                "feito": "cafe-kasse",
+                "lembra": {
+                  "npc": "cidade-res-kuhn",
+                  "fato": "cafe-trinkgeld"
+                },
+                "desafio": {
+                  "modalidade": "ouvir",
+                  "alvo": "entender como ele paga e a gorjeta"
+                },
+                "comAjuda": "Atender o Herr Kuhn, com legenda"
+              },
+              {
+                "id": "selin-kasse",
+                "acao": "perguntar",
+                "texto": "Chamar a Selin para fechar a conta",
+                "npc": "cidade-res-selin",
+                "para": "kasse",
+                "feito": "cafe-kasse"
+              },
+              {
+                "id": "bon-zeigen",
+                "acao": "examinar",
+                "texto": "Imprimir a nota e mostrar o total na tela",
+                "para": "kasse",
+                "feito": "cafe-kasse"
+              },
+              {
+                "id": "schicht-ende",
+                "acao": "trabalhar",
+                "texto": "Onze horas: fim do turno",
+                "flags": [
+                  "cafe-kasse"
+                ],
+                "para": "feierabend"
+              }
+            ]
+          },
+          {
+            "id": "feierabend",
+            "regiao": "de-altstadt",
+            "lugar": "mesa dos fundos do café",
+            "checkpoint": true,
+            "objetivo": "O Herr Fehrenbach paga o dia e precisa de alguém aos sábados. A Selin oferece ensinar a máquina. Escolher.",
+            "ajuda": [
+              "O turno deu certo; o pagamento sai em qualquer escolha.",
+              "A escala de sábado é o caminho para garçom; a máquina é com a Selin; só receber também está bem.",
+              "Ninguém cobra depois: dá para voltar outro dia.",
+              "\"Dienstplan\" = escala de turnos; \"samstags\" = aos sábados.",
+              "Qualquer escolha termina o capítulo."
+            ],
+            "saidas": [
+              {
+                "id": "samstag",
+                "acao": "pegar",
+                "texto": "Aceitar o turno de sábado (10 € por hoje)",
+                "npc": "cafe-fehrenbach",
+                "para": "fim",
+                "op": "cafe-destino",
+                "dar": {
+                  "cafe-dienstplan": 1,
+                  "euro": 10
+                },
+                "lembra": {
+                  "npc": "cafe-fehrenbach",
+                  "fato": "cafe-samstag"
+                }
+              },
+              {
+                "id": "maschine",
+                "acao": "pegar",
+                "texto": "Pedir à Selin para aprender a máquina de espresso (10 € por hoje)",
+                "npc": "cidade-res-selin",
+                "para": "fim",
+                "op": "cafe-destino",
+                "dar": {
+                  "cafe-tamper": 1,
+                  "euro": 10
+                },
+                "lembra": {
+                  "npc": "cidade-res-selin",
+                  "fato": "cafe-maschine"
+                }
+              },
+              {
+                "id": "nur-lohn",
+                "acao": "pegar",
+                "texto": "Receber o dia, agradecer e ir embora (10 €)",
+                "para": "fim",
+                "op": "cafe-destino",
+                "dar": {
+                  "euro": 10
+                }
+              }
+            ]
+          },
+          {
+            "id": "fim",
+            "regiao": "de-altstadt",
+            "lugar": "Café am Augustinerplatz",
+            "objetivo": "A Augustinerplatz tomou café com a sua ajuda.",
+            "saidas": []
+          }
+        ]
+      },
+      "falas": [
+        {
+          "id": "selin-milch",
+          "npc": "cidade-res-selin",
+          "modalidade": "ouvir",
+          "cena": "rápida e simpática, mexendo na máquina enquanto fala",
+          "nivel": {
+            "A0": {
+              "fala": "Das ist die Maschine. Erst Kaffee, dann Milch. Normale Milch oder Hafermilch – immer fragen!",
+              "glosa": "Esta é a máquina. Primeiro o café, depois o leite. Leite comum ou de aveia: sempre perguntar!",
+              "ensina": [
+                "de.A1.cafe"
+              ],
+              "pergunta": "O que a Selin manda sempre perguntar ao freguês?",
+              "opcoes": [
+                "Se quer leite comum ou de aveia",
+                "Se quer o café grande ou pequeno",
+                "Se vai pagar junto ou separado"
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: \"Normale Milch oder Hafermilch – immer fragen!\".",
+                "Ela não fala de tamanho aqui: fala de leite (\"Milch\").",
+                "Pagar vem depois, no caixa; aqui ela fala do leite."
+              ]
+            },
+            "B1": {
+              "fala": "Pass auf, das geht schnell: erst den Espresso, dann die Milch aufschäumen. Und frag immer, ob normale Milch oder Hafermilch – letzte Woche hatte jemand eine Allergie, und wir hatten es vergessen.",
+              "glosa": "Presta atenção, é rápido: primeiro o espresso, depois espumar o leite. E pergunta sempre se é leite comum ou de aveia – semana passada alguém tinha alergia, e a gente tinha esquecido.",
+              "ensina": [
+                "de.A1.cafe"
+              ],
+              "pergunta": "Por que a Selin insiste em perguntar o leite?",
+              "opcoes": [
+                "Porque na semana passada esqueceram e alguém tinha alergia",
+                "Porque o leite de aveia acabou na semana passada",
+                "Porque o leite de aveia custa mais caro"
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: \"letzte Woche hatte jemand eine Allergie, und wir hatten es vergessen\".",
+                "Nada acabou: ela diz para perguntar sempre (\"frag immer\").",
+                "Ela não fala de preço; fala de uma alergia (\"Allergie\")."
+              ]
+            }
+          }
+        },
+        {
+          "id": "tafel-lesen",
+          "modalidade": "ler",
+          "cena": "lousa de giz atrás do balcão, letra caprichada",
+          "nivel": {
+            "A0": {
+              "fala": "Kaffee 2,80 € · Cappuccino 3,40 € · groß + 0,50 € · Hafermilch + 0,40 €",
+              "glosa": "Café 2,80 € · Cappuccino 3,40 € · grande + 0,50 € · leite de aveia + 0,40 €",
+              "ensina": [
+                "de.A1.cafe"
+              ],
+              "pergunta": "Quanto custa um café grande?",
+              "opcoes": [
+                "3,30 €",
+                "2,80 €",
+                "3,20 €"
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: 2,80 + 0,50 (\"groß + 0,50 €\") = 3,30.",
+                "2,80 é o café normal; o grande custa 0,50 a mais.",
+                "0,40 é o leite de aveia, não o tamanho: 2,80 + 0,40 daria 3,20."
+              ]
+            },
+            "B1": {
+              "fala": "Heute: Zimtschnecke 3,20 € · alle Getränke zum Mitnehmen 0,20 € günstiger · mit eigenem Becher sogar 0,50 € · Hafermilch ohne Aufpreis",
+              "glosa": "Hoje: rolinho de canela 3,20 € · todas as bebidas para levar 0,20 € mais baratas · com copo próprio, até 0,50 € · leite de aveia sem acréscimo",
+              "ensina": [
+                "de.A1.cafe"
+              ],
+              "pergunta": "Quanto se economiza com o próprio copo, e o leite de aveia custa a mais?",
+              "opcoes": [
+                "0,50 €; o leite de aveia não custa a mais",
+                "0,20 €; o leite de aveia não custa a mais",
+                "0,50 €; o leite de aveia custa a mais"
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: \"mit eigenem Becher sogar 0,50 €\" e \"Hafermilch ohne Aufpreis\".",
+                "0,20 é o desconto de levar no copo do café (\"zum Mitnehmen\"); com copo próprio são 0,50.",
+                "\"ohne Aufpreis\" = sem acréscimo."
+              ]
+            }
+          }
+        },
+        {
+          "id": "lena-bestellung",
+          "npc": "cidade-res-vogt",
+          "modalidade": "falar",
+          "cena": "estudante com pressa, mochila no ombro, sorridente",
+          "nivel": {
+            "A0": {
+              "fala": "Lena: „Morgen! Einen großen Kaffee, bitte. Zum Mitnehmen.“",
+              "glosa": "Lena: \"Bom dia! Um café grande, por favor. Para levar.\"",
+              "ensina": [
+                "de.A1.cafe"
+              ],
+              "pergunta": "Repita o pedido para confirmar.",
+              "opcoes": [
+                "Einen großen Kaffee zum Mitnehmen, gern.",
+                "Einen kleinen Kaffee zum Mitnehmen, gern.",
+                "Einen großen Kaffee zum Hiertrinken, gern."
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: grande (\"großen\") e para levar (\"zum Mitnehmen\").",
+                "Ela disse \"großen\", grande; \"klein\" é pequeno.",
+                "\"zum Hiertrinken\" é para tomar aqui; ela vai levar."
+              ],
+              "opcoesGlosa": [
+                "Um café grande para levar, claro.",
+                "Um café pequeno para levar, claro.",
+                "Um café grande para tomar aqui, claro."
+              ]
+            },
+            "B1": {
+              "fala": "Lena: „Morgen! Wie immer, bitte – also einen großen mit Hafermilch, aber heute in meinem eigenen Becher. Ich bin spät dran, die Vorlesung fängt gleich an.“ Großer Kaffee 3,30 €, eigener Becher 0,50 € weniger.",
+              "glosa": "Lena: \"Bom dia! O de sempre, por favor – ou seja, um grande com leite de aveia, mas hoje no meu próprio copo. Estou atrasada, a aula já vai começar.\" Café grande 3,30 €, copo próprio 0,50 € a menos.",
+              "ensina": [
+                "de.A1.cafe",
+                "de.A0.preco"
+              ],
+              "pergunta": "Confirme o pedido e diga quanto fica.",
+              "opcoes": [
+                "Einen großen mit Hafermilch im eigenen Becher – das macht zwei Euro achtzig.",
+                "Einen großen mit Hafermilch im eigenen Becher – das macht drei Euro dreißig.",
+                "Einen kleinen mit Hafermilch im eigenen Becher – das macht zwei Euro achtzig."
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: 3,30 − 0,50 do copo próprio = 2,80 (\"zwei Euro achtzig\").",
+                "3,30 é sem o desconto do copo próprio (\"eigenen Becher\").",
+                "Ela pediu \"einen großen\", grande, não pequeno (\"klein\")."
+              ],
+              "opcoesGlosa": [
+                "Um grande com leite de aveia no próprio copo – dá dois euros e oitenta.",
+                "Um grande com leite de aveia no próprio copo – dá três euros e trinta.",
+                "Um pequeno com leite de aveia no próprio copo – dá dois euros e oitenta."
+              ]
+            }
+          }
+        },
+        {
+          "id": "kuhn-zahlen",
+          "npc": "cidade-res-kuhn",
+          "modalidade": "ouvir",
+          "cena": "aposentado tranquilo, contando moedas, de bom humor",
+          "nivel": {
+            "A0": {
+              "fala": "Herr Kuhn: „Zahlen, bitte! Das macht fünf Euro sechzig? Hier sind sechs Euro. Stimmt so!“",
+              "glosa": "Herr Kuhn: \"A conta, por favor! Dá cinco euros e sessenta? Aqui estão seis euros. Pode ficar com o troco!\"",
+              "ensina": [
+                "de.A1.kasse",
+                "de.A0.preco"
+              ],
+              "pergunta": "Quanto troco você devolve?",
+              "opcoes": [
+                "Nada: os 40 centavos ficam de gorjeta",
+                "40 centavos",
+                "60 centavos"
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: \"Stimmt so\" = pode ficar com o troco.",
+                "Seriam 40 centavos, mas \"Stimmt so\" diz que eles ficam com você.",
+                "De 6 € sobre 5,60 o troco seria 40 centavos, não 60."
+              ]
+            },
+            "B1": {
+              "fala": "Herr Kuhn: „Wir zahlen getrennt, bitte. Mein Kaffee und die Brezel – das andere zahlt meine Frau. Das sind vier Euro fünfzig? Machen Sie fünf, stimmt so.“",
+              "glosa": "Herr Kuhn: \"Vamos pagar separado, por favor. O meu café e a Brezel – o resto a minha mulher paga. Dá quatro euros e cinquenta? Faz cinco, pode ficar com o troco.\"",
+              "ensina": [
+                "de.A1.kasse"
+              ],
+              "pergunta": "Como eles pagam, e quanto fica de gorjeta?",
+              "opcoes": [
+                "Separado; 50 centavos de gorjeta",
+                "Junto; 50 centavos de gorjeta",
+                "Separado; nenhuma gorjeta"
+              ],
+              "certa": 0,
+              "porque": [
+                "Isso: \"getrennt\" e \"Machen Sie fünf, stimmt so\": 5,00 − 4,50.",
+                "\"getrennt\" é separado; junto seria \"zusammen\".",
+                "\"stimmt so\" deixa a diferença como gorjeta."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
