@@ -293,6 +293,62 @@
               "memoriaTexturaBytes": 26913444
             }
           }
+        },
+        "alta": {
+          "cargaMs": 14146,
+          "glbMs": 65.4,
+          "percurso": {
+            "quadros": 40,
+            "fpsMedio": 0.31,
+            "fps1PorCento": 0.1,
+            "msMediana": 3261.6,
+            "msP95": 7602.2,
+            "msP99": 10229.3,
+            "drawCallsMedia": 602,
+            "drawCallsPico": 642,
+            "triangulosMedia": 241370,
+            "triangulosPico": 246429,
+            "sombra": true,
+            "pos": true,
+            "canvas": [
+              720,
+              405
+            ],
+            "memoria": {
+              "geometrias": 254,
+              "texturas": 214
+            }
+          },
+          "censo": {
+            "cena": {
+              "triangulos": 127835,
+              "primitivas": 321,
+              "texturas": 109,
+              "maiorTexturaPx": 1024,
+              "memoriaTexturaBytes": 86399199
+            },
+            "personagem": {
+              "triangulos": 7000,
+              "primitivas": 8,
+              "texturas": 14,
+              "maiorTexturaPx": 512,
+              "memoriaTexturaBytes": 18524838
+            },
+            "seisMoradores": {
+              "triangulos": 42003,
+              "primitivas": 48,
+              "texturas": 20,
+              "maiorTexturaPx": 512,
+              "memoriaTexturaBytes": 26913444
+            },
+            "todasAsPecas": {
+              "triangulos": 19079,
+              "primitivas": 17,
+              "texturas": 20,
+              "maiorTexturaPx": 512,
+              "memoriaTexturaBytes": 26913444
+            }
+          }
         }
       }
     }
@@ -333,9 +389,9 @@
     "fornecedorGl": "Google Inc. (Google)",
     "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
     "cargaDaMaquina": [
-      11.2,
-      13.4,
-      16.4
+      12.3,
+      13.1,
+      15.2
     ],
     "navegador": "Chromium 159.0.8154.6 (headless, Playwright)",
     "janela": {
@@ -372,6 +428,44 @@
         ],
         "memoria": {
           "geometrias": 231,
+          "texturas": 188
+        }
+      },
+      "censo": {
+        "cena": {
+          "triangulos": 85832,
+          "primitivas": 273,
+          "texturas": 89,
+          "maiorTexturaPx": 1024,
+          "memoriaTexturaBytes": 59485755
+        },
+        "personagem": null,
+        "seisMoradores": null,
+        "todasAsPecas": null
+      }
+    },
+    "alta": {
+      "cargaMs": 12241,
+      "glbMs": null,
+      "percurso": {
+        "quadros": 40,
+        "fpsMedio": 0.35,
+        "fps1PorCento": 0.08,
+        "msMediana": 2805,
+        "msP95": 7376.5,
+        "msP99": 12773,
+        "drawCallsMedia": 506,
+        "drawCallsPico": 546,
+        "triangulosMedia": 157364,
+        "triangulosPico": 162423,
+        "sombra": true,
+        "pos": true,
+        "canvas": [
+          720,
+          405
+        ],
+        "memoria": {
+          "geometrias": 239,
           "texturas": 188
         }
       },
