@@ -62,6 +62,8 @@ export interface World {
   paintedProps?: PropKind[]
   /** Objetos fotoescaneados (Poly Haven, CC0) que só o site serve, de /world/hd (D-85, adendo 3). Sem eles a cena fica igual. */
   decor?: Decor[]
+  /** O Bächle (D-105): canal de água no chão da praça, sem colisão; pontos do caminho em metros. */
+  baechle?: { x: number; z: number }[]
   spawn: { x: number; z: number }
   /** Nome do papel (city.ts) no idioma-alvo, para a placa sobre a cabeça. */
   roleName: Record<string, string>
@@ -85,6 +87,8 @@ export const HD_FOR: Partial<Record<Prop['kind'], { id: string; scale: number; t
   lamp: { id: 'street_lamp_01', scale: 1 },
   /** fonte de arenito do kit pintado (D-105, scripts/world/kit_pintado.py): scale = largura com os vasos, em metros */
   fountain: { id: 'pintado-fonte', scale: 6.4, house: true },
+  /** banca de feira do kit pintado: toldo listrado verde e creme, caixotes e girassóis (largura em metros) */
+  stall: { id: 'pintado-banca', scale: 3.6, house: true },
   tree: { id: 'island_tree_01_lite', scale: 1.55, tree: true },
   pine: { id: 'tree_small_02_lite', scale: 1.5, tree: true },
 }
@@ -185,6 +189,8 @@ export const DE_WORLD: World = {
     { id: 'gruender', hd: { id: 'gruenderzentrum', fitLot: true }, style: 'glass', x: -2, z: 15.5, w: 8, d: 7, floors: 4, face: 2, mission: 'pitch', sign: { text: 'Gründerzentrum', sub: 'Start-ups', bg: '#111827', fg: '#a7f3d0' } },
     { id: 'ginasio', style: 'brick', x: 9.5, z: 15.5, w: 10, d: 7, floors: 2, face: 2, station: 'ginasio', hd: { id: 'turnhalle' }, sign: { text: 'Turnhalle', sub: 'Training', bg: '#7c2d12', fg: '#ffedd5' } },
   ],
+  // o Bächle desce pela praça à direita, entre a banca e a fileira norte, como no conceito A
+  baechle: [{ x: 15.25, z: 19.6 }, { x: 15.35, z: 13.2 }, { x: 15.0, z: 11.6 }, { x: 14.1, z: 10.0 }, { x: 13.6, z: 7.2 }, { x: 13.6, z: 1 }, { x: 13.8, z: -5 }, { x: 15.6, z: -10.6 }],
   props: [
     { kind: 'fountain', x: 0, z: 0, scale: 4.2 },
     { kind: 'litfass', x: 6.5, z: -4.5, text: ['Heute Abend: Konzert im Dom', 'Wohnung frei · 2 Zimmer · Altbau', 'Erste Hilfe – Kurs am Samstag'] },

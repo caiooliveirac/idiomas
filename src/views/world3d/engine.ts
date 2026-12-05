@@ -1,6 +1,7 @@
 // W21 (D-85): o motor do mundo 3D. three.js puro (sem react-three-fiber, para o Artifact continuar um arquivo só e leve).
 // Terceira pessoa: andar e correr relativos à câmera, rolar, girar a câmera arrastando, aproximar com a roda ou pinça,
 // tocar no chão para ir até lá. A cena pausa fora da tela e a qualidade cai sozinha se o celular não der conta.
+import { buildBaechle } from './baechle'
 import * as THREE from 'three'
 import { colliders, decorColliders, resolve, nearest, doorOf, HD_FOR, type World, type Placed, type Near } from '../../lib/world/worlds'
 import type { Station } from '../../lib/game/city'
@@ -211,6 +212,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   } : undefined)))
   props.forEach(x => scene.add(x))
   props.forEach((x, i) => { if (w.props[i].kind === 'lamp') glowLamp(x) })
+  const baechle = w.baechle ? buildBaechle(w.baechle) : null
+  if (baechle) scene.add(baechle.group)
 
   const col = colliders(w)
   // para a câmera não entrar em prédio nem ficar dentro de copa de árvore
@@ -725,6 +728,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (beastObj) { beastObj.position.y = 0.9 + Math.sin(now / 600) * 0.25; beastObj.rotation.y += dt * 0.25 }
     me.mixer?.update(dt)
     for (const m of mixers) m.update(dt)
+    baechle?.tick(dt)
 
     // perto de algo?
     const nn = nearest(w, placedNow, stationsNow, P.x, P.z)
