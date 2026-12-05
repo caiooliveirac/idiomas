@@ -453,6 +453,7 @@ export const CORE_SCENARIOS = [
         const buyBtn = button(page, /Comprar o visor/)
         assert.equal(await buyBtn.isDisabled(), true, 'Com € 0, Comprar o visor deve ficar desabilitado')
         await page.getByText(/Frau Yilmaz paga € 8/).waitFor()
+        assert.equal(await button(page, 'Abrir O mapa da feirante').isDisabled(), false, 'Com € 0 em pecas, atalho para O mapa da feirante deve estar acessível mesmo em 2.5D')
         assert.equal(await button(page, /Trocar o broche/).isDisabled(), false, 'Troca deve permanecer disponível com € 0')
         // Rota sem herr-meier e sem euros: ficha + caderno + gavetas + separar-vidro.
         await click(page, /Virar a ficha/)

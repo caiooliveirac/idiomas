@@ -180,7 +180,7 @@ export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string
   return (
     <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
       sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
-      actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
+      actions={<span className="text-[13px] tabular-nums whitespace-nowrap shrink-0" title="Carteira">€ {euros}</span>}>
       {error && <p role="alert">{error}</p>}
       {bondError && <p role="alert">{bondError}</p>}
       <fieldset disabled={busy} className="min-w-0">
