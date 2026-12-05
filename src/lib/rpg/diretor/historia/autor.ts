@@ -182,10 +182,14 @@ export function lembrete(c: Contexto, f: FatoCultural, l: PilotLine) {
     linha: { ...l, id: 'recado-almanaque' },
   }
 }
-export function pausa(pessoa: string, objeto: string, extra?: Partial<Consequencia>): Pick<Roteiro, 'recusa' | 'abandono' | 'expiracao'> {
+export function pausa(pessoa: string, objeto: string, extra?: Partial<Consequencia>, memoria?: { npc: string; fato: string }): Pick<Roteiro, 'recusa' | 'abandono' | 'expiracao'> {
   return {
-    recusa: { texto: pessoa + ' agradece a sinceridade. ' + objeto + ' fica sob guarda, sem obrigação de voltar.' },
+    recusa: { texto: pessoa + ' agradece a sinceridade. ' + objeto + ' fica sob guarda, sem obrigação de voltar.', ...(memoria ? { memorias: [memoria] } : {}) },
     abandono: { texto: pessoa + ' marcou o ponto em que você parou; as pistas ficam no Diário.' },
     expiracao: { texto: pessoa + ' deixou a situação sob guarda: ' + objeto.toLowerCase() + '. Ninguém precisa perder uma tarde por causa de uma etiqueta.', ...extra },
   }
 }
+
+/** Lembranças autorais do elenco: o recibo decide a fala, não o último texto do narrador. */
+export const memoriasHistoricas = (npcs: readonly string[], falas: Record<string, Bilingue>) =>
+  Object.fromEntries(npcs.map(id => [id, falas]))

@@ -1,22 +1,21 @@
 // Diário de Aventuras do Diretor: desenha o estado do domínio. O passo é o mesmo grafo e o
 // mesmo Challenge das histórias estáticas; só o núcleo pode aceitar, mudar fatos e dar prêmios.
 import { useEffect, useRef, useState } from 'react'
-import type { LearningEvent } from '../../../lib/events'
 import { iso } from '../../../lib/rpg/calendar'
 import { LUGARES } from '../../../lib/rpg/routines'
-import { SKILLS, efetivos } from '../../../lib/rpg/skills'
-import { bonusClasse, type Classe } from '../../../lib/rpg/classes'
+import { SKILLS } from '../../../lib/rpg/skills'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 import { padraoPorId } from '../../../lib/rpg/biblioteca'
 import { fatoPorId, rotulo as rotuloCultura } from '../../../lib/rpg/cultura'
 import { nodeOf, options, type Ctx, type Edge } from '../../../lib/rpg/quest'
-import type { PilotLevel } from '../../../lib/rpg/pilot'
 import type { UnitState } from '../../../lib/rpg/curriculum'
-import { carregarDiretor, carregarRecursos, persistirDiretor } from '../../../lib/rpg/diretor/save'
+import type { SessaoDiretor } from '../useSessaoDiretor'
+import { TEMPORADAS } from '../../../lib/rpg/diretor/direcao'
+import { encontrosNaRua } from '../../../lib/rpg/diretor/rua'
 import {
-  contextoEm, sessao, transicao, jogar, pedirAjuda, voltarCheckpoint, impedimento, retomavel, reconciliar,
+  transicao, jogar, pedirAjuda, voltarCheckpoint, impedimento, retomavel,
   historiaDe, ultimaConsequencia, ganchosPendentes, totalAbertas, ofertasNoDia, MAX_ABERTAS, MAX_OFERTAS_DIA,
-  type EstadoDiretor, type Instancia, type Recursos, type Recompensa, type Comando, type Resultado,
+  type Instancia, type Recursos, type Recompensa, type Comando,
 } from '../../../lib/rpg/diretor'
 import { Icon } from '../../world3d/hud/icons'
 import { Challenge } from '../Challenge'
@@ -31,16 +30,24 @@ const ESTADO = { oferecida: 'Oferta', aceita: 'Em andamento', arquivada: 'Arquiv
 const MARCO = { oferta: 'Oferta', aceitar: 'Aceitou', recusar: 'Recusou', arquivar: 'Arquivou', retomar: 'Retomou', abandonar: 'Abandonou', passo: 'Escolha', ajuda: 'Pediu ajuda', restaurar: 'Voltou ao ponto seguro', expiracao: 'Resolvida na cidade' }
 const MOD = { conversa: 'Conversa', audio: 'Áudio', observacao: 'Observação', investigacao: 'Investigação', busca: 'Busca', negociacao: 'Negociação', producao: 'Produção' }
 const diaPt = (dia: string) => dia.split('-').reverse().join('/')
-const rotulo = (id: string) => id.replace(/[-_]/g, ' ')
+const titulos: Readonly<Record<string, string>> = {
+  'mesa-universitaria': 'mesa universitária', 'mesa-de-joris': 'mesa de Joris', 'linha-da-agua': 'linha da água',
+  'balcao-achados': 'balcão de achados', 'balcao-reservas': 'balcão de reservas', 'caderno-coautoria': 'coautoria do caderno',
+  'mesa-de-restos-sommer': 'mesa de sobras de Sommer', 'demonstracoes-de-oficio': 'demonstrações de ofício',
+  'oficio-como-convite': 'ofício como convite', 'recado-sem-ambiguidade': 'recado sem ambiguidade',
+  'mostra-de-esbocos': 'mostra de esboços', 'passeio-duas-vozes': 'passeio de duas vozes', 'caderno-de-versos': 'caderno de versos',
+}
+const rotulo = (id: string) => titulos[id] || id.replace(/[-_]/g, ' ')
 function premios(r?: Recompensa, revelado = false) {
   if (!r) return 'Só a história e suas consequências'
+  const conhecimentos = r.conhecimentos || []
+  const referencias = conhecimentos.flatMap(id => { const f = fatoPorId(id); return f ? [f] : [] })
   return [
     ...Object.entries(r.itens || {}).map(([id, n]) => id === 'euro' ? `€ ${n}` : `${n > 1 ? n + '× ' : ''}${WORLD_CATALOG.get(id)?.glosa || id}`),
     ...(r.skills || []).map(id => 'prática: ' + (SKILLS.find(s => s.id === id)?.nome || id)),
-    ...(r.conhecimentos || []).map(id => {
-      const f = fatoPorId(id)
-      return f ? (revelado ? 'Almanaque: ' + rotuloCultura(f.classe) + ' · ' + f.lugares[0].nome : 'descoberta no Almanaque') : 'conhecimento: ' + rotulo(id)
-    }),
+    ...conhecimentos.filter(id => !fatoPorId(id)).map(id => 'conhecimento: ' + rotulo(id)),
+    ...(revelado ? referencias.map(f => 'Almanaque: ' + rotuloCultura(f.classe) + ' · ' + f.lugares[0].nome) :
+      referencias.length ? [referencias.length === 1 ? 'descoberta no Almanaque' : `${referencias.length} descobertas no Almanaque`] : []),
     ...(r.acessos || []).map(id => 'acesso: ' + rotulo(id)),
   ].join(' · ') || 'Só a história e suas consequências'
 }
@@ -75,88 +82,33 @@ function OrigemDaAventura({ i }: { i: Instancia }) {
   </details>
 }
 
+const voz = (i: Instancia) => i.texto === 'narrador' ? 'contada pelo narrador' : 'versão de bolso'
 interface Props {
   recursos: Recursos
   ctx: Ctx
-  classe: Classe | null
   minuto: number
-  nivel: PilotLevel
   statesOf: (lang: string) => Map<string, UnitState>
-  onBusy: (v: boolean) => void
-  onRecursos: (r: Recursos) => void
-  onEventos: (e: LearningEvent[]) => void
+  diretor: SessaoDiretor
+  foco?: string | null
 }
 
 export function Aventuras(props: Props) {
-  const [estado, setEstado] = useState<EstadoDiretor | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [erro, setErro] = useState('')
+  const { estado, busy, erro, setErro, executar, contexto, skillsDe, recarregar } = props.diretor
   const [playing, setPlaying] = useState<string | null>(null)
   const [confirmando, setConfirmando] = useState<string | null>(null)
   const [edge, setEdge] = useState<Edge | null>(null)
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [verMais, setVerMais] = useState(false)
-  const ref = useRef(props); ref.current = props
-  const atual = useRef<EstadoDiretor | null>(null)
-  const locked = useRef(false)
-  const mounted = useRef(false)
-  const visitaPendente = useRef(false)
   const agora = new Date(props.minuto * 60_000)
   const dia = iso(agora)
-  const [retry, setRetry] = useState(0)
-
-  const skillsDe = (r: Recursos) => efetivos(r.skills, r.inv.items, ref.current.classe ? bonusClasse(ref.current.classe, r.skills) : {})
-  const contexto = (r: Recursos) => contextoEm(new Date(ref.current.minuto * 60_000), r, 'de', ref.current.nivel, { skills: skillsDe(r) })
-  // Operações da UI são serializadas; enquanto um recibo está sendo salvo, as outras abas não
-  // podem gravar uma cópia velha da bolsa. Na próxima visita, recupera recibos ainda pendentes.
-  async function executar(comando?: (w: EstadoDiretor, r: Recursos) => Resultado | null) {
-    if (locked.current) return false
-    locked.current = true; setBusy(true); ref.current.onBusy(true); setErro('')
-    try {
-      // Não se executa sobre a cópia visual da última visita: uma sync pode ter chegado.
-      const [antes, r] = await Promise.all([carregarDiretor(), carregarRecursos(ref.current.recursos)])
-      const recuperado = reconciliar(antes, r)
-      const c = contexto(recuperado)
-      // Uma virada de dia, inclusive enquanto o Diário está aberto, é tratada antes do comando.
-      let depois = sessao(antes, c, recuperado.bonds.dia)
-      if (comando) {
-        const resultado = comando(depois, recuperado)
-        if (resultado?.ok) {
-          depois = resultado.estado
-          const novosRecursos = reconciliar(depois, r)
-          depois = sessao(depois, contexto(novosRecursos), novosRecursos.bonds.dia)
-        } else if (resultado && resultado.ok === false && mounted.current) setErro(resultado.motivo)
-      }
-      const salvo = await persistirDiretor(antes, depois, r)
-      atual.current = salvo.estado
-      if (mounted.current) {
-        ref.current.onRecursos(salvo.recursos)
-        ref.current.onEventos(salvo.eventos)
-        setEstado(salvo.estado)
-      }
-      return true
-    } catch (e) {
-      // Pode ter gravado o recibo antes de falhar. Nunca reexecutar a partir de um snapshot velho.
-      atual.current = null
-      if (mounted.current) setErro('Não foi possível salvar o Diário. Seus recibos já gravados serão recuperados. Tente carregar novamente.')
-      console.warn('Diretor de Mundo:', e)
-      return false
-    } finally {
-      locked.current = false
-      if (mounted.current) {
-        setBusy(false); ref.current.onBusy(false)
-        if (visitaPendente.current) { visitaPendente.current = false; setRetry(n => n + 1) }
-      }
-    }
-  }
+  const cardFoco = useRef<HTMLElement | null>(null)
+  const focado = useRef<string | null>(null)
   useEffect(() => {
-    mounted.current = true
-    return () => { mounted.current = false; ref.current.onBusy(false) }
-  }, [])
-  useEffect(() => {
-    if (locked.current) visitaPendente.current = true
-    else void executar()
-  }, [dia, retry])
+    if (!props.foco || focado.current === props.foco || !cardFoco.current) return
+    focado.current = props.foco
+    cardFoco.current.focus({ preventScroll: true })
+    cardFoco.current.scrollIntoView({ block: 'start' })
+  }, [props.foco, estado, busy])
 
   const comando = async (i: Instancia, c: Comando) => {
     const ok = await executar((w, r) => transicao(w, i.id, c, contexto(r).dia, r.bonds.dia))
@@ -164,13 +116,13 @@ export function Aventuras(props: Props) {
   }
 
   if (!estado) return <div className="dir-loading" role="status">
-    {erro ? <><p>{erro}</p><button className="btn sm" onClick={() => setRetry(r => r + 1)} disabled={busy}>Tentar novamente</button></> : <p>Consultando o que mudou em Freiburg…</p>}
+    {erro ? <><p>{erro}</p><button className="btn sm" onClick={recarregar} disabled={busy}>Tentar novamente</button></> : <p>Consultando o que mudou em Freiburg…</p>}
   </div>
 
   const i = estado.instancias.find(x => x.id === playing && x.estado === 'aceita')
   const voltar = () => { setPlaying(null); setEdge(null); setHint(null); setConfirmando(null); setErro('') }
   const go = async (i: Instancia, id: string, extra?: { tentativas: number; unidades: string[] }) => {
-    const ok = await executar((w, r) => jogar(w, i.id, i.run.no, id, contexto(r).dia, Date.now(), r, { ...ref.current.ctx, skills: skillsDe(r) }, extra))
+    const ok = await executar((w, r) => jogar(w, i.id, i.run.no, id, contexto(r).dia, Date.now(), r, { ...props.ctx, skills: skillsDe(r) }, extra))
     if (ok) { setEdge(null); setHint(null) }
   }
   const ajuda = async (i: Instancia) => {
@@ -183,7 +135,7 @@ export function Aventuras(props: Props) {
     })
     if (ok) setHint(h)
   }
-  const erroUI = erro && <div role="alert" className="dir-notice">{erro} {!atual.current && <button className="btn sm" disabled={busy} onClick={() => setRetry(r => r + 1)}>Recarregar</button>}</div>
+  const erroUI = erro && <div role="alert" className="dir-notice">{erro} <button className="btn sm" disabled={busy} onClick={recarregar}>Recarregar</button></div>
   if (i) {
     const story = historiaDe(i), node = nodeOf(i.def, i.run.no)
     const ComponenteDesafio = edge && story.lineFor(edge.id)?.modalidade === 'escrever' ? Etiqueta : Challenge
@@ -191,7 +143,7 @@ export function Aventuras(props: Props) {
     const visible = opts.filter(o => !o.bloqueio?.startsWith('já feito') && !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
     return <div className="dir-diary">
       <div className="dir-player-top"><button className="btn sm ghost" disabled={busy} onClick={voltar}>← Diário de Aventuras</button><span className="dir-badge">{ESTADO[i.estado]}</span></div>
-      <div className="dir-player-intro"><p className="dir-eyebrow">{NATUREZA[i.natureza]} · {node.lugar}</p><h2 className="display">{i.def.titulo}</h2><p className="text-muted">{i.slots.pessoa.nome}</p>{i.natureza === 'misterio' && <p className="text-[12.5px] text-muted">Ficção do jogo · as fontes culturais têm classe própria.</p>}</div>
+      <div className="dir-player-intro"><p className="dir-eyebrow">{NATUREZA[i.natureza]} · {node.lugar}{TEMPORADAS[i.familia] && !contexto(props.recursos).eventos.includes(TEMPORADAS[i.familia]) ? ' · Em reprise (lembrança da feira)' : ''}</p><h2 className="display">{i.def.titulo}</h2><p className="text-muted">{i.slots.pessoa.nome} · <small>{voz(i)}</small></p>{i.natureza === 'misterio' && <p className="text-[12.5px] text-muted">Ficção do jogo · as fontes culturais têm classe própria.</p>}</div>
       {erroUI}
       {edge && story.lineFor(edge.id) ? <fieldset className="dir-fieldset" disabled={busy}>
         <ComponenteDesafio key={i.id + '/' + edge.id} edge={edge} line={story.lineFor(edge.id)!}
@@ -223,23 +175,25 @@ export function Aventuras(props: Props) {
   const arquivos = recentes.filter(i => retomavel(i, dia))
   const encerradas = recentes.filter(i => ['concluida','recusada','falhou'].includes(i.estado) || i.estado === 'abandonada' && !retomavel(i, dia))
   const c = contexto(props.recursos)
+  const rua = encontrosNaRua(estado, agora)
   const ganchos = ganchosPendentes(estado)
   const bloqueio = (i: Instancia, cmd: Comando) => impedimento(estado, i, cmd, dia)
   const botao = (i: Instancia, cmd: Comando, texto: string, primaria = false) =>
     <button className={'btn sm' + (primaria ? ' dir-primary' : ' ghost')} disabled={busy || !!bloqueio(i, cmd)} title={bloqueio(i, cmd) || undefined} onClick={() => void comando(i, cmd)}>{texto}</button>
   const card = (i: Instancia) => {
     const fim = ultimaConsequencia(i)
-    const estadoNome = i.recibos.at(-1)?.chave === 'expiracao' ? 'Resolvida na cidade' : ESTADO[i.estado]
+    const reprise = !!TEMPORADAS[i.familia] && (i.estado === 'arquivada' || !c.eventos.includes(TEMPORADAS[i.familia]))
+    const estadoNome = reprise && !['concluida', 'falhou', 'recusada'].includes(i.estado) ? 'Em reprise' : i.recibos.at(-1)?.chave === 'expiracao' ? 'Resolvida na cidade' : ESTADO[i.estado]
     const paradeiro = c.paradeiros[i.slots.pessoa.id]
-    const mudou = paradeiro && paradeiro !== i.slots.lugar.id
+    const mudou = rua.find(x => x.id === i.id)?.combinado
     const terminal = ['concluida','recusada','falhou'].includes(i.estado)
     const continuacao = fim?.gancho && estado.instancias.find(j => j.ganchoDe === `dir:${i.id}:${i.recibos.at(-1)?.chave}`)
-    return <article key={i.id} className={'dir-card dir-' + i.estado} aria-label={i.def.titulo}>
+    return <article key={i.id} data-aventura-id={i.id} tabIndex={-1} ref={i.id === props.foco ? cardFoco : undefined} className={'dir-card dir-' + i.estado} aria-label={i.def.titulo}>
       <div className="dir-card-top"><span className="dir-eyebrow">{NATUREZA[i.natureza]}</span><span className="dir-badge">{estadoNome}</span></div>
       <h3 className="display">{i.def.titulo}</h3>
       <p className="dir-location"><Icon n="person" size={15} /> {i.slots.pessoa.nome} <span>·</span> {i.slots.lugar.nome}</p>
-      {!terminal && mudou && <p className="dir-now">Agora: {LUGARES[paradeiro]?.nome || paradeiro} (a situação continua acessível pelo diário).</p>}
-      <p className="dir-tags">{TOM[i.tom]} · {MOD[i.modalidade]} · {DURACAO[i.duracao]} · {i.minutos} min</p>
+      {!terminal && mudou && <p className="dir-now">Encontro combinado em {i.slots.lugar.nome}. Agora: {LUGARES[paradeiro]?.nome || 'em outra parada'}; o relato continua acessível pelo Diário.</p>}
+      <p className="dir-tags">{TOM[i.tom]} · {MOD[i.modalidade]} · {DURACAO[i.duracao]} · {i.minutos} min <span className="dir-voice">· {voz(i)}</span></p>
       <p className="dir-summary">{i.resumo}</p>
       {!terminal && <>
         {i.estado === 'aceita' && <p className="dir-progress"><b>Próximo passo:</b> {nodeOf(i.def, i.run.no).objetivo}</p>}
@@ -261,13 +215,13 @@ export function Aventuras(props: Props) {
       </div> : <div className="dir-actions">
         {i.estado === 'oferecida' && <>{botao(i, 'aceitar', 'Aceitar', true)}{botao(i, 'recusar', 'Agora não')}{botao(i, 'arquivar', 'Arquivar')}</>}
         {i.estado === 'aceita' && <><button className="btn sm dir-primary" disabled={busy} onClick={() => { setPlaying(i.id); setEdge(null); setHint(null) }}>Jogar</button>{botao(i, 'arquivar', 'Arquivar')}<button className="btn sm ghost" disabled={busy} onClick={() => setConfirmando(i.id)}>Abandonar</button></>}
-        {retomavel(i, dia) && <>{botao(i, 'retomar', 'Retomar', true)}{bloqueio(i, 'retomar') && <small className="text-muted">{bloqueio(i, 'retomar')}</small>}</>}
+        {retomavel(i, dia) && <>{botao(i, 'retomar', reprise ? 'Rever em reprise' : 'Retomar', true)}{bloqueio(i, 'retomar') && <small className="text-muted">{bloqueio(i, 'retomar')}</small>}</>}
       </div>}
     </article>
   }
   return <div className="dir-diary" aria-busy={busy}>
     <header className="dir-banner">
-      <div><p className="dir-eyebrow">Diário de Aventuras · {diaPt(dia)}</p><h2 className="display">Hoje em Freiburg</h2><p>Histórias surgem das pessoas, lugares e escolhas que você encontra. Aceite só o que despertar curiosidade.</p></div>
+      <div><p className="dir-eyebrow">Diário de Aventuras · {diaPt(dia)}</p><h2 className="display">Hoje em Freiburg</h2><p>Algumas histórias começam na rua, outras voltam de dias anteriores. Escolha o que despertar curiosidade.</p></div>
       <div className="dir-budget"><span><b>{ofertasNoDia(estado, dia)}/{MAX_OFERTAS_DIA}</b> ofertas de hoje</span><span><b>{totalAbertas(estado)}/{MAX_ABERTAS}</b> abertas</span></div>
     </header>
     {erroUI}
@@ -280,7 +234,7 @@ export function Aventuras(props: Props) {
     <section className="dir-section" aria-label="Em andamento"><h2 className="display">Em andamento <small>{aceitas.length}</small></h2>
       {aceitas.length ? aceitas.map(card) : <p className="dir-empty">As aventuras que você aceitar ficam aqui.</p>}</section>
     <section className="dir-section" aria-label="Arquivadas"><h2 className="display">Arquivadas <small>{arquivos.length}</small></h2>
-      {arquivos.length ? arquivos.map(card) : <p className="dir-empty">Guarde uma história para quando tiver vontade de voltar.</p>}</section>
+      {arquivos.length ? arquivos.map(card) : <p className="dir-empty">Guarde uma história, inclusive as da temporada, para quando tiver vontade de voltar.</p>}</section>
     {ganchos.length > 0 && <section className="dir-news"><h3 className="display">Fios que ficaram</h3>
       <ul>{ganchos.slice(0, 5).map(g => <li key={g.id}>{g.texto} <small>({g.prontoEm <= dia && (g.prontoNoDiaJogado ?? 0) <= props.recursos.bonds.dia ? 'a cidade já pode ter novidade' : 'em outra visita'})</small></li>)}</ul></section>}
     <section className="dir-section" aria-label="Encerradas"><h2 className="display">Encerradas <small>{encerradas.length}</small></h2>

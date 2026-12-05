@@ -8,14 +8,19 @@ import { Icon } from '../../world3d/hud/icons'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { MOMENTOS, WORLD_EVENTS, abertoAgora, horasDoDia, inWindow, iso, momento, proximos } from '../../../lib/rpg/calendar'
-import { DIAS_PT, ROTINAS, ondeEsta, proximaVez, quandoPt } from '../../../lib/rpg/routines'
-import { loadVisto, mural, novidades, saveVisto, type Aviso, type Novidade } from '../../../lib/rpg/acontecimentos'
+import { DIAS_PT, LUGARES, ROTINAS, paradeiro, proximaVez, quandoPt } from '../../../lib/rpg/routines'
+import { loadVisto, mural, novidades, novidadesDiretor, saveVisto, type Aviso, type Novidade } from '../../../lib/rpg/acontecimentos'
 import { ouvidos } from '../../../lib/rpg/residentes'
 import { loadRun } from '../../../lib/rpg/save'
 import { minkaQuest } from '../../../lib/rpg/packs/cidade-minka'
 import { VISITANTES_MUNDO, WORLD_NPCS } from '../../../lib/rpg/stories'
 import { rotulo, type FatoCultural } from '../../../lib/rpg/cultura'
 import { chaveCultura, fatosDoDia, limparDiario, VISTOS_CULTURA_PATH } from '../../../lib/rpg/cultura/diario'
+import { ROTINAS_CIDADE, ROTINAS_DIRETOR } from '../../../lib/rpg/diretor/rotinas'
+import { encontrosNaRua } from '../../../lib/rpg/diretor/rua'
+import { fatosDe } from '../../../lib/rpg/diretor/estado'
+import './aventuras.css'
+import type { SessaoDiretor } from '../useSessaoDiretor'
 import type { Level } from '../../../lib/languages'
 import * as db from '../../../lib/store'
 
@@ -78,7 +83,7 @@ function CulturaCidade({ agora, lugares, lingua, nivel }: { agora: Date; lugares
   </section>
 }
 
-export function City({ onPlay }: { onPlay: (questId: string) => void }) {
+export function City({ onPlay, onAventura, diretor }: { onPlay: (questId: string) => void; onAventura?: (id: string) => void; diretor?: SessaoDiretor }) {
   const [agora, setAgora] = useState(() => new Date())
   // o relógio da cidade anda enquanto a aba está aberta (feira fecha, Frau Keller sai com a Luna)
   useEffect(() => { const t = setInterval(() => setAgora(new Date()), 60_000); return () => clearInterval(t) }, [])
@@ -100,12 +105,21 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
 
   const hoje = WORLD_EVENTS.filter(e => e.regiao === REGIAO && inWindow(e, agora))
   const vem = proximos(agora, REGIAO, 4)
-  const pessoas = ROTINAS.filter(r => WORLD_NPCS[r.npc])
+  const encontros = encontrosNaRua(diretor?.estado || null, agora)
+  const fatos = diretor?.estado ? fatosDe(diretor.estado) : {}
+  const situacao = (npc: string) => encontros.filter(e => e.npc === npc)
+  // Residentes ocasionais entram no mesmo endereço que os âncoras, sem clone.
+  const pessoas = ROTINAS_CIDADE.filter(r => WORLD_NPCS[r.npc] &&
+    (ROTINAS.includes(r) || situacao(r.npc).length || ROTINAS_DIRETOR.includes(r) &&
+      diretor?.estado?.instancias.some(i => i.slots.pessoa.id === r.npc) &&
+      !(r.npc === 'dir-joris-beck' && fatos['dir-walz:joris']?.valor === 'fim')))
+    .sort((a, b) => situacao(b.npc).length - situacao(a.npc).length)
+  const noticias = [...novidadesDiretor(diretor?.estado?.visita), ...(news || [])]
   const tappable = app.global.current === 'de'
   const rua = ouvidos(agora)
   const lugaresAtuais = [...new Set([
     ...pessoas.filter(r => !VISITANTES_MUNDO[r.npc] || hoje.some(e => e.id === VISITANTES_MUNDO[r.npc]))
-      .map(r => ondeEsta(r.npc, agora)?.lugar.id).filter(Boolean),
+      .map(r => paradeiro(r, agora).lugar.id).filter(Boolean),
     ...rua.map(r => r.onde.lugar.id),
   ])].filter(l => l !== 'casa')
   const lingua = app.global.current
@@ -115,9 +129,9 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
     <div className="grid gap-4">
       <p className="text-[14px] text-muted">Freiburg, {DIAS_PT[agora.getDay()]}, {dataPt(agora)} · {hm(agora)} · {MOMENTOS[momento(agora)]}. O relógio da cidade é o do seu aparelho.</p>
 
-      {news && news.length > 0 && <section className="card p-3 grid gap-1">
+      {noticias.length > 0 && <section className="card p-3 grid gap-1">
         <h3 className="display text-[17px]">Desde a sua última visita</h3>
-        {news.map((n, i) => <p key={i} className="text-[14px]">{n.texto}</p>)}
+        {noticias.map((n, i) => <p key={i} className="text-[14px]">{n.texto}</p>)}
       </section>}
 
       <section className="grid gap-2">
@@ -132,25 +146,35 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
         })}
       </section>
 
-      <CulturaCidade agora={agora} lugares={lugaresAtuais} lingua={lingua} nivel={nivel} />
-
-      <section className="grid gap-2">
+      <section className="grid gap-2" aria-label="Onde está cada um agora">
         <h3 className="display text-[17px]">Onde está cada um agora</h3>
+        {diretor?.busy && <p className="text-[13px] text-muted" role="status">Ouvindo as novidades da rua…</p>}
+        {diretor?.erro && <p role="alert" className="text-[13px]">{diretor.erro} <button className="btn sm" onClick={diretor.recarregar}>Tentar novamente</button></p>}
         <ul className="grid gap-1.5">
           {pessoas.map(r => {
             const npc = WORLD_NPCS[r.npc], ev = VISITANTES_MUNDO[r.npc]
             if (ev && !WORLD_EVENTS.some(e => e.id === ev && inWindow(e, agora))) return <li key={r.npc} className="text-[14px]"><b>{npc.nome}</b> <span className="text-muted">· fora da cidade; volta no {WORLD_EVENTS.find(e => e.id === ev)?.nome}</span></li>
-            const p = ondeEsta(r.npc, agora)!
+            const p = paradeiro(r, agora)
             const volta = !p.trabalhando && r.trabalho ? proximaVez(r.npc, r.trabalho, agora) : null
-            return <li key={r.npc} className="text-[14px]"><b>{npc.nome}</b> <span className="text-muted">({npc.papel})</span>: {p.faz}{p.ate ? `, até ${p.ate.replace(':', 'h')}` : ''}.
-              {volta && <span className="text-muted"> No trabalho de novo {quandoPt(volta, agora)}.</span>}</li>
+            return <li key={r.npc} className={'text-[14px]' + (situacao(r.npc).length ? ' cidade-encontro' : '')}><b>{npc.nome}</b> <span className="text-muted">({npc.papel})</span> · {p.lugar.id === 'casa' ? '' : p.lugar.nome + ': '}{p.faz}{p.ate ? `, até ${p.ate.replace(':', 'h')}` : ''}.
+              {volta && <span className="text-muted"> No trabalho de novo {quandoPt(volta, agora)}.</span>}
+              {situacao(r.npc).map(e => <div key={e.id} className="cidade-sinal">
+                <button type="button" className="text-left" data-encontro-id={e.id} disabled={diretor?.busy}
+                  onClick={() => onAventura?.(e.id)} aria-label={`${npc.nome}: ${e.sinal} — abrir ${e.titulo}`}>
+                  <Icon n="chat" size={16} /> <span>{e.sinal} <span className="cidade-seta">→</span></span>
+                </button>
+                {e.combinado && <small>Encontro combinado: {LUGARES[e.lugar]?.nome || e.lugar}.</small>}
+              </div>)}
+            </li>
           })}
         </ul>
       </section>
 
+      <CulturaCidade agora={agora} lugares={lugaresAtuais} lingua={lingua} nivel={nivel} />
+
       {rua.length > 0 && <section className="grid gap-2">
         <h3 className="display text-[17px]">O que se ouve pela cidade</h3>
-        <p className="text-[12.5px] text-muted">Moradores que não estão em nenhuma história, cada um na sua rotina. A conversa muda a cada hora e nos festivais.</p>
+        <p className="text-[12.5px] text-muted">Conversas de passagem, sem precisar aceitar uma aventura. A conversa muda a cada hora e nos festivais.</p>
         {rua.map(({ res, onde, fala }) => <div key={res.id} className="rounded-lg px-3 py-2 border">
           <p className="text-[13px] text-muted"><b>{res.nome}</b> ({res.papel}) · {onde.lugar.nome}: {onde.faz}</p>
           {tappable ? <TapText text={fala.de} glossFor={glossForLine('de', fala.de) as any} className="text-[15px] leading-snug" /> : <p lang="de" className="text-[15px] leading-snug">{fala.de}</p>}

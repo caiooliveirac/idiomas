@@ -95,11 +95,11 @@ const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'sp
 
 /** A UI recebe os recursos já reconciliados; nenhum componente concede recompensas diretamente.
  * Eventos com id + t estáveis podem ser reenviados sem novo crédito (W01). */
-async function persistir(antes: EstadoDiretor | null, depois: EstadoDiretor, recursos: Recursos):
+async function persistir(antes: EstadoDiretor | null, depois: EstadoDiretor, recursos: Recursos, bonds = recursos.bonds):
   Promise<{ estado: EstadoDiretor; recursos: Recursos; eventos: LearningEvent[] }> {
   depois = await preparar(antes, depois)
   await gravar(antes, depois)
-  const r = reconciliar(depois, recursos)
+  const r = reconciliar(depois, { ...recursos, bonds })
   if (r.inv !== recursos.inv) await put(INV_PATH, r.inv)
   if (r.skills !== recursos.skills) await put(SKILLS_PATH, r.skills)
   if (r.bonds !== recursos.bonds) await put(BONDS_PATH, r.bonds)
@@ -122,8 +122,8 @@ async function persistir(antes: EstadoDiretor | null, depois: EstadoDiretor, rec
   return { estado, recursos: r, eventos }
 }
 
-export function persistirDiretor(antes: EstadoDiretor | null, depois: EstadoDiretor, recursos: Recursos) {
-  const tarefa = gravacoes.then(() => persistir(antes, depois, recursos))
+export function persistirDiretor(antes: EstadoDiretor | null, depois: EstadoDiretor, recursos: Recursos, bonds = recursos.bonds) {
+  const tarefa = gravacoes.then(() => persistir(antes, depois, recursos, bonds))
   gravacoes = tarefa.then(() => {}, () => {})
   return tarefa
 }

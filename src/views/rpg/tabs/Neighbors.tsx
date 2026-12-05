@@ -5,7 +5,7 @@ import { speak } from '../../../lib/claude'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { acompanhar, convites, disponiveis, lembranca, responder, type BondWorld, type Greeting } from '../../../lib/rpg/bonds'
-import { ondeEsta } from '../../../lib/rpg/routines'
+import { paradeiroCidade } from '../../../lib/rpg/diretor/rotinas'
 import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/stories'
 
 // Vizinhos (RPG-23): quem você conhece, o que lembram de você e os capítulos que eles propõem.
@@ -22,7 +22,9 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
   const agora = new Date()
   // onde achar a pessoa agora (rotina compartilhada, routines.ts)
   const onde = (npc: string) => {
-    const o = ondeEsta(npc, agora)
+    if (npc === 'dir-joris-beck' && w.bonds[npc]?.memoria.some(m => m.fato === 'dir-walz-partida'))
+      return <p className="text-[12.5px] text-muted">Joris seguiu viagem. A lembrança dele fica aqui.</p>
+    const o = paradeiroCidade(npc, agora)
     if (!o) return null
     return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.trabalhando ? `agora ${o.faz}, ${o.lugar.nome}` : o.faz}.</span></p>
   }

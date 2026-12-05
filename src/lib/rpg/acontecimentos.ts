@@ -75,7 +75,7 @@ export function mural(d: Date, opts: { minkaFeita?: boolean } = {}): Aviso[] {
 
 export interface Visto { data: string; avisos: string[] } // data AAAA-MM-DD da última visita e avisos já vistos
 
-export interface Novidade { tipo: 'evento-comecou' | 'evento-acabou' | 'visitante-chegou' | 'visitante-foi' | 'aviso' | 'semana'; texto: string; evento?: string; aviso?: string }
+export interface Novidade { tipo: 'diretor' | 'evento-comecou' | 'evento-acabou' | 'visitante-chegou' | 'visitante-foi' | 'aviso' | 'semana'; texto: string; evento?: string; aviso?: string }
 
 const entre = (e: WorldEvent, a: Date, b: Date) => {
   for (let i = 1; i < 90; i++) { const x = new Date(a.getFullYear(), a.getMonth(), a.getDate() + i); if (x >= b) return false; if (inWindow(e, x)) return true }
@@ -116,3 +116,8 @@ export function cleanVisto(x: unknown): Visto | null {
 }
 export const loadVisto = async (): Promise<Visto | null> => cleanVisto(await db.get(VISTO_PATH).catch(() => null))
 export const saveVisto = (v: Visto) => db.put(VISTO_PATH, v, 300)
+
+// Visita simulada pelo Diretor, a mesma que o Diário mostra; sem reexecutar o relógio.
+export function novidadesDiretor(visita: { novidades: readonly string[] } | null | undefined): Novidade[] {
+  return (visita?.novidades || []).map(texto => ({ tipo: 'diretor', texto }))
+}

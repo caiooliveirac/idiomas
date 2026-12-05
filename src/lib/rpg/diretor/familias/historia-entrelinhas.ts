@@ -2,7 +2,7 @@
 // inventados; a pequena biografia ocupa uma lacuna, nunca o livro de registros real.
 // O caso inteiro (fato, data, opção de leitura) é recuperado pelo ID do recibo anterior.
 import type { Familia } from '../types'
-import { base, LENZ, BRANDT, YILMAZ, loc, lugar, idFato, recuperar, origem, caso, dadoCaso, retorno, pausa,
+import { base, LENZ, BRANDT, YILMAZ, loc, lugar, idFato, recuperar, origem, caso, dadoCaso, retorno, pausa, memoriasHistoricas,
   factual, ficcional, cruzar, lembrete, acao, type Questao, type Bilingue } from '../historia/autor'
 
 interface PessoaDoCaderno {
@@ -90,6 +90,14 @@ const familia: Familia = {
     ],
   },
   items: [{ id: 'dir-historia-caderno', kind: 'lembranca', nome: 'Heft der kleinen Geschichten', glosa: 'caderno de micro-histórias fictícias', origem: 'archiv', usos: [], raridade: 'incomum', unico: true }],
+  memoria: memoriasHistoricas([LENZ, YILMAZ, BRANDT], {
+    'dir-vida-recusa': { de: 'Kein Problem. Wir haben noch Zeit.', pt: 'Sem problema. Ainda temos tempo.' },
+    'dir-vida-primeira-separada': { de: "Die Quelle und die erfundene Seite liegen getrennt.", pt: "A fonte e a página inventada ficam separadas." },
+    'dir-vida-primeira-lida': { de: "Die Frage nach dem zweiten Blatt ist noch da.", pt: "A pergunta sobre a segunda folha continua aqui." },
+    'dir-vida-carta-reservada': { de: "Wir haben die Stimme im Brief respektiert.", pt: "Respeitamos a voz da carta." },
+    'dir-vida-leitura-anonima': { de: "Der Name ist nicht nötig, um die Geschichte zu erzählen.", pt: "O nome não é necessário para contar a história." },
+    'dir-vida-rascunho-contestado': { de: "In unserem Heft bleibt Platz für eine Korrektur.", pt: "No caderno ainda há espaço para uma correção." },
+  }),
   compor(s, c, g) {
     const incidente = s.incidente.id
     const primeiro = incidente === 'primeira-pagina', segundo = ['segunda-pagina','rever-carta'].includes(incidente)
@@ -103,7 +111,7 @@ const familia: Familia = {
     const historia = `${a.nome}, em ${a.ano} (pessoa e ano da trama inventados)`
     const resumo = segundo
       ? `Ficção do jogo. ${p} voltou com a segunda folha da história de ${historia}. ${modo === 'conversa' ? 'Depois da leitura em voz alta, alguém imaginou como a pessoa se sentiria ao ouvi-la.' : 'Ao separar a nota da referência histórica, surgiu a folha que estava dobrada.'} Agora o pequeno papel sugere por que ${a.nome} fez o que fez. A carta não é documento real.`
-      : `Ficção do jogo. ${p} apresenta um ${s.objeto.nome} sobre ${historia}. ${s.objeto.pista}. ${s.incidente.necessidade} ${s.pessoa.motivacao} A vida e os papéis são inventados; a história do lugar é pesquisada separadamente.`
+      : `Ficção do jogo. ${p} apresenta um ${s.objeto.nome} sobre ${historia}. ${s.objeto.pista[0].toUpperCase() + s.objeto.pista.slice(1)}. ${s.incidente.necessidade} ${s.pessoa.motivacao} A vida e os papéis são inventados; a história do lugar é pesquisada separadamente.`
     const q = {
       curta: segundo ? a.carta : a.oficio,
       longa: segundo ? { de: 'Auf dem zweiten Blatt steht als erfundene Stimme: ' + a.carta.de, pt: 'Na segunda folha está, como voz inventada: ' + a.carta.pt }
@@ -154,13 +162,13 @@ const familia: Familia = {
       }),
       desfechos: {
         mesa: { estado: 'concluida', texto: segundo ? 'A carta fictícia fica com a própria voz, sem virar certidão pública. Você e o curador fecharam a história com um espaço em branco.' : `${p} deixou a primeira folha com a referência, assinalando a reconstrução como invenção. Ao dobrá-la, encontrou o título da segunda página.`,
-          fatos: registro(segundo ? 'carta-reservada' : 'primeira-separada', 'arquivo'), recompensa: { conhecimentos: [f.id], ...(segundo ? { itens: { 'dir-historia-caderno': 1 } } : { skills: ['investigacao'] }) }, gancho: segundo ? undefined : proximo },
+          fatos: registro(segundo ? 'carta-reservada' : 'primeira-separada', 'arquivo'), memorias: [{ npc: s.pessoa.id, fato: segundo ? 'dir-vida-carta-reservada' : 'dir-vida-primeira-separada' }], recompensa: { conhecimentos: [f.id], ...(segundo ? { itens: { 'dir-historia-caderno': 1 } } : { skills: ['investigacao'] }) }, gancho: segundo ? undefined : proximo },
         voz: { estado: 'concluida', texto: segundo ? 'O grupo ouviu uma história anônima, explicitamente ficcional, sobre alguém que cuidava dos outros. No fim, uma pessoa deixou uma linha em branco para outra voz.' : `${p} e os ouvintes guardaram a tarefa de ${a.nome} como possibilidade literária. Alguém perguntou o que essa pessoa desejava para si.`,
-          fatos: registro(segundo ? 'leitura-anonima' : 'primeira-lida', 'conversa'), recompensa: { conhecimentos: [f.id], ...(segundo ? { acessos: ['roda-de-micro-historias'], itens: { euro: 2 } } : { itens: { euro: 1 } }) }, gancho: segundo ? undefined : proximo },
+          fatos: registro(segundo ? 'leitura-anonima' : 'primeira-lida', 'conversa'), memorias: [{ npc: s.pessoa.id, fato: segundo ? 'dir-vida-leitura-anonima' : 'dir-vida-primeira-lida' }], recompensa: { conhecimentos: [f.id], ...(segundo ? { acessos: ['roda-de-micro-historias'], itens: { euro: 2 } } : { itens: { euro: 1 } }) }, gancho: segundo ? undefined : proximo },
         engano: { estado: 'falhou', texto: 'A afirmação ficou no caderno sob a nota “rascunho ficcional contestado”, não como biografia. A pessoa que lê ao lado propõe comparar a outra margem na próxima visita.',
-          fatos: registro('rascunho-contestado'), gancho: corrigir },
+          fatos: registro('rascunho-contestado'), memorias: [{ npc: s.pessoa.id, fato: 'dir-vida-rascunho-contestado' }], gancho: corrigir },
       },
-      ...pausa(p, 'O caderno', g ? { fatos: registro('folha-reservada'), gancho: retorno(familia.id, s, incidente, 'A folha continua reservada para sua próxima leitura.') } : undefined),
+      ...pausa(p, 'O caderno', g ? { fatos: registro('folha-reservada'), gancho: retorno(familia.id, s, incidente, 'A folha continua reservada para sua próxima leitura.') } : undefined, { npc: s.pessoa.id, fato: 'dir-vida-recusa' }),
     }
   },
 }

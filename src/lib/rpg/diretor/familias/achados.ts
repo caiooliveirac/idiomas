@@ -1,5 +1,7 @@
 // Ajuda cotidiana: não é preciso correr atrás do objeto. O problema é decidir como devolver,
 // respeitando a vontade de quem o perdeu e sem expor seus pertences à cidade inteira.
+import { buscarFatos } from '../../cultura'
+import { buscarPadroes } from '../../biblioteca'
 import type { Familia, Objeto } from '../types'
 import type { PilotLine } from '../../pilotLines'
 import { LUGARES } from '../../routines'
@@ -25,7 +27,7 @@ const familia: Familia = {
       { id: 'disputa', nome: 'De quem é?', necessidade: 'Duas pessoas disseram que o mesmo objeto era delas; evitar uma entrega errada.', tom: 'dilema', modalidade: 'conversa', intensidade: 2 },
     ],
     pessoas: [
-      { id: PAUL, nome: 'Paul Schäfer', motivacao: 'Quer que o objeto volte para a criança sem atrapalhar a limpeza do canal.' },
+      { id: PAUL, nome: 'Paul Schäfer', motivacao: 'Quer devolver o achado sem interromper a limpeza do canal.' },
       { id: SELIN, nome: 'Selin', motivacao: 'Quer liberar o balcão do café sem que o objeto vá parar nas mãos erradas.' },
       { id: MAURER, nome: 'Frau Maurer', motivacao: 'Quer devolver o achado antes de recolher a banca.' },
     ],
@@ -39,18 +41,22 @@ const familia: Familia = {
     const o = objetos.find(x => x.id === s.objeto.id)!
     if (({ [PAUL]: 'gerberau', [SELIN]: 'cafe', [MAURER]: 'muensterplatz' })[p.id] !== l.id) return null
     if (o.id === 'barco' && p.id !== PAUL) return null
+    if (gancho?.objeto && gancho.objeto !== o.id) return null
     const lugar = l.nome
     const memoriaChave = `dir-achados:${p.id}:ultima`
     const anterior = ctx.fatos[memoriaChave]?.valor
     const recado = gancho
-      ? anterior === 'aviso-no-balcao' ? 'O aviso discreto da última vez funcionou. ' : 'O achado da última vez ficou guardado; a pessoa preparou um aviso novo. '
+      ? anterior === 'aviso-no-balcao' ? 'O aviso discreto da última vez atraiu alguém que trouxe uma descrição. ' : 'O mesmo achado ficou guardado; chegou um recado novo. '
       : anterior === 'aviso-no-balcao' ? 'O balcão já usa a regra de não expor a pista. ' : ''
     const momento = l.id === 'muensterplatz' && ctx.eventos.includes('aberto:muenstermarkt') ? 'Entre as bancas abertas do Münstermarkt, '
       : l.id === 'gerberau' && ctx.hora < 15 ? 'Na ronda do canal, ' : ''
-    const resumo = `${recado}${momento}${p.nome} guardou um achado: ${o.nome}. ${inc.necessidade} ${p.motivacao}`
+    // Paul pode relacionar um achado no canal à cidade real sem confundi-lo
+    // com o barco de Mia: o achado é de outra pessoa, com estrela azul.
+    const fonte = l.id === 'gerberau' && o.id === 'barco' ? buscarFatos({ lingua: ctx.lingua, cidade: ctx.regiao, data: ctx.dia, tema: 'água', n: 56, seed: ctx.dia }).find(f => f.id === 'fato-fr-baechle-dreisam') : undefined
+    const resumo = `${recado}${momento}${p.nome} guardou um achado: ${o.nome}. ${inc.necessidade} ${p.motivacao}${fonte ? ' Fato documentado: ' + fonte.texto : ''}`
     const objetoChave = `dir-achados:${p.id}:${o.id}:${ctx.dia}`
     const fatos = (valor: string) => [{ chave: objetoChave, valor }, { chave: memoriaChave, valor }]
-    const volta = { familia: 'dir-achados', esperaDias: 1, pessoa: p.id, lugar: l.id, texto: `${p.nome} vai preparar um aviso de achados; talvez precise de você para conferi-lo.` }
+    const volta = { familia: 'dir-achados', esperaDias: 2, pessoa: p.id, lugar: l.id, objeto: o.id, incidente: inc.id, texto: `${p.nome} vai preparar um aviso de achados; talvez precise de você para conferi-lo.` }
     const ler: PilotLine = {
       id: 'pista', lingua: 'de', modalidade: 'ler',
       nivel: {
@@ -78,7 +84,9 @@ const familia: Familia = {
     }
     const dono = inc.id === 'disputa' ? 'a pessoa que descreveu a marca corretamente' : 'quem escreveu o recado'
     return {
-      titulo: o.id === 'barco' ? 'O pequeno barco do Bächle' : `${inc.nome}: ${o.nome}`,
+      origem: { padroes: buscarPadroes({ natureza: 'cotidiano', tags: ['objeto', 'privacidade', 'falha-produtiva'], n: 2,
+        seed: [ctx.geracao?.semente, p.id, o.id, inc.id].join(':') }).map(x => x.id), fatos: fonte ? [fonte.id] : [] },
+      titulo: o.id === 'barco' ? 'O barco da estrela azul' : `${inc.nome}: ${o.nome}`,
       resumo, objetivos: ['Confirmar a identidade do dono sem divulgar a pista.', 'Ou deixar um aviso que permita a devolução segura.'],
       alternativas: ['devolvido', 'mural'],
       inicio: 'achado', falas: [ler, propor],
@@ -102,14 +110,14 @@ const familia: Familia = {
         { id: 'duvida', regiao: familia.regiao, lugar, objetivo: 'A identificação fica para outra visita.', saidas: [] },
       ],
       desfechos: {
-        devolvido: { estado: 'concluida', texto: `${p.nome} devolveu ${o.nome} a ${dono}. A pessoa agradeceu sem nem precisar revelar seu nome. ${o.id === 'barco' ? 'Já planeja pôr a pequena vela de volta na água.' : 'O balcão ficou livre de novo.'}`,
+        devolvido: { estado: 'concluida', texto: `${p.nome} devolveu ${o.nome} ${dono.startsWith('a ') ? 'à ' + dono.slice(2) : 'a ' + dono}. A pessoa agradeceu sem nem precisar revelar seu nome. ${o.id === 'barco' ? 'Já planeja pôr a pequena vela de volta na água.' : 'O balcão ficou livre de novo.'}`,
           fatos: fatos('com-dono'), memorias: [{ npc: p.id, fato: 'dir-achados-devolvido' }],
           recompensa: { itens: { euro: 2 }, skills: ['investigacao'], conhecimentos: ['identificar-achado'] } },
         mural: { estado: 'concluida', texto: `${p.nome} deixou o aviso sem a imagem de ${o.nome}. O dono terá de descrever a marca; sua ideia virou a regra do balcão.`,
           fatos: fatos('aviso-no-balcao'), memorias: [{ npc: p.id, fato: 'dir-achados-aviso' }],
-          recompensa: { itens: { euro: 1, 'dir-cartao-achados': 1 }, acessos: ['balcao-achados'] }, gancho: volta },
-        duvida: { estado: 'falhou', texto: `Não houve identificação segura. ${p.nome} guardou ${o.nome} e vai tentar um aviso amanhã. Você pode ajudar de outro modo.`,
-          fatos: fatos('sob-guarda'), memorias: [{ npc: p.id, fato: 'dir-achados-duvida' }], gancho: volta },
+          recompensa: { itens: { euro: 1, 'dir-cartao-achados': 1 }, acessos: ['balcao-achados'] }, gancho: gancho ? undefined : volta },
+        duvida: { estado: 'falhou', texto: `Não houve identificação segura. ${p.nome} guardou ${o.nome}. ${gancho ? 'O balcão confia no seu cuidado: pode deixar um recado lá sem expor nomes.' : 'Vai deixar um aviso no balcão. Você pode ajudar de outro modo.'}`,
+          fatos: [...fatos('sob-guarda'), ...(gancho ? [{ chave: 'acesso:balcao-achados', valor: true }] : [])], memorias: [{ npc: p.id, fato: 'dir-achados-duvida' }], gancho: gancho ? undefined : volta },
       },
       recusa: { texto: `${p.nome} agradeceu por você avisar. O achado fica sob sua guarda; outra pessoa pode ajudar.`, fatos: fatos('sob-guarda'), memorias: [{ npc: p.id, fato: 'dir-achados-recusa' }] },
       abandono: { texto: `${p.nome} guarda ${o.nome} até nova conferência; você pode voltar sem custo.`, fatos: fatos('conferencia-pausada'), memorias: [{ npc: p.id, fato: 'dir-achados-pausa' }] },

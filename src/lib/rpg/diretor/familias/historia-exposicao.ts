@@ -67,6 +67,11 @@ const familia: Familia = {
     ],
   },
   items: [{ id: 'dir-historia-mostruario', kind: 'lembranca', nome: 'Kleiner Ausstellungskatalog', glosa: 'catálogo da exposição fictícia', origem: 'archiv', usos: [], raridade: 'incomum', unico: true }],
+  memoria: Object.fromEntries([LENZ, VOGT].map(id => [id, {
+    'dir-expo-recusa': { de: 'Kein Problem. Wir haben noch Zeit.', pt: 'Sem problema. Ainda temos tempo.' },
+    'dir-expo-cuidada': { de: 'Unser Muster ist jetzt gut beschriftet.', pt: 'Agora nosso modelo tem uma boa etiqueta.' },
+    'dir-expo-contestada': { de: 'Die Frage nach dem Original war wichtig.', pt: 'A pergunta sobre o original foi importante.' },
+  }])),
   compor(s, c, g) {
     const emenda = s.incidente.id === 'emenda'
     if (emenda !== !!g || (s.pessoa.id === LENZ ? s.lugar.id === 'cafe' : s.lugar.id === 'archiv')) return null
@@ -80,9 +85,13 @@ const familia: Familia = {
       unidades: ['de.A1.datas', 'de.A2.recado'] as [string, string] }
     const ficha = ficcional('expo-ficha', q)
     const memoria = lembrete(c, f, ficha)
-    const resumo = `Ficção do jogo. ${p} trouxe ${s.objeto.nome} para a mostra sobre ${a.tema} da universidade de Freiburg. ${s.incidente.necessidade} ${s.pessoa.motivacao} A mostra, o modelo e os bilhetes são inventados, não itens nem avisos de uma exposição real.`
+    const aprendeuComIris = c.fatos['conhecimento:legenda-honesta']?.valor === true
+    const iris = aprendeuComIris ? 'Iris emprestou a ideia da legenda honesta: um esboço não precisa fingir que é um documento. Você pode montar a mesa pelo método dela. ' : ''
+    const pergunta = emenda ? 'Uma etiqueta provisória voltou à mesa com uma pergunta a lápis.' : 'Uma criança aponta para a vitrine: „Ist das echt?“ (É de verdade?)'
+    const resumo = `Ficção do jogo. ${p} mostra ${s.objeto.id === 'folha' ? 'uma' : 'um'} ${s.objeto.nome}. ${pergunta} No verso está escrito „Muster“ (modelo). O tema da mostra é ${a.tema} da universidade de Freiburg. ${iris}A curadora quer que todos possam tocar a peça e entender a sua história, sem confundi-la com um original. Que legenda fica na mesa?`
     const gancho = retorno(familia.id, s, 'emenda', 'A curadora reservou uma etiqueta nova para corrigir a vitrine de demonstração.')
-    const registro = (status: string) => caso(c, g, f, status)
+    const registro = (status: string) => [...caso(c, g, f, status),
+      { chave: 'dir-exposicao:etiqueta', valor: status === 'etiqueta-contestada' ? 'contestada' : 'cuidada' }]
     const fala = etiquetar('expo-legenda',
       [a.certo, { de: a.errado.de + ' Kein Original.', pt: a.errado.pt + ' Não é um original.' },
         { de: 'Ein historisches Original.', pt: 'Um original histórico.' }],
@@ -110,6 +119,7 @@ const familia: Familia = {
       ajudaFinal: ['Uma data não torna autêntico um papel.', 'Olhe o uso de Muster na ficha.', f.texto, q.curta.pt, a.certo.pt],
       decidir: [
         desafio(fala, 'Escrever em alemão a legenda da peça para a curadoria', 'legenda'),
+        ...(aprendeuComIris ? [acao('expo-iris', 'Montar a mesa como Iris: desenho de um lado, fonte do outro', 'consulta')] : []),
         acao('expo-dossie', 'Organizar uma mesa de consulta com a referência e o modelo separados, sem atribuir autenticidade ao papel', 'consulta'),
         acao('expo-erro', `Pendurar a etiqueta “${a.errado.pt}”`, 'engano'),
         acao('expo-autentico', 'Classificar a peça inventada como original histórico', 'engano'),
@@ -123,11 +133,11 @@ const familia: Familia = {
       alternativas: ['legenda', 'consulta'],
       ...grafo, falas: [...grafo.falas, fala],
       desfechos: {
-        legenda: { estado: 'concluida', texto: 'A curadora pôs a etiqueta recomendada na mostra fictícia. O visitante agora sabe por que a peça está ali, sem confundi-la com um original.', fatos: registro('etiqueta-corrigida'), recompensa: { itens: { euro: 3 }, conhecimentos: [f.id], acessos: ['mesa-universitaria'] } },
-        consulta: { estado: 'concluida', texto: 'Dois separadores ficaram na mesa: “referência histórica” e “modelo do jogo”. Lena anotou sua ideia para a apresentação da turma.', fatos: registro('fontes-separadas'), recompensa: { itens: { 'dir-historia-mostruario': 1 }, conhecimentos: [f.id], skills: ['investigacao'] } },
-        engano: { estado: 'falhou', texto: 'A curadora retirou a etiqueta e a guardou como rascunho contestado. Um visitante perguntou se a ficha da peça e a fonte histórica eram a mesma coisa. Sua pergunta pode guiar a revisão.', fatos: registro('etiqueta-contestada'), gancho },
+        legenda: { estado: 'concluida', texto: 'A curadora pôs a etiqueta recomendada na mostra fictícia. O visitante agora sabe por que a peça está ali, sem confundi-la com um original.', fatos: registro('etiqueta-corrigida'), memorias: [{ npc: s.pessoa.id, fato: 'dir-expo-cuidada' }], recompensa: { itens: { euro: 3 }, conhecimentos: [f.id], acessos: ['mesa-universitaria'] } },
+        consulta: { estado: 'concluida', texto: 'Dois separadores ficaram na mesa: “referência histórica” e “modelo do jogo”. Lena anotou sua ideia para a apresentação da turma.', fatos: registro('fontes-separadas'), memorias: [{ npc: s.pessoa.id, fato: 'dir-expo-cuidada' }], recompensa: { itens: { 'dir-historia-mostruario': 1 }, conhecimentos: [f.id], skills: ['investigacao'] } },
+        engano: { estado: 'falhou', texto: 'A curadora retirou a etiqueta e a guardou como rascunho contestado. Um visitante perguntou se a ficha da peça e a fonte histórica eram a mesma coisa. Sua pergunta pode guiar a revisão.', fatos: registro('etiqueta-contestada'), memorias: [{ npc: s.pessoa.id, fato: 'dir-expo-contestada' }], gancho },
       },
-      ...pausa(p, 'O modelo didático', emenda ? { fatos: registro('etiqueta-contestada'), gancho } : undefined),
+      ...pausa(p, 'O modelo didático', emenda ? { fatos: registro('etiqueta-contestada'), gancho } : undefined, { npc: s.pessoa.id, fato: 'dir-expo-recusa' }),
     }
   },
 }

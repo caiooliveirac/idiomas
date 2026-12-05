@@ -2,18 +2,12 @@
 // A graça é ganhar um apelido por saber quando NÃO usar uma ferramenta. Joris, objetos, rito e
 // regras são originais; não há classe liberada por força, uniforme copiado ou rito real de associação.
 import type { Familia } from '../types'
-import { paradeiro, type Rotina } from '../../routines'
+import { paradeiro } from '../../routines'
 import { acao, desafio, desfecho, fala, falaCena, loc, memoria, momento, no, origemDa, procurarFatos, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const JORIS = 'dir-joris-beck', CHAVE = 'dir-walz:joris'
-export const ROTINA_JORIS: Rotina = {
-  npc: JORIS, folga: { lugar: 'cafe', faz: 'tomando café e anotando nomes no caderno de viagem' },
-  blocos: [
-    { dias: [2, 4, 6], de: '08:00', ate: '13:00', lugar: 'muensterplatz', faz: 'mostrando amostras de encaixe com autorização de uma banca', evento: 'muenstermarkt' },
-    { dias: [1, 3, 5], de: '08:00', ate: '15:00', lugar: 'werkstatt', faz: 'consertando a própria caixa com sobras de madeira, convidado pela Sommer' },
-    { dias: [0, 1, 2, 3, 4, 5, 6], de: '15:00', ate: '18:00', lugar: 'gerberau', faz: 'passeando a pé, reparando em como as pessoas carregam as coisas' },
-  ],
-}
+export { ROTINA_JORIS } from '../rotinas'
+import { ROTINA_JORIS } from '../rotinas'
 const objetos = [
   { id: 'regua', nome: 'o metro dobrável', pista: 'uma amostra basta para explicar a medida', de: 'der Zollstock', ac: 'den Zollstock',
     instru: 'Erst messen, dann markieren.', instrucao: 'Primeiro medir, depois marcar.', longa: 'Messen Sie das Reststück, bevor Sie die Markierung anbringen; sägen müssen wir heute nichts.', longaPt: 'Meça a sobra antes de marcar; hoje não precisamos serrar nada.',
@@ -55,12 +49,18 @@ const familia: Familia = {
     const origem = origemDa(this, s, c, segundo ? { modalidade: ['producao', 'conversa'], tags: ['oficio', 'tradicao', 'nostalgia'] } :
       { modalidade: ['conversa', 'observacao'], tags: ['viagem', 'oficio', 'reencontro', 'objeto'] }, fatos)
     const gancho = { familia: this.id, esperaDias: 2, incidente: 'ritual', pessoa: JORIS, objeto: o.id, lugar: 'muensterplatz', texto: 'Joris vai montar uma demonstração em uma banca emprestada na feira. Você pode ir até sem ter ajudado no primeiro encontro.' }
+    const etiqueta = c.fatos['dir-exposicao:etiqueta']?.valor
+    const legendaFeira = etiqueta === 'cuidada'
+      ? falaCena(c, ['Ein Muster, kein Meisterbrief!', 'Uma amostra, não um certificado de mestre!'], ['Dr. Lenz hat mir von deiner Beschriftung erzählt. Ein Muster ist kein Meisterbrief!', 'Dr. Lenz me contou da sua etiqueta. Uma amostra não é um certificado de mestre!'])
+      : etiqueta === 'contestada'
+      ? falaCena(c, ['Ist das ein Original? Nein, ein Reststück!', 'É um original? Não, uma sobra!'], ['Dr. Lenz erzählte mir von der umstrittenen Beschriftung. Hier steht absichtlich: Original-Reststück, kein Meisterbrief.', 'Dr. Lenz me contou da etiqueta contestada. Aqui está escrito de propósito: sobra original, não certificado de mestre.'])
+      : ''
     const marcar = (valor: string) => [{ chave: CHAVE, valor }, { chave: CHAVE + ':objeto', valor: o.id }]
-    const mem = (valor: string) => memoria(JORIS, 'dir-walz-' + valor)
+    const mem = (valor: string) => [...(segundo ? memoria(JORIS, 'dir-walz-partida') : []), ...memoria(JORIS, 'dir-walz-' + valor)]
     if (!segundo) {
       const conheceRegata = c.fatos['memoria:dir-joris-beck:dir-barquinho-regata-artesao']?.valor === true
       const lembranca = conheceRegata ? falaCena(c, ['Du warst beim Bootsrennen!', 'Você estava na corrida de barquinhos!'], ['Du warst doch bei den kleinen Booten. Heute habe ich noch ein Reststück dabei.', 'Você estava lá com os barquinhos. Hoje trouxe mais uma sobra de madeira.']) + ' ' : ''
-      const resumo = `${retrato(p)} ${lembranca}${g ? 'Soube da amostra que não encaixou na oficina e veio trocar ideias. ' : ''}Ele abre uma trouxa, tira ${o.nome} e um caderno de paradas, com a letra surpreendentemente pequena. ${falaCena(c, ['Ich bin Geselle. Ich bin auf der Walz.', 'Sou oficial artesão. Estou na Walz.'], ['Meine Lehre ist vorbei, aber unterwegs lerne ich ständig weiter.', 'Meu aprendizado formal terminou, mas na estrada continuo aprendendo.'])} Tradição documentada (não exclusiva de Freiburg): ${fatos.map(f => f.texto).join(' ')} Joris e sua demonstração são ficção do jogo.`
+      const resumo = `${retrato(p)} ${lembranca}${legendaFeira ? 'A curadora contou a história da vitrine. Joris experimenta uma legenda: ' + legendaFeira + ' ' : ''}${g ? 'Soube da amostra que não encaixou na oficina e veio trocar ideias. ' : ''}Ele abre uma trouxa, tira ${o.nome} e um caderno de paradas, com a letra surpreendentemente pequena. ${falaCena(c, ['Ich bin Geselle. Ich bin auf der Walz.', 'Sou oficial artesão. Estou na Walz.'], ['Meine Lehre ist vorbei, aber unterwegs lerne ich ständig weiter.', 'Meu aprendizado formal terminou, mas na estrada continuo aprendendo.'])} Tradição documentada (não exclusiva de Freiburg): ${fatos.map(f => f.texto).join(' ')} Joris e sua demonstração são ficção do jogo.`
       const perguntar = fala('escolher-demonstracao', 'falar', 'Joris sabe muito de carpintaria, mas não sabe como convidar uma pessoa tímida',
         variante('Was zeigen wir den Leuten?', 'O que mostramos às pessoas?', ['de.A1.pedir', 'de.A0.saudar'], 'Como pedir uma sobra para demonstrar, sem comprar nada?',
           ['Haben Sie ein Reststück übrig?', 'Ich kaufe das teuerste Holz.', 'Kann ich Ihr Reisebuch behalten?'], ['„Reststück“ = sobra; „übrig“ = sobrando.', 'Não há necessidade de compra.', 'O caderno é pessoal.'],
@@ -101,7 +101,7 @@ const familia: Familia = {
     const feira = c.eventos.includes('aberto:muenstermarkt')
       ? 'Na feira aberta, Frau Yilmaz cede a ponta da mesa enquanto atende os clientes.'
       : 'A praça está sem feira aberta agora; pelo Diário você acompanha o encontro combinado para a próxima manhã de feira, quando Yilmaz cederá a ponta da mesa.'
-    const resumo = `${feira} Joris reconhece você: ${reencontro} Mostra ${o.nome} e uma caixa de retalhos. Propõe a «solenidade» de conceder um título inventado, ${o.titulo} (${o.tituloPt}). Tradição documentada: ${fatos[0].texto} O rito de hoje não é parte da Walz, exame de guilda nem troca de classe real: é uma brincadeira pública dele, com consentimento dos participantes. O título não obriga ninguém a trabalhar.`
+    const resumo = `${feira} Joris reconhece você: ${reencontro} Mostra ${o.nome} e uma caixa de retalhos. ${legendaFeira ? 'Na caixa escreveu: ' + legendaFeira + ' ' : ''} Propõe a «solenidade» de conceder um título inventado, ${o.titulo} (${o.tituloPt}). Tradição documentada: ${fatos[0].texto} O rito de hoje não é parte da Walz, exame de guilda nem troca de classe real: é uma brincadeira pública dele, com consentimento dos participantes. O título não obriga ninguém a trabalhar.`
     const pratica = fala('demonstrar', 'ouvir', 'solene como se anunciasse uma cerimônia gigantesca, diante de uma caixa minúscula',
       variante(o.instru, o.instrucao, ['de.A1.instrucoes'], 'Qual é o primeiro passo da demonstração?', [o.certa, o.errada, o.outra],
         ['„erst“ marca o primeiro passo.', 'A instrução pede outra ordem.', 'Não é a ação pedida.']),
@@ -113,6 +113,7 @@ const familia: Familia = {
       nos: [
         no('mesa', lugar, resumo, [desafio(pratica, 'Ouvir Joris e ensaiar o pequeno gesto', 'ensaio', 'seguir instrução de oficina'),
           acao('testemunhar', 'examinar', 'Apresentar quem fez a demonstração', 'testemunha'),
+          ...(etiqueta === 'cuidada' ? [acao('etiqueta-amostra', 'anotar', 'Reservar o título de brincadeira e escrever «Muster, kein Meisterbrief» (modelo, não certificado)', 'testemunha')] : []),
           ...(conheceMarcas ? [acao('ensinar-versa', 'examinar', 'Ensinar o que aprendeu na oficina', 'orientou')] : []),
           acao('cerimonia', 'anotar', 'Começar pelo discurso de posse antes de conferir a amostra', 'brincadeira')]),
         no('ensaio', lugar, `A prova é ${o.gesto}. Joris põe um pedaço de papel sob a peça; não haverá serragem nem juramento.`,

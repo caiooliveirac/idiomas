@@ -1,3 +1,4 @@
+import { DIRECAO, TEMPORADAS } from './direcao'
 import { ajuda, restaurar, step, type Ctx } from '../quest'
 import { WORLD_CATALOG } from '../stories'
 import { applyOp } from '../items'
@@ -9,8 +10,8 @@ import { evidenciasDeTermos } from './pedagogia'
 import { desfechoNarrado } from './narrador'
 import type { Comando, Consequencia, Contexto, EstadoDiretor, FatoCanonico, GanchoPendente, Instancia, Recibo, Recursos, Registro, EstadoInstancia } from './types'
 
-export const MAX_OFERTAS_DIA = 2
-export const MAX_ABERTAS = 3
+export const MAX_OFERTAS_DIA = DIRECAO.orcamento.novasPorDia
+export const MAX_ABERTAS = DIRECAO.orcamento.abertas
 export const vazio = (semente: string): EstadoDiretor => ({ v: 1, semente, visita: null, instancias: [] })
 export const aberta = (i: Instancia) => i.estado === 'oferecida' || i.estado === 'aceita'
 export const retomavel = (i: Instancia, dia: string) =>
@@ -94,7 +95,7 @@ export function impedimento(w: EstadoDiretor, i: Instancia, comando: Comando, di
   if (comando === 'abandonar') return !['aceita', 'arquivada'].includes(atual) ? 'Não há aventura em andamento para abandonar.' : null
   if (comando === 'retomar') {
     if (!retomavel(i, dia)) return 'Esta situação já não pode ser retomada.'
-    if (totalAbertas(w) >= MAX_ABERTAS) return 'Há três aventuras abertas. Arquive uma primeiro, se quiser retomar esta.'
+    if (totalAbertas(w) >= MAX_ABERTAS) return `Há ${MAX_ABERTAS} aventuras abertas. Arquive uma primeiro, se quiser retomar esta.`
     if (w.instancias.some(x => x.id !== i.id && aberta(x) && x.familia === i.familia && x.slots.pessoa.id === i.slots.pessoa.id)) return 'Esta pessoa já tem outra situação aberta. Termine ou arquive a outra primeiro.'
     return null
   }
@@ -164,10 +165,19 @@ export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): Estad
   let proximas = w.instancias
   const novidades: string[] = []
   for (const i of w.instancias) {
-    if ((i.estado === 'oferecida' && c.dia >= i.venceOferta) ||
+    if ((i.estado === 'oferecida' && (c.dia >= i.venceOferta || (TEMPORADAS[i.familia] && !c.eventos.includes(TEMPORADAS[i.familia])))) ||
       (['arquivada', 'abandonada'].includes(i.estado) && i.venceRetomada && c.dia >= i.venceRetomada)) {
-      const resolvida = registrarMarco(i, { dia: c.dia, marco: 'expiracao', estado: 'falhou', texto: i.expiracao.texto },
-        { chave: 'expiracao', dia: c.dia, diaJogado, ordem: ordemRecibo({ ...w, instancias: proximas }) })
+      if (i.duracao === 'sazonal' && i.estado === 'oferecida') {
+        // A temporada deixa uma lembrança jogável, não um prazo perdido. O marco
+        // de arquivo já é compreendido pelos saves anteriores.
+        const reprise = registrarMarco(i, { dia: c.dia, marco: 'arquivar', estado: 'arquivada' })
+        proximas = proximas.map(x => x.id === i.id ? reprise : x)
+        novidades.push(i.expiracao.texto)
+        continue
+      }
+      const dataResolucao = i.estado === 'oferecida' ? i.venceOferta : i.venceRetomada!
+      const resolvida = registrarMarco(i, { dia: dataResolucao, marco: 'expiracao', estado: 'falhou', texto: i.expiracao.texto },
+        { chave: 'expiracao', dia: dataResolucao, diaJogado: w.visita?.diaJogado ?? diaJogado, ordem: ordemRecibo({ ...w, instancias: proximas }) })
       proximas = proximas.map(x => x.id === i.id ? resolvida : x)
       novidades.push(i.expiracao.texto)
     }
@@ -177,17 +187,22 @@ export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): Estad
   // Também entre duas visitas no mesmo dia: não gera oferta nova além do teto, mas a cidade
   // continua tendo rotina. Registra uma mudança por pessoa, não uma fila de horas ausentes.
   const lugaresMudaram = !!visitou && Object.entries(c.paradeiros).some(([id, lugar]) => visitou.paradeiros[id] !== lugar)
-  if (visitou && (diaNovo || lugaresMudaram)) {
+  if (visitou && (diaNovo || lugaresMudaram || visitou.diaJogado !== diaJogado)) {
+    // Antes da rotina: o que aconteceu sem você e os fios maduros têm prioridade
+    // na pequena coluna de notícias. Recibo datado do dia em que a oferta mudou.
+    for (const g of ganchosPendentes({ ...w, instancias: proximas })) if (g.prontoEm <= c.dia &&
+      (g.prontoNoDiaJogado ?? 0) <= diaJogado &&
+      (g.prontoEm > visitou.dia || (g.prontoNoDiaJogado ?? 0) > (visitou.diaJogado ?? 0) ||
+        w.instancias.find(i => i.id === g.instancia)?.estado !== proximas.find(i => i.id === g.instancia)?.estado)) novidades.push(g.texto)
     for (const i of proximas.filter(x => aberta(x) || retomavel(x, c.dia))) {
       const p = i.slots.pessoa
       const ant = visitou.paradeiros[p.id], atual = c.paradeiros[p.id]
       if (ant && atual && ant !== atual) novidades.push(`${p.nome} mudou de lugar desde sua última visita. Consulte o paradeiro de hoje na aventura.`)
     }
-    for (const g of ganchosPendentes({ ...w, instancias: proximas })) if (g.prontoEm <= c.dia && g.prontoEm > visitou.dia &&
-      (g.prontoNoDiaJogado ?? 0) <= diaJogado) novidades.push(g.texto)
+
   }
-  const mudou = diaNovo || lugaresMudaram || novidades.length
-  const visita = mudou ? { dia: c.dia, paradeiros: { ...c.paradeiros }, novidades: [...new Set([...novidades, ...(diaNovo ? [] : visitou?.novidades || [])])].slice(0, 5) } : visitou
+  const mudou = diaNovo || lugaresMudaram || novidades.length || visitou?.diaJogado !== diaJogado
+  const visita = mudou ? { dia: c.dia, diaJogado, paradeiros: { ...c.paradeiros }, novidades: [...new Set([...novidades, ...(diaNovo ? [] : visitou?.novidades || [])])].slice(0, 5) } : visitou
   return proximas === w.instancias && visita === w.visita ? w : { ...w, instancias: proximas, visita }
 }
 

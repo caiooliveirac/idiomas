@@ -1,6 +1,6 @@
 import { iso, worldNow } from '../calendar'
-import { ROTINAS, paradeiro } from '../routines'
-import { RESIDENTES } from '../residentes'
+import { paradeiro } from '../routines'
+import { ROTINAS_CIDADE } from './rotinas'
 import { efetivos } from '../skills'
 import type { Contexto, Requisitos, Slots, Recursos } from './types'
 import type { PilotLevel } from '../pilot'
@@ -18,7 +18,7 @@ export function contextoEm(d: Date, recursos: Recursos, lingua: string, nivel: P
   return {
     dia: iso(d), hora: d.getHours(), lingua, nivel, regiao: lingua === 'de' ? 'de-altstadt' : lingua,
     eventos: worldNow(d),
-    paradeiros: Object.fromEntries([...ROTINAS, ...RESIDENTES.map(r => r.rotina)].map(r => [r.npc, paradeiro(r, d).lugar.id])),
+    paradeiros: Object.fromEntries(ROTINAS_CIDADE.map(r => [r.npc, paradeiro(r, d).lugar.id])),
     itens: recursos.inv.items, skills: efetivos(recursos.skills, recursos.inv.items),
     fatos: {}, encontros: [], diaJogado: recursos.bonds.dia, ...extra,
   }
