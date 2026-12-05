@@ -42,6 +42,7 @@ Aventura: “seguir instruções de trabalho” muda de nova para usada sem ajud
 evento W01. Também confere a fala persistida em Pessoas.
 
 - [Resultados da revisão](resultados-revisao.json).
+- [Reteste dos desfechos recusado e recuperado no build corrigido](resultados-reteste.json): roteiro original `forno.py`, `MODO=ruim-entregue` e `MODO=recuperada`, servidor `npm run preview -- --host 127.0.0.1 --port 4177`, WebGL por software. B1 recusada com 0 €; A0 recuperada offline após reload, 4 € e ajuda registrada. Ambos sem erro JS.
 - Testes em `src/lib/rpg/fornoSave.test.ts` exercitam o store real com falhas de localStorage
   e um adaptador de banco fictício que retorna `unavailable` na primeira tentativa: mesmo com
   a fila ociosa antes do retry, a confirmação espera o sucesso efetivo.
