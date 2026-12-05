@@ -52,3 +52,16 @@ A escrita é uma lacuna controlada, não correção de produção livre; a alter
 ## Check final
 
 `npm run check && npm run build` verdes: **175 arquivos, 2.211 testes aprovados, 3 ignorados, 0 falhas**. Tipagem e lint aprovados. HTML do site: 4.919.835 bytes; Artifact gerado apenas localmente: 10.486.960 bytes (< 16.000.000). [Log da validação](check-build.txt).
+
+## Regressão da revisão automática do PR
+
+Roteiro adicional [revisao.mjs](revisao.mjs), com Chromium em desktop 1280×720, SwiftShader por software e perfis locais alemães descartáveis:
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node docs/evidencias/issue-426/revisao.mjs
+```
+
+- **4810947535:** partir do Mundo (beta), abrir Pistas e Bolsa → Diário completo → Cidade, dizer o nome, fazer um favor e entregar o último morango a Herr Ruf. Fechar a janela, **sem reload**, e conversar com Hannah Becker na praça. A nova gravação mantém a memória íntegra de Ruf e a Bolsa inalterada, adicionando o encontro com Hannah.
+- **4810947540:** revelar tradução ou transcrição da escuta, voltar à lista, reabrir e acertar: Run e evento devem usar a aresta assistida. Errar duas vezes com uma reabertura após cada erro: três tentativas no evento e gêmea assistida. Errar e seguir pela tradução do painel: duas tentativas. Uma leitura sem ajuda nem erro permanece independente.
+
+O roteiro lê os saves efetivamente gravados, além de percorrer os controles da UI. As marcas do palco duram enquanto o painel do lugar está aberto; não representam um novo contrato de save para a história 3D. Nenhuma mudança em NPCs, rotinas ou conteúdo autoral francês.
