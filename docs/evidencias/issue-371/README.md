@@ -81,3 +81,14 @@ NO_COLOR=1 npx vitest run src/lib/rpg/relogio.test.ts src/lib/rpg/stories.test.t
 NODE_OPTIONS=--max-semi-space-size=128 NO_COLOR=1 npx vitest run src/lib/rpg/stories.test.ts
 ```
 O diff da área RPG é vazio. Logs: [reteste isolado](reteste-rpg.txt), [diagnóstico GC](reteste-rpg-gc.txt). Timeout não é prova de softlock nem de ausência dele. Os testes/asserções da suíte não foram desabilitados, modificados ou afrouxados; nenhum arquivo de produto foi editado. Falta a correção ou prova de desempenho no runner autorizado pelos donos da frente; **o aceite comum de check inteiro verde permanece bloqueado** nesta máquina. O build é verificado independentemente para registrar D-86, sem declarar o comando conjunto verde.
+
+### Build local e D-86
+
+Executado isoladamente `npm run build` em `b48b1ca` (árvore rastreada limpa): **exit 0**. [Saída integral e leitura do meta](build.txt).
+
+- Site: `<meta name="idiomas-build" content="b48b1ca-c00b6fc0bf">`; `dist/index.html` 3.575.563 bytes.
+- `dist/artifact.html` 9.142.689 bytes, hash curto D-86 `b48b1ca` embutido no bundle. A ausência do meta de SW no HTML do Artifact é esperada: `scripts/artifact.mjs:7` o remove deliberadamente. Não há teste do runtime real nesta fatia. Os bytes são identificação deste build, não baseline de desempenho de M1 t3.
+- Reexecutados os testes próprios e D-70 juntos: **32/32** (7 novos + 25 existentes), [log](testes-inventario.txt). Inventário `--check` voltou a exit 0 após cada sabotagem e depois do build. O registro posterior de evidências é documental; versão de build acima corresponde ao commit efetivamente compilado.
+- Implementado: script, notas, correções e teste. Validado no fluxo local do portão: geração idêntica e detecção negativa. Integrado: commits na branch desta parte, não mergeados. Disponível/publicado e uso real: **sem evidência**. Check inteiro vermelho pelo achado RPG acima, não declarado aceito.
+
+SHA-256 final, duas gerações idênticas: `87504180b633ce8cc49799483c994afd99c63db47dd74029639ea5ff13702db5`. Após registrar a versão D-86, o teste direcionado e D-70 continuaram verdes ([saída final](testes-finais.txt)).
