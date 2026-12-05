@@ -40,9 +40,11 @@ export function Diff({ toks }: { toks: DiffTok[] }) {
 
 type Res = DrillResult & { diff?: DiffTok[]; expected?: string; fix?: string; note?: string }
 
-export default function DrillCard({ card, format, reason, code, level, ctx, seed = 0, onResult }: {
+export default function DrillCard({ card, format, reason, code, level, ctx, seed = 0, onResult, onBusy }: {
   card: ItemLike; format: Format; reason: string; code: string; level: Level; ctx: Ctx; seed?: number
   onResult: (r: DrillResult) => void
+  /** W22: há resposta em andamento (texto, peças, tentativa ou dica) ainda sem resultado */
+  onBusy?: (busy: boolean) => void
 }) {
   const lang = byCode(code), font = { fontFamily: lang.font }, dir = lang.rtl ? 'rtl' : 'ltr'
   const T = typeOf(format)!
@@ -65,6 +67,13 @@ export default function DrillCard({ card, format, reason, code, level, ctx, seed
     if (v && (format === 'dictation' || format === 'audio-cloze')) say(v.say, v.rate)
     setTimeout(() => input.current?.focus(), 60)
   }, [card.id, format, seed])
+
+  // W22: resposta começada e ainda sem resultado segura a atualização do app (o estado daqui some na recarga)
+  const ocupado = !res && (!!val.trim() || tries > 0 || order.length > 0 || hint)
+  const busyCb = useRef(onBusy)
+  busyCb.current = onBusy
+  useEffect(() => { busyCb.current?.(ocupado) }, [ocupado])
+  useEffect(() => () => busyCb.current?.(false), [])
 
   if (!prep) return <p className="text-muted">Este card não serve para {T.pt}.</p>
 

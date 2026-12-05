@@ -113,3 +113,11 @@ A chave pode ser restrita no painel da ElevenLabs a "Text to Speech" e com limit
 Vozes da biblioteca (o elenco dos moradores) podem precisar estar em **My Voices** da conta para a API aceitar. Se a primeira fala de um morador voltar `voice_not_found`, adicione a voz pela biblioteca (o nome está em `src/data/voices.json`, campo `cast`) e toque de novo. A página cai na voz do sistema enquanto isso.
 
 Onde ver o gasto: `/api/tts/status` mostra os caracteres pagos no dia e no mês. O cabeçalho `x-tts-cache: hit|miss` de cada resposta diz se a frase saiu do disco.
+
+## Falas dirigidas dos moradores (D-90, adendo de 2026-12-04)
+
+Roteiro em `audio/de/npc/script.json`: cada fala tem `npc` (papel ou missão), `sit` (greet, done, richtig, falsch, tschuess, notfall, feilschen, kampf, sieg), `say` (o texto com as tags de direção do `eleven_v4`, como `[nervous]`, `[sighs]`, `[whispers]`, `[shouting]`) e `de` (o que a tela mostra, igual ao `say` sem as tags; um teste confere). A voz sai de `voices.json` (`npcs`, `npcAlias`) e o humor das falas montadas na hora de `npcMood`. O v4 não tem `style` nem speaker boost; a estabilidade fica em 0,4 para as tags agirem.
+
+Gerar o que falta (no magalu, onde a chave está): `node scripts/audio/direct.mjs audio/de/npc/script.json --dry` e depois sem `--dry`. Fala com `sha256` não é gerada de novo; correção é id novo. O primeiro lote (37 falas, 3.311 caracteres, 12 moradores) saiu em 2026-12-04 sem falha e sem precisar adicionar voz da biblioteca.
+
+A chave atual não tem a permissão `user_read`, então `/v1/user/subscription` é recusado. Ao trocar a chave, marque essa permissão para conseguir ler o saldo.

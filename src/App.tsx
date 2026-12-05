@@ -22,6 +22,10 @@ import Scenes from './views/Scenes'
 import Lab from './views/Lab'
 import { SheetHost } from './views/WordSheet'
 import { BUILD, versionLabel } from './lib/buildInfo'
+import UpdateBanner from './views/UpdateBanner'
+import { preferir3d } from './views/World3D'
+import { lerAtalho, resolverAtalho, urlSemAtalho, type Atalho } from './lib/atalho'
+import { agendarGravacao, iniciarLembrete } from './lib/lembreteRun'
 
 const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['estudio', 'Estúdio'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['jogos', 'Jogos'], ['cenas', 'Cenas'], ['produzir', 'Falar e escrever'], ['missoes', 'Missões'], ['pontes', 'Pontes'], ['campanha', 'Campanha'], ['progresso', 'Progresso'], ['lab', 'Laboratório'], ['idiomas', 'Idiomas']]
 const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, estudio: Studio, treinar: Train, cards: Cards, jogos: Drills, cenas: Scenes, produzir: Produce, missoes: () => <Missions />, pontes: Bridges, campanha: Campaign, progresso: Progress, lab: Lab, idiomas: Atlas }
@@ -34,6 +38,17 @@ if (typeof window !== 'undefined') {
     if (!app.ready || document.visibilityState !== 'visible' || Date.now() - lastInput > 120000 || !L()) return
     const d = day(); d.sec[app.view] = (d.sec[app.view] || 0) + 15; saveDay()
   }, 15000)
+}
+
+/** W22 (D-88): atalho do manifest ou toque na notificação do lembrete. "Estudar agora" olha a fila de todos os idiomas abertos. */
+function abrirAtalho(a: Atalho) {
+  const cur = app.global.current
+  const comFila = queueFor(cur).length ? cur : [...focusLangs(), ...maintainLangs()].map(l => l.code).find(c => L(c) && queueFor(c).length)
+  const d = resolverAtalho(a, { naFila: comFila ? 1 : 0 })
+  if (a === 'estudar' && comFila && comFila !== cur) setLang(comFila)
+  if (d.vista === '3d') preferir3d()
+  try { if (lerAtalho(location.search)) history.replaceState(null, '', urlSemAtalho(location.href, d.aba)) } catch { /* */ }
+  go(d.aba)
 }
 
 function LangSwitch() {
@@ -74,6 +89,17 @@ export default function App() {
     const h = location.hash.slice(1); if (VIEWS[h]) app.view = h
     setAudioNotifier(toast)
   }, [])
+  // atalho do manifest: uma vez, depois do boot do idioma
+  const atalho = useRef(false)
+  const pronto = app.ready && !!L()
+  useEffect(() => {
+    if (!pronto || atalho.current) return
+    atalho.current = true
+    const a = lerAtalho(location.search)
+    if (a) abrirAtalho(a)
+    iniciarLembrete(() => abrirAtalho('estudar'))
+  }, [pronto])
+  useEffect(() => { if (pronto) agendarGravacao() }, [app.v, pronto])
   const slot = useRef<HTMLSpanElement>(null)
   useEffect(() => { let done = false; const f = () => { if (!done && caps.tts && slot.current) { done = true; const el = slot.current; mountSoundButton(el).then(() => { if (!audio.soundDrawn) el.style.display = 'none' }) } }; f(); return onCaps(f) }, [])
   useEffect(() => { applyCover(app.global.current) }, [app.global.current])
@@ -115,6 +141,7 @@ export default function App() {
         </footer>
       </main>
       <div className="fixed left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2" style={{ bottom: 'calc(20px + env(safe-area-inset-bottom,0px))' }}>
+        <UpdateBanner />
         <AnimatePresence>{app.toasts.map(t => (
           <motion.div key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-lg bg-ink px-4 py-2.5 text-sm text-bg max-w-[min(92vw,520px)] shadow-[var(--pop)]">{t.msg}</motion.div>
         ))}</AnimatePresence>

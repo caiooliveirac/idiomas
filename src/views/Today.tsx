@@ -16,6 +16,7 @@ import { reactivationDue, clashes, langName } from '../lib/polyglot'
 import { coverVars } from '../lib/covers'
 import { inputSec, totalH, markOf, goalMin } from '../lib/input'
 import { LabDue } from './Lab'
+import { TokenNotice } from './SyncPanel'
 
 const TAG: Record<NonNullable<PlanItem['tag']>, string> = { prioridade: 'prioridade', 'reforço': 'reforço', sondagem: 'sondagem', leve: 'leve' }
 const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
@@ -156,7 +157,7 @@ export default function Today() {
         </div>
       </div>
       <div className="gut"><div className="wrap">
-        <div className="mt-6"><LabDue /></div>
+        <div className="mt-6"><TokenNotice /><LabDue /></div>
         {F.map(l => <Plan key={l.code} code={l.code} />)}
         {!F.length && <p className="mt-8 flex flex-wrap items-center gap-3">Nenhum idioma em foco. <button className="btn sm" onClick={() => go('idiomas')}>Escolher na estante</button></p>}
         {M.length > 0 && (

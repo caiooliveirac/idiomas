@@ -14,9 +14,16 @@ export const MODELS = new Set(['eleven_v4', 'eleven_v3', 'eleven_multilingual_v2
 // Modelos que aceitam language_code. O multilingual_v2 recusa o campo.
 const LANG_CODE = new Set(['eleven_v4', 'eleven_v3', 'eleven_flash_v2_5', 'eleven_turbo_v2_5'])
 const VOICE = /^[A-Za-z0-9]{20}$/
-const MAX_TEXT = 400
+const MAX_TEXT = 450 // 400 de fala + a tag de humor do morador
 // Ajustes fixos. Mudar aqui muda a chave do cache (versão s1), de propósito.
-export const SETTINGS = { v: 's1', stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true }
+export const SETTINGS = { v: 's2', stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true }
+// v4 e v3 não têm style nem speaker boost; estabilidade mais baixa deixa as tags de emoção ([excited], [sighs]) agirem.
+const EXPRESSIVE = new Set(['eleven_v4', 'eleven_v3'])
+export function voiceSettings(model) {
+  return EXPRESSIVE.has(model)
+    ? { stability: 0.4, similarity_boost: SETTINGS.similarity_boost }
+    : { stability: SETTINGS.stability, similarity_boost: SETTINGS.similarity_boost, style: SETTINGS.style, use_speaker_boost: SETTINGS.use_speaker_boost }
+}
 
 export function ttsConfig(env, root) {
   const key = String(env.ELEVENLABS_API_KEY || '').trim()
@@ -94,7 +101,7 @@ export function allowMiss(now = Date.now(), limit = 20) {
 export function elevenRequest(cfg, { voice, lang, text }) {
   const body = {
     text, model_id: cfg.model,
-    voice_settings: { stability: SETTINGS.stability, similarity_boost: SETTINGS.similarity_boost, style: SETTINGS.style, use_speaker_boost: SETTINGS.use_speaker_boost },
+    voice_settings: voiceSettings(cfg.model),
   }
   if (LANG_CODE.has(cfg.model)) body.language_code = lang
   return {
