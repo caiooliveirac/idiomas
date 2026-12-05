@@ -213,6 +213,7 @@ Evidências em `docs/evidencias/luz-render/`.
 - [x] Print do Caio no desktop (05/12, "baixíssima resolução"): névoa do pacote HD de 16–84 m para 45–170 m, supersampling 1,5x em monitor 1x, anisotropia no máximo da placa em toda textura
 - [x] Conceito A (ART-BIBLE §3–4, 05/12): sol #FFD9A0 a ~32°, hemisfério #BFD8E8/#8A6A50, sombra tingida #5B5277 (`installTintedShadows`), AO forte, névoa quente 60–200 m, brilho só acima de 1; constantes em `ART` (engine.ts) e `LOOK`/`SHADOW_TINT` (grade.ts)
 - [x] Tetos altos (ART-BIBLE v2, 05/12): sombra 4096 no computador, profundidade de campo leve (`dofPass`, lê a profundidade do compositor, desfoca só atrás do jogador)
+- [x] Fim de tarde (pedido da direção de arte após a vitrine 3): vitrines do térreo acesas em âmbar e um calor fraco nas janelas de cima (`glow.ts`; fachada desenhada pela máscara de vidro do roughnessMap, casa de foto de Troyes pelo vidro escuro e frio lido num mipmap borrado, telhado e prédio de vidro de fora), cúpula das lanternas âmbar sem sombra, névoa dourada `#E8C893` de 42 a 190 m. Testado com o pacote HD de casas gerado na nuvem por `hd_buildings.mjs`; capturas em docs/evidencias/luz-render/fim-de-tarde-*.jpg
 - [ ] Captura no site (1440 e 390 px) ao lado do conceito A: a nuvem não passa do Cloudflare Access
 - [x] Correção de cor no pós do desktop (`grade.ts`: saturação 1,12 e vinheta leve antes do ACES)
 - [x] Direção "Stylized Diorama" (05/12): calor e saturação no tone mapping (`installDioramaToneMapping`, custo zero, vale no celular); o passe do desktop ficou só com a vinheta
