@@ -4,7 +4,7 @@ import { ARCHIVES, BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, ANTIQUE, FAIR_DOOR, 
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, RE_FATO as F, RE_ITEM as I } from '../../rpg/packs/relogio-esquecido'
 import { loadAdventure, saveAdventure, loadProvenance, loadBonds, questPath } from '../../rpg/save'
-import { abandonar, step } from '../../rpg/quest'
+import { abandonar, options, step } from '../../rpg/quest'
 import { WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../rpg/stories'
 import { createNavigation } from '../navigation'
 import { connectedCatalog, regionPlants } from '../regionCatalog'
@@ -166,6 +166,37 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect((await action(FREIBURG, FAIR_DOOR, 're-entrar-muenster', open)).ok).toBe(true)
     expect((await action(FREIBURG, FAIR_DOOR, 're-sair-sala', closed)).ok).toBe(true)
     expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda', closed)).ok).toBe(true)
+  })
+
+  it('retoma a escolha de família se só o inventário gravou a entrega antes de recarregar', async () => {
+    await workshop()
+    await action(FREIBURG, 'consulta-47', 're-copia-ajuda')
+    await action(FREIBURG, 'painel-partidas', 're-trem-ajuda')
+    await action(ARCHIVES, 'nadia', 're-nadia-ajuda')
+    await action(BOULANGERIE, 'lucie', 're-lucie-ajuda')
+    await action(BOULANGERIE, I.carta, 're-carta-ajuda')
+    const prior = await loadAdventure(main)
+    const r = step(main, WORLD_CATALOG, prior.run, prior.inv, 're-escolha-familia')
+    if (!r.ok) throw Error('operação inválida')
+    // D-91 grava inv e Run em documentos separados. Se a primeira escrita
+    // chegou mas a segunda não, a opção de emprestar uma peça já entregue
+    // não pode deixar o reencontro sem relógio.
+    await saveAdventure(main, r.inv, prior.run)
+    const partial = await loadStage(open)
+    expect(partial.inv.items[I.relogio]).toBeUndefined()
+    expect(partial.runs[main.id].no).toBe('carta')
+    expect(stageActions(partial, BOULANGERIE, 'mesa-choix', open).map(a => a.edge.id)).toEqual(['re-escolha-familia'])
+    // O Diário consulta o mesmo grafo, não um reparo só na UI 3D.
+    expect(options(main, partial.runs[main.id], partial.inv).find(o => o.edge.id === 're-escolha-vitrine')?.bloqueio).not.toBeNull()
+    expect((await action(BOULANGERIE, 'mesa-choix', 're-escolha-vitrine')).ok).toBe(false)
+    expect((await action(BOULANGERIE, 'mesa-choix', 're-escolha-familia')).ok).toBe(true)
+    expect((await action(SAINT_CLAIRE, 'alto-falante-volta', 're-retour-ajuda')).ok).toBe(true)
+    expect((await action(WORKSHOP, 'frau-sommer', 're-sommer-familia-ajuda')).ok).toBe(true)
+    const settled = await loadAdventure(main)
+    expect(settled.run.no).toBe('fim-familia')
+    expect(settled.run.flags).not.toContain(F.vitrine)
+    expect(settled.inv.items[I.relogio]).toBeUndefined()
+    expect(settled.inv.ops.filter(op => op.endsWith(':re-entrega-lucie'))).toHaveLength(1)
   })
 
   it.each(['familia','vitrine'])('projeta a memória depois do reencontro %s e o postal de dias jogados', async ending => {

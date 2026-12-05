@@ -198,7 +198,7 @@ export function esquecidoQuest(): QuestDef {
         saidas: [
           ...comFala({ id: 're-carta', acao: 'ler', texto: 'Ler a carta de Élise', para: 'carta', sem: [F.carta], marca: [F.carta] }, 'entender as duas escolhas consentidas numa carta pessoal'),
           { id: 're-escolha-familia', acao: 'entregar', texto: '« Elle reste ici. » — Fica com Lucie', para: 'retour', flags: [F.carta], sem: [F.vitrine], marca: [F.familia], op: 're-entrega-lucie', tomar: { [I.relogio]: 1 }, lembra: lembra('lucie', F.familia) },
-          { id: 're-escolha-vitrine', acao: 'entregar', texto: '« On la prête. » — Empréstimo a Sommer', para: 'retour', flags: [F.carta], sem: [F.familia], marca: [F.vitrine], lembra: lembra('lucie', F.vitrine) },
+          { id: 're-escolha-vitrine', acao: 'entregar', texto: '« On la prête. » — Empréstimo a Sommer', para: 'retour', flags: [F.carta], sem: [F.familia], semOperacoes: ['re-entrega-lucie'], marca: [F.vitrine], lembra: lembra('lucie', F.vitrine) },
         ],
       },
       // Cena 7 — volta pelo mesmo fio; o reencontro fecha a escolha com uma consequência no lugar.
