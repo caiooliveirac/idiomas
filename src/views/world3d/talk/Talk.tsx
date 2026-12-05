@@ -63,7 +63,7 @@ export function Talk(p: { code: string; npc: string; name: string; voice?: boole
     setLines(x => [...x, { id: ++nid.current + 100000, role: 'me', text, help: kind === 'devagar' }])
     const r = answer(guided, kind, p.level, String(Date.now()))
     setGuided(r.state)
-    npcSay(r.reply.text, undefined, kind === 'devagar' ? 0.75 : 1)
+    npcSay(r.reply.text, kind === 'devagar' ? pt[lastNpc.current] : r.reply.pt, kind === 'devagar' ? 0.75 : 1)
     if (r.reply.end) { setPhase('ended'); setWhy('') }
   }
   const typeGuided = async (text: string) => {
@@ -85,7 +85,7 @@ export function Talk(p: { code: string; npc: string; name: string; voice?: boole
     }
     const r = freeAnswer(guided, t, p.level)
     setGuided(r.state)
-    npcSay(r.reply.text)
+    npcSay(r.reply.text, r.reply.pt)
     if (r.reply.end) setPhase('ended')
   }
   // sem agente para este NPC (ou sem crédito, ou no Artifact): abre direto na guiada
