@@ -1,12 +1,14 @@
 # W24 · Quests multirrota, vínculos, desafios e arcos
 
+> Referência; a fonte da verdade é src/lib/rpg. Este documento é uma proposta de 12/2026, não foi implementado como está e, onde divergir do código, vale o código.
+
 **Proposta para curadoria do Caio · #213 · r5r5t3 da #168.** RPG-22 é P0. RPG-23 a RPG-25 são P1. Identificadores, falas, preços e tempos dos exemplos são dados de teste. A implementação espera a revisão de design.
 
 ## Base e encaixe
 
 O desenho segue as seções “Candidatos de mecânicas reutilizáveis” e “Vínculos, histórias pessoais e quests com múltiplas soluções” do backlog. A r4t1 fixa a numeração: RPG-16 inventário, itens e loot não-combate, RPG-17 coleções e fabricação, RPG-18 motor de missões resiliente, RPG-19 aventura entre idiomas, RPG-20 curadoria de enigmas, coleções e comércio e RPG-21 diretor e verificação transversal. [Backlog em origin/main](https://github.com/caiooliveirac/idiomas/blob/b471adf/docs/rpg-visao-backlog.md) · [Contratos e tabela canônica da #176](https://github.com/caiooliveirac/idiomas/blob/53ece70/docs/specs/W24/contratos-exploracao-complemento.md)
 
-A #176 está disponível na ref local da issue. As entregas de contratos de r2t3 e r3r3t3 ainda não estão nas refs consultadas. Para esses encaixes, valem as referências da própria #176 ao núcleo da #201. O parecer registra a fronteira que precisa ser conferida na integração. [Decisão da parte](../../missoes/issue-168/r5r5t3.md)
+A #176 está disponível na ref local da issue. As entregas de contratos de r2t3 e r3r3t3 ainda não estão nas refs consultadas. Para esses encaixes, valem as referências da própria #176 ao núcleo da #201. O parecer registra a fronteira que precisa ser conferida na integração. Decisão da parte (no histórico de mission/168, commit 7e2cbb9).
 
 | Contrato anterior | Encaixe da proposta |
 |---|---|
@@ -393,4 +395,4 @@ Cada expectativa abaixo descreve o que a próxima simulação ou integração pr
 
 ## Handoff
 
-A decisão, alternativas descartadas, divergências, plano e registro de verificação estão no [parecer r5r5t3](../../missoes/issue-168/r5r5t3.md). A próxima ação é usar `QuestRoute` e `ActionEvidence` na autoria da r5r5t4, Bond e StoryArc na r5r5t5 e os casos da seção 7 na simulação da r5r5t6.
+A decisão, alternativas descartadas, divergências, plano e registro de verificação estão no parecer r5r5t3 (no histórico de mission/168, commit 7e2cbb9). A próxima ação é usar `QuestRoute` e `ActionEvidence` na autoria da r5r5t4, Bond e StoryArc na r5r5t5 e os casos da seção 7 na simulação da r5r5t6.

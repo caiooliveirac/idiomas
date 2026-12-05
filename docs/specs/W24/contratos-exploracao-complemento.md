@@ -1,5 +1,7 @@
 # W24 · Contratos de exploração: numeração canônica e complemento (r4t1, #176)
 
+> Referência; a fonte da verdade é src/lib/rpg. Este documento é uma proposta de 12/2026, não foi implementado como está e, onde divergir do código, vale o código.
+
 Situação em 04/12/2026. Documento de proposta para a revisão do dono. Nada aqui está implementado e nenhum arquivo fora de `docs/` mudou. O requisito continua em [docs/rpg-visao-backlog.md](https://github.com/caiooliveirac/idiomas/blob/e73db47/docs/rpg-visao-backlog.md) (hoje só na `main`); este documento o referencia, não o substitui.
 
 Ele faz duas coisas:
@@ -14,7 +16,7 @@ Ele faz duas coisas:
 | Backlog `docs/rpg-visao-backlog.md` | `origin/main@e73db47` (lido inteiro, 121 linhas) | requisito |
 | Núcleo `src/lib/rpg/{items,collections,quest,validate,pilot}.ts` | `origin/main@801d8be` (PR #201) | definição de fato de item, coleção, grafo, ajuda e viagem |
 | Mapa `docs/rpg-mapa-execucao.md` | `origin/main@801d8be` | quem está com cada item; notação 16a/16b |
-| Pesquisa r3r3t2 (#175, PR #190) | [pesquisa-anti-softlock-e-perfil.md](../../missoes/issue-168/pesquisa-anti-softlock-e-perfil.md) neste branch | invariantes, falhas, perfil por idioma |
+| Pesquisa r3r3t2 (#175, PR #190) | [pesquisa-anti-softlock-e-perfil.md](pesquisa-anti-softlock-e-perfil.md) neste branch | invariantes, falhas, perfil por idioma |
 | Pesquisa do diretor r2t2 (#173, PR #193) | `origin/agente/173-…:docs/specs/W24/pesquisa-diretor.md`, fora da `mission/168` | inventário do que o diretor reaproveita |
 | Código do app | este branch (`src/` igual a `5e9be27`, mais o timeout de `lex.test.ts`) | toda afirmação "hoje no código" |
 
@@ -151,7 +153,7 @@ Conferência: AD-16 tem 11 critérios, AD-17 tem 18, AD-18 tem 8, AD-19 tem 10 e
 | Núcleo `pilot.ts` (cabeçalho) | "RPG-16..19/22" | serve nas duas leituras. Canônico: RPG-16 a RPG-19 e RPG-22 |
 | Núcleo `rpg.test.ts` | "inventário (RPG-16)", "coleção (RPG-16/17)" | já canônico |
 | `docs/rpg-mapa-execucao.md` | linhas "16a/16b", "17a/17b/18b", "18a/19b", "19a/17b", "21b" | trocar por RPG-16, RPG-17, RPG-18, RPG-19, RPG-21; tarefa da r8t3 |
-| r3r3t2 · [pesquisa-anti-softlock-e-perfil.md](../../missoes/issue-168/pesquisa-anti-softlock-e-perfil.md) e [r3r3t2.md](../../missoes/issue-168/r3r3t2.md) | as duas listas, sempre com a seção de origem ("adendo:" ou "direção:") | sem ambiguidade; "adendo: RPG-n" = AD-n |
+| r3r3t2 · [pesquisa-anti-softlock-e-perfil.md](pesquisa-anti-softlock-e-perfil.md) e r3r3t2.md (no histórico de mission/168, commit 7e2cbb9) | as duas listas, sempre com a seção de origem ("adendo:" ou "direção:") | sem ambiguidade; "adendo: RPG-n" = AD-n |
 | r5r5t1 · [pesquisa-vinculos-multirrota.md](pesquisa-vinculos-multirrota.md), linhas 43–44 | "RPG-16/17 — Itens, coleções e fabricação" e "RPG-17/19 — Descoberta, coleções e fabricação" | a segunda é mista (19 = AD-19). Canônico: RPG-17 nas duas |
 | r6r6t1 e r7r7t1 · [pesquisa-episodios-historicos.md](pesquisa-episodios-historicos.md), [pesquisa-calendario-profissoes.md](pesquisa-calendario-profissoes.md) | "RPG-18/19" para viagem entre regiões | mista (18 = AD-18). Canônico: RPG-19 |
 | r2t2 · `pesquisa-diretor.md` (branch da #173) | "RPG-17/18" para ajuda e anti-softlock; "RPG-16" para itens protegidos; "RPG-21" | o 17 é AD-17. Canônico: RPG-18 |
@@ -626,7 +628,7 @@ Verificação: [fixtures/contratos.check.ts](fixtures/contratos.check.ts) confer
 npx vitest run --config docs/specs/W24/fixtures/vitest.config.ts
 ```
 
-Resultado em 04/12/2026: 53 testes, todos passando. Saída em [docs/evidencias/issue-176/fixtures-check.txt](../../evidencias/issue-176/fixtures-check.txt).
+Resultado em 04/12/2026: 53 testes, todos passando. Saída em docs/evidencias/issue-176/fixtures-check.txt (no histórico de mission/168, commit 7e2cbb9).
 
 O que as fixtures não cobrem: `recuperar` (INV-7), corte de gravação (INV-10), ciclo de receitas (R-5), viagem (V-10, V-11) e dependência entre quests (V-06). São casos para a simulação da r4t3 e da r8t2.
 

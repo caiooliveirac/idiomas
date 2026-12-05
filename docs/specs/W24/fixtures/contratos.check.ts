@@ -1,3 +1,4 @@
+// Referência; a fonte da verdade é src/lib/rpg. Proposta de 12/2026, não implementada como está; onde divergir do código, vale o código.
 // Confere as fixtures de docs/specs/W24/contratos-exploracao-complemento.md contra os invariantes escritos
 // no documento e contra o código atual de XP e trilhas. Não faz parte do app nem do `npm run check`.
 import { describe, it, expect } from 'vitest'

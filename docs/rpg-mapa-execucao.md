@@ -11,6 +11,8 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 - **Threads do projeto**: "Criar mundos 3D por idioma com NPCs" (cenário, chão, NPCs Meshy, figurantes #187, cachorros e crianças), "Criar interface de MMORPG no mundo 3D" (HUD, diário, duelo, rádio; #194 mapeia o HUD aos RPG-xx), "Integrar vozes da ElevenLabs" (vozes por NPC, falas dirigidas #196).
 - **Esta thread** ("Executar propostas do GPT para o jogo"): núcleo jogável do loop de exploração em código puro e testado, `src/lib/rpg/` (ver abaixo), sem UI e sem tocar em eventos/XP.
 
+As pesquisas e inventários consolidados da missão #168 ficaram em [docs/research/freiburg-viva/](research/freiburg-viva/) (cidade/OSM, voz e design social) e em `docs/specs/W24/` (`pesquisa-*.md`, `inventario-*.md` e [c0-inventario.md](specs/W24/c0-inventario.md)). Os contratos em markdown (`docs/specs/W24/contratos*.md`) e os exemplos em [docs/specs/W24/fixtures/](specs/W24/fixtures/) entram apenas como referência (propostas de 12/2026); onde divergirem do código, a fonte da verdade é `src/lib/rpg/`.
+
 ## Item a item
 
 | ID | Proposta | Já existe no código | Quem | Falta |
