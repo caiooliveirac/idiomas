@@ -227,9 +227,37 @@ export function createHdGround(w: World, hd: Set<string>, base: string) {
   const light = surfaces.map(surface => flatMeshes[surface].material)
   const high = light.slice()
   let started = false, highEnabled = false, disposed = false
+  // D-105 (Art Bible): em Freiburg o chão é pintado à mão (/world/arte/*.jpg, só no site); sem os arquivos, fica o PBR fotográfico.
+  const painted: (THREE.MeshStandardMaterial | null)[] = surfaces.map(() => null)
   function showMaterials() {
-    surfaces.forEach((surface, i) => { flatMeshes[surface].material = highEnabled ? high[i] : light[i] })
-    decals.visible = highEnabled
+    surfaces.forEach((surface, i) => { flatMeshes[surface].material = painted[i] || (highEnabled ? high[i] : light[i]) })
+    decals.visible = highEnabled && !painted.some(Boolean)
+  }
+  if (w.code === 'de') {
+    // tile = repetições por unidade de UV (a UV já vem em width[surface] metros): pedra de ~20 cm, textura de 2,2 m
+    const paint: Record<Surface, { file: string; tile: number; tint: string }> = {
+      cobble: { file: 'cobble', tile: width.cobble / 2.2, tint: '#ffffff' },
+      paving: { file: 'cobble', tile: width.paving / 2.2, tint: '#efe6dc' },
+      asphalt: { file: 'cobble', tile: width.asphalt / 2.2, tint: '#d9cfc8' },
+      grass: { file: 'grass', tile: width.grass / 4, tint: '#ffffff' },
+    }
+    const cache = new Map<string, Promise<THREE.Texture | null>>()
+    const load = (file: string) => {
+      if (!cache.has(file)) cache.set(file, loader.loadAsync(`${base}world/arte/${file}.jpg`).then(t => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace
+        return t
+      }).catch(() => null))
+      return cache.get(file)!
+    }
+    surfaces.forEach((surface, i) => {
+      const { file, tile, tint } = paint[surface]
+      void load(file).then(tex => {
+        if (!tex || disposed) return
+        const map = tex.clone(); map.repeat.set(tile, tile); map.needsUpdate = true
+        painted[i] = new THREE.MeshStandardMaterial({ map, color: tint, vertexColors: true, roughness: 0.95, metalness: 0 })
+        showMaterials()
+      })
+    })
   }
   async function loadSurface(surface: Surface, i: number) {
     const files = ['c', 'n', 'arm'].map(channel => `hd/tex/ground-${surface}-${channel}.jpg`)
@@ -266,7 +294,7 @@ export function createHdGround(w: World, hd: Set<string>, base: string) {
       disposed = true
       // O motor recolhe os materiais montados na cena. Libera também os da outra qualidade.
       const seen = new Set(surfaces.map(surface => flatMeshes[surface].material))
-      for (const material of new Set([...light, ...high])) {
+      for (const material of new Set([...light, ...high, ...painted.filter(m => !!m)])) {
         if (seen.has(material)) continue
         for (const map of new Set([material.map, material.normalMap, material.roughnessMap, material.aoMap])) map?.dispose()
         material.dispose()
