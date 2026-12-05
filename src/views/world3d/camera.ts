@@ -87,10 +87,10 @@ export function stepArm(arm: number, clear: number, dt: number) {
 
 /**
  * Diorama do conceito A (Art Bible §9, revisada em 05/12 depois da vitrine 1): câmera baixa, quase na altura de um
- * segundo andar, inclinação 23° (28° no celular em pé, para caber a largura), lente de 38° (40° em pé), jogador com
+ * segundo andar, inclinação 21° (26° no celular em pé, para caber a largura; revisão da vitrine 2: céu, telhados e Münster no quadro), lente de 38° (40° em pé), jogador com
  * ~17% da altura da tela no terço de baixo, de costas, e a fileira de fachadas, telhados e céu no quadro.
  */
-export const DIORAMA = { pitch: (23 * Math.PI) / 180, pitchPortrait: (28 * Math.PI) / 180, tiltMax: (3 * Math.PI) / 180, fov: 38, fovPortrait: 40, frac: 0.17, fracPortrait: 0.16, body: 1.75, frame: 0.55 } as const
+export const DIORAMA = { pitch: (21 * Math.PI) / 180, pitchPortrait: (26 * Math.PI) / 180, tiltMax: (3 * Math.PI) / 180, fov: 38, fovPortrait: 40, frac: 0.17, fracPortrait: 0.16, body: 1.75, frame: 0.68 } as const
 /** Ponto em que a câmera ainda é a de ombro (perto); daí até a distância do diorama ela muda aos poucos. */
 export const CLOSE_DIST = 5
 
@@ -112,14 +112,14 @@ export interface Lens { s: number; pitch: number; fov: number; lookY: number; fr
 
 /**
  * Lente contínua pelo zoom: longe = diorama (padrão), perto = câmera de ombro. `s` = 1 no diorama, 0 no ombro;
- * `tilt` = ajuste do dedo (±3° no diorama, sempre dentro de 22–26°, ou até 30° em pé, da Art Bible).
+ * `tilt` = ajuste do dedo (±3° no diorama, sempre dentro de 20–26°, ou até 30° em pé, da Art Bible).
  */
 export function lens(dist: number, aspect: number, tilt = 0): Lens {
   const s = smooth((dist - CLOSE_DIST) / (dioramaDist(aspect) - CLOSE_DIST))
   const t = Math.max(-DIORAMA.tiltMax, Math.min(DIORAMA.tiltMax, tilt))
   return {
     s,
-    pitch: lerp(0.3 + tilt, Math.max(DEG * 22, Math.min(DEG * (aspect < 1 ? 30 : 26), (aspect < 1 ? DIORAMA.pitchPortrait : DIORAMA.pitch) + t)), s),
+    pitch: lerp(0.3 + tilt, Math.max(DEG * 20, Math.min(DEG * (aspect < 1 ? 30 : 26), (aspect < 1 ? DIORAMA.pitchPortrait : DIORAMA.pitch) + t)), s),
     fov: lerp(fovFor(aspect), dioramaFov(aspect), s),
     lookY: lerp(1.65, 0.9, s),
     frame: DIORAMA.frame * s,
