@@ -34,6 +34,10 @@ export interface BondDef {
   gosta: string[] // preferências que o conteúdo pode usar (presentes, passeios)
   limites: string[] // o que o NPC não aceita; o conteúdo não pode forçar
   capitulos: Chapter[]
+  // quem fica sabendo dos capítulos (relações entre NPCs, RPG-28): ao terminar um capítulo, cada um guarda
+  // "soube:<vínculo>:<capítulo>" na memória e pode comentar com o jogador
+  conhecidos?: string[]
+  companhia?: string // como a UI chama quem acompanha ("a Luna"), quando algum capítulo dá companhia
 }
 
 export type ChapterState = 'convidado' | 'aceito' | 'recusado' | 'feito'
@@ -131,7 +135,16 @@ export function concluir(w: BondWorld, def: BondDef, chId: string): BondWorld {
     feitoEm: { ...st.feitoEm, [chId]: w.dia },
     companheiro: st.companheiro || !!ch?.companheiro,
   })
-  return lembrar(w2, def.id, `feito:${chId}`)
+  let w3 = lembrar(w2, def.id, `feito:${chId}`)
+  for (const npc of def.conhecidos || []) w3 = lembrar(w3, npc, `soube:${def.id}:${chId}`)
+  return w3
+}
+
+// A fala mais recente que um NPC tem a dizer pelo que lembra (memória limitada: o que saiu da memória não volta).
+export function lembranca<T>(w: BondWorld, npc: string, falas: Readonly<Record<string, T>> | undefined): { fato: string; fala: T } | null {
+  if (!falas) return null
+  const m = [...(w.bonds[npc]?.memoria || [])].reverse().find(x => falas[x.fato])
+  return m ? { fato: m.fato, fala: falas[m.fato] } : null
 }
 
 // O jogador liga ou desliga a companhia (o animal não some nem fica triste: só fica em casa).

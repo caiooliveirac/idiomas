@@ -52,6 +52,30 @@ if os.path.exists(p):
         bpy.data.objects.remove(o, do_unlink=True)
 
 arm.animation_data_create()
+# Quadrúpede do Meshy: a pose de repouso e os clipes da biblioteca ficam ~0,37 m acima do chão; andar e correr (do
+# rig) tocam o chão. O motor apoia a pose de repouso no chão, então andar afundava o cachorro. Aqui o objeto desce
+# o quanto a pose de repouso flutua e cada clipe recebe, no osso da raiz, o ajuste que põe o pé dele no chão.
+if 'mixamorig:Hips' not in arm.pose.bones and 'hips' in arm.pose.bones and clips:
+    from mathutils import Vector
+    body = max((o for o in main_objs if o.type == 'MESH'), key=lambda o: len(o.data.polygons))
+    sc = bpy.context.scene
+    def low():
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); me = body.evaluated_get(dg).to_mesh()
+        z = min((body.matrix_world @ v.co).z for v in me.vertices); body.evaluated_get(dg).to_mesh_clear(); return z
+    arm.data.pose_position = 'REST'; r0 = low(); arm.data.pose_position = 'POSE'
+    arm.location.z -= r0
+    hips = arm.pose.bones['hips']
+    for name, act in clips:
+        arm.animation_data.action = act; sc.frame_set(int(act.frame_range[0])); m = low()
+        if abs(m) < 0.01: continue
+        to_local = (arm.matrix_world @ hips.bone.matrix_local).to_3x3().inverted()
+        d = to_local @ Vector((0, 0, -m))
+        for fc in act.fcurves:
+            if fc.data_path == 'pose.bones["hips"].location':
+                for k in fc.keyframe_points: k.co.y += d[fc.array_index]; k.handle_left.y += d[fc.array_index]; k.handle_right.y += d[fc.array_index]
+        print(f'quadrúpede: {name} ajustado {-m:+.3f} m')
+    arm.animation_data.action = None
+    print(f'quadrúpede: repouso descido {r0:.3f} m')
 for name, act in clips:
     act.name = name
     act.use_fake_user = True

@@ -16,14 +16,14 @@ import { MOVEL_ITEMS } from '../casa'
 export const WOHNUNG_ID = 'casa-wohnung'
 
 export const CASA_NPCS: Record<string, Npc> = {
-  'casa-frau-hoffmann': { nome: 'Frau Hoffmann', papel: 'proprietária do Altbau no Augustinerplatz', lingua: 'de' },
+  'casa-frau-albrecht': { nome: 'Frau Albrecht', papel: 'proprietária do Altbau no Augustinerplatz', lingua: 'de' },
   'casa-herr-okafor': { nome: 'Herr Okafor', papel: 'administradora de imóveis no Stühlinger', lingua: 'de' },
   'casa-herr-vogt': { nome: 'Herr Vogt', papel: 'dono do prédio da Frau Keller, na Wiehre', lingua: 'de' },
 }
 
 // A chave é o título da moradia: casa.ts sabe onde você mora pelas chaves que tem.
 export const CASA_ITEMS: ItemDef[] = [
-  { id: 'casa-schluessel-altbau', kind: 'documento', nome: 'Schlüssel: Altbau am Augustinerplatz', glosa: 'chave do apartamento antigo no Augustinerplatz', origem: 'casa-frau-hoffmann', usos: ['casa'], raridade: 'incomum', protegido: true, unico: true },
+  { id: 'casa-schluessel-altbau', kind: 'documento', nome: 'Schlüssel: Altbau am Augustinerplatz', glosa: 'chave do apartamento antigo no Augustinerplatz', origem: 'casa-frau-albrecht', usos: ['casa'], raridade: 'incomum', protegido: true, unico: true },
   { id: 'casa-schluessel-neubau', kind: 'documento', nome: 'Schlüssel: Neubau im Stühlinger', glosa: 'chave do apartamento novo no Stühlinger', origem: 'casa-herr-okafor', usos: ['casa'], raridade: 'comum', protegido: true, unico: true },
   { id: 'casa-schluessel-dach', kind: 'documento', nome: 'Schlüssel: Dachwohnung in der Wiehre', glosa: 'chave da mansarda no prédio da Frau Keller', origem: 'casa-herr-vogt', usos: ['casa'], raridade: 'incomum', protegido: true, unico: true },
 ]
@@ -72,18 +72,18 @@ export function wohnungQuest(): QuestDef {
       {
         id: 'altbau', regiao: R, lugar: 'Altbau no Augustinerplatz, 3º andar', checkpoint: true,
         objetivo: 'Visita lotada. Entender o que a proprietária pede para você entrar na disputa.',
-        ajuda: H('Muita gente quer este apartamento; preste atenção no que ela pede.', 'A Frau Hoffmann está na sala, cercada de interessados.', 'Ela fala de um documento e de um prazo.', '"Selbstauskunft" = ficha com seus dados; "bis Sonntag" = até domingo.', 'Ouça com legenda: mande a ficha até domingo.'),
+        ajuda: H('Muita gente quer este apartamento; preste atenção no que ela pede.', 'A Frau Albrecht está na sala, cercada de interessados.', 'Ela fala de um documento e de um prazo.', '"Selbstauskunft" = ficha com seus dados; "bis Sonntag" = até domingo.', 'Ouça com legenda: mande a ficha até domingo.'),
         saidas: [
-          ...comAjuda({ id: 'hoffmann-fuehrung', acao: 'ouvir' as const, texto: 'Ouvir a Frau Hoffmann', npc: 'casa-frau-hoffmann', para: 'altbau-frage', desafio: desafio('ouvir', 'entender o prazo e o que mandar') }, 'Ouvir a Frau Hoffmann, com legenda'),
+          ...comAjuda({ id: 'albrecht-fuehrung', acao: 'ouvir' as const, texto: 'Ouvir a Frau Albrecht', npc: 'casa-frau-albrecht', para: 'altbau-frage', desafio: desafio('ouvir', 'entender o prazo e o que mandar') }, 'Ouvir a Frau Albrecht, com legenda'),
           voltar('altbau-zurueck'),
         ],
       },
       {
         id: 'altbau-frage', regiao: R, lugar: 'Altbau no Augustinerplatz, 3º andar',
         objetivo: 'Fazer uma pergunta que mostre interesse e proteja o seu bolso.',
-        ajuda: H('Uma boa pergunta faz você ser lembrado entre vinte pessoas.', 'A Frau Hoffmann ainda está na porta.', 'Pergunte do que o anúncio não deixou claro: as despesas ou quando vaga.', '"Darf ich fragen, …" = posso perguntar…; o verbo vai para o fim.', 'Use a frase-modelo.'),
+        ajuda: H('Uma boa pergunta faz você ser lembrado entre vinte pessoas.', 'A Frau Albrecht ainda está na porta.', 'Pergunte do que o anúncio não deixou claro: as despesas ou quando vaga.', '"Darf ich fragen, …" = posso perguntar…; o verbo vai para o fim.', 'Use a frase-modelo.'),
         saidas: [
-          ...comAjuda({ id: 'hoffmann-frage', acao: 'perguntar' as const, texto: 'Perguntar à Frau Hoffmann', npc: 'casa-frau-hoffmann', para: 'altbau-bewerbung', desafio: desafio('falar', 'fazer uma pergunta educada sobre custos ou prazo') }, 'Perguntar, com frase-modelo'),
+          ...comAjuda({ id: 'albrecht-frage', acao: 'perguntar' as const, texto: 'Perguntar à Frau Albrecht', npc: 'casa-frau-albrecht', para: 'altbau-bewerbung', desafio: desafio('falar', 'fazer uma pergunta educada sobre custos ou prazo') }, 'Perguntar, com frase-modelo'),
           { id: 'altbau-calado', acao: 'anotar', texto: 'Ficar quieto e pegar o formulário na saída', para: 'altbau-bewerbung' },
         ],
       },
@@ -115,7 +115,7 @@ export function wohnungQuest(): QuestDef {
           voltar('dach-zurueck'),
         ],
       },
-      { id: 'fim-altbau', regiao: R, lugar: 'Altbau no Augustinerplatz', objetivo: 'A Frau Hoffmann escolheu você. Piso de tábuas de 1905, janela para o Bächle: a casa é sua (aba Casa).', saidas: [] },
+      { id: 'fim-altbau', regiao: R, lugar: 'Altbau no Augustinerplatz', objetivo: 'A Frau Albrecht escolheu você. Piso de tábuas de 1905, janela para o Bächle: a casa é sua (aba Casa).', saidas: [] },
       { id: 'fim-neubau', regiao: R, lugar: 'Neubau no Stühlinger', objetivo: 'Contrato assinado. Elevador, cozinha montada e espaço de sobra: a casa é sua (aba Casa).', saidas: [] },
       { id: 'fim-dach', regiao: R, lugar: 'mansarda na Wiehre', objetivo: 'Você mora em cima da Frau Keller e da Luna, com a torre da catedral na janela (aba Casa).', saidas: [] },
     ],
@@ -183,7 +183,7 @@ export const CASA_LINES: PilotLine[] = [
     },
   },
   {
-    id: 'hoffmann-fuehrung', npc: 'casa-frau-hoffmann', lingua: 'de', modalidade: 'ouvir', cena: 'falando alto por cima de vinte interessados, prática e direta',
+    id: 'albrecht-fuehrung', npc: 'casa-frau-albrecht', lingua: 'de', modalidade: 'ouvir', cena: 'falando alto por cima de vinte interessados, prática e direta',
     nivel: {
       A0: V({ fala: 'Hier ist die Küche, hier das Bad. Viele Leute wollen die Wohnung! Bitte schicken Sie mir bis Sonntag Ihre Daten.', glosa: 'Aqui é a cozinha, aqui o banheiro. Muita gente quer o apartamento! Por favor, me mande seus dados até domingo.', ensina: ['de.A1.moradia'], pergunta: 'O que você precisa fazer?',
         opcoes: ['Mandar seus dados até domingo', 'Mandar seus dados até segunda', 'Voltar no domingo para outra visita'], certa: 0,
@@ -194,13 +194,13 @@ export const CASA_LINES: PilotLine[] = [
     },
   },
   {
-    id: 'hoffmann-frage', npc: 'casa-frau-hoffmann', lingua: 'de', modalidade: 'falar', cena: 'já olhando para o próximo interessado',
+    id: 'albrecht-frage', npc: 'casa-frau-albrecht', lingua: 'de', modalidade: 'falar', cena: 'já olhando para o próximo interessado',
     nivel: {
-      A0: V({ fala: 'Frau Hoffmann: „Haben Sie Fragen?“', glosa: 'Frau Hoffmann: "Alguma pergunta?"', ensina: ['de.A1.moradia'], pergunta: 'Pergunte quanto é o aluguel por mês, com tudo.',
+      A0: V({ fala: 'Frau Albrecht: „Haben Sie Fragen?“', glosa: 'Frau Albrecht: "Alguma pergunta?"', ensina: ['de.A1.moradia'], pergunta: 'Pergunte quanto é o aluguel por mês, com tudo.',
         opcoes: ['Wie hoch ist die Miete pro Monat, warm?', 'Wie alt ist die Miete pro Monat, warm?', 'Die Miete ist pro Monat warm.'], certa: 0,
         porque: ['Isso: "Wie hoch ist die Miete" = de quanto é o aluguel.', '"Wie alt" = quantos anos tem! Para valor, "wie hoch".', 'Sem o verbo no começo vira afirmação, não pergunta.'],
         opcoesGlosa: ['De quanto é o aluguel por mês, com despesas?', 'Quantos anos tem o aluguel por mês, com despesas?', 'O aluguel é por mês, com despesas.'] }),
-      B1: V({ fala: 'Frau Hoffmann: „Noch Fragen? Sonst bitte die Nächsten.“', glosa: 'Frau Hoffmann: "Mais alguma pergunta? Senão, os próximos, por favor."', ensina: ['de.A2.besichtigung', 'de.A2.anuncio'], pergunta: 'Pergunte, com educação, das despesas.',
+      B1: V({ fala: 'Frau Albrecht: „Noch Fragen? Sonst bitte die Nächsten.“', glosa: 'Frau Albrecht: "Mais alguma pergunta? Senão, os próximos, por favor."', ensina: ['de.A2.besichtigung', 'de.A2.anuncio'], pergunta: 'Pergunte, com educação, das despesas.',
         opcoes: ['Darf ich fragen, wie hoch die Nebenkosten ungefähr sind?', 'Darf ich fragen, wie hoch sind die Nebenkosten ungefähr?', 'Wie hoch sind die Nebenkosten? Das will ich jetzt wissen.'], certa: 0,
         porque: ['Isso: pergunta indireta, com o verbo ("sind") no fim.', 'Depois de "Darf ich fragen, wie hoch…" o verbo vai para o fim: "…ungefähr sind".', 'A gramática está certa, mas "das will ich jetzt wissen" soa exigente numa visita lotada.'],
         opcoesGlosa: ['Posso perguntar de quanto são as despesas, mais ou menos?', 'Posso perguntar, de quanto são as despesas mais ou menos? (ordem errada)', 'De quanto são as despesas? Quero saber agora.'] }),

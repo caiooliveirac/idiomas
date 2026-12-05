@@ -29,12 +29,12 @@ describe('um apartamento só seu', () => {
 
   it('três finais, cada um com a sua chave', () => {
     expect(play(['anzeige-neubau', 'zur-neubau', 'okafor-vertrag']).inv.items['casa-schluessel-neubau']).toBe(1)
-    expect(play(['anzeige-altbau', 'zur-altbau', 'hoffmann-fuehrung-ajuda', 'altbau-calado', 'selbstauskunft']).inv.items['casa-schluessel-altbau']).toBe(1)
+    expect(play(['anzeige-altbau', 'zur-altbau', 'albrecht-fuehrung-ajuda', 'altbau-calado', 'selbstauskunft']).inv.items['casa-schluessel-altbau']).toBe(1)
     // a mansarda só existe se você perguntar à vizinha; e a carta dela vale no Altbau
     const pre = play(['anzeige-altbau'])
     expect(options(q, pre.run, pre.inv).find(o => o.edge.id === 'zur-dach')!.bloqueio).toBeTruthy()
     expect(play(['keller-tipp', 'zur-dach', 'vogt-dach']).inv.items['casa-schluessel-dach']).toBe(1)
-    expect(play(['keller-tipp', 'anzeige-altbau', 'zur-altbau', 'hoffmann-fuehrung', 'hoffmann-frage', 'empfehlung-keller']).run.terminada).toBe(true)
+    expect(play(['keller-tipp', 'anzeige-altbau', 'zur-altbau', 'albrecht-fuehrung', 'albrecht-frage', 'empfehlung-keller']).run.terminada).toBe(true)
   })
 
   it('o golpe custa dinheiro de verdade, ou é desmascarado lendo; e não se repete', () => {
