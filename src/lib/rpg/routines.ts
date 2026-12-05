@@ -26,6 +26,8 @@ export const LUGARES: Record<string, Lugar> = {
   casa: { id: 'casa', nome: 'em casa (toque a campainha)', de: 'zu Hause' },
   schule: { id: 'schule', nome: 'escola primária da Altstadt', de: 'Grundschule' },
   seepark: { id: 'seepark', nome: 'Seepark', de: 'Seepark' },
+  'cidade-fischerau': { id: 'cidade-fischerau', nome: 'Fischerau', de: 'Fischerau' },
+  'cidade-konviktstrasse': { id: 'cidade-konviktstrasse', nome: 'Konviktstraße', de: 'Konviktstraße' },
 }
 
 export interface Bloco {
@@ -142,18 +144,18 @@ const vale = (b: Bloco, d: Date) => {
 export interface Paradeiro { npc: string; lugar: Lugar; faz: string; ate?: string; trabalhando: boolean }
 
 // Onde a pessoa está agora. Sempre devolve um lugar (DC-20: nunca some do mundo).
-export function ondeEsta(npc: string, d: Date): Paradeiro | null {
-  const r = rotinaDe(npc)
+export function ondeEsta(pessoa: string | Rotina, d: Date): Paradeiro | null {
+  const r = typeof pessoa === 'string' ? rotinaDe(pessoa) : pessoa
   if (!r) return null
   const b = r.blocos.find(x => vale(x, d))
   return b
-    ? { npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
-    : { npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
+    ? { npc: r.npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
+    : { npc: r.npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
 }
 
 // A próxima vez (nos próximos 8 dias) em que a pessoa está num lugar: "volte terça às 10h".
-export function proximaVez(npc: string, lugar: string, d: Date): Date | null {
-  const r = rotinaDe(npc)
+export function proximaVez(pessoa: string | Rotina, lugar: string, d: Date): Date | null {
+  const r = typeof pessoa === 'string' ? rotinaDe(pessoa) : pessoa
   if (!r) return null
   const base = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   for (let i = 0; i < 8; i++) {
@@ -162,7 +164,7 @@ export function proximaVez(npc: string, lugar: string, d: Date): Date | null {
     for (const de of cands) {
       const [h, m] = de.split(':').map(Number)
       const t = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, m)
-      if (t.getTime() >= d.getTime() && ondeEsta(npc, t)?.lugar.id === lugar) return t
+      if (t.getTime() >= d.getTime() && ondeEsta(r, t)?.lugar.id === lugar) return t
     }
   }
   return null
