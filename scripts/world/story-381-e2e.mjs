@@ -35,6 +35,7 @@ await context.addInitScript(({ notebook }) => {
 await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
 const page=await context.newPage()
 page.setDefaultTimeout(timeout)
+class SegmentDone extends Error {}
 const errors=[], report={perfil:prefix,chromium:browser.version(),renderer:'Chromium WebGL/SwiftShader por software; sem GPU física',
   glosas:'alemão A1 / francês B1',passos:[],capturas:[],errosCaptura:[],observacoes:[]}
 page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.stack)})
@@ -79,6 +80,7 @@ async function step(name) {
     await mkdir(process.env.STATE_DIR,{recursive:true})
     await writeFile(join(process.env.STATE_DIR,prefix+'-'+name.replace(/[^a-zA-Z0-9_-]/g,'_')+'.json'),JSON.stringify({storage:await context.storageState(),stage:name}))
   }
+  if(process.env.STOP_AT===name)throw new SegmentDone(name)
 }
 async function photo(name,scene=false) {
   if(scene && process.env.STATE_DIR) {
@@ -157,9 +159,10 @@ async function restoreCamera() {
 }
 const windowFrame=()=>fixedCamera([-29.6,2.65,-9.1],[-30.74,1.3,-12.28],mobile?58:39)
 async function studySnapshot() {
-  // Não inclui o contador geral de tempo de uso (days), que pode atualizar
-  // durante qualquer tela do app, nem evidência linguística nova (events).
-  return page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>/^id:local\/l-(de|fr)(\/|$)/.test(k)&&!k.includes('/days/')&&!k.includes('/events/'))
+  // A visita não incrementa nem mesmo o contador de tempo do caderno.
+  // Excluir somente resumo derivado do agente (boot) e eventos, verificados
+  // separadamente por língua.
+  return page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>/^id:local\/l-(de|fr)(\/|$)/.test(k)&&!k.includes('/agent/summary')&&!k.includes('/events/'))
     .sort().map(k=>[k,localStorage.getItem(k)])))
 }
 async function inspectEvents() {
@@ -275,7 +278,20 @@ try {
       await step('reload-plataforma-francesa')
     }
     const profileBefore=await studySnapshot()
+    const foreignLocation=await page.evaluate(()=>localStorage.getItem('l-fr/game/world-location'))
+    report.retomada=resume?.stage||null
     const germanEvidenceBefore=(await inspectEvents()).filter(e=>e.key.includes('/l-de/'))
+    const profileLevels=(await doc('global')).langs
+    async function checkVisitIsolation() {
+      assert.deepEqual(await studySnapshot(),profileBefore)
+      assert.deepEqual((await doc('global')).langs,profileLevels)
+      assert.equal(await page.evaluate(()=>localStorage.getItem('l-fr/game/world-location')),foreignLocation)
+      const events=await inspectEvents()
+      assert.deepEqual(events.filter(e=>e.key.includes('/l-de/')),germanEvidenceBefore)
+      assert(events.some(e=>e.key.includes('/l-fr/')&&e.item.endsWith('/re-carta')))
+      report.isolamento={documentosEstudoIguais:true,tempoCadernoIgual:true,niveisIguais:true,checkpointFrIgual:true,keys:Object.keys(profileBefore)}
+      report.eventosAtoFrances=events
+    }
     if((await doc(runKey)).no==='archives' && !(await doc(runKey)).flags.includes('re-minuto-nosso')) {
       // A biblioteca não está marcada como objetivo: entra-se para explorar.
       // O álbum é escolhido pelo objeto 3D realmente visível.
@@ -335,6 +351,7 @@ try {
       assert.equal(await btn('« Elle reste ici. » — Fica com Lucie').count(),1)
       assert.equal(await btn('« On la prête. » — Empréstimo a Sommer').count(),1)
       await gesture(ending==='familia'?'« Elle reste ici. » — Fica com Lucie':'« On la prête. » — Empréstimo a Sommer','retour')
+      await checkVisitIsolation()
       await step('escolha-francesa')
       await exitRoom(fr)
     }
@@ -342,10 +359,7 @@ try {
       if((await snapshot()).region===bakery)await exitRoom(fr)
       // Visita não muda idioma ativo nem documentos de estudo. A evidência
       // de ações francesas pertence somente ao namespace francês.
-      assert.deepEqual(await studySnapshot(),profileBefore)
-      const events=await inspectEvents();assert.deepEqual(events.filter(e=>e.key.includes('/l-de/')),germanEvidenceBefore)
-      assert(events.some(e=>e.key.includes('/l-fr/')&&e.item.endsWith('/re-carta')))
-      report.eventosAtoFrances=events
+      await checkVisitIsolation()
       await railTrip(false,fr,de,true,'06-painel-volta')
     }
     if((await doc(runKey)).no==='reencontro'){
@@ -393,11 +407,16 @@ try {
   report.errosPagina=errors
   report.resultado='ok'
 } catch (e) {
+  if(e instanceof SegmentDone) {
+    report.resultado='segmento-ok';report.segmento=e.message;report.errosPagina=errors
+    assert.deepEqual(errors,[])
+  } else {
   report.resultado='falhou';report.erro=String(e.stack||e);report.errosPagina=errors
   console.error(e)
   try{console.log('DOM FINAL',await page.locator('body').innerText({timeout:3000}));await photo('falha');await step('falha')}catch{}
   process.exitCode=1
+  }
 } finally{
-  await writeFile(join(out,prefix+'-jornada.json'),JSON.stringify(report,null,2)+'\n')
+  await writeFile(join(out,prefix+(process.env.REPORT_SUFFIX?'-'+process.env.REPORT_SUFFIX:'')+'-jornada.json'),JSON.stringify(report,null,2)+'\n')
   await browser.close()
 }

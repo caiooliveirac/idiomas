@@ -4,6 +4,7 @@ import { ALTSTADT, ALTSTADT_ASSETS, ALTSTADT_FRANCE_EXIT } from './regions/de-al
 import { SAINT_CLAIRE, SAINT_CLAIRE_ASSETS } from './regions/fr-saint-claire'
 import { registerRegions } from './regionValidation'
 import { createPlaces, validatePlaces } from './places'
+import { validateRailRoutes } from './travel/rail'
 import { INTERIOR_ASSETS, withInteriors } from './regions/interiors'
 
 export const regionPlants: readonly RegionDef[] = withInteriors([
@@ -23,7 +24,7 @@ export function connectedCatalog() {
   const walk = walkingLinks(atlasRegions)
   const routes = [...walk, ...atlasLinks]
   const places = worldPlaces
-  const errors = [...validateAtlas(atlasNodes, routes, outdoors), ...validatePlaces(places, regions)]
+  const errors = [...validateAtlas(atlasNodes, routes, outdoors), ...validatePlaces(places, regions), ...validateRailRoutes(regions, new Set(places.map(p => p.id)))]
   if (errors.length) throw new Error(errors.join('\n'))
   return { regions, routes, places }
 }

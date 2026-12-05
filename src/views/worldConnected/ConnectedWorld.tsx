@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
@@ -7,6 +7,7 @@ import { byCode } from '../../lib/languages'
 import { useSessionHold } from '../../lib/sessionGuard'
 import { atlasNodes, reachableOnAtlas } from '../../lib/world/atlas'
 import { connectedCatalog, notebookRegion, regionPlants, worldPlaces } from '../../lib/world/regionCatalog'
+import { worldClockCounts, worldClockScope } from '../../lib/world/notebookClock'
 import { breadcrumb, establishmentId, placeById } from '../../lib/world/places'
 import { destinationForExit, loadLocation, saveLocation } from '../../lib/world/location'
 import { actOnStage, fairDoorAction, fairDoorOpen, loadStage, stageActions, stageObjective, stageTexts, stageView, type StageSnapshot } from '../../lib/world/story/bridge'
@@ -108,6 +109,8 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const missionLinks = regionalMissions?.length ? regionalMissions : worldFor(p.code, '', '#814434').missionNpcs
   const ready = state?.phase === 'ready' ? state : null
   const visiting = ready && ready.region.lang !== p.code
+  const countTime = worldClockCounts(p.code, ready?.region.lang, !!rail.trip, !!mission || !!activity && activity !== 'list')
+  useLayoutEffect(() => worldClockScope(p.code, countTime), [p.code, countTime])
   const modalOpen = !!rail.trip || !!activity || !!localActivity || atlas || !!storyTalk || guide || diary || refreshingStory || doorBusy
   const shownPlace = placeById(worldPlaces, shownRegion.id)
   const destinationPlace = state?.phase === 'covering' || state?.phase === 'loading'

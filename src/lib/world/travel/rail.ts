@@ -41,6 +41,26 @@ export const railDestination = (id: RailRouteId): Destination => {
   return { id: to.regionId, spawn: to.spawn, yaw: to.yaw }
 }
 
+
+export function validateRailRoutes(regions: ReadonlyMap<string, RegionDef>, placeIds: ReadonlySet<string>): string[] {
+  const errors: string[] = []
+  for (const id of routeIds) {
+    const { from, to, scene } = railRoutes[id]
+    for (const p of [from, to]) {
+      const r = regions.get(p.regionId)
+      // registerRegions/validatePlaces já validam colisão e caminho desses
+      // spawns e acessos; aqui verificamos a ligação por identidade.
+      if (!r || r.kind === 'interior' || r.lang !== p.lang || !r.spawns[p.spawn] ||
+          !r.props.some(prop => prop.id === p.target && prop.access) || !placeIds.has(p.placeId)) {
+        errors.push(`${id}: plataforma indisponível: ${p.placeId}`)
+      }
+    }
+    if (scene.chegadaSpawn !== to.spawn || PLAN.locais[scene.de].regiao !== from.regionId ||
+        PLAN.locais[scene.para].regiao !== to.regionId || scene.chegada.lingua !== to.lang) errors.push(`${id}: roteiro de viagem incompatível`)
+  }
+  return errors
+}
+
 // O pedido de aresta é gravado ANTES de chamar a ponte assíncrona. Em
 // reload, a ponte confere se já chegou ao nó seguinte ou se deve aplicar
 // a mesma aresta. Nunca guardar Run/inventário no checkpoint da viagem.

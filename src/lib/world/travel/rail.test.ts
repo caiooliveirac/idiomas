@@ -4,7 +4,7 @@ import { createNavigation } from '../navigation'
 import { placeById } from '../places'
 import { regionPlants, worldPlaces } from '../regionCatalog'
 import { ARCHIVES, BIBLIOTHEQUE, BOULANGERIE } from '../story/sites'
-import { initialRail, railDestination, railRoutes, reduceRail, routeAt, routeIds, sanitizeRail, type RailEvent, type RailRouteId, type RailState } from './rail'
+import { initialRail, railDestination, railRoutes, reduceRail, routeAt, routeIds, sanitizeRail, validateRailRoutes, type RailEvent, type RailRouteId, type RailState } from './rail'
 import { ESQUECIDO_ID } from '../../rpg/packs/relogio-esquecido'
 
 const regions = new Map(regionPlants.map(r => [r.id, r])), places = worldPlaces
@@ -30,6 +30,12 @@ function land(loc: WorldLocation, route: RailRouteId) {
 
 describe('linha Freiburg ↔ Saint-Claire (#381)', () => {
   it('cada par tem plataforma, nome local, rótulo, acesso seguro e anúncio do roteiro', () => {
+    const placeIds = new Set(places.map(p => p.id))
+    expect(validateRailRoutes(regions, placeIds)).toEqual([])
+    const gone = new Map(regions)
+    gone.delete(railRoutes[ida].to.regionId)
+    expect(validateRailRoutes(gone, placeIds).join()).toContain('plataforma indisponível')
+    expect(validateRailRoutes(regions, new Set()).join()).toContain(railRoutes[ida].from.placeId)
     for (const id of routeIds) {
       const { from, to, scene } = railRoutes[id]
       expect(routeAt(from.regionId, from.target)).toBe(id)

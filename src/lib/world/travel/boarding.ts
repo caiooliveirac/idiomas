@@ -16,5 +16,10 @@ export async function confirmRailBoarding(trip: RailTrip, clock = () => new Date
   if (trip.request.quest !== ESQUECIDO_ID || !route.scene.arestas.includes(trip.request.edge))
     return { ok: false, snapshot, motivo: 'Esta passagem não corresponde à partida.' }
   if (snapshot.runs[ESQUECIDO_ID].no === route.after) return { ok: true, snapshot }
-  return actOnStage({ region: route.from.regionId, target: route.from.target, ...trip.request }, clock)
+  if (snapshot.runs[ESQUECIDO_ID].no !== route.before)
+    return { ok: false, snapshot, motivo: 'A pista mudou desde a última partida. Volte à plataforma para conferir o painel.' }
+  const result = await actOnStage({ region: route.from.regionId, target: route.from.target, ...trip.request }, clock)
+  if (result.ok && !result.saved)
+    return { ok: false, snapshot: result.snapshot, motivo: 'A partida foi registrada nesta sessão, mas o save não confirmou a gravação. Confira e tente novamente.' }
+  return result
 }
