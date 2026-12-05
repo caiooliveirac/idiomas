@@ -1,6 +1,7 @@
 // W21 (D-85): monta prédios, objetos e bonecos do mundo. Modelos do kit CC0 (public/world/kit, créditos em
 // public/world/CREDITS.md); se um arquivo não carregar (Artifact sem os arquivos, rede), entra a forma simples.
 import * as THREE from 'three'
+import { paintedBench, paintedTree } from './painted'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -304,7 +305,10 @@ async function kitProp(id: string, height: number, fallback: () => THREE.Object3
 export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) => void, kitLoader = loadKit): Promise<THREE.Object3D> {
   const s = p.scale || 1
   let o: THREE.Object3D
-  switch (p.kind) {
+  const seed = Math.abs(Math.round(p.x * 13 + p.z * 7)) + 1
+  switch (p.painted && (p.kind === 'tree' || p.kind === 'pine') ? 'painted-tree' : p.painted && p.kind === 'bench' ? 'painted-bench' : p.kind) {
+    case 'painted-tree': o = paintedTree(seed, (p.kind === 'pine' ? 1.05 : 0.95) * s); break
+    case 'painted-bench': o = paintedBench(); break
     case 'tree': o = await kitProp('tree-oak', 4.2 * s, () => treeFallback(false), base, kitLoader); break
     case 'pine': o = await kitProp('tree-pine', 5 * s, () => treeFallback(true), base, kitLoader); break
     case 'bush': {

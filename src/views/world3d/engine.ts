@@ -203,7 +203,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   })
   const mixers: THREE.AnimationMixer[] = []
   let beastObj: THREE.Object3D | null = null
-  const props = await Promise.all(w.props.map(p => prop(p, base, p.kind === 'arena' && o.beastAlive ? (b) => {
+  const props = await Promise.all(w.props.map(p => prop(w.paintedProps?.includes(p.kind) ? { ...p, painted: true } : p, base, p.kind === 'arena' && o.beastAlive ? (b) => {
     beastObj = b
     const clips = (b.userData.clips || []) as THREE.AnimationClip[]
     const c = clips.find(x => /Flying_Idle/.test(x.name)) || clips[0]
@@ -479,7 +479,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     const swaps = w.props.map(async (p, i) => {
       const m = HD_FOR[p.kind]
-      if (!m || (w.hdProps && !w.hdProps.includes(p.kind)) || !hd.has(m.id) || (m.tree && q === 'leve')) return
+      if (!m || (w.hdProps && !w.hdProps.includes(p.kind)) || w.paintedProps?.includes(p.kind) || !hd.has(m.id) || (m.tree && q === 'leve')) return
       const x0 = await hdObject(m.id, base, undefined, m.house)
       if (!x0 || !alive) return
       const x = m.house ? fitHouse(x0, m.scale, true) : x0
