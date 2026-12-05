@@ -61,6 +61,8 @@ export interface Engine {
   project(x: number, y: number, z: number): { x: number; y: number } | null
   /** HUD: com uma janela de jogo aberta, o teclado é dela (Espaço não rola, 1–4 não andam). */
   setInput(on: boolean): void
+  /** Modo foto (W23): esconde marcadores, nomes e pontos sobre a cena. */
+  setTags(on: boolean): void
   /** Conversa: enquadra o jogador e o morador por cima do ombro; null devolve a câmera de seguir. */
   focus(n: Near | null): void
 }
@@ -138,6 +140,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400)
   // etiquetas e marcas numa cena à parte, desenhada por cima depois do pós-processamento (sem sombra de AO nelas)
   const overlay = new THREE.Scene()
+  let tagsOn = true
 
   // céu do Poly Haven (CC0): fundo em jpg e luz de ambiente em HDR pequeno; sem eles, cor lisa e luz hemisférica
   async function loadSky() {
@@ -219,6 +222,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // moradores
   type NpcRig = { rig: Rig; x: number; z: number; yaw: number; id: string; kind: 'npc' | 'mission'; mark: THREE.Sprite | null; name: THREE.Sprite; greeted: boolean }
+  /** Etiquetas sobre a cena (W23, direção de arte): de perto marcador e nome, um sobre o outro na tela; de longe só um ponto. */
+  type Tag = { x: number; z: number; near: THREE.Sprite[]; name?: THREE.Sprite; dot: THREE.Sprite | null; reach: number }
+  const tags: Tag[] = []
+  const TAG_NEAR = 8
+  const dotOf = (bg: string, x: number, y: number, z: number) => { const d = label(' ', 0.17, bg, bg); d.center.set(0.5, 0); d.position.set(x, y, z); d.material.opacity = 0.85; overlay.add(d); marks.push(d); return d }
   let npcs: NpcRig[] = []
   const marks: THREE.Object3D[] = []
   let stationsNow = o.stations
@@ -227,6 +235,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     for (const n of npcs) scene.remove(n.rig.root)
     for (const m of marks) overlay.remove(m)
     marks.length = 0
+    tags.length = 0
     const list: NpcRig[] = []
     const mk = async (look: Placed['look'], x: number, z: number, id: string, kind: 'npc' | 'mission', name: string, mark: string | null, markBg: string) => {
       const rig = await person({ ...look, seed: look.seed || `${w.code}:${id}` }, base)
@@ -234,9 +243,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       rig.root.position.set(x, 0, z); rig.root.rotation.y = yaw
       addContactShadow(rig.root)
       scene.add(rig.root)
-      const nm = label(name, 0.3); nm.position.set(x, 2.35, z); nm.visible = false; overlay.add(nm); marks.push(nm)
+      // nome com a base no ponto e marcador logo acima dele na tela (âncora do sprite), para não se sobreporem a nenhuma distância
+      const nm = label(name, 0.3); nm.center.set(0.5, 0); nm.position.set(x, 2.3, z); nm.visible = false; overlay.add(nm); marks.push(nm)
       let mk2: THREE.Sprite | null = null
-      if (mark) { mk2 = label(mark, 0.5, markBg, '#111'); mk2.position.set(x, 2.75, z); overlay.add(mk2); marks.push(mk2) }
+      if (mark) { mk2 = label(mark, 0.4, markBg, '#111'); mk2.center.set(0.5, -0.8); mk2.position.set(x, 2.3, z); mk2.visible = false; overlay.add(mk2); marks.push(mk2) }
+      tags.push({ x, z, near: mk2 ? [mk2] : [], name: nm, dot: mark ? dotOf(markBg, x, 2.3, z) : null, reach: TAG_NEAR })
       list.push({ rig, x, z, yaw, id, kind, mark: mk2, name: nm, greeted: false })
     }
     await Promise.all([
@@ -249,7 +260,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const b = w.buildings.find(x => x.station === s.id), p = w.props.find(x => x.station === s.id)
       const at = b ? doorOf(b) : p ? { x: p.x, z: p.z } : null
       if (!at) continue
-      const sp = label(s.badge, 0.48, '#ef4444', '#fff'); sp.position.set(at.x, b ? 4.2 : 3.4, at.z); overlay.add(sp); marks.push(sp)
+      const y = b ? 4.2 : 3.4
+      const sp = label(s.badge, 0.48, '#ef4444', '#fff'); sp.center.set(0.5, 0); sp.position.set(at.x, y, at.z); sp.visible = false; overlay.add(sp); marks.push(sp)
+      tags.push({ x: at.x, z: at.z, near: [sp], dot: dotOf('#ef4444', at.x, y, at.z), reach: TAG_NEAR + 4 })
     }
     npcs = list
     sharpen()
@@ -633,10 +646,18 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       n.rig.root.rotation.y += dy * (1 - Math.exp(-dt * 5))
       if (d < 3.2 && !n.greeted) { n.greeted = true; if (play(n.rig, 'wave', 0.2)) setTimeout(() => n.rig.cur === 'wave' && play(n.rig, 'idle', 0.4), 1900) }
       if (d > 7) n.greeted = false
-      n.name.visible = d < 7
-      if (n.mark) n.mark.position.y = 2.75 + Math.sin(now / 350 + n.x) * 0.08
+      if (n.mark) n.mark.position.y = 2.3 + Math.sin(now / 350 + n.x) * 0.05
       n.rig.mixer?.update(dt)
     }
+    // nome só do morador mais próximo ao alcance (o que você está mirando); os outros perto mostram só o marcador
+    let closest: Tag | null = null, cd = Infinity
+    for (const t of tags) {
+      const d = Math.hypot(t.x - P.x, t.z - P.z), near = d < t.reach
+      for (const sp of t.near) sp.visible = near
+      if (t.dot) t.dot.visible = !near
+      if (t.name) { t.name.visible = false; if (near && d < cd) { cd = d; closest = t } }
+    }
+    if (closest?.name) closest.name.visible = true
     // figurantes: andam no percurso; param um instante se você ficar na frente
     for (const x of extras) {
       const r = x.rig.root
@@ -757,7 +778,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     if (post) { if (!composer) composer = makeComposer(); composer.render(dt) }
     else renderer.render(scene, camera)
-    renderer.autoClear = false; renderer.render(overlay, camera); renderer.autoClear = true
+    if (tagsOn) { renderer.autoClear = false; renderer.render(overlay, camera); renderer.autoClear = true }
   }
 
   applyQ()
@@ -780,6 +801,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     setQuality(x) { q = x; post = renderProfile(x, coarse, dpr()).post; dyn = { ...dyn, pr: renderProfile(x, coarse, dpr()).maxPr }; applyQ() },
     quality: () => q,
     pose: () => ({ x: P.x, z: P.z, yaw: P.yaw, cam: C.yaw }),
+    setTags(on) { tagsOn = on },
     setInput(on) { inputOn = on; if (!on) { keys.clear(); stickV.x = 0; stickV.y = 0 } },
     focus(n) {
       const t = n && n.kind !== 'station' ? npcs.find(x => x.kind === n.kind && x.id === n.id) : null
