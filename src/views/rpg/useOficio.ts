@@ -1,4 +1,4 @@
-// Ofício do RPG para o HUD (frente de skills): o retrato mostra "Antiquário · Job 2" quando o jogador é
+// Ofício do RPG para o HUD (frente de skills): o retrato mostra "Antiquário · nv 2 no ofício" (o "Job" do HUD é outro sistema: a árvore de skills de idioma do levels.ts) quando o jogador é
 // aprendiz de um mestre (classes.ts). Lê o salvo e escuta 'idiomas:rpg-classe' (aba Ofício) e
 // 'idiomas:rpg-skills' (quando uma skill sobe), para atualizar sem recarregar.
 import { useEffect, useState } from 'react'
@@ -20,5 +20,5 @@ export function useOficio(): string | null {
     return () => { removeEventListener('idiomas:rpg-classe', fc); removeEventListener('idiomas:rpg-skills', fs) }
   }, [])
   const o = oficioAtual(c)
-  return o ? `${o.nome} · Job ${jobLv(o, s)}` : null
+  return o ? `${o.nome} · nv ${jobLv(o, s)} no ofício` : null
 }
