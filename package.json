@@ -10,7 +10,8 @@
     "typecheck": "tsc -p .",
     "check": "tsc -p . && npm run lint && vitest run",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings src scripts server",
-    "conteudo": "vitest run src/lib/rpg/conteudo"
+    "conteudo": "vitest run src/lib/rpg/conteudo",
+    "conteudo:relatorio": "GRAVAR=1 vitest run src/lib/rpg/conteudo/falas.test.ts"
   },
   "author": "",
   "license": "ISC",
