@@ -12,6 +12,8 @@ A avaliação desta parte percorreu os dados de design. Estado do varal, estoque
 
 A suíte documental executada com `npx --no-install vitest run --config docs/specs/W24/fixtures/vitest.config.ts` teve 71 testes verdes durante a verificação. O ensaio da #232 usou um teste temporário para percorrer `cases`, conferir as referências e projetar eventos com as funções do app. O teste foi removido após a conferência, e os casos ficaram no JSON para a simulação da r5r5t6.
 
+A verificação completa passou com um único worker e timeout padrão de 60 s na linha de comando. Foram 971 testes aprovados e 3 ignorados. O build local gerou o Artifact de 7.615 KB. Na primeira execução, três testes existentes excederam seus limites de tempo.
+
 ## Conferência de cena na integração
 
 1. Comprar e prender a vareta. Virar um cartão, recarregar e usar a capa.
