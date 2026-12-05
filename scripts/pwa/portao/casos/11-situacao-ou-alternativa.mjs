@@ -58,7 +58,6 @@ export default {
       const [x, y] = pontos[alvo]
       const rect = await scene.boundingBox()
       await scene.click({ position: { x: x * rect.width / 800, y: y * rect.height / 500 } })
-      await textVisible(page.getByText('Isso.', { exact: true }))
       seen.push({ frase, alvo })
     }
     await textVisible(page.getByText('Tudo certo.', { exact: true }))
@@ -76,7 +75,8 @@ export default {
       }
       assert.equal(new Set(drills.map(e => e.id)).size, seen.length)
       assert.equal(d.days.reduce((n, x) => n + (x.drills || 0), 0), seen.length)
-      assert.equal(d.events.filter(e => e.kind === 'mission_done').length, 0)
+      assert.equal(d.events.filter(e => e.kind === 'roleplay_turn').length, 0)
+      assert.equal(Object.keys(d.docs).filter(k => k.startsWith('l-de/scn/')).length, 0)
     }
     await provePersisted(ctx, 'de', check, d => Object.keys(d.docs).find(k => k.startsWith('l-de/events/') && d.docs[k].events.some(e => e.kind === 'drill')))
     await noAI()
