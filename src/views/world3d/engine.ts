@@ -400,7 +400,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const pr = renderer.getPixelRatio()
     if (c.width !== Math.round(cw * pr) || c.height !== Math.round(ch * pr)) {
       renderer.setSize(cw, ch, false); camera.aspect = cw / ch
-      C.aspect = camera.aspect
+      C.aspect = camera.aspect; camera.updateProjectionMatrix()
       if (!C.zoomed) { C.zoom = dioramaDist(C.aspect); if (C.dist === 20) C.dist = C.zoom }
       composer?.setPixelRatio(pr); composer?.setSize(cw, ch)
     }
