@@ -30,8 +30,9 @@ describe('perfis de render', () => {
     expect(renderProfile('alta', false, 1).maxPr).toBe(1.5)
     expect(renderProfile('alta', false, 2).maxPr).toBe(2)
   })
-  it('desktop alto liga o pós-processamento', () => {
+  it('desktop alto liga o pós-processamento e a sombra 4096', () => {
     expect(renderProfile('alta', false, 2).post).toBe(true)
+    expect(renderProfile('alta', false, 2).shadowSize).toBe(4096)
   })
 })
 

@@ -59,3 +59,43 @@ export function gradePass() {
       }`,
   })
 }
+
+/** Profundidade de campo leve (ART-BIBLE v2, perfil Alto): o que está longe do foco (o jogador) desfoca aos poucos,
+ *  como foto de maquete. Lê a profundidade que o compositor já tem (sem redesenhar a cena: o desenho extra de
+ *  profundidade põe boneco com esqueleto na pose de origem). `focus` é a distância câmera→jogador, atualizada por quadro. */
+export const DOF = { range: 18, maxBlur: 3.5 }
+export function dofPass(depth: THREE.DepthTexture, camera: THREE.PerspectiveCamera) {
+  return new ShaderPass({
+    name: 'DofShader',
+    defines: { PERSPECTIVE_CAMERA: 1 },
+    uniforms: {
+      tDiffuse: { value: null }, tDepth: { value: depth },
+      cameraNear: { value: camera.near }, cameraFar: { value: camera.far },
+      focus: { value: 8 }, range: { value: DOF.range }, maxBlur: { value: DOF.maxBlur },
+      resolution: { value: new THREE.Vector2(1, 1) },
+    },
+    vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */`
+      #include <packing>
+      uniform sampler2D tDiffuse; uniform sampler2D tDepth;
+      uniform float cameraNear; uniform float cameraFar; uniform float focus; uniform float range; uniform float maxBlur;
+      uniform vec2 resolution; varying vec2 vUv;
+      float dist(vec2 uv) { return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, cameraNear, cameraFar); }
+      void main() {
+        vec4 c = texture2D(tDiffuse, vUv);
+        float d = dist(vUv);
+        // só desfoca o que está atrás do foco (o primeiro plano perto da câmera fica nítido) e o céu fica de fora
+        float coc = d > cameraFar * 0.99 ? 1.0 : smoothstep(0.0, 1.0, max(d - focus, 0.0) / range);
+        if (coc < 0.02) { gl_FragColor = c; return; }
+        vec2 px = maxBlur * coc / resolution;
+        vec4 acc = c; float n = 1.0;
+        for (int i = 0; i < 12; i++) {
+          float a = float(i) * 2.39996;
+          float r = sqrt(float(i) + 0.5) / sqrt(12.0);
+          vec2 o = vec2(cos(a), sin(a)) * r * px;
+          acc += texture2D(tDiffuse, vUv + o); n += 1.0;
+        }
+        gl_FragColor = acc / n;
+      }`,
+  })
+}

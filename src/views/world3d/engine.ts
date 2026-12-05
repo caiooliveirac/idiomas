@@ -22,7 +22,7 @@ import { armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, 
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
-import { gradePass, installDioramaToneMapping, installTintedShadows } from './grade'
+import { gradePass, dofPass, installDioramaToneMapping, installTintedShadows } from './grade'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
  *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
@@ -103,6 +103,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   let post = prof.post
   let composer: EffectComposer | null = null
   let bloom: UnrealBloomPass | undefined
+  let dof: ReturnType<typeof dofPass> | undefined
   let hdGround: ReturnType<typeof createHdGround> | undefined
   let shadowOn: boolean | null = null
   const applyQ = () => {
@@ -537,6 +538,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.6, thickness: 1.4, scale: 1.25, samples: 12 })
     ao.blendIntensity = 1
     c.addPass(ao)
+    dof = dofPass(depth, camera); c.addPass(dof)
     // brilho só no que passa de 1 (janelas acesas, lanternas, reflexo da água), nunca no reboco claro
     bloom = new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 1.4)
     if (hdGround) Object.assign(bloom, HD_BLOOM)
@@ -733,6 +735,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     // pivô: acima do ombro de perto (jogador abaixo do meio da tela), no chão no diorama
     camera.lookAt(C.tx, L.lookY + (1.3 - L.lookY) * b, C.tz)
+    if (dof) {
+      const u = dof.uniforms
+      u.focus.value = camera.position.distanceTo(tmpV.set(P.x, 1.0, P.z)) + 3
+      u.cameraNear.value = camera.near; u.cameraFar.value = camera.far
+      renderer.getDrawingBufferSize(u.resolution.value)
+    }
     // sombra presa à grade de texels (não tremula ao andar)
     if (shadowOn) {
       const step = (prof.shadowSpan * 2) / prof.shadowSize * 4
