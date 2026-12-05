@@ -1,0 +1,376 @@
+{
+  "casos": [
+    {
+      "contexto": {},
+      "estadoInicial": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "pedido",
+          "flags": [
+            "pedido-mapa"
+          ],
+          "checkpoint": "pedido",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "banca",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+              "tipo": "independente"
+            }
+          ],
+          "terminada": false
+        },
+        "inv": {
+          "items": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2,
+            "euro": 8
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:trabalho-banca"
+          ]
+        }
+      },
+      "passagensAplicadas": [
+        "banca-ajuda"
+      ],
+      "acoes": [
+        {
+          "passagem": "banca-ajuda",
+          "ok": true,
+          "no": "pedido",
+          "evidencia": {
+            "edge": "banca-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+            "tipo": "assistida"
+          }
+        },
+        {
+          "operacao": {
+            "id": "quest:piloto-mapa@1:trabalho-banca",
+            "kind": "obter",
+            "add": {
+              "euro": 1
+            }
+          },
+          "resultado": {
+            "ok": true,
+            "inv": {
+              "items": {
+                "karte-nord": 1,
+                "notiz-fr": 1,
+                "erdbeeren": 2,
+                "euro": 8
+              },
+              "ops": [
+                "quest:piloto-mapa@1:pedido-yilmaz",
+                "quest:piloto-mapa@1:trabalho-banca"
+              ]
+            },
+            "repetida": true
+          }
+        }
+      ],
+      "resultadoObtido": {
+        "estadoFinal": {
+          "regiao": "de-altstadt",
+          "run": {
+            "quest": "piloto-mapa",
+            "version": 1,
+            "no": "pedido",
+            "flags": [
+              "pedido-mapa"
+            ],
+            "checkpoint": "pedido",
+            "ajuda": {},
+            "evidencias": [
+              {
+                "edge": "ouvir-pedido",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "entender o pedido e por que a peça faltante importa para ela",
+                "tipo": "independente"
+              },
+              {
+                "edge": "banca",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+                "tipo": "independente"
+              },
+              {
+                "edge": "banca-ajuda",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+                "tipo": "assistida"
+              }
+            ],
+            "terminada": false
+          },
+          "inv": {
+            "items": {
+              "karte-nord": 1,
+              "notiz-fr": 1,
+              "erdbeeren": 2,
+              "euro": 8
+            },
+            "ops": [
+              "quest:piloto-mapa@1:pedido-yilmaz",
+              "quest:piloto-mapa@1:trabalho-banca"
+            ]
+          }
+        },
+        "evidenciasPorLingua": {
+          "de": {
+            "independente": 2,
+            "assistida": 1
+          },
+          "fr": {
+            "independente": 0,
+            "assistida": 0
+          }
+        }
+      },
+      "resultadoEsperado": "Replay preserva o saldo e a mesma evidência. Outro conteúdo com ID ocupado é recusado."
+    },
+    {
+      "contexto": {},
+      "estadoInicial": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 2,
+          "no": "markt",
+          "flags": [],
+          "checkpoint": "markt",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": false
+        },
+        "inv": {
+          "items": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2,
+            "euro": 8
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:trabalho-banca"
+          ]
+        }
+      },
+      "passagensAplicadas": [
+        "ouvir-pedido",
+        "banca"
+      ],
+      "acoes": [
+        {
+          "passagem": "ouvir-pedido",
+          "ok": true,
+          "no": "pedido",
+          "evidencia": {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o pedido e por que a peça faltante importa para ela",
+            "tipo": "independente"
+          }
+        },
+        {
+          "passagem": "banca",
+          "ok": true,
+          "no": "pedido",
+          "evidencia": {
+            "edge": "banca",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+            "tipo": "independente"
+          }
+        }
+      ],
+      "resultadoObtido": {
+        "estadoFinal": {
+          "regiao": "de-altstadt",
+          "run": {
+            "quest": "piloto-mapa",
+            "version": 2,
+            "no": "pedido",
+            "flags": [
+              "pedido-mapa"
+            ],
+            "checkpoint": "pedido",
+            "ajuda": {},
+            "evidencias": [
+              {
+                "edge": "ouvir-pedido",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "entender o pedido e por que a peça faltante importa para ela",
+                "tipo": "independente"
+              },
+              {
+                "edge": "banca",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+                "tipo": "independente"
+              }
+            ],
+            "terminada": false
+          },
+          "inv": {
+            "items": {
+              "karte-nord": 1,
+              "notiz-fr": 1,
+              "erdbeeren": 4,
+              "euro": 16
+            },
+            "ops": [
+              "quest:piloto-mapa@1:pedido-yilmaz",
+              "quest:piloto-mapa@1:trabalho-banca",
+              "quest:piloto-mapa@2:pedido-yilmaz",
+              "quest:piloto-mapa@2:trabalho-banca"
+            ]
+          }
+        },
+        "evidenciasPorLingua": {
+          "de": {
+            "independente": 2,
+            "assistida": 0
+          },
+          "fr": {
+            "independente": 0,
+            "assistida": 0
+          }
+        }
+      },
+      "resultadoEsperado": "Objetivo econômico quitado conserva o recibo e o saldo com a versão nova."
+    },
+    {
+      "estadoInicial": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "troca-sued",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "explicar o que procura e para quem",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "laurent",
+              "lingua": "fr",
+              "modalidade": "falar",
+              "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "favor-sued",
+              "lingua": "de",
+              "modalidade": "ler",
+              "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "theo-ajuda",
+              "lingua": "fr",
+              "modalidade": "ouvir",
+              "alvo": "entender onde a mãe está e o que ela deixou combinado",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "erdbeeren": 1,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "passagensAplicadas": [],
+      "operacao": "montar",
+      "resultadoObtido": {
+        "ok": true,
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "erdbeeren": 1,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        },
+        "repetida": true
+      },
+      "resultadoEsperado": "Mesma coleção, sem novo consumo ou produto."
+    }
+  ]
+}

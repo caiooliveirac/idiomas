@@ -11,12 +11,15 @@ export interface Persona {
   nome: string; papel: string; jeito?: string; registro?: string; onde?: string; rotina?: string
   /** A rotina dita pelo próprio NPC, em primeira pessoa (a `rotina` é nota para o agente). */
   dia?: string
+  diaPt?: string
+  /** Histórias contadas pelo próprio NPC, em primeira pessoa, com a tradução (a `conta` é nota para o agente). */
+  historias?: { de: string; pt: string }[]
   sabe?: { fato: string; fonte: string; em: string }[]; opina?: string[]; propoe?: string[]
   conta?: { historia: string; ficcao?: boolean }[]
   aberturas?: { primeira?: string[]; volta?: string[] }; palavras?: string[]; limites?: string[]
 }
 export interface Guided { lang: string; npc: string; used: string[]; last: string; turns: number }
-export interface Reply { text: string; kind: Kind | 'livre' | 'nao-sei' | 'idioma' | 'abertura'; fonte?: string; end?: boolean }
+export interface Reply { text: string; kind: Kind | 'livre' | 'nao-sei' | 'idioma' | 'abertura'; fonte?: string; pt?: string; end?: boolean }
 
 const P = personas as unknown as { langs: Record<string, { npcs: Record<string, Persona> }> }
 export const personaOf = (lang: string, npc: string): Persona | null => P.langs[lang]?.npcs?.[npc] ?? null
@@ -28,6 +31,7 @@ export const QUESTIONS: Record<string, Question[]> = {
     { kind: 'sabe', text: 'Erzählen Sie mir etwas über Freiburg.', pt: 'Me conte algo sobre Freiburg.' },
     { kind: 'opina', text: 'Was denken Sie darüber?', pt: 'O que o senhor/a senhora acha disso?' },
     { kind: 'rotina', text: 'Wie sieht Ihr Tag aus?', pt: 'Como é o seu dia?' },
+    { kind: 'conta', text: 'Erzählen Sie mir eine Geschichte.', pt: 'Me conte uma história.' },
     { kind: 'propoe', text: 'Was kann ich hier machen?', pt: 'O que eu posso fazer aqui?' },
     { kind: 'devagar', text: 'Wie bitte? Langsamer, bitte.', pt: 'Como? Mais devagar, por favor.' },
     { kind: 'tchau', text: 'Danke! Auf Wiedersehen.', pt: 'Obrigado! Até logo.' },
@@ -36,6 +40,7 @@ export const QUESTIONS: Record<string, Question[]> = {
     { kind: 'sabe', text: 'Parlez-moi un peu de la ville.', pt: 'Me fale um pouco da cidade.' },
     { kind: 'opina', text: "Qu'est-ce que vous en pensez ?", pt: 'O que você acha disso?' },
     { kind: 'rotina', text: 'Comment se passe votre journée ?', pt: 'Como é o seu dia?' },
+    { kind: 'conta', text: 'Racontez-moi une histoire.', pt: 'Me conte uma história.' },
     { kind: 'propoe', text: "Qu'est-ce que je peux faire ici ?", pt: 'O que eu posso fazer aqui?' },
     { kind: 'devagar', text: "Pardon ? Plus lentement, s'il vous plaît.", pt: 'Como? Mais devagar, por favor.' },
     { kind: 'tchau', text: 'Merci ! Au revoir.', pt: 'Obrigado! Até logo.' },
@@ -69,16 +74,16 @@ const end = (t: string) => /[.!?…]$/.test(t) ? t : `${t}.`
 export const maxWordsFor = (level?: string) => /^A1/i.test(level || '') ? 20 : /^A/i.test(level || '') ? 26 : 48
 
 /** Tudo que o NPC pode dizer, por tipo, já limpo. A fonte acompanha o fato. */
-export function material(p: Persona, lang: string): Record<'sabe' | 'opina' | 'rotina' | 'propoe' | 'conta', { text: string; fonte?: string }[]> {
+export function material(p: Persona, lang: string): Record<'sabe' | 'opina' | 'rotina' | 'propoe' | 'conta', { text: string; fonte?: string; pt?: string }[]> {
   const g = GLUE[lang] ?? GLUE.de
   return {
     sabe: (p.sabe ?? []).map(f => ({ text: end(clean(f.fato)), fonte: f.fonte })),
     opina: (p.opina ?? []).map(o => ({ text: end(clean(o)) })),
     // `rotina` é nota em terceira pessoa para o agente; a fala usa `dia`, escrita em primeira pessoa (Codex #288)
-    rotina: p.dia ? [{ text: g.rotina + end(clean(p.dia)) }] : [],
+    rotina: p.dia ? [{ text: g.rotina + end(clean(p.dia)), pt: p.diaPt ? `Meu dia? ${p.diaPt}` : undefined }] : [],
     propoe: (p.propoe ?? []).map(x => ({ text: g.propoe + end(clean(x)) })),
-    // histórias da persona estão em terceira pessoa (notas para o agente): a guiada não as conta
-    conta: [],
+    // `conta` são notas em terceira pessoa para o agente; a guiada conta as `historias`, já em primeira pessoa
+    conta: (p.historias ?? []).map(h => ({ text: end(clean(h.de)), pt: h.pt })),
   }
 }
 
@@ -106,7 +111,7 @@ export function answer(s: Guided, kind: Kind, level?: string, seed = ''): { stat
   if (!fresh.length) return next({ text: g.nada[kind] ?? g.naoSei[0], kind })
   const max = maxWordsFor(level)
   const pick = [...fresh].sort((a, b) => (words(a.text) > max ? 1 : 0) - (words(b.text) > max ? 1 : 0))[0]
-  return next({ text: pick.text, kind, fonte: pick.fonte })
+  return next({ text: pick.text, kind, fonte: pick.fonte, pt: pick.pt })
 }
 
 const STOP = new Set('der die das und ist ein eine einen nicht ich sie wir was wie wer wo hier mit von für auf aus den dem des zu im am es er mir mich ihr ihnen bitte le la les un une des et est je vous tu de du en que qui pas ce'.split(' '))
@@ -122,10 +127,10 @@ export function freeAnswer(s: Guided, text: string, level?: string): { state: Gu
   const q = new Set(text.split(/\s+/).map(lemma).filter(w => w.length > 2 && !STOP.has(w)))
   if (/tschüss|wiedersehen|au revoir|à bientôt|bis bald/i.test(text)) return answer(s, 'tchau', level, text)
   const when = /\b(wann|uhr|quand|heure)\b/i.test(text)
-  let best: { text: string; fonte?: string; kind: Kind } | null = null, score = 0
+  let best: { text: string; fonte?: string; pt?: string; kind: Kind } | null = null, score = 0
   if (p && q.size) {
     const m = material(p, s.lang)
-    for (const kind of ['sabe', 'opina', 'rotina', 'propoe'] as const) for (const x of m[kind]) {
+    for (const kind of ['sabe', 'opina', 'rotina', 'propoe', 'conta'] as const) for (const x of m[kind]) {
       const ws = x.text.split(/\s+/).map(lemma)
       // palavra igual vale 1; dentro de composto ("Markt" em "Münstermarkt") vale meio; "wann?" puxa horário
       const n = ws.filter(w => q.has(w)).length + 0.5 * [...q].filter(w => w.length > 3 && ws.some(v => v !== w && v.includes(w))).length
@@ -133,7 +138,7 @@ export function freeAnswer(s: Guided, text: string, level?: string): { state: Gu
       if (n > score) { score = n; best = { ...x, kind } }
     }
   }
-  if (best && score >= 1) return step({ text: best.text, kind: best.kind, fonte: best.fonte })
+  if (best && score >= 1) return step({ text: best.text, kind: best.kind, fonte: best.fonte, pt: best.pt })
   return step({ text: g.naoSei[s.turns % g.naoSei.length], kind: 'nao-sei' })
 }
 

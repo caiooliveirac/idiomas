@@ -1,0 +1,20 @@
+CAPTURA 01-compra-mobile
+CAPTURA 02-grade-mobile
+CAPTURA 02b-grade-itens-mobile
+CAPTURA 03-filtro-mobile
+CAPTURA 04-ficha-a1-mobile
+CAPTURA 05-traducao-mobile
+CAPTURA 06-termo-guardado-mobile
+CAPTURA 17-recibos-mobile
+CAPTURA 07-origem-quest-mobile
+CAPTURA 08-minha-historia-mobile
+CAPTURA 18-ledger-compra-mobile
+CAPTURA 09-reload-mobile
+CAPTURA 10-casa-mobile
+CAPTURA 11-grade-desktop
+CAPTURA 12-ficha-b1-desktop
+CAPTURA 13-historia-desktop
+CAPTURA 14-filtro-desktop
+CAPTURA 15-termo-reload-desktop
+CAPTURA 16-compra-desktop
+OK: euros ganhos no jogo; compra/recibo, unicidade, revisão/dedupe, entrega/memória, lupa, casa, histórico e reload reais.

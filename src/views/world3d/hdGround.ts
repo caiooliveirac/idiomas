@@ -9,7 +9,9 @@ type Rect = readonly [west: number, north: number, east: number, south: number]
 type Surface = 'cobble' | 'asphalt' | 'paving' | 'grass'
 const surfaces = ['cobble', 'asphalt', 'paving', 'grass'] as const
 const width: Record<Surface, number> = { cobble: 2.5, asphalt: 2.8, paving: 2, grass: 2 }
-const height: Record<Surface, number> = { cobble: 0.024, asphalt: -0.019, paving: 0.024, grass: 0.049 }
+// Mantém o piso sob o disco de sombra de contato da main (y=0,015 m).
+// A rua continua 4,3 cm abaixo da calçada; o meio-fio elevado contorna o canteiro.
+const height: Record<Surface, number> = { cobble: 0.01, asphalt: -0.033, paving: 0.01, grass: 0.012 }
 
 // A rua leste dobra antes da arena. As duas transversais passam atrás das fachadas.
 const streets: Rect[] = [

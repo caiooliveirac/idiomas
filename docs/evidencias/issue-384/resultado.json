@@ -1,0 +1,264 @@
+{
+  "sementes": [
+    {
+      "semente": "costura-5",
+      "nivel": "B1",
+      "dias": 7,
+      "acoes": [
+        [
+          "2026-12-07",
+          "dir-historia-exposicao",
+          "concluida:legenda"
+        ],
+        [
+          "2026-12-08",
+          "dir-advento",
+          "recusada"
+        ],
+        [
+          "2026-12-08",
+          "dir-barquinho",
+          "arquivada"
+        ],
+        [
+          "2026-12-09",
+          "dir-historia-achado",
+          "concluida:etiqueta"
+        ],
+        [
+          "2026-12-09",
+          "dir-walz",
+          "concluida:amostra"
+        ],
+        [
+          "2026-12-10",
+          "dir-balcao",
+          "falhou:confusao"
+        ],
+        [
+          "2026-12-10",
+          "dir-historia-entrelinhas",
+          "arquivada"
+        ],
+        [
+          "2026-12-11",
+          "dir-historia-lenda",
+          "concluida:placa"
+        ],
+        [
+          "2026-12-11",
+          "dir-mural",
+          "arquivada"
+        ],
+        [
+          "2026-12-12",
+          "dir-walz",
+          "concluida:testemunha"
+        ],
+        [
+          "2026-12-12",
+          "dir-oficina",
+          "arquivada"
+        ],
+        [
+          "2026-12-13",
+          "dir-abrigo",
+          "concluida:emprestado"
+        ],
+        [
+          "2026-12-13",
+          "dir-caderno",
+          "arquivada"
+        ]
+      ]
+    },
+    {
+      "semente": "ponte",
+      "nivel": "A0",
+      "dias": 7,
+      "acoes": [
+        [
+          "2026-12-05",
+          "dir-historia-achado",
+          "concluida:album"
+        ],
+        [
+          "2026-12-05",
+          "dir-advento",
+          "recusada"
+        ],
+        [
+          "2026-12-06",
+          "dir-walz",
+          "concluida:amostra"
+        ],
+        [
+          "2026-12-06",
+          "dir-barquinho",
+          "arquivada"
+        ],
+        [
+          "2026-12-07",
+          "dir-desenhista",
+          "concluida:legendado"
+        ],
+        [
+          "2026-12-07",
+          "dir-historia-entrelinhas",
+          "recusada"
+        ],
+        [
+          "2026-12-08",
+          "dir-oficina",
+          "concluida:ajustado"
+        ],
+        [
+          "2026-12-08",
+          "dir-historia-exposicao",
+          "arquivada"
+        ],
+        [
+          "2026-12-09",
+          "dir-abrigo",
+          "falhou:molhado"
+        ],
+        [
+          "2026-12-09",
+          "dir-walz",
+          "recusada"
+        ],
+        [
+          "2026-12-10",
+          "dir-desenhista",
+          "concluida:exposto"
+        ],
+        [
+          "2026-12-10",
+          "dir-historia-lenda",
+          "concluida:passeio"
+        ],
+        [
+          "2026-12-11",
+          "dir-historia-exposicao",
+          "concluida:consulta"
+        ],
+        [
+          "2026-12-11",
+          "dir-oficina",
+          "recusada"
+        ]
+      ]
+    },
+    {
+      "semente": "janela",
+      "nivel": "B1-mobile",
+      "dias": 7,
+      "acoes": [
+        [
+          "2026-12-05",
+          "dir-desenhista",
+          "concluida:observado"
+        ],
+        [
+          "2026-12-05",
+          "dir-historia-entrelinhas",
+          "arquivada"
+        ],
+        [
+          "2026-12-06",
+          "dir-vestigios",
+          "concluida:leu"
+        ],
+        [
+          "2026-12-06",
+          "dir-oficina",
+          "recusada"
+        ],
+        [
+          "2026-12-07",
+          "dir-historia-exposicao",
+          "falhou:engano"
+        ],
+        [
+          "2026-12-07",
+          "dir-desenhista",
+          "arquivada"
+        ],
+        [
+          "2026-12-08",
+          "dir-vestigios",
+          "concluida:leitura"
+        ],
+        [
+          "2026-12-08",
+          "dir-abrigo",
+          "recusada"
+        ],
+        [
+          "2026-12-09",
+          "dir-historia-exposicao",
+          "concluida:legenda"
+        ],
+        [
+          "2026-12-09",
+          "dir-barquinho",
+          "arquivada"
+        ],
+        [
+          "2026-12-10",
+          "dir-advento",
+          "concluida:anonimo"
+        ],
+        [
+          "2026-12-10",
+          "dir-balcao",
+          "recusada"
+        ],
+        [
+          "2026-12-11",
+          "dir-historia-achado",
+          "concluida:etiqueta"
+        ],
+        [
+          "2026-12-11",
+          "dir-walz",
+          "arquivada"
+        ]
+      ]
+    }
+  ],
+  "naturezas": [
+    "ajuda",
+    "encontro",
+    "misterio"
+  ],
+  "premios": [
+    "acesso",
+    "conhecimento",
+    "euro",
+    "item",
+    "skill"
+  ],
+  "recusas": 8,
+  "falhas": 3,
+  "concluidas": 19,
+  "ganchos_ativados": 8,
+  "abandono_retomada_ok": true,
+  "bloqueio_humanizado_ok": true,
+  "glosa_a0_ok": true,
+  "srs_integrado_ok": true,
+  "corrupcao_recuperada_ok": true,
+  "mobile_sem_overflow_ok": true,
+  "regressoes_ok": true,
+  "capturas": {
+    "t8-01-cidade-encontro.png": 173142,
+    "t8-02-de-onde-veio.png": 132488,
+    "t8-03-almanaque-fontes.png": 136873,
+    "t8-04-regressao-diario-bolsa.png": 107936,
+    "t8-05-consequencia-futura.png": 87400,
+    "t8-07-glosa-a0.png": 103848,
+    "t8-06-bloqueio-humanizado.png": 97352,
+    "t8-08-mobile-diario.png": 82218
+  },
+  "erros_js": []
+}

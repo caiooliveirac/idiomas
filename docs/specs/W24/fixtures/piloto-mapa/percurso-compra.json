@@ -1,0 +1,204 @@
+{
+  "percursos": [
+    {
+      "faixa": "A0",
+      "passagensAplicadas": [
+        "ouvir-pedido-ajuda",
+        "banca",
+        "ir-antiquario",
+        "compra-sued",
+        "bilhete",
+        "viajar-fr",
+        "theo-ajuda",
+        "volta",
+        "montar"
+      ],
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido-ajuda",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem",
+              "tipo": "assistida"
+            },
+            {
+              "edge": "banca",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender \"hier\", \"da\" e \"danke\" enquanto ela aponta",
+              "tipo": "independente"
+            },
+            {
+              "edge": "compra-sued",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "perguntar \"Was kostet das?\" e entender o número",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "achar no bilhete o nome da padaria e a rua",
+              "tipo": "independente"
+            },
+            {
+              "edge": "theo-ajuda",
+              "lingua": "fr",
+              "modalidade": "ouvir",
+              "alvo": "entender \"Elle est au marché\" com a imagem do mercado",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "erdbeeren": 2,
+            "euro": 2,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:trabalho-banca",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "colecao": {
+        "tem": [
+          "karte-nord",
+          "karte-sued",
+          "carte-ouest"
+        ],
+        "faltam": [],
+        "completa": true
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 2,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "faixa": "B1",
+      "passagensAplicadas": [
+        "ouvir-pedido-ajuda",
+        "banca",
+        "ir-antiquario",
+        "compra-sued",
+        "bilhete",
+        "viajar-fr",
+        "theo-ajuda",
+        "volta",
+        "montar"
+      ],
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido-ajuda",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "assistida"
+            },
+            {
+              "edge": "banca",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "compra-sued",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "perguntar o preço, pechinchar com educação e pagar",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "theo-ajuda",
+              "lingua": "fr",
+              "modalidade": "ouvir",
+              "alvo": "entender onde a mãe está e o que ela deixou combinado",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "erdbeeren": 2,
+            "euro": 2,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:trabalho-banca",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "colecao": {
+        "tem": [
+          "karte-nord",
+          "karte-sued",
+          "carte-ouest"
+        ],
+        "faltam": [],
+        "completa": true
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 2,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    }
+  ]
+}

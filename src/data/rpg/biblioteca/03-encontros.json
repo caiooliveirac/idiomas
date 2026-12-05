@@ -1,0 +1,386 @@
+[
+  {
+    "id": "bib-necessidade-no-lugar",
+    "nome": "Necessidade no lugar",
+    "mecanismo": "A combinação começa por uma condição verificável do mundo, não por sortear um pedido a qualquer pessoa. Uma pequena dificuldade é consequência de uma rotina interrompida.",
+    "adaptacao": [
+      "Na Gerberau, uma criança fictícia perde o barquinho no Bächle; Paul Schäfer (cidade-res-schaefer), residente ficcional que limpa canais, conhece o trecho seguro onde ele pode parar."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Descrever cor e direção ao Paul e pedir recuperação segura.",
+        "Ajudar a criança a desenhar um novo barco com uma artesã e deixar aviso sobre o antigo."
+      ],
+      "recusa": "O responsável pela criança resolve sem o jogador.",
+      "falha": "Se o barco não for encontrado, Paul mostra o local de retenção e sugere combinar os novos barcos numa brincadeira.",
+      "gancho": "Uma corrida ficcional de barquinhos em dia adequado, sem exigir a primeira solução."
+    },
+    "referencias": [
+      {
+        "obra": "The Elder Scrolls V: Skyrim",
+        "ano": 2011,
+        "observar": "Radiant Story: evento elegível por local, condição e papel do NPC."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gamesradar.com/games/the-elder-scrolls/before-skyrim-todd-howard-said-a-brute-force-fallout-3-system-helped-shape-the-fantasy-rpgs-iconic-open-world/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Releitura de entrevista de 2011: eventos condicionados por área e tipo de NPC originaram o sistema ampliado de Skyrim."
+      },
+      {
+        "url": "https://visit.freiburg.de/en/discover/sightseeing/old-town",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Turismo oficial: crianças e barcos nos canais, mercado, ruas e comércio local."
+      },
+      {
+        "url": "https://visit.freiburg.de/en/freiburger-baechle",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Turismo oficial confirma corrida de barcos nos Bächle; edição, data e circunstâncias específicas propostas são ficção do jogo."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Fetch disfarçada: trocar objeto e nome mantendo a mesma caminhada e verbos.",
+    "natureza": "cotidiano",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "observacao",
+      "busca"
+    ],
+    "duracao": "curto",
+    "ritmo": "incidente",
+    "payoff": [
+      "vinculo",
+      "objeto"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "cooperacao",
+      "multirrota"
+    ],
+    "tags": [
+      "lugar",
+      "objeto",
+      "falha-produtiva",
+      "comunidade"
+    ],
+    "aprendizagem": {
+      "ato": "Descrever objeto perdido e pedir ajuda.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 aponta cor/formato; B1 explica por onde o barco passou."
+    },
+    "compatCultural": {
+      "cabe": "Bächle de Freiburg; em outra cidade, usar elemento urbano documentado.",
+      "cuidado": "Não entrar em água perigosa, não retratar criança real; corrida e incidente são ficção."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Necessidade que nasce do contexto e múltiplas rotas.",
+      "nuncaCopiar": "Cenas, parâmetros, NPCs e textos de missões Bethesda."
+    }
+  },
+  {
+    "id": "bib-ontem-pela-voz-dos-outros",
+    "nome": "Ontem pela voz dos outros",
+    "mecanismo": "Uma lacuna do passado recente pede reconstrução social: cada testemunha sabe um fragmento e o jogador ordena as versões. Humor vem de interpretações bem-intencionadas, não humilhação.",
+    "adaptacao": [
+      "De manhã, um funcionário fictício encontra os nomes trocados na escala de montagem da feira feita ontem. Uma voluntária lembra a hora, outra o desenho do envelope."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Conversar com duas pessoas e organizar cartões cronológicos.",
+        "Comparar a escala provisória com um recado autorizado do organizador."
+      ],
+      "recusa": "O organizador publica nova escala sem ajuda.",
+      "falha": "Uma sequência invertida revela por que a escala tinha versões diferentes e permite verificar pelo relógio.",
+      "gancho": "A feira abre com agradecimento aos voluntários, sem obrigar retorno."
+    },
+    "referencias": [
+      {
+        "obra": "The Elder Scrolls V: Skyrim",
+        "ano": 2011,
+        "observar": "A Night to Remember: investigação retrospectiva por testemunhas."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://auluftwaffles.wordpress.com/2012/01/22/a-night-to-remember/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Guia de jogador sobre reconstrução de acontecimentos por conversas."
+      },
+      {
+        "url": "https://www.reddit.com/r/skyrim/comments/1r9nuic/what_is_your_all_time_favorite_quest/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de missões favoritas; menções à investigação cômica."
+      },
+      {
+        "url": "https://www.reddit.com/r/skyrim/comments/1rwscdt/the_a_night_to_remember_quest_confuses_me/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de dificuldade para entender a sequência de acontecimentos."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Na conversa de missões favoritas de Skyrim, a investigação recebe elogios por seu humor e surpresa.",
+      "negativa": "Outro tópico relata dificuldade para entender o que ocorria mesmo após várias partidas.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Transformar a investigação em seguir marcadores sem compreender a relação entre falas.",
+    "natureza": "misterio",
+    "tom": "humor",
+    "modalidade": [
+      "investigacao",
+      "conversa",
+      "audio"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "reputacao"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "pista",
+      "escuta",
+      "memoria",
+      "falha-produtiva"
+    ],
+    "aprendizagem": {
+      "ato": "Perguntar quem fez o quê e quando; narrar ordem de eventos.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A1 usa ícones de horário e presente; B1 reconstrói passado e reporta falas."
+    },
+    "compatCultural": {
+      "cabe": "Feiras, reuniões e pequenos incidentes comunitários.",
+      "cuidado": "Não reproduzir bebedeira, amnésia, percurso, personagens nem eventos da missão de Skyrim."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Lacuna retrospectiva e relatos parciais.",
+      "nuncaCopiar": "Álcool como gatilho, personagens, itens, sequência de visitas e final."
+    },
+    "homenagem": {
+      "gesto": "Descobrir que várias pessoas se lembram de um mesmo incidente de forma diferente.",
+      "transformacao": "Escala de voluntários com envelopes e versões de horário, sem amnésia nem bebida.",
+      "limite": "O mistério deve funcionar para quem nunca jogou Skyrim."
+    }
+  },
+  {
+    "id": "bib-oferta-cruzada",
+    "nome": "Oferta cruzada",
+    "mecanismo": "Dois acontecimentos elegíveis podem competir pelo mesmo recurso ou horário. O encontro tem textura quando a solução muda a relação entre necessidades, não apenas o destino escolhido.",
+    "adaptacao": [
+      "O livreiro fictício precisa exibir livros em lugar seco quando começa a chuviscar, e a ilustradora já reservou a mesa coberta; ambos querem atender quem passa."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Negociar turnos de mesa e sinalizar onde estarão.",
+        "Ajudar a transferir parte da exposição para uma sala autorizada."
+      ],
+      "recusa": "Ambos seguem seus arranjos sem cobrar do jogador.",
+      "falha": "A sala está ocupada: o livreiro descobre uma técnica de exposição vertical e pede adesão da ilustradora.",
+      "gancho": "Uma colaboração posterior depende de quem utilizou a mesa."
+    },
+    "referencias": [
+      {
+        "obra": "The Elder Scrolls V: Skyrim",
+        "ano": 2011,
+        "observar": "Gatilhos de ambiente e papéis para selecionar encontros."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gamesradar.com/games/the-elder-scrolls/before-skyrim-todd-howard-said-a-brute-force-fallout-3-system-helped-shape-the-fantasy-rpgs-iconic-open-world/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Releitura de entrevista de 2011: eventos condicionados por área e tipo de NPC originaram o sistema ampliado de Skyrim."
+      },
+      {
+        "url": "https://www.reddit.com/r/skyrim/comments/qamdvc/sorry_but_what_are_radiant_quests/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Jogadores distinguem tarefas repetíveis e escritas à mão; comentam utilidade e repetição quando usadas em excesso."
+      }
+    ],
+    "evidencia": {
+      "positiva": "No tópico de Radiant, participantes reconhecem utilidade das tarefas como opções adicionais.",
+      "negativa": "O mesmo tópico alerta que excesso de tarefas de molde fixo fica repetitivo.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Relatos auto-selecionados, não amostra representativa; aplicação na cidade ainda precisa de playtest."
+    },
+    "antipadrao": "Eventos infinitos sem cooldown ou memória; cada pessoa sempre precisa de algo.",
+    "natureza": "cotidiano",
+    "tom": "dilema",
+    "modalidade": [
+      "negociacao",
+      "conversa"
+    ],
+    "duracao": "curto",
+    "ritmo": "cooperativo",
+    "payoff": [
+      "vinculo",
+      "reputacao"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "negociacao",
+      "prioridade"
+    ],
+    "tags": [
+      "ambiente",
+      "consequencia",
+      "multirrota",
+      "calendario"
+    ],
+    "aprendizagem": {
+      "ato": "Expressar condição, oferecer alternativa e acertar horário.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A2 oferece duas opções; B2 negocia interesses divergentes."
+    },
+    "compatCultural": {
+      "cabe": "Espaços públicos com uso permitido e previsões locais.",
+      "cuidado": "Usar chuva somente se o estado do mundo a indicar; respeitar regras de ocupação."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Elegibilidade combinatória e efeito interpessoal.",
+      "nuncaCopiar": "Eventos de combate e roteiro de quaisquer missões Radiant."
+    }
+  },
+  {
+    "id": "bib-acidente-que-muda-rotina",
+    "nome": "Rotina interrompida",
+    "mecanismo": "O jogador observa um desvio em relação a uma rotina conhecida. A mudança pode não precisar de intervenção; investigar por curiosidade também é um jeito válido de jogar.",
+    "adaptacao": [
+      "O vendedor fictício de cartões não está onde costuma ficar; deixou um recado indicando que divide banca com um vizinho durante o inventário."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ler o aviso e orientar um visitante.",
+        "Encontrar o vizinho, entender o motivo e sugerir um ponto de informação."
+      ],
+      "recusa": "Seguir passeio sem abrir tarefa.",
+      "falha": "Se a informação verbal estiver desatualizada, o aviso mais recente esclarece o mal-entendido.",
+      "gancho": "O vendedor comenta como a nova posição foi útil ou não."
+    },
+    "referencias": [
+      {
+        "obra": "The Elder Scrolls V: Skyrim",
+        "ano": 2011,
+        "observar": "Seleção de encontros a partir de condições no mundo, não dependente do roteiro principal."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gamesradar.com/games/the-elder-scrolls/before-skyrim-todd-howard-said-a-brute-force-fallout-3-system-helped-shape-the-fantasy-rpgs-iconic-open-world/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Releitura de entrevista de 2011: eventos condicionados por área e tipo de NPC originaram o sistema ampliado de Skyrim."
+      },
+      {
+        "url": "https://www.gamedeveloper.com/design/yu-suzuki-recounts-the-making-of-i-shenmue-i-",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Relato da palestra do criador no GDC 2014: rotinas de NPCs, ritmo variado e problemas de implementação."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Ausência artificial de NPC essencial, sem indicação de paradeiro ou alternativa.",
+    "natureza": "recorrente",
+    "tom": "cotidiano",
+    "modalidade": [
+      "observacao",
+      "conversa",
+      "busca"
+    ],
+    "duracao": "curto",
+    "ritmo": "incidente",
+    "payoff": [
+      "memoria",
+      "conhecimento"
+    ],
+    "requisito": [
+      "memoria",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "reencontro",
+      "lugar",
+      "cidade-hub",
+      "memoria"
+    ],
+    "aprendizagem": {
+      "ato": "Ler recados, pedir localização e indicar caminho.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2"
+      ],
+      "ajuste": "A0 escolhe símbolo de lugar; A2 reformula o aviso e dá direções."
+    },
+    "compatCultural": {
+      "cabe": "Comércio e equipamentos públicos.",
+      "cuidado": "Rotina simulada é ficção; não usar horários reais sem verificar."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Mundo percebido por desvios de rotina.",
+      "nuncaCopiar": "Mapas, personagens ou sequências de encontros de Skyrim."
+    }
+  }
+]

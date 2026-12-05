@@ -1,0 +1,45 @@
+captura good-porta
+captura 01-ficha-lanterna-a1
+captura 02-termo-adicionado
+captura good-escolha
+captura good-chegada
+captura 03-reencontro-antes
+captura 04-reencontro-acerto
+good FSRS {"before":{"due":"2026-12-12T03:00:00.000Z","S":8.2956,"reps":1},"after":{"due":"2027-01-17T03:00:00.000Z","S":36.05646792,"reps":2},"grade":3,"id":"npc-review:de:cmxa9tw000:1797044400000"}
+captura good-segredo
+captura good-bilhete
+captura good-visita
+captura 05-estante
+captura good-casa
+captura good-pessoas
+captura 06-cards-agenda
+captura 07-cards-estabilidade
+OK good | card review reps 2 | nota NPC 1 | APIs locais indisponíveis 6
+captura 10-reencontro-erro
+again FSRS {"before":{"due":"2026-12-12T03:00:00.000Z","S":8.2956,"reps":1},"after":{"due":"2026-12-12T11:10:00.000Z","S":1.36871808,"reps":2},"grade":1,"id":"npc-review:de:cmxa9tw000:1797044400000"}
+OK again | card relearning reps 2 | nota NPC 1 | APIs locais indisponíveis 5
+captura hard-porta
+captura hard-escolha
+captura 08-ficha-foto-b1
+captura hard-chegada
+captura 09-pista
+captura 11-reencontro-hard
+hard FSRS {"before":{"due":"2026-12-12T03:00:00.000Z","S":8.2956,"reps":1},"after":{"due":"2027-02-23T03:00:00.000Z","S":50.72928409,"reps":2},"grade":2,"id":"npc-review:de:cmxa9tw000:1797044400000"}
+captura hard-segredo
+captura hard-bilhete
+captura hard-visita
+captura hard-casa
+captura hard-pessoas
+OK hard | card review reps 2 | nota NPC 1 | APIs locais indisponíveis 6
+captura 14-reconhecimento
+recognition FSRS {"before":{"due":"2026-12-12T03:00:00.000Z","S":8.2956,"reps":1},"after":{"due":"2027-01-04T03:00:00.000Z","S":24.99098597,"reps":2},"grade":2,"id":"npc-review:de:cmxa9tw000:1797044400000"}
+OK recognition | card review reps 2 | nota NPC 1 | APIs locais indisponíveis 5
+captura 12-exposicao-passiva
+OK passive | card review reps 1 | nota NPC 0 | APIs locais indisponíveis 4
+captura 13-fallback-sem-vencimento
+OK future | card review reps 1 | nota NPC 0 | APIs locais indisponíveis 4
+OK new | card new reps 0 | nota NPC 0 | APIs locais indisponíveis 4
+OK direct | card review reps 2 | nota NPC 0 | APIs locais indisponíveis 4
+captura quiet-sem-estudo
+OK quiet | aventura sem cards, hipótese, chá prolongado nem mercado | bilhete após reload
+OK — aquisição, ficha/termo, primeira revisão, dias jogados/due real, reencontro, história, casa, isolamento e reload.

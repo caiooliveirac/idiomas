@@ -1,0 +1,34 @@
+{
+  "advento": [
+    "fato-fr-advento-madeira",
+    "fato-fr-advento-biscoitos"
+  ],
+  "fasnet": [
+    "fato-fr-fasnet-associacao",
+    "fato-fr-markt-semana"
+  ],
+  "mesmosIdsAoReabrir": true,
+  "palavraTocavel": true,
+  "audio": {
+    "idioma": "de-DE",
+    "chamadaSimulada": true
+  },
+  "persistencia": {
+    "cidades": {
+      "de-freiburg": {
+        "dia": "2027-02-08",
+        "hoje": [
+          "fato-fr-fasnet-associacao",
+          "fato-fr-markt-semana"
+        ],
+        "vistos": [
+          "fato-fr-advento-madeira",
+          "fato-fr-advento-biscoitos",
+          "fato-fr-fasnet-associacao",
+          "fato-fr-markt-semana"
+        ]
+      }
+    }
+  },
+  "errosJS": []
+}

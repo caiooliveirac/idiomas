@@ -205,7 +205,9 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
   it('documento cheio rola para a parte seguinte e nenhum passa de 256 KiB', async () => {
     const f = fakeStore(), log = new EventLog(f.store, 'd')
     const big = 'x'.repeat(400)
-    for (let i = 0; i < 1200; i++) log.record(ev('de', T0 + i, { meta: { s: big } }))
+    // Prepara a fila persistida de uma vez. record() reserializa toda a fila a cada evento.
+    const batch = Array.from({ length: 1200 }, (_, i) => ev('de', T0 + i, { meta: { s: big } }))
+    f.store.saveQueue(batch)
     expect(await log.flush()).toBe(1200)
     expect(f.docs.size).toBeGreaterThan(1)
     for (const c of f.docs.values()) expect(jsonBytes(c)).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
@@ -213,15 +215,18 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     // segundo lote continua na última parte
     log.record(ev('de', T0 + 5000)); await log.flush()
     expect(f.all('de')).toHaveLength(1201)
-  }, 30_000)   // 1200 eventos grandes medidos em bytes: ~5,6 s no runner do CI, passava do limite padrão de 5 s
+  })
   it('mede bytes UTF-8: 600 ditados em japonês não passam do limite (revisão do Codex no #24)', async () => {
     const f = fakeStore(), log = new EventLog(f.store, 'd')
     const jp = '日本語の文を書き取りの練習で使います。'.repeat(7).slice(0, 120)
-    for (let i = 0; i < 600; i++) log.record(ev('ja', T0 + i, { kind: 'dictation', modality: 'listen', result: 'ok', item: jp }))
+    const batch = Array.from({ length: 600 }, (_, i) => ev('ja', T0 + i, {
+      kind: 'dictation', modality: 'listen', result: 'ok', item: jp,
+    }))
+    f.store.saveQueue(batch)
     expect(await log.flush()).toBe(600)
     expect(f.docs.size).toBeGreaterThan(1)
     for (const c of f.docs.values()) expect(jsonBytes(c)).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
-  })
+  }, 30_000)   // Mesmo teste de volume em bytes: 600 ditados UTF-8 levaram 5,2 s no CI compartilhado.
   it('evento acima de EVENT_MAX_BYTES é inválido', () => {
     const e = ev('ar', T0, { meta: { s: 'ب'.repeat(EVENT_MAX_BYTES / 2) } })
     expect(validateEvent(e)).toContain('grande demais')

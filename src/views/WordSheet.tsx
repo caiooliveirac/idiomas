@@ -129,13 +129,30 @@ export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: str
 
 export interface Gloss { w: string; lemma?: string; gloss?: string; pt?: string; translit?: string }
 
+/** Explicações já pedidas nesta sessão (idioma | palavra | frase): tocar de novo não gasta outra chamada. */
+const EXPLAINED = new Map<string, Gloss>()
+
+/** Tradução de dicionário, sem IA: sentidos em português do lema (camada léxica, OpenWN-PT/Wiktionary). */
+export function useDictPt(code: string, w: string, alt?: string): { pt: string; pos?: string } | null {
+  const ix = usePack(code), lx = useLex(code)
+  if (!lx) return null
+  const lemma = ix ? (lemmaOf(ix, alt || w)?.lemma || lemmaOf(ix, w)?.lemma) : undefined
+  const info = lexInfo(lx, lemma, alt, w)
+  const pt = info?.senses.filter(x => x[2] === 'pt').slice(0, 2) || []
+  if (!pt.length) return null
+  return { pt: pt.map(x => x[1].slice(0, 3).join(', ')).join('; '), pos: POS_NAME[pt[0][0]] }
+}
+const POS_NAME: Record<string, string> = { N: 'substantivo', V: 'verbo', A: 'adjetivo', D: 'advérbio', P: 'preposição', C: 'conjunção', R: 'pronome' }
+
 /**
  * Painel inferior ao tocar numa palavra (Ler e Ouvir).
  * Ouvir a palavra e a frase não gasta nada. Palavras novas já vêm explicadas (glossário pré-carregado);
  * as demais só chamam o Claude se você pedir: explicação rápida, Raio-X da palavra ou da frase.
  */
-export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children, focus }: {
+export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children, focus, auto }: {
   w: string; s: string; gloss?: Gloss | null; onClose: () => void; onGloss?: (g: Gloss) => void; host?: any; save?: () => void; children?: React.ReactNode
+  /** Texto sem glossário pronto (falas do jogo, tarefas): pede a explicação no contexto sozinho, sem esperar o clique. */
+  auto?: boolean
   /** 'frase': abre direto na explosão da frase (modo "Toque explode a frase" do Ler). */
   focus?: 'frase'
 }) {
@@ -143,10 +160,17 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
   // glossário ou explicação com lema: a forma fica ligada ao lema no léxico
   useEffect(() => { if (gloss?.lemma && link(L(code), w, gloss.lemma, { g: gloss.pt })) saveLex(code) }, [w, gloss?.lemma])
   const caps = useCaps(), gl = useAsk()
+  const ck = `${code}|${norm(w)}|${s}`
   async function explain() {
+    const hit = EXPLAINED.get(ck); if (hit) { onGloss?.(hit); return }
     const j = await gl.run<any>(glossPrompt(code, lv, [{ w, s }]), 'quick')
-    const it = j?.items?.[0]; if (it) onGloss?.({ ...it, w })
+    const it = j?.items?.[0]; if (it) { const g = { ...it, w }; EXPLAINED.set(ck, g); onGloss?.(g) }
   }
+  const has = !!(gloss?.gloss || gloss?.pt)
+  // tentativa automática feita: se falhou (limite, JSON incompleto), o botão volta para tentar de novo
+  const [tried, setTried] = useState(false)
+  useEffect(() => { if (auto && !has && (caps.ai || EXPLAINED.has(ck))) void explain().finally(() => setTried(true)) }, [auto, has, !!caps.ai, ck])
+  const dict = useDictPt(code, w, gloss?.lemma)
   const say = (t: string, r = 0.85) => speak([{ text: t }], code, r)
   return (
     <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: .16 }}
@@ -164,9 +188,13 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
           {s && <button className="btn sm" onClick={() => say(s)}>▶ Frase</button>}
           {s && <button className="btn sm ghost" onClick={() => say(s, 0.7)}>▶ Frase devagar</button>}
         </div>}
-        {gloss?.gloss || gloss?.pt ? <div className="mt-2">{gloss.gloss && <p className="my-1">{gloss.gloss}</p>}{gloss.pt && <p className="text-sm text-muted">PT: {gloss.pt}</p>}</div>
-          : <div className="mt-2"><p className="text-sm text-muted">Sem explicação pronta: pelo seu nível esta palavra provavelmente já é conhecida.</p>
-            <button className="btn sm mt-1.5" disabled={gl.busy || !caps.ai} onClick={explain}>{gl.busy ? 'Explicando…' : 'Explicar rápido'}</button>{gl.node}</div>}
+        {has ? <div className="mt-2">{gloss!.gloss && <p className="my-1">{gloss!.gloss}</p>}{gloss!.pt && <p className="text-sm text-muted">PT: {gloss!.pt}</p>}</div>
+          : <div className="mt-2">
+            {dict && <p className="my-1"><span className="text-muted text-sm">{dict.pos ? `${dict.pos} · ` : ''}dicionário: </span><b>{dict.pt}</b></p>}
+            {auto && caps.ai ? <p className="text-sm text-muted">{gl.busy || !tried ? 'Explicando a palavra nesta frase…' : ''}</p>
+              : auto ? <p className="text-sm text-muted">{dict ? 'A explicação no contexto da frase vem' : 'A tradução e a explicação vêm'} do Claude, que só responde com o app aberto no claude.ai.</p>
+              : <p className="text-sm text-muted">Sem explicação pronta: pelo seu nível esta palavra provavelmente já é conhecida.</p>}
+            {(!auto || !caps.ai || (tried && !gl.busy)) && <button className="btn sm mt-1.5" disabled={gl.busy || !caps.ai} onClick={explain}>{gl.busy ? 'Explicando…' : 'Explicar rápido'}</button>}{gl.node}</div>}
         <StatusPicker w={w} />
         {children}
         {focus === 'frase' && s && <div className="mt-4 pt-3 border-t border-line"><h3 className="font-bold mb-2">Explosão da frase</h3><SentExplosion sentence={s} auto host={host} /></div>}
@@ -182,10 +210,12 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
 }
 
 // ---------- Painel global + texto tocável (usado em Falar e escrever e onde mais precisar) ----------
-type SheetReq = { w: string; s: string; gloss?: Gloss | null; host?: any; save?: () => void; onGloss?: (g: Gloss) => void }
+type SheetReq = { w: string; s: string; gloss?: Gloss | null; host?: any; save?: () => void; onGloss?: (g: Gloss) => void; auto?: boolean }
 let current: SheetReq | null = null
 const subs = new Set<() => void>()
 export const openSheet = (r: SheetReq | null) => { current = r; subs.forEach(f => f()) }
+/** Painel aberto? Esc fecha o painel antes de fechar a tela de baixo. */
+export const sheetOpen = () => current !== null
 export function SheetHost() {
   const [, set] = useState(0)
   useEffect(() => { const f = () => set(x => x + 1); subs.add(f); return () => { subs.delete(f) } }, [])
@@ -195,12 +225,13 @@ export function SheetHost() {
 }
 
 /** Texto no idioma-alvo em que cada palavra abre o painel (ouvir, explicar sob demanda). */
-export function TapText({ text, host, save, glossFor, className = '', as: Tag = 'p' }: { text: string; host?: any; save?: () => void; glossFor?: (w: string) => Gloss | undefined; className?: string; as?: any }) {
-  const code = app.global.current, lang = byCode(code)
+export function TapText({ text, host, save, glossFor, code = app.global.current, onWord, className = '', as: Tag = 'p' }: { text: string; host?: any; save?: () => void; glossFor?: (w: string) => Gloss | undefined; code?: string; onWord?: (word: string) => void; className?: string; as?: any }) {
+  const lang = byCode(code)
+  const tap = (w: string, s: string) => onWord ? onWord(w) : openSheet({ w, s, host, save, gloss: glossFor?.(w), auto: true })
   const ss = useMemo(() => sentences(String(text || ''), code).map(s => ({ s, ts: tokenize(s, code) })), [text, code])
   return <Tag className={'font-read ' + className} dir={lang.rtl ? 'rtl' : 'ltr'} lang={code} style={{ fontFamily: lang.font }}>
     {ss.map(({ s, ts }, si) => <span key={si}>{ts.map((t, k) => t.word
-      ? <span key={k} tabIndex={0} className={'w' + (glossFor?.(t.t) ? ' g' : '')} onClick={() => openSheet({ w: t.t, s, host, save, gloss: glossFor?.(t.t) })} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet({ w: t.t, s, host, save, gloss: glossFor?.(t.t) }) } }}>{t.t}</span>
+      ? <span key={k} tabIndex={0} className={'w' + (glossFor?.(t.t) ? ' g' : '')} onClick={() => tap(t.t, s)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(t.t, s) } }}>{t.t}</span>
       : <span key={k}>{t.t}</span>)}{si < ss.length - 1 ? ' ' : ''}</span>)}
   </Tag>
 }

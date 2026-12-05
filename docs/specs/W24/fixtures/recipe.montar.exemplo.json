@@ -1,0 +1,18 @@
+{
+  "_nota": "A montagem da coleção MAP_COLLECTION do núcleo (src/lib/rpg/pilot.ts) escrita como Recipe v1: consome três peças únicas protegidas e entrega um produto único protegido. Sem `onde`: monta-se em qualquer lugar, e a região vem do comando.",
+  "v": 1,
+  "id": "mapa-breisgau",
+  "version": 1,
+  "kind": "montar",
+  "nome": "Karte zusammensetzen",
+  "glosa": "montar o mapa",
+  "insumos": [
+    { "item": "karte-nord", "qtd": 1, "consome": true },
+    { "item": "karte-sued", "qtd": 1, "consome": true },
+    { "item": "carte-ouest", "qtd": 1, "consome": true }
+  ],
+  "produto": [{ "item": "karte-breisgau", "qtd": 1 }],
+  "aprende": { "tipo": "inicial" },
+  "repete": "uma_vez",
+  "desbloqueia": ["casa:exposicao-mapa", "pista:proxima-rota"]
+}

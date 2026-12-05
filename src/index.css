@@ -124,6 +124,8 @@ button.chip:hover { border-color: var(--line2) }
 .seg button { flex: 1; white-space: nowrap; border-radius: 6px; padding: 5px 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); transition: background-color .15s, color .15s }
 .seg button:hover { color: var(--ink) }
 .seg.flex-wrap button { flex: 1 1 auto }
+/* barra que rola (abas da Aventura no celular): o botão não encolhe abaixo do rótulo */
+.seg.rola button { flex: 0 0 auto }
 .seg button[aria-pressed=true] { background: var(--raise); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--line) }
 
 /* abas da barra */
@@ -210,7 +212,10 @@ button.chip:hover { border-color: var(--line2) }
 .hud-slot kbd, .hud-balloon kbd { position: absolute; left: 4px; bottom: 2px; font: 600 9.5px/1 "Schibsted Grotesk", system-ui; opacity: .7 }
 .hud-balloon kbd { position: static; margin-left: 6px; padding: 1px 4px; border-radius: 3px; border: 1px solid currentColor; opacity: .55 }
 
-.hud-stick { position: absolute; left: var(--safe-l); bottom: var(--safe-b); border-radius: 50%; touch-action: none; background: rgb(255 255 255 / .18); border: 1px solid rgb(255 255 255 / .35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px) }
+/* joystick flutuante: a zona inteira (canto inferior esquerdo) recebe o polegar; a base nasce onde ele toca */
+.hud-stick-zone { position: absolute; left: 0; bottom: 0; width: min(48%, 260px); height: min(36%, 300px); touch-action: none; -webkit-user-select: none; user-select: none }
+.hud-stick { position: absolute; left: var(--safe-l); bottom: var(--safe-b); border-radius: 50%; touch-action: none; pointer-events: none; opacity: .72; background: rgb(255 255 255 / .18); border: 1px solid rgb(255 255 255 / .35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px) }
+.hud-stick.on { opacity: 1 }
 .hud-stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .9); box-shadow: 0 2px 8px rgb(0 0 0 / .3) }
 .hud-act { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--y); color: var(--yk); border: 2px solid rgb(255 255 255 / .7); box-shadow: 0 6px 18px -6px rgb(0 0 0 / .5) }
 .hud-act:disabled { background: rgb(18 18 16 / .45); color: rgb(255 255 255 / .45); border-color: rgb(255 255 255 / .25) }
@@ -379,3 +384,18 @@ button.chip:hover { border-color: var(--line2) }
   color: var(--bg);
   font-weight: 650;
 }
+/* W23: mesa de leitura no mundo */
+.hud-read { min-height: 0; gap: 10px }
+.hud-read-text { font-size: clamp(17px, 2.4vw, 20px); line-height: 1.7; display: flex; flex-direction: column; gap: 12px }
+.hud-read-text .w { cursor: pointer; border-radius: 4px }
+.hud-read-text .w.on { background: color-mix(in oklab, var(--y) 55%, transparent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--y) 55%, transparent) }
+.hud-read-q { font-size: 15px; border-top: 1px dashed #d8cdb4; padding-top: 8px }
+.hud-read-q summary { cursor: pointer; font-weight: 700; font-size: 13px; color: #66625a }
+/* W23: falar e escrever no mundo */
+.hud-speak { min-height: 0; gap: 12px }
+.hud-speak .hud-key.sm { min-height: 46px }
+.hud-speak-task { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed #d8cdb4; padding-top: 10px }
+.hud-speak .input { background: #fffdf8; color: #1b1a16 }
+.hud-gym { min-height: 0; gap: 12px }
+.hud-gym .input { background: #fffdf8; color: #1b1a16 }
+.hud-gym, .hud-speak, .hud-read { max-width: 720px; justify-self: center }

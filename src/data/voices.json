@@ -205,9 +205,24 @@
      "g": "f",
      "desc": "clara, simpática (Gerda Dorn)",
      "preview": ""
+    },
+    {
+     "id": "Yf6I1OzNemrgGRsc8z1I",
+     "name": "Peter (Meta)",
+     "g": "m",
+     "desc": "meia-idade, equilibrado (Herr Schwörer)",
+     "preview": ""
+    },
+    {
+     "id": "v3V1d2rk6528UrLKRuy8",
+     "name": "Susi",
+     "g": "f",
+     "desc": "melódica, calorosa (Frau Gsell)",
+     "preview": ""
     }
    ],
    "npcs": {
+    "historia-1845-selma-reinacher": "otF9rqKzRHFgfwf6serQ",
     "consulta": "gGjaVIGkCSfKUIBYtNT2",
     "pitch": "NE7AIW5DoJ7lUosXV2KR",
     "mercado": "otF9rqKzRHFgfwf6serQ",
@@ -246,8 +261,19 @@
     "casa-frau-riedle": "nF7t9cuYo0u3kuVI9q4B",
     "casa-herr-kaltenbach": "5KvpaGteYkNayiswuX2h",
     "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7",
-    "casa-frau-gsell": "yUy9CCX9brt8aPVvIWy3",
-    "casa-herr-schwoerer": "kaGxVtjLwllv1bi2GFag"
+    "casa-frau-gsell": "v3V1d2rk6528UrLKRuy8",
+    "casa-herr-schwoerer": "Yf6I1OzNemrgGRsc8z1I",
+    "pad-ziegler": "otF9rqKzRHFgfwf6serQ",
+    "sol-hartmann": "coPfQIqaxowKv5u2s2bV",
+    "gui-burkart": "fBs1tCpaSMsPcbMkLQlk",
+    "gui-herr-kowalski": "Seca2SXp7hIZ3wdrjhWc",
+    "casa-frau-dufner": "zKHQdbB8oaQ7roNTiDTK",
+    "casa-lea-wehinger": "1iF3vHdwHKuVKSPDK23Z",
+    "casa-herr-sutter": "gGjaVIGkCSfKUIBYtNT2",
+    "casa-emre": "aTTiK3YzK3dXETpuDE2h",
+    "nico-brugger": "aTTiK3YzK3dXETpuDE2h",
+    "viz-ordnungsamt": "J5U94vRbS9drxnawJcoc",
+    "rom-valentina": "otF9rqKzRHFgfwf6serQ"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -288,8 +314,16 @@
     "casa-frau-riedle": "[warmly]",
     "casa-herr-kaltenbach": "[hurried]",
     "casa-gerda-dorn": "[cheerful]",
-    "casa-frau-gsell": "[friendly]",
-    "casa-herr-schwoerer": "[wistful]"
+    "casa-frau-gsell": "[cheerful]",
+    "casa-herr-schwoerer": "[softly]",
+    "pad-ziegler": "[cheerful]",
+    "sol-hartmann": "[matter-of-fact]",
+    "gui-burkart": "[hoarse whisper]",
+    "gui-herr-kowalski": "[indignant]",
+    "casa-frau-dufner": "[briskly]",
+    "casa-lea-wehinger": "[cheerful]",
+    "casa-herr-sutter": "[calm]",
+    "casa-emre": "[casual]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
@@ -384,7 +418,9 @@
    "npcs": {
     "mme-laurent": "5OnMHwgTFgvPVwE8jP6B",
     "theo-laurent": "nbiTBaMRdSobTQJDzIWm",
-    "claire-roux": "d3AXX0BlgJHYFCuH9X88"
+    "claire-roux": "d3AXX0BlgJHYFCuH9X88",
+    "loot-mme-berthier": "K7gx0ylJdff0yjM2uVQS",
+    "viz-touristin": "K7gx0ylJdff0yjM2uVQS"
    },
    "npcMood": {
     "mme-laurent": "[warmly]",

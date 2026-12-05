@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { withRegions, mergeManifest, regionsHash, cost, hasProfile } from './meshy_npc.mjs'
+import { withRegions, mergeManifest, regionsHash, cost, hasProfile, genQuality, texturePx } from './meshy_npc.mjs'
+import { readFileSync } from 'node:fs'
 
 describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
   const item = { id: 'baker', kind: 'person-ai', file: 'hd/people/baker.glb', sha256: 'x', spec: 's' }
@@ -41,5 +42,20 @@ describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
     // o gerador de verdade tem os 7 perfis
     for (const id of ['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy']) expect(hasProfile({ id })).toBe(true)
     expect(hasProfile({ id: 'dog', kind: 'animal' })).toBe(true)
+  })
+})
+
+describe('meshy_npc: qualidade de herói (jogador e moradores fixos)', () => {
+  it('herói pede 4K sem remalhar; ninguém tem a textura reduzida sem pedir', () => {
+    expect(genQuality({ quality: 'hero' })).toEqual({ texture_resolution: '4k', should_remesh: false })
+    expect(genQuality({ polycount: 15000 })).toEqual({ texture_resolution: '2k', should_remesh: true, target_polycount: 15000 })
+    expect(texturePx({ quality: 'hero' })).toBeNull()   // textura cheia do Meshy
+    expect(texturePx({})).toBeNull()
+    expect(texturePx({ quality: 'hero', texture_px: 1536 })).toBe(1536)
+  })
+  it('jogador e moradores fixos do catálogo são heróis, e todo id do catálogo é único', () => {
+    const all = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.json', import.meta.url), 'utf8'))
+    for (const id of ['player_f', 'player_m', 'weber', 'lena']) expect(all.find(n => n.id === id)?.quality).toBe('hero')
+    expect(new Set(all.map(n => n.id)).size).toBe(all.length)
   })
 })
