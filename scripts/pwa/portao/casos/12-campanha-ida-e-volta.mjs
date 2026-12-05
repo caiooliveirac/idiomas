@@ -27,7 +27,16 @@ async function position(ctx) {
   else await menu(ctx, /^Mapa\b/)
   const marker = page.locator('.hud-map-me[aria-label="Você"]')
   await textVisible(marker)
-  const pos = await marker.evaluate(el => [parseFloat(el.style.left), parseFloat(el.style.top)])
+  // Normaliza pelo retângulo da praça (26×22 unidades do MapWin). O
+  // ResizeObserver pode mudar a escala do mapa sem mover o personagem.
+  const pos = await marker.evaluate(el => {
+    const plaza = el.parentElement.querySelector('.hud-map-plaza')
+    const n = (e, property) => parseFloat(e.style[property])
+    return [
+      26 * (n(el, 'left') - n(plaza, 'left')) / n(plaza, 'width') - 13,
+      22 * (n(el, 'top') - n(plaza, 'top')) / n(plaza, 'height') - 11,
+    ]
+  })
   assert.ok(pos.every(Number.isFinite))
   await closeDialog(ctx)
   return pos
@@ -141,8 +150,8 @@ export default {
     assert.deepEqual(second, first, 'Local/vista da cidade mudou na reentrada')
     if (local) {
       const after = await position(ctx)
-      ctx.note('Posição no mapa antes/depois: ' + JSON.stringify({ antes: local, depois: after }))
-      assert.ok(dist(local, after) < 1, 'Local não conservado no mapa ao voltar ao jogo')
+      ctx.note('Posição no mapa (unidades relativas à praça) antes/depois: ' + JSON.stringify({ antes: local, depois: after }))
+      assert.ok(dist(local, after) < 0.4, 'Local não conservado no mapa ao voltar ao jogo')
     }
     if (ctx.perfil.tamanho === 'celular') await ctx.shot('jogo-retorno')
     await menu(ctx, 'Meu caderno')
