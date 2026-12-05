@@ -160,7 +160,7 @@ export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedR
     const skills = edge ? praticar(data.skills, def.id, edge) : data.skills
     const provenance = edge ? registrar(data.provenance, data.inv, inv, WORLD_CATALOG, {
       quando: dkey(new Date(at)), titulo: def.titulo, quest: def.id,
-      lugar: node.lugar, regiao: node.regiao, evento: edge.evento, com: edge.npc,
+      lugar: node.lugar, regiao: node.regiao, evento: edge.evento || def.evento, com: edge.npc,
     }) : data.provenance
     let bonds = edge?.lembra ? lembrar(data.bonds, edge.lembra.npc, edge.lembra.fato) : data.bonds
     if (run.terminada) for (const bond of BONDS) {
@@ -178,11 +178,15 @@ export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedR
 }
 
 // Vínculos (RPG-23): um registro só para o personagem, em todas as línguas.
-export async function updateBonds(change: (w: BondWorld) => BondWorld): Promise<BondWorld> {
+export async function updateBonds(change: (w: BondWorld) => BondWorld, passive = false): Promise<BondWorld> {
   return withSaveLock(async () => {
     const data = await readSave()
     const bonds = change(data.bonds)
-    if (bonds !== data.bonds) await db.setNow(ADVENTURE_PATH, { ...data, t: Date.now(), bonds })
+    if (bonds === data.bonds) return bonds
+    // Um aparelho onde só se entrou na praça não deve criar uma carteira vazia nem pôr sua
+    // cópia antiga à frente de uma decisão efetiva que o jogador tomou em outro aparelho.
+    if (passive && data.t === 0) await db.setNow('rpg/bonds', bonds)
+    else await db.setNow(ADVENTURE_PATH, { ...data, t: passive ? data.t : Date.now(), bonds })
     return bonds
   })
 }
@@ -190,7 +194,7 @@ export async function updateBonds(change: (w: BondWorld) => BondWorld): Promise<
 export const loadBonds = async (): Promise<BondWorld> => (await readSave()).bonds
 
 export async function touchBonds(hoje: string): Promise<void> {
-  await updateBonds(w => tick(w, hoje))
+  await updateBonds(w => tick(w, hoje), true)
 }
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 

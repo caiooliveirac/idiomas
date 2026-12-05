@@ -16,7 +16,7 @@ import { progress } from '../../lib/rpg/collections'
 import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type ChallengeAttempt } from '../../lib/rpg/quest'
 import { MAP_COLLECTION } from '../../lib/rpg/pilot'
 import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
-import { updateBonds } from '../../lib/rpg/save'
+import { updateBonds, loadBonds } from '../../lib/rpg/save'
 import { NIVEIS, SKILLS, niveis, nivel, praticar, proximo, type SkillLog } from '../../lib/rpg/skills'
 import { activeEvents, eventById, WORLD_EVENTS } from '../../lib/rpg/calendar'
 import type { Provenance } from '../../lib/rpg/provenance'
@@ -72,7 +72,7 @@ export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string
       for (const invitation of convites(BONDS, w)) w = convidar(w, invitation.bond.id, invitation.capitulo.id)
       for (const b of BONDS) w = encontrar(w, b.id, d)
       return w
-    }).then(w => { if (active) { announceCompanions(w); reload() } })
+    }, true).then(w => { if (active) { announceCompanions(w); reload() } })
       .catch(() => { if (active) setBondError('Não foi possível carregar os vínculos. Reabra o diário para tentar de novo.') })
     return () => { active = false }
   }, [])
@@ -128,7 +128,7 @@ export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string
     if (gained.length) setMsg(m => [m, ...gained.map(sk => sk.nome + ' subiu para ' + nivel(trained, sk.id) + '.')].filter(Boolean).join(' · '))
     if (r.run.terminada && story.vinculo) {
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
-      const updated = await updateBonds(w => w)
+      const updated = await loadBonds()
       announceCompanions(updated)
     }
   }

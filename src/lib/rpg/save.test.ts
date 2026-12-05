@@ -9,7 +9,7 @@ import { LUNA_BOND, lunaQuest } from './luna'
 import { start, step, type QuestDef } from './quest'
 import {
   activeQuest, ADVENTURE_PATH, AdventureConflict, type AdventureSnapshot,
-  INV_PATH, loadAdventure, loadBonds, questPath, saveAdventure,
+  INV_PATH, loadAdventure, loadBonds, touchBonds, questPath, saveAdventure,
 } from './save'
 
 const pilot = pilotQuest('B1')
@@ -136,7 +136,7 @@ describe('persistência da aventura', () => {
     await play(FAIR_FOLLOWUP, 'abrir-envelope')
     await play(FAIR_FOLLOWUP, 'arquivar-prova')
     const { provenance } = await loadAdventure(FAIR_QUEST)
-    expect(provenance['vidro-b17']).toMatchObject({ quando: '2026-12-05', lugar: 'Banca de peças · Münsterplatz', regiao: 'de-altstadt', com: 'herr-meier' })
+    expect(provenance['vidro-b17']).toMatchObject({ quando: '2026-12-05', lugar: 'Banca de peças · Münsterplatz', regiao: 'de-altstadt', com: 'herr-meier', evento: 'Feira das descobertas' })
     expect(provenance['foto-b17']).toMatchObject({ quando: '2026-12-06', quest: FAIR_FOLLOWUP.id })
     expect(provenance['broche-feira'].quando).toBe('2026-12-04')
     expect(provenance.euro).toBeUndefined()
@@ -180,6 +180,35 @@ describe('persistência da aventura', () => {
     expect(world.bonds[LUNA_BOND.id].capitulos[chapter.id]).toBe('feito')
     expect(world.bonds[LUNA_BOND.id].memoria).toHaveLength(1)
     expect((await loadBonds()).bonds).toEqual(world.bonds)
+  })
+
+  it('o dia contado em um aparelho novo ou atrasado não sobrescreve a última decisão do jogador', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(100)
+    const srv = memStore()
+    const sync = new SyncEngine({
+      get: n => db.get(n), list: n => db.list(n), rawSet: db.rawSet, rawDel: db.rawDel, idle: db.idle,
+      send: body => runSync(srv, body), device: 'web-2', maxBytes: 65536, langs: [],
+    })
+    await touchBonds('2026-12-03')
+    expect(await db.get(ADVENTURE_PATH)).toBeNull()
+    const first = await takeOrder(pilot, await loadAdventure(pilot))
+    const older = await db.get(ADVENTURE_PATH)
+    now.mockReturnValue(200)
+    const paid = step(pilot, WORLD_CATALOG, first.run, first.inv, 'banca')
+    if (!paid.ok) throw new Error('banca')
+    await saveAdventure(pilot, paid.inv, paid.run, first.revision, 'banca')
+    const latest = await db.get(ADVENTURE_PATH)
+    await runSync(srv, { device: 'web-1', since: 0, push: [{ path: ADVENTURE_PATH, data: latest, t: 200 }], maxBytes: 65536 })
+    await db.rawSet(ADVENTURE_PATH, older)
+    now.mockReturnValue(300)
+    db.setWriteHook(n => sync.mark(n, Date.now()))
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => { throw new Error('offline') })
+    await expect(touchBonds('2026-12-04')).rejects.toThrow('offline')
+    expect((await loadAdventure(pilot)).inv).toEqual(first.inv)
+    await touchBonds('2026-12-04')
+    await sync.round()
+    expect((await loadAdventure(pilot)).inv).toEqual(paid.inv)
+    expect(srv.docs.get(ADVENTURE_PATH)?.data).toEqual(latest)
   })
 
   it('envia o save completo na primeira sincronização mesmo se jogou antes de ligar o W19', async () => {

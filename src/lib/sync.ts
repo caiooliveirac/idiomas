@@ -140,7 +140,10 @@ export class SyncEngine {
       for (const [path, t] of entries) {
         if (push.length >= MAX_ITEMS) break
         const data = await this.d.get(path)
-        const item: PushItem = data == null ? { path, deleted: true, t } : { path, data, t }
+        // O dia jogado e a saudação podem tocar o save sem uma decisão do jogador.
+        // A versão vencedora da carteira usa a data da última ação explícita.
+        const at = path === 'rpg/aventura' && Number.isFinite(data?.t) ? data.t : t
+        const item: PushItem = data == null ? { path, deleted: true, t } : { path, data, t: at }
         const n = JSON.stringify(item).length
         if (push.length && size + n > this.d.maxBytes * 0.8) break
         push.push(item); sent[path] = t; size += n
