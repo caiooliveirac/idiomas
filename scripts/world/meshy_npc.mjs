@@ -44,7 +44,7 @@ export const genQuality = n => isHero(n)
 export const imageBody = (n, imageUrl) => ({
   image_url: imageUrl, ai_model: AI_MODEL, should_texture: true, enable_pbr: false, texture_prompt: n.texture_prompt,
   ...(n.texture_resolution ? { texture_resolution: n.texture_resolution } : {}),
-  should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 30000, pose_mode: 'a-pose', target_formats: ['glb'],
+  should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 30000, ...(isAnimal(n) ? {} : { pose_mode: 'a-pose' }), target_formats: ['glb'],
 })
 /**
  * Lado da textura no GLB servido. Sem `texture_px` no catálogo: a textura que o Meshy entregou, sem reduzir

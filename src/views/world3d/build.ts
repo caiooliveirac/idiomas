@@ -8,7 +8,7 @@ import { arenaWalls, type Building, type Prop, type Look, type Sign } from '../.
 import kit from '../../lib/world/kit.json'
 import { facade, tiles, signTex, posters, stripes, sand, labelTex } from './textures'
 import { assemble } from './parts'
-import type { Variant } from '../../lib/world/variants'
+import { variantFor, type Variant } from '../../lib/world/variants'
 import { loadMask, tintMaterial, widen, type RegionInfo } from './variants'
 
 // ---------------------------------------------------------------- kit
@@ -479,6 +479,20 @@ export async function person(look: Look, base: string, variant?: Variant, kitLoa
   // Morador com semente no site: pessoa sorteada da biblioteca de peças (issue #138), também no celular (Caio, 05/12:
   // roda bem, não economizar). Os personagens do Meshy têm malha própria e não entram no sorteio; figurante
   // (`variant`, issue #156) também fica com a base dele.
+  // Morador com nome sem corpo próprio (Arquivista, Bibliotecária…): vira uma pessoa das bases do Meshy recolorida
+  // pela semente, na mesma linguagem do resto da praça (Art Bible §2). As peças MakeHuman ficam só sem as bases.
+  if (!kitLoader && look.seed && !variant && !MESHY.has(look.model)) {
+    const reg = await hdRegions(base)
+    // a feirante (baker) tem chapéu e cesta: só entra se faltar a base jovem
+    const fem = (['base_young', 'baker'] as const).filter(b => reg?.has(b)).slice(0, 1)
+    const pool = FEMALE.has(look.model) ? fem : (['base_m', 'base_old'] as const).filter(b => reg?.has(b))
+    if (pool.length) {
+      const [lang, ...rest] = look.seed.split(':')
+      const v = variantFor(lang, `morador:${rest.join(':')}`, pool)
+      const r = await person({ model: v.base, scale: v.height }, base, v)
+      if (r.root.userData.variant !== undefined) return r
+    }
+  }
   const parts = !kitLoader && look.seed && !variant && !MESHY.has(look.model)
     ? await assemble(look.seed, FEMALE.has(look.model) ? 'f' : look.model === 'hooded' ? undefined : 'm', base, url => {
       if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
