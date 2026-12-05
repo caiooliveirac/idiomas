@@ -165,3 +165,51 @@ describe('streaming de regiões', () => {
     expect(counts.scene).toBe(0)
   })
 })
+
+describe('streaming de interiores', () => {
+  it('monta só uma cena por vez, chega pela porta e retorna à mesma soleira, com orientação', async () => {
+    const { regionPlants } = await import('../../lib/world/regionCatalog')
+    const { destinationForExit } = await import('../../lib/world/location')
+    const parent = regionPlants.find(r => r.id === 'de-altstadt')
+    const room = regionPlants.find(r => r.id === 'de-altstadt/apotheke')
+    const door = parent.exits.find(e => e.toRegion === room.id)
+    const exit = room.exits[0]
+    const { stream, counts, states, prepare, mount } = harness([...regionPlants])
+    await stream.travel({ id: parent.id, spawn: 'home' })
+    const one = { scene: 1, geometry: 1, material: 1, texture: 1 }
+    for (let i = 0; i < 5; i++) {
+      prepare.mockClear(); mount.mockClear()
+      stream.prefetch(door.at)
+      expect(prepare).toHaveBeenCalledTimes(1)
+      expect(mount).not.toHaveBeenCalled()
+      expect(await stream.travel(destinationForExit(door))).toBe(true)
+      expect(stream.current().location).toMatchObject({ region: room, at: room.spawns.home, yaw: Math.PI })
+      expect(counts).toEqual(one)
+      expect(await stream.travel({ id: 'fr-saint-claire', spawn: 'home' })).toBe(false)
+      expect(await stream.travel(destinationForExit(exit))).toBe(true)
+      expect(stream.current().location).toMatchObject({ region: parent, at: parent.spawns[exit.toSpawn], yaw: exit.arrivalYaw })
+      expect(counts).toEqual(one)
+    }
+    expect(states.slice(-3).map(s => s.phase)).toEqual(['covering', 'loading', 'ready'])
+    stream.dispose()
+    expect(counts).toEqual({ scene: 0, geometry: 0, material: 0, texture: 0 })
+  })
+
+  it('restaura interior como montagem inicial; falha ao sair conserva o ponto interno e permite tentar novamente', async () => {
+    const { regionPlants } = await import('../../lib/world/regionCatalog')
+    const { destinationForExit } = await import('../../lib/world/location')
+    const room = regionPlants.find(r => r.id === 'de-altstadt/apotheke')
+    const parent = regionPlants.find(r => r.id === room.parent)
+    const point = { x: 1.65, z: 0.55 }, to = destinationForExit(room.exits[0])
+    const { stream, mount, states } = harness([...regionPlants])
+    expect(await stream.travel({ id: room.id, spawn: 'home', position: point, yaw: 0.4 })).toBe(true)
+    mount.mockRejectedValueOnce(Error('rua indisponível'))
+    expect(await stream.travel(to, point, 0.4)).toBe(false)
+    expect(states.at(-1)).toMatchObject({ phase: 'ready', location: { region: room, at: point, yaw: 0.4 }, retry: to })
+    expect(await stream.travel(to)).toBe(true)
+    expect(stream.current().location.at).toEqual(parent.spawns[to.spawn])
+    expect(await stream.travel({ id: 'fr-saint-claire', spawn: 'home' })).toBe(true)
+    expect(await stream.travel({ id: room.id, spawn: 'home' })).toBe(false)
+    stream.dispose()
+  })
+})

@@ -1,5 +1,6 @@
 // W22 · Renderizador por sessão, movimento e câmera independentes da fábrica visual.
 import * as THREE from 'three'
+import { arrive, destinationForExit, locationPoint, notebookDestination, type LocationContext, type WorldLocation } from '../../lib/world/location'
 import { createNavigation } from '../../lib/world/navigation'
 import { distance, heightAt, type Point, type RegionDef, type RegionExit } from '../../lib/world/region'
 import { outsideExits } from '../../lib/world/regionValidation'
@@ -14,7 +15,7 @@ const DEFAULT_VIEW = { yaw: Math.PI / 4, pitch: 0.72, distance: 18, targetHeight
 
 type Quality = 'alta' | 'leve'
 type Actor = Point & { y: number; yaw: number; speed: number }
-export type Target = { kind: 'station' | 'resident'; id: string; label: string; at: Point }
+export type Target = { kind: 'station' | 'resident' | 'door' | 'prop'; id: string; label: string; at: Point }
 export type Interaction = { region: RegionDef; visit: number; target: Target }
 type Pick = { kind: Target['kind'] | 'exit'; id: string; object: THREE.Object3D }
 
@@ -39,8 +40,9 @@ interface Options<Bytes> {
   antialias?: boolean
   canvas: HTMLCanvasElement
   regions: ReadonlyMap<string, RegionDef>
-  start: Destination
-  notebookRegion?: string
+  locationContext: LocationContext
+  initialLocation: WorldLocation
+  onLocation(location: WorldLocation): void
   createFactory(renderer: THREE.WebGLRenderer): RegionFactory<Bytes, RegionVisual>
   variant?: (quality: Quality) => RegionVariant
   onState(state: EngineState): void
@@ -66,8 +68,10 @@ function cover(signal: AbortSignal) {
 
 function targetsFor(region: RegionDef): Target[] {
   return [
-    ...region.lots.flatMap(lot => lot.station && lot.door ? [{ kind: 'station' as const, id: lot.station, label: lot.sign || '', at: lot.door }] : []),
+    ...region.lots.flatMap(lot => lot.station && lot.door && !region.exits.some(e => e.kind === 'door' && e.lotId === lot.id) ? [{ kind: 'station' as const, id: lot.station, label: lot.sign || '', at: lot.door }] : []),
     ...region.props.flatMap(prop => prop.station && prop.access ? [{ kind: 'station' as const, id: prop.station, label: prop.sign || '', at: prop.access }] : []),
+    ...region.props.flatMap(prop => !prop.station && prop.access ? [{ kind: 'prop' as const, id: prop.id, label: prop.sign || '', at: prop.access }] : []),
+    ...region.exits.flatMap(exit => exit.kind === 'door' ? [{ kind: 'door' as const, id: exit.id, label: exit.sign || '', at: exit.at }] : []),
     ...region.residents.map(resident => ({ kind: 'resident' as const, id: resident.id, label: resident.name, at: resident.at })),
   ]
 }
@@ -93,7 +97,8 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   const raycaster = new THREE.Raycaster(), armRay = new THREE.Ray(), ndc = new THREE.Vector2()
   const mountPicks = new Map<THREE.Object3D, Pick>()
   let focus: Point = actor, safe: Point = actor
-  let notebookPoint: Point | undefined
+  let checkpoint = options.initialLocation
+  let mounted = false, locationDirty = false, lastSave = 0
   let nav: ReturnType<typeof createNavigation> | null = null
   let targets: Target[] = []
   let route: Point[] = [], waypoint = 0, marker: Point | null = null, then: Target | null = null
@@ -146,13 +151,18 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       options.onState({ phase: state.phase, destination: state.destination })
     }
     if (state.phase === 'ready') {
-      const { region, at } = state.location
+      const { region, at, yaw = Math.PI } = state.location
       if (!state.retry) Object.assign(sphere, region.view || DEFAULT_VIEW)
       nav = createNavigation(region)
       targets = targetsFor(region)
+      mountPicks.clear()
       for (const pick of stream.current().visual.picks) mountPicks.set(pick.object, pick)
-      Object.assign(actor, at, { y: heightAt(region, at), speed: 0 })
+      Object.assign(actor, at, { y: heightAt(region, at), yaw, speed: 0 })
       safe = focus = { ...at }
+      checkpoint = mounted && !state.retry ? arrive(checkpoint, region, at, yaw, options.locationContext)
+        : { ...checkpoint, ...locationPoint(region, at, yaw) }
+      mounted = locationDirty = true
+      flushLocation()
       sphere.arm = 1
       retry = state.retry
       visit++
@@ -165,15 +175,29 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   const stream = createStreaming({ regions: options.regions, factory, variant: () => options.variant?.(quality) || 'local', cover, onState: emit })
   const active = () => stream.current()?.location.region
-  function travel(to: Destination) {
-    if (active()?.id === options.notebookRegion) notebookPoint = { ...safe }
-    return stream.travel(to, safe)
+  function flushLocation() {
+    if (!mounted || !locationDirty) return
+    locationDirty = false
+    lastSave = performance.now()
+    options.onLocation(checkpoint)
   }
 
-  function returnToNotebook() {
-    if (options.notebookRegion && active()?.id !== options.notebookRegion) {
-      return travel({ id: options.notebookRegion, spawn: 'home', position: notebookPoint })
+  function travel(to: Destination) {
+    // Conserva a origem durante o fade e só grava o destino depois do mount.
+    flushLocation()
+    return stream.travel(to, safe, checkpoint.yaw)
+  }
+
+  async function returnToNotebook() {
+    const { code, homeId, regions } = options.locationContext
+    if (locked || active()?.lang === code || regions.get(homeId)?.lang !== code) return false
+    const to = notebookDestination(checkpoint, options.locationContext)
+    const room = active()
+    if (room?.kind === 'interior') {
+      const exit = room.exits.find(e => e.kind === 'door' && e.toRegion === room.parent)
+      if (!exit || !await travel(destinationForExit(exit))) return false
     }
+    return travel(to)
   }
 
   function beginPath(point: Point, target?: Target) {
@@ -232,7 +256,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       if (!pick) continue
       if (pick.kind === 'exit') { goToExit(pick.id); return }
       const target = targets.find(t => t.kind === pick.kind && t.id === pick.id)
-      if (target) { beginPath(target.at, target); return }
+      if (target) { beginPath(target.at, target.kind === 'door' ? undefined : target); return }
     }
     if (ground) beginPath({ x: ground.point.x, z: ground.point.z })
     else { cancelPath(); options.onPath?.(false) }
@@ -241,7 +265,10 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   function interact(target = near?.target) {
     const region = active()
     if (!target || locked || paused || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
-    options.onInteract?.({ region, visit, target })
+    if (target.kind === 'door') {
+      const exit = region.exits.find(e => e.id === target.id && e.kind === 'door')
+      if (exit) enter(exit)
+    } else options.onInteract?.({ region, visit, target })
   }
 
   function orbit(radians: number) { sphere.yaw += radians }
@@ -278,10 +305,17 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       actor.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 16))
     }
 
-    // Guarda a última posição com folga antes da fronteira. As chegadas validadas também ficam fora de gatilhos.
-    if (outsideExits(region, actor)) safe = { x: actor.x, z: actor.z }
+    // Guarda o último ponto com folga antes de qualquer gatilho, sem custo de
+    // armazenamento por frame. Ao sair/ocultar/recarregar, descarrega o checkpoint.
+    if (outsideExits(region, actor) && (actor.x !== safe.x || actor.z !== safe.z)) {
+      safe = { x: actor.x, z: actor.z }
+      checkpoint = { ...checkpoint, ...locationPoint(region, safe, actor.yaw) }
+      locationDirty = true
+    }
+    if (locationDirty && performance.now() - lastSave >= 750) flushLocation()
     stream.prefetch(actor)
-    const exit = region.exits.find(e => distance(actor, e.at) <= e.radius)
+    // Estradas/portais mantêm a travessia a pé. Portas exigem F/Enter ou o botão.
+    const exit = region.exits.find(e => e.kind !== 'door' && distance(actor, e.at) <= e.radius)
     if (exit) { enter(exit); return }
 
     const closest = targets.reduce<Target | null>((candidate, target) =>
@@ -292,7 +326,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     }
   }
 
-  function enter(exit: RegionExit) { void travel({ id: exit.toRegion, spawn: exit.toSpawn }) }
+  function enter(exit: RegionExit) { void travel(destinationForExit(exit)) }
 
   function resize() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
@@ -385,13 +419,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function setPaused(next: boolean) {
     paused = next
-    if (paused) { pause(); cancelPath() }
+    if (paused) { flushLocation(); pause(); cancelPath() }
     else schedule()
   }
 
   function visibility() {
     if (visible && !document.hidden) schedule()
-    else pause()
+    else { flushLocation(); pause() }
   }
 
   const listeners = new AbortController()
@@ -400,11 +434,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     visibility()
   })
   document.addEventListener('visibilitychange', visibility, { signal: listeners.signal })
+  window.addEventListener('pagehide', flushLocation, { signal: listeners.signal })
   canvas.addEventListener('webglcontextlost', () => fail(new Error('Contexto WebGL perdido')), { signal: listeners.signal })
 
   function dispose() {
     if (!running) return
     running = false
+    flushLocation()
     pause()
     unobserve()
     listeners.abort()
@@ -425,12 +461,12 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     configurable: true,
     value: {
       drawnVisit: () => drawnVisit, info: renderer.info, camera, point: () => ({ x: actor.x, y: actor.y, z: actor.z }),
-      region: active, path: () => route.slice(waypoint), quality: () => quality, reduced: () => reduced,
+      region: active, yaw: () => actor.yaw, checkpoint: () => checkpoint, path: () => route.slice(waypoint), quality: () => quality, reduced: () => reduced,
     },
   })
   setQuality(quality)
   schedule()
-  void travel(options.start)
+  void travel({ id: checkpoint.regionId, spawn: 'home', position: checkpoint.point, yaw: checkpoint.yaw })
   return {
     dispose, travel, returnToNotebook, goToExit, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
     retry: () => retry && travel(retry),
