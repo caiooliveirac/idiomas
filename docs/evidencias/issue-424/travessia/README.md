@@ -47,6 +47,14 @@ NODE_PATH=/tmp/427-playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-brow
 - Testes focados das bases #317/#385 e do atlas: 75 verdes; travessia e #391: 126 verdes; compatibilidade com a #426: 175 testes focados verdes e 23 testes de contrato da nova travessia verdes.
 - `npm run check && npm run build`: **verde**, 176 arquivos, 2.236 testes aprovados e 3 ignorados. [Log e tamanhos do build](check-build.txt), incluindo o ajuste de limite de tempo da suíte geométrica de portas (nenhuma asserção removida).
 
+## Correção da revisão (4811129444)
+
+A escolha de frase pronta de Lucie (`re-lucie`) no Mundo agora gera `roleplay_turn` em francês com `modality: 'read'`, não `'speak'` (D-99). A classificação da escuta permanece `listen`, e o enredo, o Run, a custódia e as outras evidências não mudam. Dois testes novos em `bridge.test.ts` falharam antes da correção (recebiam `speak` em ambas as variantes) e passaram depois: escolha independente/assistida, idioma, ajuda, recarga e repetição sem duplicação, com escuta de Nadia como controle.
+
+- `npx vitest run src/lib/world/story/bridge.test.ts src/lib/world/story/relogio-esquecido.test.ts src/lib/world/story/travessia-saint-claire.test.ts src/lib/world/travel` — **47/47 verdes**, 4 arquivos.
+- Nova verificação `npm run check && npm run build` — **verde**, 176 arquivos, 2.238 testes aprovados e 3 ignorados. Site 4.947.550 bytes; Artifact local 10.514.675 bytes. [Log da revisão](../../issue-427/revisao-check-build.txt).
+- Sem alterações visuais ou nova medição de FPS. As capturas acima são da entrega original.
+
 ## Limites
 
 A #425 não estava disponível nas refs remotas até a última verificação (`git fetch origin`). Os três ensaios usam os pontos físicos da quest; o desktop foi gravado antes da reconciliação com a #426, as duas provas móveis na árvore final de código. A banca de Odile e o armário de Marcel são pontos físicos do palco, não fichas/npcs substitutos; usam as referências estáveis `sc-odile`, `sc-marcel`, a consulta canônica de presença/rotina quando o elenco existir e a memória por idioma. O contrato cobre Odile presente/ausente e a recuperação com uma fixture de rotina. A última revisão #424 deve jogar também os corpos efetivos do elenco francês integrado.
