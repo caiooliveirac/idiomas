@@ -181,6 +181,15 @@ export function feetAim(camY: number, ground: number, fovDeg: number, feetNdc: n
 }
 
 /**
+ * Pessoa no primeiro plano do diorama: está entre a câmera e o jogador e a borda de baixo do quadro corta o corpo dela
+ * (pés abaixo da borda, cabeça ainda dentro). Essa some, como o prédio da frente, para a cabeça solta na borda não ser
+ * lida como o jogador (vitrine 5: a Lena atrás do ponto de partida). `feetNdc` e `headNdc` são o y projetado na tela.
+ */
+export function cutAtBottom(depth: number, playerDepth: number, feetNdc: number, headNdc: number, gap = 0.8) {
+  return depth < playerDepth - gap && feetNdc < -1 && headNdc > -1
+}
+
+/**
  * Prédio no primeiro plano do diorama: alguma parte dele fica entre a câmera e o jogador (mais perto da câmera que o
  * jogador) e dentro do campo de visão. Esse some, em vez de virar uma parede na frente do quadro (vitrine 1, Turnhalle).
  */

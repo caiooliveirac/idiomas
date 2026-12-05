@@ -18,7 +18,7 @@ import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
 import { createHdGround } from './hdGround'
 import { createHdSkyline } from './hdSkyline'
-import { DIORAMA, feetAim, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, inForeground, lens, lookAhead, stepArm, talkShot, type Shot } from './camera'
+import { DIORAMA, feetAim, armClear, cutAtBottom, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, inForeground, lens, lookAhead, stepArm, talkShot, type Shot } from './camera'
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
@@ -229,7 +229,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // moradores
   type NpcRig = { rig: Rig; x: number; z: number; yaw: number; id: string; kind: 'npc' | 'mission'; mark: THREE.Sprite | null; name: THREE.Sprite; greeted: boolean }
   /** Etiquetas sobre a cena (W23, direção de arte): de perto marcador e nome, um sobre o outro na tela; de longe só um ponto. */
-  type Tag = { x: number; z: number; near: THREE.Sprite[]; name?: THREE.Sprite; dot: THREE.Sprite | null; reach: number }
+  type Tag = { x: number; z: number; near: THREE.Sprite[]; name?: THREE.Sprite; dot: THREE.Sprite | null; reach: number; o?: THREE.Object3D }
   const tags: Tag[] = []
   const TAG_NEAR = 8
   const dotOf = (bg: string, x: number, y: number, z: number) => { const d = label(' ', 0.17, bg, bg); d.center.set(0.5, 0); d.position.set(x, y, z); d.material.opacity = 0.85; overlay.add(d); marks.push(d); return d }
@@ -253,7 +253,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const nm = label(name, 0.3); nm.center.set(0.5, 0); nm.position.set(x, 2.3, z); nm.visible = false; overlay.add(nm); marks.push(nm)
       let mk2: THREE.Sprite | null = null
       if (mark) { mk2 = label(mark, 0.4, markBg, '#111'); mk2.center.set(0.5, -0.8); mk2.position.set(x, 2.3, z); mk2.visible = false; overlay.add(mk2); marks.push(mk2) }
-      tags.push({ x, z, near: mk2 ? [mk2] : [], name: nm, dot: mark ? dotOf(markBg, x, 2.3, z) : null, reach: TAG_NEAR })
+      tags.push({ x, z, near: mk2 ? [mk2] : [], name: nm, dot: mark ? dotOf(markBg, x, 2.3, z) : null, reach: TAG_NEAR, o: rig.root })
       list.push({ rig, x, z, yaw, id, kind, mark: mk2, name: nm, greeted: false })
     }
     await Promise.all([
@@ -326,7 +326,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // padrão: diorama semi-isométrico (Art Bible §9); aproximar com pinça/roda leva à câmera de ombro
   const C = { yaw: 0, tilt: 0, dist: 20, zoom: 20, zoomed: false, tx: P.x, tz: P.z, arm: 1, spin: 0, manual: 9, fov: 50, aspect: 1 }
   // prédios escondidos pelo corte do diorama (os que ficam entre a câmera e o jogador)
-  const cut = new Set<THREE.Object3D>(), hideNow = new Set<THREE.Object3D>()
+  const cut = new Set<THREE.Object3D>(), hideNow = new Set<THREE.Object3D>(), peopleCut = new Set<THREE.Object3D>()
   let free: typeof tall = [], freeN = -1
   const objOf = (i: number) => (i < w.buildings.length ? bGroups[i] : tallObj[i])
   // conversa: alvo fixo do enquadramento e mistura 0..1 entre a câmera de seguir e ele
@@ -665,6 +665,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     // nome só do morador mais próximo ao alcance (o que você está mirando); os outros perto mostram só o marcador
     let closest: Tag | null = null, cd = Infinity
     for (const t of tags) {
+      // morador escondido pela câmera (cortado na borda de baixo) leva junto nome e marcador
+      if (t.o && !t.o.visible) { for (const sp of t.near) sp.visible = false; if (t.dot) t.dot.visible = false; if (t.name) t.name.visible = false; continue }
       const d = Math.hypot(t.x - P.x, t.z - P.z), near = d < t.reach
       for (const sp of t.near) sp.visible = near
       if (t.dot) t.dot.visible = !near
@@ -790,6 +792,24 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       tmpV.set(cx + (tmpDir.x / hl) * Math.cos(dep), camera.position.y - Math.sin(dep), cz + (tmpDir.z / hl) * Math.cos(dep))
       camera.lookAt(tmpV)
     }
+    // diorama: pessoa entre a câmera e você com o corpo cortado pela borda de baixo some, como o prédio da frente;
+    // senão a cabeça solta na borda passa pelo jogador (vitrine 5, a Lena atrás do ponto de partida)
+    camera.updateMatrixWorld()
+    const sy = -Math.sin(C.yaw), cyw = -Math.cos(C.yaw)
+    const edge = (o: THREE.Object3D) => {
+      let hide = false
+      if (dio) {
+        const ox = o.position.x, oz = o.position.z, depth = (ox - cx) * sy + (oz - cz) * cyw
+        if (depth < pDepth - 0.8) {
+          const fy = tmpV.set(ox, 0, oz).project(camera).y, hy = tmpV.set(ox, 1.8, oz).project(camera).y
+          hide = cutAtBottom(depth, pDepth, fy, hy)
+        }
+      }
+      if (hide && !peopleCut.has(o)) { o.visible = false; peopleCut.add(o) }
+      else if (!hide && peopleCut.has(o)) { o.visible = true; peopleCut.delete(o) }
+    }
+    for (const n of npcs) edge(n.rig.root)
+    for (const x of extras) edge(x.rig.root)
     if (dof) {
       const u = dof.uniforms
       u.focus.value = camera.position.distanceTo(tmpV.set(P.x, 1.0, P.z)) + 3
