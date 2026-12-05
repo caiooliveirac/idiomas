@@ -1,0 +1,282 @@
+{
+  "definicao": {
+    "id": "ensaio-softlock",
+    "version": 1,
+    "titulo": "A peça gasta antes da entrega",
+    "casa": "de-altstadt",
+    "inicio": "inicio",
+    "fins": [
+      "fim"
+    ],
+    "nos": [
+      {
+        "id": "inicio",
+        "regiao": "de-altstadt",
+        "lugar": "Feira",
+        "objetivo": "Pegar a peça",
+        "ajuda": [
+          "Objetivo",
+          "Lugar",
+          "Pista",
+          "Glosa",
+          "Ação"
+        ],
+        "saidas": [
+          {
+            "id": "pegar-peca",
+            "acao": "pegar",
+            "texto": "Pegar",
+            "para": "escolha",
+            "dar": {
+              "karte-nord": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "escolha",
+        "regiao": "de-altstadt",
+        "lugar": "Feira",
+        "objetivo": "Entregar ou usar",
+        "ajuda": [
+          "Objetivo",
+          "Lugar",
+          "Pista",
+          "Glosa",
+          "Ação"
+        ],
+        "saidas": [
+          {
+            "id": "entregar",
+            "acao": "entregar",
+            "texto": "Entregar",
+            "para": "fim",
+            "requer": {
+              "karte-nord": 1
+            }
+          },
+          {
+            "id": "gastar-peca",
+            "acao": "entregar",
+            "texto": "Usar a peça",
+            "para": "preso",
+            "tomar": {
+              "karte-nord": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "preso",
+        "regiao": "de-altstadt",
+        "lugar": "Feira",
+        "objetivo": "Tentar sair",
+        "ajuda": [
+          "Objetivo",
+          "Lugar",
+          "Pista",
+          "Glosa",
+          "Ação"
+        ],
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "sair",
+            "acao": "examinar",
+            "texto": "Sair com a peça",
+            "para": "escolha",
+            "requer": {
+              "karte-nord": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "fim",
+        "regiao": "de-altstadt",
+        "lugar": "Feira",
+        "objetivo": "Concluído",
+        "saidas": []
+      }
+    ]
+  },
+  "validate": {
+    "ok": false,
+    "erros": [
+      "softlock: sem caminho até o final a partir de preso, inicio, escolha"
+    ],
+    "estados": 7
+  },
+  "caminhoValido": {
+    "contexto": {},
+    "estadoInicial": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "ensaio-softlock",
+        "version": 1,
+        "no": "inicio",
+        "flags": [],
+        "checkpoint": "inicio",
+        "ajuda": {},
+        "evidencias": [],
+        "terminada": false
+      },
+      "inv": {
+        "items": {},
+        "ops": []
+      }
+    },
+    "passagensAplicadas": [
+      "pegar-peca",
+      "entregar"
+    ],
+    "acoes": [
+      {
+        "passagem": "pegar-peca",
+        "ok": true,
+        "no": "escolha",
+        "evidencia": null
+      },
+      {
+        "passagem": "entregar",
+        "ok": true,
+        "no": "fim",
+        "evidencia": null
+      }
+    ],
+    "resultadoObtido": {
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "ensaio-softlock",
+          "version": 1,
+          "no": "fim",
+          "flags": [],
+          "checkpoint": "inicio",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "karte-nord": 1
+          },
+          "ops": [
+            "quest:ensaio-softlock@1:pegar-peca"
+          ]
+        }
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 0,
+          "assistida": 0
+        },
+        "fr": {
+          "independente": 0,
+          "assistida": 0
+        }
+      }
+    },
+    "resultadoEsperado": "Entregar com a peça termina."
+  },
+  "caminhoPreso": {
+    "contexto": {},
+    "estadoInicial": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "ensaio-softlock",
+        "version": 1,
+        "no": "inicio",
+        "flags": [],
+        "checkpoint": "inicio",
+        "ajuda": {},
+        "evidencias": [],
+        "terminada": false
+      },
+      "inv": {
+        "items": {},
+        "ops": []
+      }
+    },
+    "passagensAplicadas": [
+      "pegar-peca",
+      "gastar-peca",
+      "pegar-peca"
+    ],
+    "acoes": [
+      {
+        "passagem": "pegar-peca",
+        "ok": true,
+        "no": "escolha",
+        "evidencia": null
+      },
+      {
+        "passagem": "gastar-peca",
+        "ok": true,
+        "no": "preso",
+        "evidencia": null
+      },
+      {
+        "passagem": "sair",
+        "ok": false,
+        "no": "preso",
+        "motivo": "falta karte-nord"
+      },
+      {
+        "comando": "restaurar",
+        "de": "preso",
+        "para": "preso"
+      },
+      {
+        "comando": "abandonar",
+        "de": "preso",
+        "para": "inicio"
+      },
+      {
+        "passagem": "pegar-peca",
+        "ok": true,
+        "no": "escolha",
+        "evidencia": null
+      },
+      {
+        "passagem": "entregar",
+        "ok": false,
+        "no": "escolha",
+        "motivo": "falta karte-nord"
+      }
+    ],
+    "resultadoObtido": {
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "ensaio-softlock",
+          "version": 1,
+          "no": "escolha",
+          "flags": [],
+          "checkpoint": "inicio",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": false
+        },
+        "inv": {
+          "items": {},
+          "ops": [
+            "quest:ensaio-softlock@1:pegar-peca",
+            "quest:ensaio-softlock@1:gastar-peca"
+          ]
+        }
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 0,
+          "assistida": 0
+        },
+        "fr": {
+          "independente": 0,
+          "assistida": 0
+        }
+      }
+    },
+    "resultadoEsperado": "O validador deve reprovar o estado sem saída após gastar a peça."
+  }
+}
