@@ -2,11 +2,18 @@
 // NOTA: a fundação t1 (#450) ainda estava em andamento em mission/435 quando este protótipo
 // foi iniciado. Este módulo mantém a costura isolada para que ?arte=b funcione de ponta a
 // ponta e possa ser substituído diretamente pela fundação definitiva da t1 sem tocar em candidatas/b/.
+import type { ComponentType } from 'react'
 import type * as THREE from 'three'
 import type { Point, RegionDef } from '../../../lib/world/region'
 import type { RegionVisual } from '../engine'
 import type { RegionFactory } from '../streaming'
 import type { WorldVisualContext } from '../visual/townsfolk'
+
+export interface InteriorOverlayProps {
+  door: BakeryDoorHook
+  studyCode: string
+  onExit: () => void
+}
 
 export interface CandidateAssetStatus {
   id: string
@@ -37,6 +44,7 @@ export interface CandidateVisualContext extends WorldVisualContext {
 export interface WorldRenderer {
   id: string
   label: string
+  InteriorOverlay?: ComponentType<InteriorOverlayProps>
   createFactory(
     regions: ReadonlyMap<string, RegionDef>,
     renderer: THREE.WebGLRenderer,

@@ -97,17 +97,17 @@ def build_palette_and_textures_plate() -> None:
     draw.text((22, 18), "PROTÓTIPO B · PALETA DE FREIBURG E TEXTURAS PINTADAS EM GUACHE (0 FOTO)", fill=(255, 240, 208), font=font(20))
 
     swatches = [
-        ("#A8564A", "Arenito Freiburg"),
+        ("#A8564A", "Arenito"),
         ("#E2B36B", "Reboco Ocre"),
         ("#F1E3C6", "Reboco Creme"),
-        ("#B9C99E", "Sálvia Apotheke"),
-        ("#4E6B4F", "Verde Veneziana"),
-        ("#B5523B", "Telha Terracota"),
-        ("#5A3B2B", "Madeira Enxaimel"),
-        ("#4FA3A5", "Água Bächle"),
-        ("#E04B3A", "Gerânio Acento"),
-        ("#5B5277", "Sombra Violeta"),
-        ("#2C1D18", "Tinta Contorno"),
+        ("#B9C99E", "Sálvia"),
+        ("#4E6B4F", "Veneziana"),
+        ("#B5523B", "Telha"),
+        ("#5A3B2B", "Enxaimel"),
+        ("#4FA3A5", "Bächle"),
+        ("#E04B3A", "Gerânio"),
+        ("#5B5277", "Sombra"),
+        ("#2C1D18", "Contorno"),
     ]
     sw_w = (W - 44) // len(swatches)
     for i, (hx, name) in enumerate(swatches):

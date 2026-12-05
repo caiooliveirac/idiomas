@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentType, type PointerEvent, type ReactNode } from 'react'
 import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
@@ -16,8 +16,7 @@ import { BeastWin, GameWindow } from '../world3d/hud/Hud'
 import { RoomBody, ROOMS, TRACK_ROOM, type Room } from '../world3d/hud/Interior'
 import { createConnectedEngine, type ConnectedEngine, type EngineState, type Interaction } from './engine'
 import { worldVisualFactory } from './visual'
-import { loadCandidateRenderer, selectedArteId, type BakeryDoorHook, type CandidateAssetStatus, type CandidateVisualContext } from './render'
-import { BakeryInteriorOverlay } from './candidatas/b/BakeryInteriorOverlay'
+import { loadCandidateRenderer, selectedArteId, type BakeryDoorHook, type CandidateAssetStatus, type CandidateVisualContext, type InteriorOverlayProps } from './render'
 import { TownsfolkCard, WorldClockHud, useTownsfolkWorld } from './TownsfolkHud'
 import WorldAtlas from './WorldAtlas'
 import './connectedGame.css'
@@ -52,6 +51,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [activity, setActivity] = useState<'list' | 'beast' | Room | null>(null)
   const [assetStatus, setAssetStatus] = useState<CandidateAssetStatus | null>(null)
   const [bakeryDoor, setBakeryDoor] = useState<BakeryDoorHook | null>(null)
+  const [InteriorOverlay, setInteriorOverlay] = useState<ComponentType<InteriorOverlayProps> | null>(null)
   const [bakeryOpen, setBakeryOpen] = useState(false)
   const [nearBakery, setNearBakery] = useState(false)
   const onTownsfolkTalk = useCallback(() => {
@@ -139,6 +139,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     let alive = true
     setAssetStatus(null)
     setBakeryDoor(null)
+    setInteriorOverlay(null)
     setBakeryOpen(false)
     const arteId = selectedArteId()
 
@@ -146,6 +147,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       try {
         const candidate = await loadCandidateRenderer(arteId)
         if (!alive || !canvas.current) return
+        setInteriorOverlay(() => candidate?.InteriorOverlay ?? null)
         const { regions, routes } = connectedCatalog()
         setRoutes(routes)
         const visualCtx: CandidateVisualContext = {
@@ -346,8 +348,8 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             {assetStatus.label} · {assetStatus.loaded}/{assetStatus.total} ativos · {assetStatus.fallbacks === 0 ? '0 fallback' : `${assetStatus.fallbacks} fallback`}
           </div>
         )}
-        {ready && bakeryDoor && bakeryOpen && (
-          <BakeryInteriorOverlay
+        {ready && bakeryDoor && bakeryOpen && InteriorOverlay && (
+          <InteriorOverlay
             door={bakeryDoor}
             studyCode={p.code}
             onExit={() => {

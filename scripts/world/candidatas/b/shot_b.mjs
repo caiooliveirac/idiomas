@@ -61,38 +61,14 @@ async function waitDrawn(page) {
 }
 
 async function alignScene(page) {
-  await canvas(page).locator('xpath=ancestor::section[1]').evaluate(node => {
-    const header = document.querySelector('header')
-    const h = header ? header.getBoundingClientRect().height : 0
-    window.scrollBy(0, node.getBoundingClientRect().top - h - 8)
+  await canvas(page).locator('xpath=ancestor::div[contains(@class,"relative")][1]').evaluate(node => {
+    node.scrollIntoView({ block: 'center', behavior: 'instant' })
   })
 }
 
 async function captureSceneBuffer(page, quality = 85) {
   const container = canvas(page).locator('xpath=ancestor::div[contains(@class,"relative")][1]')
-  const box = await container.boundingBox()
-  if (!box) throw new Error('Container do canvas sem boundingBox')
-  // Pausa o loop de rAF durante a leitura do framebuffer para não acumular fila no SwiftShader CPU
-  await page.evaluate(() => { window.__shotFreezeRaf = true })
-  await page.waitForTimeout(80)
-  const cdp = await page.context().newCDPSession(page)
-  try {
-    const { data } = await cdp.send('Page.captureScreenshot', {
-      format: 'jpeg',
-      quality,
-      clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 },
-      fromSurface: true,
-    })
-    return Buffer.from(data, 'base64')
-  } finally {
-    await cdp.detach()
-    await page.evaluate(() => {
-      window.__shotFreezeRaf = false
-      const pending = window.__shotPendingRaf || []
-      window.__shotPendingRaf = []
-      for (const cb of pending) window.__shotOrigRaf(cb)
-    })
-  }
+  return container.screenshot({ type: 'jpeg', quality, scale: 'css', animations: 'disabled', timeout })
 }
 
 async function shotContainer(page, filename) {
@@ -190,18 +166,6 @@ async function measureFrame(page) {
 
 async function openCandidate(ctx, iso = AFTERNOON_ISO) {
   await ctx.addInitScript(({ isoStr }) => {
-    // Limita o ritmo do rAF em SwiftShader headless para evitar backlog na fila do GPU process
-    const origRaf = window.requestAnimationFrame.bind(window)
-    window.__shotOrigRaf = origRaf
-    window.__shotFreezeRaf = false
-    window.__shotPendingRaf = []
-    window.requestAnimationFrame = cb => {
-      if (window.__shotFreezeRaf) {
-        window.__shotPendingRaf.push(cb)
-        return 0
-      }
-      return window.setTimeout(() => origRaf(cb), 36)
-    }
     const langs = { de: { status: 'focus', level: 'B2.1' }, en: { status: 'later', level: 'B2' } }
     localStorage.setItem('id:local/global', JSON.stringify({ current: 'de', langs }))
     localStorage.setItem('l-de/game/world-view', 'beta')
@@ -248,7 +212,7 @@ async function openCandidate(ctx, iso = AFTERNOON_ISO) {
 const vite = await startVite()
 try {
   const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=CDPScreenshotNewSurface'],
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   })
   try {
     // =========================================================================

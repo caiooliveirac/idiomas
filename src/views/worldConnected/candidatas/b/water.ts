@@ -64,13 +64,13 @@ function createWaterShaderMaterial(clock: { value: number }, flowSpeed = 1.0) {
 /** Curva suave do Bächle ao longo da praça de Freiburg (entre a fonte e os bancos, até a Bäckerei Hug). */
 function baechleCurvePoints(): T.Vector2[] {
   return [
-    new T.Vector2(3.65, -11.4),
-    new T.Vector2(3.05, -7.2),
-    new T.Vector2(2.65, -3.2),
-    new T.Vector2(2.85, 0.4),
-    new T.Vector2(3.45, 4.4),
-    new T.Vector2(4.25, 8.6),
-    new T.Vector2(4.95, 11.8),
+    new T.Vector2(3.55, -11.4),
+    new T.Vector2(2.68, -8.4),
+    new T.Vector2(2.34, -5.5),
+    new T.Vector2(2.88, -1.2),
+    new T.Vector2(3.12, 2.2),
+    new T.Vector2(3.68, 6.2),
+    new T.Vector2(4.45, 11.4),
   ]
 }
 
@@ -80,8 +80,8 @@ export function createBaechleFeature(region: RegionDef, sandstoneTex: T.Texture)
   const waterMat = createWaterShaderMaterial(clock, 1.15)
   const curve = new T.SplineCurve(baechleCurvePoints())
   const samples = 56
-  const halfW = 0.36
-  const curbW = 0.17
+  const halfW = 0.30
+  const curbW = 0.14
 
   const waterPos: number[] = []
   const waterUvs: number[] = []
@@ -154,10 +154,10 @@ export function createBaechleFeature(region: RegionDef, sandstoneTex: T.Texture)
 
   // Duas pequenas passadeiras planas de pedra/madeira sobre o Bächle (não bloqueiam navegação)
   const plankMat = new T.MeshStandardMaterial({ color: '#8d6245', roughness: 0.86 })
-  for (const t of [0.28, 0.68]) {
+  for (const t of [0.22, 0.64]) {
     const pt = curve.getPoint(t)
     const tang = curve.getTangent(t)
-    const bridge = new T.Mesh(new T.BoxGeometry(1.18, 0.055, 0.92), plankMat)
+    const bridge = new T.Mesh(new T.BoxGeometry(1.04, 0.055, 0.88), plankMat)
     bridge.position.set(pt.x, heightAt(region, { x: pt.x, z: pt.y }) + 0.052, pt.y)
     bridge.rotation.y = Math.atan2(tang.x, tang.y)
     bridge.receiveShadow = true
@@ -216,14 +216,13 @@ export function createFountainWater() {
   topPool.position.y = 1.78
   root.add(mainPool, topPool)
 
-  // 4 arcos contínuos de água jorrando das bicas de bronze para a bacia
+  // 4 arcos contínuos de água jorrando das bicas de bronze para a bacia + gotas instanciadas (1 draw call!)
   const jetMat = new T.MeshBasicMaterial({
     color: '#dff6f4',
     transparent: true,
     opacity: 0.78,
   })
-  const droplets: { mesh: T.Mesh; spout: number; phase: number }[] = []
-  const dropGeo = new T.SphereGeometry(0.038, 6, 5)
+  const droplets: { spout: number; phase: number }[] = []
   for (let spout = 0; spout < 4; spout++) {
     const a = (spout + 0.5) * (Math.PI / 2)
     const arcPts: T.Vector3[] = []
@@ -236,24 +235,28 @@ export function createFountainWater() {
     const tube = new T.TubeGeometry(new T.CatmullRomCurve3(arcPts), 12, 0.026, 6, false)
     root.add(new T.Mesh(tube, jetMat))
     for (let k = 0; k < 3; k++) {
-      const drop = new T.Mesh(dropGeo, jetMat)
-      root.add(drop)
-      droplets.push({ mesh: drop, spout, phase: k / 3 })
+      droplets.push({ spout, phase: k / 3 })
     }
   }
+  const dropInst = new T.InstancedMesh(new T.SphereGeometry(0.038, 6, 5), jetMat, droplets.length)
+  const dropMat4 = new T.Matrix4()
+  root.add(dropInst)
 
   return {
     root,
     update(dt: number, night: number) {
       clock.value += dt
       waterMat.uniforms.uNight.value = night
-      for (const d of droplets) {
+      for (let idx = 0; idx < droplets.length; idx++) {
+        const d = droplets[idx]
         const t = (d.phase + clock.value * 0.95) % 1
         const a = (d.spout + 0.5) * (Math.PI / 2)
         const r = 0.42 + t * 0.72
         const y = 1.62 + Math.sin(t * Math.PI * 0.55) * 0.14 - t * t * 1.12
-        d.mesh.position.set(Math.cos(a) * r, y, Math.sin(a) * r)
+        dropMat4.makeTranslation(Math.cos(a) * r, y, Math.sin(a) * r)
+        dropInst.setMatrixAt(idx, dropMat4)
       }
+      dropInst.instanceMatrix.needsUpdate = true
     },
   }
 }

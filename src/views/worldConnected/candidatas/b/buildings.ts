@@ -191,13 +191,6 @@ function vitrineQuadGeometry(w: number, h: number, quad: 0 | 1 | 2 | 3) {
   return geo
 }
 
-function makeTiledClone(tex: T.Texture, rx: number, ry: number) {
-  const c = tex.clone()
-  c.repeat.set(rx, ry)
-  c.needsUpdate = true
-  return c
-}
-
 export interface BuiltCityFacade {
   group: T.Group
   cameraBoxes: T.Box3[]
@@ -210,6 +203,7 @@ export interface BuiltCityFacade {
 export interface SharedBuildingMaterials {
   sandstoneMat: T.MeshStandardMaterial
   trimSandMat: T.MeshStandardMaterial
+  plasterMat: T.MeshStandardMaterial
   roofMat: T.MeshStandardMaterial
   shutterMat: T.MeshStandardMaterial
   vitrineMat: T.MeshStandardMaterial
@@ -226,19 +220,19 @@ export interface SharedBuildingMaterials {
 export function buildHybridLot(
   region: RegionDef,
   lot: RegionLot,
-  textures: BuildingTextures,
+  _textures: BuildingTextures,
   shared: SharedBuildingMaterials,
 ): BuiltCityFacade {
   const recipe = RECIPES[lot.id] || DEFAULT_RECIPE
   const { center, width: w, depth: d, yaw } = lot.bounds
   const baseY = heightAt(region, center)
-  // Proporção de maquete viva (Art Bible §6 e §9): beirais a ~4,1m–5,5m deixam telhados,
+  // Proporção de maquete viva (Art Bible §6 e §9): beirais a ~3,8m–5,3m deixam telhados,
   // empenas escalonadas, céu e a torre do Freiburger Münster plenamente visíveis no quadro!
-  const groundH = 2.45
-  const floorH = 1.62
+  const groundH = 2.28
+  const floorH = 1.46
   const upperFloors = lot.id === 'arquivo' || lot.id === 'gruender' ? 2 : 1
   const totalWallH = groundH + upperFloors * floorH
-  const roofRise = Math.min(w * 0.44, 2.75)
+  const roofRise = Math.min(w * 0.35, 2.04)
   const halfW = w / 2
   const halfD = d / 2
 
@@ -336,11 +330,19 @@ export function buildHybridLot(
   }
 
   // --- ANDARES SUPERIORES EM REBOCO PINTADO + ENXAIMEL (FACHWERK) ---
-  const plasterMat = new T.MeshStandardMaterial({
-    map: makeTiledClone(textures.plaster, Math.max(2, w / 3.2), upperFloors),
-    color: new T.Color(recipe.plaster),
-    roughness: 0.90,
-  })
+  const plasterMat = shared.plasterMat
+  const tintGeometry = (geo: T.BufferGeometry, hex: string) => {
+    const c = new T.Color(hex)
+    const n = geo.getAttribute('position').count
+    const col = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      col[i * 3] = c.r
+      col[i * 3 + 1] = c.g
+      col[i * 3 + 2] = c.b
+    }
+    geo.setAttribute('color', new T.BufferAttribute(col, 3))
+    return geo
+  }
 
   for (let floor = 0; floor < upperFloors; floor++) {
     const fy = groundH + floor * floorH
@@ -348,7 +350,7 @@ export function buildHybridLot(
     const fd = d + overhang * 2
     const fz = fd / 2
 
-    const body = new T.Mesh(new T.BoxGeometry(w + overhang, floorH, fd), plasterMat)
+    const body = new T.Mesh(tintGeometry(new T.BoxGeometry(w + overhang, floorH, fd), recipe.plaster), plasterMat)
     body.position.y = fy + floorH / 2
     body.castShadow = true
     body.receiveShadow = true
@@ -428,7 +430,7 @@ export function buildHybridLot(
   gableShape.lineTo(halfW + 0.08, 0)
   gableShape.lineTo(0, roofRise)
   gableShape.closePath()
-  const gableGeo = new T.ShapeGeometry(gableShape)
+  const gableGeo = tintGeometry(new T.ShapeGeometry(gableShape), recipe.plaster)
   for (const side of [-1, 1]) {
     const gMesh = new T.Mesh(gableGeo, plasterMat)
     gMesh.position.set(0, totalWallH, side * (halfD + 0.16))

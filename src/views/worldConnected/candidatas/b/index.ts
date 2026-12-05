@@ -13,6 +13,7 @@ import { lighting } from '../../visual/render'
 import { contactTexture, landscapeHeight } from '../../visual/terrain'
 import type { BakeryDoorHook, CandidateVisualContext, WorldRenderer } from '../../render'
 import { mergeStaticHierarchy } from './batch'
+import { BakeryInteriorOverlay } from './BakeryInteriorOverlay'
 import { buildHybridLot } from './buildings'
 import {
   CANDIDATE_B_BASE,
@@ -72,6 +73,7 @@ function makeResidentBadge(text: string) {
 export const candidateBRenderer: WorldRenderer = {
   id: 'b',
   label: 'Protótipo B · HD-2D',
+  InteriorOverlay: BakeryInteriorOverlay,
   createFactory(regions, renderer, context?: CandidateVisualContext) {
     return {
       async prepare(_region, _variant, signal): Promise<PreparedCandidateB> {
@@ -124,6 +126,7 @@ export const candidateBRenderer: WorldRenderer = {
           // Horizonte panorâmico pintado (Münster + Floresta Negra) + poeira dourada bokeh
           const horizon = createPaintedHorizon(panoramaTex, contact)
           scene.add(horizon.root)
+          owned.own(horizon)
 
           // Terreno híbrido com paralelepípedo pintado em guache
           const land = createHybridTerrain(region, cobbleTex)
@@ -133,12 +136,16 @@ export const candidateBRenderer: WorldRenderer = {
           const sandTiled = sandstoneTex.clone()
           sandTiled.repeat.set(3, 1.4)
           sandTiled.needsUpdate = true
+          const plasterTiled = plasterTex.clone()
+          plasterTiled.repeat.set(2.5, 1.5)
+          plasterTiled.needsUpdate = true
           const roofTiled = roofTex.clone()
           roofTiled.repeat.set(3.2, 2.2)
           roofTiled.needsUpdate = true
 
           const sandstoneMat = new T.MeshStandardMaterial({ map: sandTiled, roughness: 0.90 })
           const trimSandMat = new T.MeshStandardMaterial({ color: '#9c4e43', roughness: 0.88 })
+          const plasterMat = new T.MeshStandardMaterial({ map: plasterTiled, vertexColors: true, roughness: 0.90 })
           const roofMat = new T.MeshStandardMaterial({ map: roofTiled, color: '#be573f', roughness: 0.86 })
           const shutterMat = new T.MeshStandardMaterial({ color: '#4b6b4d', roughness: 0.84 })
           const vitrineMat = new T.MeshStandardMaterial({
@@ -184,7 +191,7 @@ export const candidateBRenderer: WorldRenderer = {
                 geraniums: geraniumsTex,
               },
               {
-                sandstoneMat, trimSandMat, roofMat, shutterMat, vitrineMat,
+                sandstoneMat, trimSandMat, plasterMat, roofMat, shutterMat, vitrineMat,
                 timberMat, ironMat, goldMat, doorWoodMat, geraniumMat,
                 awningRedMat, awningGreenMat, awningCreamMat,
               },
