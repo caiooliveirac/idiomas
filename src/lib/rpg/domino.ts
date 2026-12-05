@@ -759,9 +759,25 @@ function cleanFala(x: unknown): Fala {
   return FALAS.abreJogador[0]
 }
 
+/** Teclas que a mesa de dominó usa (1–7, P, E e D): a tela as retém enquanto está aberta. As setas seguem para a navegação da mão. */
+export const teclaDoDomino = (k: string): boolean => /^([1-7]|p|e|d)$/.test(k.toLowerCase())
+
 function cleanNums(x: unknown): number[] {
   if (!Array.isArray(x)) return []
   return [...new Set(x.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 6))]
+}
+
+/** Evento só vale com os campos que a tela lê; incompleto cai no evento de início. */
+function cleanEvento(x: unknown): EventoDomino | null {
+  if (!x || typeof x !== 'object') return null
+  const e = x as EventoDomino
+  const quem = (j: unknown) => j === 'jogador' || j === 'oponente'
+  const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0
+  if (e.tipo === 'inicio') return quem(e.quemAbre) && typeof e.pedraAbertura === 'string' ? e : null
+  if (e.tipo === 'jogou') return quem(e.por) && typeof e.pedra === 'string' && !!pedraPorId(e.pedra) && (e.ponta === 'esq' || e.ponta === 'dir') ? { ...e, dupla: !!e.dupla, travou: !!e.travou } : null
+  if (e.tipo === 'passou') return quem(e.por) && Array.isArray(e.pontas) && e.pontas.length === 2 && e.pontas.every(num) ? e : null
+  if (e.tipo === 'fim') return RESULTADOS_VALIDOS.includes(e.resultado) && num(e.pontosJogador) && num(e.pontosOponente) ? e : null
+  return null
 }
 
 function cleanPartida(x: unknown): DominoPartida | null {
@@ -775,15 +791,27 @@ function cleanPartida(x: unknown): DominoPartida | null {
   // Sanidade: nenhuma pedra duplicada entre mãos e mesa.
   const ids = [...maoJogador.map(t => t.id), ...maoOponente.map(t => t.id), ...mesa.map(t => t.id)]
   if (new Set(ids).size !== ids.length) return null
+  // Partida parcial não se conserta: pedra descartada, total diferente das 14 em jogo ou cadeia que não
+  // encaixa viram partida nova (antes travavam a vez do jogador ou a da oponente).
+  if (maoJogador.length !== p.maoJogador.length || maoOponente.length !== p.maoOponente.length || mesa.length !== p.mesa.length) return null
+  if (ids.length !== 14) return null
+  if (mesa.some((m, i) => i > 0 && mesa[i - 1].dir !== m.esq)) return null
   const fase = p.fase === 'encerrada' ? 'encerrada' : 'jogando'
   const resultado = p.resultado && RESULTADOS_VALIDOS.includes(p.resultado) ? p.resultado : null
   if (fase === 'encerrada' && !resultado) return null
+  const vez: Jogador = p.vez === 'oponente' ? 'oponente' : 'jogador'
+  if (fase === 'jogando') {
+    if (p.vez !== 'jogador' && p.vez !== 'oponente') return null
+    if (!maoJogador.length || !maoOponente.length) return null
+    // Mesa vazia: só quem abre joga, e com a pedra de abertura na mão.
+    if (!mesa.length && (p.quemAbre !== vez || !(vez === 'jogador' ? maoJogador : maoOponente).some(t => t.id === p.pedraAbertura))) return null
+  }
   return {
     seed: p.seed,
     rodada: typeof p.rodada === 'number' && p.rodada >= 1 ? Math.floor(p.rodada) : 1,
     oponente: typeof p.oponente === 'string' && p.oponente ? p.oponente : DOMINO_OPONENTE,
     fase,
-    vez: p.vez === 'oponente' ? 'oponente' : 'jogador',
+    vez,
     quemAbre: p.quemAbre === 'oponente' ? 'oponente' : 'jogador',
     pedraAbertura: typeof p.pedraAbertura === 'string' && pedraPorId(p.pedraAbertura) ? p.pedraAbertura : (maoJogador[0]?.id || maoOponente[0]?.id || '6-6'),
     maoJogador,
@@ -793,9 +821,8 @@ function cleanPartida(x: unknown): DominoPartida | null {
     passesSeguidos: typeof p.passesSeguidos === 'number' && p.passesSeguidos >= 0 ? Math.min(2, Math.floor(p.passesSeguidos)) : 0,
     turno: typeof p.turno === 'number' && p.turno >= 0 ? Math.floor(p.turno) : 0,
     resultado,
-    ultimoEvento: p.ultimoEvento && typeof p.ultimoEvento === 'object' && typeof p.ultimoEvento.tipo === 'string'
-      ? p.ultimoEvento
-      : { tipo: 'inicio', quemAbre: p.quemAbre === 'oponente' ? 'oponente' : 'jogador', pedraAbertura: p.pedraAbertura || '6-6' },
+    ultimoEvento: cleanEvento(p.ultimoEvento)
+      || { tipo: 'inicio', quemAbre: p.quemAbre === 'oponente' ? 'oponente' : 'jogador', pedraAbertura: typeof p.pedraAbertura === 'string' ? p.pedraAbertura : '6-6' },
     fala: cleanFala(p.fala),
   }
 }

@@ -114,7 +114,7 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
                   : <p lang="de" className="text-[15px] leading-snug">{falaReencontro.de}</p>}
                 {domTrad && <p className="text-[13px] text-muted mt-1">{falaReencontro.pt}</p>}
                 <div className="flex flex-wrap gap-2 mt-1.5">
-                  <button type="button" className="btn sm" onClick={() => speak([{ text: falaReencontro.de, voice: `npc:${DOMINO_OPONENTE}`, language: 'de' }], 'de').catch(() => {})}>
+                  <button type="button" className="btn sm" onClick={() => speak([{ text: falaReencontro.de, voice: `npc:${DOMINO_OPONENTE}`, language: 'de' }], 'de', 1, undefined, { semServidor: true }).catch(() => {})}>
                     <Icon n="sound" size={15} /> Ouvir
                   </button>
                   <button type="button" className="btn sm ghost" aria-pressed={domTrad} onClick={() => setDomTrad(v => !v)}>
