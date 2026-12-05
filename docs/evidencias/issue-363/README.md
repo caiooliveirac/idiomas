@@ -64,6 +64,13 @@ hora) não são ofertas. O compilador e o validador anti-softlock existentes for
 todos os snapshots compostos. A tabela de 42 ofertas é o resultado da UI, não a enumeração
 de testes unitários.
 
+**Check final:** `VITEST_MAX_WORKERS=1 npm run check && npm run build` — exit 0.
+TypeScript, lint e 136 arquivos de teste (1.580 aprovados, 3 skips preexistentes).
+Build local de 9,554,849 bytes no Artifact, sem publicação.
+A primeira execução excedeu o timeout preexistente de 5 s em `stories.test.ts` (5,245 s;
+mesma flutuação reportada por t2). O teste isolado passou 6/6; a verificação completa
+repetida passou sem mudança de timeout/asserções.
+
 ## Rastreio da frente RPG-08/13/16/17/20/22/24/25/28/29/31
 
 - Oito módulos de autoria descobertos pelo glob de t1. Sem edição do registro, núcleo ou UI.
