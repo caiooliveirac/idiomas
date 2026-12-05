@@ -13,6 +13,7 @@ import type { BondDef, Greeting } from './bonds'
 import { ASTRO_PACK } from './packs/astronomo'
 import { PADARIA_PACK } from './packs/padaria'
 import { SOLAR_PACK } from './packs/solar'
+import { GUIA_PACK } from './packs/guia'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
@@ -104,6 +105,7 @@ export const PACKS: StoryPack[] = [
   gartenPack,
   PADARIA_PACK,
   SOLAR_PACK,
+  GUIA_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))

@@ -100,6 +100,8 @@ export const UNITS: Unit[] = [
   // alemão: profissão de pesquisadora solar (packs/solar.ts)
   { id: 'de.A1.energia', lingua: 'de', faixa: 'A1', consigo: 'falar de eletricidade e de medições simples', chunks: [{ t: 'Strom', pt: 'eletricidade, corrente' }, { t: 'Watt', pt: 'watt' }, { t: 'Modul', pt: 'módulo, painel' }, { t: 'weniger', pt: 'menos' }, { t: 'Einstrahlung', pt: 'irradiação (do sol)' }, { t: 'Messgerät', pt: 'medidor' }], gramatica: '"weniger als" compara quantidades: B7 macht weniger Strom als B6.', requer: ['de.A0.saudar'] },
   { id: 'de.A2.causa', lingua: 'de', faixa: 'A2', consigo: 'dizer a causa de um problema', chunks: [{ t: 'wegen', pt: 'por causa de' }, { t: 'seitdem', pt: 'desde então' }, { t: 'Sturm', pt: 'tempestade' }, { t: 'sonst', pt: 'senão' }, { t: 'Lohnt sich', pt: 'vale a pena' }], gramatica: '"wegen" pede o substantivo logo depois (wegen Laub und Staub); "weil" pede uma frase com o verbo no fim.', requer: ['de.A1.porque'] },
+  // alemão: profissão de guia da cidade (packs/guia.ts)
+  { id: 'de.A1.guia', lingua: 'de', faixa: 'A1', consigo: 'conduzir um grupo e responder perguntas de turista', chunks: [{ t: 'Führung', pt: 'visita guiada' }, { t: 'führen', pt: 'conduzir, guiar' }, { t: 'Stimme', pt: 'voz' }, { t: 'Gruppe', pt: 'grupo' }, { t: 'hoch', pt: 'alto' }, { t: 'Meter', pt: 'metros' }, { t: 'Legende', pt: 'lenda' }], gramatica: 'Altura com "hoch": "Der Turm ist 116 Meter hoch" (o número vem antes do adjetivo).', requer: ['de.A0.saudar'] },
 ]
 
 export const unitById = (id: string) => UNITS.find(u => u.id === id)
