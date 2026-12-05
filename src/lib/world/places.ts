@@ -72,7 +72,7 @@ const AREAS: Readonly<Record<string, AreaMetadata>> = {
 export function createPlaces(regions: readonly RegionDef[]): Places {
   const result: Place[] = []
   for (const region of regions.filter(r => r.kind !== 'interior')) {
-    const area = AREAS[region.id]
+    const area = Object.hasOwn(AREAS, region.id) ? AREAS[region.id] : undefined
     if (!area) continue
     for (const place of area.trail) {
       if (result.some(p => p.id === place.id)) continue // país/cidade já registrado por outro bairro
@@ -81,7 +81,7 @@ export function createPlaces(regions: readonly RegionDef[]): Places {
     const parent = result.find(p => p.id === region.id)
     if (!parent) continue
     for (const lot of region.lots) {
-      const meta = area.lots[lot.id]
+      const meta = Object.hasOwn(area.lots, lot.id) ? area.lots[lot.id] : undefined
       result.push({
         id: establishmentId(region.id, lot.id), parent: parent.id, kind: 'establishment', lang: region.lang,
         name: lot.sign || meta?.name || lot.id, labelPt: meta?.labelPt || 'Estabelecimento',

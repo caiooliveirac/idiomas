@@ -24,4 +24,7 @@ const activities = new Map<string, Readonly<Record<string, ActivityEntry>>>([
     [HOURS_ID]: { title: 'Horários e plantão', prompt: 'Ler placa', Panel: Apotheke },
   }],
 ])
-export const activityFor = (placeId: string, targetId: string) => activities.get(placeId)?.[targetId]
+export function activityFor(placeId: string, targetId: string) {
+  const targets = activities.get(placeId)
+  return targets && Object.hasOwn(targets, targetId) ? targets[targetId] : undefined
+}

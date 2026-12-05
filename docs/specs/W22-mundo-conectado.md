@@ -23,6 +23,15 @@ type TerrainPaint = {
   stream?: { x: number; width: number; color: string }
 }
 
+type InteriorFurniture = {
+  id: string; kind: 'counter' | 'shelves' | 'table' | 'cabinet'
+  bounds: Box; height: number; color?: string
+}
+type InteriorRecipe = {
+  floor: string; floorAccent: string; walls: string; trim: string; wood: string
+  furniture: readonly InteriorFurniture[]; doorX: number
+}
+
 export interface RegionDef {
   id: string
   kind?: 'outdoor' | 'interior'    // ausente = exterior (D-95)
