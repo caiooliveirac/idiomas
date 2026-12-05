@@ -177,6 +177,45 @@ describe('Mistérios históricos: slots recuperados e caminhos jogáveis', () =>
     expect(compilar(f,s,{ ...c, lingua: 'fr' },'dir-fixa-2026-12-05-0',7)).toBeNull()
   })
 
+  it('o dia exato da fundação e o ano da torre cortam as pistas que ainda não existem', () => {
+    const expo = HISTORIAS.find(f => f.id === 'dir-historia-exposicao')!
+    const s = combinacoes(expo).find(s => s.incidente.id === 'vitrine' && s.pessoa.id === 'dr-lenz' && s.lugar.id === 'archiv')!
+    expect(compilar(expo,s,em('1457-09-20'),'dir-teste-1457-09-20-0',0)).toBeNull()
+    expect(compilar(expo,s,em('1457-09-21'),'dir-teste-1457-09-21-0',0)?.origem.fatos).toEqual(['fato-fr-universidade-1457'])
+    const vista = HISTORIAS.find(f => f.id === 'dir-historia-achado')!
+    const slot = combinacoes(vista).find(s => s.incidente.id === 'atribuir' && s.pessoa.id === 'dr-lenz' && s.lugar.id === 'archiv' && s.objeto.id === 'foto')!
+    for (let seed = 0; seed < 30; seed++) {
+      expect(compilar(vista,slot,em('1905-01-01'),'dir-teste-1905-01-01-0',seed)?.origem.fatos).toEqual(['fato-fr-baechle-beira-rua'])
+    }
+  })
+
+  it('a bancada é um caminho extra que funciona de verdade com Avaliação 1, sem substituir a fonte histórica', () => {
+    const rotas: Record<string, string[]> = {
+      'dir-historia-achado': ['bancada','vista-lupa-fonte','vista-etiquetar'],
+      'dir-historia-exposicao': ['bancada','expo-bancada-fonte','expo-legenda'],
+      'dir-historia-lenda': ['lenda-voz','lenda-lenz','lenda-bancada','lenda-rasura-lida','lenda-duas-legendas'],
+      'dir-historia-entrelinhas': ['bancada','vida-bancada-fonte','vida-mesa'],
+    }
+    for (const f of HISTORIAS) {
+      const i = nascido(f,'bancada-historia'), path = rotas[f.id]
+      const w = mundo(i)
+      const fim = play(w,i,path,dia0,recursos(),{ skills: { avaliacao: 1 } })
+      expect(iPor(fim,i).estado).toBe('concluida')
+      expect(iPor(fim,i).evidencias.some(e => e.evidencia.edge.includes('fonte') || e.evidencia.edge === 'lenda-lenz')).toBe(true)
+      let run = start(i.def)
+      for (const edge of path) {
+        const r = step(i.def,WORLD_CATALOG,run,emptyInventory(),edge,{})
+        if (edge === 'bancada' || edge === 'lenda-bancada') {
+          expect(r.ok).toBe(false)
+          break
+        }
+        expect(r.ok).toBe(true)
+        if (r.ok) run = r.run
+      }
+      expect(i.alternativas.every(a => finaisDe(i).has(a))).toBe(true)
+    }
+  })
+
   it.each(Object.keys(caminhos))('%s: erro narrativo, volta ao mesmo caso e recusa sem pena', id => {
     const f = HISTORIAS.find(f => f.id === id)!, i = amostras(f)[0]
     let w = play(mundo(i),i,caminhos[id].erro)
