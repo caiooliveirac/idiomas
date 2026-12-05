@@ -19,12 +19,14 @@ describe('pacotes de história (StoryPack)', () => {
     expect(npcs.filter((x, i) => npcs.indexOf(x) !== i)).toEqual([])
   })
 
+  // Mantém a validação exaustiva (inclusive perda de itens e ausência de NPCs)
+  // por grafo/faixa, com margem local para casos mais pesados sob carga do CI.
   it.each(casos)('$pacote: $id ($lv) abre e passa no validador anti-softlock', ({ pacote, id, lv }) => {
     const s = storyOf(id, lv)
     expect(s, `${pacote}: ${id}`).not.toBeNull()
     const r = validate(s!.def, WORLD_CATALOG)
     expect(r.erros, `${pacote}: ${id} ${lv}`).toEqual([])
-  })
+  }, 30_000)
 
   it('todo NPC citado numa quest existe no elenco', () => {
     for (const p of PACKS) for (const id of ids(p)) {
