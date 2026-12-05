@@ -744,10 +744,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     // diorama: olha um pouco acima do jogador, para ele ficar no terço de baixo com as fachadas e o céu em cima
     const fr = L.frame * (1 - b)
     if (fr > 0.01) {
-      const dep = aimDepression(pitch, fov, fr)
-      tmpV.set(cx - Math.sin(C.yaw) * Math.cos(dep), camera.position.y - Math.sin(dep), cz - Math.cos(C.yaw) * Math.cos(dep))
+      // parte da direção real até o pivô (com o braço encurtado por colisão, ela é mais íngreme que a órbita nominal)
       camera.getWorldDirection(tmpDir)
-      tmpV.sub(camera.position).normalize().lerp(tmpDir, 1 - Math.min(1, fr / DIORAMA.frame)).add(camera.position)
+      const dep = aimDepression(Math.asin(Math.max(-1, Math.min(1, -tmpDir.y))), fov, fr)
+      const hl = Math.hypot(tmpDir.x, tmpDir.z) || 1
+      tmpV.set(cx + (tmpDir.x / hl) * Math.cos(dep), camera.position.y - Math.sin(dep), cz + (tmpDir.z / hl) * Math.cos(dep))
       camera.lookAt(tmpV)
     }
     if (dof) {
