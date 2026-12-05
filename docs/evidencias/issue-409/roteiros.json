@@ -1,0 +1,589 @@
+{
+  "meio": "Chromium headless, fallback 2.5D, escala 1, sem GPU física",
+  "rotas": [
+    {
+      "id": "ms-entrega",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-entrega-caixa-fim",
+      "caminho": "Ler a etiqueta e usar a caixa azul",
+      "passagens": [
+        "ms-entrega-recolher",
+        "ms-entrega-destino-errado",
+        "ms-entrega-reparar",
+        "ms-entrega-etiqueta-ajuda",
+        "ms-entrega-depositar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-entrega-gravura": 1
+      },
+      "memoria": {
+        "npc": "ms-entrega-nora",
+        "fato": "ms-entrega-caixa-feita"
+      }
+    },
+    {
+      "id": "ms-investigacao",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-investigacao-fim-testemunha",
+      "caminho": "Entrevistar o jardineiro",
+      "passagens": [
+        "ms-investigacao-pista-antiga",
+        "ms-investigacao-descartar-pista",
+        "ms-investigacao-testemunha-ajuda",
+        "ms-investigacao-contar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-investigacao-guia": 1
+      },
+      "memoria": {
+        "npc": "ms-investigacao-gerd",
+        "fato": "ms-investigacao-ouviu"
+      }
+    },
+    {
+      "id": "ms-encomenda",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-encomenda-fim-novo",
+      "caminho": "Comprar na feira (4 €)",
+      "passagens": [
+        "ms-encomenda-aceitar",
+        "ms-encomenda-reservado",
+        "ms-encomenda-aceitar-recusa",
+        "ms-encomenda-comprar-ajuda",
+        "ms-encomenda-entregar-novo"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-encomenda-pena": 1
+      },
+      "memoria": {
+        "npc": "ms-encomenda-leona",
+        "fato": "ms-encomenda-compra"
+      }
+    },
+    {
+      "id": "ms-troca",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-troca-fim-acordo",
+      "caminho": "Negociar um favor em troca de uma prova",
+      "passagens": [
+        "ms-troca-sem-material",
+        "ms-troca-oferta-ajuda",
+        "ms-troca-ordenar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-troca-prova": 1
+      },
+      "memoria": {
+        "npc": "ms-troca-benno",
+        "fato": "ms-troca-hilfe"
+      }
+    },
+    {
+      "id": "ms-emprego",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-emprego-fim-organizacao",
+      "caminho": "Organizar os guarda-chuvas pela lista",
+      "passagens": [
+        "ms-emprego-trocar-fichas",
+        "ms-emprego-reparar",
+        "ms-emprego-lista-ajuda",
+        "ms-emprego-organizar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "euro": 8,
+        "ms-emprego-marcador": 1
+      },
+      "memoria": {
+        "npc": "ms-emprego-rike",
+        "fato": "ms-emprego-organizou"
+      }
+    },
+    {
+      "id": "ms-vizinho",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-vizinho-fim-proprio",
+      "caminho": "Ler o recado e levar os vasos",
+      "passagens": [
+        "ms-vizinho-encostar",
+        "ms-vizinho-desobstruir",
+        "ms-vizinho-local-ajuda",
+        "ms-vizinho-levar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-vizinho-hortela": 1
+      },
+      "memoria": {
+        "npc": "ms-vizinho-marlene",
+        "fato": "ms-vizinho-fez"
+      }
+    },
+    {
+      "id": "ms-malentendido",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-malentendido-fim-objeto",
+      "caminho": "Comparar os cartões e mostrar o objeto certo",
+      "passagens": [
+        "ms-malentendido-confundir",
+        "ms-malentendido-rotulos-ajuda",
+        "ms-malentendido-mostrar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": true,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-malentendido-cartao": 1
+      },
+      "memoria": {
+        "npc": "ms-malentendido-lea",
+        "fato": "ms-malentendido-mostrou"
+      }
+    },
+    {
+      "id": "ms-perdido",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-perdido-fim-mapa",
+      "caminho": "Usar o mapa e o Schwabentor como referência",
+      "passagens": [
+        "ms-perdido-atalho-errado",
+        "ms-perdido-retornar",
+        "ms-perdido-abrir-mapa",
+        "ms-perdido-plano-ajuda",
+        "ms-perdido-seguir"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-perdido-mapa": 1
+      },
+      "memoria": {
+        "npc": "ms-perdido-sana",
+        "fato": "ms-perdido-aprendeu-mapa"
+      }
+    },
+    {
+      "id": "ms-festa",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-festa-fim-bebidas",
+      "caminho": "Preparar a mesa de bebidas com Dina",
+      "passagens": [
+        "ms-festa-som-alto",
+        "ms-festa-baixar",
+        "ms-festa-copos-ajuda",
+        "ms-festa-receber-dina"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-festa-vidro": 1
+      },
+      "memoria": {
+        "npc": "ms-festa-dina",
+        "fato": "ms-festa-preparou-mesa"
+      }
+    },
+    {
+      "id": "ms-segredo",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-segredo-fim-guardar",
+      "caminho": "Guardar a dobradura e o segredo",
+      "passagens": [
+        "ms-segredo-recolher",
+        "ms-segredo-abrir-na-roda",
+        "ms-segredo-respeitar",
+        "ms-segredo-condicao-ajuda",
+        "ms-segredo-guardar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-segredo-raposa": 1
+      },
+      "memoria": {
+        "npc": "ms-segredo-elke",
+        "fato": "ms-segredo-guardou"
+      }
+    },
+    {
+      "id": "ms-vizinho",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-vizinho-fim-juntos",
+      "caminho": "Dividir o favor com Oskar",
+      "passagens": [
+        "ms-vizinho-convidar",
+        "ms-vizinho-dividir"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {},
+      "memoria": {
+        "npc": "ms-vizinho-oskar",
+        "fato": "ms-vizinho-dividiu"
+      }
+    },
+    {
+      "id": "ms-malentendido",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-malentendido-fim-conversa",
+      "caminho": "Esclarecer as palavras com Lea",
+      "passagens": [
+        "ms-malentendido-confundir",
+        "ms-malentendido-confirmar",
+        "ms-malentendido-sentar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": false,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-malentendido-portacopo": 1
+      },
+      "memoria": {
+        "npc": "ms-malentendido-lea",
+        "fato": "ms-malentendido-perguntou"
+      }
+    },
+    {
+      "id": "ms-perdido",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-perdido-fim-acompanhada",
+      "caminho": "Pedir o caminho e acompanhar Sana",
+      "passagens": [
+        "ms-perdido-perguntar",
+        "ms-perdido-acompanhar"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {},
+      "memoria": {
+        "npc": "ms-perdido-sana",
+        "fato": "ms-perdido-companhia"
+      }
+    },
+    {
+      "id": "ms-festa",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-festa-fim-adivinhas",
+      "caminho": "Combinar uma roda de adivinhas com Milo",
+      "passagens": [
+        "ms-festa-planejar",
+        "ms-festa-combinar",
+        "ms-festa-receber-milo"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-festa-adivinhas": 1
+      },
+      "memoria": {
+        "npc": "ms-festa-milo",
+        "fato": "ms-festa-respeitou-hora"
+      }
+    },
+    {
+      "id": "ms-segredo",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-segredo-fim-contar",
+      "caminho": "Contar só a Ida, com permissão",
+      "passagens": [
+        "ms-segredo-recolher",
+        "ms-segredo-permissao",
+        "ms-segredo-contar"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {},
+      "memoria": {
+        "npc": "ms-segredo-ida",
+        "fato": "ms-segredo-contou-com-cuidado"
+      }
+    },
+    {
+      "id": "ms-vizinho",
+      "nivel": "B1",
+      "largura": 320,
+      "final": "ms-vizinho-fim-emprestimo",
+      "caminho": "Emprestar o carrinho a Marlene",
+      "passagens": [
+        "ms-vizinho-buscar-carrinho",
+        "ms-vizinho-emprestar"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "corrigiuResposta": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-vizinho-plaquinha": 1
+      },
+      "memoria": {
+        "npc": "ms-vizinho-marlene",
+        "fato": "ms-vizinho-emprestou"
+      }
+    },
+    {
+      "id": "ms-segredo",
+      "nivel": "B1",
+      "largura": 320,
+      "final": "ms-segredo-fim-devolver",
+      "caminho": "Devolver a caixa e deixar o assunto com Elke",
+      "passagens": [
+        "ms-segredo-recolher",
+        "ms-segredo-devolver"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "corrigiuResposta": false,
+      "evidencias": [],
+      "recompensas": {},
+      "memoria": {
+        "npc": "ms-segredo-elke",
+        "fato": "ms-segredo-devolveu"
+      }
+    }
+  ],
+  "erros": [],
+  "enumeracao": [
+    {
+      "id": "ms-entrega",
+      "estados": 14,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 8,
+      "base": 8,
+      "sequenciasUnicas": 8
+    },
+    {
+      "id": "ms-investigacao",
+      "estados": 20,
+      "erros": [],
+      "contextos": 2,
+      "caminhos": 18,
+      "base": 8,
+      "sequenciasUnicas": 10
+    },
+    {
+      "id": "ms-encomenda",
+      "estados": 36,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 12,
+      "base": 12,
+      "sequenciasUnicas": 12
+    },
+    {
+      "id": "ms-troca",
+      "estados": 20,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 14,
+      "base": 14,
+      "sequenciasUnicas": 14
+    },
+    {
+      "id": "ms-emprego",
+      "estados": 11,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 8,
+      "base": 8,
+      "sequenciasUnicas": 8
+    },
+    {
+      "id": "ms-vizinho",
+      "estados": 26,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 26,
+      "base": 26,
+      "sequenciasUnicas": 26
+    },
+    {
+      "id": "ms-malentendido",
+      "estados": 6,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 4,
+      "base": 4,
+      "sequenciasUnicas": 4
+    },
+    {
+      "id": "ms-perdido",
+      "estados": 13,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 8,
+      "base": 8,
+      "sequenciasUnicas": 8
+    },
+    {
+      "id": "ms-festa",
+      "estados": 14,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 8,
+      "base": 8,
+      "sequenciasUnicas": 8
+    },
+    {
+      "id": "ms-segredo",
+      "estados": 27,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 32,
+      "base": 32,
+      "sequenciasUnicas": 32
+    }
+  ],
+  "filtros": [
+    {
+      "largura": 390,
+      "grupo": "Gente e conversa",
+      "cartoes": 5
+    },
+    {
+      "largura": 390,
+      "grupo": "Afazeres e ofícios",
+      "cartoes": 5
+    },
+    {
+      "largura": 390,
+      "grupo": "Todas",
+      "cartoes": 10
+    },
+    {
+      "largura": 360,
+      "grupo": "Gente e conversa",
+      "cartoes": 5
+    },
+    {
+      "largura": 360,
+      "grupo": "Afazeres e ofícios",
+      "cartoes": 5
+    },
+    {
+      "largura": 360,
+      "grupo": "Todas",
+      "cartoes": 10
+    },
+    {
+      "largura": 320,
+      "grupo": "Gente e conversa",
+      "cartoes": 5
+    },
+    {
+      "largura": 320,
+      "grupo": "Afazeres e ofícios",
+      "cartoes": 5
+    },
+    {
+      "largura": 320,
+      "grupo": "Todas",
+      "cartoes": 10
+    }
+  ],
+  "isolamento": {
+    "fr": "sem seção/cartões de Freiburg"
+  }
+}

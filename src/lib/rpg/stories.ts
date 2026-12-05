@@ -40,6 +40,7 @@ import { HISTORIA_1845_PACK } from './packs/historia-1845'
 import { dominoPack } from './domino'
 import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 import { diretorPack } from './diretor/registry'
+import { MISSOES_PACK } from './packs/missoes'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -155,6 +156,7 @@ export const PACKS: StoryPack[] = [
   dominoPack,
   HISTORIA_1845_OFICIO_PACK,
   diretorPack,
+  MISSOES_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
