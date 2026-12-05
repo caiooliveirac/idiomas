@@ -35,13 +35,13 @@ export const RE_FATO = {
 } as const
 const I = RE_ITEM, F = RE_FATO
 export const ESQUECIDO_ITEMS: ItemDef[] = [
-  { id: I.canhoto, kind: 'documento', nome: 'Abholschein Nr. 47', glosa: 'canhoto de retirada de um relógio, 1987', origem: 'haltestelle', usos: [ESQUECIDO_ID], raridade: 'incomum', protegido: true, unico: true },
-  { id: I.relogio, kind: 'objeto', nome: 'Élises Taschenuhr', glosa: 'relógio de bolso de Élise, com a inscrição « Une minute encore »', origem: 'werkstatt', usos: [ESQUECIDO_ID], raridade: 'raro', protegido: true, unico: true },
-  { id: I.registro, kind: 'documento', nome: 'Abschrift: Reparaturbuch 1987', glosa: 'cópia do registro de conserto nº 47', origem: 'antiquariat', usos: [ESQUECIDO_ID], raridade: 'incomum', unico: true },
-  { id: I.bilhete, kind: 'documento', nome: 'Hin- und Rückfahrkarte · Saint-Claire', glosa: 'passagem de ida e volta para Saint-Claire, oferecida por Sommer', origem: 'haltestelle', usos: [ESQUECIDO_ID], raridade: 'comum', protegido: true, unico: true },
-  { id: I.foto, kind: 'lembranca', nome: 'Photo du quai, 1987', glosa: 'cópia da foto de Hanna e Élise, no banco da estação', origem: 'fr-bibliotheque', usos: [], raridade: 'raro', unico: true },
-  { id: I.carta, kind: 'documento', nome: 'Lettre d’Élise', glosa: 'carta de Élise à família Sommer, confiada por Lucie', origem: 'fr-boulangerie', usos: [ESQUECIDO_ID], raridade: 'incomum', protegido: true, unico: true },
-  { id: I.postal, kind: 'lembranca', nome: 'Carte postale de Lucie', glosa: 'postal de Lucie: pão quente e uma xícara à sua espera', origem: 'werkstatt', usos: [], raridade: 'incomum', unico: true },
+  { id: I.canhoto, kind: 'documento', nome: 'Abholschein Nr. 47', glosa: 'canhoto de retirada de um relógio, 1987', origem: 'herr-brandt', usos: [ESQUECIDO_ID], raridade: 'incomum', protegido: true, unico: true },
+  { id: I.relogio, kind: 'objeto', nome: 'Élises Taschenuhr', glosa: 'relógio de bolso de Élise, com a inscrição « Une minute encore »', origem: 'frau-sommer', usos: [ESQUECIDO_ID], raridade: 'raro', protegido: true, unico: true },
+  { id: I.registro, kind: 'documento', nome: 'Abschrift: Reparaturbuch 1987', glosa: 'cópia do registro de conserto nº 47', origem: 'herr-brandt', usos: [ESQUECIDO_ID], raridade: 'incomum', unico: true },
+  { id: I.bilhete, kind: 'documento', nome: 'Hin- und Rückfahrkarte · Saint-Claire', glosa: 'passagem de ida e volta para Saint-Claire, oferecida por Sommer', origem: 'frau-sommer', usos: [ESQUECIDO_ID], raridade: 'comum', protegido: true, unico: true },
+  { id: I.foto, kind: 'lembranca', nome: 'Photo du quai, 1987', glosa: 'cópia da foto de Hanna e Élise, no banco da estação', origem: 'ines', usos: ['casa'], raridade: 'raro', unico: true },
+  { id: I.carta, kind: 'documento', nome: 'Lettre d’Élise', glosa: 'carta de Élise à família Sommer, confiada por Lucie', origem: 'lucie', usos: [ESQUECIDO_ID], raridade: 'incomum', protegido: true, unico: true },
+  { id: I.postal, kind: 'lembranca', nome: 'Carte postale de Lucie', glosa: 'postal de Lucie: pão quente e uma xícara à sua espera', origem: 'lucie', usos: ['casa'], raridade: 'incomum', unico: true },
 ]
 
 // Apenas moradores já existentes na planta francesa, com os mesmos ids; Sommer/Brandt vêm de outros packs.
@@ -54,6 +54,9 @@ export const ESQUECIDO_NPCS = {
 export const ESQUECIDO_MEMORIA: NonNullable<StoryPack['memoria']> = {
   'herr-brandt': {
     're-encontrou-canhoto': { de: 'Seit Sie meinen Abholschein gefunden haben, binde ich meine Mappe zu. Man lernt nie aus.', pt: 'Desde que você achou meu canhoto, amarro minha pasta. Nunca se para de aprender.' },
+    're-segredo-natal': { de: 'Die gepresste Tannennadel aus Saint-Claire! Ich dachte, niemand entdeckt mein Dezember-Geheimnis.', pt: 'A folha de pinheiro prensada de Saint-Claire! Achei que ninguém descobriria meu segredo de dezembro.' },
+    're-vitrine-comentada-vitrine': { de: 'Ich bin heute früh an Sommers Schaufenster vorbeigegangen. « Une minute encore » — die halbe Straße bleibt stehen!', pt: 'Passei hoje cedo diante da vitrine da Sommer. “Mais um minuto” — metade da rua para para olhar!' },
+    're-vitrine-comentada-familia': { de: 'Hannas Bild im Schaufenster … das tut gut. Und die Uhr tickt jetzt in Saint-Claire, bei der Familie.', pt: 'A foto de Hanna na vitrine… faz bem ver isso. E o relógio agora bate em Saint-Claire, com a família.' },
   },
   nadia: {
     're-nome': { de: 'Le numéro 47 ! Revenez quand vous voulez. J’ai d’autres photos de voyageurs, avec des histoires au dos.', pt: 'O número 47! Volte quando quiser. Tenho outras fotos de viajantes, com histórias no verso.' },
@@ -68,6 +71,8 @@ export const ESQUECIDO_MEMORIA: NonNullable<StoryPack['memoria']> = {
   'frau-sommer': {
     [F.vitrine]: { de: 'Hören Sie? Das ist Élises Uhr im Schaufenster. Manche Leute bleiben stehen, um den Spruch zu lesen. Setzen Sie sich doch, der Kaffee ist fertig.', pt: 'Está ouvindo? É o relógio de Élise na vitrine. Algumas pessoas param para ler a inscrição. Sente-se, o café está pronto.' },
     [F.familia]: { de: 'Der Platz in der Schublade ist frei. Im Fenster steht jetzt Hannas Bild. Schön, dass Sie wieder da sind. Kaffee?', pt: 'O lugar na gaveta está livre. Na janela está agora a foto de Hanna. Que bom que voltou. Café?' },
+    're-caderno-hanna': { de: 'Sie haben Hannas Notiz gelesen? Sie hat nie ein böses Wort über diesen Nachmittag verloren.', pt: 'Você leu a anotação de Hanna? Ela nunca disse uma palavra amarga sobre aquela tarde.' },
+    're-cafe-tomado': { de: 'Kommen Sie bald wieder vorbei. Die zweite Tasse steht immer bereit.', pt: 'Passe aqui de novo em breve. A segunda xícara está sempre pronta.' },
   },
 }
 

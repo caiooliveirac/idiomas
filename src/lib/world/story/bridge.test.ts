@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { actOnStage, conditionMatches, fairDoorOpen, fairDoorText, loadStage, stageActions, stageTexts, stageView } from './bridge'
+import { actOnStage, christmasSecretOpen, conditionMatches, fairDoorOpen, fairDoorText, loadStage, recordStageMoment, stageActions, stageEpilogue, stageMemories, stageMoments, stageTexts, stageView } from './bridge'
 import { ARCHIVES, BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, ANTIQUE, FAIR_DOOR, FAIR_EXIT, FREIBURG, INN, READING_ROOM, WORKSHOP, physicalRegion, physicalTarget, residentAt } from './sites'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, RE_FATO as F, RE_ITEM as I } from '../../rpg/packs/relogio-esquecido'
 import { loadAdventure, saveAdventure, loadProvenance, loadBonds, questPath } from '../../rpg/save'
 import { abandonar, step } from '../../rpg/quest'
-import { WORLD_CATALOG, storyOf } from '../../rpg/stories'
+import { WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../rpg/stories'
 import { createNavigation } from '../navigation'
 import { connectedCatalog, regionPlants } from '../regionCatalog'
 import { confirmRailBoarding } from '../travel/boarding'
@@ -279,4 +279,65 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
       for (const p of Object.values(r.spawns)) expect(outsideExits(r,p)).toBe(true)
     }
   }, 30_000)
+
+  it('acréscimos vivos (#401): caderno de Hanna, segredo do Weihnachtsmarkt, vizinhos na vitrine, café e postal na Bolsa ficam gravados no save', async () => {
+    const june = new Date(2026, 5, 6, 11, 0)
+    // 1. Segredo do Weihnachtsmarkt só aparece na janela aberta do evento.
+    expect(christmasSecretOpen(open)).toBe(true)
+    expect(christmasSecretOpen(closed)).toBe(false)
+    expect(christmasSecretOpen(june)).toBe(false)
+    let s = await loadStage(open)
+    expect(stageView(s, open).visible(FREIBURG, 'advent-zettel', 'prop')).toBe(true)
+    expect(stageView(s, closed).visible(FREIBURG, 'advent-zettel', 'prop')).toBe(false)
+    expect(stageView(s, june).visible(FREIBURG, 'advent-zettel', 'prop')).toBe(false)
+    expect(stageMoments(s, FREIBURG, 'advent-zettel', open)).toHaveLength(1)
+    expect(stageMoments(s, FREIBURG, 'advent-zettel', june)).toEqual([])
+    expect((await recordStageMoment('herr-brandt', 're-segredo-natal', () => open)).saved).toBe(true)
+
+    // 2. Objeto com história num interior: caderneta de bancada de Hanna na oficina.
+    expect(stageTexts(s, WORKSHOP, 'hannas-lupe', open)[0].texto).toContain('14. Mai 1987')
+    expect((await recordStageMoment('frau-sommer', 're-caderno-hanna', () => open)).saved).toBe(true)
+    s = await loadStage(open)
+    expect(stageView(s, open).prop(WORKSHOP, 'hannas-lupe')).toBe('lido')
+    expect(stageView(s, open).prop(FREIBURG, 'advent-zettel')).toBe('descoberto')
+    expect(stageTexts(s, WORKSHOP, 'frau-sommer', open).some(t => t.texto.includes('Hannas Notiz'))).toBe(true)
+
+    // 3. Após o reencontro, vizinhos reagem à vitrine, Kaufhaus anuncia a sala fechada e a segunda cadeira abre o café.
+    await workshop()
+    await action(FREIBURG, 'consulta-47', 're-copia-ajuda')
+    const r1 = await confirmRailBoarding(reduceRail(initialRail, { type: 'board', route: 'freiburg-saint-claire', regionId: FREIBURG, request: { quest: ESQUECIDO_ID, edge: 're-trem-ajuda' } }).trip!, () => open)
+    expect(r1.ok).toBe(true)
+    await action(SAINT_CLAIRE, 'ficha-contact', 're-index', closed)
+    await action(BOULANGERIE, 'enveloppe-messager', 're-lettre-balcao', closed)
+    await action(BOULANGERIE, I.carta, 're-carta-ajuda')
+    await action(BOULANGERIE, 'mesa-choix', 're-escolha-vitrine')
+    const r2 = await confirmRailBoarding(reduceRail(initialRail, { type: 'board', route: 'saint-claire-freiburg', regionId: SAINT_CLAIRE, request: { quest: ESQUECIDO_ID, edge: 're-retour-ajuda' } }).trip!, () => open)
+    expect(r2.ok).toBe(true)
+    await action(WORKSHOP, 'frau-sommer', 're-sommer-vitrine-ajuda')
+
+    s = await loadStage(open)
+    expect(stageTexts(s, FREIBURG, 'baeckerei-verkauf', open)[0].texto).toContain('Une minute encore')
+    expect(stageTexts(s, FREIBURG, 'kaufhaus-empfang', open)[0].texto).toContain('Tür bleibt noch zu')
+    expect(stageMoments(s, FREIBURG, 'baeckerei-verkauf', open)[0].fato).toBe('re-vitrine-comentada-vitrine')
+    await recordStageMoment('baeckerei-verkauf', 're-vitrine-comentada-vitrine', () => open)
+    expect(stageMoments(s, WORKSHOP, 'zweiter-stuhl', open)[0].fato).toBe('re-cafe-tomado')
+    await recordStageMoment('frau-sommer', 're-cafe-tomado', () => open)
+
+    // 4. Postal de Saint-Claire depois de dois dias jogados fica relível na Bolsa após guardado.
+    await loadStage(new Date(2026, 11, 8, 10))
+    const later = new Date(2026, 11, 9, 10)
+    s = await loadStage(later)
+    expect(stageEpilogue(s)?.postalWaiting).toBe(true)
+    expect((await action(WORKSHOP, I.postal, 're-postal-ajuda', later, ESQUECIDO_POSTAL_ID)).ok).toBe(true)
+    s = await loadStage(later)
+    expect(stageEpilogue(s)?.postalDone).toBe(true)
+    expect(stageTexts(s, WORKSHOP, I.postal, later)[0].texto).toContain('Le pain est encore chaud')
+    expect(stageMemories(s).map(m => m.id)).toEqual(expect.arrayContaining(['caderno-hanna', 'segredo-natal', 'rua-vitrine', 'cafe-sommer']))
+
+    // Alinhamento #318: itens franceses apontam para NPCs franceses (resolve lingua 'fr' em fichaDe).
+    for (const id of [I.foto, I.carta, I.postal]) {
+      const def = WORLD_CATALOG.get(id)!
+      expect(WORLD_NPCS[def.origem]?.lingua, id).toBe('fr')
+    }
+  })
 })

@@ -199,6 +199,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           }
         }
 
+        const thresholds: { mesh: T.Mesh; at: Point }[] = []
         for (const exit of region.exits) {
           if (exit.kind === 'door') {
             // Tapete/soleira de interação, sem gerar arco de fronteira na calçada.
@@ -206,6 +207,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
               new T.MeshBasicMaterial({ color: '#f1d48f', side: T.DoubleSide }))
             threshold.position.set(exit.at.x, heightAt(region, exit.at) + 0.035, exit.at.z)
             scene.add(threshold)
+            thresholds.push({ mesh: threshold, at: exit.at })
             picks.push({ kind: 'door', id: exit.id, object: threshold })
             continue
           }
@@ -339,10 +341,13 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
                 residentContacts.instanceMatrix.needsUpdate = true
               }
             }
+            for (const { mesh, at: point } of thresholds) {
+              mesh.visible = distance(at, point) < 18
+            }
             for (const { sign: plate, at: point, normal, range } of signRanges) {
               // Placas são FrontSide; evitar submit de verso (já invisível para o jogador).
               const front = (camera.position.x-point.x)*normal.x + (camera.position.z-point.z)*normal.z > 0
-              plate.visible = front && distance(at, point) < (high ? range : reduced ? 22 : 29)
+              plate.visible = front && distance(at, point) < (high ? range : reduced ? 18 : 22)
             }
             for (const cell of planted) {
               const { near, far, items, hidden } = cell

@@ -160,6 +160,10 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   }, [modalOpen])
 
   useEffect(() => {
+    if (modalOpen) setArrival(null)
+  }, [modalOpen])
+
+  useEffect(() => {
     if (arrival === null) return
     const timer = window.setTimeout(() => setArrival(null), arrivalRoute ? 5200 : 2600)
     return () => window.clearTimeout(timer)
@@ -317,7 +321,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           const now = new Date()
           const prop = region.props.find(p => p.id === target.id)
           const storyTarget = prop?.appearance.light.startsWith('story/') ||
-            ['frau-sommer', 'herr-brandt', 'nadia', 'ines', 'lucie'].includes(target.id) || !!routeAt(region.id, target.id) ||
+            ['frau-sommer', 'herr-brandt', 'nadia', 'ines', 'lucie', 'baeckerei-verkauf', 'kaufhaus-empfang'].includes(target.id) || !!routeAt(region.id, target.id) ||
             stageActions(storyRef.current, region.id, target.id, now).length > 0 ||
             // As saudações comuns francesas também têm glosa, mas não
             // substituem os moradores de exercício da Campanha.
@@ -466,8 +470,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const covered = !ready
   const loading = !state || state.phase === 'loading'
   const inside = ready?.region.kind === 'interior'
-  const placeName = (place = shownPlace) => place?.kind === 'interior'
-    ? `${placeById(worldPlaces, place.parent)?.name} · ${place.name}` : place?.name
+  const placeName = (place = shownPlace) => {
+    if (place?.kind !== 'interior') return place?.name
+    const parent = placeById(worldPlaces, place.parent)?.name
+    return parent && parent !== place.name ? `${parent} · ${place.name}` : place.name
+  }
   const localTitle = placeName()
   const canAtlas = !covered && !inside
   const showStory = storyEnabled && ready && storyRegion(ready.region)
@@ -535,7 +542,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
                   onClick={() => { if (isCurrent(talk) && app.global.current === p.code) void speak([{ text: card.line }], ready.region.lang).catch(() => {}) }}>🔊</button>}
               </p>
             )}
-            {talk && card.line && ready.region.lang === 'fr' && stageTexts(storySnapshot, ready.region.id, focus.target.id, clock).map(t =>
+            {talk && card.line && (ready.region.lang === 'fr' || ready.region.lang === 'de') && stageTexts(storySnapshot, ready.region.id, focus.target.id, clock).map(t =>
               <p key={t.texto} className="mt-1 text-xs text-muted">{t.glosa}</p>)}
             {talk && card.task && <p className="text-muted mt-1">{card.task}</p>}
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}

@@ -133,7 +133,8 @@
 .connected-story-goal b { font-size: .83rem; }
 @media (max-width: 580px) {
   .connected-story-goal { top: auto; bottom: .5rem; left: auto; right: .5rem; max-width: calc(100% - 7.5rem); }
-  .connected-arrival { bottom: 4.4rem; }
+  .connected-arrival { bottom: .5rem; padding: .5rem .75rem; font-size: .8rem; }
+  .connected-arrival strong { font-size: 1rem; }
 }
 
 /* O interlúdio ocupa o palco sem criar outro contexto WebGL. */
@@ -191,6 +192,8 @@
 .rail-departures-row { display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: center; gap: .6rem; padding: .65rem .8rem; border-bottom: 1px solid #80908366; }
 .rail-departures-row span:first-child { font-family: monospace; font-size: 1.15rem; color: #f5cf85; }
 .rail-departures-row span:last-child { font-size: .75rem; color: #d7d9bb; }
+.rail-departures-planned { opacity: .76; border-top: 1px dashed #80908388; }
+.rail-departures-planned span:first-child { color: #b7c6b3; }
 .rail-departures small { display: block; padding: .5rem .8rem; color: #d3d8c5; font-size: .72rem; }
 
 /* Uma escolha narrativa deve mostrar as duas propostas completas, sobretudo

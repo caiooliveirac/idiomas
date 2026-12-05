@@ -9,6 +9,7 @@ import { praticar, type SkillLog } from '../../rpg/skills'
 import { registrar, type Provenance } from '../../rpg/provenance'
 import { WORLD_CATALOG, storyOf } from '../../rpg/stories'
 import { ESQUECIDO_BOND, ESQUECIDO_ID, ESQUECIDO_MEMORIA, ESQUECIDO_POSTAL_ID, RE_FATO, RE_ITEM } from '../../rpg/packs/relogio-esquecido'
+import { FOTO, POSTAL, REGISTRO } from '../../rpg/packs/relogio-esquecido-falas'
 import { levelForCefr, type PilotLine } from '../../rpg/pilotLines'
 import { logEvent, type Modality } from '../../events'
 import { ondeEsta } from '../../rpg/routines'
@@ -70,6 +71,11 @@ function changes(s: StageSnapshot | null, region: string, id: string) {
   return PLAN.mudancas.filter(c => matches(c.local, c.alvo, region, id) && conditionMatches(c.quando, s))
 }
 
+const hasMemory = (s: StageSnapshot | null, npc: string, fato: string) =>
+  !!s?.bonds.bonds[npc]?.memoria.some(m => m.fato === fato)
+
+export const christmasSecretOpen = (now: Date) => worldNow(now).includes('aberto:weihnachtsmarkt')
+
 // Render e motor consultam a MESMA projeção; nenhum flag adicional para arte.
 export function stageView(s: StageSnapshot | null, now: Date) {
   const visibility = new Map<string, boolean>()
@@ -77,10 +83,13 @@ export function stageView(s: StageSnapshot | null, now: Date) {
   const ambient = new Set<string>()
   const key = (region: string, id: string) => region + ':' + id
   visibility.set(key(FREIBURG, RE_ITEM.canhoto), !!s)
+  visibility.set(key(FREIBURG, 'advent-zettel'), christmasSecretOpen(now))
   visibility.set(key(`${FREIBURG}/werkstatt`, 'relogio-gaveta'), !!s)
   visibility.set(key(FREIBURG, 'minka-vitrine'), conditionMatches({ quest: 'cidade-minka', terminada: true }, s))
   visibility.set(key(`${FREIBURG}/werkstatt`, RE_ITEM.postal), false)
   visibility.set(key(`${FREIBURG}/werkstatt`, 'zweiter-stuhl'), false)
+  if (hasMemory(s, 'frau-sommer', 're-caderno-hanna')) props.set(key(`${FREIBURG}/werkstatt`, 'hannas-lupe'), 'lido')
+  if (hasMemory(s, 'herr-brandt', 're-segredo-natal')) props.set(key(FREIBURG, 'advent-zettel'), 'descoberto')
   const initial = s?.runs[ESQUECIDO_ID]
   visibility.set(key(BIBLIOTHEQUE, 'photo-quai-verso'), initial?.no === 'album' || !!initial?.flags.includes(RE_FATO.segredo))
   visibility.set(key(BOULANGERIE, RE_ITEM.carta), !!s && initial?.no === 'carta' && count(s.inv, RE_ITEM.carta) > 0)
@@ -170,6 +179,26 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   if (region === FREIBURG && target === FAIR_DOOR) return [fairDoorText(now)]
   if (target === RE_ITEM.relogio && s && count(s.inv, RE_ITEM.relogio) > 0)
     return PLAN.textos.find(t => t.id === 're-inscricao')!.textos.slice()
+  if (target === RE_ITEM.postal && s && count(s.inv, RE_ITEM.postal) > 0)
+    return [{ lingua: 'fr', texto: POSTAL.fr, glosa: POSTAL.pt }]
+  if (target === RE_ITEM.foto && s && count(s.inv, RE_ITEM.foto) > 0)
+    return [{ lingua: 'fr', texto: FOTO.fr, glosa: FOTO.pt }]
+  if (target === RE_ITEM.registro && s && count(s.inv, RE_ITEM.registro) > 0)
+    return [{ lingua: 'de', texto: REGISTRO.de, glosa: REGISTRO.pt }]
+  if (region === `${FREIBURG}/werkstatt` && target === 'hannas-lupe') {
+    return [{
+      lingua: 'de',
+      texto: '14. Mai 1987 · Élise hat den Zug um 17 Uhr verpasst — mit einem Lächeln. Zweite Tasse Kaffee. — H. S.',
+      glosa: '14 de maio de 1987 · Élise perdeu o trem das 17h — com um sorriso. Segunda xícara de café. — H. S.',
+    }]
+  }
+  if (region === FREIBURG && target === 'advent-zettel' && christmasSecretOpen(now)) {
+    return [{
+      lingua: 'de',
+      texto: 'Nur im Dezember · Auf Seite 47 im Reparaturbuch liegt eine gepresste Tannennadel aus Saint-Claire. — H. Brandt',
+      glosa: 'Só em dezembro · Na página 47 do livro de consertos há uma folha de pinheiro prensada vinda de Saint-Claire. — H. Brandt',
+    }]
+  }
   const out: StageText[] = []
   for (const a of [...PLAN.textos, ...PLAN.vida]) {
     if (!matches(a.local, a.alvo, region, target) || !ambientAvailable(a, s, now)) continue
@@ -179,18 +208,47 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   const c = changes(s, region, target).map(x => x.efeito).find(e => e.tipo === 'prop' && e.legenda)
   if (c?.tipo === 'prop') return [c.legenda!]
   if (s) {
+    const run = s.runs[ESQUECIDO_ID]
     const bell = residentBell(target, now)
     const npc = bell || target
     const here = (local: string) => physicalRegion(local) === region || !!bell && region === FREIBURG ||
       region === SAINT_CLAIRE && PLAN.locais[local].regiao === SAINT_CLAIRE && residentAt(npc, region, now)
     const greeting = PLAN.mudancas.find(m => m.alvo === npc && here(m.local) && m.efeito.tipo === 'saudacao' && conditionMatches(m.quando, s))
     if (greeting?.efeito.tipo === 'saudacao') out.push(greeting.efeito.fala)
-    else if (npc === 'herr-brandt' && s.bonds.bonds[npc]?.memoria.some(m => m.fato === 're-encontrou-canhoto')) {
+    else if (npc === 'herr-brandt' && hasMemory(s, npc, 're-encontrou-canhoto')) {
       const f = ESQUECIDO_MEMORIA[npc]['re-encontrou-canhoto']
       out.push({ lingua: 'de', texto: f.de, glosa: f.pt })
     } else if (npc === 'frau-sommer' && s.inv.ops.includes('quest:' + ESQUECIDO_ID + '@1:re-recebe-relogio')) {
       const response = PLAN.cenas[1].momentos[0].interacoes[0].resposta
-      if (response && !s.runs[ESQUECIDO_ID].terminada) out.push(response)
+      if (response && !run.terminada) out.push(response)
+    }
+    if (npc === 'frau-sommer' && hasMemory(s, 'frau-sommer', 're-caderno-hanna')) {
+      const f = ESQUECIDO_MEMORIA['frau-sommer']['re-caderno-hanna']
+      if (!out.some(t => t.texto === f.de)) out.push({ lingua: 'de', texto: f.de, glosa: f.pt })
+    }
+    if (npc === 'herr-brandt' && hasMemory(s, 'herr-brandt', 're-segredo-natal')) {
+      const f = ESQUECIDO_MEMORIA['herr-brandt']['re-segredo-natal']
+      if (!out.some(t => t.texto === f.de)) out.push({ lingua: 'de', texto: f.de, glosa: f.pt })
+    }
+    if (npc === 'herr-brandt' && run.terminada) {
+      const key = run.flags.includes(RE_FATO.vitrine) ? 're-vitrine-comentada-vitrine' : 're-vitrine-comentada-familia'
+      if (hasMemory(s, 'herr-brandt', key)) {
+        const f = ESQUECIDO_MEMORIA['herr-brandt'][key]
+        if (!out.some(t => t.texto === f.de)) out.push({ lingua: 'de', texto: f.de, glosa: f.pt })
+      }
+    }
+    if (region === FREIBURG && target === 'baeckerei-verkauf' && run.terminada) {
+      const vitrine = run.flags.includes(RE_FATO.vitrine)
+      out.push(vitrine
+        ? { lingua: 'de', texto: 'Haben Sie die kleine Uhr bei Frau Sommer gesehen? « Une minute encore » — ich bleibe jeden Morgen kurz stehen.', glosa: 'Você viu o reloginho na Frau Sommer? “Mais um minuto” — paro um instante ali toda manhã.' }
+        : { lingua: 'de', texto: 'Frau Sommer hat das Bild ihrer Mutter ins Schaufenster gestellt. Die ganze Straße kannte Hanna.', glosa: 'Frau Sommer colocou a foto da mãe na vitrine. A rua inteira conhecia a Hanna.' })
+    }
+    if (region === FREIBURG && target === 'kaufhaus-empfang' && run.terminada) {
+      out.push({
+        lingua: 'de',
+        texto: 'Willkommen! Im Obergeschoss bereiten wir eine neue Ausstellung alter Reisekoffer vor — die Tür bleibt noch zu.',
+        glosa: 'Bem-vindo! No andar de cima preparamos uma nova mostra de malas antigas de viagem — a porta ainda fica fechada.',
+      })
     }
     // Revisitas são falas, não ações repetíveis que dão item. O convite
     // do postal depende do vínculo/dias jogados, nunca de hora de relógio.
@@ -204,11 +262,25 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
       if (text) out.push(text)
     }
   }
+  if (!out.length && (region === FREIBURG || region.startsWith(FREIBURG + '/'))) {
+    const text = GERMAN_DETAILS[target]
+    if (text) out.push({ lingua: 'de', texto: text[0], glosa: text[1] })
+  }
   if (!out.length && (region === SAINT_CLAIRE || region.startsWith(SAINT_CLAIRE + '/'))) {
     const text = FRENCH_DETAILS[target]
     if (text) out.push({ lingua: 'fr', texto: text[0], glosa: text[1] })
   }
   return out
+}
+
+const GERMAN_DETAILS: Record<string, readonly [string, string]> = {
+  'frau-sommer': ['Guten Tag. Haben Sie eine Uhr dabei? Stellen Sie sie ruhig hierher.', 'Bom dia. Trouxe algum relógio? Pode colocá-lo aqui sem pressa.'],
+  'herr-brandt': ['Schauen Sie sich ruhig um. Alte Bücher beißen nicht.', 'Fique à vontade para olhar. Livros antigos não mordem.'],
+  'baeckerei-verkauf': ['Guten Morgen! Ein Brot oder eine Brezel?', 'Bom dia! Um pão ou uma brezel?'],
+  'kaufhaus-empfang': ['Willkommen! Hier ist die Ausstellung.', 'Bem-vindo! A exposição é aqui.'],
+  'herr-meier': ['Guten Tag! Frischer Käse aus dem Schwarzwald.', 'Bom dia! Queijo fresco da Floresta Negra.'],
+  wanduhren: ['Sieben Uhren, sieben verschiedene Takte — aber alle zeigen dieselbe Stunde.', 'Sete relógios, sete compassos diferentes — mas todos marcam a mesma hora.'],
+  'relogio-gaveta': ['In der offenen Schublade tickt eine alte Taschenuhr — Nummer 47.', 'Na gaveta aberta bate um antigo relógio de bolso — número 47.'],
 }
 
 // Falas e detalhes de vida também existem sem uma quest em andamento.
@@ -250,6 +322,137 @@ export const stageItems = (s: StageSnapshot | null) => Object.values(RE_ITEM).fl
   const item = WORLD_CATALOG.get(id)
   return n && item ? [{ id, name: item.nome, glosa: item.glosa, lingua: ([RE_ITEM.carta, RE_ITEM.foto, RE_ITEM.postal] as string[]).includes(id) ? 'fr' : 'de', n }] : []
 })
+
+/** Pequenos momentos vivos fora da linha obrigatória da quest: cada um fica gravado em rpg/bonds. */
+export interface StageMoment {
+  id: string
+  npc: string
+  fato: string
+  label: string
+  saved: boolean
+  savedNote: string
+  response: StageText
+}
+
+export function stageMoments(s: StageSnapshot | null, region: string, target: string, now: Date): StageMoment[] {
+  if (!s) return []
+  const run = s.runs[ESQUECIDO_ID]
+  const out: StageMoment[] = []
+  // 1. Objeto com história num interior: caderno de bancada de Hanna (1987) na oficina.
+  if (region === `${FREIBURG}/werkstatt` && target === 'hannas-lupe') {
+    out.push({
+      id: 'hannas-lupe', npc: 'frau-sommer', fato: 're-caderno-hanna',
+      label: 'Anotar esta lembrança de Hanna',
+      saved: hasMemory(s, 'frau-sommer', 're-caderno-hanna'),
+      savedNote: 'Lembrança guardada: a anotação de Hanna de 14 de maio de 1987.',
+      response: {
+        lingua: 'de',
+        texto: 'Das war meine Mutter: « Mit einem Lächeln. » Sie hat nie bedauert, dass der Zug abfuhr.',
+        glosa: 'Essa era minha mãe: “Com um sorriso.” Ela nunca lamentou que o trem tivesse partido.',
+      },
+    })
+  }
+  // 2. Segredo que só aparece no Weihnachtsmarkt (calendário real em calendar.ts).
+  if (region === FREIBURG && target === 'advent-zettel' && christmasSecretOpen(now)) {
+    out.push({
+      id: 'advent-zettel', npc: 'herr-brandt', fato: 're-segredo-natal',
+      label: 'Guardar este segredo de dezembro',
+      saved: hasMemory(s, 'herr-brandt', 're-segredo-natal'),
+      savedNote: 'Segredo de inverno guardado: a folha de pinheiro de Saint-Claire na página 47.',
+      response: {
+        lingua: 'de',
+        texto: 'Ein kleiner Wintergruß zwischen zwei Städten — nur wer im Dezember hinsieht, findet ihn.',
+        glosa: 'Uma pequena saudação de inverno entre duas cidades — só quem olha em dezembro encontra.',
+      },
+    })
+  }
+  // 3. Vizinhos que comentam o que mudou na vitrine de Sommer depois do reencontro.
+  if (run.terminada && (target === 'baeckerei-verkauf' || target === 'herr-brandt')) {
+    const vitrine = run.flags.includes(RE_FATO.vitrine)
+    const fato = vitrine ? 're-vitrine-comentada-vitrine' : 're-vitrine-comentada-familia'
+    const npc = target === 'herr-brandt' ? 'herr-brandt' : 'baeckerei-verkauf'
+    out.push({
+      id: `vitrine-${npc}`, npc, fato,
+      label: vitrine ? 'Falar sobre o relógio na vitrine' : 'Falar sobre a foto de Hanna na vitrine',
+      saved: hasMemory(s, npc, fato),
+      savedNote: 'Comentário da rua guardado na memória da vizinhança.',
+      response: npc === 'herr-brandt'
+        ? { lingua: 'de', texto: ESQUECIDO_MEMORIA['herr-brandt'][fato].de, glosa: ESQUECIDO_MEMORIA['herr-brandt'][fato].pt }
+        : vitrine
+          ? { lingua: 'de', texto: 'Schön, dass die kleine Uhr wieder tickt! Grüßen Sie Frau Sommer von der Bäckerei.', glosa: 'Que bom que o reloginho voltou a bater! Mande lembranças da padaria à Frau Sommer.' }
+          : { lingua: 'de', texto: 'Hanna war jeden Morgen die Erste beim Bäcker. Ihr Bild im Fenster passt genau dorthin.', glosa: 'Hanna era toda manhã a primeira na padaria. A foto dela na janela combina perfeitamente ali.' },
+    })
+  }
+  // 4. Segunda cena com Frau Sommer na segunda cadeira após o reencontro.
+  if (region === `${FREIBURG}/werkstatt` && target === 'zweiter-stuhl' && run.terminada) {
+    const segredo = run.flags.includes(RE_FATO.segredo)
+    const caderno = hasMemory(s, 'frau-sommer', 're-caderno-hanna')
+    out.push({
+      id: 'cafe-segunda-cadeira', npc: 'frau-sommer', fato: 're-cafe-tomado',
+      label: 'Sentar para o café com Frau Sommer',
+      saved: hasMemory(s, 'frau-sommer', 're-cafe-tomado'),
+      savedNote: 'Você já tomou café na segunda cadeira da oficina. O lugar segue livre.',
+      response: segredo || caderno
+        ? {
+            lingua: 'de',
+            texto: 'Sie wissen also, warum der Zug ohne Élise fuhr … Trinken wir auf die zwei Freundinnen. Übrigens: im Kaufhaus bereiten sie eine Ausstellung über alte Reisekoffer vor.',
+            glosa: 'Então você sabe por que o trem partiu sem Élise… Vamos brindar às duas amigas. A propósito: no Kaufhaus estão preparando uma mostra sobre malas antigas de viagem.',
+          }
+        : {
+            lingua: 'de',
+            texto: 'Schön, dass Sie ohne Eile hier sitzen. Bald öffnet im Kaufhaus eine neue Ausstellung — und am Bahnhof steht schon ein neues Ziel auf der Tafel.',
+            glosa: 'Que bom que você se senta aqui sem pressa. Logo abre uma nova mostra no Kaufhaus — e na estação já há um novo destino no painel.',
+          },
+    })
+  }
+  return out
+}
+
+export function stageMemories(s: StageSnapshot | null): { id: string; text: string }[] {
+  if (!s) return []
+  const out: { id: string; text: string }[] = []
+  if (s.runs[ESQUECIDO_ID].flags.includes(RE_FATO.segredo))
+    out.push({ id: 'segredo-foto', text: 'Verso da foto (Saint-Claire): Hanna e Élise deixaram o trem partir de propósito.' })
+  if (hasMemory(s, 'frau-sommer', 're-caderno-hanna'))
+    out.push({ id: 'caderno-hanna', text: 'Caderno de bancada (1987): Hanna anotou o trem perdido “com um sorriso”.' })
+  if (hasMemory(s, 'herr-brandt', 're-segredo-natal'))
+    out.push({ id: 'segredo-natal', text: 'Segredo de dezembro (Weihnachtsmarkt): a folha de pinheiro de Saint-Claire na pág. 47.' })
+  if (hasMemory(s, 'baeckerei-verkauf', 're-vitrine-comentada-vitrine') || hasMemory(s, 'baeckerei-verkauf', 're-vitrine-comentada-familia') ||
+      hasMemory(s, 'herr-brandt', 're-vitrine-comentada-vitrine') || hasMemory(s, 'herr-brandt', 're-vitrine-comentada-familia'))
+    out.push({ id: 'rua-vitrine', text: 'A vizinhança da Münsterplatz notou o que mudou na vitrine de Frau Sommer.' })
+  if (hasMemory(s, 'frau-sommer', 're-cafe-tomado'))
+    out.push({ id: 'cafe-sommer', text: 'Café na segunda cadeira: Frau Sommer tem uma xícara separada para você.' })
+  return out
+}
+
+export function stageEpilogue(s: StageSnapshot | null) {
+  if (!s || !s.runs[ESQUECIDO_ID].terminada) return null
+  const run = s.runs[ESQUECIDO_ID]
+  const node = nodeOf(main.def, run.no)
+  const postalDone = s.runs[ESQUECIDO_POSTAL_ID].terminada
+  const postalWaiting = !postalDone && postalReady(s)
+  const bond = s.bonds.bonds[ESQUECIDO_BOND.id]
+  const daysLeft = postalDone || postalWaiting ? 0 : Math.max(1, 2 - (s.bonds.dia - (bond?.feitoEm['re-encontro'] ?? s.bonds.dia)))
+  return {
+    ending: run.flags.includes(RE_FATO.vitrine) ? 'vitrine' as const : 'familia' as const,
+    text: node.objetivo,
+    postalDone,
+    postalWaiting,
+    daysLeft,
+  }
+}
+
+export function recordStageMoment(npc: string, fato: string, now = () => new Date()): Promise<{ ok: boolean; snapshot: StageSnapshot; saved: boolean }> {
+  const work = queue.then(async () => {
+    const t = now()
+    const s = await loadStage(t)
+    const bonds = lembrar(encontrar(s.bonds, npc, iso(t)), npc, fato)
+    const saved = bonds === s.bonds ? true : await saveBonds(bonds)
+    return { ok: true, snapshot: { ...s, bonds }, saved }
+  })
+  queue = work.catch(() => {})
+  return work
+}
 
 export interface StageRequest {
   region: string
