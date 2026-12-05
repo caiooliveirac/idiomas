@@ -69,7 +69,9 @@ describe('roteiro dirigido dos moradores (D-90)', () => {
     const s = (await import('../../audio/de/npc/script.json')).default as any
     const { DE_WORLD } = await import('./world/worlds')
     const greet = new Set(s.clips.map((c: any) => c.de))
-    for (const m of DE_WORLD.missionNpcs) expect(greet.has(m.line), m.mission).toBe(true)
+    const { RPG_RESIDENTS } = await import('./world/worlds')
+    // a Frau Keller (RPG-23) fala pelo roteiro do RPG (PR #239), não pelo da banca
+    for (const m of DE_WORLD.missionNpcs) if (!RPG_RESIDENTS.has(m.mission)) expect(greet.has(m.line), m.mission).toBe(true)
   })
 })
 
