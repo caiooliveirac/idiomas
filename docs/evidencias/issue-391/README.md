@@ -42,3 +42,7 @@ Partes t1 (#392), t2 (#409) e revisão t3 (#415). Dez capturas de contratempos d
 - **Proporção de modalidades:** apenas 1 dos 25 desafios (`ms-investigacao-testemunha`) usa modalidade `ouvir`; os demais dividem-se entre `falar` e `ler`. Não viola o aceite, mas ampliar escuta pura fica como oportunidade editorial futura.
 - **Toast de síntese de voz sem vozes no ambiente:** no Chromium headless sem vozes locais (e em navegadores sem SpeechSynthesis configurada), `src/lib/claude.ts` exibe `"A voz do sistema falhou (synthesis-failed)."` com o código em inglês do navegador; não alterado nesta revisão por ser camada global de áudio fora do pacote de missões.
 - **Limites herdados da #391:** revisão por falante nativo, áudio online (ElevenLabs/produção), FPS em celular físico (testes rodaram em fallback 2.5D no Chromium headless) e comprovação de aprendizagem humana permanecem fora desta rodada.
+
+## Depois do merge com a main (2026-12-05)
+
+As dez capturas acima foram refeitas no app já mesclado com a `main` (aba Aventuras, Diretor de Mundo, relógio dos NPCs e Bolsa nova). O roteiro `docs/evidencias/issue-415/verificar.mjs` foi ajustado em dois pontos, porque a Aventura agora abre na aba Aventuras e o Inventário mostra o nome do objeto em alemão: ele clica em Diário ao abrir e confere o item pelo nome. Resultado: 25 rotas, 10 contratempos reparados, 25 checagens de layout e 0 erros de JavaScript, em Chromium headless no fallback 2.5D, sem GPU física.

@@ -55,7 +55,7 @@ async function openProfile(lang, nivel, width = 390, height = 844, isMobile = wi
   await page.goto(origin + '/#hoje', { waitUntil: 'domcontentloaded' })
   await button(page, 'Jogar').click()
   await button(page, 'Aventura').click()
-  await button(page, 'Diário').waitFor()
+  await button(page, 'Diário').click()
   return { browser, context, page }
 }
 
@@ -94,7 +94,7 @@ async function loadMissionData(page, id) {
       def: s.def,
       meta: MISSOES.find(m => m.id === id),
       lines: Object.fromEntries(es.filter(e => e.desafio).map(e => [e.id, s.lineFor(e.id)])),
-      glosas: Object.fromEntries(es.flatMap(e => Object.keys(e.dar || {})).map(i => [i, WORLD_CATALOG.get(i)?.glosa])),
+      glosas: Object.fromEntries(es.flatMap(e => Object.keys(e.dar || {})).map(i => [i, WORLD_CATALOG.get(i)?.nome])),
       memoria: Object.fromEntries(es.filter(e => e.lembra).map(e => [e.id, MEMORIA_MUNDO[e.lembra.npc][e.lembra.fato]])),
     }
   }, id)
@@ -152,7 +152,7 @@ async function playMission(page, id, nivel, passagens, opts = {}) {
       if (reloadAfterRepair) {
         await page.reload({ waitUntil: 'domcontentloaded' })
         await button(page, 'Aventura').click()
-        await button(page, 'Diário').waitFor()
+        await button(page, 'Diário').click()
         await card(page, id).getByLabel('Estado: em andamento').waitFor()
         const badgeText = await card(page, id).getByLabel('Estado: em andamento').innerText()
         assert.equal(badgeText.trim(), 'Em andamento', `Badge em andamento com caixa errada: ${badgeText}`)
@@ -188,7 +188,7 @@ async function playMission(page, id, nivel, passagens, opts = {}) {
       assert.ok(inv.items[item] >= n, `${id}: faltou item ${item}`)
       if (item === 'euro') continue
       assert.equal((await salvo(page, 'rpg/prov'))[item]?.quest, id)
-      await page.getByText(dados.glosas[item], { exact: true }).waitFor()
+      await page.getByText(dados.glosas[item], { exact: true }).first().waitFor()
     }
     await button(page, 'Diário').click()
   }
@@ -367,6 +367,7 @@ async function playMission(page, id, nivel, passagens, opts = {}) {
   await button(page, 'Ver o texto').click()
   await page.reload({ waitUntil: 'domcontentloaded' })
   await button(page, 'Aventura').click()
+  await button(page, 'Diário').click()
   await card(page, 'ms-investigacao').getByLabel('Estado: em andamento').waitFor()
   await card(page, 'ms-investigacao').getByRole('button').click()
   await button(page, regexInicio('Perguntar ao jardineiro Gerd')).click()
