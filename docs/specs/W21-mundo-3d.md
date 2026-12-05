@@ -210,5 +210,6 @@ Evidências em `docs/evidencias/luz-render/`.
 - [ ] Medir FPS num celular real (SwiftShader só dá proporção: 2x com sombra ≈ 3,4× o custo de 1x sem sombra em pixels)
 - [x] Sombra de contato sob pessoas e bichos (`contactShadow.ts`, um quad por boneco): no lugar de AO no celular, ancora o pé no chão em todos os perfis
 - [x] Celular no alto igual ao desktop (Caio, 05/12: "roda bem"): pós com AO, brilho e vinheta, sombra macia 2048 em ±20 m, até 2,5x, árvores HD; a resolução dinâmica segue como rede
+- [x] Print do Caio no desktop (05/12, "baixíssima resolução"): névoa do pacote HD de 16–84 m para 45–170 m, supersampling 1,5x em monitor 1x, anisotropia no máximo da placa em toda textura
 - [x] Correção de cor no pós do desktop (`grade.ts`: saturação 1,12 e vinheta leve antes do ACES)
 - [x] Direção "Stylized Diorama" (05/12): calor e saturação no tone mapping (`installDioramaToneMapping`, custo zero, vale no celular); o passe do desktop ficou só com a vinheta

@@ -248,6 +248,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const sp = label(s.badge, 0.48, '#ef4444', '#fff'); sp.position.set(at.x, b ? 4.2 : 3.4, at.z); overlay.add(sp); marks.push(sp)
     }
     npcs = list
+    sharpen()
   }
   await buildNpcs(o.placed, o.stations)
   let placedNow = o.placed
@@ -416,7 +417,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       g0.visible = plaza.visible = false
 
       scene.backgroundRotation.y = scene.environmentRotation.y = HD_SKY_YAW
-      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? '#dadde0' : w.fog, 16, 84)
+      // névoa longe e fina: a 16 m ela lavava a praça e o fundo parecia de baixa resolução (print do Caio, 05/12)
+      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? '#dadde0' : w.fog, 45, 170)
       scene.environmentIntensity = 0.68
       hemi.color.set('#e8f1ff')
       hemi.intensity = scene.environment ? 0.86 : 1.45
@@ -487,8 +489,23 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     })
     await Promise.all([skylineReady, ...swaps, ...houses, ...extras])
     hdCount = (w.decor || []).length
+    sharpen()
   }
   let hdCount = 0
+  /** Anisotropia no máximo da placa (em geral 16) em toda textura com mipmap: chão e fachadas vistos de lado
+   *  ficam nítidos em vez de borrar a poucos metros. Custo de GPU desprezível. */
+  const maxAniso = renderer.capabilities.getMaxAnisotropy()
+  function sharpen() {
+    scene.traverse(x => {
+      const m = x as THREE.Mesh
+      if (!m.isMesh || !m.material) return
+      for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) {
+        for (const t of [mt.map, mt.normalMap, mt.roughnessMap, mt.aoMap, mt.metalnessMap]) {
+          if (t && t.anisotropy < maxAniso && t.generateMipmaps !== false && t.minFilter !== THREE.NearestFilter) { t.anisotropy = maxAniso; t.needsUpdate = true }
+        }
+      }
+    })
+  }
   /** Árvores HD (300 mil triângulos): no perfil leve voltam a ser a árvore simples, inclusive se ele vier depois. */
   const hdTrees: { x: THREE.Object3D; i: number; f?: { o: THREE.Object3D } }[] = []
   function treeLod() {
