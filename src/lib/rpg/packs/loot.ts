@@ -13,6 +13,7 @@ import type { CollectionDef } from '../collections'
 import type { Npc, StoryPack } from '../stories'
 import { HERBARIO_COL, HERBARIO_ITEMS } from './loot-herbario'
 import { TROEDEL_ITEMS, TROEDEL_VENDA } from './loot-troedel'
+import { BERTHIER_ITEMS } from './loot-berthier'
 
 export interface LootFala {
   fala: string // texto na língua do lugar (placa, vitrine, recado, fala)
@@ -145,6 +146,7 @@ export const LOOT_ITEMS: ItemDef[] = [
   { id: 'loot-teekanne', kind: 'objeto', nome: 'eine Teekanne', glosa: 'um bule (que não era para levar)', origem: 'rua', usos: [], raridade: 'comum' },
   ...HERBARIO_ITEMS,
   ...TROEDEL_ITEMS,
+  ...BERTHIER_ITEMS,
   { id: 'loot-schluessel', kind: 'objeto', nome: 'ein Schlüsselbund mit rotem Anhänger', glosa: 'molho de chaves com chaveiro vermelho, achado no Bächle', origem: 'gerberau', usos: ['loot-achados-perdidos'], raridade: 'comum', protegido: true, unico: true },
 ]
 

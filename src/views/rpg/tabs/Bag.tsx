@@ -23,8 +23,10 @@ import {
   kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
   colher, comprarPapel, comprarPassagem, correio, naFranca, naPrensa, papelDoLivro, prensar, prontaEm, repetidoDaGreta, retirar,
   anuncioDoDia, atender, atendeu, servem,
+  berthierNaFeira, encomendaCompleta, encomendaEntregue, entregarEncomenda,
   comprarTroedel, comprouTroedel, falaDoFecho, pechinchar, precoCombinado, troedelDoDia, responderFala, falasFeitas, acertosDoDia,
 } from '../../../lib/rpg/economia'
+import { BERTHIER_FIM, ENCOMENDAS } from '../../../lib/rpg/packs/loot-berthier'
 import { PAPEL, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada, type Planta } from '../../../lib/rpg/packs/loot-herbario'
 import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
 
@@ -54,6 +56,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const [lidoFaller, setLidoFaller] = useState<string | null>(null)
   const [lidoAviso, setLidoAviso] = useState(false)
   const [lidoAnuncio, setLidoAnuncio] = useState<string | null>(null)
+  const [lidasEnc, setLidasEnc] = useState<string[]>([])
   // traduzir ou tocar numa palavra da placa conta como ajuda: a leitura sai como assistida
   const [kisteAjuda, setKisteAjuda] = useState(false)
   const [cidade, setCidade] = useState<'de' | 'fr'>('de')
@@ -245,6 +248,20 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
             </>}
           </section>
         })()}
+
+        {berthierNaFeira(dia) ? <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Weihnachtsmarkt · barraca da {WORLD_NPCS['loot-mme-berthier']?.nome}</h3>
+          <p className="text-[14px]">A florista de Saint-Claire veio ao mercado de Natal com flores secas e uma lista de encomendas dos clientes dela, escrita em francês. {encomendaCompleta(inv) ? '' : 'Ela paga bem pelo que está na lista.'}</p>
+          {ENCOMENDAS.map(e => encomendaEntregue(inv, e.item)
+            ? <p key={e.item} className="flex gap-2 items-baseline text-[14px]"><Icon n="check" size={15} />Para {e.cliente}: {glosa(e.item)} · entregue</p>
+            : !lidasEnc.includes(e.item)
+              ? <button key={e.item} className="btn justify-start text-left" onClick={() => setOpen({ key: `encomenda/${e.item}`, fala: e.fala, lingua: 'fr', then: () => setLidasEnc(l => [...l, e.item]) })}><Icon n="scroll" size={18} /><span>Ler a linha para {e.cliente}<span className="block text-[12.5px] text-muted">em francês</span></span></button>
+              : <button key={e.item} className="btn justify-start text-left" disabled={count(inv, e.item) === 0}
+                  onClick={() => apply(entregarEncomenda(inv, dia, e.item, CAT), { lugar: 'Weihnachtsmarkt', com: 'loot-mme-berthier' }, { chave: `loot:encomenda:${e.item}`, skills: ['barganha'] }, encomendaCompleta({ ...inv, ops: [...inv.ops, `loot:encomenda:${e.item}`] }) ? `« ${BERTHIER_FIM.fr} » (${BERTHIER_FIM.pt})` : '« Merci ! »')}>
+                <Icon n="diamond" size={18} /><span>Entregar {glosa(e.item)} para {e.cliente} · {e.paga} €<span className="block text-[12.5px] text-muted">{count(inv, e.item) === 0 ? 'você não tem: passa pelo Trödelstand do Stühlinger (um objeto por dia)' : `o antiquário pagaria ${oferta(e.item, aval) ?? 0} €`}</span></span>
+              </button>)}
+          {encomendaCompleta(inv) && <p className="text-[13.5px]">Lista completa. A forma de kougelhopf da avó dela está na sua bolsa, para a cozinha de casa.</p>}
+        </section> : !encomendaCompleta(inv) && <p className="text-[13px] text-muted">A Madame Berthier traz encomendas de Saint-Claire ao Weihnachtsmarkt (do fim de novembro a 23 de dezembro).</p>}
 
         <section className="card p-3 grid gap-2">
           <h3 className="display text-[17px]">{WORLD_NPCS['loot-herr-faller']?.nome}, colecionador</h3>

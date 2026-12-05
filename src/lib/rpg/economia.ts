@@ -11,6 +11,8 @@ import { applyOp, count, type Catalog, type Inventory, type OpResult } from './i
 import { montar, progress } from './collections'
 import { KISTEN, anuncios, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
 import type { SkillLog } from './skills'
+import { ENCOMENDAS } from './packs/loot-berthier'
+import { eventById, inWindow } from './calendar'
 import { TROEDEL, TROEDEL_FECHA, TROEDEL_ITEMS, type Troedel } from './packs/loot-troedel'
 import { PAPEL, PAPEL_DO_LIVRO, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada } from './packs/loot-herbario'
 
@@ -234,4 +236,27 @@ export function falaDoFecho(t: Troedel, acertos: number, barganha = 0) {
   const base = acertos >= 3 ? TROEDEL_FECHA.todos(p) : acertos >= 1 ? TROEDEL_FECHA.meio(p) : TROEDEL_FECHA.nada(p)
   const extra = precoPechinchado(t, acertos, barganha) < p
   return extra ? { de: `${base.de} ${TROEDEL_FECHA.barganha.de}`, pt: `${base.pt} ${TROEDEL_FECHA.barganha.pt}` } : base
+}
+
+// ── Encomendas da Madame Berthier (fatia 5): só no Weihnachtsmarkt. ──
+// A barraca existe na janela real do mercado de Natal (calendar.ts). Cada linha da lista se entrega uma vez;
+// a lista completa rende a forma de kougelhopf. Ler a linha em francês é o que diz qual objeto serve.
+export function berthierNaFeira(dia: string): boolean {
+  const ev = eventById('weihnachtsmarkt')
+  return !!ev && inWindow(ev, new Date(`${dia}T12:00:00`))
+}
+export const encomendaEntregue = (inv: Inventory, item: string) => inv.ops.includes(`loot:encomenda:${item}`)
+export function entregarEncomenda(inv: Inventory, dia: string, item: string, cat: Catalog): OpResult {
+  if (!berthierNaFeira(dia)) return { ok: false, inv, motivo: 'a Madame Berthier só vem a Freiburg no mercado de Natal' }
+  const e = ENCOMENDAS.find(x => x.item === item)
+  if (!e) return { ok: false, inv, motivo: 'isso não está na lista dela' }
+  const r = applyOp(inv, { id: `loot:encomenda:${item}`, kind: 'vender', remove: { [item]: 1 }, add: { euro: e.paga } }, cat)
+  // a última linha entregue já traz o presente
+  if (r.ok && !r.repetida && encomendaCompleta(r.inv)) { const p = receberPresente(r.inv, cat); if (p.ok) return { ...p, repetida: false } }
+  return r
+}
+export const encomendaCompleta = (inv: Inventory) => ENCOMENDAS.every(e => encomendaEntregue(inv, e.item))
+export function receberPresente(inv: Inventory, cat: Catalog): OpResult {
+  if (!encomendaCompleta(inv)) return { ok: false, inv, motivo: 'ainda faltam coisas da lista' }
+  return applyOp(inv, { id: 'loot:encomenda:fim', kind: 'obter', add: { 'loot-kougelhopf-form': 1 } }, cat)
 }
