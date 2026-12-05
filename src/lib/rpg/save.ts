@@ -1,5 +1,6 @@
 // Persistência do RPG (D-91): o personagem tem um inventário só, para todas as regiões, em `rpg/inv`;
-// cada quest guarda o progresso em `rpg/quest-<id>`. A evidência linguística não fica aqui: vai para
+// histórias legadas guardam progresso em `rpg/quest-<id>`; missões locais com idioma no ID
+// ficam em `l-<lang>/rpg/quests/<id>`. A evidência linguística vai para
 // `l-<lingua>/events` pelo log W01. Uma versão nova da quest recomeça o progresso sem tocar no inventário,
 // e as recompensas já pagas continuam pagas (as chaves de operação levam a versão).
 import { estadoGravando } from './gravando'
@@ -11,7 +12,10 @@ import { cleanSkillLog, type SkillLog } from './skills'
 import { cleanProvenance, type Provenance } from './provenance'
 
 export const INV_PATH = 'rpg/inv'
-export const questPath = (id: string) => `rpg/quest-${id}`
+export const questPath = (id: string) => {
+  const lang = /^ms-([a-z]{2})-/.exec(id)?.[1]
+  return lang ? `l-${lang}/rpg/quests/${id}` : `rpg/quest-${id}`
+}
 
 export function cleanInventory(x: unknown): Inventory {
   const v = x as Inventory | null

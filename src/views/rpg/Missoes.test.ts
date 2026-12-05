@@ -6,7 +6,7 @@ import { enumerarCaminhos } from '../../lib/rpg/packs/missoes/caminhos'
 import { abandonar, start, step } from '../../lib/rpg/quest'
 import { cleanRun } from '../../lib/rpg/save'
 import { storyOf, WORLD_CATALOG } from '../../lib/rpg/stories'
-import { ESTADO_LABEL, edgeAssisted, edgeErrors, estadoMissao, markEdgeAssisted, markEdgeError, missoesPara, resolveChallengeEdge } from './Missoes'
+import { ESTADO_LABEL, edgeAssisted, edgeErrors, estadoMissao, markEdgeAssisted, markEdgeError, missoesPara, resolveChallengeEdge, tituloMissoes } from './Missoes'
 
 describe('cartões das missões', () => {
   it('limita as missões à língua/região de estudo, inclusive nos 25 cadernos', () => {
@@ -14,7 +14,11 @@ describe('cartões das missões', () => {
       const visiveis = missoesPara(code)
       expect(visiveis).toEqual(MISSOES.filter(m => m.lingua === code && m.regiao.startsWith(code + '-')))
     }
-    expect(missoesPara('fr')).toEqual([])
+    expect(missoesPara('fr')).toHaveLength(5)
+    expect(missoesPara('fr').every(m => m.id.startsWith('ms-fr-'))).toBe(true)
+    expect(missoesPara('de')).toHaveLength(10)
+    expect(tituloMissoes('fr')).toBe('Missões de Saint-Claire')
+    expect(tituloMissoes('de')).toBe('Missões de Freiburg')
   })
 
   it('organiza as dez missões em dois grupos de cinco, sem perder cartões nem misturar cadernos', () => {
@@ -24,7 +28,7 @@ describe('cartões das missões', () => {
     expect(conversa.map(m => m.id)).toEqual(['ms-vizinho', 'ms-malentendido', 'ms-perdido', 'ms-festa', 'ms-segredo'])
     expect(new Set([...afazeres, ...conversa])).toEqual(new Set(missoesPara('de')))
     expect(missoesPara('de')).toHaveLength(10)
-    for (const { code } of LANGS.filter(l => l.code !== 'de')) {
+    for (const { code } of LANGS.filter(l => l.code !== 'de' && l.code !== 'fr')) {
       expect(missoesPara(code, 'Afazeres e ofícios')).toEqual([])
       expect(missoesPara(code, 'Gente e conversa')).toEqual([])
     }

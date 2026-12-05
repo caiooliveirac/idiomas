@@ -24,7 +24,7 @@ export const PILOT_NPCS: Record<string, { nome: string; papel: string; lingua: s
   'herr-meier': { nome: 'Herr Meier', papel: 'dono da banca vizinha', lingua: 'de' },
   'herr-brandt': { nome: 'Herr Brandt', papel: 'antiquário', lingua: 'de' },
   'mme-laurent': { nome: 'Madame Laurent', papel: 'padeira', lingua: 'fr' },
-  'theo-laurent': { nome: 'Théo', papel: 'filho dela, no café', lingua: 'fr' },
+  'theo-laurent': { nome: 'Théo Laurent', papel: 'filho dela, no café', lingua: 'fr' },
 }
 
 export const PILOT_CATALOG = catalog(PILOT_ITEMS)

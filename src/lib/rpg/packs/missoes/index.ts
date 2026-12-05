@@ -9,9 +9,15 @@ import { MALENTENDIDO } from './malentendido'
 import { PERDIDO } from './perdido'
 import { FESTA } from './festa'
 import { SEGREDO } from './segredo'
+import { ENTREGA_FR } from './fr/entrega'
+import { INVESTIGACAO_FR } from './fr/investigacao'
+import { TROCA_FR } from './fr/troca'
+import { RADIO_FR } from './fr/radio'
+import { PERDIDO_FR } from './fr/perdido'
+import { ESQUECIDO_NPCS } from '../relogio-esquecido'
 import type { MissaoDef, MissaoMeta } from './tipos'
 
-// As dez missões autorais fixas de Freiburg. Diário, catálogo e testes leem a lista.
+// Missões autorais fixas por região: Freiburg e Saint-Claire. Diário, catálogo e testes leem a lista.
 const CONTEUDO: readonly MissaoDef[] = [
   ENTREGA,
   INVESTIGACAO,
@@ -23,6 +29,7 @@ const CONTEUDO: readonly MissaoDef[] = [
   PERDIDO,
   FESTA,
   SEGREDO,
+  ENTREGA_FR, INVESTIGACAO_FR, TROCA_FR, RADIO_FR, PERDIDO_FR,
 ]
 
 export const MISSOES: readonly MissaoMeta[] = CONTEUDO.map(m => ({
@@ -33,7 +40,9 @@ export const MISSOES: readonly MissaoMeta[] = CONTEUDO.map(m => ({
 export const MISSOES_PACK: StoryPack = {
   id: 'missoes',
   items: CONTEUDO.flatMap(m => m.items),
-  npcs: Object.assign({}, ...CONTEUDO.map(m => m.npcs)),
+  // Nadia, Inès e Lucie têm identidade canônica no relógio; aqui apenas referenciamos
+  // as mesmas pessoas, sem redeclarar IDs no catálogo de StoryPacks.
+  npcs: Object.fromEntries(Object.entries(Object.assign({}, ...CONTEUDO.map(m => m.npcs))).filter(([npc]) => !Object.hasOwn(ESQUECIDO_NPCS, npc))) as StoryPack['npcs'],
   diario: MISSOES.map(({ id, nome }) => ({ id, nome })),
   fatos: Object.assign({}, ...CONTEUDO.map(m => m.fatos)),
   memoria: CONTEUDO.reduce((acc, m) => {

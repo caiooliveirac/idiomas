@@ -75,6 +75,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [storyTalk, setStoryTalk] = useState<StoryFocus | null>(null)
   const [guide, setGuide] = useState(false)
   const [diary, setDiary] = useState(false)
+  const [localDiary, setLocalDiary] = useState(false)
   const [refreshingStory, setRefreshingStory] = useState(false)
   const queuedWalk = useRef<string | null>(null)
   const [doorBusy, setDoorBusy] = useState(false)
@@ -511,6 +512,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         <button className="btn sm ghost" onClick={() => engine.current?.orbit(-Math.PI / 4)} aria-label="Girar a câmera para a direita" disabled={covered}>↻</button>
         <button className="btn sm ghost" onClick={() => engine.current?.setQuality(quality === 'leve' ? 'alta' : 'leve')} aria-pressed={quality === 'leve'} disabled={covered}>Leve</button>
         {ready && routeAt(ready.region.id) && <button className="btn sm ghost" onClick={walkToRail}>Ir à estação</button>}
+        {p.code === 'fr' && <button className="btn sm" disabled={covered} onClick={() => { setLocalDiary(true); setDiary(true) }} aria-haspopup="dialog">Aventura</button>}
         {showStory && <button className="btn sm ghost" onClick={() => setGuide(true)} aria-haspopup="dialog" title={objective?.node.lugar}>Pistas e Bolsa</button>}
         {!!ready?.region.exits.length && <div className="connected-exits" role="group" aria-label="Caminhos e portas">
           {ready.region.exits.map(exit => (
@@ -630,9 +632,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       {storyTalk && ready && isCurrent(storyTalk) && <StoryPanel key={`${storyTalk.visit}:${storyTalk.target.id}`} interaction={storyTalk} snapshot={storySnapshot}
         now={clock} close={closeStory} onSnapshot={updateStory} walk={walkStory} board={board}
         studyAction={storyStudy && { label: storyStudy.label, run: () => { closeStory(); storyStudy.run() } }} />}
-      {guide && ready && <StoryGuide snapshot={storySnapshot} now={clock} region={ready.region} close={closeGuide} walk={walkStory} openDiary={() => { setGuide(false); setDiary(true) }}
+      {guide && ready && <StoryGuide snapshot={storySnapshot} now={clock} region={ready.region} close={closeGuide} walk={walkStory} openDiary={() => { setGuide(false); setLocalDiary(false); setDiary(true) }}
         inspect={(id,name) => { setGuide(false); setStoryTalk({ region: ready.region, visit: ready.visit, target: { id, label: name, kind: 'prop' } }) }} />}
-      {diary && <Adventure lang={p.code} initialStoryId={ESQUECIDO_ID} onClose={closeDiary} />}
+      {diary && <Adventure lang={p.code} initialStoryId={localDiary ? undefined : ESQUECIDO_ID} onClose={closeDiary} />}
       {rail.trip && <TrainScene rail={rail} available={!!ready} event={railEvent}
         error={boardError} retry={arrivalFailed} retryArrival={tryArrival}
         retryBoarding={() => setBoardAttempt(n => n + 1)} cancelTrip={() => {

@@ -1,4 +1,4 @@
-// Diário das missões autorais de Freiburg (#391). A mesma lista alimenta os testes e o registro.
+// Diário das missões autorais por região (#391, #426). A mesma lista alimenta os testes e o registro.
 import { useState } from 'react'
 import { MISSOES } from '../../lib/rpg/packs/missoes'
 import type { FalhaMissao, MissaoMeta } from '../../lib/rpg/packs/missoes/tipos'
@@ -8,6 +8,13 @@ import { storyOf } from '../../lib/rpg/stories'
 
 export const missoesPara = (lang: string, grupo?: MissaoMeta['grupo']) =>
   MISSOES.filter(m => m.lingua === lang && m.regiao.startsWith(lang + '-') && (!grupo || m.grupo === grupo))
+
+// Nome da região de conteúdo, não da língua do caderno nem do título atual da quest.
+const NOMES_REGIAO: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-claire': 'Saint-Claire' }
+export const tituloMissoes = (lang: string) => {
+  const regiao = missoesPara(lang)[0]?.regiao
+  return regiao ? 'Missões de ' + (NOMES_REGIAO[regiao] || regiao) : 'Missões locais'
+}
 
 export const ESTADO_LABEL: Record<'nova' | 'em andamento' | 'concluída', string> = {
   nova: 'Nova',
@@ -62,15 +69,41 @@ export function Missoes({ lang, runs, inv, expanded, onToggle, onPlay }: {
   const grupos = [...new Set(missoes.map(m => m.grupo))]
   const visiveis = grupos.filter(g => !grupo || g === grupo)
   return (
-    <section aria-labelledby="missoes-freiburg" className="grid gap-2 min-w-0">
+    <section aria-labelledby="missoes-regiao" className="grid gap-2 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 id="missoes-freiburg" className="display text-[20px]">Missões de Freiburg</h2>
+          <h2 id="missoes-regiao" className="display text-[20px]">{tituloMissoes(lang)}</h2>
           <p className="text-[13px] text-muted">{feitas}/{missoes.length} concluídas · escolha como ajudar.</p>
         </div>
         <button className="btn sm ghost" aria-expanded={expanded} aria-controls="missoes-cartoes" onClick={onToggle}>{expanded ? 'Recolher lista' : 'Mostrar missões'}</button>
       </div>
       <div id="missoes-cartoes" hidden={!expanded} className={expanded ? 'grid gap-3' : undefined}>
+        {missoes.length <= 5 ? (
+          <div className="grid gap-2">
+            {missoes.map(m => {
+              const run = runs[m.id]
+              const estado = run ? estadoMissao(m, run, inv) : null
+              const acao = estado === 'concluída' ? 'Ver conclusão' : estado === 'em andamento' ? 'Continuar missão' : 'Iniciar missão'
+              return <article key={m.id} data-missao={m.id} className="card border rounded-xl p-2.5 grid gap-1.5 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted">{m.tipo}</p>
+                    <h3 className="display text-[16px] leading-tight">{m.nome}</h3>
+                  </div>
+                  <span className="rounded-full border px-2 py-0.5 text-[11.5px] shrink-0" aria-label={estado ? 'Estado: ' + estado : 'Carregando progresso'}>{estado ? ESTADO_LABEL[estado] : 'Carregando…'}</span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <details className="text-[12.5px] min-w-0 flex-1">
+                    <summary className="cursor-pointer">{estado === 'concluída' ? 'Caminho concluído' : 'Caminhos e recompensa'}</summary>
+                    {run?.terminada ? <p>{m.finais[run.no]}</p> : <ul className="list-disc pl-4">{m.caminhos.map(c => <li key={c}>{c}</li>)}</ul>}
+                    <p><b>Recompensa:</b> {m.recompensas}</p>
+                  </details>
+                  <button className="btn sm" aria-label={acao + ': ' + m.nome} disabled={!run} onClick={() => onPlay(m.id)}>{acao}</button>
+                </div>
+              </article>
+            })}
+          </div>
+        ) : <>
         <div role="group" aria-label="Filtrar missões por grupo" className="flex flex-wrap gap-1.5">
           <button className={'btn sm' + (!grupo ? ' y' : '')} aria-pressed={!grupo} onClick={() => setGrupo(undefined)}>Todas</button>
           {grupos.map(g => <button key={g} className={'btn sm' + (grupo === g ? ' y' : '')} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{g}</button>)}
@@ -107,6 +140,7 @@ export function Missoes({ lang, runs, inv, expanded, onToggle, onPlay }: {
             </div>
           </section>
         })}
+        </>}
       </div>
     </section>
   )

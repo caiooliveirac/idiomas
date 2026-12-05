@@ -8,6 +8,7 @@ import { FATOS_MUNDO, MEMORIA_MUNDO, WORLD_CATALOG, WORLD_NPCS, HISTORIAS, story
 import { validate } from '../../validate'
 import { LUGARES } from '../../routines'
 import { MISSOES } from './index'
+import { LUGARES_SAINT_CLAIRE } from './tipos'
 import { contextos, enumerarCaminhos } from './caminhos'
 
 const cat = WORLD_CATALOG
@@ -49,7 +50,8 @@ describe.each(MISSOES)('$nome ($id)', m => {
     expect(m.caminhos).toEqual(Object.values(m.finais))
     expect(m.recompensas.trim()).not.toBe('')
     for (const n of def.nos) {
-      expect(LUGARES[n.lugar], n.lugar).toBeDefined()
+      expect(LUGARES[n.lugar] || (m.lingua === 'fr' ? LUGARES_SAINT_CLAIRE[n.lugar] : undefined), n.lugar).toBeDefined()
+      if (n.saidas.length) expect(n.ajuda, n.id).toHaveLength(5)
       for (const e of n.saidas) {
         if (e.npc) expect(WORLD_NPCS[e.npc], e.id).toBeDefined()
         for (const f of e.marca || []) expect(FATOS_MUNDO[f], e.id).toBeTruthy()
@@ -405,5 +407,48 @@ describe('regras próprias das missões de gente e conversa', () => {
     const elogio = cat.get('ms-emprego-elogio')!
     expect(elogio.kind).toBe('lembranca')
     expect(elogio.nome).toContain('Garderobe')
+  })
+})
+
+describe('Saint-Claire (#426)', () => {
+  it('cinco histórias usam os dez moradores e os dez lugares do elenco acordado, sem misturar falas', () => {
+    const francesas = MISSOES.filter(m => m.lingua === 'fr')
+    expect(francesas).toHaveLength(5)
+    const npcs = new Set<string>(), lugares = new Set<string>()
+    for (const m of francesas) {
+      expect(m.id).toMatch(/^ms-fr-/)
+      expect(m.regiao).toBe('fr-saint-claire')
+      const def = storyOf(m.id, 'B1')!.def
+      for (const n of def.nos) {
+        expect(n.regiao).toBe(m.regiao)
+        lugares.add(n.lugar)
+        for (const e of n.saidas) {
+          if (e.npc) npcs.add(e.npc)
+          if (e.lembra) npcs.add(e.lembra.npc)
+          if (e.desafio) expect(e.desafio.lingua).toBe('fr')
+        }
+      }
+      for (const c of enumerarCaminhos(def, cat)) {
+        // O final incorpora recompensa concreta e uma memória específica da rota.
+        const final = def.nos.flatMap(n => n.saidas).find(e => e.id === c.passagens.at(-1))!
+        expect(Object.keys(final.dar || {})).not.toHaveLength(0)
+        expect(final.lembra).toBeDefined()
+        expect(final.op).toBe(m.id + '-fecho')
+        expect(c.run.evidencias.some(e => e.lingua === 'fr')).toBe(true)
+      }
+    }
+    expect(lugares).toEqual(new Set(Object.keys(LUGARES_SAINT_CLAIRE)))
+    // Colette, Nadia, Yasmine também aparecem como destinatárias de rota, Lucie é a origem da entrega.
+    expect([...npcs]).toEqual(expect.arrayContaining(['nadia', 'ines', 'sc-marcel', 'sc-odile', 'sc-bastien', 'sc-colette', 'sc-theo', 'sc-yasmine', 'sc-gaspard']))
+  })
+
+  it('o recado da rádio exige leitura e escrita controlada (ou modelo assistido) em todos os finais', () => {
+    const s = storyOf('ms-fr-radio', 'A0')!
+    for (const c of enumerarCaminhos(s.def, cat)) {
+      expect(c.run.evidencias.some(e => e.modalidade === 'ler')).toBe(true)
+      const escrita = c.run.evidencias.find(e => e.modalidade === 'escrever')!
+      expect(escrita).toBeDefined()
+      expect(s.lineFor(escrita.edge)?.respostaDigitada).toBe(true)
+    }
   })
 })

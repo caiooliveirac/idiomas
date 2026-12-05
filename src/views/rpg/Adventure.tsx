@@ -15,7 +15,7 @@ import { momentoCurado } from '../../lib/rpg/revisao/adaptador'
 import { ReencontroHistoria } from './revisao/ReencontroHistoria'
 import { norm, tokenize } from '../../lib/text'
 import { speak } from '../../lib/claude'
-import { encounterEvent, logEvent, mergeEvents, readEvents, type LearningEvent, type Modality } from '../../lib/events'
+import { encounterEvent, flushEvents, logEvent, mergeEvents, readEvents, type LearningEvent, type Modality } from '../../lib/events'
 import { TapText } from '../WordSheet'
 import { glossForLine, unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count, type Inventory } from '../../lib/rpg/items'
@@ -29,15 +29,18 @@ import { loadClasse } from '../../lib/rpg/bancadaSave'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
 import { LUGARES, ondeEsta } from '../../lib/rpg/routines'
 
-import { agoraDoJogo, CLOCK_EVENT, cleanRelogio, elenco, loadRelogio, loadMemoria, relogioInicial } from '../../lib/rpg/npc'
+import { agoraDoJogo, CLOCK_EVENT, cleanRelogio, elenco, loadRelogio, loadMemoria, moradorPorId, registrarFavor, saveMemoria, relogioInicial } from '../../lib/rpg/npc'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
 import { Notebook } from './tabs/Notebook'
 import { Almanaque } from './tabs/Almanaque'
 import { Challenge } from './Challenge'
-import { ContratempoMissao, Missoes, edgeAssisted, edgeErrors, markEdgeAssisted, markEdgeError, missoesPara, resolveChallengeEdge } from './Missoes'
+import { ContratempoMissao, Missoes, edgeAssisted, edgeErrors, markEdgeAssisted, markEdgeError, missoesPara, resolveChallengeEdge, tituloMissoes } from './Missoes'
 import { MISSOES } from '../../lib/rpg/packs/missoes'
+import { registrarEvidenciaLocal, type TentativaMissao } from '../../lib/rpg/packs/missoes/evidencia'
+import { LUGARES_SAINT_CLAIRE } from '../../lib/rpg/packs/missoes/tipos'
+import { MEMORIA_MUNDO } from '../../lib/rpg/stories'
 import { useSessaoDiretor } from './useSessaoDiretor'
 import { Aventuras } from './tabs/Aventuras'
 import { Bag } from './tabs/Bag'
@@ -70,10 +73,12 @@ let pedidaInstancia: string | null = null
 if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const detail = (e as CustomEvent).detail; const a = detail?.aba; pedidaInstancia = typeof detail?.aventura === 'string' ? detail.aventura : null; if (a === 'vizinhos') pedida = 'pessoas'; else if (['aventuras', 'diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
 export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: string; onClose: () => void; initialStoryId?: string }) {
-  const [storyId, setStoryId] = useState(initialStoryId)
+  // O Diário francês abre a lista local, sem selecionar automaticamente uma missão.
+  const [storyId, setStoryId] = useState(() => MISSOES.some(m => m.id === initialStoryId && m.lingua !== lang) ? PILOT_ID : initialStoryId)
+  const [listaLocal, setListaLocal] = useState(lang === 'fr' && initialStoryId === PILOT_ID)
   const [visitId, setVisitId] = useState<string | null>(null)
-  const level = levelOf('de')
-  const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
+  const level = levelOf(lang)
+  const story = useMemo(() => storyOf(storyId, level) || storyOf(PILOT_ID, level)!, [storyId, level])
   const visit = useMemo(() => visitId ? storyOf(visitId, level) : null, [visitId, level])
   const def = story.def
   const lineFor = story.lineFor
@@ -177,7 +182,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   }, [lang])
   useEffect(() => {
     if (tab === 'diario') diarioRef.current?.closest('.hud-win-b')?.scrollTo({ top: 0 })
-  }, [storyId, tab])
+  }, [storyId, tab, listaLocal])
   useEffect(() => {
     db.idle().then(loadBonds).then(w0 => {
       const d = today()
@@ -198,6 +203,8 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   const states = useMemo(() => Object.fromEntries(Object.entries(evs).map(([l, ev]) => [l, unitStates(ev)])), [evs])
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
   const playDiary = (id: string) => {
+    if (MISSOES.some(m => m.id === id && m.lingua !== lang)) return
+    setListaLocal(false)
     if (storyOf(id, level)?.visita) { setVisitId(id); return }
     setStoryId(id); setMsg(null); setHint(null); setOpen(null); setMostrarMissoes(false)
   }
@@ -239,7 +246,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
     if (missao) db.flushDelayed()
   }
 
-  const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
+  const go = (edgeId: string, extra?: TentativaMissao) => {
     const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
     if (r.ok === false) { setMsg(r.motivo); return false }
     const e0 = nodeOf(def, run.no).saidas.find(x => x.id === edgeId)!
@@ -254,13 +261,15 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
     if (r.evidencia) {
       const tentativas = extra?.tentativas ?? 1
       const independente = r.evidencia.tipo === 'independente' && tentativas === 1
-      const e = logEvent({
-        kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
-        item: `${def.id}/${r.evidencia.edge.replace(/-ajuda$/, '')}`, hints: independente ? 0 : 1,
-        // independente só na 1ª tentativa sem ajuda; errar antes de acertar conta como prática assistida
-        meta: { rpg: def.id, tipo: independente ? 'independente' : 'assistida', tentativas, unidades: (extra?.unidades || []).join(',') },
-      }, r.evidencia.lingua)
+      const e = missao?.lingua === 'fr'
+        ? registrarEvidenciaLocal(def.id, r.evidencia, extra)
+        : logEvent({
+          kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
+          item: `${def.id}/${r.evidencia.edge.replace(/-ajuda$/, '')}`, hints: independente ? 0 : 1,
+          meta: { rpg: def.id, tipo: independente ? 'independente' : 'assistida', tentativas, unidades: (extra?.unidades || []).join(',') },
+        }, r.evidencia.lingua)
       if (e) setEvs(m => ({ ...m, [e.lang]: [...(m[e.lang] || []), e] }))
+      if (missao) void flushEvents().catch(() => {})
     }
     const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
@@ -272,6 +281,15 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
     }
     if (w2 && w2 !== bonds) commitBonds(w2)
+    // A fala de consequência é canônica em bonds (Pessoas). Quando a ficha da
+    // #425 estiver presente, o mesmo favor aparece também nos encontros da Cidade/3D.
+    if (missao?.lingua === 'fr' && r.run.terminada && e0.lembra) {
+      const { npc, fato } = e0.lembra
+      if (moradorPorId(npc, lang)) {
+        const descricao = MEMORIA_MUNDO[npc]?.[fato]?.pt || missao.finais[r.run.no]
+        void loadMemoria(lang).then(m => saveMemoria(lang, registrarFavor(m, npc, { id: fato, descricao }, today()))).catch(() => {})
+      }
+    }
     if (r.inv !== inv) registro.registrar(inv, r.inv, { ...origem, acao: e0.acao === 'comprar' ? 'comprar' : e0.acao === 'trocar' ? 'trocar' : e0.acao === 'entregar' ? 'entregar' : e0.tomar || e0.montar ? 'usar' : 'obter' }, pv)
     // O nó e a posse devem sobreviver à recarga logo após a passagem.
     db.flushDelayed()
@@ -310,9 +328,9 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   // Nos capítulos de prosa, o Diário é uma cena, não uma lista de todas as outras missões acima
   // dela. Os outros fios continuam a um toque e o gancho deste arco fica à vista ao concluir.
   const fioDoArco = (titulo: string) => !!story.arco && titulo.startsWith(story.arco.arc.titulo + ' · ')
-  const listaDiario = (
+  const cartoesMissoes = <Missoes lang={lang} runs={runs} inv={inv} expanded={mostrarMissoes} onToggle={() => setMostrarMissoes(v => !v)} onPlay={playDiary} />
+  const outrasHistorias = (
     <>
-      <Missoes lang={lang} runs={runs} inv={inv} expanded={mostrarMissoes} onToggle={() => setMostrarMissoes(v => !v)} onPlay={playDiary} />
       <div className="flex flex-wrap gap-2">
         {HISTORIAS.filter(h => !MISSOES.some(m => m.id === h.id) && !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
         {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
@@ -320,6 +338,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
       <Threads fios={scene && run.terminada ? arcos.fios.filter(f => !fioDoArco(f.titulo)) : arcos.fios} atual={storyId} onPlay={playDiary} />
     </>
   )
+  const listaDiario = <>{cartoesMissoes}{outrasHistorias}</>
   const tituloCena = scene && story.arco?.arc.capitulos.find(c => c.quest === def.id)?.titulo
 
   const conteudoDiario = (<>
@@ -330,7 +349,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
       <div className="card p-4">
         <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
         <p className="text-muted">{node.objetivo}</p>
-        <>{missao && <p className="mt-2 text-[13.5px]"><b>Caminho concluído:</b> {missao.finais[run.no]}</p>}</>
+        {missao && <p className="mt-2 text-[13.5px]"><b>Caminho concluído:</b> {missao.finais[run.no]}</p>}
         <p className="mt-2 text-[13.5px]">{story.fim}</p>
       </div>
     ) : (
@@ -371,10 +390,10 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
     )}
   </>)
 
-  const tabTitulo: Record<Tab, string> = { aventuras: 'Aventura', diario: tituloCena || def.titulo, cidade: 'Cidade', pessoas: 'Pessoas', bolsa: 'Bolsa', casa: 'Casa', caderno: 'Aprendi', oficio: 'Ofício' }
+  const tabTitulo: Record<Tab, string> = { aventuras: 'Aventura', diario: listaLocal ? 'Diário da Aventura' : tituloCena || def.titulo, cidade: 'Cidade', pessoas: 'Pessoas', bolsa: 'Bolsa', casa: 'Casa', caderno: 'Aprendi', oficio: 'Ofício' }
   return (
     <GameWindow title={tabTitulo[tab]} icon="scroll" wide onClose={() => { if (!diretorBusy && npcBusy !== true) onClose() }}
-      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : tab === 'cidade' ? 'Freiburg · encontros e calendário' : tab === 'pessoas' ? 'Relações e lembranças' : tab === 'caderno' ? 'Conhecimento e prática' : tab === 'diario' ? run.terminada ? 'Concluída' : lanterna ? node.lugar : `${REGION[node.regiao] || node.regiao} · ${LUGARES[node.lugar]?.nome || node.lugar}` : undefined}
+      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : tab === 'cidade' ? 'Freiburg · encontros e calendário' : tab === 'pessoas' ? 'Relações e lembranças' : tab === 'caderno' ? 'Conhecimento e prática' : tab === 'diario' ? listaLocal ? 'Saint-Claire · francês' : run.terminada ? 'Concluída' : lanterna ? node.lugar : `${REGION[node.regiao] || node.regiao} · ${LUGARES_SAINT_CLAIRE[node.lugar] || LUGARES[node.lugar]?.nome || node.lugar}` : undefined}
       actions={<span className="text-[13px] tabular-nums whitespace-nowrap" title="Carteira">€ {euros}</span>}>
       <div className="seg rola mb-3 rpg-tabbar aventura-tabs" role="group" aria-label="Abas da Aventura" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%', display: 'flex' }}>
         {lang === 'de' && <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'aventuras'} onClick={() => { setFoco(null); setTab('aventuras') }}>Aventuras</button>}
@@ -398,18 +417,34 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
         <Neighbors w={bonds} greet={greet} current={storyId} lang={lang} inv={inv} prov={prov} onDireta={() => { onClose(); goView('cards') }}
           onPlay={id => { playDiary(id); setTab('diario') }}
           onChange={commitBonds} />
+      ) : listaLocal ? (
+        <div className="grid gap-3 min-w-0" ref={diarioRef}>
+          {cartoesMissoes}
+          <details className="border rounded-lg p-3">
+            <summary className="text-[13.5px] cursor-pointer">Outras histórias e fios do Diário</summary>
+            <div className="grid gap-3 mt-3">{outrasHistorias}</div>
+          </details>
+        </div>
       ) : open && lineFor(open.id) ? (
-        <Challenge edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
+        <Challenge key={open.id} edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
+          missionHelp={missao?.lingua === 'fr' && node.ajuda ? {
+            text: node.ajuda[(run.ajuda[run.no] || 1) - 1],
+            next: () => { const h = nextHelp(def, run); commit(inv, h.run) },
+          } : undefined}
           priorAssisted={edgeAssisted(run, open.id)} priorErrors={edgeErrors(run, open.id)}
           onAssist={() => { const next = markEdgeAssisted(run, open.id); if (next !== run) commit(inv, next) }}
           onWrong={() => commit(inv, markEdgeError(run, open.id))}
-          onDone={(assisted, tentativas, unidades) => go(resolveChallengeEdge(open.id, assisted, tentativas, opts.some(o => o.edge.id === open.id + '-ajuda')), { tentativas, unidades })}
+          onDone={(assisted, tentativas, unidades, formato) => go(resolveChallengeEdge(open.id, assisted, tentativas, opts.some(o => o.edge.id === open.id + '-ajuda')), { tentativas, unidades, formato })}
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3 min-w-0" ref={diarioRef}>
           {missao ? (
             <div className="grid gap-2">
-              <button className="btn sm ghost justify-self-start" onClick={() => { playDiary(PILOT_ID); setMostrarMissoes(true) }}>← Missões de Freiburg</button>
+              <button className="btn sm ghost justify-self-start" onClick={() => {
+                if (lang === 'fr') { setListaLocal(true); setOpen(null); setHint(null); setMsg(null) }
+                else playDiary(PILOT_ID)
+                setMostrarMissoes(true)
+              }}>← {tituloMissoes(lang)}</button>
               <p className="text-[13px] text-muted">{missao.tipo} · {missao.nome}</p>
             </div>
           ) : !scene && listaDiario}

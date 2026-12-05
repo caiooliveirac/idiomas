@@ -47,3 +47,11 @@ export function comAjuda(e: Omit<Edge, 'id' | 'npc' | 'desafio' | 'assistida'>, 
 export const H = (...textos: NonNullable<QNode['ajuda']>): NonNullable<QNode['ajuda']> => textos
 
 export const FREIBURG = { lingua: 'de', regiao: 'de-altstadt' } as const
+
+// IDs do elenco compartilhado da #424; as missões não definem horários nem fichas de moradores.
+export const SAINT_CLAIRE = { lingua: 'fr', regiao: 'fr-saint-claire' } as const
+export const LUGARES_SAINT_CLAIRE: Record<string, string> = {
+  'fr-archives': 'Archives', 'fr-bibliotheque': 'Bibliothèque', 'fr-boulangerie': 'Boulangerie',
+  'fr-cafe': 'Café des Tilleuls', 'fr-place': 'Place du Marché', 'fr-gare': 'Gare',
+  'fr-bistrot': 'Bistrot', 'fr-radio': 'Radio', 'fr-gymnase': 'Gymnase', 'fr-kiosque': 'Kiosque à journaux',
+}
