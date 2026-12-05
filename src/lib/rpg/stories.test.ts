@@ -1,6 +1,6 @@
 // Contrato dos pacotes de história: toda frente que registra um StoryPack passa por aqui sem escrever teste novo.
 import { describe, expect, it } from 'vitest'
-import { BONDS, HISTORIAS, PACKS, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
+import { BONDS, HISTORIAS, PACKS, RELOGIO_ID, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
 import { unitById } from './curriculum'
 
@@ -18,12 +18,14 @@ describe('pacotes de história (StoryPack)', () => {
 
   // Cada grafo tem seu próprio timeout: o número de histórias cresce com o registro de pacotes.
   for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
+    // A feira das descobertas é o mesmo grafo exaustivo de relogio.test.ts, nas duas faixas.
+    // Só ela precisa de margem adicional no CI; os demais casos mantêm 5 s.
     it(`${p.id}: ${id} (${lv}) abre e passa no validador anti-softlock`, () => {
       const s = storyOf(id, lv)
       expect(s, `${p.id}: ${id}`).not.toBeNull()
       const r = validate(s!.def, WORLD_CATALOG)
       expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
-    })
+    }, id === RELOGIO_ID ? 30_000 : undefined)
   }
 
   it('todo NPC citado numa quest existe no elenco', () => {
