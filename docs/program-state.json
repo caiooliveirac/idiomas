@@ -367,7 +367,7 @@
       "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0 com humanos Quaternius, texturas PBR e céu HDRI do Poly Haven, NPCs em alemão, missões embutidas e Stadtarchiv estilizado em GLB CC0 (#105). Atualização #371: planta de/es (ROADMAP, #116); W24 beta de/fr (#237, 9b6b6ef), variantes #226 (55a3fc4). Publicação/uso/HD físico não aferidos",
       "spec": "docs/specs/W21-mundo-3d.md",
       "branch": "claude/project-thread-cx045e",
-      "prs": [101, 102, 103, 104, 106, 118, 119, 148, 206, 226],
+      "prs": [101, 102, 103, 104, 106, 116, 118, 119, 148, 206, 226],
       "next": "M6: operador confere kit/HD e publicação até 09/01/2027; Caio ensaia Altstadt no celular até 23/01, verifica Android e circuito até 27/02 (D-101); I-166/I-167 seguem backlog"
     },
     {

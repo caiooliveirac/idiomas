@@ -25,7 +25,7 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [x] Descobrir a origem do site em prod (mesmo repo, `main`, labctl)
 - [x] Plano com recomendação e decisões do Caio
 - [x] Sonda `/mcp` com `idiomas_ping` (sem dado do aluno), testada local
-- [x] Caio adiciona `https://idiomas.mnrs.com.br/mcp` como conector personalizado e o Artifact chama `idiomas_ping` (espera deploy e a publicação, que é da thread "Trazer textos reais da web"). **Atualização #371:** sonda histórica conferida conforme item Access abaixo ([#92 / 1e8953b](https://github.com/caiooliveirac/idiomas/commit/1e8953b)); não confirma conector autenticado da D-37 nem convergência M2, que seguem abertos.
+- [ ] Caio adiciona `https://idiomas.mnrs.com.br/mcp` como conector personalizado e o Artifact chama `idiomas_ping` (espera deploy e a publicação, que é da thread "Trazer textos reais da web"). **Atualização #371:** a sonda pelo conector consta no item Access abaixo ([#92 / 1e8953b](https://github.com/caiooliveirac/idiomas/commit/1e8953b)), mas não prova chamada de dentro do Artifact real por versão. Conferir junto ao conector autenticado D-37/M2; não refazer login.
 - [x] Caio aprova a fonte única no Postgres (D-75)
 - [x] Caio escolheu Cloudflare Access (Google) em 2026-12-03. Ligado: app "Idiomas" só com o e-mail dele (código por e-mail até existir o cliente OAuth do Google), `/mcp` e `/health` em bypass; `idiomas_ping` pelo conector e a tela de login do site conferidos
 - [x] Caio cria o cliente OAuth no Google Cloud (redirect `https://<equipe>.cloudflareaccess.com/cdn-cgi/access/callback`) e o provedor Google entra no app "Idiomas" (feito em 2026-12-04: projeto `idiomas-login`, Access só com Google e redirecionamento automático)
