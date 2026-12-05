@@ -3,10 +3,11 @@
 import type { StoryPack } from '../stories'
 import { bancadaItems } from '../bancada'
 import { CASOS } from '../bancadaCasos'
+import { oficinaItems } from '../oficina'
 
 export const skillsBancada: StoryPack = {
   id: 'skills-bancada',
-  items: bancadaItems(CASOS),
+  items: [...bancadaItems(CASOS), ...oficinaItems],
   npcs: {},
   story: () => null,
 }

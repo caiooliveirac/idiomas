@@ -156,5 +156,26 @@
     "Happy Jump"
    ]
   }
+ },
+ {
+  "id": "keller",
+  "title": "Frau Keller (Nachbarin, RPG-23)",
+  "prompt": "realistic German elderly woman, 68 years old, short neat grey hair, kind gentle face with natural wrinkles, olive green knit cardigan over a light cream blouse, grey midi skirt, flat brown leather shoes, natural detailed skin, game-ready character, A-pose, full body",
+  "texture_prompt": "photorealistic aged skin with pores, natural grey hair strands, wool knit cardigan, cotton blouse, wool skirt, leather shoes",
+  "height": 1.63,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ]
+  }
  }
 ]

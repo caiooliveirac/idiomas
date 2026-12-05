@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve, placeNpcs, nearest, doorOf, type World } from './worlds'
+import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve, placeNpcs, nearest, doorOf, RPG_RESIDENTS, type World } from './worlds'
 import { stations, npcs, greet, type CityIn } from '../game/city'
 import { MISSIONS } from '../../data/missions'
 import { LANGS } from '../languages'
@@ -30,7 +30,8 @@ describe('mundo alemão', () => {
 
   it('só oferece missões que existem', () => {
     const ids = new Set(MISSIONS.map(m => m.id))
-    for (const m of DE_WORLD.missionNpcs) expect(ids.has(m.mission), m.mission).toBe(true)
+    // moradores do RPG (RPG_RESIDENTS) abrem a Aventura, não uma missão do W06
+    for (const m of DE_WORLD.missionNpcs) expect(ids.has(m.mission) || RPG_RESIDENTS.has(m.mission), m.mission).toBe(true)
     for (const b of DE_WORLD.buildings) if (b.mission) expect(ids.has(b.mission), b.mission).toBe(true)
   })
 

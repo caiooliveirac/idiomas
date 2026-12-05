@@ -32,10 +32,14 @@ describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
     expect(m.items).toEqual([{ id: 'baker', kind: 'person-ai' }, dog])
   })
 
-  it('só ganha máscara quem tem perfil no npc_variants.py; animal nunca', () => {
+  it('só ganha máscara quem tem perfil no npc_variants.py (animal também, se tiver perfil)', () => {
     const src = "PERFIS = {\n    'baker': [((0.9, 0.9, 0.9), [])],\n}"
     expect(hasProfile({ id: 'baker' }, src)).toBe(true)
     expect(hasProfile({ id: 'kid_girl' }, src)).toBe(false)
-    expect(hasProfile({ id: 'baker', kind: 'animal' }, src)).toBe(false)
+    expect(hasProfile({ id: 'dog', kind: 'animal' }, src)).toBe(false)
+    expect(hasProfile({ id: 'dog', kind: 'animal' }, src + "\n    'dog': [((0.8, 0.55, 0.33), [])],")).toBe(true)
+    // o gerador de verdade tem os 7 perfis
+    for (const id of ['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy']) expect(hasProfile({ id })).toBe(true)
+    expect(hasProfile({ id: 'dog', kind: 'animal' })).toBe(true)
   })
 })
