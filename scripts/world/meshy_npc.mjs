@@ -5,6 +5,7 @@
 // Retoma do ponto em que parou (estado em <dir>/hd/.tmp/meshy/<id>.json), então rodar de novo não gasta crédito à toa.
 // Chave: MESHY_API_KEY, ~/.config/meshy/api_key ou ~/.meshy_key (nunca no repositório).
 // Uso: node scripts/world/meshy_npc.mjs /dados/world [id...]   |   --dry mostra o custo estimado e sai.
+// --repack refaz os GLBs servidos com a textura cheia a partir do merged.glb (sem crédito; mantém a máscara de regiões).
 // Máscara de regiões (issue #156, figurantes recoloridos no shader): --regions roda o npc_variants.py --mask-only depois
 // do merge e grava <dir>/hd/people/<id>.regions.png (512², índice por pixel) + regions/regionMeans no item do manifest.
 // --regions-only faz só isso a partir do merged.glb que já está em <dir>/hd/.tmp/meshy/<id>/: não chama a API do Meshy,
@@ -36,8 +37,11 @@ export const isHero = n => n.quality === 'hero'
 export const genQuality = n => isHero(n)
   ? { texture_resolution: '4k', should_remesh: false }
   : { texture_resolution: '2k', should_remesh: true, target_polycount: n.polycount || 20000 }
-/** Lado da textura no GLB servido: herói 2048 (rosto nítido em close), figurante 1024 (vários na tela, celular). */
-export const texturePx = n => n.texture_px || (isHero(n) ? 2048 : 1024)
+/**
+ * Lado da textura no GLB servido. Sem `texture_px` no catálogo: a textura que o Meshy entregou, sem reduzir
+ * (Caio, 05/12: "o Meshy faz algo lindo e vc piora demais pra rodar com medo"; o celular dele aguenta).
+ */
+export const texturePx = n => n.texture_px || null
 const folderOf = n => isAnimal(n) ? 'animals' : 'people'
 const kindOf = n => isAnimal(n) ? 'animal-ai' : 'person-ai'
 const AI_KINDS = new Set(['person-ai', 'animal-ai'])
@@ -93,9 +97,10 @@ const readJson = (f, alt) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')
 function pack(n, dir, st) {
   const raw = join(dir, 'hd/.tmp/meshy', n.id), merged = join(raw, 'merged.glb')
   const dst = join(dir, 'hd', folderOf(n), `${n.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
-  // figurante a 1K (vários na tela): o GLB cai de ~9 MB para ~2,5 MB; herói a 2K (texturePx). O gltfpack do npm não tem BasisU (-tc).
-  const small = join(raw, 'small.glb'), px = String(texturePx(n))
-  execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'resize', merged, small, '--width', px, '--height', px], { stdio: 'inherit' })
+  // textura cheia do Meshy, salvo `texture_px` no catálogo. O gltfpack do npm não tem BasisU (-tc); -cc só comprime a malha.
+  const small = join(raw, 'small.glb'), px = texturePx(n)
+  if (px) execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'resize', merged, small, '--width', String(px), '--height', String(px)], { stdio: 'inherit' })
+  else copyFileSync(merged, small)
   execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', small, '-o', dst, '-cc'], { stdio: 'inherit' })
   const buf = readFileSync(dst)
   console.log(`${n.id}: ${(buf.length / 1024).toFixed(0)} KB`)
@@ -209,7 +214,8 @@ async function main() {
   const args = process.argv.slice(2)
   const flag = f => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true }
   const ci = args.indexOf('--check'), check = ci >= 0 ? args.splice(ci, 2)[1] : null
-  const dry = flag('--dry'), only$ = flag('--regions-only'), withMask = flag('--regions') || only$
+  // --repack: refaz o GLB servido a partir do merged.glb já baixado (textura cheia), sem chamar o Meshy nem gastar crédito
+  const dry = flag('--dry'), repack = flag('--repack'), only$ = flag('--regions-only') || repack, withMask = flag('--regions') || only$
   const [dir = process.env.IDIOMAS_WORLD_DIR || '/dados/world', ...only] = args
   const todo = NPCS.filter(n => !only.length || only.includes(n.id))
   const total = only$ ? 0 : todo.reduce((s, n) => s + cost(n), 0)
@@ -224,7 +230,7 @@ async function main() {
     if (only$) {
       it = prev.find(x => x.kind === kindOf(n) && x.id === n.id)
       const glb = join(dir, 'hd', folderOf(n), `${n.id}.glb`), merged = join(dir, 'hd/.tmp/meshy', n.id, 'merged.glb')
-      if ((!it || !existsSync(glb)) && existsSync(merged)) it = pack(n, dir, readJson(join(dir, 'hd/.tmp/meshy', `${n.id}.json`), {}))
+      if ((repack || !it || !existsSync(glb)) && existsSync(merged)) it = pack(n, dir, readJson(join(dir, 'hd/.tmp/meshy', `${n.id}.json`), {}))
       if (!it) { console.warn(`${n.id}: sem item no manifest e sem merged.glb; pulei`); continue }
     } else it = await make(n, dir)
     const means = withMask && hasProfile(n) ? regions(n, dir, check) : null

@@ -46,11 +46,11 @@ describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
 })
 
 describe('meshy_npc: qualidade de herói (jogador e moradores fixos)', () => {
-  it('herói pede 4K sem remalhar e serve 2K; figurante segue 2K remalhado e 1K', () => {
+  it('herói pede 4K sem remalhar; ninguém tem a textura reduzida sem pedir', () => {
     expect(genQuality({ quality: 'hero' })).toEqual({ texture_resolution: '4k', should_remesh: false })
     expect(genQuality({ polycount: 15000 })).toEqual({ texture_resolution: '2k', should_remesh: true, target_polycount: 15000 })
-    expect(texturePx({ quality: 'hero' })).toBe(2048)
-    expect(texturePx({})).toBe(1024)
+    expect(texturePx({ quality: 'hero' })).toBeNull()   // textura cheia do Meshy
+    expect(texturePx({})).toBeNull()
     expect(texturePx({ quality: 'hero', texture_px: 1536 })).toBe(1536)
   })
   it('jogador e moradores fixos do catálogo são heróis, e todo id do catálogo é único', () => {
