@@ -55,6 +55,16 @@ A escolha de frase pronta de Lucie (`re-lucie`) no Mundo agora gera `roleplay_tu
 - Nova verificação `npm run check && npm run build` — **verde**, 176 arquivos, 2.238 testes aprovados e 3 ignorados. Site 4.947.550 bytes; Artifact local 10.514.675 bytes. [Log da revisão](revisao-check-build.txt).
 - Sem alterações visuais ou nova medição de FPS. As capturas acima são da entrega original.
 
+## Correção da revisão (4811168213)
+
+A rotina dos moradores da história do relógio (#317) agora usa a hora simulada de Moradores, que já chegava à ponte como `questNow`. Presença dos corpos, campainhas, ações do palco, pistas e murmúrios consultam a mesma hora. Ao executar uma ação, o motor relê a hora simulada e recusa um diálogo no lugar antigo; a procedência registra o lugar da rotina atual e conserva a data real.
+
+Três regressões em `bridge.test.ts` reproduziram a indisponibilidade de Sommer no almoço da feira, Brandt no mercado e Nadia no café. Após a correção, verificam projeção, dicas, campainha, ação efetiva no lugar simulado, recusa do alvo antigo e ausência de duplicação. Testam também que a porta da feira e o segredo de Natal permanecem no calendário real da #317.
+
+- `npx vitest run src/lib/world/story/bridge.test.ts src/lib/world/story/relogio-esquecido.test.ts src/lib/world/story/travessia-saint-claire.test.ts src/lib/world/travel src/lib/world/presence.test.ts src/views/worldConnected/townsfolkTap.test.ts` — **64/64 verdes**, 6 arquivos.
+- `npm run check && npm run build` — **verde**, 176 arquivos, 2.241 testes aprovados, 3 ignorados. Site 4.947.581 bytes; Artifact local 10.514.706 bytes. [Log da revisão do relógio do jogo](revisao-relogio-jogo-check-build.txt).
+- Nenhum enredo, grafo, item, caminho de save ou checkpoint mudou; as jornadas documentadas continuam válidas. Nesta rodada a regressão foi verificada por testes de contrato, sem novo playtest ou medição de FPS.
+
 ## Limites
 
 A #425 não estava disponível nas refs remotas até a última verificação (`git fetch origin`). Os três ensaios usam os pontos físicos da quest; o desktop foi gravado antes da reconciliação com a #426, as duas provas móveis na árvore final de código. A banca de Odile e o armário de Marcel são pontos físicos do palco, não fichas/npcs substitutos; usam as referências estáveis `sc-odile`, `sc-marcel`, a consulta canônica de presença/rotina quando o elenco existir e a memória por idioma. O contrato cobre Odile presente/ausente e a recuperação com uma fixture de rotina. A última revisão #424 deve jogar também os corpos efetivos do elenco francês integrado.
