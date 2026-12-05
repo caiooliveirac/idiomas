@@ -86,15 +86,15 @@ export function stepArm(arm: number, clear: number, dt: number) {
 }
 
 /**
- * Diorama semi-isométrico (Art Bible §9, conceito A "diorama pintado"). Inclinação 32° no computador e 36° no celular em pé
- * (direção de arte, 2026-12-05: a fachada é a identidade da praça; a 45° sobrava chão e telhado), campo de visão estreito
- * (35–40°) e jogador com ~12% da altura da tela. No celular em pé a lente abre um pouco (46°) e o jogador fica com ~10%,
- * senão a largura visível cai abaixo de 7 m e não se vê a praça.
+ * Diorama do conceito A (Art Bible §9, revisada em 05/12 depois da vitrine 1): câmera baixa, quase na altura de um
+ * segundo andar, inclinação 23° (28° no celular em pé, para caber a largura), lente de 38° (40° em pé), jogador com
+ * ~17% da altura da tela no terço de baixo, de costas, e a fileira de fachadas, telhados e céu no quadro.
  */
-export const DIORAMA = { pitch: (32 * Math.PI) / 180, pitchPortrait: (36 * Math.PI) / 180, tiltMax: (4.5 * Math.PI) / 180, fov: 38, fovPortrait: 46, frac: 0.12, fracPortrait: 0.1, body: 1.75 } as const
+export const DIORAMA = { pitch: (23 * Math.PI) / 180, pitchPortrait: (28 * Math.PI) / 180, tiltMax: (3 * Math.PI) / 180, fov: 38, fovPortrait: 40, frac: 0.17, fracPortrait: 0.16, body: 1.75, frame: 0.55 } as const
 /** Ponto em que a câmera ainda é a de ombro (perto); daí até a distância do diorama ela muda aos poucos. */
 export const CLOSE_DIST = 5
 
+const DEG = Math.PI / 180
 const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -107,20 +107,22 @@ export function dioramaDist(aspect: number) {
   return DIORAMA.body / (frac * 2 * Math.tan(fov / 2))
 }
 
-export interface Lens { s: number; pitch: number; fov: number; lookY: number }
+/** `frame` = deslocamento do jogador abaixo do centro da tela, em NDC (0 = centro; 0,4 = terço de baixo). */
+export interface Lens { s: number; pitch: number; fov: number; lookY: number; frame: number }
 
 /**
  * Lente contínua pelo zoom: longe = diorama (padrão), perto = câmera de ombro. `s` = 1 no diorama, 0 no ombro;
- * `tilt` = ajuste do dedo (limitado a ±4,5° no diorama).
+ * `tilt` = ajuste do dedo (±3° no diorama, sempre dentro de 22–26°, ou até 30° em pé, da Art Bible).
  */
 export function lens(dist: number, aspect: number, tilt = 0): Lens {
   const s = smooth((dist - CLOSE_DIST) / (dioramaDist(aspect) - CLOSE_DIST))
   const t = Math.max(-DIORAMA.tiltMax, Math.min(DIORAMA.tiltMax, tilt))
   return {
     s,
-    pitch: lerp(0.3 + tilt, (aspect < 1 ? DIORAMA.pitchPortrait : DIORAMA.pitch) + t, s),
+    pitch: lerp(0.3 + tilt, Math.max(DEG * 22, Math.min(DEG * (aspect < 1 ? 30 : 26), (aspect < 1 ? DIORAMA.pitchPortrait : DIORAMA.pitch) + t)), s),
     fov: lerp(fovFor(aspect), dioramaFov(aspect), s),
     lookY: lerp(1.65, 0.9, s),
+    frame: DIORAMA.frame * s,
   }
 }
 
@@ -166,4 +168,29 @@ export function talkShot(px: number, pz: number, nx: number, nz: number, camYaw:
 export function lookAhead(vx: number, vz: number, lead = 0.35, max = 1.8) {
   const lx = vx * lead, lz = vz * lead, l = Math.hypot(lx, lz)
   return l > max ? { x: (lx / l) * max, z: (lz / l) * max } : { x: lx, z: lz }
+}
+
+/**
+ * Direção do olhar que põe o pivô `frame` (NDC) abaixo do centro da tela: a câmera olha um pouco acima do jogador,
+ * para ele ficar no terço de baixo e as fachadas e o céu ocuparem o resto.
+ */
+export function aimDepression(pitch: number, fovDeg: number, frame: number) {
+  return pitch - Math.atan(frame * Math.tan((fovDeg * Math.PI) / 360))
+}
+
+/**
+ * Prédio no primeiro plano do diorama: alguma parte dele fica entre a câmera e o jogador (mais perto da câmera que o
+ * jogador) e dentro do campo de visão. Esse some, em vez de virar uma parede na frente do quadro (vitrine 1, Turnhalle).
+ */
+export function inForeground(cx: number, cz: number, yaw: number, hfovDeg: number, box: Box, playerDepth: number, margin = 0.6) {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx
+  const tanH = Math.tan((hfovDeg * Math.PI) / 360)
+  let minD = Infinity, maxD = -Infinity, minL = Infinity, maxL = -Infinity
+  for (const x of [box.x0, box.x1]) for (const z of [box.z0, box.z1]) {
+    const dx = x - cx, dz = z - cz, d = dx * fx + dz * fz, l = dx * rx + dz * rz
+    minD = Math.min(minD, d); maxD = Math.max(maxD, d); minL = Math.min(minL, l); maxL = Math.max(maxL, l)
+  }
+  if (maxD < -0.5 || minD > playerDepth - margin) return false // atrás da câmera, ou atrás do jogador
+  const near = Math.max(0.5, Math.min(maxD, playerDepth)), half = near * tanH + 1
+  return maxL > -half && minL < half
 }
