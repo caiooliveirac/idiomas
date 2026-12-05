@@ -35,6 +35,8 @@ export function ReencontroHistoria({ lang, momento, inv, prov, onRota, onDireta,
           momento: { quest: momento.quest, no: momento.no } satisfies MomentoRevisao,
         })[0]
         if (e) d = await abrirEncontro(e)
+      } else if (!doMomento(d)) {
+        setErro('Há outro pedido em andamento em Pessoas. Você pode retomá-lo lá ou seguir a história sem nota.')
       }
       if (atual) setDados(doMomento(d) ? d : null)
     }
@@ -84,6 +86,11 @@ export function ReencontroHistoria({ lang, momento, inv, prov, onRota, onDireta,
         const d = await finalizarEncontro(lang, key, resposta, entrada)
         if (vivo.current) setDados(doMomento(d) ? d : null)
       })}
-      onSair={continuar} onDireta={onDireta} />
+      onSair={continuar} onDireta={() => void executar(async () => {
+        // Cards pode exibir a resposta. Abandona a tentativa pendente antes de ir
+        // para lá, para não contabilizar depois uma produção supostamente independente.
+        if (!s.resultado) await fecharEncontro(lang, key)
+        if (vivo.current) onDireta()
+      })} />
   </div>
 }

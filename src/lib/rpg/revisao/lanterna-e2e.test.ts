@@ -266,6 +266,27 @@ describe('a lanterna: posse → fonte → revisão → reencontro → casa e rel
     expect((await review())[0]).toMatchObject({ grade: 1, meta: { correta: true, independente: false, consultouFonte: true, respostaRevelada: true } })
   })
 
+  it('não seleciona só por lema, nem mantém tentativa cuja fonte contextual foi retirada', async () => {
+    await adquirir()
+    addCards([{ lemma: termo.lema, word: termo.forma, front: '**Ein Platz ist frei**', pt: termo.glosa }], 'viagem', 'leitura', 'de')
+    const c = L('de').cards[0]
+    await cap1(); await primeiraRevisao(c); await reencontro(c.due! + 60_000)
+    expect(await escolher()).toBeUndefined()
+    const antes = stateOf(c)
+    expect(adicionarTermo('de', termo, fonte())?.estado).toBe('contexto')
+    expect(stateOf(L('de').cards[0])).toEqual(antes)
+    await persistir()
+    const e = (await escolher())!
+    await abrirEncontro(e)
+    // Edição/conteúdo retirado preserva o vencimento, mas deixa de ser a mesma fonte.
+    delete L('de').cards[0].ctx
+    await db.setNow('l-de/cards/' + c.id, L('de').cards[0])
+    await finalizarEncontro('de', e.key, termo.forma)
+    expect(await review()).toEqual([])
+    expect(stateOf(L('de').cards[0])).toEqual(antes)
+    await concluirHistoria(false)
+  })
+
   it.each(['sem card', 'novo sem due', 'futuro', 'direta durante a cena'] as const)('fallback escrito: %s não cria nota NPC nem trava o segredo', async tipo => {
     await adquirir()
     const c = tipo === 'sem card' ? undefined : await guardar()

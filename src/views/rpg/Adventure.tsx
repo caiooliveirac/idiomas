@@ -9,7 +9,7 @@ import { Icon } from '../world3d/hud/icons'
 import { app, go as goView } from '../../state'
 import { flushDelayed } from '../../lib/store'
 import { useHistorico } from './inventario/useHistorico'
-import { LANTERNA_CAP1, LANTERNA_CAP2, LANTERNA_ID, FOTO_ID } from '../../lib/rpg/packs/lanterna'
+import { LANTERNA_CAP1, LANTERNA_CAP2, LANTERNA_ID, FOTO_ID, LANTERNA_TERMOS } from '../../lib/rpg/packs/lanterna'
 import { momentoCurado } from '../../lib/rpg/revisao/adaptador'
 import { ReencontroHistoria } from './revisao/ReencontroHistoria'
 import { norm, tokenize } from '../../lib/text'
@@ -294,7 +294,11 @@ function CenaNarrativa({ cena, fonte }: { cena: StoryScene; fonte?: string }) {
   useEffect(() => {
     ref.current?.closest('.hud-win-b')?.scrollTo({ top: 0 })
     if (fonte && cena.lingua === app.global.current) {
-      const ev = encounterEvent(tokenize(cena.fala, cena.lingua).filter(t => t.word).map(t => norm(t.t)), {
+      const formas = tokenize(cena.fala, cena.lingua).filter(t => t.word).map(t => norm(t.t))
+      // A inscrição é uma expressão inteira; conta também como exposição à expressão
+      // quando ela realmente aparece (não só às palavras isoladas que a compõem).
+      for (const t of LANTERNA_TERMOS) if (t.lingua === cena.lingua && cena.fala.toLowerCase().includes(t.forma.toLowerCase())) formas.push(norm(t.lema))
+      const ev = encounterEvent(formas, {
         src: 'rpg:diario', item: fonte, modality: 'read',
         meta: { npc: cena.npc || '', tipo: 'exposicao', independente: false, contexto: fonte },
       })

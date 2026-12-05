@@ -109,6 +109,14 @@ const contextoCurado = (c: Card, m: NonNullable<ReturnType<typeof momentoCurado>
   }).sort((a, b) => Number(!!b.posseAtual) - Number(!!a.posseAtual))[0]
 }
 
+/** Revalida o alvo narrativo se o card foi editado enquanto a pergunta estava aberta.
+ * A versão da memória (due/last/reps) é checada separadamente pelo registro. */
+export function cardVinculadoAoMomento(c: Card | undefined, e: Encontro): boolean {
+  if (!e.momento) return true
+  const m = momentoCurado(e.momento), item = e.cena.item
+  return !!(c && m && item && contextoCurado(c, m, { nivel: e.cefr, prov: { [item.id]: item.origem } }))
+}
+
 function cenaCurada(c: Card, m: NonNullable<ReturnType<typeof momentoCurado>>, ctx: Contexto): Cena | undefined {
   const item = contextoCurado(c, m, ctx)
   if (!item) return undefined

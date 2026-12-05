@@ -17,7 +17,7 @@ export interface Sessao {
   shownAt: number
   pistas: Pistas
   modo: Modo
-  consultouFonte?: boolean // a ficha com o gabarito foi reaberta nesta tentativa
+  consultouFonte?: boolean // a fonte com o gabarito foi reaberta nesta tentativa
   resultado?: Resultado
   resposta?: string
   finalizadoEm?: number
@@ -128,7 +128,7 @@ export function evidencia(s: Sessao, entrada: Entrada, historico: readonly Learn
   const e = s.encontro, r = s.resultado!, t = s.finalizadoEm!
   const meta: Meta = {
     ...contextoMeta(e, t), modo: s.modo, entrada,
-    resposta: s.resposta || '', pistas: s.pistas, pistasMostradas: [...e.cena.pistas.slice(0, s.pistas), ...(s.pistas && e.cena.pistaGlosa ? [e.cena.pistaGlosa] : []), ...(s.consultouFonte ? ['Consulta à ficha do objeto durante a tentativa'] : [])].join(' | '), independente: r.independente, correta: r.correta,
+    resposta: s.resposta || '', pistas: s.pistas, pistasMostradas: [...e.cena.pistas.slice(0, s.pistas), ...(s.pistas && e.cena.pistaGlosa ? [e.cena.pistaGlosa] : []), ...(s.consultouFonte ? ['Consulta à fonte da gravação durante a tentativa'] : [])].join(' | '), independente: r.independente, correta: r.correta,
     respostaRevelada: s.pistas === 3 || !!s.consultouFonte, consultouFonte: !!s.consultouFonte, correcaoMostrada: r.correcao,
     formasAceitas: e.cena.formas.join(' | '), ...(s.modo === 'reconhecimento' ? { alternativasMostradas: e.cena.opcoes?.join(' | ') || '', reconhecimentoAceita: e.cena.reconhecimentoAceita?.join(' | ') || e.cena.formas.join(' | ') } : {}), pontosCasamento: e.pontos, motivosCasamento: e.motivos.join(' · '),
   }
@@ -144,7 +144,7 @@ export function restaurarFeedback(x: EstadoRevisao, eventos: readonly LearningEv
   if (!s || s.resultado) return x
   const ev = eventos.find(e => e.lang === x.lang && e.kind === 'review' && e.id === reviewId(s.encontro))
   if (!ev?.grade) return x
-  return { ...x, sessao: { ...s, resposta: String(ev.meta?.resposta || ''), finalizadoEm: ev.t, resultado: {
+  return { ...x, sessao: { ...s, consultouFonte: ev.meta?.consultouFonte === true || s.consultouFonte, resposta: String(ev.meta?.resposta || ''), finalizadoEm: ev.t, resultado: {
     grade: ev.grade, correta: ev.meta?.correta === true, independente: ev.meta?.independente === true, correcao: s.encontro.cena.alvo,
   } } }
 }

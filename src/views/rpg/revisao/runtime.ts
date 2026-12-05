@@ -6,7 +6,7 @@ import * as db from '../../../lib/store'
 import { encounterEvent, logEvent, readEvents, type LearningEvent } from '../../../lib/events'
 import type { Card } from '../../../lib/fsrs'
 import { PERFIS, disponivel } from '../../../lib/rpg/revisao/perfis'
-import { momentoCurado, type Encontro } from '../../../lib/rpg/revisao/adaptador'
+import { cardVinculadoAoMomento, momentoCurado, type Encontro } from '../../../lib/rpg/revisao/adaptador'
 import { loadRun } from '../../../lib/rpg/save'
 import { storyOf } from '../../../lib/rpg/stories'
 import type { Entrada } from '../../../lib/rpg/revisao/avaliar'
@@ -45,7 +45,8 @@ async function vigente(e: Encontro) {
   await db.idle()
   const salvo = await db.get<Card>(`l-${e.lang}/cards/${e.cardId}`)
   const c = cardAtual(e)
-  return mesmoVencimento(e, c, Date.now()) && mesmoVencimento(e, salvo || undefined, Date.now()) ? c : undefined
+  return mesmoVencimento(e, c, Date.now()) && mesmoVencimento(e, salvo || undefined, Date.now())
+    && cardVinculadoAoMomento(c, e) && cardVinculadoAoMomento(salvo || undefined, e) ? c : undefined
 }
 
 // Uma sessão da história vive exatamente naquele nó. Retomar outra aba não transforma
@@ -65,11 +66,13 @@ export async function carregarRevisao(lang: string): Promise<DadosRevisao> {
   const [raw, historico] = await Promise.all([db.get(caminho(lang)), readEvents(lang)])
   let estado = restaurarFeedback(limpar(lang, raw, Date.now()), historico)
   // Card apagado, suspenso, editado na agenda ou avaliado direto: não cobrar a cena antiga.
-  if (estado.sessao && (!await momentoAtivo(estado.sessao.encontro)
-    || (!estado.sessao.resultado && !mesmoVencimento(estado.sessao.encontro, cardAtual(estado.sessao.encontro), Date.now())))) estado = sair(estado)
+  if (estado.sessao) {
+    const e = estado.sessao.encontro, c = cardAtual(e)
+    if (!await momentoAtivo(e) || (!estado.sessao.resultado && (!mesmoVencimento(e, c, Date.now()) || !cardVinculadoAoMomento(c, e)))) estado = sair(estado)
+  }
   const s = estado.sessao
   if (s?.encontro.momento && !s.resultado && !s.consultouFonte
-    && historico.some(ev => ev.kind === 'encounter' && ev.t >= s.shownAt && ev.src.startsWith('rpg:item:') && ev.items?.includes(norm(s.encontro.cena.alvo)))) {
+    && historico.some(ev => ev.kind === 'encounter' && ev.t >= s.shownAt && (ev.src.startsWith('rpg:item:') || ev.src === 'rpg:diario') && ev.items?.includes(norm(s.encontro.cena.alvo)))) {
     estado = { ...estado, sessao: { ...s, consultouFonte: true } }
   }
   return { estado, historico }

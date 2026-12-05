@@ -36,6 +36,7 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
   // Texto é fallback permanente; o ditado do host só aparece quando a capacidade existe.
   useEffect(() => () => { stopSpeaking(); if (caps.dict?.active?.()) caps.dict.stop().catch(() => {}) }, [])
   const atual = temOpcoes ? escolha : resposta
+  const pararDitado = () => { if (caps.dict?.active?.()) caps.dict.stop().catch(() => {}) }
   return (
     <article className="grid gap-2.5" aria-label="Pedido de revisão por NPC">
       <header className="grid gap-1">
@@ -48,7 +49,7 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
         <div className="card p-2.5 grid gap-1.5 border-l-4" style={{ borderLeftColor: 'var(--y)' }}>
           <p lang={e.lang} className="font-read text-[18px] leading-snug">„{cena.fala}“</p>
           {cena.glosa && <p className="text-muted text-[13px] leading-snug">{cena.glosa}</p>}
-          <button className="btn sm ghost justify-self-start" onClick={() => falar(e)}><Icon n="sound" size={16} /> Ouvir de novo</button>
+          <button className="btn sm ghost justify-self-start" onClick={() => falar(e)}><Icon n="sound" size={16} /> {historia ? 'Ouvir a Frau Sommer' : 'Ouvir de novo'}</button>
         </div>
       </>}
       {r ? (
@@ -76,7 +77,7 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
           </details>
         </section>
       ) : (
-        <form className="grid gap-2.5" onSubmit={ev => { ev.preventDefault(); if (!busy && (atual.trim() || pistas === 3)) { if (caps.dict?.active?.()) caps.dict.stop().catch(() => {}); onResponder(atual, temOpcoes ? 'escolha' : entrada) } }}>
+        <form className="grid gap-2.5" onSubmit={ev => { ev.preventDefault(); if (!busy && (atual.trim() || pistas === 3)) { pararDitado(); onResponder(atual, temOpcoes ? 'escolha' : entrada) } }}>
           <div>
             <p className="text-[14px] leading-snug">{cena.acao}</p>
             {(cena.glosa || !cena.fala.includes(cena.pedido)) && <p className="text-[16px] font-semibold">{cena.pedido}</p>}
@@ -87,7 +88,7 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
             {historia && <button type="button" className="btn sm ghost justify-self-start" onClick={() => falar(e, cena.pistas[0])}><Icon n="sound" size={16} /> Ouvir a pista</button>}
             {pistas === 3 && <p className="text-muted">A resposta está visível. Se concluir, a nota será De novo; sair não muda o agendamento.</p>}
           </div>}
-          {s.consultouFonte && <p className="text-[13px] text-muted">Você voltou à ficha da lembrança nesta conversa. Se responder agora, será uma tentativa com a solução consultada; você também pode seguir sem nota.</p>}
+          {s.consultouFonte && <p className="text-[13px] text-muted">Você voltou à fonte da gravação nesta conversa. Se responder agora, será uma tentativa com a solução consultada; você também pode seguir sem nota.</p>}
           {temOpcoes ? (
             <fieldset disabled={busy} className="grid gap-1.5">
               <legend className="text-muted text-[12.5px] mb-1">Reconhecimento (não conta como produção)</legend>
@@ -108,10 +109,10 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
           <button type="submit" className="btn y w-full" disabled={busy || (!atual.trim() && pistas < 3)}>{busy ? 'Aguarde…' : pistas === 3 ? 'Concluir com ajuda' : historia ? 'Responder à Frau Sommer' : 'Entregar resposta'}</button>
           <div className="flex flex-wrap gap-2">
             {pistas < (historia ? 1 : 3) && <button type="button" className="btn sm ghost flex-1" disabled={busy} onClick={onPista}>{historia ? 'Pedir uma pista' : `${PISTAS[pistas]} (${pistas + 1}/3)`}</button>}
-            {historia && <button type="button" className="btn sm ghost" disabled={busy} onClick={() => onResponder('Não lembro', 'texto')}>Não lembro agora</button>}
+            {historia && <button type="button" className="btn sm ghost" disabled={busy} onClick={() => { pararDitado(); onResponder('Não lembro', 'texto') }}>Não lembro agora</button>}
             <button type="button" className="btn sm ghost" disabled={busy} onClick={onSair}>{historia ? 'Só acompanhar (sem nota)' : 'Agora não'}</button>
           </div>
-          {(historia || pistas > 0) && pistas < 3 && !temOpcoes && cena.opcoes && <button type="button" className="text-[13px] underline justify-self-start" disabled={busy} onClick={onReconhecer}>{historia ? 'Lembro do sentido, não das palavras' : 'Prefiro reconhecer entre opções'}</button>}
+          {(historia || pistas > 0) && pistas < 3 && !temOpcoes && cena.opcoes && <button type="button" className="text-[13px] underline justify-self-start" disabled={busy} onClick={() => { pararDitado(); onReconhecer() }}>{historia ? 'Lembro do sentido, não das palavras' : 'Prefiro reconhecer entre opções'}</button>}
         </form>
       )}
       <button className="btn sm ghost justify-self-start" disabled={busy} onClick={onDireta}>Revisar direto →</button>
