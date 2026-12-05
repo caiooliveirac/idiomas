@@ -124,6 +124,8 @@ button.chip:hover { border-color: var(--line2) }
 .seg button { flex: 1; white-space: nowrap; border-radius: 6px; padding: 5px 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); transition: background-color .15s, color .15s }
 .seg button:hover { color: var(--ink) }
 .seg.flex-wrap button { flex: 1 1 auto }
+/* barra que rola (abas da Aventura no celular): o botão não encolhe abaixo do rótulo */
+.seg.rola button { flex: 0 0 auto }
 .seg button[aria-pressed=true] { background: var(--raise); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--line) }
 
 /* abas da barra */
