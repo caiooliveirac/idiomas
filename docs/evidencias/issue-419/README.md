@@ -54,3 +54,33 @@ Partida limpa em 1280×800 CSS, DPR 0,7 para aliviar a rasterização por softwa
 |---|---|
 | ![Vitrine vazia](desktop/desktop-vitrine-antes.jpg) | ![Hanna na vitrine](desktop/desktop-vitrine-depois.jpg) |
 
+## Jogada independente · celular (toque)
+
+Partida limpa em 390×844 CSS, DPR 1, touchscreen real emulado e joystick por eventos de toque. O início usa domingo 10/01/2027 às 22h (sem as duas feiras); depois da pista, segunda-feira 11/01 às 11h para visitar os NPCs em expediente. Sem mudar o nível, inventário, Run ou posição por código. A redução de movimento foi habilitada nos dois perfis.
+
+[Log de interação](celular/execucao.txt) · [asserts de região, ponto, checkpoint e save](celular/celular-revisao.json) · 28 imagens próprias.
+
+1. [Rua](celular/celular-rua-inicial.jpg), [embarque livre](celular/celular-painel-ida-livre.jpg), [recarga no vagão](celular/celular-reload-vagao.jpg), [chegada sem pista](celular/celular-gare-livre.jpg). Entrei no [arquivo francês e recarreguei dentro](celular/celular-reload-arquivo-visita.jpg), depois «Voltar ao meu caderno» restaurou exatamente `(-28,7; 8,5)`, o ponto de embarque alemão, sem criar Run, passagem ou item.
+2. Canhoto encontrado normalmente; [Bolsa da Aventura](celular/celular-diario-mesmo-canhoto.jpg) confirma o mesmo item. [Oficina vazia pela rotina](celular/celular-oficina-entrada.jpg), [recarga após o joystick](celular/celular-reload-oficina.jpg), [saída](celular/celular-oficina-calcada.jpg) na calçada correta e campainha. Inscrição lida no Diário e [relida no 3D](celular/celular-gravura-compartilhada.jpg).
+3. [Porta](celular/celular-porta-feira.jpg) → [aviso fechado e link para a caixa](celular/celular-feira-fechada-aviso.jpg) (domingo fora do evento). A tentativa não mudou região nem Run. A caixa forneceu apenas uma cópia, consumiu o canhoto e abriu a pista sem esperar.
+4. [Partida narrativa](celular/celular-painel-ida-historia.jpg), [vagão](celular/celular-vagao-ida-historia.jpg), [chegada orientada](celular/celular-gare-historia.jpg), [reload](celular/celular-reload-saint-claire.jpg). Saí do álbum opcional sem revelar a foto e prossegui normalmente para [Nadia](celular/celular-arquivo.jpg), [Lucie](celular/celular-padaria.jpg) e carta. Os documentos, evidências e perfil alemães permaneceram iguais durante toda a visita narrativa (incluindo 16 s de espera). Nenhuma escrita no checkpoint do caderno fr.
+5. [Escolha de empréstimo](celular/celular-escolha.jpg), [volta](celular/celular-vagao-volta-historia.jpg), [reencontro](celular/celular-reencontro-vitrine.jpg) e [vitrine após reload](celular/celular-reload-vitrine.jpg). Mesmo spawn da Haltestelle `(-26; 9,5)`, mesma calçada da oficina, inventário sem relógio/carta/passagem, final exclusivo `fim-vitrine`. Teste de rotina do café repetido; memória gravada quando Sommer estava presente. Zero erros de página.
+
+| Vitrine antes da viagem | Vitrine após reencontro empréstimo |
+|---|---|
+| ![Vitrine vazia](celular/celular-vitrine-antes.jpg) | ![Relógio na vitrine](celular/celular-vitrine-depois.jpg) |
+
+## Reproduzir
+
+```sh
+npm run dev -- --host 127.0.0.1 --port 5419 --strictPort
+# outro terminal
+export NODE_PATH=/usr/lib/node_modules/playwright/node_modules
+export CHROMIUM_PATH=/opt/pw-browsers/chromium-1255/chrome-linux64/chrome
+PROFILE=desktop REVIEW_DPR=.7 node scripts/world/revisao-419.mjs http://127.0.0.1:5419 docs/evidencias/issue-419/desktop
+PROFILE=celular REVIEW_DPR=1 node scripts/world/revisao-419.mjs http://127.0.0.1:5419 docs/evidencias/issue-419/celular
+# Regra da ajuda isolada (no mesmo navegador, não simula o save)
+PROFILE=celular REPRO=ajuda node scripts/world/revisao-419.mjs http://127.0.0.1:5419 /tmp/repro-ajuda
+```
+
+Os ensaios foram feitos pelo agente operando a UI via Playwright, não um playtest humano. Os testes usam somente perfil, níveis e calendário controlados. O diagnóstico lê coordenadas/render do motor (e focaliza somente os closes declarados), sem chamar a API de mover/avançar quest. As capturas e os logs de falas indicam indisponibilidade da voz nativa (`synthesis-failed`) no Chromium headless; as rotas assistidas funcionaram. DPR menor no desktop é uma condição do teste por software, não a configuração proposta para um aparelho físico.
