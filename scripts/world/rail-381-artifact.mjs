@@ -1,13 +1,14 @@
 // Smoke offline da linha #381 no HTML realmente construído; não há
 // acesso à produção, nem diagnóstico DEV, nem fixture de quest/inventário.
 import assert from 'node:assert/strict'
-import { writeFile, mkdir, stat } from 'node:fs/promises'
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const [url='http://127.0.0.1:5382/artifact.html',out='docs/evidencias/issue-381']=process.argv.slice(2)
 assert(/^http:\/\/(127\.0\.0\.1|localhost):\d+\/artifact\.html$/.test(url))
-const report={artifactBytes:(await stat('dist/artifact.html')).size,blocked:[],errors:[],checkpoints:[]}
+const artifact=await readFile('dist/artifact.html','utf8')
+const report={artifactBytes:Buffer.byteLength(artifact),blocked:[],errors:[],checkpoints:[]}
 assert(report.artifactBytes<16_000_000)
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']})
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
@@ -22,7 +23,13 @@ await context.addInitScript(()=>{
   })
 })
 await context.route('**/*',r=>{
-  if(r.request().url()===url&&r.request().isNavigationRequest())return r.continue()
+  // O Artifact produzido pelo build é um fragmento. Simular apenas o
+  // documento hospedeiro/viewport, como os ensaios #327 e #328; todo o
+  // conteúdo de jogo continua sendo exatamente o HTML de dist.
+  if(r.request().url()===url&&r.request().isNavigationRequest())return r.fulfill({
+    contentType:'text/html; charset=utf-8',
+    body:'<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+artifact+'</html>',
+  })
   report.blocked.push(new URL(r.request().url()).pathname)
   return r.abort()
 })
@@ -33,6 +40,7 @@ const locKey='l-de/game/world-location'
 const location=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),locKey)
 const button=name=>page.getByRole('button',{name,exact:true})
 async function tap(name){
+  console.log('Artifact ação',name)
   const b=button(name);await b.waitFor({state:'visible'})
   const start=Date.now()
   while(!await b.isEnabled()){if(Date.now()-start>150000)throw Error('controle não habilitado: '+name);await page.waitForTimeout(150)}
@@ -50,10 +58,11 @@ async function arrived(id,heading,point){
 try{
   await page.clock.setFixedTime(new Date(2026,11,5,11,0))
   await page.goto(url+'#jogar',{waitUntil:'domcontentloaded'})
+  await page.waitForFunction(()=>document.querySelector('.connected-transition')?.getAttribute('data-phase')==='ready')
   await tap('Ir à estação')
   await tap('Embarcar para Saint-Claire')
-  await tap('Falar com passageiro')
   await page.locator('dialog.rail-dialog').getByText(/Próxima parada · anúncio/).waitFor()
+  await tap('Falar com passageiro')
   const aboard=await location();assert.equal(aboard.rail.trip.phase,'aboard');assert.equal(aboard.rail.trip.detail,'passenger')
   report.checkpoints.push(aboard)
   await page.reload({waitUntil:'domcontentloaded'})
@@ -70,5 +79,5 @@ try{
   assert.deepEqual(report.errors,[])
   assert(!report.blocked.some(p=>/^\/(world|src|assets)\//.test(p)),JSON.stringify(report.blocked))
   report.resultado='ok'
-}catch(e){report.resultado='falhou';report.erro=String(e.stack||e);console.error(e);process.exitCode=1}
+}catch(e){report.resultado='falhou';report.erro=String(e.stack||e);console.error(e);try{report.dom=await page.locator('body').innerText({timeout:3000})}catch{};process.exitCode=1}
 finally{await mkdir(out,{recursive:true});await writeFile(join(out,'artifact-offline.json'),JSON.stringify(report,null,2)+'\n');await browser.close()}
