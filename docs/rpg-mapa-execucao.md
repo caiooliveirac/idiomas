@@ -21,7 +21,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-04 | Estabelecimentos com mecânica distinta | jogável (antiquário, oficina, banca, arquivo) | Interiores abrem abas (W23) | #168 t5/r2t6 (bíblia) | mercado, farmácia, restaurante jogáveis |
 | RPG-05 | Conversa por voz push-to-talk | jogável no site (botão Conversar; agentes no magalu; avaliação editorial r2 média 95) | ElevenLabs no servidor com cache por NPC (D-90), frases reais; conversa bidirecional com agente por idioma, persona, memória, teto e avaliação editorial (D-93, `server/convai.mjs`, `src/data/personas.json`, `docs/evidencias/voz-conversa/`) | #168 t2 (pesquisa feita, PR #189); thread de vozes | latência medida em aparelho; NPCs âncora novos ganham persona |
 | RPG-06 | Economia, ledger, inventário | jogável (euro, compra, venda) | euro como item do inventário, ledger por operação idempotente (D-91, liberado pelo Caio em 04/12) | **esta thread** | salários, preços e sinks além do piloto |
-| RPG-07 | Base/Job Lv, stats, skills úteis | jogável (skills das ações abrem rotas) | `levels.ts`: Base Lv, Job Lv, 15 skills, stats 1–99 por evidência | #168 r2t5 (matriz de utilidade) | skills com efeito no mundo |
+| RPG-07 | Base/Job Lv, stats, skills úteis | jogável (skills com efeito na bancada: exames, detalhes, preços; equipamento) | `levels.ts`: Base Lv, Job Lv, 15 skills, stats 1–99 por evidência; `skills.ts` (`efetivos`, `EQUIP`, `praticarChave`) e `bancada.ts` | **Criar skills e classes** (thread); #168 r2t5 (matriz de utilidade) | ligar Job Lv do HUD ("Sem classe ainda") ao ofício do RPG; classes com playtest |
 | RPG-08 | Motor de quests, 3 quests jogáveis | jogável (3 histórias, 5 com capítulos) | missões do dia W08 (`quests.ts`), cenários W06 | **esta thread** (núcleo); #168 r3r3t3/r4t3 (contratos) | ligar à praça e ao HUD |
 | RPG-09 | Aprendizagem transversal sem XP duplicado | jogável (evidência independente × assistida) | eventos W01, FSRS, recast, `xpFor` | #168 r5r5t2 | evidência assistida separada da independente |
 | RPG-10 | Diretor criativo adaptativo | pendente (depois do slice) | `director.ts`, `scenario/director.ts` | #168 r2t2 (pesquisa, PR #193) | provedor e orçamento |
@@ -34,7 +34,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-17a/17b/18b | Quest resiliente, anti-softlock, ajuda escalonada, checkpoints | jogável (diário, ajuda em 5 níveis, checkpoints, validador) | nada (diário W23 lê só W08/W06) | **esta thread** (validador); #168 r3r3t2 (pesquisa feita, PR #190), r4t3 | diário e ajuda no HUD |
 | RPG-18a/19b | Travessia Freiburg ↔ segundo idioma | jogável (Alemanha → França → volta) | região França e mapa-múndi em `mission/122` | **esta thread** (viagem no núcleo); #122; #168 r3r3t4 | portal com quest de ida e volta |
 | RPG-19a/17b | Descoberta e fabricação | jogável (restauração na oficina) | nada | **esta thread** (receita atômica no núcleo) | |
-| RPG-20 | Curadoria de aventura, enigmas, classes | pendente (classes só depois do playtest) | | #168 r3r3t1 (Gemini), r4t2 | |
+| RPG-20 | Curadoria de aventura, enigmas, classes | jogável como protótipo (3 modelos de classe na aba Ofício: pelo uso, aprendiz de mestre, origem; Caio escolhe) | | **Criar skills e classes** (`classes.ts`); #168 r3r3t1 (Gemini), r4t2 | escolha do modelo pelo Caio; nomes finais depois do playtest |
 | RPG-21b | Diretor com dificuldade narrativa ≠ linguística | jogável (mesma história, fala A0 ou B1 por língua) | CEFR por idioma (W13) | #168 r2t2 | |
 | RPG-22 | Quest multirrota | jogável (6 rotas para o cuco, 3 destinos) | | **esta thread** (rotas no grafo); #168 r5r5t3 | |
 | RPG-23 | Vínculos, animal, vizinho | jogável (Frau Keller e Luna, 3 capítulos) | `bonds.ts` (dias jogados, convite/recusa, memória limitada, marcos, companhia) e arco da vizinha Frau Keller e da cachorra Luna em 3 capítulos (`luna.ts`), aba Vizinhos na Aventura | **esta thread** (núcleo e 1º arco); #168 r5r5t5; thread 3D (corpo da Luna, seguir o jogador) | romance adulto, família, filhos, feira do bairro; corpo da Luna no mundo |
@@ -77,7 +77,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 |---|---|---|
 | DC-1 Jogo, não exercício com 3D | jogável | a Feira das Descobertas: investigar, escolher rota, restaurar, decidir o destino |
 | DC-2 Referências e reuso | em andamento | pesquisas da #168 (vão em PR para revisão); motor próprio, porque o núcleo já existe e é pequeno |
-| DC-3 Atividade primeiro, skill depois | jogável | `relogio.ts` (atividade) → `skills.ts` (só 4 skills, cada uma com rota que abre) |
+| DC-3 Atividade primeiro, skill depois | jogável | `relogio.ts` e a bancada do Herr Brandt (`bancada.ts`, aba Ofício: avaliar objetos, comprar e revender) → `skills.ts` (Avaliação, Investigação e Barganha mudam exames, detalhes percebidos e preços) |
 | DC-4 Freiburg compacta e reconhecível | em andamento | thread 3D: Münster, Kaufhaus, Bächle, Münstermarkt |
 | DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
 | DC-6 Profissão como universo | em andamento | frente de profissões: pacote do astrônomo (`packs/astronomo.ts`) |
@@ -87,7 +87,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |
 | DC-11 Coleção e procedência | jogável | `provenance.ts`, estante na aba Casa |
 | DC-12 Negócios e patrimônio | pendente | venda ao antiquário já existe; negócio próprio depois |
-| DC-13 Níveis, skills, reputação | jogável (skills); pendente (reputação) | `skills.ts`; reputação vira memória de NPC |
+| DC-13 Níveis, skills, reputação | jogável (skills, equipamento, confiança do Brandt); pendente (classes, reputação ampla) | `skills.ts` (efeito testado em `bancada.test.ts`), lupa e carteirinha do arquivo como equipamento; pareceres certos sobem a taxa (clientes fiéis) |
 | DC-14 Relações e vida | jogável | `bonds.ts`, Frau Keller e Luna |
 | DC-15 Eventos e temporadas | em código | `calendar.ts` (Weihnachtsmarkt, reprise); overlay na thread 3D |
 | DC-16 História viva | em andamento | medidas de pão no Münster (fato real) no mistério do pão; capítulo de 1120 ou 1845 a seguir (fontes na #168) |
