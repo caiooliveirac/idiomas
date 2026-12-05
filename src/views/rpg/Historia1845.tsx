@@ -111,7 +111,7 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
         <p className="text-sm text-muted"><b>Ficção.</b> {FICCAO_1845}</p>
         {erroVisivel}
         {!run.terminada && <button className="btn y justify-self-start" disabled={ocupada} onClick={() => podeRetomar ? setPassado(true) : agir(ACOES_1845.entrar)}>
-          <Icon n="map" size={18} />{podeRetomar ? 'Retomar a visita de onde parei' : 'Entrar em Freiburg de 1845'}
+          <Icon n="map" size={18} className="shrink-0" /><span className="whitespace-normal">{podeRetomar ? 'Retomar a visita de onde parei' : 'Entrar em Freiburg de 1845'}</span>
         </button>}
         <button className="btn sm ghost justify-self-start" onClick={onLeave}>Voltar ao Diário</button>
       </> : <>
@@ -133,10 +133,10 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
           {opcoes1845(def, visita, { skills }).filter(({ edge, bloqueio }) => !bloqueio || edge.id === ACOES_1845.cruzar || edge.skill).map(({ edge, bloqueio }) => {
             const proximaFonte = FONTES_1845[edge.para]
             return <button key={edge.id} className="btn text-left justify-start" disabled={ocupada || !!bloqueio} onClick={() => agir(edge.id)}>
-              <Icon n={edge.viagem ? 'map' : proximaFonte ? 'book' : 'door'} size={18} />
-              <span>{edge.texto}
-                {proximaFonte && run.flags.includes(proximaFonte.pista) && <span className="block text-[12.5px] text-muted">{edge.para === NOS_1845.porte && !count(visita.inv, CANHOTO_1845) ? 'Pista anotada · canhoto perdido' : 'Pista anotada'}</span>}
-                {bloqueio && <span className="block text-[12.5px] text-muted">{edge.id === ACOES_1845.cruzar ? `${fontesAnotadas.length}/3 pistas anotadas` : bloqueio}</span>}
+              <Icon n={edge.viagem ? 'map' : proximaFonte ? 'book' : 'door'} size={18} className="shrink-0" />
+              <span className="min-w-0 whitespace-normal py-2 leading-tight">{edge.texto}
+                {proximaFonte && run.flags.includes(proximaFonte.pista) && <span className="block text-[12.5px] font-normal opacity-80">{edge.para === NOS_1845.porte && !count(visita.inv, CANHOTO_1845) ? 'Pista anotada · canhoto perdido' : 'Pista anotada'}</span>}
+                {bloqueio && <span className="block text-[12.5px] font-normal">{edge.id === ACOES_1845.cruzar ? `${fontesAnotadas.length}/3 pistas anotadas` : bloqueio}</span>}
               </span>
             </button>
           })}

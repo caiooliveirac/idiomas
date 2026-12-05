@@ -35,8 +35,8 @@ export function Threads({ fios, atual, onPlay }: { fios: OpenThread[]; atual: st
       <h3 className="text-[13px] text-muted uppercase tracking-wide">Fios soltos</h3>
       {fios.map(f => f.quest ? (
         <button key={f.titulo} className="btn text-left justify-start" aria-pressed={atual === f.quest} onClick={() => onPlay(f.quest!)}>
-          <Icon n={f.tipo === 'continuar' ? 'scroll' : 'star'} size={18} />
-          <span>{f.titulo}<span className="block text-[12.5px] text-muted">{f.texto}</span></span>
+          <Icon n={f.tipo === 'continuar' ? 'scroll' : 'star'} size={18} className="shrink-0" />
+          <span className="min-w-0 whitespace-normal py-2 leading-tight">{f.titulo}<span className="block text-[12.5px] font-normal opacity-80">{f.texto}</span></span>
         </button>
       ) : (
         <p key={f.titulo} className="text-[13.5px] rounded-lg px-3 py-2 border flex gap-2"><Icon n="lock" size={16} /><span><b>{f.titulo}</b><span className="block text-muted">{f.texto}</span></span></p>

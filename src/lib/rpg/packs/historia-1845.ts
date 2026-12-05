@@ -34,7 +34,7 @@ export const FATO_1845 = {
   url: 'https://www.landesarchiv-bw.de/sixcms/media.php/120/K33_175_Jahre_Eisenbahn_am_Oberrhein_Text_Teil1.pdf',
 } as const
 
-export const FICCAO_1845 = 'A carta encontrada no arquivo, a remessa, o posto de despacho e as pessoas desta visita são ficção. As falas e os documentos foram escritos em alemão atual.'
+export const FICCAO_1845 = 'A carta do arquivo, a remessa nº 27, o posto de despacho e seus personagens foram criados para esta visita. As falas e os documentos usam alemão atual.'
 const N = NOS_1845
 const P = PISTAS_1845
 const PRESENTE = 'de-altstadt'
@@ -218,7 +218,7 @@ export async function loadVisita1845(def: QuestDef): Promise<Visita1845 | null> 
 export async function saveVisita1845(def: QuestDef, visita: Visita1845) {
   const gravar = async () => {
     const atual = await loadVisita1845(def)
-    if (atual && atual.revisao !== visita.revisao) return { visita: atual, atualizada: false }
+    if ((atual?.revisao ?? 0) !== visita.revisao) return { visita: atual ?? novaVisita1845(def, visita.level), atualizada: false }
     const nova = { ...visita, revisao: visita.revisao + 1 }
     await db.setNow(VISITA_1845_PATH, nova)
     return { visita: nova, atualizada: true }
