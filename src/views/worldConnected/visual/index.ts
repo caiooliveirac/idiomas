@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { ancoraFixa, corpoFixoPresente } from '../../../lib/world/presence'
 import { heightAt, type Point, type RegionDef } from '../../../lib/world/region'
 import { label, parseKit, person, play, readKit, type KitLoader } from '../../world3d/build'
 import { occludesView } from '../../world3d/viewport'
@@ -12,6 +13,7 @@ import { geometry, PaintCells, paintedMaterial, pickBox, placement } from './pai
 import { gateway, instances, instancedKinds, plantGeometries, plantInstances, propModel, propSign, tree } from './props'
 import { lighting, regionalRender } from './render'
 import { contacts, contactTexture, landscapeHeight, skyTexture, terrain, type Contact } from './terrain'
+import { createNightLamps, createTownsfolkLayer, type WorldVisualContext } from './townsfolk'
 import { fountainWater } from './water'
 
 interface Prepared {
@@ -22,7 +24,7 @@ const cloth = ['#9d5e49', '#607e75', '#b18c52', '#777887', '#636e54', '#a37959']
 const skin = ['#bb8c6d', '#deb08a', '#a47659', '#dab296', '#947052']
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 
-export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, renderer: T.WebGLRenderer): RegionFactory<Prepared, RegionVisual> {
+export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, renderer: T.WebGLRenderer, context?: WorldVisualContext): RegionFactory<Prepared, RegionVisual> {
   return {
     async prepare(region, variant, signal) {
       const [kit, pack] = await Promise.all([
@@ -49,7 +51,8 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         const sky = skyTexture(region.palette.sky)
         owned.add(new T.Mesh(new T.BufferGeometry(), pbr))
         owned.own(sky)
-        scene.background = new T.Color(region.palette.sky)
+        const skyBg = new T.Color(region.palette.sky)
+        scene.background = skyBg
         const fog = new T.Fog(region.palette.fog, 30, 95)
         scene.fog = fog
         scene.environmentIntensity = 0.42
@@ -190,7 +193,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           combineWorker(rig.root, owned)
           rig.root.position.set(x, y, z)
           rig.root.rotation.y = 0.38 + i * 1.15
-          const badge = label(resident.name, 0.28, 'rgba(37,53,47,.91)', '#fff2d5')
+          const badge = label(ancoraFixa(region.id, resident.id)?.label || resident.name, 0.28, 'rgba(37,53,47,.91)', '#fff2d5')
           badge.position.set(x, y + 2.12, z)
           badge.visible = false
           scene.add(rig.root, badge); owned.animate(rig.mixer)
@@ -200,6 +203,10 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           ? contacts(region, residents.map(({ resident }) => ({ at: resident.at, x: 0.65, z: 0.52 })), contact)
           : null
         if (residentContacts) scene.add(residentContacts)
+        const lamps = createNightLamps(region, scene, contact)
+        const townsfolk = await createTownsfolkLayer(region, scene, owned, getKit, contact, context, {
+          ground: [land.core, ...land.sides], picks, cameraBlocks,
+        })
         const contactPose = new T.Matrix4()
         const visibleResidents = new Set<number>()
         for (const [i, { resident, rig, badge }] of residents.entries()) {
@@ -222,17 +229,21 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         scene.traverse(object => {
           if ((object as T.Mesh).material === material) paintwork.push(object as T.Mesh)
         })
-        let richMaterials = false
-        function setMaterials(high: boolean) {
-          if (high === richMaterials) return
-          richMaterials = high
-          if (high && hasFloat && !environment) {
-            const generator = new T.PMREMGenerator(renderer)
-            try { environment = generator.fromEquirectangular(sky) } finally { generator.dispose() }
+        let richMaterials = false, darkSky = false
+        let lastStaticMinute = Number.NaN
+        let staticPresence = new Map<string, boolean>()
+        function setMaterials(high: boolean, dark: boolean) {
+          if (high !== richMaterials) {
+            richMaterials = high
+            if (high && hasFloat && !environment) {
+              const generator = new T.PMREMGenerator(renderer)
+              try { environment = generator.fromEquirectangular(sky) } finally { generator.dispose() }
+            }
+            scene.environment = high ? environment?.texture || null : null
+            for (const mesh of paintwork) mesh.material = high ? pbr : material
           }
-          scene.environment = high ? environment?.texture || null : null
-          scene.background = high ? sky : new T.Color(region.palette.sky)
-          for (const mesh of paintwork) mesh.material = high ? pbr : material
+          darkSky = dark
+          scene.background = high && !darkSky ? sky : skyBg
         }
 
         return {
@@ -252,20 +263,32 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
               const d = distance(resident.at, actor)
               badge.visible = d < 4.25
               if (d < 5) rig.root.rotation.y = Math.atan2(actor.x - resident.at.x, actor.z - resident.at.z)
-              if (d < 19) rig.mixer?.update(dt)
+              if (d < 19 && rig.root.visible) rig.mixer?.update(dt)
             }
+            townsfolk.update(actor, dt)
           },
           render(camera, quality, reduced) {
             const high = quality === 'alta'
-            setMaterials(high)
-            structural.lod(at, high, reduced)
+            const now = context?.getDate() || new Date()
+            const m = Math.floor(now.getTime() / 60_000)
+            if (m !== lastStaticMinute) {
+              lastStaticMinute = m
+              staticPresence = new Map(residents.map(({ resident }) => [resident.id, corpoFixoPresente(region.id, resident.id, now)]))
+            }
             const directional = high && !reduced
-            setSun(at, directional)
-            if (castPaint) castPaint.visible = !directional && !reduced
+            const atmo = setSun(at, directional, now.getHours() + now.getMinutes() / 60)
+            skyBg.set(atmo.sky)
+            setMaterials(high, atmo.phase === 'noite' || atmo.phase === 'entardecer')
+            structural.lod(at, high, reduced)
+            lamps.setGlow(atmo.lampGlow)
+            if (castPaint) castPaint.visible = !directional && !reduced && atmo.lampGlow < 0.8
+            townsfolk.render(camera, at, quality, reduced, atmo.phase)
             for (const [i, { resident, rig, badge }] of residents.entries()) {
-              const visible = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22)
+              const withinRange = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22)
+              const visible = withinRange && staticPresence.get(resident.id) !== false
               rig.root.visible = visible
-              badge.visible = visible && badge.visible
+              // A etiqueta da entrada antiga continua clicável, sem um segundo corpo fora da agenda.
+              badge.visible = withinRange && badge.visible
               if (visibleResidents.has(i) === visible) continue
               if (visible) visibleResidents.add(i); else visibleResidents.delete(i)
               if (residentContacts) {

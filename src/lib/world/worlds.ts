@@ -42,7 +42,7 @@ export interface MissionNpc { mission: string; name: string; x: number; z: numbe
 
 /** Aparência: modelo do kit + cores por nome de material. */
 /** `baker` e as `base_*` são do Meshy (só no pacote HD do site; sem ele caem num modelo do kit). */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young' | 'kid_girl' | 'kid_boy' | 'dog' | 'keller'; colors?: Record<string, string>; scale?: number
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young' | 'kid_girl' | 'kid_boy' | 'dog' | 'keller' | 'player_m' | 'player_f' | 'weber' | 'lena' | 'frau_hug'; colors?: Record<string, string>; scale?: number
   /** Semente do sorteio de peças (issue #138): o motor põe o idioma e o id do morador; a mesma semente dá a mesma pessoa. */
   seed?: string }
 
@@ -99,7 +99,7 @@ const MAN = (shirt: string, pants: string, skin: string, hair: string): Look => 
 const WOMAN = (shirt: string, pants: string, skin: string, hair: string): Look => ({ model: 'woman', colors: { Shirt: shirt, Pants: pants, Skin: skin, Hair: hair } })
 const DRESS = (dress: string, skin: string, hair: string): Look => ({ model: 'dress', colors: { Dress: dress, Skin: skin, Hair: hair } })
 /** Jaleco branco sobre roupa azul de plantão. */
-const DOCTOR: Look = { model: 'suit', colors: { Shirt: '#eef2f4', Pants: '#3f6f93', Details: '#7fa7c6', Skin: '#d9a57c', Hair: '#5b4636' } }
+const DOCTOR: Look = { model: 'weber', colors: { Shirt: '#eef2f4', Pants: '#3f6f93', Details: '#7fa7c6', Skin: '#d9a57c', Hair: '#5b4636' } }
 const HOODED = (cloak: string, trim: string, skin = '#e0b48a'): Look => ({ model: 'hooded', colors: { Metal: cloak, Metal_Dark: trim, White: '#e9e4da', Skin: skin, Gold: trim } })
 
 function sayDe(n: Npc, c: SayCtx): string {
@@ -164,7 +164,7 @@ const LINDEN = (x: number, z: number, s = 1.25): Prop => ({ kind: 'tree', x, z, 
 export const KELLER_HOME = { x: 24.5, z: 3.5 }
 /** Moradores do RPG (Aventura) que ficam na lista de missionNpcs só para aparecer e conversar: não são missão do W06.
  *  O balão oferece a janela Aventura em vez de "Começar a missão"; a voz vem do roteiro do RPG. */
-export const RPG_RESIDENTS = new Set(['keller'])
+export const RPG_RESIDENTS = new Set(['keller', 'hug'])
 
 export const DE_WORLD: World = {
   code: 'de', title: 'Altstadt am Markt', full: true,
@@ -190,7 +190,8 @@ export const DE_WORLD: World = {
     { kind: 'arena', x: 21, z: 13, station: 'arena', text: ['Arena'] },
     { kind: 'ubahn', x: -24, z: -2, text: ['U', 'Marktplatz'] },
     { kind: 'ambulance', x: -20, z: 9.5, rot: Math.PI / 2 },
-    { kind: 'car', x: 25, z: -6, rot: 0 },
+    // sem carro na praça de Freiburg: destoava da Art Bible (D-105)
+
     LINDEN(-24, -8), LINDEN(-14, -8), LINDEN(12, -8), LINDEN(24, -8, 1.4), LINDEN(-25, 8), LINDEN(-6, 10.5, 1.1), LINDEN(15, 9.5),
     { kind: 'pine', x: 26, z: 3, scale: 1.3 }, { kind: 'pine', x: -26, z: 14, scale: 1.4 }, { kind: 'pine', x: 26, z: -18, scale: 1.2 },
     { kind: 'bench', x: -4, z: 5.5, rot: 0 }, { kind: 'bench', x: 4, z: -5.5, rot: Math.PI }, { kind: 'bench', x: 16, z: -7.5, rot: 0 },
@@ -199,10 +200,12 @@ export const DE_WORLD: World = {
   ],
   missionNpcs: [
     { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
-    { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
+    { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'lena' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
     { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: { ...DRESS('#b45309', '#c99366', '#1f1410'), model: 'baker' }, line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
     // RPG-23 (PR #239): a vizinha Frau Keller, dona da Luna, na porta de casa (a casa de fundo da Ostseite).
     // Modelo `keller` do Meshy quando o pacote tiver; sem ele, o vestido do kit.
+    // Frau Hug, da padaria (pacote padaria do RPG), na porta da Bäckerei; corpo do Meshy no estilo da Art Bible §7
+    { mission: 'hug', name: 'Frau Hug · Bäckerei', x: 7.5, z: -10.4, look: { model: 'frau_hug' }, line: 'Guten Morgen! Die Brezeln sind noch warm. Möchten Sie eine?' },
     { mission: 'keller', name: 'Frau Keller · Nachbarin', x: KELLER_HOME.x, z: KELLER_HOME.z, look: { model: 'keller' }, line: 'Hallo! Ich bin Frau Keller, Ihre Nachbarin. Und das hier ist Luna.' },
   ],
   decor: [
@@ -370,7 +373,7 @@ export function genericWorld(code: string, hi: string, accent: string): World {
     ...DE_WORLD, code, title: 'Cidade', full: false,
     buildings: plain,
     props: DE_WORLD.props.filter(p => p.kind !== 'litfass' && p.kind !== 'ubahn').map(p => (p.text ? { ...p, text: [PICTO[p.station || p.mission || ''] || hi] } : p)),
-    missionNpcs: DE_WORLD.missionNpcs.filter(m => m.mission !== 'keller').map(m => ({ ...m, name: PICTO[m.mission] || m.mission, line: hi })),   // a vizinha é de Freiburg
+    missionNpcs: DE_WORLD.missionNpcs.filter(m => !RPG_RESIDENTS.has(m.mission)).map(m => ({ ...m, name: PICTO[m.mission] || m.mission, line: hi })),   // a vizinha é de Freiburg
     roleName: Object.fromEntries(Object.keys(DE_NAME).map(k => [k, k])),
     roleLook: GENERIC_LOOK,
     say: (n) => `${hi} ${n.line.replace(/^\S+\s/, '')}`,

@@ -1,0 +1,295 @@
+[
+  {
+    "id": "bib-mesmo-rosto-outra-tarefa",
+    "nome": "Mesmo rosto, outra tarefa",
+    "mecanismo": "Uma pessoa recorrente mantém uma motivação, mas muda voluntariamente de cenário e modo de trabalho. Reconhecer alguém em ambiente inesperado transforma coincidência procedural em relação.",
+    "adaptacao": [
+      "Uma estudante fictícia registra sons cotidianos para uma instalação artística: sino distante, oficina, mercado. Hoje ela precisa distinguir duas gravações, mais tarde talvez peça autorização de uso."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ouvir amostras curtas e descrever origem provável.",
+        "Acompanhar à praça e comparar sons ao vivo com as amostras."
+      ],
+      "recusa": "Ela trabalha sozinha e conserva a simpatia.",
+      "falha": "Som confundido com outro dá ideia de uma categoria dupla e de nova entrevista.",
+      "gancho": "Após um intervalo, reencontro em sala pública com legenda das gravações."
+    },
+    "referencias": [
+      {
+        "obra": "Red Dead Redemption 2",
+        "ano": 2018,
+        "observar": "Vínculo episódico com um estranho movido por interesse próprio; intervalos e lugares diferentes."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.powerpyx.com/red-dead-redemption-2-arcadia-for-amateurs-stranger-mission-walkthrough/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Relato de percurso em 2018: intervalos, reencontros em outras áreas e fotografia de episódio anterior."
+      },
+      {
+        "url": "https://www.reddit.com/r/reddeadredemption2/comments/lxy2uy/whats_your_favorite_stranger_mission_mine_is/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de missões de estranhos favoritas, incluindo o fotógrafo."
+      },
+      {
+        "url": "https://www.reddit.com/r/RDR2/comments/1sthgbk/how_do_i_find_the_arcadia_for_amateurs_mission/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Jogador pergunta como encontrar a continuação; respostas explicam intervalo e horário."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Jogadores nomearam as missões do fotógrafo em uma discussão de favoritos.",
+      "negativa": "Um jogador procurou ajuda para saber quando e onde o próximo episódio apareceria.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Transformar recorrência em cópia da mesma missão, ou esconder todos os retornos sem pista.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "audio",
+      "conversa",
+      "observacao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "vinculo",
+      "memoria",
+      "conhecimento"
+    ],
+    "requisito": [
+      "relacao",
+      "calendario"
+    ],
+    "tipoEscolha": [
+      "cooperacao",
+      "multirrota"
+    ],
+    "tags": [
+      "reencontro",
+      "escuta",
+      "memoria",
+      "relacao"
+    ],
+    "aprendizagem": {
+      "ato": "Descrever sons, pedir confirmação ou consentimento.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A1 escolhe fonte sonora com ícones; B1 descreve semelhanças."
+    },
+    "compatCultural": {
+      "cabe": "Locais públicos onde captação é consentida; não usar gravações reais sem licença.",
+      "cuidado": "Não gravar terceiros sem consentimento; não conduzir a locais inseguros."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Reencontro movido por hobby e mudança de papel.",
+      "nuncaCopiar": "Fotógrafo da obra, cenas de fauna, perigos, mapa, falas e ordem de episódios."
+    },
+    "homenagem": {
+      "gesto": "Reconhecer, à distância, uma pessoa absorta no próprio projeto.",
+      "transformacao": "Artista de campo que coleciona sons e pede consentimentos, em vez de fotógrafo resgatado.",
+      "limite": "Sem animal, resgate, enquadramento ou evento da sequência de origem."
+    }
+  },
+  {
+    "id": "bib-lembranca-materializada",
+    "nome": "Lembrança materializada",
+    "mecanismo": "Um pequeno objeto reaparece como transformação de um encontro vivido. Ele valida a memória do jogador sem precisar adicionar dinheiro nem pontos.",
+    "adaptacao": [
+      "Uma costureira fictícia incorpora ao painel comunitário um desenho que o jogador fez para identificar tecidos numa ocasião anterior; ela pede que se escolha uma legenda."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Escrever uma legenda simples contando de onde veio a ideia.",
+        "Ditá-la à costureira e permitir que ela ajuste a escrita."
+      ],
+      "recusa": "Ela mantém autoria anônima ou não usa o desenho.",
+      "falha": "Uma legenda incompleta leva à pergunta sobre contexto e a uma versão revisada.",
+      "gancho": "O painel fica disponível em data posterior com a legenda consentida."
+    },
+    "referencias": [
+      {
+        "obra": "Red Dead Redemption 2",
+        "ano": 2018,
+        "observar": "Presente de episódio anterior carrega lembrança concreta."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.powerpyx.com/red-dead-redemption-2-arcadia-for-amateurs-stranger-mission-walkthrough/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Relato de percurso em 2018: intervalos, reencontros em outras áreas e fotografia de episódio anterior."
+      },
+      {
+        "url": "https://www.reddit.com/r/reddeadredemption2/comments/lxy2uy/whats_your_favorite_stranger_mission_mine_is/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de missões de estranhos favoritas, incluindo o fotógrafo."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Recompensa igual para todos, sem conexão com ação anterior, ou obrigação de decorar lembranças.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "producao",
+      "conversa",
+      "observacao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "memoria",
+      "colecao",
+      "vinculo"
+    ],
+    "requisito": [
+      "memoria",
+      "relacao"
+    ],
+    "tipoEscolha": [
+      "criacao",
+      "cooperacao"
+    ],
+    "tags": [
+      "objeto",
+      "memoria",
+      "reencontro",
+      "nostalgia"
+    ],
+    "aprendizagem": {
+      "ato": "Legendar contribuição e atribuir autoria.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 preenche nome de cor e material; B2 redige uma legenda breve."
+    },
+    "compatCultural": {
+      "cabe": "Artes, clubes, museus e espaços de bairro fictícios.",
+      "cuidado": "Pedir consentimento para expor trabalho; permitir anonimato."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Objeto como confirmação de continuidade.",
+      "nuncaCopiar": "Fotos, itens, situações de origem, diálogos e recompensas da missão do fotógrafo."
+    }
+  },
+  {
+    "id": "bib-inverter-o-favor",
+    "nome": "Inverter o favor",
+    "mecanismo": "Ao reaparecer, quem precisou de ajuda agora pode ser a pessoa que conduz o jogador. Alternar quem detém competência evita que NPC vire dependente permanente.",
+    "adaptacao": [
+      "Uma visitante fictícia antes pedira direções para uma rua na cidade; na próxima sessão ela reconhece o jogador e ensina como encontrar o número de uma sala comunitária."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Pedir a orientação e conferir pelas placas.",
+        "Convidá-la a caminhar junto, descrevendo pontos de referência."
+      ],
+      "recusa": "A visitante dá uma dica curta e segue sua rotina.",
+      "falha": "Se a numeração estiver diferente, os dois consultam um porteiro e ela atualiza seu mapa.",
+      "gancho": "Uma indicação futura parte dela, sem obrigação."
+    },
+    "referencias": [
+      {
+        "obra": "Red Dead Redemption 2",
+        "ano": 2018,
+        "observar": "Interesse duradouro e afeto na repetição de encontros com estranhos."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.powerpyx.com/red-dead-redemption-2-arcadia-for-amateurs-stranger-mission-walkthrough/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Relato de percurso em 2018: intervalos, reencontros em outras áreas e fotografia de episódio anterior."
+      },
+      {
+        "url": "https://www.reddit.com/r/reddeadredemption2/comments/lxy2uy/whats_your_favorite_stranger_mission_mine_is/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de missões de estranhos favoritas, incluindo o fotógrafo."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "NPC indefeso eternamente, que só aparece para ser salvo pelo jogador.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "observacao",
+      "busca"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "vinculo",
+      "acesso",
+      "memoria"
+    ],
+    "requisito": [
+      "relacao",
+      "memoria"
+    ],
+    "tipoEscolha": [
+      "cooperacao",
+      "multirrota"
+    ],
+    "tags": [
+      "reencontro",
+      "relacao",
+      "cidade-hub",
+      "multirrota"
+    ],
+    "aprendizagem": {
+      "ato": "Pedir e oferecer direções, confirmar informação.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 combina apontar e reconhecer; B1 reconstrói instrução e confirma."
+    },
+    "compatCultural": {
+      "cabe": "Cidades com sinalização e NPCs móveis.",
+      "cuidado": "Evitar infantilizar visitantes ou assumir incompetência linguística pela nacionalidade."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Relação episódica que amadurece em reciprocidade.",
+      "nuncaCopiar": "Arco, personagem, diálogos e cenas de ajuda da obra."
+    }
+  }
+]

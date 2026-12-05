@@ -41,7 +41,7 @@ export interface BondDef {
 }
 
 export type ChapterState = 'convidado' | 'aceito' | 'recusado' | 'feito'
-export interface Memory { dia: number; fato: string }
+export interface Memory { dia: number; fato: string; quando?: string } // data civil, se a passagem registrou um encontro real
 
 export interface BondState {
   capitulos: Record<string, ChapterState>
@@ -100,10 +100,10 @@ export function disponiveis(b: BondDef, w: BondWorld): Chapter[] {
   return b.capitulos.filter(c => st.capitulos[c.id] !== 'feito' && st.capitulos[c.id] !== 'aceito' && liberado(st, c, w.dia))
 }
 
-export function lembrar(w: BondWorld, bondId: string, fato: string): BondWorld {
+export function lembrar(w: BondWorld, bondId: string, fato: string, quando?: string): BondWorld {
   const st = bondOf(w, bondId)
   if (st.memoria.some(m => m.fato === fato && m.dia === w.dia)) return w
-  return withBond(w, bondId, { ...st, memoria: [...st.memoria, { dia: w.dia, fato }].slice(-MEM_MAX) })
+  return withBond(w, bondId, { ...st, memoria: [...st.memoria, { dia: w.dia, fato, ...(quando ? { quando } : {}) }].slice(-MEM_MAX) })
 }
 
 // O NPC fez o convite (aparece no balão). Idempotente.

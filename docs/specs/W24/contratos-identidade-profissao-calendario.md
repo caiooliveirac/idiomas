@@ -194,6 +194,8 @@ A entrega de item único, o recibo de direito e a anotação entram no mesmo com
 8. **Ausência real e retorno (RPG-31, RPG-26, RPG-28).** Simular meses fora e mudança de fuso. Minutos, vínculos, itens, marca e checkpoint persistem. Avançar o jogo para depois da janela e obter a mesma lembrança funcional pelo arquivo, inclusive sem voz, pagamento ou presença do visitante.
 9. **Procedência e avisos (RPG-31, RPG-16, RPG-17, RPG-26).** Comparar conquista de época e arquivo, manter história e propriedade ao guardar/retirar na estante ou álbum e ao repetir o direito. Marca visual não entra em guarda mecânica. Com opt-in desligado, zero avisos. Com opt-in ligado, testar silêncio, orçamento, duplicata e expiração da janela.
 
+**Fatia RPG-03 — #385/#413 (Freiburg, código e fluxo testados):** 24 moradores de elenco fixo com o mesmo relógio/agenda/memória na Cidade e no Mundo beta. Os aceites específicos de RPG-03 foram demonstrados por [quatro horários e recarga](../../../src/lib/rpg/npc/npc.test.ts), [meia-noite, semana, calendário e gravação interrompida](../../../src/lib/rpg/npc/integracao.test.ts), [presença no 3D](../../../src/lib/world/presence.test.ts) e [capturas/medição manhã/noite](../../evidencias/issue-385/mundo/medicao.json). [Fluxo da Cidade e reconhecimento após reload](../../evidencias/issue-385/aventura/verificacao.json). Não fecha geração de identidade/revisões de catálogo (RPG-29), sincronização multi-aparelho nem teste físico.
+
 ## 8. Dependências e próximas frentes
 
 | Frente | Consome | Entrega e trabalho em paralelo |

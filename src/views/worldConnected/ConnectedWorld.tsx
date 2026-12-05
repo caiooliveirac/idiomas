@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
@@ -16,6 +16,7 @@ import { BeastWin, GameWindow } from '../world3d/hud/Hud'
 import { RoomBody, ROOMS, TRACK_ROOM, type Room } from '../world3d/hud/Interior'
 import { createConnectedEngine, type ConnectedEngine, type EngineState, type Interaction } from './engine'
 import { worldVisualFactory } from './visual'
+import { TownsfolkCard, WorldClockHud, useTownsfolkWorld } from './TownsfolkHud'
 import WorldAtlas from './WorldAtlas'
 import './connectedGame.css'
 
@@ -47,6 +48,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [slowNotice, setSlowNotice] = useState(false)
   const [mission, setMission] = useState<string | null>(null)
   const [activity, setActivity] = useState<'list' | 'beast' | Room | null>(null)
+  const onTownsfolkTalk = useCallback(() => {
+    setTalk(null)
+    // Cancela qualquer rota pendente no engine sem editar engine.ts.
+    engine.current?.stick(0.1, 0)
+    engine.current?.stick(0, 0)
+  }, [])
+  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity)
   const activitiesButton = useRef<HTMLButtonElement>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
   const regionalMissions = home?.residents.flatMap(resident => resident.missionId
@@ -95,7 +103,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         notebookRegion: home?.id,
         antialias: false,
         variant: q => q === 'alta' ? 'high' : 'light',
-        createFactory: renderer => worldVisualFactory(regions, renderer),
+        createFactory: renderer => worldVisualFactory(regions, renderer, townsfolk.visualContext),
         onState(next) {
           latest.current = next
           if (next.phase === 'fatal') {
@@ -107,7 +115,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           if (next.phase === 'ready') setShownRegion(next.region)
           else { setTalk(null); setMission(null); setMarkedExit(null); setAtlas(false) }
         },
-        onNear: setNear, onInteract: setTalk, onPath: ok => setRouteFailed(!ok), onQuality: setQuality,
+        onNear: setNear, onInteract: next => { townsfolk.closeTalk(); setTalk(next) }, onPath: ok => setRouteFailed(!ok), onQuality: setQuality,
         onSlow: setSlowNotice, onMarkChange: setMarkedExit,
       })
     } catch (error) {
@@ -235,8 +243,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         <canvas ref={canvas} className="block w-full touch-none cursor-grab active:cursor-grabbing" tabIndex={0}
           style={p.gameHome ? undefined : { height: 'clamp(360px, 62vw, 560px)' }}
           aria-label="Mundo conectado. Clique ou toque no chão para andar. Use WASD, setas ou o joystick. Arraste ou use Q e E para girar." />
+        {ready && townsfolk.temElenco && !townsfolk.talk && <WorldClockHud now={townsfolk.now} disabled={covered || !townsfolk.ready || townsfolk.busy} error={townsfolk.error} onRetry={townsfolk.retry} onWait={townsfolk.waitTo} />}
         {coarse && ready && <Joystick key={ready.visit} move={(x, y) => engine.current?.stick(x, y)} />}
-        {card && (
+        {card && !townsfolk.talk && (
           <div className="absolute right-2 top-2 max-w-[min(24rem,calc(100%-1rem))] rounded-lg p-3 text-sm bg-panel border border-line shadow-sm" aria-live="polite">
             <div className="flex items-center justify-between gap-2">
               <strong lang={focus.target.label ? ready.region.lang : 'pt-BR'}>{card.title}</strong>
@@ -253,6 +262,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             {talk && card.task && <p className="text-muted mt-1">{card.task}</p>}
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
           </div>
+        )}
+        {townsfolk.talk && ready && (
+          <TownsfolkCard talk={townsfolk.talk} regionLang={ready.region.lang} studyCode={p.code} onClose={townsfolk.closeTalk} />
         )}
         <div className="absolute inset-0 grid place-items-center bg-[#253830] text-white text-sm transition-opacity duration-150 motion-reduce:transition-none pointer-events-none"
           style={{ opacity: covered ? 1 : 0 }}>

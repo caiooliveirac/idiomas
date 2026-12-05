@@ -18,6 +18,7 @@ import { encounterRows, evalEncounter, type EncEval } from '../lib/cefr/encounte
 import { readEvents, type LearningEvent } from '../lib/events'
 import { loadPack, rankOf, type PackIx } from '../data/lang/pack'
 import { norm } from '../lib/text'
+import BibliotecaCriativa from './BibliotecaCriativa'
 import { ARMS, createExperiment, dueTests, nextTestAt, finished, recordTest, results, reportMd, checkAnswer, rng, labInvite, remindersIcs, INVITE_SNOOZE_DAYS, type Arm, type Experiment, type ExpItem, type LabInvite } from '../lib/experiments'
 
 const lp = (c: string, n: string) => `l-${c}/${n}`
@@ -481,14 +482,14 @@ function Week() {
 
 export default function Lab() {
   const lang = byCode(app.global.current)
-  const [tab, setTab] = useState<'medir' | 'avaliar' | 'exp' | 'semana'>((app as any).labTab || 'medir')
+  const [tab, setTab] = useState<'medir' | 'avaliar' | 'exp' | 'semana' | 'biblioteca'>((app as any).labTab || 'medir')
   useEffect(() => { (app as any).labTab = undefined }, [])
   return (
     <div className="gut"><div className="wrap pt-7">
       <h1 className="display text-[clamp(30px,4.2vw,48px)]">Laboratório de {lang.pt.toLowerCase()}</h1>
       <p className="text-muted mt-1 max-w-[70ch]">Medir antes de acreditar: o nível dos textos, o seu nível em cada habilidade e o que funciona para você, por minuto de estudo.</p>
-      <div className="seg flex-wrap my-6" role="group" aria-label="Seções do laboratório">{([['medir', 'Medir texto'], ['avaliar', 'Avaliações'], ['exp', 'Experimentos'], ['semana', 'Semana']] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
-      {tab === 'medir' ? <Measure /> : tab === 'avaliar' ? <Assess /> : tab === 'semana' ? <Week /> : <Experiments />}
+      <div className="seg flex-wrap my-6" role="group" aria-label="Seções do laboratório">{([['medir', 'Medir texto'], ['avaliar', 'Avaliações'], ['exp', 'Experimentos'], ['semana', 'Semana'], ['biblioteca', 'Biblioteca criativa do RPG']] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
+      {tab === 'medir' ? <Measure /> : tab === 'avaliar' ? <Assess /> : tab === 'semana' ? <Week /> : tab === 'biblioteca' ? <BibliotecaCriativa /> : <Experiments />}
     </div></div>
   )
 }

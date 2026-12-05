@@ -40,7 +40,12 @@ const LS = {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i)!
         const rest = k.slice(p.length + 4)
-        if (k.startsWith('id:' + p + '/') && !rest.includes('/')) out.push({ id: rest, ...JSON.parse(localStorage.getItem(k)!) })
+        if (k.startsWith('id:' + p + '/') && !rest.includes('/')) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(k)!)
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) out.push({ id: rest, ...parsed })
+          } catch { /* ignora apenas o documento corrompido, preservando o resto da coleção */ }
+        }
       }
     } catch { /* */ }
     return out
@@ -88,6 +93,23 @@ export const setErrorHandler = (f: (m: string) => void) => { onError = f }
  *  A promessa diz quando a gravação que leva este dado (ou uma posterior do mesmo doc) terminou:
  *  true se gravou, false se falhou de vez. Quem não precisa saber pode ignorá-la. */
 const waiters: Record<string, ((ok: boolean) => void)[]> = {}
+type RetryWrite = { timer: ReturnType<typeof setTimeout>; waiters: ((ok: boolean) => void)[] }
+const retries = new Map<string, Set<RetryWrite>>()
+
+// Uso explícito de um gravador que comprovou o snapshot anterior e agora grava
+// seu sucessor. Uma tentativa atrasada desse mesmo doc nunca pode repor o snapshot.
+function cancelObsoleteRetries(n: string) {
+  const pending = retries.get(n)
+  if (!pending) return
+  retries.delete(n)
+  const obsolete = new Set([...pending].flatMap(r => r.waiters))
+  for (const r of pending) clearTimeout(r.timer)
+  if (waiters[n]) {
+    waiters[n] = waiters[n].filter(w => !obsolete.has(w))
+    if (!waiters[n].length) delete waiters[n]
+  }
+  for (const w of obsolete) w(true)
+}
 export function put(n: string, data: unknown, delay = 0): Promise<boolean> {
   const done = new Promise<boolean>(res => { (waiters[n] ||= []).push(res) })
   const run = () => {
@@ -99,7 +121,20 @@ export function put(n: string, data: unknown, delay = 0): Promise<boolean> {
     chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).then(() => { for (const f of w) f(true) }).catch((e: any) => {
       console.warn('falha ao salvar', n, e)
       if (e?.code === 'quota_exceeded') onError('Banco cheio: ' + (e.message || ''))
-      if (e?.code === 'unavailable') { (waiters[n] ||= []).push(...w); setTimeout(() => { put(n, data) }, 1500) }
+      if (e?.code === 'unavailable') {
+        ;(waiters[n] ||= []).push(...w)
+        const pending = retries.get(n) || new Set<RetryWrite>()
+        retries.set(n, pending)
+        const retry: RetryWrite = {
+          waiters: w,
+          timer: setTimeout(() => {
+            pending.delete(retry)
+            if (!pending.size) retries.delete(n)
+            void put(n, data)
+          }, 1500),
+        }
+        pending.add(retry)
+      }
       else for (const f of w) f(false)
     })
   }
@@ -110,7 +145,13 @@ export function put(n: string, data: unknown, delay = 0): Promise<boolean> {
 }
 
 /** Grava já e devolve a promessa (para quem precisa saber se gravou, como a fila de eventos). */
-export async function setNow(n: string, data: unknown) {
+export async function setNow(n: string, data: unknown, supersedeObsoleteRetries = false) {
+  if (supersedeObsoleteRetries) {
+    // O chamador já leu/validou o snapshot anterior. Não cancelar retries de outros docs.
+    cancelObsoleteRetries(n)
+    await idle()
+    cancelObsoleteRetries(n) // um pedido que estava em voo pode ter falhado nesse intervalo
+  }
   const v = JSON.parse(JSON.stringify(data))
   if (S.db) { await S.db.doc(P(n)).set(v); told(n, false); return }
   localStorage.setItem('id:' + P(n), JSON.stringify(v))   // lança se cheio/bloqueado: a fila de eventos mantém e tenta de novo

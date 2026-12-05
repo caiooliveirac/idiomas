@@ -1,6 +1,6 @@
 // W23 (HUD do mundo 3D): o que o minimapa, o mapa grande e o balão de fala precisam saber do mundo. Puro e testado.
 // Coordenadas do mundo: x para leste, z para o sul (fachada 0 olha para +z). No mapa, o norte fica em cima.
-import { doorOf, type World, type Placed } from '../../../lib/world/worlds'
+import { doorOf, RPG_RESIDENTS, type World, type Placed } from '../../../lib/world/worlds'
 import type { Station } from '../../../lib/game/city'
 
 export type MarkKind = 'station' | 'npc' | 'mission'
@@ -64,6 +64,8 @@ export function mapMarks(w: World, placed: Placed[], stations: Station[], missio
   for (const m of w.missionNpcs) {
     const t = missionTitle(m.mission)
     if (t) out.push({ kind: 'mission', id: m.mission, x: m.x, z: m.z, name: m.name, label: `Missão: ${t}`, state: 'todo', h: 2.35 })
+    // moradores do RPG (Frau Keller, Frau Hug) não são missão do W06: entram para conversar e abrir a Aventura
+    else if (RPG_RESIDENTS.has(m.mission)) out.push({ kind: 'mission', id: m.mission, x: m.x, z: m.z, name: m.name, label: 'Morador · Aventura', state: 'idle', h: 2.35 })
   }
   return out
 }
@@ -79,7 +81,7 @@ export function pickMark(marks: Mark[], x: number, z: number, r = 3): Mark | nul
 }
 
 /** Moradores da aventura (src/lib/rpg) que já têm corpo no mundo: id da quest → id da marca. */
-export const QUEST_MARK: Record<string, string> = { 'frau-yilmaz': 'mercado', 'herr-meier': 'mercado', 'frau-keller': 'keller' }
+export const QUEST_MARK: Record<string, string> = { 'frau-yilmaz': 'mercado', 'herr-meier': 'mercado', 'frau-keller': 'keller', 'frau-hug': 'hug' }
 
 /** Marca quem tem o próximo passo de uma aventura ou um convite pendente; o resto fica igual. */
 export function withQuest(marks: Mark[], npc: string | readonly (string | undefined)[] | undefined): Mark[] {

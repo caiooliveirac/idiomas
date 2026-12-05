@@ -117,6 +117,20 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Galpão de tijolo com empenas e janelas em arco no lugar da caixa `brick`, placa e estação `ginasio` mantidas, fallback procedural sem o pacote ([capturas](../evidencias/issue-113/))
 - [ ] Medir no Android físico junto com o resto do pacote HD (I-171)
 
+### Piso e entorno HD no site (issue #145)
+
+- Ciclo 1. As capturas de referência localizaram o descampado atrás da fileira norte e no corredor leste. A praça ganhou paralelepípedo próprio, as ruas foram desenhadas em torno dos lotes e os canteiros seguiram as árvores existentes. Os planos do piso passaram a ser recortados para dar desnível real entre rua, calçada e canteiro.
+- Ciclo 2. A primeira comparação mostrou que os quarteirões de fundo tomavam a vista no limite norte e a sombra deixava o piso pouco legível. A fileira externa recuou, o reboco ganhou variação, o campanário ficou na segunda fileira e o céu, a luz de preenchimento e a sombra foram equilibrados. A rua leste termina antes da fachada existente.
+- Ciclo 3. A inspeção do limite norte revelou que a árvore do canteiro aparecia ausente. As posições quantizadas do kit passaram a ser decodificadas antes da transformação em metros. O teste agora atravessa a copa perto do limite.
+
+- [x] Praça, asfalto, calçada e grama com mapas 2K de cor, normal e ARM do Poly Haven (CC0), variação de escala e juntas no meio-fio.
+- [x] Bueiros rasos, folhas, manchas e travessias desgastadas, agrupados em uma malha.
+- [x] Quarteirões em dois anéis com coberturas, campanários e árvores do kit. Verificação do horizonte em toda a volta na Altstadt e na Plaza Mayor.
+- [x] Luz e névoa ajustadas ao HDRI. O desktop Leve usa os materiais do kit para as zonas e mantém o entorno. Celular, Artifact e site sem pacote continuam com o cenário anterior.
+- [x] Gerador `node scripts/world/hd_ground.mjs /dados/world`, créditos e [capturas e métricas](../evidencias/issue-145/README.md).
+- [x] Integração do PR #158 com a main `347389c`: o índice HD compartilha a leitura do manifest com as máscaras dos figurantes (teste de contrato), e a [revalidação das duas cidades](../evidencias/issue-145/pos-merge/README.md) preservou as zonas, a sinalização, a luz e o fechamento do horizonte.
+- [x] Nova integração com a main `0b79fa1`: conserva a câmera, resolução dinâmica, sombras de contato e tone mapping; calibra o bloom só da camada HD. [Capturas e métricas atualizadas](../evidencias/issue-145/main-atual/README.md), incluindo o Alto com pós-processamento e a checagem dos fallbacks.
+
 ### NPCs por peças (issue #138, teste)
 
 - Ciclo 1: corpo base por sexo, 24 peças CC0 e 8 peles pelo `scripts/world/hd_parts.mjs`; sorteio por semente em `src/lib/world/parts.ts`. A primeira captura mostrou o boneco do kit: a semente de teste saía vazia e só as aparências `man/woman/…` entravam no sorteio. A semente passou a ser procurada em mais tentativas e todo morador com semente usa as peças.
@@ -181,3 +195,24 @@ qualquer quest, evento do diretor ou relação que viole isso.
 
 Cachorro residente anda sempre com um dono figurante (coleira ou junto); o cão do jogador ou do vizinho é NPC âncora (nome e
 identidade fixos, RPG-29). Clipes do cachorro: Idle (Dog-Idle01), Walk e Run (do rig), Wave = abanar o rabo, Interact = receber carinho.
+
+## Luz e render (05/12/2026, frente gráfica separada)
+
+Diagnóstico com capturas a 390 px (iPhone 13, tela 3x) e 1440 px: o celular desenhava a 1x ou 1,75x (pela contagem de núcleos)
+sem antisserrilhado e sem sombra; o sol vinha de frente para a câmera inicial, então tudo o que se via estava na própria sombra.
+Evidências em `docs/evidencias/luz-render/`.
+
+- [x] Perfis puros em `src/views/world3d/renderProfile.ts` (testados): celular alto = até 2x, MSAA, sombra 1024 em ±15 m; leve = 1,5x sem sombra
+- [x] Resolução dinâmica: o pixel ratio desce em passos de 0,125 até o piso antes de desligar pós ou sombra; sobe de volta quando sobra quadro
+- [x] MSAA no canvas também no celular (GPU de ladrilho) e no Mundo (beta)
+- [x] Sol de três quartos por trás da câmera (céu e luz giram meia volta juntos), ~44°; menos preenchimento (hemi 0,3, ambiente 0,6, sol 3,8)
+- [x] Sombra presa à grade de texels; no celular o mapa é redesenhado um quadro sim, outro não
+- [ ] Medir FPS num celular real (SwiftShader só dá proporção: 2x com sombra ≈ 3,4× o custo de 1x sem sombra em pixels)
+- [x] Sombra de contato sob pessoas e bichos (`contactShadow.ts`, um quad por boneco): no lugar de AO no celular, ancora o pé no chão em todos os perfis
+- [x] Celular no alto igual ao desktop (Caio, 05/12: "roda bem"): pós com AO, brilho e vinheta, sombra macia 2048 em ±20 m, até 2,5x, árvores HD; a resolução dinâmica segue como rede
+- [x] Print do Caio no desktop (05/12, "baixíssima resolução"): névoa do pacote HD de 16–84 m para 45–170 m, supersampling 1,5x em monitor 1x, anisotropia no máximo da placa em toda textura
+- [x] Conceito A (ART-BIBLE §3–4, 05/12): sol #FFD9A0 a ~32°, hemisfério #BFD8E8/#8A6A50, sombra tingida #5B5277 (`installTintedShadows`), AO forte, névoa quente 60–200 m, brilho só acima de 1; constantes em `ART` (engine.ts) e `LOOK`/`SHADOW_TINT` (grade.ts)
+- [x] Tetos altos (ART-BIBLE v2, 05/12): sombra 4096 no computador, profundidade de campo leve (`dofPass`, lê a profundidade do compositor, desfoca só atrás do jogador)
+- [ ] Captura no site (1440 e 390 px) ao lado do conceito A: a nuvem não passa do Cloudflare Access
+- [x] Correção de cor no pós do desktop (`grade.ts`: saturação 1,12 e vinheta leve antes do ACES)
+- [x] Direção "Stylized Diorama" (05/12): calor e saturação no tone mapping (`installDioramaToneMapping`, custo zero, vale no celular); o passe do desktop ficou só com a vinheta

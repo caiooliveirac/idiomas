@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { withRegions, mergeManifest, regionsHash, cost, hasProfile } from './meshy_npc.mjs'
+import { withRegions, mergeManifest, regionsHash, cost, hasProfile, genQuality, texturePx, imageBody, conceptMissing, propBody } from './meshy_npc.mjs'
+import { readFileSync } from 'node:fs'
 
 describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
   const item = { id: 'baker', kind: 'person-ai', file: 'hd/people/baker.glb', sha256: 'x', spec: 's' }
@@ -41,5 +42,45 @@ describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
     // o gerador de verdade tem os 7 perfis
     for (const id of ['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy']) expect(hasProfile({ id })).toBe(true)
     expect(hasProfile({ id: 'dog', kind: 'animal' })).toBe(true)
+  })
+})
+
+describe('meshy_npc: qualidade de herói (jogador e moradores fixos)', () => {
+  it('herói pede 4K sem remalhar; ninguém tem a textura reduzida sem pedir', () => {
+    expect(genQuality({ quality: 'hero' })).toEqual({ texture_resolution: '4k', should_remesh: false })
+    expect(genQuality({ polycount: 15000 })).toEqual({ texture_resolution: '2k', should_remesh: true, target_polycount: 15000 })
+    expect(texturePx({ quality: 'hero' })).toBeNull()   // textura cheia do Meshy
+    expect(texturePx({})).toBeNull()
+    expect(texturePx({ quality: 'hero', texture_px: 1536 })).toBe(1536)
+  })
+  it('jogador e moradores fixos saem do conceito pintado, e todo id do catálogo é único', () => {
+    const all = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.json', import.meta.url), 'utf8'))
+    for (const id of ['player_f', 'player_m', 'weber', 'lena']) expect(all.find(n => n.id === id)?.image).toBe(`docs/arte/personagens/${id}.png`)
+    expect(new Set(all.map(n => n.id)).size).toBe(all.length)
+  })
+})
+
+describe('meshy_npc: image-to-3D do conceito pintado (Art Bible §7)', () => {
+  it('pede textura pintada sem PBR, remalha no orçamento e A-pose', () => {
+    const b = imageBody({ texture_prompt: 'hand-painted', polycount: 30000 }, 'data:image/png;base64,AA')
+    expect(b).toMatchObject({ image_url: 'data:image/png;base64,AA', enable_pbr: false, should_remesh: true, target_polycount: 30000, pose_mode: 'a-pose', texture_prompt: 'hand-painted' })
+    expect(imageBody({}, 'x').target_polycount).toBe(30000)
+    expect(imageBody({}, 'x')).not.toHaveProperty('texture_resolution')
+    expect(imageBody({ texture_resolution: '4k' }, 'x').texture_resolution).toBe('4k')
+    expect(conceptMissing({ image: 'docs/arte/personagens/nao-existe.png' })).toBe(true)
+    expect(conceptMissing({ image: 'docs/arte/conceitos/A-diorama-pintado.jpg' })).toBe(false)
+    expect(conceptMissing({})).toBe(false)
+  })
+})
+
+describe('meshy_npc: objetos de mão (cesta, Brezel)', () => {
+  it('objeto pintado e leve; a personagem com objeto custa 30 a mais', () => {
+    expect(propBody({ prompt: 'basket' })).toMatchObject({ prompt: 'basket', enable_pbr: false, should_remesh: true, target_polycount: 6000 })
+    expect(cost({ actions: { Idle: [] }, hold: [{ id: 'x' }] }) - cost({ actions: { Idle: [] } })).toBe(30)
+  })
+  it('a Frau Yilmaz e a Frau Hug seguram algo na mão direita', () => {
+    const all = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.json', import.meta.url), 'utf8'))
+    expect(all.find(n => n.id === 'baker').hold[0]).toMatchObject({ id: 'baker_basket', bone: 'RightHand' })
+    expect(all.find(n => n.id === 'frau_hug').hold[0]).toMatchObject({ id: 'hug_brezel', bone: 'RightHand' })
   })
 })

@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /work/repo
+
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > ids de pacote, item e NPC não colidem entre frentes 7ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > piloto: piloto-mapa (A0) abre e passa no validador anti-softlock 413ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > piloto: piloto-mapa (B1) abre e passa no validador anti-softlock 392ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > relogio: feira-relogio (A0) abre e passa no validador anti-softlock 2993ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > relogio: feira-relogio (B1) abre e passa no validador anti-softlock 3277ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > lanterna: lanterna-1 (A0) abre e passa no validador anti-softlock 5ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > lanterna: lanterna-1 (B1) abre e passa no validador anti-softlock 1ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > lanterna: lanterna-2 (A0) abre e passa no validador anti-softlock 5ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > lanterna: lanterna-2 (B1) abre e passa no validador anti-softlock 8ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > luna: luna-gassi (A0) abre e passa no validador anti-softlock 2ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > luna: luna-gassi (B1) abre e passa no validador anti-softlock 1ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > luna: luna-pfote (A0) abre e passa no validador anti-softlock 5ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > luna: luna-pfote (B1) abre e passa no validador anti-softlock 6ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > luna: luna-schlossberg (A0) abre e passa no validador anti-softlock 2ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > luna: luna-schlossberg (B1) abre e passa no validador anti-softlock 1ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > astronomo: astro-noite (A0) abre e passa no validador anti-softlock 15ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > astronomo: astro-noite (B1) abre e passa no validador anti-softlock 20ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > cidade-minka: cidade-minka (A0) abre e passa no validador anti-softlock 11ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > cidade-minka: cidade-minka (B1) abre e passa no validador anti-softlock 21ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > misterio-pao: pao-1 (A0) abre e passa no validador anti-softlock 35ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > misterio-pao: pao-1 (B1) abre e passa no validador anti-softlock 29ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > misterio-pao: pao-2 (A0) abre e passa no validador anti-softlock 9ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > misterio-pao: pao-2 (B1) abre e passa no validador anti-softlock 2ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > misterio-pao: pao-3 (A0) abre e passa no validador anti-softlock 12ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > misterio-pao: pao-3 (B1) abre e passa no validador anti-softlock 5ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-hoffmann: familia-ball (A0) abre e passa no validador anti-softlock 11ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-hoffmann: familia-ball (B1) abre e passa no validador anti-softlock 1ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-hoffmann: familia-markt (A0) abre e passa no validador anti-softlock 5ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-hoffmann: familia-markt (B1) abre e passa no validador anti-softlock 1ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-hoffmann: familia-sterne (A0) abre e passa no validador anti-softlock 9ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-hoffmann: familia-sterne (B1) abre e passa no validador anti-softlock 8ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > casa: casa-wohnung (A0) abre e passa no validador anti-softlock 56ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > casa: casa-wohnung (B1) abre e passa no validador anti-softlock 59ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > festival-fasnet: festival-fasnet (A0) abre e passa no validador anti-softlock 10ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > festival-fasnet: festival-fasnet (B1) abre e passa no validador anti-softlock 4ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > casa-untermiete: casa-untermiete (A0) abre e passa no validador anti-softlock 9ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > casa-untermiete: casa-untermiete (B1) abre e passa no validador anti-softlock 8ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-cartas: famc-briefe (A0) abre e passa no validador anti-softlock 2ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-cartas: famc-briefe (B1) abre e passa no validador anti-softlock 4ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-cartas: famc-claire (A0) abre e passa no validador anti-softlock 0ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-cartas: famc-claire (B1) abre e passa no validador anti-softlock 3ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-cartas: famc-kueche (A0) abre e passa no validador anti-softlock 1ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > familia-cartas: famc-kueche (B1) abre e passa no validador anti-softlock 0ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > casa-kleingarten: casa-kleingarten (A0) abre e passa no validador anti-softlock 4ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > casa-kleingarten: casa-kleingarten (B1) abre e passa no validador anti-softlock 8ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > historia-trem: hs-trem (A0) abre e passa no validador anti-softlock 12ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > historia-trem: hs-trem (B1) abre e passa no validador anti-softlock 14ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > festival-wichteln: festival-wichteln (A0) abre e passa no validador anti-softlock 61ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > festival-wichteln: festival-wichteln (B1) abre e passa no validador anti-softlock 36ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > todo NPC citado numa quest existe no elenco 11ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > toda passagem com desafio tem fala A0 e B1 coerente, na língua do desafio, com unidades do currículo 70ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > elenco único: o mesmo nome não pode ser duas pessoas (ids diferentes), nem repetir moradores do mundo 3D 2ms
+ ✓ src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > o diário e os vínculos saem da soma dos pacotes 2ms
+
+ Test Files  1 passed (1)
+      Tests  53 passed (53)
+   Start at  04:00:53
+   Duration  9.02s (tests 91%, transform 7%, import 2%)
