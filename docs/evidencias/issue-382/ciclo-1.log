@@ -1,0 +1,90 @@
+server: http://127.0.0.1:44361
+Portão E2E — Build A 3fd245c-2d32d580d8 · B b2e2e00-2d32d580d8 (simulado)
+→ 08-site-sem-ia [de/desktop/site-sem-ia]
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de.
+VERDE 08-site-sem-ia [de/desktop/site-sem-ia] (9.9s)
+→ 08-site-sem-ia [de/celular/site-sem-ia]
+VERMELHO 08-site-sem-ia [de/celular/site-sem-ia] (18.0s)
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   marked: [],
++   text: {
++     glossary: [],
++     id: 't1796463916200',
++     paragraphs: [
++       'Mia geht heute zum Bahnhof. Sie kauft eine Fahrkarte und wartet auf den Zug.'
++     ],
++     questions: [],
++     started: 1796463916200,
++     theme: 'proprio',
++     title: 'Pequeno texto do portão'
++   }
++ }
+- undefined
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:42:14)
+    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)
+    at async provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:422:18)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:47:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample]
+  Artifact SIMULADO D-37, concedidas: db, user, tts, dictation, downloads, mcp; ausentes: sample; MCP declarado, conectores desconectados.
+  Host: escritas reais via db.doc().set(): l-de/cards/cmxa88ry60, l-de/texts/portao-host-ler, l-de/events/2026-12~lf1n4f~0; nenhum id:local/ ou chamada de sample/voz.
+  Leitura + card + nota Bom + reload no banco simulado; geração desativada com aviso e importação manual editável.
+VERDE 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample] (10.1s)
+→ 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation]
+  Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.
+  Host: escritas reais via db.doc().set(): l-de/cards/cmxa88ybb0, l-de/events/2026-12~5y5zp6~0; nenhum id:local/ ou chamada de sample/voz.
+  Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar/escrever permite texto sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada.
+VERMELHO 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation] (5.8s)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:34089/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6)
+→ 11-situacao-ou-alternativa [de/desktop/site-sem-ia]
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Cena embutida: Tipp auf das Dokument, das man an der Grenze zeigt. → passport; avançou para passo 2/11, acerto sem pista e evento drill de leitura (não missão W06).
+VERDE 11-situacao-ou-alternativa [de/desktop/site-sem-ia] (6.1s)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+VERMELHO 12-campanha-ida-e-volta [de/desktop/site-sem-ia] (74.8s)
+locator.click: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog').getByRole('button', { name: /Fechar/ })
+    - locator resolved to <button class="btn sm ghost" aria-label="Fechar (Esc)">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+    at position (/work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:16:74)
+    at async Object.run (/work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:70:41)
+    at async runCase (/work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (/work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:37979/world/hd/manifest.json)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:37979/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:37979/world/hd/people/parts/manifest.json)
+→ 12-campanha-ida-e-volta [de/celular/site-sem-ia]
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa antes/depois: {"antes":[168,303.5],"depois":[168,303.5]}
+  Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada.
+VERMELHO 12-campanha-ida-e-volta [de/celular/site-sem-ia] (91.4s)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:36135/world/hd/manifest.json)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:36135/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:36135/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)
+→ 13-arabe-rtl-celular [ar/celular/site-sem-ia]
+  Hoje: scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  card RTL: scrollWidth=390 ≤ clientWidth=390
+  Árabe A1: primeira tarefa abriu de Hoje, dir=rtl no texto e card, PT: livro, 1 card criado em l-ar e eventos de leitura/criação.
+VERMELHO 13-arabe-rtl-celular [ar/celular/site-sem-ia] (9.7s)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:33895/audio/ar/human.json)
+→ 14-japones-celular [ja/celular/site-sem-ia]
+  Hoje: scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  Fonte do texto japonês: "Noto Sans JP", Literata, Georgia, serif; document.fonts.check=true; 6 faces loaded.
+  card japonês: scrollWidth=390 ≤ clientWidth=390
+  Japonês A1: leitura e card reais, nota Bom, fila 1→0, evento de revisão e due coerentes em l-ja.
+VERMELHO 14-japones-celular [ja/celular/site-sem-ia] (10.7s)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:35851/audio/ja/human.json)
+FALHA: 3/9 execuções verdes · 7 casos · 0 exceções de página não esperadas · 9 erros não esperados · 237.4s

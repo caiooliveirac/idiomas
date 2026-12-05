@@ -1,0 +1,12 @@
+# #382 · W26 / M1 t2 — evidências de execução
+
+O [laudo consolidado](../issue-366/README.md#t2--casos-08-a-14-issue-382) tem contrato, esperado × observado, comandos exatos, encaminhamentos e limitações. Matriz, JSON, erros da última rodada e capturas na [pasta principal #366](../issue-366/). O diretório desta issue guarda as rodadas e provas negativas, não cópias editadas da matriz.
+
+Base de integração local ao abrir a tarefa: `origin/mission/366 = 3fd245c321296870f893b4069a01f55eb41a9a69` (#379, contém #375). Referência de `origin/main` já presente no checkout: `d8bd326841421d219efaddcd0260ceee29d0369f`. Não mesclamos a main nem acessamos servidor/GitHub. O build de iteração foi `3fd245c-2d32d580d8`; o produto ficou somente leitura. Sem GPU física: Chromium usa SwiftShader, nenhum FPS físico comprovado.
+
+## Ciclos de implementação e crítica
+
+- [Ciclo 1](ciclo-1.log) / [JSON original do runner](ciclo-1.json): 3/9 verdes, 0 pageerrors, 9 erros não esperados. O 08 móvel concluiu visualmente a leitura, mas o doc `l-de/meta/current` ressuscitou. Achado M2 (atraso de `saveCur` e exclusão). 10/13/14 cumpriram as asserções de UI e dados, mas responderam vermelho por recursos opcionais (503 corpus de ditado, 404 manifestos humanos ar/ja). 12 desktop pintou cidade mas falhou no clique de fechar mapa sob carga de software; 12 móvel pintou os dois quadros, voltou ao estudo sem perda e voltou ao mapa com a mesma coordenada inicial, mas registrou 404/503 opcionais não classificados. Mantidas as asserções de dados; os checkpoints passaram a observar a persistência do rascunho antes da conclusão, sem permitir sua presença depois.
+- [Ciclo 2 interrompido](ciclo-2-interrompido.log): 08/09/10/11 verdes, inclusive cena textual inteira (11 instruções, não apenas aviso de Missões). O processo da ferramenta foi encerrado ao aproximar 5 min (SIGTERM/143), depois de o desktop confirmar o segundo quadro. Sem relatório final, não conta como rodada verde nem como falha de produto. Refinado controle por teclado (Esc, M, Enter) no desktop, toque no celular e escolha da qualidade Leve pela UI antes de aferir os pixels, sem forçar fallback. Execuções seguintes em processo local desacoplado, com estado de saída e logs.
+
+**Artefatos:** simulação de host com `addInitScript` e banco de fixture separado do fallback local. **Artifact simulado não é o Artifact publicado.** Nenhuma prova de publicação, uso real ou aprendizagem.

@@ -1,0 +1,30 @@
+server: http://127.0.0.1:44411
+Portão E2E — Build A 3fd245c-2d32d580d8 · B b2e2e00-2d32d580d8 (simulado)
+→ 08-site-sem-ia [de/desktop/site-sem-ia]
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de.
+VERDE 08-site-sem-ia [de/desktop/site-sem-ia] (12.7s)
+→ 08-site-sem-ia [de/celular/site-sem-ia]
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de.
+VERDE 08-site-sem-ia [de/celular/site-sem-ia] (10.5s)
+→ 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample]
+  Artifact SIMULADO D-37, concedidas: db, user, tts, dictation, downloads, mcp; ausentes: sample; MCP declarado, conectores desconectados.
+  Host: escritas reais via db.doc().set(): l-de/cards/cmxa8e4970, l-de/texts/portao-host-ler, l-de/events/2026-12~tcfax8~0; nenhum id:local/ ou chamada de sample/voz.
+  Leitura + card + nota Bom + reload no banco simulado; geração desativada com aviso e importação manual editável.
+VERDE 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample] (17.8s)
+→ 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation]
+  Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.
+  Host: escritas reais via db.doc().set(): l-de/cards/cmxa8egfl0, l-de/events/2026-12~jngj1h~0; nenhum id:local/ ou chamada de sample/voz.
+  Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar/escrever permite texto sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada.
+VERDE 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation] (9.0s)
+→ 11-situacao-ou-alternativa [de/desktop/site-sem-ia]
+  Missão W06: aviso e botão indisponível; não conta como missão concluída. Alternativa existente na navegação: Cenas.
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Cena embutida: 11/11 instruções corretas sem pista e 11 eventos drill de leitura (não missão W06): [{"frase":"Tipp auf das Dokument, das man an der Grenze zeigt.","alvo":"passport"},{"frase":"Der Reisepass liegt auf dem Schalter.","alvo":"passport"},{"frase":"Der Passagier wartet in der Schlange.","alvo":"passenger"},{"frase":"Der Passagier steht links vom Schalter.","alvo":"passenger"},{"frase":"Die Mitarbeiterin kontrolliert den Reisepass.","alvo":"clerk"},{"frase":"Durch das Fenster sieht man das Flugzeug.","alvo":"airplane"},{"frase":"Das Fenster ist links vom Schild.","alvo":"window"},{"frase":"Der Koffer steht neben dem Passagier.","alvo":"suitcase"},{"frase":"Tipp auf das, was fliegt.","alvo":"airplane"},{"frase":"Tipp auf die Person, die am Schalter arbeitet.","alvo":"clerk"},{"frase":"Das Schild hängt über dem Check-in-Schalter.","alvo":"sign"}]
+VERDE 11-situacao-ou-alternativa [de/desktop/site-sem-ia] (27.2s)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
