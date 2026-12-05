@@ -4,7 +4,7 @@ import { BONDS, HISTORIAS, PACKS, WORLD_CATALOG, WORLD_NPCS, storyOf } from './s
 import { validate } from './validate'
 import { unitById } from './curriculum'
 
-const ids = (p: (typeof PACKS)[number]) => [...(p.diario || []).map(h => h.id), ...(p.bonds || []).flatMap(b => b.capitulos.map(c => c.quest))]
+const ids = (p: (typeof PACKS)[number]) => [...(p.diario || []).map(h => h.id), ...(p.bonds || []).flatMap(b => b.capitulos.map(c => c.quest)), ...(p.arcos || []).flatMap(a => a.capitulos.map(c => c.quest))]
 
 describe('pacotes de história (StoryPack)', () => {
   it('ids de pacote, item e NPC não colidem entre frentes', () => {
