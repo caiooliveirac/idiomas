@@ -20,6 +20,7 @@ import { MISTERIO_PAO } from './packs/misterio-pao'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
 import { casaPack } from './packs/casa-wohnung'
+import { untermietePack } from './packs/casa-untermiete'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -93,6 +94,7 @@ export const PACKS: StoryPack[] = [
   FAMILIA_PACK,
   casaPack,
   FESTIVAL_FASNET,
+  untermietePack,
   CARTAS_PACK,
 ]
 

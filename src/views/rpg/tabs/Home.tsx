@@ -8,7 +8,7 @@ import type { Provenance } from '../../../lib/rpg/provenance'
 import { nivel, type SkillLog } from '../../../lib/rpg/skills'
 import { SkillsPanel } from './Skills'
 import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
-import { MOVEIS, comprarMovel, desmontarMovel, expor, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, retirar, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
+import { MOVEIS, aluguelDoDia, receberAluguel, comprarMovel, desmontarMovel, expor, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, retirar, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
 import { shuffled } from '../../../lib/rpg/pilotLines'
 import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
@@ -47,6 +47,23 @@ export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Prove
         {!moradiasDe(inv).some(m => m.chave) && <p className="text-[13px] text-muted mt-2">Quer um apartamento só seu? No Diário, jogue "Um apartamento só seu": três anúncios, uma visita lotada e um golpe para não cair.</p>}
         {msg && <p className="text-[13px] mt-2" role="status">{msg}</p>}
       </section>
+
+      {(() => {
+        const a = aluguelDoDia(st, inv, today())
+        if (a.estado === 'sem-inquilino') return st.moradia === 'wg' ? null : <section><h3 className="display text-[17px] mb-1">Seu quarto na WG</h3><p className="text-[13.5px] text-muted">Você ainda tem o contrato do quarto em Herdern. No Diário, "Sublocar o quarto da WG": escreva o anúncio, escolha quem entra e receba um pouco todo dia que jogar.</p></section>
+        const q = a.inquilino!
+        return <section className="card p-3">
+          <h3 className="display text-[17px] mb-1">Seu quarto na WG</h3>
+          {a.estado === 'mora-la' && <p className="text-[13.5px]">{q.nome} tem o contrato, mas você ainda mora lá: o aluguel só entra quando você se mudar.</p>}
+          {a.estado === 'recebido' && <p className="text-[13.5px]">{q.nome} já pagou hoje ({a.valor} €). Volte amanhã.</p>}
+          {a.estado === 'faltou' && <><p className="text-[15px]" lang="de">„{q.desculpa}“</p><p className="text-[13px] text-muted">{q.nome} não pagou hoje. Amanhã tem de novo.</p></>}
+          {a.estado === 'a-receber' && <button className="btn sm" onClick={() => {
+            const r = receberAluguel(st, inv, WORLD_CATALOG, today())
+            if (r.ok === false) { setMsg(r.motivo); return }
+            onInv?.(r.inv); setMsg(`${q.nome} pagou ${a.valor} €.`)
+          }}>Receber de {q.nome} ({a.valor} €)</button>}
+        </section>
+      })()}
 
       <Visitas st={st} prov={prov} onSave={s => { setSt(s); saveCasa(s) }} />
 
