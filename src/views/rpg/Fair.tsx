@@ -110,7 +110,7 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
           {turn ? <button className="fair-turn" onClick={() => void act(turn.edge)} aria-label={turn.edge.texto}>
             <Compass broken={broken} position={node.id}/><span>{turn.edge.texto}</span>
           </button> : <><Compass broken={broken} position={node.id}/><span>VERMESSUNGSKOMPASS · B 17</span></>}
-        
+
         </div>
         <div className="fair-page">
           {openClock && (node.id === 'banca' || run.terminada) && <button className="underline justify-self-start text-sm" onClick={openClock}>Visitar a banca do relógio cuco</button>}
