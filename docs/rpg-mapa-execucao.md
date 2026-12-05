@@ -69,6 +69,28 @@ Regras para não colidir:
 - Mudança em arquivo de outra frente ou do núcleo (`quest.ts`, `validate.ts`, `Adventure.tsx`): peça à thread dona pelo coordenador, ou faça um PR pequeno só com isso e avise.
 - Fronteiras externas seguem: corpos e overlays no mundo 3D (thread 3D), o que fica sobre o mundo (HUD, evento `idiomas:rpg-abrir`), mp3 e personas (thread de voz; ela acha o mp3 pelo texto exato da fala, então avise quando mudar uma fala). Nada paga XP (D-84).
 
+## Frentes do sandbox e divisão de arquivos (desde 04/12, 21h45)
+
+Sete threads trabalham em paralelo, cada uma num aspecto do sandbox. Cada frente entrega fatias jogáveis em PRs próprios e atualiza aqui a linha do que pegou (coluna Status das tabelas abaixo). Nenhuma frente pega item de outra.
+
+| Frente (thread) | Aspecto e itens | Arquivos que são dela |
+|---|---|---|
+| Executar propostas do GPT para o jogo | condução do programa, **profissões** (DC-6, astrônomo primeiro), núcleo compartilhado | `quest.ts`, `validate.ts`, `save.ts`, `stories.ts`, `pilotLines.ts`, `pilot.ts`, `views/rpg/Adventure.tsx`, `packs/astronomo.ts` (e próximas profissões) |
+| Criar skills e classes que mudam o mundo | DC-3, DC-13 (skills), RPG de classes | `skills.ts`, `classes.ts` (novo), `views/rpg/tabs/Skills.tsx` |
+| Criar vínculos, família e vizinhos | DC-14, RPG-23/28, reputação como memória | `bonds.ts`, `luna.ts`, `packs/familia*.ts`, `packs/vizinhos*.ts`, `views/rpg/tabs/Neighbors.tsx` |
+| Criar casa, imóveis e patrimônio | DC-11 (estante), DC-12 | `provenance.ts`, `casa.ts`, `imoveis.ts` (novos), `views/rpg/tabs/Home.tsx` |
+| Criar calendário, festivais e cidade viva | DC-15, DC-17 | `calendar.ts`, `acontecimentos.ts` (novo), `packs/festival-*.ts` |
+| Criar coleções, loot e economia | DC-8, D-91, RPG-16a/16b | `items.ts`, `collections.ts`, `economia.ts` (novo), `views/rpg/tabs/Bag.tsx` |
+| Criar mistérios e histórias da cidade | DC-9, DC-16 (1120/1845), DC-18 depois | `relogio.ts`, `packs/misterio-*.ts`, `packs/historia-*.ts` |
+
+Regras para não colidir:
+- **História nova = um `StoryPack`** em `src/lib/rpg/packs/<nome>.ts` (itens, NPCs, vínculos, botões do diário, fatos, memórias, visitantes, `story()`), registrado com **uma linha** no fim de `PACKS` em `stories.ts`. A Aventura, o diário, Pessoas e o catálogo saem da soma dos pacotes; ninguém edita `Adventure.tsx` para isso. O teste `stories.test.ts` valida todo pacote (ids únicos entre frentes, anti-softlock, elenco).
+- **Ids com prefixo da frente** quando forem novos (item, NPC, quest e flag), para não colidir; `euro` é o único item comum.
+- **Gravação** nova no caminho `rpg/<frente>/…`, com load/save no módulo da própria frente (não em `save.ts`).
+- **Currículo** (`curriculum.ts`): só acrescentar unidades e chunks no fim das listas, nunca reescrever as existentes.
+- Mudança em arquivo de outra frente ou do núcleo (`quest.ts`, `validate.ts`, `Adventure.tsx`): peça à thread dona pelo coordenador, ou faça um PR pequeno só com isso e avise.
+- Fronteiras externas seguem: corpos e overlays no mundo 3D (thread 3D), o que fica sobre o mundo (HUD, evento `idiomas:rpg-abrir`), mp3 e personas (thread de voz; ela acha o mp3 pelo texto exato da fala, então avise quando mudar uma fala). Nada paga XP (D-84).
+
 ## Direção criativa de 04/12, 21h25 (DC-1 a DC-26)
 
 Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do GPT para o jogo"). Cada item aponta para o que entrega; não há documento novo.
