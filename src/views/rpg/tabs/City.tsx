@@ -15,6 +15,7 @@ import { minkaQuest } from '../../../lib/rpg/packs/cidade-minka'
 import { VISITANTES_MUNDO, WORLD_NPCS } from '../../../lib/rpg/stories'
 import { VISITANTE, loadResidentes, saveResidentes, visitanteAgora, type ResidentesSave } from '../../../lib/rpg/residentes'
 import { MoradoraDaCidade, VisitanteDaCidade } from './CityResidents'
+import { ConviteVizinhoCidade } from './CityNeighborInvite'
 
 const REGIAO = 'de-altstadt'
 const hm = (d: Date) => `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`
@@ -93,6 +94,7 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
 
       {erro && <p className="text-[14px]" role="alert">{erro}</p>}
       {residentes ? <>
+        <ConviteVizinhoCidade residentes={residentes} agora={agora} />
         <MoradoraDaCidade st={residentes} agora={agora} ocupado={ocupado} atualizar={atualizar} />
         <VisitanteDaCidade st={residentes} agora={agora} ocupado={ocupado} atualizar={atualizar} aberto={visitanteAberto} onAbrir={setVisitanteAberto} />
       </> : erro ? <button type="button" className="btn sm justify-self-start" onClick={() => { setErro(''); setTentativa(n => n + 1) }}>Tentar de novo</button>

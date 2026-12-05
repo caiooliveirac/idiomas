@@ -23,6 +23,7 @@ import { CARTAS_PACK } from './packs/familia-cartas'
 import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { HISTORIA_1845_PACK } from './packs/historia-1845'
+import { dominoPack } from './domino'
 import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 
 export interface Npc { nome: string; papel: string; lingua: string }
@@ -112,6 +113,7 @@ export const PACKS: StoryPack[] = [
   untermietePack,
   CARTAS_PACK,
   HISTORIA_1845_PACK,
+  dominoPack,
   HISTORIA_1845_OFICIO_PACK,
 ]
 
