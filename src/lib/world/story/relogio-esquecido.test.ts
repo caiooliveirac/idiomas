@@ -98,10 +98,13 @@ describe('roteiro de palco de #333 — contrato t4/t5', () => {
       expect(region, key).toBeDefined()
       const a = local.ancora
       if (local.planta === 'existente' || (local.regiao === 'fr-saint-claire' && a.tipo === 'lote')) {
-        const itens = a.tipo === 'lote' ? region.lots : region.props
-        expect(itens.some(x => x.id === a.id), key).toBe(true)
+        if (a.tipo === 'area') expect(a.id).toBe('muensterplatz')
+        else {
+          const itens = a.tipo === 'lote' ? region.lots : region.props
+          expect(itens.some(x => x.id === a.id), key).toBe(true)
+        }
       }
-      if (local.interior) expect(local.planta).toBe('contrato')
+      if (local.interior && local.planta === 'existente') expect(regionPlants.some(r => r.id === `${local.regiao}/${local.interior}`), key).toBe(true)
     }
     for (const s of scenes) for (const p of s.presencas) {
       expect(WORLD_NPCS[p.npc]).toBeDefined()

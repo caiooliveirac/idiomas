@@ -1,6 +1,9 @@
 import { adaptLegacyRegion, legacyBudget, LEGACY_ASSETS } from '../regionLegacy'
 import type { Obstacle, Point, RegionDef, RegionExit, RegionLot, RegionProp } from '../region'
 import type { RegionAssets } from '../regionValidation'
+import { storyProp } from './interiors/story'
+import { storyResident } from '../story/sites'
+import { RE_ITEM } from '../../rpg/packs/relogio-esquecido'
 import { arenaWalls, DE_WORLD } from '../worlds'
 
 // IDs e chegada preservados para a ligação W22. A praça do beta tem planta própria;
@@ -51,6 +54,13 @@ const lots: RegionLot[] = [
     { walls: '#ecc38a', roof: '#aa6043', trim: '#b78052', storefront: '#69462d', awning: '#ae6842' }),
   house('radio', 17, -16, 8, 7, 0, 3, 'stone-civic', 'Funkhaus',
     { walls: '#c2c5b6', roof: '#56696e', trim: '#8b9a90', storefront: '#365765' }, 'radio'),
+  house('werkstatt', -28.5, -16, 8, 7, 0, 2, 'watchmaker', 'Uhrenwerkstatt Sommer',
+    { walls: '#e0d4ac', roof: '#795344', trim: '#b6976d', storefront: '#355d58' }),
+  // Sala de leitura: anexo estreito, com acesso próprio, não a biblioteca municipal.
+  house('antiquariat', -29.5, 17.5, 6.5, 7, Math.PI, 2, 'bookseller', 'Antiquariat Brandt',
+    { walls: '#c9b78e', roof: '#785040', trim: '#ac886a', storefront: '#6e4936' }),
+  house('antiquariat-archiv', -35.05, 17.5, 4.4, 7, Math.PI, 1, 'reading-room', 'Leseraum',
+    { walls: '#c9b78e', roof: '#785040', trim: '#ac886a', storefront: '#6e4936' }),
   // Münster: eixo oeste–leste, com portal e torre a oeste, no centro do conjunto.
   house('muenster', 5, 0, 8.8, 21, -Math.PI / 2, 3, 'gothic-minster', 'Freiburger Münster',
     { walls: '#af624b', roof: '#784538', trim: '#c18b69', storefront: '#593c30' }),
@@ -101,12 +111,31 @@ const props: RegionProp[] = [
   { id: 'haltestelle', at: { x: -26, z: 6.1 }, appearance: { light: 'prop/haltestelle' },
     sign: 'Bertoldsbrunnen', access: { x: -26, z: 8.2 },
     obstacle: { shape: 'box', bounds: { center: { x: -26, z: 6.1 }, width: 4.2, depth: 1.6, yaw: 0 } } },
+  // Achado e anúncio junto ao banco físico da Haltestelle.
+  storyProp(RE_ITEM.canhoto, 'paper', -26.7, 6.04, -26.7, 8.55, 'Abholschein · Nr. 47', .58),
+  storyProp('alto-falante-chegada', 'speaker', -24.25, 7, -24.25, 8.2, 'Durchsage', 2.0),
+  storyProp('banco-parada', 'paper', -25.35, 6.04, -25.35, 8.5, 'Bank', .58),
+  storyProp('painel-partidas', 'notice', -28.7, 7.3, -28.7, 8.5, 'Abfahrten'),
+  // Vitrine e campainha na fachada da oficina.
+  storyProp('vitrine-sommer', 'showcase', -30.74, -12.28, -30.74, -10.85, 'Schaufenster', .72),
+  storyProp('placa-sommer', 'notice', -30.8, -12.2, -31.4, -10.6, 'Reparaturen · Bitte klingeln', 2.0),
+  storyProp('campainha', 'bell', -26.9, -12.28, -26.6, -11.15, 'Sommer · Klingel', 1.24),
+  storyProp('caixa-recados', 'letterbox', -25.8, -12.24, -25.65, -10.95, 'Briefkasten', 1.0),
+  storyProp('minka-vitrine', 'cat', -30.78, -12.18, -30.74, -10.85, 'Minka', .89),
+  // Anexo, cartaz e caixa de consulta sempre alcançáveis da rua.
+  storyProp('placa-brandt', 'notice', -27.4, 13.88, -27.4, 12.6, 'Bücher und alte Dinge', 2.1, Math.PI),
+  storyProp('brandt-campainha', 'bell', -30.8, 13.78, -30.9, 12.35, 'Brandt · Klingel', 1.24, Math.PI),
+  storyProp('cartaz-ausstellung', 'notice', -33.65, 13.77, -33.65, 12.55, 'Alte Reparaturbücher', 1.15, Math.PI),
+  storyProp('consulta-47', 'letterbox', -32.1, 13.75, -32.1, 12.3, 'Nr. 47 · Kopien', 1.0, Math.PI),
+  storyProp('mural-coro', 'notice', -15.8, -12.18, -15.8, -10.65, 'Chorprobe', 1.0),
+  storyProp('barquinho-papel', 'boat', -7.9, 11.9, -7.9, 11.1, 'Schiffchen'),
+  storyProp('kreidetafel', 'notice', -13.3, 12.8, -13.3, 11.5, 'Heute: Apfelkuchen!'),
   arena,
   { id: 'weinstube-tisch', at: { x: -12, z: 12.8 }, yaw: 0.4, appearance: { light: 'prop/cafe' },
     obstacle: { shape: 'circle', center: { x: -12, z: 12.8 }, radius: 1 } },
   { id: 'rastplatz', at: { x: -21.5, z: 6.8 }, yaw: Math.PI / 2, appearance: { light: 'prop/bench' },
     obstacle: { shape: 'circle', center: { x: -21.5, z: 6.8 }, radius: .96 } },
-  ...[[-30, -15], [-30, 16], [20.5, -24], [31, -22], [32, 10], [32, 23], [-13, 25], [12, 25]].map(([x, z], i): RegionProp => ({
+  ...[[-34, -21], [-33, 23], [20.5, -24], [31, -22], [32, 10], [32, 23], [-13, 25], [12, 25]].map(([x, z], i): RegionProp => ({
     id: `linde-${i + 1}`, at: { x, z }, scale: .85 + i % 3 * .12, appearance: { light: 'prop/tree' },
     obstacle: { shape: 'circle', center: { x, z }, radius: .45 },
   })),
@@ -138,6 +167,9 @@ const residents: RegionDef['residents'] = [
   ...legacy.residents.map(resident => ({
     ...resident, at: (resident.role ? byRole[resident.role] : byMission[resident.id]) || resident.at,
   })),
+  storyResident('frau-sommer', 3.9, -5.85),
+  storyResident('herr-brandt', -6.5, 2.5),
+  { id: 'herr-meier', at: { x: 7.65, z: 10.3 }, name: 'Herr Meier', greeting: 'Guten Tag!', appearance: { light: 'resident/worker' } },
   // Balcões públicos sem XP/estação fictícia; os lugares e interiores ganham ações nas outras partes.
   { id: 'baeckerei-verkauf', at: { x: 9.0, z: -11.4 }, name: 'Bäckerei · Verkauf',
     greeting: 'Guten Morgen! Ein Brot oder eine Brezel?', appearance: { light: 'resident/worker' } },
@@ -147,7 +179,7 @@ const residents: RegionDef['residents'] = [
 
 const localRecipes = ['ground/painted-plaza', 'ground/road', 'ground/schlossberg', ...lots.map(lot => lot.appearance.light),
   ...props.map(prop => prop.appearance.light)]
-const lightRecipes = [...new Set(['adventurer', 'resident/worker', 'worker', ...localRecipes])]
+const lightRecipes = [...new Set(['adventurer', 'resident/worker', 'worker', 'resident/woman', 'woman', ...localRecipes])]
 
 export const ALTSTADT: RegionDef = {
   id: 'de-altstadt', lang: 'de', name: 'Freiburg · Münsterplatz',
@@ -155,7 +187,7 @@ export const ALTSTADT: RegionDef = {
   size,
   palette: { sky: '#a9cad6', fog: '#c8d5c6', sun: '#ffedc8', vegetation: '#78874a' },
   view: { yaw: -1.34, pitch: 0.4, distance: 24, targetHeight: 3 },
-  spawns: { home: { x: -12, z: 1.2 }, estrada: legacy.spawns.estrada },
+  spawns: { home: { x: -12, z: 1.2 }, estrada: legacy.spawns.estrada, haltestelle: { x: -26, z: 9.5 } },
   terrain: {
     ground: { light: 'ground/painted-plaza', hd: 'altstadt/plaster-normal' },
     splat: { light: 'ground/schlossberg', hd: 'altstadt/plaster-grain' },
@@ -178,6 +210,7 @@ export const ALTSTADT: RegionDef = {
 export const ALTSTADT_ASSETS: RegionAssets = {
   ...LEGACY_ASSETS,
   // Também usado pela praça francesa; não depende de aparecer na planta alemã.
+  'resident/woman': { bytes: 0, offline: true, dependencies: ['woman'] },
   'prop/planter': { bytes: 0, offline: true },
   'prop/fountain': { bytes: 0, offline: true },
   ...Object.fromEntries(localRecipes.map(id => [id, { bytes: 0, offline: true }])),

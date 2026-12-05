@@ -1,0 +1,295 @@
+// Ponte de palco #317: seleciona as interações declaradas no roteiro e executa
+// exclusivamente quest.options/step + o mesmo save da Aventura. Nenhum Run 3D.
+import { worldNow, iso } from '../../rpg/calendar'
+import { concluir, convidar, disponiveis, encontrar, lembrar, responder, tick, type BondWorld } from '../../rpg/bonds'
+import { count, type Inventory } from '../../rpg/items'
+import { nodeOf, options, step, type Edge, type Run } from '../../rpg/quest'
+import { loadAdventure, loadBonds, loadProvenance, loadRun, loadSkills, saveAdventure, saveBonds, saveProvenance, saveSkills } from '../../rpg/save'
+import { praticar, type SkillLog } from '../../rpg/skills'
+import { registrar, type Provenance } from '../../rpg/provenance'
+import { WORLD_CATALOG, storyOf } from '../../rpg/stories'
+import { ESQUECIDO_BOND, ESQUECIDO_ID, ESQUECIDO_MEMORIA, ESQUECIDO_POSTAL_ID, RE_FATO, RE_ITEM } from '../../rpg/packs/relogio-esquecido'
+import { levelForCefr, type PilotLine } from '../../rpg/pilotLines'
+import { logEvent, type Modality } from '../../events'
+import { ondeEsta } from '../../rpg/routines'
+import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
+import { FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, physicalRegion, physicalTarget, residentAt, residentBell, residentInfo } from './sites'
+import type { StageAmbient, StageCondition, StageInteraction, StageText } from './types'
+
+const stories = Object.fromEntries([ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, 'cidade-minka'].map(id => [id, storyOf(id, 'A0')!]))
+const main = stories[ESQUECIDO_ID]
+const postal = stories[ESQUECIDO_POSTAL_ID]
+const allScenes = [...PLAN.cenas, PLAN.coda]
+
+export interface StageSnapshot {
+  inv: Inventory
+  runs: Readonly<Record<string, Run>>
+  bonds: BondWorld
+  skills: SkillLog
+  prov: Provenance
+}
+
+export async function loadStage(now = new Date()): Promise<StageSnapshot> {
+  const [adventure, card, cat, bonds, skills, prov] = await Promise.all([
+    loadAdventure(main.def), loadRun(postal.def), loadRun(stories['cidade-minka'].def),
+    loadBonds(), loadSkills(), loadProvenance(),
+  ])
+  const w = tick(bonds, iso(now))
+  if (w !== bonds) void saveBonds(w)
+  return { inv: adventure.inv, runs: { [ESQUECIDO_ID]: adventure.run, [ESQUECIDO_POSTAL_ID]: card, 'cidade-minka': cat }, bonds: w, skills, prov }
+}
+
+export function conditionMatches(c: StageCondition | undefined, s: StageSnapshot | null): boolean {
+  if (!c) return true
+  if (!s) return false
+  const run = c.quest && s.runs[c.quest]
+  if (c.quest && !run) return false
+  if (c.terminada !== undefined && run?.terminada !== c.terminada) return false
+  if (c.flags?.some(f => !run?.flags.includes(f)) || c.semFlags?.some(f => run?.flags.includes(f))) return false
+  if (c.ops?.some(o => !s.inv.ops.includes(o))) return false
+  const ch = c.capituloFeitoHa
+  if (ch) {
+    const bond = s.bonds.bonds[ch.bond]
+    if (bond?.capitulos[ch.capitulo] !== 'feito' || s.bonds.dia - (bond.feitoEm[ch.capitulo] ?? Infinity) < ch.dias) return false
+  }
+  return true
+}
+
+export function fairDoorOpen(now: Date): boolean {
+  const events = worldNow(now)
+  return PLAN.portas[0].algumEvento.some(event => events.includes(event))
+}
+export const fairDoorText = (now: Date) => fairDoorOpen(now) ? PLAN.portas[0].aberta : PLAN.portas[0].fechada
+const matches = (local: string, id: string, region: string, target: string) =>
+  physicalRegion(local) === region && physicalTarget(local, id) === target
+
+const ambientAvailable = (a: StageAmbient, s: StageSnapshot | null, now: Date) =>
+  conditionMatches(a.quando, s) && !a.pessoas?.some(n => ondeEsta(n, now)?.lugar.id !== PLAN.locais[a.local].lugar)
+
+function changes(s: StageSnapshot | null, region: string, id: string) {
+  return PLAN.mudancas.filter(c => matches(c.local, c.alvo, region, id) && conditionMatches(c.quando, s))
+}
+
+// Render e motor consultam a MESMA projeção; nenhum flag adicional para arte.
+export function stageView(s: StageSnapshot | null, now: Date) {
+  const visibility = new Map<string, boolean>()
+  const props = new Map<string, string>()
+  const ambient = new Set<string>()
+  const key = (region: string, id: string) => region + ':' + id
+  visibility.set(key(FREIBURG, RE_ITEM.canhoto), !!s)
+  visibility.set(key(`${FREIBURG}/werkstatt`, 'relogio-gaveta'), !!s)
+  visibility.set(key(FREIBURG, 'minka-vitrine'), conditionMatches({ quest: 'cidade-minka', terminada: true }, s))
+  visibility.set(key(`${FREIBURG}/werkstatt`, RE_ITEM.postal), false)
+  visibility.set(key(`${FREIBURG}/werkstatt`, 'zweiter-stuhl'), false)
+  const initial = s?.runs[ESQUECIDO_ID]
+  visibility.set(key(FREIBURG, 'banco-parada'), initial?.no === 'chegada' && !!s?.inv.ops.includes('quest:' + ESQUECIDO_ID + '@1:re-canhoto'))
+  for (const m of PLAN.mudancas) {
+    if (!conditionMatches(m.quando, s)) continue
+    const k = key(physicalRegion(m.local), physicalTarget(m.local, m.alvo))
+    if (m.efeito.tipo === 'visibilidade') visibility.set(k, m.efeito.mostrar)
+    if (m.efeito.tipo === 'prop') { props.set(k, m.efeito.estado); if (m.alvo === 'zweiter-stuhl') visibility.set(k, true) }
+  }
+  for (const a of [...PLAN.textos, ...PLAN.vida])
+    if (ambientAvailable(a, s, now)) ambient.add(key(physicalRegion(a.local), physicalTarget(a.local, a.alvo)))
+  // A conversa ambiental só existe enquanto ambos estão no mercado.
+  const market = ['frau-yilmaz', 'herr-meier'].every(n => ondeEsta(n, now)?.lugar.id === 'muensterplatz')
+  return {
+    open: fairDoorOpen(now),
+    ambient(region: string, id: string) { return ambient.has(key(region, id)) },
+    visible(region: string, id: string, kind: 'resident' | 'prop' | 'door' | 'station') {
+      if (kind === 'resident') {
+        if (id === 'herr-meier') return market
+        return residentAt(id, region, now)
+      }
+      return visibility.get(key(region, id)) ?? true
+    },
+    prop(region: string, id: string) { return props.get(key(region, id)) || '' },
+  }
+}
+export type StageView = ReturnType<typeof stageView>
+
+export interface StageAction {
+  quest: string
+  interaction: StageInteraction
+  edge: Edge
+  assisted?: Edge
+  line?: PilotLine
+}
+const postalReady = (s: StageSnapshot) => disponiveis(ESQUECIDO_BOND, s.bonds).some(c => c.quest === ESQUECIDO_POSTAL_ID)
+  || s.bonds.bonds[ESQUECIDO_BOND.id]?.capitulos['re-postal-chegou'] === 'aceito'
+
+function locationMatches(i: StageInteraction, s: StageSnapshot, region: string, id: string, now: Date) {
+  // A peça pertence à Bolsa, não à geometria de um lugar. A inscrição pode
+  // ser examinada em Freiburg logo que o jogador a carrega, como no roteiro.
+  if (i.id === 're-gravura' && id === RE_ITEM.relogio)
+    return (region === FREIBURG || region.startsWith(FREIBURG + '/')) && count(s.inv, RE_ITEM.relogio) > 0
+  if (i.porRotina) {
+    // O mesmo diálogo de Brandt/Sommer no comércio, feira, Stammtisch ou
+    // campainha de casa; sem forçar o NPC a ficar no local de trabalho.
+    const workplace = physicalRegion(i.local)
+    const inGermanStory = PLAN.locais[i.local].regiao === FREIBURG
+    const here = workplace === region || inGermanStory && (region === FREIBURG || region === `${FREIBURG}/gasthaus`)
+    if (id === i.porRotina && here && residentAt(id, region, now)) return true
+    if (region === FREIBURG && residentBell(id, now) === i.porRotina && i.porRotina === 'herr-brandt') return true
+    return false
+  }
+  // O corpo da Sommer sumiu para a casa nos fundos; a campainha oferece o
+  // recado do roteiro mesmo durante o expediente (rota de recuperação).
+  if (i.retomada && s.inv.ops.includes(i.retomada.op))
+    return matches(i.local, i.retomada.alvo, region, id)
+  if (i.id === 're-sair-sala' && region === FREIBURG && id === FAIR_DOOR) return true // Diário/reload deixou Run na sala, avatar fora
+  return matches(i.local, i.alvo, region, id)
+}
+
+export function stageActions(s: StageSnapshot | null, region: string, target: string, now: Date): StageAction[] {
+  if (!s) return []
+  const result: StageAction[] = []
+  const ctx = { eventos: worldNow(now) }
+  for (const scene of allScenes) {
+    const story = stories[scene.quest], run = s.runs[scene.quest]
+    if (!run || run.terminada || (scene === PLAN.coda && !postalReady(s))) continue
+    const beat = scene.momentos.find(b => b.no === run.no)
+    if (!beat) continue
+    const opts = options(story.def, run, s.inv, ctx).filter(o => !o.bloqueio).map(o => o.edge)
+    for (const i of beat.interacoes) {
+      if (!locationMatches(i, s, region, target, now)) continue
+      const available = opts.filter(e => i.arestas.includes(e.id))
+      const edge = available.find(e => !e.assistida)
+      if (!edge) continue
+      result.push({ quest: scene.quest, interaction: i, edge, assisted: available.find(e => e.assistida), line: i.fala ? story.lineFor(i.fala) : undefined })
+    }
+  }
+  return result
+}
+
+export function stageTexts(s: StageSnapshot | null, region: string, target: string, now: Date, cefr?: string): StageText[] {
+  if (region === FREIBURG && target === FAIR_DOOR) return [fairDoorText(now)]
+  if (target === RE_ITEM.relogio && s && count(s.inv, RE_ITEM.relogio) > 0)
+    return PLAN.textos.find(t => t.id === 're-inscricao')!.textos.slice()
+  const out: StageText[] = []
+  for (const a of [...PLAN.textos, ...PLAN.vida]) {
+    if (!matches(a.local, a.alvo, region, target) || !ambientAvailable(a, s, now)) continue
+    if (a.id === 're-anuncio-haltestelle') out.push(a.textos[levelForCefr(cefr) === 'A0' ? 0 : 1])
+    else out.push(...a.textos)
+  }
+  const c = changes(s, region, target).map(x => x.efeito).find(e => e.tipo === 'prop' && e.legenda)
+  if (c?.tipo === 'prop') return [c.legenda!]
+  if (s) {
+    const bell = residentBell(target, now)
+    const npc = bell || target
+    const here = (local: string) => physicalRegion(local) === region || !!bell && region === FREIBURG
+    const greeting = PLAN.mudancas.find(m => m.alvo === npc && here(m.local) && m.efeito.tipo === 'saudacao' && conditionMatches(m.quando, s))
+    if (greeting?.efeito.tipo === 'saudacao') out.push(greeting.efeito.fala)
+    else if (npc === 'herr-brandt' && s.bonds.bonds[npc]?.memoria.some(m => m.fato === 're-encontrou-canhoto')) {
+      const f = ESQUECIDO_MEMORIA[npc]['re-encontrou-canhoto']
+      out.push({ lingua: 'de', texto: f.de, glosa: f.pt })
+    } else if (npc === 'frau-sommer' && s.inv.ops.includes('quest:' + ESQUECIDO_ID + '@1:re-recebe-relogio')) {
+      const response = PLAN.cenas[1].momentos[0].interacoes[0].resposta
+      if (response && !s.runs[ESQUECIDO_ID].terminada) out.push(response)
+    }
+    // Revisitas são falas, não ações repetíveis que dão item. O convite
+    // do postal depende do vínculo/dias jogados, nunca de hora de relógio.
+    for (const revisit of PLAN.revisitas) {
+      if (revisit.npc !== npc || !here(revisit.local) || !conditionMatches(revisit.quando, s) ||
+        (revisit.quest === ESQUECIDO_POSTAL_ID && !postalReady(s))) continue
+      if (!out.some(t => t.texto === revisit.fala.texto)) out.push(revisit.fala)
+    }
+    if (region === FREIBURG && target === 'painel-partidas' && s.runs[ESQUECIDO_ID].flags.includes(RE_FATO.pista)) out.push(PLAN.viagens[0].painel)
+    if (target === 'banco-parada') {
+      const text = PLAN.cenas[0].momentos[0].interacoes[1].retomada?.texto
+      if (text) out.push(text)
+    }
+  }
+  return out
+}
+
+export function stageHint(s: StageSnapshot | null, target: string, now: Date) {
+  if (['campainha', 'door-werkstatt'].includes(target)) return residentInfo('frau-sommer', now)
+  if (['brandt-campainha', 'door-antiquariat'].includes(target)) return residentInfo('herr-brandt', now)
+  if (target === FAIR_DOOR && s?.runs[ESQUECIDO_ID].no === 'leseraum')
+    return 'Se você estiver fora da sala, retome a busca pela caixa externa.'
+  return ''
+}
+
+export function stageObjective(s: StageSnapshot | null) {
+  if (!s || s.runs[ESQUECIDO_ID].terminada) return null
+  const run = s.runs[ESQUECIDO_ID]
+  return { title: main.def.titulo, node: nodeOf(main.def, run.no) }
+}
+
+export const stageItems = (s: StageSnapshot | null) => Object.values(RE_ITEM).flatMap(id => {
+  const n = s ? count(s.inv, id) : 0
+  const item = WORLD_CATALOG.get(id)
+  return n && item ? [{ id, name: item.nome, glosa: item.glosa, lingua: ([RE_ITEM.carta, RE_ITEM.foto, RE_ITEM.postal] as string[]).includes(id) ? 'fr' : 'de', n }] : []
+})
+
+export interface StageRequest {
+  region: string
+  target: string
+  quest: string
+  edge: string
+  tentativas?: number
+  unidades?: string[]
+}
+type Result = { ok: true; snapshot: StageSnapshot; texts: StageText[]; gained: string[]; saved: boolean } |
+  { ok: false; snapshot: StageSnapshot; motivo: string }
+
+// Serializar cliques/teclas e reler o save no instante da ação: não aplicar
+// uma opção que ficou em um painel antigo (mudança de hora, Diário, duplo toque).
+let queue: Promise<unknown> = Promise.resolve()
+export function actOnStage(req: StageRequest, now = () => new Date()): Promise<Result> {
+  const work = queue.then(() => execute(req, now))
+  queue = work.catch(() => {})
+  return work
+}
+
+const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'speak', escrever: 'write' }
+async function execute(req: StageRequest, clock: () => Date): Promise<Result> {
+  const s = await loadStage(clock())
+  const now = clock()
+  const a = stageActions(s, req.region, req.target, now).find(a => a.quest === req.quest && (a.edge.id === req.edge || a.assisted?.id === req.edge))
+  if (!a) return { ok: false, snapshot: s, motivo: 'Esta ação não está mais disponível aqui.' }
+  const story = stories[a.quest], run = s.runs[a.quest]
+  const e = req.edge === a.edge.id ? a.edge : a.assisted!
+  const r = step(story.def, WORLD_CATALOG, run, s.inv, e.id, { eventos: worldNow(now) })
+  if (r.ok === false) return { ok: false, snapshot: s, motivo: r.motivo }
+  let bonds = s.bonds
+  if (a.interaction.porRotina) bonds = encontrar(bonds, a.interaction.porRotina, iso(now))
+  if (a.quest === ESQUECIDO_POSTAL_ID) {
+    bonds = convidar(bonds, ESQUECIDO_BOND.id, 're-postal-chegou')
+    bonds = responder(bonds, ESQUECIDO_BOND.id, 're-postal-chegou', 'aceitar')
+  }
+  if (e.lembra) bonds = lembrar(bonds, e.lembra.npc, e.lembra.fato)
+  if (r.run.terminada && story.vinculo) bonds = concluir(bonds, story.vinculo.bond, story.vinculo.capitulo)
+  const skills = praticar(s.skills, story.def.id, e)
+  const node = nodeOf(story.def, run.no)
+  const prov = registrar(s.prov, s.inv, r.inv, WORLD_CATALOG, {
+    quando: iso(now), lugar: a.interaction.porRotina ? ondeEsta(a.interaction.porRotina, now)?.lugar.de || node.lugar : node.lugar,
+    regiao: node.regiao, quest: story.def.id, titulo: story.def.titulo, evento: e.evento, com: e.npc,
+  })
+  const writes = [saveAdventure(story.def, r.inv, r.run)]
+  if (bonds !== s.bonds) writes.push(saveBonds(bonds))
+  if (skills !== s.skills) {
+    writes.push(saveSkills(skills))
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: skills }))
+  }
+  if (prov !== s.prov) writes.push(saveProvenance(prov))
+  // A mesma semântica do Diário: modalidade/língua da fala, ajuda não vira
+  // prova independente nem XP. Não logar de novo em operação de recompensa repetida.
+  if (r.evidencia && !run.evidencias.some(old => old.edge.replace(/-ajuda$/, '') === e.id.replace(/-ajuda$/, ''))) {
+    const assisted = r.evidencia.tipo === 'assistida' || (req.tentativas ?? 1) > 1
+    logEvent({ kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
+      item: `${story.def.id}/${e.id.replace(/-ajuda$/, '')}`, hints: assisted ? 1 : 0,
+      meta: { rpg: story.def.id, tipo: assisted ? 'assistida' : 'independente', tentativas: req.tentativas ?? 1, unidades: (req.unidades || []).join(',') },
+    }, r.evidencia.lingua)
+  }
+  const gained = Object.entries(r.inv.items).filter(([id, n]) => n > count(s.inv, id)).map(([id]) => WORLD_CATALOG.get(id)?.glosa || id)
+  return { ok: true, snapshot: { inv: r.inv, runs: { ...s.runs, [a.quest]: r.run }, bonds, skills, prov },
+    texts: [a.interaction.texto, a.interaction.resposta].filter(Boolean), gained, saved: (await Promise.all(writes)).every(Boolean) }
+}
+
+// t5 consome as arestas de viagem com este mesmo seletor e executa a transição
+// espacial. t4 deixa o painel/registro como ponto de passagem, sem avançar a
+// viagem enquanto não existe um desembarque narrativo real.
+export const fairDoorAction = (s: StageSnapshot | null, region: string, id: string, now: Date) =>
+  stageActions(s, region, id, now).find(a => a.interaction.tipo === 'porta' && (region === READING_ROOM ? id === FAIR_EXIT : id === FAIR_DOOR))

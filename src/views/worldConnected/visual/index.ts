@@ -13,6 +13,7 @@ import { gateway, instances, instancedKinds, plantGeometries, plantInstances, pr
 import { lighting, regionalRender } from './render'
 import { contacts, contactTexture, landscapeHeight, skyTexture, terrain, type Contact } from './terrain'
 import { fountainWater } from './water'
+import { mountFairDoor, mountStoryProp, storyResidentLook, type StoryViewSource } from './story'
 import { mountInterior } from './interior'
 
 interface Prepared {
@@ -23,7 +24,7 @@ const cloth = ['#9d5e49', '#607e75', '#b18c52', '#777887', '#636e54', '#a37959']
 const skin = ['#bb8c6d', '#deb08a', '#a47659', '#dab296', '#947052']
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 
-export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, renderer: T.WebGLRenderer): RegionFactory<Prepared, RegionVisual> {
+export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, renderer: T.WebGLRenderer, getStory: StoryViewSource): RegionFactory<Prepared, RegionVisual> {
   return {
     async prepare(region, variant, signal) {
       const [kit, pack] = await Promise.all([
@@ -44,7 +45,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         signal.throwIfAborted()
         const kit = new Map(models)
         const getKit: KitLoader = async id => kit.get(id) || null
-        if (region.kind === 'interior') return await mountInterior(region, getKit, scene, owned, signal)
+        if (region.kind === 'interior') return await mountInterior(region, getKit, scene, owned, signal, getStory)
         const art = await decodeArt(bytes.pack, renderer, signal)
         const { light: material, high: pbr } = paintedMaterial(art.grain, art.normal)
         owned.add(new T.Mesh(art.linden || new T.BufferGeometry(), material))
@@ -77,6 +78,9 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           signRanges.push({ sign: plate, at, normal, range: 41 })
         }
 
+        const storyProps: ReturnType<typeof mountStoryProp>[] = []
+        const fairDoor = mountFairDoor(region, material, getStory, picks)
+        if (fairDoor) { storyProps.push(fairDoor); scene.add(fairDoor.root) }
         let tallLandmark = false
         for (const lot of region.lots) {
           const { center, width, depth, yaw } = lot.bounds
@@ -110,6 +114,11 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         const plantCells = new Map<string, { kind: string; at: Point; items: { at: Point; y: number; scale: number; yaw: number }[] }>()
         const features: { root: T.Object3D; update: (dt: number) => void }[] = []
         for (const [i, prop] of region.props.entries()) {
+          if (prop.appearance.light.startsWith('story/')) {
+            const entry = mountStoryProp(prop, region, material, getStory, picks)
+            storyProps.push(entry); scene.add(entry.root)
+            continue
+          }
           const kind = prop.appearance.light.split('/').at(-1)!
           const { at } = prop, y = heightAt(region, at)
           const fountain = kind === 'fountain' || kind === 'fischbrunnen'
@@ -138,6 +147,13 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             const volume = pickBox(radius * 2, kind === 'arena' ? 2.65 : 3.4, radius * 2, at, y)
             scene.add(volume)
             picks.push({ kind: 'station', id: prop.station, object: volume })
+          }
+          if (!prop.station && prop.access) {
+            const radius = market ? 1.75 * scale : kind === 'haltestelle' ? 2.12 : .7
+            const volume = kind === 'haltestelle'
+              ? pickBox(3.8, .45, .24, { x: at.x, z: at.z+.89 }, y+2.24, prop.yaw)
+              : pickBox(radius * 2, market ? 2.8 : 1.2, market ? 2*scale : radius*2, at, y, prop.yaw)
+            scene.add(volume); picks.push({ kind: 'prop', id: prop.id, object: volume })
           }
           if (market || ['tree', 'pine', 'stage', 'kiosk', 'stall', 'herb-stall', 'haltestelle'].includes(kind)) {
             silhouettes.push({ at: { x: at.x + 1.78 * scale, z: at.z - 1.60 * scale }, x: 2.23 * scale,
@@ -214,12 +230,12 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           new T.MeshBasicMaterial({ map: contact, color: '#382e21', transparent: true, opacity: 0.77, depthWrite: false }))
         scene.add(avatarContact)
         const residents = await Promise.all(region.residents.map(async (resident, i) => {
-          const rig = await person({ model: 'worker', colors: {
+          const rig = await person(storyResidentLook(resident.id) || { model: 'worker', colors: {
             Shirt: resident.missionId === 'consulta' ? '#ddd4bd' : cloth[i % cloth.length],
             Pants: i % 2 ? '#555e53' : '#566e7b', Skin: skin[i % skin.length], Hair: i % 3 === 0 ? '#605b53' : '#533e32',
           } }, '', undefined, getKit)
           const { x, z } = resident.at, y = heightAt(region, resident.at)
-          combineWorker(rig.root, owned)
+          if (resident.appearance.light !== 'resident/woman') combineWorker(rig.root, owned)
           rig.root.position.set(x, y, z)
           rig.root.rotation.y = 0.38 + i * 1.15
           const badge = label(resident.name, 0.28, 'rgba(37,53,47,.91)', '#fff2d5')
@@ -282,6 +298,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             marker.visible = !!destination
             if (destination) marker.position.set(destination.x, heightAt(region, destination) + 0.066, destination.z)
             for (const { update } of features) update(dt)
+            for (const entry of storyProps) entry.tick(actor, dt)
             for (const { resident, rig, badge } of residents) {
               const d = distance(resident.at, actor)
               badge.visible = d < 4.25
@@ -310,7 +327,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             if (castPaint) castPaint.visible = !directional && !reduced
             for (const [i, { resident, rig, badge }] of residents.entries()) {
               actorEnvelope.center.set(resident.at.x, heightAt(region, resident.at) + 1, resident.at.z)
-              const visible = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22) && frustum.intersectsSphere(actorEnvelope)
+              const visible = getStory().visible(region.id, resident.id, 'resident') && distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22) && frustum.intersectsSphere(actorEnvelope)
               rig.root.visible = visible
               badge.visible = visible && badge.visible
               if (visibleResidents.has(i) === visible) continue

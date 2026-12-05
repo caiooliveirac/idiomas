@@ -1,0 +1,40 @@
+Reprodução antes da correção (falha esperada, exit 1)
+$ node scripts/world/story-359-ajuda-e2e.mjs
+Mundo (beta) pronto; Chromium 159.0.8154.6 SwiftShader por software
+re-anuncio Run: re-anuncio independente evento: {"rpg":"relogio-esquecido","tipo":"independente","tentativas":1,"unidades":"de.A1.trem"} hints: 0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'independente'
+- 'assistida'
+
+    at evidence (file:///work/repo/scripts/world/story-359-ajuda-e2e.mjs:56:12)
+    at async file:///work/repo/scripts/world/story-359-ajuda-e2e.mjs:87:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'independente',
+  expected: 'assistida',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.23.0
+
+Depois da correção (exit 0)
+$ node scripts/world/story-359-ajuda-e2e.mjs
+Mundo (beta) pronto; Chromium 159.0.8154.6 SwiftShader por software
+re-anuncio Run: re-anuncio-ajuda assistida evento: {"rpg":"relogio-esquecido","tipo":"assistida","tentativas":1,"unidades":"de.A1.trem"} hints: 1
+re-canhoto Run: re-canhoto independente evento: {"rpg":"relogio-esquecido","tipo":"independente","tentativas":1,"unidades":"de.A1.relogio"} hints: 0
+OK: ajuda preservada; nova leitura independente; sem erros de página.
+
+Reabertura da mesma ação no painel (exit 0)
+$ RESELECT=1 node scripts/world/story-359-ajuda-e2e.mjs
+Mundo (beta) pronto; Chromium 159.0.8154.6 SwiftShader por software
+Voltou à lista e reabriu a mesma ação sem tradução visível
+re-anuncio Run: re-anuncio-ajuda assistida evento: {"rpg":"relogio-esquecido","tipo":"assistida","tentativas":1,"unidades":"de.A1.trem"} hints: 1
+re-canhoto Run: re-canhoto independente evento: {"rpg":"relogio-esquecido","tipo":"independente","tentativas":1,"unidades":"de.A1.relogio"} hints: 0
+OK: ajuda preservada; nova leitura independente; sem erros de página.

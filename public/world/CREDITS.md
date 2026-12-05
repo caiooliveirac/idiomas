@@ -93,3 +93,7 @@ O pacote opcional de Saint-Claire fica em `IDIOMAS_WORLD_DIR/regions/fr/fr-saint
 ## Interior da Apotheke (W24, D-95, #327)
 
 Piso, paredes recortadas, porta, balcão, estoque, aviso de horários e móveis são receitas originais do **Projeto Idiomas**, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), em `src/views/worldConnected/visual/interior.ts` e dados em `src/lib/world/regions/interiors/apotheke.ts`. Viajante e Frau Vogel usam `adventurer` e `woman` do kit **Quaternius** (CC0 1.0); origem e SHA-256 permanecem em `src/lib/world/kit.json`. Nenhum binário novo.
+
+## Palco de Freiburg — O relógio que ninguém buscou (#359)
+
+Fachadas da oficina e antiquário, sala lateral, Weinstube, relógios, livro, papel, escaninho, aviso da feira, retrato estilizado, cadeiras, barquinho, gata e placas são receitas procedurais originais do Projeto Idiomas, CC0 1.0, em `src/views/worldConnected/visual/{buildings,interior,story}.ts`. Usam apenas o kit Quaternius já creditado (`worker`, `woman`, `adventurer`); nenhum binário, fotografia ou asset externo novo. Os estabelecimentos e os personagens desta história são ficcionais.

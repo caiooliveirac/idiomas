@@ -2,9 +2,11 @@
 import { connectInterior } from '../../doors'
 import type { RegionDef, RegionLot } from '../../region'
 import type { RegionAssets } from '../../regionValidation'
+import { antiquariat, leseraum, werkstatt, weinstube, STORY_ASSETS } from './story'
 import { apotheke } from './apotheke'
 
 export const INTERIOR_ASSETS: RegionAssets = {
+  ...STORY_ASSETS,
   'ground/interior': { bytes: 0, offline: true },
   'interior/sign': { bytes: 0, offline: true },
   'resident/woman': { bytes: 0, offline: true, dependencies: ['woman'] },
@@ -17,6 +19,10 @@ interface Registration {
 }
 const registrations: readonly Registration[] = [
   { parent: 'de-altstadt', lotId: 'apotheke', make: apotheke },
+  { parent: 'de-altstadt', lotId: 'werkstatt', make: werkstatt },
+  { parent: 'de-altstadt', lotId: 'antiquariat', make: antiquariat },
+  { parent: 'de-altstadt', lotId: 'antiquariat-archiv', make: leseraum },
+  { parent: 'de-altstadt', lotId: 'gasthaus', make: weinstube },
 ]
 
 export function withInteriors(outdoors: readonly RegionDef[]): RegionDef[] {
