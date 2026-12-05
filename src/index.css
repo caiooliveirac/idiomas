@@ -212,7 +212,10 @@ button.chip:hover { border-color: var(--line2) }
 .hud-slot kbd, .hud-balloon kbd { position: absolute; left: 4px; bottom: 2px; font: 600 9.5px/1 "Schibsted Grotesk", system-ui; opacity: .7 }
 .hud-balloon kbd { position: static; margin-left: 6px; padding: 1px 4px; border-radius: 3px; border: 1px solid currentColor; opacity: .55 }
 
-.hud-stick { position: absolute; left: var(--safe-l); bottom: var(--safe-b); border-radius: 50%; touch-action: none; background: rgb(255 255 255 / .18); border: 1px solid rgb(255 255 255 / .35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px) }
+/* joystick flutuante: a zona inteira (canto inferior esquerdo) recebe o polegar; a base nasce onde ele toca */
+.hud-stick-zone { position: absolute; left: 0; bottom: 0; width: min(48%, 260px); height: min(36%, 300px); touch-action: none; -webkit-user-select: none; user-select: none }
+.hud-stick { position: absolute; left: var(--safe-l); bottom: var(--safe-b); border-radius: 50%; touch-action: none; pointer-events: none; opacity: .72; background: rgb(255 255 255 / .18); border: 1px solid rgb(255 255 255 / .35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px) }
+.hud-stick.on { opacity: 1 }
 .hud-stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .9); box-shadow: 0 2px 8px rgb(0 0 0 / .3) }
 .hud-act { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--y); color: var(--yk); border: 2px solid rgb(255 255 255 / .7); box-shadow: 0 6px 18px -6px rgb(0 0 0 / .5) }
 .hud-act:disabled { background: rgb(18 18 16 / .45); color: rgb(255 255 255 / .45); border-color: rgb(255 255 255 / .25) }

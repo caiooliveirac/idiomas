@@ -16,6 +16,7 @@ import { extrasFor, along, reverseT, BASES, KIDS, type Extra } from '../../lib/w
 import { startCompanion, followStep, lunaFollows, type CompanionState } from '../../lib/world/companion'
 import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
+import { armClear, behind, clampDist, clampPitch, damp, dampAngle, followRate, fovFor, lookAhead, pitchAt, stepArm, talkShot, type Shot } from './camera'
 import { frameStep, inViewport, observeCanvas, occludesView, TARGET_FRAME_SECONDS } from './viewport'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
@@ -55,6 +56,8 @@ export interface Engine {
   project(x: number, y: number, z: number): { x: number; y: number } | null
   /** HUD: com uma janela de jogo aberta, o teclado é dela (Espaço não rola, 1–4 não andam). */
   setInput(on: boolean): void
+  /** Conversa: enquadra o jogador e o morador por cima do ombro; null devolve a câmera de seguir. */
+  focus(n: Near | null): void
 }
 
 const tmpV = new THREE.Vector3()
@@ -249,7 +252,14 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   let lastP = { x: P.x, z: P.z }
 
   // câmera em órbita atrás do jogador
-  const C = { yaw: 0, pitch: 0.42, dist: coarse ? 7.5 : 8.5, tx: P.x, tz: P.z, arm: 1 }
+  // zoom = alvo do zoom (pinça/roda), dist = valor suavizado; spin = giro de Q/E ainda por fazer;
+  // manual = segundos desde o último giro à mão (a câmera só volta sozinha para trás do jogador depois disso)
+  const C = { yaw: 0, pitch: 0.42, dist: coarse ? 6.8 : 8.5, zoom: coarse ? 6.8 : 8.5, tx: P.x, tz: P.z, arm: 1, spin: 0, manual: 9, fov: 50 }
+  // conversa: alvo fixo do enquadramento e mistura 0..1 entre a câmera de seguir e ele
+  // (o último enquadramento fica guardado para a volta ser suave; `talking` diz se ainda vale)
+  let shot: (Shot & { nx: number; nz: number }) | null = null
+  let talking = false
+  let blend = 0
   const keys = new Set<string>()
   const stickV = { x: 0, y: 0 }
 
@@ -262,8 +272,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const k = e.key.toLowerCase()
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); P.target = null }
     else if (k === ' ' && !(e.target as HTMLElement)?.closest?.('button, a, summary')) { e.preventDefault(); api.roll() }
-    else if (k === 'q') C.yaw += Math.PI / 4
-    else if (k === 'e' && !e.repeat) C.yaw -= Math.PI / 4
+    else if (k === 'q') { C.spin += Math.PI / 4; C.manual = 0 }
+    else if (k === 'e' && !e.repeat) { C.spin -= Math.PI / 4; C.manual = 0 }
     else if ((k === 'enter' || k === 'f') && !(e.target as HTMLElement)?.closest?.('button, a, summary, details')) { if (near) { e.preventDefault(); o.onInteract(near) } }
   }
   const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase())
@@ -286,12 +296,16 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     p.x = e.clientX; p.y = e.clientY
     if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y)
-      if (pinch) C.dist = Math.max(5, Math.min(18, C.dist * pinch / d))
+      // pinça: metade da razão dos dedos, para não saltar do longe ao perto num gesto curto
+      if (pinch && d > 0) C.zoom = clampDist(C.zoom * Math.pow(pinch / d, 0.6))
       pinch = d
       return
     }
-    C.yaw -= dx * 0.006
-    C.pitch = Math.max(0.18, Math.min(1.25, C.pitch + dy * 0.004))
+    // mexer o dedo alguns pixels ainda conta como toque (andar até lá), não como giro
+    if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && performance.now() - p.t < 250) return
+    C.yaw -= dx * (coarse ? 0.008 : 0.006)
+    C.pitch = clampPitch(C.pitch + dy * 0.004)
+    C.manual = 0
   }
   const up = (e: PointerEvent) => {
     const p = ptrs.get(e.pointerId)
@@ -314,7 +328,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       P.target = { x, z }
     }
   }
-  const wheel = (e: WheelEvent) => { if (!e.ctrlKey) { e.preventDefault(); C.dist = Math.max(5, Math.min(18, C.dist * (1 + Math.sign(e.deltaY) * 0.08))) } }
+  // roda e trackpad: proporcional ao quanto rolou (trackpad manda passos pequenos), sempre suavizado no laço
+  const wheel = (e: WheelEvent) => { if (!e.ctrlKey) { e.preventDefault(); C.zoom = clampDist(C.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0025)) } }
   o.canvas.addEventListener('pointerdown', down)
   o.canvas.addEventListener('pointermove', move)
   o.canvas.addEventListener('pointerup', up)
@@ -335,7 +350,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const c = renderer.domElement
     const pr = renderer.getPixelRatio()
     if (c.width !== Math.round(cw * pr) || c.height !== Math.round(ch * pr)) {
-      renderer.setSize(cw, ch, false); camera.aspect = cw / ch; camera.updateProjectionMatrix()
+      renderer.setSize(cw, ch, false); camera.aspect = cw / ch
+      C.fov = fovFor(camera.aspect); camera.fov = C.fov; camera.updateProjectionMatrix()
       composer?.setPixelRatio(pr); composer?.setSize(cw, ch)
     }
   }
@@ -452,7 +468,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     ix += stickV.x; iz += stickV.y
     let mag = Math.min(1, Math.hypot(ix, iz))
     let dirX = 0, dirZ = 0
+    // para a câmera: quanto da entrada aponta para a frente dela (null = andando sozinho até um ponto)
+    let forward: number | null = 0
     if (mag > 0.08) {
+      forward = iz / Math.hypot(ix, iz)
       const fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw) // frente da câmera no chão
       const rx = -fz, rz = fx
       dirX = fx * iz + rx * ix; dirZ = fz * iz + rz * ix
@@ -461,7 +480,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     } else if (P.target) {
       const dx = P.target.x - P.x, dz = P.target.z - P.z, d = Math.hypot(dx, dz)
       if (d < 0.25) { const then = P.target.then; P.target = null; if (then) o.onInteract(then) }
-      else { dirX = dx / d; dirZ = dz / d; mag = d > 2.5 ? 1 : 0.5 }
+      else { dirX = dx / d; dirZ = dz / d; mag = d > 2.5 ? 1 : 0.5; forward = null }
     } else mag = 0
     const walkOnly = keys.has('shift') || (stickV.x || stickV.y ? mag < 0.6 : false)
     let speed = mag > 0.08 ? (walkOnly ? 2.0 : 5.2) : 0
@@ -478,6 +497,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       let d = want - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d))
       P.yaw += d * (1 - Math.exp(-dt * 14))
     }
+    if (talking && shot && sp < 0.3) P.yaw = dampAngle(P.yaw, Math.atan2(shot.nx - P.x, shot.nz - P.z), 8, dt) // olha para quem fala
     me.root.position.set(P.x, 0, P.z); me.root.rotation.y = P.yaw
     if (P.roll > 0) play(me, 'roll', 0.08, 1.25)
     else if (sp > 3.2) play(me, 'run', 0.18, Math.max(0.8, sp / 5.2))
@@ -555,17 +575,27 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const key = nn ? nn.kind + ':' + nn.id : ''
     if (key !== nearKey) { nearKey = key; near = nn; o.onNear(nn) }
 
-    // câmera
-    const ck = 1 - Math.exp(-dt * 8)
-    C.tx += (P.x - C.tx) * ck; C.tz += (P.z - C.tz) * ck
-    const h = Math.sin(C.pitch) * C.dist, r = Math.cos(C.pitch) * C.dist
-    // encurta o braço da câmera se ele atravessar um prédio
-    let t = 1
-    for (let s2 = 0.12; s2 <= 1; s2 += 0.04) {
-      const x = C.tx + Math.sin(C.yaw) * r * s2, z = C.tz + Math.cos(C.yaw) * r * s2, y = 1.4 + h * s2
-      if (tall.some(b => x > b.x0 - 0.4 && x < b.x1 + 0.4 && z > b.z0 - 0.4 && z < b.z1 + 0.4 && y < b.h + 0.5)) { t = Math.max(0.2, s2 - 0.04); break }
+    // câmera (regras puras em camera.ts)
+    C.manual += dt
+    if (C.spin) { const st = C.spin * (1 - Math.exp(-dt * 12)); C.yaw += st; C.spin = Math.abs(C.spin - st) < 0.002 ? 0 : C.spin - st }
+    blend = damp(blend, talking ? 1 : 0, talking ? 4 : 3, dt)
+    if (talking && shot) C.yaw = dampAngle(C.yaw, shot.yaw, 4, dt)
+    else {
+      const rate = P.roll > 0 ? 0 : followRate({ forward, speed: sp, sinceManual: C.manual })
+      if (rate) C.yaw = dampAngle(C.yaw, behind(P.yaw), rate, dt)
     }
-    C.arm += (t - C.arm) * (t < C.arm ? 1 : ck)
+    // segue com um pouco de atraso e olha à frente de quem corre; na conversa, o ponto entre os dois
+    const ahead = lookAhead(P.vx, P.vz)
+    const b = shot ? blend : 0
+    const fx = P.x + ahead.x + ((shot?.tx ?? 0) - P.x - ahead.x) * b, fz = P.z + ahead.z + ((shot?.tz ?? 0) - P.z - ahead.z) * b
+    C.tx = damp(C.tx, fx, 7, dt); C.tz = damp(C.tz, fz, 7, dt)
+    C.dist = damp(C.dist, C.zoom, 10, dt)
+    const basePitch = pitchAt(C.pitch, C.dist)
+    const dist = C.dist + ((shot?.dist ?? 0) - C.dist) * b
+    const pitch = basePitch + ((shot?.pitch ?? 0) - basePitch) * b
+    const h = Math.sin(pitch) * dist, r = Math.cos(pitch) * dist
+    // encurta o braço se ele atravessar um prédio (na hora) e devolve devagar
+    C.arm = stepArm(C.arm, armClear(C.tx, C.tz, C.yaw, r, h, tall), dt)
     camera.position.set(C.tx + Math.sin(C.yaw) * r * C.arm, 1.4 + h * C.arm, C.tz + Math.cos(C.yaw) * r * C.arm)
     // árvore ou poste entre a câmera e você some enquanto atrapalha
     for (const f of fadeable) {
@@ -573,7 +603,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const radius = (f.p.kind === 'lamp' ? 0.6 : f.o.userData.hdTree ? 3.2 : 1.8) * (f.p.scale || 1)
       f.o.visible = !occludesView(ax, az, bx, bz, f.p.x, f.p.z, radius)
     }
-    camera.lookAt(C.tx, 1.3, C.tz)
+    // pivô um pouco acima do ombro: o jogador fica abaixo do meio da tela, longe do painel de missões
+    camera.lookAt(C.tx, 1.3 + 0.35 * (1 - b), C.tz)
     sun.position.set(C.tx + SUN.x, SUN.y, C.tz + SUN.z); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
 
     if (import.meta.env?.DEV) {
@@ -599,13 +630,19 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const api: Engine = {
     stick(x, y) { stickV.x = x; stickV.y = y; if (x || y) P.target = null },
     roll() { if (P.roll <= 0) { P.roll = 0.62; if (Math.hypot(P.vx, P.vz) < 0.5) { P.vx = Math.sin(P.yaw) * 3; P.vz = Math.cos(P.yaw) * 3 } } },
-    turn(d) { C.yaw += d },
+    turn(d) { C.yaw += d; C.manual = 0 },
     interact() { if (near) o.onInteract(near) },
     setNpcs(placed, stations) { placedNow = placed; void buildNpcs(placed, stations) },
     setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
     quality: () => q,
     pose: () => ({ x: P.x, z: P.z, yaw: P.yaw, cam: C.yaw }),
     setInput(on) { inputOn = on; if (!on) { keys.clear(); stickV.x = 0; stickV.y = 0 } },
+    focus(n) {
+      const t = n && n.kind !== 'station' ? npcs.find(x => x.kind === n.kind && x.id === n.id) : null
+      talking = !!t
+      if (!t) return
+      shot = { ...talkShot(P.x, P.z, t.x, t.z, C.yaw), nx: t.x, nz: t.z }
+    },
     walkTo(x, z, then) { const [rx, rz] = resolve(w, col, x, z); stickV.x = 0; stickV.y = 0; P.target = { x: rx, z: rz, then } },
     project(x, y, z) {
       const v = tmpV.set(x, y, z).project(camera)
