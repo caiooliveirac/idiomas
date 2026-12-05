@@ -20,6 +20,17 @@ Casas em enxaimel procedurais, placas, coluna de cartazes, piso de paralelepípe
 
 Objetos de rua e praça fotoescaneados do **Poly Haven** (https://polyhaven.com), CC0 1.0; autor e origem de cada um em `hd/manifest.json`.
 
+Chão em 2K gerado por `scripts/world/hd_ground.mjs`. Os JPEGs de cor, normal OpenGL e ARM (oclusão ambiente, rugosidade e metal) são recomprimidos e registrados individualmente com SHA-256 em `hd/manifest.json`.
+
+| Material | Textura Poly Haven | Autor | Licença |
+| --- | --- | --- | --- |
+| Praça | [Cobblestone Pavement](https://polyhaven.com/a/cobblestone_pavement) | Charlotte Baglioni | CC0 1.0 |
+| Rua | [Asphalt 07](https://polyhaven.com/a/asphalt_07) | Charlotte Baglioni | CC0 1.0 |
+| Calçada | [Floor Pavement](https://polyhaven.com/a/floor_pavement) | Charlotte Baglioni e Dario Barresi | CC0 1.0 |
+| Canteiro | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | CC0 1.0 |
+
+O fundo reutiliza as árvores CC0 do Kenney já creditadas acima. Fachadas distantes e detalhes do chão são desenhados pelo projeto, sem arquivos externos.
+
 Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licença **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), obtidas pelo Objaverse (`allenai/objaverse` no Hugging Face); o material foi convertido para metal-rough e a malha compactada com gltfpack:
 
 - "Troyes House 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/772b15c392ed48b480562b72a660fadd (CC BY 4.0)
