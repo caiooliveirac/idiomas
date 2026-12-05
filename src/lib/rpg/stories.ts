@@ -41,6 +41,7 @@ import { dominoPack } from './domino'
 import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 import { MISSOES_PACK } from './packs/missoes'
 import { diretorPack } from './diretor/registry'
+import { pacotesJsonNovos } from './conteudo/registro'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -158,6 +159,8 @@ export const PACKS: StoryPack[] = [
   MISSOES_PACK,
   diretorPack,
 ]
+// Histórias em dado (src/data/rpg/historias/*.json) que não estão fixadas acima entram sozinhas no fim.
+PACKS.push(...pacotesJsonNovos(PACKS))
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
 
