@@ -30,6 +30,7 @@ with sync_playwright() as p:
     assert links.first.get_attribute('href').startswith('https://')
     Path('docs/evidencias/issue-346').mkdir(parents=True,exist_ok=True)
     # Enquadrar página com filtros e resultado completo, sem elemento de developer tools.
+    page.evaluate('window.scrollTo(0, 0)')
     page.screenshot(path='docs/evidencias/issue-346/biblioteca-misterio.png',animations='disabled',full_page=True)
     page.get_by_role('button',name='Limpar filtros',exact=True).click()
     page.get_by_label('Natureza',exact=True).select_option('recorrente')
@@ -47,6 +48,7 @@ with sync_playwright() as p:
     assert page.get_by_text('Transformação original',exact=True).is_visible()
     assert page.get_by_role('heading',name='Rito de ofício',exact=True).is_visible()
     Path('docs/evidencias/issue-342').mkdir(parents=True,exist_ok=True)
+    page.evaluate('window.scrollTo(0, 0)')
     page.screenshot(path='docs/evidencias/issue-342/biblioteca-homenagens.png',animations='disabled',full_page=True)
     page.get_by_role('button',name='Limpar filtros',exact=True).click()
     page.get_by_role('button',name='Anti-padrões',exact=True).click()
@@ -65,6 +67,7 @@ with sync_playwright() as p:
     page.get_by_label('Buscar por texto').fill('Wandergeselle')
     assert page.get_by_role('heading',name='Rito de ofício',exact=True).is_visible()
     assert page.locator('section[aria-labelledby="biblioteca-titulo"]').evaluate('(e) => e.scrollWidth <= e.clientWidth + 2')
+    page.evaluate('window.scrollTo(0, 0)')
     page.screenshot(path='docs/evidencias/issue-346/biblioteca-mobile.png',animations='disabled',full_page=True)
     print(json.dumps({'checks':'ok','page_errors':errors,'screenshots':5},ensure_ascii=False))
     assert not errors, errors
