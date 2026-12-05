@@ -65,7 +65,7 @@ export function gradePass() {
  *  profundidade põe boneco com esqueleto na pose de origem). `focus` é a distância câmera→jogador, atualizada por quadro. */
 export const DOF = { range: 18, maxBlur: 3.5 }
 export function dofPass(depth: THREE.DepthTexture, camera: THREE.PerspectiveCamera) {
-  return new ShaderPass({
+  const pass = new ShaderPass({
     name: 'DofShader',
     defines: { PERSPECTIVE_CAMERA: 1 },
     uniforms: {
@@ -98,4 +98,7 @@ export function dofPass(depth: THREE.DepthTexture, camera: THREE.PerspectiveCame
         gl_FragColor = acc / n;
       }`,
   })
+  // o ShaderPass clona os uniforms (e o clone de DepthTexture nunca recebe a profundidade): liga a original depois
+  pass.uniforms.tDepth.value = depth
+  return pass
 }
