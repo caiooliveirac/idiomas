@@ -64,7 +64,9 @@ Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorga
 - [x] Mesma evidência que as abas: `reviewCore.ts` e `listenCore.ts`, com `meta.where = 'mundo'`; visto no evento de revisão gravado no teste
 - [x] Morador fala uma frase real com voz humana (Tatoeba do repositório; no site, também o Corpus Engine por `/api/corpus/sentences?audio=1`), preferindo a que tem palavra em revisão; ouvir antes de ler (I-190)
 - [x] Moradores reagem com fala pronta da ElevenLabs (D-90): arquivista no duelo (richtig/falsch), radialista na nota do rádio, despedida (tschuess) ao fechar o balão
-- [ ] Ler, Falar e escrever e Treinar como encontros (hoje abrem a aba inteira dentro do mundo)
+- [x] Ler como encontro: mesa de leitura da Stadtbibliothek (`hud/Reading.tsx`) lê o texto atual da aba, toque marca e explica, "Terminei" fecha pelo `readCore` com where 'mundo'; sem texto, pede um à IA
+- [x] Falar e escrever como encontro (`hud/Speak.tsx`, palco da praça): situação contada por um morador (`taskPrompt`), resposta falada ou escrita e recast pela mesma `RecastBox` (com `where: 'mundo'`); missões com papel e 4/3/2 ficam na aba
+- [x] Treinar como encontro (`hud/Gym.tsx`, Turnhalle): ciclo, ditado e shadowing exportados da `Train.tsx`, mesmas frases e eventos; o medidor de vocabulário fica na aba
 - [ ] O Caio jogar no celular e dizer o que atrapalha (tamanho dos botões, o que falta na tela)
 - [ ] Republicar o Artifact (thread publicadora)
 - [ ] I-187 Atalho do PWA "Mundo" abrir direto no modo Jogar (depois do W22)
@@ -87,4 +89,5 @@ Fronteira combinada: a thread do mundo 3D fica com NPCs (inclusive cães e crian
 
 - [x] Aventura (missão-piloto, PR #205) montada no modo Jogar: botão e tecla U, linha no rastreador, "Aventura nova" no balão da Frau Yilmaz, marcador laranja no mapa e no minimapa (`withQuest`)
 - [x] Tocar numa palavra no balão, no painel de conversa (frase real e fala), no card virado do duelo e na transcrição do rádio abre o WordSheet (tradução, "Explicar rápido", raio-X, estado no léxico); só quando a fala é do idioma aberto, para não misturar léxicos
+- [x] Lugares da praça abrem a parte certa da Aventura pela porta (`hud/places.ts`): Bäckerei → mistério do pão no Diário, Litfaßsäule → mural e rotina da cidade, Apotheke → Bolsa; com marca no mapa, aproximação e Enter. Com o pacote HD do site (casas de fundo do PR #330, `placeDoor`): Antiquariat Brandt e Uhrmacherin Sommer → Ofício, Weinstube → Pessoas; no Artifact essas portas não existem e ficam de fora
 - [ ] Ligar diário, ajuda escalonada, inventário e coleções aos contratos do C0 quando a #168 aprovar o design (RPG-16, RPG-17, RPG-18)

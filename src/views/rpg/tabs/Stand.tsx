@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { Inventory } from '../../../lib/rpg/items'
 import { count } from '../../../lib/rpg/items'
-import { FREGUESES, PEDIDOS, POR_TURNO, PRECO_PONTO, PRODUTOS, TURNOS_PARA_COMPRAR, atender, clientesDoDia, comprarPonto, eDono, euroDe, habitual, loadBanca, notaPara, opcoesTroco, pedidoDoFregues, saveBanca, totalDe, turnosFeitos, type BancaState, type Cesta } from '../../../lib/rpg/banca'
+import { FREGUESES, PEDIDOS, POR_TURNO, PRODUTOS, precoPonto, TURNOS_PARA_COMPRAR, atender, clientesDoDia, comprarPonto, eDono, euroDe, habitual, loadBanca, notaPara, opcoesTroco, pedidoDoFregues, saveBanca, totalDe, turnosFeitos, type BancaState, type Cesta } from '../../../lib/rpg/banca'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 import { levelForCefr, shuffled } from '../../../lib/rpg/pilotLines'
 import { app } from '../../../state'
@@ -13,7 +13,8 @@ import { Icon } from '../../world3d/hud/icons'
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
-export function Stand({ inv, onInv }: { inv: Inventory; onInv?: (inv: Inventory) => void }) {
+export function Stand({ inv, onInv, barganha = 0 }: { inv: Inventory; onInv?: (inv: Inventory) => void; barganha?: number }) {
+  const preco = precoPonto(barganha)
   const [st, setSt] = useState<BancaState | null>(null)
   const [cesta, setCesta] = useState<Cesta>({})
   const [glosa, setGlosa] = useState(false)
@@ -100,8 +101,8 @@ export function Stand({ inv, onInv }: { inv: Inventory; onInv?: (inv: Inventory)
       {!dono && (
         <div className="mt-3 text-[13px]">
           {turnosFeitos(st) >= TURNOS_PARA_COMPRAR
-            ? <><p>A Frau Yilmaz quer diminuir o ritmo e oferece o ponto por {PRECO_PONTO} €. Você tem {count(inv, 'euro')} €.</p>
-              <button className="btn sm mt-1" disabled={count(inv, 'euro') < PRECO_PONTO} onClick={() => { const r = comprarPonto(st, inv, WORLD_CATALOG); if (r.ok === false) setRes({ certo: false, texto: r.motivo }); else onInv?.(r.inv) }}>Comprar o ponto ({PRECO_PONTO} €)</button></>
+            ? <><p>A Frau Yilmaz quer diminuir o ritmo e oferece o ponto por {preco} €{barganha >= 1 ? ' (com a sua Barganha, 6 € a menos)' : ''}. Você tem {count(inv, 'euro')} €.</p>
+              <button className="btn sm mt-1" disabled={count(inv, 'euro') < preco} onClick={() => { const r = comprarPonto(st, inv, WORLD_CATALOG, barganha); if (r.ok === false) setRes({ certo: false, texto: r.motivo }); else onInv?.(r.inv) }}>Comprar o ponto ({preco} €)</button></>
             : <p className="text-muted">Depois de {TURNOS_PARA_COMPRAR} turnos completos ({turnosFeitos(st)} até agora), a Frau Yilmaz conversa sobre vender o ponto.</p>}
         </div>
       )}

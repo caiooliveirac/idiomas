@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "rule": 1,
+  "lang": "tr",
+  "resolvedAt": 1796400000000,
+  "script": "latin",
+  "declared": { "level": "A0", "status": "later", "source": "padrao" },
+  "measured": {},
+  "lexicon": { "entries": 0, "informative": false },
+  "history": { "profileDoc": false, "events": 0, "lastT": null },
+  "band": "A0",
+  "byModality": { "read": "A0", "listen": "A0", "speak": "A0", "write": "A0" },
+  "absoluteBeginner": true,
+  "confidence": "sem_dados",
+  "supports": ["instrucao_pt", "glosa", "traducao", "audio_lento", "modelo", "opcoes", "imagem"]
+}

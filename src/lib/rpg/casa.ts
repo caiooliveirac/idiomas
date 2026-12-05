@@ -89,6 +89,7 @@ export interface CasaState {
   moveis: string[] // móveis montados nesta casa
   expostos: Record<string, string[]> // lugar → itens
   visitas: Record<string, { npc: string; item: string; certo: boolean }[]> // dia → visitas respondidas
+  certas?: number // visitas bem respondidas desde sempre (o log acima guarda só 30 dias)
 }
 
 export const emptyCasa = (): CasaState => ({ moradia: 'wg', moveis: [], expostos: {}, visitas: {} })
@@ -220,8 +221,10 @@ export function responderVisita(st: CasaState, dia: string, p: Pergunta, certo: 
   const dias = Object.keys(st.visitas).sort().slice(-29)
   const visitas: CasaState['visitas'] = Object.fromEntries(dias.map(k => [k, st.visitas[k]]))
   visitas[dia] = [...hoje, { npc: p.npc, item: p.item, certo }]
-  return { ...st, visitas }
+  return { ...st, visitas, certas: certasDe(st) + (certo ? 1 : 0) }
 }
+
+export const certasDe = (st: CasaState) => Math.max(st.certas || 0, Object.values(st.visitas).flat().filter(v => v.certo).length)
 
 // ---------- gravação (rpg/casa/…) ----------
 
@@ -237,6 +240,7 @@ export function cleanCasa(x: unknown): CasaState {
     moveis: Array.isArray(v.moveis) ? v.moveis.filter(s => typeof s === 'string' && isMovel(s)) : [],
     expostos,
     visitas: v.visitas && typeof v.visitas === 'object' ? v.visitas : {},
+    certas: typeof v.certas === 'number' && v.certas > 0 ? Math.floor(v.certas) : undefined,
   }
 }
 

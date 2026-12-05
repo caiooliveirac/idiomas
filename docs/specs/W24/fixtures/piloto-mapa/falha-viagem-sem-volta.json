@@ -1,0 +1,421 @@
+{
+  "piloto": {
+    "contexto": {
+      "ausentes": [
+        "mme-laurent"
+      ]
+    },
+    "estadoInicial": {
+      "regiao": "fr-saint-claire",
+      "run": {
+        "quest": "piloto-mapa",
+        "version": 1,
+        "no": "fr-padaria",
+        "flags": [
+          "pedido-mapa",
+          "endereco-laurent"
+        ],
+        "checkpoint": "fr-praca",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o pedido e por que a peça faltante importa para ela",
+            "tipo": "independente"
+          },
+          {
+            "edge": "troca-sued",
+            "lingua": "de",
+            "modalidade": "falar",
+            "alvo": "explicar o que procura e para quem",
+            "tipo": "independente"
+          },
+          {
+            "edge": "bilhete",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+            "tipo": "independente"
+          },
+          {
+            "edge": "laurent",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+            "tipo": "independente"
+          }
+        ],
+        "terminada": false
+      },
+      "inv": {
+        "items": {
+          "karte-nord": 1,
+          "notiz-fr": 1,
+          "erdbeeren": 1,
+          "karte-sued": 1
+        },
+        "ops": [
+          "quest:piloto-mapa@1:pedido-yilmaz",
+          "quest:piloto-mapa@1:karte-sued"
+        ]
+      }
+    },
+    "passagensAplicadas": [
+      "padaria-sair",
+      "voltar-cedo",
+      "viajar-fr",
+      "theo-ajuda",
+      "volta",
+      "montar"
+    ],
+    "acoes": [
+      {
+        "passagem": "troca-ouest",
+        "ok": false,
+        "no": "fr-padaria",
+        "motivo": "mme-laurent não está aqui agora"
+      },
+      {
+        "passagem": "padaria-sair",
+        "ok": true,
+        "no": "fr-praca",
+        "evidencia": null
+      },
+      {
+        "passagem": "voltar-cedo",
+        "ok": true,
+        "no": "pedido2",
+        "evidencia": null
+      },
+      {
+        "passagem": "viajar-fr",
+        "ok": true,
+        "no": "fr-praca",
+        "evidencia": null
+      },
+      {
+        "passagem": "theo-ajuda",
+        "ok": true,
+        "no": "fr-com",
+        "evidencia": {
+          "edge": "theo-ajuda",
+          "lingua": "fr",
+          "modalidade": "ouvir",
+          "alvo": "entender onde a mãe está e o que ela deixou combinado",
+          "tipo": "assistida"
+        }
+      },
+      {
+        "passagem": "volta",
+        "ok": true,
+        "no": "casa",
+        "evidencia": null
+      },
+      {
+        "passagem": "montar",
+        "ok": true,
+        "no": "fim",
+        "evidencia": null
+      }
+    ],
+    "resultadoObtido": {
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "troca-sued",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "explicar o que procura e para quem",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "laurent",
+              "lingua": "fr",
+              "modalidade": "falar",
+              "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "theo-ajuda",
+              "lingua": "fr",
+              "modalidade": "ouvir",
+              "alvo": "entender onde a mãe está e o que ela deixou combinado",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "erdbeeren": 1,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 2,
+          "assistida": 0
+        },
+        "fr": {
+          "independente": 2,
+          "assistida": 1
+        }
+      },
+      "voltaSemPeca": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "pedido2",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "pedido2",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "troca-sued",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "explicar o que procura e para quem",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "laurent",
+              "lingua": "fr",
+              "modalidade": "falar",
+              "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+              "tipo": "independente"
+            }
+          ],
+          "terminada": false
+        },
+        "inv": {
+          "items": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 1,
+            "karte-sued": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued"
+          ]
+        }
+      }
+    },
+    "resultadoEsperado": "Volta declarada sem euro, NPC, idioma ou peça oeste."
+  },
+  "contraexemploDeViagem": {
+    "definicao": {
+      "id": "ensaio-sem-volta",
+      "version": 1,
+      "titulo": "Visita sem passagem de volta",
+      "casa": "de-altstadt",
+      "inicio": "inicio",
+      "fins": [
+        "fim"
+      ],
+      "nos": [
+        {
+          "id": "inicio",
+          "regiao": "de-altstadt",
+          "lugar": "Estação",
+          "objetivo": "Escolher",
+          "ajuda": [
+            "Objetivo",
+            "Lugar",
+            "Pista",
+            "Glosa",
+            "Ação"
+          ],
+          "saidas": [
+            {
+              "id": "visitar",
+              "acao": "viajar",
+              "texto": "Visitar",
+              "para": "fora",
+              "viagem": {
+                "de": "de-altstadt",
+                "para": "fr-saint-claire"
+              }
+            },
+            {
+              "id": "encerrar",
+              "acao": "anotar",
+              "texto": "Encerrar em casa",
+              "para": "fim"
+            }
+          ]
+        },
+        {
+          "id": "fora",
+          "regiao": "fr-saint-claire",
+          "lugar": "Praça",
+          "objetivo": "Voltar",
+          "ajuda": [
+            "Objetivo",
+            "Lugar",
+            "Pista",
+            "Glosa",
+            "Ação"
+          ],
+          "checkpoint": true,
+          "saidas": [
+            {
+              "id": "aguardar",
+              "acao": "examinar",
+              "texto": "Esperar",
+              "para": "fora"
+            }
+          ]
+        },
+        {
+          "id": "fim",
+          "regiao": "de-altstadt",
+          "lugar": "Estação",
+          "objetivo": "Encerrado",
+          "saidas": []
+        }
+      ]
+    },
+    "validate": {
+      "ok": true,
+      "erros": [],
+      "estados": 3
+    },
+    "contexto": {},
+    "estadoInicial": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "ensaio-sem-volta",
+        "version": 1,
+        "no": "inicio",
+        "flags": [],
+        "checkpoint": "inicio",
+        "ajuda": {},
+        "evidencias": [],
+        "terminada": false
+      },
+      "inv": {
+        "items": {},
+        "ops": []
+      }
+    },
+    "passagensAplicadas": [
+      "visitar",
+      "aguardar",
+      "encerrar"
+    ],
+    "acoes": [
+      {
+        "passagem": "visitar",
+        "ok": true,
+        "no": "fora",
+        "evidencia": null
+      },
+      {
+        "passagem": "aguardar",
+        "ok": true,
+        "no": "fora",
+        "evidencia": null
+      },
+      {
+        "comando": "restaurar",
+        "de": "fora",
+        "para": "fora"
+      },
+      {
+        "comando": "abandonar",
+        "de": "fora",
+        "para": "inicio"
+      },
+      {
+        "passagem": "encerrar",
+        "ok": true,
+        "no": "fim",
+        "evidencia": null
+      }
+    ],
+    "resultadoObtido": {
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "ensaio-sem-volta",
+          "version": 1,
+          "no": "fim",
+          "flags": [],
+          "checkpoint": "inicio",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": true
+        },
+        "inv": {
+          "items": {},
+          "ops": []
+        }
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 0,
+          "assistida": 0
+        },
+        "fr": {
+          "independente": 0,
+          "assistida": 0
+        }
+      }
+    },
+    "resultadoEsperado": "Reprovar destino sem aresta física de retorno, mesmo que abandono alcance um final."
+  }
+}

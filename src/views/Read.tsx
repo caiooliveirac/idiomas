@@ -14,24 +14,11 @@ import { prepPrompt, importPrompt, adaptPrompt } from '../lib/prompts'
 import RealSources, { type RealText } from './Sources'
 import { TextAnalysis } from './Analysis'
 import { markRead, listLib } from '../lib/sources'
-import { isNew } from '../lib/fsrs'
 import { inTextPrompts } from '../lib/schedule/intext'
 import InTextReview from './InTextReview'
 import { profile, tBands, tBandsLine, wordClass } from '../lib/words'
-import { logEvent, encounterEvent } from '../lib/events'
-
-const LENS = { A0: 120, A1: 180, A2: 260, B1: 380, B2: 500 } as Record<string, number>
-
-function covAdvice(code: string) {
-  const t = L(code).texts.slice(-3)
-  if (!t.length) return 'No measurement yet: aim at a solid text for this level.'
-  const a = t.reduce((s, x) => s + x.coverage, 0) / t.length
-  const p = (a * 100).toFixed(1)
-  return a < 0.96 ? `Average coverage of last texts was ${p}%: too hard. Make it clearly easier (shorter sentences, more frequent words).`
-    : a > 0.99 ? `Average coverage was ${p}%: slightly too easy. Add a few harder words and longer sentences.` : `Average coverage was ${p}%: keep this level.`
-}
-const learning = (code: string) => L(code).cards.filter(c => !isNew(c)).sort((a, b) => (a.S || 0) - (b.S || 0)).slice(0, 12).map(c => c.lemma)
-const topGaps = (code: string, n = 3) => Object.entries(L(code).prof.gaps).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])
+import { logEvent } from '../lib/events'
+import { finishReading, toggleMark, LENS, covAdvice, learning, topGaps, openGenerated } from './readCore'
 
 // Limpa legendas .srt/.vtt (índices, tempos, tags) e agrupa em parágrafos
 function cleanSubs(raw: string) {
@@ -78,9 +65,7 @@ export default function Read() {
 
   async function generate() {
     const j = await ask.run<any>(readingPrompt({ lang: code, level: lv, theme, words: len, series: d.prof.series, coverage: covAdvice(code), recycle: learning(code), gaps: topGaps(code) }))
-    if (!j || !Array.isArray(j.paragraphs)) return
-    d.cur = { id: 't' + Date.now(), theme, title: j.title || 'Texto', paragraphs: j.paragraphs.map(String), paragraphs_pt: j.paragraphs_pt, paragraphs_translit: j.paragraphs_translit, glossary: j.glossary || [], questions: j.questions || [], summary: j.summary || '', folge: theme === 'serie' ? d.prof.series.folge + 1 : null, started: Date.now() }
-    d.marked = new Set(); setDone(null); saveCur(); bump()
+    if (openGenerated(code, theme, j)) setDone(null)
   }
   async function useOwn() {
     if (own.trim().length < 40) { ask.setMsg('Cole um texto um pouco maior.'); return }
@@ -119,9 +104,7 @@ export default function Read() {
   function tap(w: string, sent: string) {
     const k = norm(w); if (!k) return
     if (mode !== 'marcar') { setSheet({ w, s: sent }); return }
-    if (d.marked.has(k)) { d.marked.delete(k); setSheet(null) } else { d.marked.add(k); setSheet({ w, s: sent }) }
-    logEvent({ kind: 'mark_word', modality: 'read', result: 'done', item: k, src: 'ler', meta: { on: d.marked.has(k), text: c?.id || '' } }, code)
-    saveCur(); bump()
+    if (toggleMark(code, w)) setSheet({ w, s: sent }); else setSheet(null)
   }
   // Ler ouvindo: cada frase vira uma linha de TTS com id próprio; onLine diz qual frase está soando e ela acende no texto.
   async function play(from = 0) {
@@ -136,28 +119,8 @@ export default function Read() {
   }
   async function finish() {
     if (!c) return
-    const words = all.length
-    // léxico com estados: o que não foi marcado e ainda era novo vira conhecido (LUTE: mark rest as known);
-    // o glossário liga cada forma ao lema, para a cobertura reconhecer outras flexões depois
-    markRestKnown(d, all.map(t => t.t), d.marked)
-    c.glossary.forEach(g => link(d, g.w, g.lemma, { g: g.pt }))
-    const sents = c.paragraphs.flatMap(p => sentences(p, code))
-    const have = new Set(d.cards.map(x => x.word))
-    const items = [...d.marked].filter(m => !have.has(m)).map(m => {
-      const s = sents.find(x => tokenize(x, code).some(t => norm(t.t) === m)) || ''
-      const form = tokenize(s, code).find(t => norm(t.t) === m)?.t || m
-      return { m, form, s, g: glossFor(form) as any }
-    })
-    const miss = items.filter(i => !i.g)
-    if (miss.length && caps.ai) { const j = await ask.run<any>(glossPrompt(code, lv, miss.map(i => ({ w: i.form, s: i.s }))), 'quick'); (j?.items || []).forEach((x: any) => { const it = miss.find(i => norm(i.form) === norm(x.w)); if (it) it.g = x }) }
-    items.forEach(i => i.g?.lemma && link(d, i.form, i.g.lemma, { g: i.g.pt }))
-    const n = addCards(items.map(i => ({ word: i.m, lemma: i.g?.lemma || i.form, front: i.s ? i.s.replace(i.form, `**${i.form}**`) : `**${i.form}**`, de: i.g?.gloss || '', pt: i.g?.pt || '', translit: i.g?.translit })), c.theme, c.title)
-    saveText({ id: c.id, date: today(), title: c.title, theme: c.theme, folge: c.folge || null, words, unknown: [...d.marked], coverage: +cov.toFixed(4), ...(c.source ? { url: c.source.url, source: c.source.name } : {}) })
-    if (c.theme === 'serie' && c.summary) { d.prof.series = { ...d.prof.series, folge: c.folge || d.prof.series.folge + 1, summary: c.summary }; saveProf() }
-    const dd = day(); dd.readings++; dd.words += words; saveDay(); saveLex()
-    const enc = encounterEvent(encounterItems(d, all.filter(t => t.word).map(t => t.t)), { item: c.id, modality: 'read', src: 'ler' }); if (enc) logEvent(enc, code)
-    logEvent({ kind: 'read_done', modality: 'read', result: 'done', item: c.id, n: words, src: 'ler', meta: { coverage: +cov.toFixed(4), unknown: d.marked.size, cards: n, theme: c.theme, real: !!c.source } }, code)
-    d.cur = null; d.marked = new Set(); saveCur(); setDone({ cov, cards: n, words }); setSheet(null); bump()
+    const r = await finishReading(code, { aiGloss: caps.ai ? async items => (await ask.run<any>(glossPrompt(code, lv, items), 'quick'))?.items || null : undefined })
+    if (r) { setDone(r); setSheet(null) }
   }
 
   const g = sheet && glossFor(sheet.w)

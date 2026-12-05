@@ -6,6 +6,8 @@ import { AVISOS, AVISOS_EVENTO, AVISO_MINKA, cleanVisto, mural, novidades, seman
 import { MINKA_LINES, minkaLineFor, minkaQuest } from './packs/cidade-minka'
 import { FASNET_ID, FASNET_LINES, FASNET_MEMORIA, fasnetQuest } from './packs/festival-fasnet'
 import { WICHTEL_ID, WICHTEL_LINES, WICHTEL_MEMORIA, wichtelQuest } from './packs/festival-wichteln'
+import { NIKOLAUS_ID, NIKOLAUS_LINES, NIKOLAUS_MEMORIA, nikolausQuest } from './packs/festival-nikolaus'
+import { RESIDENTES, ouvidos, paradeiroResidente } from './residentes'
 import { VISITANTES_MUNDO, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
 import { options, restaurar, start, step, type Ctx } from './quest'
@@ -306,5 +308,76 @@ describe('Wichteln no Advento', () => {
         expect(bandIx(u.faixa)).toBeLessThanOrEqual(lvl === 'A0' ? 1 : 3)
       }
     }
+  })
+})
+
+describe('Nikolaus: a bota da Mia', () => {
+  const q = nikolausQuest(), cat = WORLD_CATALOG
+  const play = (path: string[], ctx: Ctx = {}) => {
+    let run = start(q), inv: Inventory = emptyInventory()
+    for (const id of path) { const r = step(q, cat, run, inv, id, ctx); if (r.ok === false) throw new Error(`${id}: ${r.motivo}`); run = r.run; inv = r.inv }
+    return { run, inv }
+  }
+
+  it('passa no validador e está no diário', () => {
+    expect(validate(q, cat).erros).toEqual([])
+    expect(storyOf(NIKOLAUS_ID, 'B1')?.def.id).toBe(NIKOLAUS_ID)
+  })
+
+  it('sem o Jonas, sem a Mia e fora do dia 6: bilhete, caderno e escada terminam (nunca preso)', () => {
+    const r = play(['festival-nik-zettel', 'festival-nik-fuellen', 'festival-nik-heft-ajuda', 'festival-nik-treppe'])
+    expect(r.run.terminada).toBe(true)
+    expect(r.inv.items['festival-dambedei']).toBe(1)
+    expect(r.inv.items['festival-nikolaustuete'] || 0).toBe(0)
+  })
+
+  it('o mapa do céu exige ler o desejo; o Nikolaus do Rathausplatz só no dia 6 (ou reprise)', () => {
+    const r = play(['festival-nik-jonas'])
+    expect(options(q, r.run, r.inv).find(o => o.edge.id === 'festival-nik-sternkarte')!.bloqueio).not.toBeNull()
+    const v = play(['festival-nik-jonas', 'festival-nik-wunsch', 'festival-nik-sternkarte', 'festival-nik-vers'])
+    expect(options(q, v.run, v.inv, { eventos: worldNow(D(2026, 12, 8, 17)) }).find(o => o.edge.id === 'festival-nik-rathausplatz')!.bloqueio).not.toBeNull()
+    const dia6: Ctx = { eventos: worldNow(D(2026, 12, 6, 17)) }
+    const f = play(['festival-nik-jonas', 'festival-nik-wunsch', 'festival-nik-sternkarte', 'festival-nik-vers', 'festival-nik-rathausplatz'], dia6)
+    expect(f.run.terminada).toBe(true)
+    for (const n of q.nos) for (const e of n.saidas) if (e.lembra) expect(NIKOLAUS_MEMORIA[e.lembra.npc]?.[e.lembra.fato], e.id).toBeTruthy()
+  })
+
+  it('falas: unidades no texto, i+1, porquê por opção', () => {
+    for (const l of NIKOLAUS_LINES) for (const [lvl, v] of Object.entries(l.nivel)) {
+      expect(v.porque.length, l.id).toBe(v.opcoes.length)
+      if (l.modalidade === 'falar') expect(v.opcoesGlosa?.length, l.id).toBe(v.opcoes.length)
+      for (const id of v.ensina) {
+        const u = unitById(id)!
+        expect(u.chunks.some(c => [v.fala, ...v.opcoes].some(t => hasChunk(t, c.t))), `${l.id}/${lvl}: ${id}`).toBe(true)
+        expect(bandIx(u.faixa)).toBeLessThanOrEqual(lvl === 'A0' ? 1 : 3)
+      }
+    }
+  })
+})
+
+describe('residentes da cidade', () => {
+  it('têm id próprio, rotina em lugares conhecidos e nunca somem', () => {
+    for (const r of RESIDENTES) {
+      expect(r.id.startsWith('cidade-res-'), r.id).toBe(true)
+      expect(WORLD_NPCS[r.id], r.id).toBeFalsy()
+      expect(r.rotina.npc).toBe(r.id)
+      for (const b of r.rotina.blocos) expect(LUGARES[b.lugar], `${r.id}: ${b.lugar}`).toBeTruthy()
+      for (let h = 0; h < 24; h++) expect(LUGARES[paradeiroResidente(r.id, D(2026, 12, 5, h))!.lugar.id]).toBeTruthy()
+      expect(r.falas.filter(f => !f.evento).length, r.id).toBeGreaterThanOrEqual(2)
+      for (const f of r.falas) { expect(f.de && f.pt, r.id).toBeTruthy(); if (f.evento) expect(eventById(f.evento), f.evento).toBeTruthy() }
+    }
+  })
+
+  it('sábado de manhã a florista está na feira; de madrugada ninguém está na rua', () => {
+    const manha = ouvidos(D(2026, 12, 5, 9))
+    expect(manha.find(o => o.res.id === 'cidade-res-maurer')!.onde.lugar.id).toBe('muensterplatz')
+    expect(ouvidos(D(2026, 12, 5, 3))).toEqual([])
+  })
+
+  it('a frase é a mesma na mesma hora e, em festival, é a do festival', () => {
+    const t = D(2026, 12, 5, 9, 10)
+    expect(ouvidos(t).map(o => o.fala.de)).toEqual(ouvidos(D(2026, 12, 5, 9, 50)).map(o => o.fala.de))
+    expect(ouvidos(t).find(o => o.res.id === 'cidade-res-maurer')!.fala.evento).toBe('weihnachtsmarkt')
+    expect(ouvidos(D(2027, 3, 6, 9)).find(o => o.res.id === 'cidade-res-maurer')!.fala.evento).toBeUndefined()
   })
 })

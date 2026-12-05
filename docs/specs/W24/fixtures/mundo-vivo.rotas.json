@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "graphs": [
+    {
+      "quest": {
+        "id": "pedido-da-feira",
+        "version": 1,
+        "titulo": "Na feira",
+        "casa": "de-freiburg",
+        "inicio": "pedido",
+        "fins": ["pedido-pronto"],
+        "nos": [
+          {
+            "id": "pedido",
+            "regiao": "de-freiburg",
+            "lugar": "banca-frutas",
+            "objetivo": "Conferir o pedido",
+            "checkpoint": true,
+            "ajuda": [
+              "Confira o pedido.",
+              "Procure a feirante ou o painel.",
+              "Veja o desenho junto da caixa.",
+              "Kiste quer dizer caixa.",
+              "Siga pelo painel para conferir a caixa."
+            ],
+            "saidas": [
+              {
+                "id": "conferir-no-balcao",
+                "acao": "perguntar",
+                "texto": "Conferir com a feirante",
+                "para": "pedido-pronto",
+                "npc": "yilmaz-freiburg",
+                "marca": ["pedido-conferido"]
+              },
+              {
+                "id": "conferir-no-painel",
+                "acao": "examinar",
+                "texto": "Conferir pelo painel",
+                "para": "pedido-pronto",
+                "marca": ["pedido-conferido"]
+              }
+            ]
+          },
+          {
+            "id": "pedido-pronto",
+            "regiao": "de-freiburg",
+            "lugar": "banca-frutas",
+            "objetivo": "Pedido registrado",
+            "saidas": []
+          }
+        ]
+      },
+      "multirrota": {
+        "v": 1,
+        "objective": {"text": "Conferir o pedido", "final": {"node": "pedido-pronto", "facts": ["pedido-conferido"]}},
+        "restrictions": [],
+        "routes": [
+          {
+            "id": "balcao",
+            "kind": "favor",
+            "summary": "Confirmar o pedido no balcão.",
+            "edges": ["conferir-no-balcao"],
+            "hints": [{"node": "pedido", "levels": [1, 2, 3, 4, 5]}],
+            "fallback": [
+              {
+                "from": "pedido",
+                "on": ["saldo", "item", "npc", "tempo", "recusa", "idioma", "capacidade"],
+                "via": ["conferir-no-painel"]
+              }
+            ]
+          },
+          {
+            "id": "painel",
+            "kind": "investigar",
+            "summary": "Conferir a etiqueta no painel.",
+            "edges": ["conferir-no-painel"],
+            "hints": [{"node": "pedido", "levels": [1, 2, 3, 4, 5]}],
+            "fallback": [
+              {
+                "from": "pedido",
+                "on": ["saldo", "item", "npc", "tempo", "recusa", "idioma", "capacidade"],
+                "via": ["conferir-no-painel"]
+              }
+            ]
+          }
+        ],
+        "byEdge": {},
+        "convergence": {"node": "pedido-pronto", "completionKey": "pedido-conferido"},
+        "combinations": []
+      }
+    },
+    {
+      "quest": {
+        "id": "entrega-na-chuva",
+        "version": 1,
+        "titulo": "Chuva na feira",
+        "casa": "de-freiburg",
+        "inicio": "entrega",
+        "fins": ["destino-confirmado"],
+        "nos": [
+          {
+            "id": "entrega",
+            "regiao": "de-freiburg",
+            "lugar": "banca-frutas",
+            "objetivo": "Definir o destino das caixas",
+            "checkpoint": true,
+            "ajuda": [
+              "As caixas precisam ir para um ponto coberto.",
+              "Procure o painel no abrigo.",
+              "O desenho aponta para a cobertura.",
+              "Unter das Dach quer dizer para debaixo da cobertura.",
+              "Use o recado para registrar o abrigo como destino."
+            ],
+            "saidas": [
+              {
+                "id": "combinar-na-cobertura",
+                "acao": "combinar",
+                "texto": "Combinar o desvio com a feirante",
+                "para": "destino-confirmado",
+                "npc": "yilmaz-freiburg",
+                "marca": ["entrega-redirecionada"]
+              },
+              {
+                "id": "registrar-desvio-do-recado",
+                "acao": "anotar",
+                "texto": "Registrar o desvio indicado no recado",
+                "para": "destino-confirmado",
+                "marca": ["entrega-redirecionada"]
+              }
+            ]
+          },
+          {
+            "id": "destino-confirmado",
+            "regiao": "de-freiburg",
+            "lugar": "banca-frutas",
+            "objetivo": "Pedido registrado",
+            "saidas": []
+          }
+        ]
+      },
+      "multirrota": {
+        "v": 1,
+        "objective": {
+          "text": "Definir o destino das caixas",
+          "final": {"node": "destino-confirmado", "facts": ["entrega-redirecionada"]}
+        },
+        "restrictions": [],
+        "routes": [
+          {
+            "id": "com-feirante",
+            "kind": "favor",
+            "summary": "Conversar no abrigo e combinar o desvio.",
+            "edges": ["combinar-na-cobertura"],
+            "hints": [{"node": "entrega", "levels": [1, 2, 3, 4, 5]}],
+            "fallback": [
+              {
+                "from": "entrega",
+                "on": ["saldo", "item", "npc", "tempo", "recusa", "idioma", "capacidade"],
+                "via": ["registrar-desvio-do-recado"]
+              }
+            ]
+          },
+          {
+            "id": "seguir-recado",
+            "kind": "investigar",
+            "summary": "Ler o recado local e registrar o destino.",
+            "edges": ["registrar-desvio-do-recado"],
+            "hints": [{"node": "entrega", "levels": [1, 2, 3, 4, 5]}],
+            "fallback": [
+              {
+                "from": "entrega",
+                "on": ["saldo", "item", "npc", "tempo", "recusa", "idioma", "capacidade"],
+                "via": ["registrar-desvio-do-recado"]
+              }
+            ]
+          }
+        ],
+        "byEdge": {},
+        "convergence": {"node": "destino-confirmado", "completionKey": "entrega-redirecionada"},
+        "combinations": []
+      }
+    },
+    {
+      "quest": {
+        "id": "despacho-1845",
+        "version": 1,
+        "titulo": "O primeiro trem",
+        "casa": "de-freiburg",
+        "inicio": "despacho",
+        "fins": ["despachado"],
+        "nos": [
+          {
+            "id": "despacho",
+            "regiao": "de-freiburg",
+            "lugar": "posto-de-despacho",
+            "objetivo": "Indicar a saída da encomenda",
+            "checkpoint": true,
+            "ajuda": [
+              "Confira o destino da encomenda.",
+              "Use o quadro de madeira no despacho.",
+              "Compare o destino com as linhas do quadro.",
+              "Fahrplan quer dizer quadro de horários.",
+              "Use a guia escrita para enviar a caixa a Offenburg."
+            ],
+            "saidas": [
+              {
+                "id": "escolher-horario",
+                "acao": "ler",
+                "texto": "Escolher a partida pelo quadro",
+                "para": "despachado",
+                "marca": ["encomenda-despachada"],
+                "desafio": {"lingua": "de", "modalidade": "ler", "alvo": "ler-horario-1845"}
+              },
+              {
+                "id": "seguir-guia",
+                "acao": "anotar",
+                "texto": "Usar a guia com a saída indicada",
+                "para": "despachado",
+                "marca": ["encomenda-despachada"],
+                "assistida": true
+              }
+            ]
+          },
+          {
+            "id": "despachado",
+            "regiao": "de-freiburg",
+            "lugar": "posto-de-despacho",
+            "objetivo": "Pedido registrado",
+            "saidas": []
+          }
+        ]
+      },
+      "multirrota": {
+        "v": 1,
+        "objective": {"text": "Indicar a saída da encomenda", "final": {"node": "despachado", "facts": ["encomenda-despachada"]}},
+        "restrictions": [],
+        "routes": [
+          {
+            "id": "conferir-quadro",
+            "kind": "investigar",
+            "summary": "Interpretar o quadro e indicar a saída.",
+            "edges": ["escolher-horario"],
+            "hints": [{"node": "despacho", "levels": [1, 2, 3, 4, 5]}],
+            "fallback": [
+              {
+                "from": "despacho",
+                "on": ["saldo", "item", "npc", "tempo", "recusa", "idioma", "capacidade"],
+                "via": ["seguir-guia"]
+              }
+            ]
+          },
+          {
+            "id": "guia-escrita",
+            "kind": "investigar",
+            "summary": "Usar a guia local com solução.",
+            "edges": ["seguir-guia"],
+            "hints": [{"node": "despacho", "levels": [1, 2, 3, 4, 5]}],
+            "fallback": [
+              {
+                "from": "despacho",
+                "on": ["saldo", "item", "npc", "tempo", "recusa", "idioma", "capacidade"],
+                "via": ["seguir-guia"]
+              }
+            ]
+          }
+        ],
+        "byEdge": {"escolher-horario": {"challengeVersion": 1}},
+        "convergence": {"node": "despachado", "completionKey": "encomenda-despachada"},
+        "combinations": []
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "v": 1,
+      "id": "ler-horario-1845",
+      "version": 1,
+      "kind": "leitura",
+      "unit": "rpg:despacho-1845:ler-horario-1845",
+      "context": {"scene": "despacho", "decision": "escolher-horario", "worldEffect": "encomenda-despachada"},
+      "variants": [
+        {
+          "id": "horario-basico",
+          "lang": "de",
+          "bands": ["A0", "A1", "A2"],
+          "forms": [
+            {
+              "id": "quadro-texto",
+              "modality": "read",
+              "requires": [],
+              "material": {"text": "Der Zug nach Offenburg fährt um neun.", "glossPt": "O trem para Offenburg sai às nove."},
+              "supports": [],
+              "check": {"kind": "choice", "options": ["neun", "zehn"], "accept": ["neun"]}
+            }
+          ],
+          "hints": [
+            {
+              "level": 4,
+              "line": {"text": "Der Zug fährt um neun.", "glossPt": "O trem sai às nove."},
+              "touchesTarget": true
+            }
+          ],
+          "feedback": {
+            "ok": {"text": "Die Kiste fährt um neun.", "glossPt": "A caixa sai às nove."},
+            "retry": {"text": "Wann fährt der Zug nach Offenburg?", "glossPt": "A que horas sai o trem para Offenburg?"}
+          }
+        },
+        {
+          "id": "horario-avancado",
+          "lang": "de",
+          "bands": ["B1", "B2", "C1", "C2"],
+          "forms": [
+            {
+              "id": "quadro-texto",
+              "modality": "read",
+              "requires": [],
+              "material": {
+                "text": "Die Kiste soll mit dem Neun-Uhr-Zug nach Offenburg. Bitte vor der Abfahrt abgeben.",
+                "glossPt": "O trem para Offenburg sai às nove."
+              },
+              "supports": [],
+              "check": {"kind": "choice", "options": ["neun", "zehn"], "accept": ["neun"]}
+            }
+          ],
+          "hints": [
+            {
+              "level": 4,
+              "line": {"text": "Der Zug fährt um neun.", "glossPt": "O trem sai às nove."},
+              "touchesTarget": true
+            }
+          ],
+          "feedback": {
+            "ok": {"text": "Die Kiste fährt um neun.", "glossPt": "A caixa sai às nove."},
+            "retry": {"text": "Wann fährt der Zug nach Offenburg?", "glossPt": "A que horas sai o trem para Offenburg?"}
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_nota": "Fixture de idioma iniciante (turco, sem mapa): o jogador pede um chá com a frase-modelo na tela e a tradução aberta, perfil profile.tr-iniciante.json. A passagem conclui e o chá é entregue; a evidência fica assistida e não vale maestria.",
+  "evidencia": {
+    "v": 1,
+    "id": "rpg-at-1796401500000-q8w2me",
+    "attempt": "at-1796401500000-q8w2me",
+    "t": 1796401500000,
+    "lang": "tr",
+    "band": "A0",
+    "quest": {"id": "fixture-tr-cay", "version": 1, "node": "tr-cayevi", "edge": "pedir-cay-modelo"},
+    "unit": "rpg:fixture-tr-cay:pedir-cay",
+    "target": "dizer \"Bir çay, lütfen\" a partir do modelo",
+    "modality": "speak",
+    "modalityPlanned": "speak",
+    "result": "ok",
+    "mode": "assisted",
+    "help": {"max": 5, "touchedTarget": true, "supports": ["traducao", "modelo"], "assistedEdge": true},
+    "mastery": false
+  },
+  "evento": {
+    "id": "rpg-at-1796401500000-q8w2me",
+    "t": 1796401500000,
+    "lang": "tr",
+    "kind": "roleplay_turn",
+    "item": "rpg:fixture-tr-cay:pedir-cay",
+    "modality": "speak",
+    "result": "done",
+    "hints": 2,
+    "cefr": "A0",
+    "src": "rpg",
+    "meta": {"rpg": 1, "mode": "assisted", "help": 5, "tt": 1, "ae": 1, "sup": "traducao|modelo", "band": "A0", "quest": "fixture-tr-cay", "qv": 1, "node": "tr-cayevi", "edge": "pedir-cay-modelo", "attempt": "at-1796401500000-q8w2me", "planned": "speak", "target": "dizer \"Bir çay, lütfen\" a partir do modelo", "outcome": "ok"}
+  }
+}

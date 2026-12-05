@@ -20,11 +20,20 @@ import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
 import { mapMarks, withQuest, QUEST_MARK, type Mark } from './world3d/hud/marks'
+import { placeMarks, nearPlace } from './world3d/hud/places'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
 import { Duel } from './world3d/hud/Duel'
 import { Radio } from './world3d/hud/Radio'
+import { Reading } from './world3d/hud/Reading'
+import { Speak } from './world3d/hud/Speak'
+import { Gym } from './world3d/hud/Gym'
+
+/** Encontros de estudo dentro do mundo e a aba de cada um (mesmo núcleo, mesma evidência). */
+type EncKind = 'duel' | 'radio' | 'read' | 'speak' | 'gym'
+const ENC_GO: Record<EncKind, string> = { duel: 'cards', radio: 'ouvir', read: 'ler', speak: 'produzir', gym: 'treinar' }
+const ENC_PLACE: Record<EncKind, string> = { duel: 'Arquivo', radio: 'Rádio', read: 'Biblioteca', speak: 'Praça', gym: 'Turnhalle' }
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
@@ -118,9 +127,15 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     void loadBonds().then(w0 => { const w = tick(w0, hoje); if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
     return () => { on = false }
   }, [p.code, questTick])
-  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
+  // ids do pacote HD do site (casas de fundo com porta); no Artifact fica null e essas portas não aparecem
+  const [hdIds, setHdIds] = useState<Set<string> | null>(null)
+  useEffect(() => { let on = true; void import('./world3d/build').then(m => m.hdManifest()).then(x => { if (on) setHdIds(x) }); return () => { on = false } }, [])
+  const marks = useMemo(() => withQuest([...mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), ...placeMarks(world, hdIds)], [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites, hdIds])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
-  const [near, setNear] = useState<Near | null>(null)
+  const [engNear, setNear] = useState<Near | null>(null)
+  /** Portas dos lugares da Aventura (padaria, mural…): o motor não as conhece, então o HUD mede a distância. */
+  const [placeNear, setPlaceNear] = useState<Near | null>(null)
+  const near = engNear || placeNear
   const [talk, setTalk] = useState<Near | null>(null)
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
@@ -142,7 +157,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [room, setRoom] = useState<{ room: Room; name: string; sub: string } | null>(null)
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
-  const [enc, setEnc] = useState<null | { kind: 'duel' | 'radio'; place: string }>(null)
+  const [enc, setEnc] = useState<null | { kind: EncKind; place: string }>(null)
   useSessionHold('mundo', !!room || !!talk || !!enc)
   const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
   const [banner, setBanner] = useState(false)
@@ -201,6 +216,15 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const sig = p.npcs.map(n => n.id + (n.done ? '+' : '')).join(',') + '|' + p.stations.map(s => s.id + (s.badge || '')).join(',')
   useEffect(() => { eng.current?.setNpcs(placed, p.stations) }, [sig])
 
+  useEffect(() => {
+    if (!play) { setPlaceNear(null); return }
+    const t = setInterval(() => {
+      const ps = eng.current?.pose()
+      const n = ps ? nearPlace(marks, ps.x, ps.z) : null
+      setPlaceNear(o => (o?.id === n?.id ? o : n))
+    }, 250)
+    return () => clearInterval(t)
+  }, [play, marks])
   const markOf = (n: Near | null) => (n ? marks.find(m => m.kind === n.kind && m.id === n.id) || null : null)
   const pose = (): Pose | null => eng.current?.pose() || null
 
@@ -215,7 +239,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const leaveRoom = () => { setRoom(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
   const leaveEnc = () => { setEnc(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
   /** Do encontro para a aba completa (gerar palavras, baralho, ditado), ainda dentro do mundo. */
-  const fullOf = (e: { kind: 'duel' | 'radio'; place: string }) => { const go = e.kind === 'duel' ? 'cards' : 'ouvir'; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
+  const fullOf = (e: { kind: EncKind; place: string }) => { const go = ENC_GO[e.kind]; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
   // janela ou encontro aberto: o teclado é do HUD, não do boneco
   useEffect(() => { eng.current?.setInput(!win && !enc && !room) }, [win, enc, room, ready])
   const stationName = (go: string) => marks.find(m => m.kind === 'station' && m.go === go)?.name
@@ -223,13 +247,22 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const openGo = (target: string, who?: string) => {
     if (target === '#fera') { setTalk(null); setWin('beast'); return }
     if (target === 'campanha' || target === '#chefe') { enter(who || 'Chefe da semana', 'Frases inéditas, sem pista', { kind: 'boss' }); return }
-    if (target === 'cards' || target === 'ouvir') {
+    const ek = (Object.keys(ENC_GO) as EncKind[]).find(k => ENC_GO[k] === target)
+    if (ek) {
       setTalk(null); setWin(null); if (!play) setPlay(true)
-      setEnc({ kind: target === 'cards' ? 'duel' : 'radio', place: who || stationName(target) || (target === 'cards' ? 'Arquivo' : 'Rádio') })
+      setEnc({ kind: ek, place: who || stationName(target) || ENC_PLACE[ek] })
       return
     }
     const r = ROOMS[target]
     if (r) { enter(who || stationName(target) || r.title, r.title, { kind: 'view', go: target }); return }
+    if (target.startsWith('#rpg:')) {
+      // lugar da Aventura: atravessa a porta e abre a aba certa sobre o mundo
+      setTalk(null); setWin(null)
+      setFade({ name: who || 'Aventura', sub: marks.find(m => m.go === target)?.label || '' })
+      const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+      setTimeout(() => { setFade(null); dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba: target.slice(5) } })) }, reduce ? 0 : 520)
+      return
+    }
     if (target.startsWith('#')) { setPlay(false); goTo(target) }
     else leaveGame(target)
   }
@@ -345,6 +378,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         return
       }
       if (room || chat || talk) return
+      if ((k === 'enter' || k === 'f') && !engNear && placeNear && !win && !(e.target as HTMLElement)?.closest?.('button, a')) { e.preventDefault(); setTalk(placeNear); return }
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
       const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', u: 'adv' }
@@ -536,6 +570,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         )}
 
         {play && !room && enc?.kind === 'duel' && <Duel code={p.code} place={enc.place} hud={hud} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'gym' && <Gym code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'speak' && <Speak code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'read' && <Reading code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
         {play && !room && enc?.kind === 'radio' && <Radio code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
 
         {fade && <DoorFade name={fade.name} sub={fade.sub} />}

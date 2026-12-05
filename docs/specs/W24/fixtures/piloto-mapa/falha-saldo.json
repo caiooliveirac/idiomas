@@ -1,0 +1,258 @@
+{
+  "contexto": {},
+  "estadoInicial": {
+    "regiao": "de-altstadt",
+    "run": {
+      "quest": "piloto-mapa",
+      "version": 1,
+      "no": "antiquario",
+      "flags": [
+        "pedido-mapa"
+      ],
+      "checkpoint": "pedido",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "ouvir-pedido",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender o pedido e por que a peça faltante importa para ela",
+          "tipo": "independente"
+        },
+        {
+          "edge": "banca",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+          "tipo": "independente"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "karte-nord": 1,
+        "notiz-fr": 1,
+        "erdbeeren": 2,
+        "euro": 8
+      },
+      "ops": [
+        "quest:piloto-mapa@1:pedido-yilmaz",
+        "quest:piloto-mapa@1:trabalho-banca"
+      ]
+    }
+  },
+  "passagensAplicadas": [
+    "favor-sued-ajuda",
+    "bilhete",
+    "viajar-fr",
+    "theo-ajuda",
+    "volta",
+    "montar"
+  ],
+  "acoes": [
+    {
+      "operacao": {
+        "id": "ensaio:zerar-saldo",
+        "kind": "usar",
+        "remove": {
+          "euro": 8
+        }
+      },
+      "resultado": {
+        "ok": true,
+        "inv": {
+          "items": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:trabalho-banca",
+            "ensaio:zerar-saldo"
+          ]
+        },
+        "repetida": false
+      }
+    },
+    {
+      "passagem": "compra-sued",
+      "ok": false,
+      "no": "antiquario",
+      "motivo": "falta euro"
+    },
+    {
+      "passagem": "favor-sued-ajuda",
+      "ok": true,
+      "no": "pedido2",
+      "evidencia": {
+        "edge": "favor-sued-ajuda",
+        "lingua": "de",
+        "modalidade": "ler",
+        "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+        "tipo": "assistida"
+      }
+    },
+    {
+      "passagem": "bilhete",
+      "ok": true,
+      "no": "pedido2",
+      "evidencia": {
+        "edge": "bilhete",
+        "lingua": "fr",
+        "modalidade": "ler",
+        "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+        "tipo": "independente"
+      }
+    },
+    {
+      "passagem": "viajar-fr",
+      "ok": true,
+      "no": "fr-praca",
+      "evidencia": null
+    },
+    {
+      "passagem": "theo-ajuda",
+      "ok": true,
+      "no": "fr-com",
+      "evidencia": {
+        "edge": "theo-ajuda",
+        "lingua": "fr",
+        "modalidade": "ouvir",
+        "alvo": "entender onde a mãe está e o que ela deixou combinado",
+        "tipo": "assistida"
+      }
+    },
+    {
+      "passagem": "volta",
+      "ok": true,
+      "no": "casa",
+      "evidencia": null
+    },
+    {
+      "passagem": "montar",
+      "ok": true,
+      "no": "fim",
+      "evidencia": null
+    }
+  ],
+  "resultadoObtido": {
+    "estadoFinal": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "piloto-mapa",
+        "version": 1,
+        "no": "fim",
+        "flags": [
+          "pedido-mapa",
+          "endereco-laurent"
+        ],
+        "checkpoint": "casa",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o pedido e por que a peça faltante importa para ela",
+            "tipo": "independente"
+          },
+          {
+            "edge": "banca",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "seguir as instruções dela para desmontar e guardar a banca",
+            "tipo": "independente"
+          },
+          {
+            "edge": "favor-sued-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "bilhete",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+            "tipo": "independente"
+          },
+          {
+            "edge": "theo-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender onde a mãe está e o que ela deixou combinado",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "inv": {
+        "items": {
+          "notiz-fr": 1,
+          "erdbeeren": 2,
+          "karte-breisgau": 1
+        },
+        "ops": [
+          "quest:piloto-mapa@1:pedido-yilmaz",
+          "quest:piloto-mapa@1:trabalho-banca",
+          "ensaio:zerar-saldo",
+          "quest:piloto-mapa@1:karte-sued",
+          "quest:piloto-mapa@1:carte-ouest",
+          "montar:mapa-breisgau"
+        ]
+      }
+    },
+    "evidenciasPorLingua": {
+      "de": {
+        "independente": 2,
+        "assistida": 1
+      },
+      "fr": {
+        "independente": 1,
+        "assistida": 1
+      }
+    },
+    "opcoesSemSaldo": [
+      {
+        "id": "troca-sued",
+        "bloqueio": null
+      },
+      {
+        "id": "troca-sued-ajuda",
+        "bloqueio": null
+      },
+      {
+        "id": "compra-sued",
+        "bloqueio": "falta euro"
+      },
+      {
+        "id": "compra-sued-ajuda",
+        "bloqueio": "falta euro"
+      },
+      {
+        "id": "favor-sued",
+        "bloqueio": null
+      },
+      {
+        "id": "favor-sued-ajuda",
+        "bloqueio": null
+      },
+      {
+        "id": "aviso",
+        "bloqueio": null
+      },
+      {
+        "id": "aviso-ajuda",
+        "bloqueio": null
+      },
+      {
+        "id": "fundkiste",
+        "bloqueio": "falta descobrir: recado-brandt"
+      }
+    ]
+  },
+  "resultadoEsperado": "Compra recusada sem efeitos. Favor, ida e volta continuam a saldo zero."
+}
