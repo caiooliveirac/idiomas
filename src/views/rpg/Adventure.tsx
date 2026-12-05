@@ -56,7 +56,6 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [skills, setSkills] = useState<SkillLog>({})
   const [prov, setProv] = useState<Provenance>({})
   const [reprises, setReprises] = useState<string[]>([])
-  useEffect(() => { loadSkills().then(setSkills); loadProvenance().then(setProv) }, [])
   const eventos = useMemo(() => activeEvents(new Date(), reprises), [reprises])
   // visitante só está na cidade com o evento dele; skills dão rotas a mais
   const ctx = useMemo(() => ({ eventos, skills: niveis(skills), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills])
@@ -66,7 +65,11 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // domínio por unidade, por língua: o log lido ao abrir mais o que se faz nesta sessão, pela mesma regra
   // de unitStates (dois dias diferentes sem ajuda), para o crescimento A0→B1 valer já durante o jogo
   const [evs, setEvs] = useState<Record<string, LearningEvent[]>>({})
-  useEffect(() => { loadAdventure(def).then(x => setSt({ inv: x.inv, run: x.run })) }, [])
+  // skills e procedência chegam junto com o inventário: nenhuma ação roda antes, para não salvar por cima
+  // de um registro ainda não lido
+  useEffect(() => {
+    Promise.all([loadAdventure(def), loadSkills(), loadProvenance()]).then(([x, sk, pv]) => { setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
+  }, [])
   // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
   // progresso de cada história em memória: voltar a uma história antes do salvo terminar não perde passos
   const runs = useRef<Record<string, Run>>({})
