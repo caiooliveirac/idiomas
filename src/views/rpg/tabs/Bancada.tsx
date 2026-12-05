@@ -41,7 +41,7 @@ export function BancadaTab({ inv, skills, prov, bancada, classe, busy, onChange 
   const meus = CASOS.filter(c => count(inv, itemDe(c)) > 0)
 
   async function apply(r: R, extra = '') {
-    const provenance = registrar(prov, inv, r.inv, WORLD_CATALOG, { quando: dia, lugar: 'Antiquariat Brandt', regiao: 'de-altstadt', quest: 'skills-bancada', titulo: 'Bancada do Herr Brandt', com: 'herr-brandt' })
+    const provenance = registrar(prov, inv, r.inv, WORLD_CATALOG, { quando: dia, lugar: 'Antiquariat Brandt', regiao: 'de-altstadt', quest: 'skills-bancada', titulo: 'Bancada do Herr Brandt', com: r.com || 'herr-brandt' })
     const ok = await onChange({ inv: r.inv, skills: r.skills, provenance, bancada: r.b, classe })
     if (ok) {
       const up = SKILLS.filter(x => nivel(r.skills, x.id) > nivel(skills, x.id))
@@ -93,14 +93,15 @@ export function BancadaTab({ inv, skills, prov, bancada, classe, busy, onChange 
       <Ficha skills={skills} sk={sk} inv={inv} onBuy={item => {
         const r = comprarFerramenta(inv, WORLD_CATALOG, item)
         if (r.ok === false) { setMsg(r.motivo); return }
-        void apply({ b, skills, inv: r.inv, msg: `Você comprou: ${WORLD_CATALOG.get(item)?.glosa}.` })
+        const def = WORLD_CATALOG.get(item)!
+        void apply({ b, skills, inv: r.inv, msg: `Você comprou: ${def.glosa}.`, com: def.origem })
       }} />
       {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
     </fieldset>
   )
 }
 
-type R = { b: B; inv: Inventory; skills: SkillLog; msg: string }
+type R = { b: B; inv: Inventory; skills: SkillLog; msg: string; com?: string }
 
 function CasoView({ c, b, inv, skills, sk, dia, msg, setMsg, onBack, apply }: { c: Caso; b: B; inv: Inventory; skills: SkillLog; sk: Record<string, number>; dia: string; msg: string | null; setMsg: (m: string | null) => void; onBack: () => void; apply: (r: R, extra?: string) => Promise<boolean> }) {
   const a = b.abertos[c.id]
