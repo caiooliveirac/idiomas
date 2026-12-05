@@ -103,6 +103,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     Object.assign(sun.shadow.camera, { left: -prof.shadowSpan, right: prof.shadowSpan, top: prof.shadowSpan, bottom: -prof.shadowSpan })
     sun.shadow.camera.updateProjectionMatrix()
     if (composer) { const v = new THREE.Vector2(); renderer.getSize(v); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(v.x, v.y) }
+    treeLod()
     if (shadowOn !== prof.shadow) {
       shadowOn = prof.shadow
       renderer.shadowMap.enabled = prof.shadow
@@ -419,8 +420,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const x = m.house ? fitHouse(x0, m.scale, true) : x0
       x.position.set(p.x, 0, p.z); x.rotation.y = p.rot || 0; if (!m.house) x.scale.setScalar(m.scale * (p.scale || 1))
       scene.add(x); props[i].visible = false
-      if (m.tree) x.userData.hdTree = true
       const f = fadeable.find(e => e.p === p); if (f) f.o = x
+      if (m.tree) { x.userData.hdTree = true; hdTrees.push({ x, i, f }); treeLod() }
     })
     const houses = w.buildings.map(async (b, i) => {
       if ((i === archiveIndex && archive) || !b.hd || !hd.has(b.hd.id)) return
@@ -453,6 +454,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     hdCount = (w.decor || []).length
   }
   let hdCount = 0
+  /** Árvores HD (300 mil triângulos): no perfil leve voltam a ser a árvore simples, inclusive se ele vier depois. */
+  const hdTrees: { x: THREE.Object3D; i: number; f?: { o: THREE.Object3D } }[] = []
+  function treeLod() {
+    const lo = q === 'leve'
+    for (const t of hdTrees) { t.x.visible = !lo; props[t.i].visible = lo; if (t.f) t.f.o = lo ? props[t.i] : t.x }
+  }
 
   function makeComposer() {
     const v = new THREE.Vector2(); renderer.getSize(v)
