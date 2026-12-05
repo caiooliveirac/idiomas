@@ -43,9 +43,11 @@ Precisa de Node 24, Chromium do Playwright, ImageMagick e ffmpeg. A partir da ra
 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/world/cego_199.mjs
 ```
 
-O roteiro sobe o Vite e o `server/static.mjs`, usa os modelos de `docs/evidencias/issue-167/pacote` (ou o `IDIOMAS_WORLD_DIR` passado como argumento), reaproveita a chave existente e regrava as capturas, o vídeo, as medidas e a prancha. Leva de 25 a 40 minutos por letra com render por software. `CEGO_ETAPAS=fotos,video,medidas,prancha` limita as etapas. Para sortear de novo, apague a chave antes de rodar.
+O roteiro sobe o Vite e o `server/static.mjs`, usa os modelos de `docs/evidencias/issue-167/pacote` (ou o `IDIOMAS_WORLD_DIR` passado como argumento), reaproveita a chave existente e regrava as capturas, o vídeo, as medidas e a prancha. Leva de 25 a 40 minutos por letra com render por software. `CEGO_ETAPAS=fotos,video,medidas,prancha` limita as etapas. `CEGO_FOTOS=praca` refaz só algumas fotos e `CEGO_QUADROS` muda o tamanho do percurso de desempenho (padrão 120). Para sortear de novo, apague a chave antes de rodar.
 
 Quando chegar o modelo de outra rota, instale-o no mesmo `IDIOMAS_WORLD_DIR` como descrito em `../integracao.md` e rode o comando de novo: a letra já sorteada para ela ganha as capturas.
+
+Nesta rodada a máquina estava sobrecarregada por outros processos. As etapas rodaram uma de cada vez com o mesmo roteiro (`CEGO_ETAPAS=fotos`, depois `video`, depois `medidas` com `CEGO_QUADROS=40`), e as medidas rodaram sozinhas. O resultado é o mesmo do comando único, que só demora mais.
 
 ## Limites
 
