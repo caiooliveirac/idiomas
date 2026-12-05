@@ -7,7 +7,7 @@ import { RegionResources } from '../resources'
 import type { RegionFactory } from '../streaming'
 import { prepareArt, decodeArt, paintedPeople, type Pack } from './assets'
 import { combineWorker } from './actors'
-import { building, enamel } from './buildings'
+import { addressSeed, building, enamel } from './buildings'
 import { geometry, PaintCells, paintedMaterial, pickBox, placement } from './paint'
 import { gateway, instances, instancedKinds, plantGeometries, plantInstances, propModel, propSign, tree } from './props'
 import { lighting, regionalRender } from './render'
@@ -67,33 +67,38 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
 
         const structural = new PaintCells(), picks: RegionVisual['picks'][number][] = []
         const cameraBlocks: T.Box3[] = [], footprints: Contact[] = [], silhouettes: Contact[] = []
-        const signRanges: { sign: T.Object3D; at: Point; range: number }[] = []
+        const signRanges: { sign: T.Object3D; at: Point; normal: T.Vector3; range: number }[] = []
         function sign(text: string, matrix: T.Matrix4, x: number, y: number, z: number, w: number, h: number, color: string, yaw = 0) {
           const plate = enamel(text, w, h, color)
           plate.geometry.rotateY(yaw).translate(x, y, z).applyMatrix4(matrix)
           scene.add(plate)
           const at = new T.Vector3(x, y, z).applyMatrix4(matrix)
-          signRanges.push({ sign: plate, at, range: 41 })
+          const normal = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).transformDirection(matrix)
+          signRanges.push({ sign: plate, at, normal, range: 41 })
         }
 
-        for (const [i, lot] of region.lots.entries()) {
+        let tallLandmark = false
+        for (const lot of region.lots) {
           const { center, width, depth, yaw } = lot.bounds
           const y = heightAt(region, center), matrix = placement(center, y, yaw)
-          const design = building(lot, i + 1)
+          const design = building(lot, addressSeed(lot.id))
           structural.add(center, matrix, design.piece)
           const bounds = new T.Box3(new T.Vector3(-width / 2 - 0.10, 0, -depth / 2 - 0.10),
             new T.Vector3(width / 2 + 0.10, design.h + 0.27, depth / 2 + 0.10))
-          cameraBlocks.push(bounds.applyMatrix4(matrix))
+          tallLandmark ||= design.peak > 12
+          if (design.cameraBoxes) cameraBlocks.push(...design.cameraBoxes.map(box => box.applyMatrix4(matrix)))
+          else cameraBlocks.push(bounds.applyMatrix4(matrix))
           // Os beirais avançam sobre o lote apenas na altura da cobertura.
           const roof = structural.add(center, matrix, design.roof)
-          if (roof) {
+          if (roof && !design.cameraBoxes) {
             roof.computeBoundingBox()
             cameraBlocks.push(roof.boundingBox!.expandByScalar(0.10))
           }
           silhouettes.push({ at: { x: center.x + design.h * 0.36, z: center.z - design.h * 0.34 },
             x: width * 0.62 + design.h * 0.35, z: depth * 0.62, yaw: 0.61 })
           if (lot.sign) sign(lot.sign, matrix, 0, design.signY, design.signZ,
-            Math.min(width - 0.6, Math.max(2.5, lot.sign.length * 0.30)), 0.66, design.color)
+            design.signWidth ?? Math.min(width - 0.6, Math.max(2.5, lot.sign.length * 0.30)), design.signHeight ?? 0.66, design.color)
+          for (const plate of design.plates || []) sign(plate.text, matrix, plate.x, plate.y, plate.z, plate.width, plate.height, plate.color, plate.yaw)
           const door = region.exits.find(exit => exit.kind === 'door' && exit.lotId === lot.id)
           if (door || lot.station) {
             const volume = pickBox(width, design.peak, depth + 0.48, center, y, yaw)
@@ -107,7 +112,9 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         for (const [i, prop] of region.props.entries()) {
           const kind = prop.appearance.light.split('/').at(-1)!
           const { at } = prop, y = heightAt(region, at)
-          const scale = kind === 'fountain' ? (prop.scale || 4.2) / 4.2 : prop.scale || 1
+          const fountain = kind === 'fountain' || kind === 'fischbrunnen'
+          const market = kind.startsWith('markt-')
+          const scale = fountain ? (prop.scale || 4.2) / 4.2 : prop.scale || 1
           const matrix = placement(at, y, prop.yaw, scale)
           if (instancedKinds.has(kind)) {
             const x = Math.floor((at.x + 10) / 20) * 20, z = Math.floor((at.z + 10) / 20) * 20
@@ -115,9 +122,9 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             if (!plantCells.has(key)) plantCells.set(key, { kind, at: { x, z }, items: [] })
             plantCells.get(key)!.items.push({ at, y, scale, yaw: prop.yaw ?? i * 2.39996 })
           } else {
-            structural.add(at, matrix, propModel(kind))
+            structural.add(at, matrix, propModel(kind, addressSeed(prop.id)))
           }
-          if (kind === 'fountain') {
+          if (fountain) {
             const water = fountainWater()
             water.root.applyMatrix4(matrix)
             scene.add(water.root)
@@ -132,14 +139,14 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             scene.add(volume)
             picks.push({ kind: 'station', id: prop.station, object: volume })
           }
-          if (['tree', 'pine', 'stage', 'kiosk', 'stall', 'herb-stall'].includes(kind)) {
+          if (market || ['tree', 'pine', 'stage', 'kiosk', 'stall', 'herb-stall', 'haltestelle'].includes(kind)) {
             silhouettes.push({ at: { x: at.x + 1.78 * scale, z: at.z - 1.60 * scale }, x: 2.23 * scale,
               z: 0.92 * scale, yaw: 0.76 })
           }
-          if (['fountain', 'stall', 'herb-stall', 'tree', 'pine', 'bench', 'stage', 'kiosk', 'cafe', 'ambulance', 'car'].includes(kind)) {
-            const radius = (kind === 'fountain' ? 2.4 : kind === 'stage' || kind === 'kiosk' ? 2.36 : kind === 'cafe' ? 0.95 : kind === 'tree' ? 1.25 : 1.36) * scale
-            const oriented = kind.endsWith('stall') || kind === 'bench' || kind === 'ambulance' || kind === 'car'
-            footprints.push({ at, x: radius, z: radius * (kind.endsWith('stall') || kind === 'bench' ? 0.57 : 0.89), yaw: oriented ? prop.yaw : undefined })
+          if (market || fountain || ['stall', 'herb-stall', 'tree', 'pine', 'bench', 'stage', 'kiosk', 'cafe', 'ambulance', 'car', 'haltestelle'].includes(kind)) {
+            const radius = (fountain ? 2.4 : kind === 'stage' || kind === 'kiosk' ? 2.36 : kind === 'cafe' ? 0.95 : kind === 'tree' ? 1.25 : 1.36) * scale
+            const oriented = market || kind.endsWith('stall') || kind === 'bench' || kind === 'ambulance' || kind === 'car'
+            footprints.push({ at, x: radius, z: radius * (market || kind.endsWith('stall') || kind === 'bench' ? 0.57 : 0.89), yaw: oriented ? prop.yaw : undefined })
           }
         }
         const plants = new Map<string, ReturnType<typeof plantGeometries>>()
@@ -160,6 +167,19 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
               return { at: { x, z }, y: landscapeHeight(region, x, z), yaw: i * 2.4, scale: 0.66 + (i * 13 % 17) * 0.047 }
             })
             scene.add(instances(geometry(tree(sz < 0, true)), material, items))
+          }
+        }
+
+        if (region.terrain.splat?.light === 'ground/schlossberg') {
+          // O Schlossberg estilizado fica fora do rectângulo navegável (só horizonte).
+          // Copas simples compartilhadas por instância, com relevo ancorado à mesma receita de terreno.
+          for (const pine of [false, true]) {
+            const items = Array.from({ length: 7 }, (_, i) => {
+              const x = region.size.width/2 + 5 + (i*13%26) + (pine ? 5 : 0)
+              const z = -27 + i*8.2 + Math.sin(i*1.7)*2
+              return { at: { x,z }, y: landscapeHeight(region,x,z), yaw: i*2.4, scale: .88 + (i%4)*.12 }
+            })
+            scene.add(instances(geometry(tree(pine, true)), material, items))
           }
         }
 
@@ -234,6 +254,8 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         scene.traverse(object => {
           if ((object as T.Mesh).material === material) paintwork.push(object as T.Mesh)
         })
+        const frustum = new T.Frustum(), projection = new T.Matrix4()
+        const actorEnvelope = new T.Sphere(new T.Vector3(), 1.6)
         let richMaterials = false
         function setMaterials(high: boolean) {
           if (high === richMaterials) return
@@ -269,13 +291,26 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           },
           render(camera, quality, reduced) {
             const high = quality === 'alta'
+            // O zoom mais aberto permite ler o contorno de marcos altos. Ao aproximar,
+            // a lente volta à da rua: mesma órbita, raycast e controles, sem cortar a flecha.
+            const portrait = camera.aspect < 1
+            const baseFov = portrait ? 38 : 34
+            const arm = Math.hypot(camera.position.x - at.x, camera.position.z - at.z)
+            const fov = baseFov + (tallLandmark ? 26 * T.MathUtils.smoothstep(arm, 13, 22) : 0)
+            if (Math.abs(camera.fov - fov) > .05) {
+              camera.fov = fov
+              camera.updateProjectionMatrix()
+            }
+            camera.updateMatrixWorld()
+            frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
             setMaterials(high)
-            structural.lod(at, high, reduced)
+            structural.lod(at, high, reduced, tallLandmark)
             const directional = high && !reduced
             setSun(at, directional)
             if (castPaint) castPaint.visible = !directional && !reduced
             for (const [i, { resident, rig, badge }] of residents.entries()) {
-              const visible = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22)
+              actorEnvelope.center.set(resident.at.x, heightAt(region, resident.at) + 1, resident.at.z)
+              const visible = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22) && frustum.intersectsSphere(actorEnvelope)
               rig.root.visible = visible
               badge.visible = visible && badge.visible
               if (visibleResidents.has(i) === visible) continue
@@ -287,7 +322,11 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
                 residentContacts.instanceMatrix.needsUpdate = true
               }
             }
-            for (const { sign: plate, at: point, range } of signRanges) plate.visible = distance(at, point) < (high ? range : reduced ? 22 : 29)
+            for (const { sign: plate, at: point, normal, range } of signRanges) {
+              // Placas são FrontSide; evitar submit de verso (já invisível para o jogador).
+              const front = (camera.position.x-point.x)*normal.x + (camera.position.z-point.z)*normal.z > 0
+              plate.visible = front && distance(at, point) < (high ? range : reduced ? 22 : 29)
+            }
             for (const cell of planted) {
               const { near, far, items, hidden } = cell
               const d = distance(at, cell.at)

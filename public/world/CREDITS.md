@@ -68,9 +68,11 @@ Autor, licença, origem, bytes, sha256 e triângulos de cada arquivo ficam em `h
 - "Figurante base: homem adulto", "Figurante base: senhor idoso" e "Figurante base: jovem estudante": mesmas condições (Meshy Pro), usados como base dos figurantes recoloridos.
 - Figurantes sem nome (issue #156): os mesmos quatro personagens do Meshy, recoloridos em tempo real por uma máscara de regiões (`<id>.regions.png`, derivada da textura de cada um por `scripts/world/npc_variants.py`). Nenhum arquivo novo de terceiros; o crédito acima vale para eles.
 
-## Altstadt do Mundo (beta) (W24, D-94)
+## Freiburg · Münsterplatz do Mundo (beta) (W24, D-94)
 
 A arquitetura, as placas, os móveis, a fonte, o terreno, os campos, o arco e as variantes locais de vegetação são arte original do **Projeto Idiomas**, sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), produzida pelas receitas de `src/views/worldConnected/visual/`. O Viajante e os moradores usam `adventurer` e `worker` do **Quaternius**, CC0 1.0, com novas paletas. Os créditos, as fontes e os hashes desses dois modelos estão na tabela do kit e em `src/lib/world/kit.json`.
+
+A estilização Freiburg (#328: Münster, Kaufhaus, fachadas, Marktstände, Bächle, Haltestelle e Schlossberg) acrescenta somente receitas originais CC0 do Projeto Idiomas, sem dados OSM, fotos, modelos ou binários novos. [Referências e limites da estilização](../../docs/mundo-freiburg.md).
 
 O pacote opcional fica em `IDIOMAS_WORLD_DIR/regions/de/de-altstadt/`. Os hashes abaixo correspondem à revisão aferida no ensaio da #150. O [manifesto servido](/world/regions/de/de-altstadt/manifest.json) registra os hashes de cada conversão, os da fonte e todas as modificações.
 

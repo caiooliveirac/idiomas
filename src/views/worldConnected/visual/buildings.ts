@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { RegionLot } from '../../../lib/world/region'
-import { box, beam, face, model, type Model, type Part } from './paint'
+import { box, beam, face, model, round, shapes, type Model, type Part } from './paint'
 
 const wood = '#593b2d', woodEdge = '#865841', iron = '#394c47', glass = '#375a63'
 const limestone = '#bca68a', grate = '#483f38'
@@ -22,6 +22,19 @@ const fronts: Record<string, Front> = {
 const defaultFront: Front = { plaster: '#dbc19a', roof: '#8d5144', trim: wood, shop: iron, kind: 'gable' }
 const tint = (c: T.ColorRepresentation, shade: number) => new T.Color(c).multiplyScalar(shade)
 
+type Plate = { text: string; x: number; y: number; z: number; width: number; height: number; color: string; yaw?: number }
+interface BuildingDesign {
+  piece: Model; roof: Model; h: number; peak: number; signY: number; signZ: number; color: string
+  signWidth?: number; signHeight?: number; plates?: Plate[]; cameraBoxes?: T.Box3[]
+}
+
+// Semente pelo endereço, não pela posição na lista: inserir um lote não repinta os vizinhos.
+export function addressSeed(id: string) {
+  let hash = 2166136261
+  for (const c of id) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
+  return hash >>> 0
+}
+
 export function enamel(text: string, width: number, height: number, color = '#354a43', edge = '#cdb38b', serif = true) {
   const canvas = document.createElement('canvas')
   canvas.width = 512
@@ -38,8 +51,16 @@ export function enamel(text: string, width: number, height: number, color = '#35
   ctx.fillStyle = '#fff1cd'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = `bold ${Math.round(Math.min(h * 0.48, 65))}px ${serif ? 'Georgia' : 'system-ui'}`
-  ctx.fillText(text, 256, h * 0.52, 462)
+  ctx.font = `bold ${Math.round(text.length === 1 ? h * .62 : Math.min(h * 0.48, 65))}px ${serif ? 'Georgia' : 'system-ui'}`
+  const lines = text.split('\n')
+  if (lines.length === 1) ctx.fillText(text, 256, h * 0.52, 462)
+  else {
+    const lineHeight = (h - 28) / (lines.length + 1)
+    for (const [i, line] of lines.entries()) {
+      ctx.font = `${i === 0 ? 'bold ' : ''}${Math.round(Math.min(115, lineHeight * 0.74))}px Georgia`
+      ctx.fillText(line, 256, 14 + (i + 1) * lineHeight, 462)
+    }
+  }
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
@@ -190,11 +211,16 @@ function masonry(lot: RegionLot) {
   return { piece, roof, h, peak: h + rise + 0.7, signY: front.awning ? 3.10 : 2.60, signZ: z + 0.21, color }
 }
 
-export function building(lot: RegionLot, seed: number) {
+export function building(lot: RegionLot, seed: number): BuildingDesign {
+  const recipe = lot.appearance.light
+  if (recipe === 'lot/gothic-minster') return minster(lot, seed)
+  if (recipe === 'lot/arcaded-hall') return arcadedHall(lot, seed)
+  if (historicRecipes.has(recipe)) return historicHouse(lot, seed)
+
   if (lot.appearance.light === 'lot/masonry') return masonry(lot)
   const { width: w, depth: d } = lot.bounds
-  const recipe = lot.appearance.light.slice('lot/'.length)
-  const style = recipe.startsWith('altstadt-') ? recipe.slice('altstadt-'.length) : recipe
+  const family = lot.appearance.light.slice('lot/'.length)
+  const style = family.startsWith('altstadt-') ? family.slice('altstadt-'.length) : family
   const front = fronts[style] || defaultFront
   const timber = front.kind === 'gable'
   const civic = front.kind === 'civic'
@@ -286,4 +312,414 @@ export function building(lot: RegionLot, seed: number) {
     box(body, [-w * .40, 2.98, z + .38], [.14, .20, .58], '#a65042')
   }
   return { piece, roof, h, peak: h + rise, signY: civic ? 2.69 : signY, signZ: civic ? z + 0.52 : z + 0.29, color: front.shop || iron }
+}
+
+// Freiburg · kit de alvenaria. Vãos ogivais, molduras, cursos de arenito, empenas e
+// coberturas compartilham a mesma malha de cor por célula; nenhum modelo ou foto externo.
+const historicRecipes = new Set(['lot/stone-civic', 'lot/stepped-gable', 'lot/apothecary', 'lot/bakery', 'lot/inn'])
+const defaultFinish = { walls: '#d5bca0', roof: '#92563f', trim: '#bc9b78', storefront: '#604a3e', awning: '#8c5440' }
+type XY = readonly [number, number]
+type XYZ = readonly [number, number, number]
+
+// A curva muda de tangente no vértice: arco ogival, não arco semicircular.
+// A tesselação fica em quatro segmentos por metade; o contorno sobrevive em LOD Leve.
+function ogive(width: number, h: number, rim = 0): XY[] {
+  const half = width / 2 - rim, spring = h * .53, rise = h - spring - rim
+  const points: XY[] = [[-half, rim], [half, rim], [half, spring]]
+  for (let i = 1; i <= 4; i++) {
+    const t = i / 4
+    points.push([half * (1 - t * t), spring + rise * t])
+  }
+  for (let i = 3; i >= 0; i--) {
+    const t = i / 4
+    points.push([-half * (1 - t * t), spring + rise * t])
+  }
+  return points
+}
+function around(x: number, y: number, z: number, yaw = 0) {
+  const cos = Math.cos(yaw), sin = Math.sin(yaw)
+  return (p: XY, forward = 0): XYZ => [x + p[0] * cos + forward * sin, y + p[1], z - p[0] * sin + forward * cos]
+}
+
+function ogival(out: Part[], detail: Part[], at: XYZ, width: number, h: number, frameColor: string | T.Color,
+  fill: string | T.Color | null, yaw = 0, rim = .15, tracery = false) {
+  const point = around(...at, yaw), outer = ogive(width, h), inner = ogive(width, h, rim)
+  // A face de fundo pode ser omitida: a arcada do salão tem um vão visual real.
+  const triangles: XYZ[] = [], border: XYZ[] = [], bevel: XYZ[] = []
+  for (let i = 0; i < outer.length; i++) {
+    const j = (i + 1) % outer.length
+    if (fill) triangles.push(point([0, h * .4], .025), point(inner[i], .025), point(inner[j], .025))
+    border.push(point(outer[i], .10), point(outer[j], .10), point(inner[j], .10),
+      point(outer[i], .10), point(inner[j], .10), point(inner[i], .10))
+    bevel.push(point(inner[i], .025), point(inner[i], .10), point(inner[j], .10),
+      point(inner[i], .025), point(inner[j], .10), point(inner[j], .025))
+  }
+  if (fill) face(out, triangles, fill)
+  face(out, border, frameColor)
+  face(fill ? detail : out, bevel, tint(frameColor, .74))
+  if (tracery) {
+    beam(out, point([0, rim], .12), point([0, h * .78], .12), .06, .045, frameColor)
+    for (const side of [-1, 1]) beam(detail, point([0, h * .57], .13), point([side * width * .27, h * .72], .13), .055, .04, frameColor)
+  }
+}
+
+// Vitrine ou janela de alvenaria: vidro escuro recuado no vão, peitoril iluminado,
+// madeira/ferro com divisórias finas. Uma única receita serve a épocas e escalas diferentes.
+function stoneWindow(body: Part[], detail: Part[], x: number, y: number, z: number, w: number, h: number,
+  trim: string, mullion: string, shutter = false) {
+  box(body, [x, y, z + .025], [w + .15, h + .17, .12], trim)
+  box(body, [x, y, z + .096], [w, h, .035], '#344d51')
+  box(body, [x, y - h / 2 - .06, z + .10], [w + .25, .11, .25], tint(trim, 1.14))
+  box(detail, [x, y, z + .125], [.046, h, .035], mullion)
+  box(detail, [x, y + h * .15, z + .125], [w, .04, .035], mullion)
+  box(detail, [x - w * .27, y + h * .08, z + .117], [w * .14, h * .62, .012], '#708c8a', [0, 0, -.1])
+  if (shutter) for (const side of [-1, 1]) {
+    box(body, [x + side * w * .72, y, z + .10], [w * .36, h, .08], mullion)
+    box(detail, [x + side * w * .72, y + h * .24, z + .15], [w * .36, .045, .04], tint(mullion, 1.24))
+  }
+}
+
+// Telha cerâmica ou ardósia. A base tem posições exatas; o detalhe dos frisos some
+// com a distância. A mesma peça pode receber uma empena de alvenaria mais alta.
+function pitchedRoof(roof: Model, w: number, d: number, h: number, rise: number,
+  finish: NonNullable<RegionLot['finish']>, hip: boolean) {
+  const { body, detail } = roof
+  const ex = w / 2 + .20, ez = d / 2 + .22
+  if (hip && w > d) {
+    const ridge = Math.max(.3, ex - ez * .78)
+    for (const side of [-1,1]) {
+      const c = tint(finish.roof, side===1 ? 1.02 : .84)
+      face(body, [[-side*ex,h,side*ez],[side*ex,h,side*ez],[side*ridge,h+rise,0],
+        [-side*ex,h,side*ez],[side*ridge,h+rise,0],[-side*ridge,h+rise,0]], c)
+      face(body, [[side*ex,h,side*ez],[side*ex,h,-side*ez],[side*ridge,h+rise,0]], tint(c,.91))
+      box(body,[0,h,side*ez],[ex*2,.13,.15],finish.roof)
+      box(body,[side*ex,h,0],[.15,.13,ez*2],finish.roof)
+      for(let row=1;row<7;row++) {
+        const t=row/7
+        box(detail,[0,h+rise*t+.027,side*ez*(1-t)],[2*T.MathUtils.lerp(ex,ridge,t)-.04,.045,.04],tint(c,.84))
+      }
+    }
+    box(body,[0,h+rise+.03,0],[ridge*2+.1,.12,.14],tint(finish.roof,1.14))
+    return
+  }
+  const ridge = hip ? Math.max(.3, ez - ex * .78) : ez
+  for (const side of [-1, 1]) {
+    const c = tint(finish.roof, side === 1 ? 1.02 : .84)
+    face(body, [[side * ex, h, side * ez], [side * ex, h, -side * ez], [0, h + rise, -side * ridge],
+      [side * ex, h, side * ez], [0, h + rise, -side * ridge], [0, h + rise, side * ridge]], c)
+    box(body, [side * ex, h, 0], [.13, .15, ez * 2], tint(finish.roof, .85))
+    if (hip) face(body, [[-side * ex, h, side * ez], [side * ex, h, side * ez],
+      [0, h + rise, side * ridge]], tint(finish.roof, .92))
+    else face(body, [[-side * w / 2, h, side * d / 2], [side * w / 2, h, side * d / 2],
+      [0, h + rise, side * d / 2]], finish.walls)
+    for (let row = 1; row < 7; row++) {
+      const t = row / 7
+      box(detail, [side * ex * (1 - t), h + rise * t + .027, 0],
+        [.045, .045, 2 * T.MathUtils.lerp(ez, ridge, t) - .04], tint(c, .84))
+    }
+  }
+  box(body, [0, h + rise + .03, 0], [.14, .12, ridge * 2 + .10], tint(finish.roof, 1.14))
+}
+function steppedGable(roof: Model, w: number, d: number, h: number, rise: number, wall: string, trim: string) {
+  for (let step = 0; step < 5; step++) {
+    const width = w * (1 - step * .18), y = h + (step + .5) * rise / 5
+    for (const side of [-1, 1]) {
+      box(roof.body, [0, y, side * (d / 2 + .04)], [width, rise / 5 + .025, .23], wall)
+      box(roof.body, [0, y + rise / 10, side * (d / 2 + .04)], [width + .12, .095, .31], trim)
+    }
+  }
+  ogival(roof.body, roof.detail, [0, h + .25, d / 2 + .17], .68, Math.min(1.18, rise * .62), trim, glass, 0, .10)
+}
+
+function historicHouse(lot: RegionLot, seed: number): BuildingDesign {
+  const recipe = lot.appearance.light, finish = lot.finish || defaultFinish
+  const { walls, trim, roof: tile, storefront: color = '#51483a' } = finish
+  const { width: w, depth: d } = lot.bounds
+  const piece = model(), roof = model(), { body, detail } = piece
+  const street = 2.90, floorHeight = 2.05, h = street + (lot.floors - 1) * floorHeight, z = d / 2
+  const stepped = recipe === 'lot/stepped-gable', pharmacy = recipe === 'lot/apothecary', baker = recipe === 'lot/bakery'
+  const inn = recipe === 'lot/inn', shop = pharmacy || baker || inn
+  const hip = inn || (!stepped && !baker && seed % 3 !== 0)
+  const rise = stepped ? 2.6 : baker ? 2.45 : hip ? 1.48 + (seed % 4) * .15 : 2.25
+  box(body, [0, h / 2, 0], [w, h, d], walls)
+  box(body, [0, .23, 0], [w + .08, .46, d + .08], tint(trim, .84))
+  for (const y of [street, h - .09]) {
+    box(body, [0, y, 0], [w + .20, .15, d + .18], tint(trim, 1.14))
+    box(detail, [0, y - .133, z + .08], [w + .1, .05, .16], tint(trim, .82))
+  }
+  // Quinas cantaria: ritmo e tons determinísticos de cada endereço.
+  for (const side of [-1, 1]) for (let i = 0; i < Math.floor(h / .63); i++) {
+    box(detail, [side * (w / 2 - .19), .56 + i * .62, z + .025],
+      [i % 2 ? .42 : .32, .55, .085], tint(trim, .96 + ((seed + i * 3) % 5) * .045))
+  }
+  if (!shop && !stepped) {
+    ogival(body, detail, [0, .03, z+.11], 1.72, 2.45, trim, color, 0, .17)
+    box(detail, [0, 1.09, z+.15], [.055, 1.91, .04], tint(trim, .65))
+    box(detail, [.31, .98, z+.17], [.06, .12, .08], '#d7aa62')
+  } else doorway(body, detail, z, color, stepped || inn)
+
+  for (const side of [-1, 1]) {
+    const x = side * w * .28
+    if (shop) {
+      const winW = w * .30, winH = 1.62
+      box(body, [x, 1.40, z + .09], [winW + .24, 1.94, .18], color)
+      box(body, [x, 1.45, z + .192], [winW, winH, .035], '#344a4a')
+      box(body, [x, .56, z + .13], [winW + .16, .14, .27], trim)
+      box(body, [x, 1.42, z + .235], [.062, winH, .05], color)
+      box(body, [x, 1.89, z + .235], [winW, .075, .05], color)
+      // Mercadoria visível na vitrine (silhuetas pintadas de frascos, pães ou garrafas).
+      for (let i = 0; i < 5; i++) {
+        const bx = x + (i - 2) * winW / 6, bz = z + .224
+        const shade = i % 2 ? '#d9b779' : baker ? '#b78148' : '#c1cf9d'
+        if (baker) round(detail, [bx, .78 + (i % 2) * .07, bz], [.12, .13, .042], shade, shapes.rock)
+        else {
+          box(detail, [bx, .83 + i % 3 * .05, bz], [.13, .28 + i % 3 * .10, .04], shade)
+          box(detail, [bx, 1.00 + i % 3 * .10, bz], [.065, .075, .045], '#decba5')
+        }
+      }
+      if (baker || pharmacy) canopy(body, x, 2.51, z + .05, winW + .16, finish.awning || color, baker ? .78 : .52)
+    } else if (stepped) {
+      ogival(body, detail, [x, .78, z + .03], Math.min(1.68, w * .21), 1.70, trim, glass, 0, .14, true)
+    } else stoneWindow(body, detail, x, 1.46, z, Math.min(1.9, w * .23), 1.43, trim, color)
+  }
+  const bays = Math.max(2, Math.round(w / (shop ? 2.4 : 2.8)))
+  for (let floor = 1; floor < lot.floors; floor++) {
+    const y = street + (floor - .47) * floorHeight
+    for (let bay = 0; bay < bays; bay++) {
+      const x = (bay - (bays - 1) / 2) * (w - .8) / bays
+      if (stepped) ogival(body, detail, [x, y - .73, z+.03], .98, 1.58, trim, glass, 0, .11, true)
+      else stoneWindow(body, detail, x, y, z, .92, 1.33, trim, color, inn || baker)
+    }
+    for (const side of [-1, 1]) for (const offset of [-.22, .24]) {
+      const x = side * w / 2, zz = d * offset
+      box(body, [x + side*.026, y, zz], [.12, 1.45, .93], trim)
+      box(body, [x + side*.097, y, zz], [.036, 1.26, .76], glass)
+      box(detail, [x + side*.13, y - .70, zz], [.19, .115, 1.08], tint(trim, 1.15))
+    }
+  }
+  pitchedRoof(roof, w, d, h, rise, finish, hip)
+  if (stepped) steppedGable(roof, w, d, h, rise + .32, walls, trim)
+  else {
+    const x = (seed % 2 ? -1 : 1) * w * .23
+    box(roof.body, [x, h + rise * .72, -d * .20], [.52, 1.26, .56], tint(tile, 1.28))
+    box(roof.body, [x, h + rise * .72 + .65, -d * .20], [.65, .14, .68], trim)
+  }
+  const plates: Plate[] = []
+  if (pharmacy) {
+    // A sinalização vermelha é própria da loja: A de Apotheke, não símbolo de metrô.
+    box(body, [-w*.39, 3.43, z+.22], [.62, .73, .24], '#a84842')
+    plates.push({ text: 'A', x: -w*.39, y: 3.43, z: z+.35, width: .56, height: .67, color: '#a84842' })
+  }
+  if (inn) {
+    const x = w * .36, boardZ = z + .68
+    // Ausleger em ferro, duas faces da placa e cardápio junto à porta (sem cavalete no caminho).
+    beam(body, [x, 3.20, z], [x, 3.20, z+1.22], .07, .07, iron)
+    beam(body, [x, 3.20, z+.83], [x, 3.72, z+.07], .06, .06, iron)
+    for (const dz of [-.42, .42]) box(body, [x, 2.96, boardZ+dz], [.055, .43, .05], iron)
+    box(body, [x, 2.52, boardZ], [.075, .68, .96], iron)
+    for (const side of [-1, 1]) plates.push({
+      text: 'Weinstube', x: x+side*.043, y: 2.52, z: boardZ, width: .91, height: .63, color, yaw: side * Math.PI/2,
+    })
+    box(body, [1.10, 1.40, z+.15], [.79, 1.02, .15], '#624737')
+    plates.push({ text: 'Speisekarte\nFlammkuchen\nZwiebelkuchen\nApfelschorle', x: 1.10, y: 1.40, z: z+.235,
+      width: .73, height: .96, color: '#3b4135' })
+  }
+  return { piece, roof, h, peak: h + rise + .65, signY: shop ? 2.89 : 2.64, signZ: z + .26,
+    signHeight: shop ? .62 : .59, signWidth: shop ? w - .60 : undefined, color, plates }
+}
+
+// Fachada de arenito em cursos, usada nos pilares do Münster e na arcada do Kaufhaus.
+function stoneCourses(parts: Part[], x: number, z: number, w: number, d: number, h: number, color: string, rows = 5) {
+  for (let i = 1; i < rows; i++) {
+    const y = i * h / rows
+    box(parts, [x, y, z], [w + .075, .045, d + .075], tint(color, .78 + (i % 3) * .08))
+  }
+}
+function octagonRings(out: Part[], cx: number, cz: number, color: string, levels: readonly { y: number; radius: number }[],
+  openwork: boolean) {
+  const vertex = (i: number, y: number, radius: number): XYZ => {
+    const angle = i * Math.PI / 4
+    return [cx + Math.sin(angle)*radius, y, cz + Math.cos(angle)*radius]
+  }
+  for (let i = 0; i < levels.length; i++) {
+    const { y, radius } = levels[i]
+    for (let side = 0; side < 8; side++) {
+      const a = vertex(side, y, radius), b = vertex(side+1, y, radius)
+      beam(out, a, b, .095, .135, color)
+      if (i === levels.length-1) continue
+      const next = levels[i+1], c = vertex(side, next.y, next.radius), e = vertex(side+1, next.y, next.radius)
+      beam(out, a, c, .13, .15, tint(color, .88 + side % 3 * .07))
+      if (openwork && i < levels.length-2) {
+        const mid: XYZ = [(c[0]+e[0])*.5, (c[1]+e[1])*.5, (c[2]+e[2])*.5]
+        beam(out, a, mid, .075, .075, color)
+        beam(out, b, mid, .075, .075, color)
+      }
+    }
+  }
+}
+function roseWindow(out: Part[], x: number, y: number, z: number, radius: number, trim: string) {
+  const ring: XYZ[] = [], glassFace: XYZ[] = []
+  for (let i = 0; i < 12; i++) {
+    const p = (j: number, r: number): XYZ => [x+Math.cos(j*Math.PI/6)*r, y+Math.sin(j*Math.PI/6)*r, z]
+    const a = p(i, radius), b = p(i+1, radius), c = p(i, radius*.82), d = p(i+1, radius*.82)
+    ring.push(a,b,d,a,d,c)
+    glassFace.push([x,y,z-.015], c, d)
+    if (i % 2 === 0) beam(out, [x,y,z+.025], c, .062, .06, trim)
+  }
+  face(out, glassFace, '#334d54')
+  face(out, ring, trim)
+}
+
+function minster(lot: RegionLot, seed: number): BuildingDesign {
+  const f = lot.finish || defaultFinish, { walls, trim, roof: tile } = f
+  const { width: w, depth: d } = lot.bounds, z = d/2
+  const piece = model(), roof = model(), { body, detail } = piece
+  const nw = w*.61, h = 6.35, aisleH = 3.80, towerW = w*.55, towerZ = z - towerW/2
+  box(body, [0, h/2, 0], [nw, h, d], walls)
+  box(body, [0, aisleH/2, -.38], [w, aisleH, d-.76], tint(walls, .92))
+  box(body, [0, .27, 0], [w+.03, .54, d-.67], tint(trim,.82))
+  for (const side of [-1,1]) {
+    box(roof.body, [side*(w+nw)/4, aisleH+.31, -.38], [(w-nw)/2+.26,.15,d-.5], tile, [0,0,-side*.30])
+    for (let bay = 0; bay < 5; bay++) {
+      const pos = -z+1.8+bay*(d-3.6)/5
+      ogival(body, detail, [side*(w/2+.015), .89, pos], 1.38, 2.44, trim, glass, side*Math.PI/2, .15, true)
+      ogival(body, detail, [side*(nw/2+.015), 4.24, pos], .94, 1.84, trim, glass, side*Math.PI/2, .12, true)
+      // Contrafortes, pináculos e juntas do arenito.
+      const pz = pos-1.43, sx = side*(w/2-.13)
+      box(body, [sx, 1.75, pz], [.45, 3.5, .47], tint(walls,.86))
+      beam(body, [sx, 3.12, pz], [side*nw/2, 4.99, pz], .29, .32, trim)
+      box(body, [sx, 3.52, pz], [.57,.15,.59], trim)
+      box(detail, [sx, 3.76, pz], [.25,.45,.25], walls)
+    }
+  }
+  pitchedRoof(roof, nw, d-.55, h, 2.55, f, false)
+  // Torre oeste quadrada, galeria octogonal vazada e agulha rendilhada.
+  const th = 8.65
+  box(body, [0, th/2, towerZ], [towerW, th, towerW], walls)
+  stoneCourses(detail, 0, towerZ, towerW, towerW, th, trim, 12 + seed % 3)
+  for (const x of [-towerW/2+.21, towerW/2-.21]) {
+    box(body, [x, th/2, z-.05], [.42, th, .42], tint(walls,.84))
+    box(body, [x, th-.18, z+.05], [.53,.20,.52], trim)
+  }
+  // Portal profundo e tímpano, três arquivoltas.
+  ogival(body, detail, [0, .08, z+.015], 2.90, 3.74, tint(trim,.86), '#703e31', 0, .32)
+  ogival(body, detail, [0, .08, z+.135], 2.27, 3.16, trim, '#51372e', 0, .22)
+  ogival(body, detail, [0, .08, z+.245], 1.83, 2.74, tint(trim,.74), '#584033', 0, .12)
+  for (const x of [-.56,-.19,.19,.56]) box(detail, [x, .98, z+.28], [.035,1.68,.035], '#795544')
+  box(detail, [0,1.01,z+.34], [.08,.14,.08], '#cfad6f')
+  roseWindow(body, 0, 5.12, z+.08, 1.02, trim)
+  ogival(body, detail, [0, 6.40, z+.03], 1.28, 1.89, trim, '#414947', 0, .13, true)
+  const belfryR = towerW*.43, galleryTop = 11.22
+  box(body, [0,th-.06,towerZ], [towerW+.15,.22,towerW+.16], trim)
+  // Octógono campanário de pedra com janelas ogivais; só a galeria e a flecha
+  // acima são vazadas. A transição em arenito dá massa à torre, não um andaime.
+  const bellTop = 10.63
+  round(body, [0,(th+bellTop)/2,towerZ], [belfryR, bellTop-th, belfryR], walls, shapes.octagon)
+  const inradius = belfryR * Math.cos(Math.PI/8)
+  for (let faceIndex=0;faceIndex<8;faceIndex++) {
+    const angle=(faceIndex+.5)*Math.PI/4
+    ogival(body, detail, [Math.sin(angle)*(inradius+.018),th+.21,towerZ+Math.cos(angle)*(inradius+.018)],
+      .85,1.62,trim,'#424745',angle,.11,true)
+  }
+  round(body, [0,bellTop,towerZ], [belfryR+.09,.16,belfryR+.09],trim,shapes.octagon)
+  octagonRings(body, 0, towerZ, trim, [
+    { y: bellTop+.08, radius: belfryR }, { y: galleryTop, radius: belfryR*.94 },
+  ], false)
+  // Torres menores de canto não competem com a flecha única.
+  for (const x of [-1,1]) for (const zz of [-1,1]) {
+    const atX = x*towerW*.40, atZ = towerZ+zz*towerW*.40
+    box(body, [atX,th+.61,atZ], [.37,1.25,.37], walls)
+    round(body, [atX,th+1.48,atZ], [.29,.75,.29], trim, shapes.cone)
+  }
+  const tip = 15.40
+  octagonRings(roof.body, 0, towerZ, trim, [
+    { y: galleryTop, radius: belfryR*.92 }, { y: 12.6, radius: belfryR*.62 },
+    { y: 14.0, radius: belfryR*.31 }, { y: 15.0, radius: .19 }, { y: tip, radius: .035 },
+  ], true)
+  beam(roof.body, [0,tip-.03,towerZ], [0,tip+.46,towerZ], .055,.055,'#6f654d')
+  // A volumetria da torre é maior que a nave; usa seu próprio envelope na colisão de câmera.
+  const volume = (cx: number, cz: number, width: number, depth: number, low: number, high: number) =>
+    new T.Box3(new T.Vector3(cx-width/2,low,cz-depth/2), new T.Vector3(cx+width/2,high,cz+depth/2))
+  const cameraBoxes = [
+    volume(0,0,w+.18,d+.18,0,aisleH+.50),
+    volume(0,0,nw+.44,d+.44,0,h+2.60),
+    volume(0,towerZ,towerW+.25,towerW+.25,0,galleryTop),
+    volume(0,towerZ,belfryR*2+.1,belfryR*2+.1,galleryTop,tip+.49),
+  ]
+  return { piece, roof, h: galleryTop, peak: tip+.49, cameraBoxes, signY: 3.90, signZ: z+.19, signWidth: 4.37,
+    signHeight: .67, color: '#604434' }
+}
+
+// O térreo do Kaufhaus é uma loggia: pilares, vãos e parede/porta recessada.
+// Os avatares ficam na calçada; o lote inteiro protege o interior em qualquer LOD.
+function arcadedHall(lot: RegionLot, seed: number): BuildingDesign {
+  const f = lot.finish || defaultFinish, { walls, trim } = f
+  const { width: w, depth: d } = lot.bounds, z = d/2
+  const piece = model(), roof = model(), { body, detail } = piece
+  const archH = 3.12, upper = 3.25, h = upper + (lot.floors-1)*1.80, recess = .72
+  const lowerZ = z-recess
+  box(body, [0,upper/2,-recess/2], [w,upper,d-recess], tint(walls,.80))
+  box(body, [0,(h+upper)/2,0], [w,h-upper,d], walls)
+  box(body, [0,upper,0], [w+.18,.21,d+.20], trim)
+  box(body, [0,h-.12,0], [w+.24,.21,d+.24], tint(trim,1.08))
+  box(body, [0,.07,z-.24], [w,.14,.70], tint(trim,.81))
+  ogival(body, detail, [0,.12,lowerZ+.03], 1.64,2.60, trim, '#553931',0,.16)
+  const bays = 5, span = w/bays, archW = span-.24
+  for (let i = 0; i < bays; i++) {
+    const x = (i-(bays-1)/2)*span
+    ogival(body, detail, [x,.14,z+.025], archW, archH, trim, null, 0,.18)
+    if (i !== 2) ogival(body, detail, [x,.60,lowerZ+.025], archW*.68,2.04, tint(trim,.81), glass,0,.12,true)
+    const top = ogive(archW, archH)
+    // Fecha somente o tímpano acima do arco, sem pintar o vão de preto.
+    const curve = top.slice(2).map(([px,py]) => [x+px,.14+py] as XY)
+    const panels: XYZ[] = []
+    for (let j = 1; j < curve.length; j++) {
+      const a = curve[j], b = curve[j-1]
+      panels.push([a[0],a[1],z],[b[0],b[1],z],[b[0],upper,z],
+        [a[0],a[1],z],[b[0],upper,z],[a[0],upper,z])
+    }
+    face(body,panels,walls)
+    if (i === 0) box(body,[x-span/2+.08,upper/2,z-.13],[.28,upper,.38],walls)
+    box(body,[x+span/2-.03,upper/2,z-.10],[.27,upper,.34],walls)
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = (i-1.5)*w*.16
+    ogival(body, detail, [x,4.03,z+.03], 1.20,2.20,trim, glass,0,.13,true)
+    // Quatro nichos/figuras estilizados dos Habsburgo, sem escultura importada.
+    const nicheX = [-.34,-.16,.16,.34][i]*w
+    ogival(body, detail, [nicheX,4.02,z+.03], .56,1.17,trim,tint(walls,.75),0,.07)
+    box(body,[nicheX,4.10,z+.16],[.32,.16,.30],trim)
+    round(body,[nicheX,4.40,z+.21],[.12,.43,.13],tint(trim,.96),shapes.taper)
+    round(body,[nicheX,4.68,z+.21],[.11,.12,.11],trim,shapes.rock)
+  }
+  pitchedRoof(roof,w,d,h,2.18,f,true)
+  for (const side of [-1,1]) {
+    const x = side*(w/2-.60), zz = z+.16
+    round(body,[x,4.80,zz],[.79,2.98,.79],walls,shapes.octagon)
+    round(body,[x,3.40,zz],[.89,.26,.89],trim,shapes.taper)
+    round(body,[x,6.24,zz],[.94,.22,.94],trim,shapes.octagon)
+    ogival(body,detail,[x,4.35,zz+.745],.72,1.50,trim,glass,0,.10,true)
+    const baseY = 6.34, radius = .96, topY = h+1.37
+    // Telhas policromas em faixas geométricas, inclinadas com a cobertura.
+    for (let i=0;i<8;i++) {
+      const point = (j: number, y: number, r: number): XYZ => [x+Math.sin(j*Math.PI/4+.39)*r,y,zz+Math.cos(j*Math.PI/4+.39)*r]
+      const bands = ['#796642','#5b7764','#b08347','#87513c']
+      for (let row=0;row<4;row++) {
+        const t=row/4, u=(row+1)/4
+        const a=point(i,T.MathUtils.lerp(baseY,topY,t),radius*(1-t))
+        const b=point(i+1,T.MathUtils.lerp(baseY,topY,t),radius*(1-t))
+        const c=point(i,T.MathUtils.lerp(baseY,topY,u),radius*(1-u))
+        const e=point(i+1,T.MathUtils.lerp(baseY,topY,u),radius*(1-u))
+        face(roof.body,[a,b,e,a,e,c],bands[(i+row+seed)%4])
+      }
+    }
+    round(roof.body,[x,topY+.07,zz],[.11,.14,.11],trim,shapes.rock)
+  }
+  const cameraBoxes = [new T.Box3(new T.Vector3(-w/2-.26,0,-z-.26),new T.Vector3(w/2+.26,h+2.24,z+.26))]
+  for(const side of [-1,1]) {
+    const x=side*(w/2-.60)
+    cameraBoxes.push(new T.Box3(new T.Vector3(x-1,3.25,z-.85),new T.Vector3(x+1,h+1.6,z+1.18)))
+  }
+  return { piece,roof,h,peak:h+2.23,cameraBoxes,signY:3.60,signZ:z+.18,signWidth:6.9,signHeight:.70,color:'#6e3029',
+    plates: [{ text: 'Ausstellung', x: 1.08, y: 1.55, z: lowerZ+.16, width: .94, height: .34, color: '#624538' }] }
 }

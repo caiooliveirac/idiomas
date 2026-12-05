@@ -11,6 +11,7 @@ const assetOrigin = process.env.SHOT_ASSETS || 'http://127.0.0.1:3165'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-122/franca'
 const checks = process.env.SHOT_CHECKS || 'docs/evidencias/issue-165'
 const selector = 'canvas[aria-label^="Mundo conectado"]'
+// O HUD de lugares mostra o nome local do bairro; região e atlas incluem Freiburg.
 const germany = { id: 'de-altstadt', name: 'Münsterplatz', road: 'Estrada para a França' }
 const france = { id: 'fr-saint-claire', name: 'Quartier Saint-Claire', road: 'Estrada para a Alemanha' }
 const profiles = {
@@ -69,7 +70,10 @@ async function openCampaign(context, lang, { url = origin, compact = false, pack
       await route.abort()
     }
   })
-  await page.goto(url, { waitUntil: 'domcontentloaded' })
+  // A página sem hash abre Jogar (W23); este roteiro testa a Campanha.
+  const campaignUrl = new URL(url)
+  campaignUrl.hash = 'campanha'
+  await page.goto(campaignUrl.href, { waitUntil: 'domcontentloaded' })
   await button(page, 'Campanha').click()
   await page.getByRole('group', { name: 'Vista da Campanha' }).waitFor()
   assert.equal(await button(page, 'Cidade 2.5D').getAttribute('aria-pressed'), 'true')

@@ -133,8 +133,9 @@ export class PaintCells {
     return mesh
   }
 
-  lod(at: Point, high: boolean, reduced: boolean) {
-    const detailRange = high ? 32 : reduced ? 13 : 20
+  lod(at: Point, high: boolean, reduced: boolean, dense = false) {
+    // Praças com mais peças mantêm as silhuetas e concentram frisos no entorno do avatar.
+    const detailRange = high ? 32 : reduced ? 13 : dense ? 16 : 20
     for (const item of this.details) item.object.visible = Math.hypot(item.at.x - at.x, item.at.z - at.z) < detailRange
     for (const item of this.castMeshes) item.object.castShadow = Math.hypot(item.at.x - at.x, item.at.z - at.z) < 25
   }
