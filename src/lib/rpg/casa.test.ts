@@ -157,3 +157,31 @@ describe('gravação da casa', () => {
     expect(await loadCasa()).toEqual(st)
   })
 })
+
+describe('sublocar o quarto da WG', () => {
+  it('a história passa no validador, com e sem euros', async () => {
+    const { untermieteQuest } = await import('./packs/casa-untermiete')
+    const uq = untermieteQuest()
+    expect(validate(uq, cat).erros).toEqual([])
+    expect(validate(uq, cat, give(emptyInventory(), { euro: 10 })).erros).toEqual([])
+  })
+
+  it('aluguel: só morando em outro lugar, uma vez por dia; o Timo paga mais e falha um dia em três', async () => {
+    const { aluguelDoDia, receberAluguel } = await import('./casa')
+    const wg = emptyCasa()
+    const fora = { ...emptyCasa(), moradia: 'neubau' }
+    const paula = give(emptyInventory(), { 'casa-vertrag-paula': 1 })
+    expect(aluguelDoDia(fora, emptyInventory(), '2026-12-05').estado).toBe('sem-inquilino')
+    expect(aluguelDoDia(wg, paula, '2026-12-05').estado).toBe('mora-la')
+    const r = receberAluguel(fora, paula, cat, '2026-12-05')
+    expect(r.ok && r.inv.items.euro).toBe(3)
+    if (!r.ok) return
+    expect(receberAluguel(fora, r.inv, cat, '2026-12-05').inv.items.euro).toBe(3)
+    expect(aluguelDoDia(fora, r.inv, '2026-12-05').estado).toBe('recebido')
+    const timo = give(emptyInventory(), { 'casa-vertrag-timo': 1 })
+    const dias = ['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10']
+    const estados = dias.map(d => aluguelDoDia(fora, timo, d).estado)
+    expect(estados.filter(e => e === 'faltou')).toHaveLength(2)
+    expect(aluguelDoDia(fora, timo, dias[estados.indexOf('a-receber')]).valor).toBe(5)
+  })
+})
