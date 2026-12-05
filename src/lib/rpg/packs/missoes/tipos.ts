@@ -13,6 +13,7 @@ export interface MissaoMeta {
   id: string
   nome: string
   tipo: string
+  grupo: 'Afazeres e ofícios' | 'Gente e conversa'
   lingua: PilotLine['lingua']
   regiao: string
   caminhos: string[]

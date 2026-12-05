@@ -83,10 +83,10 @@ const def: QuestDef = {
 }
 
 export const INVESTIGACAO: MissaoDef = {
-  id, nome, tipo: 'Investigação', ...FREIBURG, def, items, npcs, lines,
-  finais: { 'ms-investigacao-fim-testemunha': 'Entrevistar o jardineiro', 'ms-investigacao-fim-registro': 'Investigar suporte e registro' },
-  recompensas: 'Caderninho de aves de Gerd ou desenho original da placa; confiança de Gerd ou Ilka.',
-  falhas: { 'ms-investigacao-falha': { aconteceu: 'A seta apontava para um depósito antigo e vazio.', reparo: 'Anote que a pista está desatualizada e volte ao suporte. Cruze o número com o registro atual ou fale com Gerd.' } },
+  id, nome, tipo: 'Investigação', grupo: 'Afazeres e ofícios', ...FREIBURG, def, items, npcs, lines,
+  finais: { 'ms-investigacao-fim-testemunha': 'Entrevistar o jardineiro', 'ms-investigacao-fim-registro': 'Cruzar o número da placa com o registro' },
+  recompensas: 'Caderninho de aves ou desenho da placa, além da gratidão de Gerd ou Ilka.',
+  falhas: { 'ms-investigacao-falha': { aconteceu: 'A seta antiga levou a um galpão vazio.', reparo: 'Anote que a seta está desatualizada. Volte ao suporte e confira o registro atual ou pergunte a Gerd.' } },
   fatos: { 'ms-investigacao-numero': 'número 12 do suporte', 'ms-investigacao-seta-velha': 'a seta do galpão era antiga' },
   memoria: {
     'ms-investigacao-gerd': { 'ms-investigacao-ouviu': { de: 'Gut, dass Sie erst gefragt haben!', pt: 'Que bom que você perguntou primeiro!' } },

@@ -17,6 +17,19 @@ describe('cartões das missões', () => {
     expect(missoesPara('fr')).toEqual([])
   })
 
+  it('organiza as dez missões em dois grupos de cinco, sem perder cartões nem misturar cadernos', () => {
+    const afazeres = missoesPara('de', 'Afazeres e ofícios')
+    const conversa = missoesPara('de', 'Gente e conversa')
+    expect(afazeres).toHaveLength(5)
+    expect(conversa.map(m => m.id)).toEqual(['ms-vizinho', 'ms-malentendido', 'ms-perdido', 'ms-festa', 'ms-segredo'])
+    expect(new Set([...afazeres, ...conversa])).toEqual(new Set(missoesPara('de')))
+    expect(missoesPara('de')).toHaveLength(10)
+    for (const { code } of LANGS.filter(l => l.code !== 'de')) {
+      expect(missoesPara(code, 'Afazeres e ofícios')).toEqual([])
+      expect(missoesPara(code, 'Gente e conversa')).toEqual([])
+    }
+  })
+
   it.each(MISSOES)('$id indica nova, em andamento, concluída e a rota salva', m => {
     const def = storyOf(m.id, 'A0')!.def
     const inv = emptyInventory()

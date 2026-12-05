@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bandIx, hasChunk, unitById } from '../../curriculum'
-import { emptyInventory } from '../../items'
+import { applyOp, emptyInventory } from '../../items'
+import { cleanBondWorld, emptyWorld, lembrar, lembranca } from '../../bonds'
 import { nodeOf, start, step, abandonar, restaurar, ajuda, type Ctx, type QuestDef } from '../../quest'
 import { cleanRun, cleanInventory } from '../../save'
 import { FATOS_MUNDO, MEMORIA_MUNDO, WORLD_CATALOG, WORLD_NPCS, HISTORIAS, storyOf } from '../../stories'
@@ -253,6 +254,108 @@ describe('contratos de economia das cinco primeiras missões', () => {
         expect(c.inv.items.euro || 0).toBe(id === 'ms-emprego' ? 8 : 0)
         if (id === 'ms-emprego') expect(c.inv.ops.filter(op => op.endsWith(':ms-emprego-salario'))).toHaveLength(1)
       }
+    }
+  })
+})
+
+describe('regras próprias das missões de gente e conversa', () => {
+  it('o carrinho é emprestado uma só vez; se sumir, ainda dá para fazer o favor', () => {
+    const def = storyOf('ms-vizinho', 'A0')!.def
+    const buscou = walk(def, ['ms-vizinho-buscar-carrinho'], {})
+    expect(buscou.inv.items['ms-vizinho-carrinho']).toBe(1)
+    const emprestou = walk(def, ['ms-vizinho-emprestar'], {}, buscou.inv, true, buscou.run)
+    expect(emprestou.run.no).toBe('ms-vizinho-fim-emprestimo')
+    expect(emprestou.inv.items['ms-vizinho-carrinho']).toBeUndefined() // emprestou; volta ao armário, não à Bolsa
+    expect(emprestou.inv.items['ms-vizinho-plaquinha']).toBe(1)
+    const perdeu = applyOp(buscou.inv, { id: 'teste-perda-carrinho', kind: 'descartar', remove: { 'ms-vizinho-carrinho': 1 } }, cat)
+    expect(perdeu.ok).toBe(true)
+    expect(step(def, cat, buscou.run, perdeu.inv, 'ms-vizinho-emprestar').ok).toBe(false)
+    const ajudou = walk(def, ['ms-vizinho-guardar-carrinho', 'ms-vizinho-local-ajuda', 'ms-vizinho-levar'], {}, perdeu.inv, true, buscou.run)
+    expect(ajudou.run.no).toBe('ms-vizinho-fim-proprio')
+    expect(ajudou.inv.items['ms-vizinho-hortela']).toBe(1)
+  })
+
+  it('Tasse é xícara e Tasche é bolsa: nenhuma solução pula o ato de desfazer a confusão', () => {
+    const s = storyOf('ms-malentendido', 'A0')!
+    const falha = walk(s.def, ['ms-malentendido-confundir'], {})
+    expect(falha.run.no).toBe('ms-malentendido-falha')
+    expect(falha.run.evidencias).toEqual([])
+    expect(falha.inv).toEqual(emptyInventory())
+    for (const c of enumerarCaminhos(s.def, cat)) {
+      expect(c.nos).toContain(falha.run.no)
+      expect(c.run.evidencias.length).toBeGreaterThan(0)
+      expect(c.run.evidencias.every(e => e.alvo.includes('die Tasse (xícara)') && e.alvo.includes('die Tasche (bolsa)'))).toBe(true)
+    }
+    for (const id of ['ms-malentendido-confirmar', 'ms-malentendido-rotulos']) {
+      for (const nivel of ['A0', 'B1'] as const) {
+        const v = s.lineFor(id)!.nivel[nivel]
+        const explicacao = v.porque[v.certa]
+        expect(v.glosa).toContain('xícara')
+        expect(v.glosa).toContain('bolsa')
+        expect(explicacao).toMatch(/Tasse[^.]*xícara|Tasse[^.]*chá/)
+        expect(explicacao).toMatch(/Tasche[^.]*bolsa|Tasche[^.]*livro/)
+      }
+    }
+  })
+
+  it('o erro de caminho é a Augustinerplatz; a volta é pela Gerberau e o encontro é no Münster', () => {
+    const def = storyOf('ms-perdido', 'A0')!.def
+    const falha = walk(def, ['ms-perdido-atalho-errado'], {})
+    expect(nodeOf(def, falha.run.no).lugar).toBe('cafe') // café da Augustinerplatz no catálogo
+    const volta = walk(def, ['ms-perdido-retornar'], {}, falha.inv, true, falha.run)
+    expect(nodeOf(def, volta.run.no).lugar).toBe('gerberau')
+    for (const c of enumerarCaminhos(def, cat))
+      expect(nodeOf(def, c.run.no).lugar).toBe('muensterplatz')
+  })
+
+  it('a contribuição para o Hoffest decide quem vem e qual presente sai, sem evento ativo', () => {
+    const def = storyOf('ms-festa', 'A0')!.def
+    const plano = ['ms-festa-som-alto', 'ms-festa-baixar']
+    const casos = [
+      { meio: 'ms-festa-copos-ajuda', fim: 'ms-festa-receber-dina', npc: 'ms-festa-dina', item: 'ms-festa-vidro', outro: 'ms-festa-adivinhas' },
+      { meio: 'ms-festa-combinar', fim: 'ms-festa-receber-milo', npc: 'ms-festa-milo', item: 'ms-festa-adivinhas', outro: 'ms-festa-vidro' },
+    ]
+    for (const { meio, fim, npc, item, outro } of casos) {
+      const r = walk(def, [...plano, meio, fim], { eventos: [] }, emptyInventory(), true)
+      const final = def.nos.flatMap(n => n.saidas).find(e => e.id === fim)!
+      expect(r.run.terminada).toBe(true)
+      expect(r.inv.items[item]).toBe(1)
+      expect(r.inv.items[outro]).toBeUndefined()
+      expect(final.lembra?.npc).toBe(npc)
+    }
+  })
+
+  it('contar, guardar e devolver são três finais com memórias exclusivas e caixa devolvida', () => {
+    const def = storyOf('ms-segredo', 'A0')!.def
+    const recolheu = walk(def, ['ms-segredo-recolher'], {})
+    expect(recolheu.inv.items['ms-segredo-caixinha']).toBe(1)
+    expect(cat.get('ms-segredo-caixinha')?.protegido).toBe(true)
+    expect(step(def, cat, recolheu.run, recolheu.inv, 'ms-segredo-contar').ok).toBe(false)
+    const casos = [
+      { passos: ['ms-segredo-permissao', 'ms-segredo-contar'], fim: 'contar', npc: 'ms-segredo-ida', fato: 'ms-segredo-contou-com-cuidado', lingua: 1, figura: 0 },
+      { passos: ['ms-segredo-condicao-ajuda', 'ms-segredo-guardar'], fim: 'guardar', npc: 'ms-segredo-elke', fato: 'ms-segredo-guardou', lingua: 1, figura: 1 },
+      { passos: ['ms-segredo-devolver'], fim: 'devolver', npc: 'ms-segredo-elke', fato: 'ms-segredo-devolveu', lingua: 0, figura: 0 },
+    ]
+    const arestas = def.nos.flatMap(n => n.saidas)
+    for (const { passos, fim, npc, fato, lingua, figura } of casos) {
+      const r = walk(def, passos, {}, recolheu.inv, true, recolheu.run)
+      expect(r.run.no).toBe('ms-segredo-fim-' + fim)
+      expect(r.inv.items['ms-segredo-caixinha']).toBeUndefined()
+      expect(r.inv.items['ms-segredo-raposa'] || 0).toBe(figura)
+      expect(r.run.evidencias).toHaveLength(lingua)
+      expect(r.run.flags.includes('ms-segredo-consentimento')).toBe(fim === 'contar')
+      expect(r.inv.ops.filter(op => op.endsWith(':ms-segredo-fecho'))).toHaveLength(1)
+      let w = emptyWorld()
+      for (const p of passos) {
+        const m = arestas.find(e => e.id === p)!.lembra
+        if (m) w = lembrar(w, m.npc, m.fato)
+      }
+      const salvo = cleanBondWorld(json(w))
+      expect(salvo.bonds[npc]?.memoria).toEqual(w.bonds[npc]?.memoria)
+      expect(cleanBondWorld(json(salvo))).toEqual(salvo)
+      expect(Object.keys(salvo.bonds)).toEqual([npc])
+      expect(lembranca(salvo, npc, MEMORIA_MUNDO[npc])?.fato).toBe(fato)
+      expect(lembrar(salvo, npc, fato)).toEqual(salvo)
     }
   })
 })

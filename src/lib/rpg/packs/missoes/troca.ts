@@ -108,10 +108,10 @@ const def: QuestDef = {
 }
 
 export const TROCA: MissaoDef = {
-  id, nome, tipo: 'Troca', ...FREIBURG, def, items, npcs, lines,
-  finais: { 'ms-troca-fim-cadeia': 'Cadeia de dois itens de troca', 'ms-troca-fim-acordo': 'Negociar ajuda no lugar do item' },
-  recompensas: 'Gravura numerada pelas trocas ou prova anotada pelo acordo; Benno lembra da sua contribuição.',
-  falhas: { 'ms-troca-falha': { aconteceu: 'A troca foi recusada porque você não tem algodão.', reparo: 'Negocie a organização das provas, leia o acordo escrito ou volte à praça para buscar a bobina.' } },
+  id, nome, tipo: 'Troca', grupo: 'Afazeres e ofícios', ...FREIBURG, def, items, npcs, lines,
+  finais: { 'ms-troca-fim-cadeia': 'Trocar linha por algodão e algodão por gravura', 'ms-troca-fim-acordo': 'Negociar um favor em troca de uma prova' },
+  recompensas: 'Gravura numerada ou prova de impressão anotada, além da gratidão de Benno.',
+  falhas: { 'ms-troca-falha': { aconteceu: 'Benno só troca a gravura numerada por algodão. Ele não aceita a troca sem esse material.', reparo: 'Negocie a organização das provas, leia o acordo escrito ou volte à praça para buscar a bobina.' } },
   fatos: { [cadeia]: 'a cadeia de trocas foi iniciada', 'ms-troca-recusa': 'a edição numerada exige algodão' },
   memoria: { 'ms-troca-benno': {
     'ms-troca-druck': { de: 'Mit Ihrem Stoff sind meine Druckplatten wieder sauber!', pt: 'Com seu tecido as minhas matrizes estão limpas de novo!' },

@@ -1,11 +1,13 @@
 // Diário das missões autorais de Freiburg (#391). A mesma lista alimenta os testes e o registro.
+import { useState } from 'react'
 import { MISSOES } from '../../lib/rpg/packs/missoes'
 import type { FalhaMissao, MissaoMeta } from '../../lib/rpg/packs/missoes/tipos'
 import type { Inventory } from '../../lib/rpg/items'
 import type { Run } from '../../lib/rpg/quest'
 import { storyOf } from '../../lib/rpg/stories'
 
-export const missoesPara = (lang: string) => MISSOES.filter(m => m.lingua === lang && m.regiao.startsWith(lang + '-'))
+export const missoesPara = (lang: string, grupo?: MissaoMeta['grupo']) =>
+  MISSOES.filter(m => m.lingua === lang && m.regiao.startsWith(lang + '-') && (!grupo || m.grupo === grupo))
 
 export function estadoMissao(m: MissaoMeta, run: Run, inv: Inventory): 'nova' | 'em andamento' | 'concluída' {
   if (run.terminada) return 'concluída'
@@ -23,39 +25,57 @@ export function Missoes({ lang, runs, inv, expanded, onToggle, onPlay }: {
   onToggle: () => void
   onPlay: (id: string) => void
 }) {
+  const [grupo, setGrupo] = useState<MissaoMeta['grupo'] | undefined>()
   const missoes = missoesPara(lang)
   if (!missoes.length) return null
   const feitas = missoes.filter(m => runs[m.id]?.terminada).length
+  const grupos = [...new Set(missoes.map(m => m.grupo))]
+  const visiveis = grupos.filter(g => !grupo || g === grupo)
   return (
     <section aria-labelledby="missoes-freiburg" className="grid gap-2 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 id="missoes-freiburg" className="display text-[20px]">Missões de Freiburg</h2>
-          <p className="text-[13px] text-muted">{feitas}/{missoes.length} concluídas · mais de uma solução.</p>
+          <p className="text-[13px] text-muted">{feitas}/{missoes.length} concluídas · escolha como ajudar.</p>
         </div>
         <button className="btn sm ghost" aria-expanded={expanded} aria-controls="missoes-cartoes" onClick={onToggle}>{expanded ? 'Recolher lista' : 'Mostrar missões'}</button>
       </div>
-      <div id="missoes-cartoes" hidden={!expanded} className={expanded ? 'grid gap-2 grid-cols-1 sm:grid-cols-2' : undefined}>
-        {missoes.map(m => {
-          const run = runs[m.id]
-          const estado = run ? estadoMissao(m, run, inv) : null
-          const acao = estado === 'concluída' ? 'Ver conclusão' : estado === 'em andamento' ? 'Continuar missão' : 'Iniciar missão'
-          return (
-            <article key={m.id} data-missao={m.id} className="card border rounded-xl p-3 grid gap-2 min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[12px] text-muted">{m.tipo}</span>
-                <span className="rounded-full border px-2 py-0.5 text-[12px] capitalize" aria-label={estado ? 'Estado: ' + estado : 'Carregando progresso'}>{estado || 'Carregando…'}</span>
-              </div>
-              <h3 className="display text-[17px] leading-tight">{m.nome}</h3>
-              <div className="text-[13px]">
-                <b>Caminhos possíveis</b>
-                <ul className="list-disc pl-5 mt-0.5 space-y-0.5">{m.caminhos.map(c => <li key={c}>{c}</li>)}</ul>
-              </div>
-              <p className="text-[13px]"><b>Recompensa:</b> {m.recompensas}</p>
-              {run?.terminada && <p className="text-[13px]"><b>Caminho concluído:</b> {m.finais[run.no]}</p>}
-              <button className="btn sm mt-auto" aria-label={acao + ': ' + m.nome} disabled={!run} onClick={() => onPlay(m.id)}>{acao}</button>
-            </article>
-          )
+      <div id="missoes-cartoes" hidden={!expanded} className={expanded ? 'grid gap-3' : undefined}>
+        <div role="group" aria-label="Filtrar missões por grupo" className="flex flex-wrap gap-1.5">
+          <button className={'btn sm' + (!grupo ? ' y' : '')} aria-pressed={!grupo} onClick={() => setGrupo(undefined)}>Todas</button>
+          {grupos.map(g => <button key={g} className={'btn sm' + (grupo === g ? ' y' : '')} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{g}</button>)}
+        </div>
+        {visiveis.map(g => {
+          const doGrupo = missoesPara(lang, g)
+          return <section key={g} className="grid gap-2 min-w-0" aria-label={g}>
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <h3 className="display text-[17px]">{g}</h3>
+              <span className="text-[12px] text-muted">{doGrupo.filter(m => runs[m.id]?.terminada).length}/{doGrupo.length} concluídas</span>
+            </div>
+            <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
+              {doGrupo.map(m => {
+                const run = runs[m.id]
+                const estado = run ? estadoMissao(m, run, inv) : null
+                const acao = estado === 'concluída' ? 'Ver conclusão' : estado === 'em andamento' ? 'Continuar missão' : 'Iniciar missão'
+                return (
+                  <article key={m.id} data-missao={m.id} className="card border rounded-xl p-3 grid gap-2 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[12px] text-muted">{m.tipo}</span>
+                      <span className="rounded-full border px-2 py-0.5 text-[12px] capitalize" aria-label={estado ? 'Estado: ' + estado : 'Carregando progresso'}>{estado || 'Carregando…'}</span>
+                    </div>
+                    <h4 className="display text-[17px] leading-tight">{m.nome}</h4>
+                    <div className="text-[13px]">
+                      <b>Caminhos possíveis</b>
+                      <ul className="list-disc pl-5 mt-0.5 space-y-0.5">{m.caminhos.map(c => <li key={c}>{c}</li>)}</ul>
+                    </div>
+                    <p className="text-[13px]"><b>Recompensa:</b> {m.recompensas}</p>
+                    {run?.terminada && <p className="text-[13px]"><b>Caminho concluído:</b> {m.finais[run.no]}</p>}
+                    <button className="btn sm mt-auto" aria-label={acao + ': ' + m.nome} disabled={!run} onClick={() => onPlay(m.id)}>{acao}</button>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
         })}
       </div>
     </section>

@@ -84,10 +84,10 @@ const def: QuestDef = {
 }
 
 export const EMPREGO: MissaoDef = {
-  id, nome, tipo: 'Emprego de um dia', ...FREIBURG, def, items, npcs, lines,
-  finais: { 'ms-emprego-fim-atendimento': 'Trabalhar no atendimento', 'ms-emprego-fim-organizacao': 'Trabalhar na organização pela lista' },
+  id, nome, tipo: 'Emprego de um dia', grupo: 'Afazeres e ofícios', ...FREIBURG, def, items, npcs, lines,
+  finais: { 'ms-emprego-fim-atendimento': 'Conferir fichas e atender os visitantes', 'ms-emprego-fim-organizacao': 'Organizar os guarda-chuvas pela lista' },
   recompensas: 'Salário de 8 € pelo turno, mais cartão de agradecimento ou marcador de livro.',
-  falhas: { 'ms-emprego-falha': { aconteceu: 'Os dois guarda-chuvas estão nos lugares trocados. Ainda dá tempo de corrigir.', reparo: 'Separe os dois e volte às fichas. Confirme a retirada com o visitante ou leia a lista, depois conclua o trabalho.' } },
+  falhas: { 'ms-emprego-falha': { aconteceu: 'Dois guarda-chuvas ficaram nos lugares trocados, mas ainda não foram retirados.', reparo: 'Separe os dois e confira as fichas com o visitante ou pela lista antes de concluir o turno.' } },
   fatos: { 'ms-emprego-corrigido': 'os guarda-chuvas foram separados para a conferência' },
   memoria: {
     'ms-emprego-dietz': { 'ms-emprego-atendeu': { de: 'Auf Sie konnte ich mich verlassen. Mein Schirm war gleich da!', pt: 'Pude contar com você. Meu guarda-chuva apareceu logo!' } },
