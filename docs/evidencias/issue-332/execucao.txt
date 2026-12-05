@@ -1,0 +1,49 @@
+lanterna-1 → bancada
+lanterna-1 → gravacao
+captura 01-gravacao-a1
+lanterna-1 → recibo
+lanterna-1 → brandt
+lanterna-1 → arquivo
+lanterna-1 → cliente
+lanterna-1 → escolha
+lanterna-1 → fim_casa
+captura 02-gancho-espera
+exposto: lanterna-vermelha
+dia jogado simulado: 2026-12-05
+dia jogado simulado: 2026-12-06
+dia jogado simulado: 2026-12-07
+lanterna-2 → em_casa
+lanterna-2 → pergunta
+lanterna-2 → anotacao
+lanterna-2 → segredo
+captura 04-segredo-a1
+lanterna-2 → cha
+lanterna-2 → mercado
+lanterna-2 → fim
+exposto: lanterna-estrela
+concluído e recarregado: A1 / original
+lanterna-1 → bancada
+lanterna-1 → gravacao
+lanterna-1 → recibo
+lanterna-1 → brandt
+lanterna-1 → arquivo
+lanterna-1 → visita
+lanterna-1 → escolha
+lanterna-1 → fim_oficina
+exposto: lanterna-foto
+dia jogado simulado: 2027-04-05
+dia jogado simulado: 2027-04-06
+lanterna-2 → na_oficina
+lanterna-2 → pergunta
+captura 03-reencontro-b1
+lanterna-2 → pista
+lanterna-2 → resposta
+lanterna-2 → lembrou
+lanterna-2 → segredo
+lanterna-2 → cha
+lanterna-2 → mercado
+lanterna-2 → fim
+exposto: lanterna-estrela
+captura 05-estante-b1
+concluído e recarregado: B1 / foto
+OK — dois capítulos nos dois níveis, duas escolhas, espera, pista, esquecimento, reprise, casa e reload.

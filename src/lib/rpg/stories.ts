@@ -19,6 +19,7 @@ import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
 import { FESTIVAL_WICHTELN } from './packs/festival-wichteln'
+import { OBJETOS_FREIBURG } from './packs/objetos-freiburg'
 import { FESTIVAL_NIKOLAUS } from './packs/festival-nikolaus'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
@@ -32,6 +33,7 @@ import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { bancaPack } from './banca'
 import { gartenPack } from './packs/casa-kleingarten'
+import { LANTERNA_PACK } from './packs/lanterna'
 import { ladenPack } from './packs/casa-laden'
 import { melhoriasPack } from './melhorias'
 import { HISTORIA_1845_PACK } from './packs/historia-1845'
@@ -40,6 +42,15 @@ import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
+
+/** Uma fala/inscrição situada, sem desafio nem evidência de avaliação. A ação continua na QuestDef. */
+export interface StoryScene {
+  lingua: 'de' | 'fr'
+  npc?: string
+  contexto: string // direção cênica em português
+  fala: string
+  glosa: string
+}
 
 export interface StoryVisitProps {
   story: Story
@@ -55,6 +66,7 @@ export interface Story {
   id: string // id da quest
   def: QuestDef
   lineFor: (edgeId: string) => PilotLine | undefined
+  sceneFor?: (nodeId: string) => StoryScene | undefined
   colecao?: CollectionDef
   fim: string // o que a conclusão desbloqueia, em português
   vinculo?: { bond: BondDef; capitulo: string }
@@ -113,6 +125,7 @@ const luna: StoryPack = {
 export const PACKS: StoryPack[] = [
   piloto,
   relogio,
+  LANTERNA_PACK,
   luna,
   ASTRO_PACK,
   lootPack,
@@ -131,6 +144,7 @@ export const PACKS: StoryPack[] = [
   GUIA_PACK,
   HISTORIA_TREM,
   FESTIVAL_WICHTELN,
+  OBJETOS_FREIBURG,
   FESTIVAL_NIKOLAUS,
   ladenPack,
   NICO_PACK,

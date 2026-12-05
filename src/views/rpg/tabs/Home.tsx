@@ -3,7 +3,6 @@
 // visitas do dia, que perguntam de onde veio um objeto. As regras moram em src/lib/rpg/casa.ts.
 import { useEffect, useMemo, useState } from 'react'
 import { count, type Inventory } from '../../../lib/rpg/items'
-import { eventById } from '../../../lib/rpg/calendar'
 import type { Provenance } from '../../../lib/rpg/provenance'
 import { efetivos, nivel, type SkillLog } from '../../../lib/rpg/skills'
 import { SkillsPanel } from './Skills'
@@ -12,31 +11,59 @@ import { Garden } from './Garden'
 import { Shop } from './Shop'
 import { Melhorias, Metas } from './Melhorias'
 import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
-import { MOVEIS, aluguelDoDia, receberAluguel, comprarMovel, desmontarMovel, expor, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, retirar, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
-import { shuffled } from '../../../lib/rpg/pilotLines'
+import { MOVEIS, aluguelDoDia, receberAluguel, comprarMovel, desmontarMovel, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
+import { levelForCefr, shuffled } from '../../../lib/rpg/pilotLines'
+import { app } from '../../../state'
+import { flushDelayed, idle } from '../../../lib/store'
+import type { Run } from '../../../lib/rpg/quest'
+import { loadRun } from '../../../lib/rpg/save'
+import { lanternaQuest2 } from '../../../lib/rpg/packs/lanterna'
+import { bilheteDaLanterna, origemDaLanterna, temBilheteDaLanterna, visitaDaLanterna } from '../../../lib/rpg/packs/lanternaVida'
 import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
 import { logEvent } from '../../../lib/events'
-import { app } from '../../../state'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { DOMINO_OPONENTE, loadDomino, reencontroDomino, type DominoPersistido } from '../../../lib/rpg/domino'
 import { Domino } from '../activities/Domino'
 
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
-const fmt = (d: string) => d.split('-').reverse().join('/')
+import type { RegistroPosse } from '../inventario/useHistorico'
+import { agir, opDaAcao, type ContextoPosse } from '../../../lib/rpg/inventario/acoes'
+import { dataPt, descreverOrigem, fichaDe, nomeItem } from '../../../lib/rpg/inventario/fichas'
+import { FiguraItem } from '../inventario/FiguraItem'
+import '../inventario/Inventario.css'
 
-export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; prov: Provenance; skills: SkillLog; onInv?: (inv: Inventory) => void; onLembrar?: (npc: string, fato: string) => void }) {
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
+export function Home({ inv, prov, skills, onInv, registro, runLanterna, onLembrar }: { inv: Inventory; prov: Provenance; skills: SkillLog; registro: RegistroPosse; onInv?: (inv: Inventory) => void; runLanterna?: Run; onLembrar?: (npc: string, fato: string) => void }) {
   const [st, setSt] = useState<CasaState | null>(null)
+  const [bilheteSalvo, setBilheteSalvo] = useState<boolean | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [domino, setDomino] = useState<DominoPersistido | null>(null)
   const [jogandoDomino, setJogandoDomino] = useState(false)
   const [domTrad, setDomTrad] = useState(false)
+  const { hist, registrar } = registro
   useEffect(() => {
-    loadCasa().then(s => setSt(reconciliar(s, inv)))
-    loadDomino().then(setDomino)
+    let vivo = true
+    void loadCasa().then(s => { if (vivo) setSt(reconciliar(s, inv)) })
+    return () => { vivo = false }
   }, [])
-  if (!st) return <p className="text-muted">Abrindo a casa…</p>
+  // O Diário já conhece o estado da carta antes que o banco confirme o save.
+  // Ao reabrir a Aventura (sem o run em memória), espere também as escritas
+  // enfileiradas: flushDelayed sozinho não garante uma leitura atualizada.
+  useEffect(() => {
+    if (runLanterna) return
+    let vivo = true
+    flushDelayed()
+    void idle().then(() => loadRun(lanternaQuest2())).then(run => {
+      if (vivo) setBilheteSalvo(temBilheteDaLanterna(run))
+    })
+    return () => { vivo = false }
+  }, [runLanterna])
+  useEffect(() => { setSt(s => s && reconciliar(s, inv)) }, [inv])
+  useEffect(() => { void loadDomino().then(setDomino) }, [])
+  const bilhete = runLanterna ? temBilheteDaLanterna(runLanterna) : bilheteSalvo
+  if (!st || !hist || bilhete === null) return <p className="text-muted">Abrindo a casa…</p>
   if (jogandoDomino) {
     return (
       <Domino
@@ -50,17 +77,29 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
   const casa = moradiaById(st.moradia)
   const outras = moradiasDe(inv).filter(m => m.id !== casa.id)
   const lugares = lugaresDe(st)
-  const podeExpor = exponiveis(inv, WORLD_CATALOG)
+  const podeExpor = exponiveis(inv, WORLD_CATALOG).filter(d => fichaDe(d, prov[d.id]).categoria !== 'consumivel')
   const soltos = podeExpor.filter(d => !ondeEsta(st, d.id))
   const barganha = nivel(skills, 'barganha')
   const euros = count(inv, 'euro')
-  const origem = (id: string) => {
-    const o = prov[id]
-    return o ? `${fmt(o.quando)} · ${o.lugar} · ${o.titulo}${o.evento ? ` · ${eventById(o.evento)?.de || o.evento}` : ''}${o.com ? ` · com ${WORLD_NPCS[o.com]?.nome || o.com}` : ''}` : 'origem não registrada'
+  const origem = (id: string) => origemDaLanterna(id, prov[id]) || descreverOrigem(prov[id])
+  const mover = (id: string, lugar?: string) => {
+    if (!onInv) return
+    const acao = lugar ? 'expor' : 'recolher'
+    const ef = agir(inv, WORLD_CATALOG, st, id, { acao, titulo: '', lugar }, opDaAcao(inv, id, acao), new Date())
+    if (ef.resultado.ok === false) { setMsg(ef.resultado.motivo); return }
+    if (ef.resultado.repetida || !ef.casa) return
+    setSt(ef.casa); saveCasa(ef.casa)
+    onInv(ef.resultado.inv)
+    registrar(inv, ef.resultado.inv, ef.contexto, prov)
+    setMsg(ef.mensagem || null)
+  }
+  const mudarPosse = (i: Inventory, contexto: Omit<ContextoPosse, 'quando'>) => {
+    if (!onInv) return
+    onInv(i); registrar(inv, i, { ...contexto, quando: today() }, prov)
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="inv-home grid gap-4">
       <section className="card p-3">
         <p className="text-[12.5px] text-muted">Onde você mora</p>
         <h3 className="display text-[18px]" lang="de">{casa.nome}</h3>
@@ -83,11 +122,12 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
           {a.estado === 'a-receber' && <button className="btn sm" onClick={() => {
             const r = receberAluguel(st, inv, WORLD_CATALOG, today())
             if (r.ok === false) { setMsg(r.motivo); return }
-            onInv?.(r.inv); setMsg(`${q.nome} pagou ${a.valor} €.`)
+            mudarPosse(r.inv, { acao: 'obter', lugar: 'Seu quarto na WG', detalhe: `Aluguel pago por ${q.nome}.` }); setMsg(`${q.nome} pagou ${a.valor} €.`)
           }}>Receber de {q.nome} ({a.valor} €)</button>}
         </section>
       })()}
 
+      {bilhete && <BilheteSommer />}
       <section className="card p-3 grid gap-2" data-testid="casa-domino-card">
         {(() => {
           const nomeOp = WORLD_NPCS[DOMINO_OPONENTE]?.nome || 'Frau Keller'
@@ -136,7 +176,7 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
         })()}
       </section>
 
-      <Visitas st={st} prov={prov} onSave={s => { setSt(s); saveCasa(s) }} />
+      <Visitas st={st} prov={prov} bilhete={bilhete} onSave={s => { setSt(s); saveCasa(s) }} />
 
       <section>
         <h3 className="display text-[17px] mb-2">O que está à vista</h3>
@@ -148,15 +188,21 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
               <p className="text-[14.5px]"><b lang="de">{l.nome}</b> <span className="text-muted text-[12.5px]">· {l.glosa} · {ali.length}/{l.vagas}</span></p>
               {ali.length > 0 && <ul className="grid gap-1.5 mt-1">{ali.map(id => {
                 const d = WORLD_CATALOG.get(id)!
-                return <li key={id} className="card p-2.5">
-                  <p className="text-[14.5px]"><b lang="de">{d.nome}</b> <span className="text-muted text-[12.5px]">· {d.raridade}</span></p>
-                  <p className="text-[13px]">{d.glosa}</p>
-                  <p className="text-[12px] text-muted">{origem(id)}</p>
-                  <button className="text-[12.5px] underline text-muted" onClick={() => put({ ok: true, st: retirar(st, id) })}>Guardar de volta</button>
+                if (!d) return null
+                const f = fichaDe(d, prov[id])
+                return <li key={id} className="card p-2.5 flex gap-2 items-start">
+                  <div className="inv-detail-art"><FiguraItem figura={f.figura} size={46} /></div>
+                  <div className="min-w-0">
+                    <p className="text-[14.5px]"><b lang={f.lingua}>{nomeItem(id)}</b> <span className="text-muted text-[12.5px]">· {d.raridade}</span></p>
+                    <p className="text-[13px]">{d.glosa}</p>
+                    <p className="text-[12px] text-muted">{origem(id)}</p>
+                    {origemDaLanterna(id, prov[id]) && <p className="text-[12px] text-muted">{dataPt(prov[id].quando)} · {prov[id].lugar}</p>}
+                    {onInv && <button className="text-[12.5px] underline text-muted" onClick={() => mover(id)}>Guardar de volta</button>}
+                  </div>
                 </li>
               })}</ul>}
-              {ali.length < l.vagas && cabe.length > 0 && (
-                <select className="mt-1 text-[13.5px]" value="" aria-label={`Expor em ${l.glosa}`} onChange={e => e.target.value && put(expor(st, inv, WORLD_CATALOG, l.id, e.target.value))}>
+              {onInv && ali.length < l.vagas && cabe.length > 0 && (
+                <select className="mt-1 text-[13.5px]" value="" aria-label={`Expor em ${l.glosa}`} onChange={e => e.target.value && mover(e.target.value, l.id)}>
                   <option value="">Pôr aqui…</option>
                   {cabe.map(d => <option key={d.id} value={d.id}>{d.glosa}</option>)}
                 </select>
@@ -180,7 +226,7 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
               {!tem && <button className="btn sm" disabled={euros < preco} onClick={() => {
                 const r = comprarMovel(inv, WORLD_CATALOG, m, barganha)
                 if (r.ok === false) { setMsg(r.motivo); return }
-                onInv?.(r.inv)
+                mudarPosse(r.inv, { acao: 'comprar', lugar: 'Antiquariat Brandt', com: 'herr-brandt', item: m.item })
                 setMsg(`Comprado por ${preco} €.${preco < m.preco ? ' O Herr Brandt aceitou a sua proposta.' : ''}`)
                 put(montarMovel(st, r.inv, m.item))
               }}>Comprar ({preco} €)</button>}
@@ -192,30 +238,47 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
         {euros === 0 && <p className="text-[12.5px] text-muted mt-1">Euro só se ganha trabalhando no mundo (por exemplo, ajudando na feira).</p>}
       </section>
 
-      <Stand inv={inv} onInv={onInv} barganha={efetivos(skills, inv.items).barganha || 0} />
-      <Garden inv={inv} onInv={onInv} />
-      <Shop inv={inv} onInv={onInv} />
-      <Melhorias inv={inv} st={st} fabricacao={efetivos(skills, inv.items).fabricacao || 0} onInv={onInv} />
+      <Stand inv={inv} onInv={onInv && (i => mudarPosse(i, { acao: i.ops.at(-1) === 'casa:banca:compra' ? 'comprar' : 'obter', lugar: 'Banca no Münstermarkt' }))} barganha={efetivos(skills, inv.items).barganha || 0} />
+      <Garden inv={inv} onInv={onInv && (i => {
+        const id = i.ops.at(-1) || ''
+        mudarPosse(i, { acao: id.startsWith('casa:verkauf:') ? 'vender' : id.startsWith('casa:saat:') ? 'comprar' : 'obter', lugar: 'Jardim no Dietenbach' })
+      })} />
+      <Shop inv={inv} onInv={onInv && (i => mudarPosse(i, { acao: 'obter', lugar: 'Laden' }))} />
+      <Melhorias inv={inv} st={st} fabricacao={efetivos(skills, inv.items).fabricacao || 0} onInv={onInv && (i => mudarPosse(i, { acao: 'obter', lugar: 'Casa' }))} />
       <Metas inv={inv} st={st} />
       <SkillsPanel skills={skills} />
     </div>
   )
 }
 
-// Visitas do dia: quem esteve com você numa aventura passa, olha um objeto e pergunta de onde veio.
-function Visitas({ st, prov, onSave }: { st: CasaState; prov: Provenance; onSave: (s: CasaState) => void }) {
+function BilheteSommer() {
+  const level = levelForCefr(app.global.langs.de?.level)
+  const [traducao, setTraducao] = useState(level === 'A0')
+  const bilhete = bilheteDaLanterna(level)
+  return <section className="inv-note grid gap-2" aria-label="Bilhete da Frau Sommer">
+    <p className="inv-kicker">Sobre a mesa · da oficina Sommer</p>
+    <h3 className="display text-[19px]">O bilhete da segunda cadeira</h3>
+    <p className="font-read text-[18px] leading-snug whitespace-pre-line" lang="de">{bilhete.de}</p>
+    {traducao && <p className="text-[13px] text-muted whitespace-pre-line">{bilhete.pt}</p>}
+    <button className="btn sm ghost justify-self-start" aria-expanded={traducao} onClick={() => setTraducao(t => !t)}>{traducao ? 'Ocultar tradução' : 'Mostrar tradução'}</button>
+    <p className="text-[12px] text-muted">Ela lhe entregou o bilhete depois de abrir a carta.</p>
+  </section>
+}
+
+// Visitas do dia: quem esteve com você numa aventura passa e olha um objeto.
+function Visitas({ st, prov, bilhete, onSave }: { st: CasaState; prov: Provenance; bilhete: boolean; onSave: (s: CasaState) => void }) {
   const dia = today()
   const quem = useMemo(() => visitantes(st, prov, dia), [st.moradia, st.expostos, prov])
   if (!quem.length) return <section><h3 className="display text-[17px] mb-1">Visitas</h3><p className="text-[13.5px] text-muted">Ninguém passou hoje. Exponha algo que você ganhou ou comprou de alguém: essa pessoa vai querer ver onde foi parar.</p></section>
   return (
     <section>
       <h3 className="display text-[17px] mb-2">Visitas de hoje</h3>
-      <div className="grid gap-2">{quem.map(npc => <Visita key={npc} npc={npc} st={st} prov={prov} dia={dia} onSave={onSave} />)}</div>
+      <div className="grid gap-2">{quem.map(npc => <Visita key={npc} npc={npc} st={st} prov={prov} dia={dia} bilhete={bilhete} onSave={onSave} />)}</div>
     </section>
   )
 }
 
-function Visita({ npc, st, prov, dia, onSave }: { npc: string; st: CasaState; prov: Provenance; dia: string; onSave: (s: CasaState) => void }) {
+function Visita({ npc, st, prov, dia, bilhete, onSave }: { npc: string; st: CasaState; prov: Provenance; dia: string; bilhete: boolean; onSave: (s: CasaState) => void }) {
   const p: Pergunta | null = useMemo(() => perguntaDe(st, prov, WORLD_CATALOG, WORLD_NPCS, npc, dia), [npc, st.expostos, prov, dia])
   const [erros, setErros] = useState(0)
   const [glosa, setGlosa] = useState(false)
@@ -223,6 +286,22 @@ function Visita({ npc, st, prov, dia, onSave }: { npc: string; st: CasaState; pr
   const nome = WORLD_NPCS[npc]?.nome || npc
   const feita = st.visitas[dia]?.find(v => v.npc === npc)
   const ouvir = (de: string) => speak([{ text: de, voice: `npc:${npc}`, language: 'de' }], 'de').catch(() => {})
+  const level = levelForCefr(app.global.langs.de?.level)
+  const comentario = bilhete && visitaDaLanterna(st, prov, npc, level)
+  // Esta visita reencontra uma peça que ela mesma entregou. Não é
+  // uma pergunta sobre procedência, não pede ação linguística nem emite nota.
+  if (comentario) return <div className="card p-3 grid gap-1.5">
+    <p className="text-[13px] text-muted">{nome} passou para um chá e parou diante da lembrança que lhe deu.</p>
+    <div className="flex items-start gap-2">
+      <FiguraItem figura={fichaDe(WORLD_CATALOG.get(comentario.item)!, prov[comentario.item]).figura} size={46} />
+      <p className="font-read text-[17px] leading-snug" lang="de">„{comentario.fala.de}“</p>
+    </div>
+    {(level === 'A0' || glosa) && <p className="text-[13px] text-muted">{comentario.fala.pt}</p>}
+    <div className="flex flex-wrap gap-2">
+      <button className="btn sm ghost" onClick={() => ouvir(comentario.fala.de)}><Icon n="sound" size={16} /> Ouvir</button>
+      {level === 'B1' && <button className="btn sm ghost" aria-expanded={glosa} onClick={() => setGlosa(t => !t)}>{glosa ? 'Ocultar tradução' : 'Mostrar tradução'}</button>}
+    </div>
+  </div>
   // sem objeto de outra pessoa para perguntar: só um oi
   if (!p) {
     const fala = { de: 'Ich wollte nur kurz Hallo sagen. Schön haben Sie es hier!', pt: 'Só vim dar um oi. Sua casa está bonita!' }
