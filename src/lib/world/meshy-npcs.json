@@ -2,8 +2,8 @@
  {
   "id": "baker",
   "title": "Frau Yilmaz (Marktstand)",
-  "prompt": "realistic German woman market vendor, 40 years old, dark brown hair in a low bun, light blue linen shirt with rolled sleeves, long white apron, dark trousers, brown leather shoes, natural detailed skin, friendly face, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores, linen fabric weave, cotton apron, soft leather shoes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 4 heads tall, big expressive eyes, soft simple shapes, cheerful Turkish-German market vendor woman about 40, dark hair in a low bun under a wide straw sun hat, rolled-up sleeves, long apron, carrying a small wicker basket of red strawberries, colors #4E6B4F apron, #F1E3C6 blouse, #A8564A skirt, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.68,
   "polycount": 20000,
   "actions": {
@@ -19,7 +19,9 @@
     "Talk",
     "Explain"
    ]
-  }
+  },
+  "image": "docs/arte/personagens/baker.png",
+  "style": "diorama"
  },
  {
   "id": "base_m",
@@ -251,6 +253,30 @@
   "prompt": "realistic young German woman startup founder, 29 years old, shoulder-length straight blonde hair, bright friendly face with blue eyes, black fine-knit turtleneck, camel wool blazer, dark straight jeans, white leather sneakers, natural detailed skin, slim build, game-ready character, A-pose, full body",
   "texture_prompt": "photorealistic skin with pores and subtle freckles, natural hair strands, detailed fabric weave and stitching, worn leather, sharp facial features, clear eyes",
   "height": 1.7,
+  "actions": {
+   "Idle": [
+    "Idle"
+   ],
+   "Wave": [
+    "Big Wave Hello",
+    "Wave"
+   ],
+   "Interact": [
+    "Talking",
+    "Talk",
+    "Explain"
+   ]
+  }
+ },
+ {
+  "id": "frau_hug",
+  "title": "Frau Hug (Bäckerei Hug)",
+  "style": "diorama",
+  "image": "docs/arte/personagens/frau_hug.png",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 4 heads tall, big expressive eyes, soft simple shapes, warm round-faced German baker woman about 55, rosy cheeks, grey-blond hair under a white baker's cap, flour dusted on the sleeves, long baker's apron, holding a big golden pretzel, colors #F1E3C6 apron and cap, #A8564A dress, #5A3B2B shoes, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
+  "height": 1.62,
+  "polycount": 20000,
   "actions": {
    "Idle": [
     "Idle"

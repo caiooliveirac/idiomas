@@ -37,6 +37,11 @@ export const isHero = n => n.quality === 'hero'
 export const genQuality = n => isHero(n)
   ? { texture_resolution: '4k', should_remesh: false }
   : { texture_resolution: '2k', should_remesh: true, target_polycount: n.polycount || 20000 }
+/** Corpo do image-to-3D (Art Bible §7): estilizado, textura pintada, remalha para o teto da bíblia v2 (morador 30 mil, jogador e principais 60 mil). */
+export const imageBody = (n, imageUrl) => ({
+  image_url: imageUrl, ai_model: AI_MODEL, should_texture: true, enable_pbr: false, texture_prompt: n.texture_prompt,
+  should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 30000, pose_mode: 'a-pose', target_formats: ['glb'],
+})
 /**
  * Lado da textura no GLB servido. Sem `texture_px` no catálogo: a textura que o Meshy entregou, sem reduzir
  * (Caio, 05/12: "o Meshy faz algo lindo e vc piora demais pra rodar com medo"; o celular dele aguenta).
@@ -53,7 +58,7 @@ function apiKey() {
 }
 
 async function call(method, path, body) {
-  const r = await fetch(API + path, { method, headers: { Authorization: `Bearer ${apiKey()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+  const r = await fetch((path.startsWith('/v1/') ? API.replace(/\/v2$/, '') + path : API + path), { method, headers: { Authorization: `Bearer ${apiKey()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
   const txt = await r.text()
   if (!r.ok) throw new Error(`${method} ${path} → ${r.status} ${txt.slice(0, 300)}`)
   return txt ? JSON.parse(txt) : {}
@@ -154,6 +159,9 @@ function regions(n, dir, check) {
   return JSON.parse(readFileSync(info, 'utf8')).means
 }
 
+/** Conceito pintado ainda não está no repo: a entrada espera (não gasta crédito nem apaga o estado salvo). */
+export const conceptMissing = n => !!n.image && !existsSync(join(HERE, '../..', n.image))
+
 async function make(n, dir) {
   const tmp = join(dir, 'hd/.tmp/meshy'); mkdirSync(tmp, { recursive: true })
   const sf = join(tmp, `${n.id}.json`)
@@ -163,6 +171,13 @@ async function make(n, dir) {
   if (st.spec && st.spec !== spec) { console.log(`${n.id}: catálogo mudou, gera de novo`); for (const k of Object.keys(st)) delete st[k] }
   st.spec = spec
 
+  if (!st.model && n.image) {
+    // Art Bible §7: conceito pintado aprovado (imagem no repo) → image-to-3D. A imagem vai como data URI.
+    const img = join(HERE, '../..', n.image)
+    const mime = /\.png$/i.test(img) ? 'image/png' : 'image/jpeg'
+    const r = await call('POST', '/v1/image-to-3d', imageBody(n, `data:${mime};base64,${readFileSync(img).toString('base64')}`))
+    st.model = r.result || r.id; save(); console.log(`${n.id}: imagem→3D ${st.model}`)
+  }
   if (!st.model) {
     const r = await call('POST', '/text-to-3d', {
       prompt: n.prompt, ai_model: AI_MODEL, should_texture: true, texture_model: 'meshy-7', enable_pbr: true,
@@ -232,7 +247,8 @@ async function main() {
       const glb = join(dir, 'hd', folderOf(n), `${n.id}.glb`), merged = join(dir, 'hd/.tmp/meshy', n.id, 'merged.glb')
       if ((repack || !it || !existsSync(glb)) && existsSync(merged)) it = pack(n, dir, readJson(join(dir, 'hd/.tmp/meshy', `${n.id}.json`), {}))
       if (!it) { console.warn(`${n.id}: sem item no manifest e sem merged.glb; pulei`); continue }
-    } else it = await make(n, dir)
+    } else if (conceptMissing(n)) { console.warn(`${n.id}: falta o conceito ${n.image}; pulei (Art Bible §7: conceito antes do Meshy)`); continue }
+    else it = await make(n, dir)
     const means = withMask && hasProfile(n) ? regions(n, dir, check) : null
     items.push(means ? withRegions(it, means) : it)
   }

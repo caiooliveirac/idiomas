@@ -431,6 +431,7 @@ const MODEL: Record<Look['model'], { id: string; h: number; kit?: string }> = {
   // crianças e cachorro (só com o pacote HD e a máscara; sem eles não entram, por isso o kit é só o tipo de corpo)
   // Frau Keller (RPG-23): base do Meshy quando existir; sem ela, o vestido do kit
   keller: { id: 'keller', h: 1.63, kit: 'dress' },
+  frau_hug: { id: 'frau_hug', h: 1.62, kit: 'dress' },
   kid_girl: { id: 'kid_girl', h: 1.28, kit: 'dress' }, kid_boy: { id: 'kid_boy', h: 1.45, kit: 'man' }, dog: { id: 'dog', h: 0.75 },
   // jogador e moradores fixos refeitos no Meshy em qualidade alta (textura 4K→2K, sem remalha); sem o arquivo, o kit
   player_m: { id: 'player_m', h: 1.8, kit: 'man' }, player_f: { id: 'player_f', h: 1.7, kit: 'woman' },
@@ -449,10 +450,10 @@ const CLIP: Record<string, string[]> = {
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
 
 /** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
-const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller', 'player_m', 'player_f', 'weber', 'lena'])
+const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller', 'player_m', 'player_f', 'weber', 'lena', 'frau_hug'])
 const FEMALE = new Set<Look['model']>(['woman', 'dress', 'alt'])
 /** Personagens do Meshy: malha própria, fora do sorteio de peças. */
-export const MESHY = new Set<Look['model']>(['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller', 'player_m', 'player_f', 'weber', 'lena'])
+export const MESHY = new Set<Look['model']>(['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller', 'player_m', 'player_f', 'weber', 'lena', 'frau_hug'])
 
 /**
  * GLB do pacote HD, se o manifest citar o id. A frente medida no export é +Z (dedo à frente do pé;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { withRegions, mergeManifest, regionsHash, cost, hasProfile, genQuality, texturePx } from './meshy_npc.mjs'
+import { withRegions, mergeManifest, regionsHash, cost, hasProfile, genQuality, texturePx, imageBody, conceptMissing } from './meshy_npc.mjs'
 import { readFileSync } from 'node:fs'
 
 describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
@@ -57,5 +57,16 @@ describe('meshy_npc: qualidade de herói (jogador e moradores fixos)', () => {
     const all = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.json', import.meta.url), 'utf8'))
     for (const id of ['player_f', 'player_m', 'weber', 'lena']) expect(all.find(n => n.id === id)?.quality).toBe('hero')
     expect(new Set(all.map(n => n.id)).size).toBe(all.length)
+  })
+})
+
+describe('meshy_npc: image-to-3D do conceito pintado (Art Bible §7)', () => {
+  it('pede textura pintada sem PBR, remalha no orçamento e A-pose', () => {
+    const b = imageBody({ texture_prompt: 'hand-painted', polycount: 30000 }, 'data:image/png;base64,AA')
+    expect(b).toMatchObject({ image_url: 'data:image/png;base64,AA', enable_pbr: false, should_remesh: true, target_polycount: 30000, pose_mode: 'a-pose', texture_prompt: 'hand-painted' })
+    expect(imageBody({}, 'x').target_polycount).toBe(30000)
+    expect(conceptMissing({ image: 'docs/arte/personagens/nao-existe.png' })).toBe(true)
+    expect(conceptMissing({ image: 'docs/arte/conceitos/A-diorama-pintado.jpg' })).toBe(false)
+    expect(conceptMissing({})).toBe(false)
   })
 })
