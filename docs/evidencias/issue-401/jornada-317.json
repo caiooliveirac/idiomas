@@ -1,0 +1,141 @@
+{
+  "ambiente": {
+    "chromium": "159.0.8154.6",
+    "renderer": "Chromium WebGL/SwiftShader por software (sem GPU física)",
+    "viewportCelular": "390x844 (toque, DPR 1)",
+    "viewportDesktop": "1280x800 (mouse/teclado, DPR 1)"
+  },
+  "antesDepois": {
+    "antesDesktop": {
+      "arquivo": "docs/evidencias/issue-401/00-antes-main-praca-desktop.jpg",
+      "draws": 68,
+      "triangulos": 51898,
+      "qualidade": "leve"
+    },
+    "antesCelular": {
+      "arquivo": "docs/evidencias/issue-401/00-antes-main-praca-celular.jpg",
+      "draws": 55,
+      "triangulos": 48538,
+      "qualidade": "leve"
+    },
+    "depoisDesktop": {
+      "arquivo": "docs/evidencias/issue-401/00-depois-branch-praca-desktop.jpg",
+      "draws": 54,
+      "triangulos": 48579,
+      "qualidade": "leve"
+    },
+    "depoisCelular": {
+      "arquivo": "docs/evidencias/issue-401/00-depois-branch-praca-celular.jpg",
+      "draws": 40,
+      "triangulos": 39996,
+      "qualidade": "leve"
+    }
+  },
+  "metricas": {
+    "celular": {
+      "freiburg": {
+        "regiao": "de-altstadt",
+        "qualidade": "leve",
+        "fpsMedio": 4.11,
+        "maxDraws": 56,
+        "maxTriangulos": 48089,
+        "jsHeapMB": 67.6,
+        "jsHeapTotalMB": 78.6,
+        "geometrias": 75,
+        "texturas": 36
+      },
+      "saintClaire": {
+        "regiao": "fr-saint-claire",
+        "qualidade": "leve",
+        "fpsMedio": 2.58,
+        "maxDraws": 45,
+        "maxTriangulos": 36808,
+        "jsHeapMB": 96.6,
+        "jsHeapTotalMB": 117.7,
+        "geometrias": 57,
+        "texturas": 29
+      }
+    },
+    "desktop": {
+      "freiburg": {
+        "regiao": "de-altstadt",
+        "qualidade": "leve",
+        "fpsMedio": 1.35,
+        "maxDraws": 69,
+        "maxTriangulos": 53957,
+        "jsHeapMB": 59.7,
+        "jsHeapTotalMB": 61.3,
+        "geometrias": 105,
+        "texturas": 57
+      },
+      "saintClaire": {
+        "regiao": "fr-saint-claire",
+        "qualidade": "leve",
+        "fpsMedio": 1.09,
+        "maxDraws": 54,
+        "maxTriangulos": 39804,
+        "jsHeapMB": 87.6,
+        "jsHeapTotalMB": 101.4,
+        "geometrias": 60,
+        "texturas": 29
+      }
+    }
+  },
+  "jornadas": {
+    "celularVitrine": {
+      "final": "fim-vitrine",
+      "reloadEmSaintClaire": "ok (região, coordenadas, Run, inventário e memórias preservados)",
+      "acrescimosGravadosNoSave": [
+        "re-caderno-hanna",
+        "re-segredo-natal",
+        "re-vitrine-comentada-vitrine",
+        "re-cafe-tomado",
+        "re-carte-postale"
+      ],
+      "transicoes": {
+        "bootFreiburgMs": 9576,
+        "entrarOficinaMs": 1917,
+        "sairOficinaMs": 5574,
+        "entrarLeseraumMs": 1664,
+        "sairLeseraumMs": 5290,
+        "tremParaFrancaMs": 2766,
+        "tremVoltaFreiburgMs": 3996
+      }
+    },
+    "desktopFamilia": {
+      "final": "fim-familia",
+      "feiraFechadaNoite": "ok (campainha, aviso fechado, cópia externa, ficha, envelope e caixa de recados)",
+      "transicoes": {
+        "bootFreiburgMs": 18302,
+        "tremParaFrancaMs": 2611,
+        "entrarPadariaMs": 3049,
+        "sairPadariaMs": 4164,
+        "tremVoltaFreiburgMs": 2829
+      }
+    }
+  },
+  "capturas": [
+    "docs/evidencias/issue-401/00-antes-main-praca-desktop.jpg",
+    "docs/evidencias/issue-401/00-antes-main-praca-celular.jpg",
+    "docs/evidencias/issue-401/00-depois-branch-praca-desktop.jpg",
+    "docs/evidencias/issue-401/00-depois-branch-praca-celular.jpg",
+    "docs/evidencias/issue-401/01-celular-rua-freiburg.jpg",
+    "docs/evidencias/issue-401/02-celular-fachada-oficina.jpg",
+    "docs/evidencias/issue-401/03-celular-interior-oficina.jpg",
+    "docs/evidencias/issue-401/04-celular-caderno-hanna.jpg",
+    "docs/evidencias/issue-401/05-celular-saida-calcada.jpg",
+    "docs/evidencias/issue-401/06-celular-leseraum-feira.jpg",
+    "docs/evidencias/issue-401/07-celular-painel-partidas-gancho.jpg",
+    "docs/evidencias/issue-401/08-celular-trem-vagao.jpg",
+    "docs/evidencias/issue-401/09-celular-chegada-saint-claire.jpg",
+    "docs/evidencias/issue-401/10-celular-reencontro-climax.jpg",
+    "docs/evidencias/issue-401/11-celular-cafe-segunda-cadeira.jpg",
+    "docs/evidencias/issue-401/13-celular-vitrine-relogio.jpg",
+    "docs/evidencias/issue-401/12-celular-vizinho-vitrine.jpg",
+    "docs/evidencias/issue-401/14-celular-pistas-postal-e-ganchos.jpg",
+    "docs/evidencias/issue-401/15-celular-postal-relido-bolsa.jpg",
+    "docs/evidencias/issue-401/16-desktop-familia-reencontro.jpg",
+    "docs/evidencias/issue-401/17-desktop-vitrine-hanna-reload.jpg"
+  ],
+  "erros": []
+}
