@@ -1,0 +1,118 @@
+{
+  "nota": "Medição adicional sequencial no mesmo container/Chromium (390×760, Leve, mesma câmera, hora fixada pelo navegador; SwiftShader sem GPU). A carga do host variou entre amostras; FPS não prova desempenho físico. Compare os contadores determinísticos.",
+  "metodo": "SHOT_BENCH_ONLY=1 em scripts/world/shot_385.mjs; worktree local e500c29 com SHOT_LEGACY_CLOCK=1, depois versão revisada; sem capturas no benchmark.",
+  "antesT3": {
+    "origin": "http://127.0.0.1:5188",
+    "chromium": "159.0.8154.6",
+    "loadManha": "13.98 15.62 17.16",
+    "loadNoite": "15.05 15.76 17.18",
+    "manha": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "largura": 349,
+        "altura": 360,
+        "dpr": 1
+      },
+      "modos": [
+        "leve"
+      ],
+      "quadrosMedidos": 10,
+      "duracaoMs": 3080,
+      "fpsMedio": 3.25,
+      "fpsP5": 1.77,
+      "mediaMs": 308,
+      "p50Ms": 201,
+      "p95Ms": 566,
+      "draws": 58,
+      "triangulos": 56230,
+      "geometrias": 53,
+      "texturas": 43,
+      "poolSize": 6,
+      "moradoresVisiveis": 6,
+      "reduzido": true
+    },
+    "noite": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "largura": 349,
+        "altura": 360,
+        "dpr": 1
+      },
+      "modos": [
+        "leve"
+      ],
+      "quadrosMedidos": 11,
+      "duracaoMs": 3164,
+      "fpsMedio": 3.48,
+      "fpsP5": 2.03,
+      "mediaMs": 287.64,
+      "p50Ms": 250,
+      "p95Ms": 493,
+      "draws": 60,
+      "triangulos": 56300,
+      "geometrias": 55,
+      "texturas": 43,
+      "poolSize": 6,
+      "moradoresVisiveis": 6,
+      "reduzido": true
+    },
+    "commit": "e500c29"
+  },
+  "depoisRevisao": {
+    "origin": "http://127.0.0.1:5185",
+    "chromium": "159.0.8154.6",
+    "loadManha": "15.29 15.77 17.15",
+    "loadNoite": "15.32 15.76 17.13",
+    "manha": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "largura": 349,
+        "altura": 360,
+        "dpr": 1
+      },
+      "modos": [
+        "leve"
+      ],
+      "quadrosMedidos": 20,
+      "duracaoMs": 3037,
+      "fpsMedio": 6.59,
+      "fpsP5": 4.93,
+      "mediaMs": 151.85,
+      "p50Ms": 136,
+      "p95Ms": 203,
+      "draws": 58,
+      "triangulos": 56230,
+      "geometrias": 57,
+      "texturas": 45,
+      "poolSize": 6,
+      "moradoresVisiveis": 6,
+      "reduzido": true
+    },
+    "noite": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "largura": 349,
+        "altura": 360,
+        "dpr": 1
+      },
+      "modos": [
+        "leve"
+      ],
+      "quadrosMedidos": 19,
+      "duracaoMs": 3059,
+      "fpsMedio": 6.21,
+      "fpsP5": 4,
+      "mediaMs": 161,
+      "p50Ms": 145,
+      "p95Ms": 250,
+      "draws": 58,
+      "triangulos": 54446,
+      "geometrias": 59,
+      "texturas": 45,
+      "poolSize": 6,
+      "moradoresVisiveis": 6,
+      "reduzido": true
+    },
+    "commit": "686da7e"
+  }
+}

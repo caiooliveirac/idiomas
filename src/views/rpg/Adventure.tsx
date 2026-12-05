@@ -27,6 +27,7 @@ import { NIVEIS, SKILLS, nivel, praticar, proximo, type SkillLog, efetivos } fro
 import { bonusClasse, type Classe } from '../../lib/rpg/classes'
 import { loadClasse } from '../../lib/rpg/bancadaSave'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
+import { agoraDoJogo, CLOCK_EVENT, cleanRelogio, elenco, loadRelogio, loadMemoria, relogioInicial } from '../../lib/rpg/npc'
 import { ondeEsta } from '../../lib/rpg/routines'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
@@ -73,6 +74,9 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const visit = useMemo(() => visitId ? storyOf(visitId, level) : null, [visitId, level])
   const def = story.def
   const lineFor = story.lineFor
+  const [npcBusy, setNpcBusy] = useState<boolean | 'retry'>(false)
+  const [saveError, setSaveError] = useState(false)
+  const [retrySave, setRetrySave] = useState(0)
   const [st, setSt] = useState<{ inv: Inventory; run: Run } | null>(null)
   const [bonds, setBonds] = useState<BondWorld | null>(null)
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
@@ -111,7 +115,20 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // o relógio anda com a janela aberta: a feira fecha, a noite chega, e as rotas mudam junto
   const [minuto, setMinuto] = useState(() => Math.floor(Date.now() / 60000))
   useEffect(() => { const t = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30_000); return () => clearInterval(t) }, [])
-  const eventos = useMemo(() => worldNow(new Date(minuto * 60000), reprises), [reprises, minuto])
+  const [clock, setClock] = useState(relogioInicial)
+  useEffect(() => {
+    if (!elenco(lang).length) { setClock(relogioInicial()); return }
+    let live = true, changed = false
+    const onClock = (event: Event) => {
+      const detail = (event as CustomEvent).detail
+      if (detail?.lang === lang) { changed = true; setClock(cleanRelogio(detail.clock)); setMinuto(Math.floor(Date.now() / 60000)) }
+    }
+    window.addEventListener(CLOCK_EVENT, onClock)
+    void loadRelogio(lang).then(c => { if (live && !changed) { setClock(c); setMinuto(Math.floor(Date.now() / 60000)) } }).catch(() => {})
+    return () => { live = false; window.removeEventListener(CLOCK_EVENT, onClock) }
+  }, [lang])
+  const minutoJogo = agoraDoJogo(clock, new Date(minuto * 60000)).getTime() / 60000
+  const eventos = useMemo(() => worldNow(new Date(minutoJogo * 60000), reprises), [reprises, minutoJogo])
   // visitante só está na cidade com o evento dele; skills dão rotas a mais
   // companheiro ligado em Pessoas (ex.: a Luna) abre rotas a mais nas histórias (Edge.com)
   const companheiros = useMemo(() => BONDS.filter(b => bonds?.bonds[b.id]?.companheiro).map(b => b.id), [bonds])
@@ -126,9 +143,17 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // skills e procedência chegam junto com o inventário: nenhuma ação roda antes, para não salvar por cima
   // de um registro ainda não lido
   useEffect(() => {
+    let live = true
+    setSaveError(false)
     db.flushDelayed()
-    db.idle().then(() => Promise.all([loadAdventure(def), loadSkills(), loadProvenance()])).then(([x, sk, pv]) => { skillsRef.current = sk; setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
-  }, [])
+    // A bolsa é global; primeiro resolva um eventual presente interrompido no elenco piloto.
+    void db.idle().then(() => loadMemoria('de')).then(() =>
+      Promise.all([loadAdventure(def), loadSkills(), loadProvenance()])
+    ).then(([x, sk, pv]) => {
+      if (live) { skillsRef.current = sk; setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) }
+    }).catch(() => { if (live) setSaveError(true) })
+    return () => { live = false }
+  }, [retrySave])
   // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
   // progresso de cada história em memória: voltar a uma história antes do salvo terminar não perde passos
   const runs = useRef<Record<string, Run>>({})
@@ -186,7 +211,9 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   }
 
   // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
-  if (!st || st.run.quest !== def.id || !registro.hist) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
+  if (!st || st.run.quest !== def.id || !registro.hist) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}>
+    {saveError ? <div className="grid gap-2"><p className="text-muted">Não foi possível carregar a bolsa e a memória.</p><button className="btn sm" onClick={() => setRetrySave(n => n + 1)}>Tentar novamente</button></div> : <p className="text-muted">Abrindo o diário…</p>}
+  </GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
   const lanterna = def.id === LANTERNA_CAP1 || def.id === LANTERNA_CAP2
@@ -295,7 +322,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
             <button key={edge.id} className={'btn text-left justify-start' + (lanterna && i === 0 && !bloqueio && !['escolha', 'pergunta', 'pista', 'resposta', 'segredo'].includes(node.id) ? ' y' : '')} style={{ whiteSpace: 'normal', paddingBlock: 8 }} disabled={!!bloqueio} title={bloqueio || undefined}
               onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
               <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : edge.acao === 'perguntar' ? 'chat' : edge.acao === 'ouvir' ? 'ear' : edge.acao === 'ler' ? 'book' : 'door'} size={18} />
-              <span className="min-w-0">{edge.texto}{!lanterna && edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] opacity-80">{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minuto)}</span> : null}
+              <span className="min-w-0">{edge.texto}{!lanterna && edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] opacity-80">{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minutoJogo)}</span> : null}
                 {bloqueio && <span className="block text-[12.5px] opacity-80">{bloqueio}</span>}</span>
             </button>
           ))}
@@ -324,23 +351,23 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
 
   const tabTitulo: Record<Tab, string> = { aventuras: 'Aventura', diario: tituloCena || def.titulo, cidade: 'Cidade', pessoas: 'Pessoas', bolsa: 'Bolsa', casa: 'Casa', caderno: 'Aprendi', oficio: 'Ofício' }
   return (
-    <GameWindow title={tabTitulo[tab]} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
+    <GameWindow title={tabTitulo[tab]} icon="scroll" wide onClose={() => { if (!diretorBusy && npcBusy !== true) onClose() }}
       sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : tab === 'cidade' ? 'Freiburg · encontros e calendário' : tab === 'pessoas' ? 'Relações e lembranças' : tab === 'caderno' ? 'Conhecimento e prática' : tab === 'diario' ? run.terminada ? 'Concluída' : lanterna ? node.lugar : `${REGION[node.regiao] || node.regiao} · ${node.lugar}` : undefined}
       actions={<span className="text-[13px] tabular-nums whitespace-nowrap" title="Carteira">€ {euros}</span>}>
       <div className="seg rola mb-3 rpg-tabbar aventura-tabs" role="group" aria-label="Abas da Aventura" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%', display: 'flex' }}>
-        {lang === 'de' && <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'aventuras'} onClick={() => { setFoco(null); setTab('aventuras') }}>Aventuras</button>}
-        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
-        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
-        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
-        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'bolsa'} onClick={() => { setInspecionar(undefined); setTab('bolsa') }}>Bolsa</button>
-        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
-        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
-        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy} aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
+        {lang === 'de' && <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'aventuras'} onClick={() => { setFoco(null); setTab('aventuras') }}>Aventuras</button>}
+        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
+        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
+        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
+        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'bolsa'} onClick={() => { setInspecionar(undefined); setTab('bolsa') }}>Bolsa</button>
+        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
+        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
+        <button style={{ flex: '0 0 auto' }} disabled={diretorBusy || !!npcBusy} aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
       {tab === 'aventuras' ? lang !== 'de' ? <p className="text-muted">O Diário de Aventuras está disponível na Freiburg do alemão.</p> : bonds ? (
         <Aventuras recursos={{ inv, skills, bonds, prov }} ctx={ctx} minuto={minuto} statesOf={statesOf} diretor={diretor} foco={foco} />
-      ) : <p className="text-muted">Abrindo o Diário de Aventuras…</p> : tab === 'cidade' ? <City
+      ) : <p className="text-muted">Abrindo o Diário de Aventuras…</p> : tab === 'cidade' ? <City lang={lang} inv={inv} onInv={i2 => setSt(prev => prev && { ...prev, inv: i2 })} onBusy={setNpcBusy}
         diretor={lang === 'de' ? diretor : undefined}
         onAventura={id => { setFoco(id); setTab('aventuras') }}
         onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
