@@ -263,4 +263,3 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     </GameWindow>
   )
 }
-
