@@ -104,7 +104,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-4 Freiburg compacta e reconhecível | em andamento | thread 3D: Münster, Kaufhaus, Bächle, Münstermarkt |
 | DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
 | DC-6 Profissão como universo | jogável (1ª profissão) | astrônomo: "Uma noite no observatório" (`packs/astronomo.ts`): preparar o telescópio, achar a carta celeste (4 rotas), mostrar o céu a crianças, chave de assistente com honorário; próximas profissões no mesmo formato |
-| DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
+| DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md; conversa guiada sem ElevenLabs (`speech/guided.ts`) com persona para todo NPC dos packs; falas dos packs dirigidas no roteiro com teste de texto e voz (`voices.test.ts`); falta gerar os mp3 quando houver crédito e a revisão de nativo |
 | DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar; ronda diária com achados, álbuns e troca de repetidas (aba Bolsa, frente de coleções) |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina; mistério do pão: 3 saídas por capítulo, escolhas viram memória dos NPCs e itens que abrem rotas no capítulo seguinte |
 | DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |

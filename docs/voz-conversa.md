@@ -53,3 +53,17 @@ Variáveis opcionais no `.env`: `ELEVENLABS_AGENT_LLM` (padrão `claude-haiku-4-
 ## Ler o que aconteceu
 
 `$IDIOMAS_MEDIA_DIR/convai/log/<AAAA-MM>.jsonl`: uma linha por conversa, com transcrição, resumo, critérios, vícios, duração e se houve ajuda. Leia as conversas; a nota não substitui a leitura.
+
+## Conversa guiada (sem ElevenLabs)
+
+Vale quando o crédito da ElevenLabs acaba, no Artifact (que não alcança o servidor) e para NPC que ainda não tem agente. Fica em `src/lib/speech/guided.ts` e abre no mesmo painel (`Talk.tsx`, botão "Conversa guiada"; sem agente, abre direto).
+
+- O NPC só diz o que a persona tem: fatos com fonte (`sabe`), opiniões (`opina`), rotina (`rotina`, em primeira pessoa: "Mein Tag? …") e propostas (`propoe`, sem a nota de mecânica entre parênteses). As histórias da persona ficam de fora, porque estão em terceira pessoa, como notas para o agente.
+- O jogador toca perguntas no idioma-alvo (glosa em português no título) ou digita. Sem IA, o texto livre acha na persona a fala com mais palavras em comum. Se o jogador escreve em português, o NPC pede o idioma-alvo com gentileza. Quando o material acaba, o NPC diz que não sabe e indica quem saberia, sem inventar.
+- No Artifact, o texto livre vai para a IA da página com a mesma persona e os mesmos limites (`aiPrompt`), e a resposta traz a legenda em português. A fala nunca dá item, euro ou XP.
+- "Mais devagar" repete a última fala a 0,75 e conta como ajuda. O evento é `roleplay_turn`, com `src: 'mundo-conversa-guiada'`: modalidade `read` quando o jogador só tocou nas perguntas, `write` quando digitou.
+- Erro de cota, crédito ou 401/402/429 da conversa por voz mostra "A voz da conversa está sem crédito agora" e oferece a guiada.
+
+## Cobertura
+
+Todo NPC dos packs (`PACKS`), menos a mãe do jogador, que fala português, tem persona, voz fixa e abertura curta. O teste fica em `guided.test.ts`. As falas dos packs com NPC entram no roteiro `audio/<xx>/npc/script.json` com a chave `<pack>/<id>/<faixa>`. `voices.test.ts` confere se o texto bate com o pack. Se uma thread mudar uma fala, o teste falha até alguém dirigi-la de novo. Ficam sem voz a leitura e a narração em terceira pessoa. Uma fala no formato «Nome: „…“» diz só o trecho entre aspas.
