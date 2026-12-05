@@ -68,8 +68,10 @@ export const EQUIP: EquipDef[] = [
 ]
 
 // Nível que vale no jogo: o das ações mais o do equipamento que está na bolsa.
-export function efetivos(log: SkillLog, items: Readonly<Record<string, number>> = {}): Record<string, number> {
+// `extra` é o bônus do ofício (classes.ts, bonusClasse).
+export function efetivos(log: SkillLog, items: Readonly<Record<string, number>> = {}, extra: Readonly<Record<string, number>> = {}): Record<string, number> {
   const out = niveis(log)
+  for (const [id, n] of Object.entries(extra)) out[id] = (out[id] || 0) + n
   for (const e of EQUIP) if ((items[e.item] || 0) > 0) for (const [id, n] of Object.entries(e.bonus)) out[id] = (out[id] || 0) + n
   return out
 }

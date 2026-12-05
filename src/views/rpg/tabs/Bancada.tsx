@@ -15,7 +15,8 @@ import {
   itemDe, precoCompra, precoVenda, restam, taxa, traduzir, vender, visivel, CONFIANCA_FIEL, type Bancada as B, type Caso,
 } from '../../../lib/rpg/bancada'
 import { CASOS } from '../../../lib/rpg/bancadaCasos'
-import { loadBancada, saveBancada } from '../../../lib/rpg/bancadaSave'
+import { loadBancada, loadClasse, saveBancada, saveClasse } from '../../../lib/rpg/bancadaSave'
+import { OFICIOS, bonusClasse, escolherOrigem, jobLv, oficioAtual, trocarModelo, virarAprendiz, type Classe, type Modelo } from '../../../lib/rpg/classes'
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
@@ -32,10 +33,11 @@ export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: Banca
   const [b, setB] = useState<B | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  useEffect(() => { loadBancada().then(setB) }, [])
-  const sk = useMemo(() => efetivos(skills, inv.items), [skills, inv])
+  const [classe, setClasse] = useState<Classe | null>(null)
+  useEffect(() => { loadBancada().then(setB); loadClasse().then(setClasse) }, [])
+  const sk = useMemo(() => efetivos(skills, inv.items, classe ? bonusClasse(classe, skills) : {}), [skills, inv, classe])
   const dia = today()
-  if (!b) return <p className="text-muted">Abrindo a bancada…</p>
+  if (!b || !classe) return <p className="text-muted">Abrindo a bancada…</p>
   const hoje = casosDoDia(CASOS, dia, b)
   const commitB = (b2: B) => { setB(b2); saveBancada(b2) }
   const subiu = (s2: SkillLog) => {
@@ -76,6 +78,7 @@ export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: Banca
         })}
         {hoje.length === 0 && <p className="text-muted">Nada na bancada hoje.</p>}
       </section>
+      <OficioPanel c={classe} skills={skills} certos={confianca(b)} onChange={c2 => { setClasse(c2); saveClasse(c2) }} setMsg={setMsg} />
       <Ficha skills={skills} sk={sk} inv={inv} onBuy={item => {
         const r = comprarFerramenta(inv, WORLD_CATALOG, item)
         if (r.ok === false) { setMsg(r.motivo); return }
@@ -175,9 +178,9 @@ function Ficha({ skills, sk, inv, onBuy }: { skills: SkillLog; sk: Record<string
     <section className="grid gap-2">
       <h4 className="text-[14px] font-semibold">O que muda na bancada</h4>
       <ul className="grid gap-1 text-[13px]">
-        <li><b>Avaliação {sk.avaliacao || 0}</b>{(sk.avaliacao || 0) > nivel(skills, 'avaliacao') ? ' (com a lupa)' : ''}: repara em detalhes sem gastar exame; o Brandt paga mais quando você vende.</li>
-        <li><b>Investigação {sk.investigacao || 0}</b>{(sk.investigacao || 0) > nivel(skills, 'investigacao') ? ' (com a carteirinha)' : ''}: {examesMax(sk)} exames por objeto.</li>
-        <li><b>Barganha {sk.barganha || 0}</b>: quem vende aceita {Math.round(15 * (sk.barganha || 0))}% menos; o Brandt paga um pouco mais.</li>
+        <li><b>Avaliação {sk.avaliacao || 0}</b>{(sk.avaliacao || 0) > nivel(skills, 'avaliacao') ? ' (com lupa ou ofício)' : ''}: repara em detalhes sem gastar exame; o Brandt paga mais quando você vende.</li>
+        <li><b>Investigação {sk.investigacao || 0}</b>{(sk.investigacao || 0) > nivel(skills, 'investigacao') ? ' (com carteirinha ou ofício)' : ''}: {examesMax(sk)} exames por objeto.</li>
+        <li><b>Barganha {sk.barganha || 0}</b>{(sk.barganha || 0) > nivel(skills, 'barganha') ? ' (com o ofício)' : ''}: quem vende aceita {Math.round(15 * (sk.barganha || 0))}% menos; o Brandt paga um pouco mais.</li>
       </ul>
       <h4 className="text-[14px] font-semibold mt-1">Ferramentas</h4>
       <ul className="grid gap-2">
@@ -189,6 +192,48 @@ function Ficha({ skills, sk, inv, onBuy }: { skills: SkillLog; sk: Record<string
           </li>
         })}
       </ul>
+    </section>
+  )
+}
+
+// Protótipo de classes (RPG-20): os três modelos lado a lado para o Caio jogar e escolher. Em todos, o
+// ofício dá +1 na skill dele e trocar não tira nada; muda só como se chega ao ofício.
+const MODELOS: { id: Modelo; nome: string; como: string }[] = [
+  { id: 'uso', nome: 'A · Pelo que você faz', como: 'Sem escolha: seu ofício é a skill que você mais praticou, e muda se você mudar de hábito.' },
+  { id: 'mestre', nome: 'B · Aprendiz de um mestre', como: 'Você pede ao mestre, cumpre o teste dele e vira aprendiz. Dá para trocar de mestre.' },
+  { id: 'origem', nome: 'C · Origem', como: 'Você escolhe de onde vem, uma vez só. Vale desde o começo.' },
+]
+
+function OficioPanel({ c, skills, certos, onChange, setMsg }: { c: Classe; skills: SkillLog; certos: number; onChange: (c: Classe) => void; setMsg: (m: string | null) => void }) {
+  const o = oficioAtual(c, skills)
+  const m = MODELOS.find(x => x.id === c.modelo)!
+  return (
+    <section className="grid gap-2 card p-3">
+      <h4 className="text-[14px] font-semibold">Seu ofício: {o ? `${o.nome} · Job ${jobLv(o, skills)}` : 'nenhum ainda'}</h4>
+      {o && <p className="text-[13px]">{SKILLS.find(x => x.id === o.skill)?.nome} +1{c.modelo === 'origem' ? ` · origem: ${o.origem.nome}, ${o.origem.texto}` : c.modelo === 'mestre' ? ` · aprendiz de ${o.mestre.nome} (${o.mestre.lugar})` : ''}.</p>}
+      <p className="text-[12.5px] text-muted">Protótipo: três jeitos de ter classe. Experimente e diga qual é mais divertido. Trocar não apaga nada.</p>
+      <div className="seg" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>{MODELOS.map(x => <button key={x.id} aria-pressed={c.modelo === x.id} onClick={() => onChange(trocarModelo(c, x.id))}>{x.nome}</button>)}</div>
+      <p className="text-[13px]">{m.como}</p>
+      {c.modelo === 'mestre' && <ul className="grid gap-1.5">{OFICIOS.map(of => {
+        const tem = of.teste.conta({ skills, pareceresCertos: certos })
+        return <li key={of.id} className="flex flex-wrap gap-2 items-center">
+          <span className="text-[13px]"><b>{of.nome}</b> com {of.mestre.nome} · teste: {of.teste.texto} ({Math.min(tem, of.teste.precisa)}/{of.teste.precisa})</span>
+          {c.mestre === of.id ? <span className="text-[12.5px]">seu mestre</span> : <button className="btn sm" onClick={() => {
+            const r = virarAprendiz(c, of.id, { skills, pareceresCertos: certos })
+            if (r.ok === false) setMsg(r.motivo); else { onChange(r.c); setMsg(`Agora você é aprendiz de ${of.mestre.nome}.`) }
+          }}>Pedir para ser aprendiz</button>}
+        </li>
+      })}</ul>}
+      {c.modelo === 'origem' && <ul className="grid gap-1.5">{OFICIOS.map(of => (
+        <li key={of.id} className="flex flex-wrap gap-2 items-center">
+          <span className="text-[13px]"><b>{of.origem.nome}</b>: {of.origem.texto} ({SKILLS.find(x => x.id === of.skill)?.nome} +1)</span>
+          {c.origem === of.id ? <span className="text-[12.5px]">sua origem</span> : !c.origem && <button className="btn sm" onClick={() => {
+            const r = escolherOrigem(c, of.id)
+            if (r.ok === false) setMsg(r.motivo); else onChange(r.c)
+          }}>Escolher</button>}
+        </li>
+      ))}</ul>}
+      {c.modelo === 'uso' && !o && <p className="text-[12.5px] text-muted">Faça algumas ações (examinar, ler, negociar) e o ofício aparece sozinho.</p>}
     </section>
   )
 }
