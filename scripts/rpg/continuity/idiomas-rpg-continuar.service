@@ -1,0 +1,10 @@
+[Unit]
+Description=Idiomas RPG: despachar a próxima atividade aprovada
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/lib/idiomas-rpg/continuar.py --apply
+Environment=GH_PROMPT_DISABLED=1
+NoNewPrivileges=yes
+UMask=0077
+TimeoutStartSec=4min
