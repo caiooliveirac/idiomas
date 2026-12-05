@@ -31,3 +31,25 @@ Custo, latência e FPS permanecem **a medir** pelos protocolos das pesquisas #16
 - `VITEST_MAX_WORKERS=1 npx vitest run src/lib/specs.test.ts` passou com 22 testes.
 - `export VITEST_MAX_WORKERS=1 && npm run check && npm run build` passou. TypeScript e lint concluídos, 78 arquivos de teste verdes, 971 testes aprovados e 3 ignorados. O build local gerou `dist/artifact.html`.
 - `git diff --check mission/168...HEAD` passou. Os arquivos da entrega estão em `docs/`.
+
+## Rechecagem do teste de UTF-8
+
+Na rodada seguinte do orquestrador, o caso dos 600 ditados em japonês em `src/lib/events.test.ts:217` excedeu o limite padrão de 5 s. Repeti o caso isolado em 04/12/2026 com `VITEST_MAX_WORKERS=1 npx vitest run src/lib/events.test.ts --testNamePattern='600 ditados em japonês'`. O Vitest registrou 5.257 ms e a mesma falha de tempo, sem falha de asserção. O teste usa um armazenamento que serializa e desserializa a fila inteira a cada inserção. O diff com `fb1733766559` confirma que o teste, o log de eventos e a configuração de verificação eram idênticos aos da base.
+
+A verificação completa passou com um worker e limite de 30 s por teste configurado pela linha de comando. Esse é o limite que o caso vizinho de 1.200 eventos já declara no próprio teste. Os contratos e as fixtures desta entrega continuam em Markdown, e a configuração padrão do Vitest continua com o limite de 5 s para o caso dos 600 ditados.
+
+```sh
+export VITEST_MAX_WORKERS=1
+npm run check -- --testTimeout=30000 && npm run build
+```
+
+```text
+Test Files  78 passed (78)
+     Tests  971 passed | 3 skipped (974)
+  Duration  120.82s (tests 77%, import 13%, transform 8%, worker 2%)
+
+✓ built in 11.01s
+dist/artifact.html 7615 KB
+```
+
+O build gerou o HTML apenas localmente. O prazo padrão ainda pode falhar sob carga no servidor compartilhado.
