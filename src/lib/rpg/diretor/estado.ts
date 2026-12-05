@@ -4,7 +4,7 @@ import { applyOp } from '../items'
 import { praticarChave, treinosDe } from '../skills'
 import { lembrar } from '../bonds'
 import { registrar } from '../provenance'
-import { somarDias, diasEntre } from './contexto'
+import { somarDias } from './contexto'
 import type { Comando, Consequencia, Contexto, EstadoDiretor, FatoCanonico, GanchoPendente, Instancia, Recibo, Recursos, Registro, EstadoInstancia } from './types'
 
 export const MAX_OFERTAS_DIA = 2
@@ -16,6 +16,8 @@ export const retomavel = (i: Instancia, dia: string) =>
 export const totalAbertas = (w: EstadoDiretor) => w.instancias.filter(aberta).length
 export const ofertasNoDia = (w: EstadoDiretor, dia: string) => w.instancias.filter(i => i.momento.dia === dia).length
 export const opDiretor = (i: Instancia, chave: string) => `dir:${i.id}:${chave}`
+const diaSeguro = (w: EstadoDiretor, dia: string) => w.instancias.reduce((d, i) => i.momento.dia > d ? i.momento.dia : d,
+  w.visita && w.visita.dia > dia ? w.visita.dia : dia)
 const atualizar = (w: EstadoDiretor, i: Instancia): EstadoDiretor => ({ ...w, instancias: w.instancias.map(x => x.id === i.id ? i : x) })
 export const consequenciaDe = (i: Instancia, r: Recibo): Consequencia =>
   r.chave === 'final' ? i.desfechos[r.final!] : i[r.chave]
@@ -36,8 +38,18 @@ export function fatosDe(w: EstadoDiretor): Record<string, FatoCanonico> {
       ...(c.fatos || []),
       ...(c.recompensa?.conhecimentos || []).map(id => ({ chave: `conhecimento:${id}`, valor: true })),
       ...(c.recompensa?.acessos || []).map(id => ({ chave: `acesso:${id}`, valor: true })),
+      ...(c.memorias || []).map(m => ({ chave: `memoria:${m.npc}:${m.fato}`, valor: true })),
       { chave: `${reciboId(i, r)}:aconteceu`, valor: true },
+      { chave: `${reciboId(i, r)}:pessoa`, valor: i.slots.pessoa.id },
     ]) fatos[f.chave] = { ...f, instancia: i.id, dia: r.dia }
+  }
+  for (const i of w.instancias) for (const h of i.historico) {
+    if (h.marco !== 'passo' || !h.edge) continue
+    const e = i.def.nos.flatMap(n => n.saidas).find(e => e.id === h.edge)
+    if (e?.lembra) {
+      const chave = `memoria:${e.lembra.npc}:${e.lembra.fato}`
+      if (!fatos[chave] || fatos[chave].dia <= h.dia) fatos[chave] = { chave, valor: true, instancia: i.id, dia: h.dia }
+    }
   }
   return fatos
 }
@@ -68,6 +80,7 @@ const falha = (w: EstadoDiretor, motivo: string): Resultado => ({ ok: false, est
 const sucesso = (w: EstadoDiretor, i: Instancia): Resultado => ({ ok: true, estado: atualizar(w, i) })
 
 export function impedimento(w: EstadoDiretor, i: Instancia, comando: Comando, dia: string): string | null {
+  dia = diaSeguro(w, dia)
   const atual = i.estado
   if (comando === 'aceitar') return atual !== 'oferecida' ? 'Esta aventura não está em oferta.' : dia >= i.venceOferta ? 'A situação mudou; veja o Diário atualizado.' : null
   if (comando === 'recusar') return atual !== 'oferecida' ? 'Só se recusa uma oferta.' : dia >= i.venceOferta ? 'A situação mudou; veja o Diário atualizado.' : null
@@ -85,6 +98,7 @@ export function impedimento(w: EstadoDiretor, i: Instancia, comando: Comando, di
 export function transicao(w: EstadoDiretor, id: string, comando: Comando, dia: string, diaJogado: number): Resultado {
   const i = w.instancias.find(x => x.id === id)
   if (!i) return falha(w, 'Aventura não encontrada.')
+  dia = diaSeguro(w, dia)
   const why = impedimento(w, i, comando, dia)
   if (why) return falha(w, why)
   const estados: Record<Comando, EstadoInstancia> = { aceitar: 'aceita', recusar: 'recusada', arquivar: 'arquivada', retomar: 'aceita', abandonar: 'abandonada' }
@@ -99,7 +113,7 @@ export function jogar(w: EstadoDiretor, id: string, no: string, edge: string, di
   extra?: { tentativas: number; unidades: string[] }): Resultado {
   const i = w.instancias.find(x => x.id === id)
   if (!i || i.estado !== 'aceita' || i.run.no !== no) return falha(w, 'Esta ação não está mais disponível.')
-  return passoComRecursos(w, i, edge, dia, recursos.bonds.dia, t, ctx, recursos.inv, extra)
+  return passoComRecursos(w, i, edge, diaSeguro(w, dia), recursos.bonds.dia, t, ctx, recursos.inv, extra)
 }
 
 function passoComRecursos(w: EstadoDiretor, i: Instancia, edge: string, dia: string, diaJogado: number, t: number, ctx: Ctx,
@@ -107,11 +121,15 @@ function passoComRecursos(w: EstadoDiretor, i: Instancia, edge: string, dia: str
   const r = step(i.def, WORLD_CATALOG, i.run, inv, edge, ctx)
   if (r.ok === false) return falha(w, r.motivo)
   const e = r.evidencia
+  if (e && (!Number.isSafeInteger(t) || t < 1e12)) return falha(w, 'Data da evidência inválida.')
+  const line = e && i.falas.find(l => l.id === e.edge.replace(/-ajuda$/, ''))
+  const unidadesDeclaradas = line ? [...line.nivel.A0.ensina, ...line.nivel.B1.ensina] : []
+  const unidades = [...new Set((Array.isArray(extra?.unidades) ? extra.unidades : []).filter(u => unidadesDeclaradas.includes(u)))]
+  const tentativas = Number.isSafeInteger(extra?.tentativas) ? Math.max(1, extra!.tentativas) : 1
   const eid = e && opDiretor(i, 'evidencia:' + e.edge.replace(/-ajuda$/, ''))
   const evs = e && !i.evidencias.some(x => x.id === eid) ? [...i.evidencias, {
-    id: eid!, t, evidencia: { ...e, tipo: (extra?.tentativas || 1) > 1 ? 'assistida' as const : e.tipo },
-    tentativas: Math.max(1, extra?.tentativas || 1),
-    unidades: extra?.unidades || [],
+    id: eid!, t, evidencia: { ...e, tipo: tentativas > 1 ? 'assistida' as const : e.tipo },
+    tentativas, unidades,
   }] : i.evidencias
   const fim = r.run.terminada ? i.desfechos[r.run.no] : null
   return sucesso(w, registrarMarco({ ...i, run: r.run, evidencias: evs }, {
@@ -128,7 +146,7 @@ export function pedirAjuda(w: EstadoDiretor, id: string): { estado: EstadoDireto
 export function voltarCheckpoint(w: EstadoDiretor, id: string, dia: string): Resultado {
   const i = w.instancias.find(x => x.id === id && x.estado === 'aceita')
   if (!i) return falha(w, 'Aventura não está em andamento.')
-  return sucesso(w, registrarMarco({ ...i, run: restaurar(i.run) }, { dia, marco: 'restaurar', estado: 'aceita' }))
+  return sucesso(w, registrarMarco({ ...i, run: restaurar(i.run) }, { dia: diaSeguro(w, dia), marco: 'restaurar', estado: 'aceita' }))
 }
 
 /** Evolui só o que realmente existia. Não gera 30 dias de ofertas, não desconta recursos,
@@ -147,7 +165,11 @@ export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): Estad
     }
   }
   const visitou = w.visita
-  if (visitou && visitou.dia !== c.dia) {
+  const diaNovo = !visitou || visitou.dia !== c.dia
+  // Também entre duas visitas no mesmo dia: não gera oferta nova além do teto, mas a cidade
+  // continua tendo rotina. Registra uma mudança por pessoa, não uma fila de horas ausentes.
+  const lugaresMudaram = !!visitou && Object.entries(c.paradeiros).some(([id, lugar]) => visitou.paradeiros[id] !== lugar)
+  if (visitou && (diaNovo || lugaresMudaram)) {
     for (const i of proximas.filter(x => aberta(x) || retomavel(x, c.dia))) {
       const p = i.slots.pessoa
       const ant = visitou.paradeiros[p.id], atual = c.paradeiros[p.id]
@@ -155,8 +177,8 @@ export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): Estad
     }
     for (const g of ganchosPendentes({ ...w, instancias: proximas })) if (g.prontoEm <= c.dia && g.prontoEm > visitou.dia) novidades.push(g.texto)
   }
-  const mudou = !visitou || visitou.dia !== c.dia || novidades.length
-  const visita = mudou ? { dia: c.dia, paradeiros: { ...c.paradeiros }, novidades: [...new Set(novidades)].slice(0, 5) } : visitou
+  const mudou = diaNovo || lugaresMudaram || novidades.length
+  const visita = mudou ? { dia: c.dia, paradeiros: { ...c.paradeiros }, novidades: [...new Set([...novidades, ...(diaNovo ? [] : visitou?.novidades || [])])].slice(0, 5) } : visitou
   return proximas === w.instancias && visita === w.visita ? w : { ...w, instancias: proximas, visita }
 }
 
@@ -191,7 +213,8 @@ export function reconciliar(w: EstadoDiretor, recursos: Recursos): Recursos {
     if (reward?.skills) skills = praticarChave(skills, opDiretor(i, 'recompensa'), reward.skills)
     if (!r.integrado) {
       // Inclui recusa/falha/abandono: todos são lembrados sem punição (mesmo sem fala autoral).
-      mem(i.slots.pessoa.id, opDiretor(i, r.chave === 'final' ? i.desfechos[r.final!].estado : r.chave), r.diaJogado)
+      // Uma oferta que se resolveu sem encontro não ocupa a memória do jogador/NPC.
+      if (r.chave !== 'expiracao') mem(i.slots.pessoa.id, opDiretor(i, r.chave === 'final' ? i.desfechos[r.final!].estado : r.chave), r.diaJogado)
       for (const m of c.memorias || []) mem(m.npc, m.fato, r.diaJogado)
     }
   }

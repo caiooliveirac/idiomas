@@ -27,7 +27,10 @@ export function combinacoes(f: Familia): Slots[] {
   return out
 }
 export const chaveSlots = (s: Slots) => [s.incidente.id, s.pessoa.id, s.lugar.id, s.objeto.id].join(':')
-export const COOLDOWN = { familia: 1, pessoa: 1, lugar: 1, tom: 1 } as const // mínimo 1 dia; penalidades mais longas abaixo
+// Não repetir pessoa/lugar em dias consecutivos espontaneamente. O próprio gancho é a exceção
+// (uma promessa de reencontro), não uma nova situação aleatória. Família/tom: ao menos um dia;
+// a pontuação ainda desfavorece repetição recente em todas as dimensões.
+export const COOLDOWN = { familia: 1, pessoa: 2, lugar: 2, tom: 1 } as const
 
 interface Candidato { f: Familia; s: Slots; gancho?: GanchoPendente; peso: number; chave: string }
 const de = (i: Instancia, dia: string) => diasEntre(i.momento.dia, dia)
@@ -43,8 +46,8 @@ export function elegivel(w: EstadoDiretor, f: Familia, s: Slots, c: Contexto, ga
     (aberta(i) && i.familia === f.id) ||
     (retomavel(i, c.dia) && i.familia === f.id && i.slots.pessoa.id === s.pessoa.id) ||
     (i.familia === f.id && de(i, c.dia) < Math.max(COOLDOWN.familia, f.cooldownDias || 1)) ||
-    (i.slots.pessoa.id === s.pessoa.id && de(i, c.dia) < COOLDOWN.pessoa) ||
-    (i.slots.lugar.id === s.lugar.id && de(i, c.dia) < COOLDOWN.lugar) ||
+    (i.id !== gancho?.instancia && i.slots.pessoa.id === s.pessoa.id && de(i, c.dia) < COOLDOWN.pessoa) ||
+    (i.id !== gancho?.instancia && i.slots.lugar.id === s.lugar.id && de(i, c.dia) < COOLDOWN.lugar) ||
     (i.tom === tom && de(i, c.dia) < COOLDOWN.tom))
 }
 
@@ -58,7 +61,7 @@ function pontuar(w: EstadoDiretor, f: Familia, s: Slots, c: Contexto, aleatorio:
   if (c.preferencias?.includes(tom) || c.preferencias?.includes(mod)) score += 2
   for (const i of w.instancias) {
     const idade = de(i, c.dia)
-    if (idade > 14) continue
+    if (idade < 0 || idade > 14) continue
     const perto = 1 / (1 + idade)
     if (i.familia === f.id) score -= 4 * perto
     if (i.slots.pessoa.id === s.pessoa.id) score -= 10 * perto
@@ -73,7 +76,7 @@ function pontuar(w: EstadoDiretor, f: Familia, s: Slots, c: Contexto, aleatorio:
 }
 
 export function oferecer(w: EstadoDiretor, c0: Contexto, familias: readonly Familia[] = FAMILIAS): EstadoDiretor {
-  if (w.visita && c0.dia < w.visita.dia) return w
+  if ((w.visita && c0.dia < w.visita.dia) || w.instancias.some(i => i.momento.dia > c0.dia)) return w
   let out = w
   // Ordenar por id evita que a ordem do glob/registro mude o resultado.
   const ordenadas = [...familias].sort((a, b) => a.id.localeCompare(b.id))

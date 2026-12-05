@@ -39,9 +39,17 @@ const familia: Familia = {
     const o = objetos.find(x => x.id === s.objeto.id)!
     if (({ [PAUL]: 'gerberau', [SELIN]: 'cafe', [MAURER]: 'muensterplatz' })[p.id] !== l.id) return null
     if (o.id === 'barco' && p.id !== PAUL) return null
-    const lugar = l.nome, recado = gancho ? 'O aviso que você sugeriu funcionou. Desta vez, ' : ''
-    const resumo = `${recado}${p.nome} guardou um achado: ${o.nome}. ${inc.necessidade} ${p.motivacao}`
-    const objetoChave = `dir-achados:${p.id}:${o.id}`
+    const lugar = l.nome
+    const memoriaChave = `dir-achados:${p.id}:ultima`
+    const anterior = ctx.fatos[memoriaChave]?.valor
+    const recado = gancho
+      ? anterior === 'aviso-no-balcao' ? 'O aviso discreto da última vez funcionou. ' : 'O achado da última vez ficou guardado; a pessoa preparou um aviso novo. '
+      : anterior === 'aviso-no-balcao' ? 'O balcão já usa a regra de não expor a pista. ' : ''
+    const momento = l.id === 'muensterplatz' && ctx.eventos.includes('aberto:muenstermarkt') ? 'Entre as bancas abertas do Münstermarkt, '
+      : l.id === 'gerberau' && ctx.hora < 15 ? 'Na ronda do canal, ' : ''
+    const resumo = `${recado}${momento}${p.nome} guardou um achado: ${o.nome}. ${inc.necessidade} ${p.motivacao}`
+    const objetoChave = `dir-achados:${p.id}:${o.id}:${ctx.dia}`
+    const fatos = (valor: string) => [{ chave: objetoChave, valor }, { chave: memoriaChave, valor }]
     const volta = { familia: 'dir-achados', esperaDias: 1, pessoa: p.id, lugar: l.id, texto: `${p.nome} vai preparar um aviso de achados; talvez precise de você para conferi-lo.` }
     const ler: PilotLine = {
       id: 'pista', lingua: 'de', modalidade: 'ler',
@@ -50,10 +58,10 @@ const familia: Familia = {
           ensina: ['de.A1.falta'], pergunta: 'Que detalhe a pessoa menciona no recado?',
           opcoes: [o.marcaPt, 'Uma fita amarela', 'Um número escrito a lápis'], certa: 0,
           porque: ['É a característica escrita depois de „Merkmal“.', 'Não há fita no recado.', 'Não há número no recado.'] },
-        B1: { fala: `Ich suche ${o.ac}. Daran erkennt man es: ${o.marca}. Bitte nicht wegwerfen!`, glosa: `Procuro ${o.nome}. Pode ser reconhecido por ${o.marcaPt}. Por favor, não joguem fora!`,
+        B1: { fala: `Ich suche ${o.ac}. Das Fundstück erkennt man an diesem Merkmal: ${o.marca}. Bitte nicht wegwerfen!`, glosa: `Procuro ${o.nome}. Pode ser reconhecido por ${o.marcaPt}. Por favor, não joguem fora!`,
           ensina: ['de.A1.falta', 'de.A2.recado'], pergunta: 'Como confirmar que o objeto é o procurado?',
           opcoes: [`Conferir se tem ${o.marcaPt}`, 'Verificar se há uma fita amarela', 'Perguntar pelo preço'], certa: 0,
-          porque: ['„Daran erkennt man es“ indica pelo que reconhecer o objeto.', 'Não há menção a fita.', 'A pessoa não está comprando nada.'] },
+          porque: ['„diesem Merkmal“ (esta característica) indica pelo que reconhecer o objeto.', 'Não há menção a fita.', 'A pessoa não está comprando nada.'] },
       },
     }
     const propor: PilotLine = {
@@ -95,21 +103,24 @@ const familia: Familia = {
       ],
       desfechos: {
         devolvido: { estado: 'concluida', texto: `${p.nome} devolveu ${o.nome} a ${dono}. A pessoa agradeceu sem nem precisar revelar seu nome. ${o.id === 'barco' ? 'Já planeja pôr a pequena vela de volta na água.' : 'O balcão ficou livre de novo.'}`,
-          fatos: [{ chave: objetoChave, valor: 'com-dono' }], memorias: [{ npc: p.id, fato: 'dir-achados-devolvido' }],
+          fatos: fatos('com-dono'), memorias: [{ npc: p.id, fato: 'dir-achados-devolvido' }],
           recompensa: { itens: { euro: 2 }, skills: ['investigacao'], conhecimentos: ['identificar-achado'] } },
         mural: { estado: 'concluida', texto: `${p.nome} deixou o aviso sem a imagem de ${o.nome}. O dono terá de descrever a marca; sua ideia virou a regra do balcão.`,
-          fatos: [{ chave: objetoChave, valor: 'aviso-no-balcao' }], memorias: [{ npc: p.id, fato: 'dir-achados-aviso' }],
+          fatos: fatos('aviso-no-balcao'), memorias: [{ npc: p.id, fato: 'dir-achados-aviso' }],
           recompensa: { itens: { euro: 1, 'dir-cartao-achados': 1 }, acessos: ['balcao-achados'] }, gancho: volta },
         duvida: { estado: 'falhou', texto: `Não houve identificação segura. ${p.nome} guardou ${o.nome} e vai tentar um aviso amanhã. Você pode ajudar de outro modo.`,
-          fatos: [{ chave: objetoChave, valor: 'sob-guarda' }], gancho: volta },
+          fatos: fatos('sob-guarda'), memorias: [{ npc: p.id, fato: 'dir-achados-duvida' }], gancho: volta },
       },
-      recusa: { texto: `${p.nome} agradeceu por você avisar. O achado fica sob sua guarda; outra pessoa pode ajudar.`, fatos: [{ chave: objetoChave, valor: 'sob-guarda' }] },
-      abandono: { texto: `${p.nome} guarda ${o.nome} até nova conferência; você pode voltar sem custo.`, fatos: [{ chave: objetoChave, valor: 'conferencia-pausada' }] },
-      expiracao: { texto: `Enquanto você passeava por outros lugares, ${p.nome} colocou ${o.nome} no balcão de achados. Nada mudou na sua bolsa.`, fatos: [{ chave: objetoChave, valor: 'no-balcao' }] },
+      recusa: { texto: `${p.nome} agradeceu por você avisar. O achado fica sob sua guarda; outra pessoa pode ajudar.`, fatos: fatos('sob-guarda'), memorias: [{ npc: p.id, fato: 'dir-achados-recusa' }] },
+      abandono: { texto: `${p.nome} guarda ${o.nome} até nova conferência; você pode voltar sem custo.`, fatos: fatos('conferencia-pausada'), memorias: [{ npc: p.id, fato: 'dir-achados-pausa' }] },
+      expiracao: { texto: `Enquanto você passeava por outros lugares, ${p.nome} colocou ${o.nome} no balcão de achados. Nada mudou na sua bolsa.`, fatos: fatos('no-balcao') },
     }
   },
   memoria: Object.fromEntries([PAUL, SELIN, MAURER].map(id => [id, {
     'dir-achados-devolvido': { de: 'Das Fundstück ist wieder beim Besitzer. Danke für Ihre Hilfe!', pt: 'O achado voltou ao dono. Obrigado pela ajuda!' },
+    'dir-achados-duvida': { de: 'Gut, dass Sie nicht geraten haben. Wir fragen noch einmal nach.', pt: 'Ainda bem que não chutou a resposta. Vamos perguntar de novo.' },
+    'dir-achados-recusa': { de: 'Keine Sorge, wir kümmern uns um das Fundstück.', pt: 'Não se preocupe, nós cuidamos do achado.' },
+    'dir-achados-pausa': { de: 'Das Fundstück liegt noch sicher hier.', pt: 'O achado ainda está guardado aqui.' },
     'dir-achados-aviso': { de: 'Auf unserem Zettel steht jetzt nur das Nötigste. Gute Idee!', pt: 'No nosso recado agora só está o necessário. Boa ideia!' },
   }])),
 }

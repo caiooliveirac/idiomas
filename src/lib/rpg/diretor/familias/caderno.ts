@@ -38,8 +38,14 @@ const familia: Familia = {
     if (i.id === 'resposta' && !gancho) return null
     const lugar = l.nome
     const novo = i.id === 'resposta'
-    const resumo = `${p.nome} trouxe um caderno de brincadeiras pessoais a ${lugar}. ${p.motivacao} ${novo ? 'Reconhece sua contribuição anterior e mostra a resposta:' : 'Desta vez, a página traz'} ${o.nome}. ${i.necessidade}`
     const key = `dir-caderno:${p.id}`
+    const anterior = ctx.fatos[key + ':gesto']?.valor
+    if (novo && anterior === o.id) return null // o próximo capítulo não repete literalmente o gesto
+    const gestoAnterior = objetos.find(x => x.id === anterior)?.nome
+    const encontro = ctx.paradeiros[p.id] === l.id ? 'trouxe' : 'deixou'
+    const contexto = l.id === 'muensterplatz' && ctx.eventos.includes('aberto:muenstermarkt') ? 'O burburinho da feira acompanha o encontro. ' : ''
+    const resumo = `${contexto}${p.nome} ${encontro} um caderno de brincadeiras pessoais neste lugar. ${p.motivacao} ${novo ? (gestoAnterior ? 'Depois de ' + gestoAnterior + ', veio a resposta:' : 'Reconhece sua contribuição anterior e mostra a resposta:') : 'Desta vez, a página traz'} ${o.nome}. ${i.necessidade}`
+    const fatos = (valor: string) => [{ chave: key, valor }, { chave: key + ':gesto', valor: o.id }]
     const proximo = { familia: familia.id, esperaDias: 1, pessoa: p.id, incidente: 'resposta', texto: `${p.nome} levará a página para alguém completar. Na próxima visita haverá uma resposta.` }
     const ler: PilotLine = {
       id: 'ler-gesto', lingua: 'de', modalidade: 'ler',
@@ -87,21 +93,24 @@ const familia: Familia = {
       ],
       desfechos: {
         recuperado: { estado: 'concluida', texto: `${p.nome} sorriu ao ver ${o.nome}. ${novo ? 'A página anterior e a resposta ficaram juntas no caderno.' : 'Agora a página tem duas assinaturas.'}`,
-          fatos: [{ chave: key, valor: 'gesto-recuperado' }], memorias: [{ npc: p.id, fato: 'dir-caderno-lembranca' }],
+          fatos: fatos('gesto-recuperado'), memorias: [{ npc: p.id, fato: 'dir-caderno-lembranca' }],
           recompensa: { itens: { 'dir-folha-gestos': 1 }, conhecimentos: ['gestos-do-caderno'], skills: ['investigacao'] }, gancho: novo ? undefined : proximo },
         novo: { estado: 'concluida', texto: `${p.nome} aceitou sua ideia. Até inventou um nome para o gesto: o cumprimento dos dois autores. Não é uma tradição de Freiburg, é uma brincadeira de vocês.`,
-          fatos: [{ chave: key, valor: 'coautoria' }], memorias: [{ npc: p.id, fato: 'dir-caderno-coautoria' }],
+          fatos: fatos('coautoria'), memorias: [{ npc: p.id, fato: 'dir-caderno-coautoria' }],
           recompensa: { itens: { 'dir-folha-gestos': 1 }, acessos: ['caderno-coautoria'] }, gancho: novo ? undefined : proximo },
         engano: { estado: 'falhou', texto: `${p.nome} caiu na risada: não era o gesto da página! Vai guardar o engano no caderno e voltar com uma versão mais fácil.`,
-          fatos: [{ chave: key, valor: 'gesto-imprevisto' }], gancho: proximo },
+          fatos: fatos('gesto-imprevisto'), memorias: [{ npc: p.id, fato: 'dir-caderno-engano' }], gancho: proximo },
       },
-      recusa: { texto: `${p.nome} fechou o caderno sem ressentimento. A página pode esperar por outra companhia.`, fatos: [{ chave: key, valor: 'convite-recusado' }] },
-      abandono: { texto: `${p.nome} marcou a página com uma fita. Quando quiser voltar, ela ainda estará lá.`, fatos: [{ chave: key, valor: 'pagina-marcada' }] },
-      expiracao: { texto: `${p.nome} passou a página adiante; outro morador deixou um gesto no caderno. Você ainda poderá encontrá-lo pela cidade.`, fatos: [{ chave: key, valor: 'outro-autor' }] },
+      recusa: { texto: `${p.nome} fechou o caderno sem ressentimento. A página pode esperar por outra companhia.`, fatos: fatos('convite-recusado'), memorias: [{ npc: p.id, fato: 'dir-caderno-recusa' }] },
+      abandono: { texto: `${p.nome} marcou a página com uma fita. Quando quiser voltar, ela ainda estará lá.`, fatos: fatos('pagina-marcada'), memorias: [{ npc: p.id, fato: 'dir-caderno-pausa' }] },
+      expiracao: { texto: `${p.nome} passou a página adiante; outro morador deixou um gesto no caderno. Você ainda poderá encontrá-lo pela cidade.`, fatos: fatos('outro-autor') },
     }
   },
   memoria: Object.fromEntries([KUHN, SOMMER, BRANDT].map(id => [id, {
     'dir-caderno-lembranca': { de: 'Weißt du noch, das kleine Zeichen im Heft?', pt: 'Lembra daquele pequeno sinal no caderno?' },
+    'dir-caderno-engano': { de: 'Das falsche Zeichen war fast noch lustiger!', pt: 'O sinal errado foi quase mais engraçado!' },
+    'dir-caderno-recusa': { de: 'Das Heft läuft nicht weg.', pt: 'O caderno não vai fugir.' },
+    'dir-caderno-pausa': { de: 'Ich habe die Seite markiert. Wir können später weitermachen.', pt: 'Marquei a página. Podemos continuar depois.' },
     'dir-caderno-coautoria': { de: 'Das ist unser Zeichen, das haben wir zusammen erfunden.', pt: 'Esse é o nosso sinal, nós o inventamos juntos.' },
   }])),
 }

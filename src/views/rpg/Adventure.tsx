@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
+import * as db from '../../lib/store'
 import { logEvent, mergeEvents, readEvents, type LearningEvent, type Modality } from '../../lib/events'
 import { unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count, type Inventory } from '../../lib/rpg/items'
@@ -93,7 +94,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // skills e procedência chegam junto com o inventário: nenhuma ação roda antes, para não salvar por cima
   // de um registro ainda não lido
   useEffect(() => {
-    Promise.all([loadAdventure(def), loadSkills(), loadProvenance()]).then(([x, sk, pv]) => { setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
+    db.flushDelayed()
+    db.idle().then(() => Promise.all([loadAdventure(def), loadSkills(), loadProvenance()])).then(([x, sk, pv]) => { setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
   }, [])
   // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
   // progresso de cada história em memória: voltar a uma história antes do salvo terminar não perde passos
@@ -105,7 +107,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     else loadRun(def).then(run => { runs.current[def.id] ||= run; setSt(s => s && { ...s, run: runs.current[def.id] }) })
   }, [def])
   useEffect(() => {
-    loadBonds().then(w0 => {
+    db.idle().then(loadBonds).then(w0 => {
       const d = today()
       let w = tick(w0, d)
       // a saudação sai do que o NPC lembra antes deste encontro; o convite do dia fica registrado
@@ -185,7 +187,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     <GameWindow title={tab === 'aventuras' ? 'Aventura' : def.titulo} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
       sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
-      <div className="seg mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+      <div className="seg mb-3 aventura-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
         {lang === 'de' && <button disabled={diretorBusy} aria-pressed={tab === 'aventuras'} onClick={() => setTab('aventuras')}>Aventuras</button>}
         <button disabled={diretorBusy} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
         <button disabled={diretorBusy} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
@@ -197,7 +199,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       </div>
 
       {tab === 'aventuras' ? lang !== 'de' ? <p className="text-muted">O Diário de Aventuras está disponível na Freiburg do alemão.</p> : bonds ? (
-        <Aventuras recursos={{ inv, skills, bonds, prov }} ctx={ctx} minuto={minuto} nivel={levelOf(lang)} statesOf={statesOf}
+        <Aventuras recursos={{ inv, skills, bonds, prov }} ctx={ctx} classe={classe} minuto={minuto} nivel={levelOf(lang)} statesOf={statesOf}
           onBusy={setDiretorBusy}
           onRecursos={r => {
             setSt(s => s && { ...s, inv: r.inv }); setSkills(r.skills); setBonds(r.bonds); setProv(r.prov)

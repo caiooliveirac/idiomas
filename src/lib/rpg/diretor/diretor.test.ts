@@ -225,6 +225,7 @@ describe('Diretor de Mundo: comandos, efeitos e save', () => {
     expect(w2.instancias.every(x => [dia0, dia].includes(x.momento.dia))).toBe(true)
     expect(reconciliar(w2, r).inv).toEqual(r.inv)
     expect(reconciliar(w2, r).skills).toEqual(r.skills)
+    expect(reconciliar(w2, r).bonds).toEqual(r.bonds)
     expect(w2.visita?.novidades.length).toBeGreaterThan(0)
   })
   it('limpa dados corrompidos e reconstrói o progresso pelo histórico', () => {
@@ -244,3 +245,47 @@ describe('Diretor de Mundo: comandos, efeitos e save', () => {
 })
 const ultima = (w: EstadoDiretor, i: Instancia) => w.instancias.find(x => x.id === i.id)?.recibos.at(-1)
 const arrayMalformado = () => ({ id: [], slots: null })
+
+describe('Diretor de Mundo: limites em um elenco maior', () => {
+  it('não ultrapassa três abertas, mesmo com famílias adicionais e retomadas', () => {
+    const a = FAMILIAS.find(f => f.id === 'dir-achados')!
+    // Simula autoria posterior sem editar o registro/catálogo. O roteiro usa os mesmos itens estáticos.
+    const novas: Familia[] = ['dir-tres','dir-quatro'].map(id => ({ ...a, id, natureza: 'misterio' }))
+    let w = seed()
+    for (const i of w.instancias) w = mudar(w, i, 'aceitar')
+    const dia1 = somarDias(dia0, 1)
+    w = sessao(w, em(dia1), 2, [...FAMILIAS, ...novas])
+    expect(totalAbertas(w)).toBe(3)
+    expect(ofertasNoDia(w, dia1)).toBe(1)
+    const original = achar(w)
+    for (const i of w.instancias.filter(i => i.estado === 'oferecida')) w = mudar(w, i, 'aceitar', dia1)
+    w = mudar(w, original, 'arquivar', dia1)
+    // Espera os cooldowns das pessoas e lugares (dois dias) sem cancelar nada aceito.
+    const dia3 = somarDias(dia1, 2)
+    w = sessao(w, em(dia3), 4, [...FAMILIAS, ...novas])
+    for (const i of w.instancias.filter(i => i.estado === 'oferecida')) w = mudar(w, i, 'aceitar', dia3)
+    expect(totalAbertas(w)).toBe(3)
+    expect(transicao(w, original.id, 'retomar', dia3, 4).ok).toBe(false)
+    const outra = w.instancias.find(i => i.estado === 'aceita' && i.id !== original.id && i.familia !== original.familia)!
+    w = mudar(w, outra, 'arquivar', dia3)
+    expect(transicao(w, original.id, 'retomar', dia3, 4).ok).toBe(true)
+  })
+  it('atualiza o paradeiro numa nova sessão no mesmo dia, sem reofertar nem mexer no snapshot', () => {
+    const w = seed()
+    const c = em(dia0, base(), 22)
+    const x = sessao(w, c, 1)
+    expect(ofertasNoDia(x, dia0)).toBe(2)
+    expect(x.instancias).toEqual(w.instancias)
+    expect(x.visita?.paradeiros).toEqual(c.paradeiros)
+    expect(sessao(x, c, 1)).toBe(x)
+  })
+  it('atrasar o relógio não reabre orçamento nem corrompe um run aceito', () => {
+    let { w, i } = oferta()
+    w = mudar(w, i, 'aceitar')
+    const ontem = somarDias(dia0, -1)
+    w = sessao(w, em(ontem), 2)
+    expect(ofertasNoDia(w, ontem)).toBe(0)
+    w = agir(w, i, 'pista', base(), ontem)
+    expect(cleanInstancia(achar(w))?.run.no).toBe('confirmar')
+  })
+})

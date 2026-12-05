@@ -1,7 +1,7 @@
 // Fronteira do save: snapshots validados de novo, histórico reexecutado sem efeitos.
 // Nunca confia em run.terminada nem em valores de recompensas avulsos vindos do disco.
 import { start, step, restaurar, type Ctx } from '../quest'
-import { WORLD_CATALOG } from '../stories'
+import { WORLD_CATALOG, WORLD_NPCS } from '../stories'
 import { unitById } from '../curriculum'
 import { chaveSegura, strings, texto, validarSnapshot } from './compilar'
 import { dataValida } from './contexto'
@@ -111,7 +111,7 @@ export function cleanInstancia(x: unknown): Instancia | null {
       (i.venceRetomada && (!dataValida(i.venceRetomada) || i.venceRetomada <= i.momento.dia)) || (i.ganchoDe && !chaveSegura(i.ganchoDe))) return null
     const s = i.slots
     if (!s || ![s.incidente, s.pessoa, s.lugar, s.objeto].every(s => s && chaveSegura(s.id) && texto(s.nome)) ||
-      !texto(s.incidente.necessidade) || !texto(s.pessoa.motivacao) || !texto(s.objeto.pista) || !Object.hasOwn(i, 'def') || !validarSnapshot(i)) return null
+      !Object.hasOwn(WORLD_NPCS, s.pessoa.id) || !texto(s.incidente.necessidade) || !texto(s.pessoa.motivacao) || !texto(s.objeto.pista) || !Object.hasOwn(i, 'def') || !validarSnapshot(i)) return null
     const r = reconstruir(i)
     return r ? { ...i, ...r } : null
   } catch { return null }

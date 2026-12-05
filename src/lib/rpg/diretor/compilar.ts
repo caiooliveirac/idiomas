@@ -1,5 +1,5 @@
 import { validate } from '../validate'
-import { start, type QuestDef, type Edge } from '../quest'
+import { start, step, type QuestDef, type Edge, type Run, type Ctx } from '../quest'
 import { WORLD_CATALOG, WORLD_NPCS, type Story } from '../stories'
 import { unitById } from '../curriculum'
 import { SKILLS } from '../skills'
@@ -85,11 +85,31 @@ export function validarSnapshot(i: Instancia): boolean {
         !strings(v.ensina) || v.ensina.some(u => unitById(u)?.lingua !== l.lingua) ||
         (v.opcoesGlosa && (!strings(v.opcoesGlosa) || v.opcoesGlosa.length !== v.opcoes.length))) return false
     }
-    // Cada final declarado precisa estar ligado ao grafo, inclusive o caminho de falha.
-    const visitados = new Set([d.inicio])
-    for (const no of visitados) for (const e of d.nos.find(n => n.id === no)?.saidas || []) visitados.add(e.para)
-    if (d.fins.some(f => !visitados.has(f))) return false
-    return validate(d, WORLD_CATALOG).ok
+    if (!validate(d, WORLD_CATALOG).ok) return false
+    // O validador prova ausência de softlock. Além disso, não basta declarar duas alternativas
+    // no papel: todos os finais precisam ser alcançáveis com as condições opcionais abertas.
+    const all = d.nos.flatMap(n => n.saidas)
+    const ctx: Ctx = {
+      skills: Object.fromEntries(all.filter(e => e.skill).map(e => [e.skill!.id, 99])),
+      eventos: all.map(e => e.evento).filter(Boolean), companheiros: all.map(e => e.com).filter(Boolean),
+    }
+    const itens: Record<string, number> = {}
+    for (const e of all) for (const [id, q] of Object.entries(e.requer || {})) itens[id] = Math.max(itens[id] || 0, q)
+    const inv = { items: itens, ops: [] }
+    const fila: Run[] = [start(d)], vistos = new Set<string>(), finais = new Set<string>()
+    for (let pos = 0; pos < fila.length; pos++) {
+      const run = fila[pos]
+      const chave = JSON.stringify([run.no, [...run.flags].sort()])
+      if (vistos.has(chave)) continue
+      if (vistos.size >= 20_000) return false
+      vistos.add(chave)
+      if (run.terminada) { finais.add(run.no); continue }
+      for (const e of d.nos.find(n => n.id === run.no)!.saidas) {
+        const r = step(d, WORLD_CATALOG, run, inv, e.id, ctx)
+        if (r.ok) fila.push(r.run)
+      }
+    }
+    return d.fins.every(f => finais.has(f))
   } catch { return false }
 }
 

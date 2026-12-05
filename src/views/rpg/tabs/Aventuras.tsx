@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { LearningEvent } from '../../../lib/events'
 import { iso } from '../../../lib/rpg/calendar'
 import { LUGARES } from '../../../lib/rpg/routines'
-import { SKILLS } from '../../../lib/rpg/skills'
+import { SKILLS, efetivos } from '../../../lib/rpg/skills'
+import { bonusClasse, type Classe } from '../../../lib/rpg/classes'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 import { nodeOf, options, type Ctx, type Edge } from '../../../lib/rpg/quest'
 import type { PilotLevel } from '../../../lib/rpg/pilot'
@@ -23,6 +24,7 @@ const NATUREZA = { ajuda: 'Ajuda cotidiana', misterio: 'Mistério histórico/cul
 const TOM = { cotidiano: 'Cotidiano', afeto: 'Afeto', humor: 'Humor', misterio: 'Mistério', descoberta: 'Descoberta', dilema: 'Dilema', ciencia: 'Ciência', cultura: 'Cultura', nostalgia: 'Nostalgia' }
 const DURACAO = { curta: 'Encontro curto', capitulos: 'Em capítulos', sazonal: 'Sazonal' }
 const ESTADO = { oferecida: 'Oferta', aceita: 'Em andamento', arquivada: 'Arquivada', abandonada: 'Abandonada', recusada: 'Recusada', concluida: 'Concluída', falhou: 'Outro caminho' }
+const MARCO = { oferta: 'Oferta', aceitar: 'Aceitou', recusar: 'Recusou', arquivar: 'Arquivou', retomar: 'Retomou', abandonar: 'Abandonou', passo: 'Escolha', ajuda: 'Pediu ajuda', restaurar: 'Voltou ao ponto seguro', expiracao: 'Resolvida na cidade' }
 const MOD = { conversa: 'Conversa', audio: 'Áudio', observacao: 'Observação', investigacao: 'Investigação', busca: 'Busca', negociacao: 'Negociação', producao: 'Produção' }
 const diaPt = (dia: string) => dia.split('-').reverse().join('/')
 const rotulo = (id: string) => id.replace(/[-_]/g, ' ')
@@ -39,6 +41,7 @@ function premios(r?: Recompensa) {
 interface Props {
   recursos: Recursos
   ctx: Ctx
+  classe: Classe | null
   minuto: number
   nivel: PilotLevel
   statesOf: (lang: string) => Map<string, UnitState>
@@ -64,7 +67,8 @@ export function Aventuras(props: Props) {
   const dia = iso(agora)
   const [retry, setRetry] = useState(0)
 
-  const contexto = (r: Recursos) => contextoEm(new Date(ref.current.minuto * 60_000), r, 'de', ref.current.nivel)
+  const skillsDe = (r: Recursos) => efetivos(r.skills, r.inv.items, ref.current.classe ? bonusClasse(ref.current.classe, r.skills) : {})
+  const contexto = (r: Recursos) => contextoEm(new Date(ref.current.minuto * 60_000), r, 'de', ref.current.nivel, { skills: skillsDe(r) })
   // Operações da UI são serializadas; enquanto um recibo está sendo salvo, as outras abas não
   // podem gravar uma cópia velha da bolsa. Na próxima visita, recupera recibos ainda pendentes.
   async function executar(comando?: (w: EstadoDiretor, r: Recursos) => Resultado | null) {
@@ -122,7 +126,7 @@ export function Aventuras(props: Props) {
   const i = estado.instancias.find(x => x.id === playing && x.estado === 'aceita')
   const voltar = () => { setPlaying(null); setEdge(null); setHint(null); setConfirmando(null); setErro('') }
   const go = async (i: Instancia, id: string, extra?: { tentativas: number; unidades: string[] }) => {
-    const ok = await executar((w, r) => jogar(w, i.id, i.run.no, id, dia, Date.now(), r, ref.current.ctx, extra))
+    const ok = await executar((w, r) => jogar(w, i.id, i.run.no, id, dia, Date.now(), r, { ...ref.current.ctx, skills: skillsDe(r) }, extra))
     if (ok) { setEdge(null); setHint(null) }
   }
   const ajuda = async (i: Instancia) => {
@@ -208,7 +212,7 @@ export function Aventuras(props: Props) {
         <p>Composição: {i.slots.incidente.nome} × {i.slots.objeto.nome} · {diaPt(i.momento.dia)}</p>
       </details>
       {i.historico.length > 1 && <details className="dir-details"><summary>Histórico</summary>
-        <ul>{i.historico.map((h, j) => <li key={j}>{diaPt(h.dia)} · {h.marco === 'passo' ? i.def.nos.flatMap(n => n.saidas).find(e => e.id === h.edge)?.texto || 'Escolha' : ESTADO[h.estado]}{h.texto ? ' — ' + h.texto : ''}</li>)}</ul>
+        <ul>{i.historico.map((h, j) => <li key={j}>{diaPt(h.dia)} · {h.marco === 'passo' ? i.def.nos.flatMap(n => n.saidas).find(e => e.id === h.edge)?.texto || 'Escolha' : MARCO[h.marco]}{h.texto ? ' — ' + h.texto : ''}</li>)}</ul>
       </details>}
       {confirmando === i.id ? <div className="dir-confirm" role="alert">
         <b>Abandonar esta aventura?</b><p>{i.abandono.texto}</p><p>Você não perde itens, dinheiro nem o progresso.</p>
@@ -230,7 +234,7 @@ export function Aventuras(props: Props) {
     {!!estado.visita?.novidades.length && <section className="dir-news"><h3 className="display">Desde a última visita</h3>
       <ul>{estado.visita.novidades.map((n, j) => <li key={j}>{n}</li>)}</ul></section>}
     <section className="dir-section" aria-label="Ofertas do dia">
-      {ofertas.length ? ofertas.map(card) : <p className="dir-empty">A cidade está tranquila por enquanto. Você pode revisitar uma aventura ou seguir explorando.</p>}
+      {ofertas.length ? <div className="dir-offers">{ofertas.map(card)}</div> : <p className="dir-empty">A cidade está tranquila por enquanto. Você pode revisitar uma aventura ou seguir explorando.</p>}
     </section>
     <section className="dir-section" aria-label="Em andamento"><h2 className="display">Em andamento <small>{aceitas.length}</small></h2>
       {aceitas.length ? aceitas.map(card) : <p className="dir-empty">As aventuras que você aceitar ficam aqui.</p>}</section>

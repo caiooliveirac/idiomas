@@ -41,7 +41,7 @@ export interface Incidente extends Slot { necessidade: string; tom?: Tom; intens
 export interface Pessoa extends Slot { motivacao: string } // id é o do NPC, nome vem do elenco
 export interface LugarSlot extends Slot {} // id é o de LUGARES (ou lugar novo da família)
 export interface Objeto extends Slot { pista: string }
-export interface Gramática {
+export interface Gramatica {
   incidentes: Incidente[]
   pessoas: Pessoa[]
   lugares: LugarSlot[]
@@ -127,7 +127,7 @@ export interface Familia {
   duracao: Duracao
   minutos: number
   origem: Origem
-  slots: Gramática
+  slots: Gramatica
   requer?: Requisitos
   /** Intervalo mínimo entre ofertas desta família, em dias (padrão 1). */
   cooldownDias?: number
