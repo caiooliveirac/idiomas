@@ -59,7 +59,7 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
         <section role="status" className="card p-4 grid gap-2" style={{ borderTop: `3px solid var(--${r.grade === 1 ? 'red' : 'ok'})` }}>
           <div className="flex gap-2 flex-wrap items-baseline">
             <b className="text-[17px]" style={{ color: r.grade === 1 ? 'var(--red)' : 'var(--ok)' }}>
-              {r.grade === 1 ? (pistas === 3 ? 'Resposta revelada' : 'Vamos corrigir') : r.independente ? 'Você lembrou!' : 'Termo correto, com apoio'}
+              {r.grade === 1 ? (pistas === 3 ? 'Resposta revelada' : s.consultouFonte ? 'Fonte consultada' : 'Vamos corrigir') : r.independente ? 'Você lembrou!' : 'Termo correto, com apoio'}
             </b>
             <span className="tag">{NOTAS[r.grade]}</span>
           </div>
