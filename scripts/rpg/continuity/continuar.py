@@ -275,15 +275,35 @@ def brief(row):
 Execute uma entrega jogável com implementação e revisão independente por outra IA no mesmo workspace. No DAG do Mission, a revisão final depende DIRETAMENTE de todas as partes de implementação e protótipo. Reserve ao revisor um fornecedor diferente dos implementadores efetivos. Antes de alterar código, confira a main, os PRs abertos, o mapa de execução e as pesquisas de #168. Se outra frente já cobriu parte do aceite, aproveite-a e ataque a lacuna restante. Não refaça a pesquisa. Verifique pelo ponto de entrada do jogador, com interação, consequência persistente, retomada e evidência de navegador. Inclua o vínculo às evidências e aos requisitos no mapa existente. Antes do PR final, reconcilie os requisitos RPG-01 a RPG-31 com código utilizável, PRs e pendências de validação. Se esta for a última rodada cadastrada e restar uma lacuna de gameplay da direção já aprovada demonstrável na main, acrescente uma próxima entrega pequena a rpgContinuity.rounds em docs/program-state.json no mesmo PR, com ID estável, proposedBy igual a {row['id']}, evidência da lacuna, aceite jogável, termos de sobreposição e dependências reais. Se todos os próximos passos exigirem evidência humana, uma decisão criativa nova ou uma entrega em outra frente, atualize rpgContinuity.waiting com a condição de retomada e o vínculo. Não cadastre trabalho novo só para manter a fila em movimento. Preserve o checkpoint de publicação do PR final. C3 com pessoas permanece registrado separadamente."""
 
 
+def load_program(tracking, preview):
+    if preview:
+        return json.loads(preview.read_text())['rpgContinuity']
+    main = api(f'{REPO}/contents/{PLAN}?ref=main', raw=True)
+    if 'rpgContinuity' in main:
+        tracking['main_seen'] = True
+        return main['rpgContinuity']
+    # Instalação transitória pelo operador: somente dados revisados de um commit imutável.
+    # Após a primeira leitura da main, retirada do programa é uma pausa explícita.
+    pin = STATE / 'bootstrap.sha'
+    if tracking.get('main_seen') or not pin.is_file():
+        raise RuntimeError(f'{PLAN} na main ainda não tem continuidade ativa')
+    sha = pin.read_text().strip()
+    if not re.fullmatch('[a-f0-9]{40}', sha):
+        raise ValueError('O bootstrap operacional exige um SHA completo revisado')
+    print(f'Registro inicial revisado em {sha}')
+    return api(f'{REPO}/contents/{PLAN}?ref={sha}', raw=True)['rpgContinuity']
+
+
 def run(apply, preview=None):
     if api('user')['login'] != OWNER:
         raise RuntimeError('A identidade GitHub não é a autora autorizada pelo Mission')
-    program = json.loads(preview.read_text()) if preview else api(f'{REPO}/contents/{PLAN}?ref=main', raw=True)
-    plan = program['rpgContinuity']
-    issues = list_issues()
     state = STATE / 'programa.json'
     tracking = json.loads(state.read_text()) if state.exists() else {'issues': {}, 'checkpoints': {}, 'proposals': {}}
     before = json.dumps(tracking, sort_keys=True)
+    plan = load_program(tracking, preview)
+    if apply and not json.loads(before).get('main_seen') and tracking.get('main_seen'):
+        atom(state, tracking)
+    issues = list_issues()
 
     def orchestra(n):
         path = ORCHESTRAS / f'idiomas-{int(n)}.json'

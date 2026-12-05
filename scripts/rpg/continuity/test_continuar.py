@@ -130,6 +130,23 @@ class Programa(unittest.TestCase):
         self.tracking['issues']['sumiu'] = 777
         with self.assertRaises(ValueError): self.select()
 
+    def test_bootstrap_only_before_first_canonical_main_and_with_fixed_sha(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(c,'STATE',Path(temp)):
+            with patch.object(c,'api',return_value={}):
+                with self.assertRaises(RuntimeError): c.load_program(self.tracking,None)
+                pin = Path(temp)/'bootstrap.sha'
+                pin.write_text('rpg/branch')
+                with self.assertRaises(ValueError): c.load_program(self.tracking,None)
+            pin.write_text(SHA)
+            def read(path, **args):
+                return {} if path.endswith('=main') else {'rpgContinuity':self.plan} if path.endswith(SHA) else None
+            with patch.object(c,'api',read), redirect_stdout(StringIO()):
+                self.assertEqual(self.plan,c.load_program(self.tracking,None))
+            with patch.object(c,'api',return_value={'rpgContinuity':self.plan}):
+                self.assertEqual(self.plan,c.load_program(self.tracking,None))
+            with patch.object(c,'api',read):
+                with self.assertRaises(RuntimeError): c.load_program(self.tracking,None)
+
     def test_activation_retries_without_new_issue(self):
         all_issues = [issue(287)]
         writes = []

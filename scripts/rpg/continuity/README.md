@@ -23,4 +23,6 @@ systemctl --user enable --now idiomas-rpg-continuar.timer
 systemctl --user start idiomas-rpg-continuar.service
 ```
 
+Se a revisão operacional terminar enquanto uma regressão independente bloqueia a integração do app, o operador pode gravar somente o SHA completo do commit revisado em `~/.local/state/idiomas-rpg/bootstrap.sha`. O timer lê o registro desse SHA apenas enquanto a main ainda não possui o campo. Após a primeira leitura canônica, retirar o registro da main interrompe o monitor mesmo que o arquivo de bootstrap ainda exista. Falha de rede nunca ativa o bootstrap.
+
 Consulte `systemctl --user list-timers idiomas-rpg-continuar.timer` e `journalctl --user -u idiomas-rpg-continuar.service -n 20`. Pause novos cadastros com `systemctl --user disable --now idiomas-rpg-continuar.timer`. O Mission continua responsável pelas missões que já recebeu.
