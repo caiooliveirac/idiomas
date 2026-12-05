@@ -3,31 +3,32 @@
 // Diário com o objetivo, ações do lugar (com o motivo quando uma não dá), desafio com fala real na língua do
 // lugar, ajuda escalonada, inventário, carteira e coleção com pistas. As regras moram em src/lib/rpg/;
 // esta tela só desenha e salva. A evidência vai para o log W01 como roleplay_turn 'done' (zero XP, D-91).
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
 import { speak } from '../../lib/claude'
-import { logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
+import { logEvent, readEvents, type LearningEvent } from '../../lib/events'
 import { TapText } from '../WordSheet'
-import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
-import { count, type Inventory } from '../../lib/rpg/items'
+import { glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
+import { count } from '../../lib/rpg/items'
 import { progress } from '../../lib/rpg/collections'
-import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type Run } from '../../lib/rpg/quest'
-import { MAP_COLLECTION } from '../../lib/rpg/pilot'
+import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type ChallengeAttempt, type Ctx } from '../../lib/rpg/quest'
 import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
-import { loadAdventure, loadBonds, loadProvenance, loadRun, loadSkills, saveAdventure, saveBonds, saveProvenance, saveSkills } from '../../lib/rpg/save'
-import { NIVEIS, SKILLS, niveis, nivel, praticar, proximo, type SkillLog } from '../../lib/rpg/skills'
-import { activeEvents, eventById, WORLD_EVENTS } from '../../lib/rpg/calendar'
-import { registrar, type Provenance } from '../../lib/rpg/provenance'
-import { lembrar } from '../../lib/rpg/bonds'
+import { updateBonds, loadBonds, type AdventureSnapshot } from '../../lib/rpg/save'
+import { SKILLS, efetivos, nivel, praticar } from '../../lib/rpg/skills'
+import { bonusClasse } from '../../lib/rpg/classes'
+import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
+import { useAdventure } from './useAdventure'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
+import { convidar, convites, encontrar, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
 import { Notebook } from './tabs/Notebook'
 import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
 import { Home } from './tabs/Home'
-import { Threads, useArcos } from './Threads'
-import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
+import { City } from './tabs/City'
+import { BancadaTab } from './tabs/Bancada'
+import { Threads } from './Threads'
 
 const PILOT_CATALOG = WORLD_CATALOG
 const PILOT_NPCS = WORLD_NPCS
@@ -35,65 +36,65 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 // avisa o mundo 3D (thread do mundo/HUD) que um companheiro passou a seguir ou deixou de seguir o jogador
 const announceCompanions = (w: BondWorld) => window.dispatchEvent(new CustomEvent('idiomas:rpg-companheiros', { detail: BONDS.filter(b => w.bonds[b.id]?.companheiro).map(b => b.id) }))
 
-const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'speak', escrever: 'write' }
 const REGION: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-claire': 'Saint-Claire (França)' }
 
 const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level)
 
-type Tab = 'diario' | 'pessoas' | 'bolsa' | 'casa' | 'caderno'
+// Visitante só está na cidade com o evento dele; skills dão rotas a mais.
+export function adventureContext(st: Pick<AdventureSnapshot, 'skills' | 'inv' | 'classe'>, eventos: string[]): Ctx {
+  return { eventos, skills: efetivos(st.skills, st.inv.items, bonusClasse(st.classe, st.skills)), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }
+}
+
+type Tab = 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'oficio'
 // o HUD pede uma aba ao abrir a Aventura (window 'idiomas:rpg-abrir', detail {aba}); a janela pode montar depois
 let pedida: Tab | null = null
-if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'pessoas', 'bolsa', 'casa', 'caderno'].includes(a)) pedida = a })
-
-export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
-  const [storyId, setStoryId] = useState(PILOT_ID)
+if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
+export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string; initialStoryId?: string; onClose: () => void }) {
+  const [storyId, setStoryId] = useState(initialStoryId)
   const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
   const def = story.def
   const lineFor = story.lineFor
-  const [st, setSt] = useState<{ inv: Inventory; run: Run } | null>(null)
-  const [bonds, setBonds] = useState<BondWorld | null>(null)
+  const { snapshot: st, commit, commitBancada, busy, error, reload } = useAdventure(def)
+  const [bondError, setBondError] = useState('')
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
   const [tab, setTab] = useState<Tab>(() => { const t = pedida || 'diario'; pedida = null; return t })
-  const [skills, setSkills] = useState<SkillLog>({})
-  const [prov, setProv] = useState<Provenance>({})
   const [reprises, setReprises] = useState<string[]>([])
-  const eventos = useMemo(() => activeEvents(new Date(), reprises), [reprises])
-  // visitante só está na cidade com o evento dele; skills dão rotas a mais
-  const ctx = useMemo(() => ({ eventos, skills: niveis(skills), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills])
+  // eventos do dia, hora do dia e o que está aberto agora (calendar.worldNow): rotas a mais, nunca a única
+  // o relógio anda com a janela aberta: a feira fecha, a noite chega, e as rotas mudam junto
+  const [minuto, setMinuto] = useState(() => Math.floor(Date.now() / 60000))
+  useEffect(() => { const t = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30_000); return () => clearInterval(t) }, [])
+  const eventos = useMemo(() => worldNow(new Date(minuto * 60000), reprises), [reprises, minuto])
+  // A revisão confirmada da bolsa/ofício também muda as rotas, mesmo sem prática nova.
+  const ctx = useMemo(() => st ? adventureContext(st, eventos) : {}, [eventos, st])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   // domínio por unidade, por língua: o log lido ao abrir mais o que se faz nesta sessão, pela mesma regra
   // de unitStates (dois dias diferentes sem ajuda), para o crescimento A0→B1 valer já durante o jogo
   const [evs, setEvs] = useState<Record<string, LearningEvent[]>>({})
-  // skills e procedência chegam junto com o inventário: nenhuma ação roda antes, para não salvar por cima
-  // de um registro ainda não lido
   useEffect(() => {
-    Promise.all([loadAdventure(def), loadSkills(), loadProvenance()]).then(([x, sk, pv]) => { setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
-  }, [])
-  // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
-  // progresso de cada história em memória: voltar a uma história antes do salvo terminar não perde passos
-  const runs = useRef<Record<string, Run>>({})
-  useEffect(() => {
-    if (!st) return
-    const cached = runs.current[def.id]
-    if (cached) setSt(s => s && { ...s, run: cached })
-    else loadRun(def).then(run => { runs.current[def.id] ||= run; setSt(s => s && { ...s, run: runs.current[def.id] }) })
-  }, [def])
-  useEffect(() => {
-    loadBonds().then(w0 => {
+    let active = true
+    updateBonds(current => {
       const d = today()
-      let w = tick(w0, d)
-      // a saudação sai do que o NPC lembra antes deste encontro; o convite do dia fica registrado
-      setGreet(Object.fromEntries(BONDS.map(b => [b.id, saudacao(w, b.id, d).tipo])))
-      for (const c of convites(BONDS, w)) w = convidar(w, c.bond.id, c.capitulo.id)
+      let w = tick(current, d)
+      if (active) setGreet(Object.fromEntries(BONDS.map(b => [b.id, saudacao(w, b.id, d).tipo])))
+      for (const invitation of convites(BONDS, w)) w = convidar(w, invitation.bond.id, invitation.capitulo.id)
       for (const b of BONDS) w = encontrar(w, b.id, d)
-      setBonds(w); saveBonds(w); announceCompanions(w)
-    })
+      return w
+    }, true).then(w => { if (active) { announceCompanions(w); reload() } })
+      .catch(() => { if (active) setBondError('Não foi possível carregar os vínculos. Reabra o diário para tentar de novo.') })
+    return () => { active = false }
   }, [])
-  // mistérios e histórias em capítulos (frente de mistérios): fios soltos do diário e espera em dias jogados
-  const arcos = useArcos(bonds ? bonds.dia : null)
-  const commitBonds = (w: BondWorld) => { setBonds(w); saveBonds(w); announceCompanions(w) }
+  const commitBonds = async (change: (w: BondWorld) => BondWorld) => {
+    try {
+      const w = await updateBonds(change)
+      announceCompanions(w); setBondError(''); reload()
+      return true
+    } catch {
+      setBondError('Não foi possível salvar essa mudança no vínculo. Tente de novo.')
+      return false
+    }
+  }
   useEffect(() => {
     for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setEvs(m => ({ ...m, [l]: [...ev, ...(m[l] || [])] }))).catch(() => {})
   }, [])
@@ -101,41 +102,43 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
 
   // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
-  if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
-  const { inv, run } = st
+  if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}>{error ? <p role="alert">{error} <button className="btn sm" onClick={reload}>Tentar de novo</button></p> : <p>Abrindo o diário…</p>}</GameWindow>
+  const { inv, run, bonds, provenance: prov } = st
   const node = nodeOf(def, run.no)
-  const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
 
-  const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
+  const go = async (edgeId: string, extra?: { tentativas: number; unidades: string[]; leu: boolean }) => {
     const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
     if (r.ok === false) { setMsg(r.motivo); return }
-    const e0 = nodeOf(def, run.no).saidas.find(x => x.id === edgeId)!
-    const sk = praticar(skills, def.id, e0)
-    if (sk !== skills) {
-      const subiu = SKILLS.filter(x => nivel(sk, x.id) > nivel(skills, x.id))
-      setSkills(sk); saveSkills(sk)
-      if (subiu.length) setTimeout(() => setMsg(m => `${m ? m + ' · ' : ''}${subiu.map(x => `${x.nome} subiu para ${nivel(sk, x.id)}.`).join(' ')}`), 0)
+    // A janela oferece seleção escrita. Só o áudio sem transcrição sustenta uma evidência de escuta.
+    if (r.evidencia) {
+      r.evidencia.modalidade = r.evidencia.modalidade === 'ouvir' && !extra?.leu ? 'ouvir' : 'ler'
+      if ((extra?.tentativas ?? 1) > 1) r.evidencia.tipo = 'assistida'
     }
-    const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, { quando: today(), lugar: nodeOf(def, run.no).lugar, regiao: nodeOf(def, run.no).regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc })
-    if (pv !== prov) { setProv(pv); saveProvenance(pv) }
-    if (e0.lembra && bonds) commitBonds(lembrar(bonds, e0.lembra.npc, e0.lembra.fato))
+    if (r.run.attempts) {
+      r.run.attempts = { ...r.run.attempts }
+      delete r.run.attempts[edgeId.replace(/-ajuda$/, '')]
+    }
+    if (!await commit(r.inv, r.run, edgeId)) { setOpen(null); return }
     if (r.evidencia) {
       const e = logEvent({
-        kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
+        kind: 'roleplay_turn', result: 'done', modality: r.evidencia.modalidade === 'ouvir' ? 'listen' : 'read', src: 'rpg',
         item: `${def.id}/${r.evidencia.edge.replace(/-ajuda$/, '')}`, hints: r.evidencia.tipo === 'assistida' ? 1 : 0,
         // independente só na 1ª tentativa sem ajuda; errar antes de acertar conta como prática assistida
-        meta: { rpg: def.id, tipo: r.evidencia.tipo === 'independente' && (extra?.tentativas ?? 1) === 1 ? 'independente' : 'assistida', tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
+        meta: { rpg: def.id, formato: 'selecao', tipo: r.evidencia.tipo === 'independente' && (extra?.tentativas ?? 1) === 1 ? 'independente' : 'assistida', tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
       }, r.evidencia.lingua)
       if (e) setEvs(m => ({ ...m, [e.lang]: [...(m[e.lang] || []), e] }))
     }
     const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
     setHint(null); setOpen(null)
-    commit(r.inv, r.run)
-    arcos.passo(def.id, r.run.terminada)
-    if (r.run.terminada && story.vinculo && bonds) {
-      commitBonds(concluir(bonds, story.vinculo.bond, story.vinculo.capitulo))
+    const edge = node.saidas.find(e => e.id === edgeId)!
+    const trained = praticar(st.skills, def.id, edge)
+    const gained = SKILLS.filter(sk => nivel(trained, sk.id) > nivel(st.skills, sk.id))
+    if (gained.length) setMsg(m => [m, ...gained.map(sk => sk.nome + ' subiu para ' + nivel(trained, sk.id) + '.')].filter(Boolean).join(' · '))
+    if (r.run.terminada && story.vinculo) {
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
+      const updated = await loadBonds()
+      announceCompanions(updated)
     }
   }
 
@@ -144,7 +147,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const opts = options(def, run, inv, ctx).map(o => ({ ...o, bloqueio: why(o.bloqueio && o.bloqueio
     .replace(/^precisa de (\S+) (\d)$/, (_, id, n) => `precisa de ${nomeSkill(id)} ${n} (sobe fazendo ações desse tipo)`)
     .replace(/^falta descobrir: (\S+)$/, (_, f) => FATOS[f] ? (f.startsWith('q-') ? FATOS[f] : `antes: ${FATOS[f]}`) : `falta descobrir: ${f}`)
-    .replace(/^só durante: (\S+)$/, (_, id) => `só durante o ${eventById(id)?.nome || id}`)
+    .replace(/^só durante: (\S+)$/, (_, id) => `só ${/^(manha|tarde|noite|aberto:.*)$/.test(id) ? '' : 'durante: '}${eventName(id)}`)
     .replace(/^(\S+) não está aqui agora$/, (_, id) => `${PILOT_NPCS[id]?.nome || id} não está aqui agora`)) }))
     // rota de skill ainda fechada fica visível (mostra o que a skill abriria); já feito some
     .filter(o => !o.bloqueio?.startsWith('já feito'))
@@ -153,34 +156,44 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const col = story.colecao && progress(inv, story.colecao)
   const euros = count(inv, 'euro')
 
+  const playStory = (id: string) => {
+    setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null)
+  }
+
   return (
     <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
       sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
+      {error && <p role="alert">{error}</p>}
+      {bondError && <p role="alert">{bondError}</p>}
+      <fieldset disabled={busy} className="min-w-0">
       <div className="seg mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
         <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
+        <button aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
         <button aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
         <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
         <button aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
+        <button aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
         <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
-      {tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} /> : tab === 'pessoas' ? (
+      {tab === 'cidade' ? <City onPlay={playStory} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={st.skills} prov={prov} bancada={st.bancada} classe={st.classe} busy={busy} onChange={commitBancada} /> : tab === 'bolsa' ? <Bag inv={inv} provenance={st.provenance} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={st.skills} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
-          onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
+          onPlay={playStory}
           onChange={commitBonds} />
-      ) : open ? (
-        <Challenge edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
-          onDone={(assisted, tentativas, unidades) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades })}
+      ) : open && node.saidas.some(e => e.id === open.id) ? (
+        <Challenge key={open.id} edge={open} attempt={run.attempts?.[open.id]}
+          remember={attempt => commit(inv, { ...run, attempts: { ...run.attempts, [open.id]: attempt } })} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
+          onDone={(assisted, tentativas, unidades, leu) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades, leu })}
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-2">
-            {HISTORIAS.map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => { setStoryId(h.id); setMsg(null); setHint(null) }}>{h.nome}</button>)}
+            {HISTORIAS.map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playStory(h.id)}>{h.nome}</button>)}
             {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
           </div>
-          <Threads fios={arcos.fios} atual={storyId} onPlay={id => { setStoryId(id); setMsg(null); setHint(null) }} />
-          {WORLD_EVENTS.filter(e => e.regiao === node.regiao).map(e => eventos.includes(e.id)
+          <Threads fios={st.fios} atual={storyId} onPlay={playStory} />
+          {WORLD_EVENTS.filter(e => e.regiao === node.regiao && def.nos.some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
           {run.terminada ? (
@@ -205,7 +218,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
                 ))}
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
-                <button className="btn sm" onClick={() => { const h = nextHelp(def, run); setHint({ nivel: h.nivel, texto: h.texto }); commit(inv, h.run) }}>Pedir ajuda</button>
+                <button className="btn sm" onClick={async () => { const h = nextHelp(def, run); if (await commit(inv, h.run)) setHint({ nivel: h.nivel, texto: h.texto }) }}>Pedir ajuda</button>
                 {run.checkpoint !== run.no && <button className="btn sm ghost" onClick={() => { setHint(null); commit(inv, restaurar(run)) }}>Voltar ao último ponto seguro</button>}
               </div>
               <button className="text-[12.5px] text-muted underline justify-self-start" onClick={() => { setHint(null); commit(inv, abandonar(def, run)) }}>Recomeçar esta história do início (itens e descobertas ficam)</button>
@@ -214,25 +227,28 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
           {col && story.colecao && <p className="text-[12.5px] text-muted">Mapa: {col.tem.length}/{story.colecao.pecas.length} peças{col.faltam[0] && !run.terminada ? ` · próxima pista: ${col.faltam[0].pista}` : ''}</p>}
         </div>
       )}
+      </fieldset>
     </GameWindow>
   )
 }
 
-function Challenge({ edge, line, states, hasHelp, helpLevel, onDone, onBack }: { edge: Edge; line: PilotLine; states: Map<string, UnitState>; hasHelp: boolean; helpLevel: number; onDone: (assisted: boolean, tentativas: number, unidades: string[]) => void; onBack: () => void }) {
-  const lvl = levelFor(line, app.global.langs[line.lingua]?.level, states)
+function Challenge({ edge, attempt, remember, line, states, hasHelp, helpLevel, onDone, onBack }: { edge: Edge; attempt?: ChallengeAttempt; remember: (a: ChallengeAttempt) => Promise<boolean>; line: PilotLine; states: Map<string, UnitState>; hasHelp: boolean; helpLevel: number; onDone: (assisted: boolean, tentativas: number, unidades: string[], leu: boolean) => void; onBack: () => void }) {
+  const lvl = attempt?.level ?? levelFor(line, app.global.langs[line.lingua]?.level, states)
   const v = line.nivel[lvl]
   const order = useMemo(() => shuffled(edge.id, v.opcoes.length), [edge.id, v.opcoes.length])
-  const [helped, setHelped] = useState(helpLevel >= 4)
-  const [showText, setShowText] = useState(line.modalidade !== 'ouvir')
-  const [wrong, setWrong] = useState<number[]>([])
-  const [right, setRight] = useState(false)
-  const [tapped, setTapped] = useState(false)
+  const picks = attempt?.picks || []
+  const wrong = picks.filter(i => i !== v.certa)
+  const right = picks.includes(v.certa)
+  const helped = !!attempt?.translation || helpLevel >= 4
+  const showText = line.modalidade !== 'ouvir' || helped || !!attempt?.transcript
+  const mark = (change: Partial<ChallengeAttempt>) => remember({ level: lvl, picks, ...attempt, ...change })
+  const [audioStarted, setAudioStarted] = useState(false)
   const who = line.npc ? PILOT_NPCS[line.npc] : null
-  const play = () => speak([{ text: v.fala, voice: line.npc ? `npc:${line.npc}` : undefined, language: line.lingua }], line.lingua).catch(() => {})
+  const play = () => speak([{ text: v.fala, voice: line.npc ? `npc:${line.npc}` : undefined, language: line.lingua }], line.lingua, 1, () => setAudioStarted(true)).catch(() => {})
   useEffect(() => { if (line.modalidade !== 'ler') play() }, [edge.id])
   // em escuta, ver o texto já é ajuda: a evidência sai como assistida
   // abrir o painel de uma palavra (tradução, IA) também é ajuda
-  const assisted = helped || tapped || (line.modalidade === 'ouvir' && showText)
+  const assisted = helped || !!attempt?.word || wrong.length > 0 || (line.modalidade === 'ouvir' && showText)
   // tocar na palavra abre o painel do Ler (tradução, IA, raio-X) só quando a fala é da língua atual,
   // para não gravar palavra francesa no léxico alemão
   const tappable = line.lingua === app.global.current
@@ -242,23 +258,23 @@ function Challenge({ edge, line, states, hasHelp, helpLevel, onDone, onBack }: {
 
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : 'Você fala'} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade} · {lvl}</p>
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : 'Resposta ao personagem'} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade === 'falar' ? 'escolha de resposta' : line.modalidade} · {lvl}</p>
       <div className="card p-3">
-        {showText ? (tappable ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setTapped(true) }} onKeyDownCapture={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).classList?.contains('w')) setTapped(true) }}><TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
-          : <p className="text-muted">Escute com atenção.</p>}
+        {showText ? (tappable ? <TapText text={v.fala} beforeOpen={() => attempt?.word ? Promise.resolve(true) : mark({ word: true })} glossFor={glossFor} className="text-[17px] leading-snug" /> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
+          : <p className="text-muted">{audioStarted ? 'Escute a fala da cena.' : 'Você pode ouvir a fala ou abrir a transcrição.'}</p>}
         {helped && <p className="text-[13.5px] text-muted mt-1">{v.glosa}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
           {line.modalidade !== 'ler' && <button className="btn sm" onClick={play}><Icon n="sound" size={16} /> Ouvir de novo</button>}
-          {!showText && <button className="btn sm ghost" onClick={() => setShowText(true)}>Ver o texto</button>}
-          {!helped && hasHelp && <button className="btn sm ghost" onClick={() => { setHelped(true); setShowText(true) }}>Mostrar tradução</button>}
+          {!showText && <button className="btn sm ghost" onClick={() => void mark({ transcript: true })}>Ver o texto</button>}
+          {!helped && hasHelp && <button className="btn sm ghost" onClick={() => void mark({ translation: true })}>Mostrar tradução</button>}
         </div>
         {showText && tappable && <p className="text-[12px] text-muted mt-1.5">Toque numa palavra para ver a tradução e pedir a explicação (conta como ajuda).</p>}
       </div>
       <p className="text-[15px]"><b>{v.pergunta}</b></p>
       <div className="grid gap-2">
         {order.map(i => (
-          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className={'btn text-left justify-start' + (right && i === v.certa ? ' y' : '')} disabled={(right && i !== v.certa) || wrong.includes(i)} aria-pressed={right && i === v.certa}
-            onClick={() => { if (right) return; if (i === v.certa) setRight(true); else setWrong([...wrong, i]) }}>
+          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className={'btn text-left justify-start' + (right && i === v.certa ? ' y' : '')} disabled={(!showText && !audioStarted && !right) || (right && i !== v.certa) || wrong.includes(i)} aria-pressed={right && i === v.certa}
+            onClick={() => { if (!right) void mark({ picks: [...picks, i] }) }}>
             <span>{v.opcoes[i]}{helped && v.opcoesGlosa && <span className="block text-[12.5px] text-muted">{v.opcoesGlosa[i]}</span>}</span>
           </button>
         ))}
@@ -268,10 +284,10 @@ function Challenge({ edge, line, states, hasHelp, helpLevel, onDone, onBack }: {
         <div className="grid gap-2">
           <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}><b>Certo.</b> {v.porque[v.certa]}</p>
           {units.length > 0 && <div className="text-[13.5px] grid gap-1">
-            <b>Você praticou</b>
-            {units.map(u => <p key={u!.id}>Eu consigo {u!.consigo}: {u!.chunks.slice(0, 3).map(c => `${c.t} (${c.pt})`).join(', ')}.{u!.gramatica ? <span className="block text-muted">{u!.gramatica}</span> : null}</p>)}
+            <b>Expressões desta conversa</b>
+            {units.map(u => <p key={u!.id}>Para {u!.consigo}: {u!.chunks.slice(0, 3).map(c => `${c.t} (${c.pt})`).join(', ')}.{u!.gramatica ? <span className="block text-muted">{u!.gramatica}</span> : null}</p>)}
           </div>}
-          <button className="btn justify-self-start" onClick={() => onDone(assisted, wrong.length + 1, v.ensina)}>Continuar</button>
+          <button className="btn justify-self-start" onClick={() => onDone(assisted, wrong.length + 1, v.ensina, showText)}>Continuar</button>
         </div>
       )}
       {!right && <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>}

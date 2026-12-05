@@ -1,55 +1,103 @@
-# Mapa de execução das propostas do RPG (RPG-01 a RPG-31)
+# Freiburg viva · mapa de execução do RPG
 
-Situação em 04/12/2026, 21h50 (Brasília), depois do merge do #250 e da abertura das sete frentes. Status: **jogável** (o jogador usa e vê o efeito), **em código** (núcleo testado, sem tela), **em andamento**, **pendente**, **adiado** (com condição), **rejeitado** (com motivo). Fonte das propostas: [rpg-visao-backlog.md](rpg-visao-backlog.md), escrito com o ChatGPT em 11 commits de 04/12 (`c511079` a `e73db47`). Este mapa não substitui o backlog nem a spec W24: diz o que já existe no código, quem está com cada item e o que falta. Atualize a coluna "Quem" quando uma frente pegar um item.
+O PR #254 reúne a restauração B 17, a investigação fotográfica e o acesso ao relógio pela banca. No Chromium, a visita a Herr Brandt pelo mapa e a entrega do objeto mudaram a vitrine 3D. O percurso em 390 × 844 passou pela troca de vidro, erro recuperável, ajuda, recarga, bancada offline e segunda visita. Os registros observados foram de leitura assistida em alemão. [PR de integração](https://github.com/caiooliveirac/idiomas/pull/254) · [Praça após a exposição](evidencias/feira-b17/praca.png) · [Bancada](evidencias/feira-b17/oficina-mobile.png) · [Percurso reproduzível](../scripts/world/feira-e2e.mjs)
 
-Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes com conteúdos diferentes. A parte r4t1 da missão #168 (issue #176) fixa a numeração canônica. Abaixo, "16a" é a primeira lista (itens/coleções, resiliência, travessia, descoberta/fabricação, curadoria) e "16b" a segunda (inventário, coleções+fabricação, motor resiliente, aventura entre idiomas, curadoria, diretor).
+Auditoria de 4 de dezembro de 2026. A base de revisão `499c633` fixa o conteúdo desta demonstração enquanto a main recebe outras frentes. O catálogo permanece com 25 idiomas. A cidade-piloto é Freiburg. O próximo destino serve para testar ida e volta com dois perfis linguísticos. O backlog conserva o escopo completo e os critérios de cada ID. A tabela registra o que o jogador consegue fazer, onde foi implementado e qual demonstração ainda falta. [Backlog de produto](rpg-visao-backlog.md) · [Estado do programa](program-state.json)
 
-## Onde cada coisa está
+## O que chega ao jogador
 
-- **Missão #168 (Freiburg viva)**, orquestrador do magalu, política "revisão": 48 partes, só documentos e fixtures, para na revisão do Caio. Cobre pesquisa, contratos e conteúdo de RPG-01 a RPG-31.
-- **Missão #122 (mundo conectado)**: motor de regiões com streaming, portais e clique para andar, salto visual da Alemanha, região da França e mapa-múndi atrás de "Mundo (beta)". Tudo na branch `mission/122`, ainda fora da main; revisão #188 rodando.
-- **Threads do projeto**: "Criar mundos 3D por idioma com NPCs" (cenário, chão, NPCs Meshy, figurantes #187, cachorros e crianças), "Criar interface de MMORPG no mundo 3D" (HUD, diário, duelo, rádio; #194 mapeia o HUD aos RPG-xx), "Integrar vozes da ElevenLabs" (vozes por NPC, falas dirigidas #196).
-- **Frentes do sandbox**: sete threads, divisão na seção seguinte.
+| Versão observada | Experiência | Limite observado |
+|---|---|---|
+| `main` com #205, #208, #212, #218, #225 e #242 | Em Jogar, Aventura abre o diário. Frau Yilmaz pede um mapa. Dá para comprar, trocar, fazer um favor ou ler o aviso de Brandt, obter fragmentos em alemão e francês, montar o mapa, consultar a bolsa e pedir ajuda. As falas têm versões A0/B1 e áudio. | A mudança de região acontece no diário. O fim anuncia o mapa na parede, mas a casa mobiliável e a rota seguinte ainda precisam existir no mundo. Vários interiores apenas abrem atividades de estudo. |
+| `main` com #239 | Na aba Vizinhos, Frau Keller convida para passear com Luna. Recusar, voltar em outro dia jogado e lembrar do encontro têm efeitos no arco. | O corpo do cachorro e os figurantes do W21 são uma frente diferente. A aba Cidade consulta os horários. Mover os corpos segundo essa agenda é outra integração. |
+| Branch `rpg/feira-jogavel`, #243–#247 | Duas bancas e personagens fixos na praça. O estojo da bússola B 17 chega com um broche. Comprar o visor custa euros, trocar consome o broche, investigar conserva os dois. Ficha e caderno revelam medida e formato. A oficina combina as peças. Vender, expor e guardar mudam a posse e o reencontro. No arquivo, distinguir a foto anterior ao reparo da cópia invertida reusa o mesmo grafo. | A bússola, seus documentos, a feira e as falas são ficção autoral. A bancada funciona na janela 2D sobre a praça. A qualidade do passeio, da conversa e das escolhas exige observação humana. |
+| `main` com #250 | Na Aventura, Brandt quer restaurar um relógio cuco. O original, a réplica e a peça simples permitem destinos diferentes. A estante mostra procedência, quatro habilidades abrem opções e o Weihnachtsmarkt oferece reprise. | A ligação física da banca ao seletor e à encomenda da bússola pertence à integração atual. Verificar a leitura dos saves de ambas as versões. |
+| `main` com #249 e #251 | O mundo oferece conversa livre com personas via URL assinada. A Aventura reúne os capítulos num registro de pacotes e mantém abas independentes. | O teste editorial de #249 usa simulação. A fala da B 17 e a conta comercial precisam de verificação em telefone. [Conversa e avaliação](voz-conversa.md) |
+| Branch `mission/122`, PR #237 | Streaming, portais e região francesa em revisão. | A transição física entre dois países ainda depende dessa integração. |
 
-## Item a item
+No recorte de revisão, a aba Cidade informa o paradeiro, o próximo turno e as novidades do mural. A busca pela gata Minka e a reprise do calendário podem ser acessadas sem sair da Aventura. O relógio e as rotinas consultam a hora do aparelho. A posição física das bancas da B 17 é fixa. [Calendário e rotinas #257](https://github.com/caiooliveirac/idiomas/pull/257)
 
-| ID | Proposta | Status | Já existe no código | Quem | Falta |
-|---|---|---|---|---|---|
-| RPG-01 | Contratos versionados, fixtures, eventos | em código (src/lib/rpg é o contrato; contratos em markdown da #168 viram referência) | `src/contracts/index.ts`, `LearningEvent` (W01) | #168 r2t1/r2t3 | contratos de NPC, item, quest, economia |
-| RPG-02 | Freiburg compacta, navmesh, orçamento mobile | em andamento (thread 3D: marcos de Freiburg) | Altstadt (W21), motor de regiões e salto visual em `mission/122` | #168 t1 (pesquisa Münsterplatz/OSM); thread 3D; #122 | decidir Freiburg real × Altstadt genérica; medir no celular |
-| RPG-03 | NPC com profissão, rotina, memória | em andamento (memória por NPC jogável; rotina por hora pendente) | NPCs por papel (`placeNpcs`), relação −3…3 no W06 (`scenario/memory.ts`) | #168 r7r7 (identidade); thread 3D (corpo) | agenda por hora (I-169), ID estável morador ↔ personagem W06 |
-| RPG-04 | Estabelecimentos com mecânica distinta | jogável (antiquário, oficina, banca, arquivo) | Interiores abrem abas (W23) | #168 t5/r2t6 (bíblia) | mercado, farmácia, restaurante jogáveis |
-| RPG-05 | Conversa por voz push-to-talk | jogável no site (botão Conversar; agentes no magalu; avaliação editorial r2 média 95) | ElevenLabs no servidor com cache por NPC (D-90), frases reais; conversa bidirecional com agente por idioma, persona, memória, teto e avaliação editorial (D-93, `server/convai.mjs`, `src/data/personas.json`, `docs/evidencias/voz-conversa/`) | #168 t2 (pesquisa feita, PR #189); thread de vozes | latência medida em aparelho; NPCs âncora novos ganham persona |
-| RPG-06 | Economia, ledger, inventário | jogável (euro, compra, venda) | euro como item do inventário, ledger por operação idempotente (D-91, liberado pelo Caio em 04/12) | **esta thread** | salários, preços e sinks além do piloto |
-| RPG-07 | Base/Job Lv, stats, skills úteis | jogável (skills das ações abrem rotas) | `levels.ts`: Base Lv, Job Lv, 15 skills, stats 1–99 por evidência | #168 r2t5 (matriz de utilidade) | skills com efeito no mundo |
-| RPG-08 | Motor de quests, 3 quests jogáveis | jogável (3 histórias, 5 com capítulos) | missões do dia W08 (`quests.ts`), cenários W06 | **esta thread** (núcleo); #168 r3r3t3/r4t3 (contratos) | ligar à praça e ao HUD |
-| RPG-09 | Aprendizagem transversal sem XP duplicado | jogável (evidência independente × assistida) | eventos W01, FSRS, recast, `xpFor` | #168 r5r5t2 | evidência assistida separada da independente |
-| RPG-10 | Diretor criativo adaptativo | pendente (depois do slice) | `director.ts`, `scenario/director.ts` | #168 r2t2 (pesquisa, PR #193) | provedor e orçamento |
-| RPG-11 | Eventos sociais, festival, dia/noite | jogável (Weihnachtsmarkt com reprise) | nada | #168 r6r6 | |
-| RPG-12 | Carreiras e patrimônio, casa | pendente (negócio próprio depois do slice) | nada | ninguém | depende de RPG-06/16 |
-| RPG-13 | Curadoria editorial de nomes e diálogos | pendente (revisão de nativo) | | #168 r4t2, r5r5t4 | revisão de falante nativo |
-| RPG-14 | Playtest com o Caio e amigos | pendente (precisa do slice publicado) | | ninguém | precisa de algo jogável (C2) |
-| RPG-15 | Motor de replicação por região | em andamento (#122) | motor de regiões em `mission/122` | #122 | pacote de região com missões e NPCs |
-| RPG-16a/16b | Itens, inventário, loot sem combate, coleções | jogável (inventário, coleção, procedência, estante) | nada | **esta thread** (núcleo); #168 r3r3t3 | catálogo real, UI de inventário |
-| RPG-17a/17b/18b | Quest resiliente, anti-softlock, ajuda escalonada, checkpoints | jogável (diário, ajuda em 5 níveis, checkpoints, validador) | nada (diário W23 lê só W08/W06) | **esta thread** (validador); #168 r3r3t2 (pesquisa feita, PR #190), r4t3 | diário e ajuda no HUD |
-| RPG-18a/19b | Travessia Freiburg ↔ segundo idioma | jogável (Alemanha → França → volta) | região França e mapa-múndi em `mission/122` | **esta thread** (viagem no núcleo); #122; #168 r3r3t4 | portal com quest de ida e volta |
-| RPG-19a/17b | Descoberta e fabricação | jogável (restauração na oficina) | nada | **esta thread** (receita atômica no núcleo) | |
-| RPG-20 | Curadoria de aventura, enigmas, classes | pendente (classes só depois do playtest) | | #168 r3r3t1 (Gemini), r4t2 | |
-| RPG-21b | Diretor com dificuldade narrativa ≠ linguística | jogável (mesma história, fala A0 ou B1 por língua) | CEFR por idioma (W13) | #168 r2t2 | |
-| RPG-22 | Quest multirrota | jogável (6 rotas para o cuco, 3 destinos) | | **esta thread** (rotas no grafo); #168 r5r5t3 | |
-| RPG-23 | Vínculos, animal, vizinho | jogável (Frau Keller e Luna, 3 capítulos) | `bonds.ts` (dias jogados, convite/recusa, memória limitada, marcos, companhia) e arco da vizinha Frau Keller e da cachorra Luna em 3 capítulos (`luna.ts`), aba Vizinhos na Aventura | **esta thread** (núcleo e 1º arco); #168 r5r5t5; thread 3D (corpo da Luna, seguir o jogador) | romance adulto, família, filhos, feira do bairro; corpo da Luna no mundo |
-| RPG-24 | Biblioteca de desafios linguísticos | jogável (32 desafios A0/B1) | duelo de cards, rádio (W23); 11 desafios da missão-piloto com fala real em alemão e francês, A0 e B1 (`pilotLines.ts`) | **esta thread** (piloto); #168 r5r5t4 | revisão de nativo; produção livre por voz |
-| RPG-25 | Arcos narrativos e variedade | jogável (mistério "O pão que encolheu", 3 capítulos com gancho em dias jogados; "Fios soltos" no Diário) | `arcos.ts` (capítulos, espera em dias jogados, fios soltos), `packs/misterio-pao.ts`, `views/rpg/Threads.tsx` | **Criar mistérios e histórias da cidade**; #168 r5r5t5 | episódio de 1120/1845; mais mistérios curtos |
-| RPG-26 | Motor de eventos e calendário de jogo | em código (calendário; overlay na thread 3D) | `week.ts` (calendário de estudo, não de mundo) | #168 r6r6t2/t4 | |
-| RPG-27 | Episódios históricos (1120, 1845) | em andamento (medidas de pão de 1270/1317/1320 no Münster já jogáveis no mistério do pão; 1120/1845 a seguir) | `packs/misterio-pao.ts` | **Criar mistérios e histórias da cidade**; #168 r6r6t1 (fontes, Gemini) | capítulo de 1120 (fundação e direito de mercado) ou 1845 |
-| RPG-28 | Agência e relações entre NPCs | em andamento (iniciativa e memória; relações entre NPCs pendentes) | NPC de vínculo convida por iniciativa própria e lembra de recusa e reencontro (`bonds.ts`) | **esta thread** (iniciativa); #168 r6r6t3/t6 | relações entre NPCs, desejos e reparação |
-| RPG-29 | Identidade persistente de NPC | em andamento (âncoras com corpo na thread 3D) | NPC Meshy com voz `npc:<id>` | #168 r7r7t2/t4; thread de vozes | âncora × residente × visitante |
-| RPG-30 | Pacotes de profissão e qualidade de conversa | pendente (pacote de profissão: astrônomo) | frases reais Tatoeba por NPC | #168 r7r7t3/t5 | |
-| RPG-31 | Calendário cultural (Fasnet, Natal) | em código (Weihnachtsmarkt com data verificada e reprise) | | #168 r7r7t1/t6 | |
+**Duas falhas encontradas na base** afetam o resultado que o jogador leva consigo. Aventura registrava seleção por botão como fala ou escrita conforme o verbo do roteiro. Também salvava bolsa e passo em documentos separados com atraso. A branch da bússola classifica a ação observada, mantém ajuda e tentativa no desafio e grava bolsa, procedência e diários juntos em `rpg/aventura`. Os registros antigos são lidos na migração. Verificar resposta errada, tradução, recarga, falha de gravação e ação concorrente antes do merge. [Aventura](../src/views/rpg/Adventure.tsx) · [Persistência](../src/lib/rpg/save.ts) · [Testes de retomada](../src/lib/rpg/save.test.ts)
 
-## Frentes do sandbox e divisão de arquivos (desde 04/12, 21h45)
+## Missões, contratos e convergência
 
-Sete threads trabalham em paralelo, cada uma num aspecto do sandbox. Cada frente entrega fatias jogáveis em PRs próprios e atualiza aqui a linha do que pegou (coluna Status das tabelas abaixo). Nenhuma frente pega item de outra.
+- **#168** encerra pesquisa em `mission/168` pelo #248. O inventário contou 20 partes integradas. A reorganização retirou 34 partes obsoletas da fila. Seis partes antigas já estavam em execução além do fechamento. O material preserva fontes, exemplos de conteúdo e fixtures. O código jogável parte de `main`. Repetir a bíblia ou a matriz de contratos ocuparia a mesma frente. [Missão #168](https://github.com/caiooliveirac/idiomas/issues/168) · [Fechamento #248](https://github.com/caiooliveirac/idiomas/issues/248)
+- **#137** compara a proposta de Codex no #139 à de Gemini no #140, com síntese posterior. **#122** cuida de regiões em `mission/122`, PR #237. **#141** compara corpos e animações às cegas. A oficina e o enigma aceitam o kit já disponível enquanto essas avaliações avançam. [#137](https://github.com/caiooliveirac/idiomas/issues/137) · [#237](https://github.com/caiooliveirac/idiomas/pull/237) · [#141](https://github.com/caiooliveirac/idiomas/issues/141)
+- **Os contratos executáveis** já são `QuestDef`, `QNode`, `Edge`, `Run`, `Inventory`, `CollectionDef`, o identificador do NPC/região e `LearningEvent`. Conteúdo fornece fatos descobertos, alternativas e efeitos. O motor testa pré-condições, consome itens, aplica a chave de operação e só então confirma o estado. A interface lê esse estado. A feira só emite evidência após confirmar a ação. O registro de `StoryPack` do #251 reúne os capítulos e mantém as abas de Aventura independentes. O teste de registro verifica IDs, elenco e alcançabilidade. Os contratos de diretor, perfil de residente e episódio histórico na #168 são propostas. [Motor](../src/lib/rpg/quest.ts) · [Validador](../src/lib/rpg/validate.ts) · [Contratos de referência #235](https://github.com/caiooliveirac/idiomas/pull/235) · [StoryPack #251](https://github.com/caiooliveirac/idiomas/pull/251)
+- **Convergência das implementações.** O #250, já na main, acrescentou estados e efeitos a `quest.ts`, `validate.ts`, `save.ts` e à janela Aventura. O seletor Aventura preserva o relógio e a banca oferece a B 17. As duas encomendas devem compartilhar migração, ledger e testes de recarga. A conversa livre do #249 parte do balão de um NPC âncora. Dentro da feira, a conversa sobre o acervo lê o desfecho e marca a ajuda sobre a pista no save. A voz usa o mesmo ID de Brandt. O orçamento financeiro e a memória entre as duas conversas ainda precisam de verificação conjunta. O texto autoral já funciona offline. D-90 contabiliza caracteres de TTS novo, o Scribe da bússola reserva segundos de áudio recebido e o #249 reserva minutos de sessão ConvAI. Cada provedor e unidade devem ser medidos separadamente antes de estabelecer um teto financeiro do conjunto. [Relógio #250](https://github.com/caiooliveirac/idiomas/pull/250) · [Voz #249](https://github.com/caiooliveirac/idiomas/pull/249)
+
+## Requisitos e responsáveis
+
+Os números sem prefixo na primeira coluna são IDs **RPG**. A numeração canônica de 16 a 21 segue o #216. AD-16 continua em 16/17, AD-17 em 18/19/21, AD-18 em 19, AD-19 em 16/17/20 e AD-20 em 20. Permanecem os critérios herdados por aquisição, recuperação de item, pistas, travessia interrompida, fabricação e utilidade das habilidades. [Concordância de todos os critérios, #216](https://github.com/caiooliveirac/idiomas/pull/216)
+
+| ID | Estado e efeito atual | Frente responsável e próximo aceite |
+|---|---|---|
+| 01 | Em desenvolvimento. O grafo, inventário, evidência W01 e persistência já executam as duas encomendas. | Integração, #243/#244/#247. Confirmar a migração dos saves dos PRs concorrentes. |
+| 02 | Em desenvolvimento. Altstadt tem navegação e colisões. Bancas, Bächle e silhueta do Münster entram na praça da branch. | Mundo 3D, W21/#246 e #122. Reconhecer os marcos sem legenda, alcançar oficinas e medir aparelho físico. |
+| 03 | Em desenvolvimento. Brandt e Meier têm pontos de retorno. A aba Cidade de #257 mostra a agenda de oito personagens, paradeiro e próximo horário. W06 e #239 guardam encontros. | Simulação, W06/W21/#246. Mudar hora e voltar à oficina, encontrar o profissional ou sua alternativa. |
+| 04 | Em desenvolvimento. Banca de peças negocia e a oficina restaura. | Economia e UI, #244/#246. Demonstrar também mecânicas diferentes em farmácia e restaurante. |
+| 05 | Em desenvolvimento. TTS D-90, microfone e texto com Brandt. Scribe testado com tráfego simulado. A conversa livre D-93 usa o SDK no site e cinco personas. | Voz, #245/#249. Medir do fim da fala ao primeiro som, custo real, interrupção, repetição e sotaque em celular. |
+| 06 | Em desenvolvimento. Euro, compra, troca e operação idempotente D-91. A rota gratuita funciona sem saldo. | Economia, #205/#244. Demonstrar encomenda e gasto útil em outra sessão. |
+| 07 | Em desenvolvimento. W08 mostra Base/Job e atributos. A bancada de #253 permite examinar, negociar, guardar e revender achados. Avaliação, Investigação e Barganha mudam informação ou preço. | Progressão, W08/#250/#253. Observar o efeito do equipamento e dos três modelos de ofício com um jogador. |
+| 08 | Em desenvolvimento. Há missões W06/W08, o piloto do mapa e o relógio na main, mais dois grafos da feira na branch. | Quests, #244. Jogar os três grafos pelo mundo, com desfecho observável e retorno. |
+| 09 | Em desenvolvimento. Ajuda, erro e seleção têm registro separado na branch. W01/FSRS/CEFR permanecem autoridades por idioma. | Pedagogia, #247. Revisar eventos após recarga e recuperar o conteúdo posteriormente em outro contexto. |
+| 10 | Pendente. W09 escolhe estudo, W06 dirige cenários. #193 estudou provedores e limites. | Diretor, W09/#193. Gerar duas propostas por interesse, validá-las e oferecer caminho offline. |
+| 11 | Em desenvolvimento. A feira altera bancas, atividades e a exposição no mundo. O calendário de #257 abre rotas por hora, evento e estabelecimento. | Calendário e cidade, #246/#250. Demonstrar troca de rotinas, mercadoria e visitantes no mesmo mapa. |
+| 12 | Adiada até validar o ciclo de compra e restauração. A aba Casa de #250 oferece estante, ainda sem gestão imobiliária. | Economia e patrimônio, #168/#250. Comparar dois negócios antes de escolher o primeiro imóvel administrável. |
+| 13 | Em desenvolvimento. Falas autorais A0/B1 e exemplos por profissão. #249 tem avaliação automatizada. | Editorial e voz, #218/#245/#249. Ouvir repetição, intenção, pronúncia e fatos com falante competente. |
+| 14 | Pendente em C3. A automação percorre interfaces e falhas. | QA e Caio, [C3 #272](https://github.com/caiooliveirac/idiomas/issues/272). Observar fluente e aprendiz, no telefone real, escolhendo e justificando rotas. |
+| 15 | Em desenvolvimento. `mission/122` oferece catálogo, manifesto de região e portais. | Viagens, #122/#237. Plugar outra encomenda regional por dados e voltar com o mesmo inventário em C4. |
+| 16 | Em desenvolvimento. Catálogo, bolsa e ledger reais. A bússola registra a primeira aquisição por ID, o relógio já expõe lembranças na estante. | Inventário, #244/#250. Testar procedência de várias unidades, seleção na estante e recuperação de item crítico. |
+| 17 | Em desenvolvimento. O mapa monta fragmentos. A restauração combina corpo e vidro por receita atômica. | Itens e fabricação, #201/#244. Completar conjunto local de três peças e coleção de duas regiões, com pistas das lacunas. |
+| 18 | Em desenvolvimento. Validador explora estados, ausências e perda. Diário tem ajuda e checkpoints. | Quests e persistência, #190/#244. Reabrir após falha escrita/rede e verificar recuperação sem segundo pagamento. |
+| 19 | Em desenvolvimento. Piloto passa DE → FR → DE no diário com perfil por língua. | Viagens, #205/#237. Transferir a posição ao portal físico e interromper o retorno sem perder nem cobrar item. |
+| 20 | Em desenvolvimento. Escolha de material, dedução por foto e encomenda. #236 já pesquisou padrões de exploração. | Conteúdo e economia, #236/#244. Comparar os três modelos de ofício de #253 em jogo antes de fechar classes. Coleções e negócios seguem em validação. |
+| 21 | Em desenvolvimento. Variantes A0/B1 preservam o mesmo problema. O gerador de histórias ainda é proposta. | Diretor e pedagogia, #193/#247. Rejeitar proposta inválida e repetir a aventura com dois perfis linguísticos diferentes. |
+| 22 | Em desenvolvimento. Compra, broche e investigação deixam saldos diferentes. Vender, expor e guardar deixam memórias diferentes. | Quests, #244/#250. Confirmar cada desfecho ao reencontrar o NPC, inclusive com ajuda ou sem dinheiro. |
+| 23 | Em desenvolvimento. O arco jogável Frau Keller/Luna inclui convite, recusa e retorno. | Relacionamentos, #239. Ver companhia no mundo e continuidade sem penalidade por ausência. Família e romance aguardam playtest do arco. |
+| 24 | Em desenvolvimento. Piloto traz 11 desafios DE/FR, a feira acrescenta leitura de evidências visuais. | Pedagogia, #209/#218/#247. Mostrar o que houve de escuta, leitura, seleção ou produção em cada registro. |
+| 25 | Em desenvolvimento. O mistério do pão em #256 abre três capítulos em dias jogados. O diário mostra os fios soltos e a escolha de cada capítulo afeta as rotas seguintes. Luna, mapa e bússola oferecem outras motivações. | Narrativa e diretor, #239/#244/#256/#193. Testar variedade e continuidade em três sessões. |
+| 26 | Em desenvolvimento. A feira local modifica a praça. #257 acrescenta mural, visitas, rotinas e atividades por horário ao calendário e à reprise de #250. | Calendário, #207/#250. Abrir, encerrar e repetir dois eventos por dados, inclusive uma interrupção recuperável. |
+| 27 | Em desenvolvimento. O mistério do pão usa as marcas históricas do Münster em uma investigação contemporânea. #203 curou fontes de 1120 e 1845. | Conteúdo histórico, #203/#256. O capítulo ferroviário ainda exige linha do tempo própria e volta à cidade atual. |
+| 28 | Em desenvolvimento. Keller convida e lembra da recusa. Brandt lembra o destino do objeto. | Simulação e vínculos, #239/#244. Dois NPCs precisam negociar um compromisso com recusa e reparação possíveis. |
+| 29 | Em desenvolvimento. IDs, pontos fixos e voz de Brandt/Meier. W21 oferece variação visual. | Simulação, #222/#246 e arte #141. Testar residente persistente e visitante temporário com fallback se a agenda mudar. |
+| 30 | Em desenvolvimento. Brandt responde pelo assunto e pelo objeto. #249 traz personas e avaliação. | Profissões e voz, #219/#245/#249. Validar duas especialidades com ações distintas, fontes datadas e revisão de diálogos. |
+| 31 | Em desenvolvimento. #204 levantou tradições. #250 implementa Natal e lembrança com procedência. A aba Cidade de #257 lista eventos, horários e o que vem a seguir. | Calendário e editorial, #204/#250. Reabrir festa arquivada e recuperar a lembrança após recarga. |
+
+Os 26 pontos da direção criativa também permanecem rastreáveis. As referências DC abaixo usam o estado e a evidência dos RPG-IDs acima.
+
+| Direção | Requisitos que a verificam |
+|---|---|
+| DC-1 visão, DC-2 pesquisa, DC-3 atividade antes da skill | RPG-07/08/13/14/20/22 e decisões de reuso abaixo |
+| DC-4 mundo, DC-5 NPC, DC-6 profissões, DC-7 voz | RPG-02/03/04/05/13/29/30 |
+| DC-8 atividades sem combate, DC-9 rotas, DC-10 idiomas, DC-11 coleções | RPG-08/15/16/17/18/19/20/22/24 |
+| DC-12 negócios, DC-13 progressão, DC-14 relações, DC-15 eventos | RPG-06/07/11/12/23/25/26/28/31 |
+| DC-16 história, DC-17 acontecimentos, DC-18 diretor, DC-19 aprendizagem, DC-20 retomada | RPG-09/10/18/21/24/25/26/27/28 |
+| DC-21 equipes, DC-22 reaproveitamento, DC-23 slice, DC-24 verificação, DC-25 continuidade, DC-26 auditoria | RPG-01/02/04/05/08/14/16/17/18/22 e checkpoints desta integração |
+
+### Fronteiras das 15 frentes de trabalho
+
+| Responsável técnico | Arquivos, branch ou PR de referência | Dependência para integrar |
+|---|---|---|
+| Mundo 3D e assets | W21, `src/lib/world`, `src/views/world3d`, #122/#141/#246 | IDs de estação e orçamento de cena. A arte final pode chegar depois. |
+| Simulação e NPCs | W06/W21, `scenario/memory.ts`, `world/fair.ts`, #222/#246 | ID persistente, local e ausência no contexto de quest. |
+| Voz e qualidade | W19, `server/tts.mjs`, `server/fairVoice.mjs`, `FairConversation.tsx`, #245/#249 | Persona e estado já gravado. Texto precisa funcionar sem serviço. |
+| Inventário e fabricação | Núcleo W24, `rpg/items.ts`, `collections.ts`, #244 | Catálogo e chave estável por aquisição e receita. |
+| Economia e patrimônio | W24, operações de `rpg/items.ts`, #205/#244/#250 | Ledger compartilhado e um negócio que justifique o gasto. |
+| Quests e investigação | Núcleo W24, `rpg/quest.ts`, `validate.ts`, `fair.ts`, #244 | Conteúdo declarativo executável com ausências e saldo zero. |
+| Níveis e reputação | W08, `game/levels.ts`, `skills.ts` no #250 | Duas rotas que demonstrem a utilidade de cada habilidade. |
+| Pedagogia adaptativa | W01/W09/W13, `events.ts`, `rpg/curriculum.ts`, #247 | Modalidade realmente observada, perfil por língua e histórico de ajuda. |
+| Relacionamentos e projetos | W24, `rpg/bonds.ts`, `luna.ts`, #239 | Dia jogado, consentimento e reencontro no mapa. |
+| Calendário e overlays | W21/W24, `world/fair.ts`, `fairScenery.ts`, calendário do #250 | Calendário alimenta a cena e o motor, com reprise. |
+| Conteúdo cultural, histórico e profissional | Curadoria W24, `rpg/fair.ts`, personas do #249, #203/#204 | Verificar fontes antes de usar fato real. Texto de ficção identificado. |
+| Diretor de missões | W06/W09, `lib/director.ts`, `scenario/director.ts`, #193 | Quest validável, faixa de custo do provedor e fallback autoral. |
+| Viagens e idiomas | W21, `world/atlas.ts` e `world/regions` em `mission/122`, #237 | Integrar via adaptador de região após revisão do motor. |
+| Interface e mobile | W23, `World3D.tsx`, `views/rpg`, HUD, #242/#246 | Receber opções válidas do motor, controlar foco e toque e retomar a janela. |
+| QA, observabilidade e integração | W24, `rpg/*.test.ts`, `server/*.test.ts`, #243/#248 | Revisão independente, C2 no navegador e C3 físico antes da publicação. |
+
+### Distribuição dos arquivos no sandbox
+
+As sete equipes já abertas no #251 mantêm estas áreas de autoria dentro das 15 frentes acima. O núcleo coordena mudanças no grafo e na interface comum.
 
 | Frente (thread) | Aspecto e itens | Arquivos que são dela |
 |---|---|---|
@@ -61,64 +109,25 @@ Sete threads trabalham em paralelo, cada uma num aspecto do sandbox. Cada frente
 | Criar coleções, loot e economia | DC-8, D-91, RPG-16a/16b | `items.ts`, `collections.ts`, `economia.ts` (novo), `views/rpg/tabs/Bag.tsx` |
 | Criar mistérios e histórias da cidade | DC-9, DC-16 (1120/1845), DC-18 depois | `relogio.ts`, `packs/misterio-*.ts`, `packs/historia-*.ts` |
 
-Regras para não colidir:
-- **História nova = um `StoryPack`** em `src/lib/rpg/packs/<nome>.ts` (itens, NPCs, vínculos, botões do diário, fatos, memórias, visitantes, `story()`), registrado com **uma linha** no fim de `PACKS` em `stories.ts`. A Aventura, o diário, Pessoas e o catálogo saem da soma dos pacotes; ninguém edita `Adventure.tsx` para isso. O teste `stories.test.ts` valida todo pacote (ids únicos entre frentes, anti-softlock, elenco).
-- **Ids com prefixo da frente** quando forem novos (item, NPC, quest e flag), para não colidir; `euro` é o único item comum.
-- **Gravação** nova no caminho `rpg/<frente>/…`, com load/save no módulo da própria frente (não em `save.ts`).
-- **Currículo** (`curriculum.ts`): só acrescentar unidades e chunks no fim das listas, nunca reescrever as existentes.
-- Mudança em arquivo de outra frente ou do núcleo (`quest.ts`, `validate.ts`, `Adventure.tsx`): peça à thread dona pelo coordenador, ou faça um PR pequeno só com isso e avise.
-- Fronteiras externas seguem: corpos e overlays no mundo 3D (thread 3D), o que fica sobre o mundo (HUD, evento `idiomas:rpg-abrir`), mp3 e personas (thread de voz; ela acha o mp3 pelo texto exato da fala, então avise quando mudar uma fala). Nada paga XP (D-84).
+Cada novo capítulo registrado em `PACKS` fornece seus próprios itens, elenco, fatos e dados do diário. Os testes de `stories.test.ts` verificam colisões de IDs. Prefixar os novos IDs por frente e acrescentar unidades curriculares ao fim da lista mantém os saves legíveis. Estado privativo de uma frente pode ficar em `rpg/<frente>/…`. Uma ação que mexa na carteira, no inventário ou em uma missão compartilhada precisa usar a mesma transação de `rpg/aventura`. A equipe do mundo recebe os eventos de HUD e companheiros. A equipe de voz usa o texto exato para localizar as gravações. [Registro](../src/lib/rpg/stories.ts) · [Abas de Aventura](../src/views/rpg/tabs) · [Decisões D-84, D-91 e D-93](../DECISIONS.md)
 
-## Direção criativa de 04/12, 21h25 (DC-1 a DC-26)
+## Pesquisa que mudou a implementação
 
-Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do GPT para o jogo"). Cada item aponta para o que entrega; não há documento novo.
+- **Identidade e permanência.** Ragnarok e o manual de rAthena distinguem a definição do NPC, o ponto no mapa e o estado do personagem. Brandt tem ID, banca e voz estáveis. Stardew Valley, Animal Crossing e The Sims orientam a visita seguinte por lembrança, convite e local previsível. A experiência com Luna usa dias jogados. Palia e Potion Craft orientam o ciclo de obter material, combinar, negociar e decidir o destino do objeto. [rAthena, comandos de NPC](https://github.com/rathena/rathena/blob/master/doc/script_commands.txt) · [Estudo de vínculos #195](https://github.com/caiooliveirac/idiomas/pull/195) · [Coleções e fabricação #236](https://github.com/caiooliveirac/idiomas/pull/236) · [Potion Craft](https://store.steampowered.com/app/1210320/PotionCraftAlchemistSimulator/)
+- **Conhecimento como avanço.** Chants of Sennaar, Outer Wilds e Return of the Obra Dinn sugerem deixar o jogador verificar uma hipótese usando duas observações. Na oficina, a medida sozinha deixa dois vidros candidatos. No arquivo, a rachadura sozinha também serve para a cópia espelhada. Disco Elysium orienta o teste futuro de uma habilidade que abra uma fonte ou interpretação. Doran e Parberry descrevem motivações de NPC e ações compostas em mais de 750 quests de quatro MMORPGs. Aqui a pergunta de autoria é o que o profissional quer conservar e quais custos cada rota produz. [Doran e Parberry](https://www.pcgworkshop.com/archive/doran2011prototype.pdf) · [Outer Wilds](https://www.mobiusdigitalgames.com/outer-wilds.html) · [Obra Dinn](https://obradinn.com/media/prerelease.html) · [Disco Elysium](https://store.steampowered.com/app/632470/Disco_Elysium__The_Final_Cut/)
+- **História e simulação.** Pentiment, Discovery Tour e Kingdom Come inspiram reencontrar os mesmos espaços em contextos históricos distintos, com profissões e fontes locais. Para a ferrovia, o ponto de partida já pesquisado é 1845. Os storylets de Emily Short separam condições, acontecimento e efeitos. Usar estados para agenda e compromisso, semente persistida para aparência e desempate de visitantes, e escolher por utilidade quando houver dois objetivos concorrentes. Uma árvore de comportamento só justifica o custo se o movimento exigir prioridades interrompíveis. O capítulo histórico e o diretor de acontecimentos continuam pendentes. [História #203](https://github.com/caiooliveirac/idiomas/pull/203) · [Discovery Tour](https://www.ubisoft.com/en-us/game/assassins-creed/discovery-tour) · [Storylets](https://emshort.blog/2019/11/29/storylets-you-want-them/) · [Simulação #217](https://github.com/caiooliveirac/idiomas/pull/217)
+- **O que observar no playtest.** A teoria da autodeterminação associa autonomia e competência percebidas ao prazer de jogar. O fluente pode preferir gastar um objeto, gastar dinheiro ou investigar. Pedir que explique o que o levou a voltar ao arquivo e como descartou a foto errada. Ao iniciante, observar se a glosa permite a mesma dedução e se o diário distingue a ajuda. Testar recusa do convite e retorno depois da pausa. A resposta é qualitativa até haver sessões reais. [Ryan, Rigby e Przybylski](https://doi.org/10.1007/s11031-006-9051-8)
 
-| Item | Status | Onde |
-|---|---|---|
-| DC-1 Jogo, não exercício com 3D | jogável | a Feira das Descobertas: investigar, escolher rota, restaurar, decidir o destino |
-| DC-2 Referências e reuso | em andamento | pesquisas da #168 (vão em PR para revisão); motor próprio, porque o núcleo já existe e é pequeno |
-| DC-3 Atividade primeiro, skill depois | jogável | `relogio.ts` (atividade) → `skills.ts` (só 4 skills, cada uma com rota que abre) |
-| DC-4 Freiburg compacta e reconhecível | em andamento | thread 3D: Münster, Kaufhaus, Bächle, Münstermarkt |
-| DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
-| DC-6 Profissão como universo | em andamento | frente de profissões: pacote do astrônomo (`packs/astronomo.ts`) |
-| DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
-| DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar |
-| DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina; mistério do pão: 3 saídas por capítulo, escolhas viram memória dos NPCs e itens que abrem rotas no capítulo seguinte |
-| DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |
-| DC-11 Coleção e procedência | jogável | `provenance.ts`, estante na aba Casa |
-| DC-12 Negócios e patrimônio | pendente | venda ao antiquário já existe; negócio próprio depois |
-| DC-13 Níveis, skills, reputação | jogável (skills); pendente (reputação) | `skills.ts`; reputação vira memória de NPC |
-| DC-14 Relações e vida | jogável | `bonds.ts`, Frau Keller e Luna |
-| DC-15 Eventos e temporadas | em código | `calendar.ts` (Weihnachtsmarkt, reprise); overlay na thread 3D |
-| DC-16 História viva | em andamento | medidas de pão no Münster (fato real) no mistério do pão; capítulo de 1120 ou 1845 a seguir (fontes na #168) |
-| DC-17 Cidade que gera acontecimentos | pendente | depois do calendário: acontecimentos por regra |
-| DC-18 Diretor adaptativo | pendente | depois de 3 histórias escritas à mão (para ter o formato) |
-| DC-19 Pedagogia sem interromper | jogável | todo desafio muda algo no mundo; ajuda conta como assistida |
-| DC-20 Nunca preso | jogável | validador com NPC ausente, item perdido, sem dinheiro, sem skill, evento que acaba |
-| DC-21 Frentes paralelas | em andamento | sete frentes do sandbox + 3D, interface e voz; divisão de arquivos acima |
-| DC-22 Parar de planejar | feito | #168 pausada; trabalho novo só como fatia jogável |
-| DC-23 Vertical slice | jogável | Feira das Descobertas + Luna (segunda interação no mesmo motor) |
-| DC-24 Verificação de diversão | em andamento | teste "quem já fala alemão acharia graça?": investigação e escolha sim; precisa playtest |
-| DC-25 Governança | em andamento | esta tabela e a de cima |
-| DC-26 Auditoria e próximo passo | feito | auditoria na thread; próximo passo escolhido sozinho |
+### Reuso e custo de integração
 
-## Núcleo jogável desta thread (`src/lib/rpg/`)
+Verificação de licença, manutenção e ambiente em 04/12/2026. Os projetos abaixo estavam ativos ou com releases disponíveis. O custo de produção inclui integração, testes, tamanho e manutenção mesmo quando a biblioteca tem licença gratuita.
 
-Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e sem pagar XP. Serve de demo isolada (C1) para a revisão do design e de base para os contratos da #168, que podem trocar nomes e formatos.
+| Projeto | Compatibilidade, qualidade e decisão |
+|---|---|
+| Three.js, MIT, r187 | Já instalado e testado pelo W21. Mesclar as geometrias das bancas por material e reaproveitar o kit com autoria/licença. Medir o quadro no telefone antes de ampliar o bairro. [Projeto](https://github.com/mrdoob/three.js) |
+| rAthena, GPL-3.0, C++ | Manual e scripts têm exemplos executáveis de NPC no mapa, estados de personagem e receitas. Um servidor de MMORPG aumentaria a infraestrutura e exigiria revisão de compatibilidade e licença. Reutilizar o padrão no motor TypeScript existente. [Repositório e licença](https://github.com/rathena/rathena) |
+| OSM2World, MIT, Java | Candidato a conversão offline de um pequeno recorte. Acrescenta preparação de geometria, simplificação e controle do peso dos assets. Os dados OSM têm ODbL e exigem atribuição. Registrar fonte, recorte, versão e condições de redistribuição da base se usada. A praça desta branch usa geometria autoral. [OSM2World](https://github.com/tordanik/OSM2World) · [Licença OSM](https://www.openstreetmap.org/copyright) · [Medição e cidade #192](https://github.com/caiooliveirac/idiomas/pull/192) |
+| inkjs, MIT, v2.4.0 | Runtime TypeScript para narrativa Ink em navegador. Útil se a autoria exigir texto ramificado mais extenso. Hoje duplicaria variáveis, salvamento e validação já exercitados pelo grafo. Medir esse custo em uma história antes de adotar. [Projeto](https://github.com/y-lohse/inkjs) |
+| chess.js, BSD-2-Clause, v1.4.0 | Biblioteca TypeScript de regras, movimentos legais e finais. Adequada a um tabuleiro 2D com testes próprios. Interface, oponente e motivo narrativo ainda custariam trabalho. Adiada até um residente ou evento tornar uma partida desejável. [Projeto e licença](https://github.com/jhlywa/chess.js) |
 
-- `items.ts`: catálogo tipado (origem, usos, raridade por descoberta, item de missão protegido) e inventário com operações idempotentes por id de operação.
-- `collections.ts`: conjuntos com peças, progresso, pistas das faltantes e receita de montagem atômica.
-- `quest.ts`: quest como grafo de estados (passos, rotas alternativas, checkpoints, ajuda escalonada em 5 níveis, viagem com retorno garantido), aplicada por um motor que só aceita transições declaradas.
-- `validate.ts`: validador anti-softlock que explora todos os estados alcançáveis e reprova a quest se algum estado não tiver caminho até o final, se uma pista pedir item inexistente ou se uma recompensa puder ser paga duas vezes.
-- `curriculum.ts` e [rpg-arquiteto-falas.md](rpg-arquiteto-falas.md): currículo "eu consigo…" por língua, regras de escrita de fala, domínio por unidade e crescimento de A0 para B1.
-- `pilotLines.ts`: fala, pergunta e opções de cada desafio da missão-piloto, no nível do perfil da língua do desafio.
-- `save.ts`: inventário em `rpg/inv`, progresso em `rpg/quest-<id>`, vínculos em `rpg/bonds`, e `activeQuest(lang)` para o marcador do HUD.
-- `bonds.ts` (RPG-23/28): vínculos com capítulos em dias **jogados** (um mês fora conta um dia), convite por iniciativa do NPC, recusa respeitada (ele não insiste, o jogador pode pedir depois), memória limitada com marcos permanentes, saudação pelo que o NPC lembra (reencontro sem culpa) e companhia opcional. Sem medidor de afeto.
-- `luna.ts`: primeiro vínculo, a vizinha Frau Keller e a cachorra Luna. Capítulos: passear com comandos curtos (A0), a pata machucada (veterinária imediata e sem enigma; cuidados fictícios; cobertor por pedido, compra ou de casa) e o Schlossberg (a história da Luna; depois ela pode acompanhar o jogador). 12 falas A0/B1 e 8 unidades novas no currículo alemão.
-- `relogio.ts`: a Feira das Descobertas (o relógio cuco do Herr Brandt), com 10 falas A0/B1, rotas por investigação, skill, evento e amizade, e três destinos com consequência.
-- `skills.ts`: Avaliação, Investigação, Barganha e Fabricação, que sobem por ações distintas e abrem rotas (nunca a única).
-- `calendar.ts`: eventos do mundo com janela de data verificada e reprise; `provenance.ts`: procedência de objetos e lembranças.
-- `stories.ts`: registro de `StoryPack` (uma linha por pacote); catálogo, elenco, diário, saudações, fatos, memórias e visitantes saem da soma. O evento `idiomas:rpg-companheiros` avisa o mundo 3D quem acompanha o jogador.
-- `src/views/rpg/tabs/` (Bolsa, Pessoas, Casa, Habilidades, Aprendi): uma aba por arquivo, cada uma de uma frente.
-- `src/views/rpg/Adventure.tsx`: janela "Aventura" do modo Jogar (diário, desafio, ajuda, bolsa, carteira e coleção); a thread do HUD monta o botão, a opção no balão da Frau Yilmaz e o marcador.
-- `pilot.ts`: a missão-piloto do backlog (feirante em Freiburg, fragmento do mapa na França, volta e exposição em casa) como fixture, com variantes A0 e B1.
+**Próxima decisão depois de C2.** Levar uma pessoa fluente e uma iniciante à mesma banca, observar uma decisão concreta, uma interrupção e uma segunda visita. Verificar também toque e legibilidade em iPhone/Android físicos, orçamento de renderização, privacidade, custo e latência de voz na conta contratada. O teste de conversa da bússola usou transporte simulado e microfone sintético. O #249 guarda avaliações editoriais próprias em `docs/evidencias/voz-conversa/`. A leitura da assinatura retornou `401 missing_permissions`. O próximo passo está atribuído ao playtest C3 na #272. A experiência observada e o parecer editorial orientam a decisão de integração e publicação. Expansão territorial e experimentos de negócios retomam depois desse resultado. [Prática de voz](audio-elevenlabs.md) · [W21](specs/W21-mundo-3d.md) · [W23](specs/W23-hud-jogo.md)

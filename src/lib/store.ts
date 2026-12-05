@@ -31,10 +31,13 @@ export async function initStore() {
 
 const P = (n: string) => (S.uid ? `data/users/${S.uid}/` : 'local/') + n
 const LS = {
-  get(k: string) { try { return JSON.parse(localStorage.getItem('id:' + k) || 'null') } catch { return null } },
+  get(k: string, strict: boolean) {
+    try { return JSON.parse(localStorage.getItem('id:' + k) ?? 'null') }
+    catch (error) { if (strict) throw error; return null }
+  },
   set(k: string, v: unknown) { try { localStorage.setItem('id:' + k, JSON.stringify(v)) } catch { /* sem storage */ } },
   del(k: string) { try { localStorage.removeItem('id:' + k) } catch { /* */ } },
-  list(p: string) {
+  list(p: string, strict: boolean) {
     const out: DocData[] = []
     try {
       for (let i = 0; i < localStorage.length; i++) {
@@ -42,19 +45,19 @@ const LS = {
         const rest = k.slice(p.length + 4)
         if (k.startsWith('id:' + p + '/') && !rest.includes('/')) out.push({ id: rest, ...JSON.parse(localStorage.getItem(k)!) })
       }
-    } catch { /* */ }
+    } catch (error) { if (strict) throw error }
     return out
   },
 }
 
-export async function get<T = DocData>(n: string): Promise<T | null> {
-  if (!S.db) return LS.get(P(n))
+export async function get<T = DocData>(n: string, { strict = false } = {}): Promise<T | null> {
+  if (!S.db) return LS.get(P(n), strict)
   const s = await S.db.doc(P(n)).get()
   return s.exists ? s.data() : null
 }
 
-export async function list<T = DocData>(n: string): Promise<T[]> {
-  if (!S.db) return LS.list(P(n)) as T[]
+export async function list<T = DocData>(n: string, { strict = false } = {}): Promise<T[]> {
+  if (!S.db) return LS.list(P(n), strict) as T[]
   const q = await S.db.collection(P(n)).limit(1000).get()
   return q.docs.map((d: any) => ({ id: d.id, ...d.data() }))
 }

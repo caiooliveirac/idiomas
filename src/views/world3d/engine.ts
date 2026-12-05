@@ -14,6 +14,8 @@ import type { Look } from '../../lib/world/worlds'
 import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, type Rig } from './build'
 import { extrasFor, along, reverseT, BASES, type Extra } from '../../lib/world/variants'
 import { cobble, grass } from './textures'
+import { hasFair, BRANDT_STALL, FAIR_ANCHORS } from '../../lib/world/fair'
+import { fairSquare, fairStall } from './fairScenery'
 
 export interface EngineOpts {
   canvas: HTMLCanvasElement
@@ -24,6 +26,7 @@ export interface EngineOpts {
   accent: string
   base?: string
   beastAlive: boolean
+  fairExhibit?: boolean
   onNear: (n: Near | null) => void
   onInteract: (n: Near) => void
   onReady?: (info: { kit: boolean; ms: number }) => void
@@ -36,6 +39,7 @@ export interface Engine {
   turn(dYaw: number): void
   interact(): void
   setNpcs(placed: Placed[], stations: Station[]): void
+  setFairExhibit(visible: boolean): void
   setQuality(q: 'alta' | 'leve'): void
   quality(): 'alta' | 'leve'
   dispose(): void
@@ -142,13 +146,17 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   })
   const mixers: THREE.AnimationMixer[] = []
   let beastObj: THREE.Object3D | null = null
-  const props = await Promise.all(w.props.map(p => prop(p, base, p.kind === 'arena' && o.beastAlive ? (b) => {
+  const feira = hasFair(w)
+  if (feira) scene.add(fairSquare())
+  const props = await Promise.all(w.props.map(p => (feira && fairStall(p)) || prop(p, base, p.kind === 'arena' && o.beastAlive ? (b) => {
     beastObj = b
     const clips = (b.userData.clips || []) as THREE.AnimationClip[]
     const c = clips.find(x => /Flying_Idle/.test(x.name)) || clips[0]
     if (c) { const m = new THREE.AnimationMixer(b.userData.root || b); m.clipAction(c).play(); mixers.push(m) }
   } : undefined)))
   props.forEach(x => scene.add(x))
+  const compass = feira ? scene.getObjectByName(BRANDT_STALL)?.children.find(o => o.userData.anchorId === FAIR_ANCHORS.exhibit.id) : undefined
+  if (compass) compass.visible = !!o.fairExhibit
 
   const col = colliders(w)
   // para a câmera não entrar em prédio nem ficar dentro de copa de árvore
@@ -219,7 +227,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   }
 
   // câmera em órbita atrás do jogador
-  const C = { yaw: 0, pitch: 0.42, dist: coarse ? 7.5 : 8.5, tx: P.x, tz: P.z, arm: 1 }
+  const C = { yaw: 0, pitch: feira ? 0.22 : 0.42, dist: coarse ? 7.5 : 8.5, tx: P.x, tz: P.z, arm: 1 }
   const keys = new Set<string>()
   const stickV = { x: 0, y: 0 }
 
@@ -538,6 +546,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     roll() { if (P.roll <= 0) { P.roll = 0.62; if (Math.hypot(P.vx, P.vz) < 0.5) { P.vx = Math.sin(P.yaw) * 3; P.vz = Math.cos(P.yaw) * 3 } } },
     turn(d) { C.yaw += d },
     interact() { if (near) o.onInteract(near) },
+    setFairExhibit(visible) { if (compass) compass.visible = visible },
     setNpcs(placed, stations) { placedNow = placed; void buildNpcs(placed, stations) },
     setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
     quality: () => q,

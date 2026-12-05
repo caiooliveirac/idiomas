@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { go } from '../state'
 import { cover } from '../lib/covers'
 import { GRID_W, GRID_H, type Station, type Npc } from '../lib/game/city'
+import { FAIR_ANCHORS, fairMapAnchors, fairResident, fairResidentName } from '../lib/world/fair'
 import type { Gear } from '../lib/game/rpg'
 
 const TW = 54, TH = 27, ZS = 26
@@ -94,7 +95,10 @@ const SHIRTS = ['#3d6f8e', '#8e4b3d', '#4b7d4f', '#7a5a9c', '#9c7a2e', '#2e7f7a'
 const HAIRS = ['#2b1d18', '#4a2c1d', '#1f1d1a', '#6b4a2a', '#8a8580', '#3c2e22', '#b07a3a']
 const SKINS = ['#efd0b2', '#d8a882', '#a8744f', '#e5ba95', '#7a5236', '#f0c9a5', '#c4926a']
 
-export interface CityProps { code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string }
+export interface CityProps {
+  code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string
+  fair?: { open: boolean; exposed: boolean; brandtMemory?: string; onOpen: (id: string) => void }
+}
 
 /** Rola até uma seção da página (`#id`) ou troca de aba. */
 export function goTo(target: string) {
@@ -102,7 +106,15 @@ export function goTo(target: string) {
   go(target)
 }
 
-export default function CityMap(p: CityProps) {
+const npcLabel = (npc: Npc) => fairResidentName(npc.id) || npc.role
+function enterNpc(p: CityProps, npc: Npc) {
+  if (p.fair && fairResident(npc.id) && npc.go === '#feira') p.fair.onOpen(npc.id)
+  else goTo(npc.go)
+}
+
+export default function CityMap(props: CityProps) {
+  const anchors = fairMapAnchors(props.fair ? props.code : '', props.npcs, props.fair?.brandtMemory)
+  const p = { ...props, npcs: anchors.npcs, anchors }
   const cv = useRef<HTMLCanvasElement | null>(null)
   const [rot, setRot] = useState(0)
   const [nearSt, setNearSt] = useState<Station | null>(null)
@@ -119,6 +131,7 @@ export default function CityMap(p: CityProps) {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (data.current.fair?.open) return
       const t = e.target as HTMLElement | null
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return
       const c = cv.current
@@ -131,7 +144,7 @@ export default function CityMap(p: CityProps) {
       else if (k === 'e') setRot(x => (x + 1) % 4)
       else if (k === 'enter' && !t?.closest('button, a, summary')) {
         const st = data.current.stations.find(s => s.id === S.current.st), np = data.current.npcs.find(n => n.id === S.current.npc)
-        if (st) { e.preventDefault(); goTo(st.go) } else if (np) { e.preventDefault(); goTo(np.go) }
+        if (st) { e.preventDefault(); goTo(st.go) } else if (np) { e.preventDefault(); enterNpc(data.current, np) }
       }
     }
     const up = (e: KeyboardEvent) => { S.current.keys.delete(e.key.toLowerCase()) }
@@ -164,6 +177,7 @@ export default function CityMap(p: CityProps) {
 
       // movimento: teclas em direção de tela, convertidas para o piso
       let sx = 0, sy = 0
+      if (d.fair?.open) { st.keys.clear(); st.dp = [0, 0]; st.tx = st.ty = null }
       const k = st.keys
       if (k.has('arrowleft') || k.has('a')) sx -= 1
       if (k.has('arrowright') || k.has('d')) sx += 1
@@ -189,7 +203,11 @@ export default function CityMap(p: CityProps) {
 
       const ns = d.stations.find(s => distSt(s, st.px, st.py) < 0.75) || null
       if ((ns?.id || '') !== st.st) { st.st = ns?.id || ''; setNearSt(ns) }
-      const nn = ns ? null : d.npcs.find(n => Math.hypot(n.x - st.px, n.y - st.py) < 1.1) || null
+      const nn = ns ? null : !d.fair ? d.npcs.find(n => Math.hypot(n.x - st.px, n.y - st.py) < 1.1) || null : d.npcs.reduce<Npc | null>((best, n) => {
+        const dist = Math.hypot(n.x - st.px, n.y - st.py)
+        if (dist < 1.1 && (!best || dist < Math.hypot(best.x - st.px, best.y - st.py))) return n
+        return best
+      }, null)
       if ((nn?.id || '') !== st.npc) { st.npc = nn?.id || ''; setNearNpc(nn) }
 
       // desenho
@@ -221,11 +239,29 @@ export default function CityMap(p: CityProps) {
           },
         })
       }
+      for (const stall of d.anchors.stalls) {
+        items.push({ z: depth(stall.x, stall.y, r), draw: () => {
+          prism(ctx, stall.x - 0.32, stall.y - 0.145, 0, 0.64, 0.29, 0.235,
+            '#785337', '#5c3e29', '#384f49', th.line, r, ox, oy)
+          const exhibit = d.anchors.exhibit
+          if (stall.id === FAIR_ANCHORS.brandtStall.id && exhibit) {
+            const [vx, vy] = proj(exhibit.x, exhibit.y, exhibit.h, r, ox, oy)
+            ctx.beginPath(); ctx.ellipse(vx, vy, 4, 3, 0, 0, Math.PI * 2)
+            ctx.fillStyle = d.fair?.exposed ? '#b89455' : '#41605b'; ctx.fill()
+            if (d.fair?.exposed) {
+              ctx.strokeStyle = '#9b3a36'; ctx.beginPath(); ctx.moveTo(vx, vy - 3); ctx.lineTo(vx, vy + 3); ctx.stroke()
+            }
+          }
+          const [lx, ly] = proj(stall.x, stall.y, 1.6, r, ox, oy)
+          ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center'
+          ctx.fillStyle = th.ink; ctx.fillText(stall.name, lx, ly)
+        } })
+      }
       d.npcs.forEach((n, i) => {
         items.push({
           z: depth(n.x, n.y, r), draw: () => {
             const [nx, ny] = proj(n.x, n.y, 0, r, ox, oy)
-            person(ctx, nx, ny, { shirt: SHIRTS[(n.tint + i) % SHIRTS.length], hair: HAIRS[(n.tint * 3 + i) % HAIRS.length], skin: SKINS[(n.tint * 5 + i) % SKINS.length], facingLeft: n.x > GRID_W / 2, phase: now / 400 + i, label: st.npc === n.id ? n.role : undefined, mark: n.done ? '✓' : '!' }, th)
+            person(ctx, nx, ny, { shirt: SHIRTS[(n.tint + i) % SHIRTS.length], hair: HAIRS[(n.tint * 3 + i) % HAIRS.length], skin: SKINS[(n.tint * 5 + i) % SKINS.length], facingLeft: n.x > GRID_W / 2, phase: now / 400 + i, label: st.npc === n.id ? npcLabel(n) : undefined, mark: n.done ? '✓' : '!' }, th)
           },
         })
       })
@@ -266,6 +302,7 @@ export default function CityMap(p: CityProps) {
     if (s) { const cands: V2[] = [[s.x + s.w / 2, s.y + s.d + 0.5], [s.x + s.w / 2, s.y - 0.5], [s.x - 0.5, s.y + s.d / 2], [s.x + s.w + 0.5, s.y + s.d / 2]]; [tx, ty] = cands.filter(([a, b]) => !blocked(a, b)).sort((a, b) => Math.hypot(a[0] - S.current.px, a[1] - S.current.py) - Math.hypot(b[0] - S.current.px, b[1] - S.current.py))[0] || [wx, wy] }
     S.current.tx = Math.max(0.5, Math.min(GRID_W - 0.5, tx)); S.current.ty = Math.max(0.5, Math.min(GRID_H - 0.5, ty))
   }
+  const currentNpc = nearNpc && (p.npcs.find(n => n.id === nearNpc.id) || nearNpc)
   const dp = (x: number, y: number) => { S.current.dp = [x, y]; if (x || y) S.current.tx = S.current.ty = null }
   const padBtn = (x: number, y: number, l: string, aria: string) => <button type="button" className="btn sm ghost" style={{ minHeight: 36, padding: 0, width: 38 }} aria-label={aria} onPointerDown={() => dp(x, y)} onPointerUp={() => dp(0, 0)} onPointerLeave={() => dp(0, 0)}>{l}</button>
 
@@ -290,14 +327,14 @@ export default function CityMap(p: CityProps) {
       </div>
       <div className="mt-2 min-h-[44px] flex items-center justify-between gap-3 flex-wrap text-sm">
         {nearSt ? (<><span><b className="font-semibold">{nearSt.label}</b> <span className="text-muted">· {nearSt.sub}</span></span><button className="btn sm" onClick={() => goTo(nearSt.go)}>Entrar (Enter)</button></>)
-          : nearNpc ? (<><span className="max-w-[60ch]"><b className="font-semibold">{nearNpc.role}:</b> {nearNpc.line}</span>{!nearNpc.done && <button className="btn sm" onClick={() => goTo(nearNpc.go)}>Aceitar (Enter)</button>}</>)
+          : currentNpc ? (<><span className="max-w-[60ch]"><b className="font-semibold">{npcLabel(currentNpc)}:</b> {currentNpc.line}</span>{!currentNpc.done && <button className="btn sm" onClick={() => enterNpc(p, currentNpc)}>{fairResident(currentNpc.id) ? 'Visitar a feira (Enter)' : 'Aceitar (Enter)'}</button>}</>)
             : <span className="text-muted">Toque no piso ou use as setas / WASD para andar. Q e E giram o mapa. Moradores com ! têm um desafio para você.</span>}
       </div>
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer text-muted">Lista de prédios e desafios</summary>
         <ul className="grid gap-1.5 mt-2">
           {p.stations.map(s => <li key={s.id} className="flex justify-between gap-3"><span><b className="font-semibold">{s.label}</b> <span className="text-muted">· {s.sub}</span></span><button className="btn sm ghost" onClick={() => goTo(s.go)}>Ir</button></li>)}
-          {p.npcs.map(n => <li key={n.id} className="flex justify-between gap-3"><span><b className="font-semibold">{n.done ? '✓ ' : '! '}{n.role}:</b> <span className="text-muted">{n.line}</span></span>{!n.done && <button className="btn sm ghost flex-none" onClick={() => goTo(n.go)}>Ir</button>}</li>)}
+          {p.npcs.map(n => <li key={n.id} className="flex justify-between gap-3"><span><b className="font-semibold">{n.done ? '✓ ' : '! '}{npcLabel(n)}:</b> <span className="text-muted">{n.line}</span></span>{!n.done && <button className="btn sm ghost flex-none" onClick={() => enterNpc(p, n)}>Ir</button>}</li>)}
         </ul>
       </details>
     </section>

@@ -72,7 +72,8 @@ export default function ExportData() {
           ...Object.fromEntries(EXTRA.map((n, i) => [n, extra[i]])), ...Object.fromEntries(EXTRA_DOCS.map((n, i) => [n, docs[i]])),
         }
       }
-      const json = JSON.stringify(buildExport(app.global, langs), null, 1)
+      const rpg = await db.list('rpg', { strict: true })
+      const json = JSON.stringify({ ...buildExport(app.global, langs), rpg }, null, 1)
       const r = await save(`idiomas-backup-${today()}.json`, json, 'application/json')
       setMsg(r === 'ok' ? `Backup de ${used.length} idioma(s) pronto (${Math.round(json.length / 1024)} KB).` : r === 'declined' ? 'Download cancelado.' : 'Não consegui salvar o arquivo (' + r + ').')
     } catch { setMsg('Não consegui juntar os dados. Tente de novo.') } finally { setBusy(false) }
@@ -80,7 +81,7 @@ export default function ExportData() {
 
   return (
     <Panel title="Exportar e importar">
-      <p className="text-sm text-muted mb-3">Tudo o que o app guarda, de todos os idiomas em uso: perfil, cards com o estado do FSRS, dias, textos, léxico, biblioteca, eventos e cenários. Serve de backup e para levar a outro programa.</p>
+      <p className="text-sm text-muted mb-3">Tudo o que o app guarda, de todos os idiomas em uso: perfil, cards com o estado do FSRS, dias, textos, léxico, biblioteca, eventos, cenários e aventuras do RPG. Serve de backup e para levar a outro programa.</p>
       <div className="flex flex-wrap gap-2">
         <button className="btn sm y" disabled={busy} onClick={() => run('json')}>Baixar tudo (JSON)</button>
         <button className="btn sm" disabled={busy} onClick={() => run('csv')}>Baixar cards (CSV)</button>

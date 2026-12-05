@@ -15,3 +15,13 @@ const emb = Object.fromEntries(kit.map(k => [k.id, readFileSync('public/' + k.fi
 const kitTag = `<script>window.__IDIOMAS_KIT=${JSON.stringify(emb)}</script>`
 writeFileSync('dist/artifact.html', head.trim() + '\n' + kitTag + '\n' + body.trim() + '\n')
 console.log('dist/artifact.html', (Buffer.byteLength(head + kitTag + body) / 1024).toFixed(0) + ' KB')
+
+// O arquivo de revisão abre direto no navegador, inclusive sem o site que hospeda os assets.
+if (process.argv[2] === '--standalone') {
+  const localHead = head.replace(/<link\s+[^>]*\brel=["'](?:icon|apple-touch-icon|preconnect)["'][^>]*>/gi, '')
+    .replace(/<link\s+[^>]*href=["']https:\/\/fonts\.googleapis\.com[^>]*>/gi, '')
+  const viewport = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+  writeFileSync(process.argv[3], `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">${viewport}
+${localHead}</head><body>${kitTag}
+${body}</body></html>\n`)
+}

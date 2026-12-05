@@ -1,0 +1,251 @@
+// Aba Ofício (frente "skills e classes que mudam o mundo"): a bancada do Herr Brandt. Moradores trazem
+// objetos; o jogador escolhe o que examinar, lê e ouve os indícios em alemão, dá o parecer ou decide se
+// compra. As regras moram em src/lib/rpg/bancada.ts; aqui só se desenha e se grava.
+// A evidência vai para o log W01 como roleplay_turn 'done' (zero XP, D-91), assistida se pediu tradução.
+import { useMemo, useState } from 'react'
+import { Icon } from '../../world3d/hud/icons'
+import { speak } from '../../../lib/claude'
+import { logEvent } from '../../../lib/events'
+import { count, type Inventory } from '../../../lib/rpg/items'
+import { registrar, type Provenance } from '../../../lib/rpg/provenance'
+import { EQUIP, SKILLS, efetivos, nivel, type SkillLog } from '../../../lib/rpg/skills'
+import { WORLD_CATALOG } from '../../../lib/rpg/stories'
+import {
+  FAIXAS, LOJA, casosDoDia, renovar, comprar, comprarFerramenta, confianca, decidir, dispensar, estados, examesMax, examinar, faixaDe,
+  itemDe, precoCompra, precoVenda, restam, taxa, traduzir, vender, visivel, CONFIANCA_FIEL, type Bancada as B, type Caso,
+} from '../../../lib/rpg/bancada'
+import { CASOS } from '../../../lib/rpg/bancadaCasos'
+import type { BancadaChange } from '../../../lib/rpg/bancadaSave'
+import { OFICIOS, bonusClasse, escolherOrigem, jobLv, oficioAtual, trocarModelo, virarAprendiz, type Classe, type Modelo } from '../../../lib/rpg/classes'
+
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
+export interface BancadaProps {
+  inv: Inventory
+  skills: SkillLog
+  prov: Provenance
+  bancada: B
+  classe: Classe
+  busy: boolean
+  onChange: (next: BancadaChange) => Promise<boolean>
+}
+
+export function BancadaTab({ inv, skills, prov, bancada, classe, busy, onChange }: BancadaProps) {
+  const [aberto, setAberto] = useState<string | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const dia = today()
+  // A primeira ação da rodada nova persiste a renovação junto com seu resultado.
+  const b = useMemo(() => renovar(CASOS, bancada, dia), [bancada, dia])
+  const sk = useMemo(() => efetivos(skills, inv.items, bonusClasse(classe, skills)), [skills, inv, classe])
+  const hoje = casosDoDia(CASOS, dia, b)
+  const meus = CASOS.filter(c => count(inv, itemDe(c)) > 0)
+
+  async function apply(r: R, extra = '') {
+    const provenance = registrar(prov, inv, r.inv, WORLD_CATALOG, { quando: dia, lugar: 'Antiquariat Brandt', regiao: 'de-altstadt', quest: 'skills-bancada', titulo: 'Bancada do Herr Brandt', com: r.com || 'herr-brandt' })
+    const ok = await onChange({ inv: r.inv, skills: r.skills, provenance, bancada: r.b, classe })
+    if (ok) {
+      const up = SKILLS.filter(x => nivel(r.skills, x.id) > nivel(skills, x.id))
+      const levels = up.map(x => `${x.nome} subiu para ${nivel(r.skills, x.id)}.`).join(' ')
+      setMsg([r.msg, levels, extra].filter(Boolean).join(' ') || null)
+    }
+    return ok
+  }
+
+  const caso = aberto ? CASOS.find(c => c.id === aberto) : null
+  if (caso) return <fieldset disabled={busy}>
+    <CasoView c={caso} b={b} inv={inv} skills={skills} sk={sk} dia={dia} msg={msg} setMsg={setMsg}
+      onBack={() => { setAberto(null); setMsg(null) }} apply={apply} />
+  </fieldset>
+
+  const fiel = confianca(b) >= CONFIANCA_FIEL
+  return (
+    <fieldset className="grid gap-4" disabled={busy}>
+      <section>
+        <h3 className="display text-[17px] mb-1">Bancada do Herr Brandt</h3>
+        <p className="text-[13.5px]">Moradores trazem objetos ao antiquário. Uns querem saber se é antigo e quanto vale; outros querem vender. Você examina, cruza os indícios e decide. Errar não prende: amanhã chegam outros objetos.</p>
+        <p className="text-[12.5px] text-muted mt-1">Pareceres certos: {confianca(b)} · taxa por parecer: {taxa(b)} €{fiel ? ' (clientes fiéis)' : ` · com ${CONFIANCA_FIEL} certos, o Brandt manda clientes que pagam mais`}</p>
+      </section>
+      <section className="grid gap-2">
+        <h4 className="text-[14px] font-semibold">Hoje na bancada</h4>
+        {hoje.map(c => {
+          const f = b.feitos[c.id]
+          return <button key={c.id} className="btn text-left justify-start" onClick={() => { setAberto(c.id); setMsg(null) }}>
+            <Icon n={f ? 'check' : c.tipo === 'venda' ? 'bag' : 'diamond'} size={18} />
+            <span><span lang="de">{c.objeto.de}</span> <span className="text-muted text-[13px]">· {c.objeto.pt}</span>
+              <span className="block text-[12.5px] text-muted">{c.dono} · {c.tipo === 'venda' ? `quer vender (pede ${c.pede} €)` : 'pede um parecer'}{f ? ` · ${f.acertou ? 'você acertou' : 'você errou'}` : b.abertos[c.id] ? ' · em andamento' : ''}</span></span>
+          </button>
+        })}
+        {hoje.length === 0 && <p className="text-muted">Nada na bancada hoje.</p>}
+      </section>
+      {meus.length > 0 && <section className="grid gap-2">
+        <h4 className="text-[14px] font-semibold">Comprados por você</h4>
+        {meus.map(c => <div key={c.id} className="flex flex-wrap gap-2 items-center">
+          <span className="text-[13.5px]"><span lang="de">{c.objeto.de}</span> <span className="text-muted">· {WORLD_CATALOG.get(itemDe(c))?.glosa}</span></span>
+          <button className="btn sm" onClick={() => {
+            const r = vender(skills, inv, WORLD_CATALOG, c, sk)
+            if (r.ok === false) { setMsg(r.motivo); return }
+            void apply({ ...r, b })
+          }}>Vender ao Brandt por {precoVenda(c, sk)} €</button>
+        </div>)}
+        <p className="text-[12.5px] text-muted">O que você guarda fica na estante da aba Casa, com a procedência. Com mais Avaliação ou Barganha, o Brandt paga mais.</p>
+      </section>}
+      <OficioPanel c={classe} skills={skills} certos={confianca(b)} onChange={c2 => onChange({ inv, skills, provenance: prov, bancada: b, classe: c2 })} setMsg={setMsg} />
+      <Ficha skills={skills} sk={sk} inv={inv} onBuy={item => {
+        const r = comprarFerramenta(inv, WORLD_CATALOG, item)
+        if (r.ok === false) { setMsg(r.motivo); return }
+        const def = WORLD_CATALOG.get(item)!
+        void apply({ b, skills, inv: r.inv, msg: `Você comprou: ${def.glosa}.`, com: def.origem })
+      }} />
+      {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
+    </fieldset>
+  )
+}
+
+type R = { b: B; inv: Inventory; skills: SkillLog; msg: string; com?: string }
+
+function CasoView({ c, b, inv, skills, sk, dia, msg, setMsg, onBack, apply }: { c: Caso; b: B; inv: Inventory; skills: SkillLog; sk: Record<string, number>; dia: string; msg: string | null; setMsg: (m: string | null) => void; onBack: () => void; apply: (r: R, extra?: string) => Promise<boolean> }) {
+  const a = b.abertos[c.id]
+  const feito = b.feitos[c.id]
+  const [autentico, setAutentico] = useState<boolean | null>(a?.veredito?.autentico ?? null)
+  const [faixa, setFaixa] = useState<number | null>(a?.veredito?.faixa ?? null)
+  const lista = estados(c, a, sk).filter(visivel)
+  const sobra = restam(c, a, sk)
+  const decidido = !!a?.decidido
+  const ouvir = (t: string) => speak([{ text: t, language: 'de' }], 'de').catch(() => {})
+  const fail = (m: string) => setMsg(m)
+
+  return (
+    <div className="grid gap-3">
+      <button className="btn sm ghost justify-self-start" onClick={onBack}>← Bancada</button>
+      <div>
+        <p className="display text-[19px]" lang="de">{c.objeto.de}</p>
+        <p className="text-[13px] text-muted">{c.objeto.pt} · {c.dono} · {c.tipo === 'venda' ? `quer vender por ${c.pede} €` : 'pede um parecer'}</p>
+      </div>
+      <p className="text-[12.5px] text-muted">Exames: {Math.max(0, sobra)} de {examesMax(sk)}{sk.investigacao ? ` (Investigação ${sk.investigacao})` : ' · Investigação dá mais exames'}. Pedir tradução não gasta exame, mas conta como ajuda.</p>
+      <ul className="grid gap-2">
+        {lista.map(({ ind, estado }) => {
+          const aberto = estado !== 'fechado'
+          const trad = a?.traduzidos.includes(ind.id)
+          return <li key={ind.id} className="card p-3">
+            <p className="text-[12.5px] text-muted">{estado === 'percebido' ? <b>{ind.onde}</b> : ind.onde}</p>
+            {aberto ? <>
+              <p lang="de" className="text-[16px] leading-snug">{ind.de}</p>
+              {trad && <p className="text-[13px] text-muted">{ind.pt}</p>}
+              <div className="flex gap-2 mt-1.5">
+                {ind.modo !== 'olhar' && <button className="btn sm" onClick={() => ouvir(ind.de)}><Icon n="sound" size={15} /> Ouvir</button>}
+                {!trad && <button className="btn sm ghost" onClick={() => apply({ b: traduzir(b, c, ind.id), inv, skills, msg: '' })}>Tradução</button>}
+              </div>
+            </> : (
+              <button className="btn sm mt-1" disabled={decidido || sobra <= 0} onClick={() => {
+                const r = examinar(b, skills, c, ind.id, sk, inv)
+                if (r.ok === false) fail(r.motivo); else apply(r)
+              }}><Icon n={ind.modo === 'olhar' ? 'diamond' : ind.modo === 'ouvir' ? 'ear' : 'book'} size={15} /> Examinar</button>
+            )}
+          </li>
+        })}
+      </ul>
+      {!sk.avaliacao && <p className="text-[12.5px] text-muted">Com Avaliação (ou a lupa), você repara em detalhes que agora nem aparecem.</p>}
+
+      {!decidido ? (
+        <div className="card p-3 grid gap-2">
+          <p className="text-[15px]"><b>{c.tipo === 'venda' ? 'O que você acha?' : 'Seu parecer'}</b></p>
+          <div className="seg"><button aria-pressed={autentico === true} onClick={() => setAutentico(true)}>Original de época</button><button aria-pressed={autentico === false} onClick={() => setAutentico(false)}>Reprodução ou cópia</button></div>
+          <div className="seg">{FAIXAS.map(f => <button key={f.id} aria-pressed={faixa === f.id} onClick={() => setFaixa(f.id)}>{f.nome}</button>)}</div>
+          <button className="btn justify-self-start" disabled={autentico === null || faixa === null} onClick={async () => {
+            const r = decidir(b, skills, inv, WORLD_CATALOG, c, { autentico: !!autentico, faixa: faixa! }, dia)
+            if (r.ok === false) { fail(r.motivo); return }
+            if (!await apply(r, c.tipo === 'parecer' ? c.verdade.porque : '')) return
+            const trads = a?.traduzidos.length || 0
+            logEvent({ kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `bancada/${c.id}`, hints: trads, meta: { rpg: 'skills-bancada', tipo: trads ? 'assistida' : 'pratica', formato: 'selecao', tentativas: 1, unidades: '' } }, 'de')
+          }}>{c.tipo === 'venda' ? 'Decidir' : 'Dar o parecer'}</button>
+        </div>
+      ) : c.tipo === 'venda' && !feito ? (
+        <div className="card p-3 grid gap-2">
+          <p className="text-[14px]">Você acha que é {a!.veredito!.autentico ? 'original' : 'reprodução'}, {FAIXAS[a!.veredito!.faixa].nome}. {c.dono} pede {c.pede} €{sk.barganha ? `, mas com Barganha ${sk.barganha} aceita ${precoCompra(c, sk)} €` : ''}.</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn" disabled={count(inv, 'euro') < precoCompra(c, sk)} onClick={() => {
+              const r = comprar(b, skills, inv, WORLD_CATALOG, c, sk, dia)
+              if (r.ok === false) fail(r.motivo); else apply(r)
+            }}>Comprar por {precoCompra(c, sk)} €</button>
+            <button className="btn ghost" onClick={() => apply({ b: dispensar(b, c, dia), inv, skills, msg: `Você dispensou. O Herr Brandt comenta: ${c.verdade.autentico ? 'era original' : 'era reprodução'}. ${c.verdade.porque}` })}>Dispensar</button>
+          </div>
+          {count(inv, 'euro') < precoCompra(c, sk) && <p className="text-[12.5px] text-muted">Dinheiro insuficiente (você tem {count(inv, 'euro')} €). Pareceres pagam taxa.</p>}
+        </div>
+      ) : (
+        <div className="card p-3 grid gap-2">
+          <p className="text-[14px]">{feito?.acertou ? 'Você acertou' : 'Você errou'}{feito?.faixa ? ', e a faixa de valor também' : ''}. Vale cerca de {c.verdade.valor} € ({FAIXAS[faixaDe(c.verdade.valor)].nome}).</p>
+          {count(inv, itemDe(c)) > 0 && <div className="flex flex-wrap gap-2">
+            <button className="btn" onClick={() => { const r = vender(skills, inv, WORLD_CATALOG, c, sk); if (r.ok === false) fail(r.motivo); else apply({ ...r, b }) }}>Vender ao Herr Brandt por {precoVenda(c, sk)} €</button>
+            <span className="text-[12.5px] text-muted self-center">ou deixe na bolsa: ele já está na estante da aba Casa.</span>
+          </div>}
+        </div>
+      )}
+      {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
+    </div>
+  )
+}
+
+function Ficha({ skills, sk, inv, onBuy }: { skills: SkillLog; sk: Record<string, number>; inv: Inventory; onBuy: (item: string) => void }) {
+  return (
+    <section className="grid gap-2">
+      <h4 className="text-[14px] font-semibold">O que muda na bancada</h4>
+      <ul className="grid gap-1 text-[13px]">
+        <li><b>Avaliação {sk.avaliacao || 0}</b>{(sk.avaliacao || 0) > nivel(skills, 'avaliacao') ? ' (com lupa ou ofício)' : ''}: repara em detalhes sem gastar exame; o Brandt paga mais quando você vende.</li>
+        <li><b>Investigação {sk.investigacao || 0}</b>{(sk.investigacao || 0) > nivel(skills, 'investigacao') ? ' (com carteirinha ou ofício)' : ''}: {examesMax(sk)} exames por objeto.</li>
+        <li><b>Barganha {sk.barganha || 0}</b>{(sk.barganha || 0) > nivel(skills, 'barganha') ? ' (com o ofício)' : ''}: quem vende aceita {Math.round(15 * (sk.barganha || 0))}% menos; o Brandt paga um pouco mais.</li>
+      </ul>
+      <h4 className="text-[14px] font-semibold mt-1">Ferramentas</h4>
+      <ul className="grid gap-2">
+        {LOJA.map(l => {
+          const tem = count(inv, l.item) > 0
+          return <li key={l.item} className="flex flex-wrap gap-2 items-center">
+            <span className="text-[13.5px]"><b lang="de">{WORLD_CATALOG.get(l.item)?.nome}</b> · {EQUIP.find(e => e.item === l.item)?.efeito}<span className="block text-[12.5px] text-muted" lang="de">{l.quem}: „{l.fala.de}“</span></span>
+            {tem ? <span className="text-[12.5px]">na bolsa</span> : <button className="btn sm" disabled={count(inv, 'euro') < l.preco} onClick={() => onBuy(l.item)}>Comprar ({l.preco} €)</button>}
+          </li>
+        })}
+      </ul>
+    </section>
+  )
+}
+
+// Protótipo de classes (RPG-20): os três modelos lado a lado para o Caio jogar e escolher. Em todos, o
+// ofício dá +1 na skill dele e trocar não tira nada; muda só como se chega ao ofício.
+const MODELOS: { id: Modelo; nome: string; como: string }[] = [
+  { id: 'uso', nome: 'A · Pelo que você faz', como: 'Sem escolha: seu ofício é a skill que você mais praticou, e muda se você mudar de hábito.' },
+  { id: 'mestre', nome: 'B · Aprendiz de um mestre', como: 'Você pede ao mestre, cumpre o teste dele e vira aprendiz. Dá para trocar de mestre.' },
+  { id: 'origem', nome: 'C · Origem', como: 'Você escolhe de onde vem, uma vez só. Vale desde o começo.' },
+]
+
+function OficioPanel({ c, skills, certos, onChange, setMsg }: { c: Classe; skills: SkillLog; certos: number; onChange: (c: Classe) => Promise<boolean>; setMsg: (m: string | null) => void }) {
+  const o = oficioAtual(c, skills)
+  const m = MODELOS.find(x => x.id === c.modelo)!
+  return (
+    <section className="grid gap-2 card p-3">
+      <h4 className="text-[14px] font-semibold">Seu ofício: {o ? `${o.nome} · Job ${jobLv(o, skills)}` : 'nenhum ainda'}</h4>
+      {o && <p className="text-[13px]">{SKILLS.find(x => x.id === o.skill)?.nome} +1{c.modelo === 'origem' ? ` · origem: ${o.origem.nome}, ${o.origem.texto}` : c.modelo === 'mestre' ? ` · aprendiz de ${o.mestre.nome} (${o.mestre.lugar})` : ''}.</p>}
+      <p className="text-[12.5px] text-muted">Protótipo: três jeitos de ter classe. Experimente e diga qual é mais divertido. Trocar não apaga nada.</p>
+      <div className="seg" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>{MODELOS.map(x => <button key={x.id} aria-pressed={c.modelo === x.id} onClick={() => onChange(trocarModelo(c, x.id))}>{x.nome}</button>)}</div>
+      <p className="text-[13px]">{m.como}</p>
+      {c.modelo === 'mestre' && <ul className="grid gap-1.5">{OFICIOS.map(of => {
+        const tem = of.teste.conta({ skills, pareceresCertos: certos })
+        return <li key={of.id} className="flex flex-wrap gap-2 items-center">
+          <span className="text-[13px]"><b>{of.nome}</b> com {of.mestre.nome} · teste: {of.teste.texto} ({Math.min(tem, of.teste.precisa)}/{of.teste.precisa})</span>
+          {c.mestre === of.id ? <span className="text-[12.5px]">seu mestre</span> : <button className="btn sm" onClick={async () => {
+            const r = virarAprendiz(c, of.id, { skills, pareceresCertos: certos })
+            if (r.ok === false) setMsg(r.motivo); else if (await onChange(r.c)) setMsg(`Agora você é aprendiz de ${of.mestre.nome}.`)
+          }}>Pedir para ser aprendiz</button>}
+        </li>
+      })}</ul>}
+      {c.modelo === 'origem' && <ul className="grid gap-1.5">{OFICIOS.map(of => (
+        <li key={of.id} className="flex flex-wrap gap-2 items-center">
+          <span className="text-[13px]"><b>{of.origem.nome}</b>: {of.origem.texto} ({SKILLS.find(x => x.id === of.skill)?.nome} +1)</span>
+          {c.origem === of.id ? <span className="text-[12.5px]">sua origem</span> : !c.origem && <button className="btn sm" onClick={() => {
+            const r = escolherOrigem(c, of.id)
+            if (r.ok === false) setMsg(r.motivo); else onChange(r.c)
+          }}>Escolher</button>}
+        </li>
+      ))}</ul>}
+      {c.modelo === 'uso' && !o && <p className="text-[12.5px] text-muted">Faça algumas ações (examinar, ler, negociar) e o ofício aparece sozinho.</p>}
+    </section>
+  )
+}

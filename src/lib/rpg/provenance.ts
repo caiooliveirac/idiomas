@@ -15,14 +15,12 @@ export interface Origin {
 
 export type Provenance = Readonly<Record<string, Origin>>
 
-const GUARDA = new Set(['objeto', 'lembranca', 'documento'])
-
 export function registrar(prov: Provenance, antes: Inventory, depois: Inventory, cat: Catalog, origem: Origin): Provenance {
   let out = prov
   for (const [id, n] of Object.entries(depois.items)) {
     if (n <= (antes.items[id] || 0) || out[id]) continue
     const d = cat.get(id)
-    if (!d || !GUARDA.has(d.kind)) continue
+    if (!d || id === 'euro') continue
     out = { ...out, [id]: origem }
   }
   return out

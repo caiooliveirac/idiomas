@@ -11,7 +11,7 @@ import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/st
 // Recusar não custa nada e não volta como cobrança; o que foi recusado dá para pedir depois.
 const b0lingua = (npc: string) => WORLD_NPCS[npc]?.lingua || 'de'
 
-export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; onPlay: (questId: string) => void; onChange: (w: BondWorld) => void }) {
+export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; onPlay: (questId: string) => void; onChange: (change: (w: BondWorld) => BondWorld) => Promise<boolean> }) {
   if (!w) return <p className="text-muted">Batendo na porta…</p>
   // quem lembra de alguma aventura com você: a fala sai do fato mais recente que tem fala
   const lembram = Object.entries(MEMORIA_MUNDO).map(([npc, falas]) => {
@@ -52,17 +52,17 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
               <div className="card p-3 grid gap-2">
                 <p className="text-[14.5px]"><b>{convite.titulo}.</b> {convite.convite}</p>
                 <div className="flex flex-wrap gap-2">
-                  <button className="btn" onClick={() => { onChange(responder(w, b.id, convite.id, 'aceitar')); onPlay(convite.quest) }}>Aceitar</button>
-                  <button className="btn ghost" onClick={() => onChange(responder(w, b.id, convite.id, 'recusar'))}>Agora não</button>
+                  <button className="btn" onClick={async () => { if (await onChange(w => responder(w, b.id, convite.id, 'aceitar'))) onPlay(convite.quest) }}>Aceitar</button>
+                  <button className="btn ghost" onClick={() => onChange(w => responder(w, b.id, convite.id, 'recusar'))}>Agora não</button>
                 </div>
               </div>
             )}
             {andamento.map(c => <button key={c.id} className="btn justify-start" disabled={current === c.quest} onClick={() => onPlay(c.quest)}><Icon n="scroll" size={18} /> Continuar: {c.titulo}</button>)}
-            {pedir.map(c => <button key={c.id} className="btn ghost justify-start" onClick={() => { onChange(responder(w, b.id, c.id, 'aceitar')); onPlay(c.quest) }}><Icon n="chat" size={18} /> Propor a {who?.nome}: {c.titulo}</button>)}
+            {pedir.map(c => <button key={c.id} className="btn ghost justify-start" onClick={async () => { if (await onChange(w => responder(w, b.id, c.id, 'aceitar'))) onPlay(c.quest) }}><Icon n="chat" size={18} /> Propor a {who?.nome}: {c.titulo}</button>)}
             {feitos.length > 0 && <ul className="grid gap-1 text-[13.5px]">{feitos.map(c => <li key={c.id} className="flex gap-2 items-baseline"><Icon n="check" size={15} />{c.titulo}</li>)}</ul>}
             {podeCompanhia && (
               <label className="flex gap-2 items-center text-[14px]">
-                <input type="checkbox" checked={!!st?.companheiro} onChange={e => onChange(acompanhar(w, b, e.target.checked))} />
+                <input type="checkbox" checked={!!st?.companheiro} onChange={e => { const checked = e.target.checked; void onChange(w => acompanhar(w, b, checked)) }} />
                 Companhia pelo mundo ({b.tipo === 'animal' ? b.nome.split(' e ').pop() : who?.nome})
               </label>
             )}

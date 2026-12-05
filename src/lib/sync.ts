@@ -45,13 +45,13 @@ export const STATE_PATH = 'sync/state'
 const MAX_ITEMS = 150
 /** Documentos que o servidor funde em vez de escolher um lado (server/syncMerge.mjs). */
 const MERGEABLE = /^l-[a-z]{2}\/(cards|days|events)\/[^/]+$/
-/** Escolhas do aluno que nunca nascem de um padrão (D-79): sobem de qualquer aparelho com o próprio `t`. */
-const CHOICE = /^l-[a-z]{2}\/voice$/
+/** Voz escolhida (D-79) e aventura jogada têm data própria e sobem mesmo que a sync tenha sido ligada depois. */
+const CHOICE = /^(?:l-[a-z]{2}\/voice|rpg\/aventura)$/
 
 /** Coleções de cada idioma que a semeadura percorre. `meta`, `game`, `scn` e `agent` trazem os documentos soltos. */
 export const LANG_COLS = ['cards', 'days', 'texts', 'listen', 'library', 'library-req', 'inbox', 'events', 'xs', 'game', 'meta', 'clips', 'frames',
   'palace', 'occl', 'scenes', 'mnemo', 'exp', 'stats', 'scn', 'scn/runs', 'scn/chars', 'scn/drafts', 'cefr/assess', 'agent']
-export const GLOBAL_DOCS = ['global']
+export const GLOBAL_DOCS = ['global', 'rpg/aventura']
 export const GLOBAL_COLS = ['visual/scenes']
 
 /** O que nunca viaja: o estado da própria sincronização. */
@@ -140,7 +140,10 @@ export class SyncEngine {
       for (const [path, t] of entries) {
         if (push.length >= MAX_ITEMS) break
         const data = await this.d.get(path)
-        const item: PushItem = data == null ? { path, deleted: true, t } : { path, data, t }
+        // O dia jogado e a saudação podem tocar o save sem uma decisão do jogador.
+        // A versão vencedora da carteira usa a data da última ação explícita.
+        const at = path === 'rpg/aventura' && Number.isFinite(data?.t) ? data.t : t
+        const item: PushItem = data == null ? { path, deleted: true, t } : { path, data, t: at }
         const n = JSON.stringify(item).length
         if (push.length && size + n > this.d.maxBytes * 0.8) break
         push.push(item); sent[path] = t; size += n
