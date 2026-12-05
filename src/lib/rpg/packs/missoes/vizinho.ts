@@ -9,7 +9,7 @@ const id = 'ms-vizinho'
 const nome = 'Um canto para os vasos'
 const { lingua, regiao } = FREIBURG
 const npcs: Record<string, Npc> = {
-  'ms-vizinho-marlene': { nome: 'Marlene Dold', papel: 'vizinha que cultiva ervas na janela', lingua },
+  'ms-vizinho-marlene': { nome: 'Marlene Hager', papel: 'vizinha que cultiva ervas na janela', lingua },
   'ms-vizinho-oskar': { nome: 'Oskar Reuter', papel: 'morador do andar térreo', lingua },
 }
 const items: ItemDef[] = [
