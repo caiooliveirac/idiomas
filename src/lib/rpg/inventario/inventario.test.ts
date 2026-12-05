@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyOp, count, emptyInventory, type Inventory, type OpResult } from '../items'
-import { emptyCasa, ondeEsta } from '../casa'
+import { emptyCasa, ondeEsta, desmontarMovel, mudar, montarMovel } from '../casa'
 import { registrar, cleanProvenance } from '../provenance'
 import { cleanInventory } from '../save'
 import { WORLD_CATALOG as CAT, WORLD_NPCS, storyOf } from '../stories'
@@ -185,5 +185,33 @@ describe('ledger', () => {
     expect(dirty[0].quando).toBeUndefined()
     expect(dirty[0].entrou).toEqual({ bom: 2 })
     expect(dirty[0].saiu).toEqual({})
+  })
+  it('cleanInventory tolera dados corrompidos; item único ou protegido não duplica nem some em casa/ações', () => {
+    expect(cleanInventory({ items: null, ops: [] })).toEqual(emptyInventory())
+    expect(cleanInventory({ items: ['x'], ops: [] })).toEqual(emptyInventory())
+    expect(cleanInventory({ items: { euro: Infinity, [CANECA]: -3, [BREZEL]: 2.9 }, ops: ['a', 1] })).toEqual({ items: { [BREZEL]: 2 }, ops: ['a'] })
+    const inv0 = seed({ 'lanterna-vermelha': 1, [CANECA]: 1, [LUPA]: 1, 'casa-movel-regalbrett': 1 })
+    // Tentar obter novamente item único nunca duplica acima de 1.
+    const dup = ok(applyOp(inv0, { id: 'obter-de-novo', kind: 'obter', add: { 'lanterna-vermelha': 2, [CANECA]: 3, [LUPA]: 2 } }, CAT))
+    expect(count(dup, 'lanterna-vermelha')).toBe(1)
+    expect(count(dup, CANECA)).toBe(1)
+    expect(count(dup, LUPA)).toBe(1)
+    // Protegido não sai em vender nem descartar.
+    for (const kind of ['vender', 'descartar'] as const) {
+      expect(applyOp(dup, { id: 'tentativa-' + kind, kind, remove: { 'lanterna-vermelha': 1 } }, CAT).ok).toBe(false)
+    }
+    // Expor num móvel e desmontar/mudar preserva a posse intacta no inventário.
+    const c1 = montarMovel(emptyCasa(), dup, 'casa-movel-regalbrett')
+    expect(c1.ok).toBe(true)
+    if (!c1.ok) return
+    const exp = agir(dup, CAT, c1.st, 'lanterna-vermelha', { acao: 'expor', titulo: '', lugar: 'regalbrett' }, opDaAcao(dup, 'lanterna-vermelha', 'expor'), dia)
+    expect(exp.resultado.ok && exp.casa).toBeTruthy()
+    if (!exp.resultado.ok || !exp.casa) return
+    const desmontada = desmontarMovel(exp.casa, 'casa-movel-regalbrett')
+    expect(ondeEsta(desmontada, 'lanterna-vermelha')).toBeNull()
+    expect(count(exp.resultado.inv, 'lanterna-vermelha')).toBe(1)
+    const mudada = mudar(exp.casa, exp.resultado.inv, 'wg')
+    expect(mudada.ok).toBe(true)
+    expect(count(exp.resultado.inv, 'lanterna-vermelha')).toBe(1)
   })
 })

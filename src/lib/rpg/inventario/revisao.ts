@@ -2,13 +2,16 @@
 // saveLex nem concede evidência de recuperação. Só addCards e encounter.
 import { addCards, L, saveCard, bump } from '../../../state'
 import { encounterEvent, logEvent } from '../../events'
+import { LANGS } from '../../languages'
 import { norm } from '../../text'
 import type { Termo } from './types'
 import { anexarContexto, cardDoTermo, fonteId, novoCard, type FonteTermo } from './termos'
 
+const langValido = (lang: string) => LANGS.some(l => l.code === lang)
+
 export interface ResultadoTermo { termo: Termo; estado: 'novo' | 'existente' | 'contexto' }
 export function exporTermos(lang: string, termos: readonly Termo[], fonte: FonteTermo, ajuda = false) {
-  if (lang !== fonte.lingua) return
+  if (!langValido(lang) || lang !== fonte.lingua) return
   const e = encounterEvent(termos.length ? termos.map(t => norm(t.lema)) : [norm(fonte.nome)], {
     modality: 'read', src: fonteId(fonte), item: fonte.itemId,
     meta: { rpg: 'inventario', tipo: ajuda ? 'assistida' : 'exposicao', ajuda },
@@ -17,7 +20,7 @@ export function exporTermos(lang: string, termos: readonly Termo[], fonte: Fonte
 }
 
 export function adicionarTermos(lang: string, termos: readonly Termo[], fonte: FonteTermo, ajuda = false): ResultadoTermo[] {
-  if (lang !== fonte.lingua || !L(lang)?.loaded) return []
+  if (!langValido(lang) || lang !== fonte.lingua || !L(lang)?.loaded) return []
   const cards = L(lang).cards
   const now = Date.now()
   const novos = new Map<string, Termo>()

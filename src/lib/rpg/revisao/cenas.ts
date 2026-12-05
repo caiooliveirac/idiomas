@@ -8,6 +8,7 @@ import { WORLD_NPCS } from '../stories'
 import { LUGARES } from '../routines'
 import type { Origin } from '../provenance'
 import { formasAceitas, normalizar, revelaAlvo } from './avaliar'
+import { contextosDoCard } from '../inventario/termos'
 import type { ModalidadeCena, Perfil } from './perfis'
 
 type Linha = { de: string; pt: string }
@@ -66,6 +67,17 @@ const DICAS: Record<string, { A0: string; B1: string; pt: string; contexto: stri
   hund: { A0: 'Luna ist einer. Er bellt.', B1: 'Ein Haustier, das bellt und Menschen oft beim Spaziergang begleitet.', pt: 'cão', contexto: 'É o animal da Frau Keller.' },
   hammer: { A0: 'Damit kommt ein Nagel ins Holz.', B1: 'Ein Werkzeug mit einem schweren Kopf, mit dem man Nägel einschlägt.', pt: 'martelo', contexto: 'A ferramenta usada para bater um prego.' },
   holz: { A0: 'Es kommt vom Baum. Man macht Möbel daraus.', B1: 'Das Material aus dem Stamm eines Baumes, aus dem man Möbel und viele andere Dinge fertigt.', pt: 'madeira', contexto: 'O material que vem do tronco da árvore.' },
+  pfand: { A0: 'Man zahlt es für eine Tasse oder Flasche und bekommt es zurück.', B1: 'Ein kleiner Betrag, den man für ein Gefäß bezahlt und bei der Rückgabe wiederbekommt.', pt: 'caução retornável', contexto: 'Valor pago pelo recipiente no mercado, devolvido se a peça voltar ao balcão.' },
+  gluehweintasse: { A0: 'Ein warmes Gefäß aus Keramik auf dem Weihnachtsmarkt.', B1: 'Ein festliches Keramikgefäß mit Henkel, das man auf dem Weihnachtsmarkt als Andenken behalten kann.', pt: 'caneca de vinho quente', contexto: 'A peça de cerâmica usada para bebida quente no Rathausplatz.' },
+  kruste: { A0: 'Sie ist außen am Brot und oft knusprig.', B1: 'Die braune, knusprige Außenschicht eines frisch gebackenen Gebäcks.', pt: 'crosta do pão', contexto: 'A casca dourada e crocante por fora do pão.' },
+  kassenbon: { A0: 'Ein kleiner Zettel nach dem Bezahlen. Darauf steht die Summe.', B1: 'Der gedruckte Beleg, den man nach dem Bezahlen erhält und auf dem alle Posten stehen.', pt: 'recibo de caixa', contexto: 'O papel impresso entregue no caixa com os itens e o total.' },
+  rueckgeld: { A0: 'Man zahlt bar und bekommt diesen Rest zurück.', B1: 'Der Betrag, den man bei Barzahlung herausbekommt, wenn man mehr gegeben hat als die Summe.', pt: 'troco', contexto: 'O dinheiro devolvido quando você paga em espécie um valor maior que a conta.' },
+  lupe: { A0: 'Ein Glas mit Griff. Damit sieht man kleine Zeichen größer.', B1: 'Ein kleines Handglas, mit dem sich winzige Zeichen und Stempel deutlich vergrößern lassen.', pt: 'lupa', contexto: 'A lente de mão usada para ler inscrições bem pequenas.' },
+  laterne: { A0: 'Sie hat Glas und gibt am Abend Licht. Man stellt sie gern ans Fenster.', B1: 'Ein kleines tragbares Gehäuse mit Glas, das abends Licht spendet.', pt: 'lanterna', contexto: 'O objeto de vidro que ilumina a janela quando escurece.' },
+  tuete: { A0: 'Sie ist aus Papier. Man trägt darin Einkäufe nach Hause.', B1: 'Ein leichter Beutel aus Papier, in dem man Einkäufe von der Bäckerei mitnimmt.', pt: 'saco', contexto: 'A embalagem de papel usada na padaria.' },
+  brotform: { A0: 'Sie ist aus Holz. Darin bekommt der Teig seine Gestalt.', B1: 'Ein geschnitztes Holzgefäß, das dem Teig vor dem Backen eine feste Gestalt gibt.', pt: 'forma de pão', contexto: 'O molde de madeira usado antes de assar a massa.' },
+  krater: { A0: 'Eine runde Mulde auf dem Mond.', B1: 'Eine runde Vertiefung auf der Oberfläche eines Himmelskörpers, entstanden durch einen Einschlag.', pt: 'cratera', contexto: 'As marcas circulares visíveis na superfície da Lua pelo telescópio.' },
+  schluesselbund: { A0: 'Viele kleine Metallteile an einem Ring. Damit öffnet man Türen.', B1: 'Ein Ring mit mehreren Metallteilen, mit denen man Haustür, Briefkasten und Werkstatt öffnet.', pt: 'molho de chaves', contexto: 'O conjunto de peças na mesma argola usado para abrir portas.' },
 }
 
 export interface ItemEvocado { id: string; origem: Origin; posseAtual?: boolean }
@@ -109,6 +121,7 @@ function opcoesPara(c: Card, alvo: string, formas: string[]): string[] | undefin
 }
 
 const compact = (s?: string) => (s || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
+const dataPt = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : d
 
 // Não usa nome do objeto na fala inicial: quando o alvo é Tasse, mencionar "die Tasse"
 // invalidaria a recuperação. Recorda o evento/lugar real e deixa o jogador recuperar o nome.
@@ -145,8 +158,15 @@ export function criarCena(lang: string, c: Card, p: Perfil, nivel: Level, modali
   const lema = normalizar(alvo, lang)
   const d = Object.hasOwn(DICAS, lema) ? DICAS[lema] : undefined
   const segura = (s: string) => !!s && s.length <= 240 && !revelaAlvo(s, formas, lang)
-  const pt = compact(c.pt) || d?.pt || ''
-  const dicaDe = (iniciante ? d?.A0 : d?.B1) || compact(c.de)
+  const ctxs = contextosDoCard(c)
+  const glosasPt = new Set(ctxs.map(x => compact(x.glosa).toLocaleLowerCase('pt')))
+  const ptCard = compact(c.pt)
+  const ptLegado = ctxs.find(x => compact(x.tr) === ptCard)?.glosa
+  const pt = compact(ptLegado) || ptCard || d?.pt || ''
+  const deLimpo = compact(c.de)
+  // Nunca injetar glosa em português de cards legados do inventário na fala alemã/TTS.
+  const deDoCard = deLimpo && !glosasPt.has(deLimpo.toLocaleLowerCase('pt')) ? deLimpo : ''
+  const dicaDe = (iniciante ? d?.A0 : d?.B1) || deDoCard
   // A fala é uma pergunta + descrição, jamais lê a frente/verso do flashcard.
   const descricao = segura(dicaDe) ? dicaDe : ''
   const pedido = iniciante && segura(pt) ? pt : descricao
@@ -156,7 +176,8 @@ export function criarCena(lang: string, c: Card, p: Perfil, nivel: Level, modali
   const glosa = iniciante ? [e?.pt, v.pt].filter(Boolean).join(' ') : undefined
   const origem = item?.origem
   const localSeguro = origem?.lugar && segura(origem.lugar) ? ` em ${origem.lugar}` : ''
-  const motivo = origem ? `Ele lembra da sua visita${localSeguro} (${origem.quando}). ${item?.posseAtual ? 'A lembrança está na sua bolsa. ' : ''}${p.motivo}` : p.motivo
+  const npcNome = WORLD_NPCS[p.npc]?.nome || 'A pessoa'
+  const motivo = origem ? `${npcNome} lembra da sua visita${localSeguro} (${dataPt(origem.quando)}). ${item?.posseAtual ? 'A lembrança está na sua bolsa. ' : ''}${p.motivo}` : p.motivo
   const cloze = compact(c.front.replace(/\*\*[^*]+\*\*/g, '…'))
   const contexto = d?.contexto || (cloze.includes('…') && cloze.length > 4 && segura(cloze) ? cloze : '')
   const categoria = `Pense no assunto desta visita: ${p.assuntos[0]}.`
