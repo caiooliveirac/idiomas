@@ -228,6 +228,33 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
     face(parts,[[-.35,.02,-.20],[-.23,.16,0],[.23,.16,0],[-.35,.02,-.20],[.23,.16,0],[.35,.02,-.20]],'#c9b998')
     face(parts,[[-.35,.02,.20],[.35,.02,.20],[.23,.16,0],[-.35,.02,.20],[.23,.16,0],[-.23,.16,0]],'#f2e2c0')
     animate = dt => { root.rotation.y += dt*.05 }
+  } else if (kind === 'notebook') {
+    // Caderneta aberta de Hanna (1987) e lupa de bancada sobre a mesinha lateral.
+    box(parts,[0,.025,0],[.72,.05,.52],'#5a4232')
+    for (const side of [-1,1]) {
+      box(parts,[side*.17,.062,0],[.32,.038,.46],'#efe0be',[0,0,side*.05])
+      for (let i=0;i<4;i++) box(parts,[side*.17,.086,(i-1.5)*.08],[.23,.005,.01],'#89775d')
+    }
+    // Lupa de latão pousada ao lado do caderno.
+    parts.push({ shape: shapes.round, at: [.50, .055, .06], size: [.24, .035, .24], color: '#c49d52' })
+    parts.push({ shape: shapes.round, at: [.50, .068, .06], size: [.17, .022, .17], color: '#c7d9d4' })
+    box(parts, [.60, .042, .22], [.05, .04, .24], '#785038', [0, .5, 0])
+    const ribbon: Part = []
+    box(ribbon, [.21, .092, .16], [.06, .012, .22], '#a8473c', [0, .14, 0])
+    const mark = mesh(ribbon)
+    mark.visible = false
+    variant = state => { mark.visible = state === 'lido' }
+  } else if (kind === 'advent') {
+    // Ramo de pinheiro e etiqueta de Advento na fachada — só aparece no Weihnachtsmarkt.
+    box(parts, [0, .14, .02], [.58, .12, .10], '#375943', [0, 0, .12])
+    box(parts, [0, .20, .03], [.46, .10, .10], '#456d4e', [0, 0, -.14])
+    box(parts, [0, -.06, .05], [.32, .38, .04], '#f0ddb1')
+    box(parts, [0, .12, .055], [.08, .08, .05], '#a8463a')
+    const glow: Part = []
+    box(glow, [0, -.06, .08], [.22, .26, .02], '#d9a44a')
+    const seal = mesh(glow)
+    seal.visible = false
+    variant = state => { seal.visible = state === 'descoberto' }
   } else if (kind === 'cat') {
     parts.push({shape:shapes.ball,at:[0,.11,0],size:[.52,.19,.27],color:'#c4a278'})
     parts.push({shape:shapes.ball,at:[.21,.14,.01],size:[.21,.18,.21],color:'#dbbe8a'})
@@ -241,7 +268,7 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
   return {root,tick(at,dt) {
     const view=get()
     const visible=view.visible(region.id,id,'prop')
-    root.visible=(kind==='showcase'||visible) && (!exterior||distance(at,prop.at)< (kind==='gare' ? 32 : kind==='paper'||kind==='boat'||kind==='cat' ? 12 : 15))
+    root.visible=(kind==='showcase'||visible) && (!exterior||distance(at,prop.at)< (kind==='gare' ? 28 : kind==='paper'||kind==='boat'||kind==='cat' ? 10 : 12.5))
     variant?.(view.prop(region.id,id),visible)
     if(root.visible) animate?.(dt)
   }}

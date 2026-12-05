@@ -124,6 +124,7 @@ const props: RegionProp[] = [
   storyProp('minka-vitrine', 'cat', -30.78, -12.18, -30.74, -10.85, 'Minka', .89),
   // Anexo, cartaz e caixa de consulta sempre alcançáveis da rua.
   storyProp('placa-brandt', 'notice', -27.4, 13.88, -27.4, 12.6, 'Bücher und alte Dinge', 2.1, Math.PI),
+  storyProp('advent-zettel', 'advent', -28.7, 13.84, -28.7, 12.6, 'Adventsgruß', 1.28, Math.PI),
   storyProp('brandt-campainha', 'bell', -30.8, 13.78, -30.9, 12.35, 'Brandt · Klingel', 1.24, Math.PI),
   storyProp('cartaz-ausstellung', 'notice', -33.65, 13.77, -33.65, 12.55, 'Alte Reparaturbücher', 1.15, Math.PI),
   storyProp('consulta-47', 'letterbox', -32.1, 13.75, -32.1, 12.3, 'Nr. 47 · Kopien', 1.0, Math.PI),

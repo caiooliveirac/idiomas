@@ -75,8 +75,8 @@ export const RELOGIO_ESQUECIDO_PALCO: StoryStagePlan = {
       direcao: 'Chegada por bonde/trem condensada na parada. O mundo já está em curso. Deixe a câmera mostrar a praça antes de aproximar o banco. A dobra nova no canhoto contrasta com o papel amarelado. O anúncio contextualiza a chegada; o jogador pode parar para lê-lo/ouvi-lo.',
       presencas: [],
       momentos: [{ no: 'chegada', local: 'haltestelle', interacoes: [
-        desafio('re-anuncio', 'haltestelle', 'alto-falante-chegada', 'fala'),
-        { ...desafio('re-canhoto', 'haltestelle', RE_ITEM.canhoto, 'objeto'), retomada: { op: op('re-canhoto'), alvo: 'banco-parada', texto: de('Der Zettel ist schon gefunden. Weiter zur Werkstatt.', 'O papel já foi encontrado. Vamos à oficina.') } },
+        desafio('re-anuncio', 'haltestelle', 'alto-falante-chegada', 'fala', undefined, de('Auf der Bank liegt noch ein gelber Zettel.', 'No banco ainda há um papel amarelo.')),
+        { ...desafio('re-canhoto', 'haltestelle', RE_ITEM.canhoto, 'objeto', undefined, de('Uhrenwerkstatt Sommer — am Nordrand des Münsterplatzes.', 'Oficina Sommer — na margem norte da Münsterplatz.')), retomada: { op: op('re-canhoto'), alvo: 'banco-parada', texto: de('Der Zettel ist schon gefunden. Weiter zur Werkstatt.', 'O papel já foi encontrado. Vamos à oficina.') } },
       ] }],
     },
     {
@@ -93,13 +93,13 @@ export const RELOGIO_ESQUECIDO_PALCO: StoryStagePlan = {
       direcao: 'Uma sala pequena de exposição do antiquário, não a biblioteca municipal. A porta lateral tem um aviso reversível; ela dá diretamente para a sala, sem depender do horário do balcão. Se as feiras estiverem fechadas, a sala permanece fisicamente fechada: o jogador pode falar com Brandt onde estiver ou pegar a cópia do registro no escaninho exterior (devolvendo o canhoto). A inscrição pode ser examinada na Bolsa. Não abrir a porta por fora da condição. A condição vale só para a entrada: o visitante que já entrou pode ler e sair depois que o mercado fechar.',
       presencas: [pessoa('herr-brandt', 'antiquariat')],
       momentos: [{ no: 'porta', local: 'brandt-rua', interacoes: [
-        desafio('re-gravura', 'brandt-rua', RE_ITEM.relogio, 'objeto'),
+        desafio('re-gravura', 'brandt-rua', RE_ITEM.relogio, 'objeto', undefined, fr('« Une minute encore » — les lettres sont polies par le pouce.', '“Mais um minuto” — as letras ficaram lisas pelo polegar.')),
         gesto('re-entrar-muenster', 'brandt-rua', 'brandt-leseraum-porta', 'porta', aberto),
         gesto('re-entrar-natal', 'brandt-rua', 'brandt-leseraum-porta', 'porta', aberto),
-        desafio('re-brandt', 'antiquariat', 'herr-brandt', 'fala', 'herr-brandt'),
-        desafio('re-copia', 'brandt-rua', 'consulta-47', 'objeto'),
+        desafio('re-brandt', 'antiquariat', 'herr-brandt', 'fala', 'herr-brandt', de('Ein Stück Frankreich, ganz nah. Grüßen Sie Saint-Claire von mir.', 'Um pedaço da França, bem perto. Mande lembranças minhas a Saint-Claire.')),
+        desafio('re-copia', 'brandt-rua', 'consulta-47', 'objeto', undefined, de('Saint-Claire, Frankreich. Der Gutschein wartet an der Haltestelle.', 'Saint-Claire, França. O vale espera na parada.')),
       ] }, { no: 'leseraum', local: 'brandt-leseraum', interacoes: [
-        desafio('re-livro', 'brandt-leseraum', 'reparaturbuch-1987', 'objeto'),
+        desafio('re-livro', 'brandt-leseraum', 'reparaturbuch-1987', 'objeto', undefined, de('Saint-Claire, Frankreich. Zurück zur Haltestelle, Gleis 2.', 'Saint-Claire, França. De volta à parada, plataforma 2.')),
         gesto('re-sair-sala', 'brandt-leseraum', 'saida-leseraum', 'porta', de('Ausgang. Die Tür lässt sich von innen immer öffnen.', 'Saída. A porta sempre pode ser aberta por dentro.')),
       ] }],
     },
@@ -115,7 +115,7 @@ export const RELOGIO_ESQUECIDO_PALCO: StoryStagePlan = {
       presencas: [pessoa('nadia', 'archives'), pessoa('ines', 'bibliotheque')],
       momentos: [
         { no: 'archives', local: 'archives', interacoes: [
-          desafio('re-nadia', 'archives', 'nadia', 'fala', 'nadia'),
+          desafio('re-nadia', 'archives', 'nadia', 'fala', 'nadia', fr('La boulangerie est juste en face, sur la place. Dites bonjour à Lucie !', 'A padaria fica logo em frente, na praça. Dê um oi a Lucie!')),
           gesto('re-index', 'archives-porta', 'ficha-contact', 'objeto', fichaNadia),
           gesto('re-bibliotheque', 'bibliotheque', 'album-fotos', 'objeto', fr('Photos du quartier — à feuilleter.', 'Fotos do bairro — para folhear.')),
         ] },
@@ -135,7 +135,7 @@ export const RELOGIO_ESQUECIDO_PALCO: StoryStagePlan = {
           { ...gesto('re-lettre-balcao', 'boulangerie', 'enveloppe-messager', 'objeto', recadoLucie), retomada: { op: op('re-recebe-carta'), alvo: 'caixa-recados', texto: fr('Vous avez déjà reçu la lettre. Elle est pour la famille Sommer.', 'Você já recebeu a carta. É para a família Sommer.') } },
         ] },
         { no: 'carta', local: 'boulangerie', interacoes: [
-          desafio('re-carta', 'boulangerie', RE_ITEM.carta, 'objeto'),
+          desafio('re-carta', 'boulangerie', RE_ITEM.carta, 'objeto', undefined, fr('Deux tasses, deux chemins possibles. Lucie attend votre avis à la table.', 'Duas xícaras, dois caminhos possíveis. Lucie espera sua opinião à mesa.')),
           gesto('re-escolha-familia', 'boulangerie', 'entrega-relogio-lucie', 'escolha', familia, fr('Merci. Je vais la remonter chaque matin, pendant que le pain lève.', 'Obrigada. Vou dar corda nele toda manhã, enquanto o pão cresce.')),
           gesto('re-escolha-vitrine', 'boulangerie', 'emprestimo-relogio-sommer', 'escolha', vitrine, fr('D’accord. Alors, portez aussi la lettre. Je voudrais que Mme Sommer puisse la lire chez elle.', 'Combinado. Então leve também a carta. Quero que a senhora Sommer possa lê-la em casa.')),
         ] },
@@ -148,8 +148,8 @@ export const RELOGIO_ESQUECIDO_PALCO: StoryStagePlan = {
       momentos: [
         { no: 'retour', local: 'gare', interacoes: [desafio('re-retour', 'gare', 'alto-falante-volta', 'viagem')] },
         { no: 'reencontro', local: 'werkstatt', interacoes: [
-          desafio('re-sommer-familia', 'werkstatt', 'frau-sommer', 'fala', 'frau-sommer'),
-          desafio('re-sommer-vitrine', 'werkstatt', 'frau-sommer', 'fala', 'frau-sommer'),
+          desafio('re-sommer-familia', 'werkstatt', 'frau-sommer', 'fala', 'frau-sommer', de('Die Schublade ist leer, und das ist gut so. Jetzt hängt Hannas Bild am Fenster. Setzen Sie sich, ich mache Kaffee.', 'A gaveta ficou vazia, e isso é bom. Agora a foto de Hanna está na janela. Sente-se, vou fazer café.')),
+          desafio('re-sommer-vitrine', 'werkstatt', 'frau-sommer', 'fala', 'frau-sommer', de('Hören Sie? Die Uhr tickt wieder für die ganze Straße. Kommen Sie — der Kaffee wird sonst kalt.', 'Está ouvindo? O relógio voltou a bater para a rua inteira. Venha — senão o café esfria.')),
           gesto('re-caixa-familia', 'sommer-porta', 'caixa-recados', 'objeto', de('Danke für den Brief. Hannas Bild kommt ins Schaufenster.', 'Obrigada pela carta. A foto de Hanna vai para a vitrine.')),
           gesto('re-caixa-vitrine', 'sommer-porta', 'campainha', 'objeto', de('Danke für Uhr und Brief. Die Uhr kommt ins Schaufenster.', 'Obrigada pelo relógio e pela carta. O relógio vai para a vitrine.')),
         ] },
@@ -163,7 +163,7 @@ export const RELOGIO_ESQUECIDO_PALCO: StoryStagePlan = {
     direcao: 'Coda opcional, disponível pelo vínculo após dois dias jogados, sem urgência. O postal tem uma manchinha de farinha e fica reservado na segunda cadeira. O próximo café pode ser a visita a Saint-Claire por vontade própria.',
     presencas: [pessoa('frau-sommer', 'werkstatt')],
     momentos: [
-      { no: 'postal', local: 'werkstatt', interacoes: [desafio('re-postal', 'werkstatt', RE_ITEM.postal, 'objeto')] },
+      { no: 'postal', local: 'werkstatt', interacoes: [desafio('re-postal', 'werkstatt', RE_ITEM.postal, 'objeto', undefined, de('Die zweite Tasse wartet schon — hier und drüben in Saint-Claire.', 'A segunda xícara já espera — aqui e lá em Saint-Claire.'))] },
       { no: 'postal-fim', local: 'werkstatt', interacoes: [] },
     ],
   },

@@ -14,7 +14,7 @@ export const storyProp = (id: string, kind: string, x: number, z: number, ax: nu
 export const item = (id: string, kind: InteriorFurniture['kind'], x: number, z: number, w: number, d: number, height: number, color?: string): InteriorFurniture =>
   ({ id, kind, bounds: { center: { x, z }, width: w, depth: d, yaw: 0 }, height, color })
 
-export const STORY_ASSETS = Object.fromEntries(['paper', 'notice', 'bell', 'letterbox', 'showcase', 'clock', 'wall-clocks', 'book', 'chair', 'boat', 'speaker', 'cat', 'gare', 'album', 'photo', 'breads', 'cups'].map(id =>
+export const STORY_ASSETS = Object.fromEntries(['paper', 'notice', 'bell', 'letterbox', 'showcase', 'clock', 'wall-clocks', 'book', 'chair', 'boat', 'speaker', 'cat', 'gare', 'album', 'photo', 'breads', 'cups', 'notebook', 'advent'].map(id =>
   [`story/${id}`, { bytes: 0, offline: true }]))
 
 export function storyRoom(lot: RegionLot, id: string, name: string, culture: string, furniture: InteriorFurniture[], props: RegionProp[], residents: RegionDef['residents'], trim: string, lang: 'de' | 'fr' = 'de'): RegionDef {
@@ -50,6 +50,7 @@ export function werkstatt(lot: RegionLot) {
   ], [
     storyProp('wanduhren', 'wall-clocks', 0, -3.72, .5, -2.75, 'Wanduhren'),
     storyProp('relogio-gaveta', 'showcase', -.6, -1.55, -.6, -.25, 'Nr. 47', .95),
+    storyProp('hannas-lupe', 'notebook', 3.1, -2.9, 3.1, -1.75, 'Hannas Notizbuch', .80),
     storyProp('zweiter-stuhl', 'chair', 1.05, -1.55, 1.1, -.25, 'Zweiter Stuhl', .96),
     storyProp('re-carte-postale', 'paper', 2.5, .65, 2.5, 1.65, 'Postkarte', .60),
   ], [storyResident('frau-sommer', 2, -1.75)], '#3f6962')
@@ -64,7 +65,7 @@ export function antiquariat(lot: RegionLot) {
 }
 
 export function leseraum(lot: RegionLot) {
-  return storyRoom(lot, READING_ROOM, 'Leseraum', 'Exposição fictícia de antigos livros de consertos; saída sempre livre.', [
+  return storyRoom(lot, READING_ROOM, 'Ausstellungsraum', 'Exposição fictícia de antigos livros de consertos; saída sempre livre.', [
     item('regal', 'shelves', 0, -3.35, 7.5, .65, 2.05),
     item('lesetisch', 'table', 0, -1.1, 3.8, 1.3, .9),
     item('stuhl-links', 'chair', -2.65, -1.1, .85, .85, .98),
