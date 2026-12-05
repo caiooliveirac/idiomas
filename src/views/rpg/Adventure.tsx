@@ -59,6 +59,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
   const [tab, setTab] = useState<Tab>(() => { const t = pedida || 'diario'; pedida = null; return t })
   const [skills, setSkills] = useState<SkillLog>({})
+  // toda gravação de skill avisa o HUD (useOficio) para o nível do ofício não ficar velho
+  const gravarSkills = (k: SkillLog) => { setSkills(k); saveSkills(k); window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: k })) }
   const [classe, setClasse] = useState<Classe | null>(null)
   useEffect(() => {
     loadClasse().then(setClasse)
@@ -77,7 +79,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // companheiro ligado em Pessoas (ex.: a Luna) abre rotas a mais nas histórias (Edge.com)
   const companheiros = useMemo(() => BONDS.filter(b => bonds?.bonds[b.id]?.companheiro).map(b => b.id), [bonds])
   // nas histórias, a skill que vale é a efetiva: ações + equipamento na bolsa + ofício (classes.ts)
-  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, st?.inv.items, classe ? bonusClasse(classe) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, st?.inv, classe, companheiros])
+  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, st?.inv.items, classe ? bonusClasse(classe, skills) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, st?.inv, classe, companheiros])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -131,7 +133,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     const sk = praticar(skills, def.id, e0)
     if (sk !== skills) {
       const subiu = SKILLS.filter(x => nivel(sk, x.id) > nivel(skills, x.id))
-      setSkills(sk); saveSkills(sk)
+      gravarSkills(sk)
       if (subiu.length) setTimeout(() => setMsg(m => `${m ? m + ' · ' : ''}${subiu.map(x => `${x.nome} subiu para ${nivel(sk, x.id)}.`).join(' ')}`), 0)
     }
     const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, { quando: today(), lugar: nodeOf(def, run.no).lugar, regiao: nodeOf(def, run.no).regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc })
@@ -190,7 +192,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       </div>
 
       {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
-        onSkills={s2 => { setSkills(s2); saveSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) { setSkills(k); saveSkills(k) } }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
+        onSkills={s2 => { gravarSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) gravarSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />

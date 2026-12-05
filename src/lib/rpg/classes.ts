@@ -15,7 +15,7 @@ export interface Oficio {
 }
 
 // O que o teste do mestre mede: só ações já registradas no jogo.
-export interface Progresso { skills: SkillLog; pareceresCertos: number }
+export interface Progresso { skills: SkillLog; pareceresCertos: number; turnosBanca?: number }
 
 export const OFICIOS: Oficio[] = [
   {
@@ -36,7 +36,8 @@ export const OFICIOS: Oficio[] = [
   {
     id: 'comerciante', nome: 'Comerciante', skill: 'barganha',
     mestre: { npc: 'frau-yilmaz', nome: 'Frau Yilmaz', lugar: 'banca de frutas do Münstermarkt' },
-    teste: { texto: 'fechar 2 negócios (comprar com desconto ou vender ao Brandt)', conta: p => p.skills.barganha?.length || 0, precisa: 2 },
+    // a banca dela é jogada na aba Casa (banca.ts, frente de casa e patrimônio): o teste lê os turnos de lá
+    teste: { texto: 'cobrir 2 turnos inteiros na banca dela (aba Casa)', conta: p => p.turnosBanca || 0, precisa: 2 },
   },
 ]
 
@@ -49,10 +50,20 @@ export const oficioAtual = (c: Classe): Oficio | null => oficioById(c.mestre) ||
 // Job Lv do ofício: 1 + ações distintas da skill do ofício / 3, até 5.
 export const jobLv = (o: Oficio | null, skills: SkillLog) => (o ? Math.min(5, 1 + Math.floor((skills[o.skill]?.length || 0) / 3)) : 0)
 
+// Técnica de ofício (o "job skill" do Ragnarok): no Job 3 o mestre ensina o truque da casa, e a skill do
+// ofício ganha mais +1. Concretamente: Antiquário vê detalhes de nível 2 na bancada; Investigador ganha mais
+// um exame; Restaurador deixa mais um passo pronto; Comerciante tira mais 15 % de quem vende.
+export const JOB_TECNICA = 3
+export const TECNICA: Record<string, string> = {
+  antiquario: 'olho de antiquário: repara em detalhes que só um especialista vê',
+  investigador: 'faro de arquivo: mais um exame em cada objeto',
+  restaurador: 'mão de oficina: mais um passo do conserto já sai certo',
+  comerciante: 'lábia de feira: quem vende aceita ainda menos',
+}
 // Bônus de skill que o ofício dá agora (soma aos níveis em skills.efetivos).
-export function bonusClasse(c: Classe): Record<string, number> {
+export function bonusClasse(c: Classe, skills: SkillLog = {}): Record<string, number> {
   const o = oficioAtual(c)
-  return o ? { [o.skill]: 1 } : {}
+  return o ? { [o.skill]: jobLv(o, skills) >= JOB_TECNICA ? 2 : 1 } : {}
 }
 
 // Virar aprendiz: o teste do mestre precisa estar cumprido; trocar de mestre não tira nada.

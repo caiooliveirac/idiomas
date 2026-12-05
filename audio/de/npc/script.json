@@ -1898,6 +1898,116 @@
    "pt": "Sabe, eu tinha uns seis anos naquela época. A jovem brasileira dos Schill sempre dava balas para nós, crianças, e cantava em português. Nunca esqueci a música.",
    "file": "familia-cartas-famc-keller-erinnert-b1.mp3",
    "voice": "1iF3vHdwHKuVKSPDK23Z"
+  },
+  {
+   "id": "trem-hs-brandt-a0",
+   "key": "historia-trem/hs-brandt/A0",
+   "npc": "herr-brandt",
+   "sit": "historia-trem",
+   "say": "[curious] Schauen Sie: eine alte Taschenuhr und eine Karte, aus einem Nachlass. [thoughtfully] Die Uhr ist von 1845, glaube ich. [puzzled] Aber von wem? Ich weiß es nicht.",
+   "de": "Schauen Sie: eine alte Taschenuhr und eine Karte, aus einem Nachlass. Die Uhr ist von 1845, glaube ich. Aber von wem? Ich weiß es nicht.",
+   "pt": "Olhe: um relógio de bolso antigo e um cartão, de um espólio. O relógio é de 1845, eu acho. Mas de quem? Eu não sei.",
+   "file": "trem-hs-brandt-a0.mp3",
+   "voice": "kaGxVtjLwllv1bi2GFag"
+  },
+  {
+   "id": "trem-hs-brandt-b1",
+   "key": "historia-trem/hs-brandt/B1",
+   "npc": "herr-brandt",
+   "sit": "historia-trem",
+   "say": "[curious] Das kam gestern mit einem Nachlass aus der Wiehre: eine Taschenuhr, die um zwölf Uhr vierzig stehen geblieben ist, und eine Einladungskarte. [warmly] Wenn Sie herausfinden, wem die Uhr gehört hat, dürfen Sie entscheiden, was mit ihr passiert.",
+   "de": "Das kam gestern mit einem Nachlass aus der Wiehre: eine Taschenuhr, die um zwölf Uhr vierzig stehen geblieben ist, und eine Einladungskarte. Wenn Sie herausfinden, wem die Uhr gehört hat, dürfen Sie entscheiden, was mit ihr passiert.",
+   "pt": "Isto chegou ontem num espólio da Wiehre: um relógio de bolso que parou às 12h40 e um cartão de convite. Se você descobrir de quem era o relógio, pode decidir o que acontece com ele.",
+   "file": "trem-hs-brandt-b1.mp3",
+   "voice": "kaGxVtjLwllv1bi2GFag"
+  },
+  {
+   "id": "trem-hs-lenz-a0",
+   "key": "historia-trem/hs-lenz/A0",
+   "npc": "dr-lenz",
+   "sit": "historia-trem",
+   "say": "[softly] Damals, am 30. Juli 1845, kam der erste Zug nach Freiburg. Die Lokomotive hieß Zähringen. [excited] Um zwölf Uhr vierzig war sie da, und auf dem Schlossberg schossen die Kanonen. [surprised] Auf der Gästeliste: Bäcker Anton Kern.",
+   "de": "Damals, am 30. Juli 1845, kam der erste Zug nach Freiburg. Die Lokomotive hieß Zähringen. Um zwölf Uhr vierzig war sie da, und auf dem Schlossberg schossen die Kanonen. Auf der Gästeliste: Bäcker Anton Kern.",
+   "pt": "Naquela época, em 30 de julho de 1845, chegou o primeiro trem a Freiburg. A locomotiva se chamava Zähringen. Às 12h40 ela chegou, e no Schlossberg os canhões dispararam. Na lista de convidados: o padeiro Anton Kern.",
+   "file": "trem-hs-lenz-a0.mp3",
+   "voice": "lzvBSKYbNWDD0a6BaJSK"
+  },
+  {
+   "id": "trem-hs-lenz-b1",
+   "key": "historia-trem/hs-lenz/B1",
+   "npc": "dr-lenz",
+   "sit": "historia-trem",
+   "say": "[reading aloud] Damals stand es so in der Zeitung: Am 30. Juli 1845 wurde der Bahnhof eröffnet, in Anwesenheit von Großherzog Leopold. Der Zug mit der Lokomotive „Zähringen“ kam um zwölf Uhr vierzig an, Bürgermeister Wagner begrüßte die Gäste, und auf dem Schlossberg schossen die Kanonen Salut. [surprised] Und hier, in der Liste der Festgäste: Bäckermeister Anton Kern.",
+   "de": "Damals stand es so in der Zeitung: Am 30. Juli 1845 wurde der Bahnhof eröffnet, in Anwesenheit von Großherzog Leopold. Der Zug mit der Lokomotive „Zähringen“ kam um zwölf Uhr vierzig an, Bürgermeister Wagner begrüßte die Gäste, und auf dem Schlossberg schossen die Kanonen Salut. Und hier, in der Liste der Festgäste: Bäckermeister Anton Kern.",
+   "pt": "Naquela época saiu assim no jornal: em 30 de julho de 1845 a estação foi inaugurada, na presença do grão-duque Leopold. O trem com a locomotiva \"Zähringen\" chegou às 12h40, o prefeito Wagner recebeu os convidados e no Schlossberg os canhões deram salva. E aqui, na lista dos convidados da festa: o mestre padeiro Anton Kern.",
+   "file": "trem-hs-lenz-b1.mp3",
+   "voice": "lzvBSKYbNWDD0a6BaJSK"
+  },
+  {
+   "id": "trem-hs-jonas-a0",
+   "key": "historia-trem/hs-jonas/A0",
+   "npc": "jonas-kern",
+   "sit": "historia-trem",
+   "say": "[surprised] Eine alte Uhr? [confused] Für mich? Warum?",
+   "de": "Jonas: „Eine alte Uhr? Für mich? Warum?“",
+   "pt": "Jonas: \"Um relógio velho? Para mim? Por quê?\"",
+   "file": "trem-hs-jonas-a0.mp3",
+   "voice": "aTTiK3YzK3dXETpuDE2h"
+  },
+  {
+   "id": "trem-hs-jonas-b1",
+   "key": "historia-trem/hs-jonas/B1",
+   "npc": "jonas-kern",
+   "sit": "historia-trem",
+   "say": "[astonished] Anton Kern? So hieß mein Ururgroßvater! [curious] Was hat er denn mit dieser Uhr zu tun?",
+   "de": "Jonas: „Anton Kern? So hieß mein Ururgroßvater! Was hat er denn mit dieser Uhr zu tun?“",
+   "pt": "Jonas: \"Anton Kern? Era o nome do meu tataravô! O que ele tem a ver com este relógio?\"",
+   "file": "trem-hs-jonas-b1.mp3",
+   "voice": "aTTiK3YzK3dXETpuDE2h"
+  },
+  {
+   "id": "memoria-jonas-kern-hs-uhr",
+   "key": "memoria/jonas-kern/hs-uhr",
+   "npc": "jonas-kern",
+   "sit": "memoria",
+   "say": "[warmly] Antons Uhr hängt jetzt über meinem Ofen. [laughs softly] Um zwölf Uhr vierzig mache ich immer eine kleine Pause.",
+   "de": "Antons Uhr hängt jetzt über meinem Ofen. Um zwölf Uhr vierzig mache ich immer eine kleine Pause.",
+   "pt": "O relógio do Anton agora fica pendurado em cima do meu forno. Às 12h40 eu sempre faço uma pausinha.",
+   "file": "memoria-jonas-kern-hs-uhr.mp3",
+   "voice": "aTTiK3YzK3dXETpuDE2h"
+  },
+  {
+   "id": "memoria-dr-lenz-hs-museu",
+   "key": "memoria/dr-lenz/hs-museu",
+   "npc": "dr-lenz",
+   "sit": "memoria",
+   "say": "[pleased] Die Uhr liegt jetzt neben der Lithographie vom Bahnhof. [warmly] Die Leute bleiben lange davor stehen.",
+   "de": "Die Uhr liegt jetzt neben der Lithographie vom Bahnhof. Die Leute bleiben lange davor stehen.",
+   "pt": "O relógio agora está ao lado da litografia da estação. As pessoas ficam um tempão olhando.",
+   "file": "memoria-dr-lenz-hs-museu.mp3",
+   "voice": "lzvBSKYbNWDD0a6BaJSK"
+  },
+  {
+   "id": "memoria-herr-brandt-hs-vendeu",
+   "key": "memoria/herr-brandt/hs-vendeu",
+   "npc": "herr-brandt",
+   "sit": "memoria",
+   "say": "[matter-of-fact] Die Uhr von 1845 hat ein Eisenbahnfreund aus Offenburg gekauft. [moved] Er hatte Tränen in den Augen.",
+   "de": "Die Uhr von 1845 hat ein Eisenbahnfreund aus Offenburg gekauft. Er hatte Tränen in den Augen.",
+   "pt": "O relógio de 1845 foi comprado por um fã de trens de Offenburg. Ele ficou com os olhos cheios de lágrimas.",
+   "file": "memoria-herr-brandt-hs-vendeu.mp3",
+   "voice": "kaGxVtjLwllv1bi2GFag"
+  },
+  {
+   "id": "memoria-herr-brandt-hs-guardou",
+   "key": "memoria/herr-brandt/hs-guardou",
+   "npc": "herr-brandt",
+   "sit": "memoria",
+   "say": "[curious] Tickt die alte Uhr noch bei Ihnen? [warmly] Ich würde sie auch nicht mehr hergeben.",
+   "de": "Tickt die alte Uhr noch bei Ihnen? Ich würde sie auch nicht mehr hergeben.",
+   "pt": "O relógio velho ainda faz tique-taque aí com você? Eu também não largaria mais dele.",
+   "file": "memoria-herr-brandt-hs-guardou.mp3",
+   "voice": "kaGxVtjLwllv1bi2GFag"
   }
  ]
 }
