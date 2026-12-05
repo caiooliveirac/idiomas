@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ALTSTADT, ALTSTADT_ASSETS, ALTSTADT_FRANCE_EXIT, LANDSTRASSE } from './regions/de-altstadt'
 import { LEGACY_ASSETS, adaptLegacyRegion } from './regionLegacy'
 import { registerRegions, validateRegions } from './regionValidation'
-import { heightAt, localPoint, type RegionDef } from './region'
+import { distance, heightAt, localPoint, type RegionDef } from './region'
 import { createNavigation } from './navigation'
 import { DE_WORLD, ES_WORLD, RPG_RESIDENTS, doorOf } from './worlds'
 
@@ -43,6 +43,9 @@ describe('plantas do mundo conectado', () => {
     expect(ALTSTADT.props.some(p => p.appearance.light === 'prop/ubahn')).toBe(false)
     expect(ALTSTADT.props.find(p => p.id === 'haltestelle')).toMatchObject({ sign: 'Bertoldsbrunnen', access: expect.any(Object) })
     expect(ALTSTADT.props.filter(p => p.id.startsWith('markt-')).length).toBeGreaterThanOrEqual(8)
+    const yilmaz = ALTSTADT.residents.find(r => r.missionId === 'mercado')!
+    const stall = ALTSTADT.props.find(p => p.id === 'markt-yilmaz')!
+    expect(distance(yilmaz.at, stall.access!)).toBeGreaterThan(.7)
     for (const lot of ALTSTADT.lots) {
       expect(lot.sign).toBeTruthy()
       expect(lot.door).toBeDefined()

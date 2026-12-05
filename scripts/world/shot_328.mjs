@@ -130,7 +130,7 @@ function facadeView(lot) {
   return { camera:[front.x+Math.sin(yaw)*dist,5.5,front.z+Math.cos(yaw)*dist], target:[front.x,targetY,front.z],
     fov:lot.id==='kaufhaus'?55:46 }
 }
-async function liveClose(page, yaw) {
+async function restoreCamera(page) {
   const canvas=page.locator(selector)
   await canvas.evaluate(c => {
     const cam=c.__worldConnected.camera
@@ -140,6 +140,10 @@ async function liveClose(page, yaw) {
     delete cam.__originalProjection
   })
   await page.waitForTimeout(900)
+}
+async function liveClose(page, yaw) {
+  await restoreCamera(page)
+  const canvas=page.locator(selector)
   const current=await canvas.evaluate(c=>{
     const d=c.__worldConnected,p=d.point(),cam=d.camera.position
     return Math.atan2(cam.x-p.x,cam.z-p.z)
@@ -167,7 +171,7 @@ async function closeups(page, mobile, ids) {
     const prop=region.props.find(p=>p.id===id)
     assert(lot||prop,id)
     const point=lot?.door || prop?.access || prop.at
-    const goal=id==='markt-yilmaz'?{x:point.x-.85,z:point.z}:point
+    const goal=point
     const stats=await walk(page,goal,mobile,lot?.bounds.yaw||prop?.yaw||0)
     const view=lot?facadeView(lot):
       id==='baechle'?{camera:[-15.8,3.4,10.6],target:[-10.3,.2,11.9],fov:50}:
@@ -221,6 +225,33 @@ async function keyboardAndMarket(page,mobile) {
   report.percurso[mobile?'toque':'clique']={entreBancas:crossing,atravessouFileira:second}
   await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
   console.log('percurso',mobile?'toque':'clique','OK')
+}
+async function sampleFrames(page, count=5) {
+  return page.locator(selector).evaluate(async (c,count)=>{
+    const d=c.__worldConnected, frames=[]
+    for(let i=0;i<count;i++){
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+      frames.push({draws:d.info.render.calls,triangulos:d.info.render.triangles,qualidade:d.quality(),reduzido:d.reduced()})
+    }
+    return {ponto:d.point(),fov:d.camera.fov,maxDraws:Math.max(...frames.map(f=>f.draws)),
+      maxTriangulos:Math.max(...frames.map(f=>f.triangulos)),quadros:frames}
+  },count)
+}
+async function orbitTour(page,mobile) {
+  report.orbitas ||= {}
+  const tour=[]
+  for(const target of [null,{x:-6.7,z:-5.8},{x:13.8,z:5.9},{x:4.5,z:13.25}]) {
+    if(target) { await walk(page,target,mobile); await restoreCamera(page) }
+    const quadros=[]
+    for(let i=0;i<8;i++) {
+      await page.getByRole('button',{name:'Girar a câmera para a esquerda'}).click()
+      quadros.push(await sampleFrames(page,3))
+    }
+    tour.push({alvo:target||'home',vistas:quadros})
+    report.orbitas[mobile?'celular':'desktop']=tour
+    await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
+    console.log('órbitas',target||'home',Math.max(...quadros.map(q=>q.maxDraws)),Math.max(...quadros.map(q=>q.maxTriangulos)))
+  }
 }
 async function road(page) {
   const visit=()=>page.locator(selector).evaluate(c=>c.__worldConnected.drawnVisit())
@@ -278,6 +309,7 @@ try {
       if (process.env.SHOT_CLOSES) await closeups(page,name==='celular',process.env.SHOT_CLOSES.split(','))
       else if (process.env.SHOT_ROUTE) await keyboardAndMarket(page,name==='celular')
       else if (process.env.SHOT_ROAD) await road(page)
+      else if (process.env.SHOT_ORBITS) await orbitTour(page,name==='celular')
       else {
         const home = await measure(page)
         await photo(page, name + '-home')

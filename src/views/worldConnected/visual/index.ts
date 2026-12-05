@@ -65,13 +65,14 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
 
         const structural = new PaintCells(), picks: RegionVisual['picks'][number][] = []
         const cameraBlocks: T.Box3[] = [], footprints: Contact[] = [], silhouettes: Contact[] = []
-        const signRanges: { sign: T.Object3D; at: Point; range: number }[] = []
+        const signRanges: { sign: T.Object3D; at: Point; normal: T.Vector3; range: number }[] = []
         function sign(text: string, matrix: T.Matrix4, x: number, y: number, z: number, w: number, h: number, color: string, yaw = 0) {
           const plate = enamel(text, w, h, color)
           plate.geometry.rotateY(yaw).translate(x, y, z).applyMatrix4(matrix)
           scene.add(plate)
           const at = new T.Vector3(x, y, z).applyMatrix4(matrix)
-          signRanges.push({ sign: plate, at, range: 41 })
+          const normal = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).transformDirection(matrix)
+          signRanges.push({ sign: plate, at, normal, range: 41 })
         }
 
         let tallLandmark = false
@@ -309,7 +310,11 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
                 residentContacts.instanceMatrix.needsUpdate = true
               }
             }
-            for (const { sign: plate, at: point, range } of signRanges) plate.visible = distance(at, point) < (high ? range : reduced ? 22 : 29)
+            for (const { sign: plate, at: point, normal, range } of signRanges) {
+              // Placas são FrontSide; evitar submit de verso (já invisível para o jogador).
+              const front = (camera.position.x-point.x)*normal.x + (camera.position.z-point.z)*normal.z > 0
+              plate.visible = front && distance(at, point) < (high ? range : reduced ? 22 : 29)
+            }
             for (const cell of planted) {
               const { near, far, items, hidden } = cell
               const d = distance(at, cell.at)

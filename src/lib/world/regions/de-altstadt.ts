@@ -132,7 +132,7 @@ const byRole: Record<string, Point> = {
 }
 const byMission: Record<string, Point> = {
   consulta: { x: 21.2, z: -8.4 }, pitch: { x: 21.2, z: 3.6 },
-  mercado: { x: 1.5, z: 10.3 }, keller: { x: 21, z: 7.6 },
+  mercado: { x: 2.65, z: 10.3 }, keller: { x: 21, z: 7.6 },
 }
 const residents: RegionDef['residents'] = [
   ...legacy.residents.map(resident => ({
@@ -141,7 +141,7 @@ const residents: RegionDef['residents'] = [
   // Balcões públicos sem XP/estação fictícia; os lugares e interiores ganham ações nas outras partes.
   { id: 'baeckerei-verkauf', at: { x: 9.0, z: -11.4 }, name: 'Bäckerei · Verkauf',
     greeting: 'Guten Morgen! Ein Brot oder eine Brezel?', appearance: { light: 'resident/worker' } },
-  { id: 'kaufhaus-empfang', at: { x: 1.5, z: 13.25 }, name: 'Kaufhaus · Empfang',
+  { id: 'kaufhaus-empfang', at: { x: 2.3, z: 13.25 }, name: 'Kaufhaus · Empfang',
     greeting: 'Willkommen! Hier ist die Ausstellung.', appearance: { light: 'resident/worker' } },
 ]
 
