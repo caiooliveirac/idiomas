@@ -64,7 +64,8 @@ export function ganchosPendentes(w: EstadoDiretor): GanchoPendente[] {
   return recibos(w).flatMap(({ i, r }) => {
     const g = consequenciaDe(i, r).gancho
     const id = reciboId(i, r)
-    return g && !usados.has(id) ? [{ ...g, id, instancia: i.id, prontoEm: somarDias(r.dia, g.esperaDias) }] : []
+    return g && !usados.has(id) ? [{ ...g, id, instancia: i.id, prontoEm: somarDias(r.dia, g.esperaDias),
+      ...(g.esperaDiasJogados === undefined ? {} : { prontoNoDiaJogado: r.diaJogado + g.esperaDiasJogados }) }] : []
   }).sort((a, b) => a.prontoEm.localeCompare(b.prontoEm) || a.id.localeCompare(b.id))
 }
 
@@ -175,7 +176,8 @@ export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): Estad
       const ant = visitou.paradeiros[p.id], atual = c.paradeiros[p.id]
       if (ant && atual && ant !== atual) novidades.push(`${p.nome} mudou de lugar desde sua última visita. Consulte o paradeiro de hoje na aventura.`)
     }
-    for (const g of ganchosPendentes({ ...w, instancias: proximas })) if (g.prontoEm <= c.dia && g.prontoEm > visitou.dia) novidades.push(g.texto)
+    for (const g of ganchosPendentes({ ...w, instancias: proximas })) if (g.prontoEm <= c.dia && g.prontoEm > visitou.dia &&
+      (g.prontoNoDiaJogado ?? 0) <= diaJogado) novidades.push(g.texto)
   }
   const mudou = diaNovo || lugaresMudaram || novidades.length
   const visita = mudou ? { dia: c.dia, paradeiros: { ...c.paradeiros }, novidades: [...new Set([...novidades, ...(diaNovo ? [] : visitou?.novidades || [])])].slice(0, 5) } : visitou

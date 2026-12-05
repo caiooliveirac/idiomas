@@ -5,7 +5,7 @@ import { xpFor } from '../../game/economy'
 import { emptyInventory } from '../items'
 import { emptyWorld } from '../bonds'
 import { INV_PATH } from '../save'
-import { contextoEm, sessao, transicao, jogar, opDiretor } from './index'
+import { FAMILIAS, contextoEm, sessao, transicao, jogar, opDiretor } from './index'
 import { DIRETOR_PATH, carregarDiretor, carregarRecursos, instanciaPath, persistirDiretor } from './save'
 import type { Recursos } from './types'
 
@@ -26,7 +26,7 @@ describe('Diário persistido (store e log W01 reais, localStorage em memória)',
     vi.stubGlobal('localStorage', storageEmMemoria())
     const r = base(), dia = '2026-12-31', t = Date.parse(dia + 'T10:00:00Z')
     const antes = await carregarDiretor(() => 'save-teste')
-    let w = sessao(antes, contextoEm(new Date(t), r, 'de', 'A0'), 1)
+    let w = sessao(antes, contextoEm(new Date(t), r, 'de', 'A0'), 1, FAMILIAS.filter(f => f.id === 'dir-achados'))
     const i = w.instancias.find(i => i.familia === 'dir-achados')!
     w = transicao(w, i.id, 'aceitar', dia, 1).estado
     const p = jogar(w, i.id, i.def.inicio, 'aviso-ajuda', dia, t, r, {})

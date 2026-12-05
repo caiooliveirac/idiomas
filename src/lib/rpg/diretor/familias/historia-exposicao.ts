@@ -1,0 +1,125 @@
+// Uma exposição universitária imaginária (não uma programação real do Uniseum).
+// A ficha da universidade é factual; as peças e solicitações de montagem são ficção.
+import type { Familia } from '../types'
+import { base, LENZ, loc, lugar, idFato, recuperar, origem, caso, retorno, pausa,
+  factual, ficcional, recomendar, cruzar, lembrete, acao, desafio, type Questao, type Bilingue } from '../historia/autor'
+import { residente } from '../../residentes'
+
+const VOGT = 'cidade-res-vogt'
+interface Painel {
+  tema: string
+  q: Questao
+  certo: Bilingue
+  errado: Bilingue
+}
+const paineis: Record<string, Painel> = {
+  [idFato('universidade-1457')]: {
+    tema: 'a fundação',
+    q: { curta: { de: 'Gründung der Universität: 21. September 1457.', pt: 'Fundação da universidade: 21 de setembro de 1457.' },
+      pergunta: 'O que ocorreu em 1457?', opcoes: ['A fundação', 'O início das aulas', 'A adoção do nome Ludwig'],
+      porque: ['„Gründung“ é fundação.', 'Fundação não significa primeiro dia de aula.', 'Ludwig não é o fundador indicado.'], unidades: ['de.A1.datas', 'de.B1.relato'] },
+    certo: { de: 'Gründung, 1457. Kein Original.', pt: 'Fundação, 1457. Não é um original.' },
+    errado: { de: 'Erster Unterricht, 1457.', pt: 'Primeiras aulas, 1457.' },
+  },
+  [idFato('universidade-aulas')]: {
+    tema: 'os primeiros estudantes',
+    q: { curta: { de: 'Unterricht ab 1460. 214 Studenten.', pt: 'Aulas a partir de 1460. 214 estudantes.' },
+      pergunta: 'A que se referem os 214?', opcoes: ['Aos estudantes quando começaram as aulas', 'Aos professores no dia da fundação', 'Aos documentos da biblioteca'],
+      porque: ['Studenten são estudantes; Unterricht são as aulas.', 'A frase não conta professores.', 'O número não é de documentos.'], unidades: ['de.A1.datas', 'de.B1.relato'] },
+    certo: { de: 'Beginn des Unterrichts, 1460. Kein Original.', pt: 'Início das aulas, 1460. Não é um original.' },
+    errado: { de: 'Gründung der Universität, 1460.', pt: 'Fundação da universidade, 1460.' },
+  },
+  [idFato('universidade-ludwig')]: {
+    tema: 'um nome que mudou',
+    q: { curta: { de: 'Ludwig half der Universität 1818. Daher der Name.', pt: 'Ludwig ajudou a universidade em 1818. Daí o nome.' },
+      pergunta: 'Qual é a relação de Ludwig com a universidade?', opcoes: ['Ajudou a universidade a continuar', 'Fundou a universidade medieval', 'Era um dos primeiros estudantes'],
+      porque: ['„half“ indica ajuda; a instituição já existia.', 'Não foi a fundação medieval.', 'O texto não o identifica como estudante.'], unidades: ['de.A1.datas', 'de.B1.relato'] },
+    certo: { de: 'Ludwig half 1818. Kein Original.', pt: 'Ludwig ajudou em 1818. Não é um original.' },
+    errado: { de: 'Ludwig gründete die Universität 1818.', pt: 'Ludwig fundou a universidade em 1818.' },
+  },
+  [idFato('rathaus-universidade')]: {
+    tema: 'uma sala que mudou de uso',
+    q: { curta: { de: 'Heute Rathaus. Früher Universität, auch Medizin.', pt: 'Hoje prefeitura. Antes universidade, inclusive medicina.' },
+      pergunta: 'O que a ficha diz do prédio?', opcoes: ['Já abrigou salas universitárias', 'Só abrigou a administração municipal', 'É atualmente uma faculdade de medicina'],
+      porque: ['Früher indica o uso anterior.', 'Houve outro uso.', 'Heute Rathaus: não é o uso atual da prefeitura.'] },
+    certo: { de: 'Das heutige Rathaus: früher Universität. Kein Original.', pt: 'A prefeitura atual: antes universidade. Não é um original.' },
+    errado: { de: 'Das Rathaus ist heute eine Universität.', pt: 'A prefeitura hoje é uma universidade.' },
+  },
+}
+
+const vogt = residente(VOGT)!
+const familia: Familia = {
+  ...base, id: 'dir-historia-exposicao', tom: 'descoberta', modalidade: 'producao', duracao: 'curta', minutos: 5,
+  npcs: { [VOGT]: { nome: vogt.nome, papel: vogt.papel, lingua: 'de' } },
+  slots: {
+    incidentes: [
+      { id: 'vitrine', nome: 'A legenda que falta', necessidade: 'A mostra universitária fictícia precisa de uma etiqueta que diferencie contexto histórico e peça didática.' },
+      { id: 'emenda', nome: 'Uma emenda na vitrine', necessidade: 'Um visitante deixou uma pergunta na etiqueta provisória: o que ali é original?' },
+    ],
+    pessoas: [
+      { id: LENZ, nome: 'Dr. Lenz', motivacao: 'É a curadora convidada da pequena mostra e quer que uma criança possa entender a etiqueta.' },
+      { id: VOGT, nome: vogt.nome, motivacao: 'Ajuda a curadora Dr. Lenz a preparar uma mesa para os colegas e não quer que a peça pareça autêntica.' },
+    ],
+    lugares: [loc('archiv'), loc('cafe'), loc('muensterplatz')],
+    objetos: [
+      { id: 'folha', nome: 'folha manuscrita de demonstração', pista: 'a marca “Muster” (modelo)' },
+      { id: 'cartao', nome: 'cartão de catálogo de demonstração', pista: 'o verso diz “Muster” (modelo)' },
+    ],
+  },
+  items: [{ id: 'dir-historia-mostruario', kind: 'lembranca', nome: 'Kleiner Ausstellungskatalog', glosa: 'catálogo da exposição fictícia', origem: 'archiv', usos: [], raridade: 'incomum', unico: true }],
+  compor(s, c, g) {
+    const emenda = s.incidente.id === 'emenda'
+    if (emenda !== !!g || (s.pessoa.id === LENZ ? s.lugar.id === 'cafe' : s.lugar.id === 'archiv')) return null
+    const r = recuperar(c, s, g, paineis, { lugar: ['Alte Universität', 'rathausplatz', 'muensterplatz'], tema: 'universidade', classe: 'documentado' })
+    if (!r) return null
+    const { fato: f, carta: a } = r, p = s.pessoa.nome
+    const q = { curta: { de: 'Muster. Für die Ausstellung. Kein Original.', pt: 'Modelo. Para a exposição. Não é um original.' },
+      longa: { de: 'Für die Ausstellung haben wir dieses Muster angefertigt. Es soll den Zusammenhang erklären, ist aber kein historisches Original.', pt: 'Fizemos este modelo para a exposição. Ele deve explicar o contexto, mas não é um original histórico.' },
+      pergunta: 'Qual estatuto deve aparecer na etiqueta?', opcoes: ['Modelo didático do jogo', 'Documento original da universidade', 'Cópia certificada de uma peça do acervo'] as [string, string, string],
+      porque: ['Muster e kein Original indicam uso didático.', 'O recado nega explicitamente a autenticidade.', 'Não diz que foi copiado de uma peça real.'] as [string, string, string],
+      unidades: ['de.A1.datas', 'de.A2.recado'] as [string, string] }
+    const ficha = ficcional('expo-ficha', q)
+    const memoria = lembrete(c, f, ficha)
+    const resumo = `Ficção do jogo. ${p} trouxe ${s.objeto.nome} para a mostra sobre ${a.tema} da universidade de Freiburg. ${s.incidente.necessidade} ${s.pessoa.motivacao} A mostra, o modelo e os bilhetes são inventados, não itens nem avisos de uma exposição real.`
+    const gancho = retorno(familia.id, s, 'emenda', 'A curadora reservou uma etiqueta nova para corrigir a vitrine de demonstração.')
+    const registro = (status: string) => caso(c, g, f, status)
+    const fala = recomendar('expo-legenda', { de: 'Welche Beschriftung nehmen wir? Bitte, sagen Sie es mir.', pt: 'Que legenda usamos? Por favor, diga-me.' },
+      [a.certo, { de: a.errado.de + ' Kein Original.', pt: a.errado.pt + ' Não é um original.' },
+        { de: 'Ein historisches Original.', pt: 'Um original histórico.' }],
+      ['A formulação conserva o contexto documentado e o estatuto do modelo.', 'Essa formulação não corresponde à referência histórica.', 'O objeto do jogo não é um original.'], s.pessoa.id)
+    const grafo = cruzar({
+      local: s.lugar.nome, resumo, primeiro: factual('expo-referencia', f, a.q),
+      recado: ficha, depoimento: ficcional('expo-curadora', q, 'ouvir', s.pessoa.id),
+      consulta: factual('expo-cronologia', f, a.q),
+      pontoArquivo: lugar('archiv'), pontoConsulta: 'mesa da mostra universitária (ficção)',
+      depoisArquivo: 'A referência institucional está na mesa. O papel que você recebeu tem uma ficha própria: o que ela diz?',
+      depoisDepoimento: 'A curadoria esclareceu o estatuto da peça. Resta situar o tema na história da instituição.',
+      textoArquivo: 'Ler uma referência da universidade', textoConversa: `Ouvir ${p} explicar a peça`,
+      textoRecado: 'Ler a ficha fictícia da montagem', textoConsulta: 'Conferir a cronologia institucional',
+      bancada: { linha: factual('expo-bancada-fonte', f, a.q), texto: 'Examinar o verso sob a lupa (Avaliação 1)', objetivo: `A luz mostra ${s.objeto.pista}. Não é documento histórico. Agora consulte o contexto real.` },
+      memoria, conclusao: 'A referência institucional e a ficha fictícia estão lado a lado. O que irá para a mesa do público?',
+      ajudaFinal: ['Uma data não torna autêntico um papel.', 'Olhe o uso de Muster na ficha.', f.texto, q.curta.pt, a.certo.pt],
+      decidir: [
+        desafio(fala, 'Escolher em alemão a legenda da peça e recomendar à curadoria', 'legenda'),
+        acao('expo-dossie', 'Organizar uma mesa de consulta com a referência e o modelo separados, sem atribuir autenticidade ao papel', 'consulta'),
+        acao('expo-erro', `Pendurar a etiqueta “${a.errado.pt}”`, 'engano'),
+        acao('expo-autentico', 'Classificar a peça inventada como original histórico', 'engano'),
+      ],
+      finais: { legenda: 'A etiqueta vai para a vitrine de demonstração.', consulta: 'A mesa recebe dois documentos explicitamente distintos.', engano: 'Uma pergunta do público pede revisão.' },
+    })
+    return {
+      titulo: `${emenda ? 'A vitrine pede uma emenda' : 'Mostra de papel'} · ${a.tema}`, resumo,
+      origem: origem(c, s, [f], ['bib-micro-historia-do-objeto', 'bib-traducao-revisavel'], !!memoria),
+      objetivos: ['Distinguir a referência histórica do modelo feito para a mostra.', 'Recomendar uma legenda ou montar a mesa de consulta.'],
+      alternativas: ['legenda', 'consulta'],
+      ...grafo, falas: [...grafo.falas, fala],
+      desfechos: {
+        legenda: { estado: 'concluida', texto: 'A curadora pôs a etiqueta recomendada na mostra fictícia. O visitante agora sabe por que a peça está ali, sem confundi-la com um original.', fatos: registro('etiqueta-corrigida'), recompensa: { itens: { euro: 3 }, conhecimentos: [f.id], acessos: ['mesa-universitaria'] } },
+        consulta: { estado: 'concluida', texto: 'Dois separadores ficaram na mesa: “referência histórica” e “modelo do jogo”. Lena anotou sua ideia para a apresentação da turma.', fatos: registro('fontes-separadas'), recompensa: { itens: { 'dir-historia-mostruario': 1 }, conhecimentos: [f.id], skills: ['investigacao'] } },
+        engano: { estado: 'falhou', texto: 'A curadora retirou a etiqueta e a guardou como rascunho contestado. Um visitante perguntou se a ficha da peça e a fonte histórica eram a mesma coisa. Sua pergunta pode guiar a revisão.', fatos: registro('etiqueta-contestada'), gancho },
+      },
+      ...pausa(p, 'O modelo didático', emenda ? { fatos: registro('etiqueta-contestada'), gancho } : undefined),
+    }
+  },
+}
+export default familia
