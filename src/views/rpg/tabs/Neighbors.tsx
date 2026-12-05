@@ -1,4 +1,7 @@
 // Aba Pessoas (frente "vínculos, família e vizinhos").
+import type { Inventory } from '../../../lib/rpg/items'
+import type { Provenance } from '../../../lib/rpg/provenance'
+import { RevisaoPessoas } from '../revisao/Encontro'
 import { Icon } from '../../world3d/hud/icons'
 import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
@@ -12,7 +15,7 @@ import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/st
 // Recusar não custa nada e não volta como cobrança; o que foi recusado dá para pedir depois.
 const b0lingua = (npc: string) => WORLD_NPCS[npc]?.lingua || 'de'
 
-export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; onPlay: (questId: string) => void; onChange: (w: BondWorld) => void }) {
+export function Neighbors({ w, greet, current, lang, inv, prov, onDireta, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; lang: string; inv: Inventory; prov: Provenance; onDireta: () => void; onPlay: (questId: string) => void; onChange: (w: BondWorld) => void }) {
   if (!w) return <p className="text-muted">Batendo na porta…</p>
   // quem lembra de alguma aventura com você: a fala sai do fato mais recente que tem fala
   const lembram = Object.entries(MEMORIA_MUNDO).map(([npc, falas]) => {
@@ -27,6 +30,7 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
     return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.trabalhando ? `agora ${o.faz}, ${o.lugar.nome}` : o.faz}.</span></p>
   }
   return (
+    <RevisaoPessoas key={lang} lang={lang} w={w} inv={inv} prov={prov} onChange={onChange} onDireta={onDireta}>
     <div className="grid gap-4">
       {lembram.length > 0 && <section className="grid gap-2">
         <h3 className="display text-[17px]">Quem lembra de você</h3>
@@ -81,5 +85,6 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
         )
       })}
     </div>
+    </RevisaoPessoas>
   )
 }
