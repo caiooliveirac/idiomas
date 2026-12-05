@@ -33,6 +33,6 @@ O script usa apenas o servidor local. O mock substitui a capacidade `sample`, n�
 npx vitest run src/lib/rpg/diretor --reporter=verbose
 ```
 
-**44 testes em 3 arquivos, verdes** (17 preexistentes + 27 novos). O teste novo usa stub de `askJSON` e o store/log W01 reais com localStorage em memória. Além da diferença em 2 sementes mantendo grafo/fatos/prêmios, verifica 15 adulterações rejeitadas, recuperação exata de IDs da origem, limite/contexto CEFR, respeito à agenda de vencidos, recarga sem IA, cota concorrente e virada de dia, fallback por indisponibilidade, resposta tardia, evidência assistida/independente e dedup entre dois passos/replay. Proteções estruturais e semânticas (molduras fechadas), não aferição de qualidade linguística de modelo real.
+**45 testes em 3 arquivos, verdes** (17 preexistentes + 28 novos). O teste novo usa stub de `askJSON` e o store/log W01 reais com localStorage em memória. Além da diferença em 2 sementes mantendo grafo/fatos/prêmios, verifica 15 adulterações rejeitadas, recuperação exata de IDs da origem, limite/contexto CEFR, respeito à agenda de vencidos, recarga sem IA, cota concorrente e virada de dia, fallback por indisponibilidade, resposta tardia, evidência assistida/independente e dedup entre dois passos/replay. Proteções estruturais e semânticas (molduras fechadas), não aferição de qualidade linguística de modelo real.
 
 Spec: [W24-narrador-diretor.md](../../specs/W24-narrador-diretor.md).

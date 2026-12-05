@@ -8,7 +8,7 @@ import type { Card } from '../../fsrs'
 import { emptyInventory } from '../items'
 import { emptyWorld } from '../bonds'
 import { FAMILIAS, contextoEm, compilar, vazio, transicao, jogar, reconciliar, fatosDe, ganchosPendentes, historiaDe, ultimaConsequencia,
-  cleanInstancia, prepararPedagogia, escolherAlvos, evidenciasDeTermos, entradaNarrador, narrar, validarNarrativa, aplicarNarrativa, bolso,
+  cleanInstancia, prepararPedagogia, escolherAlvos, cleanPedagogia, evidenciasDeTermos, entradaNarrador, narrar, validarNarrativa, aplicarNarrativa, bolso,
   type EntradaNarrador, type Narrativa, type Instancia, type EstadoDiretor, type Recursos, type EvidenciaPendente } from './index'
 import { carregarDiretor, persistirDiretor, carregarRecursos, instanciaPath } from './save'
 import { cachePath, chaveNarrativa, enriquecerSobDemanda, preGerarLote, MAX_CHAMADAS_DIA, ORCAMENTO_NARRADOR } from './lote'
@@ -195,6 +195,17 @@ describe('Seleção pedagógica contextual', () => {
     const semDuplicar = escolherAlvos({ ...i, duracao: 'capitulos' }, { lingua: 'de', nivel: 'B1',
       cards: [card('das Holzboot'), card('Holzboot'), card('auf Wiedersehen')], agora: T })
     expect(semDuplicar.alvos.filter(a => a.tipo === 'vencido')).toHaveLength(1)
+  })
+
+  it('deduplica novidade do objeto e chunk com artigo antes de persistir o plano', () => {
+    const i0 = cena(), l = i0.falas[0]
+    const objeto = { ...i0.slots.objeto, de: 'die Kisten', nome: 'caixas' }
+    const i = { ...i0, duracao: 'capitulos' as const, slots: { ...i0.slots, objeto },
+      falas: [{ ...l, nivel: { ...l.nivel, A0: { ...l.nivel.A0, fala: 'Die Kisten.', ensina: ['de.A1.instrucoes'] } } }] }
+    const p = escolherAlvos(i, { lingua: 'de', nivel: 'A0', cards: [], agora: T })
+    expect(p.alvos).toHaveLength(1)
+    expect(p.alvos[0]).toMatchObject({ termo: 'Kisten', glosa: 'caixas' })
+    expect(cleanPedagogia(i, JSON.parse(JSON.stringify(p)))).toEqual(p)
   })
 
   it('tece um termo vencido faltante em uma fala pertinente, sem depender de IA e sem trocar as opções', () => {

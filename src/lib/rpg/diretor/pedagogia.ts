@@ -104,11 +104,12 @@ export function escolherAlvos(i: Cena, dados: { lingua: string; nivel: Level; ca
       const gloss = glossForLine(i.lingua, v.fala, [u.id])
       for (const c of u.chunks) {
         if (!termoValido(c.t) || !contem(v.fala, c.t)) continue
-        const k = chave(c.t)
-        if (conhecidos.has(k) || selecionados.has(k) || palavras(c.t).every(w => conhecidos.has(w))) continue
+        const k = chave(c.t), canon = chaveTermo(c.t)
+        if (conhecidos.has(k) || conhecidos.has(canon) || selecionados.has(canon) ||
+          novos.has(canon) || palavras(c.t).every(w => conhecidos.has(w))) continue
         const g = gloss(palavras(c.t)[0])
         if (!g?.pt) continue
-        novos.set(k, { termo: c.t, chave: k, tipo: 'novo', glosa: c.pt, passos: ocorrencias(i, c.t) })
+        novos.set(canon, { termo: c.t, chave: k, tipo: 'novo', glosa: c.pt, passos: ocorrencias(i, c.t) })
       }
     }
   }
