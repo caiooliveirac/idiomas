@@ -35,3 +35,7 @@ Os tamanhos e os SHA-256 de todos os mapas estão no [relatório de medição](m
 ## Revalidação da integração do PR #158
 
 A comparação inicial acima foi preservada. Veja as [novas capturas e medidas após conciliar a main](pos-merge/README.md), com um pacote de teste que contém somente os mapas de chão e usa os fallbacks do kit para os demais modelos. O teste do manifest confirma a convivência dos mapas com GLBs e máscaras de figurantes.
+
+## Revalidação após a atualização mais recente da main
+
+A [rodada de 05/12, base `0b79fa1`](main-atual/README.md) registra os seis novos pares, o Alto com pós-processamento, orçamento e fallbacks. A integração mantém as mudanças recentes de câmera e renderização da main sem ampliar a camada de chão/horizonte HD ao celular.

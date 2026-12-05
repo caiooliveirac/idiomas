@@ -40,6 +40,7 @@ START = """async ({code, artifact, high}) => {
   engine.setQuality(high ? 'alta' : 'leve');
   // Quadro com PCF e sobreposição; exclui os passes de pós no comparativo.
   debug.post(false);
+  debug.lock?.(true); // perfis recentes: congela a resolução dinâmica durante as medidas
   debug.info.autoReset = false;
   const draw = () => {
     const pending = [...frames.values()];
@@ -81,6 +82,9 @@ LAYOUT = """() => {
     hits[name] = all[0].point.y;
   }
   if (hits.asphalt >= hits.paving) throw Error('Rua acima da calçada');
+  const contact = window.shot.debug.me.root.children.find(m => m.userData.contactShadow);
+  if (contact && Object.values(hits).some(y => y >= contact.getWorldPosition(new THREE.Vector3()).y))
+    throw Error('Piso encobre a sombra de contato');
 
   const blocks = scene.getObjectByName('quarteirões fora do mapa HD');
   const houses = blocks.children.filter(m => m.name === 'fachadas e telhados do horizonte');
@@ -100,7 +104,8 @@ LAYOUT = """() => {
   const canopy = trees && ray.intersectObject(trees, false)[0]?.point.y;
   if (!(canopy > 4 && canopy < 7)) throw Error('Copa da árvore do entorno não desenhada');
   return {raios_horizontais: count, raios_sem_obstrucao: missing.length,
-    altura_da_copa_m: Number(canopy.toFixed(2)), zonas: hits};
+    altura_da_copa_m: Number(canopy.toFixed(2)), zonas: hits,
+    sombra_de_contato: contact ? {altura_m: contact.getWorldPosition(new THREE.Vector3()).y, acima_do_piso: true} : null};
 }"""
 
 
@@ -148,7 +153,6 @@ def shoot(browser, args, title, code, variant):
             sample = page.evaluate(POSE, pose)
             path.write_bytes(base64.b64decode(sample.pop("jpeg")))
             rows[angle] = sample
-        assert not errors, errors
         maps = page.evaluate(MATERIALS)
         # O desktop Leve mantém o desenho da cidade e troca o material pelo kit existente.
         if variant == "depois":
@@ -157,6 +161,14 @@ def shoot(browser, args, title, code, variant):
             assert len(lite) == 4 and all(row[1] == 512 for row in lite), lite
             page.evaluate("window.shot.engine.setQuality('alta'); window.shot.debug.post(false)")
             assert page.evaluate(MATERIALS) == maps
+            assert page.evaluate("window.shot.debug.renderer.shadowMap.type === window.shot.debug.THREE.PCFShadowMap")
+        if args.com_post and variant == "depois":
+            # Confere também o render Alto normal (AO, bloom e correção de cor).
+            page.evaluate("window.shot.engine.setQuality('alta'); window.shot.debug.post(true)")
+            sample = page.evaluate(POSE, CAMERAS["praca"])
+            (args.out / f"{title}-depois-praca-post.jpg").write_bytes(base64.b64decode(sample.pop("jpeg")))
+            rows["praca_com_post"] = sample
+        assert not errors, errors
         page.evaluate("window.shot.engine.dispose()")
         result = {
             **env, "quadros": rows, "mapas": maps, **layout,
@@ -230,7 +242,11 @@ def main():
     parser.add_argument("--only", choices=("antes", "depois"), help="limita as capturas a um lado")
     parser.add_argument("--city", choices=("altstadt", "plaza-mayor"), help="limita as capturas a uma cidade")
     parser.add_argument("--fallbacks-only", action="store_true", help="executa só os testes de fallback")
+    parser.add_argument("--fallback", choices=("celular", "artifact", "sem-pacote", "mapa-incompleto"), help="executa só o fallback indicado")
+    parser.add_argument("--com-post", action="store_true", help="captura também a praça no Alto com todos os passes")
     args = parser.parse_args()
+    if args.fallback:
+        args.fallbacks_only = True
     args.out.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as pw:
@@ -255,8 +271,10 @@ def main():
                 report.setdefault(title, {})[variant] = run(shoot, title, code, variant)
                 out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
         if args.fallbacks_only or (not args.only and not args.city):
-            report["fallbacks"] = {p: run(fallback, p) for p in ("celular", "artifact", "sem-pacote", "mapa-incompleto")}
-            out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+            for p in (args.fallback,) if args.fallback else ("celular", "artifact", "sem-pacote", "mapa-incompleto"):
+                report.setdefault("fallbacks", {})[p] = run(fallback, p)
+                out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+                print("fallback", p, json.dumps(report["fallbacks"][p], ensure_ascii=False), flush=True)
 
 
 if __name__ == "__main__":
