@@ -9,7 +9,7 @@ import { TapText } from '../../WordSheet'
 import { levelForCefr } from '../../../lib/rpg/pilotLines'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { acompanhar, convites, disponiveis, lembranca, responder, type BondWorld, type Greeting } from '../../../lib/rpg/bonds'
-import { ondeEsta } from '../../../lib/rpg/routines'
+import { paradeiroCidade } from '../../../lib/rpg/diretor/rotinas'
 import { memoriaDaSegundaCadeira } from '../../../lib/rpg/packs/lanternaVida'
 import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/stories'
 
@@ -27,7 +27,9 @@ export function Neighbors({ w, greet, current, lang, inv, prov, onDireta, onPlay
   const agora = new Date()
   // onde achar a pessoa agora (rotina compartilhada, routines.ts)
   const onde = (npc: string) => {
-    const o = ondeEsta(npc, agora)
+    if (npc === 'dir-joris-beck' && w.bonds[npc]?.memoria.some(m => m.fato === 'dir-walz-partida'))
+      return <p className="text-[12.5px] text-muted">Joris seguiu viagem. A lembrança dele fica aqui.</p>
+    const o = paradeiroCidade(npc, agora)
     if (!o) return null
     return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.trabalhando ? `agora ${o.faz}, ${o.lugar.nome}` : o.faz}.</span></p>
   }

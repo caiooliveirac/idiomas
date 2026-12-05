@@ -1,0 +1,344 @@
+[
+  {
+    "id": "bib-cooperacao-demonstravel",
+    "nome": "Cooperação demonstrável",
+    "mecanismo": "Uma dificuldade fica visivelmente mais simples quando pessoas coordenam contribuições distintas. A solução mostra reciprocidade em ato, sem precisar proferir moral pronta.",
+    "adaptacao": [
+      "Para montar uma exposição fictícia, uma costureira tem sobras de tecido e um ilustrador sabe desenhar símbolos claros; uma terceira pessoa precisa de cabides."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Combinar quem fornece material e quem organiza cartazes.",
+        "Montar versão de mesa que dispense cabides e ensinar a ordem aos participantes."
+      ],
+      "recusa": "Deixar o grupo escolher solução.",
+      "falha": "Se a primeira distribuição não funcionar, a demonstração mostra a falta e permite renegociar.",
+      "gancho": "Os participantes convidam o jogador para ver o resultado, sem pagamento automático."
+    },
+    "referencias": [
+      {
+        "obra": "Fábulas de Esopo, O feixe de varas (ed. Stickney)",
+        "ano": 1915,
+        "observar": "Cooperação demonstrada por objeto e ação em vez de sermão."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gutenberg.org/files/49010/49010-h/49010-h.htm",
+        "tipo": "obra-publica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Fábulas de Esopo em edição de J. H. Stickney (1915); episódio do feixe de varas. Leitura da obra, não história factual."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Moralizar a recusa ou exigir que todos concordem para progredir.",
+    "natureza": "cotidiano",
+    "tom": "afeto",
+    "modalidade": [
+      "negociacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "cooperativo",
+    "payoff": [
+      "vinculo",
+      "reputacao"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "cooperacao",
+      "multirrota"
+    ],
+    "tags": [
+      "comunidade",
+      "colaboracao",
+      "objeto"
+    ],
+    "aprendizagem": {
+      "ato": "Distribuir papéis, oferecer ajuda e agradecer.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 usa cartões de pessoa/tarefa; B1 explica como combinar."
+    },
+    "compatCultural": {
+      "cabe": "Qualquer comunidade e mostra local.",
+      "cuidado": "Fábula, não relato histórico; não inferir moralidade cultural pela participação."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Estrutura de demonstração e cooperação.",
+      "nuncaCopiar": "Traduções modernas, ilustrações e edições com direitos reservados."
+    }
+  },
+  {
+    "id": "bib-pista-pela-ausencia",
+    "nome": "Pista pela ausência",
+    "mecanismo": "O que não aparece pode ser informativo quando a expectativa foi explicitada primeiro. O jogador compara uma rotina estabelecida a um vestígio ausente, sem presumir intenção oculta.",
+    "adaptacao": [
+      "Uma exposição fictícia possui em cada cartaz um selo que marca a turma responsável. Um cartaz sem selo está no meio dos datados: alguém quer identificar se é modelo ou versão final."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Comparar com modelos autorizados de cartaz.",
+        "Perguntar ao organizador sobre a regra do selo e consultar ficha de impressão."
+      ],
+      "recusa": "Rotular provisoriamente como versão desconhecida.",
+      "falha": "Se confundir ausência com erro, um modelo não selado fornece contraexemplo.",
+      "gancho": "Nova exposição usa marca de revisão, reativando a lógica."
+    },
+    "referencias": [
+      {
+        "obra": "Silver Blaze (Arthur Conan Doyle)",
+        "ano": 1892,
+        "observar": "Dedução a partir de sinal esperado que não ocorreu."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gutenberg.org/files/834/old/20080731-834-h.htm",
+        "tipo": "obra-publica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Memórias de Sherlock Holmes, conto Silver Blaze (1892), dedução por ausência de um sinal. Leitura do texto, não pesquisa empírica."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Dedução impossível porque a regra inicial nunca foi mostrada, ou acusar pessoa com base em ausência isolada.",
+    "natureza": "misterio",
+    "tom": "misterio",
+    "modalidade": [
+      "investigacao",
+      "observacao",
+      "conversa"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento"
+    ],
+    "requisito": [
+      "objeto"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "pista",
+      "ambiguidade",
+      "arquivo"
+    ],
+    "aprendizagem": {
+      "ato": "Expressar negação, expectativa e hipótese.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 distingue com/sem; B2 justifica por que ausência não é prova conclusiva."
+    },
+    "compatCultural": {
+      "cabe": "Objetos não sensíveis e rotinas explicitadas.",
+      "cuidado": "Não recriar crime, personagens ou procedimento do conto; contexto baixo risco."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Inferência por expectativa frustrada.",
+      "nuncaCopiar": "Traduções modernas, adaptações audiovisuais e diálogos; não reencenar o conto."
+    }
+  },
+  {
+    "id": "bib-convite-que-reune",
+    "nome": "Convite que reúne",
+    "mecanismo": "Um projeto começa com algo inacabado que pede contribuições pequenas, cada uma com utilidade reconhecível. O gesto inicial se torna convite aberto em vez de cobrança.",
+    "adaptacao": [
+      "Numa mesa comunitária fictícia há uma folha grande com contornos vazios; participantes oferecem palavras de coisas que veem na feira para montar um mapa oral e visual."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Reunir descrições consentidas e escrever as legendas.",
+        "Apresentar um ponto do mapa oralmente e convidar outro participante."
+      ],
+      "recusa": "Olhar o mapa sem contribuir.",
+      "falha": "Uma palavra ambígua ganha duas ilustrações e abre conversa sobre contexto.",
+      "gancho": "O mapa exposto muda conforme as contribuições futuras."
+    },
+    "referencias": [
+      {
+        "obra": "Stone Broth, em Æsop’s Fables (Mary Godolphin)",
+        "ano": 1895,
+        "observar": "Um gesto inicialmente mínimo catalisa colaboração voluntária."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gutenberg.org/files/76243/76243-h/76243-h.htm",
+        "tipo": "obra-publica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Coletânea de Mary Godolphin (edição de 1895), inclui Stone Broth. A técnica de cooperação é extração editorial, não reprodução textual."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Lista de contribuições obrigatórias ou manipulação social para extrair recursos.",
+    "natureza": "cotidiano",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "producao",
+      "negociacao"
+    ],
+    "duracao": "curto",
+    "ritmo": "cooperativo",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "criacao",
+      "cooperacao"
+    ],
+    "tags": [
+      "comunidade",
+      "colaboracao",
+      "objeto"
+    ],
+    "aprendizagem": {
+      "ato": "Convidar, nomear e aceitar participação parcial.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 dita substantivo com imagem; B1 propõe legenda e contexto."
+    },
+    "compatCultural": {
+      "cabe": "Encontros comunitários sem exigir comida, doação ou crença.",
+      "cuidado": "Não apresentar conto como costume da cidade ou repetir engano para conseguir contribuições."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Projeto catalisador de colaboração.",
+      "nuncaCopiar": "Versões e ilustrações modernas do conto."
+    }
+  },
+  {
+    "id": "bib-gentileza-sem-assinatura",
+    "nome": "Gentileza sem assinatura",
+    "mecanismo": "Uma ajuda deixada sem exigência de reconhecimento gera curiosidade e reciprocidade. A resolução pode ser agradecer coletivamente, não descobrir compulsoriamente quem fez.",
+    "adaptacao": [
+      "A responsável fictícia por uma prateleira de livros encontra uma página de instruções mais legível deixada por colaborador anônimo. Ela quer agradecer sem revelar quem foi."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Criar aviso coletivo de agradecimento e convite a novos leitores.",
+        "Perguntar aos voluntários se preferem autoria anônima ou creditada, sem investigação de identidade."
+      ],
+      "recusa": "Deixar o recado como está.",
+      "falha": "Se alguém não quiser reconhecimento, a versão anônima preserva o gesto e explica a escolha.",
+      "gancho": "Numa próxima visita aparece um livro com marca de indicação do grupo."
+    },
+    "referencias": [
+      {
+        "obra": "Kinder- und Hausmärchen, Os elfos e o sapateiro (irmãos Grimm)",
+        "ano": 1812,
+        "observar": "Reciprocidade após auxílio inesperado e não exigido."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gutenberg.org/cache/epub/2591/pg2591-images.html",
+        "tipo": "obra-publica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Contos dos Grimm, coleção publicada a partir de 1812; leitura de Os Elfos e o Sapateiro, conto maravilhoso e não registro histórico."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Impor gratidão ou vigiar para revelar o benfeitor; copiar sequência do conto.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "producao",
+      "observacao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "memoria",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "criacao",
+      "cooperacao"
+    ],
+    "tags": [
+      "segredo",
+      "reencontro",
+      "nostalgia",
+      "comunidade"
+    ],
+    "aprendizagem": {
+      "ato": "Agradecer, pedir consentimento e reconhecer contribuição.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 escolhe expressão de gratidão; B1 negocia crédito e autoria."
+    },
+    "compatCultural": {
+      "cabe": "Comunidades fictícias, biblioteca, escola ou oficina.",
+      "cuidado": "Conto maravilhoso, não tradição comprovada em Freiburg; respeitar anonimato."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Ajuda misteriosa e reciprocidade.",
+      "nuncaCopiar": "Traduções e ilustrações modernas, cenas e falas de adaptações protegidas."
+    },
+    "homenagem": {
+      "gesto": "Um lugar conhecido amanhece com pequena melhoria feita por alguém.",
+      "transformacao": "A prateleira recebe instruções acessíveis e o jogador propõe agradecimento coletivo.",
+      "limite": "Sem seres ou sequência de trabalho/recompensa do conto."
+    }
+  }
+]

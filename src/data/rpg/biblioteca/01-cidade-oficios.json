@@ -1,0 +1,372 @@
+[
+  {
+    "id": "bib-praca-de-reencontros",
+    "nome": "Praça de reencontros",
+    "mecanismo": "Um ponto de circulação familiar permite que pequenas mudanças se tornem perceptíveis. Voltar ao mesmo lugar passa a ser reencontrar pessoas, não escolher serviços num menu.",
+    "adaptacao": [
+      "Uma banca na Münsterplatz recebe hoje um cesto de etiquetas trocadas por causa do vento; uma conhecida reconhece a cesta que o jogador ajudou a organizar antes."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Reconstruir a organização pelas descrições de dois feirantes.",
+        "Montar etiquetas novas com a feirante, usando exemplos e gestos."
+      ],
+      "recusa": "A feirante guarda as etiquetas para mais tarde e agradece a visita.",
+      "falha": "Se uma etiqueta estiver errada, a compradora revela um apelido regional do produto e ajuda a refazê-la.",
+      "gancho": "No próximo mercado há uma etiqueta com contribuição reconhecida."
+    },
+    "referencias": [
+      {
+        "obra": "Ragnarok Online",
+        "ano": 2002,
+        "observar": "Cidade-hub como memória de circulação e comunidade."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.uol.com.br/start/listas/8-coisas-das-quais-so-quem-jogou-ragnarok-online-vai-se-lembrar.htm",
+        "tipo": "critica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Retrospectiva brasileira de 2017: lembrança sensorial da cidade, comércio, profissões, itens raros e frustrações."
+      }
+    ],
+    "evidencia": {
+      "positiva": "A retrospectiva do UOL evoca lembrança musical imediata ao olhar a cidade; relato editorial de nostalgia.",
+      "negativa": "O mesmo texto recorda situações frustrantes de perda de recursos e hostilidade a iniciantes; não prova defeito do hub.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Hub vira corredor de vendedores imóveis, todos oferecendo missões.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "observacao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "lugar",
+      "memoria"
+    ],
+    "tipoEscolha": [
+      "cooperacao",
+      "multirrota"
+    ],
+    "tags": [
+      "cidade-hub",
+      "reencontro",
+      "nostalgia",
+      "relacao"
+    ],
+    "aprendizagem": {
+      "ato": "Cumprimentar alguém conhecido, descrever mudanças.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 aponta imagem e escolhe saudação; B1 explica a mudança em duas frases."
+    },
+    "compatCultural": {
+      "cabe": "Praças, mercados e pontos de encontro locais.",
+      "cuidado": "Não pressupor intimidade com comerciantes reais; NPCs fictícios."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Sensação de voltar a um lugar familiar.",
+      "nuncaCopiar": "Mapa, música, loja, nomes e estética de Prontera."
+    },
+    "homenagem": {
+      "gesto": "Voltar à praça e reconhecer quem costuma ficar ali.",
+      "transformacao": "Uma etiqueta de feira com um pequeno desenho de cesta torna-se memória de uma ajuda anterior.",
+      "limite": "Sem tema musical, layout, nomes ou aparência de Ragnarok."
+    }
+  },
+  {
+    "id": "bib-rito-de-oficio",
+    "nome": "Rito de ofício",
+    "mecanismo": "Uma transição de papel vira acontecimento social quando alguém testemunha a competência recém-adquirida. O símbolo final vale porque recorda uma decisão e uma prática, não um número.",
+    "adaptacao": [
+      "Um Wandergeselle fictício numa feira propõe testar como se explica um reparo de cadeira a um cliente; o rito de boas-vindas à oficina, inventado para o jogo, inclui um selo de papel torto."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Explicar ferramentas e ordem de montagem com o artesão.",
+        "Receber uma instrução de outro feirante e demonstrar o reparo por figuras anotadas."
+      ],
+      "recusa": "Pode assistir sem participar, sem bloquear profissão nem aula.",
+      "falha": "Uma tradução equivocada vira um segundo exercício de explicar a diferença entre duas ferramentas.",
+      "gancho": "O oficial reaparece com uma solicitação de indicação para hospedagem ou trabalho."
+    },
+    "referencias": [
+      {
+        "obra": "Ragnarok Online",
+        "ano": 2002,
+        "observar": "Transições explícitas entre profissões, com condições."
+      },
+      {
+        "obra": "Handwerksgesellenwanderschaft (Walz), tradição documentada no inventário alemão",
+        "ano": 2014,
+        "observar": "Viagem de oficiais e caderno de ofício; rito da cadeira é ficção."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://ro.gnjoyamericas.com/en/intro/guide?cate=1-32",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Guia oficial: passagem entre ofícios e condições de mudança; protegido por desafio anti-bot (HTTP 403) na reverificação #384."
+      },
+      {
+        "url": "https://www.unesco.de/staette/handwerksgesellenwanderschaft-walz/",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Comissão alemã da UNESCO: andança após formação, indumentária, caderno de viagem e responsabilidade entre oficiais."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Troca de classe vira grind de entregas, ou imitação do ritual do jogo de origem.",
+    "natureza": "recorrente",
+    "tom": "humor",
+    "modalidade": [
+      "conversa",
+      "producao",
+      "observacao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "ritual",
+    "payoff": [
+      "oficio",
+      "vinculo",
+      "acesso"
+    ],
+    "requisito": [
+      "oficio",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "criacao"
+    ],
+    "tags": [
+      "oficio",
+      "tradicao",
+      "nostalgia",
+      "reencontro"
+    ],
+    "aprendizagem": {
+      "ato": "Nomear ferramentas e explicar procedimentos.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 combina nomes e cartões de ação; B2 justifica a sequência e negocia serviço."
+    },
+    "compatCultural": {
+      "cabe": "Feiras/oficinas alemãs; adaptar o papel para tradições de trabalho verificadas em outras cidades.",
+      "cuidado": "A Walz é tradição real posterior à aprendizagem; não chamar o rito ficcional de costume autêntico nem ridicularizar vestimenta."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Marco de pertencimento e passagem de papel.",
+      "nuncaCopiar": "Árvore de classes, nomes de guildas, roupas, diálogos, desafios ou símbolos distintivos de Ragnarok."
+    },
+    "homenagem": {
+      "gesto": "Receber o reconhecimento de um mestre depois de uma prova curta.",
+      "transformacao": "Selo de papel feito à mão e demonstração de explicar um conserto, em vez de troca de classe.",
+      "limite": "Sem copiar provas, hierarquia ou símbolos do MMORPG."
+    }
+  },
+  {
+    "id": "bib-especialistas-se-completam",
+    "nome": "Especialistas se completam",
+    "mecanismo": "Perceber que outra profissão sabe algo que a sua não sabe cria conexão entre NPCs. Uma dificuldade se transforma em troca de competências em vez de obstáculo numérico.",
+    "adaptacao": [
+      "Uma restauradora de molduras precisa que uma florista descreva pigmentos de duas fitas para uma vitrine, e a florista quer uma moldura pequena."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Intermediar as descrições e encomendas.",
+        "Convidar as duas para comparar amostras na oficina, sem comprar objetos."
+      ],
+      "recusa": "As profissionais combinam outro horário entre si.",
+      "falha": "A cor sugerida não combina sob luz natural: as duas propõem uma comparação ao ar livre.",
+      "gancho": "A vitrine pronta vira novo ponto de conversa entre visitantes."
+    },
+    "referencias": [
+      {
+        "obra": "Ragnarok Online",
+        "ano": 2002,
+        "observar": "Funções especializadas que se complementam no mundo social."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://ro.gnjoyamericas.com/en/intro/guide?cate=1-32",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Guia oficial: passagem entre ofícios e condições de mudança; protegido por desafio anti-bot (HTTP 403) na reverificação #384."
+      },
+      {
+        "url": "https://www.uol.com.br/start/listas/8-coisas-das-quais-so-quem-jogou-ragnarok-online-vai-se-lembrar.htm",
+        "tipo": "critica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Retrospectiva brasileira de 2017: lembrança sensorial da cidade, comércio, profissões, itens raros e frustrações."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Escolha de profissão se torna chave obrigatória, bloqueando alternativas.",
+    "natureza": "cotidiano",
+    "tom": "cotidiano",
+    "modalidade": [
+      "negociacao",
+      "conversa",
+      "observacao"
+    ],
+    "duracao": "curto",
+    "ritmo": "cooperativo",
+    "payoff": [
+      "vinculo",
+      "oficio"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "negociacao",
+      "cooperacao"
+    ],
+    "tags": [
+      "oficio",
+      "comunidade",
+      "colaboracao",
+      "multirrota"
+    ],
+    "aprendizagem": {
+      "ato": "Comparar cor, tamanho e preço, transmitir pedido.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A1 usa adjetivos e gestos; B1 reformula a fala de outra pessoa."
+    },
+    "compatCultural": {
+      "cabe": "Ofícios e lojas fictícias em ruas comerciais.",
+      "cuidado": "Não presumir gênero ou origem de alguém pelo ofício."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Especialização como identidade social.",
+      "nuncaCopiar": "Habilidades, itens e rótulos das classes do MMORPG."
+    }
+  },
+  {
+    "id": "bib-colecao-com-historia",
+    "nome": "Coleção com história",
+    "mecanismo": "O valor de uma peça aumenta quando a sua origem explica a diferença entre ela e as demais. A coleção ganha sentido por comparação e memória, não por raridade aleatória.",
+    "adaptacao": [
+      "Um colecionador fictício de bilhetes de transporte organiza três exemplares inventados; um tem uma abreviação que só um antigo passageiro reconhece."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Entrevistar o passageiro e anotar a lembrança.",
+        "Comparar modelos em uma pequena exposição e fazer ficha de semelhanças."
+      ],
+      "recusa": "A coleção continua com a lacuna visível.",
+      "falha": "Se a sigla não for identificada, rotular como hipótese e pedir a opinião do bibliotecário.",
+      "gancho": "O colecionador convida depois o jogador para mostrar a ficha a outro visitante."
+    },
+    "referencias": [
+      {
+        "obra": "Ragnarok Online",
+        "ano": 2002,
+        "observar": "Apego a peças raras e desejo de completar conjuntos."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.uol.com.br/start/listas/8-coisas-das-quais-so-quem-jogou-ragnarok-online-vai-se-lembrar.htm",
+        "tipo": "critica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Retrospectiva brasileira de 2017: lembrança sensorial da cidade, comércio, profissões, itens raros e frustrações."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "A retrospectiva lembra a perda de itens raros e a ansiedade por chances baixas; não se deve importar essa pressão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Loot obrigatório de baixa probabilidade, destruição de peça valiosa ou repetição infinita.",
+    "natureza": "recorrente",
+    "tom": "descoberta",
+    "modalidade": [
+      "investigacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "colecao",
+      "conhecimento",
+      "memoria"
+    ],
+    "requisito": [
+      "objeto"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "colecao",
+      "objeto",
+      "memoria",
+      "arquivo"
+    ],
+    "aprendizagem": {
+      "ato": "Ler abreviações e explicar de onde veio um objeto.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A2 seleciona data aproximada e descrição; B2 registra fonte e incerteza."
+    },
+    "compatCultural": {
+      "cabe": "Acervos, antiquários e transporte local.",
+      "cuidado": "Não apresentar bilhetes inventados como documentos históricos nem recolher bens alheios."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Afeto por um conjunto e peça incomum.",
+      "nuncaCopiar": "Sistema de cartas, chances, símbolos, nomes e imagens de Ragnarok."
+    }
+  }
+]

@@ -1,0 +1,198 @@
+{
+  "testes": [
+    {
+      "seed": "historia-16",
+      "familia": "dir-historia-achado",
+      "fatos": [
+        "fato-fr-martinstor-reforma"
+      ],
+      "padroes": [
+        "bib-fotografia-sem-data",
+        "bib-margem-do-documento"
+      ],
+      "rota": 1,
+      "nivel": "B1",
+      "fim": "etiqueta",
+      "descobertas": 1,
+      "recompensa": {
+        "items": {
+          "euro": 2
+        },
+        "ops": [
+          "dir:dir-ykqsta-2026-12-05-0:recompensa"
+        ]
+      },
+      "evidencias": 2
+    },
+    {
+      "seed": "historia-16",
+      "familia": "dir-historia-achado",
+      "fatos": [
+        "fato-fr-martinstor-reforma"
+      ],
+      "padroes": [
+        "bib-fotografia-sem-data",
+        "bib-margem-do-documento"
+      ],
+      "rota": 2,
+      "nivel": "A0",
+      "fim": "album",
+      "descobertas": 1,
+      "recompensa": {
+        "items": {
+          "dir-historia-vista": 1
+        },
+        "ops": [
+          "dir:dir-ykqsta-2026-12-05-0:recompensa"
+        ]
+      },
+      "evidencias": 2
+    },
+    {
+      "seed": "historia-19",
+      "familia": "dir-historia-achado",
+      "fatos": [
+        "fato-fr-schlossberg-bismarck"
+      ],
+      "padroes": [
+        "bib-fotografia-sem-data",
+        "bib-margem-do-documento"
+      ],
+      "rota": 1,
+      "nivel": "B1",
+      "fim": "etiqueta",
+      "descobertas": 1,
+      "recompensa": {
+        "items": {
+          "euro": 2
+        },
+        "ops": [
+          "dir:dir-x6sscf-2026-12-05-1:recompensa"
+        ]
+      },
+      "evidencias": 2
+    },
+    {
+      "seed": "historia-19",
+      "familia": "dir-historia-achado",
+      "fatos": [
+        "fato-fr-schlossberg-bismarck"
+      ],
+      "padroes": [
+        "bib-fotografia-sem-data",
+        "bib-margem-do-documento"
+      ],
+      "rota": 2,
+      "nivel": "A0",
+      "fim": "album",
+      "descobertas": 1,
+      "recompensa": {
+        "items": {
+          "dir-historia-vista": 1
+        },
+        "ops": [
+          "dir:dir-x6sscf-2026-12-05-1:recompensa"
+        ]
+      },
+      "evidencias": 2
+    },
+    {
+      "seed": "historia-23",
+      "familia": "dir-historia-achado",
+      "fatos": [
+        "fato-fr-baechle-beira-rua"
+      ],
+      "padroes": [
+        "bib-fotografia-sem-data",
+        "bib-margem-do-documento"
+      ],
+      "rota": 1,
+      "nivel": "B1",
+      "fim": "etiqueta",
+      "descobertas": 1,
+      "recompensa": {
+        "items": {
+          "euro": 2
+        },
+        "ops": [
+          "dir:dir-1v1prgy-2026-12-05-0:recompensa"
+        ]
+      },
+      "evidencias": 2
+    },
+    {
+      "seed": "historia-23",
+      "familia": "dir-historia-achado",
+      "fatos": [
+        "fato-fr-baechle-beira-rua"
+      ],
+      "padroes": [
+        "bib-fotografia-sem-data",
+        "bib-margem-do-documento"
+      ],
+      "rota": 2,
+      "nivel": "A0",
+      "fim": "album",
+      "descobertas": 1,
+      "recompensa": {
+        "items": {
+          "dir-historia-vista": 1
+        },
+        "ops": [
+          "dir:dir-1v1prgy-2026-12-05-0:recompensa"
+        ]
+      },
+      "evidencias": 2
+    },
+    {
+      "seed": "historia-16",
+      "revisao": "dir:dir-ykqsta-2026-12-05-0:final",
+      "fatos": [
+        "fato-fr-martinstor-reforma"
+      ],
+      "fim": "album"
+    },
+    {
+      "seed": "historia-18",
+      "familia": "dir-historia-exposicao",
+      "fatos": [
+        "fato-fr-universidade-1457"
+      ],
+      "fim": "legenda",
+      "nivel": "B1",
+      "escrita": "independente"
+    },
+    {
+      "seed": "historia-18",
+      "familia": "dir-historia-exposicao",
+      "fatos": [
+        "fato-fr-universidade-1457"
+      ],
+      "fim": "legenda",
+      "nivel": "A0",
+      "escrita": "assistida"
+    },
+    {
+      "seed": "historia-1",
+      "familia": "dir-historia-lenda",
+      "fatos": [
+        "fato-fr-schwabentor-mercador",
+        "fato-fr-schwabentor-medieval"
+      ],
+      "fim": "passeio",
+      "viewport": "390x844"
+    },
+    {
+      "seed": "historia-3",
+      "familia": "dir-historia-entrelinhas",
+      "fatos": [
+        "fato-fr-muenster-brotmasse"
+      ],
+      "gancho": "dir:dir-f3x1c2-2026-12-05-0:final",
+      "fim": "mesa"
+    }
+  ],
+  "errosJs": [],
+  "audioSimulado": true,
+  "modo": "Cidade 2.5D"
+}

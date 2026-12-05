@@ -1,0 +1,98 @@
+{
+  "narrador": {
+    "texto": "narrador",
+    "semente": "captura-365-0",
+    "instancia": "dir-gl2uwt-2026-12-05-0",
+    "termo": {
+      "cefr": "A0",
+      "id": "dir:dir-gl2uwt-2026-12-05-0:termo:zusammen",
+      "t": 1796464800000,
+      "kind": "roleplay_turn",
+      "result": "done",
+      "modality": "speak",
+      "src": "rpg",
+      "item": "srs-365-zusammen",
+      "hints": 1,
+      "meta": {
+        "rpg": "dir-gl2uwt-2026-12-05-0",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "",
+        "termo": "zusammen",
+        "contexto": "encontro-vencido"
+      },
+      "lang": "de",
+      "v": 1
+    },
+    "eventos": 2,
+    "recompensa": {
+      "euro": 1,
+      "dir-cartao-achados": 1
+    },
+    "card_inalterado": true,
+    "recarga_estavel": true,
+    "chamadas_sample_simuladas": [
+      {
+        "instancia": "dir-gl2uwt-2026-12-05-0",
+        "nivel": "A0",
+        "termos": [
+          "zusammen",
+          "Tasche"
+        ]
+      },
+      {
+        "instancia": "dir-gl2uwt-2026-12-05-1",
+        "nivel": "A0",
+        "termos": []
+      }
+    ],
+    "sintese_simulada": [
+      {
+        "text": "Ah, die Tasche! Machen wir das zusammen? Was machen wir jetzt?",
+        "lang": "de-DE"
+      }
+    ],
+    "erros_js": []
+  },
+  "bolso": {
+    "texto": "bolso",
+    "semente": "captura-365-0",
+    "instancia": "dir-gl2uwt-2026-12-05-0",
+    "termo": {
+      "cefr": "A0",
+      "id": "dir:dir-gl2uwt-2026-12-05-0:termo:zusammen",
+      "t": 1796464800000,
+      "kind": "roleplay_turn",
+      "result": "done",
+      "modality": "speak",
+      "src": "rpg",
+      "item": "srs-365-zusammen",
+      "hints": 1,
+      "meta": {
+        "rpg": "dir-gl2uwt-2026-12-05-0",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "",
+        "termo": "zusammen",
+        "contexto": "encontro-vencido"
+      },
+      "lang": "de",
+      "v": 1
+    },
+    "eventos": 2,
+    "recompensa": {
+      "euro": 1,
+      "dir-cartao-achados": 1
+    },
+    "card_inalterado": true,
+    "recarga_estavel": true,
+    "chamadas_sample_simuladas": [],
+    "sintese_simulada": [
+      {
+        "text": "Machen wir das zusammen? Was machen wir jetzt?",
+        "lang": "de-DE"
+      }
+    ],
+    "erros_js": []
+  }
+}

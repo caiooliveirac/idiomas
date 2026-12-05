@@ -1,0 +1,63 @@
+/* O diário é uma janela do RPG, não outra página de estudo. Usa as cores do tema e a
+   tipografia já instalada; botões e blocos continuam legíveis no HUD pequeno. */
+.dir-diary { display: grid; gap: 14px; min-width: 0; }
+.dir-banner { border: 1px solid var(--line, #d7c9ae); border-radius: 14px; padding: 15px 16px; display: grid; gap: 12px; background: var(--panel); }
+.dir-banner h2, .dir-player-intro h2 { font-size: 25px; line-height: 1.18; margin: 4px 0 7px; }
+.dir-banner p { font-size: 13.5px; line-height: 1.42; }
+.dir-eyebrow { font-size: 11px !important; letter-spacing: .07em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.dir-budget { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line, #d7c9ae); padding-top: 9px; }
+.dir-budget b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.dir-section { display: grid; gap: 8px; min-width: 0; }
+.dir-section h2 { display: flex; align-items: center; gap: 9px; font-size: 20px; }
+.dir-section h2 small { font: 600 12px/1.6 system-ui, sans-serif; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 0 7px; }
+.dir-card { display: grid; gap: 6px; border: 1px solid var(--line, #d7c9ae); border-radius: 12px; padding: 13px 14px; min-width: 0; overflow-wrap: anywhere; }
+.dir-card-top, .dir-player-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.dir-card h3 { font-size: 21px; line-height: 1.22; }
+.dir-badge { font-size: 11px; font-weight: 600; border: 1px solid var(--line, #d7c9ae); border-radius: 999px; padding: 3px 8px; white-space: nowrap; background: var(--panel); }
+.dir-aceita { border-left: 3px solid var(--y); }
+.dir-concluida { border-left: 3px solid #65896b; }
+.dir-location { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; line-height: 1.35; }
+.dir-tags, .dir-now { font-size: 12px; color: var(--muted); }
+.dir-summary { font-size: 14px; line-height: 1.45; }
+.dir-pay { font-size: 12.5px; line-height: 1.4; }
+.dir-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.dir-primary { background: var(--y) !important; color: var(--yk) !important; font-weight: 650; }
+.dir-primary:disabled { opacity: .5; }
+.dir-empty { font-size: 13px; color: var(--muted); padding: 10px 12px; border: 1px dashed var(--line, #d7c9ae); border-radius: 9px; }
+.dir-details { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.dir-details summary { cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+.dir-details p, .dir-details ul { margin: 5px 0 0 12px; }
+.dir-details ul, .dir-news ul { list-style: disc; padding-left: 17px; }
+.dir-progress, .dir-consequence, .dir-goal, .dir-news, .dir-notice, .dir-confirm { display: grid; gap: 5px; padding: 9px 11px; background: var(--panel); border-radius: 8px; font-size: 13px; line-height: 1.4; }
+.dir-consequence > b, .dir-goal > b { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.dir-news { border: 1px solid var(--line, #d7c9ae); }
+.dir-news h3 { font-size: 17px; }
+.dir-news li { margin: 4px 0; }
+.dir-hook { font-style: italic; font-size: 12px; }
+.dir-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.dir-confirm { border: 1px solid var(--line, #d7c9ae); }
+.dir-loading { padding: 22px 9px; font-size: 14px; }
+
+/* O segmento horizontal do diário pode rolar no celular, sem cortar palavras. */
+.aventura-tabs > button { flex: 0 0 auto; }
+.dir-offers { display: grid; gap: 8px; min-width: 0; }
+.dir-offers > .dir-card { align-content: start; grid-template-rows: auto; }
+@media (min-width: 740px) {
+  .dir-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dir-offers:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Um sinal de conversa, não a sirene de missão. A linha mantém o paradeiro legível. */
+.cidade-encontro { border-inline-start: 2px solid var(--accent, #9a7b4f); padding-inline-start: .65rem; padding-block: .35rem; }
+.cidade-sinal { display: grid; justify-items: start; margin-top: .2rem; gap: .15rem; }
+.cidade-sinal button { display: flex; align-items: center; gap: .35rem; font-size: .86rem; font-weight: 600; color: var(--ink, inherit); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; border-radius: .3rem; }
+.cidade-sinal small { font-size: .75rem; color: var(--muted, #777); padding-inline-start: 1.4rem; }
+.cidade-seta { opacity: .65; }
+.dir-voice { font-size: .72rem; opacity: .85; font-weight: normal; }
+.dir-card:focus { outline: 2px solid var(--accent, #9a7b4f); outline-offset: -2px; scroll-margin-top: .5rem; }
+
+/* As alternativas de investigação podem ter frases longas; o botão não é
+   uma faixa truncada, especialmente no HUD estreito. */
+.dir-diary .btn.text-left { white-space: normal; min-width: 0; height: auto; padding-block: 9px; align-items: center; }
+.dir-diary .btn.text-left > span { min-width: 0; flex: 1; overflow-wrap: anywhere; line-height: 1.35; }
+.dir-diary .btn.text-left > svg { flex-shrink: 0; }
