@@ -126,10 +126,10 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
           {target.id === FAIR_DOOR && <button className="btn sm ghost justify-self-start" onClick={() => walk('consulta-47')}>Ir à caixa externa</button>}
         </>}
         {actions.filter(a => a.interaction.tipo !== 'porta' || a.edge.id === 're-sair-sala' && target.id === FAIR_DOOR).map(a =>
-          <button className="btn text-left justify-start" key={a.edge.id} onClick={() => select(a)}>
+          <button className="btn text-left justify-start connected-story-action" key={a.edge.id} onClick={() => select(a)}>
             {a.edge.id === 're-sair-sala' ? 'Retomar pela caixa externa' : a.edge.texto}
           </button>)}
-        {studyAction && <button className="btn sm ghost justify-self-start" onClick={studyAction.run}>Atividade do caderno · {studyAction.label}</button>}
+        {studyAction && <button className="btn sm ghost justify-self-start connected-story-action" onClick={studyAction.run}>Atividade do caderno · {studyAction.label}</button>}
         <button className="btn sm ghost justify-self-start" onClick={close}>Voltar ao mundo</button>
       </>}
     </div>
@@ -168,7 +168,7 @@ export function StoryGuide({ snapshot, now, region, close, walk, openDiary, insp
       {!snapshot && <p role="status">Lendo o progresso…</p>}
       {available.length > 0 && <div className="grid gap-1">
         <p className="text-muted">Caminhar até…</p>
-        {available.map(t => <button key={t.id} data-walk={t.id} className="btn sm text-left justify-start" onClick={() => walk(t.id)}>{t.name || t.id}</button>)}
+        {available.map(t => <button key={t.id} data-walk={t.id} className="btn sm text-left justify-start connected-story-action" onClick={() => walk(t.id)}>{t.name || t.id}</button>)}
       </div>}
       <div className="border-t border-line pt-2">
         <b>Objetos desta história na Bolsa</b>

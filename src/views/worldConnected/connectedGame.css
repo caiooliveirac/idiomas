@@ -189,3 +189,7 @@
 .rail-departures-row span:first-child { font-family: monospace; font-size: 1.15rem; color: #f5cf85; }
 .rail-departures-row span:last-child { font-size: .75rem; color: #d7d9bb; }
 .rail-departures small { display: block; padding: .5rem .8rem; color: #d3d8c5; font-size: .72rem; }
+
+/* Uma escolha narrativa deve mostrar as duas propostas completas, sobretudo
+   no celular; não truncar nomes/destinos que mudam a custódia do objeto. */
+.connected-story-action { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; text-align: left; }
