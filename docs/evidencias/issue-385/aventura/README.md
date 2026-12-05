@@ -25,3 +25,7 @@ O relógio do aparelho é fixado pelo Playwright em um sábado para reproduzir f
 - [Desktop: ficha à noite após reload](../../issue-413/desktop-noite-ficha-reload.jpg).
 - [Celular: ficha à noite após reload](../../issue-413/celular-noite-ficha-reload.jpg).
 - [Praça no Mundo manhã/noite e medição Leve](../mundo/medicao.json).
+
+### Regressão de idiomas sem elenco
+
+O roteiro `SHOT_ONLY=gates` verifica em francês e japonês a reentrada com uma visita salva na semana anterior: o resumo "Desde a sua última visita" aparece, a data real (05/12/2026) e os avisos são gravados e o relógio simulado não aparece. O teste também mantém a verificação de carga lenta/retentativa dos saves alemães. Os resultados estão no mesmo [JSON](verificacao.json).

@@ -133,14 +133,15 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
   const dia = iso(agora)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const avisos = useMemo(() => minkaFeita === null ? [] : mural(agora, { minkaFeita }), [minkaFeita, dia])
-  // novidades: compara com a última visita e marca esta como vista (uma vez por abertura da aba)
+  // novidades: compara com a última visita e marca esta como vista (uma vez por abertura da aba).
+  // O fallback sem elenco usa a hora real; só a visita simulada não atualiza o save legado.
   useEffect(() => {
-    if (minkaFeita === null || news || !estadoPronto || !temElenco) return
+    if (minkaFeita === null || news || !estadoPronto) return
     let live = true
     loadVisto().then(v => {
       if (!live) return
       setNews(novidades(v, agora, avisos, VISITANTES_MUNDO, WORLD_NPCS))
-      if (clock.avancoMin === 0) saveVisto({ data: iso(agora), avisos: [...new Set([...(v?.avisos || []), ...avisos.map(a => a.id)])] })
+      if (!temElenco || clock.avancoMin === 0) saveVisto({ data: iso(agora), avisos: [...new Set([...(v?.avisos || []), ...avisos.map(a => a.id)])] })
     }).catch(() => { if (live) setNews([]) })
     return () => { live = false }
   }, [minkaFeita, estadoPronto])

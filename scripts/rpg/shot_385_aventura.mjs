@@ -13,11 +13,11 @@ const origin = process.env.SHOT_ORIGIN || 'http://127.0.0.1:5185'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-385/aventura'
 const timeout = Number(process.env.SHOT_TIMEOUT || 180_000)
 const reviewOutput = 'docs/evidencias/issue-413'
-const REAL = new Date(2026, 11, 5, 8, 15) // sábado, relógio real fixado no navegador
+const REAL = new Date('2026-12-05T08:15:00Z') // sábado, relógio real fixado no navegador
 
 const profiles = {
-  desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
-  celular: { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, timezoneId: 'UTC' },
+  celular: { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, timezoneId: 'UTC', isMobile: true, hasTouch: true },
 }
 
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY ||= '1'
@@ -310,16 +310,22 @@ async function runProfile(name, profile) {
   }
 }
 
-async function verifyLangWithoutCast() {
+async function verifyLangWithoutCast(lang) {
   const context = await browser.newContext(profiles.desktop)
   try {
-    await context.addInitScript(() => {
+    await context.addInitScript(lang => {
       localStorage.setItem('id:local/global', JSON.stringify({
-        current: 'ja',
-        langs: { ja: { status: 'focus', level: 'A1' } },
+        current: lang,
+        langs: { [lang]: { status: 'focus', level: 'A1' } },
       }))
-      localStorage.setItem('l-ja/game/world-view', '2d')
-    })
+      localStorage.setItem(`l-${lang}/game/world-view`, '2d')
+      // Uma visita na semana anterior precisa gerar novidades e atualizar o save legado,
+      // mesmo sem carregar o relógio e a memória de Freiburg.
+      localStorage.setItem('id:local/rpg/cidade/visto', JSON.stringify({
+        data: '2026-11-28', avisos: ['cidade-av-uhr'],
+      }))
+      localStorage.setItem('id:local/l-de/rpg/npc/relogio', JSON.stringify({ avancoMin: 7 * 24 * 60 }))
+    }, lang)
     const page = await context.newPage()
     await page.clock.setFixedTime(REAL)
     page.setDefaultTimeout(timeout)
@@ -329,8 +335,17 @@ async function verifyLangWithoutCast() {
     await openAdventureCity(page)
     await page.getByRole('heading', { name: 'Onde está cada um agora' }).waitFor()
     assert.equal(await page.locator('section[aria-label="Relógio do jogo"]').count(), 0)
+    await page.getByText(/\b8h15.*O relógio da cidade é o do seu aparelho/).waitFor()
+    await page.getByRole('heading', { name: 'Desde a sua última visita' }).waitFor({ timeout: 15_000 })
+    await page.getByText('O mural da Münsterplatz tem avisos novos desta semana.', { exact: true }).waitFor()
+    await page.waitForFunction(() => {
+      const visto = JSON.parse(localStorage.getItem('id:local/rpg/cidade/visto') || 'null')
+      return visto?.data === '2026-12-05' && visto.avisos.includes('cidade-av-minka')
+    }, null, { timeout: 15_000 })
+    const visto = await page.evaluate(() => JSON.parse(localStorage.getItem('id:local/rpg/cidade/visto')))
+    assert(visto.avisos.includes('cidade-av-uhr'), 'Os avisos das visitas anteriores devem ser preservados')
     assert.deepEqual(errors, [])
-    return { lang: 'ja', ok: true, errosPagina: 0 }
+    return { lang, ok: true, resumoUltimaVisita: true, dataVisitaSalva: visto.data, avisosPreservados: true, errosPagina: 0 }
   } finally {
     await context.close()
   }
@@ -461,8 +476,11 @@ try {
     console.log('verificado', name, resultados.perfis[name].pracaManha.length, 'manhã ->', resultados.perfis[name].pracaNoite.length, 'noite')
   }
   if (process.env.SHOT_ONLY && process.env.SHOT_ONLY !== 'gates') { console.log(resultados); process.exitCode = 0 } else {
-  console.log('verificando idioma sem elenco')
-  resultados.idiomaSemElenco = await verifyLangWithoutCast()
+  console.log('verificando idiomas sem elenco')
+  resultados.idiomasSemElenco = []
+  for (const lang of ['fr', 'ja']) {
+    resultados.idiomasSemElenco.push(await verifyLangWithoutCast(lang))
+  }
   console.log('verificando banco lento')
   resultados.bancoLentoGate = await verifySlowArtifactDbGate()
   await writeFile(`${output}/verificacao.json`, JSON.stringify(resultados, null, 2) + '\n')

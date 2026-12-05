@@ -64,11 +64,24 @@
       "errosPagina": 0
     }
   },
-  "idiomaSemElenco": {
-    "lang": "ja",
-    "ok": true,
-    "errosPagina": 0
-  },
+  "idiomasSemElenco": [
+    {
+      "lang": "fr",
+      "ok": true,
+      "resumoUltimaVisita": true,
+      "dataVisitaSalva": "2026-12-05",
+      "avisosPreservados": true,
+      "errosPagina": 0
+    },
+    {
+      "lang": "ja",
+      "ok": true,
+      "resumoUltimaVisita": true,
+      "dataVisitaSalva": "2026-12-05",
+      "avisosPreservados": true,
+      "errosPagina": 0
+    }
+  ],
   "bancoLentoGate": {
     "ok": true,
     "bloqueouAteAmbasLeituras": true,
