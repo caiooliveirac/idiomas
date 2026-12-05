@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { app } from '../../state'
-import { logEvent } from '../../lib/events'
 import { Adventure } from './Adventure'
 import { RELOGIO_ID, WORLD_CATALOG, WORLD_NPCS } from '../../lib/rpg/stories'
-import { FAIR_FOLLOWUP, FAIR_QUEST, fairLine, fairMemory, fairReadingAssisted } from '../../lib/rpg/fair'
+import { FAIR_FOLLOWUP, FAIR_QUEST, fairLine, fairMemory } from '../../lib/rpg/fair'
 import { levelForCefr } from '../../lib/rpg/pilotLines'
-import { ajuda, nodeOf, options, restaurar, step, type Edge, type QuestDef, type Run } from '../../lib/rpg/quest'
+import { ajuda, nodeOf, options, restaurar, type Edge, type QuestDef, type Run } from '../../lib/rpg/quest'
 import { GameWindow } from '../world3d/hud/Hud'
-import { FairConversation, type BrandtHint } from './FairConversation'
+import { FairConversation } from './FairConversation'
 import { useAdventure } from './useAdventure'
+import { confirmFairAction, confirmFairConversation, fairConversation, type FairObservation } from './fairRuntime'
 import './fair.css'
 
 type Tab = 'diario' | 'bolsa' | 'conversa'
@@ -64,17 +64,7 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
   useEffect(() => { setHint('') }, [node.id])
 
   async function act(edge: Edge) {
-    const hint = photo ? 'brandt-foto' : 'brandt-vidro'
-    const consulted = run.flags.includes(hint) || (photo && primary.flags.includes('brandt-foto'))
-    const selected = edge.desafio && (fairReadingAssisted(run) || consulted) ? edge.id + '-ajuda' : edge.id
-    const r = step(def, WORLD_CATALOG, run, inv, selected)
-    if (!r.ok || !await game.commit(r.inv, r.run, selected)) return
-    if (r.evidencia) {
-      logEvent({ kind: 'roleplay_turn', result: 'done', src: 'rpg', modality: 'read',
-        item: def.id + '/' + edge.id, hints: r.evidencia.tipo === 'assistida' ? 1 : 0,
-        meta: { rpg: def.id, tipo: r.evidencia.tipo, formato: 'selecao', alvo: r.evidencia.alvo },
-      }, r.evidencia.lingua)
-    }
+    await confirmFairAction(def, game.snapshot!, primary, edge, game.commit)
   }
   async function translate() {
     if (!translated) await game.commit(inv, { ...run, ajuda: { ...run.ajuda, [node.id]: 4 } })
@@ -83,10 +73,8 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
     const h = ajuda(def, run)
     if (await game.commit(inv, h.run)) setHint(h.texto)
   }
-  async function rememberHint(topic: BrandtHint) {
-    const flag = 'brandt-' + topic
-    if (run.flags.includes(flag) || (photo && primary.flags.includes(flag))) return true
-    return game.commit(inv, { ...run, flags: [...run.flags, flag] })
+  async function rememberConversation(observation: FairObservation) {
+    return confirmFairConversation(def, game.snapshot!, primary, observation, game.commit)
   }
   const broken = !inv.items['vidro-b17'] && !inv.ops.includes('montar:restauro-b17')
   return <GameWindow title={def.titulo} sub={node.lugar} icon="bag" wide onClose={onClose}
@@ -97,7 +85,7 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
       <button aria-pressed={tab === 'conversa'} disabled={game.busy} onClick={() => setTab('conversa')}>Conversar com Brandt</button>
     </div>
     {game.error && <p role="alert">{game.error}</p>}
-    {tab === 'conversa' ? <FairConversation memory={primary.no} level={app.global.langs.de?.level} onHint={rememberHint}/> :
+    {tab === 'conversa' ? <FairConversation memory={primary.no} level={app.global.langs.de?.level} previous={fairConversation(run)?.topic} onObservation={rememberConversation}/> :
       tab === 'bolsa' ? <section><h3 className="display text-lg">Na sua bolsa</h3>
         {Object.keys(inv.items).length === 0 && <p>Brandt deixou um estojo para você na banca.</p>}
         <ul className="fair-inventory">{Object.entries(inv.items).map(([id, n]) => {

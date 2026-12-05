@@ -3,14 +3,13 @@ import { speak, stopSpeaking } from '../../lib/claude'
 import { speakHere } from '../../lib/corpus/client'
 import { levelForCefr } from '../../lib/rpg/pilotLines'
 import { canRecord, startRecording, type Rec } from '../../lib/speech/recorder'
-import { get, put } from '../../lib/store'
 import { getToken } from '../../lib/sync'
+import type { BrandtHint, BrandtTopic as Topic, FairObservation, FallbackReason } from './fairRuntime'
+import { fairVoiceStatus, fairTranscript, FairVoiceUnavailable, RECORD_MS } from './fairVoiceClient'
 
 type Phrase = [string, string]
-type Topic = 'abertura' | 'vidro' | 'marca' | 'foto' | 'venda' | 'despedida' | 'reparo' | 'outro'
 type Memory = 'vendida' | 'exposta' | 'guardada'
 
-const KEY = 'rpg/conversa-herr-brandt'
 const LINES: Record<Topic | Memory, [Phrase, Phrase]> = {
   abertura: [
     ['Hier lag der Kompass. Sehen Sie den Abdruck im Samt?', 'A bússola ficava aqui. Vê a marca no veludo?'],
@@ -67,7 +66,6 @@ const explains: Partial<Record<Topic, Phrase>> = {
   reparo: ['Sehen Sie? Wenn ich das Gehäuse drehe, bleibt die Nadel frei.', 'Está vendo? Quando giro a caixa, a agulha continua solta.'],
   venda: ['Mit einem Sprung im Glas lässt sich das Stück schwer ausstellen.', 'É difícil expor a peça com o vidro rachado.'],
 }
-export type BrandtHint = 'vidro' | 'foto'
 type SaveHint = (topic: BrandtHint) => Promise<boolean>
 
 export function brandtReply(input: string, memory: string, level?: string, previous?: Topic) {
@@ -89,17 +87,23 @@ export function brandtReply(input: string, memory: string, level?: string, previ
 }
 
 // Garante que a legenda, a glosa e o TTS só recebam uma pista após confirmação do diário.
-export async function confirmedBrandtReply(text: string, memory: string, level: string | undefined, previous: Topic, onHint?: SaveHint) {
+export async function confirmedBrandtReply(text: string, memory: string, level: string | undefined, previous: Topic, onHint?: SaveHint, onOther?: (topic: Topic) => Promise<boolean>) {
   const reply = brandtReply(text, memory, level, previous)
   if (reply.topic === 'vidro' || reply.topic === 'foto') {
     try { if (!await onHint?.(reply.topic)) return null } catch { return null }
+  } else if (onOther) {
+    try { if (!await onOther(reply.topic)) return null } catch { return null }
   }
   return reply
 }
 
-const VOICE_PATH = '/api/feira/voz'
-const RECORD_MS = 12000
-const authHeaders = () => ({ authorization: 'Bearer ' + getToken() })
+type Observe = (observation: FairObservation) => Promise<boolean>
+
+// Texto é fallback. Mesmo STT bem-sucedido não é avaliação de produção.
+export function confirmedConversationTurn(text: string, memory: string, level: string | undefined, previous: Topic, source: 'texto' | 'stt', observe: Observe) {
+  const confirm = (topic: Topic) => observe({ topic, fallback: source === 'texto' ? 'texto' : undefined })
+  return confirmedBrandtReply(text, memory, level, previous, confirm, confirm)
+}
 
 // O servidor recebe amostras de tamanho fixo e consegue verificar a duração sem confiar no relógio do cliente.
 async function pcm16(url: string) {
@@ -119,7 +123,7 @@ async function pcm16(url: string) {
 
 type Stage = 'idle' | 'permission' | 'recording' | 'sending'
 
-export function FairConversation({ memory = '', level, onHint }: { memory?: string; level?: string; onHint?: SaveHint }) {
+export function FairConversation({ memory = '', level, previous, onObservation }: { memory?: string; level?: string; previous?: Topic; onObservation: Observe }) {
   const [ready, setReady] = useState(false)
   const [stage, setStage] = useState<Stage>('idle')
   const [input, setInput] = useState('')
@@ -132,7 +136,15 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pending = useRef<AbortController | null>(null)
   const sequence = useRef(0)
-  const lastTopic = useRef<Topic>('abertura')
+  const lastTopic = useRef<Topic>(previous || 'abertura')
+  const observe = useRef(onObservation)
+  observe.current = onObservation
+  // A disponibilidade da voz não bloqueia o texto. O registro é confirmado pelo mesmo
+  // diário que guarda a assistência, sem criar outro documento de progresso.
+  const reportFallback = (reason: Exclude<FallbackReason, 'texto'>, message: string) => {
+    setStatus(message)
+    void observe.current({ fallback: reason }).catch(() => {})
+  }
   const clearTimer = () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
   const cancel = () => {
     sequence.current++
@@ -148,21 +160,15 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
     const ac = new AbortController()
     setLine(brandtReply('', memory, level))
     setSaid(''); setTranslated(false); setStatus(''); setStage('idle'); setReady(false)
-    lastTopic.current = 'abertura'
-    const id = sequence.current
-    get(KEY).then(saved => {
-      if (!ac.signal.aborted && sequence.current === id && facts.includes(saved?.topic) && lastTopic.current === 'abertura') lastTopic.current = saved.topic
-    }).catch(() => {})
-    if (speakHere() && canRecord() && typeof OfflineAudioContext !== 'undefined' && getToken()) {
-      fetch(VOICE_PATH + '/status', { headers: authHeaders(), credentials: 'same-origin', signal: ac.signal, redirect: 'error' })
-        .then(r => r.ok ? r.json() : null).then(v => {
-          if (ac.signal.aborted) return
-          setReady(!!v?.on)
-          if (!v?.on) setStatus('Transcrição indisponível. Converse por texto.')
-        }).catch(() => { if (!ac.signal.aborted) setStatus('Transcrição indisponível. Converse por texto.') })
-    } else if (speakHere() && canRecord() && !getToken()) {
-      setStatus('Para usar o microfone, conecte este aparelho à sincronização. A conversa por texto já está disponível.')
-    }
+    lastTopic.current = previous || 'abertura'
+    void fairVoiceStatus({
+      site: speakHere(), microphone: canRecord(),
+      decoder: typeof OfflineAudioContext !== 'undefined', token: getToken(),
+    }, ac.signal).then(v => {
+      if (ac.signal.aborted) return
+      setReady(v.on)
+      if (v.on === false) reportFallback(v.reason, v.message)
+    })
     return () => { ac.abort(); cancel() }
   }, [memory, level])
 
@@ -171,10 +177,10 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
     void speak([{ text, language: 'de', voice: 'npc:herr-brandt' }], 'de', slow ? 0.78 : 1).catch(() => {})
   }
 
-  const answer = async (text: string) => {
+  const answer = async (text: string, source: 'texto' | 'stt') => {
     if (!text.trim()) return
     const id = sequence.current
-    const reply = await confirmedBrandtReply(text, memory, level, lastTopic.current, onHint)
+    const reply = await confirmedConversationTurn(text, memory, level, lastTopic.current, source, observe.current)
     if (id !== sequence.current) return
     if (!reply) {
       setInput(text)
@@ -183,7 +189,6 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
     }
     if (facts.includes(reply.topic)) {
       lastTopic.current = reply.topic
-      put(KEY, { topic: reply.topic })
     }
     setLine(reply); setSaid(text.trim()); setTranslated(false); setInput('')
     play(reply.de)
@@ -203,21 +208,20 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
     let url = ''
     try {
       const clip = await captured.stop()
-      if (!clip) throw new Error('Não ouvi a sua fala.')
+      if (!clip) throw new FairVoiceUnavailable('transcricao')
       url = clip.url
-      if (ac.signal.aborted) return
+      if (ac.signal.aborted) throw new FairVoiceUnavailable('timeout')
       const pcm = await pcm16(url)
-      const r = await fetch(VOICE_PATH, { method: 'POST', credentials: 'same-origin', redirect: 'error', signal: ac.signal,
-        headers: { ...authHeaders(), 'content-type': 'application/octet-stream' }, body: pcm })
-      if (!r.ok) throw new Error(r.status === 429 ? 'O limite de voz foi atingido.' : 'Não consegui transcrever a fala.')
-      const { text } = await r.json()
-      if (typeof text !== 'string' || !text.trim()) throw new Error('Não ouvi a sua fala.')
+      const text = await fairTranscript(pcm, getToken(), ac.signal)
       if (id === sequence.current) {
         try { performance.measure('feira:soltar-ate-transcricao', { start: t0, end: performance.now() }) } catch { /* métrica opcional */ }
-        setStatus(''); await answer(text)
+        setStatus(''); await answer(text, 'stt')
       }
     } catch (e) {
-      if (id === sequence.current) setStatus((e instanceof Error && !ac.signal.aborted && !(e instanceof TypeError) ? e.message : 'A voz está indisponível.') + ' Você pode escrever.')
+      if (id === sequence.current) {
+        const failure = e instanceof FairVoiceUnavailable ? e : new FairVoiceUnavailable(ac.signal.aborted ? 'timeout' : 'sem-voz')
+        reportFallback(failure.reason, failure.message)
+      }
     } finally {
       clearTimeout(timeout)
       if (url) URL.revokeObjectURL(url)
@@ -238,7 +242,7 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
       rec.current = capture; setStage('recording')
       timer.current = setTimeout(() => { void sendRecording() }, RECORD_MS)
     } catch {
-      if (sequence.current === id) { setStage('idle'); setStatus('Microfone indisponível. Você pode escrever.'); setReady(false) }
+      if (sequence.current === id) { setStage('idle'); reportFallback('sem-microfone', 'Microfone indisponível. Você pode escrever.'); setReady(false) }
     }
   }
 
@@ -254,7 +258,7 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
         <button className="btn sm ghost" aria-pressed={slow} onClick={() => setSlow(!slow)}>Fala lenta</button>
         <button className="btn sm ghost" aria-pressed={translated} onClick={() => setTranslated(!translated)}>Tradução</button>
       </div>
-      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); cancel(); setStage('idle'); setStatus(''); void answer(input) }}>
+      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); cancel(); setStage('idle'); void answer(input, 'texto') }}>
         <label className="grid flex-1 gap-1"><span className="text-[13px]">Sua fala</span>
           <input maxLength={400} value={input} lang="de" onChange={e => setInput(e.target.value)} placeholder="Welches Glas passt?" /></label>
         <button type="submit" className="btn sm self-end" disabled={!input.trim()}>Dizer</button>
