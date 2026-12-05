@@ -269,7 +269,9 @@
     "casa-frau-dufner": "zKHQdbB8oaQ7roNTiDTK",
     "casa-lea-wehinger": "1iF3vHdwHKuVKSPDK23Z",
     "casa-herr-sutter": "gGjaVIGkCSfKUIBYtNT2",
-    "casa-emre": "aTTiK3YzK3dXETpuDE2h"
+    "casa-emre": "aTTiK3YzK3dXETpuDE2h",
+    "nico-brugger": "aTTiK3YzK3dXETpuDE2h",
+    "viz-ordnungsamt": "J5U94vRbS9drxnawJcoc"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -415,7 +417,8 @@
     "mme-laurent": "5OnMHwgTFgvPVwE8jP6B",
     "theo-laurent": "nbiTBaMRdSobTQJDzIWm",
     "claire-roux": "d3AXX0BlgJHYFCuH9X88",
-    "loot-mme-berthier": "K7gx0ylJdff0yjM2uVQS"
+    "loot-mme-berthier": "K7gx0ylJdff0yjM2uVQS",
+    "viz-touristin": "K7gx0ylJdff0yjM2uVQS"
    },
    "npcMood": {
     "mme-laurent": "[warmly]",

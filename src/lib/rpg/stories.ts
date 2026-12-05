@@ -25,6 +25,7 @@ import { MISTERIO_PAO } from './packs/misterio-pao'
 import { HISTORIA_TREM } from './packs/historia-trem'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
+import { NICO_PACK } from './packs/vizinhos-nico'
 import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { bancaPack } from './banca'
@@ -114,6 +115,7 @@ export const PACKS: StoryPack[] = [
   FESTIVAL_WICHTELN,
   FESTIVAL_NIKOLAUS,
   ladenPack,
+  NICO_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
