@@ -103,7 +103,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-3 Atividade primeiro, skill depois | jogável | `relogio.ts`, a bancada do Herr Brandt (`bancada.ts`: avaliar, comprar, revender) e a oficina da Frau Sommer (`oficina.ts`: diagnosticar pelo bilhete, consertar na ordem do manual), na aba Ofício → `skills.ts` (cada skill muda exames, detalhes, passos e preços) |
 | DC-4 Freiburg compacta e reconhecível | em andamento | thread 3D: Münster, Kaufhaus, Bächle, Münstermarkt |
 | DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
-| DC-6 Profissão como universo | jogável (1ª profissão) | astrônomo: "Uma noite no observatório" (`packs/astronomo.ts`): preparar o telescópio, achar a carta celeste (4 rotas), mostrar o céu a crianças, chave de assistente com honorário; próximas profissões no mesmo formato |
+| DC-6 Profissão como universo | jogável (4 profissões) | astrônomo (`packs/astronomo.ts`), padeira (`packs/padaria.ts`), pesquisadora solar (`packs/solar.ts`) e guia da cidade (`packs/guia.ts`: Münster, Bächle, Martinstor, gorjetas e crachá de substituto); historiador fica com o arquivo, que já aparece nas histórias de outras frentes |
 | DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md; conversa guiada sem ElevenLabs (`speech/guided.ts`) com persona para todo NPC dos packs; falas dos packs dirigidas no roteiro com teste de texto e voz (`voices.test.ts`); falta gerar os mp3 quando houver crédito e a revisão de nativo |
 | DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar; ronda diária com achados, álbuns e troca de repetidas (aba Bolsa, frente de coleções) |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina; mistério do pão: 3 saídas por capítulo, escolhas viram memória dos NPCs e itens que abrem rotas no capítulo seguinte |
@@ -146,5 +146,8 @@ Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e 
 - `stories.ts`: registro de `StoryPack` (uma linha por pacote); catálogo, elenco, diário, saudações, fatos, memórias e visitantes saem da soma. O evento `idiomas:rpg-companheiros` avisa o mundo 3D quem acompanha o jogador.
 - `src/views/rpg/tabs/` (Bolsa, Pessoas, Casa, Habilidades, Aprendi): uma aba por arquivo, cada uma de uma frente.
 - `src/views/rpg/Adventure.tsx`: janela "Aventura" do modo Jogar (diário, desafio, ajuda, bolsa, carteira e coleção); a thread do HUD monta o botão, a opção no balão da Frau Yilmaz e o marcador.
+- `packs/guia.ts`: quarta profissão (guia por uma tarde, a guia sem voz), 5 falas A0/B1 e a unidade `de.A1.guia`.
+- `packs/solar.ts`: terceira profissão (laboratório solar da universidade), 6 falas A0/B1 e 2 unidades novas (energia, causa); o módulo de varanda (`sol-balkonmodul`) tem uso `casa` para a frente da casa.
+- `packs/padaria.ts`: segunda profissão (madrugada na padaria da Frau Hug), 5 falas A0/B1 e 2 unidades novas (receita, encomenda por telefone).
 - `packs/astronomo.ts`: primeira profissão jogável (DC-6), com 6 falas A0/B1 e 3 unidades novas (céu, pedir emprestado, explicar a criança).
 - `pilot.ts`: a missão-piloto do backlog (feirante em Freiburg, fragmento do mapa na França, volta e exposição em casa) como fixture, com variantes A0 e B1.
