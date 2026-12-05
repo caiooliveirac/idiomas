@@ -8,6 +8,9 @@ Evidências de jogo real do Mundo (beta), partindo de saves locais limpos com o 
 |---|---|---|---|---|
 | Celular A1, 390×844 | Estrada | Odile, cinco degraus de ajuda e tradução | Atlas | [JSON](celular-jornada.json) |
 | Desktop B1, 1280×800 | Trem (inclui reload no vagão) | Etiqueta antiga → quiosque → armário de Marcel, resposta independente | Estrada | [JSON](desktop-jornada.json) |
+| Celular A1, 390×844, complementar | Atlas | Odile, cinco degraus e tradução | Trem (reload no vagão) | [JSON](atlas-jornada.json) |
+
+Assim, os três meios foram jogados nos dois sentidos. Na jornada complementar, a primeira execução fez as capturas até o fecho e a recarga em Freiburg, mas o ambiente encerrou a sessão (143) durante a nova visita, antes do JSON. A repetição com `SHOTS=0` repetiu toda a rota, a nova visita e os asserts, com saída 0. [Log de capturas](atlas-capturas.txt) · [log da repetição](atlas-asserts.txt).
 
 As jornadas checam o Run e a bolsa antes/depois de cada transporte (não avançam a história), a localização na recarga, o fecho sem duplicação nem perda dos itens, o favor de Odile na segunda visita, eventos de fala separados por língua e a inexistência de um Run do relógio no save limpo. O contrato puro simula ainda todas as nove combinações de ida/volta e interrupções entre gravações.
 
@@ -25,6 +28,8 @@ As jornadas checam o Run e a bolsa antes/depois de cada transporte (não avança
 | Volta motivada pelo atlas | [motivo](celular-06-volta-atlas-atlas.jpg) · [Freiburg](celular-06-volta-atlas.jpg) | — |
 | Fecho em Freiburg | [celular](celular-07-fecho-freiburg.jpg) | [desktop](desktop-07-fecho-freiburg.jpg) |
 | Nova visita, favor lembrado | [chegada pelo atlas](celular-08-chegada-atlas.jpg) · [Odile](celular-08-odile-lembra.jpg) | [chegada pelo atlas](desktop-08-chegada-atlas.jpg) · [Odile](desktop-08-odile-lembra.jpg) |
+
+**Trajeto complementar:** [motivo no atlas](atlas-03-chegada-atlas-atlas.jpg) → [chegada com a encomenda](atlas-03-chegada-atlas.jpg) → [entrega](atlas-05-entrega-pot-de-mirabelles.jpg) → [trem na volta](atlas-06-trem.jpg) → [chegada em Freiburg](atlas-06-chegada-haltestelle.jpg) → [fecho](atlas-07-fecho-freiburg.jpg).
 
 ## Reproduzir
 
@@ -44,6 +49,6 @@ NODE_PATH=/tmp/427-playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-brow
 
 ## Limites
 
-A #425 não estava disponível nas refs remotas durante a preparação do palco e a primeira jornada desktop. A banca de Odile e o armário de Marcel são pontos físicos do palco, não fichas/npcs substitutos; usam as referências estáveis `sc-odile`, `sc-marcel`, a consulta canônica de presença/rotina quando o elenco existir e a memória por idioma. O contrato cobre Odile presente/ausente e a recuperação com uma fixture de rotina. A última revisão #424 deve jogar também os corpos efetivos do elenco francês integrado.
+A #425 não estava disponível nas refs remotas até a última verificação (`git fetch origin`). Os três ensaios usam os pontos físicos da quest; o desktop foi gravado antes da reconciliação com a #426, as duas provas móveis na árvore final de código. A banca de Odile e o armário de Marcel são pontos físicos do palco, não fichas/npcs substitutos; usam as referências estáveis `sc-odile`, `sc-marcel`, a consulta canônica de presença/rotina quando o elenco existir e a memória por idioma. O contrato cobre Odile presente/ausente e a recuperação com uma fixture de rotina. A última revisão #424 deve jogar também os corpos efetivos do elenco francês integrado.
 
-Os JSONs registram draw calls e triângulos. Na jornada móvel final, sempre no Leve, os checkpoints em Saint-Claire usam 35–50 draw calls e 26.632–39.176 triângulos; Freiburg, 64–78 calls e 55.529–63.098 triângulos. Amostra parada ao fim, 6,005 s: delta de `renderer.info.render.frame` = 375, média de 62,45 renders/s, intervalo p50 16 ms / p95 23 ms. A prova desktop foi realizada antes da base final da #426 e da atualização do medidor: começou em Alta e passou a Leve, inclui cadência de `requestAnimationFrame`, que **não** equivale aos quadros visíveis do renderizador. Há períodos de navegação bem mais lentos no compositor software. O ambiente não tem GPU física; nenhum número constitui certificação de FPS de aparelho real.
+Os JSONs registram draw calls e triângulos. Na jornada móvel final, sempre no Leve, os checkpoints em Saint-Claire usam 35–50 draw calls e 26.632–39.176 triângulos; Freiburg, 64–78 calls e 55.529–63.098 triângulos. Amostra parada ao fim, 6,005 s: delta de `renderer.info.render.frame` = 375, média de 62,45 renders/s, intervalo p50 16 ms / p95 23 ms. No perfil complementar, amostra parada de 6,002 s: 284 renders, 47,32 renders/s. A prova desktop foi realizada antes da base final da #426 e da atualização do medidor: começou em Alta e passou a Leve, inclui cadência de `requestAnimationFrame`, que **não** equivale aos quadros visíveis do renderizador. Há períodos de navegação bem mais lentos no compositor software. O ambiente não tem GPU física; nenhum número constitui certificação de FPS de aparelho real.

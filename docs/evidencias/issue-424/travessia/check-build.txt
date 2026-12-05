@@ -28,7 +28,7 @@ vite v8.4.1 building client environment for production...
 transforming...
 ✓ 935 modules transformed.
 rendering chunks...
-[plugin vite:singlefile] 
+[plugin vite:singlefile]
 
 [plugin vite:singlefile] Inlining: index-CY_kXSz-.js
 [plugin vite:singlefile] Inlining: style-lf6VwxIk.css
@@ -66,4 +66,3 @@ Primeira tentativa: 2 TestTimeoutError (5000 ms) na suíte doors.test.ts, 2234 t
       Tests  5 passed (5)
    Start at  09:51:12
    Duration  5.92s (tests 96%, transform 2%, import 1%)
-

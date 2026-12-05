@@ -1,0 +1,74 @@
+#427 — Repetição complementar, PROFILE=atlas SHOTS=0
+atlas REGIÃO de-altstadt
+atlas PASSO 01-save-limpo de-altstadt pedido
+atlas AÇÃO ◆ Encomenda na feira
+atlas RECEBIDA ◆ Encomenda na feira
+atlas AÇÃO Aceitar a encomenda de Frau Yilmaz
+atlas RECEBIDA Aceitar a encomenda de Frau Yilmaz
+atlas AÇÃO Ler com tradução e seguir
+atlas RECEBIDA Ler com tradução e seguir
+atlas AÇÃO Continuar com tradução
+atlas RECEBIDA Continuar com tradução
+atlas AÇÃO Voltar ao mundo
+atlas RECEBIDA Voltar ao mundo
+atlas REGIÃO de-altstadt
+atlas PASSO 02-reload-freiburg de-altstadt entrega
+atlas AÇÃO Mapa-múndi
+atlas RECEBIDA Mapa-múndi
+atlas AÇÃO Viajar
+atlas RECEBIDA Viajar
+atlas REGIÃO fr-saint-claire
+atlas REGIÃO fr-saint-claire
+atlas PASSO 04-reload-saint-claire fr-saint-claire entrega
+atlas AÇÃO Pistas e Bolsa
+atlas RECEBIDA Pistas e Bolsa
+atlas AÇÃO Entregar o caixote a Odile
+atlas RECEBIDA Entregar o caixote a Odile
+atlas AÇÃO Pedir ajuda (0/5)
+atlas RECEBIDA Pedir ajuda (0/5)
+atlas AÇÃO Pedir ajuda (1/5)
+atlas RECEBIDA Pedir ajuda (1/5)
+atlas AÇÃO Pedir ajuda (2/5)
+atlas RECEBIDA Pedir ajuda (2/5)
+atlas AÇÃO Pedir ajuda (3/5)
+atlas RECEBIDA Pedir ajuda (3/5)
+atlas AÇÃO Pedir ajuda (4/5)
+atlas RECEBIDA Pedir ajuda (4/5)
+atlas AÇÃO Continuar com tradução
+atlas RECEBIDA Continuar com tradução
+atlas AÇÃO Voltar ao mundo
+atlas RECEBIDA Voltar ao mundo
+atlas REGIÃO fr-saint-claire
+atlas PASSO 05-reload-com-pote fr-saint-claire volta
+atlas AÇÃO Ir à estação
+atlas RECEBIDA Ir à estação
+atlas AÇÃO Embarcar para Freiburg
+atlas RECEBIDA Embarcar para Freiburg
+atlas AÇÃO Desembarcar
+atlas RECEBIDA Desembarcar
+atlas REGIÃO de-altstadt
+atlas PASSO 06-volta-trem de-altstadt volta
+atlas AÇÃO Pistas e Bolsa
+atlas RECEBIDA Pistas e Bolsa
+atlas AÇÃO Entregar o pote a Frau Yilmaz
+atlas RECEBIDA Entregar o pote a Frau Yilmaz
+atlas AÇÃO Ler com tradução e seguir
+atlas RECEBIDA Ler com tradução e seguir
+atlas AÇÃO Continuar com tradução
+atlas RECEBIDA Continuar com tradução
+atlas AÇÃO Voltar ao mundo
+atlas RECEBIDA Voltar ao mundo
+atlas REGIÃO de-altstadt
+atlas PASSO 07-reload-concluida de-altstadt fim
+atlas AÇÃO Mapa-múndi
+atlas RECEBIDA Mapa-múndi
+atlas AÇÃO Viajar
+atlas RECEBIDA Viajar
+atlas REGIÃO fr-saint-claire
+atlas AÇÃO Pistas e Bolsa
+atlas RECEBIDA Pistas e Bolsa
+atlas AÇÃO Voltar ao mundo
+atlas RECEBIDA Voltar ao mundo
+atlas PASSO 08-segunda-visita fr-saint-claire fim
+atlas OK: jornada, memória, guarda de itens e cadernos verificados
+Código de saída: 0
