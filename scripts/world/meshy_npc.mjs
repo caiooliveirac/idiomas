@@ -159,6 +159,9 @@ function regions(n, dir, check) {
   return JSON.parse(readFileSync(info, 'utf8')).means
 }
 
+/** Conceito pintado ainda não está no repo: a entrada espera (não gasta crédito nem apaga o estado salvo). */
+export const conceptMissing = n => !!n.image && !existsSync(join(HERE, '../..', n.image))
+
 async function make(n, dir) {
   const tmp = join(dir, 'hd/.tmp/meshy'); mkdirSync(tmp, { recursive: true })
   const sf = join(tmp, `${n.id}.json`)
@@ -244,7 +247,8 @@ async function main() {
       const glb = join(dir, 'hd', folderOf(n), `${n.id}.glb`), merged = join(dir, 'hd/.tmp/meshy', n.id, 'merged.glb')
       if ((repack || !it || !existsSync(glb)) && existsSync(merged)) it = pack(n, dir, readJson(join(dir, 'hd/.tmp/meshy', `${n.id}.json`), {}))
       if (!it) { console.warn(`${n.id}: sem item no manifest e sem merged.glb; pulei`); continue }
-    } else it = await make(n, dir)
+    } else if (conceptMissing(n)) { console.warn(`${n.id}: falta o conceito ${n.image}; pulei (Art Bible §7: conceito antes do Meshy)`); continue }
+    else it = await make(n, dir)
     const means = withMask && hasProfile(n) ? regions(n, dir, check) : null
     items.push(means ? withRegions(it, means) : it)
   }
