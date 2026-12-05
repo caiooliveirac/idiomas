@@ -1,6 +1,6 @@
 # Mapa de execução das propostas do RPG (RPG-01 a RPG-31)
 
-Situação em 04/12/2026, 22h (Brasília). Status: **jogável** (o jogador usa e vê o efeito), **em código** (núcleo testado, sem tela), **em andamento**, **pendente**, **adiado** (com condição), **rejeitado** (com motivo). Fonte das propostas: [rpg-visao-backlog.md](rpg-visao-backlog.md), escrito com o ChatGPT em 11 commits de 04/12 (`c511079` a `e73db47`). Este mapa não substitui o backlog nem a spec W24: diz o que já existe no código, quem está com cada item e o que falta. Atualize a coluna "Quem" quando uma frente pegar um item.
+Situação em 04/12/2026, 21h50 (Brasília), depois do merge do #250 e da abertura das sete frentes. Status: **jogável** (o jogador usa e vê o efeito), **em código** (núcleo testado, sem tela), **em andamento**, **pendente**, **adiado** (com condição), **rejeitado** (com motivo). Fonte das propostas: [rpg-visao-backlog.md](rpg-visao-backlog.md), escrito com o ChatGPT em 11 commits de 04/12 (`c511079` a `e73db47`). Este mapa não substitui o backlog nem a spec W24: diz o que já existe no código, quem está com cada item e o que falta. Atualize a coluna "Quem" quando uma frente pegar um item.
 
 Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes com conteúdos diferentes. A parte r4t1 da missão #168 (issue #176) fixa a numeração canônica. Abaixo, "16a" é a primeira lista (itens/coleções, resiliência, travessia, descoberta/fabricação, curadoria) e "16b" a segunda (inventário, coleções+fabricação, motor resiliente, aventura entre idiomas, curadoria, diretor).
 
@@ -9,7 +9,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 - **Missão #168 (Freiburg viva)**, orquestrador do magalu, política "revisão": 48 partes, só documentos e fixtures, para na revisão do Caio. Cobre pesquisa, contratos e conteúdo de RPG-01 a RPG-31.
 - **Missão #122 (mundo conectado)**: motor de regiões com streaming, portais e clique para andar, salto visual da Alemanha, região da França e mapa-múndi atrás de "Mundo (beta)". Tudo na branch `mission/122`, ainda fora da main; revisão #188 rodando.
 - **Threads do projeto**: "Criar mundos 3D por idioma com NPCs" (cenário, chão, NPCs Meshy, figurantes #187, cachorros e crianças), "Criar interface de MMORPG no mundo 3D" (HUD, diário, duelo, rádio; #194 mapeia o HUD aos RPG-xx), "Integrar vozes da ElevenLabs" (vozes por NPC, falas dirigidas #196).
-- **Esta thread** ("Executar propostas do GPT para o jogo"): núcleo jogável do loop de exploração em código puro e testado, `src/lib/rpg/` (ver abaixo), sem UI e sem tocar em eventos/XP.
+- **Frentes do sandbox**: sete threads, divisão na seção seguinte.
 
 ## Item a item
 
@@ -47,6 +47,28 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-30 | Pacotes de profissão e qualidade de conversa | pendente (pacote de profissão: astrônomo) | frases reais Tatoeba por NPC | #168 r7r7t3/t5 | |
 | RPG-31 | Calendário cultural (Fasnet, Natal) | em código (Weihnachtsmarkt com data verificada e reprise) | | #168 r7r7t1/t6 | |
 
+## Frentes do sandbox e divisão de arquivos (desde 04/12, 21h45)
+
+Sete threads trabalham em paralelo, cada uma num aspecto do sandbox. Cada frente entrega fatias jogáveis em PRs próprios e atualiza aqui a linha do que pegou (coluna Status das tabelas abaixo). Nenhuma frente pega item de outra.
+
+| Frente (thread) | Aspecto e itens | Arquivos que são dela |
+|---|---|---|
+| Executar propostas do GPT para o jogo | condução do programa, **profissões** (DC-6, astrônomo primeiro), núcleo compartilhado | `quest.ts`, `validate.ts`, `save.ts`, `stories.ts`, `pilotLines.ts`, `pilot.ts`, `views/rpg/Adventure.tsx`, `packs/astronomo.ts` (e próximas profissões) |
+| Criar skills e classes que mudam o mundo | DC-3, DC-13 (skills), RPG de classes | `skills.ts`, `classes.ts` (novo), `views/rpg/tabs/Skills.tsx` |
+| Criar vínculos, família e vizinhos | DC-14, RPG-23/28, reputação como memória | `bonds.ts`, `luna.ts`, `packs/familia*.ts`, `packs/vizinhos*.ts`, `views/rpg/tabs/Neighbors.tsx` |
+| Criar casa, imóveis e patrimônio | DC-11 (estante), DC-12 | `provenance.ts`, `casa.ts`, `imoveis.ts` (novos), `views/rpg/tabs/Home.tsx` |
+| Criar calendário, festivais e cidade viva | DC-15, DC-17 | `calendar.ts`, `acontecimentos.ts` (novo), `packs/festival-*.ts` |
+| Criar coleções, loot e economia | DC-8, D-91, RPG-16a/16b | `items.ts`, `collections.ts`, `economia.ts` (novo), `views/rpg/tabs/Bag.tsx` |
+| Criar mistérios e histórias da cidade | DC-9, DC-16 (1120/1845), DC-18 depois | `relogio.ts`, `packs/misterio-*.ts`, `packs/historia-*.ts` |
+
+Regras para não colidir:
+- **História nova = um `StoryPack`** em `src/lib/rpg/packs/<nome>.ts` (itens, NPCs, vínculos, botões do diário, fatos, memórias, visitantes, `story()`), registrado com **uma linha** no fim de `PACKS` em `stories.ts`. A Aventura, o diário, Pessoas e o catálogo saem da soma dos pacotes; ninguém edita `Adventure.tsx` para isso. O teste `stories.test.ts` valida todo pacote (ids únicos entre frentes, anti-softlock, elenco).
+- **Ids com prefixo da frente** quando forem novos (item, NPC, quest e flag), para não colidir; `euro` é o único item comum.
+- **Gravação** nova no caminho `rpg/<frente>/…`, com load/save no módulo da própria frente (não em `save.ts`).
+- **Currículo** (`curriculum.ts`): só acrescentar unidades e chunks no fim das listas, nunca reescrever as existentes.
+- Mudança em arquivo de outra frente ou do núcleo (`quest.ts`, `validate.ts`, `Adventure.tsx`): peça à thread dona pelo coordenador, ou faça um PR pequeno só com isso e avise.
+- Fronteiras externas seguem: corpos e overlays no mundo 3D (thread 3D), o que fica sobre o mundo (HUD, evento `idiomas:rpg-abrir`), mp3 e personas (thread de voz; ela acha o mp3 pelo texto exato da fala, então avise quando mudar uma fala). Nada paga XP (D-84).
+
 ## Direção criativa de 04/12, 21h25 (DC-1 a DC-26)
 
 Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do GPT para o jogo"). Cada item aponta para o que entrega; não há documento novo.
@@ -58,7 +80,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-3 Atividade primeiro, skill depois | jogável | `relogio.ts` (atividade) → `skills.ts` (só 4 skills, cada uma com rota que abre) |
 | DC-4 Freiburg compacta e reconhecível | em andamento | thread 3D: Münster, Kaufhaus, Bächle, Münstermarkt |
 | DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
-| DC-6 Profissão como universo | pendente | próximo: pacote do astrônomo (falas, objetos, missão) |
+| DC-6 Profissão como universo | em andamento | frente de profissões: pacote do astrônomo (`packs/astronomo.ts`) |
 | DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
 | DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina |
@@ -73,7 +95,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-18 Diretor adaptativo | pendente | depois de 3 histórias escritas à mão (para ter o formato) |
 | DC-19 Pedagogia sem interromper | jogável | todo desafio muda algo no mundo; ajuda conta como assistida |
 | DC-20 Nunca preso | jogável | validador com NPC ausente, item perdido, sem dinheiro, sem skill, evento que acaba |
-| DC-21 Frentes paralelas | em andamento | 3D, interface, voz e Mission com fronteiras de arquivos |
+| DC-21 Frentes paralelas | em andamento | sete frentes do sandbox + 3D, interface e voz; divisão de arquivos acima |
 | DC-22 Parar de planejar | feito | #168 pausada; trabalho novo só como fatia jogável |
 | DC-23 Vertical slice | jogável | Feira das Descobertas + Luna (segunda interação no mesmo motor) |
 | DC-24 Verificação de diversão | em andamento | teste "quem já fala alemão acharia graça?": investigação e escolha sim; precisa playtest |
@@ -96,6 +118,7 @@ Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e 
 - `relogio.ts`: a Feira das Descobertas (o relógio cuco do Herr Brandt), com 10 falas A0/B1, rotas por investigação, skill, evento e amizade, e três destinos com consequência.
 - `skills.ts`: Avaliação, Investigação, Barganha e Fabricação, que sobem por ações distintas e abrem rotas (nunca a única).
 - `calendar.ts`: eventos do mundo com janela de data verificada e reprise; `provenance.ts`: procedência de objetos e lembranças.
-- `stories.ts`: catálogo e elenco únicos do mundo e as histórias jogáveis na janela Aventura. O evento `idiomas:rpg-companheiros` avisa o mundo 3D quem acompanha o jogador.
+- `stories.ts`: registro de `StoryPack` (uma linha por pacote); catálogo, elenco, diário, saudações, fatos, memórias e visitantes saem da soma. O evento `idiomas:rpg-companheiros` avisa o mundo 3D quem acompanha o jogador.
+- `src/views/rpg/tabs/` (Bolsa, Pessoas, Casa, Habilidades, Aprendi): uma aba por arquivo, cada uma de uma frente.
 - `src/views/rpg/Adventure.tsx`: janela "Aventura" do modo Jogar (diário, desafio, ajuda, bolsa, carteira e coleção); a thread do HUD monta o botão, a opção no balão da Frau Yilmaz e o marcador.
 - `pilot.ts`: a missão-piloto do backlog (feirante em Freiburg, fragmento do mapa na França, volta e exposição em casa) como fixture, com variantes A0 e B1.
