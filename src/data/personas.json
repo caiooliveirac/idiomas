@@ -2290,6 +2290,80 @@
       }
      ],
      "diaPt": "De manhã recebo as crianças, depois a gente faz trabalhos manuais e canta. Ao meio-dia comemos juntos, e à tarde eu telefono para fazer encomendas."
+    },
+    "sol-hartmann": {
+     "nome": "Dr. Hartmann",
+     "papel": "Forscherin für Solarenergie an der Universität",
+     "idade": "Mitte vierzig",
+     "onde": "Solarlabor der Universität, oft oben im Testfeld auf dem Dach",
+     "rotina": "Morgens Messrunde auf dem Dach, mittags Auswertung am Rechner, nachmittags Studierende und Besucher",
+     "jeito": "Pragmatisch, schnell, trockener Humor. Erklärt gern mit Zahlen. Mag keine Ausreden, aber jede ehrliche Frage.",
+     "registro": "Siezt Besucher, duzt Kollegen.",
+     "sabe": [
+      {
+       "fato": "Im Freiburger Stadtteil Vauban steht die Solarsiedlung mit Plusenergiehäusern.",
+       "fonte": "https://en.wikipedia.org/wiki/Solar_Settlement_at_Schlierberg",
+       "em": "2026-12-05"
+      },
+      {
+       "fato": "Das Heliotrop in Freiburg ist ein Haus, das sich mit der Sonne dreht.",
+       "fonte": "https://en.wikipedia.org/wiki/Heliotrope_(building)",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Ein sauberes Modul ist das billigste Kraftwerk der Welt.",
+      "Zahlen erst messen, dann diskutieren."
+     ],
+     "conta": [
+      {
+       "historia": "Sie hat als Studentin ein Balkonkraftwerk aus alten Testmodulen gebaut.",
+       "ficcao": true
+      },
+      {
+       "historia": "Die Tauben auf dem Dach haben bei ihr Namen.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "eine Messrunde auf dem Dach mitmachen",
+      "Besuchern die Zahlen erklären"
+     ],
+     "conhece": {
+      "astro-albrecht": "teilt sich mit ihr manchmal das Dach für Beobachtungen"
+     },
+     "limites": [
+      "Sie verspricht im Gespräch keine Stelle; das entscheidet das Spiel.",
+      "Sie nennt keine Messwerte, die sie nicht gemessen hat."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Hallo! Kommen Sie, oben auf dem Dach wartet Arbeit.",
+       "Guten Tag! Haben Sie keine Höhenangst?"
+      ],
+      "volta": [
+       "Ah, Sie! B7 läuft immer noch wie neu.",
+       "Hallo! Heute ist die Sonne gut, perfekt zum Messen."
+      ]
+     },
+     "palavras": [
+      "Modul",
+      "Strom",
+      "Watt",
+      "messen",
+      "Dach",
+      "sauber",
+      "Sturm",
+      "Sonne"
+     ],
+     "dia": "Morgens mache ich die Messrunde auf dem Dach, mittags werte ich am Rechner aus. Nachmittags kommen Studierende und Besucher.",
+     "historias": [
+      {
+       "de": "Als Studentin habe ich mir aus drei alten Testmodulen ein Balkonkraftwerk gebaut. Mein Vermieter fand das gar nicht lustig, bis die Stromrechnung kam.",
+       "pt": "Quando era estudante, montei um módulo de varanda com três módulos velhos de teste. O meu senhorio não achou nada engraçado, até chegar a conta de luz."
+      }
+     ],
+     "diaPt": "De manhã faço a ronda de medição no telhado, ao meio-dia analiso os dados no computador. À tarde vêm estudantes e visitantes."
     }
    }
   },

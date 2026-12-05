@@ -262,7 +262,8 @@
     "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7",
     "casa-frau-gsell": "v3V1d2rk6528UrLKRuy8",
     "casa-herr-schwoerer": "Yf6I1OzNemrgGRsc8z1I",
-    "pad-ziegler": "otF9rqKzRHFgfwf6serQ"
+    "pad-ziegler": "otF9rqKzRHFgfwf6serQ",
+    "sol-hartmann": "coPfQIqaxowKv5u2s2bV"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -305,7 +306,8 @@
     "casa-gerda-dorn": "[cheerful]",
     "casa-frau-gsell": "[cheerful]",
     "casa-herr-schwoerer": "[softly]",
-    "pad-ziegler": "[cheerful]"
+    "pad-ziegler": "[cheerful]",
+    "sol-hartmann": "[matter-of-fact]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
