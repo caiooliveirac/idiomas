@@ -183,9 +183,8 @@
  {
   "id": "player_f",
   "title": "Jogadora (Ela): brasileira recém-chegada",
-  "quality": "hero",
-  "prompt": "realistic Brazilian woman, 28 years old, warm light-brown skin, long dark brown wavy hair in a loose low ponytail, beautiful natural face with brown eyes, olive green cotton utility jacket open over a cream t-shirt, dark blue slim jeans, brown leather ankle boots, natural detailed skin, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores and subtle freckles, natural hair strands, detailed fabric weave and stitching, worn leather, sharp facial features, clear eyes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, warm Brazilian woman traveler about 28, light-brown skin, long dark wavy hair in a loose low ponytail, olive cotton utility jacket open over a cream t-shirt, slim jeans, brown ankle boots, small crossbody bag, colors #4E6B4F jacket, #F1E3C6 t-shirt, #5A3B2B boots, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.68,
   "actions": {
    "Idle": [
@@ -200,14 +199,16 @@
     "Talk",
     "Explain"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/player_f.png",
+  "polycount": 60000
  },
  {
   "id": "player_m",
   "title": "Jogador (Ele): brasileiro recém-chegado",
-  "quality": "hero",
-  "prompt": "realistic Brazilian man, 30 years old, light-brown skin, short dark curly hair, short well-groomed beard, handsome natural face with brown eyes, navy blue bomber jacket open over a heather grey t-shirt, beige chino trousers, white leather sneakers, natural detailed skin, average athletic build, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores and subtle freckles, natural hair strands, detailed fabric weave and stitching, worn leather, sharp facial features, clear eyes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, friendly Brazilian man traveler about 30, light-brown skin, short dark curly hair, short neat beard, navy bomber jacket open over a cream t-shirt, sand chino trousers, white sneakers, colors #4E6B4F accents, #F1E3C6 t-shirt, #A8564A scarf, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.8,
   "actions": {
    "Idle": [
@@ -222,14 +223,16 @@
     "Talk",
     "Explain"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/player_m.png",
+  "polycount": 60000
  },
  {
   "id": "weber",
   "title": "Dr. Weber (Notaufnahme)",
-  "quality": "hero",
-  "prompt": "realistic German male emergency physician, 52 years old, short grey-blond hair, clean shaven, thin rimless glasses, calm competent face, white doctor's coat open over light blue scrubs, stethoscope around the neck, white clinic sneakers, natural detailed skin, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores and subtle freckles, natural hair strands, detailed fabric weave and stitching, worn leather, sharp facial features, clear eyes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, calm German emergency doctor about 52, short grey-blond hair, round glasses, white doctor's coat over light teal scrubs, stethoscope around the neck, white clinic shoes, colors #F1E3C6 coat, #4FA3A5 scrubs, #5A3B2B shoes, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.82,
   "actions": {
    "Idle": [
@@ -244,14 +247,16 @@
     "Talk",
     "Explain"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/weber.png",
+  "polycount": 30000
  },
  {
   "id": "lena",
   "title": "Lena (Gründerzentrum)",
-  "quality": "hero",
-  "prompt": "realistic young German woman startup founder, 29 years old, shoulder-length straight blonde hair, bright friendly face with blue eyes, black fine-knit turtleneck, camel wool blazer, dark straight jeans, white leather sneakers, natural detailed skin, slim build, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores and subtle freckles, natural hair strands, detailed fabric weave and stitching, worn leather, sharp facial features, clear eyes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, cheerful young German startup founder about 29, shoulder-length blonde hair, black turtleneck, ochre wool blazer, dark jeans, white sneakers, colors #E2B36B blazer, #5B5277 turtleneck, #F1E3C6 sneakers, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.7,
   "actions": {
    "Idle": [
@@ -266,7 +271,10 @@
     "Talk",
     "Explain"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/lena.png",
+  "polycount": 30000
  },
  {
   "id": "frau_hug",

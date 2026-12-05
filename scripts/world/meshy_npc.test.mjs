@@ -53,9 +53,9 @@ describe('meshy_npc: qualidade de herói (jogador e moradores fixos)', () => {
     expect(texturePx({})).toBeNull()
     expect(texturePx({ quality: 'hero', texture_px: 1536 })).toBe(1536)
   })
-  it('jogador e moradores fixos do catálogo são heróis, e todo id do catálogo é único', () => {
+  it('jogador e moradores fixos saem do conceito pintado, e todo id do catálogo é único', () => {
     const all = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.json', import.meta.url), 'utf8'))
-    for (const id of ['player_f', 'player_m', 'weber', 'lena']) expect(all.find(n => n.id === id)?.quality).toBe('hero')
+    for (const id of ['player_f', 'player_m', 'weber', 'lena']) expect(all.find(n => n.id === id)?.image).toBe(`docs/arte/personagens/${id}.png`)
     expect(new Set(all.map(n => n.id)).size).toBe(all.length)
   })
 })
