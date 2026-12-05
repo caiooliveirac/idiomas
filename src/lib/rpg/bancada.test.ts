@@ -163,34 +163,20 @@ describe('jogar a bancada', () => {
   })
 })
 
-describe('classes: três modelos de protótipo (RPG-20)', () => {
-  it('A: o ofício vem da skill mais praticada e muda com o hábito', async () => {
-    const { oficioPorUso, bonusClasse } = await import('./classes')
-    expect(oficioPorUso({})).toBeNull()
-    expect(oficioPorUso({ investigacao: ['a', 'b'] })?.id).toBe('investigador')
-    expect(oficioPorUso({ investigacao: ['a', 'b'], barganha: ['a', 'b', 'c'] })?.id).toBe('comerciante')
-    expect(bonusClasse({ modelo: 'uso' }, { avaliacao: ['a', 'b'] })).toEqual({ avaliacao: 1 })
-  })
-  it('B: só vira aprendiz cumprindo o teste do mestre; trocar de mestre não tira skill', async () => {
-    const { virarAprendiz, bonusClasse, jobLv, oficioById } = await import('./classes')
-    const c0 = { modelo: 'mestre' as const }
-    expect(virarAprendiz(c0, 'antiquario', { skills: {}, pareceresCertos: 2 }).ok).toBe(false)
-    const r = virarAprendiz(c0, 'antiquario', { skills: {}, pareceresCertos: 3 })
+describe('classes: aprendiz de um mestre (RPG-20, escolha do Caio em 05/12)', () => {
+  it('só vira aprendiz cumprindo o teste; o ofício soma +1; trocar de mestre não tira skill', async () => {
+    const { virarAprendiz, bonusClasse, jobLv, oficioById, cleanClasse } = await import('./classes')
+    expect(virarAprendiz({}, 'antiquario', { skills: {}, pareceresCertos: 2 }).ok).toBe(false)
+    const r = virarAprendiz({}, 'antiquario', { skills: {}, pareceresCertos: 3 })
     if (r.ok === false) throw new Error(r.motivo)
-    expect(bonusClasse(r.c, {})).toEqual({ avaliacao: 1 })
-    expect(efetivos({ avaliacao: ['a', 'b'] }, {}, bonusClasse(r.c, {})).avaliacao).toBe(2)
+    expect(bonusClasse(r.c)).toEqual({ avaliacao: 1 })
+    expect(efetivos({ avaliacao: ['a', 'b'] }, {}, bonusClasse(r.c)).avaliacao).toBe(2)
     expect(jobLv(oficioById('antiquario')!, { avaliacao: ['a', 'b', 'c', 'd', 'e', 'f'] })).toBe(3)
-    const r2 = virarAprendiz(r.c, 'investigador', { skills: { investigacao: ['1', '2', '3', '4'] }, pareceresCertos: 3 })
-    expect(r2.ok && r2.c.mestre).toBe('investigador')
-  })
-  it('C: a origem vale desde o começo e não se troca', async () => {
-    const { escolherOrigem, bonusClasse, cleanClasse } = await import('./classes')
-    const r = escolherOrigem({ modelo: 'origem' }, 'comerciante')
-    if (r.ok === false) throw new Error(r.motivo)
-    expect(bonusClasse(r.c, {})).toEqual({ barganha: 1 })
-    expect(escolherOrigem(r.c, 'antiquario').ok).toBe(false)
-    expect(cleanClasse({ modelo: 'x' }).modelo).toBe('mestre')
-    expect(cleanClasse(r.c)).toEqual(r.c)
+    const r2 = virarAprendiz(r.c, 'restaurador', { skills: { fabricacao: ['1', '2'] }, pareceresCertos: 3 })
+    expect(r2.ok && r2.c.mestre).toBe('restaurador')
+    // saves do protótipo: A e C viram sem ofício, B continua
+    expect(cleanClasse({ modelo: 'origem', origem: 'comerciante' })).toEqual({})
+    expect(cleanClasse({ modelo: 'mestre', mestre: 'antiquario' })).toEqual({ mestre: 'antiquario' })
   })
 })
 
