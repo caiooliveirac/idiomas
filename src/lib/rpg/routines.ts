@@ -26,6 +26,7 @@ export const LUGARES: Record<string, Lugar> = {
   casa: { id: 'casa', nome: 'em casa (toque a campainha)', de: 'zu Hause' },
   schule: { id: 'schule', nome: 'escola primária da Altstadt', de: 'Grundschule' },
   seepark: { id: 'seepark', nome: 'Seepark', de: 'Seepark' },
+  dreisam: { id: 'dreisam', nome: 'ciclovia da Dreisam', de: 'Dreisamuferweg' },
 }
 
 export interface Bloco {
@@ -99,6 +100,13 @@ export const ROTINAS: Rotina[] = [
     ],
   },
   // família Hoffmann, do andar de cima (frente vínculos, packs/familia-hoffmann.ts)
+  {
+    npc: 'nico-brugger', trabalho: 'dreisam', folga: { lugar: 'cafe', faz: 'tomando café e desenhando planos num guardanapo' },
+    blocos: [
+      { dias: SEG_SAB, de: '07:30', ate: '12:00', lugar: 'dreisam', faz: 'fazendo entregas de bicicleta pela ciclovia da Dreisam' },
+      { dias: UTEIS, de: '15:00', ate: '18:00', lugar: 'dreisam', faz: 'fazendo as entregas da tarde' },
+    ],
+  },
   {
     npc: 'jonas-hoffmann', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, no 3º andar do seu prédio' },
     blocos: [

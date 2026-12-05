@@ -1,15 +1,15 @@
 // Frente "vínculos, família e vizinhos" (DC-14: "a mãe do personagem pode compartilhar cartas antigas e
 // memórias familiares que dão origem a uma investigação envolvendo outros países"). A família do próprio
 // jogador: a mãe, no Brasil, manda uma caixa de cartas da bisavó Helena, que em 1953–54 morou em Freiburg
-// com a família de costureiras Baumann, na Gerberau, e ficou amiga da filha, Liesel. Três capítulos:
-//   1. A caixa da mãe: ler a carta de 1954 e descobrir o que houve com os Baumann (a Frau Keller lembra,
+// com a família de costureiras Schill, na Gerberau, e ficou amiga da filha, Liesel. Três capítulos:
+//   1. A caixa da mãe: ler a carta de 1954 e descobrir o que houve com os Schill (a Frau Keller lembra,
 //      o arquivo do Dr. Lenz tem o registro, ou um senhor na Weinstube aponta uma foto) e escrever em francês
 //      para a família Roux, em Estrasburgo.
 //   2. A resposta da Claire: a neta da Liesel responde em francês e vem à feira de sábado.
 //   3. Duas famílias na cozinha: a Claire (francês), a Frau Keller (alemão) e a sua mãe por vídeo (português);
 //      você interpreta, ou usa o tradutor do celular.
 // Alemão e francês no mesmo capítulo: cada desafio registra a evidência na própria língua (l-de, l-fr).
-// Helena, os Baumann, os Roux e o registro de 1958 são ficção; ruas, praça e cidades são reais.
+// Helena, os Schill, os Roux e o registro de 1958 são ficção; ruas, praça e cidades são reais.
 import type { ItemDef } from '../items'
 import type { QuestDef } from '../quest'
 import type { BondDef, Greeting } from '../bonds'
@@ -18,7 +18,7 @@ import type { Fala, Npc, StoryPack } from '../stories'
 
 export const CARTAS_NPCS: Record<string, Npc> = {
   'fam-mae': { nome: 'Sua mãe', papel: 'no Brasil, por telefone e vídeo', lingua: 'pt' },
-  'claire-roux': { nome: 'Claire Roux', papel: 'neta da Liesel Baumann, de Estrasburgo', lingua: 'fr' },
+  'claire-roux': { nome: 'Claire Roux', papel: 'neta da Liesel Schill, de Estrasburgo', lingua: 'fr' },
 }
 
 export const CARTAS_ITEMS: ItemDef[] = [
@@ -54,12 +54,12 @@ export const CARTAS_GREETINGS: Record<Greeting, Fala> = {
 
 export const CARTAS_MEMORIA: Record<string, Record<string, Fala>> = {
   'frau-keller': {
-    'famc-baumann': { de: 'Ich habe heute an die Baumanns gedacht. Die Schneiderei war genau da, wo jetzt das Café ist.', pt: 'Pensei hoje nos Baumann. A alfaiataria ficava exatamente onde hoje é o café.' },
-    'soube:familia-cartas:claire': { de: 'Die Enkelin von Liesel Baumann war in Freiburg? Bringen Sie sie doch mal zu mir!', pt: 'A neta da Liesel Baumann esteve em Freiburg? Traga ela aqui em casa um dia!' },
+    'famc-baumann': { de: 'Ich habe heute an die Schills gedacht. Die Schneiderei war genau da, wo jetzt das Café ist.', pt: 'Pensei hoje nos Schill. A alfaiataria ficava exatamente onde hoje é o café.' },
+    'soube:familia-cartas:claire': { de: 'Die Enkelin von Liesel Schill war in Freiburg? Bringen Sie sie doch mal zu mir!', pt: 'A neta da Liesel Schill esteve em Freiburg? Traga ela aqui em casa um dia!' },
     'famc-lied': { de: 'Ich summe seit Tagen das Lied der Brasilianerin. Siebzig Jahre, und ich kann es noch!', pt: 'Faz dias que eu cantarolo a música da brasileira. Setenta anos, e eu ainda sei!' },
   },
   'dr-lenz': {
-    'famc-archiv': { de: 'Zur Familie Baumann habe ich noch ein Foto der Schneiderei gefunden, um 1955. Kommen Sie vorbei!', pt: 'Sobre a família Baumann, achei mais uma foto da alfaiataria, de 1955 mais ou menos. Passe aqui!' },
+    'famc-archiv': { de: 'Zur Familie Schill habe ich noch ein Foto der Schneiderei gefunden, um 1955. Kommen Sie vorbei!', pt: 'Sobre a família Schill, achei mais uma foto da alfaiataria, de 1955 mais ou menos. Passe aqui!' },
   },
   'claire-roux': {
     'famc-treffen': { de: 'Je repasse à Freiburg au printemps. On ira voir la Gerberau ensemble ?', pt: 'Volto a Freiburg na primavera. Vamos ver a Gerberau juntos?' },
@@ -97,16 +97,16 @@ export function cartasQuests(): QuestDef[] {
           ajuda: H('A carta conta onde a Liesel morava e quem era a família dela.', 'É a carta de cima, com o selo alemão.', 'Procure o endereço e "meine Tochter".', '"Wir wohnen in der Gerberau" = moramos na Gerberau; "meine Tochter" = minha filha.', 'Leia com glosas, ou olhe só o envelope.'),
           saidas: [
             ...comAjuda({ id: 'famc-brief1', acao: 'ler' as const, texto: 'Ler a carta de 1954', para: 'spur', marca: ['famc-gerberau'], desafio: de('ler', 'entender uma carta pessoal antiga') }, 'Ler a carta com glosas'),
-            { id: 'umschlag', acao: 'examinar', texto: 'Olhar só o envelope: carimbo de Freiburg, 1954, remetente "L. Baumann, Gerberau 7"', para: 'spur', marca: ['famc-gerberau'] },
+            { id: 'umschlag', acao: 'examinar', texto: 'Olhar só o envelope: carimbo de Freiburg, 1954, remetente "L. Schill, Gerberau 7"', para: 'spur', marca: ['famc-gerberau'] },
           ],
         },
         {
-          id: 'spur', regiao: R, lugar: 'Gerberau', checkpoint: true, objetivo: 'Descobrir o que aconteceu com a família Baumann da Gerberau 7.',
+          id: 'spur', regiao: R, lugar: 'Gerberau', checkpoint: true, objetivo: 'Descobrir o que aconteceu com a família Schill da Gerberau 7.',
           ajuda: H('Alguém da rua, ou um registro antigo, pode saber.', 'A Frau Keller mora aqui há décadas; o Dr. Lenz cuida do arquivo; na Weinstube há fotos antigas na parede.', 'Procure para onde a Liesel foi.', '"ist nach Straßburg gezogen" = mudou-se para Estrasburgo; "verzogen" = mudou-se.', 'Pergunte à Frau Keller e ouça com legenda.'),
           saidas: [
             ...comAjuda({ id: 'famc-keller', acao: 'ouvir' as const, texto: 'Mostrar a foto à Frau Keller', npc: 'frau-keller', para: 'schreiben', marca: ['famc-strassburg'], lembra: lembra('frau-keller', 'famc-baumann'), desafio: de('ouvir', 'entender o que aconteceu com uma família') }, 'Mostrar a foto à Frau Keller, com legenda'),
-            ...comAjuda({ id: 'famc-adressbuch', acao: 'ler' as const, texto: 'Procurar os Baumann no catálogo de endereços de 1958, no arquivo', npc: 'dr-lenz', para: 'schreiben', marca: ['famc-strassburg'], lembra: lembra('dr-lenz', 'famc-archiv'), treina: ['investigacao'], desafio: de('ler', 'ler um registro antigo') }, 'Ler o registro com glosas'),
-            { id: 'weinstube', acao: 'examinar', texto: 'Mostrar a foto na Weinstube: um senhor aponta outra foto na parede, "Hochzeit Baumann–Roux, Straßburg 1958"', para: 'schreiben', marca: ['famc-strassburg'] },
+            ...comAjuda({ id: 'famc-adressbuch', acao: 'ler' as const, texto: 'Procurar os Schill no catálogo de endereços de 1958, no arquivo', npc: 'dr-lenz', para: 'schreiben', marca: ['famc-strassburg'], lembra: lembra('dr-lenz', 'famc-archiv'), treina: ['investigacao'], desafio: de('ler', 'ler um registro antigo') }, 'Ler o registro com glosas'),
+            { id: 'weinstube', acao: 'examinar', texto: 'Mostrar a foto na Weinstube: um senhor aponta outra foto na parede, "Hochzeit Schill–Roux, Straßburg 1958"', para: 'schreiben', marca: ['famc-strassburg'] },
           ],
         },
         {
@@ -200,21 +200,21 @@ export const CARTAS_LINES: PilotLine[] = [
   {
     id: 'famc-keller', npc: 'frau-keller', lingua: 'de', modalidade: 'ouvir', cena: 'surpresa, segurando a foto antiga perto dos óculos',
     nivel: {
-      A0: V({ fala: 'Baumann? Ja! Die Schneiderei hier in der Gerberau. Liesel hat einen Franzosen geheiratet und ist nach Straßburg gezogen.', glosa: 'Baumann? Sim! A alfaiataria aqui na Gerberau. A Liesel casou com um francês e se mudou para Estrasburgo.', ensina: ['de.A1.mudanca'], pergunta: 'O que aconteceu com a Liesel?',
+      A0: V({ fala: 'Schill? Ja! Die Schneiderei hier in der Gerberau. Liesel hat einen Franzosen geheiratet und ist nach Straßburg gezogen.', glosa: 'Schill? Sim! A alfaiataria aqui na Gerberau. A Liesel casou com um francês e se mudou para Estrasburgo.', ensina: ['de.A1.mudanca'], pergunta: 'O que aconteceu com a Liesel?',
         opcoes: ['Casou com um francês e se mudou para Estrasburgo', 'Casou com um francês e se mudou para Paris', 'Casou em Estrasburgo e voltou para a Gerberau'], certa: 0,
         porque: ['Isso: "einen Franzosen geheiratet" e "ist nach Straßburg gezogen".', 'Ela diz "nach Straßburg" = para Estrasburgo.', '"ist nach Straßburg gezogen" = mudou-se para lá; ela não voltou.'] }),
-      B1: V({ fala: 'Die Baumanns? Natürlich! Die alte Frau Baumann hat damals mein Konfirmationskleid genäht. Die Tochter, Liesel, hat in den Fünfzigern einen Franzosen geheiratet und ist nach Straßburg gezogen. Ihre Enkelin hat, glaube ich, noch Kontakt zum Pfarrer hier.', glosa: 'Os Baumann? Claro! A velha Frau Baumann costurou meu vestido de crisma naquela época. A filha, Liesel, casou com um francês nos anos 50 e se mudou para Estrasburgo. A neta dela, acho, ainda tem contato com o padre daqui.', ensina: ['de.A1.mudanca'], pergunta: 'O que ela lembra, e quem ainda pode ter contato?',
+      B1: V({ fala: 'Die Schills? Natürlich! Die alte Frau Schill hat damals mein Konfirmationskleid genäht. Die Tochter, Liesel, hat in den Fünfzigern einen Franzosen geheiratet und ist nach Straßburg gezogen. Ihre Enkelin hat, glaube ich, noch Kontakt zum Pfarrer hier.', glosa: 'Os Schill? Claro! A velha Frau Schill costurou meu vestido de crisma naquela época. A filha, Liesel, casou com um francês nos anos 50 e se mudou para Estrasburgo. A neta dela, acho, ainda tem contato com o padre daqui.', ensina: ['de.A1.mudanca'], pergunta: 'O que ela lembra, e quem ainda pode ter contato?',
         opcoes: ['A mãe da Liesel costurou um vestido dela; a neta da Liesel ainda fala com o padre daqui', 'A Liesel costurou um vestido dela; a neta da Liesel ainda fala com o padre daqui', 'A mãe da Liesel costurou um vestido dela; a filha da Frau Keller ainda fala com o padre daqui'], certa: 0,
-        porque: ['Isso: "Die alte Frau Baumann hat … genäht" e "Ihre Enkelin hat … Kontakt zum Pfarrer".', 'Quem costurou foi a velha Frau Baumann, a mãe; a Liesel era a filha ("Die Tochter").', '"Ihre Enkelin" = a neta dela, da Liesel.'] }),
+        porque: ['Isso: "Die alte Frau Schill hat … genäht" e "Ihre Enkelin hat … Kontakt zum Pfarrer".', 'Quem costurou foi a velha Frau Schill, a mãe; a Liesel era a filha ("Die Tochter").', '"Ihre Enkelin" = a neta dela, da Liesel.'] }),
     },
   },
   {
     id: 'famc-adressbuch', npc: 'dr-lenz', lingua: 'de', modalidade: 'ler', cena: 'livro grosso de capa de pano, letra miúda, o Dr. Lenz segurando a lupa',
     nivel: {
-      A0: V({ fala: 'Adressbuch 1958: Baumann, Elisabeth (Liesel), Gerberau 7 – verzogen nach Straßburg.', glosa: 'Catálogo de endereços de 1958: Baumann, Elisabeth (Liesel), Gerberau 7 – mudou-se para Estrasburgo.', ensina: ['de.A1.mudanca'], pergunta: 'O que diz o registro?',
+      A0: V({ fala: 'Adressbuch 1958: Schill, Elisabeth (Liesel), Gerberau 7 – verzogen nach Straßburg.', glosa: 'Catálogo de endereços de 1958: Schill, Elisabeth (Liesel), Gerberau 7 – mudou-se para Estrasburgo.', ensina: ['de.A1.mudanca'], pergunta: 'O que diz o registro?',
         opcoes: ['A Liesel saiu da Gerberau 7 e foi para Estrasburgo', 'A Liesel chegou de Estrasburgo à Gerberau 7', 'A Liesel morava em Estrasburgo e tinha uma loja na Gerberau 7'], certa: 0,
         porque: ['Isso: "verzogen nach Straßburg" = mudou-se para Estrasburgo.', '"nach" = para; vinda de lá seria "aus Straßburg".', 'O endereço dela era a Gerberau 7; Estrasburgo é para onde foi.'] }),
-      B1: V({ fala: 'Adressbuch der Stadt Freiburg, Ausgabe 1958: Baumann, Anna, Schneidermeisterin, Gerberau 7. – Baumann, Elisabeth, Näherin, ebenda; verzogen nach Straßburg (Elsass), verheiratet mit Roux, Pierre.', glosa: 'Catálogo de endereços de Freiburg, edição de 1958: Baumann, Anna, mestre costureira, Gerberau 7. – Baumann, Elisabeth, costureira, no mesmo endereço; mudou-se para Estrasburgo (Alsácia), casada com Roux, Pierre.', ensina: ['de.A1.mudanca'], pergunta: 'Quem era quem, e com quem a Liesel casou?',
+      B1: V({ fala: 'Adressbuch der Stadt Freiburg, Ausgabe 1958: Schill, Anna, Schneidermeisterin, Gerberau 7. – Schill, Elisabeth, Näherin, ebenda; verzogen nach Straßburg (Elsass), verheiratet mit Roux, Pierre.', glosa: 'Catálogo de endereços de Freiburg, edição de 1958: Schill, Anna, mestre costureira, Gerberau 7. – Schill, Elisabeth, costureira, no mesmo endereço; mudou-se para Estrasburgo (Alsácia), casada com Roux, Pierre.', ensina: ['de.A1.mudanca'], pergunta: 'Quem era quem, e com quem a Liesel casou?',
         opcoes: ['Anna era a mestre costureira; Liesel, costureira, casou com Pierre Roux e foi para Estrasburgo', 'Anna era a mestre costureira; Liesel, costureira, casou com Pierre Roux e ficou na Gerberau', 'Liesel era a mestre costureira; Anna casou com Pierre Roux e foi para Estrasburgo'], certa: 0,
         porque: ['Isso: Anna é "Schneidermeisterin"; Elisabeth (Liesel) "verzogen nach Straßburg, verheiratet mit Roux, Pierre".', '"verzogen" = mudou-se: ela não ficou.', 'A mestre era Anna; quem casou e mudou foi Elisabeth, a Liesel.'] }),
     },
@@ -223,9 +223,9 @@ export const CARTAS_LINES: PilotLine[] = [
     id: 'famc-lettre', lingua: 'fr', modalidade: 'falar', cena: 'você na mesa, caneta na mão, o dicionário aberto',
     nivel: {
       A0: V({ fala: 'Une lettre pour la famille Roux, à Strasbourg.', glosa: 'Uma carta para a família Roux, em Estrasburgo.', ensina: ['fr.A0.origem', 'fr.A1.familia'], pergunta: 'Comece a carta: diga de onde escreve e quem procura.',
-        opcoes: ['Bonjour ! Je viens de Freiburg. Je cherche la famille de Liesel Baumann.', 'Bonjour ! Je viens à Freiburg. Je cherche la famille de Liesel Baumann.', 'Merci ! Je viens de Freiburg. Je cherche la famille de Liesel Baumann.'], certa: 0,
+        opcoes: ['Bonjour ! Je viens de Freiburg. Je cherche la famille de Liesel Schill.', 'Bonjour ! Je viens à Freiburg. Je cherche la famille de Liesel Schill.', 'Merci ! Je viens de Freiburg. Je cherche la famille de Liesel Schill.'], certa: 0,
         porque: ['Isso: cumprimento, "Je viens de Freiburg" (venho de Freiburg) e "Je cherche" (procuro).', '"Je viens à Freiburg" = estou indo a Freiburg; você escreve de lá: "de".', 'Carta começa com cumprimento ("Bonjour"), não com agradecimento ("Merci").'],
-        opcoesGlosa: ['Olá! Eu venho de Freiburg. Procuro a família de Liesel Baumann.', 'Olá! Estou indo a Freiburg. Procuro a família de Liesel Baumann.', 'Obrigado! Eu venho de Freiburg. Procuro a família de Liesel Baumann.'] }),
+        opcoesGlosa: ['Olá! Eu venho de Freiburg. Procuro a família de Liesel Schill.', 'Olá! Estou indo a Freiburg. Procuro a família de Liesel Schill.', 'Obrigado! Eu venho de Freiburg. Procuro a família de Liesel Schill.'] }),
       B1: V({ fala: 'Une lettre pour la famille Roux, à Strasbourg. Le curé de Freiburg promet de la faire suivre.', glosa: 'Uma carta para a família Roux, em Estrasburgo. O padre de Freiburg promete encaminhá-la.', ensina: ['fr.A2.bilhete', 'fr.A1.familia'], pergunta: 'Apresente-se, explique a ligação e peça uma resposta, com educação.',
         opcoes: ['Je vous écris de Freiburg : mon arrière-grand-mère Helena était l’amie de Liesel, et ma mère a gardé les lettres. Pourriez-vous me répondre, si possible ?', 'Je vous écris de Freiburg : mon arrière-grand-mère Helena était l’amie de Liesel, et ma mère a gardé les lettres. Pourriez-vous me répondre, si possible ? Bises !', 'Je vous écris de Freiburg : mon arrière-grand-mère Helena était l’amie de Liesel, et ma mère a gardé les lettres. Répondez-moi tout de suite.'], certa: 0,
         porque: ['Isso: diz quem é, a ligação ("était l’amie de Liesel") e pede com "Pourriez-vous … si possible ?".', '"Bises" (beijos) é para quem você já conhece: para desconhecidos, fica íntimo demais.', '"Répondez-moi tout de suite" = me respondam já: soa como ordem.'],
@@ -281,10 +281,10 @@ export const CARTAS_LINES: PilotLine[] = [
   {
     id: 'famc-keller-erinnert', npc: 'frau-keller', lingua: 'de', modalidade: 'ouvir', cena: 'nostálgica, rindo de si mesma, olhando a foto de 1953',
     nivel: {
-      A0: V({ fala: 'Ich war damals ein Kind. Die Brasilianerin bei den Baumanns! Sie hat uns Bonbons geschenkt und gesungen.', glosa: 'Eu era criança naquela época. A brasileira dos Baumann! Ela dava balas para a gente e cantava.', ensina: ['de.A1.mudanca'], pergunta: 'O que a Frau Keller lembra?',
+      A0: V({ fala: 'Ich war damals ein Kind. Die Brasilianerin bei den Schills! Sie hat uns Bonbons geschenkt und gesungen.', glosa: 'Eu era criança naquela época. A brasileira dos Schill! Ela dava balas para a gente e cantava.', ensina: ['de.A1.mudanca'], pergunta: 'O que a Frau Keller lembra?',
         opcoes: ['Era criança; a brasileira dava balas e cantava', 'Era criança; a brasileira dava vestidos e cantava', 'Era adulta; a brasileira dava balas e cantava'], certa: 0,
         porque: ['Isso: "Ich war damals ein Kind" e "Bonbons geschenkt und gesungen".', '"Bonbons" = balas, não vestidos.', '"ein Kind" = uma criança.'] }),
-      B1: V({ fala: 'Wissen Sie, ich war damals vielleicht sechs. Die junge Brasilianerin bei den Baumanns hat uns Kindern immer Bonbons geschenkt und dabei auf Portugiesisch gesungen. Das Lied habe ich nie vergessen.', glosa: 'Sabe, eu tinha uns seis anos naquela época. A jovem brasileira dos Baumann sempre dava balas para nós, crianças, e cantava em português. Nunca esqueci a música.', ensina: ['de.A1.mudanca'], pergunta: 'O que ela lembra da Helena?',
+      B1: V({ fala: 'Wissen Sie, ich war damals vielleicht sechs. Die junge Brasilianerin bei den Schills hat uns Kindern immer Bonbons geschenkt und dabei auf Portugiesisch gesungen. Das Lied habe ich nie vergessen.', glosa: 'Sabe, eu tinha uns seis anos naquela época. A jovem brasileira dos Schill sempre dava balas para nós, crianças, e cantava em português. Nunca esqueci a música.', ensina: ['de.A1.mudanca'], pergunta: 'O que ela lembra da Helena?',
         opcoes: ['Dava balas às crianças e cantava em português; ela nunca esqueceu a música', 'Dava balas às crianças e ensinava português; ela nunca esqueceu as aulas', 'Vendia balas às crianças e cantava em português; ela nunca esqueceu a música'], certa: 0,
         porque: ['Isso: "Bonbons geschenkt", "auf Portugiesisch gesungen" e "Das Lied habe ich nie vergessen".', '"gesungen" = cantou; ela não dava aula.', '"geschenkt" = deu de presente, não vendeu.'] }),
     },
