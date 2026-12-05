@@ -26,6 +26,8 @@ import { Notebook } from './tabs/Notebook'
 import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
 import { Home } from './tabs/Home'
+import { BancadaTab } from './tabs/Bancada'
+import { Threads, useArcos } from './Threads'
 import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
 
 const PILOT_CATALOG = WORLD_CATALOG
@@ -39,10 +41,10 @@ const REGION: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-cl
 
 const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level)
 
-type Tab = 'diario' | 'pessoas' | 'bolsa' | 'casa' | 'caderno'
+type Tab = 'diario' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'oficio'
 // o HUD pede uma aba ao abrir a Aventura (window 'idiomas:rpg-abrir', detail {aba}); a janela pode montar depois
 let pedida: Tab | null = null
-if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'pessoas', 'bolsa', 'casa', 'caderno'].includes(a)) pedida = a })
+if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
   const [storyId, setStoryId] = useState(PILOT_ID)
@@ -90,6 +92,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       setBonds(w); saveBonds(w); announceCompanions(w)
     })
   }, [])
+  // mistérios e histórias em capítulos (frente de mistérios): fios soltos do diário e espera em dias jogados
+  const arcos = useArcos(bonds ? bonds.dia : null)
   const commitBonds = (w: BondWorld) => { setBonds(w); saveBonds(w); announceCompanions(w) }
   useEffect(() => {
     for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setEvs(m => ({ ...m, [l]: [...ev, ...(m[l] || [])] }))).catch(() => {})
@@ -129,6 +133,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
     setHint(null); setOpen(null)
     commit(r.inv, r.run)
+    arcos.passo(def.id, r.run.terminada)
     if (r.run.terminada && story.vinculo && bonds) {
       commitBonds(concluir(bonds, story.vinculo.bond, story.vinculo.capitulo))
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
@@ -158,10 +163,12 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         <button aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
         <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
         <button aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
+        <button aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
         <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
-      {tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
+      {tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
+        onSkills={s2 => { setSkills(s2); saveSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
@@ -173,14 +180,15 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-2">
             {HISTORIAS.map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => { setStoryId(h.id); setMsg(null); setHint(null) }}>{h.nome}</button>)}
-            {story.vinculo && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
+            {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
           </div>
+          <Threads fios={arcos.fios} atual={storyId} onPlay={id => { setStoryId(id); setMsg(null); setHint(null) }} />
           {WORLD_EVENTS.filter(e => e.regiao === node.regiao).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
           {run.terminada ? (
             <div className="card p-4">
-              <p className="display text-[20px] mb-1">{story.vinculo ? 'Capítulo concluído' : 'Missão concluída'}</p>
+              <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
               <p className="text-muted">{node.objetivo}</p>
               <p className="mt-2 text-[13.5px]">{story.fim}</p>
             </div>
