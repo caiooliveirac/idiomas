@@ -173,3 +173,44 @@ describe('verificador editorial', () => {
     ), { maxWords: 20 })).toEqual([])
   })
 })
+
+describe('revisão do Codex no #249', () => {
+  it('dois inícios simultâneos: só um passa e a reserva não se perde; falha na URL devolve a reserva', async () => {
+    const cfg = cfgOn()
+    let release: () => void = () => {}
+    const gate = new Promise<void>(r => { release = r })
+    const slow = async (url: string) => { await gate; return Response.json({ signed_url: 'wss://x', conversation_id: 'conv_' + url.length }) }
+    const a = startSession(cfg, { lang: 'de', npc: 'herr-meier' }, slow as any)
+    const b = startSession(cfg, { lang: 'de', npc: 'herr-brandt' }, slow as any)
+    release()
+    const [ra, rb]: any[] = await Promise.all([a, b])
+    expect([ra.status, rb.status].sort()).toEqual([200, 409])
+    expect(readLedger(join(dir, 'convai')).sec).toBe(300)
+    resetConvai()
+    const bad: any = await startSession(cfgOn(), { lang: 'de', npc: 'herr-meier' }, (async () => new Response('x', { status: 500 })) as any)
+    expect(bad.status).toBe(502)
+    expect(readLedger(join(dir, 'convai')).sec).toBe(300)
+  })
+  it('a reserva vai para o agente e o tempo além dela é cobrado', async () => {
+    const cfg = cfgOn({ ELEVENLABS_CONVAI_SESSION_SEC: '120' })
+    const conv = { status: 'done', metadata: { call_duration_secs: 150 }, transcript: [], analysis: {} }
+    const { f } = fakeEleven(conv)
+    const st: any = await startSession(cfg, { lang: 'de', npc: 'herr-meier' }, f as any)
+    expect(st.body.overrides.conversation.maxDurationSeconds).toBe(120)
+    const end: any = await endSession(cfg, { sid: st.body.sid }, f as any, new Date(), () => Promise.resolve())
+    await end.done
+    expect(readLedger(join(dir, 'convai')).sec).toBe(150)
+  })
+  it('sessão abandonada expira na memória e é acertada na próxima', async () => {
+    const cfg = cfgOn({ ELEVENLABS_CONVAI_SESSION_SEC: '60' })
+    const conv = { status: 'done', metadata: { call_duration_secs: 20 }, transcript: [], analysis: {} }
+    const { f } = fakeEleven(conv)
+    const t = new Date('2026-12-05T10:00:00Z')
+    expect((await startSession(cfg, { lang: 'de', npc: 'herr-meier' }, f as any, t)).status).toBe(200)
+    const later = new Date(t.getTime() + 5 * 60 * 1000)
+    expect((await startSession(cfg, { lang: 'de', npc: 'herr-brandt' }, f as any, later)).status).toBe(200)
+    await new Promise(r => setTimeout(r, 20))
+    // 20 s reais da abandonada + 60 reservados da nova
+    expect(readLedger(join(dir, 'convai'), later).sec).toBe(80)
+  })
+})

@@ -194,7 +194,7 @@ export function agentSpec(lang, { llm = 'claude-haiku-4-5', voice = '', tts = 'e
       overrides: {
         conversation_config_override: {
           tts: { voice_id: true, speed: true },
-          conversation: { text_only: true },
+          conversation: { text_only: true, max_duration_seconds: true },
           asr: { keywords: true },
         },
       },
@@ -291,20 +291,32 @@ export async function startSession(cfg, body, fetchImpl = fetch, now = new Date(
   const mem = mems[memKey(lang, npc)]
   const vars = buildVars({ personas: cfg.personas, lang, npc, level: body?.level, mem, ctx: body?.ctx, seed: `${day(now)}|${mem?.visits ?? 0}` })
 
+  // reserva antes de qualquer await: dois pedidos simultâneos não passam juntos pela checagem (Codex #249)
+  const sid = `c${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+  l.sec += reserved; l.msec += reserved
+  l.open[sid] = { lang, npc, cid: '', reserved, at: now.toISOString() }
+  writeJsonFile(join(cfg.dir, 'ledger.json'), l)
+  const sess = { lang, npc, level: vars.nivel, cid: '', opener: vars.abertura, reserved, at: now }
+  sessions.set(sid, sess)
+  const undo = (status, error) => {
+    sessions.delete(sid)
+    const l2 = readLedger(cfg.dir)
+    if (l2.open[sid]) { delete l2.open[sid]; l2.sec = Math.max(0, l2.sec - reserved); l2.msec = Math.max(0, l2.msec - reserved); writeJsonFile(join(cfg.dir, 'ledger.json'), l2) }
+    return { status, body: { error } }
+  }
+
   const u = `${API}/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agent)}&include_conversation_id=true`
   let r
-  try { r = await fetchImpl(u, { headers: headers(cfg) }) } catch { return { status: 502, body: { error: 'ElevenLabs fora do ar' } } }
-  if (!r.ok) return { status: 502, body: { error: `ElevenLabs respondeu ${r.status}` } }
+  try { r = await fetchImpl(u, { headers: headers(cfg) }) } catch { return undo(502, 'ElevenLabs fora do ar') }
+  if (!r.ok) return undo(502, `ElevenLabs respondeu ${r.status}`)
   const j = await r.json().catch(() => ({}))
-  if (!j.signed_url) return { status: 502, body: { error: 'ElevenLabs não devolveu a URL' } }
-
-  // reserva antes de devolver: a conversa pode começar logo
-  l.sec += reserved; l.msec += reserved
-  const sid = `c${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+  if (!j.signed_url) return undo(502, 'ElevenLabs não devolveu a URL')
   const cid = typeof j.conversation_id === 'string' ? j.conversation_id : ''
-  l.open[sid] = { lang, npc, cid, reserved, at: now.toISOString() }
-  writeJsonFile(join(cfg.dir, 'ledger.json'), l)
-  sessions.set(sid, { lang, npc, level: vars.nivel, cid, opener: vars.abertura, reserved, at: now })
+  sess.cid = cid
+  if (cid) {
+    const l3 = readLedger(cfg.dir)
+    if (l3.open[sid]) { l3.open[sid].cid = cid; writeJsonFile(join(cfg.dir, 'ledger.json'), l3) }
+  }
 
   const r2 = levelRules(body?.level)
   return {
@@ -314,7 +326,8 @@ export async function startSession(cfg, body, fetchImpl = fetch, now = new Date(
       dynamicVariables: vars,
       overrides: {
         tts: { voiceId: voice, speed: r2.speed },
-        conversation: { textOnly: !!body?.text },
+        // o agente corta sozinho no fim da reserva; o cliente também encerra (Codex #249)
+        conversation: { textOnly: !!body?.text, maxDurationSeconds: reserved },
         asr: { keywords: (p.palavras ?? []).slice(0, 20) },
       },
       npc: { nome: p.nome, papel: p.papel },
@@ -336,7 +349,8 @@ export async function endSession(cfg, body, fetchImpl = fetch, now = new Date(),
 /** Conversa que o navegador não fechou (aba fechada, rede caiu): acerta pelo tempo real mesmo assim. */
 function sweep(cfg, l, now, fetchImpl) {
   for (const [sid, o] of Object.entries(l.open)) {
-    if (sessions.has(sid) || o.swept || now - new Date(o.at) < (o.reserved + 120) * 1000) continue
+    if (o.swept || now - new Date(o.at) < (o.reserved + 120) * 1000) continue
+    sessions.delete(sid)   // o navegador sumiu sem fechar: a sessão em memória também expira (Codex #249)
     o.swept = true
     void finalize(cfg, sid, { ...o, level: 'A1', opener: '' }, fetchImpl, () => Promise.resolve()).catch(() => { /* fica a reserva */ })
   }
@@ -356,8 +370,9 @@ async function finalize(cfg, sid, s, fetchImpl, wait) {
   const secs = Math.max(0, Math.round(Number(c.metadata?.call_duration_secs) || 0))
   const l = readLedger(cfg.dir)
   if (l.open[sid]) {
-    const back = Math.max(0, s.reserved - secs)
-    l.sec = Math.max(0, l.sec - back); l.msec = Math.max(0, l.msec - back)
+    // acerta pelo real: devolve a sobra ou cobra o que passou da reserva
+    const delta = secs - s.reserved
+    l.sec = Math.max(0, l.sec + delta); l.msec = Math.max(0, l.msec + delta)
     delete l.open[sid]
     writeJsonFile(join(cfg.dir, 'ledger.json'), l)
   }

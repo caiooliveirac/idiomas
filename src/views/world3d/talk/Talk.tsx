@@ -19,6 +19,7 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
   const [draft, setDraft] = useState('')
   const [left, setLeft] = useState(0)
   const api = useRef<TalkApi | null>(null)
+  const closed = useRef(false)
   const help = useRef(0)
   const t0 = useRef(0)
   const lastNpc = useRef(0)
@@ -27,13 +28,17 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
 
   const begin = async (text: boolean) => {
     setWhy(''); setLines([]); setPt({})
+    closed.current = false
     try {
-      api.current = await startTalk({ lang: p.code, npc: p.npc, level: p.level, ctx: p.ctx, text }, {
+      const a = await startTalk({ lang: p.code, npc: p.npc, level: p.level, ctx: p.ctx, text }, {
         line: l => { if (l.role === 'npc') lastNpc.current = l.id; setLines(x => [...x, l]) },
         pt: t => setPt(x => ({ ...x, [lastNpc.current]: t })),
         phase: (ph, w) => { setPhase(ph); if (w) setWhy(w) },
       })
-      t0.current = Date.now(); setLeft(api.current.maxSec)
+      // fechou enquanto conectava: encerra já, sem deixar microfone ou voz ligados (Codex #249)
+      if (closed.current) { void a.end(); return }
+      api.current = a
+      t0.current = Date.now(); setLeft(a.maxSec)
       if (text) setPhase('listening')
     } catch (e: any) {
       setPhase('error')
@@ -42,6 +47,7 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
   }
   // fecha a conversa e registra o que aconteceu (uma vez)
   const finish = async () => {
+    closed.current = true
     const a = api.current
     api.current = null
     if (a) {
@@ -51,11 +57,16 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
     }
     p.onClose()
   }
-  useEffect(() => () => { void api.current?.end() }, [])
+  useEffect(() => () => { closed.current = true; void api.current?.end() }, [])
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight }) }, [lines.length, pt])
   useEffect(() => {
     if (!api.current || phase === 'ended' || phase === 'error' || phase === 'idle') return
-    const id = setInterval(() => setLeft(Math.max(0, (api.current?.maxSec ?? 0) - Math.round((Date.now() - t0.current) / 1000))), 1000)
+    const id = setInterval(() => {
+      const l = Math.max(0, (api.current?.maxSec ?? 0) - Math.round((Date.now() - t0.current) / 1000))
+      setLeft(l)
+      // fim da reserva: encerra (o agente também corta pelo maxDurationSeconds)
+      if (l === 0 && api.current) { const a = api.current; void a.end(); setPhase('ended'); setWhy('Acabou o tempo desta conversa.') }
+    }, 1000)
     return () => clearInterval(id)
   }, [phase])
 
