@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { CASA_LINES, CASA_MEMORIA, casaLineFor, wohnungQuest } from './packs/casa-wohnung'
 import { WORLD_CATALOG as cat, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
@@ -151,10 +151,16 @@ describe('casa', () => {
 
 describe('gravação da casa', () => {
   it('voltar à aba antes da gravação atrasada lê o estado novo', async () => {
-    const { loadCasa, saveCasa } = await import('./casa')
+    const { loadCasa, saveCasa, CASA_PENDENTE_MS } = await import('./casa')
     const st = { ...emptyCasa(), moradia: 'neubau', visitas: { '2026-12-05': [{ npc: 'herr-brandt', item: 'x', certo: true }] } }
+    vi.useFakeTimers()
     saveCasa(st)
     expect(await loadCasa()).toEqual(st)
+    // depois da gravação, volta a ler o store (que a sincronização entre aparelhos pode ter atualizado)
+    const db = await import('../store')
+    vi.advanceTimersByTime(CASA_PENDENTE_MS + 10)
+    vi.useRealTimers()
+    expect(await loadCasa()).toEqual(cleanCasa(await db.get('rpg/casa/estado').catch(() => null)))
   })
 })
 
