@@ -6,7 +6,7 @@ import type { Npc } from '../../stories'
 import { FREIBURG, H, comAjuda, type MissaoDef } from './tipos'
 
 const id = 'ms-malentendido'
-const nome = 'Uma xícara, não uma bolsa'
+const nome = 'Xícara ou bolsa?'
 const { lingua, regiao } = FREIBURG
 const npcs: Record<string, Npc> = {
   'ms-malentendido-lea': { nome: 'Lea Kurz', papel: 'participante de uma mesa de conversa em alemão', lingua },
@@ -19,14 +19,14 @@ const lines: PilotLine[] = [
   {
     id: 'ms-malentendido-confirmar', npc: 'ms-malentendido-lea', lingua, modalidade: 'falar', cena: 'Lea corrige gentilmente a palavra que foi ouvida errado',
     nivel: {
-      A0: { fala: 'Eine Tasse, bitte. Für den Tee. Keine Tasche!', glosa: 'Uma xícara, por favor. Para o chá. Não uma bolsa!', ensina: ['de.A0.saudar'],
+      A0: { fala: 'Eine Tasse, bitte. Für den Tee. Keine Tasche!', glosa: 'Uma xícara, por favor. Para o chá. Não uma bolsa!', ensina: ['de.A1.desculpa'],
         pergunta: 'Confirme o que Lea quis dizer, sem constrangimento.',
-        opcoes: ['Eine Tasche für den Tee?', 'Entschuldigung! Eine Tasse, keine Tasche. Jetzt verstehe ich.', 'Eine Tasse für die Bücher?'], certa: 1,
+        opcoes: ['Eine Tasche für den Tee?', 'Tut mir leid! Eine Tasse, keine Tasche. Jetzt verstehe ich.', 'Eine Tasse für die Bücher?'], certa: 1,
         opcoesGlosa: ['Uma bolsa para o chá?', 'Desculpe! Uma xícara, não uma bolsa. Agora entendi.', 'Uma xícara para os livros?'],
         porque: ['Você ainda confunde „die Tasche“ (a bolsa) com „die Tasse“ (a xícara).', 'Isso! „die Tasse“ é a xícara para beber; „die Tasche“ é a bolsa para guardar coisas.', '„Tasse“ é xícara, sim, mas Lea precisa dela para o chá, não para os livros.'] },
-      B1: { fala: 'Ach, jetzt weiß ich, woher das Missverständnis kommt. Ich habe nach einer Tasse gefragt, weil ich mir Tee einschenken möchte. Meine Tasche brauche ich erst beim Gehen.', glosa: 'Ah, agora sei de onde veio o mal-entendido. Pedi uma xícara porque quero me servir de chá. Só preciso da minha bolsa na hora de sair.', ensina: ['de.A2.argumentar', 'de.A0.saudar'],
+      B1: { fala: 'Ach, jetzt weiß ich, woher das Missverständnis kommt. Ich habe nach einer Tasse gefragt, weil ich mir Tee einschenken möchte. Meine Tasche brauche ich erst beim Gehen.', glosa: 'Ah, agora sei de onde veio o mal-entendido. Pedi uma xícara porque quero me servir de chá. Só preciso da minha bolsa na hora de sair.', ensina: ['de.A1.desculpa', 'de.A1.porque'],
         pergunta: 'Desfaça a confusão explicando o que você ouviu e o que ela pediu.',
-        opcoes: ['Entschuldigung, ich habe „Tasche“ verstanden. Sie meinen aber eine Tasse für Ihren Tee, richtig?', 'Ich dachte, eine Tasse sei eine kleine Tasche. Sie möchten also eine kleinere Tasche?', 'Entschuldigung, ich habe „Tasse“ verstanden. Sie möchten aber Ihre Tasche für die Bücher.'], certa: 0,
+        opcoes: ['Tut mir leid, ich habe „Tasche“ verstanden. Sie meinen aber eine Tasse für Ihren Tee, richtig?', 'Ich dachte, eine Tasse sei eine kleine Tasche. Sie möchten also eine kleinere Tasche?', 'Entschuldigung, ich habe „Tasse“ verstanden. Sie möchten aber Ihre Tasche für die Bücher.'], certa: 0,
         opcoesGlosa: ['Desculpe, entendi “bolsa”. Mas a senhora quer dizer uma xícara para seu chá, certo?', 'Achei que uma xícara fosse uma bolsa pequena. Então a senhora quer uma bolsa menor?', 'Desculpe, entendi “xícara”. Mas a senhora quer sua bolsa para os livros.'],
         porque: ['„die Tasche“ (bolsa) foi o que você entendeu; „die Tasse“ (xícara) é o recipiente para o chá que ela pediu.', 'São objetos diferentes: „die Tasse“ não é um diminutivo de „die Tasche“.', 'Você inverte o pedido e a palavra mal compreendida. Lea disse „Tasse“.'] },
     },
@@ -34,11 +34,11 @@ const lines: PilotLine[] = [
   {
     id: 'ms-malentendido-rotulos', lingua, modalidade: 'ler', cena: 'cartões ilustrados para praticar substantivos com objetos na mesa de conversa',
     nivel: {
-      A0: { fala: 'Die Tasse: für Tee. Die Tasche: für Bücher.', glosa: 'A xícara: para chá. A bolsa: para livros.', ensina: ['de.A1.datas'],
-        pergunta: 'Qual cartão ilustra o objeto que Lea pediu?',
-        opcoes: ['Tasche — bolsa', 'Tasse — xícara', 'Tasse — bolsa'], certa: 1,
-        porque: ['„die Tasche“ guarda coisas; para o chá, use „die Tasse“.', 'Certo: „die Tasse“ é xícara; „die Tasche“ é bolsa.', 'A tradução de „Tasse“ é xícara, não bolsa.'] },
-      B1: { fala: 'Die Tasse steht auf der Untertasse. Sie ist für den Tee. In der Tasche liegt ein Buch, das man mitnehmen kann. Die Wörter klingen ähnlich, aber sie bezeichnen verschiedene Dinge.', glosa: 'A xícara está sobre o pires. É para o chá. Na bolsa está um livro que se pode levar. As palavras soam parecidas, mas designam coisas diferentes.', ensina: ['de.A1.onde', 'de.A1.datas'],
+      A0: { fala: 'Die Tasse steht neben der Kanne. Das Buch liegt in der Tasche.', glosa: 'A xícara fica ao lado do bule. O livro está na bolsa.', ensina: ['de.A1.onde'],
+        pergunta: 'No cartão, o que fica junto ao bule e o que guarda o livro?',
+        opcoes: ['Tasche — bolsa junto ao bule; Tasse — xícara com o livro', 'Tasse — xícara junto ao bule; Tasche — bolsa com o livro', 'Tasse — bolsa junto ao bule; Tasche — xícara com o livro'], certa: 1,
+        porque: ['„Die Tasse steht neben der Kanne“ coloca a xícara junto ao bule, não a bolsa.', '„die Tasse“ é xícara, junto ao bule; „die Tasche“ é bolsa, onde está o livro.', 'Você inverteu os significados: Tasse é xícara; Tasche é bolsa.'] },
+      B1: { fala: 'Die Tasse steht neben der Kanne auf einer Untertasse. Sie ist für den Tee. In der Tasche liegt ein Buch, das man mitnehmen kann. Die Wörter klingen ähnlich, aber sie bezeichnen verschiedene Dinge.', glosa: 'A xícara está junto ao bule, sobre um pires. É para o chá. Na bolsa está um livro que se pode levar. As palavras soam parecidas, mas designam coisas diferentes.', ensina: ['de.A1.onde'],
         pergunta: 'Qual é a associação correta entre as duas palavras e os objetos?',
         opcoes: ['Tasse — xícara para beber; Tasche — bolsa para carregar coisas', 'Tasse — bolsa para carregar coisas; Tasche — xícara para beber', 'Tasse — pires; Tasche — xícara'], certa: 0,
         porque: ['„für den Tee“ descreve „die Tasse“ (xícara); o livro está „in der Tasche“ (na bolsa).', 'Você trocou os significados de „Tasse“ e „Tasche“.', 'Pires é „die Untertasse“; „die Tasche“ é a bolsa.'] },

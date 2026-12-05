@@ -19,11 +19,11 @@ const lines: PilotLine[] = [
   {
     id: 'ms-perdido-perguntar', npc: 'ms-perdido-benedikt', lingua, modalidade: 'falar', cena: 'um morador percebe que duas pessoas procuram o mesmo destino',
     nivel: {
-      A0: { fala: 'Hallo! Suchen Sie etwas?', glosa: 'Olá! Estão procurando alguma coisa?', ensina: ['de.A0.saudar'],
+      A0: { fala: 'Hallo! Suchen Sie etwas?', glosa: 'Olá! Estão procurando alguma coisa?', ensina: ['de.A0.saudar', 'de.A1.falta'],
         pergunta: 'Pergunte a Benedikt pelo lugar onde a prima está esperando.',
-        opcoes: ['Entschuldigung, wo ist der Augustinerplatz?', 'Entschuldigung, wo ist der Münsterplatz?', 'Entschuldigung, sind Sie aus Freiburg?'], certa: 1,
-        opcoesGlosa: ['Com licença, onde fica a Augustinerplatz?', 'Com licença, onde fica a Münsterplatz?', 'Com licença, o senhor é de Freiburg?'],
-        porque: ['A prima espera na Münsterplatz, não na Augustinerplatz.', '„Wo ist der Münsterplatz?“ pergunta exatamente pela praça que vocês procuram.', 'Perguntar de onde ele é não esclarece o caminho.'] },
+        opcoes: ['Entschuldigung, wo ist der Augustinerplatz?', 'Entschuldigung, ich suche den Münsterplatz. Wo ist er?', 'Entschuldigung, sind Sie aus Freiburg?'], certa: 1,
+        opcoesGlosa: ['Com licença, onde fica a Augustinerplatz?', 'Com licença, estou procurando a Münsterplatz. Onde fica?', 'Com licença, o senhor é de Freiburg?'],
+        porque: ['A prima espera na Münsterplatz, não na Augustinerplatz.', '„Ich suche den Münsterplatz“ diz que você procura a praça correta; „Wo ist er?“ pede onde fica.', 'Perguntar de onde ele é não esclarece o caminho.'] },
       B1: { fala: 'Sie sehen aus, als würden Sie etwas suchen. Möchten Sie irgendwohin? Ich wohne gleich um die Ecke und kenne mich hier aus.', glosa: 'Parece que vocês estão procurando alguma coisa. Querem ir a algum lugar? Moro logo ali, na esquina, e conheço bem a região.', ensina: ['de.A2.besichtigung', 'de.A0.saudar'],
         pergunta: 'Peça uma indicação a pé até a Münsterplatz, com delicadeza.',
         opcoes: ['Entschuldigung, wissen Sie vielleicht, wie wir zu Fuß zum Münsterplatz kommen?', 'Entschuldigung, wissen Sie vielleicht, ob wir schon auf dem Augustinerplatz sind?', 'Entschuldigung, wissen Sie vielleicht, wann das Münster schließt?'], certa: 0,
@@ -34,11 +34,11 @@ const lines: PilotLine[] = [
   {
     id: 'ms-perdido-plano', lingua, modalidade: 'ler', cena: 'mapa de bolso de Sana, com um trajeto para pedestres desenhado à mão',
     nivel: {
-      A0: { fala: 'Karte: Gerberau. Nach rechts auf der Karte: Schwabentor. Von dort zum Münsterplatz.', glosa: 'Mapa: Gerberau. Para a direita no mapa: Schwabentor. De lá, até a Münsterplatz.', ensina: ['de.A1.falta', 'de.A0.direcoes'],
+      A0: { fala: 'Karte: Gerberau. Nach rechts auf der Karte: Schwabentor. Von dort zum Münsterplatz.', glosa: 'Mapa: Gerberau. Para a direita no mapa: Schwabentor. De lá, até a Münsterplatz.', ensina: ['de.A0.direcoes'],
         pergunta: 'Qual marco vem antes da praça no trajeto desenhado no mapa?',
-        opcoes: ['O Schwabentor', 'O Münster', 'A Augustinerplatz'], certa: 0,
+        opcoes: ['O Schwabentor, à direita no mapa', 'O Münster, à direita no mapa', 'A Augustinerplatz, à esquerda no mapa'], certa: 0,
         porque: ['„Von dort zum Münsterplatz“ indica que do Schwabentor se segue à Münsterplatz.', 'O Münster está no destino; não é o primeiro marco do trajeto desenhado.', 'A Augustinerplatz não faz parte deste traçado no mapa.'] },
-      B1: { fala: 'Die markierte Route auf der Karte führt von der Gerberau zunächst nach rechts bis zum Schwabentor. Von dort aus geht es weiter in Richtung Münster. Wer am Augustinerplatz steht, ist in die entgegengesetzte Richtung gelaufen.', glosa: 'O trajeto marcado no mapa segue da Gerberau primeiro à direita até o Schwabentor. De lá, continua em direção à catedral. Quem está na Augustinerplatz andou na direção oposta.', ensina: ['de.A1.falta', 'de.A0.direcoes'],
+      B1: { fala: 'Die markierte Route auf der Karte führt von der Gerberau zunächst nach rechts bis zum Schwabentor. Von dort aus geht es weiter in Richtung Münster. Wer am Augustinerplatz steht, ist in die entgegengesetzte Richtung gelaufen.', glosa: 'O trajeto marcado no mapa segue da Gerberau primeiro à direita até o Schwabentor. De lá, continua em direção à catedral. Quem está na Augustinerplatz andou na direção oposta.', ensina: ['de.A0.direcoes'],
         pergunta: 'Como usar o traçado de Sana para chegar à praça correta?',
         opcoes: ['Pelo Schwabentor, depois em direção à catedral', 'Pela Augustinerplatz, depois em direção ao Schwabentor', 'Pelo Schwabentor, depois na direção oposta à catedral'], certa: 0,
         porque: ['„zunächst … bis zum Schwabentor“ e „weiter in Richtung Münster“ dão os dois trechos.', '„entgegengesetzte Richtung“ avisa que a Augustinerplatz fica do lado oposto no traçado.', 'O mapa manda seguir em direção ao Münster, não se afastar dele.'] },

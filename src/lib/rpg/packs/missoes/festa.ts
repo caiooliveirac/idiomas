@@ -21,10 +21,10 @@ const lines: PilotLine[] = [
   {
     id: 'ms-festa-copos', lingua, modalidade: 'ler', cena: 'aviso de organização da mesa de bebidas do pátio',
     nivel: {
-      A0: { fala: 'Für das Hoffest: Gläser, bitte! Dina bringt den Sirup. Keine Flaschen nötig.', glosa: 'Para a festa do pátio: copos, por favor! Dina traz o xarope. Não são necessárias garrafas.', ensina: ['de.A1.datas', 'de.A0.saudar'],
+      A0: { fala: 'Für das Hoffest: Bringen Sie bitte Gläser mit! Dina bringt den Sirup. Keine Flaschen nötig.', glosa: 'Para a festa do pátio: traga copos, por favor! Dina traz o xarope. Não são necessárias garrafas.', ensina: ['de.A1.favor'],
         pergunta: 'O que você pode levar para que Dina monte a mesa de bebidas?',
         opcoes: ['Copos', 'Garrafas', 'Xarope'], certa: 0,
-        porque: ['„Gläser, bitte“ pede copos; Dina traz a bebida.', '„Keine Flaschen nötig“ diz que não faltam garrafas.', '„Dina bringt den Sirup“ indica que Dina já traz o xarope.'] },
+        porque: ['„Bringen Sie bitte Gläser mit“ pede que você traga copos; Dina traz a bebida.', '„Keine Flaschen nötig“ diz que não faltam garrafas.', '„Dina bringt den Sirup“ indica que Dina já traz o xarope.'] },
       B1: { fala: 'Dina würde gern ihren selbst gemachten Holunderblütensirup mitbringen, aber es fehlen noch Gläser. Erst die sauberen Gläser aus dem Schrank auf den Tisch stellen, dann kommt Dina mit dem Sirup. Getränke muss sonst niemand kaufen.', glosa: 'Dina gostaria de trazer seu xarope caseiro de flores de sabugueiro, mas ainda faltam copos. Primeiro colocar os copos limpos do armário sobre a mesa; depois Dina vem com o xarope. Ninguém mais precisa comprar bebidas.', ensina: ['de.A1.instrucoes'],
         pergunta: 'Qual contribuição permite que Dina participe com o xarope?',
         opcoes: ['Pôr os copos limpos na mesa antes de ela trazer o xarope', 'Comprar outras bebidas antes de Dina chegar', 'Esperar Dina trazer copos e xarope e só então abrir o armário'], certa: 0,
@@ -34,14 +34,14 @@ const lines: PilotLine[] = [
   {
     id: 'ms-festa-combinar', npc: 'ms-festa-milo', lingua, modalidade: 'falar', cena: 'Milo passa pelo pátio antes de sair para o trabalho e quer contribuir quando voltar',
     nivel: {
-      A0: { fala: 'Hallo! Ich arbeite bis sechs Uhr. Ich bin gern beim Rätselspiel dabei.', glosa: 'Olá! Trabalho até as seis horas. Quero participar do jogo de adivinhas.', ensina: ['de.A0.preco', 'de.A1.convite'],
+      A0: { fala: 'Hallo! Ich arbeite bis sechs Uhr. Ich bin gern beim Rätselspiel dabei.', glosa: 'Olá! Trabalho até as seis horas. Quero participar do jogo de adivinhas.', ensina: ['de.A1.horas', 'de.A1.convite'],
         pergunta: 'Combine uma roda de adivinhas depois das seis.',
         opcoes: ['Um fünf Uhr, im Hof?', 'Dann um sieben Uhr im Hof? Ich mache gern mit.', 'Um sechs Uhr bei deiner Arbeit?'], certa: 1,
         opcoesGlosa: ['Às cinco horas, no pátio?', 'Então às sete, no pátio? Participo com prazer.', 'Às seis, no seu trabalho?'],
         porque: ['Ele trabalha até as seis; cinco é cedo demais.', '„um sieben Uhr“ marca depois das seis; „im Hof“ define o local.', 'O encontro deve ser no pátio, não no local de trabalho de Milo.'] },
       B1: { fala: 'Ich würde beim Hoffest gern eine kleine Rätselrunde leiten. Allerdings arbeite ich bis sechs. Und wenn es zu laut wird, versteht man bei den Rätseln kein Wort. Was meinst du?', glosa: 'Eu gostaria de conduzir uma pequena roda de adivinhas na festa do pátio. Só que trabalho até as seis. E, se ficar muito barulhento, não se entende uma palavra das adivinhas. O que você acha?', ensina: ['de.A2.planejar', 'de.A2.idee'],
         pergunta: 'Combine a hora e um jeito de todos ouvirem as adivinhas.',
-        opcoes: ['Wollen wir heute Abend um sieben anfangen? Ich bin dabei und stelle die Stühle in einer ruhigen Ecke auf.', 'Ich bin dabei, aber lass uns schon um fünf anfangen, damit du früher gehen kannst.', 'Wollen wir um sieben anfangen? Die Musik drehen wir dabei ganz laut auf.'], certa: 0,
+        opcoes: ['Wollen wir heute Abend um sieben Uhr anfangen? Ich bin dabei und stelle die Stühle in einer ruhigen Ecke auf.', 'Ich bin dabei, aber lass uns schon um fünf anfangen, damit du früher gehen kannst.', 'Wollen wir um sieben anfangen? Die Musik drehen wir dabei ganz laut auf.'], certa: 0,
         opcoesGlosa: ['Vamos começar às sete da noite? Estou dentro e vou pôr as cadeiras num canto tranquilo.', 'Estou dentro, mas vamos começar já às cinco para você poder ir embora mais cedo.', 'Vamos começar às sete? Deixaremos a música bem alta durante o jogo.'],
         porque: ['„heute Abend um sieben“ é depois do trabalho, e „ruhige Ecke“ garante que se ouçam as adivinhas.', 'Milo ainda estará no trabalho às cinco.', 'O horário funciona, mas a música alta impediria a compreensão das adivinhas.'] },
     },
