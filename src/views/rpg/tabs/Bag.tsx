@@ -2,7 +2,7 @@
 // As regras moram em src/lib/rpg/economia.ts e o conteúdo em src/lib/rpg/packs/loot.ts; esta tela só desenha.
 // Ler resolve a ação (placa, vitrine, aviso, proposta do colecionador); a evidência vai para o log W01 como
 // roleplay_turn 'done', sem XP (D-84/D-91), independente só na 1ª tentativa sem tradução.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Icon } from '../../world3d/hud/icons'
 import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
@@ -15,7 +15,9 @@ import { MAP_COLLECTION } from '../../../lib/rpg/pilot'
 import { shuffled } from '../../../lib/rpg/pilotLines'
 import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
 import { registrar, type Provenance } from '../../../lib/rpg/provenance'
-import { nivel, SKILLS, type SkillLog } from '../../../lib/rpg/skills'
+import { efetivos, nivel, SKILLS, type SkillLog } from '../../../lib/rpg/skills'
+import { bonusClasse, type Classe } from '../../../lib/rpg/classes'
+import { loadClasse } from '../../../lib/rpg/bancadaSave'
 import {
   acharChave, bancaDoDia, chaveDevolvida, colecoes, comprado, comprar, deixarKiste, devolverChave, escondidoAberto, fotografar,
   kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
@@ -53,7 +55,15 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const [kisteAjuda, setKisteAjuda] = useState(false)
   const [cidade, setCidade] = useState<'de' | 'fr'>('de')
   const dia = hoje()
-  const aval = nivel(skills, 'avaliacao')
+  // Avaliação efetiva: nível das ações + lupa (equipamento) + ofício de aprendiz, como na bancada
+  const [classe, setClasse] = useState<Classe | null>(null)
+  useEffect(() => {
+    loadClasse().then(setClasse).catch(() => {})
+    const f = (e: Event) => setClasse((e as CustomEvent).detail)
+    window.addEventListener('idiomas:rpg-classe', f)
+    return () => window.removeEventListener('idiomas:rpg-classe', f)
+  }, [])
+  const aval = efetivos(skills, inv.items, classe ? bonusClasse(classe) : {}).avaliacao || 0
 
   // aplica uma operação, registra a procedência do que chegou e conta a ação para as skills
   const apply = (r: OpResult, origem: { lugar: string; com?: string }, treino?: { chave: string; skills: string[] }, okMsg?: string) => {
