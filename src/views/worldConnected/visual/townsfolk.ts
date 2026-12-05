@@ -39,7 +39,7 @@ export interface TownsfolkSceneHandle {
   regionId: string
   pick(clientX: number, clientY: number, canvas: HTMLCanvasElement): PresentTownsfolk | null
   nearest(reach?: number): PresentTownsfolk | null
-  snapshot(): { phase: DayPhase; visible: { id: string; name: string; placeId: string; badgeVisible: boolean }[]; poolSize: number }
+  snapshot(): { phase: DayPhase; visible: { id: string; name: string; placeId: string; at: Point; badgeVisible: boolean }[]; poolSize: number }
 }
 
 export interface WorldVisualContext {
@@ -84,7 +84,7 @@ function combinePooledWorker(root: T.Object3D, owned: RegionResources): { colorA
   painted.forEach(g => g.dispose())
   if (!merged) return { colorAttr: null, ranges: [] }
 
-  const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 })
+  const material = new T.MeshLambertMaterial({ vertexColors: true })
   const human = new T.SkinnedMesh(merged, material)
   human.name = first.name
   human.position.copy(first.position)
@@ -124,15 +124,15 @@ function recolorSlot(slot: PoolSlot, colors: TownsfolkColors) {
 
 function createBadgeSprite(): { sprite: T.Sprite; canvas: HTMLCanvasElement; tex: T.CanvasTexture } {
   const canvas = document.createElement('canvas')
-  canvas.width = 384
-  canvas.height = 64
+  canvas.width = 256
+  canvas.height = 44
   const tex = new T.CanvasTexture(canvas)
   tex.colorSpace = T.SRGBColorSpace
   const sprite = new T.Sprite(new T.SpriteMaterial({
     map: tex, depthTest: false, transparent: true, sizeAttenuation: false, toneMapped: false, fog: false,
   }))
-  // Proporção equivalente à etiqueta dos residentes (h ≈ 0.27, largura fixa na tela sem distorção).
-  sprite.scale.set(0.27 * (384 / 64) * 0.105, 0.27 * 0.105, 1)
+  // Proporção equivalente à etiqueta dos residentes (h ≈ 0.25, largura fixa na tela sem distorção).
+  sprite.scale.set(0.25 * (256 / 44) * 0.105, 0.25 * 0.105, 1)
   sprite.renderOrder = 11
   sprite.visible = false
   return { sprite, canvas, tex }
@@ -144,23 +144,23 @@ function paintBadge(slot: PoolSlot, text: string) {
   const { badgeCanvas: c, badgeTex: tex } = slot
   const ctx = c.getContext('2d')!
   ctx.clearRect(0, 0, c.width, c.height)
-  ctx.font = '600 30px "Schibsted Grotesk", system-ui, sans-serif'
-  const measured = Math.min(336, ctx.measureText(text).width)
-  const w = Math.min(372, measured + 36)
-  const h = 48
+  ctx.font = '600 20px "Schibsted Grotesk", system-ui, sans-serif'
+  const measured = Math.min(224, ctx.measureText(text).width)
+  const w = Math.min(248, measured + 26)
+  const h = 34
   const x = (c.width - w) / 2
   const y = (c.height - h) / 2
-  ctx.fillStyle = 'rgba(26, 40, 48, 0.90)'
+  ctx.fillStyle = 'rgba(26, 40, 48, 0.92)'
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, h / 2)
   ctx.fill()
-  ctx.strokeStyle = 'rgba(255, 240, 206, 0.45)'
-  ctx.lineWidth = 2
+  ctx.strokeStyle = 'rgba(255, 240, 206, 0.48)'
+  ctx.lineWidth = 1.5
   ctx.stroke()
   ctx.fillStyle = '#fff5dd'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(text, c.width / 2, c.height / 2 + 1, 336)
+  ctx.fillText(text, c.width / 2, c.height / 2 + 1, 224)
   tex.needsUpdate = true
 }
 
@@ -188,7 +188,7 @@ export function createNightLamps(region: RegionDef, scene: T.Scene, contact: T.T
     const y = heightAt(region, lamp.at)
     pose.makeScale(scale, scale, scale).setPosition(lamp.at.x, y + 2.86 * scale, lamp.at.z)
     bulbs.setMatrixAt(i, pose)
-    pose.makeScale(3.2 * scale, 1, 3.2 * scale).setPosition(lamp.at.x, y + 0.029, lamp.at.z)
+    pose.makeScale(2.4 * scale, 1, 2.4 * scale).setPosition(lamp.at.x, y + 0.029, lamp.at.z)
     pools.setMatrixAt(i, pose)
   }
   bulbs.instanceMatrix.needsUpdate = true
@@ -206,8 +206,8 @@ export function createNightLamps(region: RegionDef, scene: T.Scene, contact: T.T
       bulbs.visible = on
       pools.visible = on
       if (on) {
-        bulbMat.opacity = 0.55 + 0.38 * glow
-        poolMat.opacity = 0.12 + 0.16 * glow
+        bulbMat.opacity = 0.62 + 0.35 * glow
+        poolMat.opacity = 0.16 + 0.18 * glow
       }
     },
   }
@@ -247,6 +247,8 @@ export async function createTownsfolkLayer(
   let lastActor: Point = region.spawns.home
   let lastCamera: T.PerspectiveCamera | null = null
   let currentPhase: DayPhase = 'tarde'
+  let isHighQuality = false
+  let animTurn = 0
 
   async function growPoolTo(target: number) {
     const needed = Math.min(TOWNSFOLK_CAP_ALTA, target)
@@ -268,6 +270,7 @@ export async function createTownsfolkLayer(
         })
       }
       const { sprite, canvas, tex } = createBadgeSprite()
+      rig.mixer?.update(0.016)
       rig.root.visible = false
       scene.add(rig.root, sprite)
       owned.animate(rig.mixer)
@@ -379,7 +382,7 @@ export async function createTownsfolkLayer(
         poolSize: pool.length,
         visible: pool
           .filter(s => s.assigned && s.visible)
-          .map(s => ({ id: s.assigned!.id, name: s.assigned!.name, placeId: s.assigned!.placeId, badgeVisible: s.badge.visible })),
+          .map(s => ({ id: s.assigned!.id, name: s.assigned!.name, placeId: s.assigned!.placeId, at: s.assigned!.at, badgeVisible: s.badge.visible })),
       }
     },
   }
@@ -398,7 +401,10 @@ export async function createTownsfolkLayer(
       if (!hasTable) return
       const now = getDate()
       if (bucketKey(now, desiredCap) !== appliedKey) void syncNow(now, desiredCap)
-      for (const slot of pool) {
+      // No modo Leve, alterna a atualização do AnimationMixer (1 corpo/quadro) para cortar custo de skinning na CPU.
+      const turn = pool.length ? animTurn++ % pool.length : 0
+      for (let i = 0; i < pool.length; i++) {
+        const slot = pool[i]
         if (!slot.assigned) continue
         const d = distance(slot.assigned.at, actor)
         slot.badge.visible = d < BADGE_RANGE
@@ -407,7 +413,9 @@ export async function createTownsfolkLayer(
         } else {
           slot.rig.root.rotation.y = slot.assigned.yaw
         }
-        if (d < ANIMATE_RANGE) slot.rig.mixer?.update(dt)
+        if (d < ANIMATE_RANGE && (isHighQuality || i === turn)) {
+          slot.rig.mixer?.update(isHighQuality ? dt : dt * Math.min(pool.length, 4))
+        }
       }
     },
     render(camera: T.PerspectiveCamera, at: Point, quality: Quality, reduced: boolean, phase: DayPhase) {
@@ -415,6 +423,7 @@ export async function createTownsfolkLayer(
       currentPhase = phase
       if (!hasTable) return
       const high = quality === 'alta'
+      isHighQuality = high
       const nextCap = high ? TOWNSFOLK_CAP_ALTA : TOWNSFOLK_CAP_LEVE
       if (nextCap !== desiredCap) {
         desiredCap = nextCap

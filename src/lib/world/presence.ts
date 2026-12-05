@@ -75,17 +75,17 @@ export const PRESENCE_TABLES: Readonly<Record<string, RegionPresenceTable>> = {
     spots: {
       muensterplatz: [
         { id: 'mp-norte-oeste', at: { x: -3.2, z: -5.4 }, yaw: 0.45 },
-        { id: 'mp-norte-leste', at: { x: 2.3, z: -6.4 }, yaw: -0.35 },
-        { id: 'mp-centro-oeste', at: { x: -2.8, z: -2.0 }, yaw: 0.90 },
-        { id: 'mp-centro-leste', at: { x: 3.0, z: -2.6 }, yaw: -0.80 },
+        { id: 'mp-norte-leste', at: { x: 1.5, z: -6.0 }, yaw: -0.35 },
+        { id: 'mp-centro-oeste', at: { x: -2.6, z: -2.0 }, yaw: 0.90 },
+        { id: 'mp-centro-leste', at: { x: 2.5, z: -2.5 }, yaw: -0.80 },
         { id: 'mp-passeio-norte', at: { x: -1.4, z: -8.6 }, yaw: 0.15 },
         { id: 'mp-feira-oeste', at: { x: 4.8, z: -1.8 }, yaw: -0.70 },
         { id: 'mp-feira-ervas', at: { x: 11.4, z: -0.6 }, yaw: -1.20 },
         { id: 'mp-feira-sul', at: { x: 6.2, z: 2.2 }, yaw: -2.20 },
       ],
       cafe: [
-        { id: 'cafe-mesa-o', at: { x: 2.9, z: -9.4 }, yaw: 0.55 },
-        { id: 'cafe-mesa-c', at: { x: 5.5, z: -8.2 }, yaw: -0.35 },
+        { id: 'cafe-mesa-o', at: { x: 3.1, z: -9.5 }, yaw: 0.55 },
+        { id: 'cafe-mesa-c', at: { x: 4.4, z: -7.8 }, yaw: -0.35 },
         { id: 'cafe-mesa-l', at: { x: 8.6, z: -9.0 }, yaw: -0.50 },
         { id: 'cafe-baeckerei', at: { x: 11.4, z: -9.5 }, yaw: -0.90 },
       ],
@@ -323,56 +323,70 @@ export function presentes(
     bucket.push(entry)
   }
 
+  // Em limites compactos (ex.: modo Leve = 6), reserva espaço para outros lugares visíveis (como o café)
+  // antes de preencher vagas extras da praça; numa 2ª passada completa até o limite caso sobre vaga.
+  const usedByPlace = new Map<string, Set<number>>()
+  const pickedIds = new Set<string>()
   const out: PresentTownsfolk[] = []
-  for (const placeId of table.priority) {
-    if (out.length >= cap) break
-    const people = byPlace.get(placeId)
-    const spots = table.spots[placeId]
-    if (!people?.length || !spots?.length) continue
 
-    // Ordem estável por id para que a alocação de vagas seja 100% determinística.
-    const sorted = [...people].sort((a, b) => {
-      const ha = hashSeed(`${regionId}:${placeId}:${a.id}`)
-      const hb = hashSeed(`${regionId}:${placeId}:${b.id}`)
-      return ha !== hb ? ha - hb : a.id.localeCompare(b.id)
-    })
+  const fillPass = (perPlaceSoftCap: number | null) => {
+    for (const placeId of table.priority) {
+      if (out.length >= cap) break
+      const people = byPlace.get(placeId)
+      const spots = table.spots[placeId]
+      if (!people?.length || !spots?.length) continue
 
-    const prime = Math.min(spots.length, table.primeCount?.[placeId] ?? spots.length)
-    // Quando o grupo cabe no núcleo central, sorteia vagas só dentro dele (visível na câmera padrão).
-    const poolSize = sorted.length <= prime ? prime : spots.length
-    const used = new Set<number>()
-    const maxForPlace = Math.min(spots.length, cap - out.length)
-
-    for (const person of sorted) {
-      if (used.size >= maxForPlace) break
-      const activeSpan = used.size < prime ? prime : poolSize
-      const preferred = hashSeed(`${regionId}:${placeId}:${person.id}:vaga`) % activeSpan
-      let chosen = -1
-      for (let step = 0; step < poolSize; step++) {
-        const idx = (preferred + step) % poolSize
-        if (!used.has(idx)) { chosen = idx; break }
-      }
-      if (chosen < 0) break
-      used.add(chosen)
-
-      const spot = spots[chosen]
-      const variant = variantFor(table.lang, person.id)
-      out.push({
-        id: person.id,
-        name: person.name,
-        rolePt: person.rolePt,
-        placeId,
-        placeName: LUGARES[placeId]?.de || placeId,
-        activityPt: person.activityPt,
-        at: spot.at,
-        yaw: spot.yaw,
-        slotId: spot.id,
-        variant,
-        colors: colorsFromVariant(variant),
-        scale: variant.height,
+      const sorted = [...people].sort((a, b) => {
+        const ha = hashSeed(`${regionId}:${placeId}:${a.id}`)
+        const hb = hashSeed(`${regionId}:${placeId}:${b.id}`)
+        return ha !== hb ? ha - hb : a.id.localeCompare(b.id)
       })
+
+      let used = usedByPlace.get(placeId)
+      if (!used) { used = new Set<number>(); usedByPlace.set(placeId, used) }
+
+      const prime = Math.min(spots.length, table.primeCount?.[placeId] ?? spots.length)
+      const targetMax = perPlaceSoftCap === null
+        ? Math.min(spots.length, used.size + (cap - out.length))
+        : Math.min(spots.length, perPlaceSoftCap, used.size + (cap - out.length))
+      const poolSize = targetMax <= prime ? prime : spots.length
+
+      for (const person of sorted) {
+        if (used.size >= targetMax || out.length >= cap) break
+        if (pickedIds.has(person.id)) continue
+        const activeSpan = used.size < prime ? prime : poolSize
+        const preferred = hashSeed(`${regionId}:${placeId}:${person.id}:vaga`) % activeSpan
+        let chosen = -1
+        for (let step = 0; step < poolSize; step++) {
+          const idx = (preferred + step) % poolSize
+          if (!used.has(idx)) { chosen = idx; break }
+        }
+        if (chosen < 0) break
+        used.add(chosen)
+        pickedIds.add(person.id)
+
+        const spot = spots[chosen]
+        const variant = variantFor(table.lang, person.id)
+        out.push({
+          id: person.id,
+          name: person.name,
+          rolePt: person.rolePt,
+          placeId,
+          placeName: LUGARES[placeId]?.de || placeId,
+          activityPt: person.activityPt,
+          at: spot.at,
+          yaw: spot.yaw,
+          slotId: spot.id,
+          variant,
+          colors: colorsFromVariant(variant),
+          scale: variant.height,
+        })
+      }
     }
   }
+
+  fillPass(cap >= 5 ? Math.min(4, cap - 2) : cap)
+  if (out.length < cap) fillPass(null)
 
   return out
 }

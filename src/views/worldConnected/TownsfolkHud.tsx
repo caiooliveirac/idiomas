@@ -166,7 +166,7 @@ export function WorldClockHud({
   const fase = rotuloFasePt(now)
   return (
     <div
-      className="absolute left-2 top-2 z-10 flex flex-wrap items-center gap-1 rounded-lg px-2 py-1 text-xs border border-white/15 bg-[#131d26]/75 text-[#fff6e2] backdrop-blur-xs shadow-sm"
+      className="absolute left-2 top-2 z-10 flex flex-wrap items-center gap-1 rounded-lg px-2 py-1 text-xs border border-white/15 bg-[#131d26]/90 text-[#fff6e2] shadow-sm"
       role="group"
       aria-label="Hora do jogo"
     >
