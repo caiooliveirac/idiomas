@@ -22,9 +22,9 @@ export const PISTAS_1845 = {
   aviso: `${prefixo}-pista-aviso`, porte: `${prefixo}-pista-porte`, testemunho: `${prefixo}-pista-testemunho`,
 } as const
 
-// Contrato com a peça de profissão: adicione a saída com Edge.skill neste nó e registre novas fontes
-// em FONTES_1845. A rota pode voltar ao despacho, convergir em NOS_1845.decisao ou ter outro
-// desfecho com retorno ao arquivo via volta(). Preserve os ids dos nós/flags e a rota de observação.
+// Contrato com a peça de profissão: adicione uma saída com Edge.skill no despacho e inclua o novo
+// nó no grafo. FONTES_1845 descreve o texto para a tela, sem abrir passagem. Volte ao despacho para
+// cruzar as pistas ou acrescente um desfecho com volta() ao arquivo. Preserve os ids e a observação.
 export const EXTENSAO_1845 = NOS_1845.despacho
 
 export const FATO_1845 = {
@@ -93,6 +93,7 @@ export const FONTES_1845: Record<string, Fonte1845> = {
     },
   },
 }
+const fontes = [N.aviso, N.porte, N.testemunho].map(id => [id, FONTES_1845[id]] as const)
 
 export const OBSERVACAO_1845 = [
   'Você vira as caixas: sob o △ (triângulo) aparece o número 27. Sob o ○ (círculo), o número 72.',
@@ -119,10 +120,9 @@ const leitura: PilotLine = {
 }
 
 function leituraDe(level: PilotLevel): PilotLine['nivel'][PilotLevel] {
-  const fontes = Object.values(FONTES_1845)
   return {
-    fala: fontes.map(f => f.falas[level].de).join(' '),
-    glosa: fontes.map(f => f.falas[level].pt).join(' '),
+    fala: fontes.map(([, f]) => f.falas[level].de).join(' '),
+    glosa: fontes.map(([, f]) => f.falas[level].pt).join(' '),
     ensina: [level === 'A0' ? 'de.A1.instrucoes' : 'de.B1.relato'],
     pergunta, opcoes: [escolhaErrada, escolhaTrem, escolhaDeposito], certa: 1,
     porque: ['A caixa com círculo traz o número 72.', 'O número 27 corresponde ao triângulo e a carta de porte indica Offenburg.', 'O depósito mantém as caixas sob guarda, mas a encomenda perde o embarque.'],
@@ -137,7 +137,6 @@ const ajudaPistas: QNode['ajuda'] = [
   'A remessa 27 é a do triângulo. Envie-a a Offenburg ou deixe-a sob guarda no depósito.',
 ]
 
-const fontes = Object.entries(FONTES_1845)
 const abrirFonte = (id: string, f: Fonte1845): Edge => ({ id: `${id}-abrir`, acao: 'examinar', texto: f.abrir, para: id, npc: f.npc })
 const noDeFonte = (id: string, f: Fonte1845): QNode => ({
   id, regiao: PASSADO, lugar: 'Posto de despacho da praça', objetivo: f.contexto, ajuda: ajudaPistas,

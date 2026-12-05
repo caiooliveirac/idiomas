@@ -132,11 +132,12 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
         <div className="grid gap-2">
           {opcoes1845(def, visita, { skills }).filter(({ edge, bloqueio }) => !bloqueio || edge.id === ACOES_1845.cruzar || edge.skill).map(({ edge, bloqueio }) => {
             const proximaFonte = FONTES_1845[edge.para]
+            const pistas = edge.flags || []
             return <button key={edge.id} className="btn text-left justify-start" disabled={ocupada || !!bloqueio} onClick={() => agir(edge.id)}>
               <Icon n={edge.viagem ? 'map' : proximaFonte ? 'book' : 'door'} size={18} className="shrink-0" />
               <span className="min-w-0 whitespace-normal py-2 leading-tight">{edge.texto}
                 {proximaFonte && run.flags.includes(proximaFonte.pista) && <span className="block text-[12.5px] font-normal opacity-80">{edge.para === NOS_1845.porte && !count(visita.inv, CANHOTO_1845) ? 'Pista anotada · canhoto perdido' : 'Pista anotada'}</span>}
-                {bloqueio && <span className="block text-[12.5px] font-normal">{edge.id === ACOES_1845.cruzar ? `${fontesAnotadas.length}/3 pistas anotadas` : bloqueio}</span>}
+                {bloqueio && <span className="block text-[12.5px] font-normal">{edge.id === ACOES_1845.cruzar ? `${pistas.filter(f => run.flags.includes(f)).length}/${pistas.length} pistas anotadas` : bloqueio}</span>}
               </span>
             </button>
           })}
