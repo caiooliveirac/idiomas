@@ -9,6 +9,7 @@ import { chapters, cleanArcLog, concluirCapitulo, fiosSoltos } from '../arcos'
 import { PILOT_LINES } from '../pilotLines'
 import { LUNA_LINES } from '../luna'
 import { RELOGIO_LINES } from '../relogio'
+import { MINKA_LINES } from './cidade-minka'
 
 const cat = WORLD_CATALOG
 const quests = [paoQuest1(), paoQuest2(), paoQuest3()]

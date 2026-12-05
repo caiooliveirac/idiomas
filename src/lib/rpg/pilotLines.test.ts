@@ -1,3 +1,4 @@
+import { MINKA_LINES } from './packs/cidade-minka'
 import { describe, it, expect } from 'vitest'
 import { pilotQuest } from './pilot'
 import { LUNA_LINES } from './luna'
@@ -76,7 +77,7 @@ describe('falas da missão-piloto', () => {
   })
 
   it('toda unidade do currículo aparece em alguma fala de algum pacote de história', () => {
-    const used = new Set([...PILOT_LINES, ...LUNA_LINES, ...RELOGIO_LINES, ...PAO_LINES, ...ALL_PACK_LINES].flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina]))
+    const used = new Set([...PILOT_LINES, ...LUNA_LINES, ...RELOGIO_LINES, ...PAO_LINES, ...MINKA_LINES, ...ALL_PACK_LINES].flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina]))
     expect(UNITS.filter(u => !used.has(u.id)).map(u => u.id)).toEqual([])
   })
 

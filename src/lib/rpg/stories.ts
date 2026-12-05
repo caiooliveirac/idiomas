@@ -11,6 +11,7 @@ import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQues
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef, Greeting } from './bonds'
 import { ASTRO_PACK } from './packs/astronomo'
+import { MINKA_PACK } from './packs/cidade-minka'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
@@ -80,6 +81,7 @@ export const PACKS: StoryPack[] = [
   relogio,
   luna,
   ASTRO_PACK,
+  MINKA_PACK,
   skillsBancada,
   MISTERIO_PAO,
 ]
