@@ -73,6 +73,22 @@ Duas lembranças por dia por idioma/cidade. Primeiro, uma entrada pertinente a e
 
 O save `rpg/cultura/vistos` contém `cidades[lingua-cidade] = { dia, hoje, vistos }`; `hoje` fixa a seleção ao reabrir a aba, `vistos` guarda IDs em ordem de recência. O idioma selecionado limita os dados para não misturar o léxico. UI em português, áudio pelo `speak` existente, palavras pelo `TapText`/WordSheet (marcações já passam por logEvent). Mostrar uma curiosidade/escutar não prova domínio: nada emite XP, recompensa, item ou evento de proficiência adicional.
 
+## Crítica e refinamento (D-70)
+
+### Ciclo 1 — curadoria e recuperação
+
+- Implementação: lote inicial de 55 registros, períodos e consulta determinística.
+- Crítica: o enunciado sobre a origem dos Bächle se baseia em hipótese de historiadores modernos, embora o período investigado seja medieval. Apenas cortar pelo ano do evento deixaria um NPC de 1845 falar sobre pesquisa posterior. Outro registro (capitel colorido) tem a mesma distinção, e a descrição da atividade de Natal não evidencia uma tradição histórica.
+- Refinamento: `conhecidoDesde` adicional para achados/hipóteses de atestação posterior, precisão aproximada para períodos não exatos, atividade da padaria infantil classificada como documentada, teste de exclusão em 1845. Registros fotográficos cujas páginas não abriram ou não permitiram verificar direitos não viraram acervo; peça do Städel consultada, com ano em vez de dia divergente.
+
+### Ciclo 2 — Cidade, memória e evidência
+
+- Implementação: primeiro cartão do dia prioriza festa/efeméride e segundo usa lugares ocupados; save diário e UI real integrada.
+- Crítica: a primeira captura da Fasnet após dois meses de ausência tinha o bloco de novidades, que empurrava a segunda entrada para fora da área visível. A reabertura imediata também podia anteceder a gravação atrasada do estado de novidades. Durante revisão da memória, a leitura remota indisponível não deve zerar a lista vista.
+- Refinamento: teste de navegador espera o save, reabre no mesmo dia e comprova IDs estáveis; captura mostra ambas as entradas. Separado erro de leitura do estado ausente; erro não sobrescreve histórico. Revalidação dos IDs do dia após alterações de catálogo/nível. Clique em palavra, idioma de áudio e persistência verificados. Testes do catálogo e da CLI executados separadamente; após o primeiro typecheck, os testes de CLI passaram ao harness Node existente, sem dependência de tipos Node no frontend.
+
+Repos extras: esta parte é curadoria de história local e uma consulta determinística/UI pequena sobre o calendário, rotinas, store, TapText e voz já existentes. Reaproveitar repositórios externos de software não traria evidência histórica; a pesquisa foi direcionada a mais de três instituições primárias, com links por registro, conforme o escopo da #347.
+
 ## Checklist da parte
 
 - [x] Pelo menos 35 entradas, fontes por enunciado, temporalidade e classes.
