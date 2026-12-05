@@ -58,7 +58,10 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [prov, setProv] = useState<Provenance>({})
   const [reprises, setReprises] = useState<string[]>([])
   // eventos do dia, hora do dia e o que está aberto agora (calendar.worldNow): rotas a mais, nunca a única
-  const eventos = useMemo(() => worldNow(new Date(), reprises), [reprises])
+  // o relógio anda com a janela aberta: a feira fecha, a noite chega, e as rotas mudam junto
+  const [minuto, setMinuto] = useState(() => Math.floor(Date.now() / 60000))
+  useEffect(() => { const t = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30_000); return () => clearInterval(t) }, [])
+  const eventos = useMemo(() => worldNow(new Date(minuto * 60000), reprises), [reprises, minuto])
   // visitante só está na cidade com o evento dele; skills dão rotas a mais
   const ctx = useMemo(() => ({ eventos, skills: niveis(skills), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
