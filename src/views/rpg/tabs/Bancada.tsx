@@ -16,6 +16,8 @@ import {
 } from '../../../lib/rpg/bancada'
 import { CASOS } from '../../../lib/rpg/bancadaCasos'
 import { OficinaView } from './Oficina'
+import { FornoView } from './Forno'
+import type { PilotLevel } from '../../../lib/rpg/pilot'
 import { loadBanca as loadBancaCasa, turnosFeitos } from '../../../lib/rpg/banca'
 import { loadBancada, loadClasse, saveBancada, saveClasse } from '../../../lib/rpg/bancadaSave'
 import { JOB_TECNICA, OFICIOS, TECNICA, bonusClasse, jobLv, oficioAtual, virarAprendiz, type Classe } from '../../../lib/rpg/classes'
@@ -29,13 +31,16 @@ export interface BancadaProps {
   onInv: (inv: Inventory) => void
   onSkills: (s: SkillLog) => void
   onProv: (p: Provenance) => void
+  diaJogado: number
+  nivelForno: PilotLevel
+  onLembrar: (npc: string, fato: string) => void
 }
 
-export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: BancadaProps) {
+export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv, diaJogado, nivelForno, onLembrar }: BancadaProps) {
   const [b, setB] = useState<B | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  const [lugar, setLugar] = useState<'bancada' | 'oficina'>('bancada')
+  const [lugar, setLugar] = useState<'bancada' | 'oficina' | 'forno'>('bancada')
   const [turnos, setTurnos] = useState(0)
   useEffect(() => { loadBancaCasa().then(st => setTurnos(turnosFeitos(st))).catch(() => {}) }, [])
   const [classe, setClasse] = useState<Classe | null>(null)
@@ -44,7 +49,14 @@ export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: Banca
   const sk = useMemo(() => efetivos(skills, inv.items, classe ? bonusClasse(classe, skills) : {}), [skills, inv, classe])
   const dia = today()
   if (!b || !classe) return <p className="text-muted">Abrindo a bancada…</p>
-  const trocaLugar = <div className="seg mb-1"><button aria-pressed={lugar === 'bancada'} onClick={() => { setLugar('bancada'); setMsg(null) }}>Bancada do Brandt</button><button aria-pressed={lugar === 'oficina'} onClick={() => { setLugar('oficina'); setAberto(null); setMsg(null) }}>Oficina da Frau Sommer</button></div>
+  const trocaLugar = <div className="seg mb-1 flex-wrap"><button aria-pressed={lugar === 'bancada'} onClick={() => { setLugar('bancada'); setMsg(null) }}>Bancada do Brandt</button><button aria-pressed={lugar === 'oficina'} onClick={() => { setLugar('oficina'); setAberto(null); setMsg(null) }}>Oficina da Frau Sommer</button><button aria-pressed={lugar === 'forno'} onClick={() => { setLugar('forno'); setAberto(null); setMsg(null) }}>Forno da Frau Hug</button></div>
+  if (lugar === 'forno') return <div className="grid gap-3 min-w-0">{trocaLugar}
+    <FornoView inv={inv} dia={diaJogado} nivel={nivelForno} onLembrar={onLembrar} onInv={(i, c) => {
+      const pv = registrar(prov, inv, i, WORLD_CATALOG, { quando: dia, lugar: 'Bäckerei Hug', regiao: 'de-altstadt', quest: c.id, titulo: c.titulo.pt, com: c.cliente })
+      if (pv !== prov) onProv(pv)
+      onInv(i)
+    }} />
+  </div>
   if (lugar === 'oficina') return <div className="grid gap-3">{trocaLugar}<OficinaView inv={inv} skills={skills} sk={sk} onInv={onInv} onSkills={onSkills} />
     <Ficha skills={skills} sk={sk} inv={inv} onBuy={item => { const r = comprarFerramenta(inv, WORLD_CATALOG, item); if (r.ok === false) { setMsg(r.motivo); return } onInv(r.inv); setMsg(`Você comprou: ${WORLD_CATALOG.get(item)?.glosa}.`) }} />
     {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}</div>
