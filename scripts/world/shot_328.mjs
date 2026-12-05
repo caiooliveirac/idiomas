@@ -1,5 +1,7 @@
 // Capturas e contadores da aplicação real em Vite (sem pacote HD opcional).
 // NODE_PATH=.../node_modules CHROMIUM_PATH=... node scripts/world/shot_328.mjs antes|depois
+// SHOT_PROFILE=desktop|celular; opcionais da t2: SHOT_CLOSES=id,id, SHOT_LIVE=1
+// SHOT_ROUTE=1, SHOT_ROAD=1 ou SHOT_ORBITS=1 (SHOT_ORBIT_TARGETS=home,norte,sul,kaufhaus).
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -91,9 +93,9 @@ async function clickScene(page, point, mobile) {
   if (mobile) await page.touchscreen.tap(pixel.x,pixel.y)
   else await page.mouse.click(pixel.x,pixel.y)
 }
-async function walk(page, point, mobile, yaw = 0) {
+async function walk(page, point, mobile, yaw = 0, natural = false) {
   const before = await pointAt(page)
-  await frame(page, { camera: [point.x+Math.sin(yaw)*4.1,6.6,point.z+Math.cos(yaw)*4.1],
+  if(!natural) await frame(page, { camera: [point.x+Math.sin(yaw)*4.1,6.6,point.z+Math.cos(yaw)*4.1],
     target: [point.x,0,point.z], fov: 42 })
   await clickScene(page, point, mobile)
   const stats = await page.locator(selector).evaluate(async (c, {point, before}) => {
@@ -202,6 +204,12 @@ async function closeups(page, mobile, ids) {
 async function keyboardAndMarket(page,mobile) {
   const region=await page.locator(selector).evaluate(c=>c.__worldConnected.region())
   report.percurso ||= {}
+  let portalNatural
+  if(mobile) {
+    // Primeiro toque já na vista jogável, sem a câmera de diagnóstico.
+    portalNatural=await walk(page,region.lots.find(l=>l.id==='muenster').door,true,0,true)
+    await photo(page,'celular-portal-toque')
+  }
   if(!mobile) {
     const before=await pointAt(page)
     const canvas=page.locator(selector)
@@ -222,7 +230,7 @@ async function keyboardAndMarket(page,mobile) {
   await frame(page,{camera:[-10,4.8,-2.5],target:[-9,1.1,-8.0],fov:53})
   await photo(page,mobile?'celular-entre-bancas':'desktop-entre-bancas')
   const second=await walk(page,{x:-10,z:-10.5},mobile)
-  report.percurso[mobile?'toque':'clique']={entreBancas:crossing,atravessouFileira:second}
+  report.percurso[mobile?'toque':'clique']={portalNatural,entreBancas:crossing,atravessouFileira:second}
   await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
   console.log('percurso',mobile?'toque':'clique','OK')
 }
@@ -261,6 +269,8 @@ async function orbitTour(page,mobile) {
   }
 }
 async function road(page) {
+  const frNotebook=()=>page.evaluate(()=>Object.entries(localStorage).filter(([key])=>/(?:^|\/)l-fr(?:\/|$)/.test(key)).sort())
+  const originalFrench=await frNotebook()
   const visit=()=>page.locator(selector).evaluate(c=>c.__worldConnected.drawnVisit())
   const arrived=async(id,name,previous)=>{
     await page.getByRole('heading',{name,exact:true}).waitFor()
@@ -279,7 +289,8 @@ async function road(page) {
   assert(Math.hypot(arrival.x+20.5,arrival.z-2.8)<.01,JSON.stringify(arrival))
   await photo(page,'chegada-estrada')
   const access=await walk(page,{x:-12,z:1.2},false)
-  report.estrada={idaEVolta:true,chegada:arrival,acesso:access}
+  assert.deepEqual(await frNotebook(),originalFrench)
+  report.estrada={idaEVolta:true,chegada:arrival,acesso:access,dadosFrancesesIguais:true}
   await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
 }
 
