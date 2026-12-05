@@ -49,5 +49,5 @@ describe('camada léxica (I-21, D-72)', () => {
       }
       for (const l of Object.keys(j.co || {})) expect(lemmas.has(l), `${code}: ${l}`).toBe(true)
     }
-  })
+  }, 30_000)   // valida 25 pacotes + 25 arquivos léxicos (~329 mil lemas): sob concorrência passa do limite padrão de 5 s
 })
