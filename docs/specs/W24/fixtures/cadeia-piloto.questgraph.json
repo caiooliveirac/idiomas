@@ -4,6 +4,7 @@
   "version": 1,
   "titulo": "O mapa da feirante",
   "casa": "freiburg",
+  "execucao": { "llmCallsToPlay": 0, "cenaDoDestino": "texto" },
   "inicio": "markt",
   "fins": ["fim"],
   "dificuldade": {
@@ -194,6 +195,14 @@
     "balcao": {
       "texto": "O cartão indica o presente que pode entregar e o favor que pode fazer.",
       "nos": ["fr-padaria", "feira-sebo"]
+    },
+    "legenda-escala": {
+      "texto": "O cartão da legenda exemplifica 1:10.000 e compara a distância no mapa à distância no terreno.",
+      "nos": ["fr-padaria", "feira-sebo"]
+    },
+    "intencao-mapa": {
+      "texto": "O diário registra que Yilmaz quer ver o mapa inteiro e pediu que ele não fosse vendido.",
+      "fato": "pedido-mapa"
     },
     "saida": {
       "texto": "O diário mostra a saída gratuita, disponível mesmo sem a passagem.",
@@ -459,6 +468,7 @@
       "id": "contato-destino",
       "de": "fr-praca",
       "para": "fr-padaria",
+      "lugar": "sebo-destino",
       "acao": "Mostrar o bilhete ou se apresentar (contato)",
       "pistas": ["placa-vista", "pedido-diario"],
       "npcs": ["contato"],
@@ -480,6 +490,7 @@
       "id": "substituto-destino",
       "de": "fr-praca",
       "para": "fr-padaria",
+      "lugar": "sebo-destino",
       "acao": "Mostrar o bilhete ou se apresentar (substituto)",
       "pistas": ["placa-vista", "pedido-diario"],
       "npcs": ["substituto"],
@@ -614,11 +625,20 @@
       "receita": "mapa-breisgau"
     }
   ],
-  "reinicio": {
-    "montagem": "fim",
-    "oeste": "casa",
-    "sul": "pedido2",
-    "pedido": "pedido"
+  "recuperacao": {
+    "pista": "No diário, reponha uma peça protegida extraviada. O recibo da aquisição identifica o mesmo exemplar.",
+    "origem": "recibo-original"
+  },
+  "reinicio": [
+    { "premio": "montagem", "no": "fim" },
+    { "premio": "oeste", "no": "casa" },
+    { "premio": "sul", "no": "pedido2" },
+    { "premio": "pedido", "no": "pedido" }
+  ],
+  "convergencias": {
+    "pedido": ["ouvir-pedido", "vizinho", "pacote-casa"],
+    "sul": ["troca-sul", "favor-sul", "fundkiste"],
+    "oeste": ["troca-oeste", "favor-oeste", "troca-local", "favor-local", "correspondencia"]
   },
   "variantes": {
     "T": {
@@ -658,6 +678,7 @@
         "bilhete": {
           "idioma": "tr",
           "modalidade": "read",
+          "destaqueRevelaAlvo": true,
           "material": "Merhaba! Harita bende. Sahaf Selim, Çınar Sokak No: 3.",
           "glosa": "Olá! O mapa está comigo. Sebo do Selim, rua Çınar, nº 3. A foto mostra a placa e o número.",
           "aceites": ["Çınar Sokak 3"],
@@ -756,6 +777,7 @@
         "bilhete": {
           "idioma": "fr",
           "modalidade": "read",
+          "destaqueRevelaAlvo": true,
           "material": "Passez à la boutique, 3 rue des Tanneurs, juste à côté de la fontaine. J'y suis le matin, sauf le lundi.",
           "glosa": "Vá à loja na rua des Tanneurs, 3, ao lado da fonte. Estou lá de manhã, exceto às segundas.",
           "aceites": ["3 rue des Tanneurs", "La boutique à côté de la fontaine"],
@@ -847,6 +869,7 @@
         "bilhete": {
           "idioma": "fr",
           "modalidade": "read",
+          "destaqueRevelaAlvo": true,
           "material": "Laissez l'église sur votre droite et descendez jusqu'à la fontaine. C'est la devanture verte dont l'enseigne a perdu une lettre. Je n'y suis guère l'après-midi et je ferme le lundi.",
           "glosa": "Deixe a igreja à direita e siga até a fonte. É a fachada verde com a letra faltando no letreiro. Quase nunca estou lá à tarde e fecho na segunda.",
           "aceites": ["La boutique verte près de la fontaine, avec une lettre manquante."],
@@ -877,6 +900,7 @@
           "material": "Et elle compte en faire quoi, de cette carte, une fois complète ? Parce que si c'est pour la revendre…",
           "glosa": "O que ela pretende fazer com o mapa completo? Porque, se for para revender…",
           "aceites": ["Elle ne veut pas le vendre, elle veut juste le voir entier.", "La vente n'est pas prévue. Yilmaz veut seulement voir la carte entière."],
+          "pistas": ["intencao-mapa"],
           "confirmacao": true,
           "apoios": []
         },
@@ -886,6 +910,7 @@
           "material": "Ça veut dire quoi, « Maßstab » ? La légende indique 1:10 000.",
           "glosa": "O que quer dizer Maßstab? A legenda indica 1:10.000. O cartão mostra a relação entre distância no mapa e no terreno.",
           "aceites": ["C'est l'échelle de la carte.", "C'est le rapport entre la carte et le terrain."],
+          "pistas": ["legenda-escala"],
           "confirmacao": false,
           "apoios": []
         },
