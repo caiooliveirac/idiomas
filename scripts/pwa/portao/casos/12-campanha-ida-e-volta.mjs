@@ -149,6 +149,11 @@ export default {
     await page.waitForURL(/#hoje$/)
     await textVisible(page.getByRole('heading', { name: /^Hoje:/ }))
     check(await ctx.profileData('de'))
+    // A desmontagem do WebGL por software pode deixar trabalho no compositor
+    // depois que Hoje já montou. Espera uma captura real do estudo com prazo
+    // finito antes da captura final de 8 s do runner; sem alterar ctx.shot.
+    await page.locator('section.hud-full').waitFor({ state: 'detached' })
+    await page.screenshot({ type: 'jpeg', quality: 40, animations: 'disabled', timeout: 60000 })
     ctx.note('Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; ' +
       (first.fallback ? 'mesma cidade 2.5D' : 'mesma cidade e marcador no mapa na reentrada') + '.')
   },
