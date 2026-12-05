@@ -9,6 +9,7 @@ import { chapters, cleanArcLog, concluirCapitulo, fiosSoltos } from '../arcos'
 import { PILOT_LINES } from '../pilotLines'
 import { LUNA_LINES } from '../luna'
 import { RELOGIO_LINES } from '../relogio'
+import { FAM_LINES } from './familia-hoffmann'
 import { MINKA_LINES } from './cidade-minka'
 
 const cat = WORLD_CATALOG
@@ -101,7 +102,7 @@ describe('mistério: o pão que encolheu', () => {
   })
 
   it('toda unidade do currículo aparece em alguma fala do jogo', () => {
-    const used = new Set([...PILOT_LINES, ...LUNA_LINES, ...RELOGIO_LINES, ...PAO_LINES, ...MINKA_LINES].flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina]))
+    const used = new Set([...PILOT_LINES, ...LUNA_LINES, ...RELOGIO_LINES, ...PAO_LINES, ...FAM_LINES, ...MINKA_LINES].flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina]))
     expect(UNITS.filter(u => !used.has(u.id)).map(u => u.id)).toEqual([])
   })
 

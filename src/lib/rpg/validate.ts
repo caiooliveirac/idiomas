@@ -184,17 +184,19 @@ export function validate(def: QuestDef, cat: Catalog, inicial: Inventory = empty
   const all = def.nos.flatMap(n => n.saidas)
   const skills = Object.fromEntries(all.filter(e => e.skill).map(e => [e.skill!.id, 99]))
   const eventos = [...new Set(all.map(e => e.evento).filter(Boolean) as string[])]
+  // companheiro funciona como evento: abre rota a mais, e o jogador pode deixá-lo em casa no meio do caminho
+  const companheiros = [...new Set(all.map(e => e.com).filter(Boolean) as string[])]
   let extra: S[] = []
-  if (Object.keys(skills).length || eventos.length) {
+  if (Object.keys(skills).length || eventos.length || companheiros.length) {
     try {
-      const gFull = explore(def, cat, [{ run: start(def), inv: inicial }], { skills, eventos })
+      const gFull = explore(def, cat, [{ run: start(def), inv: inicial }], { skills, eventos, companheiros })
       extra = [...gFull.states.values()]
       const goodFull = finishing(gFull)
       const deadFull = [...new Set(extra.filter(s => !goodFull.has(keyOf(s))).map(s => s.run.no))]
       if (deadFull.length) erros.push(`softlock com skills/eventos: sem caminho até o final a partir de ${deadFull.join(', ')}`)
-      if (eventos.length) {
+      if (eventos.length || companheiros.length) {
         const st = stuck(def, cat, extra.filter(s => !s.run.terminada), { skills })
-        if (st.length) erros.push(`quando o evento acaba, o jogador fica preso em ${st.join(', ')}`)
+        if (st.length) erros.push(`quando o evento acaba ou o companheiro fica em casa, o jogador fica preso em ${st.join(', ')}`)
       }
     } catch (e) {
       erros.push(String((e as Error).message))

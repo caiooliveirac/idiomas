@@ -24,6 +24,8 @@ export const LUGARES: Record<string, Lugar> = {
   cafe: { id: 'cafe', nome: 'café da Augustinerplatz', de: 'Café am Augustinerplatz' },
   rathausplatz: { id: 'rathausplatz', nome: 'Rathausplatz (mercado de Natal)', de: 'Rathausplatz' },
   casa: { id: 'casa', nome: 'em casa (toque a campainha)', de: 'zu Hause' },
+  schule: { id: 'schule', nome: 'escola primária da Altstadt', de: 'Grundschule' },
+  seepark: { id: 'seepark', nome: 'Seepark', de: 'Seepark' },
 }
 
 export interface Bloco {
@@ -94,6 +96,24 @@ export const ROTINAS: Rotina[] = [
     blocos: [
       { dias: UTEIS, de: '08:00', ate: '18:00', lugar: 'tierarzt', faz: 'atendendo na clínica' },
       { dias: [6], de: '09:00', ate: '12:00', lugar: 'tierarzt', faz: 'atendendo na clínica (sábado só de manhã)' },
+    ],
+  },
+  // família Hoffmann, do andar de cima (frente vínculos, packs/familia-hoffmann.ts)
+  {
+    npc: 'jonas-hoffmann', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, no 3º andar do seu prédio' },
+    blocos: [
+      { dias: SEG_SAB, de: '06:00', ate: '13:00', lugar: 'muensterplatz', faz: 'vendendo Brezel na banca dele', evento: 'muenstermarkt' },
+      { dias: UTEIS, de: '13:00', ate: '13:45', lugar: 'schule', faz: 'buscando a Mia na escola' },
+      { dias: [0], de: '10:00', ate: '12:00', lugar: 'seepark', faz: 'andando de bicicleta com a Mia' },
+    ],
+  },
+  {
+    npc: 'mia-hoffmann', folga: { lugar: 'casa', faz: 'em casa, no 3º andar (dá para ouvir ela cantando)' },
+    blocos: [
+      { dias: UTEIS, de: '08:00', ate: '13:00', lugar: 'schule', faz: 'na aula' },
+      { dias: UTEIS, de: '15:00', ate: '17:00', lugar: 'gerberau', faz: 'soltando barquinhos no Bächle' },
+      { dias: [6], de: '10:00', ate: '12:00', lugar: 'muensterplatz', faz: 'ajudando o pai a embrulhar Brezel', evento: 'muenstermarkt' },
+      { dias: [0], de: '10:00', ate: '12:00', lugar: 'seepark', faz: 'andando de bicicleta com o pai' },
     ],
   },
   {
