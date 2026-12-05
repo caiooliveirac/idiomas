@@ -6,7 +6,7 @@ import { enumerarCaminhos } from '../../lib/rpg/packs/missoes/caminhos'
 import { abandonar, start, step } from '../../lib/rpg/quest'
 import { cleanRun } from '../../lib/rpg/save'
 import { storyOf, WORLD_CATALOG } from '../../lib/rpg/stories'
-import { estadoMissao, missoesPara } from './Missoes'
+import { ESTADO_LABEL, edgeAssisted, edgeErrors, estadoMissao, markEdgeAssisted, markEdgeError, missoesPara, resolveChallengeEdge } from './Missoes'
 
 describe('cartões das missões', () => {
   it('limita as missões à língua/região de estudo, inclusive nos 25 cadernos', () => {
@@ -46,5 +46,44 @@ describe('cartões das missões', () => {
       expect(estadoMissao(m, run, c.inv)).toBe('concluída')
       expect(m.finais[run.no]).toBeTruthy()
     }
+  })
+
+  it('formata o rótulo dos estados em português sem capitalizar a segunda palavra', () => {
+    expect(ESTADO_LABEL.nova).toBe('Nova')
+    expect(ESTADO_LABEL['em andamento']).toBe('Em andamento')
+    expect(ESTADO_LABEL['concluída']).toBe('Concluída')
+  })
+
+  it('persiste ajuda e erros por passagem para impedir evidência independente após voltar, recarregar ou errar', () => {
+    const def = storyOf('ms-entrega', 'A0')!.def
+    const inv = emptyInventory()
+    const recolheu = step(def, WORLD_CATALOG, start(def), inv, 'ms-entrega-recolher')
+    expect(recolheu.ok).toBe(true)
+    if (!recolheu.ok) return
+
+    // 1) Sem ajuda e de primeira → passagem normal → evidência independente.
+    expect(edgeAssisted(recolheu.run, 'ms-entrega-etiqueta')).toBe(false)
+    expect(edgeErrors(recolheu.run, 'ms-entrega-etiqueta')).toBe(0)
+    const idIndep = resolveChallengeEdge('ms-entrega-etiqueta', false, 1, true)
+    expect(idIndep).toBe('ms-entrega-etiqueta')
+    const rIndep = step(def, WORLD_CATALOG, recolheu.run, recolheu.inv, idIndep)
+    expect(rIndep.ok && rIndep.evidencia?.tipo).toBe('independente')
+
+    // 2) Pediu ajuda (tradução/texto/palavra), voltou e recarregou → continua assistida nesta passagem, sem contaminar a outra.
+    const comAjudaSalva = cleanRun(def, JSON.parse(JSON.stringify(markEdgeAssisted(recolheu.run, 'ms-entrega-etiqueta'))))
+    expect(edgeAssisted(comAjudaSalva, 'ms-entrega-etiqueta')).toBe(true)
+    expect(edgeAssisted(comAjudaSalva, 'ms-entrega-confirmar')).toBe(false)
+    const idAssist = resolveChallengeEdge('ms-entrega-etiqueta', edgeAssisted(comAjudaSalva, 'ms-entrega-etiqueta'), 1, true)
+    expect(idAssist).toBe('ms-entrega-etiqueta-ajuda')
+    const rAssist = step(def, WORLD_CATALOG, comAjudaSalva, recolheu.inv, idAssist)
+    expect(rAssist.ok && rAssist.evidencia?.tipo).toBe('assistida')
+
+    // 3) Errou antes de acertar (mesmo sem pedir tradução e mesmo após voltar/recarregar) → sempre assistida.
+    const comErroSalvo = cleanRun(def, JSON.parse(JSON.stringify(markEdgeError(recolheu.run, 'ms-entrega-confirmar'))))
+    expect(edgeErrors(comErroSalvo, 'ms-entrega-confirmar')).toBe(1)
+    const idAposErro = resolveChallengeEdge('ms-entrega-confirmar', false, edgeErrors(comErroSalvo, 'ms-entrega-confirmar') + 1, true)
+    expect(idAposErro).toBe('ms-entrega-confirmar-ajuda')
+    const rErro = step(def, WORLD_CATALOG, comErroSalvo, recolheu.inv, idAposErro)
+    expect(rErro.ok && rErro.evidencia?.tipo).toBe('assistida')
   })
 })

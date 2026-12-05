@@ -34,7 +34,7 @@ const lines: PilotLine[] = [
   {
     id: 'ms-festa-combinar', npc: 'ms-festa-milo', lingua, modalidade: 'falar', cena: 'Milo passa pelo pátio antes de sair para o trabalho e quer contribuir quando voltar',
     nivel: {
-      A0: { fala: 'Hallo! Ich arbeite bis sechs Uhr. Ich bin gern beim Rätselspiel dabei.', glosa: 'Olá! Trabalho até as seis horas. Quero participar do jogo de adivinhas.', ensina: ['de.A1.horas', 'de.A1.convite'],
+      A0: { fala: 'Hallo! Ich arbeite bis sechs Uhr. Ich bin gern beim Rätselspiel dabei.', glosa: 'Olá! Trabalho até as seis horas. Participo com prazer do jogo de adivinhas.', ensina: ['de.A1.horas', 'de.A1.convite'],
         pergunta: 'Combine uma roda de adivinhas depois das seis.',
         opcoes: ['Um fünf Uhr, im Hof?', 'Dann um sieben Uhr im Hof? Ich mache gern mit.', 'Um sechs Uhr bei deiner Arbeit?'], certa: 1,
         opcoesGlosa: ['Às cinco horas, no pátio?', 'Então às sete, no pátio? Participo com prazer.', 'Às seis, no seu trabalho?'],

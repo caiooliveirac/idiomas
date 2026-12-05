@@ -14,7 +14,7 @@ const npcs: Record<string, Npc> = {
   'ms-emprego-dietz': { nome: 'Herr Dietz', papel: 'frequenta a sessão de leitura do parque', lingua },
 }
 const items: ItemDef[] = [
-  { id: 'ms-emprego-elogio', kind: 'documento', nome: 'Dankeskarte für den Empfang', glosa: 'cartão de agradecimento pelo atendimento no guarda-volumes', origem: 'ms-emprego-dietz', usos: [id], raridade: 'incomum', unico: true },
+  { id: 'ms-emprego-elogio', kind: 'lembranca', nome: 'Dankeskarte von der Garderobe', glosa: 'cartão de agradecimento pelo atendimento no guarda-volumes', origem: 'ms-emprego-dietz', usos: [], raridade: 'incomum', unico: true },
   { id: 'ms-emprego-marcador', kind: 'lembranca', nome: 'Lesezeichen mit Regenschirm', glosa: 'marcador de livro com desenho de guarda-chuva', origem: 'ms-emprego-rike', usos: [], raridade: 'incomum', unico: true },
 ]
 const lines: PilotLine[] = [
