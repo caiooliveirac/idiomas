@@ -190,7 +190,8 @@ export const DE_WORLD: World = {
     { kind: 'arena', x: 21, z: 13, station: 'arena', text: ['Arena'] },
     { kind: 'ubahn', x: -24, z: -2, text: ['U', 'Marktplatz'] },
     { kind: 'ambulance', x: -20, z: 9.5, rot: Math.PI / 2 },
-    { kind: 'car', x: 25, z: -6, rot: 0 },
+    // sem carro na praça de Freiburg: destoava da Art Bible (D-105)
+
     LINDEN(-24, -8), LINDEN(-14, -8), LINDEN(12, -8), LINDEN(24, -8, 1.4), LINDEN(-25, 8), LINDEN(-6, 10.5, 1.1), LINDEN(15, 9.5),
     { kind: 'pine', x: 26, z: 3, scale: 1.3 }, { kind: 'pine', x: -26, z: 14, scale: 1.4 }, { kind: 'pine', x: 26, z: -18, scale: 1.2 },
     { kind: 'bench', x: -4, z: 5.5, rot: 0 }, { kind: 'bench', x: 4, z: -5.5, rot: Math.PI }, { kind: 'bench', x: 16, z: -7.5, rot: 0 },
