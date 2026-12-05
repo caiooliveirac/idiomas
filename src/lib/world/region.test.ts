@@ -3,7 +3,7 @@ import { ALTSTADT, ALTSTADT_ASSETS, ALTSTADT_FRANCE_EXIT, LANDSTRASSE } from './
 import { LEGACY_ASSETS, adaptLegacyRegion } from './regionLegacy'
 import { registerRegions, validateRegions } from './regionValidation'
 import { heightAt, type RegionDef } from './region'
-import { DE_WORLD, ES_WORLD, doorOf } from './worlds'
+import { DE_WORLD, ES_WORLD, RPG_RESIDENTS, doorOf } from './worlds'
 
 describe('plantas do mundo conectado', () => {
   it('registra Altstadt e estrada com dados serializáveis', () => {
@@ -18,7 +18,7 @@ describe('plantas do mundo conectado', () => {
       .toEqual(DE_WORLD.buildings.map(b => [b.id, b.station, b.sign?.text, doorOf(b)]))
     expect(ALTSTADT.residents.filter(resident => resident.missionId)
       .map(resident => [resident.name, resident.missionId, resident.greeting]))
-      .toEqual(DE_WORLD.missionNpcs.map(npc => [npc.name, npc.mission, npc.line]))
+      .toEqual(DE_WORLD.missionNpcs.filter(npc => !RPG_RESIDENTS.has(npc.mission)).map(npc => [npc.name, npc.mission, npc.line]))
     expect(ALTSTADT_FRANCE_EXIT.at).toEqual(ALTSTADT.exits[0].at)
     expect(ALTSTADT_FRANCE_EXIT.toRegion).toBe('fr-saint-claire')
     expect(ALTSTADT.terrain.paths[0].points).toContainEqual(ALTSTADT_FRANCE_EXIT.at)
@@ -33,7 +33,7 @@ describe('plantas do mundo conectado', () => {
       .toEqual(world.buildings.map(b => [b.id, b.station, b.sign?.text, doorOf(b)]))
     expect(region.props.map(prop => [prop.at, prop.station, prop.sign]))
       .toEqual(world.props.map(p => [{ x: p.x, z: p.z }, p.station, p.text?.[0]]))
-    expect(region.residents.filter(r => r.missionId).map(r => r.greeting)).toEqual(world.missionNpcs.map(m => m.line))
+    expect(region.residents.filter(r => r.missionId).map(r => r.greeting)).toEqual(world.missionNpcs.filter(m => !RPG_RESIDENTS.has(m.mission)).map(m => m.line))
   })
 
   it('rejeita idioma desconhecido, lote sobreposto, referência de estudo e dependência inválidos', () => {

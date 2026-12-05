@@ -136,6 +136,11 @@ export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark, adv
         <Icon n="scroll" size={16} /><b>Missões</b><span className="num opacity-75">{done}/{qs.length}</span>{npcTodo.length > 0 && <span className="hud-badge">{npcTodo.length}!</span>}
         <span className="ml-auto opacity-70 text-[11px]">{open ? '▾' : '▸'}</span>
       </button>
+      {!open && adv && !adv.done && (
+        <button className="text-left flex gap-2 items-start text-[12.5px] leading-snug hud-adv-row mt-1.5" onClick={onAdv}>
+          <span className="hud-check quest">★</span><span className="min-w-0"><b className="block truncate">{adv.title}</b><span className="opacity-80 line-clamp-2">{adv.step}</span></span>
+        </button>
+      )}
       {open && (
         <div className="grid gap-2 mt-2">
           {adv && (
@@ -144,10 +149,6 @@ export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark, adv
               <span><b>{adv.title}</b> <span className="opacity-80">{adv.done ? 'concluída' : adv.step}</span></span>
             </button>
           )}
-          <button className="text-left grid gap-1" onClick={onBeast}>
-            <span className="flex justify-between gap-2 text-[12.5px]"><b className="truncate">{v.def.name}</b><span className="num opacity-80 flex-none">{v.defeated ? 'caiu' : `${fmt(v.left)}/${fmt(v.hp)}`}</span></span>
-            <Bar frac={v.hp ? v.left / v.hp : 0} tone={v.defeated ? 'var(--ok)' : '#e5484d'} label="HP da fera" h={5} />
-          </button>
           {qs.map((q, i) => (
             <button key={i} className="text-left flex gap-2 items-start text-[12.5px] leading-snug" onClick={() => onQuest(q)} data-done={q.done}>
               <span className={'hud-check ' + (q.done ? 'on' : '')}>{q.done && <Icon n="check" size={11} />}</span>
@@ -159,6 +160,10 @@ export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark, adv
               <span className="hud-check todo">!</span><span><b>{m.name}</b> <span className="opacity-75">tem um desafio</span></span>
             </button>
           ))}
+          <button className="text-left grid gap-1 opacity-85" title="Fera da semana" onClick={onBeast}>
+            <span className="flex justify-between gap-2 text-[12.5px]"><b className="truncate">{v.def.name}</b><span className="num opacity-80 flex-none">{v.defeated ? 'caiu' : `${fmt(v.left)}/${fmt(v.hp)}`}</span></span>
+            <Bar frac={v.hp ? v.left / v.hp : 0} tone={v.defeated ? 'var(--ok)' : '#e5484d'} label="HP da fera" h={5} />
+          </button>
         </div>
       )}
     </div>

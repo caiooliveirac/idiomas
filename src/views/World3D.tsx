@@ -15,7 +15,7 @@ import type { Gear } from '../lib/game/rpg'
 import { TRACKS, type Track } from '../lib/game/economy'
 import type { QuestCheck } from '../lib/game/quests'
 import { missionById } from '../data/missions'
-import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
+import { worldFor, placeNpcs, RPG_RESIDENTS, type Near, type SayCtx, type Look } from '../lib/world/worlds'
 import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
@@ -35,6 +35,8 @@ import { glossForLine } from '../lib/rpg/curriculum'
 import * as store from '../lib/store'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
+import { Talk } from './world3d/talk/Talk'
+import { canTalk, talkStatus, type TalkStatus } from '../lib/speech/convai'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
@@ -108,8 +110,15 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
   const [play, setPlayS] = useState(playPref)
+  const playRef = useRef(play); playRef.current = play
   const [win, setWin] = useState<Win>(null)
   // ao sair da Aventura por qualquer caminho (X, Esc, U, outra janela), grava o que estava adiado e relê o passo
+  // outra parte do jogo (casa, convite) pede a janela Aventura; a aba é escolhida pela própria janela
+  useEffect(() => {
+    const f = () => { if (!playRef.current) setPlay(true); setEnc(null); setRoom(null); setTalk(null); setWin('adv') }
+    addEventListener('idiomas:rpg-abrir', f)
+    return () => removeEventListener('idiomas:rpg-abrir', f)
+  }, [])
   const wasAdv = useRef(false)
   useEffect(() => {
     if (wasAdv.current && win !== 'adv') { store.flushDelayed(); void store.idle().then(() => setQuestTick(t => t + 1)) }
@@ -269,11 +278,19 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const task = curNpc ? curNpc.npc.line.replace(/^\S+!?\s/, '') : null
   const act: null | { label: string; run: () => void } = !cur ? null
     : cur.kind === 'station' ? { label: 'Entrar', run: () => openGo(cur.go!, cur.name) }
+      : cur.kind === 'mission' && RPG_RESIDENTS.has(cur.id) ? { label: 'Abrir a Aventura', run: () => { setTalk(null); setWin('adv') } }
       : cur.kind === 'mission' ? { label: 'Começar a missão', run: () => enter(cur.name, cur.label, { kind: 'mission', id: cur.id }) }
         : curNpc && !curNpc.npc.done ? { label: 'Aceitar', run: () => openGo(curNpc.npc.go, stationName(curNpc.npc.go)) } : null
   // porta: vai direto para a transição, sem conversa
   useEffect(() => { if (talk?.kind === 'station' && cur?.go && play) { const c = cur; setTalk(null); openGo(c.go!, c.name) } }, [talk, play])
   // tocar num morador na vitrine já entra no jogo, com a conversa aberta
+  // D-93: conversa livre por voz com o NPC âncora deste ponto (persona no servidor); a pessoa da aventura tem prioridade
+  const [talkS, setTalkS] = useState<TalkStatus | null>(null)
+  useEffect(() => { void talkStatus().then(setTalkS) }, [])
+  const [chat, setChat] = useState<{ npc: string; name: string } | null>(null)
+  const anchor = !cur || cur.kind === 'station' ? null
+    : [questHere ? quest!.npc! : '', ...Object.keys(QUEST_MARK).filter(k => QUEST_MARK[k] === cur.id), cur.id].find(k => k && canTalk(talkS, p.code, k)) || null
+  useEffect(() => { if (!talk) setChat(null) }, [talk])
   useEffect(() => { if (talk && !play) { setPlayS(true); try { localStorage.setItem(PLAY, '1') } catch { /* sem storage */ } } }, [talk])
 
   // balão sobre a cabeça, preso ao ponto do mundo
@@ -406,7 +423,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             )}
 
             {/* opções da conversa */}
-            {talk && cur && cur.kind !== 'station' && (
+            {talk && chat && (
+              <Talk code={p.code} npc={chat.npc} name={chat.name} level={app.global.langs[p.code]?.level} font={lang?.font} tap={tap}
+                ctx={{ cena: curNpc ? curNpc.npc.line : curMission?.line, missao: questHere ? `${quest!.title}: ${quest!.step}` : '' }}
+                onClose={() => setChat(null)} />
+            )}
+            {talk && !chat && cur && cur.kind !== 'station' && (
               <div className="hud-panel hud-dialog" aria-live="polite">
                 <div className="flex gap-2.5 items-start">
                   <span className="hud-portrait sm"><Icon n={markIcon(cur)} size={20} /></span>
@@ -429,6 +451,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                   {act && <button className="btn sm y" onClick={act.run}>{act.label}</button>}
                   {questHere && <button className="btn sm y" onClick={() => { setTalk(null); setWin('adv') }}><Icon n="quest" size={15} />{quest!.estado === 'nova' ? 'Aventura nova' : 'Aventura'}</button>}
                   {line && <button className="btn sm hud-ghost" onClick={() => say(line)} aria-label="Ouvir a fala"><Icon n="sound" size={16} />Ouvir</button>}
+                  {anchor && <button className="btn sm hud-ghost" onClick={() => setChat({ npc: anchor, name: cur.name })}><Icon n="mic" size={16} />Conversar</button>}
                   <button className="btn sm hud-ghost" onClick={bye}>Até logo</button>
                 </div>
               </div>
@@ -459,9 +482,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                   <i style={{ marginLeft: -22 + knob[0], marginTop: -22 + knob[1] }} />
                 </div>
                 <div className="hud-br">
+                  <div className="hud-br-mini">
                   <button className="hud-roll" onClick={() => eng.current?.roll()} aria-label="Rolar"><Icon n="roll" size={18} /></button>
                   {hud && <button className="hud-roll" onClick={() => setWin('sheet')} aria-label="Ficha"><Icon n="person" size={18} /></button>}
+                  {quest && <button className="hud-roll" onClick={() => setWin('adv')} aria-label="Aventura"><Icon n="quest" size={18} />{quest.estado === 'nova' && <span className="hud-badge">!</span>}</button>}
                   <button className="hud-roll" onClick={() => setWin('journal')} aria-label="Diário"><Icon n="scroll" size={18} />{todo > 0 && <span className="hud-badge">{todo}</span>}</button>
+                  </div>
                   <button className="hud-act" disabled={!near} onClick={() => near && setTalk(near)} aria-label={near ? (near.kind === 'station' ? 'Entrar' : 'Falar') : 'Nada por perto'}>
                     <Icon n={near?.kind === 'station' ? 'door' : 'chat'} size={26} />
                   </button>

@@ -42,7 +42,9 @@ export interface MissionNpc { mission: string; name: string; x: number; z: numbe
 
 /** Aparência: modelo do kit + cores por nome de material. */
 /** `baker` e as `base_*` são do Meshy (só no pacote HD do site; sem ele caem num modelo do kit). */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young'; colors?: Record<string, string>; scale?: number }
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young' | 'kid_girl' | 'kid_boy' | 'dog' | 'keller'; colors?: Record<string, string>; scale?: number
+  /** Semente do sorteio de peças (issue #138): o motor põe o idioma e o id do morador; a mesma semente dá a mesma pessoa. */
+  seed?: string }
 
 export interface World {
   code: string
@@ -156,6 +158,12 @@ const DE_LOOK: Record<string, Look> = {
 
 const LINDEN = (x: number, z: number, s = 1.25): Prop => ({ kind: 'tree', x, z, scale: s })
 
+/** Porta da Frau Keller (RPG-23): a Luna espera aqui quando não está com o jogador. */
+export const KELLER_HOME = { x: 24.5, z: 3.5 }
+/** Moradores do RPG (Aventura) que ficam na lista de missionNpcs só para aparecer e conversar: não são missão do W06.
+ *  O balão oferece a janela Aventura em vez de "Começar a missão"; a voz vem do roteiro do RPG. */
+export const RPG_RESIDENTS = new Set(['keller'])
+
 export const DE_WORLD: World = {
   code: 'de', title: 'Altstadt am Markt', full: true,
   W: 56, D: 46,
@@ -191,6 +199,9 @@ export const DE_WORLD: World = {
     { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
     { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
     { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: { ...DRESS('#b45309', '#c99366', '#1f1410'), model: 'baker' }, line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
+    // RPG-23 (PR #239): a vizinha Frau Keller, dona da Luna, na porta de casa (a casa de fundo da Ostseite).
+    // Modelo `keller` do Meshy quando o pacote tiver; sem ele, o vestido do kit.
+    { mission: 'keller', name: 'Frau Keller · Nachbarin', x: KELLER_HOME.x, z: KELLER_HOME.z, look: { model: 'keller' }, line: 'Hallo! Ich bin Frau Keller, Ihre Nachbarin. Und das hier ist Luna.' },
   ],
   decor: [
     // casas de fundo fechando a praça (fotos de Troyes, CC-BY Lost_Gecko); fora do mapa, sem colisão
@@ -354,7 +365,7 @@ export function genericWorld(code: string, hi: string, accent: string): World {
     ...DE_WORLD, code, title: 'Cidade', full: false,
     buildings: plain,
     props: DE_WORLD.props.filter(p => p.kind !== 'litfass' && p.kind !== 'ubahn').map(p => (p.text ? { ...p, text: [PICTO[p.station || p.mission || ''] || hi] } : p)),
-    missionNpcs: DE_WORLD.missionNpcs.map(m => ({ ...m, name: PICTO[m.mission] || m.mission, line: hi })),
+    missionNpcs: DE_WORLD.missionNpcs.filter(m => m.mission !== 'keller').map(m => ({ ...m, name: PICTO[m.mission] || m.mission, line: hi })),   // a vizinha é de Freiburg
     roleName: Object.fromEntries(Object.keys(DE_NAME).map(k => [k, k])),
     roleLook: GENERIC_LOOK,
     say: (n) => `${hi} ${n.line.replace(/^\S+\s/, '')}`,

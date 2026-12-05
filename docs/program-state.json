@@ -392,7 +392,7 @@
       "title": "Mundo conectado por regiões",
       "wave": 3,
       "depends": ["W21"],
-      "state": "arquitetura decidida (D-92, #130; era D-88/W22 na branch)",
+      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch)",
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
       "prs": [],

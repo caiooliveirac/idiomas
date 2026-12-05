@@ -15,6 +15,11 @@ export const REGIONS = 7
 
 export const BASES = ['baker', 'base_m', 'base_old', 'base_young'] as const
 export type BaseId = (typeof BASES)[number]
+/** Crianças: só entram andando junto de um adulto da cidade (regra de contrato da W21: nunca sozinhas). */
+export const KIDS = ['kid_girl', 'kid_boy'] as const
+export type KidId = (typeof KIDS)[number]
+/** Tudo que o pacote pode recolorir pela máscara. */
+export type FigId = BaseId | KidId | 'dog'
 
 /** Cabelo. Grisalho fica fora até haver textura de fios; o ruivo é um acobreado (o do teste offline saiu saturado demais). */
 export const HAIR: Record<string, Rgb> = {
@@ -53,7 +58,7 @@ const WARDROBE: Record<string, Wardrobe> = {
 }
 
 /** O que cada base aceita. `cima: false` = a malha não tem camada de cima; `keepHair` = peso de ficar com o cabelo da textura. */
-const BASE: Record<BaseId, { cima: boolean; hair: string[]; keepHair?: number; shoes?: Rgb[] }> = {
+const BASE: Record<BaseId | KidId, { cima: boolean; hair: string[]; keepHair?: number; shoes?: Rgb[] }> = {
   baker: { cima: true, hair: ['preto', 'castanho', 'ruivo', 'loiro'] },
   // homem: a barba e a sobrancelha ainda vazam do cabelo no modelo real (manchas no rosto com ruivo/loiro); só tons escuros
   base_m: { cima: false, hair: ['preto', 'castanho'] },
@@ -61,11 +66,14 @@ const BASE: Record<BaseId, { cima: boolean; hair: string[]; keepHair?: number; s
   base_old: { cima: true, hair: ['castanho', 'preto'], keepHair: 0.6 },
   // tênis: claros também
   base_young: { cima: true, hair: ['preto', 'castanho', 'ruivo', 'loiro'], shoes: [[0.92, 0.92, 0.9], [0.1, 0.1, 0.11], [0.62, 0.16, 0.16], [0.3, 0.19, 0.11]] },
+  // crianças: a jardineira da menina é a 'calça'; tênis claros ou escuros
+  kid_girl: { cima: false, hair: ['preto', 'castanho', 'ruivo', 'loiro'], shoes: [[0.92, 0.92, 0.9], [0.86, 0.5, 0.6], [0.1, 0.1, 0.11]] },
+  kid_boy: { cima: false, hair: ['preto', 'castanho', 'ruivo', 'loiro'], shoes: [[0.92, 0.92, 0.9], [0.1, 0.1, 0.11], [0.3, 0.19, 0.11]] },
 }
 
 export interface Variant {
   seed: string
-  base: BaseId
+  base: FigId
   hair: string | null
   skin: string
   /** Cor nova por índice de região; null = fica como na textura. */
@@ -98,7 +106,7 @@ export function rng(seed: number): () => number {
 const dist = (a: Rgb, b: Rgb) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
 /** A pessoa da semente `idioma:id`. `bases` restringe o sorteio (ex.: às bases que o pacote tem). */
-export function variantFor(lang: string, id: string, bases: readonly BaseId[] = BASES): Variant {
+export function variantFor(lang: string, id: string, bases: readonly (BaseId | KidId)[] = BASES): Variant {
   const seed = `${lang}:${id}`
   const r = rng(hashSeed(seed))
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]
@@ -128,6 +136,32 @@ export function variantFor(lang: string, id: string, bases: readonly BaseId[] = 
   colors[REGION.calca] = calca
   colors[REGION.sapatos] = sapatos
   return { seed, base, hair, skin, colors, height: Math.round(height * 1000) / 1000, width: Math.round(width * 1000) / 1000 }
+}
+
+/** Criança da família: mesma pele do adulto e, na metade das vezes, o mesmo cabelo; roupa e altura próprias. */
+export function kidVariantFor(lang: string, id: string, kid: KidId, parent: Variant): Variant {
+  const v = variantFor(lang, id, [kid])
+  const r = rng(hashSeed(`${lang}:${id}:familia`))
+  const hair = parent.hair && r() < 0.5 ? parent.hair : v.hair
+  const colors = [...v.colors]
+  colors[REGION.pele] = parent.colors[REGION.pele]
+  colors[REGION.cabelo] = hair ? HAIR[hair] : colors[REGION.cabelo]
+  return { ...v, skin: parent.skin, hair, colors, height: Math.round((0.96 + r() * 0.08) * 1000) / 1000, width: 1 }
+}
+
+/** Pelagem do cachorro: 'camisa' é o pelo principal e 'cima' o pelo claro (peito, patas). null = caramelo da textura. */
+export const FUR: Record<string, { pelo: Rgb | null; claro: Rgb | null }> = {
+  caramelo: { pelo: null, claro: null },
+  preto: { pelo: [0.05, 0.045, 0.045], claro: [0.88, 0.86, 0.82] },
+  chocolate: { pelo: [0.3, 0.17, 0.1], claro: [0.55, 0.4, 0.28] },
+  creme: { pelo: [0.86, 0.76, 0.6], claro: [0.92, 0.9, 0.86] },
+}
+export function dogVariantFor(lang: string, id: string): Variant {
+  const seed = `${lang}:${id}`, r = rng(hashSeed(seed))
+  const fur = Object.keys(FUR)[Math.floor(r() * Object.keys(FUR).length)]
+  const colors: (Rgb | null)[] = Array.from({ length: REGIONS }, () => null)
+  colors[REGION.camisa] = FUR[fur].pelo; colors[REGION.cima] = FUR[fur].claro
+  return { seed, base: 'dog', hair: fur, skin: '', colors, height: Math.round((0.85 + r() * 0.3) * 1000) / 1000, width: 1 }
 }
 
 // ---------------------------------------------------------------- tint (as contas que o shader recebe prontas)
@@ -173,6 +207,24 @@ export interface Extra {
   speed: number
   /** Onde começa no percurso (0..1). */
   phase: number
+  /** Adulto, criança ou cachorro. Criança e cachorro sempre seguem um adulto. */
+  kind?: 'adulto' | 'crianca' | 'cao'
+  /** Acompanhante: mesmo relógio do líder, percurso paralelo a `side` metros dele. */
+  follow?: { leader: string; side: number }
+}
+
+/** Opções de acompanhantes: até `families` adultos com uma criança e até `dogs` adultos com um cachorro. */
+export interface Companions { kids?: readonly KidId[]; dog?: boolean; families?: number; dogs?: number }
+/** Criança anda a esta distância lateral do adulto (regra: no máximo 1,5 m). */
+export const KID_SIDE_M = 0.75
+export const DOG_SIDE_M = 0.8
+
+/** Percurso paralelo: cada ponto deslocado `side` metros para a direita do sentido de ida. */
+export function offsetRoute(route: { x: number; z: number }[], side: number): { x: number; z: number }[] {
+  const [a, b] = [route[0], route[route.length - 1]]
+  const len = Math.hypot(b.x - a.x, b.z - a.z) || 1
+  const nx = (b.z - a.z) / len, nz = -(b.x - a.x) / len
+  return route.map(p => ({ x: Math.round((p.x + nx * side) * 1000) / 1000, z: Math.round((p.z + nz * side) * 1000) / 1000 }))
 }
 
 /** Figurante com o rosto de um personagem com nome não chega a menos disto do original. */
@@ -211,7 +263,7 @@ export function routesDist(p: { x: number; z: number }[], q: { x: number; z: num
  * (2,5 m de cada morador de missão) e, quando usam a base de um personagem com nome (a `baker` é a Frau Yilmaz),
  * a pelo menos SAME_FACE_M dele. `bases` são as bases que o pacote do site tem com máscara.
  */
-export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES, avoid: readonly { x: number; z: number }[] = []): Extra[] {
+export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES, avoid: readonly { x: number; z: number }[] = [], comp: Companions = {}): Extra[] {
   if (!bases.length) return []
   const col = colliders(w, w.decor)
   const free = (x: number, z: number) => { const [rx, rz] = resolve(w, col, x, z, 0.7); return Math.abs(rx - x) < 1e-6 && Math.abs(rz - z) < 1e-6 }
@@ -244,14 +296,45 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES, avo
       const a = point(), b = point(), d = Math.hypot(b.x - a.x, b.z - a.z)
       if (d < 9 || d > 30 || !clear(a, b)) continue
       const cand = [a, b]
-      if (ok(cand, variant.base)) route = cand
+      if (ok(cand, variant.base as BaseId)) route = cand
       else if (!spare) { const other = bases.find(x => x !== variant.base && ok(cand, x)); if (other) spare = { route: cand, base: other } }
     }
     // nenhum percurso longe de quem tem o mesmo rosto: troca a base, não a regra
     if (!route && spare) { variant = variantFor(w.code, id, [spare.base]); route = spare.route }
     if (!route) continue
-    out.push({ id, variant, route, speed: 1.05 + r() * 0.3, phase: r() })
+    out.push({ id, variant, route, speed: 1.05 + r() * 0.3, phase: r(), kind: 'adulto' })
   }
+  // acompanhantes: percurso paralelo ao do adulto, com o mesmo relógio (andam lado a lado, param juntos)
+  const kids = comp.kids || [], wantFam = kids.length ? Math.min(comp.families ?? 2, 2) : 0, wantDog = comp.dog ? Math.min(comp.dogs ?? 2, 2) : 0
+  const adults = out.filter(e => e.variant.base !== 'baker')   // a Frau Yilmaz-figurante não leva ninguém (o rosto é de personagem)
+  const busy = new Set<string>()
+  const fits = (leader: Extra, side: number) => {
+    const rt = offsetRoute(leader.route, side)
+    if (!clear(rt[0], rt[rt.length - 1])) return null
+    if (!named.every(m => routeDist(rt, m.x, m.z) >= 2.5) || !avoid.every(p => routeDist(rt, p.x, p.z) >= 1.5)) return null
+    if (routeDist(rt, w.spawn.x, w.spawn.z) < 2) return null
+    // longe dos outros (menos do próprio líder e de quem já anda com ele)
+    if (!out.every(e => e.id === leader.id || e.follow?.leader === leader.id || routesDist(rt, e.route) > 1.2)) return null
+    return rt
+  }
+  const attach = (kind: 'crianca' | 'cao', want: number, sideM: number) => {
+    let made = 0
+    for (const leader of adults) {
+      if (made >= want || busy.has(leader.id)) continue
+      const rs2 = rng(hashSeed(`${w.code}:${leader.id}:${kind}`))
+      const first = rs2() < 0.5 ? 1 : -1
+      const side = [first * sideM, -first * sideM].map(sd => ({ sd, rt: fits(leader, sd) })).find(x => x.rt)
+      if (!side) continue
+      const id = `${leader.id}-${kind === 'crianca' ? 'filho' : 'cao'}`
+      const variant = kind === 'crianca'
+        ? kidVariantFor(w.code, id, kids[Math.floor(rs2() * kids.length)], leader.variant)
+        : dogVariantFor(w.code, id)
+      out.push({ id, variant, route: side.rt!, speed: leader.speed, phase: leader.phase, kind, follow: { leader: leader.id, side: side.sd } })
+      busy.add(leader.id); made++
+    }
+  }
+  attach('crianca', wantFam, KID_SIDE_M)
+  attach('cao', wantDog, DOG_SIDE_M)
   return out
 }
 

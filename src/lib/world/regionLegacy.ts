@@ -1,7 +1,7 @@
 // Adapta a planta leve do W21. O pacote HD do W21 continua exclusivo daquela vista.
 import { greet, type Npc } from '../game/city'
 import type { Lang } from '../languages'
-import { arenaWalls, colliders, doorOf, placeNpcs, type BuildingStyle, type PropKind, type World } from './worlds'
+import { arenaWalls, colliders, doorOf, placeNpcs, RPG_RESIDENTS, type BuildingStyle, type PropKind, type World } from './worlds'
 import kit from './kit.json'
 import type { Obstacle, Point, RegionDef } from './region'
 import type { RegionAssets } from './regionValidation'
@@ -67,7 +67,8 @@ export function adaptLegacyRegion(world: World, options: Options): RegionDef {
   const residents = [
     ...world.missionNpcs.map(m => ({
       id: m.mission, at: { x: m.x, z: m.z }, name: m.name, greeting: m.line,
-      appearance: { light: 'resident/worker' }, missionId: m.mission,
+      // moradora do RPG (Frau Keller) não é missão do caderno: entra como moradora comum
+      appearance: { light: 'resident/worker' }, ...(RPG_RESIDENTS.has(m.mission) ? {} : { missionId: m.mission }),
     })),
     ...placeNpcs(world, publicRoles).map(p => ({
       id: p.npc.id,

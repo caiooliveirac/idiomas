@@ -17,6 +17,7 @@ export interface Edge {
   npc?: string // quem precisa estar presente
   requer?: Record<string, number>
   flags?: string[] // fatos que o jogador precisa ter descoberto
+  sem?: string[] // fatos que fecham esta passagem (ex.: já tem um cuco; já sabe quem fez)
   tomar?: Record<string, number>
   dar?: Record<string, number>
   marca?: string[] // fatos descobertos ao passar
@@ -27,6 +28,13 @@ export interface Edge {
   assistida?: boolean // a mesma passagem com ajuda: avança, mas a evidência sai como assistida
   viagem?: { de: string; para: string } // ids de região (atlas da #122)
   montar?: string // id de coleção montada ao passar
+  // Skill e evento abrem rotas a mais, nunca a única: o validador explora sem nenhuma skill e sem evento,
+  // então toda quest precisa terminar sem elas (skills.ts, calendar.ts).
+  skill?: { id: string; nivel: number }
+  evento?: string // só existe enquanto o evento do calendário está ativo (ou em reprise)
+  treina?: string[] // skills que esta ação pratica (skills nascem das ações)
+  lembra?: { npc: string; fato: string } // o NPC guarda este fato na memória (bonds.lembrar)
+  com?: string // só existe com este companheiro junto (vínculo com companhia ligada, bonds.ts); nunca a única rota
 }
 
 export interface QNode {
@@ -73,6 +81,9 @@ export interface Run {
 
 export interface Ctx {
   ausentes?: readonly string[] // NPCs fora do lugar agora (rotina, viagem, evento)
+  skills?: Readonly<Record<string, number>> // nível de cada skill do personagem
+  eventos?: readonly string[] // eventos do calendário ativos agora
+  companheiros?: readonly string[] // vínculos que acompanham o jogador agora (ids de BondDef)
 }
 
 export const ASSISTED_FROM = 4 // a partir da glosa/tradução, a evidência conta como assistida
@@ -92,7 +103,11 @@ export const opIdOf = (def: QuestDef, e: Edge) => `quest:${def.id}@${def.version
 // Por que a passagem não está disponível agora, ou null se está.
 export function blocked(def: QuestDef, run: Run, inv: Inventory, e: Edge, ctx: Ctx = {}): string | null {
   if (e.npc && ctx.ausentes?.includes(e.npc)) return `${e.npc} não está aqui agora`
+  if (e.evento && !ctx.eventos?.includes(e.evento)) return `só durante: ${e.evento}`
+  if (e.com && !ctx.companheiros?.includes(e.com)) return `só com: ${e.com}`
+  if (e.skill && (ctx.skills?.[e.skill.id] || 0) < e.skill.nivel) return `precisa de ${e.skill.id} ${e.skill.nivel}`
   for (const f of e.flags || []) if (!run.flags.includes(f)) return `falta descobrir: ${f}`
+  for (const f of e.sem || []) if (run.flags.includes(f)) return `já feito: ${f}`
   for (const [id, n] of Object.entries(e.requer || {})) if (count(inv, id) < n) return `falta ${id}`
   const done = inv.ops.includes(opIdOf(def, e))
   if (!done) for (const [id, n] of Object.entries(e.tomar || {})) if (count(inv, id) < n) return `falta ${id}`

@@ -1,7 +1,7 @@
 // W21 (issue #156): sorteio dos figurantes (semente → base, cores por região, proporções) e percursos.
 import { describe, it, expect } from 'vitest'
 import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve } from './worlds'
-import { variantFor, extrasFor, tints, along, routeDist, routesDist, reverseT, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
+import { variantFor, extrasFor, tints, along, routeDist, routesDist, reverseT, KIDS, KID_SIDE_M, kidVariantFor, dogVariantFor, FUR, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
 
 const ids = Array.from({ length: 400 }, (_, i) => `figurante-${i + 1}`)
 const sat = ([r, g, b]: Rgb) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0 }
@@ -166,4 +166,53 @@ describe('figurantes da cidade', () => {
   })
 
   it('sem base com máscara, sem figurante', () => { expect(extrasFor(DE_WORLD, 7, [])).toEqual([]) })
+})
+
+describe('famílias e cães (acompanhantes)', () => {
+  const comp = { kids: KIDS, dog: true, families: 2, dogs: 2 }
+  for (const w of [DE_WORLD, ES_WORLD]) {
+    it(`${w.code}: até 2 crianças e 2 cães, cada um com um adulto, criança a no máximo 1,5 m durante 600 s`, () => {
+      const ex = extrasFor(w, 7, BASES, [], comp)
+      const kids = ex.filter(e => e.kind === 'crianca'), dogs = ex.filter(e => e.kind === 'cao')
+      expect(kids.length).toBeGreaterThanOrEqual(1); expect(kids.length).toBeLessThanOrEqual(2)
+      expect(dogs.length).toBeGreaterThanOrEqual(1); expect(dogs.length).toBeLessThanOrEqual(2)
+      const byId = new Map(ex.map(e => [e.id, e]))
+      const leaders = [...kids, ...dogs].map(e => e.follow!.leader)
+      expect(new Set(leaders).size).toBe(leaders.length)              // um acompanhante por adulto
+      for (const f of [...kids, ...dogs]) {
+        const lead = byId.get(f.follow!.leader)!
+        expect(lead.kind).toBe('adulto'); expect(lead.variant.base).not.toBe('baker')
+        expect(KIDS.includes(f.variant.base as never) || f.variant.base === 'dog').toBe(true)
+        for (let t = 0; t < 600; t += 0.5) {
+          const a = along(lead, t), b = along(f, t)
+          const d = Math.hypot(a.x - b.x, a.z - b.z)
+          expect(d).toBeLessThanOrEqual(1.5)
+          if (f.kind === 'crianca') expect(d).toBeCloseTo(KID_SIDE_M, 2)
+        }
+      }
+      // ninguém atravessa ninguém: fora do próprio par, mais de 1,2 m entre quaisquer dois a cada 0,5 s
+      for (let t = 0; t < 600; t += 0.5) for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) {
+        const [p, q] = [ex[i], ex[j]]
+        if (p.follow?.leader === q.id || q.follow?.leader === p.id || (p.follow && p.follow.leader === q.follow?.leader)) continue
+        const a = along(p, t), b = along(q, t)
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.2)
+      }
+      // percurso do acompanhante também em chão livre
+      const col = colliders(w, w.decor)
+      for (const f of [...kids, ...dogs]) for (const p of f.route) { const [rx, rz] = resolve(w, col, p.x, p.z, 0.4); expect(Math.hypot(rx - p.x, rz - p.z)).toBeLessThan(1e-6) }
+    })
+  }
+  it('sem as opções (celular), só adultos', () => {
+    const ex = extrasFor(DE_WORLD, 3, BASES, [])
+    expect(ex.length).toBeLessThanOrEqual(3)
+    expect(ex.every(e => e.kind === 'adulto' && !e.follow)).toBe(true)
+  })
+  it('criança herda a pele do adulto; cão tem pelagem da lista', () => {
+    const parent = variantFor('de', 'figurante-1', ['base_m'])
+    const k = kidVariantFor('de', 'figurante-1-filho', 'kid_girl', parent)
+    expect(k.base).toBe('kid_girl'); expect(k.colors[1]).toEqual(parent.colors[1]); expect(k.skin).toBe(parent.skin)
+    const d = dogVariantFor('de', 'x')
+    expect(d.base).toBe('dog'); expect(Object.keys(FUR)).toContain(d.hair)
+    expect(d.height).toBeGreaterThanOrEqual(0.85); expect(d.height).toBeLessThanOrEqual(1.15)
+  })
 })

@@ -69,7 +69,9 @@ describe('roteiro dirigido dos moradores (D-90)', () => {
     const s = (await import('../../audio/de/npc/script.json')).default as any
     const { DE_WORLD } = await import('./world/worlds')
     const greet = new Set(s.clips.map((c: any) => c.de))
-    for (const m of DE_WORLD.missionNpcs) expect(greet.has(m.line), m.mission).toBe(true)
+    const { RPG_RESIDENTS } = await import('./world/worlds')
+    // a Frau Keller (RPG-23) fala pelo roteiro do RPG (PR #239), não pelo da banca
+    for (const m of DE_WORLD.missionNpcs) if (!RPG_RESIDENTS.has(m.mission)) expect(greet.has(m.line), m.mission).toBe(true)
   })
 })
 
@@ -94,5 +96,22 @@ describe('falas da missão-piloto com voz dirigida', () => {
         expect((l.nivel as any)[band].fala, c.id).toBe(c.de)
       }
     }
+  })
+})
+
+describe('falas da Luna com voz dirigida (PR #239)', () => {
+  it('cada entrada luna/ casa com o texto de luna.ts, na voz fixa do NPC', async () => {
+    const { LUNA_LINES, LUNA_GREETINGS } = await import('./rpg/luna')
+    const { npcVoice } = await import('./voices')
+    const s = (await import('../../audio/de/npc/script.json')).default as any
+    const mine = s.clips.filter((x: any) => x.key?.startsWith('luna/'))
+    expect(mine.length).toBe(15)
+    for (const c of mine) {
+      const [, id, band] = c.key.split('/')
+      const want = id === 'greet' ? (LUNA_GREETINGS as any)[band].de : (LUNA_LINES.find(x => x.id === id)!.nivel as any)[band].fala
+      expect(c.de, c.id).toBe(want)
+    }
+    expect(npcVoice('de', 'frau-keller')).toBe('1iF3vHdwHKuVKSPDK23Z')
+    expect(npcVoice('de', 'dr-aydin')).toBe('coPfQIqaxowKv5u2s2bV')
   })
 })
