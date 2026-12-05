@@ -34,22 +34,35 @@ PYTHONDONTWRITEBYTECODE=1 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers uv run --wit
 
 O [roteiro de revisão](revisao.py) usa o fallback 2.5D da aplicação real, no mesmo viewport
 390×844 (opcionalmente `RENDER=3d` para WebGL por software). Injeta falhas locais temporárias
-em cinco pontos: intenção, inventário, memória, procedência e confirmação final. Exige entrega
+em seis pontos: intenção, inventário, memória, procedência, fila W01 e confirmação final. Exige entrega
 pendente após a falha, retomada com exatamente 6 €, um cartão, uma operação, uma memória e
-procedência correta. Para memória e procedência, recarrega a página antes da retomada;
+procedência correta. Para memória, procedência e fila W01, recarrega a página antes da retomada;
 para os demais, retoma na mesma sessão. Em todos, abre Aprendi após a entrega, sem reabrir a
 Aventura: “seguir instruções de trabalho” muda de nova para usada sem ajuda, com um único
 evento W01. Também confere a fala persistida em Pessoas.
 
 - [Resultados da revisão](resultados-revisao.json).
+- [Regressão da fila de evidências W01 (achado 4810873368)](resultados-revisao-evidencia.json):
+  `MODO=evidencia` no build atualizado, com `npm run preview -- --host 127.0.0.1 --port 4177`.
+  Somente a escrita de `id:evq:local` lança `QuotaExceededError`, enquanto carteira, memória
+  e procedência gravam normalmente. A entrega fica pendente, sem evento W01 e com a unidade
+  "seguir instruções de trabalho" ainda nova em Aprendi. Após recarregar, desliga a rede e retoma:
+  entrega confirmada, 6 € (sem salário duplicado), cartão, operação, memória e evidência únicos;
+  Aprendi muda para "usada sem ajuda" imediatamente. Sem erro JavaScript.
 - [Reteste dos desfechos recusado e recuperado no build corrigido](resultados-reteste.json): roteiro original `forno.py`, `MODO=ruim-entregue` e `MODO=recuperada`, servidor `npm run preview -- --host 127.0.0.1 --port 4177`, WebGL por software. B1 recusada com 0 €; A0 recuperada offline após reload, 4 € e ajuda registrada. Ambos sem erro JS.
 - Testes em `src/lib/rpg/fornoSave.test.ts` exercitam o store real com falhas de localStorage
   e um adaptador de banco fictício que retorna `unavailable` na primeira tentativa: mesmo com
-  a fila ociosa antes do retry, a confirmação espera o sucesso efetivo.
+  a fila ociosa antes do retry, a confirmação espera o sucesso efetivo. O teste usa o log de
+  eventos real para simular quota excedida só na fila W01, com e sem UID, e comprova que o
+  evento não fica restrito à memória nem é repassado à UI antes da gravação durável.
 
 | Entrega pendente após falha da carteira | Aprendi na mesma sessão após retomar |
 |---|---|
 | ![Retomar entrega](revisao-pendente.jpg) | ![Evidência atualizada](revisao-aprendi.jpg) |
+
+| Falha de quota só na fila W01 | Aprendi sem evidência durável | Aprendi após retomar offline |
+|---|---|---|
+| ![Entrega pendente com salário já gravado](fila-pendente.jpg) | ![Unidade ainda nova](fila-aprendi-nova.jpg) | ![Unidade usada sem ajuda](fila-aprendi-retomada.jpg) |
 
 ## Capturas
 
