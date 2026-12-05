@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { applyOp, count, emptyInventory, type Inventory } from './items'
 import { WORLD_CATALOG } from './stories'
-import { emptyCasa } from './casa'
+import { certasDe, cleanCasa, emptyCasa, responderVisita } from './casa'
 import { SOLAR, ensolarado, instalarSolar, metas, receberStrom, repararLaube, stromDoDia } from './melhorias'
 import { LAUBENDACH, beetesDe, emptyGarten, plantar } from './imoveis'
 
@@ -30,12 +30,27 @@ describe('melhorias da casa', () => {
     const dias = ['2026-12-01', '2026-12-02', '2026-12-03']
     expect(dias.filter(ensolarado).length).toBe(2)
     const nublado = dias.find(d => !ensolarado(d))!, sol = dias.find(ensolarado)!
-    expect(stromDoDia(inv, nublado).estado).toBe('nublado')
-    const r = receberStrom(inv, cat, sol)
+    expect(stromDoDia(inv, nublado, 'neubau').estado).toBe('nublado')
+    const r = receberStrom(inv, cat, sol, 'neubau')
     if (r.ok === false) throw new Error(r.motivo)
     expect(count(r.inv, 'euro')).toBe(1)
-    const de_novo = receberStrom(r.inv, cat, sol)
+    const de_novo = receberStrom(r.inv, cat, sol, 'neubau')
     expect(de_novo.ok && count(de_novo.inv, 'euro')).toBe(1)
+  })
+
+  it('de volta ao Altbau ou à WG, o módulo fica guardado e não gera (Codex #337)', () => {
+    const inv = com({ [SOLAR]: 1 })
+    const sol = ['2026-12-01', '2026-12-02', '2026-12-03'].find(ensolarado)!
+    expect(stromDoDia(inv, sol, 'altbau').estado).toBe('guardado')
+    expect(receberStrom(inv, cat, sol, 'wg').ok).toBe(false)
+  })
+
+  it('visitas certas contam desde sempre, mesmo quando o log de 30 dias esquece (Codex #337)', () => {
+    let st = emptyCasa()
+    for (let d = 1; d <= 40; d++) st = responderVisita(st, `2026-11-${String(d).padStart(2, '0')}`, { npc: 'herr-brandt', item: 'x' } as any, true)
+    expect(Object.keys(st.visitas).length).toBeLessThanOrEqual(30)
+    expect(metas(emptyInventory(), st).find(m => m.id === 'visitas')!.feito).toBe(true)
+    expect(certasDe(cleanCasa(JSON.parse(JSON.stringify(st))))).toBe(40)
   })
 
   it('telhado da Laube: 4 € ou Fabricação 1; abre o quarto canteiro', () => {

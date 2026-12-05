@@ -13,7 +13,7 @@
 import { applyOp, count, type Catalog, type Inventory, type ItemDef, type OpResult } from './items'
 import type { CasaState } from './casa'
 import type { StoryPack } from './stories'
-import { inquilinoDe } from './casa'
+import { certasDe, inquilinoDe } from './casa'
 import { eDono } from './banca'
 import { GARTEN_SCHLUESSEL, LAUBENDACH, lojistaDe, temGarten } from './imoveis'
 
@@ -55,16 +55,18 @@ const diaIx = (dia: string) => Math.floor(Date.parse(`${dia}T00:00:00Z`) / 864e5
 // Tempo determinístico (não é previsão real): dois dias de sol a cada três.
 export const ensolarado = (dia: string) => diaIx(dia) % 3 !== 0
 
-export type Strom = { estado: 'sem-modulo' | 'nublado' | 'recebido' | 'a-receber'; valor: number }
-export function stromDoDia(inv: Inventory, dia: string): Strom {
+// O módulo vai junto na mudança, mas só gera onde a casa deixa instalar (SOLAR_ONDE).
+export type Strom = { estado: 'sem-modulo' | 'guardado' | 'nublado' | 'recebido' | 'a-receber'; valor: number }
+export function stromDoDia(inv: Inventory, dia: string, moradia: string): Strom {
   if (count(inv, SOLAR) === 0) return { estado: 'sem-modulo', valor: 0 }
+  if (!(SOLAR_ONDE[moradia] || SOLAR_ONDE.wg).pode) return { estado: 'guardado', valor: 0 }
   if (inv.ops.includes(`casa:strom:${dia}`)) return { estado: 'recebido', valor: 1 }
   return ensolarado(dia) ? { estado: 'a-receber', valor: 1 } : { estado: 'nublado', valor: 0 }
 }
-export function receberStrom(inv: Inventory, cat: Catalog, dia: string): OpResult {
-  const s = stromDoDia(inv, dia)
+export function receberStrom(inv: Inventory, cat: Catalog, dia: string, moradia: string): OpResult {
+  const s = stromDoDia(inv, dia, moradia)
   if (s.estado === 'recebido') return { ok: true, inv, repetida: true }
-  if (s.estado !== 'a-receber') return { ok: false, inv, motivo: s.estado === 'nublado' ? 'Hoje está nublado: o módulo quase não gera.' : 'Sem módulo instalado.' }
+  if (s.estado !== 'a-receber') return { ok: false, inv, motivo: s.estado === 'nublado' ? 'Hoje está nublado: o módulo quase não gera.' : s.estado === 'guardado' ? (SOLAR_ONDE[moradia] || SOLAR_ONDE.wg).porque + ' O módulo fica guardado.' : 'Sem módulo instalado.' }
   return applyOp(inv, { id: `casa:strom:${dia}`, kind: 'obter', add: { euro: 1 } }, cat)
 }
 
@@ -80,7 +82,7 @@ export function repararLaube(inv: Inventory, cat: Catalog, fabricacao: number): 
 export interface Meta { id: string; nome: string; feito: boolean; dica: string }
 export function metas(inv: Inventory, st: CasaState): Meta[] {
   const expostos = Object.values(st.expostos).reduce((n, l) => n + l.length, 0)
-  const visitasCertas = Object.values(st.visitas).flat().filter(v => v.certo).length
+  const visitasCertas = certasDe(st)
   return [
     { id: 'apartamento', nome: 'Sair da WG', feito: st.moradia !== 'wg', dica: 'Diário: "Um apartamento só seu".' },
     { id: 'inquilino', nome: 'Sublocar o quarto', feito: !!inquilinoDe(inv), dica: 'Diário: "Sublocar o quarto da WG".' },

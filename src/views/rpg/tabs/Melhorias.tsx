@@ -31,7 +31,7 @@ export function Melhorias({ inv, st, fabricacao, onInv }: { inv: Inventory; st: 
   const jardim = temGarten(inv), dach = count(inv, LAUBENDACH) > 0
   if (!temModulo && !instalado && !jardim) return null
   const onde = SOLAR_ONDE[st.moradia] || SOLAR_ONDE.wg
-  const strom = stromDoDia(inv, dia)
+  const strom = stromDoDia(inv, dia, st.moradia)
   const ordem = shuffled('casa-anmeldung', ANMELDUNG.opcoes.length)
   const aplicar = (r: ReturnType<typeof receberStrom>, ok: string) => { if (r.ok === false) setMsg(r.motivo); else { onInv?.(r.inv); setMsg(ok) } }
   return (
@@ -48,8 +48,8 @@ export function Melhorias({ inv, st, fabricacao, onInv }: { inv: Inventory; st: 
         </div>}
       </div>}
       {instalado && <div className="text-[13.5px] mb-3">
-        <b lang="de">Balkonkraftwerk</b>: {strom.estado === 'a-receber' ? <button className="btn sm ml-1" onClick={() => aplicar(receberStrom(inv, WORLD_CATALOG, dia), 'Economia de hoje: +1 €.')}>Dia de sol: anotar a economia (1 €)</button>
-          : strom.estado === 'recebido' ? 'a economia de hoje já está na Bolsa.' : <span lang="de">Heute bewölkt</span>}
+        <b lang="de">Balkonkraftwerk</b>: {strom.estado === 'a-receber' ? <button className="btn sm ml-1" onClick={() => aplicar(receberStrom(inv, WORLD_CATALOG, dia, st.moradia), 'Economia de hoje: +1 €.')}>Dia de sol: anotar a economia (1 €)</button>
+          : strom.estado === 'recebido' ? 'a economia de hoje já está na Bolsa.' : strom.estado === 'guardado' ? `guardado. ${onde.porque}` : <span lang="de">Heute bewölkt</span>}
       </div>}
       {jardim && <div className="text-[13.5px]">
         <b lang="de">Laubendach</b>: {dach ? 'telhado novo; a casinha guarda as ferramentas e o jardim ganhou um quarto canteiro.'
