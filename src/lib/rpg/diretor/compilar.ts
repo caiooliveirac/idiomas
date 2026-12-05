@@ -1,3 +1,4 @@
+import { FIOS } from './direcao'
 import { validate } from '../validate'
 import { start, step, type QuestDef, type Edge, type Run, type Ctx } from '../quest'
 import { WORLD_CATALOG, WORLD_NPCS, type Story } from '../stories'
@@ -139,6 +140,7 @@ export function compilar(f: Familia, s: Slots, c: Contexto, id: string, semente:
       memoriaNarrativa: [
         ...(gancho ? [{ chave: 'gancho-anterior', valor: gancho.texto.slice(0, 300) }] : []),
         ...Object.values(c.fatos).filter(x =>
+          FIOS.some(fio => fio.para === f.id && fio.fato === x.chave) ||
           [f.id, s.pessoa.id, s.objeto.id, s.lugar.id].some(k => x.chave.split(':').includes(k)) ||
           [f.requer, s.incidente.requer, s.pessoa.requer, s.objeto.requer, s.lugar.requer].some(req => req?.fatos?.some(y => y.chave === x.chave)))
           .sort((a, b) => b.dia.localeCompare(a.dia) || a.chave.localeCompare(b.chave))

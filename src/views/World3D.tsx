@@ -20,7 +20,10 @@ import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
 import { mapMarks, withQuest, QUEST_MARK, type Mark } from './world3d/hud/marks'
-import { placeMarks, nearPlace } from './world3d/hud/places'
+import { carregarDiretor } from '../lib/rpg/diretor/save'
+import { encontrosNaRua } from '../lib/rpg/diretor/rua'
+import type { EstadoDiretor } from '../lib/rpg/diretor/types'
+import { placeMarks, nearPlace, portasComEncontro } from './world3d/hud/places'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
@@ -130,7 +133,21 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   // ids do pacote HD do site (casas de fundo com porta); no Artifact fica null e essas portas não aparecem
   const [hdIds, setHdIds] = useState<Set<string> | null>(null)
   useEffect(() => { let on = true; void import('./world3d/build').then(m => m.hdManifest()).then(x => { if (on) setHdIds(x) }); return () => { on = false } }, [])
-  const marks = useMemo(() => withQuest([...mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), ...placeMarks(world, hdIds)], [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites, hdIds])
+  const [diretorRua, setDiretorRua] = useState<EstadoDiretor | null>(null)
+  const [horaRua, setHoraRua] = useState(() => Math.floor(Date.now() / 60_000))
+  useEffect(() => {
+    if (p.code !== 'de') return
+    const t = setInterval(() => setHoraRua(Math.floor(Date.now() / 60_000)), 60_000)
+    return () => clearInterval(t)
+  }, [p.code])
+  useEffect(() => {
+    let on = true
+    setDiretorRua(null)
+    if (p.code === 'de') void carregarDiretor().then(w => { if (on) setDiretorRua(w) }).catch(() => {})
+    return () => { on = false }
+  }, [p.code, questTick])
+  const encontrosRua = useMemo(() => encontrosNaRua(diretorRua, new Date(horaRua * 60_000)), [diretorRua, horaRua])
+  const marks = useMemo(() => withQuest([...portasComEncontro(world, mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), encontrosRua), ...placeMarks(world, hdIds, encontrosRua)], [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites, hdIds, encontrosRua])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [engNear, setNear] = useState<Near | null>(null)
   /** Portas dos lugares da Aventura (padaria, mural…): o motor não as conhece, então o HUD mede a distância. */
@@ -260,7 +277,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       setTalk(null); setWin(null)
       setFade({ name: who || 'Aventura', sub: marks.find(m => m.go === target)?.label || '' })
       const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-      setTimeout(() => { setFade(null); dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba: target.slice(5) } })) }, reduce ? 0 : 520)
+      const [, aba, aventura] = target.split(':')
+      setTimeout(() => { setFade(null); dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba, aventura } })) }, reduce ? 0 : 520)
       return
     }
     if (target.startsWith('#')) { setPlay(false); goTo(target) }

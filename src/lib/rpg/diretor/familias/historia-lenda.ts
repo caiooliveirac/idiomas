@@ -3,7 +3,7 @@
 import type { Familia } from '../types'
 import { rotulo } from '../../cultura'
 import { residente } from '../../residentes'
-import { base, LENZ, loc, lugar, idFato, recuperar, dadoCaso, origem, caso, retorno, pausa,
+import { base, LENZ, loc, lugar, idFato, recuperar, dadoCaso, origem, caso, retorno, pausa, memoriasHistoricas,
   factual, ficcional, no, finais, acao, desafio, conhece, type Questao } from '../historia/autor'
 
 const PAUL = 'cidade-res-schaefer', RUF = 'cidade-res-ruf'
@@ -79,6 +79,12 @@ const familia: Familia = {
     ],
   },
   items: [{ id: 'dir-historia-duas-vozes', kind: 'lembranca', nome: 'Heft mit zwei Stimmen', glosa: 'folheto das duas vozes, do jogo', origem: 'muensterplatz', usos: [], raridade: 'comum', unico: true }],
+  memoria: memoriasHistoricas([PAUL, RUF], {
+    'dir-lenda-recusa': { de: 'Kein Problem. Wir haben noch Zeit.', pt: 'Sem problema. Ainda temos tempo.' },
+    'dir-lenda-classes-separadas': { de: "Jetzt haben der Brauch und der Beleg beide Platz.", pt: "Agora a tradição e a evidência têm lugar." },
+    'dir-lenda-relato-atribuido': { de: "Ich erzähle die Geschichte als Geschichte.", pt: "Conto a história como história." },
+    'dir-lenda-rascunho-contestado': { de: "Wir sollten noch einmal über die Überschrift sprechen.", pt: "Devíamos conversar de novo sobre o título." },
+  }),
   compor(s, c, g) {
     const revisao = s.incidente.id === 'retificar'
     if (revisao !== !!g || (s.pessoa.id === PAUL ? s.lugar.id !== 'gerberau' : s.lugar.id === 'gerberau')) return null
@@ -109,7 +115,7 @@ const familia: Familia = {
       curta: { de: 'Zwei Überschriften, bitte. Eine für die Erzählung, eine für den Beleg.', pt: 'Dois títulos, por favor. Um para o relato, um para a evidência.' },
       longa: { de: 'Ich will die Geschichte nicht verlieren. Wie wäre es mit zwei Überschriften? Dann bleibt die Erzählung da, und der Beleg steht für sich.', pt: 'Não quero perder a história. Que tal dois títulos? Assim o relato fica lá e a evidência fica separada.' },
     })
-    const resumo = `Ficção do jogo. ${p} e Dr. Lenz discordam sobre o título do rascunho de passeio (${s.objeto.nome}) para ${a.lugar}. ${s.objeto.pista}. ${s.incidente.necessidade} ${s.pessoa.motivacao} O passeio e o rascunho são inventados.`
+    const resumo = `Ficção do jogo. ${p} e Dr. Lenz discordam sobre o título do rascunho de passeio (${s.objeto.nome}) para ${a.lugar}. ${s.objeto.pista[0].toUpperCase() + s.objeto.pista.slice(1)}. ${s.incidente.necessidade} ${s.pessoa.motivacao} O passeio e o rascunho são inventados.`
     const memoria = conhece(c, doc)
     const registro = (status: string) => caso(c, g, f, status, { documentado: doc.id })
     const gancho = retorno(familia.id, s, 'retificar', `${p} deixou espaço para reescrever a legenda com as duas vozes preservadas.`)
@@ -148,11 +154,11 @@ const familia: Familia = {
         ...finais(local, { placa: 'As duas classes de fonte ganharam espaço.', passeio: 'O passeio conserva a história, com a atribuição correta.', engano: 'O rascunho está contestado; a conversa pode continuar.' }),
       ],
       desfechos: {
-        placa: { estado: 'concluida', texto: 'O folheto fictício ficou com dois títulos lado a lado. A história não perdeu a graça; a fonte do fato ficou indicada.', fatos: registro('classes-separadas'), recompensa: { itens: { 'dir-historia-duas-vozes': 1 }, conhecimentos: [f.id, doc.id] } },
-        passeio: { estado: 'concluida', texto: `${p} ensaiou a próxima fala: ${classe} como ${classe.toLowerCase()}, fato com referência. Dr. Lenz aceitou a proposta sem pedir que a história popular desaparecesse.`, fatos: registro('relato-atribuido'), recompensa: { itens: { euro: 1 }, conhecimentos: [f.id, doc.id], acessos: ['passeio-duas-vozes'] } },
-        engano: { estado: 'falhou', texto: 'O título proposto não entrou na placa pública do jogo. Os moradores deixaram o rascunho contestado na mesa e convidam você a reconsiderar o que um relato pode contar.', fatos: registro('rascunho-contestado'), gancho },
+        placa: { estado: 'concluida', texto: 'O folheto fictício ficou com dois títulos lado a lado. A história não perdeu a graça; a fonte do fato ficou indicada.', fatos: registro('classes-separadas'), memorias: [{ npc: s.pessoa.id, fato: 'dir-lenda-classes-separadas' }], recompensa: { itens: { 'dir-historia-duas-vozes': 1 }, conhecimentos: [f.id, doc.id] } },
+        passeio: { estado: 'concluida', texto: `${p} ensaiou a próxima fala: ${classe} como ${classe.toLowerCase()}, fato com referência. Dr. Lenz aceitou a proposta sem pedir que a história popular desaparecesse.`, fatos: registro('relato-atribuido'), memorias: [{ npc: s.pessoa.id, fato: 'dir-lenda-relato-atribuido' }], recompensa: { itens: { euro: 1 }, conhecimentos: [f.id, doc.id], acessos: ['passeio-duas-vozes'] } },
+        engano: { estado: 'falhou', texto: 'O título proposto não entrou na placa pública do jogo. Os moradores deixaram o rascunho contestado na mesa e convidam você a reconsiderar o que um relato pode contar.', fatos: registro('rascunho-contestado'), memorias: [{ npc: s.pessoa.id, fato: 'dir-lenda-rascunho-contestado' }], gancho },
       },
-      ...pausa(p, 'O rascunho', revisao ? { fatos: registro('rascunho-contestado'), gancho } : undefined),
+      ...pausa(p, 'O rascunho', revisao ? { fatos: registro('rascunho-contestado'), gancho } : undefined, { npc: s.pessoa.id, fato: 'dir-lenda-recusa' }),
     }
   },
 }

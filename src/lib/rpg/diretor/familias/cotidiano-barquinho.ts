@@ -18,7 +18,13 @@ export const loc = (id: string) => ({ id, nome: LUGARES[id].nome })
 export const momento = (c: Contexto) => new Date(c.dia + 'T' + String(c.hora).padStart(2, '0') + ':00:00')
 export function origemDa(f: Familia, s: Slots, c: Contexto, consulta: ConsultaPadroes, fatos: FatoCultural[] = []): Origem {
   const seed = [c.dia, c.hora, c.nivel, s.incidente.id, s.pessoa.id, s.lugar.id, s.objeto.id, ...c.eventos].join(':')
-  return { padroes: buscarPadroes({ natureza: f.natureza === 'ajuda' ? 'cotidiano' : 'recorrente', n: 2, seed, ...consulta }).map(p => p.id),
+  const mecanismos: Record<string, string[]> = {
+    'dir-desenhista': ['bib-museu-cresce', 'bib-mesmo-rosto-outra-tarefa', 'bib-colecao-com-historia', 'bib-lembranca-materializada', 'bib-praca-de-reencontros'],
+    'dir-walz': ['bib-rito-de-oficio', 'bib-viagem-com-motivo', 'bib-comico-e-competente', 'bib-resposta-expressiva', 'bib-lembranca-materializada'],
+    'dir-vestigios': ['bib-gentileza-sem-assinatura', 'bib-resposta-expressiva', 'bib-obra-comum', 'bib-lembranca-materializada'],
+  }
+  const permitidos = mecanismos[f.id]
+  return { padroes: buscarPadroes({ natureza: f.natureza === 'ajuda' ? 'cotidiano' : 'recorrente', n: 48, seed, ...consulta }).filter(p => !permitidos || permitidos.includes(p.id)).slice(0, 2).map(p => p.id),
     fatos: fatos.map(f => f.id) }
 }
 export const procurarFatos = (c: Contexto, ids: string[], tema: string | string[]) =>
@@ -105,10 +111,10 @@ const familia: Familia = {
     ]
     if (corrida) {
       const jorisViajou = c.fatos['dir-walz:joris']?.valor === 'fim'
-      const artesao = jorisViajou ? 'Frau Sommer' : ant === 'sumiu' ? 'Joris' : 'Joris Beck, oficial carpinteiro em visita à cidade'
+      const artesao = jorisViajou ? 'Frau Sommer' : ant === 'sumiu' ? 'Joris' : 'Joris Beck, oficial carpinteiro em visita à cidade,'
       const volta = ant === 'sumiu' ? `${jorisViajou ? 'Nico recebeu da Sommer' : 'O carpinteiro Joris Beck encontrou'} ${o.nome} mais adiante e o trouxe consertado. Mia declara que o remendo é uma medalha. ` :
         ant === 'recusa' || ant === 'cidade' ? 'Mia e Paul resolveram o incidente sem você; guardaram um lugar de observador, não uma dívida. ' :
-        `Mia reconhece você perto de ${o.nome}; o remendo e a sua solução viraram assunto da largada. `
+        `Mia ergue ${o.nome} ao reconhecer você; o remendo e a sua solução viraram assunto da largada. `
       const diaClaro = c.hora < 8 || c.hora >= 19 ? 'O Diário guarda o encontro combinado para a próxima hora de luz do dia. ' : ''
       const resumo = `${diaClaro}${volta}${retrato(p)} Jonas acompanha as crianças. ${artesao} apresenta aos novos pilotos uma amostra de madeira e conta como se fez o remendo. As bandeirinhas são de papel na calçada, longe da água. ${cultura} A regata de hoje é ficção do jogo.`
       const acordo = fala('acordo', 'falar', 'animado, quer vencer mas aceita uma regra justa',
@@ -186,7 +192,7 @@ const familia: Familia = {
         desfecho('sumiu', lugar, 'A avaria exigirá outra visita.'),
       ],
       desfechos: {
-        ...(perdido ? { resgate: { estado: 'concluida' as const, texto: 'Paul levantou Freitag com cuidado. Jonas oferece dois euros pela ajuda; Mia oferece um cargo: almirante sem chapéu. A Sommer se dispõe a conferir o casco.', recompensa: { itens: { euro: 2 }, skills: ['investigacao'] }, fatos: marcar('resgatado'), memorias: mem('resgate'), gancho } } : {}),
+        ...(perdido ? { resgate: { estado: 'concluida' as const, texto: 'Paul levantou o pequeno Freitag com cuidado. Jonas oferece dois euros pela ajuda; Mia oferece um cargo: almirante sem chapéu. A Sommer se dispõe a conferir o casco.', recompensa: { itens: { euro: 2 }, skills: ['investigacao'] }, fatos: marcar('resgatado'), memorias: mem('resgate'), gancho } } : {}),
         ferramenta: { estado: 'concluida', texto: perdido ? 'Paul segura o cabo enquanto você indica a posição; o rodo volta ao serviço, o barco à Mia. Sommer promete deixar o remendo à vista.' : 'Sommer encaixa a sobra com Mia olhando. A cicatriz ficou bonita demais para ser escondida.', recompensa: { skills: ['fabricacao'], acessos: ['mesa-de-restos-sommer'] }, fatos: marcar('feito-a-dois'), memorias: mem('resgate'), gancho },
         observado: { estado: 'concluida', texto: 'O barco está seguro com Mia. Você guardou uma ideia que não pesa na bolsa: uma linha molhada, comparada com a direção da corrente, pode mostrar por onde passou a água. Paul a chama de mapa de água, uma expressão dele, não um termo técnico.', recompensa: { conhecimentos: ['linha-da-agua'], skills: ['investigacao'] }, fatos: marcar('rastro'), memorias: mem('rastro'), gancho },
         sumiu: { estado: 'falhou', texto: perdido ? 'O barco sumiu além da curva. Paul não deixa ninguém entrar na água: anota a marca para conversar com os colegas. Dias depois, um vizinho pode reaparecer com ele consertado.' : 'A sombra enganou vocês e a pintura de teste não ajudou. Sommer guarda o casco, vai experimentar de outro jeito e o manda de volta pelas mãos de um vizinho.', fatos: marcar('sumiu'), memorias: mem('sumiu'), gancho },

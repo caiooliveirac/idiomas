@@ -5,7 +5,7 @@ import { speak } from '../../../lib/claude'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { acompanhar, convites, disponiveis, lembranca, responder, type BondWorld, type Greeting } from '../../../lib/rpg/bonds'
-import { ondeEsta } from '../../../lib/rpg/routines'
+import { paradeiroCidade } from '../../../lib/rpg/diretor/rotinas'
 import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/stories'
 
 // Vizinhos (RPG-23): quem você conhece, o que lembram de você e os capítulos que eles propõem.
@@ -15,14 +15,16 @@ const b0lingua = (npc: string) => WORLD_NPCS[npc]?.lingua || 'de'
 export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; onPlay: (questId: string) => void; onChange: (w: BondWorld) => void }) {
   if (!w) return <p className="text-muted">Batendo na porta…</p>
   // quem lembra de alguma aventura com você: a fala sai do fato mais recente que tem fala
-  const lembram = Object.entries(MEMORIA_MUNDO).map(([npc, falas]) => {
+  const lembram = Object.entries(MEMORIA_MUNDO).filter(([npc]) => WORLD_NPCS[npc]?.lingua === app.global.current).map(([npc, falas]) => {
     const m = lembranca(w, npc, falas)
     return m ? { npc, fala: m.fala } : null
   }).filter(Boolean) as { npc: string; fala: { de: string; pt: string } }[]
   const agora = new Date()
   // onde achar a pessoa agora (rotina compartilhada, routines.ts)
   const onde = (npc: string) => {
-    const o = ondeEsta(npc, agora)
+    if (npc === 'dir-joris-beck' && w.bonds[npc]?.memoria.some(m => m.fato === 'dir-walz-partida'))
+      return <p className="text-[12.5px] text-muted">Joris seguiu viagem. A lembrança dele fica aqui.</p>
+    const o = paradeiroCidade(npc, agora)
     if (!o) return null
     return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.trabalhando ? `agora ${o.faz}, ${o.lugar.nome}` : o.faz}.</span></p>
   }

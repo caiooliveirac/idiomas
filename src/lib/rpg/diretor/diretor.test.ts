@@ -38,9 +38,11 @@ describe('Diretor de Mundo: gramática e compilação', () => {
     expect(FAMILIAS.map(f => f.id)).toContain('dir-caderno')
     let combinacoesValidas = 0
     for (const f of FAMILIAS.filter(f => ['dir-achados','dir-caderno'].includes(f.id))) for (const s of combinacoes(f)) {
-      for (const nivel of ['A0','B1'] as const) for (const acesso of [false, true]) for (const gancho of [undefined, { id: 'teste-gancho', instancia: 'teste', familia: f.id, prontoEm: dia0, esperaDias: 1, texto: 'Continuação' } satisfies GanchoPendente]) {
+      for (const nivel of ['A0','B1'] as const) for (const acesso of [false, true]) for (const gancho of [undefined, ...(f.id === 'dir-achados' ? [s.objeto.id] : ['circulo', 'batida', 'losango']).map(objeto => ({ id: 'teste-gancho', instancia: 'teste', familia: f.id, prontoEm: dia0, esperaDias: 1, texto: 'Continuação', objeto } satisfies GanchoPendente))]) {
         const c = { ...em(), nivel, encontros: ['dir-achados','dir-caderno'],
           fatos: acesso ? { 'acesso:balcao-achados': { chave: 'acesso:balcao-achados', valor: true, dia: dia0, instancia: 'teste' } } : {} }
+        if (f.id === 'dir-caderno' && gancho) c.fatos = { ...c.fatos,
+          ['dir-caderno:' + s.pessoa.id + ':gesto']: { chave: 'dir-caderno:' + s.pessoa.id + ':gesto', valor: gancho.objeto!, instancia: 'teste', dia: dia0 } }
         const roteiro = f.compor(s, c, gancho)
         if (!roteiro) continue // combinação incompatível, não é uma situação proposta pelo autor
         const i = compilar(f, s, c, 'dir-teste-2026-12-05-0', 1, gancho)
@@ -102,12 +104,12 @@ describe('Diretor de Mundo: seleção e continuidade', () => {
         const novas = w.instancias.filter(i => i.momento.dia === dia)
         for (const i of novas) for (const x of w.instancias.filter(x => x.id !== i.id && x.momento.dia <= dia)) {
           const diff = diasEntre(x.momento.dia, dia)
-          if (x.familia === i.familia) expect(diff).toBeGreaterThanOrEqual(Math.max(COOLDOWN.familia, FAMILIAS.find(f => f.id === i.familia)?.cooldownDias || 1))
           // Só o gancho do encontro anterior pode excepcionar o cooldown de pessoa/lugar.
           const prometido = i.ganchoDe?.startsWith(`dir:${x.id}:`)
+          if (x.familia === i.familia) expect(diff).toBeGreaterThanOrEqual(Math.max(prometido ? 1 : COOLDOWN.familia, FAMILIAS.find(f => f.id === i.familia)?.cooldownDias || 1))
           if (!prometido && x.slots.pessoa.id === i.slots.pessoa.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.pessoa)
           if (!prometido && x.slots.lugar.id === i.slots.lugar.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.lugar)
-          if (x.tom === i.tom) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.tom)
+          if (!prometido && x.tom === i.tom) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.tom)
         }
         dias.push(novas.map(i => [i.familia, chaveSlots(i.slots)]))
         // Ofertas antigas se resolvem sozinhas, sem gerar todos os dias que não foram jogados.

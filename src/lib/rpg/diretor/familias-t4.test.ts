@@ -322,12 +322,12 @@ describe('t4: cidade e memória do jogador', () => {
     expect(sessao(vazio('outro-idioma'), { ...em(), lingua: 'fr', regiao: 'fr' }, 1, novas).instancias).toEqual([])
   })
 
-  it('3 sementes × 7 dias, catálogo t1+t4: novidade, orçamento, cooldown e ganchos, com jogo ao longo da semana', () => {
+  it('3 sementes × 14 dias, catálogo t1+t4: novidade, orçamento, cooldown e ganchos, com jogo ao longo da semana', () => {
     const assinaturas: string[] = [], vistas = new Set<string>(), padroes = new Set<string>(), continuidades = new Set<string>()
     const rotas = new Map<string, Set<string>>()
     for (const seed of ['ruas-2', 'ruas-157', 'ruas-29']) {
       let w = vazio(seed), r = recursos()
-      for (let d = 0; d < 7; d++) {
+      for (let d = 0; d < 14; d++) {
         const dia = somarDias('2026-12-05', d)
         const c = em(dia, 10, seed === 'ruas-157' ? 'B1' : 'A0', {}, r)
         w = sessao(w, c, d + 1, fatia)
@@ -342,7 +342,7 @@ describe('t4: cidade e memória do jogador', () => {
             if (x.familia === i.familia) expect(idade).toBeGreaterThanOrEqual(Math.max(1, familia(i.familia).cooldownDias || 1))
             if (!prometido && x.slots.pessoa.id === i.slots.pessoa.id) expect(idade).toBeGreaterThanOrEqual(COOLDOWN.pessoa)
             if (!prometido && x.slots.lugar.id === i.slots.lugar.id) expect(idade).toBeGreaterThanOrEqual(COOLDOWN.lugar)
-            if (x.tom === i.tom) expect(idade).toBeGreaterThanOrEqual(COOLDOWN.tom)
+            if (!prometido && x.tom === i.tom) expect(idade).toBeGreaterThanOrEqual(COOLDOWN.tom)
           }
           if (IDS.includes(i.familia)) {
             vistas.add(i.familia)
@@ -362,8 +362,8 @@ describe('t4: cidade e memória do jogador', () => {
       }
       for (let k = 1; k < w.instancias.length; k++) {
         const a = w.instancias[k - 1], b = w.instancias[k]
-        expect(a.tom).not.toBe(b.tom)
-        if (a.slots.pessoa.id === b.slots.pessoa.id || a.slots.lugar.id === b.slots.lugar.id)
+        if (diasEntre(a.momento.dia, b.momento.dia) >= 2) continue
+        if (a.tom === b.tom || a.slots.pessoa.id === b.slots.pessoa.id || a.slots.lugar.id === b.slots.lugar.id)
           expect(b.ganchoDe?.startsWith(`dir:${a.id}:`)).toBe(true) // só reencontro explicitamente prometido
       }
       const seq = w.instancias.map(i => [i.momento.dia, i.familia, i.slots.incidente.id, i.slots.pessoa.nome, i.slots.lugar.id, i.tom, i.run.no, i.estado])

@@ -2,19 +2,13 @@
 // Iris e seu álbum de trajetórias da chuva são ficção; sem reconstituição de personagem, foto,
 // enredo ou coleção de outro RPG. As gárgulas reais são tratadas somente pelo fato curado.
 import type { Familia } from '../types'
-import { paradeiro, type Rotina } from '../../routines'
+import { paradeiro } from '../../routines'
 import { diasEntre } from '../contexto'
 import { acao, desafio, desfecho, fala, falaCena, loc, memoria, momento, no, origemDa, procurarFatos, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const IRIS = 'dir-iris-bender', CHAVE = 'dir-desenhista:iris'
-export const ROTINA_IRIS: Rotina = {
-  npc: IRIS, folga: { lugar: 'cafe', faz: 'legendando esboços com um lápis sempre mal apontado' },
-  blocos: [
-    { dias: [0, 1, 3, 5], de: '08:00', ate: '14:30', lugar: 'muensterplatz', faz: 'observando a direção das gárgulas do Münster do chão' },
-    { dias: [2, 4, 6], de: '08:00', ate: '14:30', lugar: 'cafe', faz: 'passando esboços para o caderno e conferindo o que esqueceu' },
-    { dias: [0, 1, 2, 3, 4, 5, 6], de: '14:30', ate: '18:30', lugar: 'stadtgarten', faz: 'desenhando a partir de anotações, na ponta do banco' },
-  ],
-}
+export { ROTINA_IRIS } from '../rotinas'
+import { ROTINA_IRIS } from '../rotinas'
 const objetos = [
   { id: 'agua', nome: 'um desenho de saída de água', pista: 'a seta que parte da boca aponta para longe da parede', de: 'das Wasser', curta: 'Das Wasser fließt von der Wand weg.', longa: 'Die Linie soll zeigen, wie das Wasser von der Mauer weggeleitet wird, nicht wie ein Tier aussieht.',
     pt: 'A água corre para longe da parede.', ptLonga: 'A linha deve mostrar como a água é conduzida para longe da parede, não como um animal se parece.',

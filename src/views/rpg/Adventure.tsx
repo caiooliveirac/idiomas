@@ -26,6 +26,7 @@ import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as V
 import { Notebook } from './tabs/Notebook'
 import { Almanaque } from './tabs/Almanaque'
 import { Challenge } from './Challenge'
+import { useSessaoDiretor } from './useSessaoDiretor'
 import { Aventuras } from './tabs/Aventuras'
 import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
@@ -52,7 +53,8 @@ const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level
 type Tab = 'aventuras' | 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'oficio'
 // o HUD pede uma aba ao abrir a Aventura (window 'idiomas:rpg-abrir', detail {aba}); a janela pode montar depois
 let pedida: Tab | null = null
-if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['aventuras', 'diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
+let pedidaInstancia: string | null = null
+if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const detail = (e as CustomEvent).detail; const a = detail?.aba; pedidaInstancia = typeof detail?.aventura === 'string' ? detail.aventura : null; if (a === 'vizinhos') pedida = 'pessoas'; else if (['aventuras', 'diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
   const [storyId, setStoryId] = useState(PILOT_ID)
@@ -64,6 +66,12 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
   const [tab, setTab] = useState<Tab>(() => { const t = pedida || (lang === 'de' ? 'aventuras' : 'diario'); pedida = null; return t })
   const [diretorBusy, setDiretorBusy] = useState(false)
+  const [foco, setFoco] = useState<string | null>(() => { const id = pedidaInstancia; pedidaInstancia = null; return id })
+  useEffect(() => {
+    const abrir = () => { if (pedida && !diretorBusy) { setTab(pedida); setFoco(pedidaInstancia); pedida = null; pedidaInstancia = null } }
+    addEventListener('idiomas:rpg-abrir', abrir)
+    return () => removeEventListener('idiomas:rpg-abrir', abrir)
+  }, [diretorBusy])
   const [skills, setSkills] = useState<SkillLog>({})
   // toda gravação de skill avisa o HUD (useOficio) para o nível do ofício não ficar velho
   const gravarSkills = (k: SkillLog) => { setSkills(k); saveSkills(k); window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: k })) }
@@ -127,6 +135,21 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const states = useMemo(() => Object.fromEntries(Object.entries(evs).map(([l, ev]) => [l, unitStates(ev)])), [evs])
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
 
+  const diretor = useSessaoDiretor({
+    recursos: st && bonds ? { inv: st.inv, skills, bonds, prov } : null,
+    classe, minuto, nivel: levelOf(lang), superficie: lang === 'de' && (tab === 'cidade' || tab === 'aventuras') ? tab : null,
+    onBusy: setDiretorBusy,
+    onRecursos: r => {
+      setSt(s => s && { ...s, inv: r.inv }); setSkills(r.skills); setBonds(r.bonds); setProv(r.prov)
+      announceCompanions(r.bonds); window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: r.skills }))
+    },
+    onEventos: eventos => setEvs(m => {
+      const out = { ...m }
+      for (const e of eventos) out[e.lang] = mergeEvents(out[e.lang] || [], [e])
+      return out
+    }),
+  })
+
   // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
   if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
@@ -185,11 +208,11 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const euros = count(inv, 'euro')
 
   return (
-    <GameWindow title={tab === 'aventuras' ? 'Aventura' : tab === 'caderno' ? 'Aprendi' : def.titulo} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
-      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : tab === 'caderno' ? 'Conhecimento e prática' : run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
+    <GameWindow title={tab === 'aventuras' ? 'Aventura' : tab === 'cidade' ? 'Cidade' : tab === 'pessoas' ? 'Pessoas' : tab === 'caderno' ? 'Aprendi' : def.titulo} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
+      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : tab === 'cidade' ? 'Freiburg · encontros e calendário' : tab === 'pessoas' ? 'Relações e lembranças' : tab === 'caderno' ? 'Conhecimento e prática' : run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
       <div className="seg mb-3 aventura-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
-        {lang === 'de' && <button disabled={diretorBusy} aria-pressed={tab === 'aventuras'} onClick={() => setTab('aventuras')}>Aventuras</button>}
+        {lang === 'de' && <button disabled={diretorBusy} aria-pressed={tab === 'aventuras'} onClick={() => { setFoco(null); setTab('aventuras') }}>Aventuras</button>}
         <button disabled={diretorBusy} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
         <button disabled={diretorBusy} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
         <button disabled={diretorBusy} aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
@@ -200,18 +223,11 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       </div>
 
       {tab === 'aventuras' ? lang !== 'de' ? <p className="text-muted">O Diário de Aventuras está disponível na Freiburg do alemão.</p> : bonds ? (
-        <Aventuras recursos={{ inv, skills, bonds, prov }} ctx={ctx} classe={classe} minuto={minuto} nivel={levelOf(lang)} statesOf={statesOf}
-          onBusy={setDiretorBusy}
-          onRecursos={r => {
-            setSt(s => s && { ...s, inv: r.inv }); setSkills(r.skills); setBonds(r.bonds); setProv(r.prov)
-            announceCompanions(r.bonds); window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: r.skills }))
-          }}
-          onEventos={eventos => setEvs(m => {
-            const out = { ...m }
-            for (const e of eventos) out[e.lang] = mergeEvents(out[e.lang] || [], [e])
-            return out
-          })} />
-      ) : <p className="text-muted">Abrindo o Diário de Aventuras…</p> : tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
+        <Aventuras recursos={{ inv, skills, bonds, prov }} ctx={ctx} minuto={minuto} statesOf={statesOf} diretor={diretor} foco={foco} />
+      ) : <p className="text-muted">Abrindo o Diário de Aventuras…</p> : tab === 'cidade' ? <City
+        diretor={lang === 'de' ? diretor : undefined}
+        onAventura={id => { setFoco(id); setTab('aventuras') }}
+        onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
         onSkills={s2 => { gravarSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) gravarSkills(k) }} /> : tab === 'caderno' ? <div className="grid gap-5"><Almanaque lingua={lang} nivel={app.global.langs[lang]?.level || 'A0'} /><Notebook statesOf={statesOf} /></div> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}

@@ -228,6 +228,7 @@ export interface Instancia {
 }
 export interface Visita {
   dia: string
+  diaJogado?: number
   paradeiros: Record<string, string>
   novidades: string[]
 }

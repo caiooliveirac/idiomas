@@ -1,5 +1,6 @@
 // Encontro recorrente: ritual inventado pelos moradores, não uma tradição histórica alemã.
 // A memória de um jogo de infância vira uma pequena coleção de gestos, com autoria do jogador.
+import { buscarPadroes } from '../../biblioteca'
 import type { Familia } from '../types'
 import type { PilotLine } from '../../pilotLines'
 import { LUGARES } from '../../routines'
@@ -35,11 +36,12 @@ const familia: Familia = {
   compor(s, ctx, gancho) {
     const p = s.pessoa, l = s.lugar, i = s.incidente, o = objetos.find(x => x.id === s.objeto.id)!
     if (!({ [KUHN]: ['cafe', 'stadtgarten'], [SOMMER]: ['werkstatt', 'muensterplatz'], [BRANDT]: ['antiquariat', 'muensterplatz'] })[p.id]?.includes(l.id)) return null
-    if (i.id === 'resposta' && !gancho) return null
+    if ((i.id === 'resposta') !== !!gancho) return null
     const lugar = l.nome
     const novo = i.id === 'resposta'
     const key = `dir-caderno:${p.id}`
     const anterior = ctx.fatos[key + ':gesto']?.valor
+    if (!novo && anterior) return null
     if (novo && anterior === o.id) return null // o próximo capítulo não repete literalmente o gesto
     const gestoAnterior = objetos.find(x => x.id === anterior)?.nome
     const encontro = ctx.paradeiros[p.id] === l.id ? 'trouxe' : 'deixou'
@@ -74,6 +76,8 @@ const familia: Familia = {
       },
     }
     return {
+      origem: { padroes: buscarPadroes({ natureza: 'recorrente', tags: ['memoria', 'reencontro', 'nostalgia', 'comunidade'],
+        n: 2, seed: [ctx.geracao?.semente, p.id, o.id, i.id].join(':') }).map(x => x.id), fatos: [] },
       titulo: novo ? 'O caderno tem uma resposta' : i.nome, resumo,
       objetivos: ['Entender o pequeno gesto que está desenhado.', 'Ou propor, em alemão, uma variante em parceria.', ...(usaMural ? ['O balcão de achados já confia em você: pode deixar lá uma página-convite.'] : [])],
       alternativas: ['recuperado', 'novo', ...(usaMural ? ['mural-gestos'] : [])], inicio: 'caderno', falas: [ler, falar],
@@ -104,8 +108,8 @@ const familia: Familia = {
           recompensa: { itens: { 'dir-folha-gestos': 1 }, acessos: ['caderno-coautoria'] }, gancho: novo ? undefined : proximo },
         ...(usaMural ? { 'mural-gestos': { estado: 'concluida' as const, texto: `${p.nome} deixou uma página-convite no balcão que você ajudou a organizar. O sinal está desenhado, sem nomes nem dados pessoais; quem o reconhecer pode acrescentar um gesto.`, fatos: fatos('pagina-no-mural'),
           memorias: [{ npc: p.id, fato: 'dir-caderno-mural' }], recompensa: { conhecimentos: ['sinal-no-mural'] }, gancho: novo ? undefined : proximo } } : {}),
-        engano: { estado: 'falhou', texto: `${p.nome} caiu na risada: não era o gesto da página! Vai guardar o engano no caderno e voltar com uma versão mais fácil.`,
-          fatos: fatos('gesto-imprevisto'), memorias: [{ npc: p.id, fato: 'dir-caderno-engano' }], gancho: proximo },
+        engano: { estado: 'falhou', texto: `${p.nome} caiu na risada: não era o gesto da página! O engano vira o cumprimento de quem não sabe a regra.`,
+          fatos: fatos('gesto-imprevisto'), memorias: [{ npc: p.id, fato: 'dir-caderno-engano' }], gancho: novo ? undefined : proximo },
       },
       recusa: { texto: `${p.nome} fechou o caderno sem ressentimento. A página pode esperar por outra companhia.`, fatos: fatos('convite-recusado'), memorias: [{ npc: p.id, fato: 'dir-caderno-recusa' }] },
       abandono: { texto: `${p.nome} marcou a página com uma fita. Quando quiser voltar, ela ainda estará lá.`, fatos: fatos('pagina-marcada'), memorias: [{ npc: p.id, fato: 'dir-caderno-pausa' }] },

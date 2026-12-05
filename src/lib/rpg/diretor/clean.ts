@@ -17,7 +17,7 @@ const idInstancia = (s: unknown): s is string => typeof s === 'string' && /^dir-
 
 export function cleanVisita(x: unknown): Visita | null {
   if (!obj(x) || !dataValida(x.dia)) return null
-  return { dia: x.dia, paradeiros: Object.fromEntries(Object.entries(obj(x.paradeiros) ? x.paradeiros : {}).filter(([k, v]) => chaveSegura(k) && chaveSegura(v))) as Record<string, string>,
+  return { dia: x.dia, ...(n(x.diaJogado) ? { diaJogado: x.diaJogado } : {}), paradeiros: Object.fromEntries(Object.entries(obj(x.paradeiros) ? x.paradeiros : {}).filter(([k, v]) => chaveSegura(k) && chaveSegura(v))) as Record<string, string>,
     novidades: Array.isArray(x.novidades) ? x.novidades.filter(texto).slice(0, 5) : [] }
 }
 

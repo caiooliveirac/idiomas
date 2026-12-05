@@ -30,7 +30,6 @@ function storageEmMemoria() {
     getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) },
     removeItem: (k: string) => m.delete(k), clear: () => m.clear() }
 }
-const fonte = { padroes: ['bib-necessidade-no-lugar'], fatos: ['fato-fr-baechle-dreisam'] }
 // Cena real da família, com IDs reais da t2/t3. O incidente intenso comporta
 // uma recuperação. Nenhum roteiro especial para passar pelo validador.
 function cena(seed = 1, opts: Partial<Instancia> = {}) {
@@ -41,7 +40,7 @@ function cena(seed = 1, opts: Partial<Instancia> = {}) {
     'dir-achados:cidade-res-schaefer:ultima': { chave: 'dir-achados:cidade-res-schaefer:ultima', valor: 'aviso-no-balcao', instancia: 'antiga', dia: '2026-12-04' },
     'outra-pessoa': { chave: 'outra-pessoa', valor: 'não enviar', instancia: 'antiga', dia: '2026-12-04' },
   } })
-  return { ...compilar({ ...f, origem: fonte }, s, c, `dir-teste${seed}-${DIA}-0`, seed)!, ...opts }
+  return { ...compilar(f, s, c, `dir-teste${seed}-${DIA}-0`, seed)!, ...opts }
 }
 const mundo = (...instancias: Instancia[]): EstadoDiretor => ({ ...vazio('teste'), visita: { dia: DIA, paradeiros: {}, novidades: [] }, instancias })
 const plano = (i: Instancia, cards: Card[] = [card('Holzboot')]) =>
