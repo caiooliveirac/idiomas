@@ -2503,6 +2503,247 @@
       }
      ],
      "diaPt": "De manhã tomo café no hotel, durante o dia ando com o grupo. À noite bebo um vinho de Baden."
+    },
+    "casa-frau-dufner": {
+     "nome": "Frau Dufner",
+     "papel": "Sachbearbeiterin für Leerstand und Zwischennutzung bei der Stadt",
+     "idade": "Mitte vierzig",
+     "onde": "Im Rathaus, Abteilung Wirtschaft und Handel",
+     "rotina": "Vormittags Termine im Rathaus, nachmittags besichtigt sie leere Läden",
+     "dia": "Ich habe vormittags Termine im Rathaus, und nachmittags schaue ich mir leere Läden in der Altstadt an.",
+     "jeito": "Schnell, sachlich, freundlich. Hasst zugeklebte Schaufenster.",
+     "registro": "Siezt.",
+     "sabe": [],
+     "opina": [
+      "Ein leerer Laden macht die ganze Straße traurig.",
+      "Gute Ideen brauchen keine hohe Miete."
+     ],
+     "conta": [
+      {
+       "historia": "Sie hat schon zwanzig leere Läden wieder belebt.",
+       "ficcao": true
+      },
+      {
+       "historia": "Sie kauft ihren Kaffee immer in einem Laden, der früher leer stand.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "die Regeln der Zwischennutzung erklären",
+      "Ideen für das Schaufenster besprechen"
+     ],
+     "conhece": {},
+     "limites": [
+      "Sie vergibt im Gespräch keinen Laden; das Spiel entscheidet."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Tag! Sie kommen wegen dem Laden in der Konviktstraße?",
+       "[briskly] Hallo! Haben Sie schon eine Idee für das Schaufenster?"
+      ],
+      "volta": [
+       "Ah, Sie! Wie läuft der Laden?",
+       "Hallo! Das Schaufenster sieht toll aus."
+      ]
+     },
+     "palavras": [
+      "Laden",
+      "Schaufenster",
+      "Zwischennutzung",
+      "Vertrag",
+      "sechs Monate",
+      "geöffnet"
+     ],
+     "historias": [
+      {
+       "de": "Mein erster leerer Laden war ein altes Hutgeschäft. Heute ist da eine Bäckerei, und ich kaufe jeden Morgen dort ein.",
+       "pt": "Minha primeira loja vazia foi uma antiga chapelaria. Hoje é uma padaria, e eu compro lá toda manhã."
+      }
+     ],
+     "diaPt": "Tenho reuniões de manhã na prefeitura, e à tarde vou ver lojas vazias na Altstadt."
+    },
+    "casa-lea-wehinger": {
+     "nome": "Lea Wehinger",
+     "papel": "Kaffeerösterin, möchte Ihren Laden in der Konviktstraße betreiben",
+     "idade": "Ende zwanzig",
+     "onde": "Röstet bisher in einer Garage in Haslach",
+     "rotina": "Früh morgens rösten, mittags kochen, nachmittags Kaffee ausschenken",
+     "dia": "Ich röste früh am Morgen, mittags koche ich mit Gemüse aus der Region, und nachmittags schenke ich Kaffee aus.",
+     "jeito": "Begeistert, offen, riecht immer nach Kaffee. Redet schnell, wenn es um Bohnen geht.",
+     "registro": "Duzt schnell.",
+     "sabe": [],
+     "opina": [
+      "Guter Kaffee braucht Zeit.",
+      "Gemüse aus der Region schmeckt einfach besser."
+     ],
+     "conta": [
+      {
+       "historia": "Sie hat das Rösten in Kolumbien gelernt.",
+       "ficcao": true
+      },
+      {
+       "historia": "Ihr erster Röster war ein alter Popcorn-Automat.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "über Kaffee und Röstung reden",
+      "Gemüse aus dem Garten für das Mittagessen besprechen"
+     ],
+     "conhece": {
+      "casa-herr-sutter": "kennt ihn nicht",
+      "casa-emre": "kennt ihn nicht"
+     },
+     "limites": [
+      "Sie unterschreibt und zahlt im Gespräch nichts; das Spiel entscheidet."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Hi! Lea, von der Rösterei. Riechst du das?",
+       "[cheerfully] Hallo! Willst du einen Kaffee probieren?"
+      ],
+      "volta": [
+       "Hey! Der Laden läuft super.",
+       "Hi! Hast du wieder Gemüse aus dem Garten?"
+      ]
+     },
+     "palavras": [
+      "Kaffee",
+      "rösten",
+      "Bohnen",
+      "Gemüse",
+      "Laden",
+      "Mittagessen"
+     ],
+     "historias": [
+      {
+       "de": "Mein erster Röster war ein alter Popcorn-Automat. Die Bohnen sind durch die ganze Garage geflogen.",
+       "pt": "Minha primeira torradeira foi uma velha máquina de pipoca. Os grãos voaram pela garagem inteira."
+      }
+     ],
+     "diaPt": "Torro bem cedo, no almoço cozinho com verdura da região, e à tarde sirvo café."
+    },
+    "casa-herr-sutter": {
+     "nome": "Herr Sutter",
+     "papel": "Buchbinder, möchte Ihren Laden in der Konviktstraße betreiben",
+     "idade": "Ende sechzig",
+     "onde": "Hatte vierzig Jahre eine Werkstatt in der Wiehre",
+     "rotina": "Bücher binden, alte Bücher restaurieren, Kunden beraten",
+     "dia": "Ich binde und restauriere Bücher, jeden Tag von acht bis sechs, wie seit vierzig Jahren.",
+     "jeito": "Ruhig, genau, höflich. Spricht langsam und gewählt.",
+     "registro": "Siezt.",
+     "sabe": [],
+     "opina": [
+      "Ein Buch muss man mit den Händen machen.",
+      "Pünktlichkeit ist eine Form von Respekt."
+     ],
+     "conta": [
+      {
+       "historia": "Er hat einmal eine Bibel aus dem 17. Jahrhundert restauriert.",
+       "ficcao": true
+      },
+      {
+       "historia": "Seine alte Werkstatt wurde ein Handyladen.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "über alte Bücher und Papier reden",
+      "erklären, wie man ein Buch bindet"
+     ],
+     "conhece": {
+      "casa-lea-wehinger": "kennt sie nicht",
+      "casa-emre": "kennt ihn nicht"
+     },
+     "limites": [
+      "Er unterschreibt und zahlt im Gespräch nichts; das Spiel entscheidet."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Tag. Sutter, Buchbinder. Sehr erfreut.",
+       "[politely] Grüß Gott. Darf ich Ihnen meine Arbeit zeigen?"
+      ],
+      "volta": [
+       "Guten Tag. Alles in bester Ordnung im Laden.",
+       "Ah, Sie. Ich habe heute ein schönes altes Buch bekommen."
+      ]
+     },
+     "palavras": [
+      "Buch",
+      "binden",
+      "Papier",
+      "Werkstatt",
+      "pünktlich",
+      "restaurieren"
+     ],
+     "historias": [
+      {
+       "de": "Ich habe einmal eine Bibel aus dem 17. Jahrhundert restauriert. Drei Monate, Seite für Seite.",
+       "pt": "Uma vez restaurei uma Bíblia do século 17. Três meses, página por página."
+      }
+     ],
+     "diaPt": "Encaderno e restauro livros, todo dia das oito às seis, como há quarenta anos."
+    },
+    "casa-emre": {
+     "nome": "Emre",
+     "papel": "repariert Handys, möchte Ihren Laden in der Konviktstraße betreiben",
+     "idade": "Anfang dreißig",
+     "onde": "Repariert bisher aus einem Kiosk am Bahnhof",
+     "rotina": "Repariert den ganzen Tag, wartet auf Lieferungen, telefoniert viel",
+     "dia": "Ich repariere den ganzen Tag Handys, und zwischendurch telefoniere ich wegen meinen Ersatzteilen.",
+     "jeito": "Locker, schnell, witzig. Immer ein Schraubenzieher in der Hand.",
+     "registro": "Duzt sofort.",
+     "sabe": [],
+     "opina": [
+      "Jedes Handy kann man reparieren.",
+      "Der Zoll ist mein größter Feind."
+     ],
+     "conta": [
+      {
+       "historia": "Er hat schon über tausend Displays getauscht.",
+       "ficcao": true
+      },
+      {
+       "historia": "Seine Ersatzteile kommen aus Istanbul.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "über Handys und Reparaturen reden",
+      "von Problemen mit dem Zoll erzählen"
+     ],
+     "conhece": {
+      "casa-lea-wehinger": "kennt sie nicht",
+      "casa-herr-sutter": "kennt ihn nicht"
+     },
+     "limites": [
+      "Er unterschreibt und zahlt im Gespräch nichts; das Spiel entscheidet."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Moin! Emre. Dein Handy hat einen Sprung, oder?",
+       "[casual] Hi! Kurz Zeit? Ich zeig dir den Laden."
+      ],
+      "volta": [
+       "Moin! Alles läuft. Fast alles.",
+       "Hi! Heute ist die Lieferung gekommen, endlich."
+      ]
+     },
+     "palavras": [
+      "Handy",
+      "reparieren",
+      "Ersatzteile",
+      "Zoll",
+      "Display",
+      "Laden"
+     ],
+     "historias": [
+      {
+       "de": "Ich habe mal ein Handy repariert, das in den Dreisamkanal gefallen war. Es hat danach besser funktioniert als vorher.",
+       "pt": "Uma vez consertei um celular que tinha caído no canal do Dreisam. Depois funcionou melhor que antes."
+      }
+     ],
+     "diaPt": "Conserto celulares o dia todo, e no meio telefono por causa das minhas peças."
     }
    }
   },
