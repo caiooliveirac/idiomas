@@ -1,7 +1,17 @@
 # RPG de idiomas — visão, backlog obrigatório e critérios de entrega
 Registro da conversa de produto de 04/12/2026. Vinculado à missão #168 (Freiburg viva), #122 (mundo conectado), #137 (roadmap) e #141 (NPCs 3D). Este documento é uma fonte de requisitos, não uma alegação de implementação. Nomes, números e balanço abaixo são propostas testáveis; aprovação do design antes de produção. A spec W24 da missão deve referenciar este documento, não substituí-lo.
+## Direção vigente para a experiência jogável
+
+O jogador volta a Freiburg por uma pessoa, um objeto ou uma história que ainda o intriga. Comece pelo que um falante fluente pode descobrir, arriscar, comparar, construir ou decidir. Escreva a falha recuperável e o efeito da decisão no mundo. Integre a língua quando o jogador precisar compreender ou produzir algo para agir. Só acrescente uma habilidade quando ela abrir uma ação demonstrável.
+
+A primeira feira é ficcional, na praça inspirada na Münsterplatz. O antiquário guarda um acervo, o comerciante tem peças e a oficina permite testar um instrumento. Uma segunda encomenda dá continuidade à escolha do jogador. Medimos a aventura pela experiência de entrar, investigar, voltar e reencontrar o que mudou. Patrimônio, relações, temporadas, capítulos históricos e viagens permanecem no programa. Datas, fontes e autoria distinguem o lugar real das histórias inventadas.
+
+O catálogo permanece em 25 idiomas. O grafo, o inventário e as rotinas pertencem ao motor. A IA pode propor conteúdo sujeito a validação. O apoio linguístico permite avançar já e o histórico distingue o que foi demonstrado com e sem ajuda. As condições de viagem e a disponibilidade de reprises preservam a liberdade de explorar.
+
+A numeração vigente é RPG-01 a RPG-31. Os identificadores AD-16 a AD-20 preservam a primeira lista do adendo, conforme #176/#216. O mapa de execução vincula requisitos, implementação, verificadores e pendências. [Mapa de execução](rpg-mapa-execucao.md)
+
 ## Regras de produto
-- Manter os 25 idiomas; priorizar uma cidade alemã compacta e viva (Freiburg, Münsterplatz, mercado, catedral, Bächle e atmosfera da Floresta Negra). Festival inspirado em Oktoberfest, sem confundir a localização real. OSM apenas para recorte reconhecível se trouxer valor; geração procedural determinística, kit modular, landmarks artesanais, streaming e orçamento mobile.
+- Manter os 25 idiomas; priorizar uma cidade alemã compacta e viva (Freiburg, Münsterplatz, mercado, catedral, Bächle e atmosfera da Floresta Negra). Usar eventos regionais documentados ou identificar uma feira ficcional. OSM apenas para recorte reconhecível se trouxer valor; geração procedural determinística, kit modular, landmarks artesanais, streaming e orçamento mobile.
 - Poucos jogadores humanos inicialmente; NPCs devem sustentar a vida do mundo. Densidade de atividades > km². Nenhum estabelecimento sem interação útil. Uma cidade divertida para quem já fala alemão é o teste antes de escalar. Cada cidade futura tem missões, NPCs, cultura e história próprios, não apenas reskin; motor e contratos compartilhados.
 - Idioma é meio de agir no mundo, não pedágio de flashcards. Aprender para realizar objetivos escolhidos pelo jogador. Preservar i+1, CEFR, FSRS, recast, evidência de aprendizagem e isolamento por idioma. Não confundir maestria com grind.
 - Persistência: casa, patrimônio, relações, carreira, consequências e histórias permanecem entre sessões. Sem punição por faltar um dia, sem obrigação artificial de streak e sem pay-to-win.

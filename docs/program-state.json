@@ -386,6 +386,23 @@
       "branch": "claude/project-thread-o8yf1j",
       "prs": [],
       "next": "Caio jogar no celular e dizer o que atrapalha; republicar o Artifact; atalho Mundo do PWA no modo Jogar (I-187)"
+    },
+    {
+      "id": "W24",
+      "title": "Freiburg viva",
+      "wave": 3,
+      "depends": [
+        "W06",
+        "W08",
+        "W19",
+        "W21",
+        "W23"
+      ],
+      "state": "Em desenvolvimento. Mapa, vínculos e HUD integrados. Feira B 17 isolada para revisão e playtest.",
+      "spec": "docs/rpg-mapa-execucao.md",
+      "branch": "rpg/feira-jogavel",
+      "prs": [],
+      "next": "Revisar o percurso da feira e a segunda encomenda, ouvir Brandt no site em aparelho físico e observar um iniciante e um falante fluente. Coordenar o portal com #122 somente na integração regional."
     }
   ]
 }

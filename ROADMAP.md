@@ -43,6 +43,7 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W21 | Mundo 3D por idioma (Campanha) | [W21](docs/specs/W21-mundo-3d.md) | fatia do alemão no código (D-85); falta publicar o kit no Artifact e o uso real |
 | W22 | PWA do site: offline, atualização segura, iPhone, lembrete | [W22](docs/specs/W22-pwa.md) | feito no código (D-88, #127/#132/#136/#151; laudo em `docs/reviews/2026-12-04-W22-pwa.md`); faltam as conferências num iPhone/Android real e no Cloudflare Access |
 | W23 | Interface de jogo sobre o mundo 3D | [W23](docs/specs/W23-hud-jogo.md) | modo Jogar com HUD, mapa, balão e interiores no código (D-89); falta o uso real no celular |
+| W24 | Freiburg viva e aventuras entre regiões | [Mapa de execução](docs/rpg-mapa-execucao.md) | mapa e vínculos na main, feira B 17 em revisão |
 
 ## Propriedade de arquivos
 
@@ -81,4 +82,4 @@ Arquivos de todos: `App.tsx`, `state.tsx`, `prompts.ts`, `package.json`, FINDING
 
 ## Frente RPG — Freiburg viva (#168)
 
-A visão de produto e o backlog obrigatório RPG-01 a RPG-20 estão em [docs/rpg-visao-backlog.md](docs/rpg-visao-backlog.md). A missão #168 deve converter os requisitos em spec W24, issues, dependências, responsáveis, checkpoints e testes; a #137 deve preservar esta frente no roadmap de fronteira. Prioridade não elimina pendências. A expansão para os 25 idiomas depende de validar a cidade-piloto e o motor de replicação. Pesquisa e protótipos isolados podem rodar em paralelo; implementação/publicação depende da revisão do design e integração coordenada com #122 e #141.
+O escopo RPG-01 a RPG-31 permanece no [backlog](docs/rpg-visao-backlog.md). A pesquisa da #168 termina em revisão. A feira usa o grafo, a carteira e o log linguístico existentes. A próxima decisão de integração depende do percurso de um iniciante e de um falante de alemão pela investigação e pela oficina, com retorno à cidade. #122 entrega a navegação regional, #141 compara modelos e #137 usa a evidência dos protótipos. Frentes, provas e condições de retomada estão no [mapa de execução](docs/rpg-mapa-execucao.md).
