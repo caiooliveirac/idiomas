@@ -21,7 +21,7 @@ import { NIVEIS, SKILLS, nivel, praticar, proximo, type SkillLog, efetivos } fro
 import { bonusClasse, type Classe } from '../../lib/rpg/classes'
 import { loadClasse } from '../../lib/rpg/bancadaSave'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
-import { ondeEsta } from '../../lib/rpg/routines'
+import { LUGARES, ondeEsta } from '../../lib/rpg/routines'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
@@ -32,6 +32,10 @@ import { Home } from './tabs/Home'
 import { City } from './tabs/City'
 import { BancadaTab } from './tabs/Bancada'
 import { Threads, useArcos } from './Threads'
+import { ContratempoMissao, Missoes, missoesPara } from './Missoes'
+import { MISSOES } from '../../lib/rpg/packs/missoes'
+import { flushDelayed } from '../../lib/store'
+import { byCode } from '../../lib/languages'
 import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
 
 const PILOT_CATALOG = WORLD_CATALOG
@@ -56,12 +60,21 @@ if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', 
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
   const [storyId, setStoryId] = useState(PILOT_ID)
   const [visitId, setVisitId] = useState<string | null>(null)
-  const level = levelOf('de')
-  const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
+  const missao = missoesPara(lang).find(m => m.id === storyId)
+  // As missões autorais só são selecionáveis no caderno da língua/região delas.
+  const idAtual = MISSOES.some(m => m.id === storyId) && !missao ? PILOT_ID : storyId
+  const level = levelOf(missao?.lingua || 'de')
+  const story = useMemo(() => storyOf(idAtual, level) || storyOf(PILOT_ID, levelOf('de'))!, [idAtual, level])
   const visit = useMemo(() => visitId ? storyOf(visitId, level) : null, [visitId, level])
   const def = story.def
   const lineFor = story.lineFor
-  const [st, setSt] = useState<{ inv: Inventory; run: Run } | null>(null)
+  // Um inventário compartilhado e um Run por história. O cache reativo serve também aos cartões,
+  // sem reler um progresso mais velho do que a renderização (save usa debounce).
+  const [inv, setInv] = useState<Inventory | null>(null)
+  const [runs, setRuns] = useState<Record<string, Run>>({})
+  const run = runs[def.id]
+  const diarioRef = useRef<HTMLDivElement>(null)
+  const [mostrarMissoes, setMostrarMissoes] = useState(true)
   const [bonds, setBonds] = useState<BondWorld | null>(null)
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
   const [tab, setTab] = useState<Tab>(() => { const t = pedida || 'diario'; pedida = null; return t })
@@ -95,7 +108,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // companheiro ligado em Pessoas (ex.: a Luna) abre rotas a mais nas histórias (Edge.com)
   const companheiros = useMemo(() => BONDS.filter(b => bonds?.bonds[b.id]?.companheiro).map(b => b.id), [bonds])
   // nas histórias, a skill que vale é a efetiva: ações + equipamento na bolsa + ofício (classes.ts)
-  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, st?.inv.items, classe ? bonusClasse(classe, skills) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, st?.inv, classe, companheiros])
+  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, inv?.items, classe ? bonusClasse(classe, skills) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, inv, classe, companheiros])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -105,17 +118,28 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // skills e procedência chegam junto com o inventário: nenhuma ação roda antes, para não salvar por cima
   // de um registro ainda não lido
   useEffect(() => {
-    Promise.all([loadAdventure(def), loadSkills(), loadProvenance()]).then(([x, sk, pv]) => { skillsRef.current = sk; setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
+    Promise.all([loadAdventure(def), loadSkills(), loadProvenance()]).then(([x, sk, pv]) => {
+      skillsRef.current = sk; setSkills(sk); setProv(pv); setInv(x.inv)
+      setRuns(rs => ({ ...rs, [def.id]: x.run }))
+    })
   }, [])
-  // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
-  // progresso de cada história em memória: voltar a uma história antes do salvo terminar não perde passos
-  const runs = useRef<Record<string, Run>>({})
   useEffect(() => {
-    if (!st) return
-    const cached = runs.current[def.id]
-    if (cached) setSt(s => s && { ...s, run: cached })
-    else loadRun(def).then(run => { runs.current[def.id] ||= run; setSt(s => s && { ...s, run: runs.current[def.id] }) })
-  }, [def])
+    if (!inv || run) return
+    let active = true
+    loadRun(def).then(r => { if (active) setRuns(rs => ({ [def.id]: r, ...rs })) })
+    return () => { active = false }
+  }, [def, inv, run])
+  // Carrega as missões visíveis uma vez; preserva o Run mais novo se a leitura chegar atrasada.
+  useEffect(() => {
+    let active = true
+    Promise.all(missoesPara(lang).map(async m =>
+      [m.id, await loadRun(storyOf(m.id, levelOf(m.lingua))!.def)] as const
+    )).then(entries => { if (active) setRuns(rs => ({ ...Object.fromEntries(entries), ...rs })) })
+    return () => { active = false }
+  }, [lang])
+  useEffect(() => {
+    if (tab === 'diario') diarioRef.current?.closest('.hud-win-b')?.scrollTo({ top: 0 })
+  }, [idAtual, tab])
   useEffect(() => {
     loadBonds().then(w0 => {
       const d = today()
@@ -137,7 +161,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
   const playDiary = (id: string) => {
     if (storyOf(id, level)?.visita) { setVisitId(id); return }
-    setStoryId(id); setMsg(null); setHint(null)
+    setStoryId(id); setMsg(null); setHint(null); setOpen(null)
+    setMostrarMissoes(false)
   }
 
   if (visit?.visita) {
@@ -149,10 +174,14 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   }
 
   // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
-  if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
-  const { inv, run } = st
+  if (!inv || !run || (missao && !bonds)) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const node = nodeOf(def, run.no)
-  const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
+  const commit = (inv2: Inventory, run2: Run) => {
+    setRuns(rs => ({ ...rs, [def.id]: run2 })); setInv(inv2); saveAdventure(def, inv2, run2)
+    // As escolhas das missões são discretas: não deixe o último passo esperando o debounce
+    // caso o jogador feche/recarregue a janela logo após a ação.
+    if (missao) flushDelayed()
+  }
 
   const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
     const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
@@ -184,6 +213,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
     }
     if (w2 && w2 !== bonds) commitBonds(w2)
+    if (missao) flushDelayed()
   }
 
   const why = (b: string | null) => b && b.replace(/^falta (\S+)$/, (_, id) => id === 'euro' ? 'dinheiro insuficiente' : `falta ${PILOT_CATALOG.get(id)?.glosa || id}`)
@@ -203,8 +233,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
 
   return (
     <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
-      sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
-      actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
+      sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${LUGARES[node.lugar]?.nome || node.lugar}`}
+      actions={<span className="text-[13px] tabular-nums whitespace-nowrap shrink-0" title="Carteira">€ {euros}</span>}>
       <div className="seg rola mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
         <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
         <button aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
@@ -215,22 +245,32 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
-      {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
+      {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null); setMostrarMissoes(false) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
         onSkills={commitSkills} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) commitSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
-          onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
+          onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null); setMostrarMissoes(false) }}
           onChange={commitBonds} />
-      ) : open ? (
+      ) : open && lineFor(open.id) ? (
         <Challenge edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
           onDone={(assisted, tentativas, unidades) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades })}
           onBack={() => setOpen(null)} />
       ) : (
-        <div className="grid gap-3">
-          <div className="flex flex-wrap gap-2">
-            {HISTORIAS.filter(h => !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
-            {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
-          </div>
-          <Threads fios={arcos.fios} atual={storyId} onPlay={playDiary} />
+        <div className="grid gap-3 min-w-0" ref={diarioRef}>
+          {missao ? (
+            <div className="grid gap-2">
+              <button className="btn sm ghost justify-self-start" onClick={() => { playDiary(PILOT_ID); setMostrarMissoes(true) }}>← Missões de Freiburg</button>
+              <p className="text-[13px] text-muted">{missao.tipo} · {missao.nome}</p>
+            </div>
+          ) : (
+            <>
+              <Missoes lang={lang} runs={runs} inv={inv} expanded={mostrarMissoes} onToggle={() => setMostrarMissoes(v => !v)} onPlay={playDiary} />
+              <div className="flex flex-wrap gap-2">
+                {HISTORIAS.filter(h => !MISSOES.some(m => m.id === h.id) && !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
+                {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
+              </div>
+              <Threads fios={arcos.fios} atual={storyId} onPlay={playDiary} />
+            </>
+          )}
           {WORLD_EVENTS.filter(e => e.regiao === node.regiao && def.nos.some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
@@ -238,19 +278,21 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
             <div className="card p-4">
               <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
               <p className="text-muted">{node.objetivo}</p>
+              {missao && <p className="mt-2 text-[13.5px]"><b>Caminho concluído:</b> {missao.finais[run.no]}</p>}
               <p className="mt-2 text-[13.5px]">{story.fim}</p>
             </div>
           ) : (
             <>
               <p className="text-[16px]"><b>Objetivo:</b> {node.objetivo}</p>
+              {missao?.falhas[run.no] && <ContratempoMissao falha={missao.falhas[run.no]} />}
               {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
               {hint && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Ajuda {hint.nivel}/5:</b> {hint.texto}</p>}
               <div className="grid gap-2">
                 {visible.map(({ edge, bloqueio }) => (
-                  <button key={edge.id} className="btn text-left justify-start" disabled={!!bloqueio} title={bloqueio || undefined}
+                  <button key={edge.id} className="btn text-left justify-start min-w-0" style={{ whiteSpace: 'normal' }} disabled={!!bloqueio} title={bloqueio || undefined}
                     onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
                     <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : 'door'} size={18} />
-                    <span>{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] text-muted">{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minuto)}</span> : null}
+                    <span>{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] text-muted" style={missao ? { color: 'inherit', opacity: .85 } : undefined}>{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minuto)}</span> : null}
                       {bloqueio && <span className="block text-[12.5px] text-muted">{bloqueio}</span>}</span>
                   </button>
                 ))}
@@ -293,7 +335,7 @@ function Challenge({ edge, line, states, hasHelp, helpLevel, onDone, onBack }: {
 
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : 'Você fala'} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade} · {lvl}</p>
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : 'Você fala'} · {byCode(line.lingua).pt.toLowerCase()} · {line.modalidade} · {lvl}</p>
       <div className="card p-3">
         {showText ? (tappable ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setTapped(true) }} onKeyDownCapture={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).classList?.contains('w')) setTapped(true) }}><TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
           : <p className="text-muted">Escute com atenção.</p>}
@@ -308,7 +350,7 @@ function Challenge({ edge, line, states, hasHelp, helpLevel, onDone, onBack }: {
       <p className="text-[15px]"><b>{v.pergunta}</b></p>
       <div className="grid gap-2">
         {order.map(i => (
-          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className={'btn text-left justify-start' + (right && i === v.certa ? ' y' : '')} disabled={(right && i !== v.certa) || wrong.includes(i)} aria-pressed={right && i === v.certa}
+          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} style={{ whiteSpace: 'normal' }} className={'btn text-left justify-start min-w-0' + (right && i === v.certa ? ' y' : '')} disabled={(right && i !== v.certa) || wrong.includes(i)} aria-pressed={right && i === v.certa}
             onClick={() => { if (right) return; if (i === v.certa) setRight(true); else setWrong([...wrong, i]) }}>
             <span>{v.opcoes[i]}{helped && v.opcoesGlosa && <span className="block text-[12.5px] text-muted">{v.opcoesGlosa[i]}</span>}</span>
           </button>

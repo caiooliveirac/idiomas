@@ -15,7 +15,7 @@ const walk = (def: QuestDef, passagens: string[], ctx: Ctx, inv = emptyInventory
   let run = initialRun
   for (const [i, passo] of passagens.entries()) {
     const r = step(def, cat, run, inv, passo, ctx)
-    if (!r.ok) throw new Error(`${def.id}/${passo}: ${r.motivo}`)
+    if (r.ok === false) throw new Error(`${def.id}/${passo}: ${r.motivo}`)
     run = r.run
     inv = r.inv
     if (reload && i === Math.floor((passagens.length - 1) / 2)) {
@@ -222,5 +222,37 @@ describe('enumerador de caminhos simples', () => {
     const extras = todos.filter(c => c.passagens.includes('evento-com-companhia'))
     expect(extras.length).toBeGreaterThan(0)
     expect(extras.every(c => c.contexto.skills?.investigacao === 2 && c.contexto.eventos?.includes('feira') && c.contexto.companheiros?.includes('amigo'))).toBe(true)
+  })
+})
+
+describe('contratos de economia das cinco primeiras missões', () => {
+  it('as três origens da encomenda têm custo e recompensa corretos; adiantamento não duplica', () => {
+    const def = storyOf('ms-encomenda', 'A0')!.def
+    for (const c of enumerarCaminhos(def, cat)) {
+      const comprado = c.run.no === 'ms-encomenda-fim-novo'
+      expect(c.inv.items.euro || 0).toBe(comprado ? 0 : 4)
+      expect(c.inv.items['ms-encomenda-peso']).toBeUndefined()
+    }
+    const aceitou = walk(def, ['ms-encomenda-aceitar'], {})
+    expect(aceitou.inv.items.euro).toBe(4)
+    const retomou = walk(def, ['ms-encomenda-aceitar'], {}, aceitou.inv, false, abandonar(def, aceitou.run))
+    expect(retomou.inv.items.euro).toBe(4)
+    // Se o dinheiro da verba foi gasto em outra atividade, a doação continua jogável.
+    const semSaldo = { ...retomou.inv, items: {} }
+    expect(step(def, cat, retomou.run, semSaldo, 'ms-encomenda-comprar').ok).toBe(false)
+    expect(walk(def, ['ms-encomenda-visitar-doacoes', 'ms-encomenda-aviso-ajuda', 'ms-encomenda-recolher-usado', 'ms-encomenda-entregar-usado'], {}, semSaldo, true, retomou.run).run.terminada).toBe(true)
+  })
+
+  it('entrega e cadeia de troca consomem apenas o que entrou; cada turno paga exatamente 8 €', () => {
+    for (const id of ['ms-entrega', 'ms-troca', 'ms-emprego']) {
+      const def = storyOf(id, 'A0')!.def
+      for (const c of enumerarCaminhos(def, cat)) {
+        expect(c.inv.items['ms-entrega-pacote']).toBeUndefined()
+        expect(c.inv.items['ms-troca-bobina']).toBeUndefined()
+        expect(c.inv.items['ms-troca-tecido']).toBeUndefined()
+        expect(c.inv.items.euro || 0).toBe(id === 'ms-emprego' ? 8 : 0)
+        if (id === 'ms-emprego') expect(c.inv.ops.filter(op => op.endsWith(':ms-emprego-salario'))).toHaveLength(1)
+      }
+    }
   })
 })

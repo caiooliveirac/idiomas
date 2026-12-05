@@ -81,7 +81,7 @@ const def: QuestDef = {
         ...comAjuda({ acao: 'comprar', texto: 'Comprar o peso pequeno novo por 4 €', para: 'ms-encomenda-entrega', sem: livre, tomar: { euro: 4 }, dar: { 'ms-encomenda-peso': 1 }, op: 'ms-encomenda-aquisicao', marca: [...livre, 'ms-encomenda-novo'] }, lines[0], 'confirmar compra e preço'),
         { id: 'ms-encomenda-visitar-suse', acao: 'viajar', texto: 'Ir à Konviktstraße pedir a Suse uma peça sob medida', para: 'ms-encomenda-oficina', sem: livre },
         { id: 'ms-encomenda-visitar-doacoes', acao: 'viajar', texto: 'Procurar entre as doações da Gerberau', para: 'ms-encomenda-doacoes', sem: livre },
-        { id: 'ms-encomenda-reservado', acao: 'comprar', texto: 'Tentar comprar o modelo maior exposto na vitrine', para: 'ms-encomenda-falha', sem: [...livre, 'ms-encomenda-recusa'] },
+        { id: 'ms-encomenda-reservado', acao: 'comprar', texto: 'Tentar comprar o modelo maior exposto na vitrine', para: 'ms-encomenda-falha', treina: [], sem: [...livre, 'ms-encomenda-recusa'] },
         { id: 'ms-encomenda-retomar', acao: 'entregar', texto: 'Já tenho o peso: levar a Leona', para: 'ms-encomenda-entrega', flags: livre },
       ],
     },
