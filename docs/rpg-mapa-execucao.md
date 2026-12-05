@@ -1,5 +1,8 @@
 # Freiburg viva · mapa de execução do RPG
 
+O PR #254 reúne a restauração B 17, a investigação fotográfica e o acesso ao relógio pela banca. No Chromium, a visita a Herr Brandt pelo mapa e a entrega do objeto mudaram a vitrine 3D. O percurso em 390 × 844 passou pela troca de vidro, erro recuperável, ajuda, recarga, bancada offline e segunda visita. Os registros observados foram de leitura assistida em alemão. [PR de integração](https://github.com/caiooliveirac/idiomas/pull/254) · [Praça após a exposição](evidencias/feira-b17/praca.png) · [Bancada](evidencias/feira-b17/oficina-mobile.png) · [Percurso reproduzível](../scripts/world/feira-e2e.mjs)
+
+
 Auditoria de 4 de dezembro de 2026. O catálogo permanece com 25 idiomas. A cidade-piloto é Freiburg. O próximo destino serve para testar ida e volta com dois perfis linguísticos. O backlog conserva o escopo completo e os critérios de cada ID. A tabela registra o que o jogador consegue fazer, onde foi implementado e qual demonstração ainda falta. [Backlog de produto](rpg-visao-backlog.md) · [Estado do programa](program-state.json)
 
 ## O que chega ao jogador

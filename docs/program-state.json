@@ -398,10 +398,12 @@
         "W21",
         "W23"
       ],
-      "state": "Em desenvolvimento. Mapa, vínculos e HUD integrados. Feira B 17 isolada para revisão e playtest.",
+      "state": "Em revisão no PR #254. Mapa, vínculos e relógio cuco integrados na main. A banca B 17 liga dois casos, a praça, o relógio, o inventário e o histórico por idioma.",
       "spec": "docs/rpg-mapa-execucao.md",
       "branch": "rpg/feira-jogavel",
-      "prs": [],
+      "prs": [
+        254
+      ],
       "next": "Revisar o percurso da feira e a segunda encomenda, ouvir Brandt no site em aparelho físico e observar um iniciante e um falante fluente. Coordenar o portal com #122 somente na integração regional."
     }
   ]
