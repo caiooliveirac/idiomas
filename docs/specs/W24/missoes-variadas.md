@@ -69,3 +69,7 @@ Crítica: distinguir a identificação de uma fala de produção oral/escrita; g
 **Prova local:** [roteiro #426](../../evidencias/issue-426/README.md) (capturas espelhadas em [issue-424/missoes](../../evidencias/issue-424/missoes/)): celular 390×844 em Chromium, duas rotas por missão, cinco reparos, retorno ao Diário, recarga no meio do pedido, comparação A0/B1, gravação francesa e filtro alemão. A revisão de falante nativo, voz online, uso no dispositivo físico e a jornada 3D integrada com #425/#427 são da t4 (e validação humana posterior).
 
 - [x] Check e build locais verdes: 175 arquivos de teste, 2.211 testes passaram, 3 ignorados; Artifact local abaixo de 16 MB, sem publicar. [Log](../../evidencias/issue-426/check-build.txt).
+
+**Revisão do PR #426:** o Mundo (beta) suspende interações de moradores ao abrir o Diário completo e relê a memória ao voltar; a história encenada conserva marcas de tradução/transcrição e erros por aresta enquanto o painel está aberto, mesmo após Voltar e reabrir o desafio. [Regressões de UI e save](../../evidencias/issue-426/README.md#regressão-da-revisão-automática-do-pr).
+
+**Revisão de presença (#426):** as representações fixas de Frau Sommer e Herr Brandt na Münsterplatz têm precedência sobre a população dinâmica durante suas visitas à feira, preservando a interação da história do relógio. Os testes cobrem as três janelas de visita, seus limites e a elegibilidade das vagas nos demais lugares, sem alterar fichas ou rotinas.

@@ -40,9 +40,24 @@ export function StoryPanel({ interaction, snapshot, now, gameNow = now, gameCloc
   const departure = route && railRoutes[route]
   const [choice, setChoice] = useState<StageAction | null>(null)
   const [translated, setTranslated] = useState(false)
-  // A glosa já lida conta como ajuda mesmo ao ocultá-la ou voltar à lista
-  // e reabrir a mesma ação. A memória vale só para este painel e esta aresta.
-  const translatedEdges = useRef(new Set<string>())
+  // Voltar à lista desmonta Challenge. Conservar ajuda e erros por quest/aresta
+  // durante todo o painel (#426). Na encomenda, também retomar as marcas do Run
+  // (#427), inclusive quando a confirmação assíncrona do save ainda está em trânsito.
+  const challengeMarks = useRef(new Map<string, { assisted: boolean; errors: number }>())
+  const markKey = (a: StageAction) => `${a.quest}/${a.edge.id}`
+  const marksFor = (a: StageAction) => {
+    const local = challengeMarks.current.get(markKey(a))
+    const saved = a.quest === TRAVESSIA_ID ? snapshot?.runs[TRAVESSIA_ID]?.ajuda : undefined
+    return {
+      assisted: !!local?.assisted || (saved?.['edge:' + a.edge.id] || 0) >= 4,
+      errors: Math.max(local?.errors || 0, saved?.['err:' + a.edge.id] || 0),
+    }
+  }
+  const markAssisted = (a: StageAction) => challengeMarks.current.set(markKey(a), { ...marksFor(a), assisted: true })
+  const markError = (a: StageAction) => {
+    const marks = marksFor(a)
+    challengeMarks.current.set(markKey(a), { ...marks, errors: marks.errors + 1 })
+  }
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ texts: StageText[]; gained: string[]; saved: boolean; note?: string; epilogue?: ReturnType<typeof stageEpilogue>; deliveryDone?: boolean } | null>(null)
   const [hintStep, setHintStep] = useState<{ nivel: number; texto: string } | null>(null)
@@ -71,23 +86,25 @@ export function StoryPanel({ interaction, snapshot, now, gameNow = now, gameCloc
       onSnapshot({ ...snapshot, runs: { ...snapshot.runs, [TRAVESSIA_ID]: help.run } })
       setHintStep(help)
       if (help.nivel >= 4 && choice?.quest === TRAVESSIA_ID) {
-        translatedEdges.current.add(choice.edge.id)
+        markAssisted(choice)
         setTranslated(true)
       }
     } catch { setError('Não foi possível guardar a ajuda. Tente novamente.') }
     finally { setBusy(false) }
   }
-  function recordSupport(kind: 'assistida' | 'erro') {
-    if (choice?.quest !== TRAVESSIA_ID || !snapshot) return
-    const edge = choice.edge.id
-    if (kind === 'assistida') translatedEdges.current.add(edge)
-    void markTravessiaSupport(edge, kind).then(run => onSnapshot({ ...snapshot, runs: { ...snapshot.runs, [TRAVESSIA_ID]: run } }))
+  function recordSupport(a: StageAction, kind: 'assistida' | 'erro') {
+    if (kind === 'assistida') markAssisted(a)
+    else markError(a)
+    if (a.quest !== TRAVESSIA_ID || !snapshot) return
+    void markTravessiaSupport(a.edge.id, kind).then(run => onSnapshot({ ...snapshot, runs: { ...snapshot.runs, [TRAVESSIA_ID]: run } }))
       .catch(() => setError('Não foi possível guardar a tentativa.'))
   }
   async function perform(a: StageAction, assisted = false, tentativas = 1, unidades: string[] = []) {
     if (busy) return
-    const edge = assisted || translatedEdges.current.has(a.edge.id) ? a.assisted : a.edge
-    if (!edge) return
+    const marks = marksFor(a)
+    // Inclusive se mudar para "Continuar com tradução" após errar.
+    tentativas = Math.max(tentativas, marks.errors + 1)
+    const edge = (assisted || marks.assisted || tentativas > 1) && a.assisted ? a.assisted : a.edge
     if (a.interaction.tipo === 'viagem') {
       if (!departure || !board({ quest: ESQUECIDO_ID, edge: edge.id, tentativas, unidades }))
         setError('A partida não foi confirmada. Aproxime-se do painel e tente novamente.')
@@ -138,13 +155,12 @@ export function StoryPanel({ interaction, snapshot, now, gameNow = now, gameCloc
         </> : <>
           <Challenge key={choice.edge.id} edge={choice.edge} line={line} states={units} hasHelp={!!choice.assisted}
             helpLevel={snapshot?.runs[choice.quest]?.ajuda[snapshot.runs[choice.quest].no] || 0}
-            priorAssisted={deliveryChoice && (snapshot?.runs[TRAVESSIA_ID]?.ajuda['edge:' + choice.edge.id] || 0) >= 4}
-            priorErrors={deliveryChoice ? snapshot?.runs[TRAVESSIA_ID]?.ajuda['err:' + choice.edge.id] || 0 : 0}
-            onAssist={() => recordSupport('assistida')} onWrong={() => recordSupport('erro')}
-            onDone={(assisted, attempts, u) => void perform(choice, (assisted || attempts > 1) && !!choice.assisted, attempts, u)} onBack={() => setChoice(null)} />
+            priorAssisted={marksFor(choice).assisted} priorErrors={marksFor(choice).errors}
+            onAssist={() => recordSupport(choice, 'assistida')} onWrong={() => recordSupport(choice, 'erro')}
+            onDone={(assisted, attempts, u) => void perform(choice, assisted, attempts, u)} onBack={() => setChoice(null)} />
           {choice.assisted && <button className="btn sm ghost" onClick={() => {
             if (deliveryChoice) void requestHelp(true)
-            else { translatedEdges.current.add(choice.edge.id); setTranslated(true) }
+            else { markAssisted(choice); setTranslated(true) }
           }}>Ler com tradução e seguir</button>}
         </>}
       </> : <>

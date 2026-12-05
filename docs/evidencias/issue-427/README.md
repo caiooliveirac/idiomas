@@ -65,6 +65,23 @@ Três regressões em `bridge.test.ts` reproduziram a indisponibilidade de Sommer
 - `npm run check && npm run build` — **verde**, 176 arquivos, 2.241 testes aprovados, 3 ignorados. Site 4.947.581 bytes; Artifact local 10.514.706 bytes. [Log da revisão do relógio do jogo](revisao-relogio-jogo-check-build.txt).
 - Nenhum enredo, grafo, item, caminho de save ou checkpoint mudou; as jornadas documentadas continuam válidas. Nesta rodada a regressão foi verificada por testes de contrato, sem novo playtest ou medição de FPS.
 
+## Reconciliação com `mission/424` (PR #434, base `1634c315`)
+
+O merge em andamento tinha 21 arquivos em conflito porque a base integrou a #426 por squash. A comparação da sua árvore com a entrega t2 já presente em `161a6257` revelou somente o delta das duas rodadas de revisão. O merge conserva todos os contratos da #427, inclusive o relógio simulado, a modalidade da evidência, a custódia idempotente, o atlas e as capturas anteriores. Integra as correções da #426:
+
+- Sommer e Brandt não aparecem em duplicidade na Münsterplatz; continuam elegíveis nos demais lugares. Os seis novos testes de presença da #426 foram preservados.
+- A suspensão/releitura de memória dos moradores no Diário permanece pelo guard já mais abrangente da #427, inclusive durante a atualização do palco ao fechar.
+- As marcas de assistência e erros do painel são indexadas por quest/aresta. Ao retomar a encomenda, combinam-se as marcas locais com as persistidas no Run pelo máximo de tentativas, sem somar duas vezes a mesma falha, e a história do relógio mantém as marcas durante o painel. A tradução direta também usa a contagem acumulada.
+
+**Verificação desta rodada:**
+
+- [105/105 testes focados verdes](merge-focados.txt), 10 arquivos: ponte, relógio, travessia, trem, presença, portas, regiões, toque de moradores e missões francesas.
+- `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers SHOT_ORIGIN=http://127.0.0.1:5427 node docs/evidencias/issue-426/revisao.mjs`: os quatro cenários de revisão passaram sem erro JS; memória/nome/favor/presente e Bolsa preservados após Diário, glosa e transcrição conservadas, 3 tentativas no canhoto e 2 na tradução direta, com controle independente. [Log](merge-regressao-426.txt).
+- `NODE_PATH=/usr/lib/node_modules/playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers PROFILE=celular SHOTS=0 node scripts/world/travessia-424-e2e.mjs http://127.0.0.1:5427 /work/saida/427-merge-travessia`: **verde**, A1 móvel 390×844, ida a pé e volta via atlas, recargas na estrada e em cada etapa, cinco ajudas, favor lembrado na segunda visita, três operações únicas de custódia e evidências por língua. [Log](merge-e2e-427.txt) · [JSON](merge-celular-jornada.json). 373 renders em 6,006 s no Leve (62,10/s em amostra parada, SwiftShader, sem GPU física).
+- `npm run check && npm run build`: **verde**, 176 arquivos, **2.247 testes aprovados, 3 ignorados, 0 falhas**. Tipagem e lint aprovados. Site 4.947.842 bytes; Artifact 10.514.967 bytes, abaixo de 16 MB, gerado apenas localmente. [Log](merge-check-build.txt).
+
+Não foram refeitas as capturas anteriores nem as outras duas jornadas de transporte: estas continuam documentadas acima. A base `1634c315` ainda não inclui o elenco da #425; o ensaio móvel usa os pontos físicos da quest. Não houve publicação.
+
 ## Limites
 
 A #425 não estava disponível nas refs remotas até a última verificação (`git fetch origin`). Os três ensaios usam os pontos físicos da quest; o desktop foi gravado antes da reconciliação com a #426, as duas provas móveis na árvore final de código. A banca de Odile e o armário de Marcel são pontos físicos do palco, não fichas/npcs substitutos; usam as referências estáveis `sc-odile`, `sc-marcel`, a consulta canônica de presença/rotina quando o elenco existir e a memória por idioma. O contrato cobre Odile presente/ausente e a recuperação com uma fixture de rotina. A última revisão #424 deve jogar também os corpos efetivos do elenco francês integrado.

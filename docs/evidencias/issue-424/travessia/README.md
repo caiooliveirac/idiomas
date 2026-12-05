@@ -55,6 +55,10 @@ A escolha de frase pronta de Lucie (`re-lucie`) no Mundo agora gera `roleplay_tu
 - Nova verificação `npm run check && npm run build` — **verde**, 176 arquivos, 2.238 testes aprovados e 3 ignorados. Site 4.947.550 bytes; Artifact local 10.514.675 bytes. [Log da revisão](../../issue-427/revisao-check-build.txt).
 - Sem alterações visuais ou nova medição de FPS. As capturas acima são da entrega original.
 
+## Reconciliação com a base integrada (PR #434)
+
+Merge da base `1634c315` com a #427: preservadas as correções de memória, ajuda/tentativas e presença da #426 e a travessia por lugar com relógio simulado da #427. **105/105** testes focados, quatro regressões de navegador da #426 e a jornada móvel A1 (pé → atlas, cinco ajudas, recargas, favor lembrado) passaram. Check/build integral: **176 arquivos, 2.247 testes passaram, 3 ignorados**. Nenhuma publicação. [Laudo e logs da reconciliação](../../issue-427/README.md#reconciliação-com-mission424-pr-434-base-1634c315).
+
 ## Limites
 
 A #425 não estava disponível nas refs remotas até a última verificação (`git fetch origin`). Os três ensaios usam os pontos físicos da quest; o desktop foi gravado antes da reconciliação com a #426, as duas provas móveis na árvore final de código. A banca de Odile e o armário de Marcel são pontos físicos do palco, não fichas/npcs substitutos; usam as referências estáveis `sc-odile`, `sc-marcel`, a consulta canônica de presença/rotina quando o elenco existir e a memória por idioma. O contrato cobre Odile presente/ausente e a recuperação com uma fixture de rotina. A última revisão #424 deve jogar também os corpos efetivos do elenco francês integrado.

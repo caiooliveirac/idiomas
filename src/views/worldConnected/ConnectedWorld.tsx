@@ -120,6 +120,8 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       return true
     }
   }, [storyEnabled])
+  // O Diário (Cidade) e o palco gravam a mesma memória dos moradores. Suspender
+  // o hook até voltar dessas janelas força a releitura antes do próximo encontro.
   const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity && !storyTalk && !guide && !diary && !rail.trip && !localActivity && !doorBusy && !refreshingStory)
   questClock.current = townsfolk.visualContext.getDate
   const projection = stageView(storySnapshot, clock, townsfolk.now)

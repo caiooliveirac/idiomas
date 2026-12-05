@@ -1,0 +1,15 @@
+4810947535 · memória após fechar Diário · praça carregada
+Nome, favor e presente gravados no Diário; fechando sem reload.
+Nome, favor, presente e Bolsa preservados; novo encontro gravado. Saudação: Hannah Becker violinista e estudante do conservatório · Münsterplatz ✕  Guten Abend! Ich bin Hannah Becker. Wie heißt du? Im Winter werden die Finger schnell kalt, aber die Lichter hier sind wunderbar.🔊  Boa noite! Eu sou Hannah Becker. Como você se chama? No inverno os dedos ficam frios rápido, mas as luzes aqui são maravilhosas.
+4810947535 · memória após fechar Diário: OK (sem erro JS)
+4810947540 · tradução dentro de Challenge · praça carregada
+re-anuncio re-anuncio-ajuda {"rpg":"relogio-esquecido","tipo":"assistida","tentativas":1,"unidades":"de.A1.trem"}
+re-canhoto re-canhoto {"rpg":"relogio-esquecido","tipo":"independente","tentativas":1,"unidades":"de.A1.relogio"}
+4810947540 · tradução dentro de Challenge: OK (sem erro JS)
+4810947540 · transcrição e erros em reaberturas · praça carregada
+re-anuncio re-anuncio-ajuda {"rpg":"relogio-esquecido","tipo":"assistida","tentativas":1,"unidades":"de.A1.trem"}
+re-canhoto re-canhoto-ajuda {"rpg":"relogio-esquecido","tipo":"assistida","tentativas":3,"unidades":"de.A1.relogio"}
+4810947540 · transcrição e erros em reaberturas: OK (sem erro JS)
+4810947540 · erro seguido da tradução do painel · praça carregada
+re-anuncio re-anuncio-ajuda {"rpg":"relogio-esquecido","tipo":"assistida","tentativas":2,"unidades":"de.A1.trem"}
+4810947540 · erro seguido da tradução do painel: OK (sem erro JS)
