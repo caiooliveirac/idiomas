@@ -24,14 +24,15 @@ export const validarCatalogo = (dados: unknown = CATALOGO): string[] => validarE
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 const palavras = (s: string) => normalizar(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-const campoTexto = (x: unknown): string => typeof x === 'string' ? x :
+const tagNormalizada = (s: string) => normalizar(s).replace(/[\s_]+/g, '-')
+const campoTexto = (x: unknown): string => typeof x === 'string' || typeof x === 'number' ? String(x) :
   x && typeof x === 'object' ? Object.values(x).map(campoTexto).join(' ') : ''
 const indice = CATALOGO.map(p => ({
   p,
   tags: new Set([p.natureza, p.tom, p.duracao, p.ritmo, ...p.modalidade, ...p.payoff,
-    ...p.requisito, ...p.tipoEscolha, ...p.tags, ...p.aprendizagem.cefr].map(normalizar)),
-  texto: palavras(campoTexto(p)),
-  destaque: palavras(p.nome + ' ' + p.id + ' ' + p.referencias.map(r => r.obra).join(' ')),
+    ...p.requisito, ...p.tipoEscolha, ...p.tags, ...p.aprendizagem.cefr].map(tagNormalizada)),
+  texto: palavras(campoTexto({ ...p, fontes: p.fontes.map(({ tipo, nota, acesso }) => ({ tipo, nota, acesso })) })),
+  destaque: palavras(p.nome + ' ' + p.id + ' ' + p.referencias.map(r => r.obra + ' ' + r.ano).join(' ')),
 }))
 
 type Filtro = string | readonly string[]
@@ -47,9 +48,9 @@ export interface ConsultaPadroes {
   seed?: string | number
 }
 
-const valores = (f?: Filtro) => (typeof f === 'string' ? [f] : f || []).map(normalizar).filter(Boolean)
+const valores = (f?: Filtro) => (typeof f === 'string' ? [f] : f || []).map(tagNormalizada).filter(Boolean)
 const combina = (quer: readonly string[], tem: readonly string[]) =>
-  !quer.length || quer.some(v => tem.some(t => normalizar(t) === v))
+  !quer.length || quer.some(v => tem.some(t => tagNormalizada(t) === v))
 
 // FNV-1a de seed + id, com mistura final. Não usa Math.random nem localeCompare.
 function desempate(seed: string | number, id: string): number {
