@@ -19,10 +19,12 @@ export interface RenderProfile {
 
 export function renderProfile(q: Quality, coarse: boolean, dpr: number): RenderProfile {
   const d = Math.max(1, dpr || 1)
+  // Celular (Caio, 05/12: "roda bem", não economizar): o alto do celular é o mesmo do desktop, com pós (AO, brilho,
+  // vinheta) e sombra macia 2048, até 2,5x. A resolução dinâmica ainda desce até 1,25x e só depois corta o pós.
   if (coarse) {
     return q === 'alta'
-      ? { maxPr: Math.min(d, 2), minPr: Math.min(d, 1.25), shadow: true, shadowSize: 1024, shadowSpan: 15, post: false }
-      : { maxPr: Math.min(d, 1.5), minPr: 1, shadow: false, shadowSize: 1024, shadowSpan: 15, post: false }
+      ? { maxPr: Math.min(d, 2.5), minPr: Math.min(d, 1.25), shadow: true, shadowSize: 2048, shadowSpan: 20, post: true }
+      : { maxPr: Math.min(d, 1.5), minPr: 1, shadow: true, shadowSize: 1024, shadowSpan: 15, post: false }
   }
   return q === 'alta'
     ? { maxPr: Math.min(d, 2), minPr: 1, shadow: true, shadowSize: 2048, shadowSpan: 24, post: true }
