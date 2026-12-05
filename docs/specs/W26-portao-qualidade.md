@@ -39,7 +39,7 @@ No build D-86 `e5401f7-96b33e298a`, três rodadas consecutivas: 10/10 execuçõe
 ## Próxima ação
 
 t2: adicionar arquivos em `scripts/pwa/portao/casos/` pelo contrato no topo de `lib.mjs`; não repetir 01–07 nem mexer na W22.
-t3 mede peso/tempo e CI; t4 é dono dos registros ativos/`program-state.json`; t5 revisa em checkout limpo, inclusive sabotagem. O inventário não será atualizado em paralelo por t1.
+t3 mede peso/tempo e CI; t4 entregou o inventário e os registros ativos/`program-state.json` (#375). Na correção de integração de #369, a referência provisória M1 foi substituída pela W26 e o inventário regerado, sem mudar os testes. t5 revisa em checkout limpo, inclusive sabotagem. A cada mudança de spec, notas ou registro, regerar `node scripts/programa/inventario.mjs` e verificar `--check` antes de commitar.
 
 ## Pendências
 

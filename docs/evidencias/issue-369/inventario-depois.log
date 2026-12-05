@@ -1,0 +1,24 @@
+$ node scripts/programa/inventario.mjs
+Gerado: docs/evidencias/issue-366/inventario.md
+$ sha256sum docs/evidencias/issue-366/inventario.md
+373da21a7c4f858db92e082c8d499d134c21f1aefa68e7a5960fccf2fb554f18  docs/evidencias/issue-366/inventario.md
+$ node scripts/programa/inventario.mjs
+Gerado: docs/evidencias/issue-366/inventario.md
+$ cmp /tmp/369-inventario-segunda-geracao docs/evidencias/issue-366/inventario.md
+exit=0
+373da21a7c4f858db92e082c8d499d134c21f1aefa68e7a5960fccf2fb554f18  docs/evidencias/issue-366/inventario.md
+$ node scripts/programa/inventario.mjs --check
+OK: docs/evidencias/issue-366/inventario.md confere com as specs e o registro
+exit=0
+
+$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts src/lib/specs.test.ts
+
+ RUN  v5.1.2 /work/repo
+
+
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+   Start at  04:19:50
+   Duration  415ms (tests 51%, import 28%, transform 12%, worker 9%)
+
+exit=0

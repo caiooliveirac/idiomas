@@ -1,0 +1,43 @@
+Base de integração: 15b643f6c809aa4e29d950ea9579ae6694d2cce9
+HEAD rebaseado: e472c934035bfb66fc52a3b016b44065db659d62
+
+$ node scripts/programa/inventario.mjs --check
+docs/evidencias/issue-366/inventario.md: desatualizado; rode node scripts/programa/inventario.mjs e versione o resultado
+exit=1
+
+$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts src/lib/specs.test.ts
+
+ RUN  v5.1.2 /work/repo
+
+ ❯ |unit| src/lib/programState.test.ts (7 tests | 1 failed) 109ms
+   ❯ program-state e inventário do programa (D-100) (7)
+     × valida a árvore real e o inventário versionado byte a byte 81ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > valida a árvore real e o inventário versionado byte a byte
+AssertionError: expected [Function] to not throw an error but 'Error: docs/evidencias/issue-366/inve…' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"Error: docs/evidencias/issue-366/inventario.md: desatualizado; rode node scripts/programa/inventario.mjs e versione o resultado"
+
+ ❯ src/lib/programState.test.ts:23:40
+     21|     // Se algum id/spec/dependência estiver incorreto ou o relatório d…
+     22|     // no npm run check sem sobrescrever o relatório e sem acessar a r…
+     23|     expect(() => checkInventory()).not.toThrow()
+       |                                        ^
+     24|   })
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+   Start at  04:18:16
+   Duration  926ms (transform 45%, tests 34%, import 18%, worker 3%)
+
+exit=1

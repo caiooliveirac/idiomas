@@ -250,7 +250,7 @@ Limites que **não** são novos defeitos de produto: 503 do corpus local sem ban
 | Disponível (versão publicada) | **Não verificado**; build local D-86, sem deploy, merge ou publicação. |
 | Uso comprovado | **Não aferido**; fixtures inventadas, não há histórico de sessão de aluno real nem prova de aprendizagem/lembrança em sete dias. |
 
-t2 acrescenta o teste do Artifact **simulado**, sem sample/voz, situação e Campanha e eleva a cobertura para ≥12 casos. t3 mede HTML/rede fria/quente e tempos, com limites de peso. t4 inventaria programa e atualiza `program-state.json` (dono único; W26 incluída na integração). t5 revisa independentemente, reexecuta/sabota e fecha o guia.
+t2 acrescenta o teste do Artifact **simulado**, sem sample/voz, situação e Campanha e eleva a cobertura para ≥12 casos. t3 mede HTML/rede fria/quente e tempos, com limites de peso. t4 entregou o inventário e `program-state.json` (#375, 15b643f); na correção de integração de #369 a W26 substituiu a referência provisória M1 e o inventário foi atualizado. t5 revisa independentemente, reexecuta/sabota e fecha o guia.
 
 Conferências físicas não resolvidas por este Chromium:
 - [#126/W22 laudo](../../reviews/2026-12-04-W22-pwa.md): iPhone real (splash claro/escuro, safe area, Range áudio Safari, storage separado e calendário .ics), Android instalado (periodicsync e quota HD) e sessão expirada no Cloudflare Access/`/?entrar`.
