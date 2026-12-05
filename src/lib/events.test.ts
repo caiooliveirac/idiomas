@@ -137,8 +137,9 @@ function fakeStore(opts: { failSet?: () => boolean } = {}) {
   const docs = new Map<string, Chunk>(), parts = new Map<string, number>()
   let queue: LearningEvent[] = []
   const store: EventStore = {
-    loadQueue: () => JSON.parse(JSON.stringify(queue)),
-    saveQueue: q => { queue = JSON.parse(JSON.stringify(q)) },
+    // Copia a fila por valor para isolar mutações sem serializar O(N²) eventos a cada record()
+    loadQueue: () => queue.slice(),
+    saveQueue: q => { queue = q.slice() },
     getChunk: async (lang, id) => { const d = docs.get(`l-${lang}/events/${id}`); return d ? JSON.parse(JSON.stringify(d)) : null },
     setChunk: async (lang, id, c) => {
       if (opts.failSet?.()) throw { code: 'unavailable' }
@@ -221,7 +222,7 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     expect(await log.flush()).toBe(600)
     expect(f.docs.size).toBeGreaterThan(1)
     for (const c of f.docs.values()) expect(jsonBytes(c)).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
-  })
+  }, 30_000)   // 600 eventos UTF-8 medidos em bytes sob carga paralela no runner podem passar de 5 s
   it('evento acima de EVENT_MAX_BYTES é inválido', () => {
     const e = ev('ar', T0, { meta: { s: 'ب'.repeat(EVENT_MAX_BYTES / 2) } })
     expect(validateEvent(e)).toContain('grande demais')

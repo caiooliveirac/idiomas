@@ -204,4 +204,25 @@ describe('o validador reprova quest ruim', () => {
     expect(e).toMatch(/segredo/)
     expect(e).toMatch(/ouro não está no catálogo/)
   })
+
+  it('evento que fecha a rota normal reprova quando o evento acaba', () => {
+    const def: QuestDef = {
+      id: 'ev-trap', version: 1, titulo: 'armadilha de evento', casa: 'de-altstadt', inicio: 'a', fins: ['fim'],
+      nos: [
+        {
+          id: 'a', regiao: 'de-altstadt', lugar: 'praça', objetivo: 'terminar',
+          ajuda: ['1', '2', '3', '4', '5'],
+          saidas: [
+            { id: 'normal', acao: 'examinar', texto: 'normal', para: 'fim', sem: ['preso'] },
+            { id: 'com-evento', acao: 'examinar', texto: 'evento', para: 'a', evento: 'natal', marca: ['preso'] },
+            { id: 'saida-evento', acao: 'examinar', texto: 'fim evento', para: 'fim', evento: 'natal', flags: ['preso'] },
+          ],
+        },
+        { id: 'fim', regiao: 'de-altstadt', lugar: 'praça', objetivo: 'ok', saidas: [] },
+      ],
+    }
+    const r = validate(def, cat)
+    expect(r.ok).toBe(false)
+    expect(r.erros.join('\n')).toMatch(/quando o evento acaba, o jogador fica preso em a/)
+  })
 })
