@@ -12,6 +12,7 @@
 // Não há relógio para consertar: o valor da lanterna está no que ela dizia às pessoas.
 import type { ArcDef } from '../arcos'
 import type { ItemDef } from '../items'
+import type { FichaItem } from '../inventario/types'
 import type { PilotLevel } from '../pilot'
 import type { Edge, QNode, QuestDef } from '../quest'
 import type { StoryPack, StoryScene } from '../stories'
@@ -231,18 +232,56 @@ export const LANTERNA_TERMOS: readonly TermoLanterna[] = [
   },
 ] as const
 
-// Handoff para r2t4: um único momento de recuperação com motivo dentro da carta. A seleção
-// semântica do Diário hoje é reconhecimento voluntário, NÃO produção lexical nem nota FSRS.
-// O adaptador poderá inserir a resposta aberta neste nó, levando a mesma consequência.
+// Fichas do inventário vivo: os termos são os mesmos do fio criativo, não uma
+// segunda lista de palavras. Nada aqui cria cards ou concede aprendizado.
+export const FICHAS_LANTERNA: Record<string, FichaItem> = {
+  [LANTERNA_ID]: {
+    lingua: 'de', categoria: 'colecionavel', figura: 'lanterna',
+    A1: { texto: 'Das ist eine alte Laterne. Das Glas ist rot. Unten steht ein Satz. Unter dem Glas liegt ein alter Beleg.',
+      pt: 'É uma lanterna antiga. O vidro é vermelho. Embaixo há uma frase. Sob o vidro há um recibo antigo.' },
+    B1: { texto: 'Die kleine Laterne aus rotem Glas hat einen Boden aus Messing. Darauf ist ein kurzer Satz eingeritzt. Der gefaltete Beleg stammt aus dem Dezember 1998.',
+      pt: 'A pequena lanterna de vidro vermelho tem uma base de latão. Nela está gravada uma frase curta. O recibo dobrado é de dezembro de 1998.' },
+    cultura: 'Peça fictícia de uma antiga oficina da Konviktstraße. A gravação e o recibo são pistas da história, não documentos históricos reais.',
+    funcao: 'Vire a peça para investigar a inscrição no Diário. Você pode guardá-la na estante ou devolvê-la à janela da oficina na história.',
+    termos: LANTERNA_TERMOS.filter(t => t.itens.includes(LANTERNA_ID)),
+  },
+  [FOTO_ID]: {
+    lingua: 'de', categoria: 'colecionavel', figura: 'foto',
+    A1: { texto: 'Das Foto ist in einem Holzrahmen. Man sieht die alte Laterne am Fenster und zwei Stühle. Hinten steht ein Satz.',
+      pt: 'A foto está numa moldura de madeira. Vê-se a lanterna antiga na janela e duas cadeiras. No verso há uma frase.' },
+    B1: { texto: 'Die gerahmte Kopie zeigt Emils Werkstatt im Jahr 1998: die beleuchtete Laterne am Fenster und eine zweite Tasse vor dem leeren Stuhl. Frau Sommer hat die Gravur auf die Rückseite geschrieben.',
+      pt: 'A cópia emoldurada mostra a oficina de Emil em 1998: a lanterna iluminada na janela e uma segunda xícara diante da cadeira vazia. Frau Sommer copiou a gravação no verso.' },
+    cultura: 'Reprodução fictícia autorizada pela família de Emil na história; uma lembrança pode ter valor sem ser a peça original.',
+    funcao: 'Guarde a reprodução na estante e volte à oficina quando a carta chegar.',
+    termos: LANTERNA_TERMOS.filter(t => t.itens.includes(FOTO_ID)),
+  },
+  [ESTRELA_ID]: {
+    lingua: 'de', categoria: 'colecionavel', figura: 'estrela', evento: 'weihnachtsmarkt',
+    A1: { texto: 'Der Stern ist aus Holz. Toni hat ihn für Sie gemacht. Er passt ans Fenster.',
+      pt: 'A estrela é de madeira. Toni a fez para você. Ela cabe na janela.' },
+    B1: { texto: 'Toni hat den kleinen Stern aus einem Reststück Holz geschnitzt. Er erinnert an die Geschichte vom zweiten Stuhl.',
+      pt: 'Toni entalhou a estrelinha a partir de uma sobra de madeira. Ela lembra a história da segunda cadeira.' },
+    cultura: 'Presente ficcional de um artesão do Weihnachtsmarkt, lembrança da visita, não pagamento por acertar palavras.',
+    funcao: 'Exponha-a em casa como lembrança do reencontro.',
+    termos: [],
+  },
+}
+
+// Momento de recuperação dentro da carta. O adaptador usa este conteúdo só quando
+// a expressão contextual está vencida; a história conserva as saídas sem revisão.
 export const LANTERNA_REENCONTROS = [{
   id: 'lanterna-gravacao-reencontro', lingua: 'de' as const, termo: 'lanterna-convite',
   quest: LANTERNA_CAP2, no: 'pergunta', npc: 'frau-sommer', lugarId: 'werkstatt',
   lugar: OFICINA, pergunta: LANTERNA_CENAS.pergunta, pista: LANTERNA_CENAS.pista,
   aceita: ['Ein Platz ist frei', 'Platz ist frei', 'Ein Platz ist noch frei', 'Der Platz ist frei', 'Ein freier Platz'],
+  reconhecimento: {
+    opcoes: ['Um aviso de fim do expediente', 'Um convite: havia um lugar para alguém se sentar'],
+    aceita: ['Um convite: havia um lugar para alguém se sentar'],
+  },
   criterio: 'Recuperar a expressão de lugar livre para se sentar. Para a nota de produção, aceitar as variantes curadas (caixa, espaços e pontuação externa não importam); reconhecer o sentido entre opções ou consultar a anotação não prova recuperação independente.',
   aoLembrar: 'Sommer escreve a frase no cartão e abre a carta.',
   aoEsquecer: 'Sommer consulta a anotação da primeira visita, escreve a frase sem repreensão e abre a mesma carta. Nenhum item, capítulo ou vínculo depende do acerto.',
-  rotas: { reconhecimento: 'lanterna-relembrar', pista: 'lanterna-pedir-pista', certo: 'lanterna-dizer-convite', esquecimento: 'lanterna-consultar' },
+  rotas: { reconhecimento: 'lanterna-relembrar', pista: 'lanterna-pedir-pista', certo: 'lanterna-dizer-convite', recuperacao: 'lanterna-recuperacao-certa', esquecimento: 'lanterna-consultar' },
   nos: { lembrou: 'lembrou', anotacao: 'anotacao', segue: 'segredo' },
 }] as const
 
@@ -335,6 +374,8 @@ export function lanternaQuest2(): QuestDef {
         ]),
       n('pergunta', OFICINA, 'Ela quer deixar um cartão junto à janela. A ponta do lápis espera o que você disser.',
         H('Ela quer a frase que vocês leram na primeira visita.', 'Pense no momento em que virou a lanterna.', 'Lembre da cadeira desocupada na fotografia.', 'Se não vier à memória, peça a anotação.', 'Ela guardou a anotação. Consulte-a e continuem a conversa.'), [
+          // Passagem consumida pelo recibo do adaptador; nunca é uma opção de produção sem tentativa na UI.
+          ir('lanterna-recuperacao-certa', 'Contar a frase que lembrou', 'lembrou', { acao: 'perguntar' }),
           ir('lanterna-relembrar', 'Tentar lembrar o sentido da frase', 'resposta', { acao: 'perguntar' }),
           ir('lanterna-pedir-pista', 'Pedir uma pista', 'pista', { acao: 'perguntar', marca: [LEMBRA_PISTA] }),
           ir('lanterna-consultar', 'Não lembro agora. Podemos consultar a anotação?', 'anotacao', { acao: 'perguntar' }),

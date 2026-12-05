@@ -15,7 +15,7 @@ import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
 import { logEvent } from '../../../lib/events'
 
-import { useHistorico } from '../inventario/useHistorico'
+import type { RegistroPosse } from '../inventario/useHistorico'
 import { agir, opDaAcao, type ContextoPosse } from '../../../lib/rpg/inventario/acoes'
 import { descreverOrigem, fichaDe, nomeItem } from '../../../lib/rpg/inventario/fichas'
 import { FiguraItem } from '../inventario/FiguraItem'
@@ -23,10 +23,10 @@ import '../inventario/Inventario.css'
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
-export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Provenance; skills: SkillLog; onInv?: (inv: Inventory) => void }) {
+export function Home({ inv, prov, skills, onInv, registro }: { inv: Inventory; prov: Provenance; skills: SkillLog; registro: RegistroPosse; onInv?: (inv: Inventory) => void }) {
   const [st, setSt] = useState<CasaState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  const { hist, registrar } = useHistorico(inv, prov)
+  const { hist, registrar } = registro
   useEffect(() => { let vivo = true; void loadCasa().then(s => { if (vivo) setSt(reconciliar(s, inv)) }); return () => { vivo = false } }, [])
   useEffect(() => { setSt(s => s && reconciliar(s, inv)) }, [inv])
   if (!st || !hist) return <p className="text-muted">Abrindo a casa…</p>

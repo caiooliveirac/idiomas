@@ -83,6 +83,9 @@ export interface Cena {
   formas: string[]
   /** Alternativas opcionais, só mostradas depois de escolher reconhecimento. */
   opcoes?: string[]
+  /** Reconhecimento semântico curado (em português): não exibe a forma alemã. */
+  reconhecimentoAceita?: string[]
+  pistaGlosa?: string
   sucesso: string
   reparo: string
   item?: ItemEvocado

@@ -17,6 +17,7 @@ export interface Sessao {
   shownAt: number
   pistas: Pistas
   modo: Modo
+  consultouFonte?: boolean // a fonte com o gabarito foi reaberta nesta tentativa
   resultado?: Resultado
   resposta?: string
   finalizadoEm?: number
@@ -62,7 +63,7 @@ export function iniciar(x: EstadoRevisao, e: Encontro, agora: number): EstadoRev
   return { ...w, sessao: { encontro: e, shownAt: agora, pistas: 0, modo: 'producao' }, visitas: [...w.visitas, { key: e.key, npc: e.npc }] }
 }
 
-export const pista = (x: EstadoRevisao): EstadoRevisao => !x.sessao || x.sessao.resultado || x.sessao.pistas === 3 ? x
+export const pista = (x: EstadoRevisao): EstadoRevisao => !x.sessao || x.sessao.resultado || x.sessao.pistas >= (x.sessao.encontro.momento ? 1 : 3) ? x
   : { ...x, sessao: { ...x.sessao, pistas: (x.sessao.pistas + 1) as Pistas } }
 
 // Opt-in irreversível para esta tentativa: ver alternativas não pode virar recuperação
@@ -76,7 +77,11 @@ export function concluirSessao(x: EstadoRevisao, resposta: string, agora: number
   const s = x.sessao
   if (!s || s.resultado) return x
   const { cena } = s.encontro
-  return { ...x, sessao: { ...s, resposta, finalizadoEm: agora, resultado: avaliar(x.lang, cena.alvo, cena.formas, resposta, s.pistas, s.modo) } }
+  const formas = s.modo === 'reconhecimento' && cena.reconhecimentoAceita ? cena.reconhecimentoAceita : cena.formas
+  const resultado = avaliar(s.modo === 'reconhecimento' && cena.reconhecimentoAceita ? 'pt' : x.lang, cena.alvo, formas, resposta, s.pistas, s.modo)
+  // Consultar o gabarito fora da conversa não pode virar produção independente.
+  // Só há nota se o jogador concluir uma tentativa; consultar e sair continua exposição.
+  return { ...x, sessao: { ...s, resposta, finalizadoEm: agora, resultado: s.consultouFonte ? { ...resultado, grade: 1, independente: false } : resultado } }
 }
 
 export function mesmoVencimento(e: Encontro, c: Card | undefined, agora: number) {
@@ -109,6 +114,8 @@ export const exposureId = (s: Sessao, tipo: TipoExposicao) => `npc-encounter:${s
 type Meta = NonNullable<LearningEvent['meta']>
 export function contextoMeta(e: Encontro, agora: number): Meta {
   return {
+    ...(e.momento ? { momento: e.momento.id, quest: e.momento.quest, no: e.momento.no,
+      termo: e.momento.termo, fonteCena: e.momento.fonteCena, criterio: e.momento.criterio } : {}),
     encontro: e.key, alvo: e.cena.alvo, npc: e.npc, lugar: e.lugarId, where: 'npc:' + e.npc,
     modalidade: e.cena.modalidade, cefrCena: e.cena.nivel, dificuldade: e.dificuldade ?? e.cefr,
     itemEvocado: e.cena.item?.id || '', origemEvento: e.cena.item?.origem.evento || '',
@@ -121,9 +128,9 @@ export function evidencia(s: Sessao, entrada: Entrada, historico: readonly Learn
   const e = s.encontro, r = s.resultado!, t = s.finalizadoEm!
   const meta: Meta = {
     ...contextoMeta(e, t), modo: s.modo, entrada,
-    resposta: s.resposta || '', pistas: s.pistas, pistasMostradas: e.cena.pistas.slice(0, s.pistas).join(' | '), independente: r.independente, correta: r.correta,
-    respostaRevelada: s.pistas === 3, correcaoMostrada: r.correcao,
-    formasAceitas: e.cena.formas.join(' | '), ...(s.modo === 'reconhecimento' ? { alternativasMostradas: e.cena.opcoes?.join(' | ') || '' } : {}), pontosCasamento: e.pontos, motivosCasamento: e.motivos.join(' · '),
+    resposta: s.resposta || '', pistas: s.pistas, pistasMostradas: [...e.cena.pistas.slice(0, s.pistas), ...(s.pistas && e.cena.pistaGlosa ? [e.cena.pistaGlosa] : []), ...(s.consultouFonte ? ['Consulta à fonte da gravação durante a tentativa'] : [])].join(' | '), independente: r.independente, correta: r.correta,
+    respostaRevelada: s.pistas === 3 || !!s.consultouFonte, consultouFonte: !!s.consultouFonte, correcaoMostrada: r.correcao,
+    formasAceitas: e.cena.formas.join(' | '), ...(s.modo === 'reconhecimento' ? { alternativasMostradas: e.cena.opcoes?.join(' | ') || '', reconhecimentoAceita: e.cena.reconhecimentoAceita?.join(' | ') || e.cena.formas.join(' | ') } : {}), pontosCasamento: e.pontos, motivosCasamento: e.motivos.join(' · '),
   }
   meta.estagio = estagio(e.lang, e.cardId, [...historico, { kind: 'review', lang: e.lang, item: e.cardId, t, grade: r.grade, hints: s.pistas, meta }])
   return meta
@@ -137,7 +144,7 @@ export function restaurarFeedback(x: EstadoRevisao, eventos: readonly LearningEv
   if (!s || s.resultado) return x
   const ev = eventos.find(e => e.lang === x.lang && e.kind === 'review' && e.id === reviewId(s.encontro))
   if (!ev?.grade) return x
-  return { ...x, sessao: { ...s, resposta: String(ev.meta?.resposta || ''), finalizadoEm: ev.t, resultado: {
+  return { ...x, sessao: { ...s, consultouFonte: ev.meta?.consultouFonte === true || s.consultouFonte, resposta: String(ev.meta?.resposta || ''), finalizadoEm: ev.t, resultado: {
     grade: ev.grade, correta: ev.meta?.correta === true, independente: ev.meta?.independente === true, correcao: s.encontro.cena.alvo,
   } } }
 }

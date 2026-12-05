@@ -1,4 +1,4 @@
-// Ilustrações SVG originais desta implementação (#324), autor: contribuidores do
+// Ilustrações SVG originais desta implementação (#324/#357), autor: contribuidores do
 // projeto Idiomas; licença ISC (package.json). Sem fontes, imagens ou assets externos.
 import type { Figura } from '../../../lib/rpg/inventario/types'
 import { Icon } from '../../world3d/hud/icons'
@@ -7,6 +7,29 @@ export function FiguraItem({ figura, size = 72 }: { figura: Figura; size?: numbe
   if (figura === 'objeto') return <span className="inv-figura inv-figura-generica" style={{ width: size, height: size }}><Icon n="bag" size={size * .59} /></span>
   return <svg className="inv-figura" width={size} height={size} viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="#493a30" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <ellipse cx="40" cy="66" rx="27" ry="4" fill="#372a1f" stroke="none" opacity=".10" />
+    {figura === 'lanterna' && <>
+      <path d="M33 15V11a7 7 0 0 1 14 0v4" strokeWidth="3"/>
+      <path d="M24 27L31 14H49L56 27Z" fill="#b99b5f"/>
+      <path d="M24 27H56L53 60H27Z" fill="#a63832"/>
+      <path d="M30 30H50L48 57H32Z" fill="#d45b41"/>
+      <path d="M38 52Q30 46 40 36Q50 47 42 52Z" fill="#ffda86" stroke="none"/>
+      <path d="M24 27L27 60M56 27L53 60M40 27V60" stroke="#785b3f"/>
+      <path d="M24 59H56L59 65H21Z" fill="#c39c64"/>
+    </>}
+    {figura === 'foto' && <>
+      <rect x="9" y="17" width="62" height="46" rx="2" fill="#9b683e"/>
+      <rect x="15" y="23" width="50" height="34" fill="#e5d2a9"/>
+      <path d="M17 34H63V55H17Z" fill="#c4b395" stroke="none"/>
+      <path d="M32 25H49V38H32Z" fill="#786c5e"/>
+      <path d="M38 28H43V36H38Z" fill="#a63832"/>
+      <path d="M22 40H32V49H22ZM48 40H58V49H48ZM24 49V54M30 49V54M50 49V54M56 49V54" fill="#8e765c"/>
+    </>}
+    {figura === 'estrela' && <>
+      <path d="M40 12L48 31L68 33L53 47L57 67L40 57L23 67L27 47L12 33L32 31Z" fill="#c99254"/>
+      <path d="M40 12L40 57M32 31L57 67M48 31L23 67" stroke="#a36f40"/>
+      <circle cx="40" cy="23" r="3" fill="#f4e7cf"/>
+      <path d="M40 20Q51 5 40 5Q29 5 40 20" stroke="#805a34"/>
+    </>}
     {figura === 'caneca' && <>
       <path d="M58 30C78 25 79 54 58 55L58 48Q71 46 68 37Q66 32 58 37" fill="#bc5438" />
       <path d="M17 26L21 61Q39 73 57 61L62 26Z" fill="#b64936" />

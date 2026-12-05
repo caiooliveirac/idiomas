@@ -22,7 +22,7 @@ import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAI
 
 import { Inventario } from '../inventario/Inventario'
 import { Lojas } from '../inventario/Lojas'
-import { useHistorico } from '../inventario/useHistorico'
+import type { RegistroPosse } from '../inventario/useHistorico'
 import { saveCasa } from '../../../lib/rpg/casa'
 import { flushDelayed } from '../../../lib/store'
 import type { AcaoHistorico, ContextoPosse, Efeito } from '../../../lib/rpg/inventario/acoes'
@@ -35,6 +35,9 @@ const semIsso = (t: string) => t.replace(/^Isso: /, '')
 
 export interface BagProps {
   inv: Inventory
+  registro: RegistroPosse
+  inspecionar?: string
+  onDireta?: () => void
   prov?: Provenance
   skills?: SkillLog
   /** grava inventário, procedência e skills (a Aventura salva) */
@@ -46,15 +49,15 @@ export interface BagProps {
 type Sub = 'rua' | 'feira' | 'lojas' | 'albuns' | 'bolsa'
 type Open = { key: string; fala: LootFala; then: (assistida: boolean, tentativas: number) => void }
 
-export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagProps) {
-  const [sub, setSub] = useState<Sub>(onChange ? 'rua' : 'bolsa')
+export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar, registro, inspecionar, onDireta }: BagProps) {
+  const [sub, setSub] = useState<Sub>(inspecionar || !onChange ? 'bolsa' : 'rua')
   const [open, setOpen] = useState<Open | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [lidoFaller, setLidoFaller] = useState<string | null>(null)
   const [lidoAviso, setLidoAviso] = useState(false)
   // traduzir ou tocar numa palavra da placa conta como ajuda: a leitura sai como assistida
   const [kisteAjuda, setKisteAjuda] = useState(false)
-  const { hist, registrar: registrarPosse } = useHistorico(inv, prov)
+  const { hist, registrar: registrarPosse } = registro
   const dia = hoje()
   const aval = nivel(skills, 'avaliacao')
 
@@ -228,7 +231,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
       </>}
 
       {sub === 'lojas' && <Lojas inv={inv} onEfeito={aplicarEfeito} onInventario={() => { setSub('bolsa'); setMsg(null) }} />}
-      {sub === 'bolsa' && <Inventario inv={inv} prov={prov} hist={hist} avaliacao={aval} onEfeito={onChange && aplicarEfeito} />}
+      {sub === 'bolsa' && <Inventario inicial={inspecionar} onDireta={onDireta} inv={inv} prov={prov} hist={hist} avaliacao={aval} onEfeito={onChange && aplicarEfeito} />}
     </div>
   )
 }

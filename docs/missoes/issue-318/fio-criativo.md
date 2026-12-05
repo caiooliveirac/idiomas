@@ -22,3 +22,5 @@ Geografia condensada e visitas ficcionais; fatos conferidos: [Konviktstraße, co
 `packs/lanterna.ts` exporta `LANTERNA_TERMOS` (inscrição, recibo, fala) e `LANTERNA_REENCONTROS` (nó `pergunta`, Frau Sommer, `werkstatt`, língua de, resposta, pista e rotas). Hoje a seleção semântica é reconhecimento voluntário, **não produção nem nota FSRS**; r2t4 usa #324/#325 sem mudar o segredo nem exigir acerto. Preservar A1 (chave A0), B1 e glosas. Revelar a frase só em `lembrou` ou `anotacao`.
 
 Fora: outro relógio, inventário/agenda paralelos, simulação de fome/solidão, prazo punitivo, novas malhas ou interiores. Contribui para RPG-03/08/13/16/18/23/25/28/29/31 sem fechar o backlog; r2t4 integra RPG-09, r2t5 lapida jogando e r2t6 revisa a pedagogia.
+
+**Costura r2t4 entregue:** [r2t4-costura.md](r2t4-costura.md). A escolha semântica sem card vencido continua só narrativa. Com a inscrição contextual vencida, a mesma pergunta abre uma tentativa do adaptador, com saída livre pela anotação.

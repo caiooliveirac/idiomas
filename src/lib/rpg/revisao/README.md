@@ -8,6 +8,13 @@
 - A interface em `src/views/rpg/revisao/runtime.ts` exporta `carregarRevisao`, `abrirEncontro`, `pedirPista`, `escolherReconhecimento`, `finalizarEncontro` e `fecharEncontro`. Use-as para encaixar o reencontro em outra história. Nunca crie uma nota ou atualize a agenda na quest: a conclusão chama `rateCard`.
 - A memória do vínculo é uma ocorrência no mundo (`pedido-npc:atendido` ou `pedido-npc:reparado`); não contém lema, nota nem estado de memória. Sem novos itens, euros ou XP manual.
 
+### Costura do Diário (#357)
+
+- `encontrosPara(..., { ...ctx, momento: { quest, no } })` considera apenas o momento de `LANTERNA_REENCONTROS` e seu termo, na fila existente. Verifica frase/sentido em `ctx.itemContexts`, procedência da peça e língua, inclusive quando o contexto foi anexado a um card de outra fonte. A história já estabelece a presença de Sommer na oficina, então esse convite não exige horário comercial. Limites do dia e idempotência continuam os mesmos.
+- A UI `ReencontroHistoria` é uma montagem de `Encontro`, não um avaliador. O runtime revalida o nó salvo e o vínculo do card à fonte junto com due/reps/last. A passagem para `lembrou` ou `anotacao` não é uma nota adicional. Retomar em Pessoas encaminha ao Diário; avançar o nó invalida o recibo local antigo. Revisar direto encerra a tentativa ainda não concluída.
+- A cena oferece a pista da fotografia, sem etapa de revelar resposta antes de tentar. Reconhecimento do **sentido** usa opções em português (não formas alemãs); a evidência guarda as alternativas aceitas e não prova produção. Consultar a fonte do alvo durante a tentativa (exposição registrada na ficha/Diário) invalida a independência: concluir após essa consulta dá Again, sair continua sem nota. Card novo sem due só ganha vencimento após primeira revisão explícita em Cards.
+- Veja [o roteiro da missão](../../../../docs/missoes/issue-318/r2t4-costura.md) e os [testes/evidências](../../../../docs/evidencias/issue-357/README.md). Os modelos genéricos de Pessoas conservam as três pistas e a regra original.
+
 ## Política pedagógica
 
 | Tentativa | Nota |

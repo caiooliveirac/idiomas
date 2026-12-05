@@ -6,10 +6,10 @@ import { reconciliarHistorico, registrarOperacao, type Historico } from '../../.
 import { loadHistorico, saveHistorico } from '../../../lib/rpg/inventario/persistencia'
 import { flushDelayed } from '../../../lib/store'
 
-/** Compartilhado pelas abas Bolsa e Casa. A Aventura continua dona de inv/prov.
+/** A Aventura mantém um só registro para Diário, Bolsa e Casa.
  * Esperamos a leitura antes de habilitar transações. Na troca de abas o store
  * mantém a gravação recente em memória (estadoGravando). */
-export function useHistorico(inv: Inventory, prov: Provenance) {
+export function useHistorico(inv: Inventory | undefined, prov: Provenance) {
   const [hist, setHist] = useState<Historico | null>(null)
   const ref = useRef<Historico | null>(null)
   useEffect(() => {
@@ -17,7 +17,7 @@ export function useHistorico(inv: Inventory, prov: Provenance) {
     void loadHistorico().then(h => { if (vivo) { ref.current = h; setHist(h) } })
     return () => { vivo = false }
   }, [])
-  const atual = hist && reconciliarHistorico(hist, inv, prov)
+  const atual = hist && inv && reconciliarHistorico(hist, inv, prov)
   useEffect(() => {
     if (atual && atual !== hist) {
       ref.current = atual; setHist(atual); void saveHistorico(atual)
@@ -33,3 +33,5 @@ export function useHistorico(inv: Inventory, prov: Provenance) {
   }
   return { hist: atual, registrar }
 }
+
+export type RegistroPosse = ReturnType<typeof useHistorico>

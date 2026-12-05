@@ -30,7 +30,7 @@ export function Neighbors({ w, greet, current, lang, inv, prov, onDireta, onPlay
     return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.trabalhando ? `agora ${o.faz}, ${o.lugar.nome}` : o.faz}.</span></p>
   }
   return (
-    <RevisaoPessoas key={lang} lang={lang} w={w} inv={inv} prov={prov} onChange={onChange} onDireta={onDireta}>
+    <RevisaoPessoas key={lang} lang={lang} w={w} inv={inv} prov={prov} onChange={onChange} onDireta={onDireta} onHistoria={onPlay}>
     <div className="grid gap-4">
       {lembram.length > 0 && <section className="grid gap-2">
         <h3 className="display text-[17px]">Quem lembra de você</h3>
