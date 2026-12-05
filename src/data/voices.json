@@ -149,7 +149,11 @@
     "dr-aydin": "coPfQIqaxowKv5u2s2bV",
     "frau-sommer": "zKHQdbB8oaQ7roNTiDTK",
     "toni-wehrle": "vmVmHDKBkkCgbLVIOJRb",
-    "dr-lenz": "lzvBSKYbNWDD0a6BaJSK"
+    "dr-lenz": "lzvBSKYbNWDD0a6BaJSK",
+    "frau-hug": "uvysWDLbKpA4XvpD3GI6",
+    "herr-gruber": "TUKJhQmz3RPYBNAgC5A1",
+    "herr-albiez": "gGjaVIGkCSfKUIBYtNT2",
+    "jonas-kern": "aTTiK3YzK3dXETpuDE2h"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -170,7 +174,11 @@
     "dr-aydin": "[calmly]",
     "frau-sommer": "[matter-of-fact]",
     "toni-wehrle": "[cheerfully]",
-    "dr-lenz": "[thoughtfully]"
+    "dr-lenz": "[thoughtfully]",
+    "frau-hug": "[warmly]",
+    "herr-gruber": "[grumbling]",
+    "herr-albiez": "[serious]",
+    "jonas-kern": "[eagerly]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
