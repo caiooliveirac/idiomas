@@ -473,11 +473,10 @@ async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
  *  `kitLoader` (Mundo beta) troca a fonte do kit e desliga o pacote HD. */
 export async function person(look: Look, base: string, variant?: Variant, kitLoader?: KitLoader): Promise<Rig> {
   const m = MODEL[look.model]
-  // Morador com semente no site e fora do celular: pessoa sorteada da biblioteca de peças (issue #138).
-  // No celular (ponteiro grosso) fica a versão de um arquivo só, mais leve. Os personagens do Meshy têm
-  // malha própria e não entram no sorteio; figurante (`variant`, issue #156) também fica com a base dele.
-  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
-  const parts = !kitLoader && look.seed && !coarse && !variant && !MESHY.has(look.model)
+  // Morador com semente no site: pessoa sorteada da biblioteca de peças (issue #138), também no celular (Caio, 05/12:
+  // roda bem, não economizar). Os personagens do Meshy têm malha própria e não entram no sorteio; figurante
+  // (`variant`, issue #156) também fica com a base dele.
+  const parts = !kitLoader && look.seed && !variant && !MESHY.has(look.model)
     ? await assemble(look.seed, FEMALE.has(look.model) ? 'f' : look.model === 'hooded' ? undefined : 'm', base, url => {
       if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
       return hdCache.get(url)!
