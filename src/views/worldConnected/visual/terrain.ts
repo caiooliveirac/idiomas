@@ -16,11 +16,13 @@ export function landscapeHeight(region: RegionDef, x: number, z: number) {
 }
 
 function groundMesh(region: RegionDef, material: T.Material, width: number, depth: number,
-  stepX: number, stepZ: number, textureWidth: number, textureDepth: number, x = 0, z = 0) {
-  const geometry = new T.PlaneGeometry(width, depth, Math.ceil(width / stepX), Math.ceil(depth / stepZ))
+  stepX: number, stepZ: number, textureWidth: number, textureDepth: number, x = 0, z = 0, axisX?: readonly number[]) {
+  const columns = axisX ? axisX.length - 1 : Math.ceil(width / stepX)
+  const geometry = new T.PlaneGeometry(width, depth, columns, Math.ceil(depth / stepZ))
     .rotateX(-Math.PI / 2).translate(x, 0, z)
   const p = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
   for (let i = 0; i < p.count; i++) {
+    if (axisX) p.setX(i, axisX[i % (columns + 1)] + x)
     p.setY(i, landscapeHeight(region, p.getX(i), p.getZ(i)))
     uv.setXY(i, p.getX(i) / textureWidth + 0.5, 0.5 - p.getZ(i) / textureDepth)
   }
@@ -50,11 +52,22 @@ export function terrain(region: RegionDef) {
   const reach = 64
   const worldWidth = width + 2 * reach, worldDepth = depth + 2 * reach
   const outside = pigmentMaterial(region, worldWidth, worldDepth, 512)
-  // A ladeira distante do Schlossberg não precisa da tesselação da calçada.
-  const borderStep = region.terrain.splat?.light === 'ground/schlossberg' ? 4 : 2
+  // O relevo distante usa malha mais grossa na direção exterior, mantendo
+  // exatamente os mesmos vértices na emenda com a praça e as duas laterais.
+  const compact = region.terrain.splat?.light === 'ground/schlossberg'
+  const awayStep = compact ? 8 : 4
+  const axis = (start: number, length: number, step: number) => {
+    const n = Math.ceil(length / step)
+    return Array.from({ length: n + 1 }, (_, i) => start + i * length / n)
+  }
+  const sharedX = compact ? [
+    ...axis(-worldWidth/2, reach, awayStep).slice(0,-1),
+    ...axis(-width/2, width, 2).slice(0,-1),
+    ...axis(width/2, reach, awayStep),
+  ] : undefined
   const sides = [-1, 1].flatMap(side => [
-    groundMesh(region, outside, reach, depth, 4, borderStep, worldWidth, worldDepth, side * (width + reach) / 2, 0),
-    groundMesh(region, outside, worldWidth, reach, borderStep, 4, worldWidth, worldDepth, 0, side * (depth + reach) / 2),
+    groundMesh(region, outside, reach, depth, awayStep, 2, worldWidth, worldDepth, side * (width + reach) / 2, 0),
+    groundMesh(region, outside, worldWidth, reach, 2, awayStep, worldWidth, worldDepth, 0, side * (depth + reach) / 2, sharedX),
   ])
   return { core, sides }
 }

@@ -239,16 +239,23 @@ async function sampleFrames(page, count=5) {
 }
 async function orbitTour(page,mobile) {
   report.orbitas ||= {}
-  const tour=[]
-  for(const target of [null,{x:-6.7,z:-5.8},{x:13.8,z:5.9},{x:4.5,z:13.25}]) {
+  const profile=mobile?'celular':'desktop'
+  const tour=report.orbitas[profile] || []
+  const targets={home:null,norte:{x:-6.7,z:-5.8},sul:{x:13.8,z:5.9},kaufhaus:{x:4.5,z:13.25}}
+  const selected=(process.env.SHOT_ORBIT_TARGETS||Object.keys(targets).join(',')).split(',')
+  for(const name of selected) {
+    assert(Object.hasOwn(targets,name),name)
+    const target=targets[name]
     if(target) { await walk(page,target,mobile); await restoreCamera(page) }
     const quadros=[]
     for(let i=0;i<8;i++) {
       await page.getByRole('button',{name:'Girar a câmera para a esquerda'}).click()
       quadros.push(await sampleFrames(page,3))
     }
-    tour.push({alvo:target||'home',vistas:quadros})
-    report.orbitas[mobile?'celular':'desktop']=tour
+    const index=tour.findIndex(entry=>entry.nome===name)
+    const entry={nome:name,alvo:target||'home',vistas:quadros}
+    if(index<0)tour.push(entry);else tour[index]=entry
+    report.orbitas[profile]=tour
     await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
     console.log('órbitas',target||'home',Math.max(...quadros.map(q=>q.maxDraws)),Math.max(...quadros.map(q=>q.maxTriangulos)))
   }
@@ -305,6 +312,8 @@ try {
         window.scrollBy(0, c.closest('section').getBoundingClientRect().top - header - 5)
       })
       if (await button(page, 'Leve').getAttribute('aria-pressed') === 'false') await button(page, 'Leve').click()
+      const overviewRun=!['SHOT_CLOSES','SHOT_ROUTE','SHOT_ROAD','SHOT_ORBITS'].some(key=>process.env[key])
+      const initial=phase==='depois'&&overviewRun?await sampleFrames(page,4):undefined
       await page.waitForTimeout(800)
       if (process.env.SHOT_CLOSES) await closeups(page,name==='celular',process.env.SHOT_CLOSES.split(','))
       else if (process.env.SHOT_ROUTE) await keyboardAndMarket(page,name==='celular')
@@ -325,7 +334,7 @@ try {
           await frame(page,{camera:[3,11,5.7],target:[4.5,4.6,14.5],fov:62})
           await photo(page,'desktop-kaufhaus')
         }
-        report[phase][name] = { viewport: profile.viewport, home, ...overview }
+        report[phase][name] = { viewport: profile.viewport, inicial: initial, home, ...overview }
         console.log(phase, name, 'home', home.fps, home.maxDraws, home.maxTriangulos, 'norte', overview.norte.maxDraws, overview.norte.maxTriangulos)
         await writeFile(metricsFile, JSON.stringify(report, null, 2) + '\n')
       }

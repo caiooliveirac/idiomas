@@ -4,6 +4,7 @@ import { LEGACY_ASSETS, adaptLegacyRegion } from './regionLegacy'
 import { registerRegions, validateRegions } from './regionValidation'
 import { distance, heightAt, localPoint, type RegionDef } from './region'
 import { createNavigation } from './navigation'
+import { atlasNodes } from './atlas'
 import { DE_WORLD, ES_WORLD, RPG_RESIDENTS, doorOf } from './worlds'
 
 describe('plantas do mundo conectado', () => {
@@ -22,6 +23,8 @@ describe('plantas do mundo conectado', () => {
     expect([...ALTSTADT.lots, ...ALTSTADT.props].flatMap(p => p.station ? [p.station] : []).sort())
       .toEqual(['arquivo', 'biblioteca', 'radio', 'ginasio', 'praca', 'arena'].sort())
     expect(ALTSTADT.size).toEqual({ width: 76, depth: 62 })
+    expect(ALTSTADT.name).toBe('Freiburg · Münsterplatz')
+    expect(atlasNodes.find(n => n.id === ALTSTADT.id)?.name).toBe(ALTSTADT.name)
     expect(ALTSTADT.budget.artifactAddedBytes).toBe(0)
     expect(ALTSTADT.spawns.estrada).toEqual({ x: -20.5, z: 2.8 })
     expect(ALTSTADT.residents.filter(resident => resident.missionId)
@@ -54,11 +57,16 @@ describe('plantas do mundo conectado', () => {
       expect(nav.path(home, lot.door!, 0), lot.id).not.toBeNull()
       expect(nav.walkable(lot.bounds.center), lot.id).toBe(false)
       expect(nav.clear(lot.door!, lot.bounds.center), lot.id).toBe(false)
+      const moved = nav.move(lot.door!, { x: lot.bounds.center.x-lot.door!.x, z: lot.bounds.center.z-lot.door!.z })
+      expect(nav.walkable(moved), lot.id).toBe(true)
+      expect(localPoint(lot.bounds,moved).z, lot.id).toBeGreaterThan(lot.bounds.depth/2)
     }
     for (const prop of ALTSTADT.props) {
       if (prop.access) expect(nav.path(home, prop.access, 0), prop.id).not.toBeNull()
       if (prop.obstacle) expect(nav.walkable(prop.at), prop.id).toBe(false)
     }
+    const arena = ALTSTADT.props.find(p => p.id === 'arena')!
+    expect(nav.clear(arena.access!, arena.at)).toBe(true)
     const canal = ALTSTADT.props.find(p => p.id === 'baechle')!
     expect(nav.clear({ x: canal.at.x, z: canal.at.z - .75 }, { x: canal.at.x, z: canal.at.z + .75 })).toBe(true)
     // Corredor entre os toldos, não só contorno externo da feira.

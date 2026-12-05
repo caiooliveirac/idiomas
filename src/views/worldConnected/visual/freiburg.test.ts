@@ -4,6 +4,7 @@ import { ALTSTADT } from '../../../lib/world/regions/de-altstadt'
 import { addressSeed, building } from './buildings'
 import { geometry, placement } from './paint'
 import { propModel, propSign } from './props'
+import { terrain } from './terrain'
 
 describe('kit procedural da Münsterplatz', () => {
   it('monta todas as fachadas com volume, placa, alturas finitas e receitas estáveis por endereço', () => {
@@ -47,6 +48,30 @@ describe('kit procedural da Münsterplatz', () => {
       return ray.intersectObject(mesh).length === 0
     })).toBe(true)
     roof.dispose(); mesh.material.dispose()
+  })
+
+  it('solda a borda da praça e o relevo mais barato sem frestas', () => {
+    const { core, sides } = terrain(ALTSTADT)
+    const meshPoints = (mesh: T.Mesh, axis: 'x' | 'z', line: number) => {
+      const p = mesh.geometry.getAttribute('position')
+      const points = new Set<string>()
+      for (let i = 0; i < p.count; i++) {
+        if (Math.abs((axis === 'x' ? p.getX(i) : p.getZ(i)) - line) > .001) continue
+        points.add([p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v*1000)).join(':'))
+      }
+      return points
+    }
+    const w = ALTSTADT.size.width/2, d = ALTSTADT.size.depth/2
+    for (const side of [-1,1]) {
+      const [lateral, far] = sides.slice(side===-1?0:2, side===-1?2:4)
+      expect(meshPoints(lateral,'x',side*w)).toEqual(meshPoints(core,'x',side*w))
+      const seam = new Set([...meshPoints(core,'z',side*d), ...meshPoints(sides[0],'z',side*d), ...meshPoints(sides[2],'z',side*d)])
+      expect(meshPoints(far,'z',side*d)).toEqual(seam)
+    }
+    for(const mesh of [core,...sides]) mesh.geometry.dispose()
+    for(const material of new Set([core.material,...sides.map(mesh=>mesh.material)])) {
+      (material as T.MeshLambertMaterial).map?.dispose(); material.dispose()
+    }
   })
 
   it('produz barracas e parada com placa e colisão coerente com bases; Bächle é raso', () => {
