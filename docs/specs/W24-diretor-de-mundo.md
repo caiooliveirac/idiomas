@@ -13,7 +13,7 @@ Fatia Freiburg de [RPG-08, 10, 21b, 22–26 e 28](../rpg-visao-backlog.md). Não
 - [x] Visita seguinte abre ganchos maduros e mostra resolução de ofertas que ficaram para trás; aceitas não expiram; arquivadas/abandonadas retomáveis salvo prazo autoral explícito.
 - [x] Playtest local 05/12 → 06/12 (dois saves; €2 pela descrição; €1 + cartão pelo aviso; caderno reaparece). HUD 3D conferido (WebGL por software) e layout de celular. Capturas e script em [evidências #345](../evidencias/issue-345/); UI PT, alemão A0/B1 com glosa por ajuda. **Fatia apenas de**: outras regiões exigem autores/currículo/vozes próprios; nenhum dado linguístico cruza o namespace.
 - [x] Dois ciclos de crítica registrados abaixo.
-- [ ] `npm run check && npm run build` (verificação final).
+- [x] `npm run check && npm run build`: 132 arquivos, 1530 testes verdes, 3 skips preexistentes; typecheck, lint e build singlefile/Artifact verdes.
 
 **Ciclo 1 — núcleo.** Reuso de `quest.ts`, `validate.ts`, `items.ts` e `bonds.ts` → crítica: finais apenas estruturalmente alcançáveis e escrita dividida podem deixar estado inconsistente → refinamento: alcance real dos finais, recibo antes do patrimônio, replay e teste no store/log reais.
 

@@ -19,3 +19,5 @@ Os testes conferem as chaves de operação e os eventos de alemão no localStora
 2. Com Playwright Python instalado e Chromium disponível, `python3 docs/evidencias/issue-345/captura.py` (opcionais `IDIOMAS_TEST_URL` e `CHROMIUM_PATH`).
 3. `python3 docs/evidencias/issue-345/captura3d.py` (Chrome/Chromium completo, SwiftShader).
 4. `npx vitest run src/lib/rpg/diretor --reporter=verbose` — 17 testes, 376 combinações de conteúdo validadas; 5/5 sequências distintas em 7 dias.
+
+Verificação final local: `npm run check && npm run build` (exit 0; 132 arquivos, 1530 testes passaram, 3 skips; typecheck e lint verdes; `dist/artifact.html` 8991 KB, sem publicação).
