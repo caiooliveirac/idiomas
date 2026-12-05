@@ -2,7 +2,9 @@
   "ambiente": {
     "chromium": "159.0.8154.6",
     "renderer": "SwiftShader (software, sem GPU física)",
-    "metodo": "Campanha real, Leve, DPR 1; 4 quadros de aquecimento; rAF + gl.finish/readPixels; quadros completos do three.js. Enquadramento fixo para comparação."
+    "metodo": "Campanha real em Vite, pacote HD opcional ausente, Leve/DPR 1. Home usa a câmera jogável (planta mudou); norte/sul usam exatamente as mesmas posições, alvo e FOV 34° desktop/38° retrato antes e depois. Quatro quadros de aquecimento, rAF + gl.finish/readPixels(1 px), amostra ≥ 3500 ms e ≥ 8 quadros; info.render do three.js inclui os passes. Inicial e órbitas amostram rAF sem gl.finish. Percursos: eventos reais de teclado/clique/toque e teste de pontos/segmentos do avatar na navegação da planta; câmera diagnóstica para mirar alvos, sem teletransportar/desbloquear objetos. Closes jogo-* usam órbita e pinça reais.",
+    "semGpuFisica": true,
+    "cpuQuota": "250000 100000"
   },
   "antes": {
     "desktop": {
@@ -6183,5 +6185,44 @@
         ]
       }
     ]
+  },
+  "revisoes": {
+    "antesCodigo": "358edb1",
+    "antesCapturas": "4ffb708",
+    "depoisArte": "1b5cfd3",
+    "depoisCapturas": "7e5e510"
+  },
+  "tetos": {
+    "modo": "leve",
+    "limiteTriangulos": 60000,
+    "limiteDrawCalls": 80,
+    "maxTriangulos": 55721,
+    "maxDrawCalls": 72,
+    "quadrosOrbitas": 192,
+    "dentroDosTetosAmostrados": true,
+    "artifactAddedBytes": 0
+  },
+  "peso": {
+    "kitReferenciadoBytes": 809932,
+    "siteLightBytesDeclarado": 2100000,
+    "siteHighBytesDeclarado": 2600000,
+    "artifactAddedBytes": 0,
+    "novosBinariosRuntime": [],
+    "htmlSiteBytes": 3345752,
+    "htmlArtifactBytes": 8912878,
+    "limiteHtmlArtifactBytes": 16000000
+  },
+  "offline": {
+    "artifactBytes": 8912878,
+    "requisicoesWorld": 0,
+    "idaEVolta": true,
+    "redeExternaBloqueada": true
+  },
+  "check": {
+    "comando": "npm run check && npm run build",
+    "resultado": "ok",
+    "arquivosDeTeste": 121,
+    "testesPassaram": 1437,
+    "testesPulados": 3
   }
 }
