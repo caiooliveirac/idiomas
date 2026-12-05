@@ -194,5 +194,6 @@ Evidências em `docs/evidencias/luz-render/`.
 - [x] Sol de três quartos por trás da câmera (céu e luz giram meia volta juntos), ~44°; menos preenchimento (hemi 0,3, ambiente 0,6, sol 3,8)
 - [x] Sombra presa à grade de texels; no celular o mapa é redesenhado um quadro sim, outro não
 - [ ] Medir FPS num celular real (SwiftShader só dá proporção: 2x com sombra ≈ 3,4× o custo de 1x sem sombra em pixels)
-- [ ] Oclusão de ambiente barata no celular (meia resolução) se o FPS medido sobrar
-- [ ] Correção de cor/vinheta no pós do desktop
+- [x] Sombra de contato sob pessoas e bichos (`contactShadow.ts`, um quad por boneco): no lugar de AO no celular, ancora o pé no chão em todos os perfis
+- [ ] Oclusão de ambiente em meia resolução no celular: só depois de medir FPS em aparelho real
+- [x] Correção de cor no pós do desktop (`grade.ts`: saturação 1,12 e vinheta leve antes do ACES)

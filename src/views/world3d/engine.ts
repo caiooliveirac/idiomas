@@ -18,6 +18,8 @@ import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
+import { addContactShadow, resetContactShadows } from './contactShadow'
+import { gradePass } from './grade'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
  *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
@@ -191,6 +193,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // jogador
   const me = await person({ model: o.avatar }, base)
+  addContactShadow(me.root)
   scene.add(me.root)
   const P = { x: w.spawn.x, z: w.spawn.z, yaw: Math.PI, vx: 0, vz: 0, roll: 0, target: null as null | { x: number; z: number; then?: Near } }
   me.root.position.set(P.x, 0, P.z)
@@ -210,6 +213,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const rig = await person({ ...look, seed: look.seed || `${w.code}:${id}` }, base)
       const yaw = Math.atan2(w.spawn.x - x, w.spawn.z - z)
       rig.root.position.set(x, 0, z); rig.root.rotation.y = yaw
+      addContactShadow(rig.root)
       scene.add(rig.root)
       const nm = label(name, 0.3); nm.position.set(x, 2.35, z); nm.visible = false; overlay.add(nm); marks.push(nm)
       let mk2: THREE.Sprite | null = null
@@ -252,6 +256,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       if (rig.fake || !rig.root.userData.variant) continue // sem máscara ou sem modelo: não entra figurante repetido
       const p = along(e, 0)
       rig.root.position.set(p.x, 0, p.z); rig.root.rotation.y = p.yaw
+      if (e.kind === 'cao') addContactShadow(rig.root, 0.5, 1.0); else addContactShadow(rig.root)
       scene.add(rig.root); play(rig, 'walk', 0, e.speed / 1.25)
       extras.push({ e, rig, t: 0, stop: 0, turn: 0 })
     }
@@ -270,6 +275,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (!alive || rig.fake) return
     luna = { rig, s: startCompanion(LUNA_HOME.x, LUNA_HOME.z) }
     rig.root.position.set(LUNA_HOME.x, 0, LUNA_HOME.z); rig.root.userData.model = 'luna'
+    addContactShadow(rig.root, 0.5, 1.0)
     scene.add(rig.root)
   }
   let lastP = { x: P.x, z: P.z }
@@ -446,6 +452,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     ao.blendIntensity = 0.85
     c.addPass(ao)
     c.addPass(new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92))
+    c.addPass(gradePass())
     c.addPass(new OutputPass())
     return c
   }
@@ -667,6 +674,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
         for (const mt of mats) { for (const v of Object.values(mt)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); mt.dispose() }
       })
       composer?.passes.forEach(x => x.dispose()); composer?.dispose(); scene.environment?.dispose(); (scene.background as THREE.Texture | null)?.isTexture && (scene.background as THREE.Texture).dispose()
+      resetContactShadows()
       renderer.dispose()
     },
   }
