@@ -22,7 +22,7 @@ import { armClear, behind, clampDist, clampPitch, damp, dampAngle, followRate, f
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
-import { gradePass, installDioramaToneMapping } from './grade'
+import { gradePass, installDioramaToneMapping, installTintedShadows } from './grade'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
  *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
@@ -71,6 +71,8 @@ const tmpV = new THREE.Vector3()
  *  dele. Céu e luz giram meia volta juntos: o sol vem de trás e do lado da câmera (luz de três quartos), ilumina a
  *  frente das casas do norte e a sombra cai na diagonal, visível. */
 const SKY_YAW = Math.PI
+/** Luz do conceito A, "diorama pintado" (docs/arte/ART-BIBLE.md §3 e §4). sunRise = tan(elevação): 0,62 ≈ 32°. */
+export const ART = { sun: '#FFD9A0', sky: '#BFD8E8', ground: '#8A6A50', sunRise: 0.62, fog: '#E6D6BE', fogNear: 60, fogFar: 200 }
 const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2 + SKY_YAW
 // Pico do HDR de Kloppenheim em x=155 de 256. Gira o céu e a luz juntos no entorno HD.
 const HD_SKY_YAW = -1.40
@@ -93,6 +95,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   installDioramaToneMapping()
+  installTintedShadows()
   renderer.toneMapping = THREE.CustomToneMapping // ACES + calor + saturação (grade.ts)
   renderer.toneMappingExposure = 1.0
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -130,7 +133,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(w.sky)
-  scene.fog = new THREE.Fog(w.fog, 38, 90)
+  scene.fog = new THREE.Fog(w.fog, ART.fogNear, ART.fogFar)
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400)
   // etiquetas e marcas numa cena à parte, desenhada por cima depois do pós-processamento (sem sombra de AO nelas)
   const overlay = new THREE.Scene()
@@ -153,14 +156,14 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       env.dispose(); pm.dispose()
       hemi.intensity = 0.3
     }
-    if (bg || env) (scene.fog as THREE.Fog).color.set('#c9d5e2') // névoa na cor do horizonte do céu
+    if (bg || env) (scene.fog as THREE.Fog).color.set(ART.fog) // névoa quente e longe (ART-BIBLE §4)
   }
 
-  const hemi = new THREE.HemisphereLight('#fdf6e8', '#7a705c', 1.7)
+  const hemi = new THREE.HemisphereLight(ART.sky, ART.ground, 1.7)
   scene.add(hemi)
-  const sun = new THREE.DirectionalLight('#ffe9c9', 3.8)
+  const sun = new THREE.DirectionalLight(ART.sun, 3.8)
   // o sol vem do mesmo lado do brilho no céu, a ~44° (sombra longa o bastante para dar volume; a das casas cai para trás delas)
-  const SUN = new THREE.Vector3(Math.cos(SUN_AZ), 0.95, Math.sin(SUN_AZ)).normalize().multiplyScalar(40)
+  const SUN = new THREE.Vector3(Math.cos(SUN_AZ), ART.sunRise, Math.sin(SUN_AZ)).normalize().multiplyScalar(40)
   sun.position.copy(SUN)
   sun.shadow.mapSize.set(2048, 2048)
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 100 })
@@ -418,19 +421,19 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
       scene.backgroundRotation.y = scene.environmentRotation.y = HD_SKY_YAW
       // névoa longe e fina: a 16 m ela lavava a praça e o fundo parecia de baixa resolução (print do Caio, 05/12)
-      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? '#dadde0' : w.fog, 45, 170)
+      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? ART.fog : w.fog, ART.fogNear, ART.fogFar)
       scene.environmentIntensity = 0.68
-      hemi.color.set('#e8f1ff')
+      hemi.color.set(ART.sky); hemi.groundColor.set(ART.ground)
       hemi.intensity = scene.environment ? 0.86 : 1.45
       renderer.toneMappingExposure = 1.075
       if (bloom) Object.assign(bloom, HD_BLOOM)
       renderer.shadowMap.type = THREE.PCFShadowMap
-      sun.color.set('#ffe2bd')
+      sun.color.set(ART.sun)
       sun.intensity = 2.22
       sun.shadow.intensity = 0.74
       sun.shadow.radius = 3.8
       // Eleva o brilho baixo do amanhecer para manter luz direta nas passagens entre os lotes.
-      SUN.set(Math.cos(HD_SUN_AZ), 0.43, Math.sin(HD_SUN_AZ)).normalize().multiplyScalar(40)
+      SUN.set(Math.cos(HD_SUN_AZ), ART.sunRise, Math.sin(HD_SUN_AZ)).normalize().multiplyScalar(40)
     }
     // casa fotográfica: largura da fachada = largura do prédio, frente alinhada à frente dele; some o volume desenhado, fica a placa
     const fitHouse = (x: THREE.Object3D, width: number, center = false, lot?: { height: number; depth: number }) => {
@@ -525,10 +528,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     c.setPixelRatio(renderer.getPixelRatio()); c.setSize(v.x, v.y)
     c.addPass(new RenderPass(scene, camera))
     const ao = new GTAOPass(scene, camera, v.x, v.y, { depthTexture: depth })
-    ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 })
-    ao.blendIntensity = 0.85
+    // AO forte nos cantos e sob objetos (ART-BIBLE §4)
+    ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.6, thickness: 1.4, scale: 1.25, samples: 12 })
+    ao.blendIntensity = 1
     c.addPass(ao)
-    bloom = new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92)
+    // brilho só no que passa de 1 (janelas acesas, lanternas, reflexo da água), nunca no reboco claro
+    bloom = new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 1.4)
     if (hdGround) Object.assign(bloom, HD_BLOOM)
     c.addPass(bloom)
     c.addPass(gradePass())
