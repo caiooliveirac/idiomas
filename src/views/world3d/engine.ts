@@ -489,7 +489,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const x = m.house ? fitHouse(x0, m.scale, true) : x0
       x.position.set(p.x, 0, p.z); x.rotation.y = p.rot || 0; if (!m.house) x.scale.setScalar(m.scale * (p.scale || 1))
       // Art Bible §3/§6: a fonte de Freiburg é de arenito vermelho, não de pedra cinza (tinge o modelo do pacote)
-      if (w.code === 'de' && p.kind === 'fountain') x.traverse(o => { const mm = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm?.color) { o.userData.tinted = true; (o as THREE.Mesh).material = mm.clone(); ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).color.set('#e09a86') } })
+      if (w.code === 'de' && p.kind === 'fountain' && !m.id.startsWith('pintado-')) x.traverse(o => { const mm = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm?.color) { o.userData.tinted = true; (o as THREE.Mesh).material = mm.clone(); ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).color.set('#e09a86') } })
       scene.add(x); props[i].visible = false
       const f = fadeable.find(e => e.p === p); if (f) f.o = x
       if (p.kind === 'lamp') glowLamp(x)

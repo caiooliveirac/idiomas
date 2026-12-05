@@ -1,6 +1,6 @@
 // W21 (D-85): planta da cidade, falas e licença do kit 3D.
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve, placeNpcs, nearest, doorOf, RPG_RESIDENTS, type World } from './worlds'
 import { stations, npcs, greet, type CityIn } from '../game/city'
@@ -206,7 +206,9 @@ describe('pacote HD (site)', () => {
 
   it('cada casa citada na planta existe na lista do Objaverse, com autor para o crédito CC-BY', () => {
     const ids = new Set(houses.map(h => h.id))
-    for (const b of DE_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
+    // fachadas do kit pintado (scripts/world/kit_pintado.py, D-105) são procedurais do projeto, não vêm do Objaverse
+    for (const b of DE_WORLD.buildings) if (b.hd && !b.hd.id.startsWith('pintado-')) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
+    for (const b of DE_WORLD.buildings) if (b.hd?.id.startsWith('pintado-')) expect(existsSync(new URL(`../../../scripts/world/kit_pintado.py`, import.meta.url)), b.hd.id).toBe(true)
     for (const d of DE_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
     for (const b of ES_WORLD.buildings) if (b.hd) expect(ids.has(b.hd.id), b.hd.id).toBe(true)
     for (const d of ES_WORLD.decor || []) if (d.house) expect(ids.has(d.id), d.id).toBe(true)
