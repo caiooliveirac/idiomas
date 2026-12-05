@@ -1,29 +1,10 @@
 // D-100 (#371): mesmo inventário local e determinístico usado pelo operador e pelo CI.
 // Somente teste nesta pasta; nenhum código do produto depende do script.
 import { describe, it, expect } from 'vitest'
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { tmpdir } from 'node:os'
-import { fileURLToPath } from 'node:url'
 import {
   scanCheckboxes, validateProgram, generateInventory, checkInventory,
 } from '../../scripts/programa/inventario.mjs'
-
-const ROOT = fileURLToPath(new URL('../../', import.meta.url))
-
-function fixture(run: (root: string, put: (file: string, content: string) => void) => void) {
-  const root = mkdtempSync(join(tmpdir(), 'inventario-'))
-  const put = (file: string, content: string) => {
-    const path = join(root, file)
-    mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, content)
-  }
-  try {
-    run(root, put)
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-}
+import { fixture } from '../../scripts/programa/inventario-fixture.mjs'
 
 const first = { id: 'W01', title: 'Primeiro', state: 'em andamento', next: 'verificar', spec: 'docs/specs/W01-eventos.md', depends: [] }
 const second = { id: 'W02', title: 'Segundo', state: 'em andamento', next: 'verificar', spec: 'docs/specs/W02-agenda.md', depends: ['W01'] }
@@ -39,7 +20,7 @@ describe('program-state e inventário do programa (D-100)', () => {
   it('valida a árvore real e o inventário versionado byte a byte', () => {
     // Se algum id/spec/dependência estiver incorreto ou o relatório defasado, falha
     // no npm run check sem sobrescrever o relatório e sem acessar a rede.
-    expect(() => checkInventory(ROOT)).not.toThrow()
+    expect(() => checkInventory()).not.toThrow()
   })
 
   it('rejeita spec inexistente mesmo com outras specs válidas', () => fixture((root, put) => {
@@ -80,7 +61,7 @@ describe('program-state e inventário do programa (D-100)', () => {
     ])
   })
 
-  it('inclui subpastas Markdown; alteração de caixa invalida o arquivo salvo, sem regravar', () => fixture((root, put) => {
+  it('inclui subpastas Markdown; alteração de caixa invalida o arquivo salvo, sem regravar', () => fixture((root, put, read) => {
     const result = 'docs/evidencias/issue-366/inventario.md'
     put(first.spec, '# W01\n- [x] pronto\n')
     put('docs/specs/W01/fatia.md', '- [ ] subpasta\n')
@@ -100,7 +81,7 @@ describe('program-state e inventário do programa (D-100)', () => {
     expect(() => checkInventory(root)).toThrow('inventario.md: desatualizado') // mesmo total, texto mudou
     put('docs/specs/W01/fatia.md', '- [ ] subpasta\n- [ ] nova\n')
     expect(() => checkInventory(root)).toThrow('inventario.md: desatualizado')
-    expect(readFileSync(join(root, result), 'utf8')).toBe(generated)
+    expect(read(result)).toBe(generated)
   }))
 
   it('atribui W24 pelo registro e conta separadamente a seção provisória M1', () => fixture((root, put) => {

@@ -1,9 +1,9 @@
 
  RUN  v5.1.2 /work/repo
 
- ❯ src/lib/programState.test.ts (7 tests | 1 failed | 6 skipped) 42ms
+ ❯ src/lib/programState.test.ts (7 tests | 1 failed | 6 skipped) 111ms
    ❯ program-state e inventário do programa (D-100) (7)
-     × valida a árvore real e o inventário versionado byte a byte 39ms
+     × valida a árvore real e o inventário versionado byte a byte 81ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -16,21 +16,21 @@ undefined
 + Received:
 "Error: docs/program-state.json: W20: dependência inexistente: W99"
 
- ❯ src/lib/programState.test.ts:42:44
-     40|     // Se algum id/spec/dependência estiver incorreto ou o relatório d…
-     41|     // no npm run check sem sobrescrever o relatório e sem acessar a r…
-     42|     expect(() => checkInventory(ROOT)).not.toThrow()
-       |                                            ^
-     43|   })
-     44|
+ ❯ src/lib/programState.test.ts:23:40
+     21|     // Se algum id/spec/dependência estiver incorreto ou o relatório d…
+     22|     // no npm run check sem sobrescrever o relatório e sem acessar a r…
+     23|     expect(() => checkInventory()).not.toThrow()
+       |                                        ^
+     24|   })
+     25|
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
       Tests  1 failed | 6 skipped (7)
-   Start at  03:39:19
-   Duration  599ms (import 38%, tests 35%, transform 18%, worker 9%)
+   Start at  03:43:50
+   Duration  1.22s (tests 42%, import 35%, transform 16%, worker 7%)
 
 
 exit code: 1
