@@ -11,7 +11,7 @@ const assetOrigin = process.env.SHOT_ASSETS || 'http://127.0.0.1:3165'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-122/franca'
 const checks = process.env.SHOT_CHECKS || 'docs/evidencias/issue-165'
 const selector = 'canvas[aria-label^="Mundo conectado"]'
-const germany = { id: 'de-altstadt', name: 'Altstadt am Markt', road: 'Estrada para a França' }
+const germany = { id: 'de-altstadt', name: 'Freiburg · Münsterplatz', road: 'Estrada para a França' }
 const france = { id: 'fr-saint-claire', name: 'Quartier Saint-Claire', road: 'Estrada para a Alemanha' }
 const profiles = {
   desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
