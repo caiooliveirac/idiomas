@@ -133,9 +133,10 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             silhouettes.push({ at: { x: at.x + 1.78 * scale, z: at.z - 1.60 * scale }, x: 2.23 * scale,
               z: 0.92 * scale, yaw: 0.76 })
           }
-          if (['fountain', 'stall', 'herb-stall', 'tree', 'pine', 'bench', 'stage', 'ambulance', 'car'].includes(kind)) {
-            const radius = (kind === 'fountain' ? 2.4 : kind === 'stage' ? 2.36 : kind === 'tree' ? 1.25 : 1.36) * scale
-            footprints.push({ at, x: radius, z: radius * (kind.endsWith('stall') || kind === 'bench' ? 0.57 : 0.89) })
+          if (['fountain', 'stall', 'herb-stall', 'tree', 'pine', 'bench', 'stage', 'kiosk', 'cafe', 'ambulance', 'car'].includes(kind)) {
+            const radius = (kind === 'fountain' ? 2.4 : kind === 'stage' || kind === 'kiosk' ? 2.36 : kind === 'cafe' ? 0.95 : kind === 'tree' ? 1.25 : 1.36) * scale
+            const oriented = kind.endsWith('stall') || kind === 'bench' || kind === 'ambulance' || kind === 'car'
+            footprints.push({ at, x: radius, z: radius * (kind.endsWith('stall') || kind === 'bench' ? 0.57 : 0.89), yaw: oriented ? prop.yaw : undefined })
           }
         }
         const plants = new Map<string, ReturnType<typeof plantGeometries>>()
@@ -195,8 +196,10 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           scene.add(rig.root, badge); owned.animate(rig.mixer)
           return { resident, rig, badge }
         }))
-        const residentContacts = contacts(region, residents.map(({ resident }) => ({ at: resident.at, x: 0.65, z: 0.52 })), contact)
-        if (residents.length) scene.add(residentContacts)
+        const residentContacts = residents.length
+          ? contacts(region, residents.map(({ resident }) => ({ at: resident.at, x: 0.65, z: 0.52 })), contact)
+          : null
+        if (residentContacts) scene.add(residentContacts)
         const contactPose = new T.Matrix4()
         const visibleResidents = new Set<number>()
         for (const [i, { resident, rig, badge }] of residents.entries()) {
@@ -234,6 +237,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
 
         return {
           scene, ground: [land.core, ...land.sides], picks, cameraBlocks,
+          groundHeight: (x, z) => landscapeHeight(region, x, z),
           update(actor, destination, dt) {
             at = actor
             avatar.root.position.set(actor.x, actor.y, actor.z)
@@ -259,15 +263,17 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             setSun(at, directional)
             if (castPaint) castPaint.visible = !directional && !reduced
             for (const [i, { resident, rig, badge }] of residents.entries()) {
-              const visible = distance(at, resident.at) < (high ? 20 : reduced ? 11 : 14)
+              const visible = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22)
               rig.root.visible = visible
               badge.visible = visible && badge.visible
               if (visibleResidents.has(i) === visible) continue
               if (visible) visibleResidents.add(i); else visibleResidents.delete(i)
-              const { x, z } = resident.at
-              contactPose.makeScale(visible ? 0.65 : 0, 1, visible ? 0.52 : 0).setPosition(x, heightAt(region, resident.at) + 0.022, z)
-              residentContacts.setMatrixAt(i, contactPose)
-              residentContacts.instanceMatrix.needsUpdate = true
+              if (residentContacts) {
+                const { x, z } = resident.at
+                contactPose.makeScale(visible ? 0.65 : 0, 1, visible ? 0.52 : 0).setPosition(x, heightAt(region, resident.at) + 0.022, z)
+                residentContacts.setMatrixAt(i, contactPose)
+                residentContacts.instanceMatrix.needsUpdate = true
+              }
             }
             for (const { sign: plate, at: point, range } of signRanges) plate.visible = distance(at, point) < (high ? range : reduced ? 22 : 29)
             for (const cell of planted) {

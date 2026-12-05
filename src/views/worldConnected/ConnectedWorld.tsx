@@ -21,6 +21,7 @@ export interface ConnectedWorldProps extends World3DProps {
   controls: ReactNode
   onFail(why: string): void
   onNotebook(): void
+  onFallback2d?(): void
 }
 
 export default function ConnectedWorld(p: ConnectedWorldProps) {
@@ -39,6 +40,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [talk, setTalk] = useState<Interaction | null>(null)
   const [routeFailed, setRouteFailed] = useState(false)
   const [quality, setQuality] = useState<'alta' | 'leve'>('leve')
+  const [slowNotice, setSlowNotice] = useState(false)
   const [mission, setMission] = useState<string | null>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
   const regionalMissions = home?.residents.flatMap(resident => resident.missionId
@@ -69,6 +71,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           else { setTalk(null); setMission(null); setMarkedExit(null); setAtlas(false) }
         },
         onNear: setNear, onInteract: setTalk, onPath: ok => setRouteFailed(!ok), onQuality: setQuality,
+        onSlow: setSlowNotice, onMarkChange: setMarkedExit,
       })
     } catch (error) {
       if (import.meta.env.DEV) console.error(FAILURE, error)
@@ -136,12 +139,14 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     const resident = region.residents.find(x => x.id === target.id)
     if (!resident) return null
     const scenario = ownNotebook && resident.missionId ? missionById(resident.missionId) : undefined
-    const challenge = ownNotebook && resident.role ? p.npcs.find(x => x.role === resident.role && !x.done) : undefined
+    const challenge = ownNotebook && resident.role
+      ? p.npcs.find(x => x.role === resident.role && !x.done) || p.npcs.find(x => x.role === resident.role)
+      : undefined
     return {
       title: resident.name, line: resident.greeting,
       task: scenario ? `Missão · ${scenario.title}. ${scenario.pt}` : challenge?.line.slice(greet(p.code).length).trimStart(),
       action: scenario ? { label: 'Começar a missão', run: () => study(interaction, () => openMission(scenario.id)) }
-        : challenge && { label: 'Aceitar', run: () => study(interaction, () => goTo(challenge.go)) },
+        : challenge && !challenge.done && { label: 'Aceitar', run: () => study(interaction, () => goTo(challenge.go)) },
     }
   }
   const focus = talk || near
@@ -202,8 +207,15 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       </div>
       <div className="flex flex-wrap justify-between gap-2 mt-2 text-[12.5px] text-muted">
         <span>{coarse ? 'Toque para andar · arraste para girar · pinça para aproximar' : 'Clique para andar · WASD ou setas · arraste para girar · roda para aproximar'}</span>
-        {!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT && <a href="/world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos ativos</a>}
+        {!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
+          ? <a href="/world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos ativos</a>
+          : <span>Créditos dos ativos: personagens Quaternius (CC0 1.0) · cenário Projeto Idiomas (CC0 1.0)</span>}
       </div>
+      {slowNotice && p.onFallback2d && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-muted" role="status">
+        <span>Desempenho baixo neste aparelho.</span>
+        <button className="btn sm ghost" onClick={p.onFallback2d}>Abrir Cidade 2.5D</button>
+        <button className="btn sm ghost" onClick={() => setSlowNotice(false)} aria-label="Dispensar aviso de desempenho">✕</button>
+      </div>}
       {routeFailed && <p className="text-sm text-muted mt-2" role="status">Sem caminho até esse ponto.</p>}
       {ready?.retry && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" role="status">
         A região de destino não abriu. <button className="btn sm ghost" onClick={() => engine.current?.retry()}>Tentar travessia novamente</button>

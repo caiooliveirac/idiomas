@@ -35,9 +35,9 @@ export function fountainWater() {
         float foam = smoothstep(1.50,1.61,r) * smoothstep(.38,.91,waveA*.6+waveB*.4);
         float glint = pow(max(0.0,dot(normal,normalize(view + normalize(vec3(-.66,.85,.54))))),38.0);
         gl_FragColor = vec4(paint + vec3(.34,.40,.32) * (.48*ripples + .58*foam + .49*glint),1.0);
+        #include <fog_fragment>
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-        #include <fog_fragment>
       }`,
   })
   const root = new T.Group()

@@ -31,7 +31,7 @@ export default function World3D(p: World3DProps & { mode: LegacyView; controls: 
   if (mode === '2d') {
     return (
       <>
-        <div className="flex justify-end items-center gap-2 mb-1">{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-2">{failed ? <span className="text-[12.5px] text-muted">{failed}</span> : <span />}{toggle}</div>
         <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title} />
       </>
     )

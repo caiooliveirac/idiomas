@@ -52,7 +52,7 @@ export const SAINT_CLAIRE: RegionDef = {
   culture: 'Praça de calcário, padaria, café e bistrô de um bairro francês. A Route des Champs cruza um riacho entre campos de lavanda e trigo.',
   size,
   palette: { sky: '#accbd9', fog: '#cddad5', sun: '#ffebc7', vegetation: '#7e9159' },
-  view: { yaw: 0.10, pitch: 0.47, distance: 23.5, targetHeight: 2.55 },
+  view: { yaw: 0.10, pitch: 0.43, distance: 23.8, targetHeight: 2.9 },
   terrain: {
     ground: { light: 'ground/painted-plaza', hd: regionAsset('plaster-normal') },
     heights: { columns, rows, meters },

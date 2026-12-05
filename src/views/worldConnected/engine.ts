@@ -24,6 +24,7 @@ export interface RegionVisual {
   picks: readonly Pick[]
   cameraBlocks: readonly THREE.Box3[]
   occluders?: readonly { object: THREE.Object3D; at: Point; radius: number }[]
+  groundHeight?(x: number, z: number): number
   update(actor: Actor, marker: Point | null, dt: number): void
   render?(camera: THREE.PerspectiveCamera, quality: Quality, reduced: boolean): void
   dispose(): void
@@ -47,6 +48,8 @@ interface Options<Bytes> {
   onInteract?(interaction: Interaction): void
   onPath?(available: boolean): void
   onQuality?(quality: Quality): void
+  onSlow?(slow: boolean): void
+  onMarkChange?(exitId: string | null): void
 }
 
 function cover(signal: AbortSignal) {
@@ -99,13 +102,15 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
   let visible = inViewport(canvas)
   let quality: Quality = coarse ? 'leve' : 'alta'
-  let reduced = false
+  let reduced = false, slow = false
+  let markedExitId: string | null = null
   let canvasWidth = 0, canvasHeight = 0, drawnVisit = 0
 
   function setQuality(next: Quality) {
     quality = next
     sampleTime = sampleFrames = 0
     reduced = false
+    if (slow) { slow = false; options.onSlow?.(false) }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, next === 'alta' ? 1.5 : 1))
     options.onQuality?.(next)
   }
@@ -114,6 +119,10 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     route = []
     waypoint = 0
     marker = then = null
+    if (markedExitId !== null) {
+      markedExitId = null
+      options.onMarkChange?.(null)
+    }
     options.onPath?.(true)
   }
 
@@ -199,7 +208,12 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function markExit(id: string) {
     const exit = active()?.exits.find(e => e.id === id)
-    if (exit && !locked) { cancelPath(); marker = exit.at }
+    if (exit && !locked) {
+      cancelPath()
+      marker = exit.at
+      markedExitId = exit.id
+      options.onMarkChange?.(exit.id)
+    }
   }
 
   function tap(x: number, y: number) {
@@ -308,7 +322,8 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     }
     for (let s = 0.5; s <= dist; s += 0.5) {
       armRay.at(s, hit3)
-      if (hit3.y < heightAt(region, hit3) + 0.25) { dist = s - 0.25; break }
+      const groundY = visual.groundHeight ? visual.groundHeight(hit3.x, hit3.z) : heightAt(region, hit3)
+      if (hit3.y < groundY + 0.25) { dist = s - 0.25; break }
     }
     const arm = Math.max(0.025, dist / sphere.distance)
     sphere.arm += (arm - sphere.arm) * (arm < sphere.arm ? 1 : k)
@@ -335,12 +350,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     if (current) {
       const { location: { region }, visual } = current
       if (!locked) {
-        if (!reduced && elapsed > 0) {
+        if (!slow && elapsed > 0) {
           sampleTime += elapsed; sampleFrames++
           if (sampleTime >= 3) {
             if (sampleFrames / sampleTime < 30) {
               if (quality === 'alta') setQuality('leve')
-              else reduced = true
+              else if (!reduced) reduced = true
+              else { slow = true; options.onSlow?.(true) }
             }
             sampleTime = sampleFrames = 0
           }
