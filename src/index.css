@@ -379,3 +379,10 @@ button.chip:hover { border-color: var(--line2) }
   color: var(--bg);
   font-weight: 650;
 }
+/* W23: mesa de leitura no mundo */
+.hud-read { min-height: 0; gap: 10px }
+.hud-read-text { font-size: clamp(17px, 2.4vw, 20px); line-height: 1.7; display: flex; flex-direction: column; gap: 12px }
+.hud-read-text .w { cursor: pointer; border-radius: 4px }
+.hud-read-text .w.on { background: color-mix(in oklab, var(--y) 55%, transparent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--y) 55%, transparent) }
+.hud-read-q { font-size: 15px; border-top: 1px dashed #d8cdb4; padding-top: 8px }
+.hud-read-q summary { cursor: pointer; font-weight: 700; font-size: 13px; color: #66625a }

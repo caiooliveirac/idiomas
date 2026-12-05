@@ -64,7 +64,8 @@ Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorga
 - [x] Mesma evidência que as abas: `reviewCore.ts` e `listenCore.ts`, com `meta.where = 'mundo'`; visto no evento de revisão gravado no teste
 - [x] Morador fala uma frase real com voz humana (Tatoeba do repositório; no site, também o Corpus Engine por `/api/corpus/sentences?audio=1`), preferindo a que tem palavra em revisão; ouvir antes de ler (I-190)
 - [x] Moradores reagem com fala pronta da ElevenLabs (D-90): arquivista no duelo (richtig/falsch), radialista na nota do rádio, despedida (tschuess) ao fechar o balão
-- [ ] Ler, Falar e escrever e Treinar como encontros (hoje abrem a aba inteira dentro do mundo)
+- [x] Ler como encontro: mesa de leitura da Stadtbibliothek (`hud/Reading.tsx`) lê o texto atual da aba, toque marca e explica, "Terminei" fecha pelo `readCore` com where 'mundo'; sem texto, pede um à IA
+- [ ] Falar e escrever e Treinar como encontros (hoje abrem a aba inteira dentro do mundo)
 - [ ] O Caio jogar no celular e dizer o que atrapalha (tamanho dos botões, o que falta na tela)
 - [ ] Republicar o Artifact (thread publicadora)
 - [ ] I-187 Atalho do PWA "Mundo" abrir direto no modo Jogar (depois do W22)

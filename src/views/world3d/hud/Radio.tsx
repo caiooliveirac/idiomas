@@ -9,7 +9,7 @@ import { useAsk, useCaps } from '../../../ui'
 import { playEpisode, scoreEpisode } from '../../listenCore'
 import { speakSituation } from '../../../lib/speech/eleven'
 import { TOPIC_PT } from '../../Listen'
-import { TapText } from '../../WordSheet'
+import { TapText, openSheet, sheetOpen } from '../../WordSheet'
 import { Icon } from './icons'
 
 export function Radio({ code, place, onClose, onFull }: { code: string; place: string; onClose: () => void; onFull: () => void }) {
@@ -44,7 +44,7 @@ export function Radio({ code, place, onClose, onFull }: { code: string; place: s
   }
   const close = () => { if (playing >= 0) void stopSpeaking(); onClose() }
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as HTMLElement).matches?.('input,textarea,select')) close() }
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as HTMLElement).matches?.('input,textarea,select')) { if (sheetOpen()) openSheet(null); else close() } }
     addEventListener('keydown', h); return () => removeEventListener('keydown', h)
   })
 
