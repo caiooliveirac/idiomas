@@ -11,7 +11,7 @@ import { WORLD_CATALOG, storyOf } from '../../rpg/stories'
 import { ESQUECIDO_BOND, ESQUECIDO_ID, ESQUECIDO_MEMORIA, ESQUECIDO_POSTAL_ID, RE_FATO, RE_ITEM } from '../../rpg/packs/relogio-esquecido'
 import { FOTO, POSTAL, REGISTRO } from '../../rpg/packs/relogio-esquecido-falas'
 import { levelForCefr, type PilotLine } from '../../rpg/pilotLines'
-import { logEvent, type Modality } from '../../events'
+import { logEvent } from '../../events'
 import { ondeEsta } from '../../rpg/routines'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, physicalRegion, physicalTarget, residentAt, residentBell, residentInfo } from './sites'
@@ -498,7 +498,6 @@ export function actOnStage(req: StageRequest, now = () => new Date(), gameClock 
   return work
 }
 
-const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'speak', escrever: 'write' }
 async function execute(req: StageRequest, clock: () => Date, gameClock: () => Date): Promise<Result> {
   const s = await loadStage(clock())
   const now = clock()
@@ -534,11 +533,13 @@ async function execute(req: StageRequest, clock: () => Date, gameClock: () => Da
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: skills }))
   }
   if (prov !== s.prov) writes.push(saveProvenance(prov))
-  // A mesma semântica do Diário: modalidade/língua da fala, ajuda não vira
-  // prova independente nem XP. Não logar de novo em operação de recompensa repetida.
+  // O Challenge do palco atual oferece reconhecimento, não captura de voz
+  // ou escrita. Mesmo a escolha de uma fala é leitura (D-99); preservar a
+  // escuta, a língua da fala e a distinção independente/assistida.
+  // Não logar de novo em operação de recompensa repetida.
   if (r.evidencia && !run.evidencias.some(old => old.edge.replace(/-ajuda$/, '') === e.id.replace(/-ajuda$/, ''))) {
     const assisted = r.evidencia.tipo === 'assistida' || (req.tentativas ?? 1) > 1
-    logEvent({ kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
+    logEvent({ kind: 'roleplay_turn', result: 'done', modality: r.evidencia.modalidade === 'ouvir' ? 'listen' : 'read', src: 'rpg',
       item: `${story.def.id}/${e.id.replace(/-ajuda$/, '')}`, hints: assisted ? 1 : 0,
       meta: { rpg: story.def.id, tipo: assisted ? 'assistida' : 'independente', tentativas: req.tentativas ?? 1, unidades: (req.unidades || []).join(',') },
     }, r.evidencia.lingua)

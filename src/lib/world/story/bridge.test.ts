@@ -136,6 +136,36 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda', closed)).ok).toBe(true)
   })
 
+  it.each([
+    { edge: 're-lucie', tipo: 'independente', hints: 0 },
+    { edge: 're-lucie-ajuda', tipo: 'assistida', hints: 1 },
+  ])('registra $edge como reconhecimento em francês, não produção oral', async ({ edge, tipo, hints }) => {
+    await workshop()
+    expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda')).ok).toBe(true)
+    const trip = reduceRail(initialRail, { type: 'board', route: 'freiburg-saint-claire', regionId: FREIBURG,
+      request: { quest: ESQUECIDO_ID, edge: 're-trem-ajuda' } }).trip!
+    expect((await confirmRailBoarding(trip, () => open)).ok).toBe(true)
+    expect((await action(ARCHIVES, 'nadia', 're-nadia')).ok).toBe(true)
+    expect(events).toHaveBeenLastCalledWith(expect.objectContaining({ modality: 'listen' }), 'fr')
+    expect(stageActions(await loadStage(open), BOULANGERIE, 'lucie', open)[0].line?.modalidade).toBe('falar')
+
+    events.mockClear()
+    expect((await action(BOULANGERIE, 'lucie', edge)).ok).toBe(true)
+    expect(events).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg',
+      item: `${ESQUECIDO_ID}/re-lucie`, hints,
+      meta: expect.objectContaining({ rpg: ESQUECIDO_ID, tipo, tentativas: 1 }),
+    }), 'fr')
+    const saved = await loadAdventure(main)
+    const { run, inv } = saved
+    expect(run.no).toBe('carta')
+    expect(run.evidencias.at(-1)).toMatchObject({ edge, lingua: 'fr', modalidade: 'falar', tipo })
+    expect(inv.items[I.carta]).toBe(1)
+    expect((await action(BOULANGERIE, 'lucie', edge)).ok).toBe(false)
+    expect(events).toHaveBeenCalledTimes(1)
+    expect(await loadAdventure(main)).toEqual(saved)
+  })
+
   it.each(['familia','vitrine'])('projeta a memória depois do reencontro %s e o postal de dias jogados', async ending => {
     await workshop()
     expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda')).ok).toBe(true)
