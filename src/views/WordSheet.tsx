@@ -186,6 +186,8 @@ type SheetReq = { w: string; s: string; gloss?: Gloss | null; host?: any; save?:
 let current: SheetReq | null = null
 const subs = new Set<() => void>()
 export const openSheet = (r: SheetReq | null) => { current = r; subs.forEach(f => f()) }
+/** Painel aberto? Esc fecha o painel antes de fechar a tela de baixo. */
+export const sheetOpen = () => current !== null
 export function SheetHost() {
   const [, set] = useState(0)
   useEffect(() => { const f = () => set(x => x + 1); subs.add(f); return () => { subs.delete(f) } }, [])
