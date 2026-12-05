@@ -215,7 +215,8 @@
   },
   "style": "diorama",
   "image": "docs/arte/personagens/player_f.png",
-  "polycount": 60000
+  "polycount": 60000,
+  "texture_resolution": "4k"
  },
  {
   "id": "player_m",
@@ -239,7 +240,8 @@
   },
   "style": "diorama",
   "image": "docs/arte/personagens/player_m.png",
-  "polycount": 60000
+  "polycount": 60000,
+  "texture_resolution": "4k"
  },
  {
   "id": "weber",

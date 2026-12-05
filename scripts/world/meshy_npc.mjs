@@ -37,9 +37,13 @@ export const isHero = n => n.quality === 'hero'
 export const genQuality = n => isHero(n)
   ? { texture_resolution: '4k', should_remesh: false }
   : { texture_resolution: '2k', should_remesh: true, target_polycount: n.polycount || 20000 }
-/** Corpo do image-to-3D (Art Bible §7): estilizado, textura pintada, remalha para o teto da bíblia v2 (morador 30 mil, jogador e principais 60 mil). */
+/**
+ * Corpo do image-to-3D (Art Bible §7): estilizado, textura pintada, remalha para o teto da bíblia v2 (morador 30 mil, jogador e principais 60 mil).
+ * `texture_resolution` do catálogo ('2k' padrão do Meshy, '4k', '8k') vai direto para a API; sem ele, o padrão do Meshy.
+ */
 export const imageBody = (n, imageUrl) => ({
   image_url: imageUrl, ai_model: AI_MODEL, should_texture: true, enable_pbr: false, texture_prompt: n.texture_prompt,
+  ...(n.texture_resolution ? { texture_resolution: n.texture_resolution } : {}),
   should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 30000, pose_mode: 'a-pose', target_formats: ['glb'],
 })
 /**
