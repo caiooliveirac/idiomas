@@ -20,7 +20,8 @@ describe('Feira das descobertas', () => {
     it(def.titulo + ' passa pelo validador anti-softlock com saldo zero', () => {
       const result = validate(def, catalog)
       expect(result.erros).toEqual([])
-      expect(result.estados).toBeGreaterThan(def.nos.length)
+      // Mesmos estados enumerados no head auditado, inclusive retorno e abandono.
+      expect(result.estados).toBe(def.id === fair.id ? 169 : 10)
     })
   }
 

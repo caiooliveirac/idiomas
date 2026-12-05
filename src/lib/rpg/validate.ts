@@ -19,9 +19,25 @@ const MAX_STATES = 20000
 
 type S = { run: Run; inv: Inventory }
 
-function keyOf(s: S): string {
-  const items = Object.entries(s.inv.items).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(',')
-  return [s.run.no, s.run.checkpoint, [...s.run.flags].sort().join(','), items, [...s.inv.ops].sort().join(',')].join('|')
+type StateKey = (s: S) => string
+
+// step/restaurar/abandonar não mutam o inventário nem as flags de entrada. Muitas
+// arestas e cenários de ausência reutilizam essas mesmas referências: canoniza uma
+// vez por validação, sem mudar a chave ou colapsar estados distintos.
+function stateKeys(): StateKey {
+  const inventories = new WeakMap<Inventory, string>()
+  const flags = new WeakMap<string[], string>()
+  return s => {
+    let bag = inventories.get(s.inv)
+    if (bag === undefined) {
+      const items = Object.entries(s.inv.items).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(',')
+      bag = items + '|' + [...s.inv.ops].sort().join(',')
+      inventories.set(s.inv, bag)
+    }
+    let facts = flags.get(s.run.flags)
+    if (facts === undefined) { facts = [...s.run.flags].sort().join(','); flags.set(s.run.flags, facts) }
+    return [s.run.no, s.run.checkpoint, facts, bag].join('|')
+  }
 }
 
 interface Graph {
@@ -29,23 +45,23 @@ interface Graph {
   next: Map<string, string[]>
 }
 
-function explore(def: QuestDef, cat: Catalog, seeds: S[], ctx: Ctx): Graph {
+function explore(def: QuestDef, cat: Catalog, seeds: S[], ctx: Ctx, keyOf: StateKey): Graph {
   const states = new Map<string, S>()
   const next = new Map<string, string[]>()
-  const queue: S[] = []
+  const queue: string[] = []
   const push = (s: S) => {
     const k = keyOf(s)
     if (!states.has(k)) {
       if (states.size >= MAX_STATES) throw new Error(`grafo grande demais (> ${MAX_STATES} estados)`)
       states.set(k, s)
-      queue.push(s)
+      queue.push(k)
     }
     return k
   }
   for (const s of seeds) push(s)
-  while (queue.length) {
-    const s = queue.shift()!
-    const k = keyOf(s)
+  for (let head = 0; head < queue.length; head++) {
+    const k = queue[head]
+    const s = states.get(k)!
     const out: string[] = []
     if (!s.run.terminada) {
       const node = def.nos.find(n => n.id === s.run.no)!
@@ -63,19 +79,23 @@ function explore(def: QuestDef, cat: Catalog, seeds: S[], ctx: Ctx): Graph {
 
 function finishing(g: Graph): Set<string> {
   const prev = new Map<string, string[]>()
-  for (const [k, outs] of g.next) for (const o of outs) prev.set(o, [...(prev.get(o) || []), k])
+  for (const [k, outs] of g.next) for (const o of outs) {
+    const list = prev.get(o)
+    if (list) list.push(k)
+    else prev.set(o, [k])
+  }
   const good = new Set<string>()
   const queue = [...g.states].filter(([, s]) => s.run.terminada).map(([k]) => k)
   for (const k of queue) good.add(k)
-  while (queue.length) {
-    const k = queue.shift()!
+  for (let head = 0; head < queue.length; head++) {
+    const k = queue[head]
     for (const p of prev.get(k) || []) if (!good.has(p)) { good.add(p); queue.push(p) }
   }
   return good
 }
 
-function stuck(def: QuestDef, cat: Catalog, seeds: S[], ctx: Ctx): string[] {
-  const g = explore(def, cat, seeds, ctx)
+function stuck(def: QuestDef, cat: Catalog, seeds: S[], ctx: Ctx, keyOf: StateKey): string[] {
+  const g = explore(def, cat, seeds, ctx, keyOf)
   const good = finishing(g)
   return [...new Set(seeds.filter(s => !good.has(keyOf(s))).map(s => s.run.no))]
 }
@@ -132,38 +152,39 @@ function structure(def: QuestDef, cat: Catalog): string[] {
 export function validate(def: QuestDef, cat: Catalog, inicial: Inventory = emptyInventory()): Report {
   const erros = structure(def, cat)
   if (erros.length) return { ok: false, erros, estados: 0 }
+  const keyOf = stateKeys()
   let g: Graph
   try {
-    g = explore(def, cat, [{ run: start(def), inv: inicial }], {})
+    g = explore(def, cat, [{ run: start(def), inv: inicial }], {}, keyOf)
   } catch (e) {
     return { ok: false, erros: [String((e as Error).message)], estados: 0 }
   }
   const seeds = [...g.states.values()]
   const good = finishing(g)
   if (!good.has(keyOf(seeds[0]))) erros.push('nenhum final é alcançável a partir do início')
-  const dead = [...new Set(seeds.filter(s => !good.has(keyOf(s))).map(s => s.run.no))]
+  const dead = [...new Set([...g.states].filter(([k]) => !good.has(k)).map(([, s]) => s.run.no))]
   if (dead.length) erros.push(`softlock: sem caminho até o final a partir de ${dead.join(', ')}`)
 
   // NPC ausente em qualquer momento da quest
   const npcs = [...new Set(def.nos.flatMap(n => n.saidas.map(e => e.npc).filter(Boolean) as string[]))]
+  const live = seeds.filter(s => !s.run.terminada)
   for (const npc of npcs) {
-    const live = seeds.filter(s => !s.run.terminada)
-    const st = stuck(def, cat, live, { ausentes: [npc] })
+    const st = stuck(def, cat, live, { ausentes: [npc] }, keyOf)
     if (st.length) erros.push(`sem ${npc}, o jogador fica preso em ${st.join(', ')}`)
   }
 
   // item não protegido perdido, vendido ou descartado em qualquer momento
   const lost: S[] = []
-  for (const s of seeds) {
+  for (const [k, s] of g.states) {
     if (s.run.terminada) continue
     for (const id of Object.keys(s.inv.items)) {
       if (cat.get(id)?.protegido) continue
-      const r = applyOp(s.inv, { id: `perda:${id}:${keyOf(s)}`, kind: 'descartar', remove: { [id]: 1 } }, cat)
+      const r = applyOp(s.inv, { id: `perda:${id}:${k}`, kind: 'descartar', remove: { [id]: 1 } }, cat)
       if (r.ok) lost.push({ run: s.run, inv: { ...r.inv, ops: s.inv.ops } })
     }
   }
   if (lost.length) {
-    const st = stuck(def, cat, lost, {})
+    const st = stuck(def, cat, lost, {}, keyOf)
     if (st.length) erros.push(`perder um item não protegido prende o jogador em ${st.join(', ')}: proteja o item ou dê outra rota`)
   }
 
@@ -187,13 +208,13 @@ export function validate(def: QuestDef, cat: Catalog, inicial: Inventory = empty
   let extra: S[] = []
   if (Object.keys(skills).length || eventos.length) {
     try {
-      const gFull = explore(def, cat, [{ run: start(def), inv: inicial }], { skills, eventos })
+      const gFull = explore(def, cat, [{ run: start(def), inv: inicial }], { skills, eventos }, keyOf)
       extra = [...gFull.states.values()]
       const goodFull = finishing(gFull)
-      const deadFull = [...new Set(extra.filter(s => !goodFull.has(keyOf(s))).map(s => s.run.no))]
+      const deadFull = [...new Set([...gFull.states].filter(([k]) => !goodFull.has(k)).map(([, s]) => s.run.no))]
       if (deadFull.length) erros.push(`softlock com skills/eventos: sem caminho até o final a partir de ${deadFull.join(', ')}`)
       if (eventos.length) {
-        const st = stuck(def, cat, extra.filter(s => !s.run.terminada), { skills })
+        const st = stuck(def, cat, extra.filter(s => !s.run.terminada), { skills }, keyOf)
         if (st.length) erros.push(`quando o evento acaba, o jogador fica preso em ${st.join(', ')}`)
       }
     } catch (e) {
