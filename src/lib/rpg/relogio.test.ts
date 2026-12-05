@@ -22,11 +22,13 @@ const play = (path: string[], ctx: Ctx = {}, inv: Inventory = emptyInventory()) 
 }
 
 describe('a feira das descobertas', () => {
+  // Este grafo também é explorado exaustivamente (inclusive com skills e eventos).
+  // Mesmo orçamento do teste de contrato dos StoryPacks, sem alterar o validador.
   it('passa no validador: sem skill, sem evento, sem dinheiro, sem NPC; e o evento acabar no meio não prende', () => {
     const r = validate(q, cat)
     expect(r.erros).toEqual([])
     expect(r.ok).toBe(true)
-  })
+  }, 30_000)
 
   it('o caminho mínimo: pedir à vizinha, manual da oficina, guardar em casa', () => {
     const { run, inv } = play(['brandt-uhr', 'keller-kiste', 'zur-werkstatt', 'handbuch', 'einbauen-alt', 'behalten'])

@@ -16,6 +16,8 @@ describe('pacotes de história (StoryPack)', () => {
     expect(npcs.filter((x, i) => npcs.indexOf(x) !== i)).toEqual([])
   })
 
+  // A validação exaustiva percorre todos os grafos em A0 e B1, incluindo perda de
+  // itens e ausência de NPCs. Não é um benchmark: 5 s é insuficiente sob carga do CI.
   it('cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock', () => {
     for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
       const s = storyOf(id, lv)
@@ -23,7 +25,7 @@ describe('pacotes de história (StoryPack)', () => {
       const r = validate(s!.def, WORLD_CATALOG)
       expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
     }
-  })
+  }, 30_000)
 
   it('todo NPC citado numa quest existe no elenco', () => {
     for (const p of PACKS) for (const id of ids(p)) {
