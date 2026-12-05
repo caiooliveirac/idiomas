@@ -85,3 +85,7 @@ Na nuvem, uma captura 1120x700 no vite dev sem o pacote HD levou 72 s (medido). 
 - Há missões abertas para uma segunda cidade (#424 França viva) e para a "fábrica de cidades dos 25 idiomas" (#435), contra a regra do próprio Caio de uma praça excepcional antes de outras cidades.
 - ~20 threads e centenas de execuções em dois dias, cada uma relendo o mesmo contexto e editando os mesmos arquivos (`engine.ts`, `Adventure.tsx`, `curriculum.ts`). Paralelismo nesse grau gera conflito, retrabalho e falha; ele só rende quando as frentes não se tocam.
 - Proposta: congelar frentes novas e as missões de outras cidades até existir um roteiro de 10 minutos jogável na praça (entrar, conversar com 3 moradores em alemão, cumprir um pedido na padaria, ganhar algo, ver a cidade reagir), com um teste e2e que o percorre sozinho. No máximo 2 ou 3 frentes ao mesmo tempo, cada uma dona de arquivos diferentes.
+
+### Proteção contra descarte (pedido do Caio, 05/12)
+
+A troca de "realista" (03/12) para "diorama pintado" (05/12) descartou fachadas HD, pessoas e texturas já pagas em tokens e créditos. Regra nova no CLAUDE.md, "Amostra antes de escalar": rumo novo começa com uma amostra em qualidade final aprovada pelo Caio no jogo rodando antes de qualquer produção em volume; mudar uma direção aprovada exige lista do que se descarta, do que se reaproveita e do custo, aprovada por ele; o novo entra ao lado, atrás de uma opção, sem apagar o aprovado.
