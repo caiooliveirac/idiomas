@@ -10,15 +10,6 @@
       "text": "Schreinerei",
       "glossPt": "Marcenaria"
     },
-    "sources": [
-      {
-        "id": "fwtm-natal-oficial",
-        "kind": "fact",
-        "title": "FWTM · Freiburger Weihnachtsmarkt",
-        "url": "https://weihnachtsmarkt.freiburg.de/en",
-        "checkedOn": "2026-12-04"
-      }
-    ],
     "facts": [
       {
         "id": "natal-artesanato-madeira",

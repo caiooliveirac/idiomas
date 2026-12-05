@@ -88,7 +88,8 @@
       "kind": "interior",
       "anchors": [
         "porta-a",
-        "porta-b"
+        "porta-b",
+        "porta-c"
       ],
       "fallbackText": "Endereço de referência."
     },
@@ -298,7 +299,7 @@
         "slotId": "patio-a",
         "generatorVersion": 1
       },
-      "spawnSeed": "9a49a658"
+      "spawnSeed": "2dd0a86490e11becbced592e5f786c95cfe40b7cd72c1e47da17b3cb13ff31d0"
     },
     {
       "version": 1,
@@ -345,7 +346,7 @@
         "slotId": "patio-b",
         "generatorVersion": 1
       },
-      "spawnSeed": "27759d40"
+      "spawnSeed": "2b748d317e1428fe987186686f5b84cb5dcb3a6fb23df3d6bbcef18198be465e"
     },
     {
       "version": 1,
@@ -645,7 +646,7 @@
         "lang": "de",
         "minute": 60,
         "sourceEffectKey": "effect:save-natal:personagem-fixture:visita-1:conferiu-cartaz",
-        "text": "Du hast auf die Tafel geschaut.",
+        "text": "Sie haben auf die Tafel geschaut.",
         "tags": [
           "mural"
         ],
@@ -681,13 +682,31 @@
         "scheduleId": "agenda-npc-01-padaria",
         "previousRevision": 1,
         "revision": 2,
-        "activate": "explicit-migration"
+        "activate": "explicit-migration",
+        "replaceSlot": {
+          "id": "alternativo",
+          "time": {
+            "from": 180,
+            "until": 240
+          },
+          "activity": "conferir os cartazes",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "mural"
+            }
+          ]
+        }
       }
     ],
     "newSlots": [
       {
         "slotId": "patio-c",
-        "npcId": "npc-06-reservado"
+        "npcId": "npc-06-reservado",
+        "home": {
+          "placeId": "casa-patio",
+          "anchorId": "porta-c"
+        }
       }
     ],
     "expected": {

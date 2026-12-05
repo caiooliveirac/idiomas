@@ -10,15 +10,6 @@
       "text": "Bäckerei",
       "glossPt": "Padaria"
     },
-    "sources": [
-      {
-        "id": "fwtm-natal-atividades",
-        "kind": "fact",
-        "title": "FWTM · Highlights des Freiburger Weihnachtsmarkts",
-        "url": "https://weihnachtsmarkt.freiburg.de/highlights",
-        "checkedOn": "2026-12-04"
-      }
-    ],
     "facts": [
       {
         "id": "oficina-de-biscoitos",
@@ -30,8 +21,8 @@
         "reviewedForUse": true,
         "lines": {
           "A0": {
-            "text": "Hier backen Kinder Plätzchen.",
-            "glossPt": "Aqui as crianças assam biscoitos."
+            "text": "Auf dem Markt backen Kinder.",
+            "glossPt": "No mercado, as crianças assam."
           },
           "A1": {
             "text": "Auf dem Kartoffelmarkt backen Kinder Plätzchen.",

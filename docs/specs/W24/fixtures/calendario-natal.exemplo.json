@@ -196,9 +196,9 @@
       "kind": "objeto",
       "nome": "Plätzchen",
       "glosa": "biscoitos",
-      "origem": "banca-epoca",
+      "origem": "praca-natal",
       "usos": [
-        "banca-epoca"
+        "natal-fornada"
       ],
       "raridade": "comum"
     }
@@ -227,6 +227,18 @@
               "para": "pedido",
               "marca": [
                 "ficha-biscoitos"
+              ]
+            },
+            {
+              "id": "examinar-rotulo",
+              "acao": "examinar",
+              "texto": "Comparar o rótulo dos biscoitos com o pedido",
+              "para": "pedido",
+              "requer": {
+                "biscoitos-natal": 1
+              },
+              "marca": [
+                "rotulo-visto"
               ]
             },
             {
