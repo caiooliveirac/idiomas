@@ -25,7 +25,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-08 | Motor de quests, 3 quests jogáveis | jogável (3 histórias, 5 com capítulos) | missões do dia W08 (`quests.ts`), cenários W06 | **esta thread** (núcleo); #168 r3r3t3/r4t3 (contratos) | ligar à praça e ao HUD |
 | RPG-09 | Aprendizagem transversal sem XP duplicado | jogável (evidência independente × assistida) | eventos W01, FSRS, recast, `xpFor` | #168 r5r5t2 | evidência assistida separada da independente |
 | RPG-10 | Diretor criativo adaptativo | pendente (depois do slice) | `director.ts`, `scenario/director.ts` | #168 r2t2 (pesquisa, PR #193) | provedor e orçamento |
-| RPG-11 | Eventos sociais, festival, dia/noite | jogável (calendário real, manhã/tarde/noite abrem rotas, Weihnachtsmarkt com reprise) | `calendar.ts` (`worldNow`: evento do dia, momento, `aberto:<id>`) | **cidade viva** | festival jogável próprio (Fasnet) |
+| RPG-11 | Eventos sociais, festival, dia/noite | jogável (Fasnet nas Beizen: reconhecer os Narren pela rotina; calendário real, manhã/tarde/noite abrem rotas, Weihnachtsmarkt com reprise) | `calendar.ts` (`worldNow`: evento do dia, momento, `aberto:<id>`) | **cidade viva** | mais festivais jogáveis (Weinfest, Mess') |
 | RPG-12 | Carreiras e patrimônio, casa | casa jogável (05/12); primeiro negócio: sublocar o quarto da WG (renda por dia jogado) | `casa.ts` (moradia pela chave, lugares, móveis com euro e Barganha, visitas), `packs/casa-wohnung.ts` ("Um apartamento só seu"), aba Casa | Criar casa, imóveis e patrimônio | negócio próprio (banca/loja que rende por dia jogado), comprar imóvel, interior 3D da casa (thread 3D) |
 | RPG-13 | Curadoria editorial de nomes e diálogos | pendente (revisão de nativo) | | #168 r4t2, r5r5t4 | revisão de falante nativo |
 | RPG-14 | Playtest com o Caio e amigos | pendente (precisa do slice publicado) | | ninguém | precisa de algo jogável (C2) |
@@ -45,7 +45,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-28 | Agência e relações entre NPCs | jogável (iniciativa, memória, relação entre NPCs, discordância e reparação) | NPC convida por iniciativa própria e lembra de recusa e reencontro (`bonds.ts`); `conhecidos`: a Frau Keller comenta o que você fez pela Mia, e a Mia comenta a Luna; o Jonas discorda do chocolate e a desculpa muda a fala dele; rota que só existe com a Luna junto (`Edge.com`) | **frente vínculos**; #168 r6r6t3/t6 | desejos próprios dos NPCs que geram capítulos sem roteiro fixo |
 | RPG-29 | Identidade persistente de NPC | em andamento (âncoras com corpo na thread 3D) | NPC Meshy com voz `npc:<id>` | #168 r7r7t2/t4; thread de vozes | âncora × residente × visitante |
 | RPG-30 | Pacotes de profissão e qualidade de conversa | pendente (pacote de profissão: astrônomo) | frases reais Tatoeba por NPC | #168 r7r7t3/t5 | |
-| RPG-31 | Calendário cultural (Fasnet, Natal) | jogável (Weihnachtsmarkt, Nikolaus, Fasnet pela Páscoa, 11.11, Mess', Weinfest, Münstermarkt; fontes no código) | `calendar.ts` (fontes FWTM, Narrenzunft) | **cidade viva**; #168 r7r7t1 (pesquisa usada) | pacote de festival jogável (`packs/festival-*.ts`) |
+| RPG-31 | Calendário cultural (Fasnet, Natal) | jogável (Fasnet em `packs/festival-fasnet.ts`; Weihnachtsmarkt, Nikolaus, Fasnet pela Páscoa, 11.11, Mess', Weinfest, Münstermarkt; fontes no código) | `calendar.ts` (fontes FWTM, Narrenzunft) | **cidade viva**; #168 r7r7t1 (pesquisa usada) | overlay 3D da Fasnet; Weinfest e Mess' jogáveis |
 
 ## Frentes do sandbox e divisão de arquivos (desde 04/12, 21h45)
 
@@ -85,6 +85,7 @@ Sete threads trabalham em paralelo, cada uma num aspecto do sandbox. Cada frente
 
 Regras para não colidir:
 - **História nova = um `StoryPack`** em `src/lib/rpg/packs/<nome>.ts` (itens, NPCs, vínculos, botões do diário, fatos, memórias, visitantes, `story()`), registrado com **uma linha** no fim de `PACKS` em `stories.ts`. A Aventura, o diário, Pessoas e o catálogo saem da soma dos pacotes; ninguém edita `Adventure.tsx` para isso. O teste `stories.test.ts` valida todo pacote (ids únicos entre frentes, anti-softlock, elenco).
+- **Elenco único:** antes de criar um morador, procure o nome em `WORLD_NPCS` (soma dos pacotes) e nos NPCs do mundo 3D (`src/lib/world/worlds.ts`: Frau Yilmaz, Frau Lindner, Frau Kranz, Frau Albers, Dr. Weber, Dr. Ruiz). Pessoa que já existe é reaproveitada pelo mesmo id, com o mesmo papel (ex.: `frau-sommer` é a relojoeira da Konviktstraße). O `stories.test.ts` reprova o mesmo nome com ids diferentes.
 - **Ids com prefixo da frente** quando forem novos (item, NPC, quest e flag), para não colidir; `euro` é o único item comum.
 - **Gravação** nova no caminho `rpg/<frente>/…`, com load/save no módulo da própria frente (não em `save.ts`).
 - **Currículo** (`curriculum.ts`): só acrescentar unidades e chunks no fim das listas, nunca reescrever as existentes.
@@ -102,7 +103,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-3 Atividade primeiro, skill depois | jogável | `relogio.ts`, a bancada do Herr Brandt (`bancada.ts`: avaliar, comprar, revender) e a oficina da Frau Sommer (`oficina.ts`: diagnosticar pelo bilhete, consertar na ordem do manual), na aba Ofício → `skills.ts` (cada skill muda exames, detalhes, passos e preços) |
 | DC-4 Freiburg compacta e reconhecível | em andamento | thread 3D: Münster, Kaufhaus, Bächle, Münstermarkt |
 | DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
-| DC-6 Profissão como universo | em andamento | frente de profissões: pacote do astrônomo (`packs/astronomo.ts`) |
+| DC-6 Profissão como universo | jogável (1ª profissão) | astrônomo: "Uma noite no observatório" (`packs/astronomo.ts`): preparar o telescópio, achar a carta celeste (4 rotas), mostrar o céu a crianças, chave de assistente com honorário; próximas profissões no mesmo formato |
 | DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
 | DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar; ronda diária com achados, álbuns e troca de repetidas (aba Bolsa, frente de coleções) |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina; mistério do pão: 3 saídas por capítulo, escolhas viram memória dos NPCs e itens que abrem rotas no capítulo seguinte |
@@ -111,7 +112,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-12 Negócios e patrimônio | parcial | apartamento por história (Altbau, Neubau ou mansarda, com golpe), móveis comprados com euro, sublocação do quarto da WG (`packs/casa-untermiete.ts`: Paula paga pouco todo dia, Timo paga mais e falha um dia em três, golpe do pagamento a mais); falta banca/loja própria e compra de imóvel |
 | DC-13 Níveis, skills, reputação | jogável (skills, equipamento, ofício com Job Lv, confiança do Brandt); pendente (reputação ampla) | `skills.ts` (efeito testado em `bancada.test.ts` e `oficina.test.ts`), lupa, carteirinha e caixa de ferramentas como equipamento; ofício de aprendiz (`classes.ts`); nas histórias vale a skill efetiva (ações + equipamento + ofício) |
 | DC-14 Relações e vida | jogável (2 vínculos) | `bonds.ts`, Frau Keller e Luna, família Hoffmann (a filha que gosta de astronomia, DC-14), fofoca entre vizinhos, reparação; pendente: família do próprio jogador e romance |
-| DC-15 Eventos e temporadas | jogável | aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
+| DC-15 Eventos e temporadas | jogável | "Narri – Narro na Beize" (`packs/festival-fasnet.ts`, Aufsagen alemânico); aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
 | DC-16 História viva | em andamento | medidas de pão no Münster (fato real) no mistério do pão; capítulo de 1120 ou 1845 a seguir (fontes na #168) |
 | DC-17 Cidade que gera acontecimentos | jogável | mural semanal determinístico e novidades desde a última visita (`acontecimentos.ts`); "A gata da Frau Sommer" (`packs/cidade-minka.ts`), em que conhecer a rotina da cidade abre atalho |
 | DC-18 Diretor adaptativo | pendente | depois de 3 histórias escritas à mão (para ter o formato) |
@@ -144,4 +145,5 @@ Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e 
 - `stories.ts`: registro de `StoryPack` (uma linha por pacote); catálogo, elenco, diário, saudações, fatos, memórias e visitantes saem da soma. O evento `idiomas:rpg-companheiros` avisa o mundo 3D quem acompanha o jogador.
 - `src/views/rpg/tabs/` (Bolsa, Pessoas, Casa, Habilidades, Aprendi): uma aba por arquivo, cada uma de uma frente.
 - `src/views/rpg/Adventure.tsx`: janela "Aventura" do modo Jogar (diário, desafio, ajuda, bolsa, carteira e coleção); a thread do HUD monta o botão, a opção no balão da Frau Yilmaz e o marcador.
+- `packs/astronomo.ts`: primeira profissão jogável (DC-6), com 6 falas A0/B1 e 3 unidades novas (céu, pedir emprestado, explicar a criança).
 - `pilot.ts`: a missão-piloto do backlog (feirante em Freiburg, fragmento do mapa na França, volta e exposição em casa) como fixture, com variantes A0 e B1.
