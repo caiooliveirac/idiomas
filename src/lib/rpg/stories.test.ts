@@ -16,14 +16,15 @@ describe('pacotes de história (StoryPack)', () => {
     expect(npcs.filter((x, i) => npcs.indexOf(x) !== i)).toEqual([])
   })
 
-  it('cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock', () => {
-    for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
+  // Cada grafo tem seu próprio timeout: o número de histórias cresce com o registro de pacotes.
+  for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
+    it(`${p.id}: ${id} (${lv}) abre e passa no validador anti-softlock`, () => {
       const s = storyOf(id, lv)
       expect(s, `${p.id}: ${id}`).not.toBeNull()
       const r = validate(s!.def, WORLD_CATALOG)
       expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
-    }
-  })
+    })
+  }
 
   it('todo NPC citado numa quest existe no elenco', () => {
     for (const p of PACKS) for (const id of ids(p)) {
