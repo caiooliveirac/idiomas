@@ -8,3 +8,5 @@ Este diretório reúne o par **equivalente** de capturas antes/depois em cada pe
 | Celular 390 × 844 | ![antes](antes-celular.jpg) | ![depois](depois-celular.jpg) |
 
 [Câmera natural de chegada final](../issue-317/t2/depois-desktop-home.jpg) · [Kaufhaus](../issue-317/t2/depois-desktop-kaufhaus.jpg) · [Medidas](medidas.json) · [Artifact offline](artifact.json) · [Estilização e créditos](../../mundo-freiburg.md).
+
+**Rodada de integração:** [regressão pós-merge da t1 com a praça t2](integracao-t1/README.md) — interior da Apotheke na planta nova, reload/retorno, Artifact offline e amostra Leve desktop/celular.

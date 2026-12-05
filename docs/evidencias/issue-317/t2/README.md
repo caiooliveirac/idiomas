@@ -86,3 +86,7 @@ SHOT_PROFILE=celular SHOT_ORBITS=1 node scripts/world/shot_328.mjs depois
 Para o antes, use o código original no commit `4ffb708`, argumento `antes`. `CHROMIUM_PATH` pode apontar para outro executável Chromium. Para o offline: após `npm run check && npm run build`, `SHOT_OUT=docs/evidencias/issue-317/t2 SHOT_CHECKS=docs/evidencias/issue-317/t2 node scripts/world/shot_165.mjs artifact`.
 
 [Descrição da estilização, limites e fontes](../../../mundo-freiburg.md) · [Índice da issue #328](../../issue-328/README.md)
+
+## Integração com a t1 (#327)
+
+As imagens e medidas acima são da t2 anterior ao merge. A [regressão pós-merge](../../issue-328/integracao-t1/README.md) demonstra a Apotheke jogável na nova planta, com retorno de porta calculado por ID, visita e reload, estrada, Artifact offline e nova amostra Leve. Ambas as intenções foram preservadas; nenhuma evidência original foi sobrescrita.
