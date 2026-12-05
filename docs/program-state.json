@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
@@ -358,6 +358,21 @@
       "branch": "claude/project-thread-cx045e",
       "prs": [],
       "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
+    },
+    {
+      "id": "W25",
+      "title": "Roadmap de fronteira (#137)",
+      "wave": 4,
+      "depends": [],
+      "state": "documentação t1–t4 entregue na integração #137 (D-95…D-102); t5 revisão factual pendente; execução/uso de G1–G5 ainda a aferir",
+      "spec": "docs/specs/W25-roadmap-fronteira.md",
+      "branch": "mission/137",
+      "prs": [
+        306,
+        307,
+        320
+      ],
+      "next": "disparar a missão nº 1 (M1, portão de qualidade) de docs/missoes-propostas.md após a revisão t5 e integração final da #137"
     }
   ]
 }
