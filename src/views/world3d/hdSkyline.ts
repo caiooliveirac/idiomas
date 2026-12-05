@@ -1,4 +1,5 @@
 // W21 (#145): fachadas e telhados ao fundo, agrupados por quarteirão. A cidade jogável não entra nessa malha.
+import { buildMunster, munsterSpot } from './munster'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Box, World } from '../../lib/world/worlds'
@@ -226,13 +227,20 @@ export function createHdSkyline(w: World, base: string, alive: () => boolean) {
         }
         left += width + (far ? 0 : 0.45 + random() * 1.4)
       }
-      if (far) result.tower((side < 2 ? 1 : -1) * (10 + random() * 16), 3.2, spanish)
+      // na Altstadt alemã a torre genérica sai: o Münster (munster.ts) é o único campanário, longe e à direita
+      if (far && spanish) result.tower((side < 2 ? 1 : -1) * (10 + random() * 16), 3.2, spanish)
+      else if (far) random()   // mantém a sequência do sorteio das casas igual à de antes
       const mesh = new THREE.Mesh(result.geometry(), material)
       mesh.name = 'fachadas e telhados do horizonte'
       group.add(mesh)
     }
   }
 
+  if (!spanish) {
+    const m = buildMunster(), at = munsterSpot()
+    m.position.set(at.x, -0.1, at.z); m.rotation.y = Math.atan2(-at.x, -at.z)   // fachada da torre virada para a praça
+    group.add(m)
+  }
   const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(210, 210), new THREE.MeshStandardMaterial({ color: '#827c71', roughness: 1 }))
   backdrop.rotation.x = -Math.PI / 2; backdrop.position.y = -0.065
   backdrop.name = 'base dos quarteirões'; group.add(backdrop)
