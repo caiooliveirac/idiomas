@@ -63,8 +63,8 @@ export function GameMenuButton({ onClick }: { onClick: () => void }) {
   </button>
 }
 
-export function GameMenu({ onOpen, onClose, onSettings, on3d, onBeta, hasHud }: {
-  onOpen: (panel: GamePanel) => void; onClose: () => void; onSettings?: () => void; on3d?: () => void; onBeta?: () => void; hasHud: boolean
+export function GameMenu({ onOpen, onClose, onSettings, on3d, onBeta, onExit, hasHud }: {
+  onOpen: (panel: GamePanel) => void; onClose: () => void; onSettings?: () => void; on3d?: () => void; onBeta?: () => void; onExit?: () => void; hasHud: boolean
 }) {
   const links = (list: readonly (typeof worldLinks[number] | typeof playerLinks[number])[]) =>
     list.map(({ panel, label, icon, key }) => (hasHud || !['sheet', 'skills', 'journal'].includes(panel)) &&
@@ -92,7 +92,7 @@ export function GameMenu({ onOpen, onClose, onSettings, on3d, onBeta, hasHud }: 
         {onSettings && <button type="button" className="game-menu-action" onClick={onSettings}><Icon n="gear" size={18} />Ajustes</button>}
         {on3d && <button type="button" className="game-menu-action" onClick={on3d}><Icon n="play" size={18} />Voltar ao 3D</button>}
         <FullscreenButton />
-        <button type="button" className="game-menu-action" onClick={() => leaveGame('campanha')}><Icon n="exit" size={18} />Sair para a Campanha</button>
+        <button type="button" className="game-menu-action" onClick={onExit || (() => leaveGame('campanha'))}><Icon n="exit" size={18} />Sair para a Campanha</button>
       </section>
     </nav>
   </GameWindow>

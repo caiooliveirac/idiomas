@@ -1,12 +1,13 @@
 // W23: a interface de jogo por cima do mundo 3D (ficha, minimapa, rastreador, barra de skills, balão, janelas).
 // Tudo aqui só mostra números que já existem (W08, D-81, D-84) e abre as abas onde a evidência acontece; nada paga XP.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { TRACKS, TRACK_PT, type Track } from '../../../lib/game/economy'
-import { CLASS_PT, JOB_MAX, type Sheet, type Skill } from '../../../lib/game/levels'
+import { CLASS_PT, JOB_MAX, STAT_MAX, type Sheet } from '../../../lib/game/levels'
 import type { BeastView, Gear } from '../../../lib/game/rpg'
 import type { QuestCheck } from '../../../lib/game/quests'
 import type { World } from '../../../lib/world/worlds'
 import { Icon, TRACK_ICON, STATION_ICON, iconPath, type IconName } from './icons'
+import './progression.css'
 import { bounds, fit, lots, pickMark, screenAngle, type Mark } from './marks'
 
 export interface HudData {
@@ -35,16 +36,16 @@ function Bar({ frac, tone, label, h = 6 }: { frac: number; tone: string; label: 
 
 /** Canto superior esquerdo: retrato, Base/Job Lv, XP até o próximo nível e a semana. */
 export function PlayerFrame({ d, name, onOpen }: { d: HudData; name: string; onOpen: () => void }) {
-  const b = d.sheet.base
+  const { base, job } = d.sheet
   return (
-    <button className="hud-panel hud-player" onClick={onOpen} aria-label={`Ficha: Base Lv ${b.level}, Job Lv ${d.sheet.job}. Abrir (C)`}>
-      <span className="hud-portrait"><Icon n={d.focus ? TRACK_ICON[d.focus] : 'person'} size={24} /><b className="num">{b.level}</b></span>
-      <span className="grid gap-[3px] min-w-0 text-left">
-        <span className="flex gap-2 items-baseline justify-between"><b className="truncate text-[13.5px]">{name}</b><span className="num text-[11.5px] opacity-80 flex-none">Job {d.sheet.job}</span></span>
-        <span className="text-[11px] opacity-75 truncate">{d.cls}{d.focus ? ` · foco ${TRACK_PT[d.focus]}` : ''}</span>
-        <Bar frac={b.frac} tone="var(--y)" label="XP de maestria até o próximo Base Lv" />
-        <span className="flex gap-[3px] mt-[1px]" aria-label={`${d.week.credited} de ${d.week.goal} dias de estudo na semana`}>
-          {Array.from({ length: 7 }, (_, i) => <i key={i} className="hud-pip" data-on={i < d.week.credited} data-goal={i < d.week.goal} />)}
+    <button className="hud-panel hud-player progress-player" onClick={onOpen} aria-label={`Ficha de ${name}, Base ${base.level}, Job ${job}. Abrir (C)`}>
+      <span className="progress-crest"><Icon n={d.focus ? TRACK_ICON[d.focus] : 'shield'} size={23} /></span>
+      <span className="progress-player-body">
+        <strong>{name}</strong>
+        <span className="progress-player-class">{d.cls}</span>
+        <span className="progress-player-levels">
+          <span>Base <b>{base.level}</b><Bar frac={base.frac} tone="#f2c660" label="XP para o próximo nível de Base" h={3} /></span>
+          <span>Job <b>{job}</b><Bar frac={(job - 1) / (JOB_MAX - 1)} tone="#8ac6ad" label="Níveis de habilidades conquistados" h={3} /></span>
         </span>
       </span>
     </button>
@@ -220,63 +221,109 @@ export function GameWindow({ title, icon, sub, onClose, wide, children, actions 
   )
 }
 
-/** Ficha: Base Lv, Job Lv, stats 1–99 e equipamento. */
+/** A ficha e a árvore usam a mesma contagem de evidências da campanha. */
 export function SheetWin({ d, onClose, onSkills }: { d: HudData; onClose: () => void; onSkills: () => void }) {
-  const s = d.sheet
+  const { base, job, stats } = d.sheet
   return (
-    <GameWindow title="Ficha" icon="person" sub={`${d.cls} · Base Lv ${s.base.level} · Job Lv ${s.job}/${JOB_MAX}`} onClose={onClose}
-      actions={<button className="btn sm ghost" onClick={onSkills}>Skills (K)</button>}>
-      <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="panel !p-3"><div className="kicker">Base Lv</div><div className="display text-[28px]">{s.base.level}</div>
-          <div className="h-1.5 rounded-full bg-c0 overflow-hidden mt-1"><i className="block h-full rounded-full bg-ink" style={{ width: `${s.base.frac * 100}%` }} /></div>
-          <p className="text-[12px] text-muted mt-1">{s.base.need === null ? 'Nível máximo.' : `${fmt(s.base.xp)} XP · faltam ${s.base.need}`}</p></div>
-        <div className="panel !p-3"><div className="kicker">Semana</div><div className="display text-[28px]">{d.week.credited}<span className="text-muted text-[15px]">/{d.week.goal} dias</span></div>
-          <p className="text-[12px] text-muted mt-1">Só evidência sobe nível: 1ª tentativa, pesada pela dificuldade.</p></div>
-      </div>
-      <div className="grid grid-cols-2 max-[480px]:grid-cols-1 gap-2 mb-4">
-        {s.stats.map(x => (
-          <div key={x.id} className="rounded-lg border border-line p-2.5 text-sm">
-            <div className="flex justify-between items-baseline"><b className="font-semibold">{x.name} <span className="text-muted text-[11.5px]">{x.id}</span></b><span className="num text-[18px]">{x.level}</span></div>
-            <div className="h-1.5 rounded-full bg-c0 overflow-hidden mt-1"><i className="block h-full rounded-full bg-ink" style={{ width: `${x.frac * 100}%` }} /></div>
-            <p className="text-[11.5px] text-muted mt-1">{x.rule}.{x.next !== null ? ` Faltam ${x.next}.` : ''}</p>
+    <GameWindow title="Ficha do personagem" icon="shield" sub={d.cls} onClose={onClose}>
+      <div className="progress-sheet">
+        <div className="progress-ranks">
+          <section>
+            <h3><Icon n="shield" size={16} /> Base</h3>
+            <b>{base.level}</b>
+            <Bar frac={base.frac} tone="#f2c660" label="Maestria no nível de Base atual" />
+            <p>{base.need === null ? 'Nível máximo' : `${fmt(base.need)} XP até o nível ${base.level + 1}`}</p>
+            <small>{fmt(base.xp)} XP de maestria</small>
+          </section>
+          <section>
+            <h3><Icon n="tree" size={16} /> Job</h3>
+            <b>{job}</b>
+            <Bar frac={(job - 1) / (JOB_MAX - 1)} tone="#8ac6ad" label="Níveis de habilidades conquistados" />
+            <p>{job === JOB_MAX ? 'Nível máximo' : '+1 por nível de habilidade'}</p>
+            <small>{job - 1} de {JOB_MAX - 1} níveis conquistados</small>
+          </section>
+        </div>
+        <button className="progress-tree-link" onClick={onSkills}><Icon n="tree" size={18} /><b>Árvore de habilidades</b><kbd>K</kbd></button>
+        <section>
+          <h3 className="progress-heading">Atributos</h3>
+          <div className="progress-attributes">
+            {stats.map(stat => <details key={stat.id}>
+              <summary>
+                <Icon n={stat.track ? TRACK_ICON[stat.track] : 'roll'} size={18} />
+                <span>{stat.name}</span><b>{stat.level}</b>
+              </summary>
+              <div className="progress-stat-details">
+                <Bar frac={stat.frac} tone="var(--ink)" label={`Progresso de ${stat.name}`} h={4} />
+                <p>{stat.rule}.</p><p>{stat.next === null ? `Nível máximo (${STAT_MAX}).` : `${stat.next} pontos para o próximo nível.`}</p>
+              </div>
+            </details>)}
           </div>
-        ))}
+        </section>
+        <section>
+          <h3 className="progress-heading">Equipamento</h3>
+          <ul className="progress-gear">
+            {d.gear.map(g => <li key={g.track}>
+              <span className="hud-gear" data-tier={g.tier}><Icon n={TRACK_ICON[g.track]} size={16} /></span>
+              <span><b>{g.name}</b><small>{TRACK_PT[g.track]} · {g.rarity}{g.rusty ? ' · enferrujado' : ''}{g.next ? ` · faltam ${g.next.need} territórios` : ''}</small></span>
+            </li>)}
+          </ul>
+        </section>
+        <p className="progress-week"><Icon n="check" size={15} /> Meta semanal · {d.week.credited}/{d.week.goal} dias</p>
       </div>
-      <div className="kicker mb-2">Equipamento</div>
-      <ul className="grid grid-cols-2 max-[480px]:grid-cols-1 gap-2">
-        {d.gear.map(g => (
-          <li key={g.track} className={'rounded-lg border p-2.5 text-sm flex gap-2.5 items-start ' + (g.tier === 3 ? 'border-ink' : 'border-line')}>
-            <span className="hud-gear" data-tier={g.tier}><Icon n={TRACK_ICON[g.track]} size={18} /></span>
-            <span><b className="font-semibold">{g.name}</b>{g.rusty && <span className="text-red"> · enferrujado</span>}<span className="block text-[11.5px] text-muted">{TRACK_PT[g.track]} · {g.rarity}{g.next ? ` · faltam ${g.next.need} territ.` : ''}</span></span>
-          </li>
-        ))}
-      </ul>
     </GameWindow>
   )
 }
 
-/** Skills: árvore por classe, com o que falta para abrir cada uma. */
 export function SkillsWin({ d, onClose, onTrain }: { d: HudData; onClose: () => void; onTrain: (t: Track) => void }) {
-  const [tab, setTab] = useState<Track>(d.focus || 'vocab')
-  const tree: Skill[] = d.sheet.tree[tab]
+  const [track, setTrack] = useState<Track>(d.focus || 'vocab')
+  const [inspected, setInspected] = useState<string | null>(null)
+  const id = useId()
+  const tree = d.sheet.tree[track]
+  const next = tree.find(skill => skill.state === 'locked')
+  const selected = tree.find(skill => skill.id === inspected) || next || tree[tree.length - 1]
+  const previous = tree.find(skill => skill.name === selected.after)
+  const switchTrack = (t: Track) => { setTrack(t); setInspected(null) }
+  const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const keys: Record<string, number> = { Home: 0, End: TRACKS.length - 1, ArrowLeft: (index + TRACKS.length - 1) % TRACKS.length, ArrowRight: (index + 1) % TRACKS.length }
+    if (!(event.key in keys)) return
+    event.preventDefault()
+    event.stopPropagation()
+    const t = TRACKS[keys[event.key]]
+    switchTrack(t)
+    document.getElementById(`${id}-${t}`)?.focus()
+  }
   return (
-    <GameWindow title="Skills" icon="star" sub={`Job Lv ${d.sheet.job}/${JOB_MAX} · skill só abre com a evidência pedida`} onClose={onClose}>
-      <div className="flex flex-wrap gap-1.5 mb-3" role="tablist" aria-label="Classes">
-        {TRACKS.map(t => <button key={t} role="tab" aria-selected={tab === t} className={'btn sm ' + (tab === t ? '' : 'ghost')} onClick={() => setTab(t)}><Icon n={TRACK_ICON[t]} size={16} />{CLASS_PT[t]}{d.focus === t ? ' ●' : ''}</button>)}
+    <GameWindow title="Árvore de habilidades" icon="tree" sub={`Job ${d.sheet.job} · ${d.cls}`} onClose={onClose}>
+      <div className="progress-skills">
+        <div className="progress-tracks" role="tablist" aria-label="Trilhas">
+          {TRACKS.map((t, i) => <button key={t} id={`${id}-${t}`} role="tab" aria-selected={t === track}
+            aria-controls={`${id}-skills`} tabIndex={t === track ? 0 : -1} onKeyDown={e => move(e, i)} onClick={() => switchTrack(t)}>
+            <Icon n={TRACK_ICON[t]} size={19} /><span>{TRACK_PT[t]}</span>
+          </button>)}
+        </div>
+        <section id={`${id}-skills`} role="tabpanel" aria-labelledby={`${id}-${track}`}>
+          <div className="progress-class"><h3>{CLASS_PT[track]}</h3>{track === d.focus && <span>Foco da semana</span>}</div>
+          <ol className="progress-path" aria-label={`Estágios de ${CLASS_PT[track]}`}>
+            {tree.map(skill => <li key={skill.id}>
+              <button aria-pressed={selected.id === skill.id} onClick={() => setInspected(skill.id)} data-state={skill.state}>
+                <span className="progress-node"><Icon n={skill.state === 'locked' ? 'lock' : skill.state === 'mastered' ? 'star' : TRACK_ICON[track]} size={17} /></span>
+                <span className="progress-stage">Estágio {skill.tier}</span><b>{skill.name}</b>
+                <span className="progress-status">{skill.state === 'locked' ? 'Bloqueada' : skill.state === 'mastered' ? 'Dominada' : `Nível ${skill.level}/${skill.max}`}</span>
+              </button>
+            </li>)}
+          </ol>
+          <section className="progress-detail" aria-live="polite">
+            <div className="progress-detail-title"><h4>{selected.name}</h4><span>{selected.level}/{selected.max}</span></div>
+            <p>{selected.state === 'locked' ? 'Ao desbloquear' : 'Efeito atual'} · {selected.effect}</p>
+            <h5>{selected.state === 'locked' ? 'Para desbloquear' : 'Requisitos cumpridos'}</h5>
+            <ul>
+              {previous && <li><Icon n={previous.level ? 'check' : 'lock'} size={14} /><span>Desbloquear {previous.name}</span></li>}
+              {selected.reqs.map(req => <li key={req.label}><Icon n={req.ok ? 'check' : 'lock'} size={14} /><span>{req.label}</span><b>{fmt(req.have)}/{fmt(req.need)}</b></li>)}
+            </ul>
+          </section>
+        </section>
+        <button className="btn y progress-train" onClick={() => onTrain(track)}><Icon n={TRACK_ICON[track]} size={18} /> Treinar {TRACK_PT[track]}</button>
       </div>
-      <ol className="hud-tree">
-        {tree.map(k => (
-          <li key={k.id} data-state={k.state}>
-            <span className="hud-skill" data-state={k.state}>{k.state === 'locked' ? <Icon n="lock" size={18} /> : <b className="num">{k.level}</b>}</span>
-            <div className="min-w-0">
-              <div className="flex justify-between gap-2 flex-wrap"><b className="font-semibold">{k.name} <span className="text-muted font-normal text-[12.5px]">· tier {k.tier} · {k.kind}</span></b><span className="num text-sm">{k.level}/{k.max}</span></div>
-              <p className="text-[12.5px] mt-0.5">{k.effect}</p>
-              {k.state === 'locked' && <p className="text-[12px] text-muted mt-0.5">Precisa de: {[k.after ? `${k.after} aberta` : '', ...k.reqs.map(r => `${r.label} ${r.have}/${r.need}${r.ok ? ' ✓' : ''}`)].filter(Boolean).join(' · ')}</p>}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <button className="btn sm y mt-3" onClick={() => onTrain(tab)}><Icon n={TRACK_ICON[tab]} size={16} />Treinar {TRACK_PT[tab]}</button>
     </GameWindow>
   )
 }

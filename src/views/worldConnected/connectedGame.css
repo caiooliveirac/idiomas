@@ -1,0 +1,42 @@
+.connected-game {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: max(.5rem, env(safe-area-inset-top)) max(.7rem, env(safe-area-inset-right)) max(.4rem, env(safe-area-inset-bottom)) max(.7rem, env(safe-area-inset-left));
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.connected-game-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.connected-game-scene {
+  flex: 1;
+  min-height: 0;
+}
+
+.connected-game-scene canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.connected-game .hud-scrim {
+  z-index: 1;
+}
+
+@media (pointer: coarse) {
+  .connected-game button.btn {
+    min-height: 2.5rem;
+  }
+}
+
+@media (max-height: 420px) {
+  .connected-game > .mb-2,
+  .connected-game > .mt-2 {
+    margin-block: .1rem;
+  }
+}

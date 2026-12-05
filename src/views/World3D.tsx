@@ -154,6 +154,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const setPlay = (b: boolean) => {
     setPlayS(b); setWin(null); setTalk(null); setEnc(null)
   }
+  const leaveForCampaign = () => { setPlay(false); leaveGame('campanha') }
   // tela cheia: a página por baixo não rola; o nome da cidade aparece por uns segundos
   useEffect(() => {
     if (!play) return
@@ -511,22 +512,22 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
               onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
             {win === 'adv' && <Adventure lang={p.code} onClose={() => setWin(null)} />}
-            {win === 'menu' && <GameMenu onOpen={setWin} onClose={() => setWin(null)} onSettings={() => setWin('settings')} onBeta={p.onWorldView && (() => p.onWorldView?.('beta'))} hasHud={!!hud} />}
+            {win === 'menu' && <GameMenu onOpen={setWin} onExit={leaveForCampaign} onClose={() => setWin(null)} onSettings={() => setWin('settings')} onBeta={p.onWorldView && (() => p.onWorldView?.('beta'))} hasHud={!!hud} />}
             {win === 'settings' && (
               <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>
                 <div className="grid gap-4 text-sm">
-                  <label className="flex justify-between items-center gap-3"><span>Aparência</span>
+                  <div className="flex justify-between items-center gap-3"><span>Aparência</span>
                     <span className="seg" role="group" aria-label="Aparência">{AVATARS.map(([k, l]) => <button key={k} aria-pressed={avatar === k} onClick={() => pick(k)}>{l}</button>)}</span>
-                  </label>
-                  <label className="flex justify-between items-center gap-3"><span>Gráficos <span className="text-muted">(Leve: sem sombras, para celular)</span></span>
+                  </div>
+                  <div className="flex justify-between items-center gap-3"><span>Gráficos <span className="text-muted">(Leve: sem sombras, para celular)</span></span>
                     <span className="seg" role="group" aria-label="Gráficos">{(['alta', 'leve'] as const).map(x => <button key={x} aria-pressed={q === x} onClick={() => { eng.current?.setQuality(x); setQ(x) }}>{x === 'alta' ? 'Alta' : 'Leve'}</button>)}</span>
-                  </label>
+                  </div>
                   <div className="flex justify-between items-center gap-3"><span>Vista</span>{p.toggle}</div>
                   <p className="text-muted text-[12.5px]">{coarse
                     ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador ou no mapa para ir até lá.'
                     : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, Q/E ou arrastar para girar, roda para aproximar, Enter para falar. 1–5 abrem as skills, C ficha, K skills, J diário, M mapa, B fera, Esc fecha.'}</p>
                   {credits && <a href="world/CREDITS.md" target="_blank" rel="noreferrer" className="underline text-[12.5px]">Créditos dos modelos 3D</a>}
-                  <button className="btn sm ghost justify-self-start" onClick={() => leaveGame('campanha')}>Ver a página da Campanha</button>
+                  <button className="btn sm ghost justify-self-start" onClick={leaveForCampaign}>Ver a página da Campanha</button>
                 </div>
               </GameWindow>
             )}
