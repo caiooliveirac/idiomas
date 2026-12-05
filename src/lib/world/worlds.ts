@@ -398,6 +398,18 @@ export interface Circle { x: number; z: number; r: number }
 
 const R_PROP: Partial<Record<PropKind, number>> = { fountain: 2.3, litfass: 0.75, tree: 0.45, pine: 0.4, lamp: 0.15, ubahn: 0.3, stage: 2.2, stall: 1.3, arena: 0, ambulance: 1.6, car: 1.4, bench: 0.8 }
 
+/** Blocos do anel visível da arena leve, em relação ao centro da prop. */
+export function arenaWalls() {
+  return Array.from({ length: 20 }, (_, i) => {
+    const angle = (i / 20) * Math.PI * 2
+    return {
+      x: Math.cos(angle) * 5.3, z: Math.sin(angle) * 5.3, yaw: -angle + Math.PI / 2,
+      width: 1.5, depth: 0.6, height: 1.6 + (i % 2) * 0.5,
+      open: Math.abs(Math.atan2(Math.sin(angle - Math.PI), Math.cos(angle - Math.PI))) < 0.45,
+    }
+  }).filter(wall => !wall.open)
+}
+
 /** Obstáculos de um enfeite HD. Só entram quando o modelo carregou (o Artifact e a falta do pacote não deixam obstáculo invisível). */
 export function decorColliders(d: Decor): { boxes: Box[]; circles: Circle[] } {
   const boxes: Box[] = [], circles: Circle[] = []

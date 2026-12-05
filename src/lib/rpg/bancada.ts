@@ -197,6 +197,7 @@ export function vender(skills: SkillLog, inv: Inventory, cat: Catalog, c: Caso, 
 
 export const LOJA = [
   { item: 'sk-lupe', preco: 15, quem: 'Herr Brandt', fala: { de: 'Eine gute Lupe? Fünfzehn Euro. Damit sehen Sie, was andere übersehen.', pt: 'Uma boa lupa? Quinze euros. Com ela você vê o que os outros não veem.' } },
+  { item: 'sk-werkzeugkasten', preco: 20, quem: 'Frau Sommer', fala: { de: 'Mein alter Werkzeugkasten. Zwanzig Euro, und er gehört Ihnen. Gutes Werkzeug ist die halbe Arbeit.', pt: 'Minha caixa de ferramentas antiga. Vinte euros, e ela é sua. Ferramenta boa é meio trabalho feito.' } },
   { item: 'sk-leserausweis', preco: 5, quem: 'Dr. Lenz', fala: { de: 'Mit dem Leserausweis können Sie im Archiv nachschlagen. Fünf Euro im Jahr.', pt: 'Com a carteirinha de leitor você pode consultar o arquivo. Cinco euros por ano.' } },
 ]
 export function comprarFerramenta(inv: Inventory, cat: Catalog, item: string): { ok: true; inv: Inventory } | { ok: false; motivo: string } {

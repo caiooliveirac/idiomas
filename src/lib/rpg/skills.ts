@@ -64,6 +64,7 @@ export const proximo = (log: SkillLog, id: string) => NIVEIS.find(n => (log[id]?
 export interface EquipDef { item: string; bonus: Record<string, number>; efeito: string }
 export const EQUIP: EquipDef[] = [
   { item: 'sk-lupe', bonus: { avaliacao: 1 }, efeito: 'Avaliação +1: repara em detalhes de objetos sem gastar exame' },
+  { item: 'sk-werkzeugkasten', bonus: { fabricacao: 1 }, efeito: 'Fabricação +1: um passo a mais do conserto já sai certo' },
   { item: 'sk-leserausweis', bonus: { investigacao: 1 }, efeito: 'Investigação +1: um exame a mais por objeto (consulta ao arquivo)' },
 ]
 

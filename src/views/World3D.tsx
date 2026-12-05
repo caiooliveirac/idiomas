@@ -56,25 +56,17 @@ export interface World3DProps {
   hud?: HudData
 }
 
-function pref(): '3d' | '2d' {
-  try { return localStorage.getItem(PREF) === '2d' ? '2d' : '3d' } catch { return '3d' }
-}
+export type LegacyView = '3d' | '2d'
 const playPref = () => { try { return localStorage.getItem(PLAY) === '1' } catch { return false } }
 
-export default function World3D(p: World3DProps) {
-  const [mode, setMode] = useState<'3d' | '2d'>(pref)
+export default function World3D(p: World3DProps & { mode: LegacyView; controls: (view: LegacyView) => React.ReactNode }) {
   const [failed, setFailed] = useState<string | null>(null)
-  const setPref = (m: '3d' | '2d') => { setMode(m); try { localStorage.setItem(PREF, m) } catch { /* sem storage */ } }
-  const toggle = (
-    <div className="seg" role="group" aria-label="Vista da cidade">
-      <button aria-pressed={mode === '3d' && !failed} onClick={() => { setFailed(null); setPref('3d') }}>3D</button>
-      <button aria-pressed={mode === '2d' || !!failed} onClick={() => setPref('2d')}>2.5D</button>
-    </div>
-  )
-  if (mode === '2d' || failed) {
+  const mode = failed ? '2d' : p.mode
+  const toggle = p.controls(mode)
+  if (mode === '2d') {
     return (
       <>
-        <div className="flex justify-end items-center gap-2 mb-1">{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-2">{failed ? <span className="text-[12.5px] text-muted">{failed}</span> : <span />}{toggle}</div>
         <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title} />
       </>
     )
@@ -189,15 +181,17 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   useEffect(() => { live.current = { p, placed } })
   useEffect(() => {
     if (!avatar || !cv.current) return
+    const canvas = cv.current
     let gone = false, e: Engine | null = null
     setReady(null)
     import('./world3d/engine').then(async m => {
+      if (gone) return
       if (!m.hasWebGL()) { p.onFail('Este aparelho não abriu o 3D (sem WebGL). Mostrando a cidade 2.5D.'); return }
       e = await m.createEngine({
-        canvas: cv.current!, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
-        onNear: setNear,
-        onInteract: n => setTalk(n),
-        onReady: info => setReady(info),
+        canvas, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
+        onNear: n => { if (!gone) setNear(n) },
+        onInteract: n => { if (!gone) setTalk(n) },
+        onReady: info => { if (!gone) setReady(info) },
       })
       if (gone) { e.dispose(); return }
       eng.current = e; setQ(e.quality())
