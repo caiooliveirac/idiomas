@@ -10,7 +10,7 @@ O Caio quer sair da fila de ideias: estudar 25 idiomas de verdade (B1, alemão r
 
 ## Base e numeração
 
-Branch da t4 (#322): `agente/322-atualizar-roadmap-e-decisions-e-escrever`, base `fb14668` da `mission/137`. As propostas usam `716f397`; diferença de código herdada: timeout de um teste dos léxicos (t1/t2), não desta parte. Sem `gh`; conferência de 05/12 com `git fetch origin main`, `git log`, `git show` e `git ls-tree`: ref `origin/main` em `358edb1`, #126/W22 (`1d839e4`, #164, D-88) e #122/W24 (`9b6b6ef`, #237, D-94) já no histórico; W23 HUD, D-90/D-93 voz, #215 login e #288 conversa guiada. **Não é prova de estado no GitHub/servidor nem de publicação.** Nome histórico da spec conectada `docs/specs/W22-mundo-conectado.md`; #168 também usa W24 em `origin/mission/168:docs/specs/W24/` (numeração a reconciliar pela frente). Verificadas specs/ADRs das refs remotas disponíveis: maior W ocupado 24, maior decisão D-94. Esta parte usa W25 e D-95…D-102, sem preencher lacunas antigas nem renumerar outras frentes. Conferir de novo no PR final.
+Branch da t4 (#322): `agente/322-atualizar-roadmap-e-decisions-e-escrever`, base `fb14668` da `mission/137`; revisão t5 (#340) sobre `1890978`. As propostas usam `716f397`; diferença de código herdada: timeout de um teste dos léxicos (t1/t2, já superado na `origin/main` por `it.each` + 60 s). Sem `gh`; conferência de 05/12 (atualizada em t5 para `origin/main` em `4c08f5e`): #126/W22 (`1d839e4`, #164, D-88), #122/W24 (`9b6b6ef`, #237, D-94), W23 HUD, D-90/D-93 voz, #215 login, #288 conversa guiada e entregas recentes de RPG já no histórico. **Não é prova de estado no GitHub/servidor nem de publicação.** Nome histórico da spec conectada `origin/main:docs/specs/W22-mundo-conectado.md`; #168 também usa W24 em `origin/mission/168:docs/specs/W24/` (numeração a reconciliar pela frente). Verificadas specs/ADRs da `origin/main` e refs `origin/mission/*`: maior W ocupado 24, maior decisão D-94, maior insight I-181 (com I-187 no `origin/main:docs/program-state.json`). Esta workstream usa W25 e D-95…D-102, sem preencher lacunas antigas nem renumerar outras frentes. Conferir de novo no PR final.
 
 ## Checklist de entregas da #137 (documentação)
 
@@ -43,9 +43,9 @@ Conferência do rascunho com `docs/specs/W19-sync-voz.md`, D-75, `src/lib/specs.
 
 ## Handoff / Próxima ação exata
 
-**Disparar a missão nº 1 (M1 — Instale o portão de qualidade)** de [docs/missoes-propostas.md](../missoes-propostas.md#m1--instale-o-portão-de-qualidade), com o bloco e regras comuns, depois da revisão t5 da #137 e integração final. Primeiro marco: reaproveitar o ensaio #126 e aferir a versão existente, gate inicial até 12/12. Não começar outra pesquisa de roadmap.
+**Disparar a missão nº 1 (M1 — Instale o portão de qualidade)** de [docs/missoes-propostas.md](../missoes-propostas.md#m1--instale-o-portão-de-qualidade), com o bloco e regras comuns, após a integração final da #137 na `main`. Revisão independente t5 concluída em [docs/reviews/2026-12-04-roadmap-fronteira.md](../reviews/2026-12-04-roadmap-fronteira.md). Primeiro marco: reaproveitar o ensaio #126 e aferir a versão existente, portão inicial até 12/12. Não começar outra pesquisa de roadmap.
 
 ## Pendências
 
-- t5: conferir fatos/links na base final que receberá PR e reconciliar número se uma integração posterior reservar os mesmos ADRs/WS. Preservar seção e backlog da frente RPG da main e as entradas W22–W24 já existentes; orquestrador integra.
+- Integração final da #137 na `main` (orquestrador): preservar W22–W24/D-88…D-94/Frente RPG da `origin/main` junto a W25/D-95…D-102, e manter `src/data/lang/lex.test.ts` da `origin/main` para que o PR final da #137 seja 100% documental.
 - M1–M7: metas e condicionantes operacionais (versão publicada, conector/servidor, Android/iPhone físico, playtest, semana e retenção consentidas) continuam por executar; ver donos/janelas nos aceites. Kaikki e outras bases, expansão geográfica/cultural, algoritmo e capacidades pagas novas só pelos gatilhos D-102.
