@@ -1,20 +1,19 @@
-// Persistência do RPG (D-91): o personagem tem um inventário só, para todas as regiões, em `rpg/inv`;
-// cada quest guarda o progresso em `rpg/quest-<id>`. A evidência linguística não fica aqui: vai para
-// `l-<lingua>/events` pelo log W01. Uma versão nova da quest recomeça o progresso sem tocar no inventário,
-// e as recompensas já pagas continuam pagas (as chaves de operação levam a versão).
+// D-91. Cada ação confirmada grava a carteira e os diários juntos num único documento por personagem.
 import * as db from '../store'
-import { emptyInventory, type Inventory } from './items'
+import { count, emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
 
+export const ADVENTURE_PATH = 'rpg/aventura'
+// Caminhos dos primeiros saves (#205). Continuam legíveis até a primeira ação confirmada.
 export const INV_PATH = 'rpg/inv'
 export const questPath = (id: string) => `rpg/quest-${id}`
 
 export function cleanInventory(x: unknown): Inventory {
   const v = x as Inventory | null
-  if (!v || typeof v !== 'object' || typeof v.items !== 'object' || !Array.isArray(v.ops)) return emptyInventory()
+  if (!v || typeof v !== 'object' || !v.items || typeof v.items !== 'object' || Array.isArray(v.items) || !Array.isArray(v.ops)) return emptyInventory()
   const items: Record<string, number> = {}
-  for (const [k, n] of Object.entries(v.items)) if (typeof n === 'number' && n > 0) items[k] = Math.floor(n)
+  for (const [k, n] of Object.entries(v.items)) if (typeof n === 'number' && Number.isFinite(n) && n >= 1) items[k] = Math.floor(n)
   return { items, ops: v.ops.filter(o => typeof o === 'string') }
 }
 
@@ -24,6 +23,7 @@ export function cleanRun(def: QuestDef, x: unknown): Run {
   return {
     ...start(def),
     ...r,
+    terminada: def.fins.includes(r.no),
     flags: Array.isArray(r.flags) ? r.flags : [],
     evidencias: Array.isArray(r.evidencias) ? r.evidencias.slice(-200) : [],
     ajuda: r.ajuda && typeof r.ajuda === 'object' ? r.ajuda : {},
@@ -31,14 +31,125 @@ export function cleanRun(def: QuestDef, x: unknown): Run {
   }
 }
 
-export async function loadAdventure(def: QuestDef): Promise<{ inv: Inventory; run: Run; nova: boolean }> {
-  const [inv, run] = await Promise.all([db.get(INV_PATH).catch(() => null), db.get(questPath(def.id)).catch(() => null)])
-  return { inv: cleanInventory(inv), run: cleanRun(def, run), nova: !run }
+export interface ItemProvenance {
+  at: number
+  quest: string
+  region: string
+  place: string
+  npc?: string
 }
 
-export function saveAdventure(def: QuestDef, inv: Inventory, run: Run) {
-  db.put(INV_PATH, inv, 300)
-  db.put(questPath(def.id), run, 300)
+interface AdventureSave {
+  v: 1
+  revision: string
+  t: number
+  inv: Inventory
+  runs: Record<string, Run>
+  provenance?: Record<string, ItemProvenance>
+}
+
+export interface AdventureSnapshot {
+  inv: Inventory
+  run: Run
+  nova: boolean
+  provenance: Record<string, ItemProvenance>
+  revision: string
+}
+
+export class AdventureConflict extends Error {
+  constructor(readonly current: AdventureSnapshot) {
+    super('O diário mudou em outra janela. Confira o novo passo e tente de novo.')
+  }
+}
+
+async function readSave(): Promise<AdventureSave> {
+  const data = await db.get<AdventureSave>(ADVENTURE_PATH, { strict: true })
+  if (data !== null) {
+    if (data.v !== 1 || typeof data.revision !== 'string' || !data.inv?.items ||
+        typeof data.inv.items !== 'object' || Array.isArray(data.inv.items) || !Array.isArray(data.inv.ops) ||
+        !data.runs || typeof data.runs !== 'object' || Array.isArray(data.runs)) {
+      throw new Error('Esta versão do jogo não conseguiu ler o diário salvo.')
+    }
+    return data
+  }
+
+  // Importa os diários de TODAS as quests ao migrar a bolsa global, inclusive se a primeira
+  // atividade aberta depois da atualização for uma quest nova. Os documentos antigos ficam intactos.
+  const docs = await db.list('rpg', { strict: true })
+  const runs: Record<string, Run> = {}
+  let inv = emptyInventory()
+  for (const { id, ...value } of docs) {
+    if (id === 'inv') inv = cleanInventory(value)
+    else if (typeof value.quest === 'string' && id === 'quest-' + value.quest) runs[value.quest] = value as Run
+  }
+  // Até a primeira escrita, uma sync de um cliente antigo ainda pode alterar esses documentos.
+  const revision = JSON.stringify([inv, Object.entries(runs).sort(([a], [b]) => a.localeCompare(b))])
+  return { v: 1, revision, t: 0, inv, runs }
+}
+
+function snapshot(def: QuestDef, data: AdventureSave): AdventureSnapshot {
+  const run = data.runs[def.id]
+  if (run && run.version > def.version) throw new Error('Atualize o jogo para abrir esta versão da missão.')
+  return { inv: data.inv, run: cleanRun(def, run), nova: !run, revision: data.revision, provenance: data.provenance ?? {} }
+}
+
+export async function loadAdventure(def: QuestDef): Promise<AdventureSnapshot> {
+  return snapshot(def, await readSave())
+}
+
+// O seletor de histórias também pode buscar apenas o diário de uma quest (#239).
+export async function loadRun(def: QuestDef): Promise<Run> {
+  return (await loadAdventure(def)).run
+}
+
+function recordAcquisitions(data: AdventureSave, def: QuestDef, inv: Inventory, run: Run, edgeId: string | undefined, at: number) {
+  const provenance = { ...data.provenance }
+  if (!edgeId) return provenance
+  const from = nodeOf(def, cleanRun(def, data.runs[def.id]).no)
+  const edge = from.saidas.find(e => e.id === edgeId && e.para === run.no)
+  if (!edge) return provenance
+  for (const id of Object.keys(inv.items)) {
+    if (count(data.inv, id) === 0 && count(inv, id) > 0 && !provenance[id]) {
+      provenance[id] = { at, quest: def.id, region: from.regiao, place: from.lugar, ...(edge.npc && { npc: edge.npc }) }
+    }
+  }
+  return provenance
+}
+
+// Uma ação obsoleta não pode sobrescrever um item recém-adquirido em outra quest. Web Locks
+// estende a seção crítica às abas da mesma origem. A fila cobre hosts sem essa capacidade.
+let pending: Promise<unknown> = Promise.resolve()
+
+export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedRevision?: string, edgeId?: string): Promise<AdventureSnapshot> {
+  const write = async () => {
+    const data = await readSave()
+    const current = snapshot(def, data)
+    if (expectedRevision !== undefined && expectedRevision !== current.revision) throw new AdventureConflict(current)
+    if (run.quest !== def.id || run.version !== def.version || !def.nos.some(n => n.id === run.no)) {
+      throw new Error('Este passo não pertence à missão aberta.')
+    }
+    const at = Date.now()
+    const next: AdventureSave = {
+      v: 1, t: at, revision: crypto.getRandomValues(new Uint32Array(4)).join('-'),
+      inv, runs: { ...data.runs, [def.id]: cleanRun(def, run) },
+      provenance: recordAcquisitions(data, def, inv, run, edgeId, at),
+    }
+    await db.setNow(ADVENTURE_PATH, next)
+    return snapshot(def, next)
+  }
+  const result = pending.then(async () => {
+    let acquired = false
+    try {
+      const manager = globalThis.navigator?.locks
+      if (manager) return await manager.request('idiomas-rpg-save', () => { acquired = true; return write() })
+    } catch (e) {
+      // Um iframe de origem opaca pode negar a API de locks mesmo com o banco privado disponível.
+      if (acquired || !(e instanceof DOMException && e.name === 'SecurityError')) throw e
+    }
+    return write()
+  })
+  pending = result.catch(() => {})
+  return result
 }
 
 // Línguas em que a missão-piloto aparece no mundo (as das regiões que ela visita).
@@ -65,8 +176,8 @@ export function questView(def: QuestDef, run: Run | null): QuestView {
 export async function activeQuest(lang: string): Promise<QuestView | null> {
   if (!PILOT_LANGS.includes(lang)) return null
   const def = pilotQuest('B1')
-  const raw = await db.get(questPath(def.id)).catch(() => null)
-  const v = questView(def, raw ? cleanRun(def, raw) : null)
+  const current = await loadAdventure(def)
+  const v = questView(def, current.nova ? null : current.run)
   // a quest só se mostra na região onde está o próximo passo
   return v.regiao.startsWith(`${lang}-`) ? v : null
 }

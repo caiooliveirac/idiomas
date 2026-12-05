@@ -1,0 +1,165 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as db from '../store'
+import { SyncEngine } from '../sync'
+import { memStore, runSync } from '../../../server/sync.mjs'
+import { pilotQuest, PILOT_CATALOG } from './pilot'
+import { FAIR_CATALOG, FAIR_FOLLOWUP, FAIR_QUEST } from './fair'
+import { start, step, type QuestDef } from './quest'
+import {
+  activeQuest, ADVENTURE_PATH, AdventureConflict, type AdventureSnapshot,
+  INV_PATH, loadAdventure, questPath, saveAdventure,
+} from './save'
+
+const pilot = pilotQuest('B1')
+const other = { ...pilot, id: 'outra-encomenda' }
+
+function takeOrder(quest: QuestDef, state: AdventureSnapshot) {
+  const out = step(quest, PILOT_CATALOG, state.run, state.inv, 'ouvir-pedido')
+  if (!out.ok) throw new Error('Pedido indisponível')
+  return saveAdventure(quest, out.inv, out.run, state.revision, 'ouvir-pedido')
+}
+
+function storage() {
+  const entries = new Map<string, string>()
+  return {
+    get length() { return entries.size },
+    key: (i: number) => [...entries.keys()][i] ?? null,
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => { entries.set(key, value) },
+    removeItem: (key: string) => { entries.delete(key) },
+  }
+}
+
+beforeEach(() => vi.stubGlobal('localStorage', storage()))
+afterEach(() => {
+  db.setWriteHook(null)
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('persistência da aventura', () => {
+  it('migra os diários e a bolsa juntos quando a primeira ação é de outra quest', async () => {
+    const oldRun = { ...start(pilot), no: 'fr-padaria', checkpoint: 'fr-praca' }
+    await db.setNow(INV_PATH, { items: { euro: 7 }, ops: ['legado'] })
+    await db.setNow(questPath(pilot.id), oldRun)
+    const fresh = await loadAdventure(other)
+    expect(fresh.nova).toBe(true)
+    expect(await activeQuest('fr')).toMatchObject({ estado: 'ativa', regiao: 'fr-saint-claire' })
+    const saved = await takeOrder(other, fresh)
+    expect(saved.inv.items).toMatchObject({ euro: 7, erdbeeren: 2 })
+    // Reload em uma segunda cópia que recebeu apenas o novo documento pelo transporte.
+    await db.rawDel(INV_PATH)
+    await db.rawDel(questPath(pilot.id))
+    expect(await loadAdventure(pilot)).toMatchObject({ nova: false, run: oldRun, inv: saved.inv })
+    expect(await loadAdventure(other)).toEqual(saved)
+    expect(await activeQuest('de')).toBeNull()
+  })
+
+  it('só um de dois cliques sobre o mesmo passo avança e paga', async () => {
+    const began = await loadAdventure(pilot)
+    const writes = await Promise.allSettled([takeOrder(pilot, began), takeOrder(pilot, began)])
+    expect(writes.filter(w => w.status === 'fulfilled')).toHaveLength(1)
+    const conflict = writes.find(w => w.status === 'rejected') as PromiseRejectedResult
+    expect(conflict.reason).toBeInstanceOf(AdventureConflict)
+    expect(conflict.reason.current).toEqual(await loadAdventure(pilot))
+    expect(conflict.reason.current.inv.items.erdbeeren).toBe(2)
+    expect(conflict.reason.current.inv.ops).toHaveLength(1)
+  })
+
+  it('uma sync do save antigo entre abrir e migrar não perde a atualização', async () => {
+    await db.setNow(INV_PATH, { items: { euro: 1 }, ops: ['primeiro'] })
+    const began = await loadAdventure(pilot)
+    await db.setNow(INV_PATH, { items: { euro: 6 }, ops: ['primeiro', 'segundo'] })
+    await expect(takeOrder(pilot, began)).rejects.toBeInstanceOf(AdventureConflict)
+    const next = await takeOrder(pilot, await loadAdventure(pilot))
+    expect(next.inv.items.euro).toBe(6)
+  })
+
+  it('uma resposta que chegou depois de trocar de missão não grava com o identificador da outra', async () => {
+    const began = await loadAdventure(pilot)
+    await expect(saveAdventure(other, began.inv, began.run, began.revision)).rejects.toThrow('missão aberta')
+    expect((await loadAdventure(other)).nova).toBe(true)
+  })
+
+  it('recusar a escrita de uma quest desatualizada preserva a outra e permite recalcular a ação', async () => {
+    const a = await loadAdventure(other)
+    await takeOrder(pilot, await loadAdventure(pilot))
+    await expect(takeOrder(other, a)).rejects.toBeInstanceOf(AdventureConflict)
+    const updated = await takeOrder(other, await loadAdventure(other))
+    expect(updated.inv.items.erdbeeren).toBe(4)
+    expect((await loadAdventure(pilot)).run.no).toBe('pedido')
+  })
+
+  it('falha na escrita não avança o diário ou o saldo; repetir depois é seguro', async () => {
+    const began = await loadAdventure(pilot)
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => { throw new Error('quota') })
+    await expect(takeOrder(pilot, began)).rejects.toThrow('quota')
+    expect(await loadAdventure(pilot)).toEqual(began)
+    const after = await takeOrder(pilot, began)
+    expect(await loadAdventure(pilot)).toEqual(after)
+    expect(after.inv.ops).toHaveLength(1)
+  })
+
+  it('não trata falha de leitura, dado corrompido ou versão desconhecida como novo jogo', async () => {
+    const after = await takeOrder(pilot, await loadAdventure(pilot))
+    vi.spyOn(localStorage, 'getItem').mockImplementationOnce(() => { throw new Error('armazenamento indisponível') })
+    await expect(loadAdventure(pilot)).rejects.toThrow('armazenamento indisponível')
+    expect(await loadAdventure(pilot)).toEqual(after)
+    localStorage.setItem('id:local/' + ADVENTURE_PATH, '{')
+    await expect(loadAdventure(pilot)).rejects.toThrow()
+    await db.setNow(ADVENTURE_PATH, { v: 2 })
+    await expect(saveAdventure(pilot, after.inv, after.run, after.revision)).rejects.toThrow('diário salvo')
+    expect(await db.get(ADVENTURE_PATH)).toEqual({ v: 2 })
+  })
+
+  it.each(['comprar-vidro', 'trocar-broche'])('preserva o local, a data e o interlocutor de %s após outra missão', async choice => {
+    await db.setNow(INV_PATH, { items: { euro: 4 }, ops: ['legado'] })
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+    let state = await loadAdventure(FAIR_QUEST)
+    async function play(def: QuestDef, action: string) {
+      const next = step(def, FAIR_CATALOG, state.run, state.inv, action)
+      if (!next.ok) throw new Error(action)
+      state = await saveAdventure(def, next.inv, next.run, state.revision, action)
+    }
+    await play(FAIR_QUEST, 'retirar-estojo')
+    expect(state.provenance['broche-feira'].npc).toBeUndefined()
+    now.mockReturnValue(2000)
+    await play(FAIR_QUEST, choice)
+    await play(FAIR_QUEST, 'restaurar-bussola')
+    await play(FAIR_QUEST, 'guardar-bussola')
+    now.mockReturnValue(3000)
+    state = await loadAdventure(FAIR_FOLLOWUP)
+    await play(FAIR_FOLLOWUP, 'abrir-envelope')
+    await play(FAIR_FOLLOWUP, 'arquivar-prova')
+    const { provenance } = await loadAdventure(FAIR_QUEST)
+    expect(provenance['vidro-b17']).toMatchObject({ at: 2000, place: 'Banca de peças · Münsterplatz', region: 'de-altstadt', npc: 'herr-meier' })
+    expect(provenance['foto-b17']).toMatchObject({ at: 3000, quest: FAIR_FOLLOWUP.id })
+    expect(provenance['broche-feira'].at).toBe(1000)
+    expect(provenance.euro).toBeUndefined()
+  })
+
+  it('uma resposta perdida após o banco gravar permite recarregar sem pagar novamente', async () => {
+    const began = await loadAdventure(pilot)
+    const set = localStorage.setItem.bind(localStorage)
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce((key, value) => {
+      set(key, value)
+      throw new Error('conexão interrompida')
+    })
+    await expect(takeOrder(pilot, began)).rejects.toThrow('conexão interrompida')
+    await expect(takeOrder(pilot, began)).rejects.toBeInstanceOf(AdventureConflict)
+    const current = await loadAdventure(pilot)
+    expect(current.run.no).toBe('pedido')
+    expect(current.inv.ops).toHaveLength(1)
+  })
+
+  it('envia o save completo na primeira sincronização mesmo se jogou antes de ligar o W19', async () => {
+    const after = await takeOrder(pilot, await loadAdventure(pilot))
+    const server = memStore()
+    const sync = new SyncEngine({
+      get: n => db.get(n), list: n => db.list(n), rawSet: db.rawSet, rawDel: db.rawDel, idle: db.idle,
+      send: body => runSync(server, body), device: 'web-1', maxBytes: 65536, langs: [],
+    })
+    await sync.round()
+    expect(server.docs.get(ADVENTURE_PATH)?.data).toMatchObject({ revision: after.revision, inv: after.inv, runs: { [pilot.id]: after.run } })
+  })
+})
