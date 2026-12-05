@@ -19,7 +19,7 @@ export function pilotRequest(code: string, search: string): PilotRequest | null 
   const args = new URLSearchParams(search)
   const candidate = args.get('piloto')?.toUpperCase()
   if (candidate !== 'X' && candidate !== 'Y' && candidate !== 'Z') return null
-  return { candidate, seed: args.get('semente') ?? 'altstadt-141' }
+  return { candidate, seed: args.get('semente')?.trim() || 'altstadt-141' }
 }
 
 /** A mesma semente e o mesmo catálogo produzem as seis aparências na ordem da praça. */
@@ -36,10 +36,16 @@ function options(value: unknown): value is string[] {
     && value.every(x => typeof x === 'string' && /^[a-z0-9-]+$/.test(x))
 }
 
+function text(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
 export function pilotEntry(raw: unknown, candidate: Candidate): (PilotCatalog & { file: string }) | null {
   const manifest = raw as { version?: unknown; candidates?: Partial<Record<Candidate, unknown>> } | null
-  const item = (manifest?.version === 1 ? manifest.candidates?.[candidate] : null) as (Partial<PilotCatalog> & { file?: string; sha256?: string }) | null
+  const item = (manifest?.version === 1 ? manifest.candidates?.[candidate] : null) as
+    (Partial<PilotCatalog> & { file?: string; sha256?: string; author?: string; origin?: string; license?: string }) | null
   if (!item || typeof item.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(item.sha256)) return null
+  if (!text(item.author) || !text(item.origin) || !text(item.license)) return null
   const file = `hd/piloto-141/${candidate.toLowerCase()}/${item.sha256}.glb`
   if (item.file !== file || !options(item.bodies) || !options(item.hair) || !options(item.outfits)
     || !Array.isArray(item.colors) || !item.colors.length || !item.colors.every(x => typeof x === 'string' && /^#[a-f0-9]{6}$/i.test(x))) return null

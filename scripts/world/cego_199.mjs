@@ -16,6 +16,7 @@ import { createRequire } from 'node:module'
 import { cpus, loadavg, tmpdir, totalmem, release } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { applyRigPose } from './cego_pose.mjs'
 
 const require = createRequire((process.env.PLAYWRIGHT_ROOT || '/usr/lib/node_modules/playwright') + '/package.json')
 const { chromium } = require('playwright')
@@ -151,20 +152,7 @@ function install() {
       gl.finish()
     },
   }
-  const setPose = (rig, pose) => {
-    for (const [name, action] of Object.entries(rig.actions)) {
-      const p = pose[name]
-      if (!p) { action.stop(); continue }
-      action.stopFading(); action.stopWarping()
-      action.enabled = true; action.paused = false
-      action.play()
-      action.setEffectiveTimeScale(1)
-      action.setEffectiveWeight(p.w)
-      const duration = action.getClip().duration
-      action.time = action.loop === THREE.LoopOnce ? Math.min(p.t, duration - 1e-3) : p.t % duration
-    }
-    rig.mixer.update(0)
-  }
+  const setPose = (rig, pose) => window.__applyRigPose(rig, pose, THREE.LoopOnce)
   debug.view = camera => {
     cego.frame++
     const s = cego.spec
@@ -373,6 +361,7 @@ async function campaign(label, size, { touch = false, dpr = 1 } = {}) {
   // O pacote HD do cenário (applyHd) chega depois do "pronto": espera a rede assentar para todas as letras verem a mesma praça.
   await page.waitForLoadState('networkidle').catch(() => {})
   say('cena pronta em ' + loadMs + ' ms')
+  await page.addScriptTag({ content: `window.__applyRigPose = ${applyRigPose.toString()}` })
   const info = await page.evaluate(install)
   const light = page.getByRole('button', { name: 'Leve', exact: true })
   const quality = async q => {
@@ -387,8 +376,9 @@ async function campaign(label, size, { touch = false, dpr = 1 } = {}) {
     for (let attempt = 0; attempt < 4; attempt++) {
       const url = await page.evaluate(({ spec, settle, type }) => window.__cego.shoot(spec, settle, type, 0.93), { spec, settle, type })
       if (url) return Buffer.from(url.split(',')[1], 'base64')
-      // O botão ainda mostra Alto: dois cliques devolvem a sombra ao motor.
-      await light.click(); await light.click()
+      // Se o motor desceu para o Leve, o botão acompanha (1 clique volta para Alto); se ainda estiver desatualizado, 2 cliques.
+      if (await light.getAttribute('aria-pressed') === 'true') await light.click()
+      else { await light.click(); await light.click() }
       settle = 3
     }
     throw new Error('a qualidade Alto não se manteve para a captura')

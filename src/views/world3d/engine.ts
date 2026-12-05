@@ -28,6 +28,7 @@ export interface EngineOpts {
   onNear: (n: Near | null) => void
   onInteract: (n: Near) => void
   onReady?: (info: EngineReady) => void
+  onQuality?: (q: 'alta' | 'leve') => void
 }
 
 export interface EngineReady { kit: boolean; ms: number; pilot?: PilotResult & { canSwap: boolean } }
@@ -384,7 +385,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     // qualidade automática: 3 s seguidos abaixo de ~30 fps derrubam sombra e resolução
     // (primeiro sai o pós-processamento; se ainda pesar, sombra e resolução)
-    if (q === 'alta') { samples++; if (dt > 0.034) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ() } } samples = slow = 0 } }
+    if (q === 'alta') { samples++; if (dt > 0.034) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ(); o.onQuality?.(q) } } samples = slow = 0 } }
     size()
 
     // entrada → direção relativa à câmera

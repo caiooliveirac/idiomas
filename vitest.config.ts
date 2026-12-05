@@ -4,5 +4,5 @@ import { defineConfig } from 'vitest/config'
 // Testes ficam ao lado do código: src/**/*.test.ts e server/**/*.test.ts.
 // Os testes de scripts/world cobrem Blender e reservas de geração.
 export default defineConfig({
-  test: { include: ['src/**/*.test.ts', 'server/**/*.test.ts', 'scripts/world/hd_people.test.mjs', 'scripts/world/meshy_npc.test.mjs'], environment: 'node' },
+  test: { include: ['src/**/*.test.ts', 'server/**/*.test.ts', 'scripts/world/hd_people.test.mjs', 'scripts/world/meshy_npc.test.mjs', 'scripts/world/cego_pose.test.mjs'], environment: 'node' },
 })

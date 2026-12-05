@@ -10,7 +10,7 @@ Os rótulos da página e das URLs são neutros. A correspondência abaixo é par
 | --- | ---: | ---: | --- | --- | --- | --- | --- |
 | A · Blender/MPFB · X | 836.516 | 19.079 / 7.001 | 16 / 11 / 20 (até 512 px) / 53 | Idle, Walk, Run, Roll, Wave e Interact | Seleção de dois rostos, dois cabelos e dois conjuntos da #138. Paleta, recorte de alfa, máscara por roupa, encaixe das botas no chão e alvos de redução por peça. Conversão em 12,2 s com os brutos prontos. A reconstrução da biblioteca levou cerca de 4 min com as transferências públicas. | Cabe em 3 MB e 25.000 triângulos | Alto cabe no quadro medido. Leve excede triângulos, chamadas e texturas. |
 | B · Tripo P2 · Y | — | — | — | — | t2 sem GLB e sem ID recuperável. Estimativa de geração US$ 1,10. | Pendente de GLB | Pendente de GLB |
-| C · Rodin Gen-2.5 · Z | — | — | — | — | t3 sem GLB e sem UUID recuperável. Estimativa de geração US$ 0,23. | Pendente de GLB | Pendente de GLB |
+| C · Rodin Gen-2.5 · Z | — | — | — | — | t3 sem GLB e sem UUID recuperável. Estimativa pública de geração: 0,5 crédito (US$ 0,75 à tarifa pública de US$ 1,50 por crédito direto; ver `rodin/README.md`). | Pendente de GLB | Pendente de GLB |
 
 X usa Chanel com franja ou rabo de cavalo. Os conjuntos são suéter com saia de camadas lisa e camiseta com calça de lã. A biblioteca forneceu a aparência e os pesos. A bolsa e o xadrez da referência ficaram fora da exportação. O pacote contém as alternativas e os seis clipes em um só GLB compartilhado. O maior conjunto equipado usa oito primitivas. O gerador produziu o mesmo SHA-256 nas duas execuções com os mesmos GLBs brutos.
 
