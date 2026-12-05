@@ -6,11 +6,14 @@ import { pilotQuest, PILOT_CATALOG } from './pilot'
 import { FAIR_FOLLOWUP, FAIR_QUEST } from './fair'
 import { WORLD_CATALOG } from './stories'
 import { paoQuest1 } from './packs/misterio-pao'
+import { comprarFerramenta, decidir, faixaDe } from './bancada'
+import { CASOS } from './bancadaCasos'
+import { BANCADA_PATH, CLASSE_PATH } from './bancadaSave'
 import { LUNA_BOND, lunaQuest } from './luna'
 import { start, step, type QuestDef } from './quest'
 import {
   activeQuest, ADVENTURE_PATH, AdventureConflict, type AdventureSnapshot,
-  INV_PATH, loadAdventure, loadBonds, touchBonds, questPath, saveAdventure,
+  INV_PATH, loadAdventure, loadBonds, touchBonds, questPath, saveAdventure, saveBancadaChange,
 } from './save'
 
 const pilot = pilotQuest('B1')
@@ -58,6 +61,38 @@ describe('persistência da aventura', () => {
     expect(await activeQuest('de')).toBeNull()
   })
 
+  it('o parecer confirmado grava ofício, taxa e prática juntos, mesmo com falha, clique duplo e recarga', async () => {
+    await db.setNow(INV_PATH, { items: { euro: 15 }, ops: [] })
+    await db.setNow(CLASSE_PATH, { modelo: 'origem', origem: 'antiquario' })
+    await db.setNow(BANCADA_PATH, { abertos: {}, feitos: {}, rodada: 3, certos: 2 })
+    const first = await loadAdventure(pilot)
+    expect(first.classe.origem).toBe('antiquario')
+    expect(first.bancada.certos).toBe(2)
+    const c = CASOS.find(x => x.tipo === 'parecer')!
+    const result = decidir(first.bancada, first.skills, first.inv, WORLD_CATALOG, c,
+      { autentico: c.verdade.autentico, faixa: faixaDe(c.verdade.valor) }, '2026-12-05')
+    if (result.ok === false) throw new Error(result.motivo)
+    const change = { bancada: result.b, classe: first.classe, skills: result.skills, inv: result.inv, provenance: first.provenance }
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => { throw new Error('quota') })
+    await expect(saveBancadaChange(pilot, first.revision, change)).rejects.toThrow('quota')
+    expect(await loadAdventure(pilot)).toEqual(first)
+    await saveBancadaChange(pilot, first.revision, change)
+    await expect(saveBancadaChange(pilot, first.revision, change)).rejects.toBeInstanceOf(AdventureConflict)
+    await db.rawDel(CLASSE_PATH)
+    await db.rawDel(BANCADA_PATH)
+    expect(await loadAdventure(other)).toMatchObject({ ...change, classe: { modelo: 'origem', origem: 'antiquario' } })
+    expect((await loadAdventure(pilot)).nova).toBe(true)
+    const played = await takeOrder(pilot, await loadAdventure(pilot))
+    expect(played.bancada).toEqual(change.bancada)
+    expect(played.inv.items.euro).toBe(result.inv.items.euro)
+    const purchase = comprarFerramenta(played.inv, WORLD_CATALOG, 'sk-lupe')
+    if (purchase.ok === false) throw new Error(purchase.motivo)
+    await saveBancadaChange(pilot, played.revision, { ...change, inv: purchase.inv, provenance: played.provenance })
+    const after = await loadAdventure(pilot)
+    expect(after.inv.items).toMatchObject({ 'sk-lupe': 1, euro: played.inv.items.euro - 15 })
+    expect(after.run).toEqual(played.run)
+  })
+
   it('retoma o mistério do pão e sua espera em dias jogados pelo mesmo save da missão', async () => {
     const def = paoQuest1()
     await touchBonds('2026-12-05')
@@ -65,7 +100,7 @@ describe('persistência da aventura', () => {
     expect(state.fios).toContainEqual(expect.objectContaining({ quest: 'pao-1', tipo: 'novo' }))
     for (const id of ['pao-aviso', 'pao-zu-albiez', 'pao-deixar']) {
       const out = step(def, WORLD_CATALOG, state.run, state.inv, id)
-      if (!out.ok) throw new Error(out.motivo)
+      if (out.ok === false) throw new Error(out.motivo)
       await saveAdventure(def, out.inv, out.run, state.revision, id)
       state = await loadAdventure(def)
       if (!out.run.terminada) expect(state.fios).toContainEqual(expect.objectContaining({ quest: 'pao-1', tipo: 'continuar' }))
