@@ -40,3 +40,162 @@
     margin-block: .1rem;
   }
 }
+
+/* O local permanece visível no HUD após o cartão de chegada desaparecer. */
+.connected-place { flex: 1 1 14rem; }
+.connected-arrival, .connected-transition-card {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  max-width: calc(100% - 1.5rem);
+  background: #20382f;
+  color: #fff5dc;
+  border: 1px solid #d4b781;
+  border-radius: .65rem;
+  padding: .7rem 1.05rem;
+  box-shadow: 0 .3rem 1.2rem #15241c38;
+  text-align: center;
+}
+.connected-arrival {
+  position: absolute;
+  bottom: .75rem;
+  right: .75rem;
+  max-width: min(24rem, calc(100% - 1.5rem));
+  pointer-events: none;
+  animation: connected-arrive .16s ease-out;
+}
+.connected-arrival strong, .connected-transition-card strong {
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.connected-arrival-kicker { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: #efce91; }
+.connected-arrival small, .connected-transition-card small { font-size: .75rem; color: #d9d7c8; }
+.connected-loading { font-size: .8rem; margin-top: .4rem; }
+.connected-transition[data-phase='loading'] { transition: none; }
+.connected-transition-card { border: 0; box-shadow: none; background: transparent; padding: 1.2rem; }
+@keyframes connected-arrive {
+  from { opacity: 0; transform: translateY(.4rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (pointer: coarse) {
+  .connected-arrival { max-width: calc(100% - 7.5rem); }
+  .connected-world-prompt button { min-height: 2.75rem; min-width: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connected-arrival { animation: none; }
+}
+
+/* A lista de portas cresce sem tomar altura da cena quando outros interiores entrarem. */
+.connected-exits {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+}
+.connected-exits button { flex: none; }
+.connected-slow {
+  position: absolute;
+  right: .75rem;
+  bottom: .75rem;
+  max-width: calc(100% - 1.5rem);
+  padding: .45rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  .connected-game-nav { width: 100%; flex-wrap: nowrap; }
+  .connected-game-nav .btn { padding-inline: .4rem; flex: 1 1 auto; font-size: .8rem; }
+  .connected-exits { flex: 1 1 auto; }
+  .connected-exits:has(> button:nth-child(2)) { flex-basis: 100%; }
+}
+@media (pointer: coarse) {
+  .connected-slow { max-width: calc(100% - 7.5rem); }
+}
+
+.connected-world > .hud-scrim { position: fixed; z-index: 60; }
+
+/* Uma pista discreta situa o próximo lugar; não ocupa a altura do canvas. */
+.connected-story-goal {
+  position: absolute; top: .5rem; left: .5rem;
+  max-width: min(18rem, calc(100% - 1rem));
+  display: flex; flex-direction: column; gap: .16rem;
+  background: #20382fe8; color: #fff4d9; border: 1px solid #c9a96e;
+  padding: .45rem .65rem; border-radius: .45rem; pointer-events: none;
+  font-size: .72rem; box-shadow: 0 .15rem .6rem #182e2544;
+}
+.connected-story-goal span { color: #e8c58b; font-size: .68rem; }
+.connected-story-goal b { font-size: .83rem; }
+@media (max-width: 580px) {
+  .connected-story-goal { top: auto; bottom: .5rem; left: auto; right: .5rem; max-width: calc(100% - 7.5rem); }
+  .connected-arrival { bottom: .5rem; padding: .5rem .75rem; font-size: .8rem; }
+  .connected-arrival strong { font-size: 1rem; }
+}
+
+/* O interlúdio ocupa o palco sem criar outro contexto WebGL. */
+.rail-dialog {
+  margin: auto; padding: 0; width: min(760px, 94vw); max-height: 94svh;
+  overflow: auto; border: 1px solid #977b50; border-radius: 1rem;
+  background: var(--panel); color: var(--ink); box-shadow: 0 1rem 4rem #12282080;
+}
+/* Somente as falas precisam rolar em telas pequenas; desembarque/pular
+   continua ao alcance de um toque, inclusive depois de restaurar o vagão. */
+.rail-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+/* O anúncio pode ficar mais longo, mas não deve deslocar a janela e os
+   botões sob o dedo durante o interlúdio. Só o corpo de falas rola. */
+.rail-dialog[open]:has(.rail-cabin) { height: min(94svh, 780px); }
+.rail-ticket, .rail-head, .rail-cabin, .rail-cabin-actions, .rail-footer { flex-shrink: 0; }
+.rail-dialog::backdrop { background: #182d2ae8; }
+.rail-ticket {
+  display: flex; justify-content: space-between; gap: .5rem; padding: .55rem 1rem;
+  background: #33554f; color: #f3deab; font-size: .69rem; letter-spacing: .08em;
+}
+.rail-head { padding: .65rem 1rem; }
+.rail-head small, .rail-kicker { color: var(--muted); font-size: .72rem; letter-spacing: .075em; }
+.rail-head h2, .rail-cover h2 { font-family: Georgia, serif; font-size: clamp(1.5rem, 4vw, 2.15rem); line-height: 1.1; }
+.rail-head p, .rail-cover p { font-size: .86rem; }
+.rail-cabin { width: 100%; height: auto; display: block; max-height: 38svh; background: #83735e; }
+.rail-distant { animation: rail-pan 18s linear infinite; }
+.rail-near { animation: rail-pan 5s linear infinite; }
+@keyframes rail-pan { from { transform: translateX(0); } to { transform: translateX(-447px); } }
+.rail-cabin-actions { padding: .55rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; background: #d8c39e55; }
+.rail-cabin-actions [aria-pressed='true'] { outline: 2px solid #8a9d7e; outline-offset: 1px; }
+.rail-cabin-body { min-height: 0; overflow-y: auto; padding: .75rem 1rem; display: grid; grid-template-columns: .9fr 1.1fr; gap: .65rem; align-items: start; }
+.rail-window-caption { padding: .75rem; background: #8a9d7e22; border-radius: .5rem; font-size: .9rem; }
+.rail-window-caption small { display: block; color: var(--muted); margin-top: .5rem; }
+.rail-announcement { display: grid; gap: .3rem; }
+.rail-footer { border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .5rem 1rem 1rem; }
+.rail-cover { overflow-y: auto; display: grid; justify-items: center; gap: .75rem; padding: 2rem 1rem; text-align: center; }
+.rail-cover .card { max-width: 32rem; text-align: left; }
+.rail-loading::before { content: ''; display: inline-block; width: .75rem; height: .75rem; margin-right: .5rem; border: 2px solid #8a9d7e; border-top-color: #c9a061; border-radius: 50%; animation: rail-spin .8s linear infinite; }
+@keyframes rail-spin { to { transform: rotate(360deg); } }
+@media (max-width: 580px) {
+  .rail-cabin-body { grid-template-columns: 1fr; padding: .5rem .75rem; gap: .35rem; }
+  .rail-ticket { font-size: .58rem; letter-spacing: .02em; padding: .5rem .75rem; }
+  .rail-cabin-actions { padding: .5rem .75rem; display: grid; grid-template-columns: 1fr 1fr; }
+  .rail-cabin-actions button { white-space: normal; font-size: .85rem; line-height: 1.15; }
+  .rail-footer { padding: .4rem .75rem .55rem; }
+  .rail-head { padding: .5rem .75rem; }
+  .rail-cabin-body .card { padding: .55rem; }
+  .rail-cabin-body .card p { font-size: .92rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-distant, .rail-near, .rail-loading::before { animation: none; }
+}
+.rail-departures { background: #253c3b; color: #f5e6bf; border: 2px solid #64746a; border-radius: .5rem; overflow: hidden; }
+.rail-departures header { padding: .65rem .8rem; color: #efcf83; font-size: .75rem; font-weight: 700; letter-spacing: .18em; border-bottom: 1px solid #809083; }
+.rail-departures-row { display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: center; gap: .6rem; padding: .65rem .8rem; border-bottom: 1px solid #80908366; }
+.rail-departures-row span:first-child { font-family: monospace; font-size: 1.15rem; color: #f5cf85; }
+.rail-departures-row span:last-child { font-size: .75rem; color: #d7d9bb; }
+.rail-departures-planned { opacity: .76; border-top: 1px dashed #80908388; }
+.rail-departures-planned span:first-child { color: #b7c6b3; }
+.rail-departures small { display: block; padding: .5rem .8rem; color: #d3d8c5; font-size: .72rem; }
+
+/* Uma escolha narrativa deve mostrar as duas propostas completas, sobretudo
+   no celular; não truncar nomes/destinos que mudam a custódia do objeto. */
+.connected-story-action { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; text-align: left; }

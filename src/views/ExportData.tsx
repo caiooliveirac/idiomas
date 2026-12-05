@@ -13,7 +13,7 @@ import { Panel } from '../ui'
 const C: any = (globalThis as any).claude
 // Coleções que não ficam em memória mas fazem parte dos dados (biblioteca, caixa de entrada, eventos do W01, cenários do W06).
 // `meta` inteiro cobre léxico, estudo, episódio, fala (meta/speech) e pontes (meta/bridge-*); `clips` guarda o áudio minerado.
-const EXTRA = ['library', 'library-req', 'inbox', 'events', 'scn/runs', 'scn/chars', 'scn/drafts', 'meta', 'clips']
+const EXTRA = ['library', 'library-req', 'inbox', 'events', 'scn/runs', 'scn/chars', 'scn/drafts', 'meta', 'clips', 'rpg/npc', 'rpg/quests']
 const EXTRA_DOCS = ['agent/summary', 'scn/active']
 
 async function save(filename: string, data: string, type: string) {

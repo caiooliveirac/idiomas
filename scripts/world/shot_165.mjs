@@ -11,7 +11,8 @@ const assetOrigin = process.env.SHOT_ASSETS || 'http://127.0.0.1:3165'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-122/franca'
 const checks = process.env.SHOT_CHECKS || 'docs/evidencias/issue-165'
 const selector = 'canvas[aria-label^="Mundo conectado"]'
-const germany = { id: 'de-altstadt', name: 'Altstadt am Markt', road: 'Estrada para a França' }
+// O HUD de lugares mostra o nome local do bairro; região e atlas incluem Freiburg.
+const germany = { id: 'de-altstadt', name: 'Münsterplatz', road: 'Estrada para a França' }
 const france = { id: 'fr-saint-claire', name: 'Quartier Saint-Claire', road: 'Estrada para a Alemanha' }
 const profiles = {
   desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
@@ -69,7 +70,10 @@ async function openCampaign(context, lang, { url = origin, compact = false, pack
       await route.abort()
     }
   })
-  await page.goto(url, { waitUntil: 'domcontentloaded' })
+  // A página sem hash abre Jogar (W23); este roteiro testa a Campanha.
+  const campaignUrl = new URL(url)
+  campaignUrl.hash = 'campanha'
+  await page.goto(campaignUrl.href, { waitUntil: 'domcontentloaded' })
   await button(page, 'Campanha').click()
   await page.getByRole('group', { name: 'Vista da Campanha' }).waitFor()
   assert.equal(await button(page, 'Cidade 2.5D').getAttribute('aria-pressed'), 'true')
@@ -345,7 +349,9 @@ async function routes(lang, profile) {
     assert(trace.every(([, key]) => key.match(/(?:^|\/)l-([a-z]{2})(?:\/|$)/)?.[1] === lang), JSON.stringify(trace))
     assert(writes.includes(`l-${lang}/game/world-view`))
     assert.deepEqual(await studyData(page, lang), baseline)
-    assert(!writes.some(key => /\/(?:cards|events|game)\//.test(key) && key !== `l-${lang}/game/world-view`), JSON.stringify(writes))
+    assert(writes.includes(`l-${lang}/game/world-location`))
+    assert(!writes.some(key => /\/(?:cards|events|game)\//.test(key) &&
+      ![`l-${lang}/game/world-view`, `l-${lang}/game/world-location`].includes(key)), JSON.stringify(writes))
     const foreignPack = '/lang/' + (lang === 'fr' ? 'de' : 'fr') + '.'
     assert(!requests.slice(requestStart).some(url => url.startsWith('/api/speak') || url.startsWith(foreignPack)))
     if (lang === 'fr') {
@@ -353,7 +359,13 @@ async function routes(lang, profile) {
       if (process.env.SHOT_TRACE) console.log(lang, 'aproximou-se das Archives')
       await walkTo(page, { x: -12.95, z: -6.9 })
       const panel = canvas(page).locator('xpath=..')
-      await panel.getByText('Archives', { exact: true }).waitFor()
+      // #381: a fachada agora tem porta real. A atividade antiga permanece
+      // na placa da sala de consulta, sem usar a porta como atalho a Cards.
+      await panel.getByText('Archives · Saint-Claire', { exact: true }).waitFor()
+      await panel.getByRole('button', { name: 'Entrar', exact: true }).click()
+      await drawn(page, { id: 'fr-saint-claire/fr-archives' })
+      await walkTo(page, { x: -3.40, z: -1.75 })
+      await panel.getByText('Archives · Lecture', { exact: true }).waitFor()
       await panel.getByRole('button', { name: 'Olhar', exact: true }).click()
       await panel.getByRole('button', { name: 'Entrar', exact: true }).click()
       await page.waitForURL('**/#cards')
@@ -362,7 +374,7 @@ async function routes(lang, profile) {
     assert.deepEqual(errors, [])
     return {
       idioma: lang, viagemPeloAtlas: true, retornaAoPonto: true, mutacoes: [...new Set(writes)],
-      leiturasEstrangeiras: 0, estacao: lang === 'fr' ? 'Archives → Cards' : null, travessias: returns,
+      leiturasEstrangeiras: 0, estacao: lang === 'fr' ? 'Archives → sala de consulta → Cards' : null, travessias: returns,
     }
   } finally { await context.close() }
 }

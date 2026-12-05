@@ -653,3 +653,8 @@ A seleção parte dos exemplos de código estudados na [pesquisa #124, §2.4](do
 | orion3dgames/t5c | Superfície navegável independente da malha visual, delimitada por zona |
 | NASA-AMMOS/3DTilesRendererJS | Cancelamento de downloads obsoletos e descarte explícito ao sair da zona |
 | playcanvas/engine | Pipeline glTF com Meshopt para malhas e Basis/KTX2 para texturas no site |
+
+## W24 · #381 — viagem contextual entre os dois idiomas
+
+- Ao encenar a travessia, encontramos um ponto de mistura que não estava no grafo: o temporizador de 15 s de `App.tsx` contabilizava todo o tempo de Jogar/Campanha no caderno ativo, mesmo em visita francesa. D-96 acrescenta o contexto local `notebookClock` (sem trocar o idioma); mantém as atividades deliberadas do caderno e não atribui minutos estrangeiros. A evidência explícita já segue a língua da fala em D-91.
+- Reaproveitamento das bases de streaming estudadas na #122: antecipar apenas bytes (`prefetchTo`) e desmontar a região antes do mount; o interlúdio de vagão é SVG/CSS para não pagar uma terceira cena/novas malhas. A estação está na planta e o atlas indica o caminho a pé, sem novo gatilho automático.

@@ -1,0 +1,61 @@
+livre-fr-celular REGIÃO fr-saint-claire
+livre-fr-celular AÇÃO Ir à estação
+livre-fr-celular recebida Ir à estação
+livre-fr-celular AÇÃO Embarcar para Freiburg
+livre-fr-celular recebida Embarcar para Freiburg
+livre-fr-celular AÇÃO Falar com passageiro
+livre-fr-celular recebida Falar com passageiro
+page.waitForFunction: Timeout 150000ms exceeded.
+    at railTrip (/work/repo/scripts/world/story-381-e2e.mjs:208:16)
+    at async file:///work/repo/scripts/world/story-381-e2e.mjs:291:5 {
+  log: [],
+  name: 'TimeoutError'
+}
+DOM FINAL Quartier Saint-Claire
+
+Bairro Saint-Claire · France › Quartier Saint-Claire
+
+Voltar à praça
+Mapa-múndi
+Atividades
+↺
+↻
+Leve
+Ir à estação
+Pistas e Bolsa
+Estrada para a Alemanha
+Ir à Archives · Saint-Claire
+Ir à Bibliothèque
+Ir à Boulangerie
+Départs · Voie 2
+Examinar
+O relógio que ninguém buscou
+Haltestelle · chegada a Freiburg
+Desempenho baixo neste aparelho.
+Abrir Cidade 2.5D
+✕
+Toque para andar · arraste para girar · pinça para aproximar
+Créditos dos ativos
+LINHA REGIONAL · VIAGEM FICTÍCIA
+02 · A bordo
+Gare de Saint-Claire
+Haltestelle · Freiburg
+
+Parada de Freiburg
+
+PROCHAIN ARRÊT
+Olhar pela janela
+Falar com passageiro
+
+O bairro francês fica para trás. Do outro lado dos campos, as colinas familiares.
+
+Unterwegs nach Freiburg
+Próxima parada · anúncio
+
+Nächster Halt: Freiburg. Willkommen in Freiburg. Bitte aussteigen.
+
+Próxima parada: Freiburg. Bem-vindos a Freiburg. Por favor, desçam.
+
+🔊 Ouvir
+Desembarcar
+livre-fr-celular PASSO falha fr-saint-claire undefined aboard

@@ -1,3 +1,4 @@
+import { lotEntry, streetReturn } from './doors'
 import { missionById } from '../../data/missions'
 import { stations } from '../game/city'
 import { LANGS } from '../languages'
@@ -41,6 +42,22 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
       inside(b.center, (b.width * cos + b.depth * sin) / 2, (b.depth * cos + b.width * sin) / 2)
   }
   verify(ID.test(region.id) && LANG_CODES.has(region.lang) && !!region.name.trim() && !!region.culture.trim(), 'identidade da região inválida')
+  verify(region.kind === undefined || region.kind === 'outdoor' || region.kind === 'interior', 'tipo de região inválido')
+  if (region.kind === 'interior') {
+    verify(!!region.parent && !!region.parentLot && !!region.interior, 'interior sem pai, lote ou receita')
+    verify(region.lots.length === 0 && region.exits.length === 1 && region.exits[0]?.kind === 'door', 'interior exige uma única porta para o pai')
+    const room = region.interior
+    if (room) {
+      verify([room.floor, room.floorAccent, room.walls, room.trim, room.wood].every(color) &&
+        Number.isFinite(room.doorX) && Math.abs(room.doorX) + 1 <= width / 2, 'receita de interior inválida')
+      keys(room.furniture.map(item => item.id), 'móveis')
+      for (const item of room.furniture) verify(box(item.bounds) && positive(item.height) && item.height <= 3 &&
+        ['counter', 'shelves', 'table', 'cabinet', 'chair'].includes(item.kind) &&
+        (!item.color || color(item.color)), `móvel inválido: ${item.id}`)
+      verify(region.exits[0]?.at.x === room.doorX && Math.abs(region.exits[0]?.at.z - (depth / 2 - 0.9)) < 1e-6,
+        'gatilho não coincide com a porta interna')
+    }
+  } else verify(!region.parent && !region.parentLot && !region.interior, 'região externa com dados de interior')
   verify(positive(width) && positive(depth) && width >= 2 && depth >= 2 && width <= 80 && depth <= 80, 'dimensões fora de 2–80 m')
   verify(Object.values(region.palette).every(color), 'paleta inválida')
   const view = region.view
@@ -63,7 +80,7 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
       verify(!(projections(lot.bounds, other.bounds) && projections(other.bounds, lot.bounds)), `lotes sobrepostos: ${lot.id}, ${other.id}`)
     }
   }
-  for (const prop of region.props) verify(inside(prop.at) && Number.isFinite(prop.yaw ?? 0) && positive(prop.scale ?? 1), `prop inválido: ${prop.id}`)
+  for (const prop of region.props) verify(inside(prop.at) && Number.isFinite(prop.yaw ?? 0) && positive(prop.scale ?? 1) && Number.isFinite(prop.elevation ?? 0) && (prop.elevation ?? 0) >= 0, `prop inválido: ${prop.id}`)
   for (const obstacle of regionObstacles(region)) {
     verify(obstacle.shape === 'circle' ? positive(obstacle.radius) && inside(obstacle.center, obstacle.radius) : box(obstacle.bounds), 'obstáculo fora da planta ou sem dimensão')
   }
@@ -84,9 +101,11 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
     if (resident.missionId) verify(!!missionById(resident.missionId), `missão desconhecida: ${resident.missionId}`)
     for (const other of region.residents.slice(i + 1)) verify(distance(resident.at, other.at) >= AVATAR_RADIUS * 2, `moradores sobrepostos: ${resident.id}, ${other.id}`)
   }
+  const doorLots = region.exits.filter(e => e.kind === 'door' && e.lotId).map(e => e.lotId)
+  verify(new Set(doorLots).size === doorLots.length, 'duas portas no mesmo lote')
   for (const exit of region.exits) {
-    verify((exit.kind === 'road' || exit.kind === 'portal') && inside(exit.at, exit.radius) && positive(exit.radius) &&
-      exit.preloadRadius >= exit.radius && exit.preloadRadius <= 15 && !!exit.labelPt.trim(), `gatilho ou pré-carga inválido: ${exit.id}`)
+    verify((exit.kind === 'road' || exit.kind === 'portal' || exit.kind === 'door') && inside(exit.at, exit.radius) && positive(exit.radius) &&
+      Number.isFinite(exit.preloadRadius) && exit.preloadRadius >= exit.radius && exit.preloadRadius <= 15 && !!exit.labelPt.trim(), `gatilho ou pré-carga inválido: ${exit.id}`)
   }
 
   const light = new Set(region.assets.light), hd = new Set(region.assets.hd)
@@ -136,18 +155,50 @@ export function validateRegions(regions: readonly RegionDef[], assets: RegionAss
   if (registry.size !== regions.length) errors.push('IDs de região repetidos')
   if (nodes.size !== atlas.length) errors.push('IDs de nó repetidos')
   for (const node of atlas) {
-    if (!ID.test(node.id) || !LANG_CODES.has(node.lang) || !node.name.trim() || !node.place.trim() || !node.description.trim() ||
+    if (registry.get(node.id)?.kind === 'interior' || !ID.test(node.id) || !LANG_CODES.has(node.lang) || !node.name.trim() || !node.place.trim() || !node.description.trim() ||
       !['available', 'planned'].includes(node.status) ||
       ![node.map.u, node.map.v].every(n => Number.isFinite(n) && n >= 0 && n <= 1) ||
       (node.status === 'available' ? registry.get(node.id)?.lang !== node.lang : registry.has(node.id))) errors.push(`${node.id}: nó do atlas inválido`)
   }
   for (const region of regions) {
     errors.push(...regionErrors(region, assets).map(error => `${region.id}: ${error}`))
+    if (region.kind === 'interior') {
+      const parent = registry.get(region.parent)
+      if (!parent || parent.kind === 'interior' || parent.lang !== region.lang ||
+          !parent.lots.some(lot => lot.id === region.parentLot) ||
+          parent.exits.filter(exit => exit.kind === 'door' && exit.toRegion === region.id).length !== 1) {
+        errors.push(`${region.id}: interior sem acesso exclusivo pelo pai`)
+      }
+    }
     for (const exit of region.exits) {
       const dest = registry.get(exit.toRegion)
       if (!dest || nodes.get(exit.toRegion)?.status === 'planned' || !Object.hasOwn(dest.spawns, exit.toSpawn)) {
         errors.push(`${region.id}: destino indisponível para ${exit.id}`)
-      } else if (!dest.exits.some(back => back.toRegion === region.id && Object.hasOwn(region.spawns, back.toSpawn))) {
+      } else if (exit.kind === 'door') {
+        const back = dest.exits.find(e => e.id === exit.pair)
+        if (!back || back.kind !== 'door' || back.pair !== exit.id || back.toRegion !== region.id ||
+            !Object.hasOwn(region.spawns, back.toSpawn) || !Number.isFinite(exit.arrivalYaw)) {
+          errors.push(`${region.id}: porta sem par de ida e volta: ${exit.id}`)
+          continue
+        }
+        if (region.kind === 'interior') {
+          if (dest.id !== region.parent || dest.kind === 'interior' || back.lotId !== region.parentLot)
+            errors.push(`${region.id}: porta não leva ao pai: ${exit.id}`)
+        } else {
+          const lot = region.lots.find(l => l.id === exit.lotId)
+          if (dest.kind !== 'interior' || dest.parent !== region.id || !lot || dest.parentLot !== lot.id)
+            errors.push(`${region.id}: porta não leva a um interior do lote: ${exit.id}`)
+          else {
+            const arrival = region.spawns[back.toSpawn]
+            if (distance(exit.at, lotEntry(lot)) > 1e-6 || distance(arrival, streetReturn(lot)) > 1e-6 ||
+                Math.abs(Math.sin((back.arrivalYaw - lot.bounds.yaw) / 2)) > 1e-6) {
+              errors.push(`${region.id}: retorno não fica na calçada da mesma porta: ${exit.id}`)
+            }
+          }
+        }
+      } else if (region.kind === 'interior' || dest.kind === 'interior') {
+        errors.push(`${region.id}: interior só é acessível por porta do pai: ${exit.id}`)
+      } else if (!dest.exits.some(back => back.kind !== 'door' && back.toRegion === region.id && Object.hasOwn(region.spawns, back.toSpawn))) {
         errors.push(`${region.id}: saída sem rota de volta: ${exit.id}`)
       }
     }

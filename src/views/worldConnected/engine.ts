@@ -1,5 +1,7 @@
 // W22 · Renderizador por sessão, movimento e câmera independentes da fábrica visual.
 import * as THREE from 'three'
+import { arrive, destinationForExit, locationPoint, notebookDestination, type LocationContext, type WorldLocation } from '../../lib/world/location'
+import { initialRail, railDestination, railRoutes, reduceRail, type RailEvent } from '../../lib/world/travel/rail'
 import { createNavigation } from '../../lib/world/navigation'
 import { distance, heightAt, type Point, type RegionDef, type RegionExit } from '../../lib/world/region'
 import { outsideExits } from '../../lib/world/regionValidation'
@@ -14,7 +16,7 @@ const DEFAULT_VIEW = { yaw: Math.PI / 4, pitch: 0.72, distance: 18, targetHeight
 
 type Quality = 'alta' | 'leve'
 type Actor = Point & { y: number; yaw: number; speed: number }
-export type Target = { kind: 'station' | 'resident'; id: string; label: string; at: Point }
+export type Target = { kind: 'station' | 'resident' | 'door' | 'prop'; id: string; label: string; at: Point }
 export type Interaction = { region: RegionDef; visit: number; target: Target }
 type Pick = { kind: Target['kind'] | 'exit'; id: string; object: THREE.Object3D }
 
@@ -39,13 +41,19 @@ interface Options<Bytes> {
   antialias?: boolean
   canvas: HTMLCanvasElement
   regions: ReadonlyMap<string, RegionDef>
-  start: Destination
-  notebookRegion?: string
+  locationContext: LocationContext
+  initialLocation: WorldLocation
+  onLocation(location: WorldLocation): void
   createFactory(renderer: THREE.WebGLRenderer): RegionFactory<Bytes, RegionVisual>
   variant?: (quality: Quality) => RegionVariant
   onState(state: EngineState): void
   onNear?(interaction: Interaction | null): void
   onInteract?(interaction: Interaction): void
+  /** A apresentação e os alvos vivos compartilham a mesma projeção de história/rotina. */
+  targetAvailable?(region: RegionDef, target: Target): boolean
+  /** Portas especiais podem apresentar uma ação antes de autorizar a transição. */
+  onDoor?(interaction: Interaction, exit: RegionExit): boolean
+  canTravel?(from: RegionDef, to: Destination): boolean
   onPath?(available: boolean): void
   onQuality?(quality: Quality): void
   onSlow?(slow: boolean): void
@@ -66,8 +74,10 @@ function cover(signal: AbortSignal) {
 
 function targetsFor(region: RegionDef): Target[] {
   return [
-    ...region.lots.flatMap(lot => lot.station && lot.door ? [{ kind: 'station' as const, id: lot.station, label: lot.sign || '', at: lot.door }] : []),
+    ...region.lots.flatMap(lot => lot.station && lot.door && !region.exits.some(e => e.kind === 'door' && e.lotId === lot.id) ? [{ kind: 'station' as const, id: lot.station, label: lot.sign || '', at: lot.door }] : []),
     ...region.props.flatMap(prop => prop.station && prop.access ? [{ kind: 'station' as const, id: prop.station, label: prop.sign || '', at: prop.access }] : []),
+    ...region.props.flatMap(prop => !prop.station && prop.access ? [{ kind: 'prop' as const, id: prop.id, label: prop.sign || '', at: prop.access }] : []),
+    ...region.exits.flatMap(exit => exit.kind === 'door' ? [{ kind: 'door' as const, id: exit.id, label: exit.sign || '', at: exit.at }] : []),
     ...region.residents.map(resident => ({ kind: 'resident' as const, id: resident.id, label: resident.name, at: resident.at })),
   ]
 }
@@ -93,18 +103,19 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   const raycaster = new THREE.Raycaster(), armRay = new THREE.Ray(), ndc = new THREE.Vector2()
   const mountPicks = new Map<THREE.Object3D, Pick>()
   let focus: Point = actor, safe: Point = actor
-  let notebookPoint: Point | undefined
+  let checkpoint = options.initialLocation
+  let mounted = false, locationDirty = false, lastSave = 0
   let nav: ReturnType<typeof createNavigation> | null = null
   let targets: Target[] = []
   let route: Point[] = [], waypoint = 0, marker: Point | null = null, then: Target | null = null
   let near: Interaction | null = null, retry: Destination | undefined, visit = 0
-  let locked = true, running = true, paused = false
+  let locked = true, running = true, paused = !!checkpoint.rail?.trip
   let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
   let visible = inViewport(canvas)
   let quality: Quality = coarse ? 'leve' : 'alta'
   let reduced = false, slow = false
   let markedExitId: string | null = null
-  let canvasWidth = 0, canvasHeight = 0, drawnVisit = 0
+  let canvasWidth = 0, canvasHeight = 0, canvasInterior = false, drawnVisit = 0
 
   function setQuality(next: Quality) {
     quality = next
@@ -147,34 +158,93 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       options.onState({ phase: state.phase, destination: state.destination })
     }
     if (state.phase === 'ready') {
-      const { region, at } = state.location
-      if (!state.retry) Object.assign(sphere, region.view || DEFAULT_VIEW)
+      const { region, at, yaw = Math.PI } = state.location
+      if (!state.retry) {
+        Object.assign(sphere, region.view || DEFAULT_VIEW)
+        if (region.kind === 'interior' && canvas.clientWidth < canvas.clientHeight)
+          sphere.distance = Math.min(24, sphere.distance * 1.1)
+      }
       nav = createNavigation(region)
       targets = targetsFor(region)
+      mountPicks.clear()
       for (const pick of stream.current().visual.picks) mountPicks.set(pick.object, pick)
-      Object.assign(actor, at, { y: heightAt(region, at), speed: 0 })
+      Object.assign(actor, at, { y: heightAt(region, at), yaw, speed: 0 })
       safe = focus = { ...at }
+      checkpoint = mounted && !state.retry ? arrive(checkpoint, region, at, yaw, options.locationContext)
+        : { ...checkpoint, ...locationPoint(region, at, yaw) }
+      mounted = locationDirty = true
+      flushLocation()
       sphere.arm = 1
       retry = state.retry
       visit++
       sampleTime = sampleFrames = 0
+      reduced = false
+      if (slow) { slow = false; options.onSlow?.(false) }
       locked = false
       options.onState({ phase: 'ready', region, visit, retry })
-      stream.prefetch(actor)
+      const trip = checkpoint.rail?.trip
+      if (trip) stream.prefetchTo(railDestination(trip.route).id)
+      else stream.prefetch(actor)
     }
   }
 
   const stream = createStreaming({ regions: options.regions, factory, variant: () => options.variant?.(quality) || 'local', cover, onState: emit })
   const active = () => stream.current()?.location.region
-  function travel(to: Destination) {
-    if (active()?.id === options.notebookRegion) notebookPoint = { ...safe }
-    return stream.travel(to, safe)
+  function flushLocation() {
+    if (!mounted || !locationDirty) return
+    locationDirty = false
+    lastSave = performance.now()
+    options.onLocation(checkpoint)
   }
 
-  function returnToNotebook() {
-    if (options.notebookRegion && active()?.id !== options.notebookRegion) {
-      return travel({ id: options.notebookRegion, spawn: 'home', position: notebookPoint })
+  function travel(to: Destination) {
+    if (!running || (active() && options.canTravel?.(active(), to) === false)) return Promise.resolve(false)
+    const trip = checkpoint.rail?.trip
+    if (active() && trip) {
+      const dest = railDestination(trip.route)
+      if (trip.phase !== 'arriving' || to.id !== dest.id || to.spawn !== dest.spawn || to.position) return Promise.resolve(false)
     }
+    // Conserva a origem durante o fade e só grava o destino depois do mount.
+    flushLocation()
+    return stream.travel(to, safe, checkpoint.yaw)
+  }
+
+  /** Só o palco da plataforma pode iniciar a viagem; confirma proximidade
+   * independentemente do painel React e grava a intenção antes da ponte. */
+  function railEvent(event: RailEvent) {
+    if (!running || !mounted || locked || stream.busy()) return false
+    if (event.type === 'board') {
+      const platform = targets.find(t => t.id === railRoutes[event.route]?.from.target)
+      if (active()?.id !== event.regionId || !platform || !nav ||
+        distance(actor, platform.at) > REACH || !nav.clear(actor, platform.at)) return false
+    }
+    const current = checkpoint.rail || initialRail
+    const rail = reduceRail(current, event)
+    if (rail === current) return false
+    checkpoint = { ...checkpoint, rail }
+    locationDirty = true
+    flushLocation()
+    if (rail.trip) stream.prefetchTo(railDestination(rail.trip.route).id)
+    else stream.prefetch(safe)
+    // Abortar após rollback devolve a plataforma normal. A aresta que já
+    // foi confirmada continua no save; a próxima partida pode ser livre.
+    if (event.type === 'cancel' && current.trip?.phase === 'arriving' && retry && active()) {
+      retry = undefined
+      options.onState({ phase: 'ready', region: active(), visit })
+    }
+    return true
+  }
+
+  async function returnToNotebook() {
+    const { code, homeId, regions } = options.locationContext
+    if (locked || checkpoint.rail?.trip || active()?.lang === code || regions.get(homeId)?.lang !== code) return false
+    const to = notebookDestination(checkpoint, options.locationContext)
+    const room = active()
+    if (room?.kind === 'interior') {
+      const exit = room.exits.find(e => e.kind === 'door' && e.toRegion === room.parent)
+      if (!exit || !await travel(destinationForExit(exit))) return false
+    }
+    return travel(to)
   }
 
   function beginPath(point: Point, target?: Target) {
@@ -217,6 +287,15 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     }
   }
 
+  function available(target: Target) {
+    return !active() || options.targetAvailable?.(active(), target) !== false
+  }
+
+  function goToTarget(id: string) {
+    const target = targets.find(t => t.id === id && available(t))
+    return !!target && beginPath(target.at, target.kind === 'door' ? undefined : target)
+  }
+
   function tap(x: number, y: number) {
     const visual = stream.current()?.visual
     if (!visual || drawnVisit !== visit) return
@@ -233,7 +312,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       if (!pick) continue
       if (pick.kind === 'exit') { goToExit(pick.id); return }
       const target = targets.find(t => t.kind === pick.kind && t.id === pick.id)
-      if (target) { beginPath(target.at, target); return }
+      if (target && available(target)) { beginPath(target.at, target.kind === 'door' ? undefined : target); return }
     }
     if (ground) beginPath({ x: ground.point.x, z: ground.point.z })
     else { cancelPath(); options.onPath?.(false) }
@@ -241,8 +320,11 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function interact(target = near?.target) {
     const region = active()
-    if (!target || locked || paused || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
-    options.onInteract?.({ region, visit, target })
+    if (!target || !available(target) || locked || paused || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
+    if (target.kind === 'door') {
+      const exit = region.exits.find(e => e.id === target.id && e.kind === 'door')
+      if (exit && !options.onDoor?.({ region, visit, target }, exit)) enter(exit)
+    } else options.onInteract?.({ region, visit, target })
   }
 
   function orbit(radians: number) { sphere.yaw += radians }
@@ -279,29 +361,37 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       actor.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 16))
     }
 
-    // Guarda a última posição com folga antes da fronteira. As chegadas validadas também ficam fora de gatilhos.
-    if (outsideExits(region, actor)) safe = { x: actor.x, z: actor.z }
+    // Guarda o último ponto com folga antes de qualquer gatilho, sem custo de
+    // armazenamento por frame. Ao sair/ocultar/recarregar, descarrega o checkpoint.
+    if (outsideExits(region, actor) && (actor.x !== safe.x || actor.z !== safe.z)) {
+      safe = { x: actor.x, z: actor.z }
+      checkpoint = { ...checkpoint, ...locationPoint(region, safe, actor.yaw) }
+      locationDirty = true
+    }
+    if (locationDirty && performance.now() - lastSave >= 750) flushLocation()
     stream.prefetch(actor)
-    const exit = region.exits.find(e => distance(actor, e.at) <= e.radius)
+    // Estradas/portais mantêm a travessia a pé. Portas exigem F/Enter ou o botão.
+    const exit = region.exits.find(e => e.kind !== 'door' && distance(actor, e.at) <= e.radius)
     if (exit) { enter(exit); return }
 
     const closest = targets.reduce<Target | null>((candidate, target) =>
-      distance(actor, target.at) <= (candidate ? distance(actor, candidate.at) : REACH) && nav.clear(actor, target.at) ? target : candidate, null)
+      available(target) && distance(actor, target.at) <= (candidate ? distance(actor, candidate.at) : REACH) && nav.clear(actor, target.at) ? target : candidate, null)
     if (closest !== near?.target && (closest || near)) {
       near = closest && { region, visit, target: closest }
       options.onNear?.(near)
     }
   }
 
-  function enter(exit: RegionExit) { void travel({ id: exit.toRegion, spawn: exit.toSpawn }) }
+  function enter(exit: RegionExit) { void travel(destinationForExit(exit)) }
 
-  function resize() {
-    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
-    if (w === canvasWidth && h === canvasHeight) return
-    canvasWidth = w; canvasHeight = h
+  function resize(region: RegionDef) {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, interior = region.kind === 'interior'
+    if (w === canvasWidth && h === canvasHeight && interior === canvasInterior) return
+    canvasWidth = w; canvasHeight = h; canvasInterior = interior
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    camera.fov = w < h ? 38 : 34
+    // No celular a sala precisa de abertura horizontal um pouco maior que a rua.
+    camera.fov = w < h ? interior ? Math.min(55, Math.max(38, 2 * Math.atan(Math.tan(Math.PI / 10) / camera.aspect) * 180 / Math.PI)) : 38 : 34
     camera.updateProjectionMatrix()
   }
 
@@ -364,7 +454,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
         }
         move(dt, region)
       } else actor.speed = 0
-      resize()
+      resize(region)
       updateCamera(dt, region, visual)
       visual.update(actor, marker, dt)
       renderer.info.reset()
@@ -386,13 +476,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function setPaused(next: boolean) {
     paused = next
-    if (paused) { pause(); cancelPath() }
+    if (paused) { flushLocation(); pause(); cancelPath() }
     else schedule()
   }
 
   function visibility() {
     if (visible && !document.hidden) schedule()
-    else pause()
+    else { flushLocation(); pause() }
   }
 
   const listeners = new AbortController()
@@ -401,11 +491,13 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     visibility()
   })
   document.addEventListener('visibilitychange', visibility, { signal: listeners.signal })
+  window.addEventListener('pagehide', flushLocation, { signal: listeners.signal })
   canvas.addEventListener('webglcontextlost', () => fail(new Error('Contexto WebGL perdido')), { signal: listeners.signal })
 
   function dispose() {
     if (!running) return
     running = false
+    flushLocation()
     pause()
     unobserve()
     listeners.abort()
@@ -426,14 +518,33 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     configurable: true,
     value: {
       drawnVisit: () => drawnVisit, info: renderer.info, camera, point: () => ({ x: actor.x, y: actor.y, z: actor.z }),
-      region: active, path: () => route.slice(waypoint), quality: () => quality, reduced: () => reduced,
+      // Captura diagnóstica do próprio WebGL, com a câmera e cena atuais.
+      // Não avança a simulação nem muda o checkpoint. Em Chromium software
+      // o compositor de screenshot da página pode travar; só em DEV.
+      captureScene() {
+        const current = stream.current()
+        if (!current || locked) return null
+        renderer.info.reset()
+        if (current.visual.render) current.visual.render(camera, quality, reduced)
+        else renderer.render(current.visual.scene, camera)
+        return canvas.toDataURL('image/jpeg', .88)
+      },
+      region: active, yaw: () => actor.yaw, checkpoint: () => checkpoint, path: () => route.slice(waypoint), quality: () => quality, reduced: () => reduced,
     },
   })
   setQuality(quality)
   schedule()
-  void travel(options.start)
+  void travel({ id: checkpoint.regionId, spawn: 'home', position: checkpoint.point, yaw: checkpoint.yaw })
   return {
-    dispose, travel, returnToNotebook, goToExit, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
+    dispose, travel, railEvent, returnToNotebook, goToExit, goToTarget, markExit, setPaused,
+    // O prompt de toque representa um alvo específico. Uma nova prop de
+    // memória pode se tornar a mais próxima entre o quadro e o toque
+    // (ex.: cadeira após reencontro); não trocar o alvo que o jogador leu.
+    interact: (selected?: { kind: Target['kind']; id: string }) => {
+      if (!selected) return interact()
+      const target = targets.find(t => t.kind === selected.kind && t.id === selected.id)
+      if (target) interact(target)
+    }, orbit, zoom, setQuality, stick: input.stick,
     retry: () => retry && travel(retry),
   }
 }

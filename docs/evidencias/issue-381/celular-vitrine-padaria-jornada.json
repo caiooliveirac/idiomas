@@ -1,0 +1,450 @@
+{
+  "perfil": "celular-vitrine",
+  "chromium": "159.0.8154.6",
+  "renderer": "Chromium WebGL/SwiftShader por software; sem GPU física",
+  "glosas": "alemão A1 / francês B1",
+  "passos": [
+    {
+      "nome": "carta-autorizada",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire/fr-boulangerie",
+        "regionId": "fr-saint-claire/fr-boulangerie",
+        "point": {
+          "x": 2.354943981427668,
+          "z": -0.37429129657612603
+        },
+        "yaw": 0.6087172498718362,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.4116929054588976,
+            "kind": "visit"
+          },
+          {
+            "kind": "door",
+            "placeId": "fr-saint-claire",
+            "regionId": "fr-saint-claire",
+            "point": {
+              "x": -7.3,
+              "z": -5.199999999999999
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "carta",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso"
+        ],
+        "checkpoint": "carta",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-lucie-ajuda",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "entender o que a neta autoriza",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1,
+        "re-photo-quai": 1,
+        "re-lettre-elise": 1
+      },
+      "render": {
+        "region": "fr-saint-claire/fr-boulangerie",
+        "point": {
+          "x": 2.354943981427668,
+          "y": 0,
+          "z": -0.37429129657612603
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire/fr-boulangerie",
+          "regionId": "fr-saint-claire/fr-boulangerie",
+          "point": {
+            "x": 2.354943981427668,
+            "z": -0.37429129657612603
+          },
+          "yaw": 0.6087172498718362,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -28.7,
+                "z": 8.5
+              },
+              "yaw": 2.4116929054588976,
+              "kind": "visit"
+            },
+            {
+              "kind": "door",
+              "placeId": "fr-saint-claire",
+              "regionId": "fr-saint-claire",
+              "point": {
+                "x": -7.3,
+                "z": -5.199999999999999
+              },
+              "yaw": 0
+            }
+          ],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 42,
+        "triangles": 24996
+      }
+    },
+    {
+      "nome": "escolha-francesa",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire/fr-boulangerie",
+        "regionId": "fr-saint-claire/fr-boulangerie",
+        "point": {
+          "x": 1.3,
+          "z": 0.1
+        },
+        "yaw": -2.732056722797631,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.4116929054588976,
+            "kind": "visit"
+          },
+          {
+            "kind": "door",
+            "placeId": "fr-saint-claire",
+            "regionId": "fr-saint-claire",
+            "point": {
+              "x": -7.3,
+              "z": -5.199999999999999
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "retour",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso",
+          "re-carta-lida",
+          "re-emprestimo-vitrine"
+        ],
+        "checkpoint": "retour",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-lucie-ajuda",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "entender o que a neta autoriza",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1,
+        "re-photo-quai": 1,
+        "re-lettre-elise": 1
+      },
+      "render": {
+        "region": "fr-saint-claire/fr-boulangerie",
+        "point": {
+          "x": 1.3,
+          "y": 0,
+          "z": 0.1
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire/fr-boulangerie",
+          "regionId": "fr-saint-claire/fr-boulangerie",
+          "point": {
+            "x": 1.3,
+            "z": 0.1
+          },
+          "yaw": -2.732056722797631,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -28.7,
+                "z": 8.5
+              },
+              "yaw": 2.4116929054588976,
+              "kind": "visit"
+            },
+            {
+              "kind": "door",
+              "placeId": "fr-saint-claire",
+              "regionId": "fr-saint-claire",
+              "point": {
+                "x": -7.3,
+                "z": -5.199999999999999
+              },
+              "yaw": 0
+            }
+          ],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 41,
+        "triangles": 24924
+      }
+    }
+  ],
+  "capturas": [
+    "docs/evidencias/issue-381/celular-vitrine-05-padaria-hud.jpg"
+  ],
+  "errosCaptura": [],
+  "observacoes": [],
+  "retomada": "falha",
+  "isolamento": {
+    "documentosEstudoIguais": true,
+    "tempoCadernoIgual": true,
+    "niveisIguais": true,
+    "checkpointFrIgual": true,
+    "keys": [
+      "id:local/l-de",
+      "id:local/l-de/days/2026-12-05",
+      "id:local/l-de/game/quests-2026-12-05",
+      "id:local/l-fr"
+    ]
+  },
+  "eventosAtoFrances": [
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-sommer",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-canhoto",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-copia",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-trem",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-album",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-carta",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-lucie",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-nadia",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.familia,fr.B1.tempo"
+      }
+    }
+  ],
+  "resultado": "segmento-ok",
+  "segmento": "escolha-francesa",
+  "errosPagina": []
+}

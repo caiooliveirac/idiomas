@@ -155,3 +155,5 @@ Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e 
 - `packs/padaria.ts`: segunda profissão (madrugada na padaria da Frau Hug), 5 falas A0/B1 e 2 unidades novas (receita, encomenda por telefone).
 - `packs/astronomo.ts`: primeira profissão jogável (DC-6), com 6 falas A0/B1 e 3 unidades novas (céu, pedir emprestado, explicar a criança).
 - `pilot.ts`: a missão-piloto do backlog (feirante em Freiburg, fragmento do mapa na França, volta e exposição em casa) como fixture, com variantes A0 e B1.
+
+**Integração #317:** RPG-03 Sommer/Brandt por rotina e campainhas; RPG-04 Apotheke e interiores da oficina, antiquário, Leseraum e Weinstube (#359); RPG-08/16/17 grafo do relógio, projeção física de custódia, ajuda e alternativa de porta; RPG-18 Haltestelle, local de visita persistente, trem e ato francês. Revisão da jornada e teste físico pendentes.

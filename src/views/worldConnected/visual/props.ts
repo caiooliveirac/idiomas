@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { Point, RegionProp } from '../../../lib/world/region'
 import { arenaWalls } from '../../../lib/world/worlds'
 import { canopy } from './buildings'
-import { beam, box, geometry, model, placement, round, shapes, type Model, type Part } from './paint'
+import { beam, box, face, geometry, model, placement, round, shapes, type Model, type Part } from './paint'
 
 const timber = '#74503b', dark = '#404b42', stone = '#bbaa8e', sandstone = '#cfb08a'
 const foliage = ['#627a43', '#7c914e', '#94a15c', '#526b46']
@@ -55,9 +55,11 @@ function lamp(body: Part[]) {
   round(body, [0, 3.19, 0], [0.06, 0.08, 0.06], '#a78b59', shapes.pole)
 }
 
-export function propModel(kind: string): Model {
+export function propModel(kind: string, seed = 0): Model {
+  if (kind.startsWith('markt-')) return marketStand(kind.slice(6), seed)
   const piece = model(), { body, detail } = piece
   switch (kind) {
+    case 'fischbrunnen':
     case 'fountain': {
       round(body, [0, 0.10, 0], [1.95, 0.20, 1.95], '#a38f72', shapes.octagon)
       round(body, [0, 0.29, 0], [1.78, 0.42, 1.78], '#c6b38e', shapes.octagon)
@@ -73,6 +75,16 @@ export function propModel(kind: string): Model {
       round(body, [0, 1.66, 0], [0.55, 0.11, 0.55], '#c8bb99', shapes.round)
       round(body, [0, 1.82, 0], [0.16, 0.29, 0.16], '#a6a08a', shapes.octagon)
       round(body, [0, 2.06, 0], [0.21, 0.22, 0.21], '#6f8271', shapes.rock)
+      if (kind === 'fischbrunnen') {
+        round(body, [0, 2.52, 0], [.21,.84,.21], sandstone, shapes.octagon)
+        for (let i=0;i<4;i++) {
+          const a=i*Math.PI/2, x=Math.sin(a)*.34, z=Math.cos(a)*.34
+          round(body,[x,2.31,z],[.14,.45,.15],stone,shapes.taper)
+          round(detail,[x,2.59,z],[.11,.13,.11],sandstone,shapes.rock)
+        }
+        round(body, [0, 3.05, 0], [.38,.25,.38], sandstone, shapes.octagon)
+        round(body, [0, 3.47, 0], [.29,.65,.29], '#817d66', shapes.cone)
+      }
       break
     }
     case 'bench': bench(body); break
@@ -200,6 +212,8 @@ export function propModel(kind: string): Model {
         box(body, [Math.sin(a) * 0.56, 1.59, Math.cos(a) * 0.56], [0.57, 1.28, 0.18], ['#d8be90', '#be8a71', '#b6bd96'][i % 3], [0, a, 0])
       }
       break
+    case 'baechle': baechle(body, seed); break
+    case 'haltestelle': tramStop(body, detail); break
     case 'ubahn':
       box(body, [1.80, 0.035, 0], [2.42, 0.07, 3.17], '#535750')
       for (const x of [0.55, 3.05]) {
@@ -278,9 +292,14 @@ export function plantInstances(geometries: ReturnType<typeof plantGeometries>, m
 }
 
 export function propSign(prop: RegionProp) {
+  const kind = prop.appearance.light.split('/').at(-1)!
+  if (kind.startsWith('markt-')) return {
+    y: 2.07, x: 0, z: 1.02, width: 3.12, height: .38, yaw: 0, color: marketColors[kind.slice(6)] || '#72543c',
+  }
   switch (prop.appearance.light) {
     case 'prop/herb-stall': return { y: 2.03, x: 0, z: 0.98, width: 1.70, height: 0.39, yaw: 0, color: '#4e6c55' }
     case 'prop/stall': return { y: 2.03, x: 0, z: 0.98, width: 2.14, height: 0.38, yaw: 0, color: '#744b36' }
+    case 'prop/haltestelle': return { y: 2.47, x: 0, z: .89, width: 3.58, height: .45, yaw: 0, color: '#3c564d' }
     case 'prop/stage': return { y: 2.76, x: 0, z: 1.70, width: 1.55, height: 0.44, yaw: 0, color: '#3e6356' }
     case 'prop/kiosk': return { y: 2.87, x: 1.94, z: 0, width: 1.77, height: 0.31, yaw: Math.PI / 2, color: '#426358' }
     case 'prop/litfass': return { y: 2.40, x: 0, z: 0.66, width: 0.83, height: 0.22, yaw: 0, color: '#426358' }
@@ -289,4 +308,127 @@ export function propSign(prop: RegionProp) {
     case 'prop/ubahn': return { y: 2.86, x: 0.45, z: 1.65, width: 0.61, height: 0.62, yaw: 0, color: '#345d78' }
     default: return undefined
   }
+}
+
+// Münstermarkt: mesma armação, toldos e balcão; mercadoria e tecido definidos pela
+// família de banca e pela semente do ponto. Sem texturas ou meshes externos.
+const marketColors: Record<string, string> = {
+  produce: '#aa5946', flowers: '#826a86', bread: '#ab7b3e', cheese: '#b99449',
+  imbiss: '#9b483a', herbs: '#587e62', craft: '#486b7e',
+}
+function marketStand(goods: string, seed: number): Model {
+  const piece = model(), { body, detail } = piece
+  const color = marketColors[goods] || '#986f48'
+  const post = seed % 2 ? '#826049' : '#a38b66'
+  for (const x of [-1.68,1.68]) for (const z of [-.73,.73])
+    box(body,[x,1.15,z],[.075,2.30,.075],post)
+  box(body,[0,.51,.16],[3.37,.99,.99],timber)
+  box(body,[0,.98,.16],[3.48,.12,1.02],'#c49968')
+  // Lona de duas águas: faixas como faces (não caixas sobrepostas).
+  const bands = 10
+  for (let i=0;i<bands;i++) {
+    const a = (i/bands-.5)*3.72, b = ((i+1)/bands-.5)*3.72
+    const stripe = (i+seed)%2 ? '#f1e6ca' : color
+    for (const side of [-1,1]) {
+      const z = side*.98
+      face(body, [[a,2.67,0],[b,2.67,0],[b,2.24,z],
+        [a,2.67,0],[b,2.24,z],[a,2.24,z]], stripe)
+      // Lona visível também por baixo, sem material transparente ou outro passe.
+      face(body, [[a,2.67,0],[b,2.24,z],[b,2.67,0],
+        [a,2.67,0],[a,2.24,z],[b,2.24,z]], stripe)
+    }
+    face(body, [[a,2.02,.99],[b,2.02,.99],[b,2.25,.99],[a,2.02,.99],[b,2.25,.99],[a,2.25,.99]], stripe)
+  }
+  box(body,[0,2.07,.995],[3.18,.41,.04],color)
+  for (let i=0;i<3;i++) {
+    const x = (i-1)*1.07
+    box(body,[x,.42,.666],[1.02,.55,.045],seed%2 ? '#8e6447' : '#9d7453')
+    box(detail,[x,.64,.694],[.93,.05,.025],'#c39663')
+    if (goods === 'imbiss') {
+      box(body,[x,1.10,.22],[.95,.15,.61],'#4c5149')
+      for(let j=0;j<4;j++)
+        box(detail,[x+(j-1.5)*.18,1.21,.23],[.095,.085,.46],j===0?'#d1a15b':'#a64b31',[0,.09*(i-1),0])
+      continue
+    }
+    if (goods === 'craft' || goods === 'flowers') {
+      for (let j=0;j<3;j++) {
+        const bx=x+(j-1)*.29, h=.19+(j%2)*.1
+        const palette = ['#b7684b','#cca572','#77898a']
+        round(body,[bx,1.06+h/2,.28],[.126,h,.126],palette[(i+j+seed)%3],shapes.taper)
+        if(goods==='flowers') {
+          round(detail,[bx,1.25+h,.28],[.13,.18,.12],foliage[(i+j)%4],shapes.rock)
+          round(detail,[bx,1.39+h,.28],[.10,.10,.10],['#d27f85','#ead39a','#cbc3df'][(i+j)%3],shapes.rock)
+        } else round(detail,[bx,1.06+h,.28],[.13,.045,.13],palette[(i+j+seed)%3],shapes.octagon)
+      }
+      continue
+    }
+    box(body,[x,1.10,.25],[.92,.13,.60],'#b98b60')
+    for (let j=0;j<5;j++) {
+      const bx=x+(j%3-1)*.22, bz=.13+Math.floor(j/3)*.26
+      const shades = goods==='bread' ? ['#b27c42','#d5ae67','#bd8e53'] :
+        goods==='herbs' ? foliage : goods==='cheese' ? ['#e0be70','#e6d29e','#c9a35e'] : fruit
+      if(goods==='cheese') box(detail,[bx,1.25,bz],[.19,.15,.20],shades[(i+j)%shades.length],[0,.36*(j%2),0])
+      else round(detail,[bx,1.23,bz],[.105,goods==='bread'?.085:.105,goods==='bread'?.18:.105],
+        shades[(seed+i*3+j)%shades.length],shapes.rock)
+    }
+  }
+  return piece
+}
+
+// Faixa de água pouco profunda e mosaico de seixos do Reno. A superfície de
+// navegação permanece a do terreno, com lábios visuais de apenas 4 cm.
+function baechle(body: Part[], seed: number) {
+  const length = 16.2
+  box(body,[0,.009,0],[.60,.018,length],'#746c60')
+  box(body,[0,.023,0],[.36,.018,length-.02],'#3d747c')
+  box(body,[.06,.034,0],[.15,.004,length-.06],'#629397')
+  for (const side of [-1,1]) {
+    box(body,[side*.245,.039,0],[.12,.045,length],'#c0ad91')
+    box(body,[side*.54,.010,0],[.46,.019,length],'#8b8271')
+  }
+  // Seixos planos, irregulares, com losangos claros ao longo do canal.
+  const count=81, pebbles=['#d7c8ad','#b89471','#6e6961','#e1d5b8','#8f7b67']
+  for (const side of [-1,1]) for(let row=0;row<2;row++) for(let i=0;i<count;i++) {
+    const x=side*(.42+row*.20), z=(i+.5-count/2)*length/count
+    const dx=((i*17+seed)%7-3)*.007, dz=((i*11+row*5)%7-3)*.006
+    const diamond=Math.abs(i%12-6)<2+row
+    const r=.082+(i%3)*.007, sx=x+dx, sz=z+dz, y=.027
+    const angle=(i*13+row*7+seed)%11*.16
+    const points = Array.from({length:5},(_,j)=>[sx+Math.cos(angle+j*2*Math.PI/5)*r,y,sz+Math.sin(angle+j*2*Math.PI/5)*r] as const)
+    face(body, [points[0],points[2],points[1],points[0],points[3],points[2],points[0],points[4],points[3]], diamond ? '#e0cdac' : pebbles[(i+row+seed)%pebbles.length])
+  }
+  for (let i=0;i<18;i++) {
+    const z=-length/2+.5+i*.87
+    box(body,[((seed+i*7)%5-2)*.035,.039,z],[.038,.004,.39],i%3?'#78a4a1':'#acc5b7',[0,.1*(i%3-1),0])
+  }
+}
+function tramStop(body: Part[], detail: Part[]) {
+  // Abrigo compacto, poste H amarelo-verde e painel de horários. Sem escada de U-Bahn.
+  box(body,[0,.065,0],[4.18,.13,1.54],'#b7a58b')
+  for (const x of [-1.99,1.99]) for (const z of [-.66,.66])
+    box(body,[x,1.31,z],[.09,2.55,.09],dark)
+  box(body,[0,2.62,0],[4.40,.17,1.75],'#8d4d3c')
+  box(body,[0,2.50,.77],[4.18,.38,.20],dark)
+  // Vidro pintado: painel posterior, sem transparência que gere outro passe.
+  for(const x of [-1.29,0,1.29]) {
+    box(body,[x,1.42,-.695],[1.19,1.78,.05],'#7a9b97')
+    box(body,[x,.48,-.69],[1.23,.17,.07],dark)
+    box(detail,[x-.24,1.65,-.66],[.11,1.20,.018],'#b9c9bb',[0,0,-.18])
+  }
+  box(body,[0,.51,-.31],[2.72,.13,.54],timber)
+  for (const x of [-1.19,1.19]) box(body,[x,.26,-.31],[.09,.48,.46],dark)
+  box(body,[1.62,1.44,-.28],[.58,.88,.09],'#e5d9b7')
+  for(let i=0;i<6;i++) box(detail,[1.62,1.68-i*.09,-.227],[.44,.023,.012],'#687567')
+  box(body,[-1.88,2.93,.61],[.08,1.02,.08],dark)
+  const disk = (radius: number, z: number, col: string) => {
+    const pts: (readonly [number,number,number])[]=[]
+    for(let i=0;i<16;i++) {
+      const p=(j:number)=>[-1.88+Math.cos(j*Math.PI/8)*radius,3.41+Math.sin(j*Math.PI/8)*radius,z] as const
+      pts.push([-1.88,3.41,z],p(i),p(i+1))
+    }
+    face(body,pts,col)
+  }
+  disk(.39,.67,'#50794d'); disk(.32,.673,'#f2d268')
+  for(const x of [-1.99,-1.77]) box(body,[x,3.41,.687],[.06,.36,.02],'#41724b')
+  box(body,[-1.88,3.41,.687],[.23,.058,.02],'#41724b')
 }

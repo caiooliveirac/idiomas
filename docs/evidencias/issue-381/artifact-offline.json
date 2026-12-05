@@ -1,0 +1,83 @@
+{
+  "artifactBytes": 9078983,
+  "blocked": [
+    "/css2",
+    "/api/tts/status",
+    "/lang/de.json",
+    "/lang/en.json",
+    "/lang/fr.json",
+    "/icone-32.png",
+    "/css2",
+    "/api/tts/status",
+    "/lang/de.json",
+    "/lang/en.json",
+    "/lang/fr.json",
+    "/icone-32.png"
+  ],
+  "errors": [],
+  "checkpoints": [
+    {
+      "version": 1,
+      "placeId": "de-altstadt",
+      "regionId": "de-altstadt",
+      "point": {
+        "x": -28.7,
+        "z": 8.5
+      },
+      "yaw": -1.5393601454369403,
+      "returns": [],
+      "rail": {
+        "version": 1,
+        "seen": false,
+        "trip": {
+          "route": "freiburg-saint-claire",
+          "phase": "aboard",
+          "announced": true,
+          "detail": "passenger"
+        }
+      }
+    },
+    {
+      "version": 1,
+      "placeId": "fr-saint-claire",
+      "regionId": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "z": 18.4
+      },
+      "yaw": 3.141592653589793,
+      "returns": [
+        {
+          "kind": "visit",
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -28.7,
+            "z": 8.5
+          },
+          "yaw": -1.5393601454369403
+        }
+      ],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    },
+    {
+      "version": 1,
+      "placeId": "de-altstadt",
+      "regionId": "de-altstadt",
+      "point": {
+        "x": -26,
+        "z": 9.5
+      },
+      "yaw": 3.141592653589793,
+      "returns": [],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    }
+  ],
+  "resultado": "ok"
+}

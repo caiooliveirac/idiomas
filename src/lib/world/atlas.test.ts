@@ -20,15 +20,16 @@ describe('fatia franco-alemã do W22', () => {
 
   it('cruza pelos dois portais, com chegadas fora dos gatilhos e acessíveis a partir da praça', () => {
     const { regions } = connectedCatalog()
-    for (const region of regions.values()) {
-      expect(region.exits).toHaveLength(1)
-      const [exit] = region.exits
+    for (const region of [...regions.values()].filter(r => r.kind !== 'interior')) {
+      const roads = region.exits.filter(e => e.kind !== 'door')
+      expect(roads).toHaveLength(1)
+      const [exit] = roads
       expect(region.terrain.paths.some(path => path.points.includes(exit.at))).toBe(true)
       const dest = regions.get(exit.toRegion)!
       const arrival = dest.spawns[exit.toSpawn]
       expect(outsideExits(dest, arrival)).toBe(true)
       expect(createNavigation(dest).path(arrival, dest.spawns.home, 0)).not.toBeNull()
-      expect(dest.exits[0].toRegion).toBe(region.id)
+      expect(dest.exits.some(e => e.kind !== 'door' && e.toRegion === region.id)).toBe(true)
     }
   })
 
@@ -43,7 +44,7 @@ describe('fatia franco-alemã do W22', () => {
   it('rejeita laços, duplicatas em ordem inversa, pontas desconhecidas e região ativa sem nó', () => {
     const nodes = atlasNodes.filter(node => node.id !== 'fr-saint-claire')
     expect(validateAtlas(nodes, [['de-altstadt', 'de-altstadt'], ['ja-machiya', 'es-plaza-mayor'],
-      ['es-plaza-mayor', 'ja-machiya'], ['de-altstadt', 'inexistente']], regionPlants)).toEqual([
+      ['es-plaza-mayor', 'ja-machiya'], ['de-altstadt', 'inexistente']], regionPlants.filter(r => r.kind !== 'interior'))).toEqual([
       'fr-saint-claire: região sem nó disponível no atlas',
       'Ligação inválida no atlas: de-altstadt ↔ de-altstadt',
       'Ligação inválida no atlas: es-plaza-mayor ↔ ja-machiya',

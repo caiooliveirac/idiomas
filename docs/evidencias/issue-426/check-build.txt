@@ -1,0 +1,69 @@
+#426 — Verificação da árvore de código fd0e05a3 (2026-12-05)
+
+$ npm run check
+
+> idiomas@1.0.0 check
+> tsc -p . && npm run lint && vitest run
+
+
+> idiomas@1.0.0 lint
+> oxlint -c .oxlintrc.json --deny-warnings src scripts server
+
+
+ RUN  v5.1.2 /work/repo
+
+
+ Test Files  175 passed (175)
+      Tests  2211 passed | 3 skipped (2214)
+   Start at  09:14:35
+   Duration  147.89s (tests 76%, import 19%, transform 4%, worker 1%)
+
+    Isolate  175 workers spawned · ~200ms startup each (spawn + environment, per file)
+             at least ~34.86s faster with isolate: false — reuses workers across files instead of one per file
+
+
+$ npm run build
+
+> idiomas@1.0.0 build
+> vite build && node scripts/vendor.mjs && node scripts/sw.mjs && node scripts/artifact.mjs
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 932 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-D5E1wVXH.js
+[plugin vite:singlefile] Inlining: style-DefYRB3R.css
+computing gzip size...
+dist/index.html  4,919.77 kB │ gzip: 1,568.92 kB
+
+✓ built in 5.77s
+dist/vendor/elevenlabs.js
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sw.js  15.71 kB │ gzip: 6.61 kB
+
+✓ built in 111ms
+dist/artifact.html 10241 KB
+
+$ wc -c dist/index.html dist/artifact.html
+ 4919835 dist/index.html
+10486960 dist/artifact.html
+15406795 total
+
+Playtest Chromium:
+A0 ms-fr-entrega cafe-fim
+A0 ms-fr-investigacao rendu
+A0 ms-fr-troca lavande
+A0 ms-fr-radio antenne
+A0 ms-fr-perdido autonome
+B1 ms-fr-entrega bistrot-fim
+B1 ms-fr-investigacao corrige
+B1 ms-fr-troca miel
+B1 ms-fr-radio bulletin
+B1 ms-fr-perdido ensemble
+Mundo (beta) → Aventura → Diário: 5 missões francesas, sem erro JS.

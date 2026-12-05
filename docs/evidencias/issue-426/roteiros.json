@@ -1,0 +1,471 @@
+{
+  "ambiente": "Chromium headless, celular 390×844, fallback Cidade 2.5D, sem GPU física nem rede externa",
+  "rotas": [
+    {
+      "nivel": "A0",
+      "id": "ms-fr-entrega",
+      "passos": [
+        "ms-fr-entrega-recolher",
+        "ms-fr-entrega-dois",
+        "ms-fr-entrega-reparar",
+        "ms-fr-entrega-confirmer",
+        "ms-fr-entrega-maos"
+      ],
+      "fim": "cafe-fim",
+      "recompensa": [
+        "ms-fr-entrega-sous-verre"
+      ],
+      "memoria": {
+        "npc": "sc-marcel",
+        "fato": "ms-fr-entrega-marcel"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-entrega-confirmer-ajuda",
+          "lingua": "fr",
+          "modalidade": "falar",
+          "alvo": "confirmar quantidade e hora",
+          "tipo": "assistida"
+        }
+      ],
+      "contratempo": true,
+      "reparo": true,
+      "recarregou": true,
+      "erros": 0
+    },
+    {
+      "nivel": "A0",
+      "id": "ms-fr-investigacao",
+      "passos": [
+        "ms-fr-investigacao-estante",
+        "ms-fr-investigacao-reparar",
+        "ms-fr-investigacao-temoin",
+        "ms-fr-investigacao-buscar-temoin",
+        "ms-fr-investigacao-entregar"
+      ],
+      "fim": "rendu",
+      "recompensa": [
+        "ms-fr-investigacao-marque-page"
+      ],
+      "memoria": {
+        "npc": "ines",
+        "fato": "ms-fr-investigacao-ines"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-investigacao-temoin-ajuda",
+          "lingua": "fr",
+          "modalidade": "falar",
+          "alvo": "confirmar o objeto devolvido",
+          "tipo": "assistida"
+        }
+      ],
+      "contratempo": true,
+      "reparo": true,
+      "recarregou": false,
+      "erros": 0
+    },
+    {
+      "nivel": "A0",
+      "id": "ms-fr-troca",
+      "passos": [
+        "ms-fr-troca-recolher",
+        "ms-fr-troca-exigir",
+        "ms-fr-troca-reparar",
+        "ms-fr-troca-negocier",
+        "ms-fr-troca-trocar"
+      ],
+      "fim": "lavande",
+      "recompensa": [
+        "ms-fr-troca-lavande"
+      ],
+      "memoria": {
+        "npc": "sc-odile",
+        "fato": "ms-fr-troca-accord"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-troca-negocier-ajuda",
+          "lingua": "fr",
+          "modalidade": "falar",
+          "alvo": "aceitar uma troca educadamente",
+          "tipo": "assistida"
+        }
+      ],
+      "contratempo": true,
+      "reparo": true,
+      "recarregou": false,
+      "erros": 0
+    },
+    {
+      "nivel": "A0",
+      "id": "ms-fr-radio",
+      "passos": [
+        "ms-fr-radio-cancelar",
+        "ms-fr-radio-reparar",
+        "ms-fr-radio-lire",
+        "ms-fr-radio-studio",
+        "ms-fr-radio-difundir"
+      ],
+      "fim": "antenne",
+      "recompensa": [
+        "ms-fr-radio-aimant"
+      ],
+      "memoria": {
+        "npc": "sc-theo",
+        "fato": "ms-fr-radio-theo"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-radio-lire-ajuda",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "compreender uma alteração na programação",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "ms-fr-radio-studio-ajuda",
+          "lingua": "fr",
+          "modalidade": "escrever",
+          "alvo": "completar a frase para anúncio oral",
+          "tipo": "assistida"
+        }
+      ],
+      "contratempo": true,
+      "reparo": true,
+      "recarregou": false,
+      "erros": 0
+    },
+    {
+      "nivel": "A0",
+      "id": "ms-fr-perdido",
+      "passos": [
+        "ms-fr-perdido-quai",
+        "ms-fr-perdido-reparar",
+        "ms-fr-perdido-diriger",
+        "ms-fr-perdido-guider"
+      ],
+      "fim": "autonome",
+      "recompensa": [
+        "ms-fr-perdido-plan"
+      ],
+      "memoria": {
+        "npc": "sc-bastien",
+        "fato": "ms-fr-perdido-bastien"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-perdido-diriger-ajuda",
+          "lingua": "fr",
+          "modalidade": "falar",
+          "alvo": "dar direções a uma viajante",
+          "tipo": "assistida"
+        }
+      ],
+      "contratempo": true,
+      "reparo": true,
+      "recarregou": false,
+      "erros": 0
+    },
+    {
+      "nivel": "B1",
+      "id": "ms-fr-entrega",
+      "passos": [
+        "ms-fr-entrega-recolher",
+        "ms-fr-entrega-bon",
+        "ms-fr-entrega-depositar"
+      ],
+      "fim": "bistrot-fim",
+      "recompensa": [
+        "ms-fr-entrega-recette"
+      ],
+      "memoria": {
+        "npc": "sc-colette",
+        "fato": "ms-fr-entrega-colette"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-entrega-bon",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "ler quantidade, prazo e destino",
+          "tipo": "independente"
+        }
+      ],
+      "contratempo": false,
+      "reparo": false,
+      "recarregou": false,
+      "erros": 0
+    },
+    {
+      "nivel": "B1",
+      "id": "ms-fr-investigacao",
+      "passos": [
+        "ms-fr-investigacao-ticket",
+        "ms-fr-investigacao-buscar-ticket",
+        "ms-fr-investigacao-depositar"
+      ],
+      "fim": "corrige",
+      "recompensa": [
+        "ms-fr-investigacao-plan"
+      ],
+      "memoria": {
+        "npc": "nadia",
+        "fato": "ms-fr-investigacao-nadia"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-investigacao-ticket-ajuda",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "inferir o destino de um objeto",
+          "tipo": "assistida"
+        }
+      ],
+      "contratempo": false,
+      "reparo": false,
+      "recarregou": false,
+      "erros": 1
+    },
+    {
+      "nivel": "B1",
+      "id": "ms-fr-troca",
+      "passos": [
+        "ms-fr-troca-recolher",
+        "ms-fr-troca-prix",
+        "ms-fr-troca-arrumar"
+      ],
+      "fim": "miel",
+      "recompensa": [
+        "ms-fr-troca-miel"
+      ],
+      "memoria": {
+        "npc": "sc-odile",
+        "fato": "ms-fr-troca-service"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-troca-prix",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "seguir instruções de troca e arrumação",
+          "tipo": "independente"
+        }
+      ],
+      "contratempo": false,
+      "reparo": false,
+      "recarregou": false,
+      "erros": 0
+    },
+    {
+      "nivel": "B1",
+      "id": "ms-fr-radio",
+      "passos": [
+        "ms-fr-radio-lire",
+        "ms-fr-radio-affiche",
+        "ms-fr-radio-publicar"
+      ],
+      "fim": "bulletin",
+      "recompensa": [
+        "ms-fr-radio-programme"
+      ],
+      "memoria": {
+        "npc": "sc-yasmine",
+        "fato": "ms-fr-radio-yasmine"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-radio-lire",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "compreender uma alteração na programação",
+          "tipo": "independente"
+        },
+        {
+          "edge": "ms-fr-radio-affiche",
+          "lingua": "fr",
+          "modalidade": "escrever",
+          "alvo": "redigir confirmação da atividade",
+          "tipo": "independente"
+        }
+      ],
+      "contratempo": false,
+      "reparo": false,
+      "recarregou": false,
+      "erros": 0
+    },
+    {
+      "nivel": "B1",
+      "id": "ms-fr-perdido",
+      "passos": [
+        "ms-fr-perdido-plan-lire",
+        "ms-fr-perdido-accompagner"
+      ],
+      "fim": "ensemble",
+      "recompensa": [
+        "ms-fr-perdido-journal"
+      ],
+      "memoria": {
+        "npc": "sc-gaspard",
+        "fato": "ms-fr-perdido-gaspard"
+      },
+      "evidencias": [
+        {
+          "edge": "ms-fr-perdido-plan-lire",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "interpretar instruções de direção",
+          "tipo": "independente"
+        }
+      ],
+      "contratempo": false,
+      "reparo": false,
+      "recarregou": false,
+      "erros": 0
+    }
+  ],
+  "erros": [],
+  "layout": [
+    {
+      "label": "ms-fr-entrega-falha",
+      "w": 364,
+      "scrollW": 364
+    },
+    {
+      "label": "ms-fr-investigacao-falha",
+      "w": 364,
+      "scrollW": 364
+    },
+    {
+      "label": "ms-fr-troca-falha",
+      "w": 364,
+      "scrollW": 364
+    },
+    {
+      "label": "ms-fr-radio-falha",
+      "w": 364,
+      "scrollW": 364
+    },
+    {
+      "label": "ms-fr-perdido-falha",
+      "w": 364,
+      "scrollW": 364
+    },
+    {
+      "label": "diario-A0",
+      "w": 364,
+      "scrollW": 364
+    },
+    {
+      "label": "diario-B1",
+      "w": 364,
+      "scrollW": 364
+    }
+  ],
+  "isolamento": [
+    {
+      "nivel": "A0",
+      "fr": [
+        {
+          "item": "ms-fr-entrega/ms-fr-entrega-confirmer",
+          "modalidade": "read",
+          "tipo": "assistida",
+          "formato": "escolha",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-investigacao/ms-fr-investigacao-temoin",
+          "modalidade": "read",
+          "tipo": "assistida",
+          "formato": "escolha",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-troca/ms-fr-troca-negocier",
+          "modalidade": "read",
+          "tipo": "assistida",
+          "formato": "escolha",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-radio/ms-fr-radio-lire",
+          "modalidade": "read",
+          "tipo": "assistida",
+          "formato": "escolha",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-radio/ms-fr-radio-studio",
+          "modalidade": "write",
+          "tipo": "assistida",
+          "formato": "digitada",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-perdido/ms-fr-perdido-diriger",
+          "modalidade": "read",
+          "tipo": "assistida",
+          "formato": "escolha",
+          "tentativas": 1
+        }
+      ],
+      "eventosDe": 0,
+      "chavesDeIntactas": true
+    },
+    {
+      "nivel": "B1",
+      "fr": [
+        {
+          "item": "ms-fr-entrega/ms-fr-entrega-bon",
+          "modalidade": "read",
+          "tipo": "independente",
+          "formato": "escolha",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-investigacao/ms-fr-investigacao-ticket",
+          "modalidade": "read",
+          "tipo": "assistida",
+          "formato": "escolha",
+          "tentativas": 2
+        },
+        {
+          "item": "ms-fr-troca/ms-fr-troca-prix",
+          "modalidade": "read",
+          "tipo": "independente",
+          "formato": "escolha",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-radio/ms-fr-radio-lire",
+          "modalidade": "read",
+          "tipo": "independente",
+          "formato": "escolha",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-radio/ms-fr-radio-affiche",
+          "modalidade": "write",
+          "tipo": "independente",
+          "formato": "digitada",
+          "tentativas": 1
+        },
+        {
+          "item": "ms-fr-perdido/ms-fr-perdido-plan-lire",
+          "modalidade": "read",
+          "tipo": "independente",
+          "formato": "escolha",
+          "tentativas": 1
+        }
+      ],
+      "eventosDe": 0,
+      "chavesDeIntactas": true
+    }
+  ],
+  "memoriasA0": 5,
+  "memoriasB1": 5,
+  "alemao": {
+    "cartoes": 10,
+    "francesas": 0
+  }
+}

@@ -26,6 +26,8 @@ export interface PilotLine {
   npc?: string
   lingua: 'de' | 'fr'
   modalidade: 'ouvir' | 'ler' | 'falar' | 'escrever' // escrever: frase-modelo guiada do Diretor
+  /** Lacuna de produção escrita controlada; alternativas ficam disponíveis como ajuda. */
+  respostaDigitada?: boolean
   cena?: string // intenção da cena, para a direção de voz
   nivel: Record<PilotLevel, LineVariant>
 }

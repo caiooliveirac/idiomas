@@ -1,0 +1,657 @@
+{
+  "meio": "Chromium headless, fallback 2.5D, escala 1, sem GPU física",
+  "rotas": [
+    {
+      "id": "ms-entrega",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-entrega-caixa-fim",
+      "caminho": "Ler a etiqueta e usar a caixa azul",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": true,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-investigacao",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-investigacao-fim-testemunha",
+      "caminho": "Entrevistar o jardineiro",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": false,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-encomenda",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-encomenda-fim-novo",
+      "caminho": "Comprar na feira (4 €)",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": true,
+      "evidencias": [
+        "assistida",
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-troca",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-troca-fim-acordo",
+      "caminho": "Negociar um favor em troca de uma prova",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": true,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-emprego",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-emprego-fim-organizacao",
+      "caminho": "Organizar os guarda-chuvas pela lista",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": false,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-vizinho",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-vizinho-fim-proprio",
+      "caminho": "Ler o recado e levar os vasos",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": false,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-malentendido",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-malentendido-fim-objeto",
+      "caminho": "Comparar os cartões e mostrar o objeto certo",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": false,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-perdido",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-perdido-fim-mapa",
+      "caminho": "Usar o mapa e o Schwabentor como referência",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": true,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-festa",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-festa-fim-bebidas",
+      "caminho": "Preparar a mesa de bebidas com Dina",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": false,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-segredo",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-segredo-fim-guardar",
+      "caminho": "Guardar a dobradura e o segredo",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": true,
+      "evidencias": [
+        "assistida"
+      ]
+    },
+    {
+      "id": "ms-entrega",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-entrega-maos",
+      "caminho": "Confirmar com Hannes e entregar em mãos",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": true,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-investigacao",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-investigacao-fim-registro",
+      "caminho": "Cruzar o número da placa com o registro",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-encomenda",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-encomenda-fim-feito",
+      "caminho": "Encomendar na oficina de Suse",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente",
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-troca",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-troca-fim-cadeia",
+      "caminho": "Trocar linha por algodão e algodão por gravura",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-emprego",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-emprego-fim-atendimento",
+      "caminho": "Conferir fichas e atender os visitantes",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-vizinho",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-vizinho-fim-juntos",
+      "caminho": "Dividir o favor com Oskar",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-malentendido",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-malentendido-fim-conversa",
+      "caminho": "Esclarecer as palavras com Lea",
+      "falhou": true,
+      "reparou": true,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-perdido",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-perdido-fim-acompanhada",
+      "caminho": "Pedir o caminho e acompanhar Sana",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-festa",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-festa-fim-adivinhas",
+      "caminho": "Combinar uma roda de adivinhas com Milo",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-segredo",
+      "nivel": "B1",
+      "largura": 1280,
+      "final": "ms-segredo-fim-contar",
+      "caminho": "Contar só a Ida, com permissão",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-encomenda",
+      "nivel": "B1",
+      "largura": 320,
+      "final": "ms-encomenda-fim-usado",
+      "caminho": "Buscar um peso de papel nas doações",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente",
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-vizinho",
+      "nivel": "B1",
+      "largura": 320,
+      "final": "ms-vizinho-fim-emprestimo",
+      "caminho": "Emprestar o carrinho a Marlene",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-segredo",
+      "nivel": "B1",
+      "largura": 320,
+      "final": "ms-segredo-fim-devolver",
+      "caminho": "Devolver a caixa e deixar o assunto com Elke",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": []
+    },
+    {
+      "id": "ms-troca",
+      "nivel": "B1",
+      "largura": 390,
+      "final": "ms-troca-fim-cadeia",
+      "caminho": "Trocar linha por algodão e algodão por gravura",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    },
+    {
+      "id": "ms-investigacao",
+      "nivel": "B1",
+      "largura": 390,
+      "final": "ms-investigacao-fim-registro",
+      "caminho": "Cruzar o número da placa com o registro",
+      "falhou": false,
+      "reparou": false,
+      "recarregou": false,
+      "evidencias": [
+        "independente"
+      ]
+    }
+  ],
+  "adversarial": {
+    "emprego_elogio_exposto_na_casa": true,
+    "cesto_e_atalho_com_evidencia": true,
+    "voltar_apos_traducao": {
+      "runTipo": "assistida",
+      "logTipo": "assistida",
+      "hints": 1
+    },
+    "erro_antes_acerto": {
+      "runTipo": "assistida",
+      "logTipo": "assistida",
+      "tentativas": 2,
+      "hints": 1
+    },
+    "reload_apos_ver_texto_ouvir": {
+      "runTipo": "assistida",
+      "logTipo": "assistida",
+      "hints": 1
+    }
+  },
+  "layout": [
+    {
+      "label": "diario-a0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-entrega-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-entrega-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-investigacao-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-investigacao-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-encomenda-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-encomenda-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-troca-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-troca-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-emprego-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-emprego-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-vizinho-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-vizinho-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-malentendido-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-malentendido-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-perdido-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-perdido-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-festa-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-festa-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-segredo-A0-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "ms-segredo-falha-390",
+      "width": 390,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 364,
+        "clientW": 364
+      }
+    },
+    {
+      "label": "diario-b1-desktop-1280",
+      "width": 1280,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 898,
+        "clientW": 898
+      }
+    },
+    {
+      "label": "ms-entrega-falha-1280",
+      "width": 1280,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 898,
+        "clientW": 898
+      }
+    },
+    {
+      "label": "ms-malentendido-falha-1280",
+      "width": 1280,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 898,
+        "clientW": 898
+      }
+    },
+    {
+      "label": "diario-b1-320",
+      "width": 320,
+      "closeSvg": {
+        "w": 16,
+        "h": 16
+      },
+      "win": {
+        "scrollW": 294,
+        "clientW": 294
+      }
+    }
+  ],
+  "isolamento": {
+    "fr": "zero cartões de Freiburg no caderno francês"
+  },
+  "erros": []
+}

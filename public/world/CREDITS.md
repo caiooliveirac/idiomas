@@ -79,9 +79,11 @@ Autor, licença, origem, bytes, sha256 e triângulos de cada arquivo ficam em `h
 - "Figurante base: homem adulto", "Figurante base: senhor idoso" e "Figurante base: jovem estudante": mesmas condições (Meshy Pro), usados como base dos figurantes recoloridos.
 - Figurantes sem nome (issue #156): os mesmos quatro personagens do Meshy, recoloridos em tempo real por uma máscara de regiões (`<id>.regions.png`, derivada da textura de cada um por `scripts/world/npc_variants.py`). Nenhum arquivo novo de terceiros; o crédito acima vale para eles.
 
-## Altstadt do Mundo (beta) (W24, D-94)
+## Freiburg · Münsterplatz do Mundo (beta) (W24, D-94)
 
 A arquitetura, as placas, os móveis, a fonte, o terreno, os campos, o arco e as variantes locais de vegetação são arte original do **Projeto Idiomas**, sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), produzida pelas receitas de `src/views/worldConnected/visual/`. O Viajante e os moradores usam `adventurer` e `worker` do **Quaternius**, CC0 1.0, com novas paletas. Os créditos, as fontes e os hashes desses dois modelos estão na tabela do kit e em `src/lib/world/kit.json`.
+
+A estilização Freiburg (#328: Münster, Kaufhaus, fachadas, Marktstände, Bächle, Haltestelle e Schlossberg) acrescenta somente receitas originais CC0 do Projeto Idiomas, sem dados OSM, fotos, modelos ou binários novos. [Referências e limites da estilização](../../docs/mundo-freiburg.md).
 
 O pacote opcional fica em `IDIOMAS_WORLD_DIR/regions/de/de-altstadt/`. Os hashes abaixo correspondem à revisão aferida no ensaio da #150. O [manifesto servido](/world/regions/de/de-altstadt/manifest.json) registra os hashes de cada conversão, os da fonte e todas as modificações.
 
@@ -98,3 +100,15 @@ O software de transcodificação **Basis Universal**, da **Binomial LLC**, acomp
 O **Projeto Idiomas** criou as fachadas, as placas, o quiosque, a ponte, os campos e o desenho SVG do atlas para esta Campanha. A arte original usa [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os personagens `adventurer` e `worker` vêm do kit CC0 de **Quaternius**. Os autores, origens e hashes dos modelos estão em `src/lib/world/kit.json`.
 
 O pacote opcional de Saint-Claire fica em `IDIOMAS_WORLD_DIR/regions/fr/fr-saint-claire/`. Usa as mesmas conversões CC0 de *White Plaster Rough 01* de **Rob Tuytel / Poly Haven** e o mesmo runtime **Basis Universal** (Apache 2.0) creditados acima. O [manifesto francês servido](/world/regions/fr/fr-saint-claire/manifest.json) registra os cinco arquivos com seus hashes de origem e de conversão, incluindo o texto da licença do software. As receitas locais e o atlas dispensam novos arquivos binários.
+
+## Interior da Apotheke (W24, D-95, #327)
+
+Piso, paredes recortadas, porta, balcão, estoque, aviso de horários e móveis são receitas originais do **Projeto Idiomas**, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), em `src/views/worldConnected/visual/interior.ts` e dados em `src/lib/world/regions/interiors/apotheke.ts`. Viajante e Frau Vogel usam `adventurer` e `woman` do kit **Quaternius** (CC0 1.0); origem e SHA-256 permanecem em `src/lib/world/kit.json`. Nenhum binário novo.
+
+## Palco de Freiburg — O relógio que ninguém buscou (#359)
+
+Fachadas da oficina e antiquário, sala lateral, Weinstube, relógios, livro, papel, escaninho, aviso da feira, retrato estilizado, cadeiras, barquinho, gata e placas são receitas procedurais originais do Projeto Idiomas, CC0 1.0, em `src/views/worldConnected/visual/{buildings,interior,story}.ts`. Usam apenas o kit Quaternius já creditado (`worker`, `woman`, `adventurer`); nenhum binário, fotografia ou asset externo novo. Os estabelecimentos e os personagens desta história são ficcionais.
+
+## Linha Freiburg ↔ Saint-Claire e ato francês (#381)
+
+Gare, via estilizada, adereços de papel, álbum, cópias, pão, xícaras, relógio e as três salas francesas são receitas originais do Projeto Idiomas (CC0 1.0), em `src/views/worldConnected/visual/{interior,story}.ts`. A cabine ilustrada e a paisagem em movimento são SVG/CSS originais do Projeto Idiomas em `src/views/worldConnected/TrainScene.tsx` e `connectedGame.css`, CC0 1.0. O mesmo kit Quaternius já creditado fornece os personagens 3D. Sem arquivos de jogo adicionais, imagens de pessoas reais ou dados ferroviários reais.

@@ -25,7 +25,7 @@ import {
 const docs = vi.hoisted(() => new Map<string, unknown>())
 vi.mock('../../store', () => ({
   get: vi.fn(async (path: string) => structuredClone(docs.get(path) ?? null)),
-  put: vi.fn((path: string, data: unknown) => { docs.set(path, structuredClone(data)) }),
+  put: vi.fn(async (path: string, data: unknown) => { docs.set(path, structuredClone(data)); return true }),
   setNow: vi.fn(async (path: string, data: unknown) => { docs.set(path, structuredClone(data)) }),
 }))
 
@@ -306,7 +306,7 @@ describe('Peça de ofício no capítulo de 1845 (#301)', () => {
     expect(praticarVisita1845(def, naTarefaComAjuda, AO.encaminhar, log)).toEqual(logIndependente)
 
     // Persistência em rpg/skills
-    saveSkills(logIndependente)
+    expect(await saveSkills(logIndependente)).toBe(true)
     expect(docs.get(SKILLS_PATH)).toEqual(logIndependente)
     expect(await loadSkills()).toEqual(logIndependente)
 
