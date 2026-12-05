@@ -399,3 +399,8 @@ button.chip:hover { border-color: var(--line2) }
 .hud-gym { min-height: 0; gap: 12px }
 .hud-gym .input { background: #fffdf8; color: #1b1a16 }
 .hud-gym, .hud-speak, .hud-read { max-width: 720px; justify-self: center }
+/* W23: modo foto, só um botão discreto para voltar */
+.hud-photo-exit { position: absolute; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+  background: rgb(20 19 17 / .45); color: #f4efe4; font-size: 12.5px; font-weight: 600; border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(6px); opacity: .7 }
+.hud-photo-exit:hover, .hud-photo-exit:focus-visible { opacity: 1 }
+.hud-photo-exit kbd { font: 600 10px/1 "Schibsted Grotesk", system-ui; opacity: .7 }

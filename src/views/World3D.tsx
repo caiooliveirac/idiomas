@@ -178,7 +178,13 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
   const [enc, setEnc] = useState<null | { kind: EncKind; place: string }>(null)
   useSessionHold('mundo', !!room || !!talk || !!enc)
-  const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
+  // modo foto (W23, direção de arte): cena limpa, sem HUD nem etiquetas, para revisar o visual
+  const [photo, setPhoto] = useState(false)
+  useEffect(() => { eng.current?.setTags(!photo) }, [photo, ready])
+  useEffect(() => { if (!play) setPhoto(false) }, [play])
+  // rastreador recolhido por padrão (direção de arte: a cena primeiro); a escolha fica gravada
+  const [trackOpen, setTrackOpenS] = useState(() => { try { return localStorage.getItem('idiomas.mundo.rastreador') === '1' } catch { return false } })
+  const setTrackOpen = (b: boolean) => { setTrackOpenS(b); try { localStorage.setItem('idiomas.mundo.rastreador', b ? '1' : '0') } catch { /* */ } }
   const [banner, setBanner] = useState(false)
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   const lang = byCode(p.code)
@@ -391,6 +397,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
       if (enc) return // o encontro cuida do próprio teclado (Esc, espaço, 1–4)
       const k = e.key.toLowerCase()
+      if (photo) { if (k === 'escape' || k === 'p') { e.preventDefault(); setPhoto(false) } return }
       if (k === 'escape') {
         if (chat) setChat(null)
         else if (room) { if (!(e.target as HTMLElement)?.closest?.('.hud-room-b')) leaveRoom() }
@@ -401,6 +408,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       }
       if (room || chat || talk) return
       if ((k === 'enter' || k === 'f') && !engNear && placeNear && !win && !(e.target as HTMLElement)?.closest?.('button, a')) { e.preventDefault(); setTalk(placeNear); return }
+      if (k === 'p' && !win) { e.preventDefault(); setPhoto(true); return }
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
       const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', u: 'adv' }
@@ -460,7 +468,10 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
           </div>
         )}
 
-        {play && !room && !enc && (
+        {play && photo && !room && !enc && (
+          <button className="hud-photo-exit" onClick={() => setPhoto(false)} aria-label="Sair do modo foto (P ou Esc)"><Icon n="close" size={16} />Modo foto{!coarse && <kbd>P</kbd>}</button>
+        )}
+        {play && !photo && !room && !enc && (
           <div className="hud-root">
             {ready && !ready.kit && <div className="hud-panel hud-note">Modelos 3D indisponíveis aqui: bonecos simples.</div>}
             {banner && <div className="hud-banner" aria-hidden><span className="kicker !text-[#f4efe4cc]">{p.title}</span><b className="display" style={{ fontFamily: lang?.font }}>{world.title}</b></div>}
@@ -591,6 +602,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                     <span className="seg" role="group" aria-label="Gráficos">{(['alta', 'leve'] as const).map(x => <button key={x} aria-pressed={q === x} onClick={() => { eng.current?.setQuality(x); setQ(x) }}>{x === 'alta' ? 'Alta' : 'Leve'}</button>)}</span>
                   </div>
                   <div className="flex justify-between items-center gap-3"><span>Vista</span>{p.toggle}</div>
+                  <div className="flex justify-between items-center gap-3"><span>Modo foto <span className="text-muted">(cena sem interface{coarse ? '' : ', tecla P'})</span></span>
+                    <button className="btn sm" onClick={() => { setWin(null); setPhoto(true) }}>Abrir</button>
+                  </div>
                   <p className="text-muted text-[12.5px]">{coarse
                     ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador ou no mapa para ir até lá.'
                     : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, Q/E ou arrastar para girar, roda para aproximar, Enter para falar. 1–5 abrem as skills, C ficha, K skills, J diário, M mapa, B fera, Esc fecha.'}</p>
