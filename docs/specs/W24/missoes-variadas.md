@@ -1,0 +1,48 @@
+# W24 · Dez missões autorais de Freiburg (#391)
+
+RPG-08/17/22 · Ficção contemporânea em lugares de Freiburg, alemão como piloto. Base: [motor de quest multirrota](missao-multirrota-exemplo.md), [simulação anti-softlock](simulacao-anti-softlock.md) e [backlog RPG](../../rpg-visao-backlog.md). Sem pesquisa adicional nesta implementação.
+
+- [x] Entrega — Os programas do coreto (`ms-entrega`)
+- [x] Investigação — A placa das aves (`ms-investigacao`)
+- [x] Encomenda — Um peso para as folhas (`ms-encomenda`)
+- [x] Troca — De banca em banca (`ms-troca`)
+- [x] Emprego de um dia — O turno dos guarda-chuvas (`ms-emprego`)
+- [x] Ajudar vizinho — Um canto para os vasos (`ms-vizinho`)
+- [x] Mal-entendido de idioma — Xícara ou bolsa? (`ms-malentendido`)
+- [x] Perdido na cidade — A torre certa (`ms-perdido`)
+- [x] Festa — Um lugar no Hoffest (`ms-festa`)
+- [x] Segredo de família — As raposas de papel (`ms-segredo`)
+
+## Handoff t1 → t2
+
+- Uma missão por arquivo em `src/lib/rpg/packs/missoes/`, exportando um `MissaoDef` de `tipos.ts`. Importe e acrescente **uma entrada** em `CONTEUDO` do `index.ts`; `MISSOES`, `MISSOES_PACK`, cartões e testes surgem daí. A lista `finais` associa id do nó terminal ao rótulo em português; `falhas` associa nó de erro a `aconteceu` e `reparo`. O Diário usa esses dados, não deduz a rota pelo texto da fala.
+- Use `FREIBURG` (língua/região nos dados), lugares de `LUGARES`, ids `ms-…` únicos, cinco níveis de ajuda (`H`); `comAjuda(edge, line, alvo)` gera a gêmea `-ajuda` com mesmos efeitos/op. Cada desafio tem `PilotLine` A0/B1, glosa e unidades presentes no texto. Fatos de `marca` entram em `fatos`; `lembra` tem fala em `memoria`. Itens críticos protegidos; recompensas finais pela operação idempotente já existente. Evite `requer` de um item que a própria operação já consumiu (reenvio); `tomar` já verifica saldo.
+- `caminhos.ts` percorre estados lógicos simples (nó, checkpoint, flags, itens e ops), não apenas nós: ciclos sem progresso são cortados, convergências mantêm cada sequência. Testa contextos estáveis de skill/evento/companhia; `validate` continua cobrindo todas as recuperações e desaparecimento de recursos/NPCs. `missoes.test.ts` e `Missoes.test.ts` são orientados pela lista.
+- Saves existentes `rpg/quest-<id>`, `rpg/inv`, `rpg/bonds`, `rpg/prov`. O nó final identifica a rota sem migração; a evidência só vem de desafio, sem XP por clique. A tela de missão usa o motor atual; a #342 continua dona exclusivamente do gerador procedural em `diretor/`.
+- O handoff está concluído em t2 (#409): cinco arquivos, registro pela lista, capturas e revisão dos cartões. O Diretor de Mundo continua fora do escopo.
+
+### Ciclo 1 — conteúdo
+Crítica: a recuperação com inventário/flags preservados não pode depender do NPC nem consumir o mesmo item novamente. Refinamento: recipientes/avisos autorizados, item crítico protegido, aquisição com op compartilhada e retomada na entrega; testes exercitam todos os estados/rotas.
+
+### Ciclo 2 — Diário e navegador
+Crítica: o player não deve receber mais cinco botões soltos, perder o estado ao alternar ou precisar rolar horizontalmente para ler a reparação. Refinamento: cartões recolhíveis, cache de Runs por id, save imediato das escolhas, texto de contratempo e botões com quebra de linha. Roteiros reais em [issue-392](../../evidencias/issue-392/).
+
+## t2 — Gente e conversa (#409)
+
+| Missão | Caminhos de natureza distinta / desfechos | Contratempo jogável |
+|---|---|---|
+| Vizinho | Ler o favor e levar os vasinhos (muda de hortelã); negociar a divisão (Oskar lembra do trabalho a dois); emprestar o carrinho da Bolsa, devolvido ao armário (placa de barro). | Vaso atrapalha a porta; afastar os vasos e voltar ao recado. Mesmo se perder o carrinho, o favor tem solução sem objeto. |
+| Mal-entendido | Confirmar com Lea que `die Tasse` é xícara, não `die Tasche` (bolsa), ou comparar os cartões/objetos pelo lugar onde estão. Porta-copo ou cartão ilustrado; memórias distintas. | Oferecer a bolsa é parte da história; esclarecer a palavra é a ação de reparo em ambos os caminhos. Nenhuma evidência antes da correção. |
+| Perdido | Pedir orientação a um morador e caminhar junto (gratidão de Sana) ou ler o mapa e ajudar Sana a guiar a caminhada pelo Schwabentor (mapa de bolso). | Chegada à Augustinerplatz em vez da Münsterplatz; voltar a pé à Gerberau e confirmar a direção. |
+| Festa | Ler a solicitação e levar copos do armário à mesa (Dina e seu copo pintado); combinar uma roda de adivinhas depois do trabalho (Milo e seu livrinho). | Música alta incomoda quem ainda trabalha; baixar o volume e escolher como preparar a festa. Nenhum evento ou hora real como requisito. |
+| Segredo | Contar a Ida em particular com autorização de Elke; guardar uma raposinha oferecida e manter a autoria em segredo; devolver a caixa fechada e deixar a conversa com Elke. Cada final tem um fato lembrado distinto. | Começar a abrir a caixa em público; fechar antes de expor o conteúdo, pedir desculpa e sair da roda. |
+
+### Ciclo 1 (t2) — conteúdo
+Crítica: a rota de empréstimo precisa usar um objeto real do inventário sem virar requisito geral; a terceira escolha da família precisa respeitar a autoria mesmo se o jogador mudar de ideia após conversar. Refinamento: carrinho opcional com consumo no empréstimo e volta ao recado se ausente; caixa protegida, devolvida em todos os finais, permissão privada declarada por fato e recado reservado autorizado. O engano Tasse/Tasche precede os desafios por construção. Ensino A0/B1 usa unidades já existentes, sem novos contratos.
+
+### Ciclo 2 (t2) — Diário, linguagem e consequências
+Crítica: dez cartões em lista única exigem muita rolagem no celular, e a etiqueta de unidade praticada precisa corresponder à função linguística, não só a uma palavra encontrada na fala. Refinamento: grupos "Afazeres e ofícios" / "Gente e conversa", filtro com contagem global e por grupo, microcopy dos dez cartões e reparos. Ajustes nas falas e glosas para vincular favor, devolução, desculpa, localização, direção, hora e acordo às unidades do currículo. Os testes também verificam as três memórias exclusivas, a caixa devolvida, a diferença entre as duas palavras, a contribuição da festa e a volta da praça errada. Reaproveitado o save de Run, Bolsa, procedência e Pessoas. O check integral encontrou sobrenome reservado à moradora gerada; Marlene passou a Hager, sem alterar o ID nem as rotas da personagem, e o teste de moradores passou.
+
+**Evidências locais:** [dez contratempos](../../evidencias/issue-391/README.md) e [roteiros, enumeração e capturas complementares da t2](../../evidencias/issue-409/README.md). As cinco primeiras missões foram reexecutadas na UI junto das novas missões para verificar os dez cartões após o agrupamento e atualizar a microcopy das capturas.
+
+**Próxima ação / pendências:** t3 (#415) concluída: as dez missões foram jogadas em 25 rotas no navegador (A0/B1, celular/desktop, com recargas e reparos), com correções de evidência assistida, desafios linguísticos obrigatórios em troca/investigação/encomenda, alemão/glosas, botão Fechar móvel, testes e recaptura das 10 telas em [issue-391](../../evidencias/issue-391/README.md) e [issue-415](../../evidencias/issue-415/README.md). A publicação/integração é do orquestrador; aprendizagem humana, revisão de falante nativo, áudio online e FPS em aparelho físico continuam não comprovados. Este lote autoral é intencionalmente alemão/Freiburg; os outros 24 cadernos não recebem essas missões.

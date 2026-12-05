@@ -396,7 +396,12 @@
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
       "prs": [],
-      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas"
+      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas",
+      "missoes391": {
+        "spec": "docs/specs/W24/missoes-variadas.md",
+        "state": "t1 (#392) + t2 (#409): dez missões autorais de Freiburg, enumerador, Diário agrupado e testes locais; revisão t3 pendente",
+        "next": "t3 revisar as dez, alemão, reparos, memória e evidências; integração e publicação pelo orquestrador"
+      }
     },
     {
       "id": "W25",

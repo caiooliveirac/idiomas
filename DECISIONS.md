@@ -367,6 +367,7 @@ Detalhe e checklist: `docs/specs/W22-pwa.md`. Desenho e descartes: `docs/missoes
 **Motivo.** O backlog pede economia de suporte ao loop de exploração (RPG-06), compra como uma das rotas de quest multirrota (RPG-22) e utilidade visível para o que se coleta (RPG-16). A D-84 deixava loja fora da Campanha para não misturar recompensa com maestria (D-03, I-114); separar as moedas preserva isso.
 **Gatilho para rever.** Euro virar o motivo principal de jogar (playtest RPG-14 mostrar repetição de rota pelo maior pagamento), aparecer qualquer caminho de euro para XP ou de XP para euro, ou o multiplayer exigir mercado entre jogadores.
 
+**Fronteira #391/#342 (W24).** Missões autorais fixas de Freiburg vivem em `src/lib/rpg/packs/missoes/` e usam o motor/validador existentes; o Diretor de Mundo (#342, `src/lib/rpg/diretor/`) é dono do conteúdo procedural, não destas missões.
 **Reencontro de objeto (#318/#357, 2026-12-05).** Só a recuperação concluída de card contextual vencido chama `rateCard`: Good (3) = produção correta sem pista/consulta; Hard (2) = produção correta com pista ou reconhecimento correto; Again (1) = erro, esquecimento explícito ou conclusão após consultar a solução; exposição, saída sem tentativa, conversa livre e card novo/futuro não agendam. Uma nota por idioma/card/vencimento (`npc-review:<lang>:<cardId>:<due>`), sem Easy automático nem bloqueio narrativo.
 
 ## D-93 · Conversa por voz com NPCs âncora pelos agentes da ElevenLabs (2026-12-05, RPG-05/13/29; completa a D-90)

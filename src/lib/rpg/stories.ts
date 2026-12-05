@@ -39,6 +39,7 @@ import { melhoriasPack } from './melhorias'
 import { HISTORIA_1845_PACK } from './packs/historia-1845'
 import { dominoPack } from './domino'
 import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
+import { MISSOES_PACK } from './packs/missoes'
 import { diretorPack } from './diretor/registry'
 
 export interface Npc { nome: string; papel: string; lingua: string }
@@ -154,6 +155,7 @@ export const PACKS: StoryPack[] = [
   HISTORIA_1845_PACK,
   dominoPack,
   HISTORIA_1845_OFICIO_PACK,
+  MISSOES_PACK,
   diretorPack,
 ]
 

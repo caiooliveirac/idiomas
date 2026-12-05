@@ -253,8 +253,8 @@ export function GameWindow({ title, icon, sub, onClose, wide, children, actions 
       <div ref={ref} onKeyDown={containTab} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={'hud-win ' + (wide ? 'wide' : '')}>
         <header className="hud-win-h">
           <span className="hud-win-ic"><Icon n={icon} size={20} /></span>
-          <span className="min-w-0"><b className="display text-[19px] leading-tight block truncate">{title}</b>{sub && <span className="text-[12.5px] text-muted block truncate">{sub}</span>}</span>
-          <span className="ml-auto flex gap-1.5 items-center">{actions}<button className="btn sm ghost" onClick={onClose} aria-label="Fechar (Esc)"><Icon n="close" size={16} /></button></span>
+          <span className="min-w-0 flex-1"><b className="display text-[19px] leading-tight block truncate">{title}</b>{sub && <span className="text-[12.5px] text-muted block truncate">{sub}</span>}</span>
+          <span className="ml-auto flex gap-1.5 items-center shrink-0">{actions}<button className="btn sm ghost shrink-0" onClick={onClose} aria-label="Fechar (Esc)"><Icon n="close" size={16} /></button></span>
         </header>
         <div className="hud-win-b">{children}</div>
       </div>
