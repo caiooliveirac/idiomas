@@ -122,13 +122,37 @@ export default {
     // posição da cidade legada com uma comparação apenas do nome do mapa.
     if (process.env.PORTAO_T2_POSICAO === 'movida') {
       assert.ok(local, 'Sonda de coordenadas exige o modo 3D')
-      await page.keyboard.down('ArrowLeft')
-      await page.waitForTimeout(6000)
-      await page.keyboard.up('ArrowLeft')
-      await page.waitForTimeout(500)
-      const moved = await position(ctx)
+      // Em SwiftShader, 6 s de tecla podem equivaler a poucos passos do
+      // motor. Escolhe um ponto de chão pelo mapa real, que mantém destino
+      // até chegar. Não modifica pose nem lê a memória interna do engine.
+      if (ctx.perfil.tamanho === 'desktop') await page.keyboard.press('m')
+      else await menu(ctx, /^Mapa\b/)
+      const map = page.locator('.hud-map')
+      await textVisible(map.locator('.hud-map-me'))
+      const point = await map.evaluate(el => {
+        const plaza = el.querySelector('.hud-map-plaza')
+        const r = el.getBoundingClientRect()
+        const n = prop => parseFloat(plaza.style[prop])
+        for (const dx of [-6, 6, -8, 8]) {
+          const x = n('left') + n('width') * (0.5 + dx / 26)
+          const y = n('top') + n('height') / 2
+          if (x > 15 && x < r.width - 15 && y > 15 && y < r.height - 15 &&
+              !document.elementFromPoint(r.left + x, r.top + y)?.closest('button')) return { x, y }
+        }
+        return null
+      })
+      assert.ok(point, 'Sonda: nenhum ponto livre no mapa')
+      if (ctx.perfil.tamanho === 'desktop') await map.click({ position: point })
+      else await map.tap({ position: point })
+      await page.getByRole('dialog').waitFor({ state: 'hidden' })
+      let moved
+      for (let i = 0; i < 3; i++) {
+        await page.waitForTimeout(20000) // apenas a sonda; tempo de andar em software
+        moved = await position(ctx)
+        ctx.note('Sonda deslocamento: ' + JSON.stringify({ inicial: local, movida: moved, segundos: (i + 1) * 20 }))
+        if (dist(local, moved) > 2) break
+      }
       assert.ok(dist(local, moved) > 2, 'Sonda não conseguiu deslocar personagem')
-      ctx.note('Sonda deslocamento: ' + JSON.stringify({ inicial: local, movida: moved }))
       local = moved
     }
     if (ctx.perfil.tamanho === 'celular') await ctx.shot('jogo')
