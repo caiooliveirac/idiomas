@@ -4,7 +4,7 @@ Pedido do Caio: "ainda precisamos melhorar balão de conversa, entrada em missã
 
 ## Desenho
 
-- **Jogar = tela cheia.** O botão "Jogar" põe a cena em `position: fixed` sobre o app (no celular, pede também a tela cheia do navegador). A página não rola por baixo. O app lembra se você saiu jogando; Esc ou o botão de sair volta à página da Campanha.
+- **Entrada do jogo.** Abrir a URL ou `/#jogar` mostra a cidade no viewport do idioma atual. O menu reúne mapa, aventura, bolsa, ofícios, árvore e níveis. Esc fecha a janela aberta ou abre o menu na praça. A opção Tela cheia solicita o modo nativo do navegador por gesto. Sair para a Campanha abre `/#campanha` e Meu caderno abre `/#hoje`. O atalho de estudo continua respeitando a fila de revisão.
 - **HUD em vidro escuro, janelas em papel.** O que fica sobre a cena é vidro escuro fino com a cor do idioma como acento. As janelas (ficha, skills, fera, mapa, diário, ajustes) abrem como a página do caderno, com a faixa da cor do idioma.
 - **Canto superior esquerdo:** retrato com Base Lv, Job Lv, classe, foco, barra de XP de maestria até o próximo nível e os 7 dias da semana (meta e cumpridos).
 - **Canto superior direito:** minimapa preso ao jogador (norte para cima, seta do jogador, cone da câmera, prédios da Campanha na cor do idioma, ! desafio, ◆ missão, ✓ feito; marcas fora do alcance ficam na borda). Embaixo, o rastreador: HP da fera, missões do dia com o progresso e os moradores com desafio. Toque numa linha e o boneco anda até lá.

@@ -16,6 +16,8 @@ async function play(mobile) {
   try {
     const viewport = mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 }
     const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce' })
+    // Usa o perfil gráfico leve do motor quando o Chromium do CI renderiza por software.
+    await context.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 2 }))
     const page = await context.newPage()
     page.setDefaultTimeout(45_000)
     const errors = []

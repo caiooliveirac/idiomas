@@ -1,6 +1,6 @@
 // W23: a interface de jogo por cima do mundo 3D (ficha, minimapa, rastreador, barra de skills, balão, janelas).
 // Tudo aqui só mostra números que já existem (W08, D-81, D-84) e abre as abas onde a evidência acontece; nada paga XP.
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { TRACKS, TRACK_PT, type Track } from '../../../lib/game/economy'
 import { CLASS_PT, JOB_MAX, STAT_MAX, type Sheet } from '../../../lib/game/levels'
 import type { BeastView, Gear } from '../../../lib/game/rpg'
@@ -203,13 +203,52 @@ export function MenuButton({ icon, label, k, onClick, badge }: { icon: IconName;
   )
 }
 
+// Durante a troca de janelas, a nova herda o controle que abriu a primeira.
+let focusReturn: { dialog: HTMLElement; trigger: HTMLElement } | null = null
+
+function containTab(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
+  const dialog = event.currentTarget
+  const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
+    'button, a[href], input, select, textarea, summary, iframe, [contenteditable="true"], [tabindex]'
+  )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') &&
+    el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible')
+  const first = controls[0] || dialog
+  const last = controls[controls.length - 1] || dialog
+  const focus = document.activeElement
+  if (event.shiftKey ? focus !== first && focus !== dialog : focus !== last) return
+  event.preventDefault()
+  const target = event.shiftKey ? last : first
+  target.focus({ preventScroll: true })
+}
+
 /** Janela de jogo (caderno aberto sobre a cena). */
 export function GameWindow({ title, icon, sub, onClose, wide, children, actions }: { title: ReactNode; icon: IconName; sub?: ReactNode; onClose: () => void; wide?: boolean; children: ReactNode; actions?: ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null)
-  useEffect(() => { ref.current?.focus() }, [])
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    const active = document.activeElement
+    const handoff = focusReturn
+    focusReturn = null
+    const trigger = handoff && (active === document.body || handoff.dialog.contains(active))
+      ? handoff.trigger
+      : active instanceof HTMLElement && active !== document.body ? active : null
+    if (!dialog.contains(active)) dialog.focus({ preventScroll: true })
+    return () => {
+      if (!trigger || (document.activeElement !== document.body && !dialog.contains(document.activeElement))) return
+      const returning = { dialog, trigger }
+      focusReturn = returning
+      queueMicrotask(() => {
+        if (focusReturn !== returning) return
+        focusReturn = null
+        if (document.activeElement !== document.body || !trigger.isConnected || trigger.closest('[inert]')) return
+        trigger.focus({ preventScroll: true })
+      })
+    }
+  }, [])
   return (
     <div className="hud-scrim" onPointerDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={'hud-win ' + (wide ? 'wide' : '')}>
+      <div ref={ref} onKeyDown={containTab} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={'hud-win ' + (wide ? 'wide' : '')}>
         <header className="hud-win-h">
           <span className="hud-win-ic"><Icon n={icon} size={20} /></span>
           <span className="min-w-0"><b className="display text-[19px] leading-tight block truncate">{title}</b>{sub && <span className="text-[12.5px] text-muted block truncate">{sub}</span>}</span>
