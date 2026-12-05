@@ -4,7 +4,8 @@ import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
-import { acompanhar, convites, disponiveis, responder, type BondWorld, type Greeting } from '../../../lib/rpg/bonds'
+import { acompanhar, convites, disponiveis, lembranca, responder, type BondWorld, type Greeting } from '../../../lib/rpg/bonds'
+import { ROTINAS, ondeEsta } from '../../../lib/rpg/packs/vizinhos-rotinas'
 import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/stories'
 
 // Vizinhos (RPG-23): quem você conhece, o que lembram de você e os capítulos que eles propõem.
@@ -15,9 +16,16 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
   if (!w) return <p className="text-muted">Batendo na porta…</p>
   // quem lembra de alguma aventura com você: a fala sai do fato mais recente que tem fala
   const lembram = Object.entries(MEMORIA_MUNDO).map(([npc, falas]) => {
-    const m = [...(w.bonds[npc]?.memoria || [])].reverse().find(x => falas[x.fato])
-    return m ? { npc, fala: falas[m.fato] } : null
+    const m = lembranca(w, npc, falas)
+    return m ? { npc, fala: m.fala } : null
   }).filter(Boolean) as { npc: string; fala: { de: string; pt: string } }[]
+  const agora = new Date()
+  // onde achar a pessoa agora e onde ela mora (rotina determinística, vizinhos-rotinas.ts)
+  const onde = (npc: string) => {
+    const o = ondeEsta(npc, agora)
+    const casa = ROTINAS[npc].casa
+    return o && <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.lugar === casa ? `${o.faz} (mora no ${casa})` : `agora ${o.faz}, ${o.lugar}. Mora no ${casa}.`}</span></p>
+  }
   return (
     <div className="grid gap-4">
       {lembram.length > 0 && <section className="grid gap-2">
@@ -27,6 +35,7 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
           {b0lingua(npc) === app.global.current ? <TapText text={fala.de} glossFor={glossForLine('de', fala.de) as any} className="text-[16px] leading-snug" /> : <p lang="de" className="text-[16px] leading-snug">{fala.de}</p>}
           <p className="text-[13px] text-muted mt-1">{fala.pt}</p>
           <button className="btn sm mt-2" onClick={() => speak([{ text: fala.de, voice: `npc:${npc}`, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+          {onde(npc)}
         </div>)}
       </section>}
       {BONDS.map(b => {
@@ -48,6 +57,7 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
               <p className="text-[13px] text-muted mt-1">{g.pt}</p>
               <button className="btn sm mt-2" onClick={() => speak([{ text: g.de, voice: `npc:${b.npc}`, language: b.lingua }], b.lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
             </div>}
+            {[b.npc, b.responsavel].filter((x, i, a): x is string => !!x && a.indexOf(x) === i).map(n => <div key={n}>{onde(n)}</div>)}
             {convite && (
               <div className="card p-3 grid gap-2">
                 <p className="text-[14.5px]"><b>{convite.titulo}.</b> {convite.convite}</p>
@@ -63,7 +73,7 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
             {podeCompanhia && (
               <label className="flex gap-2 items-center text-[14px]">
                 <input type="checkbox" checked={!!st?.companheiro} onChange={e => onChange(acompanhar(w, b, e.target.checked))} />
-                Companhia pelo mundo ({b.tipo === 'animal' ? b.nome.split(' e ').pop() : who?.nome})
+                {b.companhia ? `${b.companhia[0].toUpperCase()}${b.companhia.slice(1)} vai com você pelo mundo e abre caminhos novos nas histórias` : `Companhia pelo mundo (${who?.nome})`}
               </label>
             )}
             <p className="text-[12.5px] text-muted">Sem pressa: os capítulos esperam você. Ninguém fica doente, triste ou bravo se você passar um tempo fora, e recusar um convite não custa nada.</p>

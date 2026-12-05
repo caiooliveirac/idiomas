@@ -59,7 +59,9 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [reprises, setReprises] = useState<string[]>([])
   const eventos = useMemo(() => activeEvents(new Date(), reprises), [reprises])
   // visitante só está na cidade com o evento dele; skills dão rotas a mais
-  const ctx = useMemo(() => ({ eventos, skills: niveis(skills), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills])
+  // companheiro ligado em Pessoas (ex.: a Luna) abre rotas a mais nas histórias (Edge.com)
+  const companheiros = useMemo(() => BONDS.filter(b => bonds?.bonds[b.id]?.companheiro).map(b => b.id), [bonds])
+  const ctx = useMemo(() => ({ eventos, skills: niveis(skills), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, companheiros])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -144,6 +146,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const opts = options(def, run, inv, ctx).map(o => ({ ...o, bloqueio: why(o.bloqueio && o.bloqueio
     .replace(/^precisa de (\S+) (\d)$/, (_, id, n) => `precisa de ${nomeSkill(id)} ${n} (sobe fazendo ações desse tipo)`)
     .replace(/^falta descobrir: (\S+)$/, (_, f) => FATOS[f] ? (f.startsWith('q-') ? FATOS[f] : `antes: ${FATOS[f]}`) : `falta descobrir: ${f}`)
+    .replace(/^só com: (\S+)$/, (_, id) => `só com ${BONDS.find(b => b.id === id)?.companhia || id} junto (ligue a companhia em Pessoas)`)
     .replace(/^só durante: (\S+)$/, (_, id) => `só durante o ${eventById(id)?.nome || id}`)
     .replace(/^(\S+) não está aqui agora$/, (_, id) => `${PILOT_NPCS[id]?.nome || id} não está aqui agora`)) }))
     // rota de skill ainda fechada fica visível (mostra o que a skill abriria); já feito some

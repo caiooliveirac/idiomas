@@ -34,6 +34,7 @@ export interface Edge {
   evento?: string // só existe enquanto o evento do calendário está ativo (ou em reprise)
   treina?: string[] // skills que esta ação pratica (skills nascem das ações)
   lembra?: { npc: string; fato: string } // o NPC guarda este fato na memória (bonds.lembrar)
+  com?: string // só existe com este companheiro junto (vínculo com companhia ligada, bonds.ts); nunca a única rota
 }
 
 export interface QNode {
@@ -82,6 +83,7 @@ export interface Ctx {
   ausentes?: readonly string[] // NPCs fora do lugar agora (rotina, viagem, evento)
   skills?: Readonly<Record<string, number>> // nível de cada skill do personagem
   eventos?: readonly string[] // eventos do calendário ativos agora
+  companheiros?: readonly string[] // vínculos que acompanham o jogador agora (ids de BondDef)
 }
 
 export const ASSISTED_FROM = 4 // a partir da glosa/tradução, a evidência conta como assistida
@@ -102,6 +104,7 @@ export const opIdOf = (def: QuestDef, e: Edge) => `quest:${def.id}@${def.version
 export function blocked(def: QuestDef, run: Run, inv: Inventory, e: Edge, ctx: Ctx = {}): string | null {
   if (e.npc && ctx.ausentes?.includes(e.npc)) return `${e.npc} não está aqui agora`
   if (e.evento && !ctx.eventos?.includes(e.evento)) return `só durante: ${e.evento}`
+  if (e.com && !ctx.companheiros?.includes(e.com)) return `só com: ${e.com}`
   if (e.skill && (ctx.skills?.[e.skill.id] || 0) < e.skill.nivel) return `precisa de ${e.skill.id} ${e.skill.nivel}`
   for (const f of e.flags || []) if (!run.flags.includes(f)) return `falta descobrir: ${f}`
   for (const f of e.sem || []) if (run.flags.includes(f)) return `já feito: ${f}`
