@@ -22,7 +22,7 @@ import {
   acharChave, bancaDoDia, chaveDevolvida, colecoes, comprado, comprar, deixarKiste, devolverChave, escondidoAberto, fotografar,
   kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
   colher, comprarPapel, comprarPassagem, correio, naFranca, naPrensa, papelDoLivro, prensar, prontaEm, repetidoDaGreta, retirar,
-  anuncioDoDia, atender, atendeu,
+  anuncioDoDia, atender, atendeu, servem,
 } from '../../../lib/rpg/economia'
 import { PAPEL, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada, type Planta } from '../../../lib/rpg/packs/loot-herbario'
 import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
@@ -236,9 +236,10 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
             <h3 className="display text-[17px]">Mural "Gesucht" · Augustinerplatz</h3>
             {atendeu(inv, dia) ? <p className="text-[14px] text-muted">Você já atendeu o anúncio de hoje. Amanhã aparece outro.</p>
               : lidoAnuncio !== dia ? <button className="btn justify-start" onClick={() => setOpen({ key: `anuncio/${dia}`, fala: a.fala, then: () => setLidoAnuncio(dia) })}><Icon n="book" size={18} /> Ler o anúncio de hoje</button>
-              : <button className="btn justify-start text-left" disabled={count(inv, a.item) === 0} onClick={() => apply(atender(inv, dia, CAT), { lugar: 'Augustinerplatz' }, { chave: `loot:anuncio:${a.item}`, skills: ['barganha'] }, `${a.de} agradece.`)}>
-                <Icon n="diamond" size={18} /><span>Entregar {glosa(a.item)} a {a.de} · {a.preco} €<span className="block text-[12.5px] text-muted">{count(inv, a.item) === 0 ? 'você não tem: procure nas caixas da rua, na banca ou com o Herr Faller' : `o antiquário pagaria ${oferta(a.item, aval)} €`}</span></span>
-              </button>}
+              : servem(inv, dia).length === 0 ? <p className="text-[14px] text-muted">{a.de} procura {glosa(a.item)} ({a.preco} €). Você não tem: procure nas caixas da rua, na banca ou com o Herr Faller.</p>
+              : <div className="grid gap-2">{servem(inv, dia).map(id => <button key={id} className="btn justify-start text-left" onClick={() => apply(atender(inv, dia, CAT, id), { lugar: 'Augustinerplatz' }, { chave: `loot:anuncio:${a.item}`, skills: ['barganha'] }, `${a.de} agradece.`)}>
+                <Icon n="diamond" size={18} /><span>Entregar {glosa(id)} a {a.de} · {a.preco} €<span className="block text-[12.5px] text-muted">o antiquário pagaria {oferta(id, aval) ?? 0} €{id.startsWith('loot-karte-') ? ' · é peça do álbum da Greta' : ''}</span></span>
+              </button>)}</div>}
           </section>
         })()}
 

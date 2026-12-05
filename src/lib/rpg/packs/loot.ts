@@ -170,9 +170,9 @@ export const lootPack: StoryPack = {
 
 // Mural "Gesucht" (procura-se) no Augustinerplatz: um anúncio por dia, de um comprador que paga mais que o
 // antiquário por uma coisa específica. Ler o anúncio diz o quê, quanto e de quem; entregar é uma vez por dia.
-export interface Anuncio { item: string; preco: number; de: string; fala: LootFala }
-const anuncio = (item: string, preco: number, de: string, fala: string, glosa: string, opcoes: string[], porque: string[]): Anuncio =>
-  ({ item, preco, de, fala: { fala, glosa, pergunta: 'O que o anúncio procura e quanto paga?', opcoes, certa: 0, porque } })
+export interface Anuncio { item: string; preco: number; de: string; fala: LootFala; aceita?: string[] } // aceita: outros itens que servem
+const anuncio = (item: string, preco: number, de: string, fala: string, glosa: string, opcoes: string[], porque: string[], outros: string[] = []): Anuncio =>
+  ({ item, preco, de, fala: { fala, glosa, pergunta: 'O que o anúncio procura e quanto paga?', opcoes, certa: 0, porque }, aceita: [item, ...outros] })
 export function anuncios(cartaDoDia: (typeof POSTAIS)[number]): Anuncio[] {
   const lugar = cartaDoDia.nom.replace(/^(das|der) /, '')
   return [
@@ -187,6 +187,6 @@ export function anuncios(cartaDoDia: (typeof POSTAIS)[number]): Anuncio[] {
       ['Isso: "altes Kochbuch mit Notizen" = livro de receitas velho com anotações; "für meine Oma" = para a minha avó.', 'Ela procura um livro ("Wer hat…?"), não oferece receitas.', '"Geburtstag" é o motivo (aniversário); o que ela quer é o "Kochbuch".']),
     anuncio('loot-postkarte', 3, 'Café am Bächle', 'Für unsere Wand: kaufen alte Postkarten aller Art, 3 € pro Karte. – Café am Bächle', 'Para a nossa parede: compramos postais antigos de todo tipo, 3 € cada. Café am Bächle',
       ['Postais antigos de qualquer tipo, 3 € cada', 'Só postais do café, 3 € cada', 'Vende postais antigos para a parede'],
-      ['Isso: "alte Postkarten aller Art" = postais antigos de todo tipo; "3 € pro Karte" = 3 € cada.', '"aller Art" é de todo tipo.', '"kaufen" é compramos: o café compra, não vende.']),
+      ['Isso: "alte Postkarten aller Art" = postais antigos de todo tipo; "3 € pro Karte" = 3 € cada.', '"aller Art" é de todo tipo.', '"kaufen" é compramos: o café compra, não vende.'], POSTAIS.map(p => p.item)),
   ]
 }

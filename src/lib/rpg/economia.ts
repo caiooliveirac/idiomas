@@ -170,7 +170,12 @@ export function anuncioDoDia(dia: string) {
   return lista[i % lista.length]
 }
 export const atendeu = (inv: Inventory, dia: string) => inv.ops.includes(`loot:anuncio:${dia}`)
-export function atender(inv: Inventory, dia: string, cat: Catalog): OpResult {
+// O que da bolsa serve para o anúncio ("aller Art": qualquer postal antigo serve para o café).
+export const servem = (inv: Inventory, dia: string) => (anuncioDoDia(dia).aceita || [anuncioDoDia(dia).item]).filter(id => count(inv, id) > 0)
+export function atender(inv: Inventory, dia: string, cat: Catalog, item?: string): OpResult {
   const a = anuncioDoDia(dia)
-  return applyOp(inv, { id: `loot:anuncio:${dia}`, kind: 'vender', remove: { [a.item]: 1 }, add: { euro: a.preco } }, cat)
+  const ok = a.aceita || [a.item]
+  const it = item ?? ok.find(id => count(inv, id) > 0) ?? a.item
+  if (!ok.includes(it)) return { ok: false, inv, motivo: 'o anúncio não pede isso' }
+  return applyOp(inv, { id: `loot:anuncio:${dia}`, kind: 'vender', remove: { [it]: 1 }, add: { euro: a.preco } }, cat)
 }

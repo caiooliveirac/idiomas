@@ -126,3 +126,16 @@ describe('mural "Gesucht" (fatia 3)', () => {
     }
   })
 })
+
+describe('mural: "aller Art"', () => {
+  it('no dia do café, qualquer postal antigo serve, inclusive os da Greta', async () => {
+    const { anuncioDoDia, atender, servem } = await import('./economia')
+    const d = dias('2026-12-01', 8).find(x => anuncioDoDia(x).item === 'loot-postkarte')!
+    let inv = ok(applyOp(emptyInventory(), { id: 's', kind: 'obter', add: { 'loot-karte-muenster': 1 } }, CAT))
+    expect(servem(inv, d)).toEqual(['loot-karte-muenster'])
+    inv = ok(atender(inv, d, CAT, 'loot-karte-muenster'))
+    expect(count(inv, 'euro')).toBe(3)
+    const outro = dias('2026-12-01', 8).find(x => anuncioDoDia(x).item === 'loot-kochbuch')!
+    expect(atender(ok(applyOp(emptyInventory(), { id: 's', kind: 'obter', add: { 'loot-karte-muenster': 1 } }, CAT)), outro, CAT, 'loot-karte-muenster').ok).toBe(false)
+  })
+})
