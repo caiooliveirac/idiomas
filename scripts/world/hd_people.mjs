@@ -24,7 +24,7 @@ function phenotype(b) {
 
 const people = CATALOG.filter(b => b.kind === 'person')
 
-async function download(url, dest) {
+export async function download(url, dest) {
   if (existsSync(dest) && statSync(dest).size > 0) return
   const r = await fetch(url)
   if (!r.ok || !r.body) throw new Error(`${r.status} ${url}`)
@@ -91,7 +91,7 @@ export function blenderEnv(home, base = process.env) {
   return env
 }
 
-async function blenderBin(tmp) {
+export async function blenderBin(tmp) {
   if (process.env.HD_PEOPLE_BLENDER) return process.env.HD_PEOPLE_BLENDER
   const sys = blenderVersion('blender')
   if (mpfbOk(sys[0], sys[1])) return 'blender'
@@ -106,7 +106,7 @@ async function blenderBin(tmp) {
   return bin
 }
 
-async function ensureAssets(tmp) {
+export async function ensureAssets(tmp) {
   const assets = process.env.HD_PEOPLE_ASSETS || join(tmp, 'mh-assets')
   if (!existsSync(join(assets, 'skins'))) {
     const zip = join(tmp, 'makehuman_system_assets_cc0.zip')
@@ -124,7 +124,7 @@ async function ensureAssets(tmp) {
   return { assets, ual }
 }
 
-async function ensureAddon(home, bin, tmp) {
+export async function ensureAddon(home, bin, tmp) {
   const ext = addonDirForBlender(home, bin)
   const dest = join(ext, 'mpfb', '__init__.py')
   if (existsSync(dest)) return
