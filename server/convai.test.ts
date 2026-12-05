@@ -43,7 +43,7 @@ describe('personas e voz dos NPCs âncora (D-93)', () => {
     }
   })
   it('o nível muda velocidade, tamanho e legenda; dificuldade de língua, não da aventura', () => {
-    expect(levelRules('A0')).toMatchObject({ band: 'A1', speed: 0.85, legenda: 'sim' })
+    expect(levelRules('A0')).toMatchObject({ band: 'A1', speed: 0.85, legenda: 'sim', maxSentence: 9 })
     expect(levelRules('A2').maxWords).toBeLessThan(levelRules('B1').maxWords)
     expect(levelRules('B1').legenda).toBe('nao')
     expect(levelRules('C2').band).toBe('C1')

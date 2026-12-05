@@ -22,14 +22,14 @@ const PRAISE = /^(\[[^\]]+\]\s*)?(sehr gut|super|toll|prima|perfekt|gut gemacht|
 const TEACHER = /\b(grammatik|vokabel\w*|wortschatz|niveau|übung\w*|deutsch lernen|lernst du|aussprache|grammaire|vocabulaire|exercice\w*|apprendre le français|prononciation)\b/i
 const AI = /\b(ki|künstliche intelligenz|sprachmodell|chatbot|assistent(in)?|intelligence artificielle|modèle de langage|ia|als ai|language model)\b/i
 const FOREIGN = /\b(você|voce|obrigad[oa]|não|então|porque|the|and|you|what|please|thanks|yes)\b/gi
-const TAG = /\[[^\]]{1,24}\]/g
+const TAG = /\[[^\]]{1,60}\]/g
 
 const words = (t) => t.replace(TAG, ' ').split(/\s+/).filter(w => /\p{L}/u.test(w))
 const sent = (t) => t.replace(TAG, ' ').split(/(?<=[.!?…])\s+/).map(s => s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim()).filter(s => s.split(' ').length >= 4)
 
 /**
  * @param {{ role: string, text: string }[]} transcript
- * @param {{ level?: string, lang?: string, maxWords?: number }} o
+ * @param {{ level?: string, lang?: string, maxWords?: number, maxSentence?: number }} o
  * @returns {{ kind: string, turn: number, text: string }[]}
  */
 export function checkTalk(transcript, o = {}) {
@@ -48,6 +48,8 @@ export function checkTalk(transcript, o = {}) {
     if (TEACHER.test(text)) flag('fala_de_professor')
     if (AI.test(text)) flag('menciona_ia')
     if (w.length > Math.ceil(max * 1.3)) flag('longa_para_o_nivel')
+    // no A1/A2 o que pesa é a frase longa, não o turno com três frases curtas
+    if (o.maxSentence && text.replace(TAG, ' ').split(/(?<=[.!?…–])\s+/).some(x => words(x).length > o.maxSentence)) flag('frase_longa_para_o_nivel')
     // pergunta curta retórica ("Nein?") não conta
     if (text.replace(TAG, ' ').split(/(?<=[.!?…])\s+/).filter(x => x.endsWith('?') && words(x).length >= 3).length > 1) flag('varias_perguntas')
     if ((text.match(TAG) || []).length > 1) flag('tags_demais')

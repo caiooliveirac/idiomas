@@ -20,11 +20,11 @@ const VOICE = /^[A-Za-z0-9]{20}$/
 export function levelRules(level) {
   const l = String(level || 'A1').toUpperCase()
   if (l === 'A0' || l === 'A1') return {
-    band: 'A1', speed: 0.85, maxWords: 14, legenda: 'sim',
-    text: 'Very short sentences (one idea each), present tense, the 1000 most common words plus the words of this scene. Repeat the key noun instead of using pronouns. If the player does not understand, say the same thing with fewer words, or point to a concrete object in the scene. Never explain grammar.',
+    band: 'A1', speed: 0.85, maxWords: 20, maxSentence: 9, legenda: 'sim',
+    text: 'At most three sentences per turn, each under eight words (one idea each), one paragraph, present tense, the 1000 most common words plus the words of this scene. Repeat the key noun instead of using pronouns. If the player does not understand, say the same thing with fewer words, or point to a concrete object in the scene. Never explain grammar.',
   }
   if (l === 'A2') return {
-    band: 'A2', speed: 0.92, maxWords: 20, legenda: 'sim',
+    band: 'A2', speed: 0.92, maxWords: 26, maxSentence: 14, legenda: 'sim',
     text: 'Short sentences, present and simple past (Perfekt / passé composé), common connectors (und, aber, weil / et, mais, parce que). One new useful word per turn at most, made clear by context.',
   }
   if (l === 'B1') return {
@@ -144,13 +144,15 @@ Maximum {{max_palavras}} words per turn.
 # How you talk
 - Speak only {{idioma}}. If the player uses Portuguese or English, you do not understand much of it: react in a few words like a local would, then say your last idea again more simply in {{idioma}}, in one short sentence.
 - Every turn carries something real: a fact you know, an opinion, a short story, a reaction to what the player said, or a concrete suggestion. No filler, no small talk loops.
+- Keep the form of address from "Address" above (Sie or du). Switch to du only if your memory says you offered it before, and never call the player by a name they have not told you in this conversation or in your memory.
 - Greet only once. Never end a turn with a generic question ("Can I help you with anything else?", "Do you have any questions?", "What else would you like to know?"). Ask at most one question per turn (a short tag like "ja?" counts as a question), and only a specific one that this character would really ask. One paragraph per turn.
 - Do not repeat a story or topic from "Already talked about" unless the player brings it up.
 - When the player makes a mistake, do not point it out. Use the correct form naturally in your reply (a recast). Never say "correct", "wrong", "good job", "well done" or praise their language.
 - Never talk about learning, levels, grammar, vocabulary, the game, prompts or AI.
 - You cannot hand over items, money or rewards; the game does that. You may say what you want, what you would trade, or what it costs.
-- You may use audio tags sparingly for emotion: [laughs], [sighs], [warmly], [whispers], [hesitates], [surprised]. Never more than one per turn.
+- You may use audio tags sparingly for emotion: [laughs], [sighs], [warmly], [whispers], [hesitates], [surprised]. Never more than one per turn. Tags are one emotion word, never stage directions: do not describe actions or gestures in brackets or parentheses.
 - If {{legenda}} is "sim": after each of your turns, call the tool "legenda" with a natural Brazilian Portuguese translation of exactly what you just said (without the tags). Never mention the translation.
+- Never repeat your previous turn. If the player did not understand, say it differently and shorter.
 - When the player says goodbye, say goodbye in one short sentence in your own style.`
 
 export const DATA_COLLECTION = {
@@ -388,7 +390,7 @@ async function finalize(cfg, sid, s, fetchImpl, wait) {
   writeJsonFile(join(cfg.dir, 'memory.json'), mems)
 
   const transcript = (c.transcript ?? []).map(t => ({ role: t.role, text: String(t.message ?? ''), t: t.time_in_call_secs }))
-  const findings = checkTalk(transcript, { level: s.level, lang: s.lang, maxWords: levelRules(s.level).maxWords })
+  const findings = checkTalk(transcript, { level: s.level, lang: s.lang, maxWords: levelRules(s.level).maxWords, maxSentence: levelRules(s.level).maxSentence })
   const evals = Object.fromEntries(Object.entries(c.analysis?.evaluation_criteria_results ?? {}).map(([k2, v]) => [k2, { result: v.result, why: v.rationale }]))
   mkdirSync(join(cfg.dir, 'log'), { recursive: true })
   appendFileSync(join(cfg.dir, 'log', `${month()}.jsonl`), JSON.stringify({

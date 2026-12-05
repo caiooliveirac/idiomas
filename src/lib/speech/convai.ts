@@ -53,7 +53,7 @@ export const HELP_PHRASES: Record<string, { de: string; pt: string }[]> = {
   ],
 }
 
-const TAGS = /\[[^\]]{1,24}\]\s*/g
+const TAGS = /\[[^\]]{1,60}\]\s*/g
 export const plain = (t: string) => t.replace(TAGS, '').replace(/\s+/g, ' ').trim()
 
 export async function startTalk(o: { lang: string; npc: string; level?: string; ctx?: { cena?: string; missao?: string }; text: boolean }, on: TalkHandlers): Promise<Talk> {

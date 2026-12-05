@@ -108,7 +108,9 @@ let total = 0
 for (const r of rows) {
   const run = results.get(r.id) ?? {}
   const turns = (run.agent_responses ?? []).map(t => ({ role: t.role, text: String(t.message ?? '') })).filter(t => t.text.trim())
-  const f = checkTalk(turns, { level: r.level, lang: r.lang, maxWords: levelRules(r.level).maxWords })
+    // o simulador repete o turno do NPC depois da legenda simulada (com e sem tag): conta uma vez
+    .filter((t, i, xs) => !(i > 0 && t.role === xs[i - 1].role && t.text.replace(/\[[^\]]+\]\s*/g, '').trim() === xs[i - 1].text.replace(/\[[^\]]+\]\s*/g, '').trim()))
+  const f = checkTalk(turns, { level: r.level, lang: r.lang, maxWords: levelRules(r.level).maxWords, maxSentence: levelRules(r.level).maxSentence })
   const score = scoreTalk(f)
   total += score
   md.push(`| ${r.npc} | ${r.level} | ${r.sc} | ${run.status ?? 'sem resultado'} | ${f.map(x => x.kind).join(', ') || '—'} | ${score} |`)
