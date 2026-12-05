@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
-import { app } from '../../state'
+import { app, go as goView } from '../../state'
 import { speak } from '../../lib/claude'
 import { logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
 import { TapText } from '../WordSheet'
@@ -181,19 +181,19 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
       sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
-      <div className="seg mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
-        <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
-        <button aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
-        <button aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
-        <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
-        <button aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
-        <button aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
-        <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
+      <div className="seg mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%', display: 'flex' }}>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
       {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
         onSkills={s2 => { gravarSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) gravarSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
-        <Neighbors w={bonds} greet={greet} current={storyId}
+        <Neighbors w={bonds} greet={greet} current={storyId} lang={lang} inv={inv} prov={prov} onDireta={() => { onClose(); goView('cards') }}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
       ) : open ? (

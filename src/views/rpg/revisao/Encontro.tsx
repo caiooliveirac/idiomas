@@ -1,0 +1,207 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { L, queueFor, useApp } from '../../../state'
+import { Mic } from '../../../ui'
+import { caps, speak, stopSpeaking } from '../../../lib/claude'
+import { byCode } from '../../../lib/languages'
+import { WORLD_NPCS } from '../../../lib/rpg/stories'
+import { lembrar, type BondWorld } from '../../../lib/rpg/bonds'
+import type { Provenance } from '../../../lib/rpg/provenance'
+import type { Inventory } from '../../../lib/rpg/items'
+import { encontrosPara, type Encontro as Pedido } from '../../../lib/rpg/revisao/adaptador'
+import { MAX_DIA, contagem, estagio, type Sessao } from '../../../lib/rpg/revisao/registro'
+import type { Entrada } from '../../../lib/rpg/revisao/avaliar'
+import {
+  abrirEncontro, carregarRevisao, escolherReconhecimento, fecharEncontro, finalizarEncontro, pedirPista,
+  EncontroIndisponivel, type DadosRevisao,
+} from './runtime'
+import { Icon } from '../../world3d/hud/icons'
+
+const NOTAS = { 1: 'De novo · Again', 2: 'Difícil · Hard', 3: 'Bom · Good', 4: 'Fácil · Easy' }
+const ESTAGIOS = { apresentado: 'Apresentado', compreendido: 'Compreendido', recuperado: 'Recuperado', automatizado: 'Automatizado' }
+const PISTAS: readonly string[] = ['Pista de contexto', 'Primeira letra', 'Mostrar resposta']
+const MODALIDADES = { 'pedido-falado': 'Um recado falado', 'pedido-escrito': 'Um bilhete', identificar: 'Identificação', descrever: 'Uma descrição', 'compra-entrega': 'Uma entrega', escuta: 'Um recado de ouvido' }
+const falar = (e: Pedido, text = e.cena.fala) => void speak([{ text, language: e.lang, voice: 'npc:' + e.npc }], e.lang, e.cena.nivel === 'A0/A1' ? 0.85 : 1).catch(() => {})
+
+export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponder, onSair, onDireta }: {
+  s: Sessao; busy: boolean; historico: DadosRevisao['historico']; onPista: () => void; onReconhecer: () => void
+  onResponder: (resposta: string, entrada: Entrada) => void; onSair: () => void; onDireta: () => void
+}) {
+  const { encontro: e, pistas, resultado: r } = s
+  const cena = e.cena, npc = WORLD_NPCS[e.npc]
+  const [resposta, setResposta] = useState('')
+  const [entrada, setEntrada] = useState<Entrada>('texto')
+  const [escolha, setEscolha] = useState('')
+  const temOpcoes = s.modo === 'reconhecimento'
+  // Texto é fallback permanente; o ditado do host só aparece quando a capacidade existe.
+  useEffect(() => () => { stopSpeaking(); if (caps.dict?.active?.()) caps.dict.stop().catch(() => {}) }, [])
+  const atual = temOpcoes ? escolha : resposta
+  return (
+    <article className="grid gap-2.5" aria-label="Pedido de revisão por NPC">
+      <header className="grid gap-1">
+        <div className="text-[12px] text-muted uppercase tracking-wider">{MODALIDADES[cena.modalidade]} · {cena.nivel}</div>
+        <h3 className="display text-[23px] leading-tight">{npc.nome}</h3>
+        <p className="flex items-baseline gap-1.5 text-[13px] text-muted"><Icon n="map" size={14} />{e.lugar}</p>
+      </header>
+      {!r && <>
+        <p className="text-[13.5px] leading-snug">{cena.motivo}</p>
+        <div className="card p-2.5 grid gap-1.5 border-l-4" style={{ borderLeftColor: 'var(--y)' }}>
+          <p lang={e.lang} className="font-read text-[18px] leading-snug">„{cena.fala}“</p>
+          {cena.glosa && <p className="text-muted text-[13px] leading-snug">{cena.glosa}</p>}
+          <button className="btn sm ghost justify-self-start" onClick={() => falar(e)}><Icon n="sound" size={16} /> Ouvir de novo</button>
+        </div>
+      </>}
+      {r ? (
+        <section role="status" className="card p-4 grid gap-2" style={{ borderTop: `3px solid var(--${r.grade === 1 ? 'red' : 'ok'})` }}>
+          <div className="flex gap-2 flex-wrap items-baseline">
+            <b className="text-[17px]" style={{ color: r.grade === 1 ? 'var(--red)' : 'var(--ok)' }}>
+              {r.grade === 1 ? (pistas === 3 ? 'Resposta revelada' : 'Vamos corrigir') : r.independente ? 'Você lembrou!' : 'Termo correto, com apoio'}
+            </b>
+            <span className="tag">{NOTAS[r.grade]}</span>
+          </div>
+          <p className="text-[13px] text-muted">Sua resposta: {s.resposta || '—'}</p>
+          <div>
+            <div className="text-[12px] text-muted">Forma de referência</div>
+            <b lang={e.lang} className="font-read text-[24px]">{r.correcao}</b>
+            <button className="btn sm ghost ml-2" aria-label="Ouvir resposta" onClick={() => falar(e, r.correcao)}><Icon n="sound" size={16} /></button>
+          </div>
+          {!r.correta && <p className="text-[13px] text-muted">Sentido procurado: {cena.pedido}.</p>}
+          {r.correta && r.grade !== 1 && <p className="text-[13px]">Forma aceita. O artigo é opcional nesta recuperação.</p>}
+          <p className="text-[14px]">{r.grade === 1 ? cena.reparo : cena.sucesso} {npc.nome} vai lembrar da sua ajuda.</p>
+          <p className="text-muted text-[12.5px]">Agenda de Cards atualizada · {ESTAGIOS[estagio(e.lang, e.cardId, historico)]}</p>
+          <button className="btn y" disabled={busy} onClick={onSair}>Voltar às Pessoas</button>
+          <details className="text-[13px] text-muted">
+            <summary className="cursor-pointer">Reler o pedido</summary>
+            <p lang={e.lang} className="font-read text-[16px] mt-1">{cena.fala}</p>
+          </details>
+        </section>
+      ) : (
+        <form className="grid gap-2.5" onSubmit={ev => { ev.preventDefault(); if (!busy && (atual.trim() || pistas === 3)) { if (caps.dict?.active?.()) caps.dict.stop().catch(() => {}); onResponder(atual, temOpcoes ? 'escolha' : entrada) } }}>
+          <div>
+            <p className="text-[14px] leading-snug">{cena.acao}</p>
+            {(cena.glosa || !cena.fala.includes(cena.pedido)) && <p className="text-[16px] font-semibold">{cena.pedido}</p>}
+          </div>
+          {pistas > 0 && <div className="rounded-lg border p-3 grid gap-1.5 text-[13.5px]" style={{ background: 'var(--soft)' }}>
+            {cena.pistas.slice(0, pistas).map((h, i) => <p key={i}><b>{i + 1}/3 · {PISTAS[i]}:</b> <span lang={i === 2 ? e.lang : undefined}>{h}</span></p>)}
+            {pistas === 3 && <p className="text-muted">A resposta está visível. Se concluir, a nota será De novo; sair não muda o agendamento.</p>}
+          </div>}
+          {temOpcoes ? (
+            <fieldset disabled={busy} className="grid gap-1.5">
+              <legend className="text-muted text-[12.5px] mb-1">Reconhecimento (não conta como produção)</legend>
+              {cena.opcoes!.map(o => <label key={o} className="card p-2 flex items-center gap-2" lang={e.lang}>
+                <input type="radio" name="reconhecer" value={o} checked={escolha === o} onChange={() => setEscolha(o)} />{o}
+              </label>)}
+            </fieldset>
+          ) : (
+            <div>
+              <label htmlFor="npc-resposta" className="block text-[13px] font-semibold mb-1">Sua resposta em {byCode(e.lang).pt.toLowerCase()}</label>
+              <div className="flex items-stretch gap-2" lang={e.lang}>
+                <input id="npc-resposta" className="input min-w-0 flex-1" type="text" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={300}
+                  placeholder="Termo (artigo opcional)" disabled={busy} value={resposta} onChange={ev => { setResposta(ev.target.value); setEntrada('texto') }} />
+                {!busy && <Mic value={resposta} onText={t => { setResposta(t.slice(0, 300)); setEntrada('ditado') }} />}
+              </div>
+            </div>
+          )}
+          <button type="submit" className="btn y w-full" disabled={busy || (!atual.trim() && pistas < 3)}>{busy ? 'Aguarde…' : pistas === 3 ? 'Concluir com ajuda' : 'Entregar resposta'}</button>
+          <div className="flex flex-wrap gap-2">
+            {pistas < 3 && <button type="button" className="btn sm ghost flex-1" disabled={busy} onClick={onPista}>{PISTAS[pistas]} ({pistas + 1}/3)</button>}
+            <button type="button" className="btn sm ghost" disabled={busy} onClick={onSair}>Agora não</button>
+          </div>
+          {pistas > 0 && pistas < 3 && !temOpcoes && cena.opcoes && <button type="button" className="text-[13px] underline justify-self-start" disabled={busy} onClick={onReconhecer}>Prefiro reconhecer entre opções</button>}
+        </form>
+      )}
+      <button className="btn sm ghost justify-self-start" disabled={busy} onClick={onDireta}>Revisar direto →</button>
+    </article>
+  )
+}
+
+export function RevisaoPessoas({ lang, w, prov, inv, onChange, onDireta, children }: {
+  lang: string; w: BondWorld; prov: Provenance; inv: Inventory
+  onChange: (w: BondWorld) => void; onDireta: () => void; children: ReactNode
+}) {
+  useApp()
+  const [dados, setDados] = useState<DadosRevisao | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [erro, setErro] = useState('')
+  const vivo = useRef(true)
+  const travado = useRef(false)
+  const raiz = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    vivo.current = true
+    carregarRevisao(lang).then(d => { if (vivo.current) setDados(d) }).catch(() => { if (vivo.current) setErro('Não consegui ler os pedidos agora. A revisão direta continua disponível.') })
+    return () => { vivo.current = false }
+  }, [lang])
+  const s = dados?.estado.sessao
+  useLayoutEffect(() => {
+    raiz.current?.closest('.hud-win-b')?.scrollTo({ top: 0 })
+  }, [s?.encontro.key, !!s?.resultado])
+  // Consequência narrativa, não linguística, no vínculo que já existe. O termo,
+  // a nota e a evidência ficam só no documento/log do idioma. Idempotente por dia.
+  useEffect(() => {
+    if (!s?.resultado) return
+    const fato = s.resultado.grade === 1 ? 'pedido-npc:reparado' : 'pedido-npc:atendido'
+    const next = lembrar(w, s.encontro.npc, fato)
+    if (next !== w) onChange(next)
+  }, [s?.resultado, w])
+  const acao = async (f: () => Promise<DadosRevisao>, depois?: (d: DadosRevisao) => void) => {
+    if (travado.current) return
+    travado.current = true; setBusy(true); setErro('')
+    try {
+      const d = await f()
+      if (vivo.current) { setDados(d); depois?.(d) }
+    } catch (x) {
+      if (vivo.current) {
+        setErro(x instanceof EncontroIndisponivel ? x.message : 'Não consegui salvar este pedido. Tente novamente ou revise direto.')
+        await carregarRevisao(lang).then(d => { if (vivo.current) setDados(d) }).catch(() => {})
+      }
+    } finally { travado.current = false; if (vivo.current) setBusy(false) }
+  }
+  const direto = () => { stopSpeaking(); onDireta() }
+  const mutarCena = (f: () => Promise<DadosRevisao['estado']>) => acao(async () => ({ historico: dados?.historico || [], estado: await f() }))
+  const fechar = () => { if (s) void mutarCena(() => fecharEncontro(lang, s.encontro.key)); stopSpeaking() }
+  const perfil = L(lang)?.prof, fila = perfil && !s ? queueFor(lang) : [], agora = Date.now()
+  if (s && s.encontro.lang === lang) return (
+    <div ref={raiz} className="grid gap-3">
+      {erro && <p role="alert" className="text-red text-[13px]">{erro}</p>}
+      <Encontro key={s.encontro.key} s={s} busy={busy} historico={dados!.historico}
+        onPista={() => void mutarCena(() => pedirPista(lang, s.encontro.key))}
+        onReconhecer={() => void mutarCena(() => escolherReconhecimento(lang, s.encontro.key))}
+        onResponder={(r, entrada) => void acao(() => finalizarEncontro(lang, s.encontro.key, r, entrada))}
+        onSair={fechar} onDireta={() => { void fecharEncontro(lang, s.encontro.key).catch(() => {}); direto() }} />
+    </div>
+  )
+  const pedidos = dados && perfil ? encontrosPara(lang, fila, agora, { nivel: perfil.level, estado: dados.estado, historico: dados.historico, bonds: w, prov, inv }) : []
+  const pessoas = [...new Set(pedidos.map(e => e.npc))]
+  const feitas = contagem(dados?.estado, agora).total
+  return (
+    <div ref={raiz} className="grid gap-4">
+      <section className="grid gap-2.5" aria-label="Pedidos de hoje">
+        <header className="flex items-baseline justify-between gap-2 flex-wrap">
+          <h3 className="display text-[18px]">Encontros de hoje</h3>
+          <span className="text-muted text-[12.5px]">{feitas}/{MAX_DIA} pedidos iniciados</span>
+        </header>
+        {erro && <p role="alert" className="text-red text-[13px]">{erro}</p>}
+        {!dados && !erro ? <p className="text-muted text-[13px]">Consultando os pedidos…</p> : !pedidos.length ? <p className="text-muted text-[13px]">Nenhum pedido combina com os cards vencidos e a rotina dos moradores agora.</p> : null}
+        {pessoas.map(npc => {
+          const ps = pedidos.filter(e => e.npc === npc), e = ps[0], p = WORLD_NPCS[npc]
+          return <div key={npc} className="card p-3 grid gap-2" style={{ borderLeft: '3px solid var(--y)' }}>
+            <div className="flex items-start gap-2">
+              <Icon n="chat" size={23} />
+              <div className="min-w-0"><p className="font-semibold">{p.nome} tem um pedido para você</p><p className="text-muted text-[12.5px]">{p.papel}</p></div>
+            </div>
+            <p className="flex gap-1.5 items-baseline text-[13px]"><Icon n="map" size={14} />{e.lugar} · {e.rotina}</p>
+            {ps.length > 1 && <p className="text-muted text-[12px]">{ps.length} recados possíveis; um por vez.</p>}
+            <button className="btn y" disabled={busy} onClick={() => void acao(() => abrirEncontro(e), d => { if (d.estado.sessao && !d.estado.sessao.resultado) falar(d.estado.sessao.encontro) })}>Ouvir o pedido</button>
+          </div>
+        })}
+        <div className="card p-3 grid gap-2">
+          <p className="font-semibold text-[14px]">{Math.max(0, fila.length - pedidos.length)} na revisão direta</p>
+          <p className="text-[12.5px] text-muted">Os encontros são opcionais. Todos os cards da fila, inclusive os pedidos, continuam disponíveis em Cards.</p>
+          <button className="btn sm ghost justify-self-start" onClick={direto}>Revisar direto →</button>
+        </div>
+        {Object.entries(w.bonds).filter(([npc, b]) => WORLD_NPCS[npc]?.lingua === lang && b.memoria.some(m => m.fato.startsWith('pedido-npc:'))).map(([npc]) =>
+          <p key={npc} className="text-muted text-[12.5px] flex gap-1.5 items-baseline"><Icon n="check" size={14} /><span>{WORLD_NPCS[npc].nome} lembra que você ajudou com um recado.</span></p>)}
+      </section>
+      {children}
+    </div>
+  )
+}

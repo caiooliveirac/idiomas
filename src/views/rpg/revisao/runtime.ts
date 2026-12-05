@@ -1,0 +1,137 @@
+// Cola com a persistência existente. Só este módulo fala com o app/store;
+// o adaptador, cenas, avaliação e transições de registro continuam puros.
+import { L } from '../../../state'
+import { rateCard } from '../../reviewCore'
+import * as db from '../../../lib/store'
+import { encounterEvent, logEvent, readEvents, type LearningEvent } from '../../../lib/events'
+import type { Card } from '../../../lib/fsrs'
+import { PERFIS, disponivel } from '../../../lib/rpg/revisao/perfis'
+import type { Encontro } from '../../../lib/rpg/revisao/adaptador'
+import type { Entrada } from '../../../lib/rpg/revisao/avaliar'
+import { norm, tokenize } from '../../../lib/text'
+import {
+  caminho, limpar, iniciar, pista, reconhecer, sair, concluirSessao, mesmoVencimento,
+  reviewId, restaurarFeedback, evidencia, metaExposicao, type EstadoRevisao, type Sessao, type TipoExposicao,
+} from '../../../lib/rpg/revisao/registro'
+
+export interface DadosRevisao {
+  estado: EstadoRevisao
+  historico: LearningEvent[]
+}
+
+/** Erro recuperável: nenhuma nota foi aplicada por esta ação. */
+export class EncontroIndisponivel extends Error {}
+
+// Uma operação por idioma por vez na janela; Web Locks estende a exclusão às abas
+// do mesmo navegador. O vencimento/reps/last e o log são revalidados DEPOIS do lock.
+const filas = new Map<string, Promise<unknown>>()
+function serial<T>(lang: string, run: () => Promise<T>): Promise<T> {
+  const anterior = filas.get(lang) || Promise.resolve()
+  const work = anterior.catch(() => {}).then(() => {
+    const locks = typeof navigator !== 'undefined' && navigator.locks
+    return locks ? locks.request(`idiomas:npc-revisao:${db.S.uid || 'local'}:${lang}`, run) : run()
+  })
+  filas.set(lang, work)
+  return work.finally(() => { if (filas.get(lang) === work) filas.delete(lang) })
+}
+
+const cardAtual = (e: Encontro) => L(e.lang)?.cards.find(c => c.id === e.cardId)
+
+async function vigente(e: Encontro) {
+  // A fila direta pode ter mudado o card enquanto a cena estava aberta.
+  // O documento salvo também protege contra uma revisão numa segunda aba.
+  await db.idle()
+  const salvo = await db.get<Card>(`l-${e.lang}/cards/${e.cardId}`)
+  const c = cardAtual(e)
+  return mesmoVencimento(e, c, Date.now()) && mesmoVencimento(e, salvo || undefined, Date.now()) ? c : undefined
+}
+
+export async function carregarRevisao(lang: string): Promise<DadosRevisao> {
+  const [raw, historico] = await Promise.all([db.get(caminho(lang)), readEvents(lang)])
+  let estado = restaurarFeedback(limpar(lang, raw, Date.now()), historico)
+  // Card apagado, suspenso, editado na agenda ou avaliado direto: não cobrar a cena antiga.
+  if (estado.sessao && !estado.sessao.resultado && !mesmoVencimento(estado.sessao.encontro, cardAtual(estado.sessao.encontro), Date.now())) estado = sair(estado)
+  return { estado, historico }
+}
+
+const guardar = (x: EstadoRevisao) => db.setNow(caminho(x.lang), x)
+
+function exposicao(s: Sessao, tipo: TipoExposicao) {
+  const e = s.encontro
+  const texto = tipo === 'revelado' ? e.cena.alvo : tipo === 'opcoes' ? e.cena.opcoes!.join(' ') : e.cena.fala
+  const formas = tokenize(texto, e.lang).filter(t => t.word).map(t => norm(t.t))
+  const extra = metaExposicao(s, Date.now(), tipo)
+  const ev = encounterEvent(formas, { item: e.cardId, modality: 'read', src: 'npc', meta: extra.meta })
+  if (ev) logEvent({ ...ev, ...extra }, e.lang)
+}
+
+export function abrirEncontro(e: Encontro): Promise<DadosRevisao> {
+  return serial(e.lang, async () => {
+    const d = await carregarRevisao(e.lang)
+    if (d.estado.sessao?.encontro.key === e.key) return d // retomada, não reinicia pistas
+    if (d.historico.some(ev => ev.id === reviewId(e)) || !await vigente(e)) throw new EncontroIndisponivel('Este pedido não está mais pendente. Você pode revisar direto.')
+    const p = PERFIS[e.lang]?.find(p => p.npc === e.npc)
+    if (!p || disponivel(p, new Date())?.lugar.id !== e.lugarId) throw new EncontroIndisponivel('A pessoa mudou de lugar. Este pedido pode esperar; a revisão direta continua disponível.')
+    const estado = iniciar(d.estado, e, Date.now())
+    if (estado === d.estado) throw new EncontroIndisponivel('Já há um pedido aberto ou o limite de hoje foi atingido.')
+    // Antes de mostrar a fala, persiste a sessão e reserva uma das visitas do dia.
+    await guardar(estado)
+    exposicao(estado.sessao!, 'apresentado')
+    return { ...d, estado }
+  })
+}
+
+// Pista/recusa não precisam consultar todos os lotes de eventos. Lê apenas o pequeno
+// documento de interação; a conclusão é que revalida o card e o histórico.
+async function alterar(lang: string, key: string, f: (x: EstadoRevisao) => EstadoRevisao): Promise<EstadoRevisao> {
+  return serial(lang, async () => {
+    const atual = limpar(lang, await db.get(caminho(lang)), Date.now())
+    if (atual.sessao?.encontro.key !== key) return atual
+    const estado = f(atual)
+    if (estado !== atual) await guardar(estado)
+    if (estado.sessao?.pistas === 3 && atual.sessao?.pistas !== 3) exposicao(estado.sessao, 'revelado')
+    if (estado.sessao?.modo === 'reconhecimento' && atual.sessao?.modo !== 'reconhecimento') exposicao(estado.sessao, 'opcoes')
+    return estado
+  })
+}
+
+export const pedirPista = (lang: string, key: string) => alterar(lang, key, pista)
+export const escolherReconhecimento = (lang: string, key: string) => alterar(lang, key, reconhecer)
+export const fecharEncontro = (lang: string, key: string) => alterar(lang, key, sair)
+
+export async function finalizarEncontro(lang: string, key: string, resposta: string, entrada: Entrada = 'texto'): Promise<DadosRevisao> {
+  return serial(lang, async () => {
+    const d = await carregarRevisao(lang)
+    const s = d.estado.sessao
+    if (!s || s.encontro.key !== key) return d
+    if (s.resultado) { await guardar(d.estado); return d } // duplo clique/retry/reload
+    const c = await vigente(s.encontro)
+    if (!c) {
+      const estado = sair(d.estado); await guardar(estado)
+      return { ...d, estado }
+    }
+    if (!resposta.trim() && s.pistas !== 3) throw new EncontroIndisponivel('Dê uma resposta ou peça mais uma pista.')
+    if (resposta.length > 300) throw new EncontroIndisponivel('Responda somente com o termo pedido (até 300 caracteres).')
+    const t = Date.now()
+    const estado = concluirSessao(d.estado, resposta, t)
+    const feito = estado.sessao!, r = feito.resultado!
+    const escolha = s.modo === 'reconhecimento'
+    const canal = escolha ? 'escolha' : entrada === 'ditado' ? 'ditado' : 'texto'
+    // O MESMO caminho da aba Cards: nota, diário, FSRS, fx e um único evento review.
+    // 'type' prova recuperação lexical, não competência de produzir frases inteiras.
+    const { event } = rateCard({
+      code: lang, card: c, grade: r.grade, where: 'npc:' + s.encontro.npc, format: escolha ? 'choose' : 'type',
+      flipped: s.pistas === 3, shownAt: Math.min(t, s.shownAt), eventId: reviewId(s.encontro),
+      modality: escolha ? 'read' : canal === 'ditado' ? 'speak' : 'write',
+      res: { grade: r.grade, verdict: r.grade === 1 ? 'wrong' : r.independente || escolha ? 'ok' : 'near', ms: Math.max(0, t - s.shownAt), tries: 1, hints: s.pistas },
+      evidence: evidencia(feito, canal, d.historico),
+    })
+    // O recibo só fica concluído após as gravações enfileiradas pelo reviewCore.
+    // Se uma reentrada ocorrer antes do recibo, o log W01 e a versão do card
+    // impedem a segunda nota (restaurarFeedback). Não há transação distribuída no store.
+    db.flushDelayed()
+    await db.idle()
+    await guardar(estado)
+    return { estado, historico: event ? [...d.historico, event] : d.historico }
+  })
+}
