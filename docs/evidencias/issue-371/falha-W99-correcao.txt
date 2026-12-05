@@ -1,0 +1,37 @@
+$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'
+
+ RUN  v5.1.2 /work/repo
+
+ ❯ |unit| src/lib/programState.test.ts (7 tests | 1 failed | 6 skipped) 35ms
+   ❯ program-state e inventário do programa (D-100) (7)
+     × valida a árvore real e o inventário versionado byte a byte 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > valida a árvore real e o inventário versionado byte a byte
+AssertionError: expected [Function] to not throw an error but 'Error: docs/program-state.json: W20: …' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"Error: docs/program-state.json: W20: dependência inexistente: W99"
+
+ ❯ src/lib/programState.test.ts:23:40
+     21|     // Se algum id/spec/dependência estiver incorreto ou o relatório d…
+     22|     // no npm run check sem sobrescrever o relatório e sem acessar a r…
+     23|     expect(() => checkInventory()).not.toThrow()
+       |                                        ^
+     24|   })
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  04:00:26
+   Duration  558ms (import 35%, transform 31%, tests 26%, worker 8%)
+
+
+exit code: 1

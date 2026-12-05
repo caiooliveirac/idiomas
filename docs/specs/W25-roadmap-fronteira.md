@@ -47,5 +47,5 @@ Conferência do rascunho com `docs/specs/W19-sync-voz.md`, D-75, `src/lib/specs.
 
 ## Pendências
 
-- Integração final da #137 na `main` (orquestrador): preservar W22–W24/D-88…D-94/Frente RPG da `origin/main` junto a W25/D-95…D-102, e manter `src/data/lang/lex.test.ts` da `origin/main` para que o PR final da #137 seja 100% documental.
+- **Integração registrada em #371:** #362 / e6aecee na `origin/main`; M1 disparada (#366). Registro histórico: integração final da #137 na `main` (orquestrador): preservar W22–W24/D-88…D-94/Frente RPG da `origin/main` junto a W25/D-95…D-102, e manter `src/data/lang/lex.test.ts` da `origin/main` para que o PR final da #137 seja 100% documental.
 - M1–M7: metas e condicionantes operacionais (versão publicada, conector/servidor, Android/iPhone físico, playtest, semana e retenção consentidas) continuam por executar; ver donos/janelas nos aceites. Kaikki e outras bases, expansão geográfica/cultural, algoritmo e capacidades pagas novas só pelos gatilhos D-102.

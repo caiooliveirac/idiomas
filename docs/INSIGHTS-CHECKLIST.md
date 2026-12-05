@@ -195,7 +195,7 @@ Proposta de tornar o Tatoeba uma fonte entre várias. Spec [W20](specs/W20-corpu
 |---|---|---|---|---|---|---|
 | [ ] | I-124 | Corpus Engine separado dos pacotes: frase como entidade no Postgres, áudio em armazenamento de objetos | GP | parcial | W20: migration 003, API, carregador | falta a corrida no magalu |
 | [x] | I-125 | Fonte e licença por item; frase real sem acoplamento ao Tatoeba | GP | implementado | `sources.json`, `SourceRef`, `cx` no pacote | |
-| [ ] | I-126 | Corrigir segmentação de ko, th, vi antes de importar mais | GP | parcial | `scripts/data/seg.py`, `test_seg.py` | rede da nuvem: regerar os 3 pacotes no Mac (Tatoeba) |
+| [x] | I-126 | Corrigir segmentação de ko, th, vi antes de importar mais | GP | implementado (antes: parcial) | `scripts/data/seg.py`, `test_seg.py` | rede da nuvem: regerar os 3 pacotes no Mac (Tatoeba) — registro anterior; #371: [#95 / d09f1ca](https://github.com/caiooliveirac/idiomas/commit/d09f1ca) regenera os três e a [matriz](data/packs.md), com [teste de cards](../src/data/lang/pack.test.ts). Publicação segue aberta no W20 |
 | [x] | I-127 | Vários contextos por lema | GP | implementado | busca `?lemma=` com índice GIN | |
 | [ ] | I-128 | Dificuldade além de frequência (estrutura, chunks, velocidade, registro, observada) | GP | parcial | estimativa + estruturas do alemão | não feito (sem bloqueio): chunks, velocidade, outros idiomas |
 | [ ] | I-129 | FLEURS | GP | parcial | importador + ditado testados com Postgres local | falta a corrida no magalu |
@@ -268,7 +268,7 @@ Pedido do Caio: Campanha em 3D com boneco de qualidade, cenário típico de cada
 | [x] | I-184 | Barra de skills por trilha com ícones próprios | Caio | implementado | `hud/icons.tsx` | 1–5; abre a atividade no mundo |
 | [x] | I-185 | Balão de fala preso à cabeça do morador | Caio | implementado | `engine.project`, `World3D.tsx` | letra a letra; opções embaixo |
 | [x] | I-186 | Entrar em casa e missão sem sair do mundo | Caio | implementado | `hud/Interior.tsx` | transição de porta; motor pausa |
-| [ ] | I-187 | Atalho "Mundo" do PWA abre no modo Jogar | W22 | aberto | | depois do #144 |
+| [x] | I-187 | Atalho "Mundo" do PWA abre no modo Jogar | W22 | implementado (antes: aberto) | [atalho.test.ts](../src/lib/atalho.test.ts) | depois do #144 (registro anterior); #371: [#286 / d8a08b8](https://github.com/caiooliveirac/idiomas/commit/d8a08b8) resolve para `/#jogar`; atalho instalado em aparelho ainda sem prova |
 | [x] | I-188 | Duelo de cards dentro do mundo | Caio | implementado | `hud/Duel.tsx`, `reviewCore.ts` | mesma nota da aba Cards |
 | [x] | I-189 | Rádio dentro do mundo | Caio | implementado | `hud/Radio.tsx`, `listenCore.ts` | perguntas só depois do áudio |
 | [x] | I-190 | Morador fala frase real com voz humana | Caio | implementado | `hud/realLines.ts` | Tatoeba do repo; Corpus Engine no site |

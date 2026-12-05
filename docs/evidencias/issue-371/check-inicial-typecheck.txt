@@ -1,0 +1,15 @@
+$ git rev-parse --short HEAD
+debf31a
+$ npm run check && npm run build
+
+> idiomas@1.0.0 check
+> tsc -p . && npm run lint && vitest run
+
+src/lib/programState.test.ts(4,10): error TS2305: Module '"node:fs"' has no exported member 'mkdtempSync'.
+src/lib/programState.test.ts(4,23): error TS2305: Module '"node:fs"' has no exported member 'mkdirSync'.
+src/lib/programState.test.ts(4,48): error TS2724: '"node:fs"' has no exported member named 'writeFileSync'. Did you mean 'readFileSync'?
+src/lib/programState.test.ts(4,63): error TS2305: Module '"node:fs"' has no exported member 'rmSync'.
+src/lib/programState.test.ts(5,31): error TS2591: Cannot find name 'node:path'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/lib/programState.test.ts(6,24): error TS2591: Cannot find name 'node:os'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/lib/programState.test.ts(7,31): error TS2591: Cannot find name 'node:url'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+exit code: 1

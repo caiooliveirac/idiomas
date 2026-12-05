@@ -1,0 +1,11 @@
+$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts src/lib/specs.test.ts
+
+ RUN  v5.1.2 /work/repo
+
+
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+   Start at  04:00:46
+   Duration  1.27s (tests 48%, import 21%, transform 21%, worker 10%)
+
+exit code: 0

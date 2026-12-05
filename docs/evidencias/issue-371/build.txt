@@ -1,0 +1,32 @@
+$ git rev-parse --short HEAD
+b48b1ca
+$ npm run build
+
+> idiomas@1.0.0 build
+> vite build && node scripts/vendor.mjs && node scripts/sw.mjs && node scripts/artifact.mjs
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 775 modules transformed.
+rendering chunks...
+[plugin vite:singlefile]
+
+[plugin vite:singlefile] Inlining: index-caKoEJGz.js
+[plugin vite:singlefile] Inlining: style-C1UpN3L8.css
+computing gzip size...
+dist/index.html  3,575.50 kB │ gzip: 1,134.33 kB
+
+✓ built in 14.91s
+dist/vendor/elevenlabs.js
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sw.js  15.70 kB │ gzip: 6.61 kB
+
+✓ built in 123ms
+dist/artifact.html 8928 KB
+exit code: 0
+dist/index.html: 3575563 bytes; meta idiomas-build: b48b1ca-c00b6fc0bf
+dist/artifact.html: 9142689 bytes; meta idiomas-build: ausente

@@ -1,0 +1,1718 @@
+{
+  "base": "05/12/2026; HEAD, origin/main e mission/366 locais em e6aecee (#362); fotografia #137 em 716f397. Sem atualização remota, produção ou acesso ao Artifact. Datas são janelas propostas em ROADMAP/M1–M7, não compromissos já cumpridos. Provas de integração: ancestralidade local dos commits na base",
+  "context": [
+    "W14 é lacuna histórica sem spec nem escopo (diagnóstico/debate #137); não inserir ID fictício nem renumerar.",
+    "W20 e W22 já dependiam corretamente de W19; o registro faltava. W24 é #122/D-94, literalmente apontado para W22-mundo-conectado.md; W22-pwa.md é #126. A árvore desta base não contém docs/specs/W24/; há materiais de design em origin/mission/168 (677fd7c), não integrados nesta árvore. RPG-01…31 continuam no backlog/mapa RPG, não novos IDs do programa.",
+    "W26: spec canônica docs/specs/W26-portao-qualidade.md pertence a outra parte e não existe na base e6aecee; referência válida provisória à seção M1 em docs/missoes-propostas.md. Na integração t5, atualizar spec, retirar specSection, conferir as novas caixas/anotações e regerar. Nenhuma spec inexistente é tolerada.",
+    "Leitura de status: integrado indica merge local e escopo efetivamente ensaiado (módulo, Chromium, fluxo real ou ainda sem prova de fluxo). Registro histórico de Artifact vNN é anterior à D-86, não prova a versão publicada hoje. Para itens sem prova de fechamento, as colunas faltantes dizem sem evidência; links podem apontar a prova parcial ou à decisão que bloqueia.",
+    "Manutenção: anotar novas caixas pelo texto exato (nas tabelas, ID/nome da base); novas caixas sem anotação são bloqueadas para classificação pelo dono, sem herdar provas de outra tarefa. O inventário não aprova nem fecha caixas automaticamente.",
+    "O relatório docs/data/corpus.md é gerado fora do git; não existe nesta árvore. As referências ao gerador e à spec W20 não são prova de corrida no magalu."
+  ],
+  "baseline": {
+    "commit": "716f397 (#137, diagnóstico e revisão t5)",
+    "specOpen": 39,
+    "insightOpen": 35,
+    "specs": {
+      "docs/specs/W06-cenarios.md": 1,
+      "docs/specs/W09-dominio-diretor.md": 1,
+      "docs/specs/W10-dados-linguisticos.md": 1,
+      "docs/specs/W13-cefr-experimentos.md": 1,
+      "docs/specs/W18-postergados.md": 1,
+      "docs/specs/W19-sync-voz.md": 9,
+      "docs/specs/W20-corpus-engine.md": 14,
+      "docs/specs/W21-mundo-3d.md": 11
+    },
+    "explanation": [
+      "Recontagem com o mesmo parser em git show 716f397:<arquivo>: 39 tarefas em 20 Markdown, 35 linhas de insights (31 ideias + 4 bases). W02 e W10 tinham duas menções de sintaxe fora de tarefa; código e exemplos não entram.",
+      "Antes de #371, e6aecee: 51/36. W21 +5 (3 de peças/LOD/gerador/roupa #148, 2 de máscara/modelo real #226; as medições HD já existiam); W23 +4 (#149, #194); W24 +3 (#237); W22 PWA #164 e W25 #362 têm zero abertas mas pendências operacionais em prosa. INSIGHTS +1 (I-187, #149). W09/W19/W20 conservavam caixas desatualizadas.",
+      "Nesta rodada: três caixas reconciliadas nas specs (W09 cota, W18 rejeição já motivada, W23 atalho), sem apagar texto. W19 ping histórico relatado, mas chamada de dentro do Artifact real não provada; mantém caixa. W20 regeração provada mas publicação não; caixa composta segue aberta. Duas linhas ativas dos insights corrigidas (I-126 segmentação + regeração, I-187 atalho em código) com prova; I-21 segue aberto para o dado que falta. Somente as implementações específicas foram marcadas, não disponibilidade/uso.",
+      "A contagem usa apenas Markdown na árvore de trabalho, inclusive subpastas (W09 tem scripts Python, não caixas; os contratos W24/ de outra ref não são contados). A lista de conferências em prosa de #126/#122 é adicional, não convertida artificialmente em caixas."
+    ]
+  },
+  "gaps": {
+    "W14": {
+      "title": "numeração não atribuída",
+      "owner": "coordenador do programa",
+      "date": "2026-12-19",
+      "action": "preservar lacuna; conferir no fechamento M1, sem inventar escopo",
+      "proof": [
+        ["debate #137", "docs/fronteira/debate.md"],
+        ["W14 explicitado", "docs/fronteira/proposta-a-codex.md"]
+      ]
+    }
+  },
+  "maintenance": {
+    "owner": "coordenador M1",
+    "date": "2026-12-19"
+  },
+  "workstreams": {
+    "W01": {
+      "kind": "workstream",
+      "owner": "M2 / operador",
+      "date": "2027-01-09",
+      "action": "preservar IDs/eventos e testar erro, fila e restauração nas duas portas (D-97)",
+      "proof": [
+        ["W01 spec", "docs/specs/W01-eventos.md"],
+        ["#74", "https://github.com/caiooliveirac/idiomas/commit/11432bc"],
+        ["M2", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "log e harness",
+      "integrado": "merge; registro real l-de verificado",
+      "disponivel": "histórico v14, 03/12/2026; atual não aferida",
+      "uso": "histórico 19 eventos reais em alemão (03/12); não prova G5"
+    },
+    "W02": {
+      "kind": "workstream",
+      "owner": "M7 / Caio",
+      "date": "2027-03-05",
+      "action": "bloqueado: otimizar por idioma só com ~400 revisões completas; conferir agenda/retidos por D-14/D-99; FSRS-7 congelado",
+      "proof": [
+        ["W02 spec", "docs/specs/W02-fsrs-agenda.md"],
+        ["#66", "https://github.com/caiooliveirac/idiomas/commit/783506d"],
+        ["P4", "docs/reviews/2026-12-03-P4-W01-W02.md"],
+        ["D-102", "DECISIONS.md"]
+      ],
+      "codigo": "FSRS-6, agenda, otimizador",
+      "integrado": "merge; paridade, simulação e testes"
+    },
+    "W03": {
+      "kind": "workstream",
+      "owner": "M4 / M3",
+      "date": "2027-02-20",
+      "action": "auditar pack/lex e glosas nos 25; verificar marcação e retenção nos pilotos; unidades multipalavra só após piso",
+      "proof": [
+        ["W03 spec", "docs/specs/W03-lexico.md"],
+        ["#56", "https://github.com/caiooliveirac/idiomas/commit/0966856"],
+        ["M4", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "léxico, explosão, lemas",
+      "integrado": "merge; testes de léxico",
+      "disponivel": "histórico v19 (fatia 1); atual não aferida"
+    },
+    "W04": {
+      "kind": "workstream",
+      "owner": "M3",
+      "date": "2027-01-23",
+      "action": "verificar importação com fonte → frase/card → evento/recarga sem IA (M1/M3)",
+      "proof": [
+        ["W04 spec", "docs/specs/W04-mineracao.md"],
+        ["#82", "https://github.com/caiooliveirac/idiomas/commit/8b88b23"],
+        ["M3", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "mineração e PDF textual (W18)",
+      "integrado": "merge; testes do Estúdio",
+      "disponivel": "histórico v15 (fatia 1); atual não aferida"
+    },
+    "W05": {
+      "kind": "workstream",
+      "owner": "M3 / M7",
+      "date": "2027-03-05",
+      "action": "verificar formatos/contraste na sessão; medir retenção por formato com amostra real",
+      "proof": [
+        ["W05 spec", "docs/specs/W05-formatos-minijogos.md"],
+        ["#63", "https://github.com/caiooliveirac/idiomas/commit/078232e"],
+        ["#70", "https://github.com/caiooliveirac/idiomas/commit/58ec3ba"]
+      ],
+      "codigo": "formatos, confusers ligados",
+      "integrado": "merge; testes dos formatos"
+    },
+    "W06": {
+      "kind": "workstream",
+      "owner": "M3 / Caio",
+      "date": "2027-01-23",
+      "action": "abrir e completar de/ja/ar com sample no Artifact real; verificar tentativa e conclusão da alternativa sem IA",
+      "proof": [
+        ["W06 spec", "docs/specs/W06-cenarios.md"],
+        ["#55", "https://github.com/caiooliveirac/idiomas/commit/37465ee"],
+        ["M3", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "motor e missões",
+      "integrado": "merge; lógica/retomada de missões",
+      "disponivel": "histórico v32–33, D-37; atual não aferida"
+    },
+    "W07": {
+      "kind": "workstream",
+      "owner": "M4 / Caio",
+      "date": "2027-02-20",
+      "action": "verificar cena local por caderno e geração de nova cena no Artifact real, não simulação",
+      "proof": [
+        ["W07 spec", "docs/specs/W07-cenas-visuais.md"],
+        ["#77", "https://github.com/caiooliveirac/idiomas/commit/8ebb38e"],
+        ["M4", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "cenas, oclusão, pares",
+      "integrado": "merge; testes das cenas"
+    },
+    "W08": {
+      "kind": "workstream",
+      "owner": "M6 / M3",
+      "date": "2027-02-27",
+      "action": "verificar circuito/Jogar e XP só por evidência; não prometer memória via XP (D-99)",
+      "proof": [
+        ["W08 spec", "docs/specs/W08-gamificacao.md"],
+        ["#68", "https://github.com/caiooliveirac/idiomas/commit/7d87782"],
+        ["#100", "https://github.com/caiooliveirac/idiomas/commit/6072f42"],
+        ["D-99", "DECISIONS.md"]
+      ],
+      "codigo": "maestria, campanha, RPG, semana",
+      "integrado": "merge; capturas/testes históricos",
+      "disponivel": "histórico v25 (fatia 1); atual não aferida"
+    },
+    "W09": {
+      "kind": "workstream",
+      "owner": "M3 / M7",
+      "date": "2027-01-23",
+      "action": "sessão com objetivo e retorno; em 05/03 rever amostra para recalibração BKT (~2.000 eventos)",
+      "proof": [
+        ["W09 spec", "docs/specs/W09-dominio-diretor.md"],
+        ["#70", "https://github.com/caiooliveirac/idiomas/commit/58ec3ba"],
+        ["teste queue.test.ts", "src/lib/mastery/queue.test.ts"],
+        ["D-99", "DECISIONS.md"]
+      ],
+      "codigo": "domínio, diretor e cota no W15",
+      "integrado": "merge; fila e teste BKT; fluxo M3 aberto",
+      "disponivel": "histórico v12 (fatias iniciais); atual não aferida"
+    },
+    "W10": {
+      "kind": "workstream",
+      "owner": "M4 / operador",
+      "date": "2027-02-20",
+      "action": "provar piso de 25 cadernos; operador confere arquivos publicados até 09/01; licença Common Voice limita uso",
+      "proof": [
+        ["W10 spec", "docs/specs/W10-dados-linguisticos.md"],
+        ["#95", "https://github.com/caiooliveirac/idiomas/commit/d09f1ca"],
+        ["matriz de pacotes", "docs/data/packs.md"],
+        ["D-98", "DECISIONS.md"]
+      ],
+      "codigo": "25 packs, regeração ko/th/vi",
+      "integrado": "merge; testes packs",
+      "disponivel": "histórico v27 (fatia 1); arquivos novos sem prova"
+    },
+    "W11": {
+      "kind": "workstream",
+      "owner": "M5 / Caio",
+      "date": "2027-02-20",
+      "action": "validar escuta/ditado por escrita, feedback, áudio entregue e tentativa; não ASR como pronúncia",
+      "proof": [
+        ["W11 spec", "docs/specs/W11-fala.md"],
+        ["#19", "https://github.com/caiooliveirac/idiomas/commit/e275563"],
+        ["M5", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "fala, shadowing, ditado",
+      "integrado": "merge; testes de comparação",
+      "disponivel": "histórico v13; atual não aferida"
+    },
+    "W12": {
+      "kind": "workstream",
+      "owner": "M2 / operador",
+      "date": "2027-01-09",
+      "action": "conferir namespaces/inbox e semeadura, preservar resultados e erros; D-43",
+      "proof": [
+        ["W12 spec", "docs/specs/W12-api-agentes.md"],
+        ["#73", "https://github.com/caiooliveirac/idiomas/commit/a9da6c2"],
+        ["agent-api.md", "docs/agent-api.md"]
+      ],
+      "codigo": "contrato/inbox",
+      "integrado": "merge; ida/volta real aplicada/rejeitada 03/12",
+      "disponivel": "histórico v11; atual não aferida",
+      "uso": "histórico ArtifactData: Caio abriu app e aprovou card, 03/12"
+    },
+    "W13": {
+      "kind": "workstream",
+      "owner": "M7 / Caio",
+      "date": "2027-03-05",
+      "action": "iniciar coorte/E01 até 24/01; relatar 1/7/30 dias, perdas/denominador; EncounterLog ≥200 revisões",
+      "proof": [
+        ["W13 spec", "docs/specs/W13-cefr-experimentos.md"],
+        ["#65", "https://github.com/caiooliveirac/idiomas/commit/205efb0"],
+        ["E01-recuperacao-x-releitura.md", "docs/experiments/E01-recuperacao-x-releitura.md"],
+        ["D-99", "DECISIONS.md"]
+      ],
+      "codigo": "estimador, avaliações e E01",
+      "integrado": "merge; MAE de alemão e testes, não piloto",
+      "disponivel": "histórico v31 (1796303454-8db4); atual não aferida"
+    },
+    "W15": {
+      "kind": "workstream",
+      "owner": "M3 / M7",
+      "date": "2027-01-23",
+      "action": "repetir sessão publicada com eventos e medir evidência, incluindo cota e contraste",
+      "proof": [
+        ["W15 spec", "docs/specs/W15-costura.md"],
+        ["#70", "https://github.com/caiooliveirac/idiomas/commit/58ec3ba"],
+        ["M3", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "seis itens de costura",
+      "integrado": "merge; 644 testes históricos; não sessão física"
+    },
+    "W16": {
+      "kind": "workstream",
+      "owner": "M3 / M7",
+      "date": "2027-01-23",
+      "action": "testar novos cenários/formatos e convite E01; LanguageTool real no Mac apenas se necessário (D-53)",
+      "proof": [
+        ["W16 spec", "docs/specs/W16-parciais.md"],
+        ["#72", "https://github.com/caiooliveirac/idiomas/commit/8b4a2ff"],
+        ["D-53", "DECISIONS.md"]
+      ],
+      "codigo": "parciais entregues",
+      "integrado": "merge; testes; servidor LanguageTool externo não aferido"
+    },
+    "W17": {
+      "kind": "workstream",
+      "owner": "M7 / Caio",
+      "date": "2027-03-05",
+      "action": "semana real I-108 e benchmarks por histórico; separar teste de lógica de uso",
+      "proof": [
+        ["W17 spec", "docs/specs/W17-pendencias.md"],
+        ["#76", "https://github.com/caiooliveirac/idiomas/commit/37d929f"],
+        ["teste módulos", "src/lib/integration.test.ts"],
+        ["D-99", "DECISIONS.md"]
+      ],
+      "codigo": "importar, sessão, relatório e benchmark",
+      "integrado": "merge; módulos em teste, não navegador"
+    },
+    "W18": {
+      "kind": "workstream",
+      "owner": "M4 / operador",
+      "date": "2027-03-05",
+      "action": "bloqueado: registro Kaikki sem rede, fora do piso (D-102); revisar após G1–G5; confirmar glossas/colocações M4",
+      "proof": [
+        ["W18 spec", "docs/specs/W18-postergados.md"],
+        ["#81", "https://github.com/caiooliveirac/idiomas/commit/93269eb"],
+        ["D-72", "DECISIONS.md"],
+        ["D-102", "DECISIONS.md"]
+      ],
+      "codigo": "PDF, gate D-70, sentidos/colocações; registro não gerado",
+      "integrado": "merge; 25 lex e testes"
+    },
+    "W19": {
+      "kind": "workstream",
+      "owner": "M2 / operador",
+      "date": "2027-01-09",
+      "action": "testar conector e convergência/restore nas duas portas; semeia perfil isolado. M5 voz até 20/02",
+      "proof": [
+        ["W19 spec", "docs/specs/W19-sync-voz.md"],
+        ["#87", "https://github.com/caiooliveirac/idiomas/commit/fed8b17"],
+        ["#215", "https://github.com/caiooliveirac/idiomas/commit/84f8bdb"],
+        ["#157", "https://github.com/caiooliveirac/idiomas/commit/969eee9"],
+        ["#249", "https://github.com/caiooliveirac/idiomas/commit/d6ca329"],
+        ["D-97", "DECISIONS.md"]
+      ],
+      "codigo": "sync, login, voz D-90/D-93; backlog M2/M5",
+      "integrado": "merge; Postgres local histórico; 3+4/restore abertos",
+      "disponivel": "backend/login relatados 03–04/12; versão D-86 e duas portas sem evidência"
+    },
+    "W20": {
+      "kind": "workstream",
+      "owner": "M5 / operador",
+      "date": "2027-02-20",
+      "action": "operador até 09/01 prova corrida/relatório alemão; M5 ajusta ditado e piso/voz; M4 publica ko/th/vi",
+      "proof": [
+        ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+        ["#93", "https://github.com/caiooliveirac/idiomas/commit/88ad462"],
+        ["#95", "https://github.com/caiooliveirac/idiomas/commit/d09f1ca"],
+        ["gerador do relatório (não inventário real)", "scripts/corpus/report.mjs"],
+        ["M5", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "corpus/ditado/API, packs regerados",
+      "integrado": "merge; Postgres 16 local, teste dev DE; magalu não aferido"
+    },
+    "W21": {
+      "kind": "workstream",
+      "owner": "M6 / Caio",
+      "date": "2027-02-27",
+      "action": "operador prova pacote até 09/01, Caio primeira Altstadt/celular até 23/01; orçamento físico e circuito",
+      "proof": [
+        ["W21 spec", "docs/specs/W21-mundo-3d.md"],
+        ["#101", "https://github.com/caiooliveirac/idiomas/commit/0841d4b"],
+        ["#116", "https://github.com/caiooliveirac/idiomas/commit/f59a2b6"],
+        ["#226", "https://github.com/caiooliveirac/idiomas/commit/55a3fc4"],
+        ["ensaio Stadtarchiv", "docs/evidencias/issue-105/README.md"],
+        ["D-101", "DECISIONS.md"]
+      ],
+      "codigo": "3D de/es, HD e variantes; W24 de/fr",
+      "integrado": "merge; Chromium/SW por software; não Android"
+    },
+    "W22": {
+      "kind": "workstream",
+      "owner": "operador / Caio",
+      "date": "2027-01-09",
+      "action": "operador Access e versão; Caio iPhone/Android até 23/01 e final 27/02; M2 duas abas",
+      "proof": [
+        ["W22 spec", "docs/specs/W22-pwa.md"],
+        ["#164", "https://github.com/caiooliveirac/idiomas/commit/1d839e4"],
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
+        ["M2", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "PWA, offline, guarda, camada 1",
+      "integrado": "merge; Chromium real A 0061652 → B 46e07c8, 9 blocos"
+    },
+    "W23": {
+      "kind": "workstream",
+      "owner": "M6 / Caio",
+      "date": "2027-02-27",
+      "action": "publicação até 09/01 (operador), celular até 23/01 e circuito com HUD/retorno até 27/02",
+      "proof": [
+        ["W23 spec", "docs/specs/W23-hud-jogo.md"],
+        ["#286", "https://github.com/caiooliveirac/idiomas/commit/d8a08b8"],
+        ["#335", "https://github.com/caiooliveirac/idiomas/commit/b42c547"],
+        ["M6", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "HUD, encontros e atalho Jogar",
+      "integrado": "merge; capturas desktop/emulado e evento de revisão"
+    },
+    "W24": {
+      "kind": "workstream",
+      "owner": "M6 / operador",
+      "date": "2027-02-27",
+      "action": "t7 independente: repetir dez travessias, prova física e isolamento D-101; operador até 09/01, Caio até 23/01",
+      "proof": [
+        ["W24 spec", "docs/specs/W22-mundo-conectado.md"],
+        ["#237", "https://github.com/caiooliveirac/idiomas/commit/9b6b6ef"],
+        ["arquitetura t3", "docs/missoes/issue-122/t3.md"],
+        ["medidas/capturas DE", "docs/evidencias/issue-122/alemanha/README.md"],
+        ["medidas/capturas FR", "docs/evidencias/issue-122/franca/README.md"],
+        ["5 idas e voltas / #165", "docs/evidencias/issue-165/travessias.json"],
+        ["HTML offline #165", "docs/evidencias/issue-165/artifact.json"]
+      ],
+      "codigo": "regiões de/fr, atlas, fallback",
+      "integrado": "merge; t4–t6 local, cinco idas/voltas; t7 aberto"
+    },
+    "W25": {
+      "kind": "workstream",
+      "owner": "coordenador / M1–M7",
+      "date": "2026-12-19",
+      "action": "M1 inicial até 12/12 e completo até 19/12; seguir G1–G5 até 05/03",
+      "proof": [
+        ["W25 spec", "docs/specs/W25-roadmap-fronteira.md"],
+        ["#362", "https://github.com/caiooliveirac/idiomas/commit/e6aecee"],
+        ["revisão t5", "docs/reviews/2026-12-04-roadmap-fronteira.md"],
+        ["D-95", "DECISIONS.md"]
+      ],
+      "codigo": "documental, sem código de produto",
+      "integrado": "documentos integrados/revistos",
+      "disponivel": "não se aplica à entrega documental; produto sem evidência",
+      "uso": "metas G1–G5 sem evidência"
+    },
+    "W26": {
+      "kind": "workstream",
+      "owner": "M1 / revisor t5",
+      "date": "2026-12-19",
+      "action": "M1 t5 integra partes, troca referência W26 e regenera; conferir orçamento de testes RPG com M6 até 12/12; gate final e nova prova até 19/12, sem desabilitar testes",
+      "proof": [
+        ["W26 spec", "docs/missoes-propostas.md"],
+        ["D-100", "DECISIONS.md"],
+        ["M1", "docs/missoes-propostas.md"],
+        ["script #371", "scripts/programa/inventario.mjs"],
+        ["teste #371", "src/lib/programState.test.ts"],
+        ["check completo 9902361 (timeouts RPG)", "docs/evidencias/issue-371/check-timeouts-rpg.txt"],
+        ["reteste RPG isolado", "docs/evidencias/issue-371/reteste-rpg.txt"],
+        ["build local D-86 (primeira rodada)", "docs/evidencias/issue-371/build.txt"],
+        ["harness: correção de timeout", "vitest.config.ts"],
+        ["reteste focal e mesmos 132 arquivos", "docs/evidencias/issue-371/reteste-harness.txt"],
+        ["check e build padrão verdes (b8e0efb)", "docs/evidencias/issue-371/check-build-correcao.txt"]
+      ],
+      "codigo": "inventário implementado nesta fatia; demais partes em curso",
+      "integrado": "7 testes do inventário verdes; check e build locais padrão exit 0 (1525 aprovados, 3 skips preexistentes); integração da missão pendente"
+    }
+  },
+  "items": {
+    "docs/specs/W06-cenarios.md": {
+      "Verificar com o Claude real (sample) uma sessão completa em de, ja e ar e ajustar os prompts (só possível dentro do claude.ai)": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / M3",
+        "date": "2027-01-23",
+        "action": "bloqueado: Artifact real com sample D-37, operador publica até 09/01. Completar missão de/ja/ar, registrar objetivo e prompts, repetir até 27/02",
+        "proof": [
+          ["W06 spec", "docs/specs/W06-cenarios.md"],
+          ["M3", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "motor/missões",
+        "integrado": "testes de três escritas; sample não ensaiado ao vivo"
+      }
+    },
+    "docs/specs/W10-dados-linguisticos.md": {
+      "Common Voice (áudio): exige conta do Caio no commonvoice.mozilla.org; pendente até ele criar e baixar (W11 decide o uso)": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "Caio / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: conta e licença; D-78 proíbe re-hospedar, D-102 congela importação; reavaliar termos/alternativa licenciada sem obrigação de cadastro",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ]
+      }
+    },
+    "docs/specs/W13-cefr-experimentos.md": {
+      "Primeiro registro real do E01 (depende do Caio rodar o experimento; o protocolo diz onde colar). Desde o W16 o Hoje convida, cria os itens e oferece lembretes `.ics` de 1/7/30 dias (D-52), para não depender de memória.": {
+        "kind": "uso / amostra real",
+        "owner": "Caio / M7",
+        "date": "2027-01-23",
+        "action": "iniciar E01 até 24/01, registrar 1/7/30 dias e relatório 05/03, sem reexposição indevida",
+        "proof": [
+          ["E01-recuperacao-x-releitura.md", "docs/experiments/E01-recuperacao-x-releitura.md"],
+          ["D-99", "DECISIONS.md"]
+        ],
+        "codigo": "protocolo, convite e lembrete",
+        "integrado": "testes dos módulos; nenhum desfecho real"
+      }
+    },
+    "docs/specs/W19-sync-voz.md": {
+      "Caio adiciona `https://idiomas.mnrs.com.br/mcp` como conector personalizado e o Artifact chama `idiomas_ping` (espera deploy e a publicação, que é da thread \"Trazer textos reais da web\"). **Atualização #371:** a sonda pelo conector consta no item Access abaixo ([#92 / 1e8953b](https://github.com/caiooliveirac/idiomas/commit/1e8953b)), mas não prova chamada de dentro do Artifact real por versão. Conferir junto ao conector autenticado D-37/M2; não refazer login.": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "operador / Caio (M2)",
+        "date": "2027-01-09",
+        "action": "sonda histórica pelo conector já relatada, mas falta ping de dentro do Artifact real publicado; verificar junto ao conector autenticado e semeadura, não refazer login",
+        "proof": [
+          ["#92", "https://github.com/caiooliveirac/idiomas/commit/1e8953b"],
+          ["#90", "https://github.com/caiooliveirac/idiomas/commit/98aaafb"],
+          ["D-97", "DECISIONS.md"]
+        ],
+        "codigo": "sonda e conector",
+        "integrado": "ping pelo conector relatado; chamada dentro do Artifact sem evidência"
+      },
+      "Caio adiciona o conector personalizado \"idiomas\" com `https://idiomas.mnrs.com.br/mcp/<token>`; a D-37 já tem `{\"server\": \"idiomas\", \"tools\": [\"idiomas_ping\", \"idiomas_sync\"]}`; falta a thread publicadora republicar": {
+        "kind": "conferência física / Artifact real",
+        "owner": "operador / Caio",
+        "date": "2027-01-09",
+        "action": "bloqueado: versão publicada e conector D-37 autenticado; operador confere ping e sync sem expor credencial; M2 repete em duas portas",
+        "proof": [
+          ["W19 spec", "docs/specs/W19-sync-voz.md"],
+          ["#90", "https://github.com/caiooliveirac/idiomas/commit/98aaafb"],
+          ["D-97", "DECISIONS.md"]
+        ],
+        "codigo": "conector e cliente",
+        "integrado": "Postgres local histórico; ping histórico não é sync"
+      },
+      "Primeira semeadura: abrir o Artifact com o conector ligado (ele manda tudo); depois abrir o site e colar o token": {
+        "kind": "conferência física / Artifact real",
+        "owner": "operador / Caio (M2)",
+        "date": "2027-01-09",
+        "action": "bloqueado: backup validado e acesso real; M2 testa >1000 registros e duas portas/aparelhos com comparação de IDs, conflitos e agenda",
+        "proof": [
+          ["W19 spec", "docs/specs/W19-sync-voz.md"],
+          ["D-97", "DECISIONS.md"],
+          ["M2", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "semeadura básica; paginação/restore abertos",
+        "integrado": "Postgres local histórico, não prova convergência"
+      },
+      "Caio escolhe a voz de cada idioma que estuda ouvindo as prévias no site (o alemão já vem da D-76)": {
+        "kind": "uso / amostra real",
+        "owner": "Caio / M5",
+        "date": "2027-01-23",
+        "action": "ouvir prévias por idioma de foco; conferir escolha isolada e fallback em perfil autorizado",
+        "proof": [
+          ["#94", "https://github.com/caiooliveirac/idiomas/commit/6721b57"],
+          ["D-79", "DECISIONS.md"]
+        ],
+        "codigo": "seletor e catálogo",
+        "integrado": "merge; não escolha real dos idiomas"
+      },
+      "`scripts/audio/generate.mjs` lê a escolha do idioma (pela `/api/sync` com o token do Mac) em vez da voz escrita à mão no manifesto": {
+        "kind": "produto",
+        "owner": "agente M5 / voz",
+        "date": "2027-02-20",
+        "action": "rever necessidade de integrar escolha ao gerador em lote sob D-90/D-102; manter manifesto se congelado, não fazer compra",
+        "proof": [
+          ["D-76", "DECISIONS.md"],
+          ["D-90", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ]
+      },
+      "Caio grava `ELEVENLABS_API_KEY` no `.env` do magalu (no terminal, nunca no chat) e confere `IDIOMAS_MEDIA_DIR`; `pm2 restart idiomas --update-env`; `/api/tts/status` diz `on: true`": {
+        "kind": "operação / publicação",
+        "owner": "operador",
+        "date": "2027-01-09",
+        "action": "bloqueado: autorização e servidor, verificar configuração e flag on/limite sem registrar segredos nem fazer nova despesa",
+        "proof": [
+          ["#157", "https://github.com/caiooliveirac/idiomas/commit/969eee9"],
+          ["D-90", "DECISIONS.md"]
+        ],
+        "codigo": "TTS/cache/teto",
+        "integrado": "merge; backend em código"
+      },
+      "Primeira frase ouvida no site com a voz do Alexander e uma fala de morador no mundo 3D": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / M5",
+        "date": "2027-01-23",
+        "action": "na versão publicada ouvir frase e NPC com voz identificada; verificar fallback e repetir até 20/02 sem gastos novos",
+        "proof": [
+          ["W23 spec", "docs/specs/W23-hud-jogo.md"],
+          ["D-90", "DECISIONS.md"]
+        ],
+        "codigo": "voz pronta/TTS",
+        "integrado": "teste do caminho W23; escuta real sem prova"
+      },
+      "Agente de conversa do alemão (pronto-socorro) com webhook que grava eventos": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "frente de voz / M5",
+        "date": "2027-02-20",
+        "action": "D-93 substitui proposta antiga por /end e roleplay_turn com ajuda; falta confirmar cenário pronto-socorro, webhook original não provado. Rever escopo com dono e validar conversa/registro autorizado",
+        "proof": [
+          ["#249", "https://github.com/caiooliveirac/idiomas/commit/d6ca329"],
+          ["voz-conversa.md", "docs/voz-conversa.md"],
+          ["ensaio simulado", "docs/evidencias/voz-conversa/2026-12-05-r2.md"]
+        ],
+        "codigo": "agentes por idioma e NPCs âncora",
+        "integrado": "merge; testes simulados, não usuário real"
+      },
+      "Scribe no site para ditado corrigido": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "frente de voz / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado por D-102: não contratar Scribe novo por padrão; rever após G1–G5. M5 mantém comparação de texto sem nota de pronúncia",
+        "proof": [
+          ["D-12", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ]
+      }
+    },
+    "docs/specs/W20-corpus-engine.md": {
+      "Regerar ko, th e vi no Mac (Tatoeba bloqueado na nuvem): `pip install kiwipiepy pythainlp underthesea && python3 scripts/data/build_pack.py ko th vi`; atualizar `docs/data/packs.md`; a thread publicadora republica com `files` desses três pacotes. **Atualização #371:** regeração e matriz feitas no [#95 / d09f1ca](https://github.com/caiooliveirac/idiomas/commit/d09f1ca) ([pacotes](../data/packs.md), [teste](../../src/data/lang/pack.test.ts)); caixa composta segue aberta apenas pela publicação sem prova por versão.": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "operador / M4",
+        "date": "2027-01-09",
+        "action": "regeração e matriz comprovadas; falta confirmar publicação D-38 dos três arquivos pelo identificador da versão e carregamento dos packs (não rodar Mac de novo)",
+        "proof": [
+          ["#95", "https://github.com/caiooliveirac/idiomas/commit/d09f1ca"],
+          ["matriz de pacotes", "docs/data/packs.md"],
+          ["teste pack.test.ts", "src/data/lang/pack.test.ts"]
+        ],
+        "codigo": "pacotes regerados",
+        "integrado": "merge + testes do alvo colado"
+      },
+      "No magalu: rodar `003_corpus.sql`, `IDIOMAS_MEDIA_DIR` no `.env`, importar FLEURS (train+dev) e Lingua Libre do alemão, carregar, reiniciar": {
+        "kind": "operação / publicação",
+        "owner": "operador / M5",
+        "date": "2027-01-09",
+        "action": "bloqueado: acesso ao servidor; M5 primeiro reproduz importação idempotente em Postgres descartável, operador valida fonte/licença e relatório DE real",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["gerador do relatório (não inventário real)", "scripts/corpus/report.mjs"],
+          ["M5", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "migration/importadores",
+        "integrado": "ensaio Postgres 16 local, não magalu"
+      },
+      "Validar no site real: o painel toca o mp3, a nota sai, o evento `dictation` aparece no log; a ficha toca a palavra": {
+        "kind": "conferência física / Artifact real",
+        "owner": "operador / Caio",
+        "date": "2027-01-09",
+        "action": "bloqueado: corpus carregado e versão publicada; reproduzir áudio → nota → evento dictation e ficha; reteste Caio 23/01",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["M5", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "painel/ditado/ficha",
+        "integrado": "teste local, não site de produção"
+      },
+      "Regerar `docs/data/corpus.md` a partir do servidor (`--from https://idiomas.mnrs.com.br`)": {
+        "kind": "operação / publicação",
+        "owner": "operador",
+        "date": "2027-01-09",
+        "action": "bloqueado: lote e acesso real; gerar relatório por --from com contagem/fonte/licença; não inferir catálogo vazio de erro",
+        "proof": [
+          ["gerador do relatório (não inventário real)", "scripts/corpus/report.mjs"],
+          ["M5", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "report.mjs",
+        "integrado": "gerador integrado; matriz real sem evidência"
+      },
+      "Diretor (W09) chama a busca com o domínio do aluno (lemas conhecidos 90–98 %, estrutura-alvo, tema) em vez de filtro fixo (I-143)": {
+        "kind": "produto",
+        "owner": "M5 / M3",
+        "date": "2027-02-20",
+        "action": "ligar domínio à busca via contrato M3; testar três perfis e fallback",
+        "proof": [
+          ["D-98", "DECISIONS.md"],
+          ["M5", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "API tem filtros; diretor não ligado"
+      },
+      "Mesma frase, várias habilidades em dias diferentes: ditado, tradução reversa, reconstrução, transformação, produção; nota por habilidade (I-144, W05)": {
+        "kind": "produto",
+        "owner": "M5 / M3",
+        "date": "2027-02-20",
+        "action": "usar o mesmo ID em ditado e outra habilidade em dias distintos, log por caderno sem XP duplo",
+        "proof": [
+          ["M5", "docs/missoes-propostas.md"],
+          ["D-99", "DECISIONS.md"]
+        ]
+      },
+      "Card de frase do corpus no FSRS com `ctx` da fonte (W04/W02)": {
+        "kind": "produto",
+        "owner": "M5 / W02 / M3",
+        "date": "2027-02-20",
+        "action": "ligar card FSRS com fonte/licença em ctx e testar segunda atividade/recarga",
+        "proof": [
+          ["M5", "docs/missoes-propostas.md"]
+        ]
+      },
+      "Demais idiomas do FLEURS (25 cobertos) e Lingua Libre onde houver gravação": {
+        "kind": "produto",
+        "owner": "M5 / operador",
+        "date": "2027-02-20",
+        "action": "lotes licenciados de 25 cadernos conforme G3, contar áudios distintos reproduzíveis e humanos separados",
+        "proof": [
+          ["M5", "docs/missoes-propostas.md"],
+          ["D-98", "DECISIONS.md"]
+        ],
+        "codigo": "importadores iniciais",
+        "integrado": "DE dev local"
+      },
+      "Estruturas gramaticais além do alemão (por regra ou pelo UD), chunks, velocidade de fala (palavras/s pelo áudio), dificuldade observada (W13)": {
+        "kind": "produto",
+        "owner": "M4 / M5",
+        "date": "2027-02-20",
+        "action": "validar lacunas por escrita e dificuldade observada nos pilotos; além do piso congelado até D-102",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["D-98", "DECISIONS.md"]
+        ],
+        "codigo": "filtros/estrutura DE"
+      },
+      "Passe de IA para classificar tema/registro e traduzir o que falta, gravado como `synthetic` (I-140)": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: expansão de curadoria só após piso e D-102; manter provenance synthetic e revisão editorial",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ],
+        "codigo": "campo kind"
+      },
+      "FLORES+ na tabela de avaliação (dataset com acesso por aceite no Hugging Face)": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: aceite de acesso; manter avaliação fisicamente separada, reavaliar depois do piso",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ],
+        "codigo": "guarda de vazamento"
+      },
+      "Mover a mídia para um bucket se passar de ~10 GB no disco do magalu": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "operador / M5",
+        "date": "2027-02-20",
+        "action": "bloqueado até relatório de disco >~10 GB; medir e decidir sem comprar bucket",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["M5", "docs/missoes-propostas.md"]
+        ]
+      },
+      "P2/P3/P4: Wikivoyage → W06, FSI/DLI (conferir edição), DRAL (conferir licença), MLS e VoxPopuli (B2+), OPUS por subcorpus licenciado": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado por licença/rede/volume D-78/D-102; só fonte autorizada necessária ao piso; manter backlog",
+        "proof": [
+          ["FINDINGS", "FINDINGS.md"],
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ]
+      },
+      "CoVoST 2 / Common Voice: só com a conta do Caio, e sem servir o áudio enquanto os termos do MDC proibirem": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "Caio / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: cadastro e termos MDC vedam re-hospedar; preferir fontes autorizadas e revisar depois de G3",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ]
+      }
+    },
+    "docs/specs/W21-mundo-3d.md": {
+      "Republicar o Artifact com a página nova (thread \"Trazer textos reais da web\")": {
+        "kind": "operação / publicação",
+        "owner": "operador/publicador",
+        "date": "2027-01-09",
+        "action": "bloqueado: publicação fora desta parte. Conferir versão D-86, todas capacidades D-37, kit/fallback, sem publicar por agente; Caio testa até 23/01",
+        "proof": [
+          ["W21 spec", "docs/specs/W21-mundo-3d.md"],
+          ["D-37", "DECISIONS.md"],
+          ["D-86", "DECISIONS.md"]
+        ],
+        "codigo": "build com kit",
+        "integrado": "HTML local; não Artifact real"
+      },
+      "O Caio andar na Altstadt no celular e dizer o que trava (câmera, velocidade, tamanho do joystick)": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / M6",
+        "date": "2027-01-23",
+        "action": "andar Altstadt em aparelho real, anotar câmera, joystick/controle, tarefas e versão; final até 27/02",
+        "proof": [
+          ["W21 spec", "docs/specs/W21-mundo-3d.md"],
+          ["M6", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "Altstadt",
+        "integrado": "Chromium emulado, não físico"
+      },
+      "Ligar `IDIOMAS_WORLD_DIR=/dados/world` no site (espera o OK do Caio no servidor)": {
+        "kind": "operação / publicação",
+        "owner": "operador",
+        "date": "2027-01-09",
+        "action": "bloqueado: servidor/autorização; conferir manifest, hashes, créditos e fallback do pacote HD sem modificar produção por agente",
+        "proof": [
+          ["W21 spec", "docs/specs/W21-mundo-3d.md"],
+          ["D-85", "DECISIONS.md"]
+        ],
+        "codigo": "rota /world e pacote",
+        "integrado": "merge; local"
+      },
+      "Medir a mesma vista em Android físico no modo Leve (I-171) antes de repetir o modelo pela praça. A referência arquitetônica desta issue se aplica ao alemão.": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / operador M6",
+        "date": "2027-01-23",
+        "action": "Android médio físico, Leve, 60 s, vista equivalente (Arquivo/Turnhalle/Altstadt); medir FPS, p50/p95, DPR, chamadas/triângulos todos passes; final até 27/02",
+        "proof": [
+          ["README.md", "docs/evidencias/issue-105/README.md"],
+          ["", "docs/evidencias/issue-113/"],
+          ["D-101", "DECISIONS.md"]
+        ],
+        "codigo": "cena e medidor",
+        "integrado": "SwiftShader, não FPS físico"
+      },
+      "Medir no Android físico junto com o resto do pacote HD (I-171)": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / operador M6",
+        "date": "2027-01-23",
+        "action": "Android médio físico, Leve, 60 s, vista equivalente (Arquivo/Turnhalle/Altstadt); medir FPS, p50/p95, DPR, chamadas/triângulos todos passes; final até 27/02",
+        "proof": [
+          ["README.md", "docs/evidencias/issue-105/README.md"],
+          ["", "docs/evidencias/issue-113/"],
+          ["D-101", "DECISIONS.md"]
+        ],
+        "codigo": "cena e medidor",
+        "integrado": "SwiftShader, não FPS físico"
+      },
+      "I-171 Teste de desempenho num Android médio (meta: 30 fps no modo leve)": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / operador M6",
+        "date": "2027-01-23",
+        "action": "Android médio físico, Leve, 60 s, vista equivalente (Arquivo/Turnhalle/Altstadt); medir FPS, p50/p95, DPR, chamadas/triângulos todos passes; final até 27/02",
+        "proof": [
+          ["README.md", "docs/evidencias/issue-105/README.md"],
+          ["", "docs/evidencias/issue-113/"],
+          ["D-101", "DECISIONS.md"]
+        ],
+        "codigo": "cena e medidor",
+        "integrado": "SwiftShader, não FPS físico"
+      },
+      "Triângulos: 42 a 55 mil antes da máscara (meta ~25 mil). Falta um corpo base decimado ou o proxy `female_generic`/`male_generic` como LOD": {
+        "kind": "produto",
+        "owner": "W21 / M6",
+        "date": "2027-02-27",
+        "action": "verificar contagem real e LOD; ajustar se circuito extrapola orçamento, sem novo catálogo",
+        "proof": [
+          ["README.md", "docs/evidencias/issue-138/README.md"],
+          ["D-101", "DECISIONS.md"]
+        ],
+        "codigo": "peças/proxy parcial",
+        "integrado": "captura e medidas de referência"
+      },
+      "Rodar o gerador no servidor (`node scripts/world/hd_parts.mjs /dados/world`) e o Caio comparar com a referência": {
+        "kind": "operação / publicação",
+        "owner": "operador / W21",
+        "date": "2027-01-09",
+        "action": "bloqueado: cópia dos assets e servidor; gerar/conferir créditos/manifest e comparar com referência; Caio vê até 23/01",
+        "proof": [
+          ["README.md", "docs/evidencias/issue-138/README.md"]
+        ],
+        "codigo": "gerador HD",
+        "integrado": "teste local"
+      },
+      "Bolsa e mais roupas (os pacotes CC BY `shirts02`, `pants02`, `hair02` têm peças melhores; pedem crédito por peça)": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "W21 / M6",
+        "date": "2027-03-05",
+        "action": "bloqueado: expansão cosmética congelada por D-102; reavaliar necessidade e créditos por peça após régua física",
+        "proof": [
+          ["D-102", "DECISIONS.md"]
+        ]
+      },
+      "Gerar as máscaras dos 4 personagens reais numa cópia de `/dados/world` (`node scripts/world/meshy_npc.mjs <cópia> --regions-only`), conferir as imagens de conferência e só então copiar `*.regions.png` e o manifest para o pacote do site (o agente não tem os GLBs do Meshy; os perfis de cor vieram do teste offline)": {
+        "kind": "operação / publicação",
+        "owner": "operador / W21",
+        "date": "2027-01-09",
+        "action": "bloqueado: GLBs reais não estão no repo; conferir máscaras/manifest em cópia autorizada, comparar com laudo; não considerar substituto prova",
+        "proof": [
+          ["README.md", "docs/evidencias/issue-156/README.md"],
+          ["#226", "https://github.com/caiooliveirac/idiomas/commit/55a3fc4"]
+        ],
+        "codigo": "gerador de regiões",
+        "integrado": "teste offline sintético"
+      },
+      "Rever no modelo real: barba de `base_m`, cardigã de `base_old`, emenda de pele escura e ruivo (as quatro falhas anotadas só puderam ser reproduzidas no substituto)": {
+        "kind": "conferência física / Artifact real",
+        "owner": "operador / Caio",
+        "date": "2027-01-23",
+        "action": "bloqueado: modelos reais; conferir barba/cardigã/pele/ruivo na cópia e no aparelho; registrar imagens e repetir até 27/02",
+        "proof": [
+          ["README.md", "docs/evidencias/issue-156/README.md"]
+        ],
+        "codigo": "máscaras e shader",
+        "integrado": "teste substituto sintético"
+      },
+      "I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente": {
+        "kind": "produto",
+        "owner": "W21 / M6",
+        "date": "2027-02-27",
+        "action": "conferir interação do Klinikum/consulta e retorno por caderno no circuito aprovado; não criar motor/quest paralelos",
+        "proof": [
+          ["D-101", "DECISIONS.md"],
+          ["M6", "docs/missoes-propostas.md"]
+        ]
+      },
+      "I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "W21 / M6",
+        "date": "2027-03-05",
+        "action": "de/es no W21, de/fr no W24; expansão dos demais só após G4 e D-102; revisar requisitos preservados",
+        "proof": [
+          ["#237", "https://github.com/caiooliveirac/idiomas/commit/9b6b6ef"],
+          ["ROADMAP / janelas", "ROADMAP.md"],
+          ["D-102", "DECISIONS.md"]
+        ],
+        "codigo": "parcial: de/es; beta de/fr",
+        "integrado": "beta Chromium, demais não"
+      },
+      "I-168 Fala do morador com a voz fixa do idioma (D-79) em mp3 gerado uma vez (D-76), em vez da voz do navegador": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "frente de voz / M6",
+        "date": "2027-02-27",
+        "action": "W23/D-90 já tem falas prontas e humanas; verificar cobertura da voz fixa por idioma, cache e fallback no circuito; não equiparar TTS à totalidade do mp3 solicitado",
+        "proof": [
+          ["#198", "https://github.com/caiooliveirac/idiomas/commit/4a0dd00"],
+          ["D-90", "DECISIONS.md"],
+          ["W23 spec", "docs/specs/W23-hud-jogo.md"]
+        ],
+        "codigo": "parcial: reações e falas",
+        "integrado": "merge; áudio de todos NPCs sem prova"
+      },
+      "I-169 Moradores que andam por rotas (padeiro abre a loja de manhã, rádio à noite) ligados à hora do dia do aluno": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "W21 / cidade viva / M6",
+        "date": "2027-02-27",
+        "action": "#257/#334 têm rotinas e residentes por horário, não prova deslocamento 3D para todos: confirmar ligação real no circuito sem bloquear NPCs",
+        "proof": [
+          ["#257", "https://github.com/caiooliveirac/idiomas/commit/499c633"],
+          ["#334", "https://github.com/caiooliveirac/idiomas/commit/554f45c"],
+          ["teste cidade.test.ts", "src/lib/rpg/cidade.test.ts"]
+        ],
+        "codigo": "parcial: rotinas/relógio e figurantes",
+        "integrado": "merge; regras de rotina testadas, não percurso 3D completo"
+      },
+      "I-170 Lemas do pacote nas placas e cartazes (i+1 ambiental): a Litfaßsäule mostra frases com 1 palavra nova do aluno": {
+        "kind": "produto",
+        "owner": "W21 / M4 / M6",
+        "date": "2027-02-27",
+        "action": "verificar cartazes i+1 adaptados ao léxico com evidência no caderno; não contar placa estática como i+1",
+        "proof": [
+          ["M6", "docs/missoes-propostas.md"],
+          ["D-101", "DECISIONS.md"]
+        ]
+      }
+    },
+    "docs/specs/W22-mundo-conectado.md": {
+      "t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / M6",
+        "date": "2027-01-23",
+        "action": "operador prepara versão até 09/01; medir percurso 60 s em Android médio; repetir 27/02, teto do Artifact e bytes frios/draw calls todos passes",
+        "proof": [
+          ["medidas/capturas DE", "docs/evidencias/issue-122/alemanha/README.md"],
+          ["medidas/capturas FR", "docs/evidencias/issue-122/franca/README.md"],
+          ["HTML offline #165", "docs/evidencias/issue-165/artifact.json"],
+          ["D-101", "DECISIONS.md"]
+        ],
+        "codigo": "motor e instrumentação",
+        "integrado": "capturas e métricas SwiftShader, não Android"
+      },
+      "t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.": {
+        "kind": "produto",
+        "owner": "revisor #122 / M6",
+        "date": "2027-02-27",
+        "action": "rodar 10 travessias, descarte/cancelamento/falhas, fallback e HTML offline; repetir Artifact real; registrar contadores estáveis",
+        "proof": [
+          ["5 idas e voltas / #165", "docs/evidencias/issue-165/travessias.json"],
+          ["HTML offline #165", "docs/evidencias/issue-165/artifact.json"],
+          ["README.md", "docs/evidencias/issue-134/README.md"]
+        ],
+        "codigo": "motor e descarte",
+        "integrado": "t4–t6: 5 idas/voltas (10 chegadas), não substituir t7"
+      },
+      "t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.": {
+        "kind": "produto",
+        "owner": "revisor #122 / M6",
+        "date": "2027-02-27",
+        "action": "repetir em circuito, inventário/descarte/FSRS/eventos/XP/caderno, estação, créditos/licenças/hashes, check/build; não fechar revisão t7 por t6",
+        "proof": [
+          ["5 idas e voltas / #165", "docs/evidencias/issue-165/travessias.json"],
+          ["README.md", "docs/evidencias/issue-165/README.md"],
+          ["D-101", "DECISIONS.md"]
+        ],
+        "codigo": "isolamento e estações",
+        "integrado": "t6 local: zero leituras estrangeiras, não certificação t7"
+      }
+    },
+    "docs/specs/W23-hud-jogo.md": {
+      "O Caio jogar no celular e dizer o que atrapalha (tamanho dos botões, o que falta na tela)": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / M6",
+        "date": "2027-01-23",
+        "action": "jogar no celular, avaliar botões, balão, retorno e tarefas; confirmar 3/3 sem ajuda até 27/02",
+        "proof": [
+          ["W23 spec", "docs/specs/W23-hud-jogo.md"],
+          ["M6", "docs/missoes-propostas.md"]
+        ],
+        "codigo": "HUD/encontros",
+        "integrado": "Chromium 390 px emulado"
+      },
+      "Republicar o Artifact (thread publicadora)": {
+        "kind": "operação / publicação",
+        "owner": "operador/publicador",
+        "date": "2027-01-09",
+        "action": "bloqueado: publicação fora desta parte. Conferir versão D-86, todas capacidades D-37, kit/fallback, sem publicar por agente; Caio testa até 23/01",
+        "proof": [
+          ["W23 spec", "docs/specs/W23-hud-jogo.md"],
+          ["D-37", "DECISIONS.md"],
+          ["D-86", "DECISIONS.md"]
+        ],
+        "codigo": "build com kit",
+        "integrado": "HTML local; não Artifact real"
+      },
+      "Ligar diário, ajuda escalonada, inventário e coleções aos contratos do C0 quando a #168 aprovar o design (RPG-16, RPG-17, RPG-18)": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "dono #168 / W23 / M6",
+        "date": "2027-02-27",
+        "action": "há inventário/ajuda/diário no RPG e ligações ao HUD, mas falta comprovar todos contratos C0/coleções; seguir mapa RPG, não substituir ou renumerar",
+        "proof": [
+          ["#208", "https://github.com/caiooliveirac/idiomas/commit/67bbb9d"],
+          ["#335", "https://github.com/caiooliveirac/idiomas/commit/b42c547"],
+          ["mapa RPG", "docs/rpg-mapa-execucao.md"]
+        ],
+        "codigo": "parcial: aventura e portas",
+        "integrado": "merge; aceite de C0 completo sem laudo"
+      }
+    },
+    "docs/missoes-propostas.md": {
+      "Criar/ampliar roteiros executáveis de navegador no harness existente. Com `npm run build`, servidor local descartável (`PORT=3160 node server/static.mjs`, ou porta livre + `IDIOMAS_E2E_URL` apontando para ela) e o comando documentado no laudo (na base #126: `CHROMIUM_EXECUTABLE=<binário-do-Chromium> npx --yes -p playwright-core -c 'node scripts/pwa/revisao-e2e.mjs'`, com binário local conforme cabeçalho do script), executar **≥12 casos distintos**, todos verdes. Cobrir leitura/importação, alvo marcado e card com fonte, revisão, recarga com evento persistido, troca de idioma sem vazamento, capacidades sem sample e sem voz, situação disponível ou alternativa explícita, ida/volta da Campanha, offline, retomada de rede, atualização com resposta em curso. Asserir resultado e dados do perfil descartável, não só código HTTP ou aba aberta. Casos de funcionalidade nova ainda não entregue passam como novos critérios das missões correspondentes (não desabilitar teste de regressão existente nem contar aviso como situação cumprida).": {
+        "kind": "produto",
+        "owner": "M1 t1/t2",
+        "date": "2026-12-12",
+        "action": "gate inicial importar-card-revisar-recarregar e offline; completar ≥12 e dados da UI até 19/12",
+        "proof": [
+          ["M1", "docs/missoes-propostas.md"],
+          ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"]
+        ],
+        "codigo": "harness #126 reutilizável",
+        "integrado": "laudo #151, não gate M1"
+      },
+      "Matriz dos 12+ casos com de/ja/ar, desktop 1280 px e celular 390×844, site sem IA, capacidades do Artifact simuladas, rede cortada, versão da aplicação. Gravar captura da primeira tarefa, de RTL e de tela de jogo nessa largura e log dos erros; **0 exceções de página não esperadas** nos roteiros. O gate inicial tem pelo menos um percurso importação → card → revisão → recarga e um caso offline (#126), antes de 12/12; gate completo até 19/12. Não confundir simulação com teste do Artifact real.": {
+        "kind": "produto",
+        "owner": "M1 t2/t5",
+        "date": "2026-12-19",
+        "action": "matriz de/ja/ar, capturas e 0 exceções; simulação não é Artifact real",
+        "proof": [
+          ["M1", "docs/missoes-propostas.md"],
+          ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"]
+        ]
+      },
+      "Medir em build atual, na mesma máquina/perfil, HTML em bytes, recursos efetivamente transferidos frio/quente, tempo até primeira tarefa e primeiro quadro do jogo (3 rodadas, informar mediana e pior); registrar D-86. `wc -c dist/index.html dist/artifact.html` e relatório de rede/tempo do navegador reproduzíveis. Nos PRs seguintes, HTML do Artifact ≤16.000.000 bytes e aumento >5% de HTML/bytes iniciais exige justificativa e revisão explícita, não um número de 2026-12-04 tratado como baseline nova.": {
+        "kind": "produto",
+        "owner": "M1 t3",
+        "date": "2026-12-19",
+        "action": "medir HTML e bytes/tempo frio/quente em 3 rodadas por versão, orçamento/revisão >5%",
+        "proof": [
+          ["M1", "docs/missoes-propostas.md"],
+          ["peso.md", "docs/evidencias/issue-122/peso.md"]
+        ]
+      },
+      "Emitir inventário por workstream e pendência: código/integrado/disponível/uso, link de prova, dono e próxima ação/data. Conferir IDs e specs do `docs/program-state.json` (em particular W19 ausente e dependência W20, W24 da #122, numeração da #168), contar as caixas reais em `docs/specs/` e `docs/INSIGHTS-CHECKLIST.md`, registrar diferença das 39/35 da fotografia inicial. Corrigir os registros ativos comprovadamente defasados sem apagar decisões/checkboxes históricos; itens encerrados só com evidência ou rejeição motivada. Incluir prova de que rota falha quando um dado esperado está ausente (teste do próprio gate).": {
+        "kind": "produto",
+        "owner": "M1 t4/t5",
+        "date": "2026-12-19",
+        "action": "integrar script, notas e teste negativo, revisar inventário quando demais partes entrarem",
+        "proof": [
+          ["inventário #371", "scripts/programa/inventario.mjs"],
+          ["D-100", "DECISIONS.md"]
+        ],
+        "codigo": "implementado nesta fatia",
+        "integrado": "check local; revisão independente t5 pendente"
+      },
+      "Publicar guia executável no laudo da missão com os comandos exatos para operador e revisor repetirem o roteiro por versão (site, Artifact e lista de conferências físicas pendentes da #126 e #122). Se propuser simplificação proporcional em D-07/D-70 para tarefas pequenas, entregar junto a proposta de ADR e o diff de `src/lib/specs.test.ts` passando no `npm run check`; até lá mantê-lo verde sem aumentar a lista `LEGACY` nem forjar ciclos.": {
+        "kind": "produto",
+        "owner": "M1 t5 / operador",
+        "date": "2026-12-19",
+        "action": "revisar do zero, guia e comandos exatos, conferir provas locais; operador/aparelhos nas janelas D-100",
+        "proof": [
+          ["M1", "docs/missoes-propostas.md"],
+          ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"]
+        ]
+      }
+    },
+    "docs/INSIGHTS-CHECKLIST.md": {
+      "I-21": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / operador",
+        "date": "2027-03-05",
+        "action": "bloqueado: registro Kaikki (rede); sentidos/colocações já prontos, reavaliar depois do piso D-102",
+        "proof": [
+          ["#81", "https://github.com/caiooliveirac/idiomas/commit/93269eb"],
+          ["D-72", "DECISIONS.md"],
+          ["W18 spec", "docs/specs/W18-postergados.md"]
+        ],
+        "codigo": "parcial, registro não gerado",
+        "integrado": "merge e teste de lex"
+      },
+      "I-61": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "OPUS/rede e Common Voice/licença bloqueados; usar fontes autorizadas no piso, rever após G3",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"],
+          ["matriz de pacotes", "docs/data/packs.md"]
+        ],
+        "codigo": "parcial: fontes de packs",
+        "integrado": "merge"
+      },
+      "I-62": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-02-20",
+        "action": "selecionar só fontes úteis/licenciadas do piso; FLEURS/Commons via W20; extras pós G3",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["D-98", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ],
+        "codigo": "parcial: OMW, UD, KELLY e importadores",
+        "integrado": "merge"
+      },
+      "I-88": {
+        "kind": "uso / amostra real",
+        "owner": "M7 / Caio",
+        "date": "2027-03-05",
+        "action": "bloqueado: ≥200 revisões e protocolo E02; confrontar previsão e lembrança, não mudar FSRS por proxy",
+        "proof": [
+          ["W13 spec", "docs/specs/W13-cefr-experimentos.md"],
+          ["W17 spec", "docs/specs/W17-pendencias.md"],
+          ["D-99", "DECISIONS.md"]
+        ],
+        "codigo": "EncounterLog e métrica",
+        "integrado": "testes de módulos"
+      },
+      "I-108": {
+        "kind": "uso / amostra real",
+        "owner": "Caio / M7",
+        "date": "2027-03-05",
+        "action": "piloto ≥5/7 dias, coorte sem pista e registro de semana real; não confundir export/teste com uso",
+        "proof": [
+          ["W17 spec", "docs/specs/W17-pendencias.md"],
+          ["integration.test.ts", "src/lib/integration.test.ts"],
+          ["D-99", "DECISIONS.md"]
+        ],
+        "codigo": "fluxo de módulos",
+        "integrado": "teste local de integração, não uso"
+      },
+      "I-117": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "áudio Tatoeba já entregue D-77, Kaikki parcial; OPUS/rede e Common Voice/licença seguem abertos, rever escopo depois G3",
+        "proof": [
+          ["D-77", "DECISIONS.md"],
+          ["D-78", "DECISIONS.md"],
+          ["audio-humano.md", "docs/audio-humano.md"]
+        ],
+        "codigo": "parcial: Tatoeba humano e packs",
+        "integrado": "merge; demais fontes não"
+      },
+      "OPUS": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4",
+        "date": "2027-03-05",
+        "action": "bloqueado: rede e licença por subcorpus; reavaliar após G3 sem importação maciça",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ]
+      },
+      "Leipzig Corpora": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4",
+        "date": "2027-03-05",
+        "action": "bloqueado: nenhuma atividade definida; priorizar piso, escolher fonte só por lacuna comprovada",
+        "proof": [
+          ["FINDINGS", "FINDINGS.md"],
+          ["D-102", "DECISIONS.md"]
+        ]
+      },
+      "Common Voice": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "Caio / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: termos MDC não autorizam servir; cadastro não resolve licença",
+        "proof": [
+          ["D-78", "DECISIONS.md"]
+        ]
+      },
+      "FLEURS": {
+        "kind": "operação / publicação",
+        "owner": "operador / M5",
+        "date": "2027-01-09",
+        "action": "bloqueado: lote real no magalu, confirmar importação/áudio e relatório (W20)",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["gerador do relatório (não inventário real)", "scripts/corpus/report.mjs"]
+        ],
+        "codigo": "importador",
+        "integrado": "Postgres DE local"
+      },
+      "I-124": {
+        "kind": "operação / publicação",
+        "owner": "operador / M5",
+        "date": "2027-01-09",
+        "action": "provar migration, carga e relatório com mídia real DE; depois lotes G3",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["#93", "https://github.com/caiooliveirac/idiomas/commit/88ad462"]
+        ],
+        "codigo": "corpus separado",
+        "integrado": "local Postgres"
+      },
+      "I-128": {
+        "kind": "produto",
+        "owner": "M4 / M5",
+        "date": "2027-02-20",
+        "action": "medir dificuldade por escrita; chunks/velocidade extras após piso",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["D-98", "DECISIONS.md"]
+        ],
+        "codigo": "parcial: estrutura DE e estimativa"
+      },
+      "I-129": {
+        "kind": "operação / publicação",
+        "owner": "operador / M5",
+        "date": "2027-01-09",
+        "action": "carregar FLEURS train/dev DE, provar áudio e evento sem duplicação, test fora do treino",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["gerador do relatório (não inventário real)", "scripts/corpus/report.mjs"]
+        ],
+        "codigo": "importador e ditado",
+        "integrado": "DE local"
+      },
+      "I-130": {
+        "kind": "operação / publicação",
+        "owner": "operador / M5",
+        "date": "2027-01-09",
+        "action": "carregar Lingua Libre DE licenciada e testar palavra/ficha no site publicado",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"]
+        ],
+        "codigo": "importador e ficha",
+        "integrado": "merge; Commons bloqueado na nuvem"
+      },
+      "I-131": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "Caio / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: conta/licença MDC; sem redistribuir, validar alternativa autorizada",
+        "proof": [
+          ["D-78", "DECISIONS.md"]
+        ]
+      },
+      "I-132": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: revisar licença/edição e necessidade de FSI/DLI depois do piso; D-102 impede expansão sem prova",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"],
+          ["FINDINGS", "FINDINGS.md"]
+        ]
+      },
+      "I-133": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: revisar licença/edição e necessidade de Wikivoyage depois do piso; D-102 impede expansão sem prova",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"],
+          ["FINDINGS", "FINDINGS.md"]
+        ]
+      },
+      "I-134": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: revisar licença/edição e necessidade de DRAL depois do piso; D-102 impede expansão sem prova",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"],
+          ["FINDINGS", "FINDINGS.md"]
+        ]
+      },
+      "I-135": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: revisar licença/edição e necessidade de MLS depois do piso; D-102 impede expansão sem prova",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"],
+          ["FINDINGS", "FINDINGS.md"]
+        ]
+      },
+      "I-136": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: revisar licença/edição e necessidade de VoxPopuli depois do piso; D-102 impede expansão sem prova",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"],
+          ["FINDINGS", "FINDINGS.md"]
+        ]
+      },
+      "I-138": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: revisar licença/edição e necessidade de OPUS depois do piso; D-102 impede expansão sem prova",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"],
+          ["FINDINGS", "FINDINGS.md"]
+        ]
+      },
+      "I-137": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "FLORES+ depende de aceite; manter teste do FLEURS separado e guarda anti-vazamento, revisar após G3",
+        "proof": [
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"],
+          ["D-78", "DECISIONS.md"]
+        ],
+        "codigo": "tabela de avaliação/guarda",
+        "integrado": "testes locais"
+      },
+      "I-140": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M4 / M5",
+        "date": "2027-03-05",
+        "action": "bloqueado: só curadoria útil ao piso com proveniência e revisão, não passe maciço",
+        "proof": [
+          ["D-78", "DECISIONS.md"],
+          ["D-102", "DECISIONS.md"]
+        ],
+        "codigo": "campo kind"
+      },
+      "I-141": {
+        "kind": "operação / publicação",
+        "owner": "operador / M5",
+        "date": "2027-01-09",
+        "action": "provar relatório do servidor DE e repetir por lote; erro não significa vazio",
+        "proof": [
+          ["gerador do relatório (não inventário real)", "scripts/corpus/report.mjs"],
+          ["W20 spec", "docs/specs/W20-corpus-engine.md"]
+        ],
+        "codigo": "report.mjs",
+        "integrado": "gerador integrado; matriz real sem evidência"
+      },
+      "I-143": {
+        "kind": "produto",
+        "owner": "M5 / M3",
+        "date": "2027-02-20",
+        "action": "ligar diretor adaptativo a filtros, fallback e teste em três perfis",
+        "proof": [
+          ["M5", "docs/missoes-propostas.md"],
+          ["D-98", "DECISIONS.md"]
+        ],
+        "codigo": "filtros na API"
+      },
+      "I-144": {
+        "kind": "produto",
+        "owner": "M5 / M3",
+        "date": "2027-02-20",
+        "action": "mesmo ID em ditado e outra habilidade, eventos em dias distintos",
+        "proof": [
+          ["M5", "docs/missoes-propostas.md"]
+        ]
+      },
+      "I-154": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "W21 / M6",
+        "date": "2027-03-05",
+        "action": "há presets e avatar guardado; escolha completa de cabelo/pele/roupa não provada e expansão congelada D-102",
+        "proof": [
+          ["W21 spec", "docs/specs/W21-mundo-3d.md"],
+          ["D-102", "DECISIONS.md"]
+        ],
+        "codigo": "parcial: avatar e equipamento",
+        "integrado": "merge"
+      },
+      "I-155": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "M7 / W01 / W05",
+        "date": "2027-03-05",
+        "action": "bloqueado: não mudar schema/nota por confiança sem decisão D-32/D-102; rever amostra após ciclo",
+        "proof": [
+          ["D-102", "DECISIONS.md"],
+          ["D-99", "DECISIONS.md"]
+        ]
+      },
+      "I-166": {
+        "kind": "produto",
+        "owner": "W21 / M6",
+        "date": "2027-02-27",
+        "action": "conferir consulta em interior/região e retorno sem motor novo",
+        "proof": [
+          ["M6", "docs/missoes-propostas.md"]
+        ]
+      },
+      "I-167": {
+        "kind": "pesquisa / gatilho / licença",
+        "owner": "W21 / M6",
+        "date": "2027-03-05",
+        "action": "de/es W21 e de/fr beta W24; restante após G4, preservar backlog",
+        "proof": [
+          ["ROADMAP / janelas", "ROADMAP.md"],
+          ["D-102", "DECISIONS.md"]
+        ],
+        "codigo": "parcial",
+        "integrado": "beta local"
+      },
+      "I-168": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "W21 / voz / M6",
+        "date": "2027-02-27",
+        "action": "verificar cobertura dos NPCs, voz fixa por idioma e fallback; D-90/W23 já entregaram reações prontas",
+        "proof": [
+          ["D-90", "DECISIONS.md"],
+          ["#198", "https://github.com/caiooliveirac/idiomas/commit/4a0dd00"]
+        ],
+        "codigo": "parcial: voz pronta",
+        "integrado": "merge"
+      },
+      "I-169": {
+        "kind": "defasada (total ou parcial)",
+        "owner": "W21 / cidade viva / M6",
+        "date": "2027-02-27",
+        "action": "confirmar ligação de rotina/horário ao deslocamento 3D; #257/#334 não provam todo roteiro",
+        "proof": [
+          ["#257", "https://github.com/caiooliveirac/idiomas/commit/499c633"],
+          ["#334", "https://github.com/caiooliveirac/idiomas/commit/554f45c"]
+        ],
+        "codigo": "parcial: rotinas",
+        "integrado": "regras testadas"
+      },
+      "I-170": {
+        "kind": "produto",
+        "owner": "W21 / M4 / M6",
+        "date": "2027-02-27",
+        "action": "testar placas i+1 dinâmicas com léxico e ausência de mistura",
+        "proof": [
+          ["M6", "docs/missoes-propostas.md"]
+        ]
+      },
+      "I-171": {
+        "kind": "conferência física / Artifact real",
+        "owner": "Caio / M6",
+        "date": "2027-01-23",
+        "action": "Android físico Leve 60 s ≥30 fps, p95 alvo, todos passes, repeat 27/02",
+        "proof": [
+          ["D-101", "DECISIONS.md"],
+          ["medidas/capturas DE", "docs/evidencias/issue-122/alemanha/README.md"],
+          ["medidas/capturas FR", "docs/evidencias/issue-122/franca/README.md"]
+        ],
+        "codigo": "medidor",
+        "integrado": "SwiftShader, não aparelho"
+      }
+    }
+  },
+  "physical": [
+    {
+      "title": "#126 · publicação, instalabilidade e Access real",
+      "kind": "operação / publicação",
+      "owner": "operador",
+      "date": "2027-01-09",
+      "action": "bloqueado: produção; verificar versão D-86, manifest/SW/cabeçalhos, expiração Access, escape /?entrar, código login, duas portas e D-37; registrar configuração sem segredos",
+      "proof": [
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
+        ["#164", "https://github.com/caiooliveirac/idiomas/commit/1d839e4"]
+      ],
+      "codigo": "PWA e avisos",
+      "integrado": "A→B Chromium; Access local não produção",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · iPhone real: abertura e barra",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio",
+      "date": "2027-01-23",
+      "action": "abrir pelo ícone em claro/escuro, conferir barra default e safe area no aparelho publicado",
+      "proof": [
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"]
+      ],
+      "codigo": "22 telas e metas",
+      "integrado": "CDP/DevTools, não iPhone",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · iPhone: Range e armazenamento",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio",
+      "date": "2027-01-23",
+      "action": "tocar áudio cacheado offline com Range 0-1 no Safari, verificar localStorage separado e aviso único de token",
+      "proof": [
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"]
+      ],
+      "codigo": "Range/cache e aviso",
+      "integrado": "Chromium 206; Safari aberto",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · iPhone: calendário",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio",
+      "date": "2027-01-23",
+      "action": "importar .ics diário no Calendário iOS (lembrete não garante hora com app fechado)",
+      "proof": [
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"]
+      ],
+      "codigo": "ICS",
+      "integrado": "teste local; importação física não",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · Android: notificação e cache HD",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio / operador",
+      "date": "2027-01-23",
+      "action": "instalar PWA Android, conferir periodicsync conforme engajamento, medir ocupação real do teto 150 MB HD; registrar versão/modo",
+      "proof": [
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
+        ["W22 spec", "docs/specs/W22-pwa.md"]
+      ],
+      "codigo": "lembrete camada 1/LRU",
+      "integrado": "CDP e SwiftShader, não Android",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · atalho Mundo físico",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio",
+      "date": "2027-01-23",
+      "action": "testar atalhos do ícone; Mundo abre Jogar/3D e Estudar decide fila/Hoje na versão publicada",
+      "proof": [
+        ["#286", "https://github.com/caiooliveirac/idiomas/commit/d8a08b8"],
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
+        ["teste atalho.test.ts", "src/lib/atalho.test.ts"]
+      ],
+      "codigo": "atalhos",
+      "integrado": "resolução testada",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · offline, duas abas e sincronização real",
+      "kind": "conferência física / Artifact real",
+      "owner": "operador / Caio (M2)",
+      "date": "2027-01-09",
+      "action": "bloqueado: backup válido e acesso; repetir 3 revisões offline, volta de rede, atualização com resposta em curso, duas abas, IDs únicos, sem perda de dias (I-181) e sem cache privado; Caio revê até 23/01",
+      "proof": [
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
+        ["D-97", "DECISIONS.md"],
+        ["M2", "docs/missoes-propostas.md"]
+      ],
+      "codigo": "fila e guardas; I-181 aberto",
+      "integrado": "local 503 e memStore; Postgres real não provado",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · Artifact real",
+      "kind": "conferência física / Artifact real",
+      "owner": "operador / Caio",
+      "date": "2027-01-23",
+      "action": "operador confirma versão e D-37 até 09/01; abrir no Artifact real, ausência SW/manifest, capacidades e retomada; não tratar HTML isolado/mock como aceite",
+      "proof": [
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
+        ["D-37", "DECISIONS.md"]
+      ],
+      "codigo": "guarda e artefato separado",
+      "integrado": "HTML Chromium sem SW, não runtime",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#126 · Web Push I-179 (gatilho)",
+      "kind": "pesquisa / gatilho / licença",
+      "owner": "Caio / W22",
+      "date": "2027-02-27",
+      "action": "bloqueado: só reabrir se uso instalado no iPhone e .ics insuficiente; D-88 rejeitou camada 2 nesta entrega",
+      "proof": [
+        ["D-88", "DECISIONS.md"],
+        ["W22 spec", "docs/specs/W22-pwa.md"]
+      ],
+      "final": "27/02/2027 — registrar decisão pelo gatilho; não exigir Push para fechar camada 1"
+    },
+    {
+      "title": "#122 · operador: pacote, publicação e orçamento",
+      "kind": "operação / publicação",
+      "owner": "operador / M6",
+      "date": "2027-01-09",
+      "action": "bloqueado: publicar versão coordenada e confirmar manifests de/fr, fontes/licenças/hashes, fallback, bytes frios por região Leve ≤3 MB / Alto ≤5 MB e HTML ≤16.000.000, D-86; sem deploy pelos agentes",
+      "proof": [
+        ["medidas/capturas DE", "docs/evidencias/issue-122/alemanha/README.md"],
+        ["medidas/capturas FR", "docs/evidencias/issue-122/franca/README.md"],
+        ["HTML offline #165", "docs/evidencias/issue-165/artifact.json"],
+        ["#237", "https://github.com/caiooliveirac/idiomas/commit/9b6b6ef"]
+      ],
+      "codigo": "motor e manifests",
+      "integrado": "t4–t6 local",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#122 · Android médio físico em de/fr",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio / M6",
+      "date": "2027-01-23",
+      "action": "≥60 s praça→fronteira Leve, FPS médio ≥30 e p95 alvo ≤33,3 ms, DPR, chamadas/triângulos todos passes (Leve ≤80/60 mil, Alto ≤140/150 mil), texturas ≤24/48 MB e memória; comparar desktop/390 e Freiburg",
+      "proof": [
+        ["medidas/capturas DE", "docs/evidencias/issue-122/alemanha/README.md"],
+        ["medidas/capturas FR", "docs/evidencias/issue-122/franca/README.md"],
+        ["D-101", "DECISIONS.md"]
+      ],
+      "codigo": "beta e instrumentação",
+      "integrado": "SwiftShader, não FPS físico",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#122 · 10 travessias e retorno em duas portas",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio / M6",
+      "date": "2027-01-23",
+      "action": "andar DE↔FR/atlas, dez travessias, monitorar recursos, cancelamento/pacote ausente/falha/fallback; zero leituras/escritas estrangeiras, preservar FSRS/XP/eventos/seleção, entrar em atividade normal; t7 independente",
+      "proof": [
+        ["5 idas e voltas / #165", "docs/evidencias/issue-165/travessias.json"],
+        ["HTML offline #165", "docs/evidencias/issue-165/artifact.json"],
+        ["W24 spec", "docs/specs/W22-mundo-conectado.md"]
+      ],
+      "codigo": "navegação, isolamento, fallback",
+      "integrado": "t6 local cinco idas/voltas, zero leituras estrangeiras",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    },
+    {
+      "title": "#122 · Artifact real e jogo com estudo",
+      "kind": "conferência física / Artifact real",
+      "owner": "Caio / M6",
+      "date": "2027-01-23",
+      "action": "operador confirma D-37 e versão até 09/01; no Artifact real repetir beta offline/kit ou fallback e retorno. No site completar 3/3 tarefas sem ajuda e 3 interações por região, uma com consequência; conferir 3D/2.5D e captura",
+      "proof": [
+        ["HTML offline #165", "docs/evidencias/issue-165/artifact.json"],
+        ["peso.md", "docs/evidencias/issue-122/peso.md"],
+        ["D-101", "DECISIONS.md"]
+      ],
+      "codigo": "receitas locais e fallback",
+      "integrado": "HTML offline em Chromium, não Artifact real",
+      "final": "2027-02-27 — repetir no mesmo roteiro e registrar D-86"
+    }
+  ],
+  "corrections": [
+    {
+      "title": "W19 e dependências W20/W22",
+      "result": "Restaurado W19 com W01; W20/W22 já apontavam para W19, relações mantidas. W19 sync/local e login histórico não autorizam declarar convergência.",
+      "proof": [
+        ["#87", "https://github.com/caiooliveirac/idiomas/commit/fed8b17"],
+        ["#215", "https://github.com/caiooliveirac/idiomas/commit/84f8bdb"],
+        ["D-97", "DECISIONS.md"]
+      ]
+    },
+    {
+      "title": "W09 / W02 / W05, ação da fila",
+      "result": "Fechada caixa da cota: W15 liga sessionQueue e contrastivo. Next corrigido, sem afirmar uso.",
+      "proof": [
+        ["#70", "https://github.com/caiooliveirac/idiomas/commit/58ec3ba"],
+        ["teste queue.test.ts", "src/lib/mastery/queue.test.ts"],
+        ["W15 spec", "docs/specs/W15-costura.md"]
+      ]
+    },
+    {
+      "title": "W18 / I-21",
+      "result": "Fechada como rejeição desta onda, já escrita por rede no #81. Registro segue como insight aberto, D-102 postergado.",
+      "proof": [
+        ["#81", "https://github.com/caiooliveirac/idiomas/commit/93269eb"],
+        ["W18 spec", "docs/specs/W18-postergados.md"],
+        ["D-102", "DECISIONS.md"]
+      ]
+    },
+    {
+      "title": "W19 sonda histórica",
+      "result": "Anotada a prova parcial do ping pelo conector no item Access; caixa preservada porque não há prova da chamada dentro do Artifact real. Conector autenticado, semeadura, publicação e M2 continuam abertos.",
+      "proof": [
+        ["#92", "https://github.com/caiooliveirac/idiomas/commit/1e8953b"],
+        ["W19 spec", "docs/specs/W19-sync-voz.md"],
+        ["D-97", "DECISIONS.md"]
+      ]
+    },
+    {
+      "title": "W20/W10/I-126 (parcial)",
+      "result": "Pacotes segmentados e matriz regenerados #95; caixa composta remanescente é publicação, que não se deduz do merge. I-126 reconciliado no checklist quanto à segmentação/regeração.",
+      "proof": [
+        ["#95", "https://github.com/caiooliveirac/idiomas/commit/d09f1ca"],
+        ["matriz de pacotes", "docs/data/packs.md"],
+        ["teste pack.test.ts", "src/data/lang/pack.test.ts"]
+      ]
+    },
+    {
+      "title": "W21–W23",
+      "result": "Índice/next refletem de/es, beta, PWA/HUD integrados. I-187 fechado na spec W23 e no checklist de insights apenas quanto ao código/rota testada; aparelho aberto.",
+      "proof": [
+        ["ROADMAP / janelas", "ROADMAP.md"],
+        ["#116", "https://github.com/caiooliveirac/idiomas/commit/f59a2b6"],
+        ["#164", "https://github.com/caiooliveirac/idiomas/commit/1d839e4"],
+        ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
+        ["#286", "https://github.com/caiooliveirac/idiomas/commit/d8a08b8"],
+        ["teste atalho.test.ts", "src/lib/atalho.test.ts"],
+        ["#335", "https://github.com/caiooliveirac/idiomas/commit/b42c547"]
+      ]
+    },
+    {
+      "title": "W24 / #122",
+      "result": "Arquivo W22-mundo-conectado.md mantido por nome histórico D-94. Estado de arquitetura atualizado com #237; t7 independente e provas físicas permanecem pendentes apesar de #165.",
+      "proof": [
+        ["D-94", "DECISIONS.md"],
+        ["#237", "https://github.com/caiooliveirac/idiomas/commit/9b6b6ef"],
+        ["5 idas e voltas / #165", "docs/evidencias/issue-165/travessias.json"],
+        ["HTML offline #165", "docs/evidencias/issue-165/artifact.json"]
+      ]
+    },
+    {
+      "title": "W25 / W26",
+      "result": "Roadmap documental integrado #362; M1 disparado #366. W26 em andamento e referência provisória válida M1, sem editar spec da parte paralela. Metas de produto não aferidas.",
+      "proof": [
+        ["#362", "https://github.com/caiooliveirac/idiomas/commit/e6aecee"],
+        ["M1", "docs/missoes-propostas.md"],
+        ["D-95", "DECISIONS.md"],
+        ["D-100", "DECISIONS.md"]
+      ]
+    }
+  ],
+  "failure": {
+    "description": "Ensaio deliberado na árvore real de #371: substituição temporária de W19 por W99 em W20.depends. Esperado: CLI e teste real vermelhos, sem sobrescrever o relatório; observado: ambos exit 1. Comandos: `node scripts/programa/inventario.mjs --check` e `NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'`. Depois, em W04, acréscimo temporário de uma caixa aberta sem regerar: `--check` exit 1. Logs completos em [falha-W99.txt](../issue-371/falha-W99.txt), [falha-cli-W99.txt](../issue-371/falha-cli-W99.txt) e [falha-contagem.txt](../issue-371/falha-contagem.txt).",
+    "output": "$ node scripts/programa/inventario.mjs --check  # W99\ndocs/program-state.json: W20: dependência inexistente: W99\n\nexit code: 1\n$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'\nRUN  v5.1.2 /work/repo\n\n ❯ src/lib/programState.test.ts (7 tests | 1 failed | 6 skipped) 111ms\n   ❯ program-state e inventário do programa (D-100) (7)\n     × valida a árvore real e o inventário versionado byte a byte 81ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/lib/programState.test.ts > program-state e inventário do programa (D-100) > valida a árvore real e o inventário versionado byte a byte\nAssertionError: expected [Function] to not throw an error but 'Error: docs/program-state.json: W20: …' was thrown\n\n- Expected:\nundefined\n\n+ Received:\n\"Error: docs/program-state.json: W20: dependência inexistente: W99\"\n\n ❯ src/lib/programState.test.ts:23:40\n     21|     // Se algum id/spec/dependência estiver incorreto ou o relatório d…\n     22|     // no npm run check sem sobrescrever o relatório e sem acessar a r…\n     23|     expect(() => checkInventory()).not.toThrow()\n       |                                        ^\n     24|   })\n     25|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 6 skipped (7)\n   Start at  03:43:50\n   Duration  1.22s (tests 42%, import 35%, transform 16%, worker 7%)\n\n\nexit code: 1\n$ node scripts/programa/inventario.mjs --check  # caixa temporária\ndocs/evidencias/issue-366/inventario.md: desatualizado; rode node scripts/programa/inventario.mjs e versione o resultado\n\nexit code: 1",
+    "restoration": "As duas mutações foram desfeitas byte a byte (finally; `git diff --exit-code -- docs/program-state.json docs/specs/W04-mineracao.md` sem alterações, antes das reconciliações posteriores). CLI `--check` voltou a 0. Os timeouts herdados de RPG da primeira rodada ficam registrados em [issue-371](../issue-371/README.md). Na correção b8e0efb, o harness aplica 30 s somente a stories.test.ts e relogio.test.ts, conforme precedente #365/2054d07; nenhum teste/asserção removido ou código de produto alterado. Mesmos 132 arquivos, 1525 testes aprovados e 3 skips preexistentes; [npm run check && npm run build](../issue-371/check-build-correcao.txt) exit 0, meta idiomas-build: b8e0efb-560899e9b3 (site); o HTML do Artifact local não tem o meta do SW por design. O ensaio W99 foi repetido no projeto unit após mudar o harness: [teste vermelho (exit 1)](../issue-371/falha-W99-correcao.txt), restaurado byte a byte; D-70 e inventário verdes. Não há W99 nem caixa fictícia nos arquivos ativos. Não se afirma disponibilidade/uso nem integração da missão."
+  }
+}

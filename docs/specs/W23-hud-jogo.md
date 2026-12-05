@@ -69,7 +69,7 @@ Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorga
 - [x] Treinar como encontro (`hud/Gym.tsx`, Turnhalle): ciclo, ditado e shadowing exportados da `Train.tsx`, mesmas frases e eventos; o medidor de vocabulário fica na aba
 - [ ] O Caio jogar no celular e dizer o que atrapalha (tamanho dos botões, o que falta na tela)
 - [ ] Republicar o Artifact (thread publicadora)
-- [ ] I-187 Atalho do PWA "Mundo" abrir direto no modo Jogar (depois do W22)
+- [x] I-187 Atalho do PWA "Mundo" abrir direto no modo Jogar (depois do W22). **Atualização #371:** [#286 / d8a08b8](https://github.com/caiooliveirac/idiomas/commit/d8a08b8), [teste](../../src/lib/atalho.test.ts) e roteiro `scripts/pwa/parte-b-e2e.mjs` verificam `/#jogar`; atalho instalado em aparelho segue conferência física.
 
 ## Relação com a frente RPG (#168, `docs/rpg-visao-backlog.md`)
 

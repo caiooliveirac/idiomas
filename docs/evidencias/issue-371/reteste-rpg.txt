@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /work/repo
+
+ ❯ src/lib/rpg/stories.test.ts (6 tests | 1 failed) 9576ms
+   ❯ pacotes de história (StoryPack) (6)
+     × cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock 9397ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/rpg/stories.test.ts:19:3
+     17|   })
+     18|
+     19|   it('cada história do diário e cada capítulo de vínculo abre e passa …
+       |   ^
+     20|     for (const p of PACKS) for (const id of ids(p)) for (const lv of […
+     21|       const s = storyOf(id, lv)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 15 passed (16)
+   Start at  03:48:06
+   Duration  15.48s (tests 93%, transform 4%, import 3%)
+
+
+exit code: 1

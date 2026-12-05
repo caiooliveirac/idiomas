@@ -1,0 +1,3 @@
+docs/evidencias/issue-366/inventario.md: desatualizado; rode node scripts/programa/inventario.mjs e versione o resultado
+
+exit code: 1
