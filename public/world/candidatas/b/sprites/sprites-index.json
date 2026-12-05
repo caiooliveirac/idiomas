@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "cameraPitchDeg": 24.0,
+  "cellPx": 128,
+  "cols": 8,
+  "rows": 8,
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "sprites": [
+    {
+      "id": "avatar",
+      "name": "Viajante (Avatar)",
+      "file": "avatar.webp",
+      "bytes": 206690,
+      "sha256": "d7a784ced98c1742e2a9f0f6214dc71d50e61f33f2798696f99f1c938290acf0",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "dr_weber",
+      "name": "Dr. Weber · Notaufnahme",
+      "file": "dr_weber.webp",
+      "bytes": 233736,
+      "sha256": "c7a4ae68901ef8b88a0374ce1f7a442a757c745014e7561f286295b5901b0278",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "frau_hug",
+      "name": "Frau Hug · Bäckerei Hug",
+      "file": "frau_hug.webp",
+      "bytes": 233454,
+      "sha256": "c620df3132f7b885e54fbdc6e116a2be8a5d240e98963a06110d2e20573e3f9d",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "frau_keller",
+      "name": "Frau Keller · Nachbarin",
+      "file": "frau_keller.webp",
+      "bytes": 202914,
+      "sha256": "a02f8e24341aa1b27633f2f7c0d4659f7dd24b5d36fc1779dcd62c00da12c41f",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "frau_lindner",
+      "name": "Frau Lindner · Bibliothek",
+      "file": "frau_lindner.webp",
+      "bytes": 201872,
+      "sha256": "3acb1987ddaa8da1890c0c53d56de47fbef3ca9bde6d00f30b83738f9870fcb1",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "frau_yilmaz",
+      "name": "Frau Yilmaz · Marktstand",
+      "file": "frau_yilmaz.webp",
+      "bytes": 261174,
+      "sha256": "ae3618e336771093fcff5b06343c26978f6fddd3597ec8fdf3cc5e8863137535",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas · Radio Altstadt",
+      "file": "jonas.webp",
+      "bytes": 212552,
+      "sha256": "53dc85387b99ca4d722d18714ec6c6c9e595581e1eb1c2f526e2688499a0df79",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "lena",
+      "name": "Lena · Gründerzentrum",
+      "file": "lena.webp",
+      "bytes": 207866,
+      "sha256": "c3542a9550b531e2d6145d18a56064f964d9686841932ff410b07c5889c5d6f4",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "townsfolk_f",
+      "name": "Moradora de Freiburg",
+      "file": "townsfolk_f.webp",
+      "bytes": 206492,
+      "sha256": "7a5419a379cc5a80764c7dc06ec2d299f29a6d736083fe8cb19984252f910cbe",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "townsfolk_m",
+      "name": "Morador de Freiburg",
+      "file": "townsfolk_m.webp",
+      "bytes": 216978,
+      "sha256": "cb0689e1324dfe7c607fc05f0621a9d989c51e9042d642824095a10a6ccf1168",
+      "width": 1024,
+      "height": 1024,
+      "cols": 8,
+      "rows": 8,
+      "cellPx": 128,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ]
+}

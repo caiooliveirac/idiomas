@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentType, type PointerEvent, type ReactNode } from 'react'
 import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
@@ -16,6 +16,7 @@ import { BeastWin, GameWindow } from '../world3d/hud/Hud'
 import { RoomBody, ROOMS, TRACK_ROOM, type Room } from '../world3d/hud/Interior'
 import { createConnectedEngine, type ConnectedEngine, type EngineState, type Interaction } from './engine'
 import { worldVisualFactory } from './visual'
+import { loadCandidateRenderer, selectedArteId, type BakeryDoorHook, type CandidateAssetStatus, type CandidateVisualContext, type InteriorOverlayProps } from './render'
 import { TownsfolkCard, WorldClockHud, useTownsfolkWorld } from './TownsfolkHud'
 import WorldAtlas from './WorldAtlas'
 import './connectedGame.css'
@@ -48,13 +49,18 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [slowNotice, setSlowNotice] = useState(false)
   const [mission, setMission] = useState<string | null>(null)
   const [activity, setActivity] = useState<'list' | 'beast' | Room | null>(null)
+  const [assetStatus, setAssetStatus] = useState<CandidateAssetStatus | null>(null)
+  const [bakeryDoor, setBakeryDoor] = useState<BakeryDoorHook | null>(null)
+  const [InteriorOverlay, setInteriorOverlay] = useState<ComponentType<InteriorOverlayProps> | null>(null)
+  const [bakeryOpen, setBakeryOpen] = useState(false)
+  const [nearBakery, setNearBakery] = useState(false)
   const onTownsfolkTalk = useCallback(() => {
     setTalk(null)
     // Cancela qualquer rota pendente no engine sem editar engine.ts.
     engine.current?.stick(0.1, 0)
     engine.current?.stick(0, 0)
   }, [])
-  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity)
+  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !atlas && !activity && !bakeryOpen)
   const activitiesButton = useRef<HTMLButtonElement>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
   const regionalMissions = home?.residents.flatMap(resident => resident.missionId
@@ -78,9 +84,44 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   }, [p.gameHome])
 
   useEffect(() => {
-    if (!p.gameHome) return
-    engine.current?.setPaused(!!activity || atlas)
-  }, [activity, atlas, p.gameHome])
+    if (!p.gameHome && !bakeryOpen) return
+    engine.current?.setPaused(!!activity || atlas || bakeryOpen)
+  }, [activity, atlas, bakeryOpen, p.gameHome])
+
+  useEffect(() => {
+    if (!bakeryDoor || state?.phase !== 'ready' || bakeryOpen) { setNearBakery(false); return }
+    const el = canvas.current
+    const host = el?.parentElement
+    if (!el || !host) return
+    const checkNear = window.setInterval(() => {
+      const dbg = (el as HTMLCanvasElement & { __worldConnected?: { point(): { x: number; z: number } } }).__worldConnected
+      if (dbg) setNearBakery(bakeryDoor.isNear(dbg.point()))
+    }, 220)
+    let downX = 0, downY = 0, downAt = 0
+    const onDown = (raw: Event) => {
+      const ev = raw as globalThis.PointerEvent
+      if (ev.target !== el || ev.button !== 0) return
+      downX = ev.clientX; downY = ev.clientY; downAt = performance.now()
+    }
+    const onUp = (raw: Event) => {
+      const ev = raw as globalThis.PointerEvent
+      if (ev.target !== el || performance.now() - downAt > 305) return
+      if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 8) return
+      if (!bakeryDoor.pick(ev.clientX, ev.clientY, el)) return
+      ev.stopPropagation()
+      ev.stopImmediatePropagation()
+      setTalk(null)
+      townsfolk.closeTalk()
+      setBakeryOpen(true)
+    }
+    host.addEventListener('pointerdown', onDown, true)
+    host.addEventListener('pointerup', onUp, true)
+    return () => {
+      clearInterval(checkNear)
+      host.removeEventListener('pointerdown', onDown, true)
+      host.removeEventListener('pointerup', onUp, true)
+    }
+  }, [bakeryDoor, bakeryOpen, state?.phase, townsfolk])
 
   useEffect(() => {
     if (!p.gameHome) return
@@ -95,34 +136,56 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   })
 
   useEffect(() => {
-    try {
-      const { regions, routes } = connectedCatalog()
-      setRoutes(routes)
-      engine.current = createConnectedEngine({
-        canvas: canvas.current, regions, start: { id: start.id, spawn: 'home' },
-        notebookRegion: home?.id,
-        antialias: false,
-        variant: q => q === 'alta' ? 'high' : 'light',
-        createFactory: renderer => worldVisualFactory(regions, renderer, townsfolk.visualContext),
-        onState(next) {
-          latest.current = next
-          if (next.phase === 'fatal') {
-            if (import.meta.env.DEV) console.error(FAILURE, next.error)
-            p.onFail(FAILURE)
-            return
-          }
-          setState(next)
-          if (next.phase === 'ready') setShownRegion(next.region)
-          else { setTalk(null); setMission(null); setMarkedExit(null); setAtlas(false) }
-        },
-        onNear: setNear, onInteract: next => { townsfolk.closeTalk(); setTalk(next) }, onPath: ok => setRouteFailed(!ok), onQuality: setQuality,
-        onSlow: setSlowNotice, onMarkChange: setMarkedExit,
-      })
-    } catch (error) {
-      if (import.meta.env.DEV) console.error(FAILURE, error)
-      p.onFail(FAILURE)
+    let alive = true
+    setAssetStatus(null)
+    setBakeryDoor(null)
+    setInteriorOverlay(null)
+    setBakeryOpen(false)
+    const arteId = selectedArteId()
+
+    const boot = async () => {
+      try {
+        const candidate = await loadCandidateRenderer(arteId)
+        if (!alive || !canvas.current) return
+        setInteriorOverlay(() => candidate?.InteriorOverlay ?? null)
+        const { regions, routes } = connectedCatalog()
+        setRoutes(routes)
+        const visualCtx: CandidateVisualContext = {
+          ...townsfolk.visualContext,
+          onAssetStatus: status => { if (alive) setAssetStatus(status) },
+          onBakeryDoorReady: hook => { if (alive) setBakeryDoor(hook) },
+          onBakeryDoorDisposed: () => { if (alive) setBakeryDoor(null) },
+        }
+        engine.current = createConnectedEngine({
+          canvas: canvas.current, regions, start: { id: start.id, spawn: 'home' },
+          notebookRegion: home?.id,
+          antialias: false,
+          variant: q => q === 'alta' ? 'high' : 'light',
+          createFactory: renderer => candidate
+            ? candidate.createFactory(regions, renderer, visualCtx)
+            : worldVisualFactory(regions, renderer, townsfolk.visualContext),
+          onState(next) {
+            latest.current = next
+            if (next.phase === 'fatal') {
+              if (import.meta.env.DEV) console.error(FAILURE, next.error)
+              p.onFail(FAILURE)
+              return
+            }
+            setState(next)
+            if (next.phase === 'ready') setShownRegion(next.region)
+            else { setTalk(null); setMission(null); setMarkedExit(null); setAtlas(false); setBakeryOpen(false) }
+          },
+          onNear: setNear, onInteract: next => { townsfolk.closeTalk(); setTalk(next) }, onPath: ok => setRouteFailed(!ok), onQuality: setQuality,
+          onSlow: setSlowNotice, onMarkChange: setMarkedExit,
+        })
+      } catch (error) {
+        if (!alive) return
+        if (import.meta.env.DEV) console.error(FAILURE, error)
+        p.onFail(FAILURE)
+      }
     }
-    return () => { latest.current = null; engine.current?.dispose(); engine.current = null }
+    void boot()
+    return () => { alive = false; latest.current = null; engine.current?.dispose(); engine.current = null }
   }, [p.code, p.onFail, home, start])
 
   useEffect(() => {
@@ -263,8 +326,37 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
           </div>
         )}
-        {townsfolk.talk && ready && (
+        {townsfolk.talk && ready && !bakeryOpen && (
           <TownsfolkCard talk={townsfolk.talk} regionLang={ready.region.lang} studyCode={p.code} onClose={townsfolk.closeTalk} />
+        )}
+        {ready && bakeryDoor && nearBakery && !bakeryOpen && !townsfolk.talk && (
+          <div className="absolute right-2 bottom-10 z-10 rounded-lg px-3 py-2 text-xs bg-[#211714]/92 text-[#fff5e1] border border-[#e5c17d]/55 shadow-md flex items-center gap-2">
+            <span lang="de">Bäckerei Hug</span>
+            <button type="button" className="btn sm" onClick={() => { setTalk(null); setBakeryOpen(true) }}>Entrar na padaria</button>
+          </div>
+        )}
+        {ready && assetStatus && !bakeryOpen && (
+          <div
+            data-testid="asset-seal"
+            className="absolute right-2 bottom-2 z-10 rounded-md px-2 py-0.5 text-[11px] font-medium border shadow-sm pointer-events-none"
+            style={{
+              background: assetStatus.fallbacks === 0 ? 'rgba(22, 34, 29, 0.86)' : 'rgba(92, 36, 28, 0.90)',
+              borderColor: assetStatus.fallbacks === 0 ? 'rgba(154, 214, 168, 0.45)' : 'rgba(244, 162, 134, 0.65)',
+              color: '#f8eed9',
+            }}
+          >
+            {assetStatus.label} · {assetStatus.loaded}/{assetStatus.total} ativos · {assetStatus.fallbacks === 0 ? '0 fallback' : `${assetStatus.fallbacks} fallback`}
+          </div>
+        )}
+        {ready && bakeryDoor && bakeryOpen && InteriorOverlay && (
+          <InteriorOverlay
+            door={bakeryDoor}
+            studyCode={p.code}
+            onExit={() => {
+              setBakeryOpen(false)
+              engine.current?.setPaused(false)
+            }}
+          />
         )}
         <div className="absolute inset-0 grid place-items-center bg-[#253830] text-white text-sm transition-opacity duration-150 motion-reduce:transition-none pointer-events-none"
           style={{ opacity: covered ? 1 : 0 }}>
