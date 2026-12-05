@@ -1,7 +1,7 @@
 // Homenagem: os pequenos ofícios e as interações com coisas que contam a história de quem as usa.
 // Nenhuma receita de crafting ou job copiada: avaliar, reordenar, consertar e preservar o desgaste.
 import type { Familia } from '../types'
-import { acao, desafio, desfecho, fala, falaCena, loc, memoria, no, origemDa, regiao, variante } from './cotidiano-barquinho'
+import { acao, desafio, desfecho, fala, falaCena, loc, memoria, no, origemDa, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const SOMMER = 'frau-sommer', BRANDT = 'herr-brandt', NICO = 'nico-brugger'
 const pessoas = [
@@ -22,7 +22,7 @@ const pecas = [
 ]
 const familia: Familia = {
   id: 'dir-oficina', versao: 1, lingua: 'de', regiao, natureza: 'ajuda', tom: 'ciencia', modalidade: 'observacao', intensidade: 1, minutos: 4,
-  duracao: 'curta', cooldownDias: 2, ofertaDias: 2, origem: { padroes: [], fatos: [] },
+  duracao: 'curta', cooldownDias: 2, ofertaDias: 2, requer: { horas: { de: 8, ate: 20 } }, origem: { padroes: [], fatos: [] },
   items: [{ id: 'dir-chave-de-pano', nome: 'Stoffrest mit Naht', glosa: 'retalho com costura de demonstração', kind: 'lembranca', origem: 'werkstatt', usos: [], raridade: 'comum', unico: true }],
   slots: {
     incidentes: [
@@ -36,7 +36,7 @@ const familia: Familia = {
     if (!({ [SOMMER]: ['werkstatt'], [BRANDT]: ['antiquariat'], [NICO]: ['dreisam', 'cafe'] })[p.id]?.includes(s.lugar.id) || c.hora < 8 || c.hora >= 20) return null
     if (g && g.prontoEm > c.dia) return null
     const key = 'dir-oficina:' + o.id, anterior = c.fatos[key]?.valor
-    const resumo = `${p.nome} ${p.motivacao} ${g ? g.texto + ' ' : ''}${anterior === 'modelo' ? 'O primeiro modelo de vocês já serviu de exemplo a outra pessoa. ' : ''}${s.incidente.necessidade} Tem diante de si ${o.nome}. ${falaCena(c, ['Das passt fast!', 'Quase encaixa!'], ['Wenn es nur fast passt, hilft es selten, noch fester zu drücken.', 'Quando só quase encaixa, raramente adianta apertar com mais força.'])} Trata-se de uma amostra solta, sem mecanismo elétrico nem responsabilidade pela segurança de ninguém.`
+    const resumo = `${retrato(p)} ${g ? g.texto + ' ' : ''}${anterior === 'modelo' ? 'O primeiro modelo de vocês já serviu de exemplo a outra pessoa. ' : ''}${s.incidente.necessidade} Tem diante de si ${o.nome}. ${falaCena(c, ['Das passt fast!', 'Quase encaixa!'], ['Wenn es nur fast passt, hilft es selten, noch fester zu drücken.', 'Quando só quase encaixa, raramente adianta apertar com mais força.'])} Trata-se de uma amostra solta, sem mecanismo elétrico nem responsabilidade pela segurança de ninguém.`
     this.origem = origemDa(this, s, c, { modalidade: ['observacao', 'conversa', 'producao'], tags: s.incidente.id === 'ajuste' ? ['ambiente', 'pista', 'oficio'] : ['colaboracao', 'objeto', 'memoria'] })
     const instrucoes = fala('sequencia', 'ler', 'instrução escrita em um retalho de papel para a peça de demonstração',
       variante(o.curta, o.curtaPt, ['de.A1.instrucoes'], 'Qual ordem o recado pede?', [o.correta, o.invertida, o.outra], ['„erst“ indica o primeiro passo; „dann“, o seguinte.', 'A sequência escrita começa antes desse passo.', 'Não pede cortar a peça.']),

@@ -2,7 +2,7 @@
 // O segredo é um correio anônimo de versos em placas removíveis, invenção dos moradores;
 // não copiamos uma senha, ruína, mecanismo, mapa ou sequência de puzzle de outro jogo.
 import type { Familia } from '../types'
-import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, variante } from './cotidiano-barquinho'
+import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const SELIN = 'cidade-res-selin', BRANDT = 'herr-brandt'
 const pessoas = [
@@ -26,7 +26,7 @@ const desenhos = [
 const familia: Familia = {
   id: 'dir-vestigios', versao: 1, lingua: 'de', regiao, natureza: 'encontro', tom: 'misterio', modalidade: 'observacao', intensidade: 1,
   duracao: 'capitulos', minutos: 4, cooldownDias: 1, ofertaDias: 2, origem: { padroes: [], fatos: [] },
-  requer: { fatos: [{ chave: 'conhecimento:linha-da-agua', valor: true }] },
+  requer: { horas: { de: 7, ate: 23 }, fatos: [{ chave: 'conhecimento:linha-da-agua', valor: true }] },
   npcs: { [SELIN]: moradorNpc(SELIN) },
   slots: {
     incidentes: [
@@ -55,7 +55,7 @@ const familia: Familia = {
       variante(o.de, o.pt, ['de.A0.direcoes', 'de.A1.onde'], 'Qual linha vale seguir?', [o.correta, o.errada, o.outra], ['O recado indica essa direção.', 'A frase indica o outro sentido.', 'O tamanho não é a indicação.']),
       variante(o.longa, o.longaPt, ['de.A1.instrucoes', 'de.A1.onde'], 'Onde se encontra a palavra que falta?', [o.correta, o.errada, o.outra], ['A instrução determina o sentido e o ponto de leitura.', 'A instrução descarta esse sentido.', 'O recado não pede selecionar apenas uma marca.']))
     if (!segundo) {
-      const resumo = `Você passa por ${lugar}. Num quadro removível emprestado pelos vizinhos há ${o.nome}. As outras pessoas veem um rabisco; você reconhece a ideia da linha da água aprendida antes. ${p.nome} está recolhendo a prancheta, sem chamar ninguém. É uma brincadeira de moradores criada para o jogo; nenhuma inscrição histórica, grade ou prédio precisa ser tocado.`
+      const resumo = `Você passa por ${lugar}. Num quadro removível emprestado pelos vizinhos há ${o.nome}. As outras pessoas veem um rabisco; você reconhece a ideia da linha da água aprendida antes. ${retrato(p)} Está recolhendo a prancheta, sem chamar ninguém. É uma brincadeira de moradores criada para o jogo; nenhuma inscrição histórica, grade ou prédio precisa ser tocado.`
       return {
         titulo: 'Uma linha a mais no desenho', resumo, objetivos: ['Seguir o desenho usando o que aprendeu sobre a direção da água.', 'Ou interpretar a pequena legenda em alemão e testar outra leitura.'],
         inicio: 'quadro', alternativas: ['descobriu', 'leu'], falas: [ler],
@@ -92,9 +92,9 @@ const familia: Familia = {
         no('caderno', lugar, resumo, [acao('responder', 'anotar', 'Escolher um verso de resposta para escrever no caderno', 'versos'),
           acao('preservar', 'examinar', 'Deixar a página aberta e explicar o desenho a quem chegar', 'leitura'),
           acao('catalogar', 'anotar', 'Numerar autores para saber quem escreveu cada verso', 'privado')]),
-        no('versos', lugar, 'Não há resposta certa num poema. Há coisas que respeitam ou não a proposta de deixar espaço ao próximo leitor.',
-          [acao('deixar-espaco', 'anotar', 'Escrever: „Hier ist noch Platz.“ (Aqui ainda há espaço.)', 'resposta'),
-            acao('ouvir', 'anotar', 'Escrever: „Ich habe deine Worte gelesen.“ (Li as suas palavras.)', 'resposta'),
+        no('versos', lugar, 'Não há resposta certa num poema. A: „Hier ist noch Platz.“ (Aqui ainda há espaço.) B: „Ich habe deine Worte gelesen.“ (Li as suas palavras.) Escolha o que quer deixar na página.',
+          [acao('deixar-espaco', 'anotar', 'Escrever o verso A', 'resposta'),
+            acao('ouvir', 'anotar', 'Escrever o verso B', 'resposta'),
             acao('assinar-outro', 'anotar', 'Atribuir o verso a alguém sem perguntar', 'privado')]),
         desfecho('resposta', lugar, 'A página deixa espaço em branco para uma visita futura.'), desfecho('leitura', lugar, 'Quem chega pode ler, sem ser obrigado a deixar um verso.'), desfecho('privado', lugar, 'A proposta precisa preservar o anonimato voluntário.'),
       ],

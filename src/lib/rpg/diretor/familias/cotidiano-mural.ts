@@ -1,7 +1,7 @@
 // Homenagem: ler placas como parte da exploração e perceber que a cidade tem vida por trás do texto.
 // A república, os recados e a economia de espaço no mural são ficcionais; sem texto de jogo preexistente.
 import type { Familia } from '../types'
-import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, variante } from './cotidiano-barquinho'
+import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const LENA = 'cidade-res-vogt', SELIN = 'cidade-res-selin', NICO = 'nico-brugger'
 const pessoas = [
@@ -61,7 +61,7 @@ const recados = [
 ]
 const familia: Familia = {
   id: 'dir-mural', versao: 1, lingua: 'de', regiao, natureza: 'ajuda', tom: 'humor', modalidade: 'producao',
-  intensidade: 1, duracao: 'curta', minutos: 4, cooldownDias: 2, ofertaDias: 2, origem: { padroes: [], fatos: [] },
+  intensidade: 1, duracao: 'curta', minutos: 4, cooldownDias: 2, ofertaDias: 2, requer: { horas: { de: 8, ate: 22 } }, origem: { padroes: [], fatos: [] },
   npcs: { [LENA]: moradorNpc(LENA), [SELIN]: moradorNpc(SELIN) },
   items: [{ id: 'dir-ficha-rascunho', kind: 'lembranca', nome: 'Zettel mit Platz für Fragen', glosa: 'bilhete com espaço reservado para perguntas', origem: 'cafe', usos: [], raridade: 'comum', unico: true }],
   slots: {
@@ -81,8 +81,8 @@ const familia: Familia = {
     const antes = c.fatos[chave]?.valor
     const temMural = c.fatos['acesso:mural-de-vizinhos']?.valor === true
     if (antes === 'claro' && !g) return null
-    const suporte = s.lugar.id === 'stadtgarten' ? 'na prancheta que Nico trouxe ao banco do parque' : 'no mural de avisos autorizado pelo dono do local'
-    const resumo = `${p.nome}: ${p.motivacao} ${o.nome} ${suporte}. ${g ? g.texto + ' ' : ''}${antes === 'torto' ? 'A versão anterior trouxe pessoas antes do horário; temos uma chance de publicar uma errata. ' : ''}${falaCena(c, ['Zu klein. Zu viele Wörter!', 'Pequeno demais. Palavras demais!'], ['Auf dem Zettel ist kein Platz mehr, dabei fehlt gerade das Wichtigste.', 'Não há mais espaço no bilhete, justo quando falta o mais importante.'])}`
+    const suporte = s.lugar.id === 'stadtgarten' ? 'na prancheta que Nico trouxe ao banco do parque' : 'no quadro de avisos autorizado pela casa'
+    const resumo = `${retrato(p)} Está aqui ${o.nome}, ${suporte}. ${g ? g.texto + ' ' : ''}${antes === 'torto' ? 'A versão anterior trouxe pessoas antes do horário; temos uma chance de publicar uma errata. ' : ''}${falaCena(c, ['Zu klein. Zu viele Wörter!', 'Pequeno demais. Palavras demais!'], ['Auf dem Zettel ist kein Platz mehr, dabei fehlt gerade das Wichtigste.', 'Não há mais espaço no bilhete, justo quando falta o mais importante.'])}`
     this.origem = origemDa(this, s, c, { modalidade: ['producao', 'conversa'], tags: o.fase === 'wg' ? ['escuta', 'falha-produtiva', 'acessibilidade'] : ['colaboracao', 'comunidade', 'consequencia'] })
     const ler = fala('ler-miudos', 'ler', 'aviso rascunhado, abreviações que mudam o sentido',
       variante(o.curto, o.pt, [o.fase === 'wg' ? 'de.A1.moradia' : 'de.A1.favor'], 'O que o aviso combina?', [o.certa, o.enganosa, o.errada], ['É o compromisso escrito no aviso.', 'As indicações de horário ou valor não dizem isso.', 'O aviso não contém essa exigência.']),
@@ -101,17 +101,17 @@ const familia: Familia = {
       nos: [
         no('mural', lugar, resumo, [desafio(ler, 'Ler o rascunho e preparar um texto mais claro', 'bilhete', 'entender anúncio ou recado'),
           desafio(conversar, 'Pedir ao autor que esclareça a mensagem pessoalmente', 'conversa', 'pedir esclarecimento'),
-          ...(temMural ? [acao('dupla', 'anotar', 'Usar o acesso ao mural comunitário para publicar as duas versões juntas', 'dupla')] : []),
+          ...(temMural ? [acao('dupla', 'anotar', 'Usar o mural: publicar as duas versões', 'dupla')] : []),
           acao('atalho', 'anotar', 'Cortar a informação mais difícil para caber', 'torto')],
         ['O objetivo não é escrever o menor texto possível.', 'Preserve a data, a hora e o que está incluído.', o.pista, o.pt, 'Escolha o bilhete que respeita o compromisso.']),
         // O contrato t1 só registra ler/ouvir/falar. Montagem do bilhete em dois passos por
         // escolhas de escrita; não alegamos escrita livre nem evidência de escrita independente.
-        no('bilhete', lugar, 'Primeiro, monte o cabeçalho do aviso. A linha seguinte ainda está em branco.',
-          [acao('texto-claro', 'anotar', `Escrever a abertura: „${o.parteA}“ (${o.parteAPt})`, 'complemento'),
-            acao('texto-torto', 'anotar', `Substituir tudo por: „${o.ambigua}“ (${o.glosaRuim})`, 'torto')]),
-        no('complemento', lugar, `Você escreveu „${o.parteA}“ (${o.parteAPt}). Falta a condição que impede a confusão: ${o.pista}.`,
-          [acao('completar', 'anotar', `Completar: „${o.parteB}“ (${o.parteBPt})`, 'publicado'),
-            acao('omitir', 'anotar', 'Publicar só a primeira linha e deixar a outra informação de fora', 'torto')]),
+        no('bilhete', lugar, `Monte o cabeçalho. Abertura A: „${o.parteA}“ (${o.parteAPt}). Rascunho B: „${o.ambigua}“ (${o.glosaRuim}). A ideia da primeira linha é reservar espaço para completar a mensagem.`,
+          [acao('texto-claro', 'anotar', 'Escrever a abertura A', 'complemento'),
+            acao('texto-torto', 'anotar', 'Publicar o rascunho B', 'torto')]),
+        no('complemento', lugar, `Você escreveu „${o.parteA}“ (${o.parteAPt}). Falta a condição que evita confusão: ${o.pista}. Escreva a linha seguinte: „${o.parteB}“ (${o.parteBPt}).`,
+          [acao('completar', 'anotar', 'Acrescentar a segunda linha', 'publicado'),
+            acao('omitir', 'anotar', 'Publicar sem a condição', 'torto')]),
         ...(temMural ? [desfecho('dupla', lugar, 'O aviso curto ganhou uma explicação ao lado.')] : []),
         desfecho('publicado', lugar, 'O texto foi publicado com autorização.'), desfecho('conversa', lugar, 'O autor ficou disponível para perguntas.'), desfecho('torto', lugar, 'O aviso precisa de uma errata.'),
       ],

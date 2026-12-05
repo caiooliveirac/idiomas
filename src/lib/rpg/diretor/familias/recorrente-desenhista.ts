@@ -4,7 +4,7 @@
 import type { Familia } from '../types'
 import { paradeiro, type Rotina } from '../../routines'
 import { diasEntre } from '../contexto'
-import { acao, desafio, desfecho, fala, falaCena, loc, memoria, momento, no, origemDa, procurarFatos, regiao, variante } from './cotidiano-barquinho'
+import { acao, desafio, desfecho, fala, falaCena, loc, memoria, momento, no, origemDa, procurarFatos, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const IRIS = 'dir-iris-bender', CHAVE = 'dir-desenhista:iris'
 export const ROTINA_IRIS: Rotina = {
@@ -33,7 +33,7 @@ const familia: Familia = {
   items: [{ id: 'dir-iris-copia', kind: 'lembranca', nome: 'Regenweg, kleine Kopie', glosa: 'cópia de um estudo dos caminhos da chuva, assinada por Iris', origem: IRIS, usos: [], raridade: 'incomum', unico: true }],
   slots: {
     incidentes: [
-      { id: 'contorno', nome: 'Uma desenhista sem borracha', necessidade: 'Iris quer fazer o próximo desenho de seu álbum, mas seus olhos estão cansados de confundir linhas.', tom: 'cultura' },
+      { id: 'contorno', nome: 'Uma desenhista sem borracha', necessidade: 'Iris quer fazer o próximo desenho de seu álbum, mas seus olhos estão cansados de confundir linhas.', tom: 'cultura', requer: { horas: { de: 7, ate: 22 } } },
       { id: 'paginas', nome: 'O álbum que continuou crescendo', necessidade: 'Há páginas novas; é preciso decidir como compartilhá-las sem chamar um desenho de fato histórico.', tom: 'afeto', modalidade: 'producao' },
     ],
     pessoas: [{ id: IRIS, nome: 'Iris Bender', motivacao: 'Se impôs a regra de nunca apagar um traço. No entanto, desenha uma seta em cada erro para ninguém pensar que foi distração.' }],
@@ -62,7 +62,7 @@ const familia: Familia = {
       variante(o.curta, o.pt, ['de.A1.onde', 'de.A0.direcoes'], 'O que a linha do desenho deve mostrar?', [o.detalhe, o.errado, o.outro], ['É a função que Iris indica ao falar da água e da parede.', 'Não é uma medida de idade, tamanho ou outro dado sobre o edifício.', 'Isso não é o sentido da fala.']),
       variante(o.longa, o.ptLonga, ['de.A2.explicar', 'de.A1.onde'], 'Qual distinção Iris tenta preservar?', [o.detalhe, o.errado, o.outro], ['A linha está associada à água e sua direção.', 'Essa informação não foi indicada no desenho.', 'A função hidráulica não se deduz pelo enfeite.']), IRIS)
     if (!segundo) {
-      const resumo = `${p.nome} ${p.motivacao} ${lugarDesenho} Abre ${o.nome}. O plano pessoal é fazer um desenho por visita, mesmo quando ninguém passa. Fato documentado: ${fatos[0].texto} O álbum e os desenhos descritos são ficcionais. ${falaCena(c, ['Nicht nur schön. Wohin fließt das Wasser?', 'Não só bonito. Para onde corre a água?'], ['Ich suche nicht die schönste Figur, sondern eine Linie, der das Wasser folgen könnte.', 'Não procuro a figura mais bonita, mas uma linha que a água poderia seguir.'])}`
+      const resumo = `${retrato(p)} ${lugarDesenho} Abre ${o.nome}. O plano pessoal é fazer um desenho por visita, mesmo quando ninguém passa. Fato documentado: ${fatos[0].texto} O álbum e os desenhos descritos são ficcionais. ${falaCena(c, ['Nicht nur schön. Wohin fließt das Wasser?', 'Não só bonito. Para onde corre a água?'], ['Ich suche nicht die schönste Figur, sondern eine Linie, der das Wasser folgen könnte.', 'Não procuro a figura mais bonita, mas uma linha que a água poderia seguir.'])}`
       return {
         titulo: 'O caminho que a chuva desenha', resumo, objetivos: ['Observar o sentido de escoamento no esboço.', 'Ou ouvir Iris sobre o desenho e escolher uma legenda de função, não de aparência.'],
         inicio: 'esboco', alternativas: ['observado', 'legendado'], falas: [entender],
@@ -71,9 +71,9 @@ const familia: Familia = {
             desafio(entender, 'Ouvir a explicação de Iris sobre a linha', 'legenda', 'entender direção e função'),
             acao('inventar', 'anotar', 'Batizar a figura como gárgula pela aparência antes de conferir', 'confundiu')]),
           no('linha', lugar, `No esboço fictício de Iris, ${o.pista}. A folha tem a direção da água representada, não uma data ou legenda de arquivo.`,
-            [acao('guardar-rastro', 'anotar', 'Anotar o sentido da linha da água, sem inventar a identidade da figura', 'observado'), acao('so-bonito', 'anotar', 'Escolher a linha mais bonita, sem olhar o sentido', 'confundiu')]),
-          no('legenda', lugar, 'Iris deixou espaço para uma legenda pequena.', [
-            acao('escrever-legenda', 'anotar', `Anotar: „${o.legenda}“ (${o.legendaPt})`, 'legendado'), acao('inventar-data', 'anotar', 'Incluir uma data que o desenho não informa', 'confundiu')]),
+            [acao('guardar-rastro', 'anotar', 'Anotar a direção da água', 'observado'), acao('so-bonito', 'anotar', 'Escolher a linha mais bonita, sem olhar o sentido', 'confundiu')]),
+          no('legenda', lugar, `Iris deixou espaço para uma legenda pequena: „${o.legenda}“ (${o.legendaPt}).`, [
+            acao('escrever-legenda', 'anotar', 'Escrever a legenda do esboço', 'legendado'), acao('inventar-data', 'anotar', 'Incluir uma data que o desenho não informa', 'confundiu')]),
           desfecho('observado', lugar, 'O olhar passa a seguir a água.'), desfecho('legendado', lugar, 'O desenho tem uma legenda honesta.'), desfecho('confundiu', lugar, 'A pergunta vai para o rodapé, não para o lixo.'),
         ],
         desfechos: {
@@ -98,7 +98,7 @@ const familia: Familia = {
       falaCena(c, ['Das Heft ist voller geworden.', 'O caderno ficou mais cheio.'], ['Ich habe einfach weitergezeichnet. Jetzt kann ich zwei Blätter miteinander vergleichen.', 'Simplesmente continuei desenhando. Agora posso comparar duas folhas.'])
     const agenda = paradeiro(ROTINA_IRIS, momento(c))
     const encontro = agenda.lugar.id === s.lugar.id ? `Em ${lugar}, Iris` : `Iris combina com você outro ponto para folhear o álbum: ${lugar}. Lá, ela`
-    const resumo = `${encontro} vira a pasta com cuidado: há ${novas} ${novas === 1 ? 'novo esboço' : 'novos esboços'} feitos por ela desde a primeira visita, além de ${antiga}. Apresenta ${o.nome}. ${volta} A desenhista pensa em mostrar duas páginas numa pequena exposição de vizinhos (ficção), com a indicação de que não é um levantamento completo do Münster. Fato documentado: ${fatos[0].texto}`
+    const resumo = `${encontro} vira a pasta com cuidado: há ${novas === 1 ? 'um novo esboço feito' : novas + ' novos esboços feitos'} por ela desde a primeira visita, além de ${antiga}. Apresenta ${o.nome}. ${volta} A desenhista pensa em mostrar duas páginas numa pequena exposição de vizinhos (ficção), com a indicação de que não é um levantamento completo do Münster. Fato documentado: ${fatos[0].texto}`
     return {
       titulo: 'As páginas que você não desenhou', resumo, objetivos: ['Organizar duas páginas por função e montar uma legenda para visitantes.', 'Ou ouvir Iris e escolher quais dúvidas devem continuar abertas.'],
       inicio: 'album', alternativas: ['exposto', 'duvidas'], falas: [entender],
@@ -106,8 +106,8 @@ const familia: Familia = {
         no('album', lugar, resumo, [acao('ordenar', 'examinar', 'Comparar a primeira página e a nova pela função da linha', 'comparacao'),
           desafio(entender, 'Ouvir Iris explicar o que ainda não sabe', 'duvidas', 'entender direção e contraste'),
           acao('completo', 'anotar', 'Anunciar que o álbum explica todas as figuras do Münster', 'ressalva')]),
-        no('comparacao', lugar, `A página nova traz ${o.pista}; a antiga é ${antiga}. Iris prefere um par de desenhos que deixe visível a diferença.`,
-          [acao('legendar', 'anotar', `Colocar a legenda „${o.legenda}“ (${o.legendaPt}) e a indicação «esboços da autora»`, 'exposto'),
+        no('comparacao', lugar, `A página nova traz ${o.pista}; a antiga é ${antiga}. Iris prefere um par que deixe visível a diferença. Legenda proposta: „${o.legenda}“ (${o.legendaPt}).`,
+          [acao('legendar', 'anotar', 'Legendar como «esboços da autora»', 'exposto'),
             acao('tirar-ressalva', 'anotar', 'Apagar a indicação de esboço para que pareça estudo completo', 'ressalva')]),
         desfecho('exposto', lugar, 'A mostra tem duas páginas, não uma tese inteira.'), desfecho('duvidas', lugar, 'As perguntas ficaram abertas para outros visitantes.'), desfecho('ressalva', lugar, 'Uma leitora pede que a apresentação seja mais honesta.'),
       ],

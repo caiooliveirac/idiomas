@@ -3,7 +3,7 @@
 // regras são originais; não há classe liberada por força, uniforme copiado ou rito real de associação.
 import type { Familia } from '../types'
 import { paradeiro, type Rotina } from '../../routines'
-import { acao, desafio, desfecho, fala, falaCena, loc, memoria, momento, no, origemDa, procurarFatos, regiao, variante } from './cotidiano-barquinho'
+import { acao, desafio, desfecho, fala, falaCena, loc, memoria, momento, no, origemDa, procurarFatos, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const JORIS = 'dir-joris-beck', CHAVE = 'dir-walz:joris'
 export const ROTINA_JORIS: Rotina = {
@@ -32,7 +32,7 @@ const familia: Familia = {
   items: [{ id: 'dir-joris-placa', kind: 'lembranca', nome: 'Schildchen der Restekiste', glosa: 'plaquinha da caixa de sobras, com o título de brincadeira', origem: JORIS, usos: [], raridade: 'incomum', unico: true }],
   slots: {
     incidentes: [
-      { id: 'chegada', nome: 'O oficial que viaja leve', necessidade: 'O carpinteiro quer uma demonstração de ofício que não precise comprar material.' },
+      { id: 'chegada', nome: 'O oficial que viaja leve', necessidade: 'O carpinteiro quer uma demonstração de ofício que não precise comprar material.', requer: { horas: { de: 7, ate: 22 } } },
       { id: 'ritual', nome: 'A solenidade da caixa de sobras', necessidade: 'Um rito de iniciação inteiramente inventado pelo viajante e os feirantes, para quem quer experimentar uma habilidade.', tom: 'humor', modalidade: 'producao' },
     ],
     pessoas: [{ id: JORIS, nome: 'Joris Beck', motivacao: 'Quer ser lembrado pelo que sabe fazer, não pela roupa. Coleciona despedidas no caderno, embora alegue viajar leve.' }],
@@ -58,7 +58,9 @@ const familia: Familia = {
     const marcar = (valor: string) => [{ chave: CHAVE, valor }, { chave: CHAVE + ':objeto', valor: o.id }]
     const mem = (valor: string) => memoria(JORIS, 'dir-walz-' + valor)
     if (!segundo) {
-      const resumo = `${p.nome}, ${p.motivacao} ${g ? 'Soube da amostra que não encaixou na oficina e veio trocar ideias. ' : ''}Ele abre uma trouxa, tira ${o.nome} e um caderno de paradas, com a letra surpreendentemente pequena. ${falaCena(c, ['Ich bin Geselle. Ich bin auf der Walz.', 'Sou oficial artesão. Estou na Walz.'], ['Meine Lehre ist vorbei, aber unterwegs lerne ich ständig weiter.', 'Meu aprendizado formal terminou, mas na estrada continuo aprendendo.'])} Tradição documentada (não exclusiva de Freiburg): ${fatos.map(f => f.texto).join(' ')} Joris e sua demonstração são ficção do jogo.`
+      const conheceRegata = c.fatos['memoria:dir-joris-beck:dir-barquinho-regata-artesao']?.valor === true
+      const lembranca = conheceRegata ? falaCena(c, ['Du warst beim Bootsrennen!', 'Você estava na corrida de barquinhos!'], ['Du warst doch bei den kleinen Booten. Heute habe ich noch ein Reststück dabei.', 'Você estava lá com os barquinhos. Hoje trouxe mais uma sobra de madeira.']) + ' ' : ''
+      const resumo = `${retrato(p)} ${lembranca}${g ? 'Soube da amostra que não encaixou na oficina e veio trocar ideias. ' : ''}Ele abre uma trouxa, tira ${o.nome} e um caderno de paradas, com a letra surpreendentemente pequena. ${falaCena(c, ['Ich bin Geselle. Ich bin auf der Walz.', 'Sou oficial artesão. Estou na Walz.'], ['Meine Lehre ist vorbei, aber unterwegs lerne ich ständig weiter.', 'Meu aprendizado formal terminou, mas na estrada continuo aprendendo.'])} Tradição documentada (não exclusiva de Freiburg): ${fatos.map(f => f.texto).join(' ')} Joris e sua demonstração são ficção do jogo.`
       const perguntar = fala('escolher-demonstracao', 'falar', 'Joris sabe muito de carpintaria, mas não sabe como convidar uma pessoa tímida',
         variante('Was zeigen wir den Leuten?', 'O que mostramos às pessoas?', ['de.A1.pedir', 'de.A0.saudar'], 'Como pedir uma sobra para demonstrar, sem comprar nada?',
           ['Haben Sie ein Reststück übrig?', 'Ich kaufe das teuerste Holz.', 'Kann ich Ihr Reisebuch behalten?'], ['„Reststück“ = sobra; „übrig“ = sobrando.', 'Não há necessidade de compra.', 'O caderno é pessoal.'],
@@ -95,7 +97,7 @@ const familia: Familia = {
       anterior === 'engano' ? falaCena(c, [`Heute heißt mein Beruf wieder Zimmerer!`, 'Hoje meu ofício voltou a se chamar carpinteiro!'], [`Du hast damals den Werkzeugnamen mit meinem Beruf verwechselt. Heute machen wir daraus eine Auszeichnung.`, 'Da outra vez você confundiu o papel da ferramenta com meu ofício. Hoje faremos disso uma honraria.']) :
       anterior === 'cidade' ? falaCena(c, ['Schön, dass du da bist!', 'Que bom que você está aqui!'], ['Wir haben ohne dich angefangen. Für Zuschauer ist immer Platz.', 'Começamos sem você. Há sempre lugar para observadores.']) :
       anterior === 'escutou' ? falaCena(c, ['Du hast mir zugehört.', 'Você me ouviu.'], ['Du hast gefragt, was ich unterwegs vermisse. Heute muss ich nicht allein aufbrechen.', 'Você perguntou do que sinto falta na estrada. Hoje não preciso partir sozinho.']) :
-      falaCena(c, ['Du kennst mein Reststück!', 'Você conhece minha sobra!'], ['Deine Idee steht noch in meinem Reisebuch. Heute zeigen wir das Reststück zusammen.', 'Sua ideia continua no meu caderno. Hoje mostramos a sobra juntos.'])
+      falaCena(c, ['Das Reststück kennst du schon!', 'Você já conhece essa sobra!'], ['Deine Idee steht noch in meinem Reisebuch. Heute zeigen wir das Reststück zusammen.', 'Sua ideia continua no meu caderno. Hoje mostramos a sobra juntos.'])
     const feira = c.eventos.includes('aberto:muenstermarkt')
       ? 'Na feira aberta, Frau Yilmaz cede a ponta da mesa enquanto atende os clientes.'
       : 'A praça está sem feira aberta agora; pelo Diário você acompanha o encontro combinado para a próxima manhã de feira, quando Yilmaz cederá a ponta da mesa.'
@@ -110,11 +112,11 @@ const familia: Familia = {
       inicio: 'mesa', alternativas: ['demonstrou', 'testemunha', ...(conheceMarcas ? ['orientou'] : [])], falas: [pratica],
       nos: [
         no('mesa', lugar, resumo, [desafio(pratica, 'Ouvir Joris e ensaiar o pequeno gesto', 'ensaio', 'seguir instrução de oficina'),
-          acao('testemunhar', 'examinar', 'Apresentar a outra pessoa como quem fez a demonstração', 'testemunha'),
-          ...(conheceMarcas ? [acao('ensinar-versa', 'examinar', 'Usar o que aprendeu na oficina para explicar a orientação da amostra a outra pessoa', 'orientou')] : []),
+          acao('testemunhar', 'examinar', 'Apresentar quem fez a demonstração', 'testemunha'),
+          ...(conheceMarcas ? [acao('ensinar-versa', 'examinar', 'Ensinar o que aprendeu na oficina', 'orientou')] : []),
           acao('cerimonia', 'anotar', 'Começar pelo discurso de posse antes de conferir a amostra', 'brincadeira')]),
         no('ensaio', lugar, `A prova é ${o.gesto}. Joris põe um pedaço de papel sob a peça; não haverá serragem nem juramento.`,
-          [acao('cumprir', 'trabalhar', 'Demonstrar sem estragar a amostra; deixar outra pessoa tentar', 'demonstrou'), acao('solene', 'anotar', 'Trocar a demonstração por uma reverência enorme', 'brincadeira')]),
+          [acao('cumprir', 'trabalhar', 'Demonstrar e deixar outra pessoa tentar', 'demonstrou'), acao('solene', 'anotar', 'Trocar a demonstração por uma reverência enorme', 'brincadeira')]),
         ...(conheceMarcas ? [desfecho('orientou', lugar, 'Agora outra pessoa sabe observar o verso.')] : []),
         desfecho('demonstrou', lugar, 'O título é concedido entre palmas e risadas.'), desfecho('testemunha', lugar, 'A outra pessoa foi vista, e Joris se sentiu em casa.'), desfecho('brincadeira', lugar, 'Os títulos de brincadeira precisam de testemunhas, não medalhas.'),
       ],
@@ -134,6 +136,7 @@ const familia: Familia = {
     }
   },
   memoria: { [JORIS]: {
+    'dir-barquinho-regata-artesao': { de: 'Mein kleines Reststück hat dem Boot geholfen.', pt: 'Minha pequena sobra de madeira ajudou o barquinho.' },
     'dir-walz-amostra': { de: 'Deine Idee steht im Reisebuch.', pt: 'Sua ideia está no caderno de viagem.' },
     'dir-walz-escutou': { de: 'Danke fürs Zuhören.', pt: 'Obrigado por ouvir.' },
     'dir-walz-engano': { de: 'Heute ist das Werkzeug wieder Werkzeug.', pt: 'Hoje a ferramenta voltou a ser ferramenta.' },

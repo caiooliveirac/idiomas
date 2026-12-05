@@ -1,7 +1,7 @@
 // Homenagem: a satisfação de trabalhar ao lado dos comerciantes queridos de um hub de RPG.
 // Nada de lista de compras ou moedas copiadas: a fila, as reservas e a escolha da feirante são originais.
 import type { Familia } from '../types'
-import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, variante } from './cotidiano-barquinho'
+import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const YILMAZ = 'frau-yilmaz', MAURER = 'cidade-res-maurer', SELIN = 'cidade-res-selin', JONAS = 'jonas-hoffmann'
 const pessoas = [
@@ -29,7 +29,7 @@ const familia: Familia = {
   items: [{ id: 'dir-cartao-balcao', kind: 'lembranca', nome: 'Kärtchen für die Abholung', glosa: 'cartão de retirada, com um espaço para anotar a hora', origem: 'muensterplatz', usos: [], raridade: 'comum', unico: true }],
   slots: {
     incidentes: [
-      { id: 'reserva', nome: 'Dez minutos no balcão', necessidade: 'O dono precisa falar com o fornecedor; um cliente confunde encomenda com produto à venda.' },
+      { id: 'reserva', nome: 'Dez minutos no balcão', necessidade: 'Quem atende precisa falar com o fornecedor; um cliente confunde encomenda com produto à venda.' },
       { id: 'fila', nome: 'A fila que se dobrou', necessidade: 'Um freguês tem pressa; outro veio porque tinha tempo de conversar. O balcão virou um cruzamento.', tom: 'dilema', modalidade: 'negociacao' },
     ],
     pessoas, lugares: [loc('muensterplatz'), loc('cafe')], objetos: produtos.map(({ id, nome, pista }) => ({ id, nome, pista })),
@@ -49,7 +49,7 @@ const familia: Familia = {
     const horaDe = (depoisDoFimDaSemana ? 'am Montag um ' : amanha ? 'morgen um ' : 'um ') + o.hora
     const horaPt = (depoisDoFimDaSemana ? 'na segunda, às ' : amanha ? 'amanhã, às ' : 'às ') + o.horaPt
     const cliente = p.id === YILMAZ || p.id === SELIN ? { id: 'herr-brandt', nome: 'Herr Brandt' } : { id: 'frau-keller', nome: 'Frau Keller' }
-    const resumo = `${novidade}${p.nome} ${p.motivacao} ${s.incidente.necessidade} ${o.nome} (${o.pista}). ${cliente.nome} está de passagem e tem uma encomenda. O dono fica por perto e responde pelo caixa: você só organiza os pedidos, sem cobrar. ${falaCena(c,
+    const resumo = `${novidade}${retrato(p)} ${s.incidente.necessidade} Diante de você: ${o.nome} (${o.pista}). ${cliente.nome} está de passagem e tem uma encomenda. ${p.nome} fica por perto e responde pelo caixa: você só organiza os pedidos, sem cobrar. ${falaCena(c,
       ['Nur zehn Minuten! Bitte!', 'Só dez minutos! Por favor!'],
       ['Wenn jemand fragt, wann ich zurück bin, sagen Sie bitte nicht „gleich“.', 'Se alguém perguntar quando volto, por favor não diga “já”.'])}`
     this.origem = origemDa(this, s, c, { modalidade: fila ? ['negociacao', 'conversa'] : ['audio', 'observacao', 'conversa'],
@@ -73,26 +73,26 @@ const familia: Familia = {
       nos: [
         no('balcao', lugar, resumo, [desafio(ouvir, 'Ouvir o cliente antes de mexer na encomenda', 'etiqueta', 'entender horário de retirada'),
           desafio(combinar, 'Negociar uma retirada para quem está com pressa', 'reserva', 'combinar uma reserva'),
-          ...(fila ? [acao('organizar-senhas', 'combinar', 'Separar as retiradas dos pedidos novos e oferecer um assento para quem quiser esperar', 'senhas')] : []),
+          ...(fila ? [acao('organizar-senhas', 'combinar', 'Separar filas e oferecer assento', 'senhas')] : []),
           acao('supor', 'anotar', 'Supor que a etiqueta é de venda e juntar tudo', 'confusao')],
-        ['A encomenda está separada.', 'O dono cuida do dinheiro; você coordena as pessoas.', o.pista, '„abholen“ = retirar; „reservieren“ = reservar.', 'Combine uma hora ou anote a retirada pedida.']),
-        no('etiqueta', lugar, `A pessoa virá ${horaPt}. O dono encontra ${o.falta} sem precisar abrir a encomenda. A fila anda quando o pedido fica separado.`, [
-          acao('escrever-hora', 'anotar', `Fixar a etiqueta „Abholung: ${horaDe}“ (retirada ${horaPt}) na encomenda`, 'horario'),
+        ['A encomenda está separada.', `${p.nome} cuida do dinheiro; você coordena as pessoas.`, o.pista, '„abholen“ = retirar; „reservieren“ = reservar.', 'Combine uma hora ou anote a retirada pedida.']),
+        no('etiqueta', lugar, `A pessoa virá ${horaPt}. ${p.nome} encontra ${o.falta} sem abrir a encomenda. Etiqueta: „Abholung: ${horaDe}“ (retirada ${horaPt}).`, [
+          acao('escrever-hora', 'anotar', 'Fixar a etiqueta de retirada', 'horario'),
           acao('misturar', 'entregar', 'Misturar encomenda e amostra, sem etiqueta', 'confusao')]),
         ...(fila ? [desfecho('senhas', lugar, 'Cada pessoa sabe onde esperar.')] : []),
         desfecho('horario', lugar, 'Horário anotado, conversa preservada.'), desfecho('reserva', lugar, 'A fila ficou mais curta sem cortar ninguém.'), desfecho('confusao', lugar, 'Os pedidos voltam para o dono conferir.'),
       ],
       desfechos: {
-        ...(fila ? { senhas: { estado: 'concluida' as const, texto: 'Duas tiras de papel na mesa bastam para separar retiradas e pedidos novos. Quem veio conversar encontra uma cadeira; quem só veio retirar continua com seu lugar. O dono mantém as senhas para quem quiser usar, sem obrigação.',
+        ...(fila ? { senhas: { estado: 'concluida' as const, texto: 'Duas tiras de papel na mesa bastam para separar retiradas e pedidos novos. Quem veio conversar encontra uma cadeira; quem só veio retirar continua com seu lugar. A banca mantém as senhas para quem quiser usar, sem obrigação.',
           recompensa: { conhecimentos: ['separar-filas'], acessos: ['balcao-reservas'] }, fatos: [{ chave: key, valor: 'dividido' }], memorias: memoria(p.id, 'dir-balcao-dividido'), gancho } } : {}),
         horario: { estado: 'concluida', texto: `${p.nome} voltou e conferiu a encomenda. A etiqueta da retirada ${horaPt} ficou legível até de longe. Pagou €2 pela ajuda, não pela venda. ${amanha ? 'O pedido ficou reservado para a retirada combinada, sem parar o atendimento.' : 'O apressado levou a porção certa; o outro cliente ainda tinha três histórias para contar.'}`,
           recompensa: { itens: { euro: 2 }, skills: ['investigacao'], acessos: ['balcao-reservas'] }, fatos: [{ chave: key, valor: 'horario' }], memorias: memoria(p.id, 'dir-balcao-horario') },
-        reserva: { estado: 'concluida', texto: 'O cliente foi embora tranquilo e voltou depois. O dono desenhou uma segunda coluna no cartão: «só retirada». A ideia será usada na próxima feira. Você ganha o primeiro cartão em reconhecimento.',
+        reserva: { estado: 'concluida', texto: `O cliente foi embora tranquilo e voltou depois. ${p.nome} desenhou uma segunda coluna no cartão: «só retirada». A ideia será usada no próximo atendimento. Você ganha o primeiro cartão em reconhecimento.`,
           recompensa: { itens: { 'dir-cartao-balcao': 1 }, skills: ['barganha'] }, fatos: [{ chave: key, valor: 'dividido' }], memorias: memoria(p.id, 'dir-balcao-dividido'), gancho: g ? undefined : gancho },
-        confusao: { estado: 'falhou', texto: `${p.nome} recompôs o pedido; ninguém ficou sem o que pagou. Dois fregueses se chamavam do mesmo jeito! O dono decide testar um aviso com hora e número em vez de nome. Você poderá ajudar com o texto, não com o caixa.`, fatos: [{ chave: key, valor: 'confusao' }], memorias: memoria(p.id, 'dir-balcao-confusao'), gancho },
+        confusao: { estado: 'falhou', texto: `${p.nome} recompôs o pedido; ninguém ficou sem o que pagou. Dois fregueses se chamavam do mesmo jeito! ${p.nome} decide testar um aviso com hora e número em vez de nome. Você poderá ajudar com o texto, não com o caixa.`, fatos: [{ chave: key, valor: 'confusao' }], memorias: memoria(p.id, 'dir-balcao-confusao'), gancho },
       },
       recusa: { texto: `${p.nome} agradece a sinceridade e chama um vizinho de banca. Ainda deixa você escolher se quer passar mais tarde para contar como foi o dia.`, fatos: [{ chave: key, valor: 'recusa' }], memorias: memoria(p.id, 'dir-balcao-recusa') },
-      abandono: { texto: 'O dono assume a organização enquanto você resolve suas coisas. Se voltar, o cartão está aqui.' },
+      abandono: { texto: 'A pessoa responsável assume a organização enquanto você resolve suas coisas. Se voltar, o cartão está aqui.' },
       expiracao: { texto: 'A fila andou sem intervenção. Um cliente deixou a hora de retirada escrita atrás da lista de compras.', fatos: [{ chave: key, valor: 'horario' }] },
     }
   },

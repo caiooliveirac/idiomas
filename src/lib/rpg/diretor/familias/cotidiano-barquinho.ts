@@ -7,13 +7,14 @@ import { LUGARES } from '../../routines'
 import { residente } from '../../residentes'
 import type { LineVariant, PilotLine } from '../../pilotLines'
 import type { Edge, QNode } from '../../quest'
-import type { Contexto, Familia, GanchoPendente, Origem, Slots } from '../types'
+import type { Contexto, Familia, GanchoPendente, Origem, Pessoa, Slots } from '../types'
 
 // Pequenas ferramentas de autoria da t4 (sem estado de jogo, sem RNG, sem alterar o registro).
 // O compilador t1 lê f.origem logo após f.compor, antes do snapshot JSON síncrono.
 // Cada composição substitui a ficha inteira em this.origem, inclusive a lista de fatos.
 // TODO(t7): se o contrato ganhar origem no Roteiro, retornar esta ficha por valor em vez disso.
 export const regiao = 'de-altstadt'
+export const retrato = (p: Pessoa) => p.nome + ' ' + p.motivacao[0].toLocaleLowerCase('pt-BR') + p.motivacao.slice(1)
 export const loc = (id: string) => ({ id, nome: LUGARES[id].nome })
 export const momento = (c: Contexto) => new Date(c.dia + 'T' + String(c.hora).padStart(2, '0') + ':00:00')
 export function origemDa(f: Familia, s: Slots, c: Contexto, consulta: ConsultaPadroes, fatos: FatoCultural[] = []): Origem {
@@ -93,20 +94,24 @@ const familia: Familia = {
       // O passeio é de dia; não há missão com criança sozinha à noite.
       if (c.hora < 8 || c.hora >= 19) return null
     }
-    const fatos = procurarFatos(c, ['fato-fr-baechle-barquinhos', 'fato-fr-baechle-limpeza'], ['água'])
+    const fatos = procurarFatos(c, [fase === 'fugiu' ? 'fato-fr-baechle-limpeza' : 'fato-fr-baechle-barquinhos'], 'água')
     const cultura = fatos.map(f => `${f.classe === 'tradicao' ? 'Tradição documentada' : 'Fato documentado'}: ${f.texto}`).join(' ')
     this.origem = origemDa(this, s, c, { modalidade: corrida ? ['negociacao', 'producao'] : ['busca', 'observacao'], tags: corrida ? ['colaboracao', 'multirrota'] : ['lugar', 'objeto', 'falha-produtiva'] }, fatos)
     const gancho = { familia: this.id, incidente: 'corrida', objeto: o.id, esperaDias: 2, texto: 'Daqui a uns dias, Mia convidará novos pilotos para uma corrida entre vizinhos na Gerberau.' }
     const marcar = (valor: string) => [{ chave: k, valor }]
-    const mem = (resultado: string) => [...memoria(p.id, 'dir-barquinho-' + resultado), ...(p.id === MIA ? [] : memoria(MIA, 'dir-barquinho-' + resultado))]
+    const mem = (resultado: string) => [...memoria(p.id, 'dir-barquinho-' + resultado),
+      ...(p.id === MIA ? [] : memoria(MIA, 'dir-barquinho-' + resultado)),
+      ...(fase === 'fugiu' && p.id !== PAUL ? memoria(PAUL, 'dir-barquinho-' + resultado) : []),
+      ...(corrida && resultado !== 'recusa' && c.fatos['dir-walz:joris']?.valor !== 'fim' ? memoria('dir-joris-beck', 'dir-barquinho-regata-artesao') : []),
+    ]
     if (corrida) {
       const jorisViajou = c.fatos['dir-walz:joris']?.valor === 'fim'
-      const artesao = jorisViajou ? 'Sommer' : 'Joris Beck, um oficial carpinteiro em visita à cidade'
+      const artesao = jorisViajou ? 'Frau Sommer' : ant === 'sumiu' ? 'Joris' : 'Joris Beck, oficial carpinteiro em visita à cidade'
       const volta = ant === 'sumiu' ? `${jorisViajou ? 'Nico recebeu da Sommer' : 'O carpinteiro Joris Beck encontrou'} ${o.nome} mais adiante e o trouxe consertado. Mia declara que o remendo é uma medalha. ` :
         ant === 'recusa' || ant === 'cidade' ? 'Mia e Paul resolveram o incidente sem você; guardaram um lugar de observador, não uma dívida. ' :
         `Mia reconhece você perto de ${o.nome}; o remendo e a sua solução viraram assunto da largada. `
       const diaClaro = c.hora < 8 || c.hora >= 19 ? 'O Diário guarda o encontro combinado para a próxima hora de luz do dia. ' : ''
-      const resumo = `${diaClaro}${volta}${p.nome} ${p.motivacao} Jonas acompanha as crianças. ${artesao} apresenta aos novos pilotos uma amostra de madeira e conta como se fez o remendo. As bandeirinhas são de papel na calçada, longe da água. ${cultura} A regata de hoje é ficção do jogo.`
+      const resumo = `${diaClaro}${volta}${retrato(p)} Jonas acompanha as crianças. ${artesao} apresenta aos novos pilotos uma amostra de madeira e conta como se fez o remendo. As bandeirinhas são de papel na calçada, longe da água. ${cultura} A regata de hoje é ficção do jogo.`
       const acordo = fala('acordo', 'falar', 'animado, quer vencer mas aceita uma regra justa',
         variante('Wer gewinnt?', 'Quem ganha?', ['de.A0.saudar'], 'Como sugerir que todos ganhem se chegarem?', ['Alle Boote kommen an. Das ist gut!', 'Nur mein Boot zählt.', 'Wir starten ohne die anderen.'],
           ['Você valoriza a chegada de todos.', 'Exclui os demais barcos.', 'A largada ficaria injusta.'], ['Todos os barcos chegam. Isso é bom!', 'Só o meu barco conta.', 'Começamos sem os outros.']),
@@ -118,7 +123,7 @@ const familia: Familia = {
         inicio: 'largada', alternativas: ['acertado', 'cronica'], falas: [acordo],
         nos: [
           no('largada', lugar, resumo, [desafio(acordo, 'Propor prêmios pela chegada e pelo tempo', 'acertado', 'negociar uma regra'),
-            acao('cronometro', 'examinar', 'Ficar na calçada, observar a corrente e marcar a chegada de cada barco', 'cronica'),
+            acao('cronometro', 'examinar', 'Observar a corrente e cronometrar', 'cronica'),
             acao('sem-regra', 'anotar', 'Anotar só a ordem, sem combinar o critério', 'empate')]),
           desfecho('acertado', lugar, 'Todos atravessam a linha simbólica.'), desfecho('cronica', lugar, 'O relatório tem espaço até para quem não correu.'), desfecho('empate', lugar, 'Dois barcos chegam grudados. A correnteza venceu.'),
         ],
@@ -132,9 +137,10 @@ const familia: Familia = {
         expiracao: { texto: 'A regata aconteceu entre os vizinhos. Mia levou Freitag para casa. Não houve placar oficial.', fatos: marcar('regata') },
       }
     }
+    const passeio = c.paradeiros[p.id] !== l.id ? 'O encontro está combinado para uma parada depois da rotina de hoje. ' : ''
     const resumo = fase === 'fugiu'
-      ? `${p.nome}: ${p.motivacao} Mia, acompanhada de Jonas, viu ${o.nome} escapar entre duas folhas. Paul está por perto com o rodo; se estiver fora do turno, Jonas combinou encontrá-lo para olhar da calçada. ${c.eventos.includes('weihnachtsmarkt') ? 'Mia fez uma minúscula bandeira de papel do calendário do Advento. ' : 'O barco tem um nome, mas nenhuma ideia de como frear. '}${cultura}`
-      : `Mia trouxe ${o.nome} à oficina com Jonas. ${p.nome} ${p.motivacao} Um lado afunda mais que o outro. Mia acha que isso é vontade própria do barco. ${cultura}`
+      ? `${passeio}${retrato(p)} Mia, acompanhada de Jonas, viu ${o.nome} escapar entre duas folhas. Jonas chama Paul, que conhece a grade e o rodo. ${c.eventos.includes('weihnachtsmarkt') ? 'Mia fez uma minúscula bandeira de papel do calendário do Advento. ' : 'O barco tem um nome, mas nenhuma ideia de como frear. '}${cultura}`
+      : `Mia trouxe ${o.nome} à oficina com Jonas. ${retrato(p)} Um lado afunda mais que o outro. Mia acha que isso é vontade própria do barco. ${cultura}`
     const perguntar = fala('rio-abaixo', 'ouvir', 'Paul fala sem parar de olhar o canal, mas aponta com cuidado',
       variante(`Da vorne, am Gitter! ${o.de}!`, `Lá na frente, junto à grade! ${o.nome}!`, ['de.A0.direcoes', 'de.A0.cores'], 'Onde Paul viu o barquinho?', ['Lá na frente, junto à grade', 'Atrás de vocês', 'Do outro lado da praça'],
         ['„da vorne“ = lá na frente; „am Gitter“ = junto à grade.', 'Atrás seria „hinten“.', 'Não há indicação de atravessar a praça.']),
@@ -143,7 +149,7 @@ const familia: Familia = {
     const emprestar = fala('rodo', 'falar', 'Paul está com receio de esmagar o brinquedo; mostra o cabo do rodo',
       variante('Mein Schieber ist hier.', 'Meu rodo está aqui.', ['de.A1.emprestar'], 'Como pedir para usar o rodo com a ajuda do Paul?',
         ['Kann ich den Schieber kurz ausleihen? Helfen Sie mir bitte.', 'Ich schenke Ihnen den Schieber.', 'Ich nehme den Schieber mit nach Hause.'],
-        ['Pede empréstimo e ajuda, sem se apropriar da ferramenta.', 'Paul já é o dono do rodo.', 'O rodo deve ficar no trabalho.'], ['Posso pegar o rodo emprestado um instante? Ajude-me, por favor.', 'Eu lhe dou o rodo de presente.', 'Levo o rodo para casa.']),
+        ['Pede empréstimo e ajuda, sem se apropriar da ferramenta.', 'Paul já é o dono do rodo.', 'O rodo é ferramenta de trabalho.'], ['Posso pegar o rodo emprestado um instante? Ajude-me, por favor.', 'Eu lhe dou o rodo de presente.', 'Levo o rodo para casa.']),
       variante('Der Schieber ist schwer. Das Boot darf dabei nicht kaputtgehen.', 'O rodo é pesado. O barco não pode se quebrar nisso.', ['de.A1.emprestar', 'de.A2.propor'], 'Como pedir cooperação sem tirar Paul do trabalho à força?',
         ['Dürfte ich den Schieber kurz mit Ihrer Hilfe benutzen? Ich gebe ihn sofort zurück.', 'Ich brauche den Schieber den ganzen Tag.', 'Lassen Sie das Boot lieber ganz allein treiben.'],
         ['Pede ajuda breve e combina a devolução.', 'O dia inteiro compromete a manutenção.', 'Deixar seguir não atende ao pedido.'], ['Poderia usar brevemente o rodo com sua ajuda? Devolvo imediatamente.', 'Preciso do rodo o dia inteiro.', 'Melhor deixar o barco navegar sozinho.']), PAUL)
@@ -163,16 +169,16 @@ const familia: Familia = {
       nos: [
         no('pedido', lugar, resumo, perdido ? [
           desafio(perguntar, 'Perguntar a Paul pelo trecho rio abaixo', 'grade', 'ouvir uma direção'),
-          desafio(emprestar, 'Pedir o rodo emprestado com Paul ao lado', 'ferramenta', 'combinar um empréstimo'),
+          desafio(emprestar, 'Pedir o rodo com Paul ao lado', 'ferramenta', 'combinar um empréstimo'),
           acao('olhar-grade', 'examinar', 'Observar a grade sem sair da calçada', 'observacao'),
-          acao('sombra', 'viajar', 'Seguir a sombra errada antes de confirmar a marca', 'sumiu'),
-        ] : [desafio(oficina, 'Pedir uma sobra de madeira e combinar o remendo', 'ferramenta', 'propor um reparo'), acao('olhar', 'examinar', 'Examinar a linha molhada do casco num recipiente na bancada', 'observacao'), acao('pintar', 'trabalhar', 'Testar a pintura em uma sobra antes de anotar a posição da avaria', 'sumiu')],
+          acao('sombra', 'viajar', 'Seguir a sombra sem conferir', 'sumiu'),
+        ] : [desafio(oficina, 'Pedir uma sobra de madeira e combinar o remendo', 'ferramenta', 'propor um reparo'), acao('olhar', 'examinar', 'Examinar a linha molhada do casco num recipiente na bancada', 'observacao'), acao('pintar', 'trabalhar', 'Pintar a amostra antes de conferir', 'sumiu')],
         ['Mia quer o mesmo barco, não um substituto.', 'Paul conhece a água; Sommer conhece a madeira.', o.pista, `„Boot“ = barco; „${o.sinal}“ = ${o.pt}.`, 'Compare a marca e deixe o adulto cuidar da ferramenta.']),
         ...(perdido ? [no('grade', lugar, `Paul indica um trecho onde se vê ${o.detalhe}. Jonas fica com Mia. Peça ao Paul que intercepte o barco.`, [
           acao('confirmar', 'entregar', 'Confirmar a marca e indicar o barco ao Paul', 'resgate'), acao('perder-vista', 'anotar', 'Perder o barco de vista atrás das folhas', 'sumiu')])] : []),
         no('observacao', lugar, perdido ? `A grade retém folhas; ${o.pista}. Compare onde elas se acumulam com a borda úmida no sentido em que a água corre. Qual pista quer guardar?` :
           'Na bacia de teste, a linha molhada sobe de um lado. Uma sobra equilibrada do outro lado resolve sem cobrir o remendo.', [
-          acao('rastro', 'anotar', perdido ? 'Mostrar a marca e a direção da água ao Paul' : 'Marcar a linha da água e pedir a Sommer que equilibre a sobra', 'observado'),
+          acao('rastro', 'anotar', perdido ? 'Mostrar a marca e o rastro ao Paul' : 'Marcar a linha e equilibrar a sobra', 'observado'),
           acao('engano', 'anotar', perdido ? 'Confundir uma folha com o barco' : 'Confundir a sombra com a linha molhada', 'sumiu'),
         ]),
         ...(perdido ? [desfecho('resgate', lugar, 'Paul alcançou o barco a partir da calçada.')] : []),

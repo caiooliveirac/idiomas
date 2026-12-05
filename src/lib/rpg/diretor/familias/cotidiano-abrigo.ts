@@ -1,7 +1,7 @@
 // Homenagem: pequenas escolhas sociais com consequência visível na próxima visita a uma taverna.
 // O empréstimo de guarda-chuva como contrato de confiança e a fila de abrigo são invenções daqui.
 import type { Familia } from '../types'
-import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, variante } from './cotidiano-barquinho'
+import { acao, desafio, desfecho, fala, falaCena, loc, memoria, moradorNpc, no, origemDa, regiao, retrato, variante } from './cotidiano-barquinho'
 
 const SELIN = 'cidade-res-selin', BRANDT = 'herr-brandt', KELLER = 'frau-keller', KUHN = 'cidade-res-kuhn'
 const pessoas = [
@@ -20,7 +20,7 @@ const coisas = [
 ]
 const familia: Familia = {
   id: 'dir-abrigo', versao: 1, lingua: 'de', regiao, natureza: 'ajuda', tom: 'dilema', modalidade: 'negociacao', intensidade: 2,
-  duracao: 'curta', minutos: 4, cooldownDias: 2, ofertaDias: 2, origem: { padroes: [], fatos: [] },
+  duracao: 'curta', minutos: 4, cooldownDias: 2, ofertaDias: 2, requer: { horas: { de: 8, ate: 22 } }, origem: { padroes: [], fatos: [] },
   npcs: { [SELIN]: moradorNpc(SELIN), [KUHN]: moradorNpc(KUHN) },
   items: [{ id: 'dir-fita-de-chuva', kind: 'lembranca', nome: 'Regenschirmband', glosa: 'fita de guarda-chuva feita de retalhos, para identificar o seu', origem: 'cafe', usos: [], raridade: 'comum', unico: true }],
   slots: {
@@ -38,7 +38,7 @@ const familia: Familia = {
     if (c.hora < 8 || c.hora >= 22 || (g && g.prontoEm > c.dia)) return null
     const k = 'dir-abrigo:' + p.id
     const antigo = c.fatos[k]?.valor
-    const resumo = `${p.nome} ${p.motivacao} ${g ? 'O aviso do mural reuniu duas pessoas para combinar um abrigo. ' : ''}${antigo === 'molhado' ? 'Da última conversa restou a ideia de um ponto seco para deixar bilhetes. ' : ''}${s.incidente.necessidade} ${troca ? 'Os dois donos voltaram para esclarecer a troca; ninguém vai emprestar o objeto alheio.' : ''} Há ${o.nome}: ${o.pista}. Começa uma garoa passageira nesta cena ficcional. ${c.eventos.includes('weihnachtsmarkt') ? 'Os embrulhos de Natal agora precisam de um lugar seco. ' : 'A calçada está molhada, mas não há urgência médica. '}${falaCena(c, ['Wer hat Zeit?', 'Quem tem tempo?'], ['Ein Schirm ist eigentlich genug, wenn man sich vorher einigt.', 'Um guarda-chuva basta, na verdade, quando se combina antes.'])}`
+    const resumo = `${retrato(p)} ${g ? 'O aviso do mural reuniu duas pessoas para combinar um abrigo. ' : ''}${antigo === 'molhado' ? 'Da última conversa restou a ideia de um ponto seco para deixar bilhetes. ' : ''}${s.incidente.necessidade} ${troca ? 'Os dois donos voltaram para esclarecer a troca; ninguém vai emprestar o objeto alheio.' : ''} Há ${o.nome}: ${o.pista}. Começa uma garoa passageira nesta cena ficcional. ${c.eventos.includes('weihnachtsmarkt') ? 'Os embrulhos de Natal agora precisam de um lugar seco. ' : 'A calçada está molhada, mas não há urgência médica. '}${falaCena(c, ['Wer hat Zeit?', 'Quem tem tempo?'], ['Ein Schirm ist eigentlich genug, wenn man sich vorher einigt.', 'Um guarda-chuva basta, na verdade, quando se combina antes.'])}`
     this.origem = origemDa(this, s, c, { modalidade: ['negociacao', 'conversa'], tags: troca ? ['ambiguidade', 'consequencia', 'multirrota'] : ['relacao', 'escuta', 'colaboracao'] })
     const emprestimo = fala('emprestimo', 'falar', 'preocupado com a devolução, mas aberto a emprestar', variante(
       `${o.de}. Wann zurück?`, `${o.nome}. Quando devolve?`, ['de.A1.emprestar'], 'Como pedir emprestado com um compromisso concreto?',
@@ -60,10 +60,10 @@ const familia: Familia = {
       nos: [
         no('coberto', lugar, resumo, [desafio(emprestimo, 'Combinar um empréstimo explícito', 'emprestado', 'pedir e combinar devolução'),
           desafio(escuta, 'Ouvir o que a outra pessoa realmente precisa', 'prioridades', 'entender uma condição'),
-          ...(troca ? [acao('distinguir', 'examinar', 'Convidar os dois donos a marcar o próprio cabo com retalhos diferentes', 'identificado')] : []),
+          ...(troca ? [acao('distinguir', 'examinar', 'Distinguir os cabos com retalhos', 'identificado')] : []),
           acao('palpite', 'entregar', troca ? 'Presumir que o guarda-chuva parecido pertence ao freguês' : 'Prometer que o objeto cobre todas as necessidades', 'molhado')]),
         no('prioridades', lugar, `${o.necessidade} ${troca ? 'A pessoa que pegou o guarda-chuva errado voltou e quer esclarecer a troca sem fazer alarde.' : 'Um canto coberto fica livre.'}`,
-          [acao('organizar', 'combinar', 'Reservar o canto seco e combinar com os dois uma saída sem pressa', 'partilhado'), acao('apressar', 'anotar', 'Resolver a saída antes de confirmar onde fica a bolsa', 'molhado')]),
+          [acao('organizar', 'combinar', 'Reservar o canto seco e combinar a saída', 'partilhado'), acao('apressar', 'anotar', 'Resolver a saída antes de confirmar onde fica a bolsa', 'molhado')]),
         ...(troca ? [desfecho('identificado', lugar, 'A troca foi esclarecida, sem publicar nomes.')] : []),
         desfecho('emprestado', lugar, 'O objeto foi emprestado por acordo entre os donos.'), desfecho('partilhado', lugar, 'As duas necessidades cabem no mesmo abrigo.'), desfecho('molhado', lugar, 'Sobrou um problema pequeno e uma ideia boa.'),
       ],
