@@ -83,6 +83,8 @@ const hasMemory = (s: StageSnapshot | null, npc: string, fato: string) =>
 export const christmasSecretOpen = (now: Date) => worldNow(now).includes('aberto:weihnachtsmarkt')
 
 // Render e motor consultam a MESMA projeção; nenhum flag adicional para arte.
+// A rotina usa a hora simulada (questNow), como os corpos da praça (D-103).
+// O calendário de eventos da #317 e os dias jogados continuam na hora real.
 export function stageView(s: StageSnapshot | null, now: Date, questNow = now) {
   const visibility = new Map<string, boolean>()
   const props = new Map<string, string>()
@@ -109,7 +111,7 @@ export function stageView(s: StageSnapshot | null, now: Date, questNow = now) {
     if (m.efeito.tipo === 'prop') { props.set(k, m.efeito.estado); if (m.alvo === 'zweiter-stuhl') visibility.set(k, true) }
   }
   for (const a of [...PLAN.textos, ...PLAN.vida])
-    if (ambientAvailable(a, s, now)) ambient.add(key(physicalRegion(a.local), physicalTarget(a.local, a.alvo)))
+    if (ambientAvailable(a, s, questNow)) ambient.add(key(physicalRegion(a.local), physicalTarget(a.local, a.alvo)))
   const delivery = s?.runs[TRAVESSIA_ID]
   // O recado na banca é o gancho visível. Na França as duas instalações são
   // pontos de encontro/entrega, não cópias dos corpos dos moradores.
@@ -120,14 +122,14 @@ export function stageView(s: StageSnapshot | null, now: Date, questNow = now) {
   for (const [region, ids] of [[FREIBURG, ['markt-yilmaz']], [SAINT_CLAIRE, ['terrasse-cafe']]] as const)
     for (const id of ids) if (travessiaStageActions(s, region, id, questNow).length || travessiaTargetText(s, region, id, questNow).length) ambient.add(key(region, id))
   // A conversa ambiental só existe enquanto ambos estão no mercado.
-  const market = ['frau-yilmaz', 'herr-meier'].every(n => ondeEsta(n, now)?.lugar.id === 'muensterplatz')
+  const market = ['frau-yilmaz', 'herr-meier'].every(n => ondeEsta(n, questNow)?.lugar.id === 'muensterplatz')
   return {
     open: fairDoorOpen(now),
     ambient(region: string, id: string) { return ambient.has(key(region, id)) },
     visible(region: string, id: string, kind: 'resident' | 'prop' | 'door' | 'station') {
       if (kind === 'resident') {
         if (id === 'herr-meier') return market
-        return residentAt(id, region, now)
+        return residentAt(id, region, questNow)
       }
       return visibility.get(key(region, id)) ?? true
     },
@@ -180,7 +182,7 @@ export function stageActions(s: StageSnapshot | null, region: string, target: st
     if (!beat) continue
     const opts = options(story.def, run, s.inv, ctx).filter(o => !o.bloqueio).map(o => o.edge)
     for (const i of beat.interacoes) {
-      if (!locationMatches(i, s, region, target, now)) continue
+      if (!locationMatches(i, s, region, target, questNow)) continue
       const available = opts.filter(e => i.arestas.includes(e.id))
       const edge = available.find(e => !e.assistida)
       if (!edge) continue
@@ -216,7 +218,7 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   }
   const out: StageText[] = travessiaTargetText(s, region, target, questNow)
   for (const a of [...PLAN.textos, ...PLAN.vida]) {
-    if (!matches(a.local, a.alvo, region, target) || !ambientAvailable(a, s, now)) continue
+    if (!matches(a.local, a.alvo, region, target) || !ambientAvailable(a, s, questNow)) continue
     if (a.id === 're-anuncio-haltestelle') out.push(a.textos[levelForCefr(cefr) === 'A0' ? 0 : 1])
     else out.push(...a.textos)
   }
@@ -224,10 +226,10 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   if (c?.tipo === 'prop') return [c.legenda!]
   if (s) {
     const run = s.runs[ESQUECIDO_ID]
-    const bell = residentBell(target, now)
+    const bell = residentBell(target, questNow)
     const npc = bell || target
     const here = (local: string) => physicalRegion(local) === region || !!bell && region === FREIBURG ||
-      region === SAINT_CLAIRE && PLAN.locais[local].regiao === SAINT_CLAIRE && residentAt(npc, region, now)
+      region === SAINT_CLAIRE && PLAN.locais[local].regiao === SAINT_CLAIRE && residentAt(npc, region, questNow)
     const greeting = PLAN.mudancas.find(m => m.alvo === npc && here(m.local) && m.efeito.tipo === 'saudacao' && conditionMatches(m.quando, s))
     if (greeting?.efeito.tipo === 'saudacao') out.push(greeting.efeito.fala)
     else if (npc === 'herr-brandt' && hasMemory(s, npc, 're-encontrou-canhoto')) {
@@ -318,11 +320,11 @@ const FRENCH_DETAILS: Record<string, readonly [string, string]> = {
 export function stageHint(s: StageSnapshot | null, target: string, now: Date, questNow = now) {
   const deliveryHint = travessiaHint(target, questNow)
   if (deliveryHint) return deliveryHint
-  if (['door-archives', 'ficha-contact'].includes(target)) return residentInfo('nadia', now)
-  if (['door-boulangerie', 'caixa-recados'].includes(target)) return residentInfo('lucie', now)
-  if (target === 'door-bibliotheque') return residentInfo('ines', now)
-  if (['campainha', 'door-werkstatt'].includes(target)) return residentInfo('frau-sommer', now)
-  if (['brandt-campainha', 'door-antiquariat'].includes(target)) return residentInfo('herr-brandt', now)
+  if (['door-archives', 'ficha-contact'].includes(target)) return residentInfo('nadia', questNow)
+  if (['door-boulangerie', 'caixa-recados'].includes(target)) return residentInfo('lucie', questNow)
+  if (target === 'door-bibliotheque') return residentInfo('ines', questNow)
+  if (['campainha', 'door-werkstatt'].includes(target)) return residentInfo('frau-sommer', questNow)
+  if (['brandt-campainha', 'door-antiquariat'].includes(target)) return residentInfo('herr-brandt', questNow)
   if (target === FAIR_DOOR && s?.runs[ESQUECIDO_ID].no === 'leseraum')
     return 'Se você estiver fora da sala, retome a busca pela caixa externa.'
   return ''
@@ -500,11 +502,11 @@ export function actOnStage(req: StageRequest, now = () => new Date(), gameClock 
 
 async function execute(req: StageRequest, clock: () => Date, gameClock: () => Date): Promise<Result> {
   const s = await loadStage(clock())
-  const now = clock()
-  const a = stageActions(s, req.region, req.target, now, gameClock()).find(a => a.quest === req.quest && (a.edge.id === req.edge || a.assisted?.id === req.edge))
+  const now = clock(), questNow = gameClock()
+  const a = stageActions(s, req.region, req.target, now, questNow).find(a => a.quest === req.quest && (a.edge.id === req.edge || a.assisted?.id === req.edge))
   if (!a) return { ok: false, snapshot: s, motivo: 'Esta ação não está mais disponível aqui.' }
   if (a.quest === TRAVESSIA_ID) {
-    const r = await commitTravessia(s.runs[a.quest], req.edge, gameClock(), req.tentativas, req.unidades)
+    const r = await commitTravessia(s.runs[a.quest], req.edge, questNow, req.tentativas, req.unidades)
     const gained = Object.entries(r.inv.items).filter(([id, n]) => n > count(s.inv, id)).map(([id]) => WORLD_CATALOG.get(id)?.glosa || id)
     return { ok: true, snapshot: await loadStage(now), texts: [a.interaction.resposta].filter(Boolean), gained, saved: true }
   }
@@ -523,7 +525,7 @@ async function execute(req: StageRequest, clock: () => Date, gameClock: () => Da
   const skills = praticar(s.skills, story.def.id, e)
   const node = nodeOf(story.def, run.no)
   const prov = registrar(s.prov, s.inv, r.inv, WORLD_CATALOG, {
-    quando: iso(now), lugar: a.interaction.porRotina ? ondeEsta(a.interaction.porRotina, now)?.lugar.de || node.lugar : node.lugar,
+    quando: iso(now), lugar: a.interaction.porRotina ? ondeEsta(a.interaction.porRotina, questNow)?.lugar.de || node.lugar : node.lugar,
     regiao: node.regiao, quest: story.def.id, titulo: story.def.titulo, evento: e.evento, com: e.npc,
   })
   const writes = [saveAdventure(story.def, r.inv, r.run)]

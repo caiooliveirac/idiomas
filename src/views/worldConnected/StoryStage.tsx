@@ -260,7 +260,7 @@ export function StoryGuide({ snapshot, now, gameNow = now, region, close, walk, 
       {delivery?.no === 'pedido' && region.id === FREIBURG && <p className="text-muted">◆ Na banca da Frau Yilmaz há uma encomenda para Saint-Claire.</p>}
       {delivery?.no === 'entrega' && <p className="text-muted">{travessiaHint(TRAVESSIA_TARGETS.odile, gameNow)}</p>}
       {delivery?.no === 'volta' && <p className="text-muted">{travessiaHint(TRAVESSIA_TARGETS.yilmaz, gameNow)}</p>}
-      {npc && <p className="text-muted"><b>{({ 'frau-sommer': 'Frau Sommer', 'herr-brandt': 'Herr Brandt', nadia: 'Nadia', lucie: 'Lucie' })[npc]}:</b> {residentInfo(npc, now)}</p>}
+      {npc && <p className="text-muted"><b>{({ 'frau-sommer': 'Frau Sommer', 'herr-brandt': 'Herr Brandt', nadia: 'Nadia', lucie: 'Lucie' })[npc]}:</b> {residentInfo(npc, gameNow)}</p>}
       {albumHere && <p className="text-muted">Há um álbum de fotos do bairro aberto sobre a mesa, se quiser folhear antes de ir ao Arquivo.</p>}
       {region.kind === 'interior' && objective && !available.length && <p className="text-muted">O próximo passo fica fora desta sala. Saia pela porta.</p>}
       {!snapshot && <p role="status">Lendo o progresso…</p>}
@@ -275,7 +275,7 @@ export function StoryGuide({ snapshot, now, gameNow = now, region, close, walk, 
       <div className="border-t border-line pt-2">
         <b>Objetos das histórias na Bolsa</b>
         {items.length ? <ul className="grid gap-2 mt-2">{items.map(item => <li key={item.id}><span lang={item.lingua}>{item.name}</span><span className="block text-muted">{item.glosa}</span>
-          {(inspectable.has(item.id) || stageActions(snapshot, region.id, item.id, now).length > 0) && <button className="btn sm ghost mt-1" onClick={() => inspect(item.id, item.name)}>Examinar na Bolsa</button>}
+          {(inspectable.has(item.id) || stageActions(snapshot, region.id, item.id, now, gameNow).length > 0) && <button className="btn sm ghost mt-1" onClick={() => inspect(item.id, item.name)}>Examinar na Bolsa</button>}
         </li>)}</ul> : <p className="text-muted">Nenhum, por enquanto.</p>}
       </div>
       {epilogue && <div className="border-t border-line pt-2 grid gap-1 text-muted">

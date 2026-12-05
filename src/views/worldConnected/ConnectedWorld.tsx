@@ -383,7 +383,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     if (!route || app.global.current !== p.code || storyEnabled && !storyRef.current) return false
     // Se o painel foi aberto antes de a leitura do save terminar, não
     // embarcar sem aplicar a aresta que acabou de ficar disponível.
-    const required = stageActions(storyRef.current, storyTalk.region.id, storyTalk.target.id, new Date())
+    const required = stageActions(storyRef.current, storyTalk.region.id, storyTalk.target.id, new Date(), questClock.current())
       .some(a => a.interaction.tipo === 'viagem')
     const delivery = storyRef.current?.runs[TRAVESSIA_ID]
     if (required && !request && (!delivery || delivery.no === 'pedido' || delivery.terminada)) return false
@@ -573,7 +573,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
                   onClick={() => { if (isCurrent(talk) && app.global.current === p.code) void speak([{ text: card.line }], ready.region.lang).catch(() => {}) }}>🔊</button>}
               </p>
             )}
-            {talk && card.line && (ready.region.lang === 'fr' || ready.region.lang === 'de') && stageTexts(storySnapshot, ready.region.id, focus.target.id, clock).map(t =>
+            {talk && card.line && (ready.region.lang === 'fr' || ready.region.lang === 'de') && stageTexts(storySnapshot, ready.region.id, focus.target.id, clock, undefined, townsfolk.now).map(t =>
               <p key={t.texto} className="mt-1 text-xs text-muted">{t.glosa}</p>)}
             {talk && card.task && <p className="text-muted mt-1">{card.task}</p>}
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
