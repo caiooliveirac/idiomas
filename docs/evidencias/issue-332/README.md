@@ -39,3 +39,5 @@ O [roteiro](fluxo.cjs) usa os botões e a aba Casa do app, não chama o motor po
    ![Estante](05-estante-b1.png)
 
 As cinco imagens são capturas de tela PNG do app, não mockups. A primeira sessão teve a lanterna original na estante (confirmada pelo roteiro e pelo teste de pack); a imagem final documenta a consequência diferente da segunda sessão.
+
+Verificação completa final: [check e build](check-build.txt) (122 arquivos, 1.468 testes aprovados, 3 ignorados; build local concluído).
