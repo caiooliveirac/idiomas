@@ -11,6 +11,7 @@ import { applyOp, count, type Catalog, type Inventory, type OpResult } from './i
 import { montar, progress } from './collections'
 import { KISTEN, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
 import type { SkillLog } from './skills'
+import { PAPEL, PAPEL_DO_LIVRO, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada } from './packs/loot-herbario'
 
 // Dia do jogo = data local AAAA-MM-DD; o índice é o número de dias desde 1970 (estável e sem fuso).
 export function diaIndex(dia: string): number {
@@ -104,4 +105,60 @@ export function treinar(log: SkillLog, chave: string, skills: string[]): SkillLo
     out = { ...out, [id]: [...cur, chave] }
   }
   return out
+}
+
+// ── Herbário (fatia 2): achar a planta pelo guia, prensar com papel por um dia, montar. ──
+
+export const plantaDe = (id: string) => PLANTAS.find(p => p.id === id)
+
+// Passagem de trem de ida e volta: vale para o dia (a volta está garantida, D-RPG "nunca preso").
+export const naFranca = (inv: Inventory, dia: string) => inv.ops.includes(`loot:trem:${dia}`)
+export const comprarPassagem = (inv: Inventory, dia: string, cat: Catalog) =>
+  applyOp(inv, { id: `loot:trem:${dia}`, kind: 'comprar', remove: { euro: PASSAGEM } }, cat)
+
+// Colher uma vez: a planta fresca vai para a bolsa; as francesas só em Saint-Claire (com a passagem do dia).
+export function colher(inv: Inventory, id: string, dia: string, cat: Catalog): OpResult {
+  const p = plantaDe(id)
+  if (!p) return { ok: false, inv, motivo: 'planta desconhecida' }
+  if (p.lingua === 'fr' && !naFranca(inv, dia)) return { ok: false, inv, motivo: 'essa planta cresce em Saint-Claire: pegue o trem ou peça pelo correio' }
+  if (count(inv, prensada(id)) > 0) return { ok: true, inv, repetida: true }
+  return applyOp(inv, { id: `loot:colher:${id}`, kind: 'obter', add: { [fresca(id)]: 1 } }, cat)
+}
+
+export const comprarPapel = (inv: Inventory, cat: Catalog) =>
+  applyOp(inv, { id: `loot:papel:${inv.ops.length}`, kind: 'comprar', remove: { euro: PRECO_PAPEL }, add: { [PAPEL]: 1 } }, cat)
+// Insumo alternativo: as páginas grossas do livro de receitas velho (achado numa caixa da calçada).
+export const papelDoLivro = (inv: Inventory, cat: Catalog) =>
+  applyOp(inv, { id: `loot:papel-livro:${inv.ops.length}`, kind: 'usar', remove: { 'loot-kochbuch': 1 }, add: { [PAPEL]: PAPEL_DO_LIVRO } }, cat)
+
+// Prensar: consome a planta fresca e uma folha agora; a planta seca fica pronta a partir do dia seguinte.
+const prensaOp = (id: string) => `loot:prensar:${id}:`
+export function diaPrensado(inv: Inventory, id: string): string | null {
+  const op = inv.ops.find(o => o.startsWith(prensaOp(id)))
+  return op ? op.slice(prensaOp(id).length) : null
+}
+export function prensar(inv: Inventory, id: string, dia: string, cat: Catalog): OpResult {
+  const ja = diaPrensado(inv, id)
+  if (ja) return { ok: true, inv, repetida: true }
+  return applyOp(inv, { id: `${prensaOp(id)}${dia}`, kind: 'usar', remove: { [fresca(id)]: 1, [PAPEL]: 1 } }, cat)
+}
+export const prontaEm = (inv: Inventory, id: string, dia: string) => { const d = diaPrensado(inv, id); return d != null && diaIndex(dia) > diaIndex(d) }
+export function retirar(inv: Inventory, id: string, dia: string, cat: Catalog): OpResult {
+  if (!diaPrensado(inv, id)) return { ok: false, inv, motivo: 'essa planta não está na prensa' }
+  if (!prontaEm(inv, id, dia)) return { ok: false, inv, motivo: 'ainda úmida: volte amanhã' }
+  return applyOp(inv, { id: `loot:retirar:${id}`, kind: 'obter', add: { [prensada(id)]: 1 } }, cat)
+}
+export const naPrensa = (inv: Inventory) => PLANTAS.filter(p => diaPrensado(inv, p.id) && !inv.ops.includes(`loot:retirar:${p.id}`))
+
+// Correio: a Madame Berthier manda uma planta francesa já prensada em troca de um postal repetido da Greta.
+export function repetidoDaGreta(inv: Inventory): string | null {
+  return POSTAIS.map(p => p.item).find(id => count(inv, id) >= 2) || null
+}
+export function correio(inv: Inventory, id: string, cat: Catalog): OpResult {
+  const p = plantaDe(id)
+  if (!p || p.lingua !== 'fr') return { ok: false, inv, motivo: 'pelo correio só vêm as plantas de Saint-Claire' }
+  if (count(inv, prensada(id)) > 0) return { ok: true, inv, repetida: true }
+  const dup = repetidoDaGreta(inv)
+  if (!dup) return { ok: false, inv, motivo: 'a Madame Berthier coleciona postais de Freiburg: você precisa de um postal repetido da Greta' }
+  return applyOp(inv, { id: `loot:correio:${id}`, kind: 'trocar', remove: { [dup]: 1 }, add: { [prensada(id)]: 1 } }, cat)
 }
