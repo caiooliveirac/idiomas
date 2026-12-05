@@ -10,8 +10,6 @@ import { PILOT_LINES } from '../pilotLines'
 import { LUNA_LINES } from '../luna'
 import { RELOGIO_LINES } from '../relogio'
 import { FAM_LINES } from './familia-hoffmann'
-import { MINKA_LINES } from './cidade-minka'
-import { FASNET_LINES } from './festival-fasnet'
 import { CASA_LINES } from './casa-wohnung'
 
 const cat = WORLD_CATALOG
@@ -103,9 +101,9 @@ describe('mistério: o pão que encolheu', () => {
     }
   })
 
-  it('toda unidade do currículo aparece em alguma fala do jogo', () => {
-    const used = new Set([...PILOT_LINES, ...LUNA_LINES, ...RELOGIO_LINES, ...PAO_LINES, ...FAM_LINES, ...MINKA_LINES, ...CASA_LINES, ...FASNET_LINES].flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina]))
-    expect(UNITS.filter(u => !used.has(u.id)).map(u => u.id)).toEqual([])
+  // "toda unidade aparece em alguma fala" vale para o jogo inteiro em pilotLines.test.ts (coleta todos os pacotes)
+  it('toda unidade ensinada nas falas do pão existe no currículo', () => {
+    for (const u of PAO_LINES.flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina])) expect(unitById(u), u).toBeDefined()
   })
 
   it('todo fato lembrado tem fala de memória; elenco, catálogo e capítulos estão no mundo', () => {

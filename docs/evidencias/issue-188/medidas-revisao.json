@@ -1,0 +1,543 @@
+{
+  "chromium": "159.0.8154.6",
+  "ambiente": "Chromium headless com ANGLE/SwiftShader (WebGL por software, sem GPU física)",
+  "comparativo": {
+    "desktop": {
+      "default3dPressed": true,
+      "creditsHref": "/world/CREDITS.md",
+      "betaCam": {
+        "pos": [
+          1.4528521223486213,
+          8.95280980847668,
+          10.880060503026234
+        ],
+        "target": [
+          0,
+          2.8,
+          -3.6
+        ],
+        "fov": 34,
+        "aspect": 1.5678571428571428
+      },
+      "legacyStats": {
+        "draws": 401,
+        "triangles": 153526,
+        "geometries": 222,
+        "textures": 153
+      },
+      "betaSnapDefault": {
+        "regiao": "de-altstadt",
+        "visita": 1,
+        "ponto": {
+          "x": 0,
+          "y": 0,
+          "z": -3.6
+        },
+        "qualidade": "leve",
+        "reduzido": true,
+        "geometrias": 62,
+        "texturas": 40,
+        "draws": 50,
+        "triangulos": 48212,
+        "mem": {
+          "usedMB": 87.63,
+          "totalMB": 141.7
+        }
+      },
+      "betaSnapLeve": {
+        "regiao": "de-altstadt",
+        "visita": 1,
+        "ponto": {
+          "x": 0,
+          "y": 0,
+          "z": -3.6
+        },
+        "qualidade": "leve",
+        "reduzido": true,
+        "geometrias": 62,
+        "texturas": 40,
+        "draws": 50,
+        "triangulos": 48212,
+        "mem": {
+          "usedMB": 62.47,
+          "totalMB": 66.6
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "celular": {
+      "default3dPressed": true,
+      "creditsHref": "/world/CREDITS.md",
+      "betaCam": {
+        "pos": [
+          1.4528521223486213,
+          8.95280980847668,
+          10.880060503026234
+        ],
+        "target": [
+          0,
+          2.8,
+          -3.6
+        ],
+        "fov": 38,
+        "aspect": 0.9694444444444444
+      },
+      "legacyStats": {
+        "draws": 119,
+        "triangles": 70346,
+        "geometries": 89,
+        "textures": 127
+      },
+      "betaSnapDefault": {
+        "regiao": "de-altstadt",
+        "visita": 1,
+        "ponto": {
+          "x": 0,
+          "y": 0,
+          "z": -3.6
+        },
+        "qualidade": "leve",
+        "reduzido": true,
+        "geometrias": 49,
+        "texturas": 34,
+        "draws": 45,
+        "triangulos": 45080,
+        "mem": {
+          "usedMB": 64.48,
+          "totalMB": 98.62
+        }
+      },
+      "betaSnapLeve": {
+        "regiao": "de-altstadt",
+        "visita": 1,
+        "ponto": {
+          "x": 0,
+          "y": 0,
+          "z": -3.6
+        },
+        "qualidade": "leve",
+        "reduzido": true,
+        "geometrias": 49,
+        "texturas": 34,
+        "draws": 45,
+        "triangulos": 45080,
+        "mem": {
+          "usedMB": 64.38,
+          "totalMB": 66.87
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "franca": {
+    "desktop": {
+      "snapInicial": {
+        "regiao": "fr-saint-claire",
+        "visita": 1,
+        "ponto": {
+          "x": 0.8,
+          "y": 0,
+          "z": 3.7
+        },
+        "qualidade": "leve",
+        "reduzido": true,
+        "geometrias": 65,
+        "texturas": 42,
+        "draws": 54,
+        "triangulos": 46220,
+        "mem": {
+          "usedMB": 55.99,
+          "totalMB": 71.88
+        }
+      },
+      "downloads": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+        "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/fr/fr-saint-claire/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2": 281562,
+        "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333,
+        "/world/regions/de/de-altstadt/manifest.json": 5793,
+        "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "totalWorldBytes": 2299124,
+      "workers": 1,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "celular": {
+      "snapInicial": {
+        "regiao": "fr-saint-claire",
+        "visita": 1,
+        "ponto": {
+          "x": 0.8,
+          "y": 0,
+          "z": 3.7
+        },
+        "qualidade": "leve",
+        "reduzido": true,
+        "geometrias": 51,
+        "texturas": 33,
+        "draws": 46,
+        "triangulos": 45000,
+        "mem": {
+          "usedMB": 58.49,
+          "totalMB": 71.25
+        }
+      },
+      "downloads": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+        "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333,
+        "/world/regions/de/de-altstadt/manifest.json": 5793,
+        "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "totalWorldBytes": 2017562,
+      "workers": 1,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "fallbacks": {
+    "artifact": {
+      "bytes": 7954089,
+      "worldRequests": 0,
+      "hasCreditsOnScreen": 1,
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    "semWebGL": {
+      "savedView": "beta",
+      "active2d": true,
+      "pageErrors": []
+    },
+    "pacoteAusente": {
+      "ok": true,
+      "snap": {
+        "regiao": "de-altstadt",
+        "visita": 1,
+        "ponto": {
+          "x": 0,
+          "y": 0,
+          "z": -3.6
+        },
+        "qualidade": "leve",
+        "reduzido": true,
+        "geometrias": 62,
+        "texturas": 38,
+        "draws": 50,
+        "triangulos": 48028,
+        "mem": {
+          "usedMB": 59.87,
+          "totalMB": 72.95
+        }
+      },
+      "pageErrors": []
+    },
+    "preferenciaLegada": {
+      "ok": true,
+      "pressed2d": true
+    },
+    "webglContextLost": {
+      "fallbackToLegacy3D": true,
+      "pageErrors": []
+    }
+  },
+  "adversarial": {
+    "markedExitStickyAfterWalk": {
+      "highlightedBefore": true,
+      "highlightedAfterClick": true
+    },
+    "creditsHttpStatus": 200,
+    "slowNoticeOffered25d": true,
+    "studyActivityOpened": {
+      "tab": "cards",
+      "lang": "fr"
+    }
+  },
+  "fps": {
+    "de_desktop_leve": {
+      "cpuThrottling": 1,
+      "modoPedido": "leve",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 878,
+        "h": 560,
+        "dpr": 1
+      },
+      "fpsMedio": 2.5,
+      "p50Ms": 356,
+      "p95Ms": 605.7,
+      "maxDraws": 50,
+      "maxTriangulos": 48212,
+      "geometrias": 62,
+      "texturas": 40,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 8,
+      "reduzidoFinal": true,
+      "amostras": 8,
+      "worldBytesBaixados": 1718816,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/de/de-altstadt/manifest.json": 5793,
+        "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/de/de-altstadt/linden.904d9cfd06e038ca5ae36a5562737e91a279a3d24b31aa5fee73ee887f67e774.glb": 23044,
+        "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/de/de-altstadt/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2": 281562,
+        "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    },
+    "de_desktop_alta": {
+      "cpuThrottling": 1,
+      "modoPedido": "alta",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 878,
+        "h": 560,
+        "dpr": 1
+      },
+      "fpsMedio": 2.02,
+      "p50Ms": 475.6,
+      "p95Ms": 675.3,
+      "maxDraws": 54,
+      "maxTriangulos": 61450,
+      "geometrias": 62,
+      "texturas": 40,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 0,
+      "reduzidoFinal": false,
+      "amostras": 5,
+      "worldBytesBaixados": 1718816,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/de/de-altstadt/manifest.json": 5793,
+        "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/de/de-altstadt/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2": 281562,
+        "/world/regions/de/de-altstadt/linden.904d9cfd06e038ca5ae36a5562737e91a279a3d24b31aa5fee73ee887f67e774.glb": 23044,
+        "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    },
+    "de_celular_4x_leve": {
+      "cpuThrottling": 4,
+      "modoPedido": "leve",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 349,
+        "h": 360,
+        "dpr": 1
+      },
+      "fpsMedio": 4.26,
+      "p50Ms": 204.3,
+      "p95Ms": 422.9,
+      "maxDraws": 45,
+      "maxTriangulos": 45080,
+      "geometrias": 49,
+      "texturas": 34,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 11,
+      "reduzidoFinal": true,
+      "amostras": 11,
+      "worldBytesBaixados": 1414210,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/de/de-altstadt/manifest.json": 5793,
+        "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    },
+    "de_celular_4x_alta": {
+      "cpuThrottling": 4,
+      "modoPedido": "alta",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 349,
+        "h": 360,
+        "dpr": 1
+      },
+      "fpsMedio": 2.46,
+      "p50Ms": 357.5,
+      "p95Ms": 565.3,
+      "maxDraws": 45,
+      "maxTriangulos": 45080,
+      "geometrias": 55,
+      "texturas": 38,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 0,
+      "reduzidoFinal": true,
+      "amostras": 5,
+      "worldBytesBaixados": 1414210,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/de/de-altstadt/manifest.json": 5793,
+        "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    },
+    "fr_desktop_leve": {
+      "cpuThrottling": 1,
+      "modoPedido": "leve",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 878,
+        "h": 560,
+        "dpr": 1
+      },
+      "fpsMedio": 1.6,
+      "p50Ms": 622.3,
+      "p95Ms": 897.9,
+      "maxDraws": 54,
+      "maxTriangulos": 46220,
+      "geometrias": 65,
+      "texturas": 42,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 8,
+      "reduzidoFinal": true,
+      "amostras": 8,
+      "worldBytesBaixados": 1694846,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+        "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/fr/fr-saint-claire/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2": 281562,
+        "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    },
+    "fr_desktop_alta": {
+      "cpuThrottling": 1,
+      "modoPedido": "alta",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 878,
+        "h": 560,
+        "dpr": 1
+      },
+      "fpsMedio": 3.58,
+      "p50Ms": 277.4,
+      "p95Ms": 302.8,
+      "maxDraws": 54,
+      "maxTriangulos": 46220,
+      "geometrias": 65,
+      "texturas": 42,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 0,
+      "reduzidoFinal": true,
+      "amostras": 5,
+      "worldBytesBaixados": 1694846,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+        "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/fr/fr-saint-claire/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2": 281562,
+        "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    },
+    "fr_celular_4x_leve": {
+      "cpuThrottling": 4,
+      "modoPedido": "leve",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 349,
+        "h": 360,
+        "dpr": 1
+      },
+      "fpsMedio": 3.27,
+      "p50Ms": 300.9,
+      "p95Ms": 489.8,
+      "maxDraws": 46,
+      "maxTriangulos": 45000,
+      "geometrias": 51,
+      "texturas": 33,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 9,
+      "reduzidoFinal": true,
+      "amostras": 9,
+      "worldBytesBaixados": 1413284,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+        "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    },
+    "fr_celular_4x_alta": {
+      "cpuThrottling": 4,
+      "modoPedido": "alta",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "w": 349,
+        "h": 360,
+        "dpr": 1
+      },
+      "fpsMedio": 1.96,
+      "p50Ms": 533.8,
+      "p95Ms": 646.1,
+      "maxDraws": 47,
+      "maxTriangulos": 46214,
+      "geometrias": 56,
+      "texturas": 36,
+      "qualidadesVistas": [
+        "leve"
+      ],
+      "quadrosNoModoPedido": 0,
+      "reduzidoFinal": false,
+      "amostras": 5,
+      "worldBytesBaixados": 1413284,
+      "arquivosBaixados": {
+        "/world/kit/adventurer.glb": 621164,
+        "/world/kit/worker.glb": 188768,
+        "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+        "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+        "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+        "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+      },
+      "consoleErrors": []
+    }
+  }
+}

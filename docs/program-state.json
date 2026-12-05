@@ -386,6 +386,17 @@
       "branch": "claude/project-thread-o8yf1j",
       "prs": [],
       "next": "Caio jogar no celular e dizer o que atrapalha; republicar o Artifact; atalho Mundo do PWA no modo Jogar (I-187)"
+    },
+    {
+      "id": "W24",
+      "title": "Mundo conectado por regiões",
+      "wave": 3,
+      "depends": ["W21"],
+      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch)",
+      "spec": "docs/specs/W22-mundo-conectado.md",
+      "branch": "mission/122",
+      "prs": [],
+      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas"
     }
   ]
 }

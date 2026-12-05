@@ -642,3 +642,14 @@ Achados no código que o PWA corrige: `manifest.webmanifest` sai com `immutable`
 | jakearchibald/svgomg, MIT | cache do shell nomeado pela versão, apagado no `activate` |
 | elegantapp/pwa-asset-generator, MIT | tabela de tamanhos do `apple-touch-startup-image` com claro/escuro; não entra como dependência (Puppeteer) |
 | web-push-libs/web-push, MIT | VAPID e `aes128gcm` para a camada 2 |
+
+## Referências de arquitetura do W24 (mundo conectado; na branch era W22)
+
+A seleção parte dos exemplos de código estudados na [pesquisa #124, §2.4](docs/pesquisa/issue-122-mundo-e-arte.md#24-referências-públicas-open-source-verificadas-o-que-aproveitar-de-cada-uma) e das medidas da [pesquisa #123](docs/pesquisa/issue-122-tecnica.md).
+
+| Referência | Uso no W22 |
+|---|---|
+| marginsystems/the-lost-storm | Grafo de zonas e atlas em dados, bordas de cena que preservam a leitura da câmera em ângulo |
+| orion3dgames/t5c | Superfície navegável independente da malha visual, delimitada por zona |
+| NASA-AMMOS/3DTilesRendererJS | Cancelamento de downloads obsoletos e descarte explícito ao sair da zona |
+| playcanvas/engine | Pipeline glTF com Meshopt para malhas e Basis/KTX2 para texturas no site |
