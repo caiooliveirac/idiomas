@@ -50,6 +50,14 @@ describe('pacotes de história (StoryPack)', () => {
     }
   })
 
+  it('elenco único: o mesmo nome não pode ser duas pessoas (ids diferentes), nem repetir moradores do mundo 3D', () => {
+    const MUNDO_3D = ['Frau Lindner', 'Frau Kranz', 'Frau Albers', 'Dr. Weber', 'Dr. Ruiz'] // src/lib/world/worlds.ts
+    const por: Record<string, string[]> = {}
+    for (const p of PACKS) for (const [id, n] of Object.entries(p.npcs)) (por[n.nome] ||= []).includes(id) || por[n.nome].push(id)
+    expect(Object.entries(por).filter(([, ids]) => ids.length > 1)).toEqual([])
+    expect(Object.keys(por).filter(n => MUNDO_3D.includes(n))).toEqual([])
+  })
+
   it('o diário e os vínculos saem da soma dos pacotes', () => {
     expect(HISTORIAS.length).toBeGreaterThanOrEqual(2)
     expect(BONDS.map(b => b.id)).toContain('luna')
