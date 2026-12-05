@@ -19,7 +19,7 @@ import {
   ACOES_1845_OFICIO as AO, DICA_TREINO_1845, ERRO_1845_OFICIO, EXTRATO_1845, LUGAR_ARQUIVO_LENZ,
   MEMORIA_CHAVES_1845, NOS_1845_OFICIO as NO, PISTAS_1845_OFICIO, SKILL_1845_OFICIO,
   TAREFA_1845_OFICIO, consequencia1845, marcarErroTarefa1845, motivoSkill1845, passagemTreino1845,
-  praticarVisita1845, resolverAcao1845Oficio, tarefa1845Assistida,
+  FATO_1845_OFICIO, praticarVisita1845, resolverAcao1845Oficio, tarefa1845Assistida,
 } from './historia-1845-oficio'
 
 const docs = vi.hoisted(() => new Map<string, unknown>())
@@ -317,6 +317,35 @@ describe('Peça de ofício no capítulo de 1845 (#301)', () => {
     }
     expect(passagemTreino1845(def, base.run, A.cruzar)).toBeNull()
     expect(praticarVisita1845(def, base.run, A.cruzar, log)).toBe(log)
+  })
+
+  it('revisão #311: quem viu a triagem ou a recusa em português chega à guia como assistido; a ajuda só entrega a resposta do nível 4 em diante', () => {
+    const skills = efetivos({}, { 'sk-leserausweis': 1 })
+    const guia = (v: ReturnType<typeof entra>) => acaoVisita1845(def, acaoVisita1845(def, v, AO.abrirLivro, { skills }, agora), AO.prepararGuia, { skills }, agora)
+    // observou a triagem (explicada em português) e voltou ao posto
+    let v = acaoVisita1845(def, entra('B1'), A.acompanhar, { skills }, agora)
+    v = acaoVisita1845(def, v, A.anotarObservacao, { skills }, agora)
+    v = acaoVisita1845(def, v, 'historia-1845-rever', { skills }, agora)
+    expect(tarefa1845Assistida(guia(v).run)).toBe(true)
+    const fim = acaoVisita1845(def, guia(v), AO.encaminhar, { skills }, agora)
+    expect(fim.run.evidencias.at(-1)).toMatchObject({ edge: AO.encaminharAjuda, tipo: 'assistida' })
+    // recusa: o carregador explica em português qual caixa é a 72
+    let r = acaoVisita1845(def, entra('B1'), A.acompanhar, { skills }, agora)
+    r = acaoVisita1845(def, r, A.anotarObservacao, { skills }, agora)
+    r = acaoVisita1845(def, r, A.errar, { skills }, agora)
+    r = acaoVisita1845(def, r, 'historia-1845-recuperar', { skills }, agora)
+    expect(tarefa1845Assistida(guia(r).run)).toBe(true)
+    // sem nada disso, continua independente
+    expect(tarefa1845Assistida(guia(entra('B1')).run)).toBe(false)
+
+    // os níveis 1–3 (ainda independentes) não trazem destino nem glosa; a resposta fica do nível ASSISTED_FROM em diante
+    for (const no of [NO.livro, NO.tarefa]) {
+      const textos = nodeOf(def, no).ajuda!
+      expect(ASSISTED_FROM).toBe(4)
+      for (const t of textos.slice(0, ASSISTED_FROM - 1)) expect(t).not.toMatch(/=|Basel|quatro horas/)
+    }
+    expect(FATO_1845_OFICIO.url).toContain('wikipedia.org/wiki/Freiburg_(Breisgau)_Hauptbahnhof')
+    expect(FATO_1845_OFICIO.fonte).toMatch(/secundária/)
   })
 
   it('persiste tentativa errada na tarefa de ofício entre pausa, reload e retorno ao posto, mantendo a conclusão como assistida', async () => {

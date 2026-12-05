@@ -8,6 +8,7 @@ import type { PilotLine } from '../pilotLines'
 import { cleanProvenance, registrar, type Provenance } from '../provenance'
 import { ASSISTED_FROM, nodeOf, options, start, step, type Ctx, type Edge, type QNode, type QuestDef, type Run } from '../quest'
 import { cleanInventory, cleanRun } from '../save'
+import { iso } from '../calendar'
 import type { Fala, StoryPack } from '../stories'
 import {
   ACOES_1845_OFICIO, FINS_1845_OFICIO, FONTES_1845_OFICIO, ITENS_1845_OFICIO,
@@ -241,7 +242,7 @@ export function acaoVisita1845(def: QuestDef, visita: Visita1845, id: string, ct
   const r = step(def, CATALOGO_1845, run, inv, id, ctx)
   if (r.ok === false) throw new Error(r.motivo)
   const destino = nodeOf(def, r.run.no)
-  const quando = new Date(em).toISOString().slice(0, 10)
+  const quando = iso(new Date(em)) // data local, como o resto do RPG (a UTC virava o dia às 21h de Brasília)
   const prov = registrar(visita.prov, inv, r.inv, CATALOGO_1845, { quando, lugar: destino.lugar, regiao: destino.regiao, quest: def.id, titulo: def.titulo })
   return { ...visita, run: r.run, inv: r.inv, prov, retornoEm: r.run.terminada ? em : visita.retornoEm }
 }

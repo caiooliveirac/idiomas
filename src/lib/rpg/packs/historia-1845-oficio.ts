@@ -61,8 +61,10 @@ export const MEMORIA_CHAVES_1845 = {
 export const FATO_1845_OFICIO = {
   id: 'F1845-06',
   texto: 'Em agosto de 1845, o trem seguia de Freiburg para o norte até Offenburg, enquanto a ligação ao sul até Basel continuava feita por diligência postal (Postkutsche), com três saídas diárias.',
-  fonte: 'Pesquisa #180 (F1845-02 e F1845-06) · Landesarchiv Baden-Württemberg, K33, Teil 1, p. 45',
-  url: 'https://www.landesarchiv-bw.de/sixcms/media.php/120/K33_175_Jahre_Eisenbahn_am_Oberrhein_Text_Teil1.pdf',
+  // A p. 45 do K33 (Landesarchiv) só sustenta a chegada em 1845 (F1845-02). As três diligências diárias para
+  // Basel vêm das fontes do F1845-06, secundárias; a folha da Freiburger Zeitung de 01/08/1845 não foi verificada.
+  fonte: 'Fonte secundária · Wikipedia DE, „Freiburg (Breisgau) Hauptbahnhof“ (pesquisa #180, F1845-06)',
+  url: 'https://de.wikipedia.org/wiki/Freiburg_(Breisgau)_Hauptbahnhof',
 } as const
 
 export const DICA_TREINO_1845 =
@@ -189,7 +191,7 @@ export const MEMORIA_1845_OFICIO: Record<string, Record<string, Fala>> = {
 const ajudaLivro: QNode['ajuda'] = [
   'Leia no livro de carga o destino da caixa 27 e o da caixa 72.',
   'Compare o trem para Offenburg com a conexão da caixa 72.',
-  'Repare no horário da diligência: "um vier Uhr" (às quatro horas).',
+  'Repare no horário em que a diligência recolhe a caixa 72.',
   'Postkutsche = diligência postal; bleibt nicht hier / darf nicht im Depot bleiben = não fica no depósito.',
   'Use o que decifrou para preencher a guia de baldeação com Selma, ou volte ao posto de despacho.',
 ]
@@ -197,9 +199,9 @@ const ajudaLivro: QNode['ajuda'] = [
 const ajudaTarefa: QNode['ajuda'] = [
   'Confirme na guia de despacho o destino correto de cada caixa segundo o livro de carga.',
   'Se precisar conferir de novo, abra o resumo do livro de carga logo acima.',
-  'Caixa 27 (△) segue no trem para Offenburg; caixa 72 (○) vai às quatro horas na diligência para Basel.',
-  'Zug = trem; Postkutsche = diligência postal; Lager / Depot = depósito.',
-  'Escolha a guia que manda a 27 para Offenburg e a 72 às quatro horas para Basel, ou volte ao posto.',
+  'Cada caixa tem um destino e um transporte próprios; uma delas tem hora marcada.',
+  'Zug = trem; Postkutsche = diligência postal; Lager / Depot = depósito; um vier Uhr = às quatro horas.',
+  'Caixa 27 (△) segue no trem para Offenburg; caixa 72 (○) vai às quatro horas na diligência para Basel. Escolha essa guia ou volte ao posto.',
 ]
 
 const ajudaBaldeacao: QNode['ajuda'] = [
@@ -335,9 +337,13 @@ export function motivoSkill1845(edge: Edge, bloqueio: string | null): string | n
   return `Precisa de ${nome} ${edge.skill.nivel} · treine na aba Ofício (Herr Brandt, Frau Sommer ou Dr. Lenz)`
 }
 
+// A triagem observada e a recusa explicam em português qual caixa é a 27 e para onde vai; quem passou por elas
+// já chega à guia com parte da resposta (as mesmas flags tiram a evidência independente do despacho base).
+const JA_VIU_EM_PORTUGUES = ['historia-1845-observou', 'historia-1845-entrega-recusada']
+
 /** Retorna se a tarefa de ofício já conta como assistida (por ajuda/tradução ou erro prévio persistido). */
 export function tarefa1845Assistida(run: Run): boolean {
-  return run.flags.includes(ERRO_1845_OFICIO) || Object.values(run.ajuda).some(n => n >= ASSISTED_FROM)
+  return run.flags.includes(ERRO_1845_OFICIO) || JA_VIU_EM_PORTUGUES.some(f => run.flags.includes(f)) || Object.values(run.ajuda).some(n => n >= ASSISTED_FROM)
 }
 
 /** Resolve a passagem efetivamente executada na tarefa de ofício, forçando a versão assistida quando cabível. */
