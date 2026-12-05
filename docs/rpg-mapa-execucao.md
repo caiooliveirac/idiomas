@@ -20,7 +20,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-03 | NPC com profissão, rotina, memória | em andamento (memória por NPC jogável; rotina por hora pendente) | NPCs por papel (`placeNpcs`), relação −3…3 no W06 (`scenario/memory.ts`) | #168 r7r7 (identidade); thread 3D (corpo) | agenda por hora (I-169), ID estável morador ↔ personagem W06 |
 | RPG-04 | Estabelecimentos com mecânica distinta | jogável (antiquário, oficina, banca, arquivo) | Interiores abrem abas (W23) | #168 t5/r2t6 (bíblia) | mercado, farmácia, restaurante jogáveis |
 | RPG-05 | Conversa por voz push-to-talk | em andamento (thread de voz) | ElevenLabs no servidor com cache por NPC (D-90), frases reais | #168 t2 (pesquisa feita, PR #189); thread de vozes | conversa bidirecional, latência medida |
-| RPG-06 | Economia, ledger, inventário | jogável (euro, compra, venda) | euro como item do inventário, ledger por operação idempotente (D-91, liberado pelo Caio em 04/12) | **esta thread** | salários, preços e sinks além do piloto |
+| RPG-06 | Economia, ledger, inventário | jogável (ronda diária: caixa da calçada, banca, troca, venda com Avaliação, Finderlohn; aba Bolsa) | euro como item do inventário, ledger por operação idempotente (D-91); `economia.ts` com ids de operação por dia | **Criar coleções, loot e economia** | salários e sinks maiores (aluguel, ferramentas) com a frente da casa |
 | RPG-07 | Base/Job Lv, stats, skills úteis | jogável (skills das ações abrem rotas) | `levels.ts`: Base Lv, Job Lv, 15 skills, stats 1–99 por evidência | #168 r2t5 (matriz de utilidade) | skills com efeito no mundo |
 | RPG-08 | Motor de quests, 3 quests jogáveis | jogável (3 histórias, 5 com capítulos) | missões do dia W08 (`quests.ts`), cenários W06 | **esta thread** (núcleo); #168 r3r3t3/r4t3 (contratos) | ligar à praça e ao HUD |
 | RPG-09 | Aprendizagem transversal sem XP duplicado | jogável (evidência independente × assistida) | eventos W01, FSRS, recast, `xpFor` | #168 r5r5t2 | evidência assistida separada da independente |
@@ -30,7 +30,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-13 | Curadoria editorial de nomes e diálogos | pendente (revisão de nativo) | | #168 r4t2, r5r5t4 | revisão de falante nativo |
 | RPG-14 | Playtest com o Caio e amigos | pendente (precisa do slice publicado) | | ninguém | precisa de algo jogável (C2) |
 | RPG-15 | Motor de replicação por região | em andamento (#122) | motor de regiões em `mission/122` | #122 | pacote de região com missões e NPCs |
-| RPG-16a/16b | Itens, inventário, loot sem combate, coleções | jogável (inventário, coleção, procedência, estante) | nada | **esta thread** (núcleo); #168 r3r3t3 | catálogo real, UI de inventário |
+| RPG-16a/16b | Itens, inventário, loot sem combate, coleções | jogável (mosaicos da calçada → caderno e lugar escondido; postais da Greta 1958 → álbum e fim da história; repetidas trocáveis; procedência) | `items.ts`, `collections.ts`, `economia.ts`, `packs/loot.ts`, aba Bolsa (Rua, Feira e antiquário, Álbuns, Inventário) | **Criar coleções, loot e economia**; #168 r3r3t3 | coleção entre regiões (França); objetos no cenário 3D (thread 3D); fabricação com insumos |
 | RPG-17a/17b/18b | Quest resiliente, anti-softlock, ajuda escalonada, checkpoints | jogável (diário, ajuda em 5 níveis, checkpoints, validador) | nada (diário W23 lê só W08/W06) | **esta thread** (validador); #168 r3r3t2 (pesquisa feita, PR #190), r4t3 | diário e ajuda no HUD |
 | RPG-18a/19b | Travessia Freiburg ↔ segundo idioma | jogável (Alemanha → França → volta) | região França e mapa-múndi em `mission/122` | **esta thread** (viagem no núcleo); #122; #168 r3r3t4 | portal com quest de ida e volta |
 | RPG-19a/17b | Descoberta e fabricação | jogável (restauração na oficina) | nada | **esta thread** (receita atômica no núcleo) | |
@@ -82,7 +82,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
 | DC-6 Profissão como universo | em andamento | frente de profissões: pacote do astrônomo (`packs/astronomo.ts`) |
 | DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
-| DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar |
+| DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar; ronda diária com achados, álbuns e troca de repetidas (aba Bolsa, frente de coleções) |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina |
 | DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |
 | DC-11 Coleção e procedência | jogável | `provenance.ts`, estante na aba Casa |
