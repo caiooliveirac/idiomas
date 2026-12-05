@@ -60,7 +60,15 @@ export const devolverChave = (inv: Inventory, cat: Catalog) =>
   applyOp(inv, { id: 'loot:chave:devolver', kind: 'usar', remove: { 'loot-schluessel': 1 }, add: { euro: FINDERLOHN } }, cat)
 export const chaveDevolvida = (inv: Inventory) => inv.ops.includes('loot:chave:devolver')
 
-export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog): OpResult {
+export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog, loja?: { id: string; preco: number; recibo: string }): OpResult {
+  // Oferta fixa de estabelecimento: objeto + recibo entram na MESMA operação que paga o euro.
+  // O chamador fornece a oferta curada (e verifica o calendário); postais conservam a regra diária.
+  if (loja) {
+    if (inv.ops.includes(loja.id)) return { ok: true, inv, repetida: true }
+    if (!Number.isSafeInteger(loja.preco) || loja.preco <= 0) return { ok: false, inv, motivo: 'preço inválido' }
+    if (cat.get(item)?.unico && count(inv, item)) return { ok: false, inv, motivo: 'você já possui esta peça única' }
+    return applyOp(inv, { id: loja.id, kind: 'comprar', remove: { euro: loja.preco }, add: { [item]: 1, [loja.recibo]: 1 } }, cat)
+  }
   const o = bancaDoDia(dia).find(x => x.item === item)
   if (!o) return { ok: false, inv, motivo: 'a Frau Wössner não tem esse postal hoje' }
   return applyOp(inv, { id: `loot:compra:${dia}:${item}`, kind: 'comprar', remove: { euro: o.preco }, add: { [item]: 1 } }, cat)

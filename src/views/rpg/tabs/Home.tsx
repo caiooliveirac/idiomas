@@ -3,39 +3,56 @@
 // visitas do dia, que perguntam de onde veio um objeto. As regras moram em src/lib/rpg/casa.ts.
 import { useEffect, useMemo, useState } from 'react'
 import { count, type Inventory } from '../../../lib/rpg/items'
-import { eventById } from '../../../lib/rpg/calendar'
 import type { Provenance } from '../../../lib/rpg/provenance'
 import { nivel, type SkillLog } from '../../../lib/rpg/skills'
 import { SkillsPanel } from './Skills'
 import { Stand } from './Stand'
 import { Garden } from './Garden'
 import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
-import { MOVEIS, aluguelDoDia, receberAluguel, comprarMovel, desmontarMovel, expor, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, retirar, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
+import { MOVEIS, aluguelDoDia, receberAluguel, comprarMovel, desmontarMovel, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
 import { shuffled } from '../../../lib/rpg/pilotLines'
 import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
 import { logEvent } from '../../../lib/events'
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
-const fmt = (d: string) => d.split('-').reverse().join('/')
+import { useHistorico } from '../inventario/useHistorico'
+import { agir, opDaAcao, type ContextoPosse } from '../../../lib/rpg/inventario/acoes'
+import { descreverOrigem, fichaDe, nomeItem } from '../../../lib/rpg/inventario/fichas'
+import { FiguraItem } from '../inventario/FiguraItem'
+import '../inventario/Inventario.css'
 
 export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Provenance; skills: SkillLog; onInv?: (inv: Inventory) => void }) {
   const [st, setSt] = useState<CasaState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  useEffect(() => { loadCasa().then(s => setSt(reconciliar(s, inv))) }, [])
-  if (!st) return <p className="text-muted">Abrindo a casa…</p>
+  const { hist, registrar } = useHistorico(inv, prov)
+  useEffect(() => { let vivo = true; void loadCasa().then(s => { if (vivo) setSt(reconciliar(s, inv)) }); return () => { vivo = false } }, [])
+  useEffect(() => { setSt(s => s && reconciliar(s, inv)) }, [inv])
+  if (!st || !hist) return <p className="text-muted">Abrindo a casa…</p>
 
   const put = (r: CasaResult) => { if (r.ok === false) setMsg(r.motivo); else { setSt(r.st); saveCasa(r.st); setMsg(null) } }
   const casa = moradiaById(st.moradia)
   const outras = moradiasDe(inv).filter(m => m.id !== casa.id)
   const lugares = lugaresDe(st)
-  const podeExpor = exponiveis(inv, WORLD_CATALOG)
+  const podeExpor = exponiveis(inv, WORLD_CATALOG).filter(d => fichaDe(d, prov[d.id]).categoria !== 'consumivel')
   const soltos = podeExpor.filter(d => !ondeEsta(st, d.id))
   const barganha = nivel(skills, 'barganha')
   const euros = count(inv, 'euro')
-  const origem = (id: string) => {
-    const o = prov[id]
-    return o ? `${fmt(o.quando)} · ${o.lugar} · ${o.titulo}${o.evento ? ` · ${eventById(o.evento)?.de || o.evento}` : ''}${o.com ? ` · com ${WORLD_NPCS[o.com]?.nome || o.com}` : ''}` : 'origem não registrada'
+  const origem = (id: string) => descreverOrigem(prov[id])
+  const mover = (id: string, lugar?: string) => {
+    if (!onInv) return
+    const acao = lugar ? 'expor' : 'recolher'
+    const ef = agir(inv, WORLD_CATALOG, st, id, { acao, titulo: '', lugar }, opDaAcao(inv, id, acao), new Date())
+    if (ef.resultado.ok === false) { setMsg(ef.resultado.motivo); return }
+    if (ef.resultado.repetida || !ef.casa) return
+    setSt(ef.casa); saveCasa(ef.casa)
+    onInv(ef.resultado.inv)
+    registrar(inv, ef.resultado.inv, ef.contexto, prov)
+    setMsg(ef.mensagem || null)
+  }
+  const mudarPosse = (i: Inventory, contexto: Omit<ContextoPosse, 'quando'>) => {
+    if (!onInv) return
+    onInv(i); registrar(inv, i, { ...contexto, quando: today() }, prov)
   }
 
   return (
@@ -62,7 +79,7 @@ export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Prove
           {a.estado === 'a-receber' && <button className="btn sm" onClick={() => {
             const r = receberAluguel(st, inv, WORLD_CATALOG, today())
             if (r.ok === false) { setMsg(r.motivo); return }
-            onInv?.(r.inv); setMsg(`${q.nome} pagou ${a.valor} €.`)
+            mudarPosse(r.inv, { acao: 'obter', lugar: 'Seu quarto na WG', detalhe: `Aluguel pago por ${q.nome}.` }); setMsg(`${q.nome} pagou ${a.valor} €.`)
           }}>Receber de {q.nome} ({a.valor} €)</button>}
         </section>
       })()}
@@ -79,15 +96,20 @@ export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Prove
               <p className="text-[14.5px]"><b lang="de">{l.nome}</b> <span className="text-muted text-[12.5px]">· {l.glosa} · {ali.length}/{l.vagas}</span></p>
               {ali.length > 0 && <ul className="grid gap-1.5 mt-1">{ali.map(id => {
                 const d = WORLD_CATALOG.get(id)!
-                return <li key={id} className="card p-2.5">
-                  <p className="text-[14.5px]"><b lang="de">{d.nome}</b> <span className="text-muted text-[12.5px]">· {d.raridade}</span></p>
-                  <p className="text-[13px]">{d.glosa}</p>
-                  <p className="text-[12px] text-muted">{origem(id)}</p>
-                  <button className="text-[12.5px] underline text-muted" onClick={() => put({ ok: true, st: retirar(st, id) })}>Guardar de volta</button>
+                if (!d) return null
+                const f = fichaDe(d, prov[id])
+                return <li key={id} className="card p-2.5 flex gap-2 items-start">
+                  <div className="inv-detail-art"><FiguraItem figura={f.figura} size={46} /></div>
+                  <div className="min-w-0">
+                    <p className="text-[14.5px]"><b lang={f.lingua}>{nomeItem(id)}</b> <span className="text-muted text-[12.5px]">· {d.raridade}</span></p>
+                    <p className="text-[13px]">{d.glosa}</p>
+                    <p className="text-[12px] text-muted">{origem(id)}</p>
+                    {onInv && <button className="text-[12.5px] underline text-muted" onClick={() => mover(id)}>Guardar de volta</button>}
+                  </div>
                 </li>
               })}</ul>}
-              {ali.length < l.vagas && cabe.length > 0 && (
-                <select className="mt-1 text-[13.5px]" value="" aria-label={`Expor em ${l.glosa}`} onChange={e => e.target.value && put(expor(st, inv, WORLD_CATALOG, l.id, e.target.value))}>
+              {onInv && ali.length < l.vagas && cabe.length > 0 && (
+                <select className="mt-1 text-[13.5px]" value="" aria-label={`Expor em ${l.glosa}`} onChange={e => e.target.value && mover(e.target.value, l.id)}>
                   <option value="">Pôr aqui…</option>
                   {cabe.map(d => <option key={d.id} value={d.id}>{d.glosa}</option>)}
                 </select>
@@ -111,7 +133,7 @@ export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Prove
               {!tem && <button className="btn sm" disabled={euros < preco} onClick={() => {
                 const r = comprarMovel(inv, WORLD_CATALOG, m, barganha)
                 if (r.ok === false) { setMsg(r.motivo); return }
-                onInv?.(r.inv)
+                mudarPosse(r.inv, { acao: 'comprar', lugar: 'Antiquariat Brandt', com: 'herr-brandt', item: m.item })
                 setMsg(`Comprado por ${preco} €.${preco < m.preco ? ' O Herr Brandt aceitou a sua proposta.' : ''}`)
                 put(montarMovel(st, r.inv, m.item))
               }}>Comprar ({preco} €)</button>}
@@ -123,8 +145,11 @@ export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Prove
         {euros === 0 && <p className="text-[12.5px] text-muted mt-1">Euro só se ganha trabalhando no mundo (por exemplo, ajudando na feira).</p>}
       </section>
 
-      <Stand inv={inv} onInv={onInv} />
-      <Garden inv={inv} onInv={onInv} />
+      <Stand inv={inv} onInv={onInv && (i => mudarPosse(i, { acao: i.ops.at(-1) === 'casa:banca:compra' ? 'comprar' : 'obter', lugar: 'Banca no Münstermarkt' }))} />
+      <Garden inv={inv} onInv={onInv && (i => {
+        const id = i.ops.at(-1) || ''
+        mudarPosse(i, { acao: id.startsWith('casa:verkauf:') ? 'vender' : id.startsWith('casa:saat:') ? 'comprar' : 'obter', lugar: 'Jardim no Dietenbach' })
+      })} />
       <SkillsPanel skills={skills} />
     </div>
   )

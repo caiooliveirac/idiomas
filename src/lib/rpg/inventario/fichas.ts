@@ -1,0 +1,50 @@
+import { FICHAS_FREIBURG, OFERTAS_FREIBURG } from '../packs/objetos-freiburg'
+import { LOOT_COLLECTIONS } from '../packs/loot'
+import { MAP_COLLECTION } from '../pilot'
+import { WORLD_CATALOG, WORLD_NPCS } from '../stories'
+import { eventById } from '../calendar'
+import type { ItemDef } from '../items'
+import type { Origin } from '../provenance'
+import type { Categoria, FichaItem, OfertaLocal } from './types'
+
+export const COLECOES = [MAP_COLLECTION, ...LOOT_COLLECTIONS]
+export const colecoesDoItem = (id: string) => COLECOES.filter(c => c.produto === id || c.pecas.some(p => p.item === id))
+
+export function fichaDe(d: ItemDef, origem?: Origin): FichaItem {
+  if (FICHAS_FREIBURG[d.id]) return FICHAS_FREIBURG[d.id]
+  const lingua = ['carte-ouest', 'notiz-fr'].includes(d.id) ? 'fr' : WORLD_NPCS[d.origem]?.lingua || origem?.regiao?.split('-')[0] || 'de'
+  const categoria: Categoria = d.protegido || d.kind === 'fragmento' ? 'missao' : d.kind === 'lembranca' || colecoesDoItem(d.id).length ? 'colecionavel' : d.kind === 'documento' || d.kind === 'receita' ? 'aprendizado' : 'colecionavel'
+  const texto = { texto: d.nome, pt: d.glosa }
+  return {
+    categoria, figura: d.kind === 'documento' || d.kind === 'receita' ? 'livro' : 'objeto', lingua,
+    A1: texto, B1: texto, cultura: '', funcao: d.usos.length ? 'Relacionado às histórias, coleções ou atividades em que foi encontrado.' : 'Recordação da exploração.',
+    termos: [],
+  }
+}
+
+export const nomeItem = (id: string) => FICHAS_FREIBURG[id]?.nome || WORLD_CATALOG.get(id)?.nome || id
+export const textoNoNivel = (ficha: FichaItem, nivel: string | undefined) => /^([BC])/.test(nivel || '') ? ficha.B1 : ficha.A1
+
+/** Contrato de leitura para interiores/fachadas (#317). IDs das rotinas, alias para a padaria e o evento.
+ * Sem saldo, inventário ou efeitos; a disponibilidade temporal é consultada no ato da compra. */
+export function objetosDoLugar(lugarId: string): readonly OfertaLocal[] {
+  const id = ({ 'weihnachtsmarkt': 'rathausplatz', 'baeckerei-pfaff': 'baeckerei', 'loot-frau-pfaff': 'baeckerei', 'herr-brandt': 'antiquariat', 'padaria': 'baeckerei' } as Record<string, string>)[lugarId] || lugarId
+  return OFERTAS_FREIBURG.filter(o => o.lugarId === id).map(o => ({ ...o }))
+}
+
+export type TipoOrigem = 'evento' | 'quest' | 'loja' | 'outra'
+export function tipoOrigem(o?: Origin, ficha?: FichaItem): TipoOrigem {
+  // A ficha é tema editorial; uma origem existente tem prioridade (a caneca pode vir de uma quest).
+  if (o?.evento || (o?.quest === 'festival-fasnet') || (o?.quest === 'festival-wichteln')) return 'evento'
+  if (o?.quest === 'lojas-freiburg' || o?.quest === 'loot' && /banca|Antiquariat/i.test(o.lugar)) return 'loja'
+  if (o && o.quest !== 'loot') return 'quest'
+  if (!o && ficha?.evento) return 'evento'
+  return 'outra'
+}
+export const dataPt = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : d
+export const npcNome = (id: string) => WORLD_NPCS[id]?.nome || id
+export function descreverOrigem(o?: Origin): string {
+  if (!o) return 'Procedência ainda não registrada.'
+  const evento = o.evento && (eventById(o.evento)?.de || o.evento)
+  return [dataPt(o.quando), o.lugar, o.titulo, evento && !o.lugar.includes(evento) ? evento : '', o.com && 'com ' + npcNome(o.com)].filter(Boolean).join(' · ')
+}
