@@ -98,5 +98,5 @@ export const ENTREGA: MissaoDef = {
     'ms-entrega-hannes': { 'ms-entrega-pessoal-feita': { de: 'Danke, dass Sie die Programme persönlich gebracht haben!', pt: 'Obrigado por trazer os programas pessoalmente!' } },
     'ms-entrega-nora': { 'ms-entrega-caixa-feita': { de: 'Die Programme sind gut angekommen. Danke!', pt: 'Os programas chegaram bem. Obrigada!' } },
   },
-  fim: 'Você ajudou o ensaio. A lembrança da entrega ficou na sua bolsa, com procedência.',
+  fim: 'Você ajudou o ensaio. A lembrança ficou na Bolsa; ao expô-la na Casa, você verá a procedência.',
 }

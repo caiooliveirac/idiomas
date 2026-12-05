@@ -1,0 +1,297 @@
+{
+  "meio": "Chromium headless, escala de pixels 1, sem GPU física",
+  "rotas": [
+    {
+      "id": "ms-entrega",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-entrega-caixa-fim",
+      "caminho": "Investigar a etiqueta e usar a caixa",
+      "passagens": [
+        "ms-entrega-recolher",
+        "ms-entrega-destino-errado",
+        "ms-entrega-reparar",
+        "ms-entrega-etiqueta-ajuda",
+        "ms-entrega-depositar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-entrega-gravura": 1
+      }
+    },
+    {
+      "id": "ms-investigacao",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-investigacao-fim-testemunha",
+      "caminho": "Entrevistar o jardineiro",
+      "passagens": [
+        "ms-investigacao-pista-antiga",
+        "ms-investigacao-descartar-pista",
+        "ms-investigacao-testemunha-ajuda",
+        "ms-investigacao-contar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-investigacao-guia": 1
+      }
+    },
+    {
+      "id": "ms-encomenda",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-encomenda-fim-novo",
+      "caminho": "Comprar na feira (4 €)",
+      "passagens": [
+        "ms-encomenda-aceitar",
+        "ms-encomenda-reservado",
+        "ms-encomenda-aceitar-recusa",
+        "ms-encomenda-comprar-ajuda",
+        "ms-encomenda-entregar-novo"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-encomenda-pena": 1
+      }
+    },
+    {
+      "id": "ms-troca",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-troca-fim-acordo",
+      "caminho": "Negociar ajuda no lugar do item",
+      "passagens": [
+        "ms-troca-sem-material",
+        "ms-troca-oferta-ajuda",
+        "ms-troca-ordenar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "ms-troca-prova": 1
+      }
+    },
+    {
+      "id": "ms-emprego",
+      "nivel": "A0",
+      "largura": 390,
+      "final": "ms-emprego-fim-organizacao",
+      "caminho": "Trabalhar na organização pela lista",
+      "passagens": [
+        "ms-emprego-trocar-fichas",
+        "ms-emprego-reparar",
+        "ms-emprego-lista-ajuda",
+        "ms-emprego-organizar"
+      ],
+      "falhou": true,
+      "reparou": true,
+      "reload": true,
+      "evidencias": [
+        "assistida"
+      ],
+      "recompensas": {
+        "euro": 8,
+        "ms-emprego-marcador": 1
+      }
+    },
+    {
+      "id": "ms-entrega",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-entrega-maos",
+      "caminho": "Confirmar e entregar em mãos",
+      "passagens": [
+        "ms-entrega-recolher",
+        "ms-entrega-confirmar",
+        "ms-entrega-em-maos"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-entrega-broche": 1
+      }
+    },
+    {
+      "id": "ms-investigacao",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-investigacao-fim-registro",
+      "caminho": "Investigar suporte e registro",
+      "passagens": [
+        "ms-investigacao-suporte",
+        "ms-investigacao-registro",
+        "ms-investigacao-conferir"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-investigacao-desenho": 1
+      }
+    },
+    {
+      "id": "ms-encomenda",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-encomenda-fim-feito",
+      "caminho": "Mandar fazer na oficina",
+      "passagens": [
+        "ms-encomenda-aceitar",
+        "ms-encomenda-visitar-suse",
+        "ms-encomenda-encomendar",
+        "ms-encomenda-entregar-feito"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-encomenda-amostra": 1
+      }
+    },
+    {
+      "id": "ms-troca",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-troca-fim-cadeia",
+      "caminho": "Cadeia de dois itens de troca",
+      "passagens": [
+        "ms-troca-bobina-pegar",
+        "ms-troca-retalho",
+        "ms-troca-segunda"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-troca-gravura": 1
+      }
+    },
+    {
+      "id": "ms-emprego",
+      "nivel": "B1",
+      "largura": 360,
+      "final": "ms-emprego-fim-atendimento",
+      "caminho": "Trabalhar no atendimento",
+      "passagens": [
+        "ms-emprego-cliente",
+        "ms-emprego-atender"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "euro": 8,
+        "ms-emprego-elogio": 1
+      }
+    },
+    {
+      "id": "ms-encomenda",
+      "nivel": "B1",
+      "largura": 320,
+      "final": "ms-encomenda-fim-usado",
+      "caminho": "Achar usado nas doações",
+      "passagens": [
+        "ms-encomenda-aceitar",
+        "ms-encomenda-visitar-doacoes",
+        "ms-encomenda-aviso",
+        "ms-encomenda-recolher-usado",
+        "ms-encomenda-entregar-usado"
+      ],
+      "falhou": false,
+      "reparou": false,
+      "reload": false,
+      "evidencias": [
+        "independente"
+      ],
+      "recompensas": {
+        "ms-encomenda-exlibris": 1
+      }
+    }
+  ],
+  "erros": [],
+  "enumeracao": [
+    {
+      "id": "ms-entrega",
+      "estados": 14,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 8,
+      "base": 8,
+      "sequenciasUnicas": 8
+    },
+    {
+      "id": "ms-investigacao",
+      "estados": 20,
+      "erros": [],
+      "contextos": 2,
+      "caminhos": 18,
+      "base": 8,
+      "sequenciasUnicas": 10
+    },
+    {
+      "id": "ms-encomenda",
+      "estados": 36,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 12,
+      "base": 12,
+      "sequenciasUnicas": 12
+    },
+    {
+      "id": "ms-troca",
+      "estados": 20,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 14,
+      "base": 14,
+      "sequenciasUnicas": 14
+    },
+    {
+      "id": "ms-emprego",
+      "estados": 11,
+      "erros": [],
+      "contextos": 1,
+      "caminhos": 8,
+      "base": 8,
+      "sequenciasUnicas": 8
+    }
+  ],
+  "isolamento": {
+    "fr": "sem seção/cartões de Freiburg"
+  }
+}

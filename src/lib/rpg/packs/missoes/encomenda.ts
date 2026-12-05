@@ -112,9 +112,9 @@ const def: QuestDef = {
       objetivo: 'Volte ao café onde Leona prepara a oficina. Deixe o peso na mesa reservada a ela; a peça será usada na próxima sessão.',
       ajuda: H('A encomenda já está na bolsa.', 'Leona reservou a mesa junto à janela.', 'O agradecimento depende da origem do peso.', 'Für Leona = para Leona.', 'Deixe a peça que você conseguiu e recolha o agradecimento correspondente.'),
       saidas: [
-        { id: 'ms-encomenda-entregar-novo', acao: 'entregar', texto: 'Entregar a compra e recolher a pena de caligrafia', para: 'ms-encomenda-fim-novo', flags: ['ms-encomenda-novo'], tomar: { 'ms-encomenda-peso': 1 }, dar: { 'ms-encomenda-pena': 1 }, op: 'ms-encomenda-fecho', lembra: { npc: 'ms-encomenda-leona', fato: 'ms-encomenda-compra' } },
-        { id: 'ms-encomenda-entregar-feito', acao: 'entregar', texto: 'Entregar a peça sob medida e guardar a amostra gravada', para: 'ms-encomenda-fim-feito', flags: ['ms-encomenda-feito'], tomar: { 'ms-encomenda-peso': 1 }, dar: { 'ms-encomenda-amostra': 1 }, op: 'ms-encomenda-fecho', lembra: { npc: 'ms-encomenda-leona', fato: 'ms-encomenda-trabalho' } },
-        { id: 'ms-encomenda-entregar-usado', acao: 'entregar', texto: 'Entregar a peça recuperada e guardar o ex-líbris', para: 'ms-encomenda-fim-usado', flags: ['ms-encomenda-usado'], tomar: { 'ms-encomenda-peso': 1 }, dar: { 'ms-encomenda-exlibris': 1 }, op: 'ms-encomenda-fecho', lembra: { npc: 'ms-encomenda-leona', fato: 'ms-encomenda-reuso' } },
+        { id: 'ms-encomenda-entregar-novo', acao: 'entregar', texto: 'Entregar a compra e recolher a pena de caligrafia', para: 'ms-encomenda-fim-novo', flags: ['ms-encomenda-novo'], sem: ['ms-encomenda-feito', 'ms-encomenda-usado'], tomar: { 'ms-encomenda-peso': 1 }, dar: { 'ms-encomenda-pena': 1 }, op: 'ms-encomenda-fecho', lembra: { npc: 'ms-encomenda-leona', fato: 'ms-encomenda-compra' } },
+        { id: 'ms-encomenda-entregar-feito', acao: 'entregar', texto: 'Entregar a peça sob medida e guardar a amostra gravada', para: 'ms-encomenda-fim-feito', flags: ['ms-encomenda-feito'], sem: ['ms-encomenda-novo', 'ms-encomenda-usado'], tomar: { 'ms-encomenda-peso': 1 }, dar: { 'ms-encomenda-amostra': 1 }, op: 'ms-encomenda-fecho', lembra: { npc: 'ms-encomenda-leona', fato: 'ms-encomenda-trabalho' } },
+        { id: 'ms-encomenda-entregar-usado', acao: 'entregar', texto: 'Entregar a peça recuperada e guardar o ex-líbris', para: 'ms-encomenda-fim-usado', flags: ['ms-encomenda-usado'], sem: ['ms-encomenda-novo', 'ms-encomenda-feito'], tomar: { 'ms-encomenda-peso': 1 }, dar: { 'ms-encomenda-exlibris': 1 }, op: 'ms-encomenda-fecho', lembra: { npc: 'ms-encomenda-leona', fato: 'ms-encomenda-reuso' } },
       ],
     },
     { id: 'ms-encomenda-fim-novo', regiao, lugar: 'cafe', objetivo: 'A peça nova segura a primeira folha da oficina. Leona agradece com uma pena de caligrafia.', saidas: [] },
@@ -137,5 +137,5 @@ export const ENCOMENDA: MissaoDef = {
     'ms-encomenda-trabalho': { de: 'Suses Schriftzug ist wunderbar. Danke für die Bestellung!', pt: 'A inscrição de Suse é maravilhosa. Obrigada pela encomenda!' },
     'ms-encomenda-reuso': { de: 'Schön, dass das alte Glas wieder gebraucht wird!', pt: 'Que bom que o vidro velho voltou a ser utilizado!' },
   } },
-  fim: 'As folhas ficaram no lugar. Veja sua lembrança e a procedência na bolsa.',
+  fim: 'As folhas ficaram no lugar. Sua lembrança está na Bolsa; a Casa mostra a procedência ao expor.',
 }

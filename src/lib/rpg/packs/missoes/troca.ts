@@ -117,5 +117,5 @@ export const TROCA: MissaoDef = {
     'ms-troca-druck': { de: 'Mit Ihrem Stoff sind meine Druckplatten wieder sauber!', pt: 'Com seu tecido as minhas matrizes estão limpas de novo!' },
     'ms-troca-hilfe': { de: 'Die Probedrucke sind jetzt wunderbar sortiert. Danke!', pt: 'Agora as provas estão muito bem organizadas. Obrigado!' },
   } },
-  fim: 'Uma gravura do Bächle ficou com você. Confira na Bolsa a procedência da peça que conseguiu.',
+  fim: 'Uma gravura do Bächle ficou com você. Ela está na Bolsa; ao expô-la na Casa, você verá a procedência.',
 }

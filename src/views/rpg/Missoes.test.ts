@@ -22,7 +22,7 @@ describe('cartões das missões', () => {
     const inv = emptyInventory()
     expect(estadoMissao(m, start(def), inv)).toBe('nova')
     const paths = enumerarCaminhos(def, WORLD_CATALOG, inv, [{}])
-    const caminho = paths[0]
+    const caminho = paths.find(c => c.passagens.length >= 2)!
     const first = step(def, WORLD_CATALOG, start(def), inv, caminho.passagens[0])
     expect(first.ok).toBe(true)
     expect(estadoMissao(m, first.run, first.inv)).toBe('em andamento')

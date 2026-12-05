@@ -20,7 +20,7 @@ const lines: PilotLine[] = [
   {
     id: 'ms-investigacao-testemunha', npc: 'ms-investigacao-gerd', lingua, modalidade: 'ouvir', cena: 'jardineiro esclarece o que fez com a placa',
     nivel: {
-      A0: { fala: 'Hallo! Die Tafel? Sie liegt in der Kiste am Pavillon. Nicht im Schuppen!', glosa: 'Olá! A placa? Está na caixa junto ao pavilhão. Não no galpão!', ensina: ['de.A1.onde'],
+      A0: { fala: 'Hallo! Es hat geregnet. Die Tafel liegt in der Kiste am Pavillon. Nicht im Schuppen!', glosa: 'Olá! Choveu. A placa está na caixa junto ao pavilhão. Não no galpão!', ensina: ['de.A1.onde'],
         pergunta: 'Onde está a placa, segundo Gerd?',
         opcoes: ['Na caixa junto ao pavilhão', 'No galpão', 'Na frente do pavilhão, fora da caixa'], certa: 0,
         porque: ['„in der Kiste am Pavillon“ indica a caixa do pavilhão.', '„Nicht im Schuppen“ exclui o galpão.', '„in der Kiste“ quer dizer dentro da caixa.'] },

@@ -291,7 +291,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
                 {visible.map(({ edge, bloqueio }) => (
                   <button key={edge.id} className="btn text-left justify-start min-w-0" style={{ whiteSpace: 'normal' }} disabled={!!bloqueio} title={bloqueio || undefined}
                     onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
-                    <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : 'door'} size={18} />
+                    <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : 'door'} className="shrink-0" size={18} />
                     <span>{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] text-muted" style={missao ? { color: 'inherit', opacity: .85 } : undefined}>{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minuto)}</span> : null}
                       {bloqueio && <span className="block text-[12.5px] text-muted">{bloqueio}</span>}</span>
                   </button>
