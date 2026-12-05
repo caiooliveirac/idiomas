@@ -89,10 +89,10 @@ const def: QuestDef = {
 }
 
 export const ENTREGA: MissaoDef = {
-  id, nome, tipo: 'Entrega', ...FREIBURG, def, items, npcs, lines,
-  finais: { 'ms-entrega-maos': 'Confirmar e entregar em mãos', 'ms-entrega-caixa-fim': 'Investigar a etiqueta e usar a caixa' },
-  recompensas: 'Broche da banda ou programa ilustrado; a entrega fica na memória dos moradores.',
-  falhas: { 'ms-entrega-falha': { aconteceu: 'O café era o destinatário errado. O pacote continua com você.', reparo: 'Recolha a entrega recusada e volte para confirmar o destino com Hannes ou pela etiqueta.' } },
+  id, nome, tipo: 'Entrega', grupo: 'Afazeres e ofícios', ...FREIBURG, def, items, npcs, lines,
+  finais: { 'ms-entrega-maos': 'Confirmar com Hannes e entregar em mãos', 'ms-entrega-caixa-fim': 'Ler a etiqueta e usar a caixa azul' },
+  recompensas: 'Broche da banda ou programa ilustrado, além do agradecimento dos moradores.',
+  falhas: { 'ms-entrega-falha': { aconteceu: 'O café não encomendou os programas. O pacote voltou intacto.', reparo: 'Recolha o pacote e volte ao pavilhão. Confirme o destino com Hannes ou pela etiqueta.' } },
   fatos: { 'ms-entrega-reparada': 'o café já recusou o pacote' },
   memoria: {
     'ms-entrega-hannes': { 'ms-entrega-pessoal-feita': { de: 'Danke, dass Sie die Programme persönlich gebracht haben!', pt: 'Obrigado por trazer os programas pessoalmente!' } },

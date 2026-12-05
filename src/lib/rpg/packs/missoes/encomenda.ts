@@ -124,10 +124,10 @@ const def: QuestDef = {
 }
 
 export const ENCOMENDA: MissaoDef = {
-  id, nome, tipo: 'Encomenda', ...FREIBURG, def, items, npcs, lines,
-  finais: { 'ms-encomenda-fim-novo': 'Comprar na feira (4 €)', 'ms-encomenda-fim-feito': 'Mandar fazer na oficina', 'ms-encomenda-fim-usado': 'Achar usado nas doações' },
-  recompensas: 'Pena de caligrafia, amostra de madeira gravada ou ex-líbris; o que sobrar da verba é seu.',
-  falhas: { 'ms-encomenda-falha': { aconteceu: 'A peça da vitrine já foi reservada. Nenhum euro foi gasto.', reparo: 'Volte à escolha e tente o modelo menor, uma peça sob medida ou um peso usado.' } },
+  id, nome, tipo: 'Encomenda', grupo: 'Afazeres e ofícios', ...FREIBURG, def, items, npcs, lines,
+  finais: { 'ms-encomenda-fim-novo': 'Comprar na feira (4 €)', 'ms-encomenda-fim-feito': 'Encomendar na oficina de Suse', 'ms-encomenda-fim-usado': 'Buscar um peso de papel nas doações' },
+  recompensas: 'Pena de caligrafia, amostra de madeira gravada ou ex-líbris. Você fica com o restante da verba.',
+  falhas: { 'ms-encomenda-falha': { aconteceu: 'O peso de papel da vitrine já está reservado. Você não gastou nada.', reparo: 'Volte à escolha e tente o modelo menor, uma peça sob medida ou um peso usado.' } },
   fatos: {
     'ms-encomenda-adquirido': 'peso já obtido', 'ms-encomenda-novo': 'comprar a peça nova', 'ms-encomenda-feito': 'receber a peça sob medida',
     'ms-encomenda-usado': 'recuperar a peça usada', 'ms-encomenda-recusa': 'modelo da vitrine reservado',
