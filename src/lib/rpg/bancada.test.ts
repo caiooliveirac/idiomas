@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { CASOS } from './bancadaCasos'
-import { casosDoDia, comprar, comprarFerramenta, decidir, dispensar, emptyBancada, estados, examesMax, examinar, faixaDe, itemDe, precoCompra, precoVenda, restam, taxa, traduzir, vender, visivel, BONUS_FAIXA, CONFIANCA_FIEL, TAXA, TAXA_FIEL, type Bancada } from './bancada'
+import { casosDoDia, confianca, comprar, comprarFerramenta, decidir, dispensar, emptyBancada, estados, examesMax, examinar, faixaDe, itemDe, precoCompra, precoVenda, restam, taxa, traduzir, vender, visivel, BONUS_FAIXA, CONFIANCA_FIEL, TAXA, TAXA_FIEL, type Bancada } from './bancada'
 import { efetivos, nivel } from './skills'
 import { WORLD_CATALOG } from './stories'
 import { count, emptyInventory, type Inventory } from './items'
@@ -191,5 +191,43 @@ describe('classes: três modelos de protótipo (RPG-20)', () => {
     expect(escolherOrigem(r.c, 'antiquario').ok).toBe(false)
     expect(cleanClasse({ modelo: 'x' }).modelo).toBe('mestre')
     expect(cleanClasse(r.c)).toEqual(r.c)
+  })
+})
+
+describe('a bancada não acaba (revisão do PR #253)', () => {
+  it('quando todos os objetos foram resolvidos, começa uma rodada nova no dia seguinte, com taxa nova e sem subir skill de novo', async () => {
+    const { renovar } = await import('./bancada')
+    let b = emptyBancada(), s = {}, inv = comEuro(500)
+    for (const c of CASOS) {
+      const d = decidir(b, s, inv, cat, c, { autentico: c.verdade.autentico, faixa: faixaDe(c.verdade.valor) }, 'd1')
+      if (d.ok === false) throw new Error(d.motivo)
+      b = c.tipo === 'venda' ? dispensar(d.b, c, 'd1') : d.b; s = d.skills; inv = d.inv
+    }
+    expect(renovar(CASOS, b, 'd1')).toBe(b) // no mesmo dia, a mesa fica
+    const b2 = renovar(CASOS, b, 'd2')
+    expect(b2.rodada).toBe(1)
+    expect(confianca(b2)).toBe(CASOS.length)
+    expect(casosDoDia(CASOS, 'd2', b2)).toHaveLength(2)
+    const c = caso('bierkrug')
+    const e0 = count(inv, 'euro')
+    const d = decidir(b2, s, inv, cat, c, { autentico: false, faixa: 0 }, 'd2')
+    if (d.ok === false) throw new Error(d.motivo)
+    expect(count(d.inv, 'euro')).toBe(e0 + TAXA_FIEL + BONUS_FAIXA)
+    expect(d.skills).toBe(s)
+  })
+
+  it('o objeto guardado se vende depois, quantas vezes for comprado de novo', () => {
+    const u = caso('taschenuhr')
+    const d = decidir(emptyBancada(), {}, comEuro(100), cat, u, { autentico: true, faixa: 2 }, 'd')
+    if (d.ok === false) throw new Error(d.motivo)
+    const k = comprar(d.b, d.skills, d.inv, cat, u, {}, 'd')
+    if (k.ok === false) throw new Error(k.motivo)
+    expect(comprar(k.b, k.skills, k.inv, cat, u, {}, 'd').ok).toBe(false)
+    const v1 = vender(k.skills, k.inv, cat, u, {})
+    if (v1.ok === false) throw new Error(v1.motivo)
+    // comprou de novo numa rodada futura: a segunda venda também paga
+    const inv2: Inventory = { items: { ...v1.inv.items, [itemDe(u)]: 1 }, ops: v1.inv.ops }
+    const v2 = vender(v1.skills, inv2, cat, u, {})
+    expect(v2.ok && count(v2.inv, 'euro')).toBe(count(v1.inv, 'euro') + precoVenda(u, {}))
   })
 })

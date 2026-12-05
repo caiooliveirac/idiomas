@@ -11,7 +11,7 @@ import { registrar, type Provenance } from '../../../lib/rpg/provenance'
 import { EQUIP, SKILLS, efetivos, nivel, type SkillLog } from '../../../lib/rpg/skills'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 import {
-  FAIXAS, LOJA, casosDoDia, comprar, comprarFerramenta, confianca, decidir, dispensar, estados, examesMax, examinar, faixaDe,
+  FAIXAS, LOJA, casosDoDia, renovar, comprar, comprarFerramenta, confianca, decidir, dispensar, estados, examesMax, examinar, faixaDe,
   itemDe, precoCompra, precoVenda, restam, taxa, traduzir, vender, visivel, CONFIANCA_FIEL, type Bancada as B, type Caso,
 } from '../../../lib/rpg/bancada'
 import { CASOS } from '../../../lib/rpg/bancadaCasos'
@@ -34,12 +34,14 @@ export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: Banca
   const [aberto, setAberto] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [classe, setClasse] = useState<Classe | null>(null)
-  useEffect(() => { loadBancada().then(setB); loadClasse().then(setClasse) }, [])
+  // quando todos os objetos já passaram pela bancada, uma rodada nova começa ao abrir num dia novo
+  useEffect(() => { loadBancada().then(x => { const n = renovar(CASOS, x, today()); if (n !== x) saveBancada(n); setB(n) }); loadClasse().then(setClasse) }, [])
   const sk = useMemo(() => efetivos(skills, inv.items, classe ? bonusClasse(classe, skills) : {}), [skills, inv, classe])
   const dia = today()
   if (!b || !classe) return <p className="text-muted">Abrindo a bancada…</p>
-  const hoje = casosDoDia(CASOS, dia, b)
   const commitB = (b2: B) => { setB(b2); saveBancada(b2) }
+  const hoje = casosDoDia(CASOS, dia, b)
+  const meus = CASOS.filter(c => count(inv, itemDe(c)) > 0)
   const subiu = (s2: SkillLog) => {
     const up = SKILLS.filter(x => nivel(s2, x.id) > nivel(skills, x.id))
     if (s2 !== skills) onSkills(s2)
@@ -78,6 +80,18 @@ export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: Banca
         })}
         {hoje.length === 0 && <p className="text-muted">Nada na bancada hoje.</p>}
       </section>
+      {meus.length > 0 && <section className="grid gap-2">
+        <h4 className="text-[14px] font-semibold">Comprados por você</h4>
+        {meus.map(c => <div key={c.id} className="flex flex-wrap gap-2 items-center">
+          <span className="text-[13.5px]"><span lang="de">{c.objeto.de}</span> <span className="text-muted">· {WORLD_CATALOG.get(itemDe(c))?.glosa}</span></span>
+          <button className="btn sm" onClick={() => {
+            const r = vender(skills, inv, WORLD_CATALOG, c, sk)
+            if (r.ok === false) { setMsg(r.motivo); return }
+            onInv(r.inv); setMsg(r.msg + subiu(r.skills))
+          }}>Vender ao Brandt por {precoVenda(c, sk)} €</button>
+        </div>)}
+        <p className="text-[12.5px] text-muted">O que você guarda fica na estante da aba Casa, com a procedência. Com mais Avaliação ou Barganha, o Brandt paga mais.</p>
+      </section>}
       <OficioPanel c={classe} skills={skills} certos={confianca(b)} onChange={c2 => { setClasse(c2); saveClasse(c2) }} setMsg={setMsg} />
       <Ficha skills={skills} sk={sk} inv={inv} onBuy={item => {
         const r = comprarFerramenta(inv, WORLD_CATALOG, item)

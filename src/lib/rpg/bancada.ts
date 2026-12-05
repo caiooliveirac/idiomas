@@ -53,7 +53,10 @@ export const CONFIANCA_FIEL = 3
 
 export interface Aberto { examinados: string[]; traduzidos: string[]; veredito?: Veredito; comprou?: boolean; decidido?: boolean }
 export interface Feito { dia: string; acertou: boolean; faixa: boolean; comprou: boolean }
-export interface Bancada { abertos: Record<string, Aberto>; feitos: Record<string, Feito> }
+// rodada: quando todos os objetos já passaram pela bancada, eles voltam numa rodada nova (outros donos
+// trazendo peças parecidas). A taxa e a compra de cada rodada têm operação própria; as skills não sobem
+// de novo pelo mesmo objeto (a chave de prática não leva a rodada). certos guarda a confiança das rodadas antigas.
+export interface Bancada { abertos: Record<string, Aberto>; feitos: Record<string, Feito>; rodada?: number; certos?: number }
 export interface Veredito { autentico: boolean; faixa: number }
 
 export const emptyBancada = (): Bancada => ({ abertos: {}, feitos: {} })
@@ -61,7 +64,7 @@ export const emptyBancada = (): Bancada => ({ abertos: {}, feitos: {} })
 // ---------- regras ----------
 
 export const examesMax = (sk: Readonly<Record<string, number>>) => EXAMES_BASE + (sk.investigacao || 0)
-export const confianca = (b: Bancada) => Object.values(b.feitos).filter(f => f.acertou).length
+export const confianca = (b: Bancada) => (b.certos || 0) + Object.values(b.feitos).filter(f => f.acertou).length
 export const taxa = (b: Bancada) => (confianca(b) >= CONFIANCA_FIEL ? TAXA_FIEL : TAXA)
 
 // O dono aceita menos a cada nível de Barganha (15 %), nunca abaixo da metade.
@@ -97,6 +100,15 @@ export function casosDoDia(casos: readonly Caso[], dia: string, b: Bancada): Cas
   return [...abertos, ...hoje, ...novos].filter((c, i, a) => a.indexOf(c) === i).slice(0, CASOS_POR_DIA)
 }
 
+// Começa uma rodada nova quando todos os objetos foram resolvidos e nenhum hoje (para o jogador ver o
+// resultado do dia antes de a mesa mudar).
+export function renovar(casos: readonly Caso[], b: Bancada, dia: string): Bancada {
+  const feitos = Object.values(b.feitos)
+  if (!casos.every(c => b.feitos[c.id]) || feitos.some(f => f.dia === dia)) return b
+  return { abertos: {}, feitos: {}, rodada: (b.rodada || 0) + 1, certos: confianca(b) }
+}
+const opDe = (b: Bancada, c: Caso, o: string) => (b.rodada ? `bancada:r${b.rodada}:${c.id}:${o}` : `bancada:${c.id}:${o}`)
+
 type R = { ok: true; b: Bancada; inv: Inventory; skills: SkillLog; msg: string } | { ok: false; motivo: string }
 const abertoDe = (b: Bancada, id: string): Aberto => b.abertos[id] || { examinados: [], traduzidos: [] }
 const comAberto = (b: Bancada, id: string, a: Aberto): Bancada => ({ ...b, abertos: { ...b.abertos, [id]: a } })
@@ -130,7 +142,7 @@ export function decidir(b: Bancada, skills: SkillLog, inv: Inventory, cat: Catal
   if (c.tipo === 'parecer') {
     const paga = acertou ? taxa(b) + (faixa ? BONUS_FAIXA : 0) : 0
     if (paga) {
-      const r = applyOp(inv, { id: `bancada:${c.id}:taxa`, kind: 'obter', add: { euro: paga } }, cat)
+      const r = applyOp(inv, { id: opDe(b, c, 'taxa'), kind: 'obter', add: { euro: paga } }, cat)
       if (r.ok === false) return { ok: false, motivo: r.motivo }
       inv2 = r.inv
     }
@@ -151,8 +163,9 @@ export function comprar(b: Bancada, skills: SkillLog, inv: Inventory, cat: Catal
   const a = abertoDe(b, c.id)
   if (c.tipo !== 'venda' || !a.decidido || b.feitos[c.id]) return { ok: false, motivo: 'não está à venda agora' }
   const preco = precoCompra(c, sk)
+  if (count(inv, itemDe(c)) > 0) return { ok: false, motivo: 'você já tem um desses' }
   if (count(inv, 'euro') < preco) return { ok: false, motivo: `dinheiro insuficiente (${preco} €)` }
-  const r = applyOp(inv, { id: `bancada:${c.id}:compra`, kind: 'comprar', remove: { euro: preco }, add: { [itemDe(c)]: 1 } }, cat)
+  const r = applyOp(inv, { id: opDe(b, c, 'compra'), kind: 'comprar', remove: { euro: preco }, add: { [itemDe(c)]: 1 } }, cat)
   if (r.ok === false) return { ok: false, motivo: r.motivo }
   const desconto = preco < (c.pede || 0)
   const s2 = desconto ? praticarChave(skills, `bancada:${c.id}:compra`, ['barganha']) : skills
@@ -174,7 +187,8 @@ export function dispensar(b: Bancada, c: Caso, dia: string): Bancada {
 export function vender(skills: SkillLog, inv: Inventory, cat: Catalog, c: Caso, sk: Readonly<Record<string, number>>): R | { ok: false; motivo: string } {
   if (count(inv, itemDe(c)) < 1) return { ok: false, motivo: 'você não tem esse objeto' }
   const preco = precoVenda(c, sk)
-  const r = applyOp(inv, { id: `bancada:${c.id}:venda`, kind: 'vender', remove: { [itemDe(c)]: 1 }, add: { euro: preco } }, cat)
+  const n = inv.ops.filter(o => o.startsWith(`bancada:venda:${c.id}:`)).length
+  const r = applyOp(inv, { id: `bancada:venda:${c.id}:${n}`, kind: 'vender', remove: { [itemDe(c)]: 1 }, add: { euro: preco } }, cat)
   if (r.ok === false) return { ok: false, motivo: r.motivo }
   return { ok: true, b: emptyBancada(), inv: r.inv, skills: praticarChave(skills, `bancada:${c.id}:venda`, ['barganha']), msg: `O Herr Brandt paga ${preco} €.` }
 }
@@ -202,7 +216,7 @@ export function cleanBancada(x: unknown): Bancada {
   for (const [k, a] of Object.entries(v.abertos || {})) if (a && Array.isArray(a.examinados)) abertos[k] = { ...a, examinados: a.examinados.filter(s => typeof s === 'string'), traduzidos: Array.isArray(a.traduzidos) ? a.traduzidos : [] }
   const feitos: Record<string, Feito> = {}
   for (const [k, f] of Object.entries(v.feitos || {})) if (f && typeof f.dia === 'string') feitos[k] = { dia: f.dia, acertou: !!f.acertou, faixa: !!f.faixa, comprou: !!f.comprou }
-  return { abertos, feitos }
+  return { abertos, feitos, rodada: typeof v.rodada === 'number' ? v.rodada : 0, certos: typeof v.certos === 'number' ? v.certos : 0 }
 }
 
 // Itens: as ferramentas e os objetos que dá para comprar na bancada (entram no catálogo único do mundo).
