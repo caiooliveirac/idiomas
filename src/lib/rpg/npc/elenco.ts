@@ -58,7 +58,7 @@ function montarFreiburg(): readonly Morador[] {
       personalidade: comp.personalidade,
       objetivos: comp.objetivos,
       relacoes: comp.relacoes,
-      falas: comp.falasExtras ? [...res.falas, ...comp.falasExtras] : res.falas,
+      falas: [...res.falas.map(f => comp.falasPorEvento?.[f.evento || ''] ?? f), ...(comp.falasExtras || [])],
       preferencias: comp.preferencias,
     })
   }
@@ -88,7 +88,7 @@ export function idiomasComElenco(): string[] {
  * Para idiomas ou regiões ainda sem elenco, devolve lista vazia sem lançar erro.
  */
 export function elenco(lang: string, regiao?: string): readonly Morador[] {
-  const lista = ELENCOS_POR_IDIOMA[lang]
+  const lista = Object.hasOwn(ELENCOS_POR_IDIOMA, lang) ? ELENCOS_POR_IDIOMA[lang] : undefined
   if (!lista) return []
   if (!regiao) return lista
   const alvo = normalizarRegiao(regiao)

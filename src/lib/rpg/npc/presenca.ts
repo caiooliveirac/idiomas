@@ -1,7 +1,7 @@
 // Presença determinística dos moradores nos lugares (RPG-03, DC-20).
 // Mesma entrada (lang, d) -> mesma saída, sempre. Reaproveita paradeiro() de routines.ts.
 import { eventById, inWindow } from '../calendar'
-import { paradeiro } from '../routines'
+import { LUGARES, paradeiro } from '../routines'
 import { elenco, moradorPorId } from './elenco'
 import type { Morador, PresencaNpc } from './types'
 
@@ -12,6 +12,11 @@ export function ondeEstaMorador(morador: Morador, d: Date): PresencaNpc {
   if (morador.visitanteEvento) {
     const ev = eventById(morador.visitanteEvento)
     naCidade = !!ev && inWindow(ev, d)
+  }
+  if (!naCidade) return {
+    npc: morador.id, morador, naCidade, lugar: LUGARES.casa,
+    faz: `fora da cidade; volta no ${eventById(morador.visitanteEvento!)?.nome || 'próximo evento'}`,
+    trabalhando: false,
   }
   return { ...p, morador, naCidade }
 }
@@ -35,15 +40,10 @@ export function agruparPorLugar(lang: string, d: Date, regiao?: string): Record<
   return out
 }
 
-const minDe = (hhmm: string): number => {
-  const [h, m] = hhmm.split(':').map(Number)
-  return h * 60 + m
-}
-
 /**
- * Próxima vez (nos próximos 8 dias) em que o morador estará em `lugarId` em bloco ativo
- * (e na cidade, no caso de visitantes sazonais).
- * Funciona para todo o elenco (âncoras, residentes e novos moradores).
+ * Próxima entrada (nos próximos 8 dias) no lugar solicitado em bloco ativo. Considera
+ * tanto o início quanto o fim de todos os blocos: um bloco prioritário (ex.: almoço
+ * na praça) pode esconder outro até terminar, inclusive perto da meia-noite.
  */
 export function proximaAparicao(
   moradorOuId: Morador | string,
@@ -53,28 +53,18 @@ export function proximaAparicao(
 ): Date | null {
   const m = typeof moradorOuId === 'string' ? moradorPorId(moradorOuId, lang) : moradorOuId
   if (!m) return null
-  const r = m.rotina
-  const evVisitante = m.visitanteEvento ? eventById(m.visitanteEvento) : null
-  if (m.visitanteEvento && !evVisitante) return null
-  const base = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  const limites = new Set(['00:00', ...m.rotina.blocos.flatMap(b => [b.de, b.ate])])
+  const horarios = [...limites].sort()
+  const estaLa = (t: Date) => {
+    const p = ondeEstaMorador(m, t)
+    return p.naCidade && p.trabalhando && p.lugar.id === lugarId
+  }
   for (let i = 0; i < 8; i++) {
-    const dia = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)
-    if (evVisitante && !inWindow(evVisitante, dia)) continue
-    const cands = r.blocos
-      .filter(b => {
-        if (b.lugar !== lugarId || !b.dias.includes(dia.getDay())) return false
-        if (!b.evento) return true
-        const ev = eventById(b.evento)
-        return !!ev && inWindow(ev, dia)
-      })
-      .map(b => b.de)
-      .sort((a, b) => minDe(a) - minDe(b))
-    for (const de of cands) {
-      const [h, min] = de.split(':').map(Number)
-      const t = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, min)
+    for (const horario of horarios) {
+      const [h, min] = horario.split(':').map(Number)
+      const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, h, min)
       if (t.getTime() < d.getTime()) continue
-      const p = ondeEstaMorador(m, t)
-      if (p.naCidade && p.trabalhando && p.lugar.id === lugarId) return t
+      if (estaLa(t) && !estaLa(new Date(t.getTime() - 1))) return t
     }
   }
   return null

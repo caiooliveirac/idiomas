@@ -7,8 +7,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const fakeDb = new Map<string, unknown>()
 vi.mock('../../store', () => ({
   get: async (path: string) =>
-    fakeDb.has(path) ? JSON.parse(JSON.stringify(fakeDb.get(path))) : null,
-  put: async (path: string, data: unknown) => {
+    fakeDb.has(path) && fakeDb.get(path) !== undefined ? JSON.parse(JSON.stringify(fakeDb.get(path))) : null,
+  idle: async () => {},
+  flushDelayed: () => {},
+  setNow: async (path: string, data: unknown) => {
     fakeDb.set(path, JSON.parse(JSON.stringify(data)))
     return true
   },
@@ -354,7 +356,7 @@ describe('memória persistida após recarregar, limites, saudações e relaçõe
     expect(s4.motivo).toBe('presente')
     expect(s4.de).toContain('Geschenk')
     expect(s4.pt).toContain('chá de ervas')
-    expect(s4.pt).toContain('adoro')
+    expect(s4.pt).toContain('gosto muito')
   })
 
   it('comentaSobre: conhecido comenta deterministicamente favor ou presente feito a alguém da relação', () => {

@@ -12,6 +12,8 @@ const { chromium } = require('playwright')
 const origin = process.env.SHOT_ORIGIN || 'http://127.0.0.1:5185'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-385/aventura'
 const timeout = 60_000
+const reviewOutput = 'docs/evidencias/issue-413'
+const REAL = new Date(2026, 11, 5, 8, 15) // sábado, relógio real fixado no navegador
 
 const profiles = {
   desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
@@ -20,6 +22,7 @@ const profiles = {
 
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY ||= '1'
 await mkdir(output, { recursive: true })
+await mkdir(reviewOutput, { recursive: true })
 
 const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
@@ -68,6 +71,7 @@ async function runProfile(name, profile) {
     })
 
     const page = await context.newPage()
+    await page.clock.setFixedTime(REAL)
     page.setDefaultTimeout(timeout)
     const errors = []
     page.on('pageerror', err => errors.push(err.message))
@@ -77,13 +81,15 @@ async function runProfile(name, profile) {
 
     const clockSection = page.locator('section[aria-label="Relógio do jogo"]')
     await clockSection.waitFor()
+    const tabFit = await page.locator('.hud-win-b .seg').first().evaluate(node => [...node.querySelectorAll('button')].every(b => b.scrollWidth <= b.clientWidth + 1))
+    assert.equal(tabFit, true, 'As sete abas da Aventura devem ter rótulos sem corte/sobreposição')
 
     // 1. Esperar até a manhã (09h00) — captura da praça de manhã
     await page.getByRole('button', { name: 'Esperar até a manhã', exact: true }).click()
     await clockSection.locator('p').getByText('09h00').waitFor()
     await clockSection.locator('p').getByText('manhã').waitFor()
 
-    const praca = page.locator('details').filter({ hasText: 'Münsterplatz (Praça da Catedral)' }).first()
+    const praca = page.locator('details').filter({ hasText: 'Münsterplatz, o mercado da praça' }).first()
     await praca.getByRole('button', { name: 'Frau Yilmaz', exact: true }).waitFor()
     const manhaNomes = await praca.locator('li button.underline').allTextContents()
     assert(manhaNomes.includes('Frau Yilmaz'), `Esperava Frau Yilmaz na manhã: ${manhaNomes}`)
@@ -106,7 +112,7 @@ async function runProfile(name, profile) {
     await ficha.getByRole('button', { name: 'Conversar' }).click()
     const conversa = page.locator('section[aria-label="Conversa com Frau Yilmaz"]')
     await conversa.waitFor()
-    await conversa.getByText('Wie heißen Sie?').waitFor()
+    assert.match(await conversa.locator('.panel').first().textContent(), /Wie heißen Sie/)
     await conversa.getByRole('button', { name: /Dar morangos \(Erdbeeren\)/ }).waitFor()
     assert.equal(await conversa.getByRole('button', { name: /Dar euro/ }).count(), 0)
     await page.locator('.hud-win-b').evaluate(el => { el.scrollTop = 0 })
@@ -162,18 +168,18 @@ async function runProfile(name, profile) {
     const meierText = await conversaMeier.locator('.panel').first().textContent()
     assert(meierText?.includes('Frau Yilmaz') && meierText?.includes('Erdbeeren'), `Conhecido não comentou o presente: ${meierText}`)
 
-    // 7. Voltar à lista e esperar até a noite (20h00) — praça com elenco noturno diferente!
+    // 7. Voltar à lista e esperar até a noite (20h30) — praça com elenco noturno diferente!
     await conversaMeier.getByRole('button', { name: '← Voltar para a ficha', exact: true }).click()
     await fichaMeier.getByRole('button', { name: '← Onde está cada um', exact: true }).click()
     await page.getByRole('button', { name: 'Esperar até a noite', exact: true }).click()
-    await clockSection.locator('p').getByText('20h00').waitFor()
+    await clockSection.locator('p').getByText('20h30').waitFor()
     await clockSection.locator('p').getByText('noite').waitFor()
 
-    const pracaNoite = page.locator('details').filter({ hasText: 'Münsterplatz (Praça da Catedral)' }).first()
+    const pracaNoite = page.locator('details').filter({ hasText: 'Münsterplatz, o mercado da praça' }).first()
     await pracaNoite.getByRole('button', { name: 'Herr Ruf', exact: true }).waitFor()
     const noiteNomes = await pracaNoite.locator('li button.underline').allTextContents()
     assert(noiteNomes.includes('Herr Ruf'), `Esperava Herr Ruf à noite: ${noiteNomes}`)
-    assert(noiteNomes.includes('Dr. Henrik Fischer'), `Esperava Dr. Henrik Fischer à noite: ${noiteNomes}`)
+    assert(noiteNomes.includes('Hannah Becker'), `Esperava Hannah Becker à noite: ${noiteNomes}`)
     assert(!noiteNomes.includes('Frau Yilmaz'), `Frau Yilmaz não deveria estar na praça à noite: ${noiteNomes}`)
 
     // Confirma DC-20 em morador indisponível à noite (Frau Yilmaz em casa)
@@ -188,6 +194,74 @@ async function runProfile(name, profile) {
     await assertNoHorizontalOverflow(page, `${name}-cidade-noite`)
     await shot(page, `${name}-cidade-noite`)
 
+    // 8. Fluxo pedido pela revisão: à noite, dizer nome, favor e entregar último item; reload
+    // sem espera artificial após a confirmação (e sem re-semeadura).
+    await pracaNoite.getByRole('button', { name: 'Herr Ruf', exact: true }).click()
+    const fichaRuf = page.getByRole('article', { name: 'Ficha de Herr Ruf' })
+    await fichaRuf.getByRole('button', { name: 'Conversar' }).click()
+    const encontroRuf = page.locator('section[aria-label="Conversa com Herr Ruf"]')
+    await encontroRuf.getByPlaceholder('Ex.: Ana, Lucas…').fill('Helena')
+    await encontroRuf.getByRole('button', { name: 'Dizer meu nome', exact: true }).click()
+    await encontroRuf.getByText('Memória atualizada:', { exact: false }).waitFor()
+    await encontroRuf.getByRole('button', { name: /Ist der Münsterplatz abends ruhig/ }).click()
+    await encontroRuf.getByText('Herr Ruf responde').waitFor()
+    await encontroRuf.getByRole('button', { name: /Man sieht das Licht/ }).click()
+    await encontroRuf.getByText('Favor concluído').waitFor()
+    await encontroRuf.getByRole('button', { name: /Dar morangos/ }).click()
+    await encontroRuf.getByText('Presente entregue').waitFor()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await openAdventureCity(page)
+    await clockSection.locator('p').getByText('20h30').waitFor()
+    await pracaNoite.getByRole('button', { name: 'Herr Ruf', exact: true }).click()
+    await fichaRuf.getByText('Helena', { exact: false }).waitFor()
+    await fichaRuf.getByText('morangos (Erdbeeren)', { exact: false }).waitFor()
+    await fichaRuf.getByText('Última conversa:', { exact: false }).waitFor()
+    await page.locator('.hud-win-b').evaluate(el => { el.scrollTop = 0 })
+    await page.screenshot({ path: `${reviewOutput}/${name}-noite-ficha-reload.jpg`, quality: 84, scale: 'css' })
+    await fichaRuf.getByRole('button', { name: 'Conversar' }).click()
+    const nightGreeting = await encontroRuf.locator('.panel').first().textContent()
+    assert.match(nightGreeting, /Helena/)
+    assert.match(nightGreeting, /Erdbeeren/)
+    assert.equal(await encontroRuf.getByRole('button', { name: /Dar morangos/ }).count(), 0)
+    const final = await page.evaluate(() => ({
+      inv: JSON.parse(localStorage.getItem('id:local/rpg/inv')),
+      memoria: JSON.parse(localStorage.getItem('id:local/l-de/rpg/npc/memoria')),
+      relogio: JSON.parse(localStorage.getItem('id:local/l-de/rpg/npc/relogio')),
+    }))
+    assert.equal(final.inv.items.erdbeeren ?? 0, 0)
+    assert.equal(final.inv.ops.filter(o => o.startsWith('npc-gift:')).length, 2)
+    assert.equal(final.memoria.npcs['cidade-res-ruf'].presentes.length, 1)
+    assert.equal(final.memoria.npcs['cidade-res-ruf'].ultimaConversa.assunto, 'Perguntar como fica a praça à noite')
+    assert.equal(final.memoria.npcs['frau-yilmaz'].presentes.length, 1)
+    assert.equal(final.memoria.entregaPendente, undefined)
+    await page.locator('.hud-win-b').evaluate(el => { el.scrollTop = 0 })
+    await page.screenshot({ path: `${reviewOutput}/${name}-noite-conversa-reload.jpg`, quality: 84, scale: 'css' })
+
+    // Mesmo save e relógio ao trocar de vista, sem reiniciar o aplicativo/dados.
+    await page.goto(`${origin}/#campanha`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'Mundo (beta)', exact: true }).click()
+    const canvas = page.locator('canvas[aria-label^="Mundo conectado"]')
+    await page.waitForFunction(() => {
+      const t = document.querySelector('canvas[aria-label^="Mundo conectado"]')?.__townsfolk
+      return t?.snapshot()?.phase === 'noite' && t.snapshot().visible.some(v => v.id === 'cidade-res-ruf')
+    })
+    const hud = page.getByRole('group', { name: 'Hora do jogo' })
+    await hud.getByText(/20h30/).waitFor()
+    await canvas.scrollIntoViewIfNeeded()
+    const pixel = await canvas.evaluate(c => {
+      const p = c.__townsfolk.snapshot().visible.find(v => v.id === 'cidade-res-ruf')
+      const cam = c.__worldConnected.camera, rect = c.getBoundingClientRect()
+      const q = cam.position.clone().set(p.at.x, 1.1, p.at.z).project(cam)
+      return { x: rect.left + (q.x + 1) * rect.width / 2, y: rect.top + (1 - q.y) * rect.height / 2 }
+    })
+    if (profile.hasTouch) await page.touchscreen.tap(pixel.x, pixel.y)
+    else await page.mouse.click(pixel.x, pixel.y)
+    const card = page.locator('div[aria-live="polite"]').filter({ hasText: 'Herr Ruf' }).filter({ hasText: 'Helena' })
+    await card.waitFor()
+    assert.match(await card.textContent(), /Helena/)
+    const scene = canvas.locator('xpath=ancestor::div[contains(@class,"relative")][1]')
+    await scene.evaluate(async () => { for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r)) })
+    await scene.screenshot({ path: `${reviewOutput}/${name}-mundo-reconhece.jpg`, quality: 82, scale: 'css' })
     assert.deepEqual(errors, [], `Erros de página em ${name}: ${errors.join('; ')}`)
     return {
       viewport: profile.viewport,
@@ -195,10 +269,18 @@ async function runProfile(name, profile) {
       pracaNoite: noiteNomes,
       presenteRestanteInv: invAfterGift.items.erdbeeren,
       memoriaAposReload: true,
+      memoriaNoturnaDepoisReload: true,
+      memoriaEHoraCompartilhadasComMundo: true,
+      duasEntregasExatas: true,
       comentarioConhecido: true,
       dc20Indisponivel: true,
       errosPagina: errors.length,
     }
+  } catch (e) {
+    const page = context.pages()[0]
+    await page?.screenshot({ path: `/tmp/385-${name}-falha.jpg` }).catch(() => {})
+    console.error(name, await page?.locator('body').innerText().catch(() => ''), e)
+    throw e
   } finally {
     await context.close()
   }
@@ -215,6 +297,7 @@ async function verifyLangWithoutCast() {
       localStorage.setItem('l-ja/game/world-view', '2d')
     })
     const page = await context.newPage()
+    await page.clock.setFixedTime(REAL)
     page.setDefaultTimeout(timeout)
     const errors = []
     page.on('pageerror', err => errors.push(err.message))
@@ -234,24 +317,20 @@ async function verifySlowArtifactDbGate() {
   try {
     await context.addInitScript(() => {
       localStorage.setItem('l-de/game/world-view', '2d')
-      const now = new Date()
-      const curMin = now.getHours() * 60 + now.getMinutes()
-      let offsetMin = 20 * 60 - curMin
-      if (offsetMin <= 0) offsetMin += 24 * 60
+      const offsetMin = 12 * 60 + 15 // REAL = 08:15, alvo 20:30
 
       const base = 'data/users/u-slow/'
       const docs = new Map([
         [base + 'global', { current: 'de', langs: { de: { status: 'focus', level: 'A2' } } }],
-        [base + 'l-de/rpg/npc-clock', { offsetMin }],
-        [base + 'l-de/rpg/npc-memory', {
+        [base + 'l-de/rpg/npc/relogio', { avancoMin: offsetMin }],
+        [base + 'l-de/rpg/npc/memoria', {
           v: 1,
-          porNpc: {
+          npcs: {
             'herr-meier': {
               nomeJogador: 'Lucas',
-              favoresFeitos: [],
-              itensRecebidos: [],
-              ouviuDeOutros: [],
-              notas: [],
+              favores: [],
+              presentes: [],
+              encontros: 1,
             },
           },
         }],
@@ -262,11 +341,11 @@ async function verifySlowArtifactDbGate() {
         doc(path) {
           return {
             async get() {
-              if (path === base + 'l-de/rpg/npc-clock') {
+              if (path === base + 'l-de/rpg/npc/relogio') {
                 await sleep(200)
-              } else if (path === base + 'l-de/rpg/npc-memory') {
+              } else if (path === base + 'l-de/rpg/npc/memoria') {
                 memReads += 1
-                if (memReads === 1) throw new Error('transient-read-error')
+                if (memReads === 2) throw new Error('transient-read-error')
                 await sleep(900)
               }
               return docs.has(path)
@@ -296,6 +375,7 @@ async function verifySlowArtifactDbGate() {
     })
 
     const page = await context.newPage()
+    await page.clock.setFixedTime(REAL)
     page.setDefaultTimeout(timeout)
     const errors = []
     page.on('pageerror', err => errors.push(err.message))
@@ -304,7 +384,7 @@ async function verifySlowArtifactDbGate() {
     await openAdventureCity(page)
 
     // 1ª tentativa falha na leitura da memória: interações ficam bloqueadas até tentar de novo
-    await page.getByText('Não foi possível carregar o relógio e a memória dos moradores.').waitFor()
+    await page.getByText('Não foi possível carregar ou salvar o relógio e a memória dos moradores.').waitFor()
     assert.equal(await page.locator('section[aria-label="Relógio do jogo"]').count(), 0)
     assert.equal(await page.locator('section[aria-label="Onde está cada um agora"]').count(), 0)
 
@@ -316,15 +396,15 @@ async function verifySlowArtifactDbGate() {
     assert.equal(await page.locator('section[aria-label="Relógio do jogo"]').count(), 0)
     assert.equal(await page.locator('section[aria-label="Onde está cada um agora"]').count(), 0)
 
-    // Quando ambas as leituras terminam, a aba libera com o relógio salvo (20h00 / noite)
+    // Quando ambas as leituras terminam, a aba libera com o relógio salvo (20h30 / noite)
     const clockSection = page.locator('section[aria-label="Relógio do jogo"]')
     await clockSection.waitFor()
-    await clockSection.locator('p').getByText(/20h0\d/).waitFor()
+    await clockSection.locator('p').getByText(/20h3\d/).waitFor()
     await clockSection.locator('p').getByText('noite').waitFor()
     await clockSection.getByText('Hora do jogo').waitFor()
 
     // Interagir com outro morador (Herr Ruf) preserva a memória pré-existente de Herr Meier ("Lucas")
-    const praca = page.locator('details').filter({ hasText: 'Münsterplatz (Praça da Catedral)' }).first()
+    const praca = page.locator('details').filter({ hasText: 'Münsterplatz, o mercado da praça' }).first()
     await praca.getByRole('button', { name: 'Herr Ruf', exact: true }).click()
     const fichaRuf = page.locator('article[aria-label="Ficha de Herr Ruf"]')
     await fichaRuf.getByRole('button', { name: 'Conversar' }).click()
@@ -333,12 +413,12 @@ async function verifySlowArtifactDbGate() {
     await conversaRuf.getByRole('button', { name: 'Dizer meu nome', exact: true }).click()
 
     await page.waitForFunction(() => {
-      const m = window.__slowDbDocs?.get('data/users/u-slow/l-de/rpg/npc-memory')
-      return m?.porNpc?.['cidade-res-ruf']?.nomeJogador === 'Marina'
+      const m = window.__slowDbDocs?.get('data/users/u-slow/l-de/rpg/npc/memoria')
+      return m?.npcs?.['cidade-res-ruf']?.nomeJogador === 'Marina'
     })
-    const saved = await page.evaluate(() => window.__slowDbDocs.get('data/users/u-slow/l-de/rpg/npc-memory'))
-    assert.equal(saved.porNpc['herr-meier']?.nomeJogador, 'Lucas', `Memória prévia perdida: ${JSON.stringify(saved)}`)
-    assert.equal(saved.porNpc['cidade-res-ruf']?.nomeJogador, 'Marina')
+    const saved = await page.evaluate(() => window.__slowDbDocs.get('data/users/u-slow/l-de/rpg/npc/memoria'))
+    assert.equal(saved.npcs['herr-meier']?.nomeJogador, 'Lucas', `Memória prévia perdida: ${JSON.stringify(saved)}`)
+    assert.equal(saved.npcs['cidade-res-ruf']?.nomeJogador, 'Marina')
     assert.deepEqual(errors, [])
     return { ok: true, bloqueouAteAmbasLeituras: true, retryAposErro: true, preservouMemoriaPrevia: true, errosPagina: 0 }
   } finally {
@@ -352,13 +432,18 @@ try {
     perfis: {},
   }
   for (const [name, profile] of Object.entries(profiles)) {
+    if (process.env.SHOT_ONLY && name !== process.env.SHOT_ONLY) continue
     resultados.perfis[name] = await runProfile(name, profile)
     console.log('verificado', name, resultados.perfis[name].pracaManha.length, 'manhã ->', resultados.perfis[name].pracaNoite.length, 'noite')
   }
+  if (process.env.SHOT_ONLY && process.env.SHOT_ONLY !== 'gates') { console.log(resultados); process.exitCode = 0 } else {
+  console.log('verificando idioma sem elenco')
   resultados.idiomaSemElenco = await verifyLangWithoutCast()
+  console.log('verificando banco lento')
   resultados.bancoLentoGate = await verifySlowArtifactDbGate()
   await writeFile(`${output}/verificacao.json`, JSON.stringify(resultados, null, 2) + '\n')
   console.log('concluído:', `${output}/verificacao.json`)
+  }
 } finally {
   await browser.close()
 }

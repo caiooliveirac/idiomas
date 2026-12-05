@@ -78,6 +78,8 @@ export interface ComplementoResidente {
   relacoes: readonly RelacaoNpc[]
   preferencias: readonly string[]
   falasExtras?: readonly FalaNpc[]
+  /** Ajustes editoriais de fala sazonal do residente (sem alterar o pacote anterior). */
+  falasPorEvento?: Readonly<Record<string, FalaNpc>>
 }
 
 export interface RelacaoResolvida extends RelacaoNpc {
@@ -149,4 +151,30 @@ export interface ComentarioRelacao {
   motivo: 'favor' | 'presente'
   de: string
   pt: string
+}
+
+/** Encontros opcionais de estudo, conteúdo separado do motor e da rotina. */
+export interface AssuntoNpc {
+  id: string
+  tituloPt: string
+  falaJogadorDe: string
+  falaJogadorPt: string
+  respostaDe: string
+  respostaPt: string
+}
+export interface FavorNpc {
+  id: string
+  lugar: string
+  objetivoIdx: number
+  tituloPt: string
+  pedidoDe: string
+  pedidoPt: string
+  acaoJogadorDe: string
+  acaoJogadorPt: string
+  agradecimentoDe: string
+  agradecimentoPt: string
+}
+export interface EncontroNpc {
+  assuntos: AssuntoNpc[]
+  favor: FavorNpc
 }

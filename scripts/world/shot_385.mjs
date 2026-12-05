@@ -89,7 +89,7 @@ async function align(page, element, offset = 8) {
 }
 
 async function openWorld(context, lang, fixedIso = MORNING_ISO) {
-  await context.addInitScript(({ langCode, isoStr }) => {
+  await context.addInitScript(({ langCode }) => {
     const langs = {
       de: { status: 'later', level: 'B2.1' },
       en: { status: 'later', level: 'B2' },
@@ -97,10 +97,12 @@ async function openWorld(context, lang, fixedIso = MORNING_ISO) {
     }
     localStorage.setItem('id:local/global', JSON.stringify({ current: langCode, langs }))
     localStorage.setItem(`l-${langCode}/game/world-view`, '2d')
-    localStorage.setItem('id:local/rpg/world-clock', JSON.stringify({ offsetMs: 0, fixedIso: isoStr }))
-  }, { langCode: lang, isoStr: fixedIso })
+    if (!localStorage.getItem('id:local/l-' + langCode + '/rpg/npc/relogio'))
+      localStorage.setItem('id:local/l-' + langCode + '/rpg/npc/relogio', JSON.stringify({ avancoMin: 0 }))
+  }, { langCode: lang })
 
   const page = await context.newPage()
+  await page.clock.setFixedTime(new Date(fixedIso))
   page.setDefaultTimeout(timeout)
   const errors = []
   page.on('pageerror', err => errors.push(err.message))
@@ -206,7 +208,7 @@ async function measure(page) {
   })
 }
 
-async function clickWorldPoint(page, pt) {
+async function clickWorldPoint(page, pt, touch = false) {
   const pixel = await canvas(page).evaluate((c, { x, y, z }) => {
     const cam = c.__worldConnected.camera, bounds = c.getBoundingClientRect()
     const proj = cam.position.clone().set(x, y, z).project(cam)
@@ -215,7 +217,8 @@ async function clickWorldPoint(page, pt) {
       y: bounds.top + (1 - proj.y) * bounds.height / 2,
     }
   }, pt)
-  await page.mouse.click(pixel.x, pixel.y)
+  if (touch) await page.touchscreen.tap(pixel.x, pixel.y)
+  else await page.mouse.click(pixel.x, pixel.y)
 }
 
 async function shotScene(page, filename) {
@@ -348,9 +351,27 @@ try {
       assert(celularNoite.poolSize <= 6, 'Pool no Leve deve reutilizar rigs sem ultrapassar 6')
       assert(celularNoite.draws <= 80, `Draw calls à noite no Leve (${celularNoite.draws}) acima do orçamento de 80`)
       assert(celularNoite.triangulos <= 60000, `Triângulos à noite no Leve (${celularNoite.triangulos}) acima do orçamento de 60000`)
+      const alvo = noite.townsfolk.visible.find(v => v.id === 'cidade-res-ruf') || noite.townsfolk.visible[0]
+      await clickWorldPoint(page, { x: alvo.at.x, y: 1.1, z: alvo.at.z }, true)
+      const card = page.locator('div[aria-live="polite"]').filter({ hasText: alvo.name })
+      await card.waitFor()
+      await card.getByRole('button', { name: 'Fechar diálogo' }).click()
+      // Alternar várias vezes avança dias (inclusive domingo→segunda), com o mesmo pool.
+      const sizes = []
+      for (const f of ['Manhã', 'Noite', 'Manhã', 'Noite']) {
+        await page.getByRole('group', { name: 'Hora do jogo' }).getByRole('button', { name: f, exact: true }).click()
+        await waitPhase(page, f === 'Manhã' ? 'manha' : 'noite', 1)
+        sizes.push(await canvas(page).evaluate(c => ({
+          pool: c.__townsfolk.snapshot().poolSize, geo: c.__worldConnected.info.memory.geometries,
+          tex: c.__worldConnected.info.memory.textures,
+        })))
+      }
+      assert(sizes.every(s => s.pool <= 6 && s.geo <= celularNoite.geometrias + 2 && s.tex <= celularNoite.texturas + 1), JSON.stringify(sizes))
       assert.deepEqual(errors, [])
 
       celularInfo = {
+        toqueRealNoMorador: true,
+        poolAposTrocas: sizes,
         horaManha: manha.hourLabel,
         horaNoite: noite.hourLabel,
         nomesManha: manha.townsfolk.visible.filter(v => v.badgeVisible).map(v => v.name),
@@ -383,7 +404,7 @@ try {
     const hostLoad = (await readFile('/proc/loadavg', 'utf8').catch(() => '')).trim().split(' ').slice(0, 3).join(' ')
 
     const medicao = {
-      notaAmbiente: 'Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); compare a medição pareada no mesmo minuto e os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).',
+      notaAmbiente: 'Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); a linha de base pareada é histórica de #390; compare os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).',
       loadavgExecucao: hostLoad || undefined,
       perfil: 'celular 390x760 dpr 2 · modo Leve · de-altstadt',
       antes: BASELINE_ANTES,

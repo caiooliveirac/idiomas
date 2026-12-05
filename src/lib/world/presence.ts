@@ -2,10 +2,9 @@
 // Puro (sem three.js): mapeia LUGARES (routines.ts) para vagas livres de obstáculos por região,
 // escolhe quem aparece na hora do jogo (com posição estável por NPC + vaga) e gera aparência
 // variada e determinística via variants.ts. Regiões sem tabela devolvem lista vazia.
-import { eventById, inWindow } from '../rpg/calendar'
-import { RESIDENTES } from '../rpg/residentes'
-import { LUGARES, ROTINAS, paradeiro, type Rotina } from '../rpg/routines'
-import { VISITANTES_MUNDO, WORLD_NPCS } from '../rpg/stories'
+import { LUGARES } from '../rpg/routines'
+import { ondeEstao, ondeEstaMorador } from '../rpg/npc/presenca'
+import { moradorPorId } from '../rpg/npc/elenco'
 import type { Point } from './region'
 import { HAIR, REGION, hashSeed, variantFor, type Rgb, type Variant } from './variants'
 
@@ -120,155 +119,27 @@ export const PRESENCE_TABLES: Readonly<Record<string, RegionPresenceTable>> = {
   },
 }
 
-// Rotinas complementares de moradores já existentes em WORLD_NPCS (src/lib/rpg/packs/*),
-// mantendo a praça viva de manhã, à tarde e à noite enquanto a API de t1 (src/lib/rpg/npc/) é integrada.
-const TODOS = [0, 1, 2, 3, 4, 5, 6]
-const UTEIS = [1, 2, 3, 4, 5]
-const SEG_SAB = [1, 2, 3, 4, 5, 6]
-
-const EXTRA_FREIBURG_ROTINAS: readonly Rotina[] = [
-  {
-    npc: 'frau-hug', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, preparando o fermento de amanhã' },
-    blocos: [
-      { dias: SEG_SAB, de: '06:30', ate: '13:30', lugar: 'muensterplatz', faz: 'vendendo pão artesanal na banca da feira', evento: 'muenstermarkt' },
-    ],
-  },
-  {
-    npc: 'herr-gruber', folga: { lugar: 'casa', faz: 'em casa, descansando' },
-    blocos: [
-      { dias: SEG_SAB, de: '08:00', ate: '11:30', lugar: 'muensterplatz', faz: 'fazendo compras de manhã na feira', evento: 'muenstermarkt' },
-      { dias: [0], de: '09:30', ate: '11:30', lugar: 'cafe', faz: 'tomando café de domingo' },
-    ],
-  },
-  {
-    npc: 'herr-albiez', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, organizando os registros da feira' },
-    blocos: [
-      { dias: SEG_SAB, de: '06:00', ate: '14:00', lugar: 'muensterplatz', faz: 'conferindo as bancas da praça como Marktmeister', evento: 'muenstermarkt' },
-    ],
-  },
-  {
-    npc: 'jonas-kern', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, testando receitas de pão' },
-    blocos: [
-      { dias: SEG_SAB, de: '07:00', ate: '13:30', lugar: 'muensterplatz', faz: 'na banca nova de pão de fermentação natural', evento: 'muenstermarkt' },
-    ],
-  },
-  {
-    npc: 'loot-frau-pfaff', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa' },
-    blocos: [
-      { dias: SEG_SAB, de: '07:00', ate: '13:00', lugar: 'muensterplatz', faz: 'servindo pães quentes na Münsterplatz', evento: 'muenstermarkt' },
-    ],
-  },
-  {
-    npc: 'loot-frau-woessner', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, catalogando achados' },
-    blocos: [
-      { dias: SEG_SAB, de: '13:30', ate: '18:00', lugar: 'muensterplatz', faz: 'arrumando a mesa de achados antigos da tarde' },
-    ],
-  },
-  {
-    npc: 'loot-herr-faller', folga: { lugar: 'casa', faz: 'em casa, organizando postais' },
-    blocos: [
-      { dias: SEG_SAB, de: '13:30', ate: '17:30', lugar: 'muensterplatz', faz: 'procurando postais antigos na praça' },
-    ],
-  },
-  {
-    npc: 'sol-hartmann', folga: { lugar: 'casa', faz: 'em casa, lendo artigos' },
-    blocos: [
-      { dias: UTEIS, de: '14:00', ate: '17:30', lugar: 'cafe', faz: 'anotando medições solares com um espresso' },
-    ],
-  },
-  {
-    npc: 'pad-ziegler', folga: { lugar: 'casa', faz: 'em casa' },
-    blocos: [
-      { dias: UTEIS, de: '15:00', ate: '17:30', lugar: 'gerberau', faz: 'caminhando junto ao Bächle depois do expediente' },
-    ],
-  },
-  {
-    npc: 'astro-albrecht', folga: { lugar: 'casa', faz: 'em casa, preparando mapas celestes' },
-    blocos: [
-      { dias: TODOS, de: '19:00', ate: '23:00', lugar: 'muensterplatz', faz: 'observando as estrelas da praça antes de subir ao observatório' },
-    ],
-  },
-  {
-    npc: 'gui-burkart', folga: { lugar: 'casa', faz: 'em casa, poupando a voz' },
-    blocos: [
-      { dias: TODOS, de: '19:00', ate: '22:00', lugar: 'muensterplatz', faz: 'revisando o roteiro do passeio noturno na praça' },
-      { dias: SEG_SAB, de: '14:00', ate: '17:00', lugar: 'gerberau', faz: 'guiando visitantes pelas ruelas da Gerberau' },
-    ],
-  },
-  {
-    npc: 'astro-vogt', trabalho: 'archiv', folga: { lugar: 'casa', faz: 'em casa, lendo' },
-    blocos: [
-      { dias: UTEIS, de: '10:00', ate: '16:00', lugar: 'archiv', faz: 'consultando catálogos antigos no arquivo' },
-      { dias: TODOS, de: '19:00', ate: '21:30', lugar: 'muensterplatz', faz: 'dando sua volta noturna pela Münsterplatz' },
-    ],
-  },
-  {
-    npc: 'rom-valentina', folga: { lugar: 'casa', faz: 'em casa, ouvindo discos' },
-    blocos: [
-      { dias: TODOS, de: '19:00', ate: '23:00', lugar: 'weinstube', faz: 'conversando depois da aula de tango' },
-      { dias: [6, 0], de: '15:00', ate: '18:00', lugar: 'cafe', faz: 'tomando café da tarde na praça' },
-    ],
-  },
-  {
-    npc: 'casa-paula', folga: { lugar: 'casa', faz: 'estudando em casa' },
-    blocos: [
-      { dias: TODOS, de: '19:00', ate: '22:30', lugar: 'cafe', faz: 'revisando anotações de medicina com um chá quente' },
-    ],
-  },
-  {
-    npc: 'casa-timo', folga: { lugar: 'casa', faz: 'em casa, preparando faixas' },
-    blocos: [
-      { dias: TODOS, de: '19:30', ate: '23:30', lugar: 'weinstube', faz: 'encontrando amigos no Stammtisch antes do turno' },
-    ],
-  },
-]
-
-const customSources = new Map<string, NpcPresenceSource>()
-
-/** Ponto de integração para a API de t1 (src/lib/rpg/npc/) substituir a fonte de presença por região. */
-export function registerPresenceSource(regionId: string, source: NpcPresenceSource | null) {
-  if (source) customSources.set(regionId, source)
-  else customSources.delete(regionId)
-}
-
-function visitorPresent(npcId: string, d: Date): boolean {
-  const evId = VISITANTES_MUNDO[npcId]
-  if (!evId) return true
-  const ev = eventById(evId)
-  return !!ev && inWindow(ev, d)
-}
-
+/** A mesma projeção da Cidade; não há um elenco ou agenda exclusivo do 3D. */
 export function defaultFreiburgSource(dataDoJogo: Date): NpcPresenceEntry[] {
-  const out: NpcPresenceEntry[] = []
-  const seen = new Set<string>()
-  const push = (entry: NpcPresenceEntry) => {
-    if (seen.has(entry.id)) return
-    seen.add(entry.id)
-    out.push(entry)
-  }
+  return ondeEstao('de', dataDoJogo, 'de-altstadt')
+    .filter(p => p.naCidade)
+    .map(p => ({ id: p.npc, name: p.morador.nome, rolePt: p.morador.profissao, placeId: p.lugar.id, activityPt: p.faz }))
+}
 
-  for (const res of RESIDENTES) {
-    const p = paradeiro(res.rotina, dataDoJogo)
-    if (!p.trabalhando) continue
-    push({ id: res.id, name: res.nome, rolePt: res.papel, placeId: p.lugar.id, activityPt: p.faz })
-  }
-
-  for (const rot of ROTINAS) {
-    const npc = WORLD_NPCS[rot.npc]
-    if (!npc || !visitorPresent(rot.npc, dataDoJogo)) continue
-    const p = paradeiro(rot, dataDoJogo)
-    push({ id: rot.npc, name: npc.nome, rolePt: npc.papel, placeId: p.lugar.id, activityPt: p.faz })
-  }
-
-  for (const rot of EXTRA_FREIBURG_ROTINAS) {
-    const npc = WORLD_NPCS[rot.npc]
-    if (!npc) continue
-    const p = paradeiro(rot, dataDoJogo)
-    if (!p.trabalhando) continue
-    push({ id: rot.npc, name: npc.nome, rolePt: npc.papel, placeId: p.lugar.id, activityPt: p.faz })
-  }
-
-  return out
+// As entradas de missões continuam no local antigo (DC-20), mas seus corpos só
+// aparecem quando a ficha canônica indica que o morador está ali. A etiqueta é de lugar/rota.
+const ANCORAS_FIXAS: Readonly<Record<string, { npc: string; lugar: string; label: string }>> = {
+  mercado: { npc: 'frau-yilmaz', lugar: 'muensterplatz', label: 'Banca de frutas · missão' },
+  keller: { npc: 'frau-keller', lugar: 'casa', label: 'Casa da Frau Keller' },
+}
+export function ancoraFixa(regionId: string, residentId: string) {
+  return regionId === 'de-altstadt' && Object.hasOwn(ANCORAS_FIXAS, residentId) ? ANCORAS_FIXAS[residentId] : undefined
+}
+export function corpoFixoPresente(regionId: string, residentId: string, d: Date) {
+  const a = ancoraFixa(regionId, residentId)
+  if (!a) return true
+  const m = moradorPorId(a.npc, 'de')
+  return !!m && ondeEstaMorador(m, d).lugar.id === a.lugar
 }
 
 const toByte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)))
@@ -307,11 +178,11 @@ export function presentes(
   limite = 8,
   source?: NpcPresenceSource,
 ): PresentTownsfolk[] {
-  const table = PRESENCE_TABLES[regionId]
-  const cap = Math.max(0, Math.floor(limite))
+  const table = Object.hasOwn(PRESENCE_TABLES, regionId) ? PRESENCE_TABLES[regionId] : undefined
+  const cap = Number.isFinite(limite) ? Math.max(0, Math.floor(limite)) : 0
   if (!table || cap === 0) return []
 
-  const resolver = source || customSources.get(regionId) || (regionId === 'de-altstadt' ? defaultFreiburgSource : null)
+  const resolver = source || (regionId === 'de-altstadt' ? defaultFreiburgSource : null)
   if (!resolver) return []
 
   const byPlace = new Map<string, NpcPresenceEntry[]>()
@@ -393,7 +264,7 @@ export function presentes(
 
 /** Todos os pontos cadastrados para uma região (útil para validação contra obstáculos). */
 export function regionSpots(regionId: string): { placeId: string; spot: PlaceSpot }[] {
-  const table = PRESENCE_TABLES[regionId]
+  const table = Object.hasOwn(PRESENCE_TABLES, regionId) ? PRESENCE_TABLES[regionId] : undefined
   if (!table) return []
   return Object.entries(table.spots).flatMap(([placeId, spots]) => spots.map(spot => ({ placeId, spot })))
 }

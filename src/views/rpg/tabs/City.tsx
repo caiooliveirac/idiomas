@@ -3,7 +3,7 @@
 // o elenco completo agrupado por lugar com ficha e encontro em alemão (Moradores.tsx) e alinha toda
 // a aba (feira aberta, o que se ouve, mural, eventos) à hora do jogo. Idiomas sem elenco seguem como antes.
 // Nada aqui paga XP (D-84).
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
 import * as db from '../../../lib/store'
@@ -15,29 +15,16 @@ import { DIAS_PT, ROTINAS, ondeEsta, proximaVez, quandoPt } from '../../../lib/r
 import { loadVisto, mural, novidades, saveVisto, type Aviso, type Novidade } from '../../../lib/rpg/acontecimentos'
 import { ouvidos } from '../../../lib/rpg/residentes'
 import { emptyInventory, type Inventory } from '../../../lib/rpg/items'
-import { INV_PATH, loadRun } from '../../../lib/rpg/save'
+import { INV_PATH, cleanInventory, loadRun } from '../../../lib/rpg/save'
 import { minkaQuest } from '../../../lib/rpg/packs/cidade-minka'
 import { VISITANTES_MUNDO, WORLD_NPCS } from '../../../lib/rpg/stories'
 import {
-  PERIODO_PT,
-  defaultClock,
-  elencoDoIdioma,
-  emptyMemoryStore,
-  formatGameTime,
-  gameNow,
-  isRealTime,
-  loadClock,
-  loadMemory,
-  periodoDe,
-  resetToRealTime,
-  saveClock,
-  saveMemory,
-  waitHours,
-  waitUntilPeriod,
-  type GameClockState,
-  type NpcMemoryStore,
-  type Periodo,
-} from '../../../lib/rpg/vidaMoradores'
+  avancar, agoraDoJogo, elenco as elencoDoIdioma, esperarAte, formatarHora,
+  loadEstadoNpc, memoriaVazia, relogioInicial, saveRelogio, saveMemoria, salvarPresente,
+  periodoDoDia, voltarAHoraReal, type RelogioEstado, type MemoriaMundo, type Morador,
+} from '../../../lib/rpg/npc'
+import { PERIODO_PT } from '../../../lib/rpg/npc/interacoes'
+import type { Momento } from '../../../lib/rpg/calendar'
 import { Moradores, RelogioJogo } from './Moradores'
 
 const REGIAO = 'de-altstadt'
@@ -49,21 +36,24 @@ export interface CityProps {
   lang?: string
   inv?: Inventory
   onInv?: (inv: Inventory) => void
+  onBusy?: (busy: boolean | 'retry') => void
   onPlay: (questId: string) => void
 }
 
-export function City({ lang = app.global.current, inv = emptyInventory(), onInv, onPlay }: CityProps) {
+export function City({ lang = app.global.current, inv = emptyInventory(), onInv, onBusy, onPlay }: CityProps) {
   const elenco = useMemo(() => elencoDoIdioma(lang), [lang])
   const temElenco = elenco.length > 0
 
   const [realNow, setRealNow] = useState(() => new Date())
-  const [npcState, setNpcState] = useState<{ lang: string; clock: GameClockState; memory: NpcMemoryStore } | null>(null)
+  const [npcState, setNpcState] = useState<{ lang: string; clock: RelogioEstado; memory: MemoriaMundo } | null>(null)
   const [loadErr, setLoadErr] = useState(false)
   const [retrySeq, setRetrySeq] = useState(0)
+  const saving = useRef(false)
+  const [busy, setBusy] = useState(false)
   const [focoMorador, setFocoMorador] = useState(false)
 
   // o relógio anda enquanto a aba está aberta (feira fecha, moradores trocam de lugar)
-  useEffect(() => { const t = setInterval(() => setRealNow(new Date()), 60_000); return () => clearInterval(t) }, [])
+  useEffect(() => { const t = setInterval(() => setRealNow(new Date()), 15_000); return () => clearInterval(t) }, [])
 
   // relógio e memória chegam juntos antes de liberar interações, para nenhuma ação salvar por cima
   // de um registro ainda não lido (mesmo padrão de Adventure para inventário e progresso)
@@ -75,12 +65,16 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
       return
     }
     let live = true
-    setNpcState(prev => (prev?.lang === lang ? prev : null))
+    setNpcState(null)
     setLoadErr(false)
     setFocoMorador(false)
-    Promise.all([loadClock(lang), loadMemory(lang)]).then(([c, m]) => {
+    loadEstadoNpc(lang).then(async ({ relogio, memoria, inv: recuperado }) => {
+      const atual = recuperado ?? (retrySeq > 0 ? cleanInventory(await db.get(INV_PATH)) : undefined)
       if (!live) return
-      setNpcState({ lang, clock: c, memory: m })
+      if (atual) onInv?.(atual)
+      setRealNow(new Date())
+      setNpcState({ lang, clock: relogio, memory: memoria })
+      onBusy?.(false)
     }).catch(() => {
       if (!live) return
       setLoadErr(true)
@@ -89,27 +83,48 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
   }, [lang, temElenco, retrySeq])
 
   const estadoPronto = !temElenco || npcState?.lang === lang
-  const clock = npcState?.lang === lang ? npcState.clock : defaultClock()
-  const memory = npcState?.lang === lang ? npcState.memory : emptyMemoryStore()
-  const agora = useMemo(() => (temElenco && npcState?.lang === lang ? gameNow(npcState.clock, realNow) : realNow), [temElenco, npcState, lang, realNow])
+  const clock = npcState?.lang === lang ? npcState.clock : relogioInicial()
+  const memory = npcState?.lang === lang ? npcState.memory : memoriaVazia()
+  const agora = useMemo(() => (temElenco && npcState?.lang === lang ? agoraDoJogo(npcState.clock, realNow) : realNow), [temElenco, npcState, lang, realNow])
 
-  const commitClock = (next: GameClockState) => {
-    if (!temElenco || npcState?.lang !== lang) return
-    setNpcState(prev => (prev && prev.lang === lang ? { ...prev, clock: next } : prev))
-    void saveClock(lang, next)
+  // Confirma só depois da gravação. A trava síncrona também cobre dois toques antes do rerender.
+  const persist = async (action: () => Promise<void>, affectsInventory = false) => {
+    if (saving.current || npcState?.lang !== lang) return false
+    saving.current = true
+    setBusy(true)
+    onBusy?.(true)
+    let failed = false
+    try {
+      await action()
+      return true
+    } catch {
+      // Um presente pode ter sido interrompido entre os dois documentos. Releia o journal
+      // antes de permitir outra ação; jamais continue usando o snapshot da bolsa antigo.
+      failed = true
+      setNpcState(null)
+      setLoadErr(true)
+      return false
+    } finally {
+      saving.current = false
+      setBusy(false)
+      onBusy?.(failed && affectsInventory ? 'retry' : false)
+    }
   }
 
-  const commitMemory = (next: NpcMemoryStore) => {
-    if (!temElenco || npcState?.lang !== lang) return
-    setNpcState(prev => (prev && prev.lang === lang ? { ...prev, memory: next } : prev))
-    void saveMemory(lang, next)
-  }
-
-  const commitInv = (next: Inventory) => {
-    onInv?.(next)
-    // garante persistência imediata mesmo se a página recarregar logo após dar um item
-    void db.put(INV_PATH, next, 0)
-  }
+  const commitClock = (next: RelogioEstado) => persist(async () => {
+    await saveRelogio(lang, next)
+    setRealNow(new Date())
+    setNpcState(prev => prev?.lang === lang ? { ...prev, clock: next } : prev)
+  })
+  const commitMemory = (next: MemoriaMundo) => persist(async () => {
+    await saveMemoria(lang, next)
+    setNpcState(prev => prev?.lang === lang ? { ...prev, memory: next } : prev)
+  })
+  const commitGift = (npc: Morador, itemId: string) => persist(async () => {
+    const next = await salvarPresente(lang, memory, inv, npc, itemId, agoraDoJogo(clock, new Date()))
+    onInv?.(next.inv)
+    setNpcState(prev => prev?.lang === lang ? { ...prev, memory: next.memoria } : prev)
+  }, true)
 
   const [minkaFeita, setMinkaFeita] = useState<boolean | null>(null)
   const [news, setNews] = useState<Novidade[] | null>(null)
@@ -120,12 +135,12 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
   const avisos = useMemo(() => minkaFeita === null ? [] : mural(agora, { minkaFeita }), [minkaFeita, dia])
   // novidades: compara com a última visita e marca esta como vista (uma vez por abertura da aba)
   useEffect(() => {
-    if (minkaFeita === null || news || !estadoPronto) return
+    if (minkaFeita === null || news || !estadoPronto || !temElenco) return
     let live = true
     loadVisto().then(v => {
       if (!live) return
       setNews(novidades(v, agora, avisos, VISITANTES_MUNDO, WORLD_NPCS))
-      saveVisto({ data: iso(agora), avisos: [...new Set([...(v?.avisos || []), ...avisos.map(a => a.id)])] })
+      if (clock.avancoMin === 0) saveVisto({ data: iso(agora), avisos: [...new Set([...(v?.avisos || []), ...avisos.map(a => a.id)])] })
     }).catch(() => { if (live) setNews([]) })
     return () => { live = false }
   }, [minkaFeita, estadoPronto])
@@ -134,7 +149,7 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
     if (loadErr) {
       return (
         <div className="grid gap-2">
-          <p className="text-[14px] text-muted">Não foi possível carregar o relógio e a memória dos moradores.</p>
+          <p className="text-[14px] text-muted">Não foi possível carregar ou salvar o relógio e a memória dos moradores.</p>
           <div>
             <button type="button" className="btn sm" onClick={() => setRetrySeq(n => n + 1)}>Tentar novamente</button>
           </div>
@@ -157,20 +172,22 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
 
   return (
     <div className="grid gap-4">
+      {busy && <p role="status" className="text-muted text-[13px]">Salvando…</p>}
       {temElenco ? (
         focoMorador ? (
           <p className="text-[13px] text-muted flex flex-wrap items-center justify-between gap-2">
-            <span><b>Freiburg</b> · {DIAS_PT[agora.getDay()]} · <b className="num">{formatGameTime(agora)}</b> · {PERIODO_PT[periodoDe(agora)]}</span>
-            <span className="tag">{isRealTime(clock) ? 'Hora real' : 'Hora do jogo'}</span>
+            <span><b>Freiburg</b> · {DIAS_PT[agora.getDay()]} · <b className="num">{formatarHora(agora).replace(':', 'h')}</b> · {PERIODO_PT[periodoDoDia(agora)]}</span>
+            <span className="tag">{clock.avancoMin === 0 ? 'Hora real' : 'Hora do jogo'}</span>
           </p>
         ) : (
           <div className="grid gap-1.5">
             <RelogioJogo
               agora={agora}
               clock={clock}
-              onEsperarHora={() => commitClock(waitHours(clock, 1))}
-              onEsperarPeriodo={(p: Periodo) => commitClock(waitUntilPeriod(clock, p, realNow))}
-              onVoltarReal={() => commitClock(resetToRealTime())}
+              onEsperarHora={() => { void commitClock(avancar(clock, 60)) }}
+              onEsperarPeriodo={(p: Momento) => { const real = new Date(); void commitClock(esperarAte(clock, real, p)) }}
+              onVoltarReal={() => { void commitClock(voltarAHoraReal()) }}
+              busy={busy}
             />
             {resumoHoje && <p className="text-[12.5px] text-muted px-0.5">{resumoHoje}.</p>}
           </div>
@@ -181,13 +198,15 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
 
       {temElenco && (
         <Moradores
+          key={lang}
           lang={lang}
           agora={agora}
           elenco={elenco}
           memory={memory}
           inv={inv}
           onMemory={commitMemory}
-          onInv={commitInv}
+          onGift={onInv ? commitGift : undefined}
+          busy={busy}
           onFocusChange={setFocoMorador}
         />
       )}
@@ -249,7 +268,7 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
             <div className="flex flex-wrap gap-2 mt-2">
               <button className="btn sm ghost" onClick={() => speak([{ text: a.de, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
               <button className="btn sm ghost" aria-pressed={aberto === a.id} onClick={() => setAberto(x => x === a.id ? null : a.id)}>Resumo</button>
-              {a.abre && <button className="btn sm" onClick={() => onPlay(a.abre!)}>Ajudar</button>}
+              {a.abre && <button className="btn sm" disabled={busy} onClick={() => onPlay(a.abre!)}>Ajudar</button>}
             </div>
           </div>)}
         </section>

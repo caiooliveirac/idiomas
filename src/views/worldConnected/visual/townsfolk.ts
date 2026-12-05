@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { heightAt, type Point, type RegionDef } from '../../../lib/world/region'
 import { presentes, regionSpots, type PresentTownsfolk, type TownsfolkColors } from '../../../lib/world/presence'
 import { person, type KitLoader, type Rig } from '../../world3d/build'
-import type { RegionResources } from '../resources'
+import { RegionResources } from '../resources'
 import type { DayPhase, Quality } from './render'
 
 export const TOWNSFOLK_CAP_LEVE = 6
@@ -44,7 +44,8 @@ export interface TownsfolkSceneHandle {
 
 export interface WorldVisualContext {
   getDate: () => Date
-  onTownsfolkReady?: (handle: TownsfolkSceneHandle | null) => void
+  onTownsfolkReady?: (handle: TownsfolkSceneHandle) => void
+  onTownsfolkDisposed?: (handle: TownsfolkSceneHandle) => void
 }
 
 export interface TownsfolkPickOccluders {
@@ -265,7 +266,14 @@ export async function createTownsfolkLayer(
         model: 'worker',
         colors: { Shirt: '#607e75', Pants: '#555e53', Skin: '#deb08a', Hair: '#533e32' },
       }, '', undefined, getKit)
-      if (disposed) return
+      if (disposed) {
+        // O mount pode ter sido descartado enquanto person() resolvia.
+        const orphan = new RegionResources()
+        orphan.add(rig.root)
+        orphan.animate(rig.mixer)
+        orphan.dispose()
+        return
+      }
       rig.root.traverse(o => { o.castShadow = false })
       const { colorAttr, ranges } = combinePooledWorker(rig.root, owned)
       let fallbackBody: T.MeshStandardMaterial | null = null
@@ -295,15 +303,21 @@ export async function createTownsfolkLayer(
     for (let i = 0; i < pool.length; i++) {
       const slot = pool[i]
       const next = list[i] || null
+      if (slot.assigned?.id === next?.id && slot.assigned?.slotId === next?.slotId) {
+        slot.assigned = next
+        continue // sem repintar buffers/texturas a cada minuto quando nada mudou
+      }
+      // Desligue a sombra da posição anterior mesmo quando o substituto fica fora do alcance.
+      if (shadows && slot.visible) {
+        contactPose.makeScale(0, 1, 0)
+        shadows.setMatrixAt(i, contactPose)
+        dirtyShadows = true
+      }
       slot.assigned = next
+      slot.badge.visible = false
       if (!next) {
         slot.rig.root.visible = false
         slot.badge.visible = false
-        if (slot.visible && shadows) {
-          contactPose.makeScale(0, 1, 0)
-          shadows.setMatrixAt(i, contactPose)
-          dirtyShadows = true
-        }
         slot.visible = false
         continue
       }
@@ -322,7 +336,7 @@ export async function createTownsfolkLayer(
   }
 
   function bucketKey(d: Date, cap: number) {
-    return `${region.id}:${d.getFullYear()}-${d.getMonth()}-${d.getDate()}:${d.getHours()}:${Math.floor(d.getMinutes() / 15)}:${cap}`
+    return `${region.id}:${d.getFullYear()}-${d.getMonth()}-${d.getDate()}:${d.getHours()}:${d.getMinutes()}:${cap}`
   }
 
   async function syncNow(d: Date, cap: number) {
@@ -333,7 +347,7 @@ export async function createTownsfolkLayer(
     try {
       const list = presentes(region.id, d, cap)
       if (list.length > pool.length) await growPoolTo(list.length)
-      if (disposed) return
+      if (disposed || cap !== desiredCap || key !== bucketKey(getDate(), cap)) return
       appliedKey = key
       applyList(list)
     } finally {
@@ -347,7 +361,7 @@ export async function createTownsfolkLayer(
   const handle: TownsfolkSceneHandle = {
     regionId: region.id,
     pick(clientX, clientY, canvas) {
-      if (!hasTable || !lastCamera) return null
+      if (disposed || !hasTable || !lastCamera || bucketKey(getDate(), desiredCap) !== appliedKey) return null
       const rect = canvas.getBoundingClientRect()
       if (!rect.width || !rect.height) return null
       ndc.set(2 * (clientX - rect.left) / rect.width - 1, 1 - 2 * (clientY - rect.top) / rect.height)
@@ -446,7 +460,14 @@ export async function createTownsfolkLayer(
   owned.own({
     dispose() {
       disposed = true
-      context?.onTownsfolkReady?.(null)
+      lastCamera = null
+      for (const slot of pool) {
+        slot.rig.root.removeFromParent()
+        slot.badge.removeFromParent()
+      }
+      pool.length = 0
+      shadows?.removeFromParent()
+      context?.onTownsfolkDisposed?.(handle)
     },
   })
 
