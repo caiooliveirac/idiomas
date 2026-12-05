@@ -578,6 +578,276 @@
    "voice": "kaGxVtjLwllv1bi2GFag",
    "bytes": 95755,
    "sha256": "7fc0b25f117854eb4c5772e4471564e7ec48a7c4706aa364ca758b558ffb327f"
+  },
+  {
+   "id": "luna-keller-bitte-a0",
+   "key": "luna/keller-bitte/A0",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[warmly] Hallo! Das ist Luna. [sighs] Mein Knie tut heute weh. [hopeful] Gehen Sie mit Luna in den Park? Bitte!",
+   "de": "Hallo! Das ist Luna. Mein Knie tut heute weh. Gehen Sie mit Luna in den Park? Bitte!",
+   "pt": "Olá! Esta é a Luna. Meu joelho está doendo hoje. Você vai com a Luna ao parque? Por favor!",
+   "file": "luna-keller-bitte-a0.mp3"
+  },
+  {
+   "id": "luna-keller-bitte-b1",
+   "key": "luna/keller-bitte/B1",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[warmly] Ach, wie schön, dass Sie vorbeikommen! [sighs] Mein Knie macht heute wieder Ärger, und Luna wartet schon seit dem Frühstück auf ihren Spaziergang. [hopeful] Hätten Sie Lust, mit ihr eine Runde durch den Stadtgarten zu drehen? Die Leine hängt an der Tür.",
+   "de": "Ach, wie schön, dass Sie vorbeikommen! Mein Knie macht heute wieder Ärger, und Luna wartet schon seit dem Frühstück auf ihren Spaziergang. Hätten Sie Lust, mit ihr eine Runde durch den Stadtgarten zu drehen? Die Leine hängt an der Tür.",
+   "pt": "Ah, que bom que você passou! Meu joelho está incomodando de novo, e a Luna espera o passeio desde o café da manhã. Teria vontade de dar uma volta com ela pelo Stadtgarten? A guia está pendurada na porta.",
+   "file": "luna-keller-bitte-b1.mp3"
+  },
+  {
+   "id": "luna-keller-dank-a0",
+   "key": "luna/keller-dank/A0",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[happy] Danke schön! Luna ist so froh. [warmly] Kommen Sie morgen wieder mit?",
+   "de": "Danke schön! Luna ist so froh. Kommen Sie morgen wieder mit?",
+   "pt": "Muito obrigada! A Luna está tão feliz. Você vem junto de novo amanhã?",
+   "file": "luna-keller-dank-a0.mp3"
+  },
+  {
+   "id": "luna-keller-dank-b1",
+   "key": "luna/keller-dank/B1",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[happy] Danke Ihnen! [laughs softly] So müde und zufrieden habe ich Luna lange nicht gesehen. [warmly] Irgendwann zeige ich Ihnen ihren Lieblingsweg am Schlossberg – aber nur, wenn Sie Lust haben!",
+   "de": "Danke Ihnen! So müde und zufrieden habe ich Luna lange nicht gesehen. Irgendwann zeige ich Ihnen ihren Lieblingsweg am Schlossberg – aber nur, wenn Sie Lust haben!",
+   "pt": "Obrigada! Fazia tempo que eu não via a Luna tão cansada e contente. Um dia eu te mostro o caminho preferido dela no Schlossberg, mas só se você tiver vontade!",
+   "file": "luna-keller-dank-b1.mp3"
+  },
+  {
+   "id": "luna-keller-sorge-a0",
+   "key": "luna/keller-sorge/A0",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[panicked] Hilfe! Luna ist verletzt, die Pfote! [urgent] Bitte, zur Tierärztin, sofort!",
+   "de": "Hilfe! Luna ist verletzt, die Pfote! Bitte, zur Tierärztin, sofort!",
+   "pt": "Socorro! A Luna se machucou, a pata! Por favor, para a veterinária, já!",
+   "file": "luna-keller-sorge-a0.mp3"
+  },
+  {
+   "id": "luna-keller-sorge-b1",
+   "key": "luna/keller-sorge/B1",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[relieved] Gut, dass Sie da sind! [worried] Luna ist an der Dreisam in eine Glasscherbe getreten, die Pfote blutet. Die Praxis von Dr. Aydin ist gleich um die Ecke. Kommen Sie mit? [shaky] Ich bin ganz durcheinander.",
+   "de": "Gut, dass Sie da sind! Luna ist an der Dreisam in eine Glasscherbe getreten, die Pfote blutet. Die Praxis von Dr. Aydin ist gleich um die Ecke. Kommen Sie mit? Ich bin ganz durcheinander.",
+   "pt": "Que bom que você está aqui! A Luna pisou num caco de vidro na beira do Dreisam, a pata está sangrando. A clínica da Dr. Aydin é logo ali na esquina. Você vem junto? Estou muito nervosa.",
+   "file": "luna-keller-sorge-b1.mp3"
+  },
+  {
+   "id": "luna-tieraerztin-a0",
+   "key": "luna/tieraerztin/A0",
+   "npc": "dr-aydin",
+   "sit": "luna",
+   "say": "[calmly] Die Pfote ist okay. Luna braucht Ruhe. [firmly] Die Pfote nicht nass machen! [reassuring] Und in drei Tagen wieder hier, bitte.",
+   "de": "Die Pfote ist okay. Luna braucht Ruhe. Die Pfote nicht nass machen! Und in drei Tagen wieder hier, bitte.",
+   "pt": "A pata está bem. A Luna precisa de descanso. Não molhe a pata! E volte aqui daqui a três dias, por favor.",
+   "file": "luna-tieraerztin-a0.mp3"
+  },
+  {
+   "id": "luna-tieraerztin-b1",
+   "key": "luna/tieraerztin/B1",
+   "npc": "dr-aydin",
+   "sit": "luna",
+   "say": "[reassuring] Zum Glück nichts Schlimmes. [calmly] Der Verband sollte trocken bleiben, also bei Regen lieber nur kurz raus. Toben darf sie ein paar Tage nicht. Kommen Sie bitte in drei Tagen zur Kontrolle.",
+   "de": "Zum Glück nichts Schlimmes. Der Verband sollte trocken bleiben, also bei Regen lieber nur kurz raus. Toben darf sie ein paar Tage nicht. Kommen Sie bitte in drei Tagen zur Kontrolle.",
+   "pt": "Por sorte, nada grave. O curativo deveria ficar seco, então na chuva é melhor sair só um pouquinho. Correr e brincar ela não pode por uns dias. Voltem daqui a três dias para revisão, por favor.",
+   "file": "luna-tieraerztin-b1.mp3"
+  },
+  {
+   "id": "luna-keller-tierheim-a0",
+   "key": "luna/keller-tierheim/A0",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[softly] Luna kommt aus dem Tierheim. Sie war klein und hatte Angst. [warmly] Jetzt ist sie meine Familie.",
+   "de": "Luna kommt aus dem Tierheim. Sie war klein und hatte Angst. Jetzt ist sie meine Familie.",
+   "pt": "A Luna veio do abrigo de animais. Ela era pequena e tinha medo. Agora ela é minha família.",
+   "file": "luna-keller-tierheim-a0.mp3"
+  },
+  {
+   "id": "luna-keller-tierheim-b1",
+   "key": "luna/keller-tierheim/B1",
+   "npc": "frau-keller",
+   "sit": "luna",
+   "say": "[nostalgic] Wissen Sie, als meine Tochter nach Hamburg gezogen ist, war die Wohnung plötzlich so still. [softly] Da habe ich Luna aus dem Tierheim geholt. Sie hatte vor allem Angst, sogar vor der Straßenbahn. [warmly] Seitdem gehen wir jeden Tag hier hoch.",
+   "de": "Wissen Sie, als meine Tochter nach Hamburg gezogen ist, war die Wohnung plötzlich so still. Da habe ich Luna aus dem Tierheim geholt. Sie hatte vor allem Angst, sogar vor der Straßenbahn. Seitdem gehen wir jeden Tag hier hoch.",
+   "pt": "Sabe, quando minha filha se mudou para Hamburgo, o apartamento de repente ficou tão quieto. Aí eu fui buscar a Luna no abrigo. Ela tinha medo de tudo, até do bonde. Desde então, a gente sobe aqui todo dia.",
+   "file": "luna-keller-tierheim-b1.mp3"
+  },
+  {
+   "id": "luna-greet-primeira",
+   "key": "luna/greet/primeira",
+   "npc": "frau-keller",
+   "sit": "greet",
+   "say": "[warmly] Hallo! Ich bin Frau Keller, Ihre Nachbarin. [laughs softly] Und das hier ist Luna.",
+   "de": "Hallo! Ich bin Frau Keller, Ihre Nachbarin. Und das hier ist Luna.",
+   "pt": "Olá! Eu sou a Frau Keller, sua vizinha. E esta aqui é a Luna.",
+   "file": "luna-greet-primeira.mp3"
+  },
+  {
+   "id": "luna-greet-reencontro",
+   "key": "luna/greet/reencontro",
+   "npc": "frau-keller",
+   "sit": "greet",
+   "say": "[delighted] Ach, schön, Sie wiederzusehen! [laughs] Luna hat Sie sofort erkannt.",
+   "de": "Ach, schön, Sie wiederzusehen! Luna hat Sie sofort erkannt.",
+   "pt": "Ah, que bom te ver de novo! A Luna te reconheceu na hora.",
+   "file": "luna-greet-reencontro.mp3"
+  },
+  {
+   "id": "luna-greet-depois-recusa",
+   "key": "luna/greet/depois-recusa",
+   "npc": "frau-keller",
+   "sit": "greet",
+   "say": "[kindly] Kein Problem! Ein andermal vielleicht.",
+   "de": "Kein Problem! Ein andermal vielleicht.",
+   "pt": "Sem problema! Quem sabe outra hora.",
+   "file": "luna-greet-depois-recusa.mp3"
+  },
+  {
+   "id": "luna-greet-depois-capitulo",
+   "key": "luna/greet/depois-capitulo",
+   "npc": "frau-keller",
+   "sit": "greet",
+   "say": "[warmly] Danke noch mal für heute! [whispers] Luna schläft schon.",
+   "de": "Danke noch mal für heute! Luna schläft schon.",
+   "pt": "Obrigada de novo por hoje! A Luna já está dormindo.",
+   "file": "luna-greet-depois-capitulo.mp3"
+  },
+  {
+   "id": "luna-greet-rotina",
+   "key": "luna/greet/rotina",
+   "npc": "frau-keller",
+   "sit": "greet",
+   "say": "[cheerful] Hallo! Luna freut sich, Sie zu sehen.",
+   "de": "Hallo! Luna freut sich, Sie zu sehen.",
+   "pt": "Olá! A Luna fica feliz em te ver.",
+   "file": "luna-greet-rotina.mp3"
+  },
+  {
+   "id": "feira-brandt-uhr-a0",
+   "key": "feira-relogio/brandt-uhr/A0",
+   "npc": "herr-brandt",
+   "sit": "feira",
+   "say": "[excited] Schauen Sie! Eine Kuckucksuhr, sehr alt. [sighs] Aber der Kuckuck fehlt. [proudly] Sie ist für die Ausstellung.",
+   "de": "Schauen Sie! Eine Kuckucksuhr, sehr alt. Aber der Kuckuck fehlt. Sie ist für die Ausstellung.",
+   "pt": "Olhe! Um relógio cuco, muito antigo. Mas falta o cuco. É para a exposição.",
+   "file": "feira-brandt-uhr-a0.mp3"
+  },
+  {
+   "id": "feira-brandt-uhr-b1",
+   "key": "feira-relogio/brandt-uhr/B1",
+   "npc": "herr-brandt",
+   "sit": "feira",
+   "say": "[excited] Die hier habe ich letzte Woche auf einem Dachboden in Herdern gefunden. [thoughtfully] Schwarzwald, schätze ich, über hundert Jahre alt. [sighs] Leider fehlt der Kuckuck, und das Etikett ist kaum lesbar. [conspiratorially] Wenn Sie sie bis zur Ausstellung im Kaufhaus zum Laufen bringen, gehört sie Ihnen.",
+   "de": "Die hier habe ich letzte Woche auf einem Dachboden in Herdern gefunden. Schwarzwald, schätze ich, über hundert Jahre alt. Leider fehlt der Kuckuck, und das Etikett ist kaum lesbar. Wenn Sie sie bis zur Ausstellung im Kaufhaus zum Laufen bringen, gehört sie Ihnen.",
+   "pt": "Este aqui eu achei semana passada num sótão em Herdern. Floresta Negra, eu acho, mais de cem anos. Infelizmente falta o cuco, e a etiqueta mal dá para ler. Se você fizer ele funcionar até a exposição no Kaufhaus, ele é seu.",
+   "file": "feira-brandt-uhr-b1.mp3"
+  },
+  {
+   "id": "feira-lenz-brief-a0",
+   "key": "feira-relogio/lenz-brief/A0",
+   "npc": "dr-lenz",
+   "sit": "feira",
+   "say": "[slowly] Der Brief ist von 1890. [reading] Johann Wehrle schreibt: Der Kuckuck ist aus Nussbaum. Die Werkstatt bekommt sein Sohn Anton.",
+   "de": "Der Brief ist von 1890. Johann Wehrle schreibt: Der Kuckuck ist aus Nussbaum. Die Werkstatt bekommt sein Sohn Anton.",
+   "pt": "A carta é de 1890. Johann Wehrle escreve: o cuco é de nogueira. A oficina fica com o filho dele, Anton.",
+   "file": "feira-lenz-brief-a0.mp3"
+  },
+  {
+   "id": "feira-lenz-brief-b1",
+   "key": "feira-relogio/lenz-brief/B1",
+   "npc": "dr-lenz",
+   "sit": "feira",
+   "say": "[thoughtfully] Das ist Kurrentschrift, die kann heute kaum noch jemand lesen. [slowly] Johann Wehrle schreibt 1890 an einen Kunden in Freiburg: Den Kuckuck schnitze er immer selbst, aus Nussbaum, mit roten Flügelspitzen. [softly] Und die Werkstatt übernimmt bald sein Sohn Anton.",
+   "de": "Das ist Kurrentschrift, die kann heute kaum noch jemand lesen. Johann Wehrle schreibt 1890 an einen Kunden in Freiburg: Den Kuckuck schnitze er immer selbst, aus Nussbaum, mit roten Flügelspitzen. Und die Werkstatt übernimmt bald sein Sohn Anton.",
+   "pt": "Isto é letra Kurrent, quase ninguém sabe ler hoje. Johann Wehrle escreve em 1890 a um cliente em Freiburg: o cuco ele sempre entalha pessoalmente, em nogueira, com as pontas das asas vermelhas. E logo o filho, Anton, vai assumir a oficina.",
+   "file": "feira-lenz-brief-b1.mp3"
+  },
+  {
+   "id": "feira-sommer-anleitung-a0",
+   "key": "feira-relogio/sommer-anleitung/A0",
+   "npc": "frau-sommer",
+   "sit": "feira",
+   "say": "[matter-of-fact] Erst putzen, dann ölen. Dann den Kuckuck einsetzen. [firmly] Vorsichtig, bitte!",
+   "de": "Erst putzen, dann ölen. Dann den Kuckuck einsetzen. Vorsichtig, bitte!",
+   "pt": "Primeiro limpar, depois lubrificar. Depois colocar o cuco. Com cuidado, por favor!",
+   "file": "feira-sommer-anleitung-a0.mp3"
+  },
+  {
+   "id": "feira-sommer-anleitung-b1",
+   "key": "feira-relogio/sommer-anleitung/B1",
+   "npc": "frau-sommer",
+   "sit": "feira",
+   "say": "[matter-of-fact] Zuerst reinigen wir das Werk, aber ohne Wasser. Dann kommt ein Tropfen Öl an jede Achse, [firmly] wirklich nur einer. Erst wenn das Pendel gleichmäßig schwingt, setzen Sie den Kuckuck ein, sonst verbiegt sich der Draht.",
+   "de": "Zuerst reinigen wir das Werk, aber ohne Wasser. Dann kommt ein Tropfen Öl an jede Achse, wirklich nur einer. Erst wenn das Pendel gleichmäßig schwingt, setzen Sie den Kuckuck ein, sonst verbiegt sich der Draht.",
+   "pt": "Primeiro limpamos o mecanismo, mas sem água. Depois vai uma gota de óleo em cada eixo, só uma mesmo. Só quando o pêndulo balançar regular, você coloca o cuco; senão o arame entorta.",
+   "file": "feira-sommer-anleitung-b1.mp3"
+  },
+  {
+   "id": "memoria-herr-brandt-vendeu-original",
+   "key": "memoria/herr-brandt/vendeu-original",
+   "npc": "herr-brandt",
+   "sit": "memoria",
+   "say": "[pleased] Ihre Uhr hat einen Sammler aus Basel glücklich gemacht. [curious] Er fragt, ob Sie noch mehr finden.",
+   "de": "Ihre Uhr hat einen Sammler aus Basel glücklich gemacht. Er fragt, ob Sie noch mehr finden.",
+   "pt": "O seu relógio deixou feliz um colecionador de Basileia. Ele pergunta se você acha mais.",
+   "file": "memoria-herr-brandt-vendeu-original.mp3"
+  },
+  {
+   "id": "memoria-herr-brandt-vendeu",
+   "key": "memoria/herr-brandt/vendeu",
+   "npc": "herr-brandt",
+   "sit": "memoria",
+   "say": "[matter-of-fact] Die Uhr ist schon weg, ein Tourist hat sie gekauft. [warmly] Danke für die Arbeit!",
+   "de": "Die Uhr ist schon weg, ein Tourist hat sie gekauft. Danke für die Arbeit!",
+   "pt": "O relógio já foi, um turista comprou. Obrigado pelo trabalho!",
+   "file": "memoria-herr-brandt-vendeu.mp3"
+  },
+  {
+   "id": "memoria-herr-brandt-emprestou",
+   "key": "memoria/herr-brandt/emprestou",
+   "npc": "herr-brandt",
+   "sit": "memoria",
+   "say": "[delighted] Alle bleiben vor Ihrer Uhr stehen! Und um zwölf ruft der Kuckuck. [laughs] Die Kinder lieben das.",
+   "de": "Alle bleiben vor Ihrer Uhr stehen! Und um zwölf ruft der Kuckuck. Die Kinder lieben das.",
+   "pt": "Todo mundo para na frente do seu relógio! E ao meio-dia o cuco canta. As crianças adoram.",
+   "file": "memoria-herr-brandt-emprestou.mp3"
+  },
+  {
+   "id": "memoria-herr-brandt-guardou",
+   "key": "memoria/herr-brandt/guardou",
+   "npc": "herr-brandt",
+   "sit": "memoria",
+   "say": "[curious] Und? Ruft der Kuckuck noch pünktlich? [sighs] Schade für die Ausstellung, [warmly] aber bei Ihnen ist sie gut aufgehoben.",
+   "de": "Und? Ruft der Kuckuck noch pünktlich? Schade für die Ausstellung, aber bei Ihnen ist sie gut aufgehoben.",
+   "pt": "E aí? O cuco ainda canta na hora certa? Pena para a exposição, mas com você ele está em boas mãos.",
+   "file": "memoria-herr-brandt-guardou.mp3"
+  },
+  {
+   "id": "memoria-toni-wehrle-bisneto",
+   "key": "memoria/toni-wehrle/bisneto",
+   "npc": "toni-wehrle",
+   "sit": "memoria",
+   "say": "[moved] Ich habe meiner Mutter von der Uhr erzählt. [softly] Sie hat geweint. [warmly] Nächstes Jahr bringe ich alte Fotos mit.",
+   "de": "Ich habe meiner Mutter von der Uhr erzählt. Sie hat geweint. Nächstes Jahr bringe ich alte Fotos mit.",
+   "pt": "Contei à minha mãe sobre o relógio. Ela chorou. Ano que vem eu trago fotos antigas.",
+   "file": "memoria-toni-wehrle-bisneto.mp3"
+  },
+  {
+   "id": "memoria-frau-sommer-restaurou",
+   "key": "memoria/frau-sommer/restaurou",
+   "npc": "frau-sommer",
+   "sit": "memoria",
+   "say": "[appreciative] Die Wehrle-Uhr? So ein schönes Werk hatte ich lange nicht auf dem Tisch.",
+   "de": "Die Wehrle-Uhr? So ein schönes Werk hatte ich lange nicht auf dem Tisch.",
+   "pt": "O relógio do Wehrle? Fazia tempo que não tinha um mecanismo tão bonito na bancada.",
+   "file": "memoria-frau-sommer-restaurou.mp3"
   }
  ]
 }
