@@ -7,11 +7,12 @@ import { count, type Inventory } from '../../rpg/items'
 import { TRAVESSIA_ID, TRAVESSIA_ITEMS, travessiaLineFor, travessiaQuest } from '../../rpg/packs/travessia-saint-claire'
 import type { StageInteraction, StageText } from './types'
 import type { StageAction, StageSnapshot } from './bridge'
+import { PRESENCE_TABLES } from '../presence'
 import { FREIBURG, SAINT_CLAIRE } from './sites'
 
 export const TRAVESSIA_TARGETS = {
   yilmaz: 'tsc-encomenda-banca', odile: 'tsc-banca-odile', marcel: 'tsc-casier-cafe',
-  engano: 'ardoise-pain', pista: 'kiosque',
+  engano: 'ardoise-pain', pista: 'tsc-endereco-corrigido',
 } as const
 const T = TRAVESSIA_TARGETS
 export const TRAVESSIA_DEF = travessiaQuest()
@@ -40,7 +41,9 @@ function present(id: string, now: Date, atWork = false) {
   // outro corpo, NPC, relógio ou ficha; quando a ficha chegar, ela manda.
   if (!person) return true
   const p = ondeEstaMorador(person, now)
-  return p.naCidade && (!atWork || p.trabalhando && p.lugar.id === person.rotina.trabalho)
+  if (!p.naCidade) return false
+  if (atWork) return p.trabalhando && p.lugar.id === person.rotina.trabalho
+  return p.trabalhando && p.lugar.id === person.rotina.trabalho || !!PRESENCE_TABLES[person.regiao]?.spots[p.lugar.id]?.length
 }
 
 export function travessiaStageActions(s: StageSnapshot | null, region: string, target: string, now: Date): StageAction[] {
@@ -95,7 +98,7 @@ export function travessiaHint(target: string, now: Date) {
   if (!person) return fallback
   const p = ondeEstaMorador(person, now)
   const work = person.rotina.trabalho
-  const next = !p.trabalhando && work ? proximaAparicao(person, work, now) : null
+  const next = work && (!p.trabalhando || p.lugar.id !== work) ? proximaAparicao(person, work, now) : null
   return [`${person.nome}: ${p.lugar.nome} · ${p.faz}${p.ate ? ', até ' + p.ate : ''}.`,
     next ? `No trabalho de novo ${quandoPt(next, now)} (${LUGARES[work!]?.nome || work}).` : '', fallback].filter(Boolean).join(' ')
 }
@@ -111,8 +114,9 @@ export function travessiaTargetText(s: StageSnapshot | null, region: string, tar
   const fav = s?.travessiaMemories?.[lang]?.npcs[npc]?.favores.some(f => f.id === TRAVESSIA_ID)
   if (fav) {
     if (npc === 'frau-yilmaz') return [{ lingua: 'de', texto: 'Ach, Sie sind wieder da! Odiles Mirabellenmarmelade war wunderbar. Danke noch einmal!', glosa: 'Ah, você voltou! A geleia de mirabelas de Odile estava maravilhosa. Obrigada mais uma vez!' }]
+    if (npc === 'sc-odile' && target === T.odile && !present(npc, now, true)) return [{ lingua: 'fr', texto: 'Merci encore pour mes étiquettes ! Je suis absente pour le moment. — Odile', glosa: 'Obrigada de novo pelas etiquetas! Estou ausente neste momento. — Odile' }]
     if (npc === 'sc-odile') return [{ lingua: 'fr', texto: 'Ah, vous revoilà ! Merci encore pour mes étiquettes. Regardez, elles sont sur mes pots !', glosa: 'Ah, você voltou! Obrigada de novo pelas etiquetas. Veja, estão nos meus potes!' }]
-    if (npc === 'lucie') return [{ lingua: 'fr', texto: 'Bonjour ! Merci d’avoir signalé cette ancienne adresse. Le colis a trouvé sa destinataire !', glosa: 'Olá! Obrigada por avisar sobre aquele endereço antigo. A encomenda encontrou a destinatária!' }]
+    if (npc === 'lucie') return [{ lingua: 'fr', texto: 'Bonjour ! Merci d’avoir signalé cette ancienne adresse. Vous savez maintenant où déposer le colis !', glosa: 'Olá! Obrigada por avisar sobre aquele endereço antigo. Agora você sabe onde deixar a encomenda!' }]
     if (npc === 'sc-marcel') return [{ lingua: 'fr', texto: 'Bonjour ! Je me souviens de la caisse d’Odile. Grâce à vous, elle est arrivée !', glosa: 'Olá! Lembro do caixote de Odile. Graças a você, ele chegou!' }]
   }
   if (target === T.odile && s?.runs[TRAVESSIA_ID]?.no === 'entrega' && !present('sc-odile', now, true))

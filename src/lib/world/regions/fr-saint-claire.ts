@@ -111,6 +111,7 @@ export const SAINT_CLAIRE: RegionDef = {
     streetProp('terrasse-bistrot', 'cafe', 8.7, -4.55, 0.96, { yaw: -0.32 }),
     streetProp('marche', 'stall', 5.3, 3.4, 1.62, { yaw: -0.25, scale: 0.88, sign: 'Fruits du marché' }),
     storyProp('tsc-banca-odile', 'notice', 5.3, 4.92, 5.3, 5.75, 'Odile · Livraisons', 1.0),
+    storyProp('tsc-endereco-corrigido', 'notice', -10.25, 6.65, -8.35, 6.25, 'Nouvelle adresse', 0.95, Math.PI / 2),
     storyProp('tsc-casier-cafe', 'letterbox', -2.05, -6.45, -2.05, -5.1, 'Casier · Marcel', .85),
     streetProp('bac-cafe', 'planter', 3.7, -4.5, 0.70, { yaw: 0.19 }),
     streetProp('bac-boulangerie', 'planter', -8.5, -4.6, 0.70),

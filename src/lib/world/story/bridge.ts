@@ -116,7 +116,8 @@ export function stageView(s: StageSnapshot | null, now: Date, questNow = now) {
   visibility.set(key(FREIBURG, TRAVESSIA_TARGETS.yilmaz), !!delivery)
   visibility.set(key(SAINT_CLAIRE, TRAVESSIA_TARGETS.odile), !!delivery && delivery.no !== 'pedido')
   visibility.set(key(SAINT_CLAIRE, TRAVESSIA_TARGETS.marcel), !!delivery && delivery.no !== 'pedido')
-  for (const [region, ids] of [[FREIBURG, ['markt-yilmaz']], [SAINT_CLAIRE, ['terrasse-cafe', 'kiosque']]] as const)
+  visibility.set(key(SAINT_CLAIRE, TRAVESSIA_TARGETS.pista), delivery?.no === 'pista')
+  for (const [region, ids] of [[FREIBURG, ['markt-yilmaz']], [SAINT_CLAIRE, ['terrasse-cafe']]] as const)
     for (const id of ids) if (travessiaStageActions(s, region, id, questNow).length || travessiaTargetText(s, region, id, questNow).length) ambient.add(key(region, id))
   // A conversa ambiental só existe enquanto ambos estão no mercado.
   const market = ['frau-yilmaz', 'herr-meier'].every(n => ondeEsta(n, now)?.lugar.id === 'muensterplatz')
@@ -327,12 +328,14 @@ export function stageHint(s: StageSnapshot | null, target: string, now: Date, qu
   return ''
 }
 
-export function stageObjective(s: StageSnapshot | null) {
-  const delivery = travessiaObjective(s?.runs[TRAVESSIA_ID])
-  if (delivery) return delivery
+export function stageClockObjective(s: StageSnapshot | null) {
   if (!s || s.runs[ESQUECIDO_ID].terminada) return null
   const run = s.runs[ESQUECIDO_ID]
   return { title: main.def.titulo, node: nodeOf(main.def, run.no) }
+}
+
+export function stageObjective(s: StageSnapshot | null) {
+  return travessiaObjective(s?.runs[TRAVESSIA_ID]) || stageClockObjective(s)
 }
 
 export const stageItems = (s: StageSnapshot | null) => [...Object.values(RE_ITEM), ...Object.values(TRAVESSIA_ITEMS)].flatMap(id => {

@@ -49,6 +49,7 @@ import { Home } from './tabs/Home'
 import { City } from './tabs/City'
 import { BancadaTab } from './tabs/Bancada'
 import { Threads, useArcos } from './Threads'
+import { loadTravessiaRun } from '../../lib/world/story/travessia-save'
 import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
 import './Adventure.css'
 
@@ -160,7 +161,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
     setSaveError(false)
     db.flushDelayed()
     // A bolsa é global; primeiro resolva um eventual presente interrompido no elenco piloto.
-    void db.idle().then(() => loadMemoria(lang)).then(() =>
+    void db.idle().then(() => loadMemoria(lang)).then(loadTravessiaRun).then(() =>
       Promise.all([loadAdventure(def), loadSkills(), loadProvenance()])
     ).then(([x, sk, pv]) => {
       if (live) { skillsRef.current = sk; setSkills(sk); setProv(pv); setInv(x.inv); setRuns(rs => ({ ...rs, [def.id]: x.run })) }
@@ -341,7 +342,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   const listaDiario = <>{cartoesMissoes}{outrasHistorias}</>
   const tituloCena = scene && story.arco?.arc.capitulos.find(c => c.quest === def.id)?.titulo
 
-  const conteudoDiario = def.id === TRAVESSIA_ID ? <div className="card p-4 grid gap-2"><b>{run.terminada ? 'Encomenda concluída' : 'A encomenda das mirabelas'}</b><p>{node.objetivo}</p>{!run.terminada && <p className="text-sm text-muted">Esta encomenda acontece nos lugares do Mundo (beta). Caminhe até a banca, viagem pela estrada, pelo atlas ou de trem e converse no destino.</p>}</div> : (<>
+  const conteudoDiario = def.id === TRAVESSIA_ID ? <div className="card p-4 grid gap-2"><b>{run.terminada ? 'Encomenda concluída' : 'A encomenda das mirabelas'}</b><p>{node.objetivo}</p>{!run.terminada && <p className="text-sm text-muted">Esta encomenda acontece nos lugares do Mundo (beta). Caminhe até a banca, viaje pela estrada, pelo atlas ou de trem e converse no destino.</p>}</div> : (<>
     {scene && <CenaNarrativa key={def.id + '/' + node.id} cena={scene} fonte={[LANTERNA_CAP1, LANTERNA_CAP2].includes(def.id) ? def.id + '/' + node.id : undefined} />}
     {def.id === LANTERNA_CAP1 && ['gravacao', 'recibo', 'fim_casa', 'fim_oficina'].includes(node.id) && (count(inv, LANTERNA_ID) > 0 || count(inv, FOTO_ID) > 0) &&
       <button className="btn ghost justify-self-start" onClick={() => { setInspecionar(count(inv, LANTERNA_ID) > 0 ? LANTERNA_ID : FOTO_ID); setTab('bolsa') }}><Icon n="bag" size={18} /> Inspecionar a lembrança na Bolsa</button>}

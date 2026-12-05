@@ -16,19 +16,33 @@ const runKey = 'rpg/quest-' + id, invKey = 'rpg/inv', locKey = 'l-de/game/world-
 const caixa = 'tsc-caixote-odile', pote = 'tsc-pote-mirabelles'
 const de = 'de-altstadt', fr = 'fr-saint-claire'
 const canvas = 'canvas[aria-label^="Mundo conectado"]'
-const timeout = 150_000
+const timeout = 300_000
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY ||= '1'
 await mkdir(out, { recursive: true })
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH, headless: true,
-  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--no-sandbox'],
-})
+// Cada perfil abre um Chromium próprio. O compositor software às vezes
+// demora para fechar um contexto; encerrar o servidor local é limitado e
+// evita deixar o navegador de uma prova consumindo CPU na outra.
+async function bounded(promise, ms = 6000) {
+  let timer
+  try { await Promise.race([promise.catch(() => {}), new Promise(resolve => { timer = setTimeout(resolve, ms) })]) }
+  finally { clearTimeout(timer) }
+}
 const profiles = process.env.PROFILE ? [process.env.PROFILE] : ['celular', 'desktop']
-try {
-  for (const profile of profiles) await play(profile)
-} finally { await browser.close() }
+for (const profile of profiles) {
+  const server = await chromium.launchServer({
+    executablePath: process.env.CHROMIUM_PATH, headless: true,
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--no-sandbox'],
+  })
+  const browser = await chromium.connect(server.wsEndpoint())
+  try { await play(profile, browser) }
+  finally {
+    await bounded(browser.close())
+    await bounded(server.close())
+    if (server.process().exitCode === null && server.process().signalCode === null) await bounded(server.kill())
+  }
+}
 
-async function play(profile) {
+async function play(profile, browser) {
   const mobile = profile !== 'desktop'
   const level = mobile ? 'A1' : 'B1'
   const prefix = mobile ? 'celular' : 'desktop'
@@ -49,7 +63,7 @@ async function play(profile) {
   const report = {
     perfil: prefix, cefr: level, navegador: browser.version(), renderer: 'Chromium SwiftShader / WebGL por software, sem GPU física',
     ida: mobile ? 'pé' : 'trem', volta: mobile ? 'atlas' : 'pé',
-    viewport: mobile ? '390×844' : '1280×800', passos: [], capturas: [], fps: null, erros: errors,
+    viewport: mobile ? '390×844' : '1280×800', captura: 'quadro real do WebGL congelado temporariamente e página Chromium, sem mudar câmera ou save', passos: [], capturas: [], fps: null, erros: errors,
   }
   page.on('pageerror', e => { errors.push(e.message); console.error('PAGE ERROR', e.stack) })
   const btn = name => page.getByRole('button', { name, exact: typeof name === 'string' })
@@ -85,6 +99,7 @@ async function play(profile) {
   async function click(name) {
     console.log(prefix, 'AÇÃO', String(name))
     await tapLocator(btn(name))
+    console.log(prefix, 'RECEBIDA', String(name))
   }
   async function waitRegion(region, after = 0) {
     await page.waitForFunction(({ region, after, canvas }) => {
@@ -109,15 +124,46 @@ async function play(profile) {
     assert.equal((await doc('global')).current, 'de')
     assert.equal(await page.evaluate(() => localStorage.getItem('l-fr/game/world-location')), null)
     assert.equal(await page.locator('.aventura-tabs').count(), 0, 'sem abrir Aventura')
-    const shot = { nome: name, local: loc, run: r, itens: inv?.items ?? {}, render: await snapshot() }
+    const shot = { nome: name, local: loc, run: r, itens: inv?.items ?? {}, ops: inv?.ops.filter(op => op.startsWith('quest:' + id)) || [], render: await snapshot() }
     report.passos.push(shot)
     console.log(prefix, 'PASSO', name, loc?.regionId, no)
   }
   async function photo(name) {
     const path = join(out, prefix + '-' + name + '.jpg')
-    await page.screenshot({ path, quality: 78, scale: 'css', animations: 'disabled', timeout: 60_000 })
-    report.capturas.push(path)
-    console.log(prefix, 'CAPTURA', name)
+    // Em SwiftShader o compositor pode nunca liberar o canvas WebGL para
+    // Page.captureScreenshot. Congele o quadro REAL do próprio renderer
+    // num img temporário de dimensões idênticas, sem tocar em câmera,
+    // avatar, UI ou save; o restante da captura é a página como jogada.
+    const frozen = await page.locator(canvas).evaluate(async c => {
+      const frame = c.__worldConnected?.captureScene()
+      if (!frame) return false
+      const box = c.getBoundingClientRect()
+      const img = document.createElement('img')
+      img.dataset.travessiaFrame = 'true'
+      img.alt = ''
+      img.style.cssText = `display:block;width:${box.width}px;height:${box.height}px;max-width:none;pointer-events:none`
+      img.src = frame
+      await img.decode()
+      c.after(img)
+      c.dataset.travessiaDisplay = c.style.display
+      c.style.display = 'none'
+      return true
+    }).catch(() => false)
+    try {
+      await page.waitForTimeout(250)
+      await page.screenshot({ path, quality: 78, scale: 'css', animations: 'disabled', timeout: 35_000 })
+      report.capturas.push(path)
+      console.log(prefix, 'CAPTURA', name)
+    } catch (e) {
+      ;(report.errosCaptura ||= []).push({ nome: name, erro: String(e.message) })
+      console.warn(prefix, 'Captura falhou', name, e.message)
+    } finally {
+      if (frozen) await page.locator(canvas).evaluate(c => {
+        c.style.display = c.dataset.travessiaDisplay || ''
+        delete c.dataset.travessiaDisplay
+        c.parentElement.querySelector('[data-travessia-frame]')?.remove()
+      })
+    }
   }
   async function close() {
     await click('Voltar ao mundo')
@@ -138,9 +184,11 @@ async function play(profile) {
           await dialog.getByText(new RegExp('Ajuda ' + (i + 1) + '/5:')).waitFor()
         }
       } else await click('Ler com tradução e seguir')
+      if (fiveHints) await photo('05-ajuda-5')
       await click('Continuar com tradução')
     } else {
       await btn(answer).waitFor()
+      if (label === 'Entregar pelo Café de Marcel') await photo('05-desafio-b1')
       await click(answer)
       await click('Continuar')
     }
@@ -165,7 +213,7 @@ async function play(profile) {
   async function atlas(to, reason, name) {
     const r = await doc(runKey), inv = await doc(invKey), before = (await snapshot()).visit
     await click('Mapa-múndi')
-    await click(to === fr ? 'França' : 'Alemanha')
+    await tapLocator(dialog.getByRole('list', { name: 'Regiões' }).getByRole('button', { name: to === fr ? 'França' : 'Alemanha', exact: true }))
     if (reason) {
       await dialog.getByText(reason, { exact: false }).first().waitFor()
       if (name) await photo(name + '-atlas')
@@ -191,12 +239,14 @@ async function play(profile) {
       await click('Mapa-múndi') // pausa e descarrega o ponto seguro, sem viajar
       await click('Fechar')
       await reload(from, no, box, jam, name + '-reload-estrada')
+      await page.locator('.connected-arrival').waitFor({state:'hidden'})
       await photo(name + '-fronteira')
       await click(label)
       await waitRegion(to)
     } else await waitRegion(to, before.visit)
     await unchanged(r, inv)
     await mark(name, no, box, jam)
+    await page.locator('.connected-arrival').waitFor({state:'hidden'})
     await photo(name + '-chegada')
   }
   async function rail(to) {
@@ -221,6 +271,20 @@ async function play(profile) {
     await page.clock.setFixedTime(new Date(2026, 11, 5, 10, 0))
     await page.goto(origin + '/#jogar', { waitUntil: 'domcontentloaded' })
     await waitRegion(de)
+    const roster = await page.evaluate(async () => {
+      const n = await import('/src/lib/rpg/npc/index.ts')
+      const odile = n.moradorPorId('sc-odile', 'fr')
+      if (!odile) return { canonical: false }
+      const work = odile.rotina.trabalho
+      const next = work && n.proximaAparicao(odile, work, new Date(2026, 11, 5, 0))
+      return { canonical: true, next: next?.getTime() }
+    })
+    report.elencoFrances = roster.canonical ? 'canônico #425' : 'base anterior à #425; ponto físico de Odile'
+    if (mobile && roster.next) {
+      await page.clock.setFixedTime(new Date(roster.next + 1000))
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await waitRegion(de)
+    }
     if (await btn('Leve').getAttribute('aria-pressed') === 'false') await click('Leve')
     await btn('◆ Encomenda na feira').waitFor()
     await mark('01-save-limpo', 'pedido', 0, 0)
@@ -244,7 +308,7 @@ async function play(profile) {
       await challenge('Seguir a etiqueta antiga até a padaria', 'O quiosque era um antigo depósito; o destino não é a padaria', 'pista', false)
       await photo('04-contratempo')
       await close()
-      await guideTo('kiosque')
+      await guideTo('tsc-endereco-corrigido')
       await challenge('Ler o endereço corrigido de Odile', 'Receber a encomenda e entregar o pote para Yilmaz', 'entrega', false)
       await close()
       await guideTo('tsc-casier-cafe')
@@ -309,13 +373,15 @@ async function play(profile) {
     })
     assert.deepEqual(errors, [])
     report.ok = true
+    console.log(prefix, 'OK: jornada, memória, guarda de itens e cadernos verificados')
   } catch (e) {
     report.ok = false
     report.falha = String(e.stack || e)
+    report.ultimoRender = await snapshot().catch(() => null)
     await photo('falha').catch(() => {})
     throw e
   } finally {
     await writeFile(join(out, prefix + '-jornada.json'), JSON.stringify(report, null, 2))
-    await context.close()
+    await bounded(context.close())
   }
 }

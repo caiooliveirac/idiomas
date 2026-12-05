@@ -16,7 +16,7 @@ import { initialRail, railDestination, railRoutes, routeAt, type RailEvent, type
 import { confirmRailBoarding } from '../../lib/world/travel/boarding'
 import { TrainScene } from './TrainScene'
 import { TRAVESSIA_ID } from '../../lib/rpg/packs/travessia-saint-claire'
-import { travessiaAtlasReason, TRAVESSIA_TARGETS, travessiaStageActions, travessiaTargetText } from '../../lib/world/story/travessia-saint-claire'
+import { travessiaAtlasReason, TRAVESSIA_TARGETS, travessiaTargetText } from '../../lib/world/story/travessia-saint-claire'
 import type { PresentTownsfolk } from '../../lib/world/presence'
 import { ESQUECIDO_ID } from '../../lib/rpg/packs/relogio-esquecido'
 import { Adventure } from '../rpg/Adventure'
@@ -113,7 +113,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     engine.current?.stick(0, 0)
     const live = latest.current
     if (storyEnabled && live?.phase === 'ready' && (
-      travessiaStageActions(storyRef.current, live.region.id, person.id, questClock.current()).length ||
+      stageActions(storyRef.current, live.region.id, person.id, new Date(), questClock.current()).length ||
       travessiaTargetText(storyRef.current, live.region.id, person.id, questClock.current()).length
     )) {
       setStoryTalk({ region: live.region, visit: live.visit, target: { id: person.id, label: person.name, kind: 'resident' } })

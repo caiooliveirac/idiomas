@@ -31,7 +31,13 @@ async function readRun() {
   // cleanRun preserva campos extensíveis, mas o Run devolvido ao palco não
   // carrega a intenção (só o documento em trânsito a possui).
   const { entregaPendente, ...clean } = run as Journal
-  return { run: clean, pending: entregaPendente }
+  const p = entregaPendente
+  const pending = p && typeof p === 'object' && typeof p.edge === 'string' &&
+    nodeOf(TRAVESSIA_DEF, clean.no).saidas.some(e => e.id === p.edge) &&
+    typeof p.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.dia) &&
+    Number.isFinite(p.t) && Number.isFinite(p.tentativas) && Array.isArray(p.unidades) &&
+    p.unidades.every(u => typeof u === 'string') ? p : undefined
+  return { run: clean, pending }
 }
 
 function favorsFor(edge: string): { lang: 'de' | 'fr'; npc: string; descricao: string }[] {
@@ -79,10 +85,11 @@ async function finish(run: Run, p: Pending): Promise<Extract<StepResult, { ok: t
     const base = edge.id.replace(/-ajuda$/, '')
     // A fila W01 e a fusão de eventos deduplicam pelo ID. O instante
     // original também é preservado se a última escrita do Run falhar.
-    logEvent({ id: `rpg-${TRAVESSIA_ID}-${base}-v1`, t: p.t, kind: 'roleplay_turn', result: 'done',
+    const event = logEvent({ id: `rpg-${TRAVESSIA_ID}-${base}-v1`, t: p.t, kind: 'roleplay_turn', result: 'done',
       modality: 'read', src: 'rpg', item: `${TRAVESSIA_ID}/${base}`, hints: assisted ? 1 : 0,
       meta: { rpg: TRAVESSIA_ID, where: 'mundo', tipo: assisted ? 'assistida' : 'independente', tentativas: p.tentativas, unidades: p.unidades.join(',') },
     }, r.evidencia.lingua)
+    if (event === null) throw Error('Não foi possível registrar a fala. Tente novamente.')
   }
   await db.setNow(path, r.run, true)
   return r
@@ -100,7 +107,7 @@ export function commitTravessia(run: Run, edge: string, now: Date, tentativas = 
     if (atual.no !== run.no || atual.terminada) throw Error('A entrega já mudou de etapa.')
     const base = edge.replace(/-ajuda$/, '')
     const errors = atual.ajuda['err:' + base] || 0
-    tentativas = Math.max(tentativas, errors + 1)
+    tentativas = Math.max(Number.isFinite(tentativas) ? Math.min(100, Math.floor(tentativas)) : 1, errors + 1)
     if (tentativas > 1 || (atual.ajuda['edge:' + base] || 0) >= ASSISTED_FROM) edge = base + '-ajuda'
     const inv = cleanInventory(await db.get(INV_PATH))
     const result = step(TRAVESSIA_DEF, WORLD_CATALOG, atual, inv, edge)

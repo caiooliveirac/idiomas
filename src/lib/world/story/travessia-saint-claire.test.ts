@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { actOnStage, loadStage, stageActions, stageItems, stageObjective, stageTexts, stageView } from './bridge'
-import { TRAVESSIA_DEF as def, TRAVESSIA_TARGETS as T, travessiaAtlasReason } from './travessia-saint-claire'
-import { helpTravessia } from './travessia-save'
+import { TRAVESSIA_DEF as def, TRAVESSIA_TARGETS as T, travessiaAtlasReason, travessiaHint } from './travessia-saint-claire'
+import { helpTravessia, markTravessiaSupport } from './travessia-save'
 import { TRAVESSIA_ID as ID, TRAVESSIA_ITEMS as I, TRAVESSIA_FLAGS as F, travessiaLineFor } from '../../rpg/packs/travessia-saint-claire'
 import { validate } from '../../rpg/validate'
 import { WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../rpg/stories'
-import { loadAdventure, questPath, INV_PATH } from '../../rpg/save'
+import { loadAdventure, saveAdventure, questPath, INV_PATH } from '../../rpg/save'
+import { start } from '../../rpg/quest'
 import { count } from '../../rpg/items'
 import { levelFor } from '../../rpg/pilotLines'
+import * as npcs from '../../rpg/npc'
 import { memoriaDe, loadMemoria, memoriaPath } from '../../rpg/npc'
 import { arrive, destinationForExit, homeLocation, loadLocation, saveLocation, locationKey, type LocationContext } from '../location'
 import { connectedCatalog, worldPlaces } from '../regionCatalog'
@@ -15,12 +17,17 @@ import { atlasNodes, reachableOnAtlas } from '../atlas'
 import { createNavigation } from '../navigation'
 import { confirmRailBoarding } from '../travel/boarding'
 import { initialRail, railRoutes, reduceRail, type RailRouteId } from '../travel/rail'
-import { ESQUECIDO_ID, RE_ITEM } from '../../rpg/packs/relogio-esquecido'
+import { ESQUECIDO_ID, RE_FATO, RE_ITEM } from '../../rpg/packs/relogio-esquecido'
 
 const events = vi.hoisted(() => vi.fn())
 vi.mock('../../events', () => ({ logEvent: events }))
 const de = 'de-altstadt', fr = 'fr-saint-claire'
-const moment = new Date(2026, 11, 5, 10, 0)
+const defaultMoment = new Date(2026, 11, 5, 10, 0)
+// Ao integrar #425, rode a entrega em mãos no expediente verdadeiro do
+// elenco, sem atrelar a quest (nem o teste) a um dia fixo da semana.
+const realOdile = npcs.moradorPorId('sc-odile', 'fr')
+const nextWork = realOdile?.rotina.trabalho && npcs.proximaAparicao(realOdile, realOdile.rotina.trabalho, new Date(2026, 11, 5))
+const moment = nextWork ? new Date(nextWork.getTime() + 1000) : defaultMoment
 const path = questPath(ID)
 let storage: Map<string, string>
 let failWrite: ((k: string, value: string) => boolean) | undefined
@@ -104,6 +111,7 @@ describe('A encomenda das mirabelas: contrato da ponte (#427)', () => {
     expect(travessiaAtlasReason(r.runs[ID])?.region).toBe(de)
     expect(stageItems(r).find(x => x.id === I.pote)).toMatchObject({ lingua: 'fr', n: 1 })
     const mFr = await loadMemoria('fr')
+    expect(memoriaDe(mFr, 'lucie').favores).toHaveLength(1)
     expect(memoriaDe(mFr, 'sc-odile').favores).toHaveLength(1)
     expect(memoriaDe(mFr, 'sc-marcel').favores).toHaveLength(cafe ? 1 : 0)
     expect(storage.has('id:local/' + memoriaPath('de'))).toBe(false)
@@ -137,6 +145,58 @@ describe('A encomenda das mirabelas: contrato da ponte (#427)', () => {
     expect(events.mock.calls.at(-1)[1]).toBe('fr')
   })
 
+  it('o expediente canônico fecha só a entrega em mãos; a alternativa e o horário continuam acessíveis', async () => {
+    // Fixture do contrato de #425, sem semear/elaborar um segundo elenco no produto.
+    const canonical = npcs.moradorPorId('frau-yilmaz', 'de')!
+    const odile: npcs.Morador = {
+      ...canonical, id: 'sc-odile', nome: 'Odile', lingua: 'fr', regiao: fr,
+      rotina: { npc: 'sc-odile', trabalho: 'fr-place', folga: { lugar: 'casa', faz: 'em casa' },
+        blocos: [{ dias: [0, 1, 2, 3, 4, 5, 6], de: '08:00', ate: '12:00', lugar: 'fr-place', faz: 'na feira' }] },
+    }
+    const lookup = npcs.moradorPorId
+    const spy = vi.spyOn(npcs, 'moradorPorId').mockImplementation((id, lang) => id === 'sc-odile' && lang === 'fr' ? odile : lookup(id, lang))
+    try {
+      await pickup()
+      const s = await checkpoint('entrega', 1, 0)
+      expect(stageActions(s, fr, T.odile, defaultMoment).map(a => a.edge.id)).toContain('tsc-odile')
+      expect(stageActions(s, fr, 'sc-odile', defaultMoment).map(a => a.edge.id)).toContain('tsc-odile')
+      const late = new Date(2026, 11, 5, 21)
+      expect(stageActions(s, fr, T.odile, late)).toEqual([])
+      expect(stageActions(s, fr, 'sc-odile', late)).toEqual([])
+      expect(stageTexts(s, fr, T.odile, late)[0].texto).toContain('absente')
+      expect(travessiaHint(T.odile, late)).toContain('amanhã às 8h')
+      expect(travessiaHint(T.odile, late)).toContain('Marcel')
+      expect((await act(fr, T.odile, 'tsc-odile', late)).ok).toBe(false)
+      expect((await act(fr, T.marcel, 'tsc-marcel-ajuda', late)).ok).toBe(true)
+      await checkpoint('volta', 0, 1)
+      await end()
+      await checkpoint('fim', 0, 0)
+    } finally { spy.mockRestore() }
+  })
+
+  it('a glosa e tentativas de uma aresta sobrevivem à recarga, inclusive com saída do painel', async () => {
+    await pickup()
+    await markTravessiaSupport('tsc-odile', 'assistida')
+    await markTravessiaSupport('tsc-odile', 'erro')
+    await checkpoint('entrega', 1, 0)
+    await deliver()
+    const s = await checkpoint('volta', 0, 1)
+    expect(s.runs[ID].evidencias.at(-1)).toMatchObject({ edge: 'tsc-odile-ajuda', tipo: 'assistida' })
+    expect(events.mock.calls.at(-1)[0].meta.tentativas).toBe(2)
+  })
+
+  it('a retirada inicial e o fecho também são recuperáveis entre as gravações', async () => {
+    failWrite = k => k === 'id:local/' + INV_PATH
+    await expect(pickup()).rejects.toThrow('interrupção simulada')
+    await checkpoint('entrega', 1, 0)
+    await deliver()
+    failWrite = k => k === 'id:local/' + memoriaPath('de')
+    await expect(end()).rejects.toThrow('interrupção simulada')
+    await checkpoint('fim', 0, 0)
+    expect(memoriaDe(await loadMemoria('de'), 'frau-yilmaz').favores).toHaveLength(1)
+    expect((await end()).ok).toBe(false)
+  })
+
   it.each(['inventory', 'memory', 'run'] as const)('recupera interrupção entre as gravações (%s), sem duplicar custódia/favor', async cut => {
     await pickup()
     failWrite = (k, value) => cut === 'inventory' ? k === 'id:local/' + INV_PATH
@@ -155,6 +215,7 @@ describe('A encomenda das mirabelas: contrato da ponte (#427)', () => {
   })
 
   const { regions, routes } = connectedCatalog()
+  const navs = new Map([de, fr].map(id => [id, createNavigation(regions.get(id)!)]))
   const ctx: LocationContext = { code: 'de', homeId: de, places: worldPlaces, regions }
   async function travel(from: string, to: string, mode: 'pé' | 'atlas' | 'trem') {
     let loc = loadLocation(ctx)
@@ -165,7 +226,7 @@ describe('A encomenda das mirabelas: contrato da ponte (#427)', () => {
     if (mode === 'pé') {
       const exit = origin.exits.find(e => e.kind === 'road' && e.toRegion === to)!
       spawn = destinationForExit(exit).spawn
-      expect(createNavigation(origin).path(loc.point, exit.at, 0)).not.toBeNull()
+      expect(navs.get(from)!.path(loc.point, exit.at, 0)).not.toBeNull()
       // checkpoint seguro ainda na estrada de origem, sem viagem de quest
       const cross = origin.spawns[from === fr ? 'allemagne' : 'estrada']
       saveLocation('de', { ...loc, point: cross })
@@ -207,14 +268,31 @@ describe('A encomenda das mirabelas: contrato da ponte (#427)', () => {
     await checkpoint('volta', 0, 1)
     await end()
     await checkpoint('fim', 0, 0)
+  }, 30_000)
+
+  it('embarque livre com dois fios ativos não executa a aresta de trem do relógio', async () => {
+    const clockDef = storyOf(ESQUECIDO_ID, 'A0')!.def
+    const base = await loadAdventure(clockDef)
+    const clockRun = { ...start(clockDef), no: 'trem', checkpoint: 'trem', flags: [RE_FATO.pista] }
+    await saveAdventure(clockDef, base.inv, clockRun)
+    await pickup()
+    const s = await loadStage(moment)
+    const route = railRoutes['freiburg-saint-claire']
+    expect(stageActions(s, de, route.from.target, moment).map(a => a.edge.id)).toContain('re-trem')
+    const state = reduceRail(initialRail, { type: 'board', route: 'freiburg-saint-claire', regionId: de })
+    expect((await confirmRailBoarding(state.trip, () => moment)).ok).toBe(true)
+    const after = await checkpoint('entrega', 1, 0)
+    expect(after.runs[ESQUECIDO_ID]).toEqual(clockRun)
+    expect(count(after.inv, RE_ITEM.bilhete)).toBe(0)
   })
 
   it('alvos alcançáveis na planta e relógio registrado no mesmo catálogo, sem tomar os itens do relógio', async () => {
     for (const [region, targets] of [[de, [T.yilmaz]], [fr, [T.odile, T.marcel, T.engano, T.pista]]] as const) {
       const r = regions.get(region)!
-      const nav = createNavigation(r)
+      const nav = navs.get(region)!
       for (const id of targets) {
         const prop = r.props.find(x => x.id === id)!
+        expect(prop.station).toBeUndefined() // não confundir o ID da prop com o alvo da estação
         expect(prop.access).toBeDefined()
         expect(nav.path(r.spawns.home, prop.access!, 0)).not.toBeNull()
       }

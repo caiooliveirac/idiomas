@@ -6,10 +6,10 @@ import { unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { levelFor } from '../../lib/rpg/pilotLines'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Challenge } from '../rpg/Challenge'
-import { actOnStage, christmasSecretOpen, recordStageMoment, stageActions, stageEpilogue, stageHint, stageItems, stageMemories, stageMoments, stageObjective, stageTexts, type StageAction, type StageMoment, type StageSnapshot } from '../../lib/world/story/bridge'
+import { actOnStage, christmasSecretOpen, recordStageMoment, stageActions, stageEpilogue, stageHint, stageItems, stageMemories, stageMoments, stageObjective, stageClockObjective, stageTexts, type StageAction, type StageMoment, type StageSnapshot } from '../../lib/world/story/bridge'
 import { TRAVESSIA_ID, TRAVESSIA_FLAGS } from '../../lib/rpg/packs/travessia-saint-claire'
 import { helpTravessia, markTravessiaSupport } from '../../lib/world/story/travessia-save'
-import { TRAVESSIA_TARGETS, travessiaHint } from '../../lib/world/story/travessia-saint-claire'
+import { TRAVESSIA_DEF, TRAVESSIA_TARGETS, travessiaHint } from '../../lib/world/story/travessia-saint-claire'
 import { RE_FATO, RE_ITEM, ESQUECIDO_ID } from '../../lib/rpg/packs/relogio-esquecido'
 import { railRoutes, routeAt, type RailRequest } from '../../lib/world/travel/rail'
 import { BIBLIOTHEQUE, FAIR_DOOR, FREIBURG, WORKSHOP, residentInfo } from '../../lib/world/story/sites'
@@ -121,11 +121,14 @@ export function StoryPanel({ interaction, snapshot, now, gameNow = now, gameCloc
   const npc = target.kind === 'resident' ? target.id : undefined
   const deliveryChoice = choice?.quest === TRAVESSIA_ID
   const deliveryHelp = deliveryChoice || !choice && actions.some(a => a.quest === TRAVESSIA_ID)
+  const deliveryRun = snapshot?.runs[TRAVESSIA_ID]
+  const savedHelp = deliveryRun?.ajuda[deliveryRun.no] || 0
+  const currentHint = hintStep || (deliveryHelp && savedHelp ? { nivel: savedHelp, texto: TRAVESSIA_DEF.nos.find(n => n.id === deliveryRun.no)?.ajuda?.[savedHelp - 1] } : null)
 
   return <GameWindow title={target.label || 'Um detalhe da cidade'} sub={region.name} icon={target.kind === 'resident' ? 'chat' : 'book'} onClose={() => { if (!busy) close() }}>
     <div className="grid gap-3" aria-busy={busy}>
       {error && <p role="alert" className="text-sm">{error}</p>}
-      {hintStep && <p className="card p-2 text-sm" role="status"><b>Ajuda {hintStep.nivel}/5:</b> {hintStep.texto}</p>}
+      {currentHint && <p className="card p-2 text-sm" role="status"><b>Ajuda {currentHint.nivel}/5:</b> {currentHint.texto}</p>}
       {!busy && deliveryHelp && <button className="btn sm ghost justify-self-start" onClick={() => void requestHelp()}>Pedir ajuda ({snapshot?.runs[TRAVESSIA_ID]?.ajuda[snapshot.runs[TRAVESSIA_ID].no] || 0}/5)</button>}
       {busy ? <p role="status">Guardando o que aconteceu…</p> : choice && line && !v ? <p role="status">Abrindo a fala…</p> : choice && line && v ? <>
         {translated ? <>
@@ -190,6 +193,7 @@ export function StoryPanel({ interaction, snapshot, now, gameNow = now, gameCloc
           <button className="btn text-left justify-start connected-story-action" key={a.edge.id} onClick={() => select(a)}>
             {a.edge.id === 're-sair-sala' ? 'Retomar pela caixa externa' : a.edge.texto}
           </button>)}
+        {target.id === TRAVESSIA_TARGETS.odile && deliveryRun?.no === 'entrega' && <button className="btn sm ghost justify-self-start" onClick={() => walk(TRAVESSIA_TARGETS.marcel)}>Caminhar até o café de Marcel</button>}
         {studyAction && <button className="btn sm ghost justify-self-start connected-story-action" onClick={studyAction.run}>Atividade do caderno · {studyAction.label}</button>}
         <button className="btn sm ghost justify-self-start" onClick={close}>Voltar ao mundo</button>
       </>}
@@ -201,10 +205,11 @@ export function StoryGuide({ snapshot, now, gameNow = now, region, close, walk, 
   snapshot: StageSnapshot | null; now: Date; gameNow?: Date; region: RegionDef; close(): void; walk(id: string): void; openDiary(): void; inspect(id: string, name: string): void
 }) {
   const objective = stageObjective(snapshot)
+  const clockObjective = stageClockObjective(snapshot)
   const epilogue = stageEpilogue(snapshot)
   const memories = stageMemories(snapshot)
   const items = stageItems(snapshot)
-  const albumHere = region.id === BIBLIOTHEQUE && objective?.node.id === 'archives' && !snapshot?.runs[ESQUECIDO_ID].flags.includes(RE_FATO.segredo)
+  const albumHere = region.id === BIBLIOTHEQUE && clockObjective?.node.id === 'archives' && !snapshot?.runs[ESQUECIDO_ID].flags.includes(RE_FATO.segredo)
   const available = [
     ...region.residents.map(r => ({ id: r.id, name: r.name })),
     ...region.props.filter(p => p.access).map(p => ({ id: p.id, name: p.sign })),
@@ -229,20 +234,22 @@ export function StoryGuide({ snapshot, now, gameNow = now, region, close, walk, 
     }
   }
   const required = objective?.node.lugar
-  const npc = ['oficina', 'reencontro'].includes(objective?.node.id) ? 'frau-sommer' : objective?.node.id === 'porta' ? 'herr-brandt' : objective?.node.id === 'archives' ? 'nadia' : objective?.node.id === 'boulangerie' ? 'lucie' : null
+  const npc = ['oficina', 'reencontro'].includes(clockObjective?.node.id) ? 'frau-sommer' : clockObjective?.node.id === 'porta' ? 'herr-brandt' : clockObjective?.node.id === 'archives' ? 'nadia' : clockObjective?.node.id === 'boulangerie' ? 'lucie' : null
   // Se o objetivo está do outro lado de uma porta, a caminhada termina
   // na soleira, não transporta nem inicia conversa à distância.
+  const clockPlace = clockObjective?.node.lugar
   const nextDoors = region.exits.filter(e => e.kind === 'door' && (
-    required?.startsWith('Uhrenwerkstatt') && e.id === 'door-werkstatt' ||
-    required?.startsWith('Antiquariat') && ['door-antiquariat', FAIR_DOOR, 'door-gasthaus'].includes(e.id) ||
-    required?.startsWith('Archives') && e.id === 'door-archives' ||
-    required?.startsWith('Bibliothèque') && e.id === 'door-bibliotheque' ||
-    required?.startsWith('Boulangerie') && e.id === 'door-boulangerie'))
+    clockPlace?.startsWith('Uhrenwerkstatt') && e.id === 'door-werkstatt' ||
+    clockPlace?.startsWith('Antiquariat') && ['door-antiquariat', FAIR_DOOR, 'door-gasthaus'].includes(e.id) ||
+    clockPlace?.startsWith('Archives') && e.id === 'door-archives' ||
+    clockPlace?.startsWith('Bibliothèque') && e.id === 'door-bibliotheque' ||
+    clockPlace?.startsWith('Boulangerie') && e.id === 'door-boulangerie'))
   for (const door of nextDoors) addWalk(door.id, door.sign || door.id)
   const inspectable = new Set<string>([RE_ITEM.relogio, RE_ITEM.postal, RE_ITEM.foto, RE_ITEM.registro])
   return <GameWindow title="Pistas e Bolsa" sub={objective?.title || (epilogue ? 'O relógio que ninguém buscou · concluída' : undefined)} icon="bag" onClose={close}>
     <div className="grid gap-3 text-sm">
       {objective && <><p><b>Próximo lugar:</b> {required}</p><p>{objective.node.objetivo}</p></>}
+      {objective && clockObjective && objective.title !== clockObjective.title && snapshot?.runs[ESQUECIDO_ID]?.no !== 'chegada' && <p className="text-muted"><b>Outro fio · {clockObjective.title}:</b> {clockObjective.node.lugar}</p>}
       {epilogue && <div className="card p-3 grid gap-1.5">
         <b>Depois do reencontro</b>
         <p>{epilogue.text}</p>
