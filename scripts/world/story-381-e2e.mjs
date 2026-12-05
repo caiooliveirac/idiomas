@@ -147,7 +147,7 @@ async function guided(label,next,close=true) {
   if(close)await click('Voltar ao mundo')
 }
 async function gesture(label,next) {await click(label);await waitNo(next);await click('Voltar ao mundo')}
-async function close() {await click('Voltar ao mundo')}
+async function close() {await click('Voltar ao mundo');await dialog.waitFor({state:'hidden'});await page.waitForTimeout(180)}
 async function pick(point) {
   const dismiss=btn('Dispensar aviso de desempenho')
   if(await dismiss.isVisible())await tapLocator(dismiss)
@@ -245,6 +245,35 @@ async function railTrip(first,from,to,withQuest,shot,forceReload=false) {
     if(to===fr||process.env.RETURN_SHOT==='1')await photo(to===fr?'03-chegada-saint-claire':'06-chegada-freiburg')
     await photo(to===fr?'03-gare-canvas':'06-haltestelle-canvas',true)
   }
+}
+
+async function showMemory() {
+  const text=dialog.getByText(ending==='familia'?/Hannas Bild/:/Élises Uhr/)
+  for(let attempt=0;attempt<3;attempt++){
+    if(await text.isVisible())break
+    if(await dialog.isVisible())await click('Fechar (Esc)')
+    await page.waitForTimeout(250)
+    // A etiqueta do NPC é um alvo 3D real (raycast), também após a quest.
+    if(attempt===0&&await prompt('frau-sommer').isVisible())
+      await tapLocator(prompt('frau-sommer').getByRole('button',{name:'Falar',exact:true}))
+    else await pick([2,2.03,-1.75])
+    try{await text.waitFor({timeout:15_000});break}catch(e){if(attempt===2)throw e}
+  }
+  await text.waitFor({state:'visible'})
+  await photo('07-saudacao-reencontro');await close()
+}
+async function finalWindow() {
+  if((await snapshot()).region===workshop)await exitRoom(de)
+  await step('reencontro')
+  await click('Ir à Uhrenwerkstatt Sommer');await waitPath();await prompt('door-werkstatt').waitFor()
+  await windowFrame();await photo('07-vitrine-depois',true);await restoreCamera()
+  // O motor agrupa gravações a 750 ms e descarrega o último ponto
+  // SEGURO no pagehide. Comparar com o checkpoint em memória, não com
+  // a gravação anterior à caminhada em direção à soleira.
+  const saved=(await snapshot()).checkpoint,r=await doc(runKey),i=await doc(invKey)
+  await page.reload({waitUntil:'domcontentloaded'});await waitRegion(de)
+  assert(equalPoint((await snapshot()).point,saved.point));await sameRun(r,i)
+  await windowFrame();await photo('07-vitrine-depois-reload',true);await restoreCamera()
 }
 
 try {
@@ -423,22 +452,18 @@ try {
         console.log(prefix,'opções reencontro',await dialog.getByRole('button').allTextContents())
         await tapLocator(action);await click('Ler com tradução e seguir');await click('Continuar com tradução')
         await waitNo('fim-'+ending);await close()
-        // Próxima saudação, já com memória permanente.
-        await waitPath()
-        if(await prompt('frau-sommer').isVisible())await tapLocator(prompt('frau-sommer').getByRole('button',{name:'Falar',exact:true}))
-        else await pick([2,1.05,-1.75])
-        await dialog.getByText(ending==='familia'?/Hannas Bild/:/Élises Uhr/).waitFor()
-        await photo('07-saudacao-reencontro')
-        await close();await exitRoom(de)
+        await step('reuniao-confirmada')
+        await showMemory()
+        await exitRoom(de)
       }
-      await step('reencontro')
-      await click('Ir à Uhrenwerkstatt Sommer');await waitPath();await prompt('door-werkstatt').waitFor()
-      await windowFrame();await photo('07-vitrine-depois',true);await restoreCamera()
-      const saved=await location(),r=await doc(runKey),i=await doc(invKey)
-      await page.reload({waitUntil:'domcontentloaded'});await waitRegion(de)
-      assert(equalPoint((await snapshot()).point,saved.point));await sameRun(r,i)
-      await windowFrame();await photo('07-vitrine-depois-reload',true);await restoreCamera()
+      await finalWindow()
+    }else if(resume&&(await doc(runKey)).terminada){
+      // Se um ensaio foi interrompido pelo compositor *depois* da entrega,
+      // continuar o reencontro real em vez de fabricar um save de vitrine.
+      if((await snapshot()).region===workshop&&!closed)await showMemory()
+      await finalWindow()
     }
+
     assert.equal((await doc(runKey)).terminada,true)
     assert.equal((await doc(invKey)).items['re-taschenuhr-47'],undefined)
     assert((await doc(runKey)).flags.includes('re-reencontro'))

@@ -525,7 +525,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
               {placeById(worldPlaces, establishmentId(ready.region.id, ready.region.exits.find(e => e.id === focus.target.id)?.lotId))?.labelPt}
             </p>}
             {!talk && <div className="flex items-center gap-2 mt-2">
-              <button className="btn sm" onClick={() => engine.current?.interact()}>{card.prompt}</button>
+              <button className="btn sm" onClick={() => engine.current?.interact(focus.target)}>{card.prompt}</button>
               {!coarse && <span className="text-xs text-muted">F / Enter</span>}
             </div>}
             {talk && card.line && (

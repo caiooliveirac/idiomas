@@ -535,7 +535,15 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   schedule()
   void travel({ id: checkpoint.regionId, spawn: 'home', position: checkpoint.point, yaw: checkpoint.yaw })
   return {
-    dispose, travel, railEvent, returnToNotebook, goToExit, goToTarget, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
+    dispose, travel, railEvent, returnToNotebook, goToExit, goToTarget, markExit, setPaused,
+    // O prompt de toque representa um alvo específico. Uma nova prop de
+    // memória pode se tornar a mais próxima entre o quadro e o toque
+    // (ex.: cadeira após reencontro); não trocar o alvo que o jogador leu.
+    interact: (selected?: { kind: Target['kind']; id: string }) => {
+      if (!selected) return interact()
+      const target = targets.find(t => t.kind === selected.kind && t.id === selected.id)
+      if (target) interact(target)
+    }, orbit, zoom, setQuality, stick: input.stick,
     retry: () => retry && travel(retry),
   }
 }
