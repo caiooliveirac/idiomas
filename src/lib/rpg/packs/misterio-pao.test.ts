@@ -10,7 +10,6 @@ import { PILOT_LINES } from '../pilotLines'
 import { LUNA_LINES } from '../luna'
 import { RELOGIO_LINES } from '../relogio'
 import { FAM_LINES } from './familia-hoffmann'
-import { MINKA_LINES } from './cidade-minka'
 import { CASA_LINES } from './casa-wohnung'
 
 const cat = WORLD_CATALOG
