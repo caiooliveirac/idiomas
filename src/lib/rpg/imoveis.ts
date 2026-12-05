@@ -141,7 +141,7 @@ export const LADEN_THEKE = 'casa-laden-theke'
 
 export interface Lojista { id: string; contrato: string; nome: string; negocio: string; porDia: number; falta?: (diaIx: number) => boolean; desculpa?: string; efeito: string }
 export const LOJISTAS: Lojista[] = [
-  { id: 'lea', contrato: 'casa-laden-vertrag-lea', nome: 'Lea Burkart', negocio: 'Kaffeerösterei', porDia: 3, efeito: 'Compra a colheita do seu jardim pelo preço cheio, para o café da casa.' },
+  { id: 'lea', contrato: 'casa-laden-vertrag-lea', nome: 'Lea Wehinger', negocio: 'Kaffeerösterei', porDia: 3, efeito: 'Compra a colheita do seu jardim pelo preço cheio, para o café da casa.' },
   { id: 'sutter', contrato: 'casa-laden-vertrag-sutter', nome: 'Herr Sutter', negocio: 'Buchbinderei', porDia: 2, efeito: 'Paga pouco, mas nunca falha.' },
   { id: 'emre', contrato: 'casa-laden-vertrag-emre', nome: 'Emre', negocio: 'Handyreparatur', porDia: 5, falta: ix => ix % 4 === 0, desculpa: 'Heute zu – die Ersatzteile hängen noch beim Zoll.', efeito: 'Paga mais, mas fecha um dia em quatro.' },
 ]

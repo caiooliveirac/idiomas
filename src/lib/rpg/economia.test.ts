@@ -107,3 +107,35 @@ describe('ronda e economia (frente coleções, loot e economia)', () => {
     expect(treinar(a, 'mosaico:y', ['investigacao']).investigacao).toHaveLength(2)
   })
 })
+
+describe('mural "Gesucht" (fatia 3)', () => {
+  it('um anúncio por dia, paga mais que o antiquário, uma entrega por dia', async () => {
+    const { anuncioDoDia, atender, atendeu } = await import('./economia')
+    const vistos = new Set(dias('2026-12-01', 8).map(d => anuncioDoDia(d).item))
+    expect(vistos.size).toBeGreaterThanOrEqual(4)
+    for (const d of dias('2026-12-01', 8)) {
+      const a = anuncioDoDia(d)
+      expect(a.preco).toBeGreaterThan(oferta(a.item)!)
+      expect(a.fala.porque.length).toBe(a.fala.opcoes.length)
+      expect(atender(emptyInventory(), d, CAT).ok).toBe(false)
+      let inv = ok(applyOp(emptyInventory(), { id: 's', kind: 'obter', add: { [a.item]: 2 } }, CAT))
+      inv = ok(atender(inv, d, CAT))
+      expect(count(inv, 'euro')).toBe(a.preco)
+      expect(atendeu(inv, d)).toBe(true)
+      expect(ok(atender(inv, d, CAT))).toBe(inv)
+    }
+  })
+})
+
+describe('mural: "aller Art"', () => {
+  it('no dia do café, qualquer postal antigo serve, inclusive os da Greta', async () => {
+    const { anuncioDoDia, atender, servem } = await import('./economia')
+    const d = dias('2026-12-01', 8).find(x => anuncioDoDia(x).item === 'loot-postkarte')!
+    let inv = ok(applyOp(emptyInventory(), { id: 's', kind: 'obter', add: { 'loot-karte-muenster': 1 } }, CAT))
+    expect(servem(inv, d)).toEqual(['loot-karte-muenster'])
+    inv = ok(atender(inv, d, CAT, 'loot-karte-muenster'))
+    expect(count(inv, 'euro')).toBe(3)
+    const outro = dias('2026-12-01', 8).find(x => anuncioDoDia(x).item === 'loot-kochbuch')!
+    expect(atender(ok(applyOp(emptyInventory(), { id: 's', kind: 'obter', add: { 'loot-karte-muenster': 1 } }, CAT)), outro, CAT, 'loot-karte-muenster').ok).toBe(false)
+  })
+})

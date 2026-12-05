@@ -15,12 +15,12 @@ export const LADEN_ID = 'casa-laden'
 
 export const LADEN_NPCS: Record<string, Npc> = {
   'casa-frau-dufner': { nome: 'Frau Dufner', papel: 'cuida das lojas vazias na prefeitura', lingua: 'de' },
-  'casa-lea-burkart': { nome: 'Lea Burkart', papel: 'torrefadora de café, candidata à sua loja', lingua: 'de' },
+  'casa-lea-wehinger': { nome: 'Lea Wehinger', papel: 'torrefadora de café, candidata à sua loja', lingua: 'de' },
   'casa-herr-sutter': { nome: 'Herr Sutter', papel: 'encadernador, candidato à sua loja', lingua: 'de' },
   'casa-emre': { nome: 'Emre', papel: 'conserta celulares, candidato à sua loja', lingua: 'de' },
 }
 
-const NPC_DE: Record<string, string> = { lea: 'casa-lea-burkart', sutter: 'casa-herr-sutter', emre: 'casa-emre' }
+const NPC_DE: Record<string, string> = { lea: 'casa-lea-wehinger', sutter: 'casa-herr-sutter', emre: 'casa-emre' }
 
 export const LADEN_ITEMS: ItemDef[] = [
   { id: LADEN_SCHLUESSEL, kind: 'documento', nome: 'Schlüssel: Ladenlokal Konviktstraße', glosa: 'chave da loja na Konviktstraße', origem: 'casa-frau-dufner', usos: ['casa'], raridade: 'incomum', protegido: true, unico: true },
