@@ -13,15 +13,34 @@ import { shuffled } from '../../../lib/rpg/pilotLines'
 import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
 import { logEvent } from '../../../lib/events'
+import { app } from '../../../state'
+import { TapText } from '../../WordSheet'
+import { glossForLine } from '../../../lib/rpg/curriculum'
+import { DOMINO_OPONENTE, loadDomino, reencontroDomino, type DominoPersistido } from '../../../lib/rpg/domino'
+import { Domino } from '../activities/Domino'
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const fmt = (d: string) => d.split('-').reverse().join('/')
 
-export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Provenance; skills: SkillLog; onInv?: (inv: Inventory) => void }) {
+export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; prov: Provenance; skills: SkillLog; onInv?: (inv: Inventory) => void; onLembrar?: (npc: string, fato: string) => void }) {
   const [st, setSt] = useState<CasaState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  useEffect(() => { loadCasa().then(s => setSt(reconciliar(s, inv))) }, [])
+  const [domino, setDomino] = useState<DominoPersistido | null>(null)
+  const [jogandoDomino, setJogandoDomino] = useState(false)
+  const [domTrad, setDomTrad] = useState(false)
+  useEffect(() => {
+    loadCasa().then(s => setSt(reconciliar(s, inv)))
+    loadDomino().then(setDomino)
+  }, [])
   if (!st) return <p className="text-muted">Abrindo a casa…</p>
+  if (jogandoDomino) {
+    return (
+      <Domino
+        onVoltar={() => { setJogandoDomino(false); loadDomino().then(setDomino) }}
+        onLembrar={onLembrar}
+      />
+    )
+  }
 
   const put = (r: CasaResult) => { if (r.ok === false) setMsg(r.motivo); else { setSt(r.st); saveCasa(r.st); setMsg(null) } }
   const casa = moradiaById(st.moradia)
@@ -64,6 +83,54 @@ export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Prove
           }}>Receber de {q.nome} ({a.valor} €)</button>}
         </section>
       })()}
+
+      <section className="card p-3 grid gap-2" data-testid="casa-domino-card">
+        {(() => {
+          const nomeOp = WORLD_NPCS[DOMINO_OPONENTE]?.nome || 'Frau Keller'
+          const comOp = nomeOp.startsWith('Frau ') ? `a ${nomeOp}` : nomeOp.startsWith('Herr ') ? `o ${nomeOp}` : nomeOp
+          const deOp = nomeOp.startsWith('Frau ') ? `da ${nomeOp}` : nomeOp.startsWith('Herr ') ? `do ${nomeOp}` : `de ${nomeOp}`
+          const emAndamento = domino?.atual?.fase === 'jogando'
+          const falaReencontro = reencontroDomino(domino?.ultima || null)
+          return <>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="display text-[17px]">Mesa da sala · Dominó</h3>
+              {domino && domino.placar.partidas > 0 && (
+                <span className="text-[12.5px] text-muted num">
+                  Placar: Você {domino.placar.jogador} × {domino.placar.oponente} {nomeOp}
+                  {domino.placar.empates > 0 ? ` (${domino.placar.empates} emp.)` : ''}
+                </span>
+              )}
+            </div>
+            <p className="text-[13.5px]">
+              {emAndamento && domino?.atual
+                ? `Partida em andamento com ${comOp}: ${domino.atual.mesa.length} pedra${domino.atual.mesa.length === 1 ? '' : 's'} na mesa (${domino.atual.vez === 'jogador' ? 'sua vez' : `vez ${deOp}`}).`
+                : `Partida gratuita de dominó de bloqueio (duplo-seis, sem compra) com ${comOp} na mesa da sala.`}
+            </p>
+            {falaReencontro && (
+              <div className="rounded-lg px-3 py-2 border" data-testid="casa-domino-reencontro">
+                <p className="text-[12px] text-muted mb-0.5">{nomeOp} lembra da última partida:</p>
+                {app.global.current === 'de'
+                  ? <TapText text={falaReencontro.de} glossFor={glossForLine('de', falaReencontro.de) as any} className="text-[15px] leading-snug" />
+                  : <p lang="de" className="text-[15px] leading-snug">{falaReencontro.de}</p>}
+                {domTrad && <p className="text-[13px] text-muted mt-1">{falaReencontro.pt}</p>}
+                <div className="flex flex-wrap gap-2 mt-1.5">
+                  <button type="button" className="btn sm" onClick={() => speak([{ text: falaReencontro.de, voice: `npc:${DOMINO_OPONENTE}`, language: 'de' }], 'de').catch(() => {})}>
+                    <Icon n="sound" size={15} /> Ouvir
+                  </button>
+                  <button type="button" className="btn sm ghost" aria-pressed={domTrad} onClick={() => setDomTrad(v => !v)}>
+                    {domTrad ? 'Ocultar tradução' : 'Mostrar tradução'}
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn sm" onClick={() => setJogandoDomino(true)} data-testid="casa-domino-btn">
+                {emAndamento ? `Retomar dominó com ${comOp}` : `Jogar dominó com ${comOp}`}
+              </button>
+            </div>
+          </>
+        })()}
+      </section>
 
       <Visitas st={st} prov={prov} onSave={s => { setSt(s); saveCasa(s) }} />
 
