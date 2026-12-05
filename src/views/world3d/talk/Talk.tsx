@@ -5,11 +5,20 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../hud/icons'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
-import { speak } from '../../../lib/claude'
+import { askJSON, caps, speak } from '../../../lib/claude'
 import { logEvent } from '../../../lib/events'
-import { HELP_PHRASES, startTalk, type Talk as TalkApi, type TalkLine, type TalkPhase } from '../../../lib/speech/convai'
+import { HELP_PHRASES, startTalk, talkStatus, type Talk as TalkApi, type TalkLine, type TalkPhase } from '../../../lib/speech/convai'
+import { QUESTIONS, aiPrompt, answer, freeAnswer, openGuided, type Guided, type Kind } from '../../../lib/speech/guided'
 
-export function Talk(p: { code: string; npc: string; name: string; level?: string; ctx?: { cena?: string; missao?: string }; font?: string; tap: boolean; onClose: () => void }) {
+// Motivo legível. Crédito da ElevenLabs no fim: a guiada continua (2026-12-05, cota acabou no meio de um lote).
+function whyOf(e: unknown): string {
+  const m = String((e as any)?.message || e || '')
+  if (/Permission|NotAllowed|getUserMedia|microphone/i.test(m)) return 'Sem acesso ao microfone. Dá para conversar por texto ou na conversa guiada.'
+  if (/quota|credit|limit|401|402|429/i.test(m)) { void talkStatus(true); return 'A voz da conversa está sem crédito agora. A conversa guiada continua funcionando.' }
+  return m
+}
+
+export function Talk(p: { code: string; npc: string; name: string; voice?: boolean; level?: string; ctx?: { cena?: string; missao?: string }; font?: string; tap: boolean; onClose: () => void }) {
   const [lines, setLines] = useState<TalkLine[]>([])
   const [phase, setPhase] = useState<TalkPhase | 'idle'>('idle')
   const [why, setWhy] = useState('')
@@ -25,6 +34,56 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
   const lastNpc = useRef(0)
   const box = useRef<HTMLDivElement | null>(null)
   const low = !p.level || /^A/i.test(p.level)
+  // conversa guiada (sem ElevenLabs): persona + perguntas tocadas; texto livre vai para a IA da página quando há
+  const [guided, setGuided] = useState<Guided | null>(null)
+  const [busy, setBusy] = useState(false)
+  const typed = useRef(0)
+  const nid = useRef(0)
+  const npcSay = (text: string, pt?: string, rate = 1) => {
+    const id = ++nid.current + 100000
+    lastNpc.current = id
+    setLines(x => [...x, { id, role: 'npc', text }])
+    if (pt) setPt(x => ({ ...x, [id]: pt }))
+    void speak([{ text, voice: `npc:${p.npc}` }], p.code, rate).catch(() => { /* sem voz: o texto está aí */ })
+  }
+  const beginGuided = () => {
+    closed.current = false
+    const o = openGuided(p.code, p.npc, { level: p.level, seed: `${p.npc}:${new Date().toDateString()}` })
+    if (!o) { setPhase('error'); setWhy('Esta pessoa ainda não tem conversa.'); return }
+    setGuided(o.state); t0.current = Date.now(); setPhase('listening')
+    npcSay(o.reply.text)
+  }
+  const ask = (kind: Kind, text: string) => {
+    if (!guided) return
+    if (kind === 'devagar') help.current++
+    setLines(x => [...x, { id: ++nid.current + 100000, role: 'me', text, help: kind === 'devagar' }])
+    const r = answer(guided, kind, p.level, String(Date.now()))
+    setGuided(r.state)
+    npcSay(r.reply.text, undefined, kind === 'devagar' ? 0.75 : 1)
+    if (r.reply.end) { setPhase('ended'); setWhy('') }
+  }
+  const typeGuided = async (text: string) => {
+    const t = text.trim()
+    if (!t || !guided || busy) return
+    typed.current++
+    setDraft('')
+    const hist = lines.map(l => ({ role: l.role, text: l.text }))
+    setLines(x => [...x, { id: ++nid.current + 100000, role: 'me', text: t }])
+    if (caps.ai) {
+      setBusy(true)
+      try {
+        const j = await askJSON<{ fala?: string; pt?: string }>(aiPrompt(p.code, p.npc, p.level, hist, t), { tier: 'quick' })
+        const fala = String(j?.fala || '').replace(/\[[^\]]{1,60}\]\s*/g, '').trim()
+        if (fala) { setGuided({ ...guided, last: fala, turns: guided.turns + 1 }); npcSay(fala, j?.pt); return }
+      } catch { /* cai na persona */ } finally { setBusy(false) }
+    }
+    const r = freeAnswer(guided, t, p.level)
+    setGuided(r.state)
+    npcSay(r.reply.text)
+    if (r.reply.end) setPhase('ended')
+  }
+  // sem agente para este NPC (ou sem crédito, ou no Artifact): abre direto na guiada
+  useEffect(() => { if (!p.voice) beginGuided() }, [])
 
   const begin = async (text: boolean) => {
     setWhy(''); setLines([]); setPt({})
@@ -33,7 +92,7 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
       const a = await startTalk({ lang: p.code, npc: p.npc, level: p.level, ctx: p.ctx, text }, {
         line: l => { if (l.role === 'npc') lastNpc.current = l.id; setLines(x => [...x, l]) },
         pt: t => setPt(x => ({ ...x, [lastNpc.current]: t })),
-        phase: (ph, w) => { setPhase(ph); if (w) setWhy(w) },
+        phase: (ph, w) => { setPhase(ph); if (w) setWhy(whyOf(w)) },
       })
       // fechou enquanto conectava: encerra já, sem deixar microfone ou voz ligados (Codex #249)
       if (closed.current) { void a.end(); return }
@@ -42,7 +101,7 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
       if (text) setPhase('listening')
     } catch (e: any) {
       setPhase('error')
-      setWhy(/Permission|NotAllowed|getUserMedia|microphone/i.test(String(e?.message || e)) ? 'Sem acesso ao microfone. Dá para conversar por texto.' : String(e?.message || e))
+      setWhy(whyOf(e))
     }
   }
   // fecha a conversa e registra o que aconteceu (uma vez)
@@ -50,6 +109,7 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
     closed.current = true
     const a = api.current
     api.current = null
+    if (guided && lines.length) logEvent({ kind: 'roleplay_turn', modality: typed.current ? 'write' : 'read', result: 'done', n: typed.current, hints: help.current, ms: Date.now() - t0.current, src: 'mundo-conversa-guiada', item: p.npc, meta: { npc: p.npc, turns: lines.length, assistida: help.current > 0, ia: !!caps.ai } }, p.code)
     if (a) {
       await a.end()
       const mine = lines.filter(l => l.role === 'me' && !l.help).length
@@ -72,7 +132,9 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
 
   const say = (t: string, isHelp = false) => { if (isHelp) help.current++; api.current?.say(t, isHelp); setDraft('') }
   const repeat = (l: TalkLine) => { help.current++; void speak([{ text: l.text, voice: `npc:${p.npc}` }], p.code).catch(() => { /* sem voz: o texto está aí */ }) }
-  const live = phase === 'listening' || phase === 'speaking' || phase === 'connecting'
+  const live = !guided && (phase === 'listening' || phase === 'speaking' || phase === 'connecting')
+  const gLive = !!guided && phase !== 'ended' && phase !== 'error'
+  const qs = QUESTIONS[p.code] ?? []
   const phrases = HELP_PHRASES[p.code] ?? []
 
   return (
@@ -90,6 +152,7 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
           <div className="flex gap-1.5 mt-2 flex-wrap">
             <button className="btn sm y" onClick={() => void begin(false)}><Icon n="mic" size={15} />Falar por voz</button>
             <button className="btn sm hud-ghost" onClick={() => void begin(true)}><Icon n="pen" size={15} />Por texto</button>
+            <button className="btn sm hud-ghost" onClick={beginGuided}><Icon n="chat" size={15} />Conversa guiada</button>
           </div>
         </div>
       )}
@@ -110,6 +173,7 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
               <p key={l.id} className={`text-[14px] mb-1.5 text-right ${l.help ? 'opacity-70 italic' : 'opacity-90'}`} lang={p.code}>{l.text}</p>
             ))}
             {phase === 'connecting' && <p className="text-[12.5px] opacity-70">Chamando {p.name}…</p>}
+            {busy && <p className="text-[12.5px] opacity-70">{p.name} está pensando…</p>}
           </div>
 
           {live && (
@@ -125,6 +189,18 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
             </div>
           )}
 
+          {gLive && (
+            <div className="flex gap-1 mt-1.5 flex-wrap">
+              {qs.map(q => <button key={q.kind} className="btn sm hud-ghost text-[12px]" title={q.pt} onClick={() => ask(q.kind, q.text)} lang={p.code}>{q.text}</button>)}
+            </div>
+          )}
+          {gLive && (
+            <form className="flex gap-1.5 mt-2" onSubmit={e => { e.preventDefault(); void typeGuided(draft) }}>
+              <input className="flex-1 min-w-0 rounded-md px-2 py-1 text-[14px] text-black" value={draft} onChange={e => setDraft(e.target.value)} placeholder="Pergunte do seu jeito" lang={p.code} aria-label="Sua fala por texto" />
+              <button className="btn sm y" type="submit" disabled={!draft.trim() || busy}>Enviar</button>
+            </form>
+          )}
+
           {live && (
             <form className="flex gap-1.5 mt-2" onSubmit={e => { e.preventDefault(); say(draft) }}>
               <input className="flex-1 min-w-0 rounded-md px-2 py-1 text-[14px] text-black" value={draft} onChange={e => setDraft(e.target.value)} placeholder="Digite aqui, se preferir" lang={p.code} aria-label="Sua fala por texto" />
@@ -133,9 +209,10 @@ export function Talk(p: { code: string; npc: string; name: string; level?: strin
           )}
 
           <div className="flex gap-1.5 mt-2 flex-wrap">
-            {live && low && <button className="btn sm hud-ghost" onClick={() => { if (!showPt) help.current++; setShowPt(x => !x) }}>{showPt ? 'Esconder legenda' : 'Legenda em português'}</button>}
+            {(live || gLive) && low && Object.keys(pt).length > 0 && <button className="btn sm hud-ghost" onClick={() => { if (!showPt) help.current++; setShowPt(x => !x) }}>{showPt ? 'Esconder legenda' : 'Legenda em português'}</button>}
             {live && !api.current?.text && <button className="btn sm hud-ghost" onClick={() => { const m = !muted; setMuted(m); api.current?.mute(m) }}><Icon n="mic" size={14} />{muted ? 'Ligar microfone' : 'Desligar microfone'}</button>}
-            {(phase === 'error' || phase === 'ended') && <button className="btn sm hud-ghost" onClick={() => void begin(true)}><Icon n="pen" size={14} />Continuar por texto</button>}
+            {(phase === 'error' || phase === 'ended') && !guided && p.voice && <button className="btn sm hud-ghost" onClick={() => void begin(true)}><Icon n="pen" size={14} />Continuar por texto</button>}
+            {(phase === 'error' || phase === 'ended') && !guided && <button className="btn sm hud-ghost" onClick={beginGuided}><Icon n="chat" size={14} />Conversa guiada</button>}
             <button className="btn sm hud-ghost" onClick={() => void finish()}>Até logo</button>
           </div>
           {why && <p className="text-[12px] opacity-80 mt-1.5">{why}</p>}

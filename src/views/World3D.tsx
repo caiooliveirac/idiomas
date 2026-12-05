@@ -39,6 +39,7 @@ import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
 import { Talk } from './world3d/talk/Talk'
 import { canTalk, talkStatus, type TalkStatus } from '../lib/speech/convai'
+import { hasPersona } from '../lib/speech/guided'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
@@ -300,7 +301,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   useEffect(() => { void talkStatus().then(setTalkS) }, [])
   const [chat, setChat] = useState<{ npc: string; name: string } | null>(null)
   const anchor = !cur || cur.kind === 'station' ? null
-    : [questHere ? quest!.npc! : '', ...Object.keys(QUEST_MARK).filter(k => QUEST_MARK[k] === cur.id), cur.id].find(k => k && canTalk(talkS, p.code, k)) || null
+    : [questHere ? quest!.npc! : '', ...Object.keys(QUEST_MARK).filter(k => QUEST_MARK[k] === cur.id), cur.id].find(k => k && (canTalk(talkS, p.code, k) || hasPersona(p.code, k))) || null
   useEffect(() => { if (!talk) setChat(null) }, [talk])
   useEffect(() => { if (talk && !play) { setPlayS(true); try { localStorage.setItem(PLAY, '1') } catch { /* sem storage */ } } }, [talk])
 
@@ -436,7 +437,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
 
             {/* opções da conversa */}
             {talk && chat && (
-              <Talk code={p.code} npc={chat.npc} name={chat.name} level={app.global.langs[p.code]?.level} font={lang?.font} tap={tap}
+              <Talk code={p.code} npc={chat.npc} name={chat.name} voice={canTalk(talkS, p.code, chat.npc)} level={app.global.langs[p.code]?.level} font={lang?.font} tap={tap}
                 ctx={{ cena: curNpc ? curNpc.npc.line : curMission?.line, missao: questHere ? `${quest!.title}: ${quest!.step}` : '' }}
                 onClose={() => setChat(null)} />
             )}
