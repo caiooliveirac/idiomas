@@ -54,3 +54,14 @@ describe('withQuest', () => {
     expect(withQuest(ms, undefined)).toBe(ms)
   })
 })
+
+describe('withQuest com convites', () => {
+  it('marca a aventura e quem convida ao mesmo tempo', () => {
+    const ms: Mark[] = [
+      { kind: 'mission', id: 'mercado', x: 0, z: 0, name: 'Frau Yilmaz', label: 'feira', state: 'idle', h: 2 },
+      { kind: 'mission', id: 'keller', x: 5, z: 0, name: 'Frau Keller', label: 'vizinha', state: 'idle', h: 2 },
+    ]
+    const r = withQuest(ms, ['frau-yilmaz', 'frau-keller', undefined])
+    expect(r.every(m => m.quest)).toBe(true)
+  })
+})
