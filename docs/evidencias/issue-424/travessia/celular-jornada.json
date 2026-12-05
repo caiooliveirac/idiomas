@@ -1,0 +1,738 @@
+{
+  "perfil": "celular",
+  "cefr": "A1",
+  "navegador": "159.0.8154.6",
+  "renderer": "Chromium SwiftShader / WebGL por software, sem GPU física",
+  "ida": "pé",
+  "volta": "atlas",
+  "viewport": "390×844",
+  "captura": "quadro real do WebGL congelado temporariamente e página Chromium, sem mudar câmera ou save",
+  "passos": [
+    {
+      "nome": "01-save-limpo",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -12,
+          "z": 1.2
+        },
+        "yaw": 3.141592653589793,
+        "returns": []
+      },
+      "run": null,
+      "itens": {},
+      "ops": [],
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -12,
+          "y": 0,
+          "z": 1.2
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -12,
+            "z": 1.2
+          },
+          "yaw": 3.141592653589793,
+          "returns": []
+        },
+        "quality": "leve",
+        "draws": 65,
+        "triangles": 55529
+      }
+    },
+    {
+      "nome": "02-reload-freiburg",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.5,
+          "z": 10.55
+        },
+        "yaw": 1.3309912273314968,
+        "returns": []
+      },
+      "run": {
+        "quest": "travessia-saint-claire",
+        "version": 1,
+        "no": "entrega",
+        "flags": [],
+        "checkpoint": "entrega",
+        "ajuda": {
+          "pedido": 4
+        },
+        "evidencias": [
+          {
+            "edge": "tsc-retirar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "itens": {
+        "tsc-caixote-odile": 1
+      },
+      "ops": [
+        "quest:travessia-saint-claire@1:tsc-retirar"
+      ],
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": 1.5,
+          "y": 0,
+          "z": 10.55
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.5,
+            "z": 10.55
+          },
+          "yaw": 1.3309912273314968,
+          "returns": []
+        },
+        "quality": "leve",
+        "draws": 64,
+        "triangles": 63098
+      }
+    },
+    {
+      "nome": "03-ida-pe-reload-estrada",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -20.74534480933669,
+          "z": 2.7802491318113973
+        },
+        "yaw": -1.906825443423813,
+        "returns": []
+      },
+      "run": {
+        "quest": "travessia-saint-claire",
+        "version": 1,
+        "no": "entrega",
+        "flags": [],
+        "checkpoint": "entrega",
+        "ajuda": {
+          "pedido": 4
+        },
+        "evidencias": [
+          {
+            "edge": "tsc-retirar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "itens": {
+        "tsc-caixote-odile": 1
+      },
+      "ops": [
+        "quest:travessia-saint-claire@1:tsc-retirar"
+      ],
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -20.74534480933669,
+          "y": 0,
+          "z": 2.7802491318113973
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -20.74534480933669,
+            "z": 2.7802491318113973
+          },
+          "yaw": -1.906825443423813,
+          "returns": []
+        },
+        "quality": "leve",
+        "draws": 78,
+        "triangles": 56303
+      }
+    },
+    {
+      "nome": "03-ida-pe",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 28.3,
+          "z": 3
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "visit",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -31.113515296963993,
+              "z": -0.841097371838144
+            },
+            "yaw": -1.9068254434238134
+          }
+        ]
+      },
+      "run": {
+        "quest": "travessia-saint-claire",
+        "version": 1,
+        "no": "entrega",
+        "flags": [],
+        "checkpoint": "entrega",
+        "ajuda": {
+          "pedido": 4
+        },
+        "evidencias": [
+          {
+            "edge": "tsc-retirar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "itens": {
+        "tsc-caixote-odile": 1
+      },
+      "ops": [
+        "quest:travessia-saint-claire@1:tsc-retirar"
+      ],
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": 28.3,
+          "y": 0.20999999999999974,
+          "z": 3
+        },
+        "visit": 2,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 28.3,
+            "z": 3
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "kind": "visit",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -31.113515296963993,
+                "z": -0.841097371838144
+              },
+              "yaw": -1.9068254434238134
+            }
+          ]
+        },
+        "quality": "leve",
+        "draws": 35,
+        "triangles": 26632
+      }
+    },
+    {
+      "nome": "04-reload-saint-claire",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 28.3,
+          "z": 3
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -31.113515296963993,
+              "z": -0.841097371838144
+            },
+            "yaw": -1.9068254434238134,
+            "kind": "visit"
+          }
+        ]
+      },
+      "run": {
+        "quest": "travessia-saint-claire",
+        "version": 1,
+        "no": "entrega",
+        "flags": [],
+        "checkpoint": "entrega",
+        "ajuda": {
+          "pedido": 4
+        },
+        "evidencias": [
+          {
+            "edge": "tsc-retirar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "itens": {
+        "tsc-caixote-odile": 1
+      },
+      "ops": [
+        "quest:travessia-saint-claire@1:tsc-retirar"
+      ],
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": 28.3,
+          "y": 0.20999999999999974,
+          "z": 3
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 28.3,
+            "z": 3
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -31.113515296963993,
+                "z": -0.841097371838144
+              },
+              "yaw": -1.9068254434238134,
+              "kind": "visit"
+            }
+          ]
+        },
+        "quality": "leve",
+        "draws": 35,
+        "triangles": 26632
+      }
+    },
+    {
+      "nome": "05-reload-com-pote",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 5.3,
+          "z": 5.75
+        },
+        "yaw": -1.4517960334121176,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -31.113515296963993,
+              "z": -0.841097371838144
+            },
+            "yaw": -1.9068254434238134,
+            "kind": "visit"
+          }
+        ]
+      },
+      "run": {
+        "quest": "travessia-saint-claire",
+        "version": 1,
+        "no": "volta",
+        "flags": [
+          "tsc-odile-recebeu"
+        ],
+        "checkpoint": "volta",
+        "ajuda": {
+          "pedido": 4,
+          "entrega": 5
+        },
+        "evidencias": [
+          {
+            "edge": "tsc-retirar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "tsc-odile-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "sc-odile",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "itens": {
+        "tsc-pote-mirabelles": 1
+      },
+      "ops": [
+        "quest:travessia-saint-claire@1:tsc-retirar",
+        "quest:travessia-saint-claire@1:deixar-caixa"
+      ],
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": 5.3,
+          "y": 0,
+          "z": 5.75
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 5.3,
+            "z": 5.75
+          },
+          "yaw": -1.4517960334121176,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -31.113515296963993,
+                "z": -0.841097371838144
+              },
+              "yaw": -1.9068254434238134,
+              "kind": "visit"
+            }
+          ]
+        },
+        "quality": "leve",
+        "draws": 50,
+        "triangles": 39176
+      }
+    },
+    {
+      "nome": "07-reload-concluida",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.5,
+          "z": 10.55
+        },
+        "yaw": 1.3300894857949377,
+        "returns": []
+      },
+      "run": {
+        "quest": "travessia-saint-claire",
+        "version": 1,
+        "no": "fim",
+        "flags": [
+          "tsc-odile-recebeu",
+          "tsc-yilmaz-recebeu"
+        ],
+        "checkpoint": "fim",
+        "ajuda": {
+          "pedido": 4,
+          "entrega": 5,
+          "volta": 4
+        },
+        "evidencias": [
+          {
+            "edge": "tsc-retirar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "tsc-odile-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "sc-odile",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "tsc-fechar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "itens": {},
+      "ops": [
+        "quest:travessia-saint-claire@1:tsc-retirar",
+        "quest:travessia-saint-claire@1:deixar-caixa",
+        "quest:travessia-saint-claire@1:tsc-fechar"
+      ],
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": 1.5,
+          "y": 0,
+          "z": 10.55
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.5,
+            "z": 10.55
+          },
+          "yaw": 1.3300894857949377,
+          "returns": []
+        },
+        "quality": "leve",
+        "draws": 64,
+        "triangles": 63098
+      }
+    },
+    {
+      "nome": "08-segunda-visita",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 5.3,
+          "z": 5.75
+        },
+        "yaw": 1.5100249704191533,
+        "returns": [
+          {
+            "kind": "visit",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": 1.5,
+              "z": 10.55
+            },
+            "yaw": 1.3300894857949377
+          }
+        ]
+      },
+      "run": {
+        "quest": "travessia-saint-claire",
+        "version": 1,
+        "no": "fim",
+        "flags": [
+          "tsc-odile-recebeu",
+          "tsc-yilmaz-recebeu"
+        ],
+        "checkpoint": "fim",
+        "ajuda": {
+          "pedido": 4,
+          "entrega": 5,
+          "volta": 4
+        },
+        "evidencias": [
+          {
+            "edge": "tsc-retirar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "tsc-odile-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "sc-odile",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "tsc-fechar-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "frau-yilmaz",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "itens": {},
+      "ops": [
+        "quest:travessia-saint-claire@1:tsc-retirar",
+        "quest:travessia-saint-claire@1:deixar-caixa",
+        "quest:travessia-saint-claire@1:tsc-fechar"
+      ],
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": 5.3,
+          "y": 0,
+          "z": 5.75
+        },
+        "visit": 2,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 5.3,
+            "z": 5.75
+          },
+          "yaw": 1.5100249704191533,
+          "returns": [
+            {
+              "kind": "visit",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 1.5,
+                "z": 10.55
+              },
+              "yaw": 1.3300894857949377
+            }
+          ]
+        },
+        "quality": "leve",
+        "draws": 47,
+        "triangles": 38940
+      }
+    }
+  ],
+  "capturas": [
+    "docs/evidencias/issue-427/celular-01-gancho.jpg",
+    "docs/evidencias/issue-427/celular-01-banca.jpg",
+    "docs/evidencias/issue-427/celular-02-caixote-na-bolsa.jpg",
+    "docs/evidencias/issue-427/celular-02-motivo-atlas.jpg",
+    "docs/evidencias/issue-427/celular-03-ida-pe-fronteira.jpg",
+    "docs/evidencias/issue-427/celular-03-ida-pe-chegada.jpg",
+    "docs/evidencias/issue-427/celular-05-odile.jpg",
+    "docs/evidencias/issue-427/celular-05-ajuda-5.jpg",
+    "docs/evidencias/issue-427/celular-05-entrega-pot-de-mirabelles.jpg",
+    "docs/evidencias/issue-427/celular-06-volta-atlas-atlas.jpg",
+    "docs/evidencias/issue-427/celular-06-volta-atlas.jpg",
+    "docs/evidencias/issue-427/celular-07-fecho-freiburg.jpg",
+    "docs/evidencias/issue-427/celular-08-chegada-atlas.jpg",
+    "docs/evidencias/issue-427/celular-08-odile-lembra.jpg"
+  ],
+  "fps": {
+    "modo": "leve",
+    "segundos": 6.005,
+    "renderizados": 375,
+    "fpsMedio": 62.44796003330558,
+    "p50ms": 16,
+    "p95ms": 23,
+    "medicao": "delta de renderer.info.render.frame no Leve (amostra parada, software)"
+  },
+  "erros": [],
+  "elencoFrances": "base anterior à #425; ponto físico de Odile",
+  "evidencias": [
+    {
+      "key": "id:local/l-de/events/2026-12~9n7wdl~0",
+      "id": "rpg-travessia-saint-claire-tsc-fechar-v1",
+      "item": "travessia-saint-claire/tsc-fechar",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "travessia-saint-claire",
+        "where": "mundo",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A0.saudar,de.A1.pedir"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~9n7wdl~0",
+      "id": "rpg-travessia-saint-claire-tsc-retirar-v1",
+      "item": "travessia-saint-claire/tsc-retirar",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "travessia-saint-claire",
+        "where": "mundo",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A0.saudar,de.A1.onde"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~9n7wdl~0",
+      "id": "rpg-travessia-saint-claire-tsc-odile-v1",
+      "item": "travessia-saint-claire/tsc-odile",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "travessia-saint-claire",
+        "where": "mundo",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A0.saudar,fr.A0.origem"
+      }
+    }
+  ],
+  "memoria": {
+    "de": {
+      "v": 1,
+      "npcs": {
+        "frau-yilmaz": {
+          "favores": [
+            {
+              "id": "travessia-saint-claire",
+              "descricao": "levou as etiquetas a Odile e trouxe o pote de mirabelas",
+              "dia": "2026-12-05"
+            }
+          ],
+          "presentes": [],
+          "encontros": 1,
+          "ultimoEvento": "favor"
+        }
+      }
+    },
+    "fr": {
+      "v": 1,
+      "npcs": {
+        "sc-odile": {
+          "favores": [
+            {
+              "id": "travessia-saint-claire",
+              "descricao": "trouxe o caixote de etiquetas de cerâmica de Freiburg",
+              "dia": "2026-12-05"
+            }
+          ],
+          "presentes": [],
+          "encontros": 1,
+          "ultimoEvento": "favor"
+        }
+      }
+    }
+  },
+  "ok": true
+}
