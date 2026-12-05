@@ -1,0 +1,30 @@
+A1 (falas A0) — 5/12/2026, 22h; porta fechada; empréstimo à vitrine
+CAPTURA 01-chegada-a0
+CAPTURA 02-anuncio-a0
+CAPTURA 03-sommer-a0
+CAPTURA 04-porta-fechada
+CAPTURA 05-ida-a0
+CAPTURA 06-pedir-licenca-fr-a0
+CAPTURA 07-carta-a0
+CAPTURA 08-escolha-final-a0
+FINAL A0 vitrine {"no":"fim-vitrine","flags":["re-anuncio-ouvido","re-gravura-lida","re-saint-claire","re-carta-lida","re-emprestimo-vitrine","re-reencontro"],"items":{"re-registro-47":1},"evidencias":[["re-anuncio-ajuda","de","assistida"],["re-canhoto-ajuda","de","assistida"],["re-sommer-ajuda","de","assistida"],["re-gravura-ajuda","fr","assistida"],["re-copia-ajuda","de","assistida"],["re-trem-ajuda","de","assistida"],["re-nadia-ajuda","fr","assistida"],["re-lucie-ajuda","fr","assistida"],["re-carta-ajuda","fr","assistida"],["re-retour-ajuda","fr","assistida"],["re-sommer-vitrine-ajuda","de","assistida"]]}
+CAPTURA 09-final-vitrine
+CAPTURA 10-memoria-vitrine
+RELOAD A0: fim, posse e saudação preservados.
+B1 — 5/12/2026, 11h; porta aberta; exploração e volta à família
+CAPTURA 11-porta-aberta-b1
+CAPTURA 11b-sala-de-leitura-b1
+CAPTURA 12-segredo-b1
+CAPTURA 13-carta-b1
+CAPTURA 14-escolha-final-b1
+CAPTURA 15-reencontro-familia
+FINAL B1 familia {"no":"fim-familia","flags":["re-sala-weihnachtsmarkt","re-saint-claire","re-minuto-nosso","re-carta-lida","re-devolucao-familia","re-reencontro"],"items":{"re-registro-47":1,"re-photo-quai":1},"evidencias":[["re-canhoto","de","independente"],["re-sommer-ajuda","de","assistida"],["re-livro","de","independente"],["re-trem","de","independente"],["re-album","fr","independente"],["re-nadia-ajuda","fr","assistida"],["re-lucie","fr","independente"],["re-carta","fr","independente"],["re-retour-ajuda","fr","assistida"],["re-sommer-familia-ajuda","de","assistida"]]}
+CAPTURA 16-final-familia
+CAPTURA 17-memoria-familia
+DIA 6 BOND {"capitulos":{"re-encontro":"feito"},"feitoEm":{"re-encontro":1},"memoria":[{"dia":1,"fato":"re-devolucao-familia"},{"dia":1,"fato":"feito:re-encontro"}],"visto":"2026-12-06","companheiro":false} DIA JOGADO 2
+DIA 7 BOND {"capitulos":{"re-encontro":"feito","re-postal-chegou":"convidado"},"feitoEm":{"re-encontro":1},"memoria":[{"dia":1,"fato":"re-devolucao-familia"},{"dia":1,"fato":"feito:re-encontro"}],"visto":"2026-12-07","companheiro":false} DIA JOGADO 3
+CAPTURA 18-postal-convite
+CAPTURA 19-postal-b1
+CODA: postal recebido após dois dias jogados, procedência correta.
+CAPTURA 20-postal-final
+OK: duas rotas completas, dois desfechos, persistência e coda no Diário real.

@@ -25,6 +25,7 @@ import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { bancaPack } from './banca'
 import { gartenPack } from './packs/casa-kleingarten'
+import { ESQUECIDO_PACK } from './packs/relogio-esquecido'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -103,6 +104,7 @@ export const PACKS: StoryPack[] = [
   bancaPack,
   gartenPack,
   HISTORIA_TREM,
+  ESQUECIDO_PACK,
   FESTIVAL_WICHTELN,
 ]
 
