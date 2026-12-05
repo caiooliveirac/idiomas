@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
+import { faseDaHoraDecimal } from '../../../lib/world/townsfolkState'
 import type { Point, RegionDef } from '../../../lib/world/region'
 
 export type Quality = 'alta' | 'leve'
@@ -100,8 +101,9 @@ export function lighting(scene: T.Scene, palette: RegionDef['palette']) {
   let currentPhase: DayPhase | null = null
 
   return (at: Point, enabled: boolean, hour = 14) => {
-    const nextAtmo = dayAtmosphere(hour, palette)
-    if (nextAtmo.phase !== currentPhase) {
+    const phase = faseDaHoraDecimal(hour)
+    if (phase !== currentPhase) {
+      const nextAtmo = dayAtmosphere(hour, palette)
       currentPhase = nextAtmo.phase
       applied = nextAtmo
       hemisphere.color.set(nextAtmo.hemiSky)

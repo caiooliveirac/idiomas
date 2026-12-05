@@ -22,6 +22,12 @@ export const MAX_NOME_LEN = 40
 export const MAX_TEXTO_LEN = 120
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/
+const diaValido = (dia: string) => {
+  if (!ISO_RE.test(dia)) return false
+  const data = new Date(dia + 'T00:00:00Z')
+  return Number.isFinite(data.getTime()) && data.toISOString().slice(0, 10) === dia
+}
+const idValido = (id: string) => /^[a-z0-9][a-z0-9-]{0,63}$/.test(id) && !Object.hasOwn(Object.prototype, id)
 const EVENTOS_VALIDOS = new Set<UltimoEventoMemoria>(['apresentacao', 'conversa', 'favor', 'presente'])
 
 export const memoriaNpcVazia = (): MemoriaNpc => ({
@@ -63,7 +69,7 @@ export function cleanMemoriaNpc(raw: unknown): MemoriaNpc {
           if (!f || typeof f !== 'object') return null
           const descricao = limparTexto((f as Partial<RegistroFavor>).descricao, MAX_TEXTO_LEN)
           const dia = limparTexto((f as Partial<RegistroFavor>).dia, 10)
-          if (!descricao || !ISO_RE.test(dia)) return null
+          if (!descricao || !diaValido(dia)) return null
           const id = limparTexto((f as Partial<RegistroFavor>).id, 60) || slugId(descricao)
           return { id, descricao, dia }
         })
@@ -77,9 +83,9 @@ export function cleanMemoriaNpc(raw: unknown): MemoriaNpc {
           if (!p || typeof p !== 'object') return null
           const item = limparTexto((p as Partial<RegistroPresente>).item, MAX_TEXTO_LEN)
           const dia = limparTexto((p as Partial<RegistroPresente>).dia, 10)
-          if (!item || !ISO_RE.test(dia)) return null
+          if (!item || !diaValido(dia)) return null
           const rotulo = limparTexto((p as Partial<RegistroPresente>).rotulo, MAX_TEXTO_LEN) || undefined
-          return { item, ...(rotulo ? { rotulo } : {}), gostou: Boolean((p as Partial<RegistroPresente>).gostou), dia }
+          return { item, ...(rotulo ? { rotulo } : {}), gostou: (p as Partial<RegistroPresente>).gostou === true, dia }
         })
         .filter((x): x is RegistroPresente => x !== null)
         .slice(-MAX_PRESENTES)
@@ -89,12 +95,12 @@ export function cleanMemoriaNpc(raw: unknown): MemoriaNpc {
   if (v.ultimaConversa && typeof v.ultimaConversa === 'object') {
     const dia = limparTexto(v.ultimaConversa.dia, 10)
     const assunto = limparTexto(v.ultimaConversa.assunto, MAX_TEXTO_LEN)
-    if (ISO_RE.test(dia) && assunto) ultimaConversa = { dia, assunto }
+    if (diaValido(dia) && assunto) ultimaConversa = { dia, assunto }
   }
 
   const encontros =
     typeof v.encontros === 'number' && Number.isFinite(v.encontros) && v.encontros >= 0
-      ? Math.floor(v.encontros)
+      ? Math.min(Number.MAX_SAFE_INTEGER, Math.floor(v.encontros))
       : 0
 
   const ultimoEvento =
@@ -116,7 +122,7 @@ const temConteudo = (m: MemoriaNpc): boolean =>
   Boolean(m.nomeJogador || m.favores.length || m.presentes.length || m.ultimaConversa || m.encontros > 0)
 
 /** Saneia o mapa completo de memórias lido do banco; entrada corrompida vira estado vazio. */
-export function cleanMemoriaMundo(raw: unknown): MemoriaMundo {
+export function cleanMemoriaMundo(raw: unknown, lang?: string): MemoriaMundo {
   const v = raw as Partial<MemoriaMundo> | null | undefined
   if (!v || typeof v !== 'object' || Array.isArray(v)) return memoriaVazia()
   if (!v.npcs || typeof v.npcs !== 'object' || Array.isArray(v.npcs)) return memoriaVazia()
@@ -124,7 +130,7 @@ export function cleanMemoriaMundo(raw: unknown): MemoriaMundo {
   const npcs: Record<string, MemoriaNpc> = {}
   for (const [id, item] of Object.entries(v.npcs)) {
     const key = limparTexto(id, 64)
-    if (!key) continue
+    if (!idValido(key) || (lang && !moradorPorId(key, lang))) continue
     const clean = cleanMemoriaNpc(item)
     if (temConteudo(clean)) npcs[key] = clean
   }
@@ -133,7 +139,7 @@ export function cleanMemoriaMundo(raw: unknown): MemoriaMundo {
 
 /** Lê a memória de um morador específico (devolve estado vazio se ainda não houver registro). */
 export function memoriaDe(mundo: MemoriaMundo, npcId: string): MemoriaNpc {
-  return mundo.npcs[npcId] || memoriaNpcVazia()
+  return Object.hasOwn(mundo.npcs, npcId) ? mundo.npcs[npcId] : memoriaNpcVazia()
 }
 
 const comMemoria = (mundo: MemoriaMundo, npcId: string, mem: MemoriaNpc): MemoriaMundo => ({
@@ -145,7 +151,7 @@ const comMemoria = (mundo: MemoriaMundo, npcId: string, mem: MemoriaNpc): Memori
 export function apresentar(mundo: MemoriaMundo, npcId: string, nome: string): MemoriaMundo {
   const id = limparTexto(npcId, 64)
   const nomeLimpo = limparTexto(nome, MAX_NOME_LEN)
-  if (!id || !nomeLimpo) return mundo
+  if (!idValido(id) || !nomeLimpo) return mundo
   const prev = memoriaDe(mundo, id)
   return comMemoria(mundo, id, {
     ...prev,
@@ -165,12 +171,12 @@ export function registrarConversa(
   const id = limparTexto(npcId, 64)
   const assuntoLimpo = limparTexto(assunto, MAX_TEXTO_LEN)
   const d = diaIso(dia)
-  if (!id || !assuntoLimpo || !ISO_RE.test(d)) return mundo
+  if (!idValido(id) || !assuntoLimpo || !diaValido(d)) return mundo
   const prev = memoriaDe(mundo, id)
   return comMemoria(mundo, id, {
     ...prev,
     ultimaConversa: { dia: d, assunto: assuntoLimpo },
-    encontros: prev.encontros + 1,
+    encontros: Math.min(Number.MAX_SAFE_INTEGER, prev.encontros + 1),
     ultimoEvento: 'conversa',
   })
 }
@@ -188,7 +194,7 @@ export function registrarFavor(
   const id = limparTexto(npcId, 64)
   const descricao = limparTexto(typeof favor === 'string' ? favor : favor?.descricao, MAX_TEXTO_LEN)
   const d = diaIso(dia)
-  if (!id || !descricao || !ISO_RE.test(d)) return mundo
+  if (!idValido(id) || !descricao || !diaValido(d)) return mundo
   const favorId = limparTexto(typeof favor === 'string' ? '' : favor?.id, 60) || slugId(descricao)
   const prev = memoriaDe(mundo, id)
   const semRepetido = prev.favores.filter(f => !(f.id === favorId && f.dia === d))
@@ -196,7 +202,7 @@ export function registrarFavor(
   return comMemoria(mundo, id, {
     ...prev,
     favores,
-    encontros: prev.encontros + 1,
+    encontros: Math.min(Number.MAX_SAFE_INTEGER, prev.encontros + 1),
     ultimoEvento: 'favor',
   })
 }
@@ -224,7 +230,7 @@ export function registrarPresente(
   const id = limparTexto(npcId, 64)
   const item = limparTexto(typeof presente === 'string' ? presente : presente?.item, MAX_TEXTO_LEN)
   const d = diaIso(dia)
-  if (!id || !item || !ISO_RE.test(d)) return mundo
+  if (!idValido(id) || !item || !diaValido(d)) return mundo
   const rotulo = typeof presente === 'string' ? undefined : limparTexto(presente?.rotulo, MAX_TEXTO_LEN) || undefined
   const gostou =
     typeof presente === 'object' && typeof presente.gostou === 'boolean'
@@ -237,7 +243,7 @@ export function registrarPresente(
   return comMemoria(mundo, id, {
     ...prev,
     presentes,
-    encontros: prev.encontros + 1,
+    encontros: Math.min(Number.MAX_SAFE_INTEGER, prev.encontros + 1),
     ultimoEvento: 'presente',
   })
 }
@@ -253,15 +259,15 @@ function escolherFala(npc: Morador, d: Date): FalaNpc {
   const mom = momento(d)
   const deFestival = npc.falas.filter(f => f.evento && ev.has(f.evento))
   const doMomento = npc.falas.filter(f => !f.evento && f.momento === mom)
-  const comuns = npc.falas.filter(f => !f.evento)
-  const pool = deFestival.length ? deFestival : doMomento.length ? doMomento : comuns.length ? comuns : npc.falas
-  return pool[hash(`${iso(d)}:${d.getHours()}:${npc.id}`) % pool.length]
+  const comuns = npc.falas.filter(f => !f.evento && !f.momento)
+  const pool = deFestival.length ? deFestival : doMomento.length ? doMomento : comuns.length ? comuns : npc.falas.filter(f => !f.evento)
+  return pool[hash(`${iso(d)}:${d.getHours()}:${npc.id}`) % pool.length] ?? { de: '', pt: '' }
 }
 
 function extrairMemoria(npcId: string, memoria: MemoriaNpc | MemoriaMundo | null | undefined): MemoriaNpc | null {
   if (!memoria) return null
   if ('npcs' in memoria && memoria.npcs && typeof memoria.npcs === 'object') {
-    return memoria.npcs[npcId] || null
+    return Object.hasOwn(memoria.npcs, npcId) ? memoria.npcs[npcId] : null
   }
   return memoria as MemoriaNpc
 }
@@ -287,9 +293,9 @@ export function saudacao(
       motivo: 'primeira-vez',
       de:
         npc.tratamento === 'du'
-          ? `${oi}! Ich bin ${npc.nome}. ${fala.de}`
-          : `${oi}! Ich bin ${npc.nome}, schön Sie kennenzulernen. ${fala.de}`,
-      pt: `${oiPt}! Eu sou ${npc.nome} (${npc.profissao}). ${fala.pt}`,
+          ? `${oi}! Ich bin ${npc.nome}. Wie heißt du? ${fala.de}`
+          : `${oi}! Ich bin ${npc.nome}. Wie heißen Sie? ${fala.de}`,
+      pt: `${oiPt}! Eu sou ${npc.nome}. Como você se chama? ${fala.pt}`,
     }
   }
 
@@ -300,33 +306,33 @@ export function saudacao(
   const mostrarPresente =
     Boolean(ultPresente) &&
     (mem.ultimoEvento === 'presente' ||
-      (!mem.ultimoEvento && (!ultFavor || ultPresente.dia > ultFavor.dia)))
+      (mem.ultimoEvento !== 'favor' && (!ultFavor || ultPresente.dia >= ultFavor.dia)))
 
   if (mostrarPresente && ultPresente) {
     const label = ultPresente.rotulo || ultPresente.item
     const de = ultPresente.gostou
       ? npc.tratamento === 'du'
-        ? `${oi}${chamada}! Danke noch einmal für das Geschenk — das mag ich sehr!`
-        : `${oi}${chamada}! Danke noch einmal für das Geschenk — das gefällt mir sehr!`
+        ? `${oi}${chamada}! Danke noch einmal für das Geschenk! Das mag ich sehr.`
+        : `${oi}${chamada}! Danke noch einmal für das Geschenk! Das gefällt mir sehr.`
       : npc.tratamento === 'du'
         ? `${oi}${chamada}! Danke noch einmal für dein nettes Geschenk.`
         : `${oi}${chamada}! Danke noch einmal für Ihr nettes Geschenk.`
     const pt = ultPresente.gostou
-      ? `${oiPt}${chamada}! Obrigado de novo por "${label}" — eu adoro isso!`
-      : `${oiPt}${chamada}! Obrigado de novo pelo presente ("${label}").`
+      ? `${oiPt}${chamada}! Agradeço de novo pelo presente — eu gosto muito dele! (${label})`
+      : `${oiPt}${chamada}! Agradeço de novo pelo presente. (${label})`
     return { motivo: 'presente', de, pt }
   }
 
   const mostrarFavor =
     Boolean(ultFavor) &&
-    (mem.ultimoEvento === 'favor' || (!mem.ultimoEvento && !mostrarPresente))
+    (mem.ultimoEvento === 'favor' || !mostrarPresente)
 
   if (mostrarFavor && ultFavor) {
     const de =
       npc.tratamento === 'du'
         ? `${oi}${chamada}! Danke noch einmal für deine Hilfe. ${fala.de}`
         : `${oi}${chamada}! Danke noch einmal für Ihre Hilfe. ${fala.de}`
-    const pt = `${oiPt}${chamada}! Obrigado mais uma vez pela ajuda (${ultFavor.descricao}). ${fala.pt}`
+    const pt = `${oiPt}${chamada}! Agradeço mais uma vez pela ajuda (${ultFavor.descricao}). ${fala.pt}`
     return { motivo: 'favor', de, pt }
   }
 
@@ -363,7 +369,7 @@ export function comentaSobre(
   const candidatos: { dia: string; ordem: number; comentario: ComentarioRelacao }[] = []
 
   npc.relacoes.forEach((rel, ordem) => {
-    const mem = memoriaGeral.npcs[rel.com]
+    const mem = memoriaDe(memoriaGeral, rel.com)
     if (!mem) return
     const ultFavor = mem.favores[mem.favores.length - 1]
     const ultPresente = mem.presentes[mem.presentes.length - 1]
@@ -387,7 +393,7 @@ export function comentaSobre(
         : npc.tratamento === 'du'
           ? `${alvo.nome} hat mir von deinem Geschenk erzählt — wie aufmerksam!`
           : `${alvo.nome} hat mir von Ihrem Geschenk erzählt — wie aufmerksam!`
-      const pt = `${alvo.nome} (${rel.nota}) comentou sobre o presente que você deu ("${label}")!`
+      const pt = ultPresente.gostou ? `${alvo.nome} ficou muito feliz com seu presente! (${label})` : `${alvo.nome} me contou do seu presente. Que atencioso! (${label})`
       candidatos.push({
         dia: ultPresente.dia,
         ordem,

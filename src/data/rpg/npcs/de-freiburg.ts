@@ -32,8 +32,8 @@ export const ANCORAS_FREIBURG: readonly ComplementoAncora[] = [
     ],
     falas: [
       { de: 'Schauen Sie mal hier — die Äpfel kommen heute ganz frisch aus der Region!', pt: 'Olhe aqui — as maçãs chegaram hoje bem frescas da região!' },
-      { de: 'Am Markt stehe ich schon um halb fünf auf. Aber ich liebe diese Luft am Morgen.', pt: 'Em dia de feira eu levanto já às quatro e meia. Mas amo esse ar da manhã.' },
-      { de: 'Nehmen Sie noch zwei Birnen mit, die schmecken heute süß!', pt: 'Leve mais duas peras, hoje elas estão docinhas!' },
+      { de: 'An Markttagen stehe ich schon um halb fünf auf. Aber ich liebe diese Luft am Morgen.', pt: 'Em dia de feira eu levanto já às quatro e meia. Mas amo esse ar da manhã.' },
+      { de: 'Nehmen Sie noch zwei Birnen mit. Sie sind heute besonders süß!', pt: 'Leve mais duas peras, hoje elas estão docinhas!' },
       { de: 'Auf dem Weihnachtsmarkt riecht die ganze Altstadt nach Zimt, gell?', pt: 'No mercado de Natal a cidade velha inteira cheira a canela, não é?', evento: 'weihnachtsmarkt' },
     ],
     preferencias: ['chá turco', 'ervas frescas', 'receitas de bolo'],
@@ -53,7 +53,7 @@ export const ANCORAS_FREIBURG: readonly ComplementoAncora[] = [
       { com: 'martina-seidel', tipo: 'rival', nota: 'rival amigável nas apostas de futebol na Weinstube' },
     ],
     falas: [
-      { de: 'Also, na ja — das Wetter wird heute besser, als der Bericht sagt.', pt: 'Então, pois é — o tempo hoje vai ficar melhor do que a previsão diz.' },
+      { de: 'Also, na ja — das Wetter wird heute besser, als der Wetterbericht sagt.', pt: 'Então, pois é — o tempo hoje vai ficar melhor do que a previsão diz.' },
       { de: 'Donnerstagabend sitzen wir wieder in der Weinstube. Kommen Sie gern vorbei.', pt: 'Quinta à noite estaremos de novo na Weinstube. Apareça por lá.' },
       { de: 'Dieser Bergkäse passt gut zu dunklem Brot. Wollen Sie probieren?', pt: 'Este queijo da montanha combina bem com pão escuro. Quer provar?' },
       { de: 'Am Samstag spielt der SC Freiburg. Ich drücke schon jetzt die Daumen.', pt: 'No sábado joga o SC Freiburg. Já estou torcendo desde agora.' },
@@ -101,7 +101,7 @@ export const ANCORAS_FREIBURG: readonly ComplementoAncora[] = [
     ],
     falas: [
       { de: 'Eine gute Uhr braucht Ruhe, Geduld und saubere Hände.', pt: 'Um bom relógio precisa de calma, paciência e mãos limpas.' },
-      { de: 'Hören Sie genau hin: das Pendel läuft wieder ganz ruhig.', pt: 'Ouça bem: o pêndulo está andando bem tranquilo de novo.' },
+      { de: 'Hören Sie genau hin: das Pendel schwingt wieder ganz ruhig.', pt: 'Ouça bem: o pêndulo está andando bem tranquilo de novo.' },
       { de: 'Mittags hole ich mir kurz eine Lange Rote auf dem Münsterplatz.', pt: 'Ao meio-dia eu pego rapidinho uma Lange Rote na Münsterplatz.' },
       { de: 'Nicht drängeln, bitte. Mechanik mag keine Eile.', pt: 'Sem pressa, por favor. Mecânica não gosta de correria.' },
     ],
@@ -169,7 +169,7 @@ export const ANCORAS_FREIBURG: readonly ComplementoAncora[] = [
     ],
     falas: [
       { de: 'Keine Sorge, wir schauen uns das Schritt für Schritt in Ruhe an.', pt: 'Sem preocupação, vamos olhar isso passo a passo com calma.' },
-      { de: 'Hunde mögen die Praxis nie — bis sie das Leckerli sehen.', pt: 'Cães nunca gostam da clínica — até verem o petisco.' },
+      { de: 'Viele Hunde mögen die Praxis nicht — bis sie das Leckerli sehen.', pt: 'Muitos cães não gostam da clínica — até verem o petisco.' },
       { de: 'Am Samstag bin ich vormittags hier, danach habe ich Bereitschaft.', pt: 'No sábado fico aqui de manhã, depois fico de plantão.' },
       { de: 'Ein Spaziergang an der Dreisam tut jedem Hund gut.', pt: 'Um passeio perto da Dreisam faz bem a todo cachorro.' },
     ],
@@ -214,7 +214,7 @@ export const ANCORAS_FREIBURG: readonly ComplementoAncora[] = [
       { com: 'clara-vogel', tipo: 'cliente', nota: 'compra Brezel na feira e indica chás para a família' },
     ],
     falas: [
-      { de: 'Frische Brezeln! Noch warm aus dem Ofen.', pt: 'Brezels frescos! Ainda quentinhos do forno.' },
+      { de: 'Frische Brezeln! Noch warm aus dem Ofen.', pt: 'Brezel fresquinhos! Ainda quentinhos do forno.' },
       { de: 'Um ein Uhr hole ich Mia von der Schule ab — dann ist Feierabend am Stand.', pt: 'À uma hora eu busco a Mia na escola — aí encerro na banca.' },
       { de: 'Sonntags fahren Mia und ich mit dem Fahrrad zum Seepark.', pt: 'Aos domingos a Mia e eu vamos de bicicleta até o Seepark.' },
       { de: 'Nicht so viel Schokolade vor dem Abendessen, Mia!', pt: 'Nada de tanto chocolate antes do jantar, Mia!' },
@@ -228,7 +228,7 @@ export const ANCORAS_FREIBURG: readonly ComplementoAncora[] = [
     objetivos: [
       'fazer o barquinho de madeira navegar bem longe no Bächle da Gerberau',
       'aprender o nome de mais estrelas e planetas com o pai',
-      'ajudar o pai a embrulhar Brezels no sábado de manhã',
+      'ajudar o pai a embrulhar Brezel no sábado de manhã',
     ],
     relacoes: [
       { com: 'jonas-hoffmann', tipo: 'familia', nota: 'pai da Mia, padeiro da Münsterplatz' },
@@ -329,6 +329,9 @@ export const RESIDENTES_FREIBURG: readonly ComplementoResidente[] = [
       { com: 'dr-aydin', tipo: 'amigo', nota: 'atende a veterinária antes do expediente' },
     ],
     preferencias: ['especiarias de canela', 'grãos de café', 'xícaras bonitas'],
+    falasPorEvento: {
+      weihnachtsmarkt: { de: 'Wir haben jetzt auch Lebkuchen-Latte. Probier mal!', pt: 'Agora também temos café com leite e sabor de Lebkuchen. Experimente!', evento: 'weihnachtsmarkt' },
+    },
   },
   {
     id: 'cidade-res-ruf',
@@ -337,7 +340,7 @@ export const RESIDENTES_FREIBURG: readonly ComplementoResidente[] = [
     objetivos: [
       'guiar grupos com lanterna pela Münsterplatz sem deixar ninguém para trás',
       'mostrar as antigas medidas de pão e tecido na parede do Münster',
-      'conferir datas históricas novas com a Dr. Lenz e a Karin Engel',
+      'conferir datas históricas novas com a Dra. Lenz e a Karin Engel',
     ],
     relacoes: [
       { com: 'dr-lenz', tipo: 'colega', nota: 'consulta a historiadora para enriquecer seus passeios' },
@@ -523,7 +526,7 @@ export const NOVOS_FREIBURG: readonly Morador[] = [
     categoria: 'residente',
     lingua: FREIBURG_LANG,
     regiao: FREIBURG_REGIAO,
-    profissao: 'livreiro-editora da pequena livraria da Altstadt',
+    profissao: 'livreira e editora da pequena livraria da Altstadt',
     tratamento: 'Sie',
     rotina: {
       npc: 'karin-engel',
@@ -540,7 +543,7 @@ export const NOVOS_FREIBURG: readonly Morador[] = [
     objetivos: [
       'montar uma vitrine só com histórias que se passam na Floresta Negra',
       'promover noites de leitura no café da Augustinerplatz',
-      'organizar com a Dr. Lenz um livreto sobre as antigas medidas do Münster',
+      'organizar com a Dra. Lenz um livreto sobre as antigas medidas do Münster',
     ],
     relacoes: [
       { com: 'dr-lenz', tipo: 'parceiro', nota: 'prepara um livreto histórico de Freiburg com a arquivista' },
@@ -618,7 +621,7 @@ export const NOVOS_FREIBURG: readonly Morador[] = [
     objetivos: [
       'preparar uma mistura sazonal de chá de tília e camomila para o inverno',
       'cultivar ervas aromáticas frescas para a botica',
-      'trocar ideias de bem-estar seguro para animais com a Dr. Aydin',
+      'trocar ideias de bem-estar seguro para animais com a Dra. Aydin',
     ],
     relacoes: [
       { com: 'dr-aydin', tipo: 'colega', nota: 'troca experiências de cuidado e ervas seguras com a veterinária' },
@@ -626,7 +629,7 @@ export const NOVOS_FREIBURG: readonly Morador[] = [
       { com: 'jonas-hoffmann', tipo: 'fornecedor', nota: 'padeiro da Münsterplatz onde compra Brezel de manhã' },
     ],
     falas: [
-      { de: 'Gegen kalte Tage hilft ein heißer Lindenblütentee mit Honig.', pt: 'Contra dias frios ajuda um chá quente de flor de tília com mel.' },
+      { de: 'An kalten Tagen trinke ich gern heißen Lindenblütentee mit Honig.', pt: 'Nos dias frios gosto de tomar chá quente de flor de tília com mel.' },
       { de: 'Riechen Sie mal — das ist frische Kamille aus der Region.', pt: 'Sinta o cheiro — é camomila fresca da região.' },
       { de: 'Frau Keller trinkt abends gern Kamillentee, während Luna schläft.', pt: 'A Frau Keller gosta de tomar chá de camomila à noite, enquanto a Luna dorme.' },
       { de: 'In der Gerberau plätschert das Bächle direkt vor dem Fenster.', pt: 'Na Gerberau o Bächle corre fazendo barulhinho bem em frente à janela.' },

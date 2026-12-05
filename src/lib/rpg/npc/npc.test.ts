@@ -7,8 +7,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const fakeDb = new Map<string, unknown>()
 vi.mock('../../store', () => ({
   get: async (path: string) =>
-    fakeDb.has(path) ? JSON.parse(JSON.stringify(fakeDb.get(path))) : null,
-  put: async (path: string, data: unknown) => {
+    fakeDb.has(path) && fakeDb.get(path) !== undefined ? JSON.parse(JSON.stringify(fakeDb.get(path))) : null,
+  idle: async () => {},
+  flushDelayed: () => {},
+  setNow: async (path: string, data: unknown) => {
     fakeDb.set(path, JSON.parse(JSON.stringify(data)))
     return true
   },
@@ -19,7 +21,7 @@ import { RESIDENTES } from '../residentes'
 import { LUGARES, ROTINAS, ondeEsta, paradeiro, quemEstaEm } from '../routines'
 import { WORLD_NPCS } from '../stories'
 import { LANG_COLS } from '../../sync'
-import { NOVOS_FREIBURG } from '../../../data/rpg/npcs/de-freiburg'
+import { ANCORAS_FREIBURG, RESIDENTES_FREIBURG, NOVOS_FREIBURG } from '../../../data/rpg/npcs/de-freiburg'
 import {
   MAX_FAVORES,
   MAX_PRESENTES,
@@ -354,7 +356,7 @@ describe('memória persistida após recarregar, limites, saudações e relaçõe
     expect(s4.motivo).toBe('presente')
     expect(s4.de).toContain('Geschenk')
     expect(s4.pt).toContain('chá de ervas')
-    expect(s4.pt).toContain('adoro')
+    expect(s4.pt).toContain('gosto muito')
   })
 
   it('comentaSobre: conhecido comenta deterministicamente favor ou presente feito a alguém da relação', () => {
@@ -402,13 +404,15 @@ describe('contrato do elenco de Freiburg e determinismo', () => {
     expect(new Set(nomes).size).toBe(nomes.length)
 
     // Todos os 11 de ROTINAS e 6 de RESIDENTES presentes com mesmo id, nome e rotina
-    for (const r of ROTINAS) {
+    for (const a of ANCORAS_FREIBURG) {
+      const r = ROTINAS.find(r => r.npc === a.id)!
       const m = moradorPorId(r.npc, 'de')
       expect(m, r.npc).toBeDefined()
       expect(m!.nome).toBe(WORLD_NPCS[r.npc].nome)
       expect(m!.rotina).toBe(r)
     }
-    for (const res of RESIDENTES) {
+    for (const a of RESIDENTES_FREIBURG) {
+      const res = RESIDENTES.find(r => r.id === a.id)!
       const m = moradorPorId(res.id, 'de')
       expect(m, res.id).toBeDefined()
       expect(m!.nome).toBe(res.nome)

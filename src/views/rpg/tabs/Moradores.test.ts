@@ -12,21 +12,13 @@ import { applyOp, count, emptyInventory } from '../../../lib/rpg/items'
 import { INV_PATH, cleanInventory } from '../../../lib/rpg/save'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 import {
-  MORADORES_DE,
-  darItemAoMorador,
-  defaultClock,
-  dizerNome,
-  elencoDoIdioma,
-  emptyMemoryStore,
-  gameNow,
-  loadClock,
-  loadMemory,
-  moradorPorId,
-  presencaDe,
-  saveClock,
-  saveMemory,
-  waitUntilPeriod,
-} from '../../../lib/rpg/vidaMoradores'
+  elenco as elencoDoIdioma, relogioInicial as defaultClock, apresentar, memoriaVazia as emptyMemoryStore,
+  agoraDoJogo as gameNow, loadRelogio as loadClock, loadMemoria as loadMemory,
+  moradorPorId, saveRelogio as saveClock, saveMemoria, esperarAte, salvarPresente,
+} from '../../../lib/rpg/npc'
+import { presencaDe } from '../../../lib/rpg/npc/interacoes'
+const MORADORES_DE = elencoDoIdioma('de')
+const waitUntilPeriod = (c: ReturnType<typeof defaultClock>, target: string, d: Date) => esperarAte(c, d, target)
 import { City } from './City'
 import { MoradorEncontro, MoradorFicha, Moradores, RelogioJogo } from './Moradores'
 
@@ -45,6 +37,7 @@ function installStorage() {
 }
 
 const noop = () => {}
+const ok = async () => true
 
 describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => {
   beforeEach(() => { installStorage() })
@@ -75,10 +68,10 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
       elenco: elencoDoIdioma('de'),
       memory: emptyMemoryStore(),
       inv: emptyInventory(),
-      onMemory: noop,
+      onMemory: ok,
     }))
     // Grupo da Münsterplatz começa aberto e lista os moradores da manhã
-    const pracaManhaMatch = htmlListaManha.match(/Münsterplatz \(Praça da Catedral\)[\s\S]*?<\/details>/)
+    const pracaManhaMatch = htmlListaManha.match(/Münsterplatz, o mercado da praça[\s\S]*?<\/details>/)
     expect(pracaManhaMatch).toBeTruthy()
     const pracaManha = pracaManhaMatch![0]
     expect(pracaManha).toContain('Frau Yilmaz')
@@ -86,7 +79,7 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
     expect(pracaManha).not.toContain('Herr Ruf')
     expect(pracaManha).not.toContain('Dr. Henrik Fischer')
 
-    // Esperar até a noite (20h00), persistir e recarregar
+    // Esperar até a noite (20h30), persistir e recarregar
     const clockNoite = waitUntilPeriod(reloadedManha, 'noite', baseReal)
     await saveClock('de', clockNoite)
     await db.idle()
@@ -100,7 +93,7 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
       onEsperarPeriodo: noop,
       onVoltarReal: noop,
     }))
-    expect(htmlRelogioNoite).toContain('20h00')
+    expect(htmlRelogioNoite).toContain('20h30')
     expect(htmlRelogioNoite).toContain('noite')
 
     const htmlListaNoite = renderToStaticMarkup(createElement(Moradores, {
@@ -109,18 +102,18 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
       elenco: elencoDoIdioma('de'),
       memory: emptyMemoryStore(),
       inv: emptyInventory(),
-      onMemory: noop,
+      onMemory: ok,
     }))
-    const pracaNoiteMatch = htmlListaNoite.match(/Münsterplatz \(Praça da Catedral\)[\s\S]*?<\/details>/)
+    const pracaNoiteMatch = htmlListaNoite.match(/Münsterplatz, o mercado da praça[\s\S]*?<\/details>/)
     expect(pracaNoiteMatch).toBeTruthy()
     const pracaNoite = pracaNoiteMatch![0]
     expect(pracaNoite).toContain('Herr Ruf')
-    expect(pracaNoite).toContain('Dr. Henrik Fischer')
-    expect(pracaNoite).toContain('Amira Hassan')
+    expect(pracaNoite).toContain('Hannah Becker')
+    expect(pracaNoite).toContain('Lukas Baier')
     expect(pracaNoite).not.toContain('Frau Yilmaz')
 
     // Ficha de morador inacessível à noite (Frau Yilmaz em casa): diz onde está e quando volta (DC-20)
-    const yilmaz = moradorPorId('de', 'frau-yilmaz')!
+    const yilmaz = moradorPorId('frau-yilmaz', 'de')!
     const htmlFichaAusente = renderToStaticMarkup(createElement(MoradorFicha, {
       npc: yilmaz,
       presenca: presencaDe(yilmaz, agoraNoite),
@@ -131,15 +124,15 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
       onOpenNpc: noop,
       onTalk: noop,
     }))
-    expect(htmlFichaAusente).toContain('Em casa')
+    expect(htmlFichaAusente).toContain('em casa')
     expect(htmlFichaAusente).toContain('Volta a ficar acessível')
     expect(htmlFichaAusente).not.toContain('>Conversar<')
   })
 
   it('dizer o nome + dar um item do rpg/inv → desmontar/recarregar o save → saudação usa o nome, ficha lista o item e conhecido comenta', async () => {
     const agoraManha = new Date(2026, 11, 5, 9, 30)
-    const yilmaz = moradorPorId('de', 'frau-yilmaz')!
-    const meier = moradorPorId('de', 'herr-meier')!
+    const yilmaz = moradorPorId('frau-yilmaz', 'de')!
+    const meier = moradorPorId('herr-meier', 'de')!
 
     // Inventário inicial em rpg/inv com item presenteável + euro + item protegido
     const seeded = applyOp(emptyInventory(), { id: 'init-inv', kind: 'obter', add: { erdbeeren: 2, euro: 30, 'karte-nord': 1 } }, WORLD_CATALOG)
@@ -153,12 +146,11 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
       npc: yilmaz,
       presenca: presencaDe(yilmaz, agoraManha),
       agora: agoraManha,
-      elenco: MORADORES_DE,
       memory: emptyMemoryStore(),
       inv: seeded.inv,
       tappable: false,
-      onMemory: noop,
-      onInv: noop,
+      onMemory: ok,
+      onGift: ok,
       onBack: noop,
       onOpenNpc: noop,
     }))
@@ -168,16 +160,9 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
     expect(htmlAntes).not.toContain('pedaço norte do mapa')
 
     // Jogador diz o nome e dá morangos -> salva memória e inventário rpg/inv
-    const rNome = dizerNome(emptyMemoryStore(), yilmaz, 'Helena', agoraManha)
-    expect(rNome.ok).toBe(true)
-    if (!rNome.ok) return
-    const rItem = darItemAoMorador(rNome.store, seeded.inv, WORLD_CATALOG, yilmaz, 'erdbeeren', MORADORES_DE, agoraManha)
-    expect(rItem.ok).toBe(true)
-    if (!rItem.ok) return
-
-    await saveMemory('de', rItem.store)
-    await db.put(INV_PATH, rItem.inv, 0)
-    await db.idle()
+    const nome = apresentar(emptyMemoryStore(), yilmaz.id, 'Helena')
+    await saveMemoria('de', nome)
+    await salvarPresente('de', nome, seeded.inv, yilmaz, 'erdbeeren', agoraManha)
 
     // Simula desmontar e recarregar a página relendo tudo do armazenamento persistido
     const memRecarregada = await loadMemory('de')
@@ -189,12 +174,11 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
       npc: yilmaz,
       presenca: presencaDe(yilmaz, agoraManha),
       agora: agoraManha,
-      elenco: MORADORES_DE,
       memory: memRecarregada,
       inv: invRecarregado,
       tappable: false,
-      onMemory: noop,
-      onInv: noop,
+      onMemory: ok,
+      onGift: ok,
       onBack: noop,
       onOpenNpc: noop,
     }))
@@ -219,20 +203,19 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
     expect(htmlFicha).toContain('Objetivos')
     expect(htmlFicha).toContain('Relações')
     expect(htmlFicha).toContain('Herr Meier')
-    expect(htmlFicha).toContain('Manhã')
-    expect(htmlFicha).toContain('Noite')
+    expect(htmlFicha).toContain('06h00')
+    expect(htmlFicha).toContain('24h00')
 
     // Conhecido (Herr Meier) comenta o presente dado à Frau Yilmaz
     const htmlConhecido = renderToStaticMarkup(createElement(MoradorEncontro, {
       npc: meier,
       presenca: presencaDe(meier, agoraManha),
       agora: agoraManha,
-      elenco: MORADORES_DE,
       memory: memRecarregada,
       inv: invRecarregado,
       tappable: false,
-      onMemory: noop,
-      onInv: noop,
+      onMemory: ok,
+      onGift: ok,
       onBack: noop,
       onOpenNpc: noop,
     }))

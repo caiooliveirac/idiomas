@@ -14,7 +14,8 @@ const port = Number(process.env.SHOT_PORT || 5187)
 const origin = externalOrigin || `http://127.0.0.1:${port}`
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-385/mundo'
 const selector = 'canvas[aria-label^="Mundo conectado"]'
-const timeout = 100_000
+const timeout = Number(process.env.SHOT_TIMEOUT || 180_000)
+const trace = (...args) => { if (process.env.SHOT_TRACE) console.log(...args) }
 
 // Sábado 05/12/2026: dia de Münstermarkt pela manhã (09h00) e ronda do guarda-noturno à noite (20h30).
 const MORNING_ISO = new Date(2026, 11, 5, 9, 0, 0, 0).toISOString()
@@ -44,7 +45,7 @@ const BASELINE_ANTES = {
     loadavg: '14.27 16.81 13.44',
   },
   comparacaoPareadaMesmoMinuto: {
-    nota: 'Medição pareada em sequência (worktree 266584c vs atual) sob mesma carga do host compartilhado (4 vCPUs, loadavg 14–16).',
+    nota: 'Medição pareada em sequência (worktree 266584c vs t3 #390 (histórico)) sob mesma carga do host compartilhado (4 vCPUs, loadavg 14–16).',
     antes: { loadavg: '14.27 16.81 13.44', fpsMedio: 4.98, fpsP5: 3.36, mediaMs: 200.98, p50Ms: 216.9, p95Ms: 297.4, draws: 45, triangulos: 45082, geometrias: 49, texturas: 33 },
     depois: { loadavg: '16.06 17.01 13.61', fpsMedio: 5.33, fpsP5: 3.69, mediaMs: 187.51, p50Ms: 183.9, p95Ms: 270.8, draws: 58, triangulos: 56230, geometrias: 57, texturas: 45 },
   },
@@ -89,7 +90,7 @@ async function align(page, element, offset = 8) {
 }
 
 async function openWorld(context, lang, fixedIso = MORNING_ISO) {
-  await context.addInitScript(({ langCode, isoStr }) => {
+  await context.addInitScript(({ langCode, legacyClock, isoStr }) => {
     const langs = {
       de: { status: 'later', level: 'B2.1' },
       en: { status: 'later', level: 'B2' },
@@ -97,10 +98,13 @@ async function openWorld(context, lang, fixedIso = MORNING_ISO) {
     }
     localStorage.setItem('id:local/global', JSON.stringify({ current: langCode, langs }))
     localStorage.setItem(`l-${langCode}/game/world-view`, '2d')
-    localStorage.setItem('id:local/rpg/world-clock', JSON.stringify({ offsetMs: 0, fixedIso: isoStr }))
-  }, { langCode: lang, isoStr: fixedIso })
+    if (legacyClock) localStorage.setItem('id:local/rpg/world-clock', JSON.stringify({ offsetMs: 0, fixedIso: isoStr }))
+    if (!localStorage.getItem('id:local/l-' + langCode + '/rpg/npc/relogio'))
+      localStorage.setItem('id:local/l-' + langCode + '/rpg/npc/relogio', JSON.stringify({ avancoMin: 0 }))
+  }, { langCode: lang, legacyClock: process.env.SHOT_LEGACY_CLOCK === "1", isoStr: fixedIso })
 
   const page = await context.newPage()
+  await page.clock.setFixedTime(new Date(fixedIso))
   page.setDefaultTimeout(timeout)
   const errors = []
   page.on('pageerror', err => errors.push(err.message))
@@ -206,7 +210,7 @@ async function measure(page) {
   })
 }
 
-async function clickWorldPoint(page, pt) {
+async function clickWorldPoint(page, pt, touch = false) {
   const pixel = await canvas(page).evaluate((c, { x, y, z }) => {
     const cam = c.__worldConnected.camera, bounds = c.getBoundingClientRect()
     const proj = cam.position.clone().set(x, y, z).project(cam)
@@ -215,12 +219,36 @@ async function clickWorldPoint(page, pt) {
       y: bounds.top + (1 - proj.y) * bounds.height / 2,
     }
   }, pt)
-  await page.mouse.click(pixel.x, pixel.y)
+  if (touch) await page.touchscreen.tap(pixel.x, pixel.y)
+  else await page.mouse.click(pixel.x, pixel.y)
 }
 
 async function shotScene(page, filename) {
   const container = canvas(page).locator('xpath=ancestor::div[contains(@class,"relative")][1]')
   await container.screenshot({ path: `${output}/${filename}`, scale: 'css', timeout })
+}
+
+// Medição pareada sem recapturar desktop. SHOT_LEGACY_CLOCK=1 só para o worktree
+// anterior à integração, cujo relógio temporário ainda usava rpg/world-clock.
+async function benchmarkOnly(browser) {
+  const ctx = await browser.newContext(profiles.celular)
+  try {
+    const load = async () => (await readFile('/proc/loadavg', 'utf8')).trim().split(' ').slice(0, 3).join(' ')
+    const { page, errors } = await openWorld(ctx, 'de')
+    await waitDrawn(page, 'de-altstadt')
+    await align(page, canvas(page).locator('xpath=ancestor::section[1]'))
+    await waitPhase(page, 'manha', 3)
+    const loadManha = await load()
+    const manha = await measure(page)
+    trace('pareado manhã', manha)
+    await page.getByRole('group', { name: 'Hora do jogo' }).getByRole('button', { name: 'Noite', exact: true }).click()
+    await waitPhase(page, 'noite', 3)
+    const loadNoite = await load()
+    const noite = await measure(page)
+    trace('pareado noite', noite)
+    assert.deepEqual(errors, [])
+    await writeFile(`${output}/benchmark.json`, JSON.stringify({ origin, chromium: browser.version(), loadManha, loadNoite, manha, noite }, null, 2) + '\n')
+  } finally { await ctx.close() }
 }
 
 const vite = await startViteIfNeeded()
@@ -229,6 +257,8 @@ try {
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   })
   try {
+    if (process.env.SHOT_BENCH_ONLY === '1') await benchmarkOnly(browser)
+    else {
     // 1) Desktop: capturas manhã e noite com a mesma câmera + teste de conversa com memória.
     const deskCtx = await browser.newContext(profiles.desktop)
     let desktopInfo
@@ -237,16 +267,20 @@ try {
       const { page, errors } = await openWorld(deskCtx, 'de', MORNING_ISO)
       await page.getByRole('heading', { name: 'Altstadt am Markt', exact: true }).waitFor()
       await waitDrawn(page, 'de-altstadt')
+      trace('região desenhada')
       await align(page, canvas(page).locator('xpath=ancestor::section[1]'))
       await waitPhase(page, 'manha', 3)
       const manha = await readSceneState(page)
       await shotScene(page, 'praca-manha-desktop.png')
+      trace('desktop manhã capturada', manha.hourLabel)
 
       // Muda para a noite sem recarregar a região.
       await page.getByRole('group', { name: 'Hora do jogo' }).getByRole('button', { name: 'Noite', exact: true }).click()
+      trace('clicou Noite')
       await waitPhase(page, 'noite', 3)
       const noite = await readSceneState(page)
       await shotScene(page, 'praca-noite-desktop.png')
+      trace('desktop noite capturada', noite.hourLabel)
 
       assert.equal(noite.visit, manha.visit, 'Mudar a hora do jogo não deve recarregar a região')
       assert.deepEqual(noite.camera, manha.camera, 'A câmera da manhã e da noite deve permanecer idêntica')
@@ -269,6 +303,7 @@ try {
       await clickWorldPoint(page, { x: alvo.at.x, y: 1.1, z: alvo.at.z })
       const card = page.locator('div[aria-live="polite"]').filter({ hasText: alvo.name })
       await card.waitFor()
+      trace('desktop toca corpo')
       const navCorpo = await readNav()
       assert.equal(navCorpo.path.length, 0, 'Tocar no corpo do morador de rotina não deve iniciar rota no engine')
       assert.equal(Math.hypot(navCorpo.point.x - navAntes.point.x, navCorpo.point.z - navAntes.point.z) < 0.01, true, 'Avatar não deve se mover ao tocar no morador')
@@ -278,6 +313,7 @@ try {
       // Segundo toque na etiqueta (badge) do morador -> também consome o tap e reflete memória.
       await clickWorldPoint(page, { x: alvo.at.x, y: 2.12, z: alvo.at.z })
       await card.waitFor()
+      trace('desktop toca etiqueta')
       const navBadge = await readNav()
       assert.equal(navBadge.path.length, 0, 'Tocar na etiqueta do morador não deve iniciar rota no engine')
       assert.equal(Math.hypot(navBadge.point.x - navAntes.point.x, navBadge.point.z - navAntes.point.z) < 0.01, true, 'Avatar não deve se mover ao tocar na etiqueta')
@@ -313,6 +349,11 @@ try {
         chaoFuncionaDepois: navChao.length > 0,
         cancelouRotaAoConversar: navAposInterromper.path.length === 0,
       }
+    } catch (e) {
+      const page = deskCtx.pages()[0]
+      await page?.screenshot({ path: '/tmp/413-mundo-desktop-falha.png', timeout: 10000 }).catch(() => {})
+      if (process.env.SHOT_TRACE) console.error(await page?.locator('body').innerText({ timeout: 10000 }).catch(() => ''))
+      throw e
     } finally {
       await deskCtx.close()
     }
@@ -326,36 +367,66 @@ try {
       const { page, errors } = await openWorld(mobCtx, 'de', MORNING_ISO)
       await page.getByRole('heading', { name: 'Altstadt am Markt', exact: true }).waitFor()
       await waitDrawn(page, 'de-altstadt')
+      trace('região desenhada')
       const leveBtn = button(page, 'Leve')
       if (await leveBtn.getAttribute('aria-pressed') === 'false') await leveBtn.click()
       await align(page, canvas(page).locator('xpath=ancestor::section[1]'))
       await waitPhase(page, 'manha', 3)
       const manha = await readSceneState(page)
       await shotScene(page, 'praca-manha-celular.png')
+      trace('celular manhã capturada', manha.hourLabel)
       celularManha = await measure(page)
+      trace('celular manhã medida', celularManha)
       assert(celularManha.modos.every(m => m === 'leve'))
       assert(celularManha.poolSize <= 6, 'Modo Leve deve limitar corpos de rotina a até 6')
       assert(celularManha.draws <= 80, `Draw calls no Leve (${celularManha.draws}) acima do orçamento de 80`)
       assert(celularManha.triangulos <= 60000, `Triângulos no Leve (${celularManha.triangulos}) acima do orçamento de 60000`)
 
       await page.getByRole('group', { name: 'Hora do jogo' }).getByRole('button', { name: 'Noite', exact: true }).click()
+      trace('clicou Noite')
       await waitPhase(page, 'noite', 3)
       const noite = await readSceneState(page)
       await shotScene(page, 'praca-noite-celular.png')
+      trace('celular noite capturada', noite.hourLabel)
       celularNoite = await measure(page)
+      trace('celular noite medida', celularNoite)
       assert.equal(noite.visit, manha.visit)
       assert.deepEqual(noite.camera, manha.camera)
       assert(celularNoite.poolSize <= 6, 'Pool no Leve deve reutilizar rigs sem ultrapassar 6')
       assert(celularNoite.draws <= 80, `Draw calls à noite no Leve (${celularNoite.draws}) acima do orçamento de 80`)
       assert(celularNoite.triangulos <= 60000, `Triângulos à noite no Leve (${celularNoite.triangulos}) acima do orçamento de 60000`)
+      const alvo = noite.townsfolk.visible.find(v => v.id === 'cidade-res-ruf') || noite.townsfolk.visible[0]
+      await clickWorldPoint(page, { x: alvo.at.x, y: 1.1, z: alvo.at.z }, true)
+      const card = page.locator('div[aria-live="polite"]').filter({ hasText: alvo.name })
+      await card.waitFor()
+      await card.getByRole('button', { name: 'Fechar diálogo' }).click()
+      // Alternar várias vezes avança dias (inclusive domingo→segunda), com o mesmo pool.
+      const sizes = []
+      for (const f of ['Manhã', 'Noite', 'Manhã', 'Noite']) {
+        await page.getByRole('group', { name: 'Hora do jogo' }).getByRole('button', { name: f, exact: true }).click()
+        await waitPhase(page, f === 'Manhã' ? 'manha' : 'noite', 1)
+        trace('troca repetida', f)
+        sizes.push(await canvas(page).evaluate(c => ({
+          pool: c.__townsfolk.snapshot().poolSize, geo: c.__worldConnected.info.memory.geometries,
+          tex: c.__worldConnected.info.memory.textures,
+        })))
+      }
+      assert(sizes.every(s => s.pool <= 6 && s.geo <= celularNoite.geometrias + 2 && s.tex <= celularNoite.texturas + 1), JSON.stringify(sizes))
       assert.deepEqual(errors, [])
 
       celularInfo = {
+        toqueRealNoMorador: true,
+        poolAposTrocas: sizes,
         horaManha: manha.hourLabel,
         horaNoite: noite.hourLabel,
         nomesManha: manha.townsfolk.visible.filter(v => v.badgeVisible).map(v => v.name),
         nomesNoite: noite.townsfolk.visible.filter(v => v.badgeVisible).map(v => v.name),
       }
+    } catch (e) {
+      const page = mobCtx.pages()[0]
+      await page?.screenshot({ path: '/tmp/413-mundo-celular-falha.png', timeout: 10000 }).catch(() => {})
+      if (process.env.SHOT_TRACE) console.error(await page?.locator('body').innerText({ timeout: 10000 }).catch(() => ''))
+      throw e
     } finally {
       await mobCtx.close()
     }
@@ -383,7 +454,7 @@ try {
     const hostLoad = (await readFile('/proc/loadavg', 'utf8').catch(() => '')).trim().split(' ').slice(0, 3).join(' ')
 
     const medicao = {
-      notaAmbiente: 'Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); compare a medição pareada no mesmo minuto e os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).',
+      notaAmbiente: 'Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); a linha de base pareada é histórica de #390; compare os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).',
       loadavgExecucao: hostLoad || undefined,
       perfil: 'celular 390x760 dpr 2 · modo Leve · de-altstadt',
       antes: BASELINE_ANTES,
@@ -413,6 +484,7 @@ try {
 
     await writeFile(`${output}/medicao.json`, JSON.stringify(medicao, null, 2) + '\n')
     console.log(JSON.stringify(medicao, null, 2))
+    }
   } finally {
     await browser.close()
   }

@@ -7,21 +7,27 @@
         "height": 720
       },
       "pracaManha": [
+        "Amir Farahani",
+        "Clara Vogel",
+        "Frau Keller",
         "Frau Maurer",
         "Frau Yilmaz",
         "Herr Meier",
         "Jonas Hoffmann",
-        "Lukas Weber",
-        "Miriam Novak"
+        "Martina Seidel",
+        "Stefan Koch"
       ],
       "pracaNoite": [
-        "Amira Hassan",
-        "Dr. Henrik Fischer",
+        "Hannah Becker",
         "Herr Ruf",
-        "Jakob Stern"
+        "Lukas Baier"
       ],
       "presenteRestanteInv": 1,
       "memoriaAposReload": true,
+      "memoriaNoturnaDepoisReload": true,
+      "memoriaEHoraCompartilhadasComMundo": true,
+      "falaReconhecidaNoMundo": "Herr Rufguia vestido de guarda-noturno · Münsterplatz✕Guten Abend, Helena! Danke noch einmal für Ihr nettes Geschenk.🔊Boa noite, Helena! Agradeço de novo pelo presente. (morangos (Erdbeeren))Lembra de você.",
+      "duasEntregasExatas": true,
       "comentarioConhecido": true,
       "dc20Indisponivel": true,
       "errosPagina": 0
@@ -32,31 +38,50 @@
         "height": 760
       },
       "pracaManha": [
+        "Amir Farahani",
+        "Clara Vogel",
+        "Frau Keller",
         "Frau Maurer",
         "Frau Yilmaz",
         "Herr Meier",
         "Jonas Hoffmann",
-        "Lukas Weber",
-        "Miriam Novak"
+        "Martina Seidel",
+        "Stefan Koch"
       ],
       "pracaNoite": [
-        "Amira Hassan",
-        "Dr. Henrik Fischer",
+        "Hannah Becker",
         "Herr Ruf",
-        "Jakob Stern"
+        "Lukas Baier"
       ],
       "presenteRestanteInv": 1,
       "memoriaAposReload": true,
+      "memoriaNoturnaDepoisReload": true,
+      "memoriaEHoraCompartilhadasComMundo": true,
+      "falaReconhecidaNoMundo": "Herr Rufguia vestido de guarda-noturno · Münsterplatz✕Guten Abend, Helena! Danke noch einmal für Ihr nettes Geschenk.🔊Boa noite, Helena! Agradeço de novo pelo presente. (morangos (Erdbeeren))Lembra de você.",
+      "duasEntregasExatas": true,
       "comentarioConhecido": true,
       "dc20Indisponivel": true,
       "errosPagina": 0
     }
   },
-  "idiomaSemElenco": {
-    "lang": "ja",
-    "ok": true,
-    "errosPagina": 0
-  },
+  "idiomasSemElenco": [
+    {
+      "lang": "fr",
+      "ok": true,
+      "resumoUltimaVisita": true,
+      "dataVisitaSalva": "2026-12-05",
+      "avisosPreservados": true,
+      "errosPagina": 0
+    },
+    {
+      "lang": "ja",
+      "ok": true,
+      "resumoUltimaVisita": true,
+      "dataVisitaSalva": "2026-12-05",
+      "avisosPreservados": true,
+      "errosPagina": 0
+    }
+  ],
   "bancoLentoGate": {
     "ok": true,
     "bloqueouAteAmbasLeituras": true,

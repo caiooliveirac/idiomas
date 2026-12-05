@@ -29,7 +29,7 @@ export function cleanRelogio(raw: unknown): RelogioEstado {
 }
 
 /** Calcula a Date do jogo a partir do estado do relógio e da hora real do aparelho. */
-export function agoraDoJogo(estado: RelogioEstado, agoraReal: Date = new Date()): Date {
+export function agoraDoJogo(estado: RelogioEstado, agoraReal: Date): Date {
   const { avancoMin } = cleanRelogio(estado)
   return new Date(agoraReal.getTime() + avancoMin * MS_POR_MIN)
 }
@@ -48,7 +48,7 @@ export function avancar(estado: RelogioEstado, minutos: number): RelogioEstado {
 /** Interpreta 'manha' | 'tarde' | 'noite' | 'HH:MM' em [hora, minuto], ou null se inválido. */
 export function parseHorario(alvo: AlvoHorario): [number, number] | null {
   if (typeof alvo !== 'string') return null
-  const texto = alvo in HORARIOS_PERIODO ? HORARIOS_PERIODO[alvo as Momento] : alvo.trim()
+  const texto = Object.hasOwn(HORARIOS_PERIODO, alvo) ? HORARIOS_PERIODO[alvo as Momento] : alvo.trim()
   const m = /^(\d{1,2}):(\d{2})$/.exec(texto)
   if (!m) return null
   const hora = Number(m[1])

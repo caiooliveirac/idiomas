@@ -12,28 +12,13 @@ import { DIAS_PT, quandoPt } from '../../../lib/rpg/routines'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 import type { Inventory } from '../../../lib/rpg/items'
 import {
-  PERIODO_PT,
-  agendaDoDia,
-  agruparPorLugar,
-  conversarAssunto,
-  darItemAoMorador,
-  dizerNome,
-  fazerFavor,
-  formatGameTime,
-  isRealTime,
-  itensPresenteaveis,
-  memoriaDe,
-  periodoDe,
-  presencaDe,
-  saudacaoDoMorador,
-  type FalaGlosa,
-  type GameClockState,
-  type MoradorPerfil,
-  type NpcMemoryStore,
-  type Periodo,
-  type PresencaMorador,
-} from '../../../lib/rpg/vidaMoradores'
+  apresentar, registrarConversa, registrarFavor, comentaSobre, memoriaDe, saudacao,
+  formatarHora, periodoDoDia, type Morador, type MemoriaMundo, type RelogioEstado,
+} from '../../../lib/rpg/npc'
+import { agendaDoDia, agruparCidade, encontroDe, itensPresenteaveis, PERIODO_PT, presencaDe, type PresencaMorador } from '../../../lib/rpg/npc/interacoes'
+import type { Momento } from '../../../lib/rpg/calendar'
 
+type FalaGlosa = { de: string; pt: string }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const dataPt = (d: Date) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
 
@@ -168,16 +153,17 @@ function FalaAlemao({
 
 export interface RelogioJogoProps {
   agora: Date
-  clock: GameClockState
+  clock: RelogioEstado
   onEsperarHora: () => void
-  onEsperarPeriodo: (p: Periodo) => void
+  onEsperarPeriodo: (p: Momento) => void
   onVoltarReal: () => void
+  busy?: boolean
 }
 
 /** Barra do relógio do jogo na aba Cidade: mostra dia, hora e período + botões de passagem de tempo. */
-export function RelogioJogo({ agora, clock, onEsperarHora, onEsperarPeriodo, onVoltarReal }: RelogioJogoProps) {
-  const real = isRealTime(clock)
-  const periodo = periodoDe(agora)
+export function RelogioJogo({ agora, clock, onEsperarHora, onEsperarPeriodo, onVoltarReal, busy }: RelogioJogoProps) {
+  const real = clock.avancoMin === 0
+  const periodo = periodoDoDia(agora)
   const cls = 'btn sm ghost text-[13px] px-2.5'
   const st = { minHeight: 34 }
   return (
@@ -185,16 +171,16 @@ export function RelogioJogo({ agora, clock, onEsperarHora, onEsperarPeriodo, onV
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-[14px] leading-snug">
           <b>Freiburg</b> · {DIAS_PT[agora.getDay()]}, {dataPt(agora)} ·{' '}
-          <b className="num">{formatGameTime(agora)}</b> · {PERIODO_PT[periodo]}
+          <b className="num">{formatarHora(agora).replace(':', 'h')}</b> · {PERIODO_PT[periodo]}
         </p>
         <span className="tag">{real ? 'Hora real' : 'Hora do jogo'}</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" className={cls} style={st} onClick={onEsperarHora}>Esperar 1 hora</button>
-        <button type="button" className={cls} style={st} onClick={() => onEsperarPeriodo('manha')}>Esperar até a manhã</button>
-        <button type="button" className={cls} style={st} onClick={() => onEsperarPeriodo('tarde')}>Esperar até a tarde</button>
-        <button type="button" className={cls} style={st} onClick={() => onEsperarPeriodo('noite')}>Esperar até a noite</button>
-        <button type="button" className={cls} style={st} disabled={real} onClick={onVoltarReal}>Voltar à hora real</button>
+        <button type="button" className={cls} style={st} disabled={busy} onClick={onEsperarHora}>Esperar 1 hora</button>
+        <button type="button" className={cls} style={st} disabled={busy} onClick={() => onEsperarPeriodo('manha')}>Esperar até a manhã</button>
+        <button type="button" className={cls} style={st} disabled={busy} onClick={() => onEsperarPeriodo('tarde')}>Esperar até a tarde</button>
+        <button type="button" className={cls} style={st} disabled={busy} onClick={() => onEsperarPeriodo('noite')}>Esperar até a noite</button>
+        <button type="button" className={cls} style={st} disabled={real || busy} onClick={onVoltarReal}>Voltar à hora real</button>
       </div>
     </section>
   )
@@ -203,11 +189,12 @@ export function RelogioJogo({ agora, clock, onEsperarHora, onEsperarPeriodo, onV
 export interface MoradoresProps {
   lang: string
   agora: Date
-  elenco: readonly MoradorPerfil[]
-  memory: NpcMemoryStore
+  elenco: readonly Morador[]
+  memory: MemoriaMundo
   inv: Inventory
-  onMemory: (next: NpcMemoryStore) => void
-  onInv?: (next: Inventory) => void
+  onMemory: (next: MemoriaMundo) => Promise<boolean>
+  onGift?: (npc: Morador, item: string) => Promise<boolean>
+  busy?: boolean
   /** Avisa a aba Cidade quando uma ficha ou conversa está aberta, para focar a tela no morador. */
   onFocusChange?: (focused: boolean) => void
   /** Usado por testes para montar diretamente na ficha ou no encontro de um morador. */
@@ -222,7 +209,8 @@ export function Moradores({
   memory,
   inv,
   onMemory,
-  onInv,
+  onGift,
+  busy,
   onFocusChange,
   initialSelectedId = null,
   initialTalking = false,
@@ -233,7 +221,7 @@ export function Moradores({
   const [todosAbertos, setTodosAbertos] = useState(false)
 
   const tappable = lang === 'de' && app.global.current === 'de'
-  const grupos = useMemo(() => agruparPorLugar(elenco, agora), [elenco, agora])
+  const grupos = useMemo(() => agruparCidade(lang, agora), [lang, agora])
 
   const buscaNorm = busca.trim().toLowerCase()
   const gruposFiltrados = useMemo(() => {
@@ -285,12 +273,12 @@ export function Moradores({
         npc={selecionado}
         presenca={presencaSel}
         agora={agora}
-        elenco={elenco}
         memory={memory}
         inv={inv}
         tappable={tappable}
         onMemory={onMemory}
-        onInv={onInv}
+        onGift={onGift}
+        busy={busy}
         onBack={() => { setTalking(false); scrollWinTop() }}
         onOpenNpc={abrirFicha}
       />
@@ -361,7 +349,7 @@ export function Moradores({
               <ul className="grid divide-y divide-line border-t border-line px-3">
                 {g.pessoas.map(p => {
                   const mem = memoriaDe(memory, p.morador.id)
-                  const conhece = !!mem.nomeJogador || mem.favoresFeitos.length > 0 || mem.itensRecebidos.length > 0
+                  const conhece = !!mem.nomeJogador || !!mem.ultimaConversa || mem.favores.length > 0 || mem.presentes.length > 0
                   return (
                     <li key={p.morador.id} className="py-2 flex flex-wrap items-start justify-between gap-1.5">
                       <div className="min-w-0 flex-1">
@@ -401,11 +389,11 @@ export function Moradores({
 }
 
 export interface MoradorFichaProps {
-  npc: MoradorPerfil
+  npc: Morador
   presenca: PresencaMorador
   agora: Date
-  elenco: readonly MoradorPerfil[]
-  memory: NpcMemoryStore
+  elenco: readonly Morador[]
+  memory: MemoriaMundo
   onBack: () => void
   onOpenNpc: (id: string) => void
   onTalk: () => void
@@ -415,11 +403,12 @@ export interface MoradorFichaProps {
 export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onOpenNpc, onTalk }: MoradorFichaProps) {
   const mem = memoriaDe(memory, npc.id)
   const agenda = useMemo(() => agendaDoDia(npc, agora), [npc, agora])
+  const comentario = comentaSobre(npc, memory)
   const temMemoria = !!mem.nomeJogador
     || !!mem.ultimaConversa
-    || mem.favoresFeitos.length > 0
-    || mem.itensRecebidos.length > 0
-    || mem.ouviuDeOutros.length > 0
+    || mem.favores.length > 0
+    || mem.presentes.length > 0
+    || Boolean(comentario)
 
   const memoriaSection = (
     <section className="panel p-3.5 grid gap-1.5" aria-label="O que ele(a) lembra de você">
@@ -431,23 +420,19 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
       ) : (
         <ul className="grid gap-1 text-[13.5px]">
           {mem.nomeJogador && <li><b>Seu nome:</b> {mem.nomeJogador}</li>}
-          {mem.favoresFeitos.length > 0 && (
-            <li><b>Favor feito:</b> {npc.favor.tituloPt}</li>
+          {mem.favores.length > 0 && (
+            <li><b>Favor feito:</b> {mem.favores.map(f => f.descricao).join('; ')}</li>
           )}
-          {mem.itensRecebidos.length > 0 && (
+          {mem.presentes.length > 0 && (
             <li>
               <b>Itens que você deu:</b>{' '}
-              {mem.itensRecebidos.map(it => `${it.glosaPt} (${it.nomeDe})`).join(', ')}
+              {mem.presentes.map(it => it.rotulo || it.item).join(', ')}
             </li>
           )}
           {mem.ultimaConversa && (
-            <li><b>Última conversa:</b> {mem.ultimaConversa.tituloPt}</li>
+            <li><b>Última conversa:</b> {mem.ultimaConversa.assunto}</li>
           )}
-          {mem.ouviuDeOutros.map((f, i) => (
-            <li key={`${f.deNpcId}-${f.tipo}-${i}`} className="text-muted">
-              <b>Ouviu de conhecidos:</b> {f.resumoPt}.
-            </li>
-          ))}
+          {comentario && <li className="text-muted"><b>Ouviu de conhecidos:</b> {comentario.pt}</li>}
         </ul>
       )}
     </section>
@@ -463,10 +448,10 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
       <div className="panel p-3.5 grid gap-2.5">
         <div>
           <h3 className="display text-[20px]">{npc.nome}</h3>
-          <p className="text-[13.5px] text-muted">{cap(npc.profissao)} · <span lang="de">{npc.profissaoDe}</span></p>
+          <p className="text-[13.5px] text-muted">{cap(npc.profissao)}</p>
         </div>
 
-        <p className="text-[14px] leading-snug">{npc.personalidade}</p>
+        <p className="text-[14px] leading-snug">{npc.personalidade.join(', ')}</p>
 
         {presenca.acessivel ? (
           <div className="rounded-lg border border-line bg-panel px-3 py-2.5 grid gap-2">
@@ -487,7 +472,7 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
             <p className="text-[13px] text-muted">
               {presenca.proximaAcessivel
                 ? `Volta a ficar acessível ${quandoPt(presenca.proximaAcessivel, agora)}.`
-                : 'Volta à cidade no próximo evento da temporada.'}
+                : npc.visitanteEvento && !presenca.naCidade ? 'Volta à cidade no próximo evento da temporada.' : 'Ainda não há outro horário previsto.'}
             </p>
           </div>
         )}
@@ -507,16 +492,16 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
           <h4 className="display text-[16px]">Relações</h4>
           <div className="flex flex-wrap gap-1.5">
             {npc.relacoes.map(r => {
-              const alvo = elenco.find(m => m.id === r.para)
+              const alvo = elenco.find(m => m.id === r.com)
               return (
                 <button
-                  key={r.para}
+                  key={r.com}
                   type="button"
                   className="btn sm ghost whitespace-normal text-left h-auto py-1.5 max-w-full"
                   onClick={() => alvo && onOpenNpc(alvo.id)}
                   disabled={!alvo}
                 >
-                  <Icon n="person" size={14} /> {cap(r.rotulo)}
+                  <Icon n="person" size={14} /> {alvo?.nome || r.com} · {r.nota}
                 </button>
               )
             })}
@@ -528,8 +513,8 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
         <h4 className="display text-[16px]">Agenda de hoje ({DIAS_PT[agora.getDay()]})</h4>
         <ul className="grid gap-1.5">
           {agenda.map(slot => (
-            <li key={slot.periodo} className="rounded-lg border border-line px-3 py-2 text-[13.5px]">
-              <b>{cap(slot.periodoPt)}</b> <span className="text-muted num">({slot.horario})</span> · {slot.lugar.nome} — {slot.faz}.
+            <li key={slot.de} className="rounded-lg border border-line px-3 py-2 text-[13.5px]">
+              <b className="num">{slot.de}–{slot.ate}</b> · {slot.p.lugar.nome} — {slot.p.faz}.
             </li>
           ))}
         </ul>
@@ -541,15 +526,15 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
 }
 
 export interface MoradorEncontroProps {
-  npc: MoradorPerfil
+  npc: Morador
   presenca: PresencaMorador
   agora: Date
-  elenco: readonly MoradorPerfil[]
-  memory: NpcMemoryStore
+  memory: MemoriaMundo
   inv: Inventory
   tappable: boolean
-  onMemory: (next: NpcMemoryStore) => void
-  onInv?: (next: Inventory) => void
+  onMemory: (next: MemoriaMundo) => Promise<boolean>
+  onGift?: (npc: Morador, item: string) => Promise<boolean>
+  busy?: boolean
   onBack: () => void
   onOpenNpc: (id: string) => void
 }
@@ -559,78 +544,68 @@ export function MoradorEncontro({
   npc,
   presenca,
   agora,
-  elenco,
   memory,
   inv,
   tappable,
   onMemory,
-  onInv,
+  onGift,
+  busy,
   onBack,
   onOpenNpc,
 }: MoradorEncontroProps) {
   const mem = memoriaDe(memory, npc.id)
-  const saudacao = useMemo(() => saudacaoDoMorador(memory, npc, agora), [memory, npc, agora])
+  const saud = useMemo(() => saudacao(npc, memory, agora), [memory, npc, agora])
+  const comentario = comentaSobre(npc, memory)
+  const encontro = encontroDe(npc)
   const [nomeInput, setNomeInput] = useState(mem.nomeJogador || '')
   const [resposta, setResposta] = useState<{ rotulo: string; fala: FalaGlosa; aviso?: string } | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const presenteaveis = useMemo(() => onGift ? itensPresenteaveis(inv, WORLD_CATALOG) : [], [inv, onGift])
+  const favor = encontro?.favor
+  const favorJaFeito = mem.favores.some(f => f.id === favor?.id)
+  const podeFavor = !!favor && presenca.trabalhando && presenca.lugar.id === favor.lugar
 
-  const presenteaveis = useMemo(() => itensPresenteaveis(inv, WORLD_CATALOG), [inv])
-  const favorJaFeito = mem.favoresFeitos.includes(npc.favor.id)
-
-  const enviarNome = (e: FormEvent) => {
+  const enviarNome = async (e: FormEvent) => {
     e.preventDefault()
     setErro(null)
-    const r = dizerNome(memory, npc, nomeInput, agora)
-    if (r.ok === false) { setErro(r.motivo); return }
-    onMemory(r.store)
+    const next = apresentar(memory, npc.id, nomeInput)
+    if (next === memory) { setErro('Digite um nome curto antes de se apresentar.'); return }
+    if (!await onMemory(next)) return
+    const nome = memoriaDe(next, npc.id).nomeJogador
     setResposta({
       rotulo: `${npc.nome} responde`,
-      fala: r.resposta,
-      aviso: `Memória atualizada: ${npc.nome} agora sabe que você se chama ${nomeInput.trim()}.`,
+      fala: { de: `Freut mich, ${nome}! Ich merke mir ${npc.tratamento === 'du' ? 'deinen' : 'Ihren'} Namen.`, pt: `Prazer, ${nome}! Vou lembrar do seu nome.` },
+      aviso: `Memória atualizada: ${npc.nome} agora sabe que você se chama ${nome}.`,
     })
   }
 
-  const falarAssunto = (assuntoId: string) => {
-    setErro(null)
-    const r = conversarAssunto(memory, npc, assuntoId, agora)
-    if (r.ok === false) { setErro(r.motivo); return }
-    onMemory(r.store)
-    setResposta({ rotulo: `${npc.nome} responde`, fala: r.resposta })
+  const falarAssunto = async (assuntoId: string) => {
+    const assunto = encontro?.assuntos.find(a => a.id === assuntoId)
+    if (!assunto) return
+    if (await onMemory(registrarConversa(memory, npc.id, assunto.tituloPt, agora)))
+      setResposta({ rotulo: `${npc.nome} responde`, fala: { de: assunto.respostaDe, pt: assunto.respostaPt } })
   }
 
-  const concluirFavor = () => {
-    setErro(null)
-    const r = fazerFavor(memory, npc, elenco, agora)
-    onMemory(r.store)
-    const qtd = r.avisados.length
-    setResposta({
-      rotulo: 'Favor concluído',
-      fala: r.resposta,
-      aviso: qtd > 0
-        ? `Salvo na memória de ${npc.nome}. ${qtd} conhecido${qtd > 1 ? 's' : ''} também ficarão sabendo.`
-        : `Salvo na memória de ${npc.nome}.`,
-    })
+  const concluirFavor = async () => {
+    if (!favor || favorJaFeito || !podeFavor) return
+    if (await onMemory(registrarFavor(memory, npc.id, { id: favor.id, descricao: favor.tituloPt }, agora)))
+      setResposta({ rotulo: 'Favor concluído', fala: { de: favor.agradecimentoDe, pt: favor.agradecimentoPt }, aviso: `Salvo na memória de ${npc.nome}. Conhecidos podem comentar depois.` })
   }
 
-  const entregarItem = (itemId: string) => {
-    setErro(null)
-    const r = darItemAoMorador(memory, inv, WORLD_CATALOG, npc, itemId, elenco, agora)
-    if (r.ok === false) { setErro(r.motivo); return }
-    onInv?.(r.inv)
-    onMemory(r.store)
+  const entregarItem = async (itemId: string) => {
+    if (!onGift || !await onGift(npc, itemId)) return
     const def = WORLD_CATALOG.get(itemId)
-    const qtd = r.avisados.length
     setResposta({
       rotulo: 'Presente entregue',
-      fala: r.resposta,
-      aviso: `${def ? `${cap(def.glosa)} (${def.nome})` : itemId} saiu da sua bolsa e ficou na memória de ${npc.nome}.${qtd > 0 ? ` Conhecidos podem comentar depois.` : ''}`,
+      fala: { de: 'Vielen Dank für das Geschenk!', pt: 'Muito obrigado(a) pelo presente!' },
+      aviso: `${def ? `${cap(def.glosa)} (${def.nome})` : itemId} saiu da sua bolsa e ficou na memória de ${npc.nome}. Conhecidos podem comentar depois.`,
     })
   }
 
   return (
     <section className="grid gap-3" aria-label={`Conversa com ${npc.nome}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" className="btn sm ghost" onClick={onBack}>← Voltar para a ficha</button>
+        <button type="button" className="btn sm ghost" disabled={busy} onClick={onBack}>← Voltar para a ficha</button>
         <span className="text-[12.5px] text-muted">{presenca.lugar.nome}</span>
       </div>
 
@@ -638,23 +613,23 @@ export function MoradorEncontro({
         <p className="text-[13px] text-muted">
           <b>{npc.nome}</b> ({npc.profissao}) · toque numa palavra em alemão para ver a glosa
         </p>
-        <FalaAlemao fala={saudacao} voiceId={npc.id} tappable={tappable} mostrarGlosaInicial />
+        <FalaAlemao fala={saud} voiceId={npc.id} tappable={tappable} mostrarGlosaInicial />
 
-        {saudacao.fofoca && (
+        {comentario && (
           <div className="rounded-lg border border-line bg-panel px-3 py-2 grid gap-1.5">
             <p className="text-[12.5px] text-muted">
               Comentário sobre{' '}
               <button
                 type="button"
                 className="underline font-semibold cursor-pointer"
-                onClick={() => onOpenNpc(saudacao.fofoca!.sobreNpcId)}
+                disabled={busy} onClick={() => onOpenNpc(comentario!.sobreNpc)}
               >
-                {saudacao.fofoca.sobreNome}
+                {comentario.sobreNome}
               </button>
               :
             </p>
             <FalaAlemao
-              fala={{ de: saudacao.fofoca.de, pt: saudacao.fofoca.pt }}
+              fala={{ de: comentario.de, pt: comentario.pt }}
               voiceId={npc.id}
               tappable={tappable}
               mostrarGlosaInicial
@@ -682,14 +657,15 @@ export function MoradorEncontro({
           <input
             id={`nome-npc-${npc.id}`}
             type="text"
-            maxLength={32}
+            maxLength={40}
+            disabled={busy}
             className="input flex-1 min-w-[160px]"
             style={{ minHeight: 38, padding: '6px 10px', fontSize: 15 }}
             placeholder="Ex.: Ana, Lucas…"
             value={nomeInput}
             onChange={e => setNomeInput(e.target.value)}
           />
-          <button type="submit" className="btn sm">
+          <button type="submit" disabled={busy} className="btn sm">
             {mem.nomeJogador ? 'Atualizar nome' : 'Dizer meu nome'}
           </button>
         </div>
@@ -699,12 +675,12 @@ export function MoradorEncontro({
       <div className="rounded-lg border border-line bg-raise p-3 grid gap-2">
         <h4 className="display text-[15.5px]">Conversar sobre um assunto</h4>
         <div className="grid gap-1.5">
-          {npc.assuntos.map(a => (
+          {encontro?.assuntos.map(a => (
             <button
               key={a.id}
               type="button"
               className="btn sm ghost text-left justify-start whitespace-normal h-auto py-2"
-              onClick={() => falarAssunto(a.id)}
+              disabled={busy} onClick={() => { void falarAssunto(a.id) }}
             >
               <span className="grid gap-0.5 text-left">
                 <span lang="de" className="font-semibold leading-snug">{a.falaJogadorDe}</span>
@@ -715,17 +691,17 @@ export function MoradorEncontro({
         </div>
       </div>
 
-      {/* 3. Favor ligado a um objetivo */}
-      <div className="rounded-lg border border-line bg-raise p-3 grid gap-2">
+      {/* 3. Favor ligado a um objetivo, no local onde faz sentido */}
+      {favor && (podeFavor || favorJaFeito) && <div className="rounded-lg border border-line bg-raise p-3 grid gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-1">
           <h4 className="display text-[15.5px]">Fazer um favor</h4>
           {favorJaFeito && <span className="tag">Já feito</span>}
         </div>
         <p className="text-[12.5px] text-muted">
-          Objetivo: {npc.objetivos[npc.favor.objetivoIdx]}
+          Objetivo: {npc.objetivos[favor.objetivoIdx]}
         </p>
         <FalaAlemao
-          fala={{ de: npc.favor.pedidoDe, pt: npc.favor.pedidoPt }}
+          fala={{ de: favor.pedidoDe, pt: favor.pedidoPt }}
           voiceId={npc.id}
           tappable={tappable}
           mostrarGlosaInicial
@@ -733,14 +709,14 @@ export function MoradorEncontro({
         <button
           type="button"
           className="btn sm text-left justify-start whitespace-normal h-auto py-2"
-          onClick={concluirFavor}
+          disabled={busy || favorJaFeito || !podeFavor} onClick={() => { void concluirFavor() }}
         >
           <span className="grid gap-0.5 text-left">
-            <span lang="de" className="leading-snug">{npc.favor.acaoJogadorDe}</span>
-            <span className="text-[12px] font-normal opacity-80">{npc.favor.acaoJogadorPt} · {npc.favor.tituloPt}</span>
+            <span lang="de" className="leading-snug">{favor.acaoJogadorDe}</span>
+            <span className="text-[12px] font-normal opacity-80">{favor.acaoJogadorPt} · {favor.tituloPt}</span>
           </span>
         </button>
-      </div>
+      </div>}
 
       {/* 4. Dar um item do inventário único rpg/inv */}
       <div className="rounded-lg border border-line bg-raise p-3 grid gap-2">
@@ -756,7 +732,7 @@ export function MoradorEncontro({
                 key={def.id}
                 type="button"
                 className="btn sm ghost whitespace-normal text-left h-auto py-1.5 max-w-full"
-                onClick={() => entregarItem(def.id)}
+                disabled={busy} onClick={() => { void entregarItem(def.id) }}
               >
                 <Icon n="bag" size={14} /> Dar {def.glosa} ({def.nome}){qty > 1 ? ` ×${qty}` : ''}
               </button>

@@ -2,28 +2,11 @@
 // moradores de rotina (#390 / #385). Mantém ConnectedWorld.tsx pequeno e localizado.
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { speak } from '../../lib/claude'
-import { emptyWorld, type BondWorld } from '../../lib/rpg/bonds'
+import { agoraDoJogo, esperarAte, relogioInicial, loadEstadoNpc, saveRelogio, saveMemoria,
+  CLOCK_EVENT, cleanRelogio, elenco, type MemoriaMundo, type RelogioEstado } from '../../lib/rpg/npc'
 import type { PresentTownsfolk } from '../../lib/world/presence'
-import {
-  FAIXAS_HORARIO,
-  WORLD_CLOCK_EVENT,
-  WORLD_CLOCK_PATH,
-  agoraDoJogo,
-  cleanWorldClock,
-  esperarParaFaixa,
-  faixaDaHora,
-  formatarHoraJogo,
-  loadTownsfolkMemory,
-  loadWorldClock,
-  registrarConversaMorador,
-  rotuloFasePt,
-  salvarMemoriaMorador,
-  saudacaoMorador,
-  saveWorldClock,
-  type FaixaHorario,
-  type TownsfolkGreeting,
-  type WorldClockState,
-} from '../../lib/world/townsfolkState'
+import { FAIXAS_HORARIO, faixaDaHora, formatarHoraJogo, registrarConversaMorador,
+  rotuloFasePt, saudacaoMorador, type FaixaHorario, type TownsfolkGreeting } from '../../lib/world/townsfolkState'
 import { inViewport } from '../world3d/viewport'
 import type { TownsfolkSceneHandle, WorldVisualContext } from './visual/townsfolk'
 
@@ -127,60 +110,75 @@ export interface TownsfolkTalkState {
   greeting: TownsfolkGreeting
 }
 
-function readInitialClock(): WorldClockState {
-  try {
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('id:local/' + WORLD_CLOCK_PATH) : null
-    return raw ? cleanWorldClock(JSON.parse(raw)) : cleanWorldClock(null)
-  } catch {
-    return cleanWorldClock(null)
-  }
-}
-
 export function useTownsfolkWorld(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   regionId: string,
+  lang: string,
   onOpenTalk: () => void,
   interactive = true,
 ) {
-  const [clock, setClock] = useState<WorldClockState>(readInitialClock)
+  const temElenco = elenco(lang, regionId).length > 0
+  const [clock, setClock] = useState<RelogioEstado>(relogioInicial)
   const [tick, setTick] = useState(0)
   const [talk, setTalk] = useState<TownsfolkTalkState | null>(null)
-  const clockRef = useRef<WorldClockState>(clock)
-  const bondsRef = useRef<BondWorld>(emptyWorld())
-  const handleRef = useRef<TownsfolkSceneHandle | null>(null)
+  const [error, setError] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const clockRef = useRef<RelogioEstado>(clock)
+  const memoryRef = useRef<MemoriaMundo | null>(null)
+  const handlesRef = useRef(new Set<TownsfolkSceneHandle>())
   const interactiveRef = useRef(interactive)
+  const regionRef = useRef(regionId)
+  const busyRef = useRef(false)
   const tapInterceptorRef = useRef<{ reset(): void } | null>(null)
-
-  clockRef.current = clock
   interactiveRef.current = interactive
+  regionRef.current = regionId
+  const activeHandle = () => [...handlesRef.current].reverse().find(h => h.regionId === regionRef.current)
 
   useEffect(() => {
+    clockRef.current = relogioInicial()
+    setClock(clockRef.current)
+    setTalk(null)
+  }, [lang, regionId])
+
+  // Enquanto a Aventura está aberta, ela pode escrever neste mesmo save. Ao voltar à praça,
+  // reler antes de aceitar qualquer toque. Não sobrescrever documento ainda não carregado.
+  useEffect(() => {
     let alive = true
-    void loadWorldClock().then(saved => {
-      if (!alive) return
-      clockRef.current = saved
-      setClock(saved)
-    })
-    void loadTownsfolkMemory().then(saved => {
-      if (alive) bondsRef.current = saved
-    })
+    memoryRef.current = null
+    setReady(false)
+    setError(false)
+    if (!temElenco) return
+    let clockRevision = 0
     const onClock = (event: Event) => {
-      const next = cleanWorldClock((event as CustomEvent).detail)
-      clockRef.current = next
-      setClock(next)
+      const detail = (event as CustomEvent).detail
+      if (detail?.lang !== lang) return
+      clockRevision++
+      clockRef.current = cleanRelogio(detail.clock)
+      setClock(clockRef.current)
+      setTalk(null)
     }
-    window.addEventListener(WORLD_CLOCK_EVENT, onClock)
+    window.addEventListener(CLOCK_EVENT, onClock)
+    if (interactive) {
+      void loadEstadoNpc(lang).then(saved => {
+        if (!alive) return
+        if (!clockRevision) {
+          clockRef.current = saved.relogio
+          setClock(saved.relogio)
+        }
+        memoryRef.current = saved.memoria
+        setReady(true)
+      }).catch(() => { if (alive) setError(true) })
+    }
     const timer = window.setInterval(() => setTick(n => n + 1), 15_000)
     return () => {
       alive = false
-      window.removeEventListener(WORLD_CLOCK_EVENT, onClock)
+      memoryRef.current = null
+      window.removeEventListener(CLOCK_EVENT, onClock)
       clearInterval(timer)
     }
-  }, [])
-
-  useEffect(() => {
-    setTalk(null)
-  }, [regionId])
+  }, [lang, regionId, temElenco, interactive, retry])
 
   useEffect(() => {
     const el = canvasRef.current
@@ -188,40 +186,56 @@ export function useTownsfolkWorld(
     Object.defineProperty(el, '__townsfolk', {
       configurable: true,
       value: {
-        snapshot: () => handleRef.current?.snapshot() || null,
-        nowIso: () => agoraDoJogo(clockRef.current).toISOString(),
-        hourLabel: () => formatarHoraJogo(agoraDoJogo(clockRef.current)),
+        snapshot: () => activeHandle()?.snapshot() || null,
+        nowIso: () => agoraDoJogo(clockRef.current, new Date()).toISOString(),
+        hourLabel: () => formatarHoraJogo(agoraDoJogo(clockRef.current, new Date())),
       },
     })
     return () => { Reflect.deleteProperty(el, '__townsfolk') }
   }, [canvasRef, regionId])
 
-  const getDate = useCallback(() => agoraDoJogo(clockRef.current), [])
-
+  const getDate = useCallback(() => agoraDoJogo(clockRef.current, new Date()), [])
   const visualContext = useRef<WorldVisualContext>({
     getDate,
-    onTownsfolkReady(handle) { handleRef.current = handle },
+    onTownsfolkReady(handle) { handlesRef.current.add(handle) },
+    onTownsfolkDisposed(handle) { handlesRef.current.delete(handle) },
   })
-  visualContext.current.getDate = getDate
 
-  const waitTo = useCallback((faixa: FaixaHorario) => {
-    const next = esperarParaFaixa(clockRef.current, faixa)
-    clockRef.current = next
-    setClock(next)
-    setTalk(null)
-    saveWorldClock(next)
-  }, [])
+  const persist = async (action: () => Promise<void>) => {
+    if (!interactive || !memoryRef.current || busyRef.current) return
+    busyRef.current = true
+    setBusy(true)
+    try { await action() }
+    catch {
+      memoryRef.current = null
+      setReady(false)
+      setError(true)
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
+  }
+  const waitTo = (faixa: FaixaHorario) => {
+    void persist(async () => {
+      await saveRelogio(lang, esperarAte(clockRef.current, new Date(), faixa))
+      setTalk(null)
+    })
+  }
 
-  const openPerson = useCallback((person: PresentTownsfolk) => {
-    const now = agoraDoJogo(clockRef.current)
-    const greeting = saudacaoMorador(person, now, bondsRef.current)
-    const updated = registrarConversaMorador(bondsRef.current, person, now)
-    bondsRef.current = updated
-    salvarMemoriaMorador(updated)
-    onOpenTalk()
-    setTalk({ person, greeting })
-  }, [onOpenTalk])
-
+  const openPerson = (person: PresentTownsfolk) => {
+    void persist(async () => {
+      const memory = memoryRef.current!
+      const now = getDate()
+      const greeting = saudacaoMorador(person, now, memory, lang)
+      if (!greeting) return
+      onOpenTalk()
+      const next = registrarConversaMorador(memory, person, now)
+      await saveMemoria(lang, next)
+      if (regionRef.current !== regionId || !interactiveRef.current) return
+      memoryRef.current = next
+      setTalk({ person, greeting })
+    })
+  }
   const openPersonRef = useRef(openPerson)
   openPersonRef.current = openPerson
 
@@ -233,7 +247,7 @@ export function useTownsfolkWorld(
       host,
       canvas: el,
       enabled: () => interactiveRef.current,
-      pick: (x, y, canvas) => handleRef.current?.pick(x, y, canvas) ?? null,
+      pick: (x, y, canvas) => activeHandle()?.pick(x, y, canvas) ?? null,
       onHit: person => openPersonRef.current(person),
     })
     tapInterceptorRef.current = interceptor
@@ -244,16 +258,17 @@ export function useTownsfolkWorld(
   }, [canvasRef])
 
   useEffect(() => {
-    if (!interactive) tapInterceptorRef.current?.reset()
+    if (!interactive) {
+      tapInterceptorRef.current?.reset()
+      setTalk(null)
+    }
   }, [interactive])
 
-  // `tick` garante atualização periódica do relógio no HUD mesmo sem interação.
   void tick
-  const now = agoraDoJogo(clock)
-
   return {
-    now,
-    talk,
+    now: agoraDoJogo(clock, new Date()),
+    talk, ready, busy, error, temElenco,
+    retry: () => setRetry(n => n + 1),
     closeTalk: useCallback(() => setTalk(null), []),
     waitTo,
     visualContext: visualContext.current,
@@ -264,10 +279,13 @@ export function WorldClockHud({
   now,
   disabled,
   onWait,
+  error, onRetry,
 }: {
   now: Date
   disabled?: boolean
   onWait: (faixa: FaixaHorario) => void
+  error?: boolean
+  onRetry?: () => void
 }) {
   const active = faixaDaHora(now)
   const hora = formatarHoraJogo(now)
@@ -279,8 +297,9 @@ export function WorldClockHud({
       aria-label="Hora do jogo"
     >
       <span className="font-semibold tabular-nums mr-1" aria-live="polite">
-        {hora} · {fase}
+        {now.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'numeric' })} · {hora} · {fase}
       </span>
+      {error && <button className="px-2 py-1" onClick={onRetry}>Tentar carregar novamente</button>}
       {(['manha', 'tarde', 'noite'] as const).map(faixa => (
         <button
           key={faixa}

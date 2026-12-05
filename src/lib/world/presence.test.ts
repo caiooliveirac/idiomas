@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { cleanBondWorld, emptyWorld } from '../rpg/bonds'
+import { cleanMemoriaMundo, memoriaVazia, agoraDoJogo, cleanRelogio, esperarAte, ondeEstao, apresentar, memoriaDe } from '../rpg/npc'
 import { createNavigation, AVATAR_RADIUS } from './navigation'
 import { distance, localPoint, regionObstacles, type Obstacle, type Point } from './region'
 import { ALTSTADT } from './regions/de-altstadt'
 import { SAINT_CLAIRE } from './regions/fr-saint-claire'
-import { presentes, regionSpots, registerPresenceSource } from './presence'
+import { presentes, regionSpots, corpoFixoPresente, ancoraFixa } from './presence'
 import {
-  agoraDoJogo,
-  cleanWorldClock,
-  esperarParaFaixa,
   faseDoDia,
   formatarHoraJogo,
   registrarConversaMorador,
@@ -82,8 +79,8 @@ describe('presença determinística de moradores no mundo 3D', () => {
     const b = presentes('de-altstadt', D(2026, 12, 5, 9, 0), 8)
     expect(a).toEqual(b)
 
-    // Às 09:30 o mesmo conjunto continua nas mesmas vagas e com as mesmas cores/variantes.
-    const depois = presentes('de-altstadt', D(2026, 12, 5, 9, 30), 8)
+    // Às 09:01 o mesmo conjunto continua nas mesmas vagas e com as mesmas cores/variantes.
+    const depois = presentes('de-altstadt', D(2026, 12, 5, 9, 1), 8)
     expect(depois.map(p => [p.id, p.slotId, p.at, p.colors, p.scale]))
       .toEqual(a.map(p => [p.id, p.slotId, p.at, p.colors, p.scale]))
 
@@ -106,58 +103,87 @@ describe('presença determinística de moradores no mundo 3D', () => {
   })
 
   it('permite encaixar uma fonte externa (t1) sem alterar o algoritmo de vagas', () => {
-    registerPresenceSource('de-altstadt', () => [
+    const list = presentes('de-altstadt', D(2026, 12, 5, 9), 6, () => [
       { id: 't1-teste', name: 'Frau Test', rolePt: 'visitante', placeId: 'muensterplatz', activityPt: 'na praça' },
     ])
-    try {
-      const list = presentes('de-altstadt', D(2026, 12, 5, 9, 0), 6)
-      expect(list).toHaveLength(1)
-      expect(list[0].id).toBe('t1-teste')
-      expect(list[0].placeId).toBe('muensterplatz')
-    } finally {
-      registerPresenceSource('de-altstadt', null)
-    }
+    expect(list).toHaveLength(1)
+    expect(list[0].id).toBe('t1-teste')
+    expect(list[0].placeId).toBe('muensterplatz')
   })
 })
 
 describe('relógio do jogo e memória de conversa com moradores', () => {
   it('avança entre manhã, tarde e noite mantendo o dia do jogo e serializa limpo', () => {
     const real = D(2026, 12, 5, 8, 15)
-    let clock = cleanWorldClock(null)
+    let clock = cleanRelogio(null)
     expect(formatarHoraJogo(agoraDoJogo(clock, real))).toBe('08h15')
 
-    clock = esperarParaFaixa(clock, 'manha', real)
+    clock = esperarAte(clock, real, 'manha')
     expect(formatarHoraJogo(agoraDoJogo(clock, real))).toBe('09h00')
     expect(faseDoDia(agoraDoJogo(clock, real))).toBe('manha')
 
-    clock = esperarParaFaixa(clock, 'tarde', real)
+    clock = esperarAte(clock, real, 'tarde')
     expect(formatarHoraJogo(agoraDoJogo(clock, real))).toBe('15h00')
     expect(faseDoDia(agoraDoJogo(clock, real))).toBe('tarde')
 
-    clock = esperarParaFaixa(clock, 'noite', real)
+    clock = esperarAte(clock, real, 'noite')
     expect(formatarHoraJogo(agoraDoJogo(clock, real))).toBe('20h30')
     expect(faseDoDia(agoraDoJogo(clock, real))).toBe('noite')
 
-    const reloaded = cleanWorldClock(JSON.parse(JSON.stringify(clock)))
+    const reloaded = cleanRelogio(JSON.parse(JSON.stringify(clock)))
     expect(formatarHoraJogo(agoraDoJogo(reloaded, real))).toBe('20h30')
   })
 
-  it('muda a saudação após registrar conversa e persiste ao recarregar os vínculos', () => {
+  it('muda a saudação após registrar conversa e persiste ao recarregar a memória NPC', () => {
     const d = D(2026, 12, 5, 20, 30)
     const ruf = presentes('de-altstadt', d, 8).find(p => p.id === 'cidade-res-ruf')!
     expect(ruf).toBeTruthy()
 
-    const w0 = emptyWorld()
-    const g1 = saudacaoMorador(ruf, d, w0)
+    const w0 = memoriaVazia()
+    const g1 = saudacaoMorador(ruf, d, w0, 'de')!
     expect(g1.jaConversou).toBe(false)
     expect(g1.de.length).toBeGreaterThan(10)
     expect(g1.pt.length).toBeGreaterThan(10)
 
     const w1 = registrarConversaMorador(w0, ruf, d)
-    const reloaded = cleanBondWorld(JSON.parse(JSON.stringify(w1)))
-    const g2 = saudacaoMorador(ruf, d, reloaded)
+    const reloaded = cleanMemoriaMundo(JSON.parse(JSON.stringify(w1)))
+    const g2 = saudacaoMorador(ruf, d, reloaded, 'de')!
     expect(g2.jaConversou).toBe(true)
     expect(g2.de).not.toBe(g1.de)
     expect(g2.memoriaPt).toBeTruthy()
   })
+})
+
+it('todos os corpos de rotina são NPCs da Cidade no lugar e minuto exatos', () => {
+  for (let day = 5; day < 12; day++) for (const [h, m] of [[9, 0], [15, 0], [20, 30], [0, 30], [21, 44], [21, 45]]) {
+    const d = D(2026, 12, day, h, m)
+    const roster = ondeEstao('de', d)
+    for (const body of presentes('de-altstadt', d, 12)) {
+      const p = roster.find(p => p.npc === body.id)!
+      expect(p?.naCidade).toBe(true)
+      expect(body.placeId).toBe(p.lugar.id)
+      expect(body.name).toBe(p.morador.nome)
+    }
+  }
+})
+it('saudação da praça reconhece nome aprendido na Cidade, sem alterar bonds', () => {
+  const d = D(2026, 12, 5, 20, 30)
+  const person = presentes('de-altstadt', d, 12)[0]
+  const m = apresentar(memoriaVazia(), person.id, 'Helena')
+  expect(saudacaoMorador(person, d, m, 'de')?.de).toContain('Helena')
+  expect(saudacaoMorador(person, d, m, 'fr')).toBeNull()
+  expect(memoriaDe(registrarConversaMorador(m, person, d), person.id).nomeJogador).toBe('Helena')
+})
+
+it('âncoras físicas seguem agenda sem duplicar corpos nem eliminar a entrada de missão', () => {
+  const manha = D(2026, 12, 5, 9)
+  const noite = D(2026, 12, 5, 20, 30)
+  expect(corpoFixoPresente('de-altstadt', 'mercado', manha)).toBe(true)
+  expect(corpoFixoPresente('de-altstadt', 'mercado', noite)).toBe(false)
+  expect(corpoFixoPresente('de-altstadt', 'keller', manha)).toBe(false)
+  expect(corpoFixoPresente('de-altstadt', 'keller', noite)).toBe(true)
+  expect(ancoraFixa('de-altstadt', 'mercado')?.label).toContain('missão')
+  expect(presentes('de-altstadt', manha, 30).filter(p => p.id === 'frau-yilmaz')).toHaveLength(0)
+  expect(presentes('de-altstadt', manha, 30).filter(p => p.id === 'frau-keller')).toHaveLength(1)
+  expect(presentes('de-altstadt', noite, 30).some(p => p.id === 'frau-keller')).toBe(false)
 })

@@ -234,4 +234,30 @@ describe('interceptação de toque em moradores de rotina antes de input.ts', ()
       interceptor.dispose()
     }
   })
+  it('dispose remove os listeners de captura e remontar não duplica o encontro', () => {
+    installGlobals()
+    const host = new MiniNode(), canvas = new MiniNode()
+    canvas.parent = host
+    const onHit = vi.fn()
+    const mount = () => bindTownsfolkTapInterceptor({
+      host: host as unknown as EventTarget, canvas: canvas as unknown as HTMLCanvasElement,
+      enabled: () => true, inView: () => true, pick: () => ({ id: 'cidade-res-ruf' }), onHit,
+    })
+    const tap = () => {
+      canvas.dispatchEvent(pointer('pointerdown', { pointerId: 1, clientX: 50, clientY: 50 }))
+      canvas.dispatchEvent(pointer('pointerup', { pointerId: 1, clientX: 50, clientY: 50 }))
+    }
+    const first = mount()
+    first.dispose()
+    tap()
+    expect(onHit).not.toHaveBeenCalled()
+    const second = mount()
+    try {
+      tap()
+      expect(onHit).toHaveBeenCalledOnce()
+    } finally { second.dispose() }
+    tap()
+    expect(onHit).toHaveBeenCalledOnce()
+  })
+
 })

@@ -85,6 +85,8 @@ export {
 
 export {
   loadEstadoNpc,
+  CLOCK_EVENT,
+  salvarPresente,
   loadMemoria,
   loadRelogio,
   memoriaPath,

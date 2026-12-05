@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { ancoraFixa, corpoFixoPresente } from '../../../lib/world/presence'
 import { heightAt, type Point, type RegionDef } from '../../../lib/world/region'
 import { label, parseKit, person, play, readKit, type KitLoader } from '../../world3d/build'
 import { occludesView } from '../../world3d/viewport'
@@ -192,7 +193,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           combineWorker(rig.root, owned)
           rig.root.position.set(x, y, z)
           rig.root.rotation.y = 0.38 + i * 1.15
-          const badge = label(resident.name, 0.28, 'rgba(37,53,47,.91)', '#fff2d5')
+          const badge = label(ancoraFixa(region.id, resident.id)?.label || resident.name, 0.28, 'rgba(37,53,47,.91)', '#fff2d5')
           badge.position.set(x, y + 2.12, z)
           badge.visible = false
           scene.add(rig.root, badge); owned.animate(rig.mixer)
@@ -229,6 +230,8 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           if ((object as T.Mesh).material === material) paintwork.push(object as T.Mesh)
         })
         let richMaterials = false, darkSky = false
+        let lastStaticMinute = Number.NaN
+        let staticPresence = new Map<string, boolean>()
         function setMaterials(high: boolean, dark: boolean) {
           if (high !== richMaterials) {
             richMaterials = high
@@ -260,13 +263,18 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
               const d = distance(resident.at, actor)
               badge.visible = d < 4.25
               if (d < 5) rig.root.rotation.y = Math.atan2(actor.x - resident.at.x, actor.z - resident.at.z)
-              if (d < 19) rig.mixer?.update(dt)
+              if (d < 19 && rig.root.visible) rig.mixer?.update(dt)
             }
             townsfolk.update(actor, dt)
           },
           render(camera, quality, reduced) {
             const high = quality === 'alta'
             const now = context?.getDate() || new Date()
+            const m = Math.floor(now.getTime() / 60_000)
+            if (m !== lastStaticMinute) {
+              lastStaticMinute = m
+              staticPresence = new Map(residents.map(({ resident }) => [resident.id, corpoFixoPresente(region.id, resident.id, now)]))
+            }
             const directional = high && !reduced
             const atmo = setSun(at, directional, now.getHours() + now.getMinutes() / 60)
             skyBg.set(atmo.sky)
@@ -276,9 +284,11 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             if (castPaint) castPaint.visible = !directional && !reduced && atmo.lampGlow < 0.8
             townsfolk.render(camera, at, quality, reduced, atmo.phase)
             for (const [i, { resident, rig, badge }] of residents.entries()) {
-              const visible = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22)
+              const withinRange = distance(at, resident.at) < (high ? 28 : reduced ? 19 : 22)
+              const visible = withinRange && staticPresence.get(resident.id) !== false
               rig.root.visible = visible
-              badge.visible = visible && badge.visible
+              // A etiqueta da entrada antiga continua clicável, sem um segundo corpo fora da agenda.
+              badge.visible = withinRange && badge.visible
               if (visibleResidents.has(i) === visible) continue
               if (visible) visibleResidents.add(i); else visibleResidents.delete(i)
               if (residentContacts) {
