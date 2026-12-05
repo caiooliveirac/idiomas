@@ -184,6 +184,27 @@
      "g": "m",
      "desc": "conversa calma, quente (Herr Brenner)",
      "preview": ""
+    },
+    {
+     "id": "nF7t9cuYo0u3kuVI9q4B",
+     "name": "Dana (jovial)",
+     "g": "f",
+     "desc": "madura, calorosa (Frau Riedle)",
+     "preview": ""
+    },
+    {
+     "id": "5KvpaGteYkNayiswuX2h",
+     "name": "Wayne Steele",
+     "g": "m",
+     "desc": "rouca, firme (Herr Kaltenbach)",
+     "preview": ""
+    },
+    {
+     "id": "6CS8keYmkwxkspesdyA7",
+     "name": "Ramona (atendimento)",
+     "g": "f",
+     "desc": "clara, simpática (Gerda Dorn)",
+     "preview": ""
     }
    ],
    "npcs": {
@@ -221,7 +242,10 @@
     "casa-herr-mertens": "2HRQZj4BjKZ0bVgy6Ikf",
     "casa-herr-baumann": "J5U94vRbS9drxnawJcoc",
     "casa-paula": "XFigb6fqZPxl2Q2dFOXN",
-    "casa-timo": "1h6gHcRvQugDNZgdAo9N"
+    "casa-timo": "1h6gHcRvQugDNZgdAo9N",
+    "casa-frau-riedle": "nF7t9cuYo0u3kuVI9q4B",
+    "casa-herr-kaltenbach": "5KvpaGteYkNayiswuX2h",
+    "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -258,7 +282,10 @@
     "casa-herr-mertens": "[briskly]",
     "casa-herr-baumann": "[warmly]",
     "casa-paula": "[calm]",
-    "casa-timo": "[casual]"
+    "casa-timo": "[casual]",
+    "casa-frau-riedle": "[warmly]",
+    "casa-herr-kaltenbach": "[hurried]",
+    "casa-gerda-dorn": "[cheerful]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
