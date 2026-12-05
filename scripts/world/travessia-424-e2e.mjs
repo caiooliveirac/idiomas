@@ -130,6 +130,7 @@ async function play(profile, browser) {
     console.log(prefix, 'PASSO', name, loc?.regionId, no)
   }
   async function photo(name) {
+    if (process.env.SHOTS === '0') return
     const path = join(out, prefix + '-' + name + '.jpg')
     // Em SwiftShader o compositor pode nunca liberar o canvas WebGL para
     // Page.captureScreenshot. Congele o quadro REAL do próprio renderer
@@ -290,7 +291,7 @@ async function play(profile, browser) {
       return { canonical: true, next: next?.getTime() }
     })
     report.elencoFrances = roster.canonical ? 'canônico #425' : 'base anterior à #425; ponto físico de Odile'
-    if (mobile && roster.next) {
+    if (roster.next) {
       await page.clock.setFixedTime(new Date(roster.next + 1000))
       await page.reload({ waitUntil: 'domcontentloaded' })
       await waitRegion(de)

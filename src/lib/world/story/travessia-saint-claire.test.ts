@@ -6,8 +6,8 @@ import { TRAVESSIA_ID as ID, TRAVESSIA_ITEMS as I, TRAVESSIA_FLAGS as F, travess
 import { validate } from '../../rpg/validate'
 import { WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../rpg/stories'
 import { loadAdventure, saveAdventure, questPath, INV_PATH } from '../../rpg/save'
-import { start } from '../../rpg/quest'
-import { count } from '../../rpg/items'
+import { start, step } from '../../rpg/quest'
+import { count, emptyInventory } from '../../rpg/items'
 import { levelFor } from '../../rpg/pilotLines'
 import * as npcs from '../../rpg/npc'
 import { memoriaDe, loadMemoria, memoriaPath } from '../../rpg/npc'
@@ -269,6 +269,25 @@ describe('A encomenda das mirabelas: contrato da ponte (#427)', () => {
     await end()
     await checkpoint('fim', 0, 0)
   }, 30_000)
+
+  it('a encomenda global coexiste com a missão local francesa da #426 sem gravar no caderno errado', async () => {
+    const local = storyOf('ms-fr-entrega', 'A0')!.def
+    const initial = start(local)
+    const e = local.nos.find(n => n.id === initial.no)!.saidas[0]
+    const result = step(local, WORLD_CATALOG, initial, emptyInventory(), e.id)
+    expect(result.ok).toBe(true)
+    if (result.ok === false) throw Error(result.motivo)
+    expect(questPath(local.id)).toBe('l-fr/rpg/quests/ms-fr-entrega')
+    expect(questPath(ID)).toBe('rpg/quest-travessia-saint-claire')
+    await saveAdventure(local, result.inv, result.run)
+    const before = doc(questPath(local.id))
+    await pickup(); await deliver(true); await end()
+    const final = await checkpoint('fim', 0, 0)
+    expect(doc(questPath(local.id))).toEqual(before)
+    expect(doc('l-de/rpg/quests/ms-fr-entrega')).toBeNull()
+    expect(doc('rpg/quest-ms-fr-entrega')).toBeNull()
+    for (const [item, n] of Object.entries(result.inv.items)) expect(count(final.inv, item)).toBe(n)
+  })
 
   it('embarque livre com dois fios ativos não executa a aresta de trem do relógio', async () => {
     const clockDef = storyOf(ESQUECIDO_ID, 'A0')!.def
