@@ -546,13 +546,20 @@ try {
   for (const child of children) child.kill()
 }
 
+// A descrição do percurso segue os quadros gravados com as amostras: rodar só fotos ou prancha depois, com outro
+// CEGO_QUADROS (ou sem ele), não pode reescrever o método de uma medida que não foi refeita.
+const storedFrames = new Set([report.controle, ...Object.values(report.letras ?? {}).map(l => l?.jogo)]
+  .flatMap(g => Object.values(g ?? {})).map(r => r?.percurso?.quadros).filter(Number.isFinite))
+assert.ok(storedFrames.size <= 1, 'medidas.json mistura percursos com números de quadros diferentes: refaça a etapa medidas')
+const measuredFrames = storedFrames.size ? [...storedFrames][0] : null
+if (stages.has('medidas')) assert.equal(measuredFrames, lapFrames, 'o percurso gravado não tem o número de quadros pedido')
 report.metodo = {
   roteiro: 'node scripts/world/cego_199.mjs',
   semente: seed,
   orcamentos: { personagem138: contract.character, regiaoW22Leve: contract.light, regiaoW22Alto: contract.high },
   fotos: 'Qualidade Alto no perfil de toque do motor (sombra ligada, sem pós-processamento), desenhadas a 1,5× e reduzidas ao tamanho final; luz fixa do motor (sol e céu da Altstadt); Idle parado em t = 0,4 s. Avatar, moradores do kit comum e etiquetas ocultos.',
   video: 'Quadro a quadro em tempo de animação (12 qps, 480 × 360, Alto com sombra e sem pós), mesma trilha leste–oeste e mesma câmera lateral; não mede fluidez do aparelho.',
-  percurso: 'Volta elíptica de ' + lapFrames + ' quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish(). Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).',
+  percurso: (measuredFrames ? 'Volta elíptica de ' + measuredFrames + ' quadros' : 'Ainda não medido: volta elíptica') + ' pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish(). Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).',
   memoriaDeTextura: 'Estimativa: largura × altura × 4 bytes (8 em meio-float) × 4/3 quando há mipmaps, por imagem única; não inclui alvos de renderização.',
 }
 writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n')
@@ -601,7 +608,7 @@ if (report.ambiente) {
     `- ${report.metodo.memoriaDeTextura}`,
     '- A cena medida é a Altstadt da Campanha desta branch (W21) com o piloto ligado, não a fábrica regional da W22. Os tetos da W22 entram como régua: a linha «letra − controle» mostra quanto os seis moradores acrescentam à praça.',
     '- A carga é o tempo do clique em «Campanha» até a cena pronta, no Vite de desenvolvimento, uma amostra por modo. Varia com o cache do Vite e com a carga da máquina.',
-    `- O percentil 1% com ${lapFrames} quadros é praticamente o pior quadro do percurso.`,
+    `- O percentil 1% com ${measuredFrames} quadros é praticamente o pior quadro do percurso.`,
     '- Com a máquina sob carga, o FPS oscila dezenas de por cento entre rodadas iguais. Diferença pequena entre a letra e o controle, para mais ou para menos, é ruído; triângulos, draw calls e bytes não dependem da máquina.',
     '- Os triângulos «todas as peças» somam os acessores do GLB, com todas as opções de cabelo, roupa e rosto. A personagem retratada usa uma combinação só.', '')
   writeFileSync(join(out, 'medidas.md'), md.join('\n'))
