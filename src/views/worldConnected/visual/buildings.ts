@@ -51,13 +51,13 @@ export function enamel(text: string, width: number, height: number, color = '#35
   ctx.fillStyle = '#fff1cd'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = `bold ${Math.round(Math.min(h * 0.48, 65))}px ${serif ? 'Georgia' : 'system-ui'}`
+  ctx.font = `bold ${Math.round(text.length === 1 ? h * .62 : Math.min(h * 0.48, 65))}px ${serif ? 'Georgia' : 'system-ui'}`
   const lines = text.split('\n')
   if (lines.length === 1) ctx.fillText(text, 256, h * 0.52, 462)
   else {
     const lineHeight = (h - 28) / (lines.length + 1)
     for (const [i, line] of lines.entries()) {
-      ctx.font = `${i === 0 ? 'bold ' : ''}${Math.round(Math.min(70, lineHeight * 0.70))}px Georgia`
+      ctx.font = `${i === 0 ? 'bold ' : ''}${Math.round(Math.min(115, lineHeight * 0.74))}px Georgia`
       ctx.fillText(line, 256, 14 + (i + 1) * lineHeight, 462)
     }
   }
@@ -356,7 +356,7 @@ function ogival(out: Part[], detail: Part[], at: XYZ, width: number, h: number, 
   }
   if (fill) face(out, triangles, fill)
   face(out, border, frameColor)
-  face(out, bevel, tint(frameColor, .74))
+  face(fill ? detail : out, bevel, tint(frameColor, .74))
   if (tracery) {
     beam(out, point([0, rim], .12), point([0, h * .78], .12), .06, .045, frameColor)
     for (const side of [-1, 1]) beam(detail, point([0, h * .57], .13), point([side * width * .27, h * .72], .13), .055, .04, frameColor)
@@ -631,10 +631,10 @@ function minster(lot: RegionLot, seed: number): BuildingDesign {
     box(body, [atX,th+.61,atZ], [.37,1.25,.37], walls)
     round(body, [atX,th+1.48,atZ], [.29,.75,.29], trim, shapes.cone)
   }
-  const tip = 15.65
+  const tip = 15.40
   octagonRings(roof.body, 0, towerZ, trim, [
     { y: galleryTop, radius: belfryR*.92 }, { y: 12.6, radius: belfryR*.62 },
-    { y: 14.0, radius: belfryR*.31 }, { y: 15.2, radius: .19 }, { y: tip, radius: .035 },
+    { y: 14.0, radius: belfryR*.31 }, { y: 15.0, radius: .19 }, { y: tip, radius: .035 },
   ], true)
   beam(roof.body, [0,tip-.03,towerZ], [0,tip+.46,towerZ], .055,.055,'#6f654d')
   // A volumetria da torre é maior que a nave; usa seu próprio envelope na colisão de câmera.

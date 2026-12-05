@@ -170,9 +170,9 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           // O Schlossberg estilizado fica fora do rectângulo navegável (só horizonte).
           // Copas simples compartilhadas por instância, com relevo ancorado à mesma receita de terreno.
           for (const pine of [false, true]) {
-            const items = Array.from({ length: 10 }, (_, i) => {
+            const items = Array.from({ length: 7 }, (_, i) => {
               const x = region.size.width/2 + 5 + (i*13%26) + (pine ? 5 : 0)
-              const z = -27 + i*5.85 + Math.sin(i*1.7)*2
+              const z = -27 + i*8.2 + Math.sin(i*1.7)*2
               return { at: { x,z }, y: landscapeHeight(region,x,z), yaw: i*2.4, scale: .88 + (i%4)*.12 }
             })
             scene.add(instances(geometry(tree(pine, true)), material, items))
@@ -283,7 +283,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             const portrait = camera.aspect < 1
             const baseFov = portrait ? 38 : 34
             const arm = Math.hypot(camera.position.x - at.x, camera.position.z - at.z)
-            const fov = baseFov + (tallLandmark ? 25 * T.MathUtils.smoothstep(arm, 13, 22) : 0)
+            const fov = baseFov + (tallLandmark ? 26 * T.MathUtils.smoothstep(arm, 13, 22) : 0)
             if (Math.abs(camera.fov - fov) > .05) {
               camera.fov = fov
               camera.updateProjectionMatrix()
@@ -291,7 +291,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
             camera.updateMatrixWorld()
             frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
             setMaterials(high)
-            structural.lod(at, high, reduced)
+            structural.lod(at, high, reduced, tallLandmark)
             const directional = high && !reduced
             setSun(at, directional)
             if (castPaint) castPaint.visible = !directional && !reduced

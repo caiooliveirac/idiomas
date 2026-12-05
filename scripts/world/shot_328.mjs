@@ -128,6 +128,35 @@ function facadeView(lot) {
   return { camera:[front.x+Math.sin(yaw)*dist,5.5,front.z+Math.cos(yaw)*dist], target:[front.x,targetY,front.z],
     fov:lot.id==='kaufhaus'?55:46 }
 }
+async function liveClose(page, yaw) {
+  const canvas=page.locator(selector)
+  await canvas.evaluate(c => {
+    const cam=c.__worldConnected.camera
+    if(cam.__originalLookAt) cam.lookAt=cam.__originalLookAt
+    if(cam.__originalProjection) cam.updateProjectionMatrix=cam.__originalProjection
+    delete cam.__originalLookAt
+    delete cam.__originalProjection
+  })
+  await page.waitForTimeout(900)
+  const current=await canvas.evaluate(c=>{
+    const d=c.__worldConnected,p=d.point(),cam=d.camera.position
+    return Math.atan2(cam.x-p.x,cam.z-p.z)
+  })
+  const diff=Math.atan2(Math.sin(yaw-current),Math.cos(yaw-current))
+  const steps=Math.round(diff/(Math.PI/4))
+  const turn=page.getByRole('button',{name:steps>0?'Girar a câmera para a esquerda':'Girar a câmera para a direita'})
+  for(let i=0;i<Math.abs(steps);i++) await turn.click()
+  // Pinça de dois dedos via eventos de toque do Chromium (não mexe no zoom por debug).
+  const rect=await canvas.boundingBox(), x=rect.x+rect.width*.52,y=rect.y+rect.height*.48
+  const cdp=await page.context().newCDPSession(page)
+  const touches=spread=>[{x:x-spread,y,id:1},{x:x+spread,y,id:2}]
+  try {
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touches(20)})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touches(60)})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  } finally { await cdp.detach() }
+  await page.waitForTimeout(1200)
+}
 async function closeups(page, mobile, ids) {
   const region = await page.locator(selector).evaluate(c => JSON.parse(JSON.stringify(c.__worldConnected.region())))
   report.portas ||= {}
@@ -144,6 +173,10 @@ async function closeups(page, mobile, ids) {
       {camera:[prop.at.x,3.6,prop.at.z+5.5],target:[prop.at.x,1.5,prop.at.z],fov:42}
     await frame(page,view)
     await photo(page,'close-'+id)
+    if(mobile && lot && process.env.SHOT_LIVE) {
+      await liveClose(page,lot.bounds.yaw)
+      await photo(page,'jogo-'+id)
+    }
     report.portas[id]={ ...stats, input:mobile?'toque':'clique', vista:view, viewport:mobile?profiles.celular.viewport:profiles.desktop.viewport }
     await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
     console.log('acesso',id,stats.maxDraws,stats.maxTriangulos)
@@ -177,12 +210,20 @@ async function keyboardAndMarket(page,mobile) {
   console.log('percurso',mobile?'toque':'clique','OK')
 }
 async function road(page) {
+  const visit=()=>page.locator(selector).evaluate(c=>c.__worldConnected.drawnVisit())
+  const arrived=async(id,name,previous)=>{
+    await page.getByRole('heading',{name,exact:true}).waitFor()
+    await page.waitForFunction(({selector,id,previous})=>{
+      const d=document.querySelector(selector)?.__worldConnected
+      return d?.region()?.id===id && d.drawnVisit()>previous
+    },{selector,id,previous},{timeout})
+  }
+  const before=await visit()
   await button(page,'Estrada para a França').click()
-  await page.getByRole('heading',{name:'Quartier Saint-Claire',exact:true}).waitFor()
-  await page.waitForFunction(s=>document.querySelector(s)?.__worldConnected?.region()?.id==='fr-saint-claire',selector,{timeout})
+  await arrived('fr-saint-claire','Quartier Saint-Claire',before)
+  const france=await visit()
   await button(page,'Estrada para a Alemanha').click()
-  await page.getByRole('heading',{name:'Freiburg · Münsterplatz',exact:true}).waitFor()
-  await page.waitForFunction(s=>document.querySelector(s)?.__worldConnected?.region()?.id==='de-altstadt',selector,{timeout})
+  await arrived('de-altstadt','Freiburg · Münsterplatz',france)
   const arrival=await pointAt(page)
   assert(Math.hypot(arrival.x+20.5,arrival.z-2.8)<.01,JSON.stringify(arrival))
   await photo(page,'chegada-estrada')

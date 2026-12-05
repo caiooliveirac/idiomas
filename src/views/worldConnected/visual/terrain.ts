@@ -50,9 +50,11 @@ export function terrain(region: RegionDef) {
   const reach = 64
   const worldWidth = width + 2 * reach, worldDepth = depth + 2 * reach
   const outside = pigmentMaterial(region, worldWidth, worldDepth, 512)
+  // A ladeira distante do Schlossberg não precisa da tesselação da calçada.
+  const borderStep = region.terrain.splat?.light === 'ground/schlossberg' ? 4 : 2
   const sides = [-1, 1].flatMap(side => [
-    groundMesh(region, outside, reach, depth, 4, 2, worldWidth, worldDepth, side * (width + reach) / 2, 0),
-    groundMesh(region, outside, worldWidth, reach, 2, 4, worldWidth, worldDepth, 0, side * (depth + reach) / 2),
+    groundMesh(region, outside, reach, depth, 4, borderStep, worldWidth, worldDepth, side * (width + reach) / 2, 0),
+    groundMesh(region, outside, worldWidth, reach, borderStep, 4, worldWidth, worldDepth, 0, side * (depth + reach) / 2),
   ])
   return { core, sides }
 }

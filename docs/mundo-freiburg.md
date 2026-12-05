@@ -7,7 +7,7 @@ O **Mundo (beta)**, região `de-altstadt`, representa uma Münsterplatz estiliza
 - O **Freiburger Münster** é o marco central: eixo oeste–leste, portal a oeste, arenito vermelho, contrafortes, janelas ogivais, torre única com campanário octogonal e flecha vazada. A igreja e a sua altura real foram fortemente comprimidas; vitral, cursos de pedra e rendilhado são interpretações de baixa resolução.
 - Ao sul, o **Historisches Kaufhaus** é reconhecível pela fachada vermelho-escura, arcadas recuadas, figuras estilizadas e duas torrinhas policromas. O jogo põe uma exposição ali (a história do relógio do RPG cita o Kaufhaus); não reproduz o seu acervo real.
 - O **Münstermarkt** circunda a nave. Nove Marktstände representam produtores, flores, queijo, pão, Lange Rote, ervas, frutas e cerâmica; o Fischbrunnen estilizado fica a noroeste. A feira real é muito maior. A banca e a vizinhança da Frau Yilmaz vêm do RPG, não de pessoas/lojas reais.
-- A canaleta **Bächle** e os mosaicos de seixos do Reno (*Rheinkiesel*) lembram as ruas da Altstadt. Neste recorte há um trecho raso atravessável de 16,2 m, com bordas de 4 cm e brilhos de água pintados; não é hidráulica simulada. O **Schlossberg** é apenas relevo arborizado de fundo a leste, fora do mapa navegável.
+- A canaleta **Bächle** e os mosaicos de seixos do Reno (*Rheinkiesel*) lembram as ruas da Altstadt. Neste recorte há um trecho raso atravessável de 16,2 m, com bordas de até 6 cm e brilhos de água pintados; não é hidráulica simulada. O **Schlossberg** é apenas relevo arborizado de fundo a leste, fora do mapa navegável.
 
 ## O que foi deslocado ou inventado
 

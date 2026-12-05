@@ -393,9 +393,9 @@ function baechle(body: Part[], seed: number) {
     const dx=((i*17+seed)%7-3)*.007, dz=((i*11+row*5)%7-3)*.006
     const diamond=Math.abs(i%12-6)<2+row
     const r=.082+(i%3)*.007, sx=x+dx, sz=z+dz, y=.027
-    const points = Array.from({length:6},(_,j)=>[sx+Math.cos(j*Math.PI/3)*r,y,sz+Math.sin(j*Math.PI/3)*r] as const)
-    face(body, [points[0],points[2],points[1],points[0],points[3],points[2],
-      points[0],points[4],points[3],points[0],points[5],points[4]], diamond ? '#e0cdac' : pebbles[(i+row+seed)%pebbles.length])
+    const angle=(i*13+row*7+seed)%11*.16
+    const points = Array.from({length:5},(_,j)=>[sx+Math.cos(angle+j*2*Math.PI/5)*r,y,sz+Math.sin(angle+j*2*Math.PI/5)*r] as const)
+    face(body, [points[0],points[2],points[1],points[0],points[3],points[2],points[0],points[4],points[3]], diamond ? '#e0cdac' : pebbles[(i+row+seed)%pebbles.length])
   }
   for (let i=0;i<18;i++) {
     const z=-length/2+.5+i*.87
