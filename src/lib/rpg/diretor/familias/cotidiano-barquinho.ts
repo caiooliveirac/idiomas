@@ -113,10 +113,10 @@ const familia: Familia = {
       const diaClaro = c.hora < 8 || c.hora >= 19 ? 'O Diário guarda o encontro combinado para a próxima hora de luz do dia. ' : ''
       const resumo = `${diaClaro}${volta}${retrato(p)} Jonas acompanha as crianças. ${artesao} apresenta aos novos pilotos uma amostra de madeira e conta como se fez o remendo. As bandeirinhas são de papel na calçada, longe da água. ${cultura} A regata de hoje é ficção do jogo.`
       const acordo = fala('acordo', 'falar', 'animado, quer vencer mas aceita uma regra justa',
-        variante('Wer gewinnt?', 'Quem ganha?', ['de.A0.saudar'], 'Como sugerir que todos ganhem se chegarem?', ['Alle Boote kommen an. Das ist gut!', 'Nur mein Boot zählt.', 'Wir starten ohne die anderen.'],
-          ['Você valoriza a chegada de todos.', 'Exclui os demais barcos.', 'A largada ficaria injusta.'], ['Todos os barcos chegam. Isso é bom!', 'Só o meu barco conta.', 'Começamos sem os outros.']),
+        variante('Wer gewinnt?', 'Quem ganha?', ['de.A0.saudar'], 'Como sugerir que todos ganhem se chegarem?', ['Alle Boote sollen ankommen. Dann gewinnen alle.', 'Nur mein Boot zählt.', 'Wir starten ohne die anderen.'],
+          ['Você valoriza a chegada de todos.', 'Exclui os demais barcos.', 'A largada ficaria injusta.'], ['Todos os barcos devem chegar. Então todos ganham.', 'Só o meu barco conta.', 'Começamos sem os outros.']),
         variante('Wenn wir schon messen, dann bitte ganz genau!', 'Já que vamos medir, que seja com toda a precisão!', ['de.A2.propor', 'de.B1.negociar'], 'Como propor duas categorias sem desvalorizar ninguém?',
-          ['Würden wir zwei Preise vergeben, einen fürs Ankommen und einen für die Zeit?', 'Entscheiden wir erst nach dem Rennen, wer starten durfte.', 'Die langsameren Boote zählen einfach nicht.'],
+          ['Könnten wir zwei Preise vergeben, einen fürs Ankommen und einen für die Zeit?', 'Entscheiden wir erst nach dem Rennen, wer starten durfte.', 'Die langsameren Boote zählen einfach nicht.'],
           ['A proposta reconhece chegada e tempo.', 'Mudar as regras depois seria injusto.', 'A exclusão resolve só o problema de quem quer ganhar.'], ['Poderíamos dar dois prêmios, um pela chegada e outro pelo tempo?', 'Decidimos depois da corrida quem pôde largar.', 'Os barcos mais lentos simplesmente não contam.']), p.id)
       return {
         titulo: 'Regata dos remendos', resumo, objetivos: ['Combinar regras que incluam quem não tem barco.', 'Ou orientar a largada e registrar os tempos como voluntário.'],
@@ -139,7 +139,7 @@ const familia: Familia = {
     }
     const passeio = c.paradeiros[p.id] !== l.id ? 'O encontro está combinado para uma parada depois da rotina de hoje. ' : ''
     const resumo = fase === 'fugiu'
-      ? `${passeio}${retrato(p)} Mia, acompanhada de Jonas, viu ${o.nome} escapar entre duas folhas. Jonas chama Paul, que conhece a grade e o rodo. ${c.eventos.includes('weihnachtsmarkt') ? 'Mia fez uma minúscula bandeira de papel do calendário do Advento. ' : 'O barco tem um nome, mas nenhuma ideia de como frear. '}${cultura}`
+      ? `${passeio}${retrato(p)} Mia, acompanhada de Jonas, viu ${o.nome} escapar entre duas folhas. Jonas chama Paul, que conhece a grade e o rodo. Mia reclama: ${falaCena(c, ['Mein Boot! Es ist zu schnell!', 'Meu barco! Está rápido demais!'], ['Es fährt einfach los, ohne auf mich zu warten!', 'Ele simplesmente parte sem esperar por mim!'])} ${c.eventos.includes('weihnachtsmarkt') ? 'Mia fez uma minúscula bandeira de papel do calendário do Advento. ' : 'O barco tem um nome, mas nenhuma ideia de como frear. '}${cultura}`
       : `Mia trouxe ${o.nome} à oficina com Jonas. ${retrato(p)} Um lado afunda mais que o outro. Mia acha que isso é vontade própria do barco. ${cultura}`
     const perguntar = fala('rio-abaixo', 'ouvir', 'Paul fala sem parar de olhar o canal, mas aponta com cuidado',
       variante(`Da vorne, am Gitter! ${o.de}!`, `Lá na frente, junto à grade! ${o.nome}!`, ['de.A0.direcoes', 'de.A0.cores'], 'Onde Paul viu o barquinho?', ['Lá na frente, junto à grade', 'Atrás de vocês', 'Do outro lado da praça'],

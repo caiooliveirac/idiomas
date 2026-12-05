@@ -28,7 +28,7 @@ const recados = [
     certa: 'Leitura gratuita às 15h', enganosa: 'Uma aula paga às 15h', errada: 'Levar um formulário de inscrição',
     parteA: '15 Uhr: Lesetisch.', parteAPt: '15h: mesa de leitura.', parteB: 'Eigene Texte gern! Kostenlos.', parteBPt: 'Textos próprios são bem-vindos! Gratuito.',
     bilhete: '15 Uhr: Lesetisch. Eigene Texte gern! Kostenlos.', glosa: '15h: mesa de leitura. Textos próprios são bem-vindos! Gratuito.', ambigua: 'Lesekurs, 15 €. Anmeldung nötig.', glosaRuim: 'Curso de leitura, €15. Inscrição necessária.' },
-  { id: 'retirada', nome: 'um aviso de retirada', pista: 'retirar a encomenda não é o mesmo que entrar na fila para comprar', fase: 'convite',
+  { id: 'retirada', nome: 'um aviso de retirada', pista: 'retirar a encomenda não é o mesmo que entrar na fila para comprar', fase: 'retirada',
     curto: 'Abholung am Dienstag, ab 10 Uhr.', longo: 'Am Dienstag ab 10 Uhr können reservierte Bestellungen abgeholt werden. Für neue Bestellungen bitte wie gewohnt anstellen.', pt: 'Retirada na terça, a partir das 10h.',
     ptLongo: 'Na terça, a partir das 10h, podem ser retiradas as encomendas reservadas. Para novos pedidos, entre na fila como de costume.',
     certa: 'Encomendas reservadas podem ser retiradas a partir das 10h de terça', enganosa: 'Todas as compras devem ser feitas antes das 10h', errada: 'A banca não atende novos clientes',
@@ -68,6 +68,7 @@ const familia: Familia = {
     incidentes: [
       { id: 'wg', nome: 'República em código', necessidade: 'Um anúncio de WG (república) está atraindo visitas na hora errada.', tom: 'humor' },
       { id: 'convite', nome: 'O mural impossível', necessidade: 'O recado precisa caber no quadro sem perder o detalhe que torna o convite honesto.', tom: 'cotidiano' },
+      { id: 'retirada', nome: 'A placa que veio de outra banca', necessidade: 'O sistema de reservas ganhou um cartaz num segundo ponto de encontro; é preciso tornar a diferença entre filas visível.', tom: 'descoberta' },
     ],
     pessoas, lugares: [loc('cafe'), loc('weinstube'), loc('stadtgarten')], objetos: recados.map(({ id, nome, pista }) => ({ id, nome, pista })),
   },

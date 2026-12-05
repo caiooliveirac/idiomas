@@ -66,7 +66,9 @@ const familia: Familia = {
       variante('Ich kann nicht warten, aber ich möchte auch niemandem den Platz wegnehmen.', 'Não posso esperar, mas também não quero tomar o lugar de ninguém.', ['de.B1.negociar', 'de.A2.propor'], 'Como conciliar quem quer conversar e quem só quer retirar?',
         ['Würden Sie kurz Ihre Abholzeit notieren? Dann kann die andere Person in Ruhe bestellen.', 'Dann gehen Sie einfach an allen vorbei.', 'Die anderen müssen eben nach Hause gehen.'],
         ['Reserva uma retirada sem retirar o direito de atendimento dos demais.', 'Ignora a ordem de chegada.', 'Expulsa o outro cliente sem necessidade.'], ['Poderia anotar sua hora de retirada? Assim a outra pessoa pode pedir com calma.', 'Então passe na frente de todos.', 'Os outros simplesmente precisam ir para casa.']), cliente.id)
-    const gancho = { familia: 'dir-mural', incidente: 'convite', objeto: 'retirada', esperaDias: 1, texto: 'O balcão quer divulgar o novo sistema de reservas num recado que qualquer pessoa consiga entender.' }
+    const gancho = { familia: 'dir-mural', incidente: 'retirada', objeto: 'retirada',
+      // A nova placa atravessa um balcão: o convite não repete imediatamente o lugar ou o tom.
+      lugar: s.lugar.id === 'cafe' ? 'weinstube' : 'cafe', esperaDias: 1, texto: 'O balcão quer divulgar o novo sistema de reservas num recado que qualquer pessoa consiga entender.' }
     return {
       titulo: fila ? 'Quem tem pressa, quem tem tempo' : `Dez minutos com ${p.nome}`, resumo, objetivos: ['Ouvir a hora da retirada e separar o que já está reservado.', 'Ou combinar uma retirada posterior sem furar a fila.'],
       inicio: 'balcao', alternativas: ['horario', 'reserva', ...(fila ? ['senhas'] : [])], falas: [ouvir, combinar],

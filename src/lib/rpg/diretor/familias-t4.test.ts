@@ -323,11 +323,11 @@ describe('t4: cidade e memória do jogador', () => {
   it('3 sementes × 7 dias, catálogo t1+t4: novidade, orçamento, cooldown e ganchos, com jogo ao longo da semana', () => {
     const assinaturas: string[] = [], vistas = new Set<string>(), padroes = new Set<string>(), continuidades = new Set<string>()
     const rotas = new Map<string, Set<string>>()
-    for (const seed of ['ruas-2', 'ruas-40', 'ruas-29']) {
+    for (const seed of ['ruas-2', 'ruas-157', 'ruas-29']) {
       let w = vazio(seed), r = recursos()
       for (let d = 0; d < 7; d++) {
         const dia = somarDias('2026-12-05', d)
-        const c = em(dia, 10, seed === 'ruas-40' ? 'B1' : 'A0', {}, r)
+        const c = em(dia, 10, seed === 'ruas-157' ? 'B1' : 'A0', {}, r)
         w = sessao(w, c, d + 1, fatia)
         if (d === 0) expect(w).toEqual(sessao(vazio(seed), c, d + 1, [...fatia].reverse()))
         expect(ofertasNoDia(w, dia)).toBeGreaterThan(0)
@@ -347,7 +347,7 @@ describe('t4: cidade e memória do jogador', () => {
             i.origem.padroes.forEach(p => padroes.add(p))
             if (i.natureza === 'encontro' && i.ganchoDe) continuidades.add(i.familia)
           }
-          const alterna = seed === 'ruas-40'
+          const alterna = seed === 'ruas-157'
           const fim = i.familia === 'dir-walz' && i.slots.incidente.id === 'chegada' && !alterna ? 'recusa' :
             i.familia === 'dir-barquinho' && i.slots.incidente.id !== 'corrida' ? (alterna ? 'sumiu' : 'observado') :
             i.familia === 'dir-desenhista' && i.slots.incidente.id === 'contorno' ? 'observado' :
@@ -357,6 +357,12 @@ describe('t4: cidade e memória do jogador', () => {
           w = fim === 'recusa' ? recusar(w, i) : fechar(w, i, fim, dia, r)
           r = reconciliar(w, r)
         }
+      }
+      for (let k = 1; k < w.instancias.length; k++) {
+        const a = w.instancias[k - 1], b = w.instancias[k]
+        expect(a.tom).not.toBe(b.tom)
+        if (a.slots.pessoa.id === b.slots.pessoa.id || a.slots.lugar.id === b.slots.lugar.id)
+          expect(b.ganchoDe?.startsWith(`dir:${a.id}:`)).toBe(true) // só reencontro explicitamente prometido
       }
       const seq = w.instancias.map(i => [i.momento.dia, i.familia, i.slots.incidente.id, i.slots.pessoa.nome, i.slots.lugar.id, i.tom, i.run.no, i.estado])
       assinaturas.push(JSON.stringify(seq))

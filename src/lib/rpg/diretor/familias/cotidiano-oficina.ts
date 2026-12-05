@@ -16,7 +16,7 @@ const pecas = [
   { id: 'moldura', nome: 'a moldura de um cartão antigo', pista: 'uma marca em forma de meia-lua coincide com a dobra do suporte, não com a borda da imagem', curta: 'Erst die Stütze drehen, dann prüfen.', longa: 'Drehen Sie die Stütze so, dass die Kerbe nach unten zeigt. Prüfen Sie danach, ob die Karte fest sitzt.',
     curtaPt: 'Primeiro vire o suporte, depois confira.', longaPt: 'Vire o suporte de modo que o entalhe aponte para baixo. Depois confira se o cartão está firme.', correta: 'Virar o suporte e conferir o encaixe', invertida: 'Forçar o cartão antes de virar o suporte', outra: 'Cortar o cartão para caber',
     nova: 'suporte de recados em vez de suporte de uma imagem', de: 'die Stütze' },
-  { id: 'placa', nome: 'a plaquinha removível de uma caixa', pista: 'a linha escura atravessa o papel de baixo, não a caixa; a tinta marca a posição antiga', curta: 'Erst das Papier lösen, dann wenden.', longa: 'Lösen Sie das lose Papier, wenden Sie es und vergleichen Sie die alte Linie mit der Kante.',
+  { id: 'placa', nome: 'a plaquinha removível de uma caixa', pista: 'a linha escura atravessa o papel de baixo, não a caixa; a tinta marca a posição antiga', curta: 'Erst das Papier lösen, dann wenden.', longa: 'Nehmen Sie das lose Papier ab, wenden Sie es und vergleichen Sie die alte Linie mit der Kante.',
     curtaPt: 'Primeiro solte o papel, depois vire.', longaPt: 'Solte o papel solto, vire-o e compare a linha antiga com a borda.', correta: 'Soltar e virar o papel antes de comparar', invertida: 'Pintar primeiro a borda da caixa', outra: 'Cortar a caixa para seguir a linha',
     nova: 'sinal de orientação para quem passa pelo balcão', de: 'das Papier' },
 ]
@@ -64,7 +64,7 @@ const familia: Familia = {
         desfecho('ajustado', lugar, 'Encaixe confirmado sem forçar.'), desfecho('modelo', lugar, 'A peça ganhou outro uso.'), desfecho('enganou', lugar, 'O modelo foi desmontado sem estrago.'),
       ],
       desfechos: {
-        ajustado: { estado: 'concluida', texto: `Era a posição de ${o.de} que importava! ${p.nome} se dá por vencido e prepara outra amostra com uma marca para orientar alguém. Você recebe €2 pelo tempo e aprende a comparar o rastro com o sentido de uso.`,
+        ajustado: { estado: 'concluida', texto: `Era a orientação da peça que importava! ${p.nome} se dá por vencido e prepara outra amostra com uma marca para orientar alguém. Você recebe €2 pelo tempo e aprende a comparar o rastro com o sentido de uso.`,
           recompensa: { itens: { euro: 2 }, skills: ['fabricacao'], conhecimentos: ['marcas-de-encaixe'] }, fatos: [{ chave: key, valor: 'ajustado' }], memorias: memoria(p.id, 'dir-oficina-ajustado') },
         modelo: { estado: 'concluida', texto: `${p.nome} deixa a peça visível como ${o.nova}. O primeiro retalho de demonstração fica com você. A partir de agora, visitantes podem olhar as sobras autorizadas em vez de pedir peças novas.`,
           recompensa: { itens: { 'dir-chave-de-pano': 1 }, acessos: ['mesa-de-restos-sommer'], skills: ['avaliacao'] }, fatos: [{ chave: key, valor: 'modelo' }], memorias: memoria(p.id, 'dir-oficina-modelo') },
