@@ -147,7 +147,7 @@ function install() {
       })
     },
     finish() {
-      // Só gl.finish(): no SwiftShader, readPixels num canvas com antialias não termina.
+      // Só gl.finish(): no SwiftShader, readPixels num canvas com antialias não termina e a cerca fenceSync demora minutos.
       gl.finish()
     },
   }
@@ -307,14 +307,14 @@ const shots = index => ({
   praca: { size: [720, 405], spec: { pose: IDLE, foco: [ROW.x, ROW.z], cam: { fov: 40, pos: [0, 2.3, ROW.z + 8.2], look: [0, 0.95, ROW.z] } } },
 })
 
-/** Vídeo: mesma trilha (faixa leste–oeste em z = 8) e câmera lateral que acompanha a personagem. */
+/** Vídeo: mesma trilha (faixa da praça em z = 7,5, ida para leste e volta no rolamento) e câmera lateral que acompanha. */
 function timeline(durations) {
   const cap = (k, max) => Math.min(durations[k], max)
   const parts = [
-    { clip: 'idle', len: 2, speed: 0, yaw: 0 },
-    { clip: 'walk', len: 3, speed: 2.0, yaw: Math.PI / 2 },
-    { clip: 'run', len: 2, speed: 5.2, yaw: Math.PI / 2 },
-    { clip: 'roll', len: cap('roll', 2), speed: 4.0, yaw: Math.PI / 2 },
+    { clip: 'idle', len: 1.5, speed: 0, yaw: 0 },
+    { clip: 'walk', len: 2.5, speed: 2.0, yaw: Math.PI / 2 },
+    { clip: 'run', len: 1.3, speed: 5.2, yaw: Math.PI / 2 },
+    { clip: 'roll', len: cap('roll', 1.6), speed: -4.0, yaw: -Math.PI / 2 },
     { clip: 'wave', len: cap('wave', 3), speed: 0, yaw: 0 },
     { clip: 'interact', len: cap('interact', 3), speed: 0, yaw: 0 },
   ]
@@ -329,11 +329,11 @@ function videoFrame(index, tl, t) {
   const w = prev ? Math.min(1, local / fade) : 1
   const pose = { [part.clip]: { t: local, w } }
   if (prev && w < 1) pose[prev.clip] = { t: prev.len + local, w: 1 - w }
-  let x = -9
+  let x = -6
   for (const p of tl.parts) x += p.speed * Math.max(0, Math.min(p.len, t - p.start))
-  const z = 8
+  const z = 7.5
   const yaw = prev ? prev.yaw + (part.yaw - prev.yaw) * w : part.yaw
-  return { ...hero(index, yaw, x, z), pose, cam: { fov: 34, pos: [x + 1.6, 1.25, z + 5.6], look: [x, 0.92, z] } }
+  return { ...hero(index, yaw, x, z), pose, cam: { fov: 44, pos: [x + 1.2, 1.25, z + 3.6], look: [x, 0.92, z] } }
 }
 
 // ---------------------------------------------------------------- navegador
@@ -348,6 +348,7 @@ async function campaign(label, size, { touch = false, dpr = 1 } = {}) {
   const page = await context.newPage()
   page.setDefaultTimeout(600000)
   const errors = []
+  page.on('crash', () => say('a página caiu'))
   page.on('pageerror', e => { errors.push(e.message); if (process.env.CEGO_DEBUG) say('erro na página: ' + e.message) })
   if (process.env.CEGO_DEBUG) page.on('console', m => m.text().startsWith('cego') && say(m.text()))
   let glb = null
