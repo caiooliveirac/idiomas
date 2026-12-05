@@ -1,9 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { indexLex, lexInfo, loadLex, forgetLex, senseLine, validLex, type Lex } from './lex'
 import { LANGS } from '../../lib/languages'
-
-const RAW = import.meta.glob('./lex/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-const PACKS = import.meta.glob('./packs/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
 const mini: Lex = {
   v: 1, lang: 'de', built: '2026-12-03', sources: [],
@@ -33,22 +31,25 @@ describe('camada léxica (I-21, D-72)', () => {
     forgetLex()
   })
 
-  // Valida os 25 pares de JSON; a concorrência no servidor compartilhado pode ultrapassar 5 s.
-  it('os 25 arquivos gerados: válidos, < 400 KB, glosas no idioma certo e lemas que existem no pacote', () => {
-    const codes = LANGS.map(l => l.code)
-    for (const code of codes) {
-      const raw = RAW[`./lex/${code}.json`]
-      expect(raw, `falta lex/${code}.json`).toBeTruthy()
-      expect(new TextEncoder().encode(raw).length).toBeLessThan(400_000)
-      const j = JSON.parse(raw)
-      expect(validLex(j) && j.lang === code).toBe(true)
-      const lemmas = new Set(JSON.parse(PACKS[`./packs/${code}.json`]).lemmas as string[])
-      for (const [l, ss] of Object.entries(j.sn || {}) as [string, any[]][]) {
-        expect(lemmas.has(l), `${code}: ${l} não é lema do pacote`).toBe(true)
-        expect(ss.length).toBeLessThanOrEqual(3)
-        for (const s of ss) expect(['pt', 'en']).toContain(s[2])
+  it.each(LANGS.map(l => l.code))('%s: arquivo válido, < 400 KB, glosas e lemas válidos', code => {
+    const raw = readFileSync(new URL(`./lex/${code}.json`, import.meta.url))
+    expect(raw.byteLength).toBeLessThan(400_000)
+    const lex = JSON.parse(new TextDecoder().decode(raw))
+    if (!validLex(lex)) throw new Error(`lex/${code}.json tem formato inválido`)
+    expect(lex.lang).toBe(code)
+
+    const pack = readFileSync(new URL(`./packs/${code}.json`, import.meta.url), 'utf8')
+    const lemmas = new Set(JSON.parse(pack).lemmas as string[])
+    for (const [lemma, senses] of Object.entries(lex.sn ?? {})) {
+      if (!lemmas.has(lemma)) throw new Error(`sentidos de "${lemma}" sem lema no pacote ${code}`)
+      if (senses.length > 3) throw new Error(`"${lemma}" tem mais de três sentidos em ${code}`)
+      for (const sense of senses) {
+        const [, , lang] = sense
+        if (lang !== 'pt' && lang !== 'en') throw new Error(`glosa de "${lemma}" em ${code} usa o idioma ${lang}`)
       }
-      for (const l of Object.keys(j.co || {})) expect(lemmas.has(l), `${code}: ${l}`).toBe(true)
     }
-  }, 30_000)
+    for (const lemma of Object.keys(lex.co ?? {})) {
+      if (!lemmas.has(lemma)) throw new Error(`colocações de "${lemma}" sem lema no pacote ${code}`)
+    }
+  }, 60_000) // lê os 25 pacotes: passa de 5 s em máquina lenta (12 s no container do agente)
 })

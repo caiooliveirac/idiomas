@@ -1,21 +1,24 @@
 // W08 fatias 5 e 6 (UI): cidade 2.5D com NPCs, ficha (stats 1–99, Base Lv, skills, Job Lv), fera da semana, foco,
 // combos de sinergia, equipamento e bestiário (D-81, D-84).
 // A lógica fica em src/lib/game/rpg.ts (puro, testado). Nada aqui paga XP: o dano é o XP de maestria que já existe.
-import { useEffect, useState } from 'react'
-import { L, go, shieldDays, toast } from '../state'
+import { useEffect, useState, type ComponentType } from 'react'
+import { L, go, shieldDays, studiedDays, toast } from '../state'
 import * as db from '../lib/store'
 import type { LearningEvent } from '../lib/events'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
 import { TRACKS, TRACK_PT, type Track } from '../lib/game/economy'
-import { weekStart, weekDays } from '../lib/game/week'
+import { weekStart, weekDays, weekState } from '../lib/game/week'
 import { tracks, type Best } from '../lib/game/tracks'
 import { hero } from '../lib/game/hero'
 import { bossView, weekLemmas, type BossRec } from '../lib/game/boss'
 import { totalH } from '../lib/input'
 import { BOSS_EVT } from './Boss'
 import { useQuests } from './CampaignDepth'
-import World3D from './World3D'
+import World3D, { type World3DProps } from './World3D'
+import { OpeningWorld } from './world3d/OpeningWorld'
+import type { ConnectedWorldProps } from './worldConnected/ConnectedWorld'
+import { initialWorldView, rememberWorldView, type WorldView } from '../lib/world/viewMode'
 import { leechBoss } from '../lib/game/leech'
 import { stations, npcs } from '../lib/game/city'
 import { sheet, classBonus, CLASS_PT, JOB_MAX, type Sheet, type Skill } from '../lib/game/levels'
@@ -33,7 +36,7 @@ function useDoc<T>(path: string) {
   return [v, setV] as const
 }
 
-export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: string; evs: LearningEvent[]; weekByTrack: Record<string, number>; byDay: Record<string, number>; target: number; w?: readonly number[] | null }) {
+export function RpgWeek({ code, evs, weekByTrack, byDay, target, w, gameHome = false }: { gameHome?: boolean; code: string; evs: LearningEvent[]; weekByTrack: Record<string, number>; byDay: Record<string, number>; target: number; w?: readonly number[] | null }) {
   const d = L(code), t = today(), week = weekStart(t)
   const [best] = useDoc<Best>(`l-${code}/game/best`)
   const [focusRec, setFocusRec] = useDoc<Focus>(`l-${code}/game/focus`)
@@ -64,7 +67,7 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
     const leech = leechBoss(d.cards, evs)
     const city = { due, newCards: d.cards.filter(isNew).length, beast: v, quests: qs, combos: cs, leech }
     const say = { lemma: leech && leech.state === 'open' ? leech.open[0]?.lemma : undefined, beast: v.def.name, weak: v.def.weak, left: v.left, text: d.cur?.title }
-    return { h, gear, cs, v, focus, shN, sh6, st: stations(city), np: npcs(code, city), say }
+    return { h, gear, cs, v, focus, shN, sh6, st: stations(city), np: npcs(code, city), say, city }
   })()
 
   const killed = calc?.v.defeated && !(bestiary && bestiary[week])
@@ -74,8 +77,8 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
     if (nb) { db.put(`l-${code}/game/bestiary`, nb, 1500); setBestiary(nb); toast(`${calc.v.def.name} caiu. Entrou no bestiário.`) }
   }, [killed, code, week])
 
-  if (!calc) return <p className="text-muted text-sm mb-10">Lendo a fera da semana…</p>
-  const { h, gear, cs, v, focus, shN, sh6, st, np, say } = calc
+  if (!calc) return gameHome ? <OpeningWorld /> : <p className="text-muted text-sm mb-10">Lendo a fera da semana…</p>
+  const { h, gear, cs, v, focus, shN, sh6, st, np, say, city } = calc
   const sug = suggestFocus(h.weak, v.def)
 
   function choose(k: Track) {
@@ -84,11 +87,15 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
     db.put(`l-${code}/game/focus`, r, 0); setFocusRec(r)
   }
 
+  const world = <CampaignWorld key={code} gameHome={gameHome} code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated}
+        hud={{ sheet: sh6, beast: v, quests: qs, week: (() => { const ws = weekState(studiedDays(), shieldDays(), t); return { credited: ws.current.credited, goal: ws.goal } })(), focus, cls: h.cls, gear, due: city.due }} />
+  if (gameHome) return world
+
   const pct = Math.round(v.left / v.hp * 100)
   const kills = killsBy(bestiary)
   return (
     <>
-      <World3D code={code} stations={st} npcs={np} gear={gear} baseLv={sh6.base.level} title={`Cidade · ${byCode(code)?.native || code}`} ctx={say} beastAlive={!v.defeated} />
+      {world}
       <SheetPanel s={sh6} focus={focus} />
       <section className="mb-10" id="fera" style={{ scrollMarginTop: 80 }}>
         <h2 className="display text-[22px] mb-1">Fera da semana</h2>
@@ -182,6 +189,59 @@ export function RpgWeek({ code, evs, weekByTrack, byDay, target, w }: { code: st
           })}
         </div>
       </section>
+    </>
+  )
+}
+
+function CampaignWorld(p: World3DProps) {
+  const [view, setView] = useState(() => initialWorldView(p.code))
+  const [failure, setFailure] = useState<string | null>(null)
+  const [Beta, setBeta] = useState<ComponentType<ConnectedWorldProps> | null>(null)
+  const [legacyAttempt, setLegacyAttempt] = useState(0)
+  useEffect(() => {
+    if (view !== 'beta' || Beta || failure) return
+    let live = true
+    import('./worldConnected/ConnectedWorld').then(m => {
+      if (live) setBeta(() => m.default)
+    }).catch(() => { if (live) setFailure('O Mundo (beta) não abriu neste aparelho.') })
+    return () => { live = false }
+  }, [view, Beta, failure])
+
+  function choose(next: WorldView, current: WorldView) {
+    if (next === view && current === next && !failure) return
+    setFailure(null)
+    setView(next)
+    rememberWorldView(p.code, next)
+    if (next === '3d' && current === '2d') setLegacyAttempt(n => n + 1)
+  }
+
+  function controls(current: WorldView) {
+    return (
+      <div className="max-w-full space-y-1">
+        <div className="seg flex-wrap" role="group" aria-label="Vista da Campanha">
+          <button aria-pressed={current === 'beta'} aria-describedby="beta-world-description" onClick={() => choose('beta', current)}>Mundo (beta)</button>
+          <button aria-pressed={current === '3d'} onClick={() => choose('3d', current)}>3D atual</button>
+          <button aria-pressed={current === '2d'} onClick={() => choose('2d', current)}>Cidade 2.5D</button>
+        </div>
+        <p id="beta-world-description" className="text-xs text-muted">Prévia do mundo conectado. Viaje entre regiões com seu caderno atual.</p>
+      </div>
+    )
+  }
+
+  if (view === 'beta' && !failure) {
+    if (Beta) return <Beta {...p} controls={controls('beta')} onFail={setFailure} onNotebook={() => choose('3d', 'beta')} onFallback2d={() => choose('2d', 'beta')} />
+    if (p.gameHome) return <OpeningWorld />
+    return (
+      <section className="mb-10">
+        <div className="flex justify-end mb-2">{controls('beta')}</div>
+        <p className="panel text-sm" role="status">Abrindo o Mundo (beta)…</p>
+      </section>
+    )
+  }
+  return (
+    <>
+      {failure && <p className="text-sm text-muted mb-2" role="status">{failure} Mostrando a vista disponível.</p>}
+      <World3D key={legacyAttempt} {...p} mode={view === '2d' ? '2d' : '3d'} controls={controls} onWorldView={next => choose(next, view)} />
     </>
   )
 }

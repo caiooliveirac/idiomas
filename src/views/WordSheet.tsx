@@ -39,11 +39,13 @@ export function useHumanMap(code: string) {
 
 function HumanLine({ code, id }: { code: string; id: number }) {
   const clip = useHumanMap(code)?.get(id)
+  const [miss, setMiss] = useState(false)
   if (!clip) return null
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 ml-1">
-      <button type="button" className="btn sm" onClick={() => playHuman(code, clip)}>▶ Gravação</button>
+      <button type="button" className="btn sm" onClick={async () => setMiss(!(await playHuman(code, clip)))}>▶ Gravação</button>
       <a className="text-muted underline" href={`https://tatoeba.org/sentences/show/${id}`} target="_blank" rel="noopener noreferrer">{humanCredit(clip)}</a>
+      {miss && <span className="text-muted">O áudio não carregou.</span>}
     </span>
   )
 }
@@ -87,13 +89,17 @@ export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: str
   const [recs, setRecs] = useState<WordRecording[]>([])
   const [live, setLive] = useState<LiveClip[] | null>(null)
   const [note, setNote] = useState('')
+  const [miss, setMiss] = useState(false)
   const [busy, setBusy] = useState(false)
   const key = (ix && (lemmaOf(ix, alt || w)?.lemma || lemmaOf(ix, w)?.lemma)) || alt || w
-  useEffect(() => { let on = true; setRecs([]); setLive(null); setNote(''); wordAudio(code, key).then(r => { if (on) setRecs(r) }); return () => { on = false } }, [code, key])
+  useEffect(() => { let on = true; setRecs([]); setLive(null); setNote(''); setMiss(false); wordAudio(code, key).then(r => { if (on) setRecs(r) }); return () => { on = false } }, [code, key])
   const r = recs[0]
   const here = speakHere()
   if (!r && !here) return null
-  const play = (src: string) => { try { void new Audio(src).play().catch(() => {}) } catch { /* sem áudio */ } }
+  const play = async (src: string) => {
+    try { await new Audio(src).play(); setMiss(false) }
+    catch { setMiss(true) }
+  }
   async function more() {
     setBusy(true)
     const j = await liveVoices(code, key)
@@ -116,6 +122,7 @@ export function WordVoice({ code, w, alt }: { code: string; w: string; alt?: str
         {note && <span className="text-muted">{note}</span>}
         {live && !live.length && !note && <span className="text-muted">Nenhuma gravação nesses provedores.</span>}
       </p>}
+      {miss && <p className="m-0 text-muted">O áudio não carregou.</p>}
     </div>
   )
 }
@@ -143,7 +150,7 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
   const say = (t: string, r = 0.85) => speak([{ text: t }], code, r)
   return (
     <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: .16 }}
-      className="fixed inset-x-0 bottom-0 z-40 bg-raise border-t border-line rounded-t-[16px] shadow-[var(--pop)] gut pt-5 before:absolute before:left-1/2 before:-translate-x-1/2 before:top-2 before:w-10 before:h-1 before:rounded-full before:bg-line2" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))' }}>
+      className="fixed inset-x-0 bottom-0 z-[49] bg-raise border-t border-line rounded-t-[16px] shadow-[var(--pop)] gut pt-5 before:absolute before:left-1/2 before:-translate-x-1/2 before:top-2 before:w-10 before:h-1 before:rounded-full before:bg-line2" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))' }}>
       <div className="max-w-[760px] mx-auto relative max-h-[72vh] overflow-auto pr-1">
         <button className="absolute right-0 -top-2 w-11 h-11 text-2xl text-muted" aria-label="Fechar" onClick={onClose}>×</button>
         <div className="flex flex-wrap items-baseline gap-x-3 pr-12">
@@ -179,6 +186,8 @@ type SheetReq = { w: string; s: string; gloss?: Gloss | null; host?: any; save?:
 let current: SheetReq | null = null
 const subs = new Set<() => void>()
 export const openSheet = (r: SheetReq | null) => { current = r; subs.forEach(f => f()) }
+/** Painel aberto? Esc fecha o painel antes de fechar a tela de baixo. */
+export const sheetOpen = () => current !== null
 export function SheetHost() {
   const [, set] = useState(0)
   useEffect(() => { const f = () => set(x => x + 1); subs.add(f); return () => { subs.delete(f) } }, [])

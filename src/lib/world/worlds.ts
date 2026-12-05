@@ -41,7 +41,10 @@ export interface Prop { kind: PropKind; x: number; z: number; rot?: number; scal
 export interface MissionNpc { mission: string; name: string; x: number; z: number; look: Look; line: string }
 
 /** Aparência: modelo do kit + cores por nome de material. */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt'; colors?: Record<string, string>; scale?: number }
+/** `baker` e as `base_*` são do Meshy (só no pacote HD do site; sem ele caem num modelo do kit). */
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young' | 'kid_girl' | 'kid_boy' | 'dog' | 'keller'; colors?: Record<string, string>; scale?: number
+  /** Semente do sorteio de peças (issue #138): o motor põe o idioma e o id do morador; a mesma semente dá a mesma pessoa. */
+  seed?: string }
 
 export interface World {
   code: string
@@ -71,6 +74,8 @@ export interface Decor {
   id: string; x: number; z: number; y?: number; rot?: number; scale?: number; pick?: 'left' | 'right'; r?: number
   /** Casa de fundo (hd/buildings): largura da fachada em metros e, se ficar dentro do mapa, a caixa de colisão [x0, z0, x1, z1]. */
   house?: { w: number; box?: [number, number, number, number] }
+  /** Lugar do RPG (id de LUGARES em src/lib/rpg/routines.ts) que esta casa de fundo abriga, com a placa na fachada. */
+  place?: string; sign?: Sign
 }
 
 /** Objeto da planta → modelo HD que o substitui quando o site serve /world/hd. */
@@ -155,6 +160,12 @@ const DE_LOOK: Record<string, Look> = {
 
 const LINDEN = (x: number, z: number, s = 1.25): Prop => ({ kind: 'tree', x, z, scale: s })
 
+/** Porta da Frau Keller (RPG-23): a Luna espera aqui quando não está com o jogador. */
+export const KELLER_HOME = { x: 24.5, z: 3.5 }
+/** Moradores do RPG (Aventura) que ficam na lista de missionNpcs só para aparecer e conversar: não são missão do W06.
+ *  O balão oferece a janela Aventura em vez de "Começar a missão"; a voz vem do roteiro do RPG. */
+export const RPG_RESIDENTS = new Set(['keller'])
+
 export const DE_WORLD: World = {
   code: 'de', title: 'Altstadt am Markt', full: true,
   W: 56, D: 46,
@@ -189,7 +200,10 @@ export const DE_WORLD: World = {
   missionNpcs: [
     { mission: 'consulta', name: 'Dr. Weber · Notaufnahme', x: -14, z: 10.4, look: DOCTOR, line: 'Notaufnahme, Dr. Weber. Wir sind heute unterbesetzt. Kannst du den Patienten in Kabine drei übernehmen? Danach brauche ich eine kurze Übergabe.' },
     { mission: 'pitch', name: 'Lena · Gründerzentrum', x: 0.5, z: 10.8, look: { model: 'alt' }, line: 'Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?' },
-    { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: DRESS('#b45309', '#c99366', '#1f1410'), line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
+    { mission: 'mercado', name: 'Frau Yilmaz · Marktstand', x: 11, z: 5.6, look: { ...DRESS('#b45309', '#c99366', '#1f1410'), model: 'baker' }, line: 'Frisches Obst, frisches Gemüse! Was darf’s denn sein? Heute gibt es Erdbeeren aus der Pfalz.' },
+    // RPG-23 (PR #239): a vizinha Frau Keller, dona da Luna, na porta de casa (a casa de fundo da Ostseite).
+    // Modelo `keller` do Meshy quando o pacote tiver; sem ele, o vestido do kit.
+    { mission: 'keller', name: 'Frau Keller · Nachbarin', x: KELLER_HOME.x, z: KELLER_HOME.z, look: { model: 'keller' }, line: 'Hallo! Ich bin Frau Keller, Ihre Nachbarin. Und das hier ist Luna.' },
   ],
   decor: [
     // casas de fundo fechando a praça (fotos de Troyes, CC-BY Lost_Gecko); fora do mapa, sem colisão
@@ -197,8 +211,11 @@ export const DE_WORLD: World = {
     { id: 'troyes-shop-2', x: -32.5, z: 3, rot: Math.PI / 2, house: { w: 8.2 } }, { id: 'troyes-corner-1', x: -32.5, z: 11.5, rot: Math.PI / 2, house: { w: 7.5 } },
     { id: 'troyes-shop-3', x: 32.5, z: -14, rot: -Math.PI / 2, house: { w: 8.2 } }, { id: 'troyes-shop-8', x: 32.5, z: -2, rot: -Math.PI / 2, house: { w: 14.4 } },
     { id: 'troyes-shop-6', x: 32.5, z: 9, rot: -Math.PI / 2, house: { w: 7 } },
-    { id: 'troyes-house-1', x: -27, z: -27.5, house: { w: 8.4 } }, { id: 'troyes-filler-1', x: 25.5, z: -11.6, house: { w: 4.2, box: [23.4, -18.5, 27.6, -11.6] } },
-    { id: 'troyes-shop-6', x: 19.5, z: 16.5, rot: Math.PI, house: { w: 7, box: [16, 16.5, 23, 22.9] } }, { id: 'troyes-filler-1', x: 25.4, z: 16.5, rot: Math.PI, house: { w: 4.2, box: [23.3, 16.5, 27.5, 22.9] } },
+    { id: 'troyes-house-1', x: -27, z: -27.5, house: { w: 8.4 } },
+    // casas de fundo dentro do mapa que abrigam lugares do RPG (porta alcançável, placa na fachada)
+    { id: 'troyes-filler-1', x: 25.5, z: -11.6, house: { w: 4.2, box: [23.4, -18.5, 27.6, -11.6] }, place: 'weinstube', sign: { text: 'Weinstube', sub: 'am Bächle', bg: '#4a1d2b', fg: '#f7e7c6' } },
+    { id: 'troyes-shop-6', x: 19.5, z: 16.5, rot: Math.PI, house: { w: 7, box: [16, 16.5, 23, 22.9] }, place: 'antiquariat', sign: { text: 'Antiquariat Brandt', sub: 'Bücher · Karten', bg: '#2b3a2e', fg: '#efe3c4' } },
+    { id: 'troyes-filler-1', x: 25.4, z: 16.5, rot: Math.PI, house: { w: 4.2, box: [23.3, 16.5, 27.5, 22.9] }, place: 'werkstatt', sign: { text: 'Uhrmacherin', sub: 'Sommer', bg: '#3b2f22', fg: '#f3dfb0' } },
     // café da Bäckerei
     { id: 'outdoor_table_chair_set_01', x: 5.4, z: -9.6, rot: 0.4, r: 0.6 }, { id: 'outdoor_table_chair_set_01', x: 9.8, z: -9.7, rot: -0.3, r: 0.6 },
     { id: 'planter_box_01', x: 4.3, z: -11.2, r: 0.4 }, { id: 'planter_box_01', x: 10.6, z: -11.2, r: 0.4 },
@@ -353,7 +370,7 @@ export function genericWorld(code: string, hi: string, accent: string): World {
     ...DE_WORLD, code, title: 'Cidade', full: false,
     buildings: plain,
     props: DE_WORLD.props.filter(p => p.kind !== 'litfass' && p.kind !== 'ubahn').map(p => (p.text ? { ...p, text: [PICTO[p.station || p.mission || ''] || hi] } : p)),
-    missionNpcs: DE_WORLD.missionNpcs.map(m => ({ ...m, name: PICTO[m.mission] || m.mission, line: hi })),
+    missionNpcs: DE_WORLD.missionNpcs.filter(m => m.mission !== 'keller').map(m => ({ ...m, name: PICTO[m.mission] || m.mission, line: hi })),   // a vizinha é de Freiburg
     roleName: Object.fromEntries(Object.keys(DE_NAME).map(k => [k, k])),
     roleLook: GENERIC_LOOK,
     say: (n) => `${hi} ${n.line.replace(/^\S+\s/, '')}`,
@@ -381,10 +398,36 @@ export function doorOf(b: Building): { x: number; z: number } {
   return { x: b.x + fx * (half + 1.4), z: b.z + fz * (half + 1.4) }
 }
 
+/** Porta de uma casa de fundo: 1,4 m à frente da fachada (a frente do modelo encaixado olha para +z antes do rot). */
+export function decorDoor(d: Decor): { x: number; z: number } {
+  const r = d.rot || 0
+  return { x: d.x + Math.sin(r) * 1.4, z: d.z + Math.cos(r) * 1.4 }
+}
+
+/** Porta de um lugar: prédio da planta pelo id ou casa de fundo pelo `place`. Só existe no site (a casa de fundo é do pacote HD). */
+export function placeDoor(w: World, id: string): { x: number; z: number; name: string; hdOnly: boolean } | null {
+  const b = w.buildings.find(x => x.id === id)
+  if (b) return { ...doorOf(b), name: b.sign?.text || id, hdOnly: false }
+  const d = (w.decor || []).find(x => x.place === id)
+  return d ? { ...decorDoor(d), name: d.sign ? [d.sign.text, d.sign.sub].filter(Boolean).join(' ') : id, hdOnly: true } : null
+}
+
 export interface Box { x0: number; z0: number; x1: number; z1: number }
 export interface Circle { x: number; z: number; r: number }
 
 const R_PROP: Partial<Record<PropKind, number>> = { fountain: 2.3, litfass: 0.75, tree: 0.45, pine: 0.4, lamp: 0.15, ubahn: 0.3, stage: 2.2, stall: 1.3, arena: 0, ambulance: 1.6, car: 1.4, bench: 0.8 }
+
+/** Blocos do anel visível da arena leve, em relação ao centro da prop. */
+export function arenaWalls() {
+  return Array.from({ length: 20 }, (_, i) => {
+    const angle = (i / 20) * Math.PI * 2
+    return {
+      x: Math.cos(angle) * 5.3, z: Math.sin(angle) * 5.3, yaw: -angle + Math.PI / 2,
+      width: 1.5, depth: 0.6, height: 1.6 + (i % 2) * 0.5,
+      open: Math.abs(Math.atan2(Math.sin(angle - Math.PI), Math.cos(angle - Math.PI))) < 0.45,
+    }
+  }).filter(wall => !wall.open)
+}
 
 /** Obstáculos de um enfeite HD. Só entram quando o modelo carregou (o Artifact e a falta do pacote não deixam obstáculo invisível). */
 export function decorColliders(d: Decor): { boxes: Box[]; circles: Circle[] } {

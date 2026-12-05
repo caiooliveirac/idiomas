@@ -94,7 +94,7 @@ const SHIRTS = ['#3d6f8e', '#8e4b3d', '#4b7d4f', '#7a5a9c', '#9c7a2e', '#2e7f7a'
 const HAIRS = ['#2b1d18', '#4a2c1d', '#1f1d1a', '#6b4a2a', '#8a8580', '#3c2e22', '#b07a3a']
 const SKINS = ['#efd0b2', '#d8a882', '#a8744f', '#e5ba95', '#7a5236', '#f0c9a5', '#c4926a']
 
-export interface CityProps { code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string }
+export interface CityProps { code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; onGo?: (target: string) => void; paused?: boolean }
 
 /** Rola até uma seção da página (`#id`) ou troca de aba. */
 export function goTo(target: string) {
@@ -112,6 +112,9 @@ export default function CityMap(p: CityProps) {
   const data = useRef(p)
   useEffect(() => { data.current = p })
   useEffect(() => { S.current.rot = rot }, [rot])
+  useEffect(() => {
+    if (p.paused) { S.current.keys.clear(); S.current.dp = [0, 0] }
+  }, [p.paused])
 
   const blocked = (x: number, y: number) => x < 0.4 || y < 0.4 || x > GRID_W - 0.4 || y > GRID_H - 0.4 ||
     data.current.stations.some(s => x > s.x - 0.25 && x < s.x + s.w + 0.25 && y > s.y - 0.25 && y < s.y + s.d + 0.25)
@@ -119,6 +122,7 @@ export default function CityMap(p: CityProps) {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (data.current.paused) return
       const t = e.target as HTMLElement | null
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return
       const c = cv.current
@@ -131,7 +135,8 @@ export default function CityMap(p: CityProps) {
       else if (k === 'e') setRot(x => (x + 1) % 4)
       else if (k === 'enter' && !t?.closest('button, a, summary')) {
         const st = data.current.stations.find(s => s.id === S.current.st), np = data.current.npcs.find(n => n.id === S.current.npc)
-        if (st) { e.preventDefault(); goTo(st.go) } else if (np) { e.preventDefault(); goTo(np.go) }
+        const visit = data.current.onGo || goTo
+        if (st) { e.preventDefault(); visit(st.go) } else if (np) { e.preventDefault(); visit(np.go) }
       }
     }
     const up = (e: KeyboardEvent) => { S.current.keys.delete(e.key.toLowerCase()) }
@@ -150,7 +155,7 @@ export default function CityMap(p: CityProps) {
     io?.observe(c)
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      if (!visible) { last = now; return }
+      if (!visible || data.current.paused) { last = now; return }
       const dt = Math.min(0.05, (now - last) / 1000); last = now
       const st = S.current, r = st.rot, d = data.current
       const dpr = window.devicePixelRatio || 1, CW = c.clientWidth || 720, CH = c.clientHeight || 340
@@ -266,6 +271,7 @@ export default function CityMap(p: CityProps) {
     if (s) { const cands: V2[] = [[s.x + s.w / 2, s.y + s.d + 0.5], [s.x + s.w / 2, s.y - 0.5], [s.x - 0.5, s.y + s.d / 2], [s.x + s.w + 0.5, s.y + s.d / 2]]; [tx, ty] = cands.filter(([a, b]) => !blocked(a, b)).sort((a, b) => Math.hypot(a[0] - S.current.px, a[1] - S.current.py) - Math.hypot(b[0] - S.current.px, b[1] - S.current.py))[0] || [wx, wy] }
     S.current.tx = Math.max(0.5, Math.min(GRID_W - 0.5, tx)); S.current.ty = Math.max(0.5, Math.min(GRID_H - 0.5, ty))
   }
+  const visit = p.onGo || goTo
   const dp = (x: number, y: number) => { S.current.dp = [x, y]; if (x || y) S.current.tx = S.current.ty = null }
   const padBtn = (x: number, y: number, l: string, aria: string) => <button type="button" className="btn sm ghost" style={{ minHeight: 36, padding: 0, width: 38 }} aria-label={aria} onPointerDown={() => dp(x, y)} onPointerUp={() => dp(0, 0)} onPointerLeave={() => dp(0, 0)}>{l}</button>
 
@@ -289,15 +295,15 @@ export default function CityMap(p: CityProps) {
         )}
       </div>
       <div className="mt-2 min-h-[44px] flex items-center justify-between gap-3 flex-wrap text-sm">
-        {nearSt ? (<><span><b className="font-semibold">{nearSt.label}</b> <span className="text-muted">· {nearSt.sub}</span></span><button className="btn sm" onClick={() => goTo(nearSt.go)}>Entrar (Enter)</button></>)
-          : nearNpc ? (<><span className="max-w-[60ch]"><b className="font-semibold">{nearNpc.role}:</b> {nearNpc.line}</span>{!nearNpc.done && <button className="btn sm" onClick={() => goTo(nearNpc.go)}>Aceitar (Enter)</button>}</>)
+        {nearSt ? (<><span><b className="font-semibold">{nearSt.label}</b> <span className="text-muted">· {nearSt.sub}</span></span><button className="btn sm" onClick={() => visit(nearSt.go)}>Entrar (Enter)</button></>)
+          : nearNpc ? (<><span className="max-w-[60ch]"><b className="font-semibold">{nearNpc.role}:</b> {nearNpc.line}</span>{!nearNpc.done && <button className="btn sm" onClick={() => visit(nearNpc.go)}>Aceitar (Enter)</button>}</>)
             : <span className="text-muted">Toque no piso ou use as setas / WASD para andar. Q e E giram o mapa. Moradores com ! têm um desafio para você.</span>}
       </div>
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer text-muted">Lista de prédios e desafios</summary>
         <ul className="grid gap-1.5 mt-2">
-          {p.stations.map(s => <li key={s.id} className="flex justify-between gap-3"><span><b className="font-semibold">{s.label}</b> <span className="text-muted">· {s.sub}</span></span><button className="btn sm ghost" onClick={() => goTo(s.go)}>Ir</button></li>)}
-          {p.npcs.map(n => <li key={n.id} className="flex justify-between gap-3"><span><b className="font-semibold">{n.done ? '✓ ' : '! '}{n.role}:</b> <span className="text-muted">{n.line}</span></span>{!n.done && <button className="btn sm ghost flex-none" onClick={() => goTo(n.go)}>Ir</button>}</li>)}
+          {p.stations.map(s => <li key={s.id} className="flex justify-between gap-3"><span><b className="font-semibold">{s.label}</b> <span className="text-muted">· {s.sub}</span></span><button className="btn sm ghost" onClick={() => visit(s.go)}>Ir</button></li>)}
+          {p.npcs.map(n => <li key={n.id} className="flex justify-between gap-3"><span><b className="font-semibold">{n.done ? '✓ ' : '! '}{n.role}:</b> <span className="text-muted">{n.line}</span></span>{!n.done && <button className="btn sm ghost flex-none" onClick={() => visit(n.go)}>Ir</button>}</li>)}
         </ul>
       </details>
     </section>

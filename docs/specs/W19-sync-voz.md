@@ -28,7 +28,7 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [ ] Caio adiciona `https://idiomas.mnrs.com.br/mcp` como conector personalizado e o Artifact chama `idiomas_ping` (espera deploy e a publicação, que é da thread "Trazer textos reais da web")
 - [x] Caio aprova a fonte única no Postgres (D-75)
 - [x] Caio escolheu Cloudflare Access (Google) em 2026-12-03. Ligado: app "Idiomas" só com o e-mail dele (código por e-mail até existir o cliente OAuth do Google), `/mcp` e `/health` em bypass; `idiomas_ping` pelo conector e a tela de login do site conferidos
-- [ ] Caio cria o cliente OAuth no Google Cloud (redirect `https://<equipe>.cloudflareaccess.com/cdn-cgi/access/callback`) e o provedor Google entra no app "Idiomas"
+- [x] Caio cria o cliente OAuth no Google Cloud (redirect `https://<equipe>.cloudflareaccess.com/cdn-cgi/access/callback`) e o provedor Google entra no app "Idiomas" (feito em 2026-12-04: projeto `idiomas-login`, Access só com Google e redirecionamento automático)
 - [x] Migration `002_sync.sql`: tabela `sync_doc` (um documento do app por caminho, `rev` como cursor)
 - [x] `POST /api/sync` com `Authorization: Bearer <IDIOMAS_TOKEN>` e `idiomas_sync` em `/mcp/<token>`; sem token ou sem banco respondem 401/404/503
 - [x] Fusão por tipo no servidor (`server/syncMerge.mjs`): card por revisões (apagar vence), dia pelo maior contador, eventos por união, resto pelo mais recente
@@ -41,7 +41,9 @@ O site sai do mesmo repositório e da mesma `main` (D-74); não há código sepa
 - [x] Catálogo de vozes por idioma (`src/data/voices.json`, 3–4 nativas por idioma com prévia grátis) e painel "Voz do <idioma>" em Progresso; escolha em `l-<lang>/voice`, sincronizada (D-79)
 - [ ] Caio escolhe a voz de cada idioma que estuda ouvindo as prévias no site (o alemão já vem da D-76)
 - [ ] `scripts/audio/generate.mjs` lê a escolha do idioma (pela `/api/sync` com o token do Mac) em vez da voz escrita à mão no manifesto
-- [ ] TTS com cache no servidor e teto de créditos
+- [x] TTS com cache no servidor e teto de créditos (D-90, `server/tts.mjs`, `/api/tts`, `src/lib/speech/eleven.ts`; elenco de NPCs do alemão em `voices.json`)
+- [ ] Caio grava `ELEVENLABS_API_KEY` no `.env` do magalu (no terminal, nunca no chat) e confere `IDIOMAS_MEDIA_DIR`; `pm2 restart idiomas --update-env`; `/api/tts/status` diz `on: true`
+- [ ] Primeira frase ouvida no site com a voz do Alexander e uma fala de morador no mundo 3D
 - [ ] Agente de conversa do alemão (pronto-socorro) com webhook que grava eventos
 - [ ] Scribe no site para ditado corrigido
 

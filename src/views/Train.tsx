@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSessionHold } from '../lib/sessionGuard'
 import { motion } from 'motion/react'
 import { app, L, bump, day, saveDay, saveProf, type VocabTest } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
@@ -97,13 +98,14 @@ function SelfRecorder() {
   </div>
 }
 
-function Dictation({ code }: { code: string }) {
+export function Dictation({ code }: { code: string }) {
   const lang = byCode(code), lv = L(code).prof.level
   const { list, i, cur, next, log } = useDrill(code)
   const [typed, setTyped] = useState('')
   const [res, setRes] = useState<null | Report>(null)
   const [slow, setSlow] = useState(isBeginner(lv))
   const [hist, setHist] = useState<number[]>([])
+  useSessionHold('ditado', !!typed.trim() && !res)
   if (!cur) return <Empty title="Sem frases para o ditado">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   const check = () => {
     const r = compare(cur.t, typed, code); setRes(r); setHist(h => [...h, r.coverage]); log('dictation', r.coverage)
@@ -132,7 +134,7 @@ const STAGES: [Stage, string, string][] = [
   ['repetir', '4 · Repetir e medir', 'Ouça a frase inteira, depois repita de memória. Esta é a etapa medida: o reconhecedor de voz não funciona com o áudio tocando ao mesmo tempo.'],
 ]
 
-function Shadowing({ code }: { code: string }) {
+export function Shadowing({ code }: { code: string }) {
   const lang = byCode(code), lv = L(code).prof.level
   const { list, i, cur, next, log } = useDrill(code)
   const [slow, setSlow] = useState(isBeginner(lv))
@@ -144,6 +146,8 @@ function Shadowing({ code }: { code: string }) {
   const modelMs = useRef(0)
   const l = useListen(code, h => { const r = compare(cur.t, h.text, code, { durMs: h.ms, modelMs: modelMs.current }); setRes(r); log() })
   useEffect(() => { setSee(st === 'paralela'); setRes(null); setSelf(undefined) }, [st])
+  // W22: microfone aberto ou fala ouvida ainda sem autoavaliação seguram a atualização
+  useSessionHold('shadowing', l.on || (!!res && self == null))
   if (!cur) return <Empty title="Sem frases para repetir">Abra uma leitura ou crie alguns cards: as frases vêm de lá.</Empty>
   const saveTry = (k: number) => {
     setSelf(k)
@@ -183,7 +187,7 @@ function Shadowing({ code }: { code: string }) {
 // ---------- Ciclo: o mesmo item ouvido, digitado e falado ----------
 const UNDERSTOOD = ['Não entendi', 'Entendi parte', 'Entendi tudo'] as const
 
-function Cycle({ code }: { code: string }) {
+export function Cycle({ code }: { code: string }) {
   const lang = byCode(code), lv = L(code).prof.level
   const list = useMemo(() => pool(code), [code])
   const [meta, setMeta] = useState<SpeechMeta | null>(null)
@@ -198,6 +202,8 @@ function Cycle({ code }: { code: string }) {
   const modelMs = useRef(0)
   useEffect(() => { let live = true; loadSpeech(code).then(m => { if (!live) return; setMeta(m); setCur(pick(list, m)) }); return () => { live = false } }, [code, list])
   const l = useListen(code, h => { if (!cur) return; const r = compare(cur.t, h.text, code, { durMs: h.ms, modelMs: modelMs.current }); setRes(r) })
+  // W22: seguram a atualização o texto digitado sem conferir e, na fala, o microfone aberto ou a fala ouvida ainda sem autoavaliação
+  useSessionHold('ciclo', (!!typed.trim() && !res) || (cur?.mod === 'falar' && self == null && (l.on || !!res)))
   if (!list.length) return <Empty title="Sem frases para o ciclo">Abra uma leitura ou crie alguns cards: as frases vêm de lá, sempre no seu nível.</Empty>
   if (!meta || !cur) return <p className="text-muted">Carregando…</p>
   const rec = meta.items[keyOf(cur.t)]

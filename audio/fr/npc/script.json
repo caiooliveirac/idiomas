@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "lang": "fr",
+ "model": "eleven_v4",
+ "made": "2026-12-04",
+ "source": "D-90: falas dirigidas dos moradores. `say` vai para a ElevenLabs com as tags do v4; `de` é o texto que a tela mostra (o campo se chama de em todas as línguas).",
+ "clips": [
+  {
+   "id": "piloto-laurent-a0",
+   "key": "piloto-mapa/laurent/A0",
+   "npc": "mme-laurent",
+   "sit": "piloto",
+   "say": "[warmly] [slowly] Bonjour ! Vous désirez ?",
+   "de": "Bonjour ! Vous désirez ?",
+   "pt": "Bom dia! O que deseja?",
+   "file": "piloto-laurent-a0.mp3",
+   "voice": "5OnMHwgTFgvPVwE8jP6B",
+   "bytes": 39331,
+   "sha256": "f2802defa36ae2b1edfe2d4d98a49e0f98cc7dc0b18fce9b9432e617ccf70009"
+  },
+  {
+   "id": "piloto-laurent-b1",
+   "key": "piloto-mapa/laurent/B1",
+   "npc": "mme-laurent",
+   "sit": "piloto",
+   "say": "[cheerful] [busy] Bonjour ! Qu’est-ce que je vous sers ?",
+   "de": "Bonjour ! Qu’est-ce que je vous sers ?",
+   "pt": "Bom dia! O que vai ser?",
+   "file": "piloto-laurent-b1.mp3",
+   "voice": "5OnMHwgTFgvPVwE8jP6B",
+   "bytes": 31807,
+   "sha256": "c1f62e0618e4b7a27ad623e854dbfd1002c7ed19426a007dba37d2d13ca30fdf"
+  },
+  {
+   "id": "piloto-theo-a0",
+   "key": "piloto-mapa/theo/A0",
+   "npc": "theo-laurent",
+   "sit": "piloto",
+   "say": "[friendly] [slowly] Maman est au marché. [excited] Voilà la carte !",
+   "de": "Maman est au marché. Voilà la carte !",
+   "pt": "A mamãe está na feira. Aqui está o mapa!",
+   "file": "piloto-theo-a0.mp3",
+   "voice": "nbiTBaMRdSobTQJDzIWm",
+   "bytes": 53541,
+   "sha256": "c8495c1e9559150bd809ec0e9268b591c590571f43c6ea37b4136ceb7e735aeb"
+  },
+  {
+   "id": "piloto-theo-b1",
+   "key": "piloto-mapa/theo/B1",
+   "npc": "theo-laurent",
+   "sit": "piloto",
+   "say": "[casual] [quickly] Ma mère est au marché jusqu’à midi, mais elle m’a laissé le morceau de carte pour vous. [cheerful] Le voilà !",
+   "de": "Ma mère est au marché jusqu’à midi, mais elle m’a laissé le morceau de carte pour vous. Le voilà !",
+   "pt": "Minha mãe está na feira até o meio-dia, mas deixou comigo o pedaço do mapa para você. Aqui está!",
+   "file": "piloto-theo-b1.mp3",
+   "voice": "nbiTBaMRdSobTQJDzIWm",
+   "bytes": 77783,
+   "sha256": "71a32163a439fa793ae683b10b635d00298ec7e51ea756dee1edc0d0e0226307"
+  },
+  {
+   "id": "familia-cartas-famc-telefone-a0",
+   "key": "familia-cartas/famc-telefone/A0",
+   "npc": "claire-roux",
+   "sit": "familia-cartas",
+   "say": "[cheerful] Allô ? C’est Claire ! Je suis à côté de la fontaine. Je porte un foulard rouge.",
+   "de": "Allô ? C’est Claire ! Je suis à côté de la fontaine. Je porte un foulard rouge.",
+   "pt": "Alô? É a Claire! Estou ao lado da fonte. Estou de lenço vermelho.",
+   "file": "familia-cartas-famc-telefone-a0.mp3",
+   "voice": "d3AXX0BlgJHYFCuH9X88"
+  },
+  {
+   "id": "familia-cartas-famc-telefone-b1",
+   "key": "familia-cartas/famc-telefone/B1",
+   "npc": "claire-roux",
+   "sit": "familia-cartas",
+   "say": "[cheerful] Allô ? C’est Claire. [laughs] Il y a un monde fou ! Je suis à côté de la fontaine, devant le stand de fleurs, et je porte un foulard rouge. [curious] Vous me voyez ?",
+   "de": "Allô ? C’est Claire. Il y a un monde fou ! Je suis à côté de la fontaine, devant le stand de fleurs, et je porte un foulard rouge. Vous me voyez ?",
+   "pt": "Alô? É a Claire. Tem um mundo de gente! Estou ao lado da fonte, em frente à banca de flores, e estou de lenço vermelho. Está me vendo?",
+   "file": "familia-cartas-famc-telefone-b1.mp3",
+   "voice": "d3AXX0BlgJHYFCuH9X88"
+  },
+  {
+   "id": "familia-cartas-famc-bonjour-b1",
+   "key": "familia-cartas/famc-bonjour/B1",
+   "npc": "claire-roux",
+   "sit": "familia-cartas",
+   "say": "[moved] Alors c’est vous ! Ma grand-mère parlait tellement d’Helena…",
+   "de": "Claire vous serre la main, émue : « Alors c’est vous ! Ma grand-mère parlait tellement d’Helena… »",
+   "pt": "A Claire aperta sua mão, emocionada: \"Então é você! Minha avó falava tanto da Helena…\"",
+   "file": "familia-cartas-famc-bonjour-b1.mp3",
+   "voice": "d3AXX0BlgJHYFCuH9X88"
+  },
+  {
+   "id": "familia-cartas-famc-claire-erzaehlt-a0",
+   "key": "familia-cartas/famc-claire-erzaehlt/A0",
+   "npc": "claire-roux",
+   "sit": "familia-cartas",
+   "say": "[warmly] Liesel et Helena cousaient ensemble le soir. [delighted] Helena a fait sa robe de mariée ici, à Freiburg !",
+   "de": "Liesel et Helena cousaient ensemble le soir. Helena a fait sa robe de mariée ici, à Freiburg !",
+   "pt": "Liesel e Helena costuravam juntas à noite. A Helena fez o vestido de noiva dela aqui, em Freiburg!",
+   "file": "familia-cartas-famc-claire-erzaehlt-a0.mp3",
+   "voice": "d3AXX0BlgJHYFCuH9X88"
+  },
+  {
+   "id": "familia-cartas-famc-claire-erzaehlt-b1",
+   "key": "familia-cartas/famc-claire-erzaehlt/B1",
+   "npc": "claire-roux",
+   "sit": "familia-cartas",
+   "say": "[warmly] Ma grand-mère racontait que le soir, après la boutique, elles cousaient ensemble dans l’atelier de la Gerberau. [softly] Helena a cousu sa propre robe de mariée là-bas, avec un tissu que Liesel lui avait offert.",
+   "de": "Ma grand-mère racontait que le soir, après la boutique, elles cousaient ensemble dans l’atelier de la Gerberau. Helena a cousu sa propre robe de mariée là-bas, avec un tissu que Liesel lui avait offert.",
+   "pt": "Minha avó contava que à noite, depois da loja, elas costuravam juntas no ateliê da Gerberau. A Helena costurou o próprio vestido de noiva lá, com um tecido que a Liesel tinha dado de presente.",
+   "file": "familia-cartas-famc-claire-erzaehlt-b1.mp3",
+   "voice": "d3AXX0BlgJHYFCuH9X88"
+  }
+ ]
+}
