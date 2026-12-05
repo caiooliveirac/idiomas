@@ -14,6 +14,7 @@ import { ASTRO_PACK } from './packs/astronomo'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
+import { FESTIVAL_WICHTELN } from './packs/festival-wichteln'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
@@ -100,6 +101,7 @@ export const PACKS: StoryPack[] = [
   CARTAS_PACK,
   bancaPack,
   gartenPack,
+  FESTIVAL_WICHTELN,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
