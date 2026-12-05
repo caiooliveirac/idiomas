@@ -491,6 +491,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const sp = Math.hypot(P.vx, P.vz)
     const [nx, nz] = resolve(w, col, P.x + P.vx * dt, P.z + P.vz * dt)
     if (P.target && Math.hypot(nx - P.x, nz - P.z) < sp * dt * 0.2 && sp > 1) P.target = null // preso
+    // passo que de fato aconteceu (encostado na parede é ~0): a câmera olha à frente por ele, não pela vontade
+    const mvx = dt > 0 ? (nx - P.x) / dt : 0, mvz = dt > 0 ? (nz - P.z) / dt : 0
     P.x = nx; P.z = nz
     if (sp > 0.3 && P.roll <= 0) {
       const want = Math.atan2(P.vx, P.vz)
@@ -578,6 +580,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     // câmera (regras puras em camera.ts)
     C.manual += dt
     if (C.spin) { const st = C.spin * (1 - Math.exp(-dt * 12)); C.yaw += st; C.spin = Math.abs(C.spin - st) < 0.002 ? 0 : C.spin - st }
+    // saiu andando da conversa: a câmera volta a seguir
+    if (talking && shot && Math.hypot(shot.nx - P.x, shot.nz - P.z) > 3.8) talking = false
     blend = damp(blend, talking ? 1 : 0, talking ? 4 : 3, dt)
     if (talking && shot) C.yaw = dampAngle(C.yaw, shot.yaw, 4, dt)
     else {
@@ -585,7 +589,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       if (rate) C.yaw = dampAngle(C.yaw, behind(P.yaw), rate, dt)
     }
     // segue com um pouco de atraso e olha à frente de quem corre; na conversa, o ponto entre os dois
-    const ahead = lookAhead(P.vx, P.vz)
+    const ahead = lookAhead(mvx, mvz)
     const b = shot ? blend : 0
     const fx = P.x + ahead.x + ((shot?.tx ?? 0) - P.x - ahead.x) * b, fz = P.z + ahead.z + ((shot?.tz ?? 0) - P.z - ahead.z) * b
     C.tx = damp(C.tx, fx, 7, dt); C.tz = damp(C.tz, fz, 7, dt)
