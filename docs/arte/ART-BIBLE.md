@@ -77,7 +77,8 @@ Saturação média, valores claros na luz e frios na sombra. Preto puro e branco
 
 ## 7. Personagens
 
-- Cerca de 4 cabeças de altura. Cabeça e mãos grandes, olhos expressivos, formas simples e macias.
+- 4,5 a 5 cabeças de altura (padrão do piloto aprovado em 05/12: Frau Yilmaz e Frau Hug). Cabeça e mãos grandes, olhos expressivos, formas simples e macias.
+- Objeto de mão que conta quem é a pessoa (cesta, pretzel, livro) é gerado à parte e preso no osso da mão.
 - Silhueta diz a profissão: avental e touca do padeiro, chapéu e cesta da feirante, bengala e cachorro do senhor.
 - Roupa com 2 ou 3 cores da paleta. Nada de pele com poro nem fio de cabelo.
 - Um esqueleto base compartilhado (rig do Meshy) e uma biblioteca de animações compartilhada.
