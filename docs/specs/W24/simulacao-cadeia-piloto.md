@@ -32,12 +32,12 @@ Cada linha foi executada em A0 e B1. O inventário final inclui sempre `notiz-fr
 
 ## Matriz de falhas
 
-**Provado pelo núcleo** vale para a condição que `validate` explora. **Contornável, mas o núcleo não verifica** indica um caminho executado, com a lacuna indicada na mesma linha. **Não modelado** indica uma falha sem estado ou entrada correspondente nas regras de `step` e `validate`. Nos JSON, `resultadoEsperado` descreve o critério de aceitação, inclusive quando a implementação ainda fica aquém dele.
+**Provado pelo núcleo** vale para a condição que `validate` explora. **Contornável, mas o núcleo não verifica** indica um caminho executado, com a lacuna indicada na mesma linha. **Não modelado** indica uma falha fora dos cenários de `validate`, para a qual o ensaio não demonstrou a recuperação esperada. Nos JSON, `resultadoEsperado` descreve o critério de aceitação, inclusive quando a implementação ainda fica aquém dele.
 
 | Falha | Resultado observado | Veredito | Mudança |
 |---|---|---|---|
 | NPC ausente, um por vez | A busca aprovou as ausências individuais. Um percurso também terminou com feirante, antiquário e padeira ausentes, usando vizinho, caixa e Théo. | provado pelo núcleo | — |
-| NPC ausente, duas bancas juntas | As quatro opções em `markt` ficaram bloqueadas. Restaurar e abandonar deixaram o jogador em `markt`. [NPC ausente](fixtures/piloto-mapa/falha-npc-ausente.json) | não modelado | M-09, M-12 |
+| NPC ausente, duas bancas juntas | `Ctx.ausentes` aceita a combinação e as quatro opções em `markt` ficaram bloqueadas. Restaurar e abandonar deixaram o jogador em `markt`. A busca exercita uma ausência por vez. [NPC ausente](fixtures/piloto-mapa/falha-npc-ausente.json) | não modelado | M-09, M-12 |
 | Item perdido, uma unidade desprotegida | Perder o último morango na padaria bloqueou `troca-ouest`. A receita assistida entregou o fragmento e a montagem terminou. O validador explora perdas unitárias. | provado pelo núcleo | — |
 | Item perdido, fragmento protegido removido à força | Venda e descarte foram recusados. Com a remoção injetada por `applyOp` de tipo `usar`, a volta funcionou e a montagem falhou. Recomeçar e repetir a obtenção conservou o recibo e a peça continuou ausente. [Item perdido](fixtures/piloto-mapa/falha-item-perdido.json) | não modelado | M-02, M-06, M-12 |
 | Saldo | Zerar os 8 euros do salário bloqueou a compra sem débito nem entrega. O favor permitiu concluir com saldo zero. A busca parte de bolsa vazia e só injeta perdas unitárias nos estados já explorados. [Saldo](fixtures/piloto-mapa/falha-saldo.json) | contornável, mas o núcleo não verifica | M-02, M-12 |
@@ -63,17 +63,26 @@ A outra definição escrita à mão tem uma visita à França sem aresta de volt
 
 ## Reprodução
 
-Da raiz do checkout com a revisão Git indicada e Node 24.23.0, execute o bloco abaixo. Ele extrai o script deste documento, gera os JSON sob `REPO_OUTPUT` (a raiz do checkout por padrão) e imprime a medição.
+Da raiz do checkout com a revisão Git indicada, Python 3 e Node 24.23.0, execute o bloco abaixo. Ele extrai o script deste documento, gera os JSON sob `REPO_OUTPUT` (a raiz do checkout por padrão) e imprime a medição.
 
 ```bash
-set -euo pipefail
-ref=a0f5e6caf860a6dc9cfc14f1d8c3943f0bb2226e
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-git archive "$ref" src/lib/rpg src/lib/store.ts package.json | tar -x -C "$tmp"
-awk '/^```typescript$/ { script=1; next } script && /^```$/ { exit } script' \
-  docs/specs/W24/simulacao-cadeia-piloto.md > "$tmp/simular.mts"
-REPO_OUTPUT="${REPO_OUTPUT:-$PWD}" BASE_RPG="$ref" node "$tmp/simular.mts"
+python3 - <<'PY'
+from os import environ
+from pathlib import Path
+from subprocess import check_output, run
+from tempfile import TemporaryDirectory
+
+ref = 'a0f5e6caf860a6dc9cfc14f1d8c3943f0bb2226e'
+doc = Path('docs/specs/W24/simulacao-cadeia-piloto.md').read_text(encoding='utf-8')
+script = doc.split('\n```typescript\n', 1)[1].split('\n```', 1)[0]
+with TemporaryDirectory(prefix='idiomas-228-') as temp:
+    arquivo = check_output(['git', 'archive', ref, 'src/lib/rpg', 'src/lib/store.ts', 'package.json'])
+    run(['tar', '-x', '-C', temp], input=arquivo, check=True)
+    arquivo_script = Path(temp, 'simular.mts')
+    arquivo_script.write_text(script + '\n', encoding='utf-8')
+    env = dict(environ, BASE_RPG=ref, REPO_OUTPUT=environ.get('REPO_OUTPUT', str(Path.cwd())))
+    run(['node', str(arquivo_script)], check=True, env=env)
+PY
 ```
 
 ```typescript
