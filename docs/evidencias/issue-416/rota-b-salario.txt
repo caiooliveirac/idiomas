@@ -1,0 +1,4 @@
+Prova complementar local: 2.5D → Feira → relógio cuco → O mapa da feirante → trabalho na banca → Feira; seleções via Ver o texto, sem seed de saldo.
+O mapa da feirante: € 8 recebidos pelo trabalho no jogo
+Feira: compra € 4, restauração, venda € 8, saldo final € 12 e broche preservado após reload; nenhum seed de carteira
+EXIT_CODE=0

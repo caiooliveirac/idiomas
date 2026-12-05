@@ -1,0 +1,8 @@
+[10] FALHOU (runtime) repeticao-sem-duplicacao (37514 ms) — Adventure.tsx (banca do relógio cuco) ainda emite ID aleatório e duplica evento W01 ao repetir a mesma aresta
+     ID: W01-ADVENTURE-DUPLICACAO-ARESTA
+     Passos: 1) Executar separar-vidro (38 mm · flach) em dois contextos limpos e comparar event.id em l-de/events/. 2) Na banca do relógio cuco (acessada pela Feira), concluir "Ler o bilhete no balcão", clicar "Recomeçar esta história do início" e repetir "Ler o bilhete no balcão".
+     Esperado: ID determinístico/estável por passo (mesmo event.id em execuções equivalentes) e contagem exata = 1 em l-de/events/ ao repetir a mesma aresta.
+     Observado: Fair.tsx (separar-vidro) manteve ID estável (rpg:quest:feira-bussola@1:visor); Adventure.tsx (feira-relogio/brandt-zettel) manteve uhr-defekt=1 mas gravou 2 eventos W01 com IDs aleatórios (emxab68tcda5z4s, emxab69vtxasq1v).
+
+Resumo: 0 passou, 1 falhou (1 falha(s) conhecida(s) do runtime), 0 não verificado.
+Nota: viewport automatizado em Chromium headless (WebGL por software/SwiftShader); não substitui aparelho físico, voz real, latência nem playtest humano.

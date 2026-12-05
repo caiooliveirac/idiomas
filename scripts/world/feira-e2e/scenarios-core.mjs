@@ -38,7 +38,7 @@ export const CORE_SCENARIOS = [
     numero: 1,
     titulo: 'Percurso principal pelo mundo 3D até Herr Brandt',
     webgl: true,
-    async run({ browser, url }) {
+    async run({ browser, url, captureDir }) {
       return withContext(browser, { viewport: { width: 820, height: 560 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, async ({ page, errors }) => {
         await enterPlaza3D(page, url)
         const fps = await measureSwiftShaderFps(page)
@@ -62,6 +62,7 @@ export const CORE_SCENARIOS = [
         assert.equal(saved.inv.items['catalogo-b17'], 1)
         assert.equal(saved.inv.items['broche-feira'], 1)
         assertNoPageErrors(errors)
+        await saveCapture(page, captureDir, 'praca.png')
         return `Caminhou até Herr Brandt em WebGL por software/SwiftShader (~${fps} FPS), abriu a banca pelo NPC, investigou com erro recuperável e expôs a bússola na vitrine 3D.`
       })
     },

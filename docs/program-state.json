@@ -398,13 +398,13 @@
         "W21",
         "W23"
       ],
-      "state": "Em revisão no PR #254. Mapa, vínculos e relógio cuco integrados na main. A banca B 17 liga dois casos, a praça, o relógio, o inventário e o histórico por idioma.",
+      "state": "Feira B 17 em PR (#254 rascunho; t1/#412 e t2/#406 integradas em mission/258, t3/#416 verificada localmente, revisão independente pendente). Jogável no browser (12/12 E2E no preview Chromium, 3D/2.5D, saves e falhas simuladas; dois casos, praça, relógio, inventário e histórico por idioma). Validado em aparelho físico: não. Validado com pessoas: não. Mapa, vínculos e relógio cuco integrados na main.",
       "spec": "docs/rpg-mapa-execucao.md",
       "branch": "rpg/feira-jogavel",
       "prs": [
         254
       ],
-      "next": "Revisar o percurso da feira e a segunda encomenda, ouvir Brandt no site em aparelho físico e observar um iniciante e um falante fluente. Coordenar o portal com #122 somente na integração regional."
+      "next": "Revisão independente t4; após o portão, playtest C3 (#272) com iniciante e falante fluente em aparelho físico, voz real e latência quando disponível (STT simulado, consulta ElevenLabs 401). Conflitos com main ficam no #254; coordenar o portal com #122 somente na integração regional."
     }
   ]
 }

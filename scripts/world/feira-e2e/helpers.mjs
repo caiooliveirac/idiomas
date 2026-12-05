@@ -16,14 +16,6 @@ export class SkipScenarioError extends Error {
   }
 }
 
-export class KnownRuntimeFailureError extends Error {
-  constructor({ id, resumo, passos, esperado, observado }) {
-    super(`${resumo} | Esperado: ${esperado} | Observado: ${observado}`)
-    this.name = 'KnownRuntimeFailureError'
-    this.bug = { id, resumo, passos, esperado, observado }
-  }
-}
-
 export function loadChromium() {
   const require = createRequire(import.meta.url)
   const pathDirs = (process.env.PATH || '').split(delimiter).filter(Boolean)

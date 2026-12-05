@@ -1,0 +1,20 @@
+Base runtime integrado: d5f9990 (prévia local, sem publicar; só capturas em alteração durante o build).
+Comando: npx -p playwright-core -c 'node scripts/world/feira-e2e.mjs http://127.0.0.1:4173 --capturas=docs/evidencias/feira-b17'
+
+[01] PASSOU           percurso-mundo (138743 ms) — Caminhou até Herr Brandt em WebGL por software/SwiftShader (~0.17 FPS), abriu a banca pelo NPC, investigou com erro recuperável e expôs a bússola na vitrine 3D.
+[02] PASSOU           rotas-saves-separados (21436 ms) — Rotas A (investigação grátis), B (compra € 4) e C (troca do broche) verificadas em contextos isolados, com exportação e restauração fiel em novos contextos.
+[03] PASSOU           destinos-distintos (466445 ms) — Destinos exposta (vitrine B 17 visível + catálogo + fala da exposição) e vendida (vitrine vazia + € 8 + fala da compradora) verificados na praça 3D.
+[04] PASSOU           alternativa-25d (39473 ms) — Acesso à Feira e a Herr Brandt confirmado tanto no fallback --disable-webgl quanto pelo botão 2.5D (com persistência após recarga).
+[05] PASSOU           a0-com-ajuda (9715 ms) — Perfil A0 usou escada de ajuda 1–5 e Traduzir; W01 registrou 1 leitura assistida (cefr=A0, hints=1, categoria=ajuda) e 2 fallback(s) de conversa, zero produção e zero FSRS.
+[06] PASSOU           zero-euros-ausente (5821 ms) — € 0 desabilitou compra mantendo troca/investigação (rota sem NPCs concluída); visitante Toni Wehrle ausente em julho bloqueou sua banca sem impedir conclusão.
+[07] PASSOU           sem-voz-sem-rede (6249 ms) — Microfone negado exibiu aviso em português e liberou texto; offline completou bancada, destino e conversa multi-turno com Brandt sem pageerror.
+[08] PASSOU           reload-pos-recompensa (6271 ms) — Reload imediato após estojo, vidro (+ evento W01 antes do timer de 4 s) e venda (€ 8) preservou tudo sem perda nem duplicação.
+[09] PASSOU           falha-persistencia (10213 ms) — Falha de quota, resposta perdida sem 2º pagamento (€ 8 → € 4) e JSON corrompido com recuperação verificados com alertas em português.
+[10] PASSOU           repeticao-sem-duplicacao (27679 ms) — Clique duplo, concorrência em duas abas, reabertura e repetição de aresta preservam itens, euros e eventos W01 com IDs estáveis.
+[11] PASSOU           reuso-cuco-storypack (5009 ms) — Bolsa, proveniência, estante e skills compartilhadas nos dois sentidos entre B 17 e relógio cuco num único rpg/aventura.
+[12] PASSOU           compatibilidade-saves (11026 ms) — Fixtures de save #205, #250 da main e rpg/aventura antigo abriram na Feira, migraram proveniência/skills/bonds e sobreviveram à recarga sem perda.
+
+Resumo: 12 passou, 0 falhou, 0 não verificado.
+Nota: viewport automatizado em Chromium headless (WebGL por software/SwiftShader); não substitui aparelho físico, voz real, latência nem playtest humano.
+
+EXIT_CODE=0
