@@ -4,9 +4,12 @@ import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import type { Building, Prop, Look, Sign } from '../../lib/world/worlds'
+import { arenaWalls, type Building, type Prop, type Look, type Sign } from '../../lib/world/worlds'
 import kit from '../../lib/world/kit.json'
 import { facade, tiles, signTex, posters, stripes, sand, labelTex } from './textures'
+import { assemble } from './parts'
+import type { Variant } from '../../lib/world/variants'
+import { loadMask, tintMaterial, widen, type RegionInfo } from './variants'
 
 // ---------------------------------------------------------------- kit
 
@@ -41,10 +44,28 @@ export function kitAsset(id: string, base = ''): string | null {
   return url
 }
 
+export type KitLoader = (id: string, base?: string) => Promise<GLTF | null>
+
+/** Bytes do kit para a pré-carga do W22, sem passar pelo cache de modelos decodificados do W21. */
+export async function readKit(id: string, signal: AbortSignal, base = ''): Promise<ArrayBuffer | null> {
+  signal.throwIfAborted()
+  const bytes = embedded(id), url = kitUrl(id, base)
+  if (bytes || !url) return bytes
+  try {
+    const response = await fetch(url, { signal })
+    return response.ok ? await response.arrayBuffer() : null
+  } catch {
+    signal.throwIfAborted()
+    return null
+  }
+}
+
+export const parseKit = (bytes: ArrayBuffer) => loader.parseAsync(bytes, '').catch(() => null)
+
 export function loadKit(id: string, base = ''): Promise<GLTF | null> {
   if (!cache.has(id)) {
     const buf = embedded(id), u = kitUrl(id, base)
-    cache.set(id, buf ? loader.parseAsync(buf, '').catch(() => null) : u ? loader.loadAsync(u).catch(() => null) : Promise.resolve(null))
+    cache.set(id, buf ? parseKit(buf) : u ? loader.loadAsync(u).catch(() => null) : Promise.resolve(null))
   }
   return cache.get(id)!
 }
@@ -135,11 +156,11 @@ export function label(text: string, h = 0.42, bg?: string, fg?: string) {
 const FACE_ROT = [0, Math.PI / 2, Math.PI, -Math.PI / 2]
 
 /** Telhado de duas águas ao longo de x, com beiral. */
-function gable(w: number, d: number, rise: number, color: string, gableColor: string) {
+function gable(w: number, d: number, rise: number, color: string, gableColor: string, usePbr: boolean) {
   const g = new THREE.Group(), ov = 0.35, hw = w / 2 + ov, hd = d / 2 + ov
   const slope = Math.hypot(hd, rise)
   const tint = new THREE.Color('#ffffff').lerp(new THREE.Color(color), 0.45)
-  const mat = hasPbr('roof') ? pbrMat('roof', hw, slope / 1.6, { color: tint }) : std('#ffffff', { map: tiles(color) })
+  const mat = usePbr && hasPbr('roof') ? pbrMat('roof', hw, slope / 1.6, { color: tint }) : std('#ffffff', { map: tiles(color) })
   for (const s of [-1, 1]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.16, slope), mat)
     p.position.set(0, rise / 2, s * hd / 2)
@@ -158,17 +179,17 @@ function gable(w: number, d: number, rise: number, color: string, gableColor: st
   return g
 }
 
-function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number, H: number) {
+function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number, H: number, usePbr: boolean) {
   const plaster = b.plaster || '#ece4d4'
   const T = 1.1 // metros por ladrilho da textura de tijolo
   const mk = (w: number, front: boolean, i: number) => {
-    const map = facade(b.style, w, H, b.floors, plaster, front, seed * 4 + i, b.style === 'brick' ? pbrImage('brick') : null, T)
+    const map = facade(b.style, w, H, b.floors, plaster, front, seed * 4 + i, usePbr && b.style === 'brick' ? pbrImage('brick') : null, T)
     const rough = map.userData.rough as THREE.Texture
     // relevo: tijolo alinhado com o desenho do canvas; reboco nas casas
-    if (b.style === 'brick' && hasPbr('brick')) {
+    if (usePbr && b.style === 'brick' && hasPbr('brick')) {
       const m = pbrMat('brick', w / T, H / T, { roughness: 1 }, [0, (1 - (H / T) % 1) % 1], false); m.map = map; m.roughnessMap = rough; return m
     }
-    if (b.style !== 'glass' && hasPbr('plaster')) {
+    if (usePbr && b.style !== 'glass' && hasPbr('plaster')) {
       const m = pbrMat('plaster', w / 2.4, H / 2.4, { roughness: 1 }, [0, 0], false); m.map = map; m.roughnessMap = rough; m.normalScale.set(0.7, 0.7); m.aoMap = null; return m
     }
     return std('#ffffff', { map, roughness: 1, roughnessMap: rough, ...(b.style === 'glass' ? { metalness: 0.4 } : {}) })
@@ -180,7 +201,7 @@ function buildingShell(g: THREE.Group, b: Building, accent: string, seed: number
   body.castShadow = body.receiveShadow = true
   g.add(body)
   if (b.style === 'fachwerk' || b.style === 'plain') {
-    const r = gable(b.w, b.d, b.d * 0.55, b.roof || accent, plaster)
+    const r = gable(b.w, b.d, b.d * 0.55, b.roof || accent, plaster, usePbr)
     r.position.y = H
     g.add(r)
   } else {
@@ -213,14 +234,14 @@ export function floorHeight(b: Building) {
   return b.style === 'klinik' || b.style === 'glass' ? 3.4 : 3.1
 }
 
-export function building(b: Building, accent: string, seed: number, model?: THREE.Object3D) {
+export function building(b: Building, accent: string, seed: number, model?: THREE.Object3D, usePbr = true) {
   const g = new THREE.Group()
   const fh = floorHeight(b)
   if (model) {
     shadowAll(model)
     g.add(model)
   } else {
-    buildingShell(g, b, accent, seed, b.floors * fh)
+    buildingShell(g, b, accent, seed, b.floors * fh, usePbr)
   }
   if (b.sign) {
     const s = signMesh(b.sign, b.sign.sub ? 1.05 : 0.8)
@@ -253,8 +274,8 @@ function treeFallback(pine: boolean) {
   return g
 }
 
-async function kitProp(id: string, height: number, fallback: () => THREE.Object3D, base: string) {
-  const k = await loadKit(id, base)
+async function kitProp(id: string, height: number, fallback: () => THREE.Object3D, base: string, kitLoader: KitLoader) {
+  const k = await kitLoader(id, base)
   if (!k) return fallback()
   const o = k.scene.clone(true)
   o.traverse(x => {
@@ -278,12 +299,12 @@ async function kitProp(id: string, height: number, fallback: () => THREE.Object3
   return fit(o, height)
 }
 
-export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) => void): Promise<THREE.Object3D> {
+export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) => void, kitLoader = loadKit): Promise<THREE.Object3D> {
   const s = p.scale || 1
   let o: THREE.Object3D
   switch (p.kind) {
-    case 'tree': o = await kitProp('tree-oak', 4.2 * s, () => treeFallback(false), base); break
-    case 'pine': o = await kitProp('tree-pine', 5 * s, () => treeFallback(true), base); break
+    case 'tree': o = await kitProp('tree-oak', 4.2 * s, () => treeFallback(false), base, kitLoader); break
+    case 'pine': o = await kitProp('tree-pine', 5 * s, () => treeFallback(true), base, kitLoader); break
     case 'bush': {
       const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 * s / 2, 1), std('#4f7a35', { flatShading: true }))
       b.scale.y = 0.7; b.position.y = 0.3 * s / 2; b.castShadow = true; o = new THREE.Group(); o.add(b); break
@@ -294,15 +315,15 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
       for (let i = 0; i < 10; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), std(cols[i % cols.length])); f.position.set(-0.65 + (i % 5) * 0.32, 0.42, i < 5 ? -0.12 : 0.12); g.add(f) }
       shadowAll(g, true, false); o = g; break
     }
-    case 'ambulance': o = await kitProp('ambulance', 2.5, () => new THREE.Mesh(new THREE.BoxGeometry(2, 2, 4.6), std('#f8fafc')), base); break
-    case 'car': o = await kitProp('sedan', 1.5, () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 4), std('#64748b')), base); break
+    case 'ambulance': o = await kitProp('ambulance', 2.5, () => new THREE.Mesh(new THREE.BoxGeometry(2, 2, 4.6), std('#f8fafc')), base, kitLoader); break
+    case 'car': o = await kitProp('sedan', 1.5, () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 4), std('#64748b')), base, kitLoader); break
     case 'fountain': {
       o = await kitProp('fountain', 0.6 * s, () => {
         const g = new THREE.Group()
         const basin = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, 0.6, 24), std('#9a9387')); basin.position.y = 0.3; g.add(basin)
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 2.2, 12), std('#b5ad9f')); col.position.y = 1.1; g.add(col)
         shadowAll(g); return g
-      }, base)
+      }, base, kitLoader)
       // arenito, como os Marktbrunnen (o kit vem azul-claro)
       o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh) for (const mt of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) { mt.map = null; mt.color?.set('#cbb592'); mt.roughness = 0.9 } })
       // água e coluna com figura, para o brunnen ter cara de praça alemã
@@ -370,12 +391,9 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
       const g = new THREE.Group()
       const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 32), std('#ffffff', { map: sand() })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; floor.receiveShadow = true; g.add(floor)
       const wall = std('#b9a58a')
-      const segs = 20
-      for (let i = 0; i < segs; i++) {
-        const a = (i / segs) * Math.PI * 2
-        if (Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.45) continue // entrada a oeste
-        const blk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6 + (i % 2) * 0.5, 0.6), wall)
-        blk.position.set(Math.cos(a) * 5.3, 0.8, Math.sin(a) * 5.3); blk.rotation.y = -a + Math.PI / 2; g.add(blk)
+      for (const seg of arenaWalls()) {
+        const blk = new THREE.Mesh(new THREE.BoxGeometry(seg.width, seg.height, seg.depth), wall)
+        blk.position.set(seg.x, 0.8, seg.z); blk.rotation.y = seg.yaw; g.add(blk)
       }
       for (const sz of [-1.3, 1.3]) {
         const flag = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4, 0.1), std('#3f3f46')); flag.position.set(-5.5, 2, sz); g.add(flag)
@@ -383,7 +401,7 @@ export async function prop(p: Prop, base: string, onBeast?: (o: THREE.Object3D) 
       }
       if (p.text?.[0]) { const s2 = signMesh({ text: p.text[0], bg: '#3f1d1d', fg: '#fde68a' }, 0.6); s2.position.set(-5.9, 2.4, 0); s2.rotation.y = -Math.PI / 2; g.add(s2) }
       shadowAll(g)
-      const beast = await loadKit('dragon-whelp', base)
+      const beast = await kitLoader('dragon-whelp', base)
       if (beast && onBeast) {
         const raw = cloneSkinned(beast.scene); shadowAll(raw)
         const b2 = fit(raw, 2.4); b2.position.y = 0.8
@@ -408,19 +426,30 @@ const MODEL: Record<Look['model'], { id: string; h: number; kit?: string }> = {
   woman: { id: 'woman', h: 1.7 }, dress: { id: 'dress', h: 1.68 }, alt: { id: 'alt', h: 1.7 },
   // gerada pelo Meshy (scripts/world/meshy_npc.mjs); sem o pacote HD usa o vestido do kit
   baker: { id: 'baker', h: 1.68, kit: 'dress' },
+  // bases dos figurantes (issue #156); só aparecem com o pacote HD e a máscara de regiões
+  base_m: { id: 'base_m', h: 1.79, kit: 'man' }, base_old: { id: 'base_old', h: 1.72, kit: 'suit' }, base_young: { id: 'base_young', h: 1.66, kit: 'woman' },
+  // crianças e cachorro (só com o pacote HD e a máscara; sem eles não entram, por isso o kit é só o tipo de corpo)
+  // Frau Keller (RPG-23): base do Meshy quando existir; sem ela, o vestido do kit
+  keller: { id: 'keller', h: 1.63, kit: 'dress' },
+  kid_girl: { id: 'kid_girl', h: 1.28, kit: 'dress' }, kid_boy: { id: 'kid_boy', h: 1.45, kit: 'man' }, dog: { id: 'dog', h: 0.75 },
 }
+/** Pasta do pacote HD de cada modelo (o cachorro fica em hd/animals, kind animal-ai). */
+const hdDir = (id: string) => (id === 'dog' ? 'animals' : 'people')
 
 /** Ações por nome de clipe (Quaternius usa "CharacterArmature|Run", o worker usa "HumanArmature|Man_Run"). */
 const CLIP: Record<string, string[]> = {
   idle: ['Idle', 'Man_Idle', 'Female_Idle', 'Idle_Neutral'], walk: ['Walk', 'Man_Walk', 'Female_Walk'], run: ['Run', 'Man_Run', 'Female_Run'],
   roll: ['Roll', 'Man_Roll', 'Female_Roll', 'Man_RunningJump', 'Man_Jump'],
-  wave: ['Wave', 'Man_Clapping', 'Female_Clapping'], interact: ['Interact', 'Man_Standing', 'Female_Standing', 'Wave'], cheer: ['Man_Clapping', 'Female_Clapping', 'Wave'],
+  wave: ['Wave', 'Man_Clapping', 'Female_Clapping'], interact: ['Interact', 'Man_Standing', 'Female_Standing', 'Wave'], cheer: ['Cheer', 'Man_Clapping', 'Female_Clapping', 'Wave'],
 }
 
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
 
 /** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
-const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker'])
+const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller'])
+const FEMALE = new Set<Look['model']>(['woman', 'dress', 'alt'])
+/** Personagens do Meshy: malha própria, fora do sorteio de peças. */
+const MESHY = new Set<Look['model']>(['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller'])
 
 /**
  * GLB do pacote HD, se o manifest citar o id. A frente medida no export é +Z (dedo à frente do pé;
@@ -430,17 +459,31 @@ async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
   if (!HD_PEOPLE.has(id as Look['model'])) return null
   const have = await hdManifest(base)
   if (!have?.has(id)) return null
-  const url = `${base}world/hd/people/${id}.glb`
+  const url = `${base}world/hd/${hdDir(id)}/${id}.glb`
   if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
   const g = await hdCache.get(url)
   return g?.scene ? g : null
 }
 
-/** Boneco do kit com cores por material; no site, a versão realista quando o pacote HD existe. Se o arquivo faltar, um boneco simples. */
-export async function person(look: Look, base: string): Promise<Rig> {
+/** Boneco do kit com cores por material; no site, a versão realista quando o pacote HD existe. Se o arquivo faltar, um boneco simples.
+ *  `variant` (figurante, issue #156) recolore pela máscara de regiões e mexe nas proporções; sem a máscara, nada muda.
+ *  `kitLoader` (Mundo beta) troca a fonte do kit e desliga o pacote HD. */
+export async function person(look: Look, base: string, variant?: Variant, kitLoader?: KitLoader): Promise<Rig> {
   const m = MODEL[look.model]
-  const hd = await loadHdPerson(m.id, base)
-  const g = hd || await loadKit(m.kit || m.id, base)
+  // Morador com semente no site e fora do celular: pessoa sorteada da biblioteca de peças (issue #138).
+  // No celular (ponteiro grosso) fica a versão de um arquivo só, mais leve. Os personagens do Meshy têm
+  // malha própria e não entram no sorteio; figurante (`variant`, issue #156) também fica com a base dele.
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  const parts = !kitLoader && look.seed && !coarse && !variant && !MESHY.has(look.model)
+    ? await assemble(look.seed, FEMALE.has(look.model) ? 'f' : look.model === 'hooded' ? undefined : 'm', base, url => {
+      if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
+      return hdCache.get(url)!
+    }).catch(() => null)
+    : null
+  const hd = parts || kitLoader ? null : await loadHdPerson(m.id, base)
+  const reg = variant && hd ? (await hdRegions(base))?.get(m.id) : undefined
+  const mask = reg ? await loadMask(`${base}world/hd/${hdDir(m.id)}/${reg.file}`) : null
+  const g = parts || hd || await (kitLoader || loadKit)(m.kit || m.id, base)
   if (!g) {
     const root = new THREE.Group()
     const col = look.colors?.Shirt || look.colors?.Metal || '#64748b'
@@ -451,12 +494,13 @@ export async function person(look: Look, base: string): Promise<Rig> {
     root.userData.model = look.model
     return { root, mixer: null, actions: {}, cur: 'idle', fake: true }
   }
-  const root = cloneSkinned(g.scene)
+  const root = parts ? parts.scene : cloneSkinned(g.scene)
   root.traverse(x => {
     const mesh = x as THREE.Mesh
     if (!mesh.isMesh) return
     mesh.castShadow = true; mesh.receiveShadow = false
     mesh.frustumCulled = false
+    if (parts) return // materiais já montados por peça
     // textura assada: não repinta pelo nome do material do kit (Shirt, Skin, …)
     const recolor = (mt: THREE.Material) => {
       if (hd) return mt
@@ -470,12 +514,15 @@ export async function person(look: Look, base: string): Promise<Rig> {
       if (hd) { if (sm.metalness >= 1 && !sm.metalnessMap) sm.metalness = 0; return mt }
       sm.metalness = 0; sm.roughness = Math.max(0.55, sm.roughness); return mt
     }
-    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(x => fixMetal(recolor(x))) : fixMetal(recolor(mesh.material))
+    const tint = (mt: THREE.Material) => (mask && reg && variant ? tintMaterial(mt, mask, variant, reg.means) : mt)
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(x => tint(fixMetal(recolor(x)))) : tint(fixMetal(recolor(mesh.material)))
   })
-  const wrap = fit(root, m.h * (look.scale || 1))
+  // a altura sai da pose de origem; a largura (ombro e quadril) entra depois, só em dois ossos
+  const wrap = fit(root, (parts ? parts.h : m.h) * (look.scale || 1))
+  if (mask && variant) { widen(root, variant.width); wrap.userData.variant = variant.seed }
   wrap.userData.model = look.model
   const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}
-  const byName = new Map(g.animations.map(a => [a.name.split('|').pop()!, a]))
+  const byName = new Map<string, THREE.AnimationClip>(g.animations.map(a => [a.name.split('|').pop()!, a]))
   for (const [k, names] of Object.entries(CLIP)) {
     const clip = names.map(n => byName.get(n)).find(Boolean)
     if (clip) actions[k] = mixer.clipAction(clip)
@@ -500,21 +547,29 @@ export function play(r: Rig, k: string, fade = 0.2, speed = 1) {
 
 // ---------------------------------------------------------------- pacote HD (só no site)
 
+type HdItem = { id: string; file: string; regions?: string; regionMeans?: (number[] | null)[] }
+let hdRaw: Promise<HdItem[] | null> | null = null
+function hdItems(base: string): Promise<HdItem[] | null> {
+  if (!hdRaw) {
+    hdRaw = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
+      ? fetch(base + 'world/hd/manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+      : Promise.resolve(null)
+    ).then((raw: unknown) => {
+      const m = Array.isArray(raw) ? (raw as HdItem[]) : (raw as { items?: HdItem[] } | null)?.items
+      return Array.isArray(m) ? m.filter(x => x && typeof x.file === 'string') : null
+    })
+  }
+  return hdRaw
+}
+
 let hdIndex: Promise<Set<string> | null> | null = null
 /** GLBs por nome e mapas de chão por caminho do manifest. O Artifact usa o kit embutido. */
 export function hdManifest(base = ''): Promise<Set<string> | null> {
   if (!hdIndex) {
-    hdIndex = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
-      ? fetch(base + 'world/hd/manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-      : Promise.resolve(null)
-    ).then((raw: unknown) => {
-      type It = { id: string; file: string }
-      const m = Array.isArray(raw) ? (raw as It[]) : (raw as { items?: It[] } | null)?.items
-      if (!Array.isArray(m)) return null
+    hdIndex = hdItems(base).then(m => {
+      if (!m) return null
       const files = new Set<string>()
-      for (const entry of m) {
-        const file = entry?.file
-        if (typeof file !== 'string') continue
+      for (const { file } of m) {
         if (file.endsWith('.glb')) files.add(file.slice(file.lastIndexOf('/') + 1, -4))
         else if (/^hd\/tex\/ground-[a-z-]+\.jpg$/.test(file)) files.add(file)
       }
@@ -522,6 +577,24 @@ export function hdManifest(base = ''): Promise<Set<string> | null> {
     })
   }
   return hdIndex
+}
+
+let hdReg: Promise<Map<string, RegionInfo> | null> | null = null
+/** Pessoas do pacote com máscara de regiões (`regions` e `regionMeans` no manifest, issue #156). Sem pacote: null. */
+export function hdRegions(base = ''): Promise<Map<string, RegionInfo> | null> {
+  if (!hdReg) {
+    hdReg = hdItems(base).then(m => {
+      if (!m) return null
+      const out = new Map<string, RegionInfo>()
+      for (const x of m) {
+        // só o nome do arquivo, ao lado do GLB: o manifest não escolhe caminho
+        if (typeof x.regions !== 'string' || !/^[\w.-]+\.png$/.test(x.regions) || !Array.isArray(x.regionMeans)) continue
+        out.set(x.file.split('/').pop()!.replace(/\.glb$/, ''), { file: x.regions, means: x.regionMeans })
+      }
+      return out
+    })
+  }
+  return hdReg
 }
 
 const hdCache = new Map<string, Promise<GLTF | null>>()

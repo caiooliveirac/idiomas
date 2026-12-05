@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { DE_WORLD, ES_WORLD, placeNpcs, worldFor } from '../../../lib/world/worlds'
 import { stations, npcs } from '../../../lib/game/city'
-import { mapMarks, bounds, fit, screenAngle, pickMark } from './marks'
+import { mapMarks, bounds, fit, screenAngle, pickMark, withQuest, type Mark } from './marks'
 
 const city = { due: 3, newCards: 5, beast: null, quests: null, combos: [], leech: null } as unknown as Parameters<typeof stations>[0]
 const st = stations(city), np = npcs('de', city)
@@ -36,5 +36,32 @@ describe('HUD · marcas do mapa', () => {
     const a = m[0]
     expect(pickMark(m, a.x + 0.5, a.z)?.id).toBe(a.id)
     expect(pickMark(m, 9999, 9999)).toBeNull()
+  })
+})
+
+describe('withQuest', () => {
+  const ms: Mark[] = [
+    { kind: 'mission', id: 'mercado', x: 0, z: 0, name: 'Frau Yilmaz', label: 'feira', state: 'idle', h: 2 },
+    { kind: 'station', id: 'mercado', x: 1, z: 1, name: 'Markt', label: 'prédio', state: 'idle', h: 3 },
+  ]
+  it('marca só o morador do próximo passo, não o prédio de mesmo id', () => {
+    const r = withQuest(ms, 'frau-yilmaz')
+    expect(r[0]).toMatchObject({ quest: true, state: 'todo' })
+    expect(r[1].quest).toBeUndefined()
+  })
+  it('morador sem corpo no mundo ou sem aventura não muda nada', () => {
+    expect(withQuest(ms, 'mme-laurent')).toBe(ms)
+    expect(withQuest(ms, undefined)).toBe(ms)
+  })
+})
+
+describe('withQuest com convites', () => {
+  it('marca a aventura e quem convida ao mesmo tempo', () => {
+    const ms: Mark[] = [
+      { kind: 'mission', id: 'mercado', x: 0, z: 0, name: 'Frau Yilmaz', label: 'feira', state: 'idle', h: 2 },
+      { kind: 'mission', id: 'keller', x: 5, z: 0, name: 'Frau Keller', label: 'vizinha', state: 'idle', h: 2 },
+    ]
+    const r = withQuest(ms, ['frau-yilmaz', 'frau-keller', undefined])
+    expect(r.every(m => m.quest)).toBe(true)
   })
 })

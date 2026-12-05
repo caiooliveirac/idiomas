@@ -15,6 +15,8 @@ export interface Mark {
   /** Altura do balão sobre o ponto, em metros. */
   h: number
   go?: string
+  /** Próximo passo da aventura ativa (RPG-18) está com este morador. */
+  quest?: boolean
 }
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
 export interface Lot extends Rect { station?: string; style: string }
@@ -72,4 +74,14 @@ export function pickMark(marks: Mark[], x: number, z: number, r = 3): Mark | nul
   let best: Mark | null = null, bd = r
   for (const m of marks) { const d = Math.hypot(m.x - x, m.z - z); if (d < bd) { bd = d; best = m } }
   return best
+}
+
+/** Moradores da aventura (src/lib/rpg) que já têm corpo no mundo: id da quest → id da marca. */
+export const QUEST_MARK: Record<string, string> = { 'frau-yilmaz': 'mercado', 'herr-meier': 'mercado', 'frau-keller': 'keller' }
+
+/** Marca quem tem o próximo passo de uma aventura ou um convite pendente; o resto fica igual. */
+export function withQuest(marks: Mark[], npc: string | readonly (string | undefined)[] | undefined): Mark[] {
+  const ids = new Set((Array.isArray(npc) ? npc : [npc]).map(n => (n ? QUEST_MARK[n] : undefined)).filter(Boolean))
+  if (!ids.size) return marks
+  return marks.map(m => (m.kind !== 'station' && ids.has(m.id) ? { ...m, quest: true, state: 'todo' } : m))
 }

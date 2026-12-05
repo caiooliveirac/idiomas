@@ -1,0 +1,14 @@
+{
+  "chromium": "159.0.8154.6",
+  "desktop": null,
+  "celular": null,
+  "fallback": {
+    "legacy3d": true,
+    "legacy25d": true,
+    "betaFallbackUnderFailure": true,
+    "retry": true,
+    "preferenceByLanguage": true,
+    "storageBlocked": true
+  },
+  "artifact": null
+}

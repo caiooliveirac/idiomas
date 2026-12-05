@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
@@ -353,11 +353,25 @@
         "W08",
         "W06"
       ],
-      "state": "Altstadt e Plaza Mayor em three.js (D-85), com kit leve e camada HD do site. As duas cidades têm piso em zonas com 2K e entorno urbano no desktop (#145)",
+      "state": "Altstadt e Plaza Mayor em three.js (D-85), com kit leve, NPCs e fachadas do pacote HD, Stadtarchiv estilizado CC0 (#105) e piso em zonas com texturas 2K e entorno urbano no desktop (#145)",
       "spec": "docs/specs/W21-mundo-3d.md",
       "branch": "claude/project-thread-cx045e",
       "prs": [],
-      "next": "Gerar os mapas do piso com scripts/world/hd_ground.mjs no diretório HD do site. Pendências do W21 incluem republicar o Artifact, medir a cidade no celular (I-171), o interior da Notaufnahme (I-166) e os próximos cenários do grupo A (I-167)."
+      "next": "Gerar os mapas do piso com scripts/world/hd_ground.mjs no diretório HD do site. Pendências do W21 incluem republicar o Artifact, medir a cidade e o Stadtarchiv no modo Leve do celular (I-171), o interior da Notaufnahme (I-166) e os próximos cenários do grupo A (I-167)."
+    },
+    {
+      "id": "W22",
+      "title": "PWA do site: offline, atualização segura, iPhone e lembrete",
+      "wave": 3,
+      "depends": [
+        "W01",
+        "W19"
+      ],
+      "state": "concluída no código na mission/126 (#127, #132, #136, #151): SW à mão, cache offline com LRU em bytes, fila idempotente, faixa de atualização com guarda de sessão, telas de abertura e atalhos, lembrete camada 1, Artifact sem SW e revisão independente no Chromium real (9 achados corrigidos, laudo em docs/reviews/2026-12-04-W22-pwa.md)",
+      "spec": "docs/specs/W22-pwa.md",
+      "branch": "mission/126",
+      "prs": [],
+      "next": "conferências em aparelho real e produção pelo Caio: telas de abertura, barra de status, Safari Range e .ics no iPhone; periodicsync no Android instalado; Cloudflare Access em produção; camada 2 Web Push (I-179) pelo gatilho da D-88"
     },
     {
       "id": "W23",
@@ -372,6 +386,17 @@
       "branch": "claude/project-thread-o8yf1j",
       "prs": [],
       "next": "Caio jogar no celular e dizer o que atrapalha; republicar o Artifact; atalho Mundo do PWA no modo Jogar (I-187)"
+    },
+    {
+      "id": "W24",
+      "title": "Mundo conectado por regiões",
+      "wave": 3,
+      "depends": ["W21"],
+      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch)",
+      "spec": "docs/specs/W22-mundo-conectado.md",
+      "branch": "mission/122",
+      "prs": [],
+      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas"
     }
   ]
 }
