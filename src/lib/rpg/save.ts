@@ -6,6 +6,7 @@ import * as db from '../store'
 import { emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
+import { cleanBondWorld, tick, type BondWorld } from './bonds'
 
 export const INV_PATH = 'rpg/inv'
 export const questPath = (id: string) => `rpg/quest-${id}`
@@ -41,6 +42,23 @@ export function saveAdventure(def: QuestDef, inv: Inventory, run: Run) {
   db.put(questPath(def.id), run, 300)
 }
 
+export async function loadRun(def: QuestDef): Promise<Run> {
+  return cleanRun(def, await db.get(questPath(def.id)).catch(() => null))
+}
+
+// Vínculos (RPG-23): um registro só para o personagem, em todas as línguas.
+export const BONDS_PATH = 'rpg/bonds'
+export const loadBonds = async (): Promise<BondWorld> => cleanBondWorld(await db.get(BONDS_PATH).catch(() => null))
+export const saveBonds = (w: BondWorld) => db.put(BONDS_PATH, w, 300)
+
+// Conta o dia jogado ao entrar no mundo, mesmo sem abrir a Aventura (o HUD chama activeQuest ao carregar).
+export async function touchBonds(hoje: string): Promise<void> {
+  const w = await loadBonds()
+  const w2 = tick(w, hoje)
+  if (w2 !== w) saveBonds(w2)
+}
+const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
 // Línguas em que a missão-piloto aparece no mundo (as das regiões que ela visita).
 export const PILOT_LANGS = ['de', 'fr']
 
@@ -63,6 +81,7 @@ export function questView(def: QuestDef, run: Run | null): QuestView {
 
 // Para o HUD (marcador no mapa e no minimapa): não lê o estado direto, pergunta aqui.
 export async function activeQuest(lang: string): Promise<QuestView | null> {
+  void touchBonds(todayLocal()).catch(() => {})
   if (!PILOT_LANGS.includes(lang)) return null
   const def = pilotQuest('B1')
   const raw = await db.get(questPath(def.id)).catch(() => null)
