@@ -68,4 +68,26 @@ O roteiro #357 foi preservado e adaptado aos rótulos novos; as asserções do c
 - Histórico: [primeiro timeout](check-timeout.txt) e [check/build anterior com um worker](check-build-serial.txt), ambos da rodada de implementação. O orquestrador voltou a encontrar o timeout no comando padrão, agora corrigido. As capturas e jogadas anteriores continuam válidas: esta correção só altera o teste de contrato.
 - [Fio criativo](../../missoes/issue-318/fio-criativo.md).
 
+## Correção da revisão — gravação pendente da carta
+
+O achado 4809686485 procede: `flushDelayed()` enfileira o progresso, mas não espera a confirmação da escrita. A Casa podia ler o nó `anotacao` anterior e ocultar o bilhete e a fala de Sommer até a próxima visita. A Aventura agora passa o run do capítulo II que já mantém em memória, mesmo se o jogador tiver aberto outra história. Sem esse cache (janela reaberta, reload), a Casa espera `idle()` depois do flush e só desenha o bilhete/visitas quando tem o estado lido.
+
+```sh
+npm run dev -- --host 127.0.0.1 --port 41738 --strictPort
+DB_LENTO_368=1 PLAYTEST_368=1 EVIDENCIAS=docs/evidencias/issue-368/revisao-db \
+  APP_URL=http://127.0.0.1:41738 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
+  node scripts/rpg/lanterna-e2e.mjs quiet
+```
+
+O teste joga os capítulos sem semear progresso. Em `anotacao`, simula apenas o transporte assíncrono do banco: a escrita do nó `segredo` fica suspensa, as leituras seguem funcionando e ainda retornam o nó anterior. O roteiro falhava na espera pelo bilhete antes da correção e passou depois dela. Confere que bilhete e comentário aparecem com o save antigo ainda no armazenamento, permanecem ao trocar de história e, ao fechar/reabrir a Aventura, aparecem após a confirmação da escrita sem trocar de aba. Termina a história e verifica o bilhete também após reload, sem reviews.
+
+![Bilhete e visita enquanto a escrita ainda está pendente](revisao-db/bilhete-db-pendente.png)
+
+- [Falha reproduzida](revisao-db/antes.txt) · [regressão aprovada](revisao-db/depois.txt) · [reload](revisao-db/quiet-sem-estudo.png).
+- [Testes direcionados](revisao-db/testes.txt): 18 aprovados (`lanternaVida.test.ts`, `casa.test.ts`).
+- [Repetição A1 Good e B1 Hard](revisao-db/a1-b1.txt): ambos os caminhos concluídos no app, com uma única nota NPC e os mesmos valores de due/S/reps da lapidação. Capturas originais preservadas.
+- [Check e build após a correção](revisao-db/check-build.txt): `npm run check && npm run build` verde, sem limitar workers; 126 arquivos de teste, 1.547 testes aprovados, 3 pulados. Artifact local de 8.844 KB, sem publicação.
+
+O teste de latência é local, sem acesso à infraestrutura hospedada, sem simular falhas definitivas de gravação ou mudar o store.
+
 Sem modificação de FSRS, adaptador, avaliação, registro de nota, runtime ou testes da t4. A cena ainda passa pela tentativa existente, com o mesmo fechamento e rotas `lembrou`/`anotacao`. O bilhete deriva do progresso do capítulo, e a visita usa a Casa existente; nenhuma recompensa/nota adicional.

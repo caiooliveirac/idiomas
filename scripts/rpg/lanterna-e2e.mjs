@@ -4,6 +4,7 @@
 // PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/rpg/lanterna-e2e.mjs
 // #368: PLAYTEST_368=1 EVIDENCIAS=docs/evidencias/issue-368/depois ... (cenas extras, ausência longa e rota sem estudo).
 // Antes da lapidação, ANTES_368=1 usa os rótulos do commit 7fbde71.
+// DB_LENTO_368=1 (caso quiet) simula o transporte do banco com a escrita da carta pendente.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { mkdir } from 'node:fs/promises'
