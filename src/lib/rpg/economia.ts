@@ -203,13 +203,24 @@ export function precoPechinchado(t: Troedel, acertos: number, barganha = 0): num
   return barganha >= 1 && k >= 2 ? p - 1 : p
 }
 const PECH = (dia: string) => `loot:pechinchar:${dia}:`
+const FALA = (dia: string, passo: number) => `loot:pechincha:${dia}:${passo}:`
 export function precoCombinado(inv: Inventory, dia: string): number | null {
   const op = inv.ops.find(o => o.startsWith(PECH(dia)))
   return op ? Number(op.slice(PECH(dia).length)) : null
 }
-export function pechinchar(inv: Inventory, dia: string, acertos: number, barganha: number, cat: Catalog): OpResult {
+// Cada fala grava se saiu de primeira já no primeiro clique: recarregar ou trocar de aba no meio da conversa não
+// apaga um erro, e a conversa recomeça de onde parou.
+export function responderFala(inv: Inventory, dia: string, passo: number, dePrimeira: boolean, cat: Catalog): OpResult {
+  if (inv.ops.some(o => o.startsWith(FALA(dia, passo)))) return { ok: true, inv, repetida: true }
+  return applyOp(inv, { id: `${FALA(dia, passo)}${dePrimeira ? 1 : 0}`, kind: 'obter' }, cat)
+}
+export const falasFeitas = (inv: Inventory, dia: string): boolean[] =>
+  [0, 1, 2].map(i => inv.ops.find(o => o.startsWith(FALA(dia, i)))).filter((o): o is string => !!o).map(o => o.endsWith(':1'))
+export const acertosDoDia = (inv: Inventory, dia: string) => falasFeitas(inv, dia).filter(Boolean).length
+export function pechinchar(inv: Inventory, dia: string, barganha: number, cat: Catalog): OpResult {
   if (precoCombinado(inv, dia) != null) return { ok: true, inv, repetida: true }
-  return applyOp(inv, { id: `${PECH(dia)}${precoPechinchado(troedelDoDia(dia, inv), acertos, barganha)}`, kind: 'obter' }, cat)
+  if (falasFeitas(inv, dia).length < 3) return { ok: false, inv, motivo: 'a conversa ainda não acabou' }
+  return applyOp(inv, { id: `${PECH(dia)}${precoPechinchado(troedelDoDia(dia, inv), acertosDoDia(inv, dia), barganha)}`, kind: 'obter' }, cat)
 }
 export const comprouTroedel = (inv: Inventory, dia: string) => inv.ops.some(o => o.startsWith(`loot:troedel:${dia}:`))
 export function comprarTroedel(inv: Inventory, dia: string, cat: Catalog): OpResult {

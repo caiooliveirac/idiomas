@@ -2,7 +2,7 @@
 // As regras moram em src/lib/rpg/economia.ts e o conteúdo em src/lib/rpg/packs/loot.ts; esta tela só desenha.
 // Ler resolve a ação (placa, vitrine, aviso, proposta do colecionador); a evidência vai para o log W01 como
 // roleplay_turn 'done', sem XP (D-84/D-91), independente só na 1ª tentativa sem tradução.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../../world3d/hud/icons'
 import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
@@ -23,7 +23,7 @@ import {
   kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
   colher, comprarPapel, comprarPassagem, correio, naFranca, naPrensa, papelDoLivro, prensar, prontaEm, repetidoDaGreta, retirar,
   anuncioDoDia, atender, atendeu, servem,
-  comprarTroedel, comprouTroedel, falaDoFecho, pechinchar, precoCombinado, troedelDoDia,
+  comprarTroedel, comprouTroedel, falaDoFecho, pechinchar, precoCombinado, troedelDoDia, responderFala, falasFeitas, acertosDoDia,
 } from '../../../lib/rpg/economia'
 import { PAPEL, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada, type Planta } from '../../../lib/rpg/packs/loot-herbario'
 import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
@@ -45,7 +45,7 @@ export interface BagProps {
 }
 
 type Sub = 'rua' | 'feira' | 'albuns' | 'bolsa'
-type Open = { key: string; fala: LootFala; lingua?: 'de' | 'fr'; then: (assistida: boolean, tentativas: number) => void; back?: () => void }
+type Open = { key: string; fala: LootFala; lingua?: 'de' | 'fr'; then: (assistida: boolean, tentativas: number) => void; tentativa?: (certa: boolean) => void }
 
 export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagProps) {
   const [sub, setSub] = useState<Sub>(onChange ? 'rua' : 'bolsa')
@@ -91,22 +91,24 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
     meta: { rpg: 'loot', tipo: !assistida && tentativas === 1 ? 'independente' : 'assistida', tentativas, unidades: '' },
   }, lingua)
 
-  // pechinchar no Trödelstand: três falas seguidas; conta o passo que sai de primeira
-  const pechincha = (passo: number, acertos: number) => {
+  // pechinchar no Trödelstand: três falas seguidas. Cada fala grava no primeiro clique se saiu de primeira
+  // (economia.responderFala); os callbacks leem o inventário e o apply da renderização mais recente.
+  const atual = useRef({ inv, apply })
+  atual.current = { inv, apply }
+  const fecharPechincha = () => {
+    const { inv: i, apply: ap } = atual.current
+    const t = troedelDoDia(dia, i), n = acertosDoDia(i, dia), f = falaDoFecho(t, n, barg)
+    ap(pechinchar(i, dia, barg, CAT), { lugar: 'Stühlinger Kirchplatz' }, n >= 2 ? { chave: `loot:troedel:${t.item}`, skills: ['barganha'] } : undefined, `„${f.de}" (${f.pt})`)
+  }
+  const pechincha = (passo: number) => {
+    if (passo > 2) return fecharPechincha()
     const t = troedelDoDia(dia, inv)
-    const fechar = (n: number) => {
-      const f = falaDoFecho(t, n, barg)
-      apply(pechinchar(inv, dia, n, barg, CAT), { lugar: 'Stühlinger Kirchplatz' }, n >= 2 ? { chave: `loot:troedel:${t.item}`, skills: ['barganha'] } : undefined, `„${f.de}" (${f.pt})`)
-    }
-    setOpen({ key: `troedel/${dia}/${passo}`, fala: { ...t.passos[passo], quem: `O Trödler, fala ${passo + 1} de 3` }, then: (_a, tent) => {
-      const n = acertos + (tent === 1 ? 1 : 0)
-      if (passo < 2) return pechincha(passo + 1, n)
-      fechar(n)
-    // sair no meio fecha com o que já foi dito: recomeçar a conversa não apaga o que ele ouviu
-    }, back: () => fechar(acertos) })
+    setOpen({ key: `troedel/${dia}/${passo}`, fala: { ...t.passos[passo], quem: `O Trödler, fala ${passo + 1} de 3` },
+      tentativa: certa => { const r = responderFala(atual.current.inv, dia, passo, certa, CAT); if (r.ok && !r.repetida) onChange?.(r.inv, prov, skills) },
+      then: () => pechincha(passo + 1) })
   }
 
-  if (open) return <LootChallenge key={open.key} fala={open.fala} lingua={open.lingua || 'de'} onBack={() => { setOpen(null); open.back?.() }} onDone={(a, t) => { evid(open.key, a, t, open.lingua); setOpen(null); open.then(a, t) }} />
+  if (open) return <LootChallenge key={open.key} fala={open.fala} lingua={open.lingua || 'de'} onTentativa={open.tentativa} onBack={() => setOpen(null)} onDone={(a, t) => { evid(open.key, a, t, open.lingua); setOpen(null); open.then(a, t) }} />
 
   const euros = count(inv, 'euro')
   const k = kisteDoDia(dia)
@@ -236,7 +238,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
             {comprouTroedel(inv, dia) ? <p className="text-[14px] text-muted">„Viel Spaß damit!" Amanhã ele traz outra coisa.</p> : <>
               <p className="text-[14px]">Um senhor de boné vende uma coisa velha por dia. Hoje: {glosa(t.item)}. Ele pede {t.preco} €.{combinado != null && combinado < t.preco ? ` Vocês combinaram ${combinado} €.` : combinado != null ? ' Ele não baixou.' : ''}</p>
               <div className="flex flex-wrap gap-2">
-                {combinado == null && <button className="btn" onClick={() => pechincha(0, 0)}><Icon n="chat" size={18} /> Pechinchar (em alemão)</button>}
+                {combinado == null && <button className="btn" onClick={() => pechincha(falasFeitas(inv, dia).length)}><Icon n="chat" size={18} /> {falasFeitas(inv, dia).length ? 'Continuar a conversa' : 'Pechinchar (em alemão)'}</button>}
                 <button className={combinado == null ? 'btn ghost' : 'btn'} disabled={euros < preco} onClick={() => apply(comprarTroedel(inv, dia, CAT), { lugar: 'Stühlinger Kirchplatz' }, undefined, '„Viel Spaß damit!"')}><Icon n="bag" size={18} /> Comprar · {preco} €</button>
               </div>
               <p className="text-[12.5px] text-muted">{combinado == null ? 'Três falas: abrir a conversa, achar o defeito no que ele diz e fazer uma oferta. Cada uma certa de primeira baixa o preço. ' : ''}{euros < preco ? 'Falta dinheiro: venda algo ao Herr Brandt ou atenda o mural. ' : ''}O Herr Brandt paga {oferta(t.item, aval) ?? 0} € por isso{aval >= 1 ? ' (com a sua Avaliação)' : ''}.</p>
@@ -339,7 +341,7 @@ function Placa({ texto, traducao, onAjuda }: { texto: string; traducao?: string;
   </div>
 }
 
-function LootChallenge({ fala, lingua = 'de', onDone, onBack }: { fala: LootFala; lingua?: 'de' | 'fr'; onDone: (assistida: boolean, tentativas: number) => void; onBack: () => void }) {
+function LootChallenge({ fala, lingua = 'de', onDone, onBack, onTentativa }: { fala: LootFala; lingua?: 'de' | 'fr'; onDone: (assistida: boolean, tentativas: number) => void; onBack: () => void; onTentativa?: (certa: boolean) => void }) {
   const order = useMemo(() => shuffled(fala.fala, fala.opcoes.length), [fala.fala, fala.opcoes.length])
   const [helped, setHelped] = useState(false)
   const [wrong, setWrong] = useState<number[]>([])
@@ -361,7 +363,7 @@ function LootChallenge({ fala, lingua = 'de', onDone, onBack }: { fala: LootFala
       <p className="text-[15px]"><b>{fala.pergunta}</b></p>
       <div className="grid gap-2">
         {order.map(i => <button key={i} className={'btn text-left justify-start' + (right && i === fala.certa ? ' y' : '')} disabled={(right && i !== fala.certa) || wrong.includes(i)} aria-pressed={right && i === fala.certa}
-          onClick={() => { if (right) return; if (i === fala.certa) setRight(true); else setWrong([...wrong, i]) }}>{fala.opcoes[i]}</button>)}
+          onClick={() => { if (right) return; if (!wrong.length) onTentativa?.(i === fala.certa); if (i === fala.certa) setRight(true); else setWrong([...wrong, i]) }}>{fala.opcoes[i]}</button>)}
       </div>
       {!right && last !== undefined && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Não foi isso.</b> {fala.porque[last]} Tente de novo: errar aqui não tira nada.</p>}
       {right && <div className="grid gap-2">
