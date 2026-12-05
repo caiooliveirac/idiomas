@@ -48,6 +48,11 @@ interface Options<Bytes> {
   onState(state: EngineState): void
   onNear?(interaction: Interaction | null): void
   onInteract?(interaction: Interaction): void
+  /** A apresentação e os alvos vivos compartilham a mesma projeção de história/rotina. */
+  targetAvailable?(region: RegionDef, target: Target): boolean
+  /** Portas especiais podem apresentar uma ação antes de autorizar a transição. */
+  onDoor?(interaction: Interaction, exit: RegionExit): boolean
+  canTravel?(from: RegionDef, to: Destination): boolean
   onPath?(available: boolean): void
   onQuality?(quality: Quality): void
   onSlow?(slow: boolean): void
@@ -189,6 +194,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   }
 
   function travel(to: Destination) {
+    if (!running || (active() && options.canTravel?.(active(), to) === false)) return Promise.resolve(false)
     // Conserva a origem durante o fade e só grava o destino depois do mount.
     flushLocation()
     return stream.travel(to, safe, checkpoint.yaw)
@@ -246,6 +252,15 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     }
   }
 
+  function available(target: Target) {
+    return !active() || options.targetAvailable?.(active(), target) !== false
+  }
+
+  function goToTarget(id: string) {
+    const target = targets.find(t => t.id === id && available(t))
+    return !!target && beginPath(target.at, target.kind === 'door' ? undefined : target)
+  }
+
   function tap(x: number, y: number) {
     const visual = stream.current()?.visual
     if (!visual || drawnVisit !== visit) return
@@ -262,7 +277,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       if (!pick) continue
       if (pick.kind === 'exit') { goToExit(pick.id); return }
       const target = targets.find(t => t.kind === pick.kind && t.id === pick.id)
-      if (target) { beginPath(target.at, target.kind === 'door' ? undefined : target); return }
+      if (target && available(target)) { beginPath(target.at, target.kind === 'door' ? undefined : target); return }
     }
     if (ground) beginPath({ x: ground.point.x, z: ground.point.z })
     else { cancelPath(); options.onPath?.(false) }
@@ -270,10 +285,10 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function interact(target = near?.target) {
     const region = active()
-    if (!target || locked || paused || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
+    if (!target || !available(target) || locked || paused || !region || !nav || distance(actor, target.at) > REACH || !nav.clear(actor, target.at)) return
     if (target.kind === 'door') {
       const exit = region.exits.find(e => e.id === target.id && e.kind === 'door')
-      if (exit) enter(exit)
+      if (exit && !options.onDoor?.({ region, visit, target }, exit)) enter(exit)
     } else options.onInteract?.({ region, visit, target })
   }
 
@@ -325,7 +340,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     if (exit) { enter(exit); return }
 
     const closest = targets.reduce<Target | null>((candidate, target) =>
-      distance(actor, target.at) <= (candidate ? distance(actor, candidate.at) : REACH) && nav.clear(actor, target.at) ? target : candidate, null)
+      available(target) && distance(actor, target.at) <= (candidate ? distance(actor, candidate.at) : REACH) && nav.clear(actor, target.at) ? target : candidate, null)
     if (closest !== near?.target && (closest || near)) {
       near = closest && { region, visit, target: closest }
       options.onNear?.(near)
@@ -475,7 +490,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   schedule()
   void travel({ id: checkpoint.regionId, spawn: 'home', position: checkpoint.point, yaw: checkpoint.yaw })
   return {
-    dispose, travel, returnToNotebook, goToExit, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
+    dispose, travel, returnToNotebook, goToExit, goToTarget, markExit, setPaused, interact: () => interact(), orbit, zoom, setQuality, stick: input.stick,
     retry: () => retry && travel(retry),
   }
 }

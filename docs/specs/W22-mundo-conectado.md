@@ -284,3 +284,13 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [ ] t3: demais interiores e rotinas em cima desse contrato; t4: viagem contextualizada pela Haltestelle/trem; t5/t6: jornada integrada da missão, benchmark de hardware físico e revisão. São etapas seguintes, não requisitos encerrados do backlog.
 
 **Próxima ação da #317:** integrar a nova planta da t2 pelo mesmo ID de lote, rodar seus validadores e registrar o Gasthaus/Münster/mercado em t3. O playtest físico e a revisão independente permanecem abertos; as medições da t1 são de Chromium com SwiftShader, não de aparelho físico.
+
+### Palco do relógio em Freiburg (#359, r2t4)
+
+Fatia narrativa de RPG-01/02/03/04/08/16/17/23/24: encenar o roteiro da #333 sem substituir a quest. [Contrato e passagem a t5](../../src/lib/world/story/README.md#palco-alemão-materializado-359-r2t4). Endereços/retornos de D-95 preservados. Três novos lotes na mesma região; quatro novos interiores (oficina, antiquário, Leseraum e Weinstube). Não altera a planta W21 nem os dados de estudo. O inventário, as operações, a proveniência, as evidências por língua da fala, o vínculo e o Run mantêm os caminhos D-91. A posição continua no namespace D-95 do caderno ativo; liberdade de explorar antes/durante/depois da história.
+
+- [x] Validar planta dos novos móveis, alvos, spawns e pares de porta; a sala lateral é anexo de fachada própria, não acesso pelo balcão nem pelo atlas.
+- [x] Motor de quest único, opções por alvo/rotina/calendário, ações guiadas no próprio lugar, gravação/pontes com Diário e idempotência testadas.
+- [x] Visual de feira aberta/fechada, cópia de rua e campainhas; dentro, sempre livre a leitura/saída. Recuperação se local espacial e nó do Diário divergirem.
+- [x] Memória de custódia pelo inventário/flags/operação, mudança de vitrine e saudação, coda com dias jogados. Projeção em vez de flags de render; sem novos binários ou recompensas ambientais.
+- [ ] r2t5: trem/ato francês e retorno físicos, continuação das rotinas e dos detalhes franceses; r2t6/7: direção da jornada, revisão independente, áudio e hardware real. Não declarar RPG-03/08/14/18 concluídos globalmente por esta fatia.

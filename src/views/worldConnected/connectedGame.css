@@ -119,3 +119,19 @@
 }
 
 .connected-world > .hud-scrim { position: fixed; z-index: 60; }
+
+/* Uma pista discreta situa o próximo lugar; não ocupa a altura do canvas. */
+.connected-story-goal {
+  position: absolute; top: .5rem; left: .5rem;
+  max-width: min(18rem, calc(100% - 1rem));
+  display: flex; flex-direction: column; gap: .16rem;
+  background: #20382fe8; color: #fff4d9; border: 1px solid #c9a96e;
+  padding: .45rem .65rem; border-radius: .45rem; pointer-events: none;
+  font-size: .72rem; box-shadow: 0 .15rem .6rem #182e2544;
+}
+.connected-story-goal span { color: #e8c58b; font-size: .68rem; }
+.connected-story-goal b { font-size: .83rem; }
+@media (max-width: 580px) {
+  .connected-story-goal { top: auto; bottom: .5rem; left: auto; right: .5rem; max-width: calc(100% - 7.5rem); }
+  .connected-arrival { bottom: 4.4rem; }
+}

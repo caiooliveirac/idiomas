@@ -7,15 +7,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
-import { speak } from '../../lib/claude'
 import { logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
-import { TapText } from '../WordSheet'
-import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
+import { unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count, type Inventory } from '../../lib/rpg/items'
 import { progress } from '../../lib/rpg/collections'
 import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type Run } from '../../lib/rpg/quest'
 import { MAP_COLLECTION } from '../../lib/rpg/pilot'
-import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
+import { levelForCefr } from '../../lib/rpg/pilotLines'
 import { loadAdventure, loadBonds, loadProvenance, loadRun, loadSkills, saveAdventure, saveBonds, saveProvenance, saveSkills } from '../../lib/rpg/save'
 import { NIVEIS, SKILLS, nivel, praticar, proximo, type SkillLog, efetivos } from '../../lib/rpg/skills'
 import { bonusClasse, type Classe } from '../../lib/rpg/classes'
@@ -24,6 +22,7 @@ import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
+import { Challenge } from './Challenge'
 import { Notebook } from './tabs/Notebook'
 import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
@@ -49,8 +48,8 @@ type Tab = 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'ofi
 let pedida: Tab | null = null
 if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
-export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
-  const [storyId, setStoryId] = useState(PILOT_ID)
+export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: string; onClose: () => void; initialStoryId?: string }) {
+  const [storyId, setStoryId] = useState(initialStoryId)
   const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
   const def = story.def
   const lineFor = story.lineFor
@@ -242,66 +241,5 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         </div>
       )}
     </GameWindow>
-  )
-}
-
-function Challenge({ edge, line, states, hasHelp, helpLevel, onDone, onBack }: { edge: Edge; line: PilotLine; states: Map<string, UnitState>; hasHelp: boolean; helpLevel: number; onDone: (assisted: boolean, tentativas: number, unidades: string[]) => void; onBack: () => void }) {
-  const lvl = levelFor(line, app.global.langs[line.lingua]?.level, states)
-  const v = line.nivel[lvl]
-  const order = useMemo(() => shuffled(edge.id, v.opcoes.length), [edge.id, v.opcoes.length])
-  const [helped, setHelped] = useState(helpLevel >= 4)
-  const [showText, setShowText] = useState(line.modalidade !== 'ouvir')
-  const [wrong, setWrong] = useState<number[]>([])
-  const [right, setRight] = useState(false)
-  const [tapped, setTapped] = useState(false)
-  const who = line.npc ? PILOT_NPCS[line.npc] : null
-  const play = () => speak([{ text: v.fala, voice: line.npc ? `npc:${line.npc}` : undefined, language: line.lingua }], line.lingua).catch(() => {})
-  useEffect(() => { if (line.modalidade !== 'ler') play() }, [edge.id])
-  // em escuta, ver o texto já é ajuda: a evidência sai como assistida
-  // abrir o painel de uma palavra (tradução, IA) também é ajuda
-  const assisted = helped || tapped || (line.modalidade === 'ouvir' && showText)
-  // tocar na palavra abre o painel do Ler (tradução, IA, raio-X) só quando a fala é da língua atual,
-  // para não gravar palavra francesa no léxico alemão
-  const tappable = line.lingua === app.global.current
-  const glossFor = useMemo(() => glossForLine(line.lingua, v.fala, v.ensina), [line.lingua, v.fala])
-  const last = wrong[wrong.length - 1]
-  const units = v.ensina.map(unitById).filter(Boolean)
-
-  return (
-    <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : 'Você fala'} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade} · {lvl}</p>
-      <div className="card p-3">
-        {showText ? (tappable ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setTapped(true) }} onKeyDownCapture={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).classList?.contains('w')) setTapped(true) }}><TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
-          : <p className="text-muted">Escute com atenção.</p>}
-        {helped && <p className="text-[13.5px] text-muted mt-1">{v.glosa}</p>}
-        <div className="flex flex-wrap gap-2 mt-2">
-          {line.modalidade !== 'ler' && <button className="btn sm" onClick={play}><Icon n="sound" size={16} /> Ouvir de novo</button>}
-          {!showText && <button className="btn sm ghost" onClick={() => setShowText(true)}>Ver o texto</button>}
-          {!helped && hasHelp && <button className="btn sm ghost" onClick={() => { setHelped(true); setShowText(true) }}>Mostrar tradução</button>}
-        </div>
-        {showText && tappable && <p className="text-[12px] text-muted mt-1.5">Toque numa palavra para ver a tradução e pedir a explicação (conta como ajuda).</p>}
-      </div>
-      <p className="text-[15px]"><b>{v.pergunta}</b></p>
-      <div className="grid gap-2">
-        {order.map(i => (
-          <button key={i} lang={line.modalidade === 'falar' ? line.lingua : undefined} className={'btn text-left justify-start' + (right && i === v.certa ? ' y' : '')} disabled={(right && i !== v.certa) || wrong.includes(i)} aria-pressed={right && i === v.certa}
-            onClick={() => { if (right) return; if (i === v.certa) setRight(true); else setWrong([...wrong, i]) }}>
-            <span>{v.opcoes[i]}{helped && v.opcoesGlosa && <span className="block text-[12.5px] text-muted">{v.opcoesGlosa[i]}</span>}</span>
-          </button>
-        ))}
-      </div>
-      {!right && last !== undefined && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Não foi isso.</b> {v.porque[last]} Tente de novo{hasHelp && !helped ? ' ou peça a tradução' : ''}: errar aqui não tira nada.</p>}
-      {right && (
-        <div className="grid gap-2">
-          <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}><b>Certo.</b> {v.porque[v.certa]}</p>
-          {units.length > 0 && <div className="text-[13.5px] grid gap-1">
-            <b>Você praticou</b>
-            {units.map(u => <p key={u!.id}>Eu consigo {u!.consigo}: {u!.chunks.slice(0, 3).map(c => `${c.t} (${c.pt})`).join(', ')}.{u!.gramatica ? <span className="block text-muted">{u!.gramatica}</span> : null}</p>)}
-          </div>}
-          <button className="btn justify-self-start" onClick={() => onDone(assisted, wrong.length + 1, v.ensina)}>Continuar</button>
-        </div>
-      )}
-      {!right && <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>}
-    </div>
   )
 }

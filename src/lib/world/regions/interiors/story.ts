@@ -44,7 +44,7 @@ export function werkstatt(lot: RegionLot) {
   ], [
     storyProp('wanduhren', 'wall-clocks', 0, -3.72, .5, -2.75, 'Wanduhren'),
     storyProp('relogio-gaveta', 'showcase', -.6, -1.55, -.6, -.25, 'Nr. 47', .95),
-    storyProp('zweiter-stuhl', 'paper', 2.5, .65, 2.5, 1.65, 'Zweiter Stuhl', .55),
+    storyProp('zweiter-stuhl', 'chair', 1.05, -1.55, 1.1, -.25, 'Zweiter Stuhl', .96),
     storyProp('re-carte-postale', 'paper', 2.5, .65, 2.5, 1.65, 'Postkarte', .60),
   ], [storyResident('frau-sommer', 2, -1.75)], '#3f6962')
 }

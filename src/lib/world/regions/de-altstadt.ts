@@ -112,9 +112,9 @@ const props: RegionProp[] = [
     sign: 'Bertoldsbrunnen', access: { x: -26, z: 8.2 },
     obstacle: { shape: 'box', bounds: { center: { x: -26, z: 6.1 }, width: 4.2, depth: 1.6, yaw: 0 } } },
   // Achado e anúncio junto ao banco físico da Haltestelle.
-  storyProp(RE_ITEM.canhoto, 'paper', -26.7, 6.94, -26.7, 8.55, 'Abholschein · Nr. 47', .48),
+  storyProp(RE_ITEM.canhoto, 'paper', -26.7, 6.04, -26.7, 8.55, 'Abholschein · Nr. 47', .58),
   storyProp('alto-falante-chegada', 'speaker', -24.25, 7, -24.25, 8.2, 'Durchsage', 2.0),
-  storyProp('banco-parada', 'paper', -25.35, 6.98, -25.35, 8.5, 'Bank', .47),
+  storyProp('banco-parada', 'paper', -25.35, 6.04, -25.35, 8.5, 'Bank', .58),
   storyProp('painel-partidas', 'notice', -28.7, 7.3, -28.7, 8.5, 'Abfahrten'),
   // Vitrine e campainha na fachada da oficina.
   storyProp('vitrine-sommer', 'showcase', -30.74, -12.28, -30.74, -10.85, 'Schaufenster', .72),

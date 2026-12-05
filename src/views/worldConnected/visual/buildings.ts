@@ -316,7 +316,7 @@ export function building(lot: RegionLot, seed: number): BuildingDesign {
 
 // Freiburg · kit de alvenaria. Vãos ogivais, molduras, cursos de arenito, empenas e
 // coberturas compartilham a mesma malha de cor por célula; nenhum modelo ou foto externo.
-const historicRecipes = new Set(['lot/stone-civic', 'lot/stepped-gable', 'lot/apothecary', 'lot/bakery', 'lot/inn'])
+const historicRecipes = new Set(['lot/stone-civic', 'lot/stepped-gable', 'lot/apothecary', 'lot/bakery', 'lot/inn', 'lot/watchmaker', 'lot/bookseller', 'lot/reading-room'])
 const defaultFinish = { walls: '#d5bca0', roof: '#92563f', trim: '#bc9b78', storefront: '#604a3e', awning: '#8c5440' }
 type XY = readonly [number, number]
 type XYZ = readonly [number, number, number]
@@ -438,7 +438,9 @@ function historicHouse(lot: RegionLot, seed: number): BuildingDesign {
   const piece = model(), roof = model(), { body, detail } = piece
   const street = 2.90, floorHeight = 2.05, h = street + (lot.floors - 1) * floorHeight, z = d / 2
   const stepped = recipe === 'lot/stepped-gable', pharmacy = recipe === 'lot/apothecary', baker = recipe === 'lot/bakery'
-  const inn = recipe === 'lot/inn', shop = pharmacy || baker || inn
+  const watchmaker = recipe === 'lot/watchmaker', bookseller = recipe === 'lot/bookseller'
+  const reading = recipe === 'lot/reading-room'
+  const inn = recipe === 'lot/inn', shop = pharmacy || baker || inn || watchmaker || bookseller
   const hip = inn || (!stepped && !baker && seed % 3 !== 0)
   const rise = stepped ? 2.6 : baker ? 2.45 : hip ? 1.48 + (seed % 4) * .15 : 2.25
   box(body, [0, h / 2, 0], [w, h, d], walls)
@@ -452,7 +454,7 @@ function historicHouse(lot: RegionLot, seed: number): BuildingDesign {
     box(detail, [side * (w / 2 - .19), .56 + i * .62, z + .025],
       [i % 2 ? .42 : .32, .55, .085], tint(trim, .96 + ((seed + i * 3) % 5) * .045))
   }
-  if (!shop && !stepped) {
+  if (!shop && !stepped && !reading) {
     ogival(body, detail, [0, .03, z+.11], 1.72, 2.45, trim, color, 0, .17)
     box(detail, [0, 1.09, z+.15], [.055, 1.91, .04], tint(trim, .65))
     box(detail, [.31, .98, z+.17], [.06, .12, .08], '#d7aa62')
@@ -471,7 +473,16 @@ function historicHouse(lot: RegionLot, seed: number): BuildingDesign {
       for (let i = 0; i < 5; i++) {
         const bx = x + (i - 2) * winW / 6, bz = z + .224
         const shade = i % 2 ? '#d9b779' : baker ? '#b78148' : '#c1cf9d'
-        if (baker) round(detail, [bx, .78 + (i % 2) * .07, bz], [.12, .13, .042], shade, shapes.rock)
+        if (watchmaker) {
+          // Vários relógios de parede e de mesa; a peça de Élise só entra
+          // na vitrine por projeção do roteiro, nunca como adereço duplicado.
+          box(detail, [bx, .91, bz], [.23, .55, .05], '#b38c5c')
+          box(detail, [bx, 1.06, bz+.033], [.16, .19, .03], '#f0dfb9')
+          box(detail, [bx+.015, 1.07, bz+.054], [.018, .09, .015], '#51493a', [0,0,.5])
+        } else if (bookseller) {
+          box(detail, [bx, .87 + i % 2 * .10, bz], [.16, .45 + i % 2 * .20, .05], ['#ab6d43','#a6a079','#a05b4b','#51685e','#d8bd8a'][i])
+          box(detail, [bx, .97, bz+.035], [.12, .035, .015], '#e3c69b')
+        } else if (baker) round(detail, [bx, .78 + (i % 2) * .07, bz], [.12, .13, .042], shade, shapes.rock)
         else {
           box(detail, [bx, .83 + i % 3 * .05, bz], [.13, .28 + i % 3 * .10, .04], shade)
           box(detail, [bx, 1.00 + i % 3 * .10, bz], [.065, .075, .045], '#decba5')
@@ -509,6 +520,13 @@ function historicHouse(lot: RegionLot, seed: number): BuildingDesign {
     // A sinalização vermelha é própria da loja: A de Apotheke, não símbolo de metrô.
     box(body, [-w*.39, 3.43, z+.22], [.62, .73, .24], '#a84842')
     plates.push({ text: 'A', x: -w*.39, y: 3.43, z: z+.35, width: .56, height: .67, color: '#a84842' })
+  }
+  if (watchmaker) {
+    // Ausleger com mostrador circular e ponteiros, legível de longe.
+    beam(body, [w*.38,3.35,z],[w*.38,3.35,z+1.12], .08,.08, iron)
+    box(body, [w*.38,2.86,z+.89], [.11,.95,.95], '#82643e')
+    for (const side of [-1,1]) plates.push({ text: 'Ⅻ · Ⅲ · Ⅵ · Ⅸ', x: w*.38+side*.065, y: 2.86, z: z+.89,
+      width: .88, height: .88, color: '#375a55', yaw: side*Math.PI/2 })
   }
   if (inn) {
     const x = w * .36, boardZ = z + .68

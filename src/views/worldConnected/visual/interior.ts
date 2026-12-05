@@ -5,7 +5,9 @@ import { distance, type InteriorFurniture, type InteriorRecipe, type RegionDef, 
 import { label, person, play, type KitLoader } from '../../world3d/build'
 import type { RegionVisual } from '../engine'
 import type { RegionResources } from '../resources'
-import { box, geometry, model, placement, round } from './paint'
+import { box, geometry, model, round } from './paint'
+
+import { mountStoryProp, type StoryViewSource } from './story'
 
 const STOCK = ['#c6c9ac', '#eacda1', '#c89d8c', '#8fa9a0', '#f0e6d5', '#a4b3b2']
 type Part = ReturnType<typeof model>['body']
@@ -34,6 +36,11 @@ function furniture(item: InteriorFurniture, recipe: InteriorRecipe, material: T.
         }
       }
     }
+  } else if (item.kind === 'chair') {
+    box(parts,[0,.46,0],[w,.10,d],wood)
+    for(const x of [-1,1]) for(const z of [-1,1]) box(parts,[x*(w/2-.07),.23,z*(d/2-.07)],[.09,.45,.09],trim)
+    for(const x of [-1,1]) box(parts,[x*(w/2-.06),.74,-d/2+.06],[.09,.52,.09],wood)
+    box(parts,[0,.88,-d/2+.06],[w,.16,.095],wood)
   } else if (item.kind === 'table') {
     box(parts, [0, h - 0.06, 0], [w, 0.12, d], wood)
     for (const sx of [-1, 1]) for (const sz of [-1, 1])
@@ -59,7 +66,9 @@ function furniture(item: InteriorFurniture, recipe: InteriorRecipe, material: T.
       box(parts, [w / 2 - 0.42, h + 0.025, 0], [0.47, 0.05, 0.31], '#a8ada0')
     }
   }
-  return new T.Mesh(geometry(parts, placement(center, 0, yaw)), material)
+  const mesh = new T.Mesh(geometry(parts), material)
+  mesh.position.set(center.x, 0, center.z); mesh.rotation.y = yaw
+  return mesh
 }
 
 function notice(prop: RegionProp) {
@@ -88,7 +97,7 @@ function notice(prop: RegionProp) {
   return root
 }
 
-export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.Scene, owned: RegionResources, signal: AbortSignal): Promise<RegionVisual> {
+export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.Scene, owned: RegionResources, signal: AbortSignal, getStory: StoryViewSource): Promise<RegionVisual> {
   const recipe = region.interior!
   const { width: w, depth: d } = region.size
   const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 })
@@ -145,8 +154,15 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
   doorPick.position.set(doorX, 1.125, z)
   scene.add(doorPick)
   const picks: RegionVisual['picks'][number][] = [{ kind: 'door', id: exit.id, object: doorPick }, { kind: 'door', id: exit.id, object: plaque }]
-  for (const item of recipe.furniture) scene.add(furniture(item, recipe, material))
+  const furnitureMesh = new Map(recipe.furniture.map(item => [item.id, furniture(item, recipe, material)]))
+  scene.add(...furnitureMesh.values())
+  const storyProps = []
   for (const prop of region.props) {
+    if (prop.appearance.light.startsWith('story/')) {
+      const entry = mountStoryProp(prop, region, material, getStory, picks)
+      storyProps.push(entry); scene.add(entry.root)
+      continue
+    }
     if (prop.appearance.light !== 'interior/sign') continue
     const sign = notice(prop); scene.add(sign)
     if (prop.access) picks.push({ kind: 'prop', id: prop.id, object: sign })
@@ -170,9 +186,11 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
   const shadowGeometry = new T.CircleGeometry(0.45, 24).rotateX(-Math.PI / 2)
   const shadow = new T.Mesh(shadowGeometry, shadowMaterial)
   scene.add(shadow)
-  for (const { resident } of residents) {
+  for (const entry of residents) {
+    const { resident } = entry
     const contact = new T.Mesh(shadowGeometry, shadowMaterial)
     contact.position.set(resident.at.x, 0.012, resident.at.z); scene.add(contact)
+    Object.assign(entry, { contact })
   }
   signal.throwIfAborted()
   return {
@@ -188,8 +206,14 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
       shadow.position.set(actor.x, 0.012, actor.z)
       marker.visible = !!target
       if (target) marker.position.set(target.x, 0.026, target.z)
-      for (const { resident, rig, badge } of residents) {
-        badge.visible = distance(resident.at, actor) < 5
+      for (const entry of storyProps) entry.tick(actor, dt)
+      const view = getStory()
+      const chair = furnitureMesh.get('zweiter-stuhl')
+      if (chair) chair.rotation.y = view.prop(region.id, 'zweiter-stuhl') === 'convidado' ? Math.PI*.8 : 0
+      for (const { resident, rig, badge, contact } of residents as (typeof residents[number] & { contact: T.Mesh })[]) {
+        const live = view.visible(region.id, resident.id, 'resident')
+        rig.root.visible = contact.visible = live
+        badge.visible = live && distance(resident.at, actor) < 5
         rig.root.rotation.y = Math.atan2(actor.x - resident.at.x, actor.z - resident.at.z)
         rig.mixer?.update(dt)
       }
