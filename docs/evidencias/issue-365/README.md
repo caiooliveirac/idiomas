@@ -37,12 +37,18 @@ npx vitest run src/lib/rpg/diretor --reporter=verbose --maxWorkers=1
 
 Spec: [W24-narrador-diretor.md](../../specs/W24-narrador-diretor.md).
 
-## Verificação completa final
+## Verificação completa final (rodada de correção)
+
+A verificação anterior havia passado com `--testTimeout=30000` via CLI, mas o comando padrão voltou a falhar no teste agregado de `stories.test.ts`. A reprodução focal com o timeout padrão confirmou o problema: 8,497 s para validar todos os grafos/níveis, acima de 5 s. O teste de `relogio.test.ts` também já havia excedido esse limite em uma rodada anterior.
+
+O commit `2054d07` concede 30 s **somente aos dois testes exaustivos**, mantendo todos os grafos, níveis, cenários e asserções. Sem mudança no validador, na configuração global, no script de check ou nos arquivos protegidos.
 
 ```bash
-VITEST_MAX_WORKERS=1 npm run check -- --testTimeout=30000 && npm run build
+npx vitest run src/lib/rpg/stories.test.ts src/lib/rpg/relogio.test.ts --reporter=verbose --maxWorkers=1
+npm run check && npm run build
 ```
 
-**Exit 0** — TypeScript, lint, 136 arquivos de teste, **1581 testes aprovados e 3 ignorados preexistentes**, build singlefile, SW e Artifact. `dist/artifact.html` = 9.466.189 bytes (abaixo de 16 MB). [Saída da verificação](verificacao.txt). Não houve publicação.
+- Focal após a correção: 2 arquivos, **16/16 testes aprovados**. As validações exaustivas duraram 9,653 s e 3,817 s, respectivamente.
+- Verificação padrão, sem flags de timeout ou de workers: **exit 0** — TypeScript, lint, 136 arquivos de teste, **1581 testes aprovados e 3 ignorados preexistentes**, zero falhas. Vitest em 112,88 s; build singlefile, SW e Artifact concluídos. `dist/artifact.html` = 9.466.189 bytes (abaixo de 16 MB). [Saída da verificação](verificacao.txt). Não houve publicação.
 
-A primeira rodada de `npm run check && npm run build` com 1 worker atingiu timeout preexistente de 5 s em `relogio.test.ts` e apontou a marcação dos ciclos da nova spec. Corrigi a marcação, `specs.test.ts` passou 28/28; `relogio.test.ts` isolado passou 10/10. A repetição com 5 s atingiu o teste pesado preexistente de `stories.test.ts` (6,7 s); a mesma validação voltou a exceder o limite no grupo focal sob carga. A verificação final aumentou **apenas** o timeout na CLI para 30 s, sem mudar configuração, testes preexistentes ou pular asserts. O orquestrador ainda roda o check padrão na integração.
+Histórico: nas tentativas da entrega inicial, a carga compartilhada provocou timeouts nos mesmos testes pesados. A primeira também apontou a marcação dos ciclos na nova spec; corrigida, `specs.test.ts` passou 28/28. Nesta rodada não foi preciso ampliar o timeout de toda a suíte.

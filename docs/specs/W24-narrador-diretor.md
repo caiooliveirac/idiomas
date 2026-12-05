@@ -19,7 +19,7 @@
 - [x] Lote, cota persistida, corrida de aceite/worker, cache no snapshot e reload; resposta lenta não altera cena jogada.
 - [x] Evidência real W01 em localStorage, independente e assistida, dedup por termo em dois passos/replay, zero XP e card intacto.
 - [x] Teste de navegador no Diário de verdade (2.5D, Chromium headless, sample simulado + sem sample): mesma semente, termo alemão em cena/glosa PT, mesmas rotas e prêmio, recarga. Ver [evidências #365](../evidencias/issue-365/).
-- [x] Verificação completa e build: `VITEST_MAX_WORKERS=1 npm run check -- --testTimeout=30000 && npm run build` — 136 arquivos, 1581 testes verdes, 3 skips preexistentes, zero falhas; TypeScript/lint/build verdes. Timeout ampliado só na CLI porque as duas tentativas com o padrão de 5 s atingiram testes preexistentes de validação pesada sob carga compartilhada. A primeira rodada também identificou a marcação da spec; corrigida e `specs.test.ts` passou 28/28. Nenhum teste alheio/config foi editado.
+- [x] Verificação completa e build: `npm run check && npm run build` — 136 arquivos, 1581 testes verdes, 3 skips preexistentes, zero falhas; TypeScript/lint/build verdes. Na rodada de correção, reproduzido o timeout de 5 s do teste agregado de `stories.test.ts` (8,497 s). Prazo ampliado para 30 s somente nesse teste e na validação exaustiva do relógio, também atingida antes por timeout. Sem mudar a exploração dos grafos, as asserções, a configuração global ou o script de check. Focal: 16/16; o comando padrão passa sem flags adicionais. A marcação dos ciclos da spec, acertada na entrega inicial, permanece aprovada. Ver [log final](../evidencias/issue-365/verificacao.txt).
 
 ## Ciclos de crítica/refino
 
