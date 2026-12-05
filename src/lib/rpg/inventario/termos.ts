@@ -3,7 +3,7 @@
 import type { Card } from '../../fsrs'
 import type { MineCtx } from '../../mining/types'
 import { norm } from '../../text'
-import type { Termo } from './types'
+import type { FonteCenaTermo, Termo } from './types'
 
 export interface FonteTermo { itemId: string; nome: string; lingua: string; lugar?: string }
 export interface ContextoItem {
@@ -15,6 +15,7 @@ export interface ContextoItem {
   tr: string
   src: string
   desde: number
+  fonteCena?: FonteCenaTermo
 }
 type ContextoCard = MineCtx & { itemContexts?: ContextoItem[] }
 export const fonteId = (f: FonteTermo) => `rpg:item:${f.itemId}`
@@ -31,7 +32,7 @@ export function mesmoContexto(c: ContextoItem, t: Termo, f: FonteTermo) {
 export const contextoDoTermo = (c: Card | undefined, t: Termo, f: FonteTermo) => contextosDoCard(c).find(x => mesmoContexto(x, t, f))
 
 function contexto(t: Termo, f: FonteTermo, agora: number): ContextoItem {
-  return { source: fonteId(f), sentido: t.sentido, forma: t.forma, frase: t.frase, glosa: t.glosa, tr: t.traducao, src: [f.nome, f.lugar].filter(Boolean).join(' · '), desde: agora }
+  return { source: fonteId(f), sentido: t.sentido, forma: t.forma, frase: t.frase, glosa: t.glosa, tr: t.traducao, src: [f.nome, f.lugar, t.fonte && `${t.fonte.tipo} (${t.fonte.quest}/${t.fonte.no})`].filter(Boolean).join(' · '), desde: agora, ...(t.fonte ? { fonteCena: t.fonte } : {}) }
 }
 function fichaContexto(x: ContextoItem): ContextoCard {
   return { src: x.src, tr: x.tr, why: ['Encontrado em um objeto da aventura.', `Sentido no contexto: ${x.glosa}.`], itemContexts: [x] }

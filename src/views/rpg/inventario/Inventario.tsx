@@ -29,19 +29,20 @@ function Selo({ ficha }: { ficha: FichaItem }) {
 
 interface Props {
   inv: Inventory
+  inicial?: string
   prov: Provenance
   hist: Historico
   avaliacao: number
   onEfeito?: (ef: Efeito) => boolean
 }
-export function Inventario({ inv, prov, hist, avaliacao, onEfeito }: Props) {
+export function Inventario({ inv, prov, hist, avaliacao, onEfeito, inicial }: Props) {
   const [visao, setVisao] = useState<'objetos' | 'historia'>('objetos')
   const [busca, setBusca] = useState('')
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
   const [categoria, setCategoria] = useState('')
   const [colecao, setColecao] = useState('')
   const [origem, setOrigem] = useState('')
-  const [selecionado, setSelecionado] = useState<string | null>(null)
+  const [selecionado, setSelecionado] = useState<string | null>(inicial && count(inv, inicial) > 0 ? inicial : null)
   const [casa, setCasa] = useState<CasaState | null>(null)
   useEffect(() => { let on = true; void loadCasa().then(s => { if (on) setCasa(s) }); return () => { on = false } }, [])
   const casaAtual = reconciliar(casa || emptyCasa(), inv)
@@ -206,12 +207,14 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
             <span><b lang={lang}>{t.forma}</b>{glossario && <span className="text-muted text-[13px]"> · {t.glosa}</span>}
               <span lang={lang} className="block font-read text-[14px] mt-0.5">{t.frase}</span>
               {glossario && <span className="block text-muted text-[12.5px]">{t.traducao}</span>}
+              {t.fonte && <span className="block text-muted text-[11.5px]">{t.fonte.tipo === 'gravacao' ? 'Gravação da base' : t.fonte.tipo === 'recibo' ? 'Recibo de 1998' : 'Fala na oficina'} · O vidro vermelho</span>}
               {salvo && <span className="block inv-term-saved">{salvo.mesmo ? 'Na revisão desde ' : 'Já está na sua revisão desde '}{new Date(salvo.desde).toLocaleDateString('pt-BR')}{!salvo.mesmo && ' · selecione para anexar este contexto'}</span>}
             </span>
           </label>
         })}</div>
         <button className="btn justify-center" disabled={!selecionados.length || !noIdioma} onClick={salvar}><Icon n="cards" size={18} /> Guardar na revisão{selecionados.length ? ` (${selecionados.length})` : ''}</button>
         {nota && <p className="inv-note text-[13px]" role="status">{nota}</p>}
+        {termos.some(t => t.fonte) && <p className="text-[12px] text-muted">As cartas novas entram em Cards. Após a primeira revisão, o FSRS decide quando voltam a vencer; uma conversa futura pode reencontrar o que você guardou.</p>}
       </> : <p className="text-muted text-[13px]">Este objeto antigo ainda não tem termos curados. Você pode ouvir seu nome e consultar a procedência.</p>}
     </section>
 

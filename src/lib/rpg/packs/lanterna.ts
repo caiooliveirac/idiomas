@@ -12,6 +12,7 @@
 // Não há relógio para consertar: o valor da lanterna está no que ela dizia às pessoas.
 import type { ArcDef } from '../arcos'
 import type { ItemDef } from '../items'
+import type { FichaItem } from '../inventario/types'
 import type { PilotLevel } from '../pilot'
 import type { Edge, QNode, QuestDef } from '../quest'
 import type { StoryPack, StoryScene } from '../stories'
@@ -230,6 +231,41 @@ export const LANTERNA_TERMOS: readonly TermoLanterna[] = [
     fonte: { tipo: 'recibo', quest: LANTERNA_CAP1, no: 'recibo' },
   },
 ] as const
+
+// Fichas do inventário vivo: os termos são os mesmos do fio criativo, não uma
+// segunda lista de palavras. Nada aqui cria cards ou concede aprendizado.
+export const FICHAS_LANTERNA: Record<string, FichaItem> = {
+  [LANTERNA_ID]: {
+    lingua: 'de', categoria: 'colecionavel', figura: 'lanterna',
+    A1: { texto: 'Das ist eine alte Laterne. Das Glas ist rot. Unten steht ein Satz. Unter dem Glas liegt ein alter Beleg.',
+      pt: 'É uma lanterna antiga. O vidro é vermelho. Embaixo há uma frase. Sob o vidro há um recibo antigo.' },
+    B1: { texto: 'Die kleine Laterne aus rotem Glas hat einen Boden aus Messing. Darauf ist ein kurzer Satz eingeritzt. Der gefaltete Beleg stammt aus dem Dezember 1998.',
+      pt: 'A pequena lanterna de vidro vermelho tem uma base de latão. Nela está gravada uma frase curta. O recibo dobrado é de dezembro de 1998.' },
+    cultura: 'Peça fictícia de uma antiga oficina da Konviktstraße. A gravação e o recibo são pistas da história, não documentos históricos reais.',
+    funcao: 'Vire a peça para investigar a inscrição no Diário. Você pode guardá-la na estante ou devolvê-la à janela da oficina na história.',
+    termos: LANTERNA_TERMOS.filter(t => t.itens.includes(LANTERNA_ID)),
+  },
+  [FOTO_ID]: {
+    lingua: 'de', categoria: 'colecionavel', figura: 'foto',
+    A1: { texto: 'Das Foto ist in einem Holzrahmen. Man sieht die alte Laterne am Fenster und zwei Stühle. Hinten steht ein Satz.',
+      pt: 'A foto está numa moldura de madeira. Vê-se a lanterna antiga na janela e duas cadeiras. No verso há uma frase.' },
+    B1: { texto: 'Die gerahmte Kopie zeigt Emils Werkstatt im Jahr 1998: die beleuchtete Laterne am Fenster und eine zweite Tasse vor dem leeren Stuhl. Frau Sommer hat die Gravur auf die Rückseite geschrieben.',
+      pt: 'A cópia emoldurada mostra a oficina de Emil em 1998: a lanterna iluminada na janela e uma segunda xícara diante da cadeira vazia. Frau Sommer copiou a gravação no verso.' },
+    cultura: 'Reprodução fictícia autorizada pela família de Emil na história; uma lembrança pode ter valor sem ser a peça original.',
+    funcao: 'Guarde a reprodução na estante e volte à oficina quando a carta chegar.',
+    termos: LANTERNA_TERMOS.filter(t => t.itens.includes(FOTO_ID)),
+  },
+  [ESTRELA_ID]: {
+    lingua: 'de', categoria: 'colecionavel', figura: 'estrela', evento: 'weihnachtsmarkt',
+    A1: { texto: 'Der Stern ist aus Holz. Toni hat ihn für Sie gemacht. Er passt ans Fenster.',
+      pt: 'A estrela é de madeira. Toni a fez para você. Ela cabe na janela.' },
+    B1: { texto: 'Toni hat den kleinen Stern aus einem Reststück Holz geschnitzt. Er erinnert an die Geschichte vom zweiten Stuhl.',
+      pt: 'Toni entalhou a estrelinha a partir de uma sobra de madeira. Ela lembra a história da segunda cadeira.' },
+    cultura: 'Presente ficcional de um artesão do Weihnachtsmarkt, lembrança da visita, não pagamento por acertar palavras.',
+    funcao: 'Exponha-a em casa como lembrança do reencontro.',
+    termos: [],
+  },
+}
 
 // Handoff para r2t4: um único momento de recuperação com motivo dentro da carta. A seleção
 // semântica do Diário hoje é reconhecimento voluntário, NÃO produção lexical nem nota FSRS.

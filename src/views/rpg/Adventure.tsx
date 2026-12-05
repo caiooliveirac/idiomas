@@ -7,6 +7,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app, go as goView } from '../../state'
+import { flushDelayed } from '../../lib/store'
+import { useHistorico } from './inventario/useHistorico'
+import { LANTERNA_CAP1, LANTERNA_ID, FOTO_ID } from '../../lib/rpg/packs/lanterna'
 import { speak } from '../../lib/claude'
 import { logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
 import { TapText } from '../WordSheet'
@@ -69,6 +72,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     return () => removeEventListener('idiomas:rpg-classe', f)
   }, [])
   const [prov, setProv] = useState<Provenance>({})
+  const registro = useHistorico(st?.inv, prov)
+  const [inspecionar, setInspecionar] = useState<string>()
   const [reprises, setReprises] = useState<string[]>([])
   // eventos do dia, hora do dia e o que está aberto agora (calendar.worldNow): rotas a mais, nunca a única
   // o relógio anda com a janela aberta: a feira fecha, a noite chega, e as rotas mudam junto
@@ -121,7 +126,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
 
   // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
-  if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
+  if (!st || st.run.quest !== def.id || !registro.hist) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
   const scene = story.sceneFor?.(node.id)
@@ -137,7 +142,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       gravarSkills(sk)
       if (subiu.length) setTimeout(() => setMsg(m => `${m ? m + ' · ' : ''}${subiu.map(x => `${x.nome} subiu para ${nivel(sk, x.id)}.`).join(' ')}`), 0)
     }
-    const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, { quando: today(), lugar: nodeOf(def, run.no).lugar, regiao: nodeOf(def, run.no).regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc })
+    const origem = { quando: today(), lugar: node.lugar, regiao: node.regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc }
+    const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, origem)
     if (pv !== prov) { setProv(pv); saveProvenance(pv) }
     // memória da passagem e conclusão do capítulo numa atualização só: a segunda não pode partir do estado antigo
     let w2 = bonds
@@ -161,6 +167,9 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
     }
     if (w2 && w2 !== bonds) commitBonds(w2)
+    if (r.inv !== inv) registro.registrar(inv, r.inv, { ...origem, acao: e0.acao === 'comprar' ? 'comprar' : e0.acao === 'trocar' ? 'trocar' : e0.acao === 'entregar' ? 'entregar' : e0.tomar || e0.montar ? 'usar' : 'obter' }, pv)
+    // O nó e a posse devem sobreviver à recarga logo após a passagem.
+    flushDelayed()
   }
 
   const why = (b: string | null) => b && b.replace(/^falta (\S+)$/, (_, id) => id === 'euro' ? 'dinheiro insuficiente' : `falta ${PILOT_CATALOG.get(id)?.glosa || id}`)
@@ -199,14 +208,14 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
         <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
         <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
-        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'bolsa'} onClick={() => { setInspecionar(undefined); setTab('bolsa') }}>Bolsa</button>
         <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
         <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
         <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
       {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
-        onSkills={s2 => { gravarSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) gravarSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
+        onSkills={s2 => { gravarSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag registro={registro} inspecionar={inspecionar} inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) gravarSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home registro={registro} inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId} lang={lang} inv={inv} prov={prov} onDireta={() => { onClose(); goView('cards') }}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
@@ -223,6 +232,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
           {scene && <CenaNarrativa key={def.id + '/' + node.id} cena={scene} />}
+          {def.id === LANTERNA_CAP1 && ['gravacao', 'recibo', 'fim_casa', 'fim_oficina'].includes(node.id) && (count(inv, LANTERNA_ID) > 0 || count(inv, FOTO_ID) > 0) &&
+            <button className="btn ghost justify-self-start" onClick={() => { setInspecionar(count(inv, LANTERNA_ID) > 0 ? LANTERNA_ID : FOTO_ID); setTab('bolsa') }}><Icon n="bag" size={18} /> Inspecionar a lembrança na Bolsa</button>}
           {run.terminada ? (
             <div className="card p-4">
               <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>

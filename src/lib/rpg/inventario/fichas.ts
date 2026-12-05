@@ -1,4 +1,5 @@
 import { FICHAS_FREIBURG, OFERTAS_FREIBURG } from '../packs/objetos-freiburg'
+import { FICHAS_LANTERNA } from '../packs/lanterna'
 import { LOOT_COLLECTIONS } from '../packs/loot'
 import { MAP_COLLECTION } from '../pilot'
 import { WORLD_CATALOG, WORLD_NPCS } from '../stories'
@@ -11,8 +12,10 @@ import type { Categoria, FichaItem, OfertaLocal } from './types'
 export const COLECOES = [MAP_COLLECTION, ...LOOT_COLLECTIONS]
 export const colecoesDoItem = (id: string) => COLECOES.filter(c => c.produto === id || c.pecas.some(p => p.item === id))
 
+const FICHAS = { ...FICHAS_FREIBURG, ...FICHAS_LANTERNA }
+
 export function fichaDe(d: ItemDef, origem?: Origin): FichaItem {
-  if (FICHAS_FREIBURG[d.id]) return FICHAS_FREIBURG[d.id]
+  if (FICHAS[d.id]) return FICHAS[d.id]
   const lingua = ['carte-ouest', 'notiz-fr'].includes(d.id) ? 'fr' : WORLD_NPCS[d.origem]?.lingua || origem?.regiao?.split('-')[0] || 'de'
   const categoria: Categoria = d.protegido || d.kind === 'fragmento' ? 'missao' : d.kind === 'lembranca' || colecoesDoItem(d.id).length ? 'colecionavel' : d.kind === 'documento' || d.kind === 'receita' ? 'aprendizado' : 'colecionavel'
   const texto = { texto: d.nome, pt: d.glosa }
@@ -24,7 +27,7 @@ export function fichaDe(d: ItemDef, origem?: Origin): FichaItem {
 }
 
 export const fichaDoItem = (id: string, origem?: Origin) => { const d = WORLD_CATALOG.get(id); return d && fichaDe(d, origem) }
-export const nomeItem = (id: string) => FICHAS_FREIBURG[id]?.nome || WORLD_CATALOG.get(id)?.nome || id
+export const nomeItem = (id: string) => FICHAS[id]?.nome || WORLD_CATALOG.get(id)?.nome || id
 export const textoNoNivel = (ficha: FichaItem, nivel: string | undefined) => /^([BC])/.test(nivel || '') ? ficha.B1 : ficha.A1
 
 /** Contrato de leitura para interiores/fachadas (#317). IDs das rotinas, alias para a padaria e o evento.
