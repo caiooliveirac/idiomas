@@ -23,8 +23,9 @@ export const FOTO_ID = 'lanterna-foto'
 export const ESTRELA_ID = 'lanterna-estrela'
 export const LANTERNA_CAP1 = 'lanterna-1'
 export const LANTERNA_CAP2 = 'lanterna-2'
-const PORTA = 'Konviktstraße, porta da oficina Sommer'
-const OFICINA = 'Konviktstraße, interior da oficina Sommer'
+export const LANTERNA_BILHETE = 'lanterna-carta-aberta'
+const PORTA = 'Uhrenwerkstatt Sommer · porta na Konviktstraße'
+const OFICINA = 'Uhrenwerkstatt Sommer · interior da oficina'
 const ANTIQUARIO = 'Antiquariat Brandt, balcão'
 const ARQUIVO = 'Stadtarchiv, sala de leitura'
 const MERCADO = 'Rathausplatz, banca do Toni Wehrle'
@@ -32,9 +33,9 @@ const MERCADO = 'Rathausplatz, banca do Toni Wehrle'
 export const LANTERNA_ARCO: ArcDef = {
   id: 'lanterna', titulo: 'A lanterna da segunda cadeira', tipo: 'historia', lugar: PORTA,
   capitulos: [
-    { quest: LANTERNA_CAP1, titulo: 'O vidro vermelho', gancho: 'Na vitrine de uma relojoaria há uma luz que não marca hora nenhuma. A Frau Sommer quer mostrar algo.' },
+    { quest: LANTERNA_CAP1, titulo: 'O vidro vermelho', gancho: 'Entre os relógios da vitrine de Sommer há uma luz vermelha que não marca hora nenhuma. Ela faz sinal para você.' },
     { quest: LANTERNA_CAP2, titulo: 'Depois do expediente', depoisDe: 2,
-      gancho: 'A Frau Sommer vai receber uma carta sobre a fotografia das duas cadeiras. Ela deixou o bule na oficina: volte para tomarem chá quando a carta chegar.' },
+      gancho: 'Sommer espera uma carta sobre a fotografia das duas cadeiras. Prometeu guardar uma xícara para você.' },
   ],
 }
 
@@ -66,11 +67,15 @@ export const LANTERNA_MEMORIA = {
       de: 'Die rote Laterne steht wieder am Fenster. Jeder, der vorbeigeht, kann sie sehen. Schön, dass Sie sie hiergelassen haben.',
       pt: 'A lanterna vermelha voltou à janela. Quem passar pode vê-la. Que bom que você a deixou aqui.',
     },
+    'lanterna-segunda-cadeira': {
+      de: 'Seit unserem Gespräch steht neben der Werkbank wieder eine zweite Tasse. Klingeln Sie ruhig, wenn Sie vorbeikommen.',
+      pt: 'Desde nossa conversa, voltou a haver uma segunda xícara ao lado da bancada. Pode tocar a campainha quando passar.',
+    },
   },
   'toni-wehrle': {
     'lanterna-estrela-feita': {
-      de: 'Na, hängt der kleine Stern noch bei Ihnen? Den habe ich nur einmal geschnitzt, für Ihre Geschichte mit Frau Sommer.',
-      pt: 'E aí, a estrelinha ainda está na sua casa? Só entalhei uma, para a sua história com a Frau Sommer.',
+      de: 'Na, wie geht es Ihnen? Den kleinen Stern habe ich nur einmal geschnitzt, für Ihre Geschichte mit Frau Sommer.',
+      pt: 'E aí, como vai? Só entalhei uma estrelinha dessas, para a sua história com a Frau Sommer.',
     },
   },
 }
@@ -87,31 +92,31 @@ const cena = (
 })
 
 export const LANTERNA_CENAS: Record<string, Cena> = {
-  porta: cena('frau-sommer', 'Ela afasta a cortina da vitrine e abre a porta.',
-    'Guten Tag. Kommen Sie herein! Ich habe heute keine Uhr für Sie. Schauen Sie mal hier.',
-    'Bom dia. Entre! Hoje não tenho um relógio para você. Olhe só aqui.',
-    'Gut, dass Sie vorbeikommen. Die Uhr auf dem Tisch kann warten. Ich habe etwas bekommen, das mir seit gestern keine Ruhe lässt. Kommen Sie herein.',
-    'Que bom que você passou. O relógio na mesa pode esperar. Recebi uma coisa que não me sai da cabeça desde ontem. Entre.'),
+  porta: cena('frau-sommer', 'Entre os relógios da vitrine, uma luz vermelha. A campainha tilinta; Sommer espia pela porta.',
+    'Ach, guten Tag! Heute zeige ich Ihnen etwas anderes. Kommen Sie herein.',
+    'Ah, bom dia! Hoje quero mostrar uma coisa diferente. Entre.',
+    'Ach, gut, dass Sie vorbeikommen. Die Uhr auf dem Tisch kann warten. Ich habe da etwas Seltsames gefunden. Kommen Sie herein.',
+    'Ah, que bom que você passou. O relógio na mesa pode esperar. Encontrei uma coisa curiosa. Entre.'),
   bancada: cena('frau-sommer', 'Uma lanterna do tamanho de uma mão; o vidro vermelho colore a luz da bancada.',
-    'Das ist eine alte Laterne. Herr Brandt hat sie mir geschenkt. Sie ist für Sie. Aber woher kommt sie?',
-    'É uma lanterna antiga. O Herr Brandt me deu de presente. É para você. Mas de onde ela veio?',
-    'Herr Brandt hat mir gestern diese alte Laterne aus einer Kiste mitgebracht. Ich darf sie verschenken. Nehmen Sie sie ruhig mit. Vielleicht finden Sie heraus, woher sie stammt. Unten ist etwas eingeritzt.',
-    'Ontem o Herr Brandt me trouxe esta lanterna antiga de uma caixa. Posso dá-la de presente. Pode ficar com ela. Talvez você descubra de onde veio. Tem algo gravado embaixo.'),
-  gravacao: cena(undefined, 'Gravação na base de latão, gasta pelos dedos. As letras ainda se veem.',
+    'Das ist eine alte Laterne. Herr Brandt hat sie mir gebracht. Möchten Sie sie haben? Sehen Sie mal, da unten!',
+    'É uma lanterna antiga. O Herr Brandt a trouxe para mim. Quer ficar com ela? Olhe só, aqui embaixo!',
+    'Herr Brandt hat mir diese alte Laterne aus einer Kiste mitgebracht. Wenn sie Ihnen gefällt, dürfen Sie sie behalten. Nur eins würde mich interessieren: Wer hat das da unten eingeritzt?',
+    'O Herr Brandt me trouxe esta lanterna antiga de uma caixa. Se você gostar, pode ficar com ela. Só queria saber uma coisa: quem gravou isso aqui embaixo?'),
+  gravacao: cena(undefined, 'Gravação na base de latão, gasta pelos dedos. Sob o vidro aparece a ponta de um papel.',
     'Ein Platz ist frei.', 'Há um lugar livre.'),
   recibo: cena(undefined, 'Recibo dobrado dentro da lanterna, com o carimbo do Antiquariat Brandt.',
     'Antiquariat Brandt · 18.12.1998\nLaterne, rotes Glas. Bezahlt. Abholung nach Ladenschluss.',
     'Antiquariat Brandt · 18/12/1998\nLanterna, vidro vermelho. Pago. Retirada após o fechamento da loja.'),
-  brandt: cena('herr-brandt', 'O antiquário abre o livro de vendas. Passa o dedo por uma linha; parece reconhecer a data.',
-    'Ja, die Laterne! Ich habe sie 1998 an Emil Berger verkauft. Er war Frau Sommers Meister. Frau Lenz hat alte Fotos.',
-    'Sim, a lanterna! Vendi a Emil Berger em 1998. Ele foi o mestre da Frau Sommer. A Frau Lenz tem fotos antigas.',
-    'Das rote Glas, Dezember 1998 … ja, Emil Berger hat sie hier gekauft. Er war der Meister, bei dem Frau Sommer gelernt hat. Seine Tochter hat mir vor Kurzem eine Kiste mit alten Sachen gebracht. Die Familienfotos hat sie dem Stadtarchiv überlassen. Fragen Sie Frau Lenz.',
-    'O vidro vermelho, dezembro de 1998… sim, Emil Berger comprou aqui. Foi o mestre com quem a Frau Sommer aprendeu. Há pouco, a filha dele me trouxe uma caixa de coisas antigas. As fotos da família ficaram com o arquivo da cidade. Pergunte à Frau Lenz.'),
-  arquivo: cena('dr-lenz', 'Ela pousa uma reprodução autorizada da fotografia sobre a mesa, sem tocar no original.',
-    'Das Foto ist von 1998. Die Laterne steht am Fenster. Da sind zwei Stühle. Einer ist leer. Ich frage Emils Tochter.',
-    'A foto é de 1998. A lanterna está à janela. Há duas cadeiras. Uma está vazia. Vou perguntar à filha do Emil.',
-    'Auf diesem Foto vom Dezember 1998 steht genau Ihre Laterne im Fenster. Hinter Emil sieht man einen zweiten Stuhl, vor dem sogar eine Tasse steht. Wem der Stuhl gehörte, weiß ich nicht. Die Tochter hat die Bilder zur Ansicht freigegeben. Ich frage sie danach und lasse Frau Sommer die Antwort zukommen.',
-    'Nesta foto de dezembro de 1998 está justamente a sua lanterna na janela. Atrás do Emil vê-se outra cadeira, com até uma xícara à frente. Não sei de quem era a cadeira. A filha autorizou a consulta das imagens. Vou perguntar e passar a resposta à Frau Sommer.'),
+  brandt: cena('herr-brandt', 'Ao balcão do Antiquariat Brandt, ele sopra a poeira de um livro de vendas. Encontra a data.',
+    'Ach, die rote Laterne! Hier: Emil Berger. Frau Sommer hat bei ihm gelernt. Fragen Sie Frau Lenz im Stadtarchiv. Sie hat alte Fotos.',
+    'Ah, a lanterna vermelha! Aqui: Emil Berger. Sommer aprendeu com ele. Pergunte à Frau Lenz no Stadtarchiv. Ela tem fotos antigas.',
+    'Das rote Glas, Dezember 1998 … da steht es, Emil Berger. Bei ihm hat Frau Sommer gelernt. Seine Tochter hat mir die Kiste mitgebracht. Die Fotos der Familie sind im Stadtarchiv. Frau Lenz hilft Ihnen bestimmt weiter.',
+    'O vidro vermelho, dezembro de 1998… está aqui, Emil Berger. Sommer aprendeu com ele. A filha dele me trouxe a caixa. As fotos da família estão no arquivo da cidade. A Frau Lenz certamente vai saber ajudar.'),
+  arquivo: cena('dr-lenz', 'Na sala de leitura do Stadtarchiv, Lenz desliza uma cópia autorizada da foto. Um reflexo vermelho, duas cadeiras, duas xícaras.',
+    'Da ist Ihre Laterne! Das Foto ist von 1998. Zwei Stühle, zwei Tassen. Für wen ist die zweite Tasse? Ich frage Emils Tochter.',
+    'Ali está a sua lanterna! A foto é de 1998. Duas cadeiras, duas xícaras. Para quem é a segunda xícara? Vou perguntar à filha de Emil.',
+    'Sehen Sie den roten Fleck am Fenster? Das ist Ihre Laterne. Dezember 1998. Und hier: eine zweite Tasse, vor einem leeren Stuhl. Emils Tochter hat uns die Kopie erlaubt. Ich frage sie, wer dort saß, und schreibe Frau Sommer.',
+    'Está vendo a mancha vermelha na janela? É a sua lanterna. Dezembro de 1998. E aqui: uma segunda xícara, diante de uma cadeira vazia. A filha de Emil autorizou a cópia. Vou perguntar quem sentava ali e escrever à Sommer.'),
   cliente: cena('dr-lenz', 'A historiadora inclina a fotografia para você ver a mesa.',
     'Ein Kunde? Vielleicht. Aber sehen Sie die Tasse? Keine Uhr, keine Werkzeuge.',
     'Um cliente? Talvez. Mas está vendo a xícara? Nenhum relógio, nenhuma ferramenta.',
@@ -152,30 +157,30 @@ export const LANTERNA_CENAS: Record<string, Cena> = {
     'Está vendo? A lanterna voltou para cá. Uma vizinha já veio tomar chá.',
     'Seit die Laterne wieder am Fenster steht, hat eine Nachbarin schon angeklopft. Sie dachte, ich hätte Besuch. Ich habe ihr einfach eine Tasse hingestellt. Ihr Foto ist hoffentlich gut angekommen.',
     'Desde que a lanterna voltou à janela, uma vizinha já bateu. Achava que eu tinha visita. Simplesmente coloquei uma xícara para ela. Espero que sua foto tenha chegado bem.'),
-  pergunta: cena('frau-sommer', 'Ela pega um lápis e vira uma cartolina em branco. A carta da filha ainda está dobrada.',
-    'Was stand noch mal unten auf der Laterne? Ich möchte es hier aufschreiben.',
-    'O que mesmo estava escrito embaixo da lanterna? Quero anotar aqui.',
-    'Bevor ich den Brief vorlese: Wissen Sie noch, was unten auf der Laterne stand? Ich würde diesen Satz gern auf die kleine Karte schreiben.',
-    'Antes de eu ler a carta: você ainda lembra o que estava escrito embaixo da lanterna? Gostaria de escrever essa frase no cartão.'),
+  pergunta: cena('frau-sommer', 'Sommer empurra uma xícara para você e tira um cartão em branco da gaveta.',
+    'Wissen Sie noch, was da unten auf der Laterne stand? Das möchte ich ans Fenster stellen.',
+    'Você ainda lembra o que estava escrito embaixo da lanterna? Quero colocar isso na janela.',
+    'Ich möchte den alten Spruch wieder ans Fenster stellen. Wissen Sie noch, was wir unten auf der Laterne gelesen haben?',
+    'Quero colocar a frase antiga de volta na janela. Você ainda lembra o que lemos embaixo da lanterna?'),
   pista: cena('frau-sommer', 'Ela aponta para a fotografia, não para o texto.',
-    'Denken Sie an die zwei Stühle auf dem Foto. Einer ist leer.',
-    'Pense nas duas cadeiras da foto. Uma está vazia.',
-    'Denken Sie an die beiden Stühle auf dem alten Foto. Auf dem einen hat noch niemand gesessen. Was könnte man jemandem damit sagen?',
-    'Pense nas duas cadeiras da foto antiga. Ninguém se sentou em uma delas. O que se poderia dizer a alguém com isso?'),
+    'Schauen Sie, die zwei Stühle auf dem Foto. Einer ist noch leer. Da kann sich jemand setzen.',
+    'Olhe, as duas cadeiras na foto. Uma ainda está vazia. Alguém pode se sentar ali.',
+    'Hier auf dem Foto steht schon eine zweite Tasse. Nur auf dem Stuhl davor sitzt noch niemand. Seltsam, nicht wahr?',
+    'Aqui na foto já há uma segunda xícara. Só não tem ninguém na cadeira à frente dela. Curioso, não é?'),
   resposta: cena('frau-sommer', 'O lápis espera, pousado sobre o cartão.',
-    'Was meinen Sie?', 'O que você acha?',
-    'Wie lautete der Satz sinngemäß?', 'Qual era o sentido da frase?'),
-  lembrou: cena('frau-sommer', 'Ela escreve devagar, com um sorriso pequeno.',
-    'Ja! Ein Platz ist frei. Genau so. Danke.',
-    'Sim! Há um lugar livre. Isso mesmo. Obrigada.',
-    'Richtig. Ein Platz ist frei. So stand es da. Merkwürdig, diesen Satz habe ich jahrelang nicht mehr gehört.',
-    'Isso mesmo. Há um lugar livre. Era o que dizia. Curioso, fazia anos que eu não ouvia essa frase.'),
-  anotacao: cena('frau-sommer', 'Ela abre a anotação que vocês fizeram na primeira visita. Não há nada a refazer.',
-    'Kein Problem. Hier steht es: Ein Platz ist frei. So, jetzt der Brief.',
-    'Não tem problema. Está aqui: há um lugar livre. Bem, agora a carta.',
-    'Zum Glück haben wir die Gravur damals abgeschrieben. Sehen Sie: Ein Platz ist frei. Gut, dann kann ich Ihnen jetzt den Brief zeigen.',
-    'Ainda bem que copiamos a gravação naquela vez. Veja: há um lugar livre. Pronto, agora posso te mostrar a carta.'),
-  segredo: cena('frau-sommer', 'Ela abre a carta da filha de Emil. Quando acaba de ler, não olha para a lanterna, mas para a cadeira.',
+    'Was glauben Sie?', 'O que você acha?',
+    'Was wollte Emil damit sagen, meinen Sie?', 'O que você acha que Emil queria dizer?'),
+  lembrou: cena('frau-sommer', 'Ela encosta o cartão já escrito no parapeito e aproxima o envelope.',
+    'Ein Platz ist frei. So. Jetzt lesen wir den Brief.',
+    'Há um lugar livre. Pronto. Agora lemos a carta.',
+    'Ein Platz ist frei. Jetzt steht es wieder am Fenster. Sehen wir einmal, was Emils Tochter schreibt.',
+    'Há um lugar livre. Agora volta a ficar na janela. Vejamos o que a filha de Emil escreve.'),
+  anotacao: cena('frau-sommer', 'Ela passa o papel da primeira visita para junto do cartão e pega o envelope.',
+    'Da ist unser Zettel: Ein Platz ist frei. Jetzt der Brief.',
+    'Aqui está nosso papel: há um lugar livre. Agora, a carta.',
+    'Hier steht es auf unserem alten Zettel: Ein Platz ist frei. Jetzt möchte ich Ihnen den Brief zeigen.',
+    'Aqui está na nossa anotação antiga: há um lugar livre. Agora quero lhe mostrar a carta.'),
+  segredo: cena('frau-sommer', 'Ela desdobra a carta da filha de Emil. Ao terminar, vira um pedaço de papel, escreve algumas linhas e o entrega a você.',
     'Emil hat die Laterne für mich ins Fenster gestellt. Ich war neu hier und oft allein. Das Licht hieß: Komm herein, iss mit mir. Ich dachte immer, der Stuhl war für seine Tochter. Aber Emil hat auf mich gewartet.',
     'Emil pôs a lanterna na janela para mim. Eu era nova aqui e ficava muito sozinha. A luz queria dizer: entre, coma comigo. Sempre pensei que a cadeira fosse para a filha dele. Mas Emil estava esperando por mim.',
     'Seine Tochter schreibt: „Papa hat die Laterne gekauft, weil du abends immer allein nach Hause gingst. Wenn das rote Licht brannte, solltest du wissen, dass du zum Essen bleiben durftest, ohne erst fragen zu müssen.“ Ich dachte damals, er wartete auf sie. Dabei hat er auf mich gewartet. Fast dreißig Jahre später verstehe ich das erst.',
@@ -190,11 +195,16 @@ export const LANTERNA_CENAS: Record<string, Cena> = {
     'Para a sua história com a Frau Sommer. Uma estrelinha. Talvez alguém a veja na janela.',
     'Frau Sommer hat mir von Ihrem Besuch erzählt. Ich hatte noch ein schönes Stück Holz übrig. Daraus ist dieser Stern geworden, für Sie, als Erinnerung an den zweiten Stuhl. Manchmal reicht ein kleines Zeichen.',
     'A Frau Sommer me contou da sua visita. Sobrou um belo pedaço de madeira. Dele nasceu esta estrela, para você, como lembrança da segunda cadeira. Às vezes basta um pequeno sinal.'),
-  fim: cena('frau-sommer', 'Do lado de fora, vê-se a cadeira junto à bancada. A porta não precisa estar aberta o tempo todo para se saber que alguém é bem-vindo.',
-    'Bis bald. Die Tür finden Sie ja.',
+  fim: cena('frau-sommer', 'Do lado de fora, você ainda vê a cadeira junto à bancada.',
+    'Bis bald. Sie wissen ja, wo die Tür ist.',
     'Até logo. Você sabe onde fica a porta.',
     'Auf Wiedersehen. Wenn Sie mal Zeit haben, kennen Sie ja die Tür. Und den Stuhl.',
     'Até logo. Quando tiver tempo, você sabe onde fica a porta. E a cadeira.'),
+  fim_mercado: cena('toni-wehrle', 'As luzes das barracas se acendem. Lá adiante, a rua para a oficina.',
+    'Grüßen Sie Frau Sommer von mir. Bis bald!',
+    'Mande lembranças à Frau Sommer. Até logo!',
+    'Grüßen Sie Frau Sommer von mir, wenn Sie sie wiedersehen. Wir laufen uns sicher mal wieder über den Weg.',
+    'Mande lembranças à Frau Sommer quando a vir de novo. Com certeza ainda vamos nos encontrar por aí.'),
 }
 
 // Dados de conteúdo, não cards nem agenda. Compatíveis com os campos editoriais de #324;
@@ -237,22 +247,22 @@ export const LANTERNA_TERMOS: readonly TermoLanterna[] = [
 export const FICHAS_LANTERNA: Record<string, FichaItem> = {
   [LANTERNA_ID]: {
     lingua: 'de', categoria: 'colecionavel', figura: 'lanterna',
-    A1: { texto: 'Das ist eine alte Laterne. Das Glas ist rot. Unten steht ein Satz. Unter dem Glas liegt ein alter Beleg.',
-      pt: 'É uma lanterna antiga. O vidro é vermelho. Embaixo há uma frase. Sob o vidro há um recibo antigo.' },
-    B1: { texto: 'Die kleine Laterne aus rotem Glas hat einen Boden aus Messing. Darauf ist ein kurzer Satz eingeritzt. Der gefaltete Beleg stammt aus dem Dezember 1998.',
-      pt: 'A pequena lanterna de vidro vermelho tem uma base de latão. Nela está gravada uma frase curta. O recibo dobrado é de dezembro de 1998.' },
+    A1: { texto: 'Das Glas ist rot. Herr Brandt hat Frau Sommer diese alte Laterne gebracht. Unten steht ein Satz. Im Inneren liegt ein alter Beleg.',
+      pt: 'O vidro é vermelho. Herr Brandt trouxe esta lanterna antiga para Frau Sommer. Embaixo há uma frase. Dentro há um recibo antigo.' },
+    B1: { texto: 'Herr Brandt brachte die kleine Laterne aus rotem Glas zu Frau Sommer. In den Messingboden ist ein Satz eingeritzt. Dazu gehört ein gefalteter Beleg vom Dezember 1998. Die Ränder des Papiers sind ganz weich.',
+      pt: 'Herr Brandt levou a pequena lanterna de vidro vermelho à Frau Sommer. Há uma frase gravada na base de latão. Um recibo dobrado de dezembro de 1998 acompanha a peça. As bordas do papel estão macias.' },
     cultura: 'Peça fictícia de uma antiga oficina da Konviktstraße. A gravação e o recibo são pistas da história, não documentos históricos reais.',
-    funcao: 'Vire a peça para investigar a inscrição no Diário. Você pode guardá-la na estante ou devolvê-la à janela da oficina na história.',
+    funcao: 'Na estante de casa, ou na janela de Sommer: você escolhe onde essa luz vai morar.',
     termos: LANTERNA_TERMOS.filter(t => t.itens.includes(LANTERNA_ID)),
   },
   [FOTO_ID]: {
     lingua: 'de', categoria: 'colecionavel', figura: 'foto',
-    A1: { texto: 'Das Foto ist in einem Holzrahmen. Man sieht die alte Laterne am Fenster und zwei Stühle. Hinten steht ein Satz.',
-      pt: 'A foto está numa moldura de madeira. Vê-se a lanterna antiga na janela e duas cadeiras. No verso há uma frase.' },
-    B1: { texto: 'Die gerahmte Kopie zeigt Emils Werkstatt im Jahr 1998: die beleuchtete Laterne am Fenster und eine zweite Tasse vor dem leeren Stuhl. Frau Sommer hat die Gravur auf die Rückseite geschrieben.',
-      pt: 'A cópia emoldurada mostra a oficina de Emil em 1998: a lanterna iluminada na janela e uma segunda xícara diante da cadeira vazia. Frau Sommer copiou a gravação no verso.' },
+    A1: { texto: 'Frau Lenz hat das Foto gefunden. Frau Sommer hat es in einen Holzrahmen gesteckt. Jetzt steht die Laterne wieder in ihrer Werkstatt. Auf der Rückseite des Fotos steht ein Satz.',
+      pt: 'Frau Lenz encontrou a foto. Frau Sommer a pôs numa moldura de madeira. Agora a lanterna fica de novo na oficina dela. No verso da foto há uma frase.' },
+    B1: { texto: 'Die gerahmte Kopie aus dem Stadtarchiv zeigt Emils Werkstatt im Jahr 1998. Als Sie die Laterne am Fenster zurückließen, gab Frau Sommer Ihnen das Foto. Auf die Rückseite hat sie die Gravur geschrieben.',
+      pt: 'A cópia emoldurada do Stadtarchiv mostra a oficina de Emil em 1998. Quando você deixou a lanterna na janela, Frau Sommer lhe deu a foto. No verso ela copiou a gravação.' },
     cultura: 'Reprodução fictícia autorizada pela família de Emil na história; uma lembrança pode ter valor sem ser a peça original.',
-    funcao: 'Guarde a reprodução na estante e volte à oficina quando a carta chegar.',
+    funcao: 'Um lugar na estante para a visita ao Stadtarchiv e para a escolha de deixar a luz acesa na oficina.',
     termos: LANTERNA_TERMOS.filter(t => t.itens.includes(FOTO_ID)),
   },
   [ESTRELA_ID]: {
@@ -304,12 +314,12 @@ export function lanternaQuest1(): QuestDef {
         ], false),
       n('bancada', OFICINA, 'Não há ponteiros, nem marca de fabricante. Ela pede que você descubra de onde veio a lanterna antes de lhe dar um novo lugar.',
         H('Olhe a peça de perto.', 'Vire a lanterna sobre o pano da bancada.', 'Há letras gastas na base.', 'unten = embaixo.', 'Examine a gravação; não precisa abrir a peça.'), [
-          ir('lanterna-virar', 'Aceitar a lanterna, virá-la sobre o pano e ler as letras', 'gravacao', { acao: 'pegar', npc: 'frau-sommer', ...ganha }),
+          ir('lanterna-virar', 'Aceitar a lanterna, virá-la e ler as letras', 'gravacao', { acao: 'pegar', npc: 'frau-sommer', ...ganha }),
           ir('lanterna-pacote', 'Se ela estiver ocupada, pegar a peça que reservou e examiná-la', 'gravacao', { acao: 'pegar', ...ganha }),
         ]),
       n('gravacao', OFICINA, 'Uma frase em vez de um nome. Sob o vidro há um papel dobrado, preso há anos.',
         H('A frase parece um recado, não uma assinatura.', 'Examine também o papel.', 'Há um carimbo e uma data.', 'Platz = lugar (para sentar); frei = livre.', 'Abra o recibo para descobrir de onde veio a lanterna.'), [
-          ir('lanterna-recibo', 'Desdobrar o recibo com cuidado', 'recibo', { acao: 'ler' }),
+          ir('lanterna-recibo', 'Desdobrar o recibo', 'recibo', { acao: 'ler' }),
         ]),
       n('recibo', OFICINA, 'O carimbo liga a peça ao antiquário. Que dia foi esse, e o que havia de estranho na retirada?',
         H('O carimbo identifica quem vendeu a peça.', 'Procure o Antiquariat Brandt.', 'Leve a data e a anotação do horário.', 'nach Ladenschluss = depois do fechamento da loja.', 'Compare o recibo com o livro de vendas do Herr Brandt.'), [
@@ -318,31 +328,31 @@ export function lanternaQuest1(): QuestDef {
         ]),
       n('brandt', ANTIQUARIO, 'O Herr Brandt localiza a venda antiga. A filha do comprador permitiu que ele repassasse a peça; só as fotos foram para o arquivo. Há uma pista de quem recebeu a lanterna.',
         H('O nome de Emil Berger aparece no registro.', 'A Dr. Lenz tem acesso às fotos.', 'Leve a data do recibo ao arquivo.', 'Fotos = fotos; Uhrmacher = relojoeiro.', 'Consultar a reprodução que a historiadora separou.'), [
-          ir('lanterna-ir-arquivo', 'Combinar uma consulta com a Dr. Lenz no Stadtarchiv', 'arquivo', { acao: 'perguntar', npc: 'dr-lenz', ...lembraFoto }),
+          ir('lanterna-ir-arquivo', 'Procurar a Dr. Lenz no Stadtarchiv', 'arquivo', { acao: 'perguntar', npc: 'dr-lenz', ...lembraFoto }),
           ir('lanterna-copia-arquivo', 'Pedir por escrito a cópia autorizada do arquivo', 'arquivo', { acao: 'ler', ...lembraFoto }),
           ir('lanterna-rever-recibo', 'Conferir o recibo antes de sair', 'recibo'),
         ]),
       n('arquivo', ARQUIVO, 'Na foto de 1998, o reflexo vermelho recorta duas cadeiras da mesma oficina. Uma xícara espera diante da cadeira vazia. A historiadora vai perguntar à filha do relojoeiro sobre a cena.',
         H('A lanterna aparece na janela, não na bancada.', 'A foto e a inscrição se complementam.', 'Uma cadeira está vazia. Para quem?', 'Stuhl = cadeira; leer = vazio.', 'Leve a reprodução à Frau Sommer e espere a resposta da família.'), [
-          ir('lanterna-hipotese-cliente', 'Perguntar se Emil esperava um cliente, mesmo depois do expediente', 'cliente', { acao: 'perguntar' }),
-          ir('lanterna-hipotese-visita', 'Perguntar se Emil esperava uma visita', 'visita', { acao: 'perguntar' }),
-          ir('lanterna-voltar', 'Levar a fotografia à oficina', 'escolha'),
+          ir('lanterna-hipotese-cliente', 'Talvez Emil esperasse um cliente?', 'cliente', { acao: 'perguntar' }),
+          ir('lanterna-hipotese-visita', 'Talvez Emil esperasse uma visita?', 'visita', { acao: 'perguntar' }),
+          ir('lanterna-voltar', 'Voltar à oficina com a foto', 'escolha'),
           ir('lanterna-rever-brandt', 'Rever o registro de venda', 'brandt'),
         ]),
       n('cliente', ARQUIVO, 'A hipótese faz sentido, mas a xícara não explica tudo. Lenz prefere esperar a resposta da filha.',
         H('Ainda não há certeza.', 'A historiadora guarda a pergunta.', 'Leve a foto à oficina.', 'Kunde = cliente.', 'Volte com a cópia; a carta esclarecerá a dúvida.'), [
-          ir('lanterna-cliente-voltar', 'Levar a fotografia à oficina', 'escolha'),
+          ir('lanterna-cliente-voltar', 'Voltar à oficina com a foto', 'escolha'),
           ir('lanterna-cliente-rever', 'Olhar novamente a fotografia', 'arquivo'),
         ]),
       n('visita', ARQUIVO, 'Lenz anota sua hipótese junto à data. A pessoa ainda está sem nome.',
         H('Ainda não há certeza.', 'A historiadora guarda a pergunta.', 'Leve a foto à oficina.', 'Besuch = visita.', 'Volte com a cópia; a carta esclarecerá a dúvida.'), [
-          ir('lanterna-visita-voltar', 'Levar a fotografia à oficina', 'escolha'),
+          ir('lanterna-visita-voltar', 'Voltar à oficina com a foto', 'escolha'),
           ir('lanterna-visita-rever', 'Olhar novamente a fotografia', 'arquivo'),
         ]),
       n('escolha', OFICINA, 'A luz vermelha atravessa o vidro sobre a foto. A Frau Sommer lhe oferece duas formas de guardar essa descoberta. Não há escolha certa: uma muda a sua janela, a outra muda a dela.',
         H('O Herr Brandt autorizou que a lanterna fosse sua.', 'A Frau Sommer tem duas cópias da foto, com autorização.', 'Você leva a lanterna ou mantém a peça nesta janela e leva a foto.', 'mitnehmen = levar; hierlassen = deixar aqui.', 'Escolha a lembrança que quer guardar em casa.'), [
           ir('lanterna-guardar', 'Levar a lanterna para casa', 'fim_casa', { acao: 'pegar', lembra: { npc: 'frau-sommer', fato: 'lanterna-em-casa' } }),
-          ir('lanterna-deixar', 'Deixar a lanterna na janela da oficina e levar a fotografia emoldurada', 'fim_oficina',
+          ir('lanterna-deixar', 'Deixar a luz na oficina e levar a foto', 'fim_oficina',
             { acao: 'entregar', requer: { [LANTERNA_ID]: 1 }, tomar: { [LANTERNA_ID]: 1 }, dar: { [FOTO_ID]: 1 }, npc: 'frau-sommer', op: 'destino-lanterna', lembra: { npc: 'frau-sommer', fato: 'lanterna-na-oficina' } }),
           ir('lanterna-rever-foto', 'Olhar a fotografia mais uma vez', 'arquivo'),
         ]),
@@ -356,13 +366,13 @@ const LEMBRA_PISTA = 'lanterna-pista-vista'
 export function lanternaQuest2(): QuestDef {
   return {
     id: LANTERNA_CAP2, version: 1, titulo: 'A lanterna da segunda cadeira · II. Depois do expediente',
-    casa: R, inicio: 'reencontro', fins: ['fim'],
+    casa: R, inicio: 'reencontro', fins: ['fim', 'fim_mercado'],
     nos: [
       n('reencontro', OFICINA, 'Passaram-se alguns dias jogados. A porta se abre antes que você bata. A Frau Sommer o convida a sentar; chegou a resposta da filha de Emil.',
         H('Sente-se com a Frau Sommer.', 'Ela recebeu uma carta, e quer conversar.', 'Você pode contar da lembrança ou apenas se sentar.', 'Brief = carta.', 'Aceite o chá, mesmo sem trazer o objeto.'), [
           ir('lanterna-reencontro-original', 'Contar como ficou a lanterna em casa', 'em_casa', { acao: 'perguntar', requer: { [LANTERNA_ID]: 1 } }),
           ir('lanterna-reencontro-foto', 'Olhar a lanterna na janela e contar da fotografia', 'na_oficina', { acao: 'perguntar', requer: { [FOTO_ID]: 1 } }),
-          ir('lanterna-reencontro-neutro', 'Sentar e aceitar uma xícara de chá', 'pergunta', { acao: 'perguntar' }),
+          ir('lanterna-reencontro-neutro', 'Puxar a cadeira', 'pergunta', { acao: 'perguntar' }),
         ], false),
       n('em_casa', OFICINA, 'A fotografia ganhou um lugar na oficina. A outra lembrança está com você.',
         H('Agora vocês têm algo em comum.', 'Escute o que ela quer escrever.', 'Ela tem um cartão novo.', 'Foto = fotografia.', 'Aproxime a cadeira.'), [
@@ -378,7 +388,7 @@ export function lanternaQuest2(): QuestDef {
           ir('lanterna-recuperacao-certa', 'Contar a frase que lembrou', 'lembrou', { acao: 'perguntar' }),
           ir('lanterna-relembrar', 'Tentar lembrar o sentido da frase', 'resposta', { acao: 'perguntar' }),
           ir('lanterna-pedir-pista', 'Pedir uma pista', 'pista', { acao: 'perguntar', marca: [LEMBRA_PISTA] }),
-          ir('lanterna-consultar', 'Não lembro agora. Podemos consultar a anotação?', 'anotacao', { acao: 'perguntar' }),
+          ir('lanterna-consultar', 'Vamos ver a anotação juntos', 'anotacao', { acao: 'perguntar' }),
         ]),
       n('pista', OFICINA, 'A Frau Sommer vira a fotografia na sua direção. Espera, sem pressa.',
         H('Olhe as duas cadeiras.', 'Ela dá uma pista sem ler a gravação.', 'Pense no que alguém diria a um visitante.', 'Você pode consultar a anotação.', 'Não precisa adivinhar. A anotação está na mesa.'), [
@@ -394,15 +404,16 @@ export function lanternaQuest2(): QuestDef {
         ]),
       n('lembrou', OFICINA, 'A Frau Sommer completa o cartão e coloca o envelope entre vocês.',
         H('A frase voltou.', 'Agora ela pode ler a carta.', 'O cartão recebe as palavras da gravação.', 'Genau so = exatamente assim.', 'Escute a resposta da filha de Emil.'), [
-          ir('lanterna-abrir-carta', 'Ouvir o que a filha de Emil escreveu', 'segredo', { acao: 'ouvir' }),
+          ir('lanterna-abrir-carta', 'Ouvir a carta com Sommer', 'segredo', { acao: 'ouvir', marca: [LANTERNA_BILHETE], lembra: { npc: 'frau-sommer', fato: 'lanterna-segunda-cadeira' } }),
         ]),
       n('anotacao', OFICINA, 'Vocês encontram a frase anotada. Ela completa o cartão, sem pedir que você tente de novo.',
         H('Vocês podem consultar o que descobriram.', 'Ela mesma anota a frase no cartão.', 'Agora vem a resposta da família.', 'Kein Problem = não tem problema.', 'Escute a resposta da filha de Emil.'), [
-          ir('lanterna-abrir-carta-juntos', 'Ouvir o que a filha de Emil escreveu', 'segredo', { acao: 'ouvir' }),
+          ir('lanterna-abrir-carta-juntos', 'Ouvir a carta com Sommer', 'segredo', { acao: 'ouvir', marca: [LANTERNA_BILHETE], lembra: { npc: 'frau-sommer', fato: 'lanterna-segunda-cadeira' } }),
         ]),
       n('segredo', OFICINA, 'Ela tira os óculos e pousa a carta ao lado da xícara. Você pode ficar mais um pouco.',
         H('A inscrição era um convite.', 'A carta conta por que a lanterna estava na janela.', 'A jovem relojoeira não queria incomodar o mestre.', 'allein = sozinho(a).', 'Faça companhia a ela um pouco mais.'), [
           ir('lanterna-ficar-cha', 'Ficar mais um pouco para tomar chá', 'cha', { acao: 'perguntar' }),
+          ir('lanterna-ir-para-casa', 'Agradecer e levar o bilhete para casa', 'fim'),
         ]),
       n('cha', OFICINA, 'O segundo assento não será mais ocupado só por caixas de peças. Se for época do Weihnachtsmarkt, Toni tem uma pequena lembrança desta história; não é preciso ir para concluir.',
         H('A história já está completa.', 'Na janela ficou um cartão para os próximos visitantes.', 'Você pode ir para casa ou passar na banca de Toni.', 'Stern = estrela.', 'Despeça-se, ou visite o mercado de Natal (também em reprise).'), [
@@ -411,10 +422,11 @@ export function lanternaQuest2(): QuestDef {
         ]),
       n('mercado', MERCADO, 'Toni ouviu a história da janela iluminada. Há uma pequena estrela de madeira, entalhada para lembrar essa visita.',
         H('A estrela é um presente, não pagamento.', 'Toni tem uma na banca.', 'A madeira tem um pequeno furo para pendurar.', 'Holzstern = estrela de madeira.', 'Aceite a estrela, ou agradeça e siga para casa.'), [
-          ir('lanterna-aceitar-estrela', 'Aceitar a estrela comemorativa do Toni', 'fim', { acao: 'pegar', npc: 'toni-wehrle', evento: 'weihnachtsmarkt', dar: { [ESTRELA_ID]: 1 }, lembra: { npc: 'toni-wehrle', fato: 'lanterna-estrela-feita' } }),
-          ir('lanterna-mercado-voltar', 'Agradecer e seguir para casa', 'fim'),
+          ir('lanterna-aceitar-estrela', 'Aceitar a estrela comemorativa do Toni', 'fim_mercado', { acao: 'pegar', npc: 'toni-wehrle', evento: 'weihnachtsmarkt', dar: { [ESTRELA_ID]: 1 }, lembra: { npc: 'toni-wehrle', fato: 'lanterna-estrela-feita' } }),
+          ir('lanterna-mercado-voltar', 'Agradecer e seguir para casa', 'fim_mercado'),
         ]),
-      fim('fim', PORTA, 'A oficina fica com uma cadeira a mais. Você fica com uma história que pode levar para casa — ou contar a outra pessoa.'),
+      fim('fim', PORTA, 'A cadeira continua na oficina. Você leva o bilhete e uma história para contar.'),
+      fim('fim_mercado', MERCADO, 'Do calor da oficina às luzes das barracas, a história da segunda cadeira já encontrou mais alguém.'),
     ],
   }
 }
@@ -430,7 +442,7 @@ export const LANTERNA_PACK: StoryPack = {
       id, def, lineFor: () => undefined,
       sceneFor: no => LANTERNA_CENAS[no]?.[level],
       arco: { arc: LANTERNA_ARCO, capitulo: id },
-      fim: id === LANTERNA_CAP1 ? 'A lembrança pode ir para a Casa. O Diário guarda o fio da carta: o reencontro abre após dois novos dias jogados.' : 'A Frau Sommer lembra a sua escolha na aba Pessoas. A sua lembrança continua na Casa ou na Bolsa.',
+      fim: id === LANTERNA_CAP1 ? 'A lembrança é sua. Sommer vai guardar a carta; a porta espera por você depois de dois novos dias jogados.' : 'Na Casa ficou o bilhete de Sommer. Na oficina, uma xícara à sua espera.',
     }
   },
 }

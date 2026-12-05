@@ -15,6 +15,7 @@ import {
   EncontroIndisponivel, type DadosRevisao,
 } from './runtime'
 import { Icon } from '../../world3d/hud/icons'
+import { FiguraItem } from '../inventario/FiguraItem'
 
 const NOTAS = { 1: 'De novo · Again', 2: 'Difícil · Hard', 3: 'Bom · Good', 4: 'Fácil · Easy' }
 const ESTAGIOS = { apresentado: 'Apresentado', compreendido: 'Compreendido', recuperado: 'Recuperado', automatizado: 'Automatizado' }
@@ -38,11 +39,11 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
   const atual = temOpcoes ? escolha : resposta
   const pararDitado = () => { if (caps.dict?.active?.()) caps.dict.stop().catch(() => {}) }
   return (
-    <article className="grid gap-2.5" aria-label="Pedido de revisão por NPC">
+    <article className="grid gap-2.5" aria-label={historia ? "Conversa com Frau Sommer" : "Pedido de revisão por NPC"}>
       <header className="grid gap-1">
-        <div className="text-[12px] text-muted uppercase tracking-wider">{historia ? 'Na oficina, com a carta' : MODALIDADES[cena.modalidade]} · {cena.nivel}</div>
+        {!historia && <div className="text-[12px] text-muted uppercase tracking-wider">{MODALIDADES[cena.modalidade]} · {cena.nivel}</div>}
         <h3 className="display text-[23px] leading-tight">{npc.nome}</h3>
-        <p className="flex items-baseline gap-1.5 text-[13px] text-muted"><Icon n="map" size={14} />{e.lugar}</p>
+        {!historia && <p className="flex items-baseline gap-1.5 text-[13px] text-muted"><Icon n="map" size={14} />{e.lugar}</p>}
       </header>
       {!r && <>
         <p className={historia ? "text-[13.5px] text-muted italic" : "text-[13.5px] leading-snug"}>{cena.motivo}</p>
@@ -52,11 +53,13 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
           <button className="btn sm ghost justify-self-start" onClick={() => falar(e)}><Icon n="sound" size={16} /> {historia ? 'Ouvir a Frau Sommer' : 'Ouvir de novo'}</button>
         </div>
       </>}
-      {r ? (
+      {r && historia ? (
+        <RespostaSommer s={s} historico={historico} busy={busy} onSair={onSair} />
+      ) : r ? (
         <section role="status" className="card p-4 grid gap-2" style={{ borderTop: `3px solid var(--${r.grade === 1 ? 'red' : 'ok'})` }}>
           <div className="flex gap-2 flex-wrap items-baseline">
             <b className="text-[17px]" style={{ color: r.grade === 1 ? 'var(--red)' : 'var(--ok)' }}>
-              {r.grade === 1 ? (pistas === 3 ? 'Resposta revelada' : historia ? 'Vamos olhar a anotação juntos.' : 'Vamos corrigir') : r.independente ? 'Você lembrou!' : 'Termo correto, com apoio'}
+              {r.grade === 1 ? (pistas === 3 ? 'Resposta revelada' : 'Vamos corrigir') : r.independente ? 'Você lembrou!' : 'Termo correto, com apoio'}
             </b>
             <span className="tag">{NOTAS[r.grade]}</span>
           </div>
@@ -66,11 +69,11 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
             <b lang={e.lang} className="font-read text-[24px]">{r.correcao}</b>
             <button className="btn sm ghost ml-2" aria-label="Ouvir resposta" onClick={() => falar(e, r.correcao)}><Icon n="sound" size={16} /></button>
           </div>
-          {!historia && !r.correta && <p className="text-[13px] text-muted">Sentido procurado: {cena.pedido}.</p>}
-          {r.correta && r.grade !== 1 && <p className="text-[13px]">{historia ? s.modo === 'reconhecimento' ? 'Sentido reconhecido, sem produção em alemão.' : 'Forma aceita da gravação.' : 'Forma aceita. O artigo é opcional nesta recuperação.'}</p>}
-          <p className="text-[14px]">{r.grade === 1 ? cena.reparo : cena.sucesso} {!historia && `${npc.nome} vai lembrar da sua ajuda.`}</p>
+          {!r.correta && <p className="text-[13px] text-muted">Sentido procurado: {cena.pedido}.</p>}
+          {r.correta && r.grade !== 1 && <p className="text-[13px]">Forma aceita. O artigo é opcional nesta recuperação.</p>}
+          <p className="text-[14px]">{r.grade === 1 ? cena.reparo : cena.sucesso} {npc.nome} vai lembrar da sua ajuda.</p>
           <p className="text-muted text-[12.5px]">Agenda de Cards atualizada · {ESTAGIOS[estagio(e.lang, e.cardId, historico)]}</p>
-          <button className="btn y" disabled={busy} onClick={onSair}>{historia ? 'Continuar a conversa' : 'Voltar às Pessoas'}</button>
+          <button className="btn y" disabled={busy} onClick={onSair}>Voltar às Pessoas</button>
           <details className="text-[13px] text-muted">
             <summary className="cursor-pointer">Reler o pedido</summary>
             <p lang={e.lang} className="font-read text-[16px] mt-1">{cena.fala}</p>
@@ -78,12 +81,18 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
         </section>
       ) : (
         <form className="grid gap-2.5" onSubmit={ev => { ev.preventDefault(); if (!busy && (atual.trim() || pistas === 3)) { pararDitado(); onResponder(atual, temOpcoes ? 'escolha' : entrada) } }}>
-          <div>
+          {!historia && <div>
             <p className="text-[14px] leading-snug">{cena.acao}</p>
             {(cena.glosa || !cena.fala.includes(cena.pedido)) && <p className="text-[16px] font-semibold">{cena.pedido}</p>}
-          </div>
+          </div>}
           {pistas > 0 && <div className="rounded-lg border p-3 grid gap-1.5 text-[13.5px]" style={{ background: 'var(--soft)' }}>
-            {cena.pistas.slice(0, pistas).map((h, i) => <p key={i}><b>{historia ? 'Pista da fotografia' : `${i + 1}/3 · ${PISTAS[i]}`}:</b> <span lang={historia || i === 2 ? e.lang : undefined}>{h}</span></p>)}
+            {historia ? <>
+              <p className="text-[12.5px] text-muted italic">Sommer aproxima a fotografia.</p>
+              <div className="flex gap-2 items-center">
+                <FiguraItem figura="foto" size={64} />
+                <p lang={e.lang} className="font-read text-[17px] leading-snug">„{cena.pistas[0]}“</p>
+              </div>
+            </> : cena.pistas.slice(0, pistas).map((h, i) => <p key={i}><b>{i + 1}/3 · {PISTAS[i]}:</b> <span lang={i === 2 ? e.lang : undefined}>{h}</span></p>)}
             {historia && cena.pistaGlosa && <p className="text-muted">{cena.pistaGlosa}</p>}
             {historia && <button type="button" className="btn sm ghost justify-self-start" onClick={() => falar(e, cena.pistas[0])}><Icon n="sound" size={16} /> Ouvir a pista</button>}
             {pistas === 3 && <p className="text-muted">A resposta está visível. Se concluir, a nota será De novo; sair não muda o agendamento.</p>}
@@ -91,14 +100,14 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
           {s.consultouFonte && <p className="text-[13px] text-muted">Você voltou à fonte da gravação nesta conversa. Se responder agora, será uma tentativa com a solução consultada; você também pode seguir sem nota.</p>}
           {temOpcoes ? (
             <fieldset disabled={busy} className="grid gap-1.5">
-              <legend className="text-muted text-[12.5px] mb-1">Reconhecimento (não conta como produção)</legend>
+              <legend className="text-muted text-[12.5px] mb-1">{historia ? 'O que a frase queria dizer? (reconhecimento, sem produção em alemão)' : 'Reconhecimento (não conta como produção)'}</legend>
               {cena.opcoes!.map(o => <label key={o} className="card p-2 flex items-center gap-2" lang={cena.reconhecimentoAceita ? "pt" : e.lang}>
                 <input type="radio" name="reconhecer" value={o} checked={escolha === o} onChange={() => setEscolha(o)} />{o}
               </label>)}
             </fieldset>
           ) : (
             <div>
-              <label htmlFor="npc-resposta" className="block text-[13px] font-semibold mb-1">Sua resposta em {byCode(e.lang).pt.toLowerCase()}</label>
+              <label htmlFor="npc-resposta" className="block text-[13px] font-semibold mb-1">{historia ? 'O que você diria a Sommer? (em alemão)' : `Sua resposta em ${byCode(e.lang).pt.toLowerCase()}`}</label>
               <div className="flex items-stretch gap-2" lang={e.lang}>
                 <input id="npc-resposta" className="input min-w-0 flex-1" type="text" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={300}
                   placeholder={historia ? "A frase que você lembra…" : "Termo (artigo opcional)"} disabled={busy} value={resposta} onChange={ev => { setResposta(ev.target.value); setEntrada('texto') }} />
@@ -107,17 +116,63 @@ export function Encontro({ s, busy, historico, onPista, onReconhecer, onResponde
             </div>
           )}
           <button type="submit" className="btn y w-full" disabled={busy || (!atual.trim() && pistas < 3)}>{busy ? 'Aguarde…' : pistas === 3 ? 'Concluir com ajuda' : historia ? 'Responder à Frau Sommer' : 'Entregar resposta'}</button>
-          <div className="flex flex-wrap gap-2">
-            {pistas < (historia ? 1 : 3) && <button type="button" className="btn sm ghost flex-1" disabled={busy} onClick={onPista}>{historia ? 'Pedir uma pista' : `${PISTAS[pistas]} (${pistas + 1}/3)`}</button>}
-            {historia && <button type="button" className="btn sm ghost" disabled={busy} onClick={() => { pararDitado(); onResponder('Não lembro', 'texto') }}>Não lembro agora</button>}
-            <button type="button" className="btn sm ghost" disabled={busy} onClick={onSair}>{historia ? 'Só acompanhar (sem nota)' : 'Agora não'}</button>
+          <div className={'flex flex-wrap gap-2' + (historia ? ' rpg-reencontro-acoes' : '')}>
+            {pistas < (historia ? 1 : 3) && <button type="button" className="btn sm ghost flex-1" disabled={busy} onClick={onPista}>{historia ? 'Olhar a foto' : `${PISTAS[pistas]} (${pistas + 1}/3)`}</button>}
+            {historia && <button type="button" className="btn sm ghost" disabled={busy} onClick={() => { pararDitado(); onResponder('Não lembro', 'texto') }}>Não lembrei (com nota)</button>}
+            <button type="button" className="btn sm ghost" disabled={busy} onClick={onSair}>{historia ? 'Ver a anotação juntos (sem nota)' : 'Agora não'}</button>
           </div>
           {(historia || pistas > 0) && pistas < 3 && !temOpcoes && cena.opcoes && <button type="button" className="text-[13px] underline justify-self-start" disabled={busy} onClick={() => { pararDitado(); onReconhecer() }}>{historia ? 'Lembro do sentido, não das palavras' : 'Prefiro reconhecer entre opções'}</button>}
         </form>
       )}
-      <button className="btn sm ghost justify-self-start" disabled={busy} onClick={onDireta}>Revisar direto →</button>
+      {historia ? <details className="text-[13px] text-muted">
+        <summary className="cursor-pointer">Opções de estudo</summary>
+        <p className="mt-1">Responder ou dizer que não lembra registra uma tentativa na sua revisão. Ver a anotação sem responder não dá nota.</p>
+        <button className="btn sm ghost mt-2" disabled={busy} onClick={onDireta}>Revisar direto →</button>
+      </details> : <button className="btn sm ghost justify-self-start" disabled={busy} onClick={onDireta}>Revisar direto →</button>}
     </article>
   )
+}
+
+// Só muda o tom do recibo do reencontro. A correção, nota e evidência são as
+// que o runtime já decidiu; nenhum texto desta fala passa pelo avaliador.
+function RespostaSommer({ s, historico, busy, onSair }: {
+  s: Sessao; historico: DadosRevisao['historico']; busy: boolean; onSair: () => void
+}) {
+  const e = s.encontro, r = s.resultado!
+  const inicial = e.cena.nivel === 'A0/A1'
+  const [traducao, setTraducao] = useState(inicial)
+  const fala = r.grade === 1
+    ? inicial
+      ? { de: `Moment, hier steht es: ${r.correcao}. Ich musste auch nachsehen.`, pt: 'Um instante, está aqui: há um lugar livre. Eu também precisei conferir.' }
+      : { de: `Warten Sie, ich habe unsere alte Notiz noch. Da steht es: ${r.correcao}. Gut, dass wir es damals aufgeschrieben haben.`, pt: 'Espere, ainda tenho nossa antiga anotação. Está aqui: há um lugar livre. Ainda bem que anotamos naquela vez.' }
+    : s.modo === 'reconhecimento'
+      ? { de: `Ja, so war es gemeint. Ich schreibe es auf: ${r.correcao}.`, pt: 'Sim, era esse o sentido. Vou anotar: há um lugar livre.' }
+      : r.independente
+        ? { de: `Ja, genau! ${r.correcao}. Danke. So kommt es wieder ans Fenster.`, pt: 'Sim, isso mesmo! Há um lugar livre. Obrigada. Assim volta para a janela.' }
+        : { de: `Ach ja, jetzt weiß ich es auch wieder: ${r.correcao}. Danke.`, pt: 'Ah, sim, agora me lembro também: há um lugar livre. Obrigada.' }
+
+  return <section role="status" className="grid gap-2.5">
+    <p className="text-[13.5px] text-muted italic">{r.grade === 1 ? 'Ela procura a anotação entre os papéis da gaveta e sorri ao encontrá-la.' : 'Ela assente e escreve devagar, com a letra de quem anota consertos há muitos anos.'}</p>
+    <div className="card p-3 grid gap-2 border-l-4" style={{ borderLeftColor: 'var(--y)' }}>
+      <p lang={e.lang} className="font-read text-[18px] leading-snug">„{fala.de}“</p>
+      {traducao && <p className="text-[13px] text-muted">{fala.pt}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn sm ghost" onClick={() => falar(e, fala.de)}><Icon n="sound" size={16} /> Ouvir a Frau Sommer</button>
+        <button className="btn sm ghost" aria-expanded={traducao} onClick={() => setTraducao(t => !t)}>{traducao ? 'Ocultar tradução' : 'Mostrar tradução'}</button>
+      </div>
+    </div>
+    <p className="text-[13.5px] text-muted italic">O lápis volta para a bancada, ao lado do envelope.</p>
+    <button className="btn y" disabled={busy} onClick={onSair}>Continuar a conversa</button>
+    <details className="text-[12.5px] text-muted">
+      <summary className="cursor-pointer">Registro da revisão</summary>
+      <div className="grid gap-1.5 mt-2">
+        <p><span className="tag">{NOTAS[r.grade]}</span> · {ESTAGIOS[estagio(e.lang, e.cardId, historico)]}</p>
+        <p>Sua resposta: {s.resposta || '—'}</p>
+        <p>{r.grade === 1 ? 'A forma de referência está na fala de Sommer.' : s.modo === 'reconhecimento' ? 'Sentido reconhecido, sem produção em alemão.' : r.independente ? 'Forma aceita da gravação, sem pista.' : 'Forma aceita da gravação, com apoio.'}</p>
+        <p>Agenda de Cards atualizada.</p>
+      </div>
+    </details>
+  </section>
 }
 
 export function RevisaoPessoas({ lang, w, prov, inv, onChange, onDireta, onHistoria, children }: {

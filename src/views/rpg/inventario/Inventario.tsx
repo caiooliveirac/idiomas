@@ -13,6 +13,7 @@ import { historicoDoItem, type Historico } from '../../../lib/rpg/inventario/his
 import { adicionarTermos, exporTermos } from '../../../lib/rpg/inventario/revisao'
 import { cardDoTermo, chaveTermo, contextoDoTermo, type FonteTermo } from '../../../lib/rpg/inventario/termos'
 import { CANECA, RECIBO } from '../../../lib/rpg/packs/objetos-freiburg'
+import { itemDaLanterna, origemDaLanterna } from '../../../lib/rpg/packs/lanternaVida'
 import { Icon } from '../../world3d/hud/icons'
 import { TapText } from '../../WordSheet'
 import { FiguraItem } from './FiguraItem'
@@ -121,6 +122,8 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
   const itemHist = historicoDoItem(hist, d.id)
   const origemRecuperada = itemHist.find(l => l.entrou[d.id] && l.titulo)
   const emCasa = ondeEsta(casa, d.id)
+  const lembrancaLanterna = itemDaLanterna(d.id)
+  const origemNarrativa = origemDaLanterna(d.id, origem)
   const termos = f.termos
   const noIdioma = lang === global.current && !!L(lang)?.loaded
   // Inspecionar é exposição, não recuperação. O registro de ajuda é separado.
@@ -154,6 +157,23 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
     const cx = contextoDoTermo(c, t, fonte)
     return { desde: cx?.desde || c.created, mesmo: !!cx }
   }
+  const procedencia = (
+    <section className="inv-section">
+      <h3 className="display">De onde veio</h3>
+      <div className="card p-3 grid gap-2">
+        {origemNarrativa ? <>
+          <p className="text-[14px] leading-snug">{origemNarrativa}</p>
+          <p className="text-[12px] text-muted">{dataPt(origem!.quando)} · {origem!.lugar}</p>
+        </> : <p className="text-[14px]">{descreverOrigem(origem)}</p>}
+        {!origem && <p className="text-muted text-[13px]">Origem no catálogo: {npcNome(d.origem)}.</p>}
+        {!origem && origemRecuperada && <p className="text-[12.5px] text-muted">Pelo registro da operação: {[origemRecuperada.titulo, origemRecuperada.lugar, origemRecuperada.com && 'com ' + npcNome(origemRecuperada.com)].filter(Boolean).join(' · ')} (detalhes recuperados).</p>}
+        {f.evento && !origem?.evento && <p className="text-[12.5px] text-muted">Lembrança temática de {f.evento === 'fasnet' ? 'Fasnet (desfile ou ensaio)' : 'Weihnachtsmarkt'}.</p>}
+        {emCasa && <p className="text-[13px]">À vista em casa: {lugaresDe(casa).find(l => l.id === emCasa)?.glosa}.</p>}
+        {colecoesDoItem(d.id).map(c => <p key={c.id} className="flex items-center gap-2 text-[13px]"><Icon n="star" size={16} /> Coleção: {c.nome}</p>)}
+        {!lembrancaLanterna && !colecoesDoItem(d.id).length && <p className="text-[12.5px] text-muted">Sem coleção de montagem.</p>}
+      </div>
+    </section>
+  )
   return <article ref={painel} className="inv-ui grid gap-4">
     <button className="btn sm ghost justify-self-start" onClick={onVoltar}>← Voltar aos objetos</button>
     <header className="inv-detail-head">
@@ -163,6 +183,8 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
         <button className="btn sm ghost justify-self-start" onClick={() => ouvir(nomeItem(d.id))}><Icon n="sound" size={16} /> Ouvir nome</button>
       </div>
     </header>
+
+    {lembrancaLanterna && procedencia}
 
     <section className="card p-3 inv-section">
       <div className="flex flex-wrap items-center justify-between gap-1"><h3 className="display">O que é</h3><span className="text-[11.5px] text-muted">{byCode(lang).pt || lang} · {texto === f.B1 && f.B1 !== f.A1 ? 'B1+' : 'A0–A2'}</span></div>
@@ -183,23 +205,12 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
       </details>}
     </section>
 
-    <section className="inv-section">
-      <h3 className="display">De onde veio</h3>
-      <div className="card p-3 grid gap-2">
-        <p className="text-[14px]">{descreverOrigem(origem)}</p>
-        {!origem && <p className="text-muted text-[13px]">Origem no catálogo: {npcNome(d.origem)}.</p>}
-        {!origem && origemRecuperada && <p className="text-[12.5px] text-muted">Pelo registro da operação: {[origemRecuperada.titulo, origemRecuperada.lugar, origemRecuperada.com && 'com ' + npcNome(origemRecuperada.com)].filter(Boolean).join(' · ')} (detalhes recuperados).</p>}
-        {f.evento && !origem?.evento && <p className="text-[12.5px] text-muted">Lembrança temática de {f.evento === 'fasnet' ? 'Fasnet (desfile ou ensaio)' : 'Weihnachtsmarkt'}.</p>}
-        {emCasa && <p className="text-[13px]">À vista em casa: {lugaresDe(casa).find(l => l.id === emCasa)?.glosa}.</p>}
-        {colecoesDoItem(d.id).map(c => <p key={c.id} className="flex items-center gap-2 text-[13px]"><Icon n="star" size={16} /> Coleção: {c.nome}</p>)}
-        {!colecoesDoItem(d.id).length && <p className="text-[12.5px] text-muted">Sem coleção de montagem.</p>}
-      </div>
-    </section>
+    {!lembrancaLanterna && procedencia}
 
     <section className="inv-section">
       <h3 className="display">Termos deste objeto</h3>
       {termos.length ? <>
-        <p className="text-[13px] text-muted">Selecione o que quer lembrar depois. Ler ou comprar não significa que aprendeu; guardar cria uma oportunidade de revisão.</p>
+        <p className="text-[13px] text-muted">{lembrancaLanterna ? 'Quer guardar alguma palavra ou frase junto com a lembrança? É opcional: a aventura continua do mesmo jeito.' : 'Selecione o que quer lembrar depois. Ler ou comprar não significa que aprendeu; guardar cria uma oportunidade de revisão.'}</p>
         {!noIdioma && <div className="inv-note">Esta ficha é de {byCode(lang).pt || lang}. Abra esse idioma para guardar os termos na revisão correspondente.</div>}
         <button className="btn sm ghost justify-self-start" aria-expanded={glossario} onClick={() => { if (!glossario) pedirAjuda(); setGlossario(!glossario) }}>{glossario ? 'Ocultar glossário' : 'Mostrar glossário'}</button>
         <div className="grid gap-2">{termos.map(t => {
@@ -215,9 +226,9 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
         })}</div>
         <button className="btn justify-center" disabled={!selecionados.length || !noIdioma} onClick={salvar}><Icon n="cards" size={18} /> Guardar na revisão{selecionados.length ? ` (${selecionados.length})` : ''}</button>
         {nota && <p className="inv-note text-[13px]" role="status">{nota}</p>}
-        {termos.some(t => t.fonte) && <p className="text-[12px] text-muted">As cartas novas entram em Cards. Após a primeira revisão, o FSRS decide quando voltam a vencer; uma conversa futura pode reencontrar o que você guardou.</p>}
+        {termos.some(t => t.fonte) && <p className="text-[12px] text-muted">{lembrancaLanterna ? 'O que guardar entra em Cards, sem nota. Depois da primeira revisão, podem voltar numa conversa quando vencerem.' : 'As cartas novas entram em Cards. Após a primeira revisão, o FSRS decide quando voltam a vencer; uma conversa futura pode reencontrar o que você guardou.'}</p>}
         {onDireta && termos.some(t => t.fonte && jaSalvo(t)?.mesmo) && <button className="btn sm ghost justify-self-start" onClick={onDireta}>Abrir Cards</button>}
-      </> : <p className="text-muted text-[13px]">Este objeto antigo ainda não tem termos curados. Você pode ouvir seu nome e consultar a procedência.</p>}
+      </> : <p className="text-muted text-[13px]">{lembrancaLanterna ? 'Uma lembrança para guardar, sem nada a estudar aqui. Você pode ouvir seu nome.' : 'Este objeto antigo ainda não tem termos curados. Você pode ouvir seu nome e consultar a procedência.'}</p>}
     </section>
 
     <section className="inv-section">

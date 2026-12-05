@@ -6,9 +6,11 @@ import { Icon } from '../../world3d/hud/icons'
 import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
 import { TapText } from '../../WordSheet'
+import { levelForCefr } from '../../../lib/rpg/pilotLines'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { acompanhar, convites, disponiveis, lembranca, responder, type BondWorld, type Greeting } from '../../../lib/rpg/bonds'
 import { ondeEsta } from '../../../lib/rpg/routines'
+import { memoriaDaSegundaCadeira } from '../../../lib/rpg/packs/lanternaVida'
 import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/stories'
 
 // Vizinhos (RPG-23): quem você conhece, o que lembram de você e os capítulos que eles propõem.
@@ -20,7 +22,7 @@ export function Neighbors({ w, greet, current, lang, inv, prov, onDireta, onPlay
   // quem lembra de alguma aventura com você: a fala sai do fato mais recente que tem fala
   const lembram = Object.entries(MEMORIA_MUNDO).map(([npc, falas]) => {
     const m = lembranca(w, npc, falas)
-    return m ? { npc, fala: m.fala } : null
+    return m ? { npc, fala: m.fato === 'lanterna-segunda-cadeira' ? memoriaDaSegundaCadeira(inv, prov, w, levelForCefr(app.global.langs.de?.level)) : m.fala } : null
   }).filter(Boolean) as { npc: string; fala: { de: string; pt: string } }[]
   const agora = new Date()
   // onde achar a pessoa agora (rotina compartilhada, routines.ts)
