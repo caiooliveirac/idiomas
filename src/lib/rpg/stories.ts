@@ -16,6 +16,7 @@ import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
+import { CARTAS_PACK } from './packs/familia-cartas'
 import { casaPack } from './packs/casa-wohnung'
 
 export interface Npc { nome: string; papel: string; lingua: string }
@@ -88,6 +89,7 @@ export const PACKS: StoryPack[] = [
   MISTERIO_PAO,
   FAMILIA_PACK,
   casaPack,
+  CARTAS_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))

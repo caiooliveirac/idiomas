@@ -11,7 +11,7 @@
 // - a saudação muda com o que ele lembra, e a volta depois de uma ausência é recebida sem culpa.
 // Puro e determinístico: nada aqui grava, chama rede ou paga XP (D-84).
 
-export type BondKind = 'animal' | 'vizinho' | 'amigo'
+export type BondKind = 'animal' | 'vizinho' | 'amigo' | 'familia'
 
 export interface Chapter {
   id: string

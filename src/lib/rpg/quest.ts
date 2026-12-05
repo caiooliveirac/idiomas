@@ -43,6 +43,9 @@ export interface QNode {
   lugar: string
   objetivo: string
   checkpoint?: boolean
+  // outras línguas faladas aqui além da da região: uma visita de fora que fala a própria língua,
+  // uma carta escrita para outro país (ex.: ['fr'] na cozinha da Frau Keller com a Claire)
+  linguas?: string[]
   // ajuda escalonada sob demanda: 1 lembrar objetivo, 2 indicar pessoa/lugar, 3 destacar pista,
   // 4 glosar/traduzir, 5 exemplo ou solução guiada (backlog, "Sistema de ajuda escalonada")
   ajuda?: [string, string, string, string, string]
