@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSy
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import dados from '../../../data/rpg/cultura/de-freiburg.json'
+import dados from '../../src/data/rpg/cultura/de-freiburg.json' with { type: 'json' }
 
 const arquivos = [
   'scripts/rpg/cultura.mjs',
@@ -14,7 +14,7 @@ const arquivos = [
   'src/lib/rpg/routines.ts',
   'src/data/rpg/cultura/de-freiburg.json',
 ]
-let dir: string
+let dir
 beforeAll(() => {
   dir = mkdtempSync(resolve(tmpdir(), 'cultura-'))
   for (const arq of arquivos) {
@@ -24,13 +24,13 @@ beforeAll(() => {
   }
 })
 afterAll(() => { if (dir) rmSync(dir, { recursive: true, force: true }) })
-const cli = (...args: string[]) => spawnSync(process.execPath, [resolve(dir, arquivos[0]), ...args], { cwd: dir, encoding: 'utf8', timeout: 10_000 })
-const lote = (x: unknown) => {
+const cli = (...args) => spawnSync(process.execPath, [resolve(dir, arquivos[0]), ...args], { cwd: dir, encoding: 'utf8', timeout: 10_000 })
+const lote = (x) => {
   const p = resolve(dir, 'lote.json')
   writeFileSync(p, JSON.stringify(x))
   return p
 }
-const catalogo = () => readFileSync(resolve(dir, arquivos.at(-1)!), 'utf8')
+const catalogo = () => readFileSync(resolve(dir, arquivos.at(-1)), 'utf8')
 
 describe('pipeline de lotes culturais, offline', () => {
   it('valida o catálogo e não altera nada ao recusar sem classe, fonte, duplicado ou candidato bruto', () => {
