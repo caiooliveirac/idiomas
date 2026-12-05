@@ -16,7 +16,8 @@ import { extrasFor, along, reverseT, BASES, KIDS, type Extra } from '../../lib/w
 import { startCompanion, followStep, lunaFollows, type CompanionState } from '../../lib/world/companion'
 import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
-import { frameStep, inViewport, observeCanvas, occludesView, TARGET_FRAME_SECONDS } from './viewport'
+import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
+import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
  *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
@@ -58,32 +59,56 @@ export interface Engine {
 }
 
 const tmpV = new THREE.Vector3()
-/** Brilho do sol no céu (pixel 627 de 1024 no equiretangular), girado para o sol bater na frente das casas do norte. */
-const SKY_YAW = 0
-const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2
+/** Brilho do sol no céu (pixel 627 de 1024 no equiretangular). Antes o sol vinha do noroeste, de frente para a câmera
+ *  inicial (que olha para o norte): tudo o que se via estava na própria sombra e a do jogador ficava escondida atrás
+ *  dele. Céu e luz giram meia volta juntos: o sol vem de trás e do lado da câmera (luz de três quartos), ilumina a
+ *  frente das casas do norte e a sombra cai na diagonal, visível. */
+const SKY_YAW = Math.PI
+const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2 + SKY_YAW
 
 export async function createEngine(o: EngineOpts): Promise<Engine> {
   const t0 = performance.now()
   const base = o.base || ''
   const w = o.world
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
-  let q: 'alta' | 'leve' = coarse && (navigator.hardwareConcurrency || 4) <= 4 ? 'leve' : 'alta'
+  // celular também começa no alto (2x, MSAA, sombra curta): a resolução dinâmica baixa antes de desligar efeitos
+  let q: 'alta' | 'leve' = 'alta'
+  const dpr = () => window.devicePixelRatio || 1
+  let prof = renderProfile(q, coarse, dpr())
+  let dyn = startDynRes(prof)
 
-  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: !coarse, powerPreference: 'high-performance' })
+  // MSAA no próprio canvas também no celular: em GPU de ladrilho (todo celular) custa quase nada e tira o serrilhado
+  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.05
+  renderer.toneMappingExposure = 1.0
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
-  // pós-processamento (oclusão de ambiente, brilho, MSAA) só no modo alto e enquanto o quadro aguentar
-  let post = q === 'alta' && !coarse
+  // pós-processamento (oclusão de ambiente, brilho, MSAA) só no perfil que pede e enquanto o quadro aguentar
+  let post = prof.post
   let composer: EffectComposer | null = null
+  let shadowOn: boolean | null = null
   const applyQ = () => {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 'alta' ? 1.75 : 1))
-    renderer.shadowMap.enabled = q === 'alta'
-    sun.castShadow = q === 'alta'
-    if (q === 'leve') post = false
+    prof = renderProfile(q, coarse, dpr())
+    dyn = clampDynRes(dyn, prof)
+    if (!prof.post) post = false
+    renderer.setPixelRatio(dyn.pr)
+    renderer.shadowMap.type = coarse ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
+    if (sun.shadow.mapSize.x !== prof.shadowSize) { sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.set(prof.shadowSize, prof.shadowSize) }
+    Object.assign(sun.shadow.camera, { left: -prof.shadowSpan, right: prof.shadowSpan, top: prof.shadowSpan, bottom: -prof.shadowSpan })
+    sun.shadow.camera.updateProjectionMatrix()
     if (composer) { const v = new THREE.Vector2(); renderer.getSize(v); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(v.x, v.y) }
-    scene.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(mt => { mt.needsUpdate = true }) })
+    if (shadowOn !== prof.shadow) {
+      shadowOn = prof.shadow
+      renderer.shadowMap.enabled = prof.shadow
+      sun.castShadow = prof.shadow
+      scene.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(mt => { mt.needsUpdate = true }) })
+    }
+  }
+  /** Resolução dinâmica: muda só o pixel ratio (sem recompilar nada). */
+  const setPr = (pr: number) => {
+    if (Math.abs(pr - renderer.getPixelRatio()) < 1e-3) return
+    renderer.setPixelRatio(pr)
+    if (composer) composer.setPixelRatio(pr)
   }
 
   const scene = new THREE.Scene()
@@ -106,18 +131,19 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const pm = new THREE.PMREMGenerator(renderer)
       scene.environment = pm.fromEquirectangular(env).texture
       scene.environmentRotation.y = SKY_YAW
-      scene.environmentIntensity = 0.75
+      // menos luz de preenchimento e sol mais forte: a sombra e o lado escuro aparecem (antes tudo saía com o mesmo brilho)
+      scene.environmentIntensity = 0.6
       env.dispose(); pm.dispose()
-      hemi.intensity = 0.55
+      hemi.intensity = 0.3
     }
     if (bg || env) (scene.fog as THREE.Fog).color.set('#c9d5e2') // névoa na cor do horizonte do céu
   }
 
   const hemi = new THREE.HemisphereLight('#fdf6e8', '#7a705c', 1.7)
   scene.add(hemi)
-  const sun = new THREE.DirectionalLight('#ffe9c9', 3.1)
-  // o sol vem do mesmo lado do brilho no céu (alto, para a sombra não cobrir a praça)
-  const SUN = new THREE.Vector3(Math.cos(SUN_AZ), 1.25, Math.sin(SUN_AZ)).normalize().multiplyScalar(40)
+  const sun = new THREE.DirectionalLight('#ffe9c9', 3.8)
+  // o sol vem do mesmo lado do brilho no céu, a ~44° (sombra longa o bastante para dar volume; a das casas cai para trás delas)
+  const SUN = new THREE.Vector3(Math.cos(SUN_AZ), 0.95, Math.sin(SUN_AZ)).normalize().multiplyScalar(40)
   sun.position.copy(SUN)
   sun.shadow.mapSize.set(2048, 2048)
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 100 })
@@ -328,7 +354,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     visible = inView
     if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
   })
-  let slow = 0, samples = 0
+  let lockQ = false, shadowTick = 0
 
   function size() {
     const cw = o.canvas.clientWidth || 720, ch = o.canvas.clientHeight || 420
@@ -428,6 +454,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   const debug = {
     scene, me, npcs: () => npcs, extras: () => extras, luna: () => luna, setLuna: (v: boolean) => { lunaWith = v }, P, C, THREE, renderer, hd: () => hdCount,
     post: (v?: boolean) => (v === undefined ? post : (post = v)),
+    /** Teste: congela a qualidade (a resolução dinâmica não mexe) e lê o estado. */
+    lock: (v: boolean) => { lockQ = v },
+    res: () => ({ q, pr: renderer.getPixelRatio(), avg: dyn.avg, post, shadow: !!shadowOn, prof }),
     info: renderer.info,
     view: undefined as ((camera: THREE.PerspectiveCamera) => void) | undefined,
   }
@@ -437,10 +466,15 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (!alive) return
     if (!visible || document.hidden) return
     raf = requestAnimationFrame(frame)
-    const dt = frameStep((now - last) / 1000); last = now
-    // qualidade automática: 3 s seguidos abaixo de ~30 fps derrubam sombra e resolução
-    // (primeiro sai o pós-processamento; se ainda pesar, sombra e resolução)
-    if (q === 'alta') { samples++; if (dt > TARGET_FRAME_SECONDS) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ() } } samples = slow = 0 } }
+    const ms = now - last
+    const dt = frameStep(ms / 1000); last = now
+    // qualidade automática: primeiro a resolução desce em passos de 0,125 até o piso do perfil; se no piso o quadro
+    // continuar lento por duas janelas, sai o pós-processamento e depois o perfil cai para o leve
+    if (!lockQ) {
+      dyn = stepDynRes(dyn, ms, prof)
+      setPr(dyn.pr)
+      if (dyn.floorSlow >= 2) { dyn = { ...dyn, floorSlow: 0 }; if (post) post = false; else if (q === 'alta') { q = 'leve'; applyQ() } }
+    }
     size()
 
     // entrada → direção relativa à câmera
@@ -574,7 +608,14 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       f.o.visible = !occludesView(ax, az, bx, bz, f.p.x, f.p.z, radius)
     }
     camera.lookAt(C.tx, 1.3, C.tz)
-    sun.position.set(C.tx + SUN.x, SUN.y, C.tz + SUN.z); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
+    // sombra presa à grade de texels (não tremula ao andar); no celular o mapa é redesenhado um quadro sim, outro não
+    if (shadowOn) {
+      const step = (prof.shadowSpan * 2) / prof.shadowSize * 4
+      const sx = Math.round(C.tx / step) * step, sz = Math.round(C.tz / step) * step
+      sun.position.set(sx + SUN.x, SUN.y, sz + SUN.z); sun.target.position.set(sx, 0, sz); sun.target.updateMatrixWorld()
+      sun.shadow.autoUpdate = !coarse
+      if (coarse) sun.shadow.needsUpdate = (shadowTick = (shadowTick + 1) % 2) === 0 || sun.shadow.map === null
+    }
 
     if (import.meta.env?.DEV) {
       debug.view?.(camera)
@@ -602,7 +643,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     turn(d) { C.yaw += d },
     interact() { if (near) o.onInteract(near) },
     setNpcs(placed, stations) { placedNow = placed; void buildNpcs(placed, stations) },
-    setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
+    setQuality(x) { q = x; post = renderProfile(x, coarse, dpr()).post; dyn = { ...dyn, pr: renderProfile(x, coarse, dpr()).maxPr }; applyQ() },
     quality: () => q,
     pose: () => ({ x: P.x, z: P.z, yaw: P.yaw, cam: C.yaw }),
     setInput(on) { inputOn = on; if (!on) { keys.clear(); stickV.x = 0; stickV.y = 0 } },
