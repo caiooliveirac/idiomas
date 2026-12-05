@@ -14,7 +14,7 @@ function hash(x: number, z: number) {
 }
 
 function segmentsFor(region: RegionDef) {
-  const extend = region.terrain.splat?.light === 'ground/market-fields' || !!region.terrain.paint?.fields?.length
+  const extend = ['ground/market-fields','ground/schlossberg'].includes(region.terrain.splat?.light || '') || !!region.terrain.paint?.fields?.length
   const segments: { ax: number; az: number; dx: number; dz: number; inv: number; halfWidth: number }[] = []
   function segment(a: Point, b: Point, width: number) {
     const dx = b.x - a.x, dz = b.z - a.z

@@ -121,6 +121,8 @@ async function walk(page, point, mobile, yaw = 0) {
 }
 
 function facadeView(lot) {
+  // Ângulo oblíquo para mostrar o Ausleger perpendicular da Weinstube.
+  if(lot.id==='gasthaus') return {camera:[-15.6,4.7,8.0],target:[-9.8,2.65,14.0],fov:51}
   const {center,depth,yaw}=lot.bounds
   const front={ x:center.x+Math.sin(yaw)*depth/2, z:center.z+Math.cos(yaw)*depth/2 }
   const dist=lot.id==='gruender'?6.0:lot.id==='kaufhaus'?7.8:lot.id==='muenster'?7.6:7.2
@@ -170,6 +172,8 @@ async function closeups(page, mobile, ids) {
     const view=lot?facadeView(lot):
       id==='baechle'?{camera:[-15.8,3.4,10.6],target:[-10.3,.2,11.9],fov:50}:
       id==='haltestelle'?{camera:[-26,3.8,12.9],target:[-26,1.8,6.1],fov:42}:
+      id==='arena'?{camera:[11.8,4.4,19],target:[18.5,1.8,19],fov:50}:
+      id==='buehne'?{camera:[-24,4.5,-.4],target:[-24,1.7,-6],fov:44}:
       {camera:[prop.at.x,3.6,prop.at.z+5.5],target:[prop.at.x,1.5,prop.at.z],fov:42}
     await frame(page,view)
     await photo(page,'close-'+id)
@@ -180,6 +184,15 @@ async function closeups(page, mobile, ids) {
     report.portas[id]={ ...stats, input:mobile?'toque':'clique', vista:view, viewport:mobile?profiles.celular.viewport:profiles.desktop.viewport }
     await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
     console.log('acesso',id,stats.maxDraws,stats.maxTriangulos)
+    if(id==='arquivo' && process.env.SHOT_STUDY) {
+      await button(page,'Olhar').click()
+      await button(page,'Entrar').waitFor()
+      await photo(page,'estacao-arquivo')
+      await button(page,'Entrar').click()
+      await page.waitForURL('**/#cards',{timeout})
+      report.estudo={estacao:'Stadtarchiv',destino:'Cards',abriu:true}
+      await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
+    }
   }
 }
 async function keyboardAndMarket(page,mobile) {

@@ -715,6 +715,11 @@ function arcadedHall(lot: RegionLot, seed: number): BuildingDesign {
     }
     round(roof.body,[x,topY+.07,zz],[.11,.14,.11],trim,shapes.rock)
   }
-  return { piece,roof,h,peak:h+2.23,signY:3.60,signZ:z+.18,signWidth:6.9,signHeight:.70,color:'#6e3029',
+  const cameraBoxes = [new T.Box3(new T.Vector3(-w/2-.26,0,-z-.26),new T.Vector3(w/2+.26,h+2.24,z+.26))]
+  for(const side of [-1,1]) {
+    const x=side*(w/2-.60)
+    cameraBoxes.push(new T.Box3(new T.Vector3(x-1,3.25,z-.85),new T.Vector3(x+1,h+1.6,z+1.18)))
+  }
+  return { piece,roof,h,peak:h+2.23,cameraBoxes,signY:3.60,signZ:z+.18,signWidth:6.9,signHeight:.70,color:'#6e3029',
     plates: [{ text: 'Ausstellung', x: 1.08, y: 1.55, z: lowerZ+.16, width: .94, height: .34, color: '#624538' }] }
 }
