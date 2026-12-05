@@ -1,0 +1,15 @@
+# Biblioteca criativa — #346
+- Dados: `src/data/rpg/biblioteca/*.json`, cada arquivo é um array de entradas completas.
+- Faça a pesquisa antes da escrita: abra a fonte, registre URL, tipo, data e o que foi consultado.
+- `acesso: lida` = conteúdo consultado; `parcial` = resumo/trecho; `indexada` = só índice ou acesso falhou.
+- `confianca: alta/media/baixa` mede a proveniência, não qualidade universal; qualquer fonte indexada implica baixa.
+- Depoimentos positivos e negativos são distintos de alcance; se não houver relato, diga isso, não invente.
+- Escreva mecanismo abstrato, adaptação original, duas rotas diferentes, recusa digna, falha recuperável e gancho.
+- Não copie nomes/diálogos, sequência, mapas, arte, música ou assets; diferencie fato, tradição, hipótese, lenda e ficção.
+- Use ids `bib-<slug>` estáveis; vocabulário e tipos em `src/lib/rpg/biblioteca/schema.ts`.
+- Prepare um array JSON em arquivo externo (use uma entrada existente apenas como modelo de campos).
+- Valide o repertório local: `node scripts/rpg/biblioteca.mjs` (Node ≥22.18).
+- Incorpore o lote: `node scripts/rpg/biblioteca.mjs --lote /caminho/lote.json`.
+- Duplicatas ou ausência de proveniência/campos/tags válidas recusam o lote inteiro; nunca sobrescreve arquivos.
+- `npm run check` valida o catálogo carregado pelo app e testa o índice; confira também o diff e as fontes manualmente.
+- Lab → Biblioteca criativa do RPG consulta os mesmos dados. Integração e exemplos do Diretor na spec W24 da biblioteca.

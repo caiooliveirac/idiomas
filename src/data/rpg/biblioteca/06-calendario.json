@@ -1,0 +1,560 @@
+[
+  {
+    "id": "bib-festa-com-preparacao",
+    "nome": "Festa com preparação",
+    "mecanismo": "Um evento sazonal tem uma preparação, um encontro e uma lembrança depois. O calendário muda necessidades e vínculos; perder a data não significa fracassar.",
+    "adaptacao": [
+      "Uma feira de bairro fictícia prepara oficina de cartões de inverno e precisa de sinalização bilíngue simples."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ajudar a criar um aviso e conferir com visitantes.",
+        "Reservar uma mesa de demonstração com a organizadora, explicando horários."
+      ],
+      "recusa": "Participar só como visitante ou não comparecer.",
+      "falha": "Chuva muda o local e oferece a tarefa de orientar quem chega.",
+      "gancho": "Depois da feira, cartões podem ficar expostos e gerar novos pedidos."
+    },
+    "referencias": [
+      {
+        "obra": "Stardew Valley",
+        "ano": 2016,
+        "observar": "Festivais sazonais como oportunidades sociais distintas."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.stardewvalley.net/about/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Apresentação do criador descreve rotinas, amizades, festivais, especialização e caminhos de restauração."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Calendário que vira streak, janela minúscula, punição pela ausência.",
+    "natureza": "sazonal",
+    "tom": "cultura",
+    "modalidade": [
+      "conversa",
+      "producao",
+      "negociacao"
+    ],
+    "duracao": "sazonal",
+    "ritmo": "ritual",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "calendario",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "criacao",
+      "cooperacao"
+    ],
+    "tags": [
+      "calendario",
+      "comunidade",
+      "tradicao"
+    ],
+    "aprendizagem": {
+      "ato": "Convidar, informar data e instruções.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 usa calendário e pictogramas; B1 redige aviso com condição de mudança."
+    },
+    "compatCultural": {
+      "cabe": "Feiras e datas confirmadas localmente, oficina explicitamente fictícia.",
+      "cuidado": "Não atribuir festividade ou prática religiosa a todos os moradores."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Estação como convite e memória.",
+      "nuncaCopiar": "Festas, datas internas, nomes, cenas e minigames de Stardew Valley."
+    }
+  },
+  {
+    "id": "bib-amizade-em-camadas",
+    "nome": "Amizade em camadas",
+    "mecanismo": "Confiança surge de encontros ordinários e altera que assunto alguém deseja compartilhar. Uma relação nunca deve exigir agradar sempre a pessoa ou acumular presentes.",
+    "adaptacao": [
+      "Uma vizinha fictícia fala do seu canteiro quando encontra o jogador; se houver histórico de escuta, comenta que quer ensinar a vizinhos como cuidar de plantas em vasos."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ajudar a montar cartões com instruções e ilustrações.",
+        "Ouvir a vizinha e convidar alguém interessado para o encontro."
+      ],
+      "recusa": "Ela segue seu cuidado com o canteiro, sem penalizar a relação.",
+      "falha": "Uma instrução confusa leva a testar a clareza com outro voluntário.",
+      "gancho": "A vizinha mostra uma planta nova e pergunta o que o grupo aprendeu."
+    },
+    "referencias": [
+      {
+        "obra": "Stardew Valley",
+        "ano": 2016,
+        "observar": "Rotinas e amizade ampliam conversas e histórias pessoais."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.stardewvalley.net/about/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Apresentação do criador descreve rotinas, amizades, festivais, especialização e caminhos de restauração."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "NPC como barra de corações que se compra com repetição de presentes.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "producao",
+      "observacao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "vinculo",
+      "conhecimento"
+    ],
+    "requisito": [
+      "relacao",
+      "memoria"
+    ],
+    "tipoEscolha": [
+      "cooperacao",
+      "criacao"
+    ],
+    "tags": [
+      "relacao",
+      "memoria",
+      "reencontro",
+      "comunidade"
+    ],
+    "aprendizagem": {
+      "ato": "Explicar cuidados simples e fazer perguntas respeitosas.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 nomeia ações; B2 explica instruções condicionais."
+    },
+    "compatCultural": {
+      "cabe": "Jardins, hortas e associações fictícias.",
+      "cuidado": "Respeitar limites de informação pessoal e plantas de áreas protegidas."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Amizade que libera conversa, não poder.",
+      "nuncaCopiar": "Personagens, presentes favoritos, eventos de amizade e interface de corações."
+    }
+  },
+  {
+    "id": "bib-obra-comum",
+    "nome": "Obra comum",
+    "mecanismo": "Uma sequência de contribuições altera um espaço de uso coletivo. Cada microtarefa deve mostrar por que as peças importam, e caminhos de participação diferentes chegam ao mesmo benefício público.",
+    "adaptacao": [
+      "Uma estante comunitária fictícia perto da praça precisa de fichas de gêneros literários, instruções de troca e apoio de um marceneiro."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Coordenar fichas e etiquetas com leitores.",
+        "Negociar com o marceneiro uma disposição mais simples e ensinar a regra de troca."
+      ],
+      "recusa": "Visitar a estante quando pronta sem obrigação de contribuir.",
+      "falha": "Se fichas não forem claras, teste com leitor iniciante produz versão mais acessível.",
+      "gancho": "A estante pronta apresenta novos livros e encontros."
+    },
+    "referencias": [
+      {
+        "obra": "Stardew Valley",
+        "ano": 2016,
+        "observar": "Restauração de espaço comum e rotas distintas de transformação."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.stardewvalley.net/about/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Apresentação do criador descreve rotinas, amizades, festivais, especialização e caminhos de restauração."
+      },
+      {
+        "url": "https://www.stardewvalley.net/stardew-valley-1-6-update-full-changelog/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Registro oficial da 1.6: variações de cenário e diálogo dos festivais em anos alternados, aquário funcional."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Lista de compras inflada cujo único payoff é checklist apagado.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "negociacao",
+      "producao",
+      "conversa"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "cooperativo",
+    "payoff": [
+      "acesso",
+      "vinculo",
+      "colecao"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "cooperacao"
+    ],
+    "tags": [
+      "comunidade",
+      "colaboracao",
+      "consequencia",
+      "colecao"
+    ],
+    "aprendizagem": {
+      "ato": "Classificar livros e negociar responsabilidades.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 usa imagens de gêneros; B2 escreve normas de uso breve."
+    },
+    "compatCultural": {
+      "cabe": "Bibliotecas de troca fictícias, com permissão de uso.",
+      "cuidado": "Evitar impor trabalho ou sustentar espaço público de verdade sem autorização."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Contribuição coletiva que modifica espaço visitável.",
+      "nuncaCopiar": "Centro comunitário, conjuntos exatos, personagens ou lógica de progressão de Stardew."
+    }
+  },
+  {
+    "id": "bib-festa-que-muda",
+    "nome": "Festa que muda",
+    "mecanismo": "A recorrência de uma celebração deve preservar um ou dois sinais reconhecíveis e variar necessidades, percurso ou participantes. O contraste com a lembrança cria história nova.",
+    "adaptacao": [
+      "Uma segunda edição fictícia da corrida de barquinhos usa exposição de desenhos quando o canal está indisponível; a criança que perdeu um barco convida a comparar modelos."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ajudar a explicar os desenhos para visitantes.",
+        "Propor uma categoria de formas e montar votação não competitiva."
+      ],
+      "recusa": "Ver apenas a exposição.",
+      "falha": "Uma inscrição fica fora de categoria e inspira uma categoria aberta.",
+      "gancho": "A próxima edição reaproveita a escolha, se o calendário permitir."
+    },
+    "referencias": [
+      {
+        "obra": "Stardew Valley",
+        "ano": 2016,
+        "observar": "Atualização 1.6: mudanças de diálogos e cenário em festivais recorrentes."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.stardewvalley.net/stardew-valley-1-6-update-full-changelog/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Registro oficial da 1.6: variações de cenário e diálogo dos festivais em anos alternados, aquário funcional."
+      },
+      {
+        "url": "https://visit.freiburg.de/en/discover/sightseeing/old-town",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Turismo oficial: crianças e barcos nos canais, mercado, ruas e comércio local."
+      },
+      {
+        "url": "https://www.reddit.com/r/StardewValley/comments/1u79gf0/do_you_skip_any_events/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Debate de eventos que jogadores pulam: tédio com repetição, prazer em descansar e novidade em anos pares."
+      },
+      {
+        "url": "https://visit.freiburg.de/en/freiburger-baechle",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Turismo oficial confirma corrida de barcos nos Bächle; edição, data e circunstâncias específicas propostas são ficção do jogo."
+      }
+    ],
+    "evidencia": {
+      "positiva": "No debate sobre festivais, há jogador que aprecia a pausa e outro que nota novidade em anos alternados.",
+      "negativa": "Outros pulam celebrações por tédio com a repetição.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Relatos auto-selecionados, não amostra representativa; aplicação na cidade ainda precisa de playtest."
+    },
+    "antipadrao": "Evento anual com exatamente as mesmas falas e punição por faltar.",
+    "natureza": "sazonal",
+    "tom": "humor",
+    "modalidade": [
+      "observacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "sazonal",
+    "ritmo": "episodico",
+    "payoff": [
+      "memoria",
+      "vinculo"
+    ],
+    "requisito": [
+      "calendario",
+      "memoria"
+    ],
+    "tipoEscolha": [
+      "criacao",
+      "interpretacao"
+    ],
+    "tags": [
+      "calendario",
+      "reencontro",
+      "nostalgia",
+      "consequencia"
+    ],
+    "aprendizagem": {
+      "ato": "Comparar versões, descrever modificações e sugerir regra.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 compara imagens; B1 formula instrução e motivo."
+    },
+    "compatCultural": {
+      "cabe": "Eventos ficcionais em práticas locais verificadas.",
+      "cuidado": "Não anunciar uma corrida ficcional como programação real da cidade."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Ritmo ritual recorrente com surpresas.",
+      "nuncaCopiar": "Calendário, diálogos e competições da obra."
+    }
+  },
+  {
+    "id": "bib-museu-cresce",
+    "nome": "Museu que cresce",
+    "mecanismo": "Uma coleção torna-se espacial e pública, transformando cada contribuição em algo que se pode visitar. Identificar, comparar ou legendar pode valer tanto quanto doar uma peça.",
+    "adaptacao": [
+      "Um pequeno álbum fictício de desenhos de fachadas num centro cultural tem três espaços; a mediadora pede identificar um elemento de arquitetura e sua fonte."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Descrever o elemento em observação pública.",
+        "Selecionar gravura autorizada no acervo e preparar ficha de procedência."
+      ],
+      "recusa": "Visitar as contribuições já montadas.",
+      "falha": "Atribuição duvidosa vira ficha provisória que pode ser revisada.",
+      "gancho": "Uma vitrine adiciona nova comparação de duas épocas."
+    },
+    "referencias": [
+      {
+        "obra": "Animal Crossing: New Horizons",
+        "ano": 2020,
+        "observar": "Museu que materializa contribuições de coleção."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.nintendo.com/jp/ichikara/acbaa/02_en.html",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Guia oficial: crescimento gradual da comunidade, museu, doações e obras."
+      },
+      {
+        "url": "https://www.reddit.com/r/AnimalCrossing/comments/1d2dgel",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de doações: tédio com repetição de menus e prazer na explicação educativa."
+      },
+      {
+        "url": "https://www.reddit.com/r/AnimalCrossing/comments/1hn6wkg",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Jogadores gostam do curador e das explicações; valorizam poder pular ou ouvir depois."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Há jogadores que gostam de aprender sobre as peças com o curador.",
+      "negativa": "O tópico sobre doações descreve o processo repetitivo de diálogo e UI como tedioso.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Relatos auto-selecionados, não amostra representativa; aplicação na cidade ainda precisa de playtest."
+    },
+    "antipadrao": "Obrigar coletar exemplares reais, acumular duplicatas ou grind para uma vitrine.",
+    "natureza": "recorrente",
+    "tom": "descoberta",
+    "modalidade": [
+      "observacao",
+      "investigacao",
+      "producao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "colecao",
+      "conhecimento",
+      "reputacao"
+    ],
+    "requisito": [
+      "objeto",
+      "fonte"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "criacao"
+    ],
+    "tags": [
+      "colecao",
+      "arquivo",
+      "ambiente",
+      "objeto"
+    ],
+    "aprendizagem": {
+      "ato": "Descrever forma e registrar procedência.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 escolhe figura e nome; B2 faz ficha com fonte."
+    },
+    "compatCultural": {
+      "cabe": "Centros culturais e coleções de representações autorizadas.",
+      "cuidado": "Não coletar fauna, patrimônio ou bens privados; usar desenhos originais."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Coleção com representação pública.",
+      "nuncaCopiar": "Design do museu, curador, catálogo, ícones e itens de Animal Crossing."
+    }
+  },
+  {
+    "id": "bib-estacoes-sem-pressa",
+    "nome": "Estações sem pressa",
+    "mecanismo": "Mudanças do dia e do calendário oferecem cores e assuntos diferentes sem tornar presença obrigatória. Um equivalente fora da estação mantém a descoberta acessível.",
+    "adaptacao": [
+      "Uma voluntária fictícia registra mudanças de sombra de árvores na praça. Há registros de outras épocas na mesa quando a estação presente não favorece a observação."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Descrever a sombra atual e comparar horários.",
+        "Consultar registros ilustrados de outra estação e conversar sobre diferenças."
+      ],
+      "recusa": "Passear sem registrar nada.",
+      "falha": "Se a observação estiver encoberta, ela ensina a distinguir hipótese de registro e mostra desenhos anteriores.",
+      "gancho": "Rever o álbum quando houver outra condição."
+    },
+    "referencias": [
+      {
+        "obra": "Animal Crossing: New Horizons",
+        "ano": 2020,
+        "observar": "Visitas em horários e estações distintos e alternativas para encontrar materiais na 2.0."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/56669/~/animal-crossing%253A-new-horizons-%25E2%2580%2593-happy-home-paradise-and-version-2.0.0-faq",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "FAQ oficial da versão 2.0: passeios com estações/horas diferentes, mercado e café no museu."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Coleção que exige logar em data/hora exatas ou alterar relógio.",
+    "natureza": "sazonal",
+    "tom": "ciencia",
+    "modalidade": [
+      "observacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "sazonal",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "conhecimento",
+      "colecao"
+    ],
+    "requisito": [
+      "calendario",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "calendario",
+      "ambiente",
+      "curiosidade",
+      "acessibilidade"
+    ],
+    "aprendizagem": {
+      "ato": "Comparar clima, tempo e orientação espacial.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 aponta luz/sombra; B1 enuncia hipóteses com condição."
+    },
+    "compatCultural": {
+      "cabe": "Espaços públicos com calendário e estado ambiental definidos.",
+      "cuidado": "Não inventar clima ou dados observacionais; sem perda ao faltar."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Variedade temporal e alternativas de descoberta.",
+      "nuncaCopiar": "Calendário de eventos, animais, ilhas e regras de coleta da obra."
+    }
+  }
+]

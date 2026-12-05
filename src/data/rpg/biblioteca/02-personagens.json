@@ -1,0 +1,388 @@
+[
+  {
+    "id": "bib-personagem-contraditorio",
+    "nome": "Pessoa contraditória",
+    "mecanismo": "A primeira impressão é forte, mas uma ação posterior mostra outro lado da pessoa. A revisão do próprio julgamento gera atenção às motivações, sem apagar a responsabilidade por escolhas passadas.",
+    "adaptacao": [
+      "Um dono fictício de café rígido com mesas reservadas esconde que guarda um canto para um grupo de leitura de idosos; fechou mal um acordo com uma ilustradora da feira."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ouvir separadamente café e ilustradora e propor horário alternativo.",
+        "Ajudar a montar uma reserva compartilhada com regras escritas por ambos."
+      ],
+      "recusa": "O café oferece outro dia para conversar.",
+      "falha": "Se um acordo não comportar ambos os grupos, uma cliente indica outra sala e a relação continua complexa.",
+      "gancho": "Na semana seguinte o cartaz da sala muda conforme o acordo."
+    },
+    "referencias": [
+      {
+        "obra": "The Witcher 3: Wild Hunt",
+        "ano": 2015,
+        "observar": "Construção de um personagem com comportamentos contrastantes."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.pcgamer.com/how-the-witcher-3s-best-quest-was-made/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Entrevista de Andy Kelly com designer e equipe de voz: contraste moral, contexto regional, finais e atuação."
+      },
+      {
+        "url": "https://gdcvault.com/play/1028897/10-Key-Quest-Design-Lessons",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Resumo do GDC 2023 de Paweł Sasko consultado; vídeo integral não analisado. Destaca impacto, concisão, novidade, escolhas e consequências."
+      },
+      {
+        "url": "https://www.reddit.com/r/Witcher3/comments/1edzqys/i_believe_the_bloody_baron_questline_is_the_best/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Jogadores discutem preferência pelo arco, peso emocional e cansaço em novas partidas."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Em discussão de 2024, jogadores valorizam complexidade moral e profundidade dos personagens; o crítico do PC Gamer também elogia a construção.",
+      "negativa": "No mesmo debate há quem considere a repetição da sequência cansativa nas novas partidas.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Crítica e comentários auto-selecionados não medem satisfação geral; não transportar o tema trágico."
+    },
+    "antipadrao": "Converter tragédia em charme, desculpar abuso ou reduzir toda escolha a herói versus vilão.",
+    "natureza": "recorrente",
+    "tom": "dilema",
+    "modalidade": [
+      "conversa",
+      "negociacao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "relacao"
+    ],
+    "tipoEscolha": [
+      "dilema",
+      "negociacao"
+    ],
+    "tags": [
+      "ambiguidade",
+      "consequencia",
+      "relacao",
+      "memoria"
+    ],
+    "aprendizagem": {
+      "ato": "Relatar versões distintas e formular acordo.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "ajuste": "A2 seleciona motivos; B1/B2 usa discurso indireto; C1 argumenta sem imputar intenções."
+    },
+    "compatCultural": {
+      "cabe": "Conflitos cotidianos de uso de espaços.",
+      "cuidado": "Não adaptar a violência familiar da referência; situações graves requerem outro tratamento."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Expectativa inicial revista por atos, sem absolvição automática.",
+      "nuncaCopiar": "Nome, família, cenário, eventos trágicos, estrutura de cenas ou falas do Barão."
+    }
+  },
+  {
+    "id": "bib-consequencia-em-vitrine",
+    "nome": "Consequência visível",
+    "mecanismo": "Uma escolha termina na hora, mas ganha peso quando altera uma cena comum mais tarde. A mudança deve ser legível sem exigir que o jogador recorde um relatório inteiro.",
+    "adaptacao": [
+      "Uma designer de cartazes da feira precisa escolher entre letras grandes ou espaço para mais informações. O jogador pode ajudar a resolver a tensão com o organizador."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Propor cartaz grande e folheto complementar.",
+        "Negociar um cartaz curto com horários e uma mesa de informação."
+      ],
+      "recusa": "Ela testa o desenho com visitantes e decide sozinha.",
+      "falha": "Se ficar ilegível, um visitante pede esclarecimento e o jogador pode sugerir nova versão.",
+      "gancho": "No próximo evento o cartaz efetivamente muda e o organizador menciona a solução."
+    },
+    "referencias": [
+      {
+        "obra": "The Witcher 3: Wild Hunt",
+        "ano": 2015,
+        "observar": "Escolhas com consequências percebidas em cenas posteriores."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.pcgamer.com/how-the-witcher-3s-best-quest-was-made/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Entrevista de Andy Kelly com designer e equipe de voz: contraste moral, contexto regional, finais e atuação."
+      },
+      {
+        "url": "https://gdcvault.com/play/1028897/10-Key-Quest-Design-Lessons",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Resumo do GDC 2023 de Paweł Sasko consultado; vídeo integral não analisado. Destaca impacto, concisão, novidade, escolhas e consequências."
+      },
+      {
+        "url": "https://www.reddit.com/r/Witcher3/comments/1vcmnu6/just_finished_the_bloody_baron_quest_i_feel_awful/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Debate sobre impacto das escolhas e frustração com desfechos difíceis de antecipar."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Jogadores relatam impacto emocional e percepção de que suas decisões mudam as vidas ao redor.",
+      "negativa": "O mesmo debate inclui quem recarregou a partida por não prever o desfecho e quem questiona consequências que não ficam claras.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Relatos anedóticos; cabe preservar impacto em escala leve e sinalizar consequências, não levar a tragédia à feira."
+    },
+    "antipadrao": "Falsa escolha: todos os caminhos terminam em texto igual ou punição secreta.",
+    "natureza": "cotidiano",
+    "tom": "dilema",
+    "modalidade": [
+      "negociacao",
+      "producao",
+      "observacao"
+    ],
+    "duracao": "sessao",
+    "ritmo": "episodico",
+    "payoff": [
+      "reputacao",
+      "memoria"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "dilema",
+      "criacao"
+    ],
+    "tags": [
+      "consequencia",
+      "comunidade",
+      "acessibilidade",
+      "multirrota"
+    ],
+    "aprendizagem": {
+      "ato": "Justificar prioridade e sintetizar um anúncio.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A2 ordena informações; B2 defende legibilidade e responde a objeções."
+    },
+    "compatCultural": {
+      "cabe": "Toda cidade com eventos públicos.",
+      "cuidado": "Acessibilidade não é moeda de troca; preservar informação essencial em ambas as rotas."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Consequência observável no mundo.",
+      "nuncaCopiar": "Desfechos, relações familiares e sequência dramática específica da obra."
+    }
+  },
+  {
+    "id": "bib-tema-do-bairro",
+    "nome": "Tema do bairro",
+    "mecanismo": "O pequeno problema de uma pessoa expressa uma mudança maior do lugar. Resolver a necessidade dá a ver outro fragmento da história urbana sem transformar todo diálogo numa palestra.",
+    "adaptacao": [
+      "Uma moradora fictícia da Gerberau procura onde um antigo ofício de sua tia se instalava, enquanto a rua abriga comércio diferente. A tia e sua história são invenções."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Perguntar a moradores por usos antigos, marcando memórias como depoimentos.",
+        "Ler um guia histórico do bairro e montar uma legenda com fonte."
+      ],
+      "recusa": "A moradora guarda sua pesquisa sem sentir obrigação de terminá-la.",
+      "falha": "Um relato contraditório leva a uma busca documental em outro endereço, sem acusar quem se enganou.",
+      "gancho": "Na visita seguinte, surge uma comparação entre ofícios de duas épocas."
+    },
+    "referencias": [
+      {
+        "obra": "The Witcher 3: Wild Hunt",
+        "ano": 2015,
+        "observar": "A história de uma região é perceptível nas preocupações de seus moradores."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.pcgamer.com/how-the-witcher-3s-best-quest-was-made/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Entrevista de Andy Kelly com designer e equipe de voz: contraste moral, contexto regional, finais e atuação."
+      },
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Percurso turístico descreve Martinstor e ampliação do início do século XX; conferir datas finas no acervo."
+      },
+      {
+        "url": "https://www.reddit.com/r/witcher/comments/1da5a76/bloody_baronvelen/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Discussão de 2024 sobre ritmo, ambiente regional e preferências por diferentes regiões."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Há quem considere a relação entre ambiente regional e arco narrativo um destaque do jogo.",
+      "negativa": "Outros consideram a sequência inicial arrastada ou o tom regional cansativo.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Opiniões em tópico de fãs; não generalizar nem tratar intensidade dramática como qualidade."
+    },
+    "antipadrao": "Colar a mesma aventura em qualquer bairro, ou reduzir toda região a uma única tragédia.",
+    "natureza": "misterio",
+    "tom": "cultura",
+    "modalidade": [
+      "investigacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "sessao",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "memoria"
+    ],
+    "requisito": [
+      "lugar",
+      "fonte"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "micro-historia",
+      "arquivo",
+      "lugar",
+      "memoria"
+    ],
+    "aprendizagem": {
+      "ato": "Contrastar passado e presente, atribuir informações.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A2 trabalha antes/agora com imagens; B2 registra uma ressalva cronológica."
+    },
+    "compatCultural": {
+      "cabe": "Bairros históricos com fontes locais verificáveis.",
+      "cuidado": "Família e depoimentos ficcionais rotulados; não revelar vida de pessoa real."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Conectar micro-história e ambiente.",
+      "nuncaCopiar": "Temas trágicos, personagens, regiões e eventos do universo da obra."
+    }
+  },
+  {
+    "id": "bib-escuta-antes-da-resposta",
+    "nome": "Escuta antes da resposta",
+    "mecanismo": "Um pedido inicialmente prático inclui uma necessidade afetiva que só aparece se houver espaço de escuta. O jogador pode agir respeitando ou não o convite para aprofundar, sem ser avaliado por intimidade.",
+    "adaptacao": [
+      "Uma senhora fictícia quer reorganizar livros doados à sala de leitura. Há um caderno de anotações que ela não deseja expor, embora todos queiram saber o conteúdo."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Negociar quais itens podem ir à prateleira comum.",
+        "Oferecer uma caixa privada e produzir ficha de empréstimo só dos livros permitidos."
+      ],
+      "recusa": "Ela agradece a intenção e cuida do caderno sozinha.",
+      "falha": "Se o jogador presumir autorização, ela esclarece o limite e pede ajuda com as fichas públicas.",
+      "gancho": "Uma doação posterior traz outra conversa, apenas se houver consentimento."
+    },
+    "referencias": [
+      {
+        "obra": "The Witcher 3: Wild Hunt",
+        "ano": 2015,
+        "observar": "Atuação, diálogo e motivação humana além do objetivo instrumental."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.pcgamer.com/how-the-witcher-3s-best-quest-was-made/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Entrevista de Andy Kelly com designer e equipe de voz: contraste moral, contexto regional, finais e atuação."
+      },
+      {
+        "url": "https://gdcvault.com/play/1028897/10-Key-Quest-Design-Lessons",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Resumo do GDC 2023 de Paweł Sasko consultado; vídeo integral não analisado. Destaca impacto, concisão, novidade, escolhas e consequências."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Obrigar confissão emotiva ou premiar a invasão de intimidade.",
+    "natureza": "cotidiano",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "audio",
+      "negociacao"
+    ],
+    "duracao": "curto",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "relacao"
+    ],
+    "tipoEscolha": [
+      "dilema",
+      "cooperacao"
+    ],
+    "tags": [
+      "relacao",
+      "escuta",
+      "comunidade"
+    ],
+    "aprendizagem": {
+      "ato": "Pedir permissão, aceitar limite e parafrasear.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 oferece sim/não com imagens; B1 usa pedido indireto e reformulação."
+    },
+    "compatCultural": {
+      "cabe": "Bibliotecas, associações e casas fictícias.",
+      "cuidado": "Não diagnosticar, romantizar sofrimento ou coagir depoimentos."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Escuta e agência do NPC.",
+      "nuncaCopiar": "Falas, temas sensíveis e desenvolvimento específico de personagens protegidos."
+    }
+  }
+]
