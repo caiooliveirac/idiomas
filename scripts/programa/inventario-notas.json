@@ -1031,7 +1031,7 @@
           ["M1", "docs/missoes-propostas.md"],
           ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
           ["matriz atual t2", "docs/evidencias/issue-366/matriz.md"],
-          ["capturas e log t1", "docs/evidencias/issue-366/README.md"]
+          ["laudos e capturas t1/t2", "docs/evidencias/issue-366/README.md"]
         ],
         "codigo": "matriz, capturas e log t1/t2",
         "integrado": "t2: 0 pageerrors inesperados em três rodadas; primeira tarefa desktop/celular, RTL e jogo 390×844; simulação D-37"
@@ -1718,7 +1718,7 @@
     },
     {
       "title": "W25 / W26",
-      "result": "Roadmap documental integrado #362; M1 disparado #366. W26 em andamento: referência provisória de #371 substituída pela spec canônica #369, cinco critérios ainda abertos. Metas de produto não aferidas.",
+      "result": "Roadmap documental integrado #362; M1 disparado #366. W26 em andamento: referência provisória de #371 substituída pela spec canônica #369 (cinco critérios abertos na t1); #382 verificou cobertura/matriz no fluxo local, restam três critérios e revisão t5. Metas de produto não aferidas.",
       "proof": [
         ["#362", "https://github.com/caiooliveirac/idiomas/commit/e6aecee"],
         ["M1", "docs/missoes-propostas.md"],

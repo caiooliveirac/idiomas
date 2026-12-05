@@ -12,3 +12,19 @@ Base de integração local ao abrir a tarefa: `origin/mission/366 = 3fd245c32129
 **Artefatos:** simulação de host com `addInitScript` e banco de fixture separado do fallback local. **Artifact simulado não é o Artifact publicado.** Nenhuma prova de publicação, uso real ou aprendizagem.
 
 - [Ciclo 3](ciclo-3.log) / [JSON](ciclo-3.json): 5/6 verdes, 0 exceções/erros inesperados. 10 testa a produção textual e gravação de rascunho; 11 distingue os eventos do W06 (roleplay_turn) dos 11 drills de leitura na cena. Desktop e celular passaram UI, primeiro quadro, fila e dados e marcador de posição inicial. Só a captura final do desktop deu timeout de 8s após desmontagem do WebGL, que não era falha de persistência. Refinado: aguardar a desmontagem do canvas e compositor pela captura real na tela de estudo, timeout finito de 60s antes da captura padrão; normalizar marcador pelo tamanho da praça (a dimensão do mapa pode mudar por ResizeObserver). Não foi alterado o runner ou seu timeout. A fonte japonesa exige face carregada e limite de espera.
+
+## Rodadas completas (build D-86 c5e4048-ba7e46cb27)
+
+- [Build e bytes dos HTMLs](build-e2e.log).
+- [Rodada 1](runner-1.log) · [JSON](rodada-1.json) · [erros](erros-1.log) — 19/19 verdes, exit 0, 573,9s.
+- [Rodada 2](runner-2.log) · [JSON](rodada-2.json) · [erros](erros-2.log) — 19/19 verdes, exit 0, 649,0s.
+- [Rodada 3](runner-3.log) · [JSON](rodada-3.json) · [erros](erros-3.log) — 19/19 verdes, exit 0, 606,4s.
+- [Estados de saída](rodadas.status). 14 casos distintos, 0 pageerrors e 0 erros inesperados nas três rodadas. Matriz/JSON/JPGs finais em #366 e conferidos visualmente.
+
+## Controles negativos
+
+- [Dado ausente](sabotagem-dado.log) · [JSON do runner](sabotagem-dado.json) · [erros](sabotagem-dado-erros.log): exit 1, 0/9 verdes dos 7 casos, todas as falhas por DADO_AUSENTE e não por exceção de script.
+- [Capacidades religadas](sabotagem-capacidades.log) · [JSON](sabotagem-capacidades.json) · [erros](sabotagem-capacidades-erros.log): exit 1, 0/2 verdes, asserções de geração/voz indisponíveis detectaram a religação.
+- [Sonda de posição pelo teclado](sonda-posicao-teclado.log) · [JSON](sonda-posicao-teclado.json): exit 1, não atingiu deslocamento mínimo em software; não prova retomada.
+- [Sonda de posição pelo mapa](sonda-posicao.log) · [JSON](sonda-posicao.json) · [erros](sonda-posicao-erros.log): exit 1, 0/2, 0 erros inesperados. Deslocamentos efetivos -2,285 e -5,49 unidades; perfil/fila preservados, retorno ao spawn. Capturas móveis conferidas [antes](sonda-posicao-movida-390.jpg) e [depois](sonda-posicao-retorno-spawn-390.jpg). Achado M6, não conta como sucesso nem é corrigido em M1. O fluxo positivo 12 continua com comparação da praça inicial; 13 outros casos verdes acima do piso mesmo descontando o 12 para o aceite amplo de localização.
+- [Estados das provas negativas e sondas](negativos.status).

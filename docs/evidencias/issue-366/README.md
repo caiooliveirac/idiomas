@@ -411,3 +411,36 @@ Abri as imagens reais após a terceira rodada. A primeira tarefa de Hoje mostra 
 ![Card japonês 390×844](14-japones-celular--ja--celular--site-sem-ia--card-japones.jpg)
 
 [Transcrição do episódio no Artifact simulado](10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--alternativa-textual.jpg): a imagem de 390×844 mostra layout reduzido, porque `scripts/artifact.mjs` remove a meta viewport e assume que o host fornece a moldura. Nesta simulação somente a ponte de capacidades/db foi injetada, não a moldura do host. A prova do 10 é a alternativa acionável e o dado, **não** responsividade física do Artifact; conferir no host real com M3/operador (09/01/2027). [Cena 11/11](11-situacao-ou-alternativa--de--desktop--site-sem-ia--resultado.jpg).
+
+### Prova negativa real dos casos 08–14
+
+No **mesmo build** `c5e4048-ba7e46cb27`, segundo comando da seção de reprodução, após cada prova normal de tela/dado a fixture removeu o documento e a leitura real do storage reprovou. [Log](../issue-382/sabotagem-dado.log) e [JSON original](../issue-382/sabotagem-dado.json): **exit 1, 0/9 verdes, 7 casos, zero pageerrors e zero erros de console/proxy inesperados** (287,4 s). Não conta como rodada do gate.
+
+| Caso | Sabotagem após confirmação visual e escrita | Asserção real que falhou |
+|---|---|---|
+| 08 (1280 e 390) | remover `id:local/l-de/texts/<id>` | DADO_AUSENTE: texto concluído em l-de (0 ≠ 1) |
+| 09 | remover `portao:db:data/users/portao-ficticio/l-de/cards/<id>` | DADO_AUSENTE: card revisado |
+| 10 | remover o card Bus do mesmo prefixo db | DADO_AUSENTE: card da transcrição (0 ≠ 1) |
+| 11 | remover chunk `id:local/l-de/events/<chunk>` após 11/11 | DADO_AUSENTE: passos da cena em l-de (0 ≠ 11) |
+| 12 (1280 e 390) | remover o card ainda vencido `id:local/l-de/cards/portao-de-1` ao voltar ao estudo | DADO_AUSENTE: card na ida/volta da Campanha (1 ≠ 2) |
+| 13 | remover `id:local/l-ar/cards/<id>` após card RTL com glosa | DADO_AUSENTE: card l-ar (0 ≠ 1) |
+| 14 | remover chunk `id:local/l-ja/events/<chunk>` após Bom | DADO_AUSENTE: evento review l-ja (0 ≠ 1) |
+
+Controle adicional de capacidades: [log](../issue-382/sabotagem-capacidades.log) / [JSON](../issue-382/sabotagem-capacidades.json), **exit 1, 0/2 verdes, 0 erros não esperados**, 13,6 s. Em 09 religamos sample: “Sem sample, Gerar texto deveria estar indisponível” (false ≠ true). Em 10 religamos tts e dictation, mantendo ausência de voz do sistema: “TTS ausente: tocar deveria estar desativado” (false ≠ true). Isso prova a asserção de disponibilidade da UI (não erro de uma chamada real ao provedor). Cada caso novo tem também a prova negativa do dado, não apenas de capacidade.
+
+### Sonda de posição movida — vermelho legítimo, critério M6 (05/12/2026)
+
+O caso positivo 12 conserva a cidade/vista e o ponto inicial do primeiro quadro, além de toda a fila e os dados de estudo. A retenção de um lugar **depois de andar** não existe no motor legado nesta versão. Não a contamos como resultado cumprido nem alteramos o motor.
+
+Com o mesmo build D-86 e `PORTAO_T2_POSICAO=movida`: [primeira tentativa por teclado](../issue-382/sonda-posicao-teclado.log) falhou em deslocar mais de 2 unidades em 6 s (SwiftShader, não demonstra ainda a perda de posição). Refinamos **só a ramificação opt-in da sonda**, usando o mapa real para apontar ponto livre e dar tempo de caminhar no compositor por software; as asserções/fluxo positivo e o build não mudaram. [Sonda pelo mapa](../issue-382/sonda-posicao.log) / [JSON](../issue-382/sonda-posicao.json): **exit 1, 0/2, 0 erros inesperados**, 387,8 s. Ambas as larguras efetivamente se deslocaram antes de ir ao estudo; fila, perfil, eventos e revisão continuaram iguais, mas o marcador voltou ao spawn.
+
+| Viewport | Coordenada inicial relativa à praça | Coordenada antes de sair (movida) | Ao retornar | Resultado |
+|---|---|---|---|---|
+| 1280×900 | (≈0, ≈0) | (-2,285, ≈0) | (≈0, ≈0) | "Local não conservado no mapa ao voltar ao jogo" |
+| 390×844 | (0, ≈0) | (-5,49, ≈0) | (0, ≈0) | mesma asserção vermelha |
+
+![Personagem deslocado no celular](../issue-382/sonda-posicao-movida-390.jpg)
+
+![Ao voltar, voltou ao spawn](../issue-382/sonda-posicao-retorno-spawn-390.jpg)
+
+Imagens conferidas: antes da saída está caminhando ao lado da praça e da Frau Kranz, depois está no ponto original diante da fonte. **M6, próxima conferência 19/12:** guardar/recuperar posição do personagem por idioma/vista na ida ao caderno e reentrada, sem corromper save ou histórico. Rodar a sonda pelo mapa nas duas larguras e exigir posição anterior, com tolerância de 0,4 unidade e deslocamento prévio >2; remover a pendência somente com prova. Não mascarar retorno ao spawn como persistência. Critério mais amplo da issue #382 de conservar qualquer local fica pendente por defeito de produto; mesmo não contando o 12 para esse fim, **13 outros casos distintos verdes** superam o piso de 12, sem aviso contado como situação. O caso normal 12 continua verificando o percurso de partida/retorno à cidade inicial e os dados; a sonda vermelha fica disponível para regressão após a correção da missão dona.

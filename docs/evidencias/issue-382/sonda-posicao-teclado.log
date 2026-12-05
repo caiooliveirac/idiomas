@@ -1,0 +1,20 @@
+server: http://127.0.0.1:42309
+Portão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+VERMELHO 12-campanha-ida-e-volta [de/desktop/site-sem-ia] (93.3s)
+AssertionError [ERR_ASSERTION]: Sonda não conseguiu deslocar personagem
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:130:14)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 12-campanha-ida-e-volta [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+VERMELHO 12-campanha-ida-e-volta [de/celular/site-sem-ia] (95.2s)
+AssertionError [ERR_ASSERTION]: Sonda não conseguiu deslocar personagem
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:130:14)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+FALHA: 0/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 192.1s

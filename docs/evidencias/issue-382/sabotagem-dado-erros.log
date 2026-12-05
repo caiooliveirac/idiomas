@@ -1,0 +1,96 @@
+[08-site-sem-ia/de/desktop/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: texto concluído em l-de
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:38:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:53:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[08-site-sem-ia/de/celular/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: texto concluído em l-de
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:38:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:53:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[09-artifact-sem-sample/de/desktop/artifact-simulado-sem-sample] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/word?lang=de&w=Koffer) console.error http://127.0.0.1:33141/api/corpus/word?lang=de&w=Koffer Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[09-artifact-sem-sample/de/desktop/artifact-simulado-sem-sample] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card revisado cmxa9u3zs0
+    at assertReview (file:///work/repo/scripts/pwa/portao/estudo.mjs:124:10)
+    at check (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:50:7)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:61:18)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[10-artifact-sem-voz/de/celular/artifact-simulado-sem-tts-dictation] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6) console.error http://127.0.0.1:34997/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[10-artifact-sem-voz/de/celular/artifact-simulado-sem-tts-dictation] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card da transcrição
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:43:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:55:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[11-situacao-ou-alternativa/de/desktop/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: passos da cena em l-de
+
+0 !== 11
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/11-situacao-ou-alternativa.mjs:67:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/11-situacao-ou-alternativa.mjs:81:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: HD opcional ausente no checkout local: /world/hd/manifest.json console.error http://127.0.0.1:43183/world/hd/manifest.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24) console.error http://127.0.0.1:43183/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24) console.error http://127.0.0.1:43183/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: HD opcional ausente no checkout local: /world/hd/people/parts/manifest.json console.error http://127.0.0.1:43183/world/hd/people/parts/manifest.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card na ida/volta da Campanha
+
+1 !== 2
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:142:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:145:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: HD opcional ausente no checkout local: /world/hd/manifest.json console.error http://127.0.0.1:45551/world/hd/manifest.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24) console.error http://127.0.0.1:45551/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24) console.error http://127.0.0.1:45551/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card na ida/volta da Campanha
+
+1 !== 2
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:142:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:145:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[13-arabe-rtl-celular/ar/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8) console.error http://127.0.0.1:34867/api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[13-arabe-rtl-celular/ar/celular/site-sem-ia] ESPERADO: manifesto de voz humana opcional não publicado no checkout: ar console.error http://127.0.0.1:34867/audio/ar/human.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[13-arabe-rtl-celular/ar/celular/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card l-ar
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/13-arabe-rtl-celular.mjs:28:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/13-arabe-rtl-celular.mjs:44:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[14-japones-celular/ja/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ja&w=%E6%9C%AC) console.error http://127.0.0.1:32903/api/corpus/word?lang=ja&w=%E6%9C%AC Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[14-japones-celular/ja/celular/site-sem-ia] ESPERADO: manifesto de voz humana opcional não publicado no checkout: ja console.error http://127.0.0.1:32903/audio/ja/human.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[14-japones-celular/ja/celular/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: DADO_AUSENTE: evento review l-ja
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/14-japones-celular.mjs:64:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/14-japones-celular.mjs:79:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+
+Exceções de página não esperadas: 0
+Erros não esperados (total): 0
+Erros esperados: 13

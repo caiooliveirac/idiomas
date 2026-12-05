@@ -1,0 +1,23 @@
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: HD opcional ausente no checkout local: /world/hd/manifest.json console.error http://127.0.0.1:38915/world/hd/manifest.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24) console.error http://127.0.0.1:38915/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24) console.error http://127.0.0.1:38915/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: HD opcional ausente no checkout local: /world/hd/people/parts/manifest.json console.error http://127.0.0.1:38915/world/hd/people/parts/manifest.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24) console.error http://127.0.0.1:38915/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24) console.error http://127.0.0.1:38915/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/desktop/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: Local não conservado no mapa ao voltar ao jogo
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:178:14)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: HD opcional ausente no checkout local: /world/hd/manifest.json console.error http://127.0.0.1:33157/world/hd/manifest.json Failed to load resource: the server responded with a status of 404 (Not Found)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24) console.error http://127.0.0.1:33157/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24) console.error http://127.0.0.1:33157/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24) console.error http://127.0.0.1:33157/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24) console.error http://127.0.0.1:33157/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[12-campanha-ida-e-volta/de/celular/site-sem-ia] FALHA: AssertionError [ERR_ASSERTION]: Local não conservado no mapa ao voltar ao jogo
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:178:14)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+
+Exceções de página não esperadas: 0
+Erros não esperados (total): 0
+Erros esperados: 11
