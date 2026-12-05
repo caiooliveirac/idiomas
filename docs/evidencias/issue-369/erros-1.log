@@ -1,0 +1,19 @@
+[01-importar-alvo-card/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional Lampe) console.error http://127.0.0.1:36377/api/corpus/word?lang=de&w=Lampe Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[01-importar-alvo-card/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional Lampe) console.error http://127.0.0.1:41129/api/corpus/word?lang=de&w=Lampe Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[02-revisar-recarregar/de/desktop/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional Lampe) console.error http://127.0.0.1:39795/api/corpus/word?lang=de&w=Lampe Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[02-revisar-recarregar/de/celular/site-sem-ia] ESPERADO: corpus local sem Postgres (consulta opcional Lampe) console.error http://127.0.0.1:38497/api/corpus/word?lang=de&w=Lampe Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[04-offline/de/desktop/site-offline] ESPERADO: rede cortada: API de sync e estado da voz console.error http://127.0.0.1:35427/api/tts/status Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[04-offline/de/desktop/site-offline] ESPERADO: rede cortada: API de sync e estado da voz console.error http://127.0.0.1:35427/api/sync Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[04-offline/de/desktop/site-offline] ESPERADO: rede cortada: API de sync e estado da voz console.error http://127.0.0.1:35427/api/sync Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[04-offline/de/desktop/site-offline] ESPERADO: rede cortada: fonte Google opcional ainda não cacheada console.error https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2 Failed to load resource: net::ERR_FAILED
+[05-retomada-de-rede/de/desktop/site-offline-retomada] ESPERADO: rede cortada: API de sync e estado da voz console.error http://127.0.0.1:42897/api/tts/status Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[05-retomada-de-rede/de/desktop/site-offline-retomada] ESPERADO: rede cortada: API de sync e estado da voz console.error http://127.0.0.1:42897/api/sync Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[05-retomada-de-rede/de/desktop/site-offline-retomada] ESPERADO: rede cortada: fonte Google opcional ainda não cacheada console.error https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2 Failed to load resource: net::ERR_FAILED
+[05-retomada-de-rede/de/desktop/site-offline-retomada] ESPERADO: rede cortada: API de sync e estado da voz console.error http://127.0.0.1:42897/api/sync Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[05-retomada-de-rede/de/desktop/site-offline-retomada] ESPERADO: sync desligado pela fixture (503) console.error http://127.0.0.1:42897/api/sync Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[05-retomada-de-rede/de/desktop/site-offline-retomada] ESPERADO: sync desligado pela fixture (503) console.error http://127.0.0.1:42897/api/sync Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[07-autoteste-do-portao/de/desktop/site-autoteste] ESPERADO: corpus local sem Postgres (consulta opcional Lampe) console.error http://127.0.0.1:38647/api/corpus/word?lang=de&w=Lampe Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+
+Exceções de página não esperadas: 0
+Erros não esperados (total): 0
+Erros esperados: 15

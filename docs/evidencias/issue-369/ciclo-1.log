@@ -1,0 +1,69 @@
+Portão E2E — Build A e6aecee-7b9192c430 · B b2e2e00-7b9192c430 (simulado)
+→ 01-importar-alvo-card [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos.
+VERMELHO 01-importar-alvo-card [de/desktop/site-sem-ia] (21.3s)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:36799/api/corpus/word?lang=de&w=Lampe)
+→ 01-importar-alvo-card [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos.
+VERMELHO 01-importar-alvo-card [de/celular/site-sem-ia] (13.7s)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:44469/api/corpus/word?lang=de&w=Lampe)
+→ 02-revisar-recarregar [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos.
+  Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação.
+VERMELHO 02-revisar-recarregar [de/desktop/site-sem-ia] (22.3s)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:38969/api/corpus/word?lang=de&w=Lampe)
+→ 02-revisar-recarregar [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos.
+  Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação.
+VERMELHO 02-revisar-recarregar [de/celular/site-sem-ia] (18.7s)
+console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:42621/api/corpus/word?lang=de&w=Lampe)
+→ 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia]
+VERMELHO 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia] (21.2s)
+locator.waitFor: Error: strict mode violation: getByText('Termin', { exact: true }) resolved to 2 elements:
+    1) <b>Termin</b> aka getByRole('button', { name: 'Viagem e dia a dia · Fixture' })
+    2) <b>Termin</b> aka getByText('Termin').nth(1)
+
+Call log:
+  - waiting for getByText('Termin', { exact: true }) to be visible
+
+    at textVisible (/work/repo/scripts/pwa/portao/estudo.mjs:19:17)
+    at Object.run (/work/repo/scripts/pwa/portao/casos/03-troca-idioma-sem-vazamento.mjs:58:40)
+    at async runCase (/work/repo/scripts/pwa/portao/lib.mjs:270:5)
+    at async main (/work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35369/lang/en.json)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35369/lang/ja.json)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35369/lang/ar.json)
+proxy: upstream: /lang/en.json: read ECONNRESET ()
+proxy: upstream: /lang/ja.json: connect ECONNREFUSED 127.0.0.1:3160 ()
+proxy: upstream: /lang/ar.json: connect ECONNREFUSED 127.0.0.1:3160 ()
+→ 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia]
+VERMELHO 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia] (18.1s)
+locator.waitFor: Error: strict mode violation: getByText('Termin', { exact: true }) resolved to 2 elements:
+    1) <b>Termin</b> aka getByRole('button', { name: 'Viagem e dia a dia · Fixture' })
+    2) <b>Termin</b> aka getByText('Termin').nth(1)
+
+Call log:
+  - waiting for getByText('Termin', { exact: true }) to be visible
+
+    at textVisible (/work/repo/scripts/pwa/portao/estudo.mjs:19:17)
+    at Object.run (/work/repo/scripts/pwa/portao/casos/03-troca-idioma-sem-vazamento.mjs:58:40)
+    at async runCase (/work/repo/scripts/pwa/portao/lib.mjs:270:5)
+    at async main (/work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35885/api/tts/status)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35885/lang/de.json)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35885/lang/en.json)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35885/lang/ja.json)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35885/lang/ar.json)
+console.error: Failed to load resource: the server responded with a status of 502 (Bad Gateway) (http://127.0.0.1:35885/icone-32.png)
+proxy: upstream: /api/tts/status: connect ECONNREFUSED 127.0.0.1:3160 ()
+proxy: upstream: /lang/de.json: connect ECONNREFUSED 127.0.0.1:3160 ()
+proxy: upstream: /lang/en.json: connect ECONNREFUSED 127.0.0.1:3160 ()
+proxy: upstream: /lang/ja.json: connect ECONNREFUSED 127.0.0.1:3160 ()
+proxy: upstream: /lang/ar.json: connect ECONNREFUSED 127.0.0.1:3160 ()
+proxy: upstream: /manifest.webmanifest: connect ECONNREFUSED 127.0.0.1:3160 ()
+proxy: upstream: /icone-32.png: connect ECONNREFUSED 127.0.0.1:3160 ()
+FALHA: 0/6 execuções verdes · 3 casos · 0 exceções de página não esperadas · 23 erros não esperados · 117.3s

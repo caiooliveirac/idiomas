@@ -1,0 +1,468 @@
+{
+  "startedAt": "2026-12-05T06:55:33.692Z",
+  "durationMs": 240338,
+  "buildA": "e5401f7-96b33e298a",
+  "buildB": "b2e2e00-96b33e298a",
+  "buildBSimulated": true,
+  "browserVersion": "159.0.8154.6",
+  "sabotage": null,
+  "distinctCases": 7,
+  "green": 10,
+  "unexpectedPageErrors": 0,
+  "unexpectedErrors": 0,
+  "expectedErrors": 15,
+  "results": [
+    {
+      "id": "01-importar-alvo-card",
+      "titulo": "Importar, marcar alvo e criar card com frase/fonte",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:35897/api/corpus/word?lang=de&w=Lampe",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional Lampe)"
+        }
+      ],
+      "notes": [
+        "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa2697p0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"encounter\",\"card_add\",\"read_done\"]}"
+      ],
+      "screenshots": [
+        "01-importar-alvo-card--de--desktop--site-sem-ia--primeira-tarefa.jpg",
+        "01-importar-alvo-card--de--desktop--site-sem-ia--card-com-fonte.jpg",
+        "01-importar-alvo-card--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 9840
+    },
+    {
+      "id": "01-importar-alvo-card",
+      "titulo": "Importar, marcar alvo e criar card com frase/fonte",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:36621/api/corpus/word?lang=de&w=Lampe",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional Lampe)"
+        }
+      ],
+      "notes": [
+        "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa26fk80\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"encounter\",\"read_done\"]}"
+      ],
+      "screenshots": [
+        "01-importar-alvo-card--de--celular--site-sem-ia--primeira-tarefa.jpg",
+        "01-importar-alvo-card--de--celular--site-sem-ia--card-com-fonte.jpg",
+        "01-importar-alvo-card--de--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 8266
+    },
+    {
+      "id": "02-revisar-recarregar",
+      "titulo": "Revisar card importado e recarregar sem duplicar evento",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:36561/api/corpus/word?lang=de&w=Lampe",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional Lampe)"
+        }
+      ],
+      "notes": [
+        "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa26pab0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"read_done\",\"encounter\"]}",
+        "Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {\"id\":\"cmxa26pab0\",\"grade\":3,\"evento\":\"emxa26ta8spo28e\",\"due\":1796454366080,\"count\":1}"
+      ],
+      "screenshots": [
+        "02-revisar-recarregar--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 22117
+    },
+    {
+      "id": "02-revisar-recarregar",
+      "titulo": "Revisar card importado e recarregar sem duplicar evento",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:46825/api/corpus/word?lang=de&w=Lampe",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional Lampe)"
+        }
+      ],
+      "notes": [
+        "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa277ez0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"encounter\",\"read_done\"]}",
+        "Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {\"id\":\"cmxa277ez0\",\"grade\":3,\"evento\":\"emxa27b1440brsz\",\"due\":1796454389080,\"count\":1}"
+      ],
+      "screenshots": [
+        "02-revisar-recarregar--de--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 21941
+    },
+    {
+      "id": "03-troca-idioma-sem-vazamento",
+      "titulo": "Trocar de → ja → ar → de, sem misturar baralhos",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de",
+        "ja",
+        "ar",
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido."
+      ],
+      "screenshots": [
+        "03-troca-idioma-sem-vazamento--de--desktop--site-sem-ia--rtl.jpg",
+        "03-troca-idioma-sem-vazamento--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 17753
+    },
+    {
+      "id": "03-troca-idioma-sem-vazamento",
+      "titulo": "Trocar de → ja → ar → de, sem misturar baralhos",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de",
+        "ja",
+        "ar",
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido."
+      ],
+      "screenshots": [
+        "03-troca-idioma-sem-vazamento--de--celular--site-sem-ia--rtl.jpg",
+        "03-troca-idioma-sem-vazamento--de--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 13428
+    },
+    {
+      "id": "04-offline",
+      "titulo": "Reabrir pelo SW e gravar duas revisões sem rede",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-offline"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "url": "http://127.0.0.1:44483/api/tts/status",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: API de sync e estado da voz"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "url": "http://127.0.0.1:44483/api/sync",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: API de sync e estado da voz"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "url": "http://127.0.0.1:44483/api/sync",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: API de sync e estado da voz"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_FAILED",
+          "url": "https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: fonte Google opcional ainda não cacheada"
+        }
+      ],
+      "notes": [
+        "Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {\"reviews\":[\"emxa28frs4kdcvp\",\"emxa28gubm6u36w\"],\"dirty\":[\"l-de/meta/mastery\",\"l-de/agent/summary\",\"l-de/cards/portao-de-2\",\"l-de/cards/portao-de-1\",\"l-de/days/2026-12-05\",\"l-de/events/2026-12~512zz4~0\"]}"
+      ],
+      "screenshots": [
+        "04-offline--de--desktop--site-offline--resposta-offline.jpg",
+        "04-offline--de--desktop--site-offline--resultado.jpg"
+      ],
+      "durationMs": 20907
+    },
+    {
+      "id": "05-retomada-de-rede",
+      "titulo": "Retomar rede, preservar fila no 503 e sincronizar sem duplicar",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-offline-retomada"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "url": "http://127.0.0.1:45721/api/tts/status",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: API de sync e estado da voz"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "url": "http://127.0.0.1:45721/api/sync",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: API de sync e estado da voz"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "url": "http://127.0.0.1:45721/api/sync",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: API de sync e estado da voz"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: net::ERR_FAILED",
+          "url": "https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2",
+          "expected": true,
+          "offline": true,
+          "reason": "rede cortada: fonte Google opcional ainda não cacheada"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:45721/api/sync",
+          "expected": true,
+          "offline": false,
+          "reason": "sync desligado pela fixture (503)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:45721/api/sync",
+          "expected": true,
+          "offline": false,
+          "reason": "sync desligado pela fixture (503)"
+        }
+      ],
+      "notes": [
+        "Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {\"reviews\":[\"emxa28vl1qwx45m\",\"emxa28xcsa4jo6b\"],\"dirty\":[\"l-de/meta/mastery\",\"l-de/agent/summary\",\"l-de/cards/portao-de-2\",\"l-de/days/2026-12-05\",\"l-de/cards/portao-de-1\",\"l-de/events/2026-12~ns14gs~0\"]}",
+        "Retomada: 503 manteve a fila; UI Nada esperando envio + dirty={} após sync; 2 reviews idênticos no memStore (0 duplicados; 1 envio), /api e /mcp fora do cache."
+      ],
+      "screenshots": [
+        "05-retomada-de-rede--de--desktop--site-offline-retomada--resposta-offline.jpg",
+        "05-retomada-de-rede--de--desktop--site-offline-retomada--resultado.jpg"
+      ],
+      "durationMs": 32578
+    },
+    {
+      "id": "06-atualizacao-com-resposta-em-curso",
+      "titulo": "Build A → B aguarda a revisão e preserva respostas",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-atualizacao"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": "b2e2e00-96b33e298a",
+      "versions": [
+        "e5401f7-96b33e298a",
+        "b2e2e00-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Atualização adiada com resposta visível; não recarregou entre notas; rodapé A → B, 2 revisões e contagem do dia persistidas, shell antigo removido."
+      ],
+      "screenshots": [
+        "06-atualizacao-com-resposta-em-curso--de--desktop--site-atualizacao--resposta-adiada.jpg",
+        "06-atualizacao-com-resposta-em-curso--de--desktop--site-atualizacao--resultado.jpg"
+      ],
+      "durationMs": 19178
+    },
+    {
+      "id": "07-autoteste-do-portao",
+      "titulo": "Provar que o portão falha com card ausente após UI correta",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-autoteste"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "e5401f7-96b33e298a",
+      "buildB": null,
+      "versions": [
+        "e5401f7-96b33e298a"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:37667/api/corpus/word?lang=de&w=Lampe",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional Lampe)"
+        }
+      ],
+      "notes": [
+        "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa29ws50\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"read_done\",\"encounter\"]}",
+        "Autoteste (runner filho, código de saída 1):\nPortão E2E — Build A e5401f7-96b33e298a · B b2e2e00-96b33e298a (simulado)\n→ 01-importar-alvo-card [de/desktop/site-sem-ia]\n  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.\n  SABOTAGEM: removido id:local/l-de/cards/cmxa2aaj10 após confirmação da tela.\nVERMELHO 01-importar-alvo-card [de/desktop/site-sem-ia] (29.4s)\n→ 01-importar-alvo-card [de/celular/site-sem-ia]\n  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.\n  SABOTAGEM: removido id:local/l-de/cards/cmxa2awy90 após confirmação da tela.\nVERMELHO 01-importar-alvo-card [de/celular/site-sem-ia] (26.5s)\nFALHA: 0/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 58.1s\nAssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de\n    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)\n    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50\n    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)\n    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)\nAssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de\n    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)\n    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50\n    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)\n    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)"
+      ],
+      "screenshots": [
+        "07-autoteste-do-portao--de--desktop--site-autoteste--resultado.jpg"
+      ],
+      "durationMs": 73162
+    }
+  ]
+}

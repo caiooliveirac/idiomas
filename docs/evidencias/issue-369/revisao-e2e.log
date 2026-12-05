@@ -1,0 +1,42 @@
+1. Primeira visita e manifest: SW ativo (e5401f7-96b33e298a), 4 entradas CORS em idiomas-fontes-v1 (CSS + woff2 já na 1ª visita), pacotes de/es/lex cacheados, manifest sem erro e instalável, 22 telas de abertura.
+2. Offline real: shell servido pelo SW, pacotes (de=20000, es=20000) e fontes (Literata, Schibsted Grotesk) abertos offline; 3 revisões gravadas na fila local.
+3. Sincronização: 503 real (4x) manteve fila esperando; ao voltar online, fila esvaziou em 1 envio com 3 eventos únicos (0 duplicados) e /api fora do cache.
+4. Lembrete: 0 pedidos de permissão antes do toque, ativação só no clique e desligamento limpo.
+5. Áudio e LRU: /audio/de/human/759474.mp3 tocou offline (206 bytes 0-1/10056), áudio novo falhou com aviso; após 72 MiB forçados, cache=59.4 MiB (33 itens, IDB=33), 2,5 MiB fora do cache.
+6. Mundo 3D offline: 30 assets em idiomas-mundo-v1; cidade 3D (SwiftShader) montou completa offline sem fallback 2.5D.
+7. Atualização segura: Build A (e5401f7) → Build B (b2e2e00) adiou durante a revisão, atualizou ao terminar sem perder os 2 cards, rodapé D-86 atualizou para "versão b2e2e00 · 05/12/2026 03:51 (Brasília)" e limpou shell antigo.
+8. Emergência /?sw=0: SW desregistrado, caches idiomas-* apagados e IndexedDB idiomas-sw removido.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    [],
+    [],
++   [
++     '[error] Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
++     '[error] Failed to load resource: the server responded with a status of 503 (Service Unavailable)'
++   ]
+-   []
+  ]
+
+    at file:///work/repo/scripts/pwa/revisao-e2e.mjs:489:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    [],
+    [],
+    [
+      '[error] Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+      '[error] Failed to load resource: the server responded with a status of 503 (Service Unavailable)'
+    ]
+  ],
+  expected: [ [], [], [] ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.23.0

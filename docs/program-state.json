@@ -431,12 +431,11 @@
       "title": "Portão de qualidade do estudo (#366, M1)",
       "wave": 4,
       "depends": [],
-      "state": "em andamento (#366, D-100; M1 em docs/missoes-propostas.md, integrado no #362/e6aecee); inventário #371 é uma fatia do portão",
-      "spec": "docs/missoes-propostas.md",
-      "specSection": "M1 — Instale o portão de qualidade",
+      "state": "em andamento (#366, D-100/D-103); inventário #371 integrado na mission/366 (#375, 15b643f); portão inicial #369 com 7 casos distintos verificados localmente, W22 bloco 9 pendente",
+      "spec": "docs/specs/W26-portao-qualidade.md",
       "branch": "mission/366",
-      "prs": [],
-      "next": "M1: gate inicial até 12/12/2026, completo e revisão t5 até 19/12; ao integrar a spec W26-portao-qualidade.md (outra parte, ainda ausente na base e6aecee), apontar spec para ela e regerar inventário"
+      "prs": [375],
+      "next": "M1: t2 completa ≥12 casos, t3 mede peso/tempo, t5 reexecuta e revisa até 19/12/2026; regerar inventário a cada alteração de spec/registro. M6/M5/M3: regressão W22 do corpus no Artifact local"
     }
   ]
 }

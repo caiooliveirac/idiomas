@@ -1,0 +1,67 @@
+Portão E2E — Build A e5401f7-96b33e298a · B b2e2e00-96b33e298a (simulado)
+→ 01-importar-alvo-card [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa2697p0","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","encounter","card_add","read_done"]}
+VERDE 01-importar-alvo-card [de/desktop/site-sem-ia] (9.8s)
+→ 01-importar-alvo-card [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa26fk80","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","encounter","read_done"]}
+VERDE 01-importar-alvo-card [de/celular/site-sem-ia] (8.3s)
+→ 02-revisar-recarregar [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa26pab0","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","read_done","encounter"]}
+  Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {"id":"cmxa26pab0","grade":3,"evento":"emxa26ta8spo28e","due":1796454366080,"count":1}
+VERDE 02-revisar-recarregar [de/desktop/site-sem-ia] (22.1s)
+→ 02-revisar-recarregar [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa277ez0","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","encounter","read_done"]}
+  Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {"id":"cmxa277ez0","grade":3,"evento":"emxa27b1440brsz","due":1796454389080,"count":1}
+VERDE 02-revisar-recarregar [de/celular/site-sem-ia] (21.9s)
+→ 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia]
+  de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido.
+VERDE 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia] (17.8s)
+→ 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia]
+  de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido.
+VERDE 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia] (13.4s)
+→ 04-offline [de/desktop/site-offline]
+  Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {"reviews":["emxa28frs4kdcvp","emxa28gubm6u36w"],"dirty":["l-de/meta/mastery","l-de/agent/summary","l-de/cards/portao-de-2","l-de/cards/portao-de-1","l-de/days/2026-12-05","l-de/events/2026-12~512zz4~0"]}
+VERDE 04-offline [de/desktop/site-offline] (20.9s)
+→ 05-retomada-de-rede [de/desktop/site-offline-retomada]
+  Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {"reviews":["emxa28vl1qwx45m","emxa28xcsa4jo6b"],"dirty":["l-de/meta/mastery","l-de/agent/summary","l-de/cards/portao-de-2","l-de/days/2026-12-05","l-de/cards/portao-de-1","l-de/events/2026-12~ns14gs~0"]}
+  Retomada: 503 manteve a fila; UI Nada esperando envio + dirty={} após sync; 2 reviews idênticos no memStore (0 duplicados; 1 envio), /api e /mcp fora do cache.
+VERDE 05-retomada-de-rede [de/desktop/site-offline-retomada] (32.6s)
+→ 06-atualizacao-com-resposta-em-curso [de/desktop/site-atualizacao]
+  Atualização adiada com resposta visível; não recarregou entre notas; rodapé A → B, 2 revisões e contagem do dia persistidas, shell antigo removido.
+VERDE 06-atualizacao-com-resposta-em-curso [de/desktop/site-atualizacao] (19.2s)
+→ 07-autoteste-do-portao [de/desktop/site-autoteste]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa29ws50","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","read_done","encounter"]}
+  Autoteste (runner filho, código de saída 1):
+Portão E2E — Build A e5401f7-96b33e298a · B b2e2e00-96b33e298a (simulado)
+→ 01-importar-alvo-card [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  SABOTAGEM: removido id:local/l-de/cards/cmxa2aaj10 após confirmação da tela.
+VERMELHO 01-importar-alvo-card [de/desktop/site-sem-ia] (29.4s)
+→ 01-importar-alvo-card [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  SABOTAGEM: removido id:local/l-de/cards/cmxa2awy90 após confirmação da tela.
+VERMELHO 01-importar-alvo-card [de/celular/site-sem-ia] (26.5s)
+FALHA: 0/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 58.1s
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de
+    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)
+    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50
+    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)
+    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de
+    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)
+    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50
+    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)
+    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+VERDE 07-autoteste-do-portao [de/desktop/site-autoteste] (73.2s)
+OK: 10/10 execuções verdes · 7 casos · 0 exceções de página não esperadas · 0 erros não esperados · 240.3s
