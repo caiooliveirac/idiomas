@@ -5,6 +5,7 @@ import { validate } from './validate'
 import { unitById } from './curriculum'
 
 const ids = (p: (typeof PACKS)[number]) => [...(p.diario || []).map(h => h.id), ...(p.bonds || []).flatMap(b => b.capitulos.map(c => c.quest)), ...(p.arcos || []).flatMap(a => a.capitulos.map(c => c.quest))]
+const grafos = PACKS.flatMap(p => ids(p).flatMap(id => (['A0', 'B1'] as const).map(lv => ({ pack: p.id, id, lv }))))
 
 describe('pacotes de história (StoryPack)', () => {
   it('ids de pacote, item e NPC não colidem entre frentes', () => {
@@ -16,14 +17,16 @@ describe('pacotes de história (StoryPack)', () => {
     expect(npcs.filter((x, i) => npcs.indexOf(x) !== i)).toEqual([])
   })
 
-  it('cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock', () => {
-    for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
-      const s = storyOf(id, lv)
-      expect(s, `${p.id}: ${id}`).not.toBeNull()
-      const r = validate(s!.def, WORLD_CATALOG)
-      expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
-    }
-  })
+  // Cada grafo é explorado por inteiro. Um caso por quest/nível evita somar o tempo
+  // de todos os packs no mesmo timeout e identifica qual história falhou.
+  // O relógio sozinho leva segundos por nível; reserve margem para a CPU
+  // compartilhada apenas nestes casos, sem mudar o limite global da suíte.
+  it.each(grafos)('$pack: $id ($lv) abre e passa no validador anti-softlock', ({ pack, id, lv }) => {
+    const s = storyOf(id, lv)
+    expect(s, `${pack}: ${id}`).not.toBeNull()
+    const r = validate(s!.def, WORLD_CATALOG)
+    expect(r.erros, `${pack}: ${id} ${lv}`).toEqual([])
+  }, 15000)
 
   it('todo NPC citado numa quest existe no elenco', () => {
     for (const p of PACKS) for (const id of ids(p)) {
