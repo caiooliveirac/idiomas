@@ -1,6 +1,8 @@
 // D-91. Cada ação confirmada grava a carteira e os diários juntos num único documento por personagem.
 import * as db from '../store'
 import { BONDS, WORLD_CATALOG } from './stories'
+import { concluirCapitulo, type ArcLog, type OpenThread } from './arcos'
+import { arcThreads, isArcChapter, legacyArcLog } from './arcosSave'
 import { emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
@@ -43,6 +45,7 @@ interface AdventureSave {
   t: number
   inv: Inventory
   runs: Record<string, Run>
+  arcLog: ArcLog
   provenance: Provenance
   skills: SkillLog
   bonds: BondWorld
@@ -51,6 +54,7 @@ interface AdventureSave {
 export interface AdventureSnapshot {
   inv: Inventory
   run: Run
+  fios: OpenThread[]
   nova: boolean
   provenance: Provenance
   skills: SkillLog
@@ -72,7 +76,9 @@ async function readSave(): Promise<AdventureSave> {
         !data.runs || typeof data.runs !== 'object' || Array.isArray(data.runs)) {
       throw new Error('Esta versão do jogo não conseguiu ler o diário salvo.')
     }
-    if (data.skills && data.bonds && data.provenance) return data
+    if (data.skills && data.bonds && data.provenance) {
+      return data.arcLog ? data : { ...data, arcLog: await legacyArcLog(data.runs) }
+    }
   }
 
   // Importa os diários de TODAS as quests ao migrar a bolsa global, inclusive se a primeira
@@ -104,17 +110,19 @@ async function readSave(): Promise<AdventureSave> {
       }
     }
   }
-  const revision = data?.revision ?? JSON.stringify([inv, skills, provenance, Object.entries(runs).sort(([a], [b]) => a.localeCompare(b))])
+  const arcLog = data?.arcLog ?? await legacyArcLog(runs)
+  const revision = data?.revision ?? JSON.stringify([inv, skills, provenance, arcLog, Object.entries(runs).sort(([a], [b]) => a.localeCompare(b))])
   for (const bond of BONDS) for (const chapter of bond.capitulos) {
     if (runs[chapter.quest]?.terminada) bonds = concluir(bonds, bond, chapter.id)
   }
-  return { v: 1, revision, t: 0, inv, runs, provenance, skills, bonds }
+  return { v: 1, revision, t: 0, inv, runs, arcLog, provenance, skills, bonds }
 }
 
 function snapshot(def: QuestDef, data: AdventureSave): AdventureSnapshot {
   const run = data.runs[def.id]
   if (run && run.version > def.version) throw new Error('Atualize o jogo para abrir esta versão da missão.')
-  return { inv: data.inv, run: cleanRun(def, run), nova: !run, revision: data.revision, provenance: data.provenance, skills: data.skills, bonds: data.bonds }
+  const fios = arcThreads(data.runs, data.arcLog, data.bonds.dia)
+  return { inv: data.inv, run: cleanRun(def, run), fios, nova: !run, revision: data.revision, provenance: data.provenance, skills: data.skills, bonds: data.bonds }
 }
 
 export async function loadAdventure(def: QuestDef): Promise<AdventureSnapshot> {
@@ -170,6 +178,7 @@ export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedR
     const next: AdventureSave = {
       v: 1, t: at, revision: crypto.getRandomValues(new Uint32Array(4)).join('-'),
       inv, runs: { ...data.runs, [def.id]: cleanRun(def, run) },
+      arcLog: run.terminada && isArcChapter(def.id) ? concluirCapitulo(data.arcLog, def.id, bonds.dia) : data.arcLog,
       provenance, skills, bonds,
     }
     await db.setNow(ADVENTURE_PATH, next)

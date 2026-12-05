@@ -5,6 +5,7 @@ import { memStore, runSync } from '../../../server/sync.mjs'
 import { pilotQuest, PILOT_CATALOG } from './pilot'
 import { FAIR_FOLLOWUP, FAIR_QUEST } from './fair'
 import { WORLD_CATALOG } from './stories'
+import { paoQuest1 } from './packs/misterio-pao'
 import { LUNA_BOND, lunaQuest } from './luna'
 import { start, step, type QuestDef } from './quest'
 import {
@@ -55,6 +56,38 @@ describe('persistência da aventura', () => {
     expect(await loadAdventure(pilot)).toMatchObject({ nova: false, run: oldRun, inv: saved.inv })
     expect(await loadAdventure(other)).toEqual(saved)
     expect(await activeQuest('de')).toBeNull()
+  })
+
+  it('retoma o mistério do pão e sua espera em dias jogados pelo mesmo save da missão', async () => {
+    const def = paoQuest1()
+    await touchBonds('2026-12-05')
+    let state = await loadAdventure(def)
+    expect(state.fios).toContainEqual(expect.objectContaining({ quest: 'pao-1', tipo: 'novo' }))
+    for (const id of ['pao-aviso', 'pao-zu-albiez', 'pao-deixar']) {
+      const out = step(def, WORLD_CATALOG, state.run, state.inv, id)
+      if (!out.ok) throw new Error(out.motivo)
+      await saveAdventure(def, out.inv, out.run, state.revision, id)
+      state = await loadAdventure(def)
+      if (!out.run.terminada) expect(state.fios).toContainEqual(expect.objectContaining({ quest: 'pao-1', tipo: 'continuar' }))
+    }
+    expect((await loadAdventure(pilot)).fios).toContainEqual(expect.objectContaining({ tipo: 'amanha' }))
+    expect(await db.get('rpg/historias/arcos')).toBeNull()
+    expect(await db.get(ADVENTURE_PATH)).toMatchObject({ arcLog: { 'pao-1': 1 }, runs: { 'pao-1': { terminada: true } } })
+    await touchBonds('2027-01-20')
+    expect((await loadAdventure(pilot)).fios).toContainEqual(expect.objectContaining({ quest: 'pao-2', tipo: 'novo' }))
+  })
+
+  it('importa o dia de conclusão do diário legado da padaria sem reabrir a acusação', async () => {
+    const def = paoQuest1()
+    await touchBonds('2026-12-05')
+    await db.setNow(questPath(def.id), { ...start(def), no: 'fim', terminada: true })
+    await db.setNow('rpg/historias/arcos', { 'pao-1': 1 })
+    await takeOrder(pilot, await loadAdventure(pilot))
+    await db.rawDel(questPath(def.id))
+    await db.rawDel('rpg/historias/arcos')
+    const state = await loadAdventure(def)
+    expect(state.run.terminada).toBe(true)
+    expect(state.fios).toContainEqual(expect.objectContaining({ tipo: 'amanha' }))
   })
 
   it('só um de dois cliques sobre o mesmo passo avança e paga', async () => {
