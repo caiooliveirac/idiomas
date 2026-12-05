@@ -167,7 +167,9 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
     const it = j?.items?.[0]; if (it) { const g = { ...it, w }; EXPLAINED.set(ck, g); onGloss?.(g) }
   }
   const has = !!(gloss?.gloss || gloss?.pt)
-  useEffect(() => { if (auto && !has && (caps.ai || EXPLAINED.has(ck))) void explain() }, [auto, has, !!caps.ai, ck])
+  // tentativa automática feita: se falhou (limite, JSON incompleto), o botão volta para tentar de novo
+  const [tried, setTried] = useState(false)
+  useEffect(() => { if (auto && !has && (caps.ai || EXPLAINED.has(ck))) void explain().finally(() => setTried(true)) }, [auto, has, !!caps.ai, ck])
   const dict = useDictPt(code, w, gloss?.lemma)
   const say = (t: string, r = 0.85) => speak([{ text: t }], code, r)
   return (
@@ -189,10 +191,10 @@ export function WordSheet({ w, s, gloss, onClose, onGloss, host, save, children,
         {has ? <div className="mt-2">{gloss!.gloss && <p className="my-1">{gloss!.gloss}</p>}{gloss!.pt && <p className="text-sm text-muted">PT: {gloss!.pt}</p>}</div>
           : <div className="mt-2">
             {dict && <p className="my-1"><span className="text-muted text-sm">{dict.pos ? `${dict.pos} · ` : ''}dicionário: </span><b>{dict.pt}</b></p>}
-            {auto && caps.ai ? <p className="text-sm text-muted">{gl.busy ? 'Explicando a palavra nesta frase…' : ''}</p>
+            {auto && caps.ai ? <p className="text-sm text-muted">{gl.busy || !tried ? 'Explicando a palavra nesta frase…' : ''}</p>
               : auto ? <p className="text-sm text-muted">{dict ? 'A explicação no contexto da frase vem' : 'A tradução e a explicação vêm'} do Claude, que só responde com o app aberto no claude.ai.</p>
               : <p className="text-sm text-muted">Sem explicação pronta: pelo seu nível esta palavra provavelmente já é conhecida.</p>}
-            {(!auto || !caps.ai) && <button className="btn sm mt-1.5" disabled={gl.busy || !caps.ai} onClick={explain}>{gl.busy ? 'Explicando…' : 'Explicar rápido'}</button>}{gl.node}</div>}
+            {(!auto || !caps.ai || (tried && !gl.busy)) && <button className="btn sm mt-1.5" disabled={gl.busy || !caps.ai} onClick={explain}>{gl.busy ? 'Explicando…' : 'Explicar rápido'}</button>}{gl.node}</div>}
         <StatusPicker w={w} />
         {children}
         {focus === 'frase' && s && <div className="mt-4 pt-3 border-t border-line"><h3 className="font-bold mb-2">Explosão da frase</h3><SentExplosion sentence={s} auto host={host} /></div>}
