@@ -13,8 +13,22 @@ async function position(page) {
   await textVisible(marker)
   const pos = await marker.evaluate(el => [parseFloat(el.style.left), parseFloat(el.style.top)])
   assert.ok(pos.every(Number.isFinite))
-  await page.getByRole('dialog').getByRole('button', { name: /Fechar/ }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
   return pos
+}
+
+async function lightGraphics(ctx, frame) {
+  if (frame.fallback) return
+  const { page } = ctx
+  await menu(page, 'Ajustes')
+  const button = page.getByRole('group', { name: 'Gráficos' }).getByRole('button', { name: 'Leve', exact: true })
+  await button.waitFor({ state: 'visible' })
+  if (await button.getAttribute('aria-pressed') !== 'true') await button.click()
+  assert.equal(await button.getAttribute('aria-pressed'), 'true')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  ctx.note('Gráficos Leve pela UI (ambiente sem GPU física).')
 }
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
@@ -33,8 +47,19 @@ export default {
   perfis: [perfil('de', 'desktop'), perfil('de', 'celular')],
   async run(ctx) {
     const { page } = ctx
+    // SwiftShader pode atrasar operações de UI enquanto desenha a cidade.
+    page.setDefaultTimeout(60000)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const path of ['/world/hd/manifest.json', '/world/hd/people/parts/manifest.json']) {
+      ctx.allowConsole({
+        name: 'HD opcional ausente no checkout local: ' + path,
+        match: e => e.url === ctx.origin + path &&
+          e.text === 'Failed to load resource: the server responded with a status of 404 (Not Found)',
+      })
+    }
     allowCorpus503(ctx, [
-      '/api/corpus/sentences?lang=de&audio=1&maxWords=14&limit=24',
+      '/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24',
+      '/api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24',
       '/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24',
     ])
     // Mesmo perfil gráfico leve do roteiro #122 para software rendering.
@@ -67,6 +92,7 @@ export default {
     await play()
     await page.waitForURL(/#jogar$/)
     const first = await firstGameFrame(ctx)
+    await lightGraphics(ctx, first)
     let local = first.fallback ? null : await position(page)
     // Sonda adicional de retomada após deslocamento: não mascara o defeito de
     // posição da cidade legada com uma comparação apenas do nome do mapa.
@@ -96,6 +122,7 @@ export default {
     await goTab(page, 'Hoje')
     await play()
     const second = await firstGameFrame(ctx)
+    await lightGraphics(ctx, second)
     assert.deepEqual(second, first, 'Local/vista da cidade mudou na reentrada')
     if (local) {
       const after = await position(page)

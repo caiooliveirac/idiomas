@@ -465,6 +465,7 @@ export async function openFirstTask(ctx, name) {
   assert.equal(await first.count(), 1)
   assert.equal(await first.getAttribute('aria-label'), await start.getAttribute('aria-label'))
   await start.scrollIntoViewIfNeeded()
+  if (ctx.perfil.tamanho === 'celular') await noHorizontalScroll(ctx, 'Hoje (primeira tarefa)')
   await ctx.shot('hoje-primeira-tarefa')
   await start.click()
 }
@@ -513,10 +514,16 @@ export async function firstGameFrame(ctx) {
 export async function openMobileReading(ctx, reading, target, pt) {
   const { page, perfil: { lang } } = ctx
   allowCorpus503(ctx, ['/api/corpus/word?lang=' + lang + '&w=' + encodeURIComponent(target)])
+  // D-77: manifesto humano opcional ainda não existe para ar/ja neste checkout.
+  // human.ts retorna mapa vazio; a leitura e o texto/cartão não dependem dele.
+  ctx.allowConsole({
+    name: 'manifesto de voz humana opcional não publicado no checkout: ' + lang,
+    match: e => e.url === ctx.origin + '/audio/' + lang + '/human.json' &&
+      e.text === 'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  })
   await ctx.seed({ langs: { de: { status: 'later', level: 'A1' }, [lang]: { status: 'focus', level: 'A1' } },
     docs: { ['l-' + lang + '/meta/current']: { text: reading, marked: [] } } })
   await ctx.open('#hoje')
-  await noHorizontalScroll(ctx, 'Hoje')
   await openFirstTask(ctx, /^Ler:/)
   await page.getByRole('heading', { name: reading.title, exact: true }).waitFor({ state: 'visible' })
   const content = page.locator('article .read')
@@ -525,11 +532,16 @@ export async function openMobileReading(ctx, reading, target, pt) {
   assert.equal(await content.getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr')
   await content.scrollIntoViewIfNeeded()
   await noHorizontalScroll(ctx, 'leitura')
-  const word = content.locator('[data-w]').filter({ hasText: target }).and(content.locator('[data-w="' + target + '"]'))
+  const word = content.locator('[data-w="' + target + '"]')
   await word.tap()
   await page.getByText('PT: ' + pt, { exact: true }).waitFor({ state: 'visible' })
   await content.locator('[data-w="' + target + '"].on').waitFor({ state: 'visible' })
+  await ctx.expectData(lang, d => {
+    assert.deepEqual(d.docs['l-' + lang + '/meta/current']?.marked, [target])
+  })
   await page.getByRole('button', { name: 'Fechar', exact: true }).click()
+  await page.getByRole('button', { name: 'Fechar', exact: true }).waitFor({ state: 'hidden' })
+  await content.scrollIntoViewIfNeeded()
   await ctx.shot(lang === 'ar' ? 'rtl' : 'leitura-japones')
   return content
 }
@@ -538,6 +550,7 @@ export async function noHorizontalScroll(ctx, where) {
   const dimensions = await ctx.page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth,
   }))
+  assert.equal(dimensions.client, VIEWPORTS[ctx.perfil.tamanho].viewport.width, 'Viewport divergente em ' + where)
   assert.ok(dimensions.scroll <= dimensions.client, 'Rolagem horizontal em ' + where + ': ' + JSON.stringify(dimensions))
   ctx.note(where + ': scrollWidth=' + dimensions.scroll + ' ≤ clientWidth=' + dimensions.client)
 }

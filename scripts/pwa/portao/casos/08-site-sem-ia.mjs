@@ -25,6 +25,12 @@ export default {
     await textVisible(page.locator('article .read').filter({ hasText: texto }))
     await page.locator('article .read').scrollIntoViewIfNeeded()
     await ctx.shot('primeira-tarefa')
+    // Prova a leitura em curso antes de concluí-la (mesma fronteira do 01).
+    // Sonda rápida separada para M2: put atrasado pode ressuscitar meta/current.
+    if (process.env.PORTAO_T2_RASCUNHO !== 'rapido') await ctx.expectData('de', d => {
+      assert.equal(d.docs['l-de/meta/current']?.text.title, titulo)
+      assert.deepEqual(d.docs['l-de/meta/current'].text.paragraphs, [texto])
+    })
     await page.getByRole('button', { name: 'Concluir leitura' }).click()
     await textVisible(page.getByRole('heading', { name: 'Leitura salva' }))
     await textVisible(page.getByText(/0 cards novos/))

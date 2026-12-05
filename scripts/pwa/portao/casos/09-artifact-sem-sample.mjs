@@ -26,6 +26,9 @@ export default {
     assert.ok(await page.getByPlaceholder(/^Cole aqui um texto/).isEditable())
     await page.locator('article [data-w="Koffer"]').click()
     await textVisible(page.getByText('PT: mala', { exact: true }))
+    await ctx.expectData('de', d => {
+      assert.deepEqual(d.docs['l-de/meta/current']?.marked, ['koffer'])
+    }, 15000, HOST_STORAGE)
     await page.getByRole('button', { name: 'Fechar', exact: true }).click()
     await page.getByRole('button', { name: 'Concluir leitura' }).click()
     await textVisible(page.getByRole('heading', { name: 'Leitura salva' }))
