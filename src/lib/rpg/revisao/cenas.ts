@@ -113,8 +113,8 @@ function evocacao(item: ItemEvocado, formas: string[]): Linha {
   const origem = item.origem
   const ev = origem.evento && eventById(origem.evento)
   const limpa = (s?: string) => !!s && !revelaAlvo(s, formas, 'de')
-  if (ev && limpa(ev.de)) return { de: `Sie waren doch damals bei uns: ${ev.de}. Sie haben etwas mitgenommen. Erinnern Sie sich?`, pt: `Você levou uma lembrança de lá: ${ev.nome}. Lembra?` }
-  const lugar = LUGARES[origem.lugar] || Object.values(LUGARES).find(l => origem.lugar?.includes(l.de))
+  if (ev && limpa(ev.de)) return { de: ev.id === 'weihnachtsmarkt' ? 'Sie haben doch damals etwas vom Weihnachtsmarkt mitgenommen. Erinnern Sie sich?' : `Sie haben damals etwas mitgenommen, bei der Veranstaltung „${ev.de}“. Erinnern Sie sich?`, pt: `Você levou uma lembrança de lá: ${ev.nome}. Lembra?` }
+  const lugar = (Object.hasOwn(LUGARES, origem.lugar) ? LUGARES[origem.lugar] : undefined) || Object.values(LUGARES).find(l => origem.lugar?.includes(l.de))
   if (lugar && lugar.id !== 'casa' && limpa(lugar.de)) return { de: `Sie haben doch damals etwas mitgenommen. Dort, bei ${lugar.de}. Erinnern Sie sich?`, pt: `Você levou uma lembrança naquela visita a ${lugar.nome}. Lembra?` }
   const npc = origem.com && WORLD_NPCS[origem.com]
   if (npc && npc.lingua === 'de' && limpa(npc.nome)) return { de: `Sie haben doch damals bei ${npc.nome} etwas mitgenommen. Erinnern Sie sich?`, pt: `Você levou uma lembrança naquela visita a ${npc.nome}. Lembra?` }
@@ -126,7 +126,7 @@ function evocacao(item: ItemEvocado, formas: string[]): Linha {
 function encomendaPao(nivel: 'A0' | 'B1', modalidade: ModalidadeCena): Linha {
   const escrever = modalidade === 'pedido-escrito'
   return nivel === 'A0'
-    ? { de: `Eine Kundin wartet. Sie möchte etwas zum Frühstück, in Scheiben. Es ist aus Mehl und Wasser. ${escrever ? 'Was schreibe ich auf den Zettel?' : 'Was soll ich einpacken?'}`, pt: `Uma cliente espera. Quer algo para o café da manhã, em fatias. É feito de farinha e água. ${escrever ? 'O que anoto no recado?' : 'O que embrulho?'}` }
+    ? { de: `Eine Kundin wartet. Sie möchte etwas aus Mehl und Wasser, in Scheiben. ${escrever ? 'Was schreibe ich auf den Zettel?' : 'Was packe ich ein?'}`, pt: `Uma cliente espera. Quer algo feito de farinha e água, em fatias. ${escrever ? 'O que anoto no recado?' : 'O que embrulho?'}` }
     : { de: `Eine Kundin hat gerade angerufen. Sie braucht etwas aus Mehl und Wasser, am besten schon in Scheiben geschnitten. ${escrever ? 'Was soll ich für meine Kollegin auf den Zettel schreiben?' : 'Was lege ich für sie zurück?'}`, pt: 'Uma cliente acabou de ligar. Precisa de algo feito de farinha e água, de preferência já fatiado. O que separo para ela?' }
 }
 
@@ -139,7 +139,8 @@ export function criarCena(lang: string, c: Card, p: Perfil, nivel: Level, modali
   const modelo = MODELOS[modalidade]
   const pao = p.npc === 'frau-hug' && normalizar(alvo, lang) === 'brot' && !item
   const v = pao ? encomendaPao(iniciante ? 'A0' : 'B1', modalidade) : iniciante ? modelo.A0 : modelo.B1
-  const d = DICAS[normalizar(alvo, lang)]
+  const lema = normalizar(alvo, lang)
+  const d = Object.hasOwn(DICAS, lema) ? DICAS[lema] : undefined
   const segura = (s: string) => !!s && s.length <= 240 && !revelaAlvo(s, formas, lang)
   const pt = compact(c.pt) || d?.pt || ''
   const dicaDe = (iniciante ? d?.A0 : d?.B1) || compact(c.de)
@@ -149,17 +150,22 @@ export function criarCena(lang: string, c: Card, p: Perfil, nivel: Level, modali
   if (!pedido || !segura(pedido)) return null
   const e = item && evocacao(item, formas)
   const fala = [e?.de, v.de, pao ? '' : descricao].filter(Boolean).join(' ')
-  const glosa = iniciante ? [e?.pt, v.pt, segura(pt) ? `Sentido procurado: ${pt}.` : ''].filter(Boolean).join(' ') : undefined
+  const glosa = iniciante ? [e?.pt, v.pt].filter(Boolean).join(' ') : undefined
   const origem = item?.origem
   const localSeguro = origem?.lugar && segura(origem.lugar) ? ` em ${origem.lugar}` : ''
-  const motivo = origem ? `O NPC recorda algo que você levou${localSeguro} (${origem.quando}). ${item?.posseAtual ? 'A lembrança ainda está na sua bolsa. ' : ''}${p.motivo}` : p.motivo
+  const motivo = origem ? `Ele lembra da sua visita${localSeguro} (${origem.quando}). ${item?.posseAtual ? 'A lembrança está na sua bolsa. ' : ''}${p.motivo}` : p.motivo
   const cloze = compact(c.front.replace(/\*\*[^*]+\*\*/g, '…'))
   const contexto = d?.contexto || (cloze.includes('…') && cloze.length > 4 && segura(cloze) ? cloze : '')
-  const pista1 = contexto && segura(contexto) ? contexto : segura(compact(c.ctx?.tr)) ? compact(c.ctx?.tr) : 'Relacione a descrição ao recado que precisa completar.'
+  const categoria = `Pense no assunto desta visita: ${p.assuntos[0]}.`
+  const pista1 = contexto && segura(contexto) ? contexto : segura(compact(c.ctx?.tr)) ? compact(c.ctx?.tr)
+    : segura(categoria) ? categoria : 'Relacione a descrição ao recado que precisa completar.'
   const letra = normalizar(alvo, lang)[0]
   // Para a pista não revelar integralmente alvos de uma letra, omitimos a inicial nesses casos.
-  const pista2 = normalizar(alvo, lang).length > 1 ? `A forma de dicionário começa com “${letra}”.` : 'É a forma de dicionário, sem o artigo.'
-  const cena: Cena = { modalidade, nivel: iniciante ? 'A0/A1' : 'B1', motivo, fala, glosa, acao: pao ? (modalidade === 'pedido-escrito' ? 'Anote em alemão o alimento que a cliente quer.' : 'Diga em alemão o que separar para a cliente.') : modelo.acao, pedido, pistas: [pista1, pista2, alvo], alvo, formas, opcoes: opcoesPara(c, alvo, formas), sucesso: p.sucesso, reparo: p.reparo, item }
+  const inicial = normalizar(alvo, lang).length > 1 ? `“${letra}”` : ''
+  const dicaLetra = inicial ? `A forma de dicionário começa com ${inicial}.` : 'É a forma de dicionário, sem o artigo.'
+  const pista2 = segura(dicaLetra) ? dicaLetra : inicial
+  if (!segura(pista2)) return null
+  const cena: Cena = { modalidade, nivel: iniciante ? 'A0/A1' : 'B1', motivo, fala, glosa, acao: pao ? (modalidade === 'pedido-escrito' ? 'Anote em alemão o alimento que a cliente quer.' : 'Diga o que separar para a cliente, em alemão.') : modelo.acao, pedido, pistas: [pista1, pista2, alvo], alvo, formas, opcoes: opcoesPara(c, alvo, formas), sucesso: p.sucesso, reparo: p.reparo, item }
   // Guarda TODOS os campos mostrados antes de submeter, inclusive nomes próprios na cena,
   // pistas leves e glosa. Se o termo é muito genérico para esta fala, não força a revisão.
   if ([cena.fala, cena.glosa || '', cena.motivo, cena.acao, cena.pedido, pista1].some(s => revelaAlvo(s, formas, lang))) return null

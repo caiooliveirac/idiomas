@@ -5,6 +5,7 @@ import { rateCard } from '../../reviewCore'
 import * as db from '../../../lib/store'
 import { encounterEvent, logEvent, readEvents, type LearningEvent } from '../../../lib/events'
 import type { Card } from '../../../lib/fsrs'
+import { PERFIS, disponivel } from '../../../lib/rpg/revisao/perfis'
 import type { Encontro } from '../../../lib/rpg/revisao/adaptador'
 import type { Entrada } from '../../../lib/rpg/revisao/avaliar'
 import { norm, tokenize } from '../../../lib/text'
@@ -69,6 +70,8 @@ export function abrirEncontro(e: Encontro): Promise<DadosRevisao> {
     const d = await carregarRevisao(e.lang)
     if (d.estado.sessao?.encontro.key === e.key) return d // retomada, não reinicia pistas
     if (d.historico.some(ev => ev.id === reviewId(e)) || !await vigente(e)) throw new EncontroIndisponivel('Este pedido não está mais pendente. Você pode revisar direto.')
+    const p = PERFIS[e.lang]?.find(p => p.npc === e.npc)
+    if (!p || disponivel(p, new Date())?.lugar.id !== e.lugarId) throw new EncontroIndisponivel('A pessoa mudou de lugar. Este pedido pode esperar; a revisão direta continua disponível.')
     const estado = iniciar(d.estado, e, Date.now())
     if (estado === d.estado) throw new EncontroIndisponivel('Já há um pedido aberto ou o limite de hoje foi atingido.')
     // Antes de mostrar a fala, persiste a sessão e reserva uma das visitas do dia.

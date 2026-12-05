@@ -1,4 +1,5 @@
 import type { Card, Grade } from '../../fsrs'
+import { norm } from '../../text'
 
 export type Modo = 'producao' | 'reconhecimento'
 export type Pistas = 0 | 1 | 2 | 3
@@ -31,7 +32,10 @@ export function formasAceitas(c: Card, lang: string): string[] {
   // **…** é a forma minerada marcada no front; alguns cards só têm word/lemma.
   const marcada = [...c.front.matchAll(/\*\*([^*]+)\*\*/g)].map(m => m[1])
   const lema = normalizar(c.lemma, lang)
-  return [...new Set([c.lemma, c.word, ...(marcada.length === 1 ? marcada : []), ...(lang === 'de' ? FLEXOES[lema] || [] : [])]
+  // addCards usa norm(lemma).slice(0,40) quando não recebeu word. Isso pode
+  // colar uma expressão inteira (dasBrot) ou truncá-la; não é uma forma observada.
+  const word = c.word === norm(c.lemma).slice(0, 40) && normalizar(c.word, lang) !== lema ? '' : c.word
+  return [...new Set([c.lemma, word, ...(marcada.length === 1 ? marcada : []), ...(lang === 'de' && Object.hasOwn(FLEXOES, lema) ? FLEXOES[lema] : [])]
     .map(s => s?.trim()).filter((s): s is string => !!s && !!normalizar(s, lang)))]
 }
 

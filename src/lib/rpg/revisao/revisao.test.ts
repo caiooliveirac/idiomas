@@ -40,6 +40,21 @@ describe('adaptador puro da fila e cenas', () => {
   it('combina assunto e contexto sem exigir que o card seja nascido do RPG', () => {
     const c = card('mohn', 'Mohn', 'papoula', { domain: 'padaria', ctx: { src: 'Bäckerei Hug' }, de: 'Kleine dunkle Samen für Gebäck.' })
     expect(conv(c, { ...ctx, nivel: 'B1' })?.npc).toBe('frau-hug')
+    const composto = card('composto', 'Vollkornbrot', 'pão integral')
+    expect(conv(composto)?.npc).toBe('frau-hug')
+    expect(conv({ ...c, source: 'rpg:placa:placa-hug' }, { ...ctx, nivel: 'B1' })?.npc).toBe('frau-hug')
+  })
+
+  it('astrônoma e bibliotecário têm horários de convite; vizinha e feirantes usam a rotina compartilhada', () => {
+    const tarde = new Date(2026, 11, 5, 19).getTime()
+    const astro = card('estrela', 'der Stern', 'estrela')
+    expect(conv(astro)).toBeUndefined()
+    expect(conv(astro, { ...ctx, nivel: 'B1' }, tarde)?.npc).toBe('astro-albrecht')
+    const livro = card('livro', 'das Buch', 'livro')
+    expect(conv(livro)?.npc).toBe('astro-vogt')
+    expect(conv(livro, ctx, tarde)).toBeUndefined()
+    expect(conv(card('guia', 'Leine', 'guia de cachorro'))?.npc).toBe('frau-keller')
+    expect(conv(card('fruta', 'Apfel', 'maçã'))?.npc).toBe('frau-yilmaz')
   })
 
   it('não força tema ausente, card futuro, novo sem due, suspenso nem não aprovado', () => {
@@ -126,6 +141,8 @@ describe('correção lexical e evidência', () => {
   it('tolera artigo, caixa, pontuação externa, flexão curada/observada, trema alternativo; não aproxima palavra', () => {
     for (const r of ['Der Apfel!', '  einem  Apfel ', 'Aepfel', 'Äpfeln', 'Apfels']) expect(nota(r).grade, r).toBe(3)
     for (const r of ['kein Apfel', 'Apfel oder Birne', 'Apfl', 'Apfelbaum', '']) expect(nota(r).grade, r).toBe(1)
+    const tecnico = card('default', 'das Brot', 'pão', { word: 'dasbrot' })
+    expect(avaliar('de', tecnico.lemma, formasAceitas(tecnico, 'de'), 'dasbrot', 0, 'producao').grade).toBe(1)
     expect(avaliar('de', 'schön', ['schön'], 'schon', 0, 'producao').grade).toBe(1)
   })
   it('Good/Hard/Again, jamais Easy; reconhecer não é produzir', () => {
@@ -211,6 +228,16 @@ describe('persistência e integração real com rateCard / W01', () => {
     expect(feito.estado.sessao?.resultado?.grade).toBe(2)
     expect((await reviews())[0]).toMatchObject({ grade: 2, hints: 1, meta: { independente: false, estagio: 'compreendido' } })
   })
+  it.each([[1, 'Kuchen', 0], [2, 'Brot', 1]] as const)('nota %s reproduz exatamente o estado de rateCard direto', async (grade, resposta, hints) => {
+    const e = await abrir()
+    if (hints) await pedirPista('de', e.key)
+    await finalizarEncontro('de', e.key, resposta)
+    const depois = { ...L('de').cards[0] }
+    app.data.de = makeData('de', [pao()])
+    rateCard({ code: 'de', card: L('de').cards[0], grade, format: 'type', flipped: false, shownAt: NOW, res: { grade, verdict: grade === 1 ? 'wrong' : 'near', tries: 1, ms: 0, hints } })
+    expect(stateOf(L('de').cards[0])).toEqual(stateOf(depois))
+    expect(L('de').cards[0].fx).toEqual(depois.fx)
+  })
   it('reconhecimento opt-in continua reconhecimento após reload', async () => {
     const e = await abrir()
     await escolherReconhecimento('de', e.key)
@@ -280,6 +307,15 @@ describe('persistência e integração real com rateCard / W01', () => {
     expect(await reviews()).toHaveLength(1)
     expect((await reviews())[0].meta?.where).toBeUndefined()
     expect(c.reps).toBe(4)
+  })
+  it('não dá nota a conteúdo editado enquanto o pedido estava aberto', async () => {
+    const e = await abrir()
+    const c = L('de').cards[0]
+    c.lemma = 'Mehl'
+    await saveCard(c, 'de')
+    await finalizarEncontro('de', e.key, 'Brot')
+    expect(await reviews()).toEqual([])
+    expect(c.reps).toBe(3)
   })
   it('evidência de item real e voz transcrita no evento único', async () => {
     const c = card('tasse', 'Tasse', 'caneca', { source: 'rpg:item:tasse' })

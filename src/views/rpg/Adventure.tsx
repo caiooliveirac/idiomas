@@ -181,14 +181,14 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
       sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
-      <div className="seg mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
-        <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
-        <button aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
-        <button aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
-        <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
-        <button aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
-        <button aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
-        <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
+      <div className="seg mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%', display: 'flex' }}>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
       {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}

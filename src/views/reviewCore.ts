@@ -1,4 +1,4 @@
-// A nota de um card, igual para a aba Cards e para o duelo no mundo 3D (W23): diário do dia, FSRS, evento de
+// A nota de um card, igual para a aba Cards, o duelo no mundo 3D (W23) e os pedidos dos NPCs: diário do dia, FSRS, evento de
 // revisão (W01) e registro do formato (W05). Ninguém mais grava revisão por fora daqui.
 import { L, day, saveDay, saveCard, bump } from '../state'
 import { schedule, isNew, type Grade, type Card } from '../lib/fsrs'

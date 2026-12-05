@@ -2,8 +2,9 @@
 // e chama o reviewCore; o histórico durável de evidências é o log W01, não este documento.
 import { DAY, dayNo, type Card } from '../../fsrs'
 import type { LearningEvent, EventInput } from '../../events'
+import { WORLD_NPCS } from '../stories'
 import type { Encontro } from './adaptador'
-import { avaliar, type Pistas, type Entrada, type Resultado, type Modo } from './avaliar'
+import { avaliar, normalizar, type Pistas, type Entrada, type Resultado, type Modo } from './avaliar'
 
 export const MAX_NPC = 3
 export const MAX_DIA = 6
@@ -33,9 +34,16 @@ export const vazio = (lang: string, agora: number): EstadoRevisao => ({ v: 1, la
 export function limpar(lang: string, raw: unknown, agora: number): EstadoRevisao {
   const x = raw as EstadoRevisao | null
   if (!x || x.v !== 1 || x.lang !== lang || !Array.isArray(x.visitas)) return vazio(lang, agora)
-  const sessao = x.sessao?.encontro?.lang === lang && [0, 1, 2, 3].includes(x.sessao.pistas) ? x.sessao : undefined
+  const s = x.sessao, e = s?.encontro
+  const sessao = s && e?.lang === lang && WORLD_NPCS[e.npc]?.lingua === lang
+    && typeof e.cardId === 'string' && Number.isFinite(e.due) && e.key === chave({ id: e.cardId, due: e.due })
+    && Number.isFinite(s.shownAt) && [0, 1, 2, 3].includes(s.pistas)
+    && (s.modo === 'producao' || (s.modo === 'reconhecimento' && !!e.cena?.opcoes?.length))
+    && typeof e.cena?.alvo === 'string' && Array.isArray(e.cena.formas) && e.cena.pistas?.length === 3
+    ? s : undefined
+  const visitas = x.visitas.filter(v => v && typeof v.key === 'string' && WORLD_NPCS[v.npc]?.lingua === lang).slice(0, MAX_DIA)
   // Uma cena aberta que atravessa a madrugada conta também no dia de retomada.
-  return { v: 1, lang, dia: dayNo(agora), visitas: x.dia === dayNo(agora) ? x.visitas
+  return { v: 1, lang, dia: dayNo(agora), visitas: x.dia === dayNo(agora) ? visitas
     : sessao && !sessao.resultado ? [{ key: sessao.encontro.key, npc: sessao.encontro.npc }] : [], sessao }
 }
 
@@ -72,7 +80,7 @@ export function concluirSessao(x: EstadoRevisao, resposta: string, agora: number
 }
 
 export function mesmoVencimento(e: Encontro, c: Card | undefined, agora: number) {
-  return !!c && c.id === e.cardId && c.due === e.due && c.due <= agora && c.last === e.last && (c.reps || 0) === e.reps && !c.suspended && !c.needsReview
+  return !!c && c.id === e.cardId && c.due === e.due && c.due <= agora && normalizar(c.lemma, e.lang) === normalizar(e.cena.alvo, e.lang) && c.last === e.last && (c.reps || 0) === e.reps && !c.suspended && !c.needsReview
 }
 
 // Automação é evidência conservadora, NÃO estimativa FSRS: três recuperações independentes
@@ -88,7 +96,7 @@ export function estagio(lang: string, cardId: string, historico: readonly Histor
     if (typeof ev.meta?.encontro !== 'string') continue
     if (ev.meta.independente === true && ev.grade === 3 && !ev.hints && ev.meta.modo === 'producao') {
       if (!independentes.length || ev.t - independentes.at(-1)! >= DAY) independentes.push(ev.t)
-      atual = independentes.length >= 3 && ev.t - independentes[0] >= 7 * DAY ? 'automatizado' : 'recuperado'
+      atual = independentes.length >= 3 && independentes.at(-1)! - independentes[0] >= 7 * DAY ? 'automatizado' : 'recuperado'
     } else if (ev.meta.correta === true && atual === 'apresentado') atual = 'compreendido'
   }
   return atual
@@ -113,9 +121,9 @@ export function evidencia(s: Sessao, entrada: Entrada, historico: readonly Learn
   const e = s.encontro, r = s.resultado!, t = s.finalizadoEm!
   const meta: Meta = {
     ...contextoMeta(e, t), modo: s.modo, entrada,
-    resposta: s.resposta || '', pistas: s.pistas, independente: r.independente, correta: r.correta,
+    resposta: s.resposta || '', pistas: s.pistas, pistasMostradas: e.cena.pistas.slice(0, s.pistas).join(' | '), independente: r.independente, correta: r.correta,
     respostaRevelada: s.pistas === 3, correcaoMostrada: r.correcao,
-    formasAceitas: e.cena.formas.join(' | '), pontosCasamento: e.pontos, motivosCasamento: e.motivos.join(' · '),
+    formasAceitas: e.cena.formas.join(' | '), ...(s.modo === 'reconhecimento' ? { alternativasMostradas: e.cena.opcoes?.join(' | ') || '' } : {}), pontosCasamento: e.pontos, motivosCasamento: e.motivos.join(' · '),
   }
   meta.estagio = estagio(e.lang, e.cardId, [...historico, { kind: 'review', lang: e.lang, item: e.cardId, t, grade: r.grade, hints: s.pistas, meta }])
   return meta

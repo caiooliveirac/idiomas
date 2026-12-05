@@ -41,12 +41,12 @@ export interface Contexto {
 export const vencido = (c: Card, agora: number) => typeof c.due === 'number' && Number.isFinite(c.due) && c.due <= agora && !c.suspended && !c.needsReview
 
 // Igualdade de raízes/assuntos sem acento, em fronteiras de palavra; aceita compostos
-// cujo início é uma raiz curada, não uma mera ocorrência de duas letras em qualquer lugar.
+// cuja borda é uma raiz curada, não uma mera ocorrência de duas letras em qualquer lugar.
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss')
 const palavras = (s: string) => norm(s).match(/[\p{L}\p{N}]+/gu) || []
 const contem = (s: string, termos: readonly string[]) => termos.some(r => {
   const raiz = norm(r)
-  return palavras(s).some(w => w === raiz || (raiz.length >= 4 && w.startsWith(raiz)))
+  return palavras(s).some(w => w === raiz || (raiz.length >= 4 && (w.startsWith(raiz) || w.endsWith(raiz))))
 })
 
 const LIMIAR = 5
@@ -84,7 +84,7 @@ function casar(c: Card, p: Perfil, ctx: Contexto, item?: ItemEvocado) {
  * O contexto pertence ao mesmo idioma; sem perfil curado, a lista fica vazia.
  */
 export function encontrosPara(lang: string, cards: readonly Card[], agora: number, ctx: Contexto): Encontro[] {
-  const perfis = (PERFIS[lang] || []).filter(p => WORLD_NPCS[p.npc]?.lingua === lang)
+  const perfis = (Object.hasOwn(PERFIS, lang) ? PERFIS[lang] || [] : []).filter(p => WORLD_NPCS[p.npc]?.lingua === lang)
   if (!perfis.length) return []
   const estado = ctx.estado?.lang === lang ? ctx.estado : undefined
   const used = contagem(estado, agora)
@@ -92,16 +92,16 @@ export function encontrosPara(lang: string, cards: readonly Card[], agora: numbe
   const feitos = new Set((ctx.historico || []).filter(e => e.lang === lang && e.kind === 'review' && typeof e.meta?.encontro === 'string').map(e => e.meta!.encontro))
   const out: Encontro[] = []
   const data = new Date(agora)
+  const disponiveis = perfis.flatMap(p => { const onde = disponivel(p, data); return onde ? [{ p, onde }] : [] })
+  if (!disponiveis.length) return []
   for (const c of cards) {
     if (out.length + used.total >= MAX_DIA) break
     if (!vencido(c, agora)) continue
     const key = chave(c)
     if (used.chaves.has(key) || feitos.has(key) || out.some(e => e.key === key)) continue
     const item = evocar(c, ctx)
-    const candidatos = perfis.flatMap(p => {
+    const candidatos = disponiveis.flatMap(({ p, onde }) => {
       if ((porNpc[p.npc] || 0) >= MAX_NPC) return []
-      const onde = disponivel(p, data)
-      if (!onde) return []
       const notas = casar(c, p, ctx, item)
       if (!notas.pontos) return []
       const mods = item && p.modalidades.includes('identificar') ? ['identificar' as const, ...p.modalidades.filter(m => m !== 'identificar')]
