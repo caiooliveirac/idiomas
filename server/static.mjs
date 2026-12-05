@@ -23,6 +23,7 @@ import { corpusRoute, mediaKey, mediaPath } from './corpus.mjs'
 import { parseRange } from '../src/sw/range.mjs'
 import { speakRoute } from './speak.mjs'
 import { ttsConfig, ttsRoute } from './tts.mjs'
+import { fairVoiceConfig, fairVoiceRoute } from './fairVoice.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -64,6 +65,7 @@ async function corpusDb() {
 const mediaDir = process.env.IDIOMAS_MEDIA_DIR || ''
 // D-90: voz ElevenLabs com cache em disco; sem chave, /api/tts/status diz por quê e a página usa a voz de antes
 const tts = ttsConfig(process.env, root)
+const fairVoice = fairVoiceConfig(process.env)
 
 function tokenOk(given) {
   if (!TOKEN || typeof given !== 'string') return false
@@ -160,6 +162,10 @@ createServer((req, res) => {
     try { given = decodeURIComponent(pathname.slice(5)) } catch { /* caminho malformado */ }
     if (!tokenOk(given)) return json(res, 404, { error: 'não encontrado' })
     return mcpRoute(req, res, { commit, sync })
+  }
+  if (pathname === '/api/feira/voz' || pathname === '/api/feira/voz/status') {
+    const auth = String(req.headers.authorization || '').match(/^Bearer (.+)$/i)
+    return fairVoiceRoute(req, res, json, fairVoice, tokenOk(auth?.[1]), pathname.endsWith('/status'))
   }
   if (pathname === '/api/sync') return apiSync(req, res)
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'método')
