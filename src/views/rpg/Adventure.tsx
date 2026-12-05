@@ -129,7 +129,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     const leave = () => setVisitId(null)
     const View = visit.visita.View
     return <Suspense fallback={<GameWindow title={visit.def.titulo} icon="scroll" onClose={leave}><p>Abrindo o capítulo…</p></GameWindow>}>
-      <View story={visit} level={level} skills={ctx.skills} onLeave={leave} onProgress={done => arcos.passo(visit.id, done)} />
+      <View story={visit} level={level} skills={ctx.skills} onLeave={leave} onProgress={done => arcos.passo(visit.id, done)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} />
     </Suspense>
   }
 
