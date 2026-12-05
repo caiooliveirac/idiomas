@@ -219,7 +219,7 @@ describe('Seleção pedagógica contextual', () => {
     expect(n.def).toEqual(i.def)
     expect(cleanInstancia(JSON.parse(JSON.stringify(n)))?.pedagogia).toEqual(n.pedagogia)
   })
-  
+
   it('não credita palavra encontrada só numa variante se a faixa jogada é ambígua', () => {
     const i = prepararPedagogia({ ...cena(), duracao: 'capitulos' }, { lingua: 'de', nivel: 'B1', cards: [card('Fundstück')], agora: T })
     const ev: EvidenciaPendente = { id: 'turno', t: T, evidencia: { edge: 'pista', lingua: 'de', modalidade: 'ler', alvo: 'identificar', tipo: 'independente' }, tentativas: 1, unidades: [] }
