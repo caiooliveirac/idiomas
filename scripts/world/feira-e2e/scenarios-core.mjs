@@ -284,7 +284,7 @@ export const CORE_SCENARIOS = [
     titulo: 'Alternativa 2.5D com --disable-webgl e com o botão 2.5D',
     webgl: 'both',
     async run({ browserNoWebgl, browserWebgl, url, captureDir }) {
-      // 4A: sem WebGL (--disable-webgl) cai automaticamente em 2.5D com acesso à Feira e a Brandt.
+      // 4A: sem WebGL (--disable-webgl) cai automaticamente em 2.5D com acesso à Feira e a Brandt (inclusive pela âncora na lista 2.5D).
       await withContext(browserNoWebgl, { viewport: { width: 390, height: 844 } }, async ({ page, errors }) => {
         await page.goto(url)
         await click(page, 'Campanha')
@@ -292,7 +292,10 @@ export const CORE_SCENARIOS = [
         assert.equal(await button(page, '2.5D').getAttribute('aria-pressed'), 'true')
         await button(page, 'Visitar a feira das descobertas').waitFor()
         await saveCapture(page, captureDir, 'alternativa-25d.png')
-        await click(page, 'Visitar a feira das descobertas')
+        await page.getByText('Lista de prédios e desafios').click()
+        const brandtRow = page.getByRole('listitem').filter({ hasText: /Herr Brandt:/ })
+        await brandtRow.waitFor()
+        await brandtRow.getByRole('button', { name: 'Ir', exact: true }).click()
         await page.getByRole('dialog', { name: 'A feira das descobertas' }).waitFor()
         await click(page, 'Conversar com Brandt')
         await page.getByLabel('Sua fala').fill('Was heißt B 17?')
@@ -394,20 +397,42 @@ export const CORE_SCENARIOS = [
         await click(page, 'Dizer')
         await page.getByText(/Am Rand steht B 17/).first().waitFor()
 
-        const flushed = await waitForFlushedDeEvents(page, 1, 'feira-bussola')
+        const flushed = await waitForFlushedDeEvents(page, 1, 'feira-bussola', 12_000, 'feira-bussola/separar-vidro')
         const fairEvents = flushed.filter(e => e.meta?.rpg === 'feira-bussola')
-        assert.equal(fairEvents.length, 1, 'Deve registrar exatamente 1 evento W01 para separar-vidro')
-        assert.equal(fairEvents[0].modality, 'read', 'Seleção na feira nunca pode virar produção (speak/write)')
-        assert.equal(fairEvents[0].result, 'done')
-        assert.equal(fairEvents[0].hints, 1)
-        assert.equal(fairEvents[0].cefr, 'A0')
-        assert.equal(fairEvents[0].meta?.tipo, 'assistida')
-        assert.equal(fairEvents[0].meta?.formato, 'selecao')
+        const readingEvents = fairEvents.filter(e => e.item === 'feira-bussola/separar-vidro')
+        const fallbackEvents = fairEvents.filter(e => e.item === 'feira-bussola/conversa-brandt')
+        assert.equal(readingEvents.length, 1, 'Deve registrar exatamente 1 evento W01 para separar-vidro')
+        assert.equal(readingEvents[0].modality, 'read', 'Seleção na feira nunca pode virar produção (speak/write)')
+        assert.equal(readingEvents[0].result, 'done')
+        assert.equal(readingEvents[0].hints, 1)
+        assert.equal(readingEvents[0].cefr, 'A0')
+        assert.equal(readingEvents[0].meta?.tipo, 'assistida')
+        assert.equal(readingEvents[0].meta?.categoria, 'ajuda')
+        assert.equal(readingEvents[0].meta?.formato, 'selecao')
+        for (const ev of fallbackEvents) {
+          assert.equal(ev.modality, 'read', 'Fallback da conversa nunca pode virar produção')
+          assert.equal(ev.meta?.categoria, 'fallback')
+          assert.equal(ev.meta?.tipo, 'fallback')
+        }
+        assert.equal(
+          readingEvents.length + fallbackEvents.length,
+          fairEvents.length,
+          'Eventos da feira em A0 devem ser apenas leitura assistida e fallback da conversa',
+        )
         const allDe = await readDeEvents(page)
-        assert.equal(allDe.some(e => e.modality === 'speak' || e.modality === 'write'), false, 'Nunca registrar produção sem fala/escrita validada')
+        for (const ev of allDe.filter(e => e.item === 'feira-bussola/conversa-brandt')) {
+          assert.equal(ev.modality, 'read', 'Fallback da conversa nunca pode virar produção')
+          assert.equal(ev.meta?.categoria, 'fallback')
+          assert.equal(ev.meta?.tipo, 'fallback')
+        }
+        assert.equal(
+          allDe.some(e => e.modality === 'speak' || e.modality === 'write' || e.meta?.categoria === 'producao'),
+          false,
+          'Nunca registrar produção sem fala/escrita validada',
+        )
         assert.equal(allDe.some(e => e.kind === 'review'), false, 'Feira não deve fabricar revisão FSRS')
         assertNoPageErrors(errors)
-        return 'Perfil A0 usou escada de ajuda 1–5 e Traduzir; W01 registrou 1 leitura assistida (cefr=A0, hints=1), zero produção e zero FSRS.'
+        return `Perfil A0 usou escada de ajuda 1–5 e Traduzir; W01 registrou 1 leitura assistida (cefr=A0, hints=1, categoria=ajuda) e ${fallbackEvents.length} fallback(s) de conversa, zero produção e zero FSRS.`
       })
     },
   },

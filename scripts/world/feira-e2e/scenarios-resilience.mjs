@@ -364,16 +364,24 @@ export const RESILIENCE_SCENARIOS = [
         return { count: zettelEvents.length, ids: zettelEvents.map(e => e.id) }
       })
 
-      if (firstRunEvent?.id !== secondRunEvent?.id || repeatCheck.count !== 1) {
+      const fairIdStable = Boolean(firstRunEvent?.id) && firstRunEvent.id === secondRunEvent?.id
+      const clockIdempotent = repeatCheck.count === 1
+      if (!fairIdStable || !clockIdempotent) {
+        const obs = []
+        if (!fairIdStable) obs.push(`Fair.tsx (separar-vidro) gerou IDs diferentes entre execuções equivalentes (${firstRunEvent?.id} !== ${secondRunEvent?.id})`)
+        else obs.push(`Fair.tsx (separar-vidro) manteve ID estável (${firstRunEvent.id})`)
+        if (!clockIdempotent) obs.push(`Adventure.tsx (feira-relogio/brandt-zettel) manteve uhr-defekt=1 mas gravou ${repeatCheck.count} eventos W01 com IDs aleatórios (${repeatCheck.ids.join(', ')})`)
         throw new KnownRuntimeFailureError({
-          id: 'W01-ID-INSTAVEL-DUPLICACAO-ARESTA',
-          resumo: 'Eventos W01 emitidos por Fair.tsx e Adventure.tsx usam ID aleatório e duplicam ao repetir a mesma aresta',
+          id: fairIdStable ? 'W01-ADVENTURE-DUPLICACAO-ARESTA' : 'W01-ID-INSTAVEL-DUPLICACAO-ARESTA',
+          resumo: fairIdStable
+            ? 'Adventure.tsx (banca do relógio cuco) ainda emite ID aleatório e duplica evento W01 ao repetir a mesma aresta'
+            : 'Eventos W01 emitidos por Fair.tsx e Adventure.tsx usam ID aleatório e duplicam ao repetir a mesma aresta',
           passos: [
             '1) Executar separar-vidro (38 mm · flach) em dois contextos limpos e comparar event.id em l-de/events/.',
             '2) Na banca do relógio cuco (acessada pela Feira), concluir "Ler o bilhete no balcão", clicar "Recomeçar esta história do início" e repetir "Ler o bilhete no balcão".',
           ].join(' '),
           esperado: 'ID determinístico/estável por passo (mesmo event.id em execuções equivalentes) e contagem exata = 1 em l-de/events/ ao repetir a mesma aresta.',
-          observado: `separar-vidro gerou IDs aleatórios diferentes (${firstRunEvent?.id} !== ${secondRunEvent?.id}); repetir brandt-zettel manteve uhr-defekt=1 mas gerou ${repeatCheck.count} eventos W01 (${repeatCheck.ids.join(', ')}).`,
+          observado: `${obs.join('; ')}.`,
         })
       }
 

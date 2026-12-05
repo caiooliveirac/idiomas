@@ -128,16 +128,16 @@ export async function readDeEvents(page, { includeQueue = true } = {}) {
   }, includeQueue)
 }
 
-export async function waitForFlushedDeEvents(page, minCount, filterPrefix = 'feira-', timeout = 12_000) {
+export async function waitForFlushedDeEvents(page, minCount, filterPrefix = 'feira-', timeout = 12_000, requiredItem = null) {
   await page.waitForFunction(
-    ([min, prefix]) => {
+    ([min, prefix, reqItem]) => {
       const evs = Object.keys(localStorage)
         .filter(k => k.includes('l-de/events/'))
         .flatMap(k => JSON.parse(localStorage.getItem(k) || '{}').events || [])
         .filter(e => !prefix || e.meta?.rpg?.startsWith(prefix))
-      return evs.length >= min
+      return evs.length >= min && (!reqItem || evs.some(e => e.item === reqItem))
     },
-    [minCount, filterPrefix],
+    [minCount, filterPrefix, requiredItem],
     { timeout },
   )
   return readDeEvents(page, { includeQueue: false })
@@ -213,7 +213,7 @@ export async function playWorkbench(page, { wrongFirst = false, capturePath } = 
   await button(page, 'Encaixar o visor no aro').waitFor()
   if (capturePath) {
     mkdirSync(dirname(capturePath), { recursive: true })
-    await page.getByRole('dialog').screenshot({ path: capturePath })
+    await page.getByRole('dialog').screenshot({ path: capturePath, animations: 'disabled', timeout: 90_000 })
   }
   await click(page, 'Encaixar o visor no aro')
 }
@@ -222,7 +222,7 @@ export async function saveCapture(target, captureDir, filename) {
   if (!captureDir) return null
   mkdirSync(captureDir, { recursive: true })
   const out = join(captureDir, filename)
-  await target.screenshot({ path: out })
+  await target.screenshot({ path: out, animations: 'disabled', timeout: 90_000 })
   return out
 }
 
