@@ -5,7 +5,7 @@
 import { catalog, type ItemDef } from './items'
 import type { CollectionDef } from './collections'
 import type { ComponentType } from 'react'
-import type { Ctx, QuestDef, Run } from './quest'
+import type { Ctx, Edge, QuestDef, Run } from './quest'
 import { MAP_COLLECTION, PILOT_ITEMS, PILOT_NPCS, pilotQuest, type PilotLevel } from './pilot'
 import { lineFor as pilotLineFor, type PilotLine } from './pilotLines'
 import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna'
@@ -24,6 +24,7 @@ import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { HISTORIA_1845_PACK } from './packs/historia-1845'
 import { dominoPack } from './domino'
+import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -34,6 +35,8 @@ export interface StoryVisitProps {
   skills: NonNullable<Ctx['skills']>
   onLeave: () => void
   onProgress: (terminada: boolean) => void
+  onLembrar?: (npc: string, fato: string) => void
+  onPraticar?: (edge: Edge) => string[] | void
 }
 
 export interface Story {
@@ -111,6 +114,7 @@ export const PACKS: StoryPack[] = [
   CARTAS_PACK,
   HISTORIA_1845_PACK,
   dominoPack,
+  HISTORIA_1845_OFICIO_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))

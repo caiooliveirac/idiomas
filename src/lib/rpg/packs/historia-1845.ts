@@ -9,6 +9,11 @@ import { cleanProvenance, registrar, type Provenance } from '../provenance'
 import { ASSISTED_FROM, nodeOf, options, start, step, type Ctx, type Edge, type QNode, type QuestDef, type Run } from '../quest'
 import { cleanInventory, cleanRun } from '../save'
 import type { Fala, StoryPack } from '../stories'
+import {
+  ACOES_1845_OFICIO, FINS_1845_OFICIO, FONTES_1845_OFICIO, ITENS_1845_OFICIO,
+  SAIDA_EXTENSAO_1845_OFICIO, evento1845Oficio, lineFor1845Oficio, nos1845Oficio,
+  resolverAcao1845Oficio, tarefa1845Assistida,
+} from './historia-1845-oficio'
 
 const prefixo = 'historia-1845'
 export const QUEST_1845 = `${prefixo}-encomenda`
@@ -92,6 +97,7 @@ export const FONTES_1845: Record<string, Fonte1845> = {
       B1: { de: 'Die 27 habe ich auf der Kiste mit dem Dreieck gefunden. Auf der anderen Kiste, der mit dem Kreis, stand die 72.', pt: 'Encontrei o 27 na caixa com triângulo. Na outra caixa, a que tem um círculo, estava o 72.' },
     },
   },
+  ...FONTES_1845_OFICIO,
 }
 const fontes = [N.aviso, N.porte, N.testemunho].map(id => [id, FONTES_1845[id]] as const)
 
@@ -105,7 +111,7 @@ const ITENS_1845: ItemDef[] = [
   { id: CANHOTO_1845, kind: 'documento', nome: 'Abschnitt des Frachtbriefs', glosa: 'canhoto da carta de porte (ficção)', origem: N.porte, usos: [QUEST_1845], raridade: 'comum', unico: true },
   { id: REGISTRO_1845, kind: 'documento', nome: 'Notiz zur Sendung', glosa: 'registro do desfecho no Diário', origem: N.arquivo, usos: [], raridade: 'comum', unico: true },
 ]
-const CATALOGO_1845 = catalog(ITENS_1845)
+const CATALOGO_1845 = catalog([...ITENS_1845, ...ITENS_1845_OFICIO])
 
 const pergunta = 'Qual caixa você encaminha e para onde?'
 const escolhaTrem = 'Enviar △ (triângulo) no trem para Offenburg'
@@ -152,7 +158,7 @@ export function quest1845(): QuestDef {
   const trem: Edge = { id: A.despachar, acao: 'entregar', texto: escolhaTrem, para: N.trem, sem: [OBSERVOU],
     desafio: { lingua: 'de', modalidade: 'ler', alvo: 'identificar a remessa e seu destino cruzando as fontes' } }
   return {
-    id: QUEST_1845, version: 1, titulo: TITULO, casa: PRESENTE, inicio: N.arquivo, fins: [N.voltouTrem, N.voltouDeposito],
+    id: QUEST_1845, version: 1, titulo: TITULO, casa: PRESENTE, inicio: N.arquivo, fins: [N.voltouTrem, N.voltouDeposito, ...FINS_1845_OFICIO],
     nos: [
       { id: N.arquivo, regiao: PRESENTE, lugar: ARQUIVO, objetivo: 'Confirme a visita a Freiburg de 1845.', ajuda: ajudaPistas,
         saidas: [{ id: A.entrar, acao: 'viajar', texto: 'Entrar em Freiburg de 1845', para: EXTENSAO_1845, viagem: { de: PRESENTE, para: PASSADO } }] },
@@ -160,10 +166,12 @@ export function quest1845(): QuestDef {
         objetivo: 'As etiquetas de duas caixas se soltaram. Descubra qual delas deve ir para Offenburg.',
         saidas: [
           ...fontes.map(([id, f]) => abrirFonte(id, f)),
+          SAIDA_EXTENSAO_1845_OFICIO,
           { id: A.acompanhar, acao: 'examinar', texto: 'Observar a triagem (grátis, sem precisar de alemão)', para: N.observar },
           { id: A.cruzar, acao: 'combinar', texto: 'Cruzar as pistas e escolher um destino', para: N.decisao, flags: fontes.map(([, f]) => f.pista) },
         ] },
       ...fontes.map(([id, f]) => noDeFonte(id, f)),
+      ...nos1845Oficio(),
       { id: N.observar, regiao: PASSADO, lugar: 'Triagem da praça', objetivo: 'Acompanhe as caixas da mesa de triagem até o carrinho.', ajuda: ajudaPistas,
         saidas: [{ id: A.anotarObservacao, acao: 'anotar', texto: 'Usar o que observei e escolher um destino', para: N.decisao, marca: [OBSERVOU], assistida: true }] },
       { id: N.decisao, regiao: PASSADO, lugar: 'Mesa de despacho', objetivo: pergunta, ajuda: ajudaPistas,
@@ -203,7 +211,7 @@ export const novaVisita1845 = (def: QuestDef, level: PilotLevel): Visita1845 => 
 })
 
 export const opcoes1845 = (def: QuestDef, visita: Visita1845, ctx: Ctx = {}) =>
-  options(def, visita.run, visita.inv, ctx).filter(({ edge }) => edge.id !== AJUDA_ID)
+  options(def, visita.run, visita.inv, ctx).filter(({ edge }) => edge.id !== AJUDA_ID && edge.id !== ACOES_1845_OFICIO.encaminharAjuda)
 
 export async function loadVisita1845(def: QuestDef): Promise<Visita1845 | null> {
   const raw = await db.get<Visita1845>(VISITA_1845_PATH)
@@ -228,7 +236,8 @@ export async function saveVisita1845(def: QuestDef, visita: Visita1845) {
 
 export function acaoVisita1845(def: QuestDef, visita: Visita1845, id: string, ctx: Ctx = {}, em = Date.now()): Visita1845 {
   const { run, inv } = visita
-  if (id === A.despachar && (run.flags.includes(RECUSA_1845) || Object.values(run.ajuda).some(n => n >= ASSISTED_FROM))) id = AJUDA_ID
+  if (id === A.despachar && (run.flags.includes(RECUSA_1845) || tarefa1845Assistida(run))) id = AJUDA_ID
+  id = resolverAcao1845Oficio(run, id)
   const r = step(def, CATALOGO_1845, run, inv, id, ctx)
   if (r.ok === false) throw new Error(r.motivo)
   const destino = nodeOf(def, r.run.no)
@@ -242,6 +251,8 @@ export function acaoVisita1845(def: QuestDef, visita: Visita1845, id: string, ct
 export function evento1845(visita: Visita1845): EventInput | null {
   const e = visita.run.evidencias[0]
   if (!visita.run.terminada || !visita.retornoEm || !e) return null
+  const oficio = evento1845Oficio(visita.run, visita.level, visita.retornoEm)
+  if (oficio) return oficio
   return {
     id: `rpg-${QUEST_1845}-despacho`, t: visita.retornoEm, lang: 'de', kind: 'roleplay_turn',
     item: `${QUEST_1845}/${A.despachar}`, src: 'rpg', modality: 'read', result: 'done', hints: e.tipo === 'assistida' ? 1 : 0,
@@ -262,7 +273,7 @@ export const HISTORIA_1845_PACK: StoryPack = {
     if (id !== QUEST_1845) return null
     const def = quest1845()
     return {
-      id, def, lineFor: edge => edge === A.despachar || edge === AJUDA_ID ? leitura : undefined,
+      id, def, lineFor: edge => edge === A.despachar || edge === AJUDA_ID ? leitura : lineFor1845Oficio(edge),
       fim: 'O desfecho ficou registrado no Diário.', arco: { arc: arco, capitulo: id },
       visita: { View, loadRun: async () => (await loadVisita1845(def))?.run || null },
     }

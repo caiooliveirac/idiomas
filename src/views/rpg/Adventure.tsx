@@ -62,6 +62,16 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
   const [tab, setTab] = useState<Tab>(() => { const t = pedida || 'diario'; pedida = null; return t })
   const [skills, setSkills] = useState<SkillLog>({})
+  const skillsRef = useRef<SkillLog>({})
+  const commitSkills = (sk: SkillLog) => { skillsRef.current = sk; setSkills(sk); saveSkills(sk) }
+  const praticarEdge = (questId: string, e: Edge) => {
+    const prev = skillsRef.current
+    const sk = praticar(prev, questId, e)
+    if (sk === prev) return []
+    const subiu = SKILLS.filter(x => nivel(sk, x.id) > nivel(prev, x.id)).map(x => `${x.nome} subiu para ${nivel(sk, x.id)}.`)
+    commitSkills(sk)
+    return subiu
+  }
   const [classe, setClasse] = useState<Classe | null>(null)
   useEffect(() => {
     loadClasse().then(setClasse)
@@ -90,7 +100,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // skills e procedência chegam junto com o inventário: nenhuma ação roda antes, para não salvar por cima
   // de um registro ainda não lido
   useEffect(() => {
-    Promise.all([loadAdventure(def), loadSkills(), loadProvenance()]).then(([x, sk, pv]) => { setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
+    Promise.all([loadAdventure(def), loadSkills(), loadProvenance()]).then(([x, sk, pv]) => { skillsRef.current = sk; setSkills(sk); setProv(pv); setSt({ inv: x.inv, run: x.run }) })
   }, [])
   // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
   // progresso de cada história em memória: voltar a uma história antes do salvo terminar não perde passos
@@ -129,7 +139,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     const leave = () => setVisitId(null)
     const View = visit.visita.View
     return <Suspense fallback={<GameWindow title={visit.def.titulo} icon="scroll" onClose={leave}><p>Abrindo o capítulo…</p></GameWindow>}>
-      <View story={visit} level={level} skills={ctx.skills} onLeave={leave} onProgress={done => arcos.passo(visit.id, done)} />
+      <View story={visit} level={level} skills={ctx.skills} onLeave={leave} onProgress={done => arcos.passo(visit.id, done)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onPraticar={e => praticarEdge(visit.def.id, e)} />
     </Suspense>
   }
 
@@ -143,12 +153,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
     if (r.ok === false) { setMsg(r.motivo); return }
     const e0 = nodeOf(def, run.no).saidas.find(x => x.id === edgeId)!
-    const sk = praticar(skills, def.id, e0)
-    if (sk !== skills) {
-      const subiu = SKILLS.filter(x => nivel(sk, x.id) > nivel(skills, x.id))
-      setSkills(sk); saveSkills(sk)
-      if (subiu.length) setTimeout(() => setMsg(m => `${m ? m + ' · ' : ''}${subiu.map(x => `${x.nome} subiu para ${nivel(sk, x.id)}.`).join(' ')}`), 0)
-    }
+    const subiu = praticarEdge(def.id, e0)
+    if (subiu.length) setTimeout(() => setMsg(m => `${m ? m + ' · ' : ''}${subiu.join(' ')}`), 0)
     const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, { quando: today(), lugar: nodeOf(def, run.no).lugar, regiao: nodeOf(def, run.no).regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc })
     if (pv !== prov) { setProv(pv); saveProvenance(pv) }
     // memória da passagem e conclusão do capítulo numa atualização só: a segunda não pode partir do estado antigo
@@ -205,7 +211,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       </div>
 
       {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
-        onSkills={s2 => { setSkills(s2); saveSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) { setSkills(k); saveSkills(k) } }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} /> : tab === 'pessoas' ? (
+        onSkills={commitSkills} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) commitSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
