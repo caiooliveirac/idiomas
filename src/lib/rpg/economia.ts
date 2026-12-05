@@ -9,7 +9,7 @@
 // rotação fixa, e cada peça de coleção tem pelo menos duas formas de conseguir.
 import { applyOp, count, type Catalog, type Inventory, type OpResult } from './items'
 import { montar, progress } from './collections'
-import { KISTEN, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
+import { KISTEN, anuncios, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
 import type { SkillLog } from './skills'
 import { PAPEL, PAPEL_DO_LIVRO, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada } from './packs/loot-herbario'
 
@@ -161,4 +161,16 @@ export function correio(inv: Inventory, id: string, cat: Catalog): OpResult {
   const dup = repetidoDaGreta(inv)
   if (!dup) return { ok: false, inv, motivo: 'a Madame Berthier coleciona postais de Freiburg: você precisa de um postal repetido da Greta' }
   return applyOp(inv, { id: `loot:correio:${id}`, kind: 'trocar', remove: { [dup]: 1 }, add: { [prensada(id)]: 1 } }, cat)
+}
+
+// ── Mural "Gesucht" (fatia 3): um comprador por dia, pagando mais que o antiquário. ──
+export function anuncioDoDia(dia: string) {
+  const i = diaIndex(dia)
+  const lista = anuncios(POSTAIS[(i + 4) % 5])
+  return lista[i % lista.length]
+}
+export const atendeu = (inv: Inventory, dia: string) => inv.ops.includes(`loot:anuncio:${dia}`)
+export function atender(inv: Inventory, dia: string, cat: Catalog): OpResult {
+  const a = anuncioDoDia(dia)
+  return applyOp(inv, { id: `loot:anuncio:${dia}`, kind: 'vender', remove: { [a.item]: 1 }, add: { euro: a.preco } }, cat)
 }
