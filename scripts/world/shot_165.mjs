@@ -69,7 +69,10 @@ async function openCampaign(context, lang, { url = origin, compact = false, pack
       await route.abort()
     }
   })
-  await page.goto(url, { waitUntil: 'domcontentloaded' })
+  // A página sem hash abre Jogar (W23); este roteiro testa a Campanha.
+  const campaignUrl = new URL(url)
+  campaignUrl.hash = 'campanha'
+  await page.goto(campaignUrl.href, { waitUntil: 'domcontentloaded' })
   await button(page, 'Campanha').click()
   await page.getByRole('group', { name: 'Vista da Campanha' }).waitFor()
   assert.equal(await button(page, 'Cidade 2.5D').getAttribute('aria-pressed'), 'true')
