@@ -5,7 +5,7 @@ import { glossForLine } from '../../../lib/rpg/curriculum'
 import {
   ESCUTAS, PEDIDO, PEDIDO_OUTRA_COPIA, RESPOSTAS, VISITANTE, anotarEscuta, decidirFavor, reencontro,
   residenteAgora, visitanteAgora, visitarMoradora, type Fala, type ResidentesSave,
-} from '../../../lib/rpg/residentes'
+} from '../../../lib/rpg/moradores'
 import { quandoPt } from '../../../lib/rpg/routines'
 import { TapText } from '../../WordSheet'
 import { Icon } from '../../world3d/hud/icons'

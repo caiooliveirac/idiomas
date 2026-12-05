@@ -77,7 +77,7 @@ export function pickOpener(p, mem, seed, maxWords = 99) {
 export function buildVars({ personas, lang, npc, level, mem, ctx, seed }) {
   const L = personas.langs[lang], p = L.npcs[npc], r = levelRules(level)
   const facts = (p.sabe ?? []).map(f => `${f.fato} (source: ${f.fonte}, checked ${f.em})`)
-  const stories = (p.conta ?? []).map(c => `${c.historia}${c.ficcao ? ' [game fiction]' : ''}`)
+  const stories = [...(p.conta ?? []).map(c => `${c.historia}${c.ficcao ? ' [game fiction]' : ''}`), ...(p.historias ?? []).map(h => `In your own words: ${h.de} [game fiction]`)]
   const knows = Object.entries(p.conhece ?? {}).map(([k, v]) => `${personas.langs[lang].npcs[k]?.nome ?? k}: ${v}`)
   const notes = (mem?.notes ?? []).slice(-4).map(n => `${n.at.slice(0, 10)}: ${n.text}`)
   const topics = (mem?.topics ?? []).slice(-8)

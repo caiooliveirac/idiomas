@@ -1,211 +1,108 @@
-// Freiburg tem um slot de moradora por save. A seed serve à criação e ao horário;
-// a identidade confirmada é a fonte do nome, ofício, endereço e id.
-import * as db from '../store'
-import { cleanBondWorld, emptyWorld, encontrar, lembrar, lembranca, tick, type BondWorld, type Memory } from './bonds'
-import { iso } from './calendar'
-import { LUGARES, ondeEsta, proximaVez, type Rotina } from './routines'
+// Residentes de Freiburg (frente "calendário, festivais e cidade viva", DC-5 categorias de NPC, RPG-03).
+// Os âncoras (Brandt, Sommer, Keller…) têm histórias. Os residentes não têm quest: são a cidade em volta.
+// Cada um tem rotina (onde está a cada hora, pelo relógio do aparelho) e frases que o jogador ouve ao
+// passar, em alemão de verdade, com resumo em português. Em festival a conversa muda: no mercado de Natal
+// a florista vende ramos de pinheiro, na Fasnet o aposentado lembra quando corria de Narr.
+// Fatos locais reais: o Bächle (quem pisa nele "casa com alguém de Freiburg"), "Bobbele" (apelido de quem
+// nasceu na cidade), a Lange Rote da feira, o guarda-noturno com o verso tradicional. As pessoas são ficção.
+// O mundo 3D pode ler `RESIDENTES` e `paradeiroResidente` para pôr figurantes no lugar certo.
+// Puro: nada grava, nada paga XP (D-84).
+import { activeEvents, iso } from './calendar'
+import { paradeiro, type Paradeiro, type Rotina } from './routines'
 
-export const RESIDENTES_PATH = 'rpg/cidade/residentes'
+export interface Fetzen { de: string; pt: string; evento?: string } // frase que se ouve ao passar
+export interface Residente { id: string; nome: string; papel: string; rotina: Rotina; falas: Fetzen[] }
 
-interface Identidade {
-  id: string
-  nome: string
-  oficio: string
-  endereco: string
-  trabalho: string
-}
+const TODOS = [0, 1, 2, 3, 4, 5, 6], UTEIS = [1, 2, 3, 4, 5], SEG_SAB = [1, 2, 3, 4, 5, 6]
+const rot = (id: string, blocos: Rotina['blocos'], folga = { lugar: 'casa', faz: 'em casa' }): Rotina => ({ npc: id, blocos, folga })
 
-type Decisao = 'feito' | 'recusado'
-interface Favor { decisao: Decisao; assistida: boolean }
-type Escuta = keyof typeof ESCUTAS
-
-export interface ResidentesSave {
-  seed: string
-  moradora: Identidade
-  vinculos: BondWorld
-  favor: Favor | null
-  visita: { inicio: string; anotacao: { escuta: Escuta; assistida: boolean } | null }
-}
-
-const NOMES = ['Verena Rombach', 'Maren Kienzler', 'Nele Dold']
-const OFICIOS = [
-  { oficio: 'encadernadora', trabalho: 'cidade-fischerau' },
-  { oficio: 'ilustradora', trabalho: 'cidade-konviktstrasse' },
-  { oficio: 'gravurista', trabalho: 'gerberau' },
-]
-// Ruas de Freiburg, portas ficcionais.
-const ENDERECOS = ['Gerberau, casa do pátio, 2º andar', 'Fischerau, casa da porta azul', 'Konviktstraße, casa de esquina, sótão']
-
-function hash(s: string): number {
-  let h = 2166136261
-  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
-  return h >>> 0
-}
-
-export function gerarResidente(seed: string): Identidade {
-  return {
-    id: `cidade-moradora-${seed}`,
-    nome: NOMES[hash(`nome/${seed}`) % NOMES.length],
-    ...OFICIOS[hash(`oficio/${seed}`) % OFICIOS.length],
-    endereco: ENDERECOS[hash(`endereco/${seed}`) % ENDERECOS.length],
-  }
-}
-
-export function criarResidentes(seed: string, hoje: Date): ResidentesSave {
-  return {
-    seed, moradora: gerarResidente(seed), vinculos: emptyWorld(), favor: null,
-    visita: { inicio: iso(hoje), anotacao: null },
-  }
-}
-
-function rotinaDaMoradora({ moradora, seed }: ResidentesSave): Rotina & { trabalho: string } {
-  const trabalho = LUGARES[moradora.trabalho] ? moradora.trabalho : 'gerberau'
-  const turnoCedo = hash(`turno/${seed}`) % 2 === 0
-  return {
-    npc: moradora.id, trabalho,
-    folga: { lugar: 'casa', faz: 'em casa' },
-    blocos: [
-      { dias: [1, 2, 3, 4, 5], de: turnoCedo ? '09:00' : '10:00', ate: turnoCedo ? '16:00' : '17:00', lugar: trabalho, faz: 'no ateliê' },
-      { dias: [6], de: '10:00', ate: '12:00', lugar: 'cafe', faz: 'tomando café' },
-      { dias: [0], de: '14:00', ate: '16:00', lugar: 'stadtgarten', faz: 'passeando no parque' },
+export const RESIDENTES: Residente[] = [
+  {
+    id: 'cidade-res-maurer', nome: 'Frau Maurer', papel: 'florista da feira',
+    rotina: rot('cidade-res-maurer', [{ dias: SEG_SAB, de: '06:30', ate: '14:00', lugar: 'muensterplatz', faz: 'vendendo flores no lado norte da praça', evento: 'muenstermarkt' }]),
+    falas: [
+      { de: 'Drei Bund für fünf Euro! Frischer geht es nicht.', pt: 'Três maços por cinco euros! Mais fresco, impossível.' },
+      { de: 'Die Lange Rote da drüben ist die beste der Stadt. Aber sagen Sie das nicht dem anderen Stand!', pt: 'A Lange Rote ali é a melhor da cidade. Mas não conte isso para a outra barraca!' },
+      { de: 'Tulpen gibt es erst im Frühling. Jetzt haben wir Tannenzweige und Mistelzweige.', pt: 'Tulipa só na primavera. Agora temos ramos de pinheiro e de visco.', evento: 'weihnachtsmarkt' },
+      { de: 'Heute Abend kommt der Nikolaus auf den Rathausplatz. Bringen Sie die Kinder mit!', pt: 'Hoje à noite o Nikolaus vem ao Rathausplatz. Traga as crianças!', evento: 'nikolaus' },
     ],
+  },
+  {
+    id: 'cidade-res-schaefer', nome: 'Paul Schäfer', papel: 'cuida dos Bächle para a prefeitura',
+    rotina: rot('cidade-res-schaefer', [{ dias: UTEIS, de: '07:00', ate: '15:00', lugar: 'gerberau', faz: 'tirando folhas do Bächle com um rodo' }]),
+    falas: [
+      { de: 'Vorsicht, nicht reintreten! Wer ins Bächle tritt, heiratet einen Freiburger.', pt: 'Cuidado, não pise! Quem pisa no Bächle casa com alguém de Freiburg.' },
+      { de: 'Jeden Morgen hole ich hier Blätter raus. Im Herbst sind es ganze Säcke.', pt: 'Toda manhã eu tiro folhas daqui. No outono são sacos inteiros.' },
+      { de: 'Das Wasser kommt aus der Dreisam. Wussten Sie das?', pt: 'A água vem do rio Dreisam. Você sabia?' },
+      { de: 'Bei der Fasnet finde ich hier morgens Konfetti und Glöckchen.', pt: 'Na Fasnet eu acho confete e sininhos aqui de manhã.', evento: 'fasnet' },
+    ],
+  },
+  {
+    id: 'cidade-res-vogt', nome: 'Lena Vogt', papel: 'estudante da universidade',
+    rotina: rot('cidade-res-vogt', [
+      { dias: UTEIS, de: '10:00', ate: '12:00', lugar: 'cafe', faz: 'estudando com o notebook e um café grande' },
+      { dias: [2, 4], de: '19:00', ate: '22:30', lugar: 'weinstube', faz: 'com a turma do curso' },
+      { dias: [6], de: '14:00', ate: '17:00', lugar: 'schlossberg', faz: 'subindo o Schlossberg com amigos' },
+    ], { lugar: 'casa', faz: 'na república estudantil (WG)' }),
+    falas: [
+      { de: 'Ich schreibe morgen eine Klausur und habe noch fast nichts gelernt.', pt: 'Amanhã eu tenho prova e ainda não estudei quase nada.' },
+      { de: 'Kommst du mit auf den Schlossberg? Von oben sieht man bis zu den Vogesen.', pt: 'Vem comigo ao Schlossberg? Lá de cima dá para ver até os Vosges.' },
+      { de: 'Noch einen Kaffee, bitte. Einen großen.', pt: 'Mais um café, por favor. Um grande.' },
+      { de: 'Treffen wir uns nach der Vorlesung am Glühweinstand?', pt: 'A gente se encontra depois da aula na barraca de vinho quente?', evento: 'weihnachtsmarkt' },
+    ],
+  },
+  {
+    id: 'cidade-res-selin', nome: 'Selin', papel: 'barista do café da Augustinerplatz',
+    rotina: rot('cidade-res-selin', [{ dias: TODOS, de: '07:30', ate: '16:00', lugar: 'cafe', faz: 'atrás do balcão' }]),
+    falas: [
+      { de: 'Hafermilch oder normale Milch?', pt: 'Leite de aveia ou leite comum?' },
+      { de: 'Zum Mitnehmen oder zum Hiertrinken?', pt: 'Para levar ou para tomar aqui?' },
+      { de: 'Heute gibt es Zimtschnecken, ganz frisch aus dem Ofen.', pt: 'Hoje tem rolinho de canela, saindo do forno.' },
+      { de: 'Wir haben jetzt auch Lebkuchen-Latte. Probieren Sie mal!', pt: 'Agora também temos latte de Lebkuchen. Prove!', evento: 'weihnachtsmarkt' },
+    ],
+  },
+  {
+    id: 'cidade-res-ruf', nome: 'Herr Ruf', papel: 'guia vestido de guarda-noturno',
+    rotina: rot('cidade-res-ruf', [{ dias: [3, 5, 6], de: '20:00', ate: '21:30', lugar: 'muensterplatz', faz: 'guiando turistas com lanterna e capa' }]),
+    falas: [
+      { de: 'Hört, ihr Herrn, und lasst euch sagen: Unsre Glock hat neun geschlagen!', pt: 'Ouçam, senhores, e deixem-se avisar: o nosso sino bateu nove horas! (verso tradicional do guarda-noturno)' },
+      { de: 'Bitte zusammenbleiben! Die Gassen sind dunkel und eng.', pt: 'Fiquem juntos, por favor! As vielas são escuras e estreitas.' },
+      { de: 'Am Münster hängen noch die alten Maße. Damit hat man früher Brot und Stoff gemessen.', pt: 'No Münster ainda estão as medidas antigas. Antigamente se media pão e tecido com elas.' },
+    ],
+  },
+  {
+    id: 'cidade-res-kuhn', nome: 'Herr Kuhn', papel: 'aposentado, nascido em Freiburg',
+    rotina: rot('cidade-res-kuhn', [
+      { dias: TODOS, de: '08:00', ate: '10:30', lugar: 'cafe', faz: 'lendo o jornal na mesa da janela' },
+      { dias: SEG_SAB, de: '14:00', ate: '16:00', lugar: 'stadtgarten', faz: 'dando migalhas aos pombos num banco' },
+    ]),
+    falas: [
+      { de: 'In der Zeitung steht, morgen schneit es auf dem Schauinsland.', pt: 'No jornal diz que amanhã neva no Schauinsland.' },
+      { de: 'Ich bin ein echter Bobbele. Hier geboren, 1948, in Herdern.', pt: 'Eu sou um Bobbele de verdade. Nasci aqui, em 1948, em Herdern.' },
+      { de: 'Die Tauben hier kennen mich schon. Pünktlich um zwei sind sie da.', pt: 'Os pombos daqui já me conhecem. Às duas em ponto estão aqui.' },
+      { de: 'Narri! Als Junge bin ich jedes Jahr beim Umzug mitgelaufen.', pt: 'Narri! Quando menino eu corria no desfile todo ano.', evento: 'fasnet' },
+    ],
+  },
+]
+
+export const residente = (id: string) => RESIDENTES.find(r => r.id === id)
+export const paradeiroResidente = (id: string, d: Date): Paradeiro | null => { const r = residente(id); return r ? paradeiro(r.rotina, d) : null }
+
+const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) }
+
+export interface Ouvido { res: Residente; onde: Paradeiro; fala: Fetzen }
+
+// Quem está pela cidade agora (em casa não conta) e a frase que se ouve dele. A frase muda a cada hora,
+// é a mesma para quem olhar na mesma hora, e em festival a conversa do festival tem prioridade.
+export function ouvidos(d: Date): Ouvido[] {
+  const ev = new Set(activeEvents(d))
+  const out: Ouvido[] = []
+  for (const res of RESIDENTES) {
+    const onde = paradeiro(res.rotina, d)
+    if (!onde.trabalhando) continue
+    const festa = res.falas.filter(f => f.evento && ev.has(f.evento))
+    const pool = festa.length ? festa : res.falas.filter(f => !f.evento)
+    out.push({ res, onde, fala: pool[hash(`${iso(d)}:${d.getHours()}:${res.id}`) % pool.length] })
   }
-}
-
-// Leitura para outras abas: use o save confirmado de loadResidentes, sempre pelo mesmo id.
-export function residenteAgora(st: ResidentesSave, agora: Date) {
-  const rotina = rotinaDaMoradora(st)
-  return {
-    moradora: st.moradora,
-    onde: ondeEsta(rotina, agora)!,
-    volta: proximaVez(rotina, rotina.trabalho, new Date(agora.getTime() + 1))!,
-    trabalho: LUGARES[rotina.trabalho],
-  }
-}
-
-// Fatos recentes da mesma identidade, consultáveis sem mudar o vínculo.
-export function lembrancasDe(st: ResidentesSave, id: string): readonly Memory[] {
-  return st.vinculos.bonds[id]?.memoria ?? []
-}
-
-export function visitarMoradora(st: ResidentesSave, agora: Date): ResidentesSave {
-  const hoje = iso(agora)
-  const vinculos = encontrar(tick(st.vinculos, hoje), st.moradora.id, hoje)
-  return vinculos === st.vinculos ? st : { ...st, vinculos }
-}
-
-export interface Fala { de: string; pt: string }
-
-export const PEDIDO: Fala = {
-  de: 'Ich mach einen Plan fürs Viertel. Hältst du mir kurz den Rahmen fest, bis die Klammern sitzen?',
-  pt: 'Estou preparando um mapa do bairro. Você segura o quadro um instante, até eu prender as presilhas?',
-}
-
-export const PEDIDO_OUTRA_COPIA: Fala = {
-  de: 'Einen zweiten Abzug hab ich noch. Hältst du kurz den Rahmen? Dann kann ich ihn auch aufhängen.',
-  pt: 'Ainda tenho uma segunda cópia. Segura o quadro um instante? Aí posso pendurar essa também.',
-}
-
-export const RESPOSTAS: Record<Decisao, Fala> = {
-  feito: { de: 'So, jetzt hält’s. Danke dir!', pt: 'Pronto, agora ficou firme. Valeu pela ajuda!' },
-  recusado: { de: 'Alles gut. Ich hol mir nachher eine zweite Klammer.', pt: 'Tudo bem. Daqui a pouco eu pego outra presilha.' },
-}
-
-const FATOS_FAVOR = { feito: 'feito:cidade-quadro', recusado: 'recusou:cidade-quadro' } as const
-
-const REENCONTROS = {
-  feito: {
-    fala: { de: 'Schön, dich zu sehen! Weißt du noch, der Plan? Ich hab einen Abzug für dich aufgehoben.', pt: 'Que bom te ver! Lembra do mapa? Guardei uma cópia para você.' },
-    rotulo: 'Ver a cópia do mapa',
-    oferta: { de: 'Vom Augustinerplatz gehst du runter zur Gerberau. Am Bächle entlang kommst du zur Fischerau.', pt: 'Desça da Augustinerplatz até a Gerberau. Siga o Bächle para chegar à Fischerau.' },
-  },
-  recusado: {
-    fala: { de: 'Schön, dich zu sehen! Der Plan hängt inzwischen. Wenn du magst, verrate ich dir meinen Lieblingsplatz.', pt: 'Que bom te ver! O mapa já está pendurado. Se quiser, te conto qual é meu cantinho preferido.' },
-    rotulo: 'Conhecer o cantinho dela',
-    oferta: { de: 'Im Stadtgarten setz ich mich gern ans Wasser. Da hör ich die Enten, auch wenn hinter mir die Stadt brummt.', pt: 'No Stadtgarten, gosto de sentar perto da água. Dá para ouvir os patos mesmo com a cidade agitada atrás de mim.' },
-  },
-} satisfies Record<Decisao, { fala: Fala; rotulo: string; oferta: Fala }>
-
-export function decidirFavor(st: ResidentesSave, decisao: Decisao, agora: Date, assistida: boolean): ResidentesSave {
-  if (st.favor?.decisao === 'feito' || st.favor?.decisao === decisao) return st
-  const visita = visitarMoradora(st, agora)
-  return {
-    ...visita, favor: { decisao, assistida },
-    vinculos: lembrar(visita.vinculos, st.moradora.id, FATOS_FAVOR[decisao]),
-  }
-}
-
-export function reencontro(st: ResidentesSave) {
-  if (!st.favor) return null
-  return lembranca(st.vinculos, st.moradora.id, {
-    [FATOS_FAVOR.feito]: REENCONTROS.feito,
-    [FATOS_FAVOR.recusado]: REENCONTROS.recusado,
-  })?.fala ?? REENCONTROS[st.favor.decisao]
-}
-
-export const VISITANTE = {
-  id: 'cidade-silvan-gutjahr', nome: 'Silvan Gutjahr', lugar: LUGARES.cafe,
-  motivo: 'Veio de Emmendingen para montar um caderno com os sons de Freiburg.',
-  convite: { de: 'Ich sammle Geräusche aus Freiburg. Magst du mir eins aufschreiben? Ein Satz reicht.', pt: 'Estou juntando sons de Freiburg. Quer anotar um para mim? Uma frase basta.' },
-  recado: { de: 'Falls wir uns verpassen: Mein Heft liegt im Café. Schreib mir gern auf, was du gehört hast. Bis bald, Silvan.', pt: 'Se a gente se desencontrar, meu caderno fica no café. Se quiser, anote o que ouviu. Até logo, Silvan.' },
-} satisfies { id: string; nome: string; lugar: typeof LUGARES[string]; motivo: string; convite: Fala; recado: Fala }
-
-export const ESCUTAS = {
-  baechle: {
-    rotulo: 'Escutar o Bächle na Gerberau',
-    fala: { de: 'In der Gerberau plätschert das Bächle. Wenn jemand über den Gitterrost läuft, scheppert es kurz.', pt: 'Na Gerberau, a água do Bächle murmura. Quando alguém passa por cima da grade, ela faz um barulho por um instante.' },
-  },
-  stadtgarten: {
-    rotulo: 'Escutar junto ao lago no Stadtgarten',
-    fala: { de: 'Am Teich im Stadtgarten schnattert eine Ente. Dann raschelt das Schilf im Wind.', pt: 'Perto do lago do Stadtgarten, uma pata grasna. Depois, o junco farfalha com o vento.' },
-  },
-} satisfies Record<string, { rotulo: string; fala: Fala }>
-
-const DIAS_DE_VISITA = 2
-const DIAS_ENTRE_VISITAS = 14
-const MS_POR_DIA = 86_400_000
-
-// Duas datas civis a cada quinzena, a contar da primeira visita à Cidade. O caderno fica no café.
-export function visitanteAgora(st: ResidentesSave, agora: Date): { tipo: 'presente' | 'recado'; data: Date } {
-  const dias = (Date.parse(iso(agora)) - Date.parse(st.visita.inicio)) / MS_POR_DIA
-  const fase = dias % DIAS_ENTRE_VISITAS
-  const presente = dias >= 0 && fase < DIAS_DE_VISITA
-  const delta = presente ? DIAS_DE_VISITA - 1 - fase : dias < 0 ? -dias : DIAS_ENTRE_VISITAS - fase
-  const data = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + delta)
-  return { tipo: presente ? 'presente' : 'recado', data }
-}
-
-export function anotarEscuta(st: ResidentesSave, escuta: Escuta, assistida: boolean): ResidentesSave {
-  if (st.visita.anotacao) return st
-  return { ...st, visita: { ...st.visita, anotacao: { escuta, assistida } } }
-}
-
-// Serializa a criação e as decisões. O lock do navegador também cobre duas abas do site.
-let fila: Promise<unknown> = Promise.resolve()
-function noSave<T>(operacao: () => Promise<T>): Promise<T> {
-  const proxima = fila.then(() => globalThis.navigator?.locks
-    ? navigator.locks.request(RESIDENTES_PATH, operacao) : operacao())
-  fila = proxima.catch(() => {})
-  return proxima
-}
-
-async function lerOuCriar(agora: Date): Promise<ResidentesSave> {
-  const salvo = await db.get<ResidentesSave>(RESIDENTES_PATH)
-  if (salvo) return { ...salvo, vinculos: cleanBondWorld(salvo.vinculos) }
-  const st = criarResidentes(crypto.randomUUID(), agora)
-  await db.setNow(RESIDENTES_PATH, st)
-  return st
-}
-
-export function loadResidentes(agora: Date): Promise<ResidentesSave> {
-  return noSave(() => lerOuCriar(agora))
-}
-
-export function saveResidentes(agora: Date, mudar: (st: ResidentesSave) => ResidentesSave): Promise<ResidentesSave> {
-  return noSave(async () => {
-    const salvo = await lerOuCriar(agora)
-    const st = mudar(salvo)
-    if (st !== salvo) await db.setNow(RESIDENTES_PATH, st)
-    return st
-  })
+  return out
 }

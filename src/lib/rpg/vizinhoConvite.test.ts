@@ -16,7 +16,7 @@ import {
   type ResultadoDomino,
   type UltimaPartidaDomino,
 } from './domino'
-import { RESIDENTES_PATH, criarResidentes, decidirFavor } from './residentes'
+import { RESIDENTES_PATH, criarResidentes, decidirFavor } from './moradores'
 import { LUGARES } from './routines'
 import {
   CONVITE_CAPITULO_ID,

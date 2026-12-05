@@ -5,7 +5,7 @@ import { WORLD_NPCS } from './stories'
 import {
   RESIDENTES_PATH, VISITANTE, anotarEscuta, criarResidentes, decidirFavor, gerarResidente, lembrancasDe,
   loadResidentes, reencontro, residenteAgora, saveResidentes, visitanteAgora,
-} from './residentes'
+} from './moradores'
 
 const segunda = new Date(2026, 11, 7, 11)
 const data = (dias: number, hora = 11) => new Date(2026, 11, 7 + dias, hora)
@@ -115,7 +115,7 @@ it('cria uma seed uma vez, preserva decisões concorrentes e reabre o save após
   ])
 
   vi.resetModules()
-  const depois = await import('./residentes')
+  const depois = await import('./moradores')
   const lido = await depois.loadResidentes(data(13))
   expect(lido.seed).toBe(primeiro.seed)
   expect(lido.moradora).toEqual(primeiro.moradora)

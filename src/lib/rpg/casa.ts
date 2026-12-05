@@ -6,7 +6,7 @@
 // - quem esteve com você numa aventura passa para visitar, olha um objeto e pergunta de onde veio:
 //   responder em alemão é a parte de língua (evidência W01, zero XP, D-84).
 // Puro e determinístico, exceto load/save no fim (rpg/casa/…).
-import * as db from '../store'
+import { estadoGravando } from './gravando'
 import { applyOp, count, type Catalog, type Inventory, type ItemDef, type OpResult } from './items'
 import type { Provenance } from './provenance'
 
@@ -89,6 +89,7 @@ export interface CasaState {
   moveis: string[] // móveis montados nesta casa
   expostos: Record<string, string[]> // lugar → itens
   visitas: Record<string, { npc: string; item: string; certo: boolean }[]> // dia → visitas respondidas
+  certas?: number // visitas bem respondidas desde sempre (o log acima guarda só 30 dias)
 }
 
 export const emptyCasa = (): CasaState => ({ moradia: 'wg', moveis: [], expostos: {}, visitas: {} })
@@ -220,8 +221,10 @@ export function responderVisita(st: CasaState, dia: string, p: Pergunta, certo: 
   const dias = Object.keys(st.visitas).sort().slice(-29)
   const visitas: CasaState['visitas'] = Object.fromEntries(dias.map(k => [k, st.visitas[k]]))
   visitas[dia] = [...hoje, { npc: p.npc, item: p.item, certo }]
-  return { ...st, visitas }
+  return { ...st, visitas, certas: certasDe(st) + (certo ? 1 : 0) }
 }
+
+export const certasDe = (st: CasaState) => Math.max(st.certas || 0, Object.values(st.visitas).flat().filter(v => v.certo).length)
 
 // ---------- gravação (rpg/casa/…) ----------
 
@@ -237,6 +240,7 @@ export function cleanCasa(x: unknown): CasaState {
     moveis: Array.isArray(v.moveis) ? v.moveis.filter(s => typeof s === 'string' && isMovel(s)) : [],
     expostos,
     visitas: v.visitas && typeof v.visitas === 'object' ? v.visitas : {},
+    certas: typeof v.certas === 'number' && v.certas > 0 ? Math.floor(v.certas) : undefined,
   }
 }
 
@@ -252,16 +256,9 @@ export function reconciliar(st: CasaState, inv: Inventory): CasaState {
 // voltar à aba antes da gravação não leia o estado antigo (e não repita uma visita já respondida).
 // Só vale enquanto a gravação está pendente: depois disso, o store (que a sincronização entre aparelhos
 // atualiza) volta a ser a fonte, para não gravar por cima do que outro aparelho mudou.
-export const CASA_PENDENTE_MS = 1500
-let recente: CasaState | null = null
-let limpar: ReturnType<typeof setTimeout> | null = null
-export const loadCasa = async (): Promise<CasaState> => recente || cleanCasa(await db.get(CASA_PATH).catch(() => null))
-export const saveCasa = (st: CasaState) => {
-  recente = st
-  db.put(CASA_PATH, st, 300)
-  if (limpar) clearTimeout(limpar)
-  limpar = setTimeout(() => { recente = null; limpar = null }, CASA_PENDENTE_MS)
-}
+const casaMem = estadoGravando(CASA_PATH, cleanCasa)
+export const loadCasa = casaMem.load
+export const saveCasa = casaMem.save
 
 // ---------- sublocação do quarto da WG (primeiro negócio, packs/casa-untermiete.ts) ----------
 

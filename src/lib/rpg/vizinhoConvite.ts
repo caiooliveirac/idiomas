@@ -5,7 +5,7 @@
 //   - Consome de `src/lib/rpg/domino.ts` (t2):
 //       `DOMINO_OPONENTE` ('frau-keller'), `ultimaPartida()`, `fatoMemoriaDomino(resultado)`,
 //       `UltimaPartidaDomino`, `ResultadoDomino`.
-//   - Consome de `src/lib/rpg/residentes.ts` (t1):
+//   - Consome de `src/lib/rpg/moradores.ts` (t1):
 //       `residenteAgora(save, agora)`, `lembrancasDe(save, id)`, `ResidentesSave`
 //       (fatos `'feito:cidade-quadro'` e `'recusou:cidade-quadro'`).
 //   - Consome de `src/lib/rpg/routines.ts` e `src/lib/rpg/calendar.ts`:
@@ -44,7 +44,7 @@ import {
   type ResultadoDomino,
   type UltimaPartidaDomino,
 } from './domino'
-import { lembrancasDe, residenteAgora, type ResidentesSave } from './residentes'
+import { lembrancasDe, residenteAgora, type ResidentesSave } from './moradores'
 import { LUGARES, ondeEsta, proximaVez, type Lugar, type Paradeiro } from './routines'
 import type { Fala } from './stories'
 
@@ -751,7 +751,7 @@ export function cleanVizinhoConvite(x: unknown): VizinhoConviteSave {
   }
 }
 
-// Serializa leituras e gravações (mesmo padrão de residentes.ts; não escreve nada em saves sem dominó).
+// Serializa leituras e gravações (mesmo padrão de moradores.ts; não escreve nada em saves sem dominó).
 let fila: Promise<unknown> = Promise.resolve()
 function noSave<T>(operacao: () => Promise<T>): Promise<T> {
   const proxima = fila.then(() =>

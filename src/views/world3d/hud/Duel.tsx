@@ -17,7 +17,7 @@ import DrillCard, { ctxFor, type DrillResult } from '../../DrillCard'
 import { MinedCtx } from '../../MinedCtx'
 import { VisualCard } from '../../../lib/visual/Stage'
 import { rateCard } from '../../reviewCore'
-import { TapText } from '../../WordSheet'
+import { TapText, openSheet, sheetOpen } from '../../WordSheet'
 import { speakSituation } from '../../../lib/speech/eleven'
 import { loadHuman, playHuman, stopHuman, humanCredit, type HumanClip } from '../../../data/lang/human'
 import { Icon } from './icons'
@@ -71,7 +71,7 @@ export function Duel({ code, place, hud, onClose, onFull }: { code: string; plac
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).matches?.('input,textarea,select')) return
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return }
+      if (e.key === 'Escape') { e.preventDefault(); if (sheetOpen()) openSheet(null); else onClose(); return }
       if (!c || (fmt !== 'flip' && !flip)) return
       if (flip && res && e.key === 'Enter') { e.preventDefault(); rate(res.grade); return }
       if (!flip && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); setFlip(true) }

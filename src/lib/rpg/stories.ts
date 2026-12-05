@@ -12,16 +12,28 @@ import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQues
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef, Greeting } from './bonds'
 import { ASTRO_PACK } from './packs/astronomo'
+import { PADARIA_PACK } from './packs/padaria'
+import { SOLAR_PACK } from './packs/solar'
+import { GUIA_PACK } from './packs/guia'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
+import { FESTIVAL_WICHTELN } from './packs/festival-wichteln'
+import { FESTIVAL_NIKOLAUS } from './packs/festival-nikolaus'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
+import { HISTORIA_TREM } from './packs/historia-trem'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
+import { NICO_PACK } from './packs/vizinhos-nico'
+import { TANGO_PACK } from './packs/vizinhos-tango'
 import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
+import { bancaPack } from './banca'
+import { gartenPack } from './packs/casa-kleingarten'
+import { ladenPack } from './packs/casa-laden'
+import { melhoriasPack } from './melhorias'
 import { HISTORIA_1845_PACK } from './packs/historia-1845'
 import { dominoPack } from './domino'
 import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
@@ -112,6 +124,18 @@ export const PACKS: StoryPack[] = [
   FESTIVAL_FASNET,
   untermietePack,
   CARTAS_PACK,
+  bancaPack,
+  gartenPack,
+  PADARIA_PACK,
+  SOLAR_PACK,
+  GUIA_PACK,
+  HISTORIA_TREM,
+  FESTIVAL_WICHTELN,
+  FESTIVAL_NIKOLAUS,
+  ladenPack,
+  NICO_PACK,
+  TANGO_PACK,
+  melhoriasPack,
   HISTORIA_1845_PACK,
   dominoPack,
   HISTORIA_1845_OFICIO_PACK,

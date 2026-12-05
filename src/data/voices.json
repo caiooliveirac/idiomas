@@ -128,6 +128,97 @@
      "name": "Johanna",
      "g": "f",
      "desc": "calma, clara (Dr. Aydin)"
+    },
+    {
+     "id": "f64OyGck4gc2zk7QOs55",
+     "name": "Leo",
+     "g": "m",
+     "desc": "meia-idade, natural, caloroso (Jonas Hoffmann)",
+     "preview": ""
+    },
+    {
+     "id": "XFigb6fqZPxl2Q2dFOXN",
+     "name": "Nadine",
+     "g": "f",
+     "desc": "jovem, fresca, conversa (Paula)",
+     "preview": ""
+    },
+    {
+     "id": "fBs1tCpaSMsPcbMkLQlk",
+     "name": "Yvonne",
+     "g": "f",
+     "desc": "meia-idade, formal (Frau Brunner)",
+     "preview": ""
+    },
+    {
+     "id": "yUy9CCX9brt8aPVvIWy3",
+     "name": "Ramona",
+     "g": "f",
+     "desc": "madura, calma, contadora de histórias (Frau Wössner)",
+     "preview": ""
+    },
+    {
+     "id": "2HRQZj4BjKZ0bVgy6Ikf",
+     "name": "Titus",
+     "g": "m",
+     "desc": "meia-idade, vendedor, rápido (Herr Mertens)",
+     "preview": ""
+    },
+    {
+     "id": "2OcnG4mH3jIMtWz3vKus",
+     "name": "Wolf Spencer",
+     "g": "m",
+     "desc": "grave, rouca, clássica (Herr Faller)",
+     "preview": ""
+    },
+    {
+     "id": "1h6gHcRvQugDNZgdAo9N",
+     "name": "Elias",
+     "g": "m",
+     "desc": "jovem, suave (Timo)",
+     "preview": ""
+    },
+    {
+     "id": "z1EhmmPwF0ENGYE8dBE6",
+     "name": "Christian",
+     "g": "m",
+     "desc": "conversa calma, quente (Herr Brenner)",
+     "preview": ""
+    },
+    {
+     "id": "nF7t9cuYo0u3kuVI9q4B",
+     "name": "Dana (jovial)",
+     "g": "f",
+     "desc": "madura, calorosa (Frau Riedle)",
+     "preview": ""
+    },
+    {
+     "id": "5KvpaGteYkNayiswuX2h",
+     "name": "Wayne Steele",
+     "g": "m",
+     "desc": "rouca, firme (Herr Kaltenbach)",
+     "preview": ""
+    },
+    {
+     "id": "6CS8keYmkwxkspesdyA7",
+     "name": "Ramona (atendimento)",
+     "g": "f",
+     "desc": "clara, simpática (Gerda Dorn)",
+     "preview": ""
+    },
+    {
+     "id": "Yf6I1OzNemrgGRsc8z1I",
+     "name": "Peter (Meta)",
+     "g": "m",
+     "desc": "meia-idade, equilibrado (Herr Schwörer)",
+     "preview": ""
+    },
+    {
+     "id": "v3V1d2rk6528UrLKRuy8",
+     "name": "Susi",
+     "g": "f",
+     "desc": "melódica, calorosa (Frau Gsell)",
+     "preview": ""
     }
    ],
    "npcs": {
@@ -154,7 +245,35 @@
     "frau-hug": "uvysWDLbKpA4XvpD3GI6",
     "herr-gruber": "TUKJhQmz3RPYBNAgC5A1",
     "herr-albiez": "gGjaVIGkCSfKUIBYtNT2",
-    "jonas-kern": "aTTiK3YzK3dXETpuDE2h"
+    "jonas-kern": "aTTiK3YzK3dXETpuDE2h",
+    "astro-albrecht": "NkMe1eztMQReztnhYfeX",
+    "astro-vogt": "z1EhmmPwF0ENGYE8dBE6",
+    "loot-frau-woessner": "yUy9CCX9brt8aPVvIWy3",
+    "loot-herr-faller": "2OcnG4mH3jIMtWz3vKus",
+    "loot-frau-pfaff": "KXxZd16DiBqt82nbarJx",
+    "mia-hoffmann": "NE7AIW5DoJ7lUosXV2KR",
+    "jonas-hoffmann": "f64OyGck4gc2zk7QOs55",
+    "casa-frau-brunner": "fBs1tCpaSMsPcbMkLQlk",
+    "casa-herr-mertens": "2HRQZj4BjKZ0bVgy6Ikf",
+    "casa-herr-baumann": "J5U94vRbS9drxnawJcoc",
+    "casa-paula": "XFigb6fqZPxl2Q2dFOXN",
+    "casa-timo": "1h6gHcRvQugDNZgdAo9N",
+    "casa-frau-riedle": "nF7t9cuYo0u3kuVI9q4B",
+    "casa-herr-kaltenbach": "5KvpaGteYkNayiswuX2h",
+    "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7",
+    "casa-frau-gsell": "v3V1d2rk6528UrLKRuy8",
+    "casa-herr-schwoerer": "Yf6I1OzNemrgGRsc8z1I",
+    "pad-ziegler": "otF9rqKzRHFgfwf6serQ",
+    "sol-hartmann": "coPfQIqaxowKv5u2s2bV",
+    "gui-burkart": "fBs1tCpaSMsPcbMkLQlk",
+    "gui-herr-kowalski": "Seca2SXp7hIZ3wdrjhWc",
+    "casa-frau-dufner": "zKHQdbB8oaQ7roNTiDTK",
+    "casa-lea-wehinger": "1iF3vHdwHKuVKSPDK23Z",
+    "casa-herr-sutter": "gGjaVIGkCSfKUIBYtNT2",
+    "casa-emre": "aTTiK3YzK3dXETpuDE2h",
+    "nico-brugger": "aTTiK3YzK3dXETpuDE2h",
+    "viz-ordnungsamt": "J5U94vRbS9drxnawJcoc",
+    "rom-valentina": "otF9rqKzRHFgfwf6serQ"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -179,7 +298,32 @@
     "frau-hug": "[warmly]",
     "herr-gruber": "[grumbling]",
     "herr-albiez": "[serious]",
-    "jonas-kern": "[eagerly]"
+    "jonas-kern": "[eagerly]",
+    "astro-albrecht": "[enthusiastic]",
+    "astro-vogt": "[softly]",
+    "loot-frau-woessner": "[playfully]",
+    "loot-herr-faller": "[softly]",
+    "loot-frau-pfaff": "[cheerful]",
+    "mia-hoffmann": "[excited]",
+    "jonas-hoffmann": "[tired]",
+    "casa-frau-brunner": "[politely]",
+    "casa-herr-mertens": "[briskly]",
+    "casa-herr-baumann": "[warmly]",
+    "casa-paula": "[calm]",
+    "casa-timo": "[casual]",
+    "casa-frau-riedle": "[warmly]",
+    "casa-herr-kaltenbach": "[hurried]",
+    "casa-gerda-dorn": "[cheerful]",
+    "casa-frau-gsell": "[cheerful]",
+    "casa-herr-schwoerer": "[softly]",
+    "pad-ziegler": "[cheerful]",
+    "sol-hartmann": "[matter-of-fact]",
+    "gui-burkart": "[hoarse whisper]",
+    "gui-herr-kowalski": "[indignant]",
+    "casa-frau-dufner": "[briskly]",
+    "casa-lea-wehinger": "[cheerful]",
+    "casa-herr-sutter": "[calm]",
+    "casa-emre": "[casual]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
@@ -273,12 +417,25 @@
    ],
    "npcs": {
     "mme-laurent": "5OnMHwgTFgvPVwE8jP6B",
-    "theo-laurent": "nbiTBaMRdSobTQJDzIWm"
+    "theo-laurent": "nbiTBaMRdSobTQJDzIWm",
+    "claire-roux": "d3AXX0BlgJHYFCuH9X88",
+    "loot-mme-berthier": "K7gx0ylJdff0yjM2uVQS",
+    "viz-touristin": "K7gx0ylJdff0yjM2uVQS"
    },
    "npcMood": {
     "mme-laurent": "[warmly]",
-    "theo-laurent": "[casual]"
-   }
+    "theo-laurent": "[casual]",
+    "claire-roux": "[warmly]"
+   },
+   "cast": [
+    {
+     "id": "d3AXX0BlgJHYFCuH9X88",
+     "name": "Emilie",
+     "g": "f",
+     "desc": "meia-idade, quente, conversa (Claire Roux)",
+     "preview": ""
+    }
+   ]
   },
   "it": {
    "candidates": [

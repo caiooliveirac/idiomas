@@ -74,6 +74,8 @@ export interface Decor {
   id: string; x: number; z: number; y?: number; rot?: number; scale?: number; pick?: 'left' | 'right'; r?: number
   /** Casa de fundo (hd/buildings): largura da fachada em metros e, se ficar dentro do mapa, a caixa de colisão [x0, z0, x1, z1]. */
   house?: { w: number; box?: [number, number, number, number] }
+  /** Lugar do RPG (id de LUGARES em src/lib/rpg/routines.ts) que esta casa de fundo abriga, com a placa na fachada. */
+  place?: string; sign?: Sign
 }
 
 /** Objeto da planta → modelo HD que o substitui quando o site serve /world/hd. */
@@ -209,8 +211,11 @@ export const DE_WORLD: World = {
     { id: 'troyes-shop-2', x: -32.5, z: 3, rot: Math.PI / 2, house: { w: 8.2 } }, { id: 'troyes-corner-1', x: -32.5, z: 11.5, rot: Math.PI / 2, house: { w: 7.5 } },
     { id: 'troyes-shop-3', x: 32.5, z: -14, rot: -Math.PI / 2, house: { w: 8.2 } }, { id: 'troyes-shop-8', x: 32.5, z: -2, rot: -Math.PI / 2, house: { w: 14.4 } },
     { id: 'troyes-shop-6', x: 32.5, z: 9, rot: -Math.PI / 2, house: { w: 7 } },
-    { id: 'troyes-house-1', x: -27, z: -27.5, house: { w: 8.4 } }, { id: 'troyes-filler-1', x: 25.5, z: -11.6, house: { w: 4.2, box: [23.4, -18.5, 27.6, -11.6] } },
-    { id: 'troyes-shop-6', x: 19.5, z: 16.5, rot: Math.PI, house: { w: 7, box: [16, 16.5, 23, 22.9] } }, { id: 'troyes-filler-1', x: 25.4, z: 16.5, rot: Math.PI, house: { w: 4.2, box: [23.3, 16.5, 27.5, 22.9] } },
+    { id: 'troyes-house-1', x: -27, z: -27.5, house: { w: 8.4 } },
+    // casas de fundo dentro do mapa que abrigam lugares do RPG (porta alcançável, placa na fachada)
+    { id: 'troyes-filler-1', x: 25.5, z: -11.6, house: { w: 4.2, box: [23.4, -18.5, 27.6, -11.6] }, place: 'weinstube', sign: { text: 'Weinstube', sub: 'am Bächle', bg: '#4a1d2b', fg: '#f7e7c6' } },
+    { id: 'troyes-shop-6', x: 19.5, z: 16.5, rot: Math.PI, house: { w: 7, box: [16, 16.5, 23, 22.9] }, place: 'antiquariat', sign: { text: 'Antiquariat Brandt', sub: 'Bücher · Karten', bg: '#2b3a2e', fg: '#efe3c4' } },
+    { id: 'troyes-filler-1', x: 25.4, z: 16.5, rot: Math.PI, house: { w: 4.2, box: [23.3, 16.5, 27.5, 22.9] }, place: 'werkstatt', sign: { text: 'Uhrmacherin', sub: 'Sommer', bg: '#3b2f22', fg: '#f3dfb0' } },
     // café da Bäckerei
     { id: 'outdoor_table_chair_set_01', x: 5.4, z: -9.6, rot: 0.4, r: 0.6 }, { id: 'outdoor_table_chair_set_01', x: 9.8, z: -9.7, rot: -0.3, r: 0.6 },
     { id: 'planter_box_01', x: 4.3, z: -11.2, r: 0.4 }, { id: 'planter_box_01', x: 10.6, z: -11.2, r: 0.4 },
@@ -391,6 +396,20 @@ export function doorOf(b: Building): { x: number; z: number } {
   const [fx, fz] = FACE_V[b.face]
   const half = b.face % 2 === 0 ? b.d / 2 : b.w / 2
   return { x: b.x + fx * (half + 1.4), z: b.z + fz * (half + 1.4) }
+}
+
+/** Porta de uma casa de fundo: 1,4 m à frente da fachada (a frente do modelo encaixado olha para +z antes do rot). */
+export function decorDoor(d: Decor): { x: number; z: number } {
+  const r = d.rot || 0
+  return { x: d.x + Math.sin(r) * 1.4, z: d.z + Math.cos(r) * 1.4 }
+}
+
+/** Porta de um lugar: prédio da planta pelo id ou casa de fundo pelo `place`. Só existe no site (a casa de fundo é do pacote HD). */
+export function placeDoor(w: World, id: string): { x: number; z: number; name: string; hdOnly: boolean } | null {
+  const b = w.buildings.find(x => x.id === id)
+  if (b) return { ...doorOf(b), name: b.sign?.text || id, hdOnly: false }
+  const d = (w.decor || []).find(x => x.place === id)
+  return d ? { ...decorDoor(d), name: d.sign ? [d.sign.text, d.sign.sub].filter(Boolean).join(' ') : id, hdOnly: true } : null
 }
 
 export interface Box { x0: number; z0: number; x1: number; z1: number }

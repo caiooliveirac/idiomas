@@ -7,7 +7,7 @@ import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { DOMINO_OPONENTE, ultimaPartida, type UltimaPartidaDomino } from '../../../lib/rpg/domino'
-import type { ResidentesSave } from '../../../lib/rpg/residentes'
+import type { ResidentesSave } from '../../../lib/rpg/moradores'
 import { quandoPt } from '../../../lib/rpg/routines'
 import { WORLD_NPCS, type Fala } from '../../../lib/rpg/stories'
 import {

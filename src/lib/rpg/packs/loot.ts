@@ -11,6 +11,9 @@
 import type { ItemDef } from '../items'
 import type { CollectionDef } from '../collections'
 import type { Npc, StoryPack } from '../stories'
+import { HERBARIO_COL, HERBARIO_ITEMS } from './loot-herbario'
+import { TROEDEL_ITEMS, TROEDEL_VENDA } from './loot-troedel'
+import { BERTHIER_ITEMS } from './loot-berthier'
 
 export interface LootFala {
   fala: string // texto na língua do lugar (placa, vitrine, recado, fala)
@@ -20,12 +23,14 @@ export interface LootFala {
   certa: number
   porque: string[] // por que cada opção está certa ou errada
   npc?: string
+  quem?: string // quem fala, quando não é NPC do elenco (ex.: o Trödler)
 }
 
 export const LOOT_NPCS: Record<string, Npc> = {
   'loot-frau-woessner': { nome: 'Frau Wössner', papel: 'banca de coisas antigas no Augustinerplatz', lingua: 'de' },
   'loot-herr-faller': { nome: 'Herr Faller', papel: 'colecionador de postais, sempre na banca da Frau Wössner', lingua: 'de' },
   'loot-frau-pfaff': { nome: 'Frau Pfaff', papel: 'padeira na Münsterplatz', lingua: 'de' },
+  'loot-mme-berthier': { nome: 'Madame Berthier', papel: 'florista do mercado de Saint-Claire, correspondente do Herr Faller', lingua: 'fr' },
 }
 
 // Lugares da ronda (região de-altstadt).
@@ -139,6 +144,9 @@ export const LOOT_ITEMS: ItemDef[] = [
   { id: 'loot-kochbuch', kind: 'objeto', nome: 'ein altes Kochbuch', glosa: 'um livro de receitas antigo, com anotações a lápis', origem: 'rua', usos: [], raridade: 'comum' },
   { id: 'loot-pfennig', kind: 'objeto', nome: 'ein Pfennig von 1950', glosa: 'moeda de 1 Pfennig de 1950, ainda com "Bank deutscher Länder"', origem: 'rua', usos: [], raridade: 'incomum' },
   { id: 'loot-teekanne', kind: 'objeto', nome: 'eine Teekanne', glosa: 'um bule (que não era para levar)', origem: 'rua', usos: [], raridade: 'comum' },
+  ...HERBARIO_ITEMS,
+  ...TROEDEL_ITEMS,
+  ...BERTHIER_ITEMS,
   { id: 'loot-schluessel', kind: 'objeto', nome: 'ein Schlüsselbund mit rotem Anhänger', glosa: 'molho de chaves com chaveiro vermelho, achado no Bächle', origem: 'gerberau', usos: ['loot-achados-perdidos'], raridade: 'comum', protegido: true, unico: true },
 ]
 
@@ -147,12 +155,14 @@ export const LOOT_COLLECTIONS: CollectionDef[] = [
     pecas: MOSAICOS.map(m => ({ item: m.item, pista: `na calçada: ${LOOT_SPOTS.find(s => s.id === m.spot)!.nome}` })) },
   { id: 'loot-greta', nome: 'Os postais da Greta (1958)', produto: 'loot-greta-album', desbloqueia: ['o fim da história da Greta e do Paul'],
     pecas: POSTAIS.map(p => ({ item: p.item, pista: `${p.pt}: banca da Frau Wössner (muda todo dia), caixas "Zu verschenken" ou troca com o Herr Faller` })) },
+  HERBARIO_COL,
 ]
 
 // Preço que o Herr Brandt (antiquário) paga. Fotos de mosaico, chaves e itens de missão não têm preço.
 export const PRECO_VENDA: Record<string, number> = {
-  'loot-postkarte': 1, 'loot-kochbuch': 2, 'loot-teekanne': 2, 'loot-pfennig': 4, 'loot-greta-album': 30,
+  'loot-postkarte': 1, 'loot-kochbuch': 2, 'loot-teekanne': 2, 'loot-pfennig': 4, 'loot-greta-album': 30, 'loot-herbarium': 25,
   ...Object.fromEntries(POSTAIS.map(p => [p.item, 2])),
+  ...TROEDEL_VENDA,
 }
 
 export const lootPack: StoryPack = {
@@ -162,4 +172,27 @@ export const lootPack: StoryPack = {
     'loot-herr-faller': { 'loot-troca': { de: 'Schön, Sie zu sehen! Ich habe heute wieder etwas für Sie, schauen Sie mal.', pt: 'Que bom te ver! Hoje tenho de novo algo para você, dá uma olhada.' } },
   },
   story: () => null,
+}
+
+// Mural "Gesucht" (procura-se) no Augustinerplatz: um anúncio por dia, de um comprador que paga mais que o
+// antiquário por uma coisa específica. Ler o anúncio diz o quê, quanto e de quem; entregar é uma vez por dia.
+export interface Anuncio { item: string; preco: number; de: string; fala: LootFala; aceita?: string[] } // aceita: outros itens que servem
+const anuncio = (item: string, preco: number, de: string, fala: string, glosa: string, opcoes: string[], porque: string[], outros: string[] = []): Anuncio =>
+  ({ item, preco, de, fala: { fala, glosa, pergunta: 'O que o anúncio procura e quanto paga?', opcoes, certa: 0, porque }, aceita: [item, ...outros] })
+export function anuncios(cartaDoDia: (typeof POSTAIS)[number]): Anuncio[] {
+  const lugar = cartaDoDia.nom.replace(/^(das|der) /, '')
+  return [
+    anuncio('loot-pfennig', 8, 'K. Brenner', 'Suche alte Pfennige, gern aus den Fünfzigerjahren. Zahle 8 Euro pro Stück. – K. Brenner', 'Procuro Pfennige antigos, de preferência dos anos 50. Pago 8 euros cada. K. Brenner',
+      ['Moedas antigas dos anos 50, 8 € cada', 'Moedas antigas, 50 € cada', 'Vende moedas dos anos 50 por 8 €'],
+      ['Isso: "Suche alte Pfennige" = procuro Pfennige antigos; "Fünfzigerjahre" = anos 50; "8 Euro pro Stück" = 8 € cada.', '"Fünfziger" é a década de 50, não o preço; o preço é "8 Euro pro Stück".', '"Suche" é procuro, não vendo ("verkaufe").']),
+    anuncio(cartaDoDia.item, 5, 'Herr Faller', `Sammler sucht Postkarte: ${lugar}, Fünfzigerjahre. Biete 5 €. Nachricht an Herrn Faller.`, `Colecionador procura postal: ${cartaDoDia.pt.slice(2)}, anos 50. Ofereço 5 €. Recado ao Herr Faller.`,
+      [`Um postal de ${cartaDoDia.pt.slice(2)}, 5 €`, `Um postal de ${cartaDoDia.pt.slice(2)}, de graça`, 'Qualquer postal dos anos 50, 5 €'],
+      [`Isso: "sucht Postkarte: ${lugar}" e "biete 5 €" = ofereço 5 €.`, '"Biete" é ofereço: ele paga, não pede de graça.', `Não é qualquer um: ele nomeia ${lugar}.`]),
+    anuncio('loot-kochbuch', 4, 'Lena', 'Wer hat ein altes Kochbuch mit Notizen? Für meine Oma zum Geburtstag. 4 € – Lena', 'Quem tem um livro de receitas antigo com anotações? Para o aniversário da minha avó. 4 €. Lena',
+      ['Um livro de receitas antigo com anotações, 4 €', 'Receitas da avó dela, para trocar', 'Um bolo de aniversário, 4 €'],
+      ['Isso: "altes Kochbuch mit Notizen" = livro de receitas velho com anotações; "für meine Oma" = para a minha avó.', 'Ela procura um livro ("Wer hat…?"), não oferece receitas.', '"Geburtstag" é o motivo (aniversário); o que ela quer é o "Kochbuch".']),
+    anuncio('loot-postkarte', 3, 'Café am Bächle', 'Für unsere Wand: kaufen alte Postkarten aller Art, 3 € pro Karte. – Café am Bächle', 'Para a nossa parede: compramos postais antigos de todo tipo, 3 € cada. Café am Bächle',
+      ['Postais antigos de qualquer tipo, 3 € cada', 'Só postais do café, 3 € cada', 'Vende postais antigos para a parede'],
+      ['Isso: "alte Postkarten aller Art" = postais antigos de todo tipo; "3 € pro Karte" = 3 € cada.', '"aller Art" é de todo tipo.', '"kaufen" é compramos: o café compra, não vende.'], POSTAIS.map(p => p.item)),
+  ]
 }

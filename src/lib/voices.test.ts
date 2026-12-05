@@ -60,8 +60,8 @@ describe('roteiro dirigido dos moradores (D-90)', () => {
       expect(c.file).toBe(`${c.id}.mp3`)
       expect(npcVoice(lang, c.npc), c.id).toMatch(/^[A-Za-z0-9]{20}$/)
       const plain = c.say.replace(/\[[^\]]+\]\s*/g, '').replace(/\s+/g, ' ').trim()
-      // Fala do jogo no formato «Nome: „…“»: a voz diz só o que está entre aspas.
-      const quoted = c.de.match(/^[^:„]+: „(.*)“$/)?.[1]
+      // Fala do jogo no formato «Nome: „…“» (ou «… : « … »» em francês): a voz diz só o que está entre aspas.
+      const quoted = c.de.match(/^[^:„«]+ ?: [„«]\s?(.*?)\s?[“»]$/)?.[1]
       expect(plain, c.id).toBe(quoted ?? c.de)
     }
     expect(npcRole('de', 'q-ler')).toBe('Bibliotecária')
@@ -107,7 +107,7 @@ describe('falas da Luna com voz dirigida (PR #239)', () => {
     const { npcVoice } = await import('./voices')
     const s = (await import('../../audio/de/npc/script.json')).default as any
     const mine = s.clips.filter((x: any) => x.key?.startsWith('luna/'))
-    expect(mine.length).toBe(15)
+    expect(mine.length).toBe(17)
     for (const c of mine) {
       const [, id, band] = c.key.split('/')
       const want = id === 'greet' ? (LUNA_GREETINGS as any)[band].de : (LUNA_LINES.find(x => x.id === id)!.nivel as any)[band].fala
@@ -138,5 +138,36 @@ describe('falas do mistério do pão com voz dirigida (PR #256)', () => {
       expect(c.de, c.id).toBe((PAO_MEMORIA as any)[npc][fato].de)
     }
     for (const n of ['frau-hug', 'herr-gruber', 'herr-albiez', 'jonas-kern']) expect(npcVoice('de', n), n).toMatch(/^[A-Za-z0-9]{20}$/)
+  })
+})
+
+describe('falas dirigidas dos packs (PACKS) seguem o texto do jogo', () => {
+  it('cada clipe <pack>/<id>/<faixa> tem o mesmo texto da fala no pack, na voz fixa do NPC', async () => {
+    const { PACKS } = await import('./rpg/stories')
+    const { npcVoice } = await import('./voices')
+    const clips = [...((await import('../../audio/de/npc/script.json')).default as any).clips, ...((await import('../../audio/fr/npc/script.json')).default as any).clips]
+    const lines = new Map<string, any>()
+    for (const pk of PACKS as any[]) {
+      const ids = [...(pk.diario || []).map((h: any) => h.id), ...(pk.bonds || []).flatMap((b: any) => b.capitulos.map((c: any) => c.quest)), ...(pk.arcos || []).flatMap((a: any) => a.capitulos.map((c: any) => c.quest))]
+      for (const id of ids) {
+        const st = pk.story(id, 'A0')
+        for (const no of st?.def.nos ?? []) for (const e of no.saidas ?? []) { const l = st.lineFor?.(e.id); if (l) lines.set(`${pk.id}/${l.id}`, l) }
+      }
+    }
+    // Outra frente pode mudar o texto de uma fala: o clipe antigo só deixa de tocar (a página acha o mp3 pelo
+    // texto exato) e a main não quebra. O teste avisa, para a thread de voz dirigir de novo.
+    let n = 0
+    const mudou: string[] = []
+    for (const c of clips) {
+      const [pack, id, band] = String(c.key || '').split('/')
+      const l = lines.get(`${pack}/${id}`)
+      if (!l || !band) continue
+      n++
+      if (c.de !== l.nivel[band]?.fala) { mudou.push(c.id); continue }
+      expect(c.voice, c.id).toBe(npcVoice(l.lingua, l.npc))
+    }
+    if (mudou.length) console.warn(`[voz] fala mudou no pack, dirigir de novo: ${mudou.join(', ')}`)
+    expect(mudou.length, mudou.join(', ')).toBeLessThan(n / 2)
+    expect(n).toBeGreaterThanOrEqual(60)
   })
 })

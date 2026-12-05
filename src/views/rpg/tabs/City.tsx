@@ -1,6 +1,6 @@
 // Aba Cidade (frente "calendário, festivais e cidade viva"): Freiburg agora. O que está acontecendo hoje,
 // onde cada pessoa está neste minuto, o mural da Münsterplatz e o que mudou desde a sua última visita.
-// As regras ficam em calendar.ts, routines.ts, acontecimentos.ts e residentes.ts. Nada aqui paga XP (D-84).
+// As regras ficam em calendar.ts, routines.ts, acontecimentos.ts, residentes.ts e moradores.ts. Nada aqui paga XP (D-84).
 import { useEffect, useMemo, useState } from 'react'
 import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
@@ -10,10 +10,11 @@ import { glossForLine } from '../../../lib/rpg/curriculum'
 import { MOMENTOS, WORLD_EVENTS, abertoAgora, horasDoDia, inWindow, iso, momento, proximos } from '../../../lib/rpg/calendar'
 import { DIAS_PT, ROTINAS, ondeEsta, proximaVez, quandoPt } from '../../../lib/rpg/routines'
 import { loadVisto, mural, novidades, saveVisto, type Aviso, type Novidade } from '../../../lib/rpg/acontecimentos'
+import { ouvidos } from '../../../lib/rpg/residentes'
 import { loadRun } from '../../../lib/rpg/save'
 import { minkaQuest } from '../../../lib/rpg/packs/cidade-minka'
 import { VISITANTES_MUNDO, WORLD_NPCS } from '../../../lib/rpg/stories'
-import { VISITANTE, loadResidentes, saveResidentes, visitanteAgora, type ResidentesSave } from '../../../lib/rpg/residentes'
+import { VISITANTE, loadResidentes, saveResidentes, visitanteAgora, type ResidentesSave } from '../../../lib/rpg/moradores'
 import { MoradoraDaCidade, VisitanteDaCidade } from './CityResidents'
 import { ConviteVizinhoCidade } from './CityNeighborInvite'
 
@@ -73,6 +74,7 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
   const pessoas = ROTINAS.filter(r => WORLD_NPCS[r.npc])
   const tappable = app.global.current === 'de'
   const temRecado = residentes && !residentes.visita.anotacao && visitanteAgora(residentes, agora).tipo === 'recado'
+  const rua = ouvidos(agora)
 
   return (
     <div className="grid gap-4">
@@ -125,6 +127,20 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
           })}
         </ul>
       </section>
+
+      {rua.length > 0 && <section className="grid gap-2">
+        <h3 className="display text-[17px]">O que se ouve pela cidade</h3>
+        <p className="text-[12.5px] text-muted">Moradores que não estão em nenhuma história, cada um na sua rotina. A conversa muda a cada hora e nos festivais.</p>
+        {rua.map(({ res, onde, fala }) => <div key={res.id} className="rounded-lg px-3 py-2 border">
+          <p className="text-[13px] text-muted"><b>{res.nome}</b> ({res.papel}) · {onde.lugar.nome}: {onde.faz}</p>
+          {tappable ? <TapText text={fala.de} glossFor={glossForLine('de', fala.de) as any} className="text-[15px] leading-snug" /> : <p lang="de" className="text-[15px] leading-snug">{fala.de}</p>}
+          {aberto === res.id && <p className="text-[13px] text-muted mt-1">{fala.pt}</p>}
+          <div className="flex flex-wrap gap-2 mt-1.5">
+            <button className="btn sm ghost" onClick={() => speak([{ text: fala.de, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+            <button className="btn sm ghost" aria-pressed={aberto === res.id} onClick={() => setAberto(x => x === res.id ? null : res.id)}>Resumo</button>
+          </div>
+        </div>)}
+      </section>}
 
       <section className="grid gap-2">
         <h3 className="display text-[17px]">Mural da Münsterplatz</h3>

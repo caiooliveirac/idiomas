@@ -21,6 +21,7 @@ import { NIVEIS, SKILLS, nivel, praticar, proximo, type SkillLog, efetivos } fro
 import { bonusClasse, type Classe } from '../../lib/rpg/classes'
 import { loadClasse } from '../../lib/rpg/bancadaSave'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
+import { ondeEsta } from '../../lib/rpg/routines'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
@@ -42,6 +43,9 @@ const announceCompanions = (w: BondWorld) => window.dispatchEvent(new CustomEven
 const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'speak', escrever: 'write' }
 const REGION: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-claire': 'Saint-Claire (França)' }
 
+// rotina (routines.ts) muda ONDE a pessoa está, nunca SE ela atende (DC-20): fora do trabalho, a ação
+// continua valendo e a linha só diz onde achá-la ("em casa, toque a campainha")
+const paradeiroCurto = (npc: string, minuto: number) => { const p = ondeEsta(npc, new Date(minuto * 60000)); return p && !p.trabalhando ? ` · agora: ${p.lugar.nome}` : '' }
 const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level)
 
 type Tab = 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'oficio'
@@ -63,7 +67,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [tab, setTab] = useState<Tab>(() => { const t = pedida || 'diario'; pedida = null; return t })
   const [skills, setSkills] = useState<SkillLog>({})
   const skillsRef = useRef<SkillLog>({})
-  const commitSkills = (sk: SkillLog) => { skillsRef.current = sk; setSkills(sk); saveSkills(sk) }
+  // toda gravação de skill avisa o HUD (useOficio) para o nível do ofício não ficar velho
+  const commitSkills = (sk: SkillLog) => { skillsRef.current = sk; setSkills(sk); saveSkills(sk); window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: sk })) }
   const praticarEdge = (questId: string, e: Edge) => {
     const prev = skillsRef.current
     const sk = praticar(prev, questId, e)
@@ -90,7 +95,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // companheiro ligado em Pessoas (ex.: a Luna) abre rotas a mais nas histórias (Edge.com)
   const companheiros = useMemo(() => BONDS.filter(b => bonds?.bonds[b.id]?.companheiro).map(b => b.id), [bonds])
   // nas histórias, a skill que vale é a efetiva: ações + equipamento na bolsa + ofício (classes.ts)
-  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, st?.inv.items, classe ? bonusClasse(classe) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, st?.inv, classe, companheiros])
+  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, st?.inv.items, classe ? bonusClasse(classe, skills) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, st?.inv, classe, companheiros])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -245,7 +250,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
                   <button key={edge.id} className="btn text-left justify-start" disabled={!!bloqueio} title={bloqueio || undefined}
                     onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
                     <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : 'door'} size={18} />
-                    <span>{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] text-muted">{PILOT_NPCS[edge.npc].nome}</span> : null}
+                    <span>{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] text-muted">{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minuto)}</span> : null}
                       {bloqueio && <span className="block text-[12.5px] text-muted">{bloqueio}</span>}</span>
                   </button>
                 ))}

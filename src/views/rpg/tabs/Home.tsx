@@ -5,8 +5,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { count, type Inventory } from '../../../lib/rpg/items'
 import { eventById } from '../../../lib/rpg/calendar'
 import type { Provenance } from '../../../lib/rpg/provenance'
-import { nivel, type SkillLog } from '../../../lib/rpg/skills'
+import { efetivos, nivel, type SkillLog } from '../../../lib/rpg/skills'
 import { SkillsPanel } from './Skills'
+import { Stand } from './Stand'
+import { Garden } from './Garden'
+import { Shop } from './Shop'
+import { Melhorias, Metas } from './Melhorias'
 import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
 import { MOVEIS, aluguelDoDia, receberAluguel, comprarMovel, desmontarMovel, expor, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, retirar, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
 import { shuffled } from '../../../lib/rpg/pilotLines'
@@ -188,6 +192,11 @@ export function Home({ inv, prov, skills, onInv, onLembrar }: { inv: Inventory; 
         {euros === 0 && <p className="text-[12.5px] text-muted mt-1">Euro só se ganha trabalhando no mundo (por exemplo, ajudando na feira).</p>}
       </section>
 
+      <Stand inv={inv} onInv={onInv} barganha={efetivos(skills, inv.items).barganha || 0} />
+      <Garden inv={inv} onInv={onInv} />
+      <Shop inv={inv} onInv={onInv} />
+      <Melhorias inv={inv} st={st} fabricacao={efetivos(skills, inv.items).fabricacao || 0} onInv={onInv} />
+      <Metas inv={inv} st={st} />
       <SkillsPanel skills={skills} />
     </div>
   )
