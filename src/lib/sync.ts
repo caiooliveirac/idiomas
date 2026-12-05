@@ -50,7 +50,7 @@ const CHOICE = /^l-[a-z]{2}\/voice$/
 
 /** Coleções de cada idioma que a semeadura percorre. `meta`, `game`, `scn` e `agent` trazem os documentos soltos. */
 export const LANG_COLS = ['cards', 'days', 'texts', 'listen', 'library', 'library-req', 'inbox', 'events', 'xs', 'game', 'meta', 'clips', 'frames',
-  'palace', 'occl', 'scenes', 'mnemo', 'exp', 'stats', 'scn', 'scn/runs', 'scn/chars', 'scn/drafts', 'cefr/assess', 'agent']
+  'palace', 'occl', 'scenes', 'mnemo', 'exp', 'stats', 'scn', 'scn/runs', 'scn/chars', 'scn/drafts', 'cefr/assess', 'agent', 'rpg/npc']
 export const GLOBAL_DOCS = ['global']
 export const GLOBAL_COLS = ['visual/scenes']
 
