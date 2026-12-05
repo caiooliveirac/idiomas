@@ -4,7 +4,8 @@ import { createNavigation, AVATAR_RADIUS } from './navigation'
 import { distance, localPoint, regionObstacles, type Obstacle, type Point } from './region'
 import { ALTSTADT } from './regions/de-altstadt'
 import { SAINT_CLAIRE } from './regions/fr-saint-claire'
-import { presentes, regionSpots, corpoFixoPresente, ancoraFixa } from './presence'
+import { presentes, regionSpots, corpoFixoPresente, ancoraFixa, defaultFreiburgSource } from './presence'
+import { residentAt } from './story/sites'
 import {
   faseDoDia,
   formatarHoraJogo,
@@ -186,4 +187,36 @@ it('âncoras físicas seguem agenda sem duplicar corpos nem eliminar a entrada d
   expect(presentes('de-altstadt', manha, 30).filter(p => p.id === 'frau-yilmaz')).toHaveLength(0)
   expect(presentes('de-altstadt', manha, 30).filter(p => p.id === 'frau-keller')).toHaveLength(1)
   expect(presentes('de-altstadt', noite, 30).some(p => p.id === 'frau-keller')).toBe(false)
+})
+
+describe('moradores da história no mercado de Freiburg', () => {
+  const visits = [
+    { id: 'frau-sommer', inicio: D(2026, 12, 7, 12, 30), fim: D(2026, 12, 7, 13, 15) },
+    { id: 'herr-brandt', inicio: D(2026, 12, 7, 9), fim: D(2026, 12, 7, 13) },
+    { id: 'herr-brandt', inicio: D(2026, 12, 5, 11, 15), fim: D(2026, 12, 5, 12, 15) },
+  ]
+
+  it.each(visits)('não duplica $id durante a visita à feira ($inicio)', ({ id, inicio, fim }) => {
+    expect(ALTSTADT.residents.filter(r => r.id === id)).toHaveLength(1)
+    for (const now of [inicio, new Date(fim.getTime() - 60_000)]) {
+      expect(residentAt(id, ALTSTADT.id, now)).toBe(true)
+      expect(defaultFreiburgSource(now).find(p => p.id === id)?.placeId).toBe('muensterplatz')
+      expect(presentes(ALTSTADT.id, now, 30).some(p => p.id === id)).toBe(false)
+      // Uma vaga disponível não pode mascarar a duplicação pelo limite de corpos.
+      expect(presentes(ALTSTADT.id, now, 1, d => defaultFreiburgSource(d).filter(p => p.id === id))).toEqual([])
+    }
+    for (const now of [new Date(inicio.getTime() - 60_000), fim]) {
+      expect(residentAt(id, ALTSTADT.id, now)).toBe(false)
+    }
+  })
+
+  it.each([
+    { id: 'frau-sommer', now: D(2026, 12, 7, 13, 15), lugar: 'werkstatt' },
+    { id: 'herr-brandt', now: D(2026, 12, 5, 12, 15), lugar: 'antiquariat' },
+    { id: 'herr-brandt', now: D(2026, 12, 10, 20), lugar: 'weinstube' },
+  ])('mantém $id elegível para vaga dinâmica em $lugar, fora da feira', ({ id, now, lugar }) => {
+    expect(residentAt(id, ALTSTADT.id, now)).toBe(false)
+    const bodies = presentes(ALTSTADT.id, now, 1, d => defaultFreiburgSource(d).filter(p => p.id === id))
+    expect(bodies.map(p => [p.id, p.placeId])).toEqual([[id, lugar]])
+  })
 })

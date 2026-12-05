@@ -70,6 +70,10 @@ export const PRESENCE_TABLES: Readonly<Record<string, RegionPresenceTable>> = {
     staticEquivalents: {
       'frau-yilmaz': ['muensterplatz'],
       'frau-keller': ['casa'],
+      // O palco do relógio já apresenta Sommer e Brandt na praça durante suas visitas à feira.
+      // Fora da praça, não suprimir suas vagas dinâmicas nos demais lugares da rotina.
+      'frau-sommer': ['muensterplatz'],
+      'herr-brandt': ['muensterplatz'],
     },
     // A #317 mudou a planta para o Münster, corredores de feira e fachadas
     // novas. As mesmas vagas/IDs da #385 ficam nos passeios dessas edificações.
