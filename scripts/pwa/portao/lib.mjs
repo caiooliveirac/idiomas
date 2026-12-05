@@ -324,3 +324,220 @@ export async function runCase(browser, builds, caso, p, evidenceDir) {
   result.durationMs = Date.now() - start
   return result
 }
+
+// T2: fronteira de store.ts: doc/get/set/delete, collection/limit/get e user.id.
+// Banco independente do fallback id:local/. Não inventa respostas de IA/voz/sync.
+export const HOST_STORAGE = { prefix: 'portao:db:data/users/portao-ficticio/', uid: 'portao-ficticio' }
+
+export async function simulateHost(ctx, { missing, docs = {}, level = 'A1', noSystemVoice = false }) {
+  const canonical = ['db', 'user', 'sample', 'tts', 'dictation', 'downloads', 'mcp']
+  assert.ok(missing.length && missing.every(c => canonical.includes(c) && !['db', 'user'].includes(c)))
+  const granted = canonical.filter(c => !missing.includes(c) || process.env.PORTAO_T2_SABOTAR === 'capacidade')
+  const global = { current: ctx.perfil.lang, minutes: 60, langs: {
+    en: { status: 'later', level: 'B2' }, [ctx.perfil.lang]: { status: 'focus', level },
+  } }
+  await ctx.context.addInitScript(({ origin, storage, granted, docs, global, noSystemVoice }) => {
+    if (location.origin !== origin) return
+    const root = 'data/users/' + storage.uid + '/'
+    const key = path => {
+      if (!path.startsWith(root)) throw new Error('Caminho fora do usuário fictício: ' + path)
+      return storage.prefix + path.slice(root.length)
+    }
+    const read = path => JSON.parse(localStorage.getItem(key(path)) || 'null')
+    const audit = (operation, detail) => {
+      const history = JSON.parse(localStorage.getItem('portao:host:audit') || '[]')
+      history.push({ operation, detail })
+      localStorage.setItem('portao:host:audit', JSON.stringify(history))
+    }
+    if (!localStorage.getItem('portao:host:seeded')) {
+      localStorage.setItem('portao:host:seeded', '1')
+      for (const [path, v] of Object.entries({ global, ...docs })) localStorage.setItem(key(root + path), JSON.stringify(v))
+    }
+    const unsupported = name => async () => {
+      audit('call', name)
+      throw { code: 'unavailable', message: 'Operação fora da fixture: ' + name }
+    }
+    const noEvents = () => () => {}
+    const db = {
+      doc: path => ({
+        get: async () => { const value = read(path); audit('get', path); return { exists: value !== null, data: () => value } },
+        set: async value => { localStorage.setItem(key(path), JSON.stringify(value)); audit('set', path) },
+        delete: async () => { localStorage.removeItem(key(path)); audit('delete', path) },
+      }),
+      collection: path => ({ limit: n => ({ get: async () => {
+        audit('list', path)
+        const prefix = key(path) + '/'
+        const docs = Object.keys(localStorage).filter(k => k.startsWith(prefix) && !k.slice(prefix.length).includes('/'))
+          .sort().slice(0, n).map(k => ({ id: k.slice(prefix.length), data: () => JSON.parse(localStorage.getItem(k)) }))
+        return { docs }
+      } }) }),
+    }
+    const caps = {
+      db, user: { id: async () => storage.uid },
+      sample: { json: unsupported('sample.json') },
+      tts: { soundButton: async () => false, onSound: noEvents, onLine: noEvents,
+        speak: unsupported('tts.speak'), add: unsupported('tts.add'), stop: async () => {} },
+      dictation: { active: () => false, start: unsupported('dictation.start'), stop: async () => {},
+        onPartial: noEvents, onFinal: noEvents, onState: noEvents },
+      downloads: { save: unsupported('downloads.save') },
+      // D-37: ambos os servidores declarados, mas desconectados no perfil descartável.
+      mcp: { callTool: async (server, tool) => {
+        audit('mcp', server + '/' + tool)
+        throw { code: 'server_not_connected' }
+      } },
+    }
+    globalThis.claude = { use: async name => {
+      audit('use', name)
+      if (!granted.includes(name)) throw { code: 'not_granted' }
+      return caps[name]
+    } }
+    // canSpeak() também usa speechSynthesis. Simula aparelho sem voz de sistema
+    // para exercitar saída por texto, sem fingir áudio reproduzido.
+    if (noSystemVoice) Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
+  }, { origin: ctx.origin, storage: HOST_STORAGE, granted, docs, global, noSystemVoice })
+  ctx.note('Artifact SIMULADO D-37, concedidas: ' + granted.join(', ') + '; ausentes: ' + canonical.filter(c => !granted.includes(c)).join(', ') +
+    (noSystemVoice ? '; speechSynthesis indisponível também' : '') + '; MCP declarado, conectores desconectados.')
+}
+
+export async function assertHostWrites(ctx, paths, requested) {
+  const { audit, fallback } = await ctx.page.evaluate(() => ({
+    audit: JSON.parse(localStorage.getItem('portao:host:audit') || '[]'),
+    fallback: Object.keys(localStorage).filter(k => k.startsWith('id:local/')),
+  }))
+  for (const capability of ['db', 'user', ...requested]) {
+    assert.ok(audit.some(x => x.operation === 'use' && x.detail === capability), 'App não consultou capacidade ' + capability)
+  }
+  for (const path of paths) {
+    assert.ok(audit.some(x => x.operation === 'set' && x.detail === 'data/users/' + HOST_STORAGE.uid + '/' + path),
+      'DADO_AUSENTE: db.doc().set() de ' + path)
+  }
+  assert.deepEqual(fallback, [], 'App caiu no fallback local em vez de usar db do host')
+  assert.deepEqual(audit.filter(x => x.operation === 'call'), [], 'Capacidade de geração/voz foi invocada')
+  ctx.note('Host: escritas reais via db.doc().set(): ' + paths.join(', ') + '; nenhum id:local/ ou chamada de sample/voz.')
+}
+
+// Controle negativo opt-in (env diferente de PORTAO_SABOTAR, reservada ao 07).
+// Remove o dado já escrito depois da prova visual; reaplica a MESMA asserção.
+export async function provePersisted(ctx, lang, check, pathOf, storage = { prefix: PREFIX, uid: 'local' }) {
+  const before = await ctx.expectData(lang, check, 15000, storage)
+  if (process.env.PORTAO_T2_SABOTAR === 'sem-dado') {
+    const path = pathOf(before)
+    assert.ok(Object.hasOwn(before.allDocs, path), 'Sabotagem não encontrou documento ' + path)
+    await ctx.page.evaluate(key => localStorage.removeItem(key), storage.prefix + path)
+    ctx.note('SABOTAGEM t2: removido ' + storage.prefix + path + ' após confirmação da tela e da escrita.')
+  }
+  const after = await ctx.profileData(lang, storage)
+  check(after)
+  return after
+}
+
+// Só as URLs das fixtures e o 503 exato. Demais falhas continuam vermelhas.
+export function allowCorpus503(ctx, paths) {
+  for (const path of paths) ctx.allowConsole({
+    name: 'corpus local sem Postgres (consulta opcional ' + path + ')',
+    match: e => e.url === ctx.origin + path &&
+      e.text === 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  })
+}
+
+// Sem endpoint de geração no site atual: askJSON exige claude.use('sample').
+// O proxy HTTP t1 já rejeita POSTs não-sync e rotas pagas de voz/MCP.
+// Bloqueio adicional na fronteira Playwright para futuras rotas HTTP de IA.
+export async function noSiteAI(ctx) {
+  const attempted = []
+  await ctx.context.route(url => url.origin === ctx.origin &&
+    /^\/(?:api\/(?:ai|sample|llm|generate|chat|claude)(?:\/|$)|mcp(?:\/|$))/.test(url.pathname),
+  async route => { attempted.push(route.request().url()); await route.abort('blockedbyclient') })
+  return async () => {
+    assert.equal(await ctx.page.evaluate(() => typeof globalThis.claude), 'undefined', 'Site tem ponte de sample')
+    assert.deepEqual(attempted, [], 'Rota de IA solicitada no site sem IA')
+    ctx.note('Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.')
+  }
+}
+
+// Primeira tarefa não feita do diretor: não abrir #ler/#cards diretamente.
+export async function openFirstTask(ctx, name) {
+  const page = ctx.page
+  const start = page.getByRole('button', { name, exact: typeof name === 'string' }).filter({ hasText: 'Começar' })
+  await start.waitFor({ state: 'visible', timeout: 20000 })
+  assert.equal(await start.count(), 1)
+  const first = page.locator('main ol li button').filter({ hasText: 'Começar' })
+  assert.equal(await first.count(), 1)
+  assert.equal(await first.getAttribute('aria-label'), await start.getAttribute('aria-label'))
+  await start.scrollIntoViewIfNeeded()
+  await ctx.shot('hoje-primeira-tarefa')
+  await start.click()
+}
+
+// Primeiro quadro real: aguarda pixels de mais de uma cor no canvas, não só o
+// canvas montado ou onReady, que no motor ocorre antes do primeiro RAF.
+export async function firstGameFrame(ctx) {
+  const page = ctx.page
+  await page.getByRole('button', { name: 'Menu do jogo', exact: true }).waitFor({ timeout: 60000 })
+  const world = page.locator('section.hud-full').first()
+  await world.waitFor({ state: 'visible', timeout: 60000 })
+  const canvas = world.locator('canvas[role="img"]').first()
+  await canvas.waitFor({ state: 'visible', timeout: 60000 })
+  await page.getByText('Montando a cidade…', { exact: true }).waitFor({ state: 'hidden', timeout: 60000 })
+  await page.waitForFunction(() => {
+    const c = document.querySelector('section.hud-full canvas[role="img"]')
+    if (!c || !c.width || !c.height) return false
+    const small = document.createElement('canvas')
+    small.width = small.height = 32
+    const g = small.getContext('2d', { willReadFrequently: true })
+    g.drawImage(c, 0, 0, 32, 32)
+    const data = g.getImageData(0, 0, 32, 32).data
+    const colors = new Set()
+    let opaque = 0
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 0) { opaque++; colors.add([data[i], data[i + 1], data[i + 2]].join(',')) }
+    }
+    return opaque > 512 && colors.size > 12
+  }, null, { timeout: 60000 })
+  const rect = await world.boundingBox()
+  assert.deepEqual([rect.x, rect.y, rect.width, rect.height], [0, 0, VIEWPORTS[ctx.perfil.tamanho].viewport.width, VIEWPORTS[ctx.perfil.tamanho].viewport.height])
+  assert.equal(await page.getByRole('navigation', { name: 'Seções' }).count(), 0)
+  const fallback = await world.evaluate(el => el.classList.contains('game-fallback'))
+  const city = await world.getAttribute('aria-label')
+  assert.ok(city?.includes('jogo em tela cheia'), 'Cidade sem identificação')
+  if (fallback) {
+    assert.ok(await world.getByText(/Cidade 2.5D/).isVisible(), 'Fallback não declarado')
+    assert.ok(await world.locator('.game-fallback-reason').isVisible(), 'Fallback sem aviso')
+  }
+  ctx.note('Primeiro quadro: ' + city + ' · ' + (fallback ? 'fallback 2.5D declarado' : '3D SwiftShader') + ' · canvas com pixels opacos e >12 cores.')
+  return { city, fallback }
+}
+
+// A primeira leitura já aberta é uma pequena fixture inventada com glosa PT;
+// não substitui dados de produto nem cria o card esperado (ele nasce pela UI).
+export async function openMobileReading(ctx, reading, target, pt) {
+  const { page, perfil: { lang } } = ctx
+  allowCorpus503(ctx, ['/api/corpus/word?lang=' + lang + '&w=' + encodeURIComponent(target)])
+  await ctx.seed({ langs: { de: { status: 'later', level: 'A1' }, [lang]: { status: 'focus', level: 'A1' } },
+    docs: { ['l-' + lang + '/meta/current']: { text: reading, marked: [] } } })
+  await ctx.open('#hoje')
+  await noHorizontalScroll(ctx, 'Hoje')
+  await openFirstTask(ctx, /^Ler:/)
+  await page.getByRole('heading', { name: reading.title, exact: true }).waitFor({ state: 'visible' })
+  const content = page.locator('article .read')
+  await content.waitFor({ state: 'visible' })
+  assert.equal(await content.getAttribute('lang'), lang)
+  assert.equal(await content.getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr')
+  await content.scrollIntoViewIfNeeded()
+  await noHorizontalScroll(ctx, 'leitura')
+  const word = content.locator('[data-w]').filter({ hasText: target }).and(content.locator('[data-w="' + target + '"]'))
+  await word.tap()
+  await page.getByText('PT: ' + pt, { exact: true }).waitFor({ state: 'visible' })
+  await content.locator('[data-w="' + target + '"].on').waitFor({ state: 'visible' })
+  await page.getByRole('button', { name: 'Fechar', exact: true }).click()
+  await ctx.shot(lang === 'ar' ? 'rtl' : 'leitura-japones')
+  return content
+}
+
+export async function noHorizontalScroll(ctx, where) {
+  const dimensions = await ctx.page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth,
+  }))
+  assert.ok(dimensions.scroll <= dimensions.client, 'Rolagem horizontal em ' + where + ': ' + JSON.stringify(dimensions))
+  ctx.note(where + ': scrollWidth=' + dimensions.scroll + ' ≤ clientWidth=' + dimensions.client)
+}
