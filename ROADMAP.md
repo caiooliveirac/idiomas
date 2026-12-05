@@ -38,9 +38,10 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W16 | Parciais das pesquisas | [W16](docs/specs/W16-parciais.md) | feito |
 | W17 | Pendências do checklist | [W17](docs/specs/W17-pendencias.md) | feito no código; a semana de uso (I-108) não |
 | W18 | Itens que tinham ficado para depois | [W18](docs/specs/W18-postergados.md) | ondas 1 e 2 feitas (#80, #81); registro do Kaikki espera o Mac |
-| W19 | Um progresso e uma voz (Artifact + site) | [W19](docs/specs/W19-sync-voz.md) | sync no código (D-75); falta ligar no magalu e o conector |
+| W19 | Um progresso e uma voz (Artifact + site) | [W19](docs/specs/W19-sync-voz.md) | sync no código (D-75); falta ligar no magalu e o conector **(registro anterior)**. Atualização #137: [W19](docs/specs/W19-sync-voz.md) relata backend ligado em 03/12; na main, #215 relata login Google. Falta provar semeadura, conector, ida/volta e recuperação entre portas (M2); não refazer login/deploy já feito. |
 | W20 | Corpus Engine multifonte (FLEURS, Lingua Libre, Tatoeba…) | [W20](docs/specs/W20-corpus-engine.md) | fatia FLEURS + Lingua Libre no código (D-78); falta a corrida no magalu |
-| W21 | Mundo 3D por idioma (Campanha) | [W21](docs/specs/W21-mundo-3d.md) | fatia do alemão no código (D-85); falta publicar o kit no Artifact e o uso real |
+| W21 | Mundo 3D por idioma (Campanha) | [W21](docs/specs/W21-mundo-3d.md) | fatia do alemão no código (D-85); falta publicar o kit no Artifact e o uso real **(registro anterior)**. Atualização #137: alemão **e espanhol** têm planta própria (`src/lib/world/worlds.ts`, #116); na main, #122/D-94 acrescentou beta de/fr ligado por estrada e atlas. Publicação, isolamento, Android físico e uso ainda precisam de prova por versão (M6). |
+| W25 | Roadmap de fronteira (#137) | [W25](docs/specs/W25-roadmap-fronteira.md) | diagnóstico, visão, debate, metas e sete missões documentados; revisão final t5 e disparo M1; metas de produto ainda não aferidas |
 
 ## Propriedade de arquivos
 
@@ -61,6 +62,7 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W13 | `docs/experiments/*`, `src/lib/experiments.ts`, `src/lib/cefr/*` | `Progress.tsx` |
 | W21 | `src/lib/world/*`, `src/views/world3d/*`, `World3D.tsx`, `public/world/*` | `CampaignRpg.tsx`, `CityMap.tsx`, `city.ts`, `static.mjs` |
 | W20 | `scripts/corpus/*`, `src/lib/corpus/*`, `server/corpus.mjs`, `CorpusDictation.tsx`, `db/migrations/003_corpus.sql`, `scripts/data/seg.py` | `pack.ts`, `WordSheet.tsx`, `Listen.tsx`, `static.mjs` |
+| W25 | `docs/fronteira/*`, `docs/missoes-propostas.md`, spec W25 | ROADMAP, DECISIONS, program-state (só adições/anotações); execução nas frentes de M1–M7 |
 
 W15–W18 não abriram pasta nova: editaram o dono da tabela e a própria spec.
 
@@ -74,3 +76,50 @@ Arquivos de todos: `App.tsx`, `state.tsx`, `prompts.ts`, `package.json`, FINDING
 - **Ponte (D-73).** O mensageiro funde o backup do Artifact com o Postgres `idiomas` no magalu. A página em idiomas.mnrs.com.br (D-74) não grava nesse banco. Não há corrida sozinha: um timer no magalu não alcança o claude.ai.
 - **Ouvido (D-76).** Nove frases geradas em alemão em https://idiomas.mnrs.com.br/audio/de/ . Gerar sem repetir: `docs/audio-elevenlabs.md`. Não fecha a W19.
 - **Voz humana (D-77).** Gravação do Tatoeba, com licença, nas frases do pacote de alemão. Prática: `docs/audio-humano.md`. No site, caderno alemão → Ouvir. Common Voice continua dependendo da conta do Caio.
+
+## Roadmap de fronteira — 2026-12-04
+
+Pedido de 04/12, decisão consolidada em 05/12 (#137). **Para o Caio:** o Site/app instalado será a casa principal de estudo e jogo; o Artifact continua para tutoria Claude e estudo leve, com um progresso só.
+As 25 línguas têm de ter material e sessão que funcionem, 1–3 em foco e as outras em manutenção ou esperando a vez; não 25 cursos simultâneos nem promessa de B1 em três meses.
+O mundo 3D precisa dar vontade de andar, conversar e resolver tarefas na língua, com arte coerente, controle agradável e desempenho no aparelho real.
+Primeiro memória segura e sessão que termina, em paralelo ao jogo das frentes atuais; depois ampliar conteúdo, regiões e métodos com prova de que o Caio aprende.
+
+**Régua de pronto (D-100):** não confundir **implementado**, **testado no fluxo**, **disponível** (versão D-86, fonte/configuração) e **uso comprovado**. As situações históricas “feito” acima não são novos laudos de uso. M1 fará o inventário desses quatro estados, com dono, evidência e data da próxima ação; D-07/D-43/D-70 continuam valendo. A linha antiga da Ponte em “O que ainda não é código” descreve D-73/D-74; D-75 e D-97 regem a convergência atual. Ponte só para recuperação controlada até a prova M2. A conta Common Voice, por si, não autoriza re-hospedar o áudio (D-78); Kaikki não é portão para estudar.
+
+### Metas até 05/03/2027
+
+As datas são metas de aceite, não afirmações de que já foram atingidas. Método e provas detalhados em [visão e metas](docs/fronteira/visao-metas.md).
+
+| Meta | Data | Alvo verificável |
+|---|---|---|
+| G1 · Memória segura | 09/01 | ≥12 roteiros de navegador aprovados, de/ja/ar e celular/desktop; duas portas e dois aparelhos na versão publicada, 3 revisões offline que retornam, 100% dos IDs e documentos de backup restaurados (incluindo RPG), 0 duplicação/mistura de idioma, agenda convergente com conflito explícito, caso >1.000 cards, cota, duas abas e atualização. |
+| G2 · Estudo que termina | 27/02 | 25/25 cadernos completam percurso de ~15 min sem IA (texto real com fonte, 1–3 cards i+1, escuta com tentativa, situação concluída, retorno/registro); de/ja/ar também offline após download e no Artifact com percurso local + 3 missões reais com Claude. ≤5 destinos principais em 390 px, primeira tarefa sem rolar, 0 overflow de navegação a 390/1280 px, saídas claras para limites. |
+| G3 · Material nos 25 | 20/02 | 25/25 com pack e lex válidos, ≥300 frases PT distintas, ≥30 frases com áudio distinto reproduzível e crédito/licença, ≥1 texto de fonte, cena e situação executável por idioma; de/ja/ar ≥100 frases humanas cada (fr adicional se possível), ≥20 frases revisadas/idioma, 0 vazamento de avaliação no treino. Separar humanos e síntese. |
+| G4 · Jogo que ensina | 27/02 | 2 regiões conectadas de/fr (a pé e atlas) + circuito Freiburg da #168, ≥3 interações de estudo/região aprovada, ≥1 tentativa com consequência; 10 travessias sem acúmulo/erro de caderno, Android médio físico 60 s no Leve ≥30 fps médios, p95 alvo ≤33,3 ms, 0 travamento. Leve ≤80 chamadas/60 mil triângulos por quadro, Alto ≤140/150 mil, ≤3/5 MB por região cache frio; Artifact ≤16.000.000 bytes, sem novos binários de região. Caio completa 3/3 tarefas sem ajuda de navegação. |
+| G5 · Memória comprovada | 05/03 | ≥5/7 dias de estudo real (1–3 em foco), alemão ≥1 texto real e ≥5 frases i+1 na semana, ≥5 dias com situação tentada e ≥1 concluída; ≥80% das reativações de manutenção no prazo em 4 semanas (se houver). Coorte independente de 30 itens sem rever até 7 dias, alvo ≥24/30 lembrados; E01 separado 1/7/30 dias e 2 avaliações comparáveis das habilidades em alemão/idiomas em foco. Reportar denominadores e resultados baixos, sem maquiar. |
+
+I-107 (cenário todo dia e lembrança em sete dias) continua direção: a semana piloto de 5/7 não o encerra. B1/C1 é meta de aprendizado, não nível selecionado ou XP de jogo. Gate mede bytes/tempos na versão atual, aumento >5% de HTML/transferência inicial pede revisão explícita. Nenhum FPS de WebGL por software prova I-171.
+
+### Ordem priorizada (I × E × R)
+
+Notas 1–5 (maior = mais impacto, esforço ou risco); razão I/(E×R) orienta, dependências e perda de progresso decidem. Tamanho e janelas seguem a decisão da t3.
+
+| Ordem | Entrega | I | E | R | Razão | Tamanho | Depende de / prazo |
+|---|---|---:|---:|---:|---:|---|---|
+| M1 | Portão de qualidade e estado honesto | 5 | 2 | 2 | 1,25 | M | reaproveitar #126/#122; 19/12 |
+| M2 | Progresso recuperável (W19) | 5 | 4 | 5 | 0,25 | G | gate M1, #126 e saves RPG; 09/01 |
+| M3 | Hoje/Jogar: sessão que termina | 5 | 3 | 3 | 0,56 | G (2 M) | gate M1, contrato e prova M2, caminhos #122/#126/#168; 23/01 |
+| M4 | Piso de conteúdo nos 25 | 5 | 4 | 3 | 0,42 | G | M1, esquema M3, download #126; 20/02 |
+| M5 | Corpus e escuta que ensinam | 5 | 4 | 4 | 0,31 | G | ambiente M2, atividade M3, lotes M4, cache #126; 20/02 |
+| M6 | Duas regiões e Freiburg em nível de jogo | 5 | 4 | 4 | 0,31 | G (frentes existentes; integração M) | #122/#168/#141/RPG, M1/M2/M3/M5/#126; ensaio desde já, 27/02 |
+| M7 | Semana de uso e retenção real | 5 | 2 | 3 | 0,83 | M + observação | M1–M3 piloto, depois M4–M6; começar E01/coorte até 24/01, fechar 05/03 |
+
+Após arranque: ~50% estudo/dados/piloto, 30% jogo nas frentes atuais, 20% confiabilidade/entrega. M6 não espera M5 para começar; M3 entrega contrato para M4 antes de fechar; M7 coleta desde a primeira sessão útil. Janelas de operador até 09/01, Caio/aparelhos até 23/01 e teste final até 27/02. Se faltar acesso, laudo local + pendência com dono e data, não “feito”.
+
+**Encaixe com a main, sem trocar de base:** em 05/12, `git fetch origin main` mostrou `358edb1` contendo a PWA #126/W22 (D-88, PR #164, laudo `docs/reviews/2026-12-04-W22-pwa.md`) e o mundo conectado #122/W24 (D-94, PR #237, spec com nome histórico `docs/specs/W22-mundo-conectado.md`); interface Jogar W23, voz D-90/D-93 e conversa guiada #288 também no histórico. Ler pela ref se ausente na integração #137. Isso não comprova publicação. Não recriar cache, login, pipeline de regiões, motor, voz ou RPG. Preservar o backlog RPG-01…31 e a frente Freiburg #168 e #141 (`docs/rpg-visao-backlog.md` / `docs/rpg-mapa-execucao.md` na main). W24 também aparece na frente documental #168, cuja numeração ela reconciliará; W25 e D-95 em diante estão livres na conferência desta rodada.
+
+**Congelamentos (D-102):** FSRS-7/calibração prematura, IA/voz/ASR pagos novos, importação de todas as bases, cidades/minijogos/loja/multiplayer novos fora das frentes já aprovadas, outro motor e grandes reescritas; fora medicina. Não congelar bug, segurança, acessibilidade ou RPG em andamento. Retomar expansão quando a fatia tiver prova real e os gatilhos forem satisfeitos.
+
+**Próxima ação exata:** disparar a [missão nº 1 de docs/missoes-propostas.md](docs/missoes-propostas.md#m1--instale-o-portão-de-qualidade). A própria [lista de missões](docs/missoes-propostas.md) traz os aceites, donos de arquivos e grafo de marcos para disparar sem duplicidade.
+
+Dossiê preservado: [proposta A (Codex)](docs/fronteira/proposta-a-codex.md), [proposta B (Gemini)](docs/fronteira/proposta-b-gemini.md), [debate e decisão](docs/fronteira/debate.md), [diagnóstico pelo código](docs/fronteira/diagnostico.md), [visão e metas](docs/fronteira/visao-metas.md). Decisões D-95…D-102 ao final de [DECISIONS](DECISIONS.md).
