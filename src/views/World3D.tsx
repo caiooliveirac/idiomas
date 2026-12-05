@@ -91,6 +91,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         onNear: setNear,
         onInteract: n => { setTalk(n); if (n.kind === 'station') return },
         onReady: info => { if (!gone) setReady(info) },
+        onQuality: next => { if (!gone) setQ(next) },
       })
       if (gone) { e.dispose(); return }
       eng.current = e; setQ(e.quality())

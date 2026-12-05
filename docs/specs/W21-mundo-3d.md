@@ -117,6 +117,20 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Galpão de tijolo com empenas e janelas em arco no lugar da caixa `brick`, placa e estação `ginasio` mantidas, fallback procedural sem o pacote ([capturas](../evidencias/issue-113/))
 - [ ] Medir no Android físico junto com o resto do pacote HD (I-171)
 
+### Piloto comparativo de personagens na Altstadt (missão #141)
+
+- Ciclo 1 (`t1`–`t6`, PRs `#153`, `#162`, `#166`, `#197`, `#260`, `#295`): referências originais em 4 vistas geradas via Gemini Image (`refs/`); Tripo P2 (`t2`) e Rodin Gen-2.5 (`t3`) encerraram sem GLB por falta de acesso autenticado; Blender/MPFB2 (`#138`, rev. `fdbcedc`) integrada como opt-in `?piloto=X&semente=altstadt-141` (`836.516` bytes, 6 clipes, troca em 53 ossos) e avaliada às cegas (`2,0/5`).
+- Ciclo 2 (`t7`, revisão adversarial `#296`): chave revelada (`X` = A Blender/MPFB2, `Y` = C Rodin Gen-2.5, `Z` = B Tripo P2); corrigido bug de aliasing `wave === cheer` em `scripts/world/cego_199.mjs` (`cego_pose.mjs` + prova visual do aceno real), adicionada validação obrigatória de `author`/`origin`/`license` em `src/lib/world/pilot.ts`, sincronizado o botão `Leve` na queda automática de qualidade e alinhada a tarifa pública da Rodin (`US$ 0,75`) em `integracao.md`. Relatório consolidado e proposta de adendo à D-85 em [RELATORIO.md](../evidencias/issue-141/RELATORIO.md).
+
+- [x] Referência em pose A e quatro vistas ortográficas coerentes ([`refs/`](../evidencias/issue-141/refs/README.md), 18 tentativas, US$ 0,00)
+- [x] Candidata A (Blender/MPFB2 `#138`) adaptada ao contrato opt-in da Campanha, 6 clipes, troca no mesmo esqueleto (53 ossos), semente determinística e licença CC0/SHA-256 verificados ([`integracao.md`](../evidencias/issue-141/integracao.md))
+- [x] Kit do Artifact preservado sem crescimento (`32` arquivos CC0, `dist/artifact.html` ~7,5 MB) e Campanha sem parâmetro inalterada
+- [x] Relatório consolidado, revelação da chave cega, soma de custos (`US$ 0,00` gastos), estimativa para 25 idiomas e proposta de adendo à D-85 ([`RELATORIO.md`](../evidencias/issue-141/RELATORIO.md))
+- [ ] **Bloqueado (acesso externo):** Candidata B — Tripo `P2-20260801` (etapa: consulta de saldo/histórico e `multiview_to_model`; custo estimado **US$ 1,10** / 110 créditos; ver [`tripo/README.md`](../evidencias/issue-141/tripo/README.md))
+- [ ] **Bloqueado (acesso externo):** Candidata C — Hyper3D `Rodin Gen-2.5-Medium` (etapa: consulta de saldo/histórico e `/api/v2/rodin`; custo estimado **US$ 0,75** / 0,5 crédito; ver [`rodin/README.md`](../evidencias/issue-141/rodin/README.md))
+- [ ] **Parcial (orçamento W22 e visual de A):** A cabe no Alto W22 (`113.587` tris, `134` draws, `46,82 MB`), mas estoura o Leve (`94.983/60k` tris, `118/80` draws, `46,46/24 MB` VRAM) e teve nota cega `2,0/5` (pescoço/clipping por decimação agressiva); pende otimização por atlas/LOD, teste com B e C e medição em aparelho com GPU (I-171)
+- [ ] **Aguarda decisão do Caio:** aprovação do adendo à D-85, autorização das amostras Tripo/Rodin (`US$ 1,85`) e resolução dos 10 conflitos de merge contra `origin/main` antes do merge final
+
 ### Próximas fatias (abertas, com motivo)
 - [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
 - [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma
