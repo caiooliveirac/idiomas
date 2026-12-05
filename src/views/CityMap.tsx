@@ -203,7 +203,7 @@ export default function CityMap(props: CityProps) {
 
       const ns = d.stations.find(s => distSt(s, st.px, st.py) < 0.75) || null
       if ((ns?.id || '') !== st.st) { st.st = ns?.id || ''; setNearSt(ns) }
-      const nn = ns ? null : d.npcs.reduce<Npc | null>((best, n) => {
+      const nn = ns ? null : !d.fair ? d.npcs.find(n => Math.hypot(n.x - st.px, n.y - st.py) < 1.1) || null : d.npcs.reduce<Npc | null>((best, n) => {
         const dist = Math.hypot(n.x - st.px, n.y - st.py)
         if (dist < 1.1 && (!best || dist < Math.hypot(best.x - st.px, best.y - st.py))) return n
         return best

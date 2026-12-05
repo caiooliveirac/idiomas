@@ -3,6 +3,7 @@ import { speak, stopSpeaking } from '../../lib/claude'
 import { speakHere } from '../../lib/corpus/client'
 import { levelForCefr } from '../../lib/rpg/pilotLines'
 import { canRecord, startRecording, type Rec } from '../../lib/speech/recorder'
+import { FAIR_ANCHORS } from '../../lib/world/fair'
 import { getToken } from '../../lib/sync'
 import type { BrandtHint, BrandtTopic as Topic, FairObservation, FallbackReason } from './fairRuntime'
 import { fairVoiceStatus, fairTranscript, FairVoiceUnavailable, RECORD_MS } from './fairVoiceClient'
@@ -132,6 +133,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
   const [translated, setTranslated] = useState(false)
   const [slow, setSlow] = useState(levelForCefr(level) === 'A0')
   const [status, setStatus] = useState('')
+  const [voiceMessage, setVoiceMessage] = useState('')
   const rec = useRef<Rec | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pending = useRef<AbortController | null>(null)
@@ -142,7 +144,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
   // A disponibilidade da voz não bloqueia o texto. O registro é confirmado pelo mesmo
   // diário que guarda a assistência, sem criar outro documento de progresso.
   const reportFallback = (reason: Exclude<FallbackReason, 'texto'>, message: string) => {
-    setStatus(message)
+    setVoiceMessage(message)
     void observe.current({ fallback: reason }).catch(() => {})
   }
   const clearTimer = () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
@@ -159,7 +161,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
   useEffect(() => {
     const ac = new AbortController()
     setLine(brandtReply('', memory, level))
-    setSaid(''); setTranslated(false); setStatus(''); setStage('idle'); setReady(false)
+    setSaid(''); setTranslated(false); setStatus(''); setVoiceMessage(''); setStage('idle'); setReady(false)
     lastTopic.current = previous || 'abertura'
     void fairVoiceStatus({
       site: speakHere(), microphone: canRecord(),
@@ -174,7 +176,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
 
   const play = (text: string) => {
     void stopSpeaking()
-    void speak([{ text, language: 'de', voice: 'npc:herr-brandt' }], 'de', slow ? 0.78 : 1).catch(() => {})
+    void speak([{ text, language: 'de', voice: 'npc:' + FAIR_ANCHORS.brandt.id }], 'de', slow ? 0.78 : 1).catch(() => {})
   }
 
   const answer = async (text: string, source: 'texto' | 'stt') => {
@@ -215,7 +217,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
       const text = await fairTranscript(pcm, getToken(), ac.signal)
       if (id === sequence.current) {
         try { performance.measure('feira:soltar-ate-transcricao', { start: t0, end: performance.now() }) } catch { /* métrica opcional */ }
-        setStatus(''); await answer(text, 'stt')
+        setStatus(''); setVoiceMessage(''); await answer(text, 'stt')
       }
     } catch (e) {
       if (id === sequence.current) {
@@ -232,7 +234,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
   const record = async () => {
     cancel()
     const id = sequence.current
-    setStage('permission'); setStatus('')
+    setStage('permission'); setStatus(''); setVoiceMessage('')
     try {
       const capture = await startRecording(RECORD_MS)
       if (sequence.current !== id) {
@@ -258,7 +260,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
         <button className="btn sm ghost" aria-pressed={slow} onClick={() => setSlow(!slow)}>Fala lenta</button>
         <button className="btn sm ghost" aria-pressed={translated} onClick={() => setTranslated(!translated)}>Tradução</button>
       </div>
-      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); cancel(); setStage('idle'); void answer(input, 'texto') }}>
+      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); cancel(); setStage('idle'); setStatus(''); void answer(input, 'texto') }}>
         <label className="grid flex-1 gap-1"><span className="text-[13px]">Sua fala</span>
           <input maxLength={400} value={input} lang="de" onChange={e => setInput(e.target.value)} placeholder="Welches Glas passt?" /></label>
         <button type="submit" className="btn sm self-end" disabled={!input.trim()}>Dizer</button>
@@ -270,6 +272,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
         {stage !== 'idle' && <button className="btn sm ghost" onClick={() => { cancel(); setStage('idle') }}>Cancelar</button>}
         <p className="text-muted text-[12px]">Até 12 segundos. A gravação é enviada à ElevenLabs ao tocar em enviar ou ao fim desse tempo.</p>
       </div>}
+      {voiceMessage && <p role="status" className="text-muted text-[13px]">{voiceMessage}</p>}
       {status && <p role="status" className="text-muted text-[13px]">{status}</p>}
   </section>
 }
