@@ -38,6 +38,132 @@
     "narr": "Seca2SXp7hIZ3wdrjhWc",
     "second": "uvysWDLbKpA4XvpD3GI6",
     "by": "D-76"
+   },
+   "cast": [
+    {
+     "id": "aTTiK3YzK3dXETpuDE2h",
+     "name": "Ben",
+     "g": "m",
+     "desc": "jovem, animado",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/aTTiK3YzK3dXETpuDE2h/yyLoue2p52RyHoDlXIeU.mp3"
+    },
+    {
+     "id": "gGjaVIGkCSfKUIBYtNT2",
+     "name": "Marc Weber",
+     "g": "m",
+     "desc": "meia-idade, calmo, factual",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/gGjaVIGkCSfKUIBYtNT2/ejkSQk5dT8EOacOMCIai.mp3"
+    },
+    {
+     "id": "J5U94vRbS9drxnawJcoc",
+     "name": "Peter",
+     "g": "m",
+     "desc": "sotaque austríaco, cordial",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/GtmMih8Uc3gyDcO0MxuBXqKvLaX2/voices/J5U94vRbS9drxnawJcoc/79957411-9728-4881-8336-88043da5beaa.mp3"
+    },
+    {
+     "id": "vmVmHDKBkkCgbLVIOJRb",
+     "name": "Charlie",
+     "g": "m",
+     "desc": "casual, conversa de rua",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/b28cc4a9d0384cf9857840644b429281/voices/vmVmHDKBkkCgbLVIOJRb/8TyBxQyq1e5KGaSbwHDi.mp3"
+    },
+    {
+     "id": "otF9rqKzRHFgfwf6serQ",
+     "name": "Dana",
+     "g": "f",
+     "desc": "meia-idade, grave, conversa",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/5JwJPk12vAS9eH3MRvAL2u0jmK43/voices/otF9rqKzRHFgfwf6serQ/j5W8SlvdWvXUay5gIRZE.mp3"
+    },
+    {
+     "id": "NE7AIW5DoJ7lUosXV2KR",
+     "name": "Ela",
+     "g": "f",
+     "desc": "jovem, leve",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/iqZvP9uOFYfUw0BsDUQRmHyEHA02/voices/NE7AIW5DoJ7lUosXV2KR/reroyaZstBjTCxdu6r5n.mp3"
+    },
+    {
+     "id": "zKHQdbB8oaQ7roNTiDTK",
+     "name": "Laura",
+     "g": "f",
+     "desc": "meia-idade, atendimento",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/xUdbmodHlTd6IgxcnzphGFUzrpB3/voices/zKHQdbB8oaQ7roNTiDTK/TSmSIvryf4LvFcjuPxXa.mp3"
+    },
+    {
+     "id": "NkMe1eztMQReztnhYfeX",
+     "name": "Irene",
+     "g": "f",
+     "desc": "clara, didática",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/f0190a385dd24a3b92918789f70e3159/voices/NkMe1eztMQReztnhYfeX/QOcFf9hMcuwTjLcULfQ6.mp3"
+    },
+    {
+     "id": "KXxZd16DiBqt82nbarJx",
+     "name": "Lucy",
+     "g": "f",
+     "desc": "jovem, viva, conversa",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/JkMtMybti7dSnGjkDsVqAkUgccE3/voices/KXxZd16DiBqt82nbarJx/7ziMjJhvVwsqj0oNMemu.mp3"
+    },
+    {
+     "id": "MMwckqU477oQxnAk1SgA",
+     "name": "Ben (calmo)",
+     "g": "m",
+     "desc": "meia-idade, conversa calma",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/fb4a273526394da1b409cb2ecb65e2d6/voices/MMwckqU477oQxnAk1SgA/pbgnpAI5WGQj8FvGl2V5.mp3"
+    },
+    {
+     "id": "kaGxVtjLwllv1bi2GFag",
+     "name": "David",
+     "g": "m",
+     "desc": "maduro, grave, narrador",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/1s6txvjQbkU1uz0AvLPDtD7zzxX2/voices/kaGxVtjLwllv1bi2GFag/bRYu0aslpguTx15xKXjk.mp3"
+    }
+   ],
+   "npcs": {
+    "consulta": "gGjaVIGkCSfKUIBYtNT2",
+    "pitch": "NE7AIW5DoJ7lUosXV2KR",
+    "mercado": "otF9rqKzRHFgfwf6serQ",
+    "Arquivista": "lzvBSKYbNWDD0a6BaJSK",
+    "Bibliotecária": "NkMe1eztMQReztnhYfeX",
+    "Radialista": "aTTiK3YzK3dXETpuDE2h",
+    "Pregoeiro": "TUKJhQmz3RPYBNAgC5A1",
+    "Escrivã": "zKHQdbB8oaQ7roNTiDTK",
+    "Mestre de Combos": "vmVmHDKBkkCgbLVIOJRb",
+    "Domadora": "uvysWDLbKpA4XvpD3GI6",
+    "Guarda da Arena": "J5U94vRbS9drxnawJcoc",
+    "Viajante": "KXxZd16DiBqt82nbarJx",
+    "herr-meier": "MMwckqU477oQxnAk1SgA",
+    "herr-brandt": "kaGxVtjLwllv1bi2GFag"
+   },
+   "npcMood": {
+    "consulta": "[hurried]",
+    "pitch": "[nervous]",
+    "mercado": "[cheerful]",
+    "Arquivista": "[warmly]",
+    "Bibliotecária": "[softly]",
+    "Radialista": "[excited]",
+    "Pregoeiro": "[dramatically]",
+    "Escrivã": "[calm]",
+    "Mestre de Combos": "[energetic]",
+    "Domadora": "[mischievously]",
+    "Guarda da Arena": "[serious]",
+    "Viajante": "[curious]",
+    "herr-meier": "[casual]",
+    "herr-brandt": "[thoughtfully]"
+   },
+   "npcAlias": {
+    "q-patrulha": "Arquivista",
+    "q-atraso": "Arquivista",
+    "q-resgate": "Arquivista",
+    "q-ler": "Bibliotecária",
+    "q-escuta": "Radialista",
+    "q-falar": "Pregoeiro",
+    "q-escrever": "Escrivã",
+    "q-chefe": "Guarda da Arena",
+    "guarda": "Guarda da Arena",
+    "leech": "Domadora",
+    "c-*": "Mestre de Combos",
+    "q-*": "Viajante",
+    "frau-yilmaz": "mercado"
    }
   },
   "en": {
@@ -113,7 +239,15 @@
      "desc": "Authentic French Canadian female voice, perfect for teaching, e-learning, and information sharing. Warm, friendly, and engaging tone.",
      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/eFmYIzNi7fVTAUiSkCFaPtNH8aQ2/voices/K7gx0ylJdff0yjM2uVQS/Ky5MZg2iu3cQm2YO5DHt.mp3"
     }
-   ]
+   ],
+   "npcs": {
+    "mme-laurent": "5OnMHwgTFgvPVwE8jP6B",
+    "theo-laurent": "nbiTBaMRdSobTQJDzIWm"
+   },
+   "npcMood": {
+    "mme-laurent": "[warmly]",
+    "theo-laurent": "[casual]"
+   }
   },
   "it": {
    "candidates": [
@@ -640,5 +774,6 @@
     }
    ]
   }
- }
+ },
+ "cast_source": "2026-12-04 creative_list_voices(languages=de, use_cases=conversational, ordem por uso): elenco de moradores do mundo 3D (D-90)"
 }

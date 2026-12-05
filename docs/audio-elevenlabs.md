@@ -92,3 +92,32 @@ O corpo tem de ser mp3 (`ID3` no começo), não o HTML do app. `/health` continu
 ## Voltar atrás
 
 Revert do commit na `main`, ou `labctl rollback idiomas`. Os dois desfazem a página e os mp3. Não apagam o que a ElevenLabs já cobrou.
+
+## Voz ao vivo pelo servidor (D-90, desde 2026-12-04)
+
+Desde a D-90 o site também gera na hora: `GET /api/tts?lang=de&v=<voice_id>&t=<frase>` devolve o mp3 e guarda o arquivo. A mesma frase com a mesma voz e o mesmo modelo nunca é paga duas vezes. O lote acima continua valendo para o teste de ouvido.
+
+Ligar no magalu (o Caio, no terminal do servidor; a chave não passa pelo chat):
+
+```bash
+cd /home/ubuntu/idiomas
+read -rsp 'Chave ElevenLabs: ' K && echo "ELEVENLABS_API_KEY=$K" >> .env && unset K
+grep -q '^IDIOMAS_MEDIA_DIR=' .env || echo 'IDIOMAS_MEDIA_DIR=/dados/media' >> .env
+# opcionais: ELEVENLABS_DAILY_CHARS=20000  ELEVENLABS_MONTHLY_CHARS=200000  ELEVENLABS_MODEL=eleven_v4
+pm2 restart idiomas --update-env
+curl -fsS http://127.0.0.1:3160/api/tts/status   # {"on":true,...}
+```
+
+A chave pode ser restrita no painel da ElevenLabs a "Text to Speech" e com limite de créditos próprio; o teto do servidor é a segunda trava.
+
+Vozes da biblioteca (o elenco dos moradores) podem precisar estar em **My Voices** da conta para a API aceitar. Se a primeira fala de um morador voltar `voice_not_found`, adicione a voz pela biblioteca (o nome está em `src/data/voices.json`, campo `cast`) e toque de novo. A página cai na voz do sistema enquanto isso.
+
+Onde ver o gasto: `/api/tts/status` mostra os caracteres pagos no dia e no mês. O cabeçalho `x-tts-cache: hit|miss` de cada resposta diz se a frase saiu do disco.
+
+## Falas dirigidas dos moradores (D-90, adendo de 2026-12-04)
+
+Roteiro em `audio/de/npc/script.json`: cada fala tem `npc` (papel ou missão), `sit` (greet, done, richtig, falsch, tschuess, notfall, feilschen, kampf, sieg), `say` (o texto com as tags de direção do `eleven_v4`, como `[nervous]`, `[sighs]`, `[whispers]`, `[shouting]`) e `de` (o que a tela mostra, igual ao `say` sem as tags; um teste confere). A voz sai de `voices.json` (`npcs`, `npcAlias`) e o humor das falas montadas na hora de `npcMood`. O v4 não tem `style` nem speaker boost; a estabilidade fica em 0,4 para as tags agirem.
+
+Gerar o que falta (no magalu, onde a chave está): `node scripts/audio/direct.mjs audio/de/npc/script.json --dry` e depois sem `--dry`. Fala com `sha256` não é gerada de novo; correção é id novo. O primeiro lote (37 falas, 3.311 caracteres, 12 moradores) saiu em 2026-12-04 sem falha e sem precisar adicionar voz da biblioteca.
+
+A chave atual não tem a permissão `user_read`, então `/v1/user/subscription` é recusado. Ao trocar a chave, marque essa permissão para conseguir ler o saldo.

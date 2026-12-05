@@ -41,7 +41,9 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W19 | Um progresso e uma voz (Artifact + site) | [W19](docs/specs/W19-sync-voz.md) | sync no código (D-75); falta ligar no magalu e o conector |
 | W20 | Corpus Engine multifonte (FLEURS, Lingua Libre, Tatoeba…) | [W20](docs/specs/W20-corpus-engine.md) | fatia FLEURS + Lingua Libre no código (D-78); falta a corrida no magalu |
 | W21 | Mundo 3D por idioma (Campanha) | [W21](docs/specs/W21-mundo-3d.md) | fatia do alemão no código (D-85); falta publicar o kit no Artifact e o uso real |
-| W22 | Mundo conectado por regiões | [W22](docs/specs/W22-mundo-conectado.md) | Alemanha e França ligadas a pé e pelo atlas no beta (D-88). Revisão independente e teste físico abertos |
+| W22 | PWA do site: offline, atualização segura, iPhone, lembrete | [W22](docs/specs/W22-pwa.md) | feito no código (D-88, #127/#132/#136/#151; laudo em `docs/reviews/2026-12-04-W22-pwa.md`); faltam as conferências num iPhone/Android real e no Cloudflare Access |
+| W23 | Interface de jogo sobre o mundo 3D | [W23](docs/specs/W23-hud-jogo.md) | modo Jogar com HUD, mapa, balão e interiores no código (D-89); falta o uso real no celular |
+| W24 | Mundo conectado por regiões | [W22](docs/specs/W22-mundo-conectado.md) | Alemanha e França ligadas a pé e pelo atlas no beta (D-92). Revisão independente e teste físico abertos |
 
 ## Propriedade de arquivos
 
@@ -61,6 +63,8 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W12 | `docs/agent-api.md`, `src/lib/agentInbox.ts` | `state.tsx` |
 | W13 | `docs/experiments/*`, `src/lib/experiments.ts`, `src/lib/cefr/*` | `Progress.tsx` |
 | W21 | `src/lib/world/*`, `src/views/world3d/*`, `World3D.tsx`, `public/world/*` | `CampaignRpg.tsx`, `CityMap.tsx`, `city.ts`, `static.mjs` |
+| W22 | `src/sw/*`, `src/lib/pwa.ts`, `src/lib/sessionGuard.ts`, `src/lib/updateFlow.ts`, `src/lib/lembrete.ts`, `src/lib/lembreteRun.ts`, `src/lib/rascunho.ts`, `src/lib/atalho.ts`, `src/views/UpdateBanner.tsx`, `src/views/ReminderPanel.tsx`, `scripts/sw.mjs`, `scripts/pwa/*`, `public/splash/*`, `public/atalhos/*`, `public/manifest.webmanifest` | `static.mjs`, `sync.ts`, `artifact.mjs`, `index.html`, `main.tsx`, `App.tsx` |
+| W23 | `src/views/world3d/hud/*` | `World3D.tsx` e `engine.ts` (com o W21), `CampaignRpg.tsx`, `Campaign.tsx`, `index.css` |
 | W20 | `scripts/corpus/*`, `src/lib/corpus/*`, `server/corpus.mjs`, `CorpusDictation.tsx`, `db/migrations/003_corpus.sql`, `scripts/data/seg.py` | `pack.ts`, `WordSheet.tsx`, `Listen.tsx`, `static.mjs` |
 | W22 | `src/lib/world/{region,regionLegacy,navigation,regionCatalog,atlas}.ts`, `src/lib/world/regions/*`, `src/views/worldConnected/*`, `scripts/world/build_region.mjs` | `CampaignRpg.tsx`, `World3D.tsx`, `server/static.mjs`, `public/world/CREDITS.md` |
 
@@ -76,3 +80,7 @@ Arquivos de todos: `App.tsx`, `state.tsx`, `prompts.ts`, `package.json`, FINDING
 - **Ponte (D-73).** O mensageiro funde o backup do Artifact com o Postgres `idiomas` no magalu. A página em idiomas.mnrs.com.br (D-74) não grava nesse banco. Não há corrida sozinha: um timer no magalu não alcança o claude.ai.
 - **Ouvido (D-76).** Nove frases geradas em alemão em https://idiomas.mnrs.com.br/audio/de/ . Gerar sem repetir: `docs/audio-elevenlabs.md`. Não fecha a W19.
 - **Voz humana (D-77).** Gravação do Tatoeba, com licença, nas frases do pacote de alemão. Prática: `docs/audio-humano.md`. No site, caderno alemão → Ouvir. Common Voice continua dependendo da conta do Caio.
+
+## Frente RPG — Freiburg viva (#168)
+
+A visão de produto e o backlog obrigatório RPG-01 a RPG-20 estão em [docs/rpg-visao-backlog.md](docs/rpg-visao-backlog.md). A missão #168 deve converter os requisitos em spec W24, issues, dependências, responsáveis, checkpoints e testes; a #137 deve preservar esta frente no roadmap de fronteira. Prioridade não elimina pendências. A expansão para os 25 idiomas depende de validar a cidade-piloto e o motor de replicação. Pesquisa e protótipos isolados podem rodar em paralelo; implementação/publicação depende da revisão do design e integração coordenada com #122 e #141.

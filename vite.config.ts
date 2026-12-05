@@ -25,11 +25,12 @@ const externalBasis = {
   },
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [externalBasis, react(), tailwindcss(), viteSingleFile()],
   define: {
     __BUILD_COMMIT__: JSON.stringify(commit),
-    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    // O pós-build insere o horário depois do hash do shell (D-88).
+    __BUILD_TIME__: JSON.stringify(command === 'build' ? 'IDIOMAS_BUILD_TIMESTAMP' : new Date().toISOString()),
   },
   build: { target: 'es2022', assetsInlineLimit: 100_000_000, cssCodeSplit: false },
-})
+}))

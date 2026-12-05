@@ -176,7 +176,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         structural.finish(scene, material)
 
         const contact = contactTexture()
-        const avatar = await person({ model: 'adventurer', colors: { Green: '#708053', LightGreen: '#9a9f62' } }, '', getKit)
+        const avatar = await person({ model: 'adventurer', colors: { Green: '#708053', LightGreen: '#9a9f62' } }, '', undefined, getKit)
         scene.add(avatar.root); owned.animate(avatar.mixer)
         const avatarContact = new T.Mesh(new T.PlaneGeometry(1.62, 1.38).rotateX(-Math.PI / 2),
           new T.MeshBasicMaterial({ map: contact, color: '#382e21', transparent: true, opacity: 0.77, depthWrite: false }))
@@ -185,7 +185,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           const rig = await person({ model: 'worker', colors: {
             Shirt: resident.missionId === 'consulta' ? '#ddd4bd' : cloth[i % cloth.length],
             Pants: i % 2 ? '#555e53' : '#566e7b', Skin: skin[i % skin.length], Hair: i % 3 === 0 ? '#605b53' : '#533e32',
-          } }, '', getKit)
+          } }, '', undefined, getKit)
           const { x, z } = resident.at, y = heightAt(region, resident.at)
           combineWorker(rig.root, owned)
           rig.root.position.set(x, y, z)

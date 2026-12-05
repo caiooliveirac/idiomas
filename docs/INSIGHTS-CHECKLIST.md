@@ -259,6 +259,20 @@ Pedido do Caio: Campanha em 3D com boneco de qualidade, cenário típico de cada
 | [ ] | I-170 | Placas e cartazes com lemas i+1 | W21 | aberto | | |
 | [ ] | I-171 | Desempenho num Android médio | W21 | aberto | | precisa do aparelho |
 
+## 4d. Interface de jogo sobre o mundo 3D (W23, 2026-12-04)
+
+| ✓ | id | ideia | fonte | estado | onde | nota |
+|---|---|---|---|---|---|---|
+| [x] | I-182 | Retrato com Base/Job Lv, XP e semana na tela | Caio | implementado | `world3d/hud/Hud.tsx` | números da D-84 |
+| [x] | I-183 | Minimapa e mapa grande com toque para andar | Caio | implementado | `hud/marks.ts`, `Hud.tsx`, `engine.walkTo` | rótulos sem sobreposição |
+| [x] | I-184 | Barra de skills por trilha com ícones próprios | Caio | implementado | `hud/icons.tsx` | 1–5; abre a atividade no mundo |
+| [x] | I-185 | Balão de fala preso à cabeça do morador | Caio | implementado | `engine.project`, `World3D.tsx` | letra a letra; opções embaixo |
+| [x] | I-186 | Entrar em casa e missão sem sair do mundo | Caio | implementado | `hud/Interior.tsx` | transição de porta; motor pausa |
+| [ ] | I-187 | Atalho "Mundo" do PWA abre no modo Jogar | W22 | aberto | | depois do #144 |
+| [x] | I-188 | Duelo de cards dentro do mundo | Caio | implementado | `hud/Duel.tsx`, `reviewCore.ts` | mesma nota da aba Cards |
+| [x] | I-189 | Rádio dentro do mundo | Caio | implementado | `hud/Radio.tsx`, `listenCore.ts` | perguntas só depois do áudio |
+| [x] | I-190 | Morador fala frase real com voz humana | Caio | implementado | `hud/realLines.ts` | Tatoeba do repo; Corpus Engine no site |
+
 ## 5. O que só você destrava
 
 - **Rede da nuvem:** destravado no Mac do Caio em 2026-12-03 (P3): Tatoeba, Kaikki, UniversalCEFR e LanguageTool. Ainda fora: OPUS (sem resposta também do Mac) e o clone do CardOverflow. Leipzig e FLEURS abrem do Mac, mas não têm uso definido. Comandos em `docs/specs/W10-dados-linguisticos.md`, "Fatia 2".

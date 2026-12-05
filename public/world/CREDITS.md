@@ -50,7 +50,13 @@ Pessoas realistas (I-174), só no pacote HD. A malha, a pele e a roupa vêm do p
 - "Mulher jovem, pele clara (MakeHuman)" — MakeHuman Community, mh-young-caucasian-female, CC0 1.0
 - "Mulher mais velha, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-older-asian-female, CC0 1.0
 
-## Altstadt do Mundo (beta) (W22, D-88)
+## NPCs gerados por IA (teste, só no site)
+
+- "Frau Yilmaz (Marktstand)": gerada no Meshy (https://www.meshy.ai) no plano Pro do dono do app, que dá a saída como privada e de propriedade do assinante. Pipeline em `scripts/world/meshy_npc.mjs`.
+- "Figurante base: homem adulto", "Figurante base: senhor idoso" e "Figurante base: jovem estudante": mesmas condições (Meshy Pro), usados como base dos figurantes recoloridos.
+- Figurantes sem nome (issue #156): os mesmos quatro personagens do Meshy, recoloridos em tempo real por uma máscara de regiões (`<id>.regions.png`, derivada da textura de cada um por `scripts/world/npc_variants.py`). Nenhum arquivo novo de terceiros; o crédito acima vale para eles.
+
+## Altstadt do Mundo (beta) (W24, D-92)
 
 A arquitetura, as placas, os móveis, a fonte, o terreno, os campos, o arco e as variantes locais de vegetação são arte original do **Projeto Idiomas**, sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), produzida pelas receitas de `src/views/worldConnected/visual/`. O Viajante e os moradores usam `adventurer` e `worker` do **Quaternius**, CC0 1.0, com novas paletas. Os créditos, as fontes e os hashes desses dois modelos estão na tabela do kit e em `src/lib/world/kit.json`.
 
@@ -64,7 +70,7 @@ O pacote opcional fica em `IDIOMAS_WORLD_DIR/regions/de/de-altstadt/`. Os hashes
 
 O software de transcodificação **Basis Universal**, da **Binomial LLC**, acompanha o pacote opcional do site, em sua versão distribuída pelo [three.js r187](https://github.com/mrdoob/three.js/tree/r187/examples/jsm/libs/basis), sem modificações. O manifesto inclui os hashes de `basis-js`, `basis-wasm` e o arquivo `basis-license` com o [texto Apache 2.0](https://github.com/BinomialLLC/basis_universal/blob/v2_0_3/LICENSE).
 
-## Quartier Saint-Claire e mapa-múndi (W22, D-88)
+## Quartier Saint-Claire e mapa-múndi (W24, D-92)
 
 O **Projeto Idiomas** criou as fachadas, as placas, o quiosque, a ponte, os campos e o desenho SVG do atlas para esta Campanha. A arte original usa [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os personagens `adventurer` e `worker` vêm do kit CC0 de **Quaternius**. Os autores, origens e hashes dos modelos estão em `src/lib/world/kit.json`.
 

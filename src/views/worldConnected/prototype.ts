@@ -161,7 +161,7 @@ export function prototypeFactory(regions: ReadonlyMap<string, RegionDef>, legacy
           picks.push({ kind: 'exit', id: exit.id, object: gate })
         }
 
-        const avatar = await person({ model: 'adventurer' }, '', kit)
+        const avatar = await person({ model: 'adventurer' }, '', undefined, kit)
         scene.add(avatar.root); owned.animate(avatar.mixer)
         const contact = new THREE.Mesh(new THREE.CircleGeometry(0.45, 20).rotateX(-Math.PI / 2),
           new THREE.MeshBasicMaterial({ color: '#433422', transparent: true, opacity: 0.3, depthWrite: false }))
@@ -169,7 +169,7 @@ export function prototypeFactory(regions: ReadonlyMap<string, RegionDef>, legacy
 
         const residents = []
         for (const resident of region.residents) {
-          const rig = await person({ model: 'worker' }, '', kit)
+          const rig = await person({ model: 'worker' }, '', undefined, kit)
           const { x, z } = resident.at, y = heightAt(region, resident.at)
           rig.root.position.set(x, y, z)
           scene.add(rig.root); owned.animate(rig.mixer)

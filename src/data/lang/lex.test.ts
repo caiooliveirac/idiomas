@@ -51,5 +51,5 @@ describe('camada léxica (I-21, D-72)', () => {
     for (const lemma of Object.keys(lex.co ?? {})) {
       if (!lemmas.has(lemma)) throw new Error(`colocações de "${lemma}" sem lema no pacote ${code}`)
     }
-  })
+  }, 30_000)   // lê e valida 25 arquivos: ~4,5 s numa máquina livre, acima dos 5 s padrão sob carga
 })
