@@ -65,6 +65,8 @@ export const UNITS: Unit[] = [
   // alemão: cidade viva (a gata da Frau Sommer, rotinas da cidade)
   { id: 'de.A1.aparencia', lingua: 'de', faixa: 'A1', consigo: 'reconhecer um animal ou alguém pela descrição', chunks: [{ t: 'Katze', pt: 'gata, gato' }, { t: 'grau', pt: 'cinza' }, { t: 'getigert', pt: 'rajado(a)' }, { t: 'weiß', pt: 'branco(a)' }, { t: 'Ohr', pt: 'orelha' }, { t: 'scheu', pt: 'arisco(a), tímido(a)' }], gramatica: 'O adjetivo antes do nome ganha terminação: ein weißes Ohr, die graue Katze; depois do verbo, não: sie ist grau.', requer: ['de.A0.saudar'] },
   { id: 'de.A1.quando', lingua: 'de', faixa: 'A1', consigo: 'entender quando algo acontece no dia', chunks: [{ t: 'jeden Morgen', pt: 'toda manhã' }, { t: 'jeden Abend', pt: 'toda noite' }, { t: 'morgens', pt: 'de manhã (sempre)' }, { t: 'abends', pt: 'à noite (sempre)' }, { t: 'heute früh', pt: 'hoje cedo' }, { t: 'immer', pt: 'sempre' }], gramatica: 'Com -s no fim, o momento vira hábito: morgens = toda manhã; am Morgen = numa manhã.', requer: ['de.A0.saudar'] },
+  // alemão: Fasnet nas Beizen (frente cidade viva, packs/festival-fasnet.ts)
+  { id: 'de.A1.fasnet', lingua: 'de', faixa: 'A1', consigo: 'entrar na brincadeira da Fasnet e reconhecer quem fala pelo que conta', chunks: [{ t: 'Narri', pt: 'grito da Fasnet (o Narr chama)' }, { t: 'Narro', pt: 'resposta ao "Narri"' }, { t: 'Larve', pt: 'máscara de madeira da Fasnet' }, { t: 'Wecker', pt: 'despertador' }, { t: 'zu', pt: 'fechado(a)' }, { t: 'bellt', pt: 'late' }], gramatica: '"Narri – Narro" é o grito da Fasnet alemânica; "Helau" e "Alaaf" são de outros carnavais (Mainz, Colônia).', requer: ['de.A0.saudar'] },
 ]
 
 export const unitById = (id: string) => UNITS.find(u => u.id === id)

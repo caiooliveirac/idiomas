@@ -4,6 +4,7 @@ import { WORLD_EVENTS, abertoAgora, activeEvents, eventById, eventName, feriadoB
 import { LUGARES, ROTINAS, ondeEsta, proximaVez, quandoPt } from './routines'
 import { AVISOS, AVISOS_EVENTO, AVISO_MINKA, cleanVisto, mural, novidades, semana } from './acontecimentos'
 import { MINKA_LINES, minkaLineFor, minkaQuest } from './packs/cidade-minka'
+import { FASNET_ID, FASNET_LINES, FASNET_MEMORIA, fasnetQuest } from './packs/festival-fasnet'
 import { VISITANTES_MUNDO, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
 import { options, start, step, type Ctx } from './quest'
@@ -191,5 +192,54 @@ describe('a gata da Frau Sommer', () => {
         expect(bandIx(u.faixa)).toBeLessThanOrEqual(lvl === 'A0' ? 1 : 3)
       }
     }
+  })
+})
+
+describe('Fasnet nas Beizen', () => {
+  const q = fasnetQuest(), cat = WORLD_CATALOG
+  const play = (path: string[], ctx: Ctx = {}) => {
+    let run = start(q), inv: Inventory = emptyInventory()
+    for (const id of path) { const r = step(q, cat, run, inv, id, ctx); if (r.ok === false) throw new Error(`${id}: ${r.motivo}`); run = r.run; inv = r.inv }
+    return { run, inv }
+  }
+
+  it('passa no validador e está no diário', () => {
+    expect(validate(q, cat).erros).toEqual([])
+    expect(storyOf(FASNET_ID, 'B1')?.def.id).toBe(FASNET_ID)
+  })
+
+  it('na Fasnet (ou reprise) é a Beize; fora dela, o ensaio na Zunftstube', () => {
+    expect(options(q, start(q), emptyInventory()).find(o => o.edge.id === 'festival-beize')!.bloqueio).toMatch(/fasnet/)
+    expect(options(q, start(q), emptyInventory(), { eventos: worldNow(D(2027, 2, 5, 21)) }).find(o => o.edge.id === 'festival-beize')!.bloqueio).toBeNull()
+  })
+
+  it('três Larven reconhecidas: três Orden, o convite e a plaqueta; cada Narr lembra de você', () => {
+    const r = play(['festival-zunftstube', 'festival-narr1', 'festival-orden1', 'festival-narr2-ajuda', 'festival-orden2', 'festival-narr3', 'festival-orden3', 'festival-narro', 'festival-mitlaufen'])
+    expect(r.run.terminada).toBe(true)
+    expect(r.inv.items['festival-orden']).toBe(3)
+    expect(r.inv.items['festival-plakette']).toBe(1)
+    for (const n of q.nos) for (const e of n.saidas) if (e.lembra) expect(FASNET_MEMORIA[e.lembra.npc]?.[e.lembra.fato], e.id).toBeTruthy()
+  })
+
+  it('sem acertar ninguém, a meia-noite termina a noite (nunca preso)', () => {
+    const r = play(['festival-zunftstube', 'festival-mitternacht'])
+    expect(r.run.terminada).toBe(true)
+    expect(r.inv.items['festival-kuechli']).toBe(1)
+  })
+
+  it('falas: unidades no texto, i+1, porquê por opção; o hábito de cada Narr bate com a rotina dele', () => {
+    for (const l of FASNET_LINES) for (const [lvl, v] of Object.entries(l.nivel)) {
+      expect(v.porque.length, l.id).toBe(v.opcoes.length)
+      if (l.modalidade === 'falar') expect(v.opcoesGlosa?.length, l.id).toBe(v.opcoes.length)
+      for (const id of v.ensina) {
+        const u = unitById(id)!
+        expect(u.chunks.some(c => [v.fala, ...v.opcoes].some(t => hasChunk(t, c.t))), `${l.id}/${lvl}: ${id}`).toBe(true)
+        expect(bandIx(u.faixa)).toBeLessThanOrEqual(lvl === 'A0' ? 1 : 3)
+      }
+    }
+    // a rotina confirma a pista: feirante na banca de manhã, antiquário fora da loja na segunda, vizinha no Stadtgarten às 7h
+    expect(ondeEsta('frau-yilmaz', D(2026, 12, 5, 7))!.lugar.id).toBe('muensterplatz')
+    expect(ondeEsta('herr-brandt', D(2026, 12, 7, 11))!.lugar.id).not.toBe('antiquariat')
+    expect(ondeEsta('frau-keller', D(2026, 12, 5, 7, 15))!.lugar.id).toBe('stadtgarten')
   })
 })
