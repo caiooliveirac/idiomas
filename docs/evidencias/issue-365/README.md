@@ -30,9 +30,19 @@ O script usa apenas o servidor local. O mock substitui a capacidade `sample`, n�
 ## Testes automatizados
 
 ```bash
-npx vitest run src/lib/rpg/diretor --reporter=verbose
+npx vitest run src/lib/rpg/diretor --reporter=verbose --maxWorkers=1
 ```
 
 **45 testes em 3 arquivos, verdes** (17 preexistentes + 28 novos). O teste novo usa stub de `askJSON` e o store/log W01 reais com localStorage em memória. Além da diferença em 2 sementes mantendo grafo/fatos/prêmios, verifica 15 adulterações rejeitadas, recuperação exata de IDs da origem, limite/contexto CEFR, respeito à agenda de vencidos, recarga sem IA, cota concorrente e virada de dia, fallback por indisponibilidade, resposta tardia, evidência assistida/independente e dedup entre dois passos/replay. Proteções estruturais e semânticas (molduras fechadas), não aferição de qualidade linguística de modelo real.
 
 Spec: [W24-narrador-diretor.md](../../specs/W24-narrador-diretor.md).
+
+## Verificação completa final
+
+```bash
+VITEST_MAX_WORKERS=1 npm run check -- --testTimeout=30000 && npm run build
+```
+
+**Exit 0** — TypeScript, lint, 136 arquivos de teste, **1581 testes aprovados e 3 ignorados preexistentes**, build singlefile, SW e Artifact. `dist/artifact.html` = 9.466.189 bytes (abaixo de 16 MB). [Saída da verificação](verificacao.txt). Não houve publicação.
+
+A primeira rodada de `npm run check && npm run build` com 1 worker atingiu timeout preexistente de 5 s em `relogio.test.ts` e apontou a marcação dos ciclos da nova spec. Corrigi a marcação, `specs.test.ts` passou 28/28; `relogio.test.ts` isolado passou 10/10. A repetição com 5 s atingiu o teste pesado preexistente de `stories.test.ts` (6,7 s); a mesma validação voltou a exceder o limite no grupo focal sob carga. A verificação final aumentou **apenas** o timeout na CLI para 30 s, sem mudar configuração, testes preexistentes ou pular asserts. O orquestrador ainda roda o check padrão na integração.
