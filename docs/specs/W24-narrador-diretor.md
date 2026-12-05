@@ -1,6 +1,6 @@
 # W24 · Narrador e vocabulário situado (#342, t6/#365)
 
-[RPG-08/09/10/21b/22–28](../rpg-visao-backlog.md), complemento à [espinha do Diretor](W24-diretor-de-mundo.md) (D-95). Fatia pessoal no Artifact/site; não substitui W09, nem cria outro agendador. A pesquisa de #173/PR #193 (disponível nesta base pelo histórico em `git show 14ff415:docs/specs/W24/pesquisa-diretor.md` e `docs/missoes/issue-168/r2t2.md`) já comparou provedor, custos, gates e persistência. Aplicamos o caminho **zero chave: template determinístico + sample + cache + fallback**, sem nova pesquisa de preço/API ou infraestrutura. A execução é local, não uma autoridade de servidor distribuída; D-95 continua a governar recompensas.
+[RPG-08/09/10/21b/22–28](../rpg-visao-backlog.md), complemento à [espinha do Diretor](W24-diretor-de-mundo.md) (D-103). Fatia pessoal no Artifact/site; não substitui W09, nem cria outro agendador. A pesquisa de #173/PR #193 (disponível nesta base pelo histórico em `git show 14ff415:docs/specs/W24/pesquisa-diretor.md` e `docs/missoes/issue-168/r2t2.md`) já comparou provedor, custos, gates e persistência. Aplicamos o caminho **zero chave: template determinístico + sample + cache + fallback**, sem nova pesquisa de preço/API ou infraestrutura. A execução é local, não uma autoridade de servidor distribuída; D-95 continua a governar recompensas.
 
 ## Contrato t6
 
@@ -26,7 +26,7 @@
 **Ciclo 1 — Segurança narrativa.** Reuso do contrato `QuestDef`/PilotLine, pesquisa #173 e catálogos → uma prosa livre poderia inventar um fato sem data, trocar o significado da pista ou conter glosa falsa mesmo com IDs corretos. Refino: gramática composicional fechada de molduras, pares de texto/glosa curados, comparação literal do conteúdo autoral, documento de fonte intocado, refs de fatos por ID; gate adversarial testado. A variedade principal permanece a combinação resolvida pelo núcleo; o modelo atua como diretor da realização textual, não como autor de fatos.
 **Ciclo 2 — Persistência e pedagogia.** Reuso do adaptador W01/`dueInText` → um callback tardio que grava o snapshot inteiro pode perder uma escolha; fazer outra revisão por fora do agendador ou contar ocorrência em variante não mostrada falsificaria evidência. Refino: cache lateral selado/reserva persistida, aplicação segura antes do primeiro passo, read-only do SRS, tecelagem curada independente da IA, detecção de palavra inteira, dedup de lema/artigo, identificação de variante pelo callback de unidades e evento contextual idempotente; tests de corrida, multi-step, replay e smoke real nos dois modos.
 
-Repos extras: #173 já pesquisou as alternativas de provedor, contratos, batch, persistência e gates, e #342 pede explicitamente não repetir essa pesquisa. Nesta parte a reutilização é a dos módulos internos W01/W15/D-95, do catálogo t2 e da cultura t3; novos repositórios não ajudariam a manter os contratos protegidos intactos.
+Repos extras: #173 já pesquisou as alternativas de provedor, contratos, batch, persistência e gates, e #342 pede explicitamente não repetir essa pesquisa. Nesta parte a reutilização é a dos módulos internos W01/W15/D-103, do catálogo t2 e da cultura t3; novos repositórios não ajudariam a manter os contratos protegidos intactos.
 
 ## Pendências / próxima ação
 

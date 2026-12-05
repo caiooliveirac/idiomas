@@ -1,6 +1,6 @@
 // Aba Cidade (frente "calendário, festivais e cidade viva"): Freiburg agora. O que está acontecendo hoje,
 // onde cada pessoa está neste minuto, o mural da Münsterplatz e o que mudou desde a sua última visita.
-// Só mostra; as regras ficam em calendar.ts, routines.ts e acontecimentos.ts. Nada aqui paga XP (D-84).
+// As regras ficam em calendar.ts, routines.ts, acontecimentos.ts, residentes.ts e moradores.ts. Nada aqui paga XP (D-84).
 import { useEffect, useMemo, useState } from 'react'
 import { app } from '../../../state'
 import { speak } from '../../../lib/claude'
@@ -23,6 +23,9 @@ import './aventuras.css'
 import type { SessaoDiretor } from '../useSessaoDiretor'
 import type { Level } from '../../../lib/languages'
 import * as db from '../../../lib/store'
+import { VISITANTE, loadResidentes, saveResidentes, visitanteAgora, type ResidentesSave } from '../../../lib/rpg/moradores'
+import { MoradoraDaCidade, VisitanteDaCidade } from './CityResidents'
+import { ConviteVizinhoCidade } from './CityNeighborInvite'
 
 const REGIAO = 'de-altstadt'
 const hm = (d: Date) => `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`
@@ -90,7 +93,33 @@ export function City({ onPlay, onAventura, diretor }: { onPlay: (questId: string
   const [minkaFeita, setMinkaFeita] = useState<boolean | null>(null)
   const [news, setNews] = useState<Novidade[] | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
+  const [residentes, setResidentes] = useState<ResidentesSave | null>(null)
+  const [tentativa, setTentativa] = useState(0)
+  const [ocupado, setOcupado] = useState(false)
+  const [erro, setErro] = useState('')
+  const [visitanteAberto, setVisitanteAberto] = useState(false)
   useEffect(() => { loadRun(minkaQuest()).then(r => setMinkaFeita(r.terminada)).catch(() => setMinkaFeita(false)) }, [])
+  useEffect(() => {
+    let ativa = true
+    loadResidentes(new Date()).then(st => { if (ativa) setResidentes(st) })
+      .catch(() => { if (ativa) setErro('Não foi possível carregar os moradores.') })
+    return () => { ativa = false }
+  }, [tentativa])
+
+  const atualizar = async (mudar: (st: ResidentesSave) => ResidentesSave) => {
+    setOcupado(true)
+    setErro('')
+    try {
+      const st = await saveResidentes(agora, mudar)
+      setResidentes(st)
+      return st
+    } catch {
+      setErro('Não foi possível salvar a conversa. Tente de novo.')
+      return null
+    } finally {
+      setOcupado(false)
+    }
+  }
   const dia = iso(agora)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const avisos = useMemo(() => minkaFeita === null ? [] : mural(agora, { minkaFeita }), [minkaFeita, dia])
@@ -116,6 +145,7 @@ export function City({ onPlay, onAventura, diretor }: { onPlay: (questId: string
     .sort((a, b) => situacao(b.npc).length - situacao(a.npc).length)
   const noticias = [...novidadesDiretor(diretor?.estado?.visita), ...(news || [])]
   const tappable = app.global.current === 'de'
+  const temRecado = residentes && !residentes.visita.anotacao && visitanteAgora(residentes, agora).tipo === 'recado'
   const rua = ouvidos(agora)
   const lugaresAtuais = [...new Set([
     ...pessoas.filter(r => !VISITANTES_MUNDO[r.npc] || hoje.some(e => e.id === VISITANTES_MUNDO[r.npc]))
@@ -129,10 +159,27 @@ export function City({ onPlay, onAventura, diretor }: { onPlay: (questId: string
     <div className="grid gap-4">
       <p className="text-[14px] text-muted">Freiburg, {DIAS_PT[agora.getDay()]}, {dataPt(agora)} · {hm(agora)} · {MOMENTOS[momento(agora)]}. O relógio da cidade é o do seu aparelho.</p>
 
-      {noticias.length > 0 && <section className="card p-3 grid gap-1">
-        <h3 className="display text-[17px]">Desde a sua última visita</h3>
+      {(temRecado || noticias.length > 0) && <section className="card p-3 grid gap-1" aria-labelledby="cidade-novidades">
+        <h3 id="cidade-novidades" className="display text-[17px]">Novidades</h3>
+        {temRecado && <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="text-[14px]">{VISITANTE.nome} deixou um recado no café. O caderno continua lá.</p>
+          <button type="button" className="btn sm" aria-controls="cidade-visitante" onClick={() => {
+            setVisitanteAberto(true)
+            const visita = document.getElementById('cidade-visitante')
+            visita?.focus({ preventScroll: true })
+            visita?.scrollIntoView({ block: 'start' })
+          }}>Abrir o recado</button>
+        </div>}
         {noticias.map((n, i) => <p key={i} className="text-[14px]">{n.texto}</p>)}
       </section>}
+
+      {erro && <p className="text-[14px]" role="alert">{erro}</p>}
+      {residentes ? <>
+        <ConviteVizinhoCidade residentes={residentes} agora={agora} />
+        <MoradoraDaCidade st={residentes} agora={agora} ocupado={ocupado} atualizar={atualizar} />
+        <VisitanteDaCidade st={residentes} agora={agora} ocupado={ocupado} atualizar={atualizar} aberto={visitanteAberto} onAbrir={setVisitanteAberto} />
+      </> : erro ? <button type="button" className="btn sm justify-self-start" onClick={() => { setErro(''); setTentativa(n => n + 1) }}>Tentar de novo</button>
+        : <p className="text-[13px] text-muted" role="status">Carregando moradores…</p>}
 
       <section className="grid gap-2">
         <h3 className="display text-[17px]">Hoje na cidade</h3>

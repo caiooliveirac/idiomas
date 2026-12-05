@@ -1,0 +1,221 @@
+{
+  "_nota": "Ficção. O cachorro acompanha apenas se houver acordo do vizinho responsável e disposição do cão. O primeiro capítulo está concluído no snapshot. Referências de cena e ações externas ao quadro são dados de teste para a próxima simulação.",
+  "bond": {
+    "v": 1,
+    "id": "vinculo-cao",
+    "rev": 3,
+    "owner": {"worldId": "mundo-fixture", "playerId": "jogador-fixture", "characterId": "personagem-fixture"},
+    "other": {"kind": "companion", "id": "cao-fixture"},
+    "kind": "animal",
+    "consent": {"player": "accepted", "other": "accepted"},
+    "preferences": {
+      "player": {"invites": true, "accompaniment": true, "topics": ["passeio"]},
+      "other": {"topics": ["passeio"], "boundaries": ["descanso-do-cao"]}
+    },
+    "memoryPolicy": {"maxEntries": 3},
+    "memory": [
+      {
+        "v": 1,
+        "id": "lemb-passeio",
+        "bondId": "vinculo-cao",
+        "causeEventId": "ev-lemb-passeio",
+        "tick": 8,
+        "kind": "shared_experience",
+        "actors": [{"kind": "player", "id": "personagem-fixture"}, {"kind": "companion", "id": "cao-fixture"}],
+        "factId": "pista-da-praca"
+      }
+    ],
+    "requests": [
+      {
+        "id": "outro-passeio",
+        "proposedBy": {"kind": "npc", "id": "vizinho-fixture"},
+        "topic": "passeio",
+        "reasonFact": "pista-da-praca",
+        "state": "offered",
+        "offeredTick": 8,
+        "preferredTick": 10,
+        "whenLate": {"action": "reschedule", "ref": "remarcar-outro-passeio"},
+        "decline": {
+          "reasonFact": "jogador-prefere-ir-so",
+          "alternativeRef": "ler-quadro-avisos",
+          "boundary": "situational"
+        }
+      }
+    ]
+  },
+  "companion": {
+    "v": 1,
+    "id": "cao-fixture",
+    "bondId": "vinculo-cao",
+    "guardianNpcId": "vizinho-fixture",
+    "home": "casa-do-vizinho-fixture",
+    "state": "resting",
+    "helps": [{"action": "farejar-pista", "alternativeEdge": "ler-quadro-avisos"}]
+  },
+  "clock": {"tick": 8, "paused": true},
+  "arc": {
+    "v": 1,
+    "id": "passeio-combinado",
+    "version": 1,
+    "theme": "vinculos",
+    "tags": ["passeio"],
+    "mechanic": "passeio-observacao",
+    "templateId": "passeio-observacao",
+    "objectiveKey": "reencontrar-cao",
+    "chapters": [
+      {
+        "id": "caminhada",
+        "quest": {"id": "passear-fixture", "version": 1},
+        "requiresFacts": [],
+        "endsWithFacts": ["pista-da-praca"],
+        "next": ["reencontro"],
+        "recap": {"factId": "convite-passeio", "nextAction": "escolher-trajeto"}
+      },
+      {
+        "id": "reencontro",
+        "quest": {"id": "reencontrar-fixture", "version": 1},
+        "requiresFacts": ["pista-da-praca"],
+        "endsWithFacts": ["reencontro-encerrado"],
+        "next": [],
+        "recap": {"factId": "pista-da-praca", "nextAction": "oferecer-reencontro"}
+      }
+    ],
+    "entryChapter": "caminhada",
+    "sources": [{"id": "passeio-combinado-ficcao", "kind": "ficcao", "title": "Situação inventada para a fixture."}]
+  },
+  "arcRun": {
+    "v": 1,
+    "id": "passeio-combinado-run-fixture",
+    "arc": {"id": "passeio-combinado", "version": 1},
+    "owner": {"worldId": "mundo-fixture", "playerId": "jogador-fixture", "characterId": "personagem-fixture"},
+    "rev": 2,
+    "chapter": "reencontro",
+    "checkpoint": null,
+    "completedChapters": ["caminhada"],
+    "status": "paused"
+  },
+  "recap": {"text": "Hier haben wir den Zettel gefunden.", "glossPt": "Foi aqui que encontramos o bilhete."},
+  "cases": [
+    {
+      "id": "recarga-apos-ausencia",
+      "elapsedRealDays": 14,
+      "expect": {
+        "tick": 8,
+        "bondRev": 3,
+        "requestState": "offered",
+        "companionState": "resting",
+        "chapter": "reencontro",
+        "memoryId": "lemb-passeio"
+      }
+    },
+    {
+      "id": "recusar-passeio",
+      "action": "recusar-outro-passeio",
+      "expect": {"requestState": "declined", "consentPlayer": "accepted", "alternative": "ler-quadro-avisos"}
+    },
+    {
+      "id": "cuidado-imediato",
+      "action": "encaminhar-atendimento-ficticio",
+      "setup": {
+        "challengeAvailable": false,
+        "languageAvailable": false,
+        "coin": 0,
+        "items": [],
+        "skillAvailable": false,
+        "bondActive": false,
+        "guardianAvailable": false,
+        "clockPaused": true,
+        "online": false
+      },
+      "expect": {
+        "companionState": "in_care",
+        "challengePrerequisites": [],
+        "coinSpent": 0,
+        "learningEvents": 0,
+        "followUpOptional": "levar-manta"
+      }
+    }
+  ],
+  "historiaLocal": {
+    "_nota": "Casos de design da história em ../historia-cao-vizinho.md, separados do arco curto do snapshot acima. Eles fixam entradas e expectativas para a simulação. IDs, nomes e valores são provisórios.",
+    "name": "Flocke",
+    "eligibleMemoryFactIds": ["banco-da-pausa", "manta-usada-na-soleira", "reencontro-com-cao"],
+    "pausedSnapshot": {
+      "clock": {"tick": 8, "paused": true},
+      "arcRun": {
+        "v": 1,
+        "id": "um-banco-na-praca-run-fixture",
+        "arc": {"id": "um-banco-na-praca", "version": 1},
+        "owner": {"worldId": "mundo-fixture", "playerId": "jogador-fixture", "characterId": "personagem-fixture"},
+        "rev": 3,
+        "chapter": "manta-opcional",
+        "checkpoint": {"questRunId": "manta-run-fixture", "node": "oferta-da-manta"},
+        "completedChapters": ["volta-da-banca", "atendimento-imediato"],
+        "status": "paused"
+      },
+      "companionState": "resting",
+      "facts": ["volta-acompanhada", "banco-da-pausa", "atendimento-confirmado", "cao-em-casa"],
+      "memoryFactIds": ["banco-da-pausa"],
+      "request": {
+        "id": "levar-manta",
+        "proposedBy": {"kind": "npc", "id": "vizinho-fixture"},
+        "topic": "conforto",
+        "reasonFact": "cao-em-casa",
+        "state": "offered",
+        "offeredTick": 8,
+        "decline": {"reasonFact": "jogador-dispensou-manta", "alternativeRef": "combinar-reencontro", "boundary": "situational"}
+      },
+      "recap": {
+        "text": "Flocke ist wieder zu Hause.",
+        "glossPt": "Flocke já está em casa.",
+        "nextAction": "ver-ou-dispensar-manta"
+      }
+    },
+    "cases": [
+      {
+        "id": "dias-reais-nao-avancam-arco",
+        "setup": {"elapsedRealDaysEach": [1, 7, 60], "startAt": "pausedSnapshot"},
+        "expect": {"snapshotUnchanged": true, "newWorldEvents": 0, "newLearningEvents": 0}
+      },
+      {
+        "id": "pular-cena-de-atendimento",
+        "action": "pular-cena",
+        "setup": {"basedOnCase": "cuidado-imediato", "chapter": "atendimento-imediato"},
+        "expect": {"careStartedBeforeSkip": true, "careStarts": 1, "safeReturnHome": true, "learningEvents": 0}
+      },
+      {
+        "id": "recarga-durante-atendimento",
+        "setup": {"basedOnCase": "cuidado-imediato", "reloadAtEach": ["antes-de-confirmar", "apos-confirmar"]},
+        "expect": {"careStarts": 1, "companionState": "in_care", "challengePrerequisites": [], "learningEvents": 0}
+      },
+      {
+        "id": "dispensar-manta",
+        "action": "dispensar-manta",
+        "expect": {"chapter": "combinar-reencontro", "companionState": "resting", "comfortItemsPlaced": 0}
+      },
+      {
+        "id": "rotas-da-manta",
+        "setup": {"chapter": "manta-opcional"},
+        "routes": [
+          {"id": "compra", "source": "banca-da-feirante", "requires": ["saldo", "banca-aberta"], "effect": "compra-registrada"},
+          {"id": "troca", "source": "caixa-de-trocas", "requires": ["postal-repetido", "feirante-aceitou"], "effect": "postal-trocado"},
+          {"id": "descoberta-de-fornecedor", "source": "caixa-de-retiradas", "requires": [], "effect": "fornecedor-no-diario"},
+          {"id": "pedir-ajuda", "source": "casa-do-vizinho", "requires": ["vizinho-aceitou"], "effect": "emprestimo-combinado"}
+        ],
+        "expectAfterPlacement": {"chapter": "combinar-reencontro", "companionState": "resting", "comfortItemsPlaced": 1}
+      },
+      {
+        "id": "retirada-guiada-sem-recursos",
+        "setup": {"coin": 0, "hasSwapItem": false, "traderAvailable": false, "guardianAvailable": false, "languageAvailable": false},
+        "action": "seguir-indicacao-no-quadro",
+        "expect": {"mantaSource": "caixa-de-retiradas", "supplierKnown": "feirante-fixture", "coinSpent": 0, "learningEvents": 0}
+      },
+      {
+        "id": "recarga-apos-compra-da-manta",
+        "setup": {"chapter": "manta-opcional", "node": "manta-adquirida", "purchaseConfirmed": true},
+        "action": "recarregar-e-repetir-compra",
+        "expect": {"chapter": "manta-opcional", "node": "manta-adquirida", "debits": 1, "mantaAcquisitions": 1, "nextAction": "colocar-manta-na-soleira"}
+      }
+    ]
+  }
+}

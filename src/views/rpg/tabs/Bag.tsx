@@ -10,11 +10,9 @@ import { logEvent } from '../../../lib/events'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { count, type Inventory, type OpResult } from '../../../lib/rpg/items'
-import { progress } from '../../../lib/rpg/collections'
-import { MAP_COLLECTION } from '../../../lib/rpg/pilot'
 import { shuffled } from '../../../lib/rpg/pilotLines'
 import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
-import { registrar, type Provenance } from '../../../lib/rpg/provenance'
+import { registrar, type Origin, type Provenance } from '../../../lib/rpg/provenance'
 import { efetivos, nivel, SKILLS, type SkillLog } from '../../../lib/rpg/skills'
 import { bonusClasse, type Classe } from '../../../lib/rpg/classes'
 import { loadClasse } from '../../../lib/rpg/bancadaSave'
@@ -23,12 +21,21 @@ import {
   kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
   colher, comprarPapel, comprarPassagem, correio, naFranca, naPrensa, papelDoLivro, prensar, prontaEm, repetidoDaGreta, retirar,
   anuncioDoDia, atender, atendeu, servem,
+  grabbelDoDia, grabbelFeito, grabbeln, descartavelPorAvaliacao,
   berthierNaFeira, encomendaCompleta, encomendaEntregue, entregarEncomenda,
   comprarTroedel, comprouTroedel, falaDoFecho, pechinchar, precoCombinado, troedelDoDia, responderFala, falasFeitas, acertosDoDia,
 } from '../../../lib/rpg/economia'
 import { BERTHIER_FIM, ENCOMENDAS } from '../../../lib/rpg/packs/loot-berthier'
+import { PRECO_GRABBEL } from '../../../lib/rpg/packs/loot-stempel'
 import { PAPEL, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada, type Planta } from '../../../lib/rpg/packs/loot-herbario'
 import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
+
+import { Inventario } from '../inventario/Inventario'
+import { Lojas } from '../inventario/Lojas'
+import type { RegistroPosse } from '../inventario/useHistorico'
+import { saveCasa } from '../../../lib/rpg/casa'
+import { flushDelayed } from '../../../lib/store'
+import type { AcaoHistorico, ContextoPosse, Efeito } from '../../../lib/rpg/inventario/acoes'
 
 const CAT = WORLD_CATALOG
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
@@ -38,6 +45,9 @@ const semIsso = (t: string) => t.replace(/^Isso: /, '')
 
 export interface BagProps {
   inv: Inventory
+  registro: RegistroPosse
+  inspecionar?: string
+  onDireta?: () => void
   prov?: Provenance
   skills?: SkillLog
   /** grava inventário, procedência e skills (a Aventura salva) */
@@ -46,11 +56,11 @@ export interface BagProps {
   onLembrar?: (npc: string, fato: string) => void
 }
 
-type Sub = 'rua' | 'feira' | 'albuns' | 'bolsa'
-type Open = { key: string; fala: LootFala; lingua?: 'de' | 'fr'; then: (assistida: boolean, tentativas: number) => void; tentativa?: (certa: boolean) => void }
+type Sub = 'rua' | 'feira' | 'lojas' | 'albuns' | 'bolsa'
+type Open = { key: string; fala: LootFala; lingua?: 'de' | 'fr'; then: (assistida: boolean, tentativas: number, escolha: number) => void; tentativa?: (certa: boolean) => void; umaVez?: boolean; riscada?: number | null }
 
-export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagProps) {
-  const [sub, setSub] = useState<Sub>(onChange ? 'rua' : 'bolsa')
+export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar, registro, inspecionar, onDireta }: BagProps) {
+  const [sub, setSub] = useState<Sub>(inspecionar || !onChange ? 'bolsa' : 'rua')
   const [open, setOpen] = useState<Open | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [lidoFaller, setLidoFaller] = useState<string | null>(null)
@@ -59,6 +69,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const [lidasEnc, setLidasEnc] = useState<string[]>([])
   // traduzir ou tocar numa palavra da placa conta como ajuda: a leitura sai como assistida
   const [kisteAjuda, setKisteAjuda] = useState(false)
+  const { hist, registrar: registrarPosse } = registro
   const [cidade, setCidade] = useState<'de' | 'fr'>('de')
   const dia = hoje()
   // Avaliação efetiva: nível das ações + lupa (equipamento) + ofício de aprendiz, como na bancada
@@ -74,20 +85,37 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const barg = ef.barganha || 0
 
   // aplica uma operação, registra a procedência do que chegou e conta a ação para as skills
-  const apply = (r: OpResult, origem: { lugar: string; com?: string }, treino?: { chave: string; skills: string[] }, okMsg?: string) => {
+  const apply = (r: OpResult, origem: { lugar: string; com?: string }, treino?: { chave: string; skills: string[] }, okMsg?: string, contexto?: ContextoPosse, origemCompleta?: Origin) => {
     if (r.ok === false) { setMsg(r.motivo); return false }
     if (r.repetida) return true
-    const pv = registrar(prov, inv, r.inv, CAT, { quando: dia, lugar: origem.lugar, regiao: 'de-altstadt', quest: 'loot', titulo: 'Achados de Freiburg', com: origem.com })
+    if (!onChange || !hist) return false
+    const o = origemCompleta || { quando: dia, lugar: origem.lugar, regiao: 'de-altstadt', quest: 'loot', titulo: 'Achados de Freiburg', com: origem.com }
+    const pv = registrar(prov, inv, r.inv, CAT, o)
     let sk = skills
     if (treino) {
       sk = treinar(skills, treino.chave, treino.skills)
       const subiu = SKILLS.filter(x => nivel(sk, x.id) > nivel(skills, x.id))
       if (subiu.length) okMsg = `${okMsg ? okMsg + ' ' : ''}${subiu.map(x => `${x.nome} subiu para ${nivel(sk, x.id)}.`).join(' ')}`
     }
-    onChange?.(r.inv, pv, sk)
+    onChange(r.inv, pv, sk)
+    const id = r.inv.ops[r.inv.ops.length - 1] || ''
+    const acao: AcaoHistorico = id.startsWith('loot:venda:') ? 'vender' :
+      id.startsWith('loot:compra:') ? 'comprar' : id.startsWith('loot:troca:') ? 'trocar' :
+      id === 'loot:chave:devolver' ? 'entregar' : id.startsWith('montar:') ? 'usar' : 'obter'
+    registrarPosse(inv, r.inv, contexto || { ...o, acao }, pv)
     const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
     setMsg([okMsg, ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => id === 'euro' ? `${d} €` : `${d > 1 ? d + '× ' : ''}${glosa(id)}`).join(', ') + '.' : ''].filter(Boolean).join(' ') || null)
     return true
+  }
+  const aplicarEfeito = (ef: Efeito) => {
+    if (ef.resultado.ok === false) { setMsg(ef.resultado.motivo); return false }
+    if (ef.resultado.repetida || !onChange || !hist) return false
+    if (ef.casa) saveCasa(ef.casa)
+    const treino = ef.contexto.acao === 'vender' && ef.contexto.item ? { chave: `loot:venda:${ef.contexto.item}`, skills: ['avaliacao'] } : undefined
+    const ok = apply(ef.resultado, ef.contexto, treino, ef.mensagem, ef.contexto, ef.origem)
+    if (ok && ef.lembrar) { onLembrar?.(ef.lembrar.npc, ef.lembrar.fato); flushDelayed() }
+    if (ok) setMsg(null) // a ficha e a loja apresentam a confirmação junto à ação
+    return ok
   }
   const evid = (key: string, assistida: boolean, tentativas: number, lingua: 'de' | 'fr' = 'de') => logEvent({
     kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `loot/${key}`, hints: assistida ? 1 : 0,
@@ -111,7 +139,8 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
       then: () => pechincha(passo + 1) })
   }
 
-  if (open) return <LootChallenge key={open.key} fala={open.fala} lingua={open.lingua || 'de'} onTentativa={open.tentativa} onBack={() => setOpen(null)} onDone={(a, t) => { evid(open.key, a, t, open.lingua); setOpen(null); open.then(a, t) }} />
+  if (!hist) return <p className="text-muted">Abrindo a bolsa…</p>
+  if (open) return <LootChallenge key={open.key} fala={open.fala} lingua={open.lingua || 'de'} onTentativa={open.tentativa} umaVez={open.umaVez} riscada={open.riscada} onBack={() => setOpen(null)} onDone={(a, t, e) => { evid(open.key, a, t, open.lingua); setOpen(null); open.then(a, t, e) }} />
 
   const euros = count(inv, 'euro')
   const k = kisteDoDia(dia)
@@ -129,13 +158,14 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
 
   return (
     <div className="grid gap-3">
-      {onChange && <div className="seg" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+      {onChange && <div className="seg inv-bag-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
         <button aria-pressed={sub === 'rua'} onClick={() => { setSub('rua'); setMsg(null) }}>Rua</button>
-        <button aria-pressed={sub === 'feira'} onClick={() => { setSub('feira'); setMsg(null) }}>Feira e antiquário</button>
+        <button aria-label="Feira e antiquário" aria-pressed={sub === 'feira'} onClick={() => { setSub('feira'); setMsg(null) }}><span className="inv-feira-desktop">Feira e antiquário</span><span className="inv-feira-mobile">Feira</span></button>
+        <button aria-pressed={sub === 'lojas'} onClick={() => { setSub('lojas'); setMsg(null) }}>Lojas</button>
         <button aria-pressed={sub === 'albuns'} onClick={() => { setSub('albuns'); setMsg(null) }}>Álbuns{cols.some(c => c.completa && count(inv, c.def.produto) === 0 && !inv.ops.includes(`montar:${c.def.id}`)) ? ' ·' : ''}</button>
         <button aria-pressed={sub === 'bolsa'} onClick={() => { setSub('bolsa'); setMsg(null) }}>Inventário</button>
       </div>}
-      {msg && <p className="text-[14px] rounded-lg px-3 py-2 border">{msg}</p>}
+      {msg && <p className="text-[14px] rounded-lg px-3 py-2 border" role="status">{msg}</p>}
 
       {sub === 'rua' && onChange && <div className="flex flex-wrap gap-2">
         <button className="btn sm" aria-pressed={cidade === 'de'} onClick={() => setCidade('de')}>Freiburg</button>
@@ -230,6 +260,16 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
                 {ja ? <span className="block text-[12.5px] text-muted">comprado hoje</span> : euros < o.preco ? <span className="block text-[12.5px] text-muted">dinheiro insuficiente: venda algo ao Herr Brandt ou procure nas caixas da rua</span> : null}</span>
             </button>
           })}
+          <div className="grid gap-1 mt-1">
+            <p className="text-[14px]"><b>Caixa de envelopes velhos</b> · {PRECO_GRABBEL} € por tentativa, uma por dia. Um tem carimbo especial.</p>
+            {grabbelFeito(inv, dia) ? <p className="text-[13.5px] text-muted">Você já tirou o envelope de hoje. Amanhã ela traz outros três.</p>
+              : <button className="btn justify-start text-left" disabled={euros < PRECO_GRABBEL} onClick={() => setOpen({ key: `grabbel/${dia}`, fala: grabbelDoDia(dia).fala, umaVez: true, riscada: descartavelPorAvaliacao(aval),
+                  // a escolha grava (e cobra) no primeiro clique, antes de revelar a resposta: sair da tela não desfaz
+                  tentativa: certa => { const { inv: i, apply: ap } = atual.current; ap(grabbeln(i, dia, certa ? 0 : 1, CAT), { lugar: 'banca da Frau Wössner', com: 'loot-frau-woessner' }, certa ? { chave: `loot:grabbel:${grabbelDoDia(dia).especial.item}`, skills: ['avaliacao'] } : undefined, certa ? '„Gutes Auge!" (Bom olho!)' : '„Nächstes Mal vielleicht." (Quem sabe na próxima.)') },
+                  then: () => {} })}>
+                <Icon n="scroll" size={18} /><span>Ler os carimbos e tirar um envelope<span className="block text-[12.5px] text-muted">{euros < PRECO_GRABBEL ? 'falta 1 €' : 'só vale a primeira escolha'}</span></span>
+              </button>}
+          </div>
         </section>
 
         {(() => {
@@ -344,7 +384,8 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
         </section>}
       </>}
 
-      {sub === 'bolsa' && <Inventario inv={inv} />}
+      {sub === 'lojas' && <Lojas inv={inv} onEfeito={aplicarEfeito} onInventario={() => { setSub('bolsa'); setMsg(null) }} />}
+      {sub === 'bolsa' && <Inventario inicial={inspecionar} onDireta={onDireta} inv={inv} prov={prov} hist={hist} avaliacao={aval} onEfeito={onChange && aplicarEfeito} />}
     </div>
   )
 }
@@ -358,7 +399,8 @@ function Placa({ texto, traducao, onAjuda }: { texto: string; traducao?: string;
   </div>
 }
 
-function LootChallenge({ fala, lingua = 'de', onDone, onBack, onTentativa }: { fala: LootFala; lingua?: 'de' | 'fr'; onDone: (assistida: boolean, tentativas: number) => void; onBack: () => void; onTentativa?: (certa: boolean) => void }) {
+// umaVez: a primeira escolha vale (escolher um envelope); riscada: opção que a Avaliação descarta
+function LootChallenge({ fala, lingua = 'de', onDone, onBack, onTentativa, umaVez, riscada }: { fala: LootFala; lingua?: 'de' | 'fr'; onDone: (assistida: boolean, tentativas: number, escolha: number) => void; onBack: () => void; onTentativa?: (certa: boolean) => void; umaVez?: boolean; riscada?: number | null }) {
   const order = useMemo(() => shuffled(fala.fala, fala.opcoes.length), [fala.fala, fala.opcoes.length])
   const [helped, setHelped] = useState(false)
   const [wrong, setWrong] = useState<number[]>([])
@@ -366,6 +408,7 @@ function LootChallenge({ fala, lingua = 'de', onDone, onBack, onTentativa }: { f
   const who = fala.npc ? WORLD_NPCS[fala.npc] : null
   const glossFor = useMemo(() => glossForLine(lingua, fala.fala), [lingua, fala.fala])
   const last = wrong[wrong.length - 1]
+  const acabou = right || (!!umaVez && wrong.length > 0)
   return (
     <div className="grid gap-3">
       <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : fala.quem || 'Texto'} · {lingua === 'fr' ? 'francês' : 'alemão'}</p>
@@ -379,45 +422,22 @@ function LootChallenge({ fala, lingua = 'de', onDone, onBack, onTentativa }: { f
       </div>
       <p className="text-[15px]"><b>{fala.pergunta}</b></p>
       <div className="grid gap-2">
-        {order.map(i => <button key={i} className={'btn text-left justify-start' + (right && i === fala.certa ? ' y' : '')} disabled={(right && i !== fala.certa) || wrong.includes(i)} aria-pressed={right && i === fala.certa}
-          onClick={() => { if (right) return; if (!wrong.length) onTentativa?.(i === fala.certa); if (i === fala.certa) setRight(true); else setWrong([...wrong, i]) }}>{fala.opcoes[i]}</button>)}
+        {order.map(i => <button key={i} className={'btn text-left justify-start' + (right && i === fala.certa ? ' y' : '')} disabled={(acabou && i !== fala.certa && !wrong.includes(i)) || (right && i !== fala.certa) || (!umaVez && wrong.includes(i)) || (umaVez && acabou) || i === riscada} aria-pressed={right && i === fala.certa}
+          style={i === riscada ? { textDecoration: 'line-through', opacity: 0.5 } : undefined}
+          onClick={() => { if (acabou) return; if (!wrong.length) onTentativa?.(i === fala.certa); if (i === fala.certa) setRight(true); else setWrong([...wrong, i]) }}>{fala.opcoes[i]}</button>)}
       </div>
-      {!right && last !== undefined && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Não foi isso.</b> {fala.porque[last]} Tente de novo: errar aqui não tira nada.</p>}
+      {riscada != null && !acabou && <p className="text-[12.5px] text-muted">Com a sua Avaliação, você nota de cara que o riscado é um carimbo comum.</p>}
+      {!umaVez && !right && last !== undefined && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Não foi isso.</b> {fala.porque[last]} Tente de novo: errar aqui não tira nada.</p>}
+      {umaVez && !right && last !== undefined && <div className="grid gap-2">
+        <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Era comum.</b> {fala.porque[last]} O especial era: „{fala.opcoes[fala.certa]}". {(t => t.charAt(0).toUpperCase() + t.slice(1))(semIsso(fala.porque[fala.certa]))}</p>
+        <button className="btn justify-self-start" onClick={() => onDone(helped, 2, last)}>Continuar</button>
+      </div>}
       {right && <div className="grid gap-2">
         <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}><b>Certo.</b> {fala.porque[fala.certa]}</p>
-        <button className="btn justify-self-start" onClick={() => onDone(helped, wrong.length + 1)}>Continuar</button>
+        <button className="btn justify-self-start" onClick={() => onDone(helped, wrong.length + 1, fala.certa)}>Continuar</button>
       </div>}
-      {!right && <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>}
+      {!acabou && <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>}
     </div>
   )
 }
 
-function Inventario({ inv }: { inv: Inventory }) {
-  const items = Object.entries(inv.items)
-  const col = progress(inv, MAP_COLLECTION)
-  return (
-    <div className="grid gap-4">
-      <section>
-        <h3 className="display text-[17px] mb-2">Bolsa</h3>
-        {items.length === 0 ? <p className="text-muted">Vazia. Explore e converse para encontrar coisas.</p> : (
-          <ul className="grid gap-1.5">
-            {items.map(([id, n]) => {
-              const d = CAT.get(id)
-              return <li key={id} className="flex gap-2 items-baseline"><b>{id === 'euro' ? `€ ${n}` : n > 1 ? `${n}×` : '·'}</b><span>{d?.nome}</span><span className="text-muted text-[13px]">{d?.glosa}{d?.protegido ? ' · item de missão' : ''}</span></li>
-            })}
-          </ul>
-        )}
-      </section>
-      <section>
-        <h3 className="display text-[17px] mb-2">Coleção: {MAP_COLLECTION.nome}</h3>
-        <ul className="grid gap-1.5">
-          {MAP_COLLECTION.pecas.map(p => {
-            const tem = col.tem.includes(p.item)
-            return <li key={p.item} className="flex gap-2 items-baseline"><Icon n={tem ? 'check' : 'lock'} size={16} /><span>{tem ? CAT.get(p.item)?.glosa : `Falta · ${p.pista}`}</span></li>
-          })}
-        </ul>
-        {col.completa && <p className="mt-2 text-[13.5px]">Coleção completa: o mapa inteiro está na sua casa.</p>}
-      </section>
-    </div>
-  )
-}

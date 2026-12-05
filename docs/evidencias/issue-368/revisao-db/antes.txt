@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByRole('region', { name: 'Bilhete da Frau Sommer' }) to be visible
+
+    at conferirCasa (/work/repo/scripts/rpg/lanterna-e2e.mjs:133:19)
+    at cartaComBancoLento (/work/repo/scripts/rpg/lanterna-e2e.mjs:139:9)
+    at async sessao (/work/repo/scripts/rpg/lanterna-e2e.mjs:361:18)
+    at async file:///work/repo/scripts/rpg/lanterna-e2e.mjs:569:94 {
+  log: [
+    "  - waiting for getByRole('region', { name: 'Bilhete da Frau Sommer' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.23.0

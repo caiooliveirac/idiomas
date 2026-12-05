@@ -9,9 +9,11 @@
 // rotação fixa, e cada peça de coleção tem pelo menos duas formas de conseguir.
 import { applyOp, count, type Catalog, type Inventory, type OpResult } from './items'
 import { montar, progress } from './collections'
-import { KISTEN, anuncios, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
+import { KISTEN, anuncios, type LootFala, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
 import type { SkillLog } from './skills'
+import { OFERTAS_FREIBURG } from './packs/objetos-freiburg'
 import { ENCOMENDAS } from './packs/loot-berthier'
+import { COMUNS, ENVELOPE, PRECO_GRABBEL, SONDERSTEMPEL } from './packs/loot-stempel'
 import { eventById, inWindow } from './calendar'
 import { TROEDEL, TROEDEL_FECHA, TROEDEL_ITEMS, type Troedel } from './packs/loot-troedel'
 import { PAPEL, PAPEL_DO_LIVRO, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada } from './packs/loot-herbario'
@@ -64,7 +66,17 @@ export const devolverChave = (inv: Inventory, cat: Catalog) =>
   applyOp(inv, { id: 'loot:chave:devolver', kind: 'usar', remove: { 'loot-schluessel': 1 }, add: { euro: FINDERLOHN } }, cat)
 export const chaveDevolvida = (inv: Inventory) => inv.ops.includes('loot:chave:devolver')
 
-export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog): OpResult {
+export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog, loja?: { id: string }): OpResult {
+  // Oferta fixa de estabelecimento: objeto + recibo entram na MESMA operação que paga o euro.
+  // O chamador escolhe a oferta (e verifica o calendário), não o preço nem o recibo.
+  // Postais conservam a regra diária.
+  if (loja) {
+    const o = OFERTAS_FREIBURG.find(x => x.item === item)
+    if (!o) return { ok: false, inv, motivo: 'essa loja não vende o objeto' }
+    if (inv.ops.includes(loja.id)) return { ok: true, inv, repetida: true }
+    if (cat.get(item)?.unico && count(inv, item)) return { ok: false, inv, motivo: 'você já possui esta peça única' }
+    return applyOp(inv, { id: loja.id, kind: 'comprar', remove: { euro: o.preco }, add: { [item]: 1, [o.recibo]: 1 } }, cat)
+  }
   const o = bancaDoDia(dia).find(x => x.item === item)
   if (!o) return { ok: false, inv, motivo: 'a Frau Wössner não tem esse postal hoje' }
   return applyOp(inv, { id: `loot:compra:${dia}:${item}`, kind: 'comprar', remove: { euro: o.preco }, add: { [item]: 1 } }, cat)
@@ -259,4 +271,29 @@ export const encomendaCompleta = (inv: Inventory) => ENCOMENDAS.every(e => encom
 export function receberPresente(inv: Inventory, cat: Catalog): OpResult {
   if (!encomendaCompleta(inv)) return { ok: false, inv, motivo: 'ainda faltam coisas da lista' }
   return applyOp(inv, { id: 'loot:encomenda:fim', kind: 'obter', add: { 'loot-kougelhopf-form': 1 } }, cat)
+}
+
+// ── Caixa de envelopes da Frau Wössner (fatia 6): raridade por descoberta. ──
+// Três envelopes por dia, um com carimbo especial (rotação fixa). Escolher é uma vez por dia e custa 1 €; o que
+// decide é ler o carimbo. Com Avaliação 1 ou mais, um dos comuns aparece riscado (você nota que é só data e hora).
+export function grabbelDoDia(dia: string) {
+  const i = diaIndex(dia)
+  const especial = SONDERSTEMPEL[i % SONDERSTEMPEL.length]
+  const comuns = [COMUNS[i % COMUNS.length], COMUNS[(i + 1) % COMUNS.length]]
+  const fala: LootFala = {
+    fala: 'Drei alte Briefe, ein Euro pro Griff. Einer hat einen Sonderstempel – aber welcher?',
+    glosa: 'Três cartas velhas, um euro por tentativa. Uma tem carimbo especial, mas qual?',
+    pergunta: 'Qual envelope você tira?',
+    opcoes: [especial.texto, ...comuns.map(c => c.texto)], certa: 0,
+    porque: [especial.porque, ...comuns.map(c => c.porque)], npc: 'loot-frau-woessner',
+  }
+  return { especial, fala }
+}
+export const descartavelPorAvaliacao = (avaliacao: number): number | null => (avaliacao >= 1 ? 1 : null)
+export const grabbelFeito = (inv: Inventory, dia: string) => inv.ops.includes(`loot:grabbel:${dia}`)
+export function grabbeln(inv: Inventory, dia: string, escolha: number, cat: Catalog): OpResult {
+  const { especial, fala } = grabbelDoDia(dia)
+  if (!(escolha >= 0 && escolha < fala.opcoes.length)) return { ok: false, inv, motivo: 'envelope inexistente' }
+  const item = escolha === fala.certa ? especial.item : ENVELOPE
+  return applyOp(inv, { id: `loot:grabbel:${dia}`, kind: 'comprar', remove: { euro: PRECO_GRABBEL }, add: { [item]: 1 } }, cat)
 }

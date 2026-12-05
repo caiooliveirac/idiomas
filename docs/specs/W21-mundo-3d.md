@@ -181,3 +181,20 @@ qualquer quest, evento do diretor ou relação que viole isso.
 
 Cachorro residente anda sempre com um dono figurante (coleira ou junto); o cão do jogador ou do vizinho é NPC âncora (nome e
 identidade fixos, RPG-29). Clipes do cachorro: Idle (Dog-Idle01), Walk e Run (do rig), Wave = abanar o rabo, Interact = receber carinho.
+
+## Luz e render (05/12/2026, frente gráfica separada)
+
+Diagnóstico com capturas a 390 px (iPhone 13, tela 3x) e 1440 px: o celular desenhava a 1x ou 1,75x (pela contagem de núcleos)
+sem antisserrilhado e sem sombra; o sol vinha de frente para a câmera inicial, então tudo o que se via estava na própria sombra.
+Evidências em `docs/evidencias/luz-render/`.
+
+- [x] Perfis puros em `src/views/world3d/renderProfile.ts` (testados): celular alto = até 2x, MSAA, sombra 1024 em ±15 m; leve = 1,5x sem sombra
+- [x] Resolução dinâmica: o pixel ratio desce em passos de 0,125 até o piso antes de desligar pós ou sombra; sobe de volta quando sobra quadro
+- [x] MSAA no canvas também no celular (GPU de ladrilho) e no Mundo (beta)
+- [x] Sol de três quartos por trás da câmera (céu e luz giram meia volta juntos), ~44°; menos preenchimento (hemi 0,3, ambiente 0,6, sol 3,8)
+- [x] Sombra presa à grade de texels; no celular o mapa é redesenhado um quadro sim, outro não
+- [ ] Medir FPS num celular real (SwiftShader só dá proporção: 2x com sombra ≈ 3,4× o custo de 1x sem sombra em pixels)
+- [x] Sombra de contato sob pessoas e bichos (`contactShadow.ts`, um quad por boneco): no lugar de AO no celular, ancora o pé no chão em todos os perfis
+- [x] Celular no alto igual ao desktop (Caio, 05/12: "roda bem"): pós com AO, brilho e vinheta, sombra macia 2048 em ±20 m, até 2,5x, árvores HD; a resolução dinâmica segue como rede
+- [x] Correção de cor no pós do desktop (`grade.ts`: saturação 1,12 e vinheta leve antes do ACES)
+- [x] Direção "Stylized Diorama" (05/12): calor e saturação no tone mapping (`installDioramaToneMapping`, custo zero, vale no celular); o passe do desktop ficou só com a vinheta

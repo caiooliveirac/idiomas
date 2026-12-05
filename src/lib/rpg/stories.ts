@@ -4,7 +4,8 @@
 // precisa editar a Aventura para pôr uma história nova no jogo.
 import { catalog, type ItemDef } from './items'
 import type { CollectionDef } from './collections'
-import type { QuestDef } from './quest'
+import type { ComponentType } from 'react'
+import type { Ctx, Edge, QuestDef, Run } from './quest'
 import { MAP_COLLECTION, PILOT_ITEMS, PILOT_NPCS, pilotQuest, type PilotLevel } from './pilot'
 import { lineFor as pilotLineFor, type PilotLine } from './pilotLines'
 import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna'
@@ -18,6 +19,7 @@ import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
 import { FESTIVAL_WICHTELN } from './packs/festival-wichteln'
+import { OBJETOS_FREIBURG } from './packs/objetos-freiburg'
 import { FESTIVAL_NIKOLAUS } from './packs/festival-nikolaus'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
@@ -31,21 +33,47 @@ import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { bancaPack } from './banca'
 import { gartenPack } from './packs/casa-kleingarten'
+import { LANTERNA_PACK } from './packs/lanterna'
 import { ladenPack } from './packs/casa-laden'
 import { melhoriasPack } from './melhorias'
+import { HISTORIA_1845_PACK } from './packs/historia-1845'
+import { dominoPack } from './domino'
+import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 import { diretorPack } from './diretor/registry'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
 
+/** Uma fala/inscrição situada, sem desafio nem evidência de avaliação. A ação continua na QuestDef. */
+export interface StoryScene {
+  lingua: 'de' | 'fr'
+  npc?: string
+  contexto: string // direção cênica em português
+  fala: string
+  glosa: string
+}
+
+export interface StoryVisitProps {
+  story: Story
+  level: PilotLevel
+  skills: NonNullable<Ctx['skills']>
+  onLeave: () => void
+  onProgress: (terminada: boolean) => void
+  onLembrar?: (npc: string, fato: string) => void
+  onPraticar?: (edge: Edge) => string[] | void
+}
+
 export interface Story {
   id: string // id da quest
   def: QuestDef
   lineFor: (edgeId: string) => PilotLine | undefined
+  sceneFor?: (nodeId: string) => StoryScene | undefined
   colecao?: CollectionDef
   fim: string // o que a conclusão desbloqueia, em português
   vinculo?: { bond: BondDef; capitulo: string }
   arco?: { arc: ArcDef; capitulo: string } // capítulo de um mistério ou história em capítulos (arcos.ts)
+  /** Visita com save próprio. O Diário mantém a história contemporânea selecionada em segundo plano. */
+  visita?: { View: ComponentType<StoryVisitProps>; loadRun: () => Promise<Run | null> }
 }
 
 export interface StoryPack {
@@ -98,6 +126,7 @@ const luna: StoryPack = {
 export const PACKS: StoryPack[] = [
   piloto,
   relogio,
+  LANTERNA_PACK,
   luna,
   ASTRO_PACK,
   lootPack,
@@ -116,11 +145,15 @@ export const PACKS: StoryPack[] = [
   GUIA_PACK,
   HISTORIA_TREM,
   FESTIVAL_WICHTELN,
+  OBJETOS_FREIBURG,
   FESTIVAL_NIKOLAUS,
   ladenPack,
   NICO_PACK,
   TANGO_PACK,
   melhoriasPack,
+  HISTORIA_1845_PACK,
+  dominoPack,
+  HISTORIA_1845_OFICIO_PACK,
   diretorPack,
 ]
 

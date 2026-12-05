@@ -1,0 +1,84 @@
+## Frau Gsell (casa-frau-gsell) · voz fixa v3V1d2rk6528UrLKRuy8
+NPC: Willkommen am Dietenbach! Passen Sie auf die Gießkannen auf.
+Jogador: Erzählen Sie mir etwas über Freiburg.
+NPC: Eine Laube im Kleingarten darf höchstens 24 Quadratmeter groß sein und ist nicht zum dauernden Wohnen da.
+Jogador: Was denken Sie darüber?
+NPC: Ein Drittel Gemüse muss sein, sonst ist es kein Kleingarten.
+Jogador: Wie sieht Ihr Tag aus?
+NPC: Mein Tag? Samstags habe ich Sprechstunde im Vereinsheim. Unter der Woche mache ich meinen Rundgang durch die Gärten.  [pt: Meu dia? Aos sábados atendo na sede da associação. Durante a semana faço minha ronda pelos jardins.]
+Jogador: Erzählen Sie mir eine Geschichte.
+NPC: Mein Kürbis hat zweimal den Preis beim Gartenfest gewonnen. Beim dritten Mal war er zu schwer für den Tisch.  [pt: Minha abóbora ganhou duas vezes o prêmio na festa dos jardins. Na terceira vez ela era pesada demais para a mesa.]
+Jogador: Was kann ich hier machen?
+NPC: Ich hätte eine Idee: die Gartenordnung zusammen durchgehen.
+Jogador: Wie bitte? Langsamer, bitte.
+NPC: Willkommen am Dietenbach! Passen Sie auf die Gießkannen auf.
+Jogador: Danke! Auf Wiedersehen.
+NPC: Tschüss, und schönen Tag noch!
+
+## Herr Schwörer (casa-herr-schwoerer) · voz fixa Yf6I1OzNemrgGRsc8z1I
+NPC: Guten Tag. Kommen Sie, ich zeige Ihnen die Rosen.
+Jogador: Erzählen Sie mir etwas über Freiburg.
+NPC: Eine Laube im Kleingarten darf höchstens 24 Quadratmeter groß sein und ist nicht zum dauernden Wohnen da.
+Jogador: Was denken Sie darüber?
+NPC: Rosen brauchen Geduld, keine Chemie.
+Jogador: Wie sieht Ihr Tag aus?
+NPC: Mein Tag? Jeden Morgen gieße ich, und mittags sitze ich auf der Bank vor der Laube.  [pt: Meu dia? Toda manhã eu rego, e ao meio-dia sento no banco em frente à casinha.]
+Jogador: Erzählen Sie mir eine Geschichte.
+NPC: Meine Frau hat diese Rosen gepflanzt, vor vierzig Jahren. Ich pflege sie bis heute, jeden Morgen.  [pt: Minha esposa plantou essas rosas há quarenta anos. Eu cuido delas até hoje, toda manhã.]
+Jogador: Was kann ich hier machen?
+NPC: Ich hätte eine Idee: die alte Rosenschere anschauen.
+Jogador: Wie bitte? Langsamer, bitte.
+NPC: Guten Tag. Kommen Sie, ich zeige Ihnen die Rosen.
+Jogador: Danke! Auf Wiedersehen.
+NPC: Tschüss, und schönen Tag noch!
+
+## Selma Reinacher (historia-1845-selma-reinacher) · voz fixa otF9rqKzRHFgfwf6serQ
+NPC: Guten Tag! Vorsicht, die Kisten müssen noch auf den Zug.
+Jogador: Erzählen Sie mir etwas über Freiburg.
+NPC: Die badische Eisenbahn erreichte Freiburg im Jahr 1845; die Strecke kam von Offenburg.
+Jogador: Was denken Sie darüber?
+NPC: Eine Kiste ohne Etikett ist wie ein Brief ohne Adresse.
+Jogador: Wie sieht Ihr Tag aus?
+NPC: Mein Tag? Morgens wiege ich die Kisten und trage sie ins Frachtbuch ein. Mittags fertige ich die Züge nach Offenburg ab, und um vier Uhr kommt die Postkutsche nach Basel.  [pt: Meu dia? De manhã peso as caixas e anoto no livro de carga. Ao meio-dia despacho os trens para Offenburg, e às quatro chega a diligência para Basel.]
+Jogador: Erzählen Sie mir eine Geschichte.
+NPC: Einmal lagen bei mir zwei Kisten ohne Etikett auf dem Tisch. Ich habe drei Papiere verglichen, dann wusste ich es.  [pt: Uma vez havia duas caixas sem etiqueta na minha mesa. Comparei três papéis e então eu soube.]
+Jogador: Was kann ich hier machen?
+NPC: Ich hätte eine Idee: zusammen im Frachtbuch nachsehen, wohin eine Kiste geht.
+Jogador: Wie bitte? Langsamer, bitte.
+NPC: Guten Tag! Vorsicht, die Kisten müssen noch auf den Zug.
+Jogador: Danke! Auf Wiedersehen.
+NPC: Bis zum nächsten Mal!
+
+## Frau Keller (frau-keller) · voz fixa 1iF3vHdwHKuVKSPDK23Z
+NPC: Entschuldigung, Luna begrüßt jeden, als hätte sie ihn seit Jahren vermisst.
+Jogador: Erzählen Sie mir etwas über Freiburg.
+NPC: Der Schlossberg ist der Hausberg Freiburgs direkt an der Altstadt; von oben sieht man über die Dächer und das Münster.
+Jogador: Was denken Sie darüber?
+NPC: Ein Hund merkt sofort, wer es ehrlich meint.
+Jogador: Wie sieht Ihr Tag aus?
+NPC: Mein Tag? Morgens gehe ich zum Bäcker, mittags mache ich mein Kreuzworträtsel. Und jeden Tag gehe ich mit Luna raus, in den Stadtgarten oder, wenn das Knie mitmacht, auf den Schlossberg.  [pt: Meu dia? De manhã vou à padaria, ao meio-dia faço minhas palavras cruzadas. E todo dia saio com a Luna, ao Stadtgarten ou, se o joelho deixar, ao Schlossberg.]
+Jogador: Erzählen Sie mir eine Geschichte.
+NPC: Luna kommt aus dem Tierheim. Am Anfang hatte sie Angst vor allem, sogar vor der Straßenbahn.  [pt: A Luna veio do abrigo. No começo ela tinha medo de tudo, até do bonde.]
+Jogador: Was kann ich hier machen?
+NPC: Ich hätte eine Idee: mit Luna eine Runde durch den Stadtgarten gehen.
+Jogador: Wie bitte? Langsamer, bitte.
+NPC: Entschuldigung, Luna begrüßt jeden, als hätte sie ihn seit Jahren vermisst.
+Jogador: Danke! Auf Wiedersehen.
+NPC: Bis zum nächsten Mal!
+
+## Dr. Lenz (dr-lenz) · voz fixa lzvBSKYbNWDD0a6BaJSK
+NPC: Guten Tag. Bitte keine Getränke hier. Was bringen Sie mir?
+Jogador: Erzählen Sie mir etwas über Freiburg.
+NPC: Freiburg wurde 1120 als Marktort von den Zähringern gegründet.
+Jogador: Was denken Sie darüber?
+NPC: Eine Legende ist auch eine Quelle, nur nicht für das, was sie behauptet.
+Jogador: Wie sieht Ihr Tag aus?
+NPC: Mein Tag? Vormittags bin ich im Lesesaal und beantworte Anfragen. Nachmittags transkribiere ich alte Handschriften.  [pt: Meu dia? De manhã fico na sala de leitura e respondo pedidos. À tarde transcrevo manuscritos antigos.]
+Jogador: Erzählen Sie mir eine Geschichte.
+NPC: Im Archiv habe ich einen Brief von 1890 gefunden. Ein Uhrmacher schreibt darin an einen Kunden in Freiburg, in alter Schrift.  [pt: No arquivo eu encontrei uma carta de 1890. Nela um relojoeiro escreve a um cliente em Freiburg, em letra antiga.]
+Jogador: Was kann ich hier machen?
+NPC: Ich hätte eine Idee: einen alten Brief gemeinsam entziffern.
+Jogador: Wie bitte? Langsamer, bitte.
+NPC: Guten Tag. Bitte keine Getränke hier. Was bringen Sie mir?
+Jogador: Danke! Auf Wiedersehen.
+NPC: Auf Wiedersehen! Bis bald.

@@ -1,0 +1,628 @@
+{
+  "id": "piloto-mapa",
+  "version": 1,
+  "titulo": "O mapa da feirante",
+  "casa": "de-altstadt",
+  "inicio": "markt",
+  "fins": [
+    "fim"
+  ],
+  "colecoes": [
+    {
+      "id": "mapa-breisgau",
+      "nome": "Mapa ilustrado",
+      "pecas": [
+        {
+          "item": "karte-nord",
+          "pista": "a feirante da praça guarda uma peça"
+        },
+        {
+          "item": "karte-sued",
+          "pista": "o antiquário da rua do mercado tem papéis antigos"
+        },
+        {
+          "item": "carte-ouest",
+          "pista": "um bilhete em francês fala de uma padaria do outro lado da fronteira"
+        }
+      ],
+      "produto": "karte-breisgau",
+      "desbloqueia": [
+        "casa:exposicao-mapa",
+        "pista:proxima-rota"
+      ]
+    }
+  ],
+  "nos": [
+    {
+      "id": "markt",
+      "regiao": "de-altstadt",
+      "lugar": "mercado da praça",
+      "objetivo": "Falar com a Frau Yilmaz na banca de frutas.",
+      "ajuda": [
+        "A feirante parecia preocupada com alguma coisa.",
+        "A banca de frutas fica no lado leste da praça; se ela não estiver, a banca vizinha sabe dela.",
+        "Ela repete duas palavras: \"Karte\" e \"fehlt\".",
+        "\"Die Karte\" = o mapa; \"fehlt\" = está faltando.",
+        "Diga \"Was fehlt?\" ou escolha a opção com ajuda."
+      ],
+      "saidas": [
+        {
+          "id": "ouvir-pedido",
+          "acao": "ouvir",
+          "texto": "Ouvir o pedido da Frau Yilmaz",
+          "npc": "frau-yilmaz",
+          "para": "pedido",
+          "op": "pedido-yilmaz",
+          "dar": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2
+          },
+          "marca": [
+            "pedido-mapa"
+          ],
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem"
+          }
+        },
+        {
+          "id": "ouvir-pedido-ajuda",
+          "acao": "ouvir",
+          "texto": "Ouvir o pedido com legenda e áudio lento",
+          "npc": "frau-yilmaz",
+          "para": "pedido",
+          "op": "pedido-yilmaz",
+          "dar": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2
+          },
+          "marca": [
+            "pedido-mapa"
+          ],
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem"
+          },
+          "assistida": true
+        },
+        {
+          "id": "vizinho",
+          "acao": "perguntar",
+          "texto": "Perguntar à banca vizinha pela Frau Yilmaz",
+          "npc": "herr-meier",
+          "para": "pedido",
+          "op": "pedido-yilmaz",
+          "dar": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2
+          },
+          "marca": [
+            "pedido-mapa"
+          ],
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Sie kommt um drei\" com o relógio na tela"
+          }
+        },
+        {
+          "id": "vizinho-ajuda",
+          "acao": "perguntar",
+          "texto": "Perguntar à banca vizinha, com ajuda",
+          "npc": "herr-meier",
+          "para": "pedido",
+          "op": "pedido-yilmaz",
+          "dar": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2
+          },
+          "marca": [
+            "pedido-mapa"
+          ],
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Sie kommt um drei\" com o relógio na tela"
+          },
+          "assistida": true
+        }
+      ]
+    },
+    {
+      "id": "pedido",
+      "regiao": "de-altstadt",
+      "lugar": "mercado da praça",
+      "checkpoint": true,
+      "objetivo": "Achar o pedaço sul do mapa.",
+      "ajuda": [
+        "Faltam duas peças: a sul e a oeste. Comece pela sul.",
+        "O antiquário da rua do mercado, Herr Brandt, compra e vende papéis antigos.",
+        "O diário anotou: \"Antiquariat Brandt, Marktgasse\".",
+        "\"Antiquariat\" = sebo, loja de livros e papéis antigos.",
+        "Vá até a porta do antiquário; há mais de um jeito de conseguir a peça."
+      ],
+      "saidas": [
+        {
+          "id": "ir-antiquario",
+          "acao": "examinar",
+          "texto": "Ir até o antiquário",
+          "para": "antiquario"
+        },
+        {
+          "id": "banca",
+          "acao": "trabalhar",
+          "texto": "Ajudar a Frau Yilmaz a desmontar a banca (paga 8 €)",
+          "npc": "frau-yilmaz",
+          "para": "pedido",
+          "op": "trabalho-banca",
+          "dar": {
+            "euro": 8
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"hier\", \"da\" e \"danke\" enquanto ela aponta"
+          }
+        },
+        {
+          "id": "banca-ajuda",
+          "acao": "trabalhar",
+          "texto": "Ajudar na banca, com legenda",
+          "npc": "frau-yilmaz",
+          "para": "pedido",
+          "op": "trabalho-banca",
+          "dar": {
+            "euro": 8
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"hier\", \"da\" e \"danke\" enquanto ela aponta"
+          },
+          "assistida": true
+        }
+      ]
+    },
+    {
+      "id": "antiquario",
+      "regiao": "de-altstadt",
+      "lugar": "Antiquariat Brandt",
+      "objetivo": "Conseguir o pedaço sul: compra, troca, favor ou o aviso da porta.",
+      "ajuda": [
+        "O Herr Brandt tem o pedaço sul.",
+        "Fale com ele no balcão; se a loja estiver fechada, leia o aviso da porta.",
+        "Ele gosta de morangos e tem uma dedicatória que não consegue ler.",
+        "\"Tauschen\" = trocar; \"vorlesen\" = ler em voz alta.",
+        "Ofereça os morangos ou escolha ler a dedicatória com ajuda."
+      ],
+      "saidas": [
+        {
+          "id": "troca-sued",
+          "acao": "trocar",
+          "texto": "Trocar morangos pela peça",
+          "npc": "herr-brandt",
+          "para": "pedido2",
+          "op": "karte-sued",
+          "tomar": {
+            "erdbeeren": 1
+          },
+          "dar": {
+            "karte-sued": 1
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "falar",
+            "alvo": "dizer \"Ich suche ein Kartenstück\" a partir do modelo"
+          }
+        },
+        {
+          "id": "troca-sued-ajuda",
+          "acao": "trocar",
+          "texto": "Trocar morangos pela peça, com frase-modelo",
+          "npc": "herr-brandt",
+          "para": "pedido2",
+          "op": "karte-sued",
+          "tomar": {
+            "erdbeeren": 1
+          },
+          "dar": {
+            "karte-sued": 1
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "falar",
+            "alvo": "dizer \"Ich suche ein Kartenstück\" a partir do modelo"
+          },
+          "assistida": true
+        },
+        {
+          "id": "compra-sued",
+          "acao": "comprar",
+          "texto": "Comprar a peça (6 €)",
+          "npc": "herr-brandt",
+          "para": "pedido2",
+          "op": "karte-sued",
+          "tomar": {
+            "euro": 6
+          },
+          "dar": {
+            "karte-sued": 1
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "falar",
+            "alvo": "perguntar \"Was kostet das?\" e entender o número"
+          }
+        },
+        {
+          "id": "compra-sued-ajuda",
+          "acao": "comprar",
+          "texto": "Comprar a peça, com frase-modelo (6 €)",
+          "npc": "herr-brandt",
+          "para": "pedido2",
+          "op": "karte-sued",
+          "tomar": {
+            "euro": 6
+          },
+          "dar": {
+            "karte-sued": 1
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "falar",
+            "alvo": "perguntar \"Was kostet das?\" e entender o número"
+          },
+          "assistida": true
+        },
+        {
+          "id": "favor-sued",
+          "acao": "ler",
+          "texto": "Ler a dedicatória antiga para ele",
+          "npc": "herr-brandt",
+          "para": "pedido2",
+          "op": "karte-sued",
+          "dar": {
+            "karte-sued": 1
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler uma data e um nome numa dedicatória"
+          }
+        },
+        {
+          "id": "favor-sued-ajuda",
+          "acao": "ler",
+          "texto": "Ler a dedicatória com glosas",
+          "npc": "herr-brandt",
+          "para": "pedido2",
+          "op": "karte-sued",
+          "dar": {
+            "karte-sued": 1
+          },
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler uma data e um nome numa dedicatória"
+          },
+          "assistida": true
+        },
+        {
+          "id": "aviso",
+          "acao": "ler",
+          "texto": "Ler o aviso na porta",
+          "para": "antiquario",
+          "marca": [
+            "recado-brandt"
+          ],
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "achar no aviso a palavra \"Fundkiste\" e a seta"
+          }
+        },
+        {
+          "id": "aviso-ajuda",
+          "acao": "ler",
+          "texto": "Ler o aviso com glosas",
+          "para": "antiquario",
+          "marca": [
+            "recado-brandt"
+          ],
+          "desafio": {
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "achar no aviso a palavra \"Fundkiste\" e a seta"
+          },
+          "assistida": true
+        },
+        {
+          "id": "fundkiste",
+          "acao": "pegar",
+          "texto": "Pegar a peça na caixa que ele deixou ao lado da porta",
+          "flags": [
+            "recado-brandt"
+          ],
+          "para": "pedido2",
+          "op": "karte-sued",
+          "dar": {
+            "karte-sued": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pedido2",
+      "regiao": "de-altstadt",
+      "lugar": "mercado da praça",
+      "checkpoint": true,
+      "objetivo": "Ler o bilhete em francês e descobrir onde está a última peça.",
+      "ajuda": [
+        "A última peça está com uma conhecida da Frau Yilmaz, na França.",
+        "O bilhete está no seu inventário.",
+        "Procure no bilhete um nome de loja e uma rua.",
+        "\"Boulangerie\" = padaria; \"rue\" = rua.",
+        "O bilhete diz: Boulangerie Laurent, Place Saint-Claire."
+      ],
+      "saidas": [
+        {
+          "id": "bilhete",
+          "acao": "ler",
+          "texto": "Ler o bilhete",
+          "requer": {
+            "notiz-fr": 1
+          },
+          "para": "pedido2",
+          "marca": [
+            "endereco-laurent"
+          ],
+          "desafio": {
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "achar no bilhete o nome da padaria e a rua"
+          }
+        },
+        {
+          "id": "bilhete-ajuda",
+          "acao": "ler",
+          "texto": "Ler o bilhete com tradução",
+          "requer": {
+            "notiz-fr": 1
+          },
+          "para": "pedido2",
+          "marca": [
+            "endereco-laurent"
+          ],
+          "assistida": true
+        },
+        {
+          "id": "viajar-fr",
+          "acao": "viajar",
+          "texto": "Pegar o trem para a França",
+          "flags": [
+            "endereco-laurent"
+          ],
+          "para": "fr-praca",
+          "viagem": {
+            "de": "de-altstadt",
+            "para": "fr-saint-claire"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr-praca",
+      "regiao": "fr-saint-claire",
+      "lugar": "Place Saint-Claire",
+      "checkpoint": true,
+      "objetivo": "Achar a Madame Laurent.",
+      "ajuda": [
+        "Você veio buscar o pedaço oeste do mapa.",
+        "A padaria fica na praça; o filho dela, Théo, trabalha no café ao lado.",
+        "Na porta da padaria há o mesmo nome do bilhete.",
+        "\"Je viens de la part de…\" = venho da parte de…",
+        "Diga \"Bonjour, je viens de Freiburg\" ou fale com o Théo."
+      ],
+      "saidas": [
+        {
+          "id": "laurent",
+          "acao": "perguntar",
+          "texto": "Falar com a Madame Laurent",
+          "npc": "mme-laurent",
+          "para": "fr-padaria",
+          "desafio": {
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "dizer \"Bonjour, je viens de Freiburg\" a partir do modelo"
+          }
+        },
+        {
+          "id": "laurent-ajuda",
+          "acao": "perguntar",
+          "texto": "Falar com a Madame Laurent com frase-modelo",
+          "npc": "mme-laurent",
+          "para": "fr-padaria",
+          "desafio": {
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "dizer \"Bonjour, je viens de Freiburg\" a partir do modelo"
+          },
+          "assistida": true
+        },
+        {
+          "id": "theo",
+          "acao": "perguntar",
+          "texto": "Perguntar ao Théo no café",
+          "npc": "theo-laurent",
+          "para": "fr-com",
+          "op": "carte-ouest",
+          "dar": {
+            "carte-ouest": 1
+          },
+          "desafio": {
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Elle est au marché\" com a imagem do mercado"
+          }
+        },
+        {
+          "id": "theo-ajuda",
+          "acao": "perguntar",
+          "texto": "Perguntar ao Théo, com legenda",
+          "npc": "theo-laurent",
+          "para": "fr-com",
+          "op": "carte-ouest",
+          "dar": {
+            "carte-ouest": 1
+          },
+          "desafio": {
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Elle est au marché\" com a imagem do mercado"
+          },
+          "assistida": true
+        },
+        {
+          "id": "voltar-cedo",
+          "acao": "viajar",
+          "texto": "Voltar para casa e tentar outro dia",
+          "para": "pedido2",
+          "viagem": {
+            "de": "fr-saint-claire",
+            "para": "de-altstadt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr-padaria",
+      "regiao": "fr-saint-claire",
+      "lugar": "Boulangerie Laurent",
+      "objetivo": "Conseguir o pedaço oeste: troca ou favor.",
+      "ajuda": [
+        "A Madame Laurent tem o pedaço oeste.",
+        "Ela está no balcão.",
+        "Ela comenta que adora morangos e que não acha a receita da avó.",
+        "\"Fraises\" = morangos; \"recette\" = receita.",
+        "Ofereça os morangos ou leia a receita com ajuda."
+      ],
+      "saidas": [
+        {
+          "id": "troca-ouest",
+          "acao": "trocar",
+          "texto": "Dar os morangos da Frau Yilmaz",
+          "npc": "mme-laurent",
+          "para": "fr-com",
+          "op": "carte-ouest",
+          "tomar": {
+            "erdbeeren": 1
+          },
+          "dar": {
+            "carte-ouest": 1
+          }
+        },
+        {
+          "id": "receita",
+          "acao": "ler",
+          "texto": "Ler a receita antiga para ela",
+          "npc": "mme-laurent",
+          "para": "fr-com",
+          "op": "carte-ouest",
+          "dar": {
+            "carte-ouest": 1
+          },
+          "desafio": {
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "ler os números e os ingredientes da receita"
+          }
+        },
+        {
+          "id": "receita-ajuda",
+          "acao": "ler",
+          "texto": "Ler a receita com glosas",
+          "npc": "mme-laurent",
+          "para": "fr-com",
+          "op": "carte-ouest",
+          "dar": {
+            "carte-ouest": 1
+          },
+          "desafio": {
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "ler os números e os ingredientes da receita"
+          },
+          "assistida": true
+        },
+        {
+          "id": "padaria-sair",
+          "acao": "examinar",
+          "texto": "Sair para a praça",
+          "para": "fr-praca"
+        }
+      ]
+    },
+    {
+      "id": "fr-com",
+      "regiao": "fr-saint-claire",
+      "lugar": "Place Saint-Claire",
+      "checkpoint": true,
+      "objetivo": "Voltar para casa com o pedaço oeste.",
+      "ajuda": [
+        "Você já tem as três peças.",
+        "A estação fica na saída da praça.",
+        "O trem de volta sai toda hora.",
+        "\"Retour\" = volta.",
+        "Pegue o trem de volta."
+      ],
+      "saidas": [
+        {
+          "id": "volta",
+          "acao": "viajar",
+          "texto": "Pegar o trem de volta",
+          "para": "casa",
+          "viagem": {
+            "de": "fr-saint-claire",
+            "para": "de-altstadt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "casa",
+      "regiao": "de-altstadt",
+      "lugar": "sua casa",
+      "checkpoint": true,
+      "objetivo": "Montar o mapa.",
+      "ajuda": [
+        "Junte as três peças.",
+        "A mesa da sala serve.",
+        "Norte em cima, oeste à esquerda.",
+        "\"Nord, Süd, ouest\" = norte, sul, oeste.",
+        "Toque em montar."
+      ],
+      "saidas": [
+        {
+          "id": "montar",
+          "acao": "combinar",
+          "texto": "Montar o mapa e pendurar na parede",
+          "montar": "mapa-breisgau",
+          "para": "fim"
+        }
+      ]
+    },
+    {
+      "id": "fim",
+      "regiao": "de-altstadt",
+      "lugar": "sua casa",
+      "objetivo": "O mapa está na parede, e ele mostra uma rota que você não conhecia.",
+      "saidas": []
+    }
+  ]
+}

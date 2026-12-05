@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "status": "fixture",
+  "pack": {
+    "version": 1,
+    "id": "paket-padaria",
+    "revision": 1,
+    "lang": "de",
+    "label": {
+      "text": "Bäckerei",
+      "glossPt": "Padaria"
+    },
+    "facts": [
+      {
+        "id": "oficina-de-biscoitos",
+        "sourceIds": [
+          "fwtm-natal-atividades"
+        ],
+        "asOf": "2026-12-04",
+        "confidence": "high",
+        "reviewedForUse": true,
+        "lines": {
+          "A0": {
+            "text": "Auf dem Markt backen Kinder.",
+            "glossPt": "No mercado, as crianças assam."
+          },
+          "A1": {
+            "text": "Auf dem Kartoffelmarkt backen Kinder Plätzchen.",
+            "glossPt": "No Kartoffelmarkt, as crianças assam biscoitos."
+          },
+          "B1": {
+            "text": "Auf dem Freiburger Weihnachtsmarkt gibt es am Kartoffelmarkt eine Backstube für Kinder.",
+            "glossPt": "No Mercado de Natal de Freiburg há uma oficina de panificação para crianças no Kartoffelmarkt."
+          }
+        }
+      }
+    ],
+    "lexicon": {
+      "A0": [
+        {
+          "term": "das Blech",
+          "glossPt": "a assadeira"
+        }
+      ],
+      "A1": [
+        {
+          "term": "die Plätzchen",
+          "glossPt": "os biscoitos"
+        },
+        {
+          "term": "die Bestellung",
+          "glossPt": "a encomenda"
+        }
+      ],
+      "B1": [
+        {
+          "term": "die Backstube",
+          "glossPt": "a oficina de panificação"
+        }
+      ]
+    },
+    "difficulty": {
+      "profile": "LanguageProfileV1",
+      "bands": {
+        "A0": {
+          "maxNewTerms": 1,
+          "supports": [
+            "imagem",
+            "modelo",
+            "glosa"
+          ]
+        },
+        "A1": {
+          "maxNewTerms": 2,
+          "supports": [
+            "glosa"
+          ]
+        },
+        "B1": {
+          "maxNewTerms": 2,
+          "supports": []
+        }
+      },
+      "fallback": {
+        "A2": "A1",
+        "B2": "B1",
+        "C1": "B1",
+        "C2": "B1"
+      }
+    },
+    "topics": [
+      {
+        "id": "fornada",
+        "factIds": [
+          "oficina-de-biscoitos"
+        ],
+        "nextIds": []
+      }
+    ],
+    "actions": [
+      {
+        "id": "ensinar-fornada",
+        "kind": "teach",
+        "topicId": "fornada",
+        "target": {
+          "questId": "natal-fornada",
+          "edgeId": "ler-ficha"
+        }
+      },
+      {
+        "id": "encomendar-assadeiras",
+        "kind": "order",
+        "topicId": "fornada",
+        "target": {
+          "questId": "natal-fornada",
+          "edgeId": "pedir-fornada"
+        }
+      }
+    ],
+    "delivery": {
+      "defaultAddress": "Sie",
+      "manner": "breve",
+      "voice": "npc-binding"
+    },
+    "limits": {
+      "A0": {
+        "unknown": {
+          "text": "Das weiß ich nicht.",
+          "glossPt": "Não sei."
+        },
+        "partial": {
+          "text": "Plätzchen kenne ich.",
+          "glossPt": "Biscoitos eu conheço."
+        },
+        "outOfScope": {
+          "text": "Fragen Sie in der Werkstatt.",
+          "glossPt": "Pergunte na oficina."
+        }
+      },
+      "A1": {
+        "unknown": {
+          "text": "Das weiß ich leider nicht.",
+          "glossPt": "Infelizmente não sei."
+        },
+        "partial": {
+          "text": "Die Plätzchen kenne ich. Mehr weiß ich nicht.",
+          "glossPt": "Conheço os biscoitos. Não sei mais do que isso."
+        },
+        "outOfScope": {
+          "text": "Zu Holz kann ich wenig sagen. Fragen Sie in der Werkstatt.",
+          "glossPt": "Posso dizer pouco sobre madeira. Pergunte na oficina."
+        }
+      },
+      "B1": {
+        "unknown": {
+          "text": "Das kann ich Ihnen nicht sicher sagen.",
+          "glossPt": "Não posso afirmar com segurança."
+        },
+        "partial": {
+          "text": "Die Plätzchen kenne ich. Zum Rest kann ich wenig sagen.",
+          "glossPt": "Conheço os biscoitos. Sobre o resto, posso dizer pouco."
+        },
+        "outOfScope": {
+          "text": "Damit kenne ich mich nicht aus. In der Werkstatt weiß man vielleicht mehr.",
+          "glossPt": "Não entendo desse assunto. Talvez saibam mais na oficina."
+        }
+      }
+    }
+  }
+}

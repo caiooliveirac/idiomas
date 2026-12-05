@@ -14,6 +14,7 @@ import type { Npc, StoryPack } from '../stories'
 import { HERBARIO_COL, HERBARIO_ITEMS } from './loot-herbario'
 import { TROEDEL_ITEMS, TROEDEL_VENDA } from './loot-troedel'
 import { BERTHIER_ITEMS } from './loot-berthier'
+import { STEMPEL_COL, STEMPEL_ITEMS, STEMPEL_VENDA } from './loot-stempel'
 
 export interface LootFala {
   fala: string // texto na língua do lugar (placa, vitrine, recado, fala)
@@ -147,6 +148,7 @@ export const LOOT_ITEMS: ItemDef[] = [
   ...HERBARIO_ITEMS,
   ...TROEDEL_ITEMS,
   ...BERTHIER_ITEMS,
+  ...STEMPEL_ITEMS,
   { id: 'loot-schluessel', kind: 'objeto', nome: 'ein Schlüsselbund mit rotem Anhänger', glosa: 'molho de chaves com chaveiro vermelho, achado no Bächle', origem: 'gerberau', usos: ['loot-achados-perdidos'], raridade: 'comum', protegido: true, unico: true },
 ]
 
@@ -156,6 +158,7 @@ export const LOOT_COLLECTIONS: CollectionDef[] = [
   { id: 'loot-greta', nome: 'Os postais da Greta (1958)', produto: 'loot-greta-album', desbloqueia: ['o fim da história da Greta e do Paul'],
     pecas: POSTAIS.map(p => ({ item: p.item, pista: `${p.pt}: banca da Frau Wössner (muda todo dia), caixas "Zu verschenken" ou troca com o Herr Faller` })) },
   HERBARIO_COL,
+  STEMPEL_COL,
 ]
 
 // Preço que o Herr Brandt (antiquário) paga. Fotos de mosaico, chaves e itens de missão não têm preço.
@@ -163,6 +166,7 @@ export const PRECO_VENDA: Record<string, number> = {
   'loot-postkarte': 1, 'loot-kochbuch': 2, 'loot-teekanne': 2, 'loot-pfennig': 4, 'loot-greta-album': 30, 'loot-herbarium': 25,
   ...Object.fromEntries(POSTAIS.map(p => [p.item, 2])),
   ...TROEDEL_VENDA,
+  ...STEMPEL_VENDA,
 }
 
 export const lootPack: StoryPack = {

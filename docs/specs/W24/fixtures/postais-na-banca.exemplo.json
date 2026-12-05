@@ -1,0 +1,1479 @@
+{
+  "_nota": "Proposta de design da #232. A raiz é o envelope DirectorQuest com QuestRoutesV1 em graph.multirrota. catalog, challengeDefinitions, acquisitionOrigins, defaultSetup e cases são dados e oráculos do fixture. Preço, timestamp e dificuldade são apenas valores de exemplo. O catálogo e os locais representam somente esta cena, sem registro no mundo ativo.",
+  "v": 1,
+  "id": "postais-na-banca",
+  "version": 1,
+  "seed": "w24-232-postais",
+  "dedupKey": "conserto|frau-yilmaz|varal-postais",
+  "origin": {"by": "curado", "createdAt": 1796419200000, "review": "pendente"},
+  "locale": {"home": "de-freiburg-fixture", "regions": ["de-freiburg-fixture"], "langs": ["de"], "ui": "pt"},
+  "difficulty": {"mechanics": 2, "narrative": 1},
+  "interests": {"tags": ["cotidiano", "postais"]},
+  "sources": [
+    {
+      "id": "ficcao-postais-na-banca",
+      "kind": "ficcao",
+      "title": "Roteiro próprio de Postais na banca"
+    }
+  ],
+  "materials": {
+    "de-a0": {
+      "source": "ficcao-postais-na-banca",
+      "lang": "de",
+      "kind": "texto",
+      "text": "Klammer bei den Karten.\nStreifen: Karten. Ohne Streifen: Tassen.",
+      "gloss": "Prendedor junto dos cartões. Listras: cartões. Sem listras: xícaras.",
+      "form": "impresso"
+    },
+    "de-a1": {
+      "source": "ficcao-postais-na-banca",
+      "lang": "de",
+      "kind": "texto",
+      "text": "Die Klammer ist bei den Postkarten.\nKiste mit Streifen: Postkarten. Kiste ohne Streifen: Tassen.",
+      "gloss": "O prendedor está junto dos postais. Caixa com listras: postais. Caixa sem listras: xícaras.",
+      "form": "impresso"
+    },
+    "de-b1": {
+      "source": "ficcao-postais-na-banca",
+      "lang": "de",
+      "kind": "texto",
+      "text": "Die Klammer für den Stab liegt bei den Postkarten. Die für die Tischdecke bleibt bei den Tassen.\nIn die Kiste mit Streifen habe ich die Postkarten gelegt. In der anderen sind die Tassen.",
+      "gloss": "O prendedor da vareta está junto dos postais. O da toalha fica junto das xícaras. Pus os postais na caixa listrada. Na outra estão as xícaras.",
+      "form": "impresso"
+    }
+  },
+  "entities": {
+    "npcs": ["frau-yilmaz", "herr-meier", "herr-brandt"],
+    "items": ["euro", "papelao-sobressalente", "prendedor-varal"],
+    "places": ["banca-yilmaz", "porta-do-sebo"],
+    "recipes": [],
+    "collections": []
+  },
+  "challenges": {
+    "achar-a-reserva": {
+      "lang": "de",
+      "modality": "read",
+      "unit": "rpg:postais-na-banca:achar-a-reserva",
+      "accepts": "escolha"
+    }
+  },
+  "graph": {
+    "inicio": "varal",
+    "fins": ["varal-pronto"],
+    "nos": [
+      {
+        "id": "varal",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "banca-yilmaz",
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "comprar-prendedor",
+            "acao": "comprar",
+            "para": "com-prendedor",
+            "dar": {"prendedor-varal": 1},
+            "marca": ["prendedor-obtido", "compra-confirmada"],
+            "op": "obter-prendedor",
+            "tomar": {"euro": 3},
+            "npc": "frau-yilmaz"
+          },
+          {"id": "ir-ao-sebo", "acao": "examinar", "para": "sebo"},
+          {
+            "id": "examinar-caixas",
+            "acao": "examinar",
+            "para": "caixas",
+            "marca": ["lista-das-caixas-vista"]
+          },
+          {
+            "id": "retomar-instalacao",
+            "acao": "examinar",
+            "para": "com-prendedor",
+            "requer": {"prendedor-varal": 1},
+            "flags": ["prendedor-obtido"]
+          }
+        ]
+      },
+      {
+        "id": "sebo",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "porta-do-sebo",
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "trocar-papelao",
+            "acao": "trocar",
+            "para": "com-prendedor",
+            "dar": {"prendedor-varal": 1},
+            "marca": ["prendedor-obtido", "troca-confirmada"],
+            "op": "obter-prendedor",
+            "tomar": {"papelao-sobressalente": 1},
+            "npc": "herr-brandt"
+          },
+          {
+            "id": "voltar-as-caixas",
+            "acao": "examinar",
+            "para": "caixas",
+            "marca": ["lista-das-caixas-vista"]
+          }
+        ]
+      },
+      {
+        "id": "caixas",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "banca-yilmaz",
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "identificar-reserva",
+            "acao": "ler",
+            "para": "com-prendedor",
+            "dar": {"prendedor-varal": 1},
+            "marca": ["prendedor-obtido", "reserva-retirada"],
+            "op": "obter-prendedor",
+            "flags": ["lista-das-caixas-vista"],
+            "challenge": "achar-a-reserva"
+          },
+          {
+            "id": "identificar-com-glosa",
+            "acao": "ler",
+            "para": "com-prendedor",
+            "dar": {"prendedor-varal": 1},
+            "marca": ["prendedor-obtido", "reserva-retirada"],
+            "op": "obter-prendedor",
+            "flags": ["lista-das-caixas-vista"],
+            "challenge": "achar-a-reserva",
+            "assistida": true
+          },
+          {
+            "id": "seguir-indicacao",
+            "acao": "pegar",
+            "para": "com-prendedor",
+            "dar": {"prendedor-varal": 1},
+            "marca": ["prendedor-obtido", "reserva-retirada"],
+            "op": "obter-prendedor",
+            "flags": ["lista-das-caixas-vista"],
+            "assistida": true
+          },
+          {
+            "id": "trocar-pela-caixa",
+            "acao": "trocar",
+            "para": "com-prendedor",
+            "dar": {"prendedor-varal": 1},
+            "marca": ["prendedor-obtido", "troca-confirmada"],
+            "op": "obter-prendedor",
+            "flags": ["lista-das-caixas-vista"],
+            "tomar": {"papelao-sobressalente": 1}
+          }
+        ]
+      },
+      {
+        "id": "com-prendedor",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "banca-yilmaz",
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "prender-vareta",
+            "acao": "combinar",
+            "para": "varal-pronto",
+            "tomar": {"prendedor-varal": 1},
+            "requer": {"prendedor-varal": 1},
+            "marca": ["postais-a-vista"],
+            "op": "fixar-varal"
+          }
+        ]
+      },
+      {
+        "id": "varal-pronto",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "banca-yilmaz",
+        "checkpoint": true,
+        "saidas": []
+      }
+    ],
+    "multirrota": {
+      "v": 1,
+      "objective": {
+        "text": "Prender a vareta e deixar os postais da banca prontos para virar.",
+        "final": {"node": "varal-pronto", "facts": ["postais-a-vista"]}
+      },
+      "restrictions": [],
+      "routes": [
+        {
+          "id": "compra",
+          "kind": "comprar",
+          "summary": "Pagar pelo prendedor na banca e liberar a capa.",
+          "edges": ["comprar-prendedor"],
+          "hints": [{"node": "varal", "levels": [1, 2, 3, 4, 5, 6]}],
+          "fallback": [
+            {
+              "on": ["saldo", "npc", "tempo", "recusa"],
+              "via": ["examinar-caixas", "seguir-indicacao"],
+              "from": "varal"
+            }
+          ]
+        },
+        {
+          "id": "troca",
+          "kind": "trocar",
+          "summary": "Entregar o papelão e receber o prendedor e acesso à pasta de Brandt.",
+          "edges": ["ir-ao-sebo", "trocar-papelao", "trocar-pela-caixa"],
+          "hints": [
+            {"node": "varal", "levels": [1, 2, 3, 4, 5, 6]},
+            {"node": "sebo", "levels": [1, 2, 3, 4, 5, 6]},
+            {"node": "caixas", "levels": [1, 2, 3, 4, 5, 6]}
+          ],
+          "fallback": [
+            {
+              "on": ["item", "npc", "tempo", "recusa"],
+              "via": ["examinar-caixas", "seguir-indicacao"],
+              "from": "varal"
+            },
+            {
+              "on": ["item", "npc", "tempo", "recusa"],
+              "via": ["voltar-as-caixas", "seguir-indicacao"],
+              "from": "sebo"
+            },
+            {"on": ["item", "recusa"], "via": ["seguir-indicacao"], "from": "caixas"}
+          ]
+        },
+        {
+          "id": "descoberta",
+          "kind": "investigar",
+          "summary": "Cruzar o bilhete e o inventário para achar a reserva da banca.",
+          "edges": ["examinar-caixas", "identificar-reserva", "identificar-com-glosa", "seguir-indicacao"],
+          "hints": [
+            {"node": "varal", "levels": [1, 2, 3, 4, 5, 6]},
+            {"node": "caixas", "levels": [1, 2, 3, 4, 5, 6]}
+          ],
+          "fallback": [
+            {
+              "on": ["idioma", "capacidade", "tempo"],
+              "via": ["examinar-caixas", "seguir-indicacao"],
+              "from": "varal"
+            },
+            {"on": ["idioma", "capacidade", "tempo"], "via": ["seguir-indicacao"], "from": "caixas"}
+          ]
+        }
+      ],
+      "byEdge": {
+        "comprar-prendedor": {"effects": [{"kind": "accessGranted", "id": "usar-capa-de-chuva"}]},
+        "trocar-papelao": {"effects": [{"kind": "accessGranted", "id": "consultar-pasta-brandt"}]},
+        "trocar-pela-caixa": {"effects": [{"kind": "accessGranted", "id": "consultar-pasta-brandt"}]},
+        "identificar-reserva": {
+          "challengeVersion": 1,
+          "effects": [{"kind": "accessGranted", "id": "consultar-ficha-reposicao"}]
+        },
+        "identificar-com-glosa": {
+          "challengeVersion": 1,
+          "effects": [{"kind": "accessGranted", "id": "consultar-ficha-reposicao"}]
+        },
+        "seguir-indicacao": {"effects": [{"kind": "accessGranted", "id": "consultar-ficha-reposicao"}]}
+      },
+      "convergence": {"node": "com-prendedor", "completionKey": "fixar-varal"},
+      "combinations": [{"from": "descoberta", "to": "troca", "at": "caixas", "via": ["trocar-pela-caixa"]}]
+    }
+  },
+  "variants": [
+    {
+      "bands": ["A0"],
+      "nodes": {
+        "varal": {
+          "objetivo": "Arranjar um prendedor para a vareta.",
+          "ajuda": [
+            "O varal solta na ponta.",
+            "Veja a banca, a oferta do sebo ou a prateleira das caixas.",
+            "A lista junto das caixas fala da reserva.",
+            "A reserva é a peça guardada para reposição.",
+            "Pode ir direto à prateleira das caixas.",
+            "Examine as caixas e peça indicação se precisar."
+          ]
+        },
+        "sebo": {
+          "objetivo": "Conferir a oferta de troca de Brandt.",
+          "ajuda": [
+            "Brandt usa papelão firme no sebo.",
+            "A oferta está na porta.",
+            "Veja qual material a oferta pede.",
+            "Saubere Pappe é papelão limpo.",
+            "Troque o papelão se o tiver, ou volte às caixas da banca.",
+            "Volte às caixas da banca e peça indicação se precisar."
+          ]
+        },
+        "com-prendedor": {
+          "objetivo": "Fixar a vareta do varal da banca.",
+          "ajuda": [
+            "Você já tem a peça.",
+            "Volte ao varal na banca.",
+            "A vareta está solta na ponta.",
+            "Stab quer dizer vareta.",
+            "O prendedor entra no encaixe da ponta solta.",
+            "Escolha Prender a vareta e vire um postal."
+          ]
+        },
+        "varal-pronto": {
+          "objetivo": "Virar um postal e ler o verso.",
+          "ajuda": [
+            "O varal está firme.",
+            "Volte à ponta do varal se quiser ver outro postal.",
+            "Cada postal pode virar dos dois lados.",
+            "Rückseite quer dizer verso.",
+            "Escolha um postal para ver o verso.",
+            "Pode encerrar a visita pelo diário."
+          ]
+        },
+        "caixas": {
+          "objetivo": "Encontrar a caixa que guarda a reserva.",
+          "ajuda": [
+            "Finde die Klammer. (Ache o prendedor.)",
+            "Lies den Zettel und die Liste. (Leia o bilhete e a lista.)",
+            "Welche Wörter stehen auf beiden Zetteln? (Quais palavras aparecem nos dois papéis?)",
+            "„Bei“ heißt hier „junto de“. (Aqui, bei quer dizer junto de.)",
+            "Karten: Kiste mit Streifen. (Cartões: caixa com listras.)",
+            "Öffne die Kiste mit Streifen. (Abra a caixa com listras.)"
+          ]
+        }
+      },
+      "edges": {
+        "comprar-prendedor": "Pagar pelo prendedor na banca.",
+        "ir-ao-sebo": "Ver a oferta de troca no sebo.",
+        "examinar-caixas": "Ler a lista junto das caixas da banca.",
+        "retomar-instalacao": "Voltar ao encaixe com o prendedor já obtido.",
+        "trocar-papelao": "Trocar o papelão pelo prendedor com Brandt.",
+        "voltar-as-caixas": "Voltar à banca e examinar a prateleira.",
+        "identificar-reserva": "Abrir a caixa de reserva indicada pelas duas pistas.",
+        "identificar-com-glosa": "Escolher a caixa depois de consultar a glosa.",
+        "seguir-indicacao": "Pedir que mostrem a caixa e pegar a peça.",
+        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar o papelão pela peça.",
+        "prender-vareta": "Prender a vareta do varal."
+      },
+      "challenges": {
+        "achar-a-reserva": {
+          "alvo": "Cruzar o bilhete e o inventário para localizar a reserva.",
+          "supports": ["instrucao_pt", "glosa"],
+          "material": "de-a0"
+        }
+      }
+    },
+    {
+      "bands": ["A1", "A2"],
+      "nodes": {
+        "varal": {
+          "objetivo": "Arranjar um prendedor para a vareta.",
+          "ajuda": [
+            "O varal solta na ponta.",
+            "Veja a banca, a oferta do sebo ou a prateleira das caixas.",
+            "A lista junto das caixas fala da reserva.",
+            "A reserva é a peça guardada para reposição.",
+            "Pode ir direto à prateleira das caixas.",
+            "Examine as caixas e peça indicação se precisar."
+          ]
+        },
+        "sebo": {
+          "objetivo": "Conferir a oferta de troca de Brandt.",
+          "ajuda": [
+            "Brandt usa papelão firme no sebo.",
+            "A oferta está na porta.",
+            "Veja qual material a oferta pede.",
+            "Saubere Pappe é papelão limpo.",
+            "Troque o papelão se o tiver, ou volte às caixas da banca.",
+            "Volte às caixas da banca e peça indicação se precisar."
+          ]
+        },
+        "com-prendedor": {
+          "objetivo": "Fixar a vareta do varal da banca.",
+          "ajuda": [
+            "Você já tem a peça.",
+            "Volte ao varal na banca.",
+            "A vareta está solta na ponta.",
+            "Stab quer dizer vareta.",
+            "O prendedor entra no encaixe da ponta solta.",
+            "Escolha Prender a vareta e vire um postal."
+          ]
+        },
+        "varal-pronto": {
+          "objetivo": "Virar um postal e ler o verso.",
+          "ajuda": [
+            "O varal está firme.",
+            "Volte à ponta do varal se quiser ver outro postal.",
+            "Cada postal pode virar dos dois lados.",
+            "Rückseite quer dizer verso.",
+            "Escolha um postal para ver o verso.",
+            "Pode encerrar a visita pelo diário."
+          ]
+        },
+        "caixas": {
+          "objetivo": "Encontrar a caixa que guarda a reserva.",
+          "ajuda": [
+            "Die Klammer fehlt am Stab. (Está faltando o prendedor na vareta.)",
+            "Lies den Zettel und die Liste. (Leia o bilhete e a lista.)",
+            "Vergleiche den Zettel mit den Namen auf der Liste. (Compare o bilhete com os nomes na lista.)",
+            "„Bei“ heißt hier „junto de“. (Aqui, bei quer dizer junto de.)",
+            "Die Postkarten sind in der Kiste mit Streifen. (Os postais estão na caixa com listras.)",
+            "Öffne die Kiste mit Streifen. (Abra a caixa com listras.)"
+          ]
+        }
+      },
+      "edges": {
+        "comprar-prendedor": "Pagar pelo prendedor na banca.",
+        "ir-ao-sebo": "Ver a oferta de troca no sebo.",
+        "examinar-caixas": "Ler a lista junto das caixas da banca.",
+        "retomar-instalacao": "Voltar ao encaixe com o prendedor já obtido.",
+        "trocar-papelao": "Trocar o papelão pelo prendedor com Brandt.",
+        "voltar-as-caixas": "Voltar à banca e examinar a prateleira.",
+        "identificar-reserva": "Abrir a caixa de reserva indicada pelas duas pistas.",
+        "identificar-com-glosa": "Escolher a caixa depois de consultar a glosa.",
+        "seguir-indicacao": "Pedir que mostrem a caixa e pegar a peça.",
+        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar o papelão pela peça.",
+        "prender-vareta": "Prender a vareta do varal."
+      },
+      "challenges": {
+        "achar-a-reserva": {
+          "alvo": "Cruzar o bilhete e o inventário para localizar a reserva.",
+          "supports": [],
+          "material": "de-a1"
+        }
+      }
+    },
+    {
+      "bands": ["B1", "B2", "C1", "C2"],
+      "nodes": {
+        "varal": {
+          "objetivo": "Arranjar um prendedor para a vareta.",
+          "ajuda": [
+            "O varal solta na ponta.",
+            "Veja a banca, a oferta do sebo ou a prateleira das caixas.",
+            "A lista junto das caixas fala da reserva.",
+            "A reserva é a peça guardada para reposição.",
+            "Pode ir direto à prateleira das caixas.",
+            "Examine as caixas e peça indicação se precisar."
+          ]
+        },
+        "sebo": {
+          "objetivo": "Conferir a oferta de troca de Brandt.",
+          "ajuda": [
+            "Brandt usa papelão firme no sebo.",
+            "A oferta está na porta.",
+            "Veja qual material a oferta pede.",
+            "Saubere Pappe é papelão limpo.",
+            "Troque o papelão se o tiver, ou volte às caixas da banca.",
+            "Volte às caixas da banca e peça indicação se precisar."
+          ]
+        },
+        "com-prendedor": {
+          "objetivo": "Fixar a vareta do varal da banca.",
+          "ajuda": [
+            "Você já tem a peça.",
+            "Volte ao varal na banca.",
+            "A vareta está solta na ponta.",
+            "Stab quer dizer vareta.",
+            "O prendedor entra no encaixe da ponta solta.",
+            "Escolha Prender a vareta e vire um postal."
+          ]
+        },
+        "varal-pronto": {
+          "objetivo": "Virar um postal e ler o verso.",
+          "ajuda": [
+            "O varal está firme.",
+            "Volte à ponta do varal se quiser ver outro postal.",
+            "Cada postal pode virar dos dois lados.",
+            "Rückseite quer dizer verso.",
+            "Escolha um postal para ver o verso.",
+            "Pode encerrar a visita pelo diário."
+          ]
+        },
+        "caixas": {
+          "objetivo": "Encontrar a caixa que guarda a reserva.",
+          "ajuda": [
+            "Am Stab fehlt noch eine Klammer.",
+            "Der Zettel und die Liste hängen am Regal.",
+            "Achte darauf, welche Klammer gebraucht wird.",
+            "„Bei den Postkarten“ heißt hier „zusammen mit den Postkarten“.",
+            "Die Kiste mit den Postkarten hat Streifen.",
+            "Öffne die Kiste mit Streifen."
+          ]
+        }
+      },
+      "edges": {
+        "comprar-prendedor": "Pagar pelo prendedor na banca.",
+        "ir-ao-sebo": "Ver a oferta de troca no sebo.",
+        "examinar-caixas": "Ler a lista junto das caixas da banca.",
+        "retomar-instalacao": "Voltar ao encaixe com o prendedor já obtido.",
+        "trocar-papelao": "Trocar o papelão pelo prendedor com Brandt.",
+        "voltar-as-caixas": "Voltar à banca e examinar a prateleira.",
+        "identificar-reserva": "Abrir a caixa de reserva indicada pelas duas pistas.",
+        "identificar-com-glosa": "Escolher a caixa depois de consultar a glosa.",
+        "seguir-indicacao": "Pedir que mostrem a caixa e pegar a peça.",
+        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar o papelão pela peça.",
+        "prender-vareta": "Prender a vareta do varal."
+      },
+      "challenges": {
+        "achar-a-reserva": {
+          "alvo": "Cruzar o bilhete e o inventário para localizar a reserva.",
+          "supports": [],
+          "material": "de-b1"
+        }
+      }
+    }
+  ],
+  "budget": {"llmCallsToPlay": 0},
+  "catalog": [
+    {
+      "id": "euro",
+      "kind": "materia",
+      "nome": "Euro",
+      "glosa": "euro",
+      "origem": "trabalho",
+      "usos": ["compra"],
+      "raridade": "comum"
+    },
+    {
+      "id": "papelao-sobressalente",
+      "kind": "materia",
+      "nome": "saubere Pappe",
+      "glosa": "papelão limpo",
+      "origem": "sobras-de-embalagem",
+      "usos": ["postais-na-banca"],
+      "raridade": "comum"
+    },
+    {
+      "id": "prendedor-varal",
+      "kind": "objeto",
+      "nome": "die Klammer",
+      "glosa": "o prendedor",
+      "origem": "banca-yilmaz",
+      "usos": ["postais-na-banca"],
+      "raridade": "comum",
+      "protegido": true,
+      "unico": true
+    }
+  ],
+  "challengeDefinitions": [
+    {
+      "v": 1,
+      "id": "achar-a-reserva",
+      "version": 1,
+      "kind": "deducao",
+      "unit": "rpg:postais-na-banca:achar-a-reserva",
+      "context": {
+        "scene": "banca-yilmaz",
+        "decision": "escolher-caixa-da-reserva",
+        "worldEffect": "reserva-retirada"
+      },
+      "variants": [
+        {
+          "id": "de-a0",
+          "lang": "de",
+          "bands": ["A0"],
+          "forms": [
+            {
+              "id": "texto-local",
+              "modality": "read",
+              "requires": [],
+              "material": {
+                "text": "Klammer bei den Karten.\nStreifen: Karten. Ohne Streifen: Tassen.",
+                "glossPt": "Prendedor junto dos cartões. Listras: cartões. Sem listras: xícaras."
+              },
+              "supports": ["instrucao_pt", "glosa"],
+              "check": {
+                "kind": "choice",
+                "options": ["caixa-listrada", "caixa-lisa"],
+                "accept": ["caixa-listrada"]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "line": {"text": "Finde die Klammer.", "glossPt": "Ache o prendedor."},
+              "touchesTarget": false
+            },
+            {
+              "level": 2,
+              "line": {"text": "Lies den Zettel und die Liste.", "glossPt": "Leia o bilhete e a lista."},
+              "touchesTarget": false
+            },
+            {
+              "level": 3,
+              "line": {
+                "text": "Welche Wörter stehen auf beiden Zetteln?",
+                "glossPt": "Quais palavras aparecem nos dois papéis?"
+              },
+              "touchesTarget": false
+            },
+            {
+              "level": 4,
+              "line": {"text": "„Bei“ heißt hier „junto de“.", "glossPt": "Aqui, bei quer dizer junto de."},
+              "touchesTarget": true
+            },
+            {
+              "level": 5,
+              "line": {"text": "Karten: Kiste mit Streifen.", "glossPt": "Cartões: caixa com listras."},
+              "touchesTarget": true
+            },
+            {
+              "level": 6,
+              "line": {"text": "Öffne die Kiste mit Streifen.", "glossPt": "Abra a caixa com listras."},
+              "touchesTarget": true
+            }
+          ],
+          "feedback": {
+            "ok": {"text": "Da ist sie.", "glossPt": "Aqui está."},
+            "retry": {
+              "text": "Hier sind Tassen. Schau noch mal auf den Zettel.",
+              "glossPt": "Aqui estão as xícaras. Olhe o bilhete de novo."
+            }
+          }
+        },
+        {
+          "id": "de-a1",
+          "lang": "de",
+          "bands": ["A1", "A2"],
+          "forms": [
+            {
+              "id": "texto-local",
+              "modality": "read",
+              "requires": [],
+              "material": {
+                "text": "Die Klammer ist bei den Postkarten.\nKiste mit Streifen: Postkarten. Kiste ohne Streifen: Tassen.",
+                "glossPt": "O prendedor está junto dos postais. Caixa com listras: postais. Caixa sem listras: xícaras."
+              },
+              "supports": [],
+              "check": {
+                "kind": "choice",
+                "options": ["caixa-listrada", "caixa-lisa"],
+                "accept": ["caixa-listrada"]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "line": {
+                "text": "Die Klammer fehlt am Stab.",
+                "glossPt": "Está faltando o prendedor na vareta."
+              },
+              "touchesTarget": false
+            },
+            {
+              "level": 2,
+              "line": {"text": "Lies den Zettel und die Liste.", "glossPt": "Leia o bilhete e a lista."},
+              "touchesTarget": false
+            },
+            {
+              "level": 3,
+              "line": {
+                "text": "Vergleiche den Zettel mit den Namen auf der Liste.",
+                "glossPt": "Compare o bilhete com os nomes na lista."
+              },
+              "touchesTarget": false
+            },
+            {
+              "level": 4,
+              "line": {"text": "„Bei“ heißt hier „junto de“.", "glossPt": "Aqui, bei quer dizer junto de."},
+              "touchesTarget": true
+            },
+            {
+              "level": 5,
+              "line": {
+                "text": "Die Postkarten sind in der Kiste mit Streifen.",
+                "glossPt": "Os postais estão na caixa com listras."
+              },
+              "touchesTarget": true
+            },
+            {
+              "level": 6,
+              "line": {"text": "Öffne die Kiste mit Streifen.", "glossPt": "Abra a caixa com listras."},
+              "touchesTarget": true
+            }
+          ],
+          "feedback": {
+            "ok": {"text": "Da ist die Klammer.", "glossPt": "Aí está o prendedor."},
+            "retry": {
+              "text": "Hier sind die Tassen. Schau noch mal auf den Zettel.",
+              "glossPt": "Aqui estão as xícaras. Olhe o bilhete de novo."
+            }
+          }
+        },
+        {
+          "id": "de-b1",
+          "lang": "de",
+          "bands": ["B1", "B2", "C1", "C2"],
+          "forms": [
+            {
+              "id": "texto-local",
+              "modality": "read",
+              "requires": [],
+              "material": {
+                "text": "Die Klammer für den Stab liegt bei den Postkarten. Die für die Tischdecke bleibt bei den Tassen.\nIn die Kiste mit Streifen habe ich die Postkarten gelegt. In der anderen sind die Tassen."
+              },
+              "supports": [],
+              "check": {
+                "kind": "choice",
+                "options": ["caixa-listrada", "caixa-lisa"],
+                "accept": ["caixa-listrada"]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "line": {"text": "Am Stab fehlt noch eine Klammer."},
+              "touchesTarget": false
+            },
+            {
+              "level": 2,
+              "line": {"text": "Der Zettel und die Liste hängen am Regal."},
+              "touchesTarget": false
+            },
+            {
+              "level": 3,
+              "line": {"text": "Achte darauf, welche Klammer gebraucht wird."},
+              "touchesTarget": false
+            },
+            {
+              "level": 4,
+              "line": {"text": "„Bei den Postkarten“ heißt hier „zusammen mit den Postkarten“."},
+              "touchesTarget": true
+            },
+            {
+              "level": 5,
+              "line": {"text": "Die Kiste mit den Postkarten hat Streifen."},
+              "touchesTarget": true
+            },
+            {"level": 6, "line": {"text": "Öffne die Kiste mit Streifen."}, "touchesTarget": true}
+          ],
+          "feedback": {
+            "ok": {"text": "Die passt an den Stab."},
+            "retry": {"text": "Die hier gehört zur Tischdecke. Schau noch mal auf den Zettel."}
+          }
+        }
+      ],
+      "review": {"target": "de-bei-localizacao", "rule": "oferecer_quando_due"}
+    }
+  ],
+  "defaultSetup": {
+    "items": {"euro": 3, "papelao-sobressalente": 1},
+    "absentNpcs": [],
+    "capabilities": [],
+    "clockPaused": false,
+    "lang": "de",
+    "band": "B1",
+    "byModality": {"read": "B1"}
+  },
+  "acquisitionOrigins": {
+    "comprar-prendedor": {
+      "regiao": "de-freiburg-fixture",
+      "lugar": "banca-yilmaz",
+      "quest": "postais-na-banca",
+      "npc": "frau-yilmaz"
+    },
+    "trocar-papelao": {
+      "regiao": "de-freiburg-fixture",
+      "lugar": "porta-do-sebo",
+      "quest": "postais-na-banca",
+      "npc": "herr-brandt"
+    },
+    "trocar-pela-caixa": {
+      "regiao": "de-freiburg-fixture",
+      "lugar": "porta-do-sebo",
+      "quest": "postais-na-banca",
+      "npc": "herr-brandt"
+    },
+    "identificar-reserva": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+    "identificar-com-glosa": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+    "seguir-indicacao": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"}
+  },
+  "cases": [
+    {
+      "id": "compra-direta",
+      "edges": ["comprar-prendedor", "prender-vareta"],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["prendedor-obtido", "compra-confirmada", "postais-a-vista"],
+        "access": ["usar-capa-de-chuva"],
+        "origin": {
+          "regiao": "de-freiburg-fixture",
+          "lugar": "banca-yilmaz",
+          "quest": "postais-na-banca",
+          "npc": "frau-yilmaz"
+        },
+        "reserveAvailable": true,
+        "coinSpent": 3,
+        "papelaoSpent": 0,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:compra-direta",
+          "qualification": "não produzida",
+          "reason": "desvio",
+          "modality": null,
+          "planned": {"lang": "de", "band": "B1", "modalityPlanned": "read"}
+        }
+      }
+    },
+    {
+      "id": "troca-no-sebo",
+      "edges": ["ir-ao-sebo", "trocar-papelao", "prender-vareta"],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["prendedor-obtido", "troca-confirmada", "postais-a-vista"],
+        "access": ["consultar-pasta-brandt"],
+        "origin": {
+          "regiao": "de-freiburg-fixture",
+          "lugar": "porta-do-sebo",
+          "quest": "postais-na-banca",
+          "npc": "herr-brandt"
+        },
+        "reserveAvailable": true,
+        "coinSpent": 0,
+        "papelaoSpent": 1,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:troca-no-sebo",
+          "qualification": "não produzida",
+          "reason": "mecanica",
+          "modality": null,
+          "planned": null
+        }
+      }
+    },
+    {
+      "id": "descoberta-independente",
+      "edges": ["examinar-caixas", "identificar-reserva", "prender-vareta"],
+      "answers": {"identificar-reserva": "caixa-listrada"},
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 1,
+        "xp": 0,
+        "learningEventInput": {
+          "id": "rpg:jogador-fixture:descoberta-independente",
+          "t": 1796419200000,
+          "lang": "de",
+          "kind": "roleplay_turn",
+          "item": "rpg:postais-na-banca:achar-a-reserva",
+          "modality": "read",
+          "result": "done",
+          "cefr": "B1",
+          "src": "rpg",
+          "meta": {
+            "rpg": 1,
+            "mode": "independent",
+            "help": 0,
+            "band": "B1",
+            "quest": "postais-na-banca@1",
+            "edge": "identificar-reserva",
+            "outcome": "ok",
+            "attempt": "jogador-fixture:descoberta-independente",
+            "node": "caixas",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modalityPlanned": "read",
+            "touchedTarget": false,
+            "assistedEdge": false
+          }
+        },
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:descoberta-independente",
+          "qualification": "independente",
+          "learning": {
+            "v": 1,
+            "id": "rpg:jogador-fixture:descoberta-independente",
+            "attempt": "jogador-fixture:descoberta-independente",
+            "t": 1796419200000,
+            "lang": "de",
+            "band": "B1",
+            "quest": {
+              "id": "postais-na-banca",
+              "version": 1,
+              "node": "caixas",
+              "edge": "identificar-reserva"
+            },
+            "unit": "rpg:postais-na-banca:achar-a-reserva",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modality": "read",
+            "modalityPlanned": "read",
+            "result": "ok",
+            "mode": "independent",
+            "help": {"max": 0, "touchedTarget": false, "supports": [], "assistedEdge": false},
+            "mastery": true
+          }
+        }
+      }
+    },
+    {
+      "id": "escolha-errada-e-nova-tentativa",
+      "edges": ["examinar-caixas", "identificar-reserva", "prender-vareta"],
+      "answers": {"identificar-reserva": "caixa-listrada"},
+      "rejected": [
+        {
+          "at": "caixas",
+          "edge": "identificar-reserva",
+          "answer": "caixa-lisa",
+          "reason": "decisao_invalida",
+          "worldUnchanged": true,
+          "evaluatedFeedback": "fail",
+          "xp": 0,
+          "evidence": {
+            "learningEvents": 1,
+            "learningEventInput": {
+              "id": "rpg:jogador-fixture:escolha-errada",
+              "t": 1796419200000,
+              "lang": "de",
+              "kind": "roleplay_turn",
+              "item": "rpg:postais-na-banca:achar-a-reserva",
+              "modality": "read",
+              "result": "done",
+              "cefr": "B1",
+              "src": "rpg",
+              "meta": {
+                "rpg": 1,
+                "mode": "independent",
+                "help": 0,
+                "band": "B1",
+                "quest": "postais-na-banca@1",
+                "edge": "identificar-reserva",
+                "outcome": "fail",
+                "attempt": "jogador-fixture:escolha-errada",
+                "node": "caixas",
+                "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+                "modalityPlanned": "read",
+                "touchedTarget": false,
+                "assistedEdge": false
+              }
+            },
+            "actionEvidence": {
+              "v": 1,
+              "actionId": "jogador-fixture:escolha-errada",
+              "qualification": "independente",
+              "learning": {
+                "v": 1,
+                "id": "rpg:jogador-fixture:escolha-errada",
+                "attempt": "jogador-fixture:escolha-errada",
+                "t": 1796419200000,
+                "lang": "de",
+                "band": "B1",
+                "quest": {
+                  "id": "postais-na-banca",
+                  "version": 1,
+                  "node": "caixas",
+                  "edge": "identificar-reserva"
+                },
+                "unit": "rpg:postais-na-banca:achar-a-reserva",
+                "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+                "modality": "read",
+                "modalityPlanned": "read",
+                "result": "fail",
+                "mode": "independent",
+                "help": {"max": 0, "touchedTarget": false, "supports": [], "assistedEdge": false},
+                "mastery": false
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 2,
+        "xp": 0,
+        "learningEventInput": {
+          "id": "rpg:jogador-fixture:escolha-errada-e-nova-tentativa",
+          "t": 1796419200000,
+          "lang": "de",
+          "kind": "roleplay_turn",
+          "item": "rpg:postais-na-banca:achar-a-reserva",
+          "modality": "read",
+          "result": "done",
+          "cefr": "B1",
+          "src": "rpg",
+          "meta": {
+            "rpg": 1,
+            "mode": "independent",
+            "help": 0,
+            "band": "B1",
+            "quest": "postais-na-banca@1",
+            "edge": "identificar-reserva",
+            "outcome": "ok",
+            "attempt": "jogador-fixture:escolha-errada-e-nova-tentativa",
+            "node": "caixas",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modalityPlanned": "read",
+            "touchedTarget": false,
+            "assistedEdge": false
+          }
+        },
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:escolha-errada-e-nova-tentativa",
+          "qualification": "independente",
+          "learning": {
+            "v": 1,
+            "id": "rpg:jogador-fixture:escolha-errada-e-nova-tentativa",
+            "attempt": "jogador-fixture:escolha-errada-e-nova-tentativa",
+            "t": 1796419200000,
+            "lang": "de",
+            "band": "B1",
+            "quest": {
+              "id": "postais-na-banca",
+              "version": 1,
+              "node": "caixas",
+              "edge": "identificar-reserva"
+            },
+            "unit": "rpg:postais-na-banca:achar-a-reserva",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modality": "read",
+            "modalityPlanned": "read",
+            "result": "ok",
+            "mode": "independent",
+            "help": {"max": 0, "touchedTarget": false, "supports": [], "assistedEdge": false},
+            "mastery": true
+          }
+        }
+      }
+    },
+    {
+      "id": "descoberta-com-glosa",
+      "edges": ["examinar-caixas", "identificar-com-glosa", "prender-vareta"],
+      "setup": {"band": "A1", "byModality": {"read": "A1"}},
+      "answers": {"identificar-com-glosa": "caixa-listrada"},
+      "help": {"identificar-com-glosa": {"max": 4, "touchedTarget": true, "supports": ["glosa"]}},
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 1,
+        "xp": 0,
+        "learningEventInput": {
+          "id": "rpg:jogador-fixture:descoberta-com-glosa",
+          "t": 1796419200000,
+          "lang": "de",
+          "kind": "roleplay_turn",
+          "item": "rpg:postais-na-banca:achar-a-reserva",
+          "modality": "read",
+          "result": "done",
+          "cefr": "A1",
+          "src": "rpg",
+          "meta": {
+            "rpg": 1,
+            "mode": "assisted",
+            "help": 4,
+            "band": "A1",
+            "quest": "postais-na-banca@1",
+            "edge": "identificar-com-glosa",
+            "outcome": "ok",
+            "attempt": "jogador-fixture:descoberta-com-glosa",
+            "node": "caixas",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modalityPlanned": "read",
+            "touchedTarget": true,
+            "assistedEdge": true,
+            "sup": "glosa"
+          },
+          "hints": 1
+        },
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:descoberta-com-glosa",
+          "qualification": "assistida",
+          "learning": {
+            "v": 1,
+            "id": "rpg:jogador-fixture:descoberta-com-glosa",
+            "attempt": "jogador-fixture:descoberta-com-glosa",
+            "t": 1796419200000,
+            "lang": "de",
+            "band": "A1",
+            "quest": {
+              "id": "postais-na-banca",
+              "version": 1,
+              "node": "caixas",
+              "edge": "identificar-com-glosa"
+            },
+            "unit": "rpg:postais-na-banca:achar-a-reserva",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modality": "read",
+            "modalityPlanned": "read",
+            "result": "ok",
+            "mode": "assisted",
+            "help": {"max": 4, "touchedTarget": true, "supports": ["glosa"], "assistedEdge": true},
+            "mastery": false
+          }
+        }
+      }
+    },
+    {
+      "id": "descoberta-a0",
+      "edges": ["examinar-caixas", "identificar-reserva", "prender-vareta"],
+      "setup": {"band": "A0", "byModality": {"read": "A0"}},
+      "answers": {"identificar-reserva": "caixa-listrada"},
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 1,
+        "xp": 0,
+        "learningEventInput": {
+          "id": "rpg:jogador-fixture:descoberta-a0",
+          "t": 1796419200000,
+          "lang": "de",
+          "kind": "roleplay_turn",
+          "item": "rpg:postais-na-banca:achar-a-reserva",
+          "modality": "read",
+          "result": "done",
+          "cefr": "A0",
+          "src": "rpg",
+          "meta": {
+            "rpg": 1,
+            "mode": "assisted",
+            "help": 0,
+            "band": "A0",
+            "quest": "postais-na-banca@1",
+            "edge": "identificar-reserva",
+            "outcome": "ok",
+            "attempt": "jogador-fixture:descoberta-a0",
+            "node": "caixas",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modalityPlanned": "read",
+            "touchedTarget": true,
+            "assistedEdge": false,
+            "sup": "instrucao_pt|glosa"
+          },
+          "hints": 2
+        },
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:descoberta-a0",
+          "qualification": "assistida",
+          "learning": {
+            "v": 1,
+            "id": "rpg:jogador-fixture:descoberta-a0",
+            "attempt": "jogador-fixture:descoberta-a0",
+            "t": 1796419200000,
+            "lang": "de",
+            "band": "A0",
+            "quest": {
+              "id": "postais-na-banca",
+              "version": 1,
+              "node": "caixas",
+              "edge": "identificar-reserva"
+            },
+            "unit": "rpg:postais-na-banca:achar-a-reserva",
+            "target": "Cruzar o bilhete e o inventário para localizar a reserva.",
+            "modality": "read",
+            "modalityPlanned": "read",
+            "result": "ok",
+            "mode": "assisted",
+            "help": {
+              "max": 0,
+              "touchedTarget": true,
+              "supports": ["instrucao_pt", "glosa"],
+              "assistedEdge": false
+            },
+            "mastery": false
+          }
+        }
+      }
+    },
+    {
+      "id": "combinar-descoberta-e-troca",
+      "edges": ["examinar-caixas", "trocar-pela-caixa", "prender-vareta"],
+      "setup": {"absentNpcs": ["herr-brandt"], "clockPaused": true},
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "troca-confirmada", "postais-a-vista"],
+        "access": ["consultar-pasta-brandt"],
+        "origin": {
+          "regiao": "de-freiburg-fixture",
+          "lugar": "porta-do-sebo",
+          "quest": "postais-na-banca",
+          "npc": "herr-brandt"
+        },
+        "reserveAvailable": true,
+        "coinSpent": 0,
+        "papelaoSpent": 1,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:combinar-descoberta-e-troca",
+          "qualification": "não produzida",
+          "reason": "mecanica",
+          "modality": null,
+          "planned": null
+        }
+      }
+    },
+    {
+      "id": "sem-recursos-nem-npcs",
+      "edges": ["examinar-caixas", "seguir-indicacao", "prender-vareta"],
+      "setup": {
+        "items": {},
+        "absentNpcs": ["frau-yilmaz", "herr-meier", "herr-brandt"],
+        "clockPaused": true,
+        "capabilities": [],
+        "explicitHelpRequest": true,
+        "band": "A0",
+        "byModality": {"read": "A0"}
+      },
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:sem-recursos-nem-npcs",
+          "qualification": "não produzida",
+          "reason": "solucao_entregue",
+          "modality": null,
+          "planned": {"lang": "de", "band": "A0", "modalityPlanned": "read"}
+        }
+      }
+    },
+    {
+      "id": "saldo-insuficiente",
+      "edges": ["examinar-caixas", "seguir-indicacao", "prender-vareta"],
+      "setup": {"items": {"euro": 2, "papelao-sobressalente": 1}, "explicitHelpRequest": true},
+      "rejected": [{"at": "varal", "edge": "comprar-prendedor", "reason": "saldo", "worldUnchanged": true}],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:saldo-insuficiente",
+          "qualification": "não produzida",
+          "reason": "solucao_entregue",
+          "modality": null,
+          "planned": {"lang": "de", "band": "B1", "modalityPlanned": "read"}
+        }
+      }
+    },
+    {
+      "id": "troca-sem-item",
+      "edges": ["ir-ao-sebo", "voltar-as-caixas", "seguir-indicacao", "prender-vareta"],
+      "setup": {"items": {"euro": 3}, "explicitHelpRequest": true},
+      "rejected": [{"at": "sebo", "edge": "trocar-papelao", "reason": "item", "worldUnchanged": true}],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:troca-sem-item",
+          "qualification": "não produzida",
+          "reason": "solucao_entregue",
+          "modality": null,
+          "planned": {"lang": "de", "band": "B1", "modalityPlanned": "read"}
+        }
+      }
+    },
+    {
+      "id": "sebo-fechou",
+      "edges": ["ir-ao-sebo", "voltar-as-caixas", "seguir-indicacao", "prender-vareta"],
+      "setup": {"explicitHelpRequest": true},
+      "sessionOps": [{"afterEdge": "ir-ao-sebo", "kind": "npc-ausente", "npc": "herr-brandt"}],
+      "rejected": [{"at": "sebo", "edge": "trocar-papelao", "reason": "npc", "worldUnchanged": true}],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["lista-das-caixas-vista", "prendedor-obtido", "reserva-retirada", "postais-a-vista"],
+        "access": ["consultar-ficha-reposicao"],
+        "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+        "reserveAvailable": false,
+        "coinSpent": 0,
+        "papelaoSpent": 0,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:sebo-fechou",
+          "qualification": "não produzida",
+          "reason": "solucao_entregue",
+          "modality": null,
+          "planned": {"lang": "de", "band": "B1", "modalityPlanned": "read"}
+        }
+      }
+    },
+    {
+      "id": "retomar-compra-com-a-mesma-peca",
+      "edges": ["comprar-prendedor", "retomar-instalacao", "prender-vareta"],
+      "sessionOps": [
+        {"afterEdge": "comprar-prendedor", "kind": "recarregar"},
+        {"afterEdge": "comprar-prendedor", "kind": "repetir-comando", "expect": "mesmo-recibo"},
+        {"afterEdge": "comprar-prendedor", "kind": "abandonar-e-retomar"},
+        {"afterEdge": "prender-vareta", "kind": "recarregar"},
+        {"afterEdge": "prender-vareta", "kind": "repetir-comando", "expect": "mesmo-recibo"}
+      ],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["prendedor-obtido", "compra-confirmada", "postais-a-vista"],
+        "access": ["usar-capa-de-chuva"],
+        "origin": {
+          "regiao": "de-freiburg-fixture",
+          "lugar": "banca-yilmaz",
+          "quest": "postais-na-banca",
+          "npc": "frau-yilmaz"
+        },
+        "reserveAvailable": true,
+        "coinSpent": 3,
+        "papelaoSpent": 0,
+        "learningEvents": 0,
+        "xp": 0,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:retomar-compra-com-a-mesma-peca",
+          "qualification": "não produzida",
+          "reason": "desvio",
+          "modality": null,
+          "planned": {"lang": "de", "band": "B1", "modalityPlanned": "read"}
+        }
+      }
+    },
+    {
+      "id": "recuperar-peca-protegida",
+      "edges": ["ir-ao-sebo", "trocar-papelao", "prender-vareta"],
+      "sessionOps": [
+        {
+          "afterEdge": "trocar-papelao",
+          "kind": "perder-projecao-do-exemplar",
+          "item": "prendedor-varal"
+        },
+        {
+          "afterEdge": "trocar-papelao",
+          "kind": "recuperar-exemplar",
+          "item": "prendedor-varal",
+          "expect": "mesmo-iid-e-origem"
+        }
+      ],
+      "expect": {
+        "node": "varal-pronto",
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "partInInventory": 0,
+        "varalFirme": true,
+        "versoVisivel": true,
+        "facts": ["prendedor-obtido", "troca-confirmada", "postais-a-vista"],
+        "access": ["consultar-pasta-brandt"],
+        "origin": {
+          "regiao": "de-freiburg-fixture",
+          "lugar": "porta-do-sebo",
+          "quest": "postais-na-banca",
+          "npc": "herr-brandt"
+        },
+        "reserveAvailable": true,
+        "coinSpent": 0,
+        "papelaoSpent": 1,
+        "learningEvents": 0,
+        "xp": 0,
+        "recoveries": 1,
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:recuperar-peca-protegida",
+          "qualification": "não produzida",
+          "reason": "mecanica",
+          "modality": null,
+          "planned": null
+        }
+      }
+    }
+  ]
+}
