@@ -74,11 +74,11 @@ const tmpV = new THREE.Vector3(), tmpDir = new THREE.Vector3()
  *  frente das casas do norte e a sombra cai na diagonal, visível. */
 const SKY_YAW = Math.PI
 /** Luz do conceito A, "diorama pintado" (docs/arte/ART-BIBLE.md §3 e §4). sunRise = tan(elevação): 0,62 ≈ 32°. */
-export const ART = { sun: '#FFD9A0', sky: '#BFD8E8', ground: '#8A6A50', sunRise: 0.62, fog: '#E6D6BE', fogNear: 60, fogFar: 200 }
+export const ART = { sun: '#FFD9A0', sky: '#BFD8E8', ground: '#8A6A50', sunRise: 0.62, fog: '#E6D6BE', fogNear: 60, fogFar: 200, sunHd: 3.6, hemiHd: 0.35, envHd: 0.45 }
 const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2 + SKY_YAW
-// Pico do HDR de Kloppenheim em x=155 de 256. Gira o céu e a luz juntos no entorno HD.
-const HD_SKY_YAW = -1.40
-const HD_SUN_AZ = ((155.5 / 256) - 0.5) * Math.PI * 2 - HD_SKY_YAW
+// Pico do HDR de Kloppenheim em x=155 de 256. O sol do HD é o mesmo da cena base (SUN_AZ, três quartos por trás da
+// câmera); o céu gira para o brilho dele ficar do lado do sol (HD_SUN_AZ = pico − HD_SKY_YAW = SUN_AZ).
+const HD_SKY_YAW = ((155.5 / 256) - 0.5) * Math.PI * 2 - SUN_AZ
 // No entorno HD, o brilho fica só nos highlights: não apaga o detalhe das fachadas claras.
 const HD_BLOOM = { strength: 0.10, threshold: 1.6 }
 
@@ -441,18 +441,20 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       scene.backgroundRotation.y = scene.environmentRotation.y = HD_SKY_YAW
       // névoa longe e fina: a 16 m ela lavava a praça e o fundo parecia de baixa resolução (print do Caio, 05/12)
       scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? ART.fog : w.fog, ART.fogNear, ART.fogFar)
-      scene.environmentIntensity = 0.68
+      // Luz do conceito A também no pacote HD (revisão da vitrine 2, 05/12: "luz plana no site"). Antes este bloco
+      // trocava a luz inteira: preenchimento alto (ambiente 0,68 + hemisfério 0,86), sol fraco (2,22), sombra a 74% e o
+      // sol vindo de trás das casas do norte, de frente para a câmera. Agora vale a mesma luz da cena base:
+      // sol de três quartos por trás da câmera, baixo e quente, sombra cheia (a tinta violeta vem do shader).
+      scene.environmentIntensity = ART.envHd
       hemi.color.set(ART.sky); hemi.groundColor.set(ART.ground)
-      hemi.intensity = scene.environment ? 0.86 : 1.45
-      renderer.toneMappingExposure = 1.075
+      hemi.intensity = scene.environment ? ART.hemiHd : 1.2
+      renderer.toneMappingExposure = 1.0
       if (bloom) Object.assign(bloom, HD_BLOOM)
-      renderer.shadowMap.type = THREE.PCFShadowMap
       sun.color.set(ART.sun)
-      sun.intensity = 2.22
-      sun.shadow.intensity = 0.74
-      sun.shadow.radius = 3.8
-      // Eleva o brilho baixo do amanhecer para manter luz direta nas passagens entre os lotes.
-      SUN.set(Math.cos(HD_SUN_AZ), ART.sunRise, Math.sin(HD_SUN_AZ)).normalize().multiplyScalar(40)
+      sun.intensity = ART.sunHd
+      sun.shadow.intensity = 1
+      sun.shadow.radius = 3
+      SUN.set(Math.cos(SUN_AZ), ART.sunRise, Math.sin(SUN_AZ)).normalize().multiplyScalar(40)
     }
     // casa fotográfica: largura da fachada = largura do prédio, frente alinhada à frente dele; some o volume desenhado, fica a placa
     const fitHouse = (x: THREE.Object3D, width: number, center = false, lot?: { height: number; depth: number }) => {
