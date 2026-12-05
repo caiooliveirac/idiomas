@@ -13,8 +13,8 @@ type Memory = 'vendida' | 'exposta' | 'guardada'
 const KEY = 'rpg/conversa-herr-brandt'
 const LINES: Record<Topic | Memory, [Phrase, Phrase]> = {
   abertura: [
-    ['Sehen Sie den Riss im Glas? Die Nadel bewegt sich noch.', 'Vê a rachadura no vidro? A agulha ainda se move.'],
-    ['Alle schauen auf die Nadel. Mich interessiert die Ecke unten rechts. Sehen Sie den Riss?', 'Todos olham para a agulha. O que me interessa é o canto inferior direito. Está vendo a rachadura?'],
+    ['Hier lag der Kompass. Sehen Sie den Abdruck im Samt?', 'A bússola ficava aqui. Vê a marca no veludo?'],
+    ['Den Samt wollte ich längst ausbürsten. Dann fiel mir auf, wie schön man den Umriss des Kompasses darin sieht.', 'Eu já ia escovar o veludo quando percebi o quanto o contorno da bússola aparece bem nele.'],
   ],
   vidro: [
     ['Das Glas ist flach. Das runde Uhrglas ist gewölbt.', 'O vidro é plano. O vidro redondo de relógio é curvo.'],
@@ -42,7 +42,7 @@ const LINES: Record<Topic | Memory, [Phrase, Phrase]> = {
   ],
   exposta: [
     ['Jetzt steht B 17 in der Ausstellung. Mit neuem Glas!', 'Agora a B 17 está na exposição. Com vidro novo!'],
-    ['Seit der Kompass in der Ausstellung liegt, fragen alle nach dem Sprung auf dem alten Foto. Jetzt habe ich etwas zu erzählen.', 'Desde que a bússola foi para a exposição, todos perguntam sobre a rachadura na foto antiga. Agora tenho o que contar.'],
+    ['Seit der Kompass in der Ausstellung liegt, bleiben die Leute an der Vitrine stehen. Gestern wollte einer sogar den Samt kaufen.', 'Desde que a bússola foi para a exposição, as pessoas param diante da vitrine. Ontem um sujeito até quis comprar o veludo.'],
   ],
   guardada: [
     ['Sie haben B 17 behalten. Zeigen Sie mir bei Gelegenheit Ihre Sammlung.', 'Você ficou com a B 17. Uma hora me mostre sua coleção.'],
@@ -67,15 +67,16 @@ const explains: Partial<Record<Topic, Phrase>> = {
   reparo: ['Sehen Sie? Wenn ich das Gehäuse drehe, bleibt die Nadel frei.', 'Está vendo? Quando giro a caixa, a agulha continua solta.'],
   venda: ['Mit einem Sprung im Glas lässt sich das Stück schwer ausstellen.', 'É difícil expor a peça com o vidro rachado.'],
 }
-const offersClue = (topic: Topic, memory: string) => ['foto', 'vidro', 'marca'].includes(topic) || (topic === 'abertura' && !isMemory(memory))
+export type BrandtHint = 'vidro' | 'foto'
+type SaveHint = (topic: BrandtHint) => Promise<boolean>
 
 export function brandtReply(input: string, memory: string, level?: string, previous?: Topic) {
   const t = input.toLocaleLowerCase('de').trim()
   let topic: Topic = 'outro'
-  if (/foto|photo|bild|negativ|aufnahme|abzug|riss|rachadura/.test(t)) topic = 'foto'
+  if (/preis|verkauf|kauf|geld|euro|koste[nt]|preço|vender|teuer|bezahlen/.test(t)) topic = 'venda'
+  else if (/foto|photo|bild|negativ|aufnahme|abzug|riss|rachadura/.test(t)) topic = 'foto'
   else if (/nummer|zeichen|marke|markierung|inschrift|b\s*17|inventar|marca|número/.test(t)) topic = 'marca'
   else if (/glas|scheibe|flach|gewölbt|durchmesser|vidro|maß|pas{1,2}t/.test(t)) topic = 'vidro'
-  else if (/preis|verkauf|kauf|geld|euro|kostet|preço|vender|teuer|bezahlen/.test(t)) topic = 'venda'
   else if (/repar|nadel|kompass|bússola|werkstatt|kaputt/.test(t)) topic = 'reparo'
   else if (/danke|tschüss|auf wiedersehen|obrigad/.test(t)) topic = 'despedida'
   else if (!t || /^(guten tag|hallo|grüß|ola\b|olá)/u.test(t)) topic = 'abertura'
@@ -85,6 +86,15 @@ export function brandtReply(input: string, memory: string, level?: string, previ
   const followup = topic === previous && /warum|wieso|por qu/.test(t)
   const [de, pt] = (followup && explains[topic]) || line[levelForCefr(level) === 'A0' ? 0 : 1]
   return { topic, de, pt }
+}
+
+// Garante que a legenda, a glosa e o TTS só recebam uma pista após confirmação do diário.
+export async function confirmedBrandtReply(text: string, memory: string, level: string | undefined, previous: Topic, onHint?: SaveHint) {
+  const reply = brandtReply(text, memory, level, previous)
+  if (reply.topic === 'vidro' || reply.topic === 'foto') {
+    try { if (!await onHint?.(reply.topic)) return null } catch { return null }
+  }
+  return reply
 }
 
 const VOICE_PATH = '/api/feira/voz'
@@ -109,7 +119,7 @@ async function pcm16(url: string) {
 
 type Stage = 'idle' | 'permission' | 'recording' | 'sending'
 
-export function FairConversation({ memory = '', level, onHint }: { memory?: string; level?: string; onHint?: () => void }) {
+export function FairConversation({ memory = '', level, onHint }: { memory?: string; level?: string; onHint?: SaveHint }) {
   const [ready, setReady] = useState(false)
   const [stage, setStage] = useState<Stage>('idle')
   const [input, setInput] = useState('')
@@ -135,7 +145,6 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
   }
 
   useEffect(() => {
-    if (!isMemory(memory)) onHint?.()
     const ac = new AbortController()
     setLine(brandtReply('', memory, level))
     setSaid(''); setTranslated(false); setStatus(''); setStage('idle'); setReady(false)
@@ -162,10 +171,16 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
     void speak([{ text, language: 'de', voice: 'npc:herr-brandt' }], 'de', slow ? 0.78 : 1).catch(() => {})
   }
 
-  const answer = (text: string) => {
+  const answer = async (text: string) => {
     if (!text.trim()) return
-    const reply = brandtReply(text, memory, level, lastTopic.current)
-    if (offersClue(reply.topic, memory)) onHint?.()
+    const id = sequence.current
+    const reply = await confirmedBrandtReply(text, memory, level, lastTopic.current, onHint)
+    if (id !== sequence.current) return
+    if (!reply) {
+      setInput(text)
+      setStatus('O diário não conseguiu registrar a pista. Toque em Dizer para repetir sua fala.')
+      return
+    }
     if (facts.includes(reply.topic)) {
       lastTopic.current = reply.topic
       put(KEY, { topic: reply.topic })
@@ -199,7 +214,7 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
       if (typeof text !== 'string' || !text.trim()) throw new Error('Não ouvi a sua fala.')
       if (id === sequence.current) {
         try { performance.measure('feira:soltar-ate-transcricao', { start: t0, end: performance.now() }) } catch { /* métrica opcional */ }
-        setStatus(''); answer(text)
+        setStatus(''); await answer(text)
       }
     } catch (e) {
       if (id === sequence.current) setStatus((e instanceof Error && !ac.signal.aborted && !(e instanceof TypeError) ? e.message : 'A voz está indisponível.') + ' Você pode escrever.')
@@ -237,9 +252,9 @@ export function FairConversation({ memory = '', level, onHint }: { memory?: stri
         <button className="btn sm" disabled={stage !== 'idle'} onClick={() => play(line.de)}>Ouvir</button>
         <button className="btn sm ghost" onClick={() => { void stopSpeaking() }}>Interromper voz</button>
         <button className="btn sm ghost" aria-pressed={slow} onClick={() => setSlow(!slow)}>Fala lenta</button>
-        <button className="btn sm ghost" aria-pressed={translated} onClick={() => { if (!translated && offersClue(line.topic, memory)) onHint?.(); setTranslated(!translated) }}>Tradução</button>
+        <button className="btn sm ghost" aria-pressed={translated} onClick={() => setTranslated(!translated)}>Tradução</button>
       </div>
-      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); cancel(); setStage('idle'); setStatus(''); answer(input) }}>
+      <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); cancel(); setStage('idle'); setStatus(''); void answer(input) }}>
         <label className="grid flex-1 gap-1"><span className="text-[13px]">Sua fala</span>
           <input maxLength={400} value={input} lang="de" onChange={e => setInput(e.target.value)} placeholder="Welches Glas passt?" /></label>
         <button type="submit" className="btn sm self-end" disabled={!input.trim()}>Dizer</button>
