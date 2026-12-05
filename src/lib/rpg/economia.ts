@@ -9,9 +9,10 @@
 // rotação fixa, e cada peça de coleção tem pelo menos duas formas de conseguir.
 import { applyOp, count, type Catalog, type Inventory, type OpResult } from './items'
 import { montar, progress } from './collections'
-import { KISTEN, anuncios, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
+import { KISTEN, anuncios, type LootFala, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
 import type { SkillLog } from './skills'
 import { ENCOMENDAS } from './packs/loot-berthier'
+import { COMUNS, ENVELOPE, PRECO_GRABBEL, SONDERSTEMPEL } from './packs/loot-stempel'
 import { eventById, inWindow } from './calendar'
 import { TROEDEL, TROEDEL_FECHA, TROEDEL_ITEMS, type Troedel } from './packs/loot-troedel'
 import { PAPEL, PAPEL_DO_LIVRO, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada } from './packs/loot-herbario'
@@ -259,4 +260,29 @@ export const encomendaCompleta = (inv: Inventory) => ENCOMENDAS.every(e => encom
 export function receberPresente(inv: Inventory, cat: Catalog): OpResult {
   if (!encomendaCompleta(inv)) return { ok: false, inv, motivo: 'ainda faltam coisas da lista' }
   return applyOp(inv, { id: 'loot:encomenda:fim', kind: 'obter', add: { 'loot-kougelhopf-form': 1 } }, cat)
+}
+
+// ── Caixa de envelopes da Frau Wössner (fatia 6): raridade por descoberta. ──
+// Três envelopes por dia, um com carimbo especial (rotação fixa). Escolher é uma vez por dia e custa 1 €; o que
+// decide é ler o carimbo. Com Avaliação 1 ou mais, um dos comuns aparece riscado (você nota que é só data e hora).
+export function grabbelDoDia(dia: string) {
+  const i = diaIndex(dia)
+  const especial = SONDERSTEMPEL[i % SONDERSTEMPEL.length]
+  const comuns = [COMUNS[i % COMUNS.length], COMUNS[(i + 1) % COMUNS.length]]
+  const fala: LootFala = {
+    fala: 'Drei alte Briefe, ein Euro pro Griff. Einer hat einen Sonderstempel – aber welcher?',
+    glosa: 'Três cartas velhas, um euro por tentativa. Uma tem carimbo especial, mas qual?',
+    pergunta: 'Qual envelope você tira?',
+    opcoes: [especial.texto, ...comuns.map(c => c.texto)], certa: 0,
+    porque: [especial.porque, ...comuns.map(c => c.porque)], npc: 'loot-frau-woessner',
+  }
+  return { especial, fala }
+}
+export const descartavelPorAvaliacao = (avaliacao: number): number | null => (avaliacao >= 1 ? 1 : null)
+export const grabbelFeito = (inv: Inventory, dia: string) => inv.ops.includes(`loot:grabbel:${dia}`)
+export function grabbeln(inv: Inventory, dia: string, escolha: number, cat: Catalog): OpResult {
+  const { especial, fala } = grabbelDoDia(dia)
+  if (!(escolha >= 0 && escolha < fala.opcoes.length)) return { ok: false, inv, motivo: 'envelope inexistente' }
+  const item = escolha === fala.certa ? especial.item : ENVELOPE
+  return applyOp(inv, { id: `loot:grabbel:${dia}`, kind: 'comprar', remove: { euro: PRECO_GRABBEL }, add: { [item]: 1 } }, cat)
 }
