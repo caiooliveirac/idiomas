@@ -1,16 +1,16 @@
 {
-  "startedAt": "2026-12-05T06:59:36.296Z",
-  "durationMs": 227640,
-  "buildA": "e5401f7-96b33e298a",
-  "buildB": "b2e2e00-96b33e298a",
+  "startedAt": "2026-12-05T10:19:07.393Z",
+  "durationMs": 606377,
+  "buildA": "c5e4048-ba7e46cb27",
+  "buildB": "b2e2e00-ba7e46cb27",
   "buildBSimulated": true,
   "browserVersion": "159.0.8154.6",
   "sabotage": null,
-  "distinctCases": 7,
-  "green": 10,
+  "distinctCases": 14,
+  "green": 19,
   "unexpectedPageErrors": 0,
   "unexpectedErrors": 0,
-  "expectedErrors": 15,
+  "expectedErrors": 32,
   "results": [
     {
       "id": "01-importar-alvo-card",
@@ -25,10 +25,10 @@
         "height": 900
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -37,7 +37,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-          "url": "http://127.0.0.1:39101/api/corpus/word?lang=de&w=Lampe",
+          "url": "http://127.0.0.1:34085/api/corpus/word?lang=de&w=Lampe",
           "expected": true,
           "offline": false,
           "reason": "corpus local sem Postgres (consulta opcional Lampe)"
@@ -45,14 +45,14 @@
       ],
       "notes": [
         "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
-        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa2bk8u0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"read_done\",\"encounter\"]}"
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa9g3d50\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"read_done\",\"encounter\"]}"
       ],
       "screenshots": [
         "01-importar-alvo-card--de--desktop--site-sem-ia--primeira-tarefa.jpg",
         "01-importar-alvo-card--de--desktop--site-sem-ia--card-com-fonte.jpg",
         "01-importar-alvo-card--de--desktop--site-sem-ia--resultado.jpg"
       ],
-      "durationMs": 14367
+      "durationMs": 12270
     },
     {
       "id": "01-importar-alvo-card",
@@ -67,10 +67,10 @@
         "height": 844
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -79,7 +79,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-          "url": "http://127.0.0.1:44081/api/corpus/word?lang=de&w=Lampe",
+          "url": "http://127.0.0.1:35167/api/corpus/word?lang=de&w=Lampe",
           "expected": true,
           "offline": false,
           "reason": "corpus local sem Postgres (consulta opcional Lampe)"
@@ -87,14 +87,14 @@
       ],
       "notes": [
         "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
-        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa2brcu0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"encounter\",\"read_done\"]}"
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa9gcfd0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"read_done\",\"encounter\"]}"
       ],
       "screenshots": [
         "01-importar-alvo-card--de--celular--site-sem-ia--primeira-tarefa.jpg",
         "01-importar-alvo-card--de--celular--site-sem-ia--card-com-fonte.jpg",
         "01-importar-alvo-card--de--celular--site-sem-ia--resultado.jpg"
       ],
-      "durationMs": 9273
+      "durationMs": 11465
     },
     {
       "id": "02-revisar-recarregar",
@@ -109,10 +109,10 @@
         "height": 900
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -121,7 +121,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-          "url": "http://127.0.0.1:40793/api/corpus/word?lang=de&w=Lampe",
+          "url": "http://127.0.0.1:42075/api/corpus/word?lang=de&w=Lampe",
           "expected": true,
           "offline": false,
           "reason": "corpus local sem Postgres (consulta opcional Lampe)"
@@ -129,13 +129,13 @@
       ],
       "notes": [
         "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
-        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa2c09k0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"read_done\",\"encounter\"]}",
-        "Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {\"id\":\"cmxa2c09k0\",\"grade\":3,\"evento\":\"emxa2c3v96vq5o5\",\"due\":1796454613077,\"count\":1}"
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa9gl610\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"read_done\",\"encounter\"]}",
+        "Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {\"id\":\"cmxa9gl610\",\"grade\":3,\"evento\":\"emxa9gowtsehxsd\",\"due\":1796466584285,\"count\":1}"
       ],
       "screenshots": [
         "02-revisar-recarregar--de--desktop--site-sem-ia--resultado.jpg"
       ],
-      "durationMs": 17161
+      "durationMs": 19410
     },
     {
       "id": "02-revisar-recarregar",
@@ -150,10 +150,10 @@
         "height": 844
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -162,7 +162,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-          "url": "http://127.0.0.1:39337/api/corpus/word?lang=de&w=Lampe",
+          "url": "http://127.0.0.1:34235/api/corpus/word?lang=de&w=Lampe",
           "expected": true,
           "offline": false,
           "reason": "corpus local sem Postgres (consulta opcional Lampe)"
@@ -170,13 +170,13 @@
       ],
       "notes": [
         "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
-        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa2cbqv0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"encounter\",\"read_done\"]}",
-        "Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {\"id\":\"cmxa2cbqv0\",\"grade\":3,\"evento\":\"emxa2cf85h1hhkl\",\"due\":1796454627797,\"count\":1}"
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa9gzmf0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"encounter\",\"read_done\"]}",
+        "Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {\"id\":\"cmxa9gzmf0\",\"grade\":3,\"evento\":\"emxa9h3fkhcdcsb\",\"due\":1796466603104,\"count\":1}"
       ],
       "screenshots": [
         "02-revisar-recarregar--de--celular--site-sem-ia--resultado.jpg"
       ],
-      "durationMs": 16520
+      "durationMs": 18735
     },
     {
       "id": "03-troca-idioma-sem-vazamento",
@@ -191,10 +191,10 @@
         "height": 900
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de",
@@ -210,7 +210,7 @@
         "03-troca-idioma-sem-vazamento--de--desktop--site-sem-ia--rtl.jpg",
         "03-troca-idioma-sem-vazamento--de--desktop--site-sem-ia--resultado.jpg"
       ],
-      "durationMs": 16964
+      "durationMs": 13678
     },
     {
       "id": "03-troca-idioma-sem-vazamento",
@@ -225,10 +225,10 @@
         "height": 844
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de",
@@ -244,7 +244,7 @@
         "03-troca-idioma-sem-vazamento--de--celular--site-sem-ia--rtl.jpg",
         "03-troca-idioma-sem-vazamento--de--celular--site-sem-ia--resultado.jpg"
       ],
-      "durationMs": 12153
+      "durationMs": 8950
     },
     {
       "id": "04-offline",
@@ -259,10 +259,10 @@
         "height": 900
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -271,7 +271,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "url": "http://127.0.0.1:33381/api/tts/status",
+          "url": "http://127.0.0.1:45927/api/tts/status",
           "expected": true,
           "offline": true,
           "reason": "rede cortada: API de sync e estado da voz"
@@ -279,7 +279,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "url": "http://127.0.0.1:33381/api/sync",
+          "url": "http://127.0.0.1:45927/api/sync",
           "expected": true,
           "offline": true,
           "reason": "rede cortada: API de sync e estado da voz"
@@ -287,7 +287,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "url": "http://127.0.0.1:33381/api/sync",
+          "url": "http://127.0.0.1:45927/api/sync",
           "expected": true,
           "offline": true,
           "reason": "rede cortada: API de sync e estado da voz"
@@ -302,13 +302,13 @@
         }
       ],
       "notes": [
-        "Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {\"reviews\":[\"emxa2dl1jb40dap\",\"emxa2dmcph37yu1\"],\"dirty\":[\"l-de/agent/summary\",\"l-de/cards/portao-de-2\",\"l-de/days/2026-12-05\",\"l-de/cards/portao-de-1\",\"l-de/events/2026-12~4e01nf~0\"]}"
+        "Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {\"reviews\":[\"emxa9hzpgc1nlb1\",\"emxa9i0imgjqk95\"],\"dirty\":[\"l-de/meta/mastery\",\"l-de/agent/summary\",\"l-de/cards/portao-de-1\",\"l-de/cards/portao-de-2\",\"l-de/days/2026-12-05\",\"l-de/events/2026-12~n9sf5b~0\"]}"
       ],
       "screenshots": [
         "04-offline--de--desktop--site-offline--resposta-offline.jpg",
         "04-offline--de--desktop--site-offline--resultado.jpg"
       ],
-      "durationMs": 25193
+      "durationMs": 18204
     },
     {
       "id": "05-retomada-de-rede",
@@ -323,10 +323,10 @@
         "height": 900
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -335,7 +335,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "url": "http://127.0.0.1:37753/api/tts/status",
+          "url": "http://127.0.0.1:39905/api/tts/status",
           "expected": true,
           "offline": true,
           "reason": "rede cortada: API de sync e estado da voz"
@@ -343,7 +343,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "url": "http://127.0.0.1:37753/api/sync",
+          "url": "http://127.0.0.1:39905/api/sync",
           "expected": true,
           "offline": true,
           "reason": "rede cortada: API de sync e estado da voz"
@@ -351,7 +351,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
-          "url": "http://127.0.0.1:37753/api/sync",
+          "url": "http://127.0.0.1:39905/api/sync",
           "expected": true,
           "offline": true,
           "reason": "rede cortada: API de sync e estado da voz"
@@ -367,7 +367,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-          "url": "http://127.0.0.1:37753/api/sync",
+          "url": "http://127.0.0.1:39905/api/sync",
           "expected": true,
           "offline": false,
           "reason": "sync desligado pela fixture (503)"
@@ -375,21 +375,21 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-          "url": "http://127.0.0.1:37753/api/sync",
+          "url": "http://127.0.0.1:39905/api/sync",
           "expected": true,
           "offline": false,
           "reason": "sync desligado pela fixture (503)"
         }
       ],
       "notes": [
-        "Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {\"reviews\":[\"emxa2e2lw63bjtb\",\"emxa2e3hc2eq84f\"],\"dirty\":[\"l-de/meta/mastery\",\"l-de/agent/summary\",\"l-de/cards/portao-de-2\",\"l-de/cards/portao-de-1\",\"l-de/days/2026-12-05\",\"l-de/events/2026-12~8tl9jz~0\"]}",
+        "Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {\"reviews\":[\"emxa9id0io28tqf\",\"emxa9ie1cmfan60\"],\"dirty\":[\"l-de/meta/mastery\",\"l-de/agent/summary\",\"l-de/cards/portao-de-1\",\"l-de/cards/portao-de-2\",\"l-de/days/2026-12-05\",\"l-de/events/2026-12~vshgu2~0\"]}",
         "Retomada: 503 manteve a fila; UI Nada esperando envio + dirty={} após sync; 2 reviews idênticos no memStore (0 duplicados; 1 envio), /api e /mcp fora do cache."
       ],
       "screenshots": [
         "05-retomada-de-rede--de--desktop--site-offline-retomada--resposta-offline.jpg",
         "05-retomada-de-rede--de--desktop--site-offline-retomada--resultado.jpg"
       ],
-      "durationMs": 27007
+      "durationMs": 25404
     },
     {
       "id": "06-atualizacao-com-resposta-em-curso",
@@ -404,11 +404,11 @@
         "height": 900
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
-      "buildB": "b2e2e00-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": "b2e2e00-ba7e46cb27",
       "versions": [
-        "e5401f7-96b33e298a",
-        "b2e2e00-96b33e298a"
+        "c5e4048-ba7e46cb27",
+        "b2e2e00-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -421,7 +421,7 @@
         "06-atualizacao-com-resposta-em-curso--de--desktop--site-atualizacao--resposta-adiada.jpg",
         "06-atualizacao-com-resposta-em-curso--de--desktop--site-atualizacao--resultado.jpg"
       ],
-      "durationMs": 21320
+      "durationMs": 13643
     },
     {
       "id": "07-autoteste-do-portao",
@@ -436,10 +436,10 @@
         "height": 900
       },
       "status": "verde",
-      "buildA": "e5401f7-96b33e298a",
+      "buildA": "c5e4048-ba7e46cb27",
       "buildB": null,
       "versions": [
-        "e5401f7-96b33e298a"
+        "c5e4048-ba7e46cb27"
       ],
       "languages": [
         "de"
@@ -448,7 +448,7 @@
         {
           "type": "console.error",
           "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-          "url": "http://127.0.0.1:45721/api/corpus/word?lang=de&w=Lampe",
+          "url": "http://127.0.0.1:46139/api/corpus/word?lang=de&w=Lampe",
           "expected": true,
           "offline": false,
           "reason": "corpus local sem Postgres (consulta opcional Lampe)"
@@ -456,13 +456,472 @@
       ],
       "notes": [
         "Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.",
-        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa2eylp0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"encounter\",\"read_done\"]}",
-        "Autoteste (runner filho, código de saída 1):\nPortão E2E — Build A e5401f7-96b33e298a · B b2e2e00-96b33e298a (simulado)\n→ 01-importar-alvo-card [de/desktop/site-sem-ia]\n  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.\n  SABOTAGEM: removido id:local/l-de/cards/cmxa2fd700 após confirmação da tela.\nVERMELHO 01-importar-alvo-card [de/desktop/site-sem-ia] (28.4s)\n→ 01-importar-alvo-card [de/celular/site-sem-ia]\n  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.\n  SABOTAGEM: removido id:local/l-de/cards/cmxa2fv4i0 após confirmação da tela.\nVERMELHO 01-importar-alvo-card [de/celular/site-sem-ia] (21.5s)\nFALHA: 0/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 52.0s\nAssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de\n    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)\n    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50\n    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)\n    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)\nAssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de\n    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)\n    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50\n    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)\n    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)"
+        "Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {\"id\":\"cmxa9j4nc0\",\"lemma\":\"Lampe\",\"source\":\"Caderno fictício: manhã\",\"front\":\"Die **Lampe** steht am Fenster.\",\"eventos\":[\"mark_word\",\"card_add\",\"encounter\",\"read_done\"]}",
+        "Autoteste (runner filho, código de saída 1):\nPortão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)\n→ 01-importar-alvo-card [de/desktop/site-sem-ia]\n  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.\n  SABOTAGEM: removido id:local/l-de/cards/cmxa9jfsf0 após confirmação da tela.\nVERMELHO 01-importar-alvo-card [de/desktop/site-sem-ia] (24.1s)\n→ 01-importar-alvo-card [de/celular/site-sem-ia]\n  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.\n  SABOTAGEM: removido id:local/l-de/cards/cmxa9jw670 após confirmação da tela.\nVERMELHO 01-importar-alvo-card [de/celular/site-sem-ia] (19.5s)\nFALHA: 0/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 45.2s\nAssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de\n    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)\n    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50\n    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)\n    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)\nAssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de\n    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)\n    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50\n    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)\n    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)"
       ],
       "screenshots": [
         "07-autoteste-do-portao--de--desktop--site-autoteste--resultado.jpg"
       ],
-      "durationMs": 65837
+      "durationMs": 57322
+    },
+    {
+      "id": "08-site-sem-ia",
+      "titulo": "Hoje abre primeira tarefa; leitura manual termina sem sample",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.",
+        "Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de."
+      ],
+      "screenshots": [
+        "08-site-sem-ia--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "08-site-sem-ia--de--desktop--site-sem-ia--primeira-tarefa.jpg",
+        "08-site-sem-ia--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 10224
+    },
+    {
+      "id": "08-site-sem-ia",
+      "titulo": "Hoje abre primeira tarefa; leitura manual termina sem sample",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.",
+        "Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de."
+      ],
+      "screenshots": [
+        "08-site-sem-ia--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "08-site-sem-ia--de--celular--site-sem-ia--primeira-tarefa.jpg",
+        "08-site-sem-ia--de--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 10588
+    },
+    {
+      "id": "09-artifact-sem-sample",
+      "titulo": "Artifact simulado sem sample: leitura e revisão pelo db do host",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "artifact-simulado-sem-sample"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:44937/api/corpus/word?lang=de&w=Koffer",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=de&w=Koffer)"
+        }
+      ],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, tts, dictation, downloads, mcp; ausentes: sample; MCP declarado, conectores desconectados.",
+        "Host: escritas reais via db.doc().set(): l-de/cards/cmxa9ktf70, l-de/texts/portao-host-ler, l-de/events/2026-12~diai7u~0; nenhum id:local/ ou chamada de sample/voz.",
+        "Leitura + card + nota Bom + reload no banco simulado; geração desativada com aviso e importação manual editável."
+      ],
+      "screenshots": [
+        "09-artifact-sem-sample--de--desktop--artifact-simulado-sem-sample--resultado.jpg"
+      ],
+      "durationMs": 20487
+    },
+    {
+      "id": "10-artifact-sem-voz",
+      "titulo": "Artifact simulado sem tts/dictation: transcrição e card, sem falsa escuta",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "artifact-simulado-sem-tts-dictation"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:39961/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6)"
+        }
+      ],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.",
+        "Host: escritas reais via db.doc().set(): l-de/cards/cmxa9l9ck0, l-de/events/2026-12~x87qam~0; nenhum id:local/ ou chamada de sample/voz.",
+        "Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar (Dar opinião) recebe texto e salva rascunho sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada."
+      ],
+      "screenshots": [
+        "10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--alternativa-textual.jpg",
+        "10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--resultado.jpg"
+      ],
+      "durationMs": 12775
+    },
+    {
+      "id": "11-situacao-ou-alternativa",
+      "titulo": "Situação Aeroporto em alemão: seguir instrução por texto sem IA",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Missão W06: aviso e botão indisponível; não conta como missão concluída. Alternativa existente na navegação: Cenas.",
+        "Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.",
+        "Cena embutida: 11/11 instruções corretas sem pista e 11 eventos drill de leitura (não missão W06): [{\"frase\":\"Der Koffer steht neben dem Passagier.\",\"alvo\":\"suitcase\"},{\"frase\":\"Durch das Fenster sieht man das Flugzeug.\",\"alvo\":\"airplane\"},{\"frase\":\"Tipp auf die Person, die am Schalter arbeitet.\",\"alvo\":\"clerk\"},{\"frase\":\"Die Mitarbeiterin kontrolliert den Reisepass.\",\"alvo\":\"clerk\"},{\"frase\":\"Tipp auf das Dokument, das man an der Grenze zeigt.\",\"alvo\":\"passport\"},{\"frase\":\"Das Schild hängt über dem Check-in-Schalter.\",\"alvo\":\"sign\"},{\"frase\":\"Der Passagier steht links vom Schalter.\",\"alvo\":\"passenger\"},{\"frase\":\"Der Reisepass liegt auf dem Schalter.\",\"alvo\":\"passport\"},{\"frase\":\"Tipp auf das, was fliegt.\",\"alvo\":\"airplane\"},{\"frase\":\"Das Fenster ist links vom Schild.\",\"alvo\":\"window\"},{\"frase\":\"Der Passagier wartet in der Schlange.\",\"alvo\":\"passenger\"}]"
+      ],
+      "screenshots": [
+        "11-situacao-ou-alternativa--de--desktop--site-sem-ia--missao-sem-ia.jpg",
+        "11-situacao-ou-alternativa--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 24381
+    },
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:38359/world/hd/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:38359/api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:38359/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:38359/world/hd/people/parts/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/people/parts/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:38359/api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:38359/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        }
+      ],
+      "notes": [
+        "Gráficos Leve pela UI (ambiente sem GPU física).",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Retorno ao estudo: fila 1, perfil e eventos iguais à partida.",
+        "Gráficos Leve pela UI (ambiente sem GPU física).",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Posição no mapa (unidades relativas à praça) antes/depois: {\"antes\":[-0.000042114675022020265,0.00004211477424753696],\"depois\":[-0.000042114675022020265,0.00004211477424753696]}",
+        "Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada."
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "12-campanha-ida-e-volta--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 164014
+    },
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:35407/world/hd/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:35407/api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:35407/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:35407/api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:35407/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        }
+      ],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Retorno ao estudo: fila 1, perfil e eventos iguais à partida.",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Posição no mapa (unidades relativas à praça) antes/depois: {\"antes\":[0,-1.7763568394002505e-15],\"depois\":[0,-1.7763568394002505e-15]}",
+        "Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada."
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo-retorno.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 137272
+    },
+    {
+      "id": "13-arabe-rtl-celular",
+      "titulo": "Árabe A1 no celular: Hoje, leitura RTL, glosa PT e card",
+      "perfil": {
+        "lang": "ar",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "ar"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:44277/api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:44277/audio/ar/human.json",
+          "expected": true,
+          "offline": false,
+          "reason": "manifesto de voz humana opcional não publicado no checkout: ar"
+        }
+      ],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "leitura: scrollWidth=390 ≤ clientWidth=390",
+        "card RTL: scrollWidth=390 ≤ clientWidth=390",
+        "Árabe A1: primeira tarefa abriu de Hoje, dir=rtl no texto e card, PT: livro, 1 card criado em l-ar e eventos de leitura/criação."
+      ],
+      "screenshots": [
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--rtl.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--card-rtl-com-glosa.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 10248
+    },
+    {
+      "id": "14-japones-celular",
+      "titulo": "Japonês A1 no celular: primeira leitura, fonte Noto Sans JP e revisão l-ja",
+      "perfil": {
+        "lang": "ja",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "ja"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:40149/api/corpus/word?lang=ja&w=%E6%9C%AC",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ja&w=%E6%9C%AC)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:40149/audio/ja/human.json",
+          "expected": true,
+          "offline": false,
+          "reason": "manifesto de voz humana opcional não publicado no checkout: ja"
+        }
+      ],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "leitura: scrollWidth=390 ≤ clientWidth=390",
+        "Fonte do texto japonês: \"Noto Sans JP\", Literata, Georgia, serif; document.fonts.check=true; 6 faces loaded.",
+        "card japonês: scrollWidth=390 ≤ clientWidth=390",
+        "Japonês A1: leitura e card reais, nota Bom, fila 1→0, evento de revisão e due coerentes em l-ja."
+      ],
+      "screenshots": [
+        "14-japones-celular--ja--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--leitura-japones.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--card-japones.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 15579
     }
   ]
 }

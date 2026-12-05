@@ -1,0 +1,126 @@
+server: http://127.0.0.1:35663
+Portão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)
+→ 01-importar-alvo-card [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa9g3d50","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","read_done","encounter"]}
+VERDE 01-importar-alvo-card [de/desktop/site-sem-ia] (12.3s)
+→ 01-importar-alvo-card [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa9gcfd0","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","read_done","encounter"]}
+VERDE 01-importar-alvo-card [de/celular/site-sem-ia] (11.5s)
+→ 02-revisar-recarregar [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa9gl610","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","read_done","encounter"]}
+  Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {"id":"cmxa9gl610","grade":3,"evento":"emxa9gowtsehxsd","due":1796466584285,"count":1}
+VERDE 02-revisar-recarregar [de/desktop/site-sem-ia] (19.4s)
+→ 02-revisar-recarregar [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa9gzmf0","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","encounter","read_done"]}
+  Recarga: mesmo card e agendamento, mesmos eventos (1 review), hoje 1 e fila 0; nenhuma duplicação. {"id":"cmxa9gzmf0","grade":3,"evento":"emxa9h3fkhcdcsb","due":1796466603104,"count":1}
+VERDE 02-revisar-recarregar [de/celular/site-sem-ia] (18.7s)
+→ 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia]
+  de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido.
+VERDE 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia] (13.7s)
+→ 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia]
+  de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido.
+VERDE 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia] (8.9s)
+→ 04-offline [de/desktop/site-offline]
+  Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {"reviews":["emxa9hzpgc1nlb1","emxa9i0imgjqk95"],"dirty":["l-de/meta/mastery","l-de/agent/summary","l-de/cards/portao-de-1","l-de/cards/portao-de-2","l-de/days/2026-12-05","l-de/events/2026-12~n9sf5b~0"]}
+VERDE 04-offline [de/desktop/site-offline] (18.2s)
+→ 05-retomada-de-rede [de/desktop/site-offline-retomada]
+  Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend. {"reviews":["emxa9id0io28tqf","emxa9ie1cmfan60"],"dirty":["l-de/meta/mastery","l-de/agent/summary","l-de/cards/portao-de-1","l-de/cards/portao-de-2","l-de/days/2026-12-05","l-de/events/2026-12~vshgu2~0"]}
+  Retomada: 503 manteve a fila; UI Nada esperando envio + dirty={} após sync; 2 reviews idênticos no memStore (0 duplicados; 1 envio), /api e /mcp fora do cache.
+VERDE 05-retomada-de-rede [de/desktop/site-offline-retomada] (25.4s)
+→ 06-atualizacao-com-resposta-em-curso [de/desktop/site-atualizacao]
+  Atualização adiada com resposta visível; não recarregou entre notas; rodapé A → B, 2 revisões e contagem do dia persistidas, shell antigo removido.
+VERDE 06-atualizacao-com-resposta-em-curso [de/desktop/site-atualizacao] (13.6s)
+→ 07-autoteste-do-portao [de/desktop/site-autoteste]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  Perfil l-de: 1 card novo (Lampe), fonte e frase exatas; texto, marcação e eventos persistidos. {"id":"cmxa9j4nc0","lemma":"Lampe","source":"Caderno fictício: manhã","front":"Die **Lampe** steht am Fenster.","eventos":["mark_word","card_add","encounter","read_done"]}
+  Autoteste (runner filho, código de saída 1):
+Portão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)
+→ 01-importar-alvo-card [de/desktop/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  SABOTAGEM: removido id:local/l-de/cards/cmxa9jfsf0 após confirmação da tela.
+VERMELHO 01-importar-alvo-card [de/desktop/site-sem-ia] (24.1s)
+→ 01-importar-alvo-card [de/celular/site-sem-ia]
+  Tela: alvo marcado, leitura salva (1 card novo) e frase/fonte no card.
+  SABOTAGEM: removido id:local/l-de/cards/cmxa9jw670 após confirmação da tela.
+VERMELHO 01-importar-alvo-card [de/celular/site-sem-ia] (19.5s)
+FALHA: 0/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 45.2s
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de
+    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)
+    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50
+    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)
+    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card de Lampe em l-de
+    at assertImported (file:///work/repo/scripts/pwa/portao/estudo.mjs:42:10)
+    at file:///work/repo/scripts/pwa/portao/estudo.mjs:111:50
+    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)
+    at async importCard (file:///work/repo/scripts/pwa/portao/estudo.mjs:111:16)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/01-importar-alvo-card.mjs:9:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+VERDE 07-autoteste-do-portao [de/desktop/site-autoteste] (57.3s)
+→ 08-site-sem-ia [de/desktop/site-sem-ia]
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de.
+VERDE 08-site-sem-ia [de/desktop/site-sem-ia] (10.2s)
+→ 08-site-sem-ia [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de.
+VERDE 08-site-sem-ia [de/celular/site-sem-ia] (10.6s)
+→ 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample]
+  Artifact SIMULADO D-37, concedidas: db, user, tts, dictation, downloads, mcp; ausentes: sample; MCP declarado, conectores desconectados.
+  Host: escritas reais via db.doc().set(): l-de/cards/cmxa9ktf70, l-de/texts/portao-host-ler, l-de/events/2026-12~diai7u~0; nenhum id:local/ ou chamada de sample/voz.
+  Leitura + card + nota Bom + reload no banco simulado; geração desativada com aviso e importação manual editável.
+VERDE 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample] (20.5s)
+→ 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation]
+  Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.
+  Host: escritas reais via db.doc().set(): l-de/cards/cmxa9l9ck0, l-de/events/2026-12~x87qam~0; nenhum id:local/ ou chamada de sample/voz.
+  Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar (Dar opinião) recebe texto e salva rascunho sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada.
+VERDE 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation] (12.8s)
+→ 11-situacao-ou-alternativa [de/desktop/site-sem-ia]
+  Missão W06: aviso e botão indisponível; não conta como missão concluída. Alternativa existente na navegação: Cenas.
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Cena embutida: 11/11 instruções corretas sem pista e 11 eventos drill de leitura (não missão W06): [{"frase":"Der Koffer steht neben dem Passagier.","alvo":"suitcase"},{"frase":"Durch das Fenster sieht man das Flugzeug.","alvo":"airplane"},{"frase":"Tipp auf die Person, die am Schalter arbeitet.","alvo":"clerk"},{"frase":"Die Mitarbeiterin kontrolliert den Reisepass.","alvo":"clerk"},{"frase":"Tipp auf das Dokument, das man an der Grenze zeigt.","alvo":"passport"},{"frase":"Das Schild hängt über dem Check-in-Schalter.","alvo":"sign"},{"frase":"Der Passagier steht links vom Schalter.","alvo":"passenger"},{"frase":"Der Reisepass liegt auf dem Schalter.","alvo":"passport"},{"frase":"Tipp auf das, was fliegt.","alvo":"airplane"},{"frase":"Das Fenster ist links vom Schild.","alvo":"window"},{"frase":"Der Passagier wartet in der Schlange.","alvo":"passenger"}]
+VERDE 11-situacao-ou-alternativa [de/desktop/site-sem-ia] (24.4s)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa (unidades relativas à praça) antes/depois: {"antes":[-0.000042114675022020265,0.00004211477424753696],"depois":[-0.000042114675022020265,0.00004211477424753696]}
+  Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada.
+VERDE 12-campanha-ida-e-volta [de/desktop/site-sem-ia] (164.0s)
+→ 12-campanha-ida-e-volta [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa (unidades relativas à praça) antes/depois: {"antes":[0,-1.7763568394002505e-15],"depois":[0,-1.7763568394002505e-15]}
+  Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada.
+VERDE 12-campanha-ida-e-volta [de/celular/site-sem-ia] (137.3s)
+→ 13-arabe-rtl-celular [ar/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  card RTL: scrollWidth=390 ≤ clientWidth=390
+  Árabe A1: primeira tarefa abriu de Hoje, dir=rtl no texto e card, PT: livro, 1 card criado em l-ar e eventos de leitura/criação.
+VERDE 13-arabe-rtl-celular [ar/celular/site-sem-ia] (10.2s)
+→ 14-japones-celular [ja/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  Fonte do texto japonês: "Noto Sans JP", Literata, Georgia, serif; document.fonts.check=true; 6 faces loaded.
+  card japonês: scrollWidth=390 ≤ clientWidth=390
+  Japonês A1: leitura e card reais, nota Bom, fila 1→0, evento de revisão e due coerentes em l-ja.
+VERDE 14-japones-celular [ja/celular/site-sem-ia] (15.6s)
+OK: 19/19 execuções verdes · 14 casos · 0 exceções de página não esperadas · 0 erros não esperados · 606.4s
