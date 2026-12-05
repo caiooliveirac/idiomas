@@ -1,0 +1,110 @@
+{
+  "descricao": "Rota A: investigação gratuita (ficha + caderno + separar-vidro) conservando € 4 e o broche, com a bússola guardada.",
+  "localStorage": {
+    "id:local/rpg/aventura": {
+      "v": 1,
+      "revision": "fixture-rota-a-investigacao-v1",
+      "t": 1764864100000,
+      "inv": {
+        "items": {
+          "euro": 4,
+          "broche-feira": 1,
+          "bussola-b17": 1
+        },
+        "ops": [
+          "fixture:saldo-inicial",
+          "quest:feira-bussola@1:estojo",
+          "quest:feira-bussola@1:visor",
+          "montar:restauro-b17"
+        ]
+      },
+      "runs": {
+        "feira-bussola": {
+          "quest": "feira-bussola",
+          "version": 1,
+          "no": "guardada",
+          "flags": [
+            "medida",
+            "formato"
+          ],
+          "checkpoint": "vitrine",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "separar-vidro",
+              "lingua": "de",
+              "modalidade": "ler",
+              "alvo": "cruzar medida e formato em duas fichas de oficina",
+              "tipo": "independente"
+            }
+          ],
+          "terminada": true
+        }
+      },
+      "arcLog": {},
+      "provenance": {
+        "corpo-b17": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Banca de Herr Brandt · Münsterplatz",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas",
+          "com": "herr-brandt"
+        },
+        "broche-feira": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Banca de Herr Brandt · Münsterplatz",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas",
+          "com": "herr-brandt"
+        },
+        "vidro-b17": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Banca de peças · Münsterplatz",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas"
+        },
+        "bussola-b17": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Oficina do antiquário",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas"
+        }
+      },
+      "skills": {
+        "avaliacao": [
+          "feira-bussola:ver-ficha",
+          "feira-bussola:separar-vidro"
+        ],
+        "investigacao": [
+          "feira-bussola:ver-caderno",
+          "feira-bussola:separar-vidro"
+        ],
+        "fabricacao": [
+          "feira-bussola:restaurar-bussola"
+        ]
+      },
+      "bancada": {
+        "abertos": {},
+        "feitos": {},
+        "rodada": 0,
+        "certos": 0
+      },
+      "classe": {
+        "modelo": "sem"
+      },
+      "bonds": {
+        "dia": 1,
+        "ultimaData": "2026-12-04",
+        "bonds": {}
+      }
+    }
+  }
+}

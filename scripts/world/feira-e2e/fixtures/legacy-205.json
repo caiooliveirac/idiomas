@@ -1,0 +1,29 @@
+{
+  "descricao": "Save legado no formato do PR #205 (caminhos separados rpg/inv e rpg/quest-piloto-mapa).",
+  "localStorage": {
+    "id:local/rpg/inv": {
+      "items": {
+        "euro": 6,
+        "karte-nord": 1,
+        "notiz-fr": 1,
+        "erdbeeren": 2
+      },
+      "ops": [
+        "quest:piloto-mapa@1:pedido-yilmaz",
+        "quest:piloto-mapa@1:trabalho-banca"
+      ]
+    },
+    "id:local/rpg/quest-piloto-mapa": {
+      "quest": "piloto-mapa",
+      "version": 1,
+      "no": "pedido",
+      "flags": [
+        "pedido-mapa"
+      ],
+      "checkpoint": "pedido",
+      "ajuda": {},
+      "evidencias": [],
+      "terminada": false
+    }
+  }
+}

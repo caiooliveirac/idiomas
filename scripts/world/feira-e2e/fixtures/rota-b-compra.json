@@ -1,0 +1,95 @@
+{
+  "descricao": "Rota B: compra do visor com Herr Meier por € 4 (conservando o broche) e venda final por € 8.",
+  "localStorage": {
+    "id:local/rpg/aventura": {
+      "v": 1,
+      "revision": "fixture-rota-b-compra-v1",
+      "t": 1764864200000,
+      "inv": {
+        "items": {
+          "euro": 8,
+          "broche-feira": 1
+        },
+        "ops": [
+          "fixture:saldo-inicial",
+          "quest:feira-bussola@1:estojo",
+          "quest:feira-bussola@1:visor",
+          "montar:restauro-b17",
+          "quest:feira-bussola@1:vender-bussola"
+        ]
+      },
+      "runs": {
+        "feira-bussola": {
+          "quest": "feira-bussola",
+          "version": 1,
+          "no": "vendida",
+          "flags": [],
+          "checkpoint": "vitrine",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": true
+        }
+      },
+      "arcLog": {},
+      "provenance": {
+        "corpo-b17": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Banca de Herr Brandt · Münsterplatz",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas",
+          "com": "herr-brandt"
+        },
+        "broche-feira": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Banca de Herr Brandt · Münsterplatz",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas",
+          "com": "herr-brandt"
+        },
+        "vidro-b17": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Banca de peças · Münsterplatz",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas",
+          "com": "herr-meier"
+        },
+        "bussola-b17": {
+          "quando": "2026-12-04",
+          "titulo": "A feira das descobertas",
+          "quest": "feira-bussola",
+          "lugar": "Oficina do antiquário",
+          "regiao": "de-altstadt",
+          "evento": "Feira das descobertas"
+        }
+      },
+      "skills": {
+        "barganha": [
+          "feira-bussola:comprar-vidro"
+        ],
+        "fabricacao": [
+          "feira-bussola:restaurar-bussola"
+        ]
+      },
+      "bancada": {
+        "abertos": {},
+        "feitos": {},
+        "rodada": 0,
+        "certos": 0
+      },
+      "classe": {
+        "modelo": "sem"
+      },
+      "bonds": {
+        "dia": 1,
+        "ultimaData": "2026-12-04",
+        "bonds": {}
+      }
+    }
+  }
+}

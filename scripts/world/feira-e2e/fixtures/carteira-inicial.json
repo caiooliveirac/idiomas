@@ -1,0 +1,36 @@
+{
+  "descricao": "Carteira inicial com € 8 para testar compra do visor (€ 4) e proteção contra cobrança dupla.",
+  "localStorage": {
+    "id:local/rpg/aventura": {
+      "v": 1,
+      "revision": "fixture-carteira-8-v1",
+      "t": 1764864000000,
+      "inv": {
+        "items": {
+          "euro": 8
+        },
+        "ops": [
+          "quest:piloto-mapa@1:trabalho-banca"
+        ]
+      },
+      "runs": {},
+      "arcLog": {},
+      "provenance": {},
+      "skills": {},
+      "bancada": {
+        "abertos": {},
+        "feitos": {},
+        "rodada": 0,
+        "certos": 0
+      },
+      "classe": {
+        "modelo": "sem"
+      },
+      "bonds": {
+        "dia": 1,
+        "ultimaData": "2026-12-04",
+        "bonds": {}
+      }
+    }
+  }
+}

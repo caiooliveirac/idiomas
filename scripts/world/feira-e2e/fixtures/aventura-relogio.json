@@ -1,0 +1,48 @@
+{
+  "descricao": "Save rpg/aventura v1 antigo do relógio cuco (com proveniência no formato inicial at/place/region/quest, sem skills/bonds/bancada/classe).",
+  "localStorage": {
+    "id:local/rpg/aventura": {
+      "v": 1,
+      "revision": "fixture-aventura-relogio-v1",
+      "t": 1764777600000,
+      "inv": {
+        "items": {
+          "euro": 4,
+          "plakette": 1
+        },
+        "ops": [
+          "quest:feira-relogio@1:uhr",
+          "quest:feira-relogio@1:kuckuck-original",
+          "quest:feira-relogio@1:restauro",
+          "quest:feira-relogio@1:destino"
+        ]
+      },
+      "runs": {
+        "feira-relogio": {
+          "quest": "feira-relogio",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "auftrag",
+            "anleitung",
+            "tem-cuco",
+            "q-original"
+          ],
+          "checkpoint": "entscheidung",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": true
+        }
+      },
+      "provenance": {
+        "plakette": {
+          "at": 1764777600000,
+          "place": "Antiquariat Brandt",
+          "region": "de-altstadt",
+          "quest": "feira-relogio",
+          "npc": "herr-brandt"
+        }
+      }
+    }
+  }
+}
