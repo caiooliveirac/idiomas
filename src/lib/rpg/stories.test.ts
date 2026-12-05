@@ -5,6 +5,9 @@ import { validate } from './validate'
 import { unitById } from './curriculum'
 
 const ids = (p: (typeof PACKS)[number]) => [...(p.diario || []).map(h => h.id), ...(p.bonds || []).flatMap(b => b.capitulos.map(c => c.quest)), ...(p.arcos || []).flatMap(a => a.capitulos.map(c => c.quest))]
+// Um caso por grafo/faixa: o catálogo de histórias cresceu e o tempo total do lote
+// pode ultrapassar 5s num CI compartilhado, mesmo sem nenhum grafo problemático.
+const casos = PACKS.flatMap(p => ids(p).flatMap(id => (['A0', 'B1'] as const).map(lv => ({ pacote: p.id, id, lv }))))
 
 describe('pacotes de história (StoryPack)', () => {
   it('ids de pacote, item e NPC não colidem entre frentes', () => {
@@ -16,13 +19,11 @@ describe('pacotes de história (StoryPack)', () => {
     expect(npcs.filter((x, i) => npcs.indexOf(x) !== i)).toEqual([])
   })
 
-  it('cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock', () => {
-    for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
-      const s = storyOf(id, lv)
-      expect(s, `${p.id}: ${id}`).not.toBeNull()
-      const r = validate(s!.def, WORLD_CATALOG)
-      expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
-    }
+  it.each(casos)('$pacote: $id ($lv) abre e passa no validador anti-softlock', ({ pacote, id, lv }) => {
+    const s = storyOf(id, lv)
+    expect(s, `${pacote}: ${id}`).not.toBeNull()
+    const r = validate(s!.def, WORLD_CATALOG)
+    expect(r.erros, `${pacote}: ${id} ${lv}`).toEqual([])
   })
 
   it('todo NPC citado numa quest existe no elenco', () => {
