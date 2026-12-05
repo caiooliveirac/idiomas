@@ -18,6 +18,7 @@ import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
+import { CARTAS_PACK } from './packs/familia-cartas'
 import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 
@@ -94,6 +95,7 @@ export const PACKS: StoryPack[] = [
   casaPack,
   FESTIVAL_FASNET,
   untermietePack,
+  CARTAS_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))

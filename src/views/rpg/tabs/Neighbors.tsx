@@ -32,9 +32,9 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
         <h3 className="display text-[17px]">Quem lembra de você</h3>
         {lembram.map(({ npc, fala }) => <div key={npc} className="card p-3">
           <p className="text-[12.5px] text-muted mb-1">{WORLD_NPCS[npc]?.nome}, {WORLD_NPCS[npc]?.papel}</p>
-          {b0lingua(npc) === app.global.current ? <TapText text={fala.de} glossFor={glossForLine('de', fala.de) as any} className="text-[16px] leading-snug" /> : <p lang="de" className="text-[16px] leading-snug">{fala.de}</p>}
-          <p className="text-[13px] text-muted mt-1">{fala.pt}</p>
-          <button className="btn sm mt-2" onClick={() => speak([{ text: fala.de, voice: `npc:${npc}`, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+          {b0lingua(npc) === app.global.current ? <TapText text={fala.de} glossFor={glossForLine(b0lingua(npc), fala.de) as any} className="text-[16px] leading-snug" /> : <p lang={b0lingua(npc)} className="text-[16px] leading-snug">{fala.de}</p>}
+          {fala.pt && <p className="text-[13px] text-muted mt-1">{fala.pt}</p>}
+          <button className="btn sm mt-2" onClick={() => speak([{ text: fala.de, voice: `npc:${npc}`, language: b0lingua(npc) }], b0lingua(npc)).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
           {onde(npc)}
         </div>)}
       </section>}
@@ -54,7 +54,7 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
             {g && <div className="card p-3">
               <p className="text-[12.5px] text-muted mb-1">{who?.nome}, {who?.papel}</p>
               {tappable ? <TapText text={g.de} glossFor={glossForLine(b.lingua, g.de) as any} className="text-[16px] leading-snug" /> : <p lang={b.lingua} className="text-[16px] leading-snug">{g.de}</p>}
-              <p className="text-[13px] text-muted mt-1">{g.pt}</p>
+              {g.pt && <p className="text-[13px] text-muted mt-1">{g.pt}</p>}
               <button className="btn sm mt-2" onClick={() => speak([{ text: g.de, voice: `npc:${b.npc}`, language: b.lingua }], b.lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
             </div>}
             {[b.npc, b.responsavel].filter((x, i, a): x is string => !!x && a.indexOf(x) === i).map(n => <div key={n}>{onde(n)}</div>)}
@@ -68,7 +68,7 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
               </div>
             )}
             {andamento.map(c => <button key={c.id} className="btn justify-start" disabled={current === c.quest} onClick={() => onPlay(c.quest)}><Icon n="scroll" size={18} /> Continuar: {c.titulo}</button>)}
-            {pedir.map(c => <button key={c.id} className="btn ghost justify-start" onClick={() => { onChange(responder(w, b.id, c.id, 'aceitar')); onPlay(c.quest) }}><Icon n="chat" size={18} /> Propor a {who?.nome}: {c.titulo}</button>)}
+            {pedir.map(c => <button key={c.id} className="btn ghost justify-start" onClick={() => { onChange(responder(w, b.id, c.id, 'aceitar')); onPlay(c.quest) }}><Icon n="chat" size={18} /> Propor {who?.nome?.startsWith('Sua ') ? `à ${who.nome.toLowerCase()}` : `a ${who?.nome}`}: {c.titulo}</button>)}
             {feitos.length > 0 && <ul className="grid gap-1 text-[13.5px]">{feitos.map(c => <li key={c.id} className="flex gap-2 items-baseline"><Icon n="check" size={15} />{c.titulo}</li>)}</ul>}
             {podeCompanhia && (
               <label className="flex gap-2 items-center text-[14px]">
