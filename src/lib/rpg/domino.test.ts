@@ -61,6 +61,11 @@ it('retém do HUD só as teclas da mesa (1–7, P, E, D); setas e demais letras 
   for (const k of ['8', '0', 'u', 'm', 'Escape', 'ArrowLeft', 'Enter', ' ']) expect(teclaDoDomino(k)).toBe(false)
 })
 
+it('revisão #311: a memória do bloqueio não afirma margem apertada nem quem travou (o estado não guarda isso)', () => {
+  const falas = Object.values(DOMINO_MEMORIA[DOMINO_OPONENTE]).map(f => f.de).join(' ')
+  expect(falas).not.toMatch(/knapp|zugemacht haben/i)
+})
+
 describe('dominó de bloqueio — motor puro', () => {
   it('gera conjunto duplo-seis com 28 pedras únicas e soma 168; distribui 7 para cada lado sem compra', () => {
     const todas = todasPedras()

@@ -94,7 +94,7 @@ function notaAposDecisao(decisao: DecisaoConvite): string {
 
 export function ConviteVizinhoCidade({
   residentes,
-  agora,
+  agora: relogio,
 }: {
   residentes: ResidentesSave | null
   agora: Date
@@ -106,6 +106,10 @@ export function ConviteVizinhoCidade({
   const [assistida, setAssistida] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState('')
+  // A conversa aberta fica no instante em que começou: o relógio da Cidade anda a cada minuto e trocava o
+  // destino (café × Weinstube às 18h) e a fala com a conversa na tela.
+  const [momento, setMomento] = useState<Date | null>(null)
+  const agora = cena && momento ? momento : relogio
 
   useEffect(() => {
     let ativo = true
@@ -128,13 +132,14 @@ export function ConviteVizinhoCidade({
   const destinoPt = visao.destino === 'cafe' ? 'ao café' : 'à Weinstube'
 
   const abrirConversa = async () => {
+    setMomento(relogio)
     setErro('')
     setAssistida(false)
     setResposta(null)
     if (visao.fase === 'encontro-2') {
       setOcupado(true)
       try {
-        const atualizado = await saveVizinhoConvite(st => registrarSegundoEncontro(st, ultima, agora))
+        const atualizado = await saveVizinhoConvite(st => registrarSegundoEncontro(st, ultima, relogio))
         setSalvo(atualizado)
         setCena('encontro')
       } catch {

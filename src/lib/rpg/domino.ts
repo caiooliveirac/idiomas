@@ -171,8 +171,8 @@ const FALAS = {
     { de: 'Sie dürfen eröffnen! Ich bin gespannt, wie wir heute starten.', pt: 'Você pode abrir! Estou curiosa para ver como vamos começar hoje.' },
   ],
   abreOponente: [
-    { de: 'Ich hab den höchsten Pasch — dann fang ich mal an, gell?', pt: 'Estou com a maior dupla — então eu começo, tá bem?' },
-    { de: 'Die höchste liegt bei mir. Ich lege vor — jetzt sind Sie dran!', pt: 'A mais alta está comigo. Eu abro — agora é a sua vez!' },
+    { de: 'Ich hab den höchsten Stein — dann fang ich mal an, gell?', pt: 'Estou com a pedra mais alta — então eu começo, tá bem?' },
+    { de: 'Der höchste Stein liegt bei mir. Ich lege vor — jetzt sind Sie dran!', pt: 'A mais alta está comigo. Eu abro — agora é a sua vez!' },
   ],
   jogadaOponente: [
     { de: 'Da passt meiner genau dran.', pt: 'A minha pedra encaixa certinho aí.' },
@@ -198,7 +198,7 @@ const FALAS = {
   ],
   jogadorBateu: [
     { de: 'Schon alle Steine weg? Alle Achtung, Sie haben mich sauber geschlagen!', pt: 'Já acabou com todas as pedras? Meus parabéns, você me venceu direitinho!' },
-    { de: 'Oh, Sie sind raus! Noch eine Runde? Der Kaffee ist noch warm.', pt: 'Ah, você bateu! Mais uma rodada? O café ainda está quente.' },
+    { de: 'Oh, Sie sind fertig! Noch eine Runde? Der Kaffee ist noch warm.', pt: 'Ah, você bateu! Mais uma rodada? O café ainda está quente.' },
   ],
   oponenteBateu: [
     { de: 'Mein letzter Stein! Ha, die alte Dame hat noch ein paar Tricks.', pt: 'Minha última pedra! Há, a senhora aqui ainda tem uns truques.' },
@@ -209,7 +209,7 @@ const FALAS = {
     { de: 'Blockiert, und Sie gewinnen beim Zählen! Da haben Sie mich erwischt.', pt: 'Travou, e você vence na contagem! Nessa você me pegou.' },
   ],
   bloqueioOponente: [
-    { de: 'Blockiert! Zählen wir mal … diesmal hab ich weniger Punkte. Knapp war’s!', pt: 'Travou! Vamos contar… desta vez eu fiquei com menos pontos. Foi por pouco!' },
+    { de: 'Blockiert! Zählen wir mal … diesmal hab ich weniger Augen.', pt: 'Travou! Vamos contar… desta vez eu fiquei com menos pontos.' },
     { de: 'Nichts geht mehr — und meine Hand ist leichter. Was für eine Runde!', pt: 'Não sai mais nada — e minha mão ficou mais leve. Que rodada!' },
   ],
   bloqueioEmpate: [
@@ -236,12 +236,12 @@ export const DOMINO_MEMORIA: Record<string, Record<string, Fala>> = {
       pt: 'E aí, com vontade de uma revanche no dominó? As pedras já estão prontas.',
     },
     'domino-bloqueio-jogador': {
-      de: 'Wie Sie den Tisch beim Domino zugemacht haben! Und beim Zählen waren Sie auch noch vorn.',
-      pt: 'O jeito que você travou a mesa no dominó! E na contagem dos pontos ainda saiu na frente.',
+      de: 'Als beim Domino der Tisch zu war, lagen Sie beim Zählen vorn. Gut gespielt!',
+      pt: 'Quando a mesa travou no dominó, você estava na frente na contagem. Bem jogado!',
     },
     'domino-bloqueio-oponente': {
-      de: 'Unsere letzte Domino-Runde war ganz schön knapp — am Ende hat die Blockade entschieden!',
-      pt: 'Nossa última partida de dominó foi bem apertada — no fim o bloqueio decidiu!',
+      de: 'In unserer letzten Domino-Runde hat am Ende die Blockade entschieden — beim Zählen lag ich vorn!',
+      pt: 'Na nossa última partida de dominó o bloqueio decidiu no fim — na contagem eu fiquei na frente!',
     },
     'domino-bloqueio-empate': {
       de: 'Unentschieden beim Block-Domino, das passiert mir fast nie! Wir müssen das bald klären.',

@@ -166,7 +166,7 @@ describe('matriz completa: 6 resultados do dominó × 3 decisões nos dois encon
       // Verifica que o Encontro 1 cita o resultado real da última partida
       if (resultado === 'jogador-bateu') expect(v1.fala.de).toMatch(/alle Steine losgeworden/i)
       if (resultado === 'oponente-bateu') expect(v1.fala.de).toMatch(/letzten Stein zuerst gelegt/i)
-      if (resultado === 'bloqueio-jogador') expect(v1.fala.de).toMatch(/blockiert.*3 gegen 12/i)
+      if (resultado === 'bloqueio-jogador') expect(v1.fala.de).toMatch(/Tisch zu war.*3 gegen 12/i)
       if (resultado === 'bloqueio-oponente') expect(v1.fala.de).toMatch(/Blockade.*12 gegen 3/i)
       if (resultado === 'bloqueio-empate') expect(v1.fala.de).toMatch(/Unentschieden.*8 zu 8/i)
       if (resultado === 'saiu') expect(v1.fala.de).toMatch(/mittendrin abbrechen/i)
@@ -210,7 +210,7 @@ describe('matriz completa: 6 resultados do dominó × 3 decisões nos dois encon
       } else {
         // Recusa respeitada: ela lembra, não insiste, sem botão de convite dela
         expect(v2.fala.de).toContain('nicht passte')
-        expect(v2.fala.de).toContain('bleibt natürlich dabei')
+        expect(v2.fala.de).toContain('dabei bleibt es natürlich')
         expect(v2.opcoes).toEqual([])
         expect(v2.podeProporPorIniciativa).toBe(true)
       }
@@ -218,7 +218,7 @@ describe('matriz completa: 6 resultados do dominó × 3 decisões nos dois encon
       // Verifica memória do resultado real da partida no Encontro 2 (sem contradição)
       if (resultado === 'jogador-bateu') expect(v2.fala.de).toMatch(/sauber geschlagen/i)
       if (resultado === 'oponente-bateu') expect(v2.fala.de).toMatch(/letzten Stein zuerst losgeworden/i)
-      if (resultado === 'bloqueio-jogador') expect(v2.fala.de).toMatch(/3 gegen 12 Augen zugemacht/i)
+      if (resultado === 'bloqueio-jogador') expect(v2.fala.de).toMatch(/Tisch zu war.*3 gegen 12 Augen vorn/i)
       if (resultado === 'bloqueio-oponente') expect(v2.fala.de).toMatch(/12 gegen 3 Augen/i)
       if (resultado === 'bloqueio-empate') expect(v2.fala.de).toMatch(/Unentschieden.*8 zu 8/i)
       if (resultado === 'saiu') expect(v2.fala.de).toMatch(/angefangene Domino-Runde/i)
@@ -371,5 +371,26 @@ describe('persistência, reload e integridade com dominó, moradores e inventár
     expect(st.convite?.decisao).toBe('aceitar')
     expect(st.convite?.partidaAtual.rodada).toBe(15)
     expect(st.vinculos.dia).toBe(15)
+  })
+})
+
+describe('revisão #311: o segundo encontro só narra o passeio em outro dia', () => {
+  const partida = { oponente: 'frau-keller', resultado: 'oponente-bateu', vencedor: 'oponente', bloqueio: false, data: '2026-12-05', pontosJogador: 9, pontosOponente: 0, rodada: 1, seed: 's-311' } as const
+  it('no dia em que aceitou, ela confirma o combinado e reabrir a conversa não conta como segundo encontro', () => {
+    const hoje = new Date(2026, 11, 5, 11)
+    const { st } = decidirConvite(emptyVizinhoConvite(), 'aceitar', partida, null, hoje, false)
+    const mesmoDia = visaoEncontro(st, partida, null, new Date(2026, 11, 5, 11, 1))!
+    expect(mesmoDia.fase).toBe('encontro-2')
+    expect(mesmoDia.fala.de).toContain('Es bleibt dabei')
+    expect(mesmoDia.fala.de).not.toMatch(/war wirklich nett/)
+    expect(registrarSegundoEncontro(st, partida, new Date(2026, 11, 5, 11, 1)).convite!.encontros).toBe(st.convite!.encontros)
+    const depois = new Date(2026, 11, 7, 11)
+    expect(visaoEncontro(st, partida, null, depois)!.fala.de).toMatch(/Unser kleiner Ausflug.*war wirklich nett/)
+    expect(registrarSegundoEncontro(st, partida, depois).convite!.encontros).toBe(2)
+  })
+  it('o convite pede "auf eine Revanche … zu kommen" (ordem natural) e não diz "knapp" sem saber a margem', () => {
+    const v = visaoEncontro(emptyVizinhoConvite(), { ...partida, resultado: 'bloqueio-oponente', bloqueio: true, pontosJogador: 30, pontosOponente: 4 }, null, new Date(2026, 11, 5, 11))!
+    expect(v.fala.de).toMatch(/auf .*Revanche mit mir ins Café am Augustinerplatz zu kommen/)
+    expect(v.fala.de).not.toMatch(/knapp/i)
   })
 })
