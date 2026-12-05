@@ -476,8 +476,8 @@ function memoriaPartidaEncontro2(u: ResumoPartidaRef, houveNovaPartida: boolean)
       }
     case 'bloqueio-oponente':
       return {
-        de: `Und in unserer neuen Domino-Runde war es wieder eine Blockade — diesmal hatte ich mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen knapp Glück.`,
-        pt: `E na nossa nova partida de dominó deu bloqueio de novo — desta vez eu tive sorte por pouco, com ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
+        de: `Und in unserer neuen Domino-Runde gab es eine Blockade — diesmal hatte ich mit ${u.pontosOponente} gegen ${u.pontosJogador} Augen knapp Glück.`,
+        pt: `E na nossa nova partida de dominó deu bloqueio — desta vez eu tive sorte por pouco, com ${u.pontosOponente} a ${u.pontosJogador} pontos.`,
       }
     case 'bloqueio-empate':
       return {
