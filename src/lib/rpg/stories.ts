@@ -18,6 +18,7 @@ import { FESTIVAL_WICHTELN } from './packs/festival-wichteln'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
+import { HISTORIA_TREM } from './packs/historia-trem'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
 import { casaPack } from './packs/casa-wohnung'
@@ -101,6 +102,7 @@ export const PACKS: StoryPack[] = [
   CARTAS_PACK,
   bancaPack,
   gartenPack,
+  HISTORIA_TREM,
   FESTIVAL_WICHTELN,
 ]
 
