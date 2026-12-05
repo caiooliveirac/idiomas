@@ -10,6 +10,7 @@ import { lineFor as pilotLineFor, type PilotLine } from './pilotLines'
 import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna'
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef, Greeting } from './bonds'
+import { ASTRO_PACK } from './packs/astronomo'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { skillsBancada } from './packs/skills-bancada'
@@ -82,6 +83,7 @@ export const PACKS: StoryPack[] = [
   piloto,
   relogio,
   luna,
+  ASTRO_PACK,
   lootPack,
   MINKA_PACK,
   skillsBancada,
