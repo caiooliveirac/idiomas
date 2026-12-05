@@ -31,9 +31,14 @@ export default {
     await page.getByRole('button', { name: 'Transformar em cards' }).click()
     await textVisible(page.getByRole('button', { name: '1 cards criados' }))
     await goTab(page, 'Falar e escrever')
+    await page.getByRole('button', { name: 'Dar opinião', exact: true }).click()
     const input = page.getByPlaceholder('Escreva no idioma, ou toque em Falar.')
     await textVisible(input)
     assert.equal(await page.getByRole('button', { name: '● Falar', exact: true }).count(), 0, 'Ditado ausente: microfone do host não deveria aparecer')
+    const draft = 'Ich finde die Reise sehr schön.'
+    await input.fill(draft)
+    assert.equal(await input.inputValue(), draft)
+    assert.equal(await page.evaluate(() => localStorage.getItem('idiomas:rascunho:de:produzir-falar')), draft)
     const check = d => {
       assert.equal(d.cards.length, 1, 'DADO_AUSENTE: card da transcrição')
       const [card] = d.cards
@@ -49,6 +54,6 @@ export default {
     }
     const d = await provePersisted(ctx, 'de', check, d => 'l-de/cards/' + d.cards[0].id, HOST_STORAGE)
     await assertHostWrites(ctx, ['l-de/cards/' + d.cards[0].id, ...Object.keys(d.docs).filter(k => k.startsWith('l-de/events/'))], ['sample', 'tts', 'dictation'])
-    ctx.note('Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar/escrever permite texto sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada.')
+    ctx.note('Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar (Dar opinião) recebe texto e salva rascunho sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada.')
   },
 }
