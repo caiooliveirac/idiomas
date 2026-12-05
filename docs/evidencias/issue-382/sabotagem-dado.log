@@ -1,0 +1,128 @@
+server: http://127.0.0.1:39921
+Portão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)
+→ 08-site-sem-ia [de/desktop/site-sem-ia]
+  SABOTAGEM t2: removido id:local/l-de/texts/t1796466577786 após confirmação da tela e da escrita.
+VERMELHO 08-site-sem-ia [de/desktop/site-sem-ia] (21.0s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: texto concluído em l-de
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:38:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:53:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 08-site-sem-ia [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  SABOTAGEM t2: removido id:local/l-de/texts/t1796466593311 após confirmação da tela e da escrita.
+VERMELHO 08-site-sem-ia [de/celular/site-sem-ia] (13.4s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: texto concluído em l-de
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:38:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:53:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample]
+  Artifact SIMULADO D-37, concedidas: db, user, tts, dictation, downloads, mcp; ausentes: sample; MCP declarado, conectores desconectados.
+  SABOTAGEM t2: removido portao:db:data/users/portao-ficticio/l-de/cards/cmxa9u3zs0 após confirmação da tela e da escrita.
+VERMELHO 09-artifact-sem-sample [de/desktop/artifact-simulado-sem-sample] (18.9s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card revisado cmxa9u3zs0
+    at assertReview (file:///work/repo/scripts/pwa/portao/estudo.mjs:124:10)
+    at check (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:50:7)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:61:18)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation]
+  Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.
+  SABOTAGEM t2: removido portao:db:data/users/portao-ficticio/l-de/cards/cmxa9udpq0 após confirmação da tela e da escrita.
+VERMELHO 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation] (9.0s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card da transcrição
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:43:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:55:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 11-situacao-ou-alternativa [de/desktop/site-sem-ia]
+  Missão W06: aviso e botão indisponível; não conta como missão concluída. Alternativa existente na navegação: Cenas.
+  SABOTAGEM t2: removido id:local/l-de/events/2026-12~z46xf9~0 após confirmação da tela e da escrita.
+VERMELHO 11-situacao-ou-alternativa [de/desktop/site-sem-ia] (25.6s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: passos da cena em l-de
+
+0 !== 11
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/11-situacao-ou-alternativa.mjs:67:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/11-situacao-ou-alternativa.mjs:81:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  SABOTAGEM t2: removido id:local/l-de/cards/portao-de-1 após confirmação da tela e da escrita.
+VERMELHO 12-campanha-ida-e-volta [de/desktop/site-sem-ia] (96.9s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card na ida/volta da Campanha
+
+1 !== 2
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:142:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:145:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 12-campanha-ida-e-volta [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  SABOTAGEM t2: removido id:local/l-de/cards/portao-de-1 após confirmação da tela e da escrita.
+VERMELHO 12-campanha-ida-e-volta [de/celular/site-sem-ia] (79.4s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card na ida/volta da Campanha
+
+1 !== 2
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:142:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:145:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 13-arabe-rtl-celular [ar/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  card RTL: scrollWidth=390 ≤ clientWidth=390
+  SABOTAGEM t2: removido id:local/l-ar/cards/cmxa9ywzo0 após confirmação da tela e da escrita.
+VERMELHO 13-arabe-rtl-celular [ar/celular/site-sem-ia] (9.7s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card l-ar
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/13-arabe-rtl-celular.mjs:28:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/13-arabe-rtl-celular.mjs:44:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 14-japones-celular [ja/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  Fonte do texto japonês: "Noto Sans JP", Literata, Georgia, serif; document.fonts.check=true; 6 faces loaded.
+  card japonês: scrollWidth=390 ≤ clientWidth=390
+  SABOTAGEM t2: removido id:local/l-ja/events/2026-12~hs28im~0 após confirmação da tela e da escrita.
+VERMELHO 14-japones-celular [ja/celular/site-sem-ia] (12.0s)
+AssertionError [ERR_ASSERTION]: DADO_AUSENTE: evento review l-ja
+
+0 !== 1
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/14-japones-celular.mjs:64:14)
+    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/14-japones-celular.mjs:79:5)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+FALHA: 0/9 execuções verdes · 7 casos · 0 exceções de página não esperadas · 0 erros não esperados · 287.4s

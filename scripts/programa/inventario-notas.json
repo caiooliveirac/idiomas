@@ -400,11 +400,12 @@
       "kind": "workstream",
       "owner": "M1 / revisor t5",
       "date": "2026-12-19",
-      "action": "M1 t2/t3 completam cobertura e medição; t5 integra, revisa e regenera até 19/12; conferir orçamento de testes RPG com M6 até 12/12 e W22 bloco 9, sem desabilitar testes",
+      "action": "M1 t3 completa medição; t5 integra, revisa e regenera até 19/12; conferir orçamento de testes RPG com M6 até 12/12, achados t2 e W22 bloco 9, sem desabilitar testes",
       "proof": [
         ["W26 spec", "docs/specs/W26-portao-qualidade.md"],
         ["laudo inicial #369", "docs/evidencias/issue-366/README.md"],
-        ["matriz t1", "docs/evidencias/issue-366/matriz.md"],
+        ["matriz atual t2", "docs/evidencias/issue-366/matriz.md"],
+        ["rodadas #382", "docs/evidencias/issue-382/rodadas.status"],
         ["controle negativo t1", "docs/evidencias/issue-369/runner-3.log"],
         ["D-100", "DECISIONS.md"],
         ["M1", "docs/missoes-propostas.md"],
@@ -417,8 +418,8 @@
         ["reteste focal e mesmos 132 arquivos", "docs/evidencias/issue-371/reteste-harness.txt"],
         ["check e build padrão verdes (b8e0efb)", "docs/evidencias/issue-371/check-build-correcao.txt"]
       ],
-      "codigo": "inventário e portão inicial implementados; t2/t3/t5 em curso",
-      "integrado": "inventário integrado na mission/366 (#375), 7 testes verdes; portão t1 local: 7 casos/10 execuções verdes × 3, controle negativo comprovado; W22 bloco 9 pendente; integração do portão e revisão t5 pendentes"
+      "codigo": "inventário e portão 01–14 implementados; t3/t5 em curso",
+      "integrado": "inventário (#375) e portão t1 (#379) integrados na mission/366; t2 local: 14 casos/19 execuções verdes × 3, zero erros inesperados; W22 bloco 9 pendente; integração t2 e revisão t5 pendentes"
     }
   },
   "items": {
@@ -1010,29 +1011,30 @@
         "kind": "produto",
         "owner": "M1 t2/t5",
         "date": "2026-12-19",
-        "action": "completar ≥12 casos com dados/UI e revisar o portão inicial; reexecutar W22 após correção da missão dona",
+        "action": "revisar 14 casos com dados/UI; reexecutar W22 após correção da missão dona",
         "proof": [
           ["M1", "docs/missoes-propostas.md"],
           ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
           ["laudo #369", "docs/evidencias/issue-366/README.md"],
-          ["rodadas t1", "docs/evidencias/issue-369/rodadas.status"]
+          ["rodadas t1", "docs/evidencias/issue-369/rodadas.status"],
+          ["rodadas t2", "docs/evidencias/issue-382/rodadas.status"]
         ],
-        "codigo": "harness #126 e portão t1 (7 casos)",
-        "integrado": "t1: 10/10 execuções verdes em três rodadas locais; W22 1–8 verdes, 9 pendente"
+        "codigo": "harness #126 e portão t1/t2 (14 casos)",
+        "integrado": "t1: 10/10, t2: 19/19 em três rodadas locais; W22 1–8 verdes, 9 pendente"
       },
       "**Matriz por idioma, viewport, modo e versão**, capturas da primeira tarefa, RTL e jogo a 390×844, log e zero exceções de página inesperadas: t1 implementa matriz e evidência inicial site/sem IA, de/ja/ar, desktop/celular e offline/retomada/atualização. t2 cobre Artifact simulado e jogo; t5 revisa tudo. Simulação de capacidades não equivale ao Artifact real.": {
         "kind": "produto",
         "owner": "M1 t2/t5",
         "date": "2026-12-19",
-        "action": "completar matriz, captura de jogo em 390×844, capacidades simuladas e 0 exceções; revisão t5",
+        "action": "revisão t5 do portão e matriz t2; conferir Artifact real com operador",
         "proof": [
           ["M1", "docs/missoes-propostas.md"],
           ["laudo #151", "docs/reviews/2026-12-04-W22-pwa.md"],
-          ["matriz t1", "docs/evidencias/issue-366/matriz.md"],
-          ["capturas e log t1", "docs/evidencias/issue-366/README.md"]
+          ["matriz atual t2", "docs/evidencias/issue-366/matriz.md"],
+          ["laudos e capturas t1/t2", "docs/evidencias/issue-366/README.md"]
         ],
-        "codigo": "matriz, capturas e log t1",
-        "integrado": "t1: 0 pageerrors inesperados em três rodadas; primeira tarefa desktop/celular e RTL"
+        "codigo": "matriz, capturas e log t1/t2",
+        "integrado": "t2: 0 pageerrors inesperados em três rodadas; primeira tarefa desktop/celular, RTL e jogo 390×844; simulação D-37"
       },
       "**Peso/tempo do build** por D-86, frio/quente, 3 rodadas, mediana/pior, limites 16 MB e +5% com revisão: t3.": {
         "kind": "produto",
@@ -1716,7 +1718,7 @@
     },
     {
       "title": "W25 / W26",
-      "result": "Roadmap documental integrado #362; M1 disparado #366. W26 em andamento: referência provisória de #371 substituída pela spec canônica #369, cinco critérios ainda abertos. Metas de produto não aferidas.",
+      "result": "Roadmap documental integrado #362; M1 disparado #366. W26 em andamento: referência provisória de #371 substituída pela spec canônica #369 (cinco critérios abertos na t1); #382 verificou cobertura/matriz no fluxo local, restam três critérios e revisão t5. Metas de produto não aferidas.",
       "proof": [
         ["#362", "https://github.com/caiooliveirac/idiomas/commit/e6aecee"],
         ["M1", "docs/missoes-propostas.md"],

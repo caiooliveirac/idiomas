@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-12-05T10:45:37.804Z",
+  "durationMs": 272129,
+  "buildA": "c5e4048-ba7e46cb27",
+  "buildB": "b2e2e00-ba7e46cb27",
+  "buildBSimulated": true,
+  "browserVersion": "159.0.8154.6",
+  "sabotage": null,
+  "distinctCases": 1,
+  "green": 2,
+  "unexpectedPageErrors": 0,
+  "unexpectedErrors": 0,
+  "expectedErrors": 11,
+  "results": [
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:44107/world/hd/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:44107/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:44107/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:44107/world/hd/people/parts/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/people/parts/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:44107/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:44107/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        }
+      ],
+      "notes": [
+        "Gráficos Leve pela UI (ambiente sem GPU física).",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Retorno ao estudo: fila 1, perfil e eventos iguais à partida.",
+        "Gráficos Leve pela UI (ambiente sem GPU física).",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Posição no mapa (unidades relativas à praça) antes/depois: {\"antes\":[-0.000042114675022020265,0.00004211477424753696],\"depois\":[-0.000042114675022020265,0.00004211477424753696]}",
+        "Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada."
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "12-campanha-ida-e-volta--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 145846
+    },
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "verde",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:33513/world/hd/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:33513/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:33513/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:33513/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:33513/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        }
+      ],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Retorno ao estudo: fila 1, perfil e eventos iguais à partida.",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Posição no mapa (unidades relativas à praça) antes/depois: {\"antes\":[0,-1.7763568394002505e-15],\"depois\":[0,-1.7763568394002505e-15]}",
+        "Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada."
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo-retorno.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 125086
+    }
+  ]
+}

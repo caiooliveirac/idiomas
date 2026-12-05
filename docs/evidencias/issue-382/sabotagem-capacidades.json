@@ -1,0 +1,87 @@
+{
+  "startedAt": "2026-12-05T10:34:13.453Z",
+  "durationMs": 13592,
+  "buildA": "c5e4048-ba7e46cb27",
+  "buildB": "b2e2e00-ba7e46cb27",
+  "buildBSimulated": true,
+  "browserVersion": "159.0.8154.6",
+  "sabotage": null,
+  "distinctCases": 2,
+  "green": 0,
+  "unexpectedPageErrors": 0,
+  "unexpectedErrors": 0,
+  "expectedErrors": 1,
+  "results": [
+    {
+      "id": "09-artifact-sem-sample",
+      "titulo": "Artifact simulado sem sample: leitura e revisão pelo db do host",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "artifact-simulado-sem-sample"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, sample, tts, dictation, downloads, mcp; ausentes: ; MCP declarado, conectores desconectados."
+      ],
+      "screenshots": [
+        "09-artifact-sem-sample--de--desktop--artifact-simulado-sem-sample--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: Sem sample, Gerar texto deveria estar indisponível\n\nfalse !== true\n\n    at Object.run (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:22:12)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 6313
+    },
+    {
+      "id": "10-artifact-sem-voz",
+      "titulo": "Artifact simulado sem tts/dictation: transcrição e card, sem falsa escuta",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "artifact-simulado-sem-tts-dictation"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:36049/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6)"
+        }
+      ],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, sample, tts, dictation, downloads, mcp; ausentes: ; speechSynthesis indisponível também; MCP declarado, conectores desconectados."
+      ],
+      "screenshots": [
+        "10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: TTS ausente: tocar deveria estar desativado\n\nfalse !== true\n\n    at Object.run (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:23:12)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 4715
+    }
+  ]
+}

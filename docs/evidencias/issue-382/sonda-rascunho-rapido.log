@@ -1,0 +1,36 @@
+server: http://127.0.0.1:41289
+Portão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)
+→ 08-site-sem-ia [de/desktop/site-sem-ia]
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de.
+VERDE 08-site-sem-ia [de/desktop/site-sem-ia] (11.8s)
+→ 08-site-sem-ia [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+VERMELHO 08-site-sem-ia [de/celular/site-sem-ia] (19.8s)
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   marked: [],
++   text: {
++     glossary: [],
++     id: 't1796467828799',
++     paragraphs: [
++       'Mia geht heute zum Bahnhof. Sie kauft eine Fahrkarte und wartet auf den Zug.'
++     ],
++     questions: [],
++     started: 1796467828799,
++     theme: 'proprio',
++     title: 'Pequeno texto do portão'
++   }
++ }
+- undefined
+
+    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:48:14)
+    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)
+    at async provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:422:18)
+    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:53:15)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+FALHA: 1/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 33.0s

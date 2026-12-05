@@ -1,0 +1,438 @@
+{
+  "startedAt": "2026-12-05T09:45:03.289Z",
+  "durationMs": 237408,
+  "buildA": "3fd245c-2d32d580d8",
+  "buildB": "b2e2e00-2d32d580d8",
+  "buildBSimulated": true,
+  "browserVersion": "159.0.8154.6",
+  "sabotage": null,
+  "distinctCases": 7,
+  "green": 3,
+  "unexpectedPageErrors": 0,
+  "unexpectedErrors": 9,
+  "expectedErrors": 6,
+  "results": [
+    {
+      "id": "08-site-sem-ia",
+      "titulo": "Hoje abre primeira tarefa; leitura manual termina sem sample",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.",
+        "Hoje: leitura marcada feita; texto manual, 14 palavras, evento read_done e contagem diária em l-de."
+      ],
+      "screenshots": [
+        "08-site-sem-ia--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "08-site-sem-ia--de--desktop--site-sem-ia--primeira-tarefa.jpg",
+        "08-site-sem-ia--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 9923
+    },
+    {
+      "id": "08-site-sem-ia",
+      "titulo": "Hoje abre primeira tarefa; leitura manual termina sem sample",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [],
+      "screenshots": [
+        "08-site-sem-ia--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "08-site-sem-ia--de--celular--site-sem-ia--primeira-tarefa.jpg",
+        "08-site-sem-ia--de--celular--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   marked: [],\n+   text: {\n+     glossary: [],\n+     id: 't1796463916200',\n+     paragraphs: [\n+       'Mia geht heute zum Bahnhof. Sie kauft eine Fahrkarte und wartet auf den Zug.'\n+     ],\n+     questions: [],\n+     started: 1796463916200,\n+     theme: 'proprio',\n+     title: 'Pequeno texto do portão'\n+   }\n+ }\n- undefined\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:42:14)\n    at Object.expectData (file:///work/repo/scripts/pwa/portao/lib.mjs:261:21)\n    at async provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:422:18)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:47:15)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 17995
+    },
+    {
+      "id": "09-artifact-sem-sample",
+      "titulo": "Artifact simulado sem sample: leitura e revisão pelo db do host",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "artifact-simulado-sem-sample"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:37849/api/corpus/word?lang=de&w=Koffer",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=de&w=Koffer)"
+        }
+      ],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, tts, dictation, downloads, mcp; ausentes: sample; MCP declarado, conectores desconectados.",
+        "Host: escritas reais via db.doc().set(): l-de/cards/cmxa88ry60, l-de/texts/portao-host-ler, l-de/events/2026-12~lf1n4f~0; nenhum id:local/ ou chamada de sample/voz.",
+        "Leitura + card + nota Bom + reload no banco simulado; geração desativada com aviso e importação manual editável."
+      ],
+      "screenshots": [
+        "09-artifact-sem-sample--de--desktop--artifact-simulado-sem-sample--resultado.jpg"
+      ],
+      "durationMs": 10063
+    },
+    {
+      "id": "10-artifact-sem-voz",
+      "titulo": "Artifact simulado sem tts/dictation: transcrição e card, sem falsa escuta",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "artifact-simulado-sem-tts-dictation"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:34089/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6",
+          "expected": false,
+          "offline": false
+        }
+      ],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.",
+        "Host: escritas reais via db.doc().set(): l-de/cards/cmxa88ybb0, l-de/events/2026-12~5y5zp6~0; nenhum id:local/ ou chamada de sample/voz.",
+        "Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar/escrever permite texto sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada."
+      ],
+      "screenshots": [
+        "10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--alternativa-textual.jpg",
+        "10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--resultado.jpg"
+      ],
+      "failure": "console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:34089/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6)",
+      "durationMs": 5758
+    },
+    {
+      "id": "11-situacao-ou-alternativa",
+      "titulo": "Situação Aeroporto em alemão: seguir instrução por texto sem IA",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "verde",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.",
+        "Cena embutida: Tipp auf das Dokument, das man an der Grenze zeigt. → passport; avançou para passo 2/11, acerto sem pista e evento drill de leitura (não missão W06)."
+      ],
+      "screenshots": [
+        "11-situacao-ou-alternativa--de--desktop--site-sem-ia--resultado.jpg"
+      ],
+      "durationMs": 6060
+    },
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "vermelho",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:37979/world/hd/manifest.json",
+          "expected": false,
+          "offline": false
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:37979/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": false,
+          "offline": false
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:37979/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:37979/world/hd/people/parts/manifest.json",
+          "expected": false,
+          "offline": false
+        }
+      ],
+      "notes": [
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Captura de falha indisponível: page.screenshot: Timeout 8000ms exceeded.\nCall log:\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n"
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg"
+      ],
+      "failure": "locator.click: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog').getByRole('button', { name: /Fechar/ })\n    - locator resolved to <button class=\"btn sm ghost\" aria-label=\"Fechar (Esc)\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n\n    at position (/work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:16:74)\n    at async Object.run (/work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:70:41)\n    at async runCase (/work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (/work/repo/scripts/pwa/portao-e2e.mjs:87:19)\nconsole.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:37979/world/hd/manifest.json)\nconsole.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:37979/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)\nconsole.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:37979/world/hd/people/parts/manifest.json)",
+      "durationMs": 74812
+    },
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:36135/world/hd/manifest.json",
+          "expected": false,
+          "offline": false
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:36135/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": false,
+          "offline": false
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:36135/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:36135/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": false,
+          "offline": false
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:36135/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        }
+      ],
+      "notes": [
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "Posição no mapa antes/depois: {\"antes\":[168,303.5],\"depois\":[168,303.5]}",
+        "Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada."
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo-retorno.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--resultado.jpg"
+      ],
+      "failure": "console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:36135/world/hd/manifest.json)\nconsole.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:36135/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)\nconsole.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable) (http://127.0.0.1:36135/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)",
+      "durationMs": 91422
+    },
+    {
+      "id": "13-arabe-rtl-celular",
+      "titulo": "Árabe A1 no celular: Hoje, leitura RTL, glosa PT e card",
+      "perfil": {
+        "lang": "ar",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "ar"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:33895/api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:33895/audio/ar/human.json",
+          "expected": false,
+          "offline": false
+        }
+      ],
+      "notes": [
+        "Hoje: scrollWidth=390 ≤ clientWidth=390",
+        "leitura: scrollWidth=390 ≤ clientWidth=390",
+        "card RTL: scrollWidth=390 ≤ clientWidth=390",
+        "Árabe A1: primeira tarefa abriu de Hoje, dir=rtl no texto e card, PT: livro, 1 card criado em l-ar e eventos de leitura/criação."
+      ],
+      "screenshots": [
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--rtl.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--card-rtl-com-glosa.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--resultado.jpg"
+      ],
+      "failure": "console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:33895/audio/ar/human.json)",
+      "durationMs": 9693
+    },
+    {
+      "id": "14-japones-celular",
+      "titulo": "Japonês A1 no celular: primeira leitura, fonte Noto Sans JP e revisão l-ja",
+      "perfil": {
+        "lang": "ja",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "3fd245c-2d32d580d8",
+      "buildB": null,
+      "versions": [
+        "3fd245c-2d32d580d8"
+      ],
+      "languages": [
+        "ja"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:35851/api/corpus/word?lang=ja&w=%E6%9C%AC",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ja&w=%E6%9C%AC)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:35851/audio/ja/human.json",
+          "expected": false,
+          "offline": false
+        }
+      ],
+      "notes": [
+        "Hoje: scrollWidth=390 ≤ clientWidth=390",
+        "leitura: scrollWidth=390 ≤ clientWidth=390",
+        "Fonte do texto japonês: \"Noto Sans JP\", Literata, Georgia, serif; document.fonts.check=true; 6 faces loaded.",
+        "card japonês: scrollWidth=390 ≤ clientWidth=390",
+        "Japonês A1: leitura e card reais, nota Bom, fila 1→0, evento de revisão e due coerentes em l-ja."
+      ],
+      "screenshots": [
+        "14-japones-celular--ja--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--leitura-japones.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--card-japones.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--resultado.jpg"
+      ],
+      "failure": "console.error: Failed to load resource: the server responded with a status of 404 (Not Found) (http://127.0.0.1:35851/audio/ja/human.json)",
+      "durationMs": 10688
+    }
+  ]
+}

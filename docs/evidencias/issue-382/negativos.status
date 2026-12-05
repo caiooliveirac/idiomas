@@ -1,0 +1,6 @@
+sabotagem-dado: exit 1
+sabotagem-capacidades: exit 1
+sonda-posicao: exit 1
+sonda-posicao-mapa: exit 1
+reteste-12: exit 0
+sonda-rascunho-rapido: exit 1

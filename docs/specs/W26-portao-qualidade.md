@@ -7,8 +7,8 @@ Não altera `src/**`, `server/**`, método de aprendizagem ou CI nesta fatia.
 
 ## Checklist da missão #366
 
-- [ ] **≥12 casos distintos verdes:** t1 entrega os 7 casos iniciais (importar → alvo/card com fonte → revisar → recarregar; troca de idioma; offline → retomada; atualização com resposta aberta; autoteste). t2 acrescenta capacidades sem sample/voz, situação ou alternativa explícita, Campanha e demais casos.
-- [ ] **Matriz por idioma, viewport, modo e versão**, capturas da primeira tarefa, RTL e jogo a 390×844, log e zero exceções de página inesperadas: t1 implementa matriz e evidência inicial site/sem IA, de/ja/ar, desktop/celular e offline/retomada/atualização. t2 cobre Artifact simulado e jogo; t5 revisa tudo. Simulação de capacidades não equivale ao Artifact real.
+- [x] **≥12 casos distintos verdes:** t1 entrega os 7 casos iniciais (importar → alvo/card com fonte → revisar → recarregar; troca de idioma; offline → retomada; atualização com resposta aberta; autoteste). t2 acrescenta capacidades sem sample/voz, situação ou alternativa explícita, Campanha e demais casos.
+- [x] **Matriz por idioma, viewport, modo e versão**, capturas da primeira tarefa, RTL e jogo a 390×844, log e zero exceções de página inesperadas: t1 implementa matriz e evidência inicial site/sem IA, de/ja/ar, desktop/celular e offline/retomada/atualização. t2 cobre Artifact simulado e jogo; t5 revisa tudo. Simulação de capacidades não equivale ao Artifact real.
 - [ ] **Peso/tempo do build** por D-86, frio/quente, 3 rodadas, mediana/pior, limites 16 MB e +5% com revisão: t3.
 - [ ] **Inventário do programa e pendências** com estados D-100, provas/dono/próxima ação, IDs/specs e contagem real: t4. Prova negativa do portão implementada em t1 (processo filho, caso 01, card removido).
 - [ ] **Guia reexecutável e revisão independente**, versão e conferências físicas #126/#122: laudo inicial [issue-366](../evidencias/issue-366/README.md), t5 faz revisão independente e fecha o guia. D-07/D-70 permanecem vigentes, sem mudança em LEGACY.
@@ -36,9 +36,25 @@ No build D-86 `e5401f7-96b33e298a`, três rodadas consecutivas: 10/10 execuçõe
 
 **Ressalva de aceite:** roteiro W22 original reexecutado sem alterações: blocos 1–8 verdes; bloco 9 falhou porque a abertura local de `artifact.html` na nova tela inicial de jogo chamou corpus duas vezes e recebeu 503. Diagnóstico e dono M6 (com M5/M3) no laudo. Não foi enfraquecido o roteiro nem alterado o app; o `OK:` final da W22 na base atual segue pendente. Isso não é evidência do Artifact real.
 
+## Ciclos reais do recorte t2 (#382)
+
+### Ciclo 1 — os dados da leitura não podem ressuscitar
+Implementar: caminho de Hoje, simulação da API do host, leitura com glosa, revisão, alternativa de voz por texto e cena/idiomas móveis.
+Criticar: a primeira rodada móvel do 08 concluiu a leitura na UI mas recriou o rascunho persistido por put atrasado; 10/13/14 passaram UI/dados e falharam por recursos opcionais ausentes. Desktop 3D pintou o quadro, mas o clique do mapa excedeu 12s sob SwiftShader.
+Refinar: checkpoint explícito da leitura em curso e asserção de rascunho **ausente** no fim, sonda rápida entregue a M2; 503/404 apenas em URLs precisas e motivadas no laudo. Exercitar a situação textual inteira e não contar o aviso de Missões, nem contar transcrição como escuta. Asserir a fonte japonesa realmente carregada (não só CSS declarado).
+
+### Ciclo 2 — primeiro quadro, volta e custo de software rendering
+Implementar: navegar pelo menu #122, verificar pixels não vazios do canvas, guardar e comparar dados/posição inicial, capturar jogo a 390 px.
+Criticar: ciclo 2 interrompido por limite de sessão de execução do comando, ciclo 3 comprovou fluxo/dado/posição no desktop, mas a captura automática final falhou por timeout do compositor após sair do WebGL. O mapa pode mudar escala durante o ResizeObserver.
+Refinar: desktop usa Leve pela própria UI e teclado suportado, celular usa toque; esperar canvas real e desmontagem/compositor antes de captura final, com prazos finitos, sem forçar 2.5D ou alterar timeout/asserções do runner. Compara posição normalizada à praça. M6 tem sonda separada de andar → caderno → voltar, não se confunde com conservar praça inicial. Logs integrais em [#382](../evidencias/issue-382/README.md).
+
+## Resultado do recorte t2 (#382)
+
+Build D-86 `c5e4048-ba7e46cb27`: 14 casos distintos / 19 execuções, todos verdes em três rodadas consecutivas (573,9 / 649,0 / 606,4 s; 0 pageerrors e 0 erros inesperados em cada). 08–14 acrescentam primeira tarefa de Hoje sem IA, Artifact simulado sem sample e sem voz, cena Aeroporto com 11/11 instruções textuais e eventos, ida/volta da praça inicial da Campanha com fila/perfil intactos, leitura RTL e card ar e revisão ja com fonte carregada. Matriz e capturas conferidas no [laudo #366](../evidencias/issue-366/README.md#t2--casos-08-a-14-issue-382), logs em [#382](../evidencias/issue-382/). Os dois primeiros critérios verificados no fluxo local; não equivalem à publicação, uso real, posição após andar ou à revisão independente. Achados M2/M3/M4/M5/M6 com data/critério no laudo (W22 bloco 9 continua pendente, nenhuma asserção W22 alterada). A sonda de posição após deslocamento efetivo ficou vermelha nas duas larguras (retorna ao spawn); esse aspecto do aceite amplo do 12 pertence a M6. Mesmo descontando o 12 desse aceite, 13 outros casos verdes superam o piso. Controles negativos dos sete novos casos: 0/9 verdes, exit 1; capacidades religadas: 0/2, exit 1.
+
 ## Próxima ação
 
-t2: adicionar arquivos em `scripts/pwa/portao/casos/` pelo contrato no topo de `lib.mjs`; não repetir 01–07 nem mexer na W22.
+t2 entregou sete novos módulos sem alterar código de produto; preservar os casos 01–14 e seus controles negativos. Missões donas recebem os achados sem ajuste de produto em M1.
 t3 mede peso/tempo e CI; t4 entregou o inventário e os registros ativos/`program-state.json` (#375). Na correção de integração de #369, a referência provisória M1 foi substituída pela W26 e o inventário regerado, sem mudar os testes. t5 revisa em checkout limpo, inclusive sabotagem. A cada mudança de spec, notas ou registro, regerar `node scripts/programa/inventario.mjs` e verificar `--check` antes de commitar.
 
 ## Pendências

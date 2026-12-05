@@ -263,3 +263,199 @@ t2 acrescenta o teste do Artifact **simulado**, sem sample/voz, situação e Cam
 Conferências físicas não resolvidas por este Chromium:
 - [#126/W22 laudo](../../reviews/2026-12-04-W22-pwa.md): iPhone real (splash claro/escuro, safe area, Range áudio Safari, storage separado e calendário .ics), Android instalado (periodicsync e quota HD) e sessão expirada no Cloudflare Access/`/?entrar`.
 - [#122/W24 spec](../../specs/W22-mundo-conectado.md) e [evidências #122](../issue-122/): Android físico por 60 s no Leve, FPS/quadro e orçamento, dez travessias com estabilização de recursos, cancelamento/pacote ausente/falha e Artifact offline real. SwiftShader não mede FPS de aparelho físico.
+
+## T2 — casos 08 a 14 (issue #382)
+
+**05/12/2026 — base de integração local:** `3fd245c` (origin/mission/366, contém #375 e #379); ref local `origin/main=d8bd326` consultada, não integrada. Nenhuma alteração de produto em `src/**`, `server/**`, `scripts/world/**`, runner ou os três roteiros W22. O relatório da t1 acima é histórico; matriz/JSON/erros e JPGs nesta pasta são regenerados pelo mesmo runner para t2. Os logs de iteração, três rodadas integrais e controles negativos ficam em [issue-382](../issue-382/README.md).
+
+### Contrato e limites
+
+- Sete novos módulos numerados 08–14, sem dependências e sem novo runner; somente auxiliares novos ao final de `portao/lib.mjs`. A lista D-37 é simulada pela superfície que o app de fato usa: `globalThis.claude.use(...)`, `db.doc(path).get/set/delete`, `db.collection(path).limit(1000).get`, `user.id()`. Cada capacidade ausente rejeita `not_granted`; as outras são concedidas, sem inventar resultado de IA/áudio. `mcp` declarado para o conector idiomas e o navegador, sem conexão real (erro `server_not_connected`), downloads não executados. O banco da fixture guarda documentos sob `portao:db:data/users/portao-ficticio/` e audita as chamadas ao adaptador, separado de `id:local/`. O teste exige escritas pelo adaptador, eventos persistidos, zero fallback local e zero chamada de geração/voz. Sem token ou serviço externo real.
+- **Artifact simulado não é o Artifact publicado.** `artifact.html` é o HTML do build local, com a ponte instalada por `addInitScript` antes de carregar o bundle, sem SW. Não prova permissões, quotas, latência, armazenamento remoto ou áudio no host publicado; o operador ainda deve conferir a lista completa D-37 e a última milha real.
+- Site real local sem IA: `askJSON` em `src/lib/claude.ts` exige `caps.ai` vindo de `sample`; não existe endpoint de geração no `static.mjs`. O proxy HTTP da t1 já não encaminha POSTs (exceto sync da fixture), MCP, geração de voz ou início/fim de conversa por voz; além disso os casos sem IA bloqueiam rotas HTTP de geração previstas no proxy Playwright e exigem nenhuma tentativa e ausência da ponte do Claude. Servidor local descartável sem Postgres.
+- Voz ausente: também tornamos `speechSynthesis` indisponível no contexto 10 para testar o caminho em aparelho realmente sem voz (o app usa TTS do host, ElevenLabs se ligado no site e depois a voz do sistema). Não fingimos áudio entregue: uma transcrição estudada e um rascunho não são uma escuta/fala comprovada (D-99).
+- Idiomas: ar e ja em A1, de em A1 nas leituras/cena e B2.1 nos cards de Campanha. Textos curtos/glosa PT inventados para a fixture em curso; os cards/resultados são criados pelo usuário simulado na própria UI, não semeados como resultado. `dir=rtl` é do conteúdo no idioma, não da interface portuguesa. O japonês exige `document.fonts.check` com texto real, CSS de Noto Sans JP e pelo menos uma face efetivamente carregada, porque o check isolado pode retornar true mesmo sem a fonte.
+- Campanha: fluxo Hoje → Jogar → Menu do jogo/Meu caderno → Cards → Hoje → Jogar. Há um evento de revisão anterior à partida, não só um perfil vazio. Reusa o menu do roteiro #122, espera desaparecer "Montando a cidade…" **e** lê pixels não transparentes de mais de 12 cores do canvas em RAF (não apenas presença do elemento). Declaração exigida se cair de fato no modo 2.5D; não força fallback. Desktop usa o ajuste Leve pela UI; celular abre Leve com `hardwareConcurrency=2`, conforme a lógica do motor. Teclado no desktop e toques no celular. A igualdade do perfil exclui somente os segundos de aba incrementados a cada 15s por desenho; compara global, perfil, cards, dias (contadores), textos, léxico, eventos e fila pendente. Confere vista/cidade e posição inicial pelo marcador Você no mapa, normalizada ao retângulo da praça para não depender da escala do ResizeObserver. Não confundir a volta à praça de entrada com retomada após deslocamento; essa última tem sonda própria e requisito M6 abaixo.
+
+### Esperado × observado (08+)
+
+| Caso | Esperado | Prova de UI e perfil |
+|---|---|---|
+| 08 · site sem IA, de 1280/390 | Primeira tarefa ainda não feita de Hoje abre, gera texto só quando possível; alternativa manual funciona. | Ler: Viagem e dia a dia; Gerar texto desativado com aviso, Tema/Colar um texto meu → 14 palavras → Leitura salva → Hoje com marca feito. `l-de/texts`, 1 leitura, 14 palavras, evento read_done único e rascunho removido. |
+| 09 · Artifact simulado sem sample, de 1280 | Leitura existente não depende de geração; alternativa manual editável e revisão pelo db. | Gerar texto indisponível, glosa PT: mala, card Koffer com frase/fonte nasce ao concluir; virar e Bom, fila 1→0, depois recarga. Texto, card, revisão, dia e eventos inalterados no banco simulado; auditoria de db.set, sem id:local/. |
+| 10 · Artifact simulado sem tts e dictation, de 390 | Episódio sem voz tem saída por texto; produção não pede ditado impossível. | Aviso "Este aparelho não oferece voz para a página", Tocar desativado; Ver transcrição, card Bus criado pelo db; Dar opinião aceita digitação e guarda rascunho sem botão do microfone. Sem evento de escuta, dictation, shadowing ou recast inventado. |
+| 11 · situação, de 1280 | Concluir uma situação de verdade sem IA. | W06 "Mala perdida no aeroporto" não inicia sem sample; não é contada. Cenas/Aeroporto/Seguir instrução: alternativa textual existente, 11/11 instruções corretas, "Tudo certo.", 11 eventos drill de read/result ok sem pista com alvo da cena, 11 no dia; zero roleplay_turn e saves scn. |
+| 12 · Campanha, de 1280/390 | Primeiro quadro real, estudo e jogo de volta sem perder a fila/perfil nem trocar a cidade. | Após nota Bom anterior, fila 1→1, mesmo agendamento, perfil e eventos. Cidade Altstadt am Markt, canvas real 3D SwiftShader, coordenada no mapa na reentrada inicial; sonda de deslocamento separada. |
+| 13 · ar 390 | Primeira tarefa aberta, escrita RTL sem overflow horizontal, glosa PT, card no caderno árabe. | Hoje e leitura com scrollWidth ≤ clientWidth, artigo e frente dir=rtl, PT: livro. Card كتاب com frase هذا كتاب جديد., fonte da leitura e glosa; grava texto/card/eventos e dia em l-ar, zero documentos de estudo em outros idiomas. |
+| 14 · ja 390 | Primeira tarefa aberta, japonês sem tofu e revisão no caderno correto. | Noto Sans JP carregada, check=true para これは本です。毎朝読みます。; card 本, PT: livro, nota Bom, fila 1→0. Evento e agendamento coerentes em l-ja, dia/nota e leitura únicos, zero mistura. |
+
+### Achados de produto e encaminhamentos (observados em 05/12/2026)
+
+| Dono · próxima conferência | Achado e critério de aceite novo (sem consertar o app em M1) |
+|---|---|
+| M2 · 19/12 (contrato de gravação) | Corrida saveCur/finishReading: o 08 móvel em execução rápida exibiu Leitura salva e gravou texto/dia/evento mas `l-de/meta/current` reapareceu. `state.tsx` usa put com 1000 ms e `store.ts:del` não cancela esse put pendente. Esperado: após importação/marcação e conclusão imediata, rascunho ausente antes/depois de reload, tanto local como db. A asserção final continua exigindo ausência. Portão positivo observa a escrita da leitura aberta antes de concluir; a reprodução rápida fica separada, não convertida em sucesso. [Ciclo 1](../issue-382/ciclo-1.log). |
+| M3 + M4 · 19/12 (contrato de situação) | W06 depende de sample: aviso e botão indisponível em Missões, sem ação alternativa ali mesmo; diretor de Hoje pode mandar a uma missão impossível. W07 Cenas é um caminho textual funcional separado (11/11 no aeroporto). Exigir alternativa explícita na própria entrada/tarefa, objetivo/tentativa/conclusão verificável por código, não 180 s de aba ou aviso; M4 fornece conteúdo curado. Não equivale a W06 cumprida. |
+| M3 + M5 · 19/12 (interface de disponibilidade) | 08 importa sem IA mas mostra alerta vermelho redundante de Claude, já registrado em t1. No 10 o campo de produção ainda diz "ou toque em Falar" embora o botão esteja ausente sem dictation; Ouvir com episódio existente tem transcrição e aviso funcional. Resta esclarecer a modalidade disponível/indisponível e orientar para o texto sem falsa escuta/fala. |
+| M4 + M5 · 20/02/2027 (G3) | Ausência local de `audio/ar/human.json` e `audio/ja/human.json` dá 404 ao abrir WordSheet; `loadHuman` retorna mapa vazio. A leitura e revisão funcionam com glosa. Provar material de voz disponível por idioma e diferenciar falta de catálogo, falha e alternativa; não contar 404 como voz/disponibilidade publicada. |
+| M6 (com M5/M3) · 19/12 | 3D local sem HD opcional e sem corpus Postgres (404 dos manifestos HD, 503 corpus); carga SwiftShader pesada no desktop; primeiro quadro e ida/volta possíveis em Leve, sem FPS físico aferido. Examinar fallback/estado de indisponibilidade e W22 bloco 9 já pendente. Conferir orçamento G4 e retomada de posição após andar, não só spawn. O app não guarda a pose do motor legado na troca de tela (engine nasce em world.spawn); sonda específica neste laudo. |
+
+Limites físicos e W22: os três scripts W22 mantêm suas asserções originais; o bloco 9 vermelho da t1 continua achado, não reclassificado no roteiro original. Não houve teste do Artifact real nem de dispositivos físicos; #126/#122 e a revisão independente t5 ficam com os respectivos donos.
+
+**M3, entrada no celular (05/12, próximo contrato 19/12):** o primeiro botão Começar em perfil limpo ar/ja/de sem fila estava a y=1146 px (36 px de altura), abaixo da dobra de 844 px; com fila de revisão do 12, y=1053 px na rodada 1. Foi preciso rolar verticalmente para começar. O eixo horizontal permaneceu 390/390 e o botão funciona. Aceite M3 continua acima da dobra, não declarado cumprido neste gate.
+
+### Lista explícita de erros de console esperados
+
+Ver cada ocorrência com modo, URL e motivo no [erros.log](erros.log) produzido pelo runner (não filtrado na saída); os logs/JSON das outras rodadas estão em [issue-382](../issue-382/). Mantida a lista t1, acrescentadas regras somente nos casos que consultam o recurso. Nada de liberar mensagens genéricas ou qualquer `pageerror`.
+
+| URL/circunstância exata | Erro | Justificativa |
+|---|---|---|
+| `/api/corpus/word?lang=de&w=Lampe` (01/02/07) | 503 Service Unavailable | Consulta opcional da ficha de palavra, static sem Postgres, não criação de card. |
+| `/api/sync`, durante corte deliberado (04/05) | ERR_INTERNET_DISCONNECTED | A operação remota não pode ocorrer durante offline; testa a fila local. |
+| `/api/tts/status`, durante corte deliberado | ERR_INTERNET_DISCONNECTED | Consulta de disponibilidade de voz offline, não tentativa de reprodução. |
+| `https://fonts.gstatic.com/s/…/*.woff2`, exclusivamente durante corte e somente a URL .woff2 | ERR_FAILED ou ERR_INTERNET_DISCONNECTED | Fonte opcional ainda não retida; W22 é dona da prova de cache completo, shell e dados não podem falhar. |
+| `/api/sync`, backend fictício desligado (05) | 503 Service Unavailable | Erro injetado para testar preservação da fila/reenvio. |
+| `/api/corpus/word?lang=de&w=Koffer` (09) | 503 Service Unavailable | Consulta de áudio opcional em WordSheet; glossário da leitura já existe, leitura e revisão têm de passar pelo db. |
+| `/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6` (10) | 503 Service Unavailable | CorpusDictation consulta corpus em servidor local sem banco; transcrição do episódio é a alternativa. Nenhuma falsa escuta. |
+| `/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24` (12) | 503 Service Unavailable | Busca opcional de fala de morador para o lema vencido da fixture. |
+| `/api/corpus/sentences?lang=de&lemma=Termin&audio=1&maxWords=14&limit=24` (12) | 503 Service Unavailable | Mesma consulta do outro lema possível conforme a ordem da fila (regra explícita, mesmo se não ocorrer). |
+| `/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24` (12) | 503 Service Unavailable | Segunda consulta sem filtro de lema se a primeira vier vazia; não bloqueia o quadro/jogo. |
+| `/world/hd/manifest.json` (12) | 404 Not Found | Kit HD externo ao Git e ausente no checkout; build.ts trata ausência, exige quadro 3D/fallback utilizável. |
+| `/world/hd/people/parts/manifest.json` (12) | 404 Not Found | Peças opcionais HD externas, parts.ts trata ausência e usa kit. Não libera falha de GLB obrigatório. |
+| `/api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8` (13) | 503 Service Unavailable | Consulta de voz opcional para كتاب ao abrir ficha; glosa PT e persistência continuam exigidas. |
+| `/audio/ar/human.json` (13) | 404 Not Found | Catálogo humano ar ausente no checkout; loadHuman devolve mapa vazio; não é prova de disponibilidade de voz. |
+| `/api/corpus/word?lang=ja&w=%E6%9C%AC` (14) | 503 Service Unavailable | Consulta opcional para 本; fonte do texto e revisão continuam exigidas. |
+| `/audio/ja/human.json` (14) | 404 Not Found | Catálogo humano ja ausente no checkout, mesmo comportamento que ar. |
+
+Todas as URLs locais são comparadas à origem descartável daquele perfil. O runner t1 classifica `console.error`, não `console.warn` (por exemplo o aviso de conector desconectado no host simulado); nenhum pageerror é permitido. Não se espera exceção de script, nem se libera erro de conexão/proxy/asset não enumerado. Os 503/404 não aprovam o percurso: as asserções de UI e documentos continuam independentes.
+
+### Reproduzir t2 e controles negativos
+
+Mesma máquina/Chromium, mesmo build A (site/Artifact local) por rodada. Sem filtro, o runner descobre os 14 módulos; os 7 da t1 ficam ativos. Com porta livre 0 (evita conflito entre agentes), o servidor anuncia sua URL; copiar essa URL para `IDIOMAS_E2E_URL`, como permitido no cabeçalho do runner.
+
+~~~sh
+npm run build
+PORT=0 node server/static.mjs > /tmp/idiomas-portao-static.log 2>&1 &
+STATIC_PID=$!
+trap 'kill "$STATIC_PID" 2>/dev/null || true' EXIT
+until grep -q 'http://127.0.0.1:' /tmp/idiomas-portao-static.log; do sleep .1; done
+export IDIOMAS_E2E_URL="$(grep -oE 'http://127.0.0.1:[0-9]+' /tmp/idiomas-portao-static.log | head -1)"
+export CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium-1255/chrome-linux64/chrome
+# 3 execuções completas, sem mudar build, perfis, casos ou rede do ambiente:
+for rodada in 1 2 3; do
+  PORTAO_EVIDENCIAS=docs/evidencias/issue-366 \
+    npx --yes -p playwright-core -c 'node scripts/pwa/portao-e2e.mjs' || break
+done
+~~~
+
+A execução registrada usou o mesmo comando interno, reiniciando somente o servidor descartável numa porta livre a cada rodada e copiando os relatórios originais para o histórico #382. Executamos sequencialmente, sem outro framework ou worker de navegador, sem `--disable-webgl` e sem script de produção. Duração do comando completo não é tempo de primeiro quadro (t3 mede isso). Não houve deploy.
+
+Para prova negativa, com o servidor local ligado, conservar as asserções e mudar só a fixture descartável (outro diretório de evidência, para não sobrescrever a matriz verde):
+
+~~~sh
+PORTAO_CASOS=08,09,10,11,12,13,14 PORTAO_T2_SABOTAR=sem-dado \
+PORTAO_EVIDENCIAS=/tmp/portao-negativo-dados \
+npx --yes -p playwright-core -c 'node scripts/pwa/portao-e2e.mjs'
+echo "$?" # esperado: 1
+
+PORTAO_CASOS=09,10 PORTAO_T2_SABOTAR=capacidade \
+PORTAO_EVIDENCIAS=/tmp/portao-negativo-capacidades \
+npx --yes -p playwright-core -c 'node scripts/pwa/portao-e2e.mjs'
+echo "$?" # esperado: 1
+
+# Sonda M6: deslocar o personagem antes de voltar ao caderno.
+# A mesma asserção de posição deve passar só quando a pose for retomada.
+PORTAO_CASOS=12 PORTAO_T2_POSICAO=movida \
+PORTAO_EVIDENCIAS=/tmp/portao-sonda-posicao \
+npx --yes -p playwright-core -c 'node scripts/pwa/portao-e2e.mjs'
+
+# Sonda M2: concluir imediatamente, sem esperar salvar a leitura em curso.
+# Reprodução observada no ciclo 1 móvel; depende da janela de 1000 ms.
+PORTAO_CASOS=08 PORTAO_T2_RASCUNHO=rapido \
+npx --yes -p playwright-core -c 'node scripts/pwa/portao-e2e.mjs'
+~~~
+
+O helper `provePersisted` espera a escrita e a asserção normal após a confirmação visual, remove o documento pelo caminho real somente no modo `sem-dado`, relê o storage e reaplica a mesma asserção. Não injeta erro artificial no runner nem modifica código do produto. O controle de capacidades liga as omitidas ainda em addInitScript e deixa as asserções de disponibilidade de UI intactas. A variável da t1 `PORTAO_SABOTAR=sem-card` continua reservada ao filho do 07.
+
+### Resultado integral e repetibilidade (t2)
+
+Build aferido: commit `c5e4048`, checkout limpo ao compilar (produto byte a byte da base de integração nos arquivos fonte); `<meta name="idiomas-build" content="c5e4048-ba7e46cb27">`. Build B `b2e2e00-ba7e46cb27` é versão simulada do mesmo bundle. Chromium 159.0.8154.6 Linux, 1280×900 e 390×844, emulação de toque e SwiftShader, sem GPU física. [Log do build](../issue-382/build-e2e.log) (HTML site 3.575.563 bytes e Artifact 9.142.689 bytes; não é a medição de t3).
+
+| Rodada | Casos distintos | Execuções verdes | Pageerrors inesperados | Erros inesperados total | Erros esperados | Duração runner | Saída |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [1](../issue-382/runner-1.log) | 14 | 19/19 | 0 | 0 | 35 | 573,9 s | 0 |
+| [2](../issue-382/runner-2.log) | 14 | 19/19 | 0 | 0 | 32 | 649,0 s | 0 |
+| [3](../issue-382/runner-3.log) | 14 | 19/19 | 0 | 0 | 32 | 606,4 s | 0 |
+
+Rodadas consecutivas, mesma implementação e build, sem reexecutar ações falhadas, sem erro inesperado. Mediana de duração do portão completo 606,4 s, pior 649,0 s (custo maior concentrado em duas montagens 3D por viewport; não é aferição de FPS ou startup). [Estados de saída](../issue-382/rodadas.status), [JSON 1](../issue-382/rodada-1.json), [JSON 2](../issue-382/rodada-2.json), [JSON 3](../issue-382/rodada-3.json). [Matriz](matriz.md) e [resultado](resultado.json) finais são exatamente os arquivos do runner, última rodada; o modo `site-*` é site real local (inclui corte/retomada, atualização simulada de B e autoteste); `artifact-simulado-*` indica as capacidades omitidas. A simulação não prova o Artifact publicado.
+
+### Capturas conferidas (última rodada)
+
+Abri as imagens reais após a terceira rodada. A primeira tarefa de Hoje mostra Ler/“Começar”; após abrir, aparece o texto importado em alemão, no celular com botão “Concluir leitura”. RTL tem texto árabe alinhado à direita e palavra marcada; card mostra PT: livro. Japonês tem os caracteres renderizados, sem quadrados visíveis, card e opções de revisão. Jogo de ida e de volta mostra personagem na praça, piso, minimapa, menu, missões e controle por toque; não é tela branca ou "Montando a cidade…". O resultado da cena mostra 11/11. As imagens têm no máximo 118.923 bytes (JPG, abaixo de 500 KB).
+
+![Primeira tarefa Hoje 1280×900](08-site-sem-ia--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg)
+
+![Primeira tarefa Hoje 390×844 após rolar](08-site-sem-ia--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg)
+
+![Leitura 1280×900](08-site-sem-ia--de--desktop--site-sem-ia--primeira-tarefa.jpg)
+
+![Leitura 390×844](08-site-sem-ia--de--celular--site-sem-ia--primeira-tarefa.jpg)
+
+![RTL 390×844](13-arabe-rtl-celular--ar--celular--site-sem-ia--rtl.jpg)
+
+![Card árabe e glosa PT](13-arabe-rtl-celular--ar--celular--site-sem-ia--card-rtl-com-glosa.jpg)
+
+![Primeiro quadro jogável, 390×844](12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo.jpg)
+
+![Retorno à cidade, 390×844](12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo-retorno.jpg)
+
+![Card japonês 390×844](14-japones-celular--ja--celular--site-sem-ia--card-japones.jpg)
+
+[Transcrição do episódio no Artifact simulado](10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--alternativa-textual.jpg): a imagem de 390×844 mostra layout reduzido, porque `scripts/artifact.mjs` remove a meta viewport e assume que o host fornece a moldura. Nesta simulação somente a ponte de capacidades/db foi injetada, não a moldura do host. A prova do 10 é a alternativa acionável e o dado, **não** responsividade física do Artifact; conferir no host real com M3/operador (09/01/2027). [Cena 11/11](11-situacao-ou-alternativa--de--desktop--site-sem-ia--resultado.jpg).
+
+### Prova negativa real dos casos 08–14
+
+No **mesmo build** `c5e4048-ba7e46cb27`, segundo comando da seção de reprodução, após cada prova normal de tela/dado a fixture removeu o documento e a leitura real do storage reprovou. [Log](../issue-382/sabotagem-dado.log) e [JSON original](../issue-382/sabotagem-dado.json): **exit 1, 0/9 verdes, 7 casos, zero pageerrors e zero erros de console/proxy inesperados** (287,4 s). Não conta como rodada do gate.
+
+| Caso | Sabotagem após confirmação visual e escrita | Asserção real que falhou |
+|---|---|---|
+| 08 (1280 e 390) | remover `id:local/l-de/texts/<id>` | DADO_AUSENTE: texto concluído em l-de (0 ≠ 1) |
+| 09 | remover `portao:db:data/users/portao-ficticio/l-de/cards/<id>` | DADO_AUSENTE: card revisado |
+| 10 | remover o card Bus do mesmo prefixo db | DADO_AUSENTE: card da transcrição (0 ≠ 1) |
+| 11 | remover chunk `id:local/l-de/events/<chunk>` após 11/11 | DADO_AUSENTE: passos da cena em l-de (0 ≠ 11) |
+| 12 (1280 e 390) | remover o card ainda vencido `id:local/l-de/cards/portao-de-1` ao voltar ao estudo | DADO_AUSENTE: card na ida/volta da Campanha (1 ≠ 2) |
+| 13 | remover `id:local/l-ar/cards/<id>` após card RTL com glosa | DADO_AUSENTE: card l-ar (0 ≠ 1) |
+| 14 | remover chunk `id:local/l-ja/events/<chunk>` após Bom | DADO_AUSENTE: evento review l-ja (0 ≠ 1) |
+
+Controle adicional de capacidades: [log](../issue-382/sabotagem-capacidades.log) / [JSON](../issue-382/sabotagem-capacidades.json), **exit 1, 0/2 verdes, 0 erros não esperados**, 13,6 s. Em 09 religamos sample: “Sem sample, Gerar texto deveria estar indisponível” (false ≠ true). Em 10 religamos tts e dictation, mantendo ausência de voz do sistema: “TTS ausente: tocar deveria estar desativado” (false ≠ true). Isso prova a asserção de disponibilidade da UI (não erro de uma chamada real ao provedor). Cada caso novo tem também a prova negativa do dado, não apenas de capacidade.
+
+### Sonda de posição movida — vermelho legítimo, critério M6 (05/12/2026)
+
+O caso positivo 12 conserva a cidade/vista e o ponto inicial do primeiro quadro, além de toda a fila e os dados de estudo. A retenção de um lugar **depois de andar** não existe no motor legado nesta versão. Não a contamos como resultado cumprido nem alteramos o motor.
+
+Com o mesmo build D-86 e `PORTAO_T2_POSICAO=movida`: [primeira tentativa por teclado](../issue-382/sonda-posicao-teclado.log) falhou em deslocar mais de 2 unidades em 6 s (SwiftShader, não demonstra ainda a perda de posição). Refinamos **só a ramificação opt-in da sonda**, usando o mapa real para apontar ponto livre e dar tempo de caminhar no compositor por software; as asserções/fluxo positivo e o build não mudaram. [Sonda pelo mapa](../issue-382/sonda-posicao.log) / [JSON](../issue-382/sonda-posicao.json): **exit 1, 0/2, 0 erros inesperados**, 387,8 s. Ambas as larguras efetivamente se deslocaram antes de ir ao estudo; fila, perfil, eventos e revisão continuaram iguais, mas o marcador voltou ao spawn.
+
+| Viewport | Coordenada inicial relativa à praça | Coordenada antes de sair (movida) | Ao retornar | Resultado |
+|---|---|---|---|---|
+| 1280×900 | (≈0, ≈0) | (-2,285, ≈0) | (≈0, ≈0) | "Local não conservado no mapa ao voltar ao jogo" |
+| 390×844 | (0, ≈0) | (-5,49, ≈0) | (0, ≈0) | mesma asserção vermelha |
+
+![Personagem deslocado no celular](../issue-382/sonda-posicao-movida-390.jpg)
+
+![Ao voltar, voltou ao spawn](../issue-382/sonda-posicao-retorno-spawn-390.jpg)
+
+Imagens conferidas: antes da saída está caminhando ao lado da praça e da Frau Kranz, depois está no ponto original diante da fonte. **M6, próxima conferência 19/12:** guardar/recuperar posição do personagem por idioma/vista na ida ao caderno e reentrada, sem corromper save ou histórico. Rodar a sonda pelo mapa nas duas larguras e exigir posição anterior, com tolerância de 0,4 unidade e deslocamento prévio >2; remover a pendência somente com prova. Não mascarar retorno ao spawn como persistência. Critério mais amplo da issue #382 de conservar qualquer local fica pendente por defeito de produto; mesmo não contando o 12 para esse fim, **13 outros casos distintos verdes** superam o piso de 12, sem aviso contado como situação. O caso normal 12 continua verificando o percurso de partida/retorno à cidade inicial e os dados; a sonda vermelha fica disponível para regressão após a correção da missão dona.
+
+**Reteste focal e M2:** depois de refinar apenas a sonda opt-in do mapa, reexecutei o 12 sem a variável de deslocamento (`PORTAO_CASOS=12`) no mesmo build: [2/2 verdes, exit 0, 272,1 s, 0 erros inesperados](../issue-382/reteste-12.log). A sonda rápida do 08 sem capturas, `PORTAO_T2_RASCUNHO=rapido PORTAO_CASOS=08`, repetiu o defeito M2: [exit 1, 1/2 verdes](../issue-382/sonda-rascunho-rapido.log); desktop passou, mobile voltou a persistir meta/current mesmo com "Leitura salva". Nenhuma exceção de página. Não é instabilidade da asserção: o documento excedente é real, e a janela dos 1000 ms depende do tempo de interação. A sonda fica reproduzível, fora da matriz positiva, até correção de M2.
+
+### Verificação comum final e estado D-100
+
+`npm run check && npm run build` (Node v24.23.0/npm 11.21.3, NO_COLOR=1, sem flags de timeout) **exit 0** no commit `4836b67`: typecheck e lint verdes, 132/132 arquivos Vitest, 1.526 testes aprovados e 3 skips preexistentes; 97,06 s no Vitest. Build final local `4836b67-1559d7c047`, site 3.575.563 bytes, Artifact 9.142.689 bytes. [Log completo](../issue-382/check-build-final.log). É o build de verificação final após evidências/sonda opt-in, não a versão das rodadas E2E (que permanece `c5e4048-ba7e46cb27`). Não houve modificação de produto entre ambos.
+
+`node scripts/programa/inventario.mjs` e `--check` verdes: W26 com 2 critérios verificados no fluxo local e 3 pendentes (t3/t5), specs 51 caixas abertas / 491 fechadas, insights 34/177. Atualizados apenas a W26 no registro/anotações e seu relatório gerado. A verificação de escopo por `git diff --exit-code 3fd245c HEAD -- src server scripts/world scripts/pwa/revisao-e2e.mjs scripts/pwa/offline-e2e.mjs scripts/pwa/parte-b-e2e.mjs scripts/pwa/portao-e2e.mjs package.json package-lock.json` saiu 0; 01–07 intactos e lib.mjs apenas adições. Não houve alteração de LEGACY, CI ou suíte de produto.
+
+- **Implementado:** sete novos casos e auxiliares na branch local #382; integração t2 e revisão independente t5 ainda pendentes.
+- **Testado no fluxo:** 14 casos/19 execuções verdes em três rodadas, captura e dados; negativos de todos os novos casos, sondas M2/M6 vermelhas legítimas e encaminhadas. Limites locais descritos acima.
+- **Disponível na versão publicada:** sem evidência; build local e simulação não são a página publicada. Operador confere versão e capacidades completas D-37; #126/#122 e D-100 mantêm as janelas de conferência física.
+- **Uso comprovado:** não medido. Não se afirma aprendizagem, fala/escuta entregue, qualidade física de jogo, ou sessão real do aluno por estes testes.
+
+Handoff: t3 mantém medição/limites; t5 refaz do zero, verifica sabotagem e fecha o guia; M2/M3/M4/M5/M6 corrigem os achados datados. Nenhum merge/push/PR/publicação por esta parte.

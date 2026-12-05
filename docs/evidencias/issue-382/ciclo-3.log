@@ -1,0 +1,53 @@
+server: http://127.0.0.1:34007
+Portão E2E — Build A 3fd245c-2d32d580d8 · B b2e2e00-2d32d580d8 (simulado)
+→ 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation]
+  Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.
+  Host: escritas reais via db.doc().set(): l-de/cards/cmxa8kkro0, l-de/events/2026-12~6o4ub9~0; nenhum id:local/ ou chamada de sample/voz.
+  Voz não disponível; transcrição aberta e card Bus criado pelo db. Falar (Dar opinião) recebe texto e salva rascunho sem botão de ditado. Nenhuma escuta/fala fictícia contabilizada.
+VERDE 10-artifact-sem-voz [de/celular/artifact-simulado-sem-tts-dictation] (9.6s)
+→ 11-situacao-ou-alternativa [de/desktop/site-sem-ia]
+  Missão W06: aviso e botão indisponível; não conta como missão concluída. Alternativa existente na navegação: Cenas.
+  Site real local: ponte sample ausente; proxy t1 sem POST de geração/MCP; bloqueio de rotas HTTP de IA, nenhuma tentativa.
+  Cena embutida: 11/11 instruções corretas sem pista e 11 eventos drill de leitura (não missão W06): [{"frase":"Der Koffer steht neben dem Passagier.","alvo":"suitcase"},{"frase":"Tipp auf das, was fliegt.","alvo":"airplane"},{"frase":"Das Schild hängt über dem Check-in-Schalter.","alvo":"sign"},{"frase":"Durch das Fenster sieht man das Flugzeug.","alvo":"airplane"},{"frase":"Die Mitarbeiterin kontrolliert den Reisepass.","alvo":"clerk"},{"frase":"Der Reisepass liegt auf dem Schalter.","alvo":"passport"},{"frase":"Das Fenster ist links vom Schild.","alvo":"window"},{"frase":"Der Passagier steht links vom Schalter.","alvo":"passenger"},{"frase":"Tipp auf die Person, die am Schalter arbeitet.","alvo":"clerk"},{"frase":"Der Passagier wartet in der Schlange.","alvo":"passenger"},{"frase":"Tipp auf das Dokument, das man an der Grenze zeigt.","alvo":"passport"}]
+VERDE 11-situacao-ou-alternativa [de/desktop/site-sem-ia] (19.0s)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa antes/depois: {"antes":[300,277.021],"depois":[300,277.021]}
+  Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada.
+VERMELHO 12-campanha-ida-e-volta [de/desktop/site-sem-ia] (93.3s)
+page.screenshot: Timeout 8000ms exceeded.
+Call log:
+  - taking page screenshot
+    - disabled all CSS animations
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at Object.shot (/work/repo/scripts/pwa/portao/lib.mjs:279:18)
+    at async runCase (/work/repo/scripts/pwa/portao/lib.mjs:306:5)
+    at async main (/work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 12-campanha-ida-e-volta [de/celular/site-sem-ia]
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa antes/depois: {"antes":[300,277.021],"depois":[300,277.021]}
+  Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada.
+VERDE 12-campanha-ida-e-volta [de/celular/site-sem-ia] (69.0s)
+→ 13-arabe-rtl-celular [ar/celular/site-sem-ia]
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  card RTL: scrollWidth=390 ≤ clientWidth=390
+  Árabe A1: primeira tarefa abriu de Hoje, dir=rtl no texto e card, PT: livro, 1 card criado em l-ar e eventos de leitura/criação.
+VERDE 13-arabe-rtl-celular [ar/celular/site-sem-ia] (8.4s)
+→ 14-japones-celular [ja/celular/site-sem-ia]
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  leitura: scrollWidth=390 ≤ clientWidth=390
+  Fonte do texto japonês: "Noto Sans JP", Literata, Georgia, serif; document.fonts.check=true; 6 faces loaded.
+  card japonês: scrollWidth=390 ≤ clientWidth=390
+  Japonês A1: leitura e card reais, nota Bom, fila 1→0, evento de revisão e due coerentes em l-ja.
+VERDE 14-japones-celular [ja/celular/site-sem-ia] (12.6s)
+FALHA: 5/6 execuções verdes · 5 casos · 0 exceções de página não esperadas · 0 erros não esperados · 213.2s

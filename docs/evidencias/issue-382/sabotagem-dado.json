@@ -1,0 +1,439 @@
+{
+  "startedAt": "2026-12-05T10:29:23.710Z",
+  "durationMs": 287391,
+  "buildA": "c5e4048-ba7e46cb27",
+  "buildB": "b2e2e00-ba7e46cb27",
+  "buildBSimulated": true,
+  "browserVersion": "159.0.8154.6",
+  "sabotage": null,
+  "distinctCases": 7,
+  "green": 0,
+  "unexpectedPageErrors": 0,
+  "unexpectedErrors": 0,
+  "expectedErrors": 13,
+  "results": [
+    {
+      "id": "08-site-sem-ia",
+      "titulo": "Hoje abre primeira tarefa; leitura manual termina sem sample",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "SABOTAGEM t2: removido id:local/l-de/texts/t1796466577786 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "08-site-sem-ia--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "08-site-sem-ia--de--desktop--site-sem-ia--primeira-tarefa.jpg",
+        "08-site-sem-ia--de--desktop--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: texto concluído em l-de\n\n0 !== 1\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:38:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:53:15)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 20975
+    },
+    {
+      "id": "08-site-sem-ia",
+      "titulo": "Hoje abre primeira tarefa; leitura manual termina sem sample",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "SABOTAGEM t2: removido id:local/l-de/texts/t1796466593311 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "08-site-sem-ia--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "08-site-sem-ia--de--celular--site-sem-ia--primeira-tarefa.jpg",
+        "08-site-sem-ia--de--celular--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: texto concluído em l-de\n\n0 !== 1\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:38:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/08-site-sem-ia.mjs:53:15)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 13391
+    },
+    {
+      "id": "09-artifact-sem-sample",
+      "titulo": "Artifact simulado sem sample: leitura e revisão pelo db do host",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "artifact-simulado-sem-sample"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:33141/api/corpus/word?lang=de&w=Koffer",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=de&w=Koffer)"
+        }
+      ],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, tts, dictation, downloads, mcp; ausentes: sample; MCP declarado, conectores desconectados.",
+        "SABOTAGEM t2: removido portao:db:data/users/portao-ficticio/l-de/cards/cmxa9u3zs0 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "09-artifact-sem-sample--de--desktop--artifact-simulado-sem-sample--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card revisado cmxa9u3zs0\n    at assertReview (file:///work/repo/scripts/pwa/portao/estudo.mjs:124:10)\n    at check (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:50:7)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:61:18)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 18930
+    },
+    {
+      "id": "10-artifact-sem-voz",
+      "titulo": "Artifact simulado sem tts/dictation: transcrição e card, sem falsa escuta",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "artifact-simulado-sem-tts-dictation"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:34997/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6)"
+        }
+      ],
+      "notes": [
+        "Artifact SIMULADO D-37, concedidas: db, user, sample, downloads, mcp; ausentes: tts, dictation; speechSynthesis indisponível também; MCP declarado, conectores desconectados.",
+        "SABOTAGEM t2: removido portao:db:data/users/portao-ficticio/l-de/cards/cmxa9udpq0 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--alternativa-textual.jpg",
+        "10-artifact-sem-voz--de--celular--artifact-simulado-sem-tts-dictation--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card da transcrição\n\n0 !== 1\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:43:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:55:15)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 8978
+    },
+    {
+      "id": "11-situacao-ou-alternativa",
+      "titulo": "Situação Aeroporto em alemão: seguir instrução por texto sem IA",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [],
+      "notes": [
+        "Missão W06: aviso e botão indisponível; não conta como missão concluída. Alternativa existente na navegação: Cenas.",
+        "SABOTAGEM t2: removido id:local/l-de/events/2026-12~z46xf9~0 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "11-situacao-ou-alternativa--de--desktop--site-sem-ia--missao-sem-ia.jpg",
+        "11-situacao-ou-alternativa--de--desktop--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: passos da cena em l-de\n\n0 !== 11\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/11-situacao-ou-alternativa.mjs:67:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/11-situacao-ou-alternativa.mjs:81:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 25595
+    },
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "desktop",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:43183/world/hd/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:43183/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:43183/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:43183/world/hd/people/parts/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/people/parts/manifest.json"
+        }
+      ],
+      "notes": [
+        "Gráficos Leve pela UI (ambiente sem GPU física).",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "SABOTAGEM t2: removido id:local/l-de/cards/portao-de-1 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--desktop--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "12-campanha-ida-e-volta--de--desktop--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card na ida/volta da Campanha\n\n1 !== 2\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:142:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:145:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 96884
+    },
+    {
+      "id": "12-campanha-ida-e-volta",
+      "titulo": "Hoje → Jogar → caderno → Jogar: primeiro quadro, local e fila preservados",
+      "perfil": {
+        "lang": "de",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "de"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:45551/world/hd/manifest.json",
+          "expected": true,
+          "offline": false,
+          "reason": "HD opcional ausente no checkout local: /world/hd/manifest.json"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:45551/api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&lemma=Wohnung&audio=1&maxWords=14&limit=24)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:45551/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=24)"
+        }
+      ],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.",
+        "SABOTAGEM t2: removido id:local/l-de/cards/portao-de-1 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--jogo.jpg",
+        "12-campanha-ida-e-volta--de--celular--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card na ida/volta da Campanha\n\n1 !== 2\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:142:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:145:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 79353
+    },
+    {
+      "id": "13-arabe-rtl-celular",
+      "titulo": "Árabe A1 no celular: Hoje, leitura RTL, glosa PT e card",
+      "perfil": {
+        "lang": "ar",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "ar"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:34867/api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ar&w=%D9%83%D8%AA%D8%A7%D8%A8)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:34867/audio/ar/human.json",
+          "expected": true,
+          "offline": false,
+          "reason": "manifesto de voz humana opcional não publicado no checkout: ar"
+        }
+      ],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "leitura: scrollWidth=390 ≤ clientWidth=390",
+        "card RTL: scrollWidth=390 ≤ clientWidth=390",
+        "SABOTAGEM t2: removido id:local/l-ar/cards/cmxa9ywzo0 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--rtl.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--card-rtl-com-glosa.jpg",
+        "13-arabe-rtl-celular--ar--celular--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: card l-ar\n\n0 !== 1\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/13-arabe-rtl-celular.mjs:28:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/13-arabe-rtl-celular.mjs:44:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 9740
+    },
+    {
+      "id": "14-japones-celular",
+      "titulo": "Japonês A1 no celular: primeira leitura, fonte Noto Sans JP e revisão l-ja",
+      "perfil": {
+        "lang": "ja",
+        "tamanho": "celular",
+        "modo": "site-sem-ia"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "vermelho",
+      "buildA": "c5e4048-ba7e46cb27",
+      "buildB": null,
+      "versions": [
+        "c5e4048-ba7e46cb27"
+      ],
+      "languages": [
+        "ja"
+      ],
+      "errors": [
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "url": "http://127.0.0.1:32903/api/corpus/word?lang=ja&w=%E6%9C%AC",
+          "expected": true,
+          "offline": false,
+          "reason": "corpus local sem Postgres (consulta opcional /api/corpus/word?lang=ja&w=%E6%9C%AC)"
+        },
+        {
+          "type": "console.error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:32903/audio/ja/human.json",
+          "expected": true,
+          "offline": false,
+          "reason": "manifesto de voz humana opcional não publicado no checkout: ja"
+        }
+      ],
+      "notes": [
+        "Hoje: botão Começar antes de rolar, y=1146, altura=36 (viewport 844).",
+        "Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390",
+        "leitura: scrollWidth=390 ≤ clientWidth=390",
+        "Fonte do texto japonês: \"Noto Sans JP\", Literata, Georgia, serif; document.fonts.check=true; 6 faces loaded.",
+        "card japonês: scrollWidth=390 ≤ clientWidth=390",
+        "SABOTAGEM t2: removido id:local/l-ja/events/2026-12~hs28im~0 após confirmação da tela e da escrita."
+      ],
+      "screenshots": [
+        "14-japones-celular--ja--celular--site-sem-ia--hoje-primeira-tarefa.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--leitura-japones.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--card-japones.jpg",
+        "14-japones-celular--ja--celular--site-sem-ia--falha.jpg"
+      ],
+      "failure": "AssertionError [ERR_ASSERTION]: DADO_AUSENTE: evento review l-ja\n\n0 !== 1\n\n    at check (file:///work/repo/scripts/pwa/portao/casos/14-japones-celular.mjs:64:14)\n    at provePersisted (file:///work/repo/scripts/pwa/portao/lib.mjs:430:3)\n    at async Object.run (file:///work/repo/scripts/pwa/portao/casos/14-japones-celular.mjs:79:5)\n    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)\n    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)",
+      "durationMs": 11998
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[09-artifact-sem-sample/de/desktop/artifact-simulado-sem-sample] FALHA: AssertionError [ERR_ASSERTION]: Sem sample, Gerar texto deveria estar indisponível
+
+false !== true
+
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/09-artifact-sem-sample.mjs:22:12)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+[10-artifact-sem-voz/de/celular/artifact-simulado-sem-tts-dictation] ESPERADO: corpus local sem Postgres (consulta opcional /api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6) console.error http://127.0.0.1:36049/api/corpus/sentences?lang=de&audio=1&maxWords=12&limit=6 Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[10-artifact-sem-voz/de/celular/artifact-simulado-sem-tts-dictation] FALHA: AssertionError [ERR_ASSERTION]: TTS ausente: tocar deveria estar desativado
+
+false !== true
+
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/10-artifact-sem-voz.mjs:23:12)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+
+Exceções de página não esperadas: 0
+Erros não esperados (total): 0
+Erros esperados: 1

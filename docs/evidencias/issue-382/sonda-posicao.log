@@ -1,0 +1,31 @@
+server: http://127.0.0.1:44855
+Portão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Sonda deslocamento: {"inicial":[-0.000042114675022020265,0.00004211477424753696],"movida":[-0.5160311130260684,-0.00004211477424753696],"segundos":20}
+  Sonda deslocamento: {"inicial":[-0.000042114675022020265,0.00004211477424753696],"movida":[-1.5085055445589468,-0.00021057387122702664],"segundos":40}
+  Sonda deslocamento: {"inicial":[-0.000042114675022020265,0.00004211477424753696],"movida":[-2.2845947758365437,-0.0002948034197203242],"segundos":60}
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa (unidades relativas à praça) antes/depois: {"antes":[-2.2845947758365437,-0.0002948034197203242],"depois":[-0.000042114675022020265,0.00004211477424753696]}
+VERMELHO 12-campanha-ida-e-volta [de/desktop/site-sem-ia] (227.5s)
+AssertionError [ERR_ASSERTION]: Local não conservado no mapa ao voltar ao jogo
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:178:14)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+→ 12-campanha-ida-e-volta [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Sonda deslocamento: {"inicial":[0,-1.7763568394002505e-15],"movida":[-5.49,-0.0008928571428583609],"segundos":20}
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa (unidades relativas à praça) antes/depois: {"antes":[-5.49,-0.0008928571428583609],"depois":[0,-1.7763568394002505e-15]}
+VERMELHO 12-campanha-ida-e-volta [de/celular/site-sem-ia] (157.2s)
+AssertionError [ERR_ASSERTION]: Local não conservado no mapa ao voltar ao jogo
+    at Object.run (file:///work/repo/scripts/pwa/portao/casos/12-campanha-ida-e-volta.mjs:178:14)
+    at async runCase (file:///work/repo/scripts/pwa/portao/lib.mjs:300:5)
+    at async main (file:///work/repo/scripts/pwa/portao-e2e.mjs:87:19)
+FALHA: 0/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 387.8s

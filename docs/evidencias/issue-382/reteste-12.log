@@ -1,0 +1,21 @@
+server: http://127.0.0.1:35205
+Portão E2E — Build A c5e4048-ba7e46cb27 · B b2e2e00-ba7e46cb27 (simulado)
+→ 12-campanha-ida-e-volta [de/desktop/site-sem-ia]
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Gráficos Leve pela UI (ambiente sem GPU física).
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa (unidades relativas à praça) antes/depois: {"antes":[-0.000042114675022020265,0.00004211477424753696],"depois":[-0.000042114675022020265,0.00004211477424753696]}
+  Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada.
+VERDE 12-campanha-ida-e-volta [de/desktop/site-sem-ia] (145.8s)
+→ 12-campanha-ida-e-volta [de/celular/site-sem-ia]
+  Hoje: botão Começar antes de rolar, y=1053, altura=36 (viewport 844).
+  Hoje (primeira tarefa): scrollWidth=390 ≤ clientWidth=390
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Retorno ao estudo: fila 1, perfil e eventos iguais à partida.
+  Primeiro quadro: Altstadt am Markt: jogo em tela cheia · 3D SwiftShader · canvas com pixels opacos e >12 cores.
+  Posição no mapa (unidades relativas à praça) antes/depois: {"antes":[0,-1.7763568394002505e-15],"depois":[0,-1.7763568394002505e-15]}
+  Fila 1 → 1, nota anterior, agendamento, perfil e eventos preservados; mesma cidade e marcador no mapa na reentrada.
+VERDE 12-campanha-ida-e-volta [de/celular/site-sem-ia] (125.1s)
+OK: 2/2 execuções verdes · 1 casos · 0 exceções de página não esperadas · 0 erros não esperados · 272.1s
