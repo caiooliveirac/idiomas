@@ -3,7 +3,7 @@
 // Diário com o objetivo, ações do lugar (com o motivo quando uma não dá), desafio com fala real na língua do
 // lugar, ajuda escalonada, inventário, carteira e coleção com pistas. As regras moram em src/lib/rpg/;
 // esta tela só desenha e salva. A evidência vai para o log W01 como roleplay_turn 'done' (zero XP, D-91).
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
@@ -51,7 +51,10 @@ if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', 
 
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
   const [storyId, setStoryId] = useState(PILOT_ID)
+  const [visitId, setVisitId] = useState<string | null>(null)
+  const level = levelOf('de')
   const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
+  const visit = useMemo(() => visitId ? storyOf(visitId, level) : null, [visitId, level])
   const def = story.def
   const lineFor = story.lineFor
   const [st, setSt] = useState<{ inv: Inventory; run: Run } | null>(null)
@@ -117,6 +120,18 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   }, [])
   const states = useMemo(() => Object.fromEntries(Object.entries(evs).map(([l, ev]) => [l, unitStates(ev)])), [evs])
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
+  const playDiary = (id: string) => {
+    if (storyOf(id, level)?.visita) { setVisitId(id); return }
+    setStoryId(id); setMsg(null); setHint(null)
+  }
+
+  if (visit?.visita) {
+    const leave = () => setVisitId(null)
+    const View = visit.visita.View
+    return <Suspense fallback={<GameWindow title={visit.def.titulo} icon="scroll" onClose={leave}><p>Abrindo o capítulo…</p></GameWindow>}>
+      <View story={visit} level={level} skills={ctx.skills} onLeave={leave} onProgress={done => arcos.passo(visit.id, done)} />
+    </Suspense>
+  }
 
   // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
   if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
@@ -201,10 +216,10 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       ) : (
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-2">
-            {HISTORIAS.map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => { setStoryId(h.id); setMsg(null); setHint(null) }}>{h.nome}</button>)}
+            {HISTORIAS.filter(h => !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
             {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
           </div>
-          <Threads fios={arcos.fios} atual={storyId} onPlay={id => { setStoryId(id); setMsg(null); setHint(null) }} />
+          <Threads fios={arcos.fios} atual={storyId} onPlay={playDiary} />
           {WORLD_EVENTS.filter(e => e.regiao === node.regiao && def.nos.some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
