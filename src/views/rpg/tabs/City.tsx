@@ -33,7 +33,7 @@ function CulturaCidade({ agora, lugares, lingua, nivel }: { agora: Date; lugares
   useEffect(() => {
     if (lingua !== 'de') return
     let ativa = true
-    db.get(VISTOS_CULTURA_PATH).catch(() => null).then(raw => {
+    db.get(VISTOS_CULTURA_PATH).then(raw => {
       if (!ativa) return
       const diario = limparDiario(raw)
       const antes = diario.cidades[chave]
@@ -41,6 +41,9 @@ function CulturaCidade({ agora, lugares, lingua, nivel }: { agora: Date; lugares
       setLeitura({ chave, dia, fatos })
       // O mesmo documento mantém listas separadas para cada idioma/cidade.
       if (registro !== antes && fatos.length) db.put(VISTOS_CULTURA_PATH, { cidades: { ...diario.cidades, [chave]: registro } })
+    }).catch(() => {
+      // A leitura cultural continua offline; se o banco falhou, não sobrescrever a memória.
+      if (ativa) setLeitura({ chave, dia, fatos: fatosDoDia({ lingua, cidade, data: agora, lugares, nivel }).fatos })
     })
     return () => { ativa = false }
     // A fotografia da rotina é a da primeira abertura, não de cada minuto.
@@ -67,6 +70,7 @@ function CulturaCidade({ agora, lugares, lingua, nivel }: { agora: Date; lugares
       <details className="text-[12.5px] text-muted">
         <summary>Contexto e evidências</summary>
         <p className="mt-1">{f.texto} {f.contexto}</p>
+        {(f.classe === 'tradicao' || f.classe === 'lenda') && <p>A certeza diz respeito ao registro do relato ou costume, não à verdade literal.</p>}
         {f.fontes.map(fonte => <p key={fonte.url} className="mt-1"><b>{fonte.instituicao}</b> · {fonte.acesso}: {fonte.trecho} {fonte.nota}</p>)}
         {f.acervo && <p className="mt-1"><a className="underline" href={f.acervo.url} target="_blank" rel="noopener noreferrer">Registro de acervo</a> · {f.acervo.instituicao} · {f.acervo.licenca} · {f.acervo.credito}</p>}
       </details>

@@ -193,7 +193,7 @@
     "id": "fato-fr-baechle-beira-rua",
     "classe": "documentado",
     "texto": "Entre 1840 e 1858, os canais de Freiburg foram deslocados do meio das ruas para as laterais.",
-    "de": "Zwischen 1840 und 1858 kamen die Bächle vom Straßenmittelpunkt an den Rand.",
+    "de": "Zwischen 1840 und 1858 verlegte man die Bächle von der Straßenmitte an den Rand.",
     "pt": "Entre 1840 e 1858, os Bächle passaram do centro da rua para as laterais.",
     "nivel": "B1",
     "periodo": {
@@ -235,8 +235,8 @@
     "id": "fato-fr-baechle-barquinhos",
     "classe": "tradicao",
     "texto": "Correr com pequenos barcos nos Bächle faz parte das diversões descritas pela cidade, inclusive em uma corrida de barquinhos.",
-    "de": "Ein schöner Brauch sind kleine Boote im Bächle. Es gibt sogar ein Rennen!",
-    "pt": "Um belo costume são os barquinhos nos Bächle. Há até uma corrida!",
+    "de": "Bei uns lässt man gern kleine Boote im Bächle fahren. Das ist ein schöner Brauch. Es gibt sogar ein Rennen!",
+    "pt": "Aqui gostamos de deixar barquinhos navegarem nos Bächle. É um belo costume. Há até uma corrida!",
     "nivel": "A2",
     "periodo": {
       "de": 2026,
@@ -1009,7 +1009,7 @@
     "id": "fato-fr-universidade-mulheres",
     "classe": "documentado",
     "texto": "Em 1900 Freiburg se tornou a primeira universidade da Alemanha a admitir mulheres como estudantes regulares. Johanna Kappes foi uma das pioneiras.",
-    "de": "Seit 1900 konnten Frauen hier regulär studieren. Johanna Kappes war eine der ersten Studentinnen.",
+    "de": "Ab 1900 konnten Frauen hier regulär studieren. Johanna Kappes war eine der ersten Studentinnen.",
     "pt": "A partir de 1900 mulheres puderam estudar regularmente aqui. Johanna Kappes foi uma das primeiras alunas.",
     "nivel": "B1",
     "periodo": {
@@ -1093,10 +1093,10 @@
         "trecho": "A pesquisa registrada no pack anterior indica 30/07/1845 e a locomotiva Zähringen.",
         "tipo": "referencia",
         "verificacao": "herdada",
-        "nota": "Comentário do pack historia-trem.ts (#312, 05/12/2026); não reaberta. O detalhe do dia e nome ainda depende desse registro anterior. Em busca de fotografias apareceu uma descrição do Augustinermuseum com data divergente (23/07); pendência editorial para futura conciliação. Mantida a versão já curada, com certeza média."
+        "nota": "Comentário do pack historia-trem.ts (#312, 05/12/2026); não reaberta por escopo. O detalhe do dia e nome ainda depende desse registro anterior. Em busca incidental de fotos apareceu um resultado de ficha do Augustinermuseum com data divergente (23/07; ficha não conferida integralmente): https://onlinesammlung.freiburg.de/en/object/F18DAAAC4AC63C99EBBFB09FFAFA7606. Pendência editorial; mantida a versão já curada com certeza média."
       }
     ],
-    "contexto": "O relógio de bolso, o convite, Anton Kern e a lista nominal do episódio são ficção do jogo. Não usar o evento antes de 30/07/1845. Não atribuir ao museu a confirmação dessa data sem conciliar seus catálogos.",
+    "contexto": "O relógio de bolso, o convite, Anton Kern e a lista nominal do episódio são ficção do jogo. Não usar o evento antes de 30/07/1845. Não atribuir ao museu a confirmação dessa data sem conciliar seus catálogos. Até conciliar a divergência de catálogo, não usar a data do dia como única pista de um mistério.",
     "usoNarrativo": "Um objeto de ferrovia leva a comparar a data gravada com a cronologia da cidade."
   },
   {
@@ -2172,6 +2172,14 @@
         "instituicao": "FWTM — Weihnachtsmarkt",
         "acesso": "2026-12-05",
         "trecho": "O organizador destaca peças decorativas, utensílios e brinquedos de diferentes madeiras.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://weihnachtsmarkt.freiburg.de/en",
+        "instituicao": "FWTM — Weihnachtsmarkt",
+        "acesso": "2026-12-05",
+        "trecho": "A apresentação do mercado destaca o artesanato e a tradição do período que antecede o Natal.",
         "tipo": "institucional",
         "verificacao": "consultada"
       }

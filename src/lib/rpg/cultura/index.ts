@@ -101,7 +101,7 @@ export function buscarFatos(q: BuscaFatos): FatoCultural[] {
     if (q.anoDaCena !== undefined && Math.max(anoDe(f.periodo.ate), f.conhecidoDesde || 0) > q.anoDaCena) continue
     if (q.anoDaCena !== undefined && data?.getFullYear() === q.anoDaCena &&
       typeof f.periodo.ate === 'string' && f.periodo.ate > iso(data)) continue
-    if (lugares.length && !f.lugares.some(l => [l.id, l.nome].some(x => x && lugares.includes(normalizar(x))))) continue
+    if (lugares.length && !f.lugares.some(l => [l.id, l.nome, LUGARES[l.id]?.de, LUGARES[l.id]?.nome].some(x => x && lugares.includes(normalizar(x))))) continue
     if (temas.length && !f.temas.some(t => temas.includes(normalizar(t)))) continue
     if (classes.length && !classes.includes(f.classe)) continue
     if (iniciante && f.nivel === 'B1') continue

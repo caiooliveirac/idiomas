@@ -1,6 +1,7 @@
 // Escolha do dia e memória de leitura, separadas da persistência e da UI.
 import { WORLD_EVENTS, inWindow, iso } from '../calendar'
 import type { Level } from '../../languages'
+import { dataValida } from './schema'
 import { buscarFatos, type FatoCultural } from './index'
 
 export interface VistosCidade {
@@ -19,7 +20,7 @@ export function limparDiario(x: unknown): DiarioCultura {
   const cidades: DiarioCultura['cidades'] = {}
   if (obj?.cidades && typeof obj.cidades === 'object' && !Array.isArray(obj.cidades)) {
     for (const [chave, v] of Object.entries(obj.cidades)) {
-      if (!/^[a-z]{2}-[a-z0-9-]+$/.test(chave) || !v || typeof v.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.dia)) continue
+      if (!/^[a-z]{2}-[a-z0-9-]+$/.test(chave) || !v || !dataValida(v.dia)) continue
       const ids = (xs: unknown) => Array.isArray(xs) ? [...new Set(xs.filter((id): id is string => typeof id === 'string' && /^fato-[a-z]{2}-[a-z0-9-]+$/.test(id)))] : []
       cidades[chave] = { dia: v.dia, hoje: ids(v.hoje).slice(0, 2), vistos: ids(v.vistos) }
     }
