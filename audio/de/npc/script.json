@@ -939,7 +939,9 @@
    "de": "Das Brot ist zu klein! Fünfhundert Gramm? Nein, das ist zu leicht!",
    "pt": "O pão está pequeno demais! Quinhentos gramas? Não, isto está leve demais!",
    "file": "pao-gruber-a0.mp3",
-   "voice": "TUKJhQmz3RPYBNAgC5A1"
+   "voice": "TUKJhQmz3RPYBNAgC5A1",
+   "bytes": 90740,
+   "sha256": "3a96d13c8a8f16fd26033333a64783d1c690837dbfd567838efcb262facd8a16"
   },
   {
    "id": "pao-gruber-b1",
@@ -950,7 +952,9 @@
    "de": "Seit zwanzig Jahren kaufe ich hier jeden Morgen mein Bauernbrot. Fünfhundert Gramm, steht auf dem Schild. Das stimmt nicht: Zu Hause auf der Waage waren es nur vierhundertdreißig! Der Marktmeister soll sich das ansehen.",
    "pt": "Há vinte anos compro aqui meu pão toda manhã. Quinhentos gramas, diz a placa. Não é verdade: em casa, na balança, deu só quatrocentos e trinta! O Marktmeister tem que ver isso.",
    "file": "pao-gruber-b1.mp3",
-   "voice": "TUKJhQmz3RPYBNAgC5A1"
+   "voice": "TUKJhQmz3RPYBNAgC5A1",
+   "bytes": 213620,
+   "sha256": "a43787a07d6d83e010d20fd236dd9407f7002b9a0f18f511dd97b51ae1473722"
   },
   {
    "id": "pao-hug-a0",
@@ -961,7 +965,9 @@
    "de": "Mein Brot wiegt immer 500 Gramm. Und die Tüte? Die ist alt! Meine Bäckerei in der Gerberau ist seit zehn Jahren zu.",
    "pt": "Meu pão sempre pesa 500 gramas. E o saco? É velho! Minha padaria na Gerberau está fechada há dez anos.",
    "file": "pao-hug-a0.mp3",
-   "voice": "uvysWDLbKpA4XvpD3GI6"
+   "voice": "uvysWDLbKpA4XvpD3GI6",
+   "bytes": 152180,
+   "sha256": "d8322294a5681e3cf73cbb835f0fa5dee7a8f67c19d0aac8b2f73448e0b74089"
   },
   {
    "id": "pao-hug-b1",
@@ -972,7 +978,9 @@
    "de": "Mein Bauernbrot wiegt immer etwas mehr als 500 Gramm, das können Sie gern nachwiegen. Aber diese Tüte … die habe ich nicht mehr, seit die Bäckerei vor zehn Jahren aus der Gerberau auf den Markt gezogen ist. Wer hat die denn noch?",
    "pt": "Meu pão camponês sempre pesa um pouco mais de 500 gramas, pode pesar de novo. Mas este saco… eu não tenho mais, desde que a padaria se mudou da Gerberau para a feira, há dez anos. Quem ainda tem isso?",
    "file": "pao-hug-b1.mp3",
-   "voice": "uvysWDLbKpA4XvpD3GI6"
+   "voice": "uvysWDLbKpA4XvpD3GI6",
+   "bytes": 214874,
+   "sha256": "ca8a46e3814e45293542c06f17ff2e5f8fe405f82f2f4769f20f85e962d31882"
   },
   {
    "id": "pao-lenz-a0",
@@ -983,7 +991,9 @@
    "de": "Schauen Sie hier, am Turm: Brote aus Stein! 1270, 1317, 1320. Früher war ein Brot zu klein? Dann gab es Ärger.",
    "pt": "Olhem aqui, na torre: pães de pedra! 1270, 1317, 1320. Antigamente, o pão estava pequeno demais? Aí dava problema.",
    "file": "pao-lenz-a0.mp3",
-   "voice": "lzvBSKYbNWDD0a6BaJSK"
+   "voice": "lzvBSKYbNWDD0a6BaJSK",
+   "bytes": 241623,
+   "sha256": "385cf9c6605ae09ff5204726104b2ce2726d42eb28376d06957c0f17ead18687"
   },
   {
    "id": "pao-lenz-b1",
@@ -994,7 +1004,9 @@
    "de": "Hier am Turm sehen Sie die alten Brotmaße: 1270, 1317, 1320. Im Mittelalter mussten die Bäcker ihr Brot mindestens so groß backen wie diese Formen. Wenn das Getreide teuer war, blieb der Preis gleich, und das Brot wurde kleiner. Die Formen zeigten allen, wie groß ein Brot sein musste.",
    "pt": "Aqui na torre vocês veem as antigas medidas de pão: 1270, 1317, 1320. Na Idade Média, os padeiros tinham que assar o pão pelo menos do tamanho destas formas. Quando o grão estava caro, o preço continuava igual e o pão ficava menor. As formas mostravam a todos o tamanho que um pão tinha que ter.",
    "file": "pao-lenz-b1.mp3",
-   "voice": "lzvBSKYbNWDD0a6BaJSK"
+   "voice": "lzvBSKYbNWDD0a6BaJSK",
+   "bytes": 374952,
+   "sha256": "482caa5e25150bb10b6f4c4dadc07468971cfa009dc060dc0556d04dc46b4021"
   },
   {
    "id": "pao-gruber-wo-a0",
@@ -1005,7 +1017,9 @@
    "de": "Oh … Das Brot ist nicht von Frau Hug. Es ist von einem Stand neben der Tür vom Münster. Ein junger Mann.",
    "pt": "Ah… O pão não é da Frau Hug. É de uma banca ao lado da porta do Münster. Um rapaz.",
    "file": "pao-gruber-wo-a0.mp3",
-   "voice": "TUKJhQmz3RPYBNAgC5A1"
+   "voice": "TUKJhQmz3RPYBNAgC5A1",
+   "bytes": 125430,
+   "sha256": "40d1eee5e2c7758f6887b19f3ed3702e067470aebbfb7223aabc7341b4c5112b"
   },
   {
    "id": "pao-gruber-wo-b1",
@@ -1016,7 +1030,9 @@
    "de": "Ach, wie peinlich. An dem Morgen war bei Frau Hug so eine lange Schlange, da bin ich zum neuen Stand an der Nordseite gegangen, neben der Tür vom Münster. Ein junger Mann, Sauerteigbrot. Die Tüte sah aus wie immer, deshalb habe ich gar nicht nachgedacht.",
    "pt": "Ai, que vergonha. Naquela manhã a fila na Frau Hug estava enorme, aí fui à banca nova do lado norte, ao lado da porta do Münster. Um rapaz, pão de fermentação natural. O saco parecia o de sempre, por isso nem pensei.",
    "file": "pao-gruber-wo-b1.mp3",
-   "voice": "TUKJhQmz3RPYBNAgC5A1"
+   "voice": "TUKJhQmz3RPYBNAgC5A1",
+   "bytes": 262103,
+   "sha256": "387ab55b91f0e41ea7f80032bb94ef9adb441e7102adab55666aa51089a6dd4b"
   },
   {
    "id": "pao-kern-hoeren-a0",
@@ -1027,7 +1043,9 @@
    "de": "Mein Teig wiegt genau 500 Gramm. Erst wiege ich den Teig, dann backe ich das Brot. Eine Stunde.",
    "pt": "Minha massa pesa exatamente 500 gramas. Primeiro peso a massa, depois asso o pão. Uma hora.",
    "file": "pao-kern-hoeren-a0.mp3",
-   "voice": "aTTiK3YzK3dXETpuDE2h"
+   "voice": "aTTiK3YzK3dXETpuDE2h",
+   "bytes": 111220,
+   "sha256": "192ef0e8c95548cda7a3e342f88f24a8c8d5523ff99b69b203b946f5e292c26f"
   },
   {
    "id": "pao-kern-hoeren-b1",
@@ -1038,7 +1056,9 @@
    "de": "Ich mache alles genau so, wie es im Rezept steht: Erst wiege ich jeden Teig ab, exakt 500 Gramm, dann kommt er eine Stunde in den Ofen. Ich verstehe einfach nicht, warum die Kunden sagen, das Brot sei zu leicht.",
    "pt": "Faço tudo exatamente como está na receita: primeiro peso cada massa, 500 gramas certinho, depois ela vai uma hora ao forno. Simplesmente não entendo por que os fregueses dizem que o pão está leve demais.",
    "file": "pao-kern-hoeren-b1.mp3",
-   "voice": "aTTiK3YzK3dXETpuDE2h"
+   "voice": "aTTiK3YzK3dXETpuDE2h",
+   "bytes": 208604,
+   "sha256": "d245adeacf5027198308b0e9d758e501c2ace395682ef12080ffc7f30a8dc926"
   },
   {
    "id": "pao-lenz3-a0",
@@ -1049,7 +1069,9 @@
    "de": "Ja, das passt! Das runde Brot von 1317. Früher war das die Regel für alle Bäcker hier am Markt.",
    "pt": "Sim, encaixa! O pão redondo de 1317. Antigamente, essa era a regra para todos os padeiros aqui da feira.",
    "file": "pao-lenz3-a0.mp3",
-   "voice": "lzvBSKYbNWDD0a6BaJSK"
+   "voice": "lzvBSKYbNWDD0a6BaJSK",
+   "bytes": 116235,
+   "sha256": "61be94ace55582a81123ce5b4f011715ff31dd9a62778d0dbb062c8abdf544a8"
   },
   {
    "id": "pao-lenz3-b1",
@@ -1060,7 +1082,9 @@
    "de": "Unglaublich, das passt genau! Damals hat die Stadt die Maße am Münster angebracht, damit jeder auf dem Markt nachprüfen konnte. Und Ihr Karl Hug hat das 1911 kopiert, damit niemand sagen kann, er backe zu kleine Brote.",
    "pt": "Incrível, encaixa direitinho! Naquela época a cidade colocou as medidas no Münster para que qualquer um na feira pudesse conferir. E o seu Karl Hug copiou isso em 1911, para que ninguém pudesse dizer que ele assava pães pequenos demais.",
    "file": "pao-lenz3-b1.mp3",
-   "voice": "lzvBSKYbNWDD0a6BaJSK"
+   "voice": "lzvBSKYbNWDD0a6BaJSK",
+   "bytes": 236607,
+   "sha256": "0a3c605468d896793e92f613de8380df3b1f0b38e64d55f58d14cf9fb245659d"
   },
   {
    "id": "pao-defender-a0",
@@ -1071,7 +1095,9 @@
    "de": "Herr Albiez: „Das Brot ist zu leicht. Frau Hug bekommt eine Abmahnung.“",
    "pt": "Herr Albiez: \"O pão está leve demais. A Frau Hug leva uma advertência.\"",
    "file": "pao-defender-a0.mp3",
-   "voice": "gGjaVIGkCSfKUIBYtNT2"
+   "voice": "gGjaVIGkCSfKUIBYtNT2",
+   "bytes": 63990,
+   "sha256": "8befcdb904feccba84f0c76df6d8275280804e1cde6c8bd6a4cf797cc9c86e49"
   },
   {
    "id": "pao-defender-b1",
@@ -1082,7 +1108,9 @@
    "de": "Herr Albiez: „Vierhundertdreißig Gramm. Da ist nichts zu machen, Frau Hug bekommt eine Abmahnung.“",
    "pt": "Herr Albiez: \"Quatrocentos e trinta gramas. Não tem jeito, a Frau Hug leva uma advertência.\"",
    "file": "pao-defender-b1.mp3",
-   "voice": "gGjaVIGkCSfKUIBYtNT2"
+   "voice": "gGjaVIGkCSfKUIBYtNT2",
+   "bytes": 85724,
+   "sha256": "a12e8e59cbea626b39356d82fb84bc8bed0ac7b3c30bba0f59c4336fe9e85429"
   },
   {
    "id": "pao-erklaeren-a0",
@@ -1093,7 +1121,9 @@
    "de": "Jonas: „500 Gramm Teig … und das Brot ist zu leicht? Warum?“",
    "pt": "Jonas: \"500 gramas de massa… e o pão está leve demais? Por quê?\"",
    "file": "pao-erklaeren-a0.mp3",
-   "voice": "aTTiK3YzK3dXETpuDE2h"
+   "voice": "aTTiK3YzK3dXETpuDE2h",
+   "bytes": 79037,
+   "sha256": "230a843096a07368cf2fd427e3c182822f5177019d95d09416da706819e83f6d"
   },
   {
    "id": "pao-erklaeren-b1",
@@ -1104,7 +1134,9 @@
    "de": "Jonas: „Ich wiege doch jeden Teig ganz genau ab, so wie es im Rezept steht! Was mache ich falsch?“",
    "pt": "Jonas: \"Mas eu peso cada massa certinho, como está na receita! O que estou fazendo de errado?\"",
    "file": "pao-erklaeren-b1.mp3",
-   "voice": "aTTiK3YzK3dXETpuDE2h"
+   "voice": "aTTiK3YzK3dXETpuDE2h",
+   "bytes": 93247,
+   "sha256": "d7325c0d88446cda06e20bb736c38f02100fd104837f26dddeb1a6372b9a05c2"
   },
   {
    "id": "pao-museum-a0",
@@ -1115,7 +1147,9 @@
    "de": "Dr. Lenz: „Das Augustinermuseum möchte die Form gern zeigen. Und Sie?“",
    "pt": "Dr. Lenz: \"O Augustinermuseum gostaria de expor a forma. E você?\"",
    "file": "pao-museum-a0.mp3",
-   "voice": "lzvBSKYbNWDD0a6BaJSK"
+   "voice": "lzvBSKYbNWDD0a6BaJSK",
+   "bytes": 69006,
+   "sha256": "7867e364f4448e6bb5f71d6b7d2560ad306aa9c97f8105723da5fc56534bb9b8"
   },
   {
    "id": "pao-museum-b1",
