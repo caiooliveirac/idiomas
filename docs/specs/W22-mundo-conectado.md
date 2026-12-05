@@ -281,7 +281,8 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] RPG-01/18: local do caderno v1, recarga interior/rua/visita, saneamento, pilha e botão de retorno; isolamento do progresso.
 - [x] UX de prompt por tecla/toque, cartão de chegada, carregamento, foco, anúncio e movimento reduzido.
 - [x] Testes vitest de lugares, portas, ida/volta, persistência e streaming; jornada real desktop 1280×800 e celular emulado 390×844 nas [evidências da #327](../evidencias/issue-327/) (também em [#317/t1](../evidencias/issue-317/t1/)).
-- [ ] t3: demais interiores e rotinas em cima desse contrato; t4: viagem contextualizada pela Haltestelle/trem; t5/t6: jornada integrada da missão, benchmark de hardware físico e revisão. São etapas seguintes, não requisitos encerrados do backlog.
+- [x] t2: planta/fachadas da Münsterplatz; r2t3: roteiro; r2t4: palco Freiburg, demais interiores e rotinas do relógio em cima desse contrato.
+- [ ] r2t5: viagem contextualizada pela Haltestelle/trem e ato francês; r2t6/7: jornada integrada, benchmark físico e revisão. São etapas seguintes, não requisitos encerrados do backlog.
 
 **Próxima ação da #317:** integrar a nova planta da t2 pelo mesmo ID de lote, rodar seus validadores e registrar o Gasthaus/Münster/mercado em t3. O playtest físico e a revisão independente permanecem abertos; as medições da t1 são de Chromium com SwiftShader, não de aparelho físico.
 

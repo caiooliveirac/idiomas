@@ -1,0 +1,71 @@
+desktop app carregado
+desktop REGIÃO de-altstadt
+desktop praça pronta
+desktop retomada da pista após sala de leitura 3D de-altstadt trem { x: -35.05, y: 0.3443999999999996, z: 11.6 }
+desktop AÇÃO Pistas e Bolsa
+desktop ação recebida
+desktop pista Saint-Claire em 3D de-altstadt trem { x: -35.05, y: 0.3443999999999996, z: 11.6 }
+desktop AÇÃO Abrir Diário completo
+desktop ação recebida
+desktop AÇÃO Ler o painel e embarcar
+desktop ação recebida
+desktop AÇÃO Mostrar tradução
+desktop ação recebida
+desktop AÇÃO Plataforma 2, para Saint-Claire
+desktop ação recebida
+desktop AÇÃO Continuar
+desktop ação recebida
+desktop AÇÃO Consultar a ficha de contato de Élise
+desktop ação recebida
+desktop AÇÃO Pegar o envelope separado por Lucie
+desktop ação recebida
+desktop AÇÃO Ler a carta de Élise
+desktop ação recebida
+desktop AÇÃO Mostrar tradução
+desktop ação recebida
+desktop AÇÃO Que o relógio tenha vida novamente, com Lucie ou na oficina
+desktop ação recebida
+desktop AÇÃO Continuar
+desktop ação recebida
+desktop AÇÃO /^« On la prête/
+desktop ação recebida
+desktop AÇÃO Ouvir a partida e voltar a Freiburg
+desktop ação recebida
+desktop AÇÃO Ver o texto
+desktop ação recebida
+desktop AÇÃO Mostrar tradução
+desktop ação recebida
+desktop AÇÃO De volta a Freiburg
+desktop ação recebida
+desktop AÇÃO Continuar
+desktop ação recebida
+desktop AÇÃO Fechar (Esc)
+desktop ação recebida
+desktop AÇÃO Ir à Uhrenwerkstatt Sommer
+desktop ação recebida
+desktop SOLEIRA door-werkstatt { x: -28.5, y: 0, z: -11.35 }
+desktop INTERAGIR door-werkstatt Entrar
+desktop interação recebida
+desktop REGIÃO de-altstadt/werkstatt
+desktop AÇÃO Pistas e Bolsa
+desktop ação recebida
+desktop CAMINHAR frau-sommer
+desktop AÇÃO Entregar carta e relógio
+desktop ação recebida
+desktop AÇÃO Ler com tradução e seguir
+desktop ação recebida
+desktop AÇÃO Continuar com tradução
+desktop ação recebida
+desktop AÇÃO Voltar ao mundo
+desktop ação recebida
+desktop AÇÃO Ir à saída
+desktop ação recebida
+desktop SOLEIRA street { x: 0, y: 0, z: 3.1 }
+desktop INTERAGIR street Sair
+desktop interação recebida
+FALHA page.waitForFunction: Timeout 150000ms exceeded.
+    at waitRegion (/work/repo/scripts/world/story-359-e2e.mjs:55:14)
+    at /work/repo/scripts/world/story-359-e2e.mjs:349:68 {
+  log: [],
+  name: 'TimeoutError'
+}

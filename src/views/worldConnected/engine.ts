@@ -108,7 +108,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   let targets: Target[] = []
   let route: Point[] = [], waypoint = 0, marker: Point | null = null, then: Target | null = null
   let near: Interaction | null = null, retry: Destination | undefined, visit = 0
-  let locked = true, running = true, paused = false, captureHeld = false
+  let locked = true, running = true, paused = false
   let raf = 0, last = 0, sampleTime = 0, sampleFrames = 0
   let visible = inViewport(canvas)
   let quality: Quality = coarse ? 'leve' : 'alta'
@@ -430,7 +430,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   }
 
   function schedule() {
-    if (running && !paused && !captureHeld && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame)
+    if (running && !paused && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame)
   }
 
   function pause() {
@@ -483,12 +483,16 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     configurable: true,
     value: {
       drawnVisit: () => drawnVisit, info: renderer.info, camera, point: () => ({ x: actor.x, y: actor.y, z: actor.z }),
-      // Aferição/capturas reais em software: manter o último quadro, sem
-      // mudar posição, câmera, qualidade, cena, caminho ou save. Só em DEV.
-      holdFrame(freeze: boolean) {
-        captureHeld = freeze
-        if (freeze) { cancelAnimationFrame(raf); raf = last = 0 }
-        else schedule()
+      // Captura diagnóstica do próprio WebGL, com a câmera e cena atuais.
+      // Não avança a simulação nem muda o checkpoint. Em Chromium software
+      // o compositor de screenshot da página pode travar; só em DEV.
+      captureScene() {
+        const current = stream.current()
+        if (!current || locked) return null
+        renderer.info.reset()
+        if (current.visual.render) current.visual.render(camera, quality, reduced)
+        else renderer.render(current.visual.scene, camera)
+        return canvas.toDataURL('image/jpeg', .88)
       },
       region: active, yaw: () => actor.yaw, checkpoint: () => checkpoint, path: () => route.slice(waypoint), quality: () => quality, reduced: () => reduced,
     },

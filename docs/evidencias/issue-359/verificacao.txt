@@ -1,0 +1,55 @@
+
+> idiomas@1.0.0 check
+> tsc -p . && npm run lint && vitest run
+
+
+> idiomas@1.0.0 lint
+> oxlint -c .oxlintrc.json --deny-warnings src scripts server
+
+
+ RUN  v5.1.2 /work/repo
+
+
+ Test Files  128 passed (128)
+      Tests  1505 passed | 3 skipped (1508)
+   Start at  03:50:42
+   Duration  185.83s (tests 73%, transform 15%, import 11%, worker 1%)
+
+    Isolate  128 workers spawned · ~393ms startup each (spawn + environment, per file)
+             at least ~49.86s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> idiomas@1.0.0 build
+> vite build && node scripts/vendor.mjs && node scripts/sw.mjs && node scripts/artifact.mjs
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 772 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-DvjA5E2v.js
+[plugin vite:singlefile] Inlining: style-BYN_eyIS.css
+computing gzip size...
+dist/index.html  3,476.96 kB │ gzip: 1,111.23 kB
+
+✓ built in 7.95s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 5.2s of the 7.9s build (65%).
+
+  total  %build  calls   avg   max  callback
+   4.6s     58%      4  1.1s  4.5s  plugin @tailwindcss/vite:generate:build · transform
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+dist/vendor/elevenlabs.js
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sw.js  15.70 kB │ gzip: 6.60 kB
+
+✓ built in 85ms
+dist/artifact.html 8832 KB
+
+Bytes site: 3477026; Artifact: 9044152. exit 0; não publicado.

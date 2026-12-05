@@ -1,0 +1,900 @@
+{
+  "perfil": "desktop Chromium SwiftShader",
+  "metodo": "percurso real segmentado; retomadas via storageState exportado pelo Playwright na própria caminhada, sem fabricar progresso",
+  "checkpoints": [
+    {
+      "momento": "fachada-oficina",
+      "data": 1796478600000,
+      "region": "de-altstadt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.568624565234067,
+          "z": -10.273966817129944
+        },
+        "yaw": 3.0779033980331088,
+        "returns": []
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "oficina",
+        "flags": [
+          "re-anuncio-ouvido"
+        ],
+        "checkpoint": "oficina",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-canhoto-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto"
+        ]
+      }
+    },
+    {
+      "momento": "interior-oficina",
+      "data": 1796478600000,
+      "region": "de-altstadt/werkstatt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 0,
+          "z": 1.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "oficina",
+        "flags": [
+          "re-anuncio-ouvido"
+        ],
+        "checkpoint": "oficina",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-canhoto-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto"
+        ]
+      }
+    },
+    {
+      "momento": "gaveta-antes",
+      "data": 1796478600000,
+      "region": "de-altstadt/werkstatt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 0,
+          "z": 1.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "oficina",
+        "flags": [
+          "re-anuncio-ouvido"
+        ],
+        "checkpoint": "oficina",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-canhoto-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto"
+        ]
+      }
+    },
+    {
+      "momento": "gaveta-depois",
+      "data": 1796478600000,
+      "region": "de-altstadt/werkstatt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "z": -0.43244914724479133
+        },
+        "yaw": 1.952838520541935,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "porta",
+        "flags": [
+          "re-anuncio-ouvido"
+        ],
+        "checkpoint": "porta",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-canhoto-47": 1,
+          "re-taschenuhr-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio"
+        ]
+      }
+    },
+    {
+      "momento": "gaveta-depois-reload",
+      "data": 1796478600000,
+      "region": "de-altstadt/werkstatt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "z": -0.43244914724479133
+        },
+        "yaw": 1.952838520541935,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "porta",
+        "flags": [
+          "re-anuncio-ouvido"
+        ],
+        "checkpoint": "porta",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-canhoto-47": 1,
+          "re-taschenuhr-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio"
+        ]
+      }
+    },
+    {
+      "momento": "porta-aberta",
+      "data": 1796478600000,
+      "region": "de-altstadt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -34.75074608702829,
+          "z": 11.801469114091446
+        },
+        "yaw": -0.27801188922889003,
+        "returns": []
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "porta",
+        "flags": [
+          "re-anuncio-ouvido",
+          "re-gravura-lida"
+        ],
+        "checkpoint": "porta",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-gravura-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender uma breve dedicatória em francês",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-canhoto-47": 1,
+          "re-taschenuhr-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio"
+        ]
+      }
+    },
+    {
+      "momento": "sala-leitura",
+      "data": 1796478600000,
+      "region": "de-altstadt/antiquariat-archiv",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/antiquariat-archiv",
+        "regionId": "de-altstadt/antiquariat-archiv",
+        "point": {
+          "x": 0,
+          "z": 1.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -35.05,
+              "z": 11.6
+            },
+            "yaw": 3.141592653589793
+          }
+        ]
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "leseraum",
+        "flags": [
+          "re-anuncio-ouvido",
+          "re-gravura-lida",
+          "re-sala-muenstermarkt"
+        ],
+        "checkpoint": "porta",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-gravura-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender uma breve dedicatória em francês",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-canhoto-47": 1,
+          "re-taschenuhr-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio"
+        ]
+      }
+    },
+    {
+      "momento": "porta-fechada",
+      "data": 1796518800000,
+      "region": "de-altstadt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -35.05,
+          "z": 11.6
+        },
+        "yaw": 3.141592653589793,
+        "returns": []
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "trem",
+        "flags": [
+          "re-anuncio-ouvido",
+          "re-gravura-lida",
+          "re-sala-muenstermarkt",
+          "re-saint-claire"
+        ],
+        "checkpoint": "trem",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-gravura-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender uma breve dedicatória em francês",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-livro-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler um registro de residência",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "inventario": {
+        "items": {
+          "re-taschenuhr-47": 1,
+          "re-registro-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio",
+          "quest:relogio-esquecido@1:re-registro"
+        ]
+      }
+    },
+    {
+      "momento": "cadeira-convidativa",
+      "data": 1796478600000,
+      "region": "de-altstadt/werkstatt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "z": -0.43244914724479133
+        },
+        "yaw": 1.938893359428018,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "fim-vitrine",
+        "flags": [
+          "re-anuncio-ouvido",
+          "re-gravura-lida",
+          "re-sala-muenstermarkt",
+          "re-saint-claire",
+          "re-carta-lida",
+          "re-emprestimo-vitrine",
+          "re-reencontro"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-gravura-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender uma breve dedicatória em francês",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-livro-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler um registro de residência",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-vitrine-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o destino da peça em empréstimo",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "inventario": {
+        "items": {
+          "re-registro-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio",
+          "quest:relogio-esquecido@1:re-registro",
+          "quest:relogio-esquecido@1:re-trem",
+          "quest:relogio-esquecido@1:re-recebe-carta",
+          "quest:relogio-esquecido@1:re-retour",
+          "quest:relogio-esquecido@1:re-entrega-sommer"
+        ]
+      }
+    },
+    {
+      "momento": "vitrine-rua-depois",
+      "data": 1796478600000,
+      "region": "de-altstadt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.5,
+          "z": -10.1
+        },
+        "yaw": 0,
+        "returns": []
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "fim-vitrine",
+        "flags": [
+          "re-anuncio-ouvido",
+          "re-gravura-lida",
+          "re-sala-muenstermarkt",
+          "re-saint-claire",
+          "re-carta-lida",
+          "re-emprestimo-vitrine",
+          "re-reencontro"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-gravura-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender uma breve dedicatória em francês",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-livro-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler um registro de residência",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-vitrine-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o destino da peça em empréstimo",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "inventario": {
+        "items": {
+          "re-registro-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio",
+          "quest:relogio-esquecido@1:re-registro",
+          "quest:relogio-esquecido@1:re-trem",
+          "quest:relogio-esquecido@1:re-recebe-carta",
+          "quest:relogio-esquecido@1:re-retour",
+          "quest:relogio-esquecido@1:re-entrega-sommer"
+        ]
+      }
+    },
+    {
+      "momento": "vitrine-rua-depois-reload",
+      "data": 1796478600000,
+      "region": "de-altstadt",
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.5,
+          "z": -10.1
+        },
+        "yaw": 0,
+        "returns": []
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "fim-vitrine",
+        "flags": [
+          "re-anuncio-ouvido",
+          "re-gravura-lida",
+          "re-sala-muenstermarkt",
+          "re-saint-claire",
+          "re-carta-lida",
+          "re-emprestimo-vitrine",
+          "re-reencontro"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-anuncio-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender um anúncio de chegada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-gravura-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender uma breve dedicatória em francês",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-livro-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler um registro de residência",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-vitrine-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o destino da peça em empréstimo",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "inventario": {
+        "items": {
+          "re-registro-47": 1
+        },
+        "ops": [
+          "quest:relogio-esquecido@1:re-canhoto",
+          "quest:relogio-esquecido@1:re-recebe-relogio",
+          "quest:relogio-esquecido@1:re-registro",
+          "quest:relogio-esquecido@1:re-trem",
+          "quest:relogio-esquecido@1:re-recebe-carta",
+          "quest:relogio-esquecido@1:re-retour",
+          "quest:relogio-esquecido@1:re-entrega-sommer"
+        ]
+      }
+    }
+  ],
+  "pista_3d": true,
+  "diario_continuou_e_reencontro_3d": true,
+  "ultimo_exit": "O último F no ensaio longo expirou; retomada do save real da cadeira, botão Sair e nova saída real em (-28,5; -10,1), seguida de reload com Run e vitrine intactos. As saídas anteriores via F e por toque já haviam passado.",
+  "capturas": "capturas-render.json: cada nova montagem leu o Run salvo real e confirmou igualdade antes de capturar."
+}

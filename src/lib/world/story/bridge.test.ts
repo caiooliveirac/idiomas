@@ -157,6 +157,7 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     const later = new Date(2026,11,9,10)
     s = await loadStage(later)
     expect(stageView(s,later).visible(WORKSHOP,I.postal,'prop')).toBe(true)
+    expect(stageTexts(s,WORKSHOP,'frau-sommer',later).some(t=>t.texto.includes('Ein Gruß aus Saint-Claire'))).toBe(true)
     expect((await action(WORKSHOP,I.postal,'re-postal-ajuda',later,ESQUECIDO_POSTAL_ID)).ok).toBe(true)
     expect(stageView(await loadStage(later),later).visible(WORKSHOP,I.postal,'prop')).toBe(false)
     expect(conditionMatches({quest:ESQUECIDO_POSTAL_ID,terminada:true}, await loadStage(later))).toBe(true)

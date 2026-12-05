@@ -175,8 +175,10 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   const c = changes(s, region, target).map(x => x.efeito).find(e => e.tipo === 'prop' && e.legenda)
   if (c?.tipo === 'prop') return [c.legenda!]
   if (s) {
-    const npc = residentBell(target, now) || target
-    const greeting = PLAN.mudancas.find(m => m.alvo === npc && m.efeito.tipo === 'saudacao' && conditionMatches(m.quando, s))
+    const bell = residentBell(target, now)
+    const npc = bell || target
+    const here = (local: string) => physicalRegion(local) === region || !!bell && region === FREIBURG
+    const greeting = PLAN.mudancas.find(m => m.alvo === npc && here(m.local) && m.efeito.tipo === 'saudacao' && conditionMatches(m.quando, s))
     if (greeting?.efeito.tipo === 'saudacao') out.push(greeting.efeito.fala)
     else if (npc === 'herr-brandt' && s.bonds.bonds[npc]?.memoria.some(m => m.fato === 're-encontrou-canhoto')) {
       const f = ESQUECIDO_MEMORIA[npc]['re-encontrou-canhoto']
@@ -184,6 +186,13 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
     } else if (npc === 'frau-sommer' && s.inv.ops.includes('quest:' + ESQUECIDO_ID + '@1:re-recebe-relogio')) {
       const response = PLAN.cenas[1].momentos[0].interacoes[0].resposta
       if (response && !s.runs[ESQUECIDO_ID].terminada) out.push(response)
+    }
+    // Revisitas são falas, não ações repetíveis que dão item. O convite
+    // do postal depende do vínculo/dias jogados, nunca de hora de relógio.
+    for (const revisit of PLAN.revisitas) {
+      if (revisit.npc !== npc || !here(revisit.local) || !conditionMatches(revisit.quando, s) ||
+        (revisit.quest === ESQUECIDO_POSTAL_ID && !postalReady(s))) continue
+      if (!out.some(t => t.texto === revisit.fala.texto)) out.push(revisit.fala)
     }
     if (region === FREIBURG && target === 'painel-partidas' && s.runs[ESQUECIDO_ID].flags.includes(RE_FATO.pista)) out.push(PLAN.viagens[0].painel)
     if (target === 'banco-parada') {

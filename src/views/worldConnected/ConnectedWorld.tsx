@@ -73,7 +73,8 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   function updateStory(s: StageSnapshot) {
     storyRef.current = s
     setStorySnapshot(s)
-    projectionRef.current = stageView(s, new Date())
+    const now = new Date()
+    setClock(now); projectionRef.current = stageView(s, now)
   }
   useEffect(() => {
     let live = true
@@ -81,7 +82,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     let day = new Date().toDateString()
     const update = () => {
       const now = new Date()
-      setClock(now)
+      setClock(old => Math.floor(old.getTime() / 60000) === Math.floor(now.getTime() / 60000) ? old : now)
       if (storyEnabled && now.toDateString() !== day) { day = now.toDateString(); void loadStage(now).then(s => { if (live) updateStory(s) }) }
     }
     const timer = setInterval(update, 5000)
@@ -436,7 +437,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           </div>
         )}
         {showStory && objective && !storyTalk && !guide && <div className="connected-story-goal" role="status">
-          <span>{objective.title}</span><b lang="de">{objective.node.lugar}</b>
+          <span>{objective.title}</span><b lang={objective.node.regiao.startsWith('fr-') ? 'fr' : 'de'}>{objective.node.lugar}</b>
         </div>}
         {ready && arrival === ready.visit && shownPlace && <div className="connected-arrival" aria-hidden="true">
           <span className="connected-arrival-kicker">Você chegou</span>
