@@ -229,6 +229,123 @@ async function verifyLangWithoutCast() {
   }
 }
 
+async function verifySlowArtifactDbGate() {
+  const context = await browser.newContext(profiles.desktop)
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('l-de/game/world-view', '2d')
+      const now = new Date()
+      const curMin = now.getHours() * 60 + now.getMinutes()
+      let offsetMin = 20 * 60 - curMin
+      if (offsetMin <= 0) offsetMin += 24 * 60
+
+      const base = 'data/users/u-slow/'
+      const docs = new Map([
+        [base + 'global', { current: 'de', langs: { de: { status: 'focus', level: 'A2' } } }],
+        [base + 'l-de/rpg/npc-clock', { offsetMin }],
+        [base + 'l-de/rpg/npc-memory', {
+          v: 1,
+          porNpc: {
+            'herr-meier': {
+              nomeJogador: 'Lucas',
+              favoresFeitos: [],
+              itensRecebidos: [],
+              ouviuDeOutros: [],
+              notas: [],
+            },
+          },
+        }],
+      ])
+      let memReads = 0
+      const sleep = ms => new Promise(r => setTimeout(r, ms))
+      const fakeDb = {
+        doc(path) {
+          return {
+            async get() {
+              if (path === base + 'l-de/rpg/npc-clock') {
+                await sleep(200)
+              } else if (path === base + 'l-de/rpg/npc-memory') {
+                memReads += 1
+                if (memReads === 1) throw new Error('transient-read-error')
+                await sleep(900)
+              }
+              return docs.has(path)
+                ? { exists: true, data: () => structuredClone(docs.get(path)) }
+                : { exists: false, data: () => null }
+            },
+            async set(val) {
+              docs.set(path, structuredClone(val))
+            },
+            async delete() {
+              docs.delete(path)
+            },
+          }
+        },
+        collection() {
+          return { limit: () => ({ get: async () => ({ docs: [] }) }) }
+        },
+      }
+      window.__slowDbDocs = docs
+      window.claude = {
+        async use(cap) {
+          if (cap === 'db') return fakeDb
+          if (cap === 'user') return { id: async () => 'u-slow' }
+          return null
+        },
+      }
+    })
+
+    const page = await context.newPage()
+    page.setDefaultTimeout(timeout)
+    const errors = []
+    page.on('pageerror', err => errors.push(err.message))
+
+    await page.goto(`${origin}/#jogar`, { waitUntil: 'domcontentloaded' })
+    await openAdventureCity(page)
+
+    // 1ª tentativa falha na leitura da memória: interações ficam bloqueadas até tentar de novo
+    await page.getByText('Não foi possível carregar o relógio e a memória dos moradores.').waitFor()
+    assert.equal(await page.locator('section[aria-label="Relógio do jogo"]').count(), 0)
+    assert.equal(await page.locator('section[aria-label="Onde está cada um agora"]').count(), 0)
+
+    // 2ª tentativa: relógio chega em 200ms, memória só em 900ms — UI segue travada aos 450ms
+    await page.getByRole('button', { name: 'Tentar novamente', exact: true }).click()
+    await page.getByText('Abrindo a cidade…').waitFor()
+    await page.waitForTimeout(450)
+    assert.equal(await page.getByText('Abrindo a cidade…').count(), 1)
+    assert.equal(await page.locator('section[aria-label="Relógio do jogo"]').count(), 0)
+    assert.equal(await page.locator('section[aria-label="Onde está cada um agora"]').count(), 0)
+
+    // Quando ambas as leituras terminam, a aba libera com o relógio salvo (20h00 / noite)
+    const clockSection = page.locator('section[aria-label="Relógio do jogo"]')
+    await clockSection.waitFor()
+    await clockSection.locator('p').getByText(/20h0\d/).waitFor()
+    await clockSection.locator('p').getByText('noite').waitFor()
+    await clockSection.getByText('Hora do jogo').waitFor()
+
+    // Interagir com outro morador (Herr Ruf) preserva a memória pré-existente de Herr Meier ("Lucas")
+    const praca = page.locator('details').filter({ hasText: 'Münsterplatz (Praça da Catedral)' }).first()
+    await praca.getByRole('button', { name: 'Herr Ruf', exact: true }).click()
+    const fichaRuf = page.locator('article[aria-label="Ficha de Herr Ruf"]')
+    await fichaRuf.getByRole('button', { name: 'Conversar' }).click()
+    const conversaRuf = page.locator('section[aria-label="Conversa com Herr Ruf"]')
+    await conversaRuf.getByPlaceholder('Ex.: Ana, Lucas…').fill('Marina')
+    await conversaRuf.getByRole('button', { name: 'Dizer meu nome', exact: true }).click()
+
+    await page.waitForFunction(() => {
+      const m = window.__slowDbDocs?.get('data/users/u-slow/l-de/rpg/npc-memory')
+      return m?.porNpc?.['cidade-res-ruf']?.nomeJogador === 'Marina'
+    })
+    const saved = await page.evaluate(() => window.__slowDbDocs.get('data/users/u-slow/l-de/rpg/npc-memory'))
+    assert.equal(saved.porNpc['herr-meier']?.nomeJogador, 'Lucas', `Memória prévia perdida: ${JSON.stringify(saved)}`)
+    assert.equal(saved.porNpc['cidade-res-ruf']?.nomeJogador, 'Marina')
+    assert.deepEqual(errors, [])
+    return { ok: true, bloqueouAteAmbasLeituras: true, retryAposErro: true, preservouMemoriaPrevia: true, errosPagina: 0 }
+  } finally {
+    await context.close()
+  }
+}
+
 try {
   const resultados = {
     chromium: browser.version(),
@@ -239,6 +356,7 @@ try {
     console.log('verificado', name, resultados.perfis[name].pracaManha.length, 'manhã ->', resultados.perfis[name].pracaNoite.length, 'noite')
   }
   resultados.idiomaSemElenco = await verifyLangWithoutCast()
+  resultados.bancoLentoGate = await verifySlowArtifactDbGate()
   await writeFile(`${output}/verificacao.json`, JSON.stringify(resultados, null, 2) + '\n')
   console.log('concluído:', `${output}/verificacao.json`)
 } finally {

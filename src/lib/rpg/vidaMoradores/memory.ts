@@ -361,7 +361,8 @@ export function darItemAoMorador(
 }
 
 export async function loadMemory(lang: string): Promise<NpcMemoryStore> {
-  return cleanMemoryStore(await db.get(memoryPath(lang)).catch(() => null))
+  await db.idle()
+  return cleanMemoryStore(await db.get(memoryPath(lang)))
 }
 
 export function saveMemory(lang: string, store: NpcMemoryStore): Promise<boolean> {

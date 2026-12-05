@@ -57,38 +57,52 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
   const temElenco = elenco.length > 0
 
   const [realNow, setRealNow] = useState(() => new Date())
-  const [clock, setClock] = useState<GameClockState>(() => defaultClock())
-  const [memory, setMemory] = useState<NpcMemoryStore>(() => emptyMemoryStore())
+  const [npcState, setNpcState] = useState<{ lang: string; clock: GameClockState; memory: NpcMemoryStore } | null>(null)
+  const [loadErr, setLoadErr] = useState(false)
+  const [retrySeq, setRetrySeq] = useState(0)
   const [focoMorador, setFocoMorador] = useState(false)
 
   // o relógio anda enquanto a aba está aberta (feira fecha, moradores trocam de lugar)
   useEffect(() => { const t = setInterval(() => setRealNow(new Date()), 60_000); return () => clearInterval(t) }, [])
 
+  // relógio e memória chegam juntos antes de liberar interações, para nenhuma ação salvar por cima
+  // de um registro ainda não lido (mesmo padrão de Adventure para inventário e progresso)
   useEffect(() => {
     if (!temElenco) {
-      setClock(defaultClock())
-      setMemory(emptyMemoryStore())
+      setNpcState(null)
+      setLoadErr(false)
+      setFocoMorador(false)
       return
     }
     let live = true
+    setNpcState(prev => (prev?.lang === lang ? prev : null))
+    setLoadErr(false)
+    setFocoMorador(false)
     Promise.all([loadClock(lang), loadMemory(lang)]).then(([c, m]) => {
       if (!live) return
-      setClock(c)
-      setMemory(m)
-    }).catch(() => {})
+      setNpcState({ lang, clock: c, memory: m })
+    }).catch(() => {
+      if (!live) return
+      setLoadErr(true)
+    })
     return () => { live = false }
-  }, [lang, temElenco])
+  }, [lang, temElenco, retrySeq])
 
-  const agora = useMemo(() => (temElenco ? gameNow(clock, realNow) : realNow), [temElenco, clock, realNow])
+  const estadoPronto = !temElenco || npcState?.lang === lang
+  const clock = npcState?.lang === lang ? npcState.clock : defaultClock()
+  const memory = npcState?.lang === lang ? npcState.memory : emptyMemoryStore()
+  const agora = useMemo(() => (temElenco && npcState?.lang === lang ? gameNow(npcState.clock, realNow) : realNow), [temElenco, npcState, lang, realNow])
 
   const commitClock = (next: GameClockState) => {
-    setClock(next)
-    if (temElenco) void saveClock(lang, next)
+    if (!temElenco || npcState?.lang !== lang) return
+    setNpcState(prev => (prev && prev.lang === lang ? { ...prev, clock: next } : prev))
+    void saveClock(lang, next)
   }
 
   const commitMemory = (next: NpcMemoryStore) => {
-    setMemory(next)
-    if (temElenco) void saveMemory(lang, next)
+    if (!temElenco || npcState?.lang !== lang) return
+    setNpcState(prev => (prev && prev.lang === lang ? { ...prev, memory: next } : prev))
+    void saveMemory(lang, next)
   }
 
   const commitInv = (next: Inventory) => {
@@ -106,12 +120,29 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
   const avisos = useMemo(() => minkaFeita === null ? [] : mural(agora, { minkaFeita }), [minkaFeita, dia])
   // novidades: compara com a última visita e marca esta como vista (uma vez por abertura da aba)
   useEffect(() => {
-    if (minkaFeita === null || news) return
+    if (minkaFeita === null || news || !estadoPronto) return
+    let live = true
     loadVisto().then(v => {
+      if (!live) return
       setNews(novidades(v, agora, avisos, VISITANTES_MUNDO, WORLD_NPCS))
       saveVisto({ data: iso(agora), avisos: [...new Set([...(v?.avisos || []), ...avisos.map(a => a.id)])] })
-    }).catch(() => setNews([]))
-  }, [minkaFeita])
+    }).catch(() => { if (live) setNews([]) })
+    return () => { live = false }
+  }, [minkaFeita, estadoPronto])
+
+  if (temElenco && !estadoPronto) {
+    if (loadErr) {
+      return (
+        <div className="grid gap-2">
+          <p className="text-[14px] text-muted">Não foi possível carregar o relógio e a memória dos moradores.</p>
+          <div>
+            <button type="button" className="btn sm" onClick={() => setRetrySeq(n => n + 1)}>Tentar novamente</button>
+          </div>
+        </div>
+      )
+    }
+    return <p className="text-muted">Abrindo a cidade…</p>
+  }
 
   const hoje = WORLD_EVENTS.filter(e => e.regiao === REGIAO && inWindow(e, agora))
   const vem = proximos(agora, REGIAO, 4)

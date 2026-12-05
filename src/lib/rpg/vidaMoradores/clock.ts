@@ -73,7 +73,8 @@ export function formatGameStamp(d: Date): string {
 }
 
 export async function loadClock(lang: string): Promise<GameClockState> {
-  return cleanClock(await db.get(clockPath(lang)).catch(() => null))
+  await db.idle()
+  return cleanClock(await db.get(clockPath(lang)))
 }
 
 export function saveClock(lang: string, clock: GameClockState): Promise<boolean> {

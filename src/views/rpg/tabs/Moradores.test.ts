@@ -241,9 +241,19 @@ describe('Aventura · Cidade e Moradores (caminho completo do usuário)', () => 
     expect(htmlConhecido).toContain('Erdbeeren')
   })
 
+  it('bloqueia interações em idiomas com elenco enquanto relógio e memória ainda estão carregando', () => {
+    const html = renderToStaticMarkup(createElement(City, { lang: 'de', onPlay: noop }))
+    expect(html).toContain('Abrindo a cidade…')
+    expect(html).not.toContain('Esperar 1 hora')
+    expect(html).not.toContain('Onde está cada um agora')
+    expect(html).not.toContain('Frau Yilmaz')
+    expect(html).not.toContain('Conversar')
+  })
+
   it('idiomas sem elenco renderizam a aba Cidade normalmente, sem erro', () => {
     for (const lang of ['ja', 'ar', 'es', 'fr']) {
       const html = renderToStaticMarkup(createElement(City, { lang, onPlay: noop }))
+      expect(html).not.toContain('Abrindo a cidade…')
       expect(html).toContain('Onde está cada um agora')
       expect(html).not.toContain('Esperar 1 hora')
     }

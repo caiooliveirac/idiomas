@@ -240,4 +240,55 @@ describe('memória, favor, presente do rpg/inv e fofoca entre conhecidos', () =>
     expect(memoriaDe(reloaded, yilmaz.id).itensRecebidos[0].itemId).toBe('erdbeeren')
     expect(memoriaDe(reloaded, yilmaz.id).notas.length).toBeLessThanOrEqual(MEMORIA_LIMITE)
   })
+
+  it('loadClock e loadMemory esperam gravações pendentes e propagam falha de leitura do banco remoto', async () => {
+    const prevDb = db.S.db
+    const prevUid = db.S.uid
+    const prevMode = db.S.mode
+    const docs = new Map<string, unknown>()
+    let failGets = false
+
+    db.S.db = {
+      doc(path: string) {
+        return {
+          async get() {
+            if (failGets) throw new Error('unavailable')
+            return docs.has(path) ? { exists: true, data: () => structuredClone(docs.get(path)) } : { exists: false, data: () => null }
+          },
+          async set(val: unknown) {
+            await new Promise(r => setTimeout(r, 25))
+            docs.set(path, structuredClone(val))
+          },
+          async delete() { docs.delete(path) },
+        }
+      },
+    }
+    db.S.uid = 'u-test'
+    db.S.mode = 'db'
+
+    try {
+      const yilmaz = moradorPorId('de', 'frau-yilmaz')!
+      const rn = dizerNome(emptyMemoryStore(), yilmaz, 'Clara', D(2026, 12, 5, 9, 30))
+      expect(rn.ok).toBe(true)
+      if (!rn.ok) return
+
+      // dispara gravações assíncronas lentas e lê imediatamente sem await db.idle() manual
+      void saveClock('de', { offsetMin: 180 })
+      void saveMemory('de', rn.store)
+
+      const [c, m] = await Promise.all([loadClock('de'), loadMemory('de')])
+      expect(c.offsetMin).toBe(180)
+      expect(memoriaDe(m, yilmaz.id).nomeJogador).toBe('Clara')
+
+      // se a leitura do banco remoto falhar, não devolve estado vazio silenciosamente
+      failGets = true
+      await expect(loadClock('de')).rejects.toThrow('unavailable')
+      await expect(loadMemory('de')).rejects.toThrow('unavailable')
+    } finally {
+      await db.idle()
+      db.S.db = prevDb
+      db.S.uid = prevUid
+      db.S.mode = prevMode
+    }
+  })
 })

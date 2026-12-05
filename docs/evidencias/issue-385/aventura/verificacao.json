@@ -56,5 +56,12 @@
     "lang": "ja",
     "ok": true,
     "errosPagina": 0
+  },
+  "bancoLentoGate": {
+    "ok": true,
+    "bloqueouAteAmbasLeituras": true,
+    "retryAposErro": true,
+    "preservouMemoriaPrevia": true,
+    "errosPagina": 0
   }
 }
