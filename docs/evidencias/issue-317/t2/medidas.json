@@ -1718,5 +1718,4470 @@
         ]
       }
     }
+  },
+  "depois": {
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "inicial": {
+        "ponto": {
+          "x": -12,
+          "y": 0,
+          "z": 1.2
+        },
+        "fov": 60,
+        "maxDraws": 72,
+        "maxTriangulos": 54173,
+        "quadros": [
+          {
+            "draws": 72,
+            "triangulos": 54173,
+            "qualidade": "leve",
+            "reduzido": false
+          },
+          {
+            "draws": 72,
+            "triangulos": 54173,
+            "qualidade": "leve",
+            "reduzido": false
+          },
+          {
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true
+          },
+          {
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true
+          }
+        ]
+      },
+      "home": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 878,
+          "altura": 560,
+          "dpr": 1
+        },
+        "fps": 3.296975025411483,
+        "duracaoMs": 3639.7000000029802,
+        "p50Ms": 281.79999999701977,
+        "p95Ms": 420.59999999403954,
+        "maxDraws": 69,
+        "maxTriangulos": 52941,
+        "quadros": [
+          {
+            "ms": 263.70000000298023,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 234.29999999701977,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 336,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 281.79999999701977,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 220.20000000298023,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 315.90000000596046,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 373.79999999701977,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 420.59999999403954,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 419,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 282.1000000089407,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 243.29999999701977,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          },
+          {
+            "ms": 249,
+            "draws": 69,
+            "triangulos": 52941,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 85,
+            "texturas": 54
+          }
+        ]
+      },
+      "norte": {
+        "view": {
+          "camera": [
+            -10,
+            22,
+            28
+          ],
+          "target": [
+            0,
+            4.5,
+            -5
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 878,
+          "altura": 560,
+          "dpr": 1
+        },
+        "fps": 3.5712323498679623,
+        "duracaoMs": 3640.2000000029802,
+        "p50Ms": 258.20000000298023,
+        "p95Ms": 422.09999999403954,
+        "maxDraws": 55,
+        "maxTriangulos": 44055,
+        "quadros": [
+          {
+            "ms": 304.20000000298023,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 422.09999999403954,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 372.5,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 218.40000000596046,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 309.59999999403954,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 258.20000000298023,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 241.20000000298023,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 299.8999999910593,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 248.40000000596046,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 233.90000000596046,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 205.5,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 250.09999999403954,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          },
+          {
+            "ms": 276.20000000298023,
+            "draws": 55,
+            "triangulos": 44055,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 87,
+            "texturas": 56
+          }
+        ]
+      },
+      "sul": {
+        "view": {
+          "camera": [
+            -12,
+            22,
+            -27
+          ],
+          "target": [
+            0,
+            4.5,
+            7
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 878,
+          "altura": 560,
+          "dpr": 1
+        },
+        "fps": 2.0343293070565798,
+        "duracaoMs": 3932.5,
+        "p50Ms": 458.1000000089407,
+        "p95Ms": 683.8999999910593,
+        "maxDraws": 44,
+        "maxTriangulos": 42829,
+        "quadros": [
+          {
+            "ms": 379.29999999701977,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          },
+          {
+            "ms": 458.1000000089407,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          },
+          {
+            "ms": 683.8999999910593,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          },
+          {
+            "ms": 594.4000000059605,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          },
+          {
+            "ms": 520.9000000059605,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          },
+          {
+            "ms": 449.79999999701977,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          },
+          {
+            "ms": 379.8999999910593,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          },
+          {
+            "ms": 466.20000000298023,
+            "draws": 44,
+            "triangulos": 42829,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 88,
+            "texturas": 57
+          }
+        ]
+      }
+    },
+    "celular": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "inicial": {
+        "ponto": {
+          "x": -12,
+          "y": 0,
+          "z": 1.2
+        },
+        "fov": 64,
+        "maxDraws": 68,
+        "maxTriangulos": 52213,
+        "quadros": [
+          {
+            "draws": 68,
+            "triangulos": 52213,
+            "qualidade": "leve",
+            "reduzido": false
+          },
+          {
+            "draws": 68,
+            "triangulos": 52213,
+            "qualidade": "leve",
+            "reduzido": false
+          },
+          {
+            "draws": 68,
+            "triangulos": 52213,
+            "qualidade": "leve",
+            "reduzido": false
+          },
+          {
+            "draws": 68,
+            "triangulos": 52213,
+            "qualidade": "leve",
+            "reduzido": false
+          }
+        ]
+      },
+      "home": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 349,
+          "altura": 360,
+          "dpr": 1
+        },
+        "fps": 10.921974479856923,
+        "duracaoMs": 3753.9000000059605,
+        "p50Ms": 79,
+        "p95Ms": 151.20000000298023,
+        "maxDraws": 65,
+        "maxTriangulos": 50981,
+        "quadros": [
+          {
+            "ms": 84.70000000298023,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 85.90000000596046,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 64.59999999403954,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 58.79999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 59,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 61.79999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 53.900000005960464,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 69.20000000298023,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 56.29999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 73.40000000596046,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 82.59999999403954,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 73.79999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 79,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 79.40000000596046,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 63.70000000298023,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 65.69999998807907,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 64.40000000596046,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 72.29999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 83.29999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 93.1000000089407,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 113,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 118.09999999403954,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 100.5,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 102.1000000089407,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 191.09999999403954,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 66.5,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 61.79999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 64.90000000596046,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 55.70000000298023,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 65.5,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 67.09999999403954,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 91.90000000596046,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 88.8999999910593,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 145.20000000298023,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 66.40000000596046,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 83.69999998807907,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 127.6000000089407,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 145.79999999701977,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 122,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 151.20000000298023,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          },
+          {
+            "ms": 300,
+            "draws": 65,
+            "triangulos": 50981,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 72,
+            "texturas": 43
+          }
+        ]
+      },
+      "norte": {
+        "view": {
+          "camera": [
+            -10,
+            22,
+            28
+          ],
+          "target": [
+            0,
+            4.5,
+            -5
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 349,
+          "altura": 360,
+          "dpr": 1
+        },
+        "fps": 11.563302027847207,
+        "duracaoMs": 3545.699999988079,
+        "p50Ms": 79.19999998807907,
+        "p95Ms": 122.1000000089407,
+        "maxDraws": 47,
+        "maxTriangulos": 41033,
+        "quadros": [
+          {
+            "ms": 84.69999998807907,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 116.20000000298023,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 67.6000000089407,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 73.79999999701977,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 74.59999999403954,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 88.29999999701977,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 76,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 75.1000000089407,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 65.59999999403954,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 77.79999999701977,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 78.80000001192093,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 76.8999999910593,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 90.6000000089407,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 93.29999999701977,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 72.8999999910593,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 81.70000000298023,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 82,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 71.40000000596046,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 90.5,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 68.29999999701977,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 67.59999999403954,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 73.70000000298023,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 86.90000000596046,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 78.70000000298023,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 79.19999998807907,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 97.5,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 104.5,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 122.1000000089407,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 132,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 120.29999999701977,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 97.59999999403954,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 101.40000000596046,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 130.70000000298023,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 98,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 73.59999999403954,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 76.1000000089407,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 77.3999999910593,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 88.6000000089407,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 69.29999999701977,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 75.70000000298023,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          },
+          {
+            "ms": 88.69999998807907,
+            "draws": 47,
+            "triangulos": 41033,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 74,
+            "texturas": 45
+          }
+        ]
+      },
+      "sul": {
+        "view": {
+          "camera": [
+            -12,
+            22,
+            -27
+          ],
+          "target": [
+            0,
+            4.5,
+            7
+          ]
+        },
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 349,
+          "altura": 360,
+          "dpr": 1
+        },
+        "fps": 11.18536953666471,
+        "duracaoMs": 3576.0999999940395,
+        "p50Ms": 80,
+        "p95Ms": 138,
+        "maxDraws": 42,
+        "maxTriangulos": 40380,
+        "quadros": [
+          {
+            "ms": 74.09999999403954,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 74,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 66.70000000298023,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 87.90000000596046,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 78.59999999403954,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 132.5,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 87.79999999701977,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 100.20000000298023,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 113.59999999403954,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 97.20000000298023,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 116,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 138,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 110,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 64.90000000596046,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 71.79999999701977,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 83.79999999701977,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 67.20000000298023,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 76.40000000596046,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 69.8999999910593,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 70.79999999701977,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 75.1000000089407,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 79.8999999910593,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 69.90000000596046,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 91.20000000298023,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 72.5,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 74.09999999403954,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 67.29999999701977,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 85.1000000089407,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 82.8999999910593,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 85,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 80,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 67.5,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 71.20000000298023,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 79,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 84.29999999701977,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 87.30000001192093,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 99.3999999910593,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 97.70000000298023,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 153.5,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          },
+          {
+            "ms": 191.79999999701977,
+            "draws": 42,
+            "triangulos": 40380,
+            "qualidade": "leve",
+            "reduzido": true,
+            "geometrias": 75,
+            "texturas": 46
+          }
+        ]
+      }
+    }
+  },
+  "portas": {
+    "apotheke": {
+      "chegada": {
+        "x": 0,
+        "y": 0,
+        "z": -11.350000000000005
+      },
+      "alvo": {
+        "x": 0,
+        "z": -11.35
+      },
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "frames": 91,
+      "ms": 4451,
+      "maxDraws": 28,
+      "maxTriangulos": 28837,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          0,
+          5.5,
+          -5.3
+        ],
+        "target": [
+          0,
+          2.75,
+          -12.5
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "baeckerei": {
+      "chegada": {
+        "x": 7.5,
+        "y": 0,
+        "z": -11.350000000000007
+      },
+      "alvo": {
+        "x": 7.5,
+        "z": -11.35
+      },
+      "origem": {
+        "x": 0,
+        "y": 0,
+        "z": -11.350000000000005
+      },
+      "frames": 42,
+      "ms": 2064.7999999970198,
+      "maxDraws": 31,
+      "maxTriangulos": 33454,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          7.5,
+          5.5,
+          -5.3
+        ],
+        "target": [
+          7.5,
+          2.75,
+          -12.5
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "muenster": {
+      "chegada": {
+        "x": -6.649999999999992,
+        "y": 0,
+        "z": -1.474514954580286e-15
+      },
+      "alvo": {
+        "x": -6.65,
+        "z": 0
+      },
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "frames": 24,
+      "ms": 1506.4000000059605,
+      "maxDraws": 28,
+      "maxTriangulos": 28353,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -13.1,
+          5.5,
+          1.1083053532283546e-15
+        ],
+        "target": [
+          -5.5,
+          3.65,
+          6.429395695523604e-16
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "gasthaus": {
+      "chegada": {
+        "x": -9.2,
+        "y": 0,
+        "z": 12.850000000000007
+      },
+      "alvo": {
+        "x": -9.2,
+        "z": 12.85
+      },
+      "origem": {
+        "x": -6.649999999999992,
+        "y": 0,
+        "z": -1.474514954580286e-15
+      },
+      "frames": 60,
+      "ms": 3657.0999999940395,
+      "maxDraws": 31,
+      "maxTriangulos": 30912,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -15.6,
+          4.7,
+          8
+        ],
+        "target": [
+          -9.8,
+          2.65,
+          14
+        ],
+        "fov": 51
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "kaufhaus": {
+      "chegada": {
+        "x": 4.500000000000001,
+        "y": 0,
+        "z": 13.250000000000007
+      },
+      "alvo": {
+        "x": 4.5,
+        "z": 13.25
+      },
+      "origem": {
+        "x": -9.2,
+        "y": 0,
+        "z": 12.850000000000007
+      },
+      "frames": 70,
+      "ms": 3867.5,
+      "maxDraws": 32,
+      "maxTriangulos": 29655,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          4.500000000000001,
+          5.5,
+          6.6000000000000005
+        ],
+        "target": [
+          4.5,
+          3.65,
+          14.4
+        ],
+        "fov": 55
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "biblioteca": {
+      "chegada": {
+        "x": -9,
+        "y": 0,
+        "z": -11.350000000000007
+      },
+      "alvo": {
+        "x": -9,
+        "z": -11.35
+      },
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "frames": 60,
+      "ms": 6469.9000000059605,
+      "maxDraws": 30,
+      "maxTriangulos": 31743,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -9,
+          5.5,
+          -5.3
+        ],
+        "target": [
+          -9,
+          2.75,
+          -12.5
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "radio": {
+      "chegada": {
+        "x": 17,
+        "y": 0,
+        "z": -11.350000000000007
+      },
+      "alvo": {
+        "x": 17,
+        "z": -11.35
+      },
+      "origem": {
+        "x": -9,
+        "y": 0,
+        "z": -11.350000000000007
+      },
+      "frames": 128,
+      "ms": 8877.60000000894,
+      "maxDraws": 31,
+      "maxTriangulos": 29547,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          17,
+          5.5,
+          -5.3
+        ],
+        "target": [
+          17,
+          2.75,
+          -12.5
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "arquivo": {
+      "chegada": {
+        "x": -19,
+        "y": 0,
+        "z": -11.350000000000007
+      },
+      "alvo": {
+        "x": -19,
+        "z": -11.35
+      },
+      "origem": {
+        "x": 17,
+        "y": 0,
+        "z": -11.350000000000007
+      },
+      "frames": 177,
+      "ms": 10352.20000000298,
+      "maxDraws": 33,
+      "maxTriangulos": 23465,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -19,
+          5.5,
+          -5.3
+        ],
+        "target": [
+          -19,
+          2.75,
+          -12.5
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "klinikum": {
+      "chegada": {
+        "x": 21.349999999999973,
+        "y": 0,
+        "z": -10
+      },
+      "alvo": {
+        "x": 21.35,
+        "z": -10
+      },
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "frames": 183,
+      "ms": 12497.300000011921,
+      "maxDraws": 36,
+      "maxTriangulos": 35599,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          15.3,
+          5.5,
+          -10
+        ],
+        "target": [
+          22.5,
+          2.75,
+          -10
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "gruender": {
+      "chegada": {
+        "x": 21.349999999999973,
+        "y": 0,
+        "z": 2.0000000000000004
+      },
+      "alvo": {
+        "x": 21.35,
+        "z": 2
+      },
+      "origem": {
+        "x": 21.349999999999973,
+        "y": 0,
+        "z": -10
+      },
+      "frames": 60,
+      "ms": 3015.1000000089407,
+      "maxDraws": 31,
+      "maxTriangulos": 29610,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          16.5,
+          5.5,
+          2.0000000000000004
+        ],
+        "target": [
+          22.5,
+          2.75,
+          2
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "ginasio": {
+      "chegada": {
+        "x": -21,
+        "y": 0,
+        "z": 13.350000000000007
+      },
+      "alvo": {
+        "x": -21,
+        "z": 13.35
+      },
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "frames": 76,
+      "ms": 4629.29999999702,
+      "maxDraws": 29,
+      "maxTriangulos": 23725,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -21,
+          5.5,
+          7.3
+        ],
+        "target": [
+          -21,
+          2.75,
+          14.5
+        ],
+        "fov": 46
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "baechle": {
+      "chegada": {
+        "x": -10.300000000000008,
+        "y": 0,
+        "z": 11.9
+      },
+      "alvo": {
+        "x": -10.3,
+        "z": 11.9
+      },
+      "origem": {
+        "x": -9.2,
+        "y": 0,
+        "z": 12.850000000000005
+      },
+      "frames": 8,
+      "ms": 291.70000000298023,
+      "maxDraws": 33,
+      "maxTriangulos": 31810,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -15.8,
+          3.4,
+          10.6
+        ],
+        "target": [
+          -10.3,
+          0.2,
+          11.9
+        ],
+        "fov": 50
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "haltestelle": {
+      "chegada": {
+        "x": -26,
+        "y": 0,
+        "z": 8.199999999999992
+      },
+      "alvo": {
+        "x": -26,
+        "z": 8.2
+      },
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "frames": 70,
+      "ms": 10491.40000000596,
+      "maxDraws": 31,
+      "maxTriangulos": 24961,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -26,
+          3.8,
+          12.9
+        ],
+        "target": [
+          -26,
+          1.8,
+          6.1
+        ],
+        "fov": 42
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "markt-yilmaz": {
+      "chegada": {
+        "x": 1.5,
+        "y": 0,
+        "z": 10.049999999999994
+      },
+      "alvo": {
+        "x": 1.5,
+        "z": 10.05
+      },
+      "origem": {
+        "x": -26,
+        "y": 0,
+        "z": 8.199999999999992
+      },
+      "frames": 123,
+      "ms": 11092.699999988079,
+      "maxDraws": 33,
+      "maxTriangulos": 34679,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          1.5,
+          3.6,
+          13.8
+        ],
+        "target": [
+          1.5,
+          1.5,
+          8.3
+        ],
+        "fov": 42
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "buehne": {
+      "chegada": {
+        "x": -20.9,
+        "y": 0,
+        "z": -6
+      },
+      "alvo": {
+        "x": -20.9,
+        "z": -6
+      },
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "frames": 55,
+      "ms": 8166.9000000059605,
+      "maxDraws": 31,
+      "maxTriangulos": 24451,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          -24,
+          4.5,
+          -0.4
+        ],
+        "target": [
+          -24,
+          1.7,
+          -6
+        ],
+        "fov": 44
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "markt-wurst": {
+      "chegada": {
+        "x": 2.5,
+        "y": 0,
+        "z": -6.15
+      },
+      "alvo": {
+        "x": 2.5,
+        "z": -6.15
+      },
+      "origem": {
+        "x": -20.9,
+        "y": 0,
+        "z": -6
+      },
+      "frames": 102,
+      "ms": 8061.79999999702,
+      "maxDraws": 27,
+      "maxTriangulos": 29711,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          2.5,
+          3.6,
+          -2.4000000000000004
+        ],
+        "target": [
+          2.5,
+          1.5,
+          -7.9
+        ],
+        "fov": 42
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "arena": {
+      "chegada": {
+        "x": 17.300000000000004,
+        "y": 0,
+        "z": 19.00000000000003
+      },
+      "alvo": {
+        "x": 17.3,
+        "z": 19
+      },
+      "origem": {
+        "x": 2.5,
+        "y": 0,
+        "z": -6.15
+      },
+      "frames": 189,
+      "ms": 10086.5,
+      "maxDraws": 32,
+      "maxTriangulos": 30994,
+      "semColisao": true,
+      "chegou": true,
+      "input": "toque",
+      "vista": {
+        "camera": [
+          11.8,
+          4.4,
+          19
+        ],
+        "target": [
+          18.5,
+          1.8,
+          19
+        ],
+        "fov": 50
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  },
+  "estudo": {
+    "estacao": "Stadtarchiv",
+    "destino": "Cards",
+    "abriu": true
+  },
+  "percurso": {
+    "teclado": {
+      "origem": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "chegada": {
+        "x": -5.925456459821193,
+        "y": 0,
+        "z": -0.593495214116819
+      },
+      "paredeX": -5.5,
+      "barrou": true
+    },
+    "clique": {
+      "entreBancas": {
+        "chegada": {
+          "x": -10,
+          "y": 0,
+          "z": -7.9000000000000075
+        },
+        "alvo": {
+          "x": -10,
+          "z": -7.9
+        },
+        "origem": {
+          "x": -5.925456459821193,
+          "y": 0,
+          "z": -0.593495214116819
+        },
+        "frames": 37,
+        "ms": 5418.4000000059605,
+        "maxDraws": 32,
+        "maxTriangulos": 32372,
+        "semColisao": true,
+        "chegou": true
+      },
+      "atravessouFileira": {
+        "chegada": {
+          "x": -10,
+          "y": 0,
+          "z": -10.500000000000007
+        },
+        "alvo": {
+          "x": -10,
+          "z": -10.5
+        },
+        "origem": {
+          "x": -10,
+          "y": 0,
+          "z": -7.9000000000000075
+        },
+        "frames": 12,
+        "ms": 1510.3999999910593,
+        "maxDraws": 33,
+        "maxTriangulos": 32374,
+        "semColisao": true,
+        "chegou": true
+      }
+    },
+    "toque": {
+      "portalNatural": {
+        "chegada": {
+          "x": -6.649995122048647,
+          "y": 0,
+          "z": -0.0000012348539506490397
+        },
+        "alvo": {
+          "x": -6.65,
+          "z": 0
+        },
+        "origem": {
+          "x": -12,
+          "y": 0,
+          "z": 1.2
+        },
+        "frames": 25,
+        "ms": 3178.6000000089407,
+        "maxDraws": 67,
+        "maxTriangulos": 51031,
+        "semColisao": true,
+        "chegou": true
+      },
+      "entreBancas": {
+        "chegada": {
+          "x": -10,
+          "y": 0,
+          "z": -7.9000000000000075
+        },
+        "alvo": {
+          "x": -10,
+          "z": -7.9
+        },
+        "origem": {
+          "x": -6.649995122048647,
+          "y": 0,
+          "z": -0.0000012348539506490397
+        },
+        "frames": 39,
+        "ms": 3719.5999999940395,
+        "maxDraws": 32,
+        "maxTriangulos": 30836,
+        "semColisao": true,
+        "chegou": true
+      },
+      "atravessouFileira": {
+        "chegada": {
+          "x": -10,
+          "y": 0,
+          "z": -10.500000000000007
+        },
+        "alvo": {
+          "x": -10,
+          "z": -10.5
+        },
+        "origem": {
+          "x": -10,
+          "y": 0,
+          "z": -7.9000000000000075
+        },
+        "frames": 13,
+        "ms": 1042.199999988079,
+        "maxDraws": 33,
+        "maxTriangulos": 30838,
+        "semColisao": true,
+        "chegou": true
+      }
+    }
+  },
+  "estrada": {
+    "idaEVolta": true,
+    "chegada": {
+      "x": -20.5,
+      "y": 0,
+      "z": 2.8
+    },
+    "acesso": {
+      "chegada": {
+        "x": -12,
+        "y": 0,
+        "z": 1.199999999999993
+      },
+      "alvo": {
+        "x": -12,
+        "z": 1.2
+      },
+      "origem": {
+        "x": -20.5,
+        "y": 0,
+        "z": 2.8
+      },
+      "frames": 53,
+      "ms": 2277.2000000029802,
+      "maxDraws": 29,
+      "maxTriangulos": 32923,
+      "semColisao": true,
+      "chegou": true
+    },
+    "dadosFrancesesIguais": true
+  },
+  "orbitas": {
+    "desktop": [
+      {
+        "nome": "home",
+        "alvo": "home",
+        "vistas": [
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 60,
+            "maxDraws": 67,
+            "maxTriangulos": 54317,
+            "quadros": [
+              {
+                "draws": 67,
+                "triangulos": 54317,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 67,
+                "triangulos": 54317,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 67,
+                "triangulos": 54317,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 60,
+            "maxDraws": 63,
+            "maxTriangulos": 52485,
+            "quadros": [
+              {
+                "draws": 63,
+                "triangulos": 52485,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 63,
+                "triangulos": 52485,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 63,
+                "triangulos": 52485,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 60,
+            "maxDraws": 60,
+            "maxTriangulos": 48028,
+            "quadros": [
+              {
+                "draws": 60,
+                "triangulos": 48028,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 48028,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 48028,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 34,
+            "maxDraws": 35,
+            "maxTriangulos": 32647,
+            "quadros": [
+              {
+                "draws": 35,
+                "triangulos": 32647,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 32647,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 32647,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 51.21582846575542,
+            "maxDraws": 48,
+            "maxTriangulos": 45790,
+            "quadros": [
+              {
+                "draws": 37,
+                "triangulos": 37423,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 39307,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 48,
+                "triangulos": 45790,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 34.438818099796215,
+            "maxDraws": 41,
+            "maxTriangulos": 39384,
+            "quadros": [
+              {
+                "draws": 41,
+                "triangulos": 39384,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 41,
+                "triangulos": 39384,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 41,
+                "triangulos": 39384,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 56.01891533636578,
+            "maxDraws": 60,
+            "maxTriangulos": 50869,
+            "quadros": [
+              {
+                "draws": 53,
+                "triangulos": 48975,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 50869,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 50869,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 59.977787901231125,
+            "maxDraws": 69,
+            "maxTriangulos": 52941,
+            "quadros": [
+              {
+                "draws": 69,
+                "triangulos": 52941,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 69,
+                "triangulos": 52941,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 69,
+                "triangulos": 52941,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nome": "norte",
+        "alvo": {
+          "x": -6.7,
+          "z": -5.8
+        },
+        "vistas": [
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 60,
+            "maxDraws": 60,
+            "maxTriangulos": 48687,
+            "quadros": [
+              {
+                "draws": 60,
+                "triangulos": 48687,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 48687,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 48687,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 34,
+            "maxDraws": 30,
+            "maxTriangulos": 30064,
+            "quadros": [
+              {
+                "draws": 30,
+                "triangulos": 30064,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 30064,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 30064,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 34,
+            "maxDraws": 37,
+            "maxTriangulos": 34432,
+            "quadros": [
+              {
+                "draws": 37,
+                "triangulos": 34432,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 34432,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 34432,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 50.58877444870322,
+            "maxDraws": 48,
+            "maxTriangulos": 43582,
+            "quadros": [
+              {
+                "draws": 43,
+                "triangulos": 41203,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 45,
+                "triangulos": 43576,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 48,
+                "triangulos": 43582,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 34,
+            "maxDraws": 33,
+            "maxTriangulos": 32993,
+            "quadros": [
+              {
+                "draws": 33,
+                "triangulos": 32993,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32993,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32993,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 34,
+            "maxDraws": 35,
+            "maxTriangulos": 34851,
+            "quadros": [
+              {
+                "draws": 35,
+                "triangulos": 34851,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 34851,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 34851,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 34,
+            "maxDraws": 40,
+            "maxTriangulos": 41170,
+            "quadros": [
+              {
+                "draws": 38,
+                "triangulos": 38967,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 38969,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 40,
+                "triangulos": 41170,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.699999999999999,
+              "y": 0,
+              "z": -5.799999999999999
+            },
+            "fov": 55.671441753169944,
+            "maxDraws": 58,
+            "maxTriangulos": 48059,
+            "quadros": [
+              {
+                "draws": 49,
+                "triangulos": 39708,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 56,
+                "triangulos": 46205,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 58,
+                "triangulos": 48059,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nome": "sul",
+        "alvo": {
+          "x": 13.8,
+          "z": 5.9
+        },
+        "vistas": [
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 34,
+            "maxDraws": 40,
+            "maxTriangulos": 36802,
+            "quadros": [
+              {
+                "draws": 40,
+                "triangulos": 36802,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 40,
+                "triangulos": 36802,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 40,
+                "triangulos": 36802,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 55.84481275426738,
+            "maxDraws": 61,
+            "maxTriangulos": 52685,
+            "quadros": [
+              {
+                "draws": 46,
+                "triangulos": 41382,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 59,
+                "triangulos": 50380,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 61,
+                "triangulos": 52685,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 59.97603722790194,
+            "maxDraws": 63,
+            "maxTriangulos": 55721,
+            "quadros": [
+              {
+                "draws": 63,
+                "triangulos": 55721,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 63,
+                "triangulos": 55721,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 63,
+                "triangulos": 55721,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 34,
+            "maxDraws": 37,
+            "maxTriangulos": 36598,
+            "quadros": [
+              {
+                "draws": 37,
+                "triangulos": 36598,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 36598,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 36598,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 34,
+            "maxDraws": 31,
+            "maxTriangulos": 33600,
+            "quadros": [
+              {
+                "draws": 31,
+                "triangulos": 33600,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 31,
+                "triangulos": 33600,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 31,
+                "triangulos": 33600,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 34,
+            "maxDraws": 30,
+            "maxTriangulos": 31925,
+            "quadros": [
+              {
+                "draws": 30,
+                "triangulos": 31925,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 31925,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 31925,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 34,
+            "maxDraws": 29,
+            "maxTriangulos": 28740,
+            "quadros": [
+              {
+                "draws": 29,
+                "triangulos": 28740,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 29,
+                "triangulos": 28740,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 29,
+                "triangulos": 28740,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 47.47378427744074,
+            "maxDraws": 46,
+            "maxTriangulos": 41493,
+            "quadros": [
+              {
+                "draws": 35,
+                "triangulos": 34821,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 43,
+                "triangulos": 41487,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 46,
+                "triangulos": 41493,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nome": "kaufhaus",
+        "alvo": {
+          "x": 4.5,
+          "z": 13.25
+        },
+        "vistas": [
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 34,
+            "maxDraws": 36,
+            "maxTriangulos": 32803,
+            "quadros": [
+              {
+                "draws": 36,
+                "triangulos": 32803,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 36,
+                "triangulos": 32803,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 36,
+                "triangulos": 32803,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 34,
+            "maxDraws": 37,
+            "maxTriangulos": 35124,
+            "quadros": [
+              {
+                "draws": 37,
+                "triangulos": 35124,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 35124,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 35124,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 34,
+            "maxDraws": 39,
+            "maxTriangulos": 35686,
+            "quadros": [
+              {
+                "draws": 39,
+                "triangulos": 35686,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 35686,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 35686,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 42.451598666218814,
+            "maxDraws": 44,
+            "maxTriangulos": 35216,
+            "quadros": [
+              {
+                "draws": 42,
+                "triangulos": 34486,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 42,
+                "triangulos": 34486,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 44,
+                "triangulos": 35216,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 34,
+            "maxDraws": 34,
+            "maxTriangulos": 32018,
+            "quadros": [
+              {
+                "draws": 34,
+                "triangulos": 32018,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 34,
+                "triangulos": 32018,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 34,
+                "triangulos": 32018,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 34,
+            "maxDraws": 33,
+            "maxTriangulos": 32234,
+            "quadros": [
+              {
+                "draws": 33,
+                "triangulos": 32234,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32234,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32234,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 52.97261484198428,
+            "maxDraws": 45,
+            "maxTriangulos": 40524,
+            "quadros": [
+              {
+                "draws": 43,
+                "triangulos": 40520,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 44,
+                "triangulos": 40522,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 45,
+                "triangulos": 40524,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 34,
+            "maxDraws": 38,
+            "maxTriangulos": 36124,
+            "quadros": [
+              {
+                "draws": 38,
+                "triangulos": 36124,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 38,
+                "triangulos": 36124,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 38,
+                "triangulos": 36124,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "celular": [
+      {
+        "nome": "home",
+        "alvo": "home",
+        "vistas": [
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 64,
+            "maxDraws": 61,
+            "maxTriangulos": 48391,
+            "quadros": [
+              {
+                "draws": 61,
+                "triangulos": 48391,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 61,
+                "triangulos": 48391,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 61,
+                "triangulos": 48391,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 64,
+            "maxDraws": 55,
+            "maxTriangulos": 44056,
+            "quadros": [
+              {
+                "draws": 55,
+                "triangulos": 44056,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 55,
+                "triangulos": 44056,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 55,
+                "triangulos": 44056,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 64,
+            "maxDraws": 56,
+            "maxTriangulos": 45908,
+            "quadros": [
+              {
+                "draws": 56,
+                "triangulos": 45908,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 56,
+                "triangulos": 45908,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 56,
+                "triangulos": 45908,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 38,
+            "maxDraws": 33,
+            "maxTriangulos": 30793,
+            "quadros": [
+              {
+                "draws": 33,
+                "triangulos": 30793,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 30793,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 30793,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 57.63751219925487,
+            "maxDraws": 43,
+            "maxTriangulos": 41455,
+            "quadros": [
+              {
+                "draws": 37,
+                "triangulos": 37423,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 37423,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 43,
+                "triangulos": 41455,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 38.438818099796215,
+            "maxDraws": 37,
+            "maxTriangulos": 37424,
+            "quadros": [
+              {
+                "draws": 37,
+                "triangulos": 37424,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 37424,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 37424,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 62.04961125662379,
+            "maxDraws": 58,
+            "maxTriangulos": 52066,
+            "quadros": [
+              {
+                "draws": 49,
+                "triangulos": 43893,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 53,
+                "triangulos": 48356,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 58,
+                "triangulos": 52066,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -12,
+              "y": 0,
+              "z": 1.2
+            },
+            "fov": 63.96021866426044,
+            "maxDraws": 65,
+            "maxTriangulos": 50981,
+            "quadros": [
+              {
+                "draws": 65,
+                "triangulos": 50981,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 65,
+                "triangulos": 50981,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 65,
+                "triangulos": 50981,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nome": "norte",
+        "alvo": {
+          "x": -6.7,
+          "z": -5.8
+        },
+        "vistas": [
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 64,
+            "maxDraws": 56,
+            "maxTriangulos": 46829,
+            "quadros": [
+              {
+                "draws": 56,
+                "triangulos": 46829,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 56,
+                "triangulos": 46829,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 56,
+                "triangulos": 46829,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 38,
+            "maxDraws": 30,
+            "maxTriangulos": 30064,
+            "quadros": [
+              {
+                "draws": 30,
+                "triangulos": 30064,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 30064,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 30064,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 38,
+            "maxDraws": 36,
+            "maxTriangulos": 32580,
+            "quadros": [
+              {
+                "draws": 36,
+                "triangulos": 32580,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 36,
+                "triangulos": 32580,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 36,
+                "triangulos": 32580,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 54.58877675608694,
+            "maxDraws": 46,
+            "maxTriangulos": 43578,
+            "quadros": [
+              {
+                "draws": 39,
+                "triangulos": 41093,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 43,
+                "triangulos": 41203,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 46,
+                "triangulos": 43578,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 38,
+            "maxDraws": 33,
+            "maxTriangulos": 32993,
+            "quadros": [
+              {
+                "draws": 33,
+                "triangulos": 32993,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32993,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32993,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 38,
+            "maxDraws": 33,
+            "maxTriangulos": 34321,
+            "quadros": [
+              {
+                "draws": 33,
+                "triangulos": 34321,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 34321,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 34321,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 38,
+            "maxDraws": 38,
+            "maxTriangulos": 38967,
+            "quadros": [
+              {
+                "draws": 35,
+                "triangulos": 37009,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 38,
+                "triangulos": 38967,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 38,
+                "triangulos": 38967,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": -6.7,
+              "y": 0,
+              "z": -5.8
+            },
+            "fov": 61.02512063763914,
+            "maxDraws": 56,
+            "maxTriangulos": 46205,
+            "quadros": [
+              {
+                "draws": 46,
+                "triangulos": 36502,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 53,
+                "triangulos": 41624,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 56,
+                "triangulos": 46205,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nome": "sul",
+        "alvo": {
+          "x": 13.8,
+          "z": 5.9
+        },
+        "vistas": [
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 38,
+            "maxDraws": 39,
+            "maxTriangulos": 34950,
+            "quadros": [
+              {
+                "draws": 39,
+                "triangulos": 34950,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 34950,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 34950,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 58.167584392861514,
+            "maxDraws": 53,
+            "maxTriangulos": 47760,
+            "quadros": [
+              {
+                "draws": 43,
+                "triangulos": 40751,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 47,
+                "triangulos": 43234,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 53,
+                "triangulos": 47760,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 63.95728569552085,
+            "maxDraws": 60,
+            "maxTriangulos": 53077,
+            "quadros": [
+              {
+                "draws": 60,
+                "triangulos": 53077,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 53077,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 60,
+                "triangulos": 53077,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 38,
+            "maxDraws": 37,
+            "maxTriangulos": 36598,
+            "quadros": [
+              {
+                "draws": 37,
+                "triangulos": 36598,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 36598,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 37,
+                "triangulos": 36598,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 38,
+            "maxDraws": 30,
+            "maxTriangulos": 31748,
+            "quadros": [
+              {
+                "draws": 30,
+                "triangulos": 31748,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 31748,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 30,
+                "triangulos": 31748,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 38,
+            "maxDraws": 28,
+            "maxTriangulos": 29346,
+            "quadros": [
+              {
+                "draws": 28,
+                "triangulos": 29346,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 28,
+                "triangulos": 29346,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 28,
+                "triangulos": 29346,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 38,
+            "maxDraws": 29,
+            "maxTriangulos": 28740,
+            "quadros": [
+              {
+                "draws": 29,
+                "triangulos": 28740,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 29,
+                "triangulos": 28740,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 29,
+                "triangulos": 28740,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 13.8,
+              "y": 0,
+              "z": 5.899999999999993
+            },
+            "fov": 54.68863982370229,
+            "maxDraws": 44,
+            "maxTriangulos": 43339,
+            "quadros": [
+              {
+                "draws": 32,
+                "triangulos": 32439,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 38,
+                "triangulos": 34827,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 44,
+                "triangulos": 43339,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nome": "kaufhaus",
+        "alvo": {
+          "x": 4.5,
+          "z": 13.25
+        },
+        "vistas": [
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 38,
+            "maxDraws": 35,
+            "maxTriangulos": 31155,
+            "quadros": [
+              {
+                "draws": 35,
+                "triangulos": 31155,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 31155,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 31155,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 38,
+            "maxDraws": 35,
+            "maxTriangulos": 32905,
+            "quadros": [
+              {
+                "draws": 35,
+                "triangulos": 32905,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 32905,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 35,
+                "triangulos": 32905,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 38,
+            "maxDraws": 39,
+            "maxTriangulos": 32947,
+            "quadros": [
+              {
+                "draws": 39,
+                "triangulos": 32947,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 32947,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 39,
+                "triangulos": 32947,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 46.468864022709354,
+            "maxDraws": 44,
+            "maxTriangulos": 35216,
+            "quadros": [
+              {
+                "draws": 41,
+                "triangulos": 34222,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 41,
+                "triangulos": 34222,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 44,
+                "triangulos": 35216,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 38,
+            "maxDraws": 33,
+            "maxTriangulos": 32016,
+            "quadros": [
+              {
+                "draws": 33,
+                "triangulos": 32016,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32016,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 33,
+                "triangulos": 32016,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 38,
+            "maxDraws": 31,
+            "maxTriangulos": 28181,
+            "quadros": [
+              {
+                "draws": 31,
+                "triangulos": 28181,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 31,
+                "triangulos": 28181,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 31,
+                "triangulos": 28181,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 60.4175833289476,
+            "maxDraws": 45,
+            "maxTriangulos": 40524,
+            "quadros": [
+              {
+                "draws": 41,
+                "triangulos": 38666,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 43,
+                "triangulos": 40520,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 45,
+                "triangulos": 40524,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          },
+          {
+            "ponto": {
+              "x": 4.5,
+              "y": 0,
+              "z": 13.250000000000028
+            },
+            "fov": 38,
+            "maxDraws": 38,
+            "maxTriangulos": 36124,
+            "quadros": [
+              {
+                "draws": 38,
+                "triangulos": 36124,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 38,
+                "triangulos": 36124,
+                "qualidade": "leve",
+                "reduzido": true
+              },
+              {
+                "draws": 38,
+                "triangulos": 36124,
+                "qualidade": "leve",
+                "reduzido": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }
