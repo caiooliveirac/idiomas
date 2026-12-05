@@ -250,9 +250,18 @@ export function reconciliar(st: CasaState, inv: Inventory): CasaState {
 
 // O salvo tem atraso (300 ms) e a aba desmonta ao trocar: a última versão fica em memória para que
 // voltar à aba antes da gravação não leia o estado antigo (e não repita uma visita já respondida).
+// Só vale enquanto a gravação está pendente: depois disso, o store (que a sincronização entre aparelhos
+// atualiza) volta a ser a fonte, para não gravar por cima do que outro aparelho mudou.
+export const CASA_PENDENTE_MS = 1500
 let recente: CasaState | null = null
+let limpar: ReturnType<typeof setTimeout> | null = null
 export const loadCasa = async (): Promise<CasaState> => recente || cleanCasa(await db.get(CASA_PATH).catch(() => null))
-export const saveCasa = (st: CasaState) => { recente = st; db.put(CASA_PATH, st, 300) }
+export const saveCasa = (st: CasaState) => {
+  recente = st
+  db.put(CASA_PATH, st, 300)
+  if (limpar) clearTimeout(limpar)
+  limpar = setTimeout(() => { recente = null; limpar = null }, CASA_PENDENTE_MS)
+}
 
 // ---------- sublocação do quarto da WG (primeiro negócio, packs/casa-untermiete.ts) ----------
 
