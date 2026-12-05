@@ -30,7 +30,7 @@ celular controle Abrir Diário completo
 celular controle Bolsa
 celular controle Inventário
 SHOT celular-diario-mesmo-canhoto.jpg
-celular controle 
+celular controle
 celular controle Ir à Uhrenwerkstatt Sommer
 celular caminhando Ir à Uhrenwerkstatt Sommer
 celular controle Entrar
@@ -56,7 +56,7 @@ celular controle Voltar
 celular controle Ler a inscrição sob a tampa
 celular controle Mais um minuto
 celular controle Continuar
-celular controle 
+celular controle
 celular controle Pistas e Bolsa
 celular controle Examinar na Bolsa
 SHOT celular-gravura-compartilhada.jpg
@@ -165,7 +165,7 @@ SHOT celular-reencontro-vitrine.jpg
 celular controle Voltar ao mundo
 celular conclusao-vitrine de-altstadt/werkstatt fim-vitrine
 celular controle Pistas e Bolsa
-celular controle 
+celular controle
 celular ir ao alvo zweiter-stuhl
 celular controle Pistas e Bolsa
 celular controle Zweiter Stuhl · café com Sommer

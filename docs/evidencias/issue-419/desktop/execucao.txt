@@ -26,7 +26,7 @@ desktop controle Abrir Diário completo
 desktop controle Bolsa
 desktop controle Inventário
 SHOT desktop-diario-mesmo-canhoto.jpg
-desktop controle 
+desktop controle
 desktop controle Ir à Uhrenwerkstatt Sommer
 desktop caminhando Ir à Uhrenwerkstatt Sommer
 SHOT desktop-oficina-entrada.jpg
@@ -55,7 +55,7 @@ desktop controle Voltar
 desktop controle Ler a inscrição sob a tampa
 desktop controle Mais um minuto
 desktop controle Continuar
-desktop controle 
+desktop controle
 desktop controle Pistas e Bolsa
 desktop controle Examinar na Bolsa
 SHOT desktop-gravura-compartilhada.jpg
@@ -182,7 +182,7 @@ SHOT desktop-reencontro-familia.jpg
 desktop controle Voltar ao mundo
 desktop conclusao-familia de-altstadt/werkstatt fim-familia
 desktop controle Pistas e Bolsa
-desktop controle 
+desktop controle
 desktop ir ao alvo zweiter-stuhl
 desktop controle Pistas e Bolsa
 desktop controle Zweiter Stuhl · café com Sommer
