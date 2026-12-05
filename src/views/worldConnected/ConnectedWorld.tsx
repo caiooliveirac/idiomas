@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { app } from '../../state'
 import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
@@ -7,10 +7,14 @@ import { byCode } from '../../lib/languages'
 import { useSessionHold } from '../../lib/sessionGuard'
 import { atlasNodes, reachableOnAtlas } from '../../lib/world/atlas'
 import { connectedCatalog, notebookRegion, regionPlants, worldPlaces } from '../../lib/world/regionCatalog'
-import { breadcrumb, placeById } from '../../lib/world/places'
+import { worldClockCounts, worldClockScope } from '../../lib/world/notebookClock'
+import { breadcrumb, establishmentId, placeById } from '../../lib/world/places'
 import { destinationForExit, loadLocation, saveLocation } from '../../lib/world/location'
 import { actOnStage, fairDoorAction, fairDoorOpen, loadStage, stageActions, stageObjective, stageTexts, stageView, type StageSnapshot } from '../../lib/world/story/bridge'
 import { FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, storyRegion } from '../../lib/world/story/sites'
+import { initialRail, railDestination, railRoutes, routeAt, type RailEvent, type RailRequest, type RailRouteId, type RailState } from '../../lib/world/travel/rail'
+import { confirmRailBoarding } from '../../lib/world/travel/boarding'
+import { TrainScene } from './TrainScene'
 import { ESQUECIDO_ID } from '../../lib/rpg/packs/relogio-esquecido'
 import { Adventure } from '../rpg/Adventure'
 import { StoryGuide, StoryPanel, type StoryFocus } from './StoryStage'
@@ -56,6 +60,14 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [mission, setMission] = useState<string | null>(null)
   const [localActivity, setLocalActivity] = useState<Interaction | null>(null)
   const [arrival, setArrival] = useState<number | null>(null)
+  const [rail, setRail] = useState<RailState>(initialRail)
+  const railRef = useRef<RailState>(initialRail)
+  const [arrivalRoute, setArrivalRoute] = useState<RailRouteId | null>(null)
+  const [boardError, setBoardError] = useState('')
+  const [boardAttempt, setBoardAttempt] = useState(0)
+  const [arrivalFailed, setArrivalFailed] = useState(false)
+  const arrivalBusy = useRef(false)
+  const railEvent = useCallback((event: RailEvent) => { engine.current?.railEvent(event) }, [])
   const [storySnapshot, setStorySnapshot] = useState<StageSnapshot | null>(null)
   const storyRef = useRef<StageSnapshot | null>(null)
   const [clock, setClock] = useState(() => new Date())
@@ -97,14 +109,16 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const missionLinks = regionalMissions?.length ? regionalMissions : worldFor(p.code, '', '#814434').missionNpcs
   const ready = state?.phase === 'ready' ? state : null
   const visiting = ready && ready.region.lang !== p.code
-  const modalOpen = !!activity || !!localActivity || atlas || !!storyTalk || guide || diary || refreshingStory || doorBusy
+  const countTime = worldClockCounts(p.code, ready?.region.lang, !!rail.trip, !!mission || !!activity && activity !== 'list')
+  useLayoutEffect(() => worldClockScope(p.code, countTime), [p.code, countTime])
+  const modalOpen = !!rail.trip || !!activity || !!localActivity || atlas || !!storyTalk || guide || diary || refreshingStory || doorBusy
   const shownPlace = placeById(worldPlaces, shownRegion.id)
   const destinationPlace = state?.phase === 'covering' || state?.phase === 'loading'
     ? placeById(worldPlaces, state.destination.id) : placeById(worldPlaces, start.id)
   const localEntry = localActivity && activityFor(localActivity.region.id, localActivity.target.id)
   const level = (lang: string) => app.global.langs[lang]?.level || 'A0'
   useSessionHold('mundo', !!activity && typeof activity === 'object')
-  useSessionHold('rpg-palco', !!storyTalk || diary || doorBusy || refreshingStory)
+  useSessionHold('rpg-palco', !!storyTalk || diary || doorBusy || refreshingStory || !!rail.trip)
 
   function closeActivity() {
     setActivity(null)
@@ -113,11 +127,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   }
 
   useEffect(() => {
-    if (!p.gameHome && !localActivity && !storyTalk && !guide && !diary) return
+    if (!p.gameHome && !localActivity && !storyTalk && !guide && !diary && !rail.trip) return
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = overflow }
-  }, [p.gameHome, !!localActivity, !!storyTalk, guide, diary])
+  }, [p.gameHome, !!localActivity, !!storyTalk, guide, diary, !!rail.trip])
 
   function closeLocalActivity() {
     setLocalActivity(null)
@@ -147,13 +161,54 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
 
   useEffect(() => {
     if (arrival === null) return
-    const timer = window.setTimeout(() => setArrival(null), 2600)
+    const timer = window.setTimeout(() => setArrival(null), arrivalRoute ? 5200 : 2600)
     return () => window.clearTimeout(timer)
-  }, [arrival])
+  }, [arrival, arrivalRoute])
+
+  // Intenção gravada antes de step. Se recarregar entre a gravação do Run e
+  // a entrada no vagão, o nó de chegada confirma a operação já executada.
+  useEffect(() => {
+    const trip = rail.trip
+    const instance = engine.current
+    if (trip?.phase !== 'boarding' || !ready || !instance || ready.region.id !== railRoutes[trip.route].from.regionId) return
+    let live = true
+    setBoardError('')
+    async function confirm() {
+      if (trip.request) {
+        const result = await confirmRailBoarding(trip)
+        if (!live || engine.current !== instance) return
+        updateStory(result.snapshot)
+        if (result.ok === false) { setBoardError(result.motivo); return }
+      }
+      if (live && engine.current === instance) instance.railEvent({ type: 'boarded' })
+    }
+    void confirm().catch(() => { if (live) setBoardError('A partida não foi confirmada. Tente novamente; a plataforma continua acessível.') })
+    return () => { live = false }
+  }, [rail.trip, ready?.visit, boardAttempt])
+
+  const tryArrival = useCallback(() => {
+    const instance = engine.current
+    const current = railRef.current.trip
+    if (!instance || current?.phase !== 'arriving' || arrivalBusy.current) return
+    arrivalBusy.current = true
+    setArrivalFailed(false)
+    void instance.travel(railDestination(current.route)).then(ok => {
+      if (engine.current !== instance) return
+      arrivalBusy.current = false
+      if (!ok && railRef.current.trip?.phase === 'arriving') setArrivalFailed(true)
+    })
+  }, [])
+  // Na recarga o motor primeiro restaura a plataforma; um desembarque que
+  // já estava em curso tenta montar o destino outra vez. Falha volta à
+  // plataforma com a intenção preservada e retry explícito, sem loop.
+  useEffect(() => {
+    if (rail.trip?.phase === 'arriving' && ready?.region.id === railRoutes[rail.trip.route].from.regionId && !arrivalFailed)
+      tryArrival()
+  }, [rail.trip, ready?.visit, arrivalFailed, tryArrival])
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || atlas) return
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || atlas || rail.trip) return
       if (event.key === 'Escape' && storyTalk) { event.preventDefault(); closeStory(); return }
       if (event.key === 'Escape' && diary) { event.preventDefault(); closeDiary(); return }
       if (event.key === 'Escape' && guide) { event.preventDefault(); closeGuide(); return }
@@ -172,16 +227,28 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       setRoutes(routes)
       const locationContext = { code: p.code, homeId: start.id, places, regions }
       const initialLocation = loadLocation(locationContext)
+      arrivalBusy.current = false
+      setArrivalFailed(false)
+      setBoardError('')
+      railRef.current = initialLocation.rail || initialRail
+      setRail(railRef.current)
       setShownRegion(regions.get(initialLocation.regionId))
       engine.current = createConnectedEngine({
         canvas: canvas.current, regions, locationContext, initialLocation,
-        onLocation: location => saveLocation(p.code, location),
+        onLocation(location) {
+          saveLocation(p.code, location)
+          const old = railRef.current
+          const next = location.rail || initialRail
+          if (old.trip && !next.trip && old.trip.phase === 'arriving' && location.regionId === railRoutes[old.trip.route].to.regionId)
+            setArrivalRoute(old.trip.route)
+          if (old !== next) { railRef.current = next; setRail(next) }
+        },
         antialias: false,
         variant: q => q === 'alta' ? 'high' : 'light',
         createFactory: renderer => worldVisualFactory(regions, renderer, () => projectionRef.current),
         targetAvailable: (region, target) => {
           if (!projectionRef.current.visible(region.id, target.id, target.kind)) return false
-          if (target.kind !== 'prop' || activityFor(region.id, target.id)) return true
+          if (target.kind !== 'prop' || activityFor(region.id, target.id) || routeAt(region.id, target.id)) return true
           // Props meramente decorativos não escondem o prompt de um morador vizinho.
           return storyEnabled && (region.props.some(p => p.id === target.id && p.appearance.light.startsWith('story/')) ||
             projectionRef.current.ambient(region.id, target.id))
@@ -239,7 +306,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
               if (latest.current === next) canvas.current?.focus({ preventScroll: true })
             })
           } else {
-            setArrival(null); setTalk(null); setLocalActivity(null); setStoryTalk(null); setGuide(false); setMission(null); setMarkedExit(null); setAtlas(false)
+            setArrival(null); setArrivalRoute(null); setTalk(null); setLocalActivity(null); setStoryTalk(null); setGuide(false); setMission(null); setMarkedExit(null); setAtlas(false)
           }
         },
         onNear: interaction => {
@@ -250,10 +317,12 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           const now = new Date()
           const prop = region.props.find(p => p.id === target.id)
           const storyTarget = prop?.appearance.light.startsWith('story/') ||
-            ['frau-sommer', 'herr-brandt'].includes(target.id) ||
+            ['frau-sommer', 'herr-brandt', 'nadia', 'ines', 'lucie'].includes(target.id) || !!routeAt(region.id, target.id) ||
             stageActions(storyRef.current, region.id, target.id, now).length > 0 ||
-            stageTexts(storyRef.current, region.id, target.id, now).length > 0
-          if (storyEnabled && storyTarget) {
+            // As saudações comuns francesas também têm glosa, mas não
+            // substituem os moradores de exercício da Campanha.
+            (target.kind !== 'resident' || region.lang !== 'fr') && stageTexts(storyRef.current, region.id, target.id, now).length > 0
+          if (routeAt(region.id, target.id) || storyEnabled && storyTarget) {
             setClock(now); setTalk(null); setStoryTalk(interaction)
           } else if (activityFor(interaction.region.id, interaction.target.id)) {
             setTalk(null)
@@ -280,7 +349,36 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       latest.current.region.id === interaction.region.id
   }
 
-  function study(interaction: Interaction, action: () => void) {
+  function board(request?: RailRequest) {
+    if (!storyTalk || !isCurrent(storyTalk) || railRef.current.trip) return false
+    const route = routeAt(storyTalk.region.id, storyTalk.target.id)
+    if (!route || app.global.current !== p.code || storyEnabled && !storyRef.current) return false
+    // Se o painel foi aberto antes de a leitura do save terminar, não
+    // embarcar sem aplicar a aresta que acabou de ficar disponível.
+    const required = stageActions(storyRef.current, storyTalk.region.id, storyTalk.target.id, new Date())
+      .some(a => a.interaction.tipo === 'viagem')
+    if (required && !request) return false
+    const ok = engine.current?.railEvent({ type: 'board', route, regionId: storyTalk.region.id, request })
+    if (ok) { setStoryTalk(null); setTalk(null); setArrivalRoute(null); setBoardError(''); setArrivalFailed(false) }
+    return !!ok
+  }
+  function walkToRail() {
+    const actual = latest.current
+    if (actual?.phase !== 'ready') return
+    const route = routeAt(actual.region.id)
+    if (!route) return
+    queuedWalk.current = railRoutes[route].from.target
+    setAtlas(false); setGuide(false); setTalk(null)
+    // Sem janela aberta, anda imediatamente; com atlas/guia, o effect
+    // de modalOpen espera a cena ser liberada.
+    if (!modalOpen) {
+      queuedWalk.current = null
+      engine.current?.goToTarget(railRoutes[route].from.target)
+      focusScene()
+    }
+  }
+
+  function study(interaction: Pick<Interaction, 'region' | 'visit'>, action: () => void) {
     if (isCurrent(interaction) && interaction.region.lang === p.code && app.global.current === p.code) action()
   }
 
@@ -328,7 +426,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     else p.onNotebook()
   }
 
-  function describe(interaction: Interaction) {
+  function describe(interaction: StoryFocus) {
     const { region, target } = interaction, ownNotebook = region.lang === p.code
     const local = activityFor(region.id, target.id)
     if (target.kind === 'door') {
@@ -345,7 +443,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       }
     }
     if (target.kind === 'prop') {
-      if (storyEnabled && (region.props.some(p => p.id === target.id && p.appearance.light.startsWith('story/')) ||
+      if (routeAt(region.id, target.id) || storyEnabled && (region.props.some(p => p.id === target.id && p.appearance.light.startsWith('story/')) ||
         stageTexts(storySnapshot, region.id, target.id, clock).length || stageActions(storySnapshot, region.id, target.id, clock).length))
         return { title: target.label || 'Detalhe da cidade', prompt: 'Examinar', line: undefined, task: undefined, action: undefined }
       return null
@@ -373,6 +471,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const localTitle = placeName()
   const canAtlas = !covered && !inside
   const showStory = storyEnabled && ready && storyRegion(ready.region)
+  const storyStudy = storyTalk?.target.kind === 'resident' ? describe(storyTalk)?.action : undefined
   const objective = stageObjective(storySnapshot)
   const links = <WorldStudyLinks stations={p.stations} npcs={p.npcs} missions={missionLinks}
     openMission={openMission} canStudy={() => app.global.current === p.code} onGo={visit} expanded={p.gameHome} />
@@ -395,6 +494,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         <button className="btn sm ghost" onClick={() => engine.current?.orbit(Math.PI / 4)} aria-label="Girar a câmera para a esquerda" disabled={covered}>↺</button>
         <button className="btn sm ghost" onClick={() => engine.current?.orbit(-Math.PI / 4)} aria-label="Girar a câmera para a direita" disabled={covered}>↻</button>
         <button className="btn sm ghost" onClick={() => engine.current?.setQuality(quality === 'leve' ? 'alta' : 'leve')} aria-pressed={quality === 'leve'} disabled={covered}>Leve</button>
+        {ready && routeAt(ready.region.id) && <button className="btn sm ghost" onClick={walkToRail}>Ir à estação</button>}
         {showStory && <button className="btn sm ghost" onClick={() => setGuide(true)} aria-haspopup="dialog" title={objective?.node.lugar}>Pistas e Bolsa</button>}
         {!!ready?.region.exits.length && <div className="connected-exits" role="group" aria-label="Caminhos e portas">
           {ready.region.exits.map(exit => (
@@ -407,7 +507,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         </div>}
       </div>
       {visiting && <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" inert={modalOpen}>
-        <span className="text-muted">Visitando · {byCode(p.code).pt} é seu idioma de estudo</span>
+        <span className="text-muted">Visitando · {byCode(p.code).pt} é seu idioma de estudo · aqui: {byCode(ready.region.lang).pt}</span>
         <button className="btn sm ghost" onClick={returnToNotebook}>Voltar ao meu caderno</button>
       </div>}
       <div className={`relative rounded-lg border border-line overflow-hidden select-none${p.gameHome ? ' connected-game-scene' : ''}`} style={{ background: '#253830' }} inert={modalOpen} aria-busy={covered}>
@@ -421,29 +521,41 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
               <strong lang={focus.target.label ? ready.region.lang : 'pt-BR'}>{card.title}</strong>
               {talk && <button className="btn sm ghost" onClick={() => setTalk(null)} aria-label="Fechar diálogo">✕</button>}
             </div>
+            {focus.target.kind === 'door' && ready.region.lang === 'fr' && !inside && <p className="text-xs text-muted">
+              {placeById(worldPlaces, establishmentId(ready.region.id, ready.region.exits.find(e => e.id === focus.target.id)?.lotId))?.labelPt}
+            </p>}
             {!talk && <div className="flex items-center gap-2 mt-2">
-              <button className="btn sm" onClick={() => engine.current?.interact()}>{card.prompt}</button>
+              <button className="btn sm" onClick={() => engine.current?.interact(focus.target)}>{card.prompt}</button>
               {!coarse && <span className="text-xs text-muted">F / Enter</span>}
             </div>}
             {talk && card.line && (
               <p className="mt-1" lang={ready.region.lang}>
                 {card.line}
-                {ready.region.lang === p.code && <button className="btn sm ghost ml-1" aria-label="Ouvir a fala"
-                  onClick={() => study(talk, () => { void speak([{ text: card.line }], p.code).catch(() => {}) })}>🔊</button>}
+                {<button className="btn sm ghost ml-1" aria-label="Ouvir a fala"
+                  onClick={() => { if (isCurrent(talk) && app.global.current === p.code) void speak([{ text: card.line }], ready.region.lang).catch(() => {}) }}>🔊</button>}
               </p>
             )}
+            {talk && card.line && ready.region.lang === 'fr' && stageTexts(storySnapshot, ready.region.id, focus.target.id, clock).map(t =>
+              <p key={t.texto} className="mt-1 text-xs text-muted">{t.glosa}</p>)}
             {talk && card.task && <p className="text-muted mt-1">{card.task}</p>}
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
           </div>
         )}
-        {showStory && objective && !storyTalk && !guide && <div className="connected-story-goal" role="status">
+        {showStory && objective && !storyTalk && !guide && arrival === null && <div className="connected-story-goal" role="status">
           <span>{objective.title}</span><b lang={objective.node.regiao.startsWith('fr-') ? 'fr' : 'de'}>{objective.node.lugar}</b>
         </div>}
-        {ready && arrival === ready.visit && shownPlace && <div className="connected-arrival" aria-hidden="true">
+        {ready && arrival === ready.visit && shownPlace && <div className="connected-arrival" role="status" aria-live="polite">
           <span className="connected-arrival-kicker">Você chegou</span>
-          <strong lang={shownPlace.lang}>{localTitle}</strong>
-          <span>{shownPlace.labelPt}</span>
-          <small lang={shownPlace.lang}>{breadcrumb(worldPlaces, shownPlace.id)}</small>
+          {arrivalRoute ? <>
+            <strong lang={railRoutes[arrivalRoute].to.lang}>{railRoutes[arrivalRoute].to.sign}</strong>
+            <span>{railRoutes[arrivalRoute].to.labelPt}</span>
+            <small lang={railRoutes[arrivalRoute].scene.chegada.lingua}>{railRoutes[arrivalRoute].scene.chegada.texto}</small>
+            <small>{railRoutes[arrivalRoute].scene.chegada.glosa}</small>
+          </> : <>
+            <strong lang={shownPlace.lang}>{localTitle}</strong>
+            <span>{shownPlace.labelPt}</span>
+            <small lang={shownPlace.lang}>{breadcrumb(worldPlaces, shownPlace.id)}</small>
+          </>}
         </div>}
         {slowNotice && p.onFallback2d && ready && arrival === null && <div className="connected-slow flex flex-wrap items-center gap-1.5 text-xs" role="status">
           <span>Desempenho baixo neste aparelho.</span>
@@ -496,11 +608,17 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         </Suspense>
       </GameWindow>}
       {storyTalk && ready && isCurrent(storyTalk) && <StoryPanel key={`${storyTalk.visit}:${storyTalk.target.id}`} interaction={storyTalk} snapshot={storySnapshot}
-        now={clock} close={closeStory} onSnapshot={updateStory} walk={walkStory} />}
+        now={clock} close={closeStory} onSnapshot={updateStory} walk={walkStory} board={board}
+        studyAction={storyStudy && { label: storyStudy.label, run: () => { closeStory(); storyStudy.run() } }} />}
       {guide && ready && <StoryGuide snapshot={storySnapshot} now={clock} region={ready.region} close={closeGuide} walk={walkStory} openDiary={() => { setGuide(false); setDiary(true) }}
         inspect={(id,name) => { setGuide(false); setStoryTalk({ region: ready.region, visit: ready.visit, target: { id, label: name, kind: 'prop' } }) }} />}
       {diary && <Adventure lang={p.code} initialStoryId={ESQUECIDO_ID} onClose={closeDiary} />}
-      {atlas && ready && <WorldAtlas region={ready.region} links={routes} close={() => toggleAtlas(false)} walk={markExit} travel={travelFromAtlas} />}
+      {rail.trip && <TrainScene rail={rail} available={!!ready} event={railEvent}
+        error={boardError} retry={arrivalFailed} retryArrival={tryArrival}
+        retryBoarding={() => setBoardAttempt(n => n + 1)} cancelTrip={() => {
+          railEvent({ type: 'cancel' }); setBoardError(''); setArrivalFailed(false); focusScene()
+        }} />}
+      {atlas && ready && <WorldAtlas region={ready.region} links={routes} close={() => toggleAtlas(false)} walk={markExit} travel={travelFromAtlas} railway={walkToRail} />}
     </section>
   )
 }

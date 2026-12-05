@@ -1,0 +1,11 @@
+locator.waitFor: Timeout 150000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Ir à estação', exact: true }) to be visible
+
+    at tap (/work/repo/scripts/world/rail-381-artifact.mjs:36:32)
+    at /work/repo/scripts/world/rail-381-artifact.mjs:53:9 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Ir à estação', exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}

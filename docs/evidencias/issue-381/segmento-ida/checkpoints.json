@@ -1,0 +1,559 @@
+[
+  {
+    "stage": "atravessou-fronteira",
+    "location": {
+      "version": 1,
+      "placeId": "fr-saint-claire",
+      "regionId": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "z": 18.4
+      },
+      "yaw": 3.141592653589793,
+      "returns": [
+        {
+          "kind": "visit",
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -28.7,
+            "z": 8.5
+          },
+          "yaw": 2.4116929054588976
+        }
+      ],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "archives",
+      "flags": [
+        "re-saint-claire"
+      ],
+      "checkpoint": "archives",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem"
+      ]
+    }
+  },
+  {
+    "stage": "gare-saint-claire",
+    "location": {
+      "version": 1,
+      "placeId": "fr-saint-claire",
+      "regionId": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "z": 18.4
+      },
+      "yaw": 3.141592653589793,
+      "returns": [
+        {
+          "kind": "visit",
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -28.7,
+            "z": 8.5
+          },
+          "yaw": 2.4116929054588976
+        }
+      ],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "archives",
+      "flags": [
+        "re-saint-claire"
+      ],
+      "checkpoint": "archives",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem"
+      ]
+    }
+  },
+  {
+    "stage": "pista-em-maos",
+    "location": {
+      "version": 1,
+      "placeId": "de-altstadt",
+      "regionId": "de-altstadt",
+      "point": {
+        "x": -32.1,
+        "z": 12.3
+      },
+      "yaw": -0.1593516409039766,
+      "returns": []
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "trem",
+      "flags": [
+        "re-saint-claire"
+      ],
+      "checkpoint": "trem",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro"
+      ]
+    }
+  },
+  {
+    "stage": "reload-plataforma-francesa",
+    "location": {
+      "version": 1,
+      "placeId": "fr-saint-claire",
+      "regionId": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "z": 18.4
+      },
+      "yaw": 3.141592653589793,
+      "returns": [
+        {
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -28.7,
+            "z": 8.5
+          },
+          "yaw": 2.4116929054588976,
+          "kind": "visit"
+        }
+      ],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "archives",
+      "flags": [
+        "re-saint-claire"
+      ],
+      "checkpoint": "archives",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem"
+      ]
+    }
+  },
+  {
+    "stage": "segredo-descoberto",
+    "location": {
+      "version": 1,
+      "placeId": "fr-saint-claire",
+      "regionId": "fr-saint-claire",
+      "point": {
+        "x": -11.7,
+        "z": 1.6500000000000001
+      },
+      "yaw": 1.5707963267948966,
+      "returns": [
+        {
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -28.7,
+            "z": 8.5
+          },
+          "yaw": 2.4116929054588976,
+          "kind": "visit"
+        }
+      ],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "archives",
+      "flags": [
+        "re-saint-claire",
+        "re-minuto-nosso"
+      ],
+      "checkpoint": "archives",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-album-ajuda",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "descobrir uma lembrança no verso de uma foto",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1,
+        "re-photo-quai": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem",
+        "quest:relogio-esquecido@1:re-album"
+      ]
+    }
+  },
+  {
+    "stage": "vagao-antes-reload",
+    "location": {
+      "version": 1,
+      "placeId": "de-altstadt",
+      "regionId": "de-altstadt",
+      "point": {
+        "x": -28.7,
+        "z": 8.5
+      },
+      "yaw": 2.4116929054588976,
+      "returns": [],
+      "rail": {
+        "version": 1,
+        "seen": false,
+        "trip": {
+          "route": "freiburg-saint-claire",
+          "phase": "aboard",
+          "announced": true,
+          "detail": "passenger"
+        }
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "archives",
+      "flags": [
+        "re-saint-claire"
+      ],
+      "checkpoint": "archives",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem"
+      ]
+    }
+  },
+  {
+    "stage": "vagao-depois-reload",
+    "location": {
+      "version": 1,
+      "placeId": "de-altstadt",
+      "regionId": "de-altstadt",
+      "point": {
+        "x": -28.7,
+        "z": 8.5
+      },
+      "yaw": 2.4116929054588976,
+      "returns": [],
+      "rail": {
+        "version": 1,
+        "seen": false,
+        "trip": {
+          "route": "freiburg-saint-claire",
+          "phase": "aboard",
+          "announced": true,
+          "detail": "passenger"
+        }
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "archives",
+      "flags": [
+        "re-saint-claire"
+      ],
+      "checkpoint": "archives",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem"
+      ]
+    }
+  }
+]

@@ -3,6 +3,7 @@
 import { createNavigation } from './navigation'
 import { placeById, type Places } from './places'
 import type { Point, RegionDef, RegionExit } from './region'
+import { reduceRail, sanitizeRail, type RailState } from './travel/rail'
 import { outsideExits } from './regionValidation'
 
 export const LOCATION_VERSION = 1
@@ -19,6 +20,7 @@ export interface ReturnPoint extends LocationPoint { kind: 'visit' | 'door' }
 export interface WorldLocation extends LocationPoint {
   version: typeof LOCATION_VERSION
   returns: ReturnPoint[]
+  rail?: RailState
 }
 export interface LocationContext {
   regions: ReadonlyMap<string, RegionDef>
@@ -83,7 +85,8 @@ export function sanitizeLocation(raw: unknown, ctx: LocationContext): WorldLocat
   const door = doorReturn(region, ctx.regions)
   if (region.kind === 'interior' && (!door || !isSafePoint(ctx.regions.get(door.regionId), door.point))) return homeLocation(ctx)
   if (door) returns.push(door)
-  return { version: LOCATION_VERSION, ...current, returns }
+  const rail = sanitizeRail(raw.rail, current.regionId, ctx.regions)
+  return { version: LOCATION_VERSION, ...current, returns, ...(rail ? { rail } : {}) }
 }
 
 /** Chamada somente após a montagem confirmar o destino; falhas não empilham nem perdem a origem.
@@ -100,7 +103,10 @@ export function arrive(previous: WorldLocation, region: RegionDef, at: Point, ya
   }
   const door = doorReturn(region, ctx.regions)
   if (door) returns.push(door)
-  return { version: LOCATION_VERSION, ...locationPoint(region, at, yaw), returns }
+  // Ao confirmar o mount do destino ferroviário, grava local E fim da
+  // viagem no mesmo documento. Um rollback continua com a viagem pendente.
+  const rail = previous.rail && reduceRail(previous.rail, { type: 'arrived', regionId: region.id })
+  return { version: LOCATION_VERSION, ...locationPoint(region, at, yaw), returns, ...(rail ? { rail } : {}) }
 }
 
 export function notebookDestination(location: WorldLocation, ctx: LocationContext): Destination {

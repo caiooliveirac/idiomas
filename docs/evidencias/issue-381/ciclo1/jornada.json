@@ -1,0 +1,128 @@
+{
+  "perfil": "livre-de-celular",
+  "chromium": "159.0.8154.6",
+  "renderer": "Chromium WebGL/SwiftShader por software; sem GPU física",
+  "glosas": "alemão A1 / francês B1",
+  "passos": [
+    {
+      "nome": "vagao-antes-reload",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.7,
+          "z": 8.5
+        },
+        "yaw": -1.5393601454367094,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": false,
+          "trip": {
+            "route": "freiburg-saint-claire",
+            "phase": "aboard",
+            "announced": true,
+            "detail": "passenger"
+          }
+        }
+      },
+      "run": null
+    },
+    {
+      "nome": "vagao-depois-reload",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.7,
+          "z": 8.5
+        },
+        "yaw": -1.5393601454367094,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": false,
+          "trip": {
+            "route": "freiburg-saint-claire",
+            "phase": "aboard",
+            "announced": true,
+            "detail": "passenger"
+          }
+        }
+      },
+      "run": null
+    },
+    {
+      "nome": "gare-saint-claire",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "z": 18.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "visit",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": -1.5393601454367094
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": null
+    },
+    {
+      "nome": "haltestelle-retorno",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -26,
+          "z": 9.5
+        },
+        "yaw": 3.141592653589793,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": null
+    }
+  ],
+  "capturas": [
+    "docs/evidencias/issue-381/ciclo1/livre-de-celular-01-painel-livre.jpg",
+    "docs/evidencias/issue-381/ciclo1/livre-de-celular-02-vagao.jpg",
+    "docs/evidencias/issue-381/ciclo1/livre-de-celular-03-chegada-saint-claire.jpg",
+    "docs/evidencias/issue-381/ciclo1/livre-de-celular-03-gare-canvas.jpg",
+    "docs/evidencias/issue-381/ciclo1/livre-de-celular-05-painel-volta-livre.jpg"
+  ],
+  "errosCaptura": [
+    {
+      "name": "06-chegada-freiburg",
+      "error": "page.screenshot: Timeout 25000ms exceeded.\nCall log:\n  - taking page screenshot\n    - disabled all CSS animations\n"
+    },
+    {
+      "name": "06-haltestelle-canvas",
+      "error": "locator.evaluate: Target page, context or browser has been closed"
+    }
+  ],
+  "observacoes": [],
+  "resultado": "falhou",
+  "erro": "page.evaluate: Target page, context or browser has been closed\n    at doc (/work/repo/scripts/world/story-381-e2e.mjs:44:21)\n    at sameRun (/work/repo/scripts/world/story-381-e2e.mjs:50:58)\n    at /work/repo/scripts/world/story-381-e2e.mjs:219:11",
+  "errosPagina": []
+}

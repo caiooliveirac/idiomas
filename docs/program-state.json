@@ -396,7 +396,7 @@
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
       "prs": [],
-      "next": "#317: r2t5 materializar trem Haltestelle ↔ Gare, ato francês e retorno; r2t6/7 direção da jornada, benchmark físico e revisão antes de publicar"
+      "next": "#317: r2t6 jogar e dirigir o fluxo completo (trem, ato francês e reencontro entregues em #381/D-96); r2t7 revisão independente, benchmark físico antes de publicação"
     }
   ]
 }

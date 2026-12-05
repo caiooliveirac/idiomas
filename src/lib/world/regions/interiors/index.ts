@@ -3,6 +3,7 @@ import { connectInterior } from '../../doors'
 import type { RegionDef, RegionLot } from '../../region'
 import type { RegionAssets } from '../../regionValidation'
 import { antiquariat, leseraum, werkstatt, weinstube, STORY_ASSETS } from './story'
+import { archives, bibliotheque, boulangerie } from './saint-claire'
 import { apotheke } from './apotheke'
 
 export const INTERIOR_ASSETS: RegionAssets = {
@@ -23,6 +24,9 @@ const registrations: readonly Registration[] = [
   { parent: 'de-altstadt', lotId: 'antiquariat', make: antiquariat },
   { parent: 'de-altstadt', lotId: 'antiquariat-archiv', make: leseraum },
   { parent: 'de-altstadt', lotId: 'gasthaus', make: weinstube },
+  { parent: 'fr-saint-claire', lotId: 'archives', make: archives },
+  { parent: 'fr-saint-claire', lotId: 'bibliotheque', make: bibliotheque },
+  { parent: 'fr-saint-claire', lotId: 'boulangerie', make: boulangerie },
 ]
 
 export function withInteriors(outdoors: readonly RegionDef[]): RegionDef[] {

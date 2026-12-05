@@ -1,0 +1,96 @@
+celular-vitrine REGIÃO de-altstadt
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR re-canhoto-47
+celular-vitrine AÇÃO Pegar e ler o canhoto no banco
+celular-vitrine recebida Pegar e ler o canhoto no banco
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine AÇÃO Ir à Uhrenwerkstatt Sommer
+celular-vitrine recebida Ir à Uhrenwerkstatt Sommer
+celular-vitrine REGIÃO de-altstadt/werkstatt
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR frau-sommer
+celular-vitrine AÇÃO Perguntar sobre o relógio nº 47
+celular-vitrine recebida Perguntar sobre o relógio nº 47
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine AÇÃO Ir à saída
+celular-vitrine recebida Ir à saída
+celular-vitrine REGIÃO de-altstadt
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR consulta-47
+celular-vitrine AÇÃO Ler a cópia na caixa externa (nº 47)
+celular-vitrine recebida Ler a cópia na caixa externa (nº 47)
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine PASSO pista-em-maos de-altstadt trem undefined
+celular-vitrine AÇÃO Ir à estação
+celular-vitrine recebida Ir à estação
+celular-vitrine CAPTURA 01-painel-partidas
+celular-vitrine AÇÃO Ler o painel e embarcar
+celular-vitrine recebida Ler o painel e embarcar
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Falar com passageiro
+celular-vitrine recebida Falar com passageiro
+celular-vitrine AÇÃO Olhar pela janela
+celular-vitrine recebida Olhar pela janela
+celular-vitrine AÇÃO Falar com passageiro
+celular-vitrine recebida Falar com passageiro
+celular-vitrine CAPTURA 02-vagao
+celular-vitrine PASSO vagao-antes-reload de-altstadt archives aboard
+celular-vitrine PASSO vagao-depois-reload de-altstadt archives aboard
+celular-vitrine AÇÃO Desembarcar
+celular-vitrine recebida Desembarcar
+celular-vitrine REGIÃO fr-saint-claire
+celular-vitrine PASSO gare-saint-claire fr-saint-claire archives undefined
+celular-vitrine CAPTURA 03-chegada-saint-claire
+celular-vitrine PASSO atravessou-fronteira fr-saint-claire archives undefined
+celular-vitrine AÇÃO Mapa-múndi
+celular-vitrine recebida Mapa-múndi
+celular-vitrine CAPTURA 03-atlas
+celular-vitrine AÇÃO Fechar
+celular-vitrine recebida Fechar
+celular-vitrine REGIÃO fr-saint-claire
+celular-vitrine PASSO reload-plataforma-francesa fr-saint-claire archives undefined
+celular-vitrine AÇÃO Ir à Bibliothèque
+celular-vitrine recebida Ir à Bibliothèque
+celular-vitrine REGIÃO fr-saint-claire/fr-bibliotheque
+celular-vitrine AÇÃO Visitar a biblioteca e o álbum
+celular-vitrine recebida Visitar a biblioteca e o álbum
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR photo-quai-verso
+celular-vitrine AÇÃO Virar a foto e levar uma cópia
+celular-vitrine recebida Virar a foto e levar uma cópia
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine AÇÃO Ir à saída
+celular-vitrine recebida Ir à saída
+celular-vitrine REGIÃO fr-saint-claire
+celular-vitrine PASSO segredo-descoberto fr-saint-claire archives undefined
+celular-vitrine AÇÃO Ir à Archives · Saint-Claire
+celular-vitrine recebida Ir à Archives · Saint-Claire

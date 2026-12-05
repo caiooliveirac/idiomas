@@ -13,7 +13,7 @@ import { levelForCefr, type PilotLine } from '../../rpg/pilotLines'
 import { logEvent, type Modality } from '../../events'
 import { ondeEsta } from '../../rpg/routines'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
-import { FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, physicalRegion, physicalTarget, residentAt, residentBell, residentInfo } from './sites'
+import { BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, physicalRegion, physicalTarget, residentAt, residentBell, residentInfo } from './sites'
 import type { StageAmbient, StageCondition, StageInteraction, StageText } from './types'
 
 const stories = Object.fromEntries([ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, 'cidade-minka'].map(id => [id, storyOf(id, 'A0')!]))
@@ -82,6 +82,10 @@ export function stageView(s: StageSnapshot | null, now: Date) {
   visibility.set(key(`${FREIBURG}/werkstatt`, RE_ITEM.postal), false)
   visibility.set(key(`${FREIBURG}/werkstatt`, 'zweiter-stuhl'), false)
   const initial = s?.runs[ESQUECIDO_ID]
+  visibility.set(key(BIBLIOTHEQUE, 'photo-quai-verso'), initial?.no === 'album' || !!initial?.flags.includes(RE_FATO.segredo))
+  visibility.set(key(BOULANGERIE, RE_ITEM.carta), !!s && initial?.no === 'carta' && count(s.inv, RE_ITEM.carta) > 0)
+  visibility.set(key(BOULANGERIE, 'enveloppe-messager'), initial?.no === 'boulangerie')
+  visibility.set(key(BOULANGERIE, 'relogio-perto-petrin'), !!initial?.flags.includes(RE_FATO.familia))
   visibility.set(key(FREIBURG, 'banco-parada'), initial?.no === 'chegada' && !!s?.inv.ops.includes('quest:' + ESQUECIDO_ID + '@1:re-canhoto'))
   for (const m of PLAN.mudancas) {
     if (!conditionMatches(m.quando, s)) continue
@@ -128,7 +132,7 @@ function locationMatches(i: StageInteraction, s: StageSnapshot, region: string, 
     // campainha de casa; sem forçar o NPC a ficar no local de trabalho.
     const workplace = physicalRegion(i.local)
     const inGermanStory = PLAN.locais[i.local].regiao === FREIBURG
-    const here = workplace === region || inGermanStory && (region === FREIBURG || region === `${FREIBURG}/gasthaus`)
+    const here = workplace === region || inGermanStory && (region === FREIBURG || region === `${FREIBURG}/gasthaus`) || !inGermanStory && region === SAINT_CLAIRE
     if (id === i.porRotina && here && residentAt(id, region, now)) return true
     if (region === FREIBURG && residentBell(id, now) === i.porRotina && i.porRotina === 'herr-brandt') return true
     return false
@@ -177,7 +181,8 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   if (s) {
     const bell = residentBell(target, now)
     const npc = bell || target
-    const here = (local: string) => physicalRegion(local) === region || !!bell && region === FREIBURG
+    const here = (local: string) => physicalRegion(local) === region || !!bell && region === FREIBURG ||
+      region === SAINT_CLAIRE && PLAN.locais[local].regiao === SAINT_CLAIRE && residentAt(npc, region, now)
     const greeting = PLAN.mudancas.find(m => m.alvo === npc && here(m.local) && m.efeito.tipo === 'saudacao' && conditionMatches(m.quando, s))
     if (greeting?.efeito.tipo === 'saudacao') out.push(greeting.efeito.fala)
     else if (npc === 'herr-brandt' && s.bonds.bonds[npc]?.memoria.some(m => m.fato === 're-encontrou-canhoto')) {
@@ -194,16 +199,39 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
         (revisit.quest === ESQUECIDO_POSTAL_ID && !postalReady(s))) continue
       if (!out.some(t => t.texto === revisit.fala.texto)) out.push(revisit.fala)
     }
-    if (region === FREIBURG && target === 'painel-partidas' && s.runs[ESQUECIDO_ID].flags.includes(RE_FATO.pista)) out.push(PLAN.viagens[0].painel)
     if (target === 'banco-parada') {
       const text = PLAN.cenas[0].momentos[0].interacoes[1].retomada?.texto
       if (text) out.push(text)
     }
   }
+  if (!out.length && (region === SAINT_CLAIRE || region.startsWith(SAINT_CLAIRE + '/'))) {
+    const text = FRENCH_DETAILS[target]
+    if (text) out.push({ lingua: 'fr', texto: text[0], glosa: text[1] })
+  }
   return out
 }
 
+// Falas e detalhes de vida também existem sem uma quest em andamento.
+const FRENCH_DETAILS: Record<string, readonly [string, string]> = {
+  camille: ['Bonjour ! En terrasse ou à l’intérieur ?', 'Olá! Na varanda ou lá dentro?'],
+  lucie: ['Bonjour ! Les baguettes sortent du four.', 'Olá! As baguetes estão saindo do forno.'],
+  nadia: ['Bonjour ! Vous cherchez un document ?', 'Olá! Procura algum documento?'],
+  ines: ['Bonjour ! Vous aimez les romans policiers ?', 'Olá! Gosta de romances policiais?'],
+  malik: ['Salut ! On enregistre l’émission du matin.', 'Oi! Estamos gravando o programa da manhã.'],
+  jeanne: ['Bonjour ! Le concert commence à midi.', 'Olá! O concerto começa ao meio-dia.'],
+  mathis: ['Salut ! Le chemin des champs passe par le vieux pont.', 'Oi! O caminho dos campos passa pela velha ponte.'],
+  'registre-archives': ['Registres de Saint-Claire. Consultation sur place.', 'Registros de Saint-Claire. Consulta no local.'],
+  tirages: ['Tirages de photographies du quartier.', 'Cópias de fotografias do bairro.'],
+  pains: ['Pain de campagne et baguettes.', 'Pão rústico e baguetes.'],
+  'caixa-recados': ['Messages pour Lucie. Merci de laisser votre nom.', 'Recados para Lucie. Por favor, deixe seu nome.'],
+  'mesa-choix': ['Deux tasses, près de la fenêtre.', 'Duas xícaras, perto da janela.'],
+  'photo-quai-verso': ['Un quai, deux amies, 1987.', 'Uma plataforma, duas amigas, 1987.'],
+}
+
 export function stageHint(s: StageSnapshot | null, target: string, now: Date) {
+  if (['door-archives', 'ficha-contact'].includes(target)) return residentInfo('nadia', now)
+  if (['door-boulangerie', 'caixa-recados'].includes(target)) return residentInfo('lucie', now)
+  if (target === 'door-bibliotheque') return residentInfo('ines', now)
   if (['campainha', 'door-werkstatt'].includes(target)) return residentInfo('frau-sommer', now)
   if (['brandt-campainha', 'door-antiquariat'].includes(target)) return residentInfo('herr-brandt', now)
   if (target === FAIR_DOOR && s?.runs[ESQUECIDO_ID].no === 'leseraum')
@@ -288,8 +316,6 @@ async function execute(req: StageRequest, clock: () => Date): Promise<Result> {
     texts: [a.interaction.texto, a.interaction.resposta].filter(Boolean), gained, saved: (await Promise.all(writes)).every(Boolean) }
 }
 
-// t5 consome as arestas de viagem com este mesmo seletor e executa a transição
-// espacial. t4 deixa o painel/registro como ponto de passagem, sem avançar a
-// viagem enquanto não existe um desembarque narrativo real.
+// Portas e trem usam o mesmo seletor de arestas do palco.
 export const fairDoorAction = (s: StageSnapshot | null, region: string, id: string, now: Date) =>
   stageActions(s, region, id, now).find(a => a.interaction.tipo === 'porta' && (region === READING_ROOM ? id === FAIR_EXIT : id === FAIR_DOOR))

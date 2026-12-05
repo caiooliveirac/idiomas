@@ -1,0 +1,173 @@
+{
+  "perfil": "celular-vitrine",
+  "chromium": "159.0.8154.6",
+  "renderer": "Chromium WebGL/SwiftShader por software; sem GPU física",
+  "glosas": "alemão A1 / francês B1",
+  "passos": [
+    {
+      "nome": "reuniao-confirmada",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "z": -0.43244914724479133
+        },
+        "yaw": 1.9509959947822582,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "fim-vitrine",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso",
+          "re-carta-lida",
+          "re-emprestimo-vitrine",
+          "re-reencontro"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-lucie-ajuda",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "entender o que a neta autoriza",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-vitrine-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o destino da peça em empréstimo",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1
+      },
+      "render": {
+        "region": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "y": 0,
+          "z": -0.43244914724479133
+        },
+        "visit": 2,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt/werkstatt",
+          "regionId": "de-altstadt/werkstatt",
+          "point": {
+            "x": 2.2942103845958233,
+            "z": -0.43244914724479133
+          },
+          "yaw": 1.9509959947822582,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -28.5,
+                "z": -10.1
+              },
+              "yaw": 0
+            }
+          ],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 39,
+        "triangles": 22650
+      }
+    }
+  ],
+  "capturas": [],
+  "errosCaptura": [],
+  "observacoes": [],
+  "retomada": null,
+  "resultado": "segmento-ok",
+  "segmento": "reuniao-confirmada",
+  "errosPagina": []
+}

@@ -1,0 +1,35 @@
+livre-de-celular REGIÃO de-altstadt
+livre-de-celular AÇÃO Ir à estação
+livre-de-celular CAPTURA 01-painel-livre
+livre-de-celular AÇÃO Embarcar para Saint-Claire
+livre-de-celular AÇÃO Falar com passageiro
+livre-de-celular AÇÃO Olhar pela janela
+livre-de-celular AÇÃO Falar com passageiro
+livre-de-celular CAPTURA 02-vagao
+livre-de-celular PASSO vagao-antes-reload de-altstadt undefined aboard
+livre-de-celular PASSO vagao-depois-reload de-altstadt undefined aboard
+livre-de-celular AÇÃO Desembarcar
+livre-de-celular REGIÃO fr-saint-claire
+livre-de-celular PASSO gare-saint-claire fr-saint-claire undefined undefined
+livre-de-celular CAPTURA 03-chegada-saint-claire
+livre-de-celular CAPTURA 03-gare-canvas
+livre-de-celular AÇÃO Ir à estação
+livre-de-celular CAPTURA 05-painel-volta-livre
+livre-de-celular AÇÃO Embarcar para Freiburg
+livre-de-celular AÇÃO Pular viagem
+livre-de-celular REGIÃO de-altstadt
+livre-de-celular PASSO haltestelle-retorno de-altstadt undefined undefined
+livre-de-celular CAPTURA 06-chegada-freiburg
+livre-de-celular foto falhou 06-chegada-freiburg page.screenshot: Timeout 25000ms exceeded.
+Call log:
+  - taking page screenshot
+    - disabled all CSS animations
+
+livre-de-celular CAPTURA 06-haltestelle-canvas
+livre-de-celular foto falhou 06-haltestelle-canvas locator.evaluate: Target page, context or browser has been closed
+page.evaluate: Target page, context or browser has been closed
+    at doc (/work/repo/scripts/world/story-381-e2e.mjs:44:21)
+    at sameRun (/work/repo/scripts/world/story-381-e2e.mjs:50:58)
+    at /work/repo/scripts/world/story-381-e2e.mjs:219:11 {
+  log: []
+}

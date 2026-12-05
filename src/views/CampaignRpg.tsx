@@ -18,6 +18,7 @@ import { useQuests } from './CampaignDepth'
 import World3D, { type World3DProps } from './World3D'
 import { OpeningWorld } from './world3d/OpeningWorld'
 import type { ConnectedWorldProps } from './worldConnected/ConnectedWorld'
+import { worldClockScope } from '../lib/world/notebookClock'
 import { initialWorldView, rememberWorldView, type WorldView } from '../lib/world/viewMode'
 import { leechBoss } from '../lib/game/leech'
 import { stations, npcs } from '../lib/game/city'
@@ -206,6 +207,12 @@ function CampaignWorld(p: World3DProps) {
     }).catch(() => { if (live) setFailure('O Mundo (beta) não abriu neste aparelho.') })
     return () => { live = false }
   }, [view, Beta, failure])
+
+  // Se o beta falhar, a vista legada continua com o contador de tempo
+  // normal, mesmo que a preferência guardada ainda seja beta.
+  useEffect(() => {
+    if (view === 'beta' && failure) return worldClockScope(p.code, true)
+  }, [view, failure, p.code])
 
   function choose(next: WorldView, current: WorldView) {
     if (next === view && current === next && !failure) return

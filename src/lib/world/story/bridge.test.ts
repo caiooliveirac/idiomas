@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { actOnStage, conditionMatches, fairDoorOpen, fairDoorText, loadStage, stageActions, stageTexts, stageView } from './bridge'
-import { ANTIQUE, FAIR_DOOR, FAIR_EXIT, FREIBURG, INN, READING_ROOM, WORKSHOP, physicalRegion, physicalTarget, residentAt } from './sites'
+import { ARCHIVES, BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, ANTIQUE, FAIR_DOOR, FAIR_EXIT, FREIBURG, INN, READING_ROOM, WORKSHOP, physicalRegion, physicalTarget, residentAt } from './sites'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, RE_FATO as F, RE_ITEM as I } from '../../rpg/packs/relogio-esquecido'
 import { loadAdventure, saveAdventure, loadProvenance, loadBonds, questPath } from '../../rpg/save'
@@ -8,6 +8,8 @@ import { abandonar, step } from '../../rpg/quest'
 import { WORLD_CATALOG, storyOf } from '../../rpg/stories'
 import { createNavigation } from '../navigation'
 import { connectedCatalog, regionPlants } from '../regionCatalog'
+import { confirmRailBoarding } from '../travel/boarding'
+import { initialRail, reduceRail, type RailRouteId } from '../travel/rail'
 import { outsideExits } from '../regionValidation'
 
 const events = vi.hoisted(() => vi.fn())
@@ -135,17 +137,51 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
   })
 
   it.each(['familia','vitrine'])('projeta a memória depois do reencontro %s e o postal de dias jogados', async ending => {
-    // O ato francês pertence a t5; a prova de projeção usa a mesma quest do
-    // Diário, sem fixtures de flags/resultados ou segundo save.
     await workshop()
     expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda')).ok).toBe(true)
-    let { run, inv } = await loadAdventure(main)
-    for (const id of ['re-trem','re-index','re-lettre-balcao','re-carta','re-escolha-'+ending,'re-retour']) {
-      const r = step(main,WORLD_CATALOG,run,inv,id)
-      if (!r.ok) throw Error(id)
-      ;({run,inv}=r)
+    const board = async (route: RailRouteId, edge: string, regionId: string, at = open) => {
+      const pending = reduceRail(initialRail, { type: 'board', route, regionId, request: { quest: main.id as typeof ESQUECIDO_ID, edge } }).trip!
+      expect((await confirmRailBoarding(pending, () => at)).ok).toBe(true)
+      const settled = await loadAdventure(main)
+      const logged = events.mock.calls.length
+      // Reload depois de step, antes de iniciar a cena: não repetir a aresta.
+      const restored = JSON.parse(JSON.stringify(pending))
+      expect((await confirmRailBoarding(restored, () => at)).ok).toBe(true)
+      expect(await loadAdventure(main)).toEqual(settled)
+      expect(events.mock.calls.length).toBe(logged)
     }
-    await saveAdventure(main,inv,run)
+    await board('freiburg-saint-claire', 're-trem-ajuda', FREIBURG)
+    expect((await loadAdventure(main)).inv.items[I.bilhete]).toBe(1)
+    expect(events.mock.calls.at(-1)[1]).toBe('de')
+    // O álbum é opcional; a escolha de família será feita com o segredo.
+    if (ending === 'familia') {
+      expect(stageView(await loadStage(open), open).visible(BIBLIOTHEQUE, 'photo-quai-verso', 'prop')).toBe(false)
+      expect((await action(BIBLIOTHEQUE, 'album-fotos', 're-bibliotheque')).ok).toBe(true)
+      expect(stageView(await loadStage(open), open).visible(BIBLIOTHEQUE, 'photo-quai-verso', 'prop')).toBe(true)
+      expect((await action(BIBLIOTHEQUE, 'photo-quai-verso', 're-album-ajuda')).ok).toBe(true)
+      expect((await loadAdventure(main)).inv.items[I.foto]).toBe(1)
+      expect((await action(BIBLIOTHEQUE, 'photo-quai-verso', 're-album-ajuda')).ok).toBe(false)
+      expect((await action(ARCHIVES, 'nadia', 're-nadia-ajuda')).ok).toBe(true)
+      expect(events.mock.calls.at(-1)[1]).toBe('fr')
+      expect((await action(BOULANGERIE, 'lucie', 're-lucie-ajuda')).ok).toBe(true)
+    } else {
+      // Fora do expediente, a ficha do arquivo e o envelope do balcão
+      // continuam acessíveis, sem fabricar um NPC na sala.
+      expect((await action(ARCHIVES, 'nadia', 're-nadia-ajuda', closed)).ok).toBe(false)
+      expect((await action(SAINT_CLAIRE, 'ficha-contact', 're-index', closed)).ok).toBe(true)
+      expect((await action(BOULANGERIE, 'lucie', 're-lucie-ajuda', closed)).ok).toBe(false)
+      expect((await action(BOULANGERIE, 'enveloppe-messager', 're-lettre-balcao', closed)).ok).toBe(true)
+    }
+    expect(stageView(await loadStage(open), open).visible(BOULANGERIE, 'enveloppe-messager', 'prop')).toBe(false)
+    expect((await action(BOULANGERIE, 'mesa-choix', 're-escolha-' + ending)).ok).toBe(false)
+    expect((await action(BOULANGERIE, I.carta, 're-carta-ajuda')).ok).toBe(true)
+    expect(events.mock.calls.at(-1)[1]).toBe('fr')
+    expect((await action(BOULANGERIE, 'mesa-choix', 're-escolha-' + ending)).ok).toBe(true)
+    expect(stageView(await loadStage(open), open).visible(BOULANGERIE, 'relogio-perto-petrin', 'prop')).toBe(ending === 'familia')
+    expect((await action(BOULANGERIE, 'mesa-choix', 're-escolha-' + (ending === 'familia' ? 'vitrine' : 'familia'))).ok).toBe(false)
+    await board('saint-claire-freiburg', 're-retour-ajuda', SAINT_CLAIRE)
+    expect((await loadAdventure(main)).inv.items[I.bilhete]).toBeUndefined()
+    expect(events.mock.calls.at(-1)[1]).toBe('fr')
     expect((await action(WORKSHOP,'frau-sommer','re-sommer-'+ending+'-ajuda')).ok).toBe(true)
     let s = await loadStage(open)
     expect(stageView(s,open).prop(FREIBURG,'vitrine-sommer')).toBe(ending==='familia'?'foto-hanna':'taschenuhr-47-andando')
@@ -177,6 +213,51 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect(events).not.toHaveBeenCalled()
   })
 
+  it('rotinas francesas mudam de lugar sem perder a rota de recuperação', async () => {
+    const lunch = new Date(2026, 11, 5, 12, 15), monday = new Date(2026, 11, 7, 10, 30), sunday = new Date(2026, 11, 6, 11)
+    expect(residentAt('nadia', ARCHIVES, open)).toBe(true)
+    expect(residentAt('nadia', SAINT_CLAIRE, lunch)).toBe(true)
+    expect(residentAt('nadia', ARCHIVES, lunch)).toBe(false)
+    expect(residentAt('lucie', BOULANGERIE, open)).toBe(true)
+    expect(residentAt('lucie', SAINT_CLAIRE, sunday)).toBe(true)
+    expect(residentAt('ines', BIBLIOTHEQUE, open)).toBe(true)
+    expect(residentAt('ines', SAINT_CLAIRE, monday)).toBe(true)
+    expect(residentAt('ines', BIBLIOTHEQUE, closed)).toBe(false)
+    await workshop()
+    await action(FREIBURG, 'consulta-47', 're-copia-ajuda')
+    // Simula interrupção entre a escrita do inventário (primeira) e Run:
+    // repete a mesma operação via ponte, nunca a recompensa.
+    const prior = await loadAdventure(main)
+    const r = step(main, WORLD_CATALOG, prior.run, prior.inv, 're-trem-ajuda')
+    if (!r.ok) throw Error('operação inválida')
+    await saveAdventure(main, r.inv, prior.run)
+    const trip = reduceRail(initialRail, { type: 'board', route: 'freiburg-saint-claire', regionId: FREIBURG,
+      request: { quest: ESQUECIDO_ID, edge: 're-trem-ajuda' } }).trip!
+    expect((await confirmRailBoarding(trip, () => open)).ok).toBe(true)
+    expect((await loadAdventure(main)).inv.items[I.bilhete]).toBe(1)
+    expect(stageActions(await loadStage(lunch), SAINT_CLAIRE, 'nadia', lunch).map(a => a.edge.id)).toEqual(['re-nadia'])
+    expect(stageActions(await loadStage(lunch), ARCHIVES, 'nadia', lunch)).toEqual([])
+  })
+
+  it('todas as âncoras francesas do roteiro e as portas têm alvos navegáveis', () => {
+    const { regions } = connectedCatalog()
+    for (const e of [...PLAN.textos, ...PLAN.vida, ...PLAN.mudancas, ...PLAN.cenas.flatMap(c => c.momentos.flatMap(m => m.interacoes))]) {
+      if (PLAN.locais[e.local].regiao !== SAINT_CLAIRE) continue
+      const r = regions.get(physicalRegion(e.local)!)!
+      expect(r, e.id).toBeDefined()
+      const id = physicalTarget(e.local, e.alvo)
+      expect([...r.props, ...r.exits, ...r.residents].some(x => x.id === id), e.id).toBe(true)
+    }
+    for (const r of regionPlants.filter(r => r.lang === 'fr')) {
+      const nav = createNavigation(r)
+      for (const p of [...r.props.flatMap(p => p.access ? [p.access] : []), ...r.residents.map(n => n.at), ...Object.values(r.spawns), ...r.exits.map(e => e.at)]) {
+        expect(nav.walkable(p), r.id + JSON.stringify(p)).toBe(true)
+        expect(nav.path(r.spawns.home, p, 0), r.id + JSON.stringify(p)).not.toBeNull()
+      }
+      for (const p of Object.values(r.spawns)) expect(outsideExits(r, p)).toBe(true)
+    }
+  }, 30_000)
+
   it('todos os hotspots alemães implementados ficam em região navegável e fora dos colisores', () => {
     const { regions } = connectedCatalog()
     for (const e of [...PLAN.textos, ...PLAN.vida, ...PLAN.mudancas]) {
@@ -197,5 +278,5 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
       }
       for (const p of Object.values(r.spawns)) expect(outsideExits(r,p)).toBe(true)
     }
-  })
+  }, 30_000)
 })

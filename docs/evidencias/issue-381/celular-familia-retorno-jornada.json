@@ -1,0 +1,805 @@
+{
+  "perfil": "celular-familia",
+  "chromium": "159.0.8154.6",
+  "renderer": "Chromium WebGL/SwiftShader por software; sem GPU física",
+  "glosas": "alemão A1 / francês B1",
+  "passos": [
+    {
+      "nome": "haltestelle-retorno",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -26,
+          "z": 9.5
+        },
+        "yaw": 3.141592653589793,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "reencontro",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso",
+          "re-carta-lida",
+          "re-devolucao-familia"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-lucie-ajuda",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "entender o que a neta autoriza",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1,
+        "re-lettre-elise": 1
+      },
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -26,
+          "y": 0,
+          "z": 9.5
+        },
+        "visit": 3,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -26,
+            "z": 9.5
+          },
+          "yaw": 3.141592653589793,
+          "returns": [],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 86,
+        "triangles": 48769
+      }
+    },
+    {
+      "nome": "reuniao-confirmada",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "z": -0.43244914724479133
+        },
+        "yaw": 1.950099132497278,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "fim-familia",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso",
+          "re-carta-lida",
+          "re-devolucao-familia",
+          "re-reencontro"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-lucie-ajuda",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "entender o que a neta autoriza",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-familia-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o que muda quando uma peça volta à família",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1
+      },
+      "render": {
+        "region": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "y": 0,
+          "z": -0.43244914724479133
+        },
+        "visit": 4,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt/werkstatt",
+          "regionId": "de-altstadt/werkstatt",
+          "point": {
+            "x": 2.2942103845958233,
+            "z": -0.43244914724479133
+          },
+          "yaw": 1.950099132497278,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -28.5,
+                "z": -10.1
+              },
+              "yaw": 0
+            }
+          ],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 39,
+        "triangles": 22650
+      }
+    },
+    {
+      "nome": "reencontro",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.5,
+          "z": -10.1
+        },
+        "yaw": 0,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "fim-familia",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso",
+          "re-carta-lida",
+          "re-devolucao-familia",
+          "re-reencontro"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-lucie-ajuda",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "entender o que a neta autoriza",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-familia-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o que muda quando uma peça volta à família",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1
+      },
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -28.5,
+          "y": 0,
+          "z": -10.1
+        },
+        "visit": 5,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -28.5,
+            "z": -10.1
+          },
+          "yaw": 0,
+          "returns": [],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 68,
+        "triangles": 45513
+      }
+    },
+    {
+      "nome": "fim-com-memoria",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.5,
+          "z": -10.339999999999998
+        },
+        "yaw": 1.7299840808740181,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "fim-familia",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso",
+          "re-carta-lida",
+          "re-devolucao-familia",
+          "re-reencontro"
+        ],
+        "checkpoint": "reencontro",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-lucie-ajuda",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "entender o que a neta autoriza",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-carta-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-retour-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "reconhecer o destino de volta num anúncio",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-familia-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o que muda quando uma peça volta à família",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "items": {
+        "re-registro-47": 1,
+        "re-photo-quai": 1
+      },
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -28.5,
+          "y": 0,
+          "z": -10.339999999999998
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -28.5,
+            "z": -10.339999999999998
+          },
+          "yaw": 1.7299840808740181,
+          "returns": [],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 78,
+        "triangles": 50059
+      }
+    }
+  ],
+  "capturas": [],
+  "errosCaptura": [],
+  "observacoes": [],
+  "retomada": "escolha-francesa",
+  "isolamento": {
+    "documentosEstudoIguais": true,
+    "tempoCadernoIgual": true,
+    "niveisIguais": true,
+    "checkpointFrIgual": true,
+    "keys": [
+      "id:local/l-de",
+      "id:local/l-de/days/2026-12-05",
+      "id:local/l-de/game/quests-2026-12-05",
+      "id:local/l-fr"
+    ]
+  },
+  "eventosAtoFrances": [
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-sommer",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-canhoto",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-copia",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-trem",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-album",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-lucie",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-carta",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-nadia",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.familia,fr.B1.tempo"
+      }
+    }
+  ],
+  "eventos": [
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-sommer",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-canhoto",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-copia",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-trem",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-sommer-familia",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-album",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-lucie",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-retour",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A2.train"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-carta",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2026-12~6pfyom~0",
+      "item": "relogio-esquecido/re-nadia",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.familia,fr.B1.tempo"
+      }
+    }
+  ],
+  "errosPagina": [],
+  "resultado": "ok"
+}

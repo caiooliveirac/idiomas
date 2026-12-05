@@ -251,7 +251,7 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] t6 registra os ciclos de enquadramento e legibilidade do atlas. [Capturas e medições](../evidencias/issue-122/franca/)
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
 - [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
-- [ ] t7 verifica que visita e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
+- [ ] t7 verifica que visita passiva e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; ações narrativas explícitas registram somente a evidência da língua da fala (D-95/D-96); reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
 
 **Próxima ação.** t7 faz a revisão independente e a medição em aparelho físico. Os três itens da t7 seguem abertos até essa rodada. Os quadros da #165 foram medidos em SwiftShader, por software.
 
@@ -282,9 +282,10 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] UX de prompt por tecla/toque, cartão de chegada, carregamento, foco, anúncio e movimento reduzido.
 - [x] Testes vitest de lugares, portas, ida/volta, persistência e streaming; jornada real desktop 1280×800 e celular emulado 390×844 nas [evidências da #327](../evidencias/issue-327/) (também em [#317/t1](../evidencias/issue-317/t1/)).
 - [x] t2: planta/fachadas da Münsterplatz; r2t3: roteiro; r2t4: palco Freiburg, demais interiores e rotinas do relógio em cima desse contrato.
-- [ ] r2t5: viagem contextualizada pela Haltestelle/trem e ato francês; r2t6/7: jornada integrada, benchmark físico e revisão. São etapas seguintes, não requisitos encerrados do backlog.
+- [x] r2t5 (#381): viagem contextualizada pela Haltestelle/trem e ato francês (D-96, abaixo).
+- [ ] r2t6/7: direção da jornada integrada, benchmark físico e revisão. Não são requisitos encerrados do backlog.
 
-**Próxima ação da #317:** integrar a nova planta da t2 pelo mesmo ID de lote, rodar seus validadores e registrar o Gasthaus/Münster/mercado em t3. O playtest físico e a revisão independente permanecem abertos; as medições da t1 são de Chromium com SwiftShader, não de aparelho físico.
+**Próxima ação da #317:** r2t6 dirige a jornada integrada e os ajustes criativos; r2t7 revisa a experiência e o desempenho. O playtest físico e a revisão independente permanecem abertos; as medições de Chromium com SwiftShader não representam aparelho físico.
 
 ### Palco do relógio em Freiburg (#359, r2t4)
 
@@ -294,4 +295,17 @@ Fatia narrativa de RPG-01/02/03/04/08/16/17/23/24: encenar o roteiro da #333 sem
 - [x] Motor de quest único, opções por alvo/rotina/calendário, ações guiadas no próprio lugar, gravação/pontes com Diário e idempotência testadas.
 - [x] Visual de feira aberta/fechada, cópia de rua e campainhas; dentro, sempre livre a leitura/saída. Recuperação se local espacial e nó do Diário divergirem.
 - [x] Memória de custódia pelo inventário/flags/operação, mudança de vitrine e saudação, coda com dias jogados. Projeção em vez de flags de render; sem novos binários ou recompensas ambientais.
-- [ ] r2t5: trem/ato francês e retorno físicos, continuação das rotinas e dos detalhes franceses; r2t6/7: direção da jornada, revisão independente, áudio e hardware real. Não declarar RPG-03/08/14/18 concluídos globalmente por esta fatia.
+- [x] r2t5: trem/ato francês e retorno físicos, continuação das rotinas e dos detalhes franceses.
+- [ ] r2t6/7: direção da jornada, revisão independente, áudio e hardware real. Não declarar RPG-03/08/14/18 concluídos globalmente por esta fatia.
+
+
+### Linha regional, ato francês e reencontro (#381, r2t5/D-96)
+
+Fatia de RPG-01/03/04/08/15/16/17/18/23/24. O mesmo ID de região e a mesma quest do relógio continuam válidos; nenhuma alteração no formato do Run ou do inventário. O percurso pode ser feito por trem sem mapa ou Diário, e também sem a pista.
+
+- [x] Manifesto de plataformas, spawns e `rail` no checkpoint D-95; redutor/testes de ida, volta, estados intermediários, skip, reload, cancelamento e validação de identidade.
+- [x] Pré-carga de bytes, uma cena WebGL por vez, cobertura/loading, rollback/retry e interlúdio interativo sem binários adicionais; local e fim do percurso confirmados na mesma gravação.
+- [x] Archives/Bibliothèque/Boulangerie com portas pareadas, retornos seguros, rotinas de Nadia/Inès/Lucie e alternativas físicas. O álbum opcional não tem marcador obrigatório. As duas conclusões e a memória/vitrine/saudação reutilizam o grafo, não um save de arte.
+- [x] Preservar caderno ativo, perfis CEFR por idioma, atividades antigas dentro das salas e namespace de evidência. Suspender o contador genérico de tempo durante visita/vagão (não atribuir francês ao alemão).
+- [x] Jornada real em Chromium com toque: pista → vagão (reload) → Gare → álbum → Archives (reload dentro da sala) → Lucie/escolha → trem abreviado → Haltestelle → reencontro, memória e reload. Viagem livre nos dois sentidos com caderno francês, e retorno ao Cards. [Capturas, reprodução e limites das medidas](../evidencias/issue-381/README.md).
+- [ ] r2t6/7: revisão de direção e teste integrado em aparelho físico, inclusive áudio nativo, passagem repetida e medição longa; seguir os limites abertos da W24, sem declará-la concluída só por esta fatia.

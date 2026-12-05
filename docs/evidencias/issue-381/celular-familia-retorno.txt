@@ -1,0 +1,40 @@
+celular-familia REGIÃO fr-saint-claire/fr-boulangerie
+celular-familia AÇÃO Ir à saída
+celular-familia recebida Ir à saída
+celular-familia REGIÃO fr-saint-claire
+celular-familia AÇÃO Ir à estação
+celular-familia recebida Ir à estação
+celular-familia AÇÃO Ouvir a partida e voltar a Freiburg
+celular-familia recebida Ouvir a partida e voltar a Freiburg
+celular-familia AÇÃO Ler com tradução e seguir
+celular-familia recebida Ler com tradução e seguir
+celular-familia AÇÃO Continuar com tradução
+celular-familia recebida Continuar com tradução
+celular-familia AÇÃO Pular viagem
+celular-familia recebida Pular viagem
+celular-familia REGIÃO de-altstadt
+celular-familia PASSO haltestelle-retorno de-altstadt reencontro undefined
+celular-familia AÇÃO Ir à Uhrenwerkstatt Sommer
+celular-familia recebida Ir à Uhrenwerkstatt Sommer
+celular-familia REGIÃO de-altstadt/werkstatt
+celular-familia AÇÃO Pistas e Bolsa
+celular-familia recebida Pistas e Bolsa
+celular-familia CAMINHAR frau-sommer
+celular-familia opções reencontro []
+celular-familia AÇÃO Ler com tradução e seguir
+celular-familia recebida Ler com tradução e seguir
+celular-familia AÇÃO Continuar com tradução
+celular-familia recebida Continuar com tradução
+celular-familia AÇÃO Voltar ao mundo
+celular-familia recebida Voltar ao mundo
+celular-familia PASSO reuniao-confirmada de-altstadt/werkstatt fim-familia undefined
+celular-familia AÇÃO Voltar ao mundo
+celular-familia recebida Voltar ao mundo
+celular-familia AÇÃO Ir à saída
+celular-familia recebida Ir à saída
+celular-familia REGIÃO de-altstadt
+celular-familia PASSO reencontro de-altstadt fim-familia undefined
+celular-familia AÇÃO Ir à Uhrenwerkstatt Sommer
+celular-familia recebida Ir à Uhrenwerkstatt Sommer
+celular-familia REGIÃO de-altstadt
+celular-familia PASSO fim-com-memoria de-altstadt fim-familia undefined

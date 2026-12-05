@@ -43,7 +43,7 @@ As ondas 0, 1 e 2 já rodaram. W01–W13, W15–W17 e as ondas 1–2 do W18 est�
 | W21 | Mundo 3D por idioma (Campanha) | [W21](docs/specs/W21-mundo-3d.md) | fatia do alemão no código (D-85); falta publicar o kit no Artifact e o uso real |
 | W22 | PWA do site: offline, atualização segura, iPhone, lembrete | [W22](docs/specs/W22-pwa.md) | feito no código (D-88, #127/#132/#136/#151; laudo em `docs/reviews/2026-12-04-W22-pwa.md`); faltam as conferências num iPhone/Android real e no Cloudflare Access |
 | W23 | Interface de jogo sobre o mundo 3D | [W23](docs/specs/W23-hud-jogo.md) | modo Jogar com HUD, mapa, balão e interiores no código (D-89); falta o uso real no celular |
-| W24 | Mundo conectado por regiões | [W22](docs/specs/W22-mundo-conectado.md) | Alemanha e França ligadas a pé e pelo atlas no beta (D-94); Freiburg/Münsterplatz (#328); lugares, portas e local persistente (#327/D-95); atos alemães do relógio no mesmo save do Diário (#359). #317 r2t5: trem/ato francês, depois revisão e teste físico |
+| W24 | Mundo conectado por regiões | [W22](docs/specs/W22-mundo-conectado.md) | Alemanha e França ligadas a pé e pelo atlas no beta (D-94); Freiburg/Münsterplatz (#328); lugares, portas e local persistente (#327/D-95); atos alemães do relógio no mesmo save do Diário (#359). trem, ato francês e retorno (#381/D-96); #317 r2t6/7: direção da jornada, revisão e teste físico |
 
 ## Propriedade de arquivos
 
