@@ -1,0 +1,55 @@
+// Skills que nascem das ações (RPG-07, direção criativa §13). Não são XP de maestria (D-84), não são CEFR e
+// não se compram: cada ação diferente que o jogador faz no mundo conta uma vez para a skill que ela pratica.
+// Toda skill abre rotas a mais (Edge.skill), nunca a única: o validador termina toda quest sem nenhuma.
+// Para cada skill, as perguntas da direção: quando o jogador quer usá-la, o que muda ao subir, e onde se testa.
+import type { Edge } from './quest'
+
+export interface SkillDef {
+  id: string
+  nome: string
+  quando: string // situação concreta em que o jogador quer usar
+  muda: string // o que o nível alto abre que o baixo não abria
+}
+
+export const SKILLS: SkillDef[] = [
+  { id: 'avaliacao', nome: 'Avaliação', quando: 'diante de um objeto antigo: é original? quanto vale?', muda: 'reconhece a peça original numa caixa de peças e não aceita a primeira oferta numa venda' },
+  { id: 'investigacao', nome: 'Investigação', quando: 'com pistas soltas: marca, etiqueta, carta, recado', muda: 'chega à conclusão com menos pistas' },
+  { id: 'barganha', nome: 'Barganha', quando: 'num preço alto ou com pouco dinheiro', muda: 'consegue desconto sem estragar a relação com o vendedor' },
+  { id: 'fabricacao', nome: 'Fabricação', quando: 'montando, consertando ou restaurando', muda: 'segue instruções de oficina com menos ajuda (próximas oficinas)' },
+]
+
+export type SkillLog = Readonly<Record<string, readonly string[]>> // skill → ações distintas já feitas
+export const NIVEIS = [2, 5, 10] // ações distintas para chegar aos níveis 1, 2 e 3
+
+// O que cada ação pratica: o declarado na passagem ou, sem declaração, o que o verbo indica.
+export function treinosDe(e: Edge): string[] {
+  if (e.treina) return e.treina
+  if (e.acao === 'comprar' || e.acao === 'trocar') return ['barganha']
+  if (e.acao === 'combinar' || e.montar) return ['fabricacao']
+  if (e.acao === 'ler' && e.marca?.length) return ['investigacao']
+  if (e.acao === 'examinar' && e.marca?.length) return ['avaliacao']
+  return []
+}
+
+// Idempotente: a mesma ação (mesma passagem da mesma quest, com ou sem ajuda) conta uma vez só.
+export function praticar(log: SkillLog, questId: string, e: Edge): SkillLog {
+  const key = `${questId}:${e.id.replace(/-ajuda$/, '')}`
+  let out = log
+  for (const id of treinosDe(e)) {
+    const cur = out[id] || []
+    if (cur.includes(key)) continue
+    out = { ...out, [id]: [...cur, key] }
+  }
+  return out
+}
+
+export const nivel = (log: SkillLog, id: string) => NIVEIS.filter(n => (log[id]?.length || 0) >= n).length
+export const niveis = (log: SkillLog): Record<string, number> => Object.fromEntries(SKILLS.map(s => [s.id, nivel(log, s.id)]))
+export const proximo = (log: SkillLog, id: string) => NIVEIS.find(n => (log[id]?.length || 0) < n) ?? null
+
+export function cleanSkillLog(x: unknown): SkillLog {
+  if (!x || typeof x !== 'object') return {}
+  const out: Record<string, string[]> = {}
+  for (const [k, v] of Object.entries(x as Record<string, unknown>)) if (Array.isArray(v)) out[k] = v.filter(s => typeof s === 'string')
+  return out
+}

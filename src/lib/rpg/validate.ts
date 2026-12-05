@@ -113,7 +113,10 @@ function structure(def: QuestDef, cat: Catalog): string[] {
       if (e.viagem) {
         if (e.viagem.de !== n.regiao || e.viagem.para !== to.regiao) err.push(`${w}: viagem ${e.viagem.de}→${e.viagem.para} não bate com as regiões dos nós`)
       } else if (to.regiao !== n.regiao) err.push(`${w}: muda de região sem declarar viagem`)
-      if (e.dar && n.saidas.some(x => x !== e && x.dar && x.para === e.para && (x.op || x.id) !== (e.op || e.id)))
+      // rotas alternativas que dão o MESMO item precisam da mesma chave; rotas que dão itens diferentes
+      // (comprar um cuco novo × achar o original) são escolhas com resultado diferente, não duplicação
+      const mesmo = (x: typeof e) => Object.keys(x.dar || {}).some(id => id in (e.dar || {}))
+      if (e.dar && n.saidas.some(x => x !== e && x.dar && x.para === e.para && mesmo(x) && (x.op || x.id) !== (e.op || e.id)))
         err.push(`${w}: rotas alternativas para ${e.para} pagam duas vezes: use a mesma chave em op`)
       // fala e escuta acontecem na língua do lugar; um bilhete ou uma receita podem vir de outra língua
       const oral = e.desafio && (e.desafio.modalidade === 'ouvir' || e.desafio.modalidade === 'falar')
@@ -176,7 +179,28 @@ export function validate(def: QuestDef, cat: Catalog, inicial: Inventory = empty
   const teto: Record<string, number> = { ...inicial.items }
   for (const acc of porChave.values()) for (const [id, q] of Object.entries(acc)) teto[id] = (teto[id] || 0) + q
   for (const c of def.colecoes || []) teto[c.produto] = (teto[c.produto] || 0) + 1
-  for (const s of seeds) for (const [id, q] of Object.entries(s.inv.items))
+  // rotas de skill e de evento: com todas abertas a quest também termina, nada duplica, e o evento
+  // acabar no meio do caminho não prende ninguém (a skill não se perde; o evento, sim)
+  const all = def.nos.flatMap(n => n.saidas)
+  const skills = Object.fromEntries(all.filter(e => e.skill).map(e => [e.skill!.id, 99]))
+  const eventos = [...new Set(all.map(e => e.evento).filter(Boolean) as string[])]
+  let extra: S[] = []
+  if (Object.keys(skills).length || eventos.length) {
+    try {
+      const gFull = explore(def, cat, [{ run: start(def), inv: inicial }], { skills, eventos })
+      extra = [...gFull.states.values()]
+      const goodFull = finishing(gFull)
+      const deadFull = [...new Set(extra.filter(s => !goodFull.has(keyOf(s))).map(s => s.run.no))]
+      if (deadFull.length) erros.push(`softlock com skills/eventos: sem caminho até o final a partir de ${deadFull.join(', ')}`)
+      if (eventos.length) {
+        const st = stuck(def, cat, extra.filter(s => !s.run.terminada), { skills })
+        if (st.length) erros.push(`quando o evento acaba, o jogador fica preso em ${st.join(', ')}`)
+      }
+    } catch (e) {
+      erros.push(String((e as Error).message))
+    }
+  }
+  for (const s of [...seeds, ...extra]) for (const [id, q] of Object.entries(s.inv.items))
     if (q > (teto[id] || 0)) { erros.push(`duplicação: ${id} chega a ${q}`); break }
 
   return { ok: erros.length === 0, erros: [...new Set(erros)], estados: g.states.size }

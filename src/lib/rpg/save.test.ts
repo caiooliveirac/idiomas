@@ -3,7 +3,8 @@ import * as db from '../store'
 import { SyncEngine } from '../sync'
 import { memStore, runSync } from '../../../server/sync.mjs'
 import { pilotQuest, PILOT_CATALOG } from './pilot'
-import { FAIR_CATALOG, FAIR_FOLLOWUP, FAIR_QUEST } from './fair'
+import { FAIR_FOLLOWUP, FAIR_QUEST } from './fair'
+import { WORLD_CATALOG } from './stories'
 import { LUNA_BOND, lunaQuest } from './luna'
 import { start, step, type QuestDef } from './quest'
 import {
@@ -115,30 +116,45 @@ describe('persistência da aventura', () => {
 
   it.each(['comprar-vidro', 'trocar-broche'])('preserva o local, a data e o interlocutor de %s após outra missão', async choice => {
     await db.setNow(INV_PATH, { items: { euro: 4 }, ops: ['legado'] })
-    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+    const now = vi.spyOn(Date, 'now').mockReturnValue(new Date('2026-12-04T16:00:00Z').valueOf())
     let state = await loadAdventure(FAIR_QUEST)
     async function play(def: QuestDef, action: string) {
-      const next = step(def, FAIR_CATALOG, state.run, state.inv, action)
+      const next = step(def, WORLD_CATALOG, state.run, state.inv, action)
       if (!next.ok) throw new Error(action)
       state = await saveAdventure(def, next.inv, next.run, state.revision, action)
     }
     await play(FAIR_QUEST, 'retirar-estojo')
-    expect(state.provenance['broche-feira'].npc).toBeUndefined()
-    now.mockReturnValue(2000)
+    expect(state.provenance['broche-feira'].com).toBeUndefined()
+    now.mockReturnValue(new Date('2026-12-05T16:00:00Z').valueOf())
     await play(FAIR_QUEST, choice)
     await play(FAIR_QUEST, 'retirar-calco')
     await play(FAIR_QUEST, 'girar-estojo')
     await play(FAIR_QUEST, 'restaurar-bussola')
     await play(FAIR_QUEST, 'guardar-bussola')
-    now.mockReturnValue(3000)
+    now.mockReturnValue(new Date('2026-12-06T16:00:00Z').valueOf())
     state = await loadAdventure(FAIR_FOLLOWUP)
     await play(FAIR_FOLLOWUP, 'abrir-envelope')
     await play(FAIR_FOLLOWUP, 'arquivar-prova')
     const { provenance } = await loadAdventure(FAIR_QUEST)
-    expect(provenance['vidro-b17']).toMatchObject({ at: 2000, place: 'Banca de peças · Münsterplatz', region: 'de-altstadt', npc: 'herr-meier' })
-    expect(provenance['foto-b17']).toMatchObject({ at: 3000, quest: FAIR_FOLLOWUP.id })
-    expect(provenance['broche-feira'].at).toBe(1000)
+    expect(provenance['vidro-b17']).toMatchObject({ quando: '2026-12-05', lugar: 'Banca de peças · Münsterplatz', regiao: 'de-altstadt', com: 'herr-meier' })
+    expect(provenance['foto-b17']).toMatchObject({ quando: '2026-12-06', quest: FAIR_FOLLOWUP.id })
+    expect(provenance['broche-feira'].quando).toBe('2026-12-04')
     expect(provenance.euro).toBeUndefined()
+  })
+
+  it('preserva a estante e os treinos do relógio ao migrar e grava os próximos com a bolsa', async () => {
+    const oldOrigin = { quando: '2026-12-01', lugar: 'oficina', regiao: 'de-altstadt', quest: 'relogio', titulo: 'O relógio cuco' }
+    await db.setNow('rpg/prov', { tasse: oldOrigin })
+    await db.setNow('rpg/skills', { barganha: ['relogio:preco'] })
+    let state = await loadAdventure(FAIR_QUEST)
+    for (const action of ['aceitar-estojo', 'trocar-broche']) {
+      const result = step(FAIR_QUEST, WORLD_CATALOG, state.run, state.inv, action)
+      if (!result.ok) throw new Error(action)
+      state = await saveAdventure(FAIR_QUEST, result.inv, result.run, state.revision, action)
+    }
+    expect(state.provenance.tasse).toEqual(oldOrigin)
+    expect(state.skills.barganha).toEqual(['relogio:preco', FAIR_QUEST.id + ':trocar-broche'])
+    expect((await loadAdventure(pilot)).skills).toEqual(state.skills)
   })
 
   it('uma resposta perdida após o banco gravar permite recarregar sem pagar novamente', async () => {

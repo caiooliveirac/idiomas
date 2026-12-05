@@ -1,10 +1,14 @@
 // D-91. Cada ação confirmada grava a carteira e os diários juntos num único documento por personagem.
 import * as db from '../store'
-import { BONDS } from './stories'
-import { count, emptyInventory, type Inventory } from './items'
+import { BONDS, WORLD_CATALOG } from './stories'
+import { emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
-import { cleanBondWorld, concluir, tick, type BondWorld } from './bonds'
+import { cleanBondWorld, concluir, lembrar, tick, type BondWorld } from './bonds'
+
+import { cleanSkillLog, praticar, type SkillLog } from './skills'
+import { cleanProvenance, registrar, type Provenance } from './provenance'
+import { dkey } from '../text'
 
 export const ADVENTURE_PATH = 'rpg/aventura'
 // Caminhos dos primeiros saves (#205). Continuam legíveis até a primeira ação confirmada.
@@ -33,28 +37,24 @@ export function cleanRun(def: QuestDef, x: unknown): Run {
   }
 }
 
-export interface ItemProvenance {
-  at: number
-  quest: string
-  region: string
-  place: string
-  npc?: string
-}
-
 interface AdventureSave {
   v: 1
   revision: string
   t: number
   inv: Inventory
   runs: Record<string, Run>
-  provenance?: Record<string, ItemProvenance>
+  provenance: Provenance
+  skills: SkillLog
+  bonds: BondWorld
 }
 
 export interface AdventureSnapshot {
   inv: Inventory
   run: Run
   nova: boolean
-  provenance: Record<string, ItemProvenance>
+  provenance: Provenance
+  skills: SkillLog
+  bonds: BondWorld
   revision: string
 }
 
@@ -72,7 +72,7 @@ async function readSave(): Promise<AdventureSave> {
         !data.runs || typeof data.runs !== 'object' || Array.isArray(data.runs)) {
       throw new Error('Esta versão do jogo não conseguiu ler o diário salvo.')
     }
-    return data
+    if (data.skills && data.bonds && data.provenance) return data
   }
 
   // Importa os diários de TODAS as quests ao migrar a bolsa global, inclusive se a primeira
@@ -80,19 +80,41 @@ async function readSave(): Promise<AdventureSave> {
   const docs = await db.list('rpg', { strict: true })
   const runs: Record<string, Run> = {}
   let inv = emptyInventory()
+  let provenance: Provenance = {}
+  let skills: SkillLog = {}
+  let bonds = cleanBondWorld(null)
   for (const { id, ...value } of docs) {
     if (id === 'inv') inv = cleanInventory(value)
+    else if (id === 'prov') provenance = cleanProvenance(value)
+    else if (id === 'skills') skills = cleanSkillLog(value)
+    else if (id === 'bonds') bonds = cleanBondWorld(value)
     else if (typeof value.quest === 'string' && id === 'quest-' + value.quest) runs[value.quest] = value as Run
   }
   // Até a primeira escrita, uma sync de um cliente antigo ainda pode alterar esses documentos.
-  const revision = JSON.stringify([inv, Object.entries(runs).sort(([a], [b]) => a.localeCompare(b))])
-  return { v: 1, revision, t: 0, inv, runs }
+  if (data) {
+    inv = data.inv
+    Object.assign(runs, data.runs)
+    // Compatibilidade com o primeiro protótipo de rpg/aventura, anterior à estante e às habilidades.
+    provenance = { ...provenance, ...cleanProvenance(data.provenance) }
+    for (const [id, raw] of Object.entries(data.provenance || {})) {
+      const old = raw as unknown as { at: number; place: string; region: string; quest: string; npc?: string }
+      if (!provenance[id] && Number.isFinite(old.at) && old.quest && old.place && old.region) {
+        provenance = { ...provenance, [id]: { quando: dkey(new Date(old.at)), lugar: old.place,
+          regiao: old.region, quest: old.quest, titulo: old.quest, com: old.npc } }
+      }
+    }
+  }
+  const revision = data?.revision ?? JSON.stringify([inv, skills, provenance, Object.entries(runs).sort(([a], [b]) => a.localeCompare(b))])
+  for (const bond of BONDS) for (const chapter of bond.capitulos) {
+    if (runs[chapter.quest]?.terminada) bonds = concluir(bonds, bond, chapter.id)
+  }
+  return { v: 1, revision, t: 0, inv, runs, provenance, skills, bonds }
 }
 
 function snapshot(def: QuestDef, data: AdventureSave): AdventureSnapshot {
   const run = data.runs[def.id]
   if (run && run.version > def.version) throw new Error('Atualize o jogo para abrir esta versão da missão.')
-  return { inv: data.inv, run: cleanRun(def, run), nova: !run, revision: data.revision, provenance: data.provenance ?? {} }
+  return { inv: data.inv, run: cleanRun(def, run), nova: !run, revision: data.revision, provenance: data.provenance, skills: data.skills, bonds: data.bonds }
 }
 
 export async function loadAdventure(def: QuestDef): Promise<AdventureSnapshot> {
@@ -104,41 +126,11 @@ export async function loadRun(def: QuestDef): Promise<Run> {
   return (await loadAdventure(def)).run
 }
 
-function recordAcquisitions(data: AdventureSave, def: QuestDef, inv: Inventory, run: Run, edgeId: string | undefined, at: number) {
-  const provenance = { ...data.provenance }
-  if (!edgeId) return provenance
-  const from = nodeOf(def, cleanRun(def, data.runs[def.id]).no)
-  const edge = from.saidas.find(e => e.id === edgeId && e.para === run.no)
-  if (!edge) return provenance
-  for (const id of Object.keys(inv.items)) {
-    if (count(data.inv, id) === 0 && count(inv, id) > 0 && !provenance[id]) {
-      provenance[id] = { at, quest: def.id, region: from.regiao, place: from.lugar, ...(edge.npc && { npc: edge.npc }) }
-    }
-  }
-  return provenance
-}
-
 // Uma ação obsoleta não pode sobrescrever um item recém-adquirido em outra quest. Web Locks
 // estende a seção crítica às abas da mesma origem. A fila cobre hosts sem essa capacidade.
 let pending: Promise<unknown> = Promise.resolve()
 
-export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedRevision?: string, edgeId?: string): Promise<AdventureSnapshot> {
-  const write = async () => {
-    const data = await readSave()
-    const current = snapshot(def, data)
-    if (expectedRevision !== undefined && expectedRevision !== current.revision) throw new AdventureConflict(current)
-    if (run.quest !== def.id || run.version !== def.version || !def.nos.some(n => n.id === run.no)) {
-      throw new Error('Este passo não pertence à missão aberta.')
-    }
-    const at = Date.now()
-    const next: AdventureSave = {
-      v: 1, t: at, revision: crypto.getRandomValues(new Uint32Array(4)).join('-'),
-      inv, runs: { ...data.runs, [def.id]: cleanRun(def, run) },
-      provenance: recordAcquisitions(data, def, inv, run, edgeId, at),
-    }
-    await db.setNow(ADVENTURE_PATH, next)
-    return snapshot(def, next)
-  }
+function withSaveLock<T>(write: () => Promise<T>): Promise<T> {
   const result = pending.then(async () => {
     let acquired = false
     try {
@@ -154,24 +146,51 @@ export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedR
   return result
 }
 
-// Vínculos (RPG-23): um registro só para o personagem, em todas as línguas.
-export const BONDS_PATH = 'rpg/bonds'
-export async function loadBonds(): Promise<BondWorld> {
-  const [raw, data] = await Promise.all([db.get(BONDS_PATH, { strict: true }), readSave()])
-  let world = cleanBondWorld(raw)
-  // Se a janela fechou entre o fim da quest e a gravação do vínculo, o marco vem do diário confirmado.
-  for (const bond of BONDS) for (const chapter of bond.capitulos) {
-    if (data.runs[chapter.quest]?.terminada) world = concluir(world, bond, chapter.id)
-  }
-  return world
+export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedRevision?: string, edgeId?: string): Promise<AdventureSnapshot> {
+  return withSaveLock(async () => {
+    const data = await readSave()
+    const current = snapshot(def, data)
+    if (expectedRevision !== undefined && expectedRevision !== current.revision) throw new AdventureConflict(current)
+    if (run.quest !== def.id || run.version !== def.version || !def.nos.some(n => n.id === run.no)) {
+      throw new Error('Este passo não pertence à missão aberta.')
+    }
+    const at = Date.now()
+    const node = nodeOf(def, current.run.no)
+    const edge = node.saidas.find(e => e.id === edgeId && e.para === run.no)
+    const skills = edge ? praticar(data.skills, def.id, edge) : data.skills
+    const provenance = edge ? registrar(data.provenance, data.inv, inv, WORLD_CATALOG, {
+      quando: dkey(new Date(at)), titulo: def.titulo, quest: def.id,
+      lugar: node.lugar, regiao: node.regiao, evento: edge.evento, com: edge.npc,
+    }) : data.provenance
+    let bonds = edge?.lembra ? lembrar(data.bonds, edge.lembra.npc, edge.lembra.fato) : data.bonds
+    if (run.terminada) for (const bond of BONDS) {
+      const chapter = bond.capitulos.find(ch => ch.quest === def.id)
+      if (chapter) bonds = concluir(bonds, bond, chapter.id)
+    }
+    const next: AdventureSave = {
+      v: 1, t: at, revision: crypto.getRandomValues(new Uint32Array(4)).join('-'),
+      inv, runs: { ...data.runs, [def.id]: cleanRun(def, run) },
+      provenance, skills, bonds,
+    }
+    await db.setNow(ADVENTURE_PATH, next)
+    return snapshot(def, next)
+  })
 }
-export const saveBonds = (w: BondWorld) => db.setNow(BONDS_PATH, w)
 
-// Conta o dia jogado ao entrar no mundo, mesmo sem abrir a Aventura (o HUD chama activeQuest ao carregar).
+// Vínculos (RPG-23): um registro só para o personagem, em todas as línguas.
+export async function updateBonds(change: (w: BondWorld) => BondWorld): Promise<BondWorld> {
+  return withSaveLock(async () => {
+    const data = await readSave()
+    const bonds = change(data.bonds)
+    if (bonds !== data.bonds) await db.setNow(ADVENTURE_PATH, { ...data, t: Date.now(), bonds })
+    return bonds
+  })
+}
+
+export const loadBonds = async (): Promise<BondWorld> => (await readSave()).bonds
+
 export async function touchBonds(hoje: string): Promise<void> {
-  const w = await loadBonds()
-  const w2 = tick(w, hoje)
-  if (w2 !== w) await saveBonds(w2)
+  await updateBonds(w => tick(w, hoje))
 }
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
