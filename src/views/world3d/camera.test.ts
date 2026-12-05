@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAM, CLOSE_DIST, DIORAMA, feetAim, angleDiff, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, inForeground, lookAhead, segmentHitsBox, stepArm, talkShot } from './camera'
+import { CAM, CLOSE_DIST, DIORAMA, feetAim, angleDiff, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, inForeground, cutAtBottom, lookAhead, segmentHitsBox, stepArm, talkShot } from './camera'
 
 describe('câmera do mundo 3D', () => {
   it('abre o campo de visão no celular em pé e mantém 50° na paisagem', () => {
@@ -152,5 +152,19 @@ describe('câmera do mundo 3D', () => {
     const l = lookAhead(0, 5.2)
     expect(l.z).toBeCloseTo(1.82, 1)
     expect(Math.hypot(lookAhead(20, 0).x, 0)).toBeCloseTo(1.8)
+  })
+})
+
+describe('pessoa cortada pela borda de baixo', () => {
+  it('some quem fica entre a câmera e o jogador com o corpo atravessando a borda', () => {
+    expect(cutAtBottom(10, 14, -1.3, -0.85)).toBe(true)
+  })
+  it('fica quem está inteiro no quadro, atrás do jogador ou ao lado dele', () => {
+    expect(cutAtBottom(10, 14, -0.9, -0.5)).toBe(false)
+    expect(cutAtBottom(16, 14, -1.3, -0.85)).toBe(false)
+    expect(cutAtBottom(13.5, 14, -1.3, -0.85)).toBe(false)
+  })
+  it('não mexe em quem já está todo fora do quadro', () => {
+    expect(cutAtBottom(5, 14, -2, -1.4)).toBe(false)
   })
 })
