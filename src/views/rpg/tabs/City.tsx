@@ -14,11 +14,69 @@ import { ouvidos } from '../../../lib/rpg/residentes'
 import { loadRun } from '../../../lib/rpg/save'
 import { minkaQuest } from '../../../lib/rpg/packs/cidade-minka'
 import { VISITANTES_MUNDO, WORLD_NPCS } from '../../../lib/rpg/stories'
+import { rotulo, type FatoCultural } from '../../../lib/rpg/cultura'
+import { chaveCultura, fatosDoDia, limparDiario, VISTOS_CULTURA_PATH } from '../../../lib/rpg/cultura/diario'
+import type { Level } from '../../../lib/languages'
+import * as db from '../../../lib/store'
 
 const REGIAO = 'de-altstadt'
 const hm = (d: Date) => `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const dataPt = (d: Date) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+
+// Uma vez por dia, na primeira visita: o calendário e as rotinas daquele momento
+// escolhem as lembranças. Reabrir a aba não rerrola o dia; não há pontos por ler.
+function CulturaCidade({ agora, lugares, lingua, nivel }: { agora: Date; lugares: string[]; lingua: string; nivel: Level }) {
+  const dia = iso(agora), cidade = 'freiburg'
+  const chave = chaveCultura(lingua, cidade)
+  const [leitura, setLeitura] = useState<{ chave: string; dia: string; fatos: FatoCultural[] } | null>(null)
+  useEffect(() => {
+    if (lingua !== 'de') return
+    let ativa = true
+    db.get(VISTOS_CULTURA_PATH).then(raw => {
+      if (!ativa) return
+      const diario = limparDiario(raw)
+      const antes = diario.cidades[chave]
+      const { fatos, registro } = fatosDoDia({ lingua, cidade, data: agora, lugares, nivel }, antes)
+      setLeitura({ chave, dia, fatos })
+      // O mesmo documento mantém listas separadas para cada idioma/cidade.
+      if (registro !== antes && fatos.length) db.put(VISTOS_CULTURA_PATH, { cidades: { ...diario.cidades, [chave]: registro } })
+    }).catch(() => {
+      // A leitura cultural continua offline; se o banco falhou, não sobrescrever a memória.
+      if (ativa) setLeitura({ chave, dia, fatos: fatosDoDia({ lingua, cidade, data: agora, lugares, nivel }).fatos })
+    })
+    return () => { ativa = false }
+    // A fotografia da rotina é a da primeira abertura, não de cada minuto.
+  }, [chave, dia, nivel])
+  if (lingua !== 'de' || leitura?.chave !== chave || leitura.dia !== dia || !leitura.fatos.length) return null
+  const comGlosa = ['A0', 'A1', 'A2'].includes(nivel)
+  return <section className="grid gap-2" aria-labelledby="cultura-freiburg">
+    <div>
+      <h3 id="cultura-freiburg" className="display text-[17px]">Freiburg: fatos e lendas</h3>
+      <p className="text-[12.5px] text-muted">Um olhar sobre a cidade real, a partir dos lugares e do calendário de hoje. Os moradores do jogo são fictícios.</p>
+    </div>
+    {leitura.fatos.map(f => <article key={f.id} data-fato-id={f.id} className="card p-3 grid gap-1.5">
+      <div className="flex items-center flex-wrap gap-2 text-[12.5px]">
+        <span className="rounded-full border px-2 py-0.5 font-semibold">{rotulo(f.classe)}</span>
+        <span className="text-muted">Certeza {f.certeza === 'media' ? 'média' : f.certeza} · {f.lugares[0].nome}</span>
+      </div>
+      <div lang={lingua}><TapText text={f.de} glossFor={glossForLine(lingua, f.de)} className="text-[15.5px] leading-snug" /></div>
+      {comGlosa ? <p className="text-[13px] text-muted">{f.pt}</p> : <details className="text-[13px] text-muted"><summary>Glosa em português</summary><p className="mt-1">{f.pt}</p></details>}
+      <div className="flex flex-wrap gap-x-2 gap-y-1 items-center">
+        <button type="button" className="btn sm ghost" onClick={() => speak([{ text: f.de, language: lingua }], lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+        {f.fontes.map((fonte, i) => <a key={fonte.url} className="underline text-[13px] text-muted" href={fonte.url} target="_blank" rel="noopener noreferrer" title={fonte.instituicao} aria-label={`Fonte: ${fonte.instituicao}`}>fonte{i > 0 ? ` ${i + 1}` : ''}</a>)}
+        <span className="text-[12.5px] text-muted">{f.fontes[0].instituicao}</span>
+      </div>
+      <details className="text-[12.5px] text-muted">
+        <summary>Contexto e evidências</summary>
+        <p className="mt-1">{f.texto} {f.contexto}</p>
+        {(f.classe === 'tradicao' || f.classe === 'lenda') && <p>A certeza diz respeito ao registro do relato ou costume, não à verdade literal.</p>}
+        {f.fontes.map(fonte => <p key={fonte.url} className="mt-1"><b>{fonte.instituicao}</b> · {fonte.acesso}: {fonte.trecho} {fonte.nota}</p>)}
+        {f.acervo && <p className="mt-1"><a className="underline" href={f.acervo.url} target="_blank" rel="noopener noreferrer">Registro de acervo</a> · {f.acervo.instituicao} · {f.acervo.licenca} · {f.acervo.credito}</p>}
+      </details>
+    </article>)}
+  </section>
+}
 
 export function City({ onPlay }: { onPlay: (questId: string) => void }) {
   const [agora, setAgora] = useState(() => new Date())
@@ -45,6 +103,13 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
   const pessoas = ROTINAS.filter(r => WORLD_NPCS[r.npc])
   const tappable = app.global.current === 'de'
   const rua = ouvidos(agora)
+  const lugaresAtuais = [...new Set([
+    ...pessoas.filter(r => !VISITANTES_MUNDO[r.npc] || hoje.some(e => e.id === VISITANTES_MUNDO[r.npc]))
+      .map(r => ondeEsta(r.npc, agora)?.lugar.id).filter(Boolean),
+    ...rua.map(r => r.onde.lugar.id),
+  ])].filter(l => l !== 'casa')
+  const lingua = app.global.current
+  const nivel = app.global.langs[lingua]?.level || 'A0'
 
   return (
     <div className="grid gap-4">
@@ -66,6 +131,8 @@ export function City({ onPlay }: { onPlay: (questId: string) => void }) {
           </div>
         })}
       </section>
+
+      <CulturaCidade agora={agora} lugares={lugaresAtuais} lingua={lingua} nivel={nivel} />
 
       <section className="grid gap-2">
         <h3 className="display text-[17px]">Onde está cada um agora</h3>
