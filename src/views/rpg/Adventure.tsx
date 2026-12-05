@@ -3,7 +3,7 @@
 // Diário com o objetivo, ações do lugar (com o motivo quando uma não dá), desafio com fala real na língua do
 // lugar, ajuda escalonada, inventário, carteira e coleção com pistas. As regras moram em src/lib/rpg/;
 // esta tela só desenha e salva. A evidência vai para o log W01 como roleplay_turn 'done' (zero XP, D-91).
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
@@ -49,7 +49,14 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [evs, setEvs] = useState<Record<string, LearningEvent[]>>({})
   useEffect(() => { loadAdventure(def).then(x => setSt({ inv: x.inv, run: x.run })) }, [])
   // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
-  useEffect(() => { if (st) loadRun(def).then(run => setSt(s => s && { ...s, run })) }, [def])
+  // progresso de cada história em memória: voltar a uma história antes do salvo terminar não perde passos
+  const runs = useRef<Record<string, Run>>({})
+  useEffect(() => {
+    if (!st) return
+    const cached = runs.current[def.id]
+    if (cached) setSt(s => s && { ...s, run: cached })
+    else loadRun(def).then(run => { runs.current[def.id] ||= run; setSt(s => s && { ...s, run: runs.current[def.id] }) })
+  }, [def])
   useEffect(() => {
     loadBonds().then(w0 => {
       const d = today()
@@ -72,7 +79,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
-  const commit = (inv2: Inventory, run2: Run) => { setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
+  const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
 
   const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
     const r = step(def, PILOT_CATALOG, run, inv, edgeId)
