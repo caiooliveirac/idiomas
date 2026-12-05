@@ -23,6 +23,7 @@ import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
 import { gradePass, dofPass, installDioramaToneMapping, installTintedShadows } from './grade'
+import { glowBuilding, glowLamp } from './glow'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
  *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
@@ -74,7 +75,7 @@ const tmpV = new THREE.Vector3(), tmpDir = new THREE.Vector3()
  *  frente das casas do norte e a sombra cai na diagonal, visível. */
 const SKY_YAW = Math.PI
 /** Luz do conceito A, "diorama pintado" (docs/arte/ART-BIBLE.md §3 e §4). sunRise = tan(elevação): 0,62 ≈ 32°. */
-export const ART = { sun: '#FFD9A0', sky: '#BFD8E8', ground: '#8A6A50', sunRise: 0.62, fog: '#E6D6BE', fogNear: 60, fogFar: 200, sunHd: 3.6, hemiHd: 0.35, envHd: 0.45 }
+export const ART = { sun: '#FFD9A0', sky: '#BFD8E8', ground: '#8A6A50', sunRise: 0.62, fog: '#E8C893', fogNear: 42, fogFar: 190, sunHd: 3.6, hemiHd: 0.35, envHd: 0.45 }
 const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2 + SKY_YAW
 // Pico do HDR de Kloppenheim em x=155 de 256. O sol do HD é o mesmo da cena base (SUN_AZ, três quartos por trás da
 // câmera); o céu gira para o brilho dele ficar do lado do sol (HD_SUN_AZ = pico − HD_SKY_YAW = SUN_AZ).
@@ -196,6 +197,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const model = i === archiveIndex ? archive?.scene.clone(true) : undefined
     const g = building(b, o.accent, i + 1, model)
     scene.add(g)
+    // fim de tarde: vitrines e janelas acesas (o prédio de vidro não, ficaria todo laranja)
+    if (b.style !== 'glass') glowBuilding(g, 'mask')
     return g
   })
   const mixers: THREE.AnimationMixer[] = []
@@ -207,6 +210,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (c) { const m = new THREE.AnimationMixer(b.userData.root || b); m.clipAction(c).play(); mixers.push(m) }
   } : undefined)))
   props.forEach(x => scene.add(x))
+  props.forEach((x, i) => { if (w.props[i].kind === 'lamp') glowLamp(x) })
 
   const col = colliders(w)
   // para a câmera não entrar em prédio nem ficar dentro de copa de árvore
@@ -484,6 +488,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       if (w.code === 'de' && p.kind === 'fountain') x.traverse(o => { const mm = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm?.color) { o.userData.tinted = true; (o as THREE.Mesh).material = mm.clone(); ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).color.set('#e09a86') } })
       scene.add(x); props[i].visible = false
       const f = fadeable.find(e => e.p === p); if (f) f.o = x
+      if (p.kind === 'lamp') glowLamp(x)
       if (m.tree) { x.userData.hdTree = true; hdTrees.push({ x, i, f }); treeLod() }
     })
     const houses = w.buildings.map(async (b, i) => {
@@ -496,6 +501,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const g = bGroups[i]
       for (const c of g.children) if (!c.userData.keep) c.visible = false; else c.position.z += 0.25
       g.add(h)
+      if (b.style !== 'glass') glowBuilding(h, 'photo')
     })
     const extras = (w.decor || []).filter(d => hd.has(d.id)).map(async d => {
       const x0 = await hdObject(d.id, base, d.pick, !!d.house)
@@ -508,6 +514,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
         s.position.set(0, 3.5, 0.3); x.add(s)
       }
       scene.add(x)
+      if (d.house) glowBuilding(x, 'photo')
       // o obstáculo só existe se o modelo apareceu
       const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
       // casa de fundo também barra a câmera, com a altura real do modelo encaixado
