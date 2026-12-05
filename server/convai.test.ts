@@ -214,3 +214,13 @@ describe('revisão do Codex no #249', () => {
     expect(readLedger(join(dir, 'convai'), later).sec).toBe(80)
   })
 })
+
+describe('avaliação de 2026-12-05', () => {
+  it('no A1 a abertura sorteada cabe no limite do nível', () => {
+    const P = loadPersonas(root)
+    for (const [lang, L] of Object.entries<any>(P.langs)) for (const npc of Object.keys(L.npcs)) for (const visits of [0, 3]) {
+      const v = buildVars({ personas: P, lang, npc, level: 'A1', mem: visits ? { visits } : undefined, ctx: {}, seed: npc })
+      expect(checkTalk([{ role: 'agent', text: v.abertura }], { maxWords: levelRules('A1').maxWords }), `${npc} ${visits}`).toEqual([])
+    }
+  })
+})

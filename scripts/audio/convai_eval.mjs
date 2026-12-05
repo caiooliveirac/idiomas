@@ -3,7 +3,7 @@
 // verificador determinístico (server/convaiQuality.mjs) e escreve um relatório com as conversas inteiras.
 // Roda no magalu (a nuvem não alcança a ElevenLabs). Gasta créditos de LLM, não de voz.
 //
-//   node scripts/audio/convai_eval.mjs [de] [--npc herr-brandt] [--env /home/ubuntu/idiomas/.env] [--out docs/evidencias/voz-conversa]
+//   node scripts/audio/convai_eval.mjs [de] [--npc herr-brandt] [--sem-legenda] [--env /home/ubuntu/idiomas/.env] [--out docs/evidencias/voz-conversa]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +15,7 @@ const args = process.argv.slice(2)
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d }
 const envFile = opt('--env', join(root, '.env'))
 const onlyNpc = opt('--npc', '')
+const noSub = args.includes('--sem-legenda')
 const out = join(root, opt('--out', 'docs/evidencias/voz-conversa'))
 const langs = args.filter((a, i) => /^[a-z]{2}$/.test(a) && !String(args[i - 1]).startsWith('--'))
 
@@ -64,11 +65,14 @@ for (const lang of langs.length ? langs : Object.keys(agents)) {
         if (sc === 'nao_entende' && level !== 'A1') continue
         const mem = sc === 'volta' ? memoryFor(lang) : undefined
         const vars = buildVars({ personas, lang, npc, level, mem, ctx: {}, seed: `${sc}|${level}` })
+        if (noSub) vars.legenda = 'nao'
         const name = `idiomas-${lang}-${npc}-${level}-${sc}`
         const body = {
           type: 'simulation', name, dynamic_variables: vars,
           simulation_scenario: prompt(lang, level), simulation_max_turns: 6,
           success_conditions: EVAL_CRITERIA.map(c => `${c.name}: ${c.conversation_goal_prompt}`),
+          // o simulador não executa ferramenta de cliente: a legenda é simulada (sem isso a conversa morre no 1º turno)
+          tool_mock_config: { mocking_strategy: 'all', fallback_strategy: 'raise_error' },
         }
         try {
           if (tests[name]) await call('PUT', `/v1/convai/agent-testing/${tests[name]}`, body)
@@ -103,7 +107,7 @@ const detail = []
 let total = 0
 for (const r of rows) {
   const run = results.get(r.id) ?? {}
-  const turns = (run.agent_responses ?? []).map(t => ({ role: t.role, text: String(t.message ?? '') }))
+  const turns = (run.agent_responses ?? []).map(t => ({ role: t.role, text: String(t.message ?? '') })).filter(t => t.text.trim())
   const f = checkTalk(turns, { level: r.level, lang: r.lang, maxWords: levelRules(r.level).maxWords })
   const score = scoreTalk(f)
   total += score

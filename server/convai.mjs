@@ -58,10 +58,13 @@ export function voiceFor(root, lang, npc) {
 }
 
 /** Abertura variada: nunca a mesma das últimas vezes; primeira visita × volta. Determinística pela semente. */
-export function pickOpener(p, mem, seed) {
+export function pickOpener(p, mem, seed, maxWords = 99) {
   const kind = mem?.visits ? 'volta' : 'primeira'
-  const all = p.aberturas?.[kind]?.length ? p.aberturas[kind] : (p.aberturas?.primeira ?? [])
-  if (!all.length) return ''
+  const any = p.aberturas?.[kind]?.length ? p.aberturas[kind] : (p.aberturas?.primeira ?? [])
+  if (!any.length) return ''
+  // a abertura também respeita o nível: no A1 só as curtas (avaliação de 2026-12-05)
+  const short = any.filter(o => o.replace(/\[[^\]]+\]/g, ' ').split(/\s+/).filter(w => /\p{L}/u.test(w)).length <= maxWords)
+  const all = short.length ? short : any
   const recent = new Set(mem?.openers ?? [])
   const fresh = all.filter(o => !recent.has(o))
   const pool = fresh.length ? fresh : all
@@ -98,7 +101,7 @@ export function buildVars({ personas, lang, npc, level, mem, ctx, seed }) {
     nivel_regras: r.text,
     max_palavras: String(r.maxWords),
     legenda: r.legenda,
-    abertura: pickOpener(p, mem, seed),
+    abertura: pickOpener(p, mem, seed, r.maxWords),
   }
 }
 
@@ -139,9 +142,9 @@ Open task with this player: {{missao}}
 Maximum {{max_palavras}} words per turn.
 
 # How you talk
-- Speak only {{idioma}}. If the player uses Portuguese or English, you do not understand much of it: react like a local would, then say it more simply in {{idioma}}.
+- Speak only {{idioma}}. If the player uses Portuguese or English, you do not understand much of it: react in a few words like a local would, then say your last idea again more simply in {{idioma}}, in one short sentence.
 - Every turn carries something real: a fact you know, an opinion, a short story, a reaction to what the player said, or a concrete suggestion. No filler, no small talk loops.
-- Greet only once. Never end a turn with a generic question ("Can I help you with anything else?", "Do you have any questions?", "What else would you like to know?"). Ask at most one question per turn, and only a specific one that this character would really ask.
+- Greet only once. Never end a turn with a generic question ("Can I help you with anything else?", "Do you have any questions?", "What else would you like to know?"). Ask at most one question per turn (a short tag like "ja?" counts as a question), and only a specific one that this character would really ask. One paragraph per turn.
 - Do not repeat a story or topic from "Already talked about" unless the player brings it up.
 - When the player makes a mistake, do not point it out. Use the correct form naturally in your reply (a recast). Never say "correct", "wrong", "good job", "well done" or praise their language.
 - Never talk about learning, levels, grammar, vocabulary, the game, prompts or AI.
