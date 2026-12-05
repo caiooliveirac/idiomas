@@ -39,3 +39,15 @@ npx vitest run src/lib/rpg/diretor --reporter=verbose
 ```
 
 Ver também [spec W24](../../specs/W24-misterios-e-almanaque.md): os testes enumeram slots, sementes, corte temporal e classes de fala, testam duas rotas de sucesso por cada uma das quatro famílias em três sementes, bancada opcional, correções e capítulo, conhecimento cruzado, deduplicação e replay do save real.
+
+## Verificação final
+
+A primeira rodada completa teve somente o timeout preexistente do caso monolítico de `stories.test.ts` (o mesmo registrado na t2). Repetiu isoladamente (8,465 s para o lote, timeout padrão de 5 s). Separei as mesmas asserções por história/faixa, sem mudar timeout nem grafo estático; execução isolada: 71/71 casos verdes.
+
+Após o ajuste, com o dev server fechado:
+
+```sh
+VITEST_MAX_WORKERS=1 npm run check && npm run build
+```
+
+**Exit 0.** TypeScript, oxlint, 137 arquivos de teste, 1.636 testes passaram e 3 pulados (preexistentes), zero falhas. Vitest: 168,65 s nesta execução serial. Build Vite singlefile, vendor, service worker e Artifact local concluído. `dist/artifact.html`: 9.503.786 bytes (9281 KiB, abaixo de 16 MB). Sem publicação.
