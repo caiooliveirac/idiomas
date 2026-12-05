@@ -98,11 +98,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     dyn = clampDynRes(dyn, prof)
     if (!prof.post) post = false
     renderer.setPixelRatio(dyn.pr)
-    renderer.shadowMap.type = coarse ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
     if (sun.shadow.mapSize.x !== prof.shadowSize) { sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.set(prof.shadowSize, prof.shadowSize) }
     Object.assign(sun.shadow.camera, { left: -prof.shadowSpan, right: prof.shadowSpan, top: prof.shadowSpan, bottom: -prof.shadowSpan })
     sun.shadow.camera.updateProjectionMatrix()
     if (composer) { const v = new THREE.Vector2(); renderer.getSize(v); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(v.x, v.y) }
+    treeLod()
     if (shadowOn !== prof.shadow) {
       shadowOn = prof.shadow
       renderer.shadowMap.enabled = prof.shadow
@@ -376,7 +377,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     visible = inView
     if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
   })
-  let lockQ = false, shadowTick = 0
+  let lockQ = false
 
   function size() {
     const cw = o.canvas.clientWidth || 720, ch = o.canvas.clientHeight || 420
@@ -390,7 +391,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   }
 
   /** Site com /world/hd: troca postes, bancos e árvores pelos modelos fotoescaneados e espalha os objetos da praça.
-   *  Carrega depois do primeiro quadro, para a cena abrir rápido; árvores HD (300 mil triângulos) só fora do celular. */
+   *  Carrega depois do primeiro quadro, para a cena abrir rápido; árvores HD (300 mil triângulos) só fora do perfil leve. */
   async function applyHd() {
     const hd = await hdManifest(base)
     if (!hd || !alive) return
@@ -413,14 +414,14 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     const swaps = w.props.map(async (p, i) => {
       const m = HD_FOR[p.kind]
-      if (!m || (w.hdProps && !w.hdProps.includes(p.kind)) || !hd.has(m.id) || (m.tree && coarse)) return
+      if (!m || (w.hdProps && !w.hdProps.includes(p.kind)) || !hd.has(m.id) || (m.tree && q === 'leve')) return
       const x0 = await hdObject(m.id, base, undefined, m.house)
       if (!x0 || !alive) return
       const x = m.house ? fitHouse(x0, m.scale, true) : x0
       x.position.set(p.x, 0, p.z); x.rotation.y = p.rot || 0; if (!m.house) x.scale.setScalar(m.scale * (p.scale || 1))
       scene.add(x); props[i].visible = false
-      if (m.tree) x.userData.hdTree = true
       const f = fadeable.find(e => e.p === p); if (f) f.o = x
+      if (m.tree) { x.userData.hdTree = true; hdTrees.push({ x, i, f }); treeLod() }
     })
     const houses = w.buildings.map(async (b, i) => {
       if ((i === archiveIndex && archive) || !b.hd || !hd.has(b.hd.id)) return
@@ -453,6 +454,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     hdCount = (w.decor || []).length
   }
   let hdCount = 0
+  /** Árvores HD (300 mil triângulos): no perfil leve voltam a ser a árvore simples, inclusive se ele vier depois. */
+  const hdTrees: { x: THREE.Object3D; i: number; f?: { o: THREE.Object3D } }[] = []
+  function treeLod() {
+    const lo = q === 'leve'
+    for (const t of hdTrees) { t.x.visible = !lo; props[t.i].visible = lo; if (t.f) t.f.o = lo ? props[t.i] : t.x }
+  }
 
   function makeComposer() {
     const v = new THREE.Vector2(); renderer.getSize(v)
@@ -651,13 +658,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     // pivô um pouco acima do ombro: o jogador fica abaixo do meio da tela, longe do painel de missões
     camera.lookAt(C.tx, 1.3 + 0.35 * (1 - b), C.tz)
-    // sombra presa à grade de texels (não tremula ao andar); no celular o mapa é redesenhado um quadro sim, outro não
+    // sombra presa à grade de texels (não tremula ao andar)
     if (shadowOn) {
       const step = (prof.shadowSpan * 2) / prof.shadowSize * 4
       const sx = Math.round(C.tx / step) * step, sz = Math.round(C.tz / step) * step
       sun.position.set(sx + SUN.x, SUN.y, sz + SUN.z); sun.target.position.set(sx, 0, sz); sun.target.updateMatrixWorld()
-      sun.shadow.autoUpdate = !coarse
-      if (coarse) sun.shadow.needsUpdate = (shadowTick = (shadowTick + 1) % 2) === 0 || sun.shadow.map === null
+      sun.shadow.autoUpdate = true
     }
 
     if (import.meta.env?.DEV) {

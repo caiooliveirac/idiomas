@@ -7,20 +7,22 @@ const run = (s: ReturnType<typeof startDynRes>, ms: number, n: number, p = rende
 }
 
 describe('perfis de render', () => {
-  it('celular de tela 3x começa em 2x com sombra (antes: 1x ou 1,75x e sem sombra)', () => {
+  it('celular de tela 3x no alto: 2,5x, sombra 2048 e pós como no desktop', () => {
     const p = renderProfile('alta', true, 3)
-    expect(p.maxPr).toBe(2)
+    expect(p.maxPr).toBe(2.5)
     expect(p.minPr).toBe(1.25)
     expect(p.shadow).toBe(true)
-    expect(p.post).toBe(false)
+    expect(p.shadowSize).toBe(2048)
+    expect(p.post).toBe(true)
   })
   it('nunca passa da tela do aparelho', () => {
     expect(renderProfile('alta', true, 1).maxPr).toBe(1)
     expect(renderProfile('alta', false, 1).minPr).toBe(1)
   })
-  it('leve no celular desliga a sombra e mantém ao menos 1x', () => {
+  it('leve no celular fica sem pós, com sombra curta e ao menos 1x', () => {
     const p = renderProfile('leve', true, 3)
-    expect(p.shadow).toBe(false)
+    expect(p.post).toBe(false)
+    expect(p.shadow).toBe(true)
     expect(p.minPr).toBe(1)
   })
   it('desktop alto liga o pós-processamento', () => {
@@ -31,7 +33,7 @@ describe('perfis de render', () => {
 describe('resolução dinâmica', () => {
   it('quadro lento baixa a resolução até o piso e só então conta janelas lentas', () => {
     const p = renderProfile('alta', true, 3)
-    let s = run(startDynRes(p), SLOW_MS * 1.3, 400)
+    let s = run(startDynRes(p), SLOW_MS * 1.3, 900)
     expect(s.pr).toBe(p.minPr)
     s = run(s, SLOW_MS * 1.3, 100)
     expect(s.floorSlow).toBeGreaterThanOrEqual(2)
