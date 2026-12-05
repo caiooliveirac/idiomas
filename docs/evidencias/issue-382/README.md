@@ -30,3 +30,7 @@ Base de integração local ao abrir a tarefa: `origin/mission/366 = 3fd245c32129
 - [Estados das provas negativas e sondas](negativos.status).
 - [Reteste positivo do caso 12 após refinar exclusivamente a sonda opt-in](reteste-12.log) · [JSON](reteste-12.json): 2/2, exit 0, 272,1s, sem erros inesperados, mesmo build D-86.
 - [Sonda rápida M2](sonda-rascunho-rapido.log): exit 1, 1/2 verdes; móvel reproduziu a ressurreição do documento meta/current, sem erro inesperado de script/console. Desktop não caiu na janela da corrida.
+
+## Check e build finais
+
+[Log completo](check-build-final.log): `npm run check && npm run build`, exit 0 (commit 4836b67, Node v24.23.0/npm 11.21.3). 132/132 arquivos Vitest, 1526 testes verdes, 3 skips preexistentes, 97,06 s. D-86 final `4836b67-1559d7c047`; HTMLs 3.575.563/9.142.689 bytes, mesmo código fonte do build E2E. As provas de navegador mantêm versão `c5e4048-ba7e46cb27`. Inventário regenerado e --check verde; nenhuma mudança em produto, server, scripts/world, roteiros W22/runner, pacote ou CI. W26 continua em andamento para t3/t5 e achados das missões donas.
