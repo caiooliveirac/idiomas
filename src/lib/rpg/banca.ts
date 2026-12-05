@@ -5,7 +5,7 @@
 // Progressão de patrimônio: primeiro você cobre o turno e ganha por freguês bem atendido; depois de
 // alguns turnos, a Frau Yilmaz vende o ponto (Standplatz) e o lucro passa a ser seu.
 // Puro e determinístico, exceto load/save no fim (rpg/casa/banca). Euro só por ação (D-91); zero XP (D-84).
-import * as db from '../store'
+import { estadoGravando } from './gravando'
 import { applyOp, count, type Catalog, type Inventory, type ItemDef, type OpResult } from './items'
 import type { StoryPack } from './stories'
 
@@ -177,15 +177,9 @@ export function cleanBanca(x: unknown): BancaState {
   return { turnos, servidos }
 }
 // Como na casa: o estado em memória vale só enquanto a gravação está pendente (a aba desmonta ao trocar).
-let recente: BancaState | null = null
-let limpar: ReturnType<typeof setTimeout> | null = null
-export const loadBanca = async (): Promise<BancaState> => recente || cleanBanca(await db.get(BANCA_PATH).catch(() => null))
-export const saveBanca = (st: BancaState) => {
-  recente = st
-  db.put(BANCA_PATH, st, 300)
-  if (limpar) clearTimeout(limpar)
-  limpar = setTimeout(() => { recente = null; limpar = null }, 1500)
-}
+const mem = estadoGravando(BANCA_PATH, cleanBanca)
+export const loadBanca = mem.load
+export const saveBanca = mem.save
 
 // Registro no mundo: o ponto (item) e os fregueses fixos (elenco). Não tem história no Diário: joga-se na aba Casa.
 export const bancaPack: StoryPack = { id: 'casa-banca', items: STAND_ITEMS, npcs: FREGUES_NPCS, story: () => null }

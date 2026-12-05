@@ -63,12 +63,12 @@ export function Stand({ inv, onInv }: { inv: Inventory; onInv?: (inv: Inventory)
         ? 'O ponto é seu: metade de cada venda bem feita fica com você.'
         : `Você cobre o turno da Frau Yilmaz: 2 € por freguês bem atendido. "Ein Pfund" = meio quilo.`} Turno de hoje: {feitos.length}/{POR_TURNO}.</p>
 
-      {!c ? <p className="text-[13.5px]">Turno encerrado: {feitos.filter(x => x.certo).length} de {POR_TURNO} bem atendidos. A feira volta amanhã.</p> : res ? (
+      {res ? (
         <div className="grid gap-2">
           <p className="text-[14px]" role="status">{res.texto}</p>
-          <button className="btn sm justify-self-start" onClick={proximo}>Próximo freguês</button>
+          <button className="btn sm justify-self-start" onClick={proximo}>{c ? 'Próximo freguês' : 'Fechar o turno'}</button>
         </div>
-      ) : (
+      ) : !c ? <p className="text-[13.5px]">Turno encerrado: {feitos.filter(x => x.certo).length} de {POR_TURNO} bem atendidos. A feira volta amanhã.</p> : (
         <div className="grid gap-2">
           <p className="text-[13px] text-muted">{f ? `${f.nome}, freguesa(o) fixa(o)${hab ? ', chega e já sorri para você' : ''}.` : 'Um freguês chega à banca.'}</p>
           <p className="text-[15.5px]" lang="de">„{fala!.de}“</p>
