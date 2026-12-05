@@ -88,6 +88,21 @@ describe('todo NPC dos packs pode conversar', () => {
       expect(d, npc).toMatch(lang === 'fr' ? /\b(je|j'|j’)/i : /\b(ich|mein|hab)\b/i)
     }
   })
+  it('toda persona tem história em primeira pessoa com tradução, e a guiada conta com legenda', () => {
+    for (const [lang, npc] of ALL) {
+      const p = personaOf(lang, npc) as any
+      expect(p.historias?.length, npc).toBeGreaterThanOrEqual(1)
+      for (const h of p.historias) expect(h.pt, npc).toBeTruthy()
+      // contada por quem viveu: ao menos uma história traz a primeira pessoa
+      expect(p.historias.some((h: any) => (lang === 'fr' ? /(^|\s)(je|j'|j’|ma|mon)(\s|$)/i : /\b(ich|mein\w*|mir|mich)\b/i).test(h.de)), npc).toBe(true)
+      expect(p.diaPt, npc).toBeTruthy()
+    }
+    const s = openGuided('de', 'frau-keller')!.state
+    const r = answer(s, 'conta', 'A1').reply
+    expect(r.text).toMatch(/Luna|Tochter/)
+    expect(r.pt).toBeTruthy()
+    expect(answer(s, 'rotina').reply.pt).toMatch(/^Meu dia\? /)
+  })
   it('todo fato de persona tem fonte https e data de consulta', () => {
     for (const [, l] of Object.entries((personas as any).langs)) for (const [id, v] of Object.entries((l as any).npcs)) for (const f of (v as any).sabe ?? []) {
       expect(f.fonte, id).toMatch(/^https:\/\//)
