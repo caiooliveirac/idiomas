@@ -63,18 +63,27 @@ export function GameMenuButton({ onClick }: { onClick: () => void }) {
   </button>
 }
 
-export function GameMenu({ onOpen, onClose, onSettings, on3d, hasHud }: {
-  onOpen: (panel: GamePanel) => void; onClose: () => void; onSettings?: () => void; on3d?: () => void; hasHud: boolean
+export function GameMenu({ onOpen, onClose, onSettings, on3d, onBeta, hasHud }: {
+  onOpen: (panel: GamePanel) => void; onClose: () => void; onSettings?: () => void; on3d?: () => void; onBeta?: () => void; hasHud: boolean
 }) {
   const links = (list: readonly (typeof worldLinks[number] | typeof playerLinks[number])[]) =>
     list.map(({ panel, label, icon, key }) => (hasHud || !['sheet', 'skills', 'journal'].includes(panel)) &&
       <button type="button" key={panel} className="game-menu-action" onClick={() => onOpen(panel)}>
         <Icon n={icon} size={18} />{label}<kbd>{key}</kbd>
       </button>)
+  function openAdventure(tab: 'bolsa' | 'oficio') {
+    dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba: tab } }))
+    onOpen('adv')
+  }
   return <GameWindow title="Menu do jogo" icon="map" onClose={onClose}>
     <nav aria-label="Menu do jogo" className="game-menu-groups">
-      <section><h3>Exploração</h3>{links(worldLinks)}</section>
-      {hasHud && <section><h3>Personagem</h3>{links(playerLinks)}</section>}
+      <section><h3>Exploração</h3>{links(worldLinks)}
+        <button type="button" className="game-menu-action" onClick={() => openAdventure('bolsa')}><Icon n="bag" size={18} />Bolsa</button>
+        {onBeta && <button type="button" className="game-menu-action" onClick={onBeta}><Icon n="map" size={18} />Mundo (beta)</button>}
+      </section>
+      <section><h3>Personagem</h3>{links(playerLinks)}
+        <button type="button" className="game-menu-action" onClick={() => openAdventure('oficio')}><Icon n="gear" size={18} />Ofícios</button>
+      </section>
       <section><h3>Estudo</h3>
         <button type="button" className="game-menu-action" onClick={() => leaveGame('hoje')}><Icon n="book" size={18} />Meu caderno</button>
         <button type="button" className="game-menu-action" onClick={() => leaveGame('idiomas')}><Icon n="chat" size={18} />Idiomas</button>

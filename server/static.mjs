@@ -114,6 +114,9 @@ const types = {
   '.wav': 'audio/wav',
   '.glb': 'model/gltf-binary',
   '.hdr': 'image/vnd.radiance',
+  '.ktx2': 'image/ktx2',
+  '.wasm': 'application/wasm',
+  '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
 }
 
@@ -187,6 +190,16 @@ createServer((req, res) => {
     return send(res, 404, 'sem pacote')
   }
   if (url.pathname.startsWith('/world/')) {
+    // Pacotes regionais do Mundo (beta), W24/D-94: nomes com hash, só os formatos do manifesto.
+    if (url.pathname.startsWith('/world/regions/')) {
+      let rel = ''
+      try { rel = decodeURIComponent(url.pathname.slice('/world/'.length)) } catch { return send(res, 400, 'caminho') }
+      const region = /^regions\/[a-z]{2}\/[a-z0-9-]+\/(manifest\.json|[a-z0-9-]+\.[a-f0-9]{64}\.(?:glb|ktx2)|basis-js\.[a-f0-9]{64}\.js|basis-wasm\.[a-f0-9]{64}\.wasm|basis-license\.[a-f0-9]{64}\.txt)$/.exec(rel)
+      if (!region) return send(res, 404, 'sem arquivo regional')
+      const cache = region[1] === 'manifest.json' ? 'no-cache' : 'public, max-age=31536000, immutable'
+      for (const base of worldRoots) if (file(req, res, inside(base, rel), cache)) return
+      return send(res, 404, 'sem pacote regional')
+    }
     // extensões e content-types em worldPath.mjs (glb, webp das peles, ktx2…)
     const rel = resolveWorld(url.pathname)
     if (!rel) return send(res, 404, 'sem modelo')

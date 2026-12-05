@@ -12,8 +12,21 @@ function git(cmd: string): string | null {
 const sha = git('rev-parse --short HEAD')
 const commit = sha ? sha + (git('status --porcelain --untracked-files=no') ? '+' : '') : 'dev'
 
+// As duas dependências do KTX2Loader vêm do manifesto regional, via LoadingManager.
+// Impede que o singlefile embuta os transcoders padrão também na página offline.
+const externalBasis = {
+  name: 'world-basis-external',
+  enforce: 'pre' as const,
+  apply: 'build' as const,
+  transform(source: string, id: string) {
+    if (!id.endsWith('/three/examples/jsm/loaders/KTX2Loader.js')) return
+    return source.replace(/new URL\( '\.\.\/libs\/basis\/basis_transcoder\.(wasm|js)', import\.meta\.url \)\.toString\(\)/g,
+      (_, extension) => `'/basis/basis_transcoder.${extension}'`)
+  },
+}
+
 export default defineConfig(({ command }) => ({
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  plugins: [externalBasis, react(), tailwindcss(), viteSingleFile()],
   define: {
     __BUILD_COMMIT__: JSON.stringify(commit),
     // O pós-build insere o horário depois do hash do shell (D-88).

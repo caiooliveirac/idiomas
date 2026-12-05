@@ -34,3 +34,10 @@
   .game-fallback-links { gap: .3rem } .game-fallback-links button { flex-direction: column; gap: .22rem; flex: 1; padding: .35rem .12rem; font-size: .72rem }
 }
 @media (max-height: 480px) { .game-fallback-world canvas { height: 240px !important } }
+.game-fallback-map { position: relative; width: min(100%, 40rem); height: clamp(150px, 32dvh, 250px); margin: 0 auto 1rem; overflow: hidden;
+  background: linear-gradient(90deg, transparent 46%, #d6c59c 46% 55%, transparent 55%), linear-gradient(transparent 40%, #d6c59c 40% 59%, transparent 59%), #dce3cc;
+  border: 1px solid var(--line2); border-radius: .6rem }
+.game-fallback-map button { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  color: #fff; background: #415951; border: 2px solid #f8f3d8 }
+.game-fallback-map button[data-kind=station] { width: 36px; height: 32px; color: #2b271c; border-radius: 5px; background: #f3c35e; border-color: #937c50 }
+.game-fallback-map button:hover, .game-fallback-map button:focus-visible { z-index: 2; outline: 2px solid #26332d }

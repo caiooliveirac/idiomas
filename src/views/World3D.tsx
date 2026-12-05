@@ -44,39 +44,32 @@ import { canTalk, talkStatus, type TalkStatus } from '../lib/speech/convai'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
-const PREF = 'idiomas.campanha.vista'
 /** Avisa a Campanha para reler o histórico depois de uma atividade feita dentro do mundo. */
 export const REFRESH_EVT = 'idiomas:campanha-refresh'
-
-/** W22: o atalho "Mundo 3D" do manifest abre a Campanha já na vista 3D. */
-export function preferir3d() { try { localStorage.setItem(PREF, '3d') } catch { /* sem storage */ } }
 
 export interface World3DProps {
   code: string; stations: Station[]; npcs: Npc[]; gear: Gear[]; baseLv: number; title: string; ctx: SayCtx; beastAlive: boolean
   /** Números da ficha, da fera e das missões para o HUD (W23). Sem eles, o HUD mostra só mapa e conversa. */
   hud?: HudData
   gameHome?: boolean
+  onWorldView?: (view: '3d' | '2d' | 'beta') => void
 }
 
-function pref(): '3d' | '2d' {
-  try { return localStorage.getItem(PREF) === '2d' ? '2d' : '3d' } catch { return '3d' }
-}
+export type LegacyView = '3d' | '2d'
 
-export default function World3D(p: World3DProps) {
-  const [mode, setMode] = useState<'3d' | '2d'>(pref)
+export default function World3D(p: World3DProps & { mode: LegacyView; controls: (view: LegacyView) => React.ReactNode }) {
   const [failed, setFailed] = useState<string | null>(null)
-  const setPref = (m: '3d' | '2d') => { setMode(m); try { localStorage.setItem(PREF, m) } catch { /* sem storage */ } }
-  const toggle = (
-    <div className="seg" role="group" aria-label="Vista da cidade">
-      <button aria-pressed={mode === '3d' && !failed} onClick={() => { setFailed(null); setPref('3d') }}>3D</button>
-      <button aria-pressed={mode === '2d' || !!failed} onClick={() => setPref('2d')}>2.5D</button>
-    </div>
-  )
-  if (mode === '2d' || failed) {
-    if (p.gameHome) return <GameCity {...p} reason={failed} on3d={() => { setFailed(null); setPref('3d') }} onRefresh={() => dispatchEvent(new Event(REFRESH_EVT))} />
+  const mode = failed ? '2d' : p.mode
+  const toggle = p.controls(mode)
+  if (mode === '2d') {
+    if (p.gameHome) return <GameCity {...p} reason={failed} on3d={() => { setFailed(null); p.onWorldView?.('3d') }}
+      onRefresh={() => dispatchEvent(new Event(REFRESH_EVT))} />
     return (
       <>
-        <div className="flex justify-end items-center gap-2 mb-1"><button className="btn sm y" onClick={() => goView('jogar')}><Icon n="play" size={16} />Jogar</button>{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+          <button className="btn sm y" onClick={() => goView('jogar')}><Icon n="play" size={16} />Jogar</button>
+          {failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}
+        </div>
         <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title} />
       </>
     )
@@ -160,7 +153,6 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
 
   const setPlay = (b: boolean) => {
     setPlayS(b); setWin(null); setTalk(null); setEnc(null)
-
   }
   // tela cheia: a página por baixo não rola; o nome da cidade aparece por uns segundos
   useEffect(() => {
@@ -185,16 +177,17 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   useEffect(() => { live.current = { p, placed } })
   useEffect(() => {
     if (!avatar || !cv.current) return
+    const canvas = cv.current
     let gone = false, e: Engine | null = null
     setReady(null)
     import('./world3d/engine').then(async m => {
       if (gone) return
       if (!m.hasWebGL()) { p.onFail('Este aparelho não abriu o 3D (sem WebGL). Mostrando a cidade 2.5D.'); return }
       e = await m.createEngine({
-        canvas: cv.current!, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
-        onNear: setNear,
-        onInteract: n => setTalk(n),
-        onReady: info => setReady(info),
+        canvas, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
+        onNear: n => { if (!gone) setNear(n) },
+        onInteract: n => { if (!gone) setTalk(n) },
+        onReady: info => { if (!gone) setReady(info) },
       })
       if (gone) { e.dispose(); return }
       eng.current = e; setQ(e.quality())
@@ -222,7 +215,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   /** Do encontro para a aba completa (gerar palavras, baralho, ditado), ainda dentro do mundo. */
   const fullOf = (e: { kind: 'duel' | 'radio'; place: string }) => { const go = e.kind === 'duel' ? 'cards' : 'ouvir'; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
   // janela ou encontro aberto: o teclado é do HUD, não do boneco
-  useEffect(() => { eng.current?.setInput(!win && !enc && !room) }, [win, enc, room])
+  useEffect(() => { eng.current?.setInput(!win && !enc && !room) }, [win, enc, room, ready])
   const stationName = (go: string) => marks.find(m => m.kind === 'station' && m.go === go)?.name
   /** Destino de um desafio, missão do dia ou skill. */
   const openGo = (target: string, who?: string) => {
@@ -412,7 +405,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
               <div className="flex gap-1.5 items-start">
                 <div className="grid gap-1.5">
                   <GameMenuButton onClick={() => { setTalk(null); setWin('menu') }} />
-                  {coarse && <MenuButton icon="map" label="Mapa" onClick={() => setWin('map')} />}
+                  {coarse && hud && <MenuButton icon="tree" label="Árvore de habilidades" onClick={() => setWin('skills')} />}
                 </div>
                 <Minimap world={world} marks={marks} pose={pose} accent={accent} size={miniSize} onOpen={() => setWin('map')} />
               </div>
@@ -518,7 +511,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
               onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
             {win === 'adv' && <Adventure lang={p.code} onClose={() => setWin(null)} />}
-            {win === 'menu' && <GameMenu onOpen={setWin} onClose={() => setWin(null)} onSettings={() => setWin('settings')} hasHud={!!hud} />}
+            {win === 'menu' && <GameMenu onOpen={setWin} onClose={() => setWin(null)} onSettings={() => setWin('settings')} onBeta={p.onWorldView && (() => p.onWorldView?.('beta'))} hasHud={!!hud} />}
             {win === 'settings' && (
               <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>
                 <div className="grid gap-4 text-sm">

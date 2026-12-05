@@ -1,0 +1,215 @@
+{
+  "chromium": "159.0.8154.6",
+  "downgrade": {
+    "de": "alta",
+    "para": "leve",
+    "reducaoSecundaria": true,
+    "render": {
+      "visit": 1,
+      "regiao": "de-altstadt",
+      "qualidade": "leve",
+      "reduzida": true,
+      "ponto": {
+        "x": 0,
+        "y": 0,
+        "z": 7.5
+      },
+      "draws": 52,
+      "triangulos": 42812,
+      "geometrias": 60,
+      "texturas": 35,
+      "dpr": 1
+    }
+  },
+  "desktop": {
+    "start": {
+      "visit": 1,
+      "regiao": "de-altstadt",
+      "qualidade": "leve",
+      "reduzida": false,
+      "ponto": {
+        "x": 0,
+        "y": 0,
+        "z": 7.5
+      },
+      "draws": 54,
+      "triangulos": 48242,
+      "geometrias": 60,
+      "texturas": 35,
+      "dpr": 1
+    },
+    "walked": {
+      "visit": 1,
+      "regiao": "de-altstadt",
+      "qualidade": "leve",
+      "reduzida": true,
+      "ponto": {
+        "x": -2.599999304239906,
+        "y": 0,
+        "z": 3.8000002759856475
+      },
+      "draws": 50,
+      "triangulos": 41878,
+      "geometrias": 63,
+      "texturas": 39,
+      "dpr": 1
+    },
+    "estrada": {
+      "visit": 2,
+      "regiao": "de-landstrasse",
+      "qualidade": "leve",
+      "reduzida": true,
+      "ponto": {
+        "x": 6.5,
+        "y": 0,
+        "z": 0
+      },
+      "draws": 24,
+      "triangulos": 16370,
+      "geometrias": 27,
+      "texturas": 22,
+      "dpr": 1
+    },
+    "retorno": {
+      "visit": 3,
+      "regiao": "de-altstadt",
+      "qualidade": "leve",
+      "reduzida": true,
+      "ponto": {
+        "x": -20.5,
+        "y": 0,
+        "z": 2.8
+      },
+      "draws": 39,
+      "triangulos": 32294,
+      "geometrias": 43,
+      "texturas": 26,
+      "dpr": 1
+    },
+    "modoEntrada": "clique + teclado",
+    "missao": "Consulta no pronto-socorro",
+    "aba": "Cards",
+    "dadosDeEstudoPreservados": true,
+    "pacoteRegionalAusente": true,
+    "urls": [
+      "/world/kit/adventurer.glb",
+      "/world/kit/worker.glb",
+      "/world/regions/de/de-altstadt/manifest.json"
+    ]
+  },
+  "celular": {
+    "start": {
+      "visit": 1,
+      "regiao": "de-altstadt",
+      "qualidade": "leve",
+      "reduzida": false,
+      "ponto": {
+        "x": 0,
+        "y": 0,
+        "z": 7.5
+      },
+      "draws": 49,
+      "triangulos": 46724,
+      "geometrias": 49,
+      "texturas": 28,
+      "dpr": 1
+    },
+    "walked": {
+      "visit": 1,
+      "regiao": "de-altstadt",
+      "qualidade": "leve",
+      "reduzida": true,
+      "ponto": {
+        "x": -2.6000007811154244,
+        "y": 0,
+        "z": 3.7999987191020743
+      },
+      "draws": 46,
+      "triangulos": 40362,
+      "geometrias": 52,
+      "texturas": 32,
+      "dpr": 1
+    },
+    "estrada": {
+      "visit": 2,
+      "regiao": "de-landstrasse",
+      "qualidade": "leve",
+      "reduzida": true,
+      "ponto": {
+        "x": 6.5,
+        "y": 0,
+        "z": 0
+      },
+      "draws": 24,
+      "triangulos": 16370,
+      "geometrias": 26,
+      "texturas": 22,
+      "dpr": 1
+    },
+    "retorno": {
+      "visit": 3,
+      "regiao": "de-altstadt",
+      "qualidade": "leve",
+      "reduzida": true,
+      "ponto": {
+        "x": -20.5,
+        "y": 0,
+        "z": 2.8
+      },
+      "draws": 37,
+      "triangulos": 31028,
+      "geometrias": 39,
+      "texturas": 25,
+      "dpr": 1
+    },
+    "modoEntrada": "toque + joystick",
+    "missao": "Consulta no pronto-socorro",
+    "aba": "Cards",
+    "dadosDeEstudoPreservados": true,
+    "pacoteRegionalAusente": true,
+    "urls": [
+      "/world/kit/adventurer.glb",
+      "/world/kit/worker.glb",
+      "/world/regions/de/de-altstadt/manifest.json"
+    ]
+  },
+  "offline": {
+    "bytes": 7928659,
+    "idaEVolta": true,
+    "requisicoesWorld": 0
+  },
+  "site": {
+    "requisicoes": [
+      "/world/kit/adventurer.glb",
+      "/world/kit/worker.glb",
+      "/world/regions/de/de-altstadt/manifest.json",
+      "/world/regions/de/de-altstadt/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2",
+      "/world/regions/de/de-altstadt/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2",
+      "/world/regions/de/de-altstadt/linden.904d9cfd06e038ca5ae36a5562737e91a279a3d24b31aa5fee73ee887f67e774.glb",
+      "/world/regions/de/de-altstadt/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js",
+      "/world/regions/de/de-altstadt/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm"
+    ],
+    "mimeECache": true,
+    "workersBasis": 1,
+    "semErrosDaCena": true
+  },
+  "fala": {
+    "fala": "Morgen ist Demo Day, und uns fehlt noch ein Pitch. Hast du zwei Minuten, um mir deine Idee zu verkaufen?🔊",
+    "idioma": "de",
+    "missaoDoMorador": "pitch"
+  },
+  "cameraTelhado": {
+    "lote": "apotheke",
+    "ponto": {
+      "x": -0.000001950475358114545,
+      "y": 0,
+      "z": -2.9999991587959327
+    },
+    "camera": [
+      -0.03513367450505232,
+      8.145971416933039,
+      -10.854999923706057
+    ],
+    "braco": 10.452592646703946
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "lang": "fr",
+  "regionId": "fr-saint-claire",
+  "revision": "42aa223995d030d6bdffe80b14b5c9bf50c7be7ea361833220b6a32bbaafb6b8",
+  "entries": [
+    {
+      "id": "plaster-grain",
+      "type": "texture",
+      "title": "White Plaster Rough 01 · pigmento",
+      "variant": "light",
+      "lod": "shared",
+      "format": "ktx2",
+      "dependencies": [
+        "basis-js",
+        "basis-wasm"
+      ],
+      "author": "Rob Tuytel / Poly Haven",
+      "origin": "https://polyhaven.com/a/white_plaster_rough_01",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_diff_1k.jpg",
+      "sourceSha256": "8d3b209ec5bbcee3db7a883c6c2eee982b7c18a268e6f43766ee540c7c28ebcb",
+      "modifications": "Redução para 256 px, dessaturação e contraste suavizado, mipmaps e Basis ETC1S.",
+      "file": "plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2",
+      "bytes": 13623,
+      "sha256": "0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea"
+    },
+    {
+      "id": "plaster-normal",
+      "type": "texture",
+      "title": "White Plaster Rough 01 · normal GL",
+      "variant": "high",
+      "lod": "shared",
+      "format": "ktx2",
+      "dependencies": [
+        "basis-js",
+        "basis-wasm"
+      ],
+      "author": "Rob Tuytel / Poly Haven",
+      "origin": "https://polyhaven.com/a/white_plaster_rough_01",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_nor_gl_1k.jpg",
+      "sourceSha256": "f9d15f0adb27a3cbcffe11bea7a14d486d036b0251e01ec24c3ca0ae05aef54b",
+      "modifications": "Redução para 512 px, renormalização, mipmaps e Basis UASTC.",
+      "file": "plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2",
+      "bytes": 281562,
+      "sha256": "819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa"
+    },
+    {
+      "id": "basis-js",
+      "type": "decoder",
+      "title": "Basis Universal · wrapper da versão distribuída pelo three r187",
+      "variant": "light",
+      "lod": "shared",
+      "format": "js",
+      "dependencies": [
+        "basis-license"
+      ],
+      "author": "Binomial LLC",
+      "origin": "https://github.com/BinomialLLC/basis_universal",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "modifications": "Sem alterações.",
+      "source": "https://github.com/mrdoob/three.js/tree/r187/examples/jsm/libs/basis/basis_transcoder.js",
+      "sourceSha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1",
+      "file": "basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js",
+      "bytes": 57529,
+      "sha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1"
+    },
+    {
+      "id": "basis-wasm",
+      "type": "decoder",
+      "title": "Basis Universal · transcoder da versão distribuída pelo three r187",
+      "variant": "light",
+      "lod": "shared",
+      "format": "wasm",
+      "dependencies": [
+        "basis-license"
+      ],
+      "author": "Binomial LLC",
+      "origin": "https://github.com/BinomialLLC/basis_universal",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "modifications": "Sem alterações.",
+      "source": "https://github.com/mrdoob/three.js/tree/r187/examples/jsm/libs/basis/basis_transcoder.wasm",
+      "sourceSha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a",
+      "file": "basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm",
+      "bytes": 527333,
+      "sha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a"
+    },
+    {
+      "id": "basis-license",
+      "type": "license",
+      "title": "Licença do Basis Universal",
+      "variant": "light",
+      "lod": "shared",
+      "format": "txt",
+      "dependencies": [],
+      "author": "Binomial LLC",
+      "origin": "https://github.com/BinomialLLC/basis_universal",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "modifications": "Sem alterações.",
+      "source": "https://raw.githubusercontent.com/BinomialLLC/basis_universal/v2_0_3/LICENSE",
+      "sourceSha256": "065fcf48d6af21c0b75e23be5ed5753aee75c892e1c2cf178fa6736305614a5c",
+      "file": "basis-license.065fcf48d6af21c0b75e23be5ed5753aee75c892e1c2cf178fa6736305614a5c.txt",
+      "bytes": 11347,
+      "sha256": "065fcf48d6af21c0b75e23be5ed5753aee75c892e1c2cf178fa6736305614a5c"
+    }
+  ]
+}

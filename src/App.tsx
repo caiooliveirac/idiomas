@@ -25,7 +25,7 @@ import { BUILD, versionLabel } from './lib/buildInfo'
 import UpdateBanner from './views/UpdateBanner'
 import { OpeningWorld } from './views/world3d/OpeningWorld'
 import { Icon } from './views/world3d/hud/icons'
-import { preferir3d } from './views/World3D'
+import { preferir3d } from './lib/world/viewMode'
 import { lerAtalho, resolverAtalho, urlSemAtalho, type Atalho } from './lib/atalho'
 import { agendarGravacao, iniciarLembrete } from './lib/lembreteRun'
 
@@ -49,7 +49,7 @@ function abrirAtalho(a: Atalho) {
   const comFila = queueFor(cur).length ? cur : [...focusLangs(), ...maintainLangs()].map(l => l.code).find(c => L(c) && queueFor(c).length)
   const d = resolverAtalho(a, { naFila: comFila ? 1 : 0 })
   if (a === 'estudar' && comFila && comFila !== cur) setLang(comFila)
-  if (d.vista === '3d') preferir3d()
+  if (d.vista === '3d') preferir3d(cur)
   try { if (lerAtalho(location.search)) history.replaceState(null, '', urlSemAtalho(location.href, d.aba)) } catch { /* */ }
   go(d.aba)
 }
