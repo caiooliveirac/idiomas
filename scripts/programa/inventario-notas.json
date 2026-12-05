@@ -399,16 +399,18 @@
       "kind": "workstream",
       "owner": "M1 / revisor t5",
       "date": "2026-12-19",
-      "action": "integrar as partes; trocar referência provisória pela spec W26, regerar inventário; executar gate completo e falhas deliberadas",
+      "action": "M1 t5 integra partes, troca referência W26 e regenera; verificar com M6/donos RPG os timeouts da base até 12/12; gate final e nova prova até 19/12, sem desabilitar testes",
       "proof": [
         ["W26 spec", "docs/missoes-propostas.md"],
         ["D-100", "DECISIONS.md"],
         ["M1", "docs/missoes-propostas.md"],
         ["script #371", "scripts/programa/inventario.mjs"],
-        ["teste #371", "src/lib/programState.test.ts"]
+        ["teste #371", "src/lib/programState.test.ts"],
+        ["check completo 9902361 (timeouts RPG)", "docs/evidencias/issue-371/check-timeouts-rpg.txt"],
+        ["reteste RPG isolado", "docs/evidencias/issue-371/reteste-rpg.txt"]
       ],
       "codigo": "inventário implementado nesta fatia; demais partes em curso",
-      "integrado": "teste desta fatia; integração da missão pendente"
+      "integrado": "7 testes do inventário verdes; check completo bloqueado por timeouts RPG herdados (ver laudo #371); integração pendente"
     }
   },
   "items": {
@@ -1707,6 +1709,6 @@
   "failure": {
     "description": "Ensaio deliberado na árvore real de #371: substituição temporária de W19 por W99 em W20.depends. Esperado: CLI e teste real vermelhos, sem sobrescrever o relatório; observado: ambos exit 1. Comandos: `node scripts/programa/inventario.mjs --check` e `NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'`. Depois, em W04, acréscimo temporário de uma caixa aberta sem regerar: `--check` exit 1. Logs completos em [falha-W99.txt](../issue-371/falha-W99.txt), [falha-cli-W99.txt](../issue-371/falha-cli-W99.txt) e [falha-contagem.txt](../issue-371/falha-contagem.txt).",
     "output": "$ node scripts/programa/inventario.mjs --check  # W99\ndocs/program-state.json: W20: dependência inexistente: W99\n\nexit code: 1\n$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'\nRUN  v5.1.2 /work/repo\n\n ❯ src/lib/programState.test.ts (7 tests | 1 failed | 6 skipped) 111ms\n   ❯ program-state e inventário do programa (D-100) (7)\n     × valida a árvore real e o inventário versionado byte a byte 81ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/lib/programState.test.ts > program-state e inventário do programa (D-100) > valida a árvore real e o inventário versionado byte a byte\nAssertionError: expected [Function] to not throw an error but 'Error: docs/program-state.json: W20: …' was thrown\n\n- Expected:\nundefined\n\n+ Received:\n\"Error: docs/program-state.json: W20: dependência inexistente: W99\"\n\n ❯ src/lib/programState.test.ts:23:40\n     21|     // Se algum id/spec/dependência estiver incorreto ou o relatório d…\n     22|     // no npm run check sem sobrescrever o relatório e sem acessar a r…\n     23|     expect(() => checkInventory()).not.toThrow()\n       |                                        ^\n     24|   })\n     25|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 6 skipped (7)\n   Start at  03:43:50\n   Duration  1.22s (tests 42%, import 35%, transform 16%, worker 7%)\n\n\nexit code: 1\n$ node scripts/programa/inventario.mjs --check  # caixa temporária\ndocs/evidencias/issue-366/inventario.md: desatualizado; rode node scripts/programa/inventario.mjs e versione o resultado\n\nexit code: 1",
-    "restoration": "As duas mutações foram desfeitas byte a byte (finally; `git diff --exit-code -- docs/program-state.json docs/specs/W04-mineracao.md` sem alterações). CLI `--check` voltou a 0; a saída de validação final e o identificador D-86 do build ficam em [issue-371](../issue-371/README.md). Não há W99 nem caixa fictícia nos arquivos ativos."
+    "restoration": "As duas mutações foram desfeitas byte a byte (finally; `git diff --exit-code -- docs/program-state.json docs/specs/W04-mineracao.md` sem alterações, antes das reconciliações posteriores). CLI `--check` voltou a 0. Os testes desta fatia passam; o check completo encontrou timeouts herdados de RPG, registrados com dono/data em [issue-371](../issue-371/README.md), junto da versão D-86 do build local. Não há W99 nem caixa fictícia nos arquivos ativos."
   }
 }

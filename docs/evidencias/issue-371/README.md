@@ -64,3 +64,20 @@ O teste roda com o Vitest padrão, sem tocar `package.json`, runner de navegador
 ### Ajuste do harness após typecheck
 
 O primeiro `npm run check && npm run build` saiu 1 no typecheck: o projeto utiliza os tipos mínimos de Node de `src/node-test.d.ts`, que não expõem criação/remoção de diretórios e os módulos path/os/url ([saída inicial](check-inicial-typecheck.txt)). Sem editar as declarações existentes nem acrescentar dependência, movi a preparação/limpeza das fixtures para [inventario-fixture.mjs](../../../scripts/programa/inventario-fixture.mjs), importado somente pelo novo teste. O teste principal e as asserções continuam iguais; 7/7 passaram e a prova W99 foi repetida (saída 1), restaurada e incorporada no inventário.
+
+### Achado do check completo (fora desta fatia)
+
+Com Node v24.23.0 e runner padrão, `npm run check && npm run build` em `9902361` chegou ao Vitest (TypeScript/lint OK), porém saiu 1; **2 arquivos falharam, 130 passaram, 1523 testes passaram, 3 foram pulados pela suíte**. O build não foi iniciado pelo encadeamento `&&`. [Saída completa](check-timeouts-rpg.txt).
+
+| Achado | Esperado × observado | Dono e data |
+|---|---|---|
+| `src/lib/rpg/relogio.test.ts:25`, teste do validador de caminhos | teste termina em ≤5 s; 5281 ms (timeout), reteste isolado passou | frente RPG / M6, verificar com M1 t5 antes do gate inicial 12/12/2026 |
+| `src/lib/rpg/stories.test.ts:19`, validação de todos os StoryPacks A0/B1 | teste termina em ≤5 s; 10614 ms (timeout); reteste isolado 9397 ms, tentativa diagnóstica com GC Node (sem mudar timeout) 9198 ms, ambos vermelhos | frente RPG / M6, verificar com M1 t5 até 12/12/2026; nova conferência no gate final 19/12 |
+
+Reprodução sem alterar o app:
+```sh
+git diff --exit-code e6aecee HEAD -- src/lib/rpg
+NO_COLOR=1 npx vitest run src/lib/rpg/relogio.test.ts src/lib/rpg/stories.test.ts
+NODE_OPTIONS=--max-semi-space-size=128 NO_COLOR=1 npx vitest run src/lib/rpg/stories.test.ts
+```
+O diff da área RPG é vazio. Logs: [reteste isolado](reteste-rpg.txt), [diagnóstico GC](reteste-rpg-gc.txt). Timeout não é prova de softlock nem de ausência dele. Os testes/asserções da suíte não foram desabilitados, modificados ou afrouxados; nenhum arquivo de produto foi editado. Falta a correção ou prova de desempenho no runner autorizado pelos donos da frente; **o aceite comum de check inteiro verde permanece bloqueado** nesta máquina. O build é verificado independentemente para registrar D-86, sem declarar o comando conjunto verde.
