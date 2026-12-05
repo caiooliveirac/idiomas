@@ -7,10 +7,11 @@ import type { QuestDef } from './quest'
 import { MAP_COLLECTION, PILOT_ITEMS, PILOT_NPCS, pilotQuest, type PilotLevel } from './pilot'
 import { lineFor as pilotLineFor, type PilotLine } from './pilotLines'
 import { LUNA_BOND, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna'
+import { RELOGIO_ITEMS, RELOGIO_NPCS, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef } from './bonds'
 
-export const WORLD_CATALOG = catalog([...PILOT_ITEMS, ...LUNA_ITEMS])
-export const WORLD_NPCS: Record<string, { nome: string; papel: string; lingua: string }> = { ...PILOT_NPCS, ...LUNA_NPCS }
+export const WORLD_CATALOG = catalog([...PILOT_ITEMS, ...LUNA_ITEMS, ...RELOGIO_ITEMS])
+export const WORLD_NPCS: Record<string, { nome: string; papel: string; lingua: string }> = { ...PILOT_NPCS, ...LUNA_NPCS, ...RELOGIO_NPCS }
 export const BONDS: BondDef[] = [LUNA_BOND]
 
 export interface Story {
@@ -23,9 +24,11 @@ export interface Story {
 }
 
 export const PILOT_ID = 'piloto-mapa'
+export const RELOGIO_ID = 'feira-relogio'
 
 export function storyOf(id: string, level: PilotLevel): Story | null {
   if (id === PILOT_ID) return { id, def: pilotQuest(level), lineFor: pilotLineFor, colecao: MAP_COLLECTION, fim: 'Desbloqueado: exposição do mapa na sua casa e uma pista para a próxima rota.' }
+  if (id === RELOGIO_ID) return { id, def: relogioQuest(), lineFor: relogioLineFor, fim: 'O objeto, a plaqueta ou o dinheiro ficam com você, com a procedência na aba Casa. Volte outro dia: as pessoas lembram.' }
   for (const bond of BONDS) {
     const ch = bond.capitulos.find(c => c.quest === id)
     const def = ch && lunaQuest(ch.quest)

@@ -7,6 +7,8 @@ import { emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
 import { cleanBondWorld, tick, type BondWorld } from './bonds'
+import { cleanSkillLog, type SkillLog } from './skills'
+import { cleanProvenance, type Provenance } from './provenance'
 
 export const INV_PATH = 'rpg/inv'
 export const questPath = (id: string) => `rpg/quest-${id}`
@@ -89,3 +91,11 @@ export async function activeQuest(lang: string): Promise<QuestView | null> {
   // a quest só se mostra na região onde está o próximo passo
   return v.regiao.startsWith(`${lang}-`) ? v : null
 }
+
+// Skills nascidas das ações e procedência dos objetos: um registro por personagem, como o inventário.
+export const SKILLS_PATH = 'rpg/skills'
+export const PROV_PATH = 'rpg/prov'
+export const loadSkills = async (): Promise<SkillLog> => cleanSkillLog(await db.get(SKILLS_PATH).catch(() => null))
+export const saveSkills = (l: SkillLog) => db.put(SKILLS_PATH, l, 300)
+export const loadProvenance = async (): Promise<Provenance> => cleanProvenance(await db.get(PROV_PATH).catch(() => null))
+export const saveProvenance = (p: Provenance) => db.put(PROV_PATH, p, 300)
