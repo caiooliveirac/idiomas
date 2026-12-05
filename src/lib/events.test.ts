@@ -221,7 +221,7 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     expect(await log.flush()).toBe(600)
     expect(f.docs.size).toBeGreaterThan(1)
     for (const c of f.docs.values()) expect(jsonBytes(c)).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
-  })
+  }, 30_000)   // Mesmo teste de volume em bytes: 600 ditados UTF-8 levaram 5,2 s no CI compartilhado.
   it('evento acima de EVENT_MAX_BYTES é inválido', () => {
     const e = ev('ar', T0, { meta: { s: 'ب'.repeat(EVENT_MAX_BYTES / 2) } })
     expect(validateEvent(e)).toContain('grande demais')
