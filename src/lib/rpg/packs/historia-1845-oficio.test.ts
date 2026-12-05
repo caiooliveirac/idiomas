@@ -16,9 +16,10 @@ import {
   loadVisita1845, novaVisita1845, opcoes1845, quest1845, saveVisita1845, type Visita1845,
 } from './historia-1845'
 import {
-  ACOES_1845_OFICIO as AO, DICA_TREINO_1845, EXTRATO_1845, LUGAR_ARQUIVO_LENZ,
+  ACOES_1845_OFICIO as AO, DICA_TREINO_1845, ERRO_1845_OFICIO, EXTRATO_1845, LUGAR_ARQUIVO_LENZ,
   MEMORIA_CHAVES_1845, NOS_1845_OFICIO as NO, PISTAS_1845_OFICIO, SKILL_1845_OFICIO,
-  TAREFA_1845_OFICIO, consequencia1845, motivoSkill1845, passagemTreino1845, praticarVisita1845,
+  TAREFA_1845_OFICIO, consequencia1845, marcarErroTarefa1845, motivoSkill1845, passagemTreino1845,
+  praticarVisita1845, resolverAcao1845Oficio, tarefa1845Assistida,
 } from './historia-1845-oficio'
 
 const docs = vi.hoisted(() => new Map<string, unknown>())
@@ -316,5 +317,56 @@ describe('Peça de ofício no capítulo de 1845 (#301)', () => {
     }
     expect(passagemTreino1845(def, base.run, A.cruzar)).toBeNull()
     expect(praticarVisita1845(def, base.run, A.cruzar, log)).toBe(log)
+  })
+
+  it('persiste tentativa errada na tarefa de ofício entre pausa, reload e retorno ao posto, mantendo a conclusão como assistida', async () => {
+    const skills = efetivos({}, { 'sk-leserausweis': 1 })
+    const noLivro = acaoVisita1845(def, entra('B1'), AO.abrirLivro, { skills }, agora)
+    const naTarefa = acaoVisita1845(def, noLivro, AO.prepararGuia, { skills }, agora)
+    expect(tarefa1845Assistida(naTarefa.run)).toBe(false)
+    expect(resolverAcao1845Oficio(naTarefa.run, AO.encaminhar)).toBe(AO.encaminhar)
+
+    // Ao errar uma opção, o marcador é gravado de forma idempotente em run.flags
+    const runComErro = marcarErroTarefa1845(naTarefa.run)
+    expect(runComErro.flags).toContain(ERRO_1845_OFICIO)
+    expect(marcarErroTarefa1845(runComErro)).toBe(runComErro)
+    expect(tarefa1845Assistida(runComErro)).toBe(true)
+    expect(resolverAcao1845Oficio(runComErro, AO.encaminhar)).toBe(AO.encaminharAjuda)
+
+    const { visita: salvaComErro, atualizada } = await saveVisita1845(def, { ...naTarefa, run: runComErro })
+    expect(atualizada).toBe(true)
+
+    // 1. Pausa e recarrega a visita: mesmo tentando a passagem independente, conclui como assistida e mantém o treino
+    const retomada = (await loadVisita1845(def))!
+    expect(retomada).toEqual(salvaComErro)
+    expect(retomada.run.flags).toContain(ERRO_1845_OFICIO)
+    expect(passagemTreino1845(def, retomada.run, AO.encaminhar)?.id).toBe(AO.encaminharAjuda)
+    const logPosErro = praticarVisita1845(def, retomada.run, AO.encaminhar, praticarVisita1845(def, entra('B1').run, AO.abrirLivro, {}))
+    expect(nivel(logPosErro, 'investigacao')).toBe(1)
+
+    const fimRetomada = acaoVisita1845(def, acaoVisita1845(def, retomada, AO.encaminhar, { skills }, agora), AO.retornarBaldeacao, { skills }, agora)
+    expect(fimRetomada.run.evidencias).toMatchObject([{ edge: AO.encaminharAjuda, tipo: 'assistida' }])
+    const evRetomada = evento1845(fimRetomada)!
+    expect(evRetomada).toMatchObject({ hints: 1, meta: { tipo: 'assistida' } })
+    expect(xpFor(makeEvent(evRetomada, 'de', agora))).toBe(0)
+
+    // 2. Voltar ao posto de despacho e reabrir o livro e a tarefa mantém o marcador de tentativa errada
+    const voltouPosto = acaoVisita1845(def, retomada, AO.voltarPosto, { skills }, agora)
+    const reabriuLivro = acaoVisita1845(def, voltouPosto, AO.abrirLivro, { skills }, agora)
+    const reabriuTarefa = acaoVisita1845(def, reabriuLivro, AO.prepararGuia, { skills }, agora)
+    expect(reabriuTarefa.run.flags).toContain(ERRO_1845_OFICIO)
+    const fimReaberta = acaoVisita1845(def, acaoVisita1845(def, reabriuTarefa, AO.encaminhar, { skills }, agora), AO.retornarBaldeacao, { skills }, agora)
+    expect(evento1845(fimReaberta)).toMatchObject({ hints: 1, meta: { tipo: 'assistida' } })
+
+    // 3. Desistir da guia após errar e concluir pela leitura base também conta como assistida
+    let base = voltouPosto
+    for (const fonte of [N.aviso, N.porte, N.testemunho]) {
+      base = acaoVisita1845(def, acaoVisita1845(def, base, `${fonte}-abrir`, { skills }, agora), `${fonte}-anotar`, { skills }, agora)
+    }
+    const decisaoBase = acaoVisita1845(def, base, A.cruzar, { skills }, agora)
+    const tremBase = acaoVisita1845(def, decisaoBase, A.despachar, { skills }, agora)
+    const voltarOp = opcoes1845(def, tremBase, { skills })[0]!
+    const fimBase = acaoVisita1845(def, tremBase, voltarOp.edge.id, { skills }, agora)
+    expect(evento1845(fimBase)).toMatchObject({ hints: 1, meta: { tipo: 'assistida' } })
   })
 })

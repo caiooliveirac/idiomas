@@ -40,6 +40,8 @@ export const PISTAS_1845_OFICIO = {
   livro: `${prefixo}-pista-livro`,
 } as const
 
+export const ERRO_1845_OFICIO = `${prefixo}-erro-tarefa`
+
 export const ACOES_1845_OFICIO = {
   abrirLivro: `${prefixo}-livro-abrir`,
   anotarLivro: `${prefixo}-livro-anotar`,
@@ -333,11 +335,26 @@ export function motivoSkill1845(edge: Edge, bloqueio: string | null): string | n
   return `Precisa de ${nome} ${edge.skill.nivel} · treine na aba Ofício (Herr Brandt, Frau Sommer ou Dr. Lenz)`
 }
 
-/** Devolve a passagem executada na visita quando ela declara treino explícito de skill (`Edge.treina`). */
-export function passagemTreino1845(def: QuestDef, run: Run, edgeId: string): Edge | null {
-  const id = edgeId === ACOES_1845_OFICIO.encaminhar && Object.values(run.ajuda).some(n => n >= ASSISTED_FROM)
+/** Retorna se a tarefa de ofício já conta como assistida (por ajuda/tradução ou erro prévio persistido). */
+export function tarefa1845Assistida(run: Run): boolean {
+  return run.flags.includes(ERRO_1845_OFICIO) || Object.values(run.ajuda).some(n => n >= ASSISTED_FROM)
+}
+
+/** Resolve a passagem efetivamente executada na tarefa de ofício, forçando a versão assistida quando cabível. */
+export function resolverAcao1845Oficio(run: Run, edgeId: string): string {
+  return edgeId === ACOES_1845_OFICIO.encaminhar && tarefa1845Assistida(run)
     ? ACOES_1845_OFICIO.encaminharAjuda
     : edgeId
+}
+
+/** Marca na visita que houve tentativa errada na tarefa de ofício (idempotente), preservando a classificação assistida entre pausas e recargas. */
+export function marcarErroTarefa1845(run: Run): Run {
+  return run.flags.includes(ERRO_1845_OFICIO) ? run : { ...run, flags: [...run.flags, ERRO_1845_OFICIO] }
+}
+
+/** Devolve a passagem executada na visita quando ela declara treino explícito de skill (`Edge.treina`). */
+export function passagemTreino1845(def: QuestDef, run: Run, edgeId: string): Edge | null {
+  const id = resolverAcao1845Oficio(run, edgeId)
   const edge = nodeOf(def, run.no).saidas.find(e => e.id === id)
   return edge?.treina?.length ? edge : null
 }

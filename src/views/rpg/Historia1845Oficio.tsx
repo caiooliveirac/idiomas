@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { speak } from '../../lib/claude'
 import type { PilotLevel } from '../../lib/rpg/pilot'
 import { shuffled } from '../../lib/rpg/pilotLines'
@@ -13,16 +13,20 @@ import { Icon } from '../world3d/hud/icons'
 interface TarefaProps {
   level: PilotLevel
   traducao: boolean
+  jaErrou: boolean
   ocupada: boolean
   onMostrarTraducao: () => void
+  onErro: () => Promise<boolean>
   onConfirmar: (assistida: boolean) => void
 }
 
-export function TarefaOficio1845({ level, traducao, ocupada, onMostrarTraducao, onConfirmar }: TarefaProps) {
+export function TarefaOficio1845({ level, traducao, jaErrou, ocupada, onMostrarTraducao, onErro, onConfirmar }: TarefaProps) {
   const v = TAREFA_1845_OFICIO.nivel[level]
   const ordem = useMemo(() => shuffled(TAREFA_1845_OFICIO.id, v.opcoes.length), [v.opcoes.length])
   const [erradas, setErradas] = useState<number[]>([])
   const [acertou, setAcertou] = useState(false)
+  const montada = useRef(true)
+  useEffect(() => () => { montada.current = false }, [])
   const livro = FONTES_1845_OFICIO[NOS_1845_OFICIO.livro]
   const falaLivro = livro.falas[level]
   const velocidade = level === 'A0' ? 0.85 : 1
@@ -60,9 +64,11 @@ export function TarefaOficio1845({ level, traducao, ocupada, onMostrarTraducao, 
             disabled={ocupada || (acertou && i !== v.certa) || erradas.includes(i)}
             aria-pressed={acertou && i === v.certa}
             onClick={() => {
-              if (acertou) return
-              if (i === v.certa) setAcertou(true)
-              else setErradas(xs => [...xs, i])
+              if (acertou || ocupada) return
+              if (i === v.certa) { setAcertou(true); return }
+              void onErro().then(salvo => {
+                if (salvo && montada.current) setErradas(xs => xs.includes(i) ? xs : [...xs, i])
+              })
             }}
           >
             <Icon n={acertou && i === v.certa ? 'check' : 'pen'} size={18} className="shrink-0" />
@@ -80,10 +86,16 @@ export function TarefaOficio1845({ level, traducao, ocupada, onMostrarTraducao, 
         </p>
       )}
 
+      {!acertou && ultimoErro === undefined && jaErrou && (
+        <p role="status" className="rounded-lg border p-3 text-sm">
+          <b>Tentativa anterior registrada.</b> Você pode tentar de novo{!traducao ? ' ou pedir a tradução' : ''} sem bloqueio; esta conclusão contará como assistida.
+        </p>
+      )}
+
       {acertou && (
         <div className="grid gap-2">
           <p role="status" className="rounded-lg border p-3 text-sm"><b>Certo.</b> {v.porque[v.certa]}</p>
-          <button className="btn y justify-self-start" disabled={ocupada} onClick={() => onConfirmar(traducao || erradas.length > 0)}>
+          <button className="btn y justify-self-start" disabled={ocupada} onClick={() => onConfirmar(traducao || jaErrou || erradas.length > 0)}>
             <Icon n="scroll" size={18} className="shrink-0" />
             <span className="whitespace-normal">Confirmar guia e encaminhar as duas caixas</span>
           </button>

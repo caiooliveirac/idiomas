@@ -12,6 +12,7 @@ import type { Fala, StoryPack } from '../stories'
 import {
   ACOES_1845_OFICIO, FINS_1845_OFICIO, FONTES_1845_OFICIO, ITENS_1845_OFICIO,
   SAIDA_EXTENSAO_1845_OFICIO, evento1845Oficio, lineFor1845Oficio, nos1845Oficio,
+  resolverAcao1845Oficio, tarefa1845Assistida,
 } from './historia-1845-oficio'
 
 const prefixo = 'historia-1845'
@@ -235,8 +236,8 @@ export async function saveVisita1845(def: QuestDef, visita: Visita1845) {
 
 export function acaoVisita1845(def: QuestDef, visita: Visita1845, id: string, ctx: Ctx = {}, em = Date.now()): Visita1845 {
   const { run, inv } = visita
-  if (id === A.despachar && (run.flags.includes(RECUSA_1845) || Object.values(run.ajuda).some(n => n >= ASSISTED_FROM))) id = AJUDA_ID
-  if (id === ACOES_1845_OFICIO.encaminhar && Object.values(run.ajuda).some(n => n >= ASSISTED_FROM)) id = ACOES_1845_OFICIO.encaminharAjuda
+  if (id === A.despachar && (run.flags.includes(RECUSA_1845) || tarefa1845Assistida(run))) id = AJUDA_ID
+  id = resolverAcao1845Oficio(run, id)
   const r = step(def, CATALOGO_1845, run, inv, id, ctx)
   if (r.ok === false) throw new Error(r.motivo)
   const destino = nodeOf(def, r.run.no)

@@ -10,8 +10,8 @@ import {
   acaoVisita1845, evento1845, loadVisita1845, novaVisita1845, opcoes1845, saveVisita1845, type Visita1845,
 } from '../../lib/rpg/packs/historia-1845'
 import {
-  ACOES_1845_OFICIO, DICA_TREINO_1845, NOS_1845_OFICIO, SKILL_1845_OFICIO, memoriaDesfecho1845, motivoSkill1845,
-  passagemTreino1845,
+  ACOES_1845_OFICIO, DICA_TREINO_1845, ERRO_1845_OFICIO, NOS_1845_OFICIO, SKILL_1845_OFICIO,
+  marcarErroTarefa1845, memoriaDesfecho1845, motivoSkill1845, passagemTreino1845,
 } from '../../lib/rpg/packs/historia-1845-oficio'
 import { RetornoOficio1845, TarefaOficio1845 } from './Historia1845Oficio'
 import { TapText } from '../WordSheet'
@@ -40,6 +40,7 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
   const [avisoSkill, setAvisoSkill] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const titulo = useRef<HTMLHeadingElement>(null)
+  const salvandoRef = useRef(false)
   const foco = passado || visita?.run.terminada ? visita?.run.no : NOS_1845.arquivo
 
   useEffect(() => {
@@ -57,7 +58,9 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
     return () => { window.removeEventListener('pagehide', flushDelayed); flushDelayed() }
   }, [])
 
-  const salvar = async (proxima: Visita1845, treino?: Edge | null) => {
+  const salvar = async (proxima: Visita1845, treino?: Edge | null): Promise<boolean> => {
+    if (salvandoRef.current) return false
+    salvandoRef.current = true
     setOcupada(true)
     setErro('')
     try {
@@ -75,16 +78,24 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
         if (mem) onLembrar?.(mem.npc, mem.fato)
       }
       if (!atualizada) setErro('A visita avançou em outra janela. O Diário abriu o último passo salvo.')
+      return atualizada
     } catch {
       setErro('O Diário não conseguiu salvar. Tente a mesma ação para continuar do último passo salvo.')
-    } finally { setOcupada(false) }
+      return false
+    } finally {
+      salvandoRef.current = false
+      setOcupada(false)
+    }
   }
   const agir = (id: string) => {
-    if (!visita || ocupada) return
+    if (!visita || ocupada || salvandoRef.current) return
     void stopSpeaking()
     const treino = passagemTreino1845(def, visita.run, id)
     try { void salvar(acaoVisita1845(def, visita, id, { skills }), treino) }
     catch (e) { setErro(e instanceof Error ? e.message : 'Esta ação está indisponível.') }
+  }
+  const sair = () => {
+    if (!ocupada && !salvandoRef.current) onLeave()
   }
   const erroVisivel = erro && <p role="alert" className="rounded-lg border p-3 text-sm">{erro}</p>
 
@@ -100,10 +111,15 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
   const podeRetomar = run.no !== def.inicio && !run.terminada
   const fontesAnotadas = Object.values(FONTES_1845).filter(f => run.flags.includes(f.pista))
   const traducaoVisivel = nivelAjuda >= ASSISTED_FROM || Object.values(run.ajuda).some(n => n >= ASSISTED_FROM)
+  const jaErrouTarefa = run.flags.includes(ERRO_1845_OFICIO)
   const mostrarTraducao = () => {
-    if (!ocupada && nivelAjuda < ASSISTED_FROM) {
+    if (!ocupada && !salvandoRef.current && nivelAjuda < ASSISTED_FROM) {
       void salvar({ ...visita, run: { ...run, ajuda: { ...run.ajuda, [no.id]: ASSISTED_FROM } } })
     }
+  }
+  const registrarErroTarefa = async () => {
+    if (run.flags.includes(ERRO_1845_OFICIO)) return true
+    return salvar({ ...visita, run: marcarErroTarefa1845(run) })
   }
   const fonteVisivel = (f: typeof fonte) => {
     const fala = f.falas[visita.level]
@@ -118,7 +134,7 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
     </article>
   }
 
-  return <GameWindow title={def.titulo} icon="scroll" sub={passado ? 'Freiburg · agosto de 1845' : 'Freiburg · presente'} wide onClose={onLeave}>
+  return <GameWindow title={def.titulo} icon="scroll" sub={passado ? 'Freiburg · agosto de 1845' : 'Freiburg · presente'} wide onClose={sair}>
     <div className="grid gap-3">
       {!passado ? <>
         <h2 ref={titulo} tabIndex={-1} className="display text-[22px] leading-tight outline-none">{run.terminada ? 'De volta ao presente' : 'Uma carta no arquivo'}</h2>
@@ -129,11 +145,11 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
         {!run.terminada && <button className="btn y justify-self-start" disabled={ocupada} onClick={() => podeRetomar ? setPassado(true) : agir(ACOES_1845.entrar)}>
           <Icon n="map" size={18} className="shrink-0" /><span className="whitespace-normal">{podeRetomar ? 'Retomar a visita de onde parei' : 'Entrar em Freiburg de 1845'}</span>
         </button>}
-        <button className="btn sm ghost justify-self-start" onClick={onLeave}>Voltar ao Diário</button>
+        <button className="btn sm ghost justify-self-start" disabled={ocupada} onClick={sair}>Voltar ao Diário</button>
       </> : <>
         <div className="flex flex-wrap justify-between items-center gap-2">
           <p className="text-[13px] text-muted">Reconstituição · ficção</p>
-          <button className="btn sm ghost" onClick={onLeave}>Pausar e voltar ao presente</button>
+          <button className="btn sm ghost" disabled={ocupada} onClick={sair}>Pausar e voltar ao presente</button>
         </div>
         <h2 ref={titulo} tabIndex={-1} className="display text-[22px] leading-tight outline-none">{no.lugar}</h2>
         <p>{no.objetivo}</p>
@@ -141,8 +157,8 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
         {no.id === NOS_1845_OFICIO.livro && <p role="status" className="rounded-lg border p-3 text-sm">Rota de ofício ativa (Investigação {skills.investigacao || 1}): você consegue ler as abreviações do livro de carga.</p>}
         {avisoSkill && <p role="status" className="rounded-lg border p-3 text-sm">{avisoSkill}</p>}
         {fonte && fonteVisivel(fonte)}
-        {no.id === NOS_1845_OFICIO.tarefa && <TarefaOficio1845 level={visita.level} traducao={traducaoVisivel} ocupada={ocupada} onMostrarTraducao={mostrarTraducao}
-          onConfirmar={assistida => agir(assistida ? ACOES_1845_OFICIO.encaminharAjuda : ACOES_1845_OFICIO.encaminhar)} />}
+        {no.id === NOS_1845_OFICIO.tarefa && <TarefaOficio1845 level={visita.level} traducao={traducaoVisivel} jaErrou={jaErrouTarefa} ocupada={ocupada} onMostrarTraducao={mostrarTraducao}
+          onErro={registrarErroTarefa} onConfirmar={assistida => agir(assistida ? ACOES_1845_OFICIO.encaminharAjuda : ACOES_1845_OFICIO.encaminhar)} />}
         {no.id === NOS_1845.observar && <ol className="card p-3 pl-8 list-decimal grid gap-2">{OBSERVACAO_1845.map(p => <li key={p}>{p}</li>)}</ol>}
         {no.id === NOS_1845.decisao && fontesAnotadas.length > 0 && <details className="rounded-lg border p-3">
           <summary>Rever as fontes anotadas</summary>
