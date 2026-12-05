@@ -50,6 +50,8 @@ npm run check && npm run build
 
 ## Engenharia e limites de medição
 
-`npm run check && npm run build`: código 0; **128 arquivos, 1.505 testes passaram, 3 pulados** (1.508), TypeScript/oxlint verdes. Site 3.477.026 bytes, Artifact 9.044.152 bytes, abaixo de 16 MB. [Log](verificacao.txt).
+`npm run check && npm run build` na entrega original: código 0; 128 arquivos, 1.505 testes passaram, 3 pulados (1.508). [Log original](verificacao.txt).
+
+**Rodada de correção:** a repetição do orquestrador expirou nos 5 s do teste agregado de `stories.test.ts` para o pacote `relogio` (a história anterior O relógio cuco). Isolado, o caso levou 2,781 s para os dois níveis, sem erro de grafo. Agora cada quest/nível (A0 e B1) tem um teste nomeado com limite local de 30 s; mesmas explorações e asserções, sem mudança do validador ou do timeout global. Os testes focados passaram (63/63); a nova execução completa passou com **128 arquivos, 1.535 testes aprovados, 3 pulados** (1.538), TypeScript/oxlint e build verdes. Site 3.477.025 bytes, Artifact 9.044.151 bytes, abaixo de 16 MB. [Log da correção](verificacao-correcao.txt). As capturas e as jornadas anteriores continuam válidas: a correção altera exclusivamente o teste.
 
 SwiftShader sem GPU física: no spawn desktop (1280×800, Leve, gl.finish/readPixels) amostra curta de **1,39 FPS, 79 draws e 54.105 triângulos** (log de início); não é FPS de aparelho alvo. Nos dez quadros de detalhe pós-reload (viewport 1000×700, DPR 1, Leve) [contadores reais](capturas-render.json): todos abaixo dos tetos de 80 draws/60k triângulos (oficina 42/22.832; sala de leitura 28/16.874). Não certifica orçamento em todas as órbitas, nem 30 FPS no Android físico. Kit exterior referenciado: 1.081.224 bytes (modelos já existentes); zero novos binários de jogo. Sem deploy.
