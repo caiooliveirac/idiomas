@@ -37,10 +37,10 @@ export const isHero = n => n.quality === 'hero'
 export const genQuality = n => isHero(n)
   ? { texture_resolution: '4k', should_remesh: false }
   : { texture_resolution: '2k', should_remesh: true, target_polycount: n.polycount || 20000 }
-/** Corpo do image-to-3D (Art Bible §7): estilizado, textura pintada, remalha para o orçamento (morador 20 mil, jogador 30 mil). */
+/** Corpo do image-to-3D (Art Bible §7): estilizado, textura pintada, remalha para o teto da bíblia v2 (morador 30 mil, jogador e principais 60 mil). */
 export const imageBody = (n, imageUrl) => ({
   image_url: imageUrl, ai_model: AI_MODEL, should_texture: true, enable_pbr: false, texture_prompt: n.texture_prompt,
-  should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 20000, pose_mode: 'a-pose', target_formats: ['glb'],
+  should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 30000, pose_mode: 'a-pose', target_formats: ['glb'],
 })
 /**
  * Lado da textura no GLB servido. Sem `texture_px` no catálogo: a textura que o Meshy entregou, sem reduzir

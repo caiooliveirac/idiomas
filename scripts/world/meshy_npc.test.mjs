@@ -64,7 +64,7 @@ describe('meshy_npc: image-to-3D do conceito pintado (Art Bible §7)', () => {
   it('pede textura pintada sem PBR, remalha no orçamento e A-pose', () => {
     const b = imageBody({ texture_prompt: 'hand-painted', polycount: 30000 }, 'data:image/png;base64,AA')
     expect(b).toMatchObject({ image_url: 'data:image/png;base64,AA', enable_pbr: false, should_remesh: true, target_polycount: 30000, pose_mode: 'a-pose', texture_prompt: 'hand-painted' })
-    expect(imageBody({}, 'x').target_polycount).toBe(20000)
+    expect(imageBody({}, 'x').target_polycount).toBe(30000)
     expect(conceptMissing({ image: 'docs/arte/personagens/nao-existe.png' })).toBe(true)
     expect(conceptMissing({ image: 'docs/arte/conceitos/A-diorama-pintado.jpg' })).toBe(false)
     expect(conceptMissing({})).toBe(false)
