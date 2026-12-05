@@ -18,7 +18,7 @@ import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
 import { createHdGround } from './hdGround'
 import { createHdSkyline } from './hdSkyline'
-import { armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, lookAhead, segmentHitsBox, stepArm, talkShot, type Shot } from './camera'
+import { DIORAMA, aimDepression, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, inForeground, lens, lookAhead, stepArm, talkShot, type Shot } from './camera'
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
@@ -67,7 +67,7 @@ export interface Engine {
   focus(n: Near | null): void
 }
 
-const tmpV = new THREE.Vector3()
+const tmpV = new THREE.Vector3(), tmpDir = new THREE.Vector3()
 /** Brilho do sol no céu (pixel 627 de 1024 no equiretangular). Antes o sol vinha do noroeste, de frente para a câmera
  *  inicial (que olha para o norte): tudo o que se via estava na própria sombra e a do jogador ficava escondida atrás
  *  dele. Céu e luz giram meia volta juntos: o sol vem de trás e do lado da câmera (luz de três quartos), ilumina a
@@ -746,8 +746,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const houses = w.buildings.length
     C.arm = stepArm(C.arm, armClear(C.tx, C.tz, C.yaw, r, h, dio ? tall.slice(houses) : tall), dt)
     camera.position.set(C.tx + Math.sin(C.yaw) * r * C.arm, 1.4 + h * C.arm, C.tz + Math.cos(C.yaw) * r * C.arm)
+    const cx = camera.position.x, cz = camera.position.z
+    const pDepth = (P.x - cx) * -Math.sin(C.yaw) + (P.z - cz) * -Math.cos(C.yaw)
+    const hfov = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * C.aspect) * 180 / Math.PI
     for (let i = 0; i < houses; i++) {
-      const hide = dio && segmentHitsBox(camera.position.x, camera.position.y, camera.position.z, P.x, 1.0, P.z, tall[i])
+      // diorama: some o prédio do primeiro plano (entre a câmera e o jogador, dentro do quadro)
+      const hide = dio && inForeground(cx, cz, C.yaw, hfov, tall[i], pDepth)
       if (hide !== cut.has(i)) { if (hide) cut.add(i); else cut.delete(i); bGroups[i].visible = !hide }
     }
     // árvore ou poste entre a câmera e você some enquanto atrapalha
@@ -758,6 +762,16 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     // pivô: acima do ombro de perto (jogador abaixo do meio da tela), no chão no diorama
     camera.lookAt(C.tx, L.lookY + (1.3 - L.lookY) * b, C.tz)
+    // diorama: olha um pouco acima do jogador, para ele ficar no terço de baixo com as fachadas e o céu em cima
+    const fr = L.frame * (1 - b)
+    if (fr > 0.01) {
+      // parte da direção real até o pivô (com o braço encurtado por colisão, ela é mais íngreme que a órbita nominal)
+      camera.getWorldDirection(tmpDir)
+      const dep = aimDepression(Math.asin(Math.max(-1, Math.min(1, -tmpDir.y))), fov, fr)
+      const hl = Math.hypot(tmpDir.x, tmpDir.z) || 1
+      tmpV.set(cx + (tmpDir.x / hl) * Math.cos(dep), camera.position.y - Math.sin(dep), cz + (tmpDir.z / hl) * Math.cos(dep))
+      camera.lookAt(tmpV)
+    }
     if (dof) {
       const u = dof.uniforms
       u.focus.value = camera.position.distanceTo(tmpV.set(P.x, 1.0, P.z)) + 3

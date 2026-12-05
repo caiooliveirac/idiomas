@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAM, CLOSE_DIST, DIORAMA, angleDiff, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, lookAhead, segmentHitsBox, stepArm, talkShot } from './camera'
+import { CAM, CLOSE_DIST, DIORAMA, aimDepression, angleDiff, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, inForeground, lookAhead, segmentHitsBox, stepArm, talkShot } from './camera'
 
 describe('câmera do mundo 3D', () => {
   it('abre o campo de visão no celular em pé e mantém 50° na paisagem', () => {
@@ -60,24 +60,50 @@ describe('câmera do mundo 3D', () => {
     expect(clampDist(99)).toBe(CAM.maxDist)
   })
 
-  it('abre em diorama semi-isométrico: 32° (36° em pé), lente de 35–40° e jogador com ~12% da tela (Art Bible §9)', () => {
+  it('abre no enquadramento do conceito A: 23° (28° em pé), lente 38–40°, jogador ~17% no terço de baixo (Art Bible §9)', () => {
     const wide = 1440 / 900
     const d = dioramaDist(wide)
     expect(d).toBeLessThan(CAM.maxDist)
     const L = lens(d, wide)
     expect(L.s).toBeCloseTo(1)
-    expect(L.pitch * 180 / Math.PI).toBeCloseTo(32)
+    expect(L.pitch * 180 / Math.PI).toBeCloseTo(23)
     expect(L.fov).toBeGreaterThanOrEqual(35)
     expect(L.fov).toBeLessThanOrEqual(40)
     const frac = DIORAMA.body / (2 * d * Math.tan(L.fov * Math.PI / 360))
-    expect(frac).toBeCloseTo(0.12, 2)
-    // o dedo ajusta só ±4,5°
-    for (const t of [-1, 1]) expect(Math.abs(lens(d, wide, t).pitch * 180 / Math.PI - 32)).toBeCloseTo(4.5)
-    // celular em pé: lente um pouco mais aberta, jogador ~10%, ainda dentro do alcance do zoom
+    expect(frac).toBeGreaterThanOrEqual(0.16)
+    expect(frac).toBeLessThanOrEqual(0.18)
+    expect(L.frame).toBeGreaterThan(0.4) // terço de baixo
+    // o dedo ajusta só ±2°, dentro dos 22–26°
+    for (const t of [-1, 1]) {
+      const p = lens(d, wide, t).pitch * 180 / Math.PI
+      expect(p).toBeGreaterThanOrEqual(22 - 1e-9)
+      expect(p).toBeLessThanOrEqual(26 + 1e-9)
+    }
     const tall = 390 / 844
-    expect(lens(dioramaDist(tall), tall).fov).toBe(DIORAMA.fovPortrait)
-    expect(lens(dioramaDist(tall), tall).pitch * 180 / Math.PI).toBeCloseTo(36)
+    const T = lens(dioramaDist(tall), tall)
+    expect(T.fov).toBe(DIORAMA.fovPortrait)
+    expect(T.pitch * 180 / Math.PI).toBeLessThanOrEqual(30 + 1e-9)
     expect(dioramaDist(tall)).toBeLessThan(CAM.maxDist)
+  })
+
+  it('olha acima do jogador para ele ficar no terço de baixo', () => {
+    const p = 24 * Math.PI / 180
+    expect(aimDepression(p, 38, 0)).toBe(p)
+    expect(aimDepression(p, 38, 0.4)).toBeLessThan(p)
+    expect(aimDepression(p, 38, 0.4)).toBeGreaterThan(0)
+  })
+
+  it('some o prédio do primeiro plano, não o do fundo nem o de fora do quadro', () => {
+    // câmera ao sul (z=20) olhando para o norte (yaw 0), jogador em z=7,5
+    const cam = { x: 0, z: 20 }, depth = 12.5
+    const turnhalle = { x0: 4.5, x1: 14.5, z0: 12, z1: 19, h: 9 }
+    expect(inForeground(cam.x, cam.z, 0, 60, turnhalle, depth)).toBe(true)
+    const north = { x0: -5, x1: 5, z0: -14, z1: -8, h: 12 }
+    expect(inForeground(cam.x, cam.z, 0, 60, north, depth)).toBe(false)
+    const farSide = { x0: 40, x1: 48, z0: 12, z1: 18, h: 9 }
+    expect(inForeground(cam.x, cam.z, 0, 60, farSide, depth)).toBe(false)
+    const behindCam = { x0: -3, x1: 3, z0: 24, z1: 30, h: 9 }
+    expect(inForeground(cam.x, cam.z, 0, 60, behindCam, depth)).toBe(false)
   })
 
   it('aproximar leva à câmera de ombro, que volta para trás do jogador', () => {
