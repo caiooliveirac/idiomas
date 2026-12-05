@@ -95,13 +95,18 @@ describe('Diretor de Mundo: seleção e continuidade', () => {
         w = sessao(w, em(dia), d + 1)
         expect(ofertasNoDia(w, dia)).toBeLessThanOrEqual(2)
         expect(totalAbertas(w)).toBeLessThanOrEqual(3)
-        expect(ofertasNoDia(w, dia)).toBeGreaterThan(0)
+        if (ofertasNoDia(w, dia) === 0) {
+          // Ofertas de dois dias continuam abertas: não criar uma quarta só por virar o dia.
+          expect(totalAbertas(w), `dia quieto: semente ${s}, ${dia}`).toBe(3)
+        }
         const novas = w.instancias.filter(i => i.momento.dia === dia)
         for (const i of novas) for (const x of w.instancias.filter(x => x.id !== i.id && x.momento.dia <= dia)) {
           const diff = diasEntre(x.momento.dia, dia)
-          if (x.familia === i.familia) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.familia)
-          if (x.slots.pessoa.id === i.slots.pessoa.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.pessoa)
-          if (x.slots.lugar.id === i.slots.lugar.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.lugar)
+          if (x.familia === i.familia) expect(diff).toBeGreaterThanOrEqual(Math.max(COOLDOWN.familia, FAMILIAS.find(f => f.id === i.familia)?.cooldownDias || 1))
+          // Só o gancho do encontro anterior pode excepcionar o cooldown de pessoa/lugar.
+          const prometido = i.ganchoDe?.startsWith(`dir:${x.id}:`)
+          if (!prometido && x.slots.pessoa.id === i.slots.pessoa.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.pessoa)
+          if (!prometido && x.slots.lugar.id === i.slots.lugar.id) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.lugar)
           if (x.tom === i.tom) expect(diff).toBeGreaterThanOrEqual(COOLDOWN.tom)
         }
         dias.push(novas.map(i => [i.familia, chaveSlots(i.slots)]))

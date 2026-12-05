@@ -1,0 +1,1135 @@
+{
+  "ruas-2": {
+    "nivel": "A0",
+    "ofertas": [
+      {
+        "id": "dir-d4sbtr-2026-12-05-0",
+        "dia": "2026-12-05",
+        "familia": "dir-oficina",
+        "titulo": "Não apague esta marca",
+        "incidente": "memoria",
+        "pessoa": "Frau Sommer",
+        "pessoaId": "frau-sommer",
+        "lugar": "werkstatt",
+        "tom": "nostalgia",
+        "objeto": "fecho",
+        "estado": "concluida",
+        "fim": "ajustado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-convite-que-reune",
+            "bib-cooperacao-demonstravel"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-05-1",
+        "dia": "2026-12-05",
+        "familia": "dir-abrigo",
+        "titulo": "Seu guarda-chuva, minha pressa",
+        "incidente": "troca",
+        "pessoa": "Herr Brandt",
+        "pessoaId": "herr-brandt",
+        "lugar": "antiquariat",
+        "tom": "dilema",
+        "objeto": "sombrinha",
+        "estado": "concluida",
+        "fim": "emprestado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-valor-segundo-a-pessoa",
+            "bib-falha-que-abre-porta"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-06-0",
+        "dia": "2026-12-06",
+        "familia": "dir-mural",
+        "titulo": "Uma WG que cabe num papel",
+        "incidente": "wg",
+        "pessoa": "Nico Brugger",
+        "pessoaId": "nico-brugger",
+        "lugar": "cafe",
+        "tom": "humor",
+        "objeto": "quarto",
+        "estado": "concluida",
+        "fim": "publicado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-falha-que-abre-porta",
+            "bib-escuta-antes-da-resposta"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-06-1",
+        "dia": "2026-12-06",
+        "familia": "dir-barquinho",
+        "titulo": "O barquinho de Mia no Bächle",
+        "incidente": "fugiu",
+        "pessoa": "Mia",
+        "pessoaId": "mia-hoffmann",
+        "lugar": "gerberau",
+        "tom": "afeto",
+        "objeto": "vela",
+        "estado": "concluida",
+        "fim": "observado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-ambiente-com-estado",
+            "bib-necessidade-no-lugar"
+          ],
+          "fatos": [
+            "fato-fr-baechle-limpeza"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-07-0",
+        "dia": "2026-12-07",
+        "familia": "dir-vestigios",
+        "titulo": "Uma linha a mais no desenho",
+        "incidente": "linha",
+        "pessoa": "Herr Brandt",
+        "pessoaId": "herr-brandt",
+        "lugar": "muensterplatz",
+        "tom": "misterio",
+        "objeto": "gota",
+        "estado": "concluida",
+        "fim": "descobriu",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-museu-cresce",
+            "bib-gentileza-sem-assinatura"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-07-1",
+        "dia": "2026-12-07",
+        "familia": "dir-abrigo",
+        "titulo": "Um abrigo para dois",
+        "incidente": "revezar",
+        "pessoa": "Herr Kuhn",
+        "pessoaId": "cidade-res-kuhn",
+        "lugar": "weinstube",
+        "tom": "afeto",
+        "objeto": "longo",
+        "estado": "concluida",
+        "fim": "emprestado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-escuta-antes-da-resposta",
+            "bib-cooperacao-demonstravel"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-08-0",
+        "dia": "2026-12-08",
+        "familia": "dir-barquinho",
+        "titulo": "Regata dos remendos",
+        "incidente": "corrida",
+        "pessoa": "Nico Brugger",
+        "pessoaId": "nico-brugger",
+        "lugar": "gerberau",
+        "tom": "humor",
+        "objeto": "vela",
+        "estado": "concluida",
+        "fim": "acertado",
+        "ganchoDe": "dir:dir-d4sbtr-2026-12-06-1:final",
+        "origem": {
+          "padroes": [
+            "bib-cooperacao-demonstravel",
+            "bib-especialistas-se-completam"
+          ],
+          "fatos": [
+            "fato-fr-baechle-barquinhos"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-08-1",
+        "dia": "2026-12-08",
+        "familia": "dir-caderno",
+        "titulo": "O caderno dos pequenos gestos",
+        "incidente": "primeira",
+        "pessoa": "Frau Sommer",
+        "pessoaId": "frau-sommer",
+        "lugar": "werkstatt",
+        "tom": "nostalgia",
+        "objeto": "batida",
+        "estado": "concluida",
+        "fim": "recuperado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-09-0",
+        "dia": "2026-12-09",
+        "familia": "dir-caderno",
+        "titulo": "O caderno tem uma resposta",
+        "incidente": "resposta",
+        "pessoa": "Frau Sommer",
+        "pessoaId": "frau-sommer",
+        "lugar": "muensterplatz",
+        "tom": "humor",
+        "objeto": "losango",
+        "estado": "concluida",
+        "fim": "recuperado",
+        "ganchoDe": "dir:dir-d4sbtr-2026-12-08-1:final",
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-09-1",
+        "dia": "2026-12-09",
+        "familia": "dir-vestigios",
+        "titulo": "A correspondência que ninguém precisa assinar",
+        "incidente": "verso",
+        "pessoa": "Herr Brandt",
+        "pessoaId": "herr-brandt",
+        "lugar": "antiquariat",
+        "tom": "nostalgia",
+        "objeto": "gota",
+        "estado": "concluida",
+        "fim": "resposta",
+        "ganchoDe": "dir:dir-d4sbtr-2026-12-07-0:final",
+        "origem": {
+          "padroes": [
+            "bib-gentileza-sem-assinatura",
+            "bib-praca-de-reencontros"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-10-0",
+        "dia": "2026-12-10",
+        "familia": "dir-balcao",
+        "titulo": "Dez minutos com Selin",
+        "incidente": "reserva",
+        "pessoa": "Selin",
+        "pessoaId": "cidade-res-selin",
+        "lugar": "cafe",
+        "tom": "cotidiano",
+        "objeto": "canela",
+        "estado": "concluida",
+        "fim": "horario",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-horario-com-sentido",
+            "bib-ambiente-com-estado"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-10-1",
+        "dia": "2026-12-10",
+        "familia": "dir-achados",
+        "titulo": "De quem é?: luva de lã",
+        "incidente": "disputa",
+        "pessoa": "Paul Schäfer",
+        "pessoaId": "cidade-res-schaefer",
+        "lugar": "gerberau",
+        "tom": "dilema",
+        "objeto": "luva",
+        "estado": "concluida",
+        "fim": "devolvido",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-11-0",
+        "dia": "2026-12-11",
+        "familia": "dir-desenhista",
+        "titulo": "O caminho que a chuva desenha",
+        "incidente": "contorno",
+        "pessoa": "Iris Bender",
+        "pessoaId": "dir-iris-bender",
+        "lugar": "muensterplatz",
+        "tom": "cultura",
+        "objeto": "ornamento",
+        "estado": "concluida",
+        "fim": "observado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-obra-comum",
+            "bib-rito-de-oficio"
+          ],
+          "fatos": [
+            "fato-fr-muenster-gargulas"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-d4sbtr-2026-12-11-1",
+        "dia": "2026-12-11",
+        "familia": "dir-abrigo",
+        "titulo": "Um abrigo para dois",
+        "incidente": "revezar",
+        "pessoa": "Herr Kuhn",
+        "pessoaId": "cidade-res-kuhn",
+        "lugar": "stadtgarten",
+        "tom": "afeto",
+        "objeto": "sombrinha",
+        "estado": "concluida",
+        "fim": "emprestado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-escuta-antes-da-resposta",
+            "bib-especialistas-se-completam"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      }
+    ],
+    "inventario": {
+      "items": {
+        "euro": 6,
+        "dir-fita-de-chuva": 1,
+        "dir-ficha-rascunho": 1,
+        "dir-barco-desde-a-ponte": 1,
+        "dir-folha-gestos": 1
+      },
+      "ops": [
+        "dir:dir-d4sbtr-2026-12-05-0:recompensa",
+        "dir:dir-d4sbtr-2026-12-05-1:recompensa",
+        "dir:dir-d4sbtr-2026-12-06-0:recompensa",
+        "dir:dir-d4sbtr-2026-12-07-1:recompensa",
+        "dir:dir-d4sbtr-2026-12-08-0:recompensa",
+        "dir:dir-d4sbtr-2026-12-08-1:recompensa",
+        "dir:dir-d4sbtr-2026-12-09-0:recompensa",
+        "dir:dir-d4sbtr-2026-12-10-0:recompensa",
+        "dir:dir-d4sbtr-2026-12-10-1:recompensa",
+        "dir:dir-d4sbtr-2026-12-11-1:recompensa"
+      ]
+    },
+    "evidencias": 10,
+    "recarregado_sem_duplicacao": true,
+    "erros_js": []
+  },
+  "ruas-157": {
+    "nivel": "B1",
+    "ofertas": [
+      {
+        "id": "dir-68e19y-2026-12-05-0",
+        "dia": "2026-12-05",
+        "familia": "dir-balcao",
+        "titulo": "Quem tem pressa, quem tem tempo",
+        "incidente": "fila",
+        "pessoa": "Frau Maurer",
+        "pessoaId": "cidade-res-maurer",
+        "lugar": "muensterplatz",
+        "tom": "dilema",
+        "objeto": "flores",
+        "estado": "concluida",
+        "fim": "reserva",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-consequencia-em-vitrine",
+            "bib-falha-que-abre-porta"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-05-1",
+        "dia": "2026-12-05",
+        "familia": "dir-abrigo",
+        "titulo": "Um abrigo para dois",
+        "incidente": "revezar",
+        "pessoa": "Selin",
+        "pessoaId": "cidade-res-selin",
+        "lugar": "cafe",
+        "tom": "afeto",
+        "objeto": "longo",
+        "estado": "concluida",
+        "fim": "partilhado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-escuta-antes-da-resposta",
+            "bib-especialistas-se-completam"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-06-0",
+        "dia": "2026-12-06",
+        "familia": "dir-caderno",
+        "titulo": "O caderno dos pequenos gestos",
+        "incidente": "primeira",
+        "pessoa": "Frau Sommer",
+        "pessoaId": "frau-sommer",
+        "lugar": "werkstatt",
+        "tom": "nostalgia",
+        "objeto": "losango",
+        "estado": "concluida",
+        "fim": "recuperado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-06-1",
+        "dia": "2026-12-06",
+        "familia": "dir-achados",
+        "titulo": "O pequeno barco do Bächle",
+        "incidente": "perdido",
+        "pessoa": "Paul Schäfer",
+        "pessoaId": "cidade-res-schaefer",
+        "lugar": "gerberau",
+        "tom": "cotidiano",
+        "objeto": "barco",
+        "estado": "concluida",
+        "fim": "devolvido",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-07-0",
+        "dia": "2026-12-07",
+        "familia": "dir-oficina",
+        "titulo": "Quase encaixa não encaixa",
+        "incidente": "ajuste",
+        "pessoa": "Nico Brugger",
+        "pessoaId": "nico-brugger",
+        "lugar": "dreisam",
+        "tom": "ciencia",
+        "objeto": "fecho",
+        "estado": "concluida",
+        "fim": "modelo",
+        "ganchoDe": "dir:dir-68e19y-2026-12-05-1:final",
+        "origem": {
+          "padroes": [
+            "bib-ambiente-com-estado",
+            "bib-horario-com-sentido"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-07-1",
+        "dia": "2026-12-07",
+        "familia": "dir-mural",
+        "titulo": "O preço de uma palavra a menos",
+        "incidente": "retirada",
+        "pessoa": "Lena Vogt",
+        "pessoaId": "cidade-res-vogt",
+        "lugar": "cafe",
+        "tom": "descoberta",
+        "objeto": "retirada",
+        "estado": "concluida",
+        "fim": "conversa",
+        "ganchoDe": "dir:dir-68e19y-2026-12-05-0:final",
+        "origem": {
+          "padroes": [
+            "bib-consequencia-em-vitrine",
+            "bib-valor-segundo-a-pessoa"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-08-0",
+        "dia": "2026-12-08",
+        "familia": "dir-caderno",
+        "titulo": "O caderno tem uma resposta",
+        "incidente": "resposta",
+        "pessoa": "Frau Sommer",
+        "pessoaId": "frau-sommer",
+        "lugar": "werkstatt",
+        "tom": "humor",
+        "objeto": "circulo",
+        "estado": "concluida",
+        "fim": "recuperado",
+        "ganchoDe": "dir:dir-68e19y-2026-12-06-0:final",
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-08-1",
+        "dia": "2026-12-08",
+        "familia": "dir-abrigo",
+        "titulo": "Seu guarda-chuva, minha pressa",
+        "incidente": "troca",
+        "pessoa": "Herr Brandt",
+        "pessoaId": "herr-brandt",
+        "lugar": "antiquariat",
+        "tom": "dilema",
+        "objeto": "sombrinha",
+        "estado": "concluida",
+        "fim": "partilhado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-oferta-cruzada",
+            "bib-consequencia-em-vitrine"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-09-0",
+        "dia": "2026-12-09",
+        "familia": "dir-desenhista",
+        "titulo": "O caminho que a chuva desenha",
+        "incidente": "contorno",
+        "pessoa": "Iris Bender",
+        "pessoaId": "dir-iris-bender",
+        "lugar": "muensterplatz",
+        "tom": "cultura",
+        "objeto": "borda",
+        "estado": "concluida",
+        "fim": "observado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-obra-comum",
+            "bib-museu-cresce"
+          ],
+          "fatos": [
+            "fato-fr-muenster-gargulas"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-09-1",
+        "dia": "2026-12-09",
+        "familia": "dir-barquinho",
+        "titulo": "O barquinho de Mia no Bächle",
+        "incidente": "fugiu",
+        "pessoa": "Mia",
+        "pessoaId": "mia-hoffmann",
+        "lugar": "gerberau",
+        "tom": "afeto",
+        "objeto": "vela",
+        "estado": "falhou",
+        "fim": "sumiu",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-necessidade-no-lugar",
+            "bib-ambiente-com-estado"
+          ],
+          "fatos": [
+            "fato-fr-baechle-limpeza"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-10-0",
+        "dia": "2026-12-10",
+        "familia": "dir-oficina",
+        "titulo": "Quase encaixa não encaixa",
+        "incidente": "ajuste",
+        "pessoa": "Nico Brugger",
+        "pessoaId": "nico-brugger",
+        "lugar": "dreisam",
+        "tom": "ciencia",
+        "objeto": "moldura",
+        "estado": "concluida",
+        "fim": "modelo",
+        "ganchoDe": "dir:dir-68e19y-2026-12-08-1:final",
+        "origem": {
+          "padroes": [
+            "bib-ambiente-com-estado",
+            "bib-especialistas-se-completam"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-10-1",
+        "dia": "2026-12-10",
+        "familia": "dir-desenhista",
+        "titulo": "As páginas que você não desenhou",
+        "incidente": "paginas",
+        "pessoa": "Iris Bender",
+        "pessoaId": "dir-iris-bender",
+        "lugar": "stadtgarten",
+        "tom": "afeto",
+        "objeto": "agua",
+        "estado": "concluida",
+        "fim": "exposto",
+        "ganchoDe": "dir:dir-68e19y-2026-12-09-0:final",
+        "origem": {
+          "padroes": [
+            "bib-lembranca-materializada",
+            "bib-gentileza-sem-assinatura"
+          ],
+          "fatos": [
+            "fato-fr-muenster-gargulas"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-11-0",
+        "dia": "2026-12-11",
+        "familia": "dir-barquinho",
+        "titulo": "Regata dos remendos",
+        "incidente": "corrida",
+        "pessoa": "Lena Vogt",
+        "pessoaId": "cidade-res-vogt",
+        "lugar": "gerberau",
+        "tom": "humor",
+        "objeto": "vela",
+        "estado": "concluida",
+        "fim": "cronica",
+        "ganchoDe": "dir:dir-68e19y-2026-12-09-1:final",
+        "origem": {
+          "padroes": [
+            "bib-cooperacao-demonstravel",
+            "bib-especialistas-se-completam"
+          ],
+          "fatos": [
+            "fato-fr-baechle-barquinhos"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-68e19y-2026-12-11-1",
+        "dia": "2026-12-11",
+        "familia": "dir-caderno",
+        "titulo": "O caderno dos pequenos gestos",
+        "incidente": "primeira",
+        "pessoa": "Herr Kuhn",
+        "pessoaId": "cidade-res-kuhn",
+        "lugar": "cafe",
+        "tom": "nostalgia",
+        "objeto": "circulo",
+        "estado": "concluida",
+        "fim": "recuperado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      }
+    ],
+    "inventario": {
+      "items": {
+        "dir-cartao-balcao": 1,
+        "dir-folha-gestos": 1,
+        "euro": 2,
+        "dir-chave-de-pano": 1,
+        "dir-iris-copia": 1
+      },
+      "ops": [
+        "dir:dir-68e19y-2026-12-05-0:recompensa",
+        "dir:dir-68e19y-2026-12-06-0:recompensa",
+        "dir:dir-68e19y-2026-12-06-1:recompensa",
+        "dir:dir-68e19y-2026-12-07-0:recompensa",
+        "dir:dir-68e19y-2026-12-08-0:recompensa",
+        "dir:dir-68e19y-2026-12-10-0:recompensa",
+        "dir:dir-68e19y-2026-12-10-1:recompensa",
+        "dir:dir-68e19y-2026-12-11-1:recompensa"
+      ]
+    },
+    "evidencias": 10,
+    "recarregado_sem_duplicacao": true,
+    "erros_js": []
+  },
+  "ruas-29": {
+    "nivel": "A0",
+    "ofertas": [
+      {
+        "id": "dir-t32y36-2026-12-05-0",
+        "dia": "2026-12-05",
+        "familia": "dir-oficina",
+        "titulo": "Quase encaixa não encaixa",
+        "incidente": "ajuste",
+        "pessoa": "Herr Brandt",
+        "pessoaId": "herr-brandt",
+        "lugar": "antiquariat",
+        "tom": "ciencia",
+        "objeto": "fecho",
+        "estado": "concluida",
+        "fim": "ajustado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-ambiente-com-estado",
+            "bib-horario-com-sentido"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-05-1",
+        "dia": "2026-12-05",
+        "familia": "dir-caderno",
+        "titulo": "O caderno dos pequenos gestos",
+        "incidente": "primeira",
+        "pessoa": "Herr Kuhn",
+        "pessoaId": "cidade-res-kuhn",
+        "lugar": "cafe",
+        "tom": "nostalgia",
+        "objeto": "losango",
+        "estado": "concluida",
+        "fim": "recuperado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-06-0",
+        "dia": "2026-12-06",
+        "familia": "dir-caderno",
+        "titulo": "O caderno tem uma resposta",
+        "incidente": "resposta",
+        "pessoa": "Herr Kuhn",
+        "pessoaId": "cidade-res-kuhn",
+        "lugar": "cafe",
+        "tom": "humor",
+        "objeto": "batida",
+        "estado": "concluida",
+        "fim": "recuperado",
+        "ganchoDe": "dir:dir-t32y36-2026-12-05-1:final",
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-06-1",
+        "dia": "2026-12-06",
+        "familia": "dir-barquinho",
+        "titulo": "O barquinho de Mia no Bächle",
+        "incidente": "fugiu",
+        "pessoa": "Paul Schäfer",
+        "pessoaId": "cidade-res-schaefer",
+        "lugar": "gerberau",
+        "tom": "afeto",
+        "objeto": "vela",
+        "estado": "concluida",
+        "fim": "observado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-necessidade-no-lugar",
+            "bib-ambiente-com-estado"
+          ],
+          "fatos": [
+            "fato-fr-baechle-limpeza"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-07-0",
+        "dia": "2026-12-07",
+        "familia": "dir-balcao",
+        "titulo": "Dez minutos com Jonas Hoffmann",
+        "incidente": "reserva",
+        "pessoa": "Jonas Hoffmann",
+        "pessoaId": "jonas-hoffmann",
+        "lugar": "muensterplatz",
+        "tom": "cotidiano",
+        "objeto": "brezel",
+        "estado": "concluida",
+        "fim": "horario",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-horario-com-sentido",
+            "bib-escuta-antes-da-resposta"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-07-1",
+        "dia": "2026-12-07",
+        "familia": "dir-walz",
+        "titulo": "O homem que carrega poucas coisas",
+        "incidente": "chegada",
+        "pessoa": "Joris Beck",
+        "pessoaId": "dir-joris-beck",
+        "lugar": "werkstatt",
+        "tom": "descoberta",
+        "objeto": "cunha",
+        "estado": "recusada",
+        "fim": "chegou",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-rito-de-oficio",
+            "bib-lembranca-materializada"
+          ],
+          "fatos": [
+            "fato-fr-walz-vestes",
+            "fato-fr-walz-andanca"
+          ]
+        },
+        "recibos": [
+          "recusa"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-08-0",
+        "dia": "2026-12-08",
+        "familia": "dir-barquinho",
+        "titulo": "Regata dos remendos",
+        "incidente": "corrida",
+        "pessoa": "Nico Brugger",
+        "pessoaId": "nico-brugger",
+        "lugar": "gerberau",
+        "tom": "humor",
+        "objeto": "vela",
+        "estado": "concluida",
+        "fim": "acertado",
+        "ganchoDe": "dir:dir-t32y36-2026-12-06-1:final",
+        "origem": {
+          "padroes": [
+            "bib-cooperacao-demonstravel",
+            "bib-especialistas-se-completam"
+          ],
+          "fatos": [
+            "fato-fr-baechle-barquinhos"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-08-1",
+        "dia": "2026-12-08",
+        "familia": "dir-achados",
+        "titulo": "De quem é?: luva de lã",
+        "incidente": "disputa",
+        "pessoa": "Selin",
+        "pessoaId": "cidade-res-selin",
+        "lugar": "cafe",
+        "tom": "dilema",
+        "objeto": "luva",
+        "estado": "concluida",
+        "fim": "devolvido",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-09-0",
+        "dia": "2026-12-09",
+        "familia": "dir-walz",
+        "titulo": "A solenidade da caixa de sobras",
+        "incidente": "ritual",
+        "pessoa": "Joris Beck",
+        "pessoaId": "dir-joris-beck",
+        "lugar": "muensterplatz",
+        "tom": "humor",
+        "objeto": "cunha",
+        "estado": "concluida",
+        "fim": "demonstrou",
+        "ganchoDe": "dir:dir-t32y36-2026-12-07-1:recusa",
+        "origem": {
+          "padroes": [
+            "bib-rito-de-oficio",
+            "bib-comico-e-competente"
+          ],
+          "fatos": [
+            "fato-fr-walz-andanca",
+            "fato-fr-walz-vestes"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-09-1",
+        "dia": "2026-12-09",
+        "familia": "dir-abrigo",
+        "titulo": "Seu guarda-chuva, minha pressa",
+        "incidente": "troca",
+        "pessoa": "Herr Brandt",
+        "pessoaId": "herr-brandt",
+        "lugar": "antiquariat",
+        "tom": "dilema",
+        "objeto": "sombrinha",
+        "estado": "concluida",
+        "fim": "emprestado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-falha-que-abre-porta",
+            "bib-oferta-cruzada"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-10-0",
+        "dia": "2026-12-10",
+        "familia": "dir-oficina",
+        "titulo": "Quase encaixa não encaixa",
+        "incidente": "ajuste",
+        "pessoa": "Frau Sommer",
+        "pessoaId": "frau-sommer",
+        "lugar": "werkstatt",
+        "tom": "ciencia",
+        "objeto": "fecho",
+        "estado": "concluida",
+        "fim": "ajustado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-ambiente-com-estado",
+            "bib-oferta-cruzada"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-10-1",
+        "dia": "2026-12-10",
+        "familia": "dir-mural",
+        "titulo": "O preço de uma palavra a menos",
+        "incidente": "convite",
+        "pessoa": "Lena Vogt",
+        "pessoaId": "cidade-res-vogt",
+        "lugar": "weinstube",
+        "tom": "cotidiano",
+        "objeto": "mesa",
+        "estado": "concluida",
+        "fim": "publicado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-especialistas-se-completam",
+            "bib-convite-que-reune"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-11-0",
+        "dia": "2026-12-11",
+        "familia": "dir-abrigo",
+        "titulo": "Um abrigo para dois",
+        "incidente": "revezar",
+        "pessoa": "Frau Keller",
+        "pessoaId": "frau-keller",
+        "lugar": "stadtgarten",
+        "tom": "afeto",
+        "objeto": "longo",
+        "estado": "concluida",
+        "fim": "emprestado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-escuta-antes-da-resposta",
+            "bib-cooperacao-demonstravel"
+          ],
+          "fatos": []
+        },
+        "recibos": [
+          "final"
+        ]
+      },
+      {
+        "id": "dir-t32y36-2026-12-11-1",
+        "dia": "2026-12-11",
+        "familia": "dir-desenhista",
+        "titulo": "O caminho que a chuva desenha",
+        "incidente": "contorno",
+        "pessoa": "Iris Bender",
+        "pessoaId": "dir-iris-bender",
+        "lugar": "muensterplatz",
+        "tom": "cultura",
+        "objeto": "ornamento",
+        "estado": "concluida",
+        "fim": "observado",
+        "ganchoDe": null,
+        "origem": {
+          "padroes": [
+            "bib-obra-comum",
+            "bib-rito-de-oficio"
+          ],
+          "fatos": [
+            "fato-fr-muenster-gargulas"
+          ]
+        },
+        "recibos": [
+          "final"
+        ]
+      }
+    ],
+    "inventario": {
+      "items": {
+        "euro": 8,
+        "dir-folha-gestos": 1,
+        "dir-barco-desde-a-ponte": 1,
+        "dir-joris-placa": 1,
+        "dir-fita-de-chuva": 1,
+        "dir-ficha-rascunho": 1
+      },
+      "ops": [
+        "dir:dir-t32y36-2026-12-05-0:recompensa",
+        "dir:dir-t32y36-2026-12-05-1:recompensa",
+        "dir:dir-t32y36-2026-12-06-0:recompensa",
+        "dir:dir-t32y36-2026-12-07-0:recompensa",
+        "dir:dir-t32y36-2026-12-08-0:recompensa",
+        "dir:dir-t32y36-2026-12-08-1:recompensa",
+        "dir:dir-t32y36-2026-12-09-0:recompensa",
+        "dir:dir-t32y36-2026-12-09-1:recompensa",
+        "dir:dir-t32y36-2026-12-10-0:recompensa",
+        "dir:dir-t32y36-2026-12-10-1:recompensa",
+        "dir:dir-t32y36-2026-12-11-0:recompensa"
+      ]
+    },
+    "evidencias": 11,
+    "recarregado_sem_duplicacao": true,
+    "erros_js": []
+  }
+}
