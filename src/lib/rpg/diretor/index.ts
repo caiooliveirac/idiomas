@@ -6,3 +6,6 @@ export * from './estado'
 export * from './seletor'
 export * from './registry'
 export * from './clean'
+
+export * from './pedagogia'
+export * from './narrador'

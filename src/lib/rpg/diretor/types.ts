@@ -9,6 +9,8 @@ import type { Npc } from '../stories'
 import type { BondWorld } from '../bonds'
 import type { SkillLog } from '../skills'
 import type { Provenance } from '../provenance'
+import type { PlanoPedagogico } from './pedagogia'
+import type { Narrativa } from './narrador'
 
 export type Natureza = 'ajuda' | 'misterio' | 'encontro'
 export type Tom = 'cotidiano' | 'afeto' | 'humor' | 'misterio' | 'descoberta' | 'dilema' | 'ciencia' | 'cultura' | 'nostalgia'
@@ -164,6 +166,8 @@ export interface EvidenciaPendente {
   tentativas: number
   unidades: string[]
   integrada?: boolean
+  /** Exposição contextual, não uma nota FSRS nem uma medida isolada de domínio. */
+  termo?: { chave: string; card: string }
 }
 /** Recibo narrativo: deriva do roteiro (não da UI). Uma chave de recompensa por instância,
  * mesmo se houver duas rotas. O ledger e praticarChave são as autoridades sobre recursos. */
@@ -195,6 +199,14 @@ export interface Instancia {
   ganchoDe?: string
   estado: EstadoInstancia
   resumo: string
+  /** Snapshots anteriores à t6 são lidos como texto de bolso. */
+  texto?: 'narrador' | 'bolso'
+  narrativa?: Narrativa
+  /** A abertura original é mantida para revalidar/reverter o adorno no load. */
+  aberturaBolso?: { resumo: string; objetivo: string }
+  pedagogia?: PlanoPedagogico
+  /** Contexto de memória congelado na composição, nunca uma saída do modelo. */
+  memoriaNarrativa?: Fato[]
   objetivos: string[]
   alternativas: string[]
   def: QuestDef

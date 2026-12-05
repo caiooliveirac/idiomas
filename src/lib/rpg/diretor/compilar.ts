@@ -4,6 +4,7 @@ import { WORLD_CATALOG, WORLD_NPCS, type Story } from '../stories'
 import { unitById } from '../curriculum'
 import { SKILLS } from '../skills'
 import { somarDias } from './contexto'
+import { falaNarrada, desfechoNarrado } from './narrador'
 import type { Contexto, Familia, GanchoPendente, Instancia, Slots, Consequencia } from './types'
 
 export const chaveSegura = (s: unknown): s is string => typeof s === 'string' && /^[a-zA-Z0-9_:-]{1,180}$/.test(s) && !['__proto__', 'constructor', 'prototype'].includes(s)
@@ -130,7 +131,15 @@ export function compilar(f: Familia, s: Slots, c: Contexto, id: string, semente:
       venceOferta: somarDias(c.dia, Math.max(1, f.ofertaDias || 1)),
       venceRetomada: f.retomadaDias === undefined ? undefined : somarDias(c.dia, Math.max(1, f.retomadaDias)),
       ganchoDe: gancho?.id, estado: 'oferecida',
-      resumo: r.resumo, objetivos: r.objetivos, alternativas: r.alternativas, def, falas: r.falas,
+      resumo: r.resumo, texto: 'bolso',
+      // Não enviar toda a história do jogador. Só chaves relacionadas à combinação
+      // resolvida e aos requisitos; o resumo autoral já incorpora a continuidade.
+      memoriaNarrativa: Object.values(c.fatos).filter(x =>
+        [f.id, s.pessoa.id, s.objeto.id, s.lugar.id].some(k => x.chave.split(':').includes(k)) ||
+        [f.requer, s.incidente.requer, s.pessoa.requer, s.objeto.requer, s.lugar.requer].some(req => req?.fatos?.some(y => y.chave === x.chave)))
+        .sort((a, b) => b.dia.localeCompare(a.dia) || a.chave.localeCompare(b.chave)).slice(0, 12)
+        .map(({ chave, valor }) => ({ chave, valor: typeof valor === 'string' ? valor.slice(0, 300) : valor })),
+      objetivos: r.objetivos, alternativas: r.alternativas, def, falas: r.falas,
       desfechos: r.desfechos, recusa: r.recusa, abandono: r.abandono, expiracao: r.expiracao,
       run: start(def), historico: [{ dia: c.dia, marco: 'oferta', estado: 'oferecida' }], recibos: [], evidencias: [],
     }
@@ -143,7 +152,10 @@ export function compilar(f: Familia, s: Slots, c: Contexto, id: string, semente:
 
 export function historiaDe(i: Instancia): Story {
   return {
-    id: i.id, def: i.def, lineFor: id => i.falas.find(l => l.id === id.replace(/-ajuda$/, '')),
-    fim: i.desfechos[i.run.no]?.texto || i.resumo,
+    id: i.id, def: i.def, lineFor: id => {
+      const l = i.falas.find(l => l.id === id.replace(/-ajuda$/, ''))
+      return l && falaNarrada(i, l)
+    },
+    fim: i.desfechos[i.run.no] ? desfechoNarrado(i, i.run.no).texto : i.resumo,
   }
 }

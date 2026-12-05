@@ -6,6 +6,8 @@ import { unitById } from '../curriculum'
 import { chaveSegura, strings, texto, validarSnapshot } from './compilar'
 import { dataValida } from './contexto'
 import { opDiretor } from './estado'
+import { cleanPedagogia, evidenciasDeTermos } from './pedagogia'
+import { aplicarNarrativa, bolso } from './narrador'
 import type { EstadoDiretor, EstadoInstancia, EvidenciaPendente, Instancia, Recibo, Registro, Visita } from './types'
 
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -81,8 +83,16 @@ function reconstruir(i: Instancia): { run: Instancia['run']; historico: Registro
           const id = opDiretor(i, 'evidencia:' + e.id.replace(/-ajuda$/, ''))
           const ev = Array.isArray(i.evidencias) && i.evidencias.find(x => x?.id === id && x.evidencia?.edge === e.id)
           if (ev && n(ev.t) && ev.t >= 1e12 && n(ev.tentativas) && !evidencias.some(x => x.id === id)) {
-            evidencias.push({ id, t: ev.t, evidencia: { ...r.evidencia, tipo: ev.evidencia.tipo === 'assistida' || ev.tentativas > 1 || e.assistida ? 'assistida' : 'independente' },
-              tentativas: ev.tentativas, unidades: Array.isArray(ev.unidades) ? ev.unidades.filter(u => typeof u === 'string' && unitById(u)?.lingua === i.lingua) : [], integrada: ev.integrada === true })
+            const turno: EvidenciaPendente = { id, t: ev.t, evidencia: { ...r.evidencia, tipo: ev.evidencia.tipo === 'assistida' || ev.tentativas > 1 || e.assistida ? 'assistida' : 'independente' },
+              tentativas: ev.tentativas, unidades: Array.isArray(ev.unidades) ? [...new Set(ev.unidades.filter(u => typeof u === 'string' &&
+                unitById(u)?.lingua === i.lingua && i.falas.some(l => l.id === e.id.replace(/-ajuda$/, '') && (l.nivel.A0.ensina.includes(u) || l.nivel.B1.ensina.includes(u)))))] : [], integrada: ev.integrada === true }
+            evidencias.push(turno)
+            for (const te of evidenciasDeTermos(i, turno)) {
+              if (evidencias.some(x => x.id === te.id)) continue
+              const salva = i.evidencias.find(x => x?.id === te.id && x.evidencia?.edge === e.id && x.t === te.t)
+              // A identidade e a modalidade são derivadas do turno; o save só confirma integração.
+              if (salva) evidencias.push({ ...te, integrada: salva.integrada === true })
+            }
           }
         }
         if (run.terminada) { estado = i.desfechos[run.no].estado; saveRecibo('final', h.dia, run.no); texto = i.desfechos[run.no].texto }
@@ -93,7 +103,7 @@ function reconstruir(i: Instancia): { run: Instancia['run']; historico: Registro
     hist.push({ dia: h.dia, marco: h.marco, estado, edge: h.marco === 'passo' ? h.edge : undefined, texto, diaJogado: n(h.diaJogado) ? h.diaJogado : 0, integrado: h.integrado === true })
   }
   const ajuda = obj(i.run?.ajuda) ? Object.fromEntries(Object.entries(i.run.ajuda).filter(([k, v]) => i.def.nos.some(n => n.id === k) && n(v) && v <= 5)) : {}
-  return { run: { ...run, ajuda, evidencias: evidencias.map(ev => ev.evidencia) }, historico: hist, recibos, evidencias, estado }
+  return { run: { ...run, ajuda, evidencias: evidencias.filter(ev => !ev.termo).map(ev => ev.evidencia) }, historico: hist, recibos, evidencias, estado }
 }
 
 export function cleanInstancia(x: unknown): Instancia | null {
@@ -112,8 +122,16 @@ export function cleanInstancia(x: unknown): Instancia | null {
     const s = i.slots
     if (!s || ![s.incidente, s.pessoa, s.lugar, s.objeto].every(s => s && chaveSegura(s.id) && texto(s.nome)) ||
       !Object.hasOwn(WORLD_NPCS, s.pessoa.id) || !texto(s.incidente.necessidade) || !texto(s.pessoa.motivacao) || !texto(s.objeto.pista) || !Object.hasOwn(i, 'def') || !validarSnapshot(i)) return null
-    const r = reconstruir(i)
-    return r ? { ...i, ...r } : null
+    const base = i.aberturaBolso && texto(i.aberturaBolso.resumo) && texto(i.aberturaBolso.objetivo)
+      ? bolso(i) : { ...i, aberturaBolso: undefined, narrativa: undefined, texto: 'bolso' as const }
+    const plano = cleanPedagogia(base, i.pedagogia)
+    const memoria = Array.isArray(i.memoriaNarrativa) ? i.memoriaNarrativa.filter(f =>
+      obj(f) && chaveSegura(f.chave) && (typeof f.valor === 'boolean' || typeof f.valor === 'number' && Number.isFinite(f.valor) ||
+        typeof f.valor === 'string' && f.valor.length <= 300)).slice(0, 12).map(f => ({ chave: f.chave, valor: f.valor })) : undefined
+    const comPlano = { ...base, pedagogia: plano, memoriaNarrativa: memoria }
+    const narrada = i.texto === 'narrador' && i.aberturaBolso ? aplicarNarrativa(comPlano, i.narrativa) : comPlano
+    const r = reconstruir(narrada)
+    return r ? { ...narrada, ...r } : null
   } catch { return null }
 }
 
