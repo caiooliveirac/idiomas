@@ -125,7 +125,10 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     void loadBonds().then(w0 => { const w = tick(w0, hoje); if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
     return () => { on = false }
   }, [p.code, questTick])
-  const marks = useMemo(() => withQuest([...mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), ...placeMarks(world)], [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
+  // ids do pacote HD do site (casas de fundo com porta); no Artifact fica null e essas portas não aparecem
+  const [hdIds, setHdIds] = useState<Set<string> | null>(null)
+  useEffect(() => { let on = true; void import('./world3d/build').then(m => m.hdManifest()).then(x => { if (on) setHdIds(x) }); return () => { on = false } }, [])
+  const marks = useMemo(() => withQuest([...mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), ...placeMarks(world, hdIds)], [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites, hdIds])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [engNear, setNear] = useState<Near | null>(null)
   /** Portas dos lugares da Aventura (padaria, mural…): o motor não as conhece, então o HUD mede a distância. */
