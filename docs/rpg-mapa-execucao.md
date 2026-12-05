@@ -26,7 +26,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-09 | Aprendizagem transversal sem XP duplicado | jogável (evidência independente × assistida) | eventos W01, FSRS, recast, `xpFor` | #168 r5r5t2 | evidência assistida separada da independente |
 | RPG-10 | Diretor criativo adaptativo | pendente (depois do slice) | `director.ts`, `scenario/director.ts` | #168 r2t2 (pesquisa, PR #193) | provedor e orçamento |
 | RPG-11 | Eventos sociais, festival, dia/noite | jogável (calendário real, manhã/tarde/noite abrem rotas, Weihnachtsmarkt com reprise) | `calendar.ts` (`worldNow`: evento do dia, momento, `aberto:<id>`) | **cidade viva** | festival jogável próprio (Fasnet) |
-| RPG-12 | Carreiras e patrimônio, casa | pendente (negócio próprio depois do slice) | nada | ninguém | depende de RPG-06/16 |
+| RPG-12 | Carreiras e patrimônio, casa | casa jogável (05/12); negócio próprio pendente | `casa.ts` (moradia pela chave, lugares, móveis com euro e Barganha, visitas), `packs/casa-wohnung.ts` ("Um apartamento só seu"), aba Casa | Criar casa, imóveis e patrimônio | negócio próprio (banca/loja que rende por dia jogado), comprar imóvel, interior 3D da casa (thread 3D) |
 | RPG-13 | Curadoria editorial de nomes e diálogos | pendente (revisão de nativo) | | #168 r4t2, r5r5t4 | revisão de falante nativo |
 | RPG-14 | Playtest com o Caio e amigos | pendente (precisa do slice publicado) | | ninguém | precisa de algo jogável (C2) |
 | RPG-15 | Motor de replicação por região | em andamento (#122) | motor de regiões em `mission/122` | #122 | pacote de região com missões e NPCs |
@@ -107,8 +107,8 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar; ronda diária com achados, álbuns e troca de repetidas (aba Bolsa, frente de coleções) |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina; mistério do pão: 3 saídas por capítulo, escolhas viram memória dos NPCs e itens que abrem rotas no capítulo seguinte |
 | DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |
-| DC-11 Coleção e procedência | jogável | `provenance.ts`, estante na aba Casa |
-| DC-12 Negócios e patrimônio | pendente | venda ao antiquário já existe; negócio próprio depois |
+| DC-11 Coleção e procedência | jogável | `provenance.ts`; na aba Casa cada objeto tem lugar (estante, parede, parapeito, vitrine) e as visitas perguntam de onde veio (`casa.ts`) |
+| DC-12 Negócios e patrimônio | parcial | apartamento por história (Altbau, Neubau ou mansarda, com golpe), móveis comprados com euro; falta negócio próprio e compra de imóvel |
 | DC-13 Níveis, skills, reputação | jogável (skills, equipamento, ofício com Job Lv, confiança do Brandt); pendente (reputação ampla) | `skills.ts` (efeito testado em `bancada.test.ts` e `oficina.test.ts`), lupa, carteirinha e caixa de ferramentas como equipamento; ofício de aprendiz (`classes.ts`); nas histórias vale a skill efetiva (ações + equipamento + ofício) |
 | DC-14 Relações e vida | jogável (2 vínculos) | `bonds.ts`, Frau Keller e Luna, família Hoffmann (a filha que gosta de astronomia, DC-14), fofoca entre vizinhos, reparação; pendente: família do próprio jogador e romance |
 | DC-15 Eventos e temporadas | jogável | aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
