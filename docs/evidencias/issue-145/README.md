@@ -31,3 +31,7 @@ O protocolo usa Chromium 159 a 1060 × 640, WebGL por software (ANGLE/SwiftShade
 Além das capturas, o roteiro confere os mapas de 2048 px, o desnível entre rua e calçada e as áreas amostradas de cada zona. Em cada cidade, os 1.296 raios horizontais amostrados no centro, nas bordas e nos cantos foram bloqueados pelo entorno. Um raio vertical no canteiro norte atingiu a copa a 6,38 m. Os casos de fallback incluem a troca Alta/Leve, celular emulado, kit embutido simulado, pacote ausente e erro no normal do asfalto.
 
 Os tamanhos e os SHA-256 de todos os mapas estão no [relatório de medição](medidas.json). Autoria, licença e catálogo do Poly Haven estão nos [créditos do mundo](../../../public/world/CREDITS.md).
+
+## Revalidação da integração do PR #158
+
+A comparação inicial acima foi preservada. Veja as [novas capturas e medidas após conciliar a main](pos-merge/README.md), com um pacote de teste que contém somente os mapas de chão e usa os fallbacks do kit para os demais modelos. O teste do manifest confirma a convivência dos mapas com GLBs e máscaras de figurantes.

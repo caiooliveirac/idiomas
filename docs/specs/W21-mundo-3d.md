@@ -128,6 +128,7 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Quarteirões em dois anéis com coberturas, campanários e árvores do kit. Verificação do horizonte em toda a volta na Altstadt e na Plaza Mayor.
 - [x] Luz e névoa ajustadas ao HDRI. O desktop Leve usa os materiais do kit para as zonas e mantém o entorno. Celular, Artifact e site sem pacote continuam com o cenário anterior.
 - [x] Gerador `node scripts/world/hd_ground.mjs /dados/world`, créditos e [capturas e métricas](../evidencias/issue-145/README.md).
+- [x] Integração do PR #158 com a main `347389c`: o índice HD compartilha a leitura do manifest com as máscaras dos figurantes (teste de contrato), e a [revalidação das duas cidades](../evidencias/issue-145/pos-merge/README.md) preservou as zonas, a sinalização, a luz e o fechamento do horizonte.
 
 ### NPCs por peças (issue #138, teste)
 
