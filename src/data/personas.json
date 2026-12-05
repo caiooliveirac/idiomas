@@ -2744,6 +2744,143 @@
       }
      ],
      "diaPt": "Conserto celulares o dia todo, e no meio telefono por causa das minhas peças."
+    },
+    "nico-brugger": {
+     "nome": "Nico Brugger",
+     "papel": "Fahrradkurier, wohnt an der Ecke, träumt von einem Kaffeerad",
+     "idade": "Anfang dreißig",
+     "onde": "Auf dem Dreisamuferweg unterwegs; abends im Café am Augustinerplatz",
+     "rotina": "Morgens und nachmittags Lieferungen mit dem Lastenrad, dazwischen Kaffee und Pläne",
+     "jeito": "Spontan, laut, begeisterungsfähig. Wird schnell sauer, wenn man seine Ideen kritisiert, entschuldigt sich aber auch schnell.",
+     "registro": "Duzt sofort alle unter vierzig.",
+     "sabe": [
+      {
+       "fato": "Die Dreisam ist ein Fluss, der mitten durch Freiburg fließt; am Ufer entlang führt ein beliebter Radweg.",
+       "fonte": "https://de.wikipedia.org/wiki/Dreisam",
+       "em": "2026-12-05"
+      },
+      {
+       "fato": "Der Platz der Alten Synagoge liegt zwischen dem Theater und der Universität.",
+       "fonte": "https://de.wikipedia.org/wiki/Platz_der_Alten_Synagoge",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Freiburg ist die beste Fahrradstadt Deutschlands.",
+      "Ein guter Espresso ist wichtiger als ein gutes Auto."
+     ],
+     "conta": [
+      {
+       "historia": "Er hat schon drei Geschäftsideen angefangen und keine fertig gemacht.",
+       "ficcao": true
+      },
+      {
+       "historia": "Sein Lastenrad heißt Berta.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "zusammen ein Kaffeerad aufmachen",
+      "am Sonntag an der Dreisam Rad fahren"
+     ],
+     "conhece": {
+      "jonas-hoffmann": "kauft jeden Morgen eine Brezel bei ihm",
+      "frau-keller": "bringt ihr manchmal Pakete hoch"
+     },
+     "limites": [
+      "Er gibt im Gespräch nichts weg; das Spiel entscheidet.",
+      "Er leiht sich kein Geld von Freunden."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Hey! Hast du kurz Zeit?",
+       "[out of breath] Hallo! Sorry, ich bin spät dran."
+      ],
+      "volta": [
+       "Da bist du ja! Kaffee?",
+       "Hey! Berta fährt wieder super, dank dir."
+      ]
+     },
+     "palavras": [
+      "Fahrrad",
+      "Platten",
+      "Lieferung",
+      "Kaffee",
+      "Idee",
+      "Genehmigung",
+      "Kunde",
+      "Ecke"
+     ],
+     "dia": "Morgens fahre ich Lieferungen an der Dreisam. Nachmittags noch mal, und abends sitze ich im Café und mache Pläne.",
+     "historias": [
+      {
+       "de": "Mein Lastenrad heißt Berta. Ich habe sie gebraucht gekauft, mit einem Platten, und mein erster Kunde war meine Oma.",
+       "pt": "Minha bicicleta de carga se chama Berta. Comprei usada, com um pneu furado, e minha primeira cliente foi a minha avó."
+      }
+     ],
+     "diaPt": "De manhã faço entregas na Dreisam. De tarde de novo, e à noite sento no café e faço planos."
+    },
+    "viz-ordnungsamt": {
+     "nome": "Herr Rombach",
+     "papel": "Mitarbeiter des Ordnungsamts Freiburg",
+     "idade": "Mitte fünfzig",
+     "onde": "In der Innenstadt unterwegs, mit Tablet und Dienstjacke",
+     "rotina": "Kontrolliert Märkte, Stände und Plätze in der Altstadt",
+     "jeito": "Korrekt, ruhig, freundlich. Erklärt lieber eine Regel, als ein Bußgeld zu schreiben.",
+     "registro": "Siezt immer.",
+     "sabe": [
+      {
+       "fato": "Für den Verkauf auf öffentlichen Flächen braucht man in Deutschland eine Sondernutzungserlaubnis der Stadt.",
+       "fonte": "https://de.wikipedia.org/wiki/Sondernutzung",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Regeln sind dafür da, dass alle Platz haben.",
+      "Am ersten Tag gibt es bei mir eine Warnung, kein Bußgeld."
+     ],
+     "conta": [
+      {
+       "historia": "Er war früher Briefträger in der Wiehre.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "den Antrag beim Bürgeramt stellen",
+      "beim Studierendenwerk nach einem Platz fragen"
+     ],
+     "conhece": {
+      "nico-brugger": "hat ihn am ersten Tag des Kaffeerads verwarnt"
+     },
+     "limites": [
+      "Er gibt im Gespräch nichts weg; das Spiel entscheidet."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Tag. Haben Sie eine Genehmigung?",
+       "Guten Tag, Ordnungsamt. Kurze Frage."
+      ],
+      "volta": [
+       "Guten Tag! Steht das Kaffeerad jetzt richtig?",
+       "Ach, Sie wieder. Alles in Ordnung?"
+      ]
+     },
+     "palavras": [
+      "Genehmigung",
+      "erlaubt",
+      "verboten",
+      "Platz",
+      "Antrag",
+      "Bußgeld"
+     ],
+     "dia": "Ich kontrolliere jeden Tag Märkte und Plätze in der Altstadt. Mein Dienst beginnt um acht.",
+     "historias": [
+      {
+       "de": "Früher war ich Briefträger in der Wiehre. Ich kenne heute noch jede Haustür dort.",
+       "pt": "Antes eu era carteiro na Wiehre. Até hoje conheço cada porta de lá."
+      }
+     ],
+     "diaPt": "Todo dia fiscalizo feiras e praças na Altstadt. Meu turno começa às oito."
     }
    }
   },
@@ -2869,7 +3006,7 @@
     },
     "claire-roux": {
      "nome": "Claire Roux",
-     "papel": "petite-fille de Liesel Baumann, de Strasbourg",
+     "papel": "petite-fille de Liesel Schill, de Strasbourg",
      "idade": "la quarantaine",
      "onde": "Strasbourg; vient à Freiburg pour le marché du samedi",
      "rotina": "Professeure d'allemand au collège, le week-end elle trie les lettres de sa grand-mère",
@@ -3011,6 +3148,68 @@
       }
      ],
      "diaPt": "De manhã fico na minha banca do mercado. À tarde estou no jardim, e à noite escrevo minhas cartas."
+    },
+    "viz-touristin": {
+     "nome": "Madame Girard",
+     "papel": "touriste de Montréal, en voyage en Europe",
+     "idade": "la soixantaine",
+     "onde": "Dans la vieille ville de Freiburg, avec son mari et un plan",
+     "rotina": "Visite la cathédrale le matin, cherche un bon café l'après-midi",
+     "jeito": "Joyeuse, bavarde, un peu perdue. Contente quand quelqu'un parle français.",
+     "registro": "Vouvoie, avec beaucoup de « merci ».",
+     "sabe": [
+      {
+       "fato": "Freiburg est jumelée avec Besançon, en France.",
+       "fonte": "https://fr.wikipedia.org/wiki/Fribourg-en-Brisgau",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Ici, tout le monde a un vélo, comme à Montréal l'été.",
+      "Un café sans croissant, c'est triste."
+     ],
+     "conta": [
+      {
+       "historia": "C'est son premier voyage en Europe avec son mari.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "recommander un restaurant à Montréal",
+      "prendre une photo devant la cathédrale"
+     ],
+     "conhece": {
+      "nico-brugger": "le monsieur au vélo à café"
+     },
+     "limites": [
+      "Elle ne donne rien dans la conversation ; le jeu décide."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Bonjour ! Vous parlez français ?",
+       "Excusez-moi, un café, c'est possible ?"
+      ],
+      "volta": [
+       "Ah, bonjour ! Le café d'hier était délicieux.",
+       "Bonjour ! On revient pour le café !"
+      ]
+     },
+     "palavras": [
+      "café",
+      "vélo",
+      "touriste",
+      "cathédrale",
+      "merci",
+      "plan"
+     ],
+     "dia": "Le matin, je visite la cathédrale. L'après-midi, je cherche un bon café.",
+     "historias": [
+      {
+       "de": "Mon mari et moi, on a économisé dix ans pour ce voyage. Ma première photo en Europe, c'est un Bächle de Freiburg !",
+       "pt": "Eu e meu marido economizamos dez anos para esta viagem. Minha primeira foto na Europa é um Bächle de Freiburg!"
+      }
+     ],
+     "diaPt": "De manhã visito a catedral. De tarde procuro um bom café."
     }
    }
   }

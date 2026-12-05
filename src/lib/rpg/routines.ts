@@ -26,6 +26,7 @@ export const LUGARES: Record<string, Lugar> = {
   casa: { id: 'casa', nome: 'em casa (toque a campainha)', de: 'zu Hause' },
   schule: { id: 'schule', nome: 'escola primária da Altstadt', de: 'Grundschule' },
   seepark: { id: 'seepark', nome: 'Seepark', de: 'Seepark' },
+  dreisam: { id: 'dreisam', nome: 'ciclovia da Dreisam', de: 'Dreisamuferweg' },
 }
 
 export interface Bloco {
@@ -100,6 +101,13 @@ export const ROTINAS: Rotina[] = [
   },
   // família Hoffmann, do andar de cima (frente vínculos, packs/familia-hoffmann.ts)
   {
+    npc: 'nico-brugger', trabalho: 'dreisam', folga: { lugar: 'cafe', faz: 'tomando café e desenhando planos num guardanapo' },
+    blocos: [
+      { dias: SEG_SAB, de: '07:30', ate: '12:00', lugar: 'dreisam', faz: 'fazendo entregas de bicicleta pela ciclovia da Dreisam' },
+      { dias: UTEIS, de: '15:00', ate: '18:00', lugar: 'dreisam', faz: 'fazendo as entregas da tarde' },
+    ],
+  },
+  {
     npc: 'jonas-hoffmann', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, no 3º andar do seu prédio' },
     blocos: [
       { dias: SEG_SAB, de: '06:00', ate: '13:00', lugar: 'muensterplatz', faz: 'vendendo Brezel na banca dele', evento: 'muenstermarkt' },
@@ -144,11 +152,15 @@ export interface Paradeiro { npc: string; lugar: Lugar; faz: string; ate?: strin
 // Onde a pessoa está agora. Sempre devolve um lugar (DC-20: nunca some do mundo).
 export function ondeEsta(npc: string, d: Date): Paradeiro | null {
   const r = rotinaDe(npc)
-  if (!r) return null
+  return r ? paradeiro(r, d) : null
+}
+
+// O mesmo cálculo para qualquer rotina (os residentes de residentes.ts usam isto).
+export function paradeiro(r: Rotina, d: Date): Paradeiro {
   const b = r.blocos.find(x => vale(x, d))
   return b
-    ? { npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
-    : { npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
+    ? { npc: r.npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
+    : { npc: r.npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
 }
 
 // A próxima vez (nos próximos 8 dias) em que a pessoa está num lugar: "volte terça às 10h".
