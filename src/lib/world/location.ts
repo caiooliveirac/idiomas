@@ -81,6 +81,7 @@ export function sanitizeLocation(raw: unknown, ctx: LocationContext): WorldLocat
     }
   }
   const door = doorReturn(region, ctx.regions)
+  if (region.kind === 'interior' && (!door || !isSafePoint(ctx.regions.get(door.regionId), door.point))) return homeLocation(ctx)
   if (door) returns.push(door)
   return { version: LOCATION_VERSION, ...current, returns }
 }

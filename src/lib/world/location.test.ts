@@ -27,7 +27,7 @@ describe('local persistente do caderno', () => {
   it('salva e recarrega a rua e a sala, com versão e pilha de retorno', () => {
     const ctx = contexts.de
     expect(loadLocation(ctx)).toEqual(homeLocation(ctx))
-    const original = { ...homeLocation(ctx), ...locationPoint(street, { x: 1, z: -5 }, 0.34) }
+    const original = { ...homeLocation(ctx), ...locationPoint(street, street.spawns[exit.toSpawn], 0.34) }
     saveLocation('de', original)
     expect(loadLocation(ctx)).toEqual(original)
     const inside = arrive(original, room, localPoint, enter.arrivalYaw, ctx)
@@ -40,12 +40,12 @@ describe('local persistente do caderno', () => {
     const returned = arrive(restored, street, street.spawns[destination.spawn], destination.yaw, ctx)
     expect(returned.returns).toEqual([])
     expect(returned.point).toEqual(streetReturn(street.lots.find(l => l.id === 'apotheke')))
-    expect(returned.yaw).toBe(0)
+    expect(Math.sin((returned.yaw - exit.arrivalYaw) / 2)).toBeCloseTo(0)
   })
 
   it('isola cadernos; preserva visita após reload e volta ao ponto de origem', () => {
     const ctx = contexts.de
-    const original = { ...homeLocation(ctx), ...locationPoint(street, { x: 1, z: -5 }, 0.34) }
+    const original = { ...homeLocation(ctx), ...locationPoint(street, street.spawns[exit.toSpawn], 0.34) }
     const visit = arrive(original, france, france.spawns.home, 2.1, ctx)
     saveLocation('de', visit)
     expect([...storage.keys()]).toEqual([locationKey('de')])
@@ -91,9 +91,11 @@ describe('local persistente do caderno', () => {
     const clean = sanitizeLocation(malformed, ctx)
     expect(clean.yaw).toBe(Math.PI)
     expect(clean.returns).toEqual(inside.returns)
-    const changed = { ...street, spawns: { ...street.spawns, [exit.toSpawn]: { x: 1, z: -8.85 } } }
+    const changed = { ...street, spawns: { ...street.spawns, [exit.toSpawn]: street.spawns.home } }
     const shifted = sanitizeLocation(inside, { ...ctx, regions: new Map(regions).set(street.id, changed) })
     expect(shifted.returns[0].point).toEqual(changed.spawns[exit.toSpawn])
+    const blockedExit = { ...street, spawns: { ...street.spawns, [exit.toSpawn]: street.lots.find(l => l.id === 'apotheke').bounds.center } }
+    expect(sanitizeLocation(inside, { ...ctx, regions: new Map(regions).set(street.id, blockedExit) })).toEqual(homeLocation(ctx))
   })
 
   it('continua jogável quando o armazenamento está bloqueado', () => {

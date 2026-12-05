@@ -109,7 +109,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   let quality: Quality = coarse ? 'leve' : 'alta'
   let reduced = false, slow = false
   let markedExitId: string | null = null
-  let canvasWidth = 0, canvasHeight = 0, drawnVisit = 0
+  let canvasWidth = 0, canvasHeight = 0, canvasInterior = false, drawnVisit = 0
 
   function setQuality(next: Quality) {
     quality = next
@@ -152,7 +152,11 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     }
     if (state.phase === 'ready') {
       const { region, at, yaw = Math.PI } = state.location
-      if (!state.retry) Object.assign(sphere, region.view || DEFAULT_VIEW)
+      if (!state.retry) {
+        Object.assign(sphere, region.view || DEFAULT_VIEW)
+        if (region.kind === 'interior' && canvas.clientWidth < canvas.clientHeight)
+          sphere.distance = Math.min(24, sphere.distance * 1.1)
+      }
       nav = createNavigation(region)
       targets = targetsFor(region)
       mountPicks.clear()
@@ -167,6 +171,8 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       retry = state.retry
       visit++
       sampleTime = sampleFrames = 0
+      reduced = false
+      if (slow) { slow = false; options.onSlow?.(false) }
       locked = false
       options.onState({ phase: 'ready', region, visit, retry })
       stream.prefetch(actor)
@@ -328,13 +334,14 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
 
   function enter(exit: RegionExit) { void travel(destinationForExit(exit)) }
 
-  function resize() {
-    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
-    if (w === canvasWidth && h === canvasHeight) return
-    canvasWidth = w; canvasHeight = h
+  function resize(region: RegionDef) {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, interior = region.kind === 'interior'
+    if (w === canvasWidth && h === canvasHeight && interior === canvasInterior) return
+    canvasWidth = w; canvasHeight = h; canvasInterior = interior
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    camera.fov = w < h ? 38 : 34
+    // No celular a sala precisa de abertura horizontal um pouco maior que a rua.
+    camera.fov = w < h ? interior ? Math.min(55, Math.max(38, 2 * Math.atan(Math.tan(Math.PI / 10) / camera.aspect) * 180 / Math.PI)) : 38 : 34
     camera.updateProjectionMatrix()
   }
 
@@ -397,7 +404,7 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
         }
         move(dt, region)
       } else actor.speed = 0
-      resize()
+      resize(region)
       updateCamera(dt, region, visual)
       visual.update(actor, marker, dt)
       renderer.info.reset()

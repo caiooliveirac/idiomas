@@ -76,12 +76,14 @@ export function createStreaming<Bytes, Visual extends Disposable>(options: Strea
     if (!region || !Object.hasOwn(region.spawns, destination.spawn)) return false
     const origin = active && { region: active.location.region, at: { ...(safePoint || active.location.at) }, yaw: safeYaw ?? active.location.yaw }
     const at = { ...(destination.position || region.spawns[destination.spawn]) }
+    let yaw = destination.yaw
     if (destination.position && !isSafePoint(region, at)) return false
     // O primeiro mount pode ser um interior restaurado. Depois disso, somente as
     // portas declaradas ligam uma sala e seu pai (o atlas não é uma entrada).
     if (origin && (origin.region.kind === 'interior' || region.kind === 'interior')) {
       const exit = origin.region.exits.find(e => e.kind === 'door' && e.toRegion === region.id && e.toSpawn === destination.spawn)
       if (!exit || destination.position) return false
+      yaw = exit.arrivalYaw
     }
     const variant = options.variant()
     const staged = neighbor?.region === region && neighbor.variant === variant ? neighbor : null
@@ -126,7 +128,7 @@ export function createStreaming<Bytes, Visual extends Disposable>(options: Strea
         release()
       }
       options.onState({ phase: 'loading', destination: region })
-      if (!await mount({ region, at, yaw: destination.yaw }, FALLBACKS[variant], true)) return false
+      if (!await mount({ region, at, yaw }, FALLBACKS[variant], true)) return false
       finish({ phase: 'ready', location: active.location })
       return true
     } catch (error) {

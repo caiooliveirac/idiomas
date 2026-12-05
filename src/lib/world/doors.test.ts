@@ -43,6 +43,7 @@ describe('portas e interiores', () => {
     expect(p.exits.find(e => e.toRegion === r.id).at).toEqual(lotEntry(rotated))
     expect(p.spawns[r.exits[0].toSpawn]).toEqual(streetReturn(rotated))
     expect(r.exits[0].arrivalYaw).toBe(rotated.bounds.yaw)
+    expect(() => connectInterior(p, r)).toThrow('já registrada')
   })
 
   it('rejeita porta sem contraparte, par errado ou interior sem pai', () => {
@@ -65,6 +66,6 @@ describe('portas e interiores', () => {
     expect(validate(replace(interior.id, { spawns: { home: blocked } })).join()).toContain('ponto bloqueado ou inalcançável: home')
     expect(validate(replace(interior.id, { spawns: { home: back.at } })).join()).toContain('chegada em gatilho: home')
     expect(validate(replace(parent.id, { spawns: { ...parent.spawns, [back.toSpawn]: parent.spawns.home } })).join()).toContain('retorno não fica na calçada')
-    expect(validate(replace(interior.id, { exits: [{ ...back, arrivalYaw: Math.PI }] })).join()).toContain('retorno não fica na calçada')
+    expect(validate(replace(interior.id, { exits: [{ ...back, arrivalYaw: back.arrivalYaw + Math.PI }] })).join()).toContain('retorno não fica na calçada')
   })
 })

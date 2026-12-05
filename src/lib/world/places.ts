@@ -30,11 +30,11 @@ const FREIBURG: Record<string, { labelPt: string; name: string; number: number; 
   klinikum: { name: 'Klinikum', labelPt: 'Hospital', number: 12 },
   gruender: { name: 'Gründerzentrum', labelPt: 'Centro de empreendedorismo', number: 14 },
   ginasio: { name: 'Turnhalle', labelPt: 'Ginásio', number: 16 },
-  muenster: { name: 'Münster', labelPt: 'Catedral', number: 1, rpgPlaceId: 'muensterplatz' },
+  muenster: { name: 'Münster', labelPt: 'Catedral', number: 1 },
   gasthaus: { name: 'Gasthaus', labelPt: 'Restaurante', number: 18, rpgPlaceId: 'weinstube' },
   kaufhaus: { name: 'Kaufhaus', labelPt: 'Loja de departamentos', number: 20 },
 }
-const SAINT_CLAIRE: Record<string, { labelPt: string; number: number }> = {
+const SAINT_CLAIRE: Record<string, { labelPt: string; name?: string; number: number; rpgPlaceId?: string }> = {
   boulangerie: { labelPt: 'Padaria', number: 2 },
   cafe: { labelPt: 'Café', number: 4 },
   bistrot: { labelPt: 'Bistrô', number: 6 },
@@ -44,33 +44,48 @@ const SAINT_CLAIRE: Record<string, { labelPt: string; number: number }> = {
   gymnase: { labelPt: 'Ginásio', number: 14 },
 }
 
+type AreaPlace = Pick<Place, 'id' | 'kind' | 'name' | 'labelPt' | 'address' | 'parent' | 'rpgPlaceId'>
+interface AreaMetadata {
+  trail: readonly AreaPlace[]
+  lots: Readonly<Record<string, { name?: string; labelPt: string; number: number; rpgPlaceId?: string }>>
+}
+/** Novas cidades/bairros acrescentam metadados a este registro; motor, HUD e
+ *  persistência continuam consultando a mesma árvore. */
+const AREAS: Readonly<Record<string, AreaMetadata>> = {
+  'de-altstadt': {
+    trail: [
+      { id: 'de', kind: 'country', name: 'Deutschland', labelPt: 'Alemanha', address: 'Deutschland' },
+      { id: 'de-freiburg', kind: 'city', name: 'Freiburg', labelPt: 'Friburgo', address: 'Freiburg, Deutschland', parent: 'de' },
+      { id: 'de-altstadt', kind: 'district', name: 'Münsterplatz', labelPt: 'Praça da catedral', address: 'Münsterplatz, Freiburg', parent: 'de-freiburg', rpgPlaceId: 'muensterplatz' },
+    ],
+    lots: FREIBURG,
+  },
+  'fr-saint-claire': {
+    trail: [
+      { id: 'fr', kind: 'country', name: 'France', labelPt: 'França', address: 'France' },
+      { id: 'fr-saint-claire', kind: 'district', name: 'Quartier Saint-Claire', labelPt: 'Bairro Saint-Claire', address: 'Saint-Claire, France', parent: 'fr' },
+    ],
+    lots: SAINT_CLAIRE,
+  },
+}
+
 export function createPlaces(regions: readonly RegionDef[]): Places {
   const result: Place[] = []
-  const de = regions.find(r => r.id === 'de-altstadt'), fr = regions.find(r => r.id === 'fr-saint-claire')
-  const root = (region: RegionDef, id: string, kind: PlaceKind, name: string, labelPt: string, address: string, parent?: string, rpgPlaceId?: string) => {
-    result.push({ id, kind, name, labelPt, parent, address, lang: region.lang, rpgPlaceId,
-      entry: { regionId: region.id, point: region.spawns.home } })
-  }
-  if (de) {
-    root(de, 'de', 'country', 'Deutschland', 'Alemanha', 'Deutschland')
-    root(de, 'de-freiburg', 'city', 'Freiburg', 'Friburgo', 'Freiburg, Deutschland', 'de')
-    root(de, de.id, 'district', 'Münsterplatz', 'Praça da catedral', 'Münsterplatz, Freiburg', 'de-freiburg', 'muensterplatz')
-  }
-  if (fr) {
-    root(fr, 'fr', 'country', 'France', 'França', 'France')
-    root(fr, fr.id, 'district', 'Quartier Saint-Claire', 'Bairro Saint-Claire', 'Saint-Claire, France', 'fr')
-  }
-
   for (const region of regions.filter(r => r.kind !== 'interior')) {
+    const area = AREAS[region.id]
+    if (!area) continue
+    for (const place of area.trail) {
+      if (result.some(p => p.id === place.id)) continue // país/cidade já registrado por outro bairro
+      result.push({ ...place, lang: region.lang, entry: { regionId: region.id, point: region.spawns.home } })
+    }
     const parent = result.find(p => p.id === region.id)
     if (!parent) continue
     for (const lot of region.lots) {
-      const meta = region.id === de?.id ? FREIBURG[lot.id] : undefined
-      const french = region.id === fr?.id ? SAINT_CLAIRE[lot.id] : undefined
+      const meta = area.lots[lot.id]
       result.push({
         id: establishmentId(region.id, lot.id), parent: parent.id, kind: 'establishment', lang: region.lang,
-        name: lot.sign || meta?.name || lot.id, labelPt: meta?.labelPt || french?.labelPt || 'Estabelecimento',
-        address: `${parent.address} · ${meta?.number ?? french?.number ?? lot.id}`,
+        name: lot.sign || meta?.name || lot.id, labelPt: meta?.labelPt || 'Estabelecimento',
+        address: `${parent.address} · ${meta?.number ?? lot.id}`,
         entry: { regionId: region.id, point: lotEntry(lot) }, rpgPlaceId: meta?.rpgPlaceId,
       })
     }

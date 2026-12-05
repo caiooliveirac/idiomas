@@ -107,11 +107,17 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
   const floor = new T.Mesh(geometry(parts), material)
   scene.add(floor)
   const walls: Part = []
-  // Fundo e lado esquerdo inteiros acima do rodapé; primeiro plano cortado.
-  box(walls, [0, 1.25, -d / 2 + 0.09], [w, 2.5, 0.18], recipe.walls)
-  box(walls, [-w / 2 + 0.09, 0.9, 0], [0.18, 1.8, d], recipe.walls)
-  box(walls, [0, 2.5, -d / 2 + 0.09], [w, 0.09, 0.19], recipe.trim)
-  box(walls, [-w / 2 + 0.09, 1.8, 0], [0.19, 0.09, d], recipe.trim)
+  // Fundo e lado esquerdo acima do rodapé; recorta também ao orbitar por trás.
+  // As paredes baixas sempre delimitam a superfície de navegação.
+  const north: Part = [], west: Part = []
+  box(walls, [0, 0.17, -d / 2 + 0.09], [w, 0.34, 0.18], recipe.trim)
+  box(walls, [-w / 2 + 0.09, 0.17, 0], [0.18, 0.34, d], recipe.trim)
+  box(north, [0, 1.42, -d / 2 + 0.09], [w, 2.16, 0.18], recipe.walls)
+  box(west, [-w / 2 + 0.09, 1.07, 0], [0.18, 1.46, d], recipe.walls)
+  box(north, [0, 2.5, -d / 2 + 0.09], [w, 0.09, 0.19], recipe.trim)
+  box(west, [-w / 2 + 0.09, 1.8, 0], [0.19, 0.09, d], recipe.trim)
+  const northWall = new T.Mesh(geometry(north), material), westWall = new T.Mesh(geometry(west), material)
+  scene.add(northWall, westWall)
   box(walls, [w / 2 - 0.09, 0.17, 0], [0.18, 0.34, d], recipe.trim)
   const doorX = recipe.doorX, doorWidth = 1.4, z = d / 2 - 0.09
   const left = doorX - doorWidth / 2 + w / 2, right = w / 2 - doorX - doorWidth / 2
@@ -132,13 +138,13 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
   // Folha abre para fora do recorte navegável, sem colisor dentro da sala.
   leaf.position.set(doorX - 0.63, 0, z + 0.62); scene.add(leaf)
   const exit = region.exits.find(e => e.kind === 'door')!
-  const plaque = label(exit.sign || 'Ausgang', 0.36, '#416b5e', '#fff5dd')
+  const plaque = label(exit.sign || 'Ausgang', 0.24, '#416b5e', '#fff5dd')
   plaque.position.set(doorX, 2.46, z); scene.add(plaque)
-  const picks: RegionVisual['picks'][number][] = [{ kind: 'door', id: exit.id, object: door }, { kind: 'door', id: exit.id, object: plaque }]
   // Só o batente/soleira (não as demais paredes) recebe o hit de porta.
-  picks[0] = { ...picks[0], object: new T.Mesh(new T.BoxGeometry(doorWidth, 2.25, 0.45), new T.MeshBasicMaterial({ visible: false })) }
-  picks[0].object.position.set(doorX, 1.125, z)
-  scene.add(picks[0].object)
+  const doorPick = new T.Mesh(new T.BoxGeometry(doorWidth, 2.25, 0.45), new T.MeshBasicMaterial({ visible: false }))
+  doorPick.position.set(doorX, 1.125, z)
+  scene.add(doorPick)
+  const picks: RegionVisual['picks'][number][] = [{ kind: 'door', id: exit.id, object: doorPick }, { kind: 'door', id: exit.id, object: plaque }]
   for (const item of recipe.furniture) scene.add(furniture(item, recipe, material))
   for (const prop of region.props) {
     if (prop.appearance.light !== 'interior/sign') continue
@@ -151,7 +157,7 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
     const rig = await person({ model: resident.appearance.light === 'resident/woman' ? 'woman' : 'worker',
       colors: { Shirt: '#eee6d5', Pants: '#476b67', Skin: '#e0b48a', Hair: '#6e4d38' } }, '', undefined, kit)
     rig.root.position.set(resident.at.x, 0, resident.at.z)
-    const badge = label(resident.name, 0.35, '#416b5e', '#fff5dd')
+    const badge = label(resident.name, 0.25, '#416b5e', '#fff5dd')
     badge.position.set(resident.at.x, 2.03, resident.at.z)
     scene.add(rig.root, badge); owned.animate(rig.mixer)
     picks.push({ kind: 'resident', id: resident.id, object: rig.root }, { kind: 'resident', id: resident.id, object: badge })
@@ -171,6 +177,10 @@ export async function mountInterior(region: RegionDef, kit: KitLoader, scene: T.
   signal.throwIfAborted()
   return {
     scene, ground: [floor], picks, cameraBlocks: [],
+    occluders: [
+      { object: northWall, at: { x: 0, z: -d / 2 }, radius: w / 2 },
+      { object: westWall, at: { x: -w / 2, z: 0 }, radius: d / 2 },
+    ],
     update(actor, target, dt) {
       avatar.root.position.set(actor.x, actor.y, actor.z); avatar.root.rotation.y = actor.yaw
       play(avatar, actor.speed > 3 ? 'run' : actor.speed > 0.25 ? 'walk' : 'idle')

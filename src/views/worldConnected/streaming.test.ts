@@ -186,7 +186,7 @@ describe('streaming de interiores', () => {
       expect(stream.current().location).toMatchObject({ region: room, at: room.spawns.home, yaw: Math.PI })
       expect(counts).toEqual(one)
       expect(await stream.travel({ id: 'fr-saint-claire', spawn: 'home' })).toBe(false)
-      expect(await stream.travel(destinationForExit(exit))).toBe(true)
+      expect(await stream.travel({ id: exit.toRegion, spawn: exit.toSpawn, yaw: exit.arrivalYaw + Math.PI })).toBe(true)
       expect(stream.current().location).toMatchObject({ region: parent, at: parent.spawns[exit.toSpawn], yaw: exit.arrivalYaw })
       expect(counts).toEqual(one)
     }

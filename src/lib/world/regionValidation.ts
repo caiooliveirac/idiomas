@@ -101,6 +101,8 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
     if (resident.missionId) verify(!!missionById(resident.missionId), `missão desconhecida: ${resident.missionId}`)
     for (const other of region.residents.slice(i + 1)) verify(distance(resident.at, other.at) >= AVATAR_RADIUS * 2, `moradores sobrepostos: ${resident.id}, ${other.id}`)
   }
+  const doorLots = region.exits.filter(e => e.kind === 'door' && e.lotId).map(e => e.lotId)
+  verify(new Set(doorLots).size === doorLots.length, 'duas portas no mesmo lote')
   for (const exit of region.exits) {
     verify((exit.kind === 'road' || exit.kind === 'portal' || exit.kind === 'door') && inside(exit.at, exit.radius) && positive(exit.radius) &&
       Number.isFinite(exit.preloadRadius) && exit.preloadRadius >= exit.radius && exit.preloadRadius <= 15 && !!exit.labelPt.trim(), `gatilho ou pré-carga inválido: ${exit.id}`)

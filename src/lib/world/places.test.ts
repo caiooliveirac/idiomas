@@ -6,6 +6,7 @@ import { APOTHEKE_ID } from './regions/interiors/apotheke'
 
 const regions = new Map(regionPlants.map(r => [r.id, r]))
 const pharmacy = establishmentId('de-altstadt', 'apotheke')
+const pharmacyName = regions.get('de-altstadt').lots.find(l => l.id === 'apotheke').sign || 'Apotheke'
 
 describe('lugares persistentes', () => {
   it('registra hierarquia de país, cidade, bairro, estabelecimento e interior, com rótulos locais', () => {
@@ -15,8 +16,8 @@ describe('lugares persistentes', () => {
       ['de', 'country'], ['de-freiburg', 'city'], ['de-altstadt', 'district'],
       [pharmacy, 'establishment'], [APOTHEKE_ID, 'interior'],
     ])
-    expect(breadcrumb(places, pharmacy)).toBe('Deutschland › Freiburg › Münsterplatz › Apotheke')
-    expect(breadcrumb(places, APOTHEKE_ID)).toBe('Deutschland › Freiburg › Münsterplatz › Apotheke › Verkaufsraum')
+    expect(breadcrumb(places, pharmacy)).toBe(`Deutschland › Freiburg › Münsterplatz › ${pharmacyName}`)
+    expect(breadcrumb(places, APOTHEKE_ID)).toBe(`Deutschland › Freiburg › Münsterplatz › ${pharmacyName} › Verkaufsraum`)
     expect(placeById(places, pharmacy)).toMatchObject({ lang: 'de', labelPt: 'Farmácia', address: 'Münsterplatz, Freiburg · 6' })
     expect(placeById(places, APOTHEKE_ID)).toMatchObject({ lang: 'de', entry: { regionId: APOTHEKE_ID, point: regions.get(APOTHEKE_ID).spawns.home } })
     expect(placeById(places, establishmentId('de-altstadt', 'arquivo'))?.rpgPlaceId).toBe('archiv')

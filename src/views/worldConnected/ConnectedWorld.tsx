@@ -74,11 +74,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   }
 
   useEffect(() => {
-    if (!p.gameHome) return
+    if (!p.gameHome && !localActivity) return
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = overflow }
-  }, [p.gameHome])
+  }, [p.gameHome, !!localActivity])
 
   function closeLocalActivity() {
     setLocalActivity(null)
@@ -138,7 +138,10 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             setArrival(null); setTalk(null); setLocalActivity(null); setMission(null); setMarkedExit(null); setAtlas(false)
           }
         },
-        onNear: setNear, onInteract: interaction => {
+        onNear: interaction => {
+          setNear(interaction)
+          setTalk(old => !interaction || interaction.target.kind === 'door' ? null : old)
+        }, onInteract: interaction => {
           if (activityFor(interaction.region.id, interaction.target.id)) {
             setTalk(null)
             setLocalActivity(interaction)
@@ -254,14 +257,14 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     openMission={openMission} canStudy={() => app.global.current === p.code} onGo={visit} expanded={p.gameHome} />
 
   return (
-    <section className={p.gameHome ? 'hud-full connected-game' : 'mb-10'} aria-label={p.gameHome ? 'Mundo conectado' : undefined}>
+    <section className={p.gameHome ? 'hud-full connected-game' : 'mb-10 connected-world'} aria-label={p.gameHome ? 'Mundo conectado' : undefined}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2" inert={modalOpen}>
         <div className="connected-place min-w-0" aria-live="polite" aria-atomic="true">
           <h2 className="display text-[22px] leading-tight" lang={shownRegion.lang}>{localTitle || shownRegion.name}</h2>
           <p className="text-xs text-muted">{shownPlace?.labelPt} <span aria-hidden="true">·</span> <span lang={shownRegion.lang}>{breadcrumb(worldPlaces, shownRegion.id)}</span></p>
         </div>
         {p.gameHome ? <nav className="connected-game-nav" aria-label="Exploração">
-          <button type="button" className="btn sm ghost" onClick={p.onNotebook}>Voltar à praça</button>
+          <button type="button" className="btn sm ghost" onClick={p.onNotebook} title={inside ? 'Trocar para o 3D atual' : undefined}>{inside ? 'Sair do beta' : 'Voltar à praça'}</button>
           <button type="button" className="btn sm" onClick={() => toggleAtlas(true)} disabled={!canAtlas} title={inside ? 'Saia do interior antes de viajar' : undefined} aria-haspopup="dialog">Mapa-múndi</button>
           <button type="button" className="btn sm ghost" ref={activitiesButton} onClick={() => setActivity('list')} aria-haspopup="dialog">Atividades</button>
         </nav> : p.controls}
@@ -271,12 +274,14 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         <button className="btn sm ghost" onClick={() => engine.current?.orbit(Math.PI / 4)} aria-label="Girar a câmera para a esquerda" disabled={covered}>↺</button>
         <button className="btn sm ghost" onClick={() => engine.current?.orbit(-Math.PI / 4)} aria-label="Girar a câmera para a direita" disabled={covered}>↻</button>
         <button className="btn sm ghost" onClick={() => engine.current?.setQuality(quality === 'leve' ? 'alta' : 'leve')} aria-pressed={quality === 'leve'} disabled={covered}>Leve</button>
-        {ready?.region.exits.map(exit => (
+        {!!ready?.region.exits.length && <div className="connected-exits" role="group" aria-label="Caminhos e portas">
+          {ready.region.exits.map(exit => (
           <button key={exit.id} className={`btn sm ${markedExit === exit.id ? '' : 'ghost'}`} onClick={() => {
             setMarkedExit(null)
             engine.current?.goToExit(exit.id)
           }}>{exit.kind === 'door' ? inside ? 'Ir à saída' : `Ir à ${exit.sign}` : exit.labelPt}</button>
-        ))}
+          ))}
+        </div>}
       </div>
       {visiting && <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" inert={modalOpen}>
         <span className="text-muted">Visitando · {byCode(p.code).pt} é seu idioma de estudo</span>
@@ -314,6 +319,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           <span>{shownPlace.labelPt}</span>
           <small lang={shownPlace.lang}>{breadcrumb(worldPlaces, shownPlace.id)}</small>
         </div>}
+        {slowNotice && p.onFallback2d && ready && arrival === null && <div className="connected-slow flex flex-wrap items-center gap-1.5 text-xs" role="status">
+          <span>Desempenho baixo neste aparelho.</span>
+          <button className="btn sm ghost" onClick={p.onFallback2d}>Abrir Cidade 2.5D</button>
+          <button className="btn sm ghost" onClick={() => setSlowNotice(false)} aria-label="Dispensar aviso de desempenho">✕</button>
+        </div>}
         <div className="connected-transition absolute inset-0 grid place-items-center bg-[#253830] text-white text-sm transition-opacity duration-150 motion-reduce:transition-none pointer-events-none"
           data-phase={state?.phase || 'loading'} aria-hidden={!covered} style={{ opacity: covered ? 1 : 0 }}>
           {covered && <div className="connected-transition-card" role="status" aria-live="polite">
@@ -326,16 +336,12 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         </div>
       </div>
       <div className="flex flex-wrap justify-between gap-2 mt-2 text-[12.5px] text-muted" inert={modalOpen}>
-        <span>{coarse ? 'Toque para andar · arraste para girar · pinça para aproximar' : 'Clique para andar · WASD ou setas · arraste para girar · roda para aproximar'}</span>
+        <span>{coarse ? 'Toque para andar · arraste para girar · pinça para aproximar' : 'Clique para andar · WASD ou setas · F/Enter para interagir · arraste para girar'}</span>
         {!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
           ? <a href="/world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos ativos</a>
           : <span>Créditos dos ativos: personagens Quaternius (CC0 1.0) · cenário Projeto Idiomas (CC0 1.0)</span>}
       </div>
-      {slowNotice && p.onFallback2d && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-muted" role="status" inert={modalOpen}>
-        <span>Desempenho baixo neste aparelho.</span>
-        <button className="btn sm ghost" onClick={p.onFallback2d}>Abrir Cidade 2.5D</button>
-        <button className="btn sm ghost" onClick={() => setSlowNotice(false)} aria-label="Dispensar aviso de desempenho">✕</button>
-      </div>}
+
       {routeFailed && <p className="text-sm text-muted mt-2" role="status">Sem caminho até esse ponto.</p>}
       {ready?.retry && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" role="status" inert={modalOpen}>
         A região de destino não abriu. <button className="btn sm ghost" onClick={() => engine.current?.retry()}>Tentar travessia novamente</button>

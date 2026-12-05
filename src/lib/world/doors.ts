@@ -20,7 +20,9 @@ export function connectInterior(parent: RegionDef, room: RegionDef): RegionDef {
   if (room.kind !== 'interior' || room.parent !== parent.id) throw new Error(`${room.id}: pai inválido`)
   const lot = parent.lots.find(l => l.id === room.parentLot)
   const back = room.exits.find(e => e.kind === 'door' && e.toRegion === parent.id)
-  if (!lot || !back) throw new Error(`${room.id}: lote ou porta de saída ausente`)
+  if (!lot || !back?.pair) throw new Error(`${room.id}: lote ou porta de saída ausente`)
+  if (Object.hasOwn(parent.spawns, back.toSpawn) || parent.exits.some(e => e.id === back.pair || e.kind === 'door' && e.lotId === lot.id))
+    throw new Error(`${room.id}: porta ou chegada já registrada no pai`)
   const enter: RegionExit = {
     id: back.pair, kind: 'door', lotId: lot.id, pair: back.id,
     at: lotEntry(lot), radius: DOOR_RADIUS, preloadRadius: 5,

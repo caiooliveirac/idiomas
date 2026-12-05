@@ -20,6 +20,8 @@ const registrations: readonly Registration[] = [
 ]
 
 export function withInteriors(outdoors: readonly RegionDef[]): RegionDef[] {
+  for (const spec of registrations) if (!outdoors.some(region => region.id === spec.parent))
+    throw new Error(`Região pai de interior ausente: ${spec.parent}`)
   const rooms: RegionDef[] = []
   const parents = outdoors.map(original => {
     let parent = original
