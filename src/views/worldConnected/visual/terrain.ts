@@ -10,7 +10,9 @@ export function landscapeHeight(region: RegionDef, x: number, z: number) {
   if (edge <= 0) return base
   const rolling = 2.0 + 4.6 * Math.cos(x * 0.086 - 0.2) * Math.sin(z * 0.088 - 0.61)
     + 3 * Math.sin(x * 0.039 + z * 0.074 + 1)
-  return base + rolling * smooth(edge, 0, 14)
+  const hill = region.terrain.splat?.light === 'ground/schlossberg'
+    ? smooth(x, width/2, width/2 + 35) * (11 + 2.5 * Math.cos(z*.05)) : 0
+  return base + rolling * smooth(edge, 0, 14) + hill
 }
 
 function groundMesh(region: RegionDef, material: T.Material, width: number, depth: number,

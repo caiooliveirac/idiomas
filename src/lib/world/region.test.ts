@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { ALTSTADT, ALTSTADT_ASSETS, ALTSTADT_FRANCE_EXIT, LANDSTRASSE } from './regions/de-altstadt'
 import { LEGACY_ASSETS, adaptLegacyRegion } from './regionLegacy'
 import { registerRegions, validateRegions } from './regionValidation'
-import { heightAt, type RegionDef } from './region'
+import { heightAt, localPoint, type RegionDef } from './region'
+import { createNavigation } from './navigation'
 import { DE_WORLD, ES_WORLD, RPG_RESIDENTS, doorOf } from './worlds'
 
 describe('plantas do mundo conectado', () => {
@@ -10,18 +11,56 @@ describe('plantas do mundo conectado', () => {
     const regions = [ALTSTADT, LANDSTRASSE]
     expect(validateRegions(regions, ALTSTADT_ASSETS)).toEqual([])
     expect(registerRegions(regions, ALTSTADT_ASSETS).get('de-altstadt')).toBe(ALTSTADT)
-    expect(JSON.parse(JSON.stringify(ALTSTADT)).lots).toHaveLength(DE_WORLD.buildings.length)
+    expect(JSON.parse(JSON.stringify(ALTSTADT)).lots).toHaveLength(DE_WORLD.buildings.length + 3)
   })
 
-  it('preserva placas, portas e missões alemãs na região pintada', () => {
-    expect(ALTSTADT.lots.map(lot => [lot.id, lot.station, lot.sign, lot.door]))
-      .toEqual(DE_WORLD.buildings.map(b => [b.id, b.station, b.sign?.text, doorOf(b)]))
+  it('preserva IDs, placas, estações e missões alemãs na Münsterplatz', () => {
+    for (const old of DE_WORLD.buildings) {
+      expect(ALTSTADT.lots.find(lot => lot.id === old.id))
+        .toMatchObject({ id: old.id, station: old.station, sign: old.sign?.text, door: expect.any(Object) })
+    }
+    expect([...ALTSTADT.lots, ...ALTSTADT.props].flatMap(p => p.station ? [p.station] : []).sort())
+      .toEqual(['arquivo', 'biblioteca', 'radio', 'ginasio', 'praca', 'arena'].sort())
+    expect(ALTSTADT.size).toEqual({ width: 76, depth: 62 })
+    expect(ALTSTADT.budget.artifactAddedBytes).toBe(0)
+    expect(ALTSTADT.spawns.estrada).toEqual({ x: -20.5, z: 2.8 })
     expect(ALTSTADT.residents.filter(resident => resident.missionId)
       .map(resident => [resident.name, resident.missionId, resident.greeting]))
       .toEqual(DE_WORLD.missionNpcs.filter(npc => !RPG_RESIDENTS.has(npc.mission)).map(npc => [npc.name, npc.mission, npc.line]))
     expect(ALTSTADT_FRANCE_EXIT.at).toEqual(ALTSTADT.exits[0].at)
     expect(ALTSTADT_FRANCE_EXIT.toRegion).toBe('fr-saint-claire')
     expect(ALTSTADT.terrain.paths[0].points).toContainEqual(ALTSTADT_FRANCE_EXIT.at)
+  })
+
+  it('mantém o contrato de lotes, mercado, Bächle e Haltestelle com acesso navegável', () => {
+    const nav = createNavigation(ALTSTADT), home = ALTSTADT.spawns.home
+    for (const id of ['muenster', 'kaufhaus', 'gasthaus', 'apotheke', 'baeckerei']) {
+      expect(ALTSTADT.lots.find(l => l.id === id)).toMatchObject({ sign: expect.any(String), door: expect.any(Object) })
+    }
+    for (const id of ['markt-yilmaz', 'markt-meier', 'baechle', 'haltestelle']) {
+      expect(ALTSTADT.props.some(p => p.id === id)).toBe(true)
+    }
+    expect(ALTSTADT.props.some(p => p.appearance.light === 'prop/ubahn')).toBe(false)
+    expect(ALTSTADT.props.find(p => p.id === 'haltestelle')).toMatchObject({ sign: 'Bertoldsbrunnen', access: expect.any(Object) })
+    expect(ALTSTADT.props.filter(p => p.id.startsWith('markt-')).length).toBeGreaterThanOrEqual(8)
+    for (const lot of ALTSTADT.lots) {
+      expect(lot.sign).toBeTruthy()
+      expect(lot.door).toBeDefined()
+      const local = localPoint(lot.bounds, lot.door!)
+      expect(local.z).toBeGreaterThan(lot.bounds.depth / 2)
+      expect(nav.path(home, lot.door!, 0), lot.id).not.toBeNull()
+      expect(nav.walkable(lot.bounds.center), lot.id).toBe(false)
+      expect(nav.clear(lot.door!, lot.bounds.center), lot.id).toBe(false)
+    }
+    for (const prop of ALTSTADT.props) {
+      if (prop.access) expect(nav.path(home, prop.access, 0), prop.id).not.toBeNull()
+      if (prop.obstacle) expect(nav.walkable(prop.at), prop.id).toBe(false)
+    }
+    const canal = ALTSTADT.props.find(p => p.id === 'baechle')!
+    expect(nav.clear({ x: canal.at.x, z: canal.at.z - .75 }, { x: canal.at.x, z: canal.at.z + .75 })).toBe(true)
+    // Corredor entre os toldos, não só contorno externo da feira.
+    expect(nav.clear({ x: -10, z: -10 }, { x: -10, z: -5.5 })).toBe(true)
+    expect(nav.path(ALTSTADT.spawns.estrada, home, 0)).not.toBeNull()
   })
 
   it.each([DE_WORLD, ES_WORLD])('preserva a planta, placas e acessos da vista leve: $title', world => {

@@ -3,8 +3,8 @@ import type { AtlasNode, RegionDef } from './region'
 export type AtlasLink = readonly [from: string, to: string]
 
 export const atlasNodes: readonly AtlasNode[] = [
-  { id: 'de-altstadt', lang: 'de', name: 'Altstadt am Markt', place: 'Alemanha',
-    description: 'Casas em enxaimel, feira e pomares ao redor da praça.', map: { u: 0.49, v: 0.27 }, status: 'available' },
+  { id: 'de-altstadt', lang: 'de', name: 'Freiburg · Münsterplatz', place: 'Alemanha',
+    description: 'Münster de arenito, Kaufhaus, mercado e Bächle: uma Münsterplatz compacta e estilizada.', map: { u: 0.49, v: 0.27 }, status: 'available' },
   { id: 'fr-saint-claire', lang: 'fr', name: 'Quartier Saint-Claire', place: 'França',
     description: 'Praça de calcário, padaria e cafés. A Route des Champs cruza um riacho entre campos de lavanda e trigo.',
     map: { u: 0.44, v: 0.34 }, status: 'available' },

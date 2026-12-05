@@ -10,7 +10,8 @@ assert(['antes', 'depois'].includes(phase))
 const origin = process.env.SHOT_ORIGIN || 'http://127.0.0.1:5328'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-317/t2'
 const selector = 'canvas[aria-label^="Mundo conectado"]'
-const timeout = 120_000
+const timeout = 90_000
+process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY ||= '1'
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH,
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] })
@@ -28,14 +29,22 @@ const shots = {
 }
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 async function frame(page, view) {
-  await page.locator(selector).evaluate((c, { camera, target }) => {
+  await page.locator(selector).evaluate((c, { camera, target, fov: lens }) => {
     const cam = c.__worldConnected.camera
     // Mantém o render e a geometria da aplicação; só fixa a câmera para fotos equivalentes.
     const original = cam.__originalLookAt || cam.lookAt
     cam.__originalLookAt = original
+    if (!cam.__originalProjection) cam.__originalProjection = cam.updateProjectionMatrix
+    const fov = lens ?? (c.clientWidth < c.clientHeight ? 38 : 34)
+    cam.updateProjectionMatrix = function () { this.fov = fov; return this.__originalProjection() }
+    cam.updateProjectionMatrix()
     cam.lookAt = function () { this.position.set(...camera); return original.call(this, ...target) }
   }, view)
-  await page.waitForTimeout(700)
+  await page.waitForFunction(({ selector, position }) => {
+    const p = document.querySelector(selector).__worldConnected.camera.position
+    return Math.hypot(p.x-position[0],p.y-position[1],p.z-position[2]) < .001
+  }, { selector, position: view.camera }, { timeout })
+  await page.waitForTimeout(350)
 }
 async function photo(page, name) {
   await page.screenshot({ path: output + '/' + phase + '-' + name + '.jpg', quality: 86, scale: 'css', timeout })
@@ -66,9 +75,126 @@ async function measure(page) {
       maxTriangulos: Math.max(...frames.map(f => f.triangulos)), quadros: frames }
   })
 }
+// Testa input real do canvas. A câmera diagnóstica enquadra o chão/porta, mas
+// não altera a posição do avatar, a planta, o obstáculo nem o roteador A*.
+async function pointAt(page) {
+  return page.locator(selector).evaluate(c => c.__worldConnected.point())
+}
+async function clickScene(page, point, mobile) {
+  const pixel = await page.locator(selector).evaluate((c, p) => {
+    const d = c.__worldConnected, bounds = c.getBoundingClientRect()
+    const v = d.camera.position.clone().set(p.x,p.y||0,p.z).project(d.camera)
+    const x = bounds.left+(v.x+1)*bounds.width/2, y = bounds.top+(1-v.y)*bounds.height/2
+    return { x,y, onCanvas: document.elementFromPoint(x,y) === c }
+  }, point)
+  assert(pixel.onCanvas, JSON.stringify({ point, pixel }))
+  if (mobile) await page.touchscreen.tap(pixel.x,pixel.y)
+  else await page.mouse.click(pixel.x,pixel.y)
+}
+async function walk(page, point, mobile, yaw = 0) {
+  const before = await pointAt(page)
+  await frame(page, { camera: [point.x+Math.sin(yaw)*4.1,6.6,point.z+Math.cos(yaw)*4.1],
+    target: [point.x,0,point.z], fov: 42 })
+  await clickScene(page, point, mobile)
+  const stats = await page.locator(selector).evaluate(async (c, {point, before}) => {
+    const d = c.__worldConnected
+    const { createNavigation } = await import('/src/lib/world/navigation.ts')
+    const nav = createNavigation(d.region())
+    let maxDraws=0,maxTriangulos=0,frames=0,semColisao=true,prev=before
+    const start=performance.now()
+    while (performance.now()-start < 45_000) {
+      await new Promise(resolve => requestAnimationFrame(resolve))
+      const at=d.point()
+      semColisao &&= nav.walkable(at) && nav.clear(prev,at)
+      prev=at
+      maxDraws=Math.max(maxDraws,d.info.render.calls)
+      maxTriangulos=Math.max(maxTriangulos,d.info.render.triangles)
+      frames++
+      if (Math.hypot(at.x-point.x,at.z-point.z)<.55 && !d.path().length) {
+        return { chegada: at, alvo: point, origem: before, frames, ms: performance.now()-start, maxDraws,maxTriangulos,semColisao, chegou:true }
+      }
+    }
+    return { chegada:d.point(), alvo:point, origem:before, frames, ms:performance.now()-start,maxDraws,maxTriangulos,semColisao,chegou:false, caminho:d.path() }
+  }, { point,before })
+  assert(stats.chegou && stats.semColisao, JSON.stringify(stats))
+  return stats
+}
+
+function facadeView(lot) {
+  const {center,depth,yaw}=lot.bounds
+  const front={ x:center.x+Math.sin(yaw)*depth/2, z:center.z+Math.cos(yaw)*depth/2 }
+  const dist=lot.id==='gruender'?6.0:lot.id==='kaufhaus'?7.8:lot.id==='muenster'?7.6:7.2
+  const targetY=lot.id==='muenster'||lot.id==='kaufhaus'?3.65:2.75
+  return { camera:[front.x+Math.sin(yaw)*dist,5.5,front.z+Math.cos(yaw)*dist], target:[front.x,targetY,front.z],
+    fov:lot.id==='kaufhaus'?55:46 }
+}
+async function closeups(page, mobile, ids) {
+  const region = await page.locator(selector).evaluate(c => JSON.parse(JSON.stringify(c.__worldConnected.region())))
+  report.portas ||= {}
+  for(const id of ids) {
+    const lot=region.lots.find(l=>l.id===id)
+    const prop=region.props.find(p=>p.id===id)
+    assert(lot||prop,id)
+    const point=lot?.door || prop?.access || prop.at
+    const goal=id==='markt-yilmaz'?{x:point.x-.85,z:point.z}:point
+    const stats=await walk(page,goal,mobile,lot?.bounds.yaw||prop?.yaw||0)
+    const view=lot?facadeView(lot):
+      id==='baechle'?{camera:[-15.8,3.4,10.6],target:[-10.3,.2,11.9],fov:50}:
+      id==='haltestelle'?{camera:[-26,3.8,12.9],target:[-26,1.8,6.1],fov:42}:
+      {camera:[prop.at.x,3.6,prop.at.z+5.5],target:[prop.at.x,1.5,prop.at.z],fov:42}
+    await frame(page,view)
+    await photo(page,'close-'+id)
+    report.portas[id]={ ...stats, input:mobile?'toque':'clique', vista:view, viewport:mobile?profiles.celular.viewport:profiles.desktop.viewport }
+    await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
+    console.log('acesso',id,stats.maxDraws,stats.maxTriangulos)
+  }
+}
+async function keyboardAndMarket(page,mobile) {
+  const region=await page.locator(selector).evaluate(c=>c.__worldConnected.region())
+  report.percurso ||= {}
+  if(!mobile) {
+    const before=await pointAt(page)
+    const canvas=page.locator(selector)
+    await canvas.focus()
+    await page.keyboard.down('w')
+    try {
+      await page.waitForFunction(selector=>document.querySelector(selector).__worldConnected.point().x>-6.1,selector,{timeout:35_000})
+      await page.waitForTimeout(1500)
+    } finally { await page.keyboard.up('w') }
+    const end=await pointAt(page)
+    const front=region.lots.find(l=>l.id==='muenster').bounds.center.x-region.lots.find(l=>l.id==='muenster').bounds.depth/2
+    assert(end.x<=front-.34 && Math.abs(end.z)<4.4,JSON.stringify(end))
+    report.percurso.teclado={origem:before,chegada:end,paredeX:front,barrou:true}
+    await photo(page,'teclado-portal')
+  }
+  const gap={x:-10,z:-7.9}
+  const crossing=await walk(page,gap,mobile)
+  await frame(page,{camera:[-10,4.8,-2.5],target:[-9,1.1,-8.0],fov:53})
+  await photo(page,mobile?'celular-entre-bancas':'desktop-entre-bancas')
+  const second=await walk(page,{x:-10,z:-10.5},mobile)
+  report.percurso[mobile?'toque':'clique']={entreBancas:crossing,atravessouFileira:second}
+  await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
+  console.log('percurso',mobile?'toque':'clique','OK')
+}
+async function road(page) {
+  await button(page,'Estrada para a França').click()
+  await page.getByRole('heading',{name:'Quartier Saint-Claire',exact:true}).waitFor()
+  await page.waitForFunction(s=>document.querySelector(s)?.__worldConnected?.region()?.id==='fr-saint-claire',selector,{timeout})
+  await button(page,'Estrada para a Alemanha').click()
+  await page.getByRole('heading',{name:'Freiburg · Münsterplatz',exact:true}).waitFor()
+  await page.waitForFunction(s=>document.querySelector(s)?.__worldConnected?.region()?.id==='de-altstadt',selector,{timeout})
+  const arrival=await pointAt(page)
+  assert(Math.hypot(arrival.x+20.5,arrival.z-2.8)<.01,JSON.stringify(arrival))
+  await photo(page,'chegada-estrada')
+  const access=await walk(page,{x:-12,z:1.2},false)
+  report.estrada={idaEVolta:true,chegada:arrival,acesso:access}
+  await writeFile(metricsFile,JSON.stringify(report,null,2)+'\n')
+}
+
 try {
-  report[phase] = {}
+  report[phase] ||= {}
   for (const [name, profile] of Object.entries(profiles)) {
+    if (process.env.SHOT_PROFILE && name !== process.env.SHOT_PROFILE) continue
     const context = await browser.newContext(profile)
     try {
       await context.addInitScript(() => {
@@ -79,32 +205,45 @@ try {
       const page = await context.newPage()
       page.setDefaultTimeout(timeout)
       const errors = []
-      page.on('pageerror', e => errors.push(e.message))
-      page.on('console', msg => { if (msg.type() === 'error' && /WebGL|THREE/.test(msg.text())) errors.push(msg.text()) })
+      page.on('pageerror', e => { errors.push(e.message); console.error(e.message) })
+      page.on('console', msg => { if (msg.type() === 'error' && /WebGL|THREE/.test(msg.text())) { errors.push(msg.text()); console.error(msg.text()) } })
       await page.goto(origin + '/?aba=estudar#campanha', { waitUntil: 'domcontentloaded' })
       await button(page, 'Campanha').click()
       await button(page, 'Mundo (beta)').click()
+      console.log(name, 'Mundo (beta) selecionado')
       const canvas = page.locator(selector)
       await canvas.waitFor()
       await page.waitForFunction(selector => document.querySelector(selector)?.__worldConnected?.drawnVisit() > 0, selector, { timeout })
+      console.log(name, 'primeiro quadro montado')
       await canvas.evaluate(c => {
         const header = document.querySelector('header').getBoundingClientRect().height
         window.scrollBy(0, c.closest('section').getBoundingClientRect().top - header - 5)
       })
       if (await button(page, 'Leve').getAttribute('aria-pressed') === 'false') await button(page, 'Leve').click()
       await page.waitForTimeout(800)
-      const home = await measure(page)
-      await photo(page, name + '-home')
-      const overview = {}
-      for (const [key, view] of Object.entries(shots)) {
-        await frame(page, view)
-        overview[key] = { view, ...await measure(page) }
-        await photo(page, name + '-' + key)
+      if (process.env.SHOT_CLOSES) await closeups(page,name==='celular',process.env.SHOT_CLOSES.split(','))
+      else if (process.env.SHOT_ROUTE) await keyboardAndMarket(page,name==='celular')
+      else if (process.env.SHOT_ROAD) await road(page)
+      else {
+        const home = await measure(page)
+        await photo(page, name + '-home')
+        const overview = {}
+        for (const [key, view] of Object.entries(shots)) {
+          await frame(page, view)
+          overview[key] = { view, ...await measure(page) }
+          await photo(page, name + '-' + key)
+        }
+        if (phase==='depois' && name==='desktop') {
+          await frame(page,{camera:[-32,22,8],target:[0,5,0],fov:45})
+          await photo(page,'desktop-panorama')
+          await frame(page,{camera:[3,11,5.7],target:[4.5,4.6,14.5],fov:62})
+          await photo(page,'desktop-kaufhaus')
+        }
+        report[phase][name] = { viewport: profile.viewport, home, ...overview }
+        console.log(phase, name, 'home', home.fps, home.maxDraws, home.maxTriangulos, 'norte', overview.norte.maxDraws, overview.norte.maxTriangulos)
+        await writeFile(metricsFile, JSON.stringify(report, null, 2) + '\n')
       }
       assert.deepEqual(errors, [])
-      report[phase][name] = { viewport: profile.viewport, home, ...overview }
-      console.log(phase, name, 'home', home.fps, home.maxDraws, home.maxTriangulos, 'norte', overview.norte.maxDraws, overview.norte.maxTriangulos)
-      await writeFile(metricsFile, JSON.stringify(report, null, 2) + '\n')
     } finally { await context.close() }
   }
 } finally { await browser.close() }
