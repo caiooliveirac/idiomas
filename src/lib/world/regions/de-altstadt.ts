@@ -104,6 +104,7 @@ const props: RegionProp[] = [
   market('kraeuter', 7.5, -7.9, 0, 'herbs', 'Kräuter'),
   market('gemuese', 12.5, -7.9, 0, 'produce', 'Gemüse'),
   market('yilmaz', 1.5, 8.3, 0, 'produce', 'Obst · Frau Yilmaz'),
+  storyProp('tsc-encomenda-banca', 'notice', 1.5, 9.38, 1.5, 10.55, 'Paket für Odile', 1.0),
   market('meier', 6.5, 8.3, 0, 'cheese', 'Meiers Hof'),
   market('keramik', 11.5, 8.3, 0, 'craft', 'Keramik'),
   // Canaleta rasa, rente à calçada: atravessável como um Bächle, sem degrau no navmesh.

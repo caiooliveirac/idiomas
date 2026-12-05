@@ -40,6 +40,7 @@ import { HISTORIA_1845_PACK } from './packs/historia-1845'
 import { dominoPack } from './domino'
 import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 import { diretorPack } from './diretor/registry'
+import { TRAVESSIA_PACK } from './packs/travessia-saint-claire'
 import { MISSOES_PACK } from './packs/missoes'
 import { ESQUECIDO_PACK } from './packs/relogio-esquecido'
 
@@ -82,6 +83,8 @@ export interface StoryPack {
   id: string
   items: readonly ItemDef[]
   npcs: Record<string, Npc>
+  /** Referências a atores de outro elenco; a ficha canônica, se registrada, prevalece. */
+  referencias?: Record<string, Npc>
   /** histórias que aparecem como botão no Diário (capítulos de vínculo entram por Pessoas) */
   diario?: { id: string; nome: string }[]
   bonds?: BondDef[]
@@ -159,12 +162,14 @@ export const PACKS: StoryPack[] = [
   HISTORIA_1845_OFICIO_PACK,
   diretorPack,
   MISSOES_PACK,
+  TRAVESSIA_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
 
 export const WORLD_CATALOG = catalog(PACKS.flatMap(p => p.items))
-export const WORLD_NPCS: Record<string, Npc> = merge(p => p.npcs)
+export const NPC_REFERENCIAS: Record<string, Npc> = merge(p => p.referencias)
+export const WORLD_NPCS: Record<string, Npc> = { ...NPC_REFERENCIAS, ...merge(p => p.npcs) }
 export const BONDS: BondDef[] = PACKS.flatMap(p => p.bonds || [])
 export const ARCOS: ArcDef[] = PACKS.flatMap(p => p.arcos || [])
 export const HISTORIAS = PACKS.flatMap(p => p.diario || [])

@@ -129,6 +129,7 @@
   padding: .45rem .65rem; border-radius: .45rem; pointer-events: none;
   font-size: .72rem; box-shadow: 0 .15rem .6rem #182e2544;
 }
+@media (min-width: 581px) { .connected-story-goal.has-world-clock { top: 3.1rem; } }
 .connected-story-goal span { color: #e8c58b; font-size: .68rem; }
 .connected-story-goal b { font-size: .83rem; }
 @media (max-width: 580px) {

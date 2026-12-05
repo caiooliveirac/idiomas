@@ -309,3 +309,12 @@ Fatia de RPG-01/03/04/08/15/16/17/18/23/24. O mesmo ID de região e a mesma ques
 - [x] Preservar caderno ativo, perfis CEFR por idioma, atividades antigas dentro das salas e namespace de evidência. Suspender o contador genérico de tempo durante visita/vagão (não atribuir francês ao alemão).
 - [x] Jornada real em Chromium com toque: pista → vagão (reload) → Gare → álbum → Archives (reload dentro da sala) → Lucie/escolha → trem abreviado → Haltestelle → reencontro, memória e reload. Viagem livre nos dois sentidos com caderno francês, e retorno ao Cards. [Capturas, reprodução e limites das medidas](../evidencias/issue-381/README.md).
 - [ ] r2t6/7: revisão de direção e teste integrado em aparelho físico, inclusive áudio nativo, passagem repetida e medição longa; seguir os limites abertos da W24, sem declará-la concluída só por esta fatia.
+
+## Travessia por lugar (#427)
+
+**RPG-18 — A encomenda das mirabelas.** Freiburg → banca de Odile na Place du Marché, ou armário autorizado de Marcel no Café des Tilleuls → Freiburg. Uma etiqueta antiga pode levar à padaria; a indicação corrigida no quiosque recupera a rota sem perder a caixa. Interação no Mundo (beta) pelo palco da quest; o Diário apenas indica o local. A estrada, o atlas e o trem livre mudam o checkpoint do caderno ativo, jamais a custódia. As variantes A0/A1 e B1 e cinco degraus de ajuda usam a língua do diálogo; o favor usa a memória do morador na mesma língua.
+
+- [x] RPG-18 (#424 t3): quest multirrota com ida e volta por lugar, proteção da custódia e alternativa física independente do expediente; pista no HUD e no atlas, ajuda, memória e retorno após recarga. Contrato das nove combinações de transporte e falhas entre gravações em `src/lib/world/story/travessia-saint-claire.test.ts`.
+- [ ] #424 t4: revisar a integração do elenco e missões locais franceses (#425/#426), jogar o circuito combinado, medir o Leve em percurso e validar a última milha antes de publicação. Sem alterar o arco do relógio.
+
+**Evidências t3:** [issue-427](../evidencias/issue-427/) · [travessia da missão 424](../evidencias/issue-424/travessia/).

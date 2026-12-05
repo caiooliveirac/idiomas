@@ -3,6 +3,7 @@
 // do jogador (nome, favores recentes, presentes dados, última conversa e encontros).
 // Puro e determinístico: sem rede, sem IA e sem XP (D-84).
 import { activeEvents, iso, momento } from '../calendar'
+import { NPC_REFERENCIAS } from '../stories'
 import { moradorPorId } from './elenco'
 import type {
   ComentarioRelacao,
@@ -130,7 +131,7 @@ export function cleanMemoriaMundo(raw: unknown, lang?: string): MemoriaMundo {
   const npcs: Record<string, MemoriaNpc> = {}
   for (const [id, item] of Object.entries(v.npcs)) {
     const key = limparTexto(id, 64)
-    if (!idValido(key) || (lang && !moradorPorId(key, lang))) continue
+    if (!idValido(key) || (lang && !moradorPorId(key, lang) && NPC_REFERENCIAS[key]?.lingua !== lang)) continue
     const clean = cleanMemoriaNpc(item)
     if (temConteudo(clean)) npcs[key] = clean
   }
