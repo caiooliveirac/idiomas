@@ -118,7 +118,7 @@ export function reduceRail(state: RailState, event: RailEvent): RailState {
   if (!trip) return state
   switch (event.type) {
     case 'boarded': return trip.phase === 'boarding' ? { ...state, trip: { ...trip, phase: 'aboard', request: undefined } } : state
-    case 'cancel': return trip.phase === 'boarding' ? { ...state, trip: undefined } : state
+    case 'cancel': return trip.phase === 'boarding' || trip.phase === 'arriving' ? { ...state, trip: undefined } : state
     case 'look': return trip.phase === 'aboard' ? { ...state, trip: { ...trip, detail: event.detail } } : state
     case 'announce': return trip.phase === 'aboard' && !trip.announced ? { ...state, trip: { ...trip, announced: true } } : state
     case 'disembark': return trip.phase === 'aboard' && trip.announced ? { ...state, trip: { ...trip, phase: 'arriving' } } : state

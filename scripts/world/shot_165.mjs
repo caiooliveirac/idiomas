@@ -359,7 +359,13 @@ async function routes(lang, profile) {
       if (process.env.SHOT_TRACE) console.log(lang, 'aproximou-se das Archives')
       await walkTo(page, { x: -12.95, z: -6.9 })
       const panel = canvas(page).locator('xpath=..')
-      await panel.getByText('Archives', { exact: true }).waitFor()
+      // #381: a fachada agora tem porta real. A atividade antiga permanece
+      // na placa da sala de consulta, sem usar a porta como atalho a Cards.
+      await panel.getByText('Archives · Saint-Claire', { exact: true }).waitFor()
+      await panel.getByRole('button', { name: 'Entrar', exact: true }).click()
+      await drawn(page, { id: 'fr-saint-claire/fr-archives' })
+      await walkTo(page, { x: -3.40, z: -1.75 })
+      await panel.getByText('Archives · Lecture', { exact: true }).waitFor()
       await panel.getByRole('button', { name: 'Olhar', exact: true }).click()
       await panel.getByRole('button', { name: 'Entrar', exact: true }).click()
       await page.waitForURL('**/#cards')
@@ -368,7 +374,7 @@ async function routes(lang, profile) {
     assert.deepEqual(errors, [])
     return {
       idioma: lang, viagemPeloAtlas: true, retornaAoPonto: true, mutacoes: [...new Set(writes)],
-      leiturasEstrangeiras: 0, estacao: lang === 'fr' ? 'Archives → Cards' : null, travessias: returns,
+      leiturasEstrangeiras: 0, estacao: lang === 'fr' ? 'Archives → sala de consulta → Cards' : null, travessias: returns,
     }
   } finally { await context.close() }
 }

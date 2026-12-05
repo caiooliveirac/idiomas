@@ -64,6 +64,7 @@ describe('linha Freiburg ↔ Saint-Claire (#381)', () => {
     expect(loc.rail!.trip).toMatchObject({ phase: 'aboard', detail: 'window', announced: false })
     expect(loc.rail!.trip!.request).toBeUndefined()
     loc = update(loc, { type: 'look', detail: 'passenger' })
+    expect(reduceRail(loc.rail!, { type: 'cancel' })).toBe(loc.rail)
     expect(loc.rail!.trip!.detail).toBe('passenger')
     // A primeira cena precisa chegar ao anúncio; não pode pular nem desembarcar ainda.
     for (const event of [{ type: 'skip' }, { type: 'disembark' }] as const) {
@@ -76,6 +77,9 @@ describe('linha Freiburg ↔ Saint-Claire (#381)', () => {
     // O streaming não abriu o destino: a origem permanece e o retry tem a mesma intenção.
     const rolledBack = reload(arrive(loc, regions.get(loc.regionId)!, loc.point, loc.yaw, ctx))
     expect(rolledBack.rail).toEqual(loc.rail)
+    const aborted = reduceRail(rolledBack.rail!, { type: 'cancel' })
+    expect(aborted).toEqual({ version: 1, seen: false, trip: undefined })
+    expect(reload({ ...rolledBack, rail: aborted }).regionId).toBe('de-altstadt')
     expect(reduceRail(loc.rail!, { type: 'arrived', regionId: loc.regionId })).toBe(loc.rail)
     loc = land(loc, ida)
     expect(loc.rail).toEqual({ version: 1, seen: true })

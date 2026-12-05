@@ -1,6 +1,7 @@
 import { BoxGeometry, Mesh, MeshBasicMaterial, Scene, Texture } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { ALTSTADT, LANDSTRASSE } from '../../lib/world/regions/de-altstadt'
+import { SAINT_CLAIRE } from '../../lib/world/regions/fr-saint-claire'
 import { RegionResources } from './resources'
 import { createStreaming, type RegionFactory, type RegionVariant, type StreamState } from './streaming'
 
@@ -67,6 +68,29 @@ describe('streaming de regiões', () => {
     stream.dispose()
     stream.dispose()
     expect(counts).toEqual({ scene: 0, geometry: 0, material: 0, texture: 0 })
+  })
+
+  it('antecipa a estação de desembarque sem gatilho a pé nem segunda cena GPU', async () => {
+    const { stream, prepare, mount, counts, states } = harness([ALTSTADT, LANDSTRASSE, SAINT_CLAIRE])
+    await stream.travel(start)
+    prepare.mockClear(); mount.mockClear()
+    expect(stream.prefetchTo('removida')).toBe(false)
+    expect(stream.prefetchTo(SAINT_CLAIRE.id)).toBe(true)
+    expect(stream.prefetchTo(SAINT_CLAIRE.id)).toBe(true)
+    expect(prepare).toHaveBeenCalledTimes(1)
+    expect(prepare.mock.calls[0][0]).toBe(SAINT_CLAIRE)
+    expect(mount).not.toHaveBeenCalled()
+    expect(counts.scene).toBe(1)
+    expect(await stream.travel({ id: SAINT_CLAIRE.id, spawn: 'gare-saint-claire' })).toBe(true)
+    expect(prepare).toHaveBeenCalledTimes(1)
+    expect(counts.scene).toBe(1)
+    expect(states.slice(-3).map(s => s.phase)).toEqual(['covering', 'loading', 'ready'])
+    expect(stream.current().location.at).toEqual(SAINT_CLAIRE.spawns['gare-saint-claire'])
+    stream.prefetchTo(ALTSTADT.id)
+    const signal = prepare.mock.calls.at(-1)[2]
+    stream.dispose()
+    expect(signal.aborted).toBe(true)
+    expect(counts.scene).toBe(0)
   })
 
   it('cancela a pré-carga descartada e não deixa terminar montagem após desmontar', async () => {

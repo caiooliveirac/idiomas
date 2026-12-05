@@ -541,7 +541,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
           </div>
         )}
-        {showStory && objective && !storyTalk && !guide && !(arrival !== null && arrivalRoute) && <div className="connected-story-goal" role="status">
+        {showStory && objective && !storyTalk && !guide && arrival === null && <div className="connected-story-goal" role="status">
           <span>{objective.title}</span><b lang={objective.node.regiao.startsWith('fr-') ? 'fr' : 'de'}>{objective.node.lugar}</b>
         </div>}
         {ready && arrival === ready.visit && shownPlace && <div className="connected-arrival" role="status" aria-live="polite">
@@ -615,8 +615,8 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       {diary && <Adventure lang={p.code} initialStoryId={ESQUECIDO_ID} onClose={closeDiary} />}
       {rail.trip && <TrainScene rail={rail} available={!!ready} event={railEvent}
         error={boardError} retry={arrivalFailed} retryArrival={tryArrival}
-        retryBoarding={() => setBoardAttempt(n => n + 1)} cancelBoarding={() => {
-          railEvent({ type: 'cancel' }); setBoardError(''); focusScene()
+        retryBoarding={() => setBoardAttempt(n => n + 1)} cancelTrip={() => {
+          railEvent({ type: 'cancel' }); setBoardError(''); setArrivalFailed(false); focusScene()
         }} />}
       {atlas && ready && <WorldAtlas region={ready.region} links={routes} close={() => toggleAtlas(false)} walk={markExit} travel={travelFromAtlas} railway={walkToRail} />}
     </section>

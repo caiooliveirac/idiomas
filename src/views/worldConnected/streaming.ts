@@ -57,6 +57,20 @@ export function createStreaming<Bytes, Visual extends Disposable>(options: Strea
       const destination = options.regions.get(exit.toRegion)
       if (destination) { nearest = destination; best = d }
     }
+    prepareNeighbor(nearest)
+  }
+
+  /** A viagem explícita pode antecipar só os bytes na cena do vagão;
+   * não precisa criar um gatilho automático na plataforma. */
+  function prefetchTo(id: string) {
+    if (!active || transition || disposed) return false
+    const destination = options.regions.get(id)
+    if (!destination || destination === active.location.region || destination.kind === 'interior') return false
+    prepareNeighbor(destination)
+    return true
+  }
+
+  function prepareNeighbor(nearest?: RegionDef) {
     const variant = options.variant()
     if (neighbor?.region === nearest && neighbor?.variant === variant) return
     cancelPrefetch()
@@ -153,6 +167,7 @@ export function createStreaming<Bytes, Visual extends Disposable>(options: Strea
   return {
     travel,
     prefetch,
+    prefetchTo,
     current: () => active,
     busy: () => !!transition,
     dispose() {

@@ -28,10 +28,15 @@ await mkdir(out,{recursive:true})
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']})
 const context = await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,
   reducedMotion:'reduce',serviceWorkers:'block',...(resume?{storageState:resume.storage}: {})})
-await context.addInitScript(({ notebook }) => {
+await context.addInitScript(({ notebook, compact }) => {
   if(!localStorage.getItem('id:local/global'))localStorage.setItem('id:local/global',JSON.stringify({current:notebook,langs:{de:{status:'focus',level:'A1'},fr:{status:'focus',level:'B1'}}}))
   if(!localStorage.getItem(`l-${notebook}/game/world-view`))localStorage.setItem(`l-${notebook}/game/world-view`,'beta')
-},{notebook})
+  if(compact) document.addEventListener('DOMContentLoaded',()=>{
+    const css=document.createElement('style')
+    css.textContent='canvas[aria-label^="Mundo conectado"]{height:238px!important;width:min(100%,370px)!important}'
+    document.head.append(css)
+  })
+},{notebook,compact:process.env.COMPACT==='1'&&process.env.SHOTS==='0'})
 await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
 const page=await context.newPage()
 page.setDefaultTimeout(timeout)
@@ -58,8 +63,25 @@ async function tapLocator(l) {
     if(Date.now()>until)throw Error('controle não habilitado')
     await page.waitForTimeout(150)
   }
-  await l.scrollIntoViewIfNeeded()
-  if(mobile)await l.tap({force:true});else await l.click({force:true})
+  // Scroll real até o controle e confirme o hit; não dependa da espera
+  // de estabilidade do compositor WebGL software nem clique através
+  // de uma janela sobreposta.
+  await l.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}))
+  let hit
+  for(let attempt=0;attempt<12;attempt++){
+    hit=await l.evaluate(el=>{
+      const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2
+      const top=document.elementFromPoint(x,y)
+      return {x,y,ok:el.contains(top),top:top?.outerHTML?.slice(0,200)}
+    })
+    if(hit.ok)break
+    // A síntese nativa indisponível em headless pode mostrar um toast
+    // temporário sobre o painel. Esperar o toast como usuário, não ocultar.
+    await page.waitForTimeout(500)
+    await l.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}))
+  }
+  assert(hit.ok,JSON.stringify(hit))
+  if(mobile)await page.touchscreen.tap(hit.x,hit.y);else await page.mouse.click(hit.x,hit.y)
 }
 async function click(name) {console.log(prefix,'AÇÃO',String(name));await tapLocator(btn(name));console.log(prefix,'recebida',String(name))}
 async function waitRegion(id,after=0) {
@@ -111,7 +133,7 @@ async function guideTo(id) {
 }
 async function door(label,id,dest,leave=false) {
   const before=(await snapshot()).visit
-  await click(label);await waitPath()
+  await click(label)
   await prompt(id).waitFor()
   await tapLocator(prompt(id).getByRole('button',{name:leave?'Sair':'Entrar',exact:true}))
   await waitRegion(dest,before)
@@ -217,7 +239,7 @@ async function railTrip(first,from,to,withQuest,shot,forceReload=false) {
   assert.equal(landed.rail.seen,true);assert.equal(landed.rail.trip,undefined)
   assert(equalPoint(landed.point,to===fr?{x:-2,z:18.4}:{x:-26,z:9.5}),JSON.stringify(landed))
   assert(equalPoint((await snapshot()).point,landed.point))
-  if(forceReload)assert.equal(await page.evaluate(()=>sessionStorage.getItem('381-reloaded-arrival')),'yes')
+  if(forceReload){assert.equal(await page.evaluate(()=>sessionStorage.getItem('381-reloaded-arrival')),'yes');report.reloadDesembarque=true}
   await step(to===fr?'gare-saint-claire':'haltestelle-retorno')
   if(shot) {
     if(to===fr||process.env.RETURN_SHOT==='1')await photo(to===fr?'03-chegada-saint-claire':'06-chegada-freiburg')
@@ -238,10 +260,24 @@ try {
     const foreignKey=`l-${notebook==='fr'?'de':'fr'}/game/world-location`
     const foreign=await page.evaluate(k=>localStorage.getItem(k),foreignKey)
     await railTrip(true,home,first,false,'01-painel-livre')
+    const foreignTime=await studySnapshot()
+    // Um ciclo do contador de 15 s com o mundo estrangeiro ativo.
+    await page.waitForTimeout(16000)
+    assert.deepEqual(await studySnapshot(),foreignTime)
+    report.isolamento={tempoCadernoIgual:true,documentosEstudoIguais:true}
     await railTrip(false,first,home,false,'05-painel-volta-livre',true)
     await sameRun(initial,inv)
     assert.equal(await page.evaluate(k=>localStorage.getItem(k),foreignKey),foreign)
     assert.equal(await doc('global').then(g=>g.current),notebook)
+    if(notebook==='fr'&&process.env.CHECK_STUDY==='1'){
+      await door('Ir à Archives · Saint-Claire','door-archives',archive)
+      await pick([-3.40,1.25,-2.80])
+      await prompt('arquivo').getByRole('button',{name:'Entrar',exact:true}).waitFor()
+      await tapLocator(prompt('arquivo').getByRole('button',{name:'Entrar',exact:true}))
+      await page.getByRole('dialog',{name:'Cards',exact:true}).waitFor()
+      await click('Fechar (Esc)')
+      report.estacaoPreservada='Archives → sala de consulta → Cards, caderno fr'
+    }
   }else{
     assert.equal(notebook,'de')
     // Cada etapa pode retomar um storageState real produzido por esta
@@ -315,6 +351,7 @@ try {
       if((await snapshot()).region===library)await exitRoom(fr)
       if((await snapshot()).region!==archive)await door('Ir à Archives · Saint-Claire','door-archives',archive)
       await photo('04-interior-archives',true)
+      if(resume?.stage!=='reload-interior-frances'){
       await photo('04-interior-hud')
       if(!closed) {
         await guideTo('nadia')
@@ -327,19 +364,23 @@ try {
       if(!closed)assert(!equalPoint(checkpoint.point,{x:0,z:1.4}),'reload deve testar posição além do spawn da sala')
       assert.deepEqual((await location()).returns,checkpoint.returns);await sameRun(r,i)
       await step('reload-interior-frances')
+      }
       if(closed){await exitRoom(fr);await guideTo('ficha-contact');await gesture('Consultar a ficha de contato de Élise','boulangerie')}
       else{
         await guideTo('nadia')
         await photo('04-nadia')
         await guided('Perguntar a Nadia por Élise','boulangerie')
         await exitRoom(fr)
+        await step('arquivo-resolvido')
       }
     }
     if((await doc(runKey)).no==='boulangerie'){
+      if((await snapshot()).region===archive)await exitRoom(fr)
       if((await snapshot()).region!==bakery)await door('Ir à Boulangerie','door-boulangerie',bakery)
       await photo('05-padaria',true)
       if(closed){await guideTo('enveloppe-messager');await gesture('Pegar o envelope separado por Lucie','carta')}
       else{await guideTo('lucie');await guided('Pedir licença para ler a carta','carta')}
+      await step('carta-autorizada')
     }
     if((await doc(runKey)).no==='carta'){
       if(!(await doc(runKey)).flags.includes('re-carta-lida')){
@@ -347,11 +388,13 @@ try {
         await guided('Ler a carta de Élise','carta')
       }
       await guideTo('mesa-choix')
+      await btn('« Elle reste ici. » — Fica com Lucie').waitFor()
       await photo('05-escolha')
       assert.equal(await btn('« Elle reste ici. » — Fica com Lucie').count(),1)
       assert.equal(await btn('« On la prête. » — Empréstimo a Sommer').count(),1)
       await gesture(ending==='familia'?'« Elle reste ici. » — Fica com Lucie':'« On la prête. » — Empréstimo a Sommer','retour')
       await checkVisitIsolation()
+      if(ending==='familia')await photo('05-relogio-familia',true)
       await step('escolha-francesa')
       await exitRoom(fr)
     }

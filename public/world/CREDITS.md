@@ -97,3 +97,7 @@ Piso, paredes recortadas, porta, balcão, estoque, aviso de horários e móveis 
 ## Palco de Freiburg — O relógio que ninguém buscou (#359)
 
 Fachadas da oficina e antiquário, sala lateral, Weinstube, relógios, livro, papel, escaninho, aviso da feira, retrato estilizado, cadeiras, barquinho, gata e placas são receitas procedurais originais do Projeto Idiomas, CC0 1.0, em `src/views/worldConnected/visual/{buildings,interior,story}.ts`. Usam apenas o kit Quaternius já creditado (`worker`, `woman`, `adventurer`); nenhum binário, fotografia ou asset externo novo. Os estabelecimentos e os personagens desta história são ficcionais.
+
+## Linha Freiburg ↔ Saint-Claire e ato francês (#381)
+
+Gare, via estilizada, adereços de papel, álbum, cópias, pão, xícaras, relógio e as três salas francesas são receitas originais do Projeto Idiomas (CC0 1.0), em `src/views/worldConnected/visual/{interior,story}.ts`. A cabine ilustrada e a paisagem em movimento são SVG/CSS originais do Projeto Idiomas em `src/views/worldConnected/TrainScene.tsx` e `connectedGame.css`, CC0 1.0. O mesmo kit Quaternius já creditado fornece os personagens 3D. Sem arquivos de jogo adicionais, imagens de pessoas reais ou dados ferroviários reais.

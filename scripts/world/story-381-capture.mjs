@@ -10,9 +10,12 @@ const [origin='http://127.0.0.1:5381',states='/tmp/381-states',out='docs/evidenc
 assert(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))
 const files=(await readdir(states)).filter(f=>f.includes('-capture-')&&f.endsWith('.json')&&(!names.length||names.some(n=>f.includes(n))))
 const canvas='canvas[aria-label^="Mundo conectado"]'
-const result=[]
 await mkdir(out,{recursive:true})
+const result=await readFile(join(out,'capturas-render.json'),'utf8').then(JSON.parse).catch(()=>[])
+
 for(const file of files){
+  const shotName=file.replace('-capture-','-').replace('.json','.jpg')
+  for(let i=result.length-1;i>=0;i--)if(result[i].file===shotName||result[i].file===file)result.splice(i,1)
   const {storage,view}=JSON.parse(await readFile(join(states,file),'utf8'))
   const expected=storage.origins.find(o=>o.origin===origin)?.localStorage.find(s=>s.name==='id:local/rpg/quest-relogio-esquecido')?.value
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']})

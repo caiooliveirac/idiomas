@@ -181,7 +181,9 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
       if (slow) { slow = false; options.onSlow?.(false) }
       locked = false
       options.onState({ phase: 'ready', region, visit, retry })
-      stream.prefetch(actor)
+      const trip = checkpoint.rail?.trip
+      if (trip) stream.prefetchTo(railDestination(trip.route).id)
+      else stream.prefetch(actor)
     }
   }
 
@@ -221,6 +223,14 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     checkpoint = { ...checkpoint, rail }
     locationDirty = true
     flushLocation()
+    if (rail.trip) stream.prefetchTo(railDestination(rail.trip.route).id)
+    else stream.prefetch(safe)
+    // Abortar após rollback devolve a plataforma normal. A aresta que já
+    // foi confirmada continua no save; a próxima partida pode ser livre.
+    if (event.type === 'cancel' && current.trip?.phase === 'arriving' && retry && active()) {
+      retry = undefined
+      options.onState({ phase: 'ready', region: active(), visit })
+    }
     return true
   }
 

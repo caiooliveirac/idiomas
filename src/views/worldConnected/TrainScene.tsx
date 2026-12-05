@@ -70,7 +70,7 @@ function Cabin({ returning }: { returning: boolean }) {
   </svg>
 }
 
-export function TrainScene({ rail, available, retry, error, event, retryArrival, retryBoarding, cancelBoarding }: {
+export function TrainScene({ rail, available, retry, error, event, retryArrival, retryBoarding, cancelTrip }: {
   rail: RailState
   available: boolean
   retry: boolean
@@ -78,7 +78,7 @@ export function TrainScene({ rail, available, retry, error, event, retryArrival,
   event(e: RailEvent): void
   retryArrival(): void
   retryBoarding(): void
-  cancelBoarding(): void
+  cancelTrip(): void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const trip = rail.trip!
@@ -137,8 +137,11 @@ export function TrainScene({ rail, available, retry, error, event, retryArrival,
       <Bilingual text={trip.phase === 'boarding' ? scene.embarque : scene.chegada} />
       {error ? <><p role="alert">{error}</p><div className="flex flex-wrap gap-2 justify-center">
         <button className="btn" onClick={retryBoarding}>Tentar novamente</button>
-        <button className="btn sm ghost" onClick={cancelBoarding}>Voltar à plataforma</button>
-      </div></> : retry ? <><p>O destino não abriu. A viagem está guardada.</p><button className="btn" onClick={retryArrival}>Tentar desembarque novamente</button></> :
+        <button className="btn sm ghost" onClick={cancelTrip}>Voltar à plataforma</button>
+      </div></> : retry ? <><p>O destino não abriu. A viagem está guardada.</p><div className="flex flex-wrap gap-2 justify-center">
+        <button className="btn" onClick={retryArrival}>Tentar desembarque novamente</button>
+        <button className="btn sm ghost" onClick={cancelTrip}>Voltar à plataforma</button>
+      </div></> :
         <p className="rail-loading">{trip.phase === 'boarding' ? 'Confirmando partida…' : 'Carregando…'}</p>}
     </div>}
   </dialog>
