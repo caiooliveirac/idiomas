@@ -185,8 +185,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const euros = count(inv, 'euro')
 
   return (
-    <GameWindow title={tab === 'aventuras' ? 'Aventura' : def.titulo} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
-      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
+    <GameWindow title={tab === 'aventuras' ? 'Aventura' : tab === 'caderno' ? 'Aprendi' : def.titulo} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
+      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : tab === 'caderno' ? 'Conhecimento e prática' : run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
       <div className="seg mb-3 aventura-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
         {lang === 'de' && <button disabled={diretorBusy} aria-pressed={tab === 'aventuras'} onClick={() => setTab('aventuras')}>Aventuras</button>}

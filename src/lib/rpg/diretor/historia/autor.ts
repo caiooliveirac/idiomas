@@ -88,8 +88,8 @@ function linha(id: string, classe: keyof typeof rotuloDe, pista: Pista, modalida
     const candidatas = [unidade, 'de.A1.antigamente', 'de.A1.datas', 'de.A1.guia', 'de.A1.instrucoes',
       'de.A1.favor', 'de.A2.argumentar', 'de.A1.onde', 'de.A0.saudar']
     const alvo = candidatas.find(u => unitById(u)?.chunks.some(ch => hasChunk(b.de, ch.t)))
-    const fala = rotuloDe[classe] + ': ' + b.de + (alvo ? '' : ' Bitte noch einmal lesen.')
-    const glosa = rotulo(classe) + ': ' + b.pt + (alvo ? '' : ' Por favor, leia mais uma vez.')
+    const fala = rotuloDe[classe] + ': ' + b.de + (alvo ? '' : modalidade === 'ouvir' ? ' Bitte noch einmal zuhören.' : ' Bitte noch einmal lesen.')
+    const glosa = rotulo(classe) + ': ' + b.pt + (alvo ? '' : modalidade === 'ouvir' ? ' Por favor, escute mais uma vez.' : ' Por favor, leia mais uma vez.')
     return { fala, glosa, pergunta: pista.pergunta, opcoes: pista.opcoes, certa: 0, porque: pista.porque, ensina: [alvo || 'de.A0.saudar'] }
   }
   return { id, lingua: 'de', modalidade, npc, cena: rotulo(classe),
@@ -103,27 +103,28 @@ export const factual = (id: string, f: FatoCultural, q: Questao, mod: 'ler' | 'o
   linha(id, f.classe, { ...q, longa: { de: f.de, pt: f.pt } }, mod, npc)
 export const ficcional = (id: string, p: Pista, mod: 'ler' | 'ouvir' = 'ler', npc?: string) => linha(id, 'ficcao', p, mod, npc)
 
-export function recomendar(id: string, prompt: Bilingue, opcoes: [Bilingue, Bilingue, Bilingue], porque: [string, string, string], npc: string): PilotLine {
-  const v: LineVariant = {
-    fala: 'Erfundene Szene: ' + prompt.de, glosa: FICCAO + ': ' + prompt.pt,
-    pergunta: 'Que formulação respeita as duas pistas?', opcoes: opcoes.map(o => o.de), opcoesGlosa: opcoes.map(o => o.pt),
-    certa: 0, porque, ensina: ['de.A0.saudar'],
+export function etiquetar(id: string, opcoes: [Bilingue, Bilingue, Bilingue], porque: [string, string, string], npc: string): PilotLine {
+  // Duas formulações guiadas. As alternativas erradas permanecem no contrato de
+  // variantes, mas a tarefa de escrita compara texto digitado com o modelo certo.
+  const simples: Bilingue = { de: 'Für die Ausstellung. ' + opcoes[0].de, pt: 'Para a exposição. ' + opcoes[0].pt }
+  const longa: Bilingue = {
+    de: opcoes[0].de.replace('Kein Original.', 'Für die Ausstellung angefertigt, kein historisches Original.'),
+    pt: opcoes[0].pt.replace('Não é um original.', 'Feito para a exposição, não é original histórico.'),
   }
-  const b1: LineVariant = {
-    ...v,
-    fala: v.fala + ' Welche Formulierung würden Sie für die Ausstellung vorschlagen?',
-    glosa: v.glosa + ' Que formulação sugeriria para a exposição?',
-    ensina: ['de.A2.propor'],
-    opcoes: v.opcoes.map(o => 'Ich würde schreiben: „' + o + '“'),
-    opcoesGlosa: v.opcoesGlosa!.map(o => 'Eu escreveria: “' + o + '”'),
-  }
-  return { id, npc, lingua: 'de', modalidade: 'falar', cena: FICCAO + ' · recomendar uma legenda', nivel: { A0: v, B1: b1 } }
+  const variante = (modelo: Bilingue, b1: boolean): LineVariant => ({
+    fala: 'Erfundene Szene: ' + (b1 ? 'Bitte schreiben Sie eine Beschriftung, die den Zusammenhang erklärt.' : 'Bitte schreiben Sie die Beschriftung.'),
+    glosa: FICCAO + ': ' + (b1 ? 'Por favor, escreva uma etiqueta que explique o contexto.' : 'Por favor, escreva a etiqueta.'),
+    pergunta: 'Escreva em alemão, nesta ordem: ' + modelo.pt,
+    opcoes: [modelo.de, ...opcoes.slice(1).map(o => o.de)], opcoesGlosa: [modelo.pt, ...opcoes.slice(1).map(o => o.pt)],
+    certa: 0, porque, ensina: ['de.A1.datas'], // Für + destinatário/propósito da etiqueta
+  })
+  return { id, npc, lingua: 'de', modalidade: 'escrever', cena: FICCAO + ' · escrever uma legenda', nivel: { A0: variante(simples, false), B1: variante(longa, true) } }
 }
 export function acao(id: string, texto: string, para: string, acao: Edge['acao'] = 'anotar', extra: Partial<Edge> = {}): Edge {
   return { id, texto, para, acao, ...extra }
 }
 export function desafio(l: PilotLine, texto: string, para: string, marca?: string[], extra: Partial<Edge> = {}): Edge {
-  return acao(l.id, texto, para, l.modalidade === 'falar' ? 'perguntar' : l.modalidade, {
+  return acao(l.id, texto, para, l.modalidade === 'falar' ? 'perguntar' : l.modalidade === 'escrever' ? 'anotar' : l.modalidade, {
     marca, desafio: { lingua: 'de', modalidade: l.modalidade, alvo: l.nivel.A0.pergunta }, ...extra,
   })
 }
@@ -148,19 +149,21 @@ export function cruzar(config: {
   conclusao: string; ajudaFinal: QNode['ajuda']; decidir: Edge[];
   bancada?: { linha: PilotLine; texto: string; objetivo: string };
   memoria?: { texto: string; objetivo: string; linha: PilotLine };
+  revisao?: { texto: string; linha: PilotLine };
   finais: Record<string, string>;
 }): Pick<Roteiro, 'inicio' | 'nos' | 'falas'> {
   const a = config
   const flags = ['base-real', 'pista-ficticia']
   return {
     inicio: 'inicio',
-    falas: [a.primeiro, a.recado, a.depoimento, a.consulta, ...(a.bancada ? [a.bancada.linha] : []), ...(a.memoria ? [a.memoria.linha] : [])],
+    falas: [a.primeiro, a.recado, a.depoimento, a.consulta, ...(a.bancada ? [a.bancada.linha] : []), ...(a.memoria ? [a.memoria.linha] : []), ...(a.revisao ? [a.revisao.linha] : [])],
     nos: [
       no('inicio', a.local, a.resumo, [
         desafio(a.primeiro, a.textoArquivo, 'arquivo', ['base-real']),
         desafio(a.depoimento, a.textoConversa, 'depoimento', ['pista-ficticia']),
         ...(a.bancada ? [acao('bancada', a.bancada.texto, 'bancada', 'examinar', { skill: { id: 'avaliacao', nivel: 1 }, marca: ['pista-ficticia'] })] : []),
         ...(a.memoria ? [acao('lembrar-fato', a.memoria.texto, 'lembranca', 'anotar', { marca: ['base-real'] })] : []),
+        ...(a.revisao ? [desafio(a.revisao.linha, a.revisao.texto, 'depoimento', ['pista-ficticia'])] : []),
       ], undefined, true),
       no('arquivo', a.pontoArquivo, a.depoisArquivo, [desafio(a.recado, a.textoRecado, 'comparar', ['pista-ficticia'])]),
       no('depoimento', a.pontoConsulta, a.depoisDepoimento, [desafio(a.consulta, a.textoConsulta, 'comparar', ['base-real'])]),
@@ -183,6 +186,6 @@ export function pausa(pessoa: string, objeto: string, extra?: Partial<Consequenc
   return {
     recusa: { texto: pessoa + ' agradece a sinceridade. ' + objeto + ' fica sob guarda, sem obrigação de voltar.' },
     abandono: { texto: pessoa + ' marcou o ponto em que você parou; as pistas ficam no Diário.' },
-    expiracao: { texto: pessoa + ' guardou ' + objeto + '. Ninguém precisa perder uma tarde por causa de uma etiqueta.', ...extra },
+    expiracao: { texto: pessoa + ' deixou a situação sob guarda: ' + objeto.toLowerCase() + '. Ninguém precisa perder uma tarde por causa de uma etiqueta.', ...extra },
   }
 }

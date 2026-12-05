@@ -44,6 +44,12 @@ const caminhos: Record<string, { a: string[]; b: string[]; erro: string[] }> = {
   'dir-historia-lenda': { a: ['lenda-documento','lenda-texto','lenda-rascunho','lenda-duas-legendas'], b: ['lenda-voz','lenda-lenz','lenda-rascunho','lenda-contar'], erro: ['lenda-documento','lenda-texto','lenda-rascunho','lenda-confundir'] },
   'dir-historia-entrelinhas': { a: ['vida-contexto','vida-folha','vida-mesa'], b: ['vida-depoimento','vida-local','vida-voz'], erro: ['vida-contexto','vida-folha','vida-engano'] },
 }
+const retificacoes: Record<string, string[]> = {
+  'dir-historia-achado': ['vista-retificacao','vista-observar','vista-album'],
+  'dir-historia-exposicao': ['expo-pergunta','expo-cronologia','expo-dossie'],
+  'dir-historia-lenda': ['lenda-voz','lenda-lenz','lenda-emenda','lenda-contar'],
+  'dir-historia-entrelinhas': ['vida-emenda','vida-local','vida-voz'],
+}
 function play(w: EstadoDiretor, i: Instancia, path: string[], dia = i.momento.dia, r = recursos(), ctx: Ctx = {}, ajuda = false) {
   const a = transicao(w, i.id, 'aceitar', dia, r.bonds.dia)
   expect(a.ok).toBe(true)
@@ -53,7 +59,7 @@ function play(w: EstadoDiretor, i: Instancia, path: string[], dia = i.momento.di
     const e = i.def.nos.find(n => n.id === run.no)?.saidas.find(e => e.id === id)
     expect(e, i.def.titulo + ': ' + id).toBeDefined()
     const p = jogar(next, i.id, run.no, ajuda && e?.desafio ? id + '-ajuda' : id, dia, Date.parse(dia + 'T10:00:00Z'), r, ctx)
-    if (!p.ok) throw new Error(id + ': ' + p.motivo)
+    if (p.ok === false) throw new Error(id + ': ' + p.motivo)
     next = p.estado
   }
   return next
@@ -90,7 +96,7 @@ function verificarFatos(i: Instancia, dia = i.momento.dia) {
   }
   for (const l of i.falas) for (const v of [l.nivel.A0,l.nivel.B1]) {
     expect(v.glosa).toBeTruthy()
-    const texto = [v.fala, ...(l.modalidade === 'falar' ? v.opcoes : [])].join(' ')
+    const texto = [v.fala, ...(l.modalidade === 'falar' || l.modalidade === 'escrever' ? v.opcoes : [])].join(' ')
     expect(v.ensina.some(u => unitById(u)?.chunks.some(ch => hasChunk(texto, ch.t))), l.id + ': ' + v.fala).toBe(true)
   }
   // Qualquer linha que usa uma referência oral não documentada mantém sua classe,
@@ -189,7 +195,9 @@ describe('Mistérios históricos: slots recuperados e caminhos jogáveis', () =>
     expect(j.slots.objeto).toEqual(i.slots.objeto)
     expect(j.slots.pessoa).toEqual(i.slots.pessoa)
     expect(validate(j.def,WORLD_CATALOG).ok).toBe(true)
-    w = play(w,j,caminhos[id].b,dia,recursos(2))
+    const novaPista = retificacoes[id].find(e => !i.falas.some(l => l.id === e))!
+    expect(j.falas.some(l => l.id === novaPista)).toBe(true)
+    w = play(w,j,retificacoes[id],dia,recursos(2))
     expect(iPor(w,j).estado).toBe('concluida')
     expect(descobertasDe(w,'de')).toHaveLength(i.origem.fatos.length)
     expect(fatosDe(w)['historia:' + i.id + ':status']?.valor).not.toMatch(/contestad/)
@@ -198,6 +206,30 @@ describe('Mistérios históricos: slots recuperados e caminhos jogáveis', () =>
     expect(recusa.ok).toBe(true)
     expect(descobertasDe(recusa.estado,'de')).toEqual([])
     expect(reconciliar(recusa.estado,recursos()).inv).toEqual(emptyInventory())
+  })
+
+  it('revalida os ganchos dos slots compatíveis, até quando o calendário original já passou', () => {
+    let total = 0
+    for (const f of HISTORIAS) for (const s of combinacoes(f)) for (const seed of [0,31,97]) {
+      const i = compilar(f,s,em(),'dir-gancho-2026-12-05-0',seed)
+      if (!i) continue
+      const w = play(mundo(i),i,caminhos[f.id].erro)
+      // Inclusive Advento: revisar uma lembrança de uma época passada não afirma
+      // que a festa está acontecendo agora nem troca o objeto pelo de outra festa.
+      const dia = '2027-06-20', c = contextoComEstado({ ...em(dia,'B1'), diaJogado: 2 }, w)
+      const g = ganchosPendentes(w)[0]
+      const slot: Slots = { ...i.slots, incidente: f.slots.incidentes.find(x => x.id === g.incidente)! }
+      expect(elegivel(w,f,slot,c,g)).toBe(true)
+      const j = compilar(f,slot,c,'dir-gancho-2027-06-20-0',seed,g)!
+      expect(j).toBeTruthy()
+      expect(j.origem.fatos).toEqual(i.origem.fatos)
+      verificarFatos(j,dia0)
+      expect(j.alternativas.every(a => finaisDe(j).has(a))).toBe(true)
+      expect(cleanInstancia(JSON.parse(JSON.stringify(j)))).toBeTruthy()
+      total++
+    }
+    expect(total).toBeGreaterThan(20)
+    console.log('Retificações recompostas após mudança de calendário:', total)
   })
 
   it('o segundo capítulo mantém a vida, o fato, a opção anterior e a espera em dias jogados, mesmo após ausência', () => {

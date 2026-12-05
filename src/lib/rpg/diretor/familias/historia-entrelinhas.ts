@@ -110,7 +110,7 @@ const familia: Familia = {
         : { de: 'Ein Zettel im Heft, als Spieltext geschrieben: ' + a.oficio.de, pt: 'Um bilhete no caderno, escrito como texto do jogo: ' + a.oficio.pt },
       pergunta: segundo ? 'Que desejo aparece na carta inventada?' : 'A quem o bilhete se dirige?',
       opcoes: (segundo ? [a.motivo, a.contramotivo, 'Queria transformar o papel em prova histórica'] : [a.nome, p, 'Ao prefeito']) as [string,string,string],
-      porque: (segundo ? ['A carta associa uma pequena ajuda pessoal à vontade de não ser identificada.', 'A carta não diz isso.', 'Uma carta inventada não é prova histórica.']
+      porque: (segundo ? ['A carta associa uma pequena ajuda pessoal à vontade de não receber crédito público.', 'A carta não diz isso.', 'Uma carta inventada não é prova histórica.']
         : [`„Für ${a.nome}“ é a dedicatória da folha.`, 'A pessoa que mostra a folha não é o seu destinatário.', 'Nenhum prefeito é mencionado.']) as [string,string,string],
       unidades: ['de.A1.datas', 'de.A2.recado'] as [string,string],
     }
@@ -134,6 +134,10 @@ const familia: Familia = {
         textoArquivo: 'Pesquisar o contexto real do lugar', textoConversa: segundo ? `Ouvir ${p} ler a carta inventada` : `Ouvir ${p} ler a primeira folha`,
         textoRecado: segundo ? 'Ler a carta do outro lado' : 'Ler a dedicatória fictícia', textoConsulta: 'Conferir a referência histórica do lugar',
         bancada: { linha: factual('vida-bancada-fonte', f, a.q), texto: 'Examinar a dobra da folha na bancada (Avaliação 1)', objetivo: `Uma dobra deixa visível a frase inteira. Ficção do jogo: ${q.curta.pt} Ainda é preciso conferir o contexto histórico.` },
+        revisao: incidente.startsWith('rever-') ? { texto: 'Examinar a pergunta que outro leitor escreveu na margem', linha: ficcional('vida-emenda', {
+          ...q, curta: { de: 'Eine Frage, kein Beweis. ' + q.curta.de, pt: 'Uma pergunta, não uma prova. ' + q.curta.pt },
+          longa: { de: 'Ich habe an den Rand ein Fragezeichen gesetzt: Der Text ist erfunden, wir sollten bei einer möglichen Lesart bleiben. ' + q.curta.de, pt: 'Pus um ponto de interrogação na margem: o texto é inventado, deveríamos manter uma leitura possível. ' + q.curta.pt },
+        }) } : undefined,
         memoria, conclusao: segundo ? 'A carta imaginada dá outra dimensão à primeira página. Como contar isso?' : 'O bilhete e a história local oferecem uma leitura possível, não uma certidão. Como interpretar a tarefa?',
         ajudaFinal: ['O documento histórico dá contexto, não confirma esta pessoa.', 'Leia o bilhete fictício como uma hipótese literária.', f.texto, q.curta.pt,
           segundo ? a.motivo + '. Conte sem atribuir uma identidade real.' : a.leitura + '. Não atribua um cargo sem prova.'],

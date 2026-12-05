@@ -75,15 +75,21 @@ const familia: Familia = {
     const notaLonga = { de: 'Für Rosa ist nur das markierte Bild bestimmt; die andere Kopie bleibt im Umschlag. Auf eine Jahreszahl habe ich verzichtet. ' + nota.de,
       pt: 'Só a imagem marcada é destinada a Rosa; a outra cópia fica no envelope. Deixei de escrever um ano. ' + nota.pt }
     const q = { curta: nota, longa: notaLonga,
-      pergunta: 'Qual exemplar deve ir para o envelope de Rosa?',
+      pergunta: 'O que identifica o exemplar destinado ao envelope de Rosa?',
       opcoes: [s.objeto.pista, 'O exemplar sem marca', 'As duas cópias'] as [string, string, string],
       porque: ['A dedicatória identifica a cópia marcada.', 'O bilhete exclui a outra cópia.', 'Há só uma imagem destinada à pessoa.'] as [string, string, string],
       unidades: ['de.A1.datas', 'de.A2.recado'] as [string, string] }
     const doc = factual('vista-fonte', f, v.questao)
     const recado = ficcional('vista-verso', q)
-    const fala = ficcional('vista-rosa', q, 'ouvir', s.pessoa.id)
+    const fala = ficcional('vista-rosa', {
+      ...q,
+      curta: s.objeto.id === 'postal'
+        ? { de: 'Rosa sucht das Bild mit dem Kreis. Das andere bleibt hier.', pt: 'Rosa procura a imagem com o círculo. A outra fica aqui.' }
+        : { de: 'Rosa sucht das Bild mit zwei Strichen. Das andere bleibt hier.', pt: 'Rosa procura a imagem com dois riscos. A outra fica aqui.' },
+      longa: { de: 'Rosa war vorhin hier und hat mir gezeigt, welche Kopie sie möchte. ' + nota.de, pt: 'Rosa esteve aqui há pouco e me mostrou qual cópia deseja. ' + nota.pt },
+    }, 'ouvir', s.pessoa.id)
     const memoria = lembrete(c, f, recado)
-    const resumo = `Ficção do jogo. ${rever ? 'A etiqueta está virada para a parede, com um bilhete pedindo revisão.' : s.incidente.necessidade} ${p} mostra o ${o}: nele se vê ${v.sinal}. As duas cópias parecem iguais, exceto pela marca a lápis. ${s.pessoa.motivacao}`
+    const resumo = `Ficção do jogo. ${rever ? 'Na moldura de rascunhos contestados apareceu um bilhete novo de Rosa.' : s.incidente.necessidade} ${p} mostra a peça (${o}): nela se vê ${v.sinal}. As duas cópias parecem iguais, exceto pela marca a lápis. ${s.pessoa.motivacao}`
     const gancho = retorno(familia.id, s, 'rever', `${p} guardou a etiqueta contestada de ${v.assunto}. Em outra visita você poderá corrigi-la.`)
     const registro = (status: string) => caso(c, g, f, status)
     return {
@@ -99,6 +105,10 @@ const familia: Familia = {
         textoArquivo: 'Consultar a referência histórica no arquivo', textoConversa: 'Ouvir o que está escrito no bilhete de Rosa',
         textoRecado: 'Ler o verso da cópia', textoConsulta: 'Comparar o detalhe da vista com o registro do lugar',
         bancada: { linha: factual('vista-lupa-fonte', f, v.questao), texto: 'Examinar a marca sob a lupa (Avaliação 1)', objetivo: `Na bancada, a luz de lado revela ${s.objeto.pista}. Pelo bilhete reproduzido no envelope, esta é a cópia de Rosa. Ainda falta situar a vista.` },
+        revisao: rever ? { texto: 'Ler o comentário novo deixado por Rosa na etiqueta contestada', linha: ficcional('vista-retificacao', {
+          ...q, curta: { de: 'Bitte keine falsche Jahreszahl. ' + nota.de, pt: 'Por favor, nada de ano errado. ' + nota.pt },
+          longa: { de: 'Die Jahreszahl kenne ich nicht sicher. Bitte prüft noch einmal, was auf der Ansicht zu sehen ist. ' + nota.de, pt: 'Não sei o ano com certeza. Por favor, confiram mais uma vez o que aparece na vista. ' + nota.pt },
+        }) } : undefined,
         memoria, conclusao: 'Duas pistas na mesa: a forma do lugar e a dedicatória. O que vai no envelope?',
         ajudaFinal: ['Uma foto não prova o ano exato.', 'Compare com a fonte histórica e com a marca.', f.texto, nota.pt,
           `Use a vista marcada para Rosa; ${v.legenda}.`],
@@ -113,7 +123,7 @@ const familia: Familia = {
       desfechos: {
         etiqueta: { estado: 'concluida', texto: `${p} ${rever ? 'trocou a etiqueta contestada' : 'montou a etiqueta'} da vista fictícia. O intervalo histórico tem fonte; a data da fotografia continua incerta.`, fatos: registro('etiqueta-corrigida'), recompensa: { itens: { euro: 2 }, conhecimentos: [f.id], skills: ['investigacao'] } },
         album: { estado: 'concluida', texto: `Rosa (personagem fictícia) preferiu o álbum à vitrine. ${p} lhe entregou a vista marcada e deixou uma cópia da referência para você.`, fatos: registro('album'), recompensa: { itens: { 'dir-historia-vista': 1 }, conhecimentos: [f.id] } },
-        engano: { estado: 'falhou', texto: `${p} guardou a etiqueta proposta na moldura “rascunho contestado”, virada para a parede. Rosa não reconheceu a legenda. Há lugar para uma retificação, sem custo.`, fatos: registro('etiqueta-contestada'), gancho },
+        engano: { estado: 'falhou', texto: `${p} deixou a etiqueta na moldura de rascunhos com uma faixa “contestada — não é uma referência”. Rosa não reconheceu a legenda e pendurou seu comentário no verso. Você pode usar essa nova pista numa retificação, sem custo.`, fatos: registro('etiqueta-contestada'), gancho },
       },
       ...pausa(p, 'A vista', rever ? { fatos: registro('etiqueta-contestada'), gancho } : undefined),
     }

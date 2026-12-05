@@ -2,7 +2,7 @@
 // A ficha da universidade é factual; as peças e solicitações de montagem são ficção.
 import type { Familia } from '../types'
 import { base, LENZ, loc, lugar, idFato, recuperar, origem, caso, retorno, pausa,
-  factual, ficcional, recomendar, cruzar, lembrete, acao, desafio, type Questao, type Bilingue } from '../historia/autor'
+  factual, ficcional, etiquetar, cruzar, lembrete, acao, desafio, type Questao, type Bilingue } from '../historia/autor'
 import { residente } from '../../residentes'
 
 const VOGT = 'cidade-res-vogt'
@@ -83,13 +83,17 @@ const familia: Familia = {
     const resumo = `Ficção do jogo. ${p} trouxe ${s.objeto.nome} para a mostra sobre ${a.tema} da universidade de Freiburg. ${s.incidente.necessidade} ${s.pessoa.motivacao} A mostra, o modelo e os bilhetes são inventados, não itens nem avisos de uma exposição real.`
     const gancho = retorno(familia.id, s, 'emenda', 'A curadora reservou uma etiqueta nova para corrigir a vitrine de demonstração.')
     const registro = (status: string) => caso(c, g, f, status)
-    const fala = recomendar('expo-legenda', { de: 'Welche Beschriftung nehmen wir? Bitte, sagen Sie es mir.', pt: 'Que legenda usamos? Por favor, diga-me.' },
+    const fala = etiquetar('expo-legenda',
       [a.certo, { de: a.errado.de + ' Kein Original.', pt: a.errado.pt + ' Não é um original.' },
         { de: 'Ein historisches Original.', pt: 'Um original histórico.' }],
       ['A formulação conserva o contexto documentado e o estatuto do modelo.', 'Essa formulação não corresponde à referência histórica.', 'O objeto do jogo não é um original.'], s.pessoa.id)
     const grafo = cruzar({
       local: s.lugar.nome, resumo, primeiro: factual('expo-referencia', f, a.q),
-      recado: ficha, depoimento: ficcional('expo-curadora', q, 'ouvir', s.pessoa.id),
+      recado: ficha, depoimento: ficcional('expo-curadora', {
+        ...q,
+        curta: { de: 'Das ist unser Muster. Wir zeigen es den Besuchern. Es ist kein Original.', pt: 'Este é nosso modelo. Mostramos aos visitantes. Não é um original.' },
+        longa: { de: 'Wir wollen, dass die Leute das Stück in die Hand nehmen dürfen. Deshalb haben wir ein Muster für die Ausstellung gemacht, kein Original aus der Geschichte der Universität.', pt: 'Queremos que as pessoas possam pegar a peça nas mãos. Por isso fizemos um modelo para a exposição, não um original da história da universidade.' },
+      }, 'ouvir', s.pessoa.id),
       consulta: factual('expo-cronologia', f, a.q),
       pontoArquivo: lugar('archiv'), pontoConsulta: 'mesa da mostra universitária (ficção)',
       depoisArquivo: 'A referência institucional está na mesa. O papel que você recebeu tem uma ficha própria: o que ela diz?',
@@ -97,10 +101,15 @@ const familia: Familia = {
       textoArquivo: 'Ler uma referência da universidade', textoConversa: `Ouvir ${p} explicar a peça`,
       textoRecado: 'Ler a ficha fictícia da montagem', textoConsulta: 'Conferir a cronologia institucional',
       bancada: { linha: factual('expo-bancada-fonte', f, a.q), texto: 'Examinar o verso sob a lupa (Avaliação 1)', objetivo: `A luz mostra ${s.objeto.pista}. Não é documento histórico. Agora consulte o contexto real.` },
+      revisao: emenda ? { texto: 'Ler a pergunta do visitante que levou à emenda', linha: ficcional('expo-pergunta', {
+        ...q,
+        curta: { de: 'Ist das ein Original? Hinten steht doch „Muster“.', pt: 'É um original? Mas no verso está escrito “modelo”.' },
+        longa: { de: 'Ich konnte das Stück anfassen. Auf der Rückseite habe ich „Muster“ gelesen. Bitte schreibt auf die Karte, ob ich ein Original oder ein Modell vor mir habe.', pt: 'Pude pegar a peça na mão. No verso li “modelo”. Por favor, escrevam na etiqueta se tenho diante de mim um original ou um modelo.' },
+      }) } : undefined,
       memoria, conclusao: 'A referência institucional e a ficha fictícia estão lado a lado. O que irá para a mesa do público?',
       ajudaFinal: ['Uma data não torna autêntico um papel.', 'Olhe o uso de Muster na ficha.', f.texto, q.curta.pt, a.certo.pt],
       decidir: [
-        desafio(fala, 'Escolher em alemão a legenda da peça e recomendar à curadoria', 'legenda'),
+        desafio(fala, 'Escrever em alemão a legenda da peça para a curadoria', 'legenda'),
         acao('expo-dossie', 'Organizar uma mesa de consulta com a referência e o modelo separados, sem atribuir autenticidade ao papel', 'consulta'),
         acao('expo-erro', `Pendurar a etiqueta “${a.errado.pt}”`, 'engano'),
         acao('expo-autentico', 'Classificar a peça inventada como original histórico', 'engano'),
@@ -110,7 +119,7 @@ const familia: Familia = {
     return {
       titulo: `${emenda ? 'A vitrine pede uma emenda' : 'Mostra de papel'} · ${a.tema}`, resumo,
       origem: origem(c, s, [f], ['bib-micro-historia-do-objeto', 'bib-traducao-revisavel'], !!memoria),
-      objetivos: ['Distinguir a referência histórica do modelo feito para a mostra.', 'Recomendar uma legenda ou montar a mesa de consulta.'],
+      objetivos: ['Distinguir a referência histórica do modelo feito para a mostra.', 'Escrever uma legenda ou montar a mesa de consulta.'],
       alternativas: ['legenda', 'consulta'],
       ...grafo, falas: [...grafo.falas, fala],
       desfechos: {

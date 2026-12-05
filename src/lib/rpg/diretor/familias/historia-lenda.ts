@@ -98,14 +98,18 @@ const familia: Familia = {
     const fonte = factual('lenda-documento', doc, real.carta)
     const lenz = factual('lenda-lenz', doc, real.carta, 'ouvir', LENZ)
     const textoDasVozes = {
-      curta: { de: 'Ich will „Geschichte“ auf dem Schild. Dr. Lenz sagt: „Bitte auch die Quelle!“', pt: 'Quero “história” na placa. Dr. Lenz diz: “Por favor, também a fonte!”' },
-      longa: { de: 'Ich möchte die Geschichte nicht aus dem Text streichen. Dr. Lenz findet aber, dass man an der Überschrift erkennen muss, was wir belegen können.', pt: 'Não quero apagar a história do texto. Mas Dr. Lenz acha que o título deve mostrar o que conseguimos comprovar.' },
+      curta: { de: 'Ich will „wahre Geschichte“ auf dem Schild. Dr. Lenz fragt: „Haben wir dafür einen Beleg?“', pt: 'Quero “história verdadeira” na placa. Dr. Lenz pergunta: “Temos evidência disso?”' },
+      longa: { de: 'Ich kenne die Geschichte seit meiner Kindheit und wollte sie als Tatsache aufschreiben. Dr. Lenz sagt, man könne die Geschichte erzählen, ohne sie als Tatsache auszugeben.', pt: 'Conheço a história desde a infância e queria escrevê-la como fato. Dr. Lenz diz que se pode contar a história sem apresentá-la como fato.' },
       pergunta: 'Qual é a discordância dos dois?', opcoes: ['Como contar a história deixando claro o tipo de fonte', 'Se o passeio deve ser cancelado', 'Se a placa deve ser vendida'] as [string,string,string],
       porque: ['Os dois querem a história; divergem na forma de atribuição.', 'Nenhum pediu cancelar o passeio.', 'Nenhum pediu venda.'] as [string,string,string],
       unidades: ['de.A1.guia', 'de.B1.relato'] as [string,string],
     }
     const pedido = ficcional('lenda-rascunho', textoDasVozes)
-    const resumo = `Ficção do jogo. ${p} e Dr. Lenz discordam sobre o título de um ${s.objeto.nome} para ${a.lugar}. ${s.objeto.pista}. ${s.incidente.necessidade} ${s.pessoa.motivacao} O passeio e o rascunho são inventados.`
+    const emenda = ficcional('lenda-emenda', { ...textoDasVozes,
+      curta: { de: 'Zwei Überschriften, bitte. Eine für die Erzählung, eine für den Beleg.', pt: 'Dois títulos, por favor. Um para o relato, um para a evidência.' },
+      longa: { de: 'Ich will die Geschichte nicht verlieren. Wie wäre es mit zwei Überschriften? Dann bleibt die Erzählung da, und der Beleg steht für sich.', pt: 'Não quero perder a história. Que tal dois títulos? Assim o relato fica lá e a evidência fica separada.' },
+    })
+    const resumo = `Ficção do jogo. ${p} e Dr. Lenz discordam sobre o título do rascunho de passeio (${s.objeto.nome}) para ${a.lugar}. ${s.objeto.pista}. ${s.incidente.necessidade} ${s.pessoa.motivacao} O passeio e o rascunho são inventados.`
     const memoria = conhece(c, doc)
     const registro = (status: string) => caso(c, g, f, status, { documentado: doc.id })
     const gancho = retorno(familia.id, s, 'retificar', `${p} deixou espaço para reescrever a legenda com as duas vozes preservadas.`)
@@ -120,7 +124,7 @@ const familia: Familia = {
       titulo: `${revisao ? 'A placa tem outra chance' : 'Duas vozes'} · ${a.tema}`, resumo,
       origem: origem(c, s, [f, doc], ['bib-lenda-em-duas-vozes', 'bib-fontes-que-discordam'], memoria),
       objetivos: ['Ouvir ou ler o relato popular e conferir a referência histórica do lugar.', 'Atender às duas pessoas sem confundir a classe das fontes.'],
-      alternativas: ['placa', 'passeio'], inicio: 'inicio', falas: [narrar, ler, fonte, lenz, pedido],
+      alternativas: ['placa', 'passeio'], inicio: 'inicio', falas: [narrar, ler, fonte, lenz, pedido, ...(revisao ? [emenda] : [])],
       nos: [
         no('inicio', local, resumo, [
           desafio(narrar, `Ouvir ${p} contar a história popular`, 'voz', ['relato-oral']),
@@ -135,7 +139,10 @@ const familia: Familia = {
           [acao('lenda-ir-relato', 'Voltar ao relato popular', 'arquivo', 'examinar')])] : []),
         no('rascunho', local, 'As duas fontes estão identificadas. Mas o folheto tem um problema: o que os dois moradores querem preservar?',
           [desafio(pedido, 'Ler a proposta de título (ficção do jogo)', 'decidir', ['pedido']),
-            acao('lenda-bancada', 'Examinar a rasura na bancada (Avaliação 1)', 'decidir', 'examinar', { skill: { id: 'avaliacao', nivel: 1 }, marca: ['pedido'] })]),
+            ...(revisao ? [desafio(emenda, 'Ler a nova sugestão escrita ao lado da rasura', 'decidir', ['pedido'])] : []),
+            acao('lenda-bancada', 'Examinar a rasura na bancada (Avaliação 1)', 'rasura', 'examinar', { skill: { id: 'avaliacao', nivel: 1 } })]),
+        no('rasura', lugar('werkstatt'), 'Ficção do jogo. Sob a rasura há duas propostas de título, “história verdadeira” e “história contada”. A divisão é editorial, não prova de nenhum acontecimento.',
+          [acao('lenda-rasura-lida', 'Levar a leitura da margem à mesa de edição', 'decidir', 'anotar', { marca: ['pedido'] })]),
         no('decidir', local, 'As duas vozes esperam uma legenda. A história popular pode continuar no passeio?',
           escolhas, ['Uma tradição não é um erro a apagar.', 'O relato e o documento têm funções diferentes.', doc.texto, f.texto, `Dê ao relato o título “${classe}”. Não o anuncie como prova.`], true),
         ...finais(local, { placa: 'As duas classes de fonte ganharam espaço.', passeio: 'O passeio conserva a história, com a atribuição correta.', engano: 'O rascunho está contestado; a conversa pode continuar.' }),

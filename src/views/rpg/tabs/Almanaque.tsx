@@ -14,7 +14,7 @@ export const diaPt = (dia: string) => dia.split('-').reverse().join('/')
 export function FontesCulturais({ fato }: { fato: FatoCultural }) {
   return <ul className="grid gap-1 text-[13px]">
     {fato.fontes.map((fonte, i) => <li key={fonte.url + i}>
-      <a className="underline break-words" href={fonte.url} target="_blank" rel="noopener noreferrer">Fonte: {fonte.instituicao}</a>
+      <a className="underline break-words" href={fonte.url} target="_blank" rel="noopener noreferrer">Fonte: {fonte.instituicao}{fato.fontes.length > 1 ? ` (${i + 1})` : ''}</a>
       {fonte.verificacao !== 'consultada' && <span className="text-muted"> ({fonte.verificacao === 'herdada' ? 'referência herdada' : 'consulta indisponível'})</span>}
     </li>)}
   </ul>
@@ -52,11 +52,12 @@ export function Almanaque({ lingua, nivel }: { lingua: string; nivel: Level }) {
         {entradas.map(({ fato, aventura, dia }) => <article data-fato-id={fato.id} key={fato.id} className="card p-3 grid gap-2 min-w-0">
           <div className="flex items-center flex-wrap gap-2 text-[12.5px]">
             <span className="rounded-full border px-2 py-0.5 font-semibold">{rotulo(fato.classe)}</span>
-            <span className="text-muted">Certeza {fato.certeza === 'media' ? 'média' : fato.certeza} · {fato.lugares[0].nome}</span>
+            <span className="text-muted">{fato.classe === 'tradicao' || fato.classe === 'lenda' ? 'Confiança no registro:' : 'Certeza'} {fato.certeza === 'media' ? 'média' : fato.certeza} · {fato.lugares[0].nome}</span>
           </div>
           <div lang={lingua}><TapText text={fato.de} glossFor={glossForLine(lingua, fato.de)} className="text-[16px] leading-snug" /></div>
           {comGlosa ? <p className="text-[13px] text-muted">{fato.pt}</p> :
             <details className="text-[13px] text-muted"><summary>Glosa em português</summary><p>{fato.pt}</p></details>}
+          {fato.classe === 'lenda' && <p className="text-[12.5px] text-muted">A fonte registra a lenda, não comprova os acontecimentos narrados.</p>}
           <p className="text-[13px]"><b>Descoberto em:</b> {aventura.def.titulo} · {aventura.slots.pessoa.nome} · {diaPt(dia)}</p>
           <div className="flex items-center flex-wrap gap-2">
             <button className="btn sm ghost" onClick={() => speak([{ text: fato.de, language: lingua }], lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>

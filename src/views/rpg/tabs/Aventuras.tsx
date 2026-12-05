@@ -21,6 +21,7 @@ import {
 import { Icon } from '../../world3d/hud/icons'
 import { Challenge } from '../Challenge'
 import { FontesCulturais } from './Almanaque'
+import { Etiqueta } from './Etiqueta'
 import './aventuras.css'
 
 const NATUREZA = { ajuda: 'Ajuda cotidiana', misterio: 'Mistério histórico/cultural', encontro: 'Encontro recorrente' }
@@ -185,6 +186,7 @@ export function Aventuras(props: Props) {
   const erroUI = erro && <div role="alert" className="dir-notice">{erro} {!atual.current && <button className="btn sm" disabled={busy} onClick={() => setRetry(r => r + 1)}>Recarregar</button>}</div>
   if (i) {
     const story = historiaDe(i), node = nodeOf(i.def, i.run.no)
+    const ComponenteDesafio = edge && story.lineFor(edge.id)?.modalidade === 'escrever' ? Etiqueta : Challenge
     const opts = options(i.def, i.run, props.recursos.inv, props.ctx)
     const visible = opts.filter(o => !o.bloqueio?.startsWith('já feito') && !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
     return <div className="dir-diary">
@@ -192,7 +194,7 @@ export function Aventuras(props: Props) {
       <div className="dir-player-intro"><p className="dir-eyebrow">{NATUREZA[i.natureza]} · {node.lugar}</p><h2 className="display">{i.def.titulo}</h2><p className="text-muted">{i.slots.pessoa.nome}</p>{i.natureza === 'misterio' && <p className="text-[12.5px] text-muted">Ficção do jogo · as fontes culturais têm classe própria.</p>}</div>
       {erroUI}
       {edge && story.lineFor(edge.id) ? <fieldset className="dir-fieldset" disabled={busy}>
-        <Challenge key={i.id + '/' + edge.id} edge={edge} line={story.lineFor(edge.id)!}
+        <ComponenteDesafio key={i.id + '/' + edge.id} edge={edge} line={story.lineFor(edge.id)!}
           states={props.statesOf(story.lineFor(edge.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === edge.id + '-ajuda' && !o.bloqueio)}
           helpLevel={i.run.ajuda[i.run.no] || 0}
           onDone={(assisted, tentativas, unidades) => void go(i, assisted && opts.some(o => o.edge.id === edge.id + '-ajuda') ? edge.id + '-ajuda' : edge.id, { tentativas, unidades })}
@@ -231,6 +233,7 @@ export function Aventuras(props: Props) {
     const paradeiro = c.paradeiros[i.slots.pessoa.id]
     const mudou = paradeiro && paradeiro !== i.slots.lugar.id
     const terminal = ['concluida','recusada','falhou'].includes(i.estado)
+    const continuacao = fim?.gancho && estado.instancias.find(j => j.ganchoDe === `dir:${i.id}:${i.recibos.at(-1)?.chave}`)
     return <article key={i.id} className={'dir-card dir-' + i.estado} aria-label={i.def.titulo}>
       <div className="dir-card-top"><span className="dir-eyebrow">{NATUREZA[i.natureza]}</span><span className="dir-badge">{estadoNome}</span></div>
       <h3 className="display">{i.def.titulo}</h3>
@@ -245,7 +248,7 @@ export function Aventuras(props: Props) {
       </>}
       {fim && <div className="dir-consequence"><b>{i.estado === 'abandonada' ? 'O que ficou:' : 'O que aconteceu:'}</b><p>{fim.texto}</p>
         {fim.recompensa && <p className="dir-pay"><b>Recompensa registrada:</b> {premios(fim.recompensa, true)}</p>}
-        {fim.gancho && <p className="dir-hook">Fio solto: {fim.gancho.texto}</p>}
+        {fim.gancho && (continuacao ? <p className="dir-hook">Continuação no Diário: {continuacao.def.titulo} · {ESTADO[continuacao.estado]}</p> : <p className="dir-hook">Fio solto: {fim.gancho.texto}</p>)}
         {!fim.recompensa && terminal && <small className="text-muted">Sem perda de itens ou dinheiro.</small>}
       </div>}
       <OrigemDaAventura i={i} />

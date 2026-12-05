@@ -74,7 +74,7 @@ export function validarSnapshot(i: Instancia): boolean {
           const id = e.id.replace(/-ajuda$/, '')
           const l = linhas.get(id)
           if (!l || l.lingua !== i.lingua || l.lingua !== e.desafio.lingua || l.modalidade !== e.desafio.modalidade ||
-            !['ler', 'ouvir', 'falar'].includes(l.modalidade) || (l.npc && !npcExiste(l.npc))) return false
+            !['ler', 'ouvir', 'falar', 'escrever'].includes(l.modalidade) || (l.npc && !npcExiste(l.npc))) return false
           if (e.id.endsWith('-ajuda') !== !!e.assistida || !n.saidas.some(x => x.id === (e.assistida ? id : id + '-ajuda') && x.para === e.para)) return false
           used.add(id)
         } else if (e.assistida) return false

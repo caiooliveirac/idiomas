@@ -8,6 +8,7 @@ import { INV_PATH } from '../save'
 import { FAMILIAS, contextoEm, sessao, transicao, jogar, opDiretor } from './index'
 import { DIRETOR_PATH, carregarDiretor, carregarRecursos, instanciaPath, persistirDiretor } from './save'
 import type { Recursos } from './types'
+import { descobertasDe } from './historia/descobertas'
 
 const base = (): Recursos => ({ inv: emptyInventory(), bonds: { ...emptyWorld(), dia: 1 }, skills: {}, prov: {} })
 function storageEmMemoria() {
@@ -21,6 +22,41 @@ function storageEmMemoria() {
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('Diário persistido (store e log W01 reais, localStorage em memória)', () => {
+  it('salva a descoberta histórica, a legenda em alemão e um único pagamento mesmo com recibo reenviado', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('localStorage', storageEmMemoria())
+    const r = base(), dia = '2026-12-05', t = Date.parse(dia + 'T10:00:00Z')
+    const antes = await carregarDiretor(() => 'save-exposicao')
+    let w = sessao(antes, contextoEm(new Date(t), r, 'de', 'B1'), 1, FAMILIAS.filter(f => f.id === 'dir-historia-exposicao'))
+    const i = w.instancias[0]
+    expect(descobertasDe(w, 'de')).toEqual([])
+    w = transicao(w, i.id, 'aceitar', dia, 1).estado
+    for (const edge of ['expo-referencia','expo-ficha','expo-legenda-ajuda']) {
+      const no = w.instancias[0].run.no
+      const p = jogar(w, i.id, no, edge, dia, t, r, {})
+      expect(p.ok).toBe(true)
+      w = p.estado
+    }
+    const salvo = await persistirDiretor(antes, w, r)
+    await flushEvents()
+    const eventos = await readEvents('de', 'roleplay_turn')
+    expect(eventos).toHaveLength(3)
+    expect(eventos.some(e => e.modality === 'write' && e.meta?.tipo === 'assistida')).toBe(true)
+    expect(eventos.every(e => xpFor(e) === 0)).toBe(true)
+    expect(await readEvents('fr', 'roleplay_turn')).toEqual([])
+    expect(salvo.recursos.inv.items.euro).toBe(3)
+    const descoberta = descobertasDe(await carregarDiretor(), 'de')
+    expect(descoberta.map(d => d.fato.id)).toEqual(i.origem.fatos)
+    expect(descoberta[0].aventura.id).toBe(i.id)
+    // A réplica antiga contém o recibo não integrado e as mesmas evidências.
+    await db.put(instanciaPath(i), w.instancias[0])
+    const replica = await carregarDiretor()
+    const replay = await persistirDiretor(replica, replica, await carregarRecursos(r))
+    await flushEvents()
+    expect(replay.recursos.inv).toEqual(salvo.recursos.inv)
+    expect(await readEvents('de', 'roleplay_turn')).toEqual(eventos)
+    expect(descobertasDe(await carregarDiretor(), 'de').map(d => d.fato.id)).toEqual(i.origem.fatos)
+  })
   it('recupera recibo interrompido, respeita o ledger e o id da evidência, inclusive ao mudar de mês', async () => {
     vi.useFakeTimers()
     vi.stubGlobal('localStorage', storageEmMemoria())
