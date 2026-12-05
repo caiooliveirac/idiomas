@@ -1,0 +1,127 @@
+{
+  "ambiente": {
+    "chromium": "159.0.8154.6",
+    "renderer": "Chromium WebGL/SwiftShader por software (sem GPU física)",
+    "viewportCelular": "390x844 (toque, DPR 1)",
+    "viewportDesktop": "1280x800 (mouse/teclado, DPR 0.7)"
+  },
+  "antesDepois": {
+    "depoisDesktop": {
+      "arquivo": "docs/evidencias/issue-419/jornada-regressao/00-depois-branch-praca-desktop.jpg",
+      "draws": 54,
+      "triangulos": 48579,
+      "qualidade": "leve"
+    },
+    "depoisCelular": {
+      "arquivo": "docs/evidencias/issue-419/jornada-regressao/00-depois-branch-praca-celular.jpg",
+      "draws": 40,
+      "triangulos": 39996,
+      "qualidade": "leve"
+    }
+  },
+  "metricas": {
+    "celular": {
+      "freiburg": {
+        "regiao": "de-altstadt",
+        "qualidade": "leve",
+        "fpsMedio": 6.8,
+        "maxDraws": 56,
+        "maxTriangulos": 48089,
+        "jsHeapMB": 62.4,
+        "jsHeapTotalMB": 77.6,
+        "geometrias": 75,
+        "texturas": 36
+      },
+      "saintClaire": {
+        "regiao": "fr-saint-claire",
+        "qualidade": "leve",
+        "fpsMedio": 13.83,
+        "maxDraws": 49,
+        "maxTriangulos": 38640,
+        "jsHeapMB": 84.6,
+        "jsHeapTotalMB": 128.4,
+        "geometrias": 57,
+        "texturas": 29
+      }
+    },
+    "desktop": {
+      "freiburg": {
+        "regiao": "de-altstadt",
+        "qualidade": "leve",
+        "fpsMedio": 4.53,
+        "maxDraws": 76,
+        "maxTriangulos": 54619,
+        "jsHeapMB": 61.4,
+        "jsHeapTotalMB": 78.3,
+        "geometrias": 105,
+        "texturas": 57
+      },
+      "saintClaire": {
+        "regiao": "fr-saint-claire",
+        "qualidade": "leve",
+        "fpsMedio": 4.89,
+        "maxDraws": 58,
+        "maxTriangulos": 42804,
+        "jsHeapMB": 76.9,
+        "jsHeapTotalMB": 96.6,
+        "geometrias": 60,
+        "texturas": 29
+      }
+    }
+  },
+  "jornadas": {
+    "celularVitrine": {
+      "final": "fim-vitrine",
+      "reloadEmSaintClaire": "ok (região, coordenadas, Run, inventário e memórias preservados)",
+      "acrescimosGravadosNoSave": [
+        "re-caderno-hanna",
+        "re-segredo-natal",
+        "re-vitrine-comentada-vitrine",
+        "re-cafe-tomado",
+        "re-carte-postale"
+      ],
+      "transicoes": {
+        "bootFreiburgMs": 5687,
+        "entrarOficinaMs": 1081,
+        "sairOficinaMs": 3337,
+        "entrarLeseraumMs": 507,
+        "sairLeseraumMs": 3131,
+        "tremParaFrancaMs": 1862,
+        "tremVoltaFreiburgMs": 4331
+      }
+    },
+    "desktopFamilia": {
+      "final": "fim-familia",
+      "feiraFechadaNoite": "ok (campainha, aviso fechado, cópia externa, ficha, envelope e caixa de recados)",
+      "transicoes": {
+        "bootFreiburgMs": 8298,
+        "tremParaFrancaMs": 1627,
+        "entrarPadariaMs": 1629,
+        "sairPadariaMs": 4991,
+        "tremVoltaFreiburgMs": 2378
+      }
+    }
+  },
+  "capturas": [
+    "docs/evidencias/issue-419/jornada-regressao/00-depois-branch-praca-desktop.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/00-depois-branch-praca-celular.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/01-celular-rua-freiburg.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/02-celular-fachada-oficina.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/03-celular-interior-oficina.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/04-celular-caderno-hanna.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/05-celular-saida-calcada.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/06-celular-leseraum-feira.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/07-celular-painel-partidas-gancho.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/08-celular-trem-vagao.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/09-celular-chegada-saint-claire.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/10-celular-reencontro-climax.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/11-celular-cafe-segunda-cadeira.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/13-celular-vitrine-relogio.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/12-celular-vizinho-vitrine.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/14-celular-pistas-postal-e-ganchos.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/15-celular-postal-relido-bolsa.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/16-desktop-familia-reencontro.jpg",
+    "docs/evidencias/issue-419/jornada-regressao/17-desktop-vitrine-hanna-reload.jpg"
+  ],
+  "erros": []
+}

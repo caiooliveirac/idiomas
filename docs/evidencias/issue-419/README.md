@@ -84,3 +84,29 @@ PROFILE=celular REPRO=ajuda node scripts/world/revisao-419.mjs http://127.0.0.1:
 ```
 
 Os ensaios foram feitos pelo agente operando a UI via Playwright, não um playtest humano. Os testes usam somente perfil, níveis e calendário controlados. O diagnóstico lê coordenadas/render do motor (e focaliza somente os closes declarados), sem chamar a API de mover/avançar quest. As capturas e os logs de falas indicam indisponibilidade da voz nativa (`synthesis-failed`) no Chromium headless; as rotas assistidas funcionaram. DPR menor no desktop é uma condição do teste por software, não a configuração proposta para um aparelho físico.
+
+## Verificação final e jornada de regressão da #401
+
+- [Check inicial](verificacao-base.txt): 130 arquivos, 1.552 aprovados, 3 pulados.
+- [Check + build finais](verificacao.txt): **exit 0**, 130 arquivos, **1.555 aprovados, 3 pulados** (1.558); TypeScript/oxlint verdes. Site 3.529.705 bytes, Artifact local 9.096.830 bytes (<16 MB).
+- Executado o roteiro original com os dois finais e acréscimos t6 (inclui caderno, segredo do Weihnachtsmarkt, comentários da vizinhança, café e postal após dois dias jogados, com reload e releitura na Bolsa). A primeira execução da base em DPR 1 foi interrompida pelo encerramento do processo da ferramenta (143) depois de completar o final celular e chegar à etapa de retorno alemão desktop. Não a contabilizei como aprovação. A execução integral final, em processo destacado, terminou com **JORNADA-317 OK! / exit 0**, sem erros de página. [Log](jornada-regressao/execucao.txt) · [dados brutos e transições](jornada-regressao/jornada-317.json) · 19 capturas na mesma pasta. A única alteração de roteiro funcional foi o rótulo corrigido do segredo; DPR/timeout são opções do ensaio, não do motor.
+
+```sh
+JOURNEY_DESKTOP_DPR=.7 JOURNEY_TIMEOUT_MS=240000 node scripts/world/jornada-317.mjs http://127.0.0.1:5419 docs/evidencias/issue-419/jornada-regressao
+npm run check && npm run build
+```
+
+Medidas do roteiro final em Chromium 159, **SwiftShader software**, Leve, celular DPR 1 e desktop DPR 0,7 (não comparar FPS absoluto com T6 DPR 1 ou certificar 30 FPS físicos). O heap é de JS, não memória GPU.
+
+| Perfil / local | FPS médio | Draws máx. | Triângulos máx. | Heap JS usado/total MB |
+|---|---:|---:|---:|---:|
+| Celular · Freiburg | 6,80 | 56 | 48.089 | 62,4 / 77,6 |
+| Celular · Saint-Claire | 13,83 | 49 | 38.640 | 84,6 / 128,4 |
+| Desktop · Freiburg | 4,53 | 76 | 54.619 | 61,4 / 78,3 |
+| Desktop · Saint-Claire | 4,89 | 58 | 42.804 | 76,9 / 96,6 |
+
+O pico amostrado fica abaixo de 80 draws/60 mil triângulos em Leve. Nas jogadas independentes, os checkpoints Leve também ficaram abaixo dos orçamentos (pico exterior 77 draws e 48.655 triângulos no desktop alemão; 71/47.225 no celular alemão). Montagem de interiores no script: 0,507–1,629 s; saída: 3,131–4,991 s; desembarque: 1,627–4,331 s; boot: 5,687–8,298 s (incluem render em software). Não são garantias de latência em hardware físico.
+
+[Postal relido na Bolsa](jornada-regressao/15-celular-postal-relido-bolsa.jpg) · [Reencontro família pela rota noturna](jornada-regressao/16-desktop-familia-reencontro.jpg)
+
+Nenhum merge, push, PR ou publicação/deploy foi feito. O trabalho continua na branch da issue para o orquestrador.
