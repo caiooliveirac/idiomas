@@ -19,7 +19,9 @@ import { nivel, SKILLS, type SkillLog } from '../../../lib/rpg/skills'
 import {
   acharChave, bancaDoDia, chaveDevolvida, colecoes, comprado, comprar, deixarKiste, devolverChave, escondidoAberto, fotografar,
   kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
+  colher, comprarPapel, comprarPassagem, correio, naFranca, naPrensa, papelDoLivro, prensar, prontaEm, repetidoDaGreta, retirar,
 } from '../../../lib/rpg/economia'
+import { PAPEL, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada, type Planta } from '../../../lib/rpg/packs/loot-herbario'
 import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
 
 const CAT = WORLD_CATALOG
@@ -39,7 +41,7 @@ export interface BagProps {
 }
 
 type Sub = 'rua' | 'feira' | 'albuns' | 'bolsa'
-type Open = { key: string; fala: LootFala; then: (assistida: boolean, tentativas: number) => void }
+type Open = { key: string; fala: LootFala; lingua?: 'de' | 'fr'; then: (assistida: boolean, tentativas: number) => void }
 
 export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagProps) {
   const [sub, setSub] = useState<Sub>(onChange ? 'rua' : 'bolsa')
@@ -49,6 +51,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const [lidoAviso, setLidoAviso] = useState(false)
   // traduzir ou tocar numa palavra da placa conta como ajuda: a leitura sai como assistida
   const [kisteAjuda, setKisteAjuda] = useState(false)
+  const [cidade, setCidade] = useState<'de' | 'fr'>('de')
   const dia = hoje()
   const aval = nivel(skills, 'avaliacao')
 
@@ -68,12 +71,12 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
     setMsg([okMsg, ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => id === 'euro' ? `${d} €` : `${d > 1 ? d + '× ' : ''}${glosa(id)}`).join(', ') + '.' : ''].filter(Boolean).join(' ') || null)
     return true
   }
-  const evid = (key: string, assistida: boolean, tentativas: number) => logEvent({
+  const evid = (key: string, assistida: boolean, tentativas: number, lingua: 'de' | 'fr' = 'de') => logEvent({
     kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `loot/${key}`, hints: assistida ? 1 : 0,
     meta: { rpg: 'loot', tipo: !assistida && tentativas === 1 ? 'independente' : 'assistida', tentativas, unidades: '' },
-  }, 'de')
+  }, lingua)
 
-  if (open) return <LootChallenge key={open.key} fala={open.fala} onBack={() => setOpen(null)} onDone={(a, t) => { evid(open.key, a, t); setOpen(null); open.then(a, t) }} />
+  if (open) return <LootChallenge key={open.key} fala={open.fala} lingua={open.lingua || 'de'} onBack={() => setOpen(null)} onDone={(a, t) => { evid(open.key, a, t, open.lingua); setOpen(null); open.then(a, t) }} />
 
   const euros = count(inv, 'euro')
   const k = kisteDoDia(dia)
@@ -82,6 +85,12 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const mosaicos = escondidoAberto(inv) ? [...MOSAICOS, MOSAICO_ESCONDIDO] : MOSAICOS
   const cols = colecoes(inv)
   const temChave = count(inv, 'loot-schluessel') > 0
+  const plantaFeita = (p: Planta) => count(inv, fresca(p.id)) > 0 || count(inv, prensada(p.id)) > 0 || inv.ops.includes(`loot:colher:${p.id}`) || inv.ops.includes(`loot:correio:${p.id}`) || count(inv, 'loot-herbarium') > 0
+  const plantaBtn = (p: Planta) => plantaFeita(p)
+    ? <p key={p.id} className="flex gap-2 items-baseline text-[14px]"><Icon n="check" size={15} />{p.lugar}: {p.pt} ({p.nome})</p>
+    : <button key={p.id} className="btn justify-start text-left" onClick={() => setOpen({ key: `planta/${p.id}`, fala: p.guia, lingua: p.lingua, then: () => apply(colher(inv, p.id, dia, CAT), { lugar: p.lugar }, { chave: `loot:planta:${p.id}`, skills: ['investigacao'] }, 'Na bolsa, fresquinha. Agora ela precisa ir para a prensa (aba Álbuns).') })}>
+      <Icon n="tree" size={18} /><span>{p.lugar}: procurar: {p.nome}<span className="block text-[12.5px] text-muted">ler o guia de campo {p.lingua === 'fr' ? 'em francês' : 'em alemão'} e achar a planta</span></span>
+    </button>
 
   return (
     <div className="grid gap-3">
@@ -93,7 +102,27 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
       </div>}
       {msg && <p className="text-[14px] rounded-lg px-3 py-2 border">{msg}</p>}
 
-      {sub === 'rua' && <>
+      {sub === 'rua' && onChange && <div className="flex flex-wrap gap-2">
+        <button className="btn sm" aria-pressed={cidade === 'de'} onClick={() => setCidade('de')}>Freiburg</button>
+        <button className="btn sm" aria-pressed={cidade === 'fr'} onClick={() => setCidade('fr')}>Saint-Claire (França)</button>
+      </div>}
+
+      {sub === 'rua' && cidade === 'fr' && <>
+        {!naFranca(inv, dia) ? <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Freiburg Hauptbahnhof</h3>
+          <p className="text-[14px]">O trem regional atravessa o Reno até Saint-Claire. A passagem de ida e volta vale para hoje, e a volta está garantida.</p>
+          <button className="btn justify-self-start" disabled={euros < PASSAGEM} onClick={() => apply(comprarPassagem(inv, dia, CAT), { lugar: 'Freiburg Hauptbahnhof' }, undefined, 'Boa viagem! Bienvenue à Saint-Claire.')}><Icon n="map" size={18} /> Comprar ida e volta · {PASSAGEM} €</button>
+          {euros < PASSAGEM && <p className="text-[12.5px] text-muted">Sem dinheiro para o trem? O Herr Faller conhece a florista de lá e pode encomendar a planta pelo correio (aba Feira).</p>}
+        </section> : <>
+          <p className="text-[13px] text-muted">Saint-Claire · hoje. O trem de volta sai quando você quiser.</p>
+          <section className="grid gap-2">
+            <h3 className="display text-[17px]">Plantas de inverno de Saint-Claire</h3>
+            {PLANTAS.filter(p => p.lingua === 'fr').map(plantaBtn)}
+          </section>
+        </>}
+      </>}
+
+      {sub === 'rua' && cidade === 'de' && <>
         <p className="text-[13px] text-muted">Freiburg, cidade velha · hoje. O que está na rua muda todo dia; volte amanhã.</p>
         <section className="card p-3 grid gap-2">
           <h3 className="display text-[17px]">Uma caixa na calçada · {spotNome(k.spot)}</h3>
@@ -136,9 +165,24 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
               <Icon n="map" size={18} /><span>{m === MOSAICO_ESCONDIDO ? 'Lado sul do Münster: um mosaico que quase ninguém vê' : `${spotNome(m.spot)}: um mosaico na calçada`}<span className="block text-[12.5px] text-muted">ler a vitrine e fotografar</span></span>
             </button>)}
         </section>
+
+        <section className="grid gap-2">
+          <h3 className="display text-[17px]">Plantas de inverno para o herbário</h3>
+          <p className="text-[13px] text-muted">Com o guia de campo na mão: reconheça a planta, leve uma amostra, prense por um dia. Duas delas só crescem em Saint-Claire.</p>
+          {PLANTAS.filter(p => p.lingua === 'de').map(plantaBtn)}
+        </section>
       </>}
 
       {sub === 'feira' && <>
+        <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Papelaria · Bertoldstraße</h3>
+          <p className="text-[14px]">Löschpapier, a folha que seca a planta na prensa: {PRECO_PAPEL} € cada. Você tem {count(inv, PAPEL)}.</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn" disabled={euros < PRECO_PAPEL} onClick={() => apply(comprarPapel(inv, CAT), { lugar: 'papelaria' })}><Icon n="bag" size={18} /> Comprar uma folha · {PRECO_PAPEL} €</button>
+            {count(inv, 'loot-kochbuch') > 0 && <button className="btn ghost" onClick={() => apply(papelDoLivro(inv, CAT), { lugar: 'em casa' }, undefined, 'As páginas grossas do livro velho servem bem na prensa.')}>Usar o livro de receitas velho (3 folhas)</button>}
+          </div>
+        </section>
+
         <section className="card p-3 grid gap-2">
           <h3 className="display text-[17px]">Banca da Frau Wössner · Augustinerplatz</h3>
           <p className="text-[13px] text-muted">Hoje ela tem estes postais da mesma letra, assinados "Greta". Amanhã serão outros.</p>
@@ -165,6 +209,15 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
             </>}
         </section>
 
+        {PLANTAS.some(p => p.lingua === 'fr' && !plantaFeita(p)) && <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Correio para Saint-Claire</h3>
+          <p className="text-[14px]">O Herr Faller troca cartas com a Madame Berthier, florista em Saint-Claire, que coleciona postais de Freiburg. Por um postal repetido da Greta, ela manda uma planta já prensada.</p>
+          {PLANTAS.filter(p => p.lingua === 'fr' && !plantaFeita(p)).map(p => <button key={p.id} className="btn justify-start text-left" disabled={!repetidoDaGreta(inv)}
+            onClick={() => apply(correio(inv, p.id, CAT), { lugar: 'correio de Saint-Claire', com: 'loot-mme-berthier' }, { chave: `loot:correio:${p.id}`, skills: ['barganha'] }, '« Avec plaisir ! » A carta chega com a planta prensada.')}>
+            <Icon n="scroll" size={18} /><span>Pedir {p.pt} ({p.nome}){!repetidoDaGreta(inv) ? <span className="block text-[12.5px] text-muted">precisa de um postal da Greta repetido</span> : <span className="block text-[12.5px] text-muted">vai um {glosa(repetidoDaGreta(inv)!)}</span>}</span>
+          </button>)}
+        </section>}
+
         <section className="card p-3 grid gap-2">
           <h3 className="display text-[17px]">Antiquariat Brandt · vender</h3>
           <p className="text-[13px] text-muted">{aval >= 1 ? 'Com Avaliação, você recusa a primeira oferta e ele paga 50% a mais.' : 'Ele paga o preço de balcão. Quem sabe avaliar (Avaliação 1) recusa a primeira oferta e recebe mais.'} Fotos, chaves e itens de missão não se vendem.</p>
@@ -176,6 +229,16 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
       </>}
 
       {sub === 'albuns' && <>
+        {(PLANTAS.some(p => count(inv, fresca(p.id)) > 0) || naPrensa(inv).length > 0) && <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Prensa de plantas · {count(inv, PAPEL)} folha(s) de papel</h3>
+          {PLANTAS.filter(p => count(inv, fresca(p.id)) > 0).map(p => <button key={p.id} className="btn justify-start text-left" disabled={count(inv, PAPEL) === 0}
+            onClick={() => apply(prensar(inv, p.id, dia, CAT), { lugar: 'em casa' }, { chave: `loot:prensar:${p.id}`, skills: ['fabricacao'] }, 'Na prensa. Amanhã ela estará seca.')}>
+            <Icon n="book" size={18} /><span>Prensar {p.pt} ({p.nome}){count(inv, PAPEL) === 0 ? <span className="block text-[12.5px] text-muted">falta papel: papelaria (aba Feira) ou o livro de receitas velho</span> : null}</span>
+          </button>)}
+          {naPrensa(inv).map(p => prontaEm(inv, p.id, dia)
+            ? <button key={p.id} className="btn justify-start" onClick={() => apply(retirar(inv, p.id, dia, CAT), { lugar: 'em casa' }, undefined, 'Seca e lisa, pronta para o herbário.')}><Icon n="check" size={18} /> Tirar da prensa: {p.pt}</button>
+            : <p key={p.id} className="text-[14px] text-muted">{p.pt} na prensa: volte amanhã.</p>)}
+        </section>}
         {cols.map(c => {
           const pronto = count(inv, c.def.produto) > 0
           // montado antes e vendido: a montagem é uma só (id fixo), então não se oferece de novo
@@ -216,22 +279,22 @@ function Placa({ texto, traducao, onAjuda }: { texto: string; traducao?: string;
   </div>
 }
 
-function LootChallenge({ fala, onDone, onBack }: { fala: LootFala; onDone: (assistida: boolean, tentativas: number) => void; onBack: () => void }) {
+function LootChallenge({ fala, lingua = 'de', onDone, onBack }: { fala: LootFala; lingua?: 'de' | 'fr'; onDone: (assistida: boolean, tentativas: number) => void; onBack: () => void }) {
   const order = useMemo(() => shuffled(fala.fala, fala.opcoes.length), [fala.fala, fala.opcoes.length])
   const [helped, setHelped] = useState(false)
   const [wrong, setWrong] = useState<number[]>([])
   const [right, setRight] = useState(false)
   const who = fala.npc ? WORLD_NPCS[fala.npc] : null
-  const glossFor = useMemo(() => glossForLine('de', fala.fala), [fala.fala])
+  const glossFor = useMemo(() => glossForLine(lingua, fala.fala), [lingua, fala.fala])
   const last = wrong[wrong.length - 1]
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : 'Texto'} · alemão</p>
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : 'Texto'} · {lingua === 'fr' ? 'francês' : 'alemão'}</p>
       <div className="card p-3">
-        {app.global.current === 'de' ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setHelped(true) }}><TapText text={fala.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang="de" className="text-[17px] leading-snug">{fala.fala}</p>}
+        {app.global.current === lingua ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setHelped(true) }}><TapText text={fala.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={lingua} className="text-[17px] leading-snug">{fala.fala}</p>}
         {helped && <p className="text-[13.5px] text-muted mt-1">{fala.glosa}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
-          <button className="btn sm" onClick={() => speak([{ text: fala.fala, voice: fala.npc ? `npc:${fala.npc}` : undefined, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+          <button className="btn sm" onClick={() => speak([{ text: fala.fala, voice: fala.npc ? `npc:${fala.npc}` : undefined, language: lingua }], lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
           {!helped && <button className="btn sm ghost" onClick={() => setHelped(true)}>Mostrar tradução</button>}
         </div>
       </div>
