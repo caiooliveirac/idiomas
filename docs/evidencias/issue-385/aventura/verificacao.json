@@ -1,0 +1,67 @@
+{
+  "chromium": "159.0.8154.6",
+  "perfis": {
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "pracaManha": [
+        "Frau Maurer",
+        "Frau Yilmaz",
+        "Herr Meier",
+        "Jonas Hoffmann",
+        "Lukas Weber",
+        "Miriam Novak"
+      ],
+      "pracaNoite": [
+        "Amira Hassan",
+        "Dr. Henrik Fischer",
+        "Herr Ruf",
+        "Jakob Stern"
+      ],
+      "presenteRestanteInv": 1,
+      "memoriaAposReload": true,
+      "comentarioConhecido": true,
+      "dc20Indisponivel": true,
+      "errosPagina": 0
+    },
+    "celular": {
+      "viewport": {
+        "width": 390,
+        "height": 760
+      },
+      "pracaManha": [
+        "Frau Maurer",
+        "Frau Yilmaz",
+        "Herr Meier",
+        "Jonas Hoffmann",
+        "Lukas Weber",
+        "Miriam Novak"
+      ],
+      "pracaNoite": [
+        "Amira Hassan",
+        "Dr. Henrik Fischer",
+        "Herr Ruf",
+        "Jakob Stern"
+      ],
+      "presenteRestanteInv": 1,
+      "memoriaAposReload": true,
+      "comentarioConhecido": true,
+      "dc20Indisponivel": true,
+      "errosPagina": 0
+    }
+  },
+  "idiomaSemElenco": {
+    "lang": "ja",
+    "ok": true,
+    "errosPagina": 0
+  },
+  "bancoLentoGate": {
+    "ok": true,
+    "bloqueouAteAmbasLeituras": true,
+    "retryAposErro": true,
+    "preservouMemoriaPrevia": true,
+    "errosPagina": 0
+  }
+}
