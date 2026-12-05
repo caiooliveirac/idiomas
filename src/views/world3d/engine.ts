@@ -14,7 +14,7 @@ import type { Look } from '../../lib/world/worlds'
 import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, type Rig } from './build'
 import { extrasFor, along, reverseT, BASES, type Extra } from '../../lib/world/variants'
 import { cobble, grass } from './textures'
-import { hasFair } from '../../lib/world/fair'
+import { hasFair, BRANDT_STALL, FAIR_ANCHORS } from '../../lib/world/fair'
 import { fairSquare, fairStall } from './fairScenery'
 
 export interface EngineOpts {
@@ -155,7 +155,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (c) { const m = new THREE.AnimationMixer(b.userData.root || b); m.clipAction(c).play(); mixers.push(m) }
   } : undefined)))
   props.forEach(x => scene.add(x))
-  const compass = feira ? scene.getObjectByName('B 17') : undefined
+  const compass = feira ? scene.getObjectByName(BRANDT_STALL)?.children.find(o => o.userData.anchorId === FAIR_ANCHORS.exhibit.id) : undefined
   if (compass) compass.visible = !!o.fairExhibit
 
   const col = colliders(w)

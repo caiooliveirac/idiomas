@@ -30,7 +30,7 @@ import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
 import { Fair } from './rpg/Fair'
 import { FAIR_QUEST, fairMemory } from '../lib/rpg/fair'
-import { withFair, withFairResidents } from '../lib/world/fair'
+import { FAIR_ANCHORS, withFair, withFairResidents } from '../lib/world/fair'
 import { levelForCefr } from '../lib/rpg/pilotLines'
 import { activeQuest, loadRun, type QuestView } from '../lib/rpg/save'
 import { L, app } from '../state'
@@ -67,6 +67,14 @@ export default function World3D(p: World3DProps) {
   const [mode, setMode] = useState<'3d' | '2d'>(pref)
   const [fairOpen, setFairOpen] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
+  const [fallbackRun, setFallbackRun] = useState<Awaited<ReturnType<typeof loadRun>>>(null)
+  const fallbackActive = mode === '2d' || !!failed
+  useEffect(() => {
+    if (!fallbackActive || p.code !== 'de' || fairOpen) return
+    let live = true
+    loadRun(FAIR_QUEST).then(r => { if (live) setFallbackRun(r) }).catch(() => {})
+    return () => { live = false }
+  }, [fallbackActive, p.code, fairOpen])
   useEffect(() => {
     if (!fairOpen) return
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setFairOpen(false) }
@@ -82,13 +90,16 @@ export default function World3D(p: World3DProps) {
       <button aria-pressed={mode === '2d' || !!failed} onClick={() => setPref('2d')}>2.5D</button>
     </div>
   )
-  if (mode === '2d' || failed) {
+  if (fallbackActive) {
     return (
       <>
         <div className="flex justify-end items-center gap-2 mb-1">{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
         {p.code === 'de' && <button className="btn mb-2" onClick={() => setFairOpen(true)}>Visitar a feira das descobertas</button>}
         {p.code === 'de' && fairOpen && <div className="fair-fallback"><Fair onClose={() => setFairOpen(false)}/></div>}
-        <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title} />
+        <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title}
+          fair={p.code === 'de' ? { open: fairOpen, exposed: fallbackRun?.no === 'exposta',
+            brandtMemory: fairMemory(fallbackRun, levelForCefr(app.global.langs.de?.level))?.de,
+            onOpen: () => setFairOpen(true) } : undefined}/>
       </>
     )
   }
@@ -268,7 +279,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const curMission = cur?.kind === 'mission' ? world.missionNpcs.find(x => x.mission === cur.id) : null
   // a pessoa do próximo passo da aventura oferece a janela no balão
   const questHere = !!(quest && quest.estado !== 'feita' && cur && quest.npc && QUEST_MARK[quest.npc] === cur.id)
-  const remembered = curNpc?.npc.id === 'herr-brandt' && fairMemory(fairRun, levelForCefr(app.global.langs.de?.level))
+  const remembered = curNpc?.npc.id === FAIR_ANCHORS.brandt.id && fairMemory(fairRun, levelForCefr(app.global.langs.de?.level))
   const line = remembered ? remembered.de : curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
   // frases reais com gravação humana (Tatoeba do repositório e, no site, o Corpus Engine): o morador fala uma delas
   const [reals, setReals] = useState<RealLine[]>([])

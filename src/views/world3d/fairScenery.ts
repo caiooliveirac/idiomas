@@ -1,7 +1,7 @@
 // Peças originais, agrupadas por objeto do mundo, sem imagens, modelos ou fontes externas.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { BRANDT_STALL, MEIER_STALL } from '../../lib/world/fair'
+import { BRANDT_STALL, MEIER_STALL, FAIR_ANCHORS } from '../../lib/world/fair'
 import type { Prop } from '../../lib/world/worlds'
 
 // Cor por vértice permite desenhar pedra, madeira, papel e metal numa mesma chamada.
@@ -73,6 +73,7 @@ export function fairStall(p: Prop): THREE.Group | undefined {
     }
   }
   const group = new THREE.Group()
+  group.name = p.station!
   group.position.set(p.x, 0, p.z)
   group.add(pieces.finish(p.text![0]))
   if (brandt) {
@@ -85,7 +86,9 @@ export function fairStall(p: Prop): THREE.Group | undefined {
     const compass = dial.finish('B 17')
     compass.geometry.translate(-0.6, -1.015, 0)
     compass.rotation.x = 0.72
-    compass.position.set(0.6, 1.13, 0)
+    const exhibit = FAIR_ANCHORS.exhibit
+    compass.userData.anchorId = exhibit.id
+    compass.position.set(exhibit.x - FAIR_ANCHORS.brandtStall.x, exhibit.y, exhibit.z - FAIR_ANCHORS.brandtStall.z)
     compass.visible = false
     group.add(compass)
   }
