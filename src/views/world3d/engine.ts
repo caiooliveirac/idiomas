@@ -75,6 +75,8 @@ const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2 + SKY_YAW
 // Pico do HDR de Kloppenheim em x=155 de 256. Gira o céu e a luz juntos no entorno HD.
 const HD_SKY_YAW = -1.40
 const HD_SUN_AZ = ((155.5 / 256) - 0.5) * Math.PI * 2 - HD_SKY_YAW
+// No entorno HD, o brilho fica só nos highlights: não apaga o detalhe das fachadas claras.
+const HD_BLOOM = { strength: 0.10, threshold: 1.6 }
 
 export async function createEngine(o: EngineOpts): Promise<Engine> {
   const t0 = performance.now()
@@ -97,6 +99,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // pós-processamento (oclusão de ambiente, brilho, MSAA) só no perfil que pede e enquanto o quadro aguentar
   let post = prof.post
   let composer: EffectComposer | null = null
+  let bloom: UnrealBloomPass | undefined
   let hdGround: ReturnType<typeof createHdGround> | undefined
   let shadowOn: boolean | null = null
   const applyQ = () => {
@@ -418,6 +421,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       hemi.color.set('#e8f1ff')
       hemi.intensity = scene.environment ? 0.86 : 1.45
       renderer.toneMappingExposure = 1.075
+      if (bloom) Object.assign(bloom, HD_BLOOM)
       renderer.shadowMap.type = THREE.PCFShadowMap
       sun.color.set('#ffe2bd')
       sun.intensity = 2.22
@@ -506,7 +510,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 })
     ao.blendIntensity = 0.85
     c.addPass(ao)
-    c.addPass(new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92))
+    bloom = new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92)
+    if (hdGround) Object.assign(bloom, HD_BLOOM)
+    c.addPass(bloom)
     c.addPass(gradePass())
     c.addPass(new OutputPass())
     return c
