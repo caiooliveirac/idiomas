@@ -1,0 +1,662 @@
+{
+  "formato": "revisao/1",
+  "lingua": "de",
+  "notas": "Reencontros de revisão espaçada (#325): quem pede o termo, onde, com que fala e que pista de sentido. Nada aqui calcula vencimento: a fila é a do FSRS e a nota sai por rateCard.",
+  "modelos": {
+    "pedido-falado": {
+      "A0": {
+        "fala": "Guten Tag! Ich brauche Ihre Hilfe. Sagen Sie mir das Wort, bitte.",
+        "pt": "Bom dia! Preciso da sua ajuda. Diga-me a palavra, por favor."
+      },
+      "B1": {
+        "fala": "Gut, dass Sie gerade da sind! Im Zettel fehlt noch ein Ausdruck. Können Sie mir sagen, welcher?",
+        "pt": "Que bom que está aqui! Falta uma expressão no recado. Pode me dizer qual?"
+      },
+      "acao": "Diga o termo para completar o recado."
+    },
+    "pedido-escrito": {
+      "A0": {
+        "fala": "Hier ist ein Zettel. Bitte schreiben Sie das Wort auf.",
+        "pt": "Aqui está um papel. Escreva a palavra, por favor."
+      },
+      "B1": {
+        "fala": "Auf diesem Zettel ist eine Stelle frei geblieben. Können Sie dort den passenden Ausdruck eintragen?",
+        "pt": "Ficou um espaço em branco neste papel. Pode preencher com a expressão adequada?"
+      },
+      "acao": "Escreva o termo que falta no papel."
+    },
+    "identificar": {
+      "A0": {
+        "fala": "Schauen Sie mal. Wie heißt das?",
+        "pt": "Olhe só. Como se chama isso?"
+      },
+      "B1": {
+        "fala": "Bevor ich das hier eintrage: Wie würden Sie das auf Deutsch nennen?",
+        "pt": "Antes de eu registrar isto: como chamaria isso em alemão?"
+      },
+      "acao": "Identifique pelo nome em alemão, sem alternativas."
+    },
+    "descrever": {
+      "A0": {
+        "fala": "Wie sagt man das? Ich mache eine Notiz.",
+        "pt": "Como se diz isso? Vou fazer uma anotação."
+      },
+      "B1": {
+        "fala": "Ich möchte das möglichst genau beschreiben. Welchen Ausdruck würden Sie für meine Notiz verwenden?",
+        "pt": "Quero descrever isto com precisão. Qual expressão usaria para a minha anotação?"
+      },
+      "acao": "Recupere o termo que melhor descreve o que o NPC precisa anotar."
+    },
+    "compra-entrega": {
+      "A0": {
+        "fala": "Das ist für den Kunden. Was fehlt auf dem Zettel?",
+        "pt": "Isto é para o cliente. O que falta no recado?"
+      },
+      "B1": {
+        "fala": "Bevor die Bestellung rausgeht, muss ich diese Angabe ergänzen. Können Sie mir dabei helfen?",
+        "pt": "Antes de a encomenda sair, preciso completar este dado. Pode me ajudar?"
+      },
+      "acao": "Complete o recado da encomenda com o termo em alemão."
+    },
+    "escuta": {
+      "A0": {
+        "fala": "Hören Sie bitte zu. Welches Wort suche ich?",
+        "pt": "Escute, por favor. Qual palavra estou procurando?"
+      },
+      "B1": {
+        "fala": "Hören Sie sich meine Erklärung an. Welcher Ausdruck passt dazu? Den notiere ich mir für später.",
+        "pt": "Ouça a minha explicação. Qual expressão combina? Vou anotá-la para depois."
+      },
+      "acao": "Ouça a descrição e recupere o termo em alemão. O texto fica disponível."
+    }
+  },
+  "evocacao": {
+    "eventos": {
+      "weihnachtsmarkt": {
+        "fala": "Sie haben doch damals etwas vom Weihnachtsmarkt mitgenommen. Erinnern Sie sich?",
+        "pt": "Você levou uma lembrança de lá: {nome}. Lembra?"
+      }
+    },
+    "evento": {
+      "fala": "Sie haben damals etwas mitgenommen, bei der Veranstaltung „{nomeLocal}“. Erinnern Sie sich?",
+      "pt": "Você levou uma lembrança de lá: {nome}. Lembra?"
+    },
+    "lugar": {
+      "fala": "Sie haben doch damals etwas mitgenommen. Dort, bei {nomeLocal}. Erinnern Sie sich?",
+      "pt": "Você levou uma lembrança naquela visita a {nome}. Lembra?"
+    },
+    "npc": {
+      "fala": "Sie haben doch damals bei {nomeLocal} etwas mitgenommen. Erinnern Sie sich?",
+      "pt": "Você levou uma lembrança naquela visita a {nome}. Lembra?"
+    },
+    "generica": {
+      "fala": "Sie haben doch damals etwas mitgenommen. Erinnern Sie sich?",
+      "pt": "Você levou uma lembrança naquela ocasião. Lembra?"
+    }
+  },
+  "dicas": {
+    "brot": {
+      "A0": "Man isst es oft zum Frühstück. Es ist aus Mehl und Wasser.",
+      "B1": "Man backt es aus Mehl und Wasser und schneidet es meist in Scheiben.",
+      "pt": "pão",
+      "contexto": "A cliente quer levar um alimento assado para fatiar no café da manhã."
+    },
+    "brezel": {
+      "A0": "Sie ist braun, mit Salz. Sie hat drei Löcher.",
+      "B1": "Ein Gebäck mit drei Öffnungen und oft groben Salzkörnern auf der braunen Oberfläche.",
+      "pt": "pão salgado em forma de nó (pretzel)",
+      "contexto": "A forma lembra dois braços cruzados."
+    },
+    "mehl": {
+      "A0": "Es ist weiß. Man braucht es zum Backen.",
+      "B1": "Ein feines Pulver aus gemahlenem Getreide; damit beginnt man beim Backen.",
+      "pt": "farinha",
+      "contexto": "É o pó que sai da moagem dos grãos."
+    },
+    "teig": {
+      "A0": "Mehl und Wasser zusammen. Man muss noch backen.",
+      "B1": "Die geknetete Mischung aus Mehl und Flüssigkeit, bevor sie in den Ofen kommt.",
+      "pt": "massa crua",
+      "contexto": "É o que a padeira sova antes de levar ao forno."
+    },
+    "hefe": {
+      "A0": "Damit wird der Teig groß und weich.",
+      "B1": "Ein Pilz, der beim Backen durch Gärung die Mischung aufgehen lässt.",
+      "pt": "fermento biológico",
+      "contexto": "Faz a massa crescer."
+    },
+    "apfel": {
+      "A0": "Rot oder grün. Er wächst am Baum.",
+      "B1": "Eine runde Frucht mit Kerngehäuse, oft rot oder grün.",
+      "pt": "maçã",
+      "contexto": "A fruta de casca lisa e miolo com sementes."
+    },
+    "erdbeere": {
+      "A0": "Rot und süß, mit vielen kleinen Punkten.",
+      "B1": "Eine rote, süße Frucht mit kleinen Nüsschen auf der Oberfläche.",
+      "pt": "morango",
+      "contexto": "É uma fruta vermelha pequena, com os pontinhos por fora."
+    },
+    "tasse": {
+      "A0": "Klein, mit einem Henkel. Für Kaffee oder Tee.",
+      "B1": "Ein kleines Trinkgefäß mit Henkel, aus dem man gern Kaffee oder Tee trinkt.",
+      "pt": "xícara / caneca com alça",
+      "contexto": "O recipiente tem uma alça para segurar sem queimar a mão."
+    },
+    "becher": {
+      "A0": "Man trinkt daraus. Oft ohne Henkel.",
+      "B1": "Ein Trinkgefäß, häufig höher als breit und ohne Henkel.",
+      "pt": "copo / caneco sem alça",
+      "contexto": "Um recipiente para beber, geralmente sem alça."
+    },
+    "stern": {
+      "A0": "Er leuchtet in der Nacht. Die Sonne ist auch einer.",
+      "B1": "Ein Himmelskörper, der selbst Licht ausstrahlt, wie unsere Sonne.",
+      "pt": "estrela",
+      "contexto": "Não é um planeta: emite luz própria."
+    },
+    "mond": {
+      "A0": "Er ist nachts am Himmel. Er ist oft rund.",
+      "B1": "Der natürliche Begleiter unserer Erde, den wir in verschiedenen Phasen sehen.",
+      "pt": "lua",
+      "contexto": "O satélite natural da Terra."
+    },
+    "planet": {
+      "A0": "Die Erde ist einer. Er ist rund und umkreist die Sonne.",
+      "B1": "Ein annähernd runder Himmelskörper, der um die Sonne kreist und selbst nicht leuchtet.",
+      "pt": "planeta",
+      "contexto": "A Terra e Marte são exemplos."
+    },
+    "teleskop": {
+      "A0": "Damit sieht man den Himmel ganz nah.",
+      "B1": "Ein optisches Instrument, mit dem man sehr weit entfernte Himmelskörper beobachten kann.",
+      "pt": "telescópio",
+      "contexto": "O instrumento para observar o céu de perto."
+    },
+    "buch": {
+      "A0": "Viele Seiten. Man kann es lesen.",
+      "B1": "Bedruckte Seiten, die zusammen zwischen zwei Deckeln gebunden sind.",
+      "pt": "livro",
+      "contexto": "Tem páginas encadernadas."
+    },
+    "leine": {
+      "A0": "Damit bleibt Luna bei uns.",
+      "B1": "Ein Band, an dem man beim Spaziergang den Hund führt.",
+      "pt": "guia de cachorro",
+      "contexto": "Liga a mão do dono à coleira da Luna."
+    },
+    "hund": {
+      "A0": "Luna ist einer. Er bellt.",
+      "B1": "Ein Haustier, das bellt und Menschen oft beim Spaziergang begleitet.",
+      "pt": "cão",
+      "contexto": "É o animal da Frau Keller."
+    },
+    "hammer": {
+      "A0": "Damit kommt ein Nagel ins Holz.",
+      "B1": "Ein Werkzeug mit einem schweren Kopf, mit dem man Nägel einschlägt.",
+      "pt": "martelo",
+      "contexto": "A ferramenta usada para bater um prego."
+    },
+    "holz": {
+      "A0": "Es kommt vom Baum. Man macht Möbel daraus.",
+      "B1": "Das Material aus dem Stamm eines Baumes, aus dem man Möbel und viele andere Dinge fertigt.",
+      "pt": "madeira",
+      "contexto": "O material que vem do tronco da árvore."
+    },
+    "pfand": {
+      "A0": "Man zahlt es für eine Tasse oder Flasche und bekommt es zurück.",
+      "B1": "Ein kleiner Betrag, den man für ein Gefäß bezahlt und bei der Rückgabe wiederbekommt.",
+      "pt": "caução retornável",
+      "contexto": "Valor pago pelo recipiente no mercado, devolvido se a peça voltar ao balcão."
+    },
+    "gluehweintasse": {
+      "A0": "Ein warmes Gefäß aus Keramik auf dem Weihnachtsmarkt.",
+      "B1": "Ein festliches Keramikgefäß mit Henkel, das man auf dem Weihnachtsmarkt als Andenken behalten kann.",
+      "pt": "caneca de vinho quente",
+      "contexto": "A peça de cerâmica usada para bebida quente no Rathausplatz."
+    },
+    "kruste": {
+      "A0": "Sie ist außen am Brot und oft knusprig.",
+      "B1": "Die braune, knusprige Außenschicht eines frisch gebackenen Gebäcks.",
+      "pt": "crosta do pão",
+      "contexto": "A casca dourada e crocante por fora do pão."
+    },
+    "kassenbon": {
+      "A0": "Ein kleiner Zettel nach dem Bezahlen. Darauf steht die Summe.",
+      "B1": "Der gedruckte Beleg, den man nach dem Bezahlen erhält und auf dem alle Posten stehen.",
+      "pt": "recibo de caixa",
+      "contexto": "O papel impresso entregue no caixa com os itens e o total."
+    },
+    "rueckgeld": {
+      "A0": "Man zahlt bar und bekommt diesen Rest zurück.",
+      "B1": "Der Betrag, den man bei Barzahlung herausbekommt, wenn man mehr gegeben hat als die Summe.",
+      "pt": "troco",
+      "contexto": "O dinheiro devolvido quando você paga em espécie um valor maior que a conta."
+    },
+    "lupe": {
+      "A0": "Ein Glas mit Griff. Damit sieht man kleine Zeichen größer.",
+      "B1": "Ein kleines Handglas, mit dem sich winzige Zeichen und Stempel deutlich vergrößern lassen.",
+      "pt": "lupa",
+      "contexto": "A lente de mão usada para ler inscrições bem pequenas."
+    },
+    "laterne": {
+      "A0": "Sie hat Glas und gibt am Abend Licht. Man stellt sie gern ans Fenster.",
+      "B1": "Ein kleines tragbares Gehäuse mit Glas, das abends Licht spendet.",
+      "pt": "lanterna",
+      "contexto": "O objeto de vidro que ilumina a janela quando escurece."
+    },
+    "tuete": {
+      "A0": "Sie ist aus Papier. Man trägt darin Einkäufe nach Hause.",
+      "B1": "Ein leichter Beutel aus Papier, in dem man Einkäufe von der Bäckerei mitnimmt.",
+      "pt": "saco",
+      "contexto": "A embalagem de papel usada na padaria."
+    },
+    "brotform": {
+      "A0": "Sie ist aus Holz. Darin bekommt der Teig seine Gestalt.",
+      "B1": "Ein geschnitztes Holzgefäß, das dem Teig vor dem Backen eine feste Gestalt gibt.",
+      "pt": "forma de pão",
+      "contexto": "O molde de madeira usado antes de assar a massa."
+    },
+    "krater": {
+      "A0": "Eine runde Mulde auf dem Mond.",
+      "B1": "Eine runde Vertiefung auf der Oberfläche eines Himmelskörpers, entstanden durch einen Einschlag.",
+      "pt": "cratera",
+      "contexto": "As marcas circulares visíveis na superfície da Lua pelo telescópio."
+    },
+    "schluesselbund": {
+      "A0": "Viele kleine Metallteile an einem Ring. Damit öffnet man Türen.",
+      "B1": "Ein Ring mit mehreren Metallteilen, mit denen man Haustür, Briefkasten und Werkstatt öffnet.",
+      "pt": "molho de chaves",
+      "contexto": "O conjunto de peças na mesma argola usado para abrir portas."
+    },
+    "salz": {
+      "A0": "Es ist weiß und schmeckt nicht süß. Auf der Brezel liegt es in groben Körnern.",
+      "B1": "Weiße Körner, mit denen man Speisen würzt; auf der Brezel liegen sie besonders grob.",
+      "pt": "sal",
+      "contexto": "O tempero branco em grãos por cima da Brezel."
+    },
+    "lauge": {
+      "A0": "Eine gefährliche Flüssigkeit. Die Brezel kommt kurz hinein und wird später braun.",
+      "B1": "Eine ätzende Lösung, in die man das Gebäck wenige Sekunden taucht, damit es beim Backen braun glänzt.",
+      "pt": "solução de soda (da Brezel)",
+      "contexto": "O banho rápido que deixa a Brezel marrom e brilhante; pede luvas e óculos."
+    },
+    "handschuh": {
+      "A0": "Man trägt ihn an der Hand. Im Winter hält er warm.",
+      "B1": "Ein Kleidungsstück für die Hand, das sie vor Kälte oder vor gefährlichen Stoffen schützt.",
+      "pt": "luva",
+      "contexto": "Protege a mão, no frio ou no banho de soda da padaria."
+    },
+    "schuerze": {
+      "A0": "Man bindet sie vorne um. Beim Backen bleibt die Kleidung sauber.",
+      "B1": "Ein Stück Stoff, das man vor dem Körper bindet, damit Mehl und Fett nicht auf die Kleidung kommen.",
+      "pt": "avental",
+      "contexto": "O pano amarrado na frente do corpo, pendurado no gancho da padaria."
+    },
+    "rezept": {
+      "A0": "Darauf steht, wie viel Mehl und Wasser man braucht und was man zuerst macht.",
+      "B1": "Eine Anleitung mit Zutaten, Mengen und Schritten, nach der man ein Gericht zubereitet.",
+      "pt": "receita",
+      "contexto": "O cartão com quantidades e passos, preso na parede da padaria."
+    },
+    "waage": {
+      "A0": "Damit sieht man, wie schwer etwas ist.",
+      "B1": "Ein Gerät, das das Gewicht von Zutaten oder Waren in Gramm oder Kilo anzeigt.",
+      "pt": "balança",
+      "contexto": "Mostra quantos gramas a farinha pesa antes de sovar."
+    }
+  },
+  "grupos": [
+    [
+      "Brot",
+      "Brezel",
+      "Mehl",
+      "Teig",
+      "Hefe"
+    ],
+    [
+      "Apfel",
+      "Erdbeere",
+      "Birne",
+      "Traube"
+    ],
+    [
+      "Stern",
+      "Mond",
+      "Planet",
+      "Teleskop"
+    ],
+    [
+      "Tasse",
+      "Becher",
+      "Hammer",
+      "Holz"
+    ],
+    [
+      "Hund",
+      "Leine",
+      "Decke",
+      "Napf"
+    ]
+  ],
+  "perfis": [
+    {
+      "npc": "frau-hug",
+      "assuntos": [
+        "pao",
+        "padaria",
+        "panificacao",
+        "backerei",
+        "backen"
+      ],
+      "raizes": [
+        "brot",
+        "bröt",
+        "brezel",
+        "mehl",
+        "teig",
+        "hefe",
+        "back",
+        "kruste",
+        "sauerteig",
+        "brötchen",
+        "kuchen",
+        "waage",
+        "wiegen",
+        "lauge",
+        "schürze",
+        "rezept",
+        "salz"
+      ],
+      "trabalho": "muensterplatz",
+      "modalidades": [
+        "pedido-falado",
+        "compra-entrega",
+        "pedido-escrito"
+      ],
+      "motivo": "Uma cliente deixou uma encomenda. Frau Hug precisa separar o pedido.",
+      "sucesso": "Ela completa o recado e separa a encomenda para a cliente.",
+      "reparo": "Ela corrige o recado antes de separar a encomenda, sem deixar a cliente esperando."
+    },
+    {
+      "npc": "frau-yilmaz",
+      "assuntos": [
+        "fruta",
+        "frutas",
+        "obst",
+        "feira",
+        "markt",
+        "hortifruti"
+      ],
+      "raizes": [
+        "apfel",
+        "äpfel",
+        "birne",
+        "erdbeer",
+        "obst",
+        "traube",
+        "kirsche",
+        "gemüse",
+        "korb",
+        "tomate",
+        "kartoffel",
+        "gurke"
+      ],
+      "trabalho": "muensterplatz",
+      "modalidades": [
+        "compra-entrega",
+        "pedido-falado",
+        "identificar"
+      ],
+      "motivo": "Uma cesta já está reservada. Frau Yilmaz confere o recado do freguês antes de organizar a entrega.",
+      "sucesso": "Ela termina de conferir a cesta e deixa o recado junto dela.",
+      "reparo": "Ela ajusta o recado e termina de conferir a cesta com você."
+    },
+    {
+      "npc": "herr-meier",
+      "assuntos": [
+        "feira",
+        "markt",
+        "comercio",
+        "compras",
+        "preis"
+      ],
+      "raizes": [
+        "preis",
+        "wechselgeld",
+        "geld",
+        "kasse",
+        "angebot",
+        "quittung",
+        "rabatt",
+        "wiegen",
+        "gewicht",
+        "sack",
+        "tüte"
+      ],
+      "trabalho": "muensterplatz",
+      "modalidades": [
+        "pedido-escrito",
+        "compra-entrega"
+      ],
+      "motivo": "Herr Meier está conferindo as anotações do caixa antes da próxima entrega.",
+      "sucesso": "A anotação fica pronta; ele guarda o papel junto ao caixa.",
+      "reparo": "Ele ajusta a anotação para não haver engano na próxima entrega."
+    },
+    {
+      "npc": "astro-albrecht",
+      "assuntos": [
+        "astronomia",
+        "astronomie",
+        "observatorio",
+        "sternwarte",
+        "ceu",
+        "espaco"
+      ],
+      "raizes": [
+        "stern",
+        "planet",
+        "mond",
+        "krater",
+        "teleskop",
+        "linse",
+        "galax",
+        "sonne",
+        "jupiter",
+        "himmel",
+        "umlaufbahn"
+      ],
+      "trabalho": "observatorio",
+      "modalidades": [
+        "escuta",
+        "descrever",
+        "pedido-escrito"
+      ],
+      "motivo": "Antes da visita de uma turma, Dr. Albrecht prepara uma explicação para as crianças.",
+      "sucesso": "Ela anota o termo para a explicação da próxima visita.",
+      "reparo": "Ela completa a anotação e mostra como vai explicar o assunto às crianças."
+    },
+    {
+      "npc": "astro-vogt",
+      "assuntos": [
+        "biblioteca",
+        "bibliothek",
+        "livro",
+        "literatura",
+        "leitura"
+      ],
+      "raizes": [
+        "buch",
+        "büch",
+        "seite",
+        "regal",
+        "ausleih",
+        "bibliothek",
+        "roman",
+        "lese",
+        "lesen",
+        "karte",
+        "katalog"
+      ],
+      "trabalho": "biblioteca",
+      "modalidades": [
+        "pedido-escrito",
+        "identificar"
+      ],
+      "motivo": "Herr Brenner está atualizando as etiquetas para que os leitores encontrem o que procuram.",
+      "sucesso": "Ele guarda a anotação com as novas etiquetas.",
+      "reparo": "Ele corrige a anotação antes de guardar as etiquetas."
+    },
+    {
+      "npc": "frau-keller",
+      "assuntos": [
+        "casa",
+        "wohnen",
+        "familia",
+        "tier",
+        "animais",
+        "passeio",
+        "caes"
+      ],
+      "raizes": [
+        "hund",
+        "hünd",
+        "leine",
+        "napf",
+        "näpf",
+        "decke",
+        "tasse",
+        "becher",
+        "wohnung",
+        "fenster",
+        "schlüssel",
+        "garten",
+        "spazier",
+        "fütter"
+      ],
+      "trabalho": "casa",
+      "modalidades": [
+        "identificar",
+        "descrever",
+        "pedido-falado"
+      ],
+      "motivo": "Frau Keller está organizando as coisas de casa e pede sua ajuda com um pequeno recado.",
+      "sucesso": "Ela guarda o recado e agradece a ajuda.",
+      "reparo": "Ela explica como completar o recado e guarda a versão corrigida."
+    },
+    {
+      "npc": "toni-wehrle",
+      "assuntos": [
+        "artesanato",
+        "handwerk",
+        "holz",
+        "weihnachtsmarkt",
+        "natal",
+        "lembranca"
+      ],
+      "raizes": [
+        "holz",
+        "schnitz",
+        "kuckuck",
+        "uhr",
+        "werkzeug",
+        "hammer",
+        "hämmer",
+        "tasse",
+        "becher",
+        "maske",
+        "pfand",
+        "keramik"
+      ],
+      "trabalho": "rathausplatz",
+      "modalidades": [
+        "identificar",
+        "descrever",
+        "pedido-escrito"
+      ],
+      "motivo": "Toni está preparando as etiquetas das peças da banca.",
+      "sucesso": "Ele guarda a anotação no caderno das peças e volta à bancada.",
+      "reparo": "Ele ajusta a anotação no caderno antes de voltar à bancada."
+    },
+    {
+      "npc": "frau-sommer",
+      "assuntos": [
+        "oficina",
+        "werkstatt",
+        "relogio",
+        "reparo",
+        "handwerk"
+      ],
+      "raizes": [
+        "uhr",
+        "pendel",
+        "zahnrad",
+        "feder",
+        "schraub",
+        "werkzeug",
+        "hammer",
+        "hämmer",
+        "draht",
+        "lupe"
+      ],
+      "trabalho": "werkstatt",
+      "modalidades": [
+        "identificar",
+        "pedido-escrito",
+        "descrever"
+      ],
+      "motivo": "Frau Sommer faz o inventário de uma bandeja antes de começar um conserto.",
+      "sucesso": "Ela anota o termo e põe o recado na bandeja.",
+      "reparo": "Ela ajusta a anotação para não misturar as peças."
+    }
+  ],
+  "agendas": {
+    "frau-hug": {
+      "dias": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "de": 7.5,
+      "ate": 13,
+      "lugar": "muensterplatz",
+      "faz": "atendendo na banca da padaria",
+      "evento": "muenstermarkt"
+    },
+    "astro-vogt": {
+      "dias": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "de": 10,
+      "ate": 17,
+      "lugar": {
+        "id": "biblioteca",
+        "nome": "Stadtbibliothek, sala de leitura",
+        "de": "Stadtbibliothek"
+      },
+      "faz": "organizando as etiquetas"
+    },
+    "astro-albrecht": {
+      "dias": [
+        3,
+        5,
+        6
+      ],
+      "de": 17,
+      "ate": 21,
+      "lugar": {
+        "id": "observatorio",
+        "nome": "observatório popular",
+        "de": "Sternwarte"
+      },
+      "faz": "preparando a visita ao observatório"
+    }
+  }
+}
