@@ -364,15 +364,16 @@
       "title": "Roadmap de fronteira (#137)",
       "wave": 4,
       "depends": [],
-      "state": "documentação t1–t4 entregue na integração #137 (D-95…D-102); t5 revisão factual pendente; execução/uso de G1–G5 ainda a aferir",
+      "state": "documentação t1–t4 entregue e revisão factual t5 concluída (D-95…D-102; laudo em docs/reviews/2026-12-04-roadmap-fronteira.md); execução/uso de G1–G5 ainda a aferir",
       "spec": "docs/specs/W25-roadmap-fronteira.md",
       "branch": "mission/137",
       "prs": [
         306,
         307,
-        320
+        320,
+        336
       ],
-      "next": "disparar a missão nº 1 (M1, portão de qualidade) de docs/missoes-propostas.md após a revisão t5 e integração final da #137"
+      "next": "integrar #137 na main (preservando W22–W24/D-88…D-94/RPG e lex.test.ts da main) e disparar M1 (portão de qualidade) de docs/missoes-propostas.md"
     }
   ]
 }
