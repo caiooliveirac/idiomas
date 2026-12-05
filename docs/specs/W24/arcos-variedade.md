@@ -10,9 +10,9 @@
 
 | Sessões propostas | Cena e escolha | O que aparece ao retomar |
 |---|---|---|
-| A volta e o recado | Dar a volta com Meier e Flocke, ou ir direto ao banco. No recado seguinte, escolher ouvir Meier ou só receber notícias no diário, com Flocke já atendida. | O banco conhecido, o atendimento confirmado e o canal escolhido para o reencontro. |
-| A soleira | Buscar uma manta por conta própria, pedir uma emprestada, ou deixar a ideia passar. Meier pode oferecer mudar o encontro para a porta se Flocke preferir ficar em casa. | A procedência da manta, se usada. O diário guarda o encontro, a remarcação ou a recusa. |
-| A próxima volta | Conversar no banco ou à porta, ou fechar pelo diário. Escolher se as duas partes querem deixar aberta a possibilidade de novos convites. | O combinado final e a lembrança do que de fato aconteceu. |
+| 1 e 2 · A volta e o recado | Dar a volta com Meier e Flocke, ou ir direto ao banco. No recado seguinte, escolher ouvir Meier ou só receber notícias no diário, com Flocke já atendida. | O banco conhecido, o atendimento confirmado e o canal escolhido para o reencontro. |
+| 3 e 4 · A soleira | Buscar uma manta por conta própria, pedir uma emprestada, ou deixar a ideia passar. Meier pode oferecer mudar o encontro para a porta se Flocke preferir ficar em casa. | A procedência da manta, se usada. O diário guarda o encontro, a remarcação ou a recusa. |
+| 5 · A próxima volta | Conversar no banco ou à porta, ou fechar pelo diário. Escolher se as duas partes querem deixar aberta a possibilidade de novos convites. | O combinado final e a lembrança do que de fato aconteceu. |
 
 **Língua em uso.** „An der Bank oder vor der Tür?“ (*No banco ou na frente da porta?*) Entender ou responder à pergunta define onde o jogador pode encontrar Meier. A decisão também aparece no mapa da praça, com glosa em português até o A2 e opção guiada.
 
