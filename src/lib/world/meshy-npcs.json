@@ -29,10 +29,15 @@
     "size": 0.36,
     "offset": [
      0,
-     0.1,
-     0.02
+     0.17,
+     0.03
     ],
-    "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, small round wicker basket with a handle, full of bright red strawberries, single object, no base, no hand"
+    "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, small round wicker basket with a handle, full of bright red strawberries, single object, no base, no hand",
+    "rot": [
+     3.14159,
+     0,
+     0
+    ]
    }
   ]
  },
@@ -339,7 +344,7 @@
     "offset": [
      0,
      0.1,
-     0.04
+     0.07
     ],
     "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, big golden-brown German pretzel (Brezel) with coarse salt, single object, no base, no hand"
    }
