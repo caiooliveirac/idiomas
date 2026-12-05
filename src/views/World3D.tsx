@@ -35,6 +35,8 @@ import { glossForLine } from '../lib/rpg/curriculum'
 import * as store from '../lib/store'
 import { today } from '../lib/text'
 import { isNew } from '../lib/fsrs'
+import { Talk } from './world3d/talk/Talk'
+import { canTalk, talkStatus, type TalkStatus } from '../lib/speech/convai'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
@@ -280,6 +282,13 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   // porta: vai direto para a transição, sem conversa
   useEffect(() => { if (talk?.kind === 'station' && cur?.go && play) { const c = cur; setTalk(null); openGo(c.go!, c.name) } }, [talk, play])
   // tocar num morador na vitrine já entra no jogo, com a conversa aberta
+  // D-93: conversa livre por voz com o NPC âncora deste ponto (persona no servidor); a pessoa da aventura tem prioridade
+  const [talkS, setTalkS] = useState<TalkStatus | null>(null)
+  useEffect(() => { void talkStatus().then(setTalkS) }, [])
+  const [chat, setChat] = useState<{ npc: string; name: string } | null>(null)
+  const anchor = !cur || cur.kind === 'station' ? null
+    : [questHere ? quest!.npc! : '', ...Object.keys(QUEST_MARK).filter(k => QUEST_MARK[k] === cur.id), cur.id].find(k => k && canTalk(talkS, p.code, k)) || null
+  useEffect(() => { if (!talk) setChat(null) }, [talk])
   useEffect(() => { if (talk && !play) { setPlayS(true); try { localStorage.setItem(PLAY, '1') } catch { /* sem storage */ } } }, [talk])
 
   // balão sobre a cabeça, preso ao ponto do mundo
@@ -412,7 +421,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             )}
 
             {/* opções da conversa */}
-            {talk && cur && cur.kind !== 'station' && (
+            {talk && chat && (
+              <Talk code={p.code} npc={chat.npc} name={chat.name} level={app.global.langs[p.code]?.level} font={lang?.font} tap={tap}
+                ctx={{ cena: curNpc ? curNpc.npc.line : curMission?.line, missao: questHere ? `${quest!.title}: ${quest!.step}` : '' }}
+                onClose={() => setChat(null)} />
+            )}
+            {talk && !chat && cur && cur.kind !== 'station' && (
               <div className="hud-panel hud-dialog" aria-live="polite">
                 <div className="flex gap-2.5 items-start">
                   <span className="hud-portrait sm"><Icon n={markIcon(cur)} size={20} /></span>
@@ -435,6 +449,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                   {act && <button className="btn sm y" onClick={act.run}>{act.label}</button>}
                   {questHere && <button className="btn sm y" onClick={() => { setTalk(null); setWin('adv') }}><Icon n="quest" size={15} />{quest!.estado === 'nova' ? 'Aventura nova' : 'Aventura'}</button>}
                   {line && <button className="btn sm hud-ghost" onClick={() => say(line)} aria-label="Ouvir a fala"><Icon n="sound" size={16} />Ouvir</button>}
+                  {anchor && <button className="btn sm hud-ghost" onClick={() => setChat({ npc: anchor, name: cur.name })}><Icon n="mic" size={16} />Conversar</button>}
                   <button className="btn sm hud-ghost" onClick={bye}>Até logo</button>
                 </div>
               </div>
