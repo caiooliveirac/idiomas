@@ -12,7 +12,7 @@ const concept = resolve(__dirname, '../../docs/arte/conceitos/A-diorama-pintado.
 const HIDE = 'body *:not(canvas){visibility:hidden!important} canvas{visibility:visible!important}'
 mkdirSync(out, { recursive: true })
 ;(async () => {
-  for (const mode of ['desktop', 'celular']) {
+  for (const mode of (process.env.MODOS || 'desktop,celular').split(',')) {
     const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
     const ctx = mode === 'celular' ? await b.newContext({ ...devices['iPhone 13'] }) : await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
     const p = await ctx.newPage(); p.setDefaultTimeout(400000)

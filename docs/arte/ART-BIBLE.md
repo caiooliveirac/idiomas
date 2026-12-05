@@ -95,9 +95,13 @@ Saturação média, valores claros na luz e frios na sombra. Preto puro e branco
 
 ## 9. Câmera
 
-- Semi-isométrica de diorama: inclinação 40° a 50°, campo de visão estreito (35° a 40°), jogador ocupando ~12% da altura da tela.
+- Manda o conceito A (escolhido pelo Caio em 05/12): câmera baixa, quase na altura de um segundo andar, inclinação 22° a 26°, olhando para a fileira de fachadas, com telhados, céu e o Münster no quadro. Nada de vista de cima.
+- Campo de visão 35° a 40°; jogador com 16% a 18% da altura da tela, no terço de baixo, de costas, como no conceito.
+- No celular em pé a inclinação sobe no máximo a 30° para caber a largura.
+- Prédio ou árvore entre a câmera e o jogador some ou fica transparente; nunca uma parede em primeiro plano.
 - Desfoque leve nas bordas (tilt-shift) só no computador, opcional.
 - Enquadramento de conversa (PR #396) mantém a mesma luz e o mesmo estilo; nada de fundo cinza.
+- Captura de 05/12 (`docs/capturas/visual/2026-12-05-vitrine-1/desktop-vs-conceito.jpg`) mostra o erro a evitar: câmera alta e longe, Turnhalle em primeiro plano, fachadas fora do quadro.
 
 ## 10. Animação
 
