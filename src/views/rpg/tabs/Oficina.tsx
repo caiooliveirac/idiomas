@@ -83,14 +83,15 @@ function ConsertoView({ c, o, inv, skills, sk, dia, msg, setMsg, onBack, apply }
           <p className="text-[15px]"><b>O que quebrou?</b> <span className="text-[12.5px] text-muted">A peça custa {c.peca.preco} € ({c.peca.pt}).</span></p>
           {c.causas.map((x, i) => (
             <button key={i} lang="de" className="btn text-left justify-start" disabled={a.erradas.includes(i) || i === fora} onClick={() => {
+              const registra = () => logEvent({ kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `oficina/${c.id}`, hints: trad || a.erradas.length ? 1 : 0, meta: { rpg: 'skills-oficina', tipo: trad || a.erradas.length ? 'assistida' : 'independente', tentativas: a.erradas.length + 1, unidades: '' } }, 'de')
               const r = diagnosticar(o, skills, inv, WORLD_CATALOG, c, i)
               if (r.ok === false) {
                 // sem dinheiro: a Frau Sommer adianta a peça, só se a causa estiver certa (senão, só avisa)
-                const f = diagnosticarFiado(o, c, i)
-                if (f && count(inv, 'euro') < c.peca.preco) { apply(f, inv, skills, `Diagnóstico certo. A Frau Sommer adianta a peça (${c.peca.preco} €) e desconta na entrega.`); return }
+                const f = count(inv, 'euro') < c.peca.preco ? diagnosticarFiado(o, skills, c, i) : null
+                if (f) { registra(); apply(f.o, inv, f.skills, `Diagnóstico certo. A Frau Sommer adianta a peça (${c.peca.preco} €) e desconta na entrega.`); return }
                 setMsg(r.motivo.startsWith('a peça custa') ? 'Não era isso. Sem dinheiro para a peça, a Frau Sommer só adianta quando o diagnóstico está certo.' : r.motivo); return
               }
-              if (r.o.andamento[c.id]?.diagnostico !== undefined) logEvent({ kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `oficina/${c.id}`, hints: trad || a.erradas.length ? 1 : 0, meta: { rpg: 'skills-oficina', tipo: trad || a.erradas.length ? 'assistida' : 'independente', tentativas: a.erradas.length + 1, unidades: '' } }, 'de')
+              if (r.o.andamento[c.id]?.diagnostico !== undefined) registra()
               apply(r.o, r.inv, r.skills, r.msg)
             }}>
               <span>{x.de}{(trad || a.erradas.includes(i)) && <span className="block text-[12.5px] text-muted">{x.pt}</span>}{i === fora && <span className="block text-[12.5px] text-muted">descartada pela Frau Sommer (Investigação 2)</span>}</span>

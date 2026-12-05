@@ -31,7 +31,7 @@ export const OFICIOS: Oficio[] = [
   {
     id: 'restaurador', nome: 'Restaurador', skill: 'fabricacao',
     mestre: { npc: 'frau-sommer', nome: 'Frau Sommer', lugar: 'oficina na Konviktstraße' },
-    teste: { texto: 'fazer 2 consertos sem passo fora de ordem', conta: p => p.skills.fabricacao?.length || 0, precisa: 2 },
+    teste: { texto: 'fazer 2 consertos sem passo fora de ordem', conta: p => (p.skills.fabricacao || []).filter(k => k.startsWith('oficina:') && k.endsWith(':montagem')).length, precisa: 2 },
   },
   {
     id: 'comerciante', nome: 'Comerciante', skill: 'barganha',

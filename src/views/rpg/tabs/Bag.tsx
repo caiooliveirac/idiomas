@@ -1,11 +1,256 @@
-// Aba Bolsa: inventário, carteira e coleção (frente "coleções, loot e economia").
+// Aba Bolsa (frente "coleções, loot e economia"): a ronda pela cidade, a feira, os álbuns e a bolsa.
+// As regras moram em src/lib/rpg/economia.ts e o conteúdo em src/lib/rpg/packs/loot.ts; esta tela só desenha.
+// Ler resolve a ação (placa, vitrine, aviso, proposta do colecionador); a evidência vai para o log W01 como
+// roleplay_turn 'done', sem XP (D-84/D-91), independente só na 1ª tentativa sem tradução.
+import { useMemo, useState } from 'react'
 import { Icon } from '../../world3d/hud/icons'
-import type { Inventory } from '../../../lib/rpg/items'
+import { app } from '../../../state'
+import { speak } from '../../../lib/claude'
+import { logEvent } from '../../../lib/events'
+import { TapText } from '../../WordSheet'
+import { glossForLine } from '../../../lib/rpg/curriculum'
+import { count, type Inventory, type OpResult } from '../../../lib/rpg/items'
 import { progress } from '../../../lib/rpg/collections'
 import { MAP_COLLECTION } from '../../../lib/rpg/pilot'
-import { WORLD_CATALOG } from '../../../lib/rpg/stories'
+import { shuffled } from '../../../lib/rpg/pilotLines'
+import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
+import { registrar, type Provenance } from '../../../lib/rpg/provenance'
+import { nivel, SKILLS, type SkillLog } from '../../../lib/rpg/skills'
+import {
+  acharChave, bancaDoDia, chaveDevolvida, colecoes, comprado, comprar, deixarKiste, devolverChave, escondidoAberto, fotografar,
+  kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
+} from '../../../lib/rpg/economia'
+import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
 
-export function Bag({ inv }: { inv: Inventory }) {
+const CAT = WORLD_CATALOG
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const spotNome = (id: string) => LOOT_SPOTS.find(s => s.id === id)?.nome || id
+const glosa = (id: string) => CAT.get(id)?.glosa || id
+const semIsso = (t: string) => t.replace(/^Isso: /, '')
+
+export interface BagProps {
+  inv: Inventory
+  prov?: Provenance
+  skills?: SkillLog
+  /** grava inventário, procedência e skills (a Aventura salva) */
+  onChange?: (inv: Inventory, prov: Provenance, skills: SkillLog) => void
+  /** um NPC guarda um fato (bonds.lembrar) */
+  onLembrar?: (npc: string, fato: string) => void
+}
+
+type Sub = 'rua' | 'feira' | 'albuns' | 'bolsa'
+type Open = { key: string; fala: LootFala; then: (assistida: boolean, tentativas: number) => void }
+
+export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagProps) {
+  const [sub, setSub] = useState<Sub>(onChange ? 'rua' : 'bolsa')
+  const [open, setOpen] = useState<Open | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [lidoFaller, setLidoFaller] = useState<string | null>(null)
+  const [lidoAviso, setLidoAviso] = useState(false)
+  // traduzir ou tocar numa palavra da placa conta como ajuda: a leitura sai como assistida
+  const [kisteAjuda, setKisteAjuda] = useState(false)
+  const dia = hoje()
+  const aval = nivel(skills, 'avaliacao')
+
+  // aplica uma operação, registra a procedência do que chegou e conta a ação para as skills
+  const apply = (r: OpResult, origem: { lugar: string; com?: string }, treino?: { chave: string; skills: string[] }, okMsg?: string) => {
+    if (r.ok === false) { setMsg(r.motivo); return false }
+    if (r.repetida) return true
+    const pv = registrar(prov, inv, r.inv, CAT, { quando: dia, lugar: origem.lugar, regiao: 'de-altstadt', quest: 'loot', titulo: 'Achados de Freiburg', com: origem.com })
+    let sk = skills
+    if (treino) {
+      sk = treinar(skills, treino.chave, treino.skills)
+      const subiu = SKILLS.filter(x => nivel(sk, x.id) > nivel(skills, x.id))
+      if (subiu.length) okMsg = `${okMsg ? okMsg + ' ' : ''}${subiu.map(x => `${x.nome} subiu para ${nivel(sk, x.id)}.`).join(' ')}`
+    }
+    onChange?.(r.inv, pv, sk)
+    const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
+    setMsg([okMsg, ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => id === 'euro' ? `${d} €` : `${d > 1 ? d + '× ' : ''}${glosa(id)}`).join(', ') + '.' : ''].filter(Boolean).join(' ') || null)
+    return true
+  }
+  const evid = (key: string, assistida: boolean, tentativas: number) => logEvent({
+    kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `loot/${key}`, hints: assistida ? 1 : 0,
+    meta: { rpg: 'loot', tipo: !assistida && tentativas === 1 ? 'independente' : 'assistida', tentativas, unidades: '' },
+  }, 'de')
+
+  if (open) return <LootChallenge key={open.key} fala={open.fala} onBack={() => setOpen(null)} onDone={(a, t) => { evid(open.key, a, t); setOpen(null); open.then(a, t) }} />
+
+  const euros = count(inv, 'euro')
+  const k = kisteDoDia(dia)
+  const banca = bancaDoDia(dia)
+  const faller = fallerDoDia(dia)
+  const mosaicos = escondidoAberto(inv) ? [...MOSAICOS, MOSAICO_ESCONDIDO] : MOSAICOS
+  const cols = colecoes(inv)
+  const temChave = count(inv, 'loot-schluessel') > 0
+
+  return (
+    <div className="grid gap-3">
+      {onChange && <div className="seg" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+        <button aria-pressed={sub === 'rua'} onClick={() => { setSub('rua'); setMsg(null) }}>Rua</button>
+        <button aria-pressed={sub === 'feira'} onClick={() => { setSub('feira'); setMsg(null) }}>Feira e antiquário</button>
+        <button aria-pressed={sub === 'albuns'} onClick={() => { setSub('albuns'); setMsg(null) }}>Álbuns{cols.some(c => c.completa && count(inv, c.def.produto) === 0 && !inv.ops.includes(`montar:${c.def.id}`)) ? ' ·' : ''}</button>
+        <button aria-pressed={sub === 'bolsa'} onClick={() => { setSub('bolsa'); setMsg(null) }}>Inventário</button>
+      </div>}
+      {msg && <p className="text-[14px] rounded-lg px-3 py-2 border">{msg}</p>}
+
+      {sub === 'rua' && <>
+        <p className="text-[13px] text-muted">Freiburg, cidade velha · hoje. O que está na rua muda todo dia; volte amanhã.</p>
+        <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Uma caixa na calçada · {spotNome(k.spot)}</h3>
+          {kisteFeita(inv, dia) ? <p className="text-[14px] text-muted">Você já passou pela caixa de hoje. Amanhã aparece outra, em outra rua.</p> : <>
+            <p className="text-[14px]">Dentro: {k.item ? glosa(k.item) : 'coisas variadas'}. Uma placa de papelão diz:</p>
+            <Placa texto={k.schild} traducao={k.schildPt} onAjuda={() => setKisteAjuda(true)} />
+            <div className="flex flex-wrap gap-2">
+              <button className="btn" onClick={() => {
+                if (k.livre) { if (apply(pegarKiste(inv, dia, CAT), { lugar: spotNome(k.spot) })) evid(`kiste/${dia}`, kisteAjuda, 1) }
+                else { apply(deixarKiste(inv, dia, CAT), { lugar: spotNome(k.spot) }); setMsg(`Uma moradora aparece na janela: „Hallo! Das ist nicht zu verschenken!" (Ei, isso não é para doar!) Você devolve tudo. ${semIsso(k.porque[1])}`) }
+              }}><Icon n="bag" size={18} /> Pegar</button>
+              <button className="btn ghost" onClick={() => {
+                apply(deixarKiste(inv, dia, CAT), { lugar: spotNome(k.spot) })
+                if (k.livre) setMsg(`Era de graça. ${semIsso(k.porque[0])} Amanhã tem outra caixa.`)
+                else { evid(`kiste/${dia}`, kisteAjuda, 1); setMsg(`Boa leitura. ${semIsso(k.porque[1])}`) }
+              }}>Deixar</button>
+            </div>
+          </>}
+        </section>
+
+        <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Gerberau, junto ao Bächle</h3>
+          {chaveDevolvida(inv) ? <p className="text-[14px] text-muted">A água corre limpa. As chaves já voltaram para a Frau Pfaff.</p>
+            : temChave ? <>
+              <p className="text-[14px]">Você está com um molho de chaves de chaveiro vermelho. Na porta da padaria da Münsterplatz há um aviso.</p>
+              {!lidoAviso ? <button className="btn justify-start" onClick={() => setOpen({ key: 'chave/aviso', fala: AVISO_CHAVE, then: () => setLidoAviso(true) })}><Icon n="book" size={18} /> Ler o aviso da padaria</button>
+                : <button className="btn justify-start" onClick={() => { if (apply(devolverChave(inv, CAT), { lugar: 'Bäckerei Pfaff', com: 'loot-frau-pfaff' }, undefined, '„Meine Schlüssel! Danke!" A Frau Pfaff paga o Finderlohn.')) onLembrar?.('loot-frau-pfaff', 'loot-chaves') }}><Icon n="door" size={18} /> Entregar as chaves na padaria</button>}
+            </> : <>
+              <p className="text-[14px]">Algo brilha no fundo do riacho estreito: um molho de chaves.</p>
+              <button className="btn justify-start" onClick={() => apply(acharChave(inv, CAT), { lugar: 'Gerberau, no Bächle' })}><Icon n="bag" size={18} /> Pegar as chaves (cuidado para não pisar no Bächle)</button>
+            </>}
+        </section>
+
+        <section className="grid gap-2">
+          <h3 className="display text-[17px]">Mosaicos da calçada</h3>
+          <p className="text-[13px] text-muted">Em Freiburg, muitas lojas têm na calçada um mosaico de pedrinhas com o símbolo do ofício. Às vezes a loja mudou, e a vitrine conta a história.</p>
+          {mosaicos.map(m => count(inv, m.item) > 0 || (count(inv, 'loot-mosaik-heft') > 0 && m !== MOSAICO_ESCONDIDO)
+            ? <p key={m.item} className="flex gap-2 items-baseline text-[14px]"><Icon n="check" size={15} />{spotNome(m.spot)}: {m.glosa}</p>
+            : <button key={m.item} className="btn justify-start text-left" onClick={() => setOpen({ key: `mosaico/${m.item}`, fala: m.fala, then: () => apply(fotografar(inv, m.item, CAT), { lugar: spotNome(m.spot) }, { chave: `loot:mosaico:${m.item}`, skills: ['investigacao'] }, 'Foto tirada para o caderno.') })}>
+              <Icon n="map" size={18} /><span>{m === MOSAICO_ESCONDIDO ? 'Lado sul do Münster: um mosaico que quase ninguém vê' : `${spotNome(m.spot)}: um mosaico na calçada`}<span className="block text-[12.5px] text-muted">ler a vitrine e fotografar</span></span>
+            </button>)}
+        </section>
+      </>}
+
+      {sub === 'feira' && <>
+        <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Banca da Frau Wössner · Augustinerplatz</h3>
+          <p className="text-[13px] text-muted">Hoje ela tem estes postais da mesma letra, assinados "Greta". Amanhã serão outros.</p>
+          {banca.map(o => {
+            const p = POSTAIS.find(x => x.item === o.item)!
+            const ja = comprado(inv, dia, o.item)
+            return <button key={o.item} className="btn justify-start text-left" disabled={ja || euros < o.preco}
+              onClick={() => apply(comprar(inv, dia, o.item, CAT), { lugar: 'banca da Frau Wössner', com: 'loot-frau-woessner' })}>
+              <Icon n="bag" size={18} /><span>Postal: {p.pt.slice(2)} · {o.preco} €{count(inv, o.item) > 0 ? <span className="block text-[12.5px] text-muted">você já tem {count(inv, o.item)}</span> : null}
+                {ja ? <span className="block text-[12.5px] text-muted">comprado hoje</span> : euros < o.preco ? <span className="block text-[12.5px] text-muted">dinheiro insuficiente: venda algo ao Herr Brandt ou procure nas caixas da rua</span> : null}</span>
+            </button>
+          })}
+        </section>
+
+        <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">{WORLD_NPCS['loot-herr-faller']?.nome}, colecionador</h3>
+          {trocou(inv, dia) ? <p className="text-[14px] text-muted">Vocês já trocaram hoje. „Bis morgen!"</p>
+            : lidoFaller !== dia ? <button className="btn justify-start" onClick={() => setOpen({ key: `faller/${dia}`, fala: fallerFala(faller.quer, faller.tem), then: () => setLidoFaller(dia) })}><Icon n="chat" size={18} /> Ouvir o que ele propõe</button>
+            : <>
+              <p className="text-[14px]">Ele dá {faller.tem.pt} e quer {faller.quer.pt}.{count(inv, faller.quer.item) === 1 ? ' Atenção: é o único que você tem, e vai faltar no álbum.' : ''}</p>
+              <button className="btn justify-start text-left" disabled={count(inv, faller.quer.item) === 0} onClick={() => {
+                if (apply(trocar(inv, dia, CAT), { lugar: 'banca da Frau Wössner', com: 'loot-herr-faller' }, { chave: `loot:troca:${faller.quer.item}>${faller.tem.item}`, skills: ['barganha'] }, '„Abgemacht!"')) onLembrar?.('loot-herr-faller', 'loot-troca')
+              }}><Icon n="roll" size={18} /><span>Trocar{count(inv, faller.quer.item) === 0 ? <span className="block text-[12.5px] text-muted">você não tem {faller.quer.pt}</span> : null}</span></button>
+            </>}
+        </section>
+
+        <section className="card p-3 grid gap-2">
+          <h3 className="display text-[17px]">Antiquariat Brandt · vender</h3>
+          <p className="text-[13px] text-muted">{aval >= 1 ? 'Com Avaliação, você recusa a primeira oferta e ele paga 50% a mais.' : 'Ele paga o preço de balcão. Quem sabe avaliar (Avaliação 1) recusa a primeira oferta e recebe mais.'} Fotos, chaves e itens de missão não se vendem.</p>
+          {vendaveis(inv).length === 0 ? <p className="text-[14px] text-muted">Nada que ele compre na sua bolsa agora.</p>
+            : vendaveis(inv).map(id => <button key={id} className="btn justify-start text-left" onClick={() => apply(vender(inv, id, aval, CAT), { lugar: 'Antiquariat Brandt', com: 'herr-brandt' }, { chave: `loot:venda:${id}`, skills: ['avaliacao'] })}>
+              <Icon n="diamond" size={18} /><span>Vender {glosa(id)} · {oferta(id, aval)} €<span className="block text-[12.5px] text-muted">você tem {count(inv, id)}{id.startsWith('loot-karte-') ? ' · o álbum completo vale bem mais que os cinco soltos' : ''}</span></span>
+            </button>)}
+        </section>
+      </>}
+
+      {sub === 'albuns' && <>
+        {cols.map(c => {
+          const pronto = count(inv, c.def.produto) > 0
+          // montado antes e vendido: a montagem é uma só (id fixo), então não se oferece de novo
+          const jaMontou = !pronto && inv.ops.includes(`montar:${c.def.id}`)
+          return <section key={c.def.id} className="card p-3 grid gap-2">
+            <h3 className="display text-[17px]">{c.def.nome} · {pronto ? c.def.pecas.length : c.tem.length}/{c.def.pecas.length}</h3>
+            <ul className="grid gap-1.5">
+              {c.def.pecas.map(p => {
+                const tem = pronto || c.tem.includes(p.item), n = count(inv, p.item)
+                return <li key={p.item} className="flex gap-2 items-baseline text-[14px]"><Icon n={tem ? 'check' : 'lock'} size={15} /><span>{tem ? glosa(p.item) : `Falta · ${p.pista}`}{n > 1 ? <span className="text-muted"> · {n}× (repetido: dá para trocar)</span> : null}</span></li>
+              })}
+            </ul>
+            {jaMontou && <p className="text-[13.5px] text-muted">Você já montou este álbum e ele saiu da sua estante. Os postais que sobraram valem como repetidos: troque ou venda.</p>}
+            {!pronto && !jaMontou && c.completa && <button className="btn justify-self-start" onClick={() => apply(montarColecao(inv, c.def.id, CAT), { lugar: 'em casa' }, undefined, c.def.id === 'loot-greta' ? `${GRETA_FIM.pt}` : `Pronto. Novo lugar: ${c.def.desbloqueia.join(', ')}.`)}><Icon n="star" size={18} /> Montar</button>}
+            {pronto && <p className="text-[13.5px]">Completo: {glosa(c.def.produto)} (na sua estante). {c.def.id === 'loot-greta' ? GRETA_FIM.pt : `Abriu: ${c.def.desbloqueia.join(', ')}.`}</p>}
+          </section>
+        })}
+        {POSTAIS.some(p => count(inv, p.item) > 0 || count(inv, 'loot-greta-album') > 0) && <section className="grid gap-2">
+          <h3 className="display text-[17px]">O verso dos postais</h3>
+          {POSTAIS.filter(p => count(inv, p.item) > 0 || count(inv, 'loot-greta-album') > 0).map(p => <div key={p.item} className="card p-3">
+            <p className="text-[12.5px] text-muted mb-1">Postal: {p.pt.slice(2)}, 1958</p>
+            <Placa texto={p.verso} traducao={p.versoPt} />
+          </div>)}
+        </section>}
+      </>}
+
+      {sub === 'bolsa' && <Inventario inv={inv} />}
+    </div>
+  )
+}
+
+function Placa({ texto, traducao, onAjuda }: { texto: string; traducao?: string; onAjuda?: () => void }) {
+  const [ver, setVer] = useState(false)
+  const glossFor = useMemo(() => glossForLine('de', texto), [texto])
+  return <div className="rounded-lg px-3 py-2 border">
+    {app.global.current === 'de' ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) onAjuda?.() }}><TapText text={texto} glossFor={glossFor as any} className="text-[16px] leading-snug" /></div> : <p lang="de" className="text-[16px] leading-snug">{texto}</p>}
+    {traducao && (ver ? <p className="text-[13px] text-muted mt-1">{traducao}</p> : <button className="text-[12.5px] text-muted underline mt-1" onClick={() => { setVer(true); onAjuda?.() }}>ver tradução</button>)}
+  </div>
+}
+
+function LootChallenge({ fala, onDone, onBack }: { fala: LootFala; onDone: (assistida: boolean, tentativas: number) => void; onBack: () => void }) {
+  const order = useMemo(() => shuffled(fala.fala, fala.opcoes.length), [fala.fala, fala.opcoes.length])
+  const [helped, setHelped] = useState(false)
+  const [wrong, setWrong] = useState<number[]>([])
+  const [right, setRight] = useState(false)
+  const who = fala.npc ? WORLD_NPCS[fala.npc] : null
+  const glossFor = useMemo(() => glossForLine('de', fala.fala), [fala.fala])
+  const last = wrong[wrong.length - 1]
+  return (
+    <div className="grid gap-3">
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : 'Texto'} · alemão</p>
+      <div className="card p-3">
+        {app.global.current === 'de' ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setHelped(true) }}><TapText text={fala.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang="de" className="text-[17px] leading-snug">{fala.fala}</p>}
+        {helped && <p className="text-[13.5px] text-muted mt-1">{fala.glosa}</p>}
+        <div className="flex flex-wrap gap-2 mt-2">
+          <button className="btn sm" onClick={() => speak([{ text: fala.fala, voice: fala.npc ? `npc:${fala.npc}` : undefined, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+          {!helped && <button className="btn sm ghost" onClick={() => setHelped(true)}>Mostrar tradução</button>}
+        </div>
+      </div>
+      <p className="text-[15px]"><b>{fala.pergunta}</b></p>
+      <div className="grid gap-2">
+        {order.map(i => <button key={i} className={'btn text-left justify-start' + (right && i === fala.certa ? ' y' : '')} disabled={(right && i !== fala.certa) || wrong.includes(i)} aria-pressed={right && i === fala.certa}
+          onClick={() => { if (right) return; if (i === fala.certa) setRight(true); else setWrong([...wrong, i]) }}>{fala.opcoes[i]}</button>)}
+      </div>
+      {!right && last !== undefined && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Não foi isso.</b> {fala.porque[last]} Tente de novo: errar aqui não tira nada.</p>}
+      {right && <div className="grid gap-2">
+        <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}><b>Certo.</b> {fala.porque[fala.certa]}</p>
+        <button className="btn justify-self-start" onClick={() => onDone(helped, wrong.length + 1)}>Continuar</button>
+      </div>}
+      {!right && <button className="btn sm ghost justify-self-start" onClick={onBack}>Voltar</button>}
+    </div>
+  )
+}
+
+function Inventario({ inv }: { inv: Inventory }) {
   const items = Object.entries(inv.items)
   const col = progress(inv, MAP_COLLECTION)
   return (
@@ -15,7 +260,7 @@ export function Bag({ inv }: { inv: Inventory }) {
         {items.length === 0 ? <p className="text-muted">Vazia. Explore e converse para encontrar coisas.</p> : (
           <ul className="grid gap-1.5">
             {items.map(([id, n]) => {
-              const d = WORLD_CATALOG.get(id)
+              const d = CAT.get(id)
               return <li key={id} className="flex gap-2 items-baseline"><b>{id === 'euro' ? `€ ${n}` : n > 1 ? `${n}×` : '·'}</b><span>{d?.nome}</span><span className="text-muted text-[13px]">{d?.glosa}{d?.protegido ? ' · item de missão' : ''}</span></li>
             })}
           </ul>
@@ -26,7 +271,7 @@ export function Bag({ inv }: { inv: Inventory }) {
         <ul className="grid gap-1.5">
           {MAP_COLLECTION.pecas.map(p => {
             const tem = col.tem.includes(p.item)
-            return <li key={p.item} className="flex gap-2 items-baseline"><Icon n={tem ? 'check' : 'lock'} size={16} /><span>{tem ? WORLD_CATALOG.get(p.item)?.glosa : `Falta · ${p.pista}`}</span></li>
+            return <li key={p.item} className="flex gap-2 items-baseline"><Icon n={tem ? 'check' : 'lock'} size={16} /><span>{tem ? CAT.get(p.item)?.glosa : `Falta · ${p.pista}`}</span></li>
           })}
         </ul>
         {col.completa && <p className="mt-2 text-[13.5px]">Coleção completa: o mapa inteiro está na sua casa.</p>}

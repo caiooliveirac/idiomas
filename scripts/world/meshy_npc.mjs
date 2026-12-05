@@ -114,9 +114,9 @@ export function mergeManifest(cur, items) {
  * Máscara de regiões do personagem (perfil = id) a partir do merged.glb. Não fala com o Meshy.
  * Devolve as medianas por região (sRGB linear; null = região vazia) ou null se não há merged.glb.
  */
-/** Só quem tem perfil no npc_variants.py ganha máscara (crianças e cachorro: perfis ainda no npc_variants_render.py). */
+/** Só quem tem perfil no npc_variants.py ganha máscara. */
 export function hasProfile(n, src = readFileSync(join(HERE, 'npc_variants.py'), 'utf8')) {
-  const ok = !isAnimal(n) && new RegExp(`^\\s*'${n.id}':\\s*\\[`, 'm').test(src)
+  const ok = new RegExp(`^\\s*'${n.id}':\\s*\\[`, 'm').test(src)
   if (!ok) console.log(`${n.id}: sem perfil de máscara no npc_variants.py; fica sem variação de cor`)
   return ok
 }
@@ -125,7 +125,7 @@ function regions(n, dir, check) {
   const tmp = join(dir, 'hd/.tmp/meshy'), raw = join(tmp, n.id), merged = join(raw, 'merged.glb')
   if (!existsSync(merged)) { console.warn(`${n.id}: sem ${merged}; a máscara fica para depois do merge`); return null }
   const sf = join(tmp, `${n.id}.json`), st = readJson(sf, {})
-  const png = join(dir, 'hd/people', `${n.id}.regions.png`), info = join(raw, `${n.id}.regions.json`), hash = regionsHash(n.id)
+  const png = join(dir, 'hd', isAnimal(n) ? 'animals' : 'people', `${n.id}.regions.png`), info = join(raw, `${n.id}.regions.json`), hash = regionsHash(n.id)
   const fresh = existsSync(png) && existsSync(info) && st.regions === hash && statSync(png).mtimeMs >= statSync(merged).mtimeMs
   if (fresh) console.log(`${n.id}: máscara em dia`)
   else {

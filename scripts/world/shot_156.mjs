@@ -49,6 +49,24 @@ async function pose(place) {
     if (place === 'praca') {
       // onde cada um está andando de verdade (nada é reposicionado), praça vista do alto
       camera.fov = 52; camera.position.set(2, 19, 10.5); camera.lookAt(2, 0, -2.5)
+    } else if (place === 'keller') {
+      // a Frau Keller na porta e a Luna em casa (sem a Luna na lista de companheiros)
+      const k = debug.npcs().find(n => n.id === 'keller')
+      if (k) { camera.fov = 40; camera.position.set(k.x - 4.2, 1.7, k.z + 3.2); camera.lookAt(k.x - 0.6, 0.8, k.z + 0.4) }
+    } else if (place === 'luna') {
+      // a Luna seguindo o jogador (ele parado no meio da praça): ela chega a ~1,5 m
+      const l = debug.luna()
+      debug.me.root.position.set(window.__shot.P.x, 0, window.__shot.P.z)
+      if (l) { const m = { x: (l.s.x + window.__shot.P.x) / 2, z: (l.s.z + window.__shot.P.z) / 2 }; camera.fov = 42; camera.position.set(m.x + 1.5, 3.2, m.z + 5.2); camera.lookAt(m.x, 0.5, m.z) }
+    } else if (place === 'familia' || place === 'cao') {
+      // acompanhante onde está andando de verdade, com o adulto dele; câmera de lado, a 4,5 m
+      const f = ex.find(x => x.e.kind === (place === 'familia' ? 'crianca' : 'cao'))
+      const lead = f && ex.find(x => x.e.id === f.e.follow.leader)
+      if (f && lead) {
+        const a = lead.rig.root.position, b = f.rig.root.position, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2
+        const yaw = lead.rig.root.rotation.y, sx = Math.cos(yaw), sz = -Math.sin(yaw)
+        camera.fov = 38; camera.position.set(mx + sx * 4.5 + Math.sin(yaw) * 1.5, 1.5, mz + sz * 4.5 + Math.cos(yaw) * 1.5); camera.lookAt(mx, place === 'cao' ? 0.6 : 0.85, mz)
+      }
     } else if (place === 'perto') {
       // foto posada ao lado da banca: quem tem a base da Frau Yilmaz fica a 8 m ou mais dela, como no percurso
       const near = [[7.2, 7.4, 0.5], [8.6, 9.0, 0.2], [10.2, 8.2, -0.1], [12.4, 9.2, -0.4], [13.6, 7.2, -0.7], [6.4, 9.6, 0.6], [11.4, 10.4, 0]]
@@ -84,7 +102,7 @@ const grab = () => {
 }
 
 const report = { swiftshader: true, shots: {} }
-for (const [name, place, noMask] of [['praca', 'praca'], ['praca-perto', 'perto'], ['fila', 'fila'], ['rostos', 'rostos'], ['sem-mascara', 'praca', true]]) {
+for (const [name, place, noMask] of [['keller', 'keller'], ['luna', 'luna'], ['familia', 'familia'], ['cao', 'cao'], ['praca', 'praca'], ['praca-perto', 'perto'], ['fila', 'fila'], ['rostos', 'rostos'], ['sem-mascara', 'praca', true]]) {
   if (process.env.SHOTS && !process.env.SHOTS.split(',').includes(name)) continue
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=CDPScreenshotNewSurface'] })
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })
@@ -97,6 +115,16 @@ for (const [name, place, noMask] of [['praca', 'praca'], ['praca-perto', 'perto'
   try {
     await page.goto(ORIGIN + '/__figurantes', { waitUntil: 'domcontentloaded' })
     const info = await page.evaluate(setup)
+    if (place === 'luna') {
+      // jogador no meio da praça e a Luna avisada pela Aventura; espera ela chegar
+      await page.evaluate(async () => {
+        const { debug } = window.__shot
+        debug.P.x = 6; debug.P.z = 8; window.__shot.P = { x: 6, z: 8 }
+        window.dispatchEvent(new CustomEvent('idiomas:rpg-companheiros', { detail: ['luna'] }))
+        const t0 = performance.now()
+        while (performance.now() - t0 < 90000) { const l = debug.luna(); if (l && Math.hypot(l.s.x - 6, l.s.z - 8) < 1.9) break; await new Promise(ok => setTimeout(ok, 500)) }
+      })
+    }
     const sample = await page.evaluate(pose, place)
     writeFileSync(`${OUT}/${name}.jpg`, Buffer.from((await page.evaluate(grab)).split(',')[1], 'base64'))
     report.shots[name] = { ...info, ...sample, errors }

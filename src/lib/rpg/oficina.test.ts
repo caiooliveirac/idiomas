@@ -57,8 +57,10 @@ describe('jogar um conserto', () => {
 
   it('sem dinheiro ninguém fica preso: com o diagnóstico certo, a Frau Sommer adianta a peça e desconta', () => {
     expect(diagnosticar(emptyOficina(), {}, inv(0), cat, c, certa).ok).toBe(false)
-    expect(diagnosticarFiado(emptyOficina(), c, errada)).toBeNull()
-    let o: Oficina = diagnosticarFiado(emptyOficina(), c, certa)!
+    expect(diagnosticarFiado(emptyOficina(), {}, c, errada)).toBeNull()
+    const f = diagnosticarFiado(emptyOficina(), {}, c, certa)!
+    expect(f.skills.investigacao).toHaveLength(1) // o diagnóstico fiado vale a mesma prática
+    let o: Oficina = f.o
     for (let k = 0; k < 4; k++) o = ok(passo(o, {}, inv(0), c, k, {})).o
     const e = ok(entregar(o, {}, inv(0), cat, c, 'd'))
     expect(count(e.inv, 'euro')).toBe(c.paga - c.peca.preco)

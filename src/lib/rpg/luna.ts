@@ -33,6 +33,8 @@ export const LUNA_BOND: BondDef = {
   lingua: 'de',
   gosta: ['passear no Stadtgarten', 'olhar os patos', 'cobertores macios'],
   limites: ['não come doce', 'tem medo do bonde', 'a Frau Keller decide sobre a Luna; o jogador ajuda'],
+  conhecidos: ['mia-hoffmann'],
+  companhia: 'a Luna',
   capitulos: [
     { id: 'gassi', quest: 'luna-gassi', titulo: 'Passear com a Luna', convite: 'A Frau Keller está com o joelho ruim e pergunta se você leva a Luna para passear.', iniciativa: 'npc' },
     { id: 'pfote', quest: 'luna-pfote', titulo: 'A pata da Luna', convite: 'A Frau Keller vem correndo: a Luna se machucou e ela pede ajuda.', requer: ['gassi'], depoisDe: 1, iniciativa: 'npc' },

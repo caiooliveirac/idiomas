@@ -76,10 +76,12 @@ export function diagnosticar(o: Oficina, skills: SkillLog, inv: Inventory, cat: 
 }
 
 // Adiantamento: sem dinheiro, a Frau Sommer paga a peça e desconta da entrega (nunca prende).
-export function diagnosticarFiado(o: Oficina, c: Conserto, i: number): Oficina | null {
+// O diagnóstico vale o mesmo que pago: a prática de Investigação conta se acertou de primeira.
+export function diagnosticarFiado(o: Oficina, skills: SkillLog, c: Conserto, i: number): { o: Oficina; skills: SkillLog } | null {
   const a = andamentoDe(o, c.id)
   if (a.diagnostico !== undefined || !c.causas[i]?.certa) return null
-  return com(o, c.id, { ...a, diagnostico: i, feitos: 0, fiado: true })
+  const s2 = a.erradas.length === 0 ? praticarChave(skills, `oficina:${c.id}:diagnostico`, ['investigacao']) : skills
+  return { o: com(o, c.id, { ...a, diagnostico: i, feitos: 0, fiado: true }), skills: s2 }
 }
 
 // Colocar o próximo passo: certo avança; errado conta deslize (a Frau Sommer corrige, o pagamento cai).
