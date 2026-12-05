@@ -50,6 +50,18 @@ Pessoas realistas (I-174), só no pacote HD. A malha, a pele e a roupa vêm do p
 - "Mulher jovem, pele clara (MakeHuman)" — MakeHuman Community, mh-young-caucasian-female, CC0 1.0
 - "Mulher mais velha, pele do leste asiático (MakeHuman)" — MakeHuman Community, mh-older-asian-female, CC0 1.0
 
+## Biblioteca de peças dos NPCs (issue #138), só no pacote HD (`/world/hd/people/parts/`)
+
+Tudo **CC0 1.0**. Corpo base, olhos, sobrancelhas, cílios e parte dos cabelos, peles e sapatos vêm do *makehuman system assets* (MakeHuman Community, https://www.makehumancommunity.org). As demais peças vêm dos pacotes CC0 da comunidade em https://files.makehumancommunity.org/asset_packs/ (`hair01_cc0`, `shirts01_cc0`, `skirts01_cc0`, `pants01_cc0`, `shoes01_cc0`, `skins01_cc0`), com a licença CC0 no cabeçalho de cada arquivo; o gerador recusa cabeçalho que cite outra licença. Animações: Universal Animation Library do Quaternius (CC0). O MPFB2 (GPL-3.0) só entra na geração.
+
+- Cabelos: "Blunt bob with bangs" por MRT (toigo); long01, ponytail01, bob01, short01, short02, short04 por MakeHuman Community.
+- Roupas de cima: "Fisherman sweater" e "Basic tucked t-shirt" por MRT (toigo); "Crude t-shirt female" por Joel Palmius; "Male polo shirt" por Namuhekam; "Crude t-shirt male" por MakeHuman, editada por Elvaerwyn.
+- Roupas de baixo: "Tiered mini skirt", "Long full skirt" e "Wool pants" por MRT (toigo); "Cargo pants" por Cortu Johnstone.
+- Sapatos: "Ankle boots" (feminina e masculina) e "MJ cloth shoes" por MRT (toigo); shoes01 por MakeHuman Community.
+- Peles: young/middleage caucasian, asian e african por MakeHuman Community; "Light skin female freckles" por MRT (toigo). O relevo fino da pele e de roupas sem normal map é derivado da própria textura pelo gerador.
+
+Autor, licença, origem, bytes, sha256 e triângulos de cada arquivo ficam em `hd/people/parts/manifest.json`; o catálogo de origem é `src/lib/world/people-parts.json`.
+
 ## NPCs gerados por IA (teste, só no site)
 
 - "Frau Yilmaz (Marktstand)": gerada no Meshy (https://www.meshy.ai) no plano Pro do dono do app, que dá a saída como privada e de propriedade do assinante. Pipeline em `scripts/world/meshy_npc.mjs`.

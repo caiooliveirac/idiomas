@@ -42,7 +42,9 @@ export interface MissionNpc { mission: string; name: string; x: number; z: numbe
 
 /** Aparência: modelo do kit + cores por nome de material. */
 /** `baker` e as `base_*` são do Meshy (só no pacote HD do site; sem ele caem num modelo do kit). */
-export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young'; colors?: Record<string, string>; scale?: number }
+export interface Look { model: 'worker' | 'adventurer' | 'hooded' | 'man' | 'suit' | 'shirt' | 'woman' | 'dress' | 'alt' | 'baker' | 'base_m' | 'base_old' | 'base_young'; colors?: Record<string, string>; scale?: number
+  /** Semente do sorteio de peças (issue #138): o motor põe o idioma e o id do morador; a mesma semente dá a mesma pessoa. */
+  seed?: string }
 
 export interface World {
   code: string
