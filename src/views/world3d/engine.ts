@@ -494,8 +494,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   let hdCount = 0
   /** Anisotropia no máximo da placa (em geral 16) em toda textura com mipmap: chão e fachadas vistos de lado
    *  ficam nítidos em vez de borrar a poucos metros. Custo de GPU desprezível. */
-  const maxAniso = renderer.capabilities.getMaxAnisotropy()
   function sharpen() {
+    // lido aqui (não numa const fora): a primeira chamada vem do buildNpcs inicial, antes desta linha do arquivo
+    const maxAniso = renderer.capabilities.getMaxAnisotropy()
     scene.traverse(x => {
       const m = x as THREE.Mesh
       if (!m.isMesh || !m.material) return
