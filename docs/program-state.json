@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
@@ -358,6 +358,20 @@
       "branch": "claude/project-thread-cx045e",
       "prs": [],
       "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
+    },
+    {
+      "id": "W22",
+      "title": "PWA do site: offline, atualização segura, iPhone e lembrete",
+      "wave": 3,
+      "depends": [
+        "W01",
+        "W19"
+      ],
+      "state": "concluída no código na mission/126 (#127, #132, #136, #151): SW à mão, cache offline com LRU em bytes, fila idempotente, faixa de atualização com guarda de sessão, telas de abertura e atalhos, lembrete camada 1, Artifact sem SW e revisão independente no Chromium real (9 achados corrigidos, laudo em docs/reviews/2026-12-04-W22-pwa.md)",
+      "spec": "docs/specs/W22-pwa.md",
+      "branch": "mission/126",
+      "prs": [],
+      "next": "conferências em aparelho real e produção pelo Caio: telas de abertura, barra de status, Safari Range e .ics no iPhone; periodicsync no Android instalado; Cloudflare Access em produção; camada 2 Web Push (I-179) pelo gatilho da D-88"
     },
     {
       "id": "W23",

@@ -6,7 +6,7 @@
 **Referências internas do repositório e do dossiê:**
 - Requisitos e visão de produto: `docs/rpg-visao-backlog.md` (seção *Identidade dos lugares, profissões e calendário cultural*, RPG-29 a RPG-31) e `ROADMAP.md` (seção *Frente RPG — Freiburg viva*), lidos em `origin/main` (não presentes ainda na branch de integração `mission/168`).
 - Decisões e políticas de áudio/licença: [`DECISIONS.md`](../../../DECISIONS.md) (D-02, D-03, D-35, D-76, D-77, D-78, D-85, D-90), [`CLAUDE.md`](../../../CLAUDE.md), [`FINDINGS.md`](../../../FINDINGS.md).
-- Entregas anteriores presentes na branch: [`docs/research/freiburg-viva/02-voz-elevenlabs.md`](../../research/freiburg-viva/02-voz-elevenlabs.md) (`t2`, issue #170), [`docs/missoes/issue-168/pesquisa-anti-softlock-e-perfil.md`](../../missoes/issue-168/pesquisa-anti-softlock-e-perfil.md) e [`docs/missoes/issue-168/r3r3t2.md`](../../missoes/issue-168/r3r3t2.md) (`r3r3t2`, issue #175).
+- Entregas anteriores presentes na branch: [`docs/research/freiburg-viva/02-voz-elevenlabs.md`](../../research/freiburg-viva/02-voz-elevenlabs.md) (`t2`, issue #170), [`docs/specs/W24/pesquisa-anti-softlock-e-perfil.md`](pesquisa-anti-softlock-e-perfil.md) e `docs/missoes/issue-168/r3r3t2.md` (no histórico de mission/168, commit 7e2cbb9) (`r3r3t2`, issue #175).
 - Cruzamento sem repetição: `r6r6t1` (issue #180, verificação histórica de 1120 e 1845 — ainda não integrada nesta branch; citada apenas nos pontos em que o calendário atual toca o privilégio de mercado de 1120 e a conexão regional ferroviária de 1845).
 
 ---

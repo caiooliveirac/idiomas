@@ -2,7 +2,7 @@
 
 Parte `r6r6t2` da missão #168 (issue #181), em 04/12/2026. Documento de pesquisa: nada aqui é implementação e nenhum arquivo fora de `docs/` mudou. Nomes de pastas, números e frequências são propostas **em curadoria do dono**.
 
-Requisito de origem: RPG-26 em `docs/rpg-visao-backlog.md` (seção "Mundo vivo, acontecimentos históricos e agência social"), lido em `origin/main`. Não repete o inventário da campanha, do perfil CEFR nem dos formatos de desafio: para isso valem [a pesquisa de design social](../../research/freiburg-viva/03-design-rpg-social.md) (#171), [a pesquisa anti-softlock e de perfil](../../missoes/issue-168/pesquisa-anti-softlock-e-perfil.md) (#175) e a parte r5r5t2 (#179).
+Requisito de origem: RPG-26 em `docs/rpg-visao-backlog.md` (seção "Mundo vivo, acontecimentos históricos e agência social"), lido em `origin/main`. Não repete o inventário da campanha, do perfil CEFR nem dos formatos de desafio: para isso valem [a pesquisa de design social](../../research/freiburg-viva/03-design-rpg-social.md) (#171), [a pesquisa anti-softlock e de perfil](pesquisa-anti-softlock-e-perfil.md) (#175) e a parte r5r5t2 (#179).
 
 ## Onde o código foi lido
 

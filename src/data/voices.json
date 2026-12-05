@@ -95,12 +95,75 @@
      "g": "f",
      "desc": "clara, didática",
      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/f0190a385dd24a3b92918789f70e3159/voices/NkMe1eztMQReztnhYfeX/QOcFf9hMcuwTjLcULfQ6.mp3"
+    },
+    {
+     "id": "KXxZd16DiBqt82nbarJx",
+     "name": "Lucy",
+     "g": "f",
+     "desc": "jovem, viva, conversa",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/JkMtMybti7dSnGjkDsVqAkUgccE3/voices/KXxZd16DiBqt82nbarJx/7ziMjJhvVwsqj0oNMemu.mp3"
+    },
+    {
+     "id": "MMwckqU477oQxnAk1SgA",
+     "name": "Ben (calmo)",
+     "g": "m",
+     "desc": "meia-idade, conversa calma",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/fb4a273526394da1b409cb2ecb65e2d6/voices/MMwckqU477oQxnAk1SgA/pbgnpAI5WGQj8FvGl2V5.mp3"
+    },
+    {
+     "id": "kaGxVtjLwllv1bi2GFag",
+     "name": "David",
+     "g": "m",
+     "desc": "maduro, grave, narrador",
+     "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/1s6txvjQbkU1uz0AvLPDtD7zzxX2/voices/kaGxVtjLwllv1bi2GFag/bRYu0aslpguTx15xKXjk.mp3"
     }
    ],
    "npcs": {
     "consulta": "gGjaVIGkCSfKUIBYtNT2",
     "pitch": "NE7AIW5DoJ7lUosXV2KR",
-    "mercado": "otF9rqKzRHFgfwf6serQ"
+    "mercado": "otF9rqKzRHFgfwf6serQ",
+    "Arquivista": "lzvBSKYbNWDD0a6BaJSK",
+    "Bibliotecária": "NkMe1eztMQReztnhYfeX",
+    "Radialista": "aTTiK3YzK3dXETpuDE2h",
+    "Pregoeiro": "TUKJhQmz3RPYBNAgC5A1",
+    "Escrivã": "zKHQdbB8oaQ7roNTiDTK",
+    "Mestre de Combos": "vmVmHDKBkkCgbLVIOJRb",
+    "Domadora": "uvysWDLbKpA4XvpD3GI6",
+    "Guarda da Arena": "J5U94vRbS9drxnawJcoc",
+    "Viajante": "KXxZd16DiBqt82nbarJx",
+    "herr-meier": "MMwckqU477oQxnAk1SgA",
+    "herr-brandt": "kaGxVtjLwllv1bi2GFag"
+   },
+   "npcMood": {
+    "consulta": "[hurried]",
+    "pitch": "[nervous]",
+    "mercado": "[cheerful]",
+    "Arquivista": "[warmly]",
+    "Bibliotecária": "[softly]",
+    "Radialista": "[excited]",
+    "Pregoeiro": "[dramatically]",
+    "Escrivã": "[calm]",
+    "Mestre de Combos": "[energetic]",
+    "Domadora": "[mischievously]",
+    "Guarda da Arena": "[serious]",
+    "Viajante": "[curious]",
+    "herr-meier": "[casual]",
+    "herr-brandt": "[thoughtfully]"
+   },
+   "npcAlias": {
+    "q-patrulha": "Arquivista",
+    "q-atraso": "Arquivista",
+    "q-resgate": "Arquivista",
+    "q-ler": "Bibliotecária",
+    "q-escuta": "Radialista",
+    "q-falar": "Pregoeiro",
+    "q-escrever": "Escrivã",
+    "q-chefe": "Guarda da Arena",
+    "guarda": "Guarda da Arena",
+    "leech": "Domadora",
+    "c-*": "Mestre de Combos",
+    "q-*": "Viajante",
+    "frau-yilmaz": "mercado"
    }
   },
   "en": {
@@ -176,7 +239,15 @@
      "desc": "Authentic French Canadian female voice, perfect for teaching, e-learning, and information sharing. Warm, friendly, and engaging tone.",
      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/eFmYIzNi7fVTAUiSkCFaPtNH8aQ2/voices/K7gx0ylJdff0yjM2uVQS/Ky5MZg2iu3cQm2YO5DHt.mp3"
     }
-   ]
+   ],
+   "npcs": {
+    "mme-laurent": "5OnMHwgTFgvPVwE8jP6B",
+    "theo-laurent": "nbiTBaMRdSobTQJDzIWm"
+   },
+   "npcMood": {
+    "mme-laurent": "[warmly]",
+    "theo-laurent": "[casual]"
+   }
   },
   "it": {
    "candidates": [

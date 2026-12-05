@@ -1,6 +1,8 @@
 // W19 (D-75): duas portas com cópias locais convergem pelo servidor, sem perder progresso.
 import { describe, it, expect } from 'vitest'
 import { SyncEngine, type SyncDeps, type SyncBody } from './sync'
+import { EventLog, makeEvent, reviewEvent, type Chunk, type LearningEvent } from './events'
+import { schedule, type Card } from './fsrs'
 // @ts-ignore módulo .mjs do servidor, sem tipos
 import { runSync, memStore } from '../../server/sync.mjs'
 
@@ -148,4 +150,70 @@ describe('SyncEngine', () => {
     await b.e.round()
     expect([...b.l.m.keys()].filter(k => k.startsWith('l-de/texts/')).length).toBe(60)
   })
+})
+
+it('preserva revisões offline e mantém ids únicos mesmo com flush repetido e resposta perdida', async () => {
+  const server = memStore()
+  const copy = local()
+  const pushes: string[][] = []
+  let online = true
+  let loseAck = false
+  const engine = new SyncEngine({
+    ...copy, device: 'web-offline', maxBytes: 1024 * 1024,
+    send: async body => {
+      if (!online) throw new TypeError('offline')
+      const ids = body.push.flatMap(item => (item.data as Chunk)?.events?.map(event => event.id) ?? [])
+      if (ids.length) pushes.push(ids)
+      const result = await runSync(server, body)
+      if (ids.length && loseAck) {
+        loseAck = false
+        throw new TypeError('resposta perdida depois da gravação')
+      }
+      return result
+    },
+  })
+  let queue: LearningEvent[] = []
+  const pathFor = (lang: string, id: string) => `l-${lang}/events/${id}`
+  const log = new EventLog({
+    loadQueue: () => queue,
+    saveQueue: next => { queue = next },
+    getChunk: (lang, id) => copy.get(pathFor(lang, id)),
+    setChunk: async (lang, id, chunk) => {
+      const path = pathFor(lang, id)
+      await copy.rawSet(path, chunk)
+      engine.mark(path, Date.now())
+    },
+    getPart: () => 0,
+    setPart: () => {},
+  }, 'web-offline')
+
+  await engine.round()
+  online = false
+  const reviews = ['Haus', 'Hund'].map((word, i) => {
+    const now = 1700000000000 + i
+    const card: Card = { id: `card-${i}`, lemma: word, word, front: word, pt: '', domain: 'teste', created: now, state: 'new' }
+    const after = schedule(card, 3, now, { ret: 0.9 })
+    return makeEvent(reviewEvent(card, after, 3, now, 0.9), 'de', now)
+  })
+  reviews.forEach(event => log.record(event))
+  await Promise.all([log.flush(), log.flush()])
+  // Simula o encerramento entre gravar o lote e limpar a fila.
+  queue = reviews.slice()
+  await log.flush()
+  expect(queue).toHaveLength(0)
+  await expect(engine.round()).rejects.toThrow('offline')
+  expect(engine.pending).toBe(1)
+  expect(server.docs.size).toBe(0)
+
+  online = true
+  loseAck = true
+  await expect(engine.round()).rejects.toThrow('resposta perdida')
+  expect(engine.pending).toBe(1)
+  await Promise.all([engine.round(), engine.round()])
+  expect(engine.pending).toBe(0)
+  const received = [...server.docs.values()].flatMap(doc => doc.data.events.map(event => event.id))
+  const ids = reviews.map(event => event.id)
+  expect(pushes).toEqual([ids, ids])
+  expect(received).toEqual(ids)
+  expect(new Set(received).size).toBe(2)
 })

@@ -7,7 +7,7 @@
 
 > **Numeração.** A numeração canônica de RPG-16 a RPG-21 (parte `r4t1`) não está nesta branch. Quando um desses aparece, vai com o título. RPG-22 a RPG-25 não têm conflito.
 >
-> **O que não foi refeito.** A auditoria de campanha, XP, ficha e chefes está em [03-design-rpg-social.md](../../research/freiburg-viva/03-design-rpg-social.md) (t3) e o inventário C0 é da #172 (ainda fora da branch). O perfil CEFR por idioma e o A0 estão em [pesquisa-anti-softlock-e-perfil.md](../../missoes/issue-168/pesquisa-anti-softlock-e-perfil.md) (#175). Direitos de mídia estão em [pesquisa-vinculos-multirrota.md](pesquisa-vinculos-multirrota.md) (#178). Este documento só cita esses pontos.
+> **O que não foi refeito.** A auditoria de campanha, XP, ficha e chefes está em [03-design-rpg-social.md](../../research/freiburg-viva/03-design-rpg-social.md) (t3) e o inventário C0 é da #172 (ainda fora da branch). O perfil CEFR por idioma e o A0 estão em [pesquisa-anti-softlock-e-perfil.md](pesquisa-anti-softlock-e-perfil.md) (#175). Direitos de mídia estão em [pesquisa-vinculos-multirrota.md](pesquisa-vinculos-multirrota.md) (#178). Este documento só cita esses pontos.
 >
 > **Correção de caminho.** A issue lista `src/lib/syncMerge.ts`. Esse arquivo não existe: a fusão fica em `server/syncMerge.mjs` e o teste em `src/lib/syncMerge.test.ts`.
 
