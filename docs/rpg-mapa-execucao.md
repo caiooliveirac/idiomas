@@ -105,7 +105,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-5 NPC âncora, residente, visitante | jogável na aba Cidade (`mission/287`); corpos em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); moradora procedural e visitante com janela (`residentes.ts`, #287 t1); corpos na thread 3D |
 | DC-6 Profissão como universo | jogável (1ª profissão) | astrônomo: "Uma noite no observatório" (`packs/astronomo.ts`): preparar o telescópio, achar a carta celeste (4 rotas), mostrar o céu a crianças, chave de assistente com honorário; próximas profissões no mesmo formato |
 | DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
-| DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar; ronda diária com achados, álbuns e troca de repetidas (aba Bolsa, frente de coleções); jogo de mesa em casa (dominó de bloqueio com a Frau Keller, #287 t2, em `mission/287`) |
+| DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar; ronda diária com achados, álbuns e troca de repetidas (aba Bolsa, frente de coleções) |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina; mistério do pão: 3 saídas por capítulo, escolhas viram memória dos NPCs e itens que abrem rotas no capítulo seguinte |
 | DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |
 | DC-11 Coleção e procedência | jogável | `provenance.ts`; na aba Casa cada objeto tem lugar (estante, parede, parapeito, vitrine) e as visitas perguntam de onde veio (`casa.ts`) |
