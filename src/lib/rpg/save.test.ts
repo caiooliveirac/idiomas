@@ -11,6 +11,7 @@ import { CASOS } from './bancadaCasos'
 import { BANCADA_PATH, CLASSE_PATH } from './bancadaSave'
 import { LUNA_BOND, lunaQuest } from './luna'
 import { start, step, type QuestDef } from './quest'
+import { relogioQuest } from './relogio'
 import {
   activeQuest, ADVENTURE_PATH, AdventureConflict, type AdventureSnapshot,
   INV_PATH, loadAdventure, loadBonds, touchBonds, questPath, saveAdventure, saveBancadaChange,
@@ -208,6 +209,71 @@ describe('persistência da aventura', () => {
     expect(provenance['foto-b17']).toMatchObject({ quando: '2026-12-06', quest: FAIR_FOLLOWUP.id })
     expect(provenance['broche-feira'].quando).toBe('2026-12-04')
     expect(provenance.euro).toBeUndefined()
+  })
+
+  it('abre os saves #205, #250 e #239 juntos e mantém seus dados após a primeira ação da Feira', async () => {
+    const clock = relogioQuest()
+    const oldRun = { ...start(pilot), no: 'pedido' }
+    const clockRun = { ...start(clock), flags: ['legado'] }
+    const prov = { quando: '2026-12-01', lugar: 'oficina', regiao: 'de-altstadt', quest: clock.id, titulo: clock.titulo }
+    const bonds = { dia: 12, ultimaData: '2026-12-04', bonds: { [LUNA_BOND.id]: {
+      capitulos: { [LUNA_BOND.capitulos[0].id]: 'feito' }, feitoEm: { [LUNA_BOND.capitulos[0].id]: 4 },
+      memoria: [{ dia: 4, fato: 'passeio' }], companheiro: true,
+    } } }
+    await db.setNow(INV_PATH, { items: { euro: 11, kuckucksuhr: 1, erdbeeren: 2 }, ops: ['legado'] })
+    await db.setNow(questPath(pilot.id), oldRun)
+    await db.setNow(questPath(clock.id), clockRun)
+    await db.setNow('rpg/prov', { kuckucksuhr: prov })
+    await db.setNow('rpg/skills', { avaliacao: [clock.id + ':marke'] })
+    await db.setNow('rpg/bonds', bonds)
+    const first = await loadAdventure(FAIR_QUEST)
+    const out = step(FAIR_QUEST, WORLD_CATALOG, first.run, first.inv, 'aceitar-estojo')
+    if (!out.ok) throw new Error('estojo')
+    await saveAdventure(FAIR_QUEST, out.inv, out.run, first.revision, 'aceitar-estojo')
+    for (const path of [INV_PATH, questPath(pilot.id), questPath(clock.id), 'rpg/prov', 'rpg/skills', 'rpg/bonds']) await db.rawDel(path)
+    expect(await loadAdventure(clock)).toMatchObject({
+      inv: { items: { euro: 11, kuckucksuhr: 1, erdbeeren: 2, 'corpo-b17': 1 }, ops: ['legado', expect.any(String)] },
+      run: clockRun, provenance: { kuckucksuhr: prov }, skills: { avaliacao: [clock.id + ':marke'] }, bonds,
+    })
+    expect((await loadAdventure(pilot)).run).toEqual(oldRun)
+  })
+
+  it('um save transacional parcial não perde skills e vínculos já migrados', async () => {
+    await db.setNow(ADVENTURE_PATH, {
+      v: 1, revision: 'primeiro', t: 100, inv: { items: { euro: 8 }, ops: [] }, runs: {},
+      skills: { avaliacao: ['feira-relogio:marke'] },
+      bonds: { dia: 7, ultimaData: '2026-12-04', bonds: {} },
+    })
+    const before = await loadAdventure(FAIR_QUEST)
+    expect(before.skills).toEqual({ avaliacao: ['feira-relogio:marke'] })
+    expect(before.bonds.dia).toBe(7)
+  })
+
+  it.each([
+    { no: 'passo-inexistente' }, { checkpoint: 'inexistente' }, { flags: null },
+  ])('não reinicia uma missão da Feira corrompida da mesma versão (%j)', async patch => {
+    const initial = await loadAdventure(FAIR_QUEST)
+    const out = step(FAIR_QUEST, WORLD_CATALOG, initial.run, initial.inv, 'aceitar-estojo')
+    if (!out.ok) throw new Error('estojo')
+    await saveAdventure(FAIR_QUEST, out.inv, out.run, initial.revision, 'aceitar-estojo')
+    const saved = (await db.get(ADVENTURE_PATH))!
+    saved.runs[FAIR_QUEST.id] = { ...saved.runs[FAIR_QUEST.id], ...patch }
+    await db.setNow(ADVENTURE_PATH, saved)
+    await expect(loadAdventure(FAIR_QUEST)).rejects.toThrow(/diário salvo/)
+    expect(await db.get(ADVENTURE_PATH)).toEqual(saved)
+  })
+
+  it('não aceita saldo inválido nem chave op danificada no documento transacional', async () => {
+    const initial = await loadAdventure(FAIR_QUEST)
+    const out = step(FAIR_QUEST, WORLD_CATALOG, initial.run, initial.inv, 'aceitar-estojo')
+    if (!out.ok) throw new Error('estojo')
+    await saveAdventure(FAIR_QUEST, out.inv, out.run, initial.revision, 'aceitar-estojo')
+    const saved = (await db.get(ADVENTURE_PATH))!
+    saved.inv.ops = [3]
+    saved.inv.items.euro = '8'
+    await db.setNow(ADVENTURE_PATH, saved)
+    await expect(loadAdventure(FAIR_QUEST)).rejects.toThrow(/diário salvo/)
+    expect(await db.get(ADVENTURE_PATH)).toEqual(saved)
   })
 
   it('preserva a estante e os treinos do relógio ao migrar e grava os próximos com a bolsa', async () => {
