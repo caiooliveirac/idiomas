@@ -227,7 +227,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         onReady: info => setReady(info),
       })
       if (gone) { e.dispose(); return }
-      eng.current = e; e.setFairExhibit(fairVisibleRef.current); setQ(e.quality())
+      eng.current = e; e.setFairExhibit(fairVisibleRef.current); e.setPaused(pausedRef.current); setQ(e.quality())
     }).catch(err => { console.error(err); if (!gone) p.onFail('O 3D não abriu neste aparelho. Mostrando a cidade 2.5D.') })
     return () => { gone = true; e?.dispose(); eng.current = null }
   }, [avatar, world])
@@ -251,8 +251,11 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const leaveEnc = () => { setEnc(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
   /** Do encontro para a aba completa (gerar palavras, baralho, ditado), ainda dentro do mundo. */
   const fullOf = (e: { kind: 'duel' | 'radio'; place: string }) => { const go = e.kind === 'duel' ? 'cards' : 'ouvir'; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
-  // janela ou encontro aberto: o teclado é do HUD, não do boneco
-  useEffect(() => { eng.current?.setInput(!win && !enc && !room) }, [win, enc, room])
+  // janela ou encontro aberto: o teclado é do HUD, não do boneco; janelas modais pausam o WebGL atrás
+  const paused = win === 'fair' || win === 'adv' || !!room
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
+  useEffect(() => { eng.current?.setInput(!win && !enc && !room); eng.current?.setPaused(paused) }, [win, enc, room, paused, ready])
   const stationName = (go: string) => marks.find(m => m.kind === 'station' && m.go === go)?.name
   /** Destino de um desafio, missão do dia ou skill. */
   const openGo = (target: string, who?: string) => {

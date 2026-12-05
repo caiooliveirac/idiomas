@@ -51,6 +51,8 @@ export interface Engine {
   project(x: number, y: number, z: number): { x: number; y: number } | null
   /** HUD: com uma janela de jogo aberta, o teclado é dela (Espaço não rola, 1–4 não andam). */
   setInput(on: boolean): void
+  /** HUD: pausa o laço WebGL enquanto uma janela modal (Feira/Aventura/interior) cobre a praça. */
+  setPaused(on: boolean): void
 }
 
 const tmpV = new THREE.Vector3()
@@ -301,8 +303,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // ---------------------------------------------------------------- laço
   let near: Near | null = null, nearKey = ''
-  let raf = 0, last = performance.now(), visible = true, alive = true
-  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { visible = es.some(x => x.isIntersecting); if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }) : null
+  let raf = 0, last = performance.now(), visible = true, paused = false, alive = true
+  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { visible = es.some(x => x.isIntersecting); if (visible && !paused && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }) : null
   io?.observe(o.canvas)
   let slow = 0, samples = 0
 
@@ -406,7 +408,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   function frame(now: number) {
     raf = 0
     if (!alive) return
-    if (!visible || document.hidden) return
+    if (!visible || paused || document.hidden) return
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     // qualidade automática: 3 s seguidos abaixo de ~30 fps derrubam sombra e resolução
@@ -552,6 +554,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     quality: () => q,
     pose: () => ({ x: P.x, z: P.z, yaw: P.yaw, cam: C.yaw }),
     setInput(on) { inputOn = on; if (!on) { keys.clear(); stickV.x = 0; stickV.y = 0 } },
+    setPaused(on) {
+      paused = on
+      if (paused && raf) { cancelAnimationFrame(raf); raf = 0 }
+      else if (!paused && visible && alive && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+    },
     walkTo(x, z, then) { const [rx, rz] = resolve(w, col, x, z); stickV.x = 0; stickV.y = 0; P.target = { x: rx, z: rz, then } },
     project(x, y, z) {
       const v = tmpV.set(x, y, z).project(camera)
