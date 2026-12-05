@@ -7,6 +7,7 @@ import { options, step, type Run } from '../quest'
 import { writeFileSync } from 'node:fs'
 import { padraoPorId } from '../biblioteca'
 import { fatoPorId } from '../cultura'
+import { ROTINAS_CIDADE } from './rotinas'
 import { encontrosNaRua } from './rua'
 import { novidadesDiretor } from '../acontecimentos'
 import { placeMarks } from '../../../views/world3d/hud/places'
@@ -293,6 +294,9 @@ it('fios cruzados: recibos de nove caminhos reais mudam ofertas, falas, caminhos
 
 it('calendário, portas, ausência de 30 dias e reprise preservam o patrimônio e a identidade da oferta', () => {
   const r0 = comDia(recursos(), 1)
+  // Toda pessoa ofertável tem exatamente um paradeiro compartilhado com a Cidade.
+  for (const f of FAMILIAS) for (const p of f.slots.pessoas)
+    expect(ROTINAS_CIDADE.filter(r => r.npc === p.id), p.id).toHaveLength(1)
   const fora = contextoEm(new Date('2027-01-05T10:00:00'), r0, 'de', 'A0')
   expect(sessao(vazio('fora'), fora, 1, [familia('dir-advento')]).instancias).toEqual([])
   // Uma aventura realmente jogada antes de sair, não uma bolsa fabricada no teste.
@@ -342,3 +346,18 @@ it('calendário, portas, ausência de 30 dias e reprise preservam o patrimônio 
     'Advento: mesma instância em reprise, retomada em janeiro, lembrança recebida uma vez. Nenhuma oferta retroativa.', 'Bolsa final: ' + JSON.stringify(final.inv.items),
   ].join('\n') + '\n')
 }, 30_000)
+
+it('falhar numa resposta não repete o mesmo exercício: o mural abre outra forma de participar', () => {
+  const r0 = comDia(recursos(), 1)
+  const a = ofertar(vazio('gesto'), r0, 'dir-caderno', D0)
+  const jogado = resolver(a.w, a.i, 'recuperado', r0)
+  const b = ofertar(jogado.w, comDia(jogado.r, 2), 'dir-caderno', dias(1))
+  const falhou = resolver(b.w, b.i, 'engano', comDia(jogado.r, 2))
+  expect(falhou.i.estado).toBe('falhou')
+  expect(ganchosPendentes(falhou.w)).toEqual([])
+  expect(fatosDe(falhou.w)['acesso:mural-de-vizinhos']?.instancia).toBe(b.i.id)
+  const c = ofertar(falhou.w, comDia(falhou.r, 3), 'dir-mural', dias(3))
+  expect(c.i.alternativas).toContain('dupla')
+  const fim = resolver(c.w, c.i, 'dupla', comDia(falhou.r, 3))
+  expect(fim.i.estado).toBe('concluida')
+})

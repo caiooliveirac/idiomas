@@ -88,7 +88,7 @@ const familia: Familia = {
     const aprendeuComIris = c.fatos['conhecimento:legenda-honesta']?.valor === true
     const iris = aprendeuComIris ? 'Iris emprestou a ideia da legenda honesta: um esboço não precisa fingir que é um documento. Você pode montar a mesa pelo método dela. ' : ''
     const pergunta = emenda ? 'Uma etiqueta provisória voltou à mesa com uma pergunta a lápis.' : 'Uma criança aponta para a vitrine: „Ist das echt?“ (É de verdade?)'
-    const resumo = `Ficção do jogo. ${p} mostra ${s.objeto.nome}. ${pergunta} No verso está escrito „Muster“ (modelo). O tema da mostra é ${a.tema} da universidade de Freiburg. ${iris}A curadora quer que todos possam tocar a peça e entender a sua história, sem confundi-la com um original. Que legenda fica na mesa?`
+    const resumo = `Ficção do jogo. ${p} mostra ${s.objeto.id === 'folha' ? 'uma' : 'um'} ${s.objeto.nome}. ${pergunta} No verso está escrito „Muster“ (modelo). O tema da mostra é ${a.tema} da universidade de Freiburg. ${iris}A curadora quer que todos possam tocar a peça e entender a sua história, sem confundi-la com um original. Que legenda fica na mesa?`
     const gancho = retorno(familia.id, s, 'emenda', 'A curadora reservou uma etiqueta nova para corrigir a vitrine de demonstração.')
     const registro = (status: string) => [...caso(c, g, f, status),
       { chave: 'dir-exposicao:etiqueta', valor: status === 'etiqueta-contestada' ? 'contestada' : 'cuidada' }]

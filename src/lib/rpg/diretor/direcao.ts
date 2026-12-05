@@ -36,7 +36,7 @@ export const FIOS: readonly Fio[] = [
   { id: 'linha-da-agua', de: ['dir-barquinho', 'dir-desenhista'], para: 'dir-vestigios', fato: 'conhecimento:linha-da-agua', valor: true, encontro: 'A linha da água vira um correio de versos.' },
   { id: 'oficio-de-dois-lados', de: ['dir-oficina'], para: 'dir-walz', fato: 'conhecimento:marcas-de-encaixe', valor: true, encontro: 'Ensinar a olhar o verso na caixa de sobras.' },
   { id: 'fila-no-mural', de: ['dir-balcao'], para: 'dir-mural', fato: 'acesso:balcao-reservas', valor: true, encontro: 'As duas filas ganham um recado.' },
-  { id: 'caderno-publico', de: ['dir-vestigios', 'dir-mural'], para: 'dir-mural', fato: 'acesso:mural-de-vizinhos', valor: true, encontro: 'Duas versões de um recado lado a lado.' },
+  { id: 'caderno-publico', de: ['dir-vestigios', 'dir-caderno'], para: 'dir-mural', fato: 'acesso:mural-de-vizinhos', valor: true, encontro: 'Duas versões de um recado lado a lado.' },
   { id: 'fonte-de-agua', de: ['dir-historia-lenda'], para: 'dir-historia-entrelinhas', fato: 'conhecimento:fato-fr-baechle-funcoes', valor: true, encontro: 'A referência sobre a água ajuda a ler a tarefa de Jakob.' },
   { id: 'etiqueta-do-viajante', de: ['dir-historia-exposicao'], para: 'dir-walz', fato: 'dir-exposicao:etiqueta', valor: 'cuidada', encontro: 'O viajante usa a ideia de rotular uma amostra, não um título.' },
   { id: 'etiqueta-de-emenda', de: ['dir-historia-exposicao'], para: 'dir-walz', fato: 'dir-exposicao:etiqueta', valor: 'contestada', encontro: 'Joris transforma a etiqueta exagerada numa piada de ofício.' },

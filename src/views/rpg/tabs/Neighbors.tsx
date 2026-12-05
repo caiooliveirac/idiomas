@@ -15,7 +15,7 @@ const b0lingua = (npc: string) => WORLD_NPCS[npc]?.lingua || 'de'
 export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; onPlay: (questId: string) => void; onChange: (w: BondWorld) => void }) {
   if (!w) return <p className="text-muted">Batendo na porta…</p>
   // quem lembra de alguma aventura com você: a fala sai do fato mais recente que tem fala
-  const lembram = Object.entries(MEMORIA_MUNDO).filter(([npc]) => WORLD_NPCS[npc]?.lingua === app.global.current).map(([npc, falas]) => {
+  const lembram = Object.entries(MEMORIA_MUNDO).map(([npc, falas]) => {
     const m = lembranca(w, npc, falas)
     return m ? { npc, fala: m.fala } : null
   }).filter(Boolean) as { npc: string; fala: { de: string; pt: string } }[]

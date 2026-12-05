@@ -55,3 +55,9 @@
 .cidade-seta { opacity: .65; }
 .dir-voice { font-size: .72rem; opacity: .85; font-weight: normal; }
 .dir-card:focus { outline: 2px solid var(--accent, #9a7b4f); outline-offset: -2px; scroll-margin-top: .5rem; }
+
+/* As alternativas de investigação podem ter frases longas; o botão não é
+   uma faixa truncada, especialmente no HUD estreito. */
+.dir-diary .btn.text-left { white-space: normal; min-width: 0; height: auto; padding-block: 9px; align-items: center; }
+.dir-diary .btn.text-left > span { min-width: 0; flex: 1; overflow-wrap: anywhere; line-height: 1.35; }
+.dir-diary .btn.text-left > svg { flex-shrink: 0; }

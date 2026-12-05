@@ -40,13 +40,14 @@ const titulos: Readonly<Record<string, string>> = {
 const rotulo = (id: string) => titulos[id] || id.replace(/[-_]/g, ' ')
 function premios(r?: Recompensa, revelado = false) {
   if (!r) return 'Só a história e suas consequências'
+  const conhecimentos = r.conhecimentos || []
+  const referencias = conhecimentos.flatMap(id => { const f = fatoPorId(id); return f ? [f] : [] })
   return [
     ...Object.entries(r.itens || {}).map(([id, n]) => id === 'euro' ? `€ ${n}` : `${n > 1 ? n + '× ' : ''}${WORLD_CATALOG.get(id)?.glosa || id}`),
     ...(r.skills || []).map(id => 'prática: ' + (SKILLS.find(s => s.id === id)?.nome || id)),
-    ...(r.conhecimentos || []).map(id => {
-      const f = fatoPorId(id)
-      return f ? (revelado ? 'Almanaque: ' + rotuloCultura(f.classe) + ' · ' + f.lugares[0].nome : 'descoberta no Almanaque') : 'conhecimento: ' + rotulo(id)
-    }),
+    ...conhecimentos.filter(id => !fatoPorId(id)).map(id => 'conhecimento: ' + rotulo(id)),
+    ...(revelado ? referencias.map(f => 'Almanaque: ' + rotuloCultura(f.classe) + ' · ' + f.lugares[0].nome) :
+      referencias.length ? [referencias.length === 1 ? 'descoberta no Almanaque' : `${referencias.length} descobertas no Almanaque`] : []),
     ...(r.acessos || []).map(id => 'acesso: ' + rotulo(id)),
   ].join(' · ') || 'Só a história e suas consequências'
 }

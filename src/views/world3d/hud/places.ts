@@ -43,6 +43,12 @@ export function portasComEncontro(w: World, marcas: Mark[], encontros: readonly 
   } : m)
 }
 
+export function destinoRpg(go: string): { aba: string; aventura?: string } | null {
+  if (!go.startsWith('#rpg:')) return null
+  const [, aba, aventura] = go.split(':')
+  return aba ? { aba, ...(aventura ? { aventura } : {}) } : null
+}
+
 export const placeId = (id: string) => `place:${id}`
 
 /** Marcas de porta (tipo station, go = '#rpg:<aba>') para o mapa, o balão e a aproximação.

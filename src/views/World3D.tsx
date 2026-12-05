@@ -23,7 +23,7 @@ import { mapMarks, withQuest, QUEST_MARK, type Mark } from './world3d/hud/marks'
 import { carregarDiretor } from '../lib/rpg/diretor/save'
 import { encontrosNaRua } from '../lib/rpg/diretor/rua'
 import type { EstadoDiretor } from '../lib/rpg/diretor/types'
-import { placeMarks, nearPlace, portasComEncontro } from './world3d/hud/places'
+import { placeMarks, nearPlace, portasComEncontro, destinoRpg } from './world3d/hud/places'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
@@ -272,13 +272,13 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     }
     const r = ROOMS[target]
     if (r) { enter(who || stationName(target) || r.title, r.title, { kind: 'view', go: target }); return }
-    if (target.startsWith('#rpg:')) {
+    const destino = destinoRpg(target)
+    if (destino) {
       // lugar da Aventura: atravessa a porta e abre a aba certa sobre o mundo
       setTalk(null); setWin(null)
       setFade({ name: who || 'Aventura', sub: marks.find(m => m.go === target)?.label || '' })
       const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-      const [, aba, aventura] = target.split(':')
-      setTimeout(() => { setFade(null); dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba, aventura } })) }, reduce ? 0 : 520)
+      setTimeout(() => { setFade(null); dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: destino })) }, reduce ? 0 : 520)
       return
     }
     if (target.startsWith('#')) { setPlay(false); goTo(target) }
