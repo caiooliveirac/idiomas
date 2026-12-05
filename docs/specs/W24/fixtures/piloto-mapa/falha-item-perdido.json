@@ -1,0 +1,548 @@
+{
+  "casos": [
+    {
+      "contexto": {},
+      "estadoInicial": {
+        "regiao": "fr-saint-claire",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fr-padaria",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "fr-praca",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "troca-sued",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "explicar o que procura e para quem",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "laurent",
+              "lingua": "fr",
+              "modalidade": "falar",
+              "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+              "tipo": "independente"
+            }
+          ],
+          "terminada": false
+        },
+        "inv": {
+          "items": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 1,
+            "karte-sued": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued"
+          ]
+        }
+      },
+      "passagensAplicadas": [
+        "receita-ajuda",
+        "volta",
+        "montar"
+      ],
+      "acoes": [
+        {
+          "operacao": {
+            "id": "ensaio:perder-morango",
+            "kind": "descartar",
+            "remove": {
+              "erdbeeren": 1
+            }
+          },
+          "resultado": {
+            "ok": true,
+            "inv": {
+              "items": {
+                "karte-nord": 1,
+                "notiz-fr": 1,
+                "karte-sued": 1
+              },
+              "ops": [
+                "quest:piloto-mapa@1:pedido-yilmaz",
+                "quest:piloto-mapa@1:karte-sued",
+                "ensaio:perder-morango"
+              ]
+            },
+            "repetida": false
+          }
+        },
+        {
+          "passagem": "troca-ouest",
+          "ok": false,
+          "no": "fr-padaria",
+          "motivo": "falta erdbeeren"
+        },
+        {
+          "passagem": "receita-ajuda",
+          "ok": true,
+          "no": "fr-com",
+          "evidencia": {
+            "edge": "receita-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "ler a receita antiga e explicar um passo que ela não entende",
+            "tipo": "assistida"
+          }
+        },
+        {
+          "passagem": "volta",
+          "ok": true,
+          "no": "casa",
+          "evidencia": null
+        },
+        {
+          "passagem": "montar",
+          "ok": true,
+          "no": "fim",
+          "evidencia": null
+        }
+      ],
+      "resultadoObtido": {
+        "estadoFinal": {
+          "regiao": "de-altstadt",
+          "run": {
+            "quest": "piloto-mapa",
+            "version": 1,
+            "no": "fim",
+            "flags": [
+              "pedido-mapa",
+              "endereco-laurent"
+            ],
+            "checkpoint": "casa",
+            "ajuda": {},
+            "evidencias": [
+              {
+                "edge": "ouvir-pedido",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "entender o pedido e por que a peça faltante importa para ela",
+                "tipo": "independente"
+              },
+              {
+                "edge": "troca-sued",
+                "lingua": "de",
+                "modalidade": "falar",
+                "alvo": "explicar o que procura e para quem",
+                "tipo": "independente"
+              },
+              {
+                "edge": "bilhete",
+                "lingua": "fr",
+                "modalidade": "ler",
+                "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+                "tipo": "independente"
+              },
+              {
+                "edge": "laurent",
+                "lingua": "fr",
+                "modalidade": "falar",
+                "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+                "tipo": "independente"
+              },
+              {
+                "edge": "receita-ajuda",
+                "lingua": "fr",
+                "modalidade": "ler",
+                "alvo": "ler a receita antiga e explicar um passo que ela não entende",
+                "tipo": "assistida"
+              }
+            ],
+            "terminada": true
+          },
+          "inv": {
+            "items": {
+              "notiz-fr": 1,
+              "karte-breisgau": 1
+            },
+            "ops": [
+              "quest:piloto-mapa@1:pedido-yilmaz",
+              "quest:piloto-mapa@1:karte-sued",
+              "ensaio:perder-morango",
+              "quest:piloto-mapa@1:carte-ouest",
+              "montar:mapa-breisgau"
+            ]
+          }
+        },
+        "evidenciasPorLingua": {
+          "de": {
+            "independente": 2,
+            "assistida": 0
+          },
+          "fr": {
+            "independente": 2,
+            "assistida": 1
+          }
+        }
+      },
+      "resultadoEsperado": "A troca falha, a receita rende a peça e a coleção é montada."
+    },
+    {
+      "contexto": {},
+      "estadoInicial": {
+        "regiao": "fr-saint-claire",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fr-com",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "fr-com",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "favor-sued",
+              "lingua": "de",
+              "modalidade": "ler",
+              "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+              "tipo": "independente"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "theo",
+              "lingua": "fr",
+              "modalidade": "ouvir",
+              "alvo": "entender onde a mãe está e o que ela deixou combinado",
+              "tipo": "independente"
+            }
+          ],
+          "terminada": false
+        },
+        "inv": {
+          "items": {
+            "karte-nord": 1,
+            "notiz-fr": 1,
+            "erdbeeren": 2,
+            "karte-sued": 1,
+            "carte-ouest": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest"
+          ]
+        }
+      },
+      "passagensAplicadas": [
+        "volta",
+        "ouvir-pedido",
+        "ir-antiquario",
+        "favor-sued",
+        "bilhete",
+        "viajar-fr",
+        "theo",
+        "volta"
+      ],
+      "acoes": [
+        {
+          "operacao": {
+            "id": "ensaio:descartar",
+            "kind": "descartar",
+            "remove": {
+              "carte-ouest": 1
+            }
+          },
+          "resultado": {
+            "ok": false,
+            "inv": {
+              "items": {
+                "karte-nord": 1,
+                "notiz-fr": 1,
+                "erdbeeren": 2,
+                "karte-sued": 1,
+                "carte-ouest": 1
+              },
+              "ops": [
+                "quest:piloto-mapa@1:pedido-yilmaz",
+                "quest:piloto-mapa@1:karte-sued",
+                "quest:piloto-mapa@1:carte-ouest"
+              ]
+            },
+            "motivo": "pedaço oeste do mapa é item de missão e não pode ser descartado"
+          }
+        },
+        {
+          "operacao": {
+            "id": "ensaio:vender",
+            "kind": "vender",
+            "remove": {
+              "carte-ouest": 1
+            }
+          },
+          "resultado": {
+            "ok": false,
+            "inv": {
+              "items": {
+                "karte-nord": 1,
+                "notiz-fr": 1,
+                "erdbeeren": 2,
+                "karte-sued": 1,
+                "carte-ouest": 1
+              },
+              "ops": [
+                "quest:piloto-mapa@1:pedido-yilmaz",
+                "quest:piloto-mapa@1:karte-sued",
+                "quest:piloto-mapa@1:carte-ouest"
+              ]
+            },
+            "motivo": "pedaço oeste do mapa é item de missão e não pode ser vendido"
+          }
+        },
+        {
+          "operacao": {
+            "id": "ensaio:perda-forcada",
+            "kind": "usar",
+            "remove": {
+              "carte-ouest": 1
+            }
+          },
+          "resultado": {
+            "ok": true,
+            "inv": {
+              "items": {
+                "karte-nord": 1,
+                "notiz-fr": 1,
+                "erdbeeren": 2,
+                "karte-sued": 1
+              },
+              "ops": [
+                "quest:piloto-mapa@1:pedido-yilmaz",
+                "quest:piloto-mapa@1:karte-sued",
+                "quest:piloto-mapa@1:carte-ouest",
+                "ensaio:perda-forcada"
+              ]
+            },
+            "repetida": false
+          }
+        },
+        {
+          "passagem": "volta",
+          "ok": true,
+          "no": "casa",
+          "evidencia": null
+        },
+        {
+          "passagem": "montar",
+          "ok": false,
+          "no": "casa",
+          "motivo": "coleção incompleta"
+        },
+        {
+          "comando": "abandonar",
+          "de": "casa",
+          "para": "markt"
+        },
+        {
+          "passagem": "ouvir-pedido",
+          "ok": true,
+          "no": "pedido",
+          "evidencia": {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o pedido e por que a peça faltante importa para ela",
+            "tipo": "independente"
+          }
+        },
+        {
+          "passagem": "ir-antiquario",
+          "ok": true,
+          "no": "antiquario",
+          "evidencia": null
+        },
+        {
+          "passagem": "favor-sued",
+          "ok": true,
+          "no": "pedido2",
+          "evidencia": {
+            "edge": "favor-sued",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+            "tipo": "independente"
+          }
+        },
+        {
+          "passagem": "bilhete",
+          "ok": true,
+          "no": "pedido2",
+          "evidencia": {
+            "edge": "bilhete",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+            "tipo": "independente"
+          }
+        },
+        {
+          "passagem": "viajar-fr",
+          "ok": true,
+          "no": "fr-praca",
+          "evidencia": null
+        },
+        {
+          "passagem": "theo",
+          "ok": true,
+          "no": "fr-com",
+          "evidencia": {
+            "edge": "theo",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender onde a mãe está e o que ela deixou combinado",
+            "tipo": "independente"
+          }
+        },
+        {
+          "passagem": "volta",
+          "ok": true,
+          "no": "casa",
+          "evidencia": null
+        },
+        {
+          "passagem": "montar",
+          "ok": false,
+          "no": "casa",
+          "motivo": "coleção incompleta"
+        }
+      ],
+      "resultadoObtido": {
+        "estadoFinal": {
+          "regiao": "de-altstadt",
+          "run": {
+            "quest": "piloto-mapa",
+            "version": 1,
+            "no": "casa",
+            "flags": [
+              "pedido-mapa",
+              "endereco-laurent"
+            ],
+            "checkpoint": "casa",
+            "ajuda": {},
+            "evidencias": [
+              {
+                "edge": "ouvir-pedido",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "entender o pedido e por que a peça faltante importa para ela",
+                "tipo": "independente"
+              },
+              {
+                "edge": "favor-sued",
+                "lingua": "de",
+                "modalidade": "ler",
+                "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+                "tipo": "independente"
+              },
+              {
+                "edge": "bilhete",
+                "lingua": "fr",
+                "modalidade": "ler",
+                "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+                "tipo": "independente"
+              },
+              {
+                "edge": "theo",
+                "lingua": "fr",
+                "modalidade": "ouvir",
+                "alvo": "entender onde a mãe está e o que ela deixou combinado",
+                "tipo": "independente"
+              },
+              {
+                "edge": "ouvir-pedido",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "entender o pedido e por que a peça faltante importa para ela",
+                "tipo": "independente"
+              },
+              {
+                "edge": "favor-sued",
+                "lingua": "de",
+                "modalidade": "ler",
+                "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+                "tipo": "independente"
+              },
+              {
+                "edge": "bilhete",
+                "lingua": "fr",
+                "modalidade": "ler",
+                "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+                "tipo": "independente"
+              },
+              {
+                "edge": "theo",
+                "lingua": "fr",
+                "modalidade": "ouvir",
+                "alvo": "entender onde a mãe está e o que ela deixou combinado",
+                "tipo": "independente"
+              }
+            ],
+            "terminada": false
+          },
+          "inv": {
+            "items": {
+              "karte-nord": 1,
+              "notiz-fr": 1,
+              "erdbeeren": 2,
+              "karte-sued": 1
+            },
+            "ops": [
+              "quest:piloto-mapa@1:pedido-yilmaz",
+              "quest:piloto-mapa@1:karte-sued",
+              "quest:piloto-mapa@1:carte-ouest",
+              "ensaio:perda-forcada"
+            ]
+          }
+        },
+        "evidenciasPorLingua": {
+          "de": {
+            "independente": 4,
+            "assistida": 0
+          },
+          "fr": {
+            "independente": 4,
+            "assistida": 0
+          }
+        }
+      },
+      "resultadoEsperado": "Proteger da perda voluntária e, se a peça faltar com recibo, repor uma vez ou dar resolução equivalente."
+    }
+  ]
+}

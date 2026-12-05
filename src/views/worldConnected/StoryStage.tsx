@@ -26,8 +26,8 @@ export function Bilingual({ text, npc }: { text: StageText; npc?: string }) {
 /** O painel vive na própria cena; as opções são atos do lugar, não atalhos do Diário. */
 export type StoryFocus = Pick<Interaction, 'region' | 'visit'> & { target: Pick<Interaction['target'], 'kind' | 'id' | 'label'> }
 
-export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk, board, studyAction }: {
-  interaction: StoryFocus; snapshot: StageSnapshot | null; now: Date; close(): void; onSnapshot(s: StageSnapshot): void; walk(id: string): void; board(request?: RailRequest): boolean
+export function StoryPanel({ interaction, snapshot, now, clock, close, onSnapshot, walk, board, studyAction }: {
+  interaction: StoryFocus; snapshot: StageSnapshot | null; now: Date; clock?: () => Date; close(): void; onSnapshot(s: StageSnapshot): void; walk(id: string): void; board(request?: RailRequest): boolean
   studyAction?: { label: string; run(): void }
 }) {
   const { region, target } = interaction
@@ -67,7 +67,7 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
     }
     setBusy(true); setError('')
     try {
-      const r = await actOnStage({ region: region.id, target: target.id, quest: a.quest, edge: edge.id, tentativas, unidades })
+      const r = await actOnStage({ region: region.id, target: target.id, quest: a.quest, edge: edge.id, tentativas, unidades }, clock)
       onSnapshot(r.snapshot)
       if (r.ok === false) { setError(r.motivo); setChoice(null); return }
       const ended = a.quest === ESQUECIDO_ID && r.snapshot.runs[ESQUECIDO_ID].terminada
@@ -79,7 +79,7 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
     if (busy) return
     setBusy(true); setError('')
     try {
-      const r = await recordStageMoment(region.id, target.id, m.id)
+      const r = await recordStageMoment(region.id, target.id, m.id, clock)
       onSnapshot(r.snapshot)
       if (r.ok === false) { setError(r.motivo); return }
       setResult({ texts: [r.moment.response], gained: [], saved: r.saved, note: r.moment.savedNote })

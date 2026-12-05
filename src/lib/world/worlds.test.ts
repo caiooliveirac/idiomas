@@ -284,3 +284,20 @@ describe('kit 3D', () => {
     for (const k of kit) expect(cr, k.id).toContain(k.id)
   })
 })
+
+describe('lugares do RPG nas casas de fundo', () => {
+  it('antiquariat, werkstatt e weinstube têm porta alcançável, longe das colisões e com id de LUGARES', async () => {
+    const { placeDoor } = await import('./worlds')
+    const { LUGARES } = await import('../rpg/routines')
+    const col = colliders(DE_WORLD, DE_WORLD.decor)
+    for (const id of ['antiquariat', 'werkstatt', 'weinstube']) {
+      expect(LUGARES[id]).toBeTruthy()
+      const p = placeDoor(DE_WORLD, id)!
+      expect(p.hdOnly).toBe(true)
+      expect(Math.abs(p.x)).toBeLessThan(DE_WORLD.W / 2); expect(Math.abs(p.z)).toBeLessThan(DE_WORLD.D / 2)
+      const [rx, rz] = resolve(DE_WORLD, col, p.x, p.z)
+      expect(Math.hypot(rx - p.x, rz - p.z)).toBeLessThan(0.05)
+    }
+    expect(placeDoor(DE_WORLD, 'baeckerei')?.hdOnly).toBe(false)
+  })
+})

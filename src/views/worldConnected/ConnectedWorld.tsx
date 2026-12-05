@@ -5,6 +5,7 @@ import { speak } from '../../lib/claude'
 import { greet } from '../../lib/game/city'
 import { byCode } from '../../lib/languages'
 import { useSessionHold } from '../../lib/sessionGuard'
+import { agoraDoJogo, CLOCK_EVENT, cleanRelogio, elenco, loadRelogio, relogioInicial } from '../../lib/rpg/npc'
 import { atlasNodes, reachableOnAtlas } from '../../lib/world/atlas'
 import { connectedCatalog, notebookRegion, regionPlants, worldPlaces } from '../../lib/world/regionCatalog'
 import { worldClockCounts, worldClockScope } from '../../lib/world/notebookClock'
@@ -28,6 +29,7 @@ import { BeastWin, GameWindow } from '../world3d/hud/Hud'
 import { RoomBody, ROOMS, TRACK_ROOM, type Room } from '../world3d/hud/Interior'
 import { createConnectedEngine, type ConnectedEngine, type EngineState, type Interaction } from './engine'
 import { worldVisualFactory } from './visual'
+import { TownsfolkCard, WorldClockHud, useTownsfolkWorld } from './TownsfolkHud'
 import WorldAtlas from './WorldAtlas'
 import './connectedGame.css'
 
@@ -70,6 +72,10 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const railEvent = useCallback((event: RailEvent) => { engine.current?.railEvent(event) }, [])
   const [storySnapshot, setStorySnapshot] = useState<StageSnapshot | null>(null)
   const storyRef = useRef<StageSnapshot | null>(null)
+  // D-104: o palco usa o mesmo relógio do jogo do Diário e dos moradores (hora real + avanço
+  // gravado do caderno); sem elenco no idioma, o avanço é zero e vale a hora do aparelho.
+  const relogio = useRef(relogioInicial())
+  const gameNow = useCallback(() => agoraDoJogo(relogio.current, new Date()), [])
   const [clock, setClock] = useState(() => new Date())
   const [storyTalk, setStoryTalk] = useState<StoryFocus | null>(null)
   const [guide, setGuide] = useState(false)
@@ -85,15 +91,28 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   function updateStory(s: StageSnapshot) {
     storyRef.current = s
     setStorySnapshot(s)
-    const now = new Date()
+    const now = gameNow()
     setClock(now); projectionRef.current = stageView(s, now)
   }
   useEffect(() => {
+    relogio.current = relogioInicial()
+    if (!elenco(p.code).length) return
+    let live = true, changed = false
+    const apply = (next: ReturnType<typeof relogioInicial>) => { relogio.current = next; setClock(gameNow()) }
+    const onClock = (event: Event) => {
+      const detail = (event as CustomEvent).detail
+      if (detail?.lang === p.code) { changed = true; apply(cleanRelogio(detail.clock)) }
+    }
+    window.addEventListener(CLOCK_EVENT, onClock)
+    void loadRelogio(p.code).then(saved => { if (live && !changed) apply(saved) }).catch(() => {})
+    return () => { live = false; window.removeEventListener(CLOCK_EVENT, onClock) }
+  }, [p.code, gameNow])
+  useEffect(() => {
     let live = true
-    if (storyEnabled) void loadStage().then(s => { if (live) updateStory(s) })
-    let day = new Date().toDateString()
+    if (storyEnabled) void loadStage(gameNow()).then(s => { if (live) updateStory(s) })
+    let day = gameNow().toDateString()
     const update = () => {
-      const now = new Date()
+      const now = gameNow()
       setClock(old => Math.floor(old.getTime() / 60000) === Math.floor(now.getTime() / 60000) ? old : now)
       if (storyEnabled && now.toDateString() !== day) { day = now.toDateString(); void loadStage(now).then(s => { if (live) updateStory(s) }) }
     }
@@ -112,6 +131,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const countTime = worldClockCounts(p.code, ready?.region.lang, !!rail.trip, !!mission || !!activity && activity !== 'list')
   useLayoutEffect(() => worldClockScope(p.code, countTime), [p.code, countTime])
   const modalOpen = !!rail.trip || !!activity || !!localActivity || atlas || !!storyTalk || guide || diary || refreshingStory || doorBusy
+  const onTownsfolkTalk = useCallback(() => {
+    setTalk(null)
+    // Cancela qualquer rota pendente no engine sem editar engine.ts.
+    engine.current?.stick(0.1, 0)
+    engine.current?.stick(0, 0)
+  }, [])
+  const townsfolk = useTownsfolkWorld(canvas, shownRegion.id, shownRegion.lang, onTownsfolkTalk, state?.phase === 'ready' && !modalOpen)
   const shownPlace = placeById(worldPlaces, shownRegion.id)
   const destinationPlace = state?.phase === 'covering' || state?.phase === 'loading'
     ? placeById(worldPlaces, state.destination.id) : placeById(worldPlaces, start.id)
@@ -143,7 +169,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   function closeGuide() { setGuide(false); focusScene() }
   function closeDiary() {
     setDiary(false); setRefreshingStory(true)
-    void loadStage().then(updateStory).finally(() => { setRefreshingStory(false); focusScene() })
+    void loadStage(gameNow()).then(updateStory).finally(() => { setRefreshingStory(false); focusScene() })
   }
   function walkStory(id: string) {
     queuedWalk.current = id
@@ -179,7 +205,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     setBoardError('')
     async function confirm() {
       if (trip.request) {
-        const result = await confirmRailBoarding(trip)
+        const result = await confirmRailBoarding(trip, gameNow)
         if (!live || engine.current !== instance) return
         updateStory(result.snapshot)
         if (result.ok === false) { setBoardError(result.motivo); return }
@@ -249,7 +275,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         },
         antialias: false,
         variant: q => q === 'alta' ? 'high' : 'light',
-        createFactory: renderer => worldVisualFactory(regions, renderer, () => projectionRef.current),
+        createFactory: renderer => worldVisualFactory(regions, renderer, () => projectionRef.current, townsfolk.visualContext),
         targetAvailable: (region, target) => {
           if (!projectionRef.current.visible(region.id, target.id, target.kind)) return false
           if (target.kind !== 'prop' || activityFor(region.id, target.id) || routeAt(region.id, target.id)) return true
@@ -257,10 +283,10 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           return storyEnabled && (region.props.some(p => p.id === target.id && p.appearance.light.startsWith('story/')) ||
             projectionRef.current.ambient(region.id, target.id))
         },
-        canTravel: (from, to) => from.id !== FREIBURG || to.id !== READING_ROOM || fairDoorOpen(new Date()),
+        canTravel: (from, to) => from.id !== FREIBURG || to.id !== READING_ROOM || fairDoorOpen(gameNow()),
         onDoor(interaction, exit) {
           if (exit.id !== FAIR_DOOR && exit.id !== FAIR_EXIT && !(interaction.region.id === BIBLIOTHEQUE && exit.id === 'street')) return false
-          const now = new Date()
+          const now = gameNow()
           const entry = exit.id === FAIR_DOOR
           if (entry && (!fairDoorOpen(now) || storyEnabled && !storyRef.current)) {
             setClock(now); setTalk(null); setStoryTalk(interaction)
@@ -273,18 +299,18 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           if (doorBusyRef.current) return true
           const instance = engine.current
           doorBusyRef.current = true; setDoorBusy(true); instance?.setPaused(true)
-          void actOnStage({ region: interaction.region.id, target: exit.id, quest: a.quest, edge: a.edge.id }).then(async result => {
+          void actOnStage({ region: interaction.region.id, target: exit.id, quest: a.quest, edge: a.edge.id }, gameNow).then(async result => {
             if (engine.current !== instance) return
             updateStory(result.snapshot)
             if (result.ok) {
               const traveled = await instance.travel(destinationForExit(exit))
-              if (!traveled && entry && !fairDoorOpen(new Date())) {
-                setClock(new Date()); setStoryTalk(interaction)
+              if (!traveled && entry && !fairDoorOpen(gameNow())) {
+                setClock(gameNow()); setStoryTalk(interaction)
               }
             } else if (!entry) {
               // Sair nunca depende da quest, nem de um mercado aberto.
               await instance.travel(destinationForExit(exit))
-            } else { setClock(new Date()); setStoryTalk(interaction) }
+            } else { setClock(gameNow()); setStoryTalk(interaction) }
           }).catch(() => {
             if (engine.current === instance && !entry) void instance.travel(destinationForExit(exit))
           }).finally(() => {
@@ -317,8 +343,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           setNear(interaction)
           setTalk(old => !interaction || interaction.target.kind === 'door' ? null : old)
         }, onInteract: interaction => {
+          townsfolk.closeTalk()
           const { region, target } = interaction
-          const now = new Date()
+          const now = gameNow()
           const prop = region.props.find(p => p.id === target.id)
           const storyTarget = prop?.appearance.light.startsWith('story/') ||
             ['frau-sommer', 'herr-brandt', 'nadia', 'ines', 'lucie', 'baeckerei-verkauf', 'kaufhaus-empfang'].includes(target.id) || !!routeAt(region.id, target.id) ||
@@ -359,7 +386,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     if (!route || app.global.current !== p.code || storyEnabled && !storyRef.current) return false
     // Se o painel foi aberto antes de a leitura do save terminar, não
     // embarcar sem aplicar a aresta que acabou de ficar disponível.
-    const required = stageActions(storyRef.current, storyTalk.region.id, storyTalk.target.id, new Date())
+    const required = stageActions(storyRef.current, storyTalk.region.id, storyTalk.target.id, gameNow())
       .some(a => a.interaction.tipo === 'viagem')
     if (required && !request) return false
     const ok = engine.current?.railEvent({ type: 'board', route, regionId: storyTalk.region.id, request })
@@ -521,8 +548,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         <canvas ref={canvas} className="block w-full touch-none cursor-grab active:cursor-grabbing" tabIndex={0}
           style={p.gameHome ? undefined : { height: 'clamp(360px, 62vw, 560px)' }}
           aria-label="Mundo conectado. Clique ou toque no chão para andar. Use WASD, setas ou o joystick. F ou Enter para interagir. Arraste ou use Q e E para girar." />
+        {ready && townsfolk.temElenco && !townsfolk.talk && <WorldClockHud now={townsfolk.now} disabled={covered || !townsfolk.ready || townsfolk.busy} error={townsfolk.error} onRetry={townsfolk.retry} onWait={townsfolk.waitTo} />}
         {coarse && ready && <Joystick key={ready.visit} move={(x, y) => engine.current?.stick(x, y)} />}
-        {card && (
+        {card && !townsfolk.talk && (
           <div className="connected-world-prompt absolute right-2 top-2 max-w-[min(24rem,calc(100%-1rem))] rounded-lg p-3 text-sm bg-panel border border-line shadow-sm" aria-live="polite" data-target={focus.target.id}>
             <div className="flex items-center justify-between gap-2">
               <strong lang={focus.target.label ? ready.region.lang : 'pt-BR'}>{card.title}</strong>
@@ -548,7 +576,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
           </div>
         )}
-        {showStory && objective && !storyTalk && !guide && arrival === null && <div className="connected-story-goal" role="status">
+        {showStory && objective && !storyTalk && !guide && arrival === null && <div className={`connected-story-goal${townsfolk.temElenco ? ' below-clock' : ''}`} role="status">
           <span>{objective.title}</span><b lang={objective.node.regiao.startsWith('fr-') ? 'fr' : 'de'}>{objective.node.lugar}</b>
         </div>}
         {ready && arrival === ready.visit && shownPlace && <div className="connected-arrival" role="status" aria-live="polite">
@@ -569,6 +597,9 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           <button className="btn sm ghost" onClick={p.onFallback2d}>Abrir Cidade 2.5D</button>
           <button className="btn sm ghost" onClick={() => setSlowNotice(false)} aria-label="Dispensar aviso de desempenho">✕</button>
         </div>}
+        {townsfolk.talk && ready && (
+          <TownsfolkCard talk={townsfolk.talk} regionLang={ready.region.lang} studyCode={p.code} onClose={townsfolk.closeTalk} />
+        )}
         <div className="connected-transition absolute inset-0 grid place-items-center bg-[#253830] text-white text-sm transition-opacity duration-150 motion-reduce:transition-none pointer-events-none"
           data-phase={state?.phase || 'loading'} aria-hidden={!covered} style={{ opacity: covered ? 1 : 0 }}>
           {covered && <div className="connected-transition-card" role="status" aria-live="polite">
@@ -615,7 +646,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         </Suspense>
       </GameWindow>}
       {storyTalk && ready && isCurrent(storyTalk) && <StoryPanel key={`${storyTalk.visit}:${storyTalk.target.id}`} interaction={storyTalk} snapshot={storySnapshot}
-        now={clock} close={closeStory} onSnapshot={updateStory} walk={walkStory} board={board}
+        now={clock} clock={gameNow} close={closeStory} onSnapshot={updateStory} walk={walkStory} board={board}
         studyAction={storyStudy && { label: storyStudy.label, run: () => { closeStory(); storyStudy.run() } }} />}
       {guide && ready && <StoryGuide snapshot={storySnapshot} now={clock} region={ready.region} close={closeGuide} walk={walkStory} openDiary={() => { setGuide(false); setDiary(true) }}
         inspect={(id,name) => { setGuide(false); setStoryTalk({ region: ready.region, visit: ready.visit, target: { id, label: name, kind: 'prop' } }) }} />}

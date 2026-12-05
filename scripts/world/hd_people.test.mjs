@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chmodSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -44,7 +44,7 @@ describe('pasta de extensões do MPFB', () => {
     const root = mkdtempSync(join(tmpdir(), 'hd-people-'))
     const { binDir, bin } = fakeBlender(root, '4.5.3 LTS')
     mkdirSync(join(binDir, 'portable'))
-    expect(addonDirForBlender(join(root, 'home'), bin)).toBe(join(binDir, 'portable/extensions/user_default'))
+    expect(addonDirForBlender(join(root, 'home'), bin)).toBe(join(realpathSync(binDir), 'portable/extensions/user_default'))
   })
 
   it('recusa Blender anterior ao 4.2', () => {

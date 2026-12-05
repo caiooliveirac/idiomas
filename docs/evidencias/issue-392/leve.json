@@ -1,0 +1,140 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 1,
+  "hardwareConcurrency": 4,
+  "software": "SwiftShader, sem GPU física",
+  "kitBytes": 3313408,
+  "erros": [],
+  "assets": [
+    {
+      "path": "/world/env/sky-env.hdr",
+      "bytes": 131121
+    },
+    {
+      "path": "/world/env/sky.jpg",
+      "bytes": 27215
+    },
+    {
+      "path": "/world/tex/cobble-c.jpg",
+      "bytes": 54916
+    },
+    {
+      "path": "/world/tex/cobble-n.jpg",
+      "bytes": 60375
+    },
+    {
+      "path": "/world/tex/cobble-r.jpg",
+      "bytes": 42953
+    },
+    {
+      "path": "/world/kit/stadtarchiv.glb",
+      "bytes": 71476
+    },
+    {
+      "path": "/world/tex/roof-c.jpg",
+      "bytes": 58023
+    },
+    {
+      "path": "/world/tex/roof-n.jpg",
+      "bytes": 63941
+    },
+    {
+      "path": "/world/tex/roof-r.jpg",
+      "bytes": 35787
+    },
+    {
+      "path": "/world/tex/brick-c.jpg",
+      "bytes": 40234
+    },
+    {
+      "path": "/world/tex/brick-n.jpg",
+      "bytes": 52355
+    },
+    {
+      "path": "/world/tex/brick-r.jpg",
+      "bytes": 29069
+    },
+    {
+      "path": "/world/tex/grass-n.jpg",
+      "bytes": 83698
+    },
+    {
+      "path": "/world/tex/plaster-n.jpg",
+      "bytes": 17071
+    },
+    {
+      "path": "/world/tex/grass-r.jpg",
+      "bytes": 44905
+    },
+    {
+      "path": "/world/tex/plaster-r.jpg",
+      "bytes": 53400
+    },
+    {
+      "path": "/world/tex/grass-c.jpg",
+      "bytes": 70627
+    },
+    {
+      "path": "/world/kit/fountain.glb",
+      "bytes": 24208
+    },
+    {
+      "path": "/world/kit/dragon-whelp.glb",
+      "bytes": 96084
+    },
+    {
+      "path": "/world/kit/ambulance.glb",
+      "bytes": 39344
+    },
+    {
+      "path": "/world/kit/tree-oak.glb",
+      "bytes": 5812
+    },
+    {
+      "path": "/world/kit/sedan.glb",
+      "bytes": 32048
+    },
+    {
+      "path": "/world/kit/tree-pine.glb",
+      "bytes": 6140
+    },
+    {
+      "path": "/world/hd/manifest.json",
+      "bytes": 7149
+    },
+    {
+      "path": "/world/kit/man.glb",
+      "bytes": 274588
+    },
+    {
+      "path": "/world/kit/suit.glb",
+      "bytes": 290112
+    },
+    {
+      "path": "/world/kit/alt.glb",
+      "bytes": 273436
+    },
+    {
+      "path": "/world/kit/dress.glb",
+      "bytes": 273204
+    }
+  ],
+  "motor": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "ms": 6000,
+    "frames": 24,
+    "fps": 4,
+    "p95_ms": 66,
+    "qualidade": "leve",
+    "posProcessamento": false,
+    "sombras": false,
+    "resolucao": [
+      390,
+      844
+    ]
+  },
+  "bytesWorld": 2259291
+}

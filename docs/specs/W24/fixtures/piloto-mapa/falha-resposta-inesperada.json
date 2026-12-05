@@ -1,0 +1,91 @@
+{
+  "contexto": {},
+  "estadoInicial": {
+    "regiao": "de-altstadt",
+    "run": {
+      "quest": "piloto-mapa",
+      "version": 1,
+      "no": "markt",
+      "flags": [],
+      "checkpoint": "markt",
+      "ajuda": {},
+      "evidencias": [],
+      "terminada": false
+    },
+    "inv": {
+      "items": {},
+      "ops": []
+    }
+  },
+  "passagensAplicadas": [
+    "ouvir-pedido"
+  ],
+  "acoes": [
+    {
+      "passagem": "Ajuda para carregar as caixas da banca",
+      "ok": false,
+      "no": "markt",
+      "motivo": "ação indisponível aqui: Ajuda para carregar as caixas da banca"
+    },
+    {
+      "passagem": "ouvir-pedido",
+      "ok": true,
+      "no": "pedido",
+      "evidencia": {
+        "edge": "ouvir-pedido",
+        "lingua": "de",
+        "modalidade": "ouvir",
+        "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem",
+        "tipo": "independente"
+      }
+    }
+  ],
+  "resultadoObtido": {
+    "estadoFinal": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "piloto-mapa",
+        "version": 1,
+        "no": "pedido",
+        "flags": [
+          "pedido-mapa"
+        ],
+        "checkpoint": "pedido",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem",
+            "tipo": "independente"
+          }
+        ],
+        "terminada": false
+      },
+      "inv": {
+        "items": {
+          "karte-nord": 1,
+          "notiz-fr": 1,
+          "erdbeeren": 2
+        },
+        "ops": [
+          "quest:piloto-mapa@1:pedido-yilmaz"
+        ]
+      }
+    },
+    "evidenciasPorLingua": {
+      "de": {
+        "independente": 1,
+        "assistida": 0
+      },
+      "fr": {
+        "independente": 0,
+        "assistida": 0
+      }
+    },
+    "entrada": "Ajuda para carregar as caixas da banca",
+    "feedbackDisponivelNoConteudo": "Ela pede ajuda (\"helfen Sie mir\"), mas fala do mapa (\"Karte\"), não de caixas."
+  },
+  "resultadoEsperado": "Explicar o erro, preservar o estado, permitir retry e só confirmar após avaliação aceita ou solução guiada."
+}

@@ -20,11 +20,23 @@ import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
 import { mapMarks, withQuest, QUEST_MARK, type Mark } from './world3d/hud/marks'
+import { carregarDiretor } from '../lib/rpg/diretor/save'
+import { encontrosNaRua } from '../lib/rpg/diretor/rua'
+import type { EstadoDiretor } from '../lib/rpg/diretor/types'
+import { placeMarks, nearPlace, portasComEncontro, destinoRpg } from './world3d/hud/places'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
 import { Duel } from './world3d/hud/Duel'
 import { Radio } from './world3d/hud/Radio'
+import { Reading } from './world3d/hud/Reading'
+import { Speak } from './world3d/hud/Speak'
+import { Gym } from './world3d/hud/Gym'
+
+/** Encontros de estudo dentro do mundo e a aba de cada um (mesmo núcleo, mesma evidência). */
+type EncKind = 'duel' | 'radio' | 'read' | 'speak' | 'gym'
+const ENC_GO: Record<EncKind, string> = { duel: 'cards', radio: 'ouvir', read: 'ler', speak: 'produzir', gym: 'treinar' }
+const ENC_PLACE: Record<EncKind, string> = { duel: 'Arquivo', radio: 'Rádio', read: 'Biblioteca', speak: 'Praça', gym: 'Turnhalle' }
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
@@ -45,6 +57,8 @@ import { hasPersona } from '../lib/speech/guided'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
+/** "Ele" e "Ela" usam o corpo do Meshy do jogador quando o pacote HD tem; sem ele, o motor cai no man/woman de antes. */
+const PLAYER_BODY: Partial<Record<Avatar, Avatar>> = { man: 'player_m', woman: 'player_f' }
 /** Avisa a Campanha para reler o histórico depois de uma atividade feita dentro do mundo. */
 export const REFRESH_EVT = 'idiomas:campanha-refresh'
 
@@ -118,9 +132,29 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     void loadBonds().then(w0 => { const w = tick(w0, hoje); if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
     return () => { on = false }
   }, [p.code, questTick])
-  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
+  // ids do pacote HD do site (casas de fundo com porta); no Artifact fica null e essas portas não aparecem
+  const [hdIds, setHdIds] = useState<Set<string> | null>(null)
+  useEffect(() => { let on = true; void import('./world3d/build').then(m => m.hdManifest()).then(x => { if (on) setHdIds(x) }); return () => { on = false } }, [])
+  const [diretorRua, setDiretorRua] = useState<EstadoDiretor | null>(null)
+  const [horaRua, setHoraRua] = useState(() => Math.floor(Date.now() / 60_000))
+  useEffect(() => {
+    if (p.code !== 'de') return
+    const t = setInterval(() => setHoraRua(Math.floor(Date.now() / 60_000)), 60_000)
+    return () => clearInterval(t)
+  }, [p.code])
+  useEffect(() => {
+    let on = true
+    setDiretorRua(null)
+    if (p.code === 'de') void carregarDiretor().then(w => { if (on) setDiretorRua(w) }).catch(() => {})
+    return () => { on = false }
+  }, [p.code, questTick])
+  const encontrosRua = useMemo(() => encontrosNaRua(diretorRua, new Date(horaRua * 60_000)), [diretorRua, horaRua])
+  const marks = useMemo(() => withQuest([...portasComEncontro(world, mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), encontrosRua), ...placeMarks(world, hdIds, encontrosRua)], [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites, hdIds, encontrosRua])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
-  const [near, setNear] = useState<Near | null>(null)
+  const [engNear, setNear] = useState<Near | null>(null)
+  /** Portas dos lugares da Aventura (padaria, mural…): o motor não as conhece, então o HUD mede a distância. */
+  const [placeNear, setPlaceNear] = useState<Near | null>(null)
+  const near = engNear || placeNear
   const [talk, setTalk] = useState<Near | null>(null)
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
@@ -142,9 +176,17 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [room, setRoom] = useState<{ room: Room; name: string; sub: string } | null>(null)
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
-  const [enc, setEnc] = useState<null | { kind: 'duel' | 'radio'; place: string }>(null)
+  const [enc, setEnc] = useState<null | { kind: EncKind; place: string }>(null)
   useSessionHold('mundo', !!room || !!talk || !!enc)
-  const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
+  // modo foto (W23, direção de arte): cena limpa, sem HUD nem etiquetas, para revisar o visual
+  const [photo, setPhoto] = useState(false)
+  useEffect(() => { eng.current?.setTags(!photo) }, [photo, ready])
+  useEffect(() => { if (!play) setPhoto(false) }, [play])
+  // qualquer interação (conversa, porta, encontro, janela) sai do modo foto, para nada acontecer escondido
+  useEffect(() => { if (photo && (talk || room || enc || win)) setPhoto(false) }, [photo, talk, room, enc, win])
+  // rastreador recolhido por padrão (direção de arte: a cena primeiro); a escolha fica gravada
+  const [trackOpen, setTrackOpenS] = useState(() => { try { return localStorage.getItem('idiomas.mundo.rastreador') === '1' } catch { return false } })
+  const setTrackOpen = (b: boolean) => { setTrackOpenS(b); try { localStorage.setItem('idiomas.mundo.rastreador', b ? '1' : '0') } catch { /* */ } }
   const [banner, setBanner] = useState(false)
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   const lang = byCode(p.code)
@@ -186,7 +228,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (gone) return
       if (!m.hasWebGL()) { p.onFail('Este aparelho não abriu o 3D (sem WebGL). Mostrando a cidade 2.5D.'); return }
       e = await m.createEngine({
-        canvas, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
+        canvas, world, stations: live.current.p.stations, placed: live.current.placed, avatar: PLAYER_BODY[avatar] || avatar, accent, beastAlive: p.beastAlive,
         onNear: n => { if (!gone) setNear(n) },
         onInteract: n => { if (!gone) setTalk(n) },
         onReady: info => { if (!gone) setReady(info) },
@@ -201,6 +243,15 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const sig = p.npcs.map(n => n.id + (n.done ? '+' : '')).join(',') + '|' + p.stations.map(s => s.id + (s.badge || '')).join(',')
   useEffect(() => { eng.current?.setNpcs(placed, p.stations) }, [sig])
 
+  useEffect(() => {
+    if (!play) { setPlaceNear(null); return }
+    const t = setInterval(() => {
+      const ps = eng.current?.pose()
+      const n = ps ? nearPlace(marks, ps.x, ps.z) : null
+      setPlaceNear(o => (o?.id === n?.id ? o : n))
+    }, 250)
+    return () => clearInterval(t)
+  }, [play, marks])
   const markOf = (n: Near | null) => (n ? marks.find(m => m.kind === n.kind && m.id === n.id) || null : null)
   const pose = (): Pose | null => eng.current?.pose() || null
 
@@ -215,21 +266,33 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const leaveRoom = () => { setRoom(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
   const leaveEnc = () => { setEnc(null); window.dispatchEvent(new Event(REFRESH_EVT)) }
   /** Do encontro para a aba completa (gerar palavras, baralho, ditado), ainda dentro do mundo. */
-  const fullOf = (e: { kind: 'duel' | 'radio'; place: string }) => { const go = e.kind === 'duel' ? 'cards' : 'ouvir'; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
+  const fullOf = (e: { kind: EncKind; place: string }) => { const go = ENC_GO[e.kind]; setEnc(null); enter(e.place, ROOMS[go].title, { kind: 'view', go }) }
   // janela ou encontro aberto: o teclado é do HUD, não do boneco
   useEffect(() => { eng.current?.setInput(!win && !enc && !room) }, [win, enc, room, ready])
+  // conversa: a câmera enquadra você e o morador por cima do ombro, e volta a seguir quando ela fecha
+  useEffect(() => { eng.current?.focus(talk) }, [talk?.kind, talk?.id, ready])
   const stationName = (go: string) => marks.find(m => m.kind === 'station' && m.go === go)?.name
   /** Destino de um desafio, missão do dia ou skill. */
   const openGo = (target: string, who?: string) => {
     if (target === '#fera') { setTalk(null); setWin('beast'); return }
     if (target === 'campanha' || target === '#chefe') { enter(who || 'Chefe da semana', 'Frases inéditas, sem pista', { kind: 'boss' }); return }
-    if (target === 'cards' || target === 'ouvir') {
+    const ek = (Object.keys(ENC_GO) as EncKind[]).find(k => ENC_GO[k] === target)
+    if (ek) {
       setTalk(null); setWin(null); if (!play) setPlay(true)
-      setEnc({ kind: target === 'cards' ? 'duel' : 'radio', place: who || stationName(target) || (target === 'cards' ? 'Arquivo' : 'Rádio') })
+      setEnc({ kind: ek, place: who || stationName(target) || ENC_PLACE[ek] })
       return
     }
     const r = ROOMS[target]
     if (r) { enter(who || stationName(target) || r.title, r.title, { kind: 'view', go: target }); return }
+    const destino = destinoRpg(target)
+    if (destino) {
+      // lugar da Aventura: atravessa a porta e abre a aba certa sobre o mundo
+      setTalk(null); setWin(null)
+      setFade({ name: who || 'Aventura', sub: marks.find(m => m.go === target)?.label || '' })
+      const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+      setTimeout(() => { setFade(null); dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: destino })) }, reduce ? 0 : 520)
+      return
+    }
     if (target.startsWith('#')) { setPlay(false); goTo(target) }
     else leaveGame(target)
   }
@@ -336,6 +399,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
       if (enc) return // o encontro cuida do próprio teclado (Esc, espaço, 1–4)
       const k = e.key.toLowerCase()
+      if (photo) { if (k === 'escape' || k === 'p') { e.preventDefault(); setPhoto(false) } return }
       if (k === 'escape') {
         if (chat) setChat(null)
         else if (room) { if (!(e.target as HTMLElement)?.closest?.('.hud-room-b')) leaveRoom() }
@@ -345,6 +409,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         return
       }
       if (room || chat || talk) return
+      if ((k === 'enter' || k === 'f') && !engNear && placeNear && !win && !(e.target as HTMLElement)?.closest?.('button, a')) { e.preventDefault(); setTalk(placeNear); return }
+      if (k === 'p' && !win) { e.preventDefault(); setPhoto(true); return }
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
       const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', u: 'adv' }
@@ -354,19 +420,29 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     return () => removeEventListener('keydown', f)
   })
 
-  // ---------- joystick na tela (celular)
+  // ---------- joystick na tela (celular): flutuante, nasce onde o polegar toca no canto inferior esquerdo
   const stick = useRef<{ id: number; cx: number; cy: number } | null>(null)
   const [knob, setKnob] = useState<[number, number]>([0, 0])
-  const R = 44
-  const sDown = (e: React.PointerEvent<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.setPointerCapture(e.pointerId); stick.current = { id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; sMove(e) }
+  const [stickAt, setStickAt] = useState<[number, number] | null>(null)
+  const R = 44, PAD = 12
+  const sDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (stick.current) return
+    const r = e.currentTarget.getBoundingClientRect(), m = R + PAD
+    const cx = Math.max(r.left + m, Math.min(r.right - m, e.clientX)), cy = Math.max(r.top + m, Math.min(r.bottom - m, e.clientY))
+    e.currentTarget.setPointerCapture(e.pointerId)
+    stick.current = { id: e.pointerId, cx, cy }
+    setStickAt([cx - r.left, cy - r.top]); sMove(e)
+  }
   const sMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = stick.current
     if (!s || s.id !== e.pointerId) return
     let dx = e.clientX - s.cx, dy = e.clientY - s.cy
     const d = Math.hypot(dx, dy); if (d > R) { dx = dx / d * R; dy = dy / d * R }
-    setKnob([dx, dy]); eng.current?.stick(dx / R, -dy / R)
+    // zona morta de 12%: o polegar parado não faz o boneco andar sozinho
+    const n = Math.min(1, d / R), k = n < 0.12 ? 0 : (n - 0.12) / 0.88 / (n || 1)
+    setKnob([dx, dy]); eng.current?.stick(dx / R * k, -dy / R * k)
   }
-  const sUp = () => { stick.current = null; setKnob([0, 0]); eng.current?.stick(0, 0) }
+  const sUp = (e?: React.PointerEvent<HTMLDivElement>) => { if (e && stick.current && stick.current.id !== e.pointerId) return; stick.current = null; setStickAt(null); setKnob([0, 0]); eng.current?.stick(0, 0) }
 
   const slots = TRACKS.map((t, i) => ({ track: t, key: String(i + 1), badge: t === 'vocab' ? hud?.due : undefined }))
   const todo = marks.filter(m => m.kind === 'npc' && m.state === 'todo').length
@@ -394,7 +470,10 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
           </div>
         )}
 
-        {play && !room && !enc && (
+        {play && photo && !room && !enc && (
+          <button className="hud-photo-exit" onClick={() => setPhoto(false)} aria-label="Sair do modo foto (P ou Esc)"><Icon n="close" size={16} />Modo foto{!coarse && <kbd>P</kbd>}</button>
+        )}
+        {play && !photo && !room && !enc && (
           <div className="hud-root">
             {ready && !ready.kit && <div className="hud-panel hud-note">Modelos 3D indisponíveis aqui: bonecos simples.</div>}
             {banner && <div className="hud-banner" aria-hidden><span className="kicker !text-[#f4efe4cc]">{p.title}</span><b className="display" style={{ fontFamily: lang?.font }}>{world.title}</b></div>}
@@ -488,9 +567,10 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
 
             {coarse && !talk && (
               <>
-                <div className="hud-stick" style={{ width: R * 2 + 24, height: R * 2 + 24 }}
-                  onPointerDown={sDown} onPointerMove={sMove} onPointerUp={sUp} onPointerCancel={sUp} aria-label="Controle de movimento">
-                  <i style={{ marginLeft: -22 + knob[0], marginTop: -22 + knob[1] }} />
+                <div className="hud-stick-zone" onPointerDown={sDown} onPointerMove={sMove} onPointerUp={sUp} onPointerCancel={sUp} onLostPointerCapture={sUp} aria-label="Controle de movimento">
+                  <div className={'hud-stick' + (stickAt ? ' on' : '')} style={{ width: (R + PAD) * 2, height: (R + PAD) * 2, ...(stickAt ? { left: stickAt[0] - R - PAD, top: stickAt[1] - R - PAD, bottom: 'auto' } : {}) }}>
+                    <i style={{ marginLeft: -22 + knob[0], marginTop: -22 + knob[1] }} />
+                  </div>
                 </div>
                 <div className="hud-br">
                   <div className="hud-br-mini">
@@ -524,6 +604,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                     <span className="seg" role="group" aria-label="Gráficos">{(['alta', 'leve'] as const).map(x => <button key={x} aria-pressed={q === x} onClick={() => { eng.current?.setQuality(x); setQ(x) }}>{x === 'alta' ? 'Alta' : 'Leve'}</button>)}</span>
                   </div>
                   <div className="flex justify-between items-center gap-3"><span>Vista</span>{p.toggle}</div>
+                  <div className="flex justify-between items-center gap-3"><span>Modo foto <span className="text-muted">(cena sem interface{coarse ? '' : ', tecla P'})</span></span>
+                    <button className="btn sm" onClick={() => { setWin(null); setPhoto(true) }}>Abrir</button>
+                  </div>
                   <p className="text-muted text-[12.5px]">{coarse
                     ? 'Joystick para andar (empurre tudo para correr), arraste a tela para girar, pinça para aproximar, toque num morador ou no mapa para ir até lá.'
                     : 'WASD ou setas para andar, Shift para caminhar, Espaço para rolar, Q/E ou arrastar para girar, roda para aproximar, Enter para falar. 1–5 abrem as skills, C ficha, K skills, J diário, M mapa, B fera, Esc fecha.'}</p>
@@ -536,6 +619,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         )}
 
         {play && !room && enc?.kind === 'duel' && <Duel code={p.code} place={enc.place} hud={hud} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'gym' && <Gym code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'speak' && <Speak code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
+        {play && !room && enc?.kind === 'read' && <Reading code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
         {play && !room && enc?.kind === 'radio' && <Radio code={p.code} place={enc.place} onClose={leaveEnc} onFull={() => fullOf(enc)} />}
 
         {fade && <DoorFade name={fade.name} sub={fade.sub} />}

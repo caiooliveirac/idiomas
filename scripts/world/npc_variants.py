@@ -106,7 +106,8 @@ def bone_z(*names):
     return None
 ez, hz, tz = bone_z('LeftEye', 'RightEye'), bone_z('Head'), bone_z('HeadTop_End')
 EYE = (ez - zmin) / (zmax - zmin) if ez is not None else ((hz + tz) / 2 - zmin) / (zmax - zmin) if hz is not None and tz is not None else 0.935
-if not 0.90 < EYE < 0.96: EYE = 0.935
+EYE_BRUTO = EYE
+if not 0.84 < EYE < 0.96: EYE = 0.935   # cabeçudos do diorama (5 cabeças) têm o olho perto de 0.87–0.90
 # preenche as calhas (sangria entre ilhas) com a média dos vizinhos conhecidos
 for _ in range(40):
     m = np.isnan(hmap)
@@ -119,7 +120,7 @@ hmap = np.nan_to_num(hmap, nan=(zmin + zmax) / 2)
 hrel512 = (hmap - zmin) / (zmax - zmin)
 hrel = np.repeat(np.repeat(hrel512, H // R, 0), W // R, 1)   # 0 = pé, 1 = topo da cabeça
 arm.data.pose_position = 'POSE'
-mark(f'mapas da malha (olhos em {EYE:.3f})')
+mark(f'mapas da malha (olhos em {EYE:.3f}, medido {EYE_BRUTO:.3f})')
 
 # ---------------------------------------------------------------- regiões por cor (k-means) + altura
 NAMES = ['outro', 'pele', 'cabelo', 'camisa', 'avental', 'calca', 'sapatos']
@@ -132,25 +133,32 @@ def feat(x):  # sRGB → (luz, croma a, croma b) aproximado, barato e bom o bast
 # 'avental' = camada de cima (avental, cardigã, jaqueta). Regras: lista de (h_min, h_max, região).
 NI = {n: i for i, n in enumerate(NAMES)}
 PERFIS = {
-    'baker': [((0.93, 0.91, 0.89), [(0, 1, 'avental')]), ((0.66, 0.75, 0.88), [(0, 1, 'camisa')]),
-              ((0.10, 0.11, 0.16), [(0, 0.06, 'sapatos'), (0.06, 0.80, 'calca'), (0.80, 1, 'cabelo')]),
-              ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
-              ((0.25, 0.15, 0.10), [(0, 0.12, 'sapatos'), (0.80, 1, 'cabelo')])],
+    # Frau Yilmaz, conceito pintado de 05/12: avental verde (camada de cima), blusa creme, saia telha = 'calça',
+    # chapéu de palha fica 'outro' (não muda de cor), cabelo castanho, sapato marrom
+    'baker': [((0.36, 0.45, 0.28), [(0.12, 0.80, 'avental')]),
+              ((0.94, 0.89, 0.78), [(0.45, 0.82, 'camisa')]),
+              ((0.68, 0.32, 0.24), [(0.06, 0.55, 'calca')]),
+              ((0.92, 0.66, 0.52), [(0, 1, 'pele')]),
+              ((0.86, 0.70, 0.42), [(0.85, 1, 'outro')]),
+              ((0.32, 0.18, 0.10), [(0, 0.08, 'sapatos'), (0.78, 1, 'cabelo')])],
     'base_m': [((0.74, 0.74, 0.74), [(0, 1, 'camisa')]),
                ((0.10, 0.11, 0.17), [(0, 0.05, 'sapatos'), (0.05, 0.80, 'calca'), (0.80, 1, 'cabelo')]),
                ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
                ((0.30, 0.19, 0.12), [(0, 0.10, 'sapatos'), (0.80, 1, 'cabelo')])],
-    'base_old': [((0.92, 0.92, 0.90), [(0, 0.85, 'camisa'), (0.85, 1, 'cabelo')]),
-                 ((0.72, 0.62, 0.48), [(0.30, 0.86, 'avental')]),
-                 ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
-                 ((0.36, 0.25, 0.16), [(0.06, 0.60, 'calca')]),
-                 ((0.62, 0.62, 0.62), [(0.85, 1, 'cabelo')]),
-                 ((0.10, 0.09, 0.09), [(0, 0.08, 'sapatos'), (0.08, 0.60, 'calca')])],
-    'base_young': [((0.93, 0.93, 0.92), [(0, 0.08, 'sapatos'), (0.08, 0.85, 'camisa')]),
-                   ((0.36, 0.46, 0.62), [(0.30, 0.86, 'avental')]),
-                   ((0.08, 0.08, 0.09), [(0.06, 0.60, 'calca'), (0, 0.06, 'sapatos')]),
-                   ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
-                   ((0.52, 0.38, 0.25), [(0.62, 1, 'cabelo')])],
+    # conceito pintado de 05/12: cardigã ocre (camada de cima), camisa creme na gola, veludo cotelê vinho, cabelo grisalho
+    'base_old': [((0.80, 0.58, 0.24), [(0.40, 0.86, 'avental')]),
+                 ((0.93, 0.88, 0.76), [(0.60, 0.88, 'camisa'), (0.88, 1, 'cabelo')]),
+                 ((0.92, 0.66, 0.52), [(0, 1, 'pele')]),
+                 ((0.55, 0.20, 0.16), [(0.06, 0.60, 'calca')]),
+                 ((0.74, 0.72, 0.68), [(0.85, 1, 'cabelo')]),
+                 ((0.40, 0.24, 0.13), [(0, 0.08, 'sapatos')])],
+    # conceito pintado de 05/12: jaqueta jeans lilás (camada de cima), camiseta creme, calça verde, tênis claro
+    'base_young': [((0.48, 0.38, 0.55), [(0.40, 0.86, 'avental')]),
+                   ((0.93, 0.88, 0.74), [(0.40, 0.80, 'camisa')]),
+                   ((0.94, 0.93, 0.90), [(0, 0.08, 'sapatos')]),
+                   ((0.32, 0.42, 0.20), [(0.06, 0.62, 'calca')]),
+                   ((0.92, 0.66, 0.52), [(0, 1, 'pele')]),
+                   ((0.55, 0.36, 0.20), [(0.55, 1, 'cabelo')])],
     # crianças e cachorro (do npc_variants_render.py, PR #206)
     'kid_girl': [((0.90, 0.68, 0.58), [(0, 1, 'pele')]),
                  ((0.45, 0.32, 0.20), [(0.62, 1, 'cabelo')]),
@@ -166,12 +174,14 @@ PERFIS = {
                 ((0.92, 0.92, 0.93), [(0, 0.08, 'sapatos'), (0.42, 0.90, 'camisa')]),
                 ((0.14, 0.14, 0.15), [(0, 0.06, 'sapatos')])],
     # Frau Keller (RPG-23): cardigã oliva = camada de cima, blusa creme, saia cinza = 'calça', cabelo grisalho curto
-    'keller': [((0.36, 0.38, 0.24), [(0.30, 0.86, 'avental')]),
-               ((0.90, 0.86, 0.78), [(0.45, 0.85, 'camisa'), (0.85, 1, 'cabelo')]),
-               ((0.45, 0.45, 0.47), [(0.08, 0.50, 'calca'), (0.85, 1, 'cabelo')]),
-               ((0.85, 0.62, 0.52), [(0, 1, 'pele')]),
-               ((0.66, 0.66, 0.66), [(0.85, 1, 'cabelo')]),
-               ((0.32, 0.22, 0.15), [(0, 0.08, 'sapatos')])],
+    # Frau Keller, conceito pintado de 05/12: cardigã sálvia (camada de cima), blusa creme, saia malva = 'calça',
+    # cabelo grisalho curto, sapato marrom
+    'keller': [((0.55, 0.62, 0.38), [(0.40, 0.80, 'avental'), (0.80, 1, 'cabelo')]),   # coque grisalho cai no cluster do cardigã
+               ((0.94, 0.88, 0.74), [(0.50, 0.86, 'camisa')]),
+               ((0.58, 0.45, 0.45), [(0.06, 0.62, 'calca')]),
+               ((0.92, 0.66, 0.52), [(0, 1, 'pele')]),
+               ((0.76, 0.73, 0.68), [(0.78, 1, 'cabelo')]),
+               ((0.40, 0.24, 0.13), [(0, 0.08, 'sapatos')])],
     # cachorro: 'camisa' = pelo principal (caramelo), 'avental' = pelo claro; o rótulo sai da regra explícita abaixo
     'dog': [((0.80, 0.55, 0.33), [(0, 1, 'camisa')]), ((0.90, 0.84, 0.76), [(0, 1, 'avental')]),
             ((0.15, 0.13, 0.13), [(0, 1, 'outro')]), ((0.80, 0.50, 0.52), [(0, 1, 'outro')])],
@@ -221,7 +231,7 @@ OPC = {   # por perfil: o que a cor sozinha não resolve
     # barba por fazer e sobrancelha entravam no cabelo: na frente do rosto, abaixo dos olhos, é pele
     'base_m': {'barba_pele': True},
     # cardigã de tricô no tom da pele: tronco (acima da cintura) e braços que não são camisa viram camada de cima
-    'base_old': {'barba_pele': True, 'camada_corpo': {'cintura': 0.56, 'decote': 0.81}},
+    'base_old': {'barba_pele': True},
     'base_young': {},
     'kid_girl': {}, 'kid_boy': {}, 'dog': {}, 'keller': {},
 }.get(PERFIL, {})
@@ -253,6 +263,11 @@ if OPC.get('barba_pele'):
     L[head & ~ilha_cabelo & (nymap < 0.15) & (hrel512 < EYE - 0.008) & (hrel512 > EYE - 0.09) & (L == 2)] = 1
     # costeleta e barba na lateral do rosto (abaixo da orelha): no modelo real o ruivo manchava aqui; a nuca fica cabelo
     L[head & (nymap < 0.35) & (hrel512 < EYE - 0.015) & (hrel512 > EYE - 0.10) & (L == 2)] = 1
+    # barba rala creme (conceito pintado de 05/12) caía na camisa pela cor: roupa no rosto, abaixo dos olhos, é pele
+    # (fora da parte 'cabeça' também: o queixo pesa no pescoço; a gola fica abaixo de EYE − 0.065)
+    queixo = (nymap < 0.35) & (hrel512 < EYE - 0.008) & (hrel512 > EYE - 0.13) & (head | (hrel512 > EYE - 0.065)) & (L >= 3)
+    print('barba creme → pele:', int(queixo.sum()))
+    L[queixo] = 1
 # cabelo solto dentro da pele (pinta, sombra) não é cabelo; a sobrancelha volta logo abaixo
 sf = boxsum((L == 1).astype(np.float32), 4) / 81.0
 L[(L == 2) & head & front & (sf > 0.55)] = 0

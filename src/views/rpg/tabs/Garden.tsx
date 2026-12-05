@@ -2,7 +2,7 @@
 // Regras em src/lib/rpg/imoveis.ts; aqui só desenha e salva. Nada paga XP (D-84).
 import { useEffect, useState } from 'react'
 import { count, type Inventory } from '../../../lib/rpg/items'
-import { BEETE, SAATEN, colher, estadoBeet, loadGarten, plantar, saatById, saveGarten, temGarten, valorColheita, venderColheita, type GartenState } from '../../../lib/rpg/imoveis'
+import { SAATEN, beetesDe, compraColheitaCheia, colher, estadoBeet, loadGarten, plantar, saatById, saveGarten, temGarten, valorColheita, venderColheita, type GartenState } from '../../../lib/rpg/imoveis'
 import { eDono } from '../../../lib/rpg/banca'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 
@@ -35,7 +35,7 @@ export function Garden({ inv, onInv }: { inv: Inventory; onInv?: (inv: Inventory
     <section className="card p-3">
       <h3 className="display text-[17px] mb-1" lang="de">Parzelle 14 · am Dietenbach</h3>
       <p className="text-[12.5px] text-muted mb-2">Leia o saquinho antes de plantar: cada semente tem a sua época, e no frio quase nada pega. Volte outro dia para colher.</p>
-      <ul className="grid gap-2">{Array.from({ length: BEETE }, (_, i) => {
+      <ul className="grid gap-2">{Array.from({ length: beetesDe(inv) }, (_, i) => {
         const e = estadoBeet(st.beete[i] ?? null, hoje)
         return (
           <li key={i} className="flex flex-wrap items-center gap-2 text-[14px]">
@@ -67,7 +67,7 @@ export function Garden({ inv, onInv }: { inv: Inventory; onInv?: (inv: Inventory
         <div className="mt-3 text-[13.5px]">
           <p>Na Bolsa: {colheita.map(s => `${count(inv, s.ernte)} × ${s.glosa}`).join(', ')}.</p>
           <button className="btn sm mt-1" onClick={() => { const r = venderColheita(st, inv, WORLD_CATALOG, dono); if (r.ok === false) setMsg(r.motivo); else { salvar(r); setMsg(`Vendido na banca: +${r.ganho} €.`) } }}>
-            Levar para a banca ({valor} €{dono ? '' : ', a Frau Yilmaz paga metade para revender'})
+            Levar para a banca ({valor} €{dono ? '' : compraColheitaCheia(inv) ? ', a Lea compra pelo preço cheio' : ', a Frau Yilmaz paga metade para revender'})
           </button>
         </div>
       )}

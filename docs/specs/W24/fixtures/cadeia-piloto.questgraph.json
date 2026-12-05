@@ -1,0 +1,929 @@
+{
+  "v": 1,
+  "id": "piloto-mapa",
+  "version": 1,
+  "titulo": "O mapa da feirante",
+  "casa": "freiburg",
+  "execucao": { "llmCallsToPlay": 0, "cenaDoDestino": "texto" },
+  "inicio": "markt",
+  "fins": ["fim"],
+  "dificuldade": {
+    "mecanica": 2,
+    "narrativa": 2
+  },
+  "colecao": {
+    "id": "mapa-breisgau",
+    "receita": "recipe.montar.exemplo.json"
+  },
+  "lugares": {
+    "banca-sul": "Münstermarkt, banca da feirante",
+    "antiquariat-brandt": "Sebo na rua do mercado",
+    "estacao-freiburg": "Estação e quadro de destinos",
+    "parada-destino": "Parada e praça do segundo destino",
+    "sebo-destino": "Sebo de Selim ou Laurent",
+    "banca-visitante": "Banca do sebo visitante no lado sul",
+    "casa-jogador": "Casa, mesa, caixa de correio e parede do jogador"
+  },
+  "npcs": {
+    "frau-yilmaz": {
+      "de": "Frau Yilmaz",
+      "lugares": ["banca-sul"]
+    },
+    "herr-meier": {
+      "de": "Herr Meier",
+      "lugares": ["banca-sul"]
+    },
+    "herr-brandt": {
+      "de": "Herr Brandt",
+      "lugares": ["antiquariat-brandt"]
+    },
+    "contato": {
+      "tr": "Selim Bey",
+      "fr": "Mme Laurent",
+      "lugares": ["sebo-destino", "banca-visitante"]
+    },
+    "substituto": {
+      "tr": "Elif",
+      "fr": "Théo",
+      "lugares": ["sebo-destino", "banca-visitante"]
+    },
+    "passante": {
+      "tr": "Passante",
+      "fr": "Passante",
+      "lugares": ["parada-destino"]
+    }
+  },
+  "itens": {
+    "karte-nord": {
+      "nome": "Folha norte",
+      "protegido": true
+    },
+    "karte-sued": {
+      "nome": "Folha sul",
+      "protegido": true
+    },
+    "carte-ouest": {
+      "nome": "Folha oeste",
+      "protegido": true
+    },
+    "bilhete-sebo": {
+      "nome": "Bilhete ou carta do sebo",
+      "protegido": true
+    },
+    "passagem": {
+      "nome": "Passagem de ida e volta",
+      "protegido": true
+    },
+    "cartao-frases": {
+      "nome": "Material do diário com frases do destino",
+      "protegido": true
+    },
+    "xicara-feira": {
+      "nome": "Xícara da feira",
+      "protegido": false
+    },
+    "postal-repetido": {
+      "nome": "Postal antigo repetido",
+      "protegido": false
+    },
+    "postal-lembranca": {
+      "nome": "Postal de lembrança da viagem",
+      "protegido": false
+    },
+    "karte-breisgau": {
+      "nome": "Mapa montado",
+      "protegido": true
+    }
+  },
+  "fatos": {
+    "pedido-mapa": "A feirante quer ver as três folhas juntas e pede que o mapa fique na casa do jogador, sem revenda.",
+    "recado-brandt": "As retiradas estão na caixa ao lado da porta.",
+    "endereco-sebo": "O endereço e como reconhecer o sebo, conforme o bilhete da variante.",
+    "sebo-visto": "O sebo foi identificado pela placa ou pela indicação de um passante."
+  },
+  "premios": {
+    "pedido": {
+      "op": "piloto-mapa@1:pedido-yilmaz",
+      "itens": {
+        "karte-nord": 1,
+        "bilhete-sebo": 1,
+        "passagem": 1,
+        "cartao-frases": 1,
+        "xicara-feira": 1,
+        "postal-repetido": 1
+      }
+    },
+    "sul": {
+      "op": "piloto-mapa@1:karte-sued",
+      "itens": {
+        "karte-sued": 1
+      }
+    },
+    "oeste": {
+      "op": "piloto-mapa@1:carte-ouest",
+      "itens": {
+        "carte-ouest": 1
+      }
+    },
+    "montagem": {
+      "op": "piloto-mapa@1:montar-mapa-breisgau",
+      "itens": {
+        "karte-breisgau": 1
+      },
+      "desbloqueios": ["casa:exposicao-mapa", "pista:proxima-rota"]
+    },
+    "trabalho": {
+      "op": "piloto-mapa@1:trabalho-banca",
+      "euros": 8
+    },
+    "lembranca": {
+      "op": "piloto-mapa@1:postal-lembranca",
+      "itens": {
+        "postal-lembranca": 1
+      }
+    }
+  },
+  "pistas": {
+    "recado-banca": {
+      "texto": "Se a banca estiver fechada, a feirante deixou o pacote em sua casa.",
+      "nos": ["markt"]
+    },
+    "pedido-diario": {
+      "texto": "A feirante quer ver as três folhas juntas e pede que o mapa fique na casa do jogador, sem revenda.",
+      "fato": "pedido-mapa"
+    },
+    "vitrine": {
+      "texto": "O cartaz aceita postais antigos que o dono ainda não tem.",
+      "nos": ["antiquario"]
+    },
+    "dedicatoria-porta": {
+      "texto": "A dedicatória traz remetente, destinatária e ano.",
+      "nos": ["antiquario"]
+    },
+    "aviso-porta": {
+      "texto": "O aviso da porta tem tradução e ilustração da caixa.",
+      "nos": ["antiquario"]
+    },
+    "aviso-diario": {
+      "texto": "As retiradas estão na caixa ao lado da porta.",
+      "fato": "recado-brandt"
+    },
+    "bilhete-diario": {
+      "texto": "O pacote tem o bilhete e a referência visual do sebo.",
+      "nos": ["pedido2"]
+    },
+    "endereco-diario": {
+      "texto": "O endereço e como reconhecer o sebo, conforme o bilhete da variante.",
+      "fato": "endereco-sebo"
+    },
+    "quadro": {
+      "texto": "Na estação há trem gratuito, indicação da banca visitante e opção de correspondência.",
+      "nos": ["pedido2"]
+    },
+    "placas": {
+      "texto": "Na parada, a placa, a foto ou os marcos do bilhete permitem achar o sebo.",
+      "nos": ["fr-praca"]
+    },
+    "placa-vista": {
+      "texto": "O sebo foi identificado pela placa ou pela indicação de um passante.",
+      "fato": "sebo-visto"
+    },
+    "letreiro-banca": {
+      "texto": "O letreiro identifica a banca; se estiver vazia, peça pelo correio na estação.",
+      "nos": ["feira-visitante", "feira-sebo"]
+    },
+    "balcao": {
+      "texto": "O cartão indica o presente que pode entregar e o favor que pode fazer.",
+      "nos": ["fr-padaria", "feira-sebo"]
+    },
+    "legenda-escala": {
+      "texto": "O cartão da legenda exemplifica 1:10.000 e compara a distância no mapa à distância no terreno.",
+      "nos": ["fr-padaria", "feira-sebo"]
+    },
+    "intencao-mapa": {
+      "texto": "O diário registra que Yilmaz quer ver o mapa inteiro e pediu que ele não fosse vendido.",
+      "fato": "pedido-mapa"
+    },
+    "saida": {
+      "texto": "O diário mostra a saída gratuita, disponível mesmo sem a passagem.",
+      "nos": ["fr-praca", "fr-padaria", "fr-com"]
+    },
+    "postal-preco": {
+      "texto": "A banca de lembranças vende um postal por 6 euros; a compra é opcional.",
+      "nos": ["fr-com"]
+    },
+    "encaixe": {
+      "texto": "Norte em cima, sul embaixo, oeste à esquerda. Siga as bordas ilustradas.",
+      "nos": ["casa"]
+    }
+  },
+  "nos": {
+    "markt": {
+      "passo": "P1",
+      "regiao": "freiburg",
+      "lugar": "banca-sul",
+      "checkpoint": true,
+      "objetivo": "Receber o pedido e o pacote da feirante.",
+      "apoios": ["Falta completar o mapa.", "Procure a feirante ou o vizinho de banca.", "Veja o recado preso na banca.", "Karte quer dizer mapa.", "Você pode aceitar o pedido lendo o recado."],
+      "guia": ["ouvir-pedido", "vizinho", "pacote-casa"]
+    },
+    "pedido": {
+      "passo": "P2",
+      "regiao": "freiburg",
+      "lugar": "banca-sul",
+      "checkpoint": true,
+      "objetivo": "Buscar a folha sul no antiquário.",
+      "apoios": ["A folha sul falta.", "Procure o sebo na rua do mercado.", "O diário tem o pedido da feirante.", "Antiquariat quer dizer sebo.", "Vá até a porta."],
+      "guia": ["ir-antiquario"]
+    },
+    "antiquario": {
+      "passo": "P2",
+      "regiao": "freiburg",
+      "lugar": "antiquariat-brandt",
+      "checkpoint": false,
+      "objetivo": "Conseguir a folha sul.",
+      "apoios": ["O antiquário guarda a folha.", "Veja a porta e a caixa de retiradas.", "O aviso diz Kiste neben der Tür.", "Kiste neben der Tür é a caixa ao lado da porta.", "Leia o aviso traduzido e abra a caixa."],
+      "guia": ["fundkiste", "aviso", "favor-sul", "troca-sul"]
+    },
+    "pedido2": {
+      "passo": "P3–P4",
+      "regiao": "freiburg",
+      "lugar": "estacao-freiburg",
+      "checkpoint": true,
+      "objetivo": "Localizar o segundo sebo e escolher como buscar a folha.",
+      "apoios": ["Falta a folha oeste.", "Abra o bilhete no diário ou no inventário.", "Compare a indicação do bilhete com a foto ou com os marcos da rua.", "Use a tradução do bilhete no diário.", "Marque o sebo. Há trem, banca visitante e correspondência."],
+      "guia": ["bilhete", "viajar", "andar-feira", "correspondencia"]
+    },
+    "fr-praca": {
+      "passo": "P4–P5",
+      "regiao": "destino",
+      "lugar": "parada-destino",
+      "checkpoint": true,
+      "objetivo": "Achar o sebo e mostrar o bilhete.",
+      "apoios": ["Você veio buscar a folha oeste.", "Olhe a placa da rua e o número ou a fachada.", "Compare os sinais com o diário.", "Parada, placa e sebo aparecem no mapa com tradução.", "Siga as placas e mostre o bilhete ao contato ou substituto."],
+      "guia": ["seguir-placa", "contato-destino", "substituto-destino", "voltar-cedo-praca"]
+    },
+    "fr-padaria": {
+      "passo": "P6",
+      "regiao": "destino",
+      "lugar": "sebo-destino",
+      "checkpoint": false,
+      "objetivo": "Obter a folha oeste no sebo.",
+      "apoios": ["A folha pode sair por troca ou favor.", "Veja o balcão, a estante e o cartão da tarefa.", "Compare as etiquetas, a lista ou a legenda da folha.", "Use a glosa do cartão da tarefa.", "Separe o livro indicado ou volte para pedir pelo correio."],
+      "guia": ["favor-oeste", "troca-oeste", "voltar-cedo-sebo"]
+    },
+    "fr-com": {
+      "passo": "P7",
+      "regiao": "destino",
+      "lugar": "parada-destino",
+      "checkpoint": true,
+      "objetivo": "Voltar para casa com a folha oeste.",
+      "apoios": ["O mapa se monta em Freiburg.", "A saída fica na parada.", "Siga o símbolo de casa.", "Retour quer dizer volta.", "Use Voltar para casa no diário."],
+      "guia": ["volta"]
+    },
+    "feira-visitante": {
+      "passo": "P4–P5",
+      "regiao": "freiburg",
+      "lugar": "banca-visitante",
+      "checkpoint": true,
+      "objetivo": "Mostrar o bilhete na banca visitante.",
+      "apoios": ["O contato veio à feira.", "Procure a banca visitante no lado sul.", "Veja o letreiro ou a mensagem de ausência.", "O letreiro traduzido está no diário.", "Mostre o bilhete ou vá à estação para a correspondência."],
+      "guia": ["contato-local", "substituto-local", "sair-banca"]
+    },
+    "feira-sebo": {
+      "passo": "P6",
+      "regiao": "freiburg",
+      "lugar": "banca-visitante",
+      "checkpoint": false,
+      "objetivo": "Conseguir a folha oeste na feira.",
+      "apoios": ["A troca e o favor rendem a mesma folha.", "Olhe a estante da banca.", "Confira o cartão da tarefa.", "Abra a glosa do cartão.", "Faça o favor guiado ou volte para pedir pelo correio."],
+      "guia": ["favor-local", "troca-local", "sair-banca-sebo"]
+    },
+    "casa": {
+      "passo": "P8",
+      "regiao": "freiburg",
+      "lugar": "casa-jogador",
+      "checkpoint": true,
+      "objetivo": "Montar as três folhas e expor o mapa.",
+      "apoios": ["Você reúne norte, sul e oeste.", "Use a mesa da sala.", "Compare as bordas e os símbolos das folhas.", "Nord, Süd e ouest indicam norte, sul e oeste.", "Encaixe as folhas com o diagrama ou reponha no diário uma folha extraviada."],
+      "guia": ["montar"]
+    },
+    "fim": {
+      "passo": "P8",
+      "regiao": "freiburg",
+      "lugar": "casa-jogador",
+      "checkpoint": true,
+      "objetivo": "O mapa está na parede e revela a próxima rota.",
+      "apoios": [],
+      "guia": []
+    }
+  },
+  "passagens": [
+    {
+      "id": "ouvir-pedido",
+      "de": "markt",
+      "para": "pedido",
+      "acao": "Ouvir o pedido da feirante",
+      "pistas": ["recado-banca"],
+      "npcs": ["frau-yilmaz"],
+      "premio": "pedido",
+      "fatos": ["pedido-mapa"],
+      "desafio": "pedido"
+    },
+    {
+      "id": "vizinho",
+      "de": "markt",
+      "para": "pedido",
+      "acao": "Pedir o pacote na banca vizinha",
+      "pistas": ["recado-banca"],
+      "npcs": ["herr-meier"],
+      "premio": "pedido",
+      "fatos": ["pedido-mapa"],
+      "desafio": "pedido"
+    },
+    {
+      "id": "pacote-casa",
+      "de": "markt",
+      "para": "pedido",
+      "acao": "Buscar em casa o pacote indicado no recado",
+      "pistas": ["recado-banca"],
+      "premio": "pedido",
+      "fatos": ["pedido-mapa"]
+    },
+    {
+      "id": "ir-antiquario",
+      "de": "pedido",
+      "para": "antiquario",
+      "acao": "Ir ao antiquário",
+      "pistas": ["pedido-diario"]
+    },
+    {
+      "id": "trabalho-banca",
+      "de": "pedido",
+      "para": "pedido",
+      "acao": "Ajudar a desmontar a banca por 8 euros",
+      "pistas": ["pedido-diario"],
+      "npcs": ["frau-yilmaz"],
+      "premio": "trabalho"
+    },
+    {
+      "id": "troca-sul",
+      "de": "antiquario",
+      "para": "pedido2",
+      "acao": "Entregar o postal repetido",
+      "pistas": ["vitrine"],
+      "npcs": ["herr-brandt"],
+      "consome": {
+        "postal-repetido": 1
+      },
+      "premio": "sul"
+    },
+    {
+      "id": "favor-sul",
+      "de": "antiquario",
+      "para": "pedido2",
+      "acao": "Ler a dedicatória para o senhor Brandt",
+      "pistas": ["dedicatoria-porta"],
+      "npcs": ["herr-brandt"],
+      "premio": "sul",
+      "desafio": "dedicatoria"
+    },
+    {
+      "id": "aviso",
+      "de": "antiquario",
+      "para": "antiquario",
+      "acao": "Ler ou traduzir o aviso da porta",
+      "pistas": ["aviso-porta"],
+      "fatos": ["recado-brandt"],
+      "desafio": "aviso"
+    },
+    {
+      "id": "fundkiste",
+      "de": "antiquario",
+      "para": "pedido2",
+      "acao": "Retirar o envelope da caixa",
+      "pistas": ["aviso-diario"],
+      "exigeFatos": ["recado-brandt"],
+      "premio": "sul"
+    },
+    {
+      "id": "bilhete",
+      "de": "pedido2",
+      "para": "pedido2",
+      "acao": "Marcar o sebo no diário a partir do bilhete",
+      "pistas": ["bilhete-diario"],
+      "exigeItens": ["bilhete-sebo"],
+      "fatos": ["endereco-sebo"],
+      "desafio": "bilhete"
+    },
+    {
+      "id": "viajar",
+      "de": "pedido2",
+      "para": "fr-praca",
+      "acao": "Tomar o trem gratuito",
+      "pistas": ["endereco-diario", "quadro"],
+      "exigeFatos": ["endereco-sebo"],
+      "viagem": {
+        "de": "freiburg",
+        "para": "destino"
+      }
+    },
+    {
+      "id": "andar-feira",
+      "de": "pedido2",
+      "para": "feira-visitante",
+      "acao": "Ir à banca visitante sem viajar",
+      "pistas": ["endereco-diario", "quadro"],
+      "exigeFatos": ["endereco-sebo"]
+    },
+    {
+      "id": "correspondencia",
+      "de": "pedido2",
+      "para": "casa",
+      "acao": "Responder ao bilhete e retirar a folha na caixa de casa",
+      "pistas": ["endereco-diario", "quadro"],
+      "exigeFatos": ["endereco-sebo"],
+      "premio": "oeste",
+      "desafio": "correspondencia"
+    },
+    {
+      "id": "seguir-placa",
+      "de": "fr-praca",
+      "para": "fr-praca",
+      "acao": "Identificar o sebo pelas placas",
+      "pistas": ["placas", "endereco-diario"],
+      "fatos": ["sebo-visto"]
+    },
+    {
+      "id": "pedir-direcoes",
+      "de": "fr-praca",
+      "para": "fr-praca",
+      "acao": "Pedir direção ao passante",
+      "pistas": ["placas", "endereco-diario"],
+      "npcs": ["passante"],
+      "fatos": ["sebo-visto"],
+      "desafio": "direcoes"
+    },
+    {
+      "id": "contato-destino",
+      "de": "fr-praca",
+      "para": "fr-padaria",
+      "lugar": "sebo-destino",
+      "acao": "Mostrar o bilhete ou se apresentar (contato)",
+      "pistas": ["placa-vista", "pedido-diario"],
+      "npcs": ["contato"],
+      "exigeItens": ["bilhete-sebo"],
+      "exigeFatos": ["sebo-visto"],
+      "desafio": "apresentacao"
+    },
+    {
+      "id": "contato-local",
+      "de": "feira-visitante",
+      "para": "feira-sebo",
+      "acao": "Mostrar o bilhete ou se apresentar na feira (contato)",
+      "pistas": ["letreiro-banca", "pedido-diario"],
+      "npcs": ["contato"],
+      "exigeItens": ["bilhete-sebo"],
+      "desafio": "apresentacao"
+    },
+    {
+      "id": "substituto-destino",
+      "de": "fr-praca",
+      "para": "fr-padaria",
+      "lugar": "sebo-destino",
+      "acao": "Mostrar o bilhete ou se apresentar (substituto)",
+      "pistas": ["placa-vista", "pedido-diario"],
+      "npcs": ["substituto"],
+      "exigeItens": ["bilhete-sebo"],
+      "exigeFatos": ["sebo-visto"],
+      "desafio": "apresentacao"
+    },
+    {
+      "id": "substituto-local",
+      "de": "feira-visitante",
+      "para": "feira-sebo",
+      "acao": "Mostrar o bilhete ou se apresentar na feira (substituto)",
+      "pistas": ["letreiro-banca", "pedido-diario"],
+      "npcs": ["substituto"],
+      "exigeItens": ["bilhete-sebo"],
+      "desafio": "apresentacao"
+    },
+    {
+      "id": "troca-oeste",
+      "de": "fr-padaria",
+      "para": "fr-com",
+      "acao": "Entregar a xícara da feira",
+      "pistas": ["balcao", "pedido-diario"],
+      "npcs": ["contato", "substituto"],
+      "consome": {
+        "xicara-feira": 1
+      },
+      "premio": "oeste",
+      "desafio": "troca"
+    },
+    {
+      "id": "favor-oeste",
+      "de": "fr-padaria",
+      "para": "fr-com",
+      "acao": "Fazer o favor indicado no balcão",
+      "pistas": ["balcao"],
+      "npcs": ["contato", "substituto"],
+      "premio": "oeste",
+      "desafio": "favor"
+    },
+    {
+      "id": "troca-local",
+      "de": "feira-sebo",
+      "para": "casa",
+      "acao": "Entregar a xícara da feira",
+      "pistas": ["balcao", "pedido-diario"],
+      "npcs": ["contato", "substituto"],
+      "consome": {
+        "xicara-feira": 1
+      },
+      "premio": "oeste",
+      "desafio": "troca"
+    },
+    {
+      "id": "favor-local",
+      "de": "feira-sebo",
+      "para": "casa",
+      "acao": "Fazer o favor indicado no balcão",
+      "pistas": ["balcao"],
+      "npcs": ["contato", "substituto"],
+      "premio": "oeste",
+      "desafio": "favor"
+    },
+    {
+      "id": "voltar-cedo-praca",
+      "de": "fr-praca",
+      "para": "pedido2",
+      "acao": "Voltar cedo para Freiburg",
+      "pistas": ["saida"],
+      "viagem": {
+        "de": "destino",
+        "para": "freiburg"
+      }
+    },
+    {
+      "id": "voltar-cedo-sebo",
+      "de": "fr-padaria",
+      "para": "pedido2",
+      "acao": "Voltar cedo para Freiburg",
+      "pistas": ["saida"],
+      "viagem": {
+        "de": "destino",
+        "para": "freiburg"
+      }
+    },
+    {
+      "id": "volta",
+      "de": "fr-com",
+      "para": "casa",
+      "acao": "Voltar para casa",
+      "pistas": ["saida"],
+      "viagem": {
+        "de": "destino",
+        "para": "freiburg"
+      }
+    },
+    {
+      "id": "comprar-lembranca",
+      "de": "fr-com",
+      "para": "fr-com",
+      "acao": "Comprar o postal de lembrança",
+      "pistas": ["postal-preco"],
+      "custo": 6,
+      "premio": "lembranca"
+    },
+    {
+      "id": "sair-banca",
+      "de": "feira-visitante",
+      "para": "pedido2",
+      "acao": "Voltar ao quadro da estação",
+      "pistas": ["letreiro-banca"]
+    },
+    {
+      "id": "sair-banca-sebo",
+      "de": "feira-sebo",
+      "para": "pedido2",
+      "acao": "Voltar ao quadro da estação",
+      "pistas": ["letreiro-banca"]
+    },
+    {
+      "id": "montar",
+      "de": "casa",
+      "para": "fim",
+      "acao": "Montar e pendurar o mapa",
+      "pistas": ["encaixe"],
+      "consome": {
+        "karte-nord": 1,
+        "karte-sued": 1,
+        "carte-ouest": 1
+      },
+      "premio": "montagem",
+      "receita": "mapa-breisgau"
+    }
+  ],
+  "recuperacao": {
+    "pista": "No diário, reponha uma peça protegida extraviada. O recibo da aquisição identifica o mesmo exemplar.",
+    "origem": "recibo-original"
+  },
+  "reinicio": [
+    { "premio": "montagem", "no": "fim" },
+    { "premio": "oeste", "no": "casa" },
+    { "premio": "sul", "no": "pedido2" },
+    { "premio": "pedido", "no": "pedido" }
+  ],
+  "convergencias": {
+    "pedido": ["ouvir-pedido", "vizinho", "pacote-casa"],
+    "sul": ["troca-sul", "favor-sul", "fundkiste"],
+    "oeste": ["troca-oeste", "favor-oeste", "troca-local", "favor-local", "correspondencia"]
+  },
+  "variantes": {
+    "T": {
+      "idioma": "tr",
+      "faixa": "A0",
+      "destino": "Rua Çınar, destino controlado",
+      "faixaFreiburg": "B1",
+      "nos": ["markt", "pedido", "antiquario", "pedido2", "fr-praca", "fr-padaria", "fr-com", "feira-visitante", "feira-sebo", "casa", "fim"],
+      "desafios": {
+        "pedido": {
+          "idioma": "de",
+          "modalidade": "listen",
+          "material": "Die Karte hat drei Blätter. Ich will sie ganz sehen. Behalten Sie die Karte, bitte verkaufen Sie sie nicht.",
+          "glosa": "O mapa tem três folhas. Quero vê-lo inteiro. Fique com ele, sem vender.",
+          "aceites": ["Ja, gern.", "Mach ich."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "dedicatoria": {
+          "idioma": "de",
+          "modalidade": "read",
+          "material": "Für Anna, zur Erinnerung an den Sommer 1962. Dein Karl.",
+          "glosa": "Para Anna, em lembrança do verão de 1962. Do seu Karl.",
+          "aceites": ["Karl an Anna, 1962.", "Das hat Karl 1962 für Anna geschrieben."],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "aviso": {
+          "idioma": "de",
+          "modalidade": "read",
+          "material": "Abholungen liegen in der Kiste neben der Tür.",
+          "glosa": "As retiradas estão na caixa ao lado da porta.",
+          "aceites": ["In der Kiste neben der Tür."],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "bilhete": {
+          "idioma": "tr",
+          "modalidade": "read",
+          "destaqueRevelaAlvo": true,
+          "material": "Merhaba! Harita bende. Sahaf Selim, Çınar Sokak No: 3.",
+          "glosa": "Olá! O mapa está comigo. Sebo do Selim, rua Çınar, nº 3. A foto mostra a placa e o número.",
+          "aceites": ["Çınar Sokak 3"],
+          "confirmacao": true,
+          "apoios": ["instrucao_pt", "glosa", "opcoes", "imagem"]
+        },
+        "direcoes": {
+          "idioma": "tr",
+          "modalidade": "listen",
+          "material": "Çınar Sokak nerede? Düz gidin. Sonra sağa.",
+          "glosa": "Onde fica a rua Çınar? Siga em frente. Depois à direita.",
+          "aceites": ["Düz, sonra sağa."],
+          "confirmacao": true,
+          "apoios": ["instrucao_pt", "glosa", "opcoes", "imagem", "audio_lento"]
+        },
+        "apresentacao": {
+          "idioma": "tr",
+          "modalidade": "speak",
+          "material": "Merhaba! Hoş geldiniz. A, harita! Evet, burada.",
+          "glosa": "Olá! Seja bem-vindo. Ah, o mapa! Sim, está aqui.",
+          "aceites": ["Freiburg'dan geliyorum."],
+          "confirmacao": true,
+          "apoios": ["instrucao_pt", "glosa", "opcoes", "imagem"]
+        },
+        "troca": {
+          "idioma": "tr",
+          "modalidade": "speak",
+          "material": "Bu sizin için. Harita burada, buyurun.",
+          "glosa": "Isto é para o senhor. O mapa está aqui, tome.",
+          "aceites": ["Bu sizin için."],
+          "confirmacao": true,
+          "apoios": ["instrucao_pt", "glosa", "opcoes", "imagem"]
+        },
+        "favor": {
+          "idioma": "tr",
+          "modalidade": "read",
+          "material": "Kırmızı kitap, lütfen. KIRMIZI / MAVİ / YEŞİL.",
+          "glosa": "O livro vermelho, por favor. Os rótulos da prateleira mostram vermelho, azul, verde.",
+          "aceites": ["KIRMIZI"],
+          "confirmacao": false,
+          "apoios": ["instrucao_pt", "glosa", "opcoes", "imagem"]
+        },
+        "correspondencia": {
+          "idioma": "tr",
+          "modalidade": "write",
+          "material": "Merhaba! Harita, lütfen.",
+          "glosa": "Olá! O mapa, por favor.",
+          "aceites": ["Merhaba! Harita, lütfen."],
+          "confirmacao": true,
+          "apoios": ["instrucao_pt", "glosa", "opcoes", "imagem"]
+        }
+      },
+      "perfil": "profile.tr-iniciante.json",
+      "cartao": {
+        "Merhaba.": "Olá.",
+        "Teşekkür ederim.": "Obrigado(a).",
+        "Evet. / Hayır.": "Sim. / Não.",
+        "Bu sizin için.": "Isto é para o senhor / a senhora.",
+        "Anlamadım.": "Não entendi."
+      }
+    },
+    "F": {
+      "idioma": "fr",
+      "faixa": "B1",
+      "destino": "Saint-Claire, destino controlado",
+      "faixaFreiburg": "B1",
+      "nos": ["markt", "pedido", "antiquario", "pedido2", "fr-praca", "fr-padaria", "fr-com", "feira-visitante", "feira-sebo", "casa", "fim"],
+      "desafios": {
+        "pedido": {
+          "idioma": "de",
+          "modalidade": "listen",
+          "material": "Die Karte hat drei Blätter. Ich will sie ganz sehen. Behalten Sie die Karte, bitte verkaufen Sie sie nicht.",
+          "glosa": "O mapa tem três folhas. Quero vê-lo inteiro. Fique com ele, sem vender.",
+          "aceites": ["Ja, gern.", "Mach ich."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "dedicatoria": {
+          "idioma": "de",
+          "modalidade": "read",
+          "material": "Für Anna, zur Erinnerung an den Sommer 1962. Dein Karl.",
+          "glosa": "Para Anna, em lembrança do verão de 1962. Do seu Karl.",
+          "aceites": ["Karl an Anna, 1962.", "Das hat Karl 1962 für Anna geschrieben."],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "aviso": {
+          "idioma": "de",
+          "modalidade": "read",
+          "material": "Abholungen liegen in der Kiste neben der Tür.",
+          "glosa": "As retiradas estão na caixa ao lado da porta.",
+          "aceites": ["In der Kiste neben der Tür."],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "bilhete": {
+          "idioma": "fr",
+          "modalidade": "read",
+          "destaqueRevelaAlvo": true,
+          "material": "Passez à la boutique, 3 rue des Tanneurs, juste à côté de la fontaine. J'y suis le matin, sauf le lundi.",
+          "glosa": "Vá à loja na rua des Tanneurs, 3, ao lado da fonte. Estou lá de manhã, exceto às segundas.",
+          "aceites": ["3 rue des Tanneurs", "La boutique à côté de la fontaine"],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "direcoes": {
+          "idioma": "fr",
+          "modalidade": "listen",
+          "material": "Vous prenez la première à gauche, puis vous continuez jusqu'à la fontaine.",
+          "glosa": "Pegue a primeira à esquerda e siga até a fonte.",
+          "aceites": ["À gauche, jusqu'à la fontaine."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "apresentacao": {
+          "idioma": "fr",
+          "modalidade": "speak",
+          "material": "Je viens de la part de madame Yilmaz. C'est pour la feuille de la carte.",
+          "glosa": "Venho da parte da senhora Yilmaz. É pela folha do mapa.",
+          "aceites": ["Je viens de la part de madame Yilmaz pour la feuille de la carte.", "Yilmaz m'envoie chercher le morceau de carte."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "troca": {
+          "idioma": "fr",
+          "modalidade": "speak",
+          "material": "Madame Yilmaz vous envoie ceci. C'est une tasse du marché de la cathédrale.",
+          "glosa": "A senhora Yilmaz lhe manda isto. É uma xícara da feira da catedral.",
+          "aceites": ["C'est une tasse de la part de madame Yilmaz."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "favor": {
+          "idioma": "fr",
+          "modalidade": "read",
+          "material": "Le guide des Vosges (couverture verte), l'atlas de 1950, le petit recueil de recettes alsaciennes.",
+          "glosa": "O guia dos Vosges de capa verde, o atlas de 1950 e o livreto de receitas alsacianas.",
+          "aceites": ["Guide des Vosges, atlas de 1950, recueil de recettes alsaciennes"],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "correspondencia": {
+          "idioma": "fr",
+          "modalidade": "write",
+          "material": "Pourriez-vous m'envoyer la feuille qui manque à la carte ?",
+          "glosa": "Poderia me mandar a folha que falta ao mapa?",
+          "aceites": ["Pourriez-vous m'envoyer la feuille qui manque à la carte ?"],
+          "confirmacao": true,
+          "apoios": []
+        }
+      },
+      "perfil": "profile.fr-intermediario.json"
+    },
+    "V": {
+      "idioma": "fr",
+      "faixa": "C1",
+      "destino": "Saint-Claire, destino controlado",
+      "faixaFreiburg": "B1",
+      "nos": ["markt", "pedido", "antiquario", "pedido2", "fr-praca", "fr-padaria", "fr-com", "feira-visitante", "feira-sebo", "casa", "fim"],
+      "desafios": {
+        "pedido": {
+          "idioma": "de",
+          "modalidade": "listen",
+          "material": "Die Karte hat drei Blätter. Ich will sie ganz sehen. Behalten Sie die Karte, bitte verkaufen Sie sie nicht.",
+          "glosa": "O mapa tem três folhas. Quero vê-lo inteiro. Fique com ele, sem vender.",
+          "aceites": ["Ja, gern.", "Mach ich."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "dedicatoria": {
+          "idioma": "de",
+          "modalidade": "read",
+          "material": "Für Anna, zur Erinnerung an den Sommer 1962. Dein Karl.",
+          "glosa": "Para Anna, em lembrança do verão de 1962. Do seu Karl.",
+          "aceites": ["Karl an Anna, 1962.", "Das hat Karl 1962 für Anna geschrieben."],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "aviso": {
+          "idioma": "de",
+          "modalidade": "read",
+          "material": "Abholungen liegen in der Kiste neben der Tür.",
+          "glosa": "As retiradas estão na caixa ao lado da porta.",
+          "aceites": ["In der Kiste neben der Tür."],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "bilhete": {
+          "idioma": "fr",
+          "modalidade": "read",
+          "destaqueRevelaAlvo": true,
+          "material": "Laissez l'église sur votre droite et descendez jusqu'à la fontaine. C'est la devanture verte dont l'enseigne a perdu une lettre. Je n'y suis guère l'après-midi et je ferme le lundi.",
+          "glosa": "Deixe a igreja à direita e siga até a fonte. É a fachada verde com a letra faltando no letreiro. Quase nunca estou lá à tarde e fecho na segunda.",
+          "aceites": ["La boutique verte près de la fontaine, avec une lettre manquante."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "direcoes": {
+          "idioma": "fr",
+          "modalidade": "listen",
+          "material": "Vous prenez la première à gauche, puis vous continuez jusqu'à la fontaine.",
+          "glosa": "Pegue a primeira à esquerda e siga até a fonte.",
+          "aceites": ["À gauche, jusqu'à la fontaine."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "apresentacao": {
+          "idioma": "fr",
+          "modalidade": "speak",
+          "material": "Bonjour. Qui vous envoie et qu'est-ce que vous venez chercher ?",
+          "glosa": "Bom dia. Quem mandou você e o que veio buscar?",
+          "aceites": ["Je viens de la part de madame Yilmaz pour la feuille de la carte.", "Yilmaz m'envoie chercher le morceau de carte."],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "troca": {
+          "idioma": "fr",
+          "modalidade": "speak",
+          "material": "Et elle compte en faire quoi, de cette carte, une fois complète ? Parce que si c'est pour la revendre…",
+          "glosa": "O que ela pretende fazer com o mapa completo? Porque, se for para revender…",
+          "aceites": ["Elle ne veut pas le vendre, elle veut juste le voir entier.", "La vente n'est pas prévue. Yilmaz veut seulement voir la carte entière."],
+          "pistas": ["intencao-mapa"],
+          "confirmacao": true,
+          "apoios": []
+        },
+        "favor": {
+          "idioma": "fr",
+          "modalidade": "speak",
+          "material": "Ça veut dire quoi, « Maßstab » ? La légende indique 1:10 000.",
+          "glosa": "O que quer dizer Maßstab? A legenda indica 1:10.000. O cartão mostra a relação entre distância no mapa e no terreno.",
+          "aceites": ["C'est l'échelle de la carte.", "C'est le rapport entre la carte et le terrain."],
+          "pistas": ["legenda-escala"],
+          "confirmacao": false,
+          "apoios": []
+        },
+        "correspondencia": {
+          "idioma": "fr",
+          "modalidade": "write",
+          "material": "Pourriez-vous m'envoyer la feuille qui manque à la carte ?",
+          "glosa": "Poderia me mandar a folha que falta ao mapa?",
+          "aceites": ["Pourriez-vous m'envoyer la feuille qui manque à la carte ?"],
+          "confirmacao": true,
+          "apoios": []
+        }
+      }
+    }
+  }
+}

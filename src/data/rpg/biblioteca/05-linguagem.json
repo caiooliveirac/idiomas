@@ -1,0 +1,278 @@
+[
+  {
+    "id": "bib-falha-que-abre-porta",
+    "nome": "Falha que abre porta",
+    "mecanismo": "Errar deve alterar o estado e revelar uma nova ação interessante, em vez de exigir repetir a mesma frase. Sucesso continua desejável, mas a história também progride pelo equívoco.",
+    "adaptacao": [
+      "Um funcionário fictício confunde o pedido de uma caixa pequena com uma caixa de troco numa oficina; o jogador quer encaminhar a encomenda."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Confirmar tamanho e finalidade com uma pergunta de esclarecimento.",
+        "Apontar o desenho no catálogo e reformular o pedido."
+      ],
+      "recusa": "Deixar o cliente tratar diretamente com o funcionário.",
+      "falha": "Se vier a caixa de troco, surge uma aula breve de polissemia e a chance de escolher a caixa correta com o aprendiz.",
+      "gancho": "O aprendiz usa a distinção na próxima conversa."
+    },
+    "referencias": [
+      {
+        "obra": "Disco Elysium",
+        "ano": 2019,
+        "observar": "Falhas de diálogo geram interações alternativas."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.pcgamer.com/why-i-love-failing-in-disco-elysium/",
+        "tipo": "critica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Artigo da PC Gamer sobre como falhas em testes de diálogo geram humor, caracterização e caminhos alternativos em vez de travar o progresso."
+      },
+      {
+        "url": "https://www.reddit.com/r/DiscoElysium/comments/1l83ns0/first_playthrough_should_i_keep_reloading_failed/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Jogador pergunta se deve recarregar após falhas; tópico sujeito a barreira de login/anti-bot do Reddit na reverificação."
+      }
+    ],
+    "evidencia": {
+      "positiva": "A crítica da PC Gamer destaca o valor cômico e narrativo de caminhos inesperados quando uma tentativa de diálogo falha.",
+      "negativa": "No tópico sobre recarregar saves, há desejo de evitar resultados falhos e relato de frustração.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Corrigir como prova escolar, premiar só acerto imediato ou tornar falha necessariamente mais vantajosa.",
+    "natureza": "cotidiano",
+    "tom": "humor",
+    "modalidade": [
+      "conversa",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "incidente",
+    "payoff": [
+      "conhecimento",
+      "vinculo"
+    ],
+    "requisito": [
+      "nenhum"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "interpretacao"
+    ],
+    "tags": [
+      "falha-produtiva",
+      "escuta",
+      "consequencia"
+    ],
+    "aprendizagem": {
+      "ato": "Reparar mal-entendido, pedir esclarecimento, confirmar referente.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 seleciona figura; A2/B1 reformula e distingue homônimos do idioma-alvo."
+    },
+    "compatCultural": {
+      "cabe": "Qualquer idioma, somente com ambiguidade linguística real e verificada.",
+      "cuidado": "Humor sobre o desencontro, nunca sotaque, pronúncia ou origem do jogador."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Falha narrativa produtiva e não bloqueante.",
+      "nuncaCopiar": "Nomes de habilidades, textos de falha, testes de dados e cenas de Disco Elysium."
+    },
+    "homenagem": {
+      "gesto": "Um erro inesperado se torna oportunidade de conversa.",
+      "transformacao": "A confusão entre caixas se resolve com desenhos e um diálogo de reparo.",
+      "limite": "Sem testes ou narrador imitando personagens da obra."
+    }
+  },
+  {
+    "id": "bib-duas-lentes",
+    "nome": "Duas lentes",
+    "mecanismo": "Uma mesma pista admite observações distintas: forma, conotação ou efeito sobre outra pessoa. Diferentes lentes sugerem perguntas, nunca fornecem uma resposta correta automática.",
+    "adaptacao": [
+      "Em uma inscrição reproduzida fictícia, a curadora oferece ao jogador uma lente de vocabulário e outra de contexto do bairro; uma abre pergunta sobre o material, outra sobre quem a lia."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Explorar termo e conferir no glossário.",
+        "Perguntar ao atendente sobre a função do texto e comparar evidência."
+      ],
+      "recusa": "Continuar pela visita comum sem usar lentes.",
+      "falha": "Uma interpretação precipitada é anotada como hipótese e abre comparação com segunda inscrição.",
+      "gancho": "A ficha guarda o modo de chegar à resposta para conversa futura."
+    },
+    "referencias": [
+      {
+        "obra": "Disco Elysium",
+        "ano": 2019,
+        "observar": "Competências oferecem perspectivas que intervêm na leitura de situação."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://media.gdcvault.com/gdc2023/GNR/Sandoval-Clark_GDCPaper.pdf",
+        "tipo": "critica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Análise narrativa de Sandoval-Clark no GDC 2023: habilidades que intervêm e densidade de diálogo; crítica, não depoimento de designer."
+      },
+      {
+        "url": "https://www.gdcvault.com/play/1027048/",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Resumo de Justin Keenan, GDC 2021, sobre custo e valor de escolhas de diálogo; vídeo integral não consultado."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Habilidade toma decisão pelo jogador ou traduz tudo sem participação.",
+    "natureza": "misterio",
+    "tom": "descoberta",
+    "modalidade": [
+      "investigacao",
+      "conversa",
+      "observacao"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento"
+    ],
+    "requisito": [
+      "objeto"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "ambiguidade",
+      "pista",
+      "acessibilidade"
+    ],
+    "aprendizagem": {
+      "ato": "Parafrasear leitura e indicar grau de certeza.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 usa pares figura-palavra; B2 explica inferência e ressalva."
+    },
+    "compatCultural": {
+      "cabe": "Qualquer exposição com texto e mediação; usar fontes reais só com direito.",
+      "cuidado": "Não inventar etimologia nem atribuir autoridade histórica a palpite de habilidade."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Perspectivas alternativas como perguntas úteis.",
+      "nuncaCopiar": "Personificação das habilidades, vozes internas, nomes, iconografia e falas do original."
+    }
+  },
+  {
+    "id": "bib-resposta-expressiva",
+    "nome": "Resposta expressiva",
+    "mecanismo": "Nem toda escolha precisa distribuir recompensa. Permitir que o jogador responda com seu modo de sentir ou pensar dá autoria ao personagem e torna diálogo uma interação por si.",
+    "adaptacao": [
+      "Uma florista fictícia pergunta que tipo de praça o jogador gostaria de mostrar a um visitante: tranquila, cheia de gente ou com história. A resposta muda a recomendação, não pontuação."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Escolher preferência e justificá-la.",
+        "Fazer pergunta de volta e escolher juntos a sugestão."
+      ],
+      "recusa": "Recusar responder ou seguir sem recomendação.",
+      "falha": "Se não souber expressar preferência, descrever uma imagem e a florista oferece palavras adequadas.",
+      "gancho": "Ela pode lembrar a preferência se houver outro encontro."
+    },
+    "referencias": [
+      {
+        "obra": "Disco Elysium",
+        "ano": 2019,
+        "observar": "Escolhas de diálogo com valor expressivo além do efeito instrumental."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gdcvault.com/play/1027048/",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Resumo de Justin Keenan, GDC 2021, sobre custo e valor de escolhas de diálogo; vídeo integral não consultado."
+      },
+      {
+        "url": "https://media.gdcvault.com/gdc2023/GNR/Sandoval-Clark_GDCPaper.pdf",
+        "tipo": "critica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Análise narrativa de Sandoval-Clark no GDC 2023: habilidades que intervêm e densidade de diálogo; crítica, não depoimento de designer."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Todos os diálogos são otimização por pontos; opções de personalidade caricatas.",
+    "natureza": "recorrente",
+    "tom": "afeto",
+    "modalidade": [
+      "conversa",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "relacao"
+    ],
+    "tipoEscolha": [
+      "criacao",
+      "interpretacao"
+    ],
+    "tags": [
+      "relacao",
+      "memoria",
+      "escuta"
+    ],
+    "aprendizagem": {
+      "ato": "Expressar gosto, opinião e curiosidade.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A0 aponta entre imagens; B2 compara preferências e nuances."
+    },
+    "compatCultural": {
+      "cabe": "Conversas informais em espaços públicos.",
+      "cuidado": "Sem deduzir personalidade, crença ou diagnóstico; resposta opcional."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Expressão de preferência sem vantagem econômica.",
+      "nuncaCopiar": "Arquétipos ideológicos, interface de diálogo, habilidades e textos de Disco Elysium."
+    }
+  }
+]

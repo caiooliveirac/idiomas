@@ -353,11 +353,11 @@
         "W08",
         "W06"
       ],
-      "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0 com humanos Quaternius, texturas PBR e céu HDRI do Poly Haven, NPCs em alemão, missões embutidas e Stadtarchiv estilizado em GLB CC0 (#105)",
+      "state": "Altstadt e Plaza Mayor em three.js (D-85), com kit leve, NPCs e fachadas do pacote HD, Stadtarchiv estilizado CC0 (#105) e piso em zonas com texturas 2K e entorno urbano no desktop (#145)",
       "spec": "docs/specs/W21-mundo-3d.md",
       "branch": "claude/project-thread-cx045e",
       "prs": [],
-      "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
+      "next": "Gerar os mapas do piso com scripts/world/hd_ground.mjs no diretório HD do site. Pendências do W21 incluem republicar o Artifact, medir a cidade e o Stadtarchiv no modo Leve do celular (I-171), o interior da Notaufnahme (I-166) e os próximos cenários do grupo A (I-167)."
     },
     {
       "id": "W22",
@@ -392,11 +392,32 @@
       "title": "Mundo conectado por regiões",
       "wave": 3,
       "depends": ["W21"],
-      "state": "beta: Alemanha e França conectadas (D-94); #317 t1 (#327) entrega lugares/portas/local (D-95), t2 (#328) Münsterplatz, r2t3 (#333) roteiro do relógio, r2t4 (#359) palco de Freiburg com bridge de quest e rotina. Revisão integrada e aparelho físico ainda abertos",
+      "state": "beta: Alemanha e França conectadas (D-94); #317 t1 (#327) entrega lugares/portas/local (D-106), t2 (#328) Münsterplatz, r2t3 (#333) roteiro do relógio, r2t4 (#359) palco de Freiburg com bridge de quest e rotina. r2t5 (#381) trem e ato francês (D-107), r2t6/r2t7 direção e revisão jogada (#419, D-108)",
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
       "prs": [],
-      "next": "#317: r2t6 jogar e dirigir o fluxo completo (trem, ato francês e reencontro entregues em #381/D-96); r2t7 revisão independente, benchmark físico antes de publicação"
+      "next": "Medir a jornada e a voz em aparelho físico após a revisão jogada #419",
+      "missoes391": {
+        "spec": "docs/specs/W24/missoes-variadas.md",
+        "state": "t1 (#392) + t2 (#409): dez missões autorais de Freiburg, enumerador, Diário agrupado e testes locais; revisão t3 pendente",
+        "next": "t3 revisar as dez, alemão, reparos, memória e evidências; integração e publicação pelo orquestrador"
+      }
+    },
+    {
+      "id": "W25",
+      "title": "Roadmap de fronteira (#137)",
+      "wave": 4,
+      "depends": [],
+      "state": "documentação t1–t4 entregue e revisão factual t5 concluída (D-95…D-102; laudo em docs/reviews/2026-12-04-roadmap-fronteira.md); execução/uso de G1–G5 ainda a aferir",
+      "spec": "docs/specs/W25-roadmap-fronteira.md",
+      "branch": "mission/137",
+      "prs": [
+        306,
+        307,
+        320,
+        336
+      ],
+      "next": "integrar #137 na main (preservando W22–W24/D-88…D-94/RPG e lex.test.ts da main) e disparar M1 (portão de qualidade) de docs/missoes-propostas.md"
     }
   ]
 }

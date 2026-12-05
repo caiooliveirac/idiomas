@@ -18,6 +18,8 @@ Uma aventura bilíngue completa, jogável de ponta a ponta em 3D no **Mundo (bet
 - **Assets e licenças:** zero binários ou assets externos novos (`artifactAddedBytes: 0`). Fachadas, interiores, adereços narrativos (`hannas-lupe`, `advent-zettel`, vitrine, gare) e vagão SVG são arte procedural/vetorial original do Projeto Idiomas (CC0 1.0), reutilizando os personagens Quaternius CC0 e o kit auditado em [CREDITS.md](../public/world/CREDITS.md) e [kit.json](../src/lib/world/kit.json).
 - **Sincronia com a missão irmã #318 (`fa3b328`):** conferida contra `LANTERNA_PACK`, `OBJETOS_FREIBURG` e `inventario/fichas.ts`; sem colisões de IDs de itens, vínculos ou memórias. Ajustamos `origem` em `ESQUECIDO_ITEMS` para os NPCs (`herr-brandt`, `frau-sommer`, `ines`, `lucie`) — corrigindo `re-carte-postale`, que antes usava `werkstatt` e seria classificado como `de` em vez de `fr` por `fichaDe()` — e acrescentamos `usos: ['casa']` a `re-photo-quai` e `re-carte-postale`. Hanna Sommer (mãe, 1987, #317) e Emil Berger (mestre, 1998, #318) convivem sem choque na história da oficina.
 
+As decisões da missão estão registradas em D-106 a D-108 de [DECISIONS.md](../DECISIONS.md).
+
 ## Revisão independente (#419)
 
 A revisão jogada cobriu as duas escolhas, presença/ausência dos moradores, feira fora do calendário e fechamento já dentro, visita de trem sem pista, álbum opcional, recargas de interior/vagão/bairro e intercâmbio entre o Diário e o palco. [Laudo, logs e capturas próprias](evidencias/issue-419/README.md). Corrigimos ajuda perdida ao remontar a fala, decisão de custódia parcialmente gravada, saída física do álbum, café sem Sommer e a contradição da fala B1 da gaveta. A localização e o grafo continuam os mesmos; não há outro save de história nem novos assets.
@@ -26,7 +28,6 @@ A revisão jogada cobriu as duas escolhas, presença/ausência dos moradores, fe
 
 - **Hardware e voz:** FPS, transição e memória foram medidos em Chromium/SwiftShader por software (sem GPU física/Android médio para certificar ≥ 30 FPS) e sem TTS nativo ativo no ambiente headless; faltam playtest humano com voz e gravações dedicadas.
 - **Lotes ainda externos:** Historisches Kaufhaus, Bäckerei Schmidt e Münster seguem sem interior jogável (apenas fachada/recepção).
-- **Integração na `main`:** a numeração `D-95..D-97` em `DECISIONS.md` deverá ser renumerada ao integrar com a `main` (onde W25 já ocupou `D-95..D-102`).
 
 ## Próximas portas sugeridas
 

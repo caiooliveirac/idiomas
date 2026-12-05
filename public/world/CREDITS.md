@@ -20,6 +20,17 @@ Casas em enxaimel procedurais, placas, coluna de cartazes, piso de paralelepípe
 
 Objetos de rua e praça fotoescaneados do **Poly Haven** (https://polyhaven.com), CC0 1.0; autor e origem de cada um em `hd/manifest.json`.
 
+Chão em 2K gerado por `scripts/world/hd_ground.mjs`. Os JPEGs de cor, normal OpenGL e ARM (oclusão ambiente, rugosidade e metal) são recomprimidos e registrados individualmente com SHA-256 em `hd/manifest.json`.
+
+| Material | Textura Poly Haven | Autor | Licença |
+| --- | --- | --- | --- |
+| Praça | [Cobblestone Pavement](https://polyhaven.com/a/cobblestone_pavement) | Charlotte Baglioni | CC0 1.0 |
+| Rua | [Asphalt 07](https://polyhaven.com/a/asphalt_07) | Charlotte Baglioni | CC0 1.0 |
+| Calçada | [Floor Pavement](https://polyhaven.com/a/floor_pavement) | Charlotte Baglioni e Dario Barresi | CC0 1.0 |
+| Canteiro | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | CC0 1.0 |
+
+O fundo reutiliza as árvores CC0 do Kenney já creditadas acima. Fachadas distantes e detalhes do chão são desenhados pelo projeto, sem arquivos externos.
+
 Casas fotográficas por **Lost_Gecko** (https://sketchfab.com/Lost_Gecko), licença **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), obtidas pelo Objaverse (`allenai/objaverse` no Hugging Face); o material foi convertido para metal-rough e a malha compactada com gltfpack:
 
 - "Troyes House 1 [France]" por Lost_Gecko, https://sketchfab.com/3d-models/772b15c392ed48b480562b72a660fadd (CC BY 4.0)
@@ -90,7 +101,7 @@ O **Projeto Idiomas** criou as fachadas, as placas, o quiosque, a ponte, os camp
 
 O pacote opcional de Saint-Claire fica em `IDIOMAS_WORLD_DIR/regions/fr/fr-saint-claire/`. Usa as mesmas conversões CC0 de *White Plaster Rough 01* de **Rob Tuytel / Poly Haven** e o mesmo runtime **Basis Universal** (Apache 2.0) creditados acima. O [manifesto francês servido](/world/regions/fr/fr-saint-claire/manifest.json) registra os cinco arquivos com seus hashes de origem e de conversão, incluindo o texto da licença do software. As receitas locais e o atlas dispensam novos arquivos binários.
 
-## Interior da Apotheke (W24, D-95, #327)
+## Interior da Apotheke (W24, D-106, #327)
 
 Piso, paredes recortadas, porta, balcão, estoque, aviso de horários e móveis são receitas originais do **Projeto Idiomas**, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), em `src/views/worldConnected/visual/interior.ts` e dados em `src/lib/world/regions/interiors/apotheke.ts`. Viajante e Frau Vogel usam `adventurer` e `woman` do kit **Quaternius** (CC0 1.0); origem e SHA-256 permanecem em `src/lib/world/kit.json`. Nenhum binário novo.
 

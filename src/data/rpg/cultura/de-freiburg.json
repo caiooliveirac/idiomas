@@ -1,0 +1,2499 @@
+[
+  {
+    "id": "fato-fr-baechle-origem",
+    "classe": "hipotese",
+    "texto": "A origem dos Bächle pode remontar à formação da cidade, mas não se sabe em que ano foram construídos.",
+    "de": "Vielleicht sind die Bächle so alt wie die Stadt. Das genaue Jahr kennen wir nicht.",
+    "pt": "Talvez os Bächle sejam tão antigos quanto a cidade. Não conhecemos o ano exato.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1100,
+      "ate": 1199,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "fundação",
+      "urbanismo"
+    ],
+    "calendario": [],
+    "certeza": "media",
+    "fontes": [
+      {
+        "url": "https://ese.freiburg.de/pb/622004.html",
+        "instituicao": "Prefeitura de Freiburg — Stadtentwässerung",
+        "acesso": "2026-12-05",
+        "trecho": "A documentação não fixa o início; historiadores propõem uma ligação com a fundação.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Hipótese historiográfica moderna: não usar como conhecimento de um morador medieval nem afirmar 1120 como data comprovada dos canais.",
+    "usoNarrativo": "Uma conversa sobre o que um mapa antigo consegue ou não provar.",
+    "conhecidoDesde": 2026
+  },
+  {
+    "id": "fato-fr-baechle-funcoes",
+    "classe": "documentado",
+    "texto": "As valas serviam ao abastecimento para usos cotidianos, ao combate a incêndios e à drenagem.",
+    "de": "Früher nutzte man das Wasser der Bächle im Alltag und zum Löschen von Bränden.",
+    "pt": "Antigamente usava-se a água dos Bächle no dia a dia e para apagar incêndios.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1200,
+      "ate": 1500,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "cotidiano",
+      "urbanismo"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://ese.freiburg.de/pb/622004.html",
+        "instituicao": "Prefeitura de Freiburg — Stadtentwässerung",
+        "acesso": "2026-12-05",
+        "trecho": "O serviço municipal lista usos antigos: água de serviço, drenagem, eliminação de resíduos e proteção contra incêndio.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não recomendar beber água dos canais; poços e água de serviço não são a mesma coisa. O intervalo situa o uso medieval, não o fim de todos os usos.",
+    "usoNarrativo": "O funcionário de manutenção compara os usos das valas e de uma fonte."
+  },
+  {
+    "id": "fato-fr-baechle-dreisam",
+    "classe": "documentado",
+    "texto": "A água que passa pelos Bächle da Altstadt vem do rio Dreisam.",
+    "de": "Das Wasser in den Bächle kommt aus der Dreisam.",
+    "pt": "A água dos Bächle vem do Dreisam.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      },
+      {
+        "id": "dreisam",
+        "nome": "Dreisam"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "natureza",
+      "urbanismo"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/freiburger-baechle",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A página turística identifica o Dreisam como a origem da água dos canais.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://www.freiburg.de/pb/site/Freiburg/get/documents_E-1655096690/freiburg/daten/bauen/stadtplanung/B%C3%A4chleplakat%20Vorderseite.pdf#page=1",
+        "instituicao": "Prefeitura de Freiburg — Stadtplanung",
+        "acesso": "2026-12-05",
+        "trecho": "O esquema municipal relaciona rio, Gewerbekanal e sistema dos Bächle.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não confundir a vala rasa dos Bächle com o Gewerbekanal nem com água potável.",
+    "usoNarrativo": "Seguir o caminho da água num mapa enquanto se procura a origem de uma folha."
+  },
+  {
+    "id": "fato-fr-baechle-casamento",
+    "classe": "tradicao",
+    "texto": "Um dito popular brinca que pisar sem querer num Bächle leva a casar com alguém de Freiburg.",
+    "de": "Bei uns gibt es einen alten Spruch: Wer ins Bächle tritt, heiratet jemanden aus Freiburg.",
+    "pt": "Aqui há um ditado antigo: quem pisa no Bächle casa com alguém de Freiburg.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      },
+      {
+        "nome": "Altstadt"
+      },
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "costumes",
+      "tradição"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/freiburger-baechle",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A apresentação turística descreve a brincadeira como um dito popular, não como obrigação.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://ese.freiburg.de/pb/622004.html",
+        "instituicao": "Prefeitura de Freiburg — Stadtentwässerung",
+        "acesso": "2026-12-05",
+        "trecho": "A seção sobre folclore local registra a mesma crença de casamento.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não é previsão, lei, regra do jogo nem obrigação de relacionamento. A fonte não documenta a origem cronológica do dito.",
+    "usoNarrativo": "Uma história contada com sorriso quando alguém molha o sapato."
+  },
+  {
+    "id": "fato-fr-baechle-beira-rua",
+    "classe": "documentado",
+    "texto": "Entre 1840 e 1858, os canais de Freiburg foram deslocados do meio das ruas para as laterais.",
+    "de": "Zwischen 1840 und 1858 verlegte man die Bächle von der Straßenmitte an den Rand.",
+    "pt": "Entre 1840 e 1858, os Bächle passaram do centro da rua para as laterais.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1840,
+      "ate": 1858,
+      "precisao": "intervalo"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "urbanismo",
+      "fotografia"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://ese.freiburg.de/pb/622004.html",
+        "instituicao": "Prefeitura de Freiburg — Stadtentwässerung",
+        "acesso": "2026-12-05",
+        "trecho": "Segundo o histórico municipal, a transferência para as bordas das ruas ocorreu entre 1840 e 1858.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não supor que todas as ruas mudaram no mesmo dia; uma foto de uma só rua não data a obra toda.",
+    "usoNarrativo": "Comparar uma gravura de rua com a vala atual para identificar transformações."
+  },
+  {
+    "id": "fato-fr-baechle-barquinhos",
+    "classe": "tradicao",
+    "texto": "Correr com pequenos barcos nos Bächle faz parte das diversões descritas pela cidade, inclusive em uma corrida de barquinhos.",
+    "de": "Bei uns lässt man gern kleine Boote im Bächle fahren. Das ist ein schöner Brauch. Es gibt sogar ein Rennen!",
+    "pt": "Aqui gostamos de deixar barquinhos navegarem nos Bächle. É um belo costume. Há até uma corrida!",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "brincadeira",
+      "festa"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/freiburger-baechle",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A página menciona crianças brincando nas águas rasas e uma corrida de Bächleboote.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não há data anual fixa nesta fonte; não prometer que a corrida real ocorre hoje. A corrida e as crianças do jogo são ficção.",
+    "usoNarrativo": "Um barquinho vira pretexto para perguntar por correnteza e cooperar numa brincadeira."
+  },
+  {
+    "id": "fato-fr-baechle-limpeza",
+    "classe": "documentado",
+    "texto": "A manutenção municipal dos Bächle inclui limpar as valas e regular a água.",
+    "de": "Die Bächleputzer machen die Rinnen sauber und regeln das Wasser.",
+    "pt": "Os encarregados dos Bächle limpam as valas e regulam a água.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "ofícios",
+      "cotidiano"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://ese.freiburg.de/pb/622004.html",
+        "instituicao": "Prefeitura de Freiburg — Stadtentwässerung",
+        "acesso": "2026-12-05",
+        "trecho": "A equipe de manutenção se encarrega de limpar os canais e controlar a água.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Paul Schäfer é personagem inventado; evitar afirmar escalas atuais ou atribuir um nome real ao serviço.",
+    "usoNarrativo": "Um morador apresenta as ferramentas e o motivo de retirar folhas."
+  },
+  {
+    "id": "fato-fr-gerberau-oficios",
+    "classe": "documentado",
+    "texto": "O canal de trabalho (Gewerbekanal), derivado do Dreisam, abastecia ofícios que precisavam de água, como moinhos e curtumes.",
+    "de": "Müller und Gerber brauchten früher viel Wasser. Dafür gab es den Gewerbekanal.",
+    "pt": "Antigamente moleiros e curtidores precisavam de muita água. Para isso havia o canal de trabalho.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1200,
+      "ate": 1500,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      },
+      {
+        "id": "dreisam",
+        "nome": "Dreisam"
+      },
+      {
+        "nome": "Gewerbekanal"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "ofícios",
+      "guildas"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/site/Freiburg/get/documents_E-1655096690/freiburg/daten/bauen/stadtplanung/B%C3%A4chleplakat%20Vorderseite.pdf#page=1",
+        "instituicao": "Prefeitura de Freiburg — Stadtplanung",
+        "acesso": "2026-12-05",
+        "trecho": "O documento municipal explica que o canal servia a moleiros, curtidores, pescadores e lapidadores dependentes de água.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O bairro alto da Altstadt abrigava artesãos durante a Idade Média.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não sugerir que a economia atual da rua é a mesma; não confundir curso industrial com Bächle de calçada.",
+    "usoNarrativo": "Ler nomes antigos de ofícios em uma placa e identificar a utilidade da água."
+  },
+  {
+    "id": "fato-fr-martinstor-medieval",
+    "classe": "documentado",
+    "texto": "O Martinstor foi erguido no século XIII, antes do Schwabentor.",
+    "de": "Das Martinstor stammt aus dem dreizehnten Jahrhundert. Es ist älter als das Schwabentor.",
+    "pt": "O Martinstor é do século XIII. É mais antigo que o Schwabentor.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1200,
+      "ate": 1299,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "nome": "Martinstor"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquitetura",
+      "cidade medieval",
+      "fotografia"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O roteiro identifica o Martinstor como a antiga torre de defesa sobrevivente mais velha, do século XIII.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://visit.freiburg.de/en/martinstor-martins-gate",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "Os dois portões medievais remanescentes foram construídos no século XIII.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Em cena medieval, não desenhar a altura, a passagem de bonde ou a cobertura acrescidas em tempos modernos.",
+    "usoNarrativo": "Distinguir a construção medieval das reformas numa reprodução ficcional de gravura."
+  },
+  {
+    "id": "fato-fr-martinstor-reforma",
+    "classe": "documentado",
+    "texto": "No início do século XX, o Martinstor foi elevado de 22 para 63 metros, em vez de ser demolido para abrir espaço ao bonde.",
+    "de": "Das Martinstor war einmal nur 22 Meter hoch. Für die Straßenbahn hat man es umgebaut.",
+    "pt": "O Martinstor já teve apenas 22 metros de altura. Foi reformado por causa do bonde.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1900,
+      "ate": 1910,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "nome": "Martinstor"
+      }
+    ],
+    "pessoas": [
+      "Otto Winterer"
+    ],
+    "temas": [
+      "arquitetura",
+      "fotografia",
+      "transporte"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/martinstor-martins-gate",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A página descreve o debate sobre o bonde e a ampliação de 22 a 63 m durante a gestão de Otto Winterer.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O roteiro situa a ampliação no começo do século XX.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "A silhueta alta não pode aparecer em fotografia de 1845. A forma baixa só sugere uma época; confirme a data por outras pistas.",
+    "usoNarrativo": "Cruzar uma foto sem data com a silhueta do portão, depois buscar documentação."
+  },
+  {
+    "id": "fato-fr-schwabentor-medieval",
+    "classe": "documentado",
+    "texto": "O Schwabentor foi construído em meados do século XIII como parte das fortificações medievais.",
+    "de": "Das Schwabentor gehörte im Mittelalter zur Stadtmauer. Man baute es Mitte des dreizehnten Jahrhunderts.",
+    "pt": "O Schwabentor fazia parte da muralha medieval. Foi construído em meados do século XIII.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1230,
+      "ate": 1270,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "nome": "Schwabentor"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquitetura",
+      "cidade medieval"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/schwabentor",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O portal local data o portão de meados do século XIII e o associa ao sistema de defesa.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "O portão passou por reformas posteriores; não congelar a aparência atual na Idade Média.",
+    "usoNarrativo": "Um guia explica a função de uma passagem antiga."
+  },
+  {
+    "id": "fato-fr-schwabentor-mercador",
+    "classe": "lenda",
+    "texto": "Uma lenda do Schwabentor fala de um mercador suábio que queria comprar Freiburg; seus barris de dinheiro tinham sido trocados por pedras e areia.",
+    "de": "Kennst du die Sage vom Schwabentor? Ein Händler wollte die Stadt kaufen, aber in seinen Fässern waren nur Steine und Sand.",
+    "pt": "Você conhece a lenda do Schwabentor? Um comerciante queria comprar a cidade, mas nos barris dele só havia pedras e areia.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "nome": "Schwabentor"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "lenda",
+      "comércio",
+      "arquitetura"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/schwabentor",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O texto municipal de turismo narra a história como lenda e menciona a imagem do mercador na face interna desde o século XVII.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Nunca tratar a compra da cidade como evento real nem fazer piadas étnicas sobre suábios. A idade do relato não é comprovada pela data da pintura.",
+    "usoNarrativo": "Contar a lenda diante da pintura; perguntar por que a imagem tem barris."
+  },
+  {
+    "id": "fato-fr-muenster-construcao",
+    "classe": "documentado",
+    "texto": "A grande obra do Münster começou por volta de 1200 e se estendeu até 1513.",
+    "de": "Am Münster hat man mehr als dreihundert Jahre gebaut, von etwa 1200 bis 1513.",
+    "pt": "Trabalhou-se na construção do Münster por mais de trezentos anos, de cerca de 1200 a 1513.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1200,
+      "ate": 1513,
+      "precisao": "intervalo"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Freiburger Münster"
+      }
+    ],
+    "pessoas": [
+      "Berthold V de Zähringen"
+    ],
+    "temas": [
+      "catedral",
+      "arquitetura",
+      "ofícios"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O roteiro apresenta o longo período de edificação entre 1200 e 1513.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://visit.freiburg.de/entdecken/sehenswuerdigkeiten/freiburger-muenster",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A página atribui o estímulo inicial às obras, por volta de 1200, ao duque Berthold V.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não confundir o término da campanha de construção com o fim das restaurações; em episódios anteriores às obras concluídas, usar outro fato.",
+    "usoNarrativo": "Comparar pedras de épocas diferentes numa visita guiada."
+  },
+  {
+    "id": "fato-fr-muenster-brotmasse",
+    "classe": "documentado",
+    "texto": "No Münster estão gravados padrões de tamanho de pão com datas de 1270, 1317 e 1320.",
+    "de": "Am Münster gibt es Brotmaße aus den Jahren 1270, 1317 und 1320. Sie halfen bei der Kontrolle der Brote.",
+    "pt": "No Münster há medidas de pão dos anos 1270, 1317 e 1320. Ajudavam na fiscalização dos pães.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1270,
+      "ate": 1320,
+      "precisao": "intervalo"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Freiburger Münster"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "catedral",
+      "comida",
+      "pão",
+      "ofícios",
+      "feira"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.lkm.uni-konstanz.de/otg/touren.php?ID=6&item_ID=1",
+        "instituicao": "Universität Konstanz — projeto Orientierung im Gelände",
+        "acesso": "2026-12-05",
+        "trecho": "A universidade identifica as três inscrições, as formas redondas e alongadas e sua função normativa.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://www.baeckerinnung-freiburg.de/ueber-uns/",
+        "instituicao": "Bäckerinnung Freiburg-Südbaden",
+        "acesso": "2026-12-05",
+        "trecho": "A corporação de padeiros descreve a fiscalização dos tamanhos gravados em pedra.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "São padrões antigos, não regras vigentes de peso. Em 1270 não mostrar as inscrições de 1317 e 1320.",
+    "usoNarrativo": "Comparar o pão atual com os contornos da pedra, sem acusar feirantes reais."
+  },
+  {
+    "id": "fato-fr-muenster-pao-preco",
+    "classe": "documentado",
+    "texto": "No sistema medieval de fiscalização do pão, o preço podia ficar fixo enquanto as dimensões do pão variavam conforme o preço do cereal.",
+    "de": "War das Korn teuer, mussten die Bäcker kleinere Brote zum gleichen Preis backen.",
+    "pt": "Quando o cereal estava caro, os padeiros tinham de assar pães menores pelo mesmo preço.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1270,
+      "ate": 1320,
+      "precisao": "intervalo"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Freiburger Münster"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "comida",
+      "pão",
+      "feira",
+      "catedral",
+      "ofícios"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.lkm.uni-konstanz.de/otg/touren.php?ID=6&item_ID=1",
+        "instituicao": "Universität Konstanz — projeto Orientierung im Gelände",
+        "acesso": "2026-12-05",
+        "trecho": "O tamanho normatizado se ajustava às colheitas e aos preços; com colheita ruim, o pão ficava menor sem mudar de preço.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://www.baeckerinnung-freiburg.de/ueber-uns/",
+        "instituicao": "Bäckerinnung Freiburg-Südbaden",
+        "acesso": "2026-12-05",
+        "trecho": "A associação confirma a relação entre o preço do cereal e o tamanho da porção.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não aplicar essa regra medieval a alimentos modernos nem inferir o motivo de uma colheita específica.",
+    "usoNarrativo": "Duas silhuetas diferentes levam a uma discussão sobre unidades e preço."
+  },
+  {
+    "id": "fato-fr-muenster-elle",
+    "classe": "documentado",
+    "texto": "Junto aos padrões do Münster também se encontra a antiga medida local de comprimento, a Elle de 54 centímetros.",
+    "de": "Die Freiburger Elle war 54 Zentimeter lang. Andere Städte hatten andere Maße.",
+    "pt": "A vara de Freiburg media 54 centímetros. Outras cidades tinham outras medidas.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Freiburger Münster"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "catedral",
+      "feira",
+      "medidas",
+      "ofícios"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.lkm.uni-konstanz.de/otg/touren.php?ID=6&item_ID=1",
+        "instituicao": "Universität Konstanz — projeto Orientierung im Gelände",
+        "acesso": "2026-12-05",
+        "trecho": "A descrição identifica a haste graduada de 54 cm e explica que a Elle variava de cidade para cidade.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não há ano preciso de instalação nesta página; a observação atual não basta para introduzir a peça numa cena datada.",
+    "usoNarrativo": "O vendedor compara uma réplica de uma medida antiga a uma fita métrica."
+  },
+  {
+    "id": "fato-fr-muenster-gargulas",
+    "classe": "documentado",
+    "texto": "As gárgulas esculpidas do Münster desviam água da chuva para proteger as paredes.",
+    "de": "Die Figuren am Münster sind nicht nur Schmuck. Als Wasserspeier leiten sie Regenwasser von der Mauer weg.",
+    "pt": "As figuras no Münster não são apenas decoração. Como gárgulas, afastam a água da chuva da parede.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Freiburger Münster"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "catedral",
+      "arquitetura",
+      "ofícios"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/entdecken/sehenswuerdigkeiten/freiburger-muenster",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O guia explica a função hidráulica das figuras que servem de gárgulas.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Nem toda figura esculpida é gárgula. Não inventar significado comprovado para cada figura.",
+    "usoNarrativo": "Observar para onde a chuva escoa e desenhar uma figura imaginária."
+  },
+  {
+    "id": "fato-fr-muenster-cores",
+    "classe": "documentado",
+    "texto": "Um capitel românico de cerca de 1230 guarda vestígios de pintura verde, ocre e vermelho escuro, descritos em 2026.",
+    "de": "An einem alten Kapitell fand man Reste von Farbe. Das Münster war früher viel farbiger.",
+    "pt": "Em um capitel antigo encontraram restos de cor. O Münster era muito mais colorido antigamente.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1220,
+      "ate": 1240,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Münsterbauhütte"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "catedral",
+      "ofícios",
+      "restauração",
+      "arte"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://muensterbauverein-freiburg.de/sammlungen/objekt-des-monats/objekt-des-monats-juli-2026/",
+        "instituicao": "Freiburger Münsterbauverein",
+        "acesso": "2026-12-05",
+        "trecho": "O estudo de julho de 2026 descreve vestígios de pigmento do capitel do transepto sul datado de cerca de 1230.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Achado/restauração divulgados em 2026; não fazer um NPC antigo falar como pesquisador moderno. Não afirmar que se conhece toda a combinação de cores de cada fachada.",
+    "usoNarrativo": "Comparar uma amostra de pigmento imaginária com descrição técnica de conservação.",
+    "conhecidoDesde": 2026
+  },
+  {
+    "id": "fato-fr-fundacao-1120",
+    "classe": "documentado",
+    "texto": "Freiburg toma 1120, ano do privilégio de mercado dos Zähringer, como marco de fundação urbana.",
+    "de": "1120 bekam Freiburg das Marktrecht. Das gilt als Gründungsjahr der Stadt.",
+    "pt": "Em 1120 Freiburg recebeu o direito de mercado. Esse é considerado o ano de fundação da cidade.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1120,
+      "ate": 1120,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "nome": "Altstadt"
+      },
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      }
+    ],
+    "pessoas": [
+      "Casa de Zähringen"
+    ],
+    "temas": [
+      "fundação",
+      "feira",
+      "cidade medieval"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/%2CLde_DE/231015.html",
+        "instituicao": "Prefeitura de Freiburg — história municipal",
+        "acesso": "2026-12-04",
+        "trecho": "A pesquisa da frente #168 registra 1120 como marco do privilégio de mercado.",
+        "tipo": "institucional",
+        "verificacao": "herdada",
+        "nota": "Fonte institucional indicada como verificada em docs/rpg-visao-backlog.md, registro de 04/12/2026; reutilizada conforme #347."
+      }
+    ],
+    "contexto": "Marco jurídico, não o nascimento da ocupação humana no vale nem garantia de uma carta original intacta datada de 1120.",
+    "usoNarrativo": "Uma carta fictícia leva à discussão sobre direito de realizar mercado."
+  },
+  {
+    "id": "fato-fr-universidade-1457",
+    "classe": "documentado",
+    "texto": "O documento de fundação da universidade de Freiburg é de 21 de setembro de 1457.",
+    "de": "Am 21. September 1457 gründete Albrecht VI. die Universität Freiburg.",
+    "pt": "Em 21 de setembro de 1457 Alberto VI fundou a universidade de Freiburg.",
+    "nivel": "A2",
+    "periodo": {
+      "de": "1457-09-21",
+      "ate": "1457-09-21",
+      "precisao": "data"
+    },
+    "lugares": [
+      {
+        "nome": "Alte Universität"
+      }
+    ],
+    "pessoas": [
+      "Alberto VI da Áustria"
+    ],
+    "temas": [
+      "universidade",
+      "fundação",
+      "documentos"
+    ],
+    "calendario": [
+      "09-21"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://uni-freiburg.de/universitaet/portrait/geschichte/",
+        "instituicao": "Universität Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A história institucional situa o Stiftungsbrief de Albrecht VI em 21 de setembro de 1457.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://www.ub.uni-freiburg.de/suchen-leihen/freiburger-historische-bestaende-digital/archivalien/",
+        "instituicao": "Universitätsbibliothek Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O arquivo lista o Stiftungslibell de 1457 entre os documentos fundacionais.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não antecipar as aulas para 1457; distinguem-se documentos de 1455/1456, a instituição de 1457 e o ensino em 1460.",
+    "usoNarrativo": "Identificar o ano num documento e discutir o significado de Stiftungsbrief."
+  },
+  {
+    "id": "fato-fr-universidade-aulas",
+    "classe": "documentado",
+    "texto": "As aulas da universidade começaram em 1460, três anos após a fundação, com 214 estudantes segundo o Uniseum.",
+    "de": "Der Unterricht begann 1460. Damals gab es 214 Studenten.",
+    "pt": "As aulas começaram em 1460. Naquela época havia 214 estudantes.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1460,
+      "ate": 1460,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "nome": "Alte Universität"
+      },
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "universidade",
+      "estudo"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.uniseum.uni-freiburg.de/de/rundgang",
+        "instituicao": "Universität Freiburg — Uniseum",
+        "acesso": "2026-12-05",
+        "trecho": "O museu universitário informa o início das aulas em 1460 com 214 alunos.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://uni-freiburg.de/universitaet/portrait/geschichte/",
+        "instituicao": "Universität Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A história oficial diferencia a fundação do começo do ensino três anos mais tarde.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não atribuir cursos, salas ou matrícula de mulheres do século XXI à primeira turma. Nota de fontes: o Uniseum informa 214 estudantes no início das aulas em 1460; a página geral de história da universidade registra 215 inscritos no primeiro semestre.",
+    "usoNarrativo": "Comparar a primeira turma com o movimento estudantil atual."
+  },
+  {
+    "id": "fato-fr-universidade-ludwig",
+    "classe": "documentado",
+    "texto": "O nome Albert-Ludwigs-Universität homenageia também Luís I de Baden, que garantiu a continuidade da universidade em 1818.",
+    "de": "Ludwig von Baden half der Universität 1818. Darum trägt sie auch seinen Namen.",
+    "pt": "Luís de Baden ajudou a universidade em 1818. Por isso ela também leva seu nome.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1818,
+      "ate": 1820,
+      "precisao": "intervalo"
+    },
+    "lugares": [
+      {
+        "nome": "Alte Universität"
+      }
+    ],
+    "pessoas": [
+      "Luís I de Baden"
+    ],
+    "temas": [
+      "universidade",
+      "nomes",
+      "documentos"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://uni-freiburg.de/universitaet/portrait/geschichte/",
+        "instituicao": "Universität Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A garantia de 1818 e o auxílio aprovado em 1820 levaram à inclusão de Ludwig no nome.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não usar o nome composto antes dessa mudança; não sugerir que Ludwig fundou a instituição medieval.",
+    "usoNarrativo": "Investigar por que um documento antigo tem um nome diferente do atual."
+  },
+  {
+    "id": "fato-fr-universidade-mulheres",
+    "classe": "documentado",
+    "texto": "Em 1900 Freiburg se tornou a primeira universidade da Alemanha a admitir mulheres como estudantes regulares. Johanna Kappes foi uma das pioneiras.",
+    "de": "Ab 1900 konnten Frauen hier regulär studieren. Johanna Kappes war eine der ersten Studentinnen.",
+    "pt": "A partir de 1900 mulheres puderam estudar regularmente aqui. Johanna Kappes foi uma das primeiras alunas.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1900,
+      "ate": 1900,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "nome": "Alte Universität"
+      }
+    ],
+    "pessoas": [
+      "Johanna Kappes"
+    ],
+    "temas": [
+      "universidade",
+      "direitos",
+      "estudo"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://uni-freiburg.de/universitaet/portrait/geschichte/",
+        "instituicao": "Universität Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O histórico registra Johanna Kappes e quatro outras estudantes de medicina matriculadas em 1900.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não apagar as resistências à matrícula nem sugerir que todas as universidades alemãs mudaram imediatamente.",
+    "usoNarrativo": "Uma estudante conversa sobre oportunidades de estudar e lê uma pequena biografia."
+  },
+  {
+    "id": "fato-fr-trem-1845",
+    "classe": "documentado",
+    "texto": "A inauguração da estação de Freiburg ocorreu em 30 de julho de 1845, com a chegada da locomotiva Zähringen segundo a pesquisa do episódio anterior.",
+    "de": "Am 30. Juli 1845 kam der Zug mit der Lokomotive Zähringen nach Freiburg.",
+    "pt": "Em 30 de julho de 1845 chegou a Freiburg o trem com a locomotiva Zähringen.",
+    "nivel": "A2",
+    "periodo": {
+      "de": "1845-07-30",
+      "ate": "1845-07-30",
+      "precisao": "data"
+    },
+    "lugares": [
+      {
+        "nome": "Freiburg Hauptbahnhof"
+      },
+      {
+        "id": "schlossberg",
+        "nome": "Schlossberg"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "ferrovia",
+      "transporte",
+      "fundação"
+    ],
+    "calendario": [
+      "07-30"
+    ],
+    "certeza": "media",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/%2CLde_DE/231015.html",
+        "instituicao": "Prefeitura de Freiburg — Stadtgeschichte",
+        "acesso": "2026-12-05",
+        "trecho": "O resumo oficial da história municipal registra que em 1845 partiu o primeiro trem da nova estação de Freiburg rumo a Offenburg (substituindo o antigo link desativado de schule-bw.de).",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://de.wikipedia.org/wiki/Freiburg_(Breisgau)_Hauptbahnhof",
+        "instituicao": "Wikipedia (referência do episódio #312)",
+        "acesso": "2026-12-05",
+        "trecho": "Registra a abertura solene da estação em 30 de julho de 1845 e a chegada do trem puxado pela locomotiva Zähringen.",
+        "tipo": "referencia",
+        "verificacao": "consultada",
+        "nota": "Verificada na revisão #384 (05/12/2026); mantém certeza média pela pendência editorial sobre a ficha do Augustinermuseum (23/07 vs 30/07)."
+      }
+    ],
+    "contexto": "O relógio de bolso, o convite, Anton Kern e a lista nominal do episódio são ficção do jogo. Não usar o evento antes de 30/07/1845. Não atribuir ao museu a confirmação dessa data sem conciliar seus catálogos. Até conciliar a divergência de catálogo, não usar a data do dia como única pista de um mistério.",
+    "usoNarrativo": "Um objeto de ferrovia leva a comparar a data gravada com a cronologia da cidade."
+  },
+  {
+    "id": "fato-fr-guildas-1293",
+    "classe": "documentado",
+    "texto": "O direito municipal de 1293 incorporou oito representantes de ofícios ao novo conselho, ao lado de nobres e comerciantes.",
+    "de": "Seit dem Stadtrecht von 1293 saßen auch acht Handwerker im neuen Rat.",
+    "pt": "A partir do direito municipal de 1293, oito artesãos também faziam parte do novo conselho.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1293,
+      "ate": 1293,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "guildas",
+      "ofícios",
+      "cidade medieval"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/site/freiburg-2024/get/documents_E-1704810956/freiburg/daten/news/amtsblatt/pdf/Sonderdruck_900-Jahre-barrierefrei.pdf#page=13",
+        "instituicao": "Prefeitura de Freiburg — Amtsblatt, 900 anos, texto de Heinz Krieg",
+        "acesso": "2026-12-05",
+        "trecho": "O texto histórico descreve a composição do novo conselho com oito nobres, oito comerciantes e oito artesãos.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não confundir com democracia representativa moderna nem com igualdade universal de participação.",
+    "usoNarrativo": "Um desenho de assentos ajuda a interpretar um estatuto antigo."
+  },
+  {
+    "id": "fato-fr-guildas-1388",
+    "classe": "documentado",
+    "texto": "A mudança da constituição municipal de 1388 deu aos ofícios predominância no conselho de Freiburg pela primeira vez.",
+    "de": "Durch die neue Stadtverfassung von 1388 bekamen die Handwerker mehr Einfluss im Rat.",
+    "pt": "Com a nova constituição municipal de 1388 os artesãos ganharam mais influência no conselho.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1388,
+      "ate": 1388,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "guildas",
+      "ofícios",
+      "cidade medieval"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/site/freiburg-2024/get/documents_E-1704810956/freiburg/daten/news/amtsblatt/pdf/Sonderdruck_900-Jahre-barrierefrei.pdf#page=13",
+        "instituicao": "Prefeitura de Freiburg — Amtsblatt, 900 anos, texto de Heinz Krieg",
+        "acesso": "2026-12-05",
+        "trecho": "A reforma de 1388 é apresentada pelo historiador como o primeiro claro predomínio artesanal no conselho.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não confundir as Zünfte medievais com associações da Fasnet contemporânea.",
+    "usoNarrativo": "Comparar dois recortes de estatutos municipais."
+  },
+  {
+    "id": "fato-fr-guilda-padeiros-elefante",
+    "classe": "documentado",
+    "texto": "Por volta de 1500, a guilda dos padeiros adquiriu uma casa na Engelstraße e lhe deu o nome Zum Elephanten.",
+    "de": "Die Bäckerzunft hatte ihr Haus in der Engelstraße. Es hieß Zum Elephanten.",
+    "pt": "A guilda dos padeiros tinha sua casa na Engelstraße. Chamava-se Zum Elephanten.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1490,
+      "ate": 1510,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "nome": "Engelstraße"
+      },
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "guildas",
+      "ofícios",
+      "pão"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.baeckerinnung-freiburg.de/ueber-uns/",
+        "instituicao": "Bäckerinnung Freiburg-Südbaden",
+        "acesso": "2026-12-05",
+        "trecho": "A história da associação situa a compra e renomeação da casa da Engelstraße por volta de 1500.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não assegurar que a casa hoje tenha a mesma função ou que o selo do século XVII existisse em 1500.",
+    "usoNarrativo": "Um padeiro fictício interpreta a figura de um elefante em um desenho de selo."
+  },
+  {
+    "id": "fato-fr-padaria-agua-1425",
+    "classe": "documentado",
+    "texto": "A ordem da guilda de padeiros de 1425 previa usar água de poço ou fonte, não a dos Bächle, para assar pão.",
+    "de": "Die Bäcker durften damals nur Brunnenwasser nehmen, kein Wasser aus dem Bächle.",
+    "pt": "Naquela época os padeiros só podiam usar água de fonte ou poço, não dos Bächle.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1425,
+      "ate": 1425,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "id": "gerberau",
+        "nome": "Gerberau"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "água",
+      "pão",
+      "ofícios",
+      "guildas",
+      "comida"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.baeckerinnung-freiburg.de/ueber-uns/",
+        "instituicao": "Bäckerinnung Freiburg-Südbaden",
+        "acesso": "2026-12-05",
+        "trecho": "A apresentação da ordem antiga inclui a proibição de usar água dos Bächle na panificação.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Regulação histórica, não conselho sanitário atual. Não encenar beber água dos canais.",
+    "usoNarrativo": "Um aprendiz procura qual fonte de água serviria à padaria de uma cena histórica."
+  },
+  {
+    "id": "fato-fr-walz-andanca",
+    "classe": "tradicao",
+    "texto": "A Walz é a tradição alemã de oficiais artesãos viajarem por vários anos depois de terminar o aprendizado.",
+    "de": "Es gibt den Brauch der Walz: Nach der Lehre reisen manche Gesellen jahrelang von Ort zu Ort.",
+    "pt": "Existe o costume da Walz: após o aprendizado, alguns oficiais artesãos viajam durante anos de lugar em lugar.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "id": "werkstatt",
+        "nome": "Konviktstraße"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "ofícios",
+      "guildas",
+      "viagem",
+      "tradição"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.unesco.de/staette/handwerksgesellenwanderschaft-walz/",
+        "instituicao": "Deutsche UNESCO-Kommission",
+        "acesso": "2026-12-05",
+        "trecho": "A comissão alemã da UNESCO descreve a andança plurianual após a formação como prática preservada sobretudo na construção.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Tradição alemã, não exclusiva de Freiburg, nem seguida por todos os artesãos; regras variam. Não retratar um ritual inventado como rito autêntico.",
+    "usoNarrativo": "O oficial itinerante fictício explica por que carrega consigo seu caderno de viagem."
+  },
+  {
+    "id": "fato-fr-walz-vestes",
+    "classe": "tradicao",
+    "texto": "Na Walz há tradições de traje de ofício (Kluft), chapéu e caderno que registra as paradas e os trabalhos.",
+    "de": "Zur Tradition der Walz gehören die Kluft, ein Hut und ein Reisebuch.",
+    "pt": "Fazem parte da tradição da Walz o traje, um chapéu e um caderno de viagem.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "id": "werkstatt",
+        "nome": "Konviktstraße"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "ofícios",
+      "viagem",
+      "tradição",
+      "objetos"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.unesco.de/staette/handwerksgesellenwanderschaft-walz/",
+        "instituicao": "Deutsche UNESCO-Kommission",
+        "acesso": "2026-12-05",
+        "trecho": "A descrição apresenta vestimenta, chapéu, bastão, trouxa e diário pessoal de trabalho e viagens.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não declarar que todas as associações têm o mesmo traje, nem reproduzir ritos reservados. Um rito do jogo é inventado e rotulado.",
+    "usoNarrativo": "O viajante mostra seu caderno fictício e convida a aprender os nomes das ferramentas."
+  },
+  {
+    "id": "fato-fr-markt-semana",
+    "classe": "documentado",
+    "texto": "O Münstermarkt vende produtos de segunda a sábado; fecha aos domingos, feriados e em 15 de agosto.",
+    "de": "Der Münstermarkt ist von Montag bis Samstag geöffnet, aber nicht an Feiertagen und am 15. August.",
+    "pt": "O Münstermarkt abre de segunda a sábado, mas não nos feriados nem em 15 de agosto.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "feira",
+      "comida",
+      "cotidiano"
+    ],
+    "calendario": [
+      "muenstermarkt"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://muenstermarkt.freiburg.de/service/allgemeine-informationen",
+        "instituicao": "FWTM — Münstermarkt",
+        "acesso": "2026-12-05",
+        "trecho": "O site oficial lista dias de funcionamento e as exceções de domingo, feriado e Assunção.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Regra publicada no momento da pesquisa; não retrojetar horários modernos para mercados medievais.",
+    "usoNarrativo": "Perguntar ao feirante em que outro dia a banca está aberta."
+  },
+  {
+    "id": "fato-fr-kaufhaus-mercado",
+    "classe": "documentado",
+    "texto": "O Historisches Kaufhaus, no lado sul da Münsterplatz, foi construído entre 1520 e 1532 para funções ligadas ao comércio, alfândega e finanças.",
+    "de": "Das Historische Kaufhaus war früher für Handel, Zoll und Finanzen wichtig.",
+    "pt": "O Historisches Kaufhaus era importante para o comércio, os impostos alfandegários e as finanças.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1520,
+      "ate": 1532,
+      "precisao": "intervalo"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Historisches Kaufhaus"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "feira",
+      "comércio",
+      "arquitetura"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O roteiro apresenta o prédio vermelho construído de 1520 a 1532 para administração mercantil, alfândega e finanças.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não confundir o prédio histórico com uma loja de departamentos atual, nem colocá-lo antes de sua construção.",
+    "usoNarrativo": "Ler uma etiqueta de mercadoria fictícia e identificar por que precisava de registro."
+  },
+  {
+    "id": "fato-fr-lange-rote-1949",
+    "classe": "documentado",
+    "texto": "Em dezembro de 1949 o padeiro Josef Föhrenbach oferecia a Lange Rote como salsicha de feira cozida em água.",
+    "de": "Josef Föhrenbach verkaufte 1949 seine Marktwurst. Zuerst kochte er sie im Wasser.",
+    "pt": "Josef Föhrenbach vendia sua salsicha de feira em 1949. No começo ele a cozinhava em água.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1949,
+      "ate": 1949,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      }
+    ],
+    "pessoas": [
+      "Josef Föhrenbach"
+    ],
+    "temas": [
+      "feira",
+      "comida",
+      "reconstrução"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/entdecken/kulinarik/lange-rote",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O relato do turismo situa a venda inicial em dezembro de 1949 e a passagem para a grelha dois anos depois.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não apresentar essa especialidade como receita medieval; a fala cobre apenas 1949. Não presumir preferências alimentares.",
+    "usoNarrativo": "Um feirante conversa sobre a diferença entre lembrança de receita e método atual."
+  },
+  {
+    "id": "fato-fr-lange-rote-cebola",
+    "classe": "tradicao",
+    "texto": "A salsicha Lange Rote costuma ser servida na feira em um pãozinho, com a opção tradicional de cebola frita.",
+    "de": "Die Lange Rote isst man traditionell im Brötchen, oft mit gebratenen Zwiebeln.",
+    "pt": "Tradicionalmente come-se a Lange Rote no pãozinho, muitas vezes com cebola frita.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "feira",
+      "comida",
+      "tradição"
+    ],
+    "calendario": [
+      "muenstermarkt"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/entdecken/kulinarik/lange-rote",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A página sobre a especialidade descreve o pão, a cebola e o costume de servir a salsicha longa.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Há variações e preferências, inclusive outras opções de comida. Não estereotipar todos os moradores.",
+    "usoNarrativo": "Pedir com ou sem cebola e aprender a explicar escolhas."
+  },
+  {
+    "id": "fato-fr-schlossberg-vauban",
+    "classe": "documentado",
+    "texto": "O castelo medieval do Schlossberg foi ampliado pelos franceses em uma fortaleza sob Vauban no século XVII.",
+    "de": "Im siebzehnten Jahrhundert bauten die Franzosen die Burg auf dem Schlossberg zu einer Festung aus.",
+    "pt": "No século XVII os franceses ampliaram o castelo do Schlossberg, transformando-o em fortaleza.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1600,
+      "ate": 1699,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "id": "schlossberg",
+        "nome": "Schlossberg"
+      }
+    ],
+    "pessoas": [
+      "Sébastien Le Prestre de Vauban"
+    ],
+    "temas": [
+      "arquitetura",
+      "Schlossberg",
+      "história"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/schlossberg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A descrição relaciona a ampliação para fortaleza no século XVII à administração francesa e a Vauban.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não mostrar as ruínas atuais como se fossem a fortaleza intacta; apenas leitura patrimonial, sem instruções de guerra.",
+    "usoNarrativo": "Identificar no passeio vestígios arquitetônicos em uma placa."
+  },
+  {
+    "id": "fato-fr-schlossberg-ruinas",
+    "classe": "documentado",
+    "texto": "A fortificação do Schlossberg foi destruída na retirada francesa em meados do século XVIII; hoje há vestígios.",
+    "de": "Mitte des achtzehnten Jahrhunderts zerstörten die Franzosen die Festung beim Abzug.",
+    "pt": "Em meados do século XVIII os franceses destruíram a fortaleza ao se retirar.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 1730,
+      "ate": 1770,
+      "precisao": "aproximado"
+    },
+    "lugares": [
+      {
+        "id": "schlossberg",
+        "nome": "Schlossberg"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquitetura",
+      "Schlossberg",
+      "ruínas"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/schlossberg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O roteiro informa que a fortificação foi destruída quando os franceses se retiraram em meados do século XVIII.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não tratar destruição histórica como desafio de combate; não afirmar que cada muro atual é medieval.",
+    "usoNarrativo": "Comparar uma planta ilustrada de época com as ruínas, sem entrar em áreas fechadas."
+  },
+  {
+    "id": "fato-fr-schlossberg-bismarck",
+    "classe": "documentado",
+    "texto": "A Bismarckturm é uma torre do Schlossberg construída em 1906.",
+    "de": "Der Bismarckturm auf dem Schlossberg wurde 1906 gebaut.",
+    "pt": "A torre Bismarck no Schlossberg foi construída em 1906.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1906,
+      "ate": 1906,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "schlossberg",
+        "nome": "Schlossberg"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquitetura",
+      "Schlossberg",
+      "fotografia"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/schlossberg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A página turística data a Bismarckturm de 1906 e a distingue dos restos da fortificação.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não confundir com a moderna torre de observação Schlossbergturm nem atribuir caráter medieval à Bismarckturm.",
+    "usoNarrativo": "Distinguir duas torres em um desenho ou fotografia."
+  },
+  {
+    "id": "fato-fr-arquivo-documentos",
+    "classe": "documentado",
+    "texto": "O Stadtarchiv guarda documentos da cidade e de antigas instituições, alguns remontando ao século XII.",
+    "de": "Im Stadtarchiv liegen sehr alte Urkunden. Einige stammen aus dem zwölften Jahrhundert.",
+    "pt": "No arquivo municipal há documentos muito antigos. Alguns são do século XII.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "archiv",
+        "nome": "Stadtarchiv Freiburg"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquivo",
+      "documentos",
+      "história"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/235796.html",
+        "instituicao": "Stadtarchiv Freiburg — Prefeitura",
+        "acesso": "2026-12-05",
+        "trecho": "Entre os fundos há documentos da cidade, do Heiliggeistspital e do Gutleuthaus que remontam ao século XII.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "A fonte descreve os fundos atuais: não garante uma carta específica, nem um arquivo organizado nesses moldes em 1120. O prédio de jogo é uma adaptação.",
+    "usoNarrativo": "A arquivista fictícia explica a diferença entre um documento antigo e sua referência."
+  },
+  {
+    "id": "fato-fr-arquivo-fotos-planos",
+    "classe": "documentado",
+    "texto": "Fotografias, cartazes, mapas e plantas fazem parte das coleções do arquivo municipal de Freiburg.",
+    "de": "Im Stadtarchiv gibt es Fotos, Plakate, Karten und Pläne.",
+    "pt": "No arquivo municipal há fotos, cartazes, mapas e plantas.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "archiv",
+        "nome": "Stadtarchiv Freiburg"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquivo",
+      "fotografia",
+      "documentos"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/235796.html",
+        "instituicao": "Stadtarchiv Freiburg — Prefeitura",
+        "acesso": "2026-12-05",
+        "trecho": "A categoria de coleções inclui fotos, cartazes, mapas e planos.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não prometer que uma fotografia inventada está realmente no acervo; licença e disponibilidade dependem do registro específico.",
+    "usoNarrativo": "Descobrir que tipo de coleção consultar para investigar uma imagem anônima."
+  },
+  {
+    "id": "fato-fr-arquivo-catalogo",
+    "classe": "documentado",
+    "texto": "O portal ActaPro do Stadtarchiv oferece descrições de fundos, mas não disponibiliza transcrições nem digitalizações dos documentos na consulta pública.",
+    "de": "Im Online-Katalog stehen Beschreibungen. Die Akten selbst kann man dort meistens nicht lesen.",
+    "pt": "No catálogo on-line há descrições. Em geral não se podem ler ali os próprios documentos.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "archiv",
+        "nome": "Stadtarchiv Freiburg"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquivo",
+      "documentos",
+      "fotografia"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://stadtarchiv.freiburg.de/actaproweb/index.xhtml",
+        "instituicao": "Stadtarchiv Freiburg — ActaPro",
+        "acesso": "2026-12-05",
+        "trecho": "O aviso inicial distingue descrições gerais de fundos, poucos registros individuais e ausência de transcrições ou imagens digitalizadas.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://www.freiburg.de/pb/235796.html",
+        "instituicao": "Stadtarchiv Freiburg — Prefeitura",
+        "acesso": "2026-12-05",
+        "trecho": "O catálogo é complementado por instrumentos de pesquisa em papel na sala de leitura.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não inventar transcrição, assinatura ou número de inventário como verdadeiro. Não prometer acesso imediato nem cópia irrestrita.",
+    "usoNarrativo": "Escolher entre buscar uma referência no catálogo e pedir orientação na sala de leitura."
+  },
+  {
+    "id": "fato-fr-arquivo-jornais",
+    "classe": "documentado",
+    "texto": "Jornais históricos locais e antigos livros de endereços de Freiburg também têm versões digitais na biblioteca universitária.",
+    "de": "Alte Freiburger Zeitungen und Adressbücher findet man auch bei der Universitätsbibliothek im Internet.",
+    "pt": "Jornais antigos de Freiburg e livros de endereços também se encontram na internet da biblioteca universitária.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "archiv",
+        "nome": "Stadtarchiv Freiburg"
+      },
+      {
+        "nome": "Universitätsbibliothek"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquivo",
+      "documentos",
+      "fotografia",
+      "universidade"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/235796.html",
+        "instituicao": "Stadtarchiv Freiburg — Prefeitura",
+        "acesso": "2026-12-05",
+        "trecho": "A seção de biblioteca aponta periódicos locais e livros de endereços digitalizados pela biblioteca da universidade.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não garantir que todos os exemplares de todos os anos estejam digitalizados. Não reutilizar digitalizações sem verificar seus direitos.",
+    "usoNarrativo": "Uma data de foto pode ser confrontada com uma notícia ou endereço de época."
+  },
+  {
+    "id": "fato-fr-fasnet-guildas",
+    "classe": "tradicao",
+    "texto": "Na Fasnet, grupos carnavalescos (Narrenzünfte) mantêm trajes, figuras e costumes próprios de diferentes partes da cidade.",
+    "de": "Jede Narrenzunft hat ihre eigenen Figuren und Bräuche. Das gehört zur Freiburger Fasnet.",
+    "pt": "Cada guilda de carnaval tem suas próprias figuras e costumes. Isso faz parte da Fasnet de Freiburg.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "fasnet",
+      "festa",
+      "tradição",
+      "guildas"
+    ],
+    "calendario": [
+      "fasnet",
+      "narrenbier"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/freiburg-fasnet",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A apresentação distingue grupos com trajes, personagens e costumes próprios, reunidos numa associação.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Narrenzünfte atuais não são as antigas corporações obrigatórias de artesãos da cidade. Não supor adesão de todo morador.",
+    "usoNarrativo": "Comparar dois trajes e perguntar por que os nomes dos grupos diferem."
+  },
+  {
+    "id": "fato-fr-fasnet-mascaras",
+    "classe": "tradicao",
+    "texto": "Máscaras de madeira esculpidas (Holzlarven) são características da tradição carnavalesca suábio-alemânica.",
+    "de": "Zur Tradition der Fasnet gehören geschnitzte Masken aus Holz. Hier nennt man sie Larven.",
+    "pt": "Fazem parte da tradição da Fasnet as máscaras de madeira entalhadas. Aqui são chamadas de Larven.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      },
+      {
+        "nome": "Zunfthaus der Narren"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "fasnet",
+      "festa",
+      "ofícios",
+      "tradição"
+    ],
+    "calendario": [
+      "fasnet"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/freiburg-fasnet",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O museu da Fasnet apresenta máscaras de madeira entalhadas e trajes típicos.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Nem todo grupo usa máscara de madeira; não chamar a representação carnavalesca de evidência de magia, religião antiga ou perseguições.",
+    "usoNarrativo": "Um artesão mostra o vocabulário de um traje; uma máscara ficcional pode ter um detalhe original."
+  },
+  {
+    "id": "fato-fr-fasnet-gugge",
+    "classe": "tradicao",
+    "texto": "A Guggenmusik da Fasnet usa metais e percussão em apresentações rítmicas e ruidosas.",
+    "de": "Bei der Fasnet gibt es Guggenmusik. Trompeten, Posaunen und Trommeln gehören zu diesem Brauch.",
+    "pt": "Na Fasnet há Guggenmusik. Trompetes, trombones e tambores fazem parte desse costume.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "fasnet",
+      "festa",
+      "música",
+      "tradição"
+    ],
+    "calendario": [
+      "fasnet"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/freiburg-fasnet",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "A descrição apresenta a música de desfile, com instrumentos de metal e percussão.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não atribuir origem medieval exata ou reproduzir uma música protegida. Poder oferecer alternativa silenciosa.",
+    "usoNarrativo": "Identificar por som ou desenho os instrumentos de uma banda fictícia."
+  },
+  {
+    "id": "fato-fr-fasnet-narri",
+    "classe": "tradicao",
+    "texto": "O chamado carnavalesco Narri–Narro é usado na tradição suábio-alemânica e em Freiburg.",
+    "de": "Ein typischer Brauch ist der Narrenruf: Ich rufe Narri, du antwortest Narro!",
+    "pt": "Um costume típico é o grito de carnaval: eu digo Narri, você responde Narro!",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "fasnet",
+      "festa",
+      "tradição"
+    ],
+    "calendario": [
+      "fasnet",
+      "narrenbier"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.breisgauer-narrenzunft.de/kleines-fasnets-lexikon/",
+        "instituicao": "Breisgauer Narrenzunft",
+        "acesso": "2026-12-05",
+        "trecho": "O léxico da associação identifica Narri–Narro como o chamado da região e registra diferenças históricas.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não confundir com Helau, nem afirmar uso ininterrupto desde a Idade Média. Participação opcional.",
+    "usoNarrativo": "O jogador pode conhecer e responder ao cumprimento da festa, sem exigir participação."
+  },
+  {
+    "id": "fato-fr-fasnet-associacao",
+    "classe": "documentado",
+    "texto": "A Breisgauer Narrenzunft, associação que reúne grupos carnavalescos da cidade, foi formada em 1934.",
+    "de": "Die Breisgauer Narrenzunft gibt es seit 1934. Sie verbindet viele Freiburger Narrenzünfte.",
+    "pt": "A Breisgauer Narrenzunft existe desde 1934. Ela reúne muitos grupos de carnaval de Freiburg.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1934,
+      "ate": 1934,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Zunfthaus der Narren"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "fasnet",
+      "festa",
+      "guildas"
+    ],
+    "calendario": [
+      "fasnet",
+      "narrenbier"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.breisgauer-narrenzunft.de/kleines-fasnets-lexikon/",
+        "instituicao": "Breisgauer Narrenzunft",
+        "acesso": "2026-12-05",
+        "trecho": "O léxico da associação indica 1934 como ano de fundação da entidade agregadora.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não supor continuidade organizacional medieval. O ano remete ao período nazista; evitar narrativa celebratória sem contexto de época.",
+    "usoNarrativo": "Ler o nome de uma associação em placa ou programa moderno."
+  },
+  {
+    "id": "fato-fr-fasnet-westhansele",
+    "classe": "documentado",
+    "texto": "Em 1953, Margot Volk propôs criar para a Fasnet do oeste de Freiburg um traje feito com retalhos usados.",
+    "de": "1953 hatte Margot Volk eine Idee: ein Häs aus alten Stoffresten.",
+    "pt": "Em 1953 Margot Volk teve uma ideia: um traje de carnaval feito com retalhos velhos.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1953,
+      "ate": 1953,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "nome": "Altstadt"
+      },
+      {
+        "nome": "Mooswald"
+      }
+    ],
+    "pessoas": [
+      "Margot Volk"
+    ],
+    "temas": [
+      "fasnet",
+      "festa",
+      "ofícios",
+      "costura"
+    ],
+    "calendario": [
+      "fasnet"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.breisgauer-narrenzunft.de/staff/westhansele/",
+        "instituicao": "Breisgauer Narrenzunft — Westhansele",
+        "acesso": "2026-12-05",
+        "trecho": "O histórico da associação descreve o projeto de Margot Volk de usar retalhos para a nova figura carnavalesca.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "É história de um grupo específico do oeste da cidade; não transformar a pobreza do pós-guerra em caricatura. Não copiar o desenho do traje.",
+    "usoNarrativo": "Inventar um desenho próprio para aproveitar retalhos e conversar sobre costura."
+  },
+  {
+    "id": "fato-fr-advento-1973",
+    "classe": "documentado",
+    "texto": "O primeiro Weihnachtsmarkt de Freiburg no formato organizado atual aconteceu em dezembro de 1973, com música e corais.",
+    "de": "Den ersten Freiburger Weihnachtsmarkt gab es im Dezember 1973. Auch Kinderchöre sangen dort.",
+    "pt": "O primeiro mercado de Natal de Freiburg aconteceu em dezembro de 1973. Corais infantis também cantaram ali.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1973,
+      "ate": 1973,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "advento",
+      "natal",
+      "feira",
+      "festa"
+    ],
+    "calendario": [
+      "weihnachtsmarkt"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://weihnachtsmarkt.freiburg.de/en/history",
+        "instituicao": "FWTM — Weihnachtsmarkt",
+        "acesso": "2026-12-05",
+        "trecho": "O histórico do organizador informa que a primeira edição ocorreu de 1 a 20 de dezembro de 1973, com música diária.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Mercados natalinos em outros lugares são mais antigos. Não dizer que esta edição é medieval nem garantir suas datas para todos os anos.",
+    "usoNarrativo": "Confrontar uma lembrança familiar de programa de coral com o ano de estreia."
+  },
+  {
+    "id": "fato-fr-advento-madeira",
+    "classe": "tradicao",
+    "texto": "Na oferta de artesanato do mercado natalino há brinquedos, utensílios e enfeites de madeira.",
+    "de": "Auf dem Weihnachtsmarkt hat Holzhandwerk Tradition. Es gibt Schalen, Löffel und Spielzeug aus Holz.",
+    "pt": "No mercado de Natal o artesanato de madeira é tradição. Há tigelas, colheres e brinquedos de madeira.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "advento",
+      "natal",
+      "feira",
+      "ofícios",
+      "tradição"
+    ],
+    "calendario": [
+      "weihnachtsmarkt"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://weihnachtsmarkt.freiburg.de/en/arts-and-crafts",
+        "instituicao": "FWTM — Weihnachtsmarkt",
+        "acesso": "2026-12-05",
+        "trecho": "O organizador destaca peças decorativas, utensílios e brinquedos de diferentes madeiras.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      },
+      {
+        "url": "https://weihnachtsmarkt.freiburg.de/en",
+        "instituicao": "FWTM — Weihnachtsmarkt",
+        "acesso": "2026-12-05",
+        "trecho": "A apresentação do mercado destaca o artesanato e a tradição do período que antecede o Natal.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não afirmar que todo produto seja feito à mão em Freiburg ou que todo artesão venha da Floresta Negra.",
+    "usoNarrativo": "Perguntar ao artesão de onde vem a madeira e se a peça é para uso ou enfeite."
+  },
+  {
+    "id": "fato-fr-advento-biscoitos",
+    "classe": "documentado",
+    "texto": "A programação do mercado de Natal inclui uma padaria infantil supervisionada na Kartoffelmarkt, onde crianças fazem biscoitos.",
+    "de": "In der Weihnachtszeit gibt es die Kinderbäckerei. Dort backen Kinder unter Aufsicht Plätzchen.",
+    "pt": "Na época de Natal há a padaria infantil. Ali as crianças assam biscoitos sob supervisão.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      },
+      {
+        "nome": "Kartoffelmarkt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "advento",
+      "natal",
+      "comida",
+      "pão"
+    ],
+    "calendario": [
+      "weihnachtsmarkt"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://weihnachtsmarkt.freiburg.de/en/highlights",
+        "instituicao": "FWTM — Weihnachtsmarkt",
+        "acesso": "2026-12-05",
+        "trecho": "O organizador apresenta o ateliê de biscoitos na Kartoffelmarkt com supervisão.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Programação real pode variar; crianças do jogo sempre com responsáveis; não confundir com serviço real oferecido no momento.",
+    "usoNarrativo": "Contar uma memória de cozinha e identificar os utensílios de uma receita."
+  },
+  {
+    "id": "fato-fr-rathaus-universidade",
+    "classe": "documentado",
+    "texto": "O edifício que hoje serve de Neues Rathaus foi usado pela universidade até o fim do século XIX.",
+    "de": "Im heutigen Neuen Rathaus waren früher Räume der Universität, sogar für die Medizin.",
+    "pt": "Na atual prefeitura nova havia antes salas da universidade, inclusive para medicina.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 2026,
+      "ate": 2026,
+      "precisao": "atual"
+    },
+    "lugares": [
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "arquitetura",
+      "universidade",
+      "fotografia"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O roteiro informa que o atual Neues Rathaus abrigava anatomia e policlínica até o fim do século XIX.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "A fala se coloca no presente: em uma cena histórica, não chamá-lo de atual prefeitura antes da troca de função.",
+    "usoNarrativo": "Uma foto de um prédio com letreiro universitário leva a distinguir usos passados e atuais."
+  },
+  {
+    "id": "fato-fr-walfisch-erasmus",
+    "classe": "documentado",
+    "texto": "Erasmo de Roterdã morou na Haus zum Walfisch de 1529 a 1531.",
+    "de": "Erasmus von Rotterdam wohnte von 1529 bis 1531 im Haus zum Walfisch.",
+    "pt": "Erasmo de Roterdã morou de 1529 a 1531 na Casa da Baleia.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1529,
+      "ate": 1531,
+      "precisao": "intervalo"
+    },
+    "lugares": [
+      {
+        "nome": "Haus zum Walfisch"
+      },
+      {
+        "id": "rathausplatz",
+        "nome": "Rathausplatz"
+      }
+    ],
+    "pessoas": [
+      "Erasmo de Roterdã"
+    ],
+    "temas": [
+      "universidade",
+      "literatura",
+      "arquitetura"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "instituicao": "FWTM — Turismo de Freiburg",
+        "acesso": "2026-12-05",
+        "trecho": "O roteiro identifica a passagem do humanista pela casa durante esses anos.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Não inventar encontros, cartas ou citação autêntica atribuída a Erasmo; não afirmar que viveu aqui a vida toda.",
+    "usoNarrativo": "Investigar o nome de uma casa numa planta ou bilhete fictício."
+  },
+  {
+    "id": "fato-fr-sinagoga-1938",
+    "classe": "documentado",
+    "texto": "Na noite de 9 para 10 de novembro de 1938, nazistas incendiaram a sinagoga de Freiburg durante os pogroms antijudaicos.",
+    "de": "In der Nacht vom 9. auf den 10. November 1938 brannten Nationalsozialisten die Freiburger Synagoge nieder.",
+    "pt": "Na noite de 9 para 10 de novembro de 1938, nacional-socialistas incendiaram a sinagoga de Freiburg.",
+    "nivel": "B1",
+    "periodo": {
+      "de": "1938-11-10",
+      "ate": "1938-11-10",
+      "precisao": "data"
+    },
+    "lugares": [
+      {
+        "nome": "Platz der Alten Synagoge"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "perseguição",
+      "memória",
+      "história",
+      "guerra"
+    ],
+    "calendario": [
+      "11-09",
+      "11-10"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/%2CLde_DE/1154785.html",
+        "instituicao": "Prefeitura de Freiburg — memorial da antiga sinagoga",
+        "acesso": "2026-12-05",
+        "trecho": "A inscrição oficial explica o incêndio provocado pela SS local na noite de 9 para 10 e a escalada de perseguição culminando no Holocausto.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Tema sensível. Respeitar as vítimas judias e reconhecer responsabilidade nazista; nunca humor, prêmio, competição, segredo leve ou encenação da perseguição.",
+    "usoNarrativo": "Leitura voluntária de memorial, com opção explícita de pular e sem recompensa.",
+    "sensivel": true
+  },
+  {
+    "id": "fato-fr-bombardeio-1944",
+    "classe": "documentado",
+    "texto": "O ataque aéreo de 27 de novembro de 1944 devastou grande parte do centro de Freiburg e matou milhares de pessoas.",
+    "de": "Beim Luftangriff am 27. November 1944 starben in Freiburg viele Menschen. Große Teile der Altstadt wurden zerstört.",
+    "pt": "No ataque aéreo de 27 de novembro de 1944 muitas pessoas morreram em Freiburg. Grandes partes do centro antigo foram destruídas.",
+    "nivel": "B1",
+    "periodo": {
+      "de": "1944-11-27",
+      "ate": "1944-11-27",
+      "precisao": "data"
+    },
+    "lugares": [
+      {
+        "id": "muensterplatz",
+        "nome": "Münsterplatz"
+      },
+      {
+        "nome": "Altstadt"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "guerra",
+      "reconstrução",
+      "memória",
+      "história"
+    ],
+    "calendario": [
+      "11-27"
+    ],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/site/freiburg-2024/get/documents_E-1225307941/freiburg/daten/news/amtsblatt/pdf/Amtsblatt_756.pdf#page=1",
+        "instituicao": "Prefeitura de Freiburg — Amtsblatt 756",
+        "acesso": "2026-12-05",
+        "trecho": "A edição comemorativa dos 75 anos descreve a destruição da Altstadt e as vítimas do bombardeio em 27/11/1944.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Tema sensível. Contextualizar a guerra e o regime nazista, não reduzir vítimas a cenário; sem humor, enigma, espetáculo de violência ou recompensa.",
+    "usoNarrativo": "Leitura voluntária de memória e paz, sem simulação do ataque ou pontuação.",
+    "sensivel": true
+  },
+  {
+    "id": "fato-fr-sinagoga-memorial",
+    "classe": "documentado",
+    "texto": "Desde a reforma da praça em 2017, um espelho d’água reproduz a planta da antiga sinagoga como memorial.",
+    "de": "Der Wasserspiegel zeigt den Grundriss der alten Synagoge. Seit 2017 erinnert er an die Opfer.",
+    "pt": "O espelho d’água mostra a planta da antiga sinagoga. Desde 2017 recorda as vítimas.",
+    "nivel": "B1",
+    "periodo": {
+      "de": 2017,
+      "ate": 2017,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "nome": "Platz der Alten Synagoge"
+      }
+    ],
+    "pessoas": [],
+    "temas": [
+      "memória",
+      "perseguição",
+      "reconstrução",
+      "água"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://www.freiburg.de/pb/%2CLde_DE/1154785.html",
+        "instituicao": "Prefeitura de Freiburg — memorial da antiga sinagoga",
+        "acesso": "2026-12-05",
+        "trecho": "A página descreve a reforma de 2017, o contorno da sinagoga e a finalidade de memória das vítimas do nazismo.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "Tema sensível: memorial, não brinquedo ou fonte de enigmas; não confundir com Bächle ou apresentar espelho d’água como espaço de lazer.",
+    "usoNarrativo": "Visita voluntária ao memorial com leitura respeitosa, sem recompensa.",
+    "sensivel": true
+  },
+  {
+    "id": "fato-fr-schlossberg-desenho-1827",
+    "classe": "documentado",
+    "texto": "Em 1827 Friedrich Maximilian Hessemer desenhou a vista do Münster a partir do Schlossberg, a lápis sobre papel.",
+    "de": "Friedrich Maximilian Hessemer zeichnete 1827 das Münster vom Schlossberg aus.",
+    "pt": "Friedrich Maximilian Hessemer desenhou o Münster do Schlossberg em 1827.",
+    "nivel": "A2",
+    "periodo": {
+      "de": 1827,
+      "ate": 1827,
+      "precisao": "ano"
+    },
+    "lugares": [
+      {
+        "id": "schlossberg",
+        "nome": "Schlossberg"
+      },
+      {
+        "id": "muensterplatz",
+        "nome": "Freiburger Münster"
+      }
+    ],
+    "pessoas": [
+      "Friedrich Maximilian Hessemer"
+    ],
+    "temas": [
+      "arte",
+      "arquitetura",
+      "Schlossberg",
+      "documentos"
+    ],
+    "calendario": [],
+    "certeza": "alta",
+    "fontes": [
+      {
+        "url": "https://sammlung.staedelmuseum.de/de/werk/das-muenster-in-freiburg-im-breisgau",
+        "instituicao": "Städel Museum",
+        "acesso": "2026-12-05",
+        "trecho": "O registro 4847 Z descreve estudo a lápis feito em Freiburg em 1827, com direitos da imagem declarados Public Domain. A inscrição e o título divergem quanto ao dia de setembro.",
+        "tipo": "institucional",
+        "verificacao": "consultada"
+      }
+    ],
+    "contexto": "O ano é seguro, mas não fixar o dia: o título do catálogo indica 7 de setembro e a inscrição descrita indica 15. O desenho não é fotografia nem um mapa exato.",
+    "usoNarrativo": "Comparar o ângulo de um desenho público com o panorama atual; investigar por que perspectivas artísticas diferem.",
+    "acervo": {
+      "instituicao": "Städel Museum, Frankfurt am Main",
+      "url": "https://sammlung.staedelmuseum.de/de/werk/das-muenster-in-freiburg-im-breisgau",
+      "licenca": "Public Domain (Bildrechte)",
+      "credito": "Friedrich Maximilian Hessemer, Das Münster in Freiburg im Breisgau, vom Schloßberg gesehen, 1827, inv. 4847 Z. Städel Museum, Frankfurt am Main.",
+      "acesso": "2026-12-05"
+    }
+  }
+]

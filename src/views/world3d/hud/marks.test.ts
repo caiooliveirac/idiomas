@@ -16,10 +16,10 @@ describe('HUD · marcas do mapa', () => {
       for (const x of m) { expect(x.x).toBeGreaterThan(r.x0); expect(x.x).toBeLessThan(r.x1); expect(x.z).toBeGreaterThan(r.z0); expect(x.z).toBeLessThan(r.z1) }
     })
   }
-  it('arquivo com cards vencidos fica "todo"; missão sem título some', () => {
+  it('arquivo com cards vencidos fica "todo"; missão sem título some (menos morador do RPG)', () => {
     const m = mapMarks(DE_WORLD, [], st, () => null)
     expect(m.find(x => x.id === 'arquivo')?.state).toBe('todo')
-    expect(m.some(x => x.kind === 'mission')).toBe(false)
+    expect(m.filter(x => x.kind === 'mission').map(x => x.id).sort()).toEqual(['hug', 'keller']) // só os moradores do RPG ficam
   })
   it('fit mantém a proporção e volta ao mesmo ponto', () => {
     const f = fit({ x0: -10, x1: 10, z0: -5, z1: 5 }, 200, 200)
@@ -63,5 +63,14 @@ describe('withQuest com convites', () => {
     ]
     const r = withQuest(ms, ['frau-yilmaz', 'frau-keller', undefined])
     expect(r.every(m => m.quest)).toBe(true)
+  })
+})
+
+describe('moradores do RPG no mapa (Frau Keller, Frau Hug)', () => {
+  it('entram como marca de conversa mesmo sem missão do W06', async () => {
+    const { mapMarks } = await import('./marks')
+    const { DE_WORLD } = await import('../../../lib/world/worlds')
+    const ms = mapMarks(DE_WORLD, [], [], () => null)
+    expect(ms.filter(m => m.kind === 'mission').map(m => m.id).sort()).toEqual(['hug', 'keller'])
   })
 })

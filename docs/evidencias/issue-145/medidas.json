@@ -1,0 +1,454 @@
+{
+  "viewport": [
+    1060,
+    640
+  ],
+  "cameras": {
+    "praca": [
+      [
+        4.1,
+        4.45,
+        10.7
+      ],
+      [
+        0,
+        1.25,
+        0.0
+      ],
+      [
+        2.2,
+        5.8
+      ]
+    ],
+    "rua": [
+      [
+        25.92,
+        3.35,
+        5.95
+      ],
+      [
+        24.85,
+        1.15,
+        -6.3
+      ],
+      [
+        25.1,
+        0.55
+      ]
+    ],
+    "limite": [
+      [
+        11.85,
+        4.1,
+        -16.6
+      ],
+      [
+        15.5,
+        6.1,
+        -36.3
+      ],
+      [
+        12.42,
+        -21.0
+      ]
+    ]
+  },
+  "pacote": {
+    "antes_bytes": 76071152,
+    "depois_bytes": 88741377,
+    "delta_bytes": 12670225,
+    "texturas": [
+      {
+        "id": "ground-cobble-c",
+        "kind": "ground",
+        "file": "hd/tex/ground-cobble-c.jpg",
+        "asset": "cobblestone_pavement",
+        "resolution": "2k",
+        "title": "Cobblestone Pavement",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/cobblestone_pavement",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_pavement/cobblestone_pavement_diff_2k.jpg",
+        "channel": "Diffuse",
+        "bytes": 976427,
+        "sha256": "7bf88d071b9ab312c5fd55bcca8c9e109a2fba57158e45f8dd731d2fcc1921da"
+      },
+      {
+        "id": "ground-cobble-n",
+        "kind": "ground",
+        "file": "hd/tex/ground-cobble-n.jpg",
+        "asset": "cobblestone_pavement",
+        "resolution": "2k",
+        "title": "Cobblestone Pavement",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/cobblestone_pavement",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_pavement/cobblestone_pavement_nor_gl_2k.jpg",
+        "channel": "nor_gl",
+        "bytes": 565054,
+        "sha256": "0ab7d7a0c166835628f0c5ffab7bcbca115842ae7964f0bbd5fcc16bea77c92f"
+      },
+      {
+        "id": "ground-cobble-arm",
+        "kind": "ground",
+        "file": "hd/tex/ground-cobble-arm.jpg",
+        "asset": "cobblestone_pavement",
+        "resolution": "2k",
+        "title": "Cobblestone Pavement",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/cobblestone_pavement",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_pavement/cobblestone_pavement_arm_2k.jpg",
+        "channel": "arm",
+        "bytes": 330255,
+        "sha256": "ecab8720f027166c20ca07b7118d5ecf9a461655379cc1dc133db6d1f1bb4e4b"
+      },
+      {
+        "id": "ground-asphalt-c",
+        "kind": "ground",
+        "file": "hd/tex/ground-asphalt-c.jpg",
+        "asset": "asphalt_07",
+        "resolution": "2k",
+        "title": "Asphalt 07",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/asphalt_07",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_07/asphalt_07_diff_2k.jpg",
+        "channel": "Diffuse",
+        "bytes": 1133141,
+        "sha256": "fa2732d3257207a7dbacbd9ef65dc8f58e31606f91708ce73dc676c5285a454c"
+      },
+      {
+        "id": "ground-asphalt-n",
+        "kind": "ground",
+        "file": "hd/tex/ground-asphalt-n.jpg",
+        "asset": "asphalt_07",
+        "resolution": "2k",
+        "title": "Asphalt 07",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/asphalt_07",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_07/asphalt_07_nor_gl_2k.jpg",
+        "channel": "nor_gl",
+        "bytes": 1744611,
+        "sha256": "77c2b96772d0a296d97fd64252f17ffea63c5d9035fd868754656a5d54a81eb8"
+      },
+      {
+        "id": "ground-asphalt-arm",
+        "kind": "ground",
+        "file": "hd/tex/ground-asphalt-arm.jpg",
+        "asset": "asphalt_07",
+        "resolution": "2k",
+        "title": "Asphalt 07",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/asphalt_07",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_07/asphalt_07_arm_2k.jpg",
+        "channel": "arm",
+        "bytes": 571495,
+        "sha256": "b513a8cbca5247a288a2b5d2a37dafb3d64bdb4706523761c13af594dedb5aed"
+      },
+      {
+        "id": "ground-paving-c",
+        "kind": "ground",
+        "file": "hd/tex/ground-paving-c.jpg",
+        "asset": "floor_pavement",
+        "resolution": "2k",
+        "title": "Floor Pavement",
+        "author": "Charlotte Baglioni e Dario Barresi",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/floor_pavement",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_pavement/floor_pavement_diff_2k.jpg",
+        "channel": "Diffuse",
+        "bytes": 687811,
+        "sha256": "e7c355c8a220b35a9ae4fadc8296599c7425416ad6c72192aeadbb2935629da3"
+      },
+      {
+        "id": "ground-paving-n",
+        "kind": "ground",
+        "file": "hd/tex/ground-paving-n.jpg",
+        "asset": "floor_pavement",
+        "resolution": "2k",
+        "title": "Floor Pavement",
+        "author": "Charlotte Baglioni e Dario Barresi",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/floor_pavement",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_pavement/floor_pavement_nor_gl_2k.jpg",
+        "channel": "nor_gl",
+        "bytes": 789981,
+        "sha256": "77ea9405840b2f4501ba3f5a9411e8c7ca065ec8588d869ee101053e6e1a3b36"
+      },
+      {
+        "id": "ground-paving-arm",
+        "kind": "ground",
+        "file": "hd/tex/ground-paving-arm.jpg",
+        "asset": "floor_pavement",
+        "resolution": "2k",
+        "title": "Floor Pavement",
+        "author": "Charlotte Baglioni e Dario Barresi",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/floor_pavement",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_pavement/floor_pavement_arm_2k.jpg",
+        "channel": "arm",
+        "bytes": 481101,
+        "sha256": "b89749c652100688fd84fb261bf59b6dcd58c39ed9503851a26a98ebddc30981"
+      },
+      {
+        "id": "ground-grass-c",
+        "kind": "ground",
+        "file": "hd/tex/ground-grass-c.jpg",
+        "asset": "leafy_grass",
+        "resolution": "2k",
+        "title": "Leafy Grass",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/leafy_grass",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+        "channel": "Diffuse",
+        "bytes": 1505980,
+        "sha256": "1fe7b3e3c8a0ffaeac150c81c7660129ea06672322eb20635e8261932128b32c"
+      },
+      {
+        "id": "ground-grass-n",
+        "kind": "ground",
+        "file": "hd/tex/ground-grass-n.jpg",
+        "asset": "leafy_grass",
+        "resolution": "2k",
+        "title": "Leafy Grass",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/leafy_grass",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+        "channel": "nor_gl",
+        "bytes": 2520092,
+        "sha256": "1dd706a0b3d3e3f47b7d5139a4cecab0c0895a494639597e3863b239d8826ec0"
+      },
+      {
+        "id": "ground-grass-arm",
+        "kind": "ground",
+        "file": "hd/tex/ground-grass-arm.jpg",
+        "asset": "leafy_grass",
+        "resolution": "2k",
+        "title": "Leafy Grass",
+        "author": "Charlotte Baglioni",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/leafy_grass",
+        "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_arm_2k.jpg",
+        "channel": "arm",
+        "bytes": 1364277,
+        "sha256": "a1e02a8bae9b4c3ce8ce12aa221eb8988fb3505a0c5eb0c6dc4b82939212e07c"
+      }
+    ]
+  },
+  "chromium": "159.0.8154.6",
+  "altstadt": {
+    "antes": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "coarse": false,
+      "quadros": {
+        "praca": {
+          "draw_calls": 482,
+          "triangulos": 7495976
+        },
+        "rua": {
+          "draw_calls": 355,
+          "triangulos": 5226694
+        },
+        "limite": {
+          "draw_calls": 248,
+          "triangulos": 3426211
+        }
+      },
+      "mapas": [],
+      "bytes_hd_solicitados": 76071152
+    },
+    "depois": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "coarse": false,
+      "quadros": {
+        "praca": {
+          "draw_calls": 490,
+          "triangulos": 8029111
+        },
+        "rua": {
+          "draw_calls": 386,
+          "triangulos": 4265183
+        },
+        "limite": {
+          "draw_calls": 398,
+          "triangulos": 5149944
+        }
+      },
+      "mapas": [
+        [
+          "cobble",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "asphalt",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "paving",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "grass",
+          2048,
+          2048,
+          2048,
+          true
+        ]
+      ],
+      "raios_horizontais": 1296,
+      "raios_sem_obstrucao": 0,
+      "altura_da_copa_m": 6.38,
+      "zonas": {
+        "cobble": 0.024000000208616035,
+        "paving": 0.024000000208616257,
+        "asphalt": -0.01899999938905239,
+        "grass": 0.04899999871850014
+      },
+      "bytes_hd_solicitados": 88741377
+    }
+  },
+  "plaza-mayor": {
+    "antes": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "coarse": false,
+      "quadros": {
+        "praca": {
+          "draw_calls": 449,
+          "triangulos": 7438518
+        },
+        "rua": {
+          "draw_calls": 300,
+          "triangulos": 5195623
+        },
+        "limite": {
+          "draw_calls": 241,
+          "triangulos": 3405055
+        }
+      },
+      "mapas": [],
+      "bytes_hd_solicitados": 53364888
+    },
+    "depois": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "coarse": false,
+      "quadros": {
+        "praca": {
+          "draw_calls": 461,
+          "triangulos": 7972834
+        },
+        "rua": {
+          "draw_calls": 303,
+          "triangulos": 4220614
+        },
+        "limite": {
+          "draw_calls": 341,
+          "triangulos": 5105072
+        }
+      },
+      "mapas": [
+        [
+          "cobble",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "asphalt",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "paving",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "grass",
+          2048,
+          2048,
+          2048,
+          true
+        ]
+      ],
+      "raios_horizontais": 1296,
+      "raios_sem_obstrucao": 0,
+      "altura_da_copa_m": 6.38,
+      "zonas": {
+        "cobble": 0.024000000208616035,
+        "paving": 0.024000000208616257,
+        "asphalt": -0.01899999938905239,
+        "grass": 0.04899999871850014
+      },
+      "bytes_hd_solicitados": 66035113
+    }
+  },
+  "fallbacks": {
+    "celular": {
+      "camada_de_chao_hd": false,
+      "mapas_hd_transferidos": 0,
+      "pointer_coarse": true
+    },
+    "artifact": {
+      "camada_de_chao_hd": false,
+      "mapas_hd_transferidos": 0,
+      "pointer_coarse": false
+    },
+    "sem-pacote": {
+      "camada_de_chao_hd": false,
+      "mapas_hd_transferidos": 0,
+      "pointer_coarse": false
+    },
+    "mapa-incompleto": {
+      "camada_de_chao_hd": true,
+      "mapas": [
+        [
+          "cobble",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "asphalt",
+          512,
+          512,
+          512,
+          true
+        ],
+        [
+          "paving",
+          2048,
+          2048,
+          2048,
+          true
+        ],
+        [
+          "grass",
+          2048,
+          2048,
+          2048,
+          true
+        ]
+      ]
+    }
+  }
+}

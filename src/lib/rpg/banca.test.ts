@@ -87,3 +87,11 @@ describe('banca do mercado', () => {
     expect(cleanBanca({ turnos: { a: [{ chave: 'x', certo: true }, 3] }, servidos: { f: 2, g: 'x' } })).toEqual({ turnos: { a: [{ chave: 'x', certo: true }] }, servidos: { f: 2 } })
   })
 })
+
+describe('preço do ponto com Barganha', () => {
+  it('Barganha efetiva 1 baixa o ponto de 30 para 24 €', async () => {
+    const { precoPonto } = await import('./banca')
+    expect(precoPonto(0)).toBe(30)
+    expect(precoPonto(1)).toBe(24)
+  })
+})

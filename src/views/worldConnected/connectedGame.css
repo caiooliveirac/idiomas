@@ -129,10 +129,12 @@
   padding: .45rem .65rem; border-radius: .45rem; pointer-events: none;
   font-size: .72rem; box-shadow: 0 .15rem .6rem #182e2544;
 }
+/* O relógio do jogo (moradores de rotina) ocupa o canto; o objetivo desce uma linha. */
+.connected-story-goal.below-clock { top: 2.75rem; }
 .connected-story-goal span { color: #e8c58b; font-size: .68rem; }
 .connected-story-goal b { font-size: .83rem; }
 @media (max-width: 580px) {
-  .connected-story-goal { top: auto; bottom: .5rem; left: auto; right: .5rem; max-width: calc(100% - 7.5rem); }
+  .connected-story-goal, .connected-story-goal.below-clock { top: auto; bottom: .5rem; left: auto; right: .5rem; max-width: calc(100% - 7.5rem); }
   .connected-arrival { bottom: .5rem; padding: .5rem .75rem; font-size: .8rem; }
   .connected-arrival strong { font-size: 1rem; }
 }

@@ -34,10 +34,10 @@ type InteriorRecipe = {
 
 export interface RegionDef {
   id: string
-  kind?: 'outdoor' | 'interior'    // ausente = exterior (D-95)
+  kind?: 'outdoor' | 'interior'    // ausente = exterior (D-106)
   parent?: string                // região externa, para interior
   parentLot?: string             // ID estável do lote nessa região
-  interior?: InteriorRecipe      // piso, paleta, batente e móveis; ver D-95
+  interior?: InteriorRecipe      // piso, paleta, batente e móveis; ver D-106
   lang: Lang['code']
   culture: string                // descrição cultural em português
   name: string                   // topônimo no idioma-alvo
@@ -69,7 +69,7 @@ export interface RegionDef {
   exits: readonly {
     id: string; kind: 'road' | 'portal' | 'door'; at: Point; radius: number
     preloadRadius: number; toRegion: string; toSpawn: string; labelPt: string
-    pair?: string; lotId?: string; arrivalYaw?: number // contraparte e orientação de porta (D-95)
+    pair?: string; lotId?: string; arrivalYaw?: number // contraparte e orientação de porta (D-106)
   }[]
   assets: { light: readonly string[]; hd: readonly string[] }
   budget: { siteLightBytes: number; siteHighBytes: number; artifactAddedBytes: number }
@@ -110,7 +110,7 @@ A estrada da primeira fatia cruza a borda da Altstadt e reaparece na Route des C
 
 **Idioma de estudo e idioma da região são estados separados.** Com `activeLang === region.lang`, a Campanha injeta estações, desafios e missões do caderno atual. Uma fronteira de outro idioma abre **visita**, com UI em português, placas e cumprimentos estáticos no idioma local e indicação «Visitando · idioma de estudo: …». O anfitrião só passa ao motor dados públicos da planta: sem pendências, ações de estação, missões, dados do caderno visitado ou chamadas de voz que dependam do caderno. A proteção vale também no despacho de ações, inclusive clique que termina depois da troca. Visitar nunca chama `setLang`, lê ou grava o namespace estrangeiro, registra eventos ou paga XP.
 
-«Voltar ao meu caderno» retorna ao último ponto seguro da região do idioma ativo, ou a `home`; se esse idioma ainda não tem região, retorna à cidade W21. Cruzar a estrada de volta também retoma as ações do caderno quando os idiomas coincidem. A troca de idioma é ação explícita pelo seletor existente do app, que cancela a viagem, desmonta a cena e lê a preferência do novo idioma. **D-95 (#317) revê a regra anterior de não guardar posição:** o checkpoint de exploração (inclusive visita e interior) pertence ao caderno ativo e é restaurado após reload, sem ler ou gravar o caderno estrangeiro. A escolha preserva a sessão de estudo e separa visita de aprendizagem conforme D-03/D-84.
+«Voltar ao meu caderno» retorna ao último ponto seguro da região do idioma ativo, ou a `home`; se esse idioma ainda não tem região, retorna à cidade W21. Cruzar a estrada de volta também retoma as ações do caderno quando os idiomas coincidem. A troca de idioma é ação explícita pelo seletor existente do app, que cancela a viagem, desmonta a cena e lê a preferência do novo idioma. **D-106 (#317) revê a regra anterior de não guardar posição:** o checkpoint de exploração (inclusive visita e interior) pertence ao caderno ativo e é restaurado após reload, sem ler ou gravar o caderno estrangeiro. A escolha preserva a sessão de estudo e separa visita de aprendizagem conforme D-03/D-84.
 
 ## Streaming e limites
 
@@ -209,7 +209,7 @@ O Artifact e o site sem pacote montam o mesmo terreno, os mesmos prédios e a me
 
 A planta francesa coloca a boulangerie, o Café des Tilleuls e o Bistrot du Marché em frente à praça de calcário. Peças de alvenaria, telhados de quatro águas, lucarnas e toldos recebem acabamento definido por lote. A Route des Champs passa por um riacho, campos de lavanda e trigo e o arco «Vers l’Allemagne». As seis estações da Campanha têm um acesso na planta. Os moradores oferecem falas francesas e vinculam papéis de desafio ao caderno francês.
 
-O grafo deriva as estradas das saídas das plantas e valida também as ligações declaradas do atlas. A Alemanha e a França aceitam viagem. Espanha, Japão e China antiga aparecem como «Em breve». O mapa pausa a navegação da cena, indica a região atual e permite marcar uma saída ou viajar para `home` pelo mesmo fade. Um caderno sem região abre a Altstadt como visita se o aluno escolher o beta. «Voltar ao meu caderno» retoma as coordenadas seguras da região de estudo (agora persistidas, D-95), ou abre o 3D atual se o idioma ainda aguarda uma região. [Guia de regiões](../mundo-regioes.md)
+O grafo deriva as estradas das saídas das plantas e valida também as ligações declaradas do atlas. A Alemanha e a França aceitam viagem. Espanha, Japão e China antiga aparecem como «Em breve». O mapa pausa a navegação da cena, indica a região atual e permite marcar uma saída ou viajar para `home` pelo mesmo fade. Um caderno sem região abre a Altstadt como visita se o aluno escolher o beta. «Voltar ao meu caderno» retoma as coordenadas seguras da região de estudo (agora persistidas, D-106), ou abre o 3D atual se o idioma ainda aguarda uma região. [Guia de regiões](../mundo-regioes.md)
 
 ### Ciclo 5 · Leitura da praça
 
@@ -251,14 +251,14 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] t6 registra os ciclos de enquadramento e legibilidade do atlas. [Capturas e medições](../evidencias/issue-122/franca/)
 - [ ] t7 mede tamanho com cache frio, HTML em bytes, draw calls/triângulos com todos os passes e FPS médio e tempos de quadro p50/p95 em Android médio físico, em percurso da praça à fronteira, com pelo menos 60 s no Leve. Registrar aparelho, viewport, modo e DPR. Em desktop e largura 390 px, reproduzir câmera/leitura e comparar capturas. SwiftShader serve para contagens e regressões relativas.
 - [ ] t7 repete dez travessias e verifica estabilização dos contadores de recursos, sem terceira região em RAM nem segunda cena na GPU. Testa cancelamento, pacote ausente, falha do motor e Artifact offline com requisições externas bloqueadas.
-- [ ] t7 verifica que visita passiva e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; ações narrativas explícitas registram somente a evidência da língua da fala (D-95/D-96); reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
+- [ ] t7 verifica que visita passiva e retorno não leem/gravam o idioma visitado nem alteram FSRS, eventos, XP ou seleção; ações narrativas explícitas registram somente a evidência da língua da fala (D-106/D-107); reproduz entrada em atividade normal da Campanha. Confere créditos, licenças, hashes, `npm run check && npm run build` e evidências em `docs/evidencias/issue-122/`.
 
 **Próxima ação.** t7 faz a revisão independente e a medição em aparelho físico. Os três itens da t7 seguem abertos até essa rodada. Os quadros da #165 foram medidos em SwiftShader, por software.
 
 
 ## Lugares, interiores e persistência (#317)
 
-**Fatia t1 (#327), D-95.** A árvore pura de `places.ts` liga `de` (Deutschland) → `de-freiburg` → `de-altstadt` (Münsterplatz) → `de-altstadt/lot/<id-do-lote>` (estabelecimento) → região interna. O primeiro interior é `de-altstadt/apotheke`, Verkaufsraum. França → `fr-saint-claire` permanece disponível. Cada nó tem nome no idioma local, rótulo em português, idioma, endereço de jogo, região e ponto de entrada. Os números das casas são **fictícios, estáveis**; não são endereços postais reais nem afirmação de uma planta histórica exata. IDs não mudam ao trocar nome, fachada ou ordem de cadastro. A praça aponta para `LUGARES.muensterplatz`, o arquivo para `LUGARES.archiv`, e o Gasthaus tem a referência `weinstube` quando o lote entrar. Novos bairros entram nos metadados `AREAS`, não em condicionais do motor. Breadcrumb e validação são derivados da árvore; a localização espacial salva é o bairro no exterior ou o interior de fato carregado.
+**Fatia t1 (#327), D-106.** A árvore pura de `places.ts` liga `de` (Deutschland) → `de-freiburg` → `de-altstadt` (Münsterplatz) → `de-altstadt/lot/<id-do-lote>` (estabelecimento) → região interna. O primeiro interior é `de-altstadt/apotheke`, Verkaufsraum. França → `fr-saint-claire` permanece disponível. Cada nó tem nome no idioma local, rótulo em português, idioma, endereço de jogo, região e ponto de entrada. Os números das casas são **fictícios, estáveis**; não são endereços postais reais nem afirmação de uma planta histórica exata. IDs não mudam ao trocar nome, fachada ou ordem de cadastro. A praça aponta para `LUGARES.muensterplatz`, o arquivo para `LUGARES.archiv`, e o Gasthaus tem a referência `weinstube` quando o lote entrar. Novos bairros entram nos metadados `AREAS`, não em condicionais do motor. Breadcrumb e validação são derivados da árvore; a localização espacial salva é o bairro no exterior ou o interior de fato carregado.
 
 ### Contrato para fachadas e interiores seguintes
 
@@ -269,7 +269,7 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - Portas são ações explícitas de proximidade (`F`, `Enter`, «Entrar»/«Sair»). Clicar/tocar na fachada caminha até ela, e o prompt aparece; não autoatravessa. Estradas e portais antigos continuam automáticos. A lista de caminhos permite caminhar até a porta; o mapa-múndi fica indisponível dentro da sala até sair. Streaming usa pré-carga de uma vizinha, uma cena GPU por vez, fade opaco, cancelamento e recuperação do último local seguro em caso de falha. O HUD anuncia lugar/breadcrumb (`aria-live`), mostra cartão de chegada, texto de carregamento e devolve foco ao canvas; o movimento reduzido elimina os fades.
 - Alvos de atividade são `(placeId, targetId)` em `worldConnected/activities/registry.ts`, com painel React por importação tardia. Registrar novo painel ali (não editar `ConnectedWorld.tsx`); para placa/objeto, declarar `prop.access`; para conversa, `resident.at`. IDs de alvo dentro do lugar devem ser distintos. A Apotheke tem Frau Vogel (`frau-vogel`) e o aviso `oeffnungszeiten`, com alemão offline, glosas até A2 e horários explicitamente fictícios. Pedir lenços, perguntar horário ou localizar o aviso de plantão são ações narrativas, sem compra real, card, moeda, XP ou conselho clínico. W21 e estações sem sala permanecem como antes.
 
-### Local do jogador (D-95)
+### Local do jogador (D-106)
 
 `location.ts` usa `localStorage` no namespace `l-<lang>/game/world-location` (escolha por aparelho/navegador, como `world-view`; não é o armazenamento do RPG textual nem um documento sincronizado). Esquema v1: `{ version: 1, placeId, regionId, point: { x, z }, yaw, returns: [ ... ] }`. A pilha tem no máximo a origem da visita e, por cima, a calçada da porta da sala. O retorno da porta é recalculado pelo par atual ao carregar: se a t2 mover a fachada, não volta às coordenadas antigas. O ponto salvo é o último navegável **fora de todos os gatilhos**, com orientação. Atualiza em memória a cada movimento seguro; grava no máximo a cada 750 ms durante movimento, imediatamente na chegada confirmada, na pausa/saída, e em `visibilitychange`/`pagehide`. Uma tentativa abortada ou falha de montagem não grava o destino. Ao carregar, versão, IDs, relação lugar/região, finitude, colisão, alcançabilidade e gatilhos são conferidos; local removido/inválido cai em `home`. Retorno de visita inválido cai no `home` do caderno. Não grava dados no idioma visitado. «Voltar ao meu caderno» também funciona a partir de uma sala de uma região visitada: sai pela porta ao pai e só depois retorna pelo streaming à origem guardada. O caminho pela estrada continua usando o spawn da estrada. Storage bloqueado permite jogar na sessão; não há promessa de retomada entre dispositivos.
 
@@ -282,7 +282,7 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] UX de prompt por tecla/toque, cartão de chegada, carregamento, foco, anúncio e movimento reduzido.
 - [x] Testes vitest de lugares, portas, ida/volta, persistência e streaming; jornada real desktop 1280×800 e celular emulado 390×844 nas [evidências da #327](../evidencias/issue-327/) (também em [#317/t1](../evidencias/issue-317/t1/)).
 - [x] t2: planta/fachadas da Münsterplatz; r2t3: roteiro; r2t4: palco Freiburg, demais interiores e rotinas do relógio em cima desse contrato.
-- [x] r2t5 (#381): viagem contextualizada pela Haltestelle/trem e ato francês (D-96, abaixo).
+- [x] r2t5 (#381): viagem contextualizada pela Haltestelle/trem e ato francês (D-107, abaixo).
 - [x] r2t6/7: direção e revisão independente em Chromium, dois finais e recargas reais ([#401](../evidencias/issue-401/), [#419](../evidencias/issue-419/)).
 - [ ] Benchmark e playtest com áudio em hardware físico; não encerrar requisitos maiores do backlog.
 
@@ -290,7 +290,7 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 
 ### Palco do relógio em Freiburg (#359, r2t4)
 
-Fatia narrativa de RPG-01/02/03/04/08/16/17/23/24: encenar o roteiro da #333 sem substituir a quest. [Contrato e passagem a t5](../../src/lib/world/story/README.md#palco-alemão-materializado-359-r2t4). Endereços/retornos de D-95 preservados. Três novos lotes na mesma região; quatro novos interiores (oficina, antiquário, Leseraum e Weinstube). Não altera a planta W21 nem os dados de estudo. O inventário, as operações, a proveniência, as evidências por língua da fala, o vínculo e o Run mantêm os caminhos D-91. A posição continua no namespace D-95 do caderno ativo; liberdade de explorar antes/durante/depois da história.
+Fatia narrativa de RPG-01/02/03/04/08/16/17/23/24: encenar o roteiro da #333 sem substituir a quest. [Contrato e passagem a t5](../../src/lib/world/story/README.md#palco-alemão-materializado-359-r2t4). Endereços/retornos de D-106 preservados. Três novos lotes na mesma região; quatro novos interiores (oficina, antiquário, Leseraum e Weinstube). Não altera a planta W21 nem os dados de estudo. O inventário, as operações, a proveniência, as evidências por língua da fala, o vínculo e o Run mantêm os caminhos D-91. A posição continua no namespace D-106 do caderno ativo; liberdade de explorar antes/durante/depois da história.
 
 - [x] Validar planta dos novos móveis, alvos, spawns e pares de porta; a sala lateral é anexo de fachada própria, não acesso pelo balcão nem pelo atlas.
 - [x] Motor de quest único, opções por alvo/rotina/calendário, ações guiadas no próprio lugar, gravação/pontes com Diário e idempotência testadas.
@@ -301,11 +301,11 @@ Fatia narrativa de RPG-01/02/03/04/08/16/17/23/24: encenar o roteiro da #333 sem
 - [ ] Áudio e hardware reais. Não declarar RPG-03/08/14/18 concluídos globalmente por esta fatia.
 
 
-### Linha regional, ato francês e reencontro (#381, r2t5/D-96)
+### Linha regional, ato francês e reencontro (#381, r2t5/D-107)
 
 Fatia de RPG-01/03/04/08/15/16/17/18/23/24. O mesmo ID de região e a mesma quest do relógio continuam válidos; nenhuma alteração no formato do Run ou do inventário. O percurso pode ser feito por trem sem mapa ou Diário, e também sem a pista.
 
-- [x] Manifesto de plataformas, spawns e `rail` no checkpoint D-95; redutor/testes de ida, volta, estados intermediários, skip, reload, cancelamento e validação de identidade.
+- [x] Manifesto de plataformas, spawns e `rail` no checkpoint D-106; redutor/testes de ida, volta, estados intermediários, skip, reload, cancelamento e validação de identidade.
 - [x] Pré-carga de bytes, uma cena WebGL por vez, cobertura/loading, rollback/retry e interlúdio interativo sem binários adicionais; local e fim do percurso confirmados na mesma gravação.
 - [x] Archives/Bibliothèque/Boulangerie com portas pareadas, retornos seguros, rotinas de Nadia/Inès/Lucie e alternativas físicas. O álbum opcional não tem marcador obrigatório. As duas conclusões e a memória/vitrine/saudação reutilizam o grafo, não um save de arte.
 - [x] Preservar caderno ativo, perfis CEFR por idioma, atividades antigas dentro das salas e namespace de evidência. Suspender o contador genérico de tempo durante visita/vagão (não atribuir francês ao alemão).

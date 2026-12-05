@@ -1,0 +1,211 @@
+{
+  "notaAmbiente": "Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); a linha de base pareada é histórica de #390; compare os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).",
+  "loadavgExecucao": "7.56 9.72 11.89",
+  "perfil": "celular 390x760 dpr 2 · modo Leve · de-altstadt",
+  "antes": {
+    "commit": "266584c",
+    "artifactBytes": 9142689,
+    "indexBytes": 3575563,
+    "celularLeve": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "largura": 349,
+        "altura": 360,
+        "dpr": 1
+      },
+      "modos": [
+        "leve"
+      ],
+      "quadrosMedidos": 15,
+      "duracaoMs": 3014.7,
+      "fpsMedio": 4.98,
+      "fpsP5": 3.36,
+      "mediaMs": 200.98,
+      "p50Ms": 216.9,
+      "p95Ms": 297.4,
+      "draws": 45,
+      "triangulos": 45082,
+      "geometrias": 49,
+      "texturas": 33,
+      "reduzido": true,
+      "loadavg": "14.27 16.81 13.44"
+    },
+    "comparacaoPareadaMesmoMinuto": {
+      "nota": "Medição pareada em sequência (worktree 266584c vs t3 #390 (histórico)) sob mesma carga do host compartilhado (4 vCPUs, loadavg 14–16).",
+      "antes": {
+        "loadavg": "14.27 16.81 13.44",
+        "fpsMedio": 4.98,
+        "fpsP5": 3.36,
+        "mediaMs": 200.98,
+        "p50Ms": 216.9,
+        "p95Ms": 297.4,
+        "draws": 45,
+        "triangulos": 45082,
+        "geometrias": 49,
+        "texturas": 33
+      },
+      "depois": {
+        "loadavg": "16.06 17.01 13.61",
+        "fpsMedio": 5.33,
+        "fpsP5": 3.69,
+        "mediaMs": 187.51,
+        "p50Ms": 183.9,
+        "p95Ms": 270.8,
+        "draws": 58,
+        "triangulos": 56230,
+        "geometrias": 57,
+        "texturas": 45
+      }
+    }
+  },
+  "depois": {
+    "artifactBytes": 10090654,
+    "indexBytes": 4523529,
+    "deltaArtifactBytes": 947965,
+    "deltaArtifactPct": 10.37,
+    "celularLeveManha": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "largura": 349,
+        "altura": 360,
+        "dpr": 1.498567335243553
+      },
+      "modos": [
+        "leve"
+      ],
+      "quadrosMedidos": 13,
+      "duracaoMs": 3140,
+      "fpsMedio": 4.14,
+      "fpsP5": 2.05,
+      "mediaMs": 241.54,
+      "p50Ms": 222,
+      "p95Ms": 488,
+      "draws": 58,
+      "triangulos": 56230,
+      "geometrias": 57,
+      "texturas": 45,
+      "poolSize": 6,
+      "moradoresVisiveis": 6,
+      "reduzido": true
+    },
+    "celularLeveNoite": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "canvas": {
+        "largura": 349,
+        "altura": 360,
+        "dpr": 1.498567335243553
+      },
+      "modos": [
+        "leve"
+      ],
+      "quadrosMedidos": 21,
+      "duracaoMs": 3062,
+      "fpsMedio": 6.86,
+      "fpsP5": 4.85,
+      "mediaMs": 145.81,
+      "p50Ms": 128,
+      "p95Ms": 206,
+      "draws": 58,
+      "triangulos": 54446,
+      "geometrias": 59,
+      "texturas": 45,
+      "poolSize": 6,
+      "moradoresVisiveis": 6,
+      "reduzido": true
+    }
+  },
+  "orcamentoLeve": {
+    "limiteDraws": 80,
+    "limiteTriangulos": 60000,
+    "manhaOk": true,
+    "noiteOk": true
+  },
+  "capturas": {
+    "desktop": {
+      "horaManha": "09h00",
+      "horaNoite": "20h30",
+      "cameraIgual": true,
+      "semRecarregarRegiao": true,
+      "nomesManha": [
+        "Frau Keller",
+        "Stefan Koch",
+        "Martina Seidel",
+        "Clara Vogel",
+        "Selin",
+        "Herr Kuhn",
+        "Toni Wehrle",
+        "Jonas Hoffmann",
+        "Amir Farahani",
+        "Frau Maurer",
+        "Herr Meier"
+      ],
+      "nomesNoite": [
+        "Herr Ruf",
+        "Lukas Baier",
+        "Hannah Becker",
+        "Amir Farahani",
+        "Nico Brugger",
+        "Stefan Koch"
+      ],
+      "poolSizeNoite": 12
+    },
+    "celular": {
+      "toqueRealNoMorador": true,
+      "poolAposTrocas": [
+        {
+          "pool": 6,
+          "geo": 59,
+          "tex": 45
+        },
+        {
+          "pool": 6,
+          "geo": 59,
+          "tex": 45
+        },
+        {
+          "pool": 6,
+          "geo": 59,
+          "tex": 45
+        },
+        {
+          "pool": 6,
+          "geo": 59,
+          "tex": 45
+        }
+      ],
+      "horaManha": "09h00",
+      "horaNoite": "20h30",
+      "nomesManha": [
+        "Frau Keller",
+        "Stefan Koch",
+        "Martina Seidel",
+        "Clara Vogel",
+        "Selin",
+        "Herr Kuhn"
+      ],
+      "nomesNoite": [
+        "Herr Ruf",
+        "Lukas Baier",
+        "Hannah Becker",
+        "Amir Farahani",
+        "Nico Brugger",
+        "Stefan Koch"
+      ]
+    }
+  },
+  "verificacoes": {
+    "memoriaConversa": {
+      "morador": "Herr Ruf",
+      "mudouComMemoria": true,
+      "consumiuToqueSemAndar": true,
+      "chaoFuncionaDepois": true,
+      "cancelouRotaAoConversar": true
+    },
+    "francaSemRotina": {
+      "regiao": "fr-saint-claire",
+      "moradoresRotina": 0,
+      "poolSize": 0,
+      "erros": 0
+    }
+  }
+}

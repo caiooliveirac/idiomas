@@ -20,7 +20,7 @@ export const AVISOS: Aviso[] = [
   { id: 'cidade-av-wg', de: 'Suche Mitbewohnerin für meine WG in der Wiehre: 16 m², ab Januar. Ich koche gern und habe eine Katze. Frag im Café am Augustinerplatz nach Jana!', pt: 'Procuro colega de apartamento na Wiehre: 16 m², a partir de janeiro. Gosto de cozinhar e tenho uma gata. Pergunte pela Jana no café da Augustinerplatz!' },
   { id: 'cidade-av-chor', de: 'Unser Chor sucht Tenöre! Wir proben donnerstags um halb acht. Noten lesen? Nicht nötig. Nur Lust aufs Singen.', pt: 'Nosso coral procura tenores! Ensaiamos às quintas às sete e meia. Ler partitura? Não precisa. Só vontade de cantar.' },
   { id: 'cidade-av-schluessel', de: 'Gefunden: ein Schlüsselbund mit rotem Anhänger, am Bächle vor dem Café. Liegt jetzt im Antiquariat Brandt.', pt: 'Achado: um molho de chaves com chaveiro vermelho, no Bächle em frente ao café. Está agora no antiquário do Herr Brandt.' },
-  { id: 'cidade-av-fuehrung', de: 'Stadtführung für Neugierige: Treffpunkt am Fischbrunnen, sonntags um 14 Uhr. Eine Stunde, kostenlos. Wer einen Bächle-Fuß bekommt, muss jemanden aus Freiburg heiraten!', pt: 'Passeio pela cidade para curiosos: encontro no Fischbrunnen, domingos às 14h. Uma hora, grátis. Quem pisar num Bächle tem que casar com alguém de Freiburg!' },
+  { id: 'cidade-av-fuehrung', de: 'Stadtführung für Neugierige: Treffpunkt am Fischbrunnen, sonntags um 14 Uhr. Eine Stunde, kostenlos. Ein alter Spruch sagt: Wer ins Bächle tritt, heiratet jemanden aus Freiburg!', pt: 'Passeio pela cidade para curiosos: encontro no Fischbrunnen, domingos às 14h. Uma hora, grátis. Segundo um dito popular, quem pisa num Bächle casa com alguém de Freiburg!' },
   { id: 'cidade-av-hunde', de: 'Liebe Hundebesitzer: Die Bächle sind kein Hundebad! Danke für Ihr Verständnis. Ihre Nachbarn aus der Gerberau.', pt: 'Caros donos de cachorro: os Bächle não são banheira de cachorro! Obrigado pela compreensão. Seus vizinhos da Gerberau.' },
   { id: 'cidade-av-nachhilfe', de: 'Nachhilfe in Mathe und Deutsch, von Studentin, 15 € pro Stunde. Auch für Erwachsene, die Deutsch lernen.', pt: 'Aulas particulares de matemática e alemão, por estudante, 15 € a hora. Também para adultos que aprendem alemão.' },
   { id: 'cidade-av-reinigung', de: 'Achtung: Am Mittwoch wird die Gerberau gereinigt. Bitte bis 8 Uhr alle Fahrräder wegstellen.', pt: 'Atenção: na quarta, a Gerberau vai ser limpa. Por favor, tirem todas as bicicletas até as 8h.' },
@@ -75,7 +75,7 @@ export function mural(d: Date, opts: { minkaFeita?: boolean } = {}): Aviso[] {
 
 export interface Visto { data: string; avisos: string[] } // data AAAA-MM-DD da última visita e avisos já vistos
 
-export interface Novidade { tipo: 'evento-comecou' | 'evento-acabou' | 'visitante-chegou' | 'visitante-foi' | 'aviso' | 'semana'; texto: string; evento?: string; aviso?: string }
+export interface Novidade { tipo: 'diretor' | 'evento-comecou' | 'evento-acabou' | 'visitante-chegou' | 'visitante-foi' | 'aviso' | 'semana'; texto: string; evento?: string; aviso?: string }
 
 const entre = (e: WorldEvent, a: Date, b: Date) => {
   for (let i = 1; i < 90; i++) { const x = new Date(a.getFullYear(), a.getMonth(), a.getDate() + i); if (x >= b) return false; if (inWindow(e, x)) return true }
@@ -116,3 +116,8 @@ export function cleanVisto(x: unknown): Visto | null {
 }
 export const loadVisto = async (): Promise<Visto | null> => cleanVisto(await db.get(VISTO_PATH).catch(() => null))
 export const saveVisto = (v: Visto) => db.put(VISTO_PATH, v, 300)
+
+// Visita simulada pelo Diretor, a mesma que o Diário mostra; sem reexecutar o relógio.
+export function novidadesDiretor(visita: { novidades: readonly string[] } | null | undefined): Novidade[] {
+  return (visita?.novidades || []).map(texto => ({ tipo: 'diretor', texto }))
+}

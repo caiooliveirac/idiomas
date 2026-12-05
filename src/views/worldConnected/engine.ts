@@ -85,7 +85,7 @@ function targetsFor(region: RegionDef): Target[] {
 export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
   const { canvas } = options
   const coarse = matchMedia('(pointer: coarse)').matches
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: options.antialias ?? !coarse, powerPreference: 'high-performance' })
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: options.antialias ?? true, powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.AgXToneMapping
   renderer.info.autoReset = false
@@ -122,7 +122,8 @@ export function createConnectedEngine<Bytes>(options: Options<Bytes>) {
     sampleTime = sampleFrames = 0
     reduced = false
     if (slow) { slow = false; options.onSlow?.(false) }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, next === 'alta' ? 1.5 : 1))
+    // celular no leve ainda desenha a 1,5x (a 1x numa tela 3x a imagem fica borrada); o alto vai a 2x
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, next === 'alta' ? 2 : coarse ? 1.5 : 1))
     options.onQuality?.(next)
   }
 

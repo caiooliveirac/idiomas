@@ -1,0 +1,268 @@
+[
+  {
+    "id": "bib-mesma-necessidade-varios-meios",
+    "nome": "Mesmo fim, vários meios",
+    "mecanismo": "Modelar o problema pela necessidade, não pela ação obrigatória. Rotas que usam recursos, conversa ou leitura distintos dão autoria e revelam como o mundo funciona.",
+    "adaptacao": [
+      "Uma ilustradora precisa demonstrar seu cartaz no salão, mas o suporte está emprestado e o responsável está no mercado."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Negociar o empréstimo de outro suporte com a associação.",
+        "Reorganizar a apresentação em mesa e escrever aviso de localização."
+      ],
+      "recusa": "A ilustradora faz uma versão menor por conta própria.",
+      "falha": "Se o empréstimo falhar, a demonstração em mesa vira oportunidade de conversa direta.",
+      "gancho": "Uma das soluções permanece montada quando a exposição abre."
+    },
+    "referencias": [
+      {
+        "obra": "Baldur’s Gate 3",
+        "ano": 2023,
+        "observar": "Filosofia N+1 de soluções para uma situação, inclusive sem recurso inicial."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.pcgamer.com/larian-studios-swen-vincke-is-loving-players-systems-based-hijinks-in-baldurs-gate-3-everybody-knows-about-the-owlbear-now/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Entrevista com Swen Vincke na PC Gamer: liberdade sistêmica combinada à narrativa, permitindo soluções imprevistas e consistentes com as regras do mundo (substitui link morto da DualShockers)."
+      },
+      {
+        "url": "https://www.reddit.com/r/BaldursGate3/comments/1cdx0ot/funniest_thing_that_happened_on_bg3/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Jogadores narram situações não previstas na primeira partida; URL normalizada para www.reddit.com (sujeita a login/anti-bot na reverificação)."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Um participante aprecia que a não realização de uma tarefa muito antes produziu uma interação inesperada em outra sessão.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Um relato de permutação não garante que toda escolha do jogo tenha alternativa satisfatória."
+    },
+    "antipadrao": "Fetch quest disfarçada: duas opções que só mandam ao mesmo destino e têm o mesmo custo.",
+    "natureza": "cotidiano",
+    "tom": "cotidiano",
+    "modalidade": [
+      "negociacao",
+      "producao",
+      "conversa"
+    ],
+    "duracao": "curto",
+    "ritmo": "cooperativo",
+    "payoff": [
+      "acesso",
+      "reputacao"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "negociacao"
+    ],
+    "tags": [
+      "multirrota",
+      "comunidade",
+      "objeto"
+    ],
+    "aprendizagem": {
+      "ato": "Pedir empréstimo, propor outra solução, explicar instruções.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 escolhe pedido modelo; B2 negocia condições."
+    },
+    "compatCultural": {
+      "cabe": "Espaços de encontro e exposição.",
+      "cuidado": "Não contornar autorização de uso de espaço ou objeto real."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Problema com soluções de natureza diferente.",
+      "nuncaCopiar": "Sistemas de magia, cenas, personagens, objetos e dungeons de BG3."
+    }
+  },
+  {
+    "id": "bib-contato-substituto",
+    "nome": "Contato substituto",
+    "mecanismo": "A validade de uma tarefa não deve depender de uma única pessoa estar disponível. Conhecer instituições e redes sociais permite encontrar alternativa coerente, não teleportar o mesmo NPC.",
+    "adaptacao": [
+      "A responsável fictícia por uma sala de leitura saiu para atender um evento; o aviso indica um monitor que pode explicar o horário, mas só a responsável aprova uma alteração."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Pedir ao monitor horário atual e agendar conversa.",
+        "Usar formulário autorizado com proposta escrita, sem aprovar por conta própria."
+      ],
+      "recusa": "Esperar outro dia sem perder acesso normal.",
+      "falha": "Se faltar informação, o monitor deixa contato da organizadora e indica versão provisória.",
+      "gancho": "A resposta futura usa o pedido original e abre escolha."
+    },
+    "referencias": [
+      {
+        "obra": "Baldur’s Gate 3",
+        "ano": 2023,
+        "observar": "Planejar estados em que personagens ou recursos não estão disponíveis."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.pcgamer.com/larian-studios-swen-vincke-is-loving-players-systems-based-hijinks-in-baldurs-gate-3-everybody-knows-about-the-owlbear-now/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Swen Vincke descreve o foco em unir liberdade sistêmica e narrativa para sustentar rotas alternativas quando o plano principal falha ou falta um recurso (substitui link morto da DualShockers)."
+      },
+      {
+        "url": "https://www.reddit.com/r/BaldursGate3/comments/1nhs7ts/quests_that_are_auto_completed_when_entering/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Jogador relata confusão sobre encerramento automático de tarefas ao visitar outra área; URL normalizada para www.reddit.com (sujeita a login/anti-bot)."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Um jogador não esperava que entrar em uma região encerrasse objetivos anteriores e pergunta como poderia retomar o caminho.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Relato específico sobre transição de região, não sobre toda missão; recomenda alternativas e avisos claros na cidade."
+    },
+    "antipadrao": "Softlock por NPC ausente, ou NPC substituto que sabe fatos que nunca poderia saber.",
+    "natureza": "cotidiano",
+    "tom": "cotidiano",
+    "modalidade": [
+      "conversa",
+      "producao",
+      "busca"
+    ],
+    "duracao": "curto",
+    "ritmo": "incidente",
+    "payoff": [
+      "acesso",
+      "conhecimento"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "prioridade"
+    ],
+    "tags": [
+      "acessibilidade",
+      "comunidade",
+      "multirrota"
+    ],
+    "aprendizagem": {
+      "ato": "Perguntar disponibilidade, pedir contato e escrever solicitação.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 usa calendário; B1 redige pedido formal."
+    },
+    "compatCultural": {
+      "cabe": "Instituições fictícias com papéis e autorizações claros.",
+      "cuidado": "Não apresentar formulário ou contato inventado como serviço real."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Rota alternativa que respeita permissões e conhecimento.",
+      "nuncaCopiar": "Personagens, diálogos, missões, arquitetura e habilidades distintivas."
+    }
+  },
+  {
+    "id": "bib-valor-segundo-a-pessoa",
+    "nome": "Valor segundo a pessoa",
+    "mecanismo": "O mesmo objeto ou convite tem utilidade diferente para quem o recebe. Decidir a partir do motivo de cada pessoa é melhor do que escolher pelo prêmio numérico.",
+    "adaptacao": [
+      "Há uma hora de uso de uma sala fictícia disponível: a professora quer ensaiar leitura, e um grupo quer preparar cartões de feira. Ambos têm alternativa parcial."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Dividir a hora e combinar tarefas de preparação fora da sala.",
+        "Facilitar intercâmbio de horários entre grupos com consentimento."
+      ],
+      "recusa": "Deixar a associação decidir segundo suas regras.",
+      "falha": "Se o acordo não fechar, reservar duas sessões independentes e fazer avisos acessíveis.",
+      "gancho": "Os grupos lembram o combinado sem exigir que o jogador seja árbitro permanente."
+    },
+    "referencias": [
+      {
+        "obra": "Baldur’s Gate 3",
+        "ano": 2023,
+        "observar": "Relações e reações de companheiros e personagens diante da ação do jogador."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.eurogamer.net/divinity-baldurs-gate-3-choices-linear",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Entrevista com Swen Vincke e Adam Smith na Eurogamer sobre escolhas com consequências duradouras, nuances entre facções e reatividade narrativa em BG3 (substitui link morto da DualShockers)."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Escolha de cor moral com resposta obviamente premiada, ou obrigar o jogador a salvar todos.",
+    "natureza": "cotidiano",
+    "tom": "dilema",
+    "modalidade": [
+      "negociacao",
+      "conversa"
+    ],
+    "duracao": "sessao",
+    "ritmo": "cooperativo",
+    "payoff": [
+      "vinculo",
+      "reputacao"
+    ],
+    "requisito": [
+      "lugar",
+      "relacao"
+    ],
+    "tipoEscolha": [
+      "dilema",
+      "prioridade"
+    ],
+    "tags": [
+      "ambiguidade",
+      "comunidade",
+      "consequencia"
+    ],
+    "aprendizagem": {
+      "ato": "Apresentar interesses distintos e propor concessão.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "ajuste": "A2 ordena horários; C1 argumenta considerando objeções."
+    },
+    "compatCultural": {
+      "cabe": "Associações e atividades ficcionais com recurso compartilhado.",
+      "cuidado": "Preservar acesso básico e não tratar direito essencial como barganha."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Reatividade a interesses e escolhas.",
+      "nuncaCopiar": "Personagens, alianças, cenas e decisões distintivas de BG3."
+    }
+  }
+]

@@ -34,6 +34,9 @@ export const LUGARES: Record<string, Lugar> = {
   'fr-boulangerie': { id: 'fr-boulangerie', nome: 'padaria de Saint-Claire (França)', de: 'Boulangerie' },
   'fr-cafe': { id: 'fr-cafe', nome: 'café de Saint-Claire (França)', de: 'Café des Tilleuls' },
   'fr-place': { id: 'fr-place', nome: 'praça de Saint-Claire (França)', de: 'Place du Marché' },
+  'cidade-fischerau': { id: 'cidade-fischerau', nome: 'Fischerau', de: 'Fischerau' },
+  'cidade-konviktstrasse': { id: 'cidade-konviktstrasse', nome: 'Konviktstraße', de: 'Konviktstraße' },
+  dreisam: { id: 'dreisam', nome: 'ciclovia da Dreisam', de: 'Dreisamuferweg' },
 }
 
 export interface Bloco {
@@ -108,6 +111,13 @@ export const ROTINAS: Rotina[] = [
   },
   // família Hoffmann, do andar de cima (frente vínculos, packs/familia-hoffmann.ts)
   {
+    npc: 'nico-brugger', trabalho: 'dreisam', folga: { lugar: 'cafe', faz: 'tomando café e desenhando planos num guardanapo' },
+    blocos: [
+      { dias: SEG_SAB, de: '07:30', ate: '12:00', lugar: 'dreisam', faz: 'fazendo entregas de bicicleta pela ciclovia da Dreisam' },
+      { dias: UTEIS, de: '15:00', ate: '18:00', lugar: 'dreisam', faz: 'fazendo as entregas da tarde' },
+    ],
+  },
+  {
     npc: 'jonas-hoffmann', trabalho: 'muensterplatz', folga: { lugar: 'casa', faz: 'em casa, no 3º andar do seu prédio' },
     blocos: [
       { dias: SEG_SAB, de: '06:00', ate: '13:00', lugar: 'muensterplatz', faz: 'vendendo Brezel na banca dele', evento: 'muenstermarkt' },
@@ -162,30 +172,40 @@ export const rotinaDe = (npc: string) => ROTINAS.find(r => r.npc === npc)
 
 const min = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m }
 const vale = (b: Bloco, d: Date) => {
-  if (!b.dias.includes(d.getDay())) return false
-  const t = d.getHours() * 60 + d.getMinutes()
-  if (t < min(b.de) || t >= min(b.ate)) return false
+  const t = d.getHours() * 60 + d.getMinutes(), de = min(b.de), ate = min(b.ate)
+  // Bloco noturno pertence ao dia em que começou, inclusive depois de 00:00.
+  // O evento também é verificado naquele dia (ex.: feira de sábado não vira domingo).
+  let dia = d
+  if (de > ate && t < ate) {
+    dia = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)
+  } else if (t < de || (de <= ate && t >= ate)) return false
+  if (!b.dias.includes(dia.getDay())) return false
   if (!b.evento) return true
   // o evento conta pelo dia: a feirante monta a banca às 6h, antes da feira abrir às 7h30
   const ev = eventById(b.evento)
-  return !!ev && inWindow(ev, d)
+  return !!ev && inWindow(ev, dia)
 }
 
 export interface Paradeiro { npc: string; lugar: Lugar; faz: string; ate?: string; trabalhando: boolean }
 
 // Onde a pessoa está agora. Sempre devolve um lugar (DC-20: nunca some do mundo).
-export function ondeEsta(npc: string, d: Date): Paradeiro | null {
-  const r = rotinaDe(npc)
-  if (!r) return null
+// Aceita o id de um âncora ou uma rotina pronta (a moradora procedural de moradores.ts).
+export function ondeEsta(pessoa: string | Rotina, d: Date): Paradeiro | null {
+  const r = typeof pessoa === 'string' ? rotinaDe(pessoa) : pessoa
+  return r ? paradeiro(r, d) : null
+}
+
+// O mesmo cálculo para qualquer rotina (os residentes de residentes.ts usam isto).
+export function paradeiro(r: Rotina, d: Date): Paradeiro {
   const b = r.blocos.find(x => vale(x, d))
   return b
-    ? { npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
-    : { npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
+    ? { npc: r.npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
+    : { npc: r.npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
 }
 
 // A próxima vez (nos próximos 8 dias) em que a pessoa está num lugar: "volte terça às 10h".
-export function proximaVez(npc: string, lugar: string, d: Date): Date | null {
-  const r = rotinaDe(npc)
+export function proximaVez(pessoa: string | Rotina, lugar: string, d: Date): Date | null {
+  const r = typeof pessoa === 'string' ? rotinaDe(pessoa) : pessoa
   if (!r) return null
   const base = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   for (let i = 0; i < 8; i++) {
@@ -194,7 +214,7 @@ export function proximaVez(npc: string, lugar: string, d: Date): Date | null {
     for (const de of cands) {
       const [h, m] = de.split(':').map(Number)
       const t = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, m)
-      if (t.getTime() >= d.getTime() && ondeEsta(npc, t)?.lugar.id === lugar) return t
+      if (t.getTime() >= d.getTime() && ondeEsta(r, t)?.lugar.id === lugar) return t
     }
   }
   return null

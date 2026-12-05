@@ -126,6 +126,8 @@ export const turnosFeitos = (st: BancaState) => Object.values(st.turnos).filter(
 
 export const STANDPLATZ = 'casa-standplatz'
 export const PRECO_PONTO = 30
+// Barganha efetiva (skills.efetivos, com equipamento e ofício) 1 ou mais: a Frau Yilmaz faz por 24 €.
+export const precoPonto = (barganha = 0) => barganha >= 1 ? 24 : PRECO_PONTO
 export const TURNOS_PARA_COMPRAR = 4
 export const STAND_ITEMS: ItemDef[] = [
   { id: STANDPLATZ, kind: 'documento', nome: 'Standplatz auf dem Münstermarkt', glosa: 'o ponto da banca no mercado da Münsterplatz (seu)', origem: 'frau-yilmaz', usos: ['casa'], raridade: 'raro', protegido: true, unico: true },
@@ -158,11 +160,12 @@ export function atender(st: BancaState, inv: Inventory, cat: Catalog, c: Cliente
   return { ok: true, st: { turnos, servidos }, inv: inv2, ganho }
 }
 
-export function comprarPonto(st: BancaState, inv: Inventory, cat: Catalog): OpResult {
+export function comprarPonto(st: BancaState, inv: Inventory, cat: Catalog, barganha = 0): OpResult {
+  const preco = precoPonto(barganha)
   if (eDono(inv)) return { ok: true, inv, repetida: true }
   if (turnosFeitos(st) < TURNOS_PARA_COMPRAR) return { ok: false, inv, motivo: `a Frau Yilmaz quer ver você em ${TURNOS_PARA_COMPRAR} turnos completos antes` }
-  if (count(inv, 'euro') < PRECO_PONTO) return { ok: false, inv, motivo: `faltam ${PRECO_PONTO - count(inv, 'euro')} €` }
-  return applyOp(inv, { id: 'casa:banca:compra', kind: 'comprar', remove: { euro: PRECO_PONTO }, add: { [STANDPLATZ]: 1 } }, cat)
+  if (count(inv, 'euro') < preco) return { ok: false, inv, motivo: `faltam ${preco - count(inv, 'euro')} €` }
+  return applyOp(inv, { id: 'casa:banca:compra', kind: 'comprar', remove: { euro: preco }, add: { [STANDPLATZ]: 1 } }, cat)
 }
 
 // ---------- gravação ----------

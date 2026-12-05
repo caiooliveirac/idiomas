@@ -1,4 +1,4 @@
-// Saint-Claire: três salas da história, entradas e mobiliário na mesma planta D-95.
+// Saint-Claire: três salas da história, entradas e mobiliário na mesma planta D-106.
 import type { RegionLot, RegionResident } from '../../region'
 import { ARCHIVES, BIBLIOTHEQUE, BOULANGERIE, frenchResident } from '../../story/sites'
 import { RE_ITEM } from '../../../rpg/packs/relogio-esquecido'

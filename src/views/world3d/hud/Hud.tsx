@@ -25,7 +25,7 @@ export interface HudData {
 export type Pose = { x: number; z: number; yaw: number; cam: number }
 
 const fmt = (n: number) => (Math.round(n) === n ? String(n) : n.toFixed(1).replace('.', ','))
-export const markIcon = (m: Mark): IconName => (m.kind === 'station' ? STATION_ICON[m.id] || 'door' : m.kind === 'mission' ? 'diamond' : m.state === 'done' ? 'check' : 'quest')
+export const markIcon = (m: Mark): IconName => (m.icon ? m.icon as IconName : m.kind === 'station' ? STATION_ICON[m.id] || 'door' : m.kind === 'mission' ? 'diamond' : m.state === 'done' ? 'check' : 'quest')
 
 function Bar({ frac, tone, label, h = 6 }: { frac: number; tone: string; label: string; h?: number }) {
   return (
@@ -146,7 +146,7 @@ export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark, adv
           <span className="hud-check quest">★</span><span className="min-w-0"><b className="block truncate">{adv.title}</b><span className="opacity-80 line-clamp-2">{adv.step}</span></span>
         </button>
       )}
-      {invites.slice(0, open ? 3 : 1).map(i => (
+      {invites.slice(0, open ? 3 : adv && !adv.done ? 0 : 1).map(i => (
         <button key={i.npc + i.titulo} className="text-left flex gap-2 items-start text-[12.5px] leading-snug hud-adv-row mt-1.5" onClick={onInvite}>
           <span className="hud-check quest">✉</span><span className="min-w-0"><b className="block truncate">{i.nome}</b><span className="opacity-80 line-clamp-2">convida: {i.titulo}</span></span>
         </button>
@@ -253,8 +253,8 @@ export function GameWindow({ title, icon, sub, onClose, wide, children, actions 
       <div ref={ref} onKeyDown={containTab} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={'hud-win ' + (wide ? 'wide' : '')}>
         <header className="hud-win-h">
           <span className="hud-win-ic"><Icon n={icon} size={20} /></span>
-          <span className="min-w-0"><b className="display text-[19px] leading-tight block truncate">{title}</b>{sub && <span className="text-[12.5px] text-muted block truncate">{sub}</span>}</span>
-          <span className="ml-auto flex gap-1.5 items-center">{actions}<button className="btn sm ghost" onClick={onClose} aria-label="Fechar (Esc)"><Icon n="close" size={16} /></button></span>
+          <span className="min-w-0 flex-1"><b className="display text-[19px] leading-tight block truncate">{title}</b>{sub && <span className="text-[12.5px] text-muted block truncate">{sub}</span>}</span>
+          <span className="ml-auto flex gap-1.5 items-center shrink-0">{actions}<button className="btn sm ghost shrink-0" onClick={onClose} aria-label="Fechar (Esc)"><Icon n="close" size={16} /></button></span>
         </header>
         <div className="hud-win-b">{children}</div>
       </div>

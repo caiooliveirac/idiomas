@@ -1,4 +1,4 @@
-// Conciliação física do roteiro #333 com o catálogo de lugares D-95.
+// Conciliação física do roteiro #333 com o catálogo de lugares D-106.
 // IDs lógicos do roteiro permanecem independentes dos endereços da planta.
 import type { RegionDef, RegionResident } from '../region'
 import { ondeEsta } from '../../rpg/routines'

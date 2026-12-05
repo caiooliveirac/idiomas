@@ -12,6 +12,9 @@ import { BeastWin, GameWindow, JournalWin, SheetWin, SkillsWin, markIcon } from 
 import { RoomBody, ROOMS, TRACK_ROOM, type Room } from './hud/Interior'
 import { Icon } from './hud/icons'
 import type { Mark } from './hud/marks'
+import { portasComEncontro, destinoRpg } from './hud/places'
+import { carregarDiretor } from '../../lib/rpg/diretor/save'
+import { encontrosNaRua, type EncontroRua } from '../../lib/rpg/diretor/rua'
 
 type Panel = GamePanel | 'menu' | 'beast'
 const shortcuts: Record<string, Panel> = { m: 'map', c: 'sheet', k: 'skills', u: 'adv', j: 'journal', b: 'beast' }
@@ -19,11 +22,25 @@ const shortcuts: Record<string, Panel> = { m: 'map', c: 'sheet', k: 'skills', u:
 export function GameCity(p: World3DProps & { reason: string | null; on3d: () => void; onRefresh: () => void }) {
   const [panel, setPanel] = useState<Panel | null>(null)
   const [room, setRoom] = useState<{ location: string; content: Room } | null>(null)
-  const city = useMemo(() => worldFor(p.code, greet(p.code), cover(p.code).light).title, [p.code])
-  const marks = useMemo<Mark[]>(() => [
+  const world = useMemo(() => worldFor(p.code, greet(p.code), cover(p.code).light), [p.code])
+  const city = world.title
+  // O mesmo endereço no fallback 2.5D: sem física 3D, a entrada do mapa é
+  // clicável. Ao fechar a Aventura, relê o save em vez de oferecer outra cena.
+  const [encontros, setEncontros] = useState<EncontroRua[]>([])
+  useEffect(() => {
+    let on = true
+    if (p.code !== 'de') { setEncontros([]); return }
+    if (panel !== 'adv') void carregarDiretor().then(w => { if (on) setEncontros(encontrosNaRua(w, new Date())) }).catch(() => {})
+    return () => { on = false }
+  }, [p.code, panel])
+  const marks = useMemo<Mark[]>(() => portasComEncontro(world, [
     ...p.stations.map(s => ({ kind: 'station' as const, id: s.id, name: s.label, label: s.sub, x: s.x + s.w / 2, z: s.y + s.d / 2, h: 0, go: s.go, state: s.badge ? 'todo' as const : 'idle' as const })),
     ...p.npcs.map(n => ({ kind: 'npc' as const, id: n.id, name: n.role, label: n.line, x: n.x, z: n.y, h: 0, go: n.go, state: n.done ? 'done' as const : 'todo' as const })),
-  ], [p.stations, p.npcs])
+  ], encontros), [world, p.stations, p.npcs, encontros])
+  const stations = useMemo(() => p.stations.map(s => {
+    const m = marks.find(m => m.kind === 'station' && m.id === s.id)
+    return m && m.go !== s.go ? { ...s, go: m.go!, sub: m.label } : s
+  }), [p.stations, marks])
   useSessionHold('mundo', !!room)
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -36,6 +53,8 @@ export function GameCity(p: World3DProps & { reason: string | null; on3d: () => 
   const close = () => { setRoom(null); setPanel(null); if (room || panel === 'adv') p.onRefresh() }
   function visit(target: string, name?: string) {
     setPanel(null)
+    const destino = destinoRpg(target)
+    if (destino) { dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: destino })); return }
     if (target === '#fera') { setPanel('beast'); return }
     if (target === 'campanha' || target === '#chefe') { setRoom({ location: 'Chefe da semana', content: { kind: 'boss' } }); return }
     const activity = ROOMS[target]
@@ -61,7 +80,7 @@ export function GameCity(p: World3DProps & { reason: string | null; on3d: () => 
       <GameMenuButton onClick={() => setPanel('menu')} />
     </header>
     {p.reason && <p className="game-fallback-reason" role="status">{p.reason}</p>}
-    <div className="game-fallback-world" inert={!!panel || !!room}><CityMap {...p} onGo={visit} paused={!!panel || !!room} /></div>
+    <div className="game-fallback-world" inert={!!panel || !!room}><CityMap {...p} stations={stations} onGo={visit} paused={!!panel || !!room} /></div>
     <nav className="game-fallback-links" aria-label="Atalhos do jogo" inert={!!panel || !!room}>
       <button onClick={() => setPanel('map')}><Icon n="map" size={18} />Mapa</button>
       {hud && <button onClick={() => setPanel('skills')}><Icon n="tree" size={18} />Habilidades</button>}

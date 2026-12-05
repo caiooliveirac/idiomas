@@ -279,7 +279,7 @@ export function mountFairDoor(region: RegionDef, material: T.Material, get: Stor
   const lot = region.lots.find(l => l.id === exit?.lotId)
   if(!exit||!lot)return null
   const root=new T.Group(), z=lot.bounds.depth/2+.36
-  // A fachada de D-95 é sólida: um vão escuro em relevo representa o
+  // A fachada de D-106 é sólida: um vão escuro em relevo representa o
   // portal para a sala carregada por streaming; a folha gira para fora.
   const recess:Part=[]
   box(recess,[0,1.16,z],[1.37,2.25,.10],'#302f2a')
