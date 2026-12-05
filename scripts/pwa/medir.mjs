@@ -187,7 +187,7 @@ async function observarCDP(perfil, rede) {
     const timer = setTimeout(() => {
       comandos.delete(id)
       reject(new Error(`CDP não respondeu: ${method}`))
-    }, 15_000)
+    }, 30_000)
     comandos.set(id, { resolve, reject, timer })
     try { ws.send(JSON.stringify({ id, method, params, sessionId })) }
     catch (error) { comandos.delete(id); clearTimeout(timer); reject(error) }
@@ -354,28 +354,35 @@ async function cacheVerificado(page, site, versao, shell, origem) {
 
 async function visitar({ page, cdp, rede, url, rota, site, versao, shell, origem, quente }) {
   const erros = [], consoleErros = []
-  page.on('pageerror', e => erros.push(e.message))
-  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') consoleErros.push({ tipo: m.type(), texto: m.text(), url: m.location().url }) })
-  rede.iniciar()
-  const response = await page.goto(url, { waitUntil: 'commit', timeout: TIMEOUT })
-  assert.equal(response?.status(), 200, url)
-  const marco = rota === 'hoje' ? await primeiraTarefa(page) : await primeiroQuadro(page)
-  console.log(`  ${quente ? 'quente' : 'frio'} ${url} · marco ${marco.tempoMs.toFixed(0)} ms`)
-  assert.equal(await page.evaluate(() => location.hash), '#' + rota)
-  if (site) assert.equal(await page.locator('meta[name="idiomas-build"]').getAttribute('content'), versao)
-  const viewportCSS = await page.evaluate(() => ({ largura: innerWidth, altura: innerHeight, dpr: devicePixelRatio, concorrencia: navigator.hardwareConcurrency, toque: matchMedia('(pointer: coarse)').matches }))
-  const cache = await cacheVerificado(page, site, versao, shell, origem)
-  await rede.estabilizar()
-  cdp.conferir()
-  const redeAferida = rede.terminar()
-  const doc = redeAferida.recursos.find(r => r.alvo === 'page' && r.tipo === 'Document')
-  assert.ok(doc && doc.fim === 'completa', 'CDP perdeu a navegação principal')
-  assert.equal(doc.sw, site && quente, 'Navegação não corresponde à condição declarada')
-  if (site && quente) assert.equal(doc.fonteSW, 'cache-storage', 'Segunda visita não veio do shell em cache')
-  if (!quente) assert.ok(doc.encodedDataLength > 0, 'Perfil frio não transferiu o HTML')
-  if (!site) assert.ok(!redeAferida.recursos.some(r => r.alvo === 'service_worker' || r.sw), 'Artifact local passou pelo SW')
-  assert.deepEqual(erros, [], 'Exceções inesperadas de página')
-  return { ...marco, viewportCSS, cache, rede: redeAferida, erros, console: consoleErros }
+  const onErro = e => erros.push(e.message)
+  const onConsole = m => { if (m.type() === 'error' || m.type() === 'warning') consoleErros.push({ tipo: m.type(), texto: m.text(), url: m.location().url }) }
+  page.on('pageerror', onErro)
+  page.on('console', onConsole)
+  try {
+    rede.iniciar()
+    const response = await page.goto(url, { waitUntil: 'commit', timeout: TIMEOUT })
+    assert.equal(response?.status(), 200, url)
+    const marco = rota === 'hoje' ? await primeiraTarefa(page) : await primeiroQuadro(page)
+    console.log(`  ${quente ? 'quente' : 'frio'} ${url} · marco ${marco.tempoMs.toFixed(0)} ms`)
+    assert.equal(await page.evaluate(() => location.hash), '#' + rota)
+    if (site) assert.equal(await page.locator('meta[name="idiomas-build"]').getAttribute('content'), versao)
+    const viewportCSS = await page.evaluate(() => ({ largura: innerWidth, altura: innerHeight, dpr: devicePixelRatio, concorrencia: navigator.hardwareConcurrency, toque: matchMedia('(pointer: coarse)').matches }))
+    const cache = await cacheVerificado(page, site, versao, shell, origem)
+    await rede.estabilizar()
+    cdp.conferir()
+    const redeAferida = rede.terminar()
+    const doc = redeAferida.recursos.find(r => r.alvo === 'page' && r.tipo === 'Document')
+    assert.ok(doc && doc.fim === 'completa', 'CDP perdeu a navegação principal')
+    assert.equal(doc.sw, site && quente, 'Navegação não corresponde à condição declarada')
+    if (site && quente) assert.equal(doc.fonteSW, 'cache-storage', 'Segunda visita não veio do shell em cache')
+    if (!quente) assert.ok(doc.encodedDataLength > 0, 'Perfil frio não transferiu o HTML')
+    if (!site) assert.ok(!redeAferida.recursos.some(r => r.alvo === 'service_worker' || r.sw), 'Artifact local passou pelo SW')
+    assert.deepEqual(erros, [], 'Exceções inesperadas de página')
+    return { ...marco, viewportCSS, cache, rede: redeAferida, erros, console: consoleErros }
+  } finally {
+    page.off('pageerror', onErro)
+    page.off('console', onConsole)
+  }
 }
 
 export async function par({ chromium, executablePath, perfil, modo, rota, origem, versao, shell }) {
@@ -390,27 +397,31 @@ export async function par({ chromium, executablePath, perfil, modo, rota, origem
     await context.addInitScript(prepararPerfil, { origem, jogo: rota === 'jogar' })
     const rede = new Rede()
     cdp = await observarCDP(dir, rede)
-    let page = context.pages()[0]
+    const page = context.pages()[0]
     page.setDefaultTimeout(TIMEOUT)
     await cdp.pronto()
     const url = origem + modo.path + '#' + rota
     const comum = { cdp, rede, url, rota, site: modo.path === '/', versao, shell, origem }
     const frio = await visitar({ ...comum, page, quente: false })
-    // Segunda visita normal (nova aba, mesmo perfil; não reload forçado).
-    const segunda = await context.newPage()
-    segunda.setDefaultTimeout(TIMEOUT)
-    await page.close()
-    page = segunda
+    // Sai do documento e volta por navegação normal (não reload nem BFCache).
+    // Mantém o mesmo perfil, HTTP cache, SW e a sessão CDP já habilitada.
+    // Criar outra aba enquanto o SwiftShader ainda desenhava mostrou timeout
+    // de Network.enable, mesmo com o primeiro quadro já comprovado.
+    await page.goto('about:blank', { waitUntil: 'commit', timeout: TIMEOUT })
     await cdp.pronto()
     const quente = await visitar({ ...comum, page, quente: true })
     // Prova do handler de Hoje, fora da janela de medição, sem avaliar o card.
     if (rota === 'hoje') {
-      await page.getByRole('button', { name: 'Revisar cards (FSRS)', exact: true }).click()
-      await page.waitForURL(/#cards$/)
-      await page.getByRole('button', { name: 'Virar', exact: true }).waitFor({ state: 'visible' })
-      await page.getByText(/Die .*Lampe.* ist hell/).first().waitFor({ state: 'visible' })
-      assert.deepEqual(quente.erros, [], 'Exceções depois de abrir o card')
-      quente.cliqueConfirmado = true
+      const onErro = e => quente.erros.push(e.message)
+      page.on('pageerror', onErro)
+      try {
+        await page.getByRole('button', { name: 'Revisar cards (FSRS)', exact: true }).click()
+        await page.waitForURL(/#cards$/)
+        await page.getByRole('button', { name: 'Virar', exact: true }).waitFor({ state: 'visible' })
+        await page.getByText(/Die .*Lampe.* ist hell/).first().waitFor({ state: 'visible' })
+        assert.deepEqual(quente.erros, [], 'Exceções depois de abrir o card')
+        quente.cliqueConfirmado = true
+      } finally { page.off('pageerror', onErro) }
     }
     return { frio, quente }
   } catch (error) {
@@ -471,7 +482,7 @@ function markdown(r) {
     '| Arquivo / régua | Bytes |', '| --- | ---: |',
     ...Object.entries(r.bytes).map(([k, v]) => `| ${k} | ${v} |`), '',
     '## Método e escopo',
-    '- 3 pares independentes por modo, viewport e rota. Cada par começa com um perfil Chromium descartável, cache vazio e um card alemão inventado vencido. Segunda visita: nova aba no mesmo perfil (sem bypass do cache); sem avaliar a revisão. Site com SW ativo e shell conferido pela lista real de entradas; Artifact local, não o publicado, sem SW e sem simular capacidades.',
+    '- 3 pares independentes por modo, viewport e rota. Cada par começa com um perfil Chromium descartável, cache vazio e um card alemão inventado vencido. Segunda visita: sair para about:blank e navegar de novo ao mesmo endereço no mesmo perfil (sem reload, back/forward ou bypass do cache); sem avaliar a revisão. Site com SW ativo e shell conferido pela lista real de entradas; Artifact local, não o publicado, sem SW e sem simular capacidades.',
     '- Entradas diretas #hoje e #jogar; cada uma tem seu próprio par frio/quente, portanto o jogo frio não herda o cache de Hoje. Tempos em ms do navigationStart (performance.now). Hoje: primeira tarefa de revisão visível, estável, habilitada e recebendo eventos (trial click com scroll); clique real na segunda visita abre o card e o botão Virar, depois da medição. Jogo: canvas 3D visível com draw call no framebuffer padrão, pixels não uniformes e rAF subsequente, montagem encerrada e centro do menu recebendo eventos (hit-test). Nenhum tempo é o evento load.',
     '- Rede: janela desde antes da navegação até o marco, instalação do SW (no site) e 1500 ms de silêncio sem requisições de sucesso pendentes. CDP Network.loadingFinished.encodedDataLength dos alvos página e service_worker, incluindo cabeçalhos contabilizados pelo Chromium, não tamanho decodificado do corpo. Respostas entregues pelo SW à página não são somadas de novo; os fetches de rede do próprio worker são contados. HTTP cache pode ter zero bytes; revalidação com bytes conta. Requisições HTTP(S) incluem as entregas lógicas à página e os fetches do worker (dois alvos CDP), falhas e redirects; bytes só de conclusões observáveis. Fetches com HTTP de erro sem loadingFinished após a janela são registrados como sem fim, com bytes parciais CDP à parte (fora do total). Download/atualização do script do SW pelo processo do navegador e bytes de requisições incompletas/redirects sem loadingFinished podem não ser atribuíveis pelo CDP; registros sem início não entram no total. Não é captura de pacotes TLS/TCP.',
     '- Site inicial = soma dos arquivos únicos pré-cacheados no install do SW, não toda a transferência de primeira visita; não inclui sw.js nem packs/fontes/mundo sob demanda. O JSON guarda a lista, as requisições individuais, fontes, erros e contagem sem início.',
