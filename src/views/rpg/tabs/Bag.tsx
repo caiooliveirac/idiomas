@@ -88,6 +88,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
     const treino = ef.contexto.acao === 'vender' && ef.contexto.item ? { chave: `loot:venda:${ef.contexto.item}`, skills: ['avaliacao'] } : undefined
     const ok = apply(ef.resultado, ef.contexto, treino, ef.mensagem, ef.contexto, ef.origem)
     if (ok && ef.lembrar) { onLembrar?.(ef.lembrar.npc, ef.lembrar.fato); flushDelayed() }
+    if (ok) setMsg(null) // a ficha e a loja apresentam a confirmação junto à ação
     return ok
   }
   const evid = (key: string, assistida: boolean, tentativas: number) => logEvent({
@@ -108,9 +109,9 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
 
   return (
     <div className="grid gap-3">
-      {onChange && <div className="seg" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+      {onChange && <div className="seg inv-bag-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
         <button aria-pressed={sub === 'rua'} onClick={() => { setSub('rua'); setMsg(null) }}>Rua</button>
-        <button aria-pressed={sub === 'feira'} onClick={() => { setSub('feira'); setMsg(null) }}>Feira e antiquário</button>
+        <button aria-label="Feira e antiquário" aria-pressed={sub === 'feira'} onClick={() => { setSub('feira'); setMsg(null) }}><span className="inv-feira-desktop">Feira e antiquário</span><span className="inv-feira-mobile">Feira</span></button>
         <button aria-pressed={sub === 'lojas'} onClick={() => { setSub('lojas'); setMsg(null) }}>Lojas</button>
         <button aria-pressed={sub === 'albuns'} onClick={() => { setSub('albuns'); setMsg(null) }}>Álbuns{cols.some(c => c.completa && count(inv, c.def.produto) === 0 && !inv.ops.includes(`montar:${c.def.id}`)) ? ' ·' : ''}</button>
         <button aria-pressed={sub === 'bolsa'} onClick={() => { setSub('bolsa'); setMsg(null) }}>Inventário</button>

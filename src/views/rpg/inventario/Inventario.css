@@ -51,3 +51,27 @@
   .inv-detail-head { gap:10px; } .inv-detail-head h2 { font-size:21px; } .inv-detail-art { padding:5px; }
   .inv-tile { padding:8px; } .inv-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+/* As duas barras horizontais do diário são mais largas que o celular.
+   Evita que o flex esprema as palavras (a navegação nativa continua rolável). */
+.inv-bag-tabs { min-width: 0; }
+.inv-bag-tabs button, .hud-win-b:has(.inv-bag-tabs) > .seg button { flex: 0 0 auto; min-width: max-content; }
+.hud-win:has(.inv-bag-tabs) .hud-win-h [title="Carteira"] { white-space: nowrap; }
+.inv-searchbar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
+.inv-searchbar .inv-search { grid-column:auto; }
+.inv-filter-toggle { display:none; min-height:40px; white-space:nowrap; }
+@media (max-width:480px) {
+  .inv-filter-toggle { display:flex; }
+  .inv-filters:not(.inv-filters-open) { display:none; }
+  .inv-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .inv-control select { padding:7px 4px; font-size:12px; }
+  .inv-tile-art { min-height:66px; }
+  .inv-tile-art .inv-figura { width:65px;height:65px; }
+}
+.inv-feira-mobile { display:none; }
+.hud-win-b:has(.inv-home) > .seg button { flex:0 0 auto; min-width:max-content; }
+.hud-win:has(.inv-home) .hud-win-h [title="Carteira"] { white-space:nowrap; }
+@media (max-width:480px) {
+  .inv-feira-mobile { display:inline; }
+  .inv-feira-desktop { display:none; }
+  .inv-bag-tabs button { flex:1 0 auto; padding:7px 6px; font-size:12px; }
+}

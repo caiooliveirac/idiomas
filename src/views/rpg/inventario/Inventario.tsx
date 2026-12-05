@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp, L } from '../../../state'
-import { speak, canSpeak } from '../../../lib/claude'
 import { norm } from '../../../lib/text'
 import { byCode } from '../../../lib/languages'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
@@ -17,6 +16,7 @@ import { CANECA, RECIBO } from '../../../lib/rpg/packs/objetos-freiburg'
 import { Icon } from '../../world3d/hud/icons'
 import { TapText } from '../../WordSheet'
 import { FiguraItem } from './FiguraItem'
+import { ouvirObjeto } from './voz'
 import { LinhaDoTempo, MinhaHistoria } from './Historico'
 import './Inventario.css'
 
@@ -37,6 +37,7 @@ interface Props {
 export function Inventario({ inv, prov, hist, avaliacao, onEfeito }: Props) {
   const [visao, setVisao] = useState<'objetos' | 'historia'>('objetos')
   const [busca, setBusca] = useState('')
+  const [mostrarFiltros, setMostrarFiltros] = useState(false)
   const [categoria, setCategoria] = useState('')
   const [colecao, setColecao] = useState('')
   const [origem, setOrigem] = useState('')
@@ -74,11 +75,14 @@ export function Inventario({ inv, prov, hist, avaliacao, onEfeito }: Props) {
       <button aria-pressed={visao === 'historia'} onClick={() => setVisao('historia')}>Minha história</button>
     </div>
     {visao === 'historia' ? <MinhaHistoria hist={hist} prov={prov} /> : <>
-      <div className="inv-filters">
+      <div className="inv-searchbar">
         <label className="inv-control inv-search">Buscar objeto<input type="search" placeholder="Nome ou significado…" value={busca} onChange={e => setBusca(e.target.value)} /></label>
-        <label className="inv-control">Categoria<select value={categoria} onChange={e => setCategoria(e.target.value)}><option value="">Todas</option>{Object.entries(CATEGORIAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label className="inv-control">Coleção<select value={colecao} onChange={e => setColecao(e.target.value)}><option value="">Todas</option>{COLECOES.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}<option value="sem">Sem coleção</option></select></label>
-        <label className="inv-control">Origem<select value={origem} onChange={e => setOrigem(e.target.value)}><option value="">Todas</option><option value="evento">Evento</option><option value="quest">Quest</option><option value="loja">Loja</option><option value="outra">Outra / desconhecida</option></select></label>
+        <button className="btn sm ghost inv-filter-toggle" aria-expanded={mostrarFiltros} aria-controls="inv-filtros" onClick={() => setMostrarFiltros(v => !v)}>Filtros{[categoria, colecao, origem].filter(Boolean).length ? ` · ${[categoria, colecao, origem].filter(Boolean).length}` : ''} {mostrarFiltros ? '−' : '+'}</button>
+      </div>
+      <div id="inv-filtros" className={`inv-filters ${mostrarFiltros ? 'inv-filters-open' : ''}`}>
+        <label className="inv-control">Categoria<select aria-label="Categoria" value={categoria} onChange={e => setCategoria(e.target.value)}><option value="">Todas</option>{Object.entries(CATEGORIAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="inv-control">Coleção<select aria-label="Coleção" value={colecao} onChange={e => setColecao(e.target.value)}><option value="">Todas</option>{COLECOES.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}<option value="sem">Sem coleção</option></select></label>
+        <label className="inv-control">Origem<select aria-label="Origem" value={origem} onChange={e => setOrigem(e.target.value)}><option value="">Todas</option><option value="evento">Evento</option><option value="quest">Quest</option><option value="loja">Loja</option><option value="outra">Outra / desconhecida</option></select></label>
       </div>
       <div className="flex items-center justify-between gap-2 text-[12.5px] text-muted"><span>{filtrados.length} de {itens.length} objetos</span>
         {(busca || categoria || colecao || origem) && <button className="underline" onClick={() => { setBusca(''); setCategoria(''); setColecao(''); setOrigem('') }}>Limpar filtros</button>}
@@ -98,6 +102,8 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
   d: ItemDef; inv: Inventory; origem?: Origin; hist: Historico; casa: CasaState; casaPronta: boolean; avaliacao: number; onVoltar: () => void; onEfeito?: Props['onEfeito']
 }) {
   const { global } = useApp()
+  const painel = useRef<HTMLElement>(null)
+  useEffect(() => { painel.current?.closest('.hud-win-b')?.scrollTo({ top: 0 }) }, [])
   const f = fichaDe(d, origem), lang = f.lingua
   const nivel = global.langs[lang]?.level
   const texto = textoNoNivel(f, nivel)
@@ -127,8 +133,7 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
     return t ? { w, lemma: t.lema, pt: t.glosa } : undefined
   }, [termos])
   const ouvir = (str: string) => {
-    if (!canSpeak()) { setSemVoz(true); return }
-    void speak([{ text: str, language: lang }], lang, nivel?.startsWith('A') ? 0.85 : 1).catch(() => setSemVoz(true))
+    void ouvirObjeto(str, lang, nivel?.startsWith('A') ? 0.85 : 1).then(ok => setSemVoz(!ok))
   }
   const salvar = () => {
     const lista = termos.filter(t => selecionados.includes(chaveTermo(t)))
@@ -146,7 +151,7 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
     const cx = contextoDoTermo(c, t, fonte)
     return { desde: cx?.desde || c.created, mesmo: !!cx }
   }
-  return <article className="inv-ui grid gap-4">
+  return <article ref={painel} className="inv-ui grid gap-4">
     <button className="btn sm ghost justify-self-start" onClick={onVoltar}>← Voltar aos objetos</button>
     <header className="inv-detail-head">
       <div className="inv-detail-art"><FiguraItem figura={f.figura} size={88} /></div>

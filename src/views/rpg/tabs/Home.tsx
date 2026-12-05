@@ -15,12 +15,13 @@ import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
 import { logEvent } from '../../../lib/events'
 
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 import { useHistorico } from '../inventario/useHistorico'
 import { agir, opDaAcao, type ContextoPosse } from '../../../lib/rpg/inventario/acoes'
 import { descreverOrigem, fichaDe, nomeItem } from '../../../lib/rpg/inventario/fichas'
 import { FiguraItem } from '../inventario/FiguraItem'
 import '../inventario/Inventario.css'
+
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Provenance; skills: SkillLog; onInv?: (inv: Inventory) => void }) {
   const [st, setSt] = useState<CasaState | null>(null)
@@ -56,7 +57,7 @@ export function Home({ inv, prov, skills, onInv }: { inv: Inventory; prov: Prove
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="inv-home grid gap-4">
       <section className="card p-3">
         <p className="text-[12.5px] text-muted">Onde você mora</p>
         <h3 className="display text-[18px]" lang="de">{casa.nome}</h3>

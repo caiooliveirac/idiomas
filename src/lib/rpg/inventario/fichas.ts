@@ -22,6 +22,7 @@ export function fichaDe(d: ItemDef, origem?: Origin): FichaItem {
   }
 }
 
+export const fichaDoItem = (id: string, origem?: Origin) => { const d = WORLD_CATALOG.get(id); return d && fichaDe(d, origem) }
 export const nomeItem = (id: string) => FICHAS_FREIBURG[id]?.nome || WORLD_CATALOG.get(id)?.nome || id
 export const textoNoNivel = (ficha: FichaItem, nivel: string | undefined) => /^([BC])/.test(nivel || '') ? ficha.B1 : ficha.A1
 
@@ -46,5 +47,5 @@ export const npcNome = (id: string) => WORLD_NPCS[id]?.nome || id
 export function descreverOrigem(o?: Origin): string {
   if (!o) return 'Procedência ainda não registrada.'
   const evento = o.evento && (eventById(o.evento)?.de || o.evento)
-  return [dataPt(o.quando), o.lugar, o.titulo, evento && !o.lugar.includes(evento) ? evento : '', o.com && 'com ' + npcNome(o.com)].filter(Boolean).join(' · ')
+  return [dataPt(o.quando), o.lugar, o.titulo, evento && !(o.lugar || '').includes(evento) ? evento : '', o.com && 'com ' + npcNome(o.com)].filter(Boolean).join(' · ')
 }

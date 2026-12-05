@@ -11,6 +11,7 @@ import { applyOp, count, type Catalog, type Inventory, type OpResult } from './i
 import { montar, progress } from './collections'
 import { KISTEN, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, PRECO_VENDA, type Kiste } from './packs/loot'
 import type { SkillLog } from './skills'
+import { OFERTAS_FREIBURG } from './packs/objetos-freiburg'
 
 // Dia do jogo = data local AAAA-MM-DD; o índice é o número de dias desde 1970 (estável e sem fuso).
 export function diaIndex(dia: string): number {
@@ -60,14 +61,16 @@ export const devolverChave = (inv: Inventory, cat: Catalog) =>
   applyOp(inv, { id: 'loot:chave:devolver', kind: 'usar', remove: { 'loot-schluessel': 1 }, add: { euro: FINDERLOHN } }, cat)
 export const chaveDevolvida = (inv: Inventory) => inv.ops.includes('loot:chave:devolver')
 
-export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog, loja?: { id: string; preco: number; recibo: string }): OpResult {
+export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog, loja?: { id: string }): OpResult {
   // Oferta fixa de estabelecimento: objeto + recibo entram na MESMA operação que paga o euro.
-  // O chamador fornece a oferta curada (e verifica o calendário); postais conservam a regra diária.
+  // O chamador escolhe a oferta (e verifica o calendário), não o preço nem o recibo.
+  // Postais conservam a regra diária.
   if (loja) {
+    const o = OFERTAS_FREIBURG.find(x => x.item === item)
+    if (!o) return { ok: false, inv, motivo: 'essa loja não vende o objeto' }
     if (inv.ops.includes(loja.id)) return { ok: true, inv, repetida: true }
-    if (!Number.isSafeInteger(loja.preco) || loja.preco <= 0) return { ok: false, inv, motivo: 'preço inválido' }
     if (cat.get(item)?.unico && count(inv, item)) return { ok: false, inv, motivo: 'você já possui esta peça única' }
-    return applyOp(inv, { id: loja.id, kind: 'comprar', remove: { euro: loja.preco }, add: { [item]: 1, [loja.recibo]: 1 } }, cat)
+    return applyOp(inv, { id: loja.id, kind: 'comprar', remove: { euro: o.preco }, add: { [item]: 1, [o.recibo]: 1 } }, cat)
   }
   const o = bancaDoDia(dia).find(x => x.item === item)
   if (!o) return { ok: false, inv, motivo: 'a Frau Wössner não tem esse postal hoje' }

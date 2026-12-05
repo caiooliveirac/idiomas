@@ -51,7 +51,7 @@ export function comprarObjeto(inv: Inventory, cat: Catalog, id: string, op: stri
   const contexto: ContextoPosse = { ...origem, acao: 'comprar', item: id, detalhe: o.pfand ? `Kinderpunsch + caução da caneca (€ ${o.pfand}). Você ficou com a caneca.` : undefined }
   if (inv.ops.includes(op)) return { resultado: { ok: true, inv, repetida: true }, contexto, origem }
   const motivo = op !== opDaCompra(inv, id, quando) ? 'A bolsa mudou; tente novamente.' : bloqueioCompra(inv, cat, o, agora, reprise)
-  const resultado = motivo ? falha(inv, motivo) : comprar(inv, quando, id, cat, { id: op, preco: o.preco, recibo: o.recibo })
+  const resultado = motivo ? falha(inv, motivo) : comprar(inv, quando, id, cat, { id: op })
   return { resultado, contexto, origem, mensagem: 'Compra concluída. Objeto e recibo na sua bolsa.' }
 }
 
@@ -72,7 +72,7 @@ export function acoesDoItem(inv: Inventory, cat: Catalog, id: string, casa: Casa
   const exposto = onde ? 'Recolha a peça da exposição antes.' : undefined
   const naoConsumir = d.protegido ? 'Item protegido; use-o na missão correspondente.' : 'Este objeto não é consumível nem tem uso direto aqui.'
   const o: OpcaoAcao[] = [
-    { acao: 'usar', titulo: id === BREZEL ? 'Comer a brezel' : id === LUPA ? 'Examinar a caneca com a lupa' : 'Usar', motivo: exposto || (id === BREZEL ? undefined : id === LUPA ? viuInscricao(inv) ? 'Você já descobriu a inscrição.' : count(inv, CANECA) ? undefined : 'Você precisa ter a caneca do Weihnachtsmarkt.' : naoConsumir) },
+    { acao: 'usar', titulo: id === BREZEL ? 'Compartilhar a brezel no Stadtgarten' : id === LUPA ? 'Examinar a caneca com a lupa' : 'Usar', motivo: exposto || (id === BREZEL ? undefined : id === LUPA ? viuInscricao(inv) ? 'Você já descobriu a inscrição.' : count(inv, CANECA) ? undefined : 'Você precisa ter a caneca do Weihnachtsmarkt.' : naoConsumir) },
     { acao: 'entregar', titulo: id === BREZEL ? 'Oferecer à Frau Keller' : id === 'loot-schluessel' ? 'Devolver à Frau Pfaff' : 'Entregar', motivo: exposto || (id === BREZEL || id === 'loot-schluessel' ? undefined : 'Não há entrega livre; siga a história no Diário se o objeto for de missão.') },
   ]
   if (onde) o.push({ acao: 'recolher', titulo: 'Recolher da exposição', detalhe: 'O objeto volta à bolsa, sem mudar a quantidade.' })
@@ -115,10 +115,10 @@ export function agir(inv: Inventory, cat: Catalog, casa: CasaState, id: string, 
     return { resultado: applyOp(inv, { id: LUPA_MARCA, kind: 'usar' }, cat), contexto, lembrar: { npc: 'herr-brandt', fato: 'freiburg-tasse-inschrift' }, mensagem: 'Inscrição descoberta! Veja a ficha da caneca.' }
   }
   const presente = opcao.acao === 'entregar'
-  contexto.lugar = 'Stadtgarten'; contexto.com = presente ? 'frau-keller' : undefined
+  contexto.lugar = 'Stadtgarten'; contexto.com = 'frau-keller'
   return {
     resultado: applyOp(inv, { id: op, kind: 'usar', remove: { [id]: 1 } }, cat), contexto,
-    lembrar: presente ? { npc: 'frau-keller', fato: 'freiburg-brezel-presente' } : undefined,
-    mensagem: presente ? '„Danke für die Brezel!“ Ela vai lembrar do passeio.' : 'Você fez uma pausa para comer a brezel no Stadtgarten.',
+    lembrar: { npc: 'frau-keller', fato: presente ? 'freiburg-brezel-presente' : 'freiburg-brezel-lanche' },
+    mensagem: presente ? '„Danke für die Brezel!“ Ela vai lembrar do passeio.' : 'Você dividiu a brezel com a Frau Keller durante o passeio. Ela vai lembrar disso.',
   }
 }

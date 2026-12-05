@@ -3,6 +3,8 @@
 import { count, type Inventory } from '../items'
 import { storyOf } from '../stories'
 import { opIdOf } from '../quest'
+import { OFERTAS_FREIBURG } from '../packs/objetos-freiburg'
+import { eventById, inWindow } from '../calendar'
 import type { Origin, Provenance } from '../provenance'
 import type { AcaoHistorico, ContextoPosse } from './acoes'
 
@@ -20,7 +22,7 @@ export type Historico = readonly LinhaPosse[]
 
 const ACOES = new Set<AcaoHistorico>(['usar', 'entregar', 'expor', 'recolher', 'vender', 'obter', 'comprar', 'trocar', 'descartar', 'recuperar', 'operacao'])
 const str = (x: unknown, max = 300) => typeof x === 'string' && x.length > 0 ? x.slice(0, max) : undefined
-const data = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(x)) ? x : undefined
+const data = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(x)) && new Date(x + 'T00:00:00Z').toISOString().slice(0, 10) === x ? x : undefined
 function quantidades(x: unknown): Record<string, number> {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return {}
   return Object.fromEntries(Object.entries(x).filter(([id, n]) => id.length <= 180 && Number.isSafeInteger(n) && n > 0).slice(0, 100))
@@ -83,8 +85,14 @@ function recuperar(id: string, prov: Provenance): LinhaPosse {
   if (quest) return quest
   const m = /^obj:compra:(\d{4}-\d{2}-\d{2}):([^:]+):/.exec(id)
   if (m) {
-    const o = prov[m[2]]
-    return { id, acao: 'comprar', quando: m[1], item: m[2], lugar: o?.lugar, regiao: o?.regiao, com: o?.com, quest: o?.quest, titulo: o?.titulo, evento: o?.evento, entrou: {}, saiu: {}, recuperado: true }
+    const o = OFERTAS_FREIBURG.find(x => x.item === m[2])
+    if (o) {
+      const ev = o.evento && eventById(o.evento)
+      const reprise = ev && !inWindow(ev, new Date(m[1] + 'T12:00:00'))
+      return { id, acao: 'comprar', item: o.item, quando: m[1], lugar: o.lugar, regiao: 'de-altstadt', com: o.npc,
+        quest: 'lojas-freiburg', titulo: ev ? `Mercado de Natal${reprise ? ' · reprise' : ''}` : 'Lojas de Freiburg', evento: o.evento,
+        entrou: { [o.item]: 1, [o.recibo]: 1 }, saiu: { euro: o.preco }, recuperado: true }
+    }
   }
   const kind = id.includes(':venda:') ? 'vender' : id.includes(':compra:') ? 'comprar' : id.includes(':troca:') ? 'trocar' : id.startsWith('montar:') ? 'usar' : id.includes(':achar') || id.includes(':foto:') ? 'obter' : 'operacao'
   return { id, acao: kind, quando: id.match(/(?:^|:)(\d{4}-\d{2}-\d{2})(?=:|$)/)?.[1], entrou: {}, saiu: {}, recuperado: true }

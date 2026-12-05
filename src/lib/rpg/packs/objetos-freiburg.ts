@@ -26,7 +26,7 @@ export const FICHAS_FREIBURG: Readonly<Record<string, FichaItem>> = {
     funcao: 'Lembrança única: pode ser exposta em casa. Uma lupa permite examinar a inscrição no fundo.',
     termos: [
       t('Glühweintasse', 'Glühweintasse', 'caneca de vinho quente', 'Ich behalte die Glühweintasse.', 'Vou ficar com a caneca de vinho quente.', 'caneca-mercado-natal'),
-      t('Pfand', 'Pfand', 'caução retornável', 'Auf die Tasse gibt es drei Euro Pfand.', 'A caneca tem uma caução de três euros.', 'deposito-retornavel'),
+      t('Pfand', 'Pfand', 'caução retornável', 'Für die Tasse zahlt man drei Euro Pfand.', 'A caneca tem uma caução de três euros.', 'deposito-retornavel'),
       t('zurückgeben', 'zurückgibt', 'devolver', 'Wer die Tasse zurückgibt, bekommt das Pfand zurück.', 'Quem devolve a caneca recebe o depósito de volta.', 'devolver-objeto'),
       t('Andenken', 'Andenken', 'lembrança', 'Ich behalte die Tasse als Andenken.', 'Fico com a caneca como lembrança.', 'lembranca-objeto'),
     ],
@@ -38,7 +38,7 @@ export const FICHAS_FREIBURG: Readonly<Record<string, FichaItem>> = {
     B1: { texto: 'Die frisch gebackene Laugenbrezel hat eine glänzende Kruste mit grobem Salz. Sie schmeckt besonders gut, wenn sie noch warm ist. Man kann sie unterwegs essen oder mit jemandem teilen.', pt: 'A brezel recém-assada de massa alcalina tem uma crosta brilhante com sal grosso. É especialmente saborosa ainda quente. Pode-se comê-la no caminho ou compartilhá-la com alguém.' },
     cultura: 'A Laugenbrezel é um pão entrançado típico das padarias do sul da Alemanha. O banho alcalino antes de assar dá cor e sabor à crosta. As formas e espessuras variam entre regiões.',
     variantes: [{ forma: 'die Laugenbrezel', nota: 'nome específico da brezel de massa alcalina' }, { forma: 'die Breze', nota: 'forma regional, comum na Baviera' }],
-    funcao: 'Comer durante um passeio ou oferecer à Frau Keller no Stadtgarten; em ambos os casos sai uma unidade da bolsa.',
+    funcao: 'Compartilhar durante um passeio com a Frau Keller ou oferecer a ela uma brezel inteira no Stadtgarten; em ambos os casos sai uma unidade da bolsa.',
     termos: [
       t('Brezel', 'Brezel', 'brezel (pão entrançado)', 'Eine Brezel, bitte!', 'Uma brezel, por favor!', 'pao'),
       t('frisch', 'frisch', 'fresco', 'Die Brezel ist noch frisch.', 'A brezel ainda está fresca.', 'fresco-alimento'),
@@ -149,7 +149,7 @@ export const OBJETOS_FREIBURG: StoryPack = {
   id: 'objetos-freiburg', items: OBJETOS_ITEMS,
   npcs: { 'freiburg-frau-vogt': { nome: 'Frau Vogt', papel: 'vende Kinderpunsch na banca do mercado de Natal', lingua: 'de' } },
   memoria: {
-    'frau-keller': { 'freiburg-brezel-presente': { de: 'Danke noch einmal für die Brezel! Auf dem Spaziergang hat sie besonders gut geschmeckt.', pt: 'Obrigada mais uma vez pela brezel! No passeio ela estava especialmente gostosa.' } },
+    'frau-keller': { 'freiburg-brezel-lanche': { de: 'Die halbe Brezel im Stadtgarten war genau richtig. Gehen wir wieder eine Runde spazieren?', pt: 'Aquela metade da brezel no Stadtgarten caiu muito bem. Vamos dar outra volta?' }, 'freiburg-brezel-presente': { de: 'Danke noch einmal für die Brezel! Auf dem Spaziergang hat sie besonders gut geschmeckt.', pt: 'Obrigada mais uma vez pela brezel! No passeio ela estava especialmente gostosa.' } },
     'herr-brandt': { 'freiburg-tasse-inschrift': { de: 'Haben Sie die kleine Inschrift unter der Tasse gesehen? Solche Dinge machen ein Andenken persönlich.', pt: 'Viu a pequena inscrição sob a caneca? Essas coisas tornam uma lembrança pessoal.' } },
   },
   story: () => null,
