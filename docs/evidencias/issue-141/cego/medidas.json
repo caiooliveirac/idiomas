@@ -236,6 +236,64 @@
             "velocidade": 0
           }
         ]
+      },
+      "jogo": {
+        "leve": {
+          "cargaMs": 11414,
+          "glbMs": 70.6,
+          "percurso": {
+            "quadros": 40,
+            "fpsMedio": 0.58,
+            "fps1PorCento": 0.09,
+            "msMediana": 919.3,
+            "msP95": 6013.7,
+            "msP99": 10670.4,
+            "drawCallsMedia": 261,
+            "drawCallsPico": 291,
+            "triangulosMedia": 115860,
+            "triangulosPico": 119228,
+            "sombra": false,
+            "pos": false,
+            "canvas": [
+              720,
+              405
+            ],
+            "memoria": {
+              "geometrias": 246,
+              "texturas": 214
+            }
+          },
+          "censo": {
+            "cena": {
+              "triangulos": 127835,
+              "primitivas": 321,
+              "texturas": 109,
+              "maiorTexturaPx": 1024,
+              "memoriaTexturaBytes": 86399199
+            },
+            "personagem": {
+              "triangulos": 7000,
+              "primitivas": 8,
+              "texturas": 14,
+              "maiorTexturaPx": 512,
+              "memoriaTexturaBytes": 18524838
+            },
+            "seisMoradores": {
+              "triangulos": 42003,
+              "primitivas": 48,
+              "texturas": 20,
+              "maiorTexturaPx": 512,
+              "memoriaTexturaBytes": 26913444
+            },
+            "todasAsPecas": {
+              "triangulos": 19079,
+              "primitivas": 17,
+              "texturas": 20,
+              "maiorTexturaPx": 512,
+              "memoriaTexturaBytes": 26913444
+            }
+          }
+        }
       }
     }
   },
@@ -262,7 +320,73 @@
     },
     "fotos": "Qualidade Alto no perfil de toque do motor (sombra ligada, sem pós-processamento), desenhadas a 1,5× e reduzidas ao tamanho final; luz fixa do motor (sol e céu da Altstadt); Idle parado em t = 0,4 s. Avatar, moradores do kit comum e etiquetas ocultos.",
     "video": "Quadro a quadro em tempo de animação (12 qps, 480 × 360, Alto com sombra e sem pós), mesma trilha leste–oeste e mesma câmera lateral; não mede fluidez do aparelho.",
-    "percurso": "Volta elíptica de 120 quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish() e readPixels. Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).",
+    "percurso": "Volta elíptica de 40 quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish(). Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).",
     "memoriaDeTextura": "Estimativa: largura × altura × 4 bytes (8 em meio-float) × 4/3 quando há mipmaps, por imagem única; não inclui alvos de renderização."
+  },
+  "ambiente": {
+    "cpu": "Intel Xeon Processor (Icelake)",
+    "nucleos": 4,
+    "memoriaGb": 15.6,
+    "kernel": "6.8.0-151-generic",
+    "gpu": "nenhuma (render por software)",
+    "renderizador": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "fornecedorGl": "Google Inc. (Google)",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "cargaDaMaquina": [
+      11.2,
+      13.4,
+      16.4
+    ],
+    "navegador": "Chromium 159.0.8154.6 (headless, Playwright)",
+    "janela": {
+      "width": 1280,
+      "height": 1000
+    },
+    "canvas": [
+      720,
+      405
+    ],
+    "dpr": 1,
+    "aviso": "Render por software (SwiftShader), em máquina dividida com outros processos: FPS e tempo de carga só servem para comparar as letras entre si e com o controle. Não são medida de aparelho."
+  },
+  "controle": {
+    "leve": {
+      "cargaMs": 13197,
+      "glbMs": null,
+      "percurso": {
+        "quadros": 40,
+        "fpsMedio": 0.51,
+        "fps1PorCento": 0.07,
+        "msMediana": 1018.3,
+        "msP95": 5673.9,
+        "msP99": 15078.8,
+        "drawCallsMedia": 213,
+        "drawCallsPico": 243,
+        "triangulosMedia": 73857,
+        "triangulosPico": 77225,
+        "sombra": false,
+        "pos": false,
+        "canvas": [
+          720,
+          405
+        ],
+        "memoria": {
+          "geometrias": 231,
+          "texturas": 188
+        }
+      },
+      "censo": {
+        "cena": {
+          "triangulos": 85832,
+          "primitivas": 273,
+          "texturas": 89,
+          "maiorTexturaPx": 1024,
+          "memoriaTexturaBytes": 59485755
+        },
+        "personagem": null,
+        "seisMoradores": null,
+        "todasAsPecas": null
+      }
+    }
   }
 }

@@ -569,7 +569,7 @@ if (report.ambiente) {
     `- CPU: ${a.cpu}, ${a.nucleos} núcleos, ${n(a.memoriaGb)} GB. GPU: ${a.gpu}.`,
     `- Renderizador WebGL: ${a.renderizador} (${a.webgl}).`,
     `- Navegador: ${a.navegador}. Janela ${a.janela.width} × ${a.janela.height}, canvas ${a.canvas.join(' × ')}, DPR ${a.dpr}.`,
-    `- Carga média da máquina durante a medida (1, 5 e 15 min): ${a.cargaDaMaquina.join(' / ')} em ${a.nucleos} núcleos.`,
+    `- Carga média da máquina durante a medida (1, 5 e 15 min): ${a.cargaDaMaquina.map(n).join(' / ')} em ${a.nucleos} núcleos.`,
     `- **${a.aviso}**`, '',
     '## Personagem (orçamento da #138)', '',
     '| Letra | GLB (bytes) | Texturas no GLB (bytes) | Triângulos, todas as peças | Triângulos, retratada | Primitivas (draw calls) da retratada | Memória de textura estimada | Maior textura |',
@@ -601,7 +601,9 @@ if (report.ambiente) {
     `- ${report.metodo.memoriaDeTextura}`,
     '- A cena medida é a Altstadt da Campanha desta branch (W21) com o piloto ligado, não a fábrica regional da W22. Os tetos da W22 entram como régua: a linha «letra − controle» mostra quanto os seis moradores acrescentam à praça.',
     '- A carga é o tempo do clique em «Campanha» até a cena pronta, no Vite de desenvolvimento, uma amostra por modo. Varia com o cache do Vite e com a carga da máquina.',
-    `- O percentil 1% com ${lapFrames} quadros é praticamente o pior quadro do percurso.`, '')
+    `- O percentil 1% com ${lapFrames} quadros é praticamente o pior quadro do percurso.`,
+    '- Com a máquina sob carga, o FPS oscila dezenas de por cento entre rodadas iguais. Diferença pequena entre a letra e o controle, para mais ou para menos, é ruído; triângulos, draw calls e bytes não dependem da máquina.',
+    '- Os triângulos «todas as peças» somam os acessores do GLB, com todas as opções de cabelo, roupa e rosto. A personagem retratada usa uma combinação só.', '')
   writeFileSync(join(out, 'medidas.md'), md.join('\n'))
 }
 
