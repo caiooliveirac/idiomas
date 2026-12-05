@@ -12,7 +12,7 @@ import { gravarRascunho, lerRascunho } from '../lib/rascunho'
 interface RecastRes { recast: string; natural?: string; errors?: { orig: string; fix: string; cat: string; hint: string; src?: string }[]; praise?: string; comment?: string; chunks?: { t: string; pt: string }[]; cefr?: string; used?: string[] }
 
 /** Caixa de produção com recast: texto ou fala, correção mínima, versão nativa, erros categorizados que alimentam as lacunas. */
-export default function RecastBox({ ctx, speech, initial = '', onChange, placeholder, draftKey }: { ctx: string; speech?: boolean; initial?: string; onChange?: (t: string) => void; placeholder?: string; draftKey?: string }) {
+export default function RecastBox({ ctx, speech, initial = '', onChange, placeholder, draftKey, where }: { ctx: string; speech?: boolean; initial?: string; onChange?: (t: string) => void; placeholder?: string; draftKey?: string; where?: string }) {
   const [txt, setTxt] = useState(() => initial || lerRascunho(app.global.current, draftKey))
   const [res, setRes] = useState<RecastRes | null>(null)
   const [made, setMade] = useState(0)
@@ -39,7 +39,7 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
     })
     p.gapEx = p.gapEx.slice(0, 50); saveProf()
     day().outputs++; saveDay(); setRes(j); gravarRascunho(code, draftKey, '');
-    logEvent({ kind: 'output_recast', modality: speech ? 'speak' : 'write', result: (j.errors || []).length ? 'partial' : 'ok', n: words, src: 'recast', meta: { errors: (j.errors || []).length, cats: [...new Set((j.errors || []).map(e => (ERROR_CATS.includes(e.cat) ? e.cat : 'Outro')))].join('|'), used: [...new Set((j.used || []).filter(c => ERROR_CATS.includes(c) && c !== 'Outro' && c !== 'Interferência de outra língua'))].join('|') } }, code)
+    logEvent({ kind: 'output_recast', modality: speech ? 'speak' : 'write', result: (j.errors || []).length ? 'partial' : 'ok', n: words, src: 'recast', meta: { ...(where ? { where } : {}), errors: (j.errors || []).length, cats: [...new Set((j.errors || []).map(e => (ERROR_CATS.includes(e.cat) ? e.cat : 'Outro')))].join('|'), used: [...new Set((j.used || []).filter(c => ERROR_CATS.includes(c) && c !== 'Outro' && c !== 'Interferência de outra língua'))].join('|') } }, code)
     setMade(0); setRe(null); bump()
   }
 
@@ -56,7 +56,7 @@ export default function RecastBox({ ctx, speech, initial = '', onChange, placeho
           <h2 className="display text-[21px]">Reescrever de memória</h2>
           <p className="text-sm text-muted mb-2">Sem olhar a correção, escreva (ou fale) de novo o seu texto já corrigido. Recuperar a forma certa da memória fixa mais do que reler (efeito de testagem; hipótese do output de Swain).</p>
           {!re.done ? <><textarea className="input" rows={6} lang={code} value={re.t} onChange={e => setRe({ ...re, t: e.target.value })} placeholder="Reescreva aqui…" />
-            <div className="flex flex-wrap gap-2 mt-2"><Mic value={re.t} onText={t => setRe({ ...re, t })} /><button className="btn" disabled={!re.t.trim()} onClick={() => { setRe({ ...re, done: true }); day().outputs++; saveDay(); logEvent({ kind: 'output_recast', modality: 'write', result: 'done', src: 'recast', meta: { mode: 'reescrita' } }, code) }}>Comparar</button><button className="btn ghost" onClick={() => setRe(null)}>Ver a correção de novo</button></div></>
+            <div className="flex flex-wrap gap-2 mt-2"><Mic value={re.t} onText={t => setRe({ ...re, t })} /><button className="btn" disabled={!re.t.trim()} onClick={() => { setRe({ ...re, done: true }); day().outputs++; saveDay(); logEvent({ kind: 'output_recast', modality: 'write', result: 'done', src: 'recast', meta: { mode: 'reescrita', ...(where ? { where } : {}) } }, code) }}>Comparar</button><button className="btn ghost" onClick={() => setRe(null)}>Ver a correção de novo</button></div></>
             : (() => { const df = wordDiff(String(res.recast || ''), re.t); const ok = df.filter(x => x.op === 'eq').length, n = df.filter(x => x.op !== 'ins').length || 1; return <>
               <div className="flex justify-between items-baseline"><b>Comparado com o recast</b><span className="display num text-[32px]" style={{ color: ok / n >= .9 ? 'var(--ok)' : undefined }}>{Math.round(100 * ok / n)}%</span></div>
               <p className="diff font-read text-[18px] mt-2">{df.map((x, i) => x.op === 'eq' ? <span key={i}>{x.t} </span> : x.op === 'del' ? <ins key={i}>{x.t} </ins> : <del key={i}>{x.t} </del>)}</p>
