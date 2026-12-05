@@ -472,14 +472,16 @@ export async function openFirstTask(ctx, name) {
 
 // Primeiro quadro real: aguarda pixels de mais de uma cor no canvas, não só o
 // canvas montado ou onReady, que no motor ocorre antes do primeiro RAF.
-export async function firstGameFrame(ctx) {
+export async function firstGameFrame(ctx, prepare) {
   const page = ctx.page
   await page.getByRole('button', { name: 'Menu do jogo', exact: true }).waitFor({ timeout: 60000 })
   const world = page.locator('section.hud-full').first()
   await world.waitFor({ state: 'visible', timeout: 60000 })
   const canvas = world.locator('canvas[role="img"]').first()
   await canvas.waitFor({ state: 'visible', timeout: 60000 })
-  await page.getByText('Montando a cidade…', { exact: true }).waitFor({ state: 'hidden', timeout: 60000 })
+  await page.getByText('Montando a cidade…', { exact: true }).waitFor({ state: 'hidden', timeout: 120000 })
+  const fallback = await world.evaluate(el => el.classList.contains('game-fallback'))
+  if (prepare) await prepare(ctx, { fallback })
   await page.waitForFunction(() => {
     const c = document.querySelector('section.hud-full canvas[role="img"]')
     if (!c || !c.width || !c.height) return false
@@ -498,7 +500,6 @@ export async function firstGameFrame(ctx) {
   const rect = await world.boundingBox()
   assert.deepEqual([rect.x, rect.y, rect.width, rect.height], [0, 0, VIEWPORTS[ctx.perfil.tamanho].viewport.width, VIEWPORTS[ctx.perfil.tamanho].viewport.height])
   assert.equal(await page.getByRole('navigation', { name: 'Seções' }).count(), 0)
-  const fallback = await world.evaluate(el => el.classList.contains('game-fallback'))
   const city = await world.getAttribute('aria-label')
   assert.ok(city?.includes('jogo em tela cheia'), 'Cidade sem identificação')
   if (fallback) {

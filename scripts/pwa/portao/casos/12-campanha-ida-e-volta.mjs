@@ -2,32 +2,48 @@ import assert from 'node:assert/strict'
 import { allowCorpus503, firstGameFrame, openFirstTask, perfil, provePersisted } from '../lib.mjs'
 import { assertReview, cardDocs, DE_CARDS, goTab, reveal, reviewCount, textVisible } from '../estudo.mjs'
 
-async function menu(page, name) {
-  await page.getByRole('button', { name: 'Menu do jogo', exact: true }).click()
-  await page.getByRole('dialog', { name: 'Menu do jogo', exact: true }).getByRole('button', { name }).click()
+async function activate(ctx, button) {
+  await textVisible(button)
+  if (ctx.perfil.tamanho === 'desktop') await button.press('Enter')
+  else await button.tap()
 }
 
-async function position(page) {
-  await menu(page, /^Mapa\b/)
+async function menu(ctx, name) {
+  const { page } = ctx
+  if (ctx.perfil.tamanho === 'desktop') await page.keyboard.press('Escape')
+  else await page.getByRole('button', { name: 'Menu do jogo', exact: true }).tap()
+  await activate(ctx, page.getByRole('dialog', { name: 'Menu do jogo', exact: true }).getByRole('button', { name }))
+}
+
+async function closeDialog(ctx) {
+  if (ctx.perfil.tamanho === 'desktop') await ctx.page.keyboard.press('Escape')
+  else await ctx.page.getByRole('dialog').getByRole('button', { name: /Fechar/ }).tap()
+  await ctx.page.getByRole('dialog').waitFor({ state: 'hidden' })
+}
+
+async function position(ctx) {
+  const { page } = ctx
+  if (ctx.perfil.tamanho === 'desktop') await page.keyboard.press('m')
+  else await menu(ctx, /^Mapa\b/)
   const marker = page.locator('.hud-map-me[aria-label="Você"]')
   await textVisible(marker)
   const pos = await marker.evaluate(el => [parseFloat(el.style.left), parseFloat(el.style.top)])
   assert.ok(pos.every(Number.isFinite))
-  await page.keyboard.press('Escape')
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await closeDialog(ctx)
   return pos
 }
 
 async function lightGraphics(ctx, frame) {
-  if (frame.fallback) return
+  if (frame.fallback || ctx.perfil.tamanho === 'celular') return
   const { page } = ctx
-  await menu(page, 'Ajustes')
+  // Desktop nasce em Alta mesmo com software rendering. Usar o ajuste da
+  // própria UI, não patch de canvas/engine; celular já abre Leve com 2 núcleos.
+  await menu(ctx, 'Ajustes')
   const button = page.getByRole('group', { name: 'Gráficos' }).getByRole('button', { name: 'Leve', exact: true })
   await button.waitFor({ state: 'visible' })
-  if (await button.getAttribute('aria-pressed') !== 'true') await button.click()
+  if (await button.getAttribute('aria-pressed') !== 'true') await activate(ctx, button)
   assert.equal(await button.getAttribute('aria-pressed'), 'true')
-  await page.keyboard.press('Escape')
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await closeDialog(ctx)
   ctx.note('Gráficos Leve pela UI (ambiente sem GPU física).')
 }
 
@@ -91,24 +107,23 @@ export default {
     const play = () => page.getByRole('banner').getByRole('button', { name: 'Jogar', exact: true }).click()
     await play()
     await page.waitForURL(/#jogar$/)
-    const first = await firstGameFrame(ctx)
-    await lightGraphics(ctx, first)
-    let local = first.fallback ? null : await position(page)
+    const first = await firstGameFrame(ctx, lightGraphics)
+    let local = first.fallback ? null : await position(ctx)
     // Sonda adicional de retomada após deslocamento: não mascara o defeito de
     // posição da cidade legada com uma comparação apenas do nome do mapa.
     if (process.env.PORTAO_T2_POSICAO === 'movida') {
       assert.ok(local, 'Sonda de coordenadas exige o modo 3D')
       await page.keyboard.down('ArrowUp')
-      await page.waitForTimeout(2200)
+      await page.waitForTimeout(6000)
       await page.keyboard.up('ArrowUp')
       await page.waitForTimeout(500)
-      const moved = await position(page)
+      const moved = await position(ctx)
       assert.ok(dist(local, moved) > 2, 'Sonda não conseguiu deslocar personagem')
       ctx.note('Sonda deslocamento: ' + JSON.stringify({ inicial: local, movida: moved }))
       local = moved
     }
-    await ctx.shot('jogo')
-    await menu(page, 'Meu caderno')
+    if (ctx.perfil.tamanho === 'celular') await ctx.shot('jogo')
+    await menu(ctx, 'Meu caderno')
     await page.waitForURL(/#hoje$/)
     await textVisible(page.getByRole('heading', { name: /^Hoje:/ }))
     await goTab(page, /^Cards/)
@@ -119,18 +134,18 @@ export default {
       assert.deepEqual(study(d), study(before), 'Perfil/agenda/eventos mudaram na ida e volta')
     }
     await provePersisted(ctx, 'de', check, () => 'l-de/cards/' + cards.find(c => c.id !== reviewed.id).id)
+    ctx.note('Retorno ao estudo: fila 1, perfil e eventos iguais à partida.')
     await goTab(page, 'Hoje')
     await play()
-    const second = await firstGameFrame(ctx)
-    await lightGraphics(ctx, second)
+    const second = await firstGameFrame(ctx, lightGraphics)
     assert.deepEqual(second, first, 'Local/vista da cidade mudou na reentrada')
     if (local) {
-      const after = await position(page)
+      const after = await position(ctx)
       ctx.note('Posição no mapa antes/depois: ' + JSON.stringify({ antes: local, depois: after }))
       assert.ok(dist(local, after) < 1, 'Local não conservado no mapa ao voltar ao jogo')
     }
-    await ctx.shot('jogo-retorno')
-    await menu(page, 'Meu caderno')
+    if (ctx.perfil.tamanho === 'celular') await ctx.shot('jogo-retorno')
+    await menu(ctx, 'Meu caderno')
     await page.waitForURL(/#hoje$/)
     await textVisible(page.getByRole('heading', { name: /^Hoje:/ }))
     check(await ctx.profileData('de'))
