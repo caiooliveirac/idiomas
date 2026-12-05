@@ -58,7 +58,8 @@ Variáveis opcionais no `.env`: `ELEVENLABS_AGENT_LLM` (padrão `claude-haiku-4-
 
 Vale quando o crédito da ElevenLabs acaba, no Artifact (que não alcança o servidor) e para NPC que ainda não tem agente. Fica em `src/lib/speech/guided.ts` e abre no mesmo painel (`Talk.tsx`, botão "Conversa guiada"; sem agente, abre direto).
 
-- O NPC só diz o que a persona tem: fatos com fonte (`sabe`), opiniões (`opina`), rotina (`rotina`, em primeira pessoa: "Mein Tag? …") e propostas (`propoe`, sem a nota de mecânica entre parênteses). As histórias da persona ficam de fora, porque estão em terceira pessoa, como notas para o agente.
+- O NPC só diz o que a persona tem: fatos com fonte (`sabe`), opiniões (`opina`), o dia contado por ele mesmo (`dia`, com `diaPt`), propostas (`propoe`, sem a nota de mecânica entre parênteses) e histórias em primeira pessoa (`historias`, cada uma com a tradução). `rotina` e `conta` continuam como notas para o agente; o agente também recebe as `historias`.
+- Rotina e histórias trazem legenda em português; no A1/A2 o botão "Legenda em português" aparece assim que a primeira legenda chega, e usá-lo conta como ajuda.
 - O jogador toca perguntas no idioma-alvo (glosa em português no título) ou digita. Sem IA, o texto livre acha na persona a fala com mais palavras em comum. Se o jogador escreve em português, o NPC pede o idioma-alvo com gentileza. Quando o material acaba, o NPC diz que não sabe e indica quem saberia, sem inventar.
 - No Artifact, o texto livre vai para a IA da página com a mesma persona e os mesmos limites (`aiPrompt`), e a resposta traz a legenda em português. A fala nunca dá item, euro ou XP.
 - "Mais devagar" repete a última fala a 0,75 e conta como ajuda. O evento é `roleplay_turn`, com `src: 'mundo-conversa-guiada'`: modalidade `read` quando o jogador só tocou nas perguntas, `write` quando digitou.
