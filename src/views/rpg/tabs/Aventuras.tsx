@@ -7,6 +7,8 @@ import { LUGARES } from '../../../lib/rpg/routines'
 import { SKILLS, efetivos } from '../../../lib/rpg/skills'
 import { bonusClasse, type Classe } from '../../../lib/rpg/classes'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
+import { padraoPorId } from '../../../lib/rpg/biblioteca'
+import { fatoPorId, rotulo as rotuloCultura } from '../../../lib/rpg/cultura'
 import { nodeOf, options, type Ctx, type Edge } from '../../../lib/rpg/quest'
 import type { PilotLevel } from '../../../lib/rpg/pilot'
 import type { UnitState } from '../../../lib/rpg/curriculum'
@@ -18,6 +20,7 @@ import {
 } from '../../../lib/rpg/diretor'
 import { Icon } from '../../world3d/hud/icons'
 import { Challenge } from '../Challenge'
+import { FontesCulturais } from './Almanaque'
 import './aventuras.css'
 
 const NATUREZA = { ajuda: 'Ajuda cotidiana', misterio: 'Mistério histórico/cultural', encontro: 'Encontro recorrente' }
@@ -28,14 +31,47 @@ const MARCO = { oferta: 'Oferta', aceitar: 'Aceitou', recusar: 'Recusou', arquiv
 const MOD = { conversa: 'Conversa', audio: 'Áudio', observacao: 'Observação', investigacao: 'Investigação', busca: 'Busca', negociacao: 'Negociação', producao: 'Produção' }
 const diaPt = (dia: string) => dia.split('-').reverse().join('/')
 const rotulo = (id: string) => id.replace(/[-_]/g, ' ')
-function premios(r?: Recompensa) {
+function premios(r?: Recompensa, revelado = false) {
   if (!r) return 'Só a história e suas consequências'
   return [
     ...Object.entries(r.itens || {}).map(([id, n]) => id === 'euro' ? `€ ${n}` : `${n > 1 ? n + '× ' : ''}${WORLD_CATALOG.get(id)?.glosa || id}`),
     ...(r.skills || []).map(id => 'prática: ' + (SKILLS.find(s => s.id === id)?.nome || id)),
-    ...(r.conhecimentos || []).map(id => 'conhecimento: ' + rotulo(id)),
+    ...(r.conhecimentos || []).map(id => {
+      const f = fatoPorId(id)
+      return f ? (revelado ? 'Almanaque: ' + rotuloCultura(f.classe) + ' · ' + f.lugares[0].nome : 'descoberta no Almanaque') : 'conhecimento: ' + rotulo(id)
+    }),
     ...(r.acessos || []).map(id => 'acesso: ' + rotulo(id)),
   ].join(' · ') || 'Só a história e suas consequências'
+}
+
+function OrigemDaAventura({ i }: { i: Instancia }) {
+  return <details className="dir-details">
+    <summary>De onde veio esta aventura</summary>
+    <p>Família: <code>{i.familia}</code> · versão {i.versao}</p>
+    <p>As situações e personagens são ficção do jogo. As referências abaixo foram recuperadas na composição; podem antecipar pistas.</p>
+    <p><b>Padrões de criação</b></p>
+    {!i.origem.padroes.length ? <p>Cena original, sem padrão catalogado.</p> : <ul>
+      {i.origem.padroes.map(id => {
+        const p = padraoPorId(id)
+        return <li key={id} className="mb-2">{p ? <>
+          <b>{p.nome}</b> · {p.mecanismo}
+          <ul>{p.fontes.map((f, n) => <li key={f.url + n}><a className="underline break-words" href={f.url} target="_blank" rel="noopener noreferrer">Fonte do padrão: {f.tipo} · {new URL(f.url).hostname}</a> ({f.acesso})</li>)}</ul>
+        </> : <>Referência de criação não disponível no catálogo ({id}).</>}</li>
+      })}
+    </ul>}
+    <p><b>Referências culturais</b></p>
+    {!i.origem.fatos.length ? <p>Sem afirmação histórica catalogada.</p> : <div className="grid gap-2 mt-1">
+      {i.origem.fatos.map(id => {
+        const f = fatoPorId(id, i.lingua, i.def.casa)
+        return f ? <div className="border rounded-lg p-2" key={id} data-fato-id={id}>
+          <span className="font-semibold">{rotuloCultura(f.classe)}</span>
+          <div>{f.texto}</div>
+          <FontesCulturais fato={f} />
+        </div> : <p key={id}>Referência cultural não disponível no catálogo ({id}).</p>
+      })}
+    </div>}
+    <p>Composição: {i.slots.incidente.nome} × {i.slots.objeto.nome} · {diaPt(i.momento.dia)}</p>
+  </details>
 }
 
 interface Props {
@@ -153,7 +189,7 @@ export function Aventuras(props: Props) {
     const visible = opts.filter(o => !o.bloqueio?.startsWith('já feito') && !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
     return <div className="dir-diary">
       <div className="dir-player-top"><button className="btn sm ghost" disabled={busy} onClick={voltar}>← Diário de Aventuras</button><span className="dir-badge">{ESTADO[i.estado]}</span></div>
-      <div className="dir-player-intro"><p className="dir-eyebrow">{NATUREZA[i.natureza]} · {node.lugar}</p><h2 className="display">{i.def.titulo}</h2><p className="text-muted">{i.slots.pessoa.nome}</p></div>
+      <div className="dir-player-intro"><p className="dir-eyebrow">{NATUREZA[i.natureza]} · {node.lugar}</p><h2 className="display">{i.def.titulo}</h2><p className="text-muted">{i.slots.pessoa.nome}</p>{i.natureza === 'misterio' && <p className="text-[12.5px] text-muted">Ficção do jogo · as fontes culturais têm classe própria.</p>}</div>
       {erroUI}
       {edge && story.lineFor(edge.id) ? <fieldset className="dir-fieldset" disabled={busy}>
         <Challenge key={i.id + '/' + edge.id} edge={edge} line={story.lineFor(edge.id)!}
@@ -208,16 +244,11 @@ export function Aventuras(props: Props) {
         <p className="dir-pay"><b>Recompensa possível:</b> {[...new Set(i.alternativas.map(f => premios(i.desfechos[f].recompensa)))].join(' ou ')}</p>
       </>}
       {fim && <div className="dir-consequence"><b>{i.estado === 'abandonada' ? 'O que ficou:' : 'O que aconteceu:'}</b><p>{fim.texto}</p>
-        {fim.recompensa && <p className="dir-pay"><b>Recompensa registrada:</b> {premios(fim.recompensa)}</p>}
+        {fim.recompensa && <p className="dir-pay"><b>Recompensa registrada:</b> {premios(fim.recompensa, true)}</p>}
         {fim.gancho && <p className="dir-hook">Fio solto: {fim.gancho.texto}</p>}
         {!fim.recompensa && terminal && <small className="text-muted">Sem perda de itens ou dinheiro.</small>}
       </div>}
-      <details className="dir-details"><summary>De onde veio esta aventura</summary>
-        <p>Família: <code>{i.familia}</code> · versão {i.versao}</p>
-        <p>Padrões: {i.origem.padroes.join(', ') || 'Cena original, sem padrão catalogado.'}</p>
-        <p>Fatos: {i.origem.fatos.join(', ') || 'Cena ficcional, sem afirmação histórica.'}</p>
-        <p>Composição: {i.slots.incidente.nome} × {i.slots.objeto.nome} · {diaPt(i.momento.dia)}</p>
-      </details>
+      <OrigemDaAventura i={i} />
       {i.historico.length > 1 && <details className="dir-details"><summary>Histórico</summary>
         <ul>{i.historico.map((h, j) => <li key={j}>{diaPt(h.dia)} · {h.marco === 'passo' ? i.def.nos.flatMap(n => n.saidas).find(e => e.id === h.edge)?.texto || 'Escolha' : MARCO[h.marco]}{h.texto ? ' — ' + h.texto : ''}</li>)}</ul>
       </details>}
@@ -248,7 +279,7 @@ export function Aventuras(props: Props) {
     <section className="dir-section" aria-label="Arquivadas"><h2 className="display">Arquivadas <small>{arquivos.length}</small></h2>
       {arquivos.length ? arquivos.map(card) : <p className="dir-empty">Guarde uma história para quando tiver vontade de voltar.</p>}</section>
     {ganchos.length > 0 && <section className="dir-news"><h3 className="display">Fios que ficaram</h3>
-      <ul>{ganchos.slice(0, 5).map(g => <li key={g.id}>{g.texto} <small>({g.prontoEm <= dia ? 'a cidade já pode ter novidade' : 'em outra visita'})</small></li>)}</ul></section>}
+      <ul>{ganchos.slice(0, 5).map(g => <li key={g.id}>{g.texto} <small>({g.prontoEm <= dia && (g.prontoNoDiaJogado ?? 0) <= props.recursos.bonds.dia ? 'a cidade já pode ter novidade' : 'em outra visita'})</small></li>)}</ul></section>}
     <section className="dir-section" aria-label="Encerradas"><h2 className="display">Encerradas <small>{encerradas.length}</small></h2>
       {encerradas.length ? (verMais ? encerradas : encerradas.slice(0, 6)).map(card) : <p className="dir-empty">Aqui ficarão as escolhas realizadas e suas consequências.</p>}
       {encerradas.length > 6 && <button className="btn sm ghost" onClick={() => setVerMais(x => !x)}>{verMais ? 'Ver só as recentes' : 'Ver todas as encerradas'}</button>}
