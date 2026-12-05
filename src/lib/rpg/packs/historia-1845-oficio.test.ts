@@ -5,8 +5,9 @@ import { emptyWorld, lembrar, lembranca } from '../bonds'
 import { bonusClasse } from '../classes'
 import { bandIx, hasChunk, unitById } from '../curriculum'
 import { count, emptyInventory } from '../items'
-import { ASSISTED_FROM, ajuda } from '../quest'
-import { efetivos, praticarChave, type SkillLog } from '../skills'
+import { ASSISTED_FROM, ajuda, nodeOf } from '../quest'
+import { SKILLS_PATH, loadSkills, saveSkills } from '../save'
+import { efetivos, nivel, praticar, praticarChave, type SkillLog } from '../skills'
 import { MEMORIA_MUNDO, WORLD_CATALOG, storyOf } from '../stories'
 import { validate } from '../validate'
 import {
@@ -17,12 +18,13 @@ import {
 import {
   ACOES_1845_OFICIO as AO, DICA_TREINO_1845, EXTRATO_1845, LUGAR_ARQUIVO_LENZ,
   MEMORIA_CHAVES_1845, NOS_1845_OFICIO as NO, PISTAS_1845_OFICIO, SKILL_1845_OFICIO,
-  TAREFA_1845_OFICIO, consequencia1845, motivoSkill1845,
+  TAREFA_1845_OFICIO, consequencia1845, motivoSkill1845, passagemTreino1845, praticarVisita1845,
 } from './historia-1845-oficio'
 
 const docs = vi.hoisted(() => new Map<string, unknown>())
 vi.mock('../../store', () => ({
   get: vi.fn(async (path: string) => structuredClone(docs.get(path) ?? null)),
+  put: vi.fn((path: string, data: unknown) => { docs.set(path, structuredClone(data)) }),
   setNow: vi.fn(async (path: string, data: unknown) => { docs.set(path, structuredClone(data)) }),
 }))
 
@@ -259,5 +261,60 @@ describe('Peça de ofício no capítulo de 1845 (#301)', () => {
     expect(carregadoDep.run).toMatchObject({ no: N.voltouDeposito, terminada: true })
     expect(consequencia1845(carregadoDep.run.no, carregadoDep.prov).memoria?.fato).toBe(MEMORIA_CHAVES_1845.deposito)
     expect(evento1845(carregadoDep)).toBeNull()
+  })
+
+  it('treina e persiste Investigação nas ações da rota de ofício com chaves idempotentes (independente e assistida)', async () => {
+    let log: SkillLog = {}
+    const skills = efetivos(log, { 'sk-leserausweis': 1 })
+    expect(nivel(log, 'investigacao')).toBe(0)
+    expect(skills.investigacao).toBe(1)
+
+    const noPosto = entra('A0')
+    // 1ª ação treinável: abrir o livro de carga
+    const edgeLivro = passagemTreino1845(def, noPosto.run, AO.abrirLivro)
+    expect(edgeLivro?.id).toBe(AO.abrirLivro)
+    const noLivro = acaoVisita1845(def, noPosto, AO.abrirLivro, { skills }, agora)
+    log = praticarVisita1845(def, noPosto.run, AO.abrirLivro, log)
+    expect(log.investigacao).toEqual([`${QUEST_1845}:${AO.abrirLivro}`])
+    expect(nivel(log, 'investigacao')).toBe(0)
+
+    // Voltar e reabrir o livro não duplica o treino (idempotente)
+    const voltouPosto = acaoVisita1845(def, noLivro, AO.anotarLivro, { skills }, agora)
+    expect(passagemTreino1845(def, noLivro.run, AO.anotarLivro)).toBeNull()
+    const logReaberto = praticarVisita1845(def, voltouPosto.run, AO.abrirLivro, log)
+    expect(logReaberto).toBe(log)
+
+    // Preparar guia não treina fabricação por fallback de `acao: 'combinar'`
+    const edgePreparar = nodeOf(def, NO.livro).saidas.find(e => e.id === AO.prepararGuia)!
+    expect(passagemTreino1845(def, noLivro.run, AO.prepararGuia)).toBeNull()
+    expect(praticar(log, QUEST_1845, edgePreparar)).toBe(log)
+    const naTarefa = acaoVisita1845(def, noLivro, AO.prepararGuia, { skills }, agora)
+
+    // 2ª ação treinável: confirmar a guia leva Investigação permanente ao nível 1 (mesmo sem a carteirinha)
+    const logIndependente = praticarVisita1845(def, naTarefa.run, AO.encaminhar, log)
+    expect(logIndependente.investigacao).toEqual([`${QUEST_1845}:${AO.abrirLivro}`, `${QUEST_1845}:${AO.encaminhar}`])
+    expect(nivel(logIndependente, 'investigacao')).toBe(1)
+    expect(efetivos(logIndependente).investigacao).toBe(1)
+
+    // Versão assistida (direta ou via ajuda >= ASSISTED_FROM) usa a mesma chave idempotente
+    const logAssistida = praticarVisita1845(def, naTarefa.run, AO.encaminharAjuda, log)
+    expect(logAssistida).toEqual(logIndependente)
+    expect(praticarVisita1845(def, naTarefa.run, AO.encaminharAjuda, logIndependente)).toBe(logIndependente)
+    const naTarefaComAjuda = { ...naTarefa.run, ajuda: { [NO.livro]: ASSISTED_FROM } }
+    expect(passagemTreino1845(def, naTarefaComAjuda, AO.encaminhar)?.id).toBe(AO.encaminharAjuda)
+    expect(praticarVisita1845(def, naTarefaComAjuda, AO.encaminhar, log)).toEqual(logIndependente)
+
+    // Persistência em rpg/skills
+    saveSkills(logIndependente)
+    expect(docs.get(SKILLS_PATH)).toEqual(logIndependente)
+    expect(await loadSkills()).toEqual(logIndependente)
+
+    // Ações da rota base (incluindo cruzar pistas) não alteram skills existentes
+    let base = entra('A0')
+    for (const fonte of [N.aviso, N.porte, N.testemunho]) {
+      base = acaoVisita1845(def, acaoVisita1845(def, base, `${fonte}-abrir`, {}, agora), `${fonte}-anotar`, {}, agora)
+    }
+    expect(passagemTreino1845(def, base.run, A.cruzar)).toBeNull()
+    expect(praticarVisita1845(def, base.run, A.cruzar, log)).toBe(log)
   })
 })

@@ -5,7 +5,7 @@
 import { catalog, type ItemDef } from './items'
 import type { CollectionDef } from './collections'
 import type { ComponentType } from 'react'
-import type { Ctx, QuestDef, Run } from './quest'
+import type { Ctx, Edge, QuestDef, Run } from './quest'
 import { MAP_COLLECTION, PILOT_ITEMS, PILOT_NPCS, pilotQuest, type PilotLevel } from './pilot'
 import { lineFor as pilotLineFor, type PilotLine } from './pilotLines'
 import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna'
@@ -35,6 +35,7 @@ export interface StoryVisitProps {
   onLeave: () => void
   onProgress: (terminada: boolean) => void
   onLembrar?: (npc: string, fato: string) => void
+  onPraticar?: (edge: Edge) => string[] | void
 }
 
 export interface Story {

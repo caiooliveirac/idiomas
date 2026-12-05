@@ -11,8 +11,8 @@ import type { ItemDef } from '../items'
 import type { PilotLevel } from '../pilot'
 import type { PilotLine } from '../pilotLines'
 import type { Provenance } from '../provenance'
-import type { Edge, QNode, Run } from '../quest'
-import { SKILLS } from '../skills'
+import { ASSISTED_FROM, nodeOf, type Edge, type QNode, type QuestDef, type Run } from '../quest'
+import { SKILLS, praticar, type SkillLog } from '../skills'
 import type { Fala, StoryPack } from '../stories'
 
 const prefixo = 'historia-1845-oficio'
@@ -245,6 +245,7 @@ export function nos1845Oficio(): QNode[] {
           texto: 'Preparar a guia de baldeação com Selma Reinacher',
           para: NOS_1845_OFICIO.tarefa,
           marca: [PISTAS_1845_OFICIO.livro],
+          treina: [],
         },
         {
           id: ACOES_1845_OFICIO.anotarLivro,
@@ -330,6 +331,21 @@ export function motivoSkill1845(edge: Edge, bloqueio: string | null): string | n
   if (!bloqueio || !edge.skill) return bloqueio
   const nome = SKILLS.find(s => s.id === edge.skill!.id)?.nome || edge.skill.id
   return `Precisa de ${nome} ${edge.skill.nivel} · treine na aba Ofício (Herr Brandt, Frau Sommer ou Dr. Lenz)`
+}
+
+/** Devolve a passagem executada na visita quando ela declara treino explícito de skill (`Edge.treina`). */
+export function passagemTreino1845(def: QuestDef, run: Run, edgeId: string): Edge | null {
+  const id = edgeId === ACOES_1845_OFICIO.encaminhar && Object.values(run.ajuda).some(n => n >= ASSISTED_FROM)
+    ? ACOES_1845_OFICIO.encaminharAjuda
+    : edgeId
+  const edge = nodeOf(def, run.no).saidas.find(e => e.id === id)
+  return edge?.treina?.length ? edge : null
+}
+
+/** Aplica o treino de skill de uma ação bem-sucedida da visita, preservando as chaves idempotentes de `praticar`. */
+export function praticarVisita1845(def: QuestDef, run: Run, edgeId: string, log: SkillLog): SkillLog {
+  const edge = passagemTreino1845(def, run, edgeId)
+  return edge ? praticar(log, def.id, edge) : log
 }
 
 export interface Consequencia1845 {

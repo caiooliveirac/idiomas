@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { speak, stopSpeaking } from '../../lib/claude'
 import { logEvent } from '../../lib/events'
 import { count } from '../../lib/rpg/items'
-import { ajuda, ASSISTED_FROM, nodeOf } from '../../lib/rpg/quest'
+import { ajuda, ASSISTED_FROM, nodeOf, type Edge } from '../../lib/rpg/quest'
+import { flushDelayed } from '../../lib/store'
 import type { StoryVisitProps } from '../../lib/rpg/stories'
 import {
   ACOES_1845, CANHOTO_1845, FATO_1845, FICCAO_1845, FONTES_1845, NOS_1845, OBSERVACAO_1845, RECUSA_1845,
@@ -10,6 +11,7 @@ import {
 } from '../../lib/rpg/packs/historia-1845'
 import {
   ACOES_1845_OFICIO, DICA_TREINO_1845, NOS_1845_OFICIO, SKILL_1845_OFICIO, memoriaDesfecho1845, motivoSkill1845,
+  passagemTreino1845,
 } from '../../lib/rpg/packs/historia-1845-oficio'
 import { RetornoOficio1845, TarefaOficio1845 } from './Historia1845Oficio'
 import { TapText } from '../WordSheet'
@@ -29,12 +31,13 @@ function registrarLeitura(visita: Visita1845) {
   if (evento) logEvent(evento, 'de')
 }
 
-export default function Historia1845({ story, level, skills, onLeave, onProgress, onLembrar }: StoryVisitProps) {
+export default function Historia1845({ story, level, skills, onLeave, onProgress, onLembrar, onPraticar }: StoryVisitProps) {
   const { def } = story
   const [visita, setVisita] = useState<Visita1845 | null>(null)
   const [passado, setPassado] = useState(false)
   const [ocupada, setOcupada] = useState(false)
   const [erro, setErro] = useState('')
+  const [avisoSkill, setAvisoSkill] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const titulo = useRef<HTMLHeadingElement>(null)
   const foco = passado || visita?.run.terminada ? visita?.run.no : NOS_1845.arquivo
@@ -49,8 +52,12 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
     return () => { aberta = false; void stopSpeaking() }
   }, [def, level, tentativa])
   useEffect(() => { titulo.current?.focus() }, [foco, !!visita])
+  useEffect(() => {
+    window.addEventListener('pagehide', flushDelayed)
+    return () => { window.removeEventListener('pagehide', flushDelayed); flushDelayed() }
+  }, [])
 
-  const salvar = async (proxima: Visita1845) => {
+  const salvar = async (proxima: Visita1845, treino?: Edge | null) => {
     setOcupada(true)
     setErro('')
     try {
@@ -59,6 +66,10 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
       setPassado(salva.run.no !== def.inicio && !salva.run.terminada)
       onProgress(salva.run.terminada)
       registrarLeitura(salva)
+      if (atualizada && treino !== undefined) {
+        const subiu = treino ? onPraticar?.(treino) : undefined
+        setAvisoSkill(Array.isArray(subiu) && subiu.length ? subiu.join(' ') : '')
+      }
       if (salva.run.terminada) {
         const mem = memoriaDesfecho1845(salva.run.no)
         if (mem) onLembrar?.(mem.npc, mem.fato)
@@ -71,7 +82,8 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
   const agir = (id: string) => {
     if (!visita || ocupada) return
     void stopSpeaking()
-    try { void salvar(acaoVisita1845(def, visita, id, { skills })) }
+    const treino = passagemTreino1845(def, visita.run, id)
+    try { void salvar(acaoVisita1845(def, visita, id, { skills }), treino) }
     catch (e) { setErro(e instanceof Error ? e.message : 'Esta ação está indisponível.') }
   }
   const erroVisivel = erro && <p role="alert" className="rounded-lg border p-3 text-sm">{erro}</p>
@@ -127,6 +139,7 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
         <p>{no.objetivo}</p>
         {no.id === NOS_1845.despacho && run.flags.includes(RECUSA_1845) && <p role="status" className="rounded-lg border p-3 text-sm">A caixa 72 voltou à mesa. As pistas anotadas continuam no caderno.</p>}
         {no.id === NOS_1845_OFICIO.livro && <p role="status" className="rounded-lg border p-3 text-sm">Rota de ofício ativa (Investigação {skills.investigacao || 1}): você consegue ler as abreviações do livro de carga.</p>}
+        {avisoSkill && <p role="status" className="rounded-lg border p-3 text-sm">{avisoSkill}</p>}
         {fonte && fonteVisivel(fonte)}
         {no.id === NOS_1845_OFICIO.tarefa && <TarefaOficio1845 level={visita.level} traducao={traducaoVisivel} ocupada={ocupada} onMostrarTraducao={mostrarTraducao}
           onConfirmar={assistida => agir(assistida ? ACOES_1845_OFICIO.encaminharAjuda : ACOES_1845_OFICIO.encaminhar)} />}
