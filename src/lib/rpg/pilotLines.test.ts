@@ -10,6 +10,7 @@ const ALL_PACK_LINES = PACKS.flatMap(p => [...(p.diario || []).map(h => h.id), .
   .flatMap(id => { const s = p.story(id, 'A0'); return s ? s.def.nos.flatMap(n => n.saidas).filter(e => e.desafio).map(e => s.lineFor(e.id)).filter(l => !!l) : [] }))
 import { PAO_LINES } from './packs/misterio-pao'
 import { FAM_LINES } from './packs/familia-hoffmann'
+import { CASA_LINES } from './packs/casa-wohnung'
 import { PILOT_LINES, levelFor, levelForCefr, lineFor, shuffled } from './pilotLines'
 import { UNITS, bandIx, glossForLine, hasChunk, nextUnits, unitById, unitStates } from './curriculum'
 import type { LearningEvent } from '../events'
@@ -78,7 +79,7 @@ describe('falas da missão-piloto', () => {
   })
 
   it('toda unidade do currículo aparece em alguma fala de algum pacote de história', () => {
-    const used = new Set([...PILOT_LINES, ...LUNA_LINES, ...RELOGIO_LINES, ...PAO_LINES, ...FAM_LINES, ...MINKA_LINES, ...ALL_PACK_LINES].flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina]))
+    const used = new Set([...PILOT_LINES, ...LUNA_LINES, ...RELOGIO_LINES, ...PAO_LINES, ...FAM_LINES, ...MINKA_LINES, ...CASA_LINES, ...ALL_PACK_LINES].flatMap(l => [...l.nivel.A0.ensina, ...l.nivel.B1.ensina]))
     expect(UNITS.filter(u => !used.has(u.id)).map(u => u.id)).toEqual([])
   })
 
