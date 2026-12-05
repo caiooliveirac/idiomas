@@ -399,7 +399,7 @@
       "kind": "workstream",
       "owner": "M1 / revisor t5",
       "date": "2026-12-19",
-      "action": "M1 t5 integra partes, troca referência W26 e regenera; verificar com M6/donos RPG os timeouts da base até 12/12; gate final e nova prova até 19/12, sem desabilitar testes",
+      "action": "M1 t5 integra partes, troca referência W26 e regenera; conferir orçamento de testes RPG com M6 até 12/12; gate final e nova prova até 19/12, sem desabilitar testes",
       "proof": [
         ["W26 spec", "docs/missoes-propostas.md"],
         ["D-100", "DECISIONS.md"],
@@ -408,10 +408,13 @@
         ["teste #371", "src/lib/programState.test.ts"],
         ["check completo 9902361 (timeouts RPG)", "docs/evidencias/issue-371/check-timeouts-rpg.txt"],
         ["reteste RPG isolado", "docs/evidencias/issue-371/reteste-rpg.txt"],
-        ["build local D-86", "docs/evidencias/issue-371/build.txt"]
+        ["build local D-86 (primeira rodada)", "docs/evidencias/issue-371/build.txt"],
+        ["harness: correção de timeout", "vitest.config.ts"],
+        ["reteste focal e mesmos 132 arquivos", "docs/evidencias/issue-371/reteste-harness.txt"],
+        ["check e build padrão verdes (b8e0efb)", "docs/evidencias/issue-371/check-build-correcao.txt"]
       ],
       "codigo": "inventário implementado nesta fatia; demais partes em curso",
-      "integrado": "7 testes do inventário verdes; check completo bloqueado por timeouts RPG herdados (ver laudo #371); integração pendente"
+      "integrado": "7 testes do inventário verdes; check e build locais padrão exit 0 (1525 aprovados, 3 skips preexistentes); integração da missão pendente"
     }
   },
   "items": {
@@ -1710,6 +1713,6 @@
   "failure": {
     "description": "Ensaio deliberado na árvore real de #371: substituição temporária de W19 por W99 em W20.depends. Esperado: CLI e teste real vermelhos, sem sobrescrever o relatório; observado: ambos exit 1. Comandos: `node scripts/programa/inventario.mjs --check` e `NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'`. Depois, em W04, acréscimo temporário de uma caixa aberta sem regerar: `--check` exit 1. Logs completos em [falha-W99.txt](../issue-371/falha-W99.txt), [falha-cli-W99.txt](../issue-371/falha-cli-W99.txt) e [falha-contagem.txt](../issue-371/falha-contagem.txt).",
     "output": "$ node scripts/programa/inventario.mjs --check  # W99\ndocs/program-state.json: W20: dependência inexistente: W99\n\nexit code: 1\n$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'\nRUN  v5.1.2 /work/repo\n\n ❯ src/lib/programState.test.ts (7 tests | 1 failed | 6 skipped) 111ms\n   ❯ program-state e inventário do programa (D-100) (7)\n     × valida a árvore real e o inventário versionado byte a byte 81ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/lib/programState.test.ts > program-state e inventário do programa (D-100) > valida a árvore real e o inventário versionado byte a byte\nAssertionError: expected [Function] to not throw an error but 'Error: docs/program-state.json: W20: …' was thrown\n\n- Expected:\nundefined\n\n+ Received:\n\"Error: docs/program-state.json: W20: dependência inexistente: W99\"\n\n ❯ src/lib/programState.test.ts:23:40\n     21|     // Se algum id/spec/dependência estiver incorreto ou o relatório d…\n     22|     // no npm run check sem sobrescrever o relatório e sem acessar a r…\n     23|     expect(() => checkInventory()).not.toThrow()\n       |                                        ^\n     24|   })\n     25|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 6 skipped (7)\n   Start at  03:43:50\n   Duration  1.22s (tests 42%, import 35%, transform 16%, worker 7%)\n\n\nexit code: 1\n$ node scripts/programa/inventario.mjs --check  # caixa temporária\ndocs/evidencias/issue-366/inventario.md: desatualizado; rode node scripts/programa/inventario.mjs e versione o resultado\n\nexit code: 1",
-    "restoration": "As duas mutações foram desfeitas byte a byte (finally; `git diff --exit-code -- docs/program-state.json docs/specs/W04-mineracao.md` sem alterações, antes das reconciliações posteriores). CLI `--check` voltou a 0. Os testes desta fatia passam; o check completo encontrou timeouts herdados de RPG, registrados com dono/data em [issue-371](../issue-371/README.md), junto da versão D-86 do build local. Não há W99 nem caixa fictícia nos arquivos ativos. Build local independente saiu 0 em b48b1ca, meta idiomas-build: b48b1ca-c00b6fc0bf (site); o HTML do Artifact local não tem o meta do SW por design. Não se afirma disponibilidade/uso, nem check completo verde."
+    "restoration": "As duas mutações foram desfeitas byte a byte (finally; `git diff --exit-code -- docs/program-state.json docs/specs/W04-mineracao.md` sem alterações, antes das reconciliações posteriores). CLI `--check` voltou a 0. Os timeouts herdados de RPG da primeira rodada ficam registrados em [issue-371](../issue-371/README.md). Na correção b8e0efb, o harness aplica 30 s somente a stories.test.ts e relogio.test.ts, conforme precedente #365/2054d07; nenhum teste/asserção removido ou código de produto alterado. Mesmos 132 arquivos, 1525 testes aprovados e 3 skips preexistentes; [npm run check && npm run build](../issue-371/check-build-correcao.txt) exit 0, meta idiomas-build: b8e0efb-560899e9b3 (site); o HTML do Artifact local não tem o meta do SW por design. O ensaio W99 foi repetido no projeto unit após mudar o harness: [teste vermelho (exit 1)](../issue-371/falha-W99-correcao.txt), restaurado byte a byte; D-70 e inventário verdes. Não há W99 nem caixa fictícia nos arquivos ativos. Não se afirma disponibilidade/uso nem integração da missão."
   }
 }

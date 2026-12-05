@@ -65,7 +65,7 @@ O teste roda com o Vitest padrão, sem tocar `package.json`, runner de navegador
 
 O primeiro `npm run check && npm run build` saiu 1 no typecheck: o projeto utiliza os tipos mínimos de Node de `src/node-test.d.ts`, que não expõem criação/remoção de diretórios e os módulos path/os/url ([saída inicial](check-inicial-typecheck.txt)). Sem editar as declarações existentes nem acrescentar dependência, movi a preparação/limpeza das fixtures para [inventario-fixture.mjs](../../../scripts/programa/inventario-fixture.mjs), importado somente pelo novo teste. O teste principal e as asserções continuam iguais; 7/7 passaram e a prova W99 foi repetida (saída 1), restaurada e incorporada no inventário.
 
-### Achado do check completo (fora desta fatia)
+### Achado do check completo (histórico da primeira rodada)
 
 Com Node v24.23.0 e runner padrão, `npm run check && npm run build` em `9902361` chegou ao Vitest (TypeScript/lint OK), porém saiu 1; **2 arquivos falharam, 130 passaram, 1523 testes passaram, 3 foram pulados pela suíte**. O build não foi iniciado pelo encadeamento `&&`. [Saída completa](check-timeouts-rpg.txt).
 
@@ -80,15 +80,35 @@ git diff --exit-code e6aecee HEAD -- src/lib/rpg
 NO_COLOR=1 npx vitest run src/lib/rpg/relogio.test.ts src/lib/rpg/stories.test.ts
 NODE_OPTIONS=--max-semi-space-size=128 NO_COLOR=1 npx vitest run src/lib/rpg/stories.test.ts
 ```
-O diff da área RPG é vazio. Logs: [reteste isolado](reteste-rpg.txt), [diagnóstico GC](reteste-rpg-gc.txt). Timeout não é prova de softlock nem de ausência dele. Os testes/asserções da suíte não foram desabilitados, modificados ou afrouxados; nenhum arquivo de produto foi editado. Falta a correção ou prova de desempenho no runner autorizado pelos donos da frente; **o aceite comum de check inteiro verde permanece bloqueado** nesta máquina. O build é verificado independentemente para registrar D-86, sem declarar o comando conjunto verde.
+O diff da área RPG é vazio. Logs: [reteste isolado](reteste-rpg.txt), [diagnóstico GC](reteste-rpg-gc.txt). Timeout não é prova de softlock nem de ausência dele. Os testes/asserções da suíte não foram desabilitados, modificados ou afrouxados; nenhum arquivo de produto foi editado. Naquela rodada, o aceite comum ficou bloqueado, e o build foi verificado independentemente para registrar D-86. A rodada de correção abaixo supersede esse resultado.
 
-### Build local e D-86
+### Build local e D-86 (primeira rodada)
 
 Executado isoladamente `npm run build` em `b48b1ca` (árvore rastreada limpa): **exit 0**. [Saída integral e leitura do meta](build.txt).
 
 - Site: `<meta name="idiomas-build" content="b48b1ca-c00b6fc0bf">`; `dist/index.html` 3.575.563 bytes.
 - `dist/artifact.html` 9.142.689 bytes, hash curto D-86 `b48b1ca` embutido no bundle. A ausência do meta de SW no HTML do Artifact é esperada: `scripts/artifact.mjs:7` o remove deliberadamente. Não há teste do runtime real nesta fatia. Os bytes são identificação deste build, não baseline de desempenho de M1 t3.
 - Reexecutados os testes próprios e D-70 juntos: **32/32** (7 novos + 25 existentes), [log](testes-inventario.txt). Inventário `--check` voltou a exit 0 após cada sabotagem e depois do build. O registro posterior de evidências é documental; versão de build acima corresponde ao commit efetivamente compilado.
-- Implementado: script, notas, correções e teste. Validado no fluxo local do portão: geração idêntica e detecção negativa. Integrado: commits na branch desta parte, não mergeados. Disponível/publicado e uso real: **sem evidência**. Check inteiro vermelho pelo achado RPG acima, não declarado aceito.
+- Implementado: script, notas, correções e teste. Validado no fluxo local do portão: geração idêntica e detecção negativa. Integrado: commits na branch desta parte, não mergeados. Disponível/publicado e uso real: **sem evidência**. Check inteiro vermelho naquela rodada pelo achado RPG acima, não declarado aceito.
 
-SHA-256 final, duas gerações idênticas: `87504180b633ce8cc49799483c994afd99c63db47dd74029639ea5ff13702db5`. Após registrar a versão D-86, o teste direcionado e D-70 continuaram verdes ([saída final](testes-finais.txt)).
+SHA-256 naquela rodada, duas gerações idênticas: `87504180b633ce8cc49799483c994afd99c63db47dd74029639ea5ff13702db5`. Após registrar a versão D-86, o teste direcionado e D-70 continuaram verdes ([saída final](testes-finais.txt)).
+
+### Rodada de correção — check completo verde
+
+O novo retorno do orquestrador confirmou o timeout de `stories.test.ts:19` (131 arquivos verdes, 1 vermelho). A consulta ao histórico local encontrou a correção análoga na #365: `2054d07` adota prazo de 30 s somente nas validações exaustivas de StoryPacks e relógio; `f90bb6a` registra o check verde dessa frente. Esses commits ainda não são ancestrais de `mission/366` nesta cópia. O laudo da #365 observa que esse teste de contrato não é um benchmark de 5 s.
+
+Como o código e os testes RPG em `src/**` são somente leitura em M1, o commit `b8e0efb` aplica o mesmo orçamento finito no harness existente, `vitest.config.ts`: projeto `rpg-exaustivo` com 30 s apenas para `stories.test.ts` e `relogio.test.ts`; projeto `unit` com o prazo padrão de 5 s, glob original e exclusões padrão do Vitest mais os dois arquivos, que são executados no outro projeto. Ambos usam o mesmo ambiente Node. Nenhuma asserção, grafo, nível, cenário, código do validador, regra D-70 ou arquivo de produto foi alterado. Não há retries, skips novos, timeout ilimitado ou dependência nova.
+
+| Comando / ensaio | Esperado × observado |
+|---|---|
+| `NO_COLOR=1 node_modules/.bin/vitest list --filesOnly`, antes/depois, normalizando o prefixo do projeto | 132 caminhos idênticos, sem duplicatas; 130 no projeto unit e 2 no RPG (diff exit 0) |
+| `NO_COLOR=1 npx vitest run src/lib/programState.test.ts src/lib/specs.test.ts src/lib/rpg/stories.test.ts src/lib/rpg/relogio.test.ts --reporter=verbose` | 48/48; as validações exaustivas passaram em 9005 ms (histórias) e 3674 ms (relógio) |
+| `NO_COLOR=1 npm run check && NO_COLOR=1 npm run build` | **exit 0**: TypeScript, lint, 132/132 arquivos, 1525 testes aprovados e 3 skips preexistentes (1528 total), Vitest em 164,83 s; build do site, SW e Artifact OK |
+| `NO_COLOR=1 npx vitest run src/lib/programState.test.ts -t 'valida a árvore real'`, com W20 → W99 temporário | Exit 1 com `W20: dependência inexistente: W99`; restauração dos bytes originais em `finally` e diff vazio |
+| Duas gerações do inventário, `sha256sum`, `--check`, `NO_COLOR=1 npx vitest run src/lib/programState.test.ts src/lib/specs.test.ts` após a atualização documental | Bytes idênticos; check exit 0; 32/32 testes aprovados |
+
+Saídas: [descoberta e reteste focal](reteste-harness.txt), [check e build completos](check-build-correcao.txt), [prova W99 repetida](falha-W99-correcao.txt) e [reteste final D-70 e inventário](reteste-gate-correcao.txt).
+
+D-86 na árvore compilada `b8e0efb`, Node v24.23.0: site `<meta name="idiomas-build" content="b8e0efb-560899e9b3">` (3.575.563 bytes); Artifact local 9.142.689 bytes (abaixo de 16 MB, meta do SW removido por design). O SHA-256 do inventário final desta rodada é `ee9f7ccc6023c2e0ac22179abb3ae28ce2e36da015d813720331f3b06c434039`. O ajuste de prazo não é uma melhora de desempenho do RPG; a duração dos validadores continua explícita.
+
+**Estado atual:** implementado, portão de inventário e verificação completa locais verdes; integração da missão ainda pendente, disponibilidade e uso real sem evidência. M1 t5 deve verificar com os donos RPG/M6 até 12/12 se o orçamento continua adequado; quando os prazos específicos da #365 entrarem na base, reavaliar a necessidade do projeto separado, preservando todos os testes. Não foi feito merge nem deploy. Os demais handoffs (spec W26, integração t5 e conferências físicas) continuam válidos.

@@ -1,0 +1,80 @@
+$ git rev-parse --short HEAD (antes)
+bbe650a
+$ NO_COLOR=1 node_modules/.bin/vitest list --filesOnly > /tmp/371-files-before.txt
+$ git rev-parse --short HEAD (depois)
+b8e0efb
+$ NO_COLOR=1 node_modules/.bin/vitest list --filesOnly > /tmp/371-files-after.txt
+$ sed 's/^\[[^]]*\] //' /tmp/371-files-after.txt | sort > /tmp/371-files-after-sorted.txt
+$ sort /tmp/371-files-before.txt > /tmp/371-files-before-sorted.txt
+$ diff -u /tmp/371-files-before-sorted.txt /tmp/371-files-after-sorted.txt
+exit code: 0
+$ wc -l /tmp/371-files-{before,after}-sorted.txt
+ 132 /tmp/371-files-before-sorted.txt
+ 132 /tmp/371-files-after-sorted.txt
+ 264 total
+$ sort -u /tmp/371-files-after-sorted.txt | wc -l
+132
+$ grep "^\[rpg-exaustivo\]" /tmp/371-files-after.txt
+[rpg-exaustivo] src/lib/rpg/relogio.test.ts
+[rpg-exaustivo] src/lib/rpg/stories.test.ts
+$ git diff --exit-code e6aecee HEAD -- src/lib/rpg/ server/ scripts/pwa/ package.json
+exit code: 0
+$ NO_COLOR=1 npx vitest run src/lib/programState.test.ts src/lib/specs.test.ts src/lib/rpg/stories.test.ts src/lib/rpg/relogio.test.ts --reporter=verbose
+
+ RUN  v5.1.2 /work/repo
+
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > a feira das descobertas > passa no validador: sem skill, sem evento, sem dinheiro, sem NPC; e o evento acabar no meio não prende 3674ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > a feira das descobertas > o caminho mínimo: pedir à vizinha, manual da oficina, guardar em casa 2ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > a feira das descobertas > investigar muda o resultado: descobrir a oficina abre o bisneto, a réplica fiel e a exposição 1ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > a feira das descobertas > skill abre rota a mais: Avaliação acha o original e vende melhor; sem ela a opção não aparece 2ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > a feira das descobertas > a banca do visitante só existe no evento; dinheiro de menos bloqueia com motivo 0ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > a feira das descobertas > falas: todo desafio tem fala, NPC conhecido, unidades no texto, i+1 e porquê por opção 17ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > a feira das descobertas > todo fato lembrado tem fala de memória 1ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > skills, calendário e procedência > skill conta ação distinta uma vez (com ou sem ajuda) e sobe por limiar 4ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > skills, calendário e procedência > o mercado de Natal fica ativo na janela e em reprise fora dela 3ms
+ ✓ |rpg-exaustivo| src/lib/rpg/relogio.test.ts > skills, calendário e procedência > procedência registra a primeira vez e não reescreve 1ms
+ ✓ |rpg-exaustivo| src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > ids de pacote, item e NPC não colidem entre frentes 9ms
+ ✓ |rpg-exaustivo| src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock 9005ms
+ ✓ |rpg-exaustivo| src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > todo NPC citado numa quest existe no elenco 18ms
+ ✓ |rpg-exaustivo| src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > toda passagem com desafio tem fala A0 e B1 coerente, na língua do desafio, com unidades do currículo 101ms
+ ✓ |rpg-exaustivo| src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > elenco único: o mesmo nome não pode ser duas pessoas (ids diferentes), nem repetir moradores do mundo 3D 1ms
+ ✓ |rpg-exaustivo| src/lib/rpg/stories.test.ts > pacotes de história (StoryPack) > o diário e os vínculos saem da soma dos pacotes 3ms
+ ✓ |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > valida a árvore real e o inventário versionado byte a byte 139ms
+ ✓ |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > rejeita spec inexistente mesmo com outras specs válidas 10ms
+ ✓ |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > rejeita dependência inexistente e aceita referência adiante 8ms
+ ✓ |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > rejeita id repetido, mesmo com specs distintas 9ms
+ ✓ |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > conta listas, sublistas e primeira coluna de tabelas; ignora código e exemplos 8ms
+ ✓ |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > inclui subpastas Markdown; alteração de caixa invalida o arquivo salvo, sem regravar 33ms
+ ✓ |unit| src/lib/programState.test.ts > program-state e inventário do programa (D-100) > atribui W24 pelo registro e conta separadamente a seção provisória M1 29ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W01-eventos.md 6ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W02-fsrs-agenda.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W03-lexico.md 6ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W04-mineracao.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W05-formatos-minijogos.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W06-cenarios.md 2ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W07-cenas-visuais.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W08-gamificacao.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W09-dominio-diretor.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W10-dados-linguisticos.md 2ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W11-fala.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W12-api-agentes.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W13-cefr-experimentos.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W15-costura.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W16-parciais.md 2ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W17-pendencias.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W18-postergados.md 1ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W19-sync-voz.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W20-corpus-engine.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W21-mundo-3d.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W22-mundo-conectado.md 4ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W22-pwa.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W23-hud-jogo.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > W25-roadmap-fronteira.md 0ms
+ ✓ |unit| src/lib/specs.test.ts > specs seguem a regra de ciclos e repositórios (I-75, D-70) > contagem 2ms
+
+ Test Files  4 passed (4)
+      Tests  48 passed (48)
+   Start at  03:56:05
+   Duration  18.30s (tests 80%, transform 16%, import 3%)
+
+exit code: 0
