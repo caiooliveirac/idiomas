@@ -60,6 +60,7 @@ describe('sorteio do figurante', () => {
     expect([...shirts('de')].filter(c => shirts('es').has(c))).toHaveLength(0)
     expect(shirts('ja')).toEqual(shirts('ko')) // sem paleta própria: neutra
     expect(sat(HAIR.ruivo)).toBeLessThan(sat([0.62, 0.24, 0.09]) - 0.1)
+    expect(sat(HAIR.ruivo)).toBeLessThan(sat([0.5, 0.26, 0.14]) - 0.05) // o acobreado ainda saiu laranja no modelo real
     expect(HAIR.ruivo[0]).toBeGreaterThan(HAIR.ruivo[1] * 1.6) // ainda é ruivo
   })
 

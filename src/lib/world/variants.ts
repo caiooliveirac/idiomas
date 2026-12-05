@@ -16,9 +16,9 @@ export const REGIONS = 7
 export const BASES = ['baker', 'base_m', 'base_old', 'base_young'] as const
 export type BaseId = (typeof BASES)[number]
 
-/** Cabelo. Grisalho fica fora até haver textura de fios; o ruivo é um acobreado (o do teste offline saiu saturado demais). */
+/** Cabelo. Grisalho fica fora até haver textura de fios; o ruivo é um acaju (o do teste offline e o acobreado 0,5 0,26 0,14 saíram laranja no modelo real). */
 export const HAIR: Record<string, Rgb> = {
-  preto: [0.07, 0.06, 0.06], castanho: [0.25, 0.15, 0.09], ruivo: [0.5, 0.26, 0.14], loiro: [0.74, 0.6, 0.38],
+  preto: [0.07, 0.06, 0.06], castanho: [0.25, 0.15, 0.09], ruivo: [0.42, 0.23, 0.15], loiro: [0.74, 0.6, 0.38],
 }
 /** Pele: 4 tons. */
 export const SKIN: Record<string, Rgb> = {
