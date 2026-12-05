@@ -147,8 +147,8 @@ function install() {
       })
     },
     finish() {
+      // Só gl.finish(): no SwiftShader, readPixels num canvas com antialias não termina.
       gl.finish()
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
     },
   }
   const setPose = (rig, pose) => {
@@ -264,6 +264,7 @@ async function lap({ frames, warm, post }) {
     return { jogo: true, post, foco: [x, z], cam: { fov: 50, pos: [x + Math.sin(yaw) * r, 1.4 + h, z + Math.cos(yaw) * r], look: [x, 1.3, z] } }
   }
   for (let i = 0; i < warm; i++) { cego.spec = at(0); await cego.next(); cego.finish() }
+  console.log('cego percurso aquecido')
   const times = [], calls = [], triangles = []
   let prev = performance.now()
   for (let i = 0; i < frames; i++) {
@@ -550,7 +551,7 @@ report.metodo = {
   orcamentos: { personagem138: contract.character, regiaoW22Leve: contract.light, regiaoW22Alto: contract.high },
   fotos: 'Qualidade Alto no perfil de toque do motor (sombra ligada, sem pós-processamento), desenhadas a 1,5× e reduzidas ao tamanho final; luz fixa do motor (sol e céu da Altstadt); Idle parado em t = 0,4 s. Avatar, moradores do kit comum e etiquetas ocultos.',
   video: 'Quadro a quadro em tempo de animação (12 qps, 480 × 360, Alto com sombra e sem pós), mesma trilha leste–oeste e mesma câmera lateral; não mede fluidez do aparelho.',
-  percurso: 'Volta elíptica de ' + lapFrames + ' quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish() e readPixels. Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).',
+  percurso: 'Volta elíptica de ' + lapFrames + ' quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish(). Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).',
   memoriaDeTextura: 'Estimativa: largura × altura × 4 bytes (8 em meio-float) × 4/3 quando há mipmaps, por imagem única; não inclui alvos de renderização.',
 }
 writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n')

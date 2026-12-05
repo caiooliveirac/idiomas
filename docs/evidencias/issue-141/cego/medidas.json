@@ -1,0 +1,268 @@
+{
+  "letras": {
+    "Y": {
+      "disponivel": false,
+      "nota": "A rota desta letra terminou sem GLB; não há capturas nem medidas."
+    },
+    "Z": {
+      "disponivel": false,
+      "nota": "A rota desta letra terminou sem GLB; não há capturas nem medidas."
+    },
+    "X": {
+      "disponivel": true,
+      "arquivo": {
+        "glbBytes": 836516,
+        "texturasBytes": 541786,
+        "texturasNoArquivo": 20,
+        "formatosDeTextura": [
+          "image/webp"
+        ],
+        "triangulosTodasAsPecas": 18907,
+        "primitivasNoArquivo": 16,
+        "materiais": 11,
+        "ossos": 53,
+        "clipes": [
+          "Idle",
+          "Interact",
+          "Roll",
+          "Run",
+          "Walk",
+          "Wave"
+        ],
+        "extensoes": [
+          "KHR_mesh_quantization",
+          "EXT_meshopt_compression",
+          "KHR_texture_transform",
+          "EXT_texture_webp"
+        ]
+      },
+      "elenco": {
+        "semente": "altstadt-141",
+        "moradores": [
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "calca",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "calca",
+            "color": "#56758a"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "saia",
+            "color": "#668069"
+          },
+          {
+            "body": "base",
+            "hair": "rabo",
+            "outfit": "saia",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "saia",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "chanel",
+            "outfit": "saia",
+            "color": "#56758a"
+          }
+        ],
+        "retratada": 6
+      },
+      "troca": {
+        "troca": true,
+        "mesmoEsqueleto": true,
+        "pecasMudaramNosSeis": true,
+        "ossosPorMorador": 53,
+        "antes": [
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "calca",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "calca",
+            "color": "#56758a"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "saia",
+            "color": "#668069"
+          },
+          {
+            "body": "base",
+            "hair": "rabo",
+            "outfit": "saia",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "saia",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "chanel",
+            "outfit": "saia",
+            "color": "#56758a"
+          }
+        ],
+        "depois": [
+          {
+            "body": "rosto-fino",
+            "hair": "chanel",
+            "outfit": "saia",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "chanel",
+            "outfit": "saia",
+            "color": "#56758a"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "chanel",
+            "outfit": "calca",
+            "color": "#668069"
+          },
+          {
+            "body": "base",
+            "hair": "chanel",
+            "outfit": "calca",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "chanel",
+            "outfit": "calca",
+            "color": "#668069"
+          },
+          {
+            "body": "rosto-fino",
+            "hair": "rabo",
+            "outfit": "calca",
+            "color": "#56758a"
+          }
+        ]
+      },
+      "censo": {
+        "cena": {
+          "triangulos": 63787,
+          "primitivas": 261,
+          "texturas": 109,
+          "maiorTexturaPx": 1024,
+          "memoriaTexturaBytes": 86399199
+        },
+        "personagem": {
+          "triangulos": 7001,
+          "primitivas": 8,
+          "texturas": 14,
+          "maiorTexturaPx": 512,
+          "memoriaTexturaBytes": 18524838
+        },
+        "seisMoradores": {
+          "triangulos": 42003,
+          "primitivas": 48,
+          "texturas": 20,
+          "maiorTexturaPx": 512,
+          "memoriaTexturaBytes": 26913444
+        },
+        "todasAsPecas": {
+          "triangulos": 19079,
+          "primitivas": 17,
+          "texturas": 20,
+          "maiorTexturaPx": 512,
+          "memoriaTexturaBytes": 26913444
+        }
+      },
+      "video": {
+        "fps": 12,
+        "segundos": 13.09,
+        "quadros": 157,
+        "resolucao": [
+          480,
+          360
+        ],
+        "sequencia": [
+          {
+            "clipe": "idle",
+            "inicio": 0,
+            "segundos": 2,
+            "velocidade": 0
+          },
+          {
+            "clipe": "walk",
+            "inicio": 2,
+            "segundos": 3,
+            "velocidade": 2
+          },
+          {
+            "clipe": "run",
+            "inicio": 5,
+            "segundos": 2,
+            "velocidade": 5.2
+          },
+          {
+            "clipe": "roll",
+            "inicio": 7,
+            "segundos": 1.51,
+            "velocidade": 4
+          },
+          {
+            "clipe": "wave",
+            "inicio": 8.51,
+            "segundos": 2.54,
+            "velocidade": 0
+          },
+          {
+            "clipe": "interact",
+            "inicio": 11.05,
+            "segundos": 2.04,
+            "velocidade": 0
+          }
+        ]
+      }
+    }
+  },
+  "metodo": {
+    "roteiro": "node scripts/world/cego_199.mjs",
+    "semente": "altstadt-141",
+    "orcamentos": {
+      "personagem138": {
+        "bytes": 3000000,
+        "triangles": 25000
+      },
+      "regiaoW22Leve": {
+        "bytes": 3000000,
+        "triangles": 60000,
+        "draws": 80,
+        "textureBytes": 24000000
+      },
+      "regiaoW22Alto": {
+        "bytes": 5000000,
+        "triangles": 150000,
+        "draws": 140,
+        "textureBytes": 48000000
+      }
+    },
+    "fotos": "Qualidade Alto no perfil de toque do motor (sombra ligada, sem pós-processamento), desenhadas a 1,5× e reduzidas ao tamanho final; luz fixa do motor (sol e céu da Altstadt); Idle parado em t = 0,4 s. Avatar, moradores do kit comum e etiquetas ocultos.",
+    "video": "Quadro a quadro em tempo de animação (12 qps, 480 × 360, Alto com sombra e sem pós), mesma trilha leste–oeste e mesma câmera lateral; não mede fluidez do aparelho.",
+    "percurso": "Volta elíptica de 120 quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish() e readPixels. Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).",
+    "memoriaDeTextura": "Estimativa: largura × altura × 4 bytes (8 em meio-float) × 4/3 quando há mipmaps, por imagem única; não inclui alvos de renderização."
+  }
+}
