@@ -84,6 +84,14 @@ export function Missoes({ lang, runs, inv, expanded, onToggle, onPlay }: {
               const run = runs[m.id]
               const estado = run ? estadoMissao(m, run, inv) : null
               const acao = estado === 'concluída' ? 'Ver conclusão' : estado === 'em andamento' ? 'Continuar missão' : 'Iniciar missão'
+              if (run?.terminada) return <article key={m.id} data-missao={m.id} className="card border rounded-xl p-2.5 flex items-center justify-between gap-2 min-w-0">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] text-muted">{m.tipo} · <span aria-label="Estado: concluída" className="font-semibold">Concluída</span></p>
+                  <h3 className="display text-[16px] leading-tight" title={m.nome}>{m.nome.split(' — ')[0]}</h3>
+                  <p className="text-[11.5px] text-muted truncate" title={m.finais[run.no]}>{m.finais[run.no]}</p>
+                </div>
+                <button className="btn sm shrink-0" aria-label={acao + ': ' + m.nome} onClick={() => onPlay(m.id)}>Ver conclusão</button>
+              </article>
               return <article key={m.id} data-missao={m.id} className="card border rounded-xl p-2.5 grid gap-1.5 min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -94,8 +102,8 @@ export function Missoes({ lang, runs, inv, expanded, onToggle, onPlay }: {
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <details className="text-[12.5px] min-w-0 flex-1">
-                    <summary className="cursor-pointer">{estado === 'concluída' ? 'Caminho concluído' : 'Caminhos e recompensa'}</summary>
-                    {run?.terminada ? <p>{m.finais[run.no]}</p> : <ul className="list-disc pl-4">{m.caminhos.map(c => <li key={c}>{c}</li>)}</ul>}
+                    <summary className="cursor-pointer">Caminhos e recompensa</summary>
+                    <ul className="list-disc pl-4">{m.caminhos.map(c => <li key={c}>{c}</li>)}</ul>
                     <p><b>Recompensa:</b> {m.recompensas}</p>
                   </details>
                   <button className="btn sm" aria-label={acao + ': ' + m.nome} disabled={!run} onClick={() => onPlay(m.id)}>{acao}</button>

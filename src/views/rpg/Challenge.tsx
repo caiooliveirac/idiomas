@@ -10,11 +10,7 @@ import type { Edge } from '../../lib/rpg/quest'
 import { WORLD_NPCS } from '../../lib/rpg/stories'
 
 import { byCode } from '../../lib/languages'
-
-export const respostaIgual = (a: string, b: string) => {
-  const normalizar = (t: string) => t.normalize('NFC').toLocaleLowerCase('fr').replace(/[’‘]/g, "'").replace(/[.!?,;:]+$/, '').trim().replace(/\s+/g, ' ')
-  return normalizar(a.trim()) === normalizar(b.trim())
-}
+import { respostaIgual } from '../../lib/rpg/packs/missoes/evidencia'
 
 export function Challenge({ edge, line, states, hasHelp, helpLevel, missionHelp, priorAssisted = false, priorErrors = 0, onAssist = () => {}, onWrong = () => {}, onDone, onBack }: { edge: Edge; line: PilotLine; states: Map<string, UnitState>; hasHelp: boolean; helpLevel: number; missionHelp?: { text: string; next: () => void }; priorAssisted?: boolean; priorErrors?: number; onAssist?: () => void; onWrong?: () => void; onDone: (assisted: boolean, tentativas: number, unidades: string[], formato?: 'digitada' | 'escolha') => void; onBack: () => void }) {
   const lvl = levelFor(line, app.global.langs[line.lingua]?.level, states)
@@ -36,7 +32,8 @@ export function Challenge({ edge, line, states, hasHelp, helpLevel, missionHelp,
   const [tapped, setTapped] = useState(false)
   const who = line.npc ? WORLD_NPCS[line.npc] : null
   const play = () => speak([{ text: v.fala, voice: line.npc ? `npc:${line.npc}` : undefined, language: line.lingua }], line.lingua).catch(() => {})
-  useEffect(() => { if (line.modalidade === 'ouvir' || line.modalidade === 'falar') play() }, [edge.id])
+  const temVoz = line.modalidade !== 'ler' && !line.respostaDigitada
+  useEffect(() => { if (temVoz) play() }, [edge.id])
   // em escuta, ver o texto já é ajuda: a evidência sai como assistida
   // abrir o painel de uma palavra (tradução, IA) também é ajuda; o registro persiste se o jogador voltar ou recarregar
   const assisted = priorAssisted || glosado || (line.respostaDigitada && escolha && !digitouCerto) || tapped || (line.modalidade === 'ouvir' && showText)
@@ -49,13 +46,13 @@ export function Challenge({ edge, line, states, hasHelp, helpLevel, missionHelp,
 
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : line.modalidade === 'escrever' ? 'Recado escrito' : line.modalidade === 'ouvir' ? 'Escuta' : 'Você fala'} · {byCode(line.lingua).pt.toLowerCase()} · {line.modalidade} · {lvl}</p>
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : line.modalidade === 'escrever' ? 'Recado escrito' : line.modalidade === 'ouvir' ? 'Escuta' : 'Você fala'} · {byCode(line.lingua).pt.toLowerCase()} · {missionHelp && line.modalidade === 'falar' ? 'escolha de fala' : line.modalidade} · {lvl}</p>
       <div className="card p-3">
         {showText ? (tappable ? <div onClickCapture={e => { if ((e.target as HTMLElement).closest?.('.w')) { setTapped(true); onAssist() } }} onKeyDownCapture={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).closest?.('.w')) { setTapped(true); onAssist() } }}><TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
           : <p className="text-muted">Escute com atenção.</p>}
         {glosado && <p className="text-[13.5px] text-muted mt-1">{v.glosa}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
-          {(line.modalidade === 'falar' || line.modalidade === 'ouvir') && <button className="btn sm" onClick={play}><Icon n="sound" size={16} /> Ouvir de novo</button>}
+          {temVoz && <button className="btn sm" onClick={play}><Icon n="sound" size={16} /> Ouvir de novo</button>}
           {!showText && <button className="btn sm ghost" onClick={() => { setShowText(true); if (line.modalidade === 'ouvir') onAssist() }}>Ver o texto</button>}
           {!glosado && hasHelp && <button className="btn sm ghost" onClick={() => { setHelped(true); setShowText(true); onAssist() }}>Mostrar tradução</button>}
         </div>
@@ -84,7 +81,7 @@ export function Challenge({ edge, line, states, hasHelp, helpLevel, missionHelp,
         {order.map(i => (
           <button key={i} lang={line.modalidade === 'falar' || line.modalidade === 'escrever' ? line.lingua : undefined} style={{ whiteSpace: 'normal' }} className={'btn text-left justify-start min-w-0' + (right && i === v.certa ? ' y' : '')} disabled={(right && i !== v.certa) || wrong.includes(i)} aria-pressed={right && i === v.certa}
             onClick={() => { if (right) return; if (i === v.certa) setRight(true); else { setWrong([...wrong, i]); onWrong() } }}>
-            <span>{v.opcoes[i]}{glosado && v.opcoesGlosa && <span className="block text-[12.5px] text-muted">{v.opcoesGlosa[i]}</span>}</span>
+            <span>{v.opcoes[i]}{glosado && v.opcoesGlosa && <span className="block text-[12.5px] text-muted" style={missionHelp ? { color: 'inherit', opacity: .86 } : undefined}>{v.opcoesGlosa[i]}</span>}</span>
           </button>
         ))}
       </div>}

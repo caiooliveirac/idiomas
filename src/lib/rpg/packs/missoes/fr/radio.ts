@@ -6,7 +6,7 @@ import type { Npc } from '../../../stories'
 import { SAINT_CLAIRE, H, comAjuda, type MissaoDef } from '../tipos'
 
 const id = 'ms-fr-radio'
-const nome = 'On change de salle — Mudança de local'
+const nome = 'On change de lieu — Mudança de local'
 const { lingua, regiao } = SAINT_CLAIRE
 const npcs: Record<string, Npc> = {
   'sc-yasmine': { nome: 'Yasmine', papel: 'treinadora do ginásio', lingua },

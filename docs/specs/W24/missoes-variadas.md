@@ -45,4 +45,25 @@ Crítica: dez cartões em lista única exigem muita rolagem no celular, e a etiq
 
 **Evidências locais:** [dez contratempos](../../evidencias/issue-391/README.md) e [roteiros, enumeração e capturas complementares da t2](../../evidencias/issue-409/README.md). As cinco primeiras missões foram reexecutadas na UI junto das novas missões para verificar os dez cartões após o agrupamento e atualizar a microcopy das capturas.
 
-**Próxima ação / pendências:** t3 (#415) concluída: as dez missões foram jogadas em 25 rotas no navegador (A0/B1, celular/desktop, com recargas e reparos), com correções de evidência assistida, desafios linguísticos obrigatórios em troca/investigação/encomenda, alemão/glosas, botão Fechar móvel, testes e recaptura das 10 telas em [issue-391](../../evidencias/issue-391/README.md) e [issue-415](../../evidencias/issue-415/README.md). A publicação/integração é do orquestrador; aprendizagem humana, revisão de falante nativo, áudio online e FPS em aparelho físico continuam não comprovados. Este lote autoral é intencionalmente alemão/Freiburg; os outros 24 cadernos não recebem essas missões.
+**Próxima ação / pendências:** t3 (#415) concluída: as dez missões foram jogadas em 25 rotas no navegador (A0/B1, celular/desktop, com recargas e reparos), com correções de evidência assistida, desafios linguísticos obrigatórios em troca/investigação/encomenda, alemão/glosas, botão Fechar móvel, testes e recaptura das 10 telas em [issue-391](../../evidencias/issue-391/README.md) e [issue-415](../../evidencias/issue-415/README.md). A publicação/integração é do orquestrador; aprendizagem humana, revisão de falante nativo, áudio online e FPS em aparelho físico continuam não comprovados. O lote #391 é intencionalmente alemão/Freiburg; os outros cadernos não recebem essas dez missões.
+
+
+## Saint-Claire — #424 t2 / #426 (RPG-08, RPG-17, RPG-18)
+
+Cinco histórias originais contemporâneas, no mesmo motor e validador. As identidades e lugares acordados com #425 são usados sem criar fichas ou horários concorrentes; o relógio, a carta, o álbum e a história de Élise não entram nestes enredos. Tratamento em francês: **vous** com moradores e visitantes no primeiro encontro, glosas e explicações em PT.
+
+- [x] Entrega — Douze petits pains (`ms-fr-entrega`): Lucie, Marcel e Colette; quantidade/prazo e entrega em mãos ou depósito no bistrô.
+- [x] Investigação — Le livre sous la pluie (`ms-fr-investigacao`): Inès, Nadia e Gaspard; ficha ou testemunho, devolução pessoal ou malote autorizado.
+- [x] Troca — Les pots d’Odile (`ms-fr-troca`): Colette e Odile; troca por lavanda ou serviço na banca por mel.
+- [x] Rádio — On change de lieu (`ms-fr-radio`): Yasmine e Théo; aviso lido e lacuna escrita para locução ou boletim, com modelo assistido.
+- [x] Direções — Par ici, la sortie ! (`ms-fr-perdido`): Bastien e Gaspard; orientar a viajante ou acompanhá-la ao quiosque.
+- [x] Cada missão: dois finais com recompensa idempotente e memória, contratempos reparáveis; A0/A1 com glosa visível, cinco degraus, B1 com auxílio sob demanda; testes de todo o grafo e de todos os caminhos da lista de quinze.
+- [x] Diário do caderno francês (cinco cartões nova/em andamento/concluída); alemão conserva dez. Runs locais novos em `l-fr/rpg/quests/`, eventos em `l-fr/events/`; bolsa, procedência e vínculos globais. Nome de região derivado dos metadados. Nenhum XP por passar nó, escolher resposta ou abrir texto.
+
+### Ciclo 1 — conteúdo e motor
+Crítica: cada NPC pode estar ausente e a ajuda não deve dar outro prêmio; nenhum item de entrega/devolução pode sumir da Bolsa. Refinamento: rotas de comprovante, ficha e caixa funcionam sem atendimento, voltas declaradas para a escolha, itens críticos protegidos e uma op de desfecho por missão; mesma gêmea assistida, fatos e memórias da rota. Cinco unidades de função linguística com chunks da própria fala. A investigação de livro não usa nenhum objeto do relógio.
+
+### Ciclo 2 — Diário e aprendizagem
+Crítica: distinguir a identificação de uma fala de produção oral/escrita; glosa e erro precisam sobreviver ao fechar/retomar o desafio. Refinamento: cartas compactas de Saint-Claire, glosa inicial A0 marcada assistida, ajuda H acessível dentro do desafio, persistência de pistas/erros, prática escrita de lacunas da rádio com feedback e modelo de recuperação. A conclusão registra o favor narrativo, sem XP; com fichas #425 presentes, o Diário também registra o favor no save do morador em francês. O inventário global da D-91 permanece.
+
+**Prova local:** [roteiro #426](../../evidencias/issue-426/README.md) (capturas espelhadas em [issue-424/missoes](../../evidencias/issue-424/missoes/)): celular 390×844 em Chromium, duas rotas por missão, cinco reparos, retorno ao Diário, recarga no meio do pedido, comparação A0/B1, gravação francesa e filtro alemão. A revisão de falante nativo, voz online, uso no dispositivo físico e a jornada 3D integrada com #425/#427 são da t4 (e validação humana posterior).

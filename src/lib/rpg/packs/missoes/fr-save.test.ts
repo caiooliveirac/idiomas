@@ -10,9 +10,15 @@ import { start, step } from '../../quest'
 import { WORLD_CATALOG, MEMORIA_MUNDO, storyOf } from '../../stories'
 import { enumerarCaminhos } from './caminhos'
 import { MISSOES } from './index'
-import { registrarEvidenciaLocal } from './evidencia'
+import { registrarEvidenciaLocal, respostaIgual } from './evidencia'
 
 describe('save das missões de Saint-Claire', () => {
+  it('aceita escrita controlada com caixa, espaços e pontuação; não aceita tempo verbal ou acento errado', () => {
+    expect(respostaIgual(' Se  tiendra. ', 'se tiendra')).toBe(true)
+    expect(respostaIgual('reste inchangé', 'reste inchangé')).toBe(true)
+    expect(respostaIgual('reste inchange', 'reste inchangé')).toBe(false)
+    expect(respostaIgual('se tenait', 'se tiendra')).toBe(false)
+  })
   it('conclui e retoma as cinco com Runs e eventos no francês, inventário global e memória da rota; nenhuma escrita alemã', async () => {
     const storage = new Map<string, string>()
     const writes: string[] = []
@@ -44,7 +50,7 @@ describe('save das missões de Saint-Claire', () => {
         expect(caminho).toBeDefined()
         for (const passo of caminho.passagens) {
           const r = step(s.def, WORLD_CATALOG, run, inv, passo)
-          if (!r.ok) throw new Error(r.motivo)
+          if (r.ok === false) throw new Error(r.motivo)
           if (r.evidencia) {
             const linha = s.lineFor(passo)!
             const evento = registrarEvidenciaLocal(m.id, r.evidencia, {
@@ -68,6 +74,11 @@ describe('save das missões de Saint-Claire', () => {
         expect(await db.get(path)).toEqual(run)
         expect(await db.get('rpg/inv')).toEqual(inv)
       }
+      const modelo = registrarEvidenciaLocal('ms-fr-radio', { edge: 'ms-fr-radio-affiche-ajuda', lingua: 'fr', modalidade: 'escrever', alvo: 'confirmar anúncio', tipo: 'assistida' }, { tentativas: 1, unidades: ['fr.A1.annonce'], formato: 'escolha' })!
+      expect(modelo.modality).toBe('read')
+      expect(modelo.meta?.tipo).toBe('assistida')
+      expect(modelo.hints).toBe(1)
+      expect(xpFor(modelo)).toBe(0)
       await flushEvents()
       await db.idle()
       expect((await readEvents('fr', 'roleplay_turn')).length).toBeGreaterThanOrEqual(6)

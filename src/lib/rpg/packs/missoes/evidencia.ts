@@ -13,7 +13,7 @@ const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 're
 export function registrarEvidenciaLocal(quest: string, e: Evidence, tentativa?: TentativaMissao) {
   const tentativas = tentativa?.tentativas ?? 1
   const formato = tentativa?.formato || 'escolha'
-  const independente = e.tipo === 'independente' && tentativas === 1
+  const independente = e.tipo === 'independente' && tentativas === 1 && !(e.modalidade === 'escrever' && formato === 'escolha')
   return logEvent({
     kind: 'roleplay_turn', result: 'done', src: 'rpg',
     modality: e.modalidade === 'escrever' && formato !== 'digitada' ? 'read' : MOD[e.modalidade] || 'read',
@@ -23,4 +23,10 @@ export function registrarEvidenciaLocal(quest: string, e: Evidence, tentativa?: 
       unidades: (tentativa?.unidades || []).join(','), atividade: e.modalidade, formato,
     },
   }, e.lingua)
+}
+
+// Lacunas controladas: tolera caixa, espaço e pontuação final; preserva acentos.
+export const respostaIgual = (a: string, b: string) => {
+  const normalizar = (t: string) => t.normalize('NFC').toLocaleLowerCase('fr').replace(/[’‘]/g, "'").replace(/[.!?,;:]+$/, '').trim().replace(/\s+/g, ' ')
+  return normalizar(a.trim()) === normalizar(b.trim())
 }

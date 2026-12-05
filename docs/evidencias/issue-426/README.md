@@ -1,0 +1,50 @@
+# #426 · Missões de Saint-Claire no Diário
+
+## Como reproduzir
+
+Na raiz, com Node/Chromium disponíveis, sem conta/servidor de produção:
+
+```sh
+npm run dev -- --host 127.0.0.1 --port 5426 --strictPort
+# Em outro terminal:
+PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node docs/evidencias/issue-426/jogar.mjs
+PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node docs/evidencias/issue-426/beta.mjs
+```
+
+O primeiro roteiro joga pelo fluxo real **Jogar → Aventura → Diário** na Cidade 2.5D, num Chromium headless em viewport de 390×844, escala 1 e toque. Perfis descartáveis A0 e B1, bloqueio de requisições externas. O segundo entra pelo Mundo (beta), WebGL por software (SwiftShader), e confirma abertura dos cinco cartões pelo botão Aventura, sem erro JavaScript. **Não** mede FPS físico ou retenção humana.
+
+## Roteiros jogados
+
+| Missão | A0 (glosa/assistida; contratempo + reparo) | B1 (outro final) |
+|---|---|---|
+| Douze petits pains | 2 pães por engano → recontar os 12 → confirmar com Marcel → porta-copo | Ler o comprovante → bistrô/Colette → ficha de receita |
+| Le livre sous la pluie | Estante errada → voltar à ficha → Gaspard → devolver a Inès → marcador | Ler a ficha → arquivo/malote → planta dos canteiros |
+| Les pots d’Odile | Exigir pote grande → condições justas → troca → lavanda | Aviso de trabalho → arrumar a feira → pote de mel |
+| On change de lieu | Rascunhar cancelamento → conferir cartaz → escrever « sur la place » → Théo → ímã | Ler o cartaz → escrever « reste inchangé » → boletim → programação |
+| Par ici, la sortie ! | Quai confundido com kiosque → voltar ao saguão → orientar → mapa de bolso | Ler a planta da Gare → acompanhar ao quiosque → suplemento |
+
+- Dez partidas completas, dez finais, cinco contratempos e reparos reais; reload após reparo da entrega recupera cartão **Em andamento**.
+- No mesmo desafio de confirmação de quantidade, A0 mostra glosa automaticamente e usa o primeiro degrau de ajuda; B1 não consulta tradução. Um erro de leitura B1, seguido de voltar/reabrir, mantém a evidência assistida.
+- Em cada perfil, os cinco desfechos reaparecem em **Pessoas** com a frase e glosa correspondentes; as recompensas aparecem no inventário global.
+- Cinco Runs em `l-fr/rpg/quests/<id>`, seis eventos W01 franceses por perfil (incluindo a escrita digitada), nenhum `roleplay_turn` alemão. As chaves alemãs de controle permanecem intactas com o caderno alemão em espera. O teste de save também verifica zero escritas em `l-de/…` ao completar as cinco, com perfil e Run alemães preexistentes.
+- O perfil alemão, aberto separadamente, exibe exatamente dez cartões de Freiburg e nenhum de Saint-Claire. Sem overflow horizontal na janela, sem erro de página. [Roteiros e asserções](roteiros.json).
+
+## Capturas
+
+Todas são PNG de 390×844 (sem montagem); há cópia dos arquivos na pasta da missão-mãe [issue-424/missoes](../issue-424/missoes/).
+
+| Tela | Arquivo |
+|---|---|
+| Entrega — reparar a quantidade | [ms-fr-entrega.png](ms-fr-entrega.png) |
+| Investigação — reparar a busca | [ms-fr-investigacao.png](ms-fr-investigacao.png) |
+| Troca — reparar a proposta | [ms-fr-troca.png](ms-fr-troca.png) |
+| Rádio — reparar o rascunho | [ms-fr-radio.png](ms-fr-radio.png) |
+| Gare — reparar a direção | [ms-fr-perdido.png](ms-fr-perdido.png) |
+| Confirmação de quantidade em A0, glosa e ajuda | [desafio-a0.png](desafio-a0.png) |
+| A mesma confirmação em B1 | [desafio-b1.png](desafio-b1.png) |
+| Os cinco cartões concluídos juntos | [diario-concluidas.png](diario-concluidas.png) |
+| Lembranças em Pessoas | [memorias.png](memorias.png) |
+
+![Diário concluído](diario-concluidas.png)
+
+A escrita é uma lacuna controlada, não correção de produção livre; a alternativa de modelos fica disponível com ajuda. A seleção de falas é reconhecimento, não avaliação de pronúncia. A glosa inicial A0 é contabilizada como assistência. Não foi usado servidor de IA, reconhecimento de voz ou serviço de transmissão real. O uso do elenco da #425 e a travessia da #427 no conjunto integrado aguardam a revisão t4; a memória narrativa em `rpg/bonds` foi verificada aqui.

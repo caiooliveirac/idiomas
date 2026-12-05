@@ -426,6 +426,10 @@ describe('Saint-Claire (#426)', () => {
           if (e.npc) npcs.add(e.npc)
           if (e.lembra) npcs.add(e.lembra.npc)
           if (e.desafio) expect(e.desafio.lingua).toBe('fr')
+          for (const item of Object.keys(e.dar || {})) {
+            const origem = cat.get(item)?.origem
+            if (origem && WORLD_NPCS[origem]) npcs.add(origem)
+          }
         }
       }
       for (const c of enumerarCaminhos(def, cat)) {
@@ -438,8 +442,7 @@ describe('Saint-Claire (#426)', () => {
       }
     }
     expect(lugares).toEqual(new Set(Object.keys(LUGARES_SAINT_CLAIRE)))
-    // Colette, Nadia, Yasmine também aparecem como destinatárias de rota, Lucie é a origem da entrega.
-    expect([...npcs]).toEqual(expect.arrayContaining(['nadia', 'ines', 'sc-marcel', 'sc-odile', 'sc-bastien', 'sc-colette', 'sc-theo', 'sc-yasmine', 'sc-gaspard']))
+    expect(npcs).toEqual(new Set(['nadia', 'ines', 'lucie', 'sc-marcel', 'sc-odile', 'sc-bastien', 'sc-colette', 'sc-theo', 'sc-yasmine', 'sc-gaspard']))
   })
 
   it('o recado da rádio exige leitura e escrita controlada (ou modelo assistido) em todos os finais', () => {

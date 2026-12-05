@@ -32,7 +32,7 @@ import { LUGARES, ondeEsta } from '../../lib/rpg/routines'
 import { agoraDoJogo, CLOCK_EVENT, cleanRelogio, elenco, loadRelogio, loadMemoria, moradorPorId, registrarFavor, saveMemoria, relogioInicial } from '../../lib/rpg/npc'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
-import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
+import { BONDS, MEMORIA_MUNDO, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
 import { Notebook } from './tabs/Notebook'
 import { Almanaque } from './tabs/Almanaque'
 import { Challenge } from './Challenge'
@@ -40,7 +40,6 @@ import { ContratempoMissao, Missoes, edgeAssisted, edgeErrors, markEdgeAssisted,
 import { MISSOES } from '../../lib/rpg/packs/missoes'
 import { registrarEvidenciaLocal, type TentativaMissao } from '../../lib/rpg/packs/missoes/evidencia'
 import { LUGARES_SAINT_CLAIRE } from '../../lib/rpg/packs/missoes/tipos'
-import { MEMORIA_MUNDO } from '../../lib/rpg/stories'
 import { useSessaoDiretor } from './useSessaoDiretor'
 import { Aventuras } from './tabs/Aventuras'
 import { Bag } from './tabs/Bag'
@@ -146,7 +145,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   // companheiro ligado em Pessoas (ex.: a Luna) abre rotas a mais nas histórias (Edge.com)
   const companheiros = useMemo(() => BONDS.filter(b => bonds?.bonds[b.id]?.companheiro).map(b => b.id), [bonds])
   // nas histórias, a skill que vale é a efetiva: ações + equipamento na bolsa + ofício (classes.ts)
-  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, inv.items, classe ? bonusClasse(classe, skills) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, inv, classe, companheiros])
+  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, inv?.items, classe ? bonusClasse(classe, skills) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, inv, classe, companheiros])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -362,7 +361,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
           {visible.map(({ edge, bloqueio }, i) => (
             <button key={edge.id} className={'btn text-left justify-start' + (lanterna && i === 0 && !bloqueio && !['escolha', 'pergunta', 'pista', 'resposta', 'segredo'].includes(node.id) ? ' y' : '')} style={{ whiteSpace: 'normal', paddingBlock: 8 }} disabled={!!bloqueio} title={bloqueio || undefined}
               onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
-              <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : edge.acao === 'perguntar' ? 'chat' : edge.acao === 'ouvir' ? 'ear' : edge.acao === 'ler' ? 'book' : 'door'} size={18} />
+              <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : edge.acao === 'perguntar' ? 'chat' : edge.acao === 'ouvir' ? 'ear' : edge.acao === 'ler' ? 'book' : 'door'} className="shrink-0" size={18} />
               <span className="min-w-0">{edge.texto}{!lanterna && edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] opacity-80">{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minutoJogo)}</span> : null}
                 {bloqueio && <span className="block text-[12.5px] opacity-80">{bloqueio}</span>}</span>
             </button>
@@ -429,7 +428,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
         <Challenge key={open.id} edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
           missionHelp={missao?.lingua === 'fr' && node.ajuda ? {
             text: node.ajuda[(run.ajuda[run.no] || 1) - 1],
-            next: () => { const h = nextHelp(def, run); commit(inv, h.run) },
+            next: () => { const h = nextHelp(def, run); commit(inv, markEdgeAssisted(h.run, open.id)) },
           } : undefined}
           priorAssisted={edgeAssisted(run, open.id)} priorErrors={edgeErrors(run, open.id)}
           onAssist={() => { const next = markEdgeAssisted(run, open.id); if (next !== run) commit(inv, next) }}

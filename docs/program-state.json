@@ -401,6 +401,11 @@
         "spec": "docs/specs/W24/missoes-variadas.md",
         "state": "t1 (#392) + t2 (#409): dez missões autorais de Freiburg, enumerador, Diário agrupado e testes locais; revisão t3 pendente",
         "next": "t3 revisar as dez, alemão, reparos, memória e evidências; integração e publicação pelo orquestrador"
+      },
+      "missoes426": {
+        "spec": "docs/specs/W24/missoes-variadas.md",
+        "state": "#426: cinco missões locais de Saint-Claire no Diário, validação de rotas e save por caderno; prova local A0/B1",
+        "next": "integrar #425/#427 e revisar a França inteira na t4 de #424; publicação pelo orquestrador"
       }
     },
     {
