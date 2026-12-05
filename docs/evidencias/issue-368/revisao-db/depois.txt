@@ -1,0 +1,7 @@
+captura bilhete-db-pendente
+OK banco lento | Casa mostra bilhete e comentário antes da gravação do novo nó
+OK banco lento | bilhete preservado ao trocar de história
+OK banco lento | reabrir a Aventura aguarda o save, sem precisar trocar de aba novamente
+captura quiet-sem-estudo
+OK quiet | aventura sem cards, hipótese, chá prolongado nem mercado | bilhete após reload
+OK — aquisição, ficha/termo, primeira revisão, dias jogados/due real, reencontro, história, casa, isolamento e reload.

@@ -6,9 +6,16 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
-import { app } from '../../state'
+import { app, go as goView } from '../../state'
+import { flushDelayed } from '../../lib/store'
+import { useHistorico } from './inventario/useHistorico'
+import { LANTERNA_CAP1, LANTERNA_CAP2, LANTERNA_ID, FOTO_ID, LANTERNA_TERMOS } from '../../lib/rpg/packs/lanterna'
+import { cenaDaVolta } from '../../lib/rpg/packs/lanternaVida'
+import { momentoCurado } from '../../lib/rpg/revisao/adaptador'
+import { ReencontroHistoria } from './revisao/ReencontroHistoria'
+import { norm, tokenize } from '../../lib/text'
 import { speak } from '../../lib/claude'
-import { logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
+import { encounterEvent, logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
 import { TapText } from '../WordSheet'
 import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count, type Inventory } from '../../lib/rpg/items'
@@ -24,7 +31,7 @@ import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
 import { ondeEsta } from '../../lib/rpg/routines'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
-import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
+import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
 import { Notebook } from './tabs/Notebook'
 import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
@@ -33,6 +40,7 @@ import { City } from './tabs/City'
 import { BancadaTab } from './tabs/Bancada'
 import { Threads, useArcos } from './Threads'
 import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
+import './Adventure.css'
 
 const PILOT_CATALOG = WORLD_CATALOG
 const PILOT_NPCS = WORLD_NPCS
@@ -85,6 +93,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     return () => removeEventListener('idiomas:rpg-classe', f)
   }, [])
   const [prov, setProv] = useState<Provenance>({})
+  const registro = useHistorico(st?.inv, prov)
+  const [inspecionar, setInspecionar] = useState<string>()
   const [reprises, setReprises] = useState<string[]>([])
   // eventos do dia, hora do dia e o que está aberto agora (calendar.worldNow): rotas a mais, nunca a única
   // o relógio anda com a janela aberta: a feira fecha, a noite chega, e as rotas mudam junto
@@ -149,22 +159,27 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   }
 
   // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
-  if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
+  if (!st || st.run.quest !== def.id || !registro.hist) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
+  const lanterna = def.id === LANTERNA_CAP1 || def.id === LANTERNA_CAP2
+  const scene = def.id === LANTERNA_CAP2 && node.id === 'reencontro'
+    ? cenaDaVolta(level, inv, prov, bonds, today())
+    : story.sceneFor?.(node.id)
   const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
 
   const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
     const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
-    if (r.ok === false) { setMsg(r.motivo); return }
+    if (r.ok === false) { setMsg(r.motivo); return false }
     const e0 = nodeOf(def, run.no).saidas.find(x => x.id === edgeId)!
     const subiu = praticarEdge(def.id, e0)
     if (subiu.length) setTimeout(() => setMsg(m => `${m ? m + ' · ' : ''}${subiu.join(' ')}`), 0)
-    const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, { quando: today(), lugar: nodeOf(def, run.no).lugar, regiao: nodeOf(def, run.no).regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc })
+    const origem = { quando: today(), lugar: node.lugar, regiao: node.regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc }
+    const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, origem)
     if (pv !== prov) { setProv(pv); saveProvenance(pv) }
     // memória da passagem e conclusão do capítulo numa atualização só: a segunda não pode partir do estado antigo
     let w2 = bonds
-    if (e0.lembra && w2) w2 = lembrar(w2, e0.lembra.npc, e0.lembra.fato)
+    if (e0.lembra && w2) w2 = lembrar(w2, e0.lembra.npc, e0.lembra.fato, lanterna ? today() : undefined)
     if (r.evidencia) {
       const e = logEvent({
         kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
@@ -184,6 +199,10 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
     }
     if (w2 && w2 !== bonds) commitBonds(w2)
+    if (r.inv !== inv) registro.registrar(inv, r.inv, { ...origem, acao: e0.acao === 'comprar' ? 'comprar' : e0.acao === 'trocar' ? 'trocar' : e0.acao === 'entregar' ? 'entregar' : e0.tomar || e0.montar ? 'usar' : 'obter' }, pv)
+    // O nó e a posse devem sobreviver à recarga logo após a passagem.
+    flushDelayed()
+    return true
   }
 
   const why = (b: string | null) => b && b.replace(/^falta (\S+)$/, (_, id) => id === 'euro' ? 'dinheiro insuficiente' : `falta ${PILOT_CATALOG.get(id)?.glosa || id}`)
@@ -197,27 +216,103 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     // rota de skill ainda fechada fica visível (mostra o que a skill abriria); já feito some
     .filter(o => !o.bloqueio?.startsWith('já feito'))
   // a passagem "-ajuda" não vira botão próprio: ela é o caminho do desafio quando você pede ajuda
-  const visible = opts.filter(o => !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
+  const momento = momentoCurado({ quest: def.id, no: node.id })
+  const visible = opts.filter(o => o.edge.id !== momento?.rotas.recuperacao).filter(o => !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
+    .filter(o => {
+      if (!lanterna) return true
+      // Sommer já lembra da escolha; não faça o jogador recontar o que a cena sabe.
+      // Os nós antigos permanecem no pack para retomar saves e as rotas do motor.
+      if (node.id === 'reencontro') return o.edge.id === 'lanterna-reencontro-neutro'
+      // As vias alternativas continuam disponíveis quando o atendimento não dá.
+      const principal = o.edge.id === 'lanterna-pacote' ? 'lanterna-virar'
+        : o.edge.id === 'lanterna-copia-arquivo' ? 'lanterna-ir-arquivo' : null
+      return !principal || !opts.some(x => x.edge.id === principal && !x.bloqueio)
+    })
+  if (lanterna && node.id === 'arquivo') {
+    // Propor uma hipótese é curiosidade, não um exercício obrigatório.
+    visible.sort((a, b) => Number(b.edge.id === 'lanterna-voltar') - Number(a.edge.id === 'lanterna-voltar'))
+  }
   const col = story.colecao && progress(inv, story.colecao)
   const euros = count(inv, 'euro')
+  // Nos capítulos de prosa, o Diário é uma cena, não uma lista de todas as outras missões acima
+  // dela. Os outros fios continuam a um toque e o gancho deste arco fica à vista ao concluir.
+  const fioDoArco = (titulo: string) => !!story.arco && titulo.startsWith(story.arco.arc.titulo + ' · ')
+  const listaDiario = (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {HISTORIAS.filter(h => !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
+        {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
+      </div>
+      <Threads fios={scene && run.terminada ? arcos.fios.filter(f => !fioDoArco(f.titulo)) : arcos.fios} atual={storyId} onPlay={playDiary} />
+    </>
+  )
+  const tituloCena = scene && story.arco?.arc.capitulos.find(c => c.quest === def.id)?.titulo
 
+  const conteudoDiario = (<>
+    {scene && <CenaNarrativa key={def.id + '/' + node.id} cena={scene} fonte={[LANTERNA_CAP1, LANTERNA_CAP2].includes(def.id) ? def.id + '/' + node.id : undefined} />}
+    {def.id === LANTERNA_CAP1 && ['gravacao', 'recibo', 'fim_casa', 'fim_oficina'].includes(node.id) && (count(inv, LANTERNA_ID) > 0 || count(inv, FOTO_ID) > 0) &&
+      <button className="btn ghost justify-self-start" onClick={() => { setInspecionar(count(inv, LANTERNA_ID) > 0 ? LANTERNA_ID : FOTO_ID); setTab('bolsa') }}><Icon n="bag" size={18} /> Inspecionar a lembrança na Bolsa</button>}
+    {run.terminada ? (
+      <div className="card p-4">
+        <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
+        <p className="text-muted">{node.objetivo}</p>
+        <p className="mt-2 text-[13.5px]">{story.fim}</p>
+      </div>
+    ) : (
+      <>
+        {(!lanterna || !scene) && <p className="text-[16px]">{!scene && <b>Objetivo: </b>}{node.objetivo}</p>}
+        {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
+        {hint && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Ajuda {hint.nivel}/5:</b> {hint.texto}</p>}
+        <div className="grid gap-2">
+          {visible.map(({ edge, bloqueio }, i) => (
+            <button key={edge.id} className={'btn text-left justify-start' + (lanterna && i === 0 && !bloqueio && !['escolha', 'pergunta', 'pista', 'resposta', 'segredo'].includes(node.id) ? ' y' : '')} style={{ whiteSpace: 'normal', paddingBlock: 8 }} disabled={!!bloqueio} title={bloqueio || undefined}
+              onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
+              <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : edge.acao === 'perguntar' ? 'chat' : edge.acao === 'ouvir' ? 'ear' : edge.acao === 'ler' ? 'book' : 'door'} size={18} />
+              <span className="min-w-0">{edge.texto}{!lanterna && edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] opacity-80">{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minuto)}</span> : null}
+                {bloqueio && <span className="block text-[12.5px] opacity-80">{bloqueio}</span>}</span>
+            </button>
+          ))}
+        </div>
+        {lanterna ? (
+          <details className="text-[13px] text-muted">
+            <summary className="cursor-pointer">Opções do Diário</summary>
+            <div className="grid gap-2 mt-2">
+              {!['pergunta', 'pista', 'resposta'].includes(node.id) && <button className="btn sm justify-self-start" onClick={() => { const h = nextHelp(def, run); setHint({ nivel: h.nivel, texto: h.texto }); commit(inv, h.run) }}>Pedir ajuda</button>}
+              {run.checkpoint !== run.no && <button className="btn sm ghost justify-self-start" onClick={() => { setHint(null); commit(inv, restaurar(run)) }}>Voltar ao último ponto seguro</button>}
+              <button className="text-[12.5px] underline justify-self-start" onClick={() => { setHint(null); commit(inv, abandonar(def, run)) }}>Recomeçar esta história do início (itens e descobertas ficam)</button>
+            </div>
+          </details>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button className="btn sm" onClick={() => { const h = nextHelp(def, run); setHint({ nivel: h.nivel, texto: h.texto }); commit(inv, h.run) }}>Pedir ajuda</button>
+              {run.checkpoint !== run.no && <button className="btn sm ghost" onClick={() => { setHint(null); commit(inv, restaurar(run)) }}>Voltar ao último ponto seguro</button>}
+            </div>
+            <button className="text-[12.5px] text-muted underline justify-self-start" onClick={() => { setHint(null); commit(inv, abandonar(def, run)) }}>Recomeçar esta história do início (itens e descobertas ficam)</button>
+          </>
+        )}
+      </>
+    )}
+  </>)
+
+  const tabTitulo: Record<Tab, string> = { diario: tituloCena || def.titulo, cidade: 'Cidade', pessoas: 'Pessoas', bolsa: 'Bolsa', casa: 'Casa', caderno: 'Aprendi', oficio: 'Ofício' }
   return (
-    <GameWindow title={def.titulo} icon="scroll" wide onClose={onClose}
-      sub={run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
-      actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
-      <div className="seg rola mb-3" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
-        <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
-        <button aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
-        <button aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
-        <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
-        <button aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
-        <button aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
-        <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
+    <GameWindow title={tabTitulo[tab]} icon="scroll" wide onClose={onClose}
+      sub={tab === 'diario' ? run.terminada ? 'Concluída' : lanterna ? node.lugar : `${REGION[node.regiao] || node.regiao} · ${node.lugar}` : undefined}
+      actions={<span className="text-[13px] tabular-nums whitespace-nowrap" title="Carteira">€ {euros}</span>}>
+      <div className="seg rola mb-3 rpg-tabbar" role="group" aria-label="Abas da Aventura" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%', display: 'flex' }}>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'cidade'} onClick={() => setTab('cidade')}>Cidade</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'bolsa'} onClick={() => { setInspecionar(undefined); setTab('bolsa') }}>Bolsa</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
+        <button style={{ flex: '0 0 auto' }} aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
       {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
-        onSkills={commitSkills} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) commitSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} /> : tab === 'pessoas' ? (
-        <Neighbors w={bonds} greet={greet} current={storyId}
+        onSkills={commitSkills} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag registro={registro} inspecionar={inspecionar} onDireta={() => { onClose(); goView('cards') }} inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) commitSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home registro={registro} inv={inv} prov={prov} skills={skills} runLanterna={runs.current[LANTERNA_CAP2]} onInv={i => commit(i, run)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} /> : tab === 'pessoas' ? (
+        <Neighbors w={bonds} greet={greet} current={storyId} lang={lang} inv={inv} prov={prov} onDireta={() => { onClose(); goView('cards') }}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
       ) : open ? (
@@ -226,46 +321,62 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3">
-          <div className="flex flex-wrap gap-2">
-            {HISTORIAS.filter(h => !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
-            {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
-          </div>
-          <Threads fios={arcos.fios} atual={storyId} onPlay={playDiary} />
-          {WORLD_EVENTS.filter(e => e.regiao === node.regiao && def.nos.some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
+          {!scene && listaDiario}
+          {tituloCena && <p className="text-[13px] text-muted">{story.arco!.arc.titulo}{lanterna && node.id === 'porta' && ' · história fictícia'}</p>}
+          {WORLD_EVENTS.filter(e => e.regiao === node.regiao && (scene ? [node] : def.nos).some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
-          {run.terminada ? (
-            <div className="card p-4">
-              <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
-              <p className="text-muted">{node.objetivo}</p>
-              <p className="mt-2 text-[13.5px]">{story.fim}</p>
-            </div>
-          ) : (
-            <>
-              <p className="text-[16px]"><b>Objetivo:</b> {node.objetivo}</p>
-              {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
-              {hint && <p className="text-[14px] rounded-lg px-3 py-2 border"><b>Ajuda {hint.nivel}/5:</b> {hint.texto}</p>}
-              <div className="grid gap-2">
-                {visible.map(({ edge, bloqueio }) => (
-                  <button key={edge.id} className="btn text-left justify-start" disabled={!!bloqueio} title={bloqueio || undefined}
-                    onClick={() => { setMsg(null); if (lineFor(edge.id) && edge.desafio) setOpen(edge); else go(edge.id) }}>
-                    <Icon n={edge.viagem ? 'map' : edge.desafio?.modalidade === 'ouvir' ? 'ear' : edge.desafio?.modalidade === 'falar' ? 'chat' : edge.desafio ? 'book' : edge.dar || edge.montar ? 'bag' : 'door'} size={18} />
-                    <span>{edge.texto}{edge.npc && PILOT_NPCS[edge.npc] ? <span className="block text-[12.5px] text-muted">{PILOT_NPCS[edge.npc].nome}{paradeiroCurto(edge.npc, minuto)}</span> : null}
-                      {bloqueio && <span className="block text-[12.5px] text-muted">{bloqueio}</span>}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button className="btn sm" onClick={() => { const h = nextHelp(def, run); setHint({ nivel: h.nivel, texto: h.texto }); commit(inv, h.run) }}>Pedir ajuda</button>
-                {run.checkpoint !== run.no && <button className="btn sm ghost" onClick={() => { setHint(null); commit(inv, restaurar(run)) }}>Voltar ao último ponto seguro</button>}
-              </div>
-              <button className="text-[12.5px] text-muted underline justify-self-start" onClick={() => { setHint(null); commit(inv, abandonar(def, run)) }}>Recomeçar esta história do início (itens e descobertas ficam)</button>
-            </>
-          )}
+          {momento && !run.terminada
+            ? <ReencontroHistoria key={lang + '/' + momento.id} lang={lang} momento={momento} inv={inv} prov={prov}
+                onRota={go} onDireta={() => { onClose(); goView('cards') }}>{conteudoDiario}</ReencontroHistoria>
+            : conteudoDiario}
+          {scene && run.terminada && <Threads fios={arcos.fios.filter(f => fioDoArco(f.titulo))} atual={storyId} onPlay={playDiary} />}
           {col && story.colecao && <p className="text-[12.5px] text-muted">Mapa: {col.tem.length}/{story.colecao.pecas.length} peças{col.faltam[0] && !run.terminada ? ` · próxima pista: ${col.faltam[0].pista}` : ''}</p>}
+          {scene && <details className="border rounded-lg p-3">
+            <summary className="text-[13.5px] cursor-pointer">Outras histórias e fios do Diário</summary>
+            <div className="grid gap-3 mt-3">{listaDiario}</div>
+          </details>}
         </div>
       )}
     </GameWindow>
+  )
+}
+
+// Fala ou documento da história, não pergunta de exercício. Voz, tradução e palavras tocáveis
+// reaproveitam as mesmas ferramentas do Diário, mas ler/ouvir a cena não emite roleplay_turn.
+function CenaNarrativa({ cena, fonte }: { cena: StoryScene; fonte?: string }) {
+  const cefr = app.global.langs[cena.lingua]?.level
+  const [traducao, setTraducao] = useState(!/^[BC]/.test(cefr || ''))
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    ref.current?.closest('.hud-win-b')?.scrollTo({ top: 0 })
+    if (fonte && cena.lingua === app.global.current) {
+      const formas = tokenize(cena.fala, cena.lingua).filter(t => t.word).map(t => norm(t.t))
+      // A inscrição é uma expressão inteira; conta também como exposição à expressão
+      // quando ela realmente aparece (não só às palavras isoladas que a compõem).
+      for (const t of LANTERNA_TERMOS) if (t.lingua === cena.lingua && cena.fala.toLowerCase().includes(t.forma.toLowerCase())) formas.push(norm(t.lema))
+      const ev = encounterEvent(formas, {
+        src: 'rpg:diario', item: fonte, modality: 'read',
+        meta: { npc: cena.npc || '', tipo: 'exposicao', independente: false, contexto: fonte },
+      })
+      if (ev) logEvent(ev, cena.lingua)
+    }
+  }, [])
+  return (
+    <section ref={ref} aria-label="Cena da história" className="card p-3 grid gap-2">
+      <p className="text-[13px] text-muted italic">{cena.contexto}</p>
+      {cena.npc && <p className="font-semibold text-[13.5px]">{PILOT_NPCS[cena.npc]?.nome}</p>}
+      <div style={{ whiteSpace: 'pre-line' }}>
+        {cena.lingua === app.global.current
+          ? <TapText text={cena.fala} glossFor={glossForLine(cena.lingua, cena.fala) as any} className="text-[17px] leading-snug" />
+          : <p className="text-[17px] leading-snug" lang={cena.lingua}>{cena.fala}</p>}
+      </div>
+      {traducao && <p className="text-[13.5px] text-muted whitespace-pre-line">{cena.glosa}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn sm" onClick={() => speak([{ text: cena.fala, voice: cena.npc ? `npc:${cena.npc}` : undefined, language: cena.lingua }], cena.lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+        <button className="btn sm ghost" aria-expanded={traducao} onClick={() => setTraducao(t => !t)}>{traducao ? 'Ocultar tradução' : 'Mostrar tradução'}</button>
+      </div>
+    </section>
   )
 }
 
