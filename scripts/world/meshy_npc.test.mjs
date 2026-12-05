@@ -75,12 +75,33 @@ describe('meshy_npc: image-to-3D do conceito pintado (Art Bible §7)', () => {
 
 describe('meshy_npc: objetos de mão (cesta, Brezel)', () => {
   it('objeto pintado e leve; a personagem com objeto custa 30 a mais', () => {
-    expect(propBody({ prompt: 'basket' })).toMatchObject({ prompt: 'basket', enable_pbr: false, should_remesh: true, target_polycount: 6000 })
+    expect(propBody({ prompt: 'basket' })).toMatchObject({ prompt: 'basket', texture_model: 'meshy-7', enable_pbr: false, should_remesh: true, target_polycount: 6000 })
     expect(cost({ actions: { Idle: [] }, hold: [{ id: 'x' }] }) - cost({ actions: { Idle: [] } })).toBe(30)
   })
   it('a Frau Yilmaz e a Frau Hug seguram algo na mão direita', () => {
     const all = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.json', import.meta.url), 'utf8'))
     expect(all.find(n => n.id === 'baker').hold[0]).toMatchObject({ id: 'baker_basket', bone: 'RightHand' })
     expect(all.find(n => n.id === 'frau_hug').hold[0]).toMatchObject({ id: 'hug_brezel', bone: 'RightHand' })
+  })
+})
+
+describe('meshy_npc: trocar clipes ou posição na mão não regera a malha', async () => {
+  const m = await import('./meshy_npc.mjs')
+  const { createHash } = await import('node:crypto')
+  const sha1 = x => createHash('sha1').update(x).digest('hex').slice(0, 12)
+  it('spec ignora actions e hold; o hash antigo (com os clipes) é reconhecido', () => {
+    const n = { id: 'x', prompt: 'p', actions: { Idle: ['Relaxed Idle'] }, hold: [{ id: 'h' }] }
+    expect(m.specOf(n)).toBe(m.specOf({ ...n, actions: { Idle: ['Idle'] }, hold: [] }))
+    const old = sha1(JSON.stringify({ ...n, hold: undefined, actions: { Idle: ['Idle'], Wave: ['Big Wave Hello', 'Wave'], Interact: ['Talking', 'Talk', 'Explain'] } }))
+    expect(m.legacyActions(n, old)).toEqual({ Idle: ['Idle'], Wave: ['Big Wave Hello', 'Wave'], Interact: ['Talking', 'Talk', 'Explain'] })
+    expect(m.legacyActions(n, 'outro')).toBeNull()
+  })
+  it('objeto de mão: offset e rot fora do hash', () => {
+    expect(m.propSpec({ prompt: 'a', offset: [0, 1, 0] })).toBe(m.propSpec({ prompt: 'a', rot: [3, 0, 0] }))
+  })
+  it('a biblioteca respeita a ordem de preferência dos nomes', () => {
+    const lib = [{ name: 'Idle' }, { name: 'Relaxed Idle' }]
+    expect(m.pickByPriority(lib, ['relaxed idle', 'idle']).name).toBe('Relaxed Idle')
+    expect(m.pickByPriority(lib, ['casual', 'idle']).name).toBe('Idle')
   })
 })

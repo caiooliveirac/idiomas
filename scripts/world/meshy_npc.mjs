@@ -44,7 +44,7 @@ export const genQuality = n => isHero(n)
 export const imageBody = (n, imageUrl) => ({
   image_url: imageUrl, ai_model: AI_MODEL, should_texture: true, enable_pbr: false, texture_prompt: n.texture_prompt,
   ...(n.texture_resolution ? { texture_resolution: n.texture_resolution } : {}),
-  should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 30000, pose_mode: 'a-pose', target_formats: ['glb'],
+  should_remesh: true, topology: 'triangle', target_polycount: n.polycount || 30000, ...(isAnimal(n) ? {} : { pose_mode: 'a-pose' }), target_formats: ['glb'],
 })
 /**
  * Lado da textura no GLB servido. Sem `texture_px` no catálogo: a textura que o Meshy entregou, sem reduzir
@@ -84,6 +84,13 @@ async function download(url, dst) {
   writeFileSync(dst, Buffer.from(await r.arrayBuffer()))
 }
 
+/** Primeiro nome da lista (na ordem pedida) que existe exato na biblioteca; senão, o primeiro que contém um dos termos. */
+export function pickByPriority(list, low) {
+  for (const n of low) { const a = list.find(x => String(x.name).toLowerCase() === n); if (a) return a }
+  for (const n of low) { const a = list.find(x => String(x.name).toLowerCase().includes(n)); if (a) return a }
+  return null
+}
+
 /** Escolhe ids da biblioteca (grátis) pelo nome exato e, senão, pelo primeiro que contém o termo. */
 async function pickActions(want, rigType = 'biped') {
   const lib = await call('GET', '/animations/library')
@@ -91,7 +98,7 @@ async function pickActions(want, rigType = 'biped') {
   const ids = {}
   for (const [clip, names] of Object.entries(want)) {
     const low = names.map(n => n.toLowerCase())
-    const hit = list.find(a => low.includes(String(a.name).toLowerCase())) || list.find(a => low.some(n => String(a.name).toLowerCase().includes(n)))
+    const hit = pickByPriority(list, low)
     if (hit) ids[clip] = hit.action_id; else console.warn(`  sem animação para ${clip} (${names.join(', ')})`)
   }
   return ids
@@ -99,20 +106,30 @@ async function pickActions(want, rigType = 'biped') {
 
 const blenderBin = dir => process.env.BLENDER || process.env.HD_PEOPLE_BLENDER || [join(dir, 'hd/.tmp/blender/blender-4.2.9-linux-x64/blender'), 'blender'].find(b => b === 'blender' || existsSync(b))
 const sha1 = x => createHash('sha1').update(x).digest('hex').slice(0, 12)
-// `hold` (objetos de mão) fica fora: acrescentar a cesta não regera a personagem
-const specOf = n => sha1(JSON.stringify({ ...n, hold: undefined }))
+// `hold` (objetos de mão) e `actions` (clipes) ficam fora: mudar a cesta ou o idle não regera a malha
+export const specOf = n => sha1(JSON.stringify({ ...n, hold: undefined, actions: undefined }))
+export const actionsSpec = n => sha1(JSON.stringify(n.actions || {}))
+/** Hash antigo (com os clipes dentro): o estado gravado antes desta mudança ainda vale para a malha. */
+const LEGACY_HUMAN = { Idle: ['Idle'], Wave: ['Big Wave Hello', 'Wave'], Interact: ['Talking', 'Talk', 'Explain'] }
+export function legacyActions(n, saved) {
+  for (const a of [n.actions, LEGACY_HUMAN]) if (a && saved === sha1(JSON.stringify({ ...n, hold: undefined, actions: a }))) return a
+  return null
+}
+export const propSpec = p => sha1(JSON.stringify({ prompt: p.prompt, polycount: p.polycount || 6000 }))
 /** Corpo do text-to-3D de um objeto de mão: pintado, sem PBR, malha leve (vai na mão, visto de perto no close). */
 export const propBody = p => ({
-  prompt: p.prompt, ai_model: AI_MODEL, should_texture: true, enable_pbr: false,
+  prompt: p.prompt, ai_model: AI_MODEL, should_texture: true, texture_model: 'meshy-7', enable_pbr: false,
   texture_prompt: 'hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no photographic detail',
   should_remesh: true, topology: 'triangle', target_polycount: p.polycount || 6000, target_formats: ['glb'],
 })
 /** Objeto de mão: text-to-3D → gltfpack → <dir>/hd/props/<id>.glb. Retomável pelo estado em .tmp/meshy/prop-<id>.json. */
 async function makeProp(p, dir) {
   const tmp = join(dir, 'hd/.tmp/meshy'); mkdirSync(tmp, { recursive: true })
-  const sf = join(tmp, `prop-${p.id}.json`), st = readJson(sf, {}), spec = sha1(JSON.stringify(p))
-  if (st.spec !== spec) for (const k of Object.keys(st)) delete st[k]
-  st.spec = spec
+  // só o que muda o objeto entra no hash: mexer em offset/rot (posição na mão) não gera de novo
+  const sf = join(tmp, `prop-${p.id}.json`), st = readJson(sf, {}), spec = propSpec(p)
+  const legacy = st.model && !st.prompt  // estado antigo (hash com offset): vale se o objeto já foi gerado
+  if (st.spec !== spec && !legacy) for (const k of Object.keys(st)) delete st[k]
+  st.spec = spec; st.prompt = p.prompt
   const save = () => writeFileSync(sf, JSON.stringify(st, null, 1))
   if (!st.model) { const r = await call('POST', '/text-to-3d', propBody(p)); st.model = r.result || r.id; save(); console.log(`${p.id}: objeto ${st.model}`) }
   const t = out(await wait(st.model, `${p.id} objeto`))
@@ -198,8 +215,15 @@ async function make(n, dir) {
   const st = existsSync(sf) ? JSON.parse(readFileSync(sf, 'utf8')) : {}
   const save = () => writeFileSync(sf, JSON.stringify(st, null, 1))
   const spec = specOf(n)
-  if (st.spec && st.spec !== spec) { console.log(`${n.id}: catálogo mudou, gera de novo`); for (const k of Object.keys(st)) delete st[k] }
+  if (st.spec && st.spec !== spec) {
+    const old = legacyActions(n, st.spec)
+    if (old) st.actionsSpec = sha1(JSON.stringify(old))  // estado de antes: malha igual, só compara os clipes
+    else { console.log(`${n.id}: catálogo mudou, gera de novo`); for (const k of Object.keys(st)) delete st[k] }
+  }
   st.spec = spec
+  // clipes mudaram (ex.: idle relaxado no lugar do de luta): refaz só as animações (3 créditos por ação) e o merge
+  if (st.anim && st.actionsSpec && st.actionsSpec !== actionsSpec(n)) { console.log(`${n.id}: clipes mudaram, refaz só as animações`); delete st.anim; delete st.clips }
+  st.actionsSpec = actionsSpec(n)
 
   if (!st.model && n.image) {
     // Art Bible §7: conceito pintado aprovado (imagem no repo) → image-to-3D. A imagem vai como data URI.

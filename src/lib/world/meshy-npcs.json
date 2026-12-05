@@ -8,6 +8,7 @@
   "polycount": 20000,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -15,9 +16,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "image": "docs/arte/personagens/baker.png",
@@ -29,22 +30,28 @@
     "size": 0.36,
     "offset": [
      0,
-     0.1,
-     0.02
+     0.17,
+     0.03
     ],
-    "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, small round wicker basket with a handle, full of bright red strawberries, single object, no base, no hand"
+    "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, small round wicker basket with a handle, full of bright red strawberries, single object, no base, no hand",
+    "rot": [
+     3.14159,
+     0,
+     0
+    ]
    }
   ]
  },
  {
   "id": "base_m",
   "title": "Figurante base: homem adulto",
-  "prompt": "realistic European man, 38 years old, short brown hair, light stubble, plain light grey cotton shirt tucked in, dark navy trousers, brown leather shoes, natural detailed skin, friendly neutral face, average build, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton and wool fabric weave, leather shoes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, ordinary German man about 38, short brown hair, light stubble, plain light shirt tucked into trousers, simple leather shoes, plain solid-color clothes with no pattern or logo, colors #F1E3C6 shirt, #5B5277 trousers, #5A3B2B shoes, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.79,
-  "polycount": 20000,
+  "polycount": 30000,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -52,21 +59,24 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/base_m.png"
  },
  {
   "id": "base_old",
   "title": "Figurante base: senhor idoso",
-  "prompt": "realistic European elderly man, 72 years old, short grey hair, clean shaven, beige knit cardigan over a white collared shirt, brown corduroy trousers, dark leather shoes, natural wrinkled skin, kind face, slightly stooped, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton and wool fabric weave, leather shoes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, kind elderly German man about 72, short grey hair, knit cardigan over a collared shirt, corduroy trousers, leather shoes, slightly stooped, plain solid-color clothes, colors #E2B36B cardigan, #F1E3C6 shirt, #7A3A35 trousers, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.72,
-  "polycount": 20000,
+  "polycount": 30000,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -74,21 +84,24 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/base_old.png"
  },
  {
   "id": "base_young",
   "title": "Figurante base: jovem estudante",
-  "prompt": "realistic young European woman, 21 years old, long straight light brown hair loose, plain white t-shirt under an open denim jacket, black jeans, white sneakers, natural detailed skin, friendly face, slim build, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton and wool fabric weave, leather shoes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, young German woman student about 21, long straight light-brown hair, plain t-shirt under an open denim jacket, plain trousers, white sneakers, plain solid-color clothes with no pattern, colors #F1E3C6 t-shirt, #5B5277 jacket, #4E6B4F trousers, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.66,
-  "polycount": 20000,
+  "polycount": 30000,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -96,20 +109,22 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/base_young.png"
  },
  {
   "id": "dog",
   "kind": "animal",
   "title": "Hund: Mischling (karamell)",
-  "prompt": "realistic medium-sized mixed-breed dog, short smooth caramel coat with lighter chest, floppy ears, friendly expression, standing on all four legs, side view, neutral pose, tail relaxed, single animal, no base, no collar, full body",
-  "texture_prompt": "photorealistic short dog fur, wet black nose, glossy brown eyes",
+  "prompt": "stylized 3D game animal for a cozy diorama RPG, hand-painted look, friendly medium-sized mixed-breed dog with a caramel coat and lighter chest, floppy ears, big expressive eyes, soft simple shapes, standing on all four legs, side view, neutral pose, no collar, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 0.75,
-  "polycount": 15000,
+  "polycount": 20000,
   "actions": {
    "Idle": [
     "Dog-Idle01"
@@ -120,16 +135,19 @@
    "Interact": [
     "Dog-Petted While Standing"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/dog.png"
  },
  {
   "id": "kid_girl",
   "title": "Kind: Mädchen (8 Jahre)",
-  "prompt": "realistic European girl, 8 years old, natural child proportions, hair in a ponytail, colorful striped t-shirt, denim dungarees, white sneakers, friendly realistic face, everyday street clothes, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton fabric weave, denim, sneakers",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 4 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, cheerful German girl about 8, hair in a ponytail, plain t-shirt, dungarees, sneakers, natural child proportions, colors #E04B3A t-shirt, #4FA3A5 dungarees, #F1E3C6 sneakers, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.28,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -137,24 +155,28 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ],
    "Cheer": [
     "Happy Jump Female",
     "Happy Jump"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/kid_girl.png",
+  "polycount": 30000
  },
  {
   "id": "kid_boy",
   "title": "Kind: Junge (11 Jahre)",
-  "prompt": "realistic European boy, 11 years old, natural child proportions, short hair, plain hoodie, blue jeans, sneakers, friendly realistic face, everyday street clothes, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic skin with pores, natural hair strands, cotton fabric weave, denim, sneakers",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 4 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, cheerful German boy about 11, short messy hair, plain hoodie, plain trousers, sneakers, natural child proportions, colors #F2C94C hoodie, #5B5277 trousers, #F1E3C6 sneakers, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.45,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -162,24 +184,28 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ],
    "Cheer": [
     "Happy Jump Male",
     "Happy Jump"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/kid_boy.png",
+  "polycount": 30000
  },
  {
   "id": "keller",
   "title": "Frau Keller (Nachbarin, RPG-23)",
-  "prompt": "realistic German elderly woman, 68 years old, short neat grey hair, kind gentle face with natural wrinkles, olive green knit cardigan over a light cream blouse, grey midi skirt, flat brown leather shoes, natural detailed skin, game-ready character, A-pose, full body",
-  "texture_prompt": "photorealistic aged skin with pores, natural grey hair strands, wool knit cardigan, cotton blouse, wool skirt, leather shoes",
+  "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 5 heads tall, big expressive eyes looking straight ahead, arms held slightly away from the body, soft simple shapes, gentle elderly German woman about 68, short neat grey hair, soft cardigan over a blouse, midi skirt, flat shoes, kind face, colors #8FA77A cardigan, #F1E3C6 blouse, #9C8A86 skirt, A-pose, full body",
+  "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.63,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -187,11 +213,14 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
-  }
+  },
+  "style": "diorama",
+  "image": "docs/arte/personagens/keller.png",
+  "polycount": 30000
  },
  {
   "id": "player_f",
@@ -201,6 +230,7 @@
   "height": 1.68,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -208,9 +238,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -226,6 +256,7 @@
   "height": 1.8,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -233,9 +264,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -251,6 +282,7 @@
   "height": 1.82,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -258,9 +290,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -275,6 +307,7 @@
   "height": 1.7,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -282,9 +315,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -302,6 +335,7 @@
   "polycount": 20000,
   "actions": {
    "Idle": [
+    "Idle 6",
     "Idle"
    ],
    "Wave": [
@@ -309,9 +343,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "hold": [
@@ -322,7 +356,7 @@
     "offset": [
      0,
      0.1,
-     0.04
+     0.07
     ],
     "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, big golden-brown German pretzel (Brezel) with coarse salt, single object, no base, no hand"
    }
