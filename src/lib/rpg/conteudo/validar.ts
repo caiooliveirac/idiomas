@@ -53,7 +53,9 @@ export function validarForma(p: PacoteJson): string[] {
   const marcados = new Set<string>()
   for (const h of p.historias || []) {
     const w = `história ${h.id}`
-    for (const c of ['id', 'diario', 'fim'] as const) if (!texto(h[c])) err.push(`${w}: "${c}" vazio`)
+    for (const c of ['id', 'fim'] as const) if (!texto(h[c])) err.push(`${w}: "${c}" vazio`)
+    const capitulo = (p.arcos || []).some(a => a.capitulos.some(c => c.quest === h.id))
+    if (h.diario !== undefined ? !texto(h.diario) : !capitulo) err.push(`${w}: precisa de "diario" ou ser capítulo de um arco`)
     const nos = h.quest?.nos || []
     if (!nos.length) { err.push(`${w}: quest sem nós`); continue }
     const saidas = new Set<string>()
@@ -84,6 +86,22 @@ export function validarForma(p: PacoteJson): string[] {
       else if (desafios.get(f.id) !== f.modalidade) err.push(`${w}: fala ${f.id} é "${f.modalidade}", o desafio é "${desafios.get(f.id)}"`)
     }
     for (const id of desafios.keys()) if (!falas.has(id)) err.push(`${w}: passagem ${id} tem desafio e não tem fala`)
+  }
+  const ids = new Set((p.historias || []).map(h => h.id))
+  const emArco = new Set<string>()
+  for (const a of p.arcos || []) {
+    const w = `arco ${a.id}`
+    if (!texto(a.id) || !texto(a.titulo) || !texto(a.lugar)) err.push(`${w}: id, título e lugar são obrigatórios`)
+    if (!em('tipoArco', a.tipo)) err.push(`${w}: tipo "${a.tipo}" fora do vocabulário`)
+    if (!a.capitulos?.length) err.push(`${w}: sem capítulos`)
+    a.capitulos?.forEach((c, i) => {
+      if (!ids.has(c.quest)) err.push(`${w}: capítulo ${c.quest} não é história deste pacote`)
+      if (emArco.has(c.quest)) err.push(`${w}: ${c.quest} já é capítulo de um arco`)
+      emArco.add(c.quest)
+      if (!texto(c.titulo)) err.push(`${w}: capítulo ${c.quest} sem título`)
+      if (i > 0 && !texto(c.gancho)) err.push(`${w}: capítulo ${c.quest} sem gancho (o que puxa o jogador de volta)`)
+      if (c.depoisDe !== undefined && !(Number.isInteger(c.depoisDe) && c.depoisDe >= 0)) err.push(`${w}: depoisDe precisa ser inteiro ≥ 0`)
+    })
   }
   for (const f of Object.keys(p.fatos || {})) if (!marcados.has(f)) err.push(`fato "${f}" não é revelado por nenhuma passagem`)
   for (const [npc, m] of Object.entries(p.memoria || {})) for (const f of Object.keys(m)) {

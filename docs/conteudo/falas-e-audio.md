@@ -27,7 +27,7 @@ Total: 727 falas, 116 com mp3 que toca, 0 com mp3 de texto antigo (o áudio pago
 | loot | 2 | 0 | 0 | 2 |
 | luna | 24 | 12 | 0 | 12 |
 | missoes | 75 | 0 | 0 | 75 |
-| misterio-pao | 40 | 28 | 0 | 12 |
+| misterio-pao (dado) | 40 | 28 | 0 | 12 |
 | objetos-freiburg | 3 | 0 | 0 | 3 |
 | padaria (dado) | 15 | 0 | 0 | 15 |
 | piloto | 22 | 0 | 0 | 22 |
