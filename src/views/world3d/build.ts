@@ -412,7 +412,13 @@ const MODEL: Record<Look['model'], { id: string; h: number; kit?: string }> = {
   baker: { id: 'baker', h: 1.68, kit: 'dress' },
   // bases dos figurantes (issue #156); só aparecem com o pacote HD e a máscara de regiões
   base_m: { id: 'base_m', h: 1.79, kit: 'man' }, base_old: { id: 'base_old', h: 1.72, kit: 'suit' }, base_young: { id: 'base_young', h: 1.66, kit: 'woman' },
+  // crianças e cachorro (só com o pacote HD e a máscara; sem eles não entram, por isso o kit é só o tipo de corpo)
+  // Frau Keller (RPG-23): base do Meshy quando existir; sem ela, o vestido do kit
+  keller: { id: 'keller', h: 1.63, kit: 'dress' },
+  kid_girl: { id: 'kid_girl', h: 1.28, kit: 'dress' }, kid_boy: { id: 'kid_boy', h: 1.45, kit: 'man' }, dog: { id: 'dog', h: 0.75 },
 }
+/** Pasta do pacote HD de cada modelo (o cachorro fica em hd/animals, kind animal-ai). */
+const hdDir = (id: string) => (id === 'dog' ? 'animals' : 'people')
 
 /** Ações por nome de clipe (Quaternius usa "CharacterArmature|Run", o worker usa "HumanArmature|Man_Run"). */
 const CLIP: Record<string, string[]> = {
@@ -424,7 +430,7 @@ const CLIP: Record<string, string[]> = {
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
 
 /** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
-const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young'])
+const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller'])
 
 /**
  * GLB do pacote HD, se o manifest citar o id. A frente medida no export é +Z (dedo à frente do pé;
@@ -434,7 +440,7 @@ async function loadHdPerson(id: string, base: string): Promise<GLTF | null> {
   if (!HD_PEOPLE.has(id as Look['model'])) return null
   const have = await hdManifest(base)
   if (!have?.has(id)) return null
-  const url = `${base}world/hd/people/${id}.glb`
+  const url = `${base}world/hd/${hdDir(id)}/${id}.glb`
   if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
   const g = await hdCache.get(url)
   return g?.scene ? g : null
@@ -446,7 +452,7 @@ export async function person(look: Look, base: string, variant?: Variant): Promi
   const m = MODEL[look.model]
   const hd = await loadHdPerson(m.id, base)
   const reg = variant && hd ? (await hdRegions(base))?.get(m.id) : undefined
-  const mask = reg ? await loadMask(`${base}world/hd/people/${reg.file}`) : null
+  const mask = reg ? await loadMask(`${base}world/hd/${hdDir(m.id)}/${reg.file}`) : null
   const g = hd || await loadKit(m.kit || m.id, base)
   if (!g) {
     const root = new THREE.Group()

@@ -15,7 +15,7 @@ import type { Gear } from '../lib/game/rpg'
 import { TRACKS, type Track } from '../lib/game/economy'
 import type { QuestCheck } from '../lib/game/quests'
 import { missionById } from '../data/missions'
-import { worldFor, placeNpcs, type Near, type SayCtx, type Look } from '../lib/world/worlds'
+import { worldFor, placeNpcs, RPG_RESIDENTS, type Near, type SayCtx, type Look } from '../lib/world/worlds'
 import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
@@ -275,6 +275,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const task = curNpc ? curNpc.npc.line.replace(/^\S+!?\s/, '') : null
   const act: null | { label: string; run: () => void } = !cur ? null
     : cur.kind === 'station' ? { label: 'Entrar', run: () => openGo(cur.go!, cur.name) }
+      : cur.kind === 'mission' && RPG_RESIDENTS.has(cur.id) ? { label: 'Abrir a Aventura', run: () => { setTalk(null); setWin('adv') } }
       : cur.kind === 'mission' ? { label: 'Começar a missão', run: () => enter(cur.name, cur.label, { kind: 'mission', id: cur.id }) }
         : curNpc && !curNpc.npc.done ? { label: 'Aceitar', run: () => openGo(curNpc.npc.go, stationName(curNpc.npc.go)) } : null
   // porta: vai direto para a transição, sem conversa
