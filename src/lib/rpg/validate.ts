@@ -118,9 +118,10 @@ function structure(def: QuestDef, cat: Catalog): string[] {
       const mesmo = (x: typeof e) => Object.keys(x.dar || {}).some(id => id in (e.dar || {}))
       if (e.dar && n.saidas.some(x => x !== e && x.dar && x.para === e.para && mesmo(x) && (x.op || x.id) !== (e.op || e.id)))
         err.push(`${w}: rotas alternativas para ${e.para} pagam duas vezes: use a mesma chave em op`)
-      // fala e escuta acontecem na língua do lugar; um bilhete ou uma receita podem vir de outra língua
+      // fala e escuta acontecem na língua do lugar (ou numa que o nó declara em linguas, como uma visita
+      // de fora); um bilhete ou uma receita podem vir de outra língua
       const oral = e.desafio && (e.desafio.modalidade === 'ouvir' || e.desafio.modalidade === 'falar')
-      if (oral && !n.regiao.startsWith(`${e.desafio!.lingua}-`))
+      if (oral && !n.regiao.startsWith(`${e.desafio!.lingua}-`) && !n.linguas?.includes(e.desafio!.lingua))
         err.push(`${w}: desafio em ${e.desafio!.lingua} numa região de outra língua (${n.regiao})`)
       if (e.desafio && !e.assistida && !n.saidas.some(x => x.assistida && x.para === e.para))
         err.push(`${w}: desafio de ${e.desafio.modalidade} sem passagem assistida para o mesmo destino`)

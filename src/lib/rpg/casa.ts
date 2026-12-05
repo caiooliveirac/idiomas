@@ -250,6 +250,48 @@ export function reconciliar(st: CasaState, inv: Inventory): CasaState {
 
 // O salvo tem atraso (300 ms) e a aba desmonta ao trocar: a última versão fica em memória para que
 // voltar à aba antes da gravação não leia o estado antigo (e não repita uma visita já respondida).
+// Só vale enquanto a gravação está pendente: depois disso, o store (que a sincronização entre aparelhos
+// atualiza) volta a ser a fonte, para não gravar por cima do que outro aparelho mudou.
+export const CASA_PENDENTE_MS = 1500
 let recente: CasaState | null = null
+let limpar: ReturnType<typeof setTimeout> | null = null
 export const loadCasa = async (): Promise<CasaState> => recente || cleanCasa(await db.get(CASA_PATH).catch(() => null))
-export const saveCasa = (st: CasaState) => { recente = st; db.put(CASA_PATH, st, 300) }
+export const saveCasa = (st: CasaState) => {
+  recente = st
+  db.put(CASA_PATH, st, 300)
+  if (limpar) clearTimeout(limpar)
+  limpar = setTimeout(() => { recente = null; limpar = null }, CASA_PENDENTE_MS)
+}
+
+// ---------- sublocação do quarto da WG (primeiro negócio, packs/casa-untermiete.ts) ----------
+
+export interface Inquilino { contrato: string; nome: string; porDia: number; falta?: (diaIx: number) => boolean; desculpa?: string }
+
+export const INQUILINOS: Inquilino[] = [
+  { contrato: 'casa-vertrag-paula', nome: 'Paula', porDia: 3 },
+  // paga mais, mas esquece um dia em cada três (o que ele mesmo avisou)
+  { contrato: 'casa-vertrag-timo', nome: 'Timo', porDia: 5, falta: i => i % 3 === 0, desculpa: 'Sorry, war auf Tour! Morgen, versprochen.' },
+]
+
+const diaIx = (dia: string) => { const [y, m, d] = dia.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5) }
+
+export const inquilinoDe = (inv: Inventory) => INQUILINOS.find(q => count(inv, q.contrato) > 0) || null
+
+export type Aluguel = { estado: 'sem-inquilino' | 'mora-la' | 'recebido' | 'faltou' | 'a-receber'; inquilino?: Inquilino; valor: number }
+
+// O que o quarto rende hoje: só enquanto você mora em outro lugar, e só nos dias em que você joga.
+export function aluguelDoDia(st: CasaState, inv: Inventory, dia: string): Aluguel {
+  const q = inquilinoDe(inv)
+  if (!q) return { estado: 'sem-inquilino', valor: 0 }
+  if (st.moradia === 'wg') return { estado: 'mora-la', inquilino: q, valor: 0 }
+  if (inv.ops.includes(`casa:miete:${dia}`)) return { estado: 'recebido', inquilino: q, valor: q.porDia }
+  if (q.falta?.(diaIx(dia))) return { estado: 'faltou', inquilino: q, valor: 0 }
+  return { estado: 'a-receber', inquilino: q, valor: q.porDia }
+}
+
+export function receberAluguel(st: CasaState, inv: Inventory, cat: Catalog, dia: string): OpResult {
+  const a = aluguelDoDia(st, inv, dia)
+  if (a.estado === 'recebido') return { ok: true, inv, repetida: true }
+  if (a.estado !== 'a-receber') return { ok: false, inv, motivo: a.estado === 'faltou' ? `${a.inquilino!.nome} não pagou hoje` : a.estado === 'mora-la' ? 'você ainda mora no quarto' : 'o quarto não tem inquilino' }
+  return applyOp(inv, { id: `casa:miete:${dia}`, kind: 'obter', add: { euro: a.valor } }, cat)
+}
