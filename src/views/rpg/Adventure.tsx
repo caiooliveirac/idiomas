@@ -11,9 +11,9 @@ import { speak } from '../../lib/claude'
 import { logEvent, readEvents, type LearningEvent } from '../../lib/events'
 import { TapText } from '../WordSheet'
 import { glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
-import { count } from '../../lib/rpg/items'
+import { count, type Inventory } from '../../lib/rpg/items'
 import { progress } from '../../lib/rpg/collections'
-import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type ChallengeAttempt, type Ctx } from '../../lib/rpg/quest'
+import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type ChallengeAttempt, type Ctx, type QuestDef, type Run } from '../../lib/rpg/quest'
 import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
 import { updateBonds, loadBonds, type AdventureSnapshot } from '../../lib/rpg/save'
 import { SKILLS, efetivos, nivel, praticar } from '../../lib/rpg/skills'
@@ -43,6 +43,39 @@ const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level
 // Visitante só está na cidade com o evento dele; skills dão rotas a mais.
 export function adventureContext(st: Pick<AdventureSnapshot, 'skills' | 'inv' | 'classe'>, eventos: string[]): Ctx {
   return { eventos, skills: efetivos(st.skills, st.inv.items, bonusClasse(st.classe, st.skills)), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }
+}
+
+type Selection = { tentativas: number; unidades: string[]; leu: boolean; assistida: boolean }
+type CommitAction = (inv: Inventory, run: Run, edgeId?: string) => Promise<boolean>
+
+// O mesmo desafio (com ou sem ajuda) só registra a primeira observação confirmada.
+// O ID da passagem, não o da recompensa, distingue desafios diferentes que dão o mesmo item.
+export async function confirmAdventureAction(def: QuestDef, { run, inv }: Pick<AdventureSnapshot, 'run' | 'inv'>, edgeId: string, ctx: Ctx, commit: CommitAction, extra?: Selection) {
+  const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
+  if (r.ok === false) return r
+  const canonical = (id: string) => id.replace(/-ajuda$/, '')
+  const challenge = canonical(edgeId)
+  const already = run.evidencias.some(e => canonical(e.edge) === challenge)
+  if (r.evidencia) {
+    // Seleção nunca é produção; uma escuta com transcrição é leitura assistida.
+    const listening = r.evidencia.modalidade === 'ouvir'
+    if (extra?.assistida || (extra?.tentativas ?? 1) > 1 || (listening && extra?.leu)) r.evidencia.tipo = 'assistida'
+    r.evidencia.modalidade = listening && !extra?.leu ? 'ouvir' : 'ler'
+    if (already) r.run.evidencias = run.evidencias
+  }
+  if (r.run.attempts) {
+    r.run.attempts = { ...r.run.attempts }
+    delete r.run.attempts[challenge]
+  }
+  if (!await commit(r.inv, r.run, edgeId)) return null
+  const e = r.evidencia && !already ? logEvent({
+    id: `rpg:quest:${def.id}@${def.version}:${challenge}`,
+    kind: 'roleplay_turn', result: 'done', modality: r.evidencia.modalidade === 'ouvir' ? 'listen' : 'read', src: 'rpg',
+    item: `${def.id}/${challenge}`, hints: r.evidencia.tipo === 'assistida' ? 1 : 0,
+    meta: { rpg: def.id, formato: 'selecao', tipo: r.evidencia.tipo, categoria: r.evidencia.tipo === 'assistida' ? 'ajuda' : 'reconhecimento',
+      tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
+  }, r.evidencia.lingua) : null
+  return { ...r, event: e }
 }
 
 type Tab = 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'oficio'
@@ -106,28 +139,12 @@ export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string
   const { inv, run, bonds, provenance: prov } = st
   const node = nodeOf(def, run.no)
 
-  const go = async (edgeId: string, extra?: { tentativas: number; unidades: string[]; leu: boolean }) => {
-    const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
+  const go = async (edgeId: string, extra?: Selection) => {
+    const r = await confirmAdventureAction(def, st, edgeId, ctx, commit, extra)
+    if (!r) { setOpen(null); return }
     if (r.ok === false) { setMsg(r.motivo); return }
-    // A janela oferece seleção escrita. Só o áudio sem transcrição sustenta uma evidência de escuta.
-    if (r.evidencia) {
-      r.evidencia.modalidade = r.evidencia.modalidade === 'ouvir' && !extra?.leu ? 'ouvir' : 'ler'
-      if ((extra?.tentativas ?? 1) > 1) r.evidencia.tipo = 'assistida'
-    }
-    if (r.run.attempts) {
-      r.run.attempts = { ...r.run.attempts }
-      delete r.run.attempts[edgeId.replace(/-ajuda$/, '')]
-    }
-    if (!await commit(r.inv, r.run, edgeId)) { setOpen(null); return }
-    if (r.evidencia) {
-      const e = logEvent({
-        kind: 'roleplay_turn', result: 'done', modality: r.evidencia.modalidade === 'ouvir' ? 'listen' : 'read', src: 'rpg',
-        item: `${def.id}/${r.evidencia.edge.replace(/-ajuda$/, '')}`, hints: r.evidencia.tipo === 'assistida' ? 1 : 0,
-        // independente só na 1ª tentativa sem ajuda; errar antes de acertar conta como prática assistida
-        meta: { rpg: def.id, formato: 'selecao', tipo: r.evidencia.tipo === 'independente' && (extra?.tentativas ?? 1) === 1 ? 'independente' : 'assistida', tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
-      }, r.evidencia.lingua)
-      if (e) setEvs(m => ({ ...m, [e.lang]: [...(m[e.lang] || []), e] }))
-    }
+    const e = r.event
+    if (e) setEvs(m => ({ ...m, [e.lang]: [...(m[e.lang] || []), e] }))
     const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
     setHint(null); setOpen(null)
@@ -184,7 +201,7 @@ export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string
       ) : open && node.saidas.some(e => e.id === open.id) ? (
         <Challenge key={open.id} edge={open} attempt={run.attempts?.[open.id]}
           remember={attempt => commit(inv, { ...run, attempts: { ...run.attempts, [open.id]: attempt } })} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
-          onDone={(assisted, tentativas, unidades, leu) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades, leu })}
+          onDone={(assisted, tentativas, unidades, leu) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades, leu, assistida: assisted })}
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3">

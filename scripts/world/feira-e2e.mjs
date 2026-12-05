@@ -7,7 +7,6 @@
 import { CORE_SCENARIOS } from './feira-e2e/scenarios-core.mjs'
 import { RESILIENCE_SCENARIOS } from './feira-e2e/scenarios-resilience.mjs'
 import {
-  KnownRuntimeFailureError,
   launchBrowser,
   loadChromium,
   SkipScenarioError,
@@ -69,9 +68,7 @@ function formatRow(r) {
     ? 'PASSOU          '
     : r.status === 'nao_verificado'
       ? 'NAO VERIFICADO  '
-      : r.falhaConhecida
-        ? 'FALHOU (runtime)'
-        : 'FALHOU          '
+      : 'FALHOU          '
   return `[${num}] ${tag} ${r.id} (${r.ms} ms) — ${r.motivo}`
 }
 
@@ -111,7 +108,6 @@ async function main() {
           id: scenario.id,
           titulo: scenario.titulo,
           status: 'passou',
-          falhaConhecida: false,
           ms: Date.now() - t0,
           motivo: detail || 'ok',
         }
@@ -125,38 +121,17 @@ async function main() {
             id: scenario.id,
             titulo: scenario.titulo,
             status: 'nao_verificado',
-            falhaConhecida: false,
             ms,
             motivo: err.motivo,
           }
           results.push(row)
           if (!jsonOut) console.log(formatRow(row))
-        } else if (err instanceof KnownRuntimeFailureError) {
-          const row = {
-            numero: scenario.numero,
-            id: scenario.id,
-            titulo: scenario.titulo,
-            status: 'falhou',
-            falhaConhecida: true,
-            ms,
-            motivo: err.bug.resumo,
-            bug: err.bug,
-          }
-          results.push(row)
-          if (!jsonOut) {
-            console.log(formatRow(row))
-            console.log(`     ID: ${err.bug.id}`)
-            console.log(`     Passos: ${err.bug.passos}`)
-            console.log(`     Esperado: ${err.bug.esperado}`)
-            console.log(`     Observado: ${err.bug.observado}`)
-          }
         } else {
           const row = {
             numero: scenario.numero,
             id: scenario.id,
             titulo: scenario.titulo,
             status: 'falhou',
-            falhaConhecida: false,
             ms,
             motivo: err?.message || String(err),
           }
@@ -172,13 +147,12 @@ async function main() {
 
   const passed = results.filter(r => r.status === 'passou').length
   const failed = results.filter(r => r.status === 'falhou').length
-  const known = results.filter(r => r.falhaConhecida).length
   const skipped = results.filter(r => r.status === 'nao_verificado').length
 
   if (jsonOut) {
-    console.log(JSON.stringify({ url, passed, failed, knownRuntimeFailures: known, skipped, results }, null, 2))
+    console.log(JSON.stringify({ url, passed, failed, skipped, results }, null, 2))
   } else {
-    console.log(`\nResumo: ${passed} passou, ${failed} falhou (${known} falha(s) conhecida(s) do runtime), ${skipped} não verificado.`)
+    console.log(`\nResumo: ${passed} passou, ${failed} falhou, ${skipped} não verificado.`)
     console.log('Nota: viewport automatizado em Chromium headless (WebGL por software/SwiftShader); não substitui aparelho físico, voz real, latência nem playtest humano.')
   }
 

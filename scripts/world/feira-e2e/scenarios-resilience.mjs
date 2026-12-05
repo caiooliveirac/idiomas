@@ -5,7 +5,6 @@ import {
   assertNoPageErrors,
   button,
   click,
-  KnownRuntimeFailureError,
   loadFixture,
   openFairShortcut,
   playWorkbench,
@@ -188,6 +187,9 @@ export const RESILIENCE_SCENARIOS = [
         const after = await readSave(page)
         assert.equal(after.inv.items.euro, 4)
         assert.equal(after.inv.items['vidro-b17'], 1)
+        assert.equal(after.runs['feira-bussola'].no, 'oficina')
+        assert.equal(after.inv.ops.filter(op => op === 'quest:feira-bussola@1:visor').length, 1)
+        await saveCapture(page.getByRole('dialog'), captureDir, 'persistencia-recuperada.png')
         assertNoPageErrors(errors)
       })
 
@@ -345,45 +347,40 @@ export const RESILIENCE_SCENARIOS = [
       })
 
       // (2) Repete a mesma aresta de desafio na UI real do relógio cuco via "Recomeçar esta história do início".
-      const repeatCheck = await withContext(browser, {}, async ({ page, errors }) => {
+      await withContext(browser, {}, async ({ page, errors }) => {
         await page.goto(url)
         await openFairShortcut(page)
         await click(page, 'Visitar a banca do relógio cuco')
         await page.getByRole('dialog', { name: 'O relógio cuco do Herr Brandt' }).waitFor()
-        for (let pass = 0; pass < 2; pass++) {
+        const readZettel = async () => {
           await click(page, /Ler o bilhete no balcão/)
           await click(page, 'Ele volta já; o relógio é seu se funcionar até a exposição')
           await click(page, 'Continuar')
-          if (pass === 0) await click(page, /Recomeçar esta história do início/)
+          await button(page, /Examinar a marca no verso/).waitFor()
         }
+        await readZettel()
+        const item = 'feira-relogio/brandt-zettel'
+        const first = (await waitForFlushedDeEvents(page, 1, 'feira-relogio', 12_000, item)).filter(e => e.item === item)
+        assert.equal(first.length, 1)
+        assert.equal(first[0].id, 'rpg:quest:feira-relogio@1:brandt-zettel')
+        assert.equal(first[0].meta.categoria, 'reconhecimento')
+        const firstSave = await readSave(page)
+        assert.equal(firstSave.runs['feira-relogio'].evidencias.length, 1)
+        await click(page, /Recomeçar esta história do início/)
+        await readZettel()
         const saved = await readSave(page)
         assert.equal(saved.inv.items['uhr-defekt'], 1, 'Item único uhr-defekt não deve duplicar ao repetir a aresta')
-        const allDe = await readDeEvents(page)
-        const zettelEvents = allDe.filter(e => e.item === 'feira-relogio/brandt-zettel')
+        assert.deepEqual(saved.runs['feira-relogio'].evidencias, firstSave.runs['feira-relogio'].evidencias, 'Repetição não é uma nova evidência no diário')
+        const zettelEvents = (await readDeEvents(page)).filter(e => e.item === item)
+        assert.equal(zettelEvents.length, 1, 'Repetição da aresta não pode duplicar o W01')
+        assert.deepEqual(zettelEvents, first, 'Primeira observação do bilhete deve ser conservada')
+        const pending = await page.evaluate(itemId => JSON.parse(localStorage.getItem('id:evq:local') || '[]').filter(e => e.item === itemId), item)
+        assert.equal(pending.length, 0, 'Não deve reenfileirar a observação já confirmada')
         assertNoPageErrors(errors)
-        return { count: zettelEvents.length, ids: zettelEvents.map(e => e.id) }
       })
 
-      const fairIdStable = Boolean(firstRunEvent?.id) && firstRunEvent.id === secondRunEvent?.id
-      const clockIdempotent = repeatCheck.count === 1
-      if (!fairIdStable || !clockIdempotent) {
-        const obs = []
-        if (!fairIdStable) obs.push(`Fair.tsx (separar-vidro) gerou IDs diferentes entre execuções equivalentes (${firstRunEvent?.id} !== ${secondRunEvent?.id})`)
-        else obs.push(`Fair.tsx (separar-vidro) manteve ID estável (${firstRunEvent.id})`)
-        if (!clockIdempotent) obs.push(`Adventure.tsx (feira-relogio/brandt-zettel) manteve uhr-defekt=1 mas gravou ${repeatCheck.count} eventos W01 com IDs aleatórios (${repeatCheck.ids.join(', ')})`)
-        throw new KnownRuntimeFailureError({
-          id: fairIdStable ? 'W01-ADVENTURE-DUPLICACAO-ARESTA' : 'W01-ID-INSTAVEL-DUPLICACAO-ARESTA',
-          resumo: fairIdStable
-            ? 'Adventure.tsx (banca do relógio cuco) ainda emite ID aleatório e duplica evento W01 ao repetir a mesma aresta'
-            : 'Eventos W01 emitidos por Fair.tsx e Adventure.tsx usam ID aleatório e duplicam ao repetir a mesma aresta',
-          passos: [
-            '1) Executar separar-vidro (38 mm · flach) em dois contextos limpos e comparar event.id em l-de/events/.',
-            '2) Na banca do relógio cuco (acessada pela Feira), concluir "Ler o bilhete no balcão", clicar "Recomeçar esta história do início" e repetir "Ler o bilhete no balcão".',
-          ].join(' '),
-          esperado: 'ID determinístico/estável por passo (mesmo event.id em execuções equivalentes) e contagem exata = 1 em l-de/events/ ao repetir a mesma aresta.',
-          observado: `${obs.join('; ')}.`,
-        })
-      }
+      assert.equal(firstRunEvent?.id, 'rpg:quest:feira-bussola@1:visor')
+      assert.equal(secondRunEvent?.id, firstRunEvent.id, 'ID do vidro B 17 deve ser estável entre execuções isoladas')
 
       return 'Clique duplo, concorrência em duas abas, reabertura e repetição de aresta preservam itens, euros e eventos W01 com IDs estáveis.'
     },
