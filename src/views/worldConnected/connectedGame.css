@@ -40,3 +40,82 @@
     margin-block: .1rem;
   }
 }
+
+/* O local permanece visível no HUD após o cartão de chegada desaparecer. */
+.connected-place { flex: 1 1 14rem; }
+.connected-arrival, .connected-transition-card {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  max-width: calc(100% - 1.5rem);
+  background: #20382f;
+  color: #fff5dc;
+  border: 1px solid #d4b781;
+  border-radius: .65rem;
+  padding: .7rem 1.05rem;
+  box-shadow: 0 .3rem 1.2rem #15241c38;
+  text-align: center;
+}
+.connected-arrival {
+  position: absolute;
+  bottom: .75rem;
+  right: .75rem;
+  max-width: min(24rem, calc(100% - 1.5rem));
+  pointer-events: none;
+  animation: connected-arrive .16s ease-out;
+}
+.connected-arrival strong, .connected-transition-card strong {
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.connected-arrival-kicker { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: #efce91; }
+.connected-arrival small, .connected-transition-card small { font-size: .75rem; color: #d9d7c8; }
+.connected-loading { font-size: .8rem; margin-top: .4rem; }
+.connected-transition[data-phase='loading'] { transition: none; }
+.connected-transition-card { border: 0; box-shadow: none; background: transparent; padding: 1.2rem; }
+@keyframes connected-arrive {
+  from { opacity: 0; transform: translateY(.4rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (pointer: coarse) {
+  .connected-arrival { max-width: calc(100% - 7.5rem); }
+  .connected-world-prompt button { min-height: 2.75rem; min-width: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connected-arrival { animation: none; }
+}
+
+/* A lista de portas cresce sem tomar altura da cena quando outros interiores entrarem. */
+.connected-exits {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+}
+.connected-exits button { flex: none; }
+.connected-slow {
+  position: absolute;
+  right: .75rem;
+  bottom: .75rem;
+  max-width: calc(100% - 1.5rem);
+  padding: .45rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  .connected-game-nav { width: 100%; flex-wrap: nowrap; }
+  .connected-game-nav .btn { padding-inline: .4rem; flex: 1 1 auto; font-size: .8rem; }
+  .connected-exits { flex: 1 1 auto; }
+  .connected-exits:has(> button:nth-child(2)) { flex-basis: 100%; }
+}
+@media (pointer: coarse) {
+  .connected-slow { max-width: calc(100% - 7.5rem); }
+}
+
+.connected-world > .hud-scrim { position: fixed; z-index: 60; }

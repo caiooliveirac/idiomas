@@ -15,7 +15,7 @@ export interface RegionLot {
 
 export interface RegionProp {
   id: string; at: Point; yaw?: number; scale?: number; appearance: Asset; obstacle?: Obstacle
-  station?: Station['id']; access?: Point; sign?: string
+  station?: Station['id']; access?: Point; sign?: string; signLines?: readonly string[]
 }
 
 export interface RegionResident {
@@ -24,8 +24,10 @@ export interface RegionResident {
 }
 
 export interface RegionExit {
-  id: string; kind: 'road' | 'portal'; at: Point; radius: number; preloadRadius: number
+  id: string; kind: 'road' | 'portal' | 'door'; at: Point; radius: number; preloadRadius: number
   toRegion: string; toSpawn: string; labelPt: string; sign?: string
+  /** Portas têm uma contraparte exata. No exterior, lotId liga à fachada; yaw orienta a chegada no destino. */
+  pair?: string; lotId?: string; arrivalYaw?: number
 }
 
 export interface TerrainPaint {
@@ -34,8 +36,28 @@ export interface TerrainPaint {
   stream?: { x: number; width: number; color: string }
 }
 
+/** Receita sem malhas externas; a planta de cada móvel é também seu colisor. */
+export interface InteriorFurniture {
+  id: string
+  kind: 'counter' | 'shelves' | 'table' | 'cabinet'
+  bounds: Box
+  height: number
+  color?: string
+}
+export interface InteriorRecipe {
+  floor: string; floorAccent: string; walls: string; trim: string; wood: string
+  furniture: readonly InteriorFurniture[]
+  /** Porta física na parede sul; o ponto de interação fica dentro da sala. */
+  doorX: number
+}
+
 export interface RegionDef {
   id: string
+  kind?: 'outdoor' | 'interior'
+  /** Região exterior e lote que contém o interior. */
+  parent?: string
+  parentLot?: string
+  interior?: InteriorRecipe
   lang: Lang['code']
   culture: string
   name: string
@@ -82,6 +104,7 @@ export function regionObstacles(region: RegionDef): Obstacle[] {
     ...region.lots.map(lot => ({ shape: 'box' as const, bounds: lot.bounds })),
     ...region.props.flatMap(prop => prop.obstacle ? [prop.obstacle] : []),
     ...region.terrain.obstacles,
+    ...(region.interior?.furniture || []).map(item => ({ shape: 'box' as const, bounds: item.bounds })),
   ]
 }
 

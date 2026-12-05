@@ -21,7 +21,7 @@ export function bindInput(canvas: HTMLCanvasElement, actions: InputActions) {
   const canUse = () => actions.enabled() && inViewport(canvas) && !document.hidden
   function keydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null
-    if (!canUse() || event.ctrlKey || event.altKey || event.metaKey ||
+    if (event.defaultPrevented || !canUse() || event.ctrlKey || event.altKey || event.metaKey ||
         target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return
     const key = event.key.toLowerCase()
     if (MOVEMENT.has(key)) {
@@ -30,7 +30,7 @@ export function bindInput(canvas: HTMLCanvasElement, actions: InputActions) {
       actions.cancelPath()
     } else if (!event.repeat && (key === 'q' || key === 'e')) {
       actions.orbit(key === 'q' ? Math.PI / 4 : -Math.PI / 4)
-    } else if (!event.repeat && (key === 'enter' || key === 'f') && !target?.closest?.('button, a, summary')) {
+    } else if (!event.repeat && (key === 'f' || (key === 'enter' && !target?.closest?.('button, a, summary')))) {
       actions.interact()
     }
   }
@@ -85,7 +85,7 @@ export function bindInput(canvas: HTMLCanvasElement, actions: InputActions) {
   }
 
   function wheel(event: WheelEvent) {
-    if (!canUse() || event.ctrlKey || !event.deltaY) return
+    if (event.defaultPrevented || !canUse() || event.ctrlKey || !event.deltaY) return
     event.preventDefault()
     actions.zoom(event.deltaY > 0 ? 1.09 : 1 / 1.09)
   }
