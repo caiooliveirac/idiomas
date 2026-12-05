@@ -205,6 +205,20 @@
      "g": "f",
      "desc": "clara, simpática (Gerda Dorn)",
      "preview": ""
+    },
+    {
+     "id": "Yf6I1OzNemrgGRsc8z1I",
+     "name": "Peter (Meta)",
+     "g": "m",
+     "desc": "meia-idade, equilibrado (Herr Schwörer)",
+     "preview": ""
+    },
+    {
+     "id": "v3V1d2rk6528UrLKRuy8",
+     "name": "Susi",
+     "g": "f",
+     "desc": "melódica, calorosa (Frau Gsell)",
+     "preview": ""
     }
    ],
    "npcs": {
@@ -245,7 +259,11 @@
     "casa-timo": "1h6gHcRvQugDNZgdAo9N",
     "casa-frau-riedle": "nF7t9cuYo0u3kuVI9q4B",
     "casa-herr-kaltenbach": "5KvpaGteYkNayiswuX2h",
-    "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7"
+    "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7",
+    "casa-frau-gsell": "v3V1d2rk6528UrLKRuy8",
+    "casa-herr-schwoerer": "Yf6I1OzNemrgGRsc8z1I",
+    "nico-brugger": "aTTiK3YzK3dXETpuDE2h",
+    "viz-ordnungsamt": "J5U94vRbS9drxnawJcoc"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -285,7 +303,9 @@
     "casa-timo": "[casual]",
     "casa-frau-riedle": "[warmly]",
     "casa-herr-kaltenbach": "[hurried]",
-    "casa-gerda-dorn": "[cheerful]"
+    "casa-gerda-dorn": "[cheerful]",
+    "casa-frau-gsell": "[cheerful]",
+    "casa-herr-schwoerer": "[softly]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
@@ -380,7 +400,8 @@
    "npcs": {
     "mme-laurent": "5OnMHwgTFgvPVwE8jP6B",
     "theo-laurent": "nbiTBaMRdSobTQJDzIWm",
-    "claire-roux": "d3AXX0BlgJHYFCuH9X88"
+    "claire-roux": "d3AXX0BlgJHYFCuH9X88",
+    "viz-touristin": "K7gx0ylJdff0yjM2uVQS"
    },
    "npcMood": {
     "mme-laurent": "[warmly]",

@@ -98,7 +98,14 @@
       "Brandt",
       "Meier"
      ],
-     "dia": "Um sechs baue ich den Stand auf, bis mittags ist Markt. Danach fahre ich zum Großmarkt und mache die Buchhaltung am Küchentisch."
+     "dia": "Um sechs baue ich den Stand auf, bis mittags ist Markt. Danach fahre ich zum Großmarkt und mache die Buchhaltung am Küchentisch.",
+     "historias": [
+      {
+       "de": "Mein Großvater hat eine Karte von hier gezeichnet, ganz von Hand. Jetzt ist sie in drei Stücke zerrissen, und ich suche die anderen zwei.",
+       "pt": "Meu avô desenhou um mapa daqui, todo à mão. Agora ele está rasgado em três pedaços, e eu procuro os outros dois."
+      }
+     ],
+     "diaPt": "Às seis eu monto a banca, até o meio-dia é feira. Depois vou ao atacado e faço as contas na mesa da cozinha."
     },
     "herr-meier": {
      "nome": "Herr Meier",
@@ -172,7 +179,14 @@
       "SC Freiburg",
       "Münstermarkt"
      ],
-     "dia": "Seit dreißig Jahren stehe ich hier am selben Platz. Nach dem Markt trinke ich einen Kaffee am Münsterplatz."
+     "dia": "Seit dreißig Jahren stehe ich hier am selben Platz. Nach dem Markt trinke ich einen Kaffee am Münsterplatz.",
+     "historias": [
+      {
+       "de": "Vor zwanzig Jahren, an ihrem ersten Markttag, ist das Zelt von Frau Yilmaz weggeflogen. Ich bin hinterhergerannt, bis zum Münster.",
+       "pt": "Há vinte anos, no primeiro dia de feira dela, a tenda da Frau Yilmaz saiu voando. Eu corri atrás dela até o Münster."
+      }
+     ],
+     "diaPt": "Há trinta anos fico aqui no mesmo lugar. Depois da feira tomo um café na Münsterplatz."
     },
     "herr-brandt": {
      "nome": "Herr Brandt",
@@ -276,7 +290,14 @@
       "Herdern",
       "Ausstellung"
      ],
-     "dia": "Ich öffne um zehn, mittags schließe ich für eine Stunde. Abends lese ich Kataloge von Auktionen."
+     "dia": "Ich öffne um zehn, mittags schließe ich für eine Stunde. Abends lese ich Kataloge von Auktionen.",
+     "historias": [
+      {
+       "de": "Auf einem Kartenstück steht: Für meine liebe Anna, Freiburg, Mai 1952. Dein Karl. Ich wüsste so gern, wer Anna war.",
+       "pt": "Num pedaço de mapa está escrito: Para minha querida Anna, Freiburg, maio de 1952. Seu Karl. Eu adoraria saber quem foi Anna."
+      }
+     ],
+     "diaPt": "Abro às dez e fecho uma hora no almoço. À noite leio catálogos de leilões."
     },
     "frau-keller": {
      "nome": "Frau Keller",
@@ -345,7 +366,18 @@
       "Keller",
       "Kiste"
      ],
-     "dia": "Morgens gehe ich zum Bäcker, mittags mache ich mein Kreuzworträtsel. Und jeden Tag gehe ich mit Luna raus, in den Stadtgarten oder, wenn das Knie mitmacht, auf den Schlossberg."
+     "dia": "Morgens gehe ich zum Bäcker, mittags mache ich mein Kreuzworträtsel. Und jeden Tag gehe ich mit Luna raus, in den Stadtgarten oder, wenn das Knie mitmacht, auf den Schlossberg.",
+     "historias": [
+      {
+       "de": "Luna kommt aus dem Tierheim. Am Anfang hatte sie Angst vor allem, sogar vor der Straßenbahn.",
+       "pt": "A Luna veio do abrigo. No começo ela tinha medo de tudo, até do bonde."
+      },
+      {
+       "de": "Meine Tochter wohnt jetzt in Hamburg. Die Wohnung war so still, bis Luna kam.",
+       "pt": "Minha filha mora agora em Hamburgo. O apartamento ficou tão quieto, até a Luna chegar."
+      }
+     ],
+     "diaPt": "De manhã vou à padaria, ao meio-dia faço minhas palavras cruzadas. E todo dia saio com a Luna, ao Stadtgarten ou, se o joelho deixar, ao Schlossberg."
     },
     "dr-aydin": {
      "nome": "Dr. Aydin",
@@ -394,7 +426,14 @@
       "Luna",
       "Ruhe"
      ],
-     "dia": "Morgens und am späten Nachmittag habe ich Sprechstunde. Mittags fahre ich mit dem Fahrrad zu Hausbesuchen."
+     "dia": "Morgens und am späten Nachmittag habe ich Sprechstunde. Mittags fahre ich mit dem Fahrrad zu Hausbesuchen.",
+     "historias": [
+      {
+       "de": "Luna versteckt sich bei jedem Besuch unter dem Stuhl von Frau Keller. Ich untersuche sie dann eben dort.",
+       "pt": "A Luna se esconde a cada consulta debaixo da cadeira da Frau Keller. Então eu examino ela ali mesmo."
+      }
+     ],
+     "diaPt": "De manhã e no fim da tarde atendo no consultório. Ao meio-dia vou de bicicleta às visitas em casa."
     },
     "frau-sommer": {
      "nome": "Frau Sommer",
@@ -458,7 +497,14 @@
       "Feder",
       "Zahnrad"
      ],
-     "dia": "Ich arbeite von acht bis sechs, am Mittwochnachmittag ist zu. Ich repariere lieber, als dass ich verkaufe."
+     "dia": "Ich arbeite von acht bis sechs, am Mittwochnachmittag ist zu. Ich repariere lieber, als dass ich verkaufe.",
+     "historias": [
+      {
+       "de": "In meiner Schublade liegen ein paar einfache Kuckucke. Die bekommt nur, wer eine alte Uhr mit Respekt behandelt.",
+       "pt": "Na minha gaveta tem alguns cucos simples. Só ganha quem trata um relógio antigo com respeito."
+      }
+     ],
+     "diaPt": "Trabalho das oito às seis; quarta à tarde fecha. Prefiro consertar a vender."
     },
     "toni-wehrle": {
      "nome": "Toni Wehrle",
@@ -515,7 +561,14 @@
       "Wehrle",
       "handgeschnitzt"
      ],
-     "dia": "Im Winter stehe ich hier am Stand und schnitze, im Sommer bin ich in der Werkstatt im Schwarzwald."
+     "dia": "Im Winter stehe ich hier am Stand und schnitze, im Sommer bin ich in der Werkstatt im Schwarzwald.",
+     "historias": [
+      {
+       "de": "Mein Ururgroßvater war Uhrmacher in Furtwangen. Fotos von damals haben wir fast keine, nur seine Werkzeuge.",
+       "pt": "Meu tataravô era relojoeiro em Furtwangen. Fotos daquela época quase não temos, só as ferramentas dele."
+      }
+     ],
+     "diaPt": "No inverno fico aqui na banca entalhando; no verão estou na oficina na Floresta Negra."
     },
     "dr-lenz": {
      "nome": "Dr. Lenz",
@@ -590,7 +643,14 @@
       "Wehrle",
       "Handschrift"
      ],
-     "dia": "Vormittags bin ich im Lesesaal und beantworte Anfragen. Nachmittags transkribiere ich alte Handschriften."
+     "dia": "Vormittags bin ich im Lesesaal und beantworte Anfragen. Nachmittags transkribiere ich alte Handschriften.",
+     "historias": [
+      {
+       "de": "Im Archiv habe ich einen Brief von 1890 gefunden. Ein Uhrmacher schreibt darin an einen Kunden in Freiburg, in alter Schrift.",
+       "pt": "No arquivo eu encontrei uma carta de 1890. Nela um relojoeiro escreve a um cliente em Freiburg, em letra antiga."
+      }
+     ],
+     "diaPt": "De manhã fico na sala de leitura e respondo pedidos. À tarde transcrevo manuscritos antigos."
     },
     "frau-hug": {
      "nome": "Frau Hug",
@@ -664,7 +724,14 @@
       "Stand",
       "Gerberau"
      ],
-     "dia": "Um drei backe ich in der Backstube, ab sieben stehe ich am Stand. Mittags baue ich ab und mache einen Mittagsschlaf."
+     "dia": "Um drei backe ich in der Backstube, ab sieben stehe ich am Stand. Mittags baue ich ab und mache einen Mittagsschlaf.",
+     "historias": [
+      {
+       "de": "Mein Urgroßvater Karl hat 1911 die Bäckerei in der Gerberau eröffnet. Das Foto von der Eröffnung hängt bei mir in der Küche.",
+       "pt": "Meu bisavô Karl abriu a padaria na Gerberau em 1911. A foto da inauguração está pendurada na minha cozinha."
+      }
+     ],
+     "diaPt": "Às três asso na padaria, a partir das sete fico na banca. Ao meio-dia desmonto e tiro um cochilo."
     },
     "herr-gruber": {
      "nome": "Herr Gruber",
@@ -736,7 +803,14 @@
       "früher",
       "Schlange"
      ],
-     "dia": "Ich hole mein Brot bei Frau Hug, lese die Zeitung und gehe ein bisschen am Bächle spazieren. Mittags bin ich zu Hause."
+     "dia": "Ich hole mein Brot bei Frau Hug, lese die Zeitung und gehe ein bisschen am Bächle spazieren. Mittags bin ich zu Hause.",
+     "historias": [
+      {
+       "de": "Vierzig Jahre war ich Buchhalter bei der Stadt. Deshalb wiege ich alles nach, sogar mein Brot.",
+       "pt": "Fui contador da prefeitura por quarenta anos. Por isso eu peso tudo de novo, até o meu pão."
+      }
+     ],
+     "diaPt": "Compro meu pão na Frau Hug, leio o jornal e passeio um pouco junto ao Bächle. Ao meio-dia estou em casa."
     },
     "herr-albiez": {
      "nome": "Herr Albiez",
@@ -806,7 +880,14 @@
       "Marktamt",
       "Regel"
      ],
-     "dia": "Morgens mache ich meinen Rundgang und verteile die Standplätze. Bei Beschwerden kontrolliere ich, mittags passe ich beim Abbau auf."
+     "dia": "Morgens mache ich meinen Rundgang und verteile die Standplätze. Bei Beschwerden kontrolliere ich, mittags passe ich beim Abbau auf.",
+     "historias": [
+      {
+       "de": "Einmal habe ich einem Stand eine Abmahnung gegeben. Dann kam jemand mit Beweisen, und ich habe sie zurückgenommen.",
+       "pt": "Uma vez dei uma advertência a uma banca. Aí alguém veio com provas, e eu a retirei."
+      }
+     ],
+     "diaPt": "De manhã faço minha ronda e distribuo os lugares das bancas. Quando há reclamação eu fiscalizo; ao meio-dia acompanho a desmontagem."
     },
     "jonas-kern": {
      "nome": "Jonas Kern",
@@ -878,7 +959,14 @@
       "Mehl",
       "wiegen"
      ],
-     "dia": "Nachts füttere ich den Sauerteig, ab vier backe ich, ab acht stehe ich am Stand. Nachmittags probiere ich Rezepte von meinem Opa aus."
+     "dia": "Nachts füttere ich den Sauerteig, ab vier backe ich, ab acht stehe ich am Stand. Nachmittags probiere ich Rezepte von meinem Opa aus.",
+     "historias": [
+      {
+       "de": "Ich backe nach dem Rezeptheft von meinem Opa. Manche Seiten haben noch Mehl von damals.",
+       "pt": "Eu asso pelo caderno de receitas do meu avô. Algumas páginas ainda têm farinha daquela época."
+      }
+     ],
+     "diaPt": "De noite alimento o fermento, às quatro começo a assar, às oito estou na banca. À tarde testo receitas do meu avô."
     },
     "astro-albrecht": {
      "nome": "Dr. Albrecht",
@@ -946,7 +1034,14 @@
       "Krater",
       "Himmel"
      ],
-     "dia": "Tagsüber bereite ich Vorträge vor, abends mache ich Führungen. Donnerstags kommen Kinder und Schulklassen."
+     "dia": "Tagsüber bereite ich Vorträge vor, abends mache ich Führungen. Donnerstags kommen Kinder und Schulklassen.",
+     "historias": [
+      {
+       "de": "Als Kind habe ich mit einem geliehenen Fernglas den Mond angeschaut. Seitdem habe ich nicht mehr aufgehört.",
+       "pt": "Quando criança, olhei a Lua com um binóculo emprestado. Desde então nunca mais parei."
+      }
+     ],
+     "diaPt": "De dia preparo palestras, à noite faço visitas guiadas. Às quintas vêm crianças e turmas de escola."
     },
     "astro-vogt": {
      "nome": "Herr Brenner",
@@ -1014,7 +1109,14 @@
       "Lesesaal",
       "Theke"
      ],
-     "dia": "Morgens sortiere ich die Rückgaben, mittags stehe ich an der Theke. Nachmittags pflege ich die alten Karten und Atlanten."
+     "dia": "Morgens sortiere ich die Rückgaben, mittags stehe ich an der Theke. Nachmittags pflege ich die alten Karten und Atlanten.",
+     "historias": [
+      {
+       "de": "Seit Jahren suche ich einen Atlas von 1890. Jemand hat ihn ausgeliehen und nie zurückgebracht.",
+       "pt": "Há anos procuro um atlas de 1890. Alguém pegou emprestado e nunca devolveu."
+      }
+     ],
+     "diaPt": "De manhã organizo as devoluções, ao meio-dia fico no balcão. À tarde cuido dos mapas e atlas antigos."
     },
     "loot-frau-woessner": {
      "nome": "Frau Wössner",
@@ -1081,7 +1183,14 @@
       "Dachboden",
       "Schnäppchen"
      ],
-     "dia": "Um acht baue ich auf, dann wird verhandelt, mit Kaffee aus der Thermoskanne. Nachmittags schaue ich mir Haushaltsauflösungen an."
+     "dia": "Um acht baue ich auf, dann wird verhandelt, mit Kaffee aus der Thermoskanne. Nachmittags schaue ich mir Haushaltsauflösungen an.",
+     "historias": [
+      {
+       "de": "Ich kaufe ganze Dachböden, ohne vorher reinzuschauen. Einmal war eine Kiste voller Briefe aus dem Krieg darin.",
+       "pt": "Eu compro sótãos inteiros sem olhar antes. Uma vez tinha uma caixa cheia de cartas da guerra."
+      }
+     ],
+     "diaPt": "Às oito eu monto, aí é negociar, com café da garrafa térmica. À tarde vou ver esvaziamentos de casas."
     },
     "loot-herr-faller": {
      "nome": "Herr Faller",
@@ -1148,7 +1257,14 @@
       "Album",
       "früher"
      ],
-     "dia": "Morgens lese ich die Zeitung, dann sortiere ich hier am Stand meine Postkarten. Nachmittags tausche ich mit anderen Sammlern."
+     "dia": "Morgens lese ich die Zeitung, dann sortiere ich hier am Stand meine Postkarten. Nachmittags tausche ich mit anderen Sammlern.",
+     "historias": [
+      {
+       "de": "Seit sechzig Jahren sammle ich Postkarten von Freiburg. Mir fehlt nur noch eine: das Martinstor aus den Fünfzigern.",
+       "pt": "Há sessenta anos coleciono postais de Freiburg. Só me falta um: o Martinstor dos anos cinquenta."
+      }
+     ],
+     "diaPt": "De manhã leio o jornal, depois organizo meus postais aqui na banca. À tarde troco com outros colecionadores."
     },
     "loot-frau-pfaff": {
      "nome": "Frau Pfaff",
@@ -1215,7 +1331,14 @@
       "backen",
       "Laden"
      ],
-     "dia": "Ab vier backe ich, ab sieben verkaufe ich. Mittags gehen die Lieferungen raus, nachmittags kommen die Bestellungen für Feste."
+     "dia": "Ab vier backe ich, ab sieben verkaufe ich. Mittags gehen die Lieferungen raus, nachmittags kommen die Bestellungen für Feste.",
+     "historias": [
+      {
+       "de": "Vor unserer Tür liegt eine Brezel aus Steinen im Pflaster. Die Touristen fotografieren sie öfter als meine echten Brezeln!",
+       "pt": "Na frente da nossa porta tem uma brezel de pedrinhas na calçada. Os turistas fotografam ela mais do que as minhas brezels de verdade!"
+      }
+     ],
+     "diaPt": "Às quatro começo a assar, às sete começo a vender. Ao meio-dia saem as entregas, à tarde chegam as encomendas para festas."
     },
     "mia-hoffmann": {
      "nome": "Mia",
@@ -1284,7 +1407,14 @@
       "Schokolade",
       "Bächle"
      ],
-     "dia": "Bis mittags hab ich Schule, dann Hausaufgaben. Danach spiele ich Fußball im Hof, und abends schaue ich Sterne im Bilderbuch an!"
+     "dia": "Bis mittags hab ich Schule, dann Hausaufgaben. Danach spiele ich Fußball im Hof, und abends schaue ich Sterne im Bilderbuch an!",
+     "historias": [
+      {
+       "de": "Ich werde Astronautin! Oder Bäckerin wie Papa. Oder beides, dann backe ich im Weltall.",
+       "pt": "Eu vou ser astronauta! Ou padeira como o papai. Ou as duas coisas, aí eu asso no espaço."
+      }
+     ],
+     "diaPt": "Até o meio-dia tenho escola, depois lição de casa. Aí jogo futebol no pátio, e à noite vejo estrelas no livro de figuras!"
     },
     "jonas-hoffmann": {
      "nome": "Jonas Hoffmann",
@@ -1352,7 +1482,14 @@
       "früh",
       "Fernglas"
      ],
-     "dia": "Ab drei backe ich, ab sieben stehe ich am Stand. Mittags hole ich Mia von der Schule ab."
+     "dia": "Ab drei backe ich, ab sieben stehe ich am Stand. Mittags hole ich Mia von der Schule ab.",
+     "historias": [
+      {
+       "de": "Mein altes Fernglas ist so beschlagen, dass man nur noch den Mond sieht. Mia sagt, das ist ein Mond-Fernglas.",
+       "pt": "Meu binóculo velho está tão embaçado que só dá para ver a Lua. A Mia diz que é um binóculo de Lua."
+      }
+     ],
+     "diaPt": "Às três começo a assar, às sete estou na banca. Ao meio-dia busco a Mia na escola."
     },
     "casa-frau-brunner": {
      "nome": "Frau Brunner",
@@ -1419,7 +1556,14 @@
       "Balkon",
       "pünktlich"
      ],
-     "dia": "Besichtigungen, Handwerker, Post, das ist mein Tag. Abends trinke ich meinen Tee auf dem Balkon."
+     "dia": "Besichtigungen, Handwerker, Post, das ist mein Tag. Abends trinke ich meinen Tee auf dem Balkon.",
+     "historias": [
+      {
+       "de": "Einmal hatte ich einen Mieter, der nachts Schlagzeug gespielt hat. Er war sehr nett, aber er musste gehen.",
+       "pt": "Uma vez tive um inquilino que tocava bateria de madrugada. Ele era muito simpático, mas teve que sair."
+      }
+     ],
+     "diaPt": "Visitas, artesãos, correio: esse é meu dia. À noite tomo meu chá na varanda."
     },
     "casa-herr-mertens": {
      "nome": "Herr Mertens",
@@ -1485,7 +1629,14 @@
       "Fahrrad",
       "Ruhe"
      ],
-     "dia": "Verträge, Telefon, Schlüsselübergaben, Reparaturen. Ich organisiere den ganzen Tag."
+     "dia": "Verträge, Telefon, Schlüsselübergaben, Reparaturen. Ich organisiere den ganzen Tag.",
+     "historias": [
+      {
+       "de": "Mein Hund schläft im Büro unter dem Tisch. Die meisten Mieter kommen eigentlich wegen ihm.",
+       "pt": "Meu cachorro dorme no escritório debaixo da mesa. A maioria dos inquilinos vem na verdade por causa dele."
+      }
+     ],
+     "diaPt": "Contratos, telefone, entrega de chaves, consertos. Organizo o dia inteiro."
     },
     "casa-herr-baumann": {
      "nome": "Herr Baumann",
@@ -1551,7 +1702,14 @@
       "Hof",
       "reparieren"
      ],
-     "dia": "Ich arbeite im Garten und repariere kleine Sachen selbst. Und Kaffee mit Frau Keller, das muss sein."
+     "dia": "Ich arbeite im Garten und repariere kleine Sachen selbst. Und Kaffee mit Frau Keller, das muss sein.",
+     "historias": [
+      {
+       "de": "Die Mansarde habe ich selbst ausgebaut, jedes Brett. Frau Keller hat mir damals Kaffee gebracht.",
+       "pt": "A mansarda eu mesmo reformei, cada tábua. A Frau Keller me trazia café naquela época."
+      }
+     ],
+     "diaPt": "Trabalho no jardim e conserto coisas pequenas eu mesmo. E café com a Frau Keller, isso não pode faltar."
     },
     "casa-paula": {
      "nome": "Paula",
@@ -1617,7 +1775,14 @@
       "Bibliothek",
       "Mitbewohner"
      ],
-     "dia": "Ich habe Vorlesungen und lerne in der Bibliothek bis abends. Am Wochenende mache ich ein Praktikum in der Klinik."
+     "dia": "Ich habe Vorlesungen und lerne in der Bibliothek bis abends. Am Wochenende mache ich ein Praktikum in der Klinik.",
+     "historias": [
+      {
+       "de": "Ich komme aus einem kleinen Dorf im Schwarzwald. In Freiburg gibt es mehr Studenten als bei uns Einwohner.",
+       "pt": "Eu venho de uma vila pequena na Floresta Negra. Em Freiburg há mais estudantes do que habitantes lá na minha terra."
+      }
+     ],
+     "diaPt": "Tenho aulas e estudo na biblioteca até a noite. No fim de semana faço estágio na clínica."
     },
     "casa-timo": {
      "nome": "Timo",
@@ -1683,7 +1848,14 @@
       "Termin",
       "WG"
      ],
-     "dia": "Ich schlafe bis mittags, nachmittags mache ich Musik, und nachts lege ich auf."
+     "dia": "Ich schlafe bis mittags, nachmittags mache ich Musik, und nachts lege ich auf.",
+     "historias": [
+      {
+       "de": "Mein Plattenspieler ist älter als ich. Er war in drei WGs dabei und hat jeden Umzug überlebt.",
+       "pt": "Meu toca-discos é mais velho do que eu. Ele esteve em três repúblicas e sobreviveu a todas as mudanças."
+      }
+     ],
+     "diaPt": "Durmo até o meio-dia, à tarde faço música e à noite toco como DJ."
     },
     "casa-frau-riedle": {
      "nome": "Frau Riedle",
@@ -1749,7 +1921,14 @@
       "Pfund",
       "Samstag",
       "Enkel"
-     ]
+     ],
+     "historias": [
+      {
+       "de": "Seit vierzig Jahren backe ich jeden Samstag denselben Apfelkuchen. Meine Enkel kommen sonntags nur wegen des Kuchens.",
+       "pt": "Há quarenta anos asso todo sábado a mesma torta de maçã. Meus netos vêm aos domingos só por causa da torta."
+      }
+     ],
+     "diaPt": "Aos sábados venho à feira, e depois asso minha torta de maçã com nozes."
     },
     "casa-herr-kaltenbach": {
      "nome": "Herr Kaltenbach",
@@ -1815,7 +1994,14 @@
       "Gasthaus",
       "kochen",
       "Salat"
-     ]
+     ],
+     "historias": [
+      {
+       "de": "Mein Kartoffelsalat ist in der Altstadt berühmt. Das Geheimnis verrate ich aber nicht.",
+       "pt": "Minha salada de batata é famosa na Altstadt. Mas o segredo eu não conto."
+      }
+     ],
+     "diaPt": "Compro cedo, e depois fico na cozinha até tarde da noite."
     },
     "casa-gerda-dorn": {
      "nome": "Gerda Dorn",
@@ -1881,7 +2067,155 @@
       "aussuchen",
       "Bund",
       "Morgen"
-     ]
+     ],
+     "historias": [
+      {
+       "de": "Manchmal bringe ich meine Klasse hierher. Auf dem Markt lernen die Kinder mehr Wörter als im Buch.",
+       "pt": "Às vezes trago minha turma aqui. Na feira as crianças aprendem mais palavras do que no livro."
+      }
+     ],
+     "diaPt": "Antes da escola passo rapidinho na feira, depois dou aula, e à tarde corrijo cadernos."
+    },
+    "casa-frau-gsell": {
+     "nome": "Frau Gsell",
+     "papel": "Vorsitzende des Kleingartenvereins am Dietenbach",
+     "idade": "Anfang sechzig",
+     "onde": "Vereinsheim und eigene Parzelle am Dietenbach",
+     "rotina": "Samstags Sprechstunde im Vereinsheim, unter der Woche Rundgang durch die Gärten",
+     "dia": "Samstags habe ich Sprechstunde im Vereinsheim. Unter der Woche mache ich meinen Rundgang durch die Gärten.",
+     "jeito": "Ordentlich, freundlich, kennt jede Regel und jeden Garten. Lacht gern, aber Regeln sind Regeln.",
+     "registro": "Siezt, bietet nach der ersten Ernte das Du an.",
+     "sabe": [
+      {
+       "fato": "Eine Laube im Kleingarten darf höchstens 24 Quadratmeter groß sein und ist nicht zum dauernden Wohnen da.",
+       "fonte": "https://de.wikipedia.org/wiki/Kleingarten",
+       "em": "2026-12-05"
+      },
+      {
+       "fato": "Der Schlossberg ist der Hausberg Freiburgs direkt an der Altstadt; von oben sieht man über die Dächer und das Münster.",
+       "fonte": "https://de.wikipedia.org/wiki/Schlossberg_(Freiburg_im_Breisgau)",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Ein Drittel Gemüse muss sein, sonst ist es kein Kleingarten.",
+      "Die schönsten Tomaten wachsen bei den Leuten, die am meisten fluchen."
+     ],
+     "conta": [
+      {
+       "historia": "Sie ist seit fünfzehn Jahren Vorsitzende.",
+       "ficcao": true
+      },
+      {
+       "historia": "Ihr Kürbis hat zweimal den Preis beim Gartenfest gewonnen.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "die Gartenordnung zusammen durchgehen",
+      "bei der Gemeinschaftsarbeit am Samstag mitmachen"
+     ],
+     "conhece": {
+      "casa-herr-schwoerer": "gibt seinen Garten nach vierzig Jahren ab"
+     },
+     "limites": [
+      "Verkauft, verpachtet und verschenkt im Gespräch nichts; das entscheidet das Spiel."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Tag! Sie interessieren sich für den Garten von Herrn Schwörer?",
+       "[cheerful] Willkommen am Dietenbach! Passen Sie auf die Gießkannen auf."
+      ],
+      "volta": [
+       "Ah, unser neues Mitglied! Wie wachsen die Bohnen?",
+       "Guten Tag! Samstag ist wieder Gemeinschaftsarbeit, denken Sie dran."
+      ]
+     },
+     "palavras": [
+      "Garten",
+      "Laube",
+      "Parzelle",
+      "Verein",
+      "Regel",
+      "Gemüse",
+      "ernten",
+      "gießen"
+     ],
+     "historias": [
+      {
+       "de": "Mein Kürbis hat zweimal den Preis beim Gartenfest gewonnen. Beim dritten Mal war er zu schwer für den Tisch.",
+       "pt": "Minha abóbora ganhou duas vezes o prêmio na festa dos jardins. Na terceira vez ela era pesada demais para a mesa."
+      }
+     ],
+     "diaPt": "Aos sábados atendo na sede da associação. Durante a semana faço minha ronda pelos jardins."
+    },
+    "casa-herr-schwoerer": {
+     "nome": "Herr Schwörer",
+     "papel": "pensionierter Gärtner, gibt seinen Kleingarten ab",
+     "idade": "Anfang achtzig",
+     "onde": "Seine Parzelle am Dietenbach, mit der alten Laube",
+     "rotina": "Jeden Morgen gießen, mittags auf der Bank vor der Laube sitzen",
+     "dia": "Jeden Morgen gieße ich, und mittags sitze ich auf der Bank vor der Laube.",
+     "jeito": "Ruhig, ein bisschen wehmütig, stolz auf seine Rosen. Spricht langsam und zeigt lieber, als zu erklären.",
+     "registro": "Siezt.",
+     "sabe": [
+      {
+       "fato": "Eine Laube im Kleingarten darf höchstens 24 Quadratmeter groß sein und ist nicht zum dauernden Wohnen da.",
+       "fonte": "https://de.wikipedia.org/wiki/Kleingarten",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Rosen brauchen Geduld, keine Chemie.",
+      "Ein Garten gehört nie ganz einem selbst."
+     ],
+     "conta": [
+      {
+       "historia": "Er hatte den Garten vierzig Jahre lang.",
+       "ficcao": true
+      },
+      {
+       "historia": "Seine Frau hat die Rosen gepflanzt; er pflegt sie bis heute.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "die alte Rosenschere anschauen",
+      "ihm beim Ausräumen der Laube helfen"
+     ],
+     "conhece": {
+      "casa-frau-gsell": "die strenge, aber gute Vorsitzende"
+     },
+     "limites": [
+      "Verkauft, verpachtet und verschenkt im Gespräch nichts; das entscheidet das Spiel."
+     ],
+     "aberturas": {
+      "primeira": [
+       "[softly] Guten Tag. Das ist er, mein Garten. Vierzig Jahre.",
+       "Guten Tag. Kommen Sie, ich zeige Ihnen die Rosen."
+      ],
+      "volta": [
+       "Ah, Sie. Wie geht es meinen Rosen?",
+       "Guten Tag! Ich musste einfach noch einmal vorbeischauen."
+      ]
+     },
+     "palavras": [
+      "Rosen",
+      "Laube",
+      "gießen",
+      "Schere",
+      "Beet",
+      "Werkzeug",
+      "Garten",
+      "Geduld"
+     ],
+     "historias": [
+      {
+       "de": "Meine Frau hat diese Rosen gepflanzt, vor vierzig Jahren. Ich pflege sie bis heute, jeden Morgen.",
+       "pt": "Minha esposa plantou essas rosas há quarenta anos. Eu cuido delas até hoje, toda manhã."
+      }
+     ],
+     "diaPt": "Toda manhã eu rego, e ao meio-dia sento no banco em frente à casinha."
     },
     "nico-brugger": {
      "nome": "Nico Brugger",
@@ -1949,7 +2283,14 @@
       "Kunde",
       "Ecke"
      ],
-     "dia": "Morgens fahre ich Lieferungen an der Dreisam. Nachmittags noch mal, und abends sitze ich im Café und mache Pläne."
+     "dia": "Morgens fahre ich Lieferungen an der Dreisam. Nachmittags noch mal, und abends sitze ich im Café und mache Pläne.",
+     "historias": [
+      {
+       "de": "Mein Lastenrad heißt Berta. Ich habe sie gebraucht gekauft, mit einem Platten, und mein erster Kunde war meine Oma.",
+       "pt": "Minha bicicleta de carga se chama Berta. Comprei usada, com um pneu furado, e minha primeira cliente foi a minha avó."
+      }
+     ],
+     "diaPt": "De manhã faço entregas na Dreisam. De tarde de novo, e à noite sento no café e faço planos."
     },
     "viz-ordnungsamt": {
      "nome": "Herr Rombach",
@@ -2004,7 +2345,14 @@
       "Antrag",
       "Bußgeld"
      ],
-     "dia": "Ich kontrolliere jeden Tag Märkte und Plätze in der Altstadt. Mein Dienst beginnt um acht."
+     "dia": "Ich kontrolliere jeden Tag Märkte und Plätze in der Altstadt. Mein Dienst beginnt um acht.",
+     "historias": [
+      {
+       "de": "Früher war ich Briefträger in der Wiehre. Ich kenne heute noch jede Haustür dort.",
+       "pt": "Antes eu era carteiro na Wiehre. Até hoje conheço cada porta de lá."
+      }
+     ],
+     "diaPt": "Todo dia fiscalizo feiras e praças na Altstadt. Meu turno começa às oito."
     }
    }
   },
@@ -2065,7 +2413,14 @@
       "Fribourg",
       "Théo"
      ],
-     "dia": "Je suis au fournil à quatre heures, à la boutique de sept heures à treize heures. Après, une petite sieste, puis les viennoiseries de l'après-midi."
+     "dia": "Je suis au fournil à quatre heures, à la boutique de sept heures à treize heures. Après, une petite sieste, puis les viennoiseries de l'après-midi.",
+     "historias": [
+      {
+       "de": "Je garde une vieille recette écrite à la main par ma grand-mère. Elle est presque impossible à lire !",
+       "pt": "Guardo uma receita antiga escrita à mão pela minha avó. Ela é quase impossível de ler!"
+      }
+     ],
+     "diaPt": "Estou no forno às quatro, na loja das sete à uma. Depois um cochilo, e os folhados da tarde."
     },
     "theo-laurent": {
      "nome": "Théo",
@@ -2112,7 +2467,14 @@
       "livre",
       "Fribourg"
      ],
-     "dia": "J'ouvre à huit heures et je fais la caisse le soir. Le jeudi, je joue de la guitare."
+     "dia": "J'ouvre à huit heures et je fais la caisse le soir. Le jeudi, je joue de la guitare.",
+     "historias": [
+      {
+       "de": "J'ai trouvé un morceau de vieille carte dans un livre oublié au café. Je ne sais pas à qui il appartient.",
+       "pt": "Achei um pedaço de mapa antigo num livro esquecido no café. Não sei de quem é."
+      }
+     ],
+     "diaPt": "Abro às oito e fecho o caixa à noite. Às quintas toco violão."
     },
     "claire-roux": {
      "nome": "Claire Roux",
@@ -2173,11 +2535,18 @@
       "amie",
       "marché"
      ],
-     "dia": "Je suis professeure d'allemand au collège. Le week-end, je trie les lettres de ma grand-mère."
+     "dia": "Je suis professeure d'allemand au collège. Le week-end, je trie les lettres de ma grand-mère.",
+     "historias": [
+      {
+       "de": "Ma grand-mère Liesel parlait souvent d'une amie brésilienne, Helena. J'ai encore une photo d'elles devant le Martinstor, en 1953.",
+       "pt": "Minha avó Liesel falava muito de uma amiga brasileira, Helena. Ainda tenho uma foto delas diante do Martinstor, em 1953."
+      }
+     ],
+     "diaPt": "Sou professora de alemão no colégio. No fim de semana organizo as cartas da minha avó."
     },
     "viz-touristin": {
      "nome": "Madame Girard",
-     "papel": "touriste de Lyon, en week-end à Freiburg",
+     "papel": "touriste de Montréal, en voyage en Europe",
      "idade": "la soixantaine",
      "onde": "Dans la vieille ville de Freiburg, avec son mari et un plan",
      "rotina": "Visite la cathédrale le matin, cherche un bon café l'après-midi",
@@ -2191,17 +2560,17 @@
       }
      ],
      "opina": [
-      "À Freiburg, on se sent presque en France.",
+      "Ici, tout le monde a un vélo, comme à Montréal l'été.",
       "Un café sans croissant, c'est triste."
      ],
      "conta": [
       {
-       "historia": "C'est la première fois qu'elle vient à Freiburg avec son mari.",
+       "historia": "C'est son premier voyage en Europe avec son mari.",
        "ficcao": true
       }
      ],
      "propoe": [
-      "recommander un restaurant à Lyon",
+      "recommander un restaurant à Montréal",
       "prendre une photo devant la cathédrale"
      ],
      "conhece": {
@@ -2228,7 +2597,14 @@
       "merci",
       "plan"
      ],
-     "dia": "Le matin, je visite la cathédrale. L'après-midi, je cherche un bon café."
+     "dia": "Le matin, je visite la cathédrale. L'après-midi, je cherche un bon café.",
+     "historias": [
+      {
+       "de": "Mon mari et moi, on a économisé dix ans pour ce voyage. Ma première photo en Europe, c'est un Bächle de Freiburg !",
+       "pt": "Eu e meu marido economizamos dez anos para esta viagem. Minha primeira foto na Europa é um Bächle de Freiburg!"
+      }
+     ],
+     "diaPt": "De manhã visito a catedral. De tarde procuro um bom café."
     }
    }
   }

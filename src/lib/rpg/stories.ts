@@ -14,9 +14,11 @@ import { ASTRO_PACK } from './packs/astronomo'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
+import { FESTIVAL_WICHTELN } from './packs/festival-wichteln'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
+import { HISTORIA_TREM } from './packs/historia-trem'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
 import { NICO_PACK } from './packs/vizinhos-nico'
@@ -101,6 +103,8 @@ export const PACKS: StoryPack[] = [
   CARTAS_PACK,
   bancaPack,
   gartenPack,
+  HISTORIA_TREM,
+  FESTIVAL_WICHTELN,
   NICO_PACK,
 ]
 

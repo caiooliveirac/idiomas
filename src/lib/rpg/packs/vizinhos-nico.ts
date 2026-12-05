@@ -17,7 +17,7 @@ import type { Fala, Npc, StoryPack } from '../stories'
 
 export const NICO_NPCS: Record<string, Npc> = {
   'nico-brugger': { nome: 'Nico Brugger', papel: 'entregador de bicicleta, mora na esquina', lingua: 'de' },
-  'viz-touristin': { nome: 'Madame Girard', papel: 'turista de Lyon', lingua: 'fr' },
+  'viz-touristin': { nome: 'Madame Girard', papel: 'turista de Montréal', lingua: 'fr' },
   'viz-ordnungsamt': { nome: 'Herr Rombach', papel: 'fiscal da prefeitura (Ordnungsamt)', lingua: 'de' },
 }
 
