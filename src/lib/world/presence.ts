@@ -70,50 +70,60 @@ export const PRESENCE_TABLES: Readonly<Record<string, RegionPresenceTable>> = {
     staticEquivalents: {
       'frau-yilmaz': ['muensterplatz'],
       'frau-keller': ['casa'],
+      // #317: o palco de «O relógio que ninguém buscou» encena Sommer e Brandt pela mesma rotina
+      // (oficina, antiquário, feira, Stammtisch); a calçada não ganha um segundo corpo deles.
+      'frau-sommer': ['werkstatt', 'muensterplatz', 'weinstube'],
+      'herr-brandt': ['antiquariat', 'muensterplatz', 'weinstube'],
+      // Herr Meier já tem corpo na própria banca (Meiers Hof) quando a feira o traz à praça.
+      'herr-meier': ['muensterplatz'],
     },
     spots: {
+      // Planta da Münsterplatz da #328: adro a oeste do portal, fileira norte e sul do Münstermarkt.
       muensterplatz: [
-        { id: 'mp-norte-oeste', at: { x: -3.2, z: -5.4 }, yaw: 0.45 },
-        { id: 'mp-norte-leste', at: { x: 1.5, z: -6.0 }, yaw: -0.35 },
-        { id: 'mp-centro-oeste', at: { x: -2.6, z: -2.0 }, yaw: 0.90 },
-        { id: 'mp-centro-leste', at: { x: 2.5, z: -2.5 }, yaw: -0.80 },
-        { id: 'mp-passeio-norte', at: { x: -1.4, z: -8.6 }, yaw: 0.15 },
-        { id: 'mp-feira-oeste', at: { x: 4.8, z: -1.8 }, yaw: -0.70 },
-        { id: 'mp-feira-ervas', at: { x: 11.4, z: -0.6 }, yaw: -1.20 },
-        { id: 'mp-feira-sul', at: { x: 6.2, z: 2.2 }, yaw: -2.20 },
+        { id: 'mp-norte-oeste', at: { x: -10, z: -4.6 }, yaw: 0.45 },
+        { id: 'mp-norte-leste', at: { x: -5.2, z: -5.3 }, yaw: -0.35 },
+        { id: 'mp-centro-oeste', at: { x: -9.5, z: -1.6 }, yaw: 1.30 },
+        { id: 'mp-centro-leste', at: { x: -7.5, z: 3.8 }, yaw: 1.90 },
+        { id: 'mp-passeio-norte', at: { x: -15, z: -4.4 }, yaw: 0.80 },
+        { id: 'mp-feira-oeste', at: { x: 0, z: -5.6 }, yaw: 3.00 },
+        { id: 'mp-feira-ervas', at: { x: 9, z: -5.6 }, yaw: -2.90 },
+        { id: 'mp-feira-sul', at: { x: 4, z: 6 }, yaw: 0.30 },
       ],
+      // Calçada da Bäckerei Schmidt, lado norte.
       cafe: [
-        { id: 'cafe-mesa-o', at: { x: 3.1, z: -9.5 }, yaw: 0.55 },
-        { id: 'cafe-mesa-c', at: { x: 4.4, z: -7.8 }, yaw: -0.35 },
-        { id: 'cafe-mesa-l', at: { x: 8.6, z: -9.0 }, yaw: -0.50 },
-        { id: 'cafe-baeckerei', at: { x: 11.4, z: -9.5 }, yaw: -0.90 },
+        { id: 'cafe-mesa-o', at: { x: 4.6, z: -11 }, yaw: 0.55 },
+        { id: 'cafe-mesa-c', at: { x: 6, z: -9.8 }, yaw: -0.35 },
+        { id: 'cafe-mesa-l', at: { x: 11, z: -10.8 }, yaw: -0.50 },
+        { id: 'cafe-baeckerei', at: { x: 12.6, z: -11.6 }, yaw: -0.90 },
       ],
+      // Frente da Weinstube am Bächle, lado sul (a porta e a mesa ficam livres).
       weinstube: [
-        { id: 'ws-esquina-n', at: { x: 14.2, z: -8.6 }, yaw: -0.60 },
-        { id: 'ws-entrada', at: { x: 14.5, z: -6.2 }, yaw: -1.20 },
-        { id: 'ws-calcada', at: { x: 17.8, z: -5.4 }, yaw: -1.50 },
-        { id: 'ws-passeio', at: { x: 16.5, z: -2.8 }, yaw: -2.00 },
+        { id: 'ws-esquina-n', at: { x: -6, z: 12.6 }, yaw: 2.60 },
+        { id: 'ws-entrada', at: { x: -6.4, z: 10.9 }, yaw: -2.40 },
+        { id: 'ws-calcada', at: { x: -4.2, z: 13.2 }, yaw: -2.80 },
+        { id: 'ws-passeio', at: { x: -14.6, z: 12.1 }, yaw: 2.90 },
       ],
       gerberau: [
-        { id: 'gb-passeio-o', at: { x: -4.8, z: -8.6 }, yaw: 0.40 },
-        { id: 'gb-palco-n', at: { x: -11.5, z: -1.8 }, yaw: 0.90 },
-        { id: 'gb-palco-s', at: { x: -11.8, z: 5.5 }, yaw: 1.40 },
+        { id: 'gb-passeio-o', at: { x: -15.5, z: 9.6 }, yaw: 2.50 },
+        { id: 'gb-palco-n', at: { x: -20.8, z: -2.9 }, yaw: -1.90 },
+        { id: 'gb-palco-s', at: { x: -20.6, z: -9.4 }, yaw: -1.20 },
       ],
       archiv: [
-        { id: 'ar-porta', at: { x: -19.2, z: -8.8 }, yaw: 0.20 },
-        { id: 'ar-banco', at: { x: -13.2, z: -10.2 }, yaw: 0.10 },
+        { id: 'ar-porta', at: { x: -14.4, z: -11.2 }, yaw: 0.20 },
+        { id: 'ar-banco', at: { x: -14.6, z: -9.6 }, yaw: 0.60 },
       ],
       antiquariat: [
-        { id: 'aq-calcada', at: { x: 12.6, z: 8.2 }, yaw: -2.40 },
-        { id: 'aq-esquina', at: { x: 16.4, z: 6.8 }, yaw: -2.10 },
+        { id: 'aq-calcada', at: { x: -27.6, z: 11.2 }, yaw: 2.80 },
+        { id: 'aq-esquina', at: { x: -31.4, z: 11 }, yaw: -2.70 },
       ],
       werkstatt: [
-        { id: 'wk-calcada', at: { x: 18.8, z: 2.2 }, yaw: -1.60 },
-        { id: 'wk-esquina', at: { x: 20.4, z: -1.6 }, yaw: -1.40 },
+        { id: 'wk-calcada', at: { x: -26.2, z: -9.6 }, yaw: 0.30 },
+        { id: 'wk-esquina', at: { x: -30.3, z: -9.4 }, yaw: -0.30 },
       ],
+      // Sem Rathausplatz nesta planta: quem está lá aparece na calçada do Kaufhaus, ao sul.
       rathausplatz: [
-        { id: 'rp-sul', at: { x: -1.4, z: 7.4 }, yaw: 2.90 },
-        { id: 'rp-oeste', at: { x: -8.8, z: 7.6 }, yaw: 2.10 },
+        { id: 'rp-sul', at: { x: -1.6, z: 12 }, yaw: 2.90 },
+        { id: 'rp-oeste', at: { x: 10.6, z: 12.6 }, yaw: -2.80 },
       ],
     },
   },

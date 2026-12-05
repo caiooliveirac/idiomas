@@ -1,0 +1,819 @@
+{
+  "perfil": "celular",
+  "chromium": "159.0.8154.6",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "SwiftShader (software, sem GPU física)",
+  "dpr": 1,
+  "calendario": "10/01/2027 22h → 11/01 11h (fora do evento)",
+  "passos": [
+    {
+      "step": "movimento-manual",
+      "region": "de-altstadt",
+      "point": {
+        "x": -5.8506928470189905,
+        "y": 0,
+        "z": -0.9924584111593973
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -5.8506928470189905,
+          "z": -0.9924584111593973
+        },
+        "yaw": 3.138951709430302,
+        "returns": []
+      },
+      "run": "chegada (sem save)",
+      "flags": [],
+      "items": {},
+      "quality": "leve",
+      "calls": 52,
+      "tris": 46048,
+      "before": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "after": {
+        "x": -5.8506928470189905,
+        "y": 0,
+        "z": -0.9924584111593973
+      },
+      "input": "joystick toque"
+    },
+    {
+      "step": "reload-vagao",
+      "region": "de-altstadt",
+      "point": {
+        "x": -28.7,
+        "y": 0,
+        "z": 8.5
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.7,
+          "z": 8.5
+        },
+        "yaw": -1.5393601454370984,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": false,
+          "trip": {
+            "route": "freiburg-saint-claire",
+            "phase": "aboard",
+            "announced": true,
+            "detail": "passenger"
+          }
+        }
+      },
+      "run": "chegada (sem save)",
+      "flags": [],
+      "items": {},
+      "quality": "leve",
+      "calls": 0,
+      "tris": 0
+    },
+    {
+      "step": "trem-livre",
+      "region": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "y": 0.001999999999999993,
+        "z": 18.4
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "z": 18.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "visit",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": -1.5393601454370984
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "chegada (sem save)",
+      "flags": [],
+      "items": {},
+      "quality": "leve",
+      "calls": 49,
+      "tris": 38640
+    },
+    {
+      "step": "reload-arquivo-visita",
+      "region": "fr-saint-claire/fr-archives",
+      "point": {
+        "x": 0,
+        "y": 0,
+        "z": 1.4
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire/fr-archives",
+        "regionId": "fr-saint-claire/fr-archives",
+        "point": {
+          "x": 0,
+          "z": 1.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": -1.5393601454370984,
+            "kind": "visit"
+          },
+          {
+            "kind": "door",
+            "placeId": "fr-saint-claire",
+            "regionId": "fr-saint-claire",
+            "point": {
+              "x": -11.7,
+              "z": -6.9
+            },
+            "yaw": 1.5707963267948966
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "chegada (sem save)",
+      "flags": [],
+      "items": {},
+      "quality": "leve",
+      "calls": 28,
+      "tris": 13566,
+      "reload": true
+    },
+    {
+      "step": "visita-livre-retorno-exato",
+      "region": "de-altstadt",
+      "point": {
+        "x": -28.7,
+        "y": 0,
+        "z": 8.5
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.7,
+          "z": 8.5
+        },
+        "yaw": -1.5393601454370984,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "chegada (sem save)",
+      "flags": [],
+      "items": {},
+      "quality": "leve",
+      "calls": 71,
+      "tris": 43801,
+      "origem": {
+        "kind": "visit",
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -28.7,
+          "z": 8.5
+        },
+        "yaw": -1.5393601454370984
+      }
+    },
+    {
+      "step": "movimento-manual",
+      "region": "de-altstadt/werkstatt",
+      "point": {
+        "x": -2.8510016417446034,
+        "y": 0,
+        "z": -0.8830631417123732
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": -2.8510016417446034,
+          "z": -0.8830631417123732
+        },
+        "yaw": -2.3445004520241137,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "oficina",
+      "flags": [],
+      "items": {
+        "re-canhoto-47": 1
+      },
+      "quality": "leve",
+      "calls": 32,
+      "tris": 15506,
+      "before": {
+        "x": 0,
+        "y": 0,
+        "z": 1.4
+      },
+      "after": {
+        "x": -2.8510016417446034,
+        "y": 0,
+        "z": -0.8830631417123732
+      },
+      "input": "joystick toque"
+    },
+    {
+      "step": "reload-oficina",
+      "region": "de-altstadt/werkstatt",
+      "point": {
+        "x": -2.8510016417446034,
+        "y": 0,
+        "z": -0.8830631417123732
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": -2.8510016417446034,
+          "z": -0.8830631417123732
+        },
+        "yaw": -2.3445004520241137,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "oficina",
+      "flags": [],
+      "items": {
+        "re-canhoto-47": 1
+      },
+      "quality": "leve",
+      "calls": 32,
+      "tris": 15506,
+      "reload": true
+    },
+    {
+      "step": "rota-copia-fechada",
+      "region": "de-altstadt",
+      "point": {
+        "x": -32.1,
+        "y": 0.03515000000000026,
+        "z": 12.3
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -32.1,
+          "z": 12.3
+        },
+        "yaw": 1.755030138824396,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "trem",
+      "flags": [
+        "re-gravura-lida",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1
+      },
+      "quality": "leve",
+      "calls": 64,
+      "tris": 42865
+    },
+    {
+      "step": "trem-narrativo",
+      "region": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "y": 0.001999999999999993,
+        "z": 18.4
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "z": 18.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "visit",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.4116929755388337
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "archives",
+      "flags": [
+        "re-gravura-lida",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "quality": "leve",
+      "calls": 49,
+      "tris": 38640
+    },
+    {
+      "step": "reload-saint-claire",
+      "region": "fr-saint-claire",
+      "point": {
+        "x": -2,
+        "y": 0.001999999999999993,
+        "z": 18.4
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "z": 18.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.4116929755388337,
+            "kind": "visit"
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "archives",
+      "flags": [
+        "re-gravura-lida",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "quality": "leve",
+      "calls": 49,
+      "tris": 38640,
+      "reload": true
+    },
+    {
+      "step": "album-opcional-saida",
+      "region": "fr-saint-claire",
+      "point": {
+        "x": -11.7,
+        "y": 0,
+        "z": 1.6500000000000001
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -11.7,
+          "z": 1.6500000000000001
+        },
+        "yaw": 1.5707963267948966,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.4116929755388337,
+            "kind": "visit"
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "archives",
+      "flags": [
+        "re-gravura-lida",
+        "re-saint-claire"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1
+      },
+      "quality": "leve",
+      "calls": 42,
+      "tris": 33234
+    },
+    {
+      "step": "trem-narrativo",
+      "region": "de-altstadt",
+      "point": {
+        "x": -26,
+        "y": 0,
+        "z": 9.5
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -26,
+          "z": 9.5
+        },
+        "yaw": 3.141592653589793,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "reencontro",
+      "flags": [
+        "re-gravura-lida",
+        "re-saint-claire",
+        "re-carta-lida",
+        "re-emprestimo-vitrine"
+      ],
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-lettre-elise": 1
+      },
+      "quality": "leve",
+      "calls": 71,
+      "tris": 47225
+    },
+    {
+      "step": "conclusao-vitrine",
+      "region": "de-altstadt/werkstatt",
+      "point": {
+        "x": 2.2942103845958233,
+        "y": 0,
+        "z": -0.43244914724479133
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt/werkstatt",
+        "regionId": "de-altstadt/werkstatt",
+        "point": {
+          "x": 2.2942103845958233,
+          "z": -0.43244914724479133
+        },
+        "yaw": 1.9537897978125327,
+        "returns": [
+          {
+            "kind": "door",
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.5,
+              "z": -10.1
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "fim-vitrine",
+      "flags": [
+        "re-gravura-lida",
+        "re-saint-claire",
+        "re-carta-lida",
+        "re-emprestimo-vitrine",
+        "re-reencontro"
+      ],
+      "items": {
+        "re-registro-47": 1
+      },
+      "quality": "leve",
+      "calls": 40,
+      "tris": 22890
+    },
+    {
+      "step": "reload-vitrine",
+      "region": "de-altstadt",
+      "point": {
+        "x": -30.74,
+        "y": 0.018500000000000006,
+        "z": -10.85
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -30.74,
+          "z": -10.85
+        },
+        "yaw": -1.89321900116205,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": "fim-vitrine",
+      "flags": [
+        "re-gravura-lida",
+        "re-saint-claire",
+        "re-carta-lida",
+        "re-emprestimo-vitrine",
+        "re-reencontro"
+      ],
+      "items": {
+        "re-registro-47": 1
+      },
+      "quality": "leve",
+      "calls": 60,
+      "tris": 42929,
+      "reload": true
+    }
+  ],
+  "capturas": [
+    "celular-rua-inicial.jpg",
+    "celular-painel-ida-livre.jpg",
+    "celular-vagao-ida-livre.jpg",
+    "celular-reload-vagao.jpg",
+    "celular-gare-livre.jpg",
+    "celular-reload-arquivo-visita.jpg",
+    "celular-diario-mesmo-canhoto.jpg",
+    "celular-oficina-entrada.jpg",
+    "celular-reload-oficina.jpg",
+    "celular-oficina-calcada.jpg",
+    "celular-vitrine-antes.jpg",
+    "celular-gravura-compartilhada.jpg",
+    "celular-porta-feira.jpg",
+    "celular-feira-fechada-aviso.jpg",
+    "celular-painel-ida-historia.jpg",
+    "celular-vagao-ida-historia.jpg",
+    "celular-gare-historia.jpg",
+    "celular-reload-saint-claire.jpg",
+    "celular-arquivo.jpg",
+    "celular-padaria.jpg",
+    "celular-escolha.jpg",
+    "celular-painel-volta-historia.jpg",
+    "celular-vagao-volta-historia.jpg",
+    "celular-haltestelle-retorno-historia.jpg",
+    "celular-reencontro-vitrine.jpg",
+    "celular-vitrine-depois.jpg",
+    "celular-vitrine-vitrine.jpg",
+    "celular-reload-vitrine.jpg"
+  ],
+  "erros": [],
+  "detalhesDiagnosticos": [
+    "celular-vitrine-antes.jpg",
+    "celular-vitrine-depois.jpg"
+  ],
+  "isolamento": {
+    "documentosDe": [
+      "id:local/l-de/days/2027-01-10",
+      "id:local/l-de/days/2027-01-11",
+      "id:local/l-de/game/quests-2027-01-10",
+      "id:local/l-de/game/quests-2027-01-11"
+    ],
+    "eventosDeIguais": [
+      {
+        "key": "id:local/l-de/events/2027-01~qsbvdo~0",
+        "item": "relogio-esquecido/re-canhoto",
+        "lang": "de",
+        "hints": 1,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "assistida",
+          "tentativas": 1,
+          "unidades": "de.A1.relogio"
+        }
+      },
+      {
+        "key": "id:local/l-de/events/2027-01~qsbvdo~0",
+        "item": "relogio-esquecido/re-copia",
+        "lang": "de",
+        "hints": 1,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "assistida",
+          "tentativas": 1,
+          "unidades": "de.A1.relogio"
+        }
+      },
+      {
+        "key": "id:local/l-de/events/2027-01~qsbvdo~0",
+        "item": "relogio-esquecido/re-trem",
+        "lang": "de",
+        "hints": 1,
+        "meta": {
+          "rpg": "relogio-esquecido",
+          "tipo": "assistida",
+          "tentativas": 1,
+          "unidades": "de.A1.trem"
+        }
+      }
+    ],
+    "perfilIgual": true,
+    "locFrIgual": true
+  },
+  "eventos": [
+    {
+      "key": "id:local/l-de/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-canhoto",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-copia",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-trem",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    },
+    {
+      "key": "id:local/l-de/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-sommer-vitrine",
+      "lang": "de",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "de.A1.relogio"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-gravura",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-nadia",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.familia,fr.B1.tempo"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-lucie",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-retour",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A2.train"
+      }
+    },
+    {
+      "key": "id:local/l-fr/events/2027-01~qsbvdo~0",
+      "item": "relogio-esquecido/re-carta",
+      "lang": "fr",
+      "hints": 1,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "assistida",
+        "tentativas": 1,
+        "unidades": "fr.A1.montre,fr.A2.lettre"
+      }
+    }
+  ],
+  "resultado": "ok"
+}

@@ -1,0 +1,13 @@
+{
+  "artifactBytes": 9078983,
+  "blocked": [
+    "/css2",
+    "/icone-32.png"
+  ],
+  "errors": [
+    "Invalid regular expression: /[Ų-ŲŁ‹-ŁŁ°Ū–-Ū­Ł€]/g: Range out of order in character class"
+  ],
+  "checkpoints": [],
+  "resultado": "falhou",
+  "erro": "locator.waitFor: Timeout 150000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Ir à estação', exact: true }) to be visible\n\n    at tap (/work/repo/scripts/world/rail-381-artifact.mjs:36:32)\n    at /work/repo/scripts/world/rail-381-artifact.mjs:53:9"
+}

@@ -10,15 +10,19 @@ export function landscapeHeight(region: RegionDef, x: number, z: number) {
   if (edge <= 0) return base
   const rolling = 2.0 + 4.6 * Math.cos(x * 0.086 - 0.2) * Math.sin(z * 0.088 - 0.61)
     + 3 * Math.sin(x * 0.039 + z * 0.074 + 1)
-  return base + rolling * smooth(edge, 0, 14)
+  const hill = region.terrain.splat?.light === 'ground/schlossberg'
+    ? smooth(x, width/2, width/2 + 35) * (11 + 2.5 * Math.cos(z*.05)) : 0
+  return base + rolling * smooth(edge, 0, 14) + hill
 }
 
 function groundMesh(region: RegionDef, material: T.Material, width: number, depth: number,
-  stepX: number, stepZ: number, textureWidth: number, textureDepth: number, x = 0, z = 0) {
-  const geometry = new T.PlaneGeometry(width, depth, Math.ceil(width / stepX), Math.ceil(depth / stepZ))
+  stepX: number, stepZ: number, textureWidth: number, textureDepth: number, x = 0, z = 0, axisX?: readonly number[]) {
+  const columns = axisX ? axisX.length - 1 : Math.ceil(width / stepX)
+  const geometry = new T.PlaneGeometry(width, depth, columns, Math.ceil(depth / stepZ))
     .rotateX(-Math.PI / 2).translate(x, 0, z)
   const p = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
   for (let i = 0; i < p.count; i++) {
+    if (axisX) p.setX(i, axisX[i % (columns + 1)] + x)
     p.setY(i, landscapeHeight(region, p.getX(i), p.getZ(i)))
     uv.setXY(i, p.getX(i) / textureWidth + 0.5, 0.5 - p.getZ(i) / textureDepth)
   }
@@ -48,9 +52,22 @@ export function terrain(region: RegionDef) {
   const reach = 64
   const worldWidth = width + 2 * reach, worldDepth = depth + 2 * reach
   const outside = pigmentMaterial(region, worldWidth, worldDepth, 512)
+  // O relevo distante usa malha mais grossa na direção exterior, mantendo
+  // exatamente os mesmos vértices na emenda com a praça e as duas laterais.
+  const compact = region.terrain.splat?.light === 'ground/schlossberg'
+  const awayStep = compact ? 8 : 4
+  const axis = (start: number, length: number, step: number) => {
+    const n = Math.ceil(length / step)
+    return Array.from({ length: n + 1 }, (_, i) => start + i * length / n)
+  }
+  const sharedX = compact ? [
+    ...axis(-worldWidth/2, reach, awayStep).slice(0,-1),
+    ...axis(-width/2, width, 2).slice(0,-1),
+    ...axis(width/2, reach, awayStep),
+  ] : undefined
   const sides = [-1, 1].flatMap(side => [
-    groundMesh(region, outside, reach, depth, 4, 2, worldWidth, worldDepth, side * (width + reach) / 2, 0),
-    groundMesh(region, outside, worldWidth, reach, 2, 4, worldWidth, worldDepth, 0, side * (depth + reach) / 2),
+    groundMesh(region, outside, reach, depth, awayStep, 2, worldWidth, worldDepth, side * (width + reach) / 2, 0),
+    groundMesh(region, outside, worldWidth, reach, 2, awayStep, worldWidth, worldDepth, 0, side * (depth + reach) / 2, sharedX),
   ])
   return { core, sides }
 }

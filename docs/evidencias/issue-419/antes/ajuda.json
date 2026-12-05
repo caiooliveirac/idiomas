@@ -1,0 +1,104 @@
+{
+  "perfil": "celular",
+  "chromium": "159.0.8154.6",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "SwiftShader (software, sem GPU física)",
+  "passos": [
+    {
+      "step": "movimento-manual",
+      "region": "de-altstadt",
+      "point": {
+        "x": -5.850692847019003,
+        "y": 0,
+        "z": -1.4046252202686806
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -5.850692847019003,
+          "z": -1.4046252202686806
+        },
+        "yaw": 3.141592647235226,
+        "returns": []
+      },
+      "run": "chegada (sem save)",
+      "flags": [],
+      "items": {},
+      "quality": "leve",
+      "calls": 52,
+      "tris": 46048,
+      "before": {
+        "x": -12,
+        "y": 0,
+        "z": 1.2
+      },
+      "after": {
+        "x": -5.850692847019003,
+        "y": 0,
+        "z": -1.4046252202686806
+      },
+      "input": "joystick toque"
+    },
+    {
+      "step": "falha",
+      "region": "de-altstadt",
+      "point": {
+        "x": -24.25,
+        "y": 0,
+        "z": 8.2
+      },
+      "checkpoint": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -24.25,
+          "z": 8.2
+        },
+        "yaw": -1.5850779237743489,
+        "returns": []
+      },
+      "run": "chegada",
+      "flags": [
+        "re-anuncio-ouvido"
+      ],
+      "items": {},
+      "quality": "leve",
+      "calls": 77,
+      "tris": 45449
+    }
+  ],
+  "capturas": [
+    "celular-anuncio-transcricao.jpg",
+    "celular-falha.jpg"
+  ],
+  "erros": [],
+  "ajuda": {
+    "evidence": {
+      "edge": "re-anuncio",
+      "lingua": "de",
+      "modalidade": "ouvir",
+      "alvo": "entender um anúncio de chegada",
+      "tipo": "independente"
+    },
+    "ev": {
+      "key": "id:local/l-de/events/2026-12~qvs2pv~0",
+      "item": "relogio-esquecido/re-anuncio",
+      "lang": "de",
+      "hints": 0,
+      "meta": {
+        "rpg": "relogio-esquecido",
+        "tipo": "independente",
+        "tentativas": 1,
+        "unidades": "de.A1.trem"
+      }
+    }
+  },
+  "resultado": "falhou",
+  "erro": "AssertionError [ERR_ASSERTION]: transcrição vista, mas Run registrou independente\n+ actual - expected\n\n+ 'independente'\n- 'assistida'\n\n    at assistRegression (file:///work/repo/scripts/world/revisao-419.mjs:269:10)\n    at async file:///work/repo/scripts/world/revisao-419.mjs:282:37"
+}

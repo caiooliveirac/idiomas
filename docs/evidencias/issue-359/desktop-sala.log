@@ -1,0 +1,113 @@
+desktop app carregado
+desktop REGIÃO de-altstadt
+desktop praça pronta
+desktop retomada da rua após captura anterior de-altstadt oficina { x: -28.568624565234067, y: 0, z: -10.273966817129944 }
+desktop AÇÃO Ir à Uhrenwerkstatt Sommer
+desktop ação recebida
+desktop SOLEIRA door-werkstatt { x: -28.5, y: 0, z: -11.35 }
+desktop INTERAGIR door-werkstatt Entrar
+desktop interação recebida
+desktop REGIÃO de-altstadt/werkstatt
+desktop AÇÃO Pistas e Bolsa
+desktop ação recebida
+desktop CAMINHAR frau-sommer
+desktop AÇÃO Perguntar sobre o relógio nº 47
+desktop ação recebida
+desktop AÇÃO Ler com tradução e seguir
+desktop ação recebida
+desktop AÇÃO Continuar com tradução
+desktop ação recebida
+desktop AÇÃO Voltar ao mundo
+desktop ação recebida
+desktop REGIÃO de-altstadt/werkstatt
+desktop reload na oficina de-altstadt/werkstatt porta { x: 2.2942103845958233, y: 0, z: -0.43244914724479133 }
+desktop AÇÃO Pistas e Bolsa
+desktop ação recebida
+desktop AÇÃO Examinar na Bolsa
+desktop ação recebida
+desktop AÇÃO Ler a inscrição sob a tampa
+desktop ação recebida
+desktop AÇÃO Ler com tradução e seguir
+desktop ação recebida
+desktop AÇÃO Continuar com tradução
+desktop ação recebida
+desktop AÇÃO Voltar ao mundo
+desktop ação recebida
+desktop AÇÃO Ir à saída
+desktop ação recebida
+desktop SOLEIRA street { x: -1.734723475976807e-18, y: 0, z: 3.1 }
+desktop INTERAGIR street Sair
+desktop interação recebida
+desktop REGIÃO de-altstadt
+desktop saída oficina de-altstadt porta { x: -28.5, y: 0, z: -10.1 }
+desktop AÇÃO Ir à Leseraum
+desktop ação recebida
+desktop SOLEIRA brandt-leseraum-porta { x: -35.05, y: 0.36971249999999956, z: 12.85 }
+desktop INTERAGIR brandt-leseraum-porta Entrar
+desktop interação recebida
+desktop REGIÃO de-altstadt/antiquariat-archiv
+desktop porta aberta durante feira de-altstadt/antiquariat-archiv leseraum { x: 0, y: 0, z: 1.4 }
+desktop AÇÃO Pistas e Bolsa
+desktop ação recebida
+desktop CAMINHAR reparaturbuch-1987
+desktop AÇÃO Ler o registro nº 47
+desktop ação recebida
+desktop AÇÃO Ler com tradução e seguir
+desktop ação recebida
+desktop AÇÃO Continuar com tradução
+desktop ação recebida
+desktop AÇÃO Voltar ao mundo
+desktop ação recebida
+desktop AÇÃO Ir à saída
+desktop ação recebida
+desktop SOLEIRA saida-leseraum { x: 0, y: 0, z: 3.1 }
+desktop INTERAGIR saida-leseraum Sair
+desktop interação recebida
+desktop REGIÃO de-altstadt
+desktop AÇÃO Ir à Leseraum
+desktop ação recebida
+desktop SOLEIRA brandt-leseraum-porta { x: -35.05, y: 0.36971249999999956, z: 12.85 }
+desktop INTERAGIR brandt-leseraum-porta Ler aviso · fechada
+desktop interação recebida
+desktop AÇÃO Voltar ao mundo
+desktop ação recebida
+desktop AÇÃO Pistas e Bolsa
+desktop ação recebida
+desktop pista Saint-Claire em 3D de-altstadt trem { x: -35.05, y: 0.36971249999999956, z: 12.85 }
+desktop AÇÃO Abrir Diário completo
+desktop ação recebida
+desktop AÇÃO Ler o painel e embarcar
+desktop ação recebida
+desktop AÇÃO Mostrar tradução
+desktop ação recebida
+desktop AÇÃO Plataforma 2, para Saint-Claire
+desktop ação recebida
+desktop AÇÃO Continuar
+desktop ação recebida
+desktop AÇÃO Consultar a ficha de contato de Élise
+desktop ação recebida
+desktop AÇÃO Pegar o envelope separado por Lucie
+desktop ação recebida
+desktop AÇÃO Ler a carta de Élise
+desktop ação recebida
+desktop AÇÃO Mostrar tradução
+desktop ação recebida
+desktop AÇÃO Que o relógio tenha vida novamente, com Lucie ou na oficina
+desktop ação recebida
+desktop AÇÃO Continuar
+desktop ação recebida
+desktop AÇÃO /^« On la prête/
+desktop ação recebida
+desktop AÇÃO Ouvir a partida e voltar a Freiburg
+desktop ação recebida
+desktop AÇÃO Ver o texto
+desktop ação recebida
+desktop AÇÃO Mostrar tradução
+desktop ação recebida
+desktop AÇÃO De volta a Freiburg
+desktop ação recebida
+desktop AÇÃO Continuar
+desktop ação recebida
+desktop AÇÃO Fechar (Esc)
+desktop ação recebida
+desktop AÇÃO Ir à Uhrenwerkstatt Sommer

@@ -1,0 +1,310 @@
+{
+  "perfil": "celular-vitrine",
+  "chromium": "159.0.8154.6",
+  "renderer": "Chromium WebGL/SwiftShader por software; sem GPU física",
+  "glosas": "alemão A1 / francês B1",
+  "passos": [
+    {
+      "nome": "reload-interior-frances",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire/fr-archives",
+        "regionId": "fr-saint-claire/fr-archives",
+        "point": {
+          "x": 2.2243693165787715,
+          "z": -0.4395479610217623
+        },
+        "yaw": 0.05507731563091455,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.4116929054588976,
+            "kind": "visit"
+          },
+          {
+            "kind": "door",
+            "placeId": "fr-saint-claire",
+            "regionId": "fr-saint-claire",
+            "point": {
+              "x": -11.7,
+              "z": -6.9
+            },
+            "yaw": 1.5707963267948966
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "archives",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso"
+        ],
+        "checkpoint": "archives",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1,
+        "re-photo-quai": 1
+      },
+      "render": {
+        "region": "fr-saint-claire/fr-archives",
+        "point": {
+          "x": 2.2243693165787715,
+          "y": 0,
+          "z": -0.4395479610217623
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire/fr-archives",
+          "regionId": "fr-saint-claire/fr-archives",
+          "point": {
+            "x": 2.2243693165787715,
+            "z": -0.4395479610217623
+          },
+          "yaw": 0.05507731563091455,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -28.7,
+                "z": 8.5
+              },
+              "yaw": 2.4116929054588976,
+              "kind": "visit"
+            },
+            {
+              "kind": "door",
+              "placeId": "fr-saint-claire",
+              "regionId": "fr-saint-claire",
+              "point": {
+                "x": -11.7,
+                "z": -6.9
+              },
+              "yaw": 1.5707963267948966
+            }
+          ],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 37,
+        "triangles": 20832
+      }
+    },
+    {
+      "nome": "falha",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire/fr-boulangerie",
+        "regionId": "fr-saint-claire/fr-boulangerie",
+        "point": {
+          "x": 2.354943981427668,
+          "z": -0.37429129657612603
+        },
+        "yaw": 0.6087172498718362,
+        "returns": [
+          {
+            "placeId": "de-altstadt",
+            "regionId": "de-altstadt",
+            "point": {
+              "x": -28.7,
+              "z": 8.5
+            },
+            "yaw": 2.4116929054588976,
+            "kind": "visit"
+          },
+          {
+            "kind": "door",
+            "placeId": "fr-saint-claire",
+            "regionId": "fr-saint-claire",
+            "point": {
+              "x": -7.3,
+              "z": -5.199999999999999
+            },
+            "yaw": 0
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "boulangerie",
+        "flags": [
+          "re-saint-claire",
+          "re-minuto-nosso"
+        ],
+        "checkpoint": "boulangerie",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-sommer-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender por que uma peça nunca foi retirada",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-trem-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "encontrar o trem pelo destino e plataforma",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-album-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "descobrir uma lembrança no verso de uma foto",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-nadia-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender a relação de família e onde encontrar alguém",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-fahrkarte": 1,
+        "re-photo-quai": 1
+      },
+      "render": {
+        "region": "fr-saint-claire/fr-boulangerie",
+        "point": {
+          "x": 2.354943981427668,
+          "y": 0,
+          "z": -0.37429129657612603
+        },
+        "visit": 3,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire/fr-boulangerie",
+          "regionId": "fr-saint-claire/fr-boulangerie",
+          "point": {
+            "x": 2.354943981427668,
+            "z": -0.37429129657612603
+          },
+          "yaw": 0.6087172498718362,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": -28.7,
+                "z": 8.5
+              },
+              "yaw": 2.4116929054588976,
+              "kind": "visit"
+            },
+            {
+              "kind": "door",
+              "placeId": "fr-saint-claire",
+              "regionId": "fr-saint-claire",
+              "point": {
+                "x": -7.3,
+                "z": -5.199999999999999
+              },
+              "yaw": 0
+            }
+          ],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 42,
+        "triangles": 24996
+      }
+    }
+  ],
+  "capturas": [
+    "docs/evidencias/issue-381/celular-vitrine-04-interior-hud.jpg",
+    "docs/evidencias/issue-381/celular-vitrine-04-nadia.jpg",
+    "docs/evidencias/issue-381/segmento-ato-frances/falha-toque.jpg"
+  ],
+  "errosCaptura": [],
+  "observacoes": [],
+  "retomada": "segredo-descoberto",
+  "resultado": "falhou",
+  "erro": "locator.waitFor: Timeout 150000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Continuar com tradução', exact: true }) to be visible\n\n    at tapLocator (/work/repo/scripts/world/story-381-e2e.mjs:53:11)\n    at click (/work/repo/scripts/world/story-381-e2e.mjs:64:75)\n    at guided (/work/repo/scripts/world/story-381-e2e.mjs:123:9)\n    at async file:///work/repo/scripts/world/story-381-e2e.mjs:342:35",
+  "errosPagina": []
+}

@@ -154,7 +154,7 @@ export function Aventuras(props: Props) {
       <div className="dir-player-intro"><p className="dir-eyebrow">{NATUREZA[i.natureza]} · {node.lugar}{TEMPORADAS[i.familia] && !contexto(props.recursos).eventos.includes(TEMPORADAS[i.familia]) ? ' · Em reprise (lembrança da feira)' : ''}</p><h2 className="display">{i.def.titulo}</h2><p className="text-muted">{i.slots.pessoa.nome} · <small>{voz(i)}</small></p>{i.natureza === 'misterio' && <p className="text-[12.5px] text-muted">Ficção do jogo · as fontes culturais têm classe própria.</p>}</div>
       {erroUI}
       {edge && story.lineFor(edge.id) ? <fieldset className="dir-fieldset" disabled={busy}>
-        <ComponenteDesafio key={i.id + '/' + edge.id} edge={edge} line={story.lineFor(edge.id)!}
+        <ComponenteDesafio key={i.id + '/' + edge.id} quest={i.id} edge={edge} line={story.lineFor(edge.id)!}
           states={props.statesOf(story.lineFor(edge.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === edge.id + '-ajuda' && !o.bloqueio)}
           helpLevel={i.run.ajuda[i.run.no] || 0}
           onDone={(assisted, tentativas, unidades) => void go(i, assisted && opts.some(o => o.edge.id === edge.id + '-ajuda') ? edge.id + '-ajuda' : edge.id, { tentativas, unidades })}

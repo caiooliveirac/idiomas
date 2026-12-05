@@ -1,0 +1,122 @@
+{
+  "perfil": "celular",
+  "chromium": "159.0.8154.6",
+  "renderer": "WebGL SwiftShader por software, sem GPU física",
+  "passos": [
+    {
+      "name": "canhoto recolhido",
+      "snapshot": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -26.7,
+          "y": 0,
+          "z": 8.55
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -26.7,
+            "z": 8.55
+          },
+          "yaw": -1.5204188182342355,
+          "returns": []
+        },
+        "quality": "leve",
+        "draws": 77,
+        "triangles": 43885
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "oficina",
+        "flags": [],
+        "checkpoint": "oficina",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "items": {
+        "re-canhoto-47": 1
+      }
+    },
+    {
+      "name": "pista Saint-Claire em 3D",
+      "snapshot": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -32.1,
+          "y": 0.03515000000000026,
+          "z": 12.3
+        },
+        "visit": 3,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -32.1,
+            "z": 12.3
+          },
+          "yaw": 1.755035755377407,
+          "returns": []
+        },
+        "quality": "leve",
+        "draws": 68,
+        "triangles": 42981
+      },
+      "run": {
+        "quest": "relogio-esquecido",
+        "version": 1,
+        "no": "trem",
+        "flags": [
+          "re-gravura-lida",
+          "re-saint-claire"
+        ],
+        "checkpoint": "trem",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "re-canhoto-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "reconhecer o destino pelo nome da oficina",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-gravura-ajuda",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender uma breve dedicatória em francês",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "re-copia-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "localizar a cliente na cópia do registro",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": false
+      },
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1
+      }
+    }
+  ],
+  "medidas": [],
+  "errors": [],
+  "ok": true
+}

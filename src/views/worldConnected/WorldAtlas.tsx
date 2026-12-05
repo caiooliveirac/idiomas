@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { atlasNodes, reachableOnAtlas, type AtlasLink } from '../../lib/world/atlas'
+import { railRoutes, routeAt } from '../../lib/world/travel/rail'
 import type { RegionDef } from '../../lib/world/region'
 
 interface Props {
@@ -8,17 +9,22 @@ interface Props {
   close(): void
   walk(exit: string): void
   travel(id: string): void
+  railway(): void
 }
 
 const points = new Map(atlasNodes.map(node => [node.id, node]))
 const width = 720, height = 350
+const railA = points.get('de-altstadt')!, railB = points.get('fr-saint-claire')!
+const railPath = `M${railA.map.u * width} ${railA.map.v * height} q-38 -13 ${(railB.map.u - railA.map.u) * width} ${(railB.map.v - railA.map.v) * height}`
 
-export default function WorldAtlas({ region, links, close, walk, travel }: Props) {
+export default function WorldAtlas({ region, links, close, walk, travel, railway }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [selected, select] = useState(region.id)
   const node = points.get(selected)!
   const current = selected === region.id
   const exit = region.exits.find(exit => exit.toRegion === selected)
+  const rail = routeAt(region.id)
+  const route = rail && railRoutes[rail]
   const reachable = reachableOnAtlas(region.id, atlasNodes, links).has(selected)
 
   useEffect(() => {
@@ -81,6 +87,11 @@ export default function WorldAtlas({ region, links, close, walk, travel }: Props
                     fill="none" stroke={open ? '#346451' : '#988b70'} strokeWidth={open ? 3.8 : 2.4}
                     strokeDasharray={open ? undefined : '6 7'} strokeLinecap="round" />
                 })}
+                {/* A linha de trem é independente do grafo de estrada/atlas. */}
+                <path d={railPath}
+                  stroke="#ad7342" strokeWidth="5" fill="none" strokeLinecap="round" />
+                <path d={railPath}
+                  stroke="#f1dfb9" strokeWidth="2" strokeDasharray="3 4" fill="none" />
               </svg>
               {atlasNodes.map(pin => (
                 <button type="button" key={pin.id} aria-label={pin.place} aria-pressed={selected === pin.id} tabIndex={-1}
@@ -92,6 +103,12 @@ export default function WorldAtlas({ region, links, close, walk, travel }: Props
                 </button>
               ))}
             </div>
+            {route && <div className="mt-2 rounded-lg border border-line p-2 text-xs">
+              <b className="text-[#a36f38]">━ Trem · linha fictícia</b>
+              <p className="mt-1"><span lang="de">{railRoutes['freiburg-saint-claire'].from.sign}</span> ↔ <span lang="fr">{railRoutes['freiburg-saint-claire'].to.sign}</span></p>
+              <p className="text-muted">A pé até a plataforma; embarque pelo painel de partidas.</p>
+              <button className="btn sm mt-1" onClick={() => finish(railway)}>Ir à plataforma</button>
+            </div>}
             <div className="mt-3 grid min-h-25 content-start gap-2 rounded-lg border border-line p-3" aria-live="polite">
               <div>
                 <h3 className="font-semibold leading-tight" lang={node.lang}>{node.name}</h3>
@@ -109,10 +126,10 @@ export default function WorldAtlas({ region, links, close, walk, travel }: Props
           <ul className="grid content-start gap-1.5" aria-label="Regiões">
             {atlasNodes.map(pin => (
               <li key={pin.id}>
-                <button type="button" onClick={() => select(pin.id)} aria-pressed={selected === pin.id}
+                <button type="button" onClick={() => select(pin.id)} aria-pressed={selected === pin.id} aria-label={pin.place}
                   aria-current={region.id === pin.id ? 'location' : undefined}
                   className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${selected === pin.id ? 'border-ink bg-[#85a592]/15' : 'border-line'}`}>
-                  <span className="font-semibold">{pin.place}</span>
+                  <span><b className="block" lang={pin.lang}>{pin.name}</b><small className="text-muted">{pin.place}</small></span>
                   {region.id === pin.id && <span className="text-xs text-muted">Região atual</span>}
                   {pin.status === 'planned' && <span className="text-xs text-muted">Em breve</span>}
                 </button>

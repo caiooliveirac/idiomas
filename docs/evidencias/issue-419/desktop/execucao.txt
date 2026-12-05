@@ -1,0 +1,201 @@
+desktop movimento-manual de-altstadt chegada
+SHOT desktop-rua-inicial.jpg
+desktop ir ao alvo alto-falante-chegada
+desktop controle Pistas e Bolsa
+desktop controle Durchsage
+desktop caminho iniciado alto-falante-chegada
+desktop controle Escutar o anúncio de chegada
+desktop controle Ver o texto
+SHOT desktop-anuncio-transcricao.jpg
+desktop controle Voltar
+desktop controle Escutar o anúncio de chegada
+desktop controle Descer e não esquecer a bagagem
+desktop controle Continuar
+EVIDÊNCIA ANÚNCIO {"evidence":{"edge":"re-anuncio-ajuda","lingua":"de","modalidade":"ouvir","alvo":"entender um anúncio de chegada","tipo":"assistida"},"ev":{"key":"id:local/l-de/events/2026-12~7i3ipi~0","item":"relogio-esquecido/re-anuncio","lang":"de","hints":1,"meta":{"rpg":"relogio-esquecido","tipo":"assistida","tentativas":1,"unidades":"de.A1.trem"}}}
+desktop controle Voltar ao mundo
+desktop ir ao alvo re-canhoto-47
+desktop controle Pistas e Bolsa
+desktop controle Abholschein · Nr. 47
+desktop caminho iniciado re-canhoto-47
+desktop controle Pegar e ler o canhoto no banco
+desktop controle Na oficina Sommer
+desktop controle Continuar
+desktop controle Voltar ao mundo
+desktop controle Pistas e Bolsa
+desktop controle Abrir Diário completo
+desktop controle Bolsa
+desktop controle Inventário
+SHOT desktop-diario-mesmo-canhoto.jpg
+desktop controle
+desktop controle Ir à Uhrenwerkstatt Sommer
+desktop caminhando Ir à Uhrenwerkstatt Sommer
+SHOT desktop-oficina-entrada.jpg
+desktop movimento-manual de-altstadt/werkstatt oficina
+desktop reload-oficina de-altstadt/werkstatt oficina
+SHOT desktop-reload-oficina.jpg
+desktop ir ao alvo frau-sommer
+desktop controle Pistas e Bolsa
+desktop controle Frau Sommer
+desktop caminho iniciado frau-sommer
+desktop controle Perguntar sobre o relógio nº 47
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Voltar ao mundo
+SHOT desktop-sommer-repetida.jpg
+desktop controle Voltar ao mundo
+desktop repeticao-sem-recompensa de-altstadt/werkstatt porta
+desktop controle Ir à saída
+desktop caminhando Ir à saída
+SHOT desktop-oficina-calcada.jpg
+desktop controle Pistas e Bolsa
+desktop controle Abrir Diário completo
+desktop controle Ler a inscrição sob a tampa
+desktop controle Mostrar tradução
+desktop controle Voltar
+desktop controle Ler a inscrição sob a tampa
+desktop controle Mais um minuto
+desktop controle Continuar
+desktop controle
+desktop controle Pistas e Bolsa
+desktop controle Examinar na Bolsa
+SHOT desktop-gravura-compartilhada.jpg
+desktop controle Voltar ao mundo
+desktop controle Ir à Leseraum
+SHOT desktop-porta-feira.jpg
+SHOT desktop-sala-feira-aberta.jpg
+desktop ir ao alvo reparaturbuch-1987
+desktop controle Pistas e Bolsa
+desktop controle Reparaturbuch · 1987
+desktop caminho iniciado reparaturbuch-1987
+desktop controle Ler o registro nº 47
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Voltar ao mundo
+desktop controle Ir à saída
+desktop caminhando Ir à saída
+desktop feira-encerrou-dentro-saida-livre de-altstadt trem
+desktop controle Ir à estação
+SHOT desktop-painel-ida-historia.jpg
+desktop controle Ler o painel e embarcar
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Falar com passageiro
+SHOT desktop-vagao-ida-historia.jpg
+desktop reload-vagao de-altstadt archives
+SHOT desktop-reload-vagao.jpg
+desktop controle Desembarcar
+desktop trem-narrativo fr-saint-claire archives
+SHOT desktop-gare-historia.jpg
+desktop reload-saint-claire fr-saint-claire archives
+SHOT desktop-reload-saint-claire.jpg
+desktop controle ✕
+desktop controle Ir à Bibliothèque
+desktop caminhando Ir à Bibliothèque
+desktop ir ao alvo album-fotos
+desktop controle Pistas e Bolsa
+desktop controle Les photos du quartier
+desktop caminho iniciado album-fotos
+desktop controle Visitar a biblioteca e o álbum
+desktop controle Voltar ao mundo
+desktop controle Ir à saída
+desktop caminhando Ir à saída
+desktop album-opcional-saida fr-saint-claire archives
+desktop controle Ir à Bibliothèque
+desktop caminhando Ir à Bibliothèque
+desktop ir ao alvo album-fotos
+desktop controle Pistas e Bolsa
+desktop controle Les photos du quartier
+desktop caminho iniciado album-fotos
+desktop controle Visitar a biblioteca e o álbum
+desktop controle Voltar ao mundo
+desktop ir ao alvo photo-quai-verso
+desktop controle Pistas e Bolsa
+desktop controle Photo · Un quai, 1987
+desktop caminho iniciado photo-quai-verso
+desktop controle Virar a foto e levar uma cópia
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Voltar ao mundo
+desktop controle Ir à saída
+desktop caminhando Ir à saída
+desktop controle Ir à Archives · Saint-Claire
+desktop caminhando Ir à Archives · Saint-Claire
+SHOT desktop-arquivo.jpg
+desktop ir ao alvo nadia
+desktop controle Pistas e Bolsa
+desktop controle Nadia
+desktop caminho iniciado nadia
+desktop controle Perguntar a Nadia por Élise
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Voltar ao mundo
+desktop controle Ir à saída
+desktop caminhando Ir à saída
+desktop controle Ir à Boulangerie
+desktop caminhando Ir à Boulangerie
+SHOT desktop-padaria.jpg
+desktop ir ao alvo lucie
+desktop controle Pistas e Bolsa
+desktop controle Lucie
+desktop caminho iniciado lucie
+desktop controle Pedir licença para ler a carta
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Voltar ao mundo
+desktop ir ao alvo re-lettre-elise
+desktop controle Pistas e Bolsa
+desktop controle Für die Familie Sommer
+desktop caminho iniciado re-lettre-elise
+desktop controle Ler a carta de Élise
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Voltar ao mundo
+desktop ir ao alvo mesa-choix
+desktop controle Pistas e Bolsa
+desktop controle Deux tasses · Le choix
+desktop caminho iniciado mesa-choix
+SHOT desktop-escolha.jpg
+desktop controle « Elle reste ici. » — Fica com Lucie
+desktop controle Voltar ao mundo
+desktop controle Ir à saída
+desktop caminhando Ir à saída
+desktop controle Ir à estação
+SHOT desktop-painel-volta-historia.jpg
+desktop controle Ouvir a partida e voltar a Freiburg
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+desktop controle Falar com passageiro
+SHOT desktop-vagao-volta-historia.jpg
+desktop controle Desembarcar
+desktop trem-narrativo de-altstadt reencontro
+SHOT desktop-haltestelle-retorno-historia.jpg
+desktop controle Ir à Uhrenwerkstatt Sommer
+desktop caminhando Ir à Uhrenwerkstatt Sommer
+desktop ir ao alvo frau-sommer
+desktop controle Pistas e Bolsa
+desktop controle Frau Sommer
+desktop caminho iniciado frau-sommer
+desktop controle Entregar a carta de Élise
+desktop controle Ler com tradução e seguir
+desktop controle Continuar com tradução
+SHOT desktop-reencontro-familia.jpg
+desktop controle Voltar ao mundo
+desktop conclusao-familia de-altstadt/werkstatt fim-familia
+desktop controle Pistas e Bolsa
+desktop controle
+desktop ir ao alvo zweiter-stuhl
+desktop controle Pistas e Bolsa
+desktop controle Zweiter Stuhl · café com Sommer
+desktop caminho iniciado zweiter-stuhl
+desktop controle Sentar para o café com Frau Sommer
+desktop controle Voltar ao mundo
+desktop controle Ir à saída
+desktop caminhando Ir à saída
+desktop ir ao alvo vitrine-sommer
+desktop controle Pistas e Bolsa
+desktop controle Schaufenster · Uhrenwerkstatt Sommer
+desktop caminho iniciado vitrine-sommer
+SHOT desktop-vitrine-familia.jpg
+desktop controle Voltar ao mundo
+desktop reload-vitrine de-altstadt fim-familia
+SHOT desktop-reload-vitrine.jpg

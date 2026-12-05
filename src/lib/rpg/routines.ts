@@ -26,6 +26,14 @@ export const LUGARES: Record<string, Lugar> = {
   casa: { id: 'casa', nome: 'em casa (toque a campainha)', de: 'zu Hause' },
   schule: { id: 'schule', nome: 'escola primária da Altstadt', de: 'Grundschule' },
   seepark: { id: 'seepark', nome: 'Seepark', de: 'Seepark' },
+  // #333: os topônimos franceses são da região ficcional; "de" é o rótulo local legado.
+  haltestelle: { id: 'haltestelle', nome: 'parada de chegada a Freiburg', de: 'Haltestelle' },
+  'fr-gare': { id: 'fr-gare', nome: 'estação de Saint-Claire (França)', de: 'Gare de Saint-Claire' },
+  'fr-archives': { id: 'fr-archives', nome: 'arquivo de Saint-Claire (França)', de: 'Archives' },
+  'fr-bibliotheque': { id: 'fr-bibliotheque', nome: 'biblioteca de Saint-Claire (França)', de: 'Bibliothèque' },
+  'fr-boulangerie': { id: 'fr-boulangerie', nome: 'padaria de Saint-Claire (França)', de: 'Boulangerie' },
+  'fr-cafe': { id: 'fr-cafe', nome: 'café de Saint-Claire (França)', de: 'Café des Tilleuls' },
+  'fr-place': { id: 'fr-place', nome: 'praça de Saint-Claire (França)', de: 'Place du Marché' },
   'cidade-fischerau': { id: 'cidade-fischerau', nome: 'Fischerau', de: 'Fischerau' },
   'cidade-konviktstrasse': { id: 'cidade-konviktstrasse', nome: 'Konviktstraße', de: 'Konviktstraße' },
   dreisam: { id: 'dreisam', nome: 'ciclovia da Dreisam', de: 'Dreisamuferweg' },
@@ -132,6 +140,30 @@ export const ROTINAS: Rotina[] = [
     blocos: [
       { dias: SEG_SAB, de: '10:00', ate: '20:30', lugar: 'rathausplatz', faz: 'entalhando na banca do mercado de Natal', evento: 'weihnachtsmarkt' },
       { dias: [0], de: '11:30', ate: '19:30', lugar: 'rathausplatz', faz: 'entalhando na banca do mercado de Natal', evento: 'weihnachtsmarkt' },
+    ],
+  },
+  // Moradores existentes em SAINT_CLAIRE, com rotinas de ficção (DC-20).
+  {
+    npc: 'nadia', trabalho: 'fr-archives', folga: { lugar: 'fr-archives', faz: 'nos fundos do arquivo de Saint-Claire, organizando fotos (a caixa de consultas fica na entrada)' },
+    blocos: [
+      { dias: SEG_SAB, de: '09:00', ate: '12:00', lugar: 'fr-archives', faz: 'atendendo no arquivo de Saint-Claire' },
+      { dias: SEG_SAB, de: '12:00', ate: '13:00', lugar: 'fr-cafe', faz: 'almoçando no Café des Tilleuls em Saint-Claire' },
+      { dias: UTEIS, de: '13:00', ate: '17:00', lugar: 'fr-archives', faz: 'classificando fotografias no arquivo de Saint-Claire' },
+    ],
+  },
+  {
+    npc: 'ines', trabalho: 'fr-bibliotheque', folga: { lugar: 'fr-bibliotheque', faz: 'organizando as devoluções na biblioteca de Saint-Claire (há uma mesa de consulta na entrada)' },
+    blocos: [
+      { dias: [2, 3, 4, 5, 6], de: '10:00', ate: '18:00', lugar: 'fr-bibliotheque', faz: 'na biblioteca de Saint-Claire, recomendando livros' },
+      { dias: [1], de: '10:00', ate: '11:00', lugar: 'fr-place', faz: 'trocando livros no quiosque da praça de Saint-Claire' },
+    ],
+  },
+  {
+    npc: 'lucie', trabalho: 'fr-boulangerie', folga: { lugar: 'fr-boulangerie', faz: 'nos fundos da padaria de Saint-Claire, descansando (a caixa de recados fica no balcão)' },
+    blocos: [
+      { dias: SEG_SAB, de: '05:00', ate: '12:30', lugar: 'fr-boulangerie', faz: 'tirando pão do forno e atendendo na padaria de Saint-Claire' },
+      { dias: SEG_SAB, de: '15:30', ate: '18:30', lugar: 'fr-boulangerie', faz: 'no balcão da padaria de Saint-Claire' },
+      { dias: [0], de: '10:00', ate: '11:30', lugar: 'fr-cafe', faz: 'tomando um café na praça de Saint-Claire' },
     ],
   },
 ]

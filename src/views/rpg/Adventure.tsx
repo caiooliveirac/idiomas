@@ -68,8 +68,8 @@ let pedida: Tab | null = null
 let pedidaInstancia: string | null = null
 if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const detail = (e as CustomEvent).detail; const a = detail?.aba; pedidaInstancia = typeof detail?.aventura === 'string' ? detail.aventura : null; if (a === 'vizinhos') pedida = 'pessoas'; else if (['aventuras', 'diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
-export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
-  const [storyId, setStoryId] = useState(PILOT_ID)
+export function Adventure({ lang, onClose, initialStoryId }: { lang: string; onClose: () => void; initialStoryId?: string }) {
+  const [storyId, setStoryId] = useState(initialStoryId ?? PILOT_ID)
   const [visitId, setVisitId] = useState<string | null>(null)
   const missao = missoesPara(lang).find(m => m.id === storyId)
   // As missões autorais só são selecionáveis no caderno da língua/região delas.
@@ -88,10 +88,10 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const [runs, setRuns] = useState<Record<string, Run>>({})
   const run = runs[def.id]
   const diarioRef = useRef<HTMLDivElement>(null)
-  const [mostrarMissoes, setMostrarMissoes] = useState(true)
+  const [mostrarMissoes, setMostrarMissoes] = useState(!initialStoryId)
   const [bonds, setBonds] = useState<BondWorld | null>(null)
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
-  const [tab, setTab] = useState<Tab>(() => { const t = pedida || (lang === 'de' ? 'aventuras' : 'diario'); pedida = null; return t })
+  const [tab, setTab] = useState<Tab>(() => { const t = initialStoryId ? 'diario' : pedida || (lang === 'de' ? 'aventuras' : 'diario'); pedida = null; return t })
   const [diretorBusy, setDiretorBusy] = useState(false)
   const [foco, setFoco] = useState<string | null>(() => { const id = pedidaInstancia; pedidaInstancia = null; return id })
   useEffect(() => {
@@ -405,11 +405,11 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null); setMostrarMissoes(false) }}
           onChange={commitBonds} />
       ) : open && lineFor(open.id) ? (
-        <Challenge edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
+        <Challenge quest={def.id} edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
           priorAssisted={edgeAssisted(run, open.id)} priorErrors={edgeErrors(run, open.id)}
           onAssist={() => { const next = markEdgeAssisted(run, open.id); if (next !== run) commit(inv, next) }}
           onWrong={() => commit(inv, markEdgeError(run, open.id))}
-          onDone={(assisted, tentativas, unidades) => go(resolveChallengeEdge(open.id, assisted, tentativas, opts.some(o => o.edge.id === open.id + '-ajuda')), { tentativas, unidades })}
+          onDone={(assisted, tentativas, unidades) => go(resolveChallengeEdge(open.id, assisted, tentativas, opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)), { tentativas, unidades })}
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3 min-w-0" ref={diarioRef}>

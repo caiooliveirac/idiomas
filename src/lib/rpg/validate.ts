@@ -91,6 +91,7 @@ function structure(def: QuestDef, cat: Catalog): string[] {
   for (const f of def.fins) if (!ids.has(f)) err.push(`final inexistente: ${f}`)
   const marked = new Set(def.nos.flatMap(n => n.saidas.flatMap(e => e.marca || [])))
   const edgeIds = new Set<string>()
+  const opKeys = new Set(def.nos.flatMap(n => n.saidas.filter(e => e.tomar || e.dar).map(e => e.op || e.id)))
   const item = (id: string, where: string) => { if (!cat.has(id)) err.push(`${where}: item ${id} não está no catálogo`) }
   for (const c of def.colecoes || []) {
     item(c.produto, `coleção ${c.id}`)
@@ -107,6 +108,7 @@ function structure(def: QuestDef, cat: Catalog): string[] {
       edgeIds.add(e.id)
       if (!ids.has(e.para)) { err.push(`${w}: destino ${e.para} inexistente`); continue }
       for (const m of [e.requer, e.tomar, e.dar]) for (const id of Object.keys(m || {})) item(id, w)
+      for (const op of e.semOperacoes || []) if (!opKeys.has(op)) err.push(`${w}: operação inexistente: ${op}`)
       for (const f of e.flags || []) if (!marked.has(f)) err.push(`${w}: pede o fato "${f}", que nenhuma passagem revela`)
       if (e.montar && !def.colecoes?.some(c => c.id === e.montar)) err.push(`${w}: coleção ${e.montar} inexistente`)
       const to = def.nos.find(x => x.id === e.para)!

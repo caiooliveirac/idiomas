@@ -2,7 +2,7 @@
 // cada quest guarda o progresso em `rpg/quest-<id>`. A evidência linguística não fica aqui: vai para
 // `l-<lingua>/events` pelo log W01. Uma versão nova da quest recomeça o progresso sem tocar no inventário,
 // e as recompensas já pagas continuam pagas (as chaves de operação levam a versão).
-import * as db from '../store'
+import { estadoGravando } from './gravando'
 import { emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
@@ -34,24 +34,34 @@ export function cleanRun(def: QuestDef, x: unknown): Run {
   }
 }
 
+// O Diário e o palco podem remontar imediatamente após uma ação. Reusar o
+// cache pendente do RPG, não um save da view; quando termina, voltamos a ler do
+// store (inclusive sincronização). Sem debounce para os checkpoints da aventura.
+const inventorySlot = estadoGravando(INV_PATH, cleanInventory, 0)
+const runSlots = new Map<string, ReturnType<typeof estadoGravando<Run | null>>>()
+function runSlot(id: string) {
+  if (!runSlots.has(id)) runSlots.set(id, estadoGravando<Run | null>(questPath(id), x => x as Run | null, 0))
+  return runSlots.get(id)!
+}
+
 export async function loadAdventure(def: QuestDef): Promise<{ inv: Inventory; run: Run; nova: boolean }> {
-  const [inv, run] = await Promise.all([db.get(INV_PATH).catch(() => null), db.get(questPath(def.id)).catch(() => null)])
-  return { inv: cleanInventory(inv), run: cleanRun(def, run), nova: !run }
+  const [inv, run] = await Promise.all([inventorySlot.load(), runSlot(def.id).load()])
+  return { inv, run: cleanRun(def, run), nova: !run }
 }
 
 export function saveAdventure(def: QuestDef, inv: Inventory, run: Run) {
-  db.put(INV_PATH, inv, 300)
-  db.put(questPath(def.id), run, 300)
+  return Promise.all([inventorySlot.save(inv), runSlot(def.id).save(run)]).then(results => results.every(Boolean))
 }
 
 export async function loadRun(def: QuestDef): Promise<Run> {
-  return cleanRun(def, await db.get(questPath(def.id)).catch(() => null))
+  return cleanRun(def, await runSlot(def.id).load())
 }
 
 // Vínculos (RPG-23): um registro só para o personagem, em todas as línguas.
 export const BONDS_PATH = 'rpg/bonds'
-export const loadBonds = async (): Promise<BondWorld> => cleanBondWorld(await db.get(BONDS_PATH).catch(() => null))
-export const saveBonds = (w: BondWorld) => db.put(BONDS_PATH, w, 300)
+const bondSlot = estadoGravando(BONDS_PATH, cleanBondWorld, 0)
+export const loadBonds = bondSlot.load
+export const saveBonds = bondSlot.save
 
 // Conta o dia jogado ao entrar no mundo, mesmo sem abrir a Aventura (o HUD chama activeQuest ao carregar).
 export async function touchBonds(hoje: string): Promise<void> {
@@ -86,7 +96,7 @@ export async function activeQuest(lang: string): Promise<QuestView | null> {
   void touchBonds(todayLocal()).catch(() => {})
   if (!PILOT_LANGS.includes(lang)) return null
   const def = pilotQuest('B1')
-  const raw = await db.get(questPath(def.id)).catch(() => null)
+  const raw = await runSlot(def.id).load()
   const v = questView(def, raw ? cleanRun(def, raw) : null)
   // a quest só se mostra na região onde está o próximo passo
   return v.regiao.startsWith(`${lang}-`) ? v : null
@@ -95,7 +105,9 @@ export async function activeQuest(lang: string): Promise<QuestView | null> {
 // Skills nascidas das ações e procedência dos objetos: um registro por personagem, como o inventário.
 export const SKILLS_PATH = 'rpg/skills'
 export const PROV_PATH = 'rpg/prov'
-export const loadSkills = async (): Promise<SkillLog> => cleanSkillLog(await db.get(SKILLS_PATH).catch(() => null))
-export const saveSkills = (l: SkillLog) => db.put(SKILLS_PATH, l, 300)
-export const loadProvenance = async (): Promise<Provenance> => cleanProvenance(await db.get(PROV_PATH).catch(() => null))
-export const saveProvenance = (p: Provenance) => db.put(PROV_PATH, p, 300)
+const skillSlot = estadoGravando(SKILLS_PATH, cleanSkillLog, 0)
+const provSlot = estadoGravando(PROV_PATH, cleanProvenance, 0)
+export const loadSkills = skillSlot.load
+export const saveSkills = skillSlot.save
+export const loadProvenance = provSlot.load
+export const saveProvenance = provSlot.save

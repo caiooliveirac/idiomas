@@ -25,7 +25,8 @@ import { BUILD, versionLabel } from './lib/buildInfo'
 import UpdateBanner from './views/UpdateBanner'
 import { OpeningWorld } from './views/world3d/OpeningWorld'
 import { Icon } from './views/world3d/hud/icons'
-import { preferir3d } from './lib/world/viewMode'
+import { initialWorldView, preferir3d } from './lib/world/viewMode'
+import { notebookClockAllowed } from './lib/world/notebookClock'
 import { lerAtalho, resolverAtalho, urlSemAtalho, type Atalho } from './lib/atalho'
 import { agendarGravacao, iniciarLembrete } from './lib/lembreteRun'
 
@@ -39,6 +40,7 @@ if (typeof window !== 'undefined') {
   setInterval(() => {
     if (!app.ready || document.visibilityState !== 'visible' || Date.now() - lastInput > 120000 || !L()) return
     const tab = app.view === 'jogar' ? 'campanha' : app.view
+    if (tab === 'campanha' && !notebookClockAllowed(app.global.current, initialWorldView(app.global.current) === 'beta')) return
     const d = day(); d.sec[tab] = (d.sec[tab] || 0) + 15; saveDay()
   }, 15000)
 }

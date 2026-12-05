@@ -1,6 +1,8 @@
 import type { Obstacle, Point, RegionDef, RegionExit, RegionLot, RegionProp } from '../region'
 import type { RegionAssets } from '../regionValidation'
 import { arenaWalls } from '../worlds'
+import { storyProp } from './interiors/story'
+import { frenchResident } from '../story/sites'
 
 const toGermany: RegionExit = {
   id: 'route-des-champs', kind: 'road', at: { x: 33, z: 3 }, radius: 1.55, preloadRadius: 14,
@@ -82,7 +84,7 @@ export const SAINT_CLAIRE: RegionDef = {
       })),
     ],
   },
-  spawns: { home: { x: 0.8, z: 3.7 }, allemagne: { x: 28.3, z: 3 } },
+  spawns: { home: { x: 0.8, z: 3.7 }, allemagne: { x: 28.3, z: 3 }, 'gare-saint-claire': { x: -2, z: 18.4 } },
   lots: [
     house('boulangerie', 'Boulangerie', { x: -7.3, z: -10.6 }, 7.4, 6.2, 0, 2,
       { walls: '#dfc49b', roof: '#56647a', trim: '#68755a', storefront: '#46675c', awning: '#6c8974' }),
@@ -92,7 +94,7 @@ export const SAINT_CLAIRE: RegionDef = {
       { walls: '#d5bd99', roof: '#4c5a70', trim: '#697b83', storefront: '#4b6175', awning: '#58748c' }),
     house('radio', 'Radio Saint-Claire', { x: 15.2, z: -10.7 }, 6.6, 6.4, 0, 2,
       { walls: '#dec9b4', roof: '#6b6775', trim: '#8a675a', storefront: '#785752' }, 'radio'),
-    house('archives', 'Archives', { x: -17.2, z: -6.9 }, 7.7, 6.4, Math.PI / 2, 2,
+    house('archives', 'Archives · Saint-Claire', { x: -17.2, z: -6.9 }, 7.7, 6.4, Math.PI / 2, 2,
       { walls: '#dbcaab', roof: '#4e5767', trim: '#63706b', storefront: '#456557' }, 'arquivo'),
     house('bibliotheque', 'Bibliothèque', { x: -17.2, z: 1.65 }, 8.1, 6.4, Math.PI / 2, 3,
       { walls: '#e1cdb1', roof: slate, trim: '#6a7b79', storefront: '#5b696b' }, 'biblioteca'),
@@ -105,7 +107,7 @@ export const SAINT_CLAIRE: RegionDef = {
     { id: 'arenes', at: arena, appearance: { light: 'prop/arena' }, sign: 'Les Arènes',
       station: 'arena', access: { x: 6.0, z: 13.9 } },
     streetProp('colonne-morris', 'litfass', 11.0, -1.8, 0.77, { sign: 'Spectacles' }),
-    streetProp('terrasse-cafe', 'cafe', 0.15, -4.7, 0.96, { yaw: 0.31 }),
+    { ...streetProp('terrasse-cafe', 'cafe', 0.15, -4.7, 0.96, { yaw: 0.31, sign: 'Terrasse' }), access: { x: .15, z: -3.2 } },
     streetProp('terrasse-bistrot', 'cafe', 8.7, -4.55, 0.96, { yaw: -0.32 }),
     streetProp('marche', 'stall', 5.3, 3.4, 1.62, { yaw: -0.25, scale: 0.88, sign: 'Fruits du marché' }),
     streetProp('bac-cafe', 'planter', 3.7, -4.5, 0.70, { yaw: 0.19 }),
@@ -114,13 +116,23 @@ export const SAINT_CLAIRE: RegionDef = {
     streetProp('reverbere-est', 'lamp', 14.7, 2.0, 0.24),
     streetProp('reverbere-ouest', 'lamp', -10.8, -2.5, 0.24),
     streetProp('route-des-champs', 'marker-post', 20.1, 5.65, 0.28, { yaw: -0.16, sign: 'Route des Champs' }),
+    // Parada ferroviária ficcional da mesma linha da Haltestelle. A plataforma
+    // desembarca fora da faixa de trilhos e de todos os gatilhos.
+    { ...storyProp('gare-saint-claire', 'gare', -2, 15.3, -2, 17.7, 'Gare de Saint-Claire'),
+      obstacle: { shape: 'box', bounds: { center: { x: -2, z: 14.85 }, width: 9.4, depth: 3.75, yaw: 0 } } },
+    storyProp('alto-falante-volta', 'notice', 2.0, 16.5, 2.0, 17.75, 'Départs · Voie 2'),
+    storyProp('placa-archives', 'notice', -13.89, -8.8, -12.6, -8.8, 'Photographies et documents', 1.95, Math.PI / 2),
+    storyProp('ficha-contact', 'letterbox', -13.89, -5.1, -12.6, -5.1, 'Fiches de contact', 1.0, Math.PI / 2),
+    storyProp('ardoise-pain', 'notice', -9.4, -6.85, -9.4, -5.75, 'Pain de campagne', .0),
+    storyProp('bord-fontaine', 'notice', -2.1, .3, -.95, .3, 'Merci !', 0, Math.PI / 2),
+    storyProp('boite-livres', 'letterbox', -10, 7.3, -8.9, 7.3, 'Boîte à livres', .9, Math.PI / 2),
     ...bridgeSides, ...avenue,
   ],
   residents: [
     { id: 'camille', at: { x: 1.8, z: -5.65 }, name: 'Camille', greeting: 'Bonjour ! En terrasse ou à l’intérieur ?', appearance: resident },
-    { id: 'lucie', at: { x: -6.35, z: -5.65 }, name: 'Lucie', greeting: 'Bonjour ! Les baguettes sortent du four.', appearance: resident },
-    { id: 'nadia', at: { x: -12.6, z: -6.4 }, name: 'Nadia', greeting: 'Bonjour ! Vous cherchez un document ?', appearance: resident, role: 'Arquivista' },
-    { id: 'ines', at: { x: -12.8, z: 1.65 }, name: 'Inès', greeting: 'Bonjour ! Vous aimez les romans policiers ?', appearance: resident, role: 'Bibliotecária' },
+    frenchResident('lucie', 2.05, -3.55),
+    frenchResident('nadia', -.95, -5.85),
+    frenchResident('ines', -8.5, 6.5),
     { id: 'malik', at: { x: 15.1, z: -5.9 }, name: 'Malik', greeting: 'Salut ! On enregistre l’émission du matin.', appearance: resident, role: 'Radialista' },
     { id: 'jeanne', at: { x: -10.2, z: 7.5 }, name: 'Jeanne', greeting: 'Bonjour ! Le concert commence à midi.', appearance: resident, role: 'Pregoeiro' },
     { id: 'mathis', at: { x: 5.65, z: 12.6 }, name: 'Mathis', greeting: 'Salut ! Le chemin des champs passe par le vieux pont.', appearance: resident, role: 'Guarda da Arena' },
@@ -128,10 +140,11 @@ export const SAINT_CLAIRE: RegionDef = {
   exits: [toGermany],
   assets: {
     light: [...offlineRecipes, 'ground/road', 'prop/fountain', 'prop/arena', 'prop/litfass', 'prop/cafe',
-      'prop/stall', 'prop/planter', 'prop/bench', 'prop/lamp', 'prop/tree', 'resident/worker', 'adventurer', 'worker'],
+      'prop/stall', 'prop/planter', 'prop/bench', 'prop/lamp', 'prop/tree', 'resident/worker', 'resident/woman', 'adventurer', 'worker', 'woman',
+      'story/gare', 'story/notice', 'story/letterbox'],
     hd: plaster.map(regionAsset),
   },
-  budget: { siteLightBytes: 2_100_000, siteHighBytes: 2_600_000, artifactAddedBytes: 0 },
+  budget: { siteLightBytes: 2_600_000, siteHighBytes: 3_200_000, artifactAddedBytes: 0 },
 }
 
 export const SAINT_CLAIRE_ASSETS: RegionAssets = {

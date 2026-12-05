@@ -1,0 +1,9 @@
+Artifact ação Ir à estação
+Artifact ação Embarcar para Saint-Claire
+Artifact ação Falar com passageiro
+Artifact ação Desembarcar
+Artifact chegou fr-saint-claire { x: -2, z: 18.4 }
+Artifact ação Ir à estação
+Artifact ação Embarcar para Freiburg
+Artifact ação Pular viagem
+Artifact chegou de-altstadt { x: -26, z: 9.5 }

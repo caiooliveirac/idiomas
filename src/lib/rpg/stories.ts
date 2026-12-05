@@ -33,6 +33,7 @@ import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { bancaPack } from './banca'
 import { gartenPack } from './packs/casa-kleingarten'
+import { ESQUECIDO_PACK } from './packs/relogio-esquecido'
 import { LANTERNA_PACK } from './packs/lanterna'
 import { ladenPack } from './packs/casa-laden'
 import { melhoriasPack } from './melhorias'
@@ -145,6 +146,7 @@ export const PACKS: StoryPack[] = [
   SOLAR_PACK,
   GUIA_PACK,
   HISTORIA_TREM,
+  ESQUECIDO_PACK,
   FESTIVAL_WICHTELN,
   OBJETOS_FREIBURG,
   FESTIVAL_NIKOLAUS,

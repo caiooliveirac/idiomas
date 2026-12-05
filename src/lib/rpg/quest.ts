@@ -18,6 +18,9 @@ export interface Edge {
   requer?: Record<string, number>
   flags?: string[] // fatos que o jogador precisa ter descoberto
   sem?: string[] // fatos que fecham esta passagem (ex.: já tem um cuco; já sabe quem fez)
+  // Operação material já confirmada no inventário também pode fechar
+  // uma escolha, inclusive se o Run ainda não confirmou o mesmo passo.
+  semOperacoes?: string[] // chaves locais deste grafo (como op)
   tomar?: Record<string, number>
   dar?: Record<string, number>
   marca?: string[] // fatos descobertos ao passar
@@ -111,6 +114,7 @@ export function blocked(def: QuestDef, run: Run, inv: Inventory, e: Edge, ctx: C
   if (e.skill && (ctx.skills?.[e.skill.id] || 0) < e.skill.nivel) return `precisa de ${e.skill.id} ${e.skill.nivel}`
   for (const f of e.flags || []) if (!run.flags.includes(f)) return `falta descobrir: ${f}`
   for (const f of e.sem || []) if (run.flags.includes(f)) return `já feito: ${f}`
+  for (const op of e.semOperacoes || []) if (inv.ops.includes(`quest:${def.id}@${def.version}:${op}`)) return `já feito: ${op}`
   for (const [id, n] of Object.entries(e.requer || {})) if (count(inv, id) < n) return `falta ${id}`
   const done = inv.ops.includes(opIdOf(def, e))
   if (!done) for (const [id, n] of Object.entries(e.tomar || {})) if (count(inv, id) < n) return `falta ${id}`

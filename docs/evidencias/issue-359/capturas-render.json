@@ -1,0 +1,192 @@
+[
+  {
+    "name": "fachada-oficina",
+    "region": "de-altstadt",
+    "point": {
+      "x": -28.568624565234067,
+      "y": 0,
+      "z": -10.273966817129944
+    },
+    "draws": 39,
+    "triangles": 24854,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 504,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 65744,
+    "errors": []
+  },
+  {
+    "name": "interior-oficina",
+    "region": "de-altstadt/werkstatt",
+    "point": {
+      "x": 0,
+      "y": 0,
+      "z": 1.4
+    },
+    "draws": 42,
+    "triangles": 22832,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 534,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 69246,
+    "errors": []
+  },
+  {
+    "name": "porta-aberta",
+    "region": "de-altstadt",
+    "point": {
+      "x": -34.75074608702829,
+      "y": 0.3038887183368645,
+      "z": 11.801469114091446
+    },
+    "draws": 35,
+    "triangles": 18991,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 504,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 55466,
+    "errors": []
+  },
+  {
+    "name": "porta-fechada",
+    "region": "de-altstadt",
+    "point": {
+      "x": -35.05,
+      "y": 0.3443999999999996,
+      "z": 11.6
+    },
+    "draws": 34,
+    "triangles": 18967,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 504,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-06T01:00:00.000Z",
+    "bytes": 57567,
+    "errors": []
+  },
+  {
+    "name": "gaveta-antes",
+    "region": "de-altstadt/werkstatt",
+    "point": {
+      "x": 0,
+      "y": 0,
+      "z": 1.4
+    },
+    "draws": 38,
+    "triangles": 22674,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 534,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 71128,
+    "errors": []
+  },
+  {
+    "name": "gaveta-depois",
+    "region": "de-altstadt/werkstatt",
+    "point": {
+      "x": 2.2942103845958233,
+      "y": 0,
+      "z": -0.43244914724479133
+    },
+    "draws": 34,
+    "triangles": 22336,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 534,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 69224,
+    "errors": []
+  },
+  {
+    "name": "vitrine-rua-antes",
+    "region": "de-altstadt",
+    "point": {
+      "x": -28.568624565234067,
+      "y": 0,
+      "z": -10.273966817129944
+    },
+    "draws": 28,
+    "triangles": 20137,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 504,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 45651,
+    "errors": []
+  },
+  {
+    "name": "vitrine-rua-depois",
+    "region": "de-altstadt",
+    "point": {
+      "x": -28.5,
+      "y": 0,
+      "z": -10.1
+    },
+    "draws": 31,
+    "triangles": 18725,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 504,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 45324,
+    "errors": []
+  },
+  {
+    "name": "vitrine-rua-depois-reload",
+    "region": "de-altstadt",
+    "point": {
+      "x": -28.5,
+      "y": 0,
+      "z": -10.1
+    },
+    "draws": 31,
+    "triangles": 18725,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 504,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 45300,
+    "errors": []
+  },
+  {
+    "name": "sala-leitura",
+    "region": "de-altstadt/antiquariat-archiv",
+    "point": {
+      "x": 0,
+      "y": 0,
+      "z": 1.4
+    },
+    "draws": 28,
+    "triangles": 16874,
+    "quality": "leve",
+    "dpr": 1,
+    "width": 976,
+    "height": 550,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "date": "2026-12-05T13:50:00.000Z",
+    "bytes": 68528,
+    "errors": []
+  }
+]

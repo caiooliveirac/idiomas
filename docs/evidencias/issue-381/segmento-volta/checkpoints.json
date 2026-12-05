@@ -1,0 +1,230 @@
+[
+  {
+    "stage": "haltestelle-retorno",
+    "local": {
+      "version": 1,
+      "placeId": "de-altstadt",
+      "regionId": "de-altstadt",
+      "point": {
+        "x": -26,
+        "z": 9.5
+      },
+      "yaw": 3.141592653589793,
+      "returns": [],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "reencontro",
+      "flags": [
+        "re-saint-claire",
+        "re-minuto-nosso",
+        "re-carta-lida",
+        "re-emprestimo-vitrine"
+      ],
+      "checkpoint": "reencontro",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-album-ajuda",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "descobrir uma lembrança no verso de uma foto",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-nadia-ajuda",
+          "lingua": "fr",
+          "modalidade": "ouvir",
+          "alvo": "entender a relação de família e onde encontrar alguém",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-lucie-ajuda",
+          "lingua": "fr",
+          "modalidade": "falar",
+          "alvo": "entender o que a neta autoriza",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-carta-ajuda",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-retour-ajuda",
+          "lingua": "fr",
+          "modalidade": "ouvir",
+          "alvo": "reconhecer o destino de volta num anúncio",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-photo-quai": 1,
+        "re-lettre-elise": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem",
+        "quest:relogio-esquecido@1:re-album",
+        "quest:relogio-esquecido@1:re-recebe-carta",
+        "quest:relogio-esquecido@1:re-retour"
+      ]
+    }
+  },
+  {
+    "stage": "capture-07-vitrine-antes",
+    "local": {
+      "version": 1,
+      "placeId": "de-altstadt",
+      "regionId": "de-altstadt",
+      "point": {
+        "x": -28.570152074200653,
+        "z": -10.250015476533724
+      },
+      "yaw": 3.077903398033104,
+      "returns": [],
+      "rail": {
+        "version": 1,
+        "seen": true
+      }
+    },
+    "run": {
+      "quest": "relogio-esquecido",
+      "version": 1,
+      "no": "reencontro",
+      "flags": [
+        "re-saint-claire",
+        "re-minuto-nosso",
+        "re-carta-lida",
+        "re-emprestimo-vitrine"
+      ],
+      "checkpoint": "reencontro",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "re-canhoto-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "reconhecer o destino pelo nome da oficina",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-sommer-ajuda",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender por que uma peça nunca foi retirada",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-copia-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "localizar a cliente na cópia do registro",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-trem-ajuda",
+          "lingua": "de",
+          "modalidade": "ler",
+          "alvo": "encontrar o trem pelo destino e plataforma",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-album-ajuda",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "descobrir uma lembrança no verso de uma foto",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-nadia-ajuda",
+          "lingua": "fr",
+          "modalidade": "ouvir",
+          "alvo": "entender a relação de família e onde encontrar alguém",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-lucie-ajuda",
+          "lingua": "fr",
+          "modalidade": "falar",
+          "alvo": "entender o que a neta autoriza",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-carta-ajuda",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "entender as duas escolhas consentidas numa carta pessoal",
+          "tipo": "assistida"
+        },
+        {
+          "edge": "re-retour-ajuda",
+          "lingua": "fr",
+          "modalidade": "ouvir",
+          "alvo": "reconhecer o destino de volta num anúncio",
+          "tipo": "assistida"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "re-taschenuhr-47": 1,
+        "re-registro-47": 1,
+        "re-photo-quai": 1,
+        "re-lettre-elise": 1
+      },
+      "ops": [
+        "quest:relogio-esquecido@1:re-canhoto",
+        "quest:relogio-esquecido@1:re-recebe-relogio",
+        "quest:relogio-esquecido@1:re-registro",
+        "quest:relogio-esquecido@1:re-trem",
+        "quest:relogio-esquecido@1:re-album",
+        "quest:relogio-esquecido@1:re-recebe-carta",
+        "quest:relogio-esquecido@1:re-retour"
+      ]
+    }
+  }
+]

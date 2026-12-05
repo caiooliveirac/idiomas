@@ -1,0 +1,185 @@
+celular movimento-manual de-altstadt chegada
+SHOT celular-rua-inicial.jpg
+celular controle Ir à estação
+SHOT celular-painel-ida-livre.jpg
+celular controle Embarcar para Saint-Claire
+celular controle Falar com passageiro
+SHOT celular-vagao-ida-livre.jpg
+celular reload-vagao de-altstadt chegada
+SHOT celular-reload-vagao.jpg
+celular controle Desembarcar
+celular trem-livre fr-saint-claire chegada
+SHOT celular-gare-livre.jpg
+celular controle Ir à Archives · Saint-Claire
+celular caminhando Ir à Archives · Saint-Claire
+celular controle Entrar
+celular reload-arquivo-visita fr-saint-claire/fr-archives chegada
+SHOT celular-reload-arquivo-visita.jpg
+celular controle Voltar ao meu caderno
+celular visita-livre-retorno-exato de-altstadt chegada
+celular ir ao alvo re-canhoto-47
+celular controle Pistas e Bolsa
+celular controle Abholschein · Nr. 47
+celular caminho iniciado re-canhoto-47
+celular controle Pegar e ler o canhoto no banco
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+celular controle Voltar ao mundo
+celular controle Pistas e Bolsa
+celular controle Abrir Diário completo
+celular controle Bolsa
+celular controle Inventário
+SHOT celular-diario-mesmo-canhoto.jpg
+celular controle
+celular controle Ir à Uhrenwerkstatt Sommer
+celular caminhando Ir à Uhrenwerkstatt Sommer
+celular controle Entrar
+SHOT celular-oficina-entrada.jpg
+celular movimento-manual de-altstadt/werkstatt oficina
+celular reload-oficina de-altstadt/werkstatt oficina
+SHOT celular-reload-oficina.jpg
+celular controle Ir à saída
+celular caminhando Ir à saída
+celular controle Sair
+SHOT celular-oficina-calcada.jpg
+celular ir ao alvo campainha
+celular controle Pistas e Bolsa
+celular controle Sommer · Klingel
+celular caminho iniciado campainha
+celular controle Tocar a campainha dos fundos
+celular controle Voltar ao mundo
+celular controle Pistas e Bolsa
+celular controle Abrir Diário completo
+celular controle Ler a inscrição sob a tampa
+celular controle Mostrar tradução
+celular controle Voltar
+celular controle Ler a inscrição sob a tampa
+celular controle Mais um minuto
+celular controle Continuar
+celular controle
+celular controle Pistas e Bolsa
+celular controle Examinar na Bolsa
+SHOT celular-gravura-compartilhada.jpg
+celular controle Voltar ao mundo
+celular controle Ir à Leseraum
+SHOT celular-porta-feira.jpg
+celular controle Ler aviso · fechada
+SHOT celular-feira-fechada-aviso.jpg
+celular controle Ir à caixa externa
+celular controle Ler a cópia na caixa externa (nº 47)
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+celular controle Voltar ao mundo
+celular rota-copia-fechada de-altstadt trem
+celular controle Ir à estação
+SHOT celular-painel-ida-historia.jpg
+celular controle Ler o painel e embarcar
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+celular controle Falar com passageiro
+SHOT celular-vagao-ida-historia.jpg
+celular controle Desembarcar
+celular trem-narrativo fr-saint-claire archives
+SHOT celular-gare-historia.jpg
+celular reload-saint-claire fr-saint-claire archives
+SHOT celular-reload-saint-claire.jpg
+celular controle Ir à Bibliothèque
+celular caminhando Ir à Bibliothèque
+celular controle Entrar
+celular ir ao alvo album-fotos
+celular controle Pistas e Bolsa
+celular controle Les photos du quartier
+celular caminho iniciado album-fotos
+celular controle Visitar a biblioteca e o álbum
+celular controle Voltar ao mundo
+celular controle Ir à saída
+celular caminhando Ir à saída
+celular controle Sair
+celular album-opcional-saida fr-saint-claire archives
+celular controle Ir à Archives · Saint-Claire
+celular caminhando Ir à Archives · Saint-Claire
+celular controle Entrar
+SHOT celular-arquivo.jpg
+celular ir ao alvo nadia
+celular controle Pistas e Bolsa
+celular controle Nadia
+celular caminho iniciado nadia
+celular controle Perguntar a Nadia por Élise
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+celular controle Voltar ao mundo
+celular controle Ir à saída
+celular caminhando Ir à saída
+celular controle Sair
+celular controle Ir à Boulangerie
+celular caminhando Ir à Boulangerie
+celular controle Entrar
+SHOT celular-padaria.jpg
+celular ir ao alvo lucie
+celular controle Pistas e Bolsa
+celular controle Lucie
+celular caminho iniciado lucie
+celular controle Pedir licença para ler a carta
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+celular controle Voltar ao mundo
+celular ir ao alvo re-lettre-elise
+celular controle Pistas e Bolsa
+celular controle Für die Familie Sommer
+celular caminho iniciado re-lettre-elise
+celular controle Ler a carta de Élise
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+celular controle Voltar ao mundo
+celular ir ao alvo mesa-choix
+celular controle Pistas e Bolsa
+celular controle Deux tasses · Le choix
+celular caminho iniciado mesa-choix
+SHOT celular-escolha.jpg
+celular controle « On la prête. » — Empréstimo a Sommer
+celular controle Voltar ao mundo
+celular controle Ir à saída
+celular caminhando Ir à saída
+celular controle Sair
+celular controle Ir à estação
+SHOT celular-painel-volta-historia.jpg
+celular controle Ouvir a partida e voltar a Freiburg
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+celular controle Falar com passageiro
+SHOT celular-vagao-volta-historia.jpg
+celular controle Desembarcar
+celular trem-narrativo de-altstadt reencontro
+SHOT celular-haltestelle-retorno-historia.jpg
+celular controle Ir à Uhrenwerkstatt Sommer
+celular caminhando Ir à Uhrenwerkstatt Sommer
+celular controle Entrar
+celular ir ao alvo frau-sommer
+celular controle Pistas e Bolsa
+celular controle Frau Sommer
+celular caminho iniciado frau-sommer
+celular controle Entregar carta e relógio
+celular controle Ler com tradução e seguir
+celular controle Continuar com tradução
+SHOT celular-reencontro-vitrine.jpg
+celular controle Voltar ao mundo
+celular conclusao-vitrine de-altstadt/werkstatt fim-vitrine
+celular controle Pistas e Bolsa
+celular controle
+celular ir ao alvo zweiter-stuhl
+celular controle Pistas e Bolsa
+celular controle Zweiter Stuhl · café com Sommer
+celular caminho iniciado zweiter-stuhl
+celular controle Sentar para o café com Frau Sommer
+celular controle Voltar ao mundo
+celular controle Ir à saída
+celular caminhando Ir à saída
+celular controle Sair
+celular ir ao alvo vitrine-sommer
+celular controle Pistas e Bolsa
+celular controle Schaufenster · Uhrenwerkstatt Sommer
+celular caminho iniciado vitrine-sommer
+SHOT celular-vitrine-vitrine.jpg
+celular controle Voltar ao mundo
+celular reload-vitrine de-altstadt fim-vitrine
+SHOT celular-reload-vitrine.jpg
