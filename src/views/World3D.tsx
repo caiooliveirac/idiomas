@@ -29,7 +29,7 @@ import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLi
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
 import { activeQuest, loadBonds, type QuestView } from '../lib/rpg/save'
-import { convites } from '../lib/rpg/bonds'
+import { convites, tick } from '../lib/rpg/bonds'
 import { BONDS } from '../lib/rpg/stories'
 import { L, app } from '../state'
 import { TapText } from './WordSheet'
@@ -117,7 +117,9 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [invites, setInvites] = useState<{ npc: string; nome: string; titulo: string }[]>([])
   useEffect(() => {
     let on = true
-    void loadBonds().then(w => { if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
+    // avança o relógio de dias jogados aqui mesmo (o activeQuest grava o mesmo tick com atraso), para não ler o dia anterior
+    const d = new Date(), hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    void loadBonds().then(w0 => { const w = tick(w0, hoje); if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
     return () => { on = false }
   }, [p.code, questTick])
   const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
