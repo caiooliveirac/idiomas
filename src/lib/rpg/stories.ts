@@ -4,7 +4,8 @@
 // precisa editar a Aventura para pôr uma história nova no jogo.
 import { catalog, type ItemDef } from './items'
 import type { CollectionDef } from './collections'
-import type { QuestDef } from './quest'
+import type { ComponentType } from 'react'
+import type { Ctx, QuestDef, Run } from './quest'
 import { MAP_COLLECTION, PILOT_ITEMS, PILOT_NPCS, pilotQuest, type PilotLevel } from './pilot'
 import { lineFor as pilotLineFor, type PilotLine } from './pilotLines'
 import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna'
@@ -21,9 +22,18 @@ import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
 import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
+import { HISTORIA_1845_PACK } from './packs/historia-1845'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
+
+export interface StoryVisitProps {
+  story: Story
+  level: PilotLevel
+  skills: NonNullable<Ctx['skills']>
+  onLeave: () => void
+  onProgress: (terminada: boolean) => void
+}
 
 export interface Story {
   id: string // id da quest
@@ -33,6 +43,8 @@ export interface Story {
   fim: string // o que a conclusão desbloqueia, em português
   vinculo?: { bond: BondDef; capitulo: string }
   arco?: { arc: ArcDef; capitulo: string } // capítulo de um mistério ou história em capítulos (arcos.ts)
+  /** Visita com save próprio. O Diário mantém a história contemporânea selecionada em segundo plano. */
+  visita?: { View: ComponentType<StoryVisitProps>; loadRun: () => Promise<Run | null> }
 }
 
 export interface StoryPack {
@@ -96,6 +108,7 @@ export const PACKS: StoryPack[] = [
   FESTIVAL_FASNET,
   untermietePack,
   CARTAS_PACK,
+  HISTORIA_1845_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
