@@ -113,9 +113,9 @@ export default {
     // posição da cidade legada com uma comparação apenas do nome do mapa.
     if (process.env.PORTAO_T2_POSICAO === 'movida') {
       assert.ok(local, 'Sonda de coordenadas exige o modo 3D')
-      await page.keyboard.down('ArrowUp')
+      await page.keyboard.down('ArrowLeft')
       await page.waitForTimeout(6000)
-      await page.keyboard.up('ArrowUp')
+      await page.keyboard.up('ArrowLeft')
       await page.waitForTimeout(500)
       const moved = await position(ctx)
       assert.ok(dist(local, moved) > 2, 'Sonda não conseguiu deslocar personagem')
