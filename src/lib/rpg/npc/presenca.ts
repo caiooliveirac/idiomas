@@ -35,8 +35,14 @@ export function agruparPorLugar(lang: string, d: Date, regiao?: string): Record<
   return out
 }
 
+const minDe = (hhmm: string): number => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
+}
+
 /**
- * Próxima vez (nos próximos 8 dias) em que o morador estará em `lugarId` em bloco ativo.
+ * Próxima vez (nos próximos 8 dias) em que o morador estará em `lugarId` em bloco ativo
+ * (e na cidade, no caso de visitantes sazonais).
  * Funciona para todo o elenco (âncoras, residentes e novos moradores).
  */
 export function proximaAparicao(
@@ -48,17 +54,27 @@ export function proximaAparicao(
   const m = typeof moradorOuId === 'string' ? moradorPorId(moradorOuId, lang) : moradorOuId
   if (!m) return null
   const r = m.rotina
+  const evVisitante = m.visitanteEvento ? eventById(m.visitanteEvento) : null
+  if (m.visitanteEvento && !evVisitante) return null
   const base = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   for (let i = 0; i < 8; i++) {
     const dia = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)
+    if (evVisitante && !inWindow(evVisitante, dia)) continue
     const cands = r.blocos
-      .filter(b => b.lugar === lugarId && b.dias.includes(dia.getDay()))
+      .filter(b => {
+        if (b.lugar !== lugarId || !b.dias.includes(dia.getDay())) return false
+        if (!b.evento) return true
+        const ev = eventById(b.evento)
+        return !!ev && inWindow(ev, dia)
+      })
       .map(b => b.de)
-      .sort()
+      .sort((a, b) => minDe(a) - minDe(b))
     for (const de of cands) {
       const [h, min] = de.split(':').map(Number)
       const t = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, min)
-      if (t.getTime() >= d.getTime() && paradeiro(r, t).lugar.id === lugarId) return t
+      if (t.getTime() < d.getTime()) continue
+      const p = ondeEstaMorador(m, t)
+      if (p.naCidade && p.trabalhando && p.lugar.id === lugarId) return t
     }
   }
   return null

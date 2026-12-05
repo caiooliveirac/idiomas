@@ -189,6 +189,37 @@ describe('passagem de tempo e relógio do jogo', () => {
     expect([proxHannah!.getDay(), proxHannah!.getHours(), proxHannah!.getMinutes()]).toEqual([0, 19, 30])
     expect(proximaAparicao('nao-existe', 'muensterplatz', sabadoNoite)).toBeNull()
   })
+
+  it('proximaAparicao exclui visitas sazonais fora da janela e blocos inativos com mesma folga', () => {
+    // Caso exato de regressão: fora do Weihnachtsmarkt, Toni Wehrle não está na cidade nem em bloco ativo
+    expect(proximaAparicao('toni-wehrle', 'rathausplatz', D(2027, 3, 10, 9), 'de')).toBeNull()
+
+    // Dentro do Weihnachtsmarkt, devolve o próximo bloco ativo no Rathausplatz
+    const emTemporada = proximaAparicao('toni-wehrle', 'rathausplatz', D(2026, 12, 8, 9), 'de')
+    expect(emTemporada).toEqual(D(2026, 12, 8, 10, 0))
+
+    // Quando o mercado de Natal abre dentro da janela de 8 dias (20/11), encontra a estreia
+    const antesDaAbertura = proximaAparicao('toni-wehrle', 'rathausplatz', D(2026, 11, 15, 9), 'de')
+    expect(antesDaAbertura).toEqual(D(2026, 11, 20, 10, 0))
+
+    // No último dia do mercado após o início do bloco, não há nova aparição nos próximos 8 dias
+    expect(proximaAparicao('toni-wehrle', 'rathausplatz', D(2026, 12, 23, 15), 'de')).toBeNull()
+
+    // Morador comum cuja folga coincide com o lugar de um bloco de evento inativo não gera falso positivo
+    const base = moradorPorId('toni-wehrle', 'de')!
+    const semEventoVisitante = { ...base, visitanteEvento: undefined }
+    expect(proximaAparicao(semEventoVisitante, 'rathausplatz', D(2027, 3, 10, 9))).toBeNull()
+
+    // Visitante sazonal com bloco sem filtro de evento também é ignorado fora da janela do visitante
+    const visitanteComBlocoLivre = {
+      ...base,
+      rotina: {
+        ...base.rotina,
+        blocos: [{ dias: [0, 1, 2, 3, 4, 5, 6], de: '18:00', ate: '20:00', lugar: 'cafe', faz: 'tomando café' }],
+      },
+    }
+    expect(proximaAparicao(visitanteComBlocoLivre, 'cafe', D(2027, 3, 10, 9))).toBeNull()
+  })
 })
 
 describe('memória persistida após recarregar, limites, saudações e relações', () => {
