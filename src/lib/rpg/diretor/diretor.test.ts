@@ -36,8 +36,9 @@ describe('Diretor de Mundo: gramática e compilação', () => {
     expect(FAMILIAS.map(f => f.id)).toContain('dir-caderno')
     let combinacoesValidas = 0
     for (const f of FAMILIAS.filter(f => ['dir-achados','dir-caderno'].includes(f.id))) for (const s of combinacoes(f)) {
-      for (const nivel of ['A0','B1'] as const) for (const gancho of [undefined, { id: 'teste-gancho', instancia: 'teste', familia: f.id, prontoEm: dia0, esperaDias: 1, texto: 'Continuação' } satisfies GanchoPendente]) {
-        const c = { ...em(), nivel, encontros: ['dir-achados','dir-caderno'] }
+      for (const nivel of ['A0','B1'] as const) for (const acesso of [false, true]) for (const gancho of [undefined, { id: 'teste-gancho', instancia: 'teste', familia: f.id, prontoEm: dia0, esperaDias: 1, texto: 'Continuação' } satisfies GanchoPendente]) {
+        const c = { ...em(), nivel, encontros: ['dir-achados','dir-caderno'],
+          fatos: acesso ? { 'acesso:balcao-achados': { chave: 'acesso:balcao-achados', valor: true, dia: dia0, instancia: 'teste' } } : {} }
         const roteiro = f.compor(s, c, gancho)
         if (!roteiro) continue // combinação incompatível, não é uma situação proposta pelo autor
         const i = compilar(f, s, c, 'dir-teste-2026-12-05-0', 1, gancho)
@@ -47,7 +48,7 @@ describe('Diretor de Mundo: gramática e compilação', () => {
         combinacoesValidas++
       }
     }
-    expect(combinacoesValidas).toBeGreaterThan(80)
+    expect(combinacoesValidas).toBeGreaterThan(350)
     console.log(`Diretor: ${combinacoesValidas} combinações nível/gancho validadas.`)
   })
   it('filtra contexto por hora, calendário, presença, lugar, item, skill, fato e encontro', () => {
@@ -288,4 +289,25 @@ describe('Diretor de Mundo: limites em um elenco maior', () => {
     w = agir(w, i, 'pista', base(), ontem)
     expect(cleanInstancia(achar(w))?.run.no).toBe('confirmar')
   })
+})
+
+it('acesso conquistado nos Achados abre uma terceira rota no próximo Caderno, sem reescrever ofertas antigas', () => {
+  let w = seed()
+  const a = achar(w), c = achar(w, 'dir-caderno')
+  expect(c.def.nos.flatMap(n => n.saidas).some(e => e.id === 'mural-gestos')).toBe(false)
+  w = mudar(w, a, 'aceitar')
+  w = agir(w, a, 'aviso')
+  expect(fatosDe(w)['acesso:balcao-achados']?.valor).toBe(true)
+  expect(achar(w, 'dir-caderno').def).toEqual(c.def)
+  w = mudar(w, c, 'aceitar')
+  w = agir(w, c, 'risada')
+  expect(achar(w, 'dir-caderno').estado).toBe('falhou')
+  const amanha = somarDias(dia0, 1)
+  w = sessao(w, em(amanha, reconciliar(w, base())), 2)
+  const novo = w.instancias.find(i => i.familia === c.familia && i.momento.dia === amanha)!
+  expect(novo.ganchoDe).toBeTruthy()
+  expect(novo.alternativas).toContain('mural-gestos')
+  w = mudar(w, novo, 'aceitar', amanha)
+  w = agir(w, novo, 'mural-gestos', base(), amanha)
+  expect(fatosDe(w)['conhecimento:sinal-no-mural']?.valor).toBe(true)
 })

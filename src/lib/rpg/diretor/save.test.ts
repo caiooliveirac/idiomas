@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as db from '../../store'
 import { flushEvents, readEvents } from '../../events'
+import { xpFor } from '../../game/economy'
 import { emptyInventory } from '../items'
 import { emptyWorld } from '../bonds'
 import { INV_PATH } from '../save'
 import { contextoEm, sessao, transicao, jogar, opDiretor } from './index'
-import { DIRETOR_PATH, carregarDiretor, instanciaPath, persistirDiretor } from './save'
+import { DIRETOR_PATH, carregarDiretor, carregarRecursos, instanciaPath, persistirDiretor } from './save'
 import type { Recursos } from './types'
 
 const base = (): Recursos => ({ inv: emptyInventory(), bonds: { ...emptyWorld(), dia: 1 }, skills: {}, prov: {} })
@@ -46,11 +47,15 @@ describe('Diário persistido (store e log W01 reais, localStorage em memória)',
     expect(ev).toHaveLength(1)
     expect(ev[0].id).toBe(opDiretor(i, 'evidencia:aviso'))
     expect(ev[0].meta?.tipo).toBe('assistida')
+    expect(xpFor(ev[0])).toBe(0)
     expect(await readEvents('fr', 'roleplay_turn')).toEqual([])
     // Réplica com o recibo antigo (pendente). O ledger e o log não pagam de novo.
     await db.put(instanciaPath(i), w.instancias.find(x => x.id === i.id)!)
     const replica = await carregarDiretor(() => 'nao-usar')
-    const replay = await persistirDiretor(replica, replica, salvo.recursos)
+    // O componente ainda tem a bolsa de quando abriu, mas o adaptador relê o ledger.
+    const recursosAtuais = await carregarRecursos(r)
+    expect(recursosAtuais.inv).toEqual(salvo.recursos.inv)
+    const replay = await persistirDiretor(replica, replica, recursosAtuais)
     await flushEvents()
     expect(replay.recursos.inv).toEqual(salvo.recursos.inv)
     expect(await readEvents('de', 'roleplay_turn')).toEqual(ev)

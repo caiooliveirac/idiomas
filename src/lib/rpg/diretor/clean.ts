@@ -117,9 +117,9 @@ export function cleanInstancia(x: unknown): Instancia | null {
   } catch { return null }
 }
 
-export function cleanEstado(meta: unknown, instancias: readonly unknown[], seed: string): EstadoDiretor {
+export function cleanEstado(meta: unknown, instancias: unknown, seed: string): EstadoDiretor {
   const m = cleanMeta(meta, seed)
   const validas = new Map<string, Instancia>()
-  for (const x of instancias) { const i = cleanInstancia(x); if (i && !validas.has(i.id)) validas.set(i.id, i) }
+  for (const x of Array.isArray(instancias) ? instancias : []) { const i = cleanInstancia(x); if (i && !validas.has(i.id)) validas.set(i.id, i) }
   return { v: 1, semente: m.semente, visita: m.visita, instancias: [...validas.values()].sort((a, b) => a.id.localeCompare(b.id)) }
 }

@@ -3,10 +3,17 @@
 // O recibo é gravado ANTES do patrimônio; na próxima visita se recupera qualquer escrita interrompida.
 import * as db from '../../store'
 import { logEvent, type LearningEvent, type Modality } from '../../events'
-import { BONDS_PATH, INV_PATH, PROV_PATH, SKILLS_PATH } from '../save'
+import { BONDS_PATH, INV_PATH, PROV_PATH, SKILLS_PATH, cleanInventory } from '../save'
+import { cleanBondWorld } from '../bonds'
+import { cleanSkillLog } from '../skills'
+import { cleanProvenance } from '../provenance'
 import { cleanEstado, cleanMeta, type MetaDiretor } from './clean'
 import { confirmarIntegracao, reconciliar } from './estado'
 import type { EstadoDiretor, Recursos, Instancia } from './types'
+
+// A janela pode ser fechada pelo HUD e reaberta enquanto um recibo está sendo gravado.
+// A próxima leitura espera o commit local terminar, mesmo entre montagens distintas da janela.
+let gravacoes: Promise<void> = Promise.resolve()
 
 export const DIRETOR_PATH = 'rpg/diretor/estado'
 export const mesPath = (mes: string) => `rpg/diretor/${mes}`
@@ -14,13 +21,31 @@ export const instanciaPath = (i: Instancia) => `${mesPath(i.momento.dia.slice(0,
 const metaDe = (w: EstadoDiretor): MetaDiretor => ({
   v: 1, semente: w.semente, visita: w.visita, meses: [...new Set(w.instancias.map(i => i.momento.dia.slice(0, 7)))].sort(),
 })
-export async function carregarDiretor(seed = () => crypto.randomUUID()): Promise<EstadoDiretor> {
+export async function carregarDiretor(seed: () => string = () => crypto.randomUUID()): Promise<EstadoDiretor> {
+  await gravacoes
+  db.flushDelayed()
   await db.idle()
   const raw = await db.get<MetaDiretor>(DIRETOR_PATH)
-  const meta = cleanMeta(raw, seed())
+  const meta = cleanMeta(raw, '')
+  if (!meta.semente) meta.semente = seed()
   const docs = (await Promise.all(meta.meses.map(m => db.list<Instancia>(mesPath(m))))).flat()
   return cleanEstado(meta, docs, meta.semente)
 }
+/** Lê o ledger e os recursos atuais antes de cada comando, inclusive se uma sync chegou
+ * enquanto a janela estava aberta. Falha de leitura não é tratada como bolsa vazia. */
+export async function carregarRecursos(fallback: Recursos): Promise<Recursos> {
+  await gravacoes
+  db.flushDelayed()
+  await db.idle()
+  const [inv, skills, bonds, prov] = await Promise.all([db.get(INV_PATH), db.get(SKILLS_PATH), db.get(BONDS_PATH), db.get(PROV_PATH)])
+  return {
+    inv: inv === null ? fallback.inv : cleanInventory(inv),
+    skills: skills === null ? fallback.skills : cleanSkillLog(skills),
+    bonds: bonds === null ? fallback.bonds : cleanBondWorld(bonds),
+    prov: prov === null ? fallback.prov : cleanProvenance(prov),
+  }
+}
+
 async function put(path: string, val: unknown) {
   if (!await db.put(path, val)) throw new Error('Não foi possível salvar ' + path)
 }
@@ -36,7 +61,7 @@ const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'sp
 
 /** A UI recebe os recursos já reconciliados; nenhum componente concede recompensas diretamente.
  * Eventos com id + t estáveis podem ser reenviados sem novo crédito (W01). */
-export async function persistirDiretor(antes: EstadoDiretor | null, depois: EstadoDiretor, recursos: Recursos):
+async function persistir(antes: EstadoDiretor | null, depois: EstadoDiretor, recursos: Recursos):
   Promise<{ estado: EstadoDiretor; recursos: Recursos; eventos: LearningEvent[] }> {
   await gravar(antes, depois)
   const r = reconciliar(depois, recursos)
@@ -57,4 +82,10 @@ export async function persistirDiretor(antes: EstadoDiretor | null, depois: Esta
   const estado = confirmarIntegracao(depois, new Set(eventos.map(e => e.id)))
   await gravar(depois, estado)
   return { estado, recursos: r, eventos }
+}
+
+export function persistirDiretor(antes: EstadoDiretor | null, depois: EstadoDiretor, recursos: Recursos) {
+  const tarefa = gravacoes.then(() => persistir(antes, depois, recursos))
+  gravacoes = tarefa.then(() => {}, () => {})
+  return tarefa
 }

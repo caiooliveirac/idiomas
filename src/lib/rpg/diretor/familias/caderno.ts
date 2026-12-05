@@ -46,6 +46,8 @@ const familia: Familia = {
     const contexto = l.id === 'muensterplatz' && ctx.eventos.includes('aberto:muenstermarkt') ? 'O burburinho da feira acompanha o encontro. ' : ''
     const resumo = `${contexto}${p.nome} ${encontro} um caderno de brincadeiras pessoais neste lugar. ${p.motivacao} ${novo ? (gestoAnterior ? 'Depois de ' + gestoAnterior + ', veio a resposta:' : 'Reconhece sua contribuição anterior e mostra a resposta:') : 'Desta vez, a página traz'} ${o.nome}. ${i.necessidade}`
     const fatos = (valor: string) => [{ chave: key, valor }, { chave: key + ':gesto', valor: o.id }]
+    // Uma ajuda de outra família deixa acesso real, não só um enfeite no histórico.
+    const usaMural = ctx.fatos['acesso:balcao-achados']?.valor === true
     const proximo = { familia: familia.id, esperaDias: 1, pessoa: p.id, incidente: 'resposta', texto: `${p.nome} levará a página para alguém completar. Na próxima visita haverá uma resposta.` }
     const ler: PilotLine = {
       id: 'ler-gesto', lingua: 'de', modalidade: 'ler',
@@ -73,14 +75,15 @@ const familia: Familia = {
     }
     return {
       titulo: novo ? 'O caderno tem uma resposta' : i.nome, resumo,
-      objetivos: ['Entender o pequeno gesto que está desenhado.', 'Ou propor, em alemão, uma variante em parceria.'],
-      alternativas: ['recuperado', 'novo'], inicio: 'caderno', falas: [ler, falar],
+      objetivos: ['Entender o pequeno gesto que está desenhado.', 'Ou propor, em alemão, uma variante em parceria.', ...(usaMural ? ['O balcão de achados já confia em você: pode deixar lá uma página-convite.'] : [])],
+      alternativas: ['recuperado', 'novo', ...(usaMural ? ['mural-gestos'] : [])], inicio: 'caderno', falas: [ler, falar],
       nos: [
         { id: 'caderno', regiao: familia.regiao, lugar, objetivo: resumo,
           ajuda: ['A página é um jogo, não uma prova.', 'Leia a instrução ou proponha uma ideia.', `Preste atenção ao detalhe: ${s.objeto.pista}.`, '„zusammen“ = juntos. „Zeichen“ = sinal.', 'Experimente o gesto descrito; ou convide a pessoa a inventar outro.'],
           saidas: [
             { id: 'ler-gesto', acao: 'ler', texto: 'Decifrar as instruções da página', para: 'gesto', desafio: { lingua: 'de', modalidade: 'ler', alvo: 'entender instruções' } },
             { id: 'inventar', acao: 'perguntar', texto: 'Inventar um cumprimento em parceria', para: 'novo', desafio: { lingua: 'de', modalidade: 'falar', alvo: 'propor ideia em parceria' } },
+            ...(usaMural ? [{ id: 'mural-gestos', acao: 'anotar' as const, texto: 'Deixar um convite no balcão de achados (acesso conquistado)', para: 'mural-gestos' }] : []),
             { id: 'risada', acao: 'anotar', texto: 'Improvisar: o gesto sai totalmente diferente', para: 'engano' },
           ] },
         { id: 'gesto', regiao: familia.regiao, lugar, checkpoint: true,
@@ -89,6 +92,7 @@ const familia: Familia = {
           saidas: [{ id: 'executar', acao: 'trabalhar', texto: 'Fazer o gesto e assinar a página', para: 'recuperado' }, { id: 'improvisar', acao: 'anotar', texto: 'Fazer uma variante sem querer', para: 'engano' }] },
         { id: 'recuperado', regiao: familia.regiao, lugar, objetivo: 'O gesto está registrado.', saidas: [] },
         { id: 'novo', regiao: familia.regiao, lugar, objetivo: 'Uma nova brincadeira nasceu.', saidas: [] },
+        ...(usaMural ? [{ id: 'mural-gestos', regiao: familia.regiao, lugar, objetivo: 'Um pequeno sinal ficou ao alcance dos moradores.', saidas: [] }] : []),
         { id: 'engano', regiao: familia.regiao, lugar, objetivo: 'O engano também virou uma página.', saidas: [] },
       ],
       desfechos: {
@@ -98,6 +102,8 @@ const familia: Familia = {
         novo: { estado: 'concluida', texto: `${p.nome} aceitou sua ideia. Até inventou um nome para o gesto: o cumprimento dos dois autores. Não é uma tradição de Freiburg, é uma brincadeira de vocês.`,
           fatos: fatos('coautoria'), memorias: [{ npc: p.id, fato: 'dir-caderno-coautoria' }],
           recompensa: { itens: { 'dir-folha-gestos': 1 }, acessos: ['caderno-coautoria'] }, gancho: novo ? undefined : proximo },
+        ...(usaMural ? { 'mural-gestos': { estado: 'concluida' as const, texto: `${p.nome} deixou uma página-convite no balcão que você ajudou a organizar. O sinal está desenhado, sem nomes nem dados pessoais; quem o reconhecer pode acrescentar um gesto.`, fatos: fatos('pagina-no-mural'),
+          memorias: [{ npc: p.id, fato: 'dir-caderno-mural' }], recompensa: { conhecimentos: ['sinal-no-mural'] }, gancho: novo ? undefined : proximo } } : {}),
         engano: { estado: 'falhou', texto: `${p.nome} caiu na risada: não era o gesto da página! Vai guardar o engano no caderno e voltar com uma versão mais fácil.`,
           fatos: fatos('gesto-imprevisto'), memorias: [{ npc: p.id, fato: 'dir-caderno-engano' }], gancho: proximo },
       },
@@ -111,6 +117,7 @@ const familia: Familia = {
     'dir-caderno-engano': { de: 'Das falsche Zeichen war fast noch lustiger!', pt: 'O sinal errado foi quase mais engraçado!' },
     'dir-caderno-recusa': { de: 'Das Heft läuft nicht weg.', pt: 'O caderno não vai fugir.' },
     'dir-caderno-pausa': { de: 'Ich habe die Seite markiert. Wir können später weitermachen.', pt: 'Marquei a página. Podemos continuar depois.' },
+    'dir-caderno-mural': { de: 'Jetzt kann jeder ein kleines Zeichen dalassen.', pt: 'Agora qualquer pessoa pode deixar um pequeno sinal.' },
     'dir-caderno-coautoria': { de: 'Das ist unser Zeichen, das haben wir zusammen erfunden.', pt: 'Esse é o nosso sinal, nós o inventamos juntos.' },
   }])),
 }

@@ -10,7 +10,7 @@ import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 import { nodeOf, options, type Ctx, type Edge } from '../../../lib/rpg/quest'
 import type { PilotLevel } from '../../../lib/rpg/pilot'
 import type { UnitState } from '../../../lib/rpg/curriculum'
-import { carregarDiretor, persistirDiretor } from '../../../lib/rpg/diretor/save'
+import { carregarDiretor, carregarRecursos, persistirDiretor } from '../../../lib/rpg/diretor/save'
 import {
   contextoEm, sessao, transicao, jogar, pedirAjuda, voltarCheckpoint, impedimento, retomavel, reconciliar,
   historiaDe, ultimaConsequencia, ganchosPendentes, totalAbertas, ofertasNoDia, MAX_ABERTAS, MAX_OFERTAS_DIA,
@@ -63,6 +63,7 @@ export function Aventuras(props: Props) {
   const atual = useRef<EstadoDiretor | null>(null)
   const locked = useRef(false)
   const mounted = useRef(false)
+  const visitaPendente = useRef(false)
   const agora = new Date(props.minuto * 60_000)
   const dia = iso(agora)
   const [retry, setRetry] = useState(0)
@@ -75,8 +76,8 @@ export function Aventuras(props: Props) {
     if (locked.current) return false
     locked.current = true; setBusy(true); ref.current.onBusy(true); setErro('')
     try {
-      const antes = atual.current || await carregarDiretor()
-      const r = ref.current.recursos
+      // Não se executa sobre a cópia visual da última visita: uma sync pode ter chegado.
+      const [antes, r] = await Promise.all([carregarDiretor(), carregarRecursos(ref.current.recursos)])
       const recuperado = reconciliar(antes, r)
       const c = contexto(recuperado)
       // Uma virada de dia, inclusive enquanto o Diário está aberto, é tratada antes do comando.
@@ -105,17 +106,23 @@ export function Aventuras(props: Props) {
       return false
     } finally {
       locked.current = false
-      if (mounted.current) { setBusy(false); ref.current.onBusy(false) }
+      if (mounted.current) {
+        setBusy(false); ref.current.onBusy(false)
+        if (visitaPendente.current) { visitaPendente.current = false; setRetry(n => n + 1) }
+      }
     }
   }
   useEffect(() => {
     mounted.current = true
-    void executar()
     return () => { mounted.current = false; ref.current.onBusy(false) }
+  }, [])
+  useEffect(() => {
+    if (locked.current) visitaPendente.current = true
+    else void executar()
   }, [dia, retry])
 
   const comando = async (i: Instancia, c: Comando) => {
-    const ok = await executar((w, r) => transicao(w, i.id, c, dia, r.bonds.dia))
+    const ok = await executar((w, r) => transicao(w, i.id, c, contexto(r).dia, r.bonds.dia))
     if (ok) { setConfirmando(null); setEdge(null); setHint(null) }
   }
 
@@ -126,7 +133,7 @@ export function Aventuras(props: Props) {
   const i = estado.instancias.find(x => x.id === playing && x.estado === 'aceita')
   const voltar = () => { setPlaying(null); setEdge(null); setHint(null); setConfirmando(null); setErro('') }
   const go = async (i: Instancia, id: string, extra?: { tentativas: number; unidades: string[] }) => {
-    const ok = await executar((w, r) => jogar(w, i.id, i.run.no, id, dia, Date.now(), r, { ...ref.current.ctx, skills: skillsDe(r) }, extra))
+    const ok = await executar((w, r) => jogar(w, i.id, i.run.no, id, contexto(r).dia, Date.now(), r, { ...ref.current.ctx, skills: skillsDe(r) }, extra))
     if (ok) { setEdge(null); setHint(null) }
   }
   const ajuda = async (i: Instancia) => {

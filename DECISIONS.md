@@ -380,3 +380,6 @@ Detalhe e checklist: `docs/specs/W22-pwa.md`. Desenho e descartes: `docs/missoes
 **Motivo.** As duas pesquisas da #122 convergem em melhorar volume, contato com o chão e enquadramento antes de ampliar efeitos. O GTAO e o MSAA do Alto atual custaram 5,76× o Leve no ensaio desktop; a auditoria encontrou estilos incompatíveis e 6,52 milhões de triângulos na cena HD espanhola. A primeira fatia usa regiões ligadas para manter a travessia a pé, limitar memória e reservar o fluxo principal ao estudo. [Pesquisa técnica](docs/pesquisa/issue-122-tecnica.md) · [Pesquisa de mundo e arte](docs/pesquisa/issue-122-mundo-e-arte.md)
 
 **Gatilho para rever.** O Leve ficar abaixo de 30 fps no Android médio físico após redução de qualidade, a travessia deixar recursos acumulados em dez idas e voltas, o build ultrapassar o teto do Artifact ou uma fronteira interferir no caderno ativo. Rever também se uma nova região exigir superfícies navegáveis sobrepostas que a grade de altura única não modele.
+
+## D-95 · Diretor de Mundo (#342/#345)
+**Decisão.** O núcleo puro determinístico em `src/lib/rpg/diretor/` é a autoridade de estado, seleção, transições e consequências do Diário; o local/Artifact sincroniza snapshots validados e recibos idempotentes (`dir:<instância>:<chave>`), e UI/LLM não concedem recompensas nem reescrevem fatos (D-84/D-91).
