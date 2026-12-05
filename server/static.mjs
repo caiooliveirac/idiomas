@@ -7,6 +7,7 @@
 //   GET  /api/corpus/*            Corpus Engine, só leitura (corpus.mjs, W20)
 //   GET  /api/speak?lang=&w=      voz ao vivo: Forvo (FORVO_KEY no .env) e Wikimedia; não grava o áudio (D-80)
 //   GET  /api/tts?lang=&v=&t=     voz ElevenLabs com cache (tts.mjs, D-90); /api/tts/status diz se está ligada
+//   /api/convai/{status,start,end} conversa por voz com NPCs (convai.mjs, D-93)
 //   GET  /media/corpus/…          áudio do corpus, de IDIOMAS_MEDIA_DIR (fora do git)
 // Configuração no .env da raiz (fora do git): IDIOMAS_TOKEN (≥ 24 caracteres) e DATABASE_URL ou PGHOST/PGUSER/
 // PGDATABASE/PGPASSWORD. Sem eles a sincronização responde 503 e a página segue só com o navegador.
@@ -24,6 +25,7 @@ import { corpusRoute, mediaKey, mediaPath } from './corpus.mjs'
 import { parseRange } from '../src/sw/range.mjs'
 import { speakRoute } from './speak.mjs'
 import { ttsConfig, ttsRoute } from './tts.mjs'
+import { convaiConfig, convaiRoute } from './convai.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -65,6 +67,8 @@ async function corpusDb() {
 const mediaDir = process.env.IDIOMAS_MEDIA_DIR || ''
 // D-90: voz ElevenLabs com cache em disco; sem chave, /api/tts/status diz por quê e a página usa a voz de antes
 const tts = ttsConfig(process.env, root)
+// D-93: conversa por voz com NPCs (agentes ElevenLabs); a chave fica aqui, o navegador recebe só a URL assinada
+const convai = convaiConfig(process.env, root)
 
 function tokenOk(given) {
   if (!TOKEN || typeof given !== 'string') return false
@@ -164,6 +168,7 @@ createServer((req, res) => {
     return mcpRoute(req, res, { commit, sync })
   }
   if (pathname === '/api/sync') return apiSync(req, res)
+  if (pathname.startsWith('/api/convai/')) return convaiRoute(req, res, new URL(req.url || '/', 'http://127.0.0.1'), json, convai, readJson)
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'método')
   const url = new URL(req.url || '/', 'http://127.0.0.1')
   if (url.pathname.startsWith('/api/corpus/')) return corpusRoute(req, res, url, corpusDb, json)

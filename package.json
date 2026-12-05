@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/sw.mjs && node scripts/artifact.mjs",
+    "build": "vite build && node scripts/vendor.mjs && node scripts/sw.mjs && node scripts/artifact.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p .",
@@ -14,6 +14,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@elevenlabs/client": "^1.39.1",
     "motion": "^12.43.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",
