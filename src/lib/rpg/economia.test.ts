@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { applyOp, count, emptyInventory, type Inventory } from './items'
 import { WORLD_CATALOG as CAT } from './stories'
-import { KISTEN, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, vogtFala } from './packs/loot'
+import { KISTEN, LOOT_COLLECTIONS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, lindnerFala } from './packs/loot'
 import {
   acharChave, bancaDoDia, chaveDevolvida, comprar, deixarKiste, devolverChave, diaIndex, fotografar, kisteDoDia, kisteFeita,
-  montarColecao, oferta, pegarKiste, treinar, trocar, vender, vogtDoDia,
+  montarColecao, oferta, pegarKiste, treinar, trocar, vender, lindnerDoDia,
 } from './economia'
 
 const ok = (r: ReturnType<typeof applyOp>) => { if (r.ok === false) throw new Error(r.motivo); return r.inv }
@@ -21,7 +21,7 @@ describe('ronda e economia (frente coleções, loot e economia)', () => {
     expect(bancaDoDia('2026-12-05')).toEqual(bancaDoDia('2026-12-05'))
     const vistos = new Set(dias('2026-12-05', 5).flatMap(d => bancaDoDia(d).map(o => o.item)))
     expect(vistos.size).toBe(5)
-    for (const d of dias('2026-12-01', 10)) { const v = vogtDoDia(d); expect(v.tem.item).not.toBe(v.quer.item) }
+    for (const d of dias('2026-12-01', 10)) { const v = lindnerDoDia(d); expect(v.tem.item).not.toBe(v.quer.item) }
     expect(diaIndex('2026-12-06') - diaIndex('2026-12-05')).toBe(1)
   })
 
@@ -59,7 +59,7 @@ describe('ronda e economia (frente coleções, loot e economia)', () => {
     const gasto = 100 - count(inv, 'euro')
     expect(ok(comprar(inv, d0, bancaDoDia(d0)[0].item, CAT))).toBe(inv) // mesma compra no mesmo dia não repete
     // troca: entrega o que ele quer, recebe o que ele tem
-    const v = vogtDoDia(d0)
+    const v = lindnerDoDia(d0)
     const antes = [count(inv, v.quer.item), count(inv, v.tem.item)]
     inv = ok(trocar(inv, d0, CAT))
     expect([count(inv, v.quer.item), count(inv, v.tem.item)]).toEqual([antes[0] - 1, antes[1] + 1])
@@ -96,7 +96,7 @@ describe('ronda e economia (frente coleções, loot e economia)', () => {
   })
 
   it('cada fala tem a certa entre as opções e um porquê para cada opção', () => {
-    const falas = [...MOSAICOS.map(m => m.fala), MOSAICO_ESCONDIDO.fala, vogtFala(POSTAIS[0], POSTAIS[1])]
+    const falas = [...MOSAICOS.map(m => m.fala), MOSAICO_ESCONDIDO.fala, lindnerFala(POSTAIS[0], POSTAIS[1])]
     for (const f of falas) { expect(f.porque.length).toBe(f.opcoes.length); expect(f.opcoes[f.certa]).toBeDefined() }
     for (const k of KISTEN) expect(k.porque.length).toBe(3)
   })

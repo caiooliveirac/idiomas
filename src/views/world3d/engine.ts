@@ -173,7 +173,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     marks.length = 0
     const list: NpcRig[] = []
     const mk = async (look: Placed['look'], x: number, z: number, id: string, kind: 'npc' | 'mission', name: string, mark: string | null, markBg: string) => {
-      const rig = await person(look, base)
+      const rig = await person({ ...look, seed: look.seed || `${w.code}:${id}` }, base)
       const yaw = Math.atan2(w.spawn.x - x, w.spawn.z - z)
       rig.root.position.set(x, 0, z); rig.root.rotation.y = yaw
       scene.add(rig.root)

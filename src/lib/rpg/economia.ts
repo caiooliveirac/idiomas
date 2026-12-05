@@ -26,8 +26,8 @@ export function bancaDoDia(dia: string) {
   return [POSTAIS[i % 5], POSTAIS[(i + 2) % 5]].map(p => ({ item: p.item, preco: p.preco }))
 }
 
-// O Herr Vogt tem um postal e quer outro (nunca o mesmo).
-export function vogtDoDia(dia: string) {
+// O Herr Lindner tem um postal e quer outro (nunca o mesmo).
+export function lindnerDoDia(dia: string) {
   const i = diaIndex(dia)
   return { tem: POSTAIS[(i + 1) % 5], quer: POSTAIS[(i + 3) % 5] }
 }
@@ -67,9 +67,9 @@ export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog)
 }
 export const comprado = (inv: Inventory, dia: string, item: string) => inv.ops.includes(`loot:compra:${dia}:${item}`)
 
-// Uma troca por dia com o Herr Vogt. Ele avisa se o postal pedido não é repetido (a troca abriria um buraco).
+// Uma troca por dia com o Herr Lindner. Ele avisa se o postal pedido não é repetido (a troca abriria um buraco).
 export function trocar(inv: Inventory, dia: string, cat: Catalog): OpResult {
-  const { tem, quer } = vogtDoDia(dia)
+  const { tem, quer } = lindnerDoDia(dia)
   return applyOp(inv, { id: `loot:troca:${dia}`, kind: 'trocar', remove: { [quer.item]: 1 }, add: { [tem.item]: 1 } }, cat)
 }
 export const trocou = (inv: Inventory, dia: string) => inv.ops.includes(`loot:troca:${dia}`)
