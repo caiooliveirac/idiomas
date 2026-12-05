@@ -12,7 +12,9 @@ A avaliação desta parte percorreu os dados de design. Estado do varal, estoque
 
 A suíte documental executada com `npx --no-install vitest run --config docs/specs/W24/fixtures/vitest.config.ts` teve 71 testes verdes durante a verificação. O ensaio da #232 usou um teste temporário para percorrer `cases`, conferir as referências e projetar eventos com as funções do app. O teste foi removido após a conferência, e os casos ficaram no JSON para a simulação da r5r5t6.
 
-A verificação completa passou com um único worker e timeout padrão de 60 s na linha de comando. Foram 971 testes aprovados e 3 ignorados. O build local gerou o Artifact de 7.615 KB. Na primeira execução, três testes existentes excederam seus limites de tempo.
+Na rodada de correção, dois testes do log de eventos excederam seus limites no check do orquestrador. A execução filtrada com um worker reproduziu a falha dos 600 ditados em japonês, que levou 6,386 s. Os dois testes agora carregam a fila de entrada em uma gravação no armazenamento falso, com os mesmos 1.200 eventos e 600 ditados. O `flush()` continua passando pela implementação real e as asserções de divisão e tamanho dos lotes foram preservadas. `npm test -- src/lib/events.test.ts --reporter=verbose` aprovou os 31 testes do arquivo. Os casos de divisão e UTF-8 levaram 187 ms e 54 ms, respectivamente.
+
+`npm run check && npm run build` passou com a configuração padrão. TypeScript e lint passaram, e o Vitest registrou 78 arquivos aprovados, com 971 testes aprovados e 3 ignorados. O build local gerou `dist/artifact.html` com 7.798.122 bytes, abaixo do teto de 16 MB.
 
 ## Conferência de cena na integração
 
