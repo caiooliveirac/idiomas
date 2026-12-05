@@ -80,7 +80,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-3 Atividade primeiro, skill depois | jogável | `relogio.ts` (atividade) → `skills.ts` (só 4 skills, cada uma com rota que abre) |
 | DC-4 Freiburg compacta e reconhecível | em andamento | thread 3D: Münster, Kaufhaus, Bächle, Münstermarkt |
 | DC-5 NPC âncora, residente, visitante | em andamento | âncoras com memória (`MEMORIA_FALAS`); visitante por evento (`VISITANTES`); corpos na thread 3D |
-| DC-6 Profissão como universo | em andamento | frente de profissões: pacote do astrônomo (`packs/astronomo.ts`) |
+| DC-6 Profissão como universo | jogável (1ª profissão) | astrônomo: "Uma noite no observatório" (`packs/astronomo.ts`): preparar o telescópio, achar a carta celeste (4 rotas), mostrar o céu a crianças, chave de assistente com honorário; próximas profissões no mesmo formato |
 | DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
 | DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar |
 | DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina |
@@ -121,4 +121,5 @@ Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e 
 - `stories.ts`: registro de `StoryPack` (uma linha por pacote); catálogo, elenco, diário, saudações, fatos, memórias e visitantes saem da soma. O evento `idiomas:rpg-companheiros` avisa o mundo 3D quem acompanha o jogador.
 - `src/views/rpg/tabs/` (Bolsa, Pessoas, Casa, Habilidades, Aprendi): uma aba por arquivo, cada uma de uma frente.
 - `src/views/rpg/Adventure.tsx`: janela "Aventura" do modo Jogar (diário, desafio, ajuda, bolsa, carteira e coleção); a thread do HUD monta o botão, a opção no balão da Frau Yilmaz e o marcador.
+- `packs/astronomo.ts`: primeira profissão jogável (DC-6), com 6 falas A0/B1 e 3 unidades novas (céu, pedir emprestado, explicar a criança).
 - `pilot.ts`: a missão-piloto do backlog (feirante em Freiburg, fragmento do mapa na França, volta e exposição em casa) como fixture, com variantes A0 e B1.
