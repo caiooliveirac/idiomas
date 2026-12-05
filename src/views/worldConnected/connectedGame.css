@@ -142,6 +142,10 @@
   overflow: auto; border: 1px solid #977b50; border-radius: 1rem;
   background: var(--panel); color: var(--ink); box-shadow: 0 1rem 4rem #12282080;
 }
+/* Somente as falas precisam rolar em telas pequenas; desembarque/pular
+   continua ao alcance de um toque, inclusive depois de restaurar o vagão. */
+.rail-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.rail-ticket, .rail-head, .rail-cabin, .rail-cabin-actions, .rail-footer { flex-shrink: 0; }
 .rail-dialog::backdrop { background: #182d2ae8; }
 .rail-ticket {
   display: flex; justify-content: space-between; gap: .5rem; padding: .55rem 1rem;
@@ -157,19 +161,21 @@
 @keyframes rail-pan { from { transform: translateX(0); } to { transform: translateX(-447px); } }
 .rail-cabin-actions { padding: .55rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; background: #d8c39e55; }
 .rail-cabin-actions [aria-pressed='true'] { outline: 2px solid #8a9d7e; outline-offset: 1px; }
-.rail-cabin-body { padding: .75rem 1rem; display: grid; grid-template-columns: .9fr 1.1fr; gap: .65rem; align-items: start; }
+.rail-cabin-body { min-height: 0; overflow-y: auto; padding: .75rem 1rem; display: grid; grid-template-columns: .9fr 1.1fr; gap: .65rem; align-items: start; }
 .rail-window-caption { padding: .75rem; background: #8a9d7e22; border-radius: .5rem; font-size: .9rem; }
 .rail-window-caption small { display: block; color: var(--muted); margin-top: .5rem; }
 .rail-announcement { display: grid; gap: .3rem; }
-.rail-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .5rem 1rem 1rem; }
-.rail-cover { display: grid; justify-items: center; gap: .75rem; padding: 2rem 1rem; text-align: center; }
+.rail-footer { border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .5rem 1rem 1rem; }
+.rail-cover { overflow-y: auto; display: grid; justify-items: center; gap: .75rem; padding: 2rem 1rem; text-align: center; }
 .rail-cover .card { max-width: 32rem; text-align: left; }
 .rail-loading::before { content: ''; display: inline-block; width: .75rem; height: .75rem; margin-right: .5rem; border: 2px solid #8a9d7e; border-top-color: #c9a061; border-radius: 50%; animation: rail-spin .8s linear infinite; }
 @keyframes rail-spin { to { transform: rotate(360deg); } }
 @media (max-width: 580px) {
   .rail-cabin-body { grid-template-columns: 1fr; padding: .5rem .75rem; gap: .35rem; }
   .rail-ticket { font-size: .58rem; letter-spacing: .02em; padding: .5rem .75rem; }
-  .rail-cabin-actions { padding: .5rem .75rem; }
+  .rail-cabin-actions { padding: .5rem .75rem; display: grid; grid-template-columns: 1fr 1fr; }
+  .rail-cabin-actions button { white-space: normal; font-size: .85rem; line-height: 1.15; }
+  .rail-footer { padding: .4rem .75rem .55rem; }
   .rail-head { padding: .5rem .75rem; }
   .rail-cabin-body .card { padding: .55rem; }
   .rail-cabin-body .card p { font-size: .92rem; }

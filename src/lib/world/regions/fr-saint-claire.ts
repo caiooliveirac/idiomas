@@ -119,7 +119,7 @@ export const SAINT_CLAIRE: RegionDef = {
     // Parada ferroviária ficcional da mesma linha da Haltestelle. A plataforma
     // desembarca fora da faixa de trilhos e de todos os gatilhos.
     { ...storyProp('gare-saint-claire', 'gare', -2, 15.3, -2, 17.7, 'Gare de Saint-Claire'),
-      obstacle: { shape: 'box', bounds: { center: { x: -2, z: 15.2 }, width: 6.4, depth: 2.8, yaw: 0 } } },
+      obstacle: { shape: 'box', bounds: { center: { x: -2, z: 14.85 }, width: 9.4, depth: 3.75, yaw: 0 } } },
     storyProp('alto-falante-volta', 'notice', 2.0, 16.5, 2.0, 17.75, 'Départs · Voie 2'),
     storyProp('placa-archives', 'notice', -13.89, -8.8, -12.6, -8.8, 'Photographies et documents', 1.95, Math.PI / 2),
     storyProp('ficha-contact', 'letterbox', -13.89, -5.1, -12.6, -5.1, 'Fiches de contact', 1.0, Math.PI / 2),

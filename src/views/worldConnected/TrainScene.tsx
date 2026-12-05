@@ -110,7 +110,10 @@ export function TrainScene({ rail, available, retry, error, event, retryArrival,
         <button className="btn sm" aria-pressed={trip.detail === 'passenger'} disabled={!available} onClick={() => event({ type: 'look', detail: 'passenger' })}>Falar com passageiro</button>
       </div>
       <div className="rail-cabin-body">
-        {trip.detail === 'passenger' ? <Bilingual text={scene.aBordo} /> : <div className="rail-window-caption">
+        {trip.detail === 'passenger' ? <div className="grid gap-1">
+          <small className="rail-kicker"><span lang={from.lang}>{from.lang === 'de' ? 'Mitreisender' : 'Voyageur'}</span> · Passageiro</small>
+          <Bilingual text={scene.aBordo} />
+        </div> : <div className="rail-window-caption">
           <p>{to.lang === 'fr' ? 'Os telhados de Freiburg ficam para trás. Campos e pequenos vilarejos passam pela janela.' : 'O bairro francês fica para trás. Do outro lado dos campos, as colinas familiares.'}</p>
           <small lang={to.lang}>{to.lang === 'fr' ? 'En route vers Saint-Claire' : 'Unterwegs nach Freiburg'}</small>
         </div>}

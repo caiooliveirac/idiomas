@@ -26,8 +26,9 @@ export function Bilingual({ text, npc }: { text: StageText; npc?: string }) {
 /** O painel vive na própria cena; as opções são atos do lugar, não atalhos do Diário. */
 export type StoryFocus = Pick<Interaction, 'region' | 'visit'> & { target: Pick<Interaction['target'], 'kind' | 'id' | 'label'> }
 
-export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk, board }: {
+export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk, board, studyAction }: {
   interaction: StoryFocus; snapshot: StageSnapshot | null; now: Date; close(): void; onSnapshot(s: StageSnapshot): void; walk(id: string): void; board(request?: RailRequest): boolean
+  studyAction?: { label: string; run(): void }
 }) {
   const { region, target } = interaction
   const actions = stageActions(snapshot, region.id, target.id, now)
@@ -120,12 +121,15 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
           {target.id === FAIR_DOOR && <Bilingual text={PLAN.textos.find(t => t.id === 're-cartaz-feira')!.textos[0]} />}
           {npc && !texts.length && <Bilingual text={{ lingua: region.lang === 'fr' ? 'fr' : 'de', texto: region.residents.find(r => r.id === npc)?.greeting || (region.lang === 'fr' ? 'Bonjour!' : 'Guten Tag!'), glosa: 'Bom dia!' }} npc={npc} />}
           {hint && <p className="text-sm text-muted">{hint}</p>}
+          {['haltestelle', 'gare-saint-claire'].includes(target.id) && routeAt(region.id) && <button className="btn sm"
+            onClick={() => walk(railRoutes[routeAt(region.id)!].from.target)}>Ir ao painel de partidas</button>}
           {target.id === FAIR_DOOR && <button className="btn sm ghost justify-self-start" onClick={() => walk('consulta-47')}>Ir à caixa externa</button>}
         </>}
         {actions.filter(a => a.interaction.tipo !== 'porta' || a.edge.id === 're-sair-sala' && target.id === FAIR_DOOR).map(a =>
           <button className="btn text-left justify-start" key={a.edge.id} onClick={() => select(a)}>
             {a.edge.id === 're-sair-sala' ? 'Retomar pela caixa externa' : a.edge.texto}
           </button>)}
+        {studyAction && <button className="btn sm ghost justify-self-start" onClick={studyAction.run}>Atividade do caderno · {studyAction.label}</button>}
         <button className="btn sm ghost justify-self-start" onClick={close}>Voltar ao mundo</button>
       </>}
     </div>

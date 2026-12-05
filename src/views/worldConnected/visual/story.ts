@@ -149,8 +149,12 @@ export function mountStoryProp(prop: RegionProp, region: RegionDef, material: T.
     // cenográficos atrás do abrigo. Dimensões correspondem ao colisor.
     box(parts,[0,.11,0],[6.4,.22,2.8],'#b4a48b')
     box(parts,[0,.24,1.30],[6.4,.055,.16],'#e1ce9c')
-    for (let i=0;i<12;i++) box(parts,[(i-5.5)*.52,.035,-1.32],[.13,.07,1.0],'#866849')
-    for (const z of [-1.06,-1.65]) box(parts,[0,.09,z],[6.4,.08,.06],'#59656b')
+    // Trecho de via em escala reduzida, visível nas duas extremidades.
+    box(parts,[0,.035,-1.90],[9.4,.07,1.0],'#9e9a8d')
+    for (let i=0;i<18;i++) box(parts,[(i-8.5)*.52,.082,-1.90],[.17,.08,.92],'#866849')
+    for (const z of [-1.57,-2.23]) box(parts,[0,.145,z],[9.4,.065,.08],'#62686d')
+    box(parts,[-3.7,.90,1.20],[.11,1.80,.12],'#576b6d')
+    plaque(root,'Voie 2',-3.7,1.62,1.28,.78,.39,'#344f56')
     for (const x of [-2.6,0,2.6]) for(const z of [-.98,.80])
       box(parts,[x,1.47,z],[.12,2.65,.12],'#526868')
     for(const x of [-1.42,1.42]) {

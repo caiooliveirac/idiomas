@@ -282,7 +282,8 @@ Nenhuma parte tem dependência de alteração em `src/lib/fsrs.ts`, `src/lib/sch
 - [x] UX de prompt por tecla/toque, cartão de chegada, carregamento, foco, anúncio e movimento reduzido.
 - [x] Testes vitest de lugares, portas, ida/volta, persistência e streaming; jornada real desktop 1280×800 e celular emulado 390×844 nas [evidências da #327](../evidencias/issue-327/) (também em [#317/t1](../evidencias/issue-317/t1/)).
 - [x] t2: planta/fachadas da Münsterplatz; r2t3: roteiro; r2t4: palco Freiburg, demais interiores e rotinas do relógio em cima desse contrato.
-- [ ] r2t5: viagem contextualizada pela Haltestelle/trem e ato francês; r2t6/7: jornada integrada, benchmark físico e revisão. São etapas seguintes, não requisitos encerrados do backlog.
+- [x] r2t5 (#381): viagem contextualizada pela Haltestelle/trem e ato francês (D-96, abaixo).
+- [ ] r2t6/7: direção da jornada integrada, benchmark físico e revisão. Não são requisitos encerrados do backlog.
 
 **Próxima ação da #317:** integrar a nova planta da t2 pelo mesmo ID de lote, rodar seus validadores e registrar o Gasthaus/Münster/mercado em t3. O playtest físico e a revisão independente permanecem abertos; as medições da t1 são de Chromium com SwiftShader, não de aparelho físico.
 
@@ -294,4 +295,5 @@ Fatia narrativa de RPG-01/02/03/04/08/16/17/23/24: encenar o roteiro da #333 sem
 - [x] Motor de quest único, opções por alvo/rotina/calendário, ações guiadas no próprio lugar, gravação/pontes com Diário e idempotência testadas.
 - [x] Visual de feira aberta/fechada, cópia de rua e campainhas; dentro, sempre livre a leitura/saída. Recuperação se local espacial e nó do Diário divergirem.
 - [x] Memória de custódia pelo inventário/flags/operação, mudança de vitrine e saudação, coda com dias jogados. Projeção em vez de flags de render; sem novos binários ou recompensas ambientais.
-- [ ] r2t5: trem/ato francês e retorno físicos, continuação das rotinas e dos detalhes franceses; r2t6/7: direção da jornada, revisão independente, áudio e hardware real. Não declarar RPG-03/08/14/18 concluídos globalmente por esta fatia.
+- [x] r2t5: trem/ato francês e retorno físicos, continuação das rotinas e dos detalhes franceses.
+- [ ] r2t6/7: direção da jornada, revisão independente, áudio e hardware real. Não declarar RPG-03/08/14/18 concluídos globalmente por esta fatia.

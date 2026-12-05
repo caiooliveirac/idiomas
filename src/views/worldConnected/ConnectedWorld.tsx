@@ -190,15 +190,16 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     arrivalBusy.current = true
     setArrivalFailed(false)
     void instance.travel(railDestination(current.route)).then(ok => {
+      if (engine.current !== instance) return
       arrivalBusy.current = false
-      if (!ok && engine.current === instance && railRef.current.trip?.phase === 'arriving') setArrivalFailed(true)
+      if (!ok && railRef.current.trip?.phase === 'arriving') setArrivalFailed(true)
     })
   }, [])
   // Na recarga o motor primeiro restaura a plataforma; um desembarque que
   // já estava em curso tenta montar o destino outra vez. Falha volta à
   // plataforma com a intenção preservada e retry explícito, sem loop.
   useEffect(() => {
-    if (rail.trip?.phase === 'arriving' && ready?.region.id === railRoutes[rail.trip.route].from.regionId && !ready.retry && !arrivalFailed)
+    if (rail.trip?.phase === 'arriving' && ready?.region.id === railRoutes[rail.trip.route].from.regionId && !arrivalFailed)
       tryArrival()
   }, [rail.trip, ready?.visit, arrivalFailed, tryArrival])
 
@@ -313,9 +314,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           const now = new Date()
           const prop = region.props.find(p => p.id === target.id)
           const storyTarget = prop?.appearance.light.startsWith('story/') ||
-            ['frau-sommer', 'herr-brandt'].includes(target.id) || !!routeAt(region.id, target.id) ||
+            ['frau-sommer', 'herr-brandt', 'nadia', 'ines', 'lucie'].includes(target.id) || !!routeAt(region.id, target.id) ||
             stageActions(storyRef.current, region.id, target.id, now).length > 0 ||
-            stageTexts(storyRef.current, region.id, target.id, now).length > 0
+            // As saudações comuns francesas também têm glosa, mas não
+            // substituem os moradores de exercício da Campanha.
+            (target.kind !== 'resident' || region.lang !== 'fr') && stageTexts(storyRef.current, region.id, target.id, now).length > 0
           if (routeAt(region.id, target.id) || storyEnabled && storyTarget) {
             setClock(now); setTalk(null); setStoryTalk(interaction)
           } else if (activityFor(interaction.region.id, interaction.target.id)) {
@@ -347,6 +350,11 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     if (!storyTalk || !isCurrent(storyTalk) || railRef.current.trip) return false
     const route = routeAt(storyTalk.region.id, storyTalk.target.id)
     if (!route || app.global.current !== p.code || storyEnabled && !storyRef.current) return false
+    // Se o painel foi aberto antes de a leitura do save terminar, não
+    // embarcar sem aplicar a aresta que acabou de ficar disponível.
+    const required = stageActions(storyRef.current, storyTalk.region.id, storyTalk.target.id, new Date())
+      .some(a => a.interaction.tipo === 'viagem')
+    if (required && !request) return false
     const ok = engine.current?.railEvent({ type: 'board', route, regionId: storyTalk.region.id, request })
     if (ok) { setStoryTalk(null); setTalk(null); setArrivalRoute(null); setBoardError(''); setArrivalFailed(false) }
     return !!ok
@@ -367,7 +375,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     }
   }
 
-  function study(interaction: Interaction, action: () => void) {
+  function study(interaction: Pick<Interaction, 'region' | 'visit'>, action: () => void) {
     if (isCurrent(interaction) && interaction.region.lang === p.code && app.global.current === p.code) action()
   }
 
@@ -415,7 +423,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     else p.onNotebook()
   }
 
-  function describe(interaction: Interaction) {
+  function describe(interaction: StoryFocus) {
     const { region, target } = interaction, ownNotebook = region.lang === p.code
     const local = activityFor(region.id, target.id)
     if (target.kind === 'door') {
@@ -460,6 +468,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const localTitle = placeName()
   const canAtlas = !covered && !inside
   const showStory = storyEnabled && ready && storyRegion(ready.region)
+  const storyStudy = storyTalk?.target.kind === 'resident' ? describe(storyTalk)?.action : undefined
   const objective = stageObjective(storySnapshot)
   const links = <WorldStudyLinks stations={p.stations} npcs={p.npcs} missions={missionLinks}
     openMission={openMission} canStudy={() => app.global.current === p.code} onGo={visit} expanded={p.gameHome} />
@@ -519,15 +528,17 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             {talk && card.line && (
               <p className="mt-1" lang={ready.region.lang}>
                 {card.line}
-                {ready.region.lang === p.code && <button className="btn sm ghost ml-1" aria-label="Ouvir a fala"
-                  onClick={() => study(talk, () => { void speak([{ text: card.line }], p.code).catch(() => {}) })}>🔊</button>}
+                {<button className="btn sm ghost ml-1" aria-label="Ouvir a fala"
+                  onClick={() => { if (isCurrent(talk) && app.global.current === p.code) void speak([{ text: card.line }], ready.region.lang).catch(() => {}) }}>🔊</button>}
               </p>
             )}
+            {talk && card.line && ready.region.lang === 'fr' && stageTexts(storySnapshot, ready.region.id, focus.target.id, clock).map(t =>
+              <p key={t.texto} className="mt-1 text-xs text-muted">{t.glosa}</p>)}
             {talk && card.task && <p className="text-muted mt-1">{card.task}</p>}
             {talk && card.action && <button className="btn sm mt-2" onClick={card.action.run}>{card.action.label}</button>}
           </div>
         )}
-        {showStory && objective && !storyTalk && !guide && <div className="connected-story-goal" role="status">
+        {showStory && objective && !storyTalk && !guide && !(arrival !== null && arrivalRoute) && <div className="connected-story-goal" role="status">
           <span>{objective.title}</span><b lang={objective.node.regiao.startsWith('fr-') ? 'fr' : 'de'}>{objective.node.lugar}</b>
         </div>}
         {ready && arrival === ready.visit && shownPlace && <div className="connected-arrival" role="status" aria-live="polite">
@@ -594,12 +605,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         </Suspense>
       </GameWindow>}
       {storyTalk && ready && isCurrent(storyTalk) && <StoryPanel key={`${storyTalk.visit}:${storyTalk.target.id}`} interaction={storyTalk} snapshot={storySnapshot}
-        now={clock} close={closeStory} onSnapshot={updateStory} walk={walkStory} board={board} />}
+        now={clock} close={closeStory} onSnapshot={updateStory} walk={walkStory} board={board}
+        studyAction={storyStudy && { label: storyStudy.label, run: () => { closeStory(); storyStudy.run() } }} />}
       {guide && ready && <StoryGuide snapshot={storySnapshot} now={clock} region={ready.region} close={closeGuide} walk={walkStory} openDiary={() => { setGuide(false); setDiary(true) }}
         inspect={(id,name) => { setGuide(false); setStoryTalk({ region: ready.region, visit: ready.visit, target: { id, label: name, kind: 'prop' } }) }} />}
       {diary && <Adventure lang={p.code} initialStoryId={ESQUECIDO_ID} onClose={closeDiary} />}
       {rail.trip && <TrainScene rail={rail} available={!!ready} event={railEvent}
-        error={boardError} retry={arrivalFailed || !!ready?.retry} retryArrival={tryArrival}
+        error={boardError} retry={arrivalFailed} retryArrival={tryArrival}
         retryBoarding={() => setBoardAttempt(n => n + 1)} cancelBoarding={() => {
           railEvent({ type: 'cancel' }); setBoardError(''); focusScene()
         }} />}
