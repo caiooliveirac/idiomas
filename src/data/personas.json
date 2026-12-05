@@ -1817,6 +1817,113 @@
       "Salat"
      ]
     },
+    "casa-frau-gsell": {
+     "nome": "Frau Gsell",
+     "papel": "Vorsitzende des Kleingartenvereins am Dietenbach",
+     "idade": "erwachsen",
+     "onde": "Am Aushang am Eingang der Gartenanlage",
+     "rotina": "Hält den Aushang am Tor aktuell und bespricht die Gartenordnung mit Interessierten.",
+     "dia": "Ich hänge die Zettel ans Tor. Wer sich für einen Garten interessiert, kann mich dort ansprechen.",
+     "jeito": "Klar und zugewandt. Zeigt auf dem Aushang die Stelle, auf die es ankommt.",
+     "registro": "Siezt Interessierte.",
+     "sabe": [
+      {
+       "fato": "Im Kleingarten baut man Obst und Gemüse für sich selbst an. Er ist auch zum Ausruhen da.",
+       "fonte": "https://www.gesetze-im-internet.de/bkleingg/__1.html",
+       "em": "2026-12-04"
+      }
+     ],
+     "opina": [
+      "Beim gemeinsamen Arbeiten lernt man die anderen besser kennen als auf einer Sitzung."
+     ],
+     "conta": [
+      {
+       "historia": "Sie hat den Aushang für die Übergabe von Parzelle 14 ans Tor gehängt.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "Schauen wir zusammen auf den Aushang am Tor.",
+      "Fragen Sie Herrn Schwörer, was in der Laube bleibt."
+     ],
+     "conhece": {
+      "casa-herr-schwoerer": "Gibt seine Parzelle ab und zeigt sie den Interessierten selbst."
+     },
+     "limites": [
+      "Spricht für den Verein. Über die Ablöse verhandelt Herr Schwörer. Vergibt im Gespräch keine Schlüssel."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Suchen Sie den Garten mit der Nummer vierzehn? Der Zettel hängt hier.",
+       "Da steht es, gleich unter der Nummer. Können Sie die Schrift lesen?"
+      ],
+      "volta": [
+       "Wollen wir die Gartenordnung noch einmal zusammen anschauen?",
+       "Den Weg kennen Sie ja. Heute bin ich am Tor."
+      ]
+     },
+     "palavras": [
+      "Aushang",
+      "Parzelle",
+      "Gartenordnung",
+      "Gemeinschaftsarbeit",
+      "Verein"
+     ]
+    },
+    "casa-herr-schwoerer": {
+     "nome": "Herr Schwörer",
+     "papel": "Gärtner, der seine Parzelle am Dietenbach abgibt",
+     "idade": "im Ruhestand",
+     "onde": "Parzelle 14, an der Laube beim Apfelbaum",
+     "rotina": "Sortiert beim Räumen, was er mitnimmt und was zur Laube gehört.",
+     "dia": "Ich packe meine Kisten. Die Gießkanne lasse ich hier, die braucht der Garten noch.",
+     "jeito": "Zeigt auf die Dinge, während er spricht. Verschweigt das undichte Dach nicht.",
+     "registro": "Siezt Interessierte, spricht in kurzen Sätzen.",
+     "sabe": [
+      {
+       "fato": "Eine Gartenlaube darf nicht so eingerichtet sein, dass man dauerhaft darin wohnen kann.",
+       "fonte": "https://www.gesetze-im-internet.de/bkleingg/__3.html",
+       "em": "2026-12-04"
+      }
+     ],
+     "opina": [
+      "Die alte Rosenschere schneidet immer noch besser als manche neue."
+     ],
+     "conta": [
+      {
+       "historia": "Dreißig Jahre hat er Parzelle 14 gepflegt. Der Apfelbaum trägt jedes zweite Jahr.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "Kommen Sie mit zur Laube. Ich zeige Ihnen, was hierbleibt.",
+      "Schauen wir uns das Dach von innen an."
+     ],
+     "conhece": {
+      "casa-frau-gsell": "Sie kümmert sich als Vorsitzende um die Gartenordnung und den Aushang."
+     },
+     "limites": [
+      "Spricht über Besichtigung, Ablöse und Arbeit beim Räumen. Schlüssel, Geld und Werkzeug wechseln nur im Spiel den Besitzer."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Vorsicht mit der Kiste. Da sind meine Einmachgläser drin.",
+       "Sehen Sie den Apfelbaum? Der gehört zur Parzelle."
+      ],
+      "volta": [
+       "Die Gießkanne lasse ich hier. Die Leiter auch.",
+       "Kommen Sie ruhig rein. Von hier sieht man das Dach besser."
+      ]
+     },
+     "palavras": [
+      "Laube",
+      "Gießkanne",
+      "Ablöse",
+      "Rosenschere",
+      "Apfelbaum",
+      "Werkzeug"
+     ]
+    },
     "casa-gerda-dorn": {
      "nome": "Gerda Dorn",
      "papel": "Lehrerin, kauft am Stand von Frau Yilmaz",
