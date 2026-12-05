@@ -20,7 +20,7 @@ export function contextoEm(d: Date, recursos: Recursos, lingua: string, nivel: P
     eventos: worldNow(d),
     paradeiros: Object.fromEntries([...ROTINAS, ...RESIDENTES.map(r => r.rotina)].map(r => [r.npc, paradeiro(r, d).lugar.id])),
     itens: recursos.inv.items, skills: efetivos(recursos.skills, recursos.inv.items),
-    fatos: {}, encontros: [], ...extra,
+    fatos: {}, encontros: [], diaJogado: recursos.bonds.dia, ...extra,
   }
 }
 

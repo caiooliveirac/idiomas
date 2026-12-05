@@ -24,6 +24,7 @@ import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
 import { Notebook } from './tabs/Notebook'
+import { Almanaque } from './tabs/Almanaque'
 import { Challenge } from './Challenge'
 import { Aventuras } from './tabs/Aventuras'
 import { Bag } from './tabs/Bag'
@@ -184,8 +185,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   const euros = count(inv, 'euro')
 
   return (
-    <GameWindow title={tab === 'aventuras' ? 'Aventura' : def.titulo} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
-      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
+    <GameWindow title={tab === 'aventuras' ? 'Aventura' : tab === 'caderno' ? 'Aprendi' : def.titulo} icon="scroll" wide onClose={() => { if (!diretorBusy) onClose() }}
+      sub={tab === 'aventuras' ? 'Freiburg · Diário de Aventuras' : tab === 'caderno' ? 'Conhecimento e prática' : run.terminada ? 'Concluída' : `${REGION[node.regiao] || node.regiao} · ${node.lugar}`}
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
       <div className="seg mb-3 aventura-tabs" style={{ overflowX: 'auto', whiteSpace: 'nowrap', maxWidth: '100%' }}>
         {lang === 'de' && <button disabled={diretorBusy} aria-pressed={tab === 'aventuras'} onClick={() => setTab('aventuras')}>Aventuras</button>}
@@ -211,7 +212,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
             return out
           })} />
       ) : <p className="text-muted">Abrindo o Diário de Aventuras…</p> : tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
-        onSkills={s2 => { gravarSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) gravarSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
+        onSkills={s2 => { gravarSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) gravarSkills(k) }} /> : tab === 'caderno' ? <div className="grid gap-5"><Almanaque lingua={lang} nivel={app.global.langs[lang]?.level || 'A0'} /><Notebook statesOf={statesOf} /></div> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
