@@ -65,3 +65,5 @@ Autor, licença, origem, bytes, sha256 e triângulos de cada arquivo ficam em `h
 ## NPCs gerados por IA (teste, só no site)
 
 - "Frau Yilmaz (Marktstand)": gerada no Meshy (https://www.meshy.ai) no plano Pro do dono do app, que dá a saída como privada e de propriedade do assinante. Pipeline em `scripts/world/meshy_npc.mjs`.
+- "Figurante base: homem adulto", "Figurante base: senhor idoso" e "Figurante base: jovem estudante": mesmas condições (Meshy Pro), usados como base dos figurantes recoloridos.
+- Figurantes sem nome (issue #156): os mesmos quatro personagens do Meshy, recoloridos em tempo real por uma máscara de regiões (`<id>.regions.png`, derivada da textura de cada um por `scripts/world/npc_variants.py`). Nenhum arquivo novo de terceiros; o crédito acima vale para eles.

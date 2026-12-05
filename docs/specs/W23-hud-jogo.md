@@ -40,6 +40,11 @@ src/views/Campaign.tsx              relê o histórico ao sair de uma casa
 - Criticar: rótulo cobria o ícone de outra marca; dois moradores a 1 m viravam um ícone só; o balão saía pela esquerda da tela; o nome no retrato era cortado.
 - Refinar: o rótulo também evita os ícones; marcas coladas se afastam até 24 px; o balão fica dentro da tela com a ponta apontando para a cabeça; em tela estreita a fala vai para o painel; o retrato mostra só "Você".
 
+### Ciclo 3 (pedido do Caio: "o card abrir em tela de jogo, o áudio também", e "NPCs falando frases reais")
+- Implementar: duelo de cards e rádio como encontros sobre a cena (a carta e as teclas em relevo, notas 1–4, voz ao virar), em vez de abrir a aba inteira; a nota passa por `reviewCore.ts` e a escuta por `listenCore.ts`, os mesmos da aba (Cards e Ouvir foram refatorados para usar os dois). O morador abre a conversa falando uma frase real gravada por uma pessoa.
+- Criticar: Espaço virava o card e também fazia o boneco rolar; 1–4 davam nota e abriam a skill; a frase humana aparecia escrita antes de ser ouvida; o texto "sente o XP" na barra da fera não dizia nada.
+- Refinar: `engine.setInput(false)` com janela ou encontro aberto; o HUD ignora o teclado durante o encontro; a frase real toca primeiro e o texto só aparece depois do áudio ou no toque; a barra mostra o HP.
+
 Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorganiza dados que o app já calcula (D-81, D-84) sobre o motor do W21, e as convenções usadas (retrato no canto, minimapa preso ao jogador, barra de skills com teclas, ! e ◆ sobre a cabeça) são as de qualquer MMORPG; o que decidiu cada ajuste foram as capturas a 1280 e 390 px.
 
 ## Checklist
@@ -54,6 +59,32 @@ Repos extras: nenhum repositório externo foi lido neste ciclo. O HUD só reorga
 - [x] Janelas de ficha, skills, fera, diário e ajustes
 - [x] Visto no Chromium a 1280×800 e 390×844 (toque): HUD, mapa, conversa, ficha, interior
 - [x] Teste das marcas do mapa (`marks.test.ts`)
+- [x] Duelo de cards no Arquivo (skill 1 e a porta): carta em relevo, virar, notas 1–4, formatos do W05, voz ao virar, gravação humana do Tatoeba quando a frase do card é dela, combo de acertos de primeira (I-188)
+- [x] Rádio no Funkhaus (skill 2 e a porta): tocar, perguntas depois do áudio, nota de compreensão, transcrição por fala (I-189)
+- [x] Mesma evidência que as abas: `reviewCore.ts` e `listenCore.ts`, com `meta.where = 'mundo'`; visto no evento de revisão gravado no teste
+- [x] Morador fala uma frase real com voz humana (Tatoeba do repositório; no site, também o Corpus Engine por `/api/corpus/sentences?audio=1`), preferindo a que tem palavra em revisão; ouvir antes de ler (I-190)
+- [x] Moradores reagem com fala pronta da ElevenLabs (D-90): arquivista no duelo (richtig/falsch), radialista na nota do rádio, despedida (tschuess) ao fechar o balão
+- [ ] Ler, Falar e escrever e Treinar como encontros (hoje abrem a aba inteira dentro do mundo)
 - [ ] O Caio jogar no celular e dizer o que atrapalha (tamanho dos botões, o que falta na tela)
 - [ ] Republicar o Artifact (thread publicadora)
 - [ ] I-187 Atalho do PWA "Mundo" abrir direto no modo Jogar (depois do W22)
+
+## Relação com a frente RPG (#168, `docs/rpg-visao-backlog.md`)
+
+Lido em 2026-12-04, depois dos commits de visão do Caio (RPG-01..RPG-26). O backlog pede "UI 2D contextual sobre o mundo 3D para tabuleiros, inventário, mapas, caderno de pistas e crafting", que é a camada deste workstream. A implementação dessas mecânicas espera a revisão do design da #168 e os contratos do C0 (Item, Inventory, Recipe, Collection, QuestGraph, Hint, Travel); até lá o W23 não cria regra de jogo, só a interface que os contratos vão alimentar.
+
+| Peça do HUD hoje | Uso previsto na frente RPG | ID |
+|---|---|---|
+| Diário (janela) e rastreador | Diário persistente com objetivo, último fato, pistas e próximo passo acionável | RPG-17, RPG-18 |
+| Balão e painel de conversa | Ajuda escalonada sob demanda (lembrar → indicar → glosar → exemplo → solução guiada), com evidência assistida separada | RPG-17, RPG-21 |
+| Mapa grande e minimapa | Marcas de pista, rota de viagem e retorno garantido | RPG-18, RPG-19 |
+| Janela de ficha | Inventário, coleções e álbum com proveniência e lacunas | RPG-16, RPG-17 |
+| Encontros (duelo de cards, rádio) | Desafios contextualizados com efeito no mundo, não pedágio | RPG-09, RPG-24 |
+| Janela de skills | Skills que nascem de ações, com nomes provisórios até a curadoria | RPG-07, RPG-20 |
+| Janela da fera | Combate deixa de ser o centro; a fera vira uma opção entre outras | RPG-20 |
+
+Fronteira combinada: a thread do mundo 3D fica com NPCs (inclusive cães e crianças), cidade e cena; o W23 fica com as janelas, o balão, o mapa e os encontros sobre ela.
+
+- [x] Aventura (missão-piloto, PR #205) montada no modo Jogar: botão e tecla U, linha no rastreador, "Aventura nova" no balão da Frau Yilmaz, marcador laranja no mapa e no minimapa (`withQuest`)
+- [x] Tocar numa palavra no balão, no painel de conversa (frase real e fala), no card virado do duelo e na transcrição do rádio abre o WordSheet (tradução, "Explicar rápido", raio-X, estado no léxico); só quando a fala é do idioma aberto, para não misturar léxicos
+- [ ] Ligar diário, ajuda escalonada, inventário e coleções aos contratos do C0 quando a #168 aprovar o design (RPG-16, RPG-17, RPG-18)

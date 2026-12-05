@@ -1,5 +1,6 @@
 // Aba Missões (W06): cenários com objetivos verificáveis, informações ocultas, personagens que voltam
 // e debriefing que vira cards. O estado é do motor (src/lib/scenario); o Claude só interpreta e narra (D-02).
+import { useSessionHold } from '../lib/sessionGuard'
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { app, L, day, saveDay, saveProf, addCards, bump, toast } from '../state'
@@ -148,6 +149,7 @@ function Play({ m, initial, onExit }: { m: MissionDef; initial: MissionRun; onEx
   const [showOpts, setShowOpts] = useState(false)
   const [handsFree, setHandsFree] = useState(false)
   const [back, setBack] = useState<MissionRun[]>([])
+  useSessionHold('missao', true)
   const caps = useCaps()
   const end = useRef<HTMLDivElement>(null)
   const spoke = useRef(false)

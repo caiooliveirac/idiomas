@@ -1,10 +1,28 @@
 // Voz ElevenLabs servida pelo site (D-90). Só no idiomas.mnrs.com.br: o Artifact não alcança o servidor
 // e segue com a voz do Claude. O servidor guarda cada frase gerada; tocar de novo não gasta crédito.
 import { speakHere } from '../corpus/client'
-import { candidates, loadVoice, npcVoice, voicePool } from '../voices'
+import { candidates, loadVoice, npcMood, npcRole, npcVoice, voicePool } from '../voices'
+import deScript from '../../../audio/de/npc/script.json'
+import frScript from '../../../audio/fr/npc/script.json'
 
 type Line = { text: string; voice?: string; id?: string; language?: string }
 const ID = /^[A-Za-z0-9]{20}$/
+
+// ---------- Falas dirigidas já baixadas (audio/<lang>/npc/script.json, D-90)
+// Clipe com sha256 já foi gerado e está no repo. A página acha pelo texto que mostra (`de`).
+export type Clip = { id: string; key?: string; npc: string; sit: string; say: string; de: string; pt: string; file: string; sha256?: string }
+const SCRIPTS: Record<string, { clips: Clip[] }> = { de: deScript as { clips: Clip[] }, fr: frScript as { clips: Clip[] } }
+const norm = (t: string) => t.normalize('NFC').replace(/\s+/g, ' ').trim()
+const baked = (lang: string) => (SCRIPTS[lang]?.clips ?? []).filter(c => !!c.sha256)
+export function bakedClip(lang: string, text: string): Clip | null {
+  const t = norm(text)
+  return baked(lang).find(c => norm(c.de) === t) ?? null
+}
+/** Falas prontas de um morador numa situação (greet, done, richtig, falsch, tschuess…). */
+export const situationClips = (lang: string, npc: string, sit: string): Clip[] =>
+  baked(lang).filter(c => c.npc === npcRole(lang, npc) && c.sit === sit)
+export const clipUrl = (lang: string, c: Clip) => `/audio/${lang}/npc/${c.file}`
+const TAGS = new Set(['eleven_v4', 'eleven_v3'])
 
 let status: Promise<boolean> | null = null
 export const ttsStatus = { on: false, why: '', model: '' }
@@ -72,8 +90,26 @@ export async function speakEleven(lines: Line[], lang: string, rate = 1, onLine?
   for (let i = 0; i < lines.length; i++) {
     if (me !== run) return true
     onLine?.(lines[i].id || String(i), i)
-    try { await play(url(lines[i].language && lines[i].language!.length === 2 ? lines[i].language! : lang, voices[i], lines[i].text.trim()), rate, me) }
+    const l = lines[i], code = l.language && l.language.length === 2 ? l.language : lang
+    const clip = bakedClip(code, l.text)
+    const npc = l.voice?.match(/^npc:([^:]+)/)?.[1]
+    // Fala do morador montada na hora: ganha o humor dele como tag do v4 (o texto na tela continua limpo).
+    const mood = npc && TAGS.has(ttsStatus.model) ? npcMood(code, npc) : ''
+    const src = clip ? clipUrl(code, clip) : url(code, voices[i], (mood ? `${mood} ` : '') + l.text.trim())
+    try { await play(src, rate, me) }
     catch { if (i === 0) return false; return true }
   }
   return true
 }
+
+/** Toca uma fala pronta do morador para a situação (acerto, erro, despedida…). false se não houver. */
+export async function speakSituation(lang: string, npc: string, sit: string): Promise<boolean> {
+  const all = situationClips(lang, npc, sit)
+  if (!all.length || !speakHere()) return false
+  const c = all[Math.floor(Math.random() * all.length)]
+  stopEleven(); const me = run
+  try { await play(clipUrl(lang, c), 1, me); return true } catch { return false }
+}
+
+/** Fala de quest pela chave estável (ex.: piloto-mapa/banca/B1). Sem gravação pronta, cai no speak com a voz do NPC. */
+export const lineClip = (lang: string, key: string): Clip | null => baked(lang).find(c => c.key === key) ?? null

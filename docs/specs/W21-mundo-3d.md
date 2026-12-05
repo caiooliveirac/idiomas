@@ -134,6 +134,24 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [ ] Rodar o gerador no servidor (`node scripts/world/hd_parts.mjs /dados/world`) e o Caio comparar com a referência
 - [ ] Bolsa e mais roupas (os pacotes CC BY `shirts02`, `pants02`, `hair02` têm peças melhores; pedem crédito por peça)
 
+### Figurantes variados a partir das bases do Meshy (issue #156)
+
+Quatro personagens do Meshy (`baker`, `base_m`, `base_old`, `base_young`) viram muitos figurantes sem gastar crédito: uma máscara de regiões gerada offline, a cor trocada no shader e as proporções mexidas no esqueleto.
+
+- Ciclo 1: sorteio, shader e figurantes escritos contra um substituto sintético (`scripts/world/npc_standin.py`), porque o container do agente não tem os GLBs do Meshy nem a chave. A primeira captura apontou o que as máscaras precisavam (olhos fora da pele, calha entre ilhas) e a ordem das contas (altura pela pose de origem, largura depois).
+- Ciclo 2: correções do pedido do Caio na máscara (barba de `base_m`, cardigã de `base_old` pela posição no corpo, emenda de pele escura) e no sorteio (ruivo acobreado).
+
+- [x] Máscara offline: `scripts/world/npc_variants.py --mask-only` grava `<dir>/hd/people/<id>.regions.png` (512², índice por pixel: 0 outro, 1 pele, 2 cabelo, 3 camisa, 4 camada de cima, 5 calça, 6 sapatos) e a mediana de cada região; `meshy_npc.mjs --regions` ou `--regions-only` roda depois do merge, sem API e retomável; o manifest ganha `regions` e `regionMeans`
+- [x] Sobrancelha no cabelo e olhos fora; cabelo dilatado só nas ilhas UV de cabelo; calha com o rótulo da ilha vizinha
+- [x] `base_m`: cabelo abaixo dos olhos, na frente do rosto, volta para a pele; `base_old`: cardigã pelo tronco e braços; pele do rosto contígua
+- [x] Shader (`src/views/world3d/variants.ts`): `onBeforeCompile` com a máscara em `NearestFilter`; pele por razão por canal com ganho de contraste quando escurece, resto por luminância vezes a cor nova; material por pessoa, textura e programa compartilhados
+- [x] Sorteio puro com teste (`src/lib/world/variants.ts`): semente `idioma:id`, 4 bases, cabelo preto/castanho/ruivo/loiro (grisalho fora), 4 tons de pele, roupas por idioma (`de`, `es`, neutra), altura 0,92–1,08, ombro e quadril ±6% só nos ossos Hips/Spine2 (escala na matriz de bind, filhos não herdam)
+- [x] Figurantes sem nome andando em percursos de chão livre; personagem de missão fica com o próprio modelo (a Frau Yilmaz não é recolorida) e figurante com a base dela não chega a menos de 8 m
+- [x] Fallback: celular (ponteiro coarse), Artifact e pacote sem `regions` ficam como antes (sem figurantes)
+- [x] [Capturas e medidas](../evidencias/issue-156/README.md) com o substituto sintético
+- [ ] Gerar as máscaras dos 4 personagens reais numa cópia de `/dados/world` (`node scripts/world/meshy_npc.mjs <cópia> --regions-only`), conferir as imagens de conferência e só então copiar `*.regions.png` e o manifest para o pacote do site (o agente não tem os GLBs do Meshy; os perfis de cor vieram do teste offline)
+- [ ] Rever no modelo real: barba de `base_m`, cardigã de `base_old`, emenda de pele escura e ruivo (as quatro falhas anotadas só puderam ser reproduzidas no substituto)
+
 ### Próximas fatias (abertas, com motivo)
 - [ ] I-166 Interior da Notaufnahme com a missão `consulta` em volta do paciente
 - [ ] I-167 Cenário do grupo A (en, es, fr, it, zh, ja, ko, ar, ru), um por PR, com placas e falas no idioma
@@ -149,3 +167,17 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - ~~Modelos com licença CC BY ou de loja (Mixamo, Sketchfab)~~: a regra é CC0 ou licença que deixe redistribuir sem amarra; o Mixamo não deixa redistribuir o arquivo cru
 - ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente; o método pede minutos de estudo, não exploração
 - ~~XP por explorar, por falar com NPC ou por entrar em prédio~~: D-03/D-84, só evidência paga
+
+## Crianças e animais (figurantes do Meshy, 04/12/2026)
+
+Bases geradas no Meshy: `kid_girl` (8 anos, 1,28 m), `kid_boy` (11 anos, 1,45 m) e `dog` (vira-lata caramelo, quadrúpede),
+em `/dados/world/hd/people/` e `/dados/world/hd/animals/` (kinds `person-ai` e `animal-ai`). Variações por máscara de regiões e semente, como os adultos.
+
+**Regra de contrato (obrigatória):** criança é sempre NPC **residente** dentro de uma família, com um adulto responsável por perto
+na simulação e na cena. Criança nunca entra em romance, comércio (vender, comprar, contratar, pagar) nem segue o jogador sozinha;
+não é companheira, não recebe pedidos de busca fora da vista do responsável e não é alvo de nenhum sistema de afinidade.
+Diálogo com criança é curto, simples e público (o responsável participa ou está no quadro). Testes de contrato devem barrar
+qualquer quest, evento do diretor ou relação que viole isso.
+
+Cachorro residente anda sempre com um dono figurante (coleira ou junto); o cão do jogador ou do vizinho é NPC âncora (nome e
+identidade fixos, RPG-29). Clipes do cachorro: Idle (Dog-Idle01), Walk e Run (do rig), Wave = abanar o rabo, Interact = receber carinho.

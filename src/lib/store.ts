@@ -76,13 +76,18 @@ export function rawDel(n: string) {
   return chain
 }
 const timers: Record<string, ReturnType<typeof setTimeout>> = {}
+const delayed: Record<string, () => void> = {}
+/** W22: enfileira já as gravações que esperavam o atraso (antes de recarregar para atualizar o app). */
+export function flushDelayed() {
+  for (const n of Object.keys(delayed)) { clearTimeout(timers[n]); delayed[n]() }
+}
 let onError: (m: string) => void = () => {}
 export const setErrorHandler = (f: (m: string) => void) => { onError = f }
 
 /** Grava o documento inteiro. Escritas são serializadas; `delay` agrupa escritas rápidas no mesmo doc. */
 export function put(n: string, data: unknown, delay = 0) {
   const run = () => {
-    delete timers[n]
+    delete timers[n]; delete delayed[n]
     const v = JSON.parse(JSON.stringify(data))
     told(n, false)
     chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).catch((e: any) => {
@@ -92,7 +97,7 @@ export function put(n: string, data: unknown, delay = 0) {
     })
   }
   clearTimeout(timers[n])
-  if (delay) timers[n] = setTimeout(run, delay)
+  if (delay) { timers[n] = setTimeout(run, delay); delayed[n] = run }
   else run()
 }
 

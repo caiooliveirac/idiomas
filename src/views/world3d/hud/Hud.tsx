@@ -96,7 +96,7 @@ export function Minimap({ world, marks, pose, accent, size, onOpen }: { world: W
         const k = out ? (size / 2 - 9) / Math.hypot(x - size / 2, y - size / 2) : 1
         const cx = size / 2 + (x - size / 2) * k, cy = size / 2 + (y - size / 2) * k
         if (out && m.state !== 'todo') continue
-        const col = m.kind === 'mission' ? '#7cb4ff' : m.state === 'todo' ? '#ffd23f' : m.state === 'done' ? '#9aa39a' : '#f4efe4'
+        const col = m.quest ? '#ffb02e' : m.kind === 'mission' ? '#7cb4ff' : m.state === 'todo' ? '#ffd23f' : m.state === 'done' ? '#9aa39a' : '#f4efe4'
         ctx.fillStyle = 'rgba(20,20,18,.85)'; ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill()
         ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke()
         ctx.save(); ctx.translate(cx - 5.5, cy - 5.5); ctx.scale(11 / 24, 11 / 24); ctx.lineWidth = m.kind === 'npc' && m.state === 'todo' ? 4 : 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(path(markIcon(m))); ctx.restore()
@@ -121,9 +121,11 @@ export function Minimap({ world, marks, pose, accent, size, onOpen }: { world: W
 }
 
 /** Rastreador do lado direito: fera da semana, missões do dia e desafios dos moradores. */
-export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark }: {
+export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark, adv, onAdv }: {
   d: HudData; marks: Mark[]; open: boolean; setOpen: (b: boolean) => void
   onBeast: () => void; onQuest: (q: QuestCheck) => void; onMark: (m: Mark) => void
+  /** Aventura ativa (RPG-18): título e próximo passo. */
+  adv?: { title: string; step: string; done: boolean } | null; onAdv?: () => void
 }) {
   const v = d.beast, qs = d.quests || []
   const npcTodo = marks.filter(m => m.kind === 'npc' && m.state === 'todo')
@@ -134,12 +136,19 @@ export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark }: {
         <Icon n="scroll" size={16} /><b>Missões</b><span className="num opacity-75">{done}/{qs.length}</span>{npcTodo.length > 0 && <span className="hud-badge">{npcTodo.length}!</span>}
         <span className="ml-auto opacity-70 text-[11px]">{open ? '▾' : '▸'}</span>
       </button>
+      {!open && adv && !adv.done && (
+        <button className="text-left flex gap-2 items-start text-[12.5px] leading-snug hud-adv-row mt-1.5" onClick={onAdv}>
+          <span className="hud-check quest">★</span><span className="min-w-0"><b className="block truncate">{adv.title}</b><span className="opacity-80 line-clamp-2">{adv.step}</span></span>
+        </button>
+      )}
       {open && (
         <div className="grid gap-2 mt-2">
-          <button className="text-left grid gap-1" onClick={onBeast}>
-            <span className="flex justify-between gap-2 text-[12.5px]"><b className="truncate">{v.def.name}</b><span className="num opacity-80 flex-none">{v.defeated ? 'caiu' : `${fmt(v.left)}/${fmt(v.hp)}`}</span></span>
-            <Bar frac={v.hp ? v.left / v.hp : 0} tone={v.defeated ? 'var(--ok)' : '#e5484d'} label="HP da fera" h={5} />
-          </button>
+          {adv && (
+            <button className="text-left flex gap-2 items-start text-[12.5px] leading-snug hud-adv-row" onClick={onAdv}>
+              <span className={'hud-check ' + (adv.done ? 'on' : 'quest')}>{adv.done ? <Icon n="check" size={11} /> : '★'}</span>
+              <span><b>{adv.title}</b> <span className="opacity-80">{adv.done ? 'concluída' : adv.step}</span></span>
+            </button>
+          )}
           {qs.map((q, i) => (
             <button key={i} className="text-left flex gap-2 items-start text-[12.5px] leading-snug" onClick={() => onQuest(q)} data-done={q.done}>
               <span className={'hud-check ' + (q.done ? 'on' : '')}>{q.done && <Icon n="check" size={11} />}</span>
@@ -151,6 +160,10 @@ export function Tracker({ d, marks, open, setOpen, onBeast, onQuest, onMark }: {
               <span className="hud-check todo">!</span><span><b>{m.name}</b> <span className="opacity-75">tem um desafio</span></span>
             </button>
           ))}
+          <button className="text-left grid gap-1 opacity-85" title="Fera da semana" onClick={onBeast}>
+            <span className="flex justify-between gap-2 text-[12.5px]"><b className="truncate">{v.def.name}</b><span className="num opacity-80 flex-none">{v.defeated ? 'caiu' : `${fmt(v.left)}/${fmt(v.hp)}`}</span></span>
+            <Bar frac={v.hp ? v.left / v.hp : 0} tone={v.defeated ? 'var(--ok)' : '#e5484d'} label="HP da fera" h={5} />
+          </button>
         </div>
       )}
     </div>
@@ -303,7 +316,7 @@ export function MapWin({ world, title, marks, pose, accent, onClose, onGo }: { w
         {(() => { const [x, y] = F.to(world.spawn.x - 13, world.spawn.z - 11); return <i className="hud-map-plaza" style={{ left: x, top: y, width: 26 * F.s, height: 22 * F.s }} /> })()}
         {lots(world).map((l, i) => { const [x, y] = F.to(l.x0, l.z0); return <i key={i} className="hud-map-lot" data-st={!!l.station} style={{ left: x, top: y, width: (l.x1 - l.x0) * F.s, height: (l.z1 - l.z0) * F.s }} /> })}
         {placeLabels(marks.map(m => ({ m, at: F.to(m.x, m.z) }))).map(({ m, at: [x, y], show }) => (
-          <button key={m.kind + m.id} className="hud-map-mark" data-kind={m.kind} data-state={m.state} style={{ left: x, top: y, zIndex: show ? 2 : 1 }} onClick={() => onGo(m.x, m.z, m)} title={`${m.name} · ${m.label}`} aria-label={`${m.name} · ${m.label}`}>
+          <button key={m.kind + m.id} className="hud-map-mark" data-kind={m.kind} data-state={m.state} data-quest={!!m.quest} style={{ left: x, top: y, zIndex: show ? 2 : 1 }} onClick={() => onGo(m.x, m.z, m)} title={`${m.name} · ${m.label}`} aria-label={`${m.name} · ${m.label}`}>
             <Icon n={markIcon(m)} size={14} />{show && <span>{m.name}</span>}
           </button>
         ))}

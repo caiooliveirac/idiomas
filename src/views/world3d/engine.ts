@@ -11,7 +11,8 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
-import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdObject, type Rig } from './build'
+import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, type Rig } from './build'
+import { extrasFor, along, reverseT, BASES, type Extra } from '../../lib/world/variants'
 import { cobble, grass } from './textures'
 
 export interface EngineOpts {
@@ -44,6 +45,8 @@ export interface Engine {
   walkTo(x: number, z: number, then?: Near): void
   /** HUD (balão de fala): ponto do mundo em pixels do canvas, ou null se estiver atrás da câmera ou fora da tela. */
   project(x: number, y: number, z: number): { x: number; y: number } | null
+  /** HUD: com uma janela de jogo aberta, o teclado é dela (Espaço não rola, 1–4 não andam). */
+  setInput(on: boolean): void
 }
 
 const tmpV = new THREE.Vector3()
@@ -196,16 +199,36 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   await buildNpcs(o.placed, o.stations)
   let placedNow = o.placed
 
+  // figurantes sem nome (issue #156): só no site com o pacote HD e a máscara de regiões, fora do celular.
+  // No celular, no Artifact e sem a máscara a cidade fica como era.
+  const extras: { e: Extra; rig: Rig; t: number; stop: number; turn: number }[] = []
+  async function addExtras() {
+    if (coarse) return
+    const reg = await hdRegions(base)
+    const bases = BASES.filter(b => reg?.has(b))
+    if (!bases.length || !alive) return
+    for (const e of extrasFor(w, 7, bases, placedNow)) {
+      const rig = await person({ model: e.variant.base, scale: e.variant.height }, base, e.variant)
+      if (!alive) return
+      if (rig.fake || !rig.root.userData.variant) continue // sem máscara ou sem modelo: não entra figurante repetido
+      const p = along(e, 0)
+      rig.root.position.set(p.x, 0, p.z); rig.root.rotation.y = p.yaw
+      scene.add(rig.root); play(rig, 'walk', 0, e.speed / 1.25)
+      extras.push({ e, rig, t: 0, stop: 0, turn: 0 })
+    }
+  }
+
   // câmera em órbita atrás do jogador
   const C = { yaw: 0, pitch: 0.42, dist: coarse ? 7.5 : 8.5, tx: P.x, tz: P.z, arm: 1 }
   const keys = new Set<string>()
   const stickV = { x: 0, y: 0 }
 
   // ---------------------------------------------------------------- entrada
+  let inputOn = true
   const inView = () => { const r = o.canvas.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }
   const typing = (t: EventTarget | null) => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT' || e.isContentEditable) }
   const onKey = (e: KeyboardEvent) => {
-    if (typing(e.target) || !inView()) return
+    if (!inputOn || typing(e.target) || !inView()) return
     const k = e.key.toLowerCase()
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); P.target = null }
     else if (k === ' ' && !(e.target as HTMLElement)?.closest?.('button, a, summary')) { e.preventDefault(); api.roll() }
@@ -366,7 +389,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // Medição opt-in no Vite dev. Conta todos os passes, inclusive a sobreposição.
   const debug = {
-    scene, me, npcs: () => npcs, P, C, THREE, renderer, hd: () => hdCount,
+    scene, me, npcs: () => npcs, extras: () => extras, P, C, THREE, renderer, hd: () => hdCount,
     post: (v?: boolean) => (v === undefined ? post : (post = v)),
     info: renderer.info,
     view: undefined as ((camera: THREE.PerspectiveCamera) => void) | undefined,
@@ -437,6 +460,28 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       if (n.mark) n.mark.position.y = 2.75 + Math.sin(now / 350 + n.x) * 0.08
       n.rig.mixer?.update(dt)
     }
+    // figurantes: andam no percurso; param um instante se você ficar na frente
+    for (const x of extras) {
+      const r = x.rig.root, d = Math.hypot(r.position.x - P.x, r.position.z - P.z)
+      const ahead = d < 1.3 && Math.sin(r.rotation.y) * (P.x - r.position.x) + Math.cos(r.rotation.y) * (P.z - r.position.z) > 0
+      if (ahead) x.stop = 0.6; else x.stop = Math.max(0, x.stop - dt)
+      // morador da Campanha na frente (a lista muda com setNpcs): dá meia-volta em vez de atravessar
+      x.turn = Math.max(0, x.turn - dt)
+      if (!ahead && x.turn <= 0 && placedNow.some(n => {
+        const dx = n.x - r.position.x, dz = n.z - r.position.z
+        return Math.hypot(dx, dz) < 1.2 && Math.sin(r.rotation.y) * dx + Math.cos(r.rotation.y) * dz > 0
+      })) { x.t = reverseT(x.e, x.t); x.turn = 2 }
+      if (x.stop > 0) play(x.rig, 'idle', 0.3)
+      else {
+        x.t += dt
+        const p = along(x.e, x.t)
+        r.position.set(p.x, 0, p.z)
+        let dy = p.yaw - r.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy))
+        r.rotation.y += dy * (1 - Math.exp(-dt * 6))
+        play(x.rig, 'walk', 0.3, x.e.speed / 1.25)
+      }
+      x.rig.mixer?.update(dt)
+    }
     if (beastObj) { beastObj.position.y = 0.9 + Math.sin(now / 600) * 0.25; beastObj.rotation.y += dt * 0.25 }
     me.mixer?.update(dt)
     for (const m of mixers) m.update(dt)
@@ -485,6 +530,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   renderer.compile(scene, camera)
   raf = requestAnimationFrame(frame)
   void applyHd()
+  void addExtras()
   o.onReady?.({ kit: !me.fake, ms: Math.round(performance.now() - t0) })
 
   const api: Engine = {
@@ -496,6 +542,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     setQuality(x) { q = x; post = x === 'alta' && !coarse; applyQ() },
     quality: () => q,
     pose: () => ({ x: P.x, z: P.z, yaw: P.yaw, cam: C.yaw }),
+    setInput(on) { inputOn = on; if (!on) { keys.clear(); stickV.x = 0; stickV.y = 0 } },
     walkTo(x, z, then) { const [rx, rz] = resolve(w, col, x, z); stickV.x = 0; stickV.y = 0; P.target = { x: rx, z: rz, then } },
     project(x, y, z) {
       const v = tmpV.set(x, y, z).project(camera)

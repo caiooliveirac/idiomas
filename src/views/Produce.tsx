@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSessionHold } from '../lib/sessionGuard'
 import { app, L, day, saveDay } from '../state'
 import { byCode, isBeginner } from '../lib/languages'
 import { taskPrompt } from '../lib/prompts'
@@ -42,6 +43,7 @@ function Fluency({ topic }: { topic: string }) {
   const [outs, setOuts] = useState<{ t: string; s: number }[]>([])
   const acc = useRef(''), t0 = useRef(0), timer = useRef<any>(null)
   const running = left > 0
+  useSessionHold('fluencia', running)
   function finish() {
     clearInterval(timer.current); setLeft(0)
     const used = Math.max(1, Math.round((Date.now() - t0.current) / 1000))
@@ -119,7 +121,7 @@ export default function Produce() {
         </div>}
         {f === 'conversa' ? <Missions key={kind} initial={ROLE_MISSION[kind] || 'consulta'} embedded /> : <>
           {taskBox}
-          <div className="mt-4">{f === 'fluencia' ? <Fluency key={kind + (task?.title || '')} topic={task ? `${task.title}: ${task.task}` : k.d} /> : <RecastBox key={kind + (task?.title || '')} ctx={task ? `${task.title}: ${task.task}` : k.d} speech={k.speech} />}</div>
+          <div className="mt-4">{f === 'fluencia' ? <Fluency key={kind + (task?.title || '')} topic={task ? `${task.title}: ${task.task}` : k.d} /> : <RecastBox key={kind + (task?.title || '')} ctx={task ? `${task.title}: ${task.task}` : k.d} speech={k.speech} draftKey={'produzir-' + kind} />}</div>
         </>}
       </div>
       <aside className="flex flex-col gap-4">
