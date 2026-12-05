@@ -1,0 +1,291 @@
+{
+  "_nota": "Cena e recados inventados. Duas faixas de um idioma para isolar efeito da dificuldade. A gravação é pendente e o roteiro é referência, sem arquivo ou licença atribuída.",
+  "challenge": {
+    "v": 1,
+    "id": "recado-da-presilha",
+    "version": 1,
+    "kind": "audio",
+    "unit": "rpg:quadro-comunitario:recado-da-presilha",
+    "context": {"scene": "bancada-fixture", "decision": "localizar-presilha", "worldEffect": "reserva-identificada"},
+    "variants": [
+      {
+        "id": "de-a0",
+        "lang": "de",
+        "bands": ["A0"],
+        "forms": [
+          {
+            "id": "audio",
+            "modality": "listen",
+            "requires": ["audio"],
+            "material": {"text": "Die Klemme ist unter der Bank.", "glossPt": "A presilha está debaixo do banco."},
+            "media": {"id": "roteiro-de-a0", "version": 1},
+            "supports": ["instrucao_pt", "glosa", "audio_lento"],
+            "check": {"kind": "choice", "options": ["sob-banco", "caixa-quadro"], "accept": ["sob-banco"]}
+          },
+          {
+            "id": "texto-local",
+            "modality": "read",
+            "requires": [],
+            "material": {"text": "Die Klemme ist unter der Bank.", "glossPt": "A presilha está debaixo do banco."},
+            "supports": ["instrucao_pt", "glosa"],
+            "check": {"kind": "choice", "options": ["sob-banco", "caixa-quadro"], "accept": ["sob-banco"]}
+          }
+        ],
+        "hints": [
+          {
+            "level": 1,
+            "line": {"text": "Du suchst die Klemme.", "glossPt": "Você está procurando a presilha."},
+            "touchesTarget": false
+          },
+          {
+            "level": 2,
+            "line": {"text": "Der Zettel ist am Tisch.", "glossPt": "O bilhete está na mesa."},
+            "touchesTarget": false
+          },
+          {
+            "level": 3,
+            "line": {"text": "Wo ist die Klemme?", "glossPt": "Onde está a presilha?"},
+            "touchesTarget": false
+          },
+          {
+            "level": 4,
+            "line": {
+              "text": "Unter heißt auf Portugiesisch ‘embaixo de’.",
+              "glossPt": "Unter quer dizer ‘embaixo de’."
+            },
+            "touchesTarget": true
+          },
+          {
+            "level": 5,
+            "line": {"text": "Sie ist unter der Bank.", "glossPt": "Ela está debaixo do banco."},
+            "touchesTarget": true
+          },
+          {
+            "level": 6,
+            "line": {"text": "Schau unter die Bank.", "glossPt": "Olhe debaixo do banco."},
+            "touchesTarget": true
+          }
+        ],
+        "feedback": {
+          "ok": {"text": "Genau, hier ist die Klemme.", "glossPt": "Isso, aqui está a presilha."},
+          "retry": {"text": "Schau noch einmal auf den Zettel.", "glossPt": "Olhe o bilhete mais uma vez."}
+        }
+      },
+      {
+        "id": "de-b1",
+        "lang": "de",
+        "bands": ["B1"],
+        "forms": [
+          {
+            "id": "audio",
+            "modality": "listen",
+            "requires": ["audio"],
+            "material": {
+              "text": "Falls die Klemme am Brett fehlt: Die passende liegt unter der Bank am Tuchstand. In der Kiste sind nur Nägel."
+            },
+            "media": {"id": "roteiro-de-b1", "version": 1},
+            "supports": [],
+            "check": {"kind": "choice", "options": ["sob-banco", "caixa-quadro"], "accept": ["sob-banco"]}
+          },
+          {
+            "id": "texto-local",
+            "modality": "read",
+            "requires": [],
+            "material": {
+              "text": "Falls die Klemme am Brett fehlt: Die passende liegt unter der Bank am Tuchstand. In der Kiste sind nur Nägel."
+            },
+            "supports": [],
+            "check": {"kind": "choice", "options": ["sob-banco", "caixa-quadro"], "accept": ["sob-banco"]}
+          }
+        ],
+        "hints": [
+          {"level": 1, "line": {"text": "Am Brett fehlt die Klemme."}, "touchesTarget": false},
+          {
+            "level": 2,
+            "line": {"text": "Jemand hat einen Zettel an den Tisch geheftet."},
+            "touchesTarget": false
+          },
+          {
+            "level": 3,
+            "line": {"text": "Achte darauf, was in der Kiste ist und was fehlt."},
+            "touchesTarget": false
+          },
+          {
+            "level": 4,
+            "line": {"text": "„Unter der Bank“ bedeutet „debaixo do banco“."},
+            "touchesTarget": true
+          },
+          {
+            "level": 5,
+            "line": {"text": "Auf dem Zettel steht: „Die passende liegt unter der Bank am Tuchstand.“"},
+            "touchesTarget": true
+          },
+          {
+            "level": 6,
+            "line": {"text": "Geh zum Tuchstand und sieh unter der Bank nach."},
+            "touchesTarget": true
+          }
+        ],
+        "feedback": {
+          "ok": {"text": "Die passt. Damit hält der Rahmen wieder."},
+          "retry": {"text": "In der Kiste liegen Nägel. Wo hat jemand die Klemme hingelegt?"}
+        }
+      }
+    ],
+    "review": {"target": "de-localizacao-unter", "rule": "oferecer_quando_due"}
+  },
+  "media": [
+    {
+      "v": 1,
+      "id": "roteiro-de-a0",
+      "version": 1,
+      "kind": "audio",
+      "origin": {
+        "sourceId": "roteiro-proprio-fixture",
+        "itemId": "de-a0",
+        "authors": [],
+        "title": "Recado da bancada, gravação pendente"
+      },
+      "rights": {"status": "pendente", "adaptations": []},
+      "delivery": {"mode": "local"}
+    },
+    {
+      "v": 1,
+      "id": "roteiro-de-b1",
+      "version": 1,
+      "kind": "audio",
+      "origin": {
+        "sourceId": "roteiro-proprio-fixture",
+        "itemId": "de-b1",
+        "authors": [],
+        "title": "Recado da bancada, gravação pendente"
+      },
+      "rights": {"status": "pendente", "adaptations": []},
+      "delivery": {"mode": "local"}
+    }
+  ],
+  "cases": [
+    {
+      "id": "texto-a0",
+      "setup": {"lang": "de", "band": "A0", "byModality": {"read": "A0", "listen": "A0"}, "capabilities": []},
+      "variant": "de-a0",
+      "form": "texto-local",
+      "answer": "sob-banco",
+      "expect": {
+        "decision": "localizar-presilha",
+        "fact": "reserva-identificada",
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:texto-a0",
+          "qualification": "assistida",
+          "learning": {
+            "v": 1,
+            "id": "rpg:jogador-fixture:texto-a0",
+            "attempt": "jogador-fixture:texto-a0",
+            "t": 1796400480000,
+            "lang": "de",
+            "band": "A0",
+            "quest": {"id": "quadro-comunitario", "version": 1, "node": "bancada", "edge": "ler-com-glosa"},
+            "unit": "rpg:quadro-comunitario:recado-da-presilha",
+            "target": "Identificar onde está a presilha de reserva.",
+            "modality": "read",
+            "modalityPlanned": "listen",
+            "result": "ok",
+            "mode": "assisted",
+            "help": {"max": 4, "touchedTarget": true, "supports": ["instrucao_pt", "glosa"], "assistedEdge": true},
+            "mastery": false
+          }
+        },
+        "learningEventInput": {
+          "id": "rpg:jogador-fixture:texto-a0",
+          "t": 1796400480000,
+          "lang": "de",
+          "kind": "roleplay_turn",
+          "item": "rpg:quadro-comunitario:recado-da-presilha",
+          "modality": "read",
+          "result": "done",
+          "cefr": "A0",
+          "src": "rpg",
+          "meta": {
+            "rpg": 1,
+            "mode": "assisted",
+            "help": 4,
+            "band": "A0",
+            "quest": "quadro-comunitario@1",
+            "edge": "ler-com-glosa",
+            "outcome": "ok",
+            "sup": "instrucao_pt|glosa",
+            "attempt": "jogador-fixture:texto-a0",
+            "node": "bancada",
+            "target": "Identificar onde está a presilha de reserva.",
+            "modalityPlanned": "listen",
+            "touchedTarget": true,
+            "assistedEdge": true
+          },
+          "hints": 2
+        },
+        "r4t1ProjectionPendingReview": {"kind": "drill", "result": "done"}
+      }
+    },
+    {
+      "id": "texto-b1",
+      "setup": {"lang": "de", "band": "B1", "byModality": {"read": "B1", "listen": "B1"}, "capabilities": []},
+      "variant": "de-b1",
+      "form": "texto-local",
+      "answer": "sob-banco",
+      "expect": {
+        "decision": "localizar-presilha",
+        "fact": "reserva-identificada",
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "jogador-fixture:texto-b1",
+          "qualification": "independente",
+          "learning": {
+            "v": 1,
+            "id": "rpg:jogador-fixture:texto-b1",
+            "attempt": "jogador-fixture:texto-b1",
+            "t": 1796400481000,
+            "lang": "de",
+            "band": "B1",
+            "quest": {"id": "quadro-comunitario", "version": 1, "node": "bancada", "edge": "ler-recado"},
+            "unit": "rpg:quadro-comunitario:recado-da-presilha",
+            "target": "Identificar onde está a presilha de reserva.",
+            "modality": "read",
+            "modalityPlanned": "listen",
+            "result": "ok",
+            "mode": "independent",
+            "help": {"max": 0, "touchedTarget": false, "supports": [], "assistedEdge": false},
+            "mastery": true
+          }
+        },
+        "learningEventInput": {
+          "id": "rpg:jogador-fixture:texto-b1",
+          "t": 1796400481000,
+          "lang": "de",
+          "kind": "roleplay_turn",
+          "item": "rpg:quadro-comunitario:recado-da-presilha",
+          "modality": "read",
+          "result": "done",
+          "cefr": "B1",
+          "src": "rpg",
+          "meta": {
+            "rpg": 1,
+            "mode": "independent",
+            "help": 0,
+            "band": "B1",
+            "quest": "quadro-comunitario@1",
+            "edge": "ler-recado",
+            "outcome": "ok",
+            "attempt": "jogador-fixture:texto-b1",
+            "node": "bancada",
+            "target": "Identificar onde está a presilha de reserva.",
+            "modalityPlanned": "listen",
+            "touchedTarget": false,
+            "assistedEdge": false
+          }
+        },
+        "r4t1ProjectionPendingReview": {"kind": "drill", "result": "ok"}
+      }
+    }
+  ]
+}

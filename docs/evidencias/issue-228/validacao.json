@@ -1,0 +1,220 @@
+{
+  "revisao": "a0f5e6caf860a6dc9cfc14f1d8c3943f0bb2226e",
+  "node": "v24.23.0",
+  "validate": {
+    "A0": {
+      "ok": true,
+      "erros": [],
+      "estados": 257
+    },
+    "B1": {
+      "ok": true,
+      "erros": [],
+      "estados": 257
+    }
+  },
+  "comparacao": {
+    "nos": 9,
+    "passagens": 30,
+    "iguaisSemAlvo": true,
+    "alvosDiferentes": [
+      "ouvir-pedido",
+      "ouvir-pedido-ajuda",
+      "vizinho",
+      "vizinho-ajuda",
+      "banca",
+      "banca-ajuda",
+      "troca-sued",
+      "troca-sued-ajuda",
+      "compra-sued",
+      "compra-sued-ajuda",
+      "favor-sued",
+      "favor-sued-ajuda",
+      "aviso",
+      "aviso-ajuda",
+      "bilhete",
+      "laurent",
+      "laurent-ajuda",
+      "theo",
+      "theo-ajuda",
+      "receita",
+      "receita-ajuda"
+    ]
+  },
+  "percursos": [
+    {
+      "rota": "troca",
+      "faixa": "A0",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "rota": "troca",
+      "faixa": "B1",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "rota": "compra",
+      "faixa": "A0",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "erdbeeren": 2,
+        "euro": 2,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 2,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "rota": "compra",
+      "faixa": "B1",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "erdbeeren": 2,
+        "euro": 2,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 2,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "rota": "favor",
+      "faixa": "A0",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "erdbeeren": 2,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 2,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "rota": "favor",
+      "faixa": "B1",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "erdbeeren": 2,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 2,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "rota": "descoberta",
+      "faixa": "A0",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "erdbeeren": 2,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "rota": "descoberta",
+      "faixa": "B1",
+      "passagens": 9,
+      "inventarioFinal": {
+        "notiz-fr": 1,
+        "erdbeeren": 2,
+        "karte-breisgau": 1
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    }
+  ],
+  "contraexemplos": {
+    "softlock": {
+      "ok": false,
+      "erros": [
+        "softlock: sem caminho até o final a partir de preso, inicio, escolha"
+      ],
+      "estados": 7
+    },
+    "viagemSemVolta": {
+      "ok": true,
+      "erros": [],
+      "estados": 3
+    }
+  }
+}

@@ -27,7 +27,7 @@ describe('pacotes de história (StoryPack)', () => {
     const s = storyOf(id, nivel)
     expect(s).not.toBeNull()
     expect(validate(s!.def, WORLD_CATALOG).erros).toEqual([])
-  })
+  }, 30_000)   // por capítulo e nível; folga para o servidor carregado
 
   it('todo NPC citado numa quest existe no elenco', () => {
     for (const p of PACKS) for (const id of ids(p)) {

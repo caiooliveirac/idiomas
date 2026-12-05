@@ -1,0 +1,202 @@
+{
+  "contexto": {},
+  "estadoInicial": {
+    "regiao": "de-altstadt",
+    "run": {
+      "quest": "piloto-mapa",
+      "version": 1,
+      "no": "markt",
+      "flags": [],
+      "checkpoint": "markt",
+      "ajuda": {},
+      "evidencias": [],
+      "terminada": false
+    },
+    "inv": {
+      "items": {},
+      "ops": []
+    }
+  },
+  "passagensAplicadas": [
+    "ouvir-pedido-ajuda",
+    "ir-antiquario",
+    "aviso-ajuda",
+    "fundkiste",
+    "bilhete-ajuda",
+    "viajar-fr",
+    "theo-ajuda",
+    "volta",
+    "montar"
+  ],
+  "acoes": [
+    {
+      "passagem": "ouvir-pedido-ajuda",
+      "ok": true,
+      "no": "pedido",
+      "evidencia": {
+        "edge": "ouvir-pedido-ajuda",
+        "lingua": "de",
+        "modalidade": "ouvir",
+        "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem",
+        "tipo": "assistida"
+      }
+    },
+    {
+      "passagem": "ir-antiquario",
+      "ok": true,
+      "no": "antiquario",
+      "evidencia": null
+    },
+    {
+      "passagem": "aviso-ajuda",
+      "ok": true,
+      "no": "antiquario",
+      "evidencia": {
+        "edge": "aviso-ajuda",
+        "lingua": "de",
+        "modalidade": "ler",
+        "alvo": "achar no aviso a palavra \"Fundkiste\" e a seta",
+        "tipo": "assistida"
+      }
+    },
+    {
+      "passagem": "fundkiste",
+      "ok": true,
+      "no": "pedido2",
+      "evidencia": null
+    },
+    {
+      "passagem": "bilhete-ajuda",
+      "ok": true,
+      "no": "pedido2",
+      "evidencia": null
+    },
+    {
+      "passagem": "viajar-fr",
+      "ok": true,
+      "no": "fr-praca",
+      "evidencia": null
+    },
+    {
+      "passagem": "theo-ajuda",
+      "ok": true,
+      "no": "fr-com",
+      "evidencia": {
+        "edge": "theo-ajuda",
+        "lingua": "fr",
+        "modalidade": "ouvir",
+        "alvo": "entender \"Elle est au marché\" com a imagem do mercado",
+        "tipo": "assistida"
+      }
+    },
+    {
+      "passagem": "volta",
+      "ok": true,
+      "no": "casa",
+      "evidencia": null
+    },
+    {
+      "passagem": "montar",
+      "ok": true,
+      "no": "fim",
+      "evidencia": null
+    }
+  ],
+  "resultadoObtido": {
+    "estadoFinal": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "piloto-mapa",
+        "version": 1,
+        "no": "fim",
+        "flags": [
+          "pedido-mapa",
+          "recado-brandt",
+          "endereco-laurent"
+        ],
+        "checkpoint": "casa",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "ouvir-pedido-ajuda",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "aviso-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "achar no aviso a palavra \"Fundkiste\" e a seta",
+            "tipo": "assistida"
+          },
+          {
+            "edge": "theo-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender \"Elle est au marché\" com a imagem do mercado",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "inv": {
+        "items": {
+          "notiz-fr": 1,
+          "erdbeeren": 2,
+          "karte-breisgau": 1
+        },
+        "ops": [
+          "quest:piloto-mapa@1:pedido-yilmaz",
+          "quest:piloto-mapa@1:karte-sued",
+          "quest:piloto-mapa@1:carte-ouest",
+          "montar:mapa-breisgau"
+        ]
+      }
+    },
+    "evidenciasPorLingua": {
+      "de": {
+        "independente": 0,
+        "assistida": 2
+      },
+      "fr": {
+        "independente": 0,
+        "assistida": 1
+      }
+    },
+    "modoDoEnsaio": "texto em Node, sem interface",
+    "textosLocais": [
+      {
+        "passagem": "ouvir-pedido-ajuda",
+        "lingua": "de",
+        "faixa": "A0",
+        "texto": "Hallo! Bitte, helfen Sie mir? Meine Karte … ein Stück fehlt.",
+        "glosa": "Olá! Por favor, você me ajuda? Meu mapa… falta um pedaço."
+      },
+      {
+        "passagem": "aviso-ajuda",
+        "lingua": "de",
+        "faixa": "A0",
+        "texto": "Geschlossen. Die Karte ist in der Kiste an der Tür.",
+        "glosa": "Fechado. O mapa está na caixa junto à porta."
+      },
+      {
+        "passagem": "bilhete-ajuda",
+        "lingua": "fr",
+        "faixa": "A0",
+        "texto": "Boulangerie Laurent, place Saint-Claire. Merci ! Claire",
+        "glosa": "Padaria Laurent, praça Saint-Claire. Obrigada! Claire"
+      },
+      {
+        "passagem": "theo-ajuda",
+        "lingua": "fr",
+        "faixa": "A0",
+        "texto": "Maman est au marché. Voilà la carte !",
+        "glosa": "A mamãe está na feira. Aqui está o mapa!"
+      }
+    ],
+    "chamadasFetch": 0
+  },
+  "resultadoEsperado": "Apoio local fecha a missão mesmo sem voz, IA ou saldo. Texto no lugar de escuta deve produzir leitura assistida quando avaliado."
+}

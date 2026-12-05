@@ -1,0 +1,322 @@
+{
+  "casos": [
+    {
+      "contexto": {
+        "ausentes": [
+          "frau-yilmaz",
+          "herr-brandt",
+          "mme-laurent"
+        ]
+      },
+      "estadoInicial": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "markt",
+          "flags": [],
+          "checkpoint": "markt",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": false
+        },
+        "inv": {
+          "items": {},
+          "ops": []
+        }
+      },
+      "passagensAplicadas": [
+        "vizinho",
+        "ir-antiquario",
+        "aviso-ajuda",
+        "fundkiste",
+        "bilhete",
+        "viajar-fr",
+        "theo-ajuda",
+        "volta",
+        "montar"
+      ],
+      "acoes": [
+        {
+          "passagem": "ouvir-pedido",
+          "ok": false,
+          "no": "markt",
+          "motivo": "frau-yilmaz não está aqui agora"
+        },
+        {
+          "passagem": "vizinho",
+          "ok": true,
+          "no": "pedido",
+          "evidencia": {
+            "edge": "vizinho",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o recado da vizinha de banca, com horário e motivo",
+            "tipo": "independente"
+          }
+        },
+        {
+          "passagem": "ir-antiquario",
+          "ok": true,
+          "no": "antiquario",
+          "evidencia": null
+        },
+        {
+          "passagem": "favor-sued",
+          "ok": false,
+          "no": "antiquario",
+          "motivo": "herr-brandt não está aqui agora"
+        },
+        {
+          "passagem": "aviso-ajuda",
+          "ok": true,
+          "no": "antiquario",
+          "evidencia": {
+            "edge": "aviso-ajuda",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "entender o aviso da porta e onde a peça foi deixada",
+            "tipo": "assistida"
+          }
+        },
+        {
+          "passagem": "fundkiste",
+          "ok": true,
+          "no": "pedido2",
+          "evidencia": null
+        },
+        {
+          "passagem": "bilhete",
+          "ok": true,
+          "no": "pedido2",
+          "evidencia": {
+            "edge": "bilhete",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+            "tipo": "independente"
+          }
+        },
+        {
+          "passagem": "viajar-fr",
+          "ok": true,
+          "no": "fr-praca",
+          "evidencia": null
+        },
+        {
+          "passagem": "laurent",
+          "ok": false,
+          "no": "fr-praca",
+          "motivo": "mme-laurent não está aqui agora"
+        },
+        {
+          "passagem": "theo-ajuda",
+          "ok": true,
+          "no": "fr-com",
+          "evidencia": {
+            "edge": "theo-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender onde a mãe está e o que ela deixou combinado",
+            "tipo": "assistida"
+          }
+        },
+        {
+          "passagem": "volta",
+          "ok": true,
+          "no": "casa",
+          "evidencia": null
+        },
+        {
+          "passagem": "montar",
+          "ok": true,
+          "no": "fim",
+          "evidencia": null
+        }
+      ],
+      "resultadoObtido": {
+        "estadoFinal": {
+          "regiao": "de-altstadt",
+          "run": {
+            "quest": "piloto-mapa",
+            "version": 1,
+            "no": "fim",
+            "flags": [
+              "pedido-mapa",
+              "recado-brandt",
+              "endereco-laurent"
+            ],
+            "checkpoint": "casa",
+            "ajuda": {},
+            "evidencias": [
+              {
+                "edge": "vizinho",
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "entender o recado da vizinha de banca, com horário e motivo",
+                "tipo": "independente"
+              },
+              {
+                "edge": "aviso-ajuda",
+                "lingua": "de",
+                "modalidade": "ler",
+                "alvo": "entender o aviso da porta e onde a peça foi deixada",
+                "tipo": "assistida"
+              },
+              {
+                "edge": "bilhete",
+                "lingua": "fr",
+                "modalidade": "ler",
+                "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+                "tipo": "independente"
+              },
+              {
+                "edge": "theo-ajuda",
+                "lingua": "fr",
+                "modalidade": "ouvir",
+                "alvo": "entender onde a mãe está e o que ela deixou combinado",
+                "tipo": "assistida"
+              }
+            ],
+            "terminada": true
+          },
+          "inv": {
+            "items": {
+              "notiz-fr": 1,
+              "erdbeeren": 2,
+              "karte-breisgau": 1
+            },
+            "ops": [
+              "quest:piloto-mapa@1:pedido-yilmaz",
+              "quest:piloto-mapa@1:karte-sued",
+              "quest:piloto-mapa@1:carte-ouest",
+              "montar:mapa-breisgau"
+            ]
+          }
+        },
+        "evidenciasPorLingua": {
+          "de": {
+            "independente": 1,
+            "assistida": 1
+          },
+          "fr": {
+            "independente": 1,
+            "assistida": 1
+          }
+        }
+      },
+      "resultadoEsperado": "Substitutos na feira e na França, aviso no antiquário e montagem em casa."
+    },
+    {
+      "contexto": {
+        "ausentes": [
+          "frau-yilmaz",
+          "herr-meier"
+        ]
+      },
+      "estadoInicial": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "markt",
+          "flags": [],
+          "checkpoint": "markt",
+          "ajuda": {},
+          "evidencias": [],
+          "terminada": false
+        },
+        "inv": {
+          "items": {},
+          "ops": []
+        }
+      },
+      "passagensAplicadas": [],
+      "acoes": [
+        {
+          "passagem": "ouvir-pedido",
+          "ok": false,
+          "no": "markt",
+          "motivo": "frau-yilmaz não está aqui agora"
+        },
+        {
+          "passagem": "ouvir-pedido-ajuda",
+          "ok": false,
+          "no": "markt",
+          "motivo": "frau-yilmaz não está aqui agora"
+        },
+        {
+          "passagem": "vizinho",
+          "ok": false,
+          "no": "markt",
+          "motivo": "herr-meier não está aqui agora"
+        },
+        {
+          "passagem": "vizinho-ajuda",
+          "ok": false,
+          "no": "markt",
+          "motivo": "herr-meier não está aqui agora"
+        },
+        {
+          "comando": "restaurar",
+          "de": "markt",
+          "para": "markt"
+        },
+        {
+          "comando": "abandonar",
+          "de": "markt",
+          "para": "markt"
+        }
+      ],
+      "resultadoObtido": {
+        "estadoFinal": {
+          "regiao": "de-altstadt",
+          "run": {
+            "quest": "piloto-mapa",
+            "version": 1,
+            "no": "markt",
+            "flags": [],
+            "checkpoint": "markt",
+            "ajuda": {},
+            "evidencias": [],
+            "terminada": false
+          },
+          "inv": {
+            "items": {},
+            "ops": []
+          }
+        },
+        "evidenciasPorLingua": {
+          "de": {
+            "independente": 0,
+            "assistida": 0
+          },
+          "fr": {
+            "independente": 0,
+            "assistida": 0
+          }
+        },
+        "opcoes": [
+          {
+            "id": "ouvir-pedido",
+            "bloqueio": "frau-yilmaz não está aqui agora"
+          },
+          {
+            "id": "ouvir-pedido-ajuda",
+            "bloqueio": "frau-yilmaz não está aqui agora"
+          },
+          {
+            "id": "vizinho",
+            "bloqueio": "herr-meier não está aqui agora"
+          },
+          {
+            "id": "vizinho-ajuda",
+            "bloqueio": "herr-meier não está aqui agora"
+          }
+        ],
+        "bloqueadoEnquantoAmbosAusentes": true
+      },
+      "resultadoEsperado": "Passagem de contingência com as duas bancas indisponíveis."
+    }
+  ]
+}

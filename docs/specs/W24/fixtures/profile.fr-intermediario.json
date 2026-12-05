@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "rule": 1,
+  "lang": "fr",
+  "resolvedAt": 1796400000000,
+  "script": "latin",
+  "declared": { "level": "B1", "status": "maintain", "source": "usuario" },
+  "measured": {
+    "leitura": { "x": 3.4, "method": "sonda", "date": "2026-11-20", "t": 1795132800000 },
+    "escuta": { "x": 2.3, "method": "sonda", "date": "2026-11-20", "t": 1795132800000 }
+  },
+  "lexicon": { "entries": 1240, "informative": true },
+  "history": { "profileDoc": true, "events": 812, "lastT": 1796313600000 },
+  "band": "B1",
+  "byModality": { "read": "B1", "listen": "A2", "speak": "B1", "write": "B1" },
+  "absoluteBeginner": false,
+  "confidence": "medido",
+  "supports": []
+}

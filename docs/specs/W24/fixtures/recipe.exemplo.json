@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "id": "rahmen-bauen",
+  "version": 1,
+  "kind": "fabricar",
+  "nome": "Bilderrahmen bauen",
+  "glosa": "montar uma moldura",
+  "insumos": [
+    { "item": "holzleiste", "qtd": 2, "consome": true },
+    { "item": "glasscheibe", "qtd": 1, "consome": true },
+    { "item": "leim", "qtd": 1, "consome": false }
+  ],
+  "produto": [{ "item": "bilderrahmen", "qtd": 1 }],
+  "onde": { "regiao": "de-altstadt", "lugar": "werkstatt-hof" },
+  "aprende": { "tipo": "inicial" },
+  "repete": "sempre",
+  "desbloqueia": []
+}

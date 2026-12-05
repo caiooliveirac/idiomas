@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "status": "fixture",
+  "namesStatus": "em curadoria do dono",
+  "item": {
+    "version": 1,
+    "id": "lata-natal",
+    "revision": 1,
+    "kind": "lembranca",
+    "nome": "Keksdose",
+    "glosa": "Lata de biscoitos",
+    "origem": "praca-natal",
+    "usos": [],
+    "raridade": "comum",
+    "protegido": true,
+    "unico": true
+  },
+  "inventoryLine": {
+    "iid": "lata-natal#1",
+    "op": "reward:save-natal:personagem-fixture:natal-fornada:lata-natal",
+    "t": 1796396400000,
+    "origem": {
+      "regiao": "de-freiburg",
+      "lugar": "praca-natal",
+      "quest": "natal-fornada"
+    },
+    "protegido": true
+  },
+  "ledgerEntry": {
+    "op": "reward:save-natal:personagem-fixture:natal-fornada:lata-natal",
+    "rev": 1,
+    "kind": "obter",
+    "t": 1796396400000,
+    "add": {
+      "lata-natal": 1
+    },
+    "origem": {
+      "regiao": "de-freiburg",
+      "lugar": "praca-natal",
+      "quest": "natal-fornada"
+    }
+  },
+  "receipt": {
+    "id": "reward:save-natal:personagem-fixture:natal-fornada:lata-natal",
+    "minute": 1515,
+    "edgeId": "entregar-ficha"
+  },
+  "keepsake": {
+    "version": 1,
+    "iid": "lata-natal#1",
+    "occurrenceId": "natal-freiburg-1440",
+    "acquisition": "season",
+    "story": {
+      "text": "Du hast zwei Bleche bestellt.",
+      "glossPt": "Você encomendou duas assadeiras."
+    },
+    "location": {
+      "kind": "display",
+      "point": {
+        "placeId": "casa-jogador-natal",
+        "anchorId": "estante"
+      }
+    },
+    "editionMark": "2026"
+  }
+}
