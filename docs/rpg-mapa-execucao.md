@@ -25,7 +25,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-08 | Motor de quests, 3 quests jogáveis | jogável (3 histórias, 5 com capítulos) | missões do dia W08 (`quests.ts`), cenários W06 | **esta thread** (núcleo); #168 r3r3t3/r4t3 (contratos) | ligar à praça e ao HUD |
 | RPG-09 | Aprendizagem transversal sem XP duplicado | jogável (evidência independente × assistida) | eventos W01, FSRS, recast, `xpFor` | #168 r5r5t2 | evidência assistida separada da independente |
 | RPG-10 | Diretor criativo adaptativo | pendente (depois do slice) | `director.ts`, `scenario/director.ts` | #168 r2t2 (pesquisa, PR #193) | provedor e orçamento |
-| RPG-11 | Eventos sociais, festival, dia/noite | jogável (calendário real, manhã/tarde/noite abrem rotas, Weihnachtsmarkt com reprise) | `calendar.ts` (`worldNow`: evento do dia, momento, `aberto:<id>`) | **cidade viva** | festival jogável próprio (Fasnet) |
+| RPG-11 | Eventos sociais, festival, dia/noite | jogável (Fasnet nas Beizen: reconhecer os Narren pela rotina; calendário real, manhã/tarde/noite abrem rotas, Weihnachtsmarkt com reprise) | `calendar.ts` (`worldNow`: evento do dia, momento, `aberto:<id>`) | **cidade viva** | mais festivais jogáveis (Weinfest, Mess') |
 | RPG-12 | Carreiras e patrimônio, casa | pendente (negócio próprio depois do slice) | nada | ninguém | depende de RPG-06/16 |
 | RPG-13 | Curadoria editorial de nomes e diálogos | pendente (revisão de nativo) | | #168 r4t2, r5r5t4 | revisão de falante nativo |
 | RPG-14 | Playtest com o Caio e amigos | pendente (precisa do slice publicado) | | ninguém | precisa de algo jogável (C2) |
@@ -45,7 +45,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-28 | Agência e relações entre NPCs | em andamento (iniciativa e memória; relações entre NPCs pendentes) | NPC de vínculo convida por iniciativa própria e lembra de recusa e reencontro (`bonds.ts`) | **esta thread** (iniciativa); #168 r6r6t3/t6 | relações entre NPCs, desejos e reparação |
 | RPG-29 | Identidade persistente de NPC | em andamento (âncoras com corpo na thread 3D) | NPC Meshy com voz `npc:<id>` | #168 r7r7t2/t4; thread de vozes | âncora × residente × visitante |
 | RPG-30 | Pacotes de profissão e qualidade de conversa | pendente (pacote de profissão: astrônomo) | frases reais Tatoeba por NPC | #168 r7r7t3/t5 | |
-| RPG-31 | Calendário cultural (Fasnet, Natal) | jogável (Weihnachtsmarkt, Nikolaus, Fasnet pela Páscoa, 11.11, Mess', Weinfest, Münstermarkt; fontes no código) | `calendar.ts` (fontes FWTM, Narrenzunft) | **cidade viva**; #168 r7r7t1 (pesquisa usada) | pacote de festival jogável (`packs/festival-*.ts`) |
+| RPG-31 | Calendário cultural (Fasnet, Natal) | jogável (Fasnet em `packs/festival-fasnet.ts`; Weihnachtsmarkt, Nikolaus, Fasnet pela Páscoa, 11.11, Mess', Weinfest, Münstermarkt; fontes no código) | `calendar.ts` (fontes FWTM, Narrenzunft) | **cidade viva**; #168 r7r7t1 (pesquisa usada) | overlay 3D da Fasnet; Weinfest e Mess' jogáveis |
 
 ## Frentes do sandbox e divisão de arquivos (desde 04/12, 21h45)
 
@@ -111,7 +111,7 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-12 Negócios e patrimônio | pendente | venda ao antiquário já existe; negócio próprio depois |
 | DC-13 Níveis, skills, reputação | jogável (skills, equipamento, confiança do Brandt); pendente (classes, reputação ampla) | `skills.ts` (efeito testado em `bancada.test.ts`), lupa e carteirinha do arquivo como equipamento; pareceres certos sobem a taxa (clientes fiéis) |
 | DC-14 Relações e vida | jogável | `bonds.ts`, Frau Keller e Luna |
-| DC-15 Eventos e temporadas | jogável | aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
+| DC-15 Eventos e temporadas | jogável | "Narri – Narro na Beize" (`packs/festival-fasnet.ts`, Aufsagen alemânico); aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
 | DC-16 História viva | em andamento | medidas de pão no Münster (fato real) no mistério do pão; capítulo de 1120 ou 1845 a seguir (fontes na #168) |
 | DC-17 Cidade que gera acontecimentos | jogável | mural semanal determinístico e novidades desde a última visita (`acontecimentos.ts`); "A gata da Frau Sommer" (`packs/cidade-minka.ts`), em que conhecer a rotina da cidade abre atalho |
 | DC-18 Diretor adaptativo | pendente | depois de 3 histórias escritas à mão (para ter o formato) |
