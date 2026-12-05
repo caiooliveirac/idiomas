@@ -41,6 +41,20 @@ describe('contabilização CDP (#370)', () => {
     expect(r.terminar()).toMatchObject({ requisicoes: 0, bytesTransferidos: 0, semInicio: [] })
   })
 
+  it('registra erro HTTP sem loadingFinished, sem confundir parcial com transferência concluída', async () => {
+    const r = new Rede()
+    r.iniciar()
+    r.evento('p', 'page', 'Network.requestWillBeSent',
+      { requestId: '1', request: { url: 'http://localhost/api/corpus', method: 'GET' } })
+    r.evento('p', 'page', 'Network.responseReceived',
+      { requestId: '1', response: { status: 503, encodedDataLength: 250 } })
+    r.evento('p', 'page', 'Network.dataReceived', { requestId: '1', encodedDataLength: 10 })
+    r.ultimo = performance.now() - 2000
+    await r.estabilizar()
+    expect(r.terminar()).toMatchObject({ requisicoes: 1, bytesTransferidos: 0, httpErros: 1,
+      semFim: 1, bytesParciaisForaDoTotal: 260 })
+  })
+
   it('mediana e pior usam exatamente 3 rodadas, não o primeiro valor ou média', () => {
     expect(estatistica([300, 200, 750])).toEqual({ mediana: 300, pior: 750 })
     expect(() => estatistica([200, 300])).toThrow()

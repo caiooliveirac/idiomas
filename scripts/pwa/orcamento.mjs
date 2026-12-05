@@ -25,7 +25,11 @@ export function arquivosShell(manifest) {
     if (typeof path !== 'string' || !path.trim()) throw new Error('Ícone sem src no manifest')
     const url = new URL(path, origem)
     if (url.origin !== origem || url.search || url.hash) throw new Error(`Ícone inválido para o shell: ${path}`)
-    return decodeURIComponent(url.pathname.slice(1))
+    const name = decodeURIComponent(url.pathname.slice(1))
+    if (name.includes('\\') || name.split('/').some(part => !part || part === '.' || part === '..')) {
+      throw new Error(`Caminho inválido para o shell: ${path}`)
+    }
+    return name
   })
   return [...new Set(['index.html', 'manifest.webmanifest', ...paths])].sort()
 }

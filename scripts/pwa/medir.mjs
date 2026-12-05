@@ -15,7 +15,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { medirBytes } from './orcamento.mjs'
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url))
-const TIMEOUT = 60_000
+const TIMEOUT = 120_000
 const SILENCIO_MS = 1500
 const RODADAS = 3
 const perfis = [
@@ -59,7 +59,7 @@ export class Rede {
     this.registros = []
     this.ignoradas = new Set()
     this.semInicio = []
-    this.ultimo = performance.now()
+    this.inicio = this.ultimo = performance.now()
   }
   evento(sessao, alvo, metodo, p) {
     if (!this.ativa || !metodo.startsWith('Network.')) return
@@ -75,7 +75,7 @@ export class Rede {
         if (!http(p.request.url)) { this.ignoradas.add(id); return }
         this.ignoradas.delete(id)
         r = { alvo, url: p.request.url, metodo: p.request.method, tipo: p.type, disco: false, memoria: false,
-          sw: false, fonteSW: null, status: null, fim: 'pendente', encodedDataLength: null }
+          sw: false, fonteSW: null, status: null, fim: 'pendente', encodedDataLength: null, parcialCDP: 0 }
         this.registros.push(r)
         this.pendentes.set(id, r)
         break
@@ -85,11 +85,15 @@ export class Rede {
       case 'Network.responseReceived':
         if (r) {
           r.status = p.response.status
+          r.parcialCDP = Math.max(0, p.response.encodedDataLength || 0)
           r.tipo = p.type
           r.disco = !!p.response.fromDiskCache
           r.sw = !!p.response.fromServiceWorker
           r.fonteSW = p.response.serviceWorkerResponseSource ?? null
         }
+        break
+      case 'Network.dataReceived':
+        if (r) r.parcialCDP += Math.max(0, p.encodedDataLength || 0)
         break
       case 'Network.loadingFinished':
       case 'Network.loadingFailed':
@@ -110,13 +114,28 @@ export class Rede {
     if (r) this.ultimo = performance.now()
   }
   async estabilizar() {
-    await esperar(() => this.pendentes.size === 0 && performance.now() - this.ultimo >= SILENCIO_MS,
-      'rede CDP sem pendências e silenciosa')
+    // Fetch de erro HTTP pode não ser consumido pelo app (ex. corpus 503 ou
+    // manifesto HD 404). Chromium então emite responseReceived, mas não
+    // loadingFinished, mesmo minutos depois. Não inventar bytes nem bloquear
+    // a medição indefinidamente: manter o HTTP e o parcial CDP no laudo.
+    // Uma resposta bem-sucedida ou sem status ainda pendente continua erro.
+    try {
+      await esperar(() => [...this.pendentes.values()].every(r => r.status >= 400) &&
+        performance.now() - this.ultimo >= SILENCIO_MS, 'rede CDP sem pendências de sucesso e silenciosa')
+      for (const [id, r] of this.pendentes) {
+        r.fim = 'sem-loadingFinished'
+        r.erro = 'HTTP de erro sem conclusão CDP na janela observada'
+        this.pendentes.delete(id)
+      }
+    } catch (error) {
+      console.error('CDP pendentes:', [...this.pendentes.values()])
+      throw error
+    }
   }
   terminar() {
     assert.equal(this.pendentes.size, 0, 'Medição de rede incompleta')
     this.ativa = false
-    return { ...resumirRede(this.registros), semInicio: this.semInicio, recursos: this.registros }
+    return { janelaMs: performance.now() - this.inicio, ...resumirRede(this.registros), semInicio: this.semInicio, recursos: this.registros }
   }
 }
 
@@ -144,6 +163,10 @@ export function resumirRede(registros) {
     requisicoesRede,
     bytesTransferidos,
     falhas: registros.filter(r => r.fim === 'falhou').length,
+    httpErros: registros.filter(r => r.status >= 400).length,
+    semFim: registros.filter(r => r.fim === 'sem-loadingFinished').length,
+    bytesParciaisForaDoTotal: registros.filter(r => !r.sw && r.fim !== 'completa')
+      .reduce((sum, r) => sum + (r.parcialCDP ?? 0), 0),
     redirects: registros.filter(r => r.fim === 'redirect').length,
     porFonte,
   }
@@ -157,7 +180,7 @@ async function observarCDP(perfil, rede) {
   const [port, path] = readFileSync(join(perfil, 'DevToolsActivePort'), 'utf8').trim().split('\n')
   const ws = new WebSocket(`ws://127.0.0.1:${port}${path}`)
   await once(ws, 'open')
-  let seq = 0, erro
+  let seq = 0, erro, fechando = false
   const comandos = new Map(), alvos = new Map()
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++seq
@@ -166,11 +189,13 @@ async function observarCDP(perfil, rede) {
       reject(new Error(`CDP não respondeu: ${method}`))
     }, 15_000)
     comandos.set(id, { resolve, reject, timer })
-    ws.send(JSON.stringify({ id, method, params, sessionId }))
+    try { ws.send(JSON.stringify({ id, method, params, sessionId })) }
+    catch (error) { comandos.delete(id); clearTimeout(timer); reject(error) }
   })
   const falhou = error => { erro ??= error }
   ws.addEventListener('error', () => falhou(new Error('Conexão CDP interrompida')))
   ws.addEventListener('close', () => {
+    if (!fechando) falhou(new Error('Conexão CDP fechada inesperadamente'))
     for (const c of comandos.values()) { clearTimeout(c.timer); c.reject(new Error('CDP fechado')) }
     comandos.clear()
   })
@@ -207,7 +232,7 @@ async function observarCDP(perfil, rede) {
       return pages.length && pages.every(a => a.pronto)
     }, 'CDP conectado à página'),
     conferir: () => { if (erro) throw erro },
-    fechar: () => ws.close(),
+    fechar: () => { fechando = true; ws.close() },
   }
 }
 
@@ -289,13 +314,22 @@ async function primeiraTarefa(page) {
 }
 
 async function primeiroQuadro(page) {
-  const canvas = page.locator('section.hud-full canvas[aria-label*="cidade em 3D"]')
-  await canvas.waitFor({ state: 'visible' })
-  await page.waitForFunction(() => window.__medirQuadro?.apresentadoMs != null, null, { timeout: TIMEOUT })
-  await page.getByText('Montando a cidade…', { exact: true }).waitFor({ state: 'hidden' })
-  await page.getByRole('button', { name: 'Menu do jogo', exact: true }).click({ trial: true })
-  const tempoMs = await page.evaluate(() => performance.now())
-  return { tempoMs, quadro: await page.evaluate(() => window.__medirQuadro) }
+  // Uma única espera no renderer evita acrescentar vários round-trips e
+  // quadros caros de software à marca de tempo. Não aceita o fallback 2.5D.
+  const resultado = await page.waitForFunction(() => {
+    const quadro = window.__medirQuadro
+    const canvas = document.querySelector('section.hud-full canvas[aria-label*="cidade em 3D"]')
+    const menu = document.querySelector('button[aria-label="Menu do jogo"]')
+    if (!quadro?.apresentadoMs || !canvas || !menu || menu.disabled) return false
+    if ([...document.querySelectorAll('span')].some(el => el.textContent === 'Montando a cidade…')) return false
+    const r = canvas.getBoundingClientRect(), style = getComputedStyle(canvas)
+    if (r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= innerHeight ||
+        style.visibility !== 'visible' || style.display === 'none') return false
+    const m = menu.getBoundingClientRect()
+    if (!menu.contains(document.elementFromPoint(m.x + m.width / 2, m.y + m.height / 2))) return false
+    return { tempoMs: performance.now(), quadro }
+  }, null, { timeout: TIMEOUT, polling: 50 })
+  return resultado.jsonValue()
 }
 
 async function cacheVerificado(page, site, versao, shell, origem) {
@@ -326,9 +360,10 @@ async function visitar({ page, cdp, rede, url, rota, site, versao, shell, origem
   const response = await page.goto(url, { waitUntil: 'commit', timeout: TIMEOUT })
   assert.equal(response?.status(), 200, url)
   const marco = rota === 'hoje' ? await primeiraTarefa(page) : await primeiroQuadro(page)
+  console.log(`  ${quente ? 'quente' : 'frio'} ${url} · marco ${marco.tempoMs.toFixed(0)} ms`)
   assert.equal(await page.evaluate(() => location.hash), '#' + rota)
   if (site) assert.equal(await page.locator('meta[name="idiomas-build"]').getAttribute('content'), versao)
-  const viewportCSS = await page.evaluate(() => ({ largura: innerWidth, altura: innerHeight, dpr: devicePixelRatio }))
+  const viewportCSS = await page.evaluate(() => ({ largura: innerWidth, altura: innerHeight, dpr: devicePixelRatio, concorrencia: navigator.hardwareConcurrency, toque: matchMedia('(pointer: coarse)').matches }))
   const cache = await cacheVerificado(page, site, versao, shell, origem)
   await rede.estabilizar()
   cdp.conferir()
@@ -343,7 +378,7 @@ async function visitar({ page, cdp, rede, url, rota, site, versao, shell, origem
   return { ...marco, viewportCSS, cache, rede: redeAferida, erros, console: consoleErros }
 }
 
-async function par({ chromium, executablePath, perfil, modo, rota, origem, versao, shell }) {
+export async function par({ chromium, executablePath, perfil, modo, rota, origem, versao, shell }) {
   const dir = mkdtempSync(join(tmpdir(), 'idiomas-medir-'))
   let context, cdp
   try {
@@ -374,13 +409,16 @@ async function par({ chromium, executablePath, perfil, modo, rota, origem, versa
       await page.waitForURL(/#cards$/)
       await page.getByRole('button', { name: 'Virar', exact: true }).waitFor({ state: 'visible' })
       await page.getByText(/Die .*Lampe.* ist hell/).first().waitFor({ state: 'visible' })
+      assert.deepEqual(quente.erros, [], 'Exceções depois de abrir o card')
       quente.cliqueConfirmado = true
     }
     return { frio, quente }
+  } catch (error) {
+    console.error(`Par ${modo.nome} / ${perfil.nome} / #${rota} falhou:`, error.message)
+    throw error
   } finally {
     cdp?.fechar()
-    await context?.close()
-    rmSync(dir, { recursive: true, force: true })
+    try { await context?.close() } finally { rmSync(dir, { recursive: true, force: true }) }
   }
 }
 
@@ -401,6 +439,13 @@ function tabela(resultados) {
         quadroMs: rota === 'jogar' ? stat(a => a.quadro.apresentadoMs) : null,
         requisicoes: stat(a => a.rede.requisicoes), requisicoesRede: stat(a => a.rede.requisicoesRede),
         bytesTransferidos: stat(a => a.rede.bytesTransferidos),
+        bytesPagina: stat(a => Object.entries(a.rede.porFonte).filter(([k]) => k.startsWith('page:'))
+          .reduce((n, [, v]) => n + v.bytesTransferidos, 0)),
+        bytesWorker: stat(a => Object.entries(a.rede.porFonte).filter(([k]) => k.startsWith('service_worker:'))
+          .reduce((n, [, v]) => n + v.bytesTransferidos, 0)),
+        semFim: stat(a => a.rede.semFim),
+        bytesParciais: stat(a => a.rede.bytesParciaisForaDoTotal),
+        httpErros: stat(a => a.rede.httpErros),
         swCache: stat(a => a.rede.porFonte['pagina-via-sw:cache-storage']?.requisicoes ?? 0),
         swRede: stat(a => a.rede.porFonte['pagina-via-sw:network']?.requisicoes ?? 0),
         cacheHTTP: stat(a => Object.entries(a.rede.porFonte).filter(([k]) => /:(disco|memoria|http-cache)$/.test(k)).reduce((n, [, v]) => n + v.requisicoes, 0)),
@@ -417,7 +462,9 @@ function markdown(r) {
     '# #370 · Peso e tempo do build (#366 / M1)',
     '',
     `Execução: ${r.data} (UTC); versão do site D-86: \`${r.versao}\`.`,
+    `Duração da execução: ${(r.duracaoMs / 1000).toFixed(1)} s, fim ${r.fim}.`,
     `Máquina: ${r.maquina.cpu}; ${r.maquina.cpusDisponiveis} CPUs disponíveis; ${r.maquina.memoriaMiB} MiB; ${r.maquina.so}; Node ${r.maquina.node}; Chromium ${r.chromium}; Playwright Core ${r.playwright}. WebGL por software (SwiftShader), não FPS de aparelho físico.`,
+    `Limites cgroup: cpu.max=${r.maquina.cgroupCpu ?? 'n/d'}; memory.max=${r.maquina.cgroupMemoria ?? 'n/d'} bytes.`,
     '',
     'Comando (com build previamente gerado):',
     '~~~sh', r.comando, '~~~', '',
@@ -425,16 +472,16 @@ function markdown(r) {
     ...Object.entries(r.bytes).map(([k, v]) => `| ${k} | ${v} |`), '',
     '## Método e escopo',
     '- 3 pares independentes por modo, viewport e rota. Cada par começa com um perfil Chromium descartável, cache vazio e um card alemão inventado vencido. Segunda visita: nova aba no mesmo perfil (sem bypass do cache); sem avaliar a revisão. Site com SW ativo e shell conferido pela lista real de entradas; Artifact local, não o publicado, sem SW e sem simular capacidades.',
-    '- Entradas diretas #hoje e #jogar; cada uma tem seu próprio par frio/quente, portanto o jogo frio não herda o cache de Hoje. Tempos em ms do navigationStart (performance.now). Hoje: primeira tarefa de revisão visível, estável, habilitada e recebendo eventos (trial click com scroll); clique real na segunda visita abre o card e o botão Virar, depois da medição. Jogo: canvas 3D visível com draw call no framebuffer padrão, pixels não uniformes e rAF subsequente, montagem encerrada e menu acionável. Nenhum tempo é o evento load.',
-    '- Rede: janela desde antes da navegação até o marco, instalação do SW (no site) e 1500 ms de silêncio sem pendências. CDP Network.loadingFinished.encodedDataLength dos alvos página e service_worker, incluindo cabeçalhos contabilizados pelo Chromium, não tamanho decodificado do corpo. Respostas entregues pelo SW à página não são somadas de novo; os fetches de rede do próprio worker são contados. HTTP cache pode ter zero bytes; revalidação com bytes conta. Requisições HTTP(S) incluem falhas e redirects; bytes só de conclusões observáveis. Download/atualização do script do SW pelo processo do navegador e bytes de requisições incompletas/redirects sem loadingFinished podem não ser atribuíveis pelo CDP; registros sem início não entram no total. Não é captura de pacotes TLS/TCP.',
+    '- Entradas diretas #hoje e #jogar; cada uma tem seu próprio par frio/quente, portanto o jogo frio não herda o cache de Hoje. Tempos em ms do navigationStart (performance.now). Hoje: primeira tarefa de revisão visível, estável, habilitada e recebendo eventos (trial click com scroll); clique real na segunda visita abre o card e o botão Virar, depois da medição. Jogo: canvas 3D visível com draw call no framebuffer padrão, pixels não uniformes e rAF subsequente, montagem encerrada e centro do menu recebendo eventos (hit-test). Nenhum tempo é o evento load.',
+    '- Rede: janela desde antes da navegação até o marco, instalação do SW (no site) e 1500 ms de silêncio sem requisições de sucesso pendentes. CDP Network.loadingFinished.encodedDataLength dos alvos página e service_worker, incluindo cabeçalhos contabilizados pelo Chromium, não tamanho decodificado do corpo. Respostas entregues pelo SW à página não são somadas de novo; os fetches de rede do próprio worker são contados. HTTP cache pode ter zero bytes; revalidação com bytes conta. Requisições HTTP(S) incluem as entregas lógicas à página e os fetches do worker (dois alvos CDP), falhas e redirects; bytes só de conclusões observáveis. Fetches com HTTP de erro sem loadingFinished após a janela são registrados como sem fim, com bytes parciais CDP à parte (fora do total). Download/atualização do script do SW pelo processo do navegador e bytes de requisições incompletas/redirects sem loadingFinished podem não ser atribuíveis pelo CDP; registros sem início não entram no total. Não é captura de pacotes TLS/TCP.',
     '- Site inicial = soma dos arquivos únicos pré-cacheados no install do SW, não toda a transferência de primeira visita; não inclui sw.js nem packs/fontes/mundo sob demanda. O JSON guarda a lista, as requisições individuais, fontes, erros e contagem sem início.',
     '- Servidor local sem compressão/latência de produção, fontes externas reais, sem throttling, celular emulado (390×844, toque). O Artifact local não contém a meta viewport que o host real acrescenta; o JSON registra o viewport CSS observado. O perfil é frio para o navegador, não para o cache de arquivos do SO.',
     '',
     '## Tabelas · mediana / pior (3 rodadas por linha)',
     '',
-    '| Modo | Perfil | Entrada | Cache | Tela utilizável (ms) | Quadro desenhado/apresentável (ms) | Requisições CDP | Req. com bytes | Bytes transferidos | SW Cache Storage (req.) | SW via rede (req.) | Cache HTTP (req.) |',
-    '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
-    ...r.tabela.map(a => `| ${a.modo} | ${a.perfil} | ${a.rota} | ${a.condicao} | ${fmt(a.tempoMs)} | ${fmt(a.quadroMs)} | ${fmt(a.requisicoes)} | ${fmt(a.requisicoesRede)} | ${fmt(a.bytesTransferidos)} | ${fmt(a.swCache)} | ${fmt(a.swRede)} | ${fmt(a.cacheHTTP)} |`),
+    '| Modo | Perfil | Entrada | Cache | Tela utilizável (ms) | Quadro desenhado/apresentável (ms) | Requisições CDP | Req. com bytes | Bytes transferidos | Página/rede (B) | Worker/rede (B) | HTTP sem fim | Parciais fora (B) | SW Cache Storage (req.) | SW via rede (req.) | Cache HTTP (req.) |',
+    '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    ...r.tabela.map(a => `| ${a.modo} | ${a.perfil} | ${a.rota} | ${a.condicao} | ${fmt(a.tempoMs)} | ${fmt(a.quadroMs)} | ${fmt(a.requisicoes)} | ${fmt(a.requisicoesRede)} | ${fmt(a.bytesTransferidos)} | ${fmt(a.bytesPagina)} | ${fmt(a.bytesWorker)} | ${fmt(a.semFim)} | ${fmt(a.bytesParciais)} | ${fmt(a.swCache)} | ${fmt(a.swRede)} | ${fmt(a.cacheHTTP)} |`),
     '', 'Valores individuais e diagnóstico: [medicao.json](medicao.json).', '', marcador, '',
   ].join('\n')
 }
@@ -459,12 +506,16 @@ async function main() {
     assert.equal(response.status, 200)
     assert.equal(hash(Buffer.from(await response.arrayBuffer())), hash(buffer), `${path} servido não é o build local`)
   }
+  const inicio = performance.now()
   const r = {
     data: new Date().toISOString(), versao, bytes, shell, sha256: { index: hash(index), artifact: hash(artifact) },
     maquina: { so: `${platform()} ${release()} ${arch()}`, cpu: cpus()[0].model, cpusDisponiveis: availableParallelism(),
-      memoriaMiB: Math.round(totalmem() / 1024 ** 2), node: process.version },
+      memoriaMiB: Math.round(totalmem() / 1024 ** 2),
+      cgroupCpu: existsSync('/sys/fs/cgroup/cpu.max') ? readFileSync('/sys/fs/cgroup/cpu.max', 'utf8').trim() : null,
+      cgroupMemoria: existsSync('/sys/fs/cgroup/memory.max') ? readFileSync('/sys/fs/cgroup/memory.max', 'utf8').trim() : null,
+      node: process.version },
     chromium: null, playwright, executablePath,
-    comando: `IDIOMAS_E2E_URL=${origem} CHROMIUM_EXECUTABLE=${executablePath} npx --yes -p playwright-core -c 'node scripts/pwa/medir.mjs'`,
+    comando: `${process.env.MEDIR_EVIDENCIAS ? 'MEDIR_EVIDENCIAS=' + process.env.MEDIR_EVIDENCIAS + ' ' : ''}IDIOMAS_E2E_URL=${origem} CHROMIUM_EXECUTABLE=${executablePath} npx --yes -p playwright-core -c 'node scripts/pwa/medir.mjs'`,
     perfis, rodadas: RODADAS, resultados: [],
   }
   const { execFileSync } = await import('node:child_process')
@@ -477,6 +528,8 @@ async function main() {
     console.log(`${rodada}/${RODADAS} ${modo.nome} · ${perfil.nome} · #${rota}: frio ${frio.tempoMs.toFixed(0)} ms / ${frio.rede.bytesTransferidos} B, quente ${quente.tempoMs.toFixed(0)} ms / ${quente.rede.bytesTransferidos} B`)
   }
   r.tabela = tabela(r.resultados)
+  r.fim = new Date().toISOString()
+  r.duracaoMs = performance.now() - inicio
   mkdirSync(saida, { recursive: true })
   const md = join(saida, 'medicao.md')
   // Preserva a revisão humana (comparação entre execuções, laudo, ADR) no
