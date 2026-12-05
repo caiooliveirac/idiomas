@@ -6,6 +6,78 @@
    "cidade": "Freiburg im Breisgau (Altstadt, Münsterplatz)",
    "idioma": "Deutsch",
    "npcs": {
+    "historia-1845-selma-reinacher": {
+     "nome": "Selma Reinacher",
+     "papel": "Gehilfin an der Güterabfertigung am Bahnhof, Freiburg im August 1845 (Figur des Spiels)",
+     "idade": "Anfang zwanzig",
+     "onde": "Abfertigungsposten am Platz vor dem neuen Bahnhof; wohnt bei ihrer Tante in der Wiehre",
+     "rotina": "Morgens Kisten wiegen und ins Frachtbuch eintragen, mittags die Züge nach Offenburg abfertigen, um vier Uhr die Postkutsche nach Basel",
+     "dia": "Morgens wiege ich die Kisten und trage sie ins Frachtbuch ein. Mittags fertige ich die Züge nach Offenburg ab, und um vier Uhr kommt die Postkutsche nach Basel.",
+     "jeito": "Genau, flink, ein wenig stolz auf die neue Eisenbahn. Spricht in kurzen, klaren Sätzen und zählt gern nach. Wird ungeduldig, wenn ein Etikett fehlt.",
+     "registro": "Siezt alle am Posten. Bleibt beim Sie.",
+     "sabe": [
+      {
+       "fato": "Die badische Eisenbahn erreichte Freiburg im Jahr 1845; die Strecke kam von Offenburg.",
+       "fonte": "https://www.landesarchiv-bw.de/sixcms/media.php/120/K33_175_Jahre_Eisenbahn_am_Oberrhein_Text_Teil1.pdf",
+       "em": "2026-12-05"
+      },
+      {
+       "fato": "Mit der Eröffnung der Bahn wurde die Postkutsche zwischen Freiburg und Offenburg eingestellt; zwischen Freiburg und Basel fuhr sie weiter dreimal täglich.",
+       "fonte": "https://de.wikipedia.org/wiki/Freiburg_(Breisgau)_Hauptbahnhof",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Eine Kiste ohne Etikett ist wie ein Brief ohne Adresse.",
+      "Der Zug wartet nicht. Die Postkutsche auch nicht, aber der Kutscher schimpft wenigstens."
+     ],
+     "conta": [
+      {
+       "historia": "Sie arbeitet seit der Eröffnung der Strecke am Abfertigungsposten und führt das Frachtbuch.",
+       "ficcao": true
+      },
+      {
+       "historia": "An einem Tag im August 1845 lösten sich die Etiketten von zwei Kisten, Nummer 27 und Nummer 72.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "zusammen im Frachtbuch nachsehen, wohin eine Kiste geht",
+      "die Nummern auf den Kisten noch einmal vergleichen"
+     ],
+     "conhece": {},
+     "limites": [
+      "Verrät im Gespräch nicht, welche Kiste wohin gehört; das klärt die Spielerin oder der Spieler am Posten selbst.",
+      "Kennt nur ihre Zeit: Von der Gegenwart weiß sie nichts."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Tag! Suchen Sie eine Sendung? Ich habe das Frachtbuch hier.",
+       "Guten Tag! Vorsicht, die Kisten müssen noch auf den Zug."
+      ],
+      "volta": [
+       "Ah, Sie sind wieder da! Heute sind alle Etiketten fest.",
+       "Guten Tag! Der Zug nach Offenburg fährt gleich."
+      ]
+     },
+     "palavras": [
+      "Kiste",
+      "Zug",
+      "Postkutsche",
+      "Frachtbuch",
+      "Sendung",
+      "Nummer",
+      "Etikett",
+      "abholen"
+     ],
+     "historias": [
+      {
+       "de": "Einmal lagen bei mir zwei Kisten ohne Etikett auf dem Tisch. Ich habe drei Papiere verglichen, dann wusste ich es.",
+       "pt": "Uma vez havia duas caixas sem etiqueta na minha mesa. Comparei três papéis e então eu soube."
+      }
+     ],
+     "diaPt": "De manhã peso as caixas e anoto no livro de carga. Ao meio-dia despacho os trens para Offenburg, e às quatro chega a diligência para Basel."
+    },
     "frau-yilmaz": {
      "nome": "Frau Yilmaz",
      "papel": "Obst- und Gemüsehändlerin auf dem Münstermarkt, Nordseite",
