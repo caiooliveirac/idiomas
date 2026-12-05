@@ -1,0 +1,5 @@
+Commit: 940346e3
+Comando: node scripts/world/feira-e2e.mjs http://127.0.0.1:4173
+
+[01] PASSOU           percurso-mundo (324775 ms) — Caminhou até Herr Brandt em WebGL por software/SwiftShader (~0.26 FPS), abriu a banca pelo NPC, investigou com erro recuperável e expôs a bússola na vitrine 3D.
+[02] PASSOU           rotas-saves-separados (148674 ms) — Rotas A (investigação grátis), B (compra € 4) e C (troca do broche) verificadas em contextos isolados, com exportação e restauração fiel em novos contextos.

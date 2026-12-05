@@ -12,7 +12,7 @@ import { pilotQuest } from './pilot'
 import { cleanBondWorld, concluir, lembrar, tick, type BondWorld } from './bonds'
 
 import { cleanSkillLog, praticar, type SkillLog } from './skills'
-import { cleanProvenance, registrar, type Provenance } from './provenance'
+import { cleanProvenance, registrar, type Origin, type Provenance } from './provenance'
 import { dkey } from '../text'
 
 export const ADVENTURE_PATH = 'rpg/aventura'
@@ -92,18 +92,48 @@ const validRun = (id: string, r: unknown): r is Run => record(r) && r.quest === 
   Array.isArray(r.evidencias) && r.evidencias.every(validEvidence) && record(r.ajuda) &&
   Object.values(r.ajuda).every(n => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 5)
 
+const validSkills = (v: unknown): v is SkillLog => record(v) &&
+  Object.values(v).every(a => Array.isArray(a) && a.every(s => typeof s === 'string'))
+const validBonds = (v: unknown): v is BondWorld => record(v) &&
+  typeof v.dia === 'number' && Number.isSafeInteger(v.dia) && v.dia >= 0 &&
+  (v.ultimaData === null || v.ultimaData === undefined || typeof v.ultimaData === 'string') &&
+  record(v.bonds) && Object.values(v.bonds).every(b =>
+    record(b) && record(b.capitulos) && record(b.feitoEm) && Array.isArray(b.memoria))
+const isOrigin = (v: unknown): v is Origin => record(v) &&
+  typeof v.quando === 'string' && typeof v.lugar === 'string' &&
+  typeof v.regiao === 'string' && typeof v.quest === 'string' && typeof v.titulo === 'string'
+const isLegacyOrigin = (v: unknown): v is { at: number; place: string; region: string; quest: string; npc?: string } => record(v) &&
+  typeof v.at === 'number' && Number.isFinite(v.at) &&
+  typeof v.place === 'string' && typeof v.region === 'string' && typeof v.quest === 'string'
+const validProvenance = (v: unknown) => record(v) && Object.values(v).every(e => isOrigin(e) || isLegacyOrigin(e))
+function normalizeProvenance(raw: unknown): Provenance {
+  if (!record(raw)) return {}
+  const out: Record<string, Origin> = {}
+  for (const [id, entry] of Object.entries(raw)) {
+    if (isOrigin(entry)) out[id] = entry
+    else if (isLegacyOrigin(entry)) out[id] = {
+      quando: dkey(new Date(entry.at)), lugar: entry.place, regiao: entry.region,
+      quest: entry.quest, titulo: entry.quest, com: typeof entry.npc === 'string' ? entry.npc : undefined,
+    }
+  }
+  return out
+}
+
 async function readSave(retry = true): Promise<AdventureSave> {
   const data = await db.get<AdventureSave>(ADVENTURE_PATH, { strict: true })
   if (data !== null) {
     if (data.v !== 1 || typeof data.revision !== 'string' || !validInventory(data.inv) ||
-        !record(data.runs) || !Object.entries(data.runs).every(([id, r]) => validRun(id, r))) {
+        !record(data.runs) || !Object.entries(data.runs).every(([id, r]) => validRun(id, r)) ||
+        (data.skills !== undefined && !validSkills(data.skills)) ||
+        (data.bonds !== undefined && !validBonds(data.bonds)) ||
+        (data.provenance !== undefined && !validProvenance(data.provenance))) {
       throw invalidSave()
     }
     if (data.skills && data.bonds && data.provenance) {
       const [arcLog, bancada, classe] = await Promise.all([
         data.arcLog ?? legacyArcLog(data.runs), data.bancada ?? loadBancada(), data.classe ?? loadClasse(),
       ])
-      return { ...data, arcLog, bancada, classe }
+      return { ...data, provenance: normalizeProvenance(data.provenance), arcLog, bancada, classe }
     }
   }
 
@@ -143,14 +173,7 @@ async function readSave(retry = true): Promise<AdventureSave> {
     if (data.skills) skills = cleanSkillLog(data.skills)
     if (data.bonds) bonds = cleanBondWorld(data.bonds)
     // Compatibilidade com o primeiro protótipo de rpg/aventura, anterior à estante e às habilidades.
-    provenance = { ...provenance, ...cleanProvenance(data.provenance) }
-    for (const [id, raw] of Object.entries(data.provenance || {})) {
-      const old = raw as unknown as { at: number; place: string; region: string; quest: string; npc?: string }
-      if (!provenance[id] && Number.isFinite(old.at) && old.quest && old.place && old.region) {
-        provenance = { ...provenance, [id]: { quando: dkey(new Date(old.at)), lugar: old.place,
-          regiao: old.region, quest: old.quest, titulo: old.quest, com: old.npc } }
-      }
-    }
+    provenance = { ...provenance, ...normalizeProvenance(data.provenance) }
   }
   const [arcLog, bancada, classe] = await Promise.all([
     data?.arcLog ?? legacyArcLog(runs), data?.bancada ?? loadBancada(), data?.classe ?? loadClasse(),

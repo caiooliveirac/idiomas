@@ -124,7 +124,7 @@ async function pcm16(url: string) {
 
 type Stage = 'idle' | 'permission' | 'recording' | 'sending'
 
-export function FairConversation({ memory = '', level, previous, onObservation }: { memory?: string; level?: string; previous?: Topic; onObservation: Observe }) {
+export function FairConversation({ memory = '', level, previous, busy = false, onObservation }: { memory?: string; level?: string; previous?: Topic; busy?: boolean; onObservation: Observe }) {
   const [ready, setReady] = useState(false)
   const [stage, setStage] = useState<Stage>('idle')
   const [input, setInput] = useState('')
@@ -141,12 +141,24 @@ export function FairConversation({ memory = '', level, previous, onObservation }
   const lastTopic = useRef<Topic>(previous || 'abertura')
   const observe = useRef(onObservation)
   observe.current = onObservation
+  const busyRef = useRef(busy)
+  busyRef.current = busy
+  const pendingFallback = useRef<Exclude<FallbackReason, 'texto'> | null>(null)
   // A disponibilidade da voz não bloqueia o texto. O registro é confirmado pelo mesmo
   // diário que guarda a assistência, sem criar outro documento de progresso.
   const reportFallback = (reason: Exclude<FallbackReason, 'texto'>, message: string) => {
     setVoiceMessage(message)
-    void observe.current({ fallback: reason }).catch(() => {})
+    if (busyRef.current) { pendingFallback.current = reason; return }
+    void observe.current({ fallback: reason }).then(ok => {
+      if (!ok && !pendingFallback.current) pendingFallback.current = reason
+    }).catch(() => {})
   }
+  useEffect(() => {
+    if (busy || !pendingFallback.current) return
+    const reason = pendingFallback.current
+    pendingFallback.current = null
+    void observe.current({ fallback: reason }).catch(() => {})
+  }, [busy])
   const clearTimer = () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
   const cancel = () => {
     sequence.current++
@@ -162,6 +174,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
     const ac = new AbortController()
     setLine(brandtReply('', memory, level))
     setSaid(''); setTranslated(false); setStatus(''); setVoiceMessage(''); setStage('idle'); setReady(false)
+    pendingFallback.current = null
     lastTopic.current = previous || 'abertura'
     void fairVoiceStatus({
       site: speakHere(), microphone: canRecord(),
@@ -180,13 +193,13 @@ export function FairConversation({ memory = '', level, previous, onObservation }
   }
 
   const answer = async (text: string, source: 'texto' | 'stt') => {
-    if (!text.trim()) return
+    if (!text.trim() || busyRef.current) return
     const id = sequence.current
     const reply = await confirmedConversationTurn(text, memory, level, lastTopic.current, source, observe.current)
     if (id !== sequence.current) return
     if (!reply) {
       setInput(text)
-      setStatus('O diário não conseguiu registrar a pista. Toque em Dizer para repetir sua fala.')
+      setStatus('O diário não conseguiu registrar a conversa. Toque em Dizer para repetir sua fala.')
       return
     }
     if (facts.includes(reply.topic)) {
@@ -263,7 +276,7 @@ export function FairConversation({ memory = '', level, previous, onObservation }
       <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); cancel(); setStage('idle'); setStatus(''); void answer(input, 'texto') }}>
         <label className="grid flex-1 gap-1"><span className="text-[13px]">Sua fala</span>
           <input maxLength={400} value={input} lang="de" onChange={e => setInput(e.target.value)} placeholder="Welches Glas passt?" /></label>
-        <button type="submit" className="btn sm self-end" disabled={!input.trim()}>Dizer</button>
+        <button type="submit" className="btn sm self-end" disabled={busy || !input.trim()}>Dizer</button>
       </form>
       {ready && <div>
         <button className="btn sm" disabled={stage === 'permission' || stage === 'sending'} onClick={() => { if (stage === 'recording') void sendRecording(); else void record() }}>

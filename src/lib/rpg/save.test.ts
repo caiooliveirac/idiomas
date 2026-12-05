@@ -306,6 +306,46 @@ describe('persistência da aventura', () => {
     expect(await db.get(ADVENTURE_PATH)).toEqual(saved)
   })
 
+  it('converte proveniência antiga (at/place/region/quest) mesmo quando skills e bonds já existem no save v1', async () => {
+    await db.setNow(ADVENTURE_PATH, {
+      v: 1, revision: 'old-prov-full', t: 1764864000000,
+      inv: { items: { euro: 4, plakette: 1 }, ops: ['quest:feira-relogio@1:plakette'] },
+      runs: {},
+      skills: { avaliacao: ['feira-relogio:marke'] },
+      bonds: { dia: 3, ultimaData: '2026-12-04', bonds: {} },
+      provenance: {
+        plakette: { at: new Date('2026-12-01T12:00:00Z').valueOf(), place: 'Antiquariat Brandt', region: 'de-altstadt', quest: 'feira-relogio', npc: 'herr-brandt' },
+      },
+    })
+    const loaded = await loadAdventure(FAIR_QUEST)
+    expect(loaded.provenance.plakette).toEqual({
+      quando: '2026-12-01', lugar: 'Antiquariat Brandt', regiao: 'de-altstadt',
+      quest: 'feira-relogio', titulo: 'feira-relogio', com: 'herr-brandt',
+    })
+    expect(loaded.skills).toEqual({ avaliacao: ['feira-relogio:marke'] })
+    expect(loaded.bonds.dia).toBe(3)
+  })
+
+  it.each([
+    { bonds: {} },
+    { bonds: { dia: -1, ultimaData: null, bonds: {} } },
+    { skills: 'corrompido' },
+    { skills: { avaliacao: [123] } },
+    { provenance: [] },
+    { provenance: { plakette: null } },
+    { provenance: { plakette: { lugar: 'sem-data' } } },
+  ])('recusa save transacional com skills, bonds ou proveniência corrompidos (%j) sem sobrescrever', async patch => {
+    const base = {
+      v: 1, revision: 'corrupt-full', t: 1764864000000,
+      inv: { items: { euro: 4 }, ops: [] }, runs: {},
+      skills: {}, bonds: { dia: 1, ultimaData: '2026-12-04', bonds: {} }, provenance: {},
+      ...patch,
+    }
+    await db.setNow(ADVENTURE_PATH, base)
+    await expect(loadAdventure(FAIR_QUEST)).rejects.toThrow(/diário salvo/)
+    expect(await db.get(ADVENTURE_PATH)).toEqual(base)
+  })
+
   it('preserva a estante e os treinos do relógio ao migrar e grava os próximos com a bolsa', async () => {
     const oldOrigin = { quando: '2026-12-01', lugar: 'oficina', regiao: 'de-altstadt', quest: 'relogio', titulo: 'O relógio cuco' }
     await db.setNow('rpg/prov', { tasse: oldOrigin })

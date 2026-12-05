@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { app } from '../../state'
 import { Adventure } from './Adventure'
-import { RELOGIO_ID, WORLD_CATALOG, WORLD_NPCS } from '../../lib/rpg/stories'
+import { PILOT_ID, RELOGIO_ID, WORLD_CATALOG, WORLD_NPCS } from '../../lib/rpg/stories'
 import { FAIR_FOLLOWUP, FAIR_QUEST, fairLine, fairMemory } from '../../lib/rpg/fair'
 import { levelForCefr } from '../../lib/rpg/pilotLines'
 import { ajuda, nodeOf, options, restaurar, type Edge, type QuestDef, type Run } from '../../lib/rpg/quest'
@@ -28,13 +28,16 @@ function Loading({ game, onClose }: { game: Game; onClose: () => void }) {
 
 export function Fair({ onClose }: { onClose: () => void }) {
   const game = useAdventure(FAIR_QUEST)
-  const [clock, setClock] = useState(false)
+  const [adventure, setAdventure] = useState<string | null>(null)
   const [visitArchive, setVisitArchive] = useState(false)
   const primary = game.snapshot?.run
-  if (clock) return <Adventure lang="de" initialStoryId={RELOGIO_ID} onClose={onClose}/>
+  if (adventure) return <Adventure lang="de" initialStoryId={adventure} onClose={onClose}/>
   if (!primary) return <Loading game={game} onClose={onClose}/>
   if (visitArchive && primary.terminada) return <Archive primary={primary} onClose={onClose}/>
-  return <FairDesk def={FAIR_QUEST} game={game} primary={primary} onClose={onClose} openArchive={() => setVisitArchive(true)} openClock={() => setClock(true)}/>
+  return <FairDesk def={FAIR_QUEST} game={game} primary={primary} onClose={onClose}
+    openArchive={() => setVisitArchive(true)}
+    openClock={() => setAdventure(RELOGIO_ID)}
+    openPilot={() => setAdventure(PILOT_ID)}/>
 }
 
 function Archive({ primary, onClose }: { primary: Run; onClose: () => void }) {
@@ -43,8 +46,8 @@ function Archive({ primary, onClose }: { primary: Run; onClose: () => void }) {
   return <FairDesk def={FAIR_FOLLOWUP} game={game} primary={primary} onClose={onClose}/>
 }
 
-function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
-  def: QuestDef; game: Game; primary: Run; openArchive?: () => void; openClock?: () => void; onClose: () => void
+function FairDesk({ def, game, primary, openArchive, openClock, openPilot, onClose }: {
+  def: QuestDef; game: Game; primary: Run; openArchive?: () => void; openClock?: () => void; openPilot?: () => void; onClose: () => void
 }) {
   const [tab, setTab] = useState<Tab>('diario')
   const [hint, setHint] = useState('')
@@ -78,14 +81,14 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
   }
   const broken = !inv.items['vidro-b17'] && !inv.ops.includes('montar:restauro-b17')
   return <GameWindow title={def.titulo} sub={node.lugar} icon="bag" wide onClose={onClose}
-    actions={<span className="tabular-nums" aria-label="Carteira">€ {inv.items.euro || 0}</span>}>
+    actions={<span className="tabular-nums whitespace-nowrap shrink-0" aria-label="Carteira">€ {inv.items.euro || 0}</span>}>
     <div className="seg fair-tabs mb-3" aria-label="Atividades da feira">
       <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
       <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
       <button aria-pressed={tab === 'conversa'} disabled={game.busy} onClick={() => setTab('conversa')}>Conversar com Brandt</button>
     </div>
     {game.error && <p role="alert">{game.error}</p>}
-    {tab === 'conversa' ? <FairConversation memory={primary.no} level={app.global.langs.de?.level} previous={fairConversation(run)?.topic} onObservation={rememberConversation}/> :
+    {tab === 'conversa' ? <FairConversation memory={primary.no} level={app.global.langs.de?.level} previous={fairConversation(run)?.topic} busy={game.busy} onObservation={rememberConversation}/> :
       tab === 'bolsa' ? <section><h3 className="display text-lg">Na sua bolsa</h3>
         {Object.keys(inv.items).length === 0 && <p>Brandt deixou um estojo para você na banca.</p>}
         <ul className="fair-inventory">{Object.entries(inv.items).map(([id, n]) => {
@@ -107,7 +110,10 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
             <small>{line.fonte}</small><p lang="de">{line.de}</p>
             {translated ? <p>{line.pt}</p> : <button className="underline" onClick={() => void translate()}>Traduzir</button>}
           </blockquote>}
-          {photo && node.id === 'arquivo' && memory && <p lang="de" className="italic">{memory.de}</p>}
+          {photo && node.id === 'arquivo' && memory && <div className="grid gap-1">
+            <p lang="de" className="italic">{memory.de}</p>
+            {translated && <p className="text-sm text-muted">{memory.pt}</p>}
+          </div>}
           {notes.length > 0 && (node.id === 'gavetas' || node.id === 'pecas') && <details className="fair-notes">
             <summary>Pistas anotadas ({notes.length})</summary>
             {notes.map(clue => <blockquote key={clue.fonte}><small>{clue.fonte}</small><p lang="de">{clue.de}</p></blockquote>)}
@@ -118,6 +124,7 @@ function FairDesk({ def, game, primary, openArchive, openClock, onClose }: {
               {node.id === 'provas' && edge.id !== 'reler-envelope' && <i className="fair-proof"><Compass broken={edge.id !== 'prova-nova'} reversed={edge.id === 'prova-invertida'}/></i>}
               <span>{edge.texto}{bloqueio && <small>{edge.id === 'comprar-vidro' ? 'Frau Yilmaz paga € 8 para desmontar a banca em O mapa da feirante.' : edge.flags?.length ? 'Consulte a ficha e o caderno' : bloqueio}</small>}</span>
             </button>)}
+          {openPilot && node.id === 'pecas' && (inv.items.euro || 0) < 4 && <button className="underline justify-self-start text-sm" onClick={openPilot}>Abrir O mapa da feirante</button>}
           {run.terminada && openArchive && <button className="btn y" onClick={openArchive}>Abrir o arquivo fotográfico de Brandt</button>}
           {run.terminada && <button className="btn" onClick={onClose}>Voltar à praça</button>}
           {!run.terminada && <div className="flex gap-3 flex-wrap text-sm">
