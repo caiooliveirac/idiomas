@@ -4,7 +4,7 @@ Base da missão `7e2cbb9`. A verificação das quests usou o núcleo disponível
 
 ## Fixtures
 
-Um verificador local em Node 24 leu os seis arquivos `.exemplo.json` e checou `version: 1`, chaves repetidas, tipos e referências entre os arquivos. Conferiu estes casos:
+Um verificador local em Node 24 leu os seis arquivos `.exemplo.json` e checou `version: 1`, IDs repetidos e referências entre os arquivos. O parser de Python, com `object_pairs_hook`, também confirmou a ausência de chaves JSON duplicadas. A checagem direta de tipos reuniu as declarações novas, as declarações de origem e os exemplos em um arquivo temporário. `tsc --ignoreConfig --strict --noEmit /tmp/issue-224-types.ts` passou.
 
 - **RPG-29.** Duas âncoras, dois residentes e uma visitante. Pontos de casa, trabalho e diário resolvem no catálogo. Cada voz resolve para um ID fixo fictício. As duas seeds conferem com o SHA-256 da tupla especificada. As referências de agenda, vínculo, memória, aposentadoria e slot novo resolvem. A alternativa da visitante parte do mesmo nó, é assistida e independe de NPC, saldo e item.
 - **RPG-30.** Dois pacotes com fatos e fontes resolvíveis. Os cinco verbos apontam para arestas existentes. As sete faixas do perfil têm variante ou fallback mais simples, com léxico, glosa e respostas de limite.
@@ -24,4 +24,4 @@ A checagem prova as transições do grafo e a operação de inventário no núcl
 ## Repositório
 
 - `git diff --check` passou. As alterações estão em `docs/`.
-- A verificação completa do repositório está em execução.
+- `npm run check && npm run build` passou. TypeScript, lint e 78 arquivos de teste concluídos, com 971 testes aprovados e 3 ignorados. O build local gerou `dist/artifact.html` com 7.615 KB.
