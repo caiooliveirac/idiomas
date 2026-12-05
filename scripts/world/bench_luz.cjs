@@ -18,7 +18,8 @@ const { chromium, devices } = require('playwright')
     const gl = d.renderer.getContext()
     for (const [name, pr, sh] of [['antes: 1x sem sombra', 1, false], ['antes: 1,75x sem sombra', 1.75, false], ['agora: 1,25x com sombra', 1.25, true], ['agora: 1,75x com sombra', 1.75, true], ['agora: 2x com sombra', 2, true]]) {
       d.renderer.setPixelRatio(pr); d.renderer.setSize(390, 664, false)
-      d.renderer.shadowMap.enabled = sh; sun.castShadow = sh
+      // pior caso: o mapa de sombra refeito em todo quadro (no celular o motor refaz um quadro sim, outro não)
+      d.renderer.shadowMap.enabled = sh; sun.castShadow = sh; sun.shadow.autoUpdate = true
       d.scene.traverse(x => { if (x.isMesh) [x.material].flat().forEach(m => { m.needsUpdate = true }) })
       for (let i = 0; i < 3; i++) d.renderer.render(d.scene, cam())
       gl.finish()
