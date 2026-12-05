@@ -4,25 +4,29 @@ import { BONDS, HISTORIAS, PACKS, WORLD_CATALOG, WORLD_NPCS, storyOf } from './s
 import { validate } from './validate'
 import { unitById } from './curriculum'
 
-const ids = (p: (typeof PACKS)[number]) => [...(p.diario || []).map(h => h.id), ...(p.bonds || []).flatMap(b => b.capitulos.map(c => c.quest)), ...(p.arcos || []).flatMap(a => a.capitulos.map(c => c.quest))]
+const ids = (p: (typeof PACKS)[number]) => [...new Set([
+  ...(p.diario || []).map(h => h.id),
+  ...(p.bonds || []).flatMap(b => b.capitulos.map(c => c.quest)),
+  ...(p.arcos || []).flatMap(a => a.capitulos.map(c => c.quest)),
+])]
+const capitulos = PACKS.flatMap(p => ids(p).flatMap(id => (['A0', 'B1'] as const).map(nivel => ({ pack: p.id, id, nivel }))))
 
 describe('pacotes de história (StoryPack)', () => {
-  it('ids de pacote, item e NPC não colidem entre frentes', () => {
+  it('ids de pacote, quest, item e NPC não colidem entre frentes', () => {
     const packs = PACKS.map(p => p.id)
     expect(new Set(packs).size).toBe(packs.length)
+    const quests = PACKS.flatMap(ids)
+    expect(new Set(quests).size).toBe(quests.length)
     const items = PACKS.flatMap(p => p.items.map(i => i.id))
     expect(items.filter((x, i) => items.indexOf(x) !== i && x !== 'euro')).toEqual([])
     const npcs = PACKS.flatMap(p => Object.keys(p.npcs))
     expect(npcs.filter((x, i) => npcs.indexOf(x) !== i)).toEqual([])
   })
 
-  it('cada história do diário e cada capítulo de vínculo abre e passa no validador anti-softlock', () => {
-    for (const p of PACKS) for (const id of ids(p)) for (const lv of ['A0', 'B1'] as const) {
-      const s = storyOf(id, lv)
-      expect(s, `${p.id}: ${id}`).not.toBeNull()
-      const r = validate(s!.def, WORLD_CATALOG)
-      expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
-    }
+  it.each(capitulos)('$pack · $id abre e passa no validador anti-softlock em $nivel', ({ id, nivel }) => {
+    const s = storyOf(id, nivel)
+    expect(s).not.toBeNull()
+    expect(validate(s!.def, WORLD_CATALOG).erros).toEqual([])
   })
 
   it('todo NPC citado numa quest existe no elenco', () => {
