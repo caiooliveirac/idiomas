@@ -44,6 +44,18 @@ export const LANTERNA_ITEMS: ItemDef[] = [
 ]
 
 export const LANTERNA_MEMORIA = {
+  'herr-brandt': {
+    'lanterna-recibo-achado': {
+      de: 'Ohne Ihren Beleg hätte ich das alte Verkaufsbuch nie wieder aufgeschlagen. 1998! Wie die Zeit vergeht.',
+      pt: 'Sem seu recibo eu nunca mais teria aberto aquele velho livro de vendas. 1998! Como o tempo passa.',
+    },
+  },
+  'dr-lenz': {
+    'lanterna-foto-vista': {
+      de: 'Seit unserem Gespräch achte ich auf die kleinen Dinge am Rand eines Fotos. Eine zweite Tasse kann wichtig sein.',
+      pt: 'Desde nossa conversa, reparo nas pequenas coisas à margem de uma foto. Uma segunda xícara pode ser importante.',
+    },
+  },
   'frau-sommer': {
     'lanterna-em-casa': {
       de: 'Bei Ihnen leuchtet jetzt ein Stück meiner alten Werkstatt. Hier steht das Foto am Fenster. Kommen Sie ruhig auf einen Tee herein.',
@@ -109,7 +121,7 @@ export const LANTERNA_CENAS: Record<string, Cena> = {
     'Uma visita? Sim, pode ser. Quem era? A foto não diz.',
     'Vielleicht war es jemand aus der Familie oder der Nachbarschaft. Dass Emil eine zweite Tasse hingestellt hat, spricht dafür. Aber einen Namen können wir aus dem Foto nicht ablesen.',
     'Talvez fosse alguém da família ou da vizinhança. O fato de Emil ter posto uma segunda xícara aponta para isso. Mas não podemos ler um nome na foto.'),
-  escolha: cena('frau-sommer', 'Ela reconhece a bancada na foto e abre espaço no parapeito. Há duas cópias da fotografia.',
+  escolha: cena('frau-sommer', 'Ela reconhece a bancada na foto. Antes de abrir espaço no parapeito, copia a gravação no verso das duas fotografias.',
     'Das ist Emil! Ich kenne den Stuhl. Für wen war er? Die Laterne gehört Ihnen. Oder sie bleibt hier, und Sie nehmen das Foto mit. Wie Sie möchten.',
     'É o Emil! Conheço a cadeira. Para quem era? A lanterna é sua. Ou fica aqui, e você leva a foto. Como preferir.',
     'Das ist ja Emils Werkbank! Auf dem Stuhl saß ich manchmal in der Pause. Komisch, der war abends immer frei. Die Laterne habe ich Ihnen versprochen. Wenn Sie sie lieber hierlassen, gebe ich Ihnen die zweite Kopie des Fotos im Holzrahmen. Sie können entscheiden, wo dieses Licht künftig zu Hause ist.',
@@ -226,7 +238,7 @@ export const LANTERNA_REENCONTROS = [{
   id: 'lanterna-gravacao-reencontro', lingua: 'de' as const, termo: 'lanterna-convite',
   quest: LANTERNA_CAP2, no: 'pergunta', npc: 'frau-sommer', lugarId: 'werkstatt',
   lugar: OFICINA, pergunta: LANTERNA_CENAS.pergunta, pista: LANTERNA_CENAS.pista,
-  aceita: ['Ein Platz ist frei', 'Ein Platz ist noch frei', 'Der Platz ist frei', 'Ein freier Platz'],
+  aceita: ['Ein Platz ist frei', 'Platz ist frei', 'Ein Platz ist noch frei', 'Der Platz ist frei', 'Ein freier Platz'],
   criterio: 'Recuperar a expressão de lugar livre para se sentar. Para a nota de produção, aceitar as variantes curadas (caixa, espaços e pontuação externa não importam); reconhecer o sentido entre opções ou consultar a anotação não prova recuperação independente.',
   aoLembrar: 'Sommer escreve a frase no cartão e abre a carta.',
   aoEsquecer: 'Sommer consulta a anotação da primeira visita, escreve a frase sem repreensão e abre a mesma carta. Nenhum item, capítulo ou vínculo depende do acerto.',
@@ -240,6 +252,7 @@ const n = (id: string, lugar: string, objetivo: string, ajuda: QNode['ajuda'], s
 const fim = (id: string, lugar: string, objetivo: string): QNode => ({ id, regiao: R, lugar, objetivo, saidas: [] })
 const ir = (id: string, texto: string, para: string, extra: Partial<Edge> = {}): Edge => ({ id, texto, para, acao: 'examinar', ...extra })
 const ganha = { op: 'receber-lanterna', dar: { [LANTERNA_ID]: 1 } }
+const lembraFoto = { lembra: { npc: 'dr-lenz', fato: 'lanterna-foto-vista' } }
 
 export function lanternaQuest1(): QuestDef {
   return {
@@ -261,13 +274,13 @@ export function lanternaQuest1(): QuestDef {
         ]),
       n('recibo', OFICINA, 'O carimbo liga a peça ao antiquário. Que dia foi esse, e o que havia de estranho na retirada?',
         H('O carimbo identifica quem vendeu a peça.', 'Procure o Antiquariat Brandt.', 'Leve a data e a anotação do horário.', 'nach Ladenschluss = depois do fechamento da loja.', 'Compare o recibo com o livro de vendas do Herr Brandt.'), [
-          ir('lanterna-brandt', 'Levar o recibo ao Antiquariat Brandt', 'brandt'),
+          ir('lanterna-brandt', 'Levar o recibo ao Antiquariat Brandt', 'brandt', { lembra: { npc: 'herr-brandt', fato: 'lanterna-recibo-achado' } }),
           ir('lanterna-rever-gravacao', 'Olhar de novo a gravação', 'gravacao'),
         ]),
       n('brandt', ANTIQUARIO, 'O Herr Brandt localiza a venda antiga. A filha do comprador permitiu que ele repassasse a peça; só as fotos foram para o arquivo. Há uma pista de quem recebeu a lanterna.',
         H('O nome de Emil Berger aparece no registro.', 'A Dr. Lenz tem acesso às fotos.', 'Leve a data do recibo ao arquivo.', 'Fotos = fotos; Uhrmacher = relojoeiro.', 'Consultar a reprodução que a historiadora separou.'), [
-          ir('lanterna-ir-arquivo', 'Combinar uma consulta com a Dr. Lenz no Stadtarchiv', 'arquivo', { acao: 'perguntar', npc: 'dr-lenz' }),
-          ir('lanterna-copia-arquivo', 'Pedir por escrito a cópia autorizada do arquivo', 'arquivo', { acao: 'ler' }),
+          ir('lanterna-ir-arquivo', 'Combinar uma consulta com a Dr. Lenz no Stadtarchiv', 'arquivo', { acao: 'perguntar', npc: 'dr-lenz', ...lembraFoto }),
+          ir('lanterna-copia-arquivo', 'Pedir por escrito a cópia autorizada do arquivo', 'arquivo', { acao: 'ler', ...lembraFoto }),
           ir('lanterna-rever-recibo', 'Conferir o recibo antes de sair', 'recibo'),
         ]),
       n('arquivo', ARQUIVO, 'Na foto de 1998, o reflexo vermelho recorta duas cadeiras da mesma oficina. Uma xícara espera diante da cadeira vazia. A historiadora vai perguntar à filha do relojoeiro sobre a cena.',
@@ -320,7 +333,7 @@ export function lanternaQuest2(): QuestDef {
         H('A lanterna voltou à oficina.', 'A vizinhança já reparou na luz.', 'Ela quer escrever um cartão.', 'Fenster = janela.', 'Aproxime a cadeira.'), [
           ir('lanterna-foto-sentar', 'Aproximar a cadeira', 'pergunta'),
         ]),
-      n('pergunta', OFICINA, 'Antes de abrir a carta, ela quer recuperar as palavras da gravação para pôr um cartão ao lado da lembrança. Você se recorda?',
+      n('pergunta', OFICINA, 'Ela quer deixar um cartão junto à janela. A ponta do lápis espera o que você disser.',
         H('Ela quer a frase que vocês leram na primeira visita.', 'Pense no momento em que virou a lanterna.', 'Lembre da cadeira desocupada na fotografia.', 'Se não vier à memória, peça a anotação.', 'Ela guardou a anotação. Consulte-a e continuem a conversa.'), [
           ir('lanterna-relembrar', 'Tentar lembrar o sentido da frase', 'resposta', { acao: 'perguntar' }),
           ir('lanterna-pedir-pista', 'Pedir uma pista', 'pista', { acao: 'perguntar', marca: [LEMBRA_PISTA] }),
@@ -346,7 +359,7 @@ export function lanternaQuest2(): QuestDef {
         H('Vocês podem consultar o que descobriram.', 'Ela mesma anota a frase no cartão.', 'Agora vem a resposta da família.', 'Kein Problem = não tem problema.', 'Escute a resposta da filha de Emil.'), [
           ir('lanterna-abrir-carta-juntos', 'Ouvir o que a filha de Emil escreveu', 'segredo', { acao: 'ouvir' }),
         ]),
-      n('segredo', OFICINA, 'A Frau Sommer começa a ler a carta em voz alta. Na segunda linha, tira os óculos. A resposta está diante dela há quase trinta anos.',
+      n('segredo', OFICINA, 'Ela tira os óculos e pousa a carta ao lado da xícara. Você pode ficar mais um pouco.',
         H('A inscrição era um convite.', 'A carta conta por que a lanterna estava na janela.', 'A jovem relojoeira não queria incomodar o mestre.', 'allein = sozinho(a).', 'Faça companhia a ela um pouco mais.'), [
           ir('lanterna-ficar-cha', 'Ficar mais um pouco para tomar chá', 'cha', { acao: 'perguntar' }),
         ]),

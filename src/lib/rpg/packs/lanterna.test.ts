@@ -105,6 +105,8 @@ describe('A lanterna da segunda cadeira (#332)', () => {
       fato: casa ? 'lanterna-em-casa' : 'lanterna-na-oficina',
       fala: { de: expect.stringContaining(casa ? 'Bei Ihnen leuchtet' : 'steht wieder am Fenster') },
     })
+    expect(lembranca(a.w, 'herr-brandt', MEMORIA_MUNDO['herr-brandt'])?.fato).toBe('lanterna-recibo-achado')
+    expect(lembranca(a.w, 'dr-lenz', MEMORIA_MUNDO['dr-lenz'])?.fato).toBe('lanterna-foto-vista')
     const exp = expor(emptyCasa(), a.inv, WORLD_CATALOG, 'regal', item)
     expect(exp.ok).toBe(true)
     expect(expostosDe(exp.st)).toEqual([item])
@@ -114,6 +116,7 @@ describe('A lanterna da segunda cadeira (#332)', () => {
     expect(b.run.no).toBe(casa ? 'em_casa' : 'na_oficina')
     expect(storyOf(LANTERNA_CAP2, 'B1')!.sceneFor!(b.run.no)!.fala).toContain(casa ? 'neues Zuhause' : 'Nachbarin')
     const q2 = lanternaQuest2()
+    expect(validate(q2, WORLD_CATALOG, a.inv)).toMatchObject({ ok: true, erros: [] })
     const contraria = nodeOf(q2, q2.inicio).saidas.find(e => e.id === reencontro(!casa)[0])!
     expect(blocked(q2, start(q2), a.inv, contraria)).not.toBeNull()
   })
@@ -191,6 +194,7 @@ describe('A lanterna da segunda cadeira (#332)', () => {
     expect(m.aoEsquecer).toContain('mesma carta')
     const def = lanternaQuest2()
     const no = nodeOf(def, m.no)
+    expect([no.objetivo, ...no.ajuda!, ...no.saidas.map(e => e.texto)].join(' ').toLowerCase()).not.toContain('lugar livre')
     for (const k of [m.rotas.reconhecimento, m.rotas.pista, m.rotas.esquecimento]) expect(no.saidas.some(e => e.id === k)).toBe(true)
     expect(nodeOf(def, 'resposta').saidas.some(e => e.id === m.rotas.certo && e.para === m.nos.lembrou)).toBe(true)
     for (const level of ['A0', 'B1'] as const) {
