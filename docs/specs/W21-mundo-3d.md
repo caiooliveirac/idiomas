@@ -165,7 +165,7 @@ Quatro personagens do Meshy (`baker`, `base_m`, `base_old`, `base_young`) viram 
 - ~~GTAO com desenho próprio de normais~~: põe boneco com esqueleto na pose de origem e mancha o chão; a profundidade da cena basta
 - ~~react-three-fiber/drei~~: soma peso e uma camada a mais ao Artifact de arquivo único, e o motor cabe em ~400 linhas de three.js
 - ~~Modelos com licença CC BY ou de loja (Mixamo, Sketchfab)~~: a regra é CC0 ou licença que deixe redistribuir sem amarra; o Mixamo não deixa redistribuir o arquivo cru
-- ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente; o método pede minutos de estudo, não exploração
+- ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente. A [D-88](../../DECISIONS.md#d-88--mundo-conectado-por-regiões-pequenas-na-campanha) revê a rejeição para o [W22](W22-mundo-conectado.md), com regiões pequenas, uma cena ativa, uma vizinha em pré-carga e orçamento medido por região. O mundo aberto por chunks permanece rejeitado para preservar o custo no celular e o tempo de estudo.
 - ~~XP por explorar, por falar com NPC ou por entrar em prédio~~: D-03/D-84, só evidência paga
 
 ## Crianças e animais (figurantes do Meshy, 04/12/2026)
