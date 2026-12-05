@@ -43,9 +43,10 @@ for (const profile of profiles) {
 }
 
 async function play(profile, browser) {
+  const atlasRound = profile === 'atlas' // par complementar: ida pelo atlas, volta de trem
   const mobile = profile !== 'desktop'
   const level = mobile ? 'A1' : 'B1'
-  const prefix = mobile ? 'celular' : 'desktop'
+  const prefix = atlasRound ? 'atlas' : mobile ? 'celular' : 'desktop'
   const context = await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 },
     deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce', serviceWorkers: 'block',
@@ -62,7 +63,7 @@ async function play(profile, browser) {
   const errors = []
   const report = {
     perfil: prefix, cefr: level, navegador: browser.version(), renderer: 'Chromium SwiftShader / WebGL por software, sem GPU física',
-    ida: mobile ? 'pé' : 'trem', volta: mobile ? 'atlas' : 'pé',
+    ida: atlasRound ? 'atlas' : mobile ? 'pé' : 'trem', volta: atlasRound ? 'trem' : mobile ? 'atlas' : 'pé',
     viewport: mobile ? '390×844' : '1280×800', captura: 'quadro real do WebGL congelado temporariamente e página Chromium, sem mudar câmera ou save', passos: [], capturas: [], fps: null, erros: errors,
   }
   page.on('pageerror', e => { errors.push(e.message); console.error('PAGE ERROR', e.stack) })
@@ -223,6 +224,15 @@ async function play(profile, browser) {
     await unchanged(r, inv)
     if (name) await photo(name)
   }
+  async function atlasPreview(to, reason, name) {
+    const r = await doc(runKey), inventory = await doc(invKey)
+    await click('Mapa-múndi')
+    await tapLocator(dialog.getByRole('list', { name: 'Regiões' }).getByRole('button', { name: to === fr ? 'França' : 'Alemanha', exact: true }))
+    await dialog.getByText(reason, { exact: false }).first().waitFor()
+    await photo(name)
+    await click('Fechar')
+    await unchanged(r, inventory)
+  }
   async function road(from, to, no, box, jam, name, reloadBorder = true) {
     const r = await doc(runKey), inv = await doc(invKey), before = await snapshot()
     const label = from === de ? 'Estrada para a França' : 'Estrada para a Alemanha'
@@ -249,14 +259,14 @@ async function play(profile, browser) {
     await page.locator('.connected-arrival').waitFor({state:'hidden'})
     await photo(name + '-chegada')
   }
-  async function rail(to) {
+  async function rail(from, to, no, box, jam, name) {
     const r = await doc(runKey), inv = await doc(invKey)
     await click('Ir à estação')
     await dialog.locator('.rail-departures').waitFor()
-    await click('Embarcar para Saint-Claire')
+    await click('Embarcar para ' + (to === fr ? 'Saint-Claire' : 'Freiburg'))
     await page.locator('dialog.rail-dialog').waitFor({ state: 'visible' })
     await btn('Desembarcar').waitFor()
-    await photo('03-trem')
+    await photo(name + '-trem')
     // Recarregue a viagem no vagão, não avance a quest ao desembarcar.
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.locator('dialog.rail-dialog').waitFor({ state: 'visible' })
@@ -264,8 +274,8 @@ async function play(profile, browser) {
     await click('Desembarcar')
     await waitRegion(to)
     await unchanged(r, inv)
-    await mark('03-ida-trem', 'entrega', 1, 0)
-    await photo('03-chegada-gare')
+    await mark(name + (from === de ? '-ida-trem' : '-volta-trem'), no, box, jam)
+    await photo(name + (to === fr ? '-chegada-gare' : '-chegada-haltestelle'))
   }
   try {
     await page.clock.setFixedTime(new Date(2026, 11, 5, 10, 0))
@@ -296,12 +306,13 @@ async function play(profile, browser) {
     await photo('02-caixote-na-bolsa')
     await close()
     await reload(de, 'entrega', 1, 0, '02-reload-freiburg')
-    if (mobile) {
+    if (atlasRound) await atlas(fr, 'Odile espera a encomenda', '03-chegada-atlas')
+    else if (mobile) {
+      // A razão aparece antes de caminhar, sem usar o teleporte. A primeira
+      // chegada a pé é a entrega, sem desvio de transporte no caminho.
+      await atlasPreview(fr, 'Odile espera a encomenda', '02-motivo-atlas')
       await road(de, fr, 'entrega', 1, 0, '03-ida-pe')
-      // Também confira a razão na ida pelo atlas enquanto a quest está ativa.
-      await atlas(de, null)
-      await atlas(fr, 'Odile espera a encomenda', '04-chegada-atlas')
-    } else await rail(fr)
+    } else await rail(de, fr, 'entrega', 1, 0, '03')
     await reload(fr, 'entrega', 1, 0, '04-reload-saint-claire')
     if (!mobile) {
       await guideTo('ardoise-pain')
@@ -322,7 +333,8 @@ async function play(profile, browser) {
     await photo('05-entrega-pot-de-mirabelles')
     await close()
     await reload(fr, 'volta', 0, 1, '05-reload-com-pote')
-    if (mobile) await atlas(de, 'Frau Yilmaz espera o pote de Odile', '06-volta-atlas')
+    if (atlasRound) await rail(fr, de, 'volta', 0, 1, '06')
+    else if (mobile) await atlas(de, 'Frau Yilmaz espera o pote de Odile', '06-volta-atlas')
     else await road(fr, de, 'volta', 0, 1, '06-volta-pe')
     await guideTo('tsc-encomenda-banca')
     await challenge('Entregar o pote a Frau Yilmaz', 'O pote chegou e a encomenda encontrou a destinatária', 'fim')
@@ -330,7 +342,7 @@ async function play(profile, browser) {
     await close()
     await reload(de, 'fim', 0, 0, '07-reload-concluida')
     assert.equal((await doc(runKey)).terminada, true)
-    await atlas(fr, null, mobile ? '08-segunda-visita' : '08-chegada-atlas')
+    await atlas(fr, null, '08-chegada-atlas')
     await guideTo('tsc-banca-odile')
     await dialog.getByText(/Merci encore pour mes étiquettes/).waitFor()
     await photo('08-odile-lembra')
@@ -358,18 +370,23 @@ async function play(profile, browser) {
     assert.equal((await doc(invKey)).ops.filter(x => x.startsWith('quest:' + id)).length, 3)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     // Amostra local, não certificação física: compositor SwiftShader.
-    report.fps = await page.evaluate(async () => {
-      const start = performance.now(), frames = []
-      let last = start
+    report.fps = await page.locator(canvas).evaluate(async c => {
+      const w = c.__worldConnected, start = performance.now(), frameStart = w.info.render.frame
+      const intervals = []
+      let last = start, lastFrame = frameStart, elapsed
       await new Promise(resolve => {
         const tick = t => {
-          frames.push(t - last); last = t
-          if (t - start < 6000) requestAnimationFrame(tick); else resolve()
+          const n = w.info.render.frame
+          if (n !== lastFrame) { intervals.push(t - last); last = t; lastFrame = n }
+          elapsed = t - start
+          if (elapsed < 6000) requestAnimationFrame(tick); else resolve()
         }
         requestAnimationFrame(tick)
       })
-      const total = last - start, sorted = [...frames].sort((a,b) => a-b)
-      return { segundos: total / 1000, fpsMedio: frames.length * 1000 / total, p50ms: sorted[Math.floor(sorted.length * .5)], p95ms: sorted[Math.floor(sorted.length * .95)] }
+      const sorted = intervals.sort((a, b) => a - b), renderizados = w.info.render.frame - frameStart
+      return { modo: w.quality(), segundos: elapsed / 1000, renderizados, fpsMedio: renderizados * 1000 / elapsed,
+        p50ms: sorted[Math.floor(sorted.length * .5)] ?? null, p95ms: sorted[Math.floor(sorted.length * .95)] ?? null,
+        medicao: 'delta de renderer.info.render.frame no Leve (amostra parada, software)' }
     })
     assert.deepEqual(errors, [])
     report.ok = true
