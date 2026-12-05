@@ -1,0 +1,188 @@
+{
+  "percursos": [
+    {
+      "faixa": "A0",
+      "passagensAplicadas": [
+        "vizinho",
+        "ir-antiquario",
+        "aviso-ajuda",
+        "fundkiste",
+        "bilhete",
+        "viajar-fr",
+        "theo-ajuda",
+        "volta",
+        "montar"
+      ],
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "recado-brandt",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "vizinho",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender \"Sie kommt um drei\" com o relógio na tela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "aviso-ajuda",
+              "lingua": "de",
+              "modalidade": "ler",
+              "alvo": "achar no aviso a palavra \"Fundkiste\" e a seta",
+              "tipo": "assistida"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "achar no bilhete o nome da padaria e a rua",
+              "tipo": "independente"
+            },
+            {
+              "edge": "theo-ajuda",
+              "lingua": "fr",
+              "modalidade": "ouvir",
+              "alvo": "entender \"Elle est au marché\" com a imagem do mercado",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "erdbeeren": 2,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "colecao": {
+        "tem": [
+          "karte-nord",
+          "karte-sued",
+          "carte-ouest"
+        ],
+        "faltam": [],
+        "completa": true
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "faixa": "B1",
+      "passagensAplicadas": [
+        "vizinho",
+        "ir-antiquario",
+        "aviso-ajuda",
+        "fundkiste",
+        "bilhete",
+        "viajar-fr",
+        "theo-ajuda",
+        "volta",
+        "montar"
+      ],
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "recado-brandt",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "vizinho",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o recado da vizinha de banca, com horário e motivo",
+              "tipo": "independente"
+            },
+            {
+              "edge": "aviso-ajuda",
+              "lingua": "de",
+              "modalidade": "ler",
+              "alvo": "entender o aviso da porta e onde a peça foi deixada",
+              "tipo": "assistida"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "theo-ajuda",
+              "lingua": "fr",
+              "modalidade": "ouvir",
+              "alvo": "entender onde a mãe está e o que ela deixou combinado",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "erdbeeren": 2,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "colecao": {
+        "tem": [
+          "karte-nord",
+          "karte-sued",
+          "carte-ouest"
+        ],
+        "faltam": [],
+        "completa": true
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    }
+  ]
+}

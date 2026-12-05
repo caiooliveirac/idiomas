@@ -1,0 +1,324 @@
+{
+  "contexto": {},
+  "estadoInicial": {
+    "regiao": "fr-saint-claire",
+    "run": {
+      "quest": "piloto-mapa",
+      "version": 1,
+      "no": "fr-padaria",
+      "flags": [
+        "pedido-mapa",
+        "endereco-laurent"
+      ],
+      "checkpoint": "fr-praca",
+      "ajuda": {},
+      "evidencias": [
+        {
+          "edge": "ouvir-pedido",
+          "lingua": "de",
+          "modalidade": "ouvir",
+          "alvo": "entender o pedido e por que a peça faltante importa para ela",
+          "tipo": "independente"
+        },
+        {
+          "edge": "troca-sued",
+          "lingua": "de",
+          "modalidade": "falar",
+          "alvo": "explicar o que procura e para quem",
+          "tipo": "independente"
+        },
+        {
+          "edge": "bilhete",
+          "lingua": "fr",
+          "modalidade": "ler",
+          "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+          "tipo": "independente"
+        },
+        {
+          "edge": "laurent",
+          "lingua": "fr",
+          "modalidade": "falar",
+          "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+          "tipo": "independente"
+        }
+      ],
+      "terminada": false
+    },
+    "inv": {
+      "items": {
+        "karte-nord": 1,
+        "notiz-fr": 1,
+        "erdbeeren": 1,
+        "karte-sued": 1
+      },
+      "ops": [
+        "quest:piloto-mapa@1:pedido-yilmaz",
+        "quest:piloto-mapa@1:karte-sued"
+      ]
+    }
+  },
+  "passagensAplicadas": [
+    "ouvir-pedido",
+    "ir-antiquario",
+    "favor-sued",
+    "bilhete",
+    "viajar-fr",
+    "theo-ajuda",
+    "volta",
+    "montar"
+  ],
+  "acoes": [
+    {
+      "comando": "restaurar",
+      "de": "fr-padaria",
+      "para": "fr-praca"
+    },
+    {
+      "comando": "abandonar",
+      "de": "fr-praca",
+      "para": "markt"
+    },
+    {
+      "passagem": "ouvir-pedido",
+      "ok": true,
+      "no": "pedido",
+      "evidencia": {
+        "edge": "ouvir-pedido",
+        "lingua": "de",
+        "modalidade": "ouvir",
+        "alvo": "entender o pedido e por que a peça faltante importa para ela",
+        "tipo": "independente"
+      }
+    },
+    {
+      "passagem": "ir-antiquario",
+      "ok": true,
+      "no": "antiquario",
+      "evidencia": null
+    },
+    {
+      "passagem": "favor-sued",
+      "ok": true,
+      "no": "pedido2",
+      "evidencia": {
+        "edge": "favor-sued",
+        "lingua": "de",
+        "modalidade": "ler",
+        "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+        "tipo": "independente"
+      }
+    },
+    {
+      "passagem": "bilhete",
+      "ok": true,
+      "no": "pedido2",
+      "evidencia": {
+        "edge": "bilhete",
+        "lingua": "fr",
+        "modalidade": "ler",
+        "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+        "tipo": "independente"
+      }
+    },
+    {
+      "passagem": "viajar-fr",
+      "ok": true,
+      "no": "fr-praca",
+      "evidencia": null
+    },
+    {
+      "passagem": "theo-ajuda",
+      "ok": true,
+      "no": "fr-com",
+      "evidencia": {
+        "edge": "theo-ajuda",
+        "lingua": "fr",
+        "modalidade": "ouvir",
+        "alvo": "entender onde a mãe está e o que ela deixou combinado",
+        "tipo": "assistida"
+      }
+    },
+    {
+      "passagem": "volta",
+      "ok": true,
+      "no": "casa",
+      "evidencia": null
+    },
+    {
+      "passagem": "montar",
+      "ok": true,
+      "no": "fim",
+      "evidencia": null
+    },
+    {
+      "comando": "restaurar",
+      "de": "fim",
+      "para": "fim"
+    },
+    {
+      "comando": "abandonar",
+      "de": "fim",
+      "para": "fim"
+    }
+  ],
+  "resultadoObtido": {
+    "estadoFinal": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "piloto-mapa",
+        "version": 1,
+        "no": "fim",
+        "flags": [
+          "pedido-mapa",
+          "endereco-laurent"
+        ],
+        "checkpoint": "casa",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o pedido e por que a peça faltante importa para ela",
+            "tipo": "independente"
+          },
+          {
+            "edge": "troca-sued",
+            "lingua": "de",
+            "modalidade": "falar",
+            "alvo": "explicar o que procura e para quem",
+            "tipo": "independente"
+          },
+          {
+            "edge": "bilhete",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+            "tipo": "independente"
+          },
+          {
+            "edge": "laurent",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+            "tipo": "independente"
+          },
+          {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o pedido e por que a peça faltante importa para ela",
+            "tipo": "independente"
+          },
+          {
+            "edge": "favor-sued",
+            "lingua": "de",
+            "modalidade": "ler",
+            "alvo": "ler a dedicatória manuscrita e dizer quem escreveu para quem",
+            "tipo": "independente"
+          },
+          {
+            "edge": "bilhete",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+            "tipo": "independente"
+          },
+          {
+            "edge": "theo-ajuda",
+            "lingua": "fr",
+            "modalidade": "ouvir",
+            "alvo": "entender onde a mãe está e o que ela deixou combinado",
+            "tipo": "assistida"
+          }
+        ],
+        "terminada": true
+      },
+      "inv": {
+        "items": {
+          "notiz-fr": 1,
+          "erdbeeren": 1,
+          "karte-breisgau": 1
+        },
+        "ops": [
+          "quest:piloto-mapa@1:pedido-yilmaz",
+          "quest:piloto-mapa@1:karte-sued",
+          "quest:piloto-mapa@1:carte-ouest",
+          "montar:mapa-breisgau"
+        ]
+      }
+    },
+    "evidenciasPorLingua": {
+      "de": {
+        "independente": 4,
+        "assistida": 0
+      },
+      "fr": {
+        "independente": 3,
+        "assistida": 1
+      }
+    },
+    "recargasIguaisAoSave": [
+      "fr-padaria",
+      "fim"
+    ],
+    "aposAbandono": {
+      "regiao": "de-altstadt",
+      "run": {
+        "quest": "piloto-mapa",
+        "version": 1,
+        "no": "markt",
+        "flags": [
+          "pedido-mapa",
+          "endereco-laurent"
+        ],
+        "checkpoint": "markt",
+        "ajuda": {},
+        "evidencias": [
+          {
+            "edge": "ouvir-pedido",
+            "lingua": "de",
+            "modalidade": "ouvir",
+            "alvo": "entender o pedido e por que a peça faltante importa para ela",
+            "tipo": "independente"
+          },
+          {
+            "edge": "troca-sued",
+            "lingua": "de",
+            "modalidade": "falar",
+            "alvo": "explicar o que procura e para quem",
+            "tipo": "independente"
+          },
+          {
+            "edge": "bilhete",
+            "lingua": "fr",
+            "modalidade": "ler",
+            "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+            "tipo": "independente"
+          },
+          {
+            "edge": "laurent",
+            "lingua": "fr",
+            "modalidade": "falar",
+            "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+            "tipo": "independente"
+          }
+        ],
+        "terminada": false
+      },
+      "inv": {
+        "items": {
+          "karte-nord": 1,
+          "notiz-fr": 1,
+          "erdbeeren": 1,
+          "karte-sued": 1
+        },
+        "ops": [
+          "quest:piloto-mapa@1:pedido-yilmaz",
+          "quest:piloto-mapa@1:karte-sued"
+        ]
+      }
+    }
+  },
+  "resultadoEsperado": "Recarga conserva nó, bolsa e recibos. Restart usa ponto seguro e retorno declarado, preservando progresso concluído."
+}
