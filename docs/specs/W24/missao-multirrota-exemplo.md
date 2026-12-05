@@ -32,7 +32,7 @@ Na prateleira da própria banca, Meier pendurou uma folha de inventário com dua
 
 | Material | Texto para A1 | Texto para B1 |
 |---|---|---|
-| Bilhete | „Die Klammer ist bei den Postkarten.“ (*O prendedor está junto dos postais.*) | „Die Klammer fürs Vorzeigen liegt bei den Postkarten. Die für die Tischdecke bleibt bei den Tassen.“ |
+| Bilhete | „Die Klammer ist bei den Postkarten.“ (*O prendedor está junto dos postais.*) | „Die Klammer für den Stab liegt bei den Postkarten. Die für die Tischdecke bleibt bei den Tassen.“ |
 | Inventário | „Kiste mit Streifen: Postkarten. Kiste ohne Streifen: Tassen.“ (*Caixa com listras: postais. Caixa sem listras: xícaras.*) | „In die Kiste mit Streifen habe ich die Postkarten gelegt. In der anderen sind die Tassen.“ |
 
 A forma A0 usa „Klammer bei den Karten.“ (*Prendedor junto dos cartões.*) e uma linha por caixa, „Streifen: Karten.“ (*Listras: cartões.*) e „Ohne Streifen: Tassen.“ (*Sem listras: xícaras.*) A instrução em português pede que separe o prendedor do varal. Glosas ajudam a reconhecer os materiais. A pergunta continua sendo qual caixa abrir. A forma impressa e o seletor textual são locais em todas as faixas.

@@ -44,7 +44,7 @@ As tabelas de exemplos usam alemão em Freiburg, francês no sebo de Mme Laurent
 | de A1 | „Gleich rechts ist ein Tresen. Geben Sie dort den Zettel ab.“ (*Logo à direita há um balcão. Entregue o bilhete lá.*) | Entregar no balcão à direita de quem entra. |
 | de B1 | „Den Zettel geben Sie am Tresen rechts vom Eingang ab. Links können Sie nur bezahlen.“ | Entregar à direita, mesmo se passar antes pelo caixa. |
 | fr A1 | « Entrez. Laissez le mot au comptoir à droite. » (*Entre. Deixe o bilhete no balcão à direita.*) | Entregar à direita de quem entra. |
-| fr B1 | « Pour déposer le mot, prenez le comptoir à droite en entrant. Celui de gauche, c’est la caisse. » | Entregar à direita, mesmo se passar antes pelo caixa. |
+| fr B1 | « Pour déposer le mot, adressez-vous au comptoir à droite en entrant. Celui de gauche, c’est la caisse. » | Entregar à direita, mesmo se passar antes pelo caixa. |
 | tr A0 | « İçeri girin. Sağa dönün. » (*Entrem. Virem à direita.*) Áudio lento e dois ícones de direção; o diário explica em português o que entregar. | Levar o bilhete ao balcão à direita. Se só seguir o gesto do atendente, houve orientação, sem prova de escuta. |
 | tr A1 | « İçeri girin. Notu sağdaki tezgâha bırakın. » (*Entrem. Deixem o bilhete no balcão à direita.*) | Entregar à direita de quem entra. |
 | tr B1 | « Notu bırakmak için içeri girince sağdaki tezgâha gidin. Soldaki sadece ödeme için. » | Entregar à direita, mesmo se passar antes pelo caixa. |
