@@ -126,7 +126,7 @@ export function pilotQuest(level: PilotLevel): QuestDef {
         ajuda: H('A última peça está com uma conhecida da Frau Yilmaz, na França.', 'O bilhete está no seu inventário.', 'Procure no bilhete um nome de loja e uma rua.', '"Boulangerie" = padaria; "rue" = rua.', 'O bilhete diz: Boulangerie Laurent, Place Saint-Claire.'),
         saidas: [
           { id: 'bilhete', acao: 'ler', texto: 'Ler o bilhete', requer: { 'notiz-fr': 1 }, para: 'pedido2', marca: ['endereco-laurent'], desafio: { lingua: 'fr', modalidade: 'ler', alvo: t.bilhete } },
-          { id: 'bilhete-ajuda', acao: 'ler', texto: 'Ler o bilhete com tradução', requer: { 'notiz-fr': 1 }, para: 'pedido2', marca: ['endereco-laurent'], assistida: true },
+          { id: 'bilhete-ajuda', acao: 'ler', texto: 'Ler o bilhete com tradução', requer: { 'notiz-fr': 1 }, para: 'pedido2', marca: ['endereco-laurent'], desafio: { lingua: 'fr', modalidade: 'ler', alvo: t.bilhete }, assistida: true },
           { id: 'viajar-fr', acao: 'viajar', texto: 'Pegar o trem para a França', flags: ['endereco-laurent'], para: 'fr-praca', viagem: { de: 'de-altstadt', para: 'fr-saint-claire' } },
         ],
       },

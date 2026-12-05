@@ -9,6 +9,7 @@ import { MAP_COLLECTION, PILOT_ITEMS, PILOT_NPCS, pilotQuest, type PilotLevel } 
 import { lineFor as pilotLineFor, type PilotLine } from './pilotLines'
 import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna'
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
+import { FAIR_ITEMS } from './fair'
 import type { BondDef, Greeting } from './bonds'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { skillsBancada } from './packs/skills-bancada'
@@ -46,7 +47,7 @@ export interface StoryPack {
   /** visitante → evento do calendário em que ele está na cidade */
   visitantes?: Record<string, string>
   /** monta a história pelo id da quest, ou null se o id não é deste pacote */
-  story: (id: string, level: PilotLevel) => Story | null
+  story?: (id: string, level: PilotLevel) => Story | null
 }
 
 export const PILOT_ID = 'piloto-mapa'
@@ -74,11 +75,15 @@ const luna: StoryPack = {
   },
 }
 
+// As duas investigações da feira têm sua própria janela na banca da Münsterplatz e compartilham a bolsa.
+const feira: StoryPack = { id: 'banca-b17', items: FAIR_ITEMS, npcs: {} }
+
 // Registro: uma linha por pacote. Frentes novas acrescentam a sua no fim (ver docs/rpg-mapa-execucao.md).
 export const PACKS: StoryPack[] = [
   piloto,
   relogio,
   luna,
+  feira,
   MINKA_PACK,
   skillsBancada,
   MISTERIO_PAO,
@@ -101,6 +106,6 @@ export const MEMORIA_MUNDO: Record<string, Record<string, Fala>> = PACKS.reduce(
 }, {} as Record<string, Record<string, Fala>>)
 
 export function storyOf(id: string, level: PilotLevel): Story | null {
-  for (const p of PACKS) { const s = p.story(id, level); if (s) return s }
+  for (const p of PACKS) { const s = p.story?.(id, level); if (s) return s }
   return null
 }

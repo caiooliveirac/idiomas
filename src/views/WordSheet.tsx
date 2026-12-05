@@ -195,12 +195,16 @@ export function SheetHost() {
 }
 
 /** Texto no idioma-alvo em que cada palavra abre o painel (ouvir, explicar sob demanda). */
-export function TapText({ text, host, save, glossFor, className = '', as: Tag = 'p' }: { text: string; host?: any; save?: () => void; glossFor?: (w: string) => Gloss | undefined; className?: string; as?: any }) {
+export function TapText({ text, host, save, glossFor, beforeOpen, className = '', as: Tag = 'p' }: { text: string; host?: any; save?: () => void; glossFor?: (w: string) => Gloss | undefined; beforeOpen?: () => Promise<boolean>; className?: string; as?: any }) {
   const code = app.global.current, lang = byCode(code)
   const ss = useMemo(() => sentences(String(text || ''), code).map(s => ({ s, ts: tokenize(s, code) })), [text, code])
+  const openWord = async (w: string, s: string) => {
+    if (beforeOpen && !await beforeOpen()) return
+    openSheet({ w, s, host, save, gloss: glossFor?.(w) })
+  }
   return <Tag className={'font-read ' + className} dir={lang.rtl ? 'rtl' : 'ltr'} lang={code} style={{ fontFamily: lang.font }}>
     {ss.map(({ s, ts }, si) => <span key={si}>{ts.map((t, k) => t.word
-      ? <span key={k} tabIndex={0} className={'w' + (glossFor?.(t.t) ? ' g' : '')} onClick={() => openSheet({ w: t.t, s, host, save, gloss: glossFor?.(t.t) })} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet({ w: t.t, s, host, save, gloss: glossFor?.(t.t) }) } }}>{t.t}</span>
+      ? <span key={k} tabIndex={0} className={'w' + (glossFor?.(t.t) ? ' g' : '')} onClick={() => void openWord(t.t, s)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void openWord(t.t, s) } }}>{t.t}</span>
       : <span key={k}>{t.t}</span>)}{si < ss.length - 1 ? ' ' : ''}</span>)}
   </Tag>
 }

@@ -26,3 +26,13 @@ jobs:
         run: |
           s=$(stat -c %s dist/artifact.html); echo "dist/artifact.html: $s bytes"
           test "$s" -lt 16000000
+      - name: Preparar demonstração jogável para revisão do RPG
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'rpg/')
+        run: node scripts/artifact.mjs --standalone "$RUNNER_TEMP/Idiomas.html"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'rpg/')
+        with:
+          name: idiomas-jogavel
+          path: ${{ runner.temp }}/Idiomas.html
+          retention-days: 14
+          if-no-files-found: error

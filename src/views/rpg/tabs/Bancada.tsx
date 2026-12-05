@@ -2,7 +2,7 @@
 // objetos; o jogador escolhe o que examinar, lê e ouve os indícios em alemão, dá o parecer ou decide se
 // compra. As regras moram em src/lib/rpg/bancada.ts; aqui só se desenha e se grava.
 // A evidência vai para o log W01 como roleplay_turn 'done' (zero XP, D-91), assistida se pediu tradução.
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
 import { logEvent } from '../../../lib/events'
@@ -15,7 +15,7 @@ import {
   itemDe, precoCompra, precoVenda, restam, taxa, traduzir, vender, visivel, CONFIANCA_FIEL, type Bancada as B, type Caso,
 } from '../../../lib/rpg/bancada'
 import { CASOS } from '../../../lib/rpg/bancadaCasos'
-import { loadBancada, loadClasse, saveBancada, saveClasse } from '../../../lib/rpg/bancadaSave'
+import type { BancadaChange } from '../../../lib/rpg/bancadaSave'
 import { OFICIOS, bonusClasse, escolherOrigem, jobLv, oficioAtual, trocarModelo, virarAprendiz, type Classe, type Modelo } from '../../../lib/rpg/classes'
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
@@ -24,45 +24,42 @@ export interface BancadaProps {
   inv: Inventory
   skills: SkillLog
   prov: Provenance
-  onInv: (inv: Inventory) => void
-  onSkills: (s: SkillLog) => void
-  onProv: (p: Provenance) => void
+  bancada: B
+  classe: Classe
+  busy: boolean
+  onChange: (next: BancadaChange) => Promise<boolean>
 }
 
-export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: BancadaProps) {
-  const [b, setB] = useState<B | null>(null)
+export function BancadaTab({ inv, skills, prov, bancada, classe, busy, onChange }: BancadaProps) {
   const [aberto, setAberto] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  const [classe, setClasse] = useState<Classe | null>(null)
-  // quando todos os objetos já passaram pela bancada, uma rodada nova começa ao abrir num dia novo
-  useEffect(() => { loadBancada().then(x => { const n = renovar(CASOS, x, today()); if (n !== x) saveBancada(n); setB(n) }); loadClasse().then(setClasse) }, [])
-  const sk = useMemo(() => efetivos(skills, inv.items, classe ? bonusClasse(classe, skills) : {}), [skills, inv, classe])
   const dia = today()
-  if (!b || !classe) return <p className="text-muted">Abrindo a bancada…</p>
-  const commitB = (b2: B) => { setB(b2); saveBancada(b2) }
+  // A primeira ação da rodada nova persiste a renovação junto com seu resultado.
+  const b = useMemo(() => renovar(CASOS, bancada, dia), [bancada, dia])
+  const sk = useMemo(() => efetivos(skills, inv.items, bonusClasse(classe, skills)), [skills, inv, classe])
   const hoje = casosDoDia(CASOS, dia, b)
   const meus = CASOS.filter(c => count(inv, itemDe(c)) > 0)
-  const subiu = (s2: SkillLog) => {
-    const up = SKILLS.filter(x => nivel(s2, x.id) > nivel(skills, x.id))
-    if (s2 !== skills) onSkills(s2)
-    return up.length ? ' ' + up.map(x => `${x.nome} subiu para ${nivel(s2, x.id)}.`).join(' ') : ''
+
+  async function apply(r: R, extra = '') {
+    const provenance = registrar(prov, inv, r.inv, WORLD_CATALOG, { quando: dia, lugar: 'Antiquariat Brandt', regiao: 'de-altstadt', quest: 'skills-bancada', titulo: 'Bancada do Herr Brandt', com: r.com || 'herr-brandt' })
+    const ok = await onChange({ inv: r.inv, skills: r.skills, provenance, bancada: r.b, classe })
+    if (ok) {
+      const up = SKILLS.filter(x => nivel(r.skills, x.id) > nivel(skills, x.id))
+      const levels = up.map(x => `${x.nome} subiu para ${nivel(r.skills, x.id)}.`).join(' ')
+      setMsg([r.msg, levels, extra].filter(Boolean).join(' ') || null)
+    }
+    return ok
   }
+
   const caso = aberto ? CASOS.find(c => c.id === aberto) : null
-  if (caso) return <CasoView c={caso} b={b} inv={inv} skills={skills} sk={sk} dia={dia} msg={msg} setMsg={setMsg}
-    onBack={() => { setAberto(null); setMsg(null) }}
-    apply={(r, extra) => {
-      if (r.b !== b) commitB(r.b)
-      if (r.inv !== inv) {
-        const pv = registrar(prov, inv, r.inv, WORLD_CATALOG, { quando: dia, lugar: 'Antiquariat Brandt', regiao: 'de-altstadt', quest: 'skills-bancada', titulo: 'Bancada do Herr Brandt', com: 'herr-brandt' })
-        if (pv !== prov) onProv(pv)
-        onInv(r.inv)
-      }
-      setMsg((r.msg || '') + subiu(r.skills) + (extra || '') || null)
-    }} />
+  if (caso) return <fieldset disabled={busy}>
+    <CasoView c={caso} b={b} inv={inv} skills={skills} sk={sk} dia={dia} msg={msg} setMsg={setMsg}
+      onBack={() => { setAberto(null); setMsg(null) }} apply={apply} />
+  </fieldset>
 
   const fiel = confianca(b) >= CONFIANCA_FIEL
   return (
-    <div className="grid gap-4">
+    <fieldset className="grid gap-4" disabled={busy}>
       <section>
         <h3 className="display text-[17px] mb-1">Bancada do Herr Brandt</h3>
         <p className="text-[13.5px]">Moradores trazem objetos ao antiquário. Uns querem saber se é antigo e quanto vale; outros querem vender. Você examina, cruza os indícios e decide. Errar não prende: amanhã chegam outros objetos.</p>
@@ -87,25 +84,26 @@ export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: Banca
           <button className="btn sm" onClick={() => {
             const r = vender(skills, inv, WORLD_CATALOG, c, sk)
             if (r.ok === false) { setMsg(r.motivo); return }
-            onInv(r.inv); setMsg(r.msg + subiu(r.skills))
+            void apply({ ...r, b })
           }}>Vender ao Brandt por {precoVenda(c, sk)} €</button>
         </div>)}
         <p className="text-[12.5px] text-muted">O que você guarda fica na estante da aba Casa, com a procedência. Com mais Avaliação ou Barganha, o Brandt paga mais.</p>
       </section>}
-      <OficioPanel c={classe} skills={skills} certos={confianca(b)} onChange={c2 => { setClasse(c2); saveClasse(c2) }} setMsg={setMsg} />
+      <OficioPanel c={classe} skills={skills} certos={confianca(b)} onChange={c2 => onChange({ inv, skills, provenance: prov, bancada: b, classe: c2 })} setMsg={setMsg} />
       <Ficha skills={skills} sk={sk} inv={inv} onBuy={item => {
         const r = comprarFerramenta(inv, WORLD_CATALOG, item)
         if (r.ok === false) { setMsg(r.motivo); return }
-        onInv(r.inv); setMsg(`Você comprou: ${WORLD_CATALOG.get(item)?.glosa}.`)
+        const def = WORLD_CATALOG.get(item)!
+        void apply({ b, skills, inv: r.inv, msg: `Você comprou: ${def.glosa}.`, com: def.origem })
       }} />
       {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}
-    </div>
+    </fieldset>
   )
 }
 
-type R = { b: B; inv: Inventory; skills: SkillLog; msg: string }
+type R = { b: B; inv: Inventory; skills: SkillLog; msg: string; com?: string }
 
-function CasoView({ c, b, inv, skills, sk, dia, msg, setMsg, onBack, apply }: { c: Caso; b: B; inv: Inventory; skills: SkillLog; sk: Record<string, number>; dia: string; msg: string | null; setMsg: (m: string | null) => void; onBack: () => void; apply: (r: R, extra?: string) => void }) {
+function CasoView({ c, b, inv, skills, sk, dia, msg, setMsg, onBack, apply }: { c: Caso; b: B; inv: Inventory; skills: SkillLog; sk: Record<string, number>; dia: string; msg: string | null; setMsg: (m: string | null) => void; onBack: () => void; apply: (r: R, extra?: string) => Promise<boolean> }) {
   const a = b.abertos[c.id]
   const feito = b.feitos[c.id]
   const [autentico, setAutentico] = useState<boolean | null>(a?.veredito?.autentico ?? null)
@@ -153,12 +151,12 @@ function CasoView({ c, b, inv, skills, sk, dia, msg, setMsg, onBack, apply }: { 
           <p className="text-[15px]"><b>{c.tipo === 'venda' ? 'O que você acha?' : 'Seu parecer'}</b></p>
           <div className="seg"><button aria-pressed={autentico === true} onClick={() => setAutentico(true)}>Original de época</button><button aria-pressed={autentico === false} onClick={() => setAutentico(false)}>Reprodução ou cópia</button></div>
           <div className="seg">{FAIXAS.map(f => <button key={f.id} aria-pressed={faixa === f.id} onClick={() => setFaixa(f.id)}>{f.nome}</button>)}</div>
-          <button className="btn justify-self-start" disabled={autentico === null || faixa === null} onClick={() => {
+          <button className="btn justify-self-start" disabled={autentico === null || faixa === null} onClick={async () => {
             const r = decidir(b, skills, inv, WORLD_CATALOG, c, { autentico: !!autentico, faixa: faixa! }, dia)
             if (r.ok === false) { fail(r.motivo); return }
+            if (!await apply(r, c.tipo === 'parecer' ? c.verdade.porque : '')) return
             const trads = a?.traduzidos.length || 0
-            logEvent({ kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `bancada/${c.id}`, hints: trads, meta: { rpg: 'skills-bancada', tipo: trads ? 'assistida' : 'independente', tentativas: 1, unidades: '' } }, 'de')
-            apply(r, c.tipo === 'parecer' ? ` ${c.verdade.porque}` : '')
+            logEvent({ kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg', item: `bancada/${c.id}`, hints: trads, meta: { rpg: 'skills-bancada', tipo: trads ? 'assistida' : 'pratica', formato: 'selecao', tentativas: 1, unidades: '' } }, 'de')
           }}>{c.tipo === 'venda' ? 'Decidir' : 'Dar o parecer'}</button>
         </div>
       ) : c.tipo === 'venda' && !feito ? (
@@ -218,7 +216,7 @@ const MODELOS: { id: Modelo; nome: string; como: string }[] = [
   { id: 'origem', nome: 'C · Origem', como: 'Você escolhe de onde vem, uma vez só. Vale desde o começo.' },
 ]
 
-function OficioPanel({ c, skills, certos, onChange, setMsg }: { c: Classe; skills: SkillLog; certos: number; onChange: (c: Classe) => void; setMsg: (m: string | null) => void }) {
+function OficioPanel({ c, skills, certos, onChange, setMsg }: { c: Classe; skills: SkillLog; certos: number; onChange: (c: Classe) => Promise<boolean>; setMsg: (m: string | null) => void }) {
   const o = oficioAtual(c, skills)
   const m = MODELOS.find(x => x.id === c.modelo)!
   return (
@@ -232,9 +230,9 @@ function OficioPanel({ c, skills, certos, onChange, setMsg }: { c: Classe; skill
         const tem = of.teste.conta({ skills, pareceresCertos: certos })
         return <li key={of.id} className="flex flex-wrap gap-2 items-center">
           <span className="text-[13px]"><b>{of.nome}</b> com {of.mestre.nome} · teste: {of.teste.texto} ({Math.min(tem, of.teste.precisa)}/{of.teste.precisa})</span>
-          {c.mestre === of.id ? <span className="text-[12.5px]">seu mestre</span> : <button className="btn sm" onClick={() => {
+          {c.mestre === of.id ? <span className="text-[12.5px]">seu mestre</span> : <button className="btn sm" onClick={async () => {
             const r = virarAprendiz(c, of.id, { skills, pareceresCertos: certos })
-            if (r.ok === false) setMsg(r.motivo); else { onChange(r.c); setMsg(`Agora você é aprendiz de ${of.mestre.nome}.`) }
+            if (r.ok === false) setMsg(r.motivo); else if (await onChange(r.c)) setMsg(`Agora você é aprendiz de ${of.mestre.nome}.`)
           }}>Pedir para ser aprendiz</button>}
         </li>
       })}</ul>}

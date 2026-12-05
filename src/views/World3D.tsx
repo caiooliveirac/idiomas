@@ -28,7 +28,11 @@ import { Radio } from './world3d/hud/Radio'
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
-import { activeQuest, type QuestView } from '../lib/rpg/save'
+import { Fair } from './rpg/Fair'
+import { FAIR_QUEST, fairMemory } from '../lib/rpg/fair'
+import { withFair, withFairResidents } from '../lib/world/fair'
+import { levelForCefr } from '../lib/rpg/pilotLines'
+import { activeQuest, loadRun, type QuestView } from '../lib/rpg/save'
 import { L, app } from '../state'
 import { TapText } from './WordSheet'
 import { glossForLine } from '../lib/rpg/curriculum'
@@ -61,7 +65,16 @@ const playPref = () => { try { return localStorage.getItem(PLAY) === '1' } catch
 
 export default function World3D(p: World3DProps) {
   const [mode, setMode] = useState<'3d' | '2d'>(pref)
+  const [fairOpen, setFairOpen] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
+  useEffect(() => {
+    if (!fairOpen) return
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setFairOpen(false) }
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    addEventListener('keydown', close)
+    return () => { removeEventListener('keydown', close); document.body.style.overflow = overflow }
+  }, [fairOpen])
   const setPref = (m: '3d' | '2d') => { setMode(m); try { localStorage.setItem(PREF, m) } catch { /* sem storage */ } }
   const toggle = (
     <div className="seg" role="group" aria-label="Vista da cidade">
@@ -73,6 +86,8 @@ export default function World3D(p: World3DProps) {
     return (
       <>
         <div className="flex justify-end items-center gap-2 mb-1">{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
+        {p.code === 'de' && <button className="btn mb-2" onClick={() => setFairOpen(true)}>Visitar a feira das descobertas</button>}
+        {p.code === 'de' && fairOpen && <div className="fair-fallback"><Fair onClose={() => setFairOpen(false)}/></div>}
         <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title} />
       </>
     )
@@ -80,7 +95,7 @@ export default function World3D(p: World3DProps) {
   return <Scene {...p} toggle={toggle} onFail={setFailed} />
 }
 
-type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu' | 'adv'
+type Win = null | 'sheet' | 'skills' | 'map' | 'journal' | 'beast' | 'menu' | 'adv' | 'fair'
 
 /** Texto que aparece letra a letra (fala do morador); toque completa. */
 function useTyped(text: string | null) {
@@ -105,8 +120,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const cv = useRef<HTMLCanvasElement | null>(null)
   const eng = useRef<Engine | null>(null)
   const accent = cover(p.code).light
-  const world = useMemo(() => worldFor(p.code, greet(p.code), accent), [p.code, accent])
-  const placed = useMemo(() => placeNpcs(world, p.npcs), [world, p.npcs])
+  const world = useMemo(() => withFair(worldFor(p.code, greet(p.code), accent)), [p.code, accent])
+  const placed = useMemo(() => withFairResidents(world, placeNpcs(world, p.npcs)), [world, p.npcs])
   /** Aventura ativa (missão-piloto do RPG): relida ao abrir o mundo e ao fechar a janela, porque o passo muda. */
   const [quest, setQuest] = useState<QuestView | null>(null)
   const [questTick, setQuestTick] = useState(0)
@@ -120,6 +135,15 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [play, setPlayS] = useState(playPref)
   const playRef = useRef(play); playRef.current = play
   const [win, setWin] = useState<Win>(null)
+  const [fairRun, setFairRun] = useState<Awaited<ReturnType<typeof loadRun>>>(null)
+  const fairVisible = fairRun?.no === 'exposta'
+  useEffect(() => {
+    if (p.code !== 'de' || win === 'fair') return
+    let live = true
+    loadRun(FAIR_QUEST).then(r => { if (live) setFairRun(r) }).catch(() => {})
+    return () => { live = false }
+  }, [p.code, win])
+  useEffect(() => { eng.current?.setFairExhibit(fairVisible) }, [fairVisible, ready])
   // ao sair da Aventura por qualquer caminho (X, Esc, U, outra janela), grava o que estava adiado e relê o passo
   // outra parte do jogo (casa, convite) pede a janela Aventura; a aba é escolhida pela própria janela
   useEffect(() => {
@@ -136,7 +160,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [fade, setFade] = useState<{ name: string; sub: string } | null>(null)
   /** Encontro de estudo sobre o mundo (cards no Arquivo, escuta no Rádio): a cena continua atrás. */
   const [enc, setEnc] = useState<null | { kind: 'duel' | 'radio'; place: string }>(null)
-  useSessionHold('mundo', !!room || !!talk || !!enc)
+  useSessionHold('mundo', !!room || !!talk || !!enc || win === 'adv' || win === 'fair')
   const [trackOpen, setTrackOpen] = useState(() => typeof innerWidth === 'number' ? innerWidth >= 700 : true)
   const [banner, setBanner] = useState(false)
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
@@ -218,6 +242,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const stationName = (go: string) => marks.find(m => m.kind === 'station' && m.go === go)?.name
   /** Destino de um desafio, missão do dia ou skill. */
   const openGo = (target: string, who?: string) => {
+    if (target === '#feira') { setTalk(null); setWin('fair'); return }
     if (target === '#fera') { setTalk(null); setWin('beast'); return }
     if (target === 'campanha' || target === '#chefe') { enter(who || 'Chefe da semana', 'Frases inéditas, sem pista', { kind: 'boss' }); return }
     if (target === 'cards' || target === 'ouvir') {
@@ -243,7 +268,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const curMission = cur?.kind === 'mission' ? world.missionNpcs.find(x => x.mission === cur.id) : null
   // a pessoa do próximo passo da aventura oferece a janela no balão
   const questHere = !!(quest && quest.estado !== 'feita' && cur && quest.npc && QUEST_MARK[quest.npc] === cur.id)
-  const line = curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
+  const remembered = curNpc?.npc.id === 'herr-brandt' && fairMemory(fairRun, levelForCefr(app.global.langs.de?.level))
+  const line = remembered ? remembered.de : curNpc ? world.say(curNpc.npc, p.ctx) : curMission ? curMission.line : null
   // frases reais com gravação humana (Tatoeba do repositório e, no site, o Corpus Engine): o morador fala uma delas
   const [reals, setReals] = useState<RealLine[]>([])
   const studying = useMemo(() => {
@@ -253,7 +279,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   }, [p.code, p.ctx.lemma])
   useEffect(() => { let live = true; realLinesFor(p.code, studying).then(x => live && setReals(x)).catch(() => { /* sem frases reais */ }); return () => { live = false } }, [p.code])
   // só frase da cena do morador (feira, pronto-socorro…); sem nenhuma, ele vai direto para a fala dele (D-90)
-  const scene = curNpc ? npcRole(p.code, curNpc.npc.id) : curMission ? curMission.mission : ''
+  const scene = curNpc?.npc.go === '#feira' ? '' : curNpc ? npcRole(p.code, curNpc.npc.id) : curMission ? curMission.mission : ''
   // null enquanto a busca da cena não volta: escolher antes trocaria a frase no meio (e cortaria a primeira)
   const [sceneReals, setSceneReals] = useState<RealLine[] | null>(null)
   useEffect(() => { let live = true; setSceneReals(null); if (scene) sceneLinesFor(p.code, scene).then(x => live && setSceneReals(x)); return () => { live = false } }, [p.code, scene])
@@ -283,6 +309,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const say = (t: string) => { void speak([{ text: t, voice: who }], p.code).catch(() => { /* sem voz: o texto está na tela */ }) }
   const task = curNpc ? curNpc.npc.line.replace(/^\S+!?\s/, '') : null
   const act: null | { label: string; run: () => void } = !cur ? null
+    : curNpc?.npc.go === '#feira' ? { label: 'Visitar a feira', run: () => openGo('#feira') }
     : cur.kind === 'station' ? { label: 'Entrar', run: () => openGo(cur.go!, cur.name) }
       : cur.kind === 'mission' ? { label: 'Começar a missão', run: () => enter(cur.name, cur.label, { kind: 'mission', id: cur.id }) }
         : curNpc && !curNpc.npc.done ? { label: 'Aceitar', run: () => openGo(curNpc.npc.go, stationName(curNpc.npc.go)) } : null
@@ -338,7 +365,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         else setPlay(false)
         return
       }
-      if (room) return
+      if (room || win === 'fair') return
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
       const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', ...(quest ? { u: 'adv' as Win } : {}) }
@@ -400,6 +427,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             <div className="hud-tr">
               <div className="flex gap-1.5 items-start">
                 <div className="grid gap-1.5">
+                  {p.code === 'de' && <MenuButton icon="bag" label="Feira das descobertas" onClick={() => { setTalk(null); setWin('fair') }} />}
                   <MenuButton icon="exit" label="Sair do jogo" k="Esc" onClick={() => setPlay(false)} />
                   <MenuButton icon="gear" label="Ajustes" onClick={() => setWin('menu')} />
                   {coarse && <MenuButton icon="map" label="Mapa" onClick={() => setWin('map')} />}
@@ -449,7 +477,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                       </div>
                     )}
                     {(offscreen || narrow || real) && line && (tap ? <TapText className="display text-[16.5px] leading-snug mt-0.5" text={line} glossFor={glossForLine(p.code, line) as any} /> : <p className="display text-[16.5px] leading-snug mt-0.5" lang={p.code} style={{ fontFamily: lang?.font }}>{line}</p>)}
-                    <p className="text-[12.5px] opacity-80 mt-0.5">{cur.kind === 'mission' ? cur.label : curNpc?.npc.done ? `${task} · feito` : `Desafio: ${task}`}</p>
+                    <p className="text-[12.5px] opacity-80 mt-0.5">{curNpc?.npc.go === '#feira' ? curNpc.npc.role : cur.kind === 'mission' ? cur.label : curNpc?.npc.done ? `${task} · feito` : `Desafio: ${task}`}</p>
                   </div>
                 </div>
                 <div className="flex gap-1.5 mt-2.5 flex-wrap">
@@ -506,6 +534,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
             {win === 'journal' && hud && <JournalWin d={hud} marks={marks} onClose={() => setWin(null)} onQuest={qq => openGo(qq.go)} onMark={walkTo} />}
             {win === 'map' && <MapWin world={world} title={world.title} marks={marks} pose={pose()} accent={accent} onClose={() => setWin(null)}
               onGo={(x, z, m) => { if (m) walkTo(m); else { setWin(null); eng.current?.walkTo(x, z) } }} />}
+            {win === 'fair' && <Fair onClose={() => setWin(null)}/>}
             {win === 'adv' && <Adventure lang={p.code} onClose={() => setWin(null)} />}
             {win === 'menu' && (
               <GameWindow title="Ajustes" icon="gear" onClose={() => setWin(null)}>

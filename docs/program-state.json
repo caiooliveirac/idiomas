@@ -386,6 +386,25 @@
       "branch": "claude/project-thread-o8yf1j",
       "prs": [],
       "next": "Caio jogar no celular e dizer o que atrapalha; republicar o Artifact; atalho Mundo do PWA no modo Jogar (I-187)"
+    },
+    {
+      "id": "W24",
+      "title": "Freiburg viva",
+      "wave": 3,
+      "depends": [
+        "W06",
+        "W08",
+        "W19",
+        "W21",
+        "W23"
+      ],
+      "state": "Em revisão no PR #254. Mapa, vínculos e relógio cuco integrados na main. A banca B 17 liga dois casos, a praça, o relógio, o inventário e o histórico por idioma.",
+      "spec": "docs/rpg-mapa-execucao.md",
+      "branch": "rpg/feira-jogavel",
+      "prs": [
+        254
+      ],
+      "next": "Revisar o percurso da feira e a segunda encomenda, ouvir Brandt no site em aparelho físico e observar um iniciante e um falante fluente. Coordenar o portal com #122 somente na integração regional."
     }
   ]
 }

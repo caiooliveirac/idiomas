@@ -1,32 +1,6 @@
-// Fios soltos do diário (frente de mistérios e histórias): o capítulo que já dá para jogar, o que está em
-// andamento e o gancho do que abre num próximo dia. A regra mora em src/lib/rpg/arcos.ts; aqui só desenha.
-import { useEffect, useMemo, useState } from 'react'
+// Fios soltos do diário. O progresso vem do mesmo snapshot da bolsa e das missões.
 import { Icon } from '../world3d/hud/icons'
-import { concluirCapitulo, fiosSoltos, type ArcLog, type OpenThread } from '../../lib/rpg/arcos'
-import { loadArcos, saveArcLog, type ChapterRun } from '../../lib/rpg/arcosSave'
-import { ARCOS } from '../../lib/rpg/stories'
-
-// `dia` = dias jogados (bonds.ts); null enquanto não carregou
-export function useArcos(dia: number | null) {
-  const [log, setLog] = useState<ArcLog | null>(null)
-  const [estado, setEstado] = useState<Record<string, ChapterRun>>({})
-  useEffect(() => { loadArcos().then(x => { setLog(x.log); setEstado(e => ({ ...x.estado, ...e })) }).catch(() => setLog({})) }, [])
-  const fios = useMemo<OpenThread[]>(() => {
-    if (!log || dia === null) return []
-    const ids = Object.entries(estado)
-    return fiosSoltos(ARCOS, log, dia, new Set(ids.filter(([, s]) => s === 'feita').map(([k]) => k)), new Set(ids.filter(([, s]) => s === 'ativa').map(([k]) => k)))
-  }, [log, dia, estado])
-  // a Aventura avisa a cada passo de um capítulo; terminar anota o dia jogado (idempotente)
-  const passo = (quest: string, terminada: boolean) => {
-    if (!ARCOS.some(a => a.capitulos.some(c => c.quest === quest))) return
-    setEstado(e => e[quest] === 'feita' || e[quest] === (terminada ? 'feita' : 'ativa') ? e : { ...e, [quest]: terminada ? 'feita' : 'ativa' })
-    if (terminada && log && dia !== null) {
-      const l = concluirCapitulo(log, quest, dia)
-      if (l !== log) { setLog(l); saveArcLog(l) }
-    }
-  }
-  return { fios, passo }
-}
+import type { OpenThread } from '../../lib/rpg/arcos'
 
 export function Threads({ fios, atual, onPlay }: { fios: OpenThread[]; atual: string; onPlay: (quest: string) => void }) {
   if (!fios.length) return null

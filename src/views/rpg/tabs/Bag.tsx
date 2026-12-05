@@ -5,7 +5,9 @@ import { progress } from '../../../lib/rpg/collections'
 import { MAP_COLLECTION } from '../../../lib/rpg/pilot'
 import { WORLD_CATALOG } from '../../../lib/rpg/stories'
 
-export function Bag({ inv }: { inv: Inventory }) {
+import type { Provenance } from '../../../lib/rpg/provenance'
+
+export function Bag({ inv, provenance }: { inv: Inventory; provenance: Provenance }) {
   const items = Object.entries(inv.items)
   const col = progress(inv, MAP_COLLECTION)
   return (
@@ -16,7 +18,8 @@ export function Bag({ inv }: { inv: Inventory }) {
           <ul className="grid gap-1.5">
             {items.map(([id, n]) => {
               const d = WORLD_CATALOG.get(id)
-              return <li key={id} className="flex gap-2 items-baseline"><b>{id === 'euro' ? `€ ${n}` : n > 1 ? `${n}×` : '·'}</b><span>{d?.nome}</span><span className="text-muted text-[13px]">{d?.glosa}{d?.protegido ? ' · item de missão' : ''}</span></li>
+              const origin = provenance[id]
+              return <li key={id} className="flex gap-2 items-baseline"><b>{id === 'euro' ? `€ ${n}` : n > 1 ? `${n}×` : '·'}</b><span>{d?.nome ?? id}{origin && <small className="block text-muted">{origin.lugar} · {origin.quando.split('-').reverse().join('/')}</small>}</span><span className="text-muted text-[13px]">{d?.glosa}{d?.protegido ? ' · item de missão' : ''}</span></li>
             })}
           </ul>
         )}
@@ -29,7 +32,7 @@ export function Bag({ inv }: { inv: Inventory }) {
             return <li key={p.item} className="flex gap-2 items-baseline"><Icon n={tem ? 'check' : 'lock'} size={16} /><span>{tem ? WORLD_CATALOG.get(p.item)?.glosa : `Falta · ${p.pista}`}</span></li>
           })}
         </ul>
-        {col.completa && <p className="mt-2 text-[13.5px]">Coleção completa: o mapa inteiro está na sua casa.</p>}
+        {col.completa && <p className="mt-2 text-[13.5px]">Coleção completa. O mapa montado está na bolsa.</p>}
       </section>
     </div>
   )
