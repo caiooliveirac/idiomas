@@ -1,0 +1,93 @@
+celular-vitrine REGIÃO fr-saint-claire
+celular-vitrine AÇÃO Ir à Archives · Saint-Claire
+celular-vitrine recebida Ir à Archives · Saint-Claire
+celular-vitrine REGIÃO fr-saint-claire/fr-archives
+celular-vitrine CAPTURA 04-interior-hud
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR nadia
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine REGIÃO fr-saint-claire/fr-archives
+celular-vitrine PASSO reload-interior-frances fr-saint-claire/fr-archives archives undefined
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR nadia
+celular-vitrine CAPTURA 04-nadia
+celular-vitrine AÇÃO Perguntar a Nadia por Élise
+celular-vitrine recebida Perguntar a Nadia por Élise
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine AÇÃO Ir à saída
+celular-vitrine recebida Ir à saída
+celular-vitrine REGIÃO fr-saint-claire
+celular-vitrine AÇÃO Ir à Boulangerie
+celular-vitrine recebida Ir à Boulangerie
+celular-vitrine REGIÃO fr-saint-claire/fr-boulangerie
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR lucie
+celular-vitrine AÇÃO Pedir licença para ler a carta
+celular-vitrine recebida Pedir licença para ler a carta
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+locator.waitFor: Timeout 150000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Continuar com tradução', exact: true }) to be visible
+
+    at tapLocator (/work/repo/scripts/world/story-381-e2e.mjs:53:11)
+    at click (/work/repo/scripts/world/story-381-e2e.mjs:64:75)
+    at guided (/work/repo/scripts/world/story-381-e2e.mjs:123:9)
+    at async file:///work/repo/scripts/world/story-381-e2e.mjs:342:35 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Continuar com tradução', exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+DOM FINAL Boulangerie · La boulangerie de Lucie
+
+Interior · Padaria · France › Quartier Saint-Claire › Boulangerie › La boulangerie de Lucie
+
+Sair do beta
+Mapa-múndi
+Atividades
+↺
+↻
+Leve
+Pistas e Bolsa
+Ir à saída
+Visitando · Alemão é seu idioma de estudo · aqui: Francês
+Voltar ao meu caderno
+Lucie
+Falar
+Desempenho baixo neste aparelho.
+Abrir Cidade 2.5D
+✕
+Toque para andar · arraste para girar · pinça para aproximar
+Créditos dos ativos
+Lucie
+La boulangerie de Lucie
+
+Lucie, padeira de Saint-Claire · francês · falar · B1
+
+Je reconnais la petite rayure à côté du bouton. Ma grand-mère m’en parlait quand on faisait le pain ensemble. Elle a laissé cette lettre pour la famille Sommer.
+
+Ouvir de novo
+Mostrar tradução
+
+Peça licença para ler a carta aqui, antes de entregá-la a Sommer.
+
+Merci. Je vais la lire à tous les clients.
+Merci. Puis-je la garder au lieu de la remettre à Mme Sommer ?
+Merci. Puis-je la lire ici avant de la remettre à Mme Sommer ?
+Voltar
+Ler com tradução e seguir
+A voz do sistema falhou (synthesis-failed).
+A voz do sistema falhou (synthesis-failed).
+celular-vitrine CAPTURA falha
+celular-vitrine PASSO falha fr-saint-claire/fr-boulangerie boulangerie undefined

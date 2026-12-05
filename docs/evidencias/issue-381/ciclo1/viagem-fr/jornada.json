@@ -1,0 +1,72 @@
+{
+  "perfil": "livre-fr-celular",
+  "chromium": "159.0.8154.6",
+  "renderer": "Chromium WebGL/SwiftShader por software; sem GPU física",
+  "glosas": "alemão A1 / francês B1",
+  "passos": [
+    {
+      "nome": "falha",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 2,
+          "z": 17.75
+        },
+        "yaw": -1.178609079387192,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": false,
+          "trip": {
+            "route": "saint-claire-freiburg",
+            "phase": "aboard",
+            "announced": true,
+            "detail": "window"
+          }
+        }
+      },
+      "run": null,
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": 2,
+          "y": 0,
+          "z": 17.75
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 2,
+            "z": 17.75
+          },
+          "yaw": -1.178609079387192,
+          "returns": [],
+          "rail": {
+            "version": 1,
+            "seen": false,
+            "trip": {
+              "route": "saint-claire-freiburg",
+              "phase": "aboard",
+              "announced": true,
+              "detail": "window"
+            }
+          }
+        },
+        "quality": "leve",
+        "draws": 55,
+        "triangles": 40246
+      }
+    }
+  ],
+  "capturas": [],
+  "errosCaptura": [],
+  "observacoes": [],
+  "resultado": "falhou",
+  "erro": "page.waitForFunction: Timeout 150000ms exceeded.\n    at railTrip (/work/repo/scripts/world/story-381-e2e.mjs:208:16)\n    at async file:///work/repo/scripts/world/story-381-e2e.mjs:291:5",
+  "errosPagina": []
+}

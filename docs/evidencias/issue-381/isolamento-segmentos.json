@@ -1,0 +1,26 @@
+{
+  "inicio": "checkpoint real após reload em Archives (antes da fala de Nadia)",
+  "fim": "checkpoint real após escolha na padaria",
+  "documentos": [
+    "id:local/l-de",
+    "id:local/l-de/days/2026-12-05",
+    "id:local/l-de/game/quests-2026-12-05",
+    "id:local/l-fr"
+  ],
+  "diferencas": [],
+  "dias": [
+    {
+      "key": "id:local/l-de/days/2026-12-05",
+      "antes": {
+        "campanha": 300
+      },
+      "depois": {
+        "campanha": 300
+      }
+    }
+  ],
+  "idiomaAtivoAntes": "de",
+  "idiomaAtivoDepois": "de",
+  "checkpointFrancêsAntes": null,
+  "checkpointFrancêsDepois": null
+}

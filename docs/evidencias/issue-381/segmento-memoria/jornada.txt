@@ -1,0 +1,52 @@
+celular-vitrine REGIÃO de-altstadt/werkstatt
+celular-vitrine CAPTURA 07-saudacao-reencontro
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo
+celular-vitrine AÇÃO Ir à saída
+celular-vitrine recebida Ir à saída
+celular-vitrine REGIÃO de-altstadt
+celular-vitrine PASSO reencontro de-altstadt fim-vitrine undefined
+celular-vitrine AÇÃO Ir à Uhrenwerkstatt Sommer
+celular-vitrine recebida Ir à Uhrenwerkstatt Sommer
+celular-vitrine REGIÃO de-altstadt
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(equalPoint((await snapshot()).point,saved.point))
+
+    at finalWindow (file:///work/repo/scripts/world/story-381-e2e.mjs:272:3)
+    at async file:///work/repo/scripts/world/story-381-e2e.mjs:461:7 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+DOM FINAL Münsterplatz
+
+Praça da catedral · Deutschland › Freiburg › Münsterplatz
+
+Voltar à praça
+Mapa-múndi
+Atividades
+↺
+↻
+Leve
+Ir à estação
+Pistas e Bolsa
+Estrada para a França
+Ir à Apotheke
+Ir à Uhrenwerkstatt Sommer
+Ir à Antiquariat Brandt
+Ir à Leseraum
+Ir à Weinstube am Bächle
+Uhrenwerkstatt Sommer
+Entrar
+VOCÊ CHEGOU
+Münsterplatz
+Praça da catedral
+Deutschland › Freiburg › Münsterplatz
+Toque para andar · arraste para girar · pinça para aproximar
+Créditos dos ativos
+celular-vitrine CAPTURA falha
+celular-vitrine PASSO falha de-altstadt fim-vitrine undefined
