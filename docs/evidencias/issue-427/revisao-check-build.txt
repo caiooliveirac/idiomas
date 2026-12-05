@@ -1,0 +1,53 @@
+#427 — Revisão 4811129444 da árvore 57bc52b5
+$ npm run check && npm run build
+
+> idiomas@1.0.0 check
+> tsc -p . && npm run lint && vitest run
+
+
+> idiomas@1.0.0 lint
+> oxlint -c .oxlintrc.json --deny-warnings src scripts server
+
+
+ RUN  v5.1.2 /work/repo
+
+
+ Test Files  176 passed (176)
+      Tests  2238 passed | 3 skipped (2241)
+   Start at  10:13:38
+   Duration  98.65s (tests 76%, import 20%, transform 2%, worker 1%)
+
+    Isolate  176 workers spawned · ~123ms startup each (spawn + environment, per file)
+             at least ~21.44s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> idiomas@1.0.0 build
+> vite build && node scripts/vendor.mjs && node scripts/sw.mjs && node scripts/artifact.mjs
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 935 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-CCWfVjpf.js
+[plugin vite:singlefile] Inlining: style-lf6VwxIk.css
+computing gzip size...
+dist/index.html  4,947.48 kB │ gzip: 1,579.95 kB
+
+✓ built in 3.10s
+dist/vendor/elevenlabs.js
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sw.js  15.71 kB │ gzip: 6.61 kB
+
+✓ built in 35ms
+dist/artifact.html 10268 KB
+
+Código de saída: 0
+Bytes do build local:
+ 4947550 dist/index.html
+10514675 dist/artifact.html

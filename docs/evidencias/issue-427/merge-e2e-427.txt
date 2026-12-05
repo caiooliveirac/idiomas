@@ -1,0 +1,80 @@
+celular REGIÃO de-altstadt
+celular PASSO 01-save-limpo de-altstadt pedido
+celular AÇÃO ◆ Encomenda na feira
+celular RECEBIDA ◆ Encomenda na feira
+celular AÇÃO Aceitar a encomenda de Frau Yilmaz
+celular RECEBIDA Aceitar a encomenda de Frau Yilmaz
+celular AÇÃO Ler com tradução e seguir
+celular RECEBIDA Ler com tradução e seguir
+celular AÇÃO Continuar com tradução
+celular RECEBIDA Continuar com tradução
+celular AÇÃO Voltar ao mundo
+celular RECEBIDA Voltar ao mundo
+celular REGIÃO de-altstadt
+celular PASSO 02-reload-freiburg de-altstadt entrega
+celular AÇÃO Mapa-múndi
+celular RECEBIDA Mapa-múndi
+celular AÇÃO Fechar
+celular RECEBIDA Fechar
+celular AÇÃO Estrada para a França
+celular RECEBIDA Estrada para a França
+celular AÇÃO Mapa-múndi
+celular RECEBIDA Mapa-múndi
+celular AÇÃO Fechar
+celular RECEBIDA Fechar
+celular REGIÃO de-altstadt
+celular PASSO 03-ida-pe-reload-estrada de-altstadt entrega
+celular AÇÃO Estrada para a França
+celular RECEBIDA Estrada para a França
+celular REGIÃO fr-saint-claire
+celular PASSO 03-ida-pe fr-saint-claire entrega
+celular REGIÃO fr-saint-claire
+celular PASSO 04-reload-saint-claire fr-saint-claire entrega
+celular AÇÃO Pistas e Bolsa
+celular RECEBIDA Pistas e Bolsa
+celular AÇÃO Entregar o caixote a Odile
+celular RECEBIDA Entregar o caixote a Odile
+celular AÇÃO Pedir ajuda (0/5)
+celular RECEBIDA Pedir ajuda (0/5)
+celular AÇÃO Pedir ajuda (1/5)
+celular RECEBIDA Pedir ajuda (1/5)
+celular AÇÃO Pedir ajuda (2/5)
+celular RECEBIDA Pedir ajuda (2/5)
+celular AÇÃO Pedir ajuda (3/5)
+celular RECEBIDA Pedir ajuda (3/5)
+celular AÇÃO Pedir ajuda (4/5)
+celular RECEBIDA Pedir ajuda (4/5)
+celular AÇÃO Continuar com tradução
+celular RECEBIDA Continuar com tradução
+celular AÇÃO Voltar ao mundo
+celular RECEBIDA Voltar ao mundo
+celular REGIÃO fr-saint-claire
+celular PASSO 05-reload-com-pote fr-saint-claire volta
+celular AÇÃO Mapa-múndi
+celular RECEBIDA Mapa-múndi
+celular AÇÃO Viajar
+celular RECEBIDA Viajar
+celular REGIÃO de-altstadt
+celular AÇÃO Pistas e Bolsa
+celular RECEBIDA Pistas e Bolsa
+celular AÇÃO Entregar o pote a Frau Yilmaz
+celular RECEBIDA Entregar o pote a Frau Yilmaz
+celular AÇÃO Ler com tradução e seguir
+celular RECEBIDA Ler com tradução e seguir
+celular AÇÃO Continuar com tradução
+celular RECEBIDA Continuar com tradução
+celular AÇÃO Voltar ao mundo
+celular RECEBIDA Voltar ao mundo
+celular REGIÃO de-altstadt
+celular PASSO 07-reload-concluida de-altstadt fim
+celular AÇÃO Mapa-múndi
+celular RECEBIDA Mapa-múndi
+celular AÇÃO Viajar
+celular RECEBIDA Viajar
+celular REGIÃO fr-saint-claire
+celular AÇÃO Pistas e Bolsa
+celular RECEBIDA Pistas e Bolsa
+celular AÇÃO Voltar ao mundo
+celular RECEBIDA Voltar ao mundo
+celular PASSO 08-segunda-visita fr-saint-claire fim
+celular OK: jornada, memória, guarda de itens e cadernos verificados

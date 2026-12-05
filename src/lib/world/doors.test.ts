@@ -16,7 +16,10 @@ const lot = parent.lots.find(l => l.id === door.lotId)
 const validate = (plants = regionPlants) => validateRegions(plants, regionAssets, atlasNodes)
 const replace = (id: string, patch: object) => regionPlants.map(r => r.id === id ? { ...r, ...patch } : r)
 
-describe('portas e interiores', () => {
+// A validação percorre todas as plantas e recalcula a malha de navegação
+// várias vezes por teste. O atlas cresce com os alvos físicos de RPG-18;
+// reservar tempo para a suite no CI compartilhado sem relaxar as asserções.
+describe('portas e interiores', { timeout: 20_000 }, () => {
   it('liga pela identidade do lote, com par exato e retorno na calçada', () => {
     expect(validate()).toEqual([])
     expect(door).toMatchObject({ kind: 'door', at: lotEntry(lot), pair: back.id, toRegion: interior.id, toSpawn: 'home' })

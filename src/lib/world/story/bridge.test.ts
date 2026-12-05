@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { actOnStage, christmasSecretOpen, conditionMatches, fairDoorOpen, fairDoorText, loadStage, recordStageMoment, stageActions, stageEpilogue, stageMemories, stageMoments, stageTexts, stageView } from './bridge'
+import { actOnStage, christmasSecretOpen, conditionMatches, fairDoorOpen, fairDoorText, loadStage, recordStageMoment, stageActions, stageEpilogue, stageHint, stageMemories, stageMoments, stageTexts, stageView } from './bridge'
 import { ARCHIVES, BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, ANTIQUE, FAIR_DOOR, FAIR_EXIT, FREIBURG, INN, READING_ROOM, WORKSHOP, physicalRegion, physicalTarget, residentAt } from './sites'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, RE_FATO as F, RE_ITEM as I } from '../../rpg/packs/relogio-esquecido'
@@ -129,11 +129,107 @@ describe('palco 3D / Diário compartilhado (#359)', () => {
     expect(stageTexts(await loadStage(closed), FREIBURG, 'consulta-47', closed)[0].texto).toContain('nachgesehen')
   })
 
+  it('esperar pelo almoço de Sommer torna o diálogo da feira visível e executável pelo relógio do jogo', async () => {
+    const lunch = new Date(2026, 11, 7, 12, 45)
+    await arrival(closed)
+    const s = await loadStage(closed)
+    const view = stageView(s, closed, lunch)
+    expect(stageActions(s, FREIBURG, 'frau-sommer', closed, lunch).map(a => a.edge.id)).toEqual(['re-sommer'])
+    expect(view.visible(FREIBURG, 'frau-sommer', 'resident')).toBe(true)
+    expect(view.visible(WORKSHOP, 'frau-sommer', 'resident')).toBe(false)
+    expect(stageHint(s, 'door-werkstatt', closed, lunch)).toContain('Münsterplatz')
+    // Mesmo que o relógio real diga que a oficina está aberta, Sommer saiu
+    // dela no jogo. Uma opção antiga não pode avançar o Run nem dar um item.
+    expect(stageActions(s, WORKSHOP, 'frau-sommer', open, lunch)).toEqual([])
+    const request = { quest: ESQUECIDO_ID, edge: 're-sommer-ajuda', target: 'frau-sommer' }
+    const before = await loadAdventure(main)
+    const logged = events.mock.calls.length
+    expect((await actOnStage({ ...request, region: WORKSHOP }, () => open, () => lunch)).ok).toBe(false)
+    expect(await loadAdventure(main)).toEqual(before)
+    expect(events.mock.calls).toHaveLength(logged)
+    expect((await actOnStage({ ...request, region: FREIBURG }, () => closed, () => lunch)).ok).toBe(true)
+    const saved = await loadAdventure(main)
+    expect(saved.run.no).toBe('porta')
+    expect(saved.inv.items[I.relogio]).toBe(1)
+    expect((await loadProvenance())[I.relogio]).toMatchObject({ lugar: 'Münsterplatz', quando: '2026-12-05' })
+    expect((await actOnStage({ ...request, region: FREIBURG }, () => closed, () => lunch)).ok).toBe(false)
+    expect(await loadAdventure(main)).toEqual(saved)
+  })
+
+  it('presença, campainha e murmúrio da feira acompanham a rotina simulada, não a hora do aparelho', async () => {
+    const market = new Date(2026, 11, 7, 10)
+    await workshop()
+    const s = await loadStage(closed)
+    expect(stageActions(s, FREIBURG, 'herr-brandt', closed, market).map(a => a.edge.id)).toEqual(['re-brandt'])
+    expect(stageActions(s, FREIBURG, 'brandt-campainha', closed, market)).toEqual([])
+    expect(stageActions(s, FREIBURG, 'brandt-campainha', open, closed).map(a => a.edge.id)).toEqual(['re-brandt'])
+    expect(stageView(s, closed, market).visible(FREIBURG, 'herr-meier', 'resident')).toBe(true)
+    expect(stageView(s, open, closed).visible(FREIBURG, 'herr-meier', 'resident')).toBe(false)
+    expect(stageTexts(s, FREIBURG, 'markt-yilmaz', closed, undefined, market).map(t => t.texto)).toContain('Nachher, danke. Erst mal die Kisten!')
+    expect(stageTexts(s, FREIBURG, 'markt-yilmaz', open, undefined, closed)).not.toContainEqual(expect.objectContaining({ texto: 'Nachher, danke. Erst mal die Kisten!' }))
+    // O portão e o segredo do Natal ainda seguem o calendário real de #317.
+    expect(stageView(s, closed, market).open).toBe(false)
+    expect(stageView(s, open, closed).open).toBe(true)
+    expect(stageView(s, closed, market).visible(FREIBURG, 'advent-zettel', 'prop')).toBe(false)
+    expect(stageActions(s, FREIBURG, FAIR_DOOR, closed, market)).toEqual([])
+    expect((await actOnStage({ quest: ESQUECIDO_ID, edge: 're-entrar-muenster', region: FREIBURG, target: FAIR_DOOR }, () => closed, () => market)).ok).toBe(false)
+  })
+
+  it('usa a rotina simulada francesa para a conversa de Nadia na praça e recusa o alvo antigo no arquivo', async () => {
+    const lunch = new Date(2026, 11, 5, 12, 15)
+    await workshop()
+    expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda')).ok).toBe(true)
+    const trip = reduceRail(initialRail, { type: 'board', route: 'freiburg-saint-claire', regionId: FREIBURG,
+      request: { quest: ESQUECIDO_ID, edge: 're-trem-ajuda' } }).trip!
+    expect((await confirmRailBoarding(trip, () => open)).ok).toBe(true)
+    const s = await loadStage(open)
+    expect(stageActions(s, SAINT_CLAIRE, 'nadia', open, lunch).map(a => a.edge.id)).toEqual(['re-nadia'])
+    expect(stageActions(s, ARCHIVES, 'nadia', open, lunch)).toEqual([])
+    expect(stageView(s, open, lunch).visible(SAINT_CLAIRE, 'nadia', 'resident')).toBe(true)
+    expect(stageView(s, open, lunch).visible(ARCHIVES, 'nadia', 'resident')).toBe(false)
+    expect(stageHint(s, 'ficha-contact', open, lunch)).toContain('Café des Tilleuls')
+    const request = { quest: ESQUECIDO_ID, edge: 're-nadia-ajuda', target: 'nadia' }
+    expect((await actOnStage({ ...request, region: ARCHIVES }, () => open, () => lunch)).ok).toBe(false)
+    expect((await actOnStage({ ...request, region: SAINT_CLAIRE }, () => open, () => lunch)).ok).toBe(true)
+    expect((await loadAdventure(main)).run.no).toBe('boulangerie')
+    expect(events.mock.calls.at(-1)[1]).toBe('fr')
+  })
+
   it('se o Diário estiver na sala mas a posição estiver na rua, a saída lógica recupera a caixa externa', async () => {
     await workshop()
     expect((await action(FREIBURG, FAIR_DOOR, 're-entrar-muenster', open)).ok).toBe(true)
     expect((await action(FREIBURG, FAIR_DOOR, 're-sair-sala', closed)).ok).toBe(true)
     expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda', closed)).ok).toBe(true)
+  })
+
+  it.each([
+    { edge: 're-lucie', tipo: 'independente', hints: 0 },
+    { edge: 're-lucie-ajuda', tipo: 'assistida', hints: 1 },
+  ])('registra $edge como reconhecimento em francês, não produção oral', async ({ edge, tipo, hints }) => {
+    await workshop()
+    expect((await action(FREIBURG, 'consulta-47', 're-copia-ajuda')).ok).toBe(true)
+    const trip = reduceRail(initialRail, { type: 'board', route: 'freiburg-saint-claire', regionId: FREIBURG,
+      request: { quest: ESQUECIDO_ID, edge: 're-trem-ajuda' } }).trip!
+    expect((await confirmRailBoarding(trip, () => open)).ok).toBe(true)
+    expect((await action(ARCHIVES, 'nadia', 're-nadia')).ok).toBe(true)
+    expect(events).toHaveBeenLastCalledWith(expect.objectContaining({ modality: 'listen' }), 'fr')
+    expect(stageActions(await loadStage(open), BOULANGERIE, 'lucie', open)[0].line?.modalidade).toBe('falar')
+
+    events.mockClear()
+    expect((await action(BOULANGERIE, 'lucie', edge)).ok).toBe(true)
+    expect(events).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg',
+      item: `${ESQUECIDO_ID}/re-lucie`, hints,
+      meta: expect.objectContaining({ rpg: ESQUECIDO_ID, tipo, tentativas: 1 }),
+    }), 'fr')
+    const saved = await loadAdventure(main)
+    const { run, inv } = saved
+    expect(run.no).toBe('carta')
+    expect(run.evidencias.at(-1)).toMatchObject({ edge, lingua: 'fr', modalidade: 'falar', tipo })
+    expect(inv.items[I.carta]).toBe(1)
+    expect((await action(BOULANGERIE, 'lucie', edge)).ok).toBe(false)
+    expect(events).toHaveBeenCalledTimes(1)
+    expect(await loadAdventure(main)).toEqual(saved)
   })
 
   it.each(['familia','vitrine'])('projeta a memória depois do reencontro %s e o postal de dias jogados', async ending => {

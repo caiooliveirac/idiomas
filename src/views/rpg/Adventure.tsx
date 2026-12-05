@@ -37,6 +37,7 @@ import { Notebook } from './tabs/Notebook'
 import { Almanaque } from './tabs/Almanaque'
 import { Challenge } from './Challenge'
 import { ContratempoMissao, Missoes, edgeAssisted, edgeErrors, markEdgeAssisted, markEdgeError, missoesPara, resolveChallengeEdge, tituloMissoes } from './Missoes'
+import { TRAVESSIA_ID } from '../../lib/rpg/packs/travessia-saint-claire'
 import { MISSOES } from '../../lib/rpg/packs/missoes'
 import { registrarEvidenciaLocal, type TentativaMissao } from '../../lib/rpg/packs/missoes/evidencia'
 import { LUGARES_SAINT_CLAIRE } from '../../lib/rpg/packs/missoes/tipos'
@@ -48,6 +49,7 @@ import { Home } from './tabs/Home'
 import { City } from './tabs/City'
 import { BancadaTab } from './tabs/Bancada'
 import { Threads, useArcos } from './Threads'
+import { loadTravessiaRun } from '../../lib/world/story/travessia-save'
 import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
 import './Adventure.css'
 
@@ -92,7 +94,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   const [retrySave, setRetrySave] = useState(0)
   const [bonds, setBonds] = useState<BondWorld | null>(null)
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
-  const [tab, setTab] = useState<Tab>(() => { const t = pedida || (lang === 'de' ? 'aventuras' : 'diario'); pedida = null; return t })
+  const [tab, setTab] = useState<Tab>(() => { const t = pedida || (initialStoryId !== PILOT_ID ? 'diario' : lang === 'de' ? 'aventuras' : 'diario'); pedida = null; return t })
   const [diretorBusy, setDiretorBusy] = useState(false)
   const [foco, setFoco] = useState<string | null>(() => { const id = pedidaInstancia; pedidaInstancia = null; return id })
   useEffect(() => {
@@ -159,7 +161,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
     setSaveError(false)
     db.flushDelayed()
     // A bolsa é global; primeiro resolva um eventual presente interrompido no elenco piloto.
-    void db.idle().then(() => loadMemoria(lang)).then(() =>
+    void db.idle().then(() => loadMemoria(lang)).then(loadTravessiaRun).then(() =>
       Promise.all([loadAdventure(def), loadSkills(), loadProvenance()])
     ).then(([x, sk, pv]) => {
       if (live) { skillsRef.current = sk; setSkills(sk); setProv(pv); setInv(x.inv); setRuns(rs => ({ ...rs, [def.id]: x.run })) }
@@ -331,7 +333,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   const outrasHistorias = (
     <>
       <div className="flex flex-wrap gap-2">
-        {HISTORIAS.filter(h => !MISSOES.some(m => m.id === h.id) && !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
+        {HISTORIAS.filter(h => (h.id !== TRAVESSIA_ID || lang === 'de' || lang === 'fr') && !MISSOES.some(m => m.id === h.id) && !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
         {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
       </div>
       <Threads fios={scene && run.terminada ? arcos.fios.filter(f => !fioDoArco(f.titulo)) : arcos.fios} atual={storyId} onPlay={playDiary} />
@@ -340,7 +342,7 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
   const listaDiario = <>{cartoesMissoes}{outrasHistorias}</>
   const tituloCena = scene && story.arco?.arc.capitulos.find(c => c.quest === def.id)?.titulo
 
-  const conteudoDiario = (<>
+  const conteudoDiario = def.id === TRAVESSIA_ID ? <div className="card p-4 grid gap-2"><b>{run.terminada ? 'Encomenda concluída' : 'A encomenda das mirabelas'}</b><p>{node.objetivo}</p>{!run.terminada && <p className="text-sm text-muted">Esta encomenda acontece nos lugares do Mundo (beta). Caminhe até a banca, viaje pela estrada, pelo atlas ou de trem e converse no destino.</p>}</div> : (<>
     {scene && <CenaNarrativa key={def.id + '/' + node.id} cena={scene} fonte={[LANTERNA_CAP1, LANTERNA_CAP2].includes(def.id) ? def.id + '/' + node.id : undefined} />}
     {def.id === LANTERNA_CAP1 && ['gravacao', 'recibo', 'fim_casa', 'fim_oficina'].includes(node.id) && (count(inv, LANTERNA_ID) > 0 || count(inv, FOTO_ID) > 0) &&
       <button className="btn ghost justify-self-start" onClick={() => { setInspecionar(count(inv, LANTERNA_ID) > 0 ? LANTERNA_ID : FOTO_ID); setTab('bolsa') }}><Icon n="bag" size={18} /> Inspecionar a lembrança na Bolsa</button>}

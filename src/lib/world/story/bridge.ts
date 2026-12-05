@@ -11,10 +11,13 @@ import { WORLD_CATALOG, storyOf } from '../../rpg/stories'
 import { ESQUECIDO_BOND, ESQUECIDO_ID, ESQUECIDO_MEMORIA, ESQUECIDO_POSTAL_ID, RE_FATO, RE_ITEM } from '../../rpg/packs/relogio-esquecido'
 import { FOTO, POSTAL, REGISTRO } from '../../rpg/packs/relogio-esquecido-falas'
 import { levelForCefr, type PilotLine } from '../../rpg/pilotLines'
-import { logEvent, type Modality } from '../../events'
+import { logEvent } from '../../events'
 import { ondeEsta } from '../../rpg/routines'
 import { RELOGIO_ESQUECIDO_PALCO as PLAN } from './relogio-esquecido'
 import { BIBLIOTHEQUE, BOULANGERIE, SAINT_CLAIRE, FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, physicalRegion, physicalTarget, residentAt, residentBell, residentInfo } from './sites'
+import { TRAVESSIA_ID, TRAVESSIA_ITEMS, TRAVESSIA_FLAGS } from '../../rpg/packs/travessia-saint-claire'
+import { commitTravessia, loadTravessiaMemories, loadTravessiaRun, type TravessiaMemories } from './travessia-save'
+import { TRAVESSIA_TARGETS, travessiaStageActions, travessiaObjective, travessiaHint, travessiaTargetText } from './travessia-saint-claire'
 import type { StageAmbient, StageCondition, StageInteraction, StageText } from './types'
 
 const stories = Object.fromEntries([ESQUECIDO_ID, ESQUECIDO_POSTAL_ID, 'cidade-minka'].map(id => [id, storyOf(id, 'A0')!]))
@@ -28,16 +31,19 @@ export interface StageSnapshot {
   bonds: BondWorld
   skills: SkillLog
   prov: Provenance
+  travessiaMemories?: TravessiaMemories
 }
 
 export async function loadStage(now = new Date()): Promise<StageSnapshot> {
+  const travessia = await loadTravessiaRun()
+  const travessiaMemories = await loadTravessiaMemories(travessia)
   const [adventure, card, cat, bonds, skills, prov] = await Promise.all([
     loadAdventure(main.def), loadRun(postal.def), loadRun(stories['cidade-minka'].def),
     loadBonds(), loadSkills(), loadProvenance(),
   ])
   const w = tick(bonds, iso(now))
   if (w !== bonds) void saveBonds(w)
-  return { inv: adventure.inv, runs: { [ESQUECIDO_ID]: adventure.run, [ESQUECIDO_POSTAL_ID]: card, 'cidade-minka': cat }, bonds: w, skills, prov }
+  return { inv: adventure.inv, runs: { [ESQUECIDO_ID]: adventure.run, [ESQUECIDO_POSTAL_ID]: card, 'cidade-minka': cat, [TRAVESSIA_ID]: travessia }, bonds: w, skills, prov, travessiaMemories }
 }
 
 export function conditionMatches(c: StageCondition | undefined, s: StageSnapshot | null): boolean {
@@ -77,7 +83,9 @@ const hasMemory = (s: StageSnapshot | null, npc: string, fato: string) =>
 export const christmasSecretOpen = (now: Date) => worldNow(now).includes('aberto:weihnachtsmarkt')
 
 // Render e motor consultam a MESMA projeção; nenhum flag adicional para arte.
-export function stageView(s: StageSnapshot | null, now: Date) {
+// A rotina usa a hora simulada (questNow), como os corpos da praça (D-103).
+// O calendário de eventos da #317 e os dias jogados continuam na hora real.
+export function stageView(s: StageSnapshot | null, now: Date, questNow = now) {
   const visibility = new Map<string, boolean>()
   const props = new Map<string, string>()
   const ambient = new Set<string>()
@@ -103,16 +111,25 @@ export function stageView(s: StageSnapshot | null, now: Date) {
     if (m.efeito.tipo === 'prop') { props.set(k, m.efeito.estado); if (m.alvo === 'zweiter-stuhl') visibility.set(k, true) }
   }
   for (const a of [...PLAN.textos, ...PLAN.vida])
-    if (ambientAvailable(a, s, now)) ambient.add(key(physicalRegion(a.local), physicalTarget(a.local, a.alvo)))
+    if (ambientAvailable(a, s, questNow)) ambient.add(key(physicalRegion(a.local), physicalTarget(a.local, a.alvo)))
+  const delivery = s?.runs[TRAVESSIA_ID]
+  // O recado na banca é o gancho visível. Na França as duas instalações são
+  // pontos de encontro/entrega, não cópias dos corpos dos moradores.
+  visibility.set(key(FREIBURG, TRAVESSIA_TARGETS.yilmaz), !!delivery)
+  visibility.set(key(SAINT_CLAIRE, TRAVESSIA_TARGETS.odile), !!delivery && delivery.no !== 'pedido')
+  visibility.set(key(SAINT_CLAIRE, TRAVESSIA_TARGETS.marcel), !!delivery && delivery.no !== 'pedido')
+  visibility.set(key(SAINT_CLAIRE, TRAVESSIA_TARGETS.pista), delivery?.no === 'pista')
+  for (const [region, ids] of [[FREIBURG, ['markt-yilmaz']], [SAINT_CLAIRE, ['terrasse-cafe']]] as const)
+    for (const id of ids) if (travessiaStageActions(s, region, id, questNow).length || travessiaTargetText(s, region, id, questNow).length) ambient.add(key(region, id))
   // A conversa ambiental só existe enquanto ambos estão no mercado.
-  const market = ['frau-yilmaz', 'herr-meier'].every(n => ondeEsta(n, now)?.lugar.id === 'muensterplatz')
+  const market = ['frau-yilmaz', 'herr-meier'].every(n => ondeEsta(n, questNow)?.lugar.id === 'muensterplatz')
   return {
     open: fairDoorOpen(now),
     ambient(region: string, id: string) { return ambient.has(key(region, id)) },
     visible(region: string, id: string, kind: 'resident' | 'prop' | 'door' | 'station') {
       if (kind === 'resident') {
         if (id === 'herr-meier') return market
-        return residentAt(id, region, now)
+        return residentAt(id, region, questNow)
       }
       return visibility.get(key(region, id)) ?? true
     },
@@ -154,7 +171,7 @@ function locationMatches(i: StageInteraction, s: StageSnapshot, region: string, 
   return matches(i.local, i.alvo, region, id)
 }
 
-export function stageActions(s: StageSnapshot | null, region: string, target: string, now: Date): StageAction[] {
+export function stageActions(s: StageSnapshot | null, region: string, target: string, now: Date, questNow = now): StageAction[] {
   if (!s) return []
   const result: StageAction[] = []
   const ctx = { eventos: worldNow(now) }
@@ -165,17 +182,17 @@ export function stageActions(s: StageSnapshot | null, region: string, target: st
     if (!beat) continue
     const opts = options(story.def, run, s.inv, ctx).filter(o => !o.bloqueio).map(o => o.edge)
     for (const i of beat.interacoes) {
-      if (!locationMatches(i, s, region, target, now)) continue
+      if (!locationMatches(i, s, region, target, questNow)) continue
       const available = opts.filter(e => i.arestas.includes(e.id))
       const edge = available.find(e => !e.assistida)
       if (!edge) continue
       result.push({ quest: scene.quest, interaction: i, edge, assisted: available.find(e => e.assistida), line: i.fala ? story.lineFor(i.fala) : undefined })
     }
   }
-  return result
+  return [...result, ...travessiaStageActions(s, region, target, questNow)]
 }
 
-export function stageTexts(s: StageSnapshot | null, region: string, target: string, now: Date, cefr?: string): StageText[] {
+export function stageTexts(s: StageSnapshot | null, region: string, target: string, now: Date, cefr?: string, questNow = now): StageText[] {
   if (region === FREIBURG && target === FAIR_DOOR) return [fairDoorText(now)]
   if (target === RE_ITEM.relogio && s && count(s.inv, RE_ITEM.relogio) > 0)
     return PLAN.textos.find(t => t.id === 're-inscricao')!.textos.slice()
@@ -199,9 +216,9 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
       glosa: 'Só em dezembro · Na página 47 do livro de consertos há uma folha de pinheiro prensada vinda de Saint-Claire. — H. Brandt',
     }]
   }
-  const out: StageText[] = []
+  const out: StageText[] = travessiaTargetText(s, region, target, questNow)
   for (const a of [...PLAN.textos, ...PLAN.vida]) {
-    if (!matches(a.local, a.alvo, region, target) || !ambientAvailable(a, s, now)) continue
+    if (!matches(a.local, a.alvo, region, target) || !ambientAvailable(a, s, questNow)) continue
     if (a.id === 're-anuncio-haltestelle') out.push(a.textos[levelForCefr(cefr) === 'A0' ? 0 : 1])
     else out.push(...a.textos)
   }
@@ -209,10 +226,10 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   if (c?.tipo === 'prop') return [c.legenda!]
   if (s) {
     const run = s.runs[ESQUECIDO_ID]
-    const bell = residentBell(target, now)
+    const bell = residentBell(target, questNow)
     const npc = bell || target
     const here = (local: string) => physicalRegion(local) === region || !!bell && region === FREIBURG ||
-      region === SAINT_CLAIRE && PLAN.locais[local].regiao === SAINT_CLAIRE && residentAt(npc, region, now)
+      region === SAINT_CLAIRE && PLAN.locais[local].regiao === SAINT_CLAIRE && residentAt(npc, region, questNow)
     const greeting = PLAN.mudancas.find(m => m.alvo === npc && here(m.local) && m.efeito.tipo === 'saudacao' && conditionMatches(m.quando, s))
     if (greeting?.efeito.tipo === 'saudacao') out.push(greeting.efeito.fala)
     else if (npc === 'herr-brandt' && hasMemory(s, npc, 're-encontrou-canhoto')) {
@@ -300,27 +317,33 @@ const FRENCH_DETAILS: Record<string, readonly [string, string]> = {
   'photo-quai-verso': ['Un quai, deux amies, 1987.', 'Uma plataforma, duas amigas, 1987.'],
 }
 
-export function stageHint(s: StageSnapshot | null, target: string, now: Date) {
-  if (['door-archives', 'ficha-contact'].includes(target)) return residentInfo('nadia', now)
-  if (['door-boulangerie', 'caixa-recados'].includes(target)) return residentInfo('lucie', now)
-  if (target === 'door-bibliotheque') return residentInfo('ines', now)
-  if (['campainha', 'door-werkstatt'].includes(target)) return residentInfo('frau-sommer', now)
-  if (['brandt-campainha', 'door-antiquariat'].includes(target)) return residentInfo('herr-brandt', now)
+export function stageHint(s: StageSnapshot | null, target: string, now: Date, questNow = now) {
+  const deliveryHint = travessiaHint(target, questNow)
+  if (deliveryHint) return deliveryHint
+  if (['door-archives', 'ficha-contact'].includes(target)) return residentInfo('nadia', questNow)
+  if (['door-boulangerie', 'caixa-recados'].includes(target)) return residentInfo('lucie', questNow)
+  if (target === 'door-bibliotheque') return residentInfo('ines', questNow)
+  if (['campainha', 'door-werkstatt'].includes(target)) return residentInfo('frau-sommer', questNow)
+  if (['brandt-campainha', 'door-antiquariat'].includes(target)) return residentInfo('herr-brandt', questNow)
   if (target === FAIR_DOOR && s?.runs[ESQUECIDO_ID].no === 'leseraum')
     return 'Se você estiver fora da sala, retome a busca pela caixa externa.'
   return ''
 }
 
-export function stageObjective(s: StageSnapshot | null) {
+export function stageClockObjective(s: StageSnapshot | null) {
   if (!s || s.runs[ESQUECIDO_ID].terminada) return null
   const run = s.runs[ESQUECIDO_ID]
   return { title: main.def.titulo, node: nodeOf(main.def, run.no) }
 }
 
-export const stageItems = (s: StageSnapshot | null) => Object.values(RE_ITEM).flatMap(id => {
+export function stageObjective(s: StageSnapshot | null) {
+  return travessiaObjective(s?.runs[TRAVESSIA_ID]) || stageClockObjective(s)
+}
+
+export const stageItems = (s: StageSnapshot | null) => [...Object.values(RE_ITEM), ...Object.values(TRAVESSIA_ITEMS)].flatMap(id => {
   const n = s ? count(s.inv, id) : 0
   const item = WORLD_CATALOG.get(id)
-  return n && item ? [{ id, name: item.nome, glosa: item.glosa, lingua: ([RE_ITEM.carta, RE_ITEM.foto, RE_ITEM.postal] as string[]).includes(id) ? 'fr' : 'de', n }] : []
+  return n && item ? [{ id, name: item.nome, glosa: item.glosa, lingua: ([RE_ITEM.carta, RE_ITEM.foto, RE_ITEM.postal, TRAVESSIA_ITEMS.pote] as string[]).includes(id) ? 'fr' : 'de', n }] : []
 })
 
 /** Pequenos momentos vivos fora da linha obrigatória da quest: cada um fica gravado em rpg/bonds. */
@@ -422,6 +445,9 @@ export function stageMemories(s: StageSnapshot | null): { id: string; text: stri
     out.push({ id: 'rua-vitrine', text: 'A vizinhança da Münsterplatz notou o que mudou na vitrine de Frau Sommer.' })
   if (hasMemory(s, 'frau-sommer', 're-cafe-tomado'))
     out.push({ id: 'cafe-sommer', text: 'Café na segunda cadeira: Frau Sommer tem uma xícara separada para você.' })
+  const delivery = s.runs[TRAVESSIA_ID]
+  if (delivery?.flags.includes(TRAVESSIA_FLAGS.odile)) out.push({ id: TRAVESSIA_ID + '-fr', text: delivery.flags.includes(TRAVESSIA_FLAGS.marcel) ? 'Marcel recebeu o caixote para Odile; os dois lembram do favor.' : 'Odile recebeu as etiquetas e lembra do favor.' })
+  if (delivery?.terminada) out.push({ id: TRAVESSIA_ID + '-de', text: 'Encomenda das mirabelas concluída em Freiburg. Frau Yilmaz lembra do favor.' })
   return out
 }
 
@@ -468,18 +494,22 @@ type Result = { ok: true; snapshot: StageSnapshot; texts: StageText[]; gained: s
 // Serializar cliques/teclas e reler o save no instante da ação: não aplicar
 // uma opção que ficou em um painel antigo (mudança de hora, Diário, duplo toque).
 let queue: Promise<unknown> = Promise.resolve()
-export function actOnStage(req: StageRequest, now = () => new Date()): Promise<Result> {
-  const work = queue.then(() => execute(req, now))
+export function actOnStage(req: StageRequest, now = () => new Date(), gameClock = now): Promise<Result> {
+  const work = queue.then(() => execute(req, now, gameClock))
   queue = work.catch(() => {})
   return work
 }
 
-const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'speak', escrever: 'write' }
-async function execute(req: StageRequest, clock: () => Date): Promise<Result> {
+async function execute(req: StageRequest, clock: () => Date, gameClock: () => Date): Promise<Result> {
   const s = await loadStage(clock())
-  const now = clock()
-  const a = stageActions(s, req.region, req.target, now).find(a => a.quest === req.quest && (a.edge.id === req.edge || a.assisted?.id === req.edge))
+  const now = clock(), questNow = gameClock()
+  const a = stageActions(s, req.region, req.target, now, questNow).find(a => a.quest === req.quest && (a.edge.id === req.edge || a.assisted?.id === req.edge))
   if (!a) return { ok: false, snapshot: s, motivo: 'Esta ação não está mais disponível aqui.' }
+  if (a.quest === TRAVESSIA_ID) {
+    const r = await commitTravessia(s.runs[a.quest], req.edge, questNow, req.tentativas, req.unidades)
+    const gained = Object.entries(r.inv.items).filter(([id, n]) => n > count(s.inv, id)).map(([id]) => WORLD_CATALOG.get(id)?.glosa || id)
+    return { ok: true, snapshot: await loadStage(now), texts: [a.interaction.resposta].filter(Boolean), gained, saved: true }
+  }
   const story = stories[a.quest], run = s.runs[a.quest]
   const e = req.edge === a.edge.id ? a.edge : a.assisted!
   const r = step(story.def, WORLD_CATALOG, run, s.inv, e.id, { eventos: worldNow(now) })
@@ -495,7 +525,7 @@ async function execute(req: StageRequest, clock: () => Date): Promise<Result> {
   const skills = praticar(s.skills, story.def.id, e)
   const node = nodeOf(story.def, run.no)
   const prov = registrar(s.prov, s.inv, r.inv, WORLD_CATALOG, {
-    quando: iso(now), lugar: a.interaction.porRotina ? ondeEsta(a.interaction.porRotina, now)?.lugar.de || node.lugar : node.lugar,
+    quando: iso(now), lugar: a.interaction.porRotina ? ondeEsta(a.interaction.porRotina, questNow)?.lugar.de || node.lugar : node.lugar,
     regiao: node.regiao, quest: story.def.id, titulo: story.def.titulo, evento: e.evento, com: e.npc,
   })
   const writes = [saveAdventure(story.def, r.inv, r.run)]
@@ -505,11 +535,13 @@ async function execute(req: StageRequest, clock: () => Date): Promise<Result> {
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('idiomas:rpg-skills', { detail: skills }))
   }
   if (prov !== s.prov) writes.push(saveProvenance(prov))
-  // A mesma semântica do Diário: modalidade/língua da fala, ajuda não vira
-  // prova independente nem XP. Não logar de novo em operação de recompensa repetida.
+  // O Challenge do palco atual oferece reconhecimento, não captura de voz
+  // ou escrita. Mesmo a escolha de uma fala é leitura (D-99); preservar a
+  // escuta, a língua da fala e a distinção independente/assistida.
+  // Não logar de novo em operação de recompensa repetida.
   if (r.evidencia && !run.evidencias.some(old => old.edge.replace(/-ajuda$/, '') === e.id.replace(/-ajuda$/, ''))) {
     const assisted = r.evidencia.tipo === 'assistida' || (req.tentativas ?? 1) > 1
-    logEvent({ kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
+    logEvent({ kind: 'roleplay_turn', result: 'done', modality: r.evidencia.modalidade === 'ouvir' ? 'listen' : 'read', src: 'rpg',
       item: `${story.def.id}/${e.id.replace(/-ajuda$/, '')}`, hints: assisted ? 1 : 0,
       meta: { rpg: story.def.id, tipo: assisted ? 'assistida' : 'independente', tentativas: req.tentativas ?? 1, unidades: (req.unidades || []).join(',') },
     }, r.evidencia.lingua)

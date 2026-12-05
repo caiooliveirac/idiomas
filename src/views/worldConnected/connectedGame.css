@@ -129,10 +129,15 @@
   padding: .45rem .65rem; border-radius: .45rem; pointer-events: none;
   font-size: .72rem; box-shadow: 0 .15rem .6rem #182e2544;
 }
+@media (min-width: 581px) { .connected-story-goal.has-world-clock { top: 3.1rem; } }
 .connected-story-goal span { color: #e8c58b; font-size: .68rem; }
 .connected-story-goal b { font-size: .83rem; }
 @media (max-width: 580px) {
   .connected-story-goal { top: auto; bottom: .5rem; left: auto; right: .5rem; max-width: calc(100% - 7.5rem); }
+  /* O aviso de FPS não pode cobrir a única pista narrativa no Leve.
+     O relógio da praça (#385) também não esconde o prompt de interação. */
+  .connected-story-goal:has(~ .connected-slow) { bottom: 6.4rem; }
+  .connected-game-scene:has([aria-label="Hora do jogo"]) .connected-world-prompt { top: 4rem; }
   .connected-arrival { bottom: .5rem; padding: .5rem .75rem; font-size: .8rem; }
   .connected-arrival strong { font-size: 1rem; }
 }

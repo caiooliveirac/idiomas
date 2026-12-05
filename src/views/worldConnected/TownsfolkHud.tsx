@@ -114,7 +114,7 @@ export function useTownsfolkWorld(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   regionId: string,
   lang: string,
-  onOpenTalk: () => void,
+  onOpenTalk: (person: PresentTownsfolk) => boolean | void,
   interactive = true,
 ) {
   const temElenco = elenco(lang, regionId).length > 0
@@ -228,7 +228,8 @@ export function useTownsfolkWorld(
       const now = getDate()
       const greeting = saudacaoMorador(person, now, memory, lang)
       if (!greeting) return
-      onOpenTalk()
+      // Um encontro narrativo usa a ponte e o próprio registro de favor.
+      if (onOpenTalk(person)) return
       const next = registrarConversaMorador(memory, person, now)
       await saveMemoria(lang, next)
       if (regionRef.current !== regionId || !interactiveRef.current) return
