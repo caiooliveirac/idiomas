@@ -46,8 +46,10 @@ function reconstruir(i: Instancia): { run: Instancia['run']; historico: Registro
     if (!r || !n(r.diaJogado) || !n(r.ordem)) throw new Error('recibo inconsistente')
     recibos.push({ chave, dia, diaJogado: r.diaJogado, ordem: r.ordem, final, integrado: r.integrado === true })
   }
+  let diaAtual = i.momento.dia
   for (const h of raw.slice(1)) {
-    if (!obj(h) || !dataValida(h.dia) || h.dia < i.momento.dia || !estados.includes(h.estado)) return null
+    if (!obj(h) || !dataValida(h.dia) || h.dia < diaAtual || !estados.includes(h.estado)) return null
+    diaAtual = h.dia
     const antes = estado
     let texto: string | undefined
     switch (h.marco) {
@@ -120,14 +122,15 @@ export function cleanInstancia(x: unknown): Instancia | null {
       !strings(i.momento.eventos) || !['A0','B1'].includes(i.momento.nivel) || !dataValida(i.venceOferta) || i.venceOferta <= i.momento.dia ||
       (i.venceRetomada && (!dataValida(i.venceRetomada) || i.venceRetomada <= i.momento.dia)) || (i.ganchoDe && !chaveSegura(i.ganchoDe))) return null
     const s = i.slots
-    if (!s || ![s.incidente, s.pessoa, s.lugar, s.objeto].every(s => s && chaveSegura(s.id) && texto(s.nome)) ||
-      !Object.hasOwn(WORLD_NPCS, s.pessoa.id) || !texto(s.incidente.necessidade) || !texto(s.pessoa.motivacao) || !texto(s.objeto.pista) || !Object.hasOwn(i, 'def') || !validarSnapshot(i)) return null
+    const textoSlot = (v: unknown, max = 300) => texto(v) && v.length <= max && !/[\p{Cc}\p{Cf}]/u.test(v)
+    if (!s || ![s.incidente, s.pessoa, s.lugar, s.objeto].every(x => x && chaveSegura(x.id) && textoSlot(x.nome, 180)) ||
+      !Object.hasOwn(WORLD_NPCS, s.pessoa.id) || !textoSlot(s.incidente.necessidade) || !textoSlot(s.pessoa.motivacao) || !textoSlot(s.objeto.pista) || !Object.hasOwn(i, 'def') || !validarSnapshot(i)) return null
     const base = i.aberturaBolso && texto(i.aberturaBolso.resumo) && texto(i.aberturaBolso.objetivo)
       ? bolso(i) : { ...i, aberturaBolso: undefined, narrativa: undefined, texto: 'bolso' as const }
     const plano = cleanPedagogia(base, i.pedagogia)
     const memoria = Array.isArray(i.memoriaNarrativa) ? i.memoriaNarrativa.filter(f =>
       obj(f) && chaveSegura(f.chave) && (typeof f.valor === 'boolean' || typeof f.valor === 'number' && Number.isFinite(f.valor) ||
-        typeof f.valor === 'string' && f.valor.length <= 300)).slice(0, 12).map(f => ({ chave: f.chave, valor: f.valor })) : undefined
+        typeof f.valor === 'string' && f.valor.length <= 300 && !/[\p{Cc}\p{Cf}]/u.test(f.valor))).slice(0, 12).map(f => ({ chave: f.chave, valor: f.valor })) : undefined
     const comPlano = { ...base, pedagogia: plano, memoriaNarrativa: memoria }
     const narrada = i.texto === 'narrador' && i.aberturaBolso ? aplicarNarrativa(comPlano, i.narrativa) : comPlano
     const r = reconstruir(narrada)

@@ -2,7 +2,7 @@ import { DIRECAO, SEGREDOS, fiosAbertos } from './direcao'
 import { FAMILIAS } from './registry'
 import { compilar } from './compilar'
 import { satisfaz, diasEntre } from './contexto'
-import { aberta, contextoComEstado, ganchosPendentes, MAX_ABERTAS, MAX_OFERTAS_DIA, ofertasNoDia, retomavel, simular, totalAbertas } from './estado'
+import { aberta, contextoComEstado, ganchosPendentes, MAX_ABERTAS, MAX_OFERTAS_DIA, ofertasNoDia, retomavel, simular, totalAbertas, ultimoDia } from './estado'
 import type { Contexto, EstadoDiretor, Familia, GanchoPendente, Instancia, Slots } from './types'
 
 /** FNV-1a + Mulberry32. A única entropia vem da semente já guardada no personagem. */
@@ -89,7 +89,8 @@ function pontuar(w: EstadoDiretor, f: Familia, s: Slots, c: Contexto, aleatorio:
 }
 
 export function oferecer(w: EstadoDiretor, c0: Contexto, familias: readonly Familia[] = FAMILIAS): EstadoDiretor {
-  if ((w.visita && c0.dia < w.visita.dia) || w.instancias.some(i => i.momento.dia > c0.dia)) return w
+  const maxDia = ultimoDia(w)
+  if (maxDia && c0.dia < maxDia) return w
   let out = w
   // Ordenar por id evita que a ordem do glob/registro mude o resultado.
   const ordenadas = [...familias].sort((a, b) => a.id.localeCompare(b.id))
