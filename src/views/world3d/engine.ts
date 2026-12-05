@@ -20,7 +20,7 @@ import { armClear, behind, clampDist, clampPitch, damp, dampAngle, followRate, f
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
-import { gradePass } from './grade'
+import { gradePass, installDioramaToneMapping } from './grade'
 
 /** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
  *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
@@ -85,7 +85,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // MSAA no próprio canvas também no celular: em GPU de ladrilho (todo celular) custa quase nada e tira o serrilhado
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  installDioramaToneMapping()
+  renderer.toneMapping = THREE.CustomToneMapping // ACES + calor + saturação (grade.ts)
   renderer.toneMappingExposure = 1.0
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   // pós-processamento (oclusão de ambiente, brilho, MSAA) só no perfil que pede e enquanto o quadro aguentar
