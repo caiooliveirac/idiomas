@@ -12,6 +12,8 @@ import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
 import { MOVEIS, aluguelDoDia, receberAluguel, comprarMovel, desmontarMovel, exponiveis, isMovel, loadCasa, lugaresDe, montarMovel, moradiaById, moradiasDe, mudar, ondeEsta, perguntaDe, precoMovel, reconciliar, responderVisita, saveCasa, visitantes, type CasaResult, type CasaState, type Pergunta } from '../../../lib/rpg/casa'
 import { levelForCefr, shuffled } from '../../../lib/rpg/pilotLines'
 import { app } from '../../../state'
+import { flushDelayed, idle } from '../../../lib/store'
+import type { Run } from '../../../lib/rpg/quest'
 import { loadRun } from '../../../lib/rpg/save'
 import { lanternaQuest2 } from '../../../lib/rpg/packs/lanterna'
 import { bilheteDaLanterna, origemDaLanterna, temBilheteDaLanterna, visitaDaLanterna } from '../../../lib/rpg/packs/lanternaVida'
@@ -27,20 +29,31 @@ import '../inventario/Inventario.css'
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
-export function Home({ inv, prov, skills, onInv, registro }: { inv: Inventory; prov: Provenance; skills: SkillLog; registro: RegistroPosse; onInv?: (inv: Inventory) => void }) {
+export function Home({ inv, prov, skills, onInv, registro, runLanterna }: { inv: Inventory; prov: Provenance; skills: SkillLog; registro: RegistroPosse; onInv?: (inv: Inventory) => void; runLanterna?: Run }) {
   const [st, setSt] = useState<CasaState | null>(null)
-  const [bilhete, setBilhete] = useState(false)
+  const [bilheteSalvo, setBilheteSalvo] = useState<boolean | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const { hist, registrar } = registro
   useEffect(() => {
     let vivo = true
-    void Promise.all([loadCasa(), loadRun(lanternaQuest2())]).then(([s, run]) => {
-      if (vivo) { setSt(reconciliar(s, inv)); setBilhete(temBilheteDaLanterna(run)) }
-    })
+    void loadCasa().then(s => { if (vivo) setSt(reconciliar(s, inv)) })
     return () => { vivo = false }
   }, [])
+  // O Diário já conhece o estado da carta antes que o banco confirme o save.
+  // Ao reabrir a Aventura (sem o run em memória), espere também as escritas
+  // enfileiradas: flushDelayed sozinho não garante uma leitura atualizada.
+  useEffect(() => {
+    if (runLanterna) return
+    let vivo = true
+    flushDelayed()
+    void idle().then(() => loadRun(lanternaQuest2())).then(run => {
+      if (vivo) setBilheteSalvo(temBilheteDaLanterna(run))
+    })
+    return () => { vivo = false }
+  }, [runLanterna])
   useEffect(() => { setSt(s => s && reconciliar(s, inv)) }, [inv])
-  if (!st || !hist) return <p className="text-muted">Abrindo a casa…</p>
+  const bilhete = runLanterna ? temBilheteDaLanterna(runLanterna) : bilheteSalvo
+  if (!st || !hist || bilhete === null) return <p className="text-muted">Abrindo a casa…</p>
 
   const put = (r: CasaResult) => { if (r.ok === false) setMsg(r.motivo); else { setSt(r.st); saveCasa(r.st); setMsg(null) } }
   const casa = moradiaById(st.moradia)

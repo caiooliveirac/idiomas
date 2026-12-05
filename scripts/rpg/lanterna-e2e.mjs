@@ -18,6 +18,8 @@ assert(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname), 'Use
 const shots = process.env.EVIDENCIAS || 'docs/evidencias/issue-357'
 const lapidacao = process.env.PLAYTEST_368 === '1'
 const antes368 = process.env.ANTES_368 === '1'
+const dbLento = process.env.DB_LENTO_368 === '1'
+if (dbLento) assert(lapidacao && !antes368 && process.argv[2] === 'quiet', 'Use DB_LENTO_368=1 PLAYTEST_368=1 ... quiet.')
 const cenas = (tipo) => lapidacao && ['good', 'hard'].includes(tipo)
 const rotulo = (antes, depois) => antes368 ? antes : depois
 await mkdir(shots, { recursive: true })
@@ -82,6 +84,95 @@ async function expose(p, item) {
   await p.getByLabel('Expor em estante').selectOption(item)
   await p.waitForFunction(item => JSON.parse(localStorage.getItem('id:local/rpg/casa/estado') || 'null')?.expostos?.regal?.includes(item), item)
 }
+
+// Regressão #368: leituras do banco hospedado não esperam a fila de escritas.
+// Simula somente o transporte do store, com dados reais desta jogada, mantendo
+// a gravação da carta pendente até o roteiro liberar (sem timeout artificial).
+async function cartaComBancoLento(p) {
+  await p.evaluate(async () => {
+    const { S, flushDelayed, idle } = await import('/src/lib/store.ts')
+    flushDelayed()
+    await idle()
+    let liberar
+    const espera = new Promise(resolve => { liberar = resolve })
+    window.cartaPendente = { iniciada: false, liberar }
+    const ler = path => JSON.parse(localStorage.getItem('id:' + path) || 'null')
+    S.db = {
+      doc: path => ({
+        get: async () => {
+          const v = ler(path)
+          return { exists: v !== null, data: () => v }
+        },
+        set: async v => {
+          if (path === 'local/rpg/quest-lanterna-2' && v.no === 'segredo') {
+            window.cartaPendente.iniciada = true
+            await espera
+          }
+          localStorage.setItem('id:' + path, JSON.stringify(v))
+        },
+        delete: async () => localStorage.removeItem('id:' + path),
+      }),
+      collection: path => ({
+        limit: n => ({
+          get: async () => {
+            const prefix = 'id:' + path + '/'
+            const docs = Object.keys(localStorage).filter(k => k.startsWith(prefix) && !k.slice(prefix.length).includes('/')).slice(0, n)
+            return { docs: docs.map(k => ({ id: k.slice(prefix.length), data: () => ler(k.slice(3)) })) }
+          },
+        }),
+      }),
+    }
+  })
+  await button(p, 'Ouvir a carta com Sommer').click()
+  await p.waitForFunction(() => window.cartaPendente.iniciada)
+  await button(p, 'Agradecer e levar o bilhete para casa').waitFor()
+
+  const bilhete = p.getByRole('region', { name: 'Bilhete da Frau Sommer' })
+  const visita = p.getByText('Frau Sommer passou para um chá e parou diante da lembrança que lhe deu.', { exact: true })
+  const conferirCasa = async () => {
+    await bilhete.waitFor({ timeout: 5000 })
+    await visita.waitFor({ timeout: 5000 })
+    assert.match(await visita.locator('..').innerText(), /die rote Laterne/)
+    assert.equal(await p.getByText('Conte de quem você ganhou ou comprou:').count(), 0)
+  }
+  await button(p, 'Casa').click()
+  await conferirCasa()
+  assert.equal((await saved(p, 'rpg/quest-' + C2)).no, 'anotacao', 'A gravação da carta ainda está pendente')
+  await snap(p, 'bilhete-db-pendente', bilhete)
+  console.log('OK banco lento | Casa mostra bilhete e comentário antes da gravação do novo nó')
+
+  // Mesmo que o jogador abra outra história, o run em memória do capítulo II
+  // continua sendo a fonte da consequência, não o run que está no Diário.
+  await button(p, 'Diário').click()
+  await p.getByText('Outras histórias e fios do Diário', { exact: true }).click()
+  await button(p, 'O mapa da feirante').click()
+  await button(p, 'Casa').click()
+  await conferirCasa()
+  assert.equal((await saved(p, 'rpg/quest-' + C2)).no, 'anotacao')
+  console.log('OK banco lento | bilhete preservado ao trocar de história')
+
+  // Fechou a Aventura: não há mais o cache de runs daquele componente.
+  // A leitura de fallback aguarda a fila, sem confundir o save velho com a
+  // ausência do bilhete. O app continua na Casa após a confirmação da escrita.
+  await button(p, 'Fechar (Esc)').click()
+  await open(p)
+  await button(p, 'Casa').click()
+  const abrindo = p.getByText('Abrindo a casa…', { exact: true })
+  await abrindo.waitFor()
+  // Dá tempo às leituras imediatas do transporte simulado enquanto a gravação
+  // segue travada: o fallback não deve renderizar a visita com o estado velho.
+  await p.waitForTimeout(200)
+  assert(await abrindo.isVisible())
+  assert.equal(await bilhete.count(), 0)
+  await p.evaluate(() => window.cartaPendente.liberar())
+  await esperarNo(p, C2, 'segredo')
+  await conferirCasa()
+  console.log('OK banco lento | reabrir a Aventura aguarda o save, sem precisar trocar de aba novamente')
+  await button(p, 'Diário').click()
+  await chapter(p, 2).click()
+  await button(p, 'Agradecer e levar o bilhete para casa').waitFor()
+}
+
 async function complete(p, correta, tipo) {
   await esperarNo(p, C2, correta ? 'lembrou' : 'anotacao')
   assert.match(await scene(p).innerText(), /Ein Platz ist frei/)
@@ -272,7 +363,8 @@ async function sessao(tipo, level, foto) {
     await scene(p).waitFor()
     assert.equal(await encontro(p).count(), 0)
     await action(p, 'Vamos ver a anotação juntos', 'anotacao', C2)
-    await action(p, 'Ouvir a carta com Sommer', 'segredo', C2)
+    if (dbLento) await cartaComBancoLento(p)
+    else await action(p, 'Ouvir a carta com Sommer', 'segredo', C2)
     await action(p, 'Agradecer e levar o bilhete para casa', 'fim', C2)
     await p.getByText('Capítulo concluído', { exact: true }).waitFor()
     await p.reload()
