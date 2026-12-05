@@ -98,7 +98,7 @@ try {
   await page.waitForURL(origin + '/#campanha')
   assert.equal(await page.evaluate(() => localStorage.getItem('idiomas.campanha.vista')), '2d')
   await page.goto(origin + '/?aba=mundo')
-  await page.waitForURL(origin + '/#campanha')
+  await page.waitForURL(origin + '/#jogar')
   assert.equal(await page.evaluate(() => localStorage.getItem('idiomas.campanha.vista')), '3d')
   await page.evaluate(() => localStorage.setItem('idiomas.campanha.vista', '2d'))
   await page.goto(origin + '/?aba=inexistente#ler')
@@ -117,7 +117,7 @@ try {
     assert.equal(r.status(), 200, path)
     assert.equal(r.headers()['content-type'], 'image/png', path)
   }
-  console.log('Atalhos: ?aba=estudar abriu os cards, campanha e mundo abriram a Campanha (mundo gravou a vista 3D), aba desconhecida foi ignorada; manifest sem erro e instalável.')
+  console.log('Atalhos: ?aba=estudar abriu os cards, Campanha manteve a vista e Mundo abriu o jogo em 3D, aba desconhecida foi ignorada; manifest sem erro e instalável.')
 
   // ---------- lembrete ----------
   await page.goto(origin + '/#progresso')

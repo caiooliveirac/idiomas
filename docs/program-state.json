@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
@@ -386,6 +386,33 @@
       "branch": "claude/project-thread-o8yf1j",
       "prs": [],
       "next": "Caio jogar no celular e dizer o que atrapalha; republicar o Artifact; atalho Mundo do PWA no modo Jogar (I-187)"
+    },
+    {
+      "id": "W24",
+      "title": "Mundo conectado por regiões",
+      "wave": 3,
+      "depends": ["W21"],
+      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch)",
+      "spec": "docs/specs/W22-mundo-conectado.md",
+      "branch": "mission/122",
+      "prs": [],
+      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas"
+    },
+    {
+      "id": "W25",
+      "title": "Roadmap de fronteira (#137)",
+      "wave": 4,
+      "depends": [],
+      "state": "documentação t1–t4 entregue e revisão factual t5 concluída (D-95…D-102; laudo em docs/reviews/2026-12-04-roadmap-fronteira.md); execução/uso de G1–G5 ainda a aferir",
+      "spec": "docs/specs/W25-roadmap-fronteira.md",
+      "branch": "mission/137",
+      "prs": [
+        306,
+        307,
+        320,
+        336
+      ],
+      "next": "integrar #137 na main (preservando W22–W24/D-88…D-94/RPG e lex.test.ts da main) e disparar M1 (portão de qualidade) de docs/missoes-propostas.md"
     }
   ]
 }

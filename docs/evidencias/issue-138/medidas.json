@@ -1,0 +1,231 @@
+{
+ "teste-frente": {
+  "fps": 0,
+  "draws": 2,
+  "triangles": 4,
+  "testTris": 41138,
+  "lineup": 6,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ "seed": "teste:6525",
+ "testOutfit": {
+  "sex": "f",
+  "skin": "skin-f-clara",
+  "parts": {
+   "hair": "hair-bob-franja",
+   "top": "top-sueter",
+   "bottom": "bottom-saia",
+   "shoes": "shoes-bota"
+  },
+  "tint": {
+   "hair": "#d2b074",
+   "top": "#c9a66b",
+   "bottom": "#5a4632",
+   "shoes": "#7a2f2f"
+  },
+  "face": [
+   0.6999023670330644,
+   0,
+   0,
+   0.18044658470898867
+  ],
+  "plaid": true,
+  "mask": 73,
+  "scale": 0.9874732294864952
+ },
+ "testCost": {
+  "bytes": 1982160,
+  "tris": 51404
+ },
+ "outfits": [
+  {
+   "id": "mercado",
+   "outfit": null
+  },
+  {
+   "id": "consulta",
+   "outfit": {
+    "sex": "m",
+    "skin": "skin-m-asia",
+    "parts": {
+     "hair": "hair-curto-b",
+     "top": "top-polo",
+     "bottom": "bottom-calca",
+     "shoes": "shoes-bota-m"
+    },
+    "tint": {
+     "hair": "#d2b074",
+     "top": "#3f5f8a",
+     "bottom": "#2f3a52",
+     "shoes": "#141414"
+    },
+    "face": [
+     0.048267671721987426,
+     0.5736287603271194,
+     0,
+     0
+    ],
+    "plaid": false,
+    "mask": 84,
+    "scale": 0.9791172070242464
+   }
+  },
+  {
+   "id": "pitch",
+   "outfit": {
+    "sex": "f",
+    "skin": "skin-f-clara",
+    "parts": {
+     "hair": "hair-chanel",
+     "top": "top-camiseta-f",
+     "bottom": "bottom-saia",
+     "shoes": "shoes-sapato"
+    },
+    "tint": {
+     "hair": "#a8743a",
+     "top": "#2f3b4a",
+     "bottom": "#7a7468",
+     "shoes": "#7a2f2f"
+    },
+    "face": [
+     0,
+     0.4221363664837554,
+     0.7358626878703944,
+     0
+    ],
+    "plaid": false,
+    "mask": 268,
+    "scale": 0.987119405567646
+   }
+  },
+  {
+   "id": "praca-0",
+   "outfit": {
+    "sex": "f",
+    "skin": "skin-f-clara",
+    "parts": {
+     "hair": "hair-longo",
+     "top": "top-camiseta",
+     "bottom": "bottom-calca",
+     "shoes": "shoes-sapato"
+    },
+    "tint": {
+     "hair": "#4a4a4a",
+     "top": "#c9a66b",
+     "bottom": "#7a7468",
+     "shoes": "#7a2f2f"
+    },
+    "face": [
+     0,
+     0.2356532212579623,
+     0.8477992854663172,
+     0
+    ],
+    "plaid": false,
+    "mask": 290,
+    "scale": 1.0197568253986538
+   }
+  },
+  {
+   "id": "praca-1",
+   "outfit": {
+    "sex": "m",
+    "skin": "skin-m-escura",
+    "parts": {
+     "hair": "hair-curto-b",
+     "top": "top-polo",
+     "bottom": "bottom-calca",
+     "shoes": "shoes-sapato"
+    },
+    "tint": {
+     "hair": "#1c1410",
+     "top": "#e3c46a",
+     "bottom": "#445a44",
+     "shoes": "#3a3a3a"
+    },
+    "face": [
+     0,
+     0,
+     0,
+     0.6439046071027406
+    ],
+    "plaid": false,
+    "mask": 148,
+    "scale": 1.0171223261207343
+   }
+  },
+  {
+   "id": "praca-2",
+   "outfit": {
+    "sex": "f",
+    "skin": "skin-f-asia",
+    "parts": {
+     "hair": "hair-bob-franja",
+     "top": "top-camiseta",
+     "bottom": "bottom-saia-longa",
+     "shoes": "shoes-sapatilha"
+    },
+    "tint": {
+     "hair": "#3b2416",
+     "top": "#c97a3d",
+     "bottom": "#2f3a52",
+     "shoes": "#7a2f2f"
+    },
+    "face": [
+     0.03149175446014851,
+     0.9157516227918678,
+     0,
+     0
+    ],
+    "plaid": false,
+    "mask": 146,
+    "scale": 1.0053111945651472
+   }
+  },
+  {
+   "id": "praca-3",
+   "outfit": {
+    "sex": "m",
+    "skin": "skin-m-meia-idade",
+    "parts": {
+     "hair": "hair-curto-b",
+     "top": "top-polo",
+     "bottom": "bottom-calca",
+     "shoes": "shoes-sapato"
+    },
+    "tint": {
+     "hair": "#3b2416",
+     "top": "#d8d2c4",
+     "bottom": "#2f3a52",
+     "shoes": "#141414"
+    },
+    "face": [
+     0,
+     0.7074904002482072,
+     0,
+     0.476301230606623
+    ],
+    "plaid": false,
+    "mask": 148,
+    "scale": 0.9850171924754977
+   }
+  }
+ ],
+ "teste-tres-quartos": {
+  "fps": 0,
+  "draws": 2,
+  "triangles": 4,
+  "testTris": 41138,
+  "lineup": 6,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ "praca-6-npcs": {
+  "fps": 0,
+  "draws": 4,
+  "triangles": 8,
+  "testTris": 0,
+  "lineup": 6,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ "stable": "os mesmos moradores receberam as mesmas peças nas 3 recargas"
+}

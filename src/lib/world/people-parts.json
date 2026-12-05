@@ -1,0 +1,60 @@
+{
+ "note": "W21 (issue #138): biblioteca de peças dos NPCs do pacote HD. Tudo CC0 1.0. `src` é o caminho dentro dos pacotes MakeHuman (system assets + pacotes da comunidade listados em `packs`). Gerado por scripts/world/hd_parts.mjs.",
+ "packs": ["hair01", "shirts01", "skirts01", "pants01", "shoes01", "skins01", "skins02", "skins03"],
+ "bodies": {
+  "f": { "title": "Corpo base feminino", "gender": 0, "age": 0.42, "muscle": 0.42, "weight": 0.42, "height": 0.5, "race": { "asian": 0.33, "caucasian": 0.34, "african": 0.33 }, "h": 1.68 },
+  "m": { "title": "Corpo base masculino", "gender": 1, "age": 0.45, "muscle": 0.55, "weight": 0.5, "height": 0.55, "race": { "asian": 0.33, "caucasian": 0.34, "african": 0.33 }, "h": 1.8 }
+ },
+ "face": [
+  { "slot": "eyes", "src": "eyes/low-poly/low-poly.mhclo", "mat": "eyes/materials/brown.mhmat", "type": "Eyes", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "slot": "brows", "src": "eyebrows/eyebrow001/eyebrow001.mhclo", "type": "Eyebrows", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "slot": "lashes", "src": "eyelashes/eyelashes01/eyelashes01.mhclo", "type": "Eyelashes", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" }
+ ],
+ "faces": [
+  { "id": "face-largo", "title": "Rosto largo", "targets": { "nose/nose-scale-horiz-incr": 0.6, "mouth/mouth-scale-horiz-incr": 0.5, "chin/chin-width-incr": 0.6, "cheek/l-cheek-volume-incr": 0.5, "cheek/r-cheek-volume-incr": 0.5 } },
+  { "id": "face-fino", "title": "Rosto fino", "targets": { "nose/nose-scale-horiz-decr": 0.5, "nose/nose-point-up": 0.5, "chin/chin-triangle": 0.6, "mouth/mouth-lowerlip-volume-incr": 0.5, "eyes/l-eye-scale-incr": 0.35, "eyes/r-eye-scale-incr": 0.35 } },
+  { "id": "face-marcado", "title": "Rosto marcado", "targets": { "nose/nose-hump-incr": 0.6, "nose/nose-scale-vert-incr": 0.4, "chin/chin-prominent-incr": 0.5, "cheek/l-cheek-bones-incr": 0.7, "cheek/r-cheek-bones-incr": 0.7 } },
+  { "id": "face-suave", "title": "Rosto suave", "targets": { "nose/nose-flaring-incr": 0.4, "nose/nose-scale-depth-decr": 0.4, "mouth/mouth-upperlip-volume-incr": 0.6, "cheek/l-cheek-inner-incr": 0.5, "cheek/r-cheek-inner-incr": 0.5, "chin/chin-height-decr": 0.4 } }
+ ],
+ "skins": [
+  { "id": "skin-f-clara", "sex": "f", "tone": "clara", "src": "skins/young_caucasian_female/young_caucasian_female.mhmat", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "skin-f-sardas", "sex": "f", "tone": "clara com sardas", "src": "skins/toigo_light_skin_female_freckles/toigo_light_skin_female_freckles.mhmat", "author": "MRT (toigo), sobre a pele do MakeHuman", "license": "CC0-1.0", "pack": "skins01_cc0" },
+  { "id": "skin-f-asia", "sex": "f", "tone": "leste asiático", "src": "skins/young_asian_female/young_asian_female.mhmat", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "skin-f-escura", "sex": "f", "tone": "escura", "src": "skins/young_african_female/young_african_female.mhmat", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "skin-m-clara", "sex": "m", "tone": "clara", "src": "skins/young_caucasian_male/young_caucasian_male.mhmat", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "skin-m-asia", "sex": "m", "tone": "leste asiático", "src": "skins/young_asian_male/young_asian_male.mhmat", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "skin-m-escura", "sex": "m", "tone": "escura", "src": "skins/young_african_male/young_african_male.mhmat", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "skin-m-meia-idade", "sex": "m", "tone": "clara, meia-idade", "src": "skins/middleage_caucasian_male/middleage_caucasian_male.mhmat", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" }
+ ],
+ "parts": [
+  { "id": "hair-bob-franja", "slot": "hair", "sex": ["f"], "src": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo", "title": "Chanel com franja", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "hair01_cc0" },
+  { "id": "hair-longo", "slot": "hair", "sex": ["f"], "src": "hair/long01/long01.mhclo", "title": "Cabelo longo", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "hair-rabo", "slot": "hair", "sex": ["f"], "src": "hair/ponytail01/ponytail01.mhclo", "title": "Rabo de cavalo", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "hair-chanel", "slot": "hair", "sex": ["f"], "src": "hair/bob01/bob01.mhclo", "title": "Chanel", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "hair-curto-a", "slot": "hair", "sex": ["m"], "src": "hair/short02/short02.mhclo", "title": "Curto penteado", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "hair-curto-b", "slot": "hair", "sex": ["m"], "src": "hair/short04/short04.mhclo", "title": "Curto", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+  { "id": "hair-curto-c", "slot": "hair", "sex": ["m"], "src": "hair/short01/short01.mhclo", "title": "Curto de lado", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" },
+
+  { "id": "top-sueter", "slot": "top", "sex": ["f", "m"], "src": "clothes/toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo", "title": "Suéter de tricô", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "shirts01_cc0" },
+  { "id": "top-camiseta", "slot": "top", "sex": ["f", "m"], "src": "clothes/toigo_basic_tucked_t-shirt/toigo_basic_tucked_t-shirt.mhclo", "title": "Camiseta por dentro", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "shirts01_cc0" },
+  { "id": "top-camiseta-f", "slot": "top", "sex": ["f"], "src": "clothes/joepal_crude_t-shirt_female/joepal_crude_t-shirt_female.mhclo", "title": "Camiseta solta", "author": "Joel Palmius", "license": "CC0-1.0", "pack": "shirts01_cc0" },
+  { "id": "top-polo", "slot": "top", "sex": ["m"], "src": "clothes/namuhekam_male_polo_shirt/namuhekam_male_polo_shirt.mhclo", "title": "Polo", "author": "Namuhekam", "license": "CC0-1.0", "pack": "shirts01_cc0" },
+  { "id": "top-camiseta-m", "slot": "top", "sex": ["m"], "src": "clothes/elvs_crude_t-shirt_male/elvs_crude_t-shirt_male.mhclo", "title": "Camiseta solta", "author": "MakeHuman, editada por Elvaerwyn", "license": "CC0-1.0", "pack": "shirts01_cc0" },
+
+  { "id": "bottom-saia", "slot": "bottom", "sex": ["f"], "src": "clothes/toigo_tiered_mini_skirt/toigo_tiered_mini_skirt.mhclo", "title": "Saia de camadas", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "skirts01_cc0", "plaid": true, "skirt": true },
+  { "id": "bottom-saia-longa", "slot": "bottom", "sex": ["f"], "src": "clothes/toigo_long_full_skirt/toigo_long_full_skirt.mhclo", "title": "Saia longa", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "skirts01_cc0", "skirt": true },
+  { "id": "bottom-calca", "slot": "bottom", "sex": ["f", "m"], "src": "clothes/toigo_wool_pants/toigo_wool_pants.mhclo", "title": "Calça de lã", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "pants01_cc0" },
+  { "id": "bottom-cargo", "slot": "bottom", "sex": ["m"], "src": "clothes/cortu_cargo_pants/cortu_cargo_pants.mhclo", "title": "Calça cargo", "author": "Cortu Johnstone", "license": "CC0-1.0", "pack": "pants01_cc0" },
+
+  { "id": "shoes-bota", "slot": "shoes", "sex": ["f"], "src": "clothes/toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo", "title": "Bota de cano curto", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "shoes01_cc0" },
+  { "id": "shoes-sapatilha", "slot": "shoes", "sex": ["f"], "src": "clothes/toigo_mj_cloth_shoes/toigo_mj_cloth_shoes.mhclo", "title": "Sapatilha de pano", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "shoes01_cc0" },
+  { "id": "shoes-bota-m", "slot": "shoes", "sex": ["m"], "src": "clothes/toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo", "title": "Bota de cano curto", "author": "MRT (toigo)", "license": "CC0-1.0", "pack": "shoes01_cc0" },
+  { "id": "shoes-sapato", "slot": "shoes", "sex": ["f", "m"], "src": "clothes/shoes01/shoes01.mhclo", "title": "Sapato baixo", "author": "MakeHuman Community", "license": "CC0-1.0", "pack": "makehuman_system_assets" }
+ ],
+ "palettes": {
+  "hair": ["#1c1410", "#3b2416", "#5a3520", "#7a4a26", "#a8743a", "#d2b074", "#8c2f1b", "#4a4a4a"],
+  "top": ["#c9a66b", "#8f3d3d", "#3f5f8a", "#4f7a5a", "#d8d2c4", "#6b4f7a", "#c97a3d", "#2f3b4a", "#b5536c", "#e3c46a"],
+  "bottom": ["#2f3a52", "#3b3b3b", "#5a4632", "#6d2f2f", "#445a44", "#7a7468", "#1f2a3a"],
+  "shoes": ["#2a1d14", "#3a3a3a", "#6b4a2f", "#141414", "#7a2f2f"]
+ }
+}

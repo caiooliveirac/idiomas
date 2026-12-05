@@ -19,6 +19,7 @@ import { THEMES } from '../lib/prompts'
 import { HeroAndQuests, TerritoryMap, Trophies, LeechBoss } from './CampaignDepth'
 import { RpgWeek } from './CampaignRpg'
 import { REFRESH_EVT } from './World3D'
+import { OpeningWorld } from './world3d/OpeningWorld'
 
 const WD = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 const fmt = (n: number) => (Math.round(n) === n ? String(n) : n.toFixed(1).replace('.', ','))
@@ -38,7 +39,7 @@ function useEvents(code: string) {
   return evs
 }
 
-export default function Campaign() {
+export default function Campaign({ gameHome = false }: { gameHome?: boolean } = {}) {
   useApp()
   const code = app.global.current, d = L(code)
   const evs = useEvents(code)
@@ -54,6 +55,10 @@ export default function Campaign() {
     const l = xpLedger(sub, target, W); for (const k of TRACKS) z[k] = l.byTrack[k]
     return z
   })()
+  const world = evs && led && <RpgWeek gameHome={gameHome} code={code} evs={evs}
+    weekByTrack={weekByTrack} byDay={led.byDay} target={target} w={W} />
+  if (gameHome) return world || <OpeningWorld />
+
   const maxTrack = Math.max(1, ...Object.values(weekByTrack))
   const sh = [...shieldDays()]
   const next14 = Array.from({ length: 14 }, (_, i) => { const x = new Date(); x.setDate(x.getDate() + i); return dkey(x) })
@@ -76,7 +81,7 @@ export default function Campaign() {
       <h1 className="display text-[34px] mb-1">Campanha</h1>
       <p className="text-muted max-w-[68ch] mb-8">XP de maestria só nasce de evidência: acertar na 1ª tentativa o que estava difícil de lembrar, entender um áudio com perguntas, escrever o ditado, falar e ser comparado pelo reconhecimento de voz. Minutos, cards vistos e autoavaliação não rendem XP. Nada aqui se perde, e semana falhada não apaga nada.</p>
 
-      {evs && led && <RpgWeek code={code} evs={evs} weekByTrack={weekByTrack} byDay={led.byDay} target={target} w={W} />}
+      {world}
 
       {evs && <HeroAndQuests code={code} evs={evs} />}
 

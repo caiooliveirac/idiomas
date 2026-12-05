@@ -1,0 +1,331 @@
+{
+  "ambiente": {
+    "chromium": "159.0.8154.6",
+    "anotacao": "SwiftShader, WebGL por software. FPS não representa aparelho físico.",
+    "metodo": "Canvas da Campanha em home. Cinco quadros de aquecimento e amostra com requestAnimationFrame, gl.finish e readPixels de um pixel. O modo auto-reduzido e todos os passes do three.js são registrados por quadro."
+  },
+  "peso": {
+    "manifestBytes": 4867,
+    "instaladoBytes": 896261,
+    "artifactReferenciadosBytes": 809932,
+    "novosBinariosNoArtifact": 0,
+    "siteLeveBytes": 1413284,
+    "siteAltoBytes": 1694846,
+    "revisao": "42aa223995d030d6bdffe80b14b5c9bf50c7be7ea361833220b6a32bbaafb6b8"
+  },
+  "perfis": {
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "praca": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 878,
+          "altura": 560,
+          "dpr": 1
+        },
+        "modos": [
+          "leve"
+        ],
+        "fps": 3.2,
+        "duracaoMs": 2501.5,
+        "p50Ms": 252.9,
+        "p95Ms": 434.3,
+        "quadros": [
+          {
+            "ms": 245.5,
+            "draws": 53,
+            "triangulos": 43724,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": false
+          },
+          {
+            "ms": 240.7,
+            "draws": 53,
+            "triangulos": 43724,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": false
+          },
+          {
+            "ms": 386.6,
+            "draws": 53,
+            "triangulos": 43724,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": false
+          },
+          {
+            "ms": 252.9,
+            "draws": 53,
+            "triangulos": 43724,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": false
+          },
+          {
+            "ms": 359.7,
+            "draws": 53,
+            "triangulos": 43724,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": false
+          },
+          {
+            "ms": 434.3,
+            "draws": 49,
+            "triangulos": 36954,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": true
+          },
+          {
+            "ms": 335.8,
+            "draws": 49,
+            "triangulos": 36954,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": true
+          },
+          {
+            "ms": 246,
+            "draws": 49,
+            "triangulos": 36954,
+            "geometrias": 65,
+            "texturas": 42,
+            "reduzido": true
+          }
+        ]
+      },
+      "idaEVoltaPelaEstrada": true,
+      "primeiraMontagem": {
+        "modo": "alto",
+        "bytes": 1694846,
+        "arquivos": {
+          "/world/kit/adventurer.glb": 621164,
+          "/world/kit/worker.glb": 188768,
+          "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+          "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+          "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+          "/world/regions/fr/fr-saint-claire/plaster-normal.819d6047cf5148a0aa25ce766c44fe6f7d8bb2632647cba8434e5b32e96771fa.ktx2": 281562,
+          "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+        }
+      }
+    },
+    "celular": {
+      "viewport": {
+        "width": 390,
+        "height": 760
+      },
+      "praca": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "canvas": {
+          "largura": 349,
+          "altura": 360,
+          "dpr": 1
+        },
+        "modos": [
+          "leve"
+        ],
+        "fps": 8.58,
+        "duracaoMs": 2565.1,
+        "p50Ms": 101.3,
+        "p95Ms": 182.8,
+        "quadros": [
+          {
+            "ms": 101.8,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 98.2,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 111.6,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 114.8,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 86.2,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 68.9,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 79.2,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 72.9,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 89.3,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 99.2,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 101.3,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 116.6,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 154.8,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 258,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 156.9,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 157.5,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 182.8,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 88.9,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 124.4,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 128,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 77.9,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          },
+          {
+            "ms": 95.9,
+            "draws": 40,
+            "triangulos": 35302,
+            "geometrias": 48,
+            "texturas": 31,
+            "reduzido": true
+          }
+        ]
+      },
+      "idaEVoltaPelaEstrada": true,
+      "primeiraMontagem": {
+        "modo": "leve",
+        "bytes": 1413284,
+        "arquivos": {
+          "/world/kit/adventurer.glb": 621164,
+          "/world/kit/worker.glb": 188768,
+          "/world/regions/fr/fr-saint-claire/manifest.json": 4867,
+          "/world/regions/fr/fr-saint-claire/plaster-grain.0e2e3e4e9f137ad85d4e34235d33d9866c1a8685661ed3a3124a1737acf5c8ea.ktx2": 13623,
+          "/world/regions/fr/fr-saint-claire/basis-js.8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1.js": 57529,
+          "/world/regions/fr/fr-saint-claire/basis-wasm.6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a.wasm": 527333
+        }
+      }
+    }
+  }
+}

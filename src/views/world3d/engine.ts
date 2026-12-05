@@ -11,9 +11,17 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
-import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, type Rig } from './build'
-import { extrasFor, along, reverseT, BASES, type Extra } from '../../lib/world/variants'
+import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, signMesh, type Rig } from './build'
+import { extrasFor, along, reverseT, BASES, KIDS, type Extra } from '../../lib/world/variants'
+import { startCompanion, followStep, lunaFollows, type CompanionState } from '../../lib/world/companion'
+import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
+import { frameStep, inViewport, observeCanvas, occludesView, TARGET_FRAME_SECONDS } from './viewport'
+
+/** Teto de figurantes por cidade (issue #156). No celular, só adultos: sem aparelho para medir, o critério é o orçamento
+ *  de ~20 mil triângulos e 1 draw call por figurante (3 ≈ 60 mil a mais); 0 desliga. */
+export const EXTRAS_MOBILE = 3
+export const EXTRAS_DESKTOP = 7
 
 export interface EngineOpts {
   canvas: HTMLCanvasElement
@@ -173,7 +181,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     marks.length = 0
     const list: NpcRig[] = []
     const mk = async (look: Placed['look'], x: number, z: number, id: string, kind: 'npc' | 'mission', name: string, mark: string | null, markBg: string) => {
-      const rig = await person(look, base)
+      const rig = await person({ ...look, seed: look.seed || `${w.code}:${id}` }, base)
       const yaw = Math.atan2(w.spawn.x - x, w.spawn.z - z)
       rig.root.position.set(x, 0, z); rig.root.rotation.y = yaw
       scene.add(rig.root)
@@ -199,15 +207,20 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   await buildNpcs(o.placed, o.stations)
   let placedNow = o.placed
 
-  // figurantes sem nome (issue #156): só no site com o pacote HD e a máscara de regiões, fora do celular.
-  // No celular, no Artifact e sem a máscara a cidade fica como era.
+  // figurantes sem nome (issue #156): só no site com o pacote HD e a máscara de regiões. No Artifact e sem a máscara
+  // a cidade fica como era. No celular, só adultos e no máximo EXTRAS_MOBILE (≈20 mil triângulos e 1 draw call cada,
+  // com skinning na GPU); no computador, 7 adultos + até 2 famílias (adulto e criança) + até 2 cães com dono.
   const extras: { e: Extra; rig: Rig; t: number; stop: number; turn: number }[] = []
   async function addExtras() {
-    if (coarse) return
+    const n = coarse ? EXTRAS_MOBILE : EXTRAS_DESKTOP
+    if (n <= 0) return
     const reg = await hdRegions(base)
     const bases = BASES.filter(b => reg?.has(b))
     if (!bases.length || !alive) return
-    for (const e of extrasFor(w, 7, bases, placedNow)) {
+    const comp = coarse ? {} : { kids: KIDS.filter(k => reg?.has(k)), dog: !!reg?.has('dog'), families: 2, dogs: 2 }
+    for (const e of extrasFor(w, n, bases, placedNow, comp)) {
+      // acompanhante só entra se o adulto entrou (criança nunca anda sozinha)
+      if (e.follow && !extras.some(x => x.e.id === e.follow!.leader)) continue
       const rig = await person({ model: e.variant.base, scale: e.variant.height }, base, e.variant)
       if (!alive) return
       if (rig.fake || !rig.root.userData.variant) continue // sem máscara ou sem modelo: não entra figurante repetido
@@ -218,6 +231,23 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
   }
 
+  // a cachorra Luna (RPG-23, PR #239): só na Altstadt e com o pacote HD. Pelagem original (sem máscara), fora do
+  // sorteio de cães dos figurantes. Segue o jogador quando a Aventura avisa ('idiomas:rpg-companheiros' com 'luna').
+  const LUNA_HOME = { x: KELLER_HOME.x - 1.0, z: KELLER_HOME.z + 0.9 }
+  let luna: { rig: Rig; s: CompanionState } | null = null
+  let lunaWith = false
+  const onCompanions = (ev: Event) => { lunaWith = lunaFollows((ev as CustomEvent).detail) }
+  addEventListener('idiomas:rpg-companheiros', onCompanions)
+  async function addLuna() {
+    if (w.code !== 'de') return
+    const rig = await person({ model: 'dog' }, base)
+    if (!alive || rig.fake) return
+    luna = { rig, s: startCompanion(LUNA_HOME.x, LUNA_HOME.z) }
+    rig.root.position.set(LUNA_HOME.x, 0, LUNA_HOME.z); rig.root.userData.model = 'luna'
+    scene.add(rig.root)
+  }
+  let lastP = { x: P.x, z: P.z }
+
   // câmera em órbita atrás do jogador
   const C = { yaw: 0, pitch: 0.42, dist: coarse ? 7.5 : 8.5, tx: P.x, tz: P.z, arm: 1 }
   const keys = new Set<string>()
@@ -225,7 +255,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // ---------------------------------------------------------------- entrada
   let inputOn = true
-  const inView = () => { const r = o.canvas.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }
+  const inView = () => inViewport(o.canvas)
   const typing = (t: EventTarget | null) => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT' || e.isContentEditable) }
   const onKey = (e: KeyboardEvent) => {
     if (!inputOn || typing(e.target) || !inView()) return
@@ -294,8 +324,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // ---------------------------------------------------------------- laço
   let near: Near | null = null, nearKey = ''
   let raf = 0, last = performance.now(), visible = true, alive = true
-  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { visible = es.some(x => x.isIntersecting); if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }) : null
-  io?.observe(o.canvas)
+  const unobserve = observeCanvas(o.canvas, inView => {
+    visible = inView
+    if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+  })
   let slow = 0, samples = 0
 
   function size() {
@@ -357,6 +389,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       if (!x0 || !alive) return
       const x = d.house ? fitHouse(x0, d.house.w) : x0
       x.position.set(d.x, d.y || 0, d.z); x.rotation.y = d.rot || 0; if (!d.house) x.scale.setScalar(d.scale || 1)
+      if (d.house && d.sign) { // placa do lugar do RPG sobre a porta da casa de fundo
+        const s = signMesh(d.sign, d.sign.sub ? 1.05 : 0.8), sw = (s.geometry as THREE.PlaneGeometry).parameters.width
+        if (sw > d.house.w * 0.85) s.scale.setScalar(d.house.w * 0.85 / sw)
+        s.position.set(0, 3.5, 0.3); x.add(s)
+      }
       scene.add(x)
       // o obstáculo só existe se o modelo apareceu
       const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
@@ -389,7 +426,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // Medição opt-in no Vite dev. Conta todos os passes, inclusive a sobreposição.
   const debug = {
-    scene, me, npcs: () => npcs, extras: () => extras, P, C, THREE, renderer, hd: () => hdCount,
+    scene, me, npcs: () => npcs, extras: () => extras, luna: () => luna, setLuna: (v: boolean) => { lunaWith = v }, P, C, THREE, renderer, hd: () => hdCount,
     post: (v?: boolean) => (v === undefined ? post : (post = v)),
     info: renderer.info,
     view: undefined as ((camera: THREE.PerspectiveCamera) => void) | undefined,
@@ -400,10 +437,10 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (!alive) return
     if (!visible || document.hidden) return
     raf = requestAnimationFrame(frame)
-    const dt = Math.min(0.05, (now - last) / 1000); last = now
+    const dt = frameStep((now - last) / 1000); last = now
     // qualidade automática: 3 s seguidos abaixo de ~30 fps derrubam sombra e resolução
     // (primeiro sai o pós-processamento; se ainda pesar, sombra e resolução)
-    if (q === 'alta') { samples++; if (dt > 0.034) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ() } } samples = slow = 0 } }
+    if (q === 'alta') { samples++; if (dt > TARGET_FRAME_SECONDS) slow++; if (samples > 180) { if (slow > 120) { if (post) post = false; else { q = 'leve'; applyQ() } } samples = slow = 0 } }
     size()
 
     // entrada → direção relativa à câmera
@@ -462,7 +499,23 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
     // figurantes: andam no percurso; param um instante se você ficar na frente
     for (const x of extras) {
-      const r = x.rig.root, d = Math.hypot(r.position.x - P.x, r.position.z - P.z)
+      const r = x.rig.root
+      if (x.e.follow) {
+        // acompanhante: o relógio é o do adulto (para quando ele para, dá meia-volta junto)
+        const lead = extras.find(y => y.e.id === x.e.follow!.leader)
+        if (!lead) continue
+        x.t = lead.t
+        const p = along(x.e, x.t)
+        r.position.set(p.x, 0, p.z)
+        let dy = p.yaw - r.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy))
+        r.rotation.y += dy * (1 - Math.exp(-dt * 6))
+        if (lead.stop > 0) play(x.rig, 'idle', 0.3)
+        else if (x.e.kind === 'cao' && x.e.speed > 1.3) play(x.rig, 'run', 0.3, x.e.speed / 2.4)
+        else play(x.rig, 'walk', 0.3, x.e.speed / (x.e.kind === 'cao' ? 1.1 : 1.0))
+        x.rig.mixer?.update(dt)
+        continue
+      }
+      const d = Math.hypot(r.position.x - P.x, r.position.z - P.z)
       const ahead = d < 1.3 && Math.sin(r.rotation.y) * (P.x - r.position.x) + Math.cos(r.rotation.y) * (P.z - r.position.z) > 0
       if (ahead) x.stop = 0.6; else x.stop = Math.max(0, x.stop - dt)
       // morador da Campanha na frente (a lista muda com setNpcs): dá meia-volta em vez de atravessar
@@ -482,6 +535,17 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       }
       x.rig.mixer?.update(dt)
     }
+    if (luna) {
+      const moving = Math.hypot(P.x - lastP.x, P.z - lastP.z) > 0.01
+      luna.s = followStep(luna.s, { target: lunaWith ? { x: P.x, z: P.z } : LUNA_HOME, following: lunaWith, playerMoving: moving, dt, resolve: (x, z) => resolve(w, col, x, z, 0.4) as [number, number] })
+      const r = luna.rig.root
+      r.position.set(luna.s.x, 0, luna.s.z)
+      let dy = luna.s.yaw - r.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy))
+      r.rotation.y += dy * (1 - Math.exp(-dt * 8))
+      play(luna.rig, luna.s.mode, 0.25)
+      luna.rig.mixer?.update(dt)
+    }
+    lastP = { x: P.x, z: P.z }
     if (beastObj) { beastObj.position.y = 0.9 + Math.sin(now / 600) * 0.25; beastObj.rotation.y += dt * 0.25 }
     me.mixer?.update(dt)
     for (const m of mixers) m.update(dt)
@@ -506,10 +570,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     // árvore ou poste entre a câmera e você some enquanto atrapalha
     for (const f of fadeable) {
       const ax = camera.position.x, az = camera.position.z, bx = P.x, bz = P.z
-      const vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz || 1
-      const u = Math.max(0, Math.min(1, ((f.p.x - ax) * vx + (f.p.z - az) * vz) / l2))
-      const d = Math.hypot(ax + vx * u - f.p.x, az + vz * u - f.p.z)
-      f.o.visible = !(u < 0.9 && d < (f.p.kind === 'lamp' ? 0.6 : f.o.userData.hdTree ? 3.2 : 1.8) * (f.p.scale || 1))
+      const radius = (f.p.kind === 'lamp' ? 0.6 : f.o.userData.hdTree ? 3.2 : 1.8) * (f.p.scale || 1)
+      f.o.visible = !occludesView(ax, az, bx, bz, f.p.x, f.p.z, radius)
     }
     camera.lookAt(C.tx, 1.3, C.tz)
     sun.position.set(C.tx + SUN.x, SUN.y, C.tz + SUN.z); sun.target.position.set(C.tx, 0, C.tz); sun.target.updateMatrixWorld()
@@ -531,6 +593,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   raf = requestAnimationFrame(frame)
   void applyHd()
   void addExtras()
+  void addLuna()
   o.onReady?.({ kit: !me.fake, ms: Math.round(performance.now() - t0) })
 
   const api: Engine = {
@@ -551,7 +614,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     },
     dispose() {
       alive = false
-      cancelAnimationFrame(raf); io?.disconnect()
+      cancelAnimationFrame(raf); unobserve()
+      removeEventListener('idiomas:rpg-companheiros', onCompanions)
       removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur)
       o.canvas.removeEventListener('pointerdown', down); o.canvas.removeEventListener('pointermove', move)
       o.canvas.removeEventListener('pointerup', up); o.canvas.removeEventListener('pointercancel', up); o.canvas.removeEventListener('wheel', wheel)

@@ -339,3 +339,58 @@ button.chip:hover { border-color: var(--line2) }
 }
 @layer components { @media (max-width: 520px) { .hud-radio-deck > :last-child { flex-basis: 100%; grid-auto-flow: column; justify-content: space-between; align-items: center } } }
 @layer components { .hud-real { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 4px; padding: 7px 8px; border-radius: 9px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .12) } }
+
+/* Na rota do jogo o canvas e o HUD usam o viewport sem o cabeçalho do caderno. */
+.game-home, .world-main {
+  min-height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #172724;
+}
+.game-home .study-bar, .game-home .study-bar > .gut, .game-home .study-bar .wrap { display: contents }
+.game-home .study-bar .wrap > :not(.sound-slot) { display: none }
+.game-home .sound-slot {
+  position: fixed;
+  z-index: 49;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+}
+.game-home .sound-slot:empty { pointer-events: none }
+.world-loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  height: 100%;
+  color: #ecdfbd;
+  background: radial-gradient(ellipse at 50% 43%, #31453b 0%, #172724 57%, #111e1c);
+  font-family: var(--font-read);
+  font-size: 20px;
+}
+.study-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 650;
+}
+/* W23: mesa de leitura no mundo */
+.hud-read { min-height: 0; gap: 10px }
+.hud-read-text { font-size: clamp(17px, 2.4vw, 20px); line-height: 1.7; display: flex; flex-direction: column; gap: 12px }
+.hud-read-text .w { cursor: pointer; border-radius: 4px }
+.hud-read-text .w.on { background: color-mix(in oklab, var(--y) 55%, transparent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--y) 55%, transparent) }
+.hud-read-q { font-size: 15px; border-top: 1px dashed #d8cdb4; padding-top: 8px }
+.hud-read-q summary { cursor: pointer; font-weight: 700; font-size: 13px; color: #66625a }
+/* W23: falar e escrever no mundo */
+.hud-speak { min-height: 0; gap: 12px }
+.hud-speak .hud-key.sm { min-height: 46px }
+.hud-speak-task { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed #d8cdb4; padding-top: 10px }
+.hud-speak .input { background: #fffdf8; color: #1b1a16 }
+.hud-gym { min-height: 0; gap: 12px }
+.hud-gym .input { background: #fffdf8; color: #1b1a16 }
+.hud-gym, .hud-speak, .hud-read { max-width: 720px; justify-self: center }

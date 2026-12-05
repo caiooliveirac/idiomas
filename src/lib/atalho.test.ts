@@ -15,11 +15,11 @@ it('Estudar agora abre os cards com fila e o Hoje sem fila', () => {
 
 it('Campanha mantém a vista guardada e Mundo pede o 3D', () => {
   expect(resolverAtalho('campanha', { naFila: 9 })).toEqual({ aba: 'campanha' })
-  expect(resolverAtalho('mundo', { naFila: 9 })).toEqual({ aba: 'campanha', vista: '3d' })
+  expect(resolverAtalho('mundo', { naFila: 9 })).toEqual({ aba: 'jogar', vista: '3d' })
 })
 
 it('troca a URL por #aba sem repetir o atalho e sem perder os outros parâmetros', () => {
   expect(urlSemAtalho('https://idiomas.example/?aba=estudar', 'cards')).toBe('/#cards')
-  expect(urlSemAtalho('https://idiomas.example/?aba=mundo#hoje', 'campanha')).toBe('/#campanha')
+  expect(urlSemAtalho('https://idiomas.example/?aba=mundo#hoje', 'jogar')).toBe('/#jogar')
   expect(urlSemAtalho('http://localhost:3160/?sw=0&aba=campanha', 'campanha')).toBe('/?sw=0#campanha')
 })

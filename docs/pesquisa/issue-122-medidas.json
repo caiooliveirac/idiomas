@@ -1,0 +1,678 @@
+{
+  "meta": {
+    "issue": 123,
+    "mission": 122,
+    "date": "2026-12-04T14:49:31.455Z",
+    "chromium": "159.0.8154.6",
+    "webgl_software_swiftshader": true,
+    "nota": "Medições no Chromium headless com WebGL por software (ANGLE/SwiftShader, sem GPU). FPS absoluto não equivale a aparelho físico; usar ratios relativos, draw calls, triângulos e deltas de ms/quadro."
+  },
+  "profiles": {
+    "desktop": {
+      "baseline-leve": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 4299,
+        "warm_ms": 8850,
+        "frames": 8,
+        "draws": 133,
+        "triangles": 39246,
+        "textures": 94,
+        "geometries": 101,
+        "canvas": [
+          960,
+          600
+        ],
+        "js_heap_mb": 28.19,
+        "extra": {},
+        "fps_median": 0.98,
+        "frame_ms_median": 1017.9,
+        "frame_ms_p95": 1655.8,
+        "shot": "docs/evidencias/issue-123/altstadt-baseline-leve-desktop.jpg"
+      },
+      "baseline-alta": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "alta/true",
+        "ready_ms": 9316,
+        "warm_ms": 32115,
+        "frames": 4,
+        "draws": 394,
+        "triangles": 89370,
+        "textures": 119,
+        "geometries": 201,
+        "canvas": [
+          960,
+          600
+        ],
+        "js_heap_mb": 23.65,
+        "extra": {},
+        "fps_median": 0.17,
+        "frame_ms_median": 5862.8,
+        "frame_ms_p95": 6087.9,
+        "shot": "docs/evidencias/issue-123/altstadt-baseline-alta-desktop.jpg"
+      },
+      "cand-agx-shadow1024": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 8856,
+        "warm_ms": 18467,
+        "frames": 5,
+        "draws": 360,
+        "triangles": 88976,
+        "textures": 101,
+        "geometries": 198,
+        "canvas": [
+          960,
+          600
+        ],
+        "js_heap_mb": 29.73,
+        "extra": {},
+        "fps_median": 0.41,
+        "frame_ms_median": 2411.6,
+        "frame_ms_p95": 3154.4,
+        "shot": "docs/evidencias/issue-123/altstadt-cand-agx-shadow1024-desktop.jpg"
+      },
+      "cand-csm": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 7744,
+        "warm_ms": 62186,
+        "frames": 8,
+        "draws": 708,
+        "triangles": 167446,
+        "textures": 125,
+        "geometries": 210,
+        "canvas": [
+          960,
+          600
+        ],
+        "js_heap_mb": 27.5,
+        "extra": {
+          "csm_cascades": 3,
+          "csm_shadow_map_size": 1024,
+          "csm_materials_patched": 229
+        },
+        "fps_median": 0.67,
+        "frame_ms_median": 1484.5,
+        "frame_ms_p95": 1839.1,
+        "shot": "docs/evidencias/issue-123/altstadt-cand-csm-desktop.jpg"
+      },
+      "cand-agx-smaa": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 5006,
+        "warm_ms": 34497,
+        "frames": 8,
+        "draws": 380,
+        "triangles": 89356,
+        "textures": 125,
+        "geometries": 202,
+        "canvas": [
+          960,
+          600
+        ],
+        "js_heap_mb": 24.47,
+        "extra": {},
+        "fps_median": 0.64,
+        "frame_ms_median": 1565.7,
+        "frame_ms_p95": 1787,
+        "shot": "docs/evidencias/issue-123/altstadt-cand-agx-smaa-desktop.jpg"
+      },
+      "cand-ktx2": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 3631,
+        "warm_ms": 44337,
+        "frames": 8,
+        "draws": 133,
+        "triangles": 39246,
+        "textures": 119,
+        "geometries": 201,
+        "canvas": [
+          960,
+          600
+        ],
+        "js_heap_mb": 26.87,
+        "extra": {
+          "ktx2_patched": true,
+          "ktx2_load_and_transcode_ms": 1089.3,
+          "ktx2_gpu_formats": {
+            "astc": false,
+            "bc7": false,
+            "dxt": true,
+            "etc1": false,
+            "etc2": false,
+            "pvrtc": false
+          },
+          "ktx2_color_format": 36492,
+          "ktx2_normal_format": 36492
+        },
+        "fps_median": 1.16,
+        "frame_ms_median": 864.2,
+        "frame_ms_p95": 1019.3,
+        "shot": null
+      },
+      "cand-instancing": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 3613,
+        "warm_ms": 13614,
+        "frames": 8,
+        "draws": 111,
+        "triangles": 42428,
+        "textures": 119,
+        "geometries": 225,
+        "canvas": [
+          960,
+          600
+        ],
+        "js_heap_mb": 26.8,
+        "extra": {
+          "merged_groups": 30,
+          "meshes_collapsed": 151,
+          "draw_calls_saved_theoretical": 121
+        },
+        "fps_median": 1.15,
+        "frame_ms_median": 871.5,
+        "frame_ms_p95": 1210.1,
+        "shot": null
+      }
+    },
+    "mobile": {
+      "baseline-leve": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 4274,
+        "warm_ms": 8785,
+        "frames": 8,
+        "draws": 70,
+        "triangles": 37715,
+        "textures": 70,
+        "geometries": 54,
+        "canvas": [
+          390,
+          640
+        ],
+        "js_heap_mb": 25.74,
+        "extra": {},
+        "fps_median": 1.47,
+        "frame_ms_median": 678.6,
+        "frame_ms_p95": 2427.2,
+        "shot": "docs/evidencias/issue-123/altstadt-baseline-leve-mobile.jpg"
+      },
+      "baseline-alta": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "alta/false",
+        "ready_ms": 6264,
+        "warm_ms": 14676,
+        "frames": 4,
+        "draws": 313,
+        "triangles": 87821,
+        "textures": 77,
+        "geometries": 198,
+        "canvas": [
+          682,
+          1120
+        ],
+        "js_heap_mb": 27.47,
+        "extra": {},
+        "fps_median": 0.28,
+        "frame_ms_median": 3544.6,
+        "frame_ms_p95": 4324.9,
+        "shot": null
+      },
+      "cand-agx-shadow1024": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 9712,
+        "warm_ms": 17429,
+        "frames": 8,
+        "draws": 296,
+        "triangles": 87265,
+        "textures": 77,
+        "geometries": 196,
+        "canvas": [
+          390,
+          640
+        ],
+        "js_heap_mb": 28.71,
+        "extra": {},
+        "fps_median": 1.37,
+        "frame_ms_median": 731.7,
+        "frame_ms_p95": 1162.9,
+        "shot": "docs/evidencias/issue-123/altstadt-cand-agx-shadow1024-mobile.jpg"
+      },
+      "cand-csm": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 3834,
+        "warm_ms": 13697,
+        "frames": 8,
+        "draws": 427,
+        "triangles": 152543,
+        "textures": 76,
+        "geometries": 119,
+        "canvas": [
+          390,
+          640
+        ],
+        "js_heap_mb": 40.41,
+        "extra": {
+          "csm_cascades": 3,
+          "csm_shadow_map_size": 1024,
+          "csm_materials_patched": 229
+        },
+        "fps_median": 1.31,
+        "frame_ms_median": 765.9,
+        "frame_ms_p95": 999.6,
+        "shot": null
+      },
+      "cand-agx-smaa": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 6723,
+        "warm_ms": 14290,
+        "frames": 8,
+        "draws": 317,
+        "triangles": 87825,
+        "textures": 83,
+        "geometries": 197,
+        "canvas": [
+          390,
+          640
+        ],
+        "js_heap_mb": 26.07,
+        "extra": {},
+        "fps_median": 1.39,
+        "frame_ms_median": 722,
+        "frame_ms_p95": 920,
+        "shot": null
+      },
+      "cand-ktx2": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 3294,
+        "warm_ms": 15551,
+        "frames": 8,
+        "draws": 70,
+        "triangles": 37715,
+        "textures": 70,
+        "geometries": 54,
+        "canvas": [
+          390,
+          640
+        ],
+        "js_heap_mb": 26.29,
+        "extra": {
+          "ktx2_patched": true,
+          "ktx2_load_and_transcode_ms": 429.9,
+          "ktx2_gpu_formats": {
+            "astc": false,
+            "bc7": false,
+            "dxt": true,
+            "etc1": false,
+            "etc2": false,
+            "pvrtc": false
+          },
+          "ktx2_color_format": 36492,
+          "ktx2_normal_format": 36492
+        },
+        "fps_median": 2.08,
+        "frame_ms_median": 480.9,
+        "frame_ms_p95": 594.2,
+        "shot": null
+      },
+      "cand-instancing": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "quality": "leve/false",
+        "ready_ms": 3105,
+        "warm_ms": 6153,
+        "frames": 8,
+        "draws": 76,
+        "triangles": 41118,
+        "textures": 70,
+        "geometries": 71,
+        "canvas": [
+          390,
+          640
+        ],
+        "js_heap_mb": 25.07,
+        "extra": {
+          "merged_groups": 30,
+          "meshes_collapsed": 151,
+          "draw_calls_saved_theoretical": 121
+        },
+        "fps_median": 1.1,
+        "frame_ms_median": 910.8,
+        "frame_ms_p95": 1560.3,
+        "shot": null
+      }
+    }
+  },
+  "astar_2d_grid": {
+    "grid_cells": 10304,
+    "cell_m": 0.5,
+    "grid_bytes": 10304,
+    "build_ms": 21.1,
+    "query_median_ms": 0.4,
+    "query_p95_ms": 1,
+    "sample_result": {
+      "found": true,
+      "steps": 36,
+      "expanded": 279
+    }
+  },
+  "packages_kb": {
+    "meshopt_decoder": {
+      "raw_kb": 28.6,
+      "gzip_kb": 7.6,
+      "base64_kb": 38.1
+    },
+    "basis_transcoder_wasm": {
+      "raw_kb": 515,
+      "gzip_kb": 241.7,
+      "base64_kb": 686.6
+    },
+    "basis_transcoder_js": {
+      "raw_kb": 56.2,
+      "gzip_kb": 14.8,
+      "base64_kb": 74.9
+    },
+    "ktx2_loader": {
+      "raw_kb": 36.6,
+      "gzip_kb": 9,
+      "base64_kb": 48.8
+    },
+    "draco_wasm": {
+      "raw_kb": 187.9,
+      "gzip_kb": 61.9,
+      "base64_kb": 250.5
+    },
+    "draco_wrapper": {
+      "raw_kb": 57.1,
+      "gzip_kb": 11.4,
+      "base64_kb": 76.1
+    },
+    "draco_js_fallback": {
+      "raw_kb": 500.5,
+      "gzip_kb": 104.7,
+      "base64_kb": 667.3
+    },
+    "csm_js": {
+      "raw_kb": 13.5,
+      "gzip_kb": 3.7,
+      "base64_kb": 18.1
+    },
+    "csm_frustum_js": {
+      "raw_kb": 5.2,
+      "gzip_kb": 1.6,
+      "base64_kb": 6.9
+    },
+    "csm_shader_js": {
+      "raw_kb": 13.1,
+      "gzip_kb": 2.9,
+      "base64_kb": 17.4
+    },
+    "smaa_pass": {
+      "raw_kb": 49.2,
+      "gzip_kb": 34.6,
+      "base64_kb": 65.6
+    },
+    "fxaa_pass": {
+      "raw_kb": 0.7,
+      "gzip_kb": 0.4,
+      "base64_kb": 1
+    },
+    "gtao_pass": {
+      "raw_kb": 19.7,
+      "gzip_kb": 4.3,
+      "base64_kb": 26.2
+    },
+    "sao_pass": {
+      "raw_kb": 12.8,
+      "gzip_kb": 2.9,
+      "base64_kb": 17.1
+    },
+    "lut_pass": {
+      "raw_kb": 2.2,
+      "gzip_kb": 0.9,
+      "base64_kb": 2.9
+    },
+    "water_js": {
+      "raw_kb": 12.6,
+      "gzip_kb": 3.7,
+      "base64_kb": 16.8
+    },
+    "water2_js": {
+      "raw_kb": 10.2,
+      "gzip_kb": 3.1,
+      "base64_kb": 13.6
+    },
+    "lightprobe_gen": {
+      "raw_kb": 7.5,
+      "gzip_kb": 1.9,
+      "base64_kb": 10.1
+    },
+    "postprocessing_min": {
+      "raw_kb": 323.6,
+      "gzip_kb": 111.9,
+      "base64_kb": 431.4
+    },
+    "postprocessing_esm": {
+      "raw_kb": 619.8,
+      "gzip_kb": 153.9,
+      "base64_kb": 826.4
+    },
+    "n8ao_js": {
+      "raw_kb": 291,
+      "gzip_kb": 117,
+      "base64_kb": 388
+    },
+    "recast_wasm_bin": {
+      "raw_kb": 332.1,
+      "gzip_kb": 128.7,
+      "base64_kb": 442.8
+    },
+    "recast_wasm_js": {
+      "raw_kb": 547,
+      "gzip_kb": 58.9,
+      "base64_kb": 729.3
+    },
+    "recast_wasm_compat": {
+      "raw_kb": 989.8,
+      "gzip_kb": 231.2,
+      "base64_kb": 1319.7
+    },
+    "recast_core_esm": {
+      "raw_kb": 100.3,
+      "gzip_kb": 19.6,
+      "base64_kb": 133.7
+    },
+    "recast_gen_esm": {
+      "raw_kb": 42.9,
+      "gzip_kb": 7.7,
+      "base64_kb": 57.2
+    },
+    "recast_three_esm": null,
+    "three_mesh_bvh_esm": {
+      "raw_kb": 289,
+      "gzip_kb": 62.3,
+      "base64_kb": 385.4
+    },
+    "rapier_compat_esm": null,
+    "_rapier_files": [
+      {
+        "file": "dist/rapier.mjs",
+        "raw_kb": 4238.6,
+        "gzip_kb": 1605.6,
+        "base64_kb": 5651.4
+      },
+      {
+        "file": "dist/rapier_wasm3d.js",
+        "raw_kb": 334.5,
+        "gzip_kb": 33.9,
+        "base64_kb": 446
+      },
+      {
+        "file": "dist/rapier_wasm3d_bg.wasm",
+        "raw_kb": 3009.9,
+        "gzip_kb": 1148.1,
+        "base64_kb": 4013.2
+      }
+    ],
+    "_peers": {
+      "postprocessing": {
+        "version": "6.39.6",
+        "license": "Zlib",
+        "peerDependencies": {
+          "three": ">= 0.168.0 < 0.188.0"
+        }
+      },
+      "n8ao": {
+        "version": "2.1.0",
+        "license": "ISC",
+        "peerDependencies": {
+          "postprocessing": ">=6.30.0",
+          "three": ">=0.137"
+        }
+      },
+      "recast-navigation": {
+        "version": "0.44.0",
+        "license": "MIT",
+        "peerDependencies": null
+      },
+      "@recast-navigation/core": {
+        "version": "0.44.0",
+        "license": "MIT",
+        "peerDependencies": null
+      },
+      "@recast-navigation/wasm": {
+        "version": "0.44.0",
+        "license": "MIT",
+        "peerDependencies": null
+      },
+      "three-mesh-bvh": {
+        "version": "0.10.0",
+        "license": "MIT",
+        "peerDependencies": {
+          "three": ">= 0.159.0"
+        }
+      },
+      "@dimforge/rapier3d-compat": {
+        "version": "0.21.0",
+        "license": "Apache-2.0",
+        "peerDependencies": null
+      }
+    },
+    "three_module_js": {
+      "raw_kb": 643.5,
+      "gzip_kb": 126.7
+    },
+    "three_core_js": {
+      "raw_kb": 1440.2,
+      "gzip_kb": 283.6
+    },
+    "three_webgpu_js": {
+      "raw_kb": 1319.2,
+      "gzip_kb": 259.1
+    },
+    "three_tsl_js": {
+      "raw_kb": 1040.6,
+      "gzip_kb": 206.4
+    }
+  },
+  "ktx2_kit_textures": {
+    "rows": [
+      {
+        "file": "brick-c.jpg",
+        "jpg_kb": 39.3,
+        "etc1s_kb": 47.8,
+        "uastc_kb": 274.2
+      },
+      {
+        "file": "brick-n.jpg",
+        "jpg_kb": 51.1,
+        "etc1s_kb": 53.8,
+        "uastc_kb": 294.8
+      },
+      {
+        "file": "brick-r.jpg",
+        "jpg_kb": 28.4,
+        "etc1s_kb": 37.2,
+        "uastc_kb": 209.7
+      },
+      {
+        "file": "cobble-c.jpg",
+        "jpg_kb": 53.6,
+        "etc1s_kb": 51.3,
+        "uastc_kb": 304.9
+      },
+      {
+        "file": "cobble-n.jpg",
+        "jpg_kb": 59,
+        "etc1s_kb": 64.1,
+        "uastc_kb": 295
+      },
+      {
+        "file": "cobble-r.jpg",
+        "jpg_kb": 41.9,
+        "etc1s_kb": 49.2,
+        "uastc_kb": 263.9
+      },
+      {
+        "file": "grass-c.jpg",
+        "jpg_kb": 69,
+        "etc1s_kb": 54.1,
+        "uastc_kb": 334.9
+      },
+      {
+        "file": "grass-n.jpg",
+        "jpg_kb": 81.7,
+        "etc1s_kb": 63.6,
+        "uastc_kb": 339.5
+      },
+      {
+        "file": "grass-r.jpg",
+        "jpg_kb": 43.9,
+        "etc1s_kb": 46.7,
+        "uastc_kb": 299.8
+      },
+      {
+        "file": "plaster-n.jpg",
+        "jpg_kb": 16.7,
+        "etc1s_kb": 33.8,
+        "uastc_kb": 141.8
+      },
+      {
+        "file": "plaster-r.jpg",
+        "jpg_kb": 52.1,
+        "etc1s_kb": 49.6,
+        "uastc_kb": 313.6
+      },
+      {
+        "file": "roof-c.jpg",
+        "jpg_kb": 56.7,
+        "etc1s_kb": 56.7,
+        "uastc_kb": 307.3
+      },
+      {
+        "file": "roof-n.jpg",
+        "jpg_kb": 62.4,
+        "etc1s_kb": 66.8,
+        "uastc_kb": 275.2
+      },
+      {
+        "file": "roof-r.jpg",
+        "jpg_kb": 34.9,
+        "etc1s_kb": 37.1,
+        "uastc_kb": 190.1
+      }
+    ],
+    "totals_kb": {
+      "jpg": 690.8,
+      "etc1s": 711.9,
+      "uastc": 3844.8,
+      "hybrid": 1776
+    }
+  }
+}

@@ -98,7 +98,7 @@ function SelfRecorder() {
   </div>
 }
 
-function Dictation({ code }: { code: string }) {
+export function Dictation({ code }: { code: string }) {
   const lang = byCode(code), lv = L(code).prof.level
   const { list, i, cur, next, log } = useDrill(code)
   const [typed, setTyped] = useState('')
@@ -134,7 +134,7 @@ const STAGES: [Stage, string, string][] = [
   ['repetir', '4 · Repetir e medir', 'Ouça a frase inteira, depois repita de memória. Esta é a etapa medida: o reconhecedor de voz não funciona com o áudio tocando ao mesmo tempo.'],
 ]
 
-function Shadowing({ code }: { code: string }) {
+export function Shadowing({ code }: { code: string }) {
   const lang = byCode(code), lv = L(code).prof.level
   const { list, i, cur, next, log } = useDrill(code)
   const [slow, setSlow] = useState(isBeginner(lv))
@@ -187,7 +187,7 @@ function Shadowing({ code }: { code: string }) {
 // ---------- Ciclo: o mesmo item ouvido, digitado e falado ----------
 const UNDERSTOOD = ['Não entendi', 'Entendi parte', 'Entendi tudo'] as const
 
-function Cycle({ code }: { code: string }) {
+export function Cycle({ code }: { code: string }) {
   const lang = byCode(code), lv = L(code).prof.level
   const list = useMemo(() => pool(code), [code])
   const [meta, setMeta] = useState<SpeechMeta | null>(null)

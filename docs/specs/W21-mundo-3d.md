@@ -117,6 +117,23 @@ server/static.mjs           /world/… com IDIOMAS_WORLD_DIR (ex.: /dados/world)
 - [x] Galpão de tijolo com empenas e janelas em arco no lugar da caixa `brick`, placa e estação `ginasio` mantidas, fallback procedural sem o pacote ([capturas](../evidencias/issue-113/))
 - [ ] Medir no Android físico junto com o resto do pacote HD (I-171)
 
+### NPCs por peças (issue #138, teste)
+
+- Ciclo 1: corpo base por sexo, 24 peças CC0 e 8 peles pelo `scripts/world/hd_parts.mjs`; sorteio por semente em `src/lib/world/parts.ts`. A primeira captura mostrou o boneco do kit: a semente de teste saía vazia e só as aparências `man/woman/…` entravam no sorteio. A semente passou a ser procurada em mais tentativas e todo morador com semente usa as peças.
+
+- Ciclo 2 (ajustes do dono antes do merge): as capturas mostravam punho fechado no Idle (o retarget copiava os dedos da biblioteca de animação), a saia de camadas com buraco sob a barra (a máscara tirava a coxa atrás do pano) e os babados de cima furando o suéter. O gerador agora grava uma pose fixa de dedos semiabertos em todos os clipes do corpo base, a máscara da saia só tira o quadril (8 cm acima da barra para cima) e o cós de toda peça de baixo afunda 2 mm na pele acima da barra das blusas. O servidor passou a entregar `.webp` em `/world/` (achado P1 do Codex), com a tabela de tipos em `server/worldPath.mjs`.
+
+- [x] Biblioteca em `<pasta>/hd/people/parts/` (2 corpos, 7 cabelos, 5 de cima, 4 de baixo, 4 sapatos, 4 presets de rosto, 8 peles), tudo no esqueleto `game_engine`, com manifest (autor, licença, origem, bytes, sha256, triângulos)
+- [x] Sorteio determinístico por `idioma:id do morador`, tint por paleta, saia xadrez, teste de unidade
+- [x] Materiais: pele 2K com relevo e `sheen`/`clearcoat`, tecido com `sheen` e normal map, olho com `clearcoat`, cabelo/sobrancelha/cílio com alpha
+- [x] Celular (`coarse`) e Artifact: versão de um arquivo (I-174 ou kit)
+- [x] [Peso por peça](../evidencias/issue-138/README.md): até 2,4 MB por NPC montado
+- [x] `/world/` serve as peles `.webp` (teste em `server/worldPath.test.ts`, com o servidor de verdade)
+- [x] Mãos relaxadas no corpo base; saia sem buraco e por baixo da blusa; praça com 6 sorteados nas capturas
+- [ ] Triângulos: 42 a 55 mil antes da máscara (meta ~25 mil). Falta um corpo base decimado ou o proxy `female_generic`/`male_generic` como LOD
+- [ ] Rodar o gerador no servidor (`node scripts/world/hd_parts.mjs /dados/world`) e o Caio comparar com a referência
+- [ ] Bolsa e mais roupas (os pacotes CC BY `shirts02`, `pants02`, `hair02` têm peças melhores; pedem crédito por peça)
+
 ### Figurantes variados a partir das bases do Meshy (issue #156)
 
 Quatro personagens do Meshy (`baker`, `base_m`, `base_old`, `base_young`) viram muitos figurantes sem gastar crédito: uma máscara de regiões gerada offline, a cor trocada no shader e as proporções mexidas no esqueleto.
@@ -148,7 +165,7 @@ Quatro personagens do Meshy (`baker`, `base_m`, `base_old`, `base_young`) viram 
 - ~~GTAO com desenho próprio de normais~~: põe boneco com esqueleto na pose de origem e mancha o chão; a profundidade da cena basta
 - ~~react-three-fiber/drei~~: soma peso e uma camada a mais ao Artifact de arquivo único, e o motor cabe em ~400 linhas de three.js
 - ~~Modelos com licença CC BY ou de loja (Mixamo, Sketchfab)~~: a regra é CC0 ou licença que deixe redistribuir sem amarra; o Mixamo não deixa redistribuir o arquivo cru
-- ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente; o método pede minutos de estudo, não exploração
+- ~~Mundo aberto grande com streaming~~: 9 MB+ de modelos e celular quente. A [D-88](../../DECISIONS.md#d-88--mundo-conectado-por-regiões-pequenas-na-campanha) revê a rejeição para o [W22](W22-mundo-conectado.md), com regiões pequenas, uma cena ativa, uma vizinha em pré-carga e orçamento medido por região. O mundo aberto por chunks permanece rejeitado para preservar o custo no celular e o tempo de estudo.
 - ~~XP por explorar, por falar com NPC ou por entrar em prédio~~: D-03/D-84, só evidência paga
 
 ## Crianças e animais (figurantes do Meshy, 04/12/2026)
