@@ -64,12 +64,22 @@ hora) não são ofertas. O compilador e o validador anti-softlock existentes for
 todos os snapshots compostos. A tabela de 42 ofertas é o resultado da UI, não a enumeração
 de testes unitários.
 
-**Check final:** `VITEST_MAX_WORKERS=1 npm run check && npm run build` — exit 0.
-TypeScript, lint e 136 arquivos de teste (1.580 aprovados, 3 skips preexistentes).
-Build local de 9,554,849 bytes no Artifact, sem publicação.
-A primeira execução excedeu o timeout preexistente de 5 s em `stories.test.ts` (5,245 s;
-mesma flutuação reportada por t2). O teste isolado passou 6/6; a verificação completa
-repetida passou sem mudança de timeout/asserções.
+**Check da rodada de autoria:** `VITEST_MAX_WORKERS=1 npm run check && npm run build`
+passou com 136 arquivos de teste (1.580 aprovados, 3 skips preexistentes). A primeira
+execução havia excedido o timeout de 5 s em `stories.test.ts` (5,245 s; mesma flutuação
+reportada por t2), e o timeout voltou a ocorrer na verificação do orquestrador.
+
+**Rodada de correção:** cada combinação de história/capítulo e faixa A0/B1 agora tem
+um caso independente em `stories.test.ts`. As 66 chamadas ao validador anti-softlock
+e suas asserções continuam as mesmas, com o timeout padrão de 5 s por caso, sem mudar
+o validador, o motor ou as aventuras. O teste isolado passou 71/71.
+
+**Check final:** `npm run check && npm run build` — exit 0, sem ajuste de workers.
+TypeScript, lint e 136 arquivos de teste (1.645 aprovados, 3 skips preexistentes,
+142,26 s no Vitest). São 65 casos a mais pela separação do teste agregado, não uma
+expansão artificial da cobertura. Build local de 9.554.849 bytes no Artifact, sem
+publicação. Os resultados e as capturas do playtest continuam válidos: não houve
+mudança no conteúdo jogável nesta rodada.
 
 ## Rastreio da frente RPG-08/13/16/17/20/22/24/25/28/29/31
 
