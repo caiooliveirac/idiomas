@@ -48,3 +48,7 @@ Todas são PNG de 390×844 (sem montagem); há cópia dos arquivos na pasta da m
 ![Diário concluído](diario-concluidas.png)
 
 A escrita é uma lacuna controlada, não correção de produção livre; a alternativa de modelos fica disponível com ajuda. A seleção de falas é reconhecimento, não avaliação de pronúncia. A glosa inicial A0 é contabilizada como assistência. Não foi usado servidor de IA, reconhecimento de voz ou serviço de transmissão real. O uso do elenco da #425 e a travessia da #427 no conjunto integrado aguardam a revisão t4; a memória narrativa em `rpg/bonds` foi verificada aqui.
+
+## Check final
+
+`npm run check && npm run build` verdes: **175 arquivos, 2.211 testes aprovados, 3 ignorados, 0 falhas**. Tipagem e lint aprovados. HTML do site: 4.919.835 bytes; Artifact gerado apenas localmente: 10.486.960 bytes (< 16.000.000). [Log da validação](check-build.txt).
