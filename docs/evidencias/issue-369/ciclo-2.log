@@ -1,0 +1,27 @@
+Portão E2E — Build A e6aecee-7b9192c430 · B b2e2e00-7b9192c430 (simulado)
+→ 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia]
+  de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido.
+VERDE 03-troca-idioma-sem-vazamento [de/desktop/site-sem-ia] (36.2s)
+→ 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia]
+  de (2) → ja (1 próprio) → ar (1 próprio, dir=rtl) → de (2 idênticos); documentos e filas isolados, global.current persistido.
+VERDE 03-troca-idioma-sem-vazamento [de/celular/site-sem-ia] (24.5s)
+→ 04-offline [de/desktop/site-offline]
+  Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend.
+VERMELHO 04-offline [de/desktop/site-offline] (32.7s)
+console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED (http://127.0.0.1:43969/api/tts/status)
+console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED (http://127.0.0.1:43969/api/sync)
+console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED (http://127.0.0.1:43969/api/sync)
+console.error: Failed to load resource: net::ERR_FAILED (https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2)
+console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED (http://127.0.0.1:43969/api/sync)
+→ 05-retomada-de-rede [de/desktop/site-offline-retomada]
+  Offline: shell pelo SW, 2 notas Bom, fila visível 2 → 0; 2 eventos e novos agendamentos locais, fila sync pendente, 0 revisões no backend.
+  Retomada: 503 manteve a fila; UI Nada esperando envio + dirty={} após sync; 2 reviews idênticos no memStore (0 duplicados; 1 envio), /api e /mcp fora do cache.
+VERMELHO 05-retomada-de-rede [de/desktop/site-offline-retomada] (38.4s)
+console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED (http://127.0.0.1:33653/api/tts/status)
+console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED (http://127.0.0.1:33653/api/sync)
+console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED (http://127.0.0.1:33653/api/sync)
+console.error: Failed to load resource: net::ERR_FAILED (https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2)
+→ 06-atualizacao-com-resposta-em-curso [de/desktop/site-atualizacao]
+  Atualização adiada com resposta visível; não recarregou entre notas; rodapé A → B, 2 revisões e contagem do dia persistidas, shell antigo removido.
+VERDE 06-atualizacao-com-resposta-em-curso [de/desktop/site-atualizacao] (21.4s)
+FALHA: 3/5 execuções verdes · 4 casos · 0 exceções de página não esperadas · 9 erros não esperados · 156.9s
