@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "status": "fixture",
+  "pack": {
+    "version": 1,
+    "id": "paket-marcenaria",
+    "revision": 1,
+    "lang": "de",
+    "label": {
+      "text": "Schreinerei",
+      "glossPt": "Marcenaria"
+    },
+    "facts": [
+      {
+        "id": "natal-artesanato-madeira",
+        "sourceIds": [
+          "fwtm-natal-oficial"
+        ],
+        "asOf": "2026-12-04",
+        "confidence": "high",
+        "reviewedForUse": true,
+        "lines": {
+          "A0": {
+            "text": "Auf dem Markt gibt es Dinge aus Holz.",
+            "glossPt": "No mercado há coisas de madeira."
+          },
+          "A1": {
+            "text": "Auf dem Weihnachtsmarkt gibt es Figuren aus Holz.",
+            "glossPt": "No Mercado de Natal há figuras de madeira."
+          },
+          "B1": {
+            "text": "Zum Kunsthandwerk auf dem Freiburger Weihnachtsmarkt gehören auch Holzschnitzereien.",
+            "glossPt": "O artesanato do Mercado de Natal de Freiburg inclui peças entalhadas em madeira."
+          }
+        }
+      }
+    ],
+    "lexicon": {
+      "A0": [
+        {
+          "term": "das Holz",
+          "glossPt": "a madeira"
+        }
+      ],
+      "A1": [
+        {
+          "term": "der Stern",
+          "glossPt": "a estrela"
+        },
+        {
+          "term": "die Kerbe",
+          "glossPt": "o entalhe"
+        }
+      ],
+      "B1": [
+        {
+          "term": "die Holzschnitzerei",
+          "glossPt": "o entalhe em madeira"
+        }
+      ]
+    },
+    "difficulty": {
+      "profile": "LanguageProfileV1",
+      "bands": {
+        "A0": {
+          "maxNewTerms": 1,
+          "supports": [
+            "imagem",
+            "modelo",
+            "glosa"
+          ]
+        },
+        "A1": {
+          "maxNewTerms": 2,
+          "supports": [
+            "glosa"
+          ]
+        },
+        "B1": {
+          "maxNewTerms": 2,
+          "supports": []
+        }
+      },
+      "fallback": {
+        "A2": "A1",
+        "B2": "B1",
+        "C1": "B1",
+        "C2": "B1"
+      }
+    },
+    "topics": [
+      {
+        "id": "encaixe",
+        "factIds": [
+          "natal-artesanato-madeira"
+        ],
+        "nextIds": []
+      }
+    ],
+    "actions": [
+      {
+        "id": "mostrar-peca",
+        "kind": "show",
+        "topicId": "encaixe",
+        "target": {
+          "questId": "natal-enfeite",
+          "edgeId": "examinar-bancada"
+        }
+      },
+      {
+        "id": "investigar-encaixe",
+        "kind": "investigate",
+        "topicId": "encaixe",
+        "target": {
+          "questId": "natal-enfeite",
+          "edgeId": "ouvir-visitante"
+        }
+      },
+      {
+        "id": "consertar-encaixe",
+        "kind": "repair",
+        "topicId": "encaixe",
+        "target": {
+          "questId": "natal-enfeite",
+          "edgeId": "encaixar-enfeite"
+        }
+      }
+    ],
+    "delivery": {
+      "defaultAddress": "du",
+      "manner": "demonstrativo",
+      "voice": "npc-binding"
+    },
+    "limits": {
+      "A0": {
+        "unknown": {
+          "text": "Das weiß ich nicht.",
+          "glossPt": "Não sei."
+        },
+        "partial": {
+          "text": "Holz kenne ich.",
+          "glossPt": "Madeira eu conheço."
+        },
+        "outOfScope": {
+          "text": "Frag in der Bäckerei.",
+          "glossPt": "Pergunte na padaria."
+        }
+      },
+      "A1": {
+        "unknown": {
+          "text": "Das weiß ich leider nicht.",
+          "glossPt": "Infelizmente não sei."
+        },
+        "partial": {
+          "text": "Das Holz kenne ich. Mehr weiß ich nicht.",
+          "glossPt": "Conheço a madeira. Não sei mais do que isso."
+        },
+        "outOfScope": {
+          "text": "Vom Backen weiß ich wenig. Frag in der Bäckerei.",
+          "glossPt": "Sei pouco de panificação. Pergunte na padaria."
+        }
+      },
+      "B1": {
+        "unknown": {
+          "text": "Da bin ich mir nicht sicher.",
+          "glossPt": "Não tenho certeza disso."
+        },
+        "partial": {
+          "text": "Über das Holz kann ich dir etwas sagen. Beim Rest bin ich unsicher.",
+          "glossPt": "Posso dizer algo sobre a madeira. Do resto, não tenho certeza."
+        },
+        "outOfScope": {
+          "text": "Das ist eher was für die Bäckerei. Frag dort nach.",
+          "glossPt": "Isso é mais com a padaria. Pergunte lá."
+        }
+      }
+    }
+  }
+}

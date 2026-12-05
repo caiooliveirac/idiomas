@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "status": "fixture",
+  "namesStatus": "em curadoria do dono",
+  "item": {
+    "version": 1,
+    "id": "estrela-madeira-natal",
+    "revision": 1,
+    "kind": "lembranca",
+    "nome": "Holzstern",
+    "glosa": "Estrela de madeira",
+    "origem": "praca-natal",
+    "usos": [],
+    "raridade": "comum",
+    "protegido": true,
+    "unico": true
+  },
+  "inventoryLine": {
+    "iid": "estrela-madeira-natal#1",
+    "op": "reward:save-natal:personagem-fixture:natal-enfeite:estrela-madeira-natal",
+    "t": 1796398200000,
+    "origem": {
+      "regiao": "de-freiburg",
+      "lugar": "praca-natal",
+      "quest": "natal-enfeite"
+    },
+    "protegido": true
+  },
+  "ledgerEntry": {
+    "op": "reward:save-natal:personagem-fixture:natal-enfeite:estrela-madeira-natal",
+    "rev": 1,
+    "kind": "obter",
+    "t": 1796398200000,
+    "add": {
+      "estrela-madeira-natal": 1
+    },
+    "origem": {
+      "regiao": "de-freiburg",
+      "lugar": "praca-natal",
+      "quest": "natal-enfeite"
+    }
+  },
+  "receipt": {
+    "id": "reward:save-natal:personagem-fixture:natal-enfeite:estrela-madeira-natal",
+    "minute": 2010,
+    "edgeId": "encaixar-enfeite"
+  },
+  "keepsake": {
+    "version": 1,
+    "iid": "estrela-madeira-natal#1",
+    "occurrenceId": "natal-freiburg-1440",
+    "acquisition": "archive",
+    "story": {
+      "text": "Du hast im Rückblick das passende Stück gefunden.",
+      "glossPt": "Você encontrou a peça certa na retrospectiva."
+    },
+    "location": {
+      "kind": "display",
+      "point": {
+        "placeId": "album-praca",
+        "anchorId": "mesa"
+      }
+    }
+  }
+}
