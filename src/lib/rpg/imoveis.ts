@@ -40,7 +40,9 @@ export const ERNTE_ITEMS: ItemDef[] = [
   { id: 'casa-ernte-karotten', kind: 'materia', nome: 'Karotten aus dem Garten', glosa: 'cenouras do seu jardim', origem: 'casa-garten', usos: ['casa-banca'], raridade: 'comum' },
 ]
 
-export const BEETE = 3
+export const LAUBENDACH = 'casa-melhoria-laubendach'
+export const BEETE = 4 // máximo; sem o telhado novo da Laube são 3 (melhorias.ts)
+export const beetesDe = (inv: Inventory) => count(inv, LAUBENDACH) > 0 ? BEETE : BEETE - 1
 
 export interface Beet { saat: string; dia: string }
 export interface GartenState {
@@ -77,7 +79,7 @@ export function plantar(st: GartenState, inv: Inventory, cat: Catalog, ix: numbe
   if (!temGarten(inv)) return { ok: false, motivo: 'Você ainda não tem um jardim.' }
   const saat = saatById(saatId)
   if (!saat) return { ok: false, motivo: 'Semente desconhecida.' }
-  if (ix < 0 || ix >= BEETE || st.beete[ix]) return { ok: false, motivo: 'Esse canteiro não está livre.' }
+  if (ix < 0 || ix >= beetesDe(inv) || st.beete[ix]) return { ok: false, motivo: 'Esse canteiro não está livre.' }
   const r = applyOp(inv, { id: `casa:saat:${ix}:${hoje}:${st.plantios}`, kind: 'comprar', remove: { euro: saat.preco } }, cat)
   if (r.ok === false) return { ok: false, motivo: `O saquinho custa ${saat.preco} €.` }
   const beete = st.beete.slice()

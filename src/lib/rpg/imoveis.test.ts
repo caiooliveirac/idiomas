@@ -64,7 +64,7 @@ describe('Kleingarten (imoveis.ts)', () => {
 
   it('estado salvo sujo vira estado válido', () => {
     expect(cleanGarten({ beete: [{ saat: 'x', dia: '2026-12-01' }, { saat: 'knoblauch', dia: 'ontem' }, { saat: 'knoblauch', dia: '2026-12-01' }], plantios: -3 }))
-      .toEqual({ beete: [null, null, { saat: 'knoblauch', dia: '2026-12-01' }], plantios: 0, vendas: 0 })
+      .toEqual({ beete: [null, null, { saat: 'knoblauch', dia: '2026-12-01' }, null], plantios: 0, vendas: 0 })
   })
 })
 
