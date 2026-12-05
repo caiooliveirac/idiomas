@@ -20,6 +20,7 @@ import { MISTERIO_PAO } from './packs/misterio-pao'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
+import { bancaPack } from './banca'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -94,6 +95,7 @@ export const PACKS: StoryPack[] = [
   casaPack,
   FESTIVAL_FASNET,
   untermietePack,
+  bancaPack,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
