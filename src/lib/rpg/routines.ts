@@ -144,11 +144,15 @@ export interface Paradeiro { npc: string; lugar: Lugar; faz: string; ate?: strin
 // Onde a pessoa está agora. Sempre devolve um lugar (DC-20: nunca some do mundo).
 export function ondeEsta(npc: string, d: Date): Paradeiro | null {
   const r = rotinaDe(npc)
-  if (!r) return null
+  return r ? paradeiro(r, d) : null
+}
+
+// O mesmo cálculo para qualquer rotina (os residentes de residentes.ts usam isto).
+export function paradeiro(r: Rotina, d: Date): Paradeiro {
   const b = r.blocos.find(x => vale(x, d))
   return b
-    ? { npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
-    : { npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
+    ? { npc: r.npc, lugar: LUGARES[b.lugar], faz: b.faz, ate: b.ate, trabalhando: true }
+    : { npc: r.npc, lugar: LUGARES[r.folga.lugar], faz: r.folga.faz, trabalhando: false }
 }
 
 // A próxima vez (nos próximos 8 dias) em que a pessoa está num lugar: "volte terça às 10h".

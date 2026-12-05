@@ -7,6 +7,7 @@ import { MINKA_LINES, minkaLineFor, minkaQuest } from './packs/cidade-minka'
 import { FASNET_ID, FASNET_LINES, FASNET_MEMORIA, fasnetQuest } from './packs/festival-fasnet'
 import { WICHTEL_ID, WICHTEL_LINES, WICHTEL_MEMORIA, wichtelQuest } from './packs/festival-wichteln'
 import { NIKOLAUS_ID, NIKOLAUS_LINES, NIKOLAUS_MEMORIA, nikolausQuest } from './packs/festival-nikolaus'
+import { RESIDENTES, ouvidos, paradeiroResidente } from './residentes'
 import { VISITANTES_MUNDO, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
 import { options, restaurar, start, step, type Ctx } from './quest'
@@ -351,5 +352,32 @@ describe('Nikolaus: a bota da Mia', () => {
         expect(bandIx(u.faixa)).toBeLessThanOrEqual(lvl === 'A0' ? 1 : 3)
       }
     }
+  })
+})
+
+describe('residentes da cidade', () => {
+  it('têm id próprio, rotina em lugares conhecidos e nunca somem', () => {
+    for (const r of RESIDENTES) {
+      expect(r.id.startsWith('cidade-res-'), r.id).toBe(true)
+      expect(WORLD_NPCS[r.id], r.id).toBeFalsy()
+      expect(r.rotina.npc).toBe(r.id)
+      for (const b of r.rotina.blocos) expect(LUGARES[b.lugar], `${r.id}: ${b.lugar}`).toBeTruthy()
+      for (let h = 0; h < 24; h++) expect(LUGARES[paradeiroResidente(r.id, D(2026, 12, 5, h))!.lugar.id]).toBeTruthy()
+      expect(r.falas.filter(f => !f.evento).length, r.id).toBeGreaterThanOrEqual(2)
+      for (const f of r.falas) { expect(f.de && f.pt, r.id).toBeTruthy(); if (f.evento) expect(eventById(f.evento), f.evento).toBeTruthy() }
+    }
+  })
+
+  it('sábado de manhã a florista está na feira; de madrugada ninguém está na rua', () => {
+    const manha = ouvidos(D(2026, 12, 5, 9))
+    expect(manha.find(o => o.res.id === 'cidade-res-maurer')!.onde.lugar.id).toBe('muensterplatz')
+    expect(ouvidos(D(2026, 12, 5, 3))).toEqual([])
+  })
+
+  it('a frase é a mesma na mesma hora e, em festival, é a do festival', () => {
+    const t = D(2026, 12, 5, 9, 10)
+    expect(ouvidos(t).map(o => o.fala.de)).toEqual(ouvidos(D(2026, 12, 5, 9, 50)).map(o => o.fala.de))
+    expect(ouvidos(t).find(o => o.res.id === 'cidade-res-maurer')!.fala.evento).toBe('weihnachtsmarkt')
+    expect(ouvidos(D(2027, 3, 6, 9)).find(o => o.res.id === 'cidade-res-maurer')!.fala.evento).toBeUndefined()
   })
 })
