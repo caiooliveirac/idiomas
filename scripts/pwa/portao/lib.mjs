@@ -464,6 +464,10 @@ export async function openFirstTask(ctx, name) {
   const first = page.locator('main ol li button').filter({ hasText: 'Começar' })
   assert.equal(await first.count(), 1)
   assert.equal(await first.getAttribute('aria-label'), await start.getAttribute('aria-label'))
+  if (ctx.perfil.tamanho === 'celular') {
+    const rect = await start.boundingBox()
+    ctx.note('Hoje: botão Começar antes de rolar, y=' + Math.round(rect.y) + ', altura=' + Math.round(rect.height) + ' (viewport 844).')
+  }
   await start.scrollIntoViewIfNeeded()
   if (ctx.perfil.tamanho === 'celular') await noHorizontalScroll(ctx, 'Hoje (primeira tarefa)')
   await ctx.shot('hoje-primeira-tarefa')

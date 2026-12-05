@@ -23,8 +23,10 @@ export default {
       const descriptor = style.fontWeight + ' ' + style.fontSize + ' "' + family + '"'
       // check() sozinho dá true quando não existe @font-face. Exige faces
       // efetivamente carregadas para o texto, não apenas fonte declarada.
-      const faces = await document.fonts.load(descriptor, text)
-      await document.fonts.ready
+      const faces = await Promise.race([
+        document.fonts.load(descriptor, text),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Fonte japonesa não carregou em 30 s')), 30000)),
+      ])
       return { family: style.fontFamily, check: document.fonts.check(descriptor, text),
         faces: faces.map(f => ({ family: f.family, status: f.status })), text }
     })
