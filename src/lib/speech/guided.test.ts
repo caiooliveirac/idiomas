@@ -81,6 +81,13 @@ describe('todo NPC dos packs pode conversar', () => {
       expect(openGuided(n.lingua, id, { level: 'A1' })!.reply.text.split(/\s+/).length, id).toBeLessThanOrEqual(20)
     }
   })
+  it('toda persona tem a rotina em primeira pessoa para a guiada (Codex #288)', () => {
+    for (const [lang, npc] of ALL) {
+      const d = (personaOf(lang, npc) as any).dia as string
+      expect(d, npc).toBeTruthy()
+      expect(d, npc).toMatch(lang === 'fr' ? /\b(je|j'|j’)/i : /\b(ich|mein|hab)\b/i)
+    }
+  })
   it('todo fato de persona tem fonte https e data de consulta', () => {
     for (const [, l] of Object.entries((personas as any).langs)) for (const [id, v] of Object.entries((l as any).npcs)) for (const f of (v as any).sabe ?? []) {
       expect(f.fonte, id).toMatch(/^https:\/\//)

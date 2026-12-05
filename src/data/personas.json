@@ -97,7 +97,8 @@
       "Karte",
       "Brandt",
       "Meier"
-     ]
+     ],
+     "dia": "Um sechs baue ich den Stand auf, bis mittags ist Markt. Danach fahre ich zum Großmarkt und mache die Buchhaltung am Küchentisch."
     },
     "herr-meier": {
      "nome": "Herr Meier",
@@ -170,7 +171,8 @@
       "Umschlag",
       "SC Freiburg",
       "Münstermarkt"
-     ]
+     ],
+     "dia": "Seit dreißig Jahren stehe ich hier am selben Platz. Nach dem Markt trinke ich einen Kaffee am Münsterplatz."
     },
     "herr-brandt": {
      "nome": "Herr Brandt",
@@ -273,7 +275,8 @@
       "Dachboden",
       "Herdern",
       "Ausstellung"
-     ]
+     ],
+     "dia": "Ich öffne um zehn, mittags schließe ich für eine Stunde. Abends lese ich Kataloge von Auktionen."
     },
     "frau-keller": {
      "nome": "Frau Keller",
@@ -341,7 +344,8 @@
       "Knie",
       "Keller",
       "Kiste"
-     ]
+     ],
+     "dia": "Morgens gehe ich zum Bäcker, mittags mache ich mein Kreuzworträtsel. Und jeden Tag gehe ich mit Luna raus, in den Stadtgarten oder, wenn das Knie mitmacht, auf den Schlossberg."
     },
     "dr-aydin": {
      "nome": "Dr. Aydin",
@@ -389,7 +393,8 @@
       "Praxis",
       "Luna",
       "Ruhe"
-     ]
+     ],
+     "dia": "Morgens und am späten Nachmittag habe ich Sprechstunde. Mittags fahre ich mit dem Fahrrad zu Hausbesuchen."
     },
     "frau-sommer": {
      "nome": "Frau Sommer",
@@ -452,7 +457,8 @@
       "Werkstatt",
       "Feder",
       "Zahnrad"
-     ]
+     ],
+     "dia": "Ich arbeite von acht bis sechs, am Mittwochnachmittag ist zu. Ich repariere lieber, als dass ich verkaufe."
     },
     "toni-wehrle": {
      "nome": "Toni Wehrle",
@@ -508,7 +514,8 @@
       "Weihnachtsmarkt",
       "Wehrle",
       "handgeschnitzt"
-     ]
+     ],
+     "dia": "Im Winter stehe ich hier am Stand und schnitze, im Sommer bin ich in der Werkstatt im Schwarzwald."
     },
     "dr-lenz": {
      "nome": "Dr. Lenz",
@@ -582,7 +589,8 @@
       "Legende",
       "Wehrle",
       "Handschrift"
-     ]
+     ],
+     "dia": "Vormittags bin ich im Lesesaal und beantworte Anfragen. Nachmittags transkribiere ich alte Handschriften."
     },
     "frau-hug": {
      "nome": "Frau Hug",
@@ -655,7 +663,8 @@
       "Backstube",
       "Stand",
       "Gerberau"
-     ]
+     ],
+     "dia": "Um drei backe ich in der Backstube, ab sieben stehe ich am Stand. Mittags baue ich ab und mache einen Mittagsschlaf."
     },
     "herr-gruber": {
      "nome": "Herr Gruber",
@@ -726,7 +735,8 @@
       "Marktmeister",
       "früher",
       "Schlange"
-     ]
+     ],
+     "dia": "Ich hole mein Brot bei Frau Hug, lese die Zeitung und gehe ein bisschen am Bächle spazieren. Mittags bin ich zu Hause."
     },
     "herr-albiez": {
      "nome": "Herr Albiez",
@@ -795,7 +805,8 @@
       "Stand",
       "Marktamt",
       "Regel"
-     ]
+     ],
+     "dia": "Morgens mache ich meinen Rundgang und verteile die Standplätze. Bei Beschwerden kontrolliere ich, mittags passe ich beim Abbau auf."
     },
     "jonas-kern": {
      "nome": "Jonas Kern",
@@ -866,7 +877,8 @@
       "Kruste",
       "Mehl",
       "wiegen"
-     ]
+     ],
+     "dia": "Nachts füttere ich den Sauerteig, ab vier backe ich, ab acht stehe ich am Stand. Nachmittags probiere ich Rezepte von meinem Opa aus."
     },
     "astro-albrecht": {
      "nome": "Dr. Albrecht",
@@ -933,7 +945,8 @@
       "Sternkarte",
       "Krater",
       "Himmel"
-     ]
+     ],
+     "dia": "Tagsüber bereite ich Vorträge vor, abends mache ich Führungen. Donnerstags kommen Kinder und Schulklassen."
     },
     "astro-vogt": {
      "nome": "Herr Brenner",
@@ -1000,7 +1013,8 @@
       "Atlas",
       "Lesesaal",
       "Theke"
-     ]
+     ],
+     "dia": "Morgens sortiere ich die Rückgaben, mittags stehe ich an der Theke. Nachmittags pflege ich die alten Karten und Atlanten."
     },
     "loot-frau-woessner": {
      "nome": "Frau Wössner",
@@ -1066,7 +1080,8 @@
       "Postkarte",
       "Dachboden",
       "Schnäppchen"
-     ]
+     ],
+     "dia": "Um acht baue ich auf, dann wird verhandelt, mit Kaffee aus der Thermoskanne. Nachmittags schaue ich mir Haushaltsauflösungen an."
     },
     "loot-herr-faller": {
      "nome": "Herr Faller",
@@ -1132,7 +1147,8 @@
       "Briefmarke",
       "Album",
       "früher"
-     ]
+     ],
+     "dia": "Morgens lese ich die Zeitung, dann sortiere ich hier am Stand meine Postkarten. Nachmittags tausche ich mit anderen Sammlern."
     },
     "loot-frau-pfaff": {
      "nome": "Frau Pfaff",
@@ -1198,7 +1214,8 @@
       "Pflaster",
       "backen",
       "Laden"
-     ]
+     ],
+     "dia": "Ab vier backe ich, ab sieben verkaufe ich. Mittags gehen die Lieferungen raus, nachmittags kommen die Bestellungen für Feste."
     },
     "mia-hoffmann": {
      "nome": "Mia",
@@ -1266,7 +1283,8 @@
       "Hund",
       "Schokolade",
       "Bächle"
-     ]
+     ],
+     "dia": "Bis mittags hab ich Schule, dann Hausaufgaben. Danach spiele ich Fußball im Hof, und abends schaue ich Sterne im Bilderbuch an!"
     },
     "jonas-hoffmann": {
      "nome": "Jonas Hoffmann",
@@ -1333,7 +1351,8 @@
       "müde",
       "früh",
       "Fernglas"
-     ]
+     ],
+     "dia": "Ab drei backe ich, ab sieben stehe ich am Stand. Mittags hole ich Mia von der Schule ab."
     },
     "casa-frau-brunner": {
      "nome": "Frau Brunner",
@@ -1399,7 +1418,8 @@
       "Nebenkosten",
       "Balkon",
       "pünktlich"
-     ]
+     ],
+     "dia": "Besichtigungen, Handwerker, Post, das ist mein Tag. Abends trinke ich meinen Tee auf dem Balkon."
     },
     "casa-herr-mertens": {
      "nome": "Herr Mertens",
@@ -1464,7 +1484,8 @@
       "Neubau",
       "Fahrrad",
       "Ruhe"
-     ]
+     ],
+     "dia": "Verträge, Telefon, Schlüsselübergaben, Reparaturen. Ich organisiere den ganzen Tag."
     },
     "casa-herr-baumann": {
      "nome": "Herr Baumann",
@@ -1529,7 +1550,8 @@
       "Nachbar",
       "Hof",
       "reparieren"
-     ]
+     ],
+     "dia": "Ich arbeite im Garten und repariere kleine Sachen selbst. Und Kaffee mit Frau Keller, das muss sein."
     },
     "casa-paula": {
      "nome": "Paula",
@@ -1594,7 +1616,8 @@
       "Prüfung",
       "Bibliothek",
       "Mitbewohner"
-     ]
+     ],
+     "dia": "Ich habe Vorlesungen und lerne in der Bibliothek bis abends. Am Wochenende mache ich ein Praktikum in der Klinik."
     },
     "casa-timo": {
      "nome": "Timo",
@@ -1659,7 +1682,8 @@
       "Miete",
       "Termin",
       "WG"
-     ]
+     ],
+     "dia": "Ich schlafe bis mittags, nachmittags mache ich Musik, und nachts lege ich auf."
     }
    }
   },
@@ -1719,7 +1743,8 @@
       "recette",
       "Fribourg",
       "Théo"
-     ]
+     ],
+     "dia": "Je suis au fournil à quatre heures, à la boutique de sept heures à treize heures. Après, une petite sieste, puis les viennoiseries de l'après-midi."
     },
     "theo-laurent": {
      "nome": "Théo",
@@ -1765,7 +1790,8 @@
       "carte",
       "livre",
       "Fribourg"
-     ]
+     ],
+     "dia": "J'ouvre à huit heures et je fais la caisse le soir. Le jeudi, je joue de la guitare."
     },
     "claire-roux": {
      "nome": "Claire Roux",
@@ -1825,7 +1851,8 @@
       "Strasbourg",
       "amie",
       "marché"
-     ]
+     ],
+     "dia": "Je suis professeure d'allemand au collège. Le week-end, je trie les lettres de ma grand-mère."
     }
    }
   }

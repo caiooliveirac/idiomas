@@ -47,6 +47,10 @@ export function Talk(p: { code: string; npc: string; name: string; voice?: boole
     void speak([{ text, voice: `npc:${p.npc}` }], p.code, rate).catch(() => { /* sem voz: o texto está aí */ })
   }
   const beginGuided = () => {
+    // sessão de voz que deu erro continua ligada no SDK: encerra antes, para não ficar com microfone nem timer (Codex #288)
+    const old = api.current
+    api.current = null
+    if (old) void old.end()
     closed.current = false
     const o = openGuided(p.code, p.npc, { level: p.level, seed: `${p.npc}:${new Date().toDateString()}` })
     if (!o) { setPhase('error'); setWhy('Esta pessoa ainda não tem conversa.'); return }
@@ -73,9 +77,11 @@ export function Talk(p: { code: string; npc: string; name: string; voice?: boole
       setBusy(true)
       try {
         const j = await askJSON<{ fala?: string; pt?: string }>(aiPrompt(p.code, p.npc, p.level, hist, t), { tier: 'quick' })
+        if (closed.current) return // fechou enquanto a IA pensava (Codex #288)
         const fala = String(j?.fala || '').replace(/\[[^\]]{1,60}\]\s*/g, '').trim()
         if (fala) { setGuided({ ...guided, last: fala, turns: guided.turns + 1 }); npcSay(fala, j?.pt); return }
       } catch { /* cai na persona */ } finally { setBusy(false) }
+      if (closed.current) return
     }
     const r = freeAnswer(guided, t, p.level)
     setGuided(r.state)

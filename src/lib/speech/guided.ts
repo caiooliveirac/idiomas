@@ -9,6 +9,8 @@ export type Kind = 'sabe' | 'opina' | 'rotina' | 'propoe' | 'conta' | 'devagar' 
 export interface Question { kind: Kind; text: string; pt: string }
 export interface Persona {
   nome: string; papel: string; jeito?: string; registro?: string; onde?: string; rotina?: string
+  /** A rotina dita pelo próprio NPC, em primeira pessoa (a `rotina` é nota para o agente). */
+  dia?: string
   sabe?: { fato: string; fonte: string; em: string }[]; opina?: string[]; propoe?: string[]
   conta?: { historia: string; ficcao?: boolean }[]
   aberturas?: { primeira?: string[]; volta?: string[] }; palavras?: string[]; limites?: string[]
@@ -72,7 +74,8 @@ export function material(p: Persona, lang: string): Record<'sabe' | 'opina' | 'r
   return {
     sabe: (p.sabe ?? []).map(f => ({ text: end(clean(f.fato)), fonte: f.fonte })),
     opina: (p.opina ?? []).map(o => ({ text: end(clean(o)) })),
-    rotina: p.rotina ? [{ text: g.rotina + end(clean(p.rotina)) }] : [],
+    // `rotina` é nota em terceira pessoa para o agente; a fala usa `dia`, escrita em primeira pessoa (Codex #288)
+    rotina: p.dia ? [{ text: g.rotina + end(clean(p.dia)) }] : [],
     propoe: (p.propoe ?? []).map(x => ({ text: g.propoe + end(clean(x)) })),
     // histórias da persona estão em terceira pessoa (notas para o agente): a guiada não as conta
     conta: [],
