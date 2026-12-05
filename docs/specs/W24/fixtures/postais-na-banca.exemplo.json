@@ -1,5 +1,5 @@
 {
-  "_nota": "Proposta de design da #232. A raiz é o envelope DirectorQuest com QuestRoutesV1 em graph.multirrota. catalog, challengeDefinitions, defaultSetup e cases são dados e oráculos do fixture. Preço, timestamp e dificuldade são apenas valores de exemplo. O catálogo e os locais representam somente esta cena, sem registro no mundo ativo.",
+  "_nota": "Proposta de design da #232. A raiz é o envelope DirectorQuest com QuestRoutesV1 em graph.multirrota. catalog, challengeDefinitions, acquisitionOrigins, defaultSetup e cases são dados e oráculos do fixture. Preço, timestamp e dificuldade são apenas valores de exemplo. O catálogo e os locais representam somente esta cena, sem registro no mundo ativo.",
   "v": 1,
   "id": "postais-na-banca",
   "version": 1,
@@ -44,7 +44,7 @@
   },
   "entities": {
     "npcs": ["frau-yilmaz", "herr-meier", "herr-brandt"],
-    "items": ["euro", "cartolina-sobressalente", "prendedor-varal"],
+    "items": ["euro", "papelao-sobressalente", "prendedor-varal"],
     "places": ["banca-yilmaz", "porta-do-sebo"],
     "recipes": [],
     "collections": []
@@ -100,13 +100,13 @@
         "checkpoint": true,
         "saidas": [
           {
-            "id": "trocar-cartolina",
+            "id": "trocar-papelao",
             "acao": "trocar",
             "para": "com-prendedor",
             "dar": {"prendedor-varal": 1},
             "marca": ["prendedor-obtido", "troca-confirmada"],
             "op": "obter-prendedor",
-            "tomar": {"cartolina-sobressalente": 1},
+            "tomar": {"papelao-sobressalente": 1},
             "npc": "herr-brandt"
           },
           {
@@ -162,7 +162,7 @@
             "marca": ["prendedor-obtido", "troca-confirmada"],
             "op": "obter-prendedor",
             "flags": ["lista-das-caixas-vista"],
-            "tomar": {"cartolina-sobressalente": 1}
+            "tomar": {"papelao-sobressalente": 1}
           }
         ]
       },
@@ -216,8 +216,8 @@
         {
           "id": "troca",
           "kind": "trocar",
-          "summary": "Entregar a cartolina e receber o prendedor e acesso à pasta de Brandt.",
-          "edges": ["ir-ao-sebo", "trocar-cartolina", "trocar-pela-caixa"],
+          "summary": "Entregar o papelão e receber o prendedor e acesso à pasta de Brandt.",
+          "edges": ["ir-ao-sebo", "trocar-papelao", "trocar-pela-caixa"],
           "hints": [
             {"node": "varal", "levels": [1, 2, 3, 4, 5, 6]},
             {"node": "sebo", "levels": [1, 2, 3, 4, 5, 6]},
@@ -258,7 +258,7 @@
       ],
       "byEdge": {
         "comprar-prendedor": {"effects": [{"kind": "accessGranted", "id": "usar-capa-de-chuva"}]},
-        "trocar-cartolina": {"effects": [{"kind": "accessGranted", "id": "consultar-pasta-brandt"}]},
+        "trocar-papelao": {"effects": [{"kind": "accessGranted", "id": "consultar-pasta-brandt"}]},
         "trocar-pela-caixa": {"effects": [{"kind": "accessGranted", "id": "consultar-pasta-brandt"}]},
         "identificar-reserva": {
           "challengeVersion": 1,
@@ -292,11 +292,11 @@
         "sebo": {
           "objetivo": "Conferir a oferta de troca de Brandt.",
           "ajuda": [
-            "Brandt usa cartolina firme no sebo.",
+            "Brandt usa papelão firme no sebo.",
             "A oferta está na porta.",
             "Veja qual material a oferta pede.",
-            "Saubere Pappe é cartolina limpa.",
-            "Troque a cartolina se a tiver, ou volte às caixas da banca.",
+            "Saubere Pappe é papelão limpo.",
+            "Troque o papelão se o tiver, ou volte às caixas da banca.",
             "Volte às caixas da banca e peça indicação se precisar."
           ]
         },
@@ -339,12 +339,12 @@
         "ir-ao-sebo": "Ver a oferta de troca no sebo.",
         "examinar-caixas": "Ler a lista junto das caixas da banca.",
         "retomar-instalacao": "Voltar ao encaixe com o prendedor já obtido.",
-        "trocar-cartolina": "Trocar a cartolina pelo prendedor com Brandt.",
+        "trocar-papelao": "Trocar o papelão pelo prendedor com Brandt.",
         "voltar-as-caixas": "Voltar à banca e examinar a prateleira.",
         "identificar-reserva": "Abrir a caixa de reserva indicada pelas duas pistas.",
         "identificar-com-glosa": "Escolher a caixa depois de consultar a glosa.",
         "seguir-indicacao": "Pedir que mostrem a caixa e pegar a peça.",
-        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar a cartolina pela peça.",
+        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar o papelão pela peça.",
         "prender-vareta": "Prender a vareta do varal."
       },
       "challenges": {
@@ -372,11 +372,11 @@
         "sebo": {
           "objetivo": "Conferir a oferta de troca de Brandt.",
           "ajuda": [
-            "Brandt usa cartolina firme no sebo.",
+            "Brandt usa papelão firme no sebo.",
             "A oferta está na porta.",
             "Veja qual material a oferta pede.",
-            "Saubere Pappe é cartolina limpa.",
-            "Troque a cartolina se a tiver, ou volte às caixas da banca.",
+            "Saubere Pappe é papelão limpo.",
+            "Troque o papelão se o tiver, ou volte às caixas da banca.",
             "Volte às caixas da banca e peça indicação se precisar."
           ]
         },
@@ -419,12 +419,12 @@
         "ir-ao-sebo": "Ver a oferta de troca no sebo.",
         "examinar-caixas": "Ler a lista junto das caixas da banca.",
         "retomar-instalacao": "Voltar ao encaixe com o prendedor já obtido.",
-        "trocar-cartolina": "Trocar a cartolina pelo prendedor com Brandt.",
+        "trocar-papelao": "Trocar o papelão pelo prendedor com Brandt.",
         "voltar-as-caixas": "Voltar à banca e examinar a prateleira.",
         "identificar-reserva": "Abrir a caixa de reserva indicada pelas duas pistas.",
         "identificar-com-glosa": "Escolher a caixa depois de consultar a glosa.",
         "seguir-indicacao": "Pedir que mostrem a caixa e pegar a peça.",
-        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar a cartolina pela peça.",
+        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar o papelão pela peça.",
         "prender-vareta": "Prender a vareta do varal."
       },
       "challenges": {
@@ -452,11 +452,11 @@
         "sebo": {
           "objetivo": "Conferir a oferta de troca de Brandt.",
           "ajuda": [
-            "Brandt usa cartolina firme no sebo.",
+            "Brandt usa papelão firme no sebo.",
             "A oferta está na porta.",
             "Veja qual material a oferta pede.",
-            "Saubere Pappe é cartolina limpa.",
-            "Troque a cartolina se a tiver, ou volte às caixas da banca.",
+            "Saubere Pappe é papelão limpo.",
+            "Troque o papelão se o tiver, ou volte às caixas da banca.",
             "Volte às caixas da banca e peça indicação se precisar."
           ]
         },
@@ -499,12 +499,12 @@
         "ir-ao-sebo": "Ver a oferta de troca no sebo.",
         "examinar-caixas": "Ler a lista junto das caixas da banca.",
         "retomar-instalacao": "Voltar ao encaixe com o prendedor já obtido.",
-        "trocar-cartolina": "Trocar a cartolina pelo prendedor com Brandt.",
+        "trocar-papelao": "Trocar o papelão pelo prendedor com Brandt.",
         "voltar-as-caixas": "Voltar à banca e examinar a prateleira.",
         "identificar-reserva": "Abrir a caixa de reserva indicada pelas duas pistas.",
         "identificar-com-glosa": "Escolher a caixa depois de consultar a glosa.",
         "seguir-indicacao": "Pedir que mostrem a caixa e pegar a peça.",
-        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar a cartolina pela peça.",
+        "trocar-pela-caixa": "Ir à caixa de retiradas e trocar o papelão pela peça.",
         "prender-vareta": "Prender a vareta do varal."
       },
       "challenges": {
@@ -528,10 +528,10 @@
       "raridade": "comum"
     },
     {
-      "id": "cartolina-sobressalente",
+      "id": "papelao-sobressalente",
       "kind": "materia",
       "nome": "saubere Pappe",
-      "glosa": "cartolina limpa",
+      "glosa": "papelão limpo",
       "origem": "sobras-de-embalagem",
       "usos": ["postais-na-banca"],
       "raridade": "comum"
@@ -753,13 +753,36 @@
     }
   ],
   "defaultSetup": {
-    "items": {"euro": 3, "cartolina-sobressalente": 1},
+    "items": {"euro": 3, "papelao-sobressalente": 1},
     "absentNpcs": [],
     "capabilities": [],
     "clockPaused": false,
     "lang": "de",
     "band": "B1",
     "byModality": {"read": "B1"}
+  },
+  "acquisitionOrigins": {
+    "comprar-prendedor": {
+      "regiao": "de-freiburg-fixture",
+      "lugar": "banca-yilmaz",
+      "quest": "postais-na-banca",
+      "npc": "frau-yilmaz"
+    },
+    "trocar-papelao": {
+      "regiao": "de-freiburg-fixture",
+      "lugar": "porta-do-sebo",
+      "quest": "postais-na-banca",
+      "npc": "herr-brandt"
+    },
+    "trocar-pela-caixa": {
+      "regiao": "de-freiburg-fixture",
+      "lugar": "porta-do-sebo",
+      "quest": "postais-na-banca",
+      "npc": "herr-brandt"
+    },
+    "identificar-reserva": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+    "identificar-com-glosa": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
+    "seguir-indicacao": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"}
   },
   "cases": [
     {
@@ -782,7 +805,7 @@
         },
         "reserveAvailable": true,
         "coinSpent": 3,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -797,7 +820,7 @@
     },
     {
       "id": "troca-no-sebo",
-      "edges": ["ir-ao-sebo", "trocar-cartolina", "prender-vareta"],
+      "edges": ["ir-ao-sebo", "trocar-papelao", "prender-vareta"],
       "expect": {
         "node": "varal-pronto",
         "partAcquisitions": 1,
@@ -815,7 +838,7 @@
         },
         "reserveAvailable": true,
         "coinSpent": 0,
-        "cartolinaSpent": 1,
+        "papelaoSpent": 1,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -844,7 +867,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 1,
         "xp": 0,
         "learningEventInput": {
@@ -985,7 +1008,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 2,
         "xp": 0,
         "learningEventInput": {
@@ -1061,7 +1084,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 1,
         "xp": 0,
         "learningEventInput": {
@@ -1138,7 +1161,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 1,
         "xp": 0,
         "learningEventInput": {
@@ -1224,7 +1247,7 @@
         },
         "reserveAvailable": true,
         "coinSpent": 0,
-        "cartolinaSpent": 1,
+        "papelaoSpent": 1,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -1261,7 +1284,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -1277,7 +1300,7 @@
     {
       "id": "saldo-insuficiente",
       "edges": ["examinar-caixas", "seguir-indicacao", "prender-vareta"],
-      "setup": {"items": {"euro": 2, "cartolina-sobressalente": 1}, "explicitHelpRequest": true},
+      "setup": {"items": {"euro": 2, "papelao-sobressalente": 1}, "explicitHelpRequest": true},
       "rejected": [{"at": "varal", "edge": "comprar-prendedor", "reason": "saldo", "worldUnchanged": true}],
       "expect": {
         "node": "varal-pronto",
@@ -1291,7 +1314,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -1308,7 +1331,7 @@
       "id": "troca-sem-item",
       "edges": ["ir-ao-sebo", "voltar-as-caixas", "seguir-indicacao", "prender-vareta"],
       "setup": {"items": {"euro": 3}, "explicitHelpRequest": true},
-      "rejected": [{"at": "sebo", "edge": "trocar-cartolina", "reason": "item", "worldUnchanged": true}],
+      "rejected": [{"at": "sebo", "edge": "trocar-papelao", "reason": "item", "worldUnchanged": true}],
       "expect": {
         "node": "varal-pronto",
         "partAcquisitions": 1,
@@ -1321,7 +1344,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -1339,7 +1362,7 @@
       "edges": ["ir-ao-sebo", "voltar-as-caixas", "seguir-indicacao", "prender-vareta"],
       "setup": {"explicitHelpRequest": true},
       "sessionOps": [{"afterEdge": "ir-ao-sebo", "kind": "npc-ausente", "npc": "herr-brandt"}],
-      "rejected": [{"at": "sebo", "edge": "trocar-cartolina", "reason": "npc", "worldUnchanged": true}],
+      "rejected": [{"at": "sebo", "edge": "trocar-papelao", "reason": "npc", "worldUnchanged": true}],
       "expect": {
         "node": "varal-pronto",
         "partAcquisitions": 1,
@@ -1352,7 +1375,7 @@
         "origin": {"regiao": "de-freiburg-fixture", "lugar": "banca-yilmaz", "quest": "postais-na-banca"},
         "reserveAvailable": false,
         "coinSpent": 0,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -1392,7 +1415,7 @@
         },
         "reserveAvailable": true,
         "coinSpent": 3,
-        "cartolinaSpent": 0,
+        "papelaoSpent": 0,
         "learningEvents": 0,
         "xp": 0,
         "actionEvidence": {
@@ -1407,15 +1430,15 @@
     },
     {
       "id": "recuperar-peca-protegida",
-      "edges": ["ir-ao-sebo", "trocar-cartolina", "prender-vareta"],
+      "edges": ["ir-ao-sebo", "trocar-papelao", "prender-vareta"],
       "sessionOps": [
         {
-          "afterEdge": "trocar-cartolina",
+          "afterEdge": "trocar-papelao",
           "kind": "perder-projecao-do-exemplar",
           "item": "prendedor-varal"
         },
         {
-          "afterEdge": "trocar-cartolina",
+          "afterEdge": "trocar-papelao",
           "kind": "recuperar-exemplar",
           "item": "prendedor-varal",
           "expect": "mesmo-iid-e-origem"
@@ -1438,7 +1461,7 @@
         },
         "reserveAvailable": true,
         "coinSpent": 0,
-        "cartolinaSpent": 1,
+        "papelaoSpent": 1,
         "learningEvents": 0,
         "xp": 0,
         "recoveries": 1,
