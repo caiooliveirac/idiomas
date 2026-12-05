@@ -1,0 +1,108 @@
+// Encontro recorrente: ritual inventado pelos moradores, não uma tradição histórica alemã.
+// A memória de um jogo de infância vira uma pequena coleção de gestos, com autoria do jogador.
+import type { Familia } from '../types'
+import type { PilotLine } from '../../pilotLines'
+import { LUGARES } from '../../routines'
+import { residente } from '../../residentes'
+
+const KUHN = 'cidade-res-kuhn', SOMMER = 'frau-sommer', BRANDT = 'herr-brandt'
+const loc = (id: string) => ({ id, nome: LUGARES[id].nome })
+const kuhn = residente(KUHN)!
+const objetos = [
+  { id: 'circulo', nome: 'um círculo de giz', pista: 'a figura não se fecha', de: 'ein Kreis', gesto: 'Mach einen Kreis.', gestoB1: 'Du zeichnest einen Kreis, lässt aber eine kleine Lücke.', pt: 'Desenhe um círculo.', ptB1: 'Você desenha um círculo, mas deixa uma pequena abertura.', correta: 'Desenhar um círculo (deixar uma abertura na versão longa)' },
+  { id: 'batida', nome: 'duas batidas na mesa', pista: 'a segunda é bem leve', de: 'zwei Klopfer', gesto: 'Klopf zweimal.', gestoB1: 'Du klopfst zweimal auf den Tisch, das zweite Mal ganz leise.', pt: 'Bata duas vezes.', ptB1: 'Você bate duas vezes na mesa, sendo a segunda bem de leve.', correta: 'Bater duas vezes na mesa' },
+  { id: 'losango', nome: 'um papel dobrado', pista: 'a figura fica com uma ponta levantada', de: 'ein Blatt Papier', gesto: 'Falte das Papier.', gestoB1: 'Du faltest das Blatt so, dass eine Ecke nach oben zeigt.', pt: 'Dobre o papel.', ptB1: 'Você dobra a folha de modo que uma ponta fique para cima.', correta: 'Dobrar o papel' },
+]
+
+const familia: Familia = {
+  id: 'dir-caderno', versao: 1, lingua: 'de', regiao: 'de-altstadt', natureza: 'encontro', tom: 'nostalgia',
+  modalidade: 'producao', intensidade: 1, duracao: 'capitulos', minutos: 4, origem: { padroes: [], fatos: [] },
+  npcs: { [KUHN]: { nome: kuhn.nome, papel: kuhn.papel, lingua: 'de' } },
+  items: [{ id: 'dir-folha-gestos', kind: 'lembranca', nome: 'Seite mit kleinen Zeichen', glosa: 'folha dos pequenos gestos', origem: 'cafe', usos: [], raridade: 'incomum', unico: true }],
+  slots: {
+    incidentes: [
+      { id: 'primeira', nome: 'O caderno dos pequenos gestos', necessidade: 'Uma página está em branco: recuperar uma brincadeira ou inventar um sinal novo.' },
+      { id: 'resposta', nome: 'Uma página reaparece', necessidade: 'Alguém transformou o gesto da última visita; descubra a nova variante.', tom: 'humor', modalidade: 'investigacao', intensidade: 2, requer: { encontros: ['dir-caderno'] } },
+    ],
+    pessoas: [
+      { id: KUHN, nome: kuhn.nome, motivacao: 'Quer guardar uma memória de infância que não cabe numa fotografia.' },
+      { id: SOMMER, nome: 'Frau Sommer', motivacao: 'Quer inventar um cumprimento secreto para quem passa pela oficina.' },
+      { id: BRANDT, nome: 'Herr Brandt', motivacao: 'Quer salvar o caderno de ficar esquecido numa gaveta.' },
+    ],
+    lugares: [loc('cafe'), loc('stadtgarten'), loc('werkstatt'), loc('antiquariat'), loc('muensterplatz')],
+    objetos: objetos.map(({ id, nome, pista }) => ({ id, nome, pista })),
+  },
+  compor(s, ctx, gancho) {
+    const p = s.pessoa, l = s.lugar, i = s.incidente, o = objetos.find(x => x.id === s.objeto.id)!
+    if (!({ [KUHN]: ['cafe', 'stadtgarten'], [SOMMER]: ['werkstatt', 'muensterplatz'], [BRANDT]: ['antiquariat', 'muensterplatz'] })[p.id]?.includes(l.id)) return null
+    if (i.id === 'resposta' && !gancho) return null
+    const lugar = l.nome
+    const novo = i.id === 'resposta'
+    const resumo = `${p.nome} trouxe um caderno de brincadeiras pessoais a ${lugar}. ${p.motivacao} ${novo ? 'Reconhece sua contribuição anterior e mostra a resposta:' : 'Desta vez, a página traz'} ${o.nome}. ${i.necessidade}`
+    const key = `dir-caderno:${p.id}`
+    const proximo = { familia: familia.id, esperaDias: 1, pessoa: p.id, incidente: 'resposta', texto: `${p.nome} levará a página para alguém completar. Na próxima visita haverá uma resposta.` }
+    const ler: PilotLine = {
+      id: 'ler-gesto', lingua: 'de', modalidade: 'ler',
+      nivel: {
+        A0: { fala: o.gesto, glosa: o.pt, ensina: ['de.A0.comandos'], pergunta: 'O que o caderno pede?',
+          opcoes: [o.correta.split(' (')[0], 'Escrever o próprio nome', 'Virar a folha sem fazer nada'], certa: 0,
+          porque: ['É o gesto escrito na instrução.', 'A instrução não pede um nome.', 'Há um gesto a realizar, não só virar a folha.'] },
+        B1: { fala: o.gestoB1, glosa: o.ptB1, ensina: ['de.A1.instrucoes'], pergunta: 'Qual detalhe diferencia esta variante?',
+          opcoes: [s.objeto.pista, 'É preciso escrever a data', 'É preciso fazer tudo muito depressa'], certa: 0,
+          porque: ['Esse é o detalhe descrito na segunda parte da frase.', 'Não pede data.', 'Não há indicação de pressa.'] },
+      },
+    }
+    const falar: PilotLine = {
+      id: 'inventar', npc: p.id, lingua: 'de', modalidade: 'falar',
+      nivel: {
+        A0: { fala: 'Noch eine Idee?', glosa: 'Mais uma ideia?', ensina: ['de.A0.saudar'], pergunta: 'Como convidar a pessoa a inventar algo junto?',
+          opcoes: ['Ja! Machen wir das zusammen!', 'Nein, das ist mein Buch.', 'Das kostet fünf Euro.'],
+          opcoesGlosa: ['Sim! Vamos fazer isso juntos!', 'Não, esse livro é meu.', 'Isso custa cinco euros.'], certa: 0,
+          porque: ['„zusammen“ = juntos: é um convite.', 'Você não está reivindicando o caderno.', 'Não há venda.'] },
+        B1: { fala: 'Die Seite ist noch nicht ganz fertig. Was fehlt?', glosa: 'A página ainda não está totalmente pronta. O que falta?', ensina: ['de.A2.propor'], pergunta: 'Como sugerir um gesto de resposta em vez de copiar o anterior?',
+          opcoes: ['Wie wäre es, wenn wir beim nächsten Treffen ein neues Zeichen dazuerfinden?', 'Lassen Sie uns die Seite einfach abschreiben.', 'Wir sollten das Heft besser wegwerfen.'],
+          opcoesGlosa: ['Que tal inventarmos um sinal novo no próximo encontro?', 'Vamos simplesmente copiar a página.', 'É melhor jogar o caderno fora.'], certa: 0,
+          porque: ['„ein neues Zeichen dazuerfinden“ acolhe uma contribuição nova.', 'Copiar não amplia a brincadeira.', 'A ideia é preservar o caderno.'] },
+      },
+    }
+    return {
+      titulo: novo ? 'O caderno tem uma resposta' : i.nome, resumo,
+      objetivos: ['Entender o pequeno gesto que está desenhado.', 'Ou propor, em alemão, uma variante em parceria.'],
+      alternativas: ['recuperado', 'novo'], inicio: 'caderno', falas: [ler, falar],
+      nos: [
+        { id: 'caderno', regiao: familia.regiao, lugar, objetivo: resumo,
+          ajuda: ['A página é um jogo, não uma prova.', 'Leia a instrução ou proponha uma ideia.', `Preste atenção ao detalhe: ${s.objeto.pista}.`, '„zusammen“ = juntos. „Zeichen“ = sinal.', 'Experimente o gesto descrito; ou convide a pessoa a inventar outro.'],
+          saidas: [
+            { id: 'ler-gesto', acao: 'ler', texto: 'Decifrar as instruções da página', para: 'gesto', desafio: { lingua: 'de', modalidade: 'ler', alvo: 'entender instruções' } },
+            { id: 'inventar', acao: 'perguntar', texto: 'Inventar um cumprimento em parceria', para: 'novo', desafio: { lingua: 'de', modalidade: 'falar', alvo: 'propor ideia em parceria' } },
+            { id: 'risada', acao: 'anotar', texto: 'Improvisar: o gesto sai totalmente diferente', para: 'engano' },
+          ] },
+        { id: 'gesto', regiao: familia.regiao, lugar, checkpoint: true,
+          objetivo: `Você entendeu: ${o.pt} ${s.objeto.pista}. O caderno espera o gesto.`,
+          ajuda: ['O gesto é pequeno.', 'A página dá as instruções.', o.pt, o.ptB1, 'Repita o gesto conforme a página, e deixe espaço para uma resposta.'],
+          saidas: [{ id: 'executar', acao: 'trabalhar', texto: 'Fazer o gesto e assinar a página', para: 'recuperado' }, { id: 'improvisar', acao: 'anotar', texto: 'Fazer uma variante sem querer', para: 'engano' }] },
+        { id: 'recuperado', regiao: familia.regiao, lugar, objetivo: 'O gesto está registrado.', saidas: [] },
+        { id: 'novo', regiao: familia.regiao, lugar, objetivo: 'Uma nova brincadeira nasceu.', saidas: [] },
+        { id: 'engano', regiao: familia.regiao, lugar, objetivo: 'O engano também virou uma página.', saidas: [] },
+      ],
+      desfechos: {
+        recuperado: { estado: 'concluida', texto: `${p.nome} sorriu ao ver ${o.nome}. ${novo ? 'A página anterior e a resposta ficaram juntas no caderno.' : 'Agora a página tem duas assinaturas.'}`,
+          fatos: [{ chave: key, valor: 'gesto-recuperado' }], memorias: [{ npc: p.id, fato: 'dir-caderno-lembranca' }],
+          recompensa: { itens: { 'dir-folha-gestos': 1 }, conhecimentos: ['gestos-do-caderno'], skills: ['investigacao'] }, gancho: novo ? undefined : proximo },
+        novo: { estado: 'concluida', texto: `${p.nome} aceitou sua ideia. Até inventou um nome para o gesto: o cumprimento dos dois autores. Não é uma tradição de Freiburg, é uma brincadeira de vocês.`,
+          fatos: [{ chave: key, valor: 'coautoria' }], memorias: [{ npc: p.id, fato: 'dir-caderno-coautoria' }],
+          recompensa: { itens: { 'dir-folha-gestos': 1 }, acessos: ['caderno-coautoria'] }, gancho: novo ? undefined : proximo },
+        engano: { estado: 'falhou', texto: `${p.nome} caiu na risada: não era o gesto da página! Vai guardar o engano no caderno e voltar com uma versão mais fácil.`,
+          fatos: [{ chave: key, valor: 'gesto-imprevisto' }], gancho: proximo },
+      },
+      recusa: { texto: `${p.nome} fechou o caderno sem ressentimento. A página pode esperar por outra companhia.`, fatos: [{ chave: key, valor: 'convite-recusado' }] },
+      abandono: { texto: `${p.nome} marcou a página com uma fita. Quando quiser voltar, ela ainda estará lá.`, fatos: [{ chave: key, valor: 'pagina-marcada' }] },
+      expiracao: { texto: `${p.nome} passou a página adiante; outro morador deixou um gesto no caderno. Você ainda poderá encontrá-lo pela cidade.`, fatos: [{ chave: key, valor: 'outro-autor' }] },
+    }
+  },
+  memoria: Object.fromEntries([KUHN, SOMMER, BRANDT].map(id => [id, {
+    'dir-caderno-lembranca': { de: 'Weißt du noch, das kleine Zeichen im Heft?', pt: 'Lembra daquele pequeno sinal no caderno?' },
+    'dir-caderno-coautoria': { de: 'Das ist unser Zeichen, das haben wir zusammen erfunden.', pt: 'Esse é o nosso sinal, nós o inventamos juntos.' },
+  }])),
+}
+export default familia
