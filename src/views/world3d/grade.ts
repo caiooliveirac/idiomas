@@ -7,9 +7,26 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 /** Direção "Stylized Diorama RPG" (Caio, 05/12): luz quente e cor viva. Saturação e calor moram no tone mapping
  *  (custo zero, vale no celular sem pós); o passe do desktop só põe a vinheta. */
 export const GRADE = { saturation: 1.0, vignette: 0.28 }
-export const LOOK = { saturation: 1.14, warm: [1.04, 1.0, 0.93] as const }
+// ART-BIBLE §3/§4 (conceito A, "diorama pintado"): saturação média, luz quente e sombra violeta; o calor vem do sol
+// #FFD9A0, então o tone mapping só puxa de leve
+export const LOOK = { saturation: 1.1, warm: [1.02, 1.0, 0.97] as const }
+/** Sombra tingida #5B5277 (ART-BIBLE §3): na sombra o sol não zera, deixa esta fração colorida (linear). */
+export const SHADOW_TINT = { hex: '#5B5277', strength: 0.32 }
 
 let installed = false
+let shadowsTinted = false
+/** Troca o "sol × sombra" do three por "sol × mix(tinta, 1, sombra)": a sombra fica violeta em vez de cinza-preto. */
+export function installTintedShadows() {
+  if (shadowsTinted) return
+  shadowsTinted = true
+  const c = new THREE.Color(SHADOW_TINT.hex).multiplyScalar(SHADOW_TINT.strength) // Color() já converte para linear
+  const tint = `vec3( ${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)} )`
+  const from = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;'
+  const chunk = THREE.ShaderChunk.lights_fragment_begin
+  if (!chunk.includes(from)) return // outra versão do three: fica a sombra padrão
+  THREE.ShaderChunk.lights_fragment_begin = chunk.replace(from,
+    `directLight.color *= mix( ${tint}, vec3( 1.0 ), ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0 );`)
+}
 /** ACES + calor + saturação como CustomToneMapping do three (troca a função vazia do chunk uma vez por página). */
 export function installDioramaToneMapping() {
   if (installed) return

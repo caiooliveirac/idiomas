@@ -211,5 +211,7 @@ Evidências em `docs/evidencias/luz-render/`.
 - [x] Sombra de contato sob pessoas e bichos (`contactShadow.ts`, um quad por boneco): no lugar de AO no celular, ancora o pé no chão em todos os perfis
 - [x] Celular no alto igual ao desktop (Caio, 05/12: "roda bem"): pós com AO, brilho e vinheta, sombra macia 2048 em ±20 m, até 2,5x, árvores HD; a resolução dinâmica segue como rede
 - [x] Print do Caio no desktop (05/12, "baixíssima resolução"): névoa do pacote HD de 16–84 m para 45–170 m, supersampling 1,5x em monitor 1x, anisotropia no máximo da placa em toda textura
+- [x] Conceito A (ART-BIBLE §3–4, 05/12): sol #FFD9A0 a ~32°, hemisfério #BFD8E8/#8A6A50, sombra tingida #5B5277 (`installTintedShadows`), AO forte, névoa quente 60–200 m, brilho só acima de 1; constantes em `ART` (engine.ts) e `LOOK`/`SHADOW_TINT` (grade.ts)
+- [ ] Captura no site (1440 e 390 px) ao lado do conceito A: a nuvem não passa do Cloudflare Access
 - [x] Correção de cor no pós do desktop (`grade.ts`: saturação 1,12 e vinheta leve antes do ACES)
 - [x] Direção "Stylized Diorama" (05/12): calor e saturação no tone mapping (`installDioramaToneMapping`, custo zero, vale no celular); o passe do desktop ficou só com a vinheta
