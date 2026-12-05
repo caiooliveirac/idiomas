@@ -239,7 +239,7 @@ function CampaignWorld(p: World3DProps) {
   }
 
   if (view === 'beta' && !failure) {
-    if (Beta) return <Beta {...p} controls={controls('beta')} onFail={setFailure} onNotebook={() => choose('3d', 'beta')} />
+    if (Beta) return <Beta {...p} controls={controls('beta')} onFail={setFailure} onNotebook={() => choose('3d', 'beta')} onFallback2d={() => choose('2d', 'beta')} />
     return (
       <section className="mb-10">
         <div className="flex justify-end mb-2">{controls('beta')}</div>

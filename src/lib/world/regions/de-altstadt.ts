@@ -55,6 +55,8 @@ const lotRecipes = legacy.lots.map(lot => `lot/altstadt-${lot.id}`)
 export const ALTSTADT: RegionDef = {
   ...legacy, size,
   palette: { sky: '#a9cad6', fog: '#c3d8ce', sun: '#ffedc8', vegetation: '#78874a' },
+  view: { yaw: 0.10, pitch: 0.40, distance: 15.8, targetHeight: 2.8 },
+  spawns: { ...legacy.spawns, home: { x: 0, z: -3.6 } },
   terrain: {
     ...legacy.terrain, ground: { light: 'ground/painted-plaza', hd: 'altstadt/plaster-normal' },
     splat: { light: 'ground/market-fields', hd: 'altstadt/plaster-grain' },
