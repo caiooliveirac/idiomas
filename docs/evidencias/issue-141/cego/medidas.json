@@ -192,8 +192,8 @@
       },
       "video": {
         "fps": 12,
-        "segundos": 13.09,
-        "quadros": 157,
+        "segundos": 11.39,
+        "quadros": 137,
         "resolucao": [
           480,
           360
@@ -202,36 +202,36 @@
           {
             "clipe": "idle",
             "inicio": 0,
-            "segundos": 2,
+            "segundos": 1.5,
             "velocidade": 0
           },
           {
             "clipe": "walk",
-            "inicio": 2,
-            "segundos": 3,
+            "inicio": 1.5,
+            "segundos": 2.5,
             "velocidade": 2
           },
           {
             "clipe": "run",
-            "inicio": 5,
-            "segundos": 2,
+            "inicio": 4,
+            "segundos": 1.3,
             "velocidade": 5.2
           },
           {
             "clipe": "roll",
-            "inicio": 7,
+            "inicio": 5.3,
             "segundos": 1.51,
-            "velocidade": 4
+            "velocidade": -4
           },
           {
             "clipe": "wave",
-            "inicio": 8.51,
+            "inicio": 6.81,
             "segundos": 2.54,
             "velocidade": 0
           },
           {
             "clipe": "interact",
-            "inicio": 11.05,
+            "inicio": 9.35,
             "segundos": 2.04,
             "velocidade": 0
           }
