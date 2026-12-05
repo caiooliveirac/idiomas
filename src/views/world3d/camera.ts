@@ -5,7 +5,7 @@
 // enquadramento por cima do ombro na conversa e campo de visão mais aberto no celular em pé.
 
 /** Limites do zoom (metros do braço) e da inclinação (radianos acima do horizonte). */
-export const CAM = { minDist: 3.2, maxDist: 16, minPitch: 0.12, maxPitch: 1.2 } as const
+export const CAM = { minDist: 3.2, maxDist: 30, minPitch: 0.12, maxPitch: 1.2 } as const
 
 /** Diferença de ângulo mais curta, em -π..π. */
 export const angleDiff = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
@@ -85,10 +85,58 @@ export function stepArm(arm: number, clear: number, dt: number) {
   return clear < arm ? clear : damp(arm, clear, 2.5, dt)
 }
 
-/** Inclinação efetiva: perto do jogador a câmera desce um pouco, para ver o horizonte (como no zoom de MMORPG). */
-export function pitchAt(pitch: number, dist: number) {
-  const z = (dist - CAM.minDist) / (CAM.maxDist - CAM.minDist)
-  return pitch * (0.7 + 0.3 * Math.max(0, Math.min(1, z)))
+/**
+ * Diorama semi-isométrico (Art Bible §9, conceito A "diorama pintado"). Inclinação 32° no computador e 36° no celular em pé
+ * (direção de arte, 2026-12-05: a fachada é a identidade da praça; a 45° sobrava chão e telhado), campo de visão estreito
+ * (35–40°) e jogador com ~12% da altura da tela. No celular em pé a lente abre um pouco (46°) e o jogador fica com ~10%,
+ * senão a largura visível cai abaixo de 7 m e não se vê a praça.
+ */
+export const DIORAMA = { pitch: (32 * Math.PI) / 180, pitchPortrait: (36 * Math.PI) / 180, tiltMax: (4.5 * Math.PI) / 180, fov: 38, fovPortrait: 46, frac: 0.12, fracPortrait: 0.1, body: 1.75 } as const
+/** Ponto em que a câmera ainda é a de ombro (perto); daí até a distância do diorama ela muda aos poucos. */
+export const CLOSE_DIST = 5
+
+const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+export const dioramaFov = (aspect: number) => (aspect < 1 ? DIORAMA.fovPortrait : DIORAMA.fov)
+
+/** Distância do diorama: a que deixa o jogador (1,75 m) com a fração pedida da altura da tela. */
+export function dioramaDist(aspect: number) {
+  const fov = (dioramaFov(aspect) * Math.PI) / 180
+  const frac = aspect < 1 ? DIORAMA.fracPortrait : DIORAMA.frac
+  return DIORAMA.body / (frac * 2 * Math.tan(fov / 2))
+}
+
+export interface Lens { s: number; pitch: number; fov: number; lookY: number }
+
+/**
+ * Lente contínua pelo zoom: longe = diorama (padrão), perto = câmera de ombro. `s` = 1 no diorama, 0 no ombro;
+ * `tilt` = ajuste do dedo (limitado a ±4,5° no diorama).
+ */
+export function lens(dist: number, aspect: number, tilt = 0): Lens {
+  const s = smooth((dist - CLOSE_DIST) / (dioramaDist(aspect) - CLOSE_DIST))
+  const t = Math.max(-DIORAMA.tiltMax, Math.min(DIORAMA.tiltMax, tilt))
+  return {
+    s,
+    pitch: lerp(0.3 + tilt, (aspect < 1 ? DIORAMA.pitchPortrait : DIORAMA.pitch) + t, s),
+    fov: lerp(fovFor(aspect), dioramaFov(aspect), s),
+    lookY: lerp(1.65, 0.9, s),
+  }
+}
+
+/** Caixa de prédio (AABB do chão até `h`) entre a câmera e o jogador: o segmento 3D a atravessa? */
+export function segmentHitsBox(ax: number, ay: number, az: number, bx: number, by: number, bz: number, box: Box, pad = 0.1) {
+  let t0 = 0, t1 = 1
+  const axes: [number, number, number, number][] = [[ax, bx, box.x0 - pad, box.x1 + pad], [ay, by, 0, box.h], [az, bz, box.z0 - pad, box.z1 + pad]]
+  for (const [a, b, lo, hi] of axes) {
+    const d = b - a
+    if (Math.abs(d) < 1e-9) { if (a < lo || a > hi) return false; continue }
+    let u0 = (lo - a) / d, u1 = (hi - a) / d
+    if (u0 > u1) [u0, u1] = [u1, u0]
+    t0 = Math.max(t0, u0); t1 = Math.min(t1, u1)
+    if (t0 > t1) return false
+  }
+  return true
 }
 
 export interface Shot { tx: number; tz: number; yaw: number; dist: number; pitch: number }
@@ -104,12 +152,13 @@ export function talkShot(px: number, pz: number, nx: number, nz: number, camYaw:
   const side = angleDiff(back, camYaw) >= 0 ? 1 : -1
   const yaw = back + side * 0.6
   const k = Math.min(0.45, 0.35 + 0.05 * d)
+  // um pouco mais alta e afastada que a câmera de ombro, para a volta ao diorama não ser um salto de estilo
   return {
     tx: px + (nx - px) * k,
     tz: pz + (nz - pz) * k,
     yaw,
-    dist: Math.max(3.2, Math.min(4.8, 2.2 + d * 0.8)),
-    pitch: 0.2,
+    dist: Math.max(4, Math.min(5.6, 2.8 + d * 0.9)),
+    pitch: 0.32,
   }
 }
 

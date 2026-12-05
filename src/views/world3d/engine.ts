@@ -18,7 +18,7 @@ import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
 import { createHdGround } from './hdGround'
 import { createHdSkyline } from './hdSkyline'
-import { armClear, behind, clampDist, clampPitch, damp, dampAngle, followRate, fovFor, lookAhead, pitchAt, stepArm, talkShot, type Shot } from './camera'
+import { armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, lookAhead, segmentHitsBox, stepArm, talkShot, type Shot } from './camera'
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
 import { addContactShadow, resetContactShadows } from './contactShadow'
@@ -302,7 +302,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // câmera em órbita atrás do jogador
   // zoom = alvo do zoom (pinça/roda), dist = valor suavizado; spin = giro de Q/E ainda por fazer;
   // manual = segundos desde o último giro à mão (a câmera só volta sozinha para trás do jogador depois disso)
-  const C = { yaw: 0, pitch: 0.42, dist: coarse ? 6.8 : 8.5, zoom: coarse ? 6.8 : 8.5, tx: P.x, tz: P.z, arm: 1, spin: 0, manual: 9, fov: 50 }
+  // tilt = ajuste vertical do dedo/mouse sobre a lente; zoomed = o jogador já mexeu no zoom (senão segue o diorama da tela)
+  // padrão: diorama semi-isométrico (Art Bible §9); aproximar com pinça/roda leva à câmera de ombro
+  const C = { yaw: 0, tilt: 0, dist: 20, zoom: 20, zoomed: false, tx: P.x, tz: P.z, arm: 1, spin: 0, manual: 9, fov: 50, aspect: 1 }
+  // prédios escondidos pelo corte do diorama (os que ficam entre a câmera e o jogador)
+  const cut = new Set<number>()
   // conversa: alvo fixo do enquadramento e mistura 0..1 entre a câmera de seguir e ele
   // (o último enquadramento fica guardado para a volta ser suave; `talking` diz se ainda vale)
   let shot: (Shot & { nx: number; nz: number }) | null = null
@@ -345,14 +349,14 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y)
       // pinça: metade da razão dos dedos, para não saltar do longe ao perto num gesto curto
-      if (pinch && d > 0) C.zoom = clampDist(C.zoom * Math.pow(pinch / d, 0.6))
+      if (pinch && d > 0) { C.zoom = clampDist(C.zoom * Math.pow(pinch / d, 0.6)); C.zoomed = true }
       pinch = d
       return
     }
     // mexer o dedo alguns pixels ainda conta como toque (andar até lá), não como giro
     if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && performance.now() - p.t < 250) return
     C.yaw -= dx * (coarse ? 0.008 : 0.006)
-    C.pitch = clampPitch(C.pitch + dy * 0.004)
+    C.tilt = Math.max(-0.2, Math.min(0.5, C.tilt + dy * 0.004))
     C.manual = 0
   }
   const up = (e: PointerEvent) => {
@@ -377,7 +381,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     }
   }
   // roda e trackpad: proporcional ao quanto rolou (trackpad manda passos pequenos), sempre suavizado no laço
-  const wheel = (e: WheelEvent) => { if (!e.ctrlKey) { e.preventDefault(); C.zoom = clampDist(C.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0025)) } }
+  const wheel = (e: WheelEvent) => { if (!e.ctrlKey) { e.preventDefault(); C.zoom = clampDist(C.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0025)); C.zoomed = true } }
   o.canvas.addEventListener('pointerdown', down)
   o.canvas.addEventListener('pointermove', move)
   o.canvas.addEventListener('pointerup', up)
@@ -399,7 +403,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const pr = renderer.getPixelRatio()
     if (c.width !== Math.round(cw * pr) || c.height !== Math.round(ch * pr)) {
       renderer.setSize(cw, ch, false); camera.aspect = cw / ch
-      C.fov = fovFor(camera.aspect); camera.fov = C.fov; camera.updateProjectionMatrix()
+      C.aspect = camera.aspect; camera.updateProjectionMatrix()
+      if (!C.zoomed) { C.zoom = dioramaDist(C.aspect); if (C.dist === 20) C.dist = C.zoom }
       composer?.setPixelRatio(pr); composer?.setSize(cw, ch)
     }
   }
@@ -688,13 +693,15 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
     // câmera (regras puras em camera.ts)
     C.manual += dt
+    const L = lens(C.dist, C.aspect, C.tilt)
     if (C.spin) { const st = C.spin * (1 - Math.exp(-dt * 12)); C.yaw += st; C.spin = Math.abs(C.spin - st) < 0.002 ? 0 : C.spin - st }
     // saiu andando da conversa: a câmera volta a seguir
     if (talking && shot && Math.hypot(shot.nx - P.x, shot.nz - P.z) > 3.8) talking = false
     blend = damp(blend, talking ? 1 : 0, talking ? 4 : 3, dt)
     if (talking && shot) C.yaw = dampAngle(C.yaw, shot.yaw, 4, dt)
     else {
-      const rate = P.roll > 0 ? 0 : followRate({ forward, speed: sp, sinceManual: C.manual })
+      // no diorama a direção fica parada (o mundo não gira sob o jogador); de perto ela volta para trás dele
+      const rate = P.roll > 0 ? 0 : followRate({ forward, speed: sp, sinceManual: C.manual }) * (1 - L.s)
       if (rate) C.yaw = dampAngle(C.yaw, behind(P.yaw), rate, dt)
     }
     // segue com um pouco de atraso e olha à frente de quem corre; na conversa, o ponto entre os dois
@@ -703,21 +710,29 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     const fx = P.x + ahead.x + ((shot?.tx ?? 0) - P.x - ahead.x) * b, fz = P.z + ahead.z + ((shot?.tz ?? 0) - P.z - ahead.z) * b
     C.tx = damp(C.tx, fx, 7, dt); C.tz = damp(C.tz, fz, 7, dt)
     C.dist = damp(C.dist, C.zoom, 10, dt)
-    const basePitch = pitchAt(C.pitch, C.dist)
     const dist = C.dist + ((shot?.dist ?? 0) - C.dist) * b
-    const pitch = basePitch + ((shot?.pitch ?? 0) - basePitch) * b
+    const pitch = L.pitch + ((shot?.pitch ?? 0) - L.pitch) * b
+    const fov = L.fov + (fovFor(C.aspect) - L.fov) * b
+    if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; C.fov = fov; camera.updateProjectionMatrix() }
     const h = Math.sin(pitch) * dist, r = Math.cos(pitch) * dist
-    // encurta o braço se ele atravessar um prédio (na hora) e devolve devagar
-    C.arm = stepArm(C.arm, armClear(C.tx, C.tz, C.yaw, r, h, tall), dt)
+    // diorama (de longe): corta o prédio da frente em vez de puxar a câmera para dentro da rua;
+    // de perto: encurta o braço se ele atravessar um prédio (na hora) e devolve devagar
+    const dio = L.s * (1 - b) > 0.5
+    const houses = w.buildings.length
+    C.arm = stepArm(C.arm, armClear(C.tx, C.tz, C.yaw, r, h, dio ? tall.slice(houses) : tall), dt)
     camera.position.set(C.tx + Math.sin(C.yaw) * r * C.arm, 1.4 + h * C.arm, C.tz + Math.cos(C.yaw) * r * C.arm)
+    for (let i = 0; i < houses; i++) {
+      const hide = dio && segmentHitsBox(camera.position.x, camera.position.y, camera.position.z, P.x, 1.0, P.z, tall[i])
+      if (hide !== cut.has(i)) { if (hide) cut.add(i); else cut.delete(i); bGroups[i].visible = !hide }
+    }
     // árvore ou poste entre a câmera e você some enquanto atrapalha
     for (const f of fadeable) {
       const ax = camera.position.x, az = camera.position.z, bx = P.x, bz = P.z
       const radius = (f.p.kind === 'lamp' ? 0.6 : f.o.userData.hdTree ? 3.2 : 1.8) * (f.p.scale || 1)
       f.o.visible = !occludesView(ax, az, bx, bz, f.p.x, f.p.z, radius)
     }
-    // pivô um pouco acima do ombro: o jogador fica abaixo do meio da tela, longe do painel de missões
-    camera.lookAt(C.tx, 1.3 + 0.35 * (1 - b), C.tz)
+    // pivô: acima do ombro de perto (jogador abaixo do meio da tela), no chão no diorama
+    camera.lookAt(C.tx, L.lookY + (1.3 - L.lookY) * b, C.tz)
     // sombra presa à grade de texels (não tremula ao andar)
     if (shadowOn) {
       const step = (prof.shadowSpan * 2) / prof.shadowSize * 4
