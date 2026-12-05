@@ -19,12 +19,16 @@ import { INV_PATH, loadRun } from '../../../lib/rpg/save'
 import { minkaQuest } from '../../../lib/rpg/packs/cidade-minka'
 import { VISITANTES_MUNDO, WORLD_NPCS } from '../../../lib/rpg/stories'
 import {
+  PERIODO_PT,
   defaultClock,
   elencoDoIdioma,
   emptyMemoryStore,
+  formatGameTime,
   gameNow,
+  isRealTime,
   loadClock,
   loadMemory,
+  periodoDe,
   resetToRealTime,
   saveClock,
   saveMemory,
@@ -55,6 +59,7 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
   const [realNow, setRealNow] = useState(() => new Date())
   const [clock, setClock] = useState<GameClockState>(() => defaultClock())
   const [memory, setMemory] = useState<NpcMemoryStore>(() => emptyMemoryStore())
+  const [focoMorador, setFocoMorador] = useState(false)
 
   // o relógio anda enquanto a aba está aberta (feira fecha, moradores trocam de lugar)
   useEffect(() => { const t = setInterval(() => setRealNow(new Date()), 60_000); return () => clearInterval(t) }, [])
@@ -114,38 +119,36 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
   const tappable = app.global.current === 'de'
   const rua = ouvidos(agora)
 
+  const resumoHoje = hoje.map(e => {
+    const h = horasDoDia(e, agora), on = abertoAgora(e, agora)
+    return `${e.de}: ${h ? (on ? `aberto até ${h[1].replace(':', 'h')}` : `${h[0].replace(':', 'h')}–${h[1].replace(':', 'h')}`) : 'hoje'}`
+  }).join(' · ')
+
   return (
     <div className="grid gap-4">
       {temElenco ? (
-        <RelogioJogo
-          agora={agora}
-          clock={clock}
-          onEsperarHora={() => commitClock(waitHours(clock, 1))}
-          onEsperarPeriodo={(p: Periodo) => commitClock(waitUntilPeriod(clock, p, realNow))}
-          onVoltarReal={() => commitClock(resetToRealTime())}
-        />
+        focoMorador ? (
+          <p className="text-[13px] text-muted flex flex-wrap items-center justify-between gap-2">
+            <span><b>Freiburg</b> · {DIAS_PT[agora.getDay()]} · <b className="num">{formatGameTime(agora)}</b> · {PERIODO_PT[periodoDe(agora)]}</span>
+            <span className="tag">{isRealTime(clock) ? 'Hora real' : 'Hora do jogo'}</span>
+          </p>
+        ) : (
+          <div className="grid gap-1.5">
+            <RelogioJogo
+              agora={agora}
+              clock={clock}
+              onEsperarHora={() => commitClock(waitHours(clock, 1))}
+              onEsperarPeriodo={(p: Periodo) => commitClock(waitUntilPeriod(clock, p, realNow))}
+              onVoltarReal={() => commitClock(resetToRealTime())}
+            />
+            {resumoHoje && <p className="text-[12.5px] text-muted px-0.5">{resumoHoje}.</p>}
+          </div>
+        )
       ) : (
         <p className="text-[14px] text-muted">Freiburg, {DIAS_PT[agora.getDay()]}, {dataPt(agora)} · {hm(agora)} · {MOMENTOS[momento(agora)]}. O relógio da cidade é o do seu aparelho.</p>
       )}
 
-      {news && news.length > 0 && <section className="card p-3 grid gap-1">
-        <h3 className="display text-[17px]">Desde a sua última visita</h3>
-        {news.map((n, i) => <p key={i} className="text-[14px]">{n.texto}</p>)}
-      </section>}
-
-      <section className="grid gap-2">
-        <h3 className="display text-[17px]">Hoje na cidade</h3>
-        {hoje.length === 0 && <p className="text-[14px] text-muted">Domingo ou feriado: a feira não monta, e a cidade anda mais devagar.</p>}
-        {hoje.map(e => {
-          const h = horasDoDia(e, agora), on = abertoAgora(e, agora)
-          return <div key={e.id} className="rounded-lg px-3 py-2 border">
-            <p className="text-[14.5px]"><b>{e.de}</b> <span className="text-muted">· {e.nome} · {e.lugar}</span></p>
-            <p className="text-[13px] text-muted">{h ? (on ? `Aberto agora, até ${h[1].replace(':', 'h')}.` : `Hoje das ${h[0].replace(':', 'h')} às ${h[1].replace(':', 'h')}.`) : 'O dia todo.'} {cap(e.muda.join('; '))}.</p>
-          </div>
-        })}
-      </section>
-
-      {temElenco ? (
+      {temElenco && (
         <Moradores
           lang={lang}
           agora={agora}
@@ -154,56 +157,78 @@ export function City({ lang = app.global.current, inv = emptyInventory(), onInv,
           inv={inv}
           onMemory={commitMemory}
           onInv={commitInv}
+          onFocusChange={setFocoMorador}
         />
-      ) : (
-        <section className="grid gap-2">
-          <h3 className="display text-[17px]">Onde está cada um agora</h3>
-          <ul className="grid gap-1.5">
-            {pessoas.map(r => {
-              const npc = WORLD_NPCS[r.npc], ev = VISITANTES_MUNDO[r.npc]
-              if (ev && !WORLD_EVENTS.some(e => e.id === ev && inWindow(e, agora))) return <li key={r.npc} className="text-[14px]"><b>{npc.nome}</b> <span className="text-muted">· fora da cidade; volta no {WORLD_EVENTS.find(e => e.id === ev)?.nome}</span></li>
-              const p = ondeEsta(r.npc, agora)!
-              const volta = !p.trabalhando && r.trabalho ? proximaVez(r.npc, r.trabalho, agora) : null
-              return <li key={r.npc} className="text-[14px]"><b>{npc.nome}</b> <span className="text-muted">({npc.papel})</span>: {p.faz}{p.ate ? `, até ${p.ate.replace(':', 'h')}` : ''}.
-                {volta && <span className="text-muted"> No trabalho de novo {quandoPt(volta, agora)}.</span>}</li>
-            })}
-          </ul>
-        </section>
       )}
 
-      {rua.length > 0 && <section className="grid gap-2">
-        <h3 className="display text-[17px]">O que se ouve pela cidade</h3>
-        <p className="text-[12.5px] text-muted">Moradores que não estão em nenhuma história, cada um na sua rotina. A conversa muda a cada hora e nos festivais.</p>
-        {rua.map(({ res, onde, fala }) => <div key={res.id} className="rounded-lg px-3 py-2 border">
-          <p className="text-[13px] text-muted"><b>{res.nome}</b> ({res.papel}) · {onde.lugar.nome}: {onde.faz}</p>
-          {tappable ? <TapText text={fala.de} glossFor={glossForLine('de', fala.de) as any} className="text-[15px] leading-snug" /> : <p lang="de" className="text-[15px] leading-snug">{fala.de}</p>}
-          {aberto === res.id && <p className="text-[13px] text-muted mt-1">{fala.pt}</p>}
-          <div className="flex flex-wrap gap-2 mt-1.5">
-            <button className="btn sm ghost" onClick={() => speak([{ text: fala.de, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
-            <button className="btn sm ghost" aria-pressed={aberto === res.id} onClick={() => setAberto(x => x === res.id ? null : res.id)}>Resumo</button>
-          </div>
-        </div>)}
-      </section>}
+      {(!temElenco || !focoMorador) && <>
+        {news && news.length > 0 && <section className="card p-3 grid gap-1">
+          <h3 className="display text-[17px]">Desde a sua última visita</h3>
+          {news.map((n, i) => <p key={i} className="text-[14px]">{n.texto}</p>)}
+        </section>}
 
-      <section className="grid gap-2">
-        <h3 className="display text-[17px]">Mural da Münsterplatz</h3>
-        <p className="text-[12.5px] text-muted">Troca toda segunda. Toque numa palavra para a glosa; o resumo em português fica atrás do botão.</p>
-        {avisos.map((a: Aviso) => <div key={a.id} className="card p-3">
-          {tappable ? <TapText text={a.de} glossFor={glossForLine('de', a.de) as any} className="text-[15.5px] leading-snug" /> : <p lang="de" className="text-[15.5px] leading-snug">{a.de}</p>}
-          {aberto === a.id && <p className="text-[13px] text-muted mt-1">{a.pt}</p>}
-          <div className="flex flex-wrap gap-2 mt-2">
-            <button className="btn sm ghost" onClick={() => speak([{ text: a.de, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
-            <button className="btn sm ghost" aria-pressed={aberto === a.id} onClick={() => setAberto(x => x === a.id ? null : a.id)}>Resumo</button>
-            {a.abre && <button className="btn sm" onClick={() => onPlay(a.abre!)}>Ajudar</button>}
-          </div>
-        </div>)}
-      </section>
+        <section className="grid gap-2">
+          <h3 className="display text-[17px]">Hoje na cidade</h3>
+          {hoje.length === 0 && <p className="text-[14px] text-muted">Domingo ou feriado: a feira não monta, e a cidade anda mais devagar.</p>}
+          {hoje.map(e => {
+            const h = horasDoDia(e, agora), on = abertoAgora(e, agora)
+            return <div key={e.id} className="rounded-lg px-3 py-2 border">
+              <p className="text-[14.5px]"><b>{e.de}</b> <span className="text-muted">· {e.nome} · {e.lugar}</span></p>
+              <p className="text-[13px] text-muted">{h ? (on ? `Aberto agora, até ${h[1].replace(':', 'h')}.` : `Hoje das ${h[0].replace(':', 'h')} às ${h[1].replace(':', 'h')}.`) : 'O dia todo.'} {cap(e.muda.join('; '))}.</p>
+            </div>
+          })}
+        </section>
 
-      {vem.length > 0 && <section className="grid gap-1">
-        <h3 className="display text-[17px]">O que vem aí</h3>
-        {vem.map(({ ev, data, dias }) => <p key={ev.id} className="text-[14px]"><b>{ev.de}</b> <span className="text-muted">· {ev.nome}, {dataPt(data)} ({dias === 1 ? 'amanhã' : `em ${dias} dias`})</span></p>)}
-        <p className="text-[12.5px] text-muted">Perdeu um festival? Ele fica no Diário em reprise, com as mesmas lembranças.</p>
-      </section>}
+        {!temElenco && (
+          <section className="grid gap-2">
+            <h3 className="display text-[17px]">Onde está cada um agora</h3>
+            <ul className="grid gap-1.5">
+              {pessoas.map(r => {
+                const npc = WORLD_NPCS[r.npc], ev = VISITANTES_MUNDO[r.npc]
+                if (ev && !WORLD_EVENTS.some(e => e.id === ev && inWindow(e, agora))) return <li key={r.npc} className="text-[14px]"><b>{npc.nome}</b> <span className="text-muted">· fora da cidade; volta no {WORLD_EVENTS.find(e => e.id === ev)?.nome}</span></li>
+                const p = ondeEsta(r.npc, agora)!
+                const volta = !p.trabalhando && r.trabalho ? proximaVez(r.npc, r.trabalho, agora) : null
+                return <li key={r.npc} className="text-[14px]"><b>{npc.nome}</b> <span className="text-muted">({npc.papel})</span>: {p.faz}{p.ate ? `, até ${p.ate.replace(':', 'h')}` : ''}.
+                  {volta && <span className="text-muted"> No trabalho de novo {quandoPt(volta, agora)}.</span>}</li>
+              })}
+            </ul>
+          </section>
+        )}
+
+        {rua.length > 0 && <section className="grid gap-2">
+          <h3 className="display text-[17px]">O que se ouve pela cidade</h3>
+          <p className="text-[12.5px] text-muted">Moradores que não estão em nenhuma história, cada um na sua rotina. A conversa muda a cada hora e nos festivais.</p>
+          {rua.map(({ res, onde, fala }) => <div key={res.id} className="rounded-lg px-3 py-2 border">
+            <p className="text-[13px] text-muted"><b>{res.nome}</b> ({res.papel}) · {onde.lugar.nome}: {onde.faz}</p>
+            {tappable ? <TapText text={fala.de} glossFor={glossForLine('de', fala.de) as any} className="text-[15px] leading-snug" /> : <p lang="de" className="text-[15px] leading-snug">{fala.de}</p>}
+            {aberto === res.id && <p className="text-[13px] text-muted mt-1">{fala.pt}</p>}
+            <div className="flex flex-wrap gap-2 mt-1.5">
+              <button className="btn sm ghost" onClick={() => speak([{ text: fala.de, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+              <button className="btn sm ghost" aria-pressed={aberto === res.id} onClick={() => setAberto(x => x === res.id ? null : res.id)}>Resumo</button>
+            </div>
+          </div>)}
+        </section>}
+
+        <section className="grid gap-2">
+          <h3 className="display text-[17px]">Mural da Münsterplatz</h3>
+          <p className="text-[12.5px] text-muted">Troca toda segunda. Toque numa palavra para a glosa; o resumo em português fica atrás do botão.</p>
+          {avisos.map((a: Aviso) => <div key={a.id} className="card p-3">
+            {tappable ? <TapText text={a.de} glossFor={glossForLine('de', a.de) as any} className="text-[15.5px] leading-snug" /> : <p lang="de" className="text-[15.5px] leading-snug">{a.de}</p>}
+            {aberto === a.id && <p className="text-[13px] text-muted mt-1">{a.pt}</p>}
+            <div className="flex flex-wrap gap-2 mt-2">
+              <button className="btn sm ghost" onClick={() => speak([{ text: a.de, language: 'de' }], 'de').catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+              <button className="btn sm ghost" aria-pressed={aberto === a.id} onClick={() => setAberto(x => x === a.id ? null : a.id)}>Resumo</button>
+              {a.abre && <button className="btn sm" onClick={() => onPlay(a.abre!)}>Ajudar</button>}
+            </div>
+          </div>)}
+        </section>
+
+        {vem.length > 0 && <section className="grid gap-1">
+          <h3 className="display text-[17px]">O que vem aí</h3>
+          {vem.map(({ ev, data, dias }) => <p key={ev.id} className="text-[14px]"><b>{ev.de}</b> <span className="text-muted">· {ev.nome}, {dataPt(data)} ({dias === 1 ? 'amanhã' : `em ${dias} dias`})</span></p>)}
+          <p className="text-[12.5px] text-muted">Perdeu um festival? Ele fica no Diário em reprise, com as mesmas lembranças.</p>
+        </section>}
+      </>}
     </div>
   )
 }

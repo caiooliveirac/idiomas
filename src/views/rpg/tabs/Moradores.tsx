@@ -178,21 +178,23 @@ export interface RelogioJogoProps {
 export function RelogioJogo({ agora, clock, onEsperarHora, onEsperarPeriodo, onVoltarReal }: RelogioJogoProps) {
   const real = isRealTime(clock)
   const periodo = periodoDe(agora)
+  const cls = 'btn sm ghost text-[13px] px-2.5'
+  const st = { minHeight: 34 }
   return (
-    <section className="panel p-3 grid gap-2.5" aria-label="Relógio do jogo">
+    <section className="panel p-3 grid gap-2" aria-label="Relógio do jogo">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-[14.5px] leading-snug">
+        <p className="text-[14px] leading-snug">
           <b>Freiburg</b> · {DIAS_PT[agora.getDay()]}, {dataPt(agora)} ·{' '}
           <b className="num">{formatGameTime(agora)}</b> · {PERIODO_PT[periodo]}
         </p>
         <span className="tag">{real ? 'Hora real' : 'Hora do jogo'}</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" className="btn sm ghost" onClick={onEsperarHora}>Esperar 1 hora</button>
-        <button type="button" className="btn sm ghost" onClick={() => onEsperarPeriodo('manha')}>Esperar até a manhã</button>
-        <button type="button" className="btn sm ghost" onClick={() => onEsperarPeriodo('tarde')}>Esperar até a tarde</button>
-        <button type="button" className="btn sm ghost" onClick={() => onEsperarPeriodo('noite')}>Esperar até a noite</button>
-        <button type="button" className="btn sm ghost" disabled={real} onClick={onVoltarReal}>Voltar à hora real</button>
+        <button type="button" className={cls} style={st} onClick={onEsperarHora}>Esperar 1 hora</button>
+        <button type="button" className={cls} style={st} onClick={() => onEsperarPeriodo('manha')}>Esperar até a manhã</button>
+        <button type="button" className={cls} style={st} onClick={() => onEsperarPeriodo('tarde')}>Esperar até a tarde</button>
+        <button type="button" className={cls} style={st} onClick={() => onEsperarPeriodo('noite')}>Esperar até a noite</button>
+        <button type="button" className={cls} style={st} disabled={real} onClick={onVoltarReal}>Voltar à hora real</button>
       </div>
     </section>
   )
@@ -206,6 +208,8 @@ export interface MoradoresProps {
   inv: Inventory
   onMemory: (next: NpcMemoryStore) => void
   onInv?: (next: Inventory) => void
+  /** Avisa a aba Cidade quando uma ficha ou conversa está aberta, para focar a tela no morador. */
+  onFocusChange?: (focused: boolean) => void
   /** Usado por testes para montar diretamente na ficha ou no encontro de um morador. */
   initialSelectedId?: string | null
   initialTalking?: boolean
@@ -219,6 +223,7 @@ export function Moradores({
   inv,
   onMemory,
   onInv,
+  onFocusChange,
   initialSelectedId = null,
   initialTalking = false,
 }: MoradoresProps) {
@@ -253,9 +258,25 @@ export function Moradores({
   const selecionado = selectedId ? elenco.find(m => m.id === selectedId) || null : null
   const presencaSel = useMemo(() => (selecionado ? presencaDe(selecionado, agora) : null), [selecionado, agora])
 
+  const scrollWinTop = () => {
+    if (typeof document !== 'undefined') {
+      const el = document.querySelector('.hud-win-b')
+      if (el) el.scrollTop = 0
+    }
+  }
+
   const abrirFicha = (id: string) => {
     setSelectedId(id)
     setTalking(false)
+    onFocusChange?.(true)
+    scrollWinTop()
+  }
+
+  const voltarLista = () => {
+    setSelectedId(null)
+    setTalking(false)
+    onFocusChange?.(false)
+    scrollWinTop()
   }
 
   if (selecionado && presencaSel && talking && presencaSel.acessivel) {
@@ -270,7 +291,7 @@ export function Moradores({
         tappable={tappable}
         onMemory={onMemory}
         onInv={onInv}
-        onBack={() => setTalking(false)}
+        onBack={() => { setTalking(false); scrollWinTop() }}
         onOpenNpc={abrirFicha}
       />
     )
@@ -284,9 +305,9 @@ export function Moradores({
         agora={agora}
         elenco={elenco}
         memory={memory}
-        onBack={() => { setSelectedId(null); setTalking(false) }}
+        onBack={voltarLista}
         onOpenNpc={abrirFicha}
-        onTalk={() => setTalking(true)}
+        onTalk={() => { setTalking(true); scrollWinTop() }}
       />
     )
   }
@@ -400,6 +421,38 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
     || mem.itensRecebidos.length > 0
     || mem.ouviuDeOutros.length > 0
 
+  const memoriaSection = (
+    <section className="panel p-3.5 grid gap-1.5" aria-label="O que ele(a) lembra de você">
+      <h4 className="display text-[16px]">O que ele(a) lembra de você</h4>
+      {!temMemoria ? (
+        <p className="text-[13.5px] text-muted">
+          Ainda não conversaram. Ao se apresentar, fazer um favor ou dar um item, ele(a) guarda na memória.
+        </p>
+      ) : (
+        <ul className="grid gap-1 text-[13.5px]">
+          {mem.nomeJogador && <li><b>Seu nome:</b> {mem.nomeJogador}</li>}
+          {mem.favoresFeitos.length > 0 && (
+            <li><b>Favor feito:</b> {npc.favor.tituloPt}</li>
+          )}
+          {mem.itensRecebidos.length > 0 && (
+            <li>
+              <b>Itens que você deu:</b>{' '}
+              {mem.itensRecebidos.map(it => `${it.glosaPt} (${it.nomeDe})`).join(', ')}
+            </li>
+          )}
+          {mem.ultimaConversa && (
+            <li><b>Última conversa:</b> {mem.ultimaConversa.tituloPt}</li>
+          )}
+          {mem.ouviuDeOutros.map((f, i) => (
+            <li key={`${f.deNpcId}-${f.tipo}-${i}`} className="text-muted">
+              <b>Ouviu de conhecidos:</b> {f.resumoPt}.
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+
   return (
     <article className="grid gap-3" aria-label={`Ficha de ${npc.nome}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -439,6 +492,8 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
           </div>
         )}
       </div>
+
+      {temMemoria && memoriaSection}
 
       <section className="grid gap-1.5">
         <h4 className="display text-[16px]">Objetivos</h4>
@@ -480,35 +535,7 @@ export function MoradorFicha({ npc, presenca, agora, elenco, memory, onBack, onO
         </ul>
       </section>
 
-      <section className="panel p-3.5 grid gap-1.5" aria-label="O que ele(a) lembra de você">
-        <h4 className="display text-[16px]">O que ele(a) lembra de você</h4>
-        {!temMemoria ? (
-          <p className="text-[13.5px] text-muted">
-            Ainda não conversaram. Ao se apresentar, fazer um favor ou dar um item, ele(a) guarda na memória.
-          </p>
-        ) : (
-          <ul className="grid gap-1 text-[13.5px]">
-            {mem.nomeJogador && <li><b>Seu nome:</b> {mem.nomeJogador}</li>}
-            {mem.favoresFeitos.length > 0 && (
-              <li><b>Favor feito:</b> {npc.favor.tituloPt}</li>
-            )}
-            {mem.itensRecebidos.length > 0 && (
-              <li>
-                <b>Itens que você deu:</b>{' '}
-                {mem.itensRecebidos.map(it => `${it.glosaPt} (${it.nomeDe})`).join(', ')}
-              </li>
-            )}
-            {mem.ultimaConversa && (
-              <li><b>Última conversa:</b> {mem.ultimaConversa.tituloPt}</li>
-            )}
-            {mem.ouviuDeOutros.map((f, i) => (
-              <li key={`${f.deNpcId}-${f.tipo}-${i}`} className="text-muted">
-                <b>Ouviu de conhecidos:</b> {f.resumoPt}.
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {!temMemoria && memoriaSection}
     </article>
   )
 }
