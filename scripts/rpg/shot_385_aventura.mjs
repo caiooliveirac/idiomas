@@ -336,7 +336,7 @@ async function verifyLangWithoutCast(lang) {
     await page.getByRole('heading', { name: 'Onde está cada um agora' }).waitFor()
     assert.equal(await page.locator('section[aria-label="Relógio do jogo"]').count(), 0)
     await page.getByText(/\b8h15.*O relógio da cidade é o do seu aparelho/).waitFor()
-    await page.getByRole('heading', { name: 'Desde a sua última visita' }).waitFor({ timeout: 15_000 })
+    await page.getByRole('heading', { name: 'Novidades' }).waitFor({ timeout: 15_000 })
     await page.getByText('O mural da Münsterplatz tem avisos novos desta semana.', { exact: true }).waitFor()
     await page.waitForFunction(() => {
       const visto = JSON.parse(localStorage.getItem('id:local/rpg/cidade/visto') || 'null')

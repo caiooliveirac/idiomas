@@ -40,7 +40,12 @@ const LS = {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i)!
         const rest = k.slice(p.length + 4)
-        if (k.startsWith('id:' + p + '/') && !rest.includes('/')) out.push({ id: rest, ...JSON.parse(localStorage.getItem(k)!) })
+        if (k.startsWith('id:' + p + '/') && !rest.includes('/')) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(k)!)
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) out.push({ id: rest, ...parsed })
+          } catch { /* ignora apenas o documento corrompido, preservando o resto da coleção */ }
+        }
       }
     } catch { /* */ }
     return out

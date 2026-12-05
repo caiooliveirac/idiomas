@@ -1,0 +1,178 @@
+[
+  {
+    "id": "bib-marca-de-retorno",
+    "nome": "Marca de retorno",
+    "mecanismo": "Explorar com autonomia fica menos intimidante quando é possível reconstruir o caminho por marcas descobertas pelo próprio jogador. A lembrança dos passos vira ferramenta para orientar outra pessoa.",
+    "adaptacao": [
+      "Durante uma oficina de roteiros acessíveis na cidade, uma visitante fictícia quer transformar seu passeio em instruções que possa refazer; escolhe três pontos de referência visuais ou sonoros em ruas públicas."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ordenar cartões com os pontos escolhidos e indicar retorno.",
+        "Narrar o percurso a um guia fictício que monta um roteiro textual acessível."
+      ],
+      "recusa": "Usar a orientação normal do mapa sem participar.",
+      "falha": "Se o roteiro ficar confuso, o guia refaz uma interseção e sugere outro sinal seguro.",
+      "gancho": "A visitante pode usar o caminho em outra sessão e trazer uma observação nova."
+    },
+    "referencias": [
+      {
+        "obra": "Metamorfoses, livro VIII (Ovídio)",
+        "ano": 8,
+        "observar": "O auxílio mnemônico permite voltar por um percurso intrincado."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gutenberg.org/cache/epub/26073/Met_VIII-XI.html",
+        "tipo": "obra-publica",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Metamorfoses, livro VIII, episódio do labirinto e auxílio de Ariadne. Texto mitológico em tradução antiga; não validar explicações históricas da edição como fatos."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Labirinto frustrante sem saída alternativa; copiar a sequência mítica como mistério real.",
+    "natureza": "cotidiano",
+    "tom": "descoberta",
+    "modalidade": [
+      "observacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "conhecimento",
+      "acesso"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "criacao"
+    ],
+    "tags": [
+      "lugar",
+      "memoria",
+      "acessibilidade",
+      "curiosidade"
+    ],
+    "aprendizagem": {
+      "ato": "Dar e compreender direções, organizar pontos em sequência.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 escolhe símbolos de referência; B1 narra percurso e retorno."
+    },
+    "compatCultural": {
+      "cabe": "Ruas acessíveis e roteiros públicos; os pontos devem vir do mapa do jogo.",
+      "cuidado": "Mito não é história documentada; não representar lugares sagrados ou tragédia como desafio."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Memória de percurso e apoio de outra pessoa.",
+      "nuncaCopiar": "Traduções modernas, ilustrações protegidas e visual de adaptações; sem reencenar o mito."
+    },
+    "homenagem": {
+      "gesto": "Ter uma pista que permite voltar ao ponto de partida.",
+      "transformacao": "Cartões de orientação de uma caminhada acessível, não fio físico nem labirinto.",
+      "limite": "Sem reproduzir personagens ou eventos do episódio."
+    }
+  },
+  {
+    "id": "bib-lugar-em-dois-tempos",
+    "nome": "Lugar em dois tempos",
+    "mecanismo": "Conhecer duas configurações do mesmo lugar cria contraste legível sem mudar de mapa. O jogador relaciona o passado ao presente por vestígios e relatos, sem reescrever eventos reais.",
+    "adaptacao": [
+      "Um quiosque fictício traz três desenhos originais de diferentes épocas de uso de uma praça, com datas e mudanças verificadas separadamente na camada de fatos; uma moradora quer organizar uma pequena conversa intergeracional."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Comparar elementos visíveis dos desenhos com a praça atual.",
+        "Ouvir dois relatos ficcionais rotulados e situá-los numa cronologia de fatos documentados."
+      ],
+      "recusa": "Visitar apenas o lugar atual.",
+      "falha": "Um elemento anacrônico no desenho didático leva a corrigir a legenda, deixando explícito que era uma reconstrução.",
+      "gancho": "Mais tarde, outra pessoa usa a mesma cronologia para relacionar mudanças no comércio."
+    },
+    "referencias": [
+      {
+        "obra": "Chrono Trigger",
+        "ano": 1995,
+        "observar": "Variações de um lugar em épocas distintas e eventos pequenos com personalidade."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://shmuplations.com/chronotrigger2/",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Compilação traduzida de entrevistas japonesas de 1995; Aoki discute mapas em épocas diferentes, diretores comentam personalidade dos diálogos e eventos menores."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Entrevistado lembra com afeto a atmosfera de festivais e atribui popularidade a eventos menores; opinião do criador, não amostra de jogadores.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Usar viagem temporal para modificar fato documentado; fazer nostalgia apagar conflitos e mudanças sociais.",
+    "natureza": "misterio",
+    "tom": "cultura",
+    "modalidade": [
+      "investigacao",
+      "observacao",
+      "audio"
+    ],
+    "duracao": "sessao",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "memoria"
+    ],
+    "requisito": [
+      "lugar",
+      "fonte"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "micro-historia",
+      "memoria",
+      "lugar",
+      "nostalgia"
+    ],
+    "aprendizagem": {
+      "ato": "Comparar épocas e reconhecer marcas temporais em depoimentos.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 escolhe antes/agora; B2 argumenta sobre mudança e permanência."
+    },
+    "compatCultural": {
+      "cabe": "Lugares reais com cronologia e descrições verificadas, desenhos originais.",
+      "cuidado": "Não recriar tragédias nem fingir que depoimentos inventados são memória real."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Contraste espacial através do tempo.",
+      "nuncaCopiar": "Viagem temporal, mapa, eras, personagens, sprites, trilha e diálogos de Chrono Trigger."
+    }
+  }
+]

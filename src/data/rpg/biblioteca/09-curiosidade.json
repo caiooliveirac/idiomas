@@ -1,0 +1,453 @@
+[
+  {
+    "id": "bib-conhecimento-e-chave",
+    "nome": "Conhecimento é chave",
+    "mecanismo": "Aprender uma regra sobre o lugar permite agir em outro contexto sem subir nível nem receber item obrigatório. A recompensa é poder usar o que descobriu.",
+    "adaptacao": [
+      "Uma marca direcional original de um circuito ficcional de exposições aparece em duas praças; entender sua legenda permite descobrir qual sala tem a próxima peça, sem marcador exato."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Observar a legenda e testar a regra em outro cartaz.",
+        "Pedir a um participante do circuito que demonstre um exemplo e escolher a rota."
+      ],
+      "recusa": "Deixar o circuito para outro dia; a visita comum continua livre.",
+      "falha": "Uma leitura invertida leva a um cartaz de exemplo do circuito que permite rever a hipótese.",
+      "gancho": "A mesma convenção reaparece em outro bairro com mensagem diferente."
+    },
+    "referencias": [
+      {
+        "obra": "Outer Wilds",
+        "ano": 2019,
+        "observar": "Progresso por conhecimento que habilita ações antes inacessíveis à compreensão."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://media.gdcvault.com/GDC+2021/beachum_gdc_2021(1).pdf#page=24",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Slides de Kelsey Beachum (2021): curiosidade, conhecimento como progresso, pistas, registros e evitar excesso de informação."
+      },
+      {
+        "url": "https://www.reddit.com/r/outerwilds/comments/1umfnyr/what_am_i_missing_i_want_to_like_this_game/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Discussão com jogadores que não se engajaram com a descoberta e sugestões de mudar de rota; URL normalizada para www.reddit.com (sujeita a login/anti-bot)."
+      }
+    ],
+    "evidencia": {
+      "positiva": "A palestra explica a intenção de oferecer conhecimento como valor para exploradores; não é medição de satisfação.",
+      "negativa": "No tópico de jogadores que não se engajaram, há relatos de desorientação e falta de impacto emocional.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Trancar conteúdo essencial atrás de adivinha ou proficiência; usar apenas um marcador com resposta.",
+    "natureza": "misterio",
+    "tom": "descoberta",
+    "modalidade": [
+      "investigacao",
+      "observacao",
+      "busca"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "acesso"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "pista",
+      "curiosidade",
+      "segredo",
+      "acessibilidade"
+    ],
+    "aprendizagem": {
+      "ato": "Interpretar orientação e transferir regra a outro contexto.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 escolhe seta e destino; B1 explica a regra em palavras."
+    },
+    "compatCultural": {
+      "cabe": "Circuitos fictícios com símbolos próprios; locais abertos e acessíveis.",
+      "cuidado": "Não inventar significado de sinalização pública real."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Conhecimento como capacidade de ação.",
+      "nuncaCopiar": "Planetas, loop, artefatos, escrita, mapa, puzzle e revelações de Outer Wilds."
+    }
+  },
+  {
+    "id": "bib-rede-de-pistas",
+    "nome": "Rede de pistas",
+    "mecanismo": "Uma pergunta aponta para várias fontes, e cada uma abre outra pergunta ou responde parte da anterior. Libertar a ordem de visita exige memória de descobertas e uma pista acionável por caminho.",
+    "adaptacao": [
+      "Um roteiro fictício de uma oficina de encadernação se dispersou em três fichas educativas de bairro: uma sobre material, outra sobre lugar, outra sobre prática. Entender duas já permite explicar a demonstração."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Começar pela ficha de material, perguntar sobre o local e inferir uso.",
+        "Começar pela conversa com mediador e usar uma ficha como evidência."
+      ],
+      "recusa": "Arquivar as perguntas sem fechar a visita.",
+      "falha": "Se um caminho não der informação suficiente, o diário sugere outra pergunta, não a resposta.",
+      "gancho": "A terceira ficha continua valendo como aprofundamento opcional."
+    },
+    "referencias": [
+      {
+        "obra": "Outer Wilds",
+        "ano": 2019,
+        "observar": "Estrutura não linear de mistérios menores e textos encontrados com pistas acionáveis."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://media.gdcvault.com/GDC+2021/beachum_gdc_2021(1).pdf#page=24",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Slides de Kelsey Beachum (2021): curiosidade, conhecimento como progresso, pistas, registros e evitar excesso de informação."
+      },
+      {
+        "url": "https://www.reddit.com/r/outerwilds/comments/1umfnyr/what_am_i_missing_i_want_to_like_this_game/",
+        "tipo": "relato-de-jogador",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Discussão com jogadores que não se engajaram com a descoberta e sugestões de mudar de rota; URL normalizada para www.reddit.com (sujeita a login/anti-bot)."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Relatos na discussão de Outer Wilds evidenciam dificuldade quando orientação é pouca; outros jogadores recomendam trocar de linha de investigação.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Corrente linear obrigatória disfarçada de rede; diário que só exibe coordenada final.",
+    "natureza": "misterio",
+    "tom": "misterio",
+    "modalidade": [
+      "investigacao",
+      "busca",
+      "conversa"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "memoria"
+    ],
+    "requisito": [
+      "fonte",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "pista",
+      "arquivo",
+      "curiosidade",
+      "acessibilidade"
+    ],
+    "aprendizagem": {
+      "ato": "Resumir descoberta e formular próxima pergunta.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 usa cartões de pergunta; B2 sintetiza evidências não sequenciais."
+    },
+    "compatCultural": {
+      "cabe": "Exposições, bairros e roteiros didáticos inventados.",
+      "cuidado": "Todos os fatos de ofício devem ser verificados; não induzir exploração de áreas restritas."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Pistas que se relacionam em ordem livre.",
+      "nuncaCopiar": "Mistério, nós, inscrições, interface de diário e soluções do original."
+    }
+  },
+  {
+    "id": "bib-a-pergunta-antes-da-missao",
+    "nome": "Pergunta antes da missão",
+    "mecanismo": "Um sinal perceptível faz nascer uma pergunta própria, antes de qualquer convite verbal. O jogador escolhe investigá-la; o texto vem depois e responde a uma curiosidade já formada.",
+    "adaptacao": [
+      "Na feira, duas silhuetas de sombra desenhadas num painel coincidem com um detalhe de fachada de ângulos diferentes. Quem nota pode perguntar por que o desenho é duplo."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Observar a fachada de locais seguros e comparar contorno.",
+        "Pedir à ilustradora explicação e escolher desenho correspondente."
+      ],
+      "recusa": "Passar pelo painel sem abrir missão.",
+      "falha": "Um contorno incompatível revela uma perspectiva diferente e dá pista de onde observar.",
+      "gancho": "Outro painel em lugar diferente brinca com uma convenção semelhante."
+    },
+    "referencias": [
+      {
+        "obra": "Outer Wilds",
+        "ano": 2019,
+        "observar": "Gatilhos visuais antes do texto, exploração voluntária."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://media.gdcvault.com/GDC+2021/beachum_gdc_2021(1).pdf#page=24",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Slides de Kelsey Beachum (2021): curiosidade, conhecimento como progresso, pistas, registros e evitar excesso de informação."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Marcador que mata a descoberta ou texto obrigatório antes de o jogador ter pergunta.",
+    "natureza": "misterio",
+    "tom": "misterio",
+    "modalidade": [
+      "observacao",
+      "investigacao",
+      "conversa"
+    ],
+    "duracao": "curto",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "conhecimento"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "curiosidade",
+      "ambiente",
+      "pista",
+      "segredo"
+    ],
+    "aprendizagem": {
+      "ato": "Descrever posição, semelhança e diferença.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2"
+      ],
+      "ajuste": "A0 compara desenho; A2 explica perspectiva com preposição."
+    },
+    "compatCultural": {
+      "cabe": "Fachadas visíveis de vias públicas, painel fictício.",
+      "cuidado": "Não reproduzir monumentos sagrados como brinquedo; sem invadir ou subir em estruturas."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Curiosidade provocada pelo cenário.",
+      "nuncaCopiar": "Sinais, eventos visuais, composição e puzzles da obra."
+    }
+  },
+  {
+    "id": "bib-marco-que-orienta",
+    "nome": "Marco que orienta",
+    "mecanismo": "Um ponto visível torna-se referência de navegação; descobrir o caminho a partir dele é uma ação, não deslocamento passivo marcado pela interface. A orientação deve ter alternativa acessível.",
+    "adaptacao": [
+      "Um vendedor fictício de gravuras explica que certo pátio de visita está na direção de uma torre visível; o mapa tem apenas indicações aproximadas e nomes de ruas reais curados."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Seguir as direções a partir da torre e confirmar em cruzamento.",
+        "Pedir percurso alternativo ao atendente e seguir mapa textual."
+      ],
+      "recusa": "Continuar o passeio sem buscar o pátio.",
+      "falha": "Se escolher rua errada, a placa indica novo ponto interessante e forma de retornar.",
+      "gancho": "A próxima orientação reutiliza a referência aprendida."
+    },
+    "referencias": [
+      {
+        "obra": "The Legend of Zelda: Breath of the Wild",
+        "ano": 2017,
+        "observar": "Landmarks e perspectiva visual dão autonomia de exploração."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gdcvault.com/play/1024562/Change-and-Constant-Breaking-Conventions-with-The-Legend-of-Zelda-Breath-of-the-Wild",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "parcial",
+        "nota": "Descrição da palestra dos diretores sobre quebra de convenções; não visto o vídeo completo."
+      },
+      {
+        "url": "https://www.nintendo.com/en-gb/News/2016/June/Nintendo-gives-players-unprecedented-freedom-of-adventure-in-The-Legend-of-Zelda-Breath-of-the-Wild-1113442.html",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Apresentação oficial de 2016: terreno e estruturas permitem orientar exploração sem caminho predeterminado."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Waypoint com trilha perfeita ou burlar acessos físicos na cidade.",
+    "natureza": "cotidiano",
+    "tom": "descoberta",
+    "modalidade": [
+      "observacao",
+      "busca",
+      "conversa"
+    ],
+    "duracao": "curto",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "acesso",
+      "conhecimento"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "interpretacao"
+    ],
+    "tags": [
+      "ambiente",
+      "lugar",
+      "acessibilidade",
+      "curiosidade"
+    ],
+    "aprendizagem": {
+      "ato": "Dar direções e confirmar pontos de referência.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 segue símbolos acessíveis; B1 descreve rota a outra pessoa."
+    },
+    "compatCultural": {
+      "cabe": "Acessos públicos confirmados de qualquer cidade.",
+      "cuidado": "Não escalar monumento real, oferecer rota sem degraus quando pertinente."
+    },
+    "confianca": "media",
+    "direitos": {
+      "inspira": "Orientação por paisagem e escolha de caminho.",
+      "nuncaCopiar": "Torres de mapa, santuários, símbolos, vistas, objetos e música de Zelda."
+    },
+    "homenagem": {
+      "gesto": "Ver algo curioso ao longe e decidir caminhar até lá.",
+      "transformacao": "Uma torre real vista da rua ajuda a localizar pátio de uma exposição fictícia.",
+      "limite": "Sem estrutura, símbolo, som nem quebra-cabeça da franquia."
+    }
+  },
+  {
+    "id": "bib-ambiente-com-estado",
+    "nome": "Ambiente com estado",
+    "mecanismo": "Elementos do espaço mudam de significado conforme a condição presente; observar e experimentar uma ação segura revela uma regra. Variar a condição produz novidade, não sequência fixa.",
+    "adaptacao": [
+      "Numa oficina fictícia de papel, um painel de teste tem recortes que ficam legíveis de acordo com o lado iluminado. A artesã quer descobrir como escrever instruções para visitantes."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Observar amostras sob luz prevista e descrever qual ficou legível.",
+        "Ouvir a demonstração e reorganizar cartões de etapas sem manipular o painel."
+      ],
+      "recusa": "Assistir ao painel explicativo pronto depois.",
+      "falha": "Uma tentativa ilegível leva a testar contraluz e acrescentar uma nota acessível.",
+      "gancho": "Outra exposição reutiliza a regra com um material diferente."
+    },
+    "referencias": [
+      {
+        "obra": "Genshin Impact",
+        "ano": 2020,
+        "observar": "Mecanismos de exploração relacionados a estados de elementos ambientais."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://blog.playstation.com/2025/08/29/genshin-impact-version-luna-i-song-of-the-welkin-moon-segue-launches-september-10/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Texto do diretor técnico da HoYoverse sobre estados e propriedades ambientais que permitem resolver problemas e descobrir rotas (2025)."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Puzzle copiado de ativação de elementos, ou exigir precisão física e punir tentativa.",
+    "natureza": "cotidiano",
+    "tom": "ciencia",
+    "modalidade": [
+      "observacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "oficio"
+    ],
+    "requisito": [
+      "objeto",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "criacao"
+    ],
+    "tags": [
+      "ambiente",
+      "pista",
+      "curiosidade",
+      "falha-produtiva"
+    ],
+    "aprendizagem": {
+      "ato": "Explicar causa, condição e resultado.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 combina luz/escuro; B2 formula instrução condicional."
+    },
+    "compatCultural": {
+      "cabe": "Oficinas e exposições supervisionadas; materiais seguros.",
+      "cuidado": "Não misturar magia com tradição real; usar só ações acessíveis e sem risco."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Mudança contextual observável e experimentação.",
+      "nuncaCopiar": "Monumentos elementais, criaturas, símbolos, puzzles, mapa e elementos visuais de Genshin."
+    }
+  }
+]

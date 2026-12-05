@@ -1,0 +1,353 @@
+[
+  {
+    "id": "bib-horario-com-sentido",
+    "nome": "Horário com sentido",
+    "mecanismo": "Rotina prática cria ocasião de interação: a necessidade aparece porque a pessoa está fazendo algo naquele momento. A agenda tem que oferecer pistas e substitutos, não espera ociosa.",
+    "adaptacao": [
+      "Antes de abrir sua banca, uma florista fictícia precisa escolher ordem de exposição; depois do meio-dia, pode explicar o que vendeu e por quê."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ajudar com nomes e disposição durante preparação.",
+        "Conversar depois e montar legenda com o que aprendeu."
+      ],
+      "recusa": "Realizar só compra ou cumprimento.",
+      "falha": "Se ela já tiver fechado, um aviso autorizado indica quando procurar a associação.",
+      "gancho": "No retorno, a banca mostra consequência da organização."
+    },
+    "referencias": [
+      {
+        "obra": "Shenmue",
+        "ano": 1999,
+        "observar": "Rotinas de moradores como parte da vida de uma cidade simulada."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.gamedeveloper.com/design/yu-suzuki-recounts-the-making-of-i-shenmue-i-",
+        "tipo": "GDC",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Relato da palestra do criador no GDC 2014: rotinas de NPCs, ritmo variado e problemas de implementação."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Esperar horas por NPC, cidade vazia por todos seguirem a mesma rotina.",
+    "natureza": "cotidiano",
+    "tom": "cotidiano",
+    "modalidade": [
+      "conversa",
+      "observacao",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "incidente",
+    "payoff": [
+      "vinculo",
+      "oficio"
+    ],
+    "requisito": [
+      "calendario",
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "prioridade"
+    ],
+    "tags": [
+      "calendario",
+      "cidade-hub",
+      "oficio",
+      "acessibilidade"
+    ],
+    "aprendizagem": {
+      "ato": "Perguntar horário, ordenar tarefas e descrever estoque.",
+      "cefr": [
+        "A0",
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A0 escolhe relógio/figura; B1 propõe sequência."
+    },
+    "compatCultural": {
+      "cabe": "Comércio ficcional e calendário simulado.",
+      "cuidado": "Não declarar horário real sem confirmar; sem punição por não estar online."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Agenda significativa de NPC.",
+      "nuncaCopiar": "Cidade, personagens, diálogos, calendário e missões de Shenmue."
+    }
+  },
+  {
+    "id": "bib-comico-e-competente",
+    "nome": "Cômico e competente",
+    "mecanismo": "Um personagem leva a própria atividade a sério, mas um detalhe trivial subverte a situação. A melhor piada preserva a competência e o respeito do NPC, e deixa espaço para parceria.",
+    "adaptacao": [
+      "Um especialista fictício em sinais da cidade inaugura um pequeno clube: preparou cerimônia solene para descobrir de quem são os guarda-chuvas esquecidos, mas todas as etiquetas foram feitas da mesma cor."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ajudar a combinar descrições de estampas e donos consentidos.",
+        "Criar ficha visual para retirada sem divulgar dados pessoais."
+      ],
+      "recusa": "Assistir à abertura e deixar o clube organizar-se.",
+      "falha": "Uma combinação não confirmada vira guarda temporária identificada, com explicação da regra.",
+      "gancho": "Noutra chuva, o clube retorna com etiquetas melhores."
+    },
+    "referencias": [
+      {
+        "obra": "Final Fantasy XIV: A Realm Reborn",
+        "ano": 2013,
+        "observar": "Histórias paralelas recorrentes de investigação e figura exagerada."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/3cfad29b51fcad14f3665c54b843d5232ab63217",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Anúncio oficial de 2013 sobre histórias paralelas e retorno de investigador cômico."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Humor que depende de conhecer outra obra ou ridiculariza uma profissão.",
+    "natureza": "recorrente",
+    "tom": "humor",
+    "modalidade": [
+      "conversa",
+      "investigacao",
+      "producao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "vinculo",
+      "memoria"
+    ],
+    "requisito": [
+      "lugar"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "criacao"
+    ],
+    "tags": [
+      "reencontro",
+      "nostalgia",
+      "objeto"
+    ],
+    "aprendizagem": {
+      "ato": "Descrever características, perguntar propriedade, confirmar identidade.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "ajuste": "A1 aponta cores e padrões; B1 formula critérios de retirada."
+    },
+    "compatCultural": {
+      "cabe": "Clube e achados e perdidos fictícios; atividade de baixo risco.",
+      "cuidado": "Não expor dados reais nem atribuir comportamento cômico a nacionalidade."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Investigador entusiasmado e cadência de retorno.",
+      "nuncaCopiar": "Detetive, ajudantes, poses, cenas e diálogos do MMORPG."
+    },
+    "homenagem": {
+      "gesto": "Cerimônia excessivamente solene para um assunto minúsculo.",
+      "transformacao": "Clube de achados e perdidos com etiquetas e procedimento consentido.",
+      "limite": "Sem figurino, pose, bordão ou sequência reconhecível do original."
+    }
+  },
+  {
+    "id": "bib-viagem-com-motivo",
+    "nome": "Viagem com motivo",
+    "mecanismo": "O itinerário é parte da aventura: escolhas de caminho mudam pessoas e informações disponíveis. A volta tem um propósito próprio e nunca depende de uma janela única.",
+    "adaptacao": [
+      "Uma gráfica fictícia de Freiburg quer comparar dois termos de encadernação com um contato de outra região já disponível no jogo; se não houver viagem implementada, recebe mensagem autorizada do contato."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Visitar contato e reformular sua explicação no idioma local.",
+        "Pedir uma descrição escrita com imagem original e comparar junto à gráfica."
+      ],
+      "recusa": "Guardar a indicação no diário sem viajar.",
+      "falha": "Uma variante regional não prevista abre conversa de comparação com outro profissional.",
+      "gancho": "De volta, a ficha registra de onde veio cada termo e sugere próximo contato."
+    },
+    "referencias": [
+      {
+        "obra": "80 Days",
+        "ano": 2014,
+        "observar": "Consequências e histórias próprias de diferentes itinerários."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.inklestudios.com/2014/04/15/so-what-is-eighty-days",
+        "tipo": "apresentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Blog de desenvolvimento da inkle sobre escolhas de itinerário, personagens e consequências em viagem."
+      },
+      {
+        "url": "https://www.inklestudios.com/80days/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Página oficial com descrição e excertos de críticas; seleção promocional, não amostra independente."
+      }
+    ],
+    "evidencia": {
+      "positiva": "A página do estúdio reproduz críticas favoráveis à agência narrativa; seleção promocional, sem inferir recepção geral.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Viagem como caminhada de ida e volta sem interação; perda permanente por atraso.",
+    "natureza": "recorrente",
+    "tom": "descoberta",
+    "modalidade": [
+      "conversa",
+      "investigacao",
+      "producao"
+    ],
+    "duracao": "varios-capitulos",
+    "ritmo": "episodico",
+    "payoff": [
+      "conhecimento",
+      "acesso"
+    ],
+    "requisito": [
+      "lugar",
+      "oficio"
+    ],
+    "tipoEscolha": [
+      "multirrota",
+      "interpretacao"
+    ],
+    "tags": [
+      "viagem",
+      "oficio",
+      "comunidade",
+      "multirrota"
+    ],
+    "aprendizagem": {
+      "ato": "Pedir informação em outro registro ou idioma e comparar variantes.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 usa cartões e glosas no idioma ativo; B2 relata diferença sem misturar evidência por idioma."
+    },
+    "compatCultural": {
+      "cabe": "Somente regiões habilitadas, rotas de retorno garantidas.",
+      "cuidado": "Não importar geografia ficcional ou exotizar países; descrição local verificada."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Itinerário vivido e encontros não mecânicos.",
+      "nuncaCopiar": "Rotas, falas, personagens e eventos da adaptação moderna de 80 Days."
+    }
+  },
+  {
+    "id": "bib-traducao-revisavel",
+    "nome": "Tradução revisável",
+    "mecanismo": "Uma interpretação vale como hipótese operacional até receber nova evidência. A tradução equivocada não bloqueia história: muda a pergunta que será feita e torna a revisão significativa.",
+    "adaptacao": [
+      "Uma curadora fictícia dispõe de dois cartões de inventário didáticos originais; uma abreviação em idioma-alvo parece indicar material, mas também pode indicar a sala."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Comparar o mesmo termo em outro cartão e testar sua função.",
+        "Perguntar a um falante ficcional por exemplo de uso e registrar a revisão."
+      ],
+      "recusa": "Guardar o campo como não traduzido.",
+      "falha": "A primeira interpretação conduz à sala errada, onde há um cartão de exemplo que corrige a hipótese.",
+      "gancho": "Outro cartão permite usar a palavra aprendida num contexto novo."
+    },
+    "referencias": [
+      {
+        "obra": "Heaven’s Vault",
+        "ano": 2019,
+        "observar": "Interpretação linguística altera percurso; erro pode conduzir a nova hipótese."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.inklestudios.com/heavensvault/",
+        "tipo": "documentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Apresentação oficial: tradução e interpretação de inscrições podem alterar rumo da narrativa."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Traduzir como teste binário ou inventar significado histórico e apresentá-lo como fato.",
+    "natureza": "misterio",
+    "tom": "descoberta",
+    "modalidade": [
+      "investigacao",
+      "producao",
+      "conversa"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento"
+    ],
+    "requisito": [
+      "objeto"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "pista",
+      "falha-produtiva",
+      "ambiguidade",
+      "arquivo"
+    ],
+    "aprendizagem": {
+      "ato": "Interpretar abreviação por contexto, reformular e justificar mudança.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 usa contexto visual; B2 compara hipótese semântica e exemplo."
+    },
+    "compatCultural": {
+      "cabe": "Documentos didáticos originais em idioma-alvo.",
+      "cuidado": "Usar abreviações plausíveis verificadas; não decifrar escrita sagrada como brincadeira."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Tradução como ação narrativa sob incerteza.",
+      "nuncaCopiar": "Alfabeto inventado, personagens, artefatos, mistérios e cenas de Heaven’s Vault."
+    }
+  }
+]

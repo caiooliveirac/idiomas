@@ -1,0 +1,469 @@
+[
+  {
+    "id": "bib-fotografia-sem-data",
+    "nome": "Fotografia sem data",
+    "mecanismo": "Um objeto concreto permite situar um problema histórico sem exigir decorar datas. Traços visíveis e fontes independentes transformam a conclusão em descoberta conquistada.",
+    "adaptacao": [
+      "Uma curadora fictícia traz um desenho original que simula uma fotografia antiga sem data. O enquadramento do Martinstor permite discutir se seria anterior ou posterior à ampliação documentada."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Comparar o detalhe arquitetônico com imagem autorizada do acervo e anotar intervalo.",
+        "Descrever a imagem à mediadora e verificar uma cronologia de alterações já curada."
+      ],
+      "recusa": "A curadora conserva a ficha como não datada.",
+      "falha": "Se o desenho for ambíguo, registrar duas hipóteses e pedir descrição de acervo, sem fabricar certeza.",
+      "gancho": "Uma segunda imagem fictícia pode aparecer com outra pista visível."
+    },
+    "referencias": [
+      {
+        "obra": "Kingdom Come: Deliverance",
+        "ano": 2018,
+        "observar": "Topografia e arquitetura ancoram a ficção em referências documentadas."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://actaludologica.com/from-chronicles-to-quests-integrating-historical-sources-into-the-digital-games-kingdom-come-deliverance/",
+        "tipo": "estudo",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Pravdová e Cihlářová (2025): entrevistas e pesquisa histórica; distinção entre autenticidade e compromissos jogáveis."
+      },
+      {
+        "url": "https://actaludologica.com/wp-content/uploads/2025/12/AL_2025-8-2_Study-4_Pravdova-Cihlarova.pdf",
+        "tipo": "estudo",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Artigo completo consultado, especialmente autenticidade narrativa e simplificação de tempo/espaço; não é pesquisa de satisfação."
+      },
+      {
+        "url": "https://visit.freiburg.de/en/stadterlebnis-freiburg",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Percurso turístico descreve Martinstor e ampliação do início do século XX; conferir datas finas no acervo."
+      },
+      {
+        "url": "https://stadtarchiv.freiburg.de/actaproweb/index.xhtml",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Sistema de informações do Stadtarchiv: descrições públicas de fundos; registros individuais limitados, sem reproduções digitalizadas ou transcrições de autos na base pública."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Enigma que exige conhecimento externo ou trata uma data inventada como fato.",
+    "natureza": "misterio",
+    "tom": "cultura",
+    "modalidade": [
+      "investigacao",
+      "observacao",
+      "conversa"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "colecao"
+    ],
+    "requisito": [
+      "fonte",
+      "lugar",
+      "objeto"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "arquivo",
+      "pista",
+      "micro-historia",
+      "lugar"
+    ],
+    "aprendizagem": {
+      "ato": "Descrever uma fotografia, comparar antes e depois, estimar data.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 escolhe configuração da torre; B2 argumenta com duas fontes."
+    },
+    "compatCultural": {
+      "cabe": "Monumentos com mudanças documentadas; consultar fatos curados e direitos.",
+      "cuidado": "Imagem, personagem e mistério são ficção; data e descrição precisam vir da camada factual. O índice do arquivo não fornece necessariamente fotografias digitalizadas; se necessário, usar descrição curada ou imagem licenciada separadamente."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Objeto cotidiano como janela para história.",
+      "nuncaCopiar": "Locações ficcionais, personagens, missões e imagens do jogo."
+    }
+  },
+  {
+    "id": "bib-ficcao-nas-lacunas",
+    "nome": "Ficção nas lacunas",
+    "mecanismo": "Fatos estabelecem o chão da aventura, enquanto questões sem resposta documental dão espaço à invenção rotulada. Não ocupar uma lacuna com falsa certeza.",
+    "adaptacao": [
+      "Um caderno inventado de uma costureira traz anotação de entrega num endereço realmente existente; a personagem tenta identificar quem recebeu a peça, sem vincular nomes históricos reais."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Ler o trecho ficcional e comparar com descrição de ofícios do bairro.",
+        "Consultar a curadora para formular duas histórias possíveis, claramente inventadas."
+      ],
+      "recusa": "Deixar a anotação sem resposta.",
+      "falha": "Um detalhe contradiz a cronologia; corrigir a hipótese e preservar o fato documentado.",
+      "gancho": "O caderno ganha nota de curadoria, nunca um fato novo sobre pessoa real."
+    },
+    "referencias": [
+      {
+        "obra": "Kingdom Come: Deliverance",
+        "ano": 2018,
+        "observar": "Narrativa ficcional desenvolvida onde a documentação deixa espaços."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://actaludologica.com/from-chronicles-to-quests-integrating-historical-sources-into-the-digital-games-kingdom-come-deliverance/",
+        "tipo": "estudo",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Pravdová e Cihlářová (2025): entrevistas e pesquisa histórica; distinção entre autenticidade e compromissos jogáveis."
+      },
+      {
+        "url": "https://actaludologica.com/wp-content/uploads/2025/12/AL_2025-8-2_Study-4_Pravdova-Cihlarova.pdf",
+        "tipo": "estudo",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Artigo completo consultado, especialmente autenticidade narrativa e simplificação de tempo/espaço; não é pesquisa de satisfação."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Misturar tradição, hipótese e fato; fazer ficção parecer registro de arquivo.",
+    "natureza": "misterio",
+    "tom": "cultura",
+    "modalidade": [
+      "investigacao",
+      "producao"
+    ],
+    "duracao": "sessao",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento"
+    ],
+    "requisito": [
+      "fonte",
+      "objeto"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "criacao"
+    ],
+    "tags": [
+      "micro-historia",
+      "arquivo",
+      "ambiguidade"
+    ],
+    "aprendizagem": {
+      "ato": "Distinguir fato, possibilidade e invenção ao relatar.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "ajuste": "A2 usa rótulos e verbos simples; C1 discute limite documental."
+    },
+    "compatCultural": {
+      "cabe": "Situações de história social local.",
+      "cuidado": "Nunca atribuir dolo, violência ou eventos inventados a pessoas reais."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Ficção que respeita fronteiras do registro.",
+      "nuncaCopiar": "Personagens, mapas, enredos e representação visual da Boêmia da obra."
+    }
+  },
+  {
+    "id": "bib-micro-historia-do-objeto",
+    "nome": "Micro-história do objeto",
+    "mecanismo": "Uma atividade banal revela relações sociais e mudanças de época por meio de um artefato particular. O jogador formula perguntas sobre o cotidiano em vez de receber uma narrativa de grandes eventos.",
+    "adaptacao": [
+      "Uma bibliotecária fictícia organiza mostruário didático de medidas e embalagens antigas (modelos inventados). Um rótulo recebe duas interpretações sobre unidade de medida."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Conferir o significado em fonte catalogada de época.",
+        "Entrevistar uma mediadora sobre uso e escrever legenda diferenciando o modelo da peça real."
+      ],
+      "recusa": "Visitar sem participar da pesquisa.",
+      "falha": "Se o termo tiver variantes regionais, registrar as duas e investigar a origem do registro.",
+      "gancho": "Um modelo posterior traz comparação com medida atual."
+    },
+    "referencias": [
+      {
+        "obra": "Pentiment",
+        "ano": 2022,
+        "observar": "Micro-história e atenção a vidas ordinárias, leitura de fontes."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://www.youtube.com/watch?v=EQZWcMo_m0w",
+        "tipo": "apresentacao",
+        "acessoEm": "2026-12-05",
+        "acesso": "indexada",
+        "nota": "Página do vídeo não abriu; título e descrição indexados indicam conferência de Josh Sawyer sobre micro-história. Uso só como índice, apoiado pela entrevista transcrita."
+      },
+      {
+        "url": "https://mittelalter.hypotheses.org/files/2024/08/Beiheft04_02_van_Beek-Haasis_Interview-Sawyer_final.pdf",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Transcrição de entrevista acadêmica de 2023 com Josh Sawyer sobre pesquisa, literatura e história em Pentiment."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Na entrevista transcrita, um dos pesquisadores relata sua experiência de jogar e usar o jogo em aula, com reação favorável dos alunos.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "A apresentação indicada só foi indexada; confiança baixa mesmo com entrevista complementar. O relato de aula não é amostra de jogadores."
+    },
+    "antipadrao": "Transformar história em quiz de datas ou atribuir costumes a um povo inteiro.",
+    "natureza": "misterio",
+    "tom": "cultura",
+    "modalidade": [
+      "investigacao",
+      "conversa",
+      "observacao"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento"
+    ],
+    "requisito": [
+      "fonte",
+      "objeto"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "micro-historia",
+      "arquivo",
+      "oficio",
+      "pista"
+    ],
+    "aprendizagem": {
+      "ato": "Interpretar termo antigo e explicar diferença de significado.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "ajuste": "A2 escolhe entre unidades ilustradas; C1 compara rótulos e ressalvas."
+    },
+    "compatCultural": {
+      "cabe": "Museus, arquivos e feiras com fontes sobre práticas materiais.",
+      "cuidado": "O vídeo indicado não abriu: a descrição foi indexada, a entrevista textual consultada. Verificar qualquer prática local na camada de fatos."
+    },
+    "confianca": "baixa",
+    "direitos": {
+      "inspira": "Escala pequena, contexto material, perguntas históricas.",
+      "nuncaCopiar": "Personagens, estilo gráfico de manuscrito, cenas e mistérios de Pentiment."
+    }
+  },
+  {
+    "id": "bib-fontes-que-discordam",
+    "nome": "Fontes que discordam",
+    "mecanismo": "Testemunho e documento podem não falar da mesma coisa. Um mistério justo permite comparar datas, perspectiva e intenção, inclusive manter duas versões se a evidência não decidir.",
+    "adaptacao": [
+      "Duas narrativas fictícias divergem sobre a origem de um apelido de uma banca. O arquivo tem uma menção antiga ao lugar, mas não prova nenhuma lembrança."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Comparar quem viu cada situação e em que época.",
+        "Produzir ficha com duas versões e marcar o que o documento efetivamente sustenta."
+      ],
+      "recusa": "Registrar apenas que existem versões diferentes.",
+      "falha": "Se o jogador confundir data de registro com a do evento, a curadora explica e propõe intervalo.",
+      "gancho": "Outro depoimento voluntário pode completar uma ficha futura."
+    },
+    "referencias": [
+      {
+        "obra": "Pentiment",
+        "ano": 2022,
+        "observar": "Interpretação de vozes e escolhas diante de história incompleta."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://mittelalter.hypotheses.org/files/2024/08/Beiheft04_02_van_Beek-Haasis_Interview-Sawyer_final.pdf",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Transcrição de entrevista acadêmica de 2023 com Josh Sawyer sobre pesquisa, literatura e história em Pentiment."
+      },
+      {
+        "url": "https://actaludologica.com/wp-content/uploads/2025/12/AL_2025-8-2_Study-4_Pravdova-Cihlarova.pdf",
+        "tipo": "estudo",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Artigo completo consultado, especialmente autenticidade narrativa e simplificação de tempo/espaço; não é pesquisa de satisfação."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Exigir acusação ou resposta única quando o material é inconclusivo.",
+    "natureza": "misterio",
+    "tom": "dilema",
+    "modalidade": [
+      "investigacao",
+      "conversa",
+      "producao"
+    ],
+    "duracao": "sessao",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento",
+      "memoria"
+    ],
+    "requisito": [
+      "fonte"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "dilema"
+    ],
+    "tags": [
+      "arquivo",
+      "micro-historia",
+      "ambiguidade",
+      "pista"
+    ],
+    "aprendizagem": {
+      "ato": "Atribuir versão a fonte e formular dúvida.",
+      "cefr": [
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "ajuste": "A2 usa cartões de quem/quando; B2 e C1 qualificam informação e discordância."
+    },
+    "compatCultural": {
+      "cabe": "História oral e acervos, com pessoas inventadas.",
+      "cuidado": "Não colocar palavra falsa na boca de testemunha real; não relativizar fato bem documentado."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Pluralidade de perspectivas e limite de prova.",
+      "nuncaCopiar": "Acusações, obras gráficas, personagens e escolhas narrativas de Pentiment."
+    }
+  },
+  {
+    "id": "bib-margem-do-documento",
+    "nome": "Margem do documento",
+    "mecanismo": "Um elemento periférico (marca, anotação, rasura) adquire sentido quando relacionado ao uso do documento. A descoberta muda uma interpretação, não obriga decifrar um código arbitrário.",
+    "adaptacao": [
+      "Um fac-símile didático original traz duas marcas de revisão numa ficha de empréstimo fictícia; uma mediadora pede distinguir anotação posterior e texto original."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Comparar posição, formato e sequência das anotações.",
+        "Pedir explicação de procedimentos arquivísticos adequados e descrever o resultado."
+      ],
+      "recusa": "Marcar a margem como não analisada.",
+      "falha": "Se a escrita não puder ser lida, usar a transcrição autorizada e registrar incerteza.",
+      "gancho": "A próxima ficha usa a distinção para reconhecer uma alteração."
+    },
+    "referencias": [
+      {
+        "obra": "Pentiment",
+        "ano": 2022,
+        "observar": "Cultura escrita e materialidade de manuscritos como contexto."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://mittelalter.hypotheses.org/files/2024/08/Beiheft04_02_van_Beek-Haasis_Interview-Sawyer_final.pdf",
+        "tipo": "entrevista",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Transcrição de entrevista acadêmica de 2023 com Josh Sawyer sobre pesquisa, literatura e história em Pentiment."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Texto ilegível usado como barreira linguística; copiar manuscrito ou fonte tipográfica protegida.",
+    "natureza": "misterio",
+    "tom": "descoberta",
+    "modalidade": [
+      "investigacao",
+      "observacao",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "investigativo",
+    "payoff": [
+      "conhecimento"
+    ],
+    "requisito": [
+      "objeto",
+      "fonte"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "arquivo",
+      "pista",
+      "curiosidade",
+      "acessibilidade"
+    ],
+    "aprendizagem": {
+      "ato": "Identificar conectores temporais e explicar revisão textual.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 distingue setas e notas curtas; B2 descreve camadas do documento."
+    },
+    "compatCultural": {
+      "cabe": "Acervos e materiais didáticos com direitos e procedência conhecidos.",
+      "cuidado": "Não manipular documentos frágeis; fac-símile ficcional deve ter rótulo."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Materialidade da escrita enquanto pista.",
+      "nuncaCopiar": "Estética tipográfica, manuscritos representados, diálogos e cenas da obra."
+    }
+  }
+]

@@ -1,5 +1,6 @@
 // Residentes de Freiburg (frente "calendário, festivais e cidade viva", DC-5 categorias de NPC, RPG-03).
-// Os âncoras (Brandt, Sommer, Keller…) têm histórias. Os residentes não têm quest: são a cidade em volta.
+// Os âncoras (Brandt, Sommer, Keller…) têm histórias fixas. Residentes são a cidade em volta;
+// o Diretor pode propor encontros ocasionais com eles pelo mesmo id, sem lhes dar quest permanente.
 // Cada um tem rotina (onde está a cada hora, pelo relógio do aparelho) e frases que o jogador ouve ao
 // passar, em alemão de verdade, com resumo em português. Em festival a conversa muda: no mercado de Natal
 // a florista vende ramos de pinheiro, na Fasnet o aposentado lembra quando corria de Narr.
@@ -31,7 +32,7 @@ export const RESIDENTES: Residente[] = [
     id: 'cidade-res-schaefer', nome: 'Paul Schäfer', papel: 'cuida dos Bächle para a prefeitura',
     rotina: rot('cidade-res-schaefer', [{ dias: UTEIS, de: '07:00', ate: '15:00', lugar: 'gerberau', faz: 'tirando folhas do Bächle com um rodo' }]),
     falas: [
-      { de: 'Vorsicht, nicht reintreten! Wer ins Bächle tritt, heiratet einen Freiburger.', pt: 'Cuidado, não pise! Quem pisa no Bächle casa com alguém de Freiburg.' },
+      { de: 'Vorsicht, nicht reintreten! Ein alter Spruch sagt: Wer ins Bächle tritt, heiratet jemanden aus Freiburg.', pt: 'Cuidado, não pise! Um dito popular diz: quem pisa no Bächle casa com alguém de Freiburg.' },
       { de: 'Jeden Morgen hole ich hier Blätter raus. Im Herbst sind es ganze Säcke.', pt: 'Toda manhã eu tiro folhas daqui. No outono são sacos inteiros.' },
       { de: 'Das Wasser kommt aus der Dreisam. Wussten Sie das?', pt: 'A água vem do rio Dreisam. Você sabia?' },
       { de: 'Bei der Fasnet finde ich hier morgens Konfetti und Glöckchen.', pt: 'Na Fasnet eu acho confete e sininhos aqui de manhã.', evento: 'fasnet' },
