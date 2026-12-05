@@ -146,5 +146,56 @@
         "questAlternative": "testar-painel-so"
       }
     }
-  ]
+  ],
+  "historiaLocal": {
+    "_nota": "Casos de design de ../historia-cao-vizinho.md. O arco do quadro acima continua sendo um exemplo independente. A associação do vizinho a Herr Meier é provisória.",
+    "name": "Herr Meier",
+    "sharedArcFixture": "bond-cao.exemplo.json",
+    "arc": {"id": "um-banco-na-praca", "version": 1},
+    "eligibleMemoryFactIds": ["volta-acompanhada", "conversa-no-banco", "reencontro-combinado", "convites-futuros-combinados", "banca-em-uso"],
+    "cases": [
+      {
+        "id": "meier-recebe-jogador-sem-companhia-do-cao",
+        "setup": {"chapter": "volta-da-banca", "playerAccepted": true, "guardianAccepted": true, "animalReady": false},
+        "expect": {"companionState": "at_home", "alternative": "conversar-no-banco", "memoryFactAfterConversation": "conversa-no-banco"}
+      },
+      {
+        "id": "meier-recusa-banco-e-propoe-porta",
+        "setup": {"chapter": "combinar-reencontro", "guardianAtStall": true, "requestedPlace": "banco"},
+        "expect": {"requestState": "declined", "reasonFact": "banca-em-uso", "newOffer": "conversar-na-porta", "playerCanDecline": true}
+      },
+      {
+        "id": "jogador-recusa-sem-revogar-vinculo",
+        "setup": {"chapter": "combinar-reencontro"},
+        "action": "recusar-reencontro",
+        "expect": {"requestState": "declined", "consentPlayer": "accepted", "alternative": "fechar-volta", "placeStillAvailable": "banco"}
+      },
+      {
+        "id": "limite-definitivo-de-convite",
+        "setup": {"chapter": "fechar-volta"},
+        "action": "recusar-convites-futuros",
+        "expect": {"boundary": "definitive", "newEquivalentInvites": 0, "retainPublicBoardAccess": true}
+      },
+      {
+        "id": "ausencia-com-pedido-aceito",
+        "setup": {"chapter": "combinar-reencontro", "requestState": "accepted", "elapsedRealDaysEach": [1, 7, 60]},
+        "expect": {"clockPaused": true, "advanceTicks": 0, "requestState": "accepted", "snapshotUnchanged": true, "recapAvailable": true}
+      },
+      {
+        "id": "revogar-vinculos-durante-acompanhamento",
+        "setup": {"chapter": "combinar-reencontro", "companionState": "accompanying", "requestState": "accepted"},
+        "action": "desligar-vinculos-nas-preferencias",
+        "expect": {
+          "consentPlayer": "revoked",
+          "requestState": "cancelled",
+          "newInvites": 0,
+          "companionState": "at_home",
+          "retainMemories": true,
+          "retainPublicBoardAccess": true,
+          "alternative": "fechar-volta",
+          "reenableRequiresNewConsent": true
+        }
+      }
+    ]
+  }
 }
