@@ -211,6 +211,11 @@ export const novaVisita1845 = (def: QuestDef, level: PilotLevel): Visita1845 => 
   run: start(def), level, inv: emptyInventory(), prov: {}, revisao: 0,
 })
 
+/** Visita nova depois de um desfecho: recomeça o passo e a bolsa local (o documento volta a ser ganho uma vez só),
+ *  mantendo a revisão do save. Serve a quem fechou pela rota gratuita e depois treinou o ofício. */
+export const revisitar1845 = (def: QuestDef, visita: Visita1845, level: PilotLevel): Visita1845 =>
+  visita.run.terminada ? { ...novaVisita1845(def, level), revisao: visita.revisao } : visita
+
 export const opcoes1845 = (def: QuestDef, visita: Visita1845, ctx: Ctx = {}) =>
   options(def, visita.run, visita.inv, ctx).filter(({ edge }) => edge.id !== AJUDA_ID && edge.id !== ACOES_1845_OFICIO.encaminharAjuda)
 

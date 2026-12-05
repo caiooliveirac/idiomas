@@ -13,7 +13,7 @@ import { validate } from '../validate'
 import {
   ACOES_1845 as A, CANHOTO_1845, FONTES_1845, NOS_1845 as N, PISTAS_1845,
   QUEST_1845, REGISTRO_1845, VISITA_1845_PATH, acaoVisita1845, evento1845,
-  loadVisita1845, novaVisita1845, opcoes1845, quest1845, saveVisita1845, type Visita1845,
+  loadVisita1845, novaVisita1845, opcoes1845, quest1845, revisitar1845, saveVisita1845, type Visita1845,
 } from './historia-1845'
 import {
   ACOES_1845_OFICIO as AO, DICA_TREINO_1845, ERRO_1845_OFICIO, EXTRATO_1845, LUGAR_ARQUIVO_LENZ,
@@ -346,6 +346,33 @@ describe('Peça de ofício no capítulo de 1845 (#301)', () => {
     }
     expect(FATO_1845_OFICIO.url).toContain('wikipedia.org/wiki/Freiburg_(Breisgau)_Hauptbahnhof')
     expect(FATO_1845_OFICIO.fonte).toMatch(/secundária/)
+  })
+
+  it('revisão #311: quem fechou pela rota gratuita visita de novo depois de treinar e chega ao livro de carga, sem documento nem evento em dobro', async () => {
+    let v = acaoVisita1845(def, entra('A0'), A.acompanhar, {}, agora)
+    v = acaoVisita1845(def, v, A.anotarObservacao, {}, agora)
+    v = acaoVisita1845(def, v, A.guardar, {}, agora)
+    v = acaoVisita1845(def, v, 'historia-1845-retornar-deposito', {}, agora)
+    expect(v.run.terminada).toBe(true)
+    expect(evento1845(v)).toBeNull()
+    const salva = (await saveVisita1845(def, v)).visita
+
+    const emAndamento = entra('A0')
+    expect(revisitar1845(def, emAndamento, 'A0')).toBe(emAndamento) // só depois de um desfecho
+    const nova = revisitar1845(def, salva, 'A0')
+    expect(nova).toMatchObject({ run: { no: def.inicio, terminada: false, flags: [], evidencias: [] }, revisao: salva.revisao })
+    expect((await saveVisita1845(def, nova)).atualizada).toBe(true)
+
+    const skills = efetivos({}, { 'sk-leserausweis': 1 })
+    let r = acaoVisita1845(def, (await loadVisita1845(def))!, A.entrar, { skills }, agora)
+    r = acaoVisita1845(def, r, AO.abrirLivro, { skills }, agora)
+    r = acaoVisita1845(def, r, AO.prepararGuia, { skills }, agora)
+    r = acaoVisita1845(def, r, AO.encaminhar, { skills }, agora)
+    const fim = acaoVisita1845(def, r, opcoes1845(def, r, { skills })[0].edge.id, { skills }, agora)
+    expect(fim.run.terminada).toBe(true)
+    expect(count(fim.inv, REGISTRO_1845)).toBe(1)
+    expect(count(fim.inv, EXTRATO_1845)).toBe(1)
+    expect(evento1845(fim)).toMatchObject({ id: 'rpg-historia-1845-encomenda-oficio-baldeacao', hints: 0 })
   })
 
   it('persiste tentativa errada na tarefa de ofício entre pausa, reload e retorno ao posto, mantendo a conclusão como assistida', async () => {

@@ -7,7 +7,7 @@ import { flushDelayed } from '../../lib/store'
 import type { StoryVisitProps } from '../../lib/rpg/stories'
 import {
   ACOES_1845, CANHOTO_1845, FATO_1845, FICCAO_1845, FONTES_1845, NOS_1845, OBSERVACAO_1845, RECUSA_1845,
-  acaoVisita1845, evento1845, loadVisita1845, novaVisita1845, opcoes1845, saveVisita1845, type Visita1845,
+  acaoVisita1845, evento1845, loadVisita1845, novaVisita1845, opcoes1845, revisitar1845, saveVisita1845, type Visita1845,
 } from '../../lib/rpg/packs/historia-1845'
 import {
   ACOES_1845_OFICIO, DICA_TREINO_1845, ERRO_1845_OFICIO, NOS_1845_OFICIO, SKILL_1845_OFICIO,
@@ -144,6 +144,9 @@ export default function Historia1845({ story, level, skills, onLeave, onProgress
         {erroVisivel}
         {!run.terminada && <button className="btn y justify-self-start" disabled={ocupada} onClick={() => podeRetomar ? setPassado(true) : agir(ACOES_1845.entrar)}>
           <Icon n="map" size={18} className="shrink-0" /><span className="whitespace-normal">{podeRetomar ? 'Retomar a visita de onde parei' : 'Entrar em Freiburg de 1845'}</span>
+        </button>}
+        {run.terminada && <button className="btn sm justify-self-start" disabled={ocupada} onClick={() => void salvar(revisitar1845(def, visita, level))}>
+          <Icon n="map" size={16} className="shrink-0" /><span className="whitespace-normal">Visitar 1845 de novo (o registro acima dá lugar ao da nova visita)</span>
         </button>}
         <button className="btn sm ghost justify-self-start" disabled={ocupada} onClick={sair}>Voltar ao Diário</button>
       </> : <>
