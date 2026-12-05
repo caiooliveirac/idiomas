@@ -22,6 +22,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: npm run build
+      - name: Orçamento de peso do build (+5%)
+        run: node scripts/pwa/orcamento.mjs
       - name: Tamanho do HTML único (limite do Artifact 16 MB)
         run: |
           s=$(stat -c %s dist/artifact.html); echo "dist/artifact.html: $s bytes"
