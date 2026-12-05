@@ -221,7 +221,7 @@ describe('EventLog: fila idempotente, offline e lotes', () => {
     expect(await log.flush()).toBe(600)
     expect(f.docs.size).toBeGreaterThan(1)
     for (const c of f.docs.values()) expect(jsonBytes(c)).toBeLessThanOrEqual(CHUNK_MAX_BYTES)
-  })
+  }, 30_000)   // mesmo motivo do teste acima: com o servidor carregado (carga 30 em 4 núcleos) passou de 5 s na #199
   it('evento acima de EVENT_MAX_BYTES é inválido', () => {
     const e = ev('ar', T0, { meta: { s: 'ب'.repeat(EVENT_MAX_BYTES / 2) } })
     expect(validateEvent(e)).toContain('grande demais')
