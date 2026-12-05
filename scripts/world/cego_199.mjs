@@ -7,13 +7,13 @@
 // depuração do motor) e o server/static.mjs (modelos), abre a Campanha pelo menu e grava tudo em CEGO_OUT.
 // A correspondência letra → candidata fica só em CHAVE-NAO-ABRIR.json; nada que este roteiro imprime ou grava
 // fora da chave a revela. CEGO_ETAPAS=fotos,video,medidas,prancha escolhe as etapas (padrão: todas).
-// CEGO_ORIGIN e CEGO_ASSETS reaproveitam servidores já abertos.
+// CEGO_FOTOS=frente,34,rosto,distancia,praca refaz só algumas fotos. CEGO_ORIGIN e CEGO_ASSETS reaproveitam servidores já abertos.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash, randomInt } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { cpus, tmpdir, totalmem, release } from 'node:os'
+import { cpus, loadavg, tmpdir, totalmem, release } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -25,6 +25,7 @@ const worldDir = resolve(process.argv[2] || process.env.IDIOMAS_WORLD_DIR || joi
 const out = resolve(process.env.CEGO_OUT || join(repo, 'docs/evidencias/issue-141/cego'))
 const stages = new Set((process.env.CEGO_ETAPAS || 'fotos,video,medidas,prancha').split(','))
 const seed = 'altstadt-141'
+const lapFrames = Number(process.env.CEGO_QUADROS || 120) // quadros do percurso de referência
 const letters = ['X', 'Y', 'Z']
 const contract = JSON.parse(readFileSync(join(repo, 'src/lib/world/pilot-contract.json'), 'utf8'))
 mkdirSync(out, { recursive: true })
@@ -344,7 +345,7 @@ const viewport = { width: 1280, height: 1000 }
 async function campaign(label, size, { touch = false, dpr = 1 } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: dpr, hasTouch: touch })
   const page = await context.newPage()
-  page.setDefaultTimeout(180000)
+  page.setDefaultTimeout(600000)
   const errors = []
   page.on('pageerror', e => { errors.push(e.message); if (process.env.CEGO_DEBUG) say('erro na página: ' + e.message) })
   if (process.env.CEGO_DEBUG) page.on('console', m => m.text().startsWith('cego') && say(m.text()))
@@ -433,6 +434,7 @@ try {
 
       if (stage === 'fotos') {
         for (const [name, shot] of Object.entries(plan)) {
+          if (process.env.CEGO_FOTOS && !process.env.CEGO_FOTOS.split(',').includes(name)) continue
           await session.resize(shot.size)
           const file = join(out, `${letter}-${name}.png`)
           writeFileSync(file, await session.shoot(shot.spec, 3))
@@ -512,12 +514,13 @@ try {
       const session = await campaign(label, size)
       await session.quality(q)
       const index = label ? 0 : -1
-      const lapResult = await session.page.evaluate(lap, { frames: 120, warm: 6, post: q === 'alta' })
+      const lapResult = await session.page.evaluate(lap, { frames: lapFrames, warm: 4, post: q === 'alta' })
       assert.equal(lapResult.sombra, q === 'alta', 'a qualidade mudou durante o percurso')
       const result = { cargaMs: session.loadMs, glbMs: session.glbMs, percurso: lapResult, censo: await session.page.evaluate(census, index) }
       report.ambiente = {
         cpu: cpus()[0].model, nucleos: cpus().length, memoriaGb: Number((totalmem() / 2 ** 30).toFixed(1)), kernel: release(),
         gpu: 'nenhuma (render por software)', renderizador: session.info.renderizador, fornecedorGl: session.info.fornecedorGl, webgl: session.info.webgl,
+        cargaDaMaquina: loadavg().map(v => Number(v.toFixed(1))),
         navegador: 'Chromium ' + browser.version() + ' (headless, Playwright)', janela: viewport, canvas: size, dpr: session.info.dpr,
         aviso: 'Render por software (SwiftShader), em máquina dividida com outros processos: FPS e tempo de carga só servem para comparar as letras entre si e com o controle. Não são medida de aparelho.',
       }
@@ -547,7 +550,7 @@ report.metodo = {
   orcamentos: { personagem138: contract.character, regiaoW22Leve: contract.light, regiaoW22Alto: contract.high },
   fotos: 'Qualidade Alto no perfil de toque do motor (sombra ligada, sem pós-processamento), desenhadas a 1,5× e reduzidas ao tamanho final; luz fixa do motor (sol e céu da Altstadt); Idle parado em t = 0,4 s. Avatar, moradores do kit comum e etiquetas ocultos.',
   video: 'Quadro a quadro em tempo de animação (12 qps, 480 × 360, Alto com sombra e sem pós), mesma trilha leste–oeste e mesma câmera lateral; não mede fluidez do aparelho.',
-  percurso: 'Volta elíptica de 120 quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish() e readPixels. Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).',
+  percurso: 'Volta elíptica de ' + lapFrames + ' quadros pela praça com a câmera de jogo (50°, braço 8,5 m, inclinação 0,42 rad), avatar, moradores do kit e os seis moradores da letra visíveis. Cada quadro termina com gl.finish() e readPixels. Contadores do renderer.info somam todos os passes (sombra, pós e sobreposição).',
   memoriaDeTextura: 'Estimativa: largura × altura × 4 bytes (8 em meio-float) × 4/3 quando há mipmaps, por imagem única; não inclui alvos de renderização.',
 }
 writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n')
@@ -564,6 +567,7 @@ if (report.ambiente) {
     `- CPU: ${a.cpu}, ${a.nucleos} núcleos, ${n(a.memoriaGb)} GB. GPU: ${a.gpu}.`,
     `- Renderizador WebGL: ${a.renderizador} (${a.webgl}).`,
     `- Navegador: ${a.navegador}. Janela ${a.janela.width} × ${a.janela.height}, canvas ${a.canvas.join(' × ')}, DPR ${a.dpr}.`,
+    `- Carga média da máquina durante a medida (1, 5 e 15 min): ${a.cargaDaMaquina.join(' / ')} em ${a.nucleos} núcleos.`,
     `- **${a.aviso}**`, '',
     '## Personagem (orçamento da #138)', '',
     '| Letra | GLB (bytes) | Texturas no GLB (bytes) | Triângulos, todas as peças | Triângulos, retratada | Primitivas (draw calls) da retratada | Memória de textura estimada | Maior textura |',
@@ -595,7 +599,7 @@ if (report.ambiente) {
     `- ${report.metodo.memoriaDeTextura}`,
     '- A cena medida é a Altstadt da Campanha desta branch (W21) com o piloto ligado, não a fábrica regional da W22. Os tetos da W22 entram como régua: a linha «letra − controle» mostra quanto os seis moradores acrescentam à praça.',
     '- A carga é o tempo do clique em «Campanha» até a cena pronta, no Vite de desenvolvimento, uma amostra por modo. Varia com o cache do Vite e com a carga da máquina.',
-    '- O percentil 1% com 120 quadros é praticamente o pior quadro do percurso.', '')
+    `- O percentil 1% com ${lapFrames} quadros é praticamente o pior quadro do percurso.`, '')
   writeFileSync(join(out, 'medidas.md'), md.join('\n'))
 }
 
