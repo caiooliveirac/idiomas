@@ -21,10 +21,11 @@ E11 reinício | pedido2 / fim | último marco pago preservado, postal continua c
 E12 passo repetido | pedido / fr-com / fim | trabalho +€8, compra −€6 uma vez, saldo €2; um postal, um mapa e dois desbloqueios
 E13 destino indisponível | pedido2 | visitante na feira → troca → fim; banca vazia → correspondência → fim
 E14 falhas combinadas | fr-padaria, €0, 3 extravios, NPCs e serviços ausentes | voltar → correspondência guiada → repor folha → fim
+E15 maiúsculas em turco | fr-padaria | KIRMIZI, kırmızı e Kırmızı → fr-com → fim com a mesma evidência e 0 maestria | kirmizi rejeitado | troca aceita İ decomposto | aviso em alemão aceita maiúsculas
 N01 NPC inexistente REJEITADA | V-02 ouvir-pedido: NPC inexistente fantasma
 N02 dependência circular REJEITADA | V-06 bilhete: dependência sem produtor anterior; fatos=['endereco-sebo'], itens=[], saldo=8/0
 N03 pista indisponível REJEITADA | V-09 troca-local: pista indisponível ['intencao-mapa']; markt: ouvir-pedido › ir-antiquario › troca-sul › bilhete › andar-feira › contato-local; nó=feira-sebo, checkpoint=feira-visitante, pausado=False, euros=0, fatos=['endereco-sebo', 'pedido-mapa'], recibos=['ouvir-pedido', 'troca-sul'], extraviados=[]
 N04 retorno preso à passagem REJEITADA | V-10 fr-com: sem retorno livre ao diário
 N05 prêmio divergente REJEITADA | V-08/V-20 oeste: alternativas sem a mesma concessão
 N06 extravio sem recuperação REJEITADA | V-05 sem recuperação: markt: ouvir-pedido › extravio:bilhete-sebo; nó=pedido, checkpoint=pedido, pausado=False, euros=0, fatos=['pedido-mapa'], recibos=['ouvir-pedido'], extraviados=['bilhete-sebo']
-RESULTADO | 3 variantes, 14 testemunhas, 6 contraprovas rejeitadas; zero estados sem recuperação no modelo
+RESULTADO | 3 variantes, 15 testemunhas, 6 contraprovas rejeitadas; zero estados sem recuperação no modelo

@@ -104,8 +104,12 @@ class Revisao:
         )
 
 
-def normalizar(texto):
-    texto = unicodedata.normalize("NFC", texto).casefold()
+def normalizar(texto, idioma):
+    texto = unicodedata.normalize("NFC", texto)
+    if idioma == "tr":
+        # O Unicode casefold padrão usa a mesma letra para I e i.
+        texto = texto.replace("I", "ı").replace("İ", "i")
+    texto = texto.casefold()
     return " ".join("".join(c if c.isalnum() else " " for c in texto).split())
 
 
@@ -192,7 +196,9 @@ class Modelo:
         if resposta == "confirmar":
             return Plano(estado, proximo if desafio["confirmacao"] and ajuda == 6 else estado)
         guiada = resposta == "guiar" and ajuda == 6
-        if not guiada and (not resposta or normalizar(resposta) not in {normalizar(a) for a in desafio["aceites"]}):
+        if not guiada and (
+            not resposta or normalizar(resposta, idioma) not in {normalizar(a, idioma) for a in desafio["aceites"]}
+        ):
             return Plano(estado, estado)
         apoios = tuple(desafio["apoios"])
         revelou_alvo = ajuda >= 3 and desafio.get("destaqueRevelaAlvo", False)

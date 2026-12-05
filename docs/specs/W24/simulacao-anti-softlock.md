@@ -59,9 +59,11 @@ A tabela estende os casos da [pesquisa r3r3t2](../../missoes/issue-168/pesquisa-
 | Passo repetido ou confirmação perdida | Todas as passagens efetivadas. Testemunha com moeda em `pedido` e `fr-com` | Reaplicar pela mesma chave, inclusive após recarga | **E12** confirma €8 de trabalho, um débito de €6 e saldo €2. A busca verifica todas as reaplicações |
 | Destino indisponível | `pedido2` | Visitar a banca em Freiburg e trocar. Se está vazia, usar correio e montar | **E13** confirma o mesmo mapa pelas duas saídas locais |
 | Saldo zero, NPCs e serviços fora, três itens extraviados | `fr-padaria` | Voltar sem passagem, responder a partir do endereço guardado e repor a folha norte no diário | **E14** confirma a conclusão com os extravios simultâneos de passagem, bilhete e folha |
+| Resposta correta rejeitada por diferença de caixa no turco | `fr-padaria`, turco A0 | Responder `kırmızı` ou `Kırmızı` no favor, voltar e montar o mapa | **E15** confirma o mesmo avanço e a mesma evidência de `KIRMIZI`, com ajuda 0 e sem maestria. Também testa a rejeição de `kirmizi`, o `İ` decomposto na troca e maiúsculas no aviso em alemão |
 
 ## Lacunas encontradas e correções propostas
 
+- **Diferenças de caixa no turco.** O `casefold()` padrão fazia `kırmızı` ficar no sebo e aceitava `kirmizi` por engano. O redutor normaliza em NFC e aplica os pares `I/ı` e `İ/i` às respostas e aos aceites dos desafios em turco antes da comparação. O idioma vem do próprio desafio, inclusive nas cenas em alemão do perfil T.
 - **Bloqueio com extravio do bilhete antes da primeira leitura.** A posse protegida previne a venda, mas uma perda por defeito ainda impediria obter `endereco-sebo`. Ao remover a reposição, a busca encontra `markt → ouvir-pedido → extravio:bilhete-sebo` como contraexemplo (N06). A fixture permite repor itens protegidos pelo recibo original no diário. Folhas consumidas pela receita deixam de ser elegíveis. O endereço já marcado continua legível mesmo que o papel se perca depois.
 - **Banca vazia e entrega de correspondência.** A r4t2 descreve a retirada do envelope com o vizinho. A fixture propõe retirar o envelope na caixa da casa quando a banca estiver vazia, seguindo o precedente do pacote do P1. Assim a recuperação funciona com os dois atendentes do sebo e o vizinho indisponíveis.
 - **Pistas do C1 incompletas.** A troca pressupõe que a feirante disse que o mapa ficaria sem revenda. O P1 da r4t2 diz que o jogador pode ficar com ele. A fixture acrescenta o pedido explícito de não vender e guarda os dois fatos no diário. Para a mediação de *Maßstab*, também acrescenta uma legenda com escala e um exemplo da relação entre mapa e terreno. N03 mostra que a busca acusa a ausência da pista da troca mesmo com outras rotas abertas. As novas falas e pistas ficam como proposta de ajuste à [cadeia r4t2](cadeia-piloto-complemento.md#17-passos-no-destino-perfil-v-francês-c1).
@@ -102,11 +104,12 @@ E11 reinício | pedido2 / fim | último marco pago preservado, postal continua c
 E12 passo repetido | pedido / fr-com / fim | trabalho +€8, compra −€6 uma vez, saldo €2; um postal, um mapa e dois desbloqueios
 E13 destino indisponível | pedido2 | visitante na feira → troca → fim; banca vazia → correspondência → fim
 E14 falhas combinadas | fr-padaria, €0, 3 extravios, NPCs e serviços ausentes | voltar → correspondência guiada → repor folha → fim
+E15 maiúsculas em turco | fr-padaria | KIRMIZI, kırmızı e Kırmızı → fr-com → fim com a mesma evidência e 0 maestria | kirmizi rejeitado | troca aceita İ decomposto | aviso em alemão aceita maiúsculas
 N01 NPC inexistente REJEITADA | V-02 ouvir-pedido: NPC inexistente fantasma
 N02 dependência circular REJEITADA | V-06 bilhete: dependência sem produtor anterior; fatos=['endereco-sebo'], itens=[], saldo=8/0
 N03 pista indisponível REJEITADA | V-09 troca-local: pista indisponível ['intencao-mapa']; markt: ouvir-pedido › ir-antiquario › troca-sul › bilhete › andar-feira › contato-local; nó=feira-sebo, checkpoint=feira-visitante, pausado=False, euros=0, fatos=['endereco-sebo', 'pedido-mapa'], recibos=['ouvir-pedido', 'troca-sul'], extraviados=[]
 N04 retorno preso à passagem REJEITADA | V-10 fr-com: sem retorno livre ao diário
 N05 prêmio divergente REJEITADA | V-08/V-20 oeste: alternativas sem a mesma concessão
 N06 extravio sem recuperação REJEITADA | V-05 sem recuperação: markt: ouvir-pedido › extravio:bilhete-sebo; nó=pedido, checkpoint=pedido, pausado=False, euros=0, fatos=['pedido-mapa'], recibos=['ouvir-pedido'], extraviados=['bilhete-sebo']
-RESULTADO | 3 variantes, 14 testemunhas, 6 contraprovas rejeitadas; zero estados sem recuperação no modelo
+RESULTADO | 3 variantes, 15 testemunhas, 6 contraprovas rejeitadas; zero estados sem recuperação no modelo
 ```

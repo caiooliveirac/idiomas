@@ -1,6 +1,7 @@
 """Testemunhas registradas da extensão à matriz anti-softlock da W24."""
 from copy import deepcopy
 from dataclasses import replace
+from unicodedata import normalize
 
 from modelo import Ambiente, Invalido, Revisao, exigir
 from validar import Exploracao, validar
@@ -197,6 +198,28 @@ def casos(modelo):
     reposto = modelo.recuperar(em_casa.estado, "karte-nord")
     final(executar(modelo, hostil, ("montar",), replace(em_casa, estado=reposto)))
     print("E14 falhas combinadas | fr-padaria, €0, 3 extravios, NPCs e serviços ausentes | voltar → correspondência guiada → repor folha → fim")
+
+    turco = Ambiente("T")
+    antes_aviso = executar(modelo, turco, ABERTURA)
+    aviso = modelo.preparar(antes_aviso.estado, "aviso", turco, resposta="IN DER KISTE NEBEN DER TÜR.")
+    exigir("recado-brandt" in aviso.proximo.fatos, "aviso em alemão rejeitou maiúsculas no perfil T")
+    sebo_turco = executar(modelo, turco, (*SUL[1:], *IDA), antes_aviso.gravar(aviso))
+    maiuscula = modelo.preparar(sebo_turco.estado, "favor-oeste", turco, resposta="KIRMIZI")
+    exigir(
+        maiuscula.proximo.no == "fr-com" and maiuscula.evidencia is not None
+        and maiuscula.evidencia.ajuda == 0 and not maiuscula.evidencia.maestria,
+        "favor em turco não avançou com a forma da fixture ou gerou maestria no A0",
+    )
+    for resposta in ("kırmızı", "Kırmızı"):
+        favor = modelo.preparar(sebo_turco.estado, "favor-oeste", turco, resposta=resposta)
+        exigir(favor == maiuscula, f"favor em turco rejeitou ou alterou a evidência de {resposta}")
+        final(executar(modelo, turco, VOLTA, sebo_turco.gravar(favor)))
+    incorreta = modelo.preparar(sebo_turco.estado, "favor-oeste", turco, resposta="kirmizi")
+    exigir(incorreta.proximo == sebo_turco.estado and incorreta.evidencia is None, "favor confundiu i com ı")
+    troca = modelo.preparar(sebo_turco.estado, "troca-oeste", turco, resposta=normalize("NFD", "BU SİZİN İÇİN."))
+    exigir(troca.proximo.no == "fr-com", "troca em turco rejeitou o İ em Unicode decomposto")
+    print("E15 maiúsculas em turco | fr-padaria | KIRMIZI, kırmızı e Kırmızı → fr-com → fim com a mesma evidência e 0 maestria"
+          " | kirmizi rejeitado | troca aceita İ decomposto | aviso em alemão aceita maiúsculas")
 
 
 def contraprovas(dados, pasta):

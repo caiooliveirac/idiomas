@@ -25,7 +25,7 @@ def main():
                   f"{busca.injecoes} injeções de extravio, {busca.reaplicacoes} reaplicações sem efeito")
     casos(modelo)
     contraprovas(dados, FIXTURE.parent)
-    print("RESULTADO | 3 variantes, 14 testemunhas, 6 contraprovas rejeitadas; zero estados sem recuperação no modelo")
+    print("RESULTADO | 3 variantes, 15 testemunhas, 6 contraprovas rejeitadas; zero estados sem recuperação no modelo")
 
 
 if __name__ == "__main__":
