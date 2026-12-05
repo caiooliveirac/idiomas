@@ -68,6 +68,8 @@ describe.each(MISSOES)('$nome ($id)', m => {
   })
 
   it('tem todos os finais alcançáveis e pelo menos duas rotas/resultados distintos sem extras', () => {
+    expect(storyOf(m.id, 'B1')!.def).toEqual(def)
+    expect(new Set(caminhos.flatMap(c => c.nos))).toEqual(new Set(def.nos.map(n => n.id)))
     expect(new Set(caminhos.map(c => c.run.no))).toEqual(new Set(def.fins))
     expect(new Set(base.map(c => c.run.no)).size).toBeGreaterThanOrEqual(2)
     // A escolha não é só a mesma ação em outra faixa de idioma ou o clique de ajuda:
@@ -109,7 +111,7 @@ describe.each(MISSOES)('$nome ($id)', m => {
       expect(r.run.terminada, desc).toBe(true)
       expect(r).toEqual({ run: c.run, inv: c.inv })
       const recompensa = byId.get(c.passagens.at(-1)!)!
-      expect(Object.keys(recompensa.dar || {}).length || recompensa.lembra || recompensa.marca?.length, desc).toBeTruthy()
+      expect(Object.keys(recompensa.dar || {}).length || recompensa.lembra, desc).toBeTruthy()
       const repetido = step(def, cat, r.run, r.inv, recompensa.id, c.contexto)
       expect(repetido.ok).toBe(false)
       expect(repetido.inv).toEqual(r.inv)
@@ -128,11 +130,27 @@ describe.each(MISSOES)('$nome ($id)', m => {
     expect(base.some(c => c.run.evidencias.some(e => e.tipo === 'independente'))).toBe(true)
     expect(base.some(c => c.run.evidencias.some(e => e.tipo === 'assistida'))).toBe(true)
     for (const c of caminhos) {
+      const desc = c.passagens.join(' → ')
       const evidencias = c.passagens.flatMap(p => {
         const e = byId.get(p)!
         return e.desafio ? [{ edge: p, ...e.desafio, tipo: e.assistida ? 'assistida' : 'independente' }] : []
       })
       expect(c.run.evidencias).toEqual(evidencias)
+      // Nenhuma recompensa (item ou euro) sai sem ato linguístico, em nenhum contexto (inclusive skills).
+      const deuEuro = c.passagens.some(p => (byId.get(p)!.dar?.euro || 0) > 0)
+      if (Object.keys(c.inv.items).length > 0 || deuEuro)
+        expect(c.run.evidencias.length, `${m.id}: recompensa sem ato linguístico em ${desc}`).toBeGreaterThan(0)
+      let prefRun = start(def), prefInv = emptyInventory()
+      for (const p of c.passagens) {
+        const r = step(def, cat, prefRun, prefInv, p, c.contexto)
+        if (r.ok === false) throw new Error(`${m.id}/${p}: ${r.motivo}`)
+        prefRun = r.run; prefInv = r.inv
+        if (prefRun.evidencias.length === 0) {
+          expect(prefInv.items.euro || 0, `${m.id}: euro sem ato linguístico após ${p}`).toBe(0)
+          for (const itemId of Object.keys(prefInv.items))
+            expect(cat.get(itemId)?.kind, `${m.id}: lembrança sem ato linguístico após ${p}`).not.toBe('lembranca')
+        }
+      }
     }
     for (const e of all.filter(e => e.desafio && !e.assistida)) {
       const twin = byId.get(e.id + '-ajuda')
@@ -357,5 +375,35 @@ describe('regras próprias das missões de gente e conversa', () => {
       expect(lembranca(salvo, npc, MEMORIA_MUNDO[npc])?.fato).toBe(fato)
       expect(lembrar(salvo, npc, fato)).toEqual(salvo)
     }
+  })
+
+  it('contratos da revisão #415: cesto da troca, atalho de Investigação 1, verba da encomenda e lembrança do emprego', () => {
+    // 1) ms-troca-cesto exige desafio de leitura mesmo com Mara ausente.
+    const troca = storyOf('ms-troca', 'A0')!
+    const bobina = walk(troca.def, ['ms-troca-bobina-pegar'], { ausentes: ['ms-troca-mara'] })
+    const cesto = step(troca.def, cat, bobina.run, bobina.inv, 'ms-troca-cesto', { ausentes: ['ms-troca-mara'] })
+    expect(cesto.ok && cesto.evidencia?.tipo).toBe('independente')
+    expect(troca.lineFor('ms-troca-cesto')?.modalidade).toBe('ler')
+    const cestoAjuda = step(troca.def, cat, bobina.run, bobina.inv, 'ms-troca-cesto-ajuda', { ausentes: ['ms-troca-mara'] })
+    expect(cestoAjuda.ok && cestoAjuda.evidencia?.tipo).toBe('assistida')
+
+    // 2) Atalho Investigação 1 economiza a ida ao mural, mas continua exigindo leitura em alemão.
+    const invDef = storyOf('ms-investigacao', 'B1')!.def
+    const atalho = walk(invDef, ['ms-investigacao-atalho', 'ms-investigacao-conferir'], { skills: { investigacao: 1 } })
+    expect(atalho.run.terminada).toBe(true)
+    expect(atalho.inv.items['ms-investigacao-desenho']).toBe(1)
+    expect(atalho.run.evidencias).toHaveLength(1)
+    expect(atalho.run.evidencias[0].tipo).toBe('independente')
+
+    // 3) Verba de 4 € da encomenda só entra após desafio linguístico de leitura (e sem duplicar).
+    const encDef = storyOf('ms-encomenda', 'A0')!.def
+    const aceitou = walk(encDef, ['ms-encomenda-aceitar'], {})
+    expect(aceitou.inv.items.euro).toBe(4)
+    expect(aceitou.run.evidencias).toHaveLength(1)
+
+    // 4) Cartão de agradecimento do emprego tem alemão fiel à Garderobe e é lembrança exponível na Casa inicial.
+    const elogio = cat.get('ms-emprego-elogio')!
+    expect(elogio.kind).toBe('lembranca')
+    expect(elogio.nome).toContain('Garderobe')
   })
 })

@@ -35,11 +35,11 @@ const lines: PilotLine[] = [
   {
     id: 'ms-segredo-condicao', lingua, modalidade: 'ler', cena: 'recado reservado de Elke, escrito para você',
     nivel: {
-      A0: { fala: 'Für Sie: ein Papierfuchs. Ich falte die Füchse selbst. Bitte niemandem erzählen! Bringen Sie die Schachtel bitte zurück. – Elke', glosa: 'Para você: uma raposinha de papel. Eu mesma as dobro. Por favor, não conte a ninguém! A caixinha de volta, por favor. – Elke', ensina: ['de.A1.favor', 'de.A1.emprestar'],
+      A0: { fala: 'Für Sie: ein Papierfuchs. Ich falte die Füchse selbst. Bitte niemandem erzählen! Bringen Sie die Schachtel bitte zurück. – Elke', glosa: 'Para você: uma raposinha de papel. Eu mesma as dobro. Por favor, não conte a ninguém! Traga a caixinha de volta, por favor. – Elke', ensina: ['de.A1.favor', 'de.A1.emprestar'],
         pergunta: 'O que Elke autorizou a pessoa que encontrar a caixa a fazer?',
         opcoes: ['Guardar uma raposinha em particular e devolver a caixa', 'Contar a todos que ela faz raposinhas e ficar com a caixa', 'Dar todas as raposinhas a Ida e devolver a caixa'], certa: 0,
         porque: ['„Für Sie: ein Papierfuchs“ oferece uma figura; „bitte zurück“ pede a caixa de volta.', '„niemandem erzählen“ pede discrição; a caixa deve voltar.', 'Ela oferece uma figura a você, não todas a Ida.'] },
-      B1: { fala: 'Wenn Sie mir die Schachtel zurückbringen, dürfen Sie sich gern einen der Füchse aussuchen. Ich falte sie abends zum Entspannen. Bitte behalten Sie vorerst für sich, von wem sie sind. Bringen Sie die Schachtel bitte zurück und stellen Sie sie an meine Tür. – Elke', glosa: 'Se me trouxer a caixinha de volta, pode escolher uma das raposinhas. Eu as dobro à noite para relaxar. Por favor, por enquanto guarde para si de quem são. Traga a caixinha de volta e coloque-a junto à minha porta. – Elke', ensina: ['de.A1.favor', 'de.A1.emprestar'],
+      B1: { fala: 'Wenn Sie mir die Schachtel zurückbringen, dürfen Sie sich gern einen der Füchse aussuchen. Ich falte sie abends zum Entspannen. Bitte behalten Sie vorerst für sich, von wem sie sind. Bringen Sie sie bitte zurück und stellen Sie sie einfach vor meine Tür. – Elke', glosa: 'Se me trouxer a caixinha de volta, pode escolher uma das raposinhas. Eu as dobro à noite para relaxar. Por favor, por enquanto guarde para si de quem são. Traga-a de volta e coloque-a simplesmente em frente à minha porta. – Elke', ensina: ['de.A1.favor', 'de.A1.emprestar'],
         pergunta: 'Qual é o acordo proposto no recado de Elke?',
         opcoes: ['Escolher uma dobradura, não revelar a autoria por enquanto e devolver a caixa', 'Levar a caixa inteira, desde que não revele a autoria', 'Devolver a caixa e revelar aos vizinhos quem fez todas as dobraduras'], certa: 0,
         porque: ['„einen der Füchse“ autoriza uma figura; „für sich“ pede que guarde a informação; a caixa volta à porta.', 'Elke diz para recolocar a caixa junto à porta, não para levá-la.', '„behalten Sie vorerst für sich“ pede que a autoria fique em segredo por enquanto.'] },
@@ -73,7 +73,7 @@ const def: QuestDef = {
     },
     { id: 'ms-segredo-autorizado', regiao, lugar: 'casa',
       objetivo: 'Elke concorda: você pode contar só a Ida, em particular. Ela gostaria que a filha soubesse que as raposinhas são feitas à mão e não compradas. Devolva a caixa a Elke e preserve o combinado.',
-      ajuda: H('A autorização vale apenas para Ida, em particular.', 'A caixa deve voltar à Elke.', 'Não precisa mostrar as dobraduras aos demais moradores.', 'Nur Ida = só Ida.', 'Devolva a caixa e diga a Ida, a sós, que a mãe faz as raposinhas.'),
+      ajuda: H('A autorização vale apenas para Ida, em particular.', 'A caixa deve voltar a Elke.', 'Não precisa mostrar as dobraduras aos demais moradores.', 'Nur Ida = só Ida.', 'Devolva a caixa e diga a Ida, a sós, que a mãe faz as raposinhas.'),
       saidas: [
         { id: 'ms-segredo-contar', acao: 'entregar', texto: 'Devolver a caixa a Elke e contar só a Ida, em particular', npc: 'ms-segredo-ida', para: 'ms-segredo-fim-contar', flags: ['ms-segredo-consentimento'], op: 'ms-segredo-fecho', tomar: { 'ms-segredo-caixinha': 1 }, lembra: { npc: 'ms-segredo-ida', fato: 'ms-segredo-contou-com-cuidado' } },
         { id: 'ms-segredo-mudar-ideia', acao: 'examinar', texto: 'Se preferir esperar por outra ocasião, reconsiderar o que fazer com a caixa', para: 'ms-segredo-escolha' },

@@ -52,7 +52,7 @@ const def: QuestDef = {
   nos: [
     { id: 'ms-perdido-inicio', regiao, lugar: 'gerberau', checkpoint: true,
       objetivo: 'Perto do extremo da Gerberau voltado para o Schwabentor, Sana segura um mapa de bolso. Sua prima espera na Münsterplatz, em frente à catedral. Elas combinaram o encontro sem depender de celular. Sana não sabe que caminho seguir.',
-      ajuda: H('Chegue à praça da catedral com Sana.', 'Benedikt conhece a região, ou vocês podem abrir o mapa de bolso.', 'Münsterplatz e Augustinerplatz são praças diferentes.', 'Münster = catedral; Platz = praça; rechts = direita.', 'Pergunte pelo Münsterplatz ou acompanhe o trajeto marcado pelo Schwabentor.'),
+      ajuda: H('Chegue à praça da catedral com Sana.', 'Benedikt conhece a região, ou vocês podem abrir o mapa de bolso.', 'Münsterplatz e Augustinerplatz são praças diferentes.', 'Münster = catedral; Platz = praça; rechts = direita.', 'Pergunte pela Münsterplatz ou acompanhe o trajeto marcado pelo Schwabentor.'),
       saidas: [
         ...comAjuda({ acao: 'perguntar', texto: 'Pedir a Benedikt uma indicação a pé até a Münsterplatz', para: 'ms-perdido-direcao' }, lines[0], 'pedir orientação a pé na cidade'),
         { id: 'ms-perdido-abrir-mapa', acao: 'examinar', texto: 'Abrir o mapa de Sana e localizar a Gerberau', para: 'ms-perdido-mapa' },
@@ -79,7 +79,7 @@ const def: QuestDef = {
     },
     { id: 'ms-perdido-marco', regiao, lugar: 'gerberau',
       objetivo: 'Vocês reconhecem o Schwabentor no fim da rua. Sana consegue apontar no mapa o segundo trecho, rumo ao Münster. Agora pode conduzir a caminhada com o seu apoio.',
-      ajuda: H('Use o portão como referência para seguir à catedral.', 'A partir do Schwabentor, o destino é o Münsterplatz.', 'Deixe Sana acompanhar a linha no papel.', 'Bis zum Schwabentor = até o Schwabentor.', 'Caminhem pelo trajeto marcado e confiram a torre na chegada.'),
+      ajuda: H('Use o portão como referência para seguir à catedral.', 'A partir do Schwabentor, o destino é a Münsterplatz.', 'Deixe Sana acompanhar a linha no papel.', 'Bis zum Schwabentor = até o Schwabentor.', 'Caminhem pelo trajeto marcado e confiram a torre na chegada.'),
       saidas: [{ id: 'ms-perdido-seguir', acao: 'examinar', texto: 'Conferir o Schwabentor com o desenho e seguir o mapa até a catedral', para: 'ms-perdido-fim-mapa', dar: { 'ms-perdido-mapa': 1 }, lembra: { npc: 'ms-perdido-sana', fato: 'ms-perdido-aprendeu-mapa' } }],
     },
     { id: 'ms-perdido-fim-acompanhada', regiao, lugar: 'muensterplatz', objetivo: 'A prima acena perto da catedral. Sana agradece por você ter perguntado em alemão e caminhado ao lado dela até o encontro.', saidas: [] },

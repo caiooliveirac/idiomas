@@ -3,11 +3,41 @@ import { useState } from 'react'
 import { MISSOES } from '../../lib/rpg/packs/missoes'
 import type { FalhaMissao, MissaoMeta } from '../../lib/rpg/packs/missoes/tipos'
 import type { Inventory } from '../../lib/rpg/items'
-import type { Run } from '../../lib/rpg/quest'
+import { ASSISTED_FROM, type Run } from '../../lib/rpg/quest'
 import { storyOf } from '../../lib/rpg/stories'
 
 export const missoesPara = (lang: string, grupo?: MissaoMeta['grupo']) =>
   MISSOES.filter(m => m.lingua === lang && m.regiao.startsWith(lang + '-') && (!grupo || m.grupo === grupo))
+
+export const ESTADO_LABEL: Record<'nova' | 'em andamento' | 'concluída', string> = {
+  nova: 'Nova',
+  'em andamento': 'Em andamento',
+  concluída: 'Concluída',
+}
+
+// Ajuda e erros dentro de um desafio ficam registrados em run.ajuda (já persistido em rpg/quest-<id>),
+// para que voltar ou recarregar após consultar tradução/texto/palavra ou errar nunca gere evidência independente.
+const EDGE_HELP_KEY = (edgeId: string) => 'edge:' + edgeId
+const EDGE_ERR_KEY = (edgeId: string) => 'err:' + edgeId
+
+export const edgeAssisted = (run: Run, edgeId: string): boolean =>
+  (run.ajuda[run.no] || 0) >= ASSISTED_FROM || (run.ajuda[EDGE_HELP_KEY(edgeId)] || 0) >= ASSISTED_FROM
+
+export const edgeErrors = (run: Run, edgeId: string): number =>
+  run.ajuda[EDGE_ERR_KEY(edgeId)] || 0
+
+export const markEdgeAssisted = (run: Run, edgeId: string): Run =>
+  (run.ajuda[EDGE_HELP_KEY(edgeId)] || 0) >= ASSISTED_FROM
+    ? run
+    : { ...run, ajuda: { ...run.ajuda, [EDGE_HELP_KEY(edgeId)]: ASSISTED_FROM } }
+
+export const markEdgeError = (run: Run, edgeId: string): Run => ({
+  ...run,
+  ajuda: { ...run.ajuda, [EDGE_ERR_KEY(edgeId)]: (run.ajuda[EDGE_ERR_KEY(edgeId)] || 0) + 1 },
+})
+
+export const resolveChallengeEdge = (edgeId: string, assisted: boolean, tentativas: number, hasHelpTwin: boolean): string =>
+  (assisted || tentativas > 1) && hasHelpTwin ? edgeId + '-ajuda' : edgeId
 
 export function estadoMissao(m: MissaoMeta, run: Run, inv: Inventory): 'nova' | 'em andamento' | 'concluída' {
   if (run.terminada) return 'concluída'
@@ -61,7 +91,7 @@ export function Missoes({ lang, runs, inv, expanded, onToggle, onPlay }: {
                   <article key={m.id} data-missao={m.id} className="card border rounded-xl p-3 grid gap-2 min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[12px] text-muted">{m.tipo}</span>
-                      <span className="rounded-full border px-2 py-0.5 text-[12px] capitalize" aria-label={estado ? 'Estado: ' + estado : 'Carregando progresso'}>{estado || 'Carregando…'}</span>
+                      <span className="rounded-full border px-2 py-0.5 text-[12px]" aria-label={estado ? 'Estado: ' + estado : 'Carregando progresso'}>{estado ? ESTADO_LABEL[estado] : 'Carregando…'}</span>
                     </div>
                     <h4 className="display text-[17px] leading-tight">{m.nome}</h4>
                     <div className="text-[13px]">
