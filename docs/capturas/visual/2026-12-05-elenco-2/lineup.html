@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type=module>
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+const q = new URLSearchParams(location.search), close = q.has('close')
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; document.body.appendChild(r.domElement)
+const s = new THREE.Scene(); s.background = new THREE.Color('#bfd8e8')
+s.add(new THREE.HemisphereLight('#bfd8e8', '#8a6a50', 1.2))
+const sun = new THREE.DirectionalLight('#ffd9a0', 3); sun.position.set(4, 3.5, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); s.add(sun)
+const tex = new THREE.TextureLoader().load('cobble.jpg'); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 6); tex.colorSpace = THREE.SRGBColorSpace
+const g = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshStandardMaterial({ map: tex, roughness: .95 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.add(g)
+const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+const findBone = (root, name) => { let hit = null; root.traverse(x => { if (!hit && x.isBone && x.name.replace(/[:_]/g, '').toLowerCase().endsWith(name.toLowerCase())) hit = x }); return hit }
+const HELD = { baker: { id: 'baker_basket', size: 0.36, offset: [0, 0.17, 0.03], rot: [Math.PI, 0, 0] }, frau_hug: { id: 'hug_brezel', size: 0.3, offset: [0, 0.1, 0.04] } }
+const list = close ? [['baker', -0.5, 1.68], ['frau_hug', 0.5, 1.65]] : [['player_f', -3.0, 1.68], ['player_m', -1.8, 1.8], ['weber', -0.6, 1.8], ['lena', 0.6, 1.7], ['baker', 1.8, 1.68], ['frau_hug', 3.0, 1.65]]
+let info = ''
+for (const [id, x, H] of list) {
+  const gl = await L.loadAsync(id + '.glb'); const o = gl.scene
+  const bb = new THREE.Box3().setFromObject(o), h = bb.max.y - bb.min.y; const k = H / h; o.scale.setScalar(k); o.position.set(x, -bb.min.y * k, 0)
+  o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false } }); s.add(o)
+  const a = gl.animations.find(c => /idle/i.test(c.name)) || gl.animations[0]
+  if (a) { const m = new THREE.AnimationMixer(o); m.clipAction(a).play(); m.update(0.8) }
+  o.updateMatrixWorld(true)
+  const hd = HELD[id]
+  if (hd) {
+    const p = await L.loadAsync(hd.id + '.glb'); const po = p.scene
+    const bone = findBone(o, 'RightHand')
+    const size = new THREE.Box3().setFromObject(po).getSize(new THREE.Vector3()), center = new THREE.Box3().setFromObject(po).getCenter(new THREE.Vector3())
+    const inner = new THREE.Group(); po.position.sub(center); inner.add(po)
+    const ws = bone.getWorldScale(new THREE.Vector3()).x || 1
+    const holder = new THREE.Group(); holder.scale.setScalar(hd.size / Math.max(size.x, size.y, size.z) / ws); holder.position.set(...hd.offset.map(v => v / ws)); if (hd.rot) holder.rotation.set(...hd.rot); holder.add(inner)
+    po.traverse(m => { if (m.isMesh) m.castShadow = true }); bone.add(holder)
+    info += id + ' bone=' + bone.name + ' ws=' + ws.toFixed(3) + ';'
+  }
+}
+const cam = close ? new THREE.PerspectiveCamera(24, innerWidth / innerHeight, .1, 100) : new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 100)
+if (close) { cam.position.set(0.3, 1.25, 3.0); cam.lookAt(0, 1.0, 0) } else { cam.position.set(0, 1.4, 9.5); cam.lookAt(0, 0.95, 0) }
+r.render(s, cam); window.info = info; window.done = true
+</script>
