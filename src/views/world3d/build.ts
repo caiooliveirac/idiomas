@@ -13,6 +13,8 @@ import { loadMask, tintMaterial, widen, type RegionInfo } from './variants'
 
 // ---------------------------------------------------------------- kit
 
+import MESHY_NPCS from '../../lib/world/meshy-npcs.json'
+
 const loader = new GLTFLoader()
 loader.setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF | null>>()
@@ -525,6 +527,8 @@ export async function person(look: Look, base: string, variant?: Variant, kitLoa
   })
   // a altura sai da pose de origem; a largura (ombro e quadril) entra depois, só em dois ossos
   const wrap = fit(root, (parts ? parts.h : m.h) * (look.scale || 1))
+  // objeto de mão (cesta da feirante, Brezel da padeira): conta quem é a pessoa (Art Bible §7, revisão do piloto)
+  if (hd && !variant) await attachHeld(root, m.id, base)
   if (mask && variant) { widen(root, variant.width); wrap.userData.variant = variant.seed }
   wrap.userData.model = look.model
   const mixer = new THREE.AnimationMixer(root), actions: Record<string, THREE.AnimationAction> = {}
@@ -536,6 +540,48 @@ export async function person(look: Look, base: string, variant?: Variant, kitLoa
   for (const k of ['roll', 'wave', 'interact', 'cheer']) if (actions[k]) { actions[k].setLoop(THREE.LoopOnce, 1); actions[k].clampWhenFinished = true }
   actions.idle?.play()
   return { root: wrap, mixer, actions, cur: 'idle', fake: false }
+}
+
+/** Objetos de mão do catálogo do Meshy (`hold` em meshy-npcs.json), por personagem. */
+export interface Held { id: string; bone: string; size: number; offset?: [number, number, number]; rot?: [number, number, number] }
+export const HELD: Record<string, Held[]> = Object.fromEntries(
+  (MESHY_NPCS as { id: string; hold?: Held[] }[]).filter(n => n.hold?.length).map(n => [n.id, n.hold!]),
+)
+
+/** Osso do esqueleto do Meshy (Mixamo: "mixamorig:RightHand"; o exportador pode tirar os dois-pontos). */
+export function findBone(root: THREE.Object3D, name: string): THREE.Bone | null {
+  let hit: THREE.Bone | null = null
+  root.traverse(x => { if (!hit && (x as THREE.Bone).isBone && x.name.replace(/[:_]/g, '').toLowerCase().endsWith(name.toLowerCase())) hit = x as THREE.Bone })
+  return hit
+}
+
+/** Prende cada objeto de mão (hd/props/<id>.glb) no osso da mão, com o maior lado em `size` metros, centrado na palma. */
+async function attachHeld(root: THREE.Object3D, id: string, base: string) {
+  const list = HELD[id]
+  if (!list) return
+  const have = await hdManifest(base)
+  root.updateMatrixWorld(true)
+  for (const h of list) {
+    if (!have?.has(h.id)) continue
+    const url = `${base}world/hd/props/${h.id}.glb`
+    if (!hdCache.has(url)) hdCache.set(url, loader.loadAsync(url).catch(() => null))
+    const g = await hdCache.get(url)
+    const bone = g?.scene ? findBone(root, h.bone) : null
+    if (!g || !bone) continue
+    const o = g.scene.clone(true)
+    o.traverse(x => { const mm = x as THREE.Mesh; if (mm.isMesh) { mm.castShadow = true; mm.frustumCulled = false } })
+    const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3())
+    const center = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())
+    const inner = new THREE.Group(); o.position.sub(center); inner.add(o)
+    // o osso pode estar em centímetros (Mixamo): divide pela escala do mundo para o objeto sair em metros
+    const ws = bone.getWorldScale(new THREE.Vector3()).x || 1
+    const holder = new THREE.Group()
+    holder.scale.setScalar(h.size / Math.max(size.x, size.y, size.z, 1e-6) / ws)
+    if (h.offset) holder.position.set(h.offset[0] / ws, h.offset[1] / ws, h.offset[2] / ws)
+    if (h.rot) holder.rotation.set(...h.rot)
+    holder.add(inner); holder.name = `held:${h.id}`
+    bone.add(holder)
+  }
 }
 
 /** Troca de animação com transição curta. */
