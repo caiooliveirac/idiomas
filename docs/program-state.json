@@ -65,7 +65,7 @@
         62,
         66
       ],
-      "next": "com ~400 revisões de histórico completo num idioma: otimizar por idioma e comparar com py-fsrs (D-14); decidir buildSession (cota de novos do W09); FSRS-7 quando houver histórico (D-13)"
+      "next": "com ~400 revisões de histórico completo num idioma: otimizar por idioma e comparar com py-fsrs (D-14); cota do buildSession ligada no #70 (58ec3ba, W15); FSRS-7 congelado por D-102 até G1–G5"
     },
     {
       "id": "W03",
@@ -111,7 +111,7 @@
       "prs": [
         63
       ],
-      "next": "passar os pares ativos de misconceptions do W09 para ctxFor (contrastivo); depois W13 medir retenção por meta.format"
+      "next": "pares de misconceptions ligados ao ctxFor no W15 (#70, 58ec3ba, confusers.test.ts); W13/M7 medir retenção por meta.format, avaliar histórico até 05/03/2027"
     },
     {
       "id": "W06",
@@ -172,7 +172,7 @@
       "depends": [
         "W01"
       ],
-      "state": "entregue: os 8 critérios de aceitação conferidos no código na revisão P4; aberto só o buildSession com cota de novos (depende do W02) e a recalibração com dados reais",
+      "state": "entregue: os 8 critérios de aceitação conferidos no código na revisão P4; aberto só o buildSession com cota de novos (depende do W02) e a recalibração com dados reais (registro anterior). Atualização #371: cota ligada no W15 (#70, 58ec3ba; queue.test.ts); falta recalibração e jornada M3",
       "spec": "docs/specs/W09-dominio-diretor.md",
       "branch": "claude/project-thread-dbfcwd",
       "prs": [
@@ -183,7 +183,7 @@
         45,
         53
       ],
-      "next": "combinar buildSession com o W02; recalibrar PARAMS do BKT após ~2.000 eventos"
+      "next": "M3 até 23/01/2027: verificar sessão e distinção de evidência (D-99); recalibrar PARAMS do BKT após ~2.000 eventos (W09; avaliar com M7 em 05/03/2027)"
     },
     {
       "id": "W10",
@@ -198,7 +198,7 @@
         49,
         56
       ],
-      "next": "Publicar os lang/*.json regerados (thread do Artifact); Common Voice quando o Caio criar a conta; Tatoeba em zh/ja/th com segmentador"
+      "next": "operador verificar publicação dos lang/*.json (D-38; #95/d09f1ca, th/ko/vi regerados) até 09/01/2027; M4 fecha piso até 20/02 (D-98); Common Voice sem redistribuição (D-78/D-102)"
     },
     {
       "id": "W11",
@@ -328,7 +328,18 @@
         80,
         81
       ],
-      "next": "registro por lema no Mac (build_lex.py all com kaikki.org)"
+      "next": "registro por lema no Mac (build_lex.py all com kaikki.org) rejeitado nesta onda por rede (#81/93269eb); I-21 aberto, expansão congelada por D-102; reavaliar em 05/03/2027"
+    },
+    {
+      "id": "W19",
+      "title": "Um progresso e uma voz entre Artifact e site",
+      "wave": 3,
+      "depends": ["W01"],
+      "state": "sync e catálogo de voz integrados (#87, fed8b17; #94, 6721b57); spec registra backend ligado em 03/12, login Google #215 (84f8bdb), TTS #157 (969eee9) e conversa D-93 #249 (d6ca329). Não provam convergência/restore nem voz na versão publicada; D-97 rege M2",
+      "spec": "docs/specs/W19-sync-voz.md",
+      "branch": "claude/project-thread-q1geho",
+      "prs": [86, 87, 90, 92, 94, 157, 215, 249],
+      "next": "M2: contrato e backup/fusão/testes descartáveis; operador e Caio verificam duas portas e dois aparelhos até 09/01/2027 (D-97); M5 comprova voz e fallback até 20/02/2027 (D-98)"
     },
     {
       "id": "W20",
@@ -339,11 +350,11 @@
         "W01",
         "W19"
       ],
-      "state": "fatia FLEURS + Lingua Libre no código (D-78); segmentação ko/th/vi corrigida no pipeline",
+      "state": "fatia FLEURS + Lingua Libre integrada (#93, 88ad462, D-78); pacotes ko/th/vi regerados (#95, d09f1ca, docs/data/packs.md); operação do corpus e publicação dos pacotes sem prova por versão",
       "spec": "docs/specs/W20-corpus-engine.md",
       "branch": "claude/project-thread-kygmc6",
-      "prs": [],
-      "next": "magalu: migration 003, importar FLEURS e Lingua Libre (de), validar no site; Mac: regerar ko/th/vi"
+      "prs": [93, 95, 97],
+      "next": "M5: migration 003 e importação idempotente de alemão em ambiente descartável; operador verifica lote, painel e relatório no site, e publicação ko/th/vi até 09/01/2027; M4/M5 fecham piso até 20/02/2027 (D-98, docs/missoes-propostas.md)"
     },
     {
       "id": "W21",
@@ -353,11 +364,11 @@
         "W08",
         "W06"
       ],
-      "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0 com humanos Quaternius, texturas PBR e céu HDRI do Poly Haven, NPCs em alemão, missões embutidas e Stadtarchiv estilizado em GLB CC0 (#105)",
+      "state": "fatia do alemão no código (D-85): Altstadt em three.js, kit CC0 com humanos Quaternius, texturas PBR e céu HDRI do Poly Haven, NPCs em alemão, missões embutidas e Stadtarchiv estilizado em GLB CC0 (#105). Atualização #371: planta de/es (ROADMAP, #116); W24 beta de/fr (#237, 9b6b6ef), variantes #226 (55a3fc4). Publicação/uso/HD físico não aferidos",
       "spec": "docs/specs/W21-mundo-3d.md",
       "branch": "claude/project-thread-cx045e",
-      "prs": [],
-      "next": "republicar o Artifact; Caio andar no celular e medir o Stadtarchiv no modo Leve (I-171); interior da Notaufnahme (I-166); cenário do grupo A (I-167)"
+      "prs": [101, 102, 103, 104, 106, 118, 119, 148, 206, 226],
+      "next": "M6: operador confere kit/HD e publicação até 09/01/2027; Caio ensaia Altstadt no celular até 23/01, verifica Android e circuito até 27/02 (D-101); I-166/I-167 seguem backlog"
     },
     {
       "id": "W22",
@@ -367,11 +378,11 @@
         "W01",
         "W19"
       ],
-      "state": "concluída no código na mission/126 (#127, #132, #136, #151): SW à mão, cache offline com LRU em bytes, fila idempotente, faixa de atualização com guarda de sessão, telas de abertura e atalhos, lembrete camada 1, Artifact sem SW e revisão independente no Chromium real (9 achados corrigidos, laudo em docs/reviews/2026-12-04-W22-pwa.md)",
+      "state": "integrada na main (#164, 1d839e4); concluída no código na mission/126 (#127, #132, #136, #151): SW à mão, cache offline com LRU em bytes, fila idempotente, faixa de atualização com guarda de sessão, telas de abertura e atalhos, lembrete camada 1, Artifact sem SW e revisão independente no Chromium real (9 achados corrigidos, laudo em docs/reviews/2026-12-04-W22-pwa.md)",
       "spec": "docs/specs/W22-pwa.md",
       "branch": "mission/126",
-      "prs": [],
-      "next": "conferências em aparelho real e produção pelo Caio: telas de abertura, barra de status, Safari Range e .ics no iPhone; periodicsync no Android instalado; Cloudflare Access em produção; camada 2 Web Push (I-179) pelo gatilho da D-88"
+      "prs": [164],
+      "next": "operador confere publicação/Access até 09/01/2027; Caio iPhone/Android até 23/01 e reteste até 27/02 (laudo #151, D-100); duas abas I-181 em M2; Web Push I-179 só pelo gatilho D-88"
     },
     {
       "id": "W23",
@@ -381,38 +392,51 @@
         "W21",
         "W08"
       ],
-      "state": "modo Jogar em tela cheia com HUD (retrato, minimapa, rastreador, skills, balão de fala), mapa grande, janelas e interiores (D-89)",
+      "state": "modo Jogar em tela cheia com HUD (retrato, minimapa, rastreador, skills, balão de fala), mapa grande, janelas e interiores (D-89). Integrado: #149 (07dfd80), atalho #286 (d8a08b8), encontros #335 (b42c547); publicação e uso físico pendentes",
       "spec": "docs/specs/W23-hud-jogo.md",
       "branch": "claude/project-thread-o8yf1j",
-      "prs": [],
-      "next": "Caio jogar no celular e dizer o que atrapalha; republicar o Artifact; atalho Mundo do PWA no modo Jogar (I-187)"
+      "prs": [149, 159, 198, 208, 286, 326, 335],
+      "next": "operador verifica publicação até 09/01/2027; Caio joga no celular até 23/01; M6 verifica circuito até 27/02 (D-101), sem substituir contratos da #168"
     },
     {
       "id": "W24",
       "title": "Mundo conectado por regiões",
       "wave": 3,
       "depends": ["W21"],
-      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch)",
+      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch); motor, Alemanha, França e atlas integrados no #237 (9b6b6ef), t4–t6 com ensaios Chromium #134/#150/#165. t7 independente e Android físico/Artifact real abertos; spec conserva nome histórico W22-mundo-conectado por D-94",
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
-      "prs": [],
-      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas"
+      "prs": [237],
+      "next": "M6/t7: repetir dez travessias, isolamento, descarte, fallback e créditos (docs/evidencias/issue-122); operador até 09/01/2027, Caio primeiro ensaio até 23/01, prova final até 27/02 (D-101)"
     },
     {
       "id": "W25",
       "title": "Roadmap de fronteira (#137)",
       "wave": 4,
       "depends": [],
-      "state": "documentação t1–t4 entregue e revisão factual t5 concluída (D-95…D-102; laudo em docs/reviews/2026-12-04-roadmap-fronteira.md); execução/uso de G1–G5 ainda a aferir",
+      "state": "documentação t1–t4 entregue e revisão factual t5 concluída (D-95…D-102; laudo em docs/reviews/2026-12-04-roadmap-fronteira.md); integrada na main #362 (e6aecee); M1 disparada (#366); execução/uso de G1–G5 ainda a aferir",
       "spec": "docs/specs/W25-roadmap-fronteira.md",
       "branch": "mission/137",
       "prs": [
         306,
         307,
         320,
-        336
+        336,
+        362
       ],
-      "next": "integrar #137 na main (preservando W22–W24/D-88…D-94/RPG e lex.test.ts da main) e disparar M1 (portão de qualidade) de docs/missoes-propostas.md"
+      "next": "coordenador acompanha M1–M7 pelos marcos D-95: portão 19/12/2026, G1 09/01/2027, G3 20/02, G2/G4 27/02, G5 05/03"
+    },
+    {
+      "id": "W26",
+      "title": "Portão de qualidade do estudo (#366, M1)",
+      "wave": 4,
+      "depends": [],
+      "state": "em andamento (#366, D-100; M1 em docs/missoes-propostas.md, integrado no #362/e6aecee); inventário #371 é uma fatia do portão",
+      "spec": "docs/missoes-propostas.md",
+      "specSection": "M1 — Instale o portão de qualidade",
+      "branch": "mission/366",
+      "prs": [],
+      "next": "M1: gate inicial até 12/12/2026, completo e revisão t5 até 19/12; ao integrar a spec W26-portao-qualidade.md (outra parte, ainda ausente na base e6aecee), apontar spec para ela e regerar inventário"
     }
   ]
 }

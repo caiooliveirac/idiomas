@@ -25,7 +25,7 @@ fontes (sources.json) → importador (scripts/corpus/<fonte>.py) → lote em dis
 - [x] Desacoplar a frase real do Tatoeba: `SourceRef`, `attribution()`, `itemUrl()`, `cx` no pacote, `realCardFront` com licença da fonte (testes em `pack.test.ts`)
 - [x] Causa da falta de frases em ko/th/vi encontrada: ko compara eojeol com formas que são morfemas; th corta palavra em 6 letras e o pacote não tem POS; vi trata sílaba como palavra e quase nenhum lema tem POS
 - [x] Correção: `scripts/data/seg.py` (kiwipiepy, PyThaiNLP newmm + orchid_ud, underthesea), cobertura por lema de conteúdo, POS da âncora pelo analisador; `test_seg.py` passa e mostra o caminho antigo achando 0 no tailandês
-- [ ] Regerar ko, th e vi no Mac (Tatoeba bloqueado na nuvem): `pip install kiwipiepy pythainlp underthesea && python3 scripts/data/build_pack.py ko th vi`; atualizar `docs/data/packs.md`; a thread publicadora republica com `files` desses três pacotes
+- [ ] Regerar ko, th e vi no Mac (Tatoeba bloqueado na nuvem): `pip install kiwipiepy pythainlp underthesea && python3 scripts/data/build_pack.py ko th vi`; atualizar `docs/data/packs.md`; a thread publicadora republica com `files` desses três pacotes. **Atualização #371:** regeração e matriz feitas no [#95 / d09f1ca](https://github.com/caiooliveirac/idiomas/commit/d09f1ca) ([pacotes](../data/packs.md), [teste](../../src/data/lang/pack.test.ts)); caixa composta segue aberta apenas pela publicação sem prova por versão.
 
 ### Fatia vertical FLEURS + Lingua Libre
 - [x] Migration `db/migrations/003_corpus.sql` (idempotente, manual), testada duas vezes num Postgres 16 local

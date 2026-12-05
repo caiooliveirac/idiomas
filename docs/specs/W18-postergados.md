@@ -23,7 +23,7 @@ IDs: 83 implementados, 9 rejeitados, 7 parciais, 3 processo (1 aberto). Abertos:
 - [x] Onda 1 · CardOverflow estudado no código (README, `CardOverflow.Pure/Example.fs`, `Stack.fs`, `Projection.fs`)
 - [x] Onda 1 mergeada (PR #80)
 - [x] Onda 2 · I-21: sentidos com glosa PT (OMW) e colocações (UD) para os 25 idiomas em `lang/<c>.lex.json`, na ficha da palavra (D-72); cobertura em `docs/data/lex.md`
-- [ ] Onda 2 · I-21, registro: código pronto (`lexlib.kaikki_register`, testado), mas o kaikki.org é bloqueado na nuvem e na VM do Mac; sai quando `python3 scripts/data/build_lex.py all` rodar no Mac com rede (thread de dados). **Rejeitado aqui, com motivo: rede.**
+- [x] Onda 2 · I-21, registro: código pronto (`lexlib.kaikki_register`, testado), mas o kaikki.org é bloqueado na nuvem e na VM do Mac; sai quando `python3 scripts/data/build_lex.py all` rodar no Mac com rede (thread de dados). **Rejeitado aqui, com motivo: rede.** #371: marca reconcilia a rejeição já registrada no [#81 / 93269eb](https://github.com/caiooliveirac/idiomas/commit/93269eb), não a entrega do registro; I-21 continua aberto no [checklist de insights](../INSIGHTS-CHECKLIST.md), postergado por D-102.
 - [x] Onda 2 · OMW e CEFR-J em uso (CEFR-J: 5.058 lemas do inglês)
 - [x] Checklist atualizado a cada onda
 

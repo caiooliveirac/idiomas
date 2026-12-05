@@ -224,7 +224,7 @@ Conclusões: (1) no EdNet (TOEIC, muitas questões por tag e dificuldade por ite
 - [x] Métrica de acerto na 1ª tentativa por tópico (`firstTry`), pura e testada. Exibição espera o log do W01.
 - [x] Vizinhos confundíveis no motor de misconceptions (`neighbors.ts`): forma parecida (edição ≤ 1–2 sem diacríticos; han/kana um caractere) e só vira misconception quando os dois itens já tiveram lapso. [IDEIA ORIGINAL] trade-off: semelhança formal sem lapso fica fora para não gerar alarme falso.
 - [x] Bases extras Armin, Math Academy e *Make It Stick* em FINDINGS.
-- [ ] Usar `buildSession` (cota de 20 % de novos) na fila: depende do W02 (dono da agenda) aceitar a política; hoje só a ordem intercalada está ligada. Combinar com W02.
+- [x] Usar `buildSession` (cota de 20 % de novos) na fila: depende do W02 (dono da agenda) aceitar a política; hoje só a ordem intercalada está ligada. Combinar com W02. **Atualização #371:** ligado no W15 ([#70 / 58ec3ba](https://github.com/caiooliveirac/idiomas/commit/58ec3ba), `queueFor` → `sessionQueue`, [teste](../../src/lib/mastery/queue.test.ts)); falta prova da sessão publicada (M3).
 - [x] Proibidos (D-35): nada aqui dá pontos por volume, mostra resposta antes da tentativa ou pune; ReviewLog não foi tocado (D-32).
 
 ## 10. Sessão de 2026-12-03
