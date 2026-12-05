@@ -7,6 +7,7 @@ import type { BeastView, Gear } from '../../../lib/game/rpg'
 import type { QuestCheck } from '../../../lib/game/quests'
 import type { World } from '../../../lib/world/worlds'
 import { Icon, TRACK_ICON, STATION_ICON, iconPath, type IconName } from './icons'
+import { useOficio } from '../../rpg/useOficio'
 import './progression.css'
 import { bounds, fit, lots, pickMark, screenAngle, type Mark } from './marks'
 
@@ -37,12 +38,13 @@ function Bar({ frac, tone, label, h = 6 }: { frac: number; tone: string; label: 
 /** Canto superior esquerdo: retrato, Base/Job Lv, XP até o próximo nível e a semana. */
 export function PlayerFrame({ d, name, onOpen }: { d: HudData; name: string; onOpen: () => void }) {
   const { base, job } = d.sheet
+  const oficio = useOficio() // ofício do RPG (aprendiz de um mestre), quando houver
   return (
     <button className="hud-panel hud-player progress-player" onClick={onOpen} aria-label={`Ficha de ${name}, Base ${base.level}, Job ${job}. Abrir (C)`}>
       <span className="progress-crest"><Icon n={d.focus ? TRACK_ICON[d.focus] : 'shield'} size={23} /></span>
       <span className="progress-player-body">
         <strong>{name}</strong>
-        <span className="progress-player-class">{d.cls}</span>
+        <span className="progress-player-class">{oficio || d.cls}</span>
         <span className="progress-player-levels">
           <span>Base <b>{base.level}</b><Bar frac={base.frac} tone="#f2c660" label="XP para o próximo nível de Base" h={3} /></span>
           <span>Job <b>{job}</b><Bar frac={(job - 1) / (JOB_MAX - 1)} tone="#8ac6ad" label="Níveis de habilidades conquistados" h={3} /></span>
