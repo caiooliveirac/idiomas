@@ -27,6 +27,7 @@ import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
 import { Home } from './tabs/Home'
 import { City } from './tabs/City'
+import { BancadaTab } from './tabs/Bancada'
 import { Threads, useArcos } from './Threads'
 import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
 
@@ -41,10 +42,10 @@ const REGION: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-cl
 
 const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level)
 
-type Tab = 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno'
+type Tab = 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'oficio'
 // o HUD pede uma aba ao abrir a Aventura (window 'idiomas:rpg-abrir', detail {aba}); a janela pode montar depois
 let pedida: Tab | null = null
-if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno'].includes(a)) pedida = a })
+if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const a = (e as CustomEvent).detail?.aba; if (a === 'vizinhos') pedida = 'pessoas'; else if (['diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
   const [storyId, setStoryId] = useState(PILOT_ID)
@@ -168,10 +169,12 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         <button aria-pressed={tab === 'pessoas'} onClick={() => setTab('pessoas')}>Pessoas{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
         <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
         <button aria-pressed={tab === 'casa'} onClick={() => setTab('casa')}>Casa</button>
+        <button aria-pressed={tab === 'oficio'} onClick={() => setTab('oficio')}>Ofício</button>
         <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
-      {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} /> : tab === 'pessoas' ? (
+      {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
+        onSkills={s2 => { setSkills(s2); saveSkills(s2) }} onProv={p2 => { setProv(p2); saveProvenance(p2) }} /> : tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
