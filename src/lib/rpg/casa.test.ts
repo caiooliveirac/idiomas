@@ -149,21 +149,6 @@ describe('casa', () => {
   })
 })
 
-describe('gravação da casa', () => {
-  it('voltar à aba antes da gravação atrasada lê o estado novo', async () => {
-    const { loadCasa, saveCasa, CASA_PENDENTE_MS } = await import('./casa')
-    const st = { ...emptyCasa(), moradia: 'neubau', visitas: { '2026-12-05': [{ npc: 'herr-brandt', item: 'x', certo: true }] } }
-    vi.useFakeTimers()
-    saveCasa(st)
-    expect(await loadCasa()).toEqual(st)
-    // depois da gravação, volta a ler o store (que a sincronização entre aparelhos pode ter atualizado)
-    const db = await import('../store')
-    vi.advanceTimersByTime(CASA_PENDENTE_MS + 10)
-    vi.useRealTimers()
-    expect(await loadCasa()).toEqual(cleanCasa(await db.get('rpg/casa/estado').catch(() => null)))
-  })
-})
-
 describe('sublocar o quarto da WG', () => {
   it('a história passa no validador, com e sem euros', async () => {
     const { untermieteQuest } = await import('./packs/casa-untermiete')

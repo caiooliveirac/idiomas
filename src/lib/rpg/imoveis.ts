@@ -5,7 +5,7 @@
 // voltar outro dia, colher e levar a colheita para a banca do mercado (banca.ts).
 // Plantar fora de época não é proibido: a semente simplesmente não brota, e o saquinho dizia isso.
 // Puro e determinístico, exceto load/save no fim (rpg/casa/garten). Euro só por ação (D-91); zero XP (D-84).
-import * as db from '../store'
+import { estadoGravando } from './gravando'
 import { applyOp, count, type Catalog, type Inventory, type ItemDef } from './items'
 
 export const GARTEN_SCHLUESSEL = 'casa-garten-schluessel'
@@ -126,13 +126,6 @@ export function cleanGarten(raw: unknown): GartenState {
 }
 
 export const GARTEN_PATH = 'rpg/casa/garten'
-export const GARTEN_PENDENTE_MS = 1500
-let recente: GartenState | null = null
-let limpar: ReturnType<typeof setTimeout> | null = null
-export const loadGarten = async (): Promise<GartenState> => recente || cleanGarten(await db.get(GARTEN_PATH).catch(() => null))
-export const saveGarten = (st: GartenState) => {
-  recente = st
-  db.put(GARTEN_PATH, st, 300)
-  if (limpar) clearTimeout(limpar)
-  limpar = setTimeout(() => { recente = null; limpar = null }, GARTEN_PENDENTE_MS)
-}
+const mem = estadoGravando(GARTEN_PATH, cleanGarten)
+export const loadGarten = mem.load
+export const saveGarten = mem.save
