@@ -23,7 +23,7 @@ import { loadClasse } from '../../lib/rpg/bancadaSave'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
-import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
+import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
 import { Notebook } from './tabs/Notebook'
 import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
@@ -124,6 +124,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
+  const scene = story.sceneFor?.(node.id)
   const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
 
   const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
@@ -210,6 +211,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
           {WORLD_EVENTS.filter(e => e.regiao === node.regiao && def.nos.some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
+          {scene && <CenaNarrativa key={def.id + '/' + node.id} cena={scene} />}
           {run.terminada ? (
             <div className="card p-4">
               <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
@@ -242,6 +244,29 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         </div>
       )}
     </GameWindow>
+  )
+}
+
+// Fala ou documento da história, não pergunta de exercício. Voz, tradução e palavras tocáveis
+// reaproveitam as mesmas ferramentas do Diário, mas ler/ouvir a cena não emite roleplay_turn.
+function CenaNarrativa({ cena }: { cena: StoryScene }) {
+  const cefr = app.global.langs[cena.lingua]?.level
+  const [traducao, setTraducao] = useState(!/^[BC]/.test(cefr || ''))
+  return (
+    <section aria-label="Cena da história" className="card p-3 grid gap-2">
+      <p className="text-[13px] text-muted italic">{cena.contexto}</p>
+      {cena.npc && <p className="font-semibold text-[13.5px]">{PILOT_NPCS[cena.npc]?.nome}</p>}
+      <div style={{ whiteSpace: 'pre-line' }}>
+        {cena.lingua === app.global.current
+          ? <TapText text={cena.fala} glossFor={glossForLine(cena.lingua, cena.fala) as any} className="text-[17px] leading-snug" />
+          : <p className="text-[17px] leading-snug" lang={cena.lingua}>{cena.fala}</p>}
+      </div>
+      {traducao && <p className="text-[13.5px] text-muted whitespace-pre-line">{cena.glosa}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn sm" onClick={() => speak([{ text: cena.fala, voice: cena.npc ? `npc:${cena.npc}` : undefined, language: cena.lingua }], cena.lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+        <button className="btn sm ghost" aria-expanded={traducao} onClick={() => setTraducao(t => !t)}>{traducao ? 'Ocultar tradução' : 'Mostrar tradução'}</button>
+      </div>
+    </section>
   )
 }
 
