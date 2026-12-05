@@ -35,7 +35,7 @@ export interface Building {
 
 export type PropKind = 'fountain' | 'litfass' | 'tree' | 'pine' | 'bush' | 'flower' | 'bench' | 'lamp' | 'ubahn' | 'stall' | 'ambulance' | 'car' | 'stage' | 'arena'
 
-export interface Prop { kind: PropKind; x: number; z: number; rot?: number; scale?: number; text?: string[]; station?: string; mission?: string }
+export interface Prop { kind: PropKind; x: number; z: number; rot?: number; scale?: number; text?: string[]; station?: string; mission?: string; /** Art Bible (D-105): versão pintada em painted.ts */ painted?: boolean }
 
 /** Morador fixo de uma missão (W06). A fala é no idioma-alvo; o botão fica em português. */
 export interface MissionNpc { mission: string; name: string; x: number; z: number; look: Look; line: string }
@@ -58,6 +58,8 @@ export interface World {
   missionNpcs: MissionNpc[]
   /** Kinds de prop que o site pode trocar pelo modelo HD de HD_FOR; sem o campo, vale tudo. O ES_WORLD exclui o chafariz (o obelisco do pacote não é espanhol). */
   hdProps?: PropKind[]
+  /** Art Bible (D-105): kinds desenhados em painted.ts (árvore em cachos, banco pintado); não trocam por HD. */
+  paintedProps?: PropKind[]
   /** Objetos fotoescaneados (Poly Haven, CC0) que só o site serve, de /world/hd (D-85, adendo 3). Sem eles a cena fica igual. */
   decor?: Decor[]
   spawn: { x: number; z: number }
@@ -170,6 +172,7 @@ export const DE_WORLD: World = {
   code: 'de', title: 'Altstadt am Markt', full: true,
   W: 56, D: 46,
   sky: '#bcd3e6', fog: '#d9e2ea', ground: '#7d8b5a', plaza: '#a39b8e',
+  paintedProps: ['tree', 'pine', 'bench'],
   buildings: [
     // Nordseite: Fachwerkzeile
     { id: 'arquivo', hd: { id: 'troyes-house-1' }, style: 'fachwerk', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#efe6d2', roof: '#8e3b2a', sign: { text: 'Stadtarchiv', sub: 'Karteikarten', bg: '#2f3a46', fg: '#f3ead7' } },
