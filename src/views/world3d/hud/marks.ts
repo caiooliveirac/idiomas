@@ -17,6 +17,8 @@ export interface Mark {
   go?: string
   /** Próximo passo da aventura ativa (RPG-18) está com este morador. */
   quest?: boolean
+  /** Ícone próprio (lugares da Aventura). */
+  icon?: string
 }
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
 export interface Lot extends Rect { station?: string; style: string }

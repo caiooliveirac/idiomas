@@ -87,4 +87,5 @@ Fronteira combinada: a thread do mundo 3D fica com NPCs (inclusive cães e crian
 
 - [x] Aventura (missão-piloto, PR #205) montada no modo Jogar: botão e tecla U, linha no rastreador, "Aventura nova" no balão da Frau Yilmaz, marcador laranja no mapa e no minimapa (`withQuest`)
 - [x] Tocar numa palavra no balão, no painel de conversa (frase real e fala), no card virado do duelo e na transcrição do rádio abre o WordSheet (tradução, "Explicar rápido", raio-X, estado no léxico); só quando a fala é do idioma aberto, para não misturar léxicos
+- [x] Lugares da praça abrem a parte certa da Aventura pela porta (`hud/places.ts`): Bäckerei → mistério do pão no Diário, Litfaßsäule → mural e rotina da cidade, Apotheke → Bolsa; com marca no mapa, aproximação e Enter
 - [ ] Ligar diário, ajuda escalonada, inventário e coleções aos contratos do C0 quando a #168 aprovar o design (RPG-16, RPG-17, RPG-18)

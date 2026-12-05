@@ -25,7 +25,7 @@ export interface HudData {
 export type Pose = { x: number; z: number; yaw: number; cam: number }
 
 const fmt = (n: number) => (Math.round(n) === n ? String(n) : n.toFixed(1).replace('.', ','))
-export const markIcon = (m: Mark): IconName => (m.kind === 'station' ? STATION_ICON[m.id] || 'door' : m.kind === 'mission' ? 'diamond' : m.state === 'done' ? 'check' : 'quest')
+export const markIcon = (m: Mark): IconName => (m.icon ? m.icon as IconName : m.kind === 'station' ? STATION_ICON[m.id] || 'door' : m.kind === 'mission' ? 'diamond' : m.state === 'done' ? 'check' : 'quest')
 
 function Bar({ frac, tone, label, h = 6 }: { frac: number; tone: string; label: string; h?: number }) {
   return (

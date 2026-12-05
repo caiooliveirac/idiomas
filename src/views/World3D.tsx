@@ -20,6 +20,7 @@ import CityMap, { goTo } from './CityMap'
 import { useSessionHold } from '../lib/sessionGuard'
 import type { Engine } from './world3d/engine'
 import { mapMarks, withQuest, QUEST_MARK, type Mark } from './world3d/hud/marks'
+import { placeMarks, nearPlace } from './world3d/hud/places'
 import { Icon } from './world3d/hud/icons'
 import { ActionBar, BeastWin, DoorFade, GameWindow, JournalWin, MapWin, MenuButton, Minimap, PlayerFrame, SheetWin, SkillsWin, Tracker, markIcon, type HudData, type Pose } from './world3d/hud/Hud'
 import { ROOMS, TRACK_ROOM, RoomBody, type Room } from './world3d/hud/Interior'
@@ -118,9 +119,12 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     void loadBonds().then(w0 => { const w = tick(w0, hoje); if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
     return () => { on = false }
   }, [p.code, questTick])
-  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
+  const marks = useMemo(() => withQuest([...mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), ...placeMarks(world)], [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
-  const [near, setNear] = useState<Near | null>(null)
+  const [engNear, setNear] = useState<Near | null>(null)
+  /** Portas dos lugares da Aventura (padaria, mural…): o motor não as conhece, então o HUD mede a distância. */
+  const [placeNear, setPlaceNear] = useState<Near | null>(null)
+  const near = engNear || placeNear
   const [talk, setTalk] = useState<Near | null>(null)
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
@@ -201,6 +205,15 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const sig = p.npcs.map(n => n.id + (n.done ? '+' : '')).join(',') + '|' + p.stations.map(s => s.id + (s.badge || '')).join(',')
   useEffect(() => { eng.current?.setNpcs(placed, p.stations) }, [sig])
 
+  useEffect(() => {
+    if (!play) { setPlaceNear(null); return }
+    const t = setInterval(() => {
+      const ps = eng.current?.pose()
+      const n = ps ? nearPlace(marks, ps.x, ps.z) : null
+      setPlaceNear(o => (o?.id === n?.id ? o : n))
+    }, 250)
+    return () => clearInterval(t)
+  }, [play, marks])
   const markOf = (n: Near | null) => (n ? marks.find(m => m.kind === n.kind && m.id === n.id) || null : null)
   const pose = (): Pose | null => eng.current?.pose() || null
 
@@ -230,6 +243,14 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
     }
     const r = ROOMS[target]
     if (r) { enter(who || stationName(target) || r.title, r.title, { kind: 'view', go: target }); return }
+    if (target.startsWith('#rpg:')) {
+      // lugar da Aventura: atravessa a porta e abre a aba certa sobre o mundo
+      setTalk(null); setWin(null)
+      setFade({ name: who || 'Aventura', sub: marks.find(m => m.go === target)?.label || '' })
+      const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+      setTimeout(() => { setFade(null); dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba: target.slice(5) } })) }, reduce ? 0 : 520)
+      return
+    }
     if (target.startsWith('#')) { setPlay(false); goTo(target) }
     else leaveGame(target)
   }
@@ -345,6 +366,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
         return
       }
       if (room || chat || talk) return
+      if ((k === 'enter' || k === 'f') && !engNear && placeNear && !win && !(e.target as HTMLElement)?.closest?.('button, a')) { e.preventDefault(); setTalk(placeNear); return }
       const n = Number(k)
       if (n >= 1 && n <= 5) { train(TRACKS[n - 1]); return }
       const w: Record<string, Win> = { c: 'sheet', k: 'skills', m: 'map', j: 'journal', b: 'beast', u: 'adv' }
