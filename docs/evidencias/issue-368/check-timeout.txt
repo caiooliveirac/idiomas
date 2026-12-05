@@ -36,4 +36,3 @@ If this is a long-running test, pass a timeout value as the last argument or con
 
     Isolate  126 workers spawned · ~347ms startup each (spawn + environment, per file)
              at least ~43.31s faster with isolate: false — reuses workers across files instead of one per file
-
