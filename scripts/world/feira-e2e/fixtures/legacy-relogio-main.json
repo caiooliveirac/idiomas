@@ -1,0 +1,86 @@
+{
+  "descricao": "Save legado da main (#250 relógio cuco) com documentos separados rpg/inv, rpg/quest-feira-relogio, rpg/prov, rpg/skills e rpg/bonds.",
+  "localStorage": {
+    "id:local/rpg/inv": {
+      "items": {
+        "euro": 5,
+        "kuckucksuhr": 1,
+        "tasse": 1
+      },
+      "ops": [
+        "quest:feira-relogio@1:uhr",
+        "quest:feira-relogio@1:kuckuck-werkstatt",
+        "quest:feira-relogio@1:restauro",
+        "quest:feira-relogio@1:destino",
+        "quest:feira-relogio@1:tasse"
+      ]
+    },
+    "id:local/rpg/quest-feira-relogio": {
+      "quest": "feira-relogio",
+      "version": 1,
+      "no": "fim",
+      "flags": [
+        "auftrag",
+        "anleitung",
+        "tem-cuco",
+        "q-simples"
+      ],
+      "checkpoint": "entscheidung",
+      "ajuda": {},
+      "evidencias": [],
+      "terminada": true
+    },
+    "id:local/rpg/prov": {
+      "kuckucksuhr": {
+        "quando": "2026-12-01",
+        "lugar": "oficina da Frau Sommer",
+        "regiao": "de-altstadt",
+        "quest": "feira-relogio",
+        "titulo": "O relógio cuco do Herr Brandt"
+      },
+      "tasse": {
+        "quando": "2026-12-01",
+        "lugar": "banca de entalhes no Weihnachtsmarkt",
+        "regiao": "de-altstadt",
+        "quest": "feira-relogio",
+        "titulo": "O relógio cuco do Herr Brandt",
+        "evento": "weihnachtsmarkt",
+        "com": "toni-wehrle"
+      }
+    },
+    "id:local/rpg/skills": {
+      "avaliacao": [
+        "feira-relogio:marke"
+      ],
+      "fabricacao": [
+        "feira-relogio:einbauen-werkstatt"
+      ]
+    },
+    "id:local/rpg/bonds": {
+      "dia": 2,
+      "ultimaData": "2026-12-02",
+      "bonds": {
+        "herr-brandt": {
+          "capitulos": {},
+          "feitoEm": {},
+          "memoria": [
+            {
+              "dia": 2,
+              "fato": "guardou"
+            }
+          ]
+        },
+        "frau-sommer": {
+          "capitulos": {},
+          "feitoEm": {},
+          "memoria": [
+            {
+              "dia": 2,
+              "fato": "restaurou"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
