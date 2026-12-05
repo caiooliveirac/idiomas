@@ -44,3 +44,7 @@ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 docs/evidencias/issue-145/capt
 ```
 
 O roteiro aceita `--city`, `--only`, `--fallbacks-only` e `--fallback` para repetir apenas uma etapa quando houver restrição de CPU.
+
+## Verificação completa
+
+`npm run check && npm run build` no commit `7fbe3a1`: sucesso (140 s no container; 156 arquivos de testes, 1.900 testes passando, 3 pulados). O Artifact ficou em 9.984.917 bytes, abaixo dos 16 MB do workflow. [Log](check-build.txt).
