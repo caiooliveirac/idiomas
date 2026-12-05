@@ -16,9 +16,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "image": "docs/arte/personagens/baker.png",
@@ -59,9 +59,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -84,9 +84,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -109,9 +109,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -155,9 +155,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ],
    "Cheer": [
     "Happy Jump Female",
@@ -184,9 +184,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ],
    "Cheer": [
     "Happy Jump Male",
@@ -213,9 +213,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -238,9 +238,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -264,9 +264,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -290,9 +290,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -315,9 +315,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "style": "diorama",
@@ -343,9 +343,9 @@
     "Wave"
    ],
    "Interact": [
-    "Talking",
-    "Talk",
-    "Explain"
+    "Talk with Hands Open",
+    "Stand and Chat",
+    "Talking"
    ]
   },
   "hold": [
