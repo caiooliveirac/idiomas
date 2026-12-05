@@ -212,6 +212,14 @@ dist/artifact.html 8928 KB
 
 Sem alteração de `src/**`, `server/**`, `vitest.config.ts`, CI, `package-lock.json` ou dos três roteiros W22. A única adição em `package.json` é o script `e2e:portao`. Os dois ciclos reais exigidos por D-70 (e o terceiro sobre o corte de rede) estão em [W26](../../specs/W26-portao-qualidade.md). Não alteramos LEGACY.
 
+## Correção de integração de #369 — inventário da t4
+
+Na base mais nova da missão, `origin/mission/366=15b643f` (#375), o check do CI encontrou o inventário de #371 desatualizado pela entrada da spec W26. Reproduzido o mesmo erro localmente após rebase dos commits t1. Referência provisória M1 substituída por W26, cinco anotações migradas (todos os critérios ainda abertos) e relatório [regerado](inventario.md): **53/34** caixas abertas nas specs/insights, 489/177 fechadas; não há dupla contagem dos cinco critérios. O teste byte a byte continua obrigatório.
+
+`node scripts/programa/inventario.mjs --check` exit 1 → regeneração determinística → exit 0; testes focais de programa/specs 33/33. Na árvore integrada a t4, `npm run check && npm run build` exit 0, 132 arquivos e 1.526 testes aprovados, 3 skips preexistentes. Build D-86 da correção `eed03d2-1c09cd3c0c` (site 3.575.563 bytes, Artifact local 9.142.689 bytes). [Reprodução da falha](../issue-369/inventario-antes.log), [recuperação](../issue-369/inventario-depois.log), [check/build](../issue-369/check-build-integracao.log) e [laudo da correção](../issue-369/README.md).
+
+Não foram alterados os scripts E2E nem repetidos os ensaios de navegador nesta correção de metadados. Os resultados e as capturas abaixo seguem vinculados ao D-86 original `e5401f7-96b33e298a` e o bloco 9 W22 segue pendente. Não há nova prova de publicação ou de Artifact real.
+
 ## Capturas (JPGs da rodada 3)
 
 Primeira tarefa, alemão desktop (1280×900):
