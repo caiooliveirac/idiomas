@@ -234,6 +234,31 @@ if cc:
     L[braco & (L != NI['camisa'])] = NI['avental']
     L[tronco & (L != NI['camisa']) & ~((L == NI['pele']) & (hrel512 >= cc['decote']))] = NI['avental']
     L[(partmap == 1) & (L == NI['pele']) & (hrel512 < cc['cintura']) & (hrel512 > cc['cintura'] - 0.05)] = NI['avental']   # barra do cardigã
+    # brilho do tricô caía em 'camisa' (pontinhos claros na barra e nos botões): camisa de verdade é área cheia (gola,
+    # decote). Abertura morfológica: fica o miolo (>= 70% de camisa em 7x7) e o que encosta nele; o resto é cardigã.
+    # Na barra (da cintura para baixo, mais uma folga) não aparece camisa nenhuma
+    cam = (L == NI['camisa']) & cover & ((partmap == 1) | braco)
+    miolo = cam & (boxsum(cam.astype(np.float32), 3) >= 34)
+    L[cam & ~(boxsum(miolo.astype(np.float32), 3) > 0)] = NI['avental']
+    L[(partmap == 1) & (L == NI['camisa']) & (hrel512 < cc['cintura'] + 0.06) & (hrel512 > cc['cintura'] - 0.05)] = NI['avental']
+
+# pele no tronco abaixo do peito não existe em personagem vestido (tom de pele no tecido): pega a roupa vizinha
+corpo = cover & (partmap != 0)
+pt = corpo & (partmap == 1) & (L == NI['pele']) & (hrel512 < 0.70)
+for _ in range(12):
+    if not pt.any(): break
+    v = np.stack([boxsum(((L == i) & corpo & ~pt).astype(np.float32), 1) for i in range(len(NAMES))]); v[NI['pele']] = 0
+    ok = pt & (v.sum(0) > 0)
+    if not ok.any(): break
+    L[ok] = np.argmax(v, 0).astype(np.uint8)[ok]; pt &= ~ok
+# pontinhos no corpo (sombra do tecido que caiu em outra região ou em 'outro'): texel cuja região tem menos de 15% da
+# janela 9x9 pega a região mais comum dela. Só fora da cabeça: sobrancelha e olho são pequenos de propósito
+for _ in range(2):
+    v = np.stack([boxsum(((L == i) & corpo).astype(np.float32), 4) for i in range(len(NAMES))])
+    tot9 = np.maximum(v.sum(0), 1)
+    own = np.take_along_axis(v, L[None].astype(np.int64), 0)[0]
+    sp = corpo & (own / tot9 < np.where(L == 0, 0.30, 0.15))   # 'outro' no meio da roupa é o pior: mostra a cor original
+    L[sp] = np.argmax(v, 0).astype(np.uint8)[sp]
 
 # rosto: roupa não existe na cabeça (esclera e dente caíam em 'camisa'/'avental' pela cor)
 face_h = hrel512 > EYE - 0.07
@@ -243,16 +268,22 @@ ids, inv = np.unique(islmap[cover], return_inverse=True)
 tot = np.bincount(inv, minlength=len(ids)).astype(np.float32)
 hair = np.bincount(inv, weights=(L[cover] == 2), minlength=len(ids)) / tot
 skinf = np.bincount(inv, weights=(L[cover] == 1), minlength=len(ids)) / tot
-hair_isl = ids[(hair > 0.5) & (skinf < 0.10)]
+# ilha que é quase toda rosto abaixo dos olhos (barba, cavanhaque) não é ilha de cabelo, por mais escura que seja
+rosto_baixo = head & (nymap < 0.15) & (hrel512 < EYE - 0.008)
+baixo = np.bincount(inv, weights=rosto_baixo[cover], minlength=len(ids)) / tot
+hair_isl = ids[(hair > 0.5) & (skinf < 0.10) & ~((baixo > 0.5) & bool(OPC.get('barba_pele')))]
 ilha_cabelo = np.isin(islmap, hair_isl) & cover
 L[ilha_cabelo] = NI['cabelo']
 print(f'ilhas UV: {len(ids)}, de cabelo: {len(hair_isl)}')
 skin_l = float(np.median(lum512[head & (L == 1)])) if (head & (L == 1)).any() else 0.6
-# (c) barba: cabelo na frente do rosto e abaixo dos olhos vira pele (a nuca e a lateral de trás não entram)
-if OPC.get('barba_pele'):
-    L[head & ~ilha_cabelo & (nymap < 0.15) & (hrel512 < EYE - 0.008) & (hrel512 > EYE - 0.09) & (L == 2)] = 1
+# (c) barba: cabelo na frente do rosto e abaixo dos olhos vira pele, do olho até o pescoço (no modelo real o cavanhaque
+# e a barba do pescoço ficavam abaixo da faixa antiga e saíam ruivos); a nuca e a lateral de trás não entram
+def barba():
+    if not OPC.get('barba_pele'): return
+    L[rosto_baixo & ~ilha_cabelo & (L == 2)] = 1
     # costeleta e barba na lateral do rosto (abaixo da orelha): no modelo real o ruivo manchava aqui; a nuca fica cabelo
     L[head & (nymap < 0.35) & (hrel512 < EYE - 0.015) & (hrel512 > EYE - 0.10) & (L == 2)] = 1
+barba()
 # cabelo solto dentro da pele (pinta, sombra) não é cabelo; a sobrancelha volta logo abaixo
 sf = boxsum((L == 1).astype(np.float32), 4) / 81.0
 L[(L == 2) & head & front & (sf > 0.55)] = 0
@@ -263,10 +294,31 @@ for _ in range(2):
     L[head & (L == 0) & ~olho & (sf > 0.5)] = 1
 # (a) olhos fora (esclera clara e sem croma, íris e cílios escuros) e sobrancelhas no cabelo
 croma = rgb512[..., 0] - rgb512[..., 2]
-L[olho & ((L != 1) | (lum512 < skin_l * 0.55) | ((lum512 > skin_l * 1.08) & (croma < 0.12)))] = 0
+escuro, claro = lum512 < skin_l * 0.55, (lum512 > skin_l * 1.08) & (croma < 0.12)
+solto = olho & (L != 1) & (L != 2) & ~escuro & ~claro     # tom de pele na faixa dos olhos que a cor não reconheceu
+L[olho & ((L != 1) | escuro | claro)] = 0
+L[solto] = 1
 sobr = head & front & (hrel512 >= EYE + 0.007) & (hrel512 < EYE + 0.034) & ((lum512 < skin_l * 0.74) | ((croma < 0.12) & (lum512 < skin_l * 0.95)))   # escura, ou grisalha (sem croma)
 sobr &= boxsum(sobr.astype(np.float32), 1) >= 3          # ponto solto não é sobrancelha
 L[sobr] = NI['cabelo']
+# (e2) emenda de pele escura: 'outro' que sobra na cabeça (sombra de barba sem croma, passagem entre costeleta e pele,
+# volta da sobrancelha) fica com a cor original e aparece claro na pele escura. Fora dos olhos e do dente, pega a
+# região vizinha (pele ou cabelo), de fora para dentro
+# roupa solta no meio do rosto (a sombra de barba sem croma casa com o cinza da camisa): gola de verdade é área cheia
+roupa = ((L >= 3) & head & cover).astype(np.float32)
+L[head & (L >= 3) & (boxsum(roupa, 4) < 0.5 * np.maximum(boxsum((head & cover).astype(np.float32), 4), 1))] = 0
+if OPC.get('barba_pele'):   # com barba a mancha é maior: no rosto abaixo dos olhos, janela de 15x15
+    L[rosto_baixo & (L >= 3) & (boxsum(roupa, 7) < 0.6 * 225)] = 0
+# (o branco do olho que passa da faixa e o dente continuam fora, e o cílio escuro em volta do olho também)
+volta = head & front & (hrel512 > EYE - 0.02) & (hrel512 < EYE + 0.015)
+resto = head & cover & (L == 0) & ~olho & ~(claro & front) & ~(escuro & volta)
+for _ in range(10):
+    if not resto.any(): break
+    ns, nh = boxsum(((L == 1) & head).astype(np.float32), 1), boxsum(((L == 2) & head).astype(np.float32), 1)
+    ok = resto & (ns + nh > 0)
+    if not ok.any(): break
+    L[ok] = np.where(ns >= nh, 1, 2).astype(np.uint8)[ok]; resto &= ~ok
+barba()
 
 L[ilha_cabelo] = NI['cabelo']
 # (f) pontinhos da cor original na roupa (barra do cardigã, jaqueta): moda 5×5 só no miolo da ilha UV (não atravessa

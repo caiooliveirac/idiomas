@@ -1,7 +1,7 @@
 // W21 (issue #156): sorteio dos figurantes (semente → base, cores por região, proporções) e percursos.
 import { describe, it, expect } from 'vitest'
 import { DE_WORLD, ES_WORLD, worldFor, colliders, resolve } from './worlds'
-import { variantFor, extrasFor, tints, along, routeDist, routesDist, reverseT, KIDS, KID_SIDE_M, kidVariantFor, dogVariantFor, FUR, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
+import { variantFor, extrasFor, extraSource, standInLook, tints, along, routeDist, routesDist, reverseT, KIDS, KID_SIDE_M, kidVariantFor, dogVariantFor, FUR, hashSeed, toLinear, BASES, HAIR, SKIN, REGION, SAME_FACE_M, type Rgb } from './variants'
 
 const ids = Array.from({ length: 400 }, (_, i) => `figurante-${i + 1}`)
 const sat = ([r, g, b]: Rgb) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0 }
@@ -60,6 +60,7 @@ describe('sorteio do figurante', () => {
     expect([...shirts('de')].filter(c => shirts('es').has(c))).toHaveLength(0)
     expect(shirts('ja')).toEqual(shirts('ko')) // sem paleta própria: neutra
     expect(sat(HAIR.ruivo)).toBeLessThan(sat([0.62, 0.24, 0.09]) - 0.1)
+    expect(sat(HAIR.ruivo)).toBeLessThan(sat([0.5, 0.26, 0.14]) - 0.05) // o acobreado ainda saiu laranja no modelo real
     expect(HAIR.ruivo[0]).toBeGreaterThan(HAIR.ruivo[1] * 1.6) // ainda é ruivo
   })
 
@@ -108,7 +109,7 @@ describe('figurantes da cidade', () => {
         expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.2)
       }
     }
-  })
+  }, 30000) // 100 mil expects: estourava os 5 s com a máquina carregada
   it('desvia dos moradores da Campanha e dá meia-volta no mesmo ponto', () => {
     const avoid = [{ x: 18.6, z: -10.1 }, { x: 0, z: 6 }, { x: -8, z: -4 }]
     for (const e of extrasFor(ES_WORLD, 7, BASES, avoid)) for (const p of avoid) expect(routeDist(e.route, p.x, p.z)).toBeGreaterThanOrEqual(1.5)
@@ -214,5 +215,32 @@ describe('famílias e cães (acompanhantes)', () => {
     const d = dogVariantFor('de', 'x')
     expect(d.base).toBe('dog'); expect(Object.keys(FUR)).toContain(d.hair)
     expect(d.height).toBeGreaterThanOrEqual(0.85); expect(d.height).toBeLessThanOrEqual(1.15)
+  })
+})
+
+describe('ordem do corpo do figurante (Meshy > peças #148 > kit)', () => {
+  const site = { coarse: false, artifact: false }
+  it('base do Meshy com máscara vem primeiro, mesmo com as peças no pacote e no celular', () => {
+    expect(extraSource({ ...site, bases: 4, parts: true })).toBe('meshy')
+    expect(extraSource({ ...site, bases: 1, parts: false })).toBe('meshy')
+    expect(extraSource({ bases: 2, parts: false, coarse: true, artifact: false })).toBe('meshy')
+  })
+  it('sem base: peças por semente; sem peças: kit', () => {
+    expect(extraSource({ ...site, bases: 0, parts: true })).toBe('pecas')
+    expect(extraSource({ ...site, bases: 0, parts: false })).toBe('kit')
+  })
+  it('celular e Artifact sem base ficam sem figurante', () => {
+    expect(extraSource({ bases: 0, parts: true, coarse: true, artifact: false })).toBeNull()
+    expect(extraSource({ bases: 0, parts: false, coarse: false, artifact: true })).toBeNull()
+  })
+  it('substituto: mesma semente, mesma pessoa; cores da paleta em hex; a base da Frau Yilmaz fica com o vestido', () => {
+    for (const e of extrasFor(DE_WORLD)) {
+      const a = standInLook(e.variant)
+      expect(a).toEqual(standInLook(e.variant))
+      expect(a.seed).toBe(e.variant.seed); expect(a.scale).toBe(e.variant.height)
+      for (const c of Object.values(a.colors!)) expect(c).toMatch(/^#[0-9a-f]{6}$/)
+      if (e.variant.base === 'baker') expect(a.model).toBe('dress')
+      expect(['man', 'shirt', 'suit', 'woman', 'dress', 'alt']).toContain(a.model)
+    }
   })
 })

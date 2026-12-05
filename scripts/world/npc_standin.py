@@ -84,6 +84,15 @@ def texture(pid):
         if pid == 'base_m':  # barba por fazer: escurece queixo e maxilar com o tom do cabelo
             m = np.clip((0.40 - vv) * 12, 0, 1) * np.clip((0.30 - du) * 12, 0, 1) * (0.55 + 0.45 * noise(uu.shape, 7))
             c = c * (1 - 0.8 * m[..., None]) + np.array(s['hair'], np.float32) * 0.8 * m[..., None]
+            # como no modelo real (capturas do #226): sombra de barba sem croma (cai no cinza da camisa), cavanhaque e
+            # costeleta na cor do cabelo até abaixo do queixo, e um tom de passagem cinza entre a costeleta e a pele
+            g = np.clip((0.34 - vv) * 10, 0, 1) * np.clip((0.26 - du) * 10, 0, 1) * (noise(uu.shape, 8, 2) > 0.45)
+            c = c * (1 - 0.7 * g[..., None]) + 0.52 * 0.7 * g[..., None]
+            hb = hairtex(s['hair'], uu, vv, 9)
+            for mk in ((vv < 0.13) & (du < 0.09), (du > 0.215) & (du < 0.27) & (vv > 0.30)):
+                c[mk] = hb[mk]
+            tr = (du > 0.19) & (du <= 0.215) & (vv > 0.34) & (vv < 0.80)
+            c[tr] = (0.50, 0.49, 0.50)
         mouth = (np.abs(vv - 0.25) < 0.018) & (du < 0.05)
         c[mouth] = (0.70, 0.36, 0.34)
         for sx in (-1, 1):
@@ -112,6 +121,15 @@ def texture(pid):
         if pid == 'base_young':
             op = du < 0.09
             c[op] = shirt[op]
+        if pid in ('base_old', 'base_young'):
+            # pontinhos do modelo real: brilho do tricô na cor da camisa e sombra na cor da calça, mais densos na barra
+            n = noise(uu.shape, 16, 4); barra = (vv < 0.24)   # 4 px da textura = 2 texels da máscara
+            dark = cloth(s['pants'], uu, vv, 17)
+            if pid == 'base_old':
+                hi = (n > np.where(barra, 0.70, 0.975)) & ~op
+                c[hi] = shirt[hi]
+            lo = (n < np.where(barra, 0.12, 0.02)) & ~op
+            c[lo] = dark[lo]
         pants = cloth(s['pants'], uu, vv, 13)
         pm = vv < 0.15
         c[pm] = pants[pm]
@@ -138,7 +156,14 @@ def texture(pid):
     paint(tex, RECT['torso'], torso)
     paint(tex, RECT['armL'], arm(21)); paint(tex, RECT['armR'], arm(23))
     for k, sd in (('legL', 31), ('legR', 32)): paint(tex, RECT[k], lambda uu, vv, sd=sd: cloth(s['pants'], uu, vv, sd))
-    for k, sd in (('handL', 41), ('handR', 42), ('neck', 43)): paint(tex, RECT[k], lambda uu, vv, sd=sd: skin(uu, vv, sd))
+    for k, sd in (('handL', 41), ('handR', 42)): paint(tex, RECT[k], lambda uu, vv, sd=sd: skin(uu, vv, sd))
+    def neck(uu, vv):
+        c = skin(uu, vv, 43)
+        if pid == 'base_m':   # a barba desce pelo pescoço (abaixo da faixa do rosto)
+            m = (np.clip((vv - 0.55) * 6, 0, 1) * np.clip((0.28 - np.abs(uu - 0.5)) * 10, 0, 1) * (noise(uu.shape, 44, 2) > 0.4))[..., None]
+            c = c * (1 - 0.8 * m) + np.array(s['hair'], np.float32) * 0.8 * m
+        return c
+    paint(tex, RECT['neck'], neck)
     for k, sd in (('footL', 51), ('footR', 52)): paint(tex, RECT[k], lambda uu, vv, sd=sd: cloth(s['shoes'], uu, vv, sd, weave=0.03, folds=0.02))
     for k, sd in (('hair', 61), ('lock0', 62), ('lock1', 63), ('lock2', 64)): paint(tex, RECT[k], lambda uu, vv, sd=sd: hairtex(s['hair'], uu, vv, sd))
     return tex

@@ -12,9 +12,10 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
 import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, type Rig } from './build'
-import { extrasFor, along, reverseT, BASES, KIDS, type Extra } from '../../lib/world/variants'
+import { extrasFor, extraSource, standInLook, along, reverseT, BASES, KIDS, type Extra } from '../../lib/world/variants'
 import { startCompanion, followStep, lunaFollows, type CompanionState } from '../../lib/world/companion'
 import { KELLER_HOME } from '../../lib/world/worlds'
+import { partsManifest } from './parts'
 import { cobble, grass } from './textures'
 import { frameStep, inViewport, observeCanvas, occludesView, TARGET_FRAME_SECONDS } from './viewport'
 
@@ -207,7 +208,8 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   await buildNpcs(o.placed, o.stations)
   let placedNow = o.placed
 
-  // figurantes sem nome (issue #156): só no site com o pacote HD e a máscara de regiões. No Artifact e sem a máscara
+  // figurantes sem nome (issue #156): no site, bases do Meshy com máscara de regiões; sem elas, no computador, peças
+  // por semente (#148) e por último o boneco de um arquivo (I-174 ou kit). No Artifact e no celular sem a máscara
   // a cidade fica como era. No celular, só adultos e no máximo EXTRAS_MOBILE (≈20 mil triângulos e 1 draw call cada,
   // com skinning na GPU); no computador, 7 adultos + até 2 famílias (adulto e criança) + até 2 cães com dono.
   const extras: { e: Extra; rig: Rig; t: number; stop: number; turn: number }[] = []
@@ -216,14 +218,30 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     if (n <= 0) return
     const reg = await hdRegions(base)
     const bases = BASES.filter(b => reg?.has(b))
-    if (!bases.length || !alive) return
-    const comp = coarse ? {} : { kids: KIDS.filter(k => reg?.has(k)), dog: !!reg?.has('dog'), families: 2, dogs: 2 }
-    for (const e of extrasFor(w, n, bases, placedNow, comp)) {
+    // ordem do corpo: base do Meshy com máscara > peças por semente (#148) > boneco de um arquivo (I-174 ou kit)
+    const env = { coarse, artifact: !!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT }
+    const hasParts = !env.coarse && !env.artifact && !!(await partsManifest(base))
+    const src = extraSource({ ...env, bases: bases.length, parts: hasParts })
+    // a alternativa de quem não tem a base, e de quem tem no manifest mas o arquivo da máscara não veio
+    const alt = extraSource({ ...env, bases: 0, parts: hasParts })
+    if (!src || !alive) return
+    const meshy = src === 'meshy'
+    // criança e cachorro só existem como base do Meshy: sem ela, só adultos
+    const comp = coarse || !meshy ? {} : { kids: KIDS.filter(k => reg?.has(k)), dog: !!reg?.has('dog'), families: 2, dogs: 2 }
+    for (const e of extrasFor(w, n, meshy ? bases : BASES, placedNow, comp)) {
       // acompanhante só entra se o adulto entrou (criança nunca anda sozinha)
       if (e.follow && !extras.some(x => x.e.id === e.follow!.leader)) continue
-      const rig = await person({ model: e.variant.base, scale: e.variant.height }, base, e.variant)
+      let rig = meshy ? await person({ model: e.variant.base, scale: e.variant.height }, base, e.variant) : null
       if (!alive) return
-      if (rig.fake || !rig.root.userData.variant) continue // sem máscara ou sem modelo: não entra figurante repetido
+      let from = src
+      if (!rig || rig.fake || !rig.root.userData.variant) {
+        // sem máscara ou sem modelo: não entra a base repetida; adulto desce para a alternativa, acompanhante fica de fora
+        if (!alt || e.follow) continue
+        rig = await person(standInLook(e.variant), base); from = alt
+        if (!alive) return
+        if (rig.fake) continue
+      }
+      rig.root.userData.source = from
       const p = along(e, 0)
       rig.root.position.set(p.x, 0, p.z); rig.root.rotation.y = p.yaw
       scene.add(rig.root); play(rig, 'walk', 0, e.speed / 1.25)

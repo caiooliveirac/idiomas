@@ -33,7 +33,7 @@
     {
      "id": "figurante-4",
      "base": "base_m",
-     "hair": "ruivo",
+     "hair": "castanho",
      "skin": "escura",
      "h": 0.934,
      "w": 1.019,
@@ -71,13 +71,13 @@
     "model": "baker",
     "variant": null
    },
-   "fps": 0.2,
+   "fps": 0.1,
    "draws": 1,
    "triangles": 2,
    "programs": 31,
    "mesmoRostoM": [
     25,
-    9.4
+    15
    ],
    "errors": []
   },
@@ -113,7 +113,7 @@
     {
      "id": "figurante-4",
      "base": "base_m",
-     "hair": "ruivo",
+     "hair": "castanho",
      "skin": "escura",
      "h": 0.934,
      "w": 1.019,
@@ -157,7 +157,7 @@
    "programs": 31,
    "mesmoRostoM": [
     25,
-    9.4
+    15
    ],
    "errors": []
   },
@@ -193,7 +193,7 @@
     {
      "id": "figurante-4",
      "base": "base_m",
-     "hair": "ruivo",
+     "hair": "castanho",
      "skin": "escura",
      "h": 0.934,
      "w": 1.019,
@@ -231,13 +231,13 @@
     "model": "baker",
     "variant": null
    },
-   "fps": 1.8,
+   "fps": 0.1,
    "draws": 4,
    "triangles": 8,
    "programs": 31,
    "mesmoRostoM": [
-    22.8,
-    20.7
+    25,
+    15
    ],
    "errors": []
   },
@@ -273,7 +273,7 @@
     {
      "id": "figurante-4",
      "base": "base_m",
-     "hair": "ruivo",
+     "hair": "castanho",
      "skin": "escura",
      "h": 0.934,
      "w": 1.019,
@@ -311,28 +311,37 @@
     "model": "baker",
     "variant": null
    },
-   "fps": 0.8,
+   "fps": 0.2,
    "draws": 2,
    "triangles": 4,
    "programs": 30,
    "mesmoRostoM": [
-    21.8,
-    9.4
+    25,
+    15
    ],
    "errors": []
   },
   "sem-mascara": {
-   "extras": [],
-   "yilmaz": {
-    "model": "baker",
-    "variant": null
-   },
-   "fps": 0.2,
-   "draws": 1,
-   "triangles": 2,
-   "programs": 30,
-   "mesmoRostoM": [],
-   "errors": []
+   "n": 7,
+   "source": "kit",
+   "fps": 0.4,
+   "mesmoRostoM": [
+    24.9,
+    15.1
+   ],
+   "errors": [],
+   "nota": "ciclo 4: resumo do log da captura (SHOTS=...); sem os *.regions.png os 7 adultos entram pelo kit (o container não tem as peças do #148)"
+  },
+  "sem-mascara-fila": {
+   "n": 7,
+   "source": "kit",
+   "fps": 0.1,
+   "mesmoRostoM": [
+    24.9,
+    15
+   ],
+   "errors": [],
+   "nota": "ciclo 4: resumo do log da captura (SHOTS=...); sem os *.regions.png os 7 adultos entram pelo kit (o container não tem as peças do #148)"
   }
  }
 }

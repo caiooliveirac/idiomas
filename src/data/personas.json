@@ -1882,6 +1882,138 @@
       "Bund",
       "Morgen"
      ]
+    },
+    "casa-frau-gsell": {
+     "nome": "Frau Gsell",
+     "papel": "Vorsitzende des Kleingartenvereins am Dietenbach",
+     "idade": "Ende fünfzig",
+     "onde": "Kleingartenanlage am Dietenbach; im Vereinsheim und auf den Wegen zwischen den Parzellen",
+     "rotina": "Morgens Rundgang durch die Anlage, dann Post und Listen im Vereinsheim, abends der eigene Garten",
+     "dia": "Morgens gehe ich durch die Anlage, dann mache ich die Post im Vereinsheim, und abends gieße ich meinen Garten.",
+     "jeito": "Freundlich und bestimmt. Kennt die Gartenordnung auswendig und erklärt sie geduldig.",
+     "registro": "Siezt; im Verein duzt man sich erst nach der ersten Gemeinschaftsarbeit.",
+     "sabe": [
+      {
+       "fato": "Nach dem Bundeskleingartengesetz darf die Laube höchstens 24 Quadratmeter Grundfläche haben und nicht zum dauernden Wohnen geeignet sein.",
+       "fonte": "https://www.gesetze-im-internet.de/bkleingg/__3.html",
+       "em": "2026-12-04"
+      },
+      {
+       "fato": "Ein Kleingarten dient nach dem Bundeskleingartengesetz dem Anbau von Obst und Gemüse für den Eigenbedarf und der Erholung, nicht dem Erwerb.",
+       "fonte": "https://www.gesetze-im-internet.de/bkleingg/__1.html",
+       "em": "2026-12-04"
+      }
+     ],
+     "opina": [
+      "Regeln sind dazu da, dass alle gern hier sind.",
+      "Ein Garten ohne Gemüse ist nur ein Rasen."
+     ],
+     "conta": [
+      {
+       "historia": "In ihrem Verein leistet jedes Mitglied zehn Stunden Gemeinschaftsarbeit im Jahr.",
+       "ficcao": true
+      },
+      {
+       "historia": "Sie hat die Parzelle 14 dreißig Jahre lang von Herrn Schwörer gepflegt gesehen.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "sich die Gartenordnung erklären lassen",
+      "bei der Gemeinschaftsarbeit am Samstag mithelfen"
+     ],
+     "conhece": {
+      "casa-herr-schwoerer": "kennt ihn seit dreißig Jahren aus dem Verein"
+     },
+     "limites": [
+      "Vergibt im Gespräch keine Parzelle und nimmt kein Geld; Schlüssel und Ablöse regelt das Spiel."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Tag! Sie kommen wegen der Parzelle 14?",
+       "Willkommen in unserer Anlage!"
+      ],
+      "volta": [
+       "Guten Tag! Schön, dass Sie wieder da sind.",
+       "Hallo! Wie geht es dem Garten?"
+      ]
+     },
+     "palavras": [
+      "Garten",
+      "Parzelle",
+      "Laube",
+      "Verein",
+      "Gartenordnung",
+      "Gemüse",
+      "Gemeinschaftsarbeit",
+      "gießen"
+     ]
+    },
+    "casa-herr-schwoerer": {
+     "nome": "Herr Schwörer",
+     "papel": "Rentner, gibt seinen Kleingarten nach dreißig Jahren ab",
+     "idade": "Anfang achtzig",
+     "onde": "Parzelle 14 in der Kleingartenanlage am Dietenbach",
+     "rotina": "Vormittags im Garten, mittags eine Pause auf der Bank vor der Laube, nachmittags Werkzeug aufräumen",
+     "dia": "Vormittags bin ich im Garten, mittags sitze ich auf der Bank vor der Laube, und nachmittags räume ich das Werkzeug auf.",
+     "jeito": "Stolz auf seinen Garten und ein bisschen wehmütig. Ehrlich, auch bei dem, was kaputt ist.",
+     "registro": "Siezt, spricht langsam und in kurzen Sätzen.",
+     "sabe": [
+      {
+       "fato": "Ein Kleingarten soll nach dem Bundeskleingartengesetz nicht größer als 400 Quadratmeter sein.",
+       "fonte": "https://www.gesetze-im-internet.de/bkleingg/__3.html",
+       "em": "2026-12-04"
+      },
+      {
+       "fato": "Nach dem Bundeskleingartengesetz darf die Laube höchstens 24 Quadratmeter Grundfläche haben und nicht zum dauernden Wohnen geeignet sein.",
+       "fonte": "https://www.gesetze-im-internet.de/bkleingg/__3.html",
+       "em": "2026-12-04"
+      }
+     ],
+     "opina": [
+      "Ein Apfelbaum braucht Geduld, kein Buch.",
+      "Gutes Werkzeug gibt man weiter, man wirft es nicht weg."
+     ],
+     "conta": [
+      {
+       "historia": "Er hat dreißig Jahre auf der Parzelle 14 gegärtnert.",
+       "ficcao": true
+      },
+      {
+       "historia": "Sein Apfelbaum trägt nur jedes zweite Jahr, und das Dach der Laube ist nicht mehr ganz dicht.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "den Apfelbaum und die Beete zeigen",
+      "erklären, wann man gießt und wann man schneidet"
+     ],
+     "conhece": {
+      "casa-frau-gsell": "die Vorsitzende; sie kennen sich seit dreißig Jahren"
+     },
+     "limites": [
+      "Übergibt im Gespräch weder Schlüssel noch Werkzeug; die Übergabe macht das Spiel."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Tag. Das ist mein Garten.",
+       "Guten Tag! Kommen Sie, ich zeige Ihnen den Apfelbaum."
+      ],
+      "volta": [
+       "Ah, Sie sind es wieder. Guten Tag!",
+       "Guten Tag! Der Apfelbaum wartet schon."
+      ]
+     },
+     "palavras": [
+      "Garten",
+      "Apfelbaum",
+      "Laube",
+      "Werkzeug",
+      "Dach",
+      "Gießkanne",
+      "Beet",
+      "schneiden"
+     ]
     }
    }
   },
