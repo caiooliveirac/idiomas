@@ -4,6 +4,7 @@ import { missionById } from '../../data/missions'
 import { speak } from '../../lib/claude'
 import { greet } from '../../lib/game/city'
 import { byCode } from '../../lib/languages'
+import { useSessionHold } from '../../lib/sessionGuard'
 import { atlasNodes, reachableOnAtlas } from '../../lib/world/atlas'
 import { connectedCatalog, notebookRegion, regionPlants } from '../../lib/world/regionCatalog'
 import { worldFor } from '../../lib/world/worlds'
@@ -11,9 +12,12 @@ import { goTo } from '../CityMap'
 import Missions from '../Missions'
 import WorldStudyLinks from '../WorldStudyLinks'
 import type { World3DProps } from '../World3D'
+import { BeastWin, GameWindow } from '../world3d/hud/Hud'
+import { RoomBody, ROOMS, TRACK_ROOM, type Room } from '../world3d/hud/Interior'
 import { createConnectedEngine, type ConnectedEngine, type EngineState, type Interaction } from './engine'
 import { worldVisualFactory } from './visual'
 import WorldAtlas from './WorldAtlas'
+import './connectedGame.css'
 
 const FAILURE = 'O Mundo (beta) não abriu neste aparelho.'
 
@@ -42,12 +46,45 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
   const [quality, setQuality] = useState<'alta' | 'leve'>('leve')
   const [slowNotice, setSlowNotice] = useState(false)
   const [mission, setMission] = useState<string | null>(null)
+  const [activity, setActivity] = useState<'list' | 'beast' | Room | null>(null)
+  const activitiesButton = useRef<HTMLButtonElement>(null)
   const coarse = matchMedia('(pointer: coarse)').matches
   const regionalMissions = home?.residents.flatMap(resident => resident.missionId
     ? [{ mission: resident.missionId, name: resident.name }] : [])
   const missionLinks = regionalMissions?.length ? regionalMissions : worldFor(p.code, '', '#814434').missionNpcs
   const ready = state?.phase === 'ready' ? state : null
   const visiting = ready && ready.region.lang !== p.code
+  useSessionHold('mundo', !!activity && typeof activity === 'object')
+
+  function closeActivity() {
+    setActivity(null)
+    if (activity !== 'list') window.dispatchEvent(new Event('idiomas:campanha-refresh'))
+    requestAnimationFrame(() => activitiesButton.current?.focus())
+  }
+
+  useEffect(() => {
+    if (!p.gameHome) return
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = overflow }
+  }, [p.gameHome])
+
+  useEffect(() => {
+    if (!p.gameHome) return
+    engine.current?.setPaused(!!activity || atlas)
+  }, [activity, atlas, p.gameHome])
+
+  useEffect(() => {
+    if (!p.gameHome) return
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || atlas) return
+      if (event.key === 'Escape' && activity) { event.preventDefault(); closeActivity(); return }
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (!activity && ready && event.key.toLowerCase() === 'm') { event.preventDefault(); toggleAtlas(true) }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
 
   useEffect(() => {
     try {
@@ -97,8 +134,20 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
 
   function openMission(id: string) {
     if (app.global.current !== p.code) return
-    setMission(id)
+    if (p.gameHome) setActivity({ kind: 'mission', id })
+    else setMission(id)
     setTalk(null)
+  }
+
+  function visit(target: string) {
+    if (!p.gameHome) { goTo(target); return }
+    setTalk(null)
+    if (target === '#fera') {
+      if (p.hud) setActivity('beast')
+      else p.onNotebook()
+    } else if (target === '#chefe' || target === 'campanha') setActivity({ kind: 'boss' })
+    else if (ROOMS[target]) setActivity({ kind: 'view', go: target })
+    else goTo(target)
   }
 
   function toggleAtlas(open: boolean) {
@@ -133,7 +182,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       return {
         title: target.label || station?.label || 'Prédio',
         task: station && `${station.label} · ${station.sub}`,
-        action: station && { label: 'Entrar', run: () => study(interaction, () => goTo(station.go)) },
+        action: station && { label: 'Entrar', run: () => study(interaction, () => visit(station.go)) },
       }
     }
     const resident = region.residents.find(x => x.id === target.id)
@@ -146,22 +195,28 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
       title: resident.name, line: resident.greeting,
       task: scenario ? `Missão · ${scenario.title}. ${scenario.pt}` : challenge?.line.slice(greet(p.code).length).trimStart(),
       action: scenario ? { label: 'Começar a missão', run: () => study(interaction, () => openMission(scenario.id)) }
-        : challenge && !challenge.done && { label: 'Aceitar', run: () => study(interaction, () => goTo(challenge.go)) },
+        : challenge && !challenge.done && { label: 'Aceitar', run: () => study(interaction, () => visit(challenge.go)) },
     }
   }
   const focus = talk || near
   const card = ready && focus?.visit === ready.visit ? describe(focus) : null
   const covered = !ready
   const loading = !state || state.phase === 'loading'
+  const links = <WorldStudyLinks stations={p.stations} npcs={p.npcs} missions={missionLinks}
+    openMission={openMission} canStudy={() => app.global.current === p.code} onGo={visit} expanded={p.gameHome} />
 
   return (
-    <section className="mb-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+    <section className={p.gameHome ? 'hud-full connected-game' : 'mb-10'} aria-label={p.gameHome ? 'Mundo conectado' : undefined}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2" inert={!!activity}>
         <h2 className="display text-[22px]" lang={shownRegion.lang} aria-live="polite">{shownRegion.name}</h2>
-        {p.controls}
+        {p.gameHome ? <nav className="connected-game-nav" aria-label="Exploração">
+          <button type="button" className="btn sm ghost" onClick={p.onNotebook}>Voltar à praça</button>
+          <button type="button" className="btn sm" onClick={() => toggleAtlas(true)} disabled={covered} aria-haspopup="dialog">Mapa-múndi</button>
+          <button type="button" className="btn sm ghost" ref={activitiesButton} onClick={() => setActivity('list')} aria-haspopup="dialog">Atividades</button>
+        </nav> : p.controls}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 mb-2">
-        <button className="btn sm" onClick={() => toggleAtlas(true)} disabled={covered} aria-haspopup="dialog">Mapa-múndi</button>
+      <div className="flex flex-wrap items-center gap-1.5 mb-2" inert={!!activity}>
+        {!p.gameHome && <button className="btn sm" onClick={() => toggleAtlas(true)} disabled={covered} aria-haspopup="dialog">Mapa-múndi</button>}
         <button className="btn sm ghost" onClick={() => engine.current?.orbit(Math.PI / 4)} aria-label="Girar a câmera para a esquerda" disabled={covered}>↺</button>
         <button className="btn sm ghost" onClick={() => engine.current?.orbit(-Math.PI / 4)} aria-label="Girar a câmera para a direita" disabled={covered}>↻</button>
         <button className="btn sm ghost" onClick={() => engine.current?.setQuality(quality === 'leve' ? 'alta' : 'leve')} aria-pressed={quality === 'leve'} disabled={covered}>Leve</button>
@@ -172,13 +227,13 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           }}>{exit.labelPt}</button>
         ))}
       </div>
-      {visiting && <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      {visiting && <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" inert={!!activity}>
         <span className="text-muted">Visitando · {byCode(p.code).pt} é seu idioma de estudo</span>
         <button className="btn sm ghost" onClick={returnToNotebook}>Voltar ao meu caderno</button>
       </div>}
-      <div className="relative rounded-lg border border-line overflow-hidden select-none" style={{ background: '#253830' }}>
+      <div className={`relative rounded-lg border border-line overflow-hidden select-none${p.gameHome ? ' connected-game-scene' : ''}`} style={{ background: '#253830' }} inert={!!activity}>
         <canvas ref={canvas} className="block w-full touch-none cursor-grab active:cursor-grabbing" tabIndex={0}
-          style={{ height: 'clamp(360px, 62vw, 560px)' }}
+          style={p.gameHome ? undefined : { height: 'clamp(360px, 62vw, 560px)' }}
           aria-label="Mundo conectado. Clique ou toque no chão para andar. Use WASD, setas ou o joystick. Arraste ou use Q e E para girar." />
         {coarse && ready && <Joystick key={ready.visit} move={(x, y) => engine.current?.stick(x, y)} />}
         {card && (
@@ -205,19 +260,19 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
             ? <span lang={state.destination.lang}>{state.destination.name}</span> : 'a região'}…</span>}
         </div>
       </div>
-      <div className="flex flex-wrap justify-between gap-2 mt-2 text-[12.5px] text-muted">
+      <div className="flex flex-wrap justify-between gap-2 mt-2 text-[12.5px] text-muted" inert={!!activity}>
         <span>{coarse ? 'Toque para andar · arraste para girar · pinça para aproximar' : 'Clique para andar · WASD ou setas · arraste para girar · roda para aproximar'}</span>
         {!(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
           ? <a href="/world/CREDITS.md" target="_blank" rel="noreferrer" className="underline">Créditos dos ativos</a>
           : <span>Créditos dos ativos: personagens Quaternius (CC0 1.0) · cenário Projeto Idiomas (CC0 1.0)</span>}
       </div>
-      {slowNotice && p.onFallback2d && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-muted" role="status">
+      {slowNotice && p.onFallback2d && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-muted" role="status" inert={!!activity}>
         <span>Desempenho baixo neste aparelho.</span>
         <button className="btn sm ghost" onClick={p.onFallback2d}>Abrir Cidade 2.5D</button>
         <button className="btn sm ghost" onClick={() => setSlowNotice(false)} aria-label="Dispensar aviso de desempenho">✕</button>
       </div>}
       {routeFailed && <p className="text-sm text-muted mt-2" role="status">Sem caminho até esse ponto.</p>}
-      {ready?.retry && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" role="status">
+      {ready?.retry && <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" role="status" inert={!!activity}>
         A região de destino não abriu. <button className="btn sm ghost" onClick={() => engine.current?.retry()}>Tentar travessia novamente</button>
       </div>}
       {mission && (
@@ -226,8 +281,16 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           <Missions key={mission} initial={mission} embedded />
         </div>
       )}
-      <WorldStudyLinks stations={p.stations} npcs={p.npcs} missions={missionLinks}
-        openMission={openMission} canStudy={() => app.global.current === p.code} />
+      {!p.gameHome && links}
+      {activity === 'list' && <GameWindow title="Atividades do caderno" sub={byCode(p.code).pt} icon="book" onClose={closeActivity}>
+        <button className="btn sm ghost" onClick={() => visit('#chefe')}>Chefe da semana</button>
+        {links}
+      </GameWindow>}
+      {activity === 'beast' && p.hud && <BeastWin d={p.hud} onClose={closeActivity} onTrain={track => visit(TRACK_ROOM[track])} />}
+      {activity && typeof activity === 'object' && <GameWindow key={activity.kind} wide icon="door" onClose={closeActivity}
+        title={activity.kind === 'mission' ? missionById(activity.id)?.title || 'Missão' : activity.kind === 'boss' ? 'Chefe da semana' : ROOMS[activity.go].title}>
+        <RoomBody room={activity} code={p.code} />
+      </GameWindow>}
       {atlas && ready && <WorldAtlas region={ready.region} links={routes} close={() => toggleAtlas(false)} walk={markExit} travel={travelFromAtlas} />}
     </section>
   )

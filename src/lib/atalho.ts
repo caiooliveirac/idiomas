@@ -9,12 +9,12 @@ export function lerAtalho(search: string): Atalho | null {
   return ATALHOS.includes(v as Atalho) ? (v as Atalho) : null
 }
 
-export interface Destino { aba: 'cards' | 'hoje' | 'campanha'; vista?: '3d' }
+export interface Destino { aba: 'cards' | 'hoje' | 'campanha' | 'jogar'; vista?: '3d' }
 
 /** "Estudar agora" vai para os cards se houver revisão na fila; sem fila, para o Hoje, onde está o diretor do dia. */
 export function resolverAtalho(a: Atalho, ctx: { naFila: number }): Destino {
   if (a === 'estudar') return { aba: ctx.naFila > 0 ? 'cards' : 'hoje' }
-  if (a === 'mundo') return { aba: 'campanha', vista: '3d' }
+  if (a === 'mundo') return { aba: 'jogar', vista: '3d' }
   return { aba: 'campanha' }
 }
 

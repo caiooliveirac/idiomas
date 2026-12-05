@@ -1,0 +1,43 @@
+.game-menu-trigger {
+  border-radius: .6rem; border: 1px solid #ffffff54; background: #1f2624ed; color: #fffaf0;
+  font: inherit; font-weight: 650; padding: .5rem .7rem; min-height: 42px; display: inline-flex;
+  align-items: center; justify-content: center; gap: .45rem; box-shadow: 0 2px 9px #0002; cursor: pointer;
+}
+.game-menu-trigger:hover, .game-menu-trigger:focus-visible { background: #323e37 }
+.game-menu-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1rem }
+.game-menu-groups section { display: flex; flex-direction: column; gap: .28rem; align-items: stretch }
+.game-menu-groups h3 { margin: 0 0 .2rem .15rem; font-size: .76rem; color: var(--muted); font-weight: 650; letter-spacing: .035em }
+.game-menu-action { display: flex; align-items: center; gap: .55rem; text-align: left; font: inherit; font-size: .91rem; font-weight: 550;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .45rem; min-height: 42px; line-height: 1.16; padding: .5rem .6rem; cursor: pointer }
+.game-menu-action svg { flex: none }
+.game-menu-action:hover, .game-menu-action:focus-visible { background: var(--ysoft); border-color: var(--yline) }
+.game-menu-action kbd { color: var(--muted); font-size: .68rem; font-weight: 450; margin-left: auto }
+.game-fallback { display: flex; flex-direction: column; background: var(--bg); color: var(--ink) }
+.game-fallback-header, .game-fallback-links { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  background: #242d2a; color: #fffaf0; padding: .6rem max(1rem, env(safe-area-inset-left)); }
+.game-fallback-header { padding-top: max(.6rem, env(safe-area-inset-top)) }
+.game-fallback-header h1 { font-size: 1.25rem; line-height: 1.1 }
+.game-fallback-header small { color: #c9d4ce; font-size: .75rem }
+.game-fallback-reason { flex: none; padding: .35rem 1rem; font-size: .8rem; background: var(--ysoft); text-align: center }
+.game-fallback-world { overflow: auto; flex: 1; padding: .85rem max(1rem, env(safe-area-inset-left)); overscroll-behavior: contain }
+.game-fallback-world > section { width: min(100%, 68rem); margin: 0 auto }
+.game-fallback-world canvas { height: clamp(260px, 59dvh, 760px) !important }
+.game-fallback-links { justify-content: center; padding-bottom: max(.6rem, env(safe-area-inset-bottom)); flex-wrap: wrap }
+.game-fallback-links button { display: flex; gap: .4rem; align-items: center; color: #fffaf0; background: #34413c; border-radius: .4rem; padding: .5rem .65rem; font-size: .85rem; min-height: 40px }
+.game-fallback-links button:hover, .game-fallback-links button:focus-visible { background: #485950 }
+.game-fallback .hud-scrim, .game-fallback .hud-room { z-index: 1 }
+.game-fallback-locations { display: grid; gap: .35rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)) }
+.game-fallback-locations .game-menu-action { align-items: flex-start }
+.game-fallback-locations small { display: block; margin-top: .25rem; color: var(--muted) }
+@media (pointer: coarse) { .game-menu-action kbd { display: none } }
+@media (max-width: 500px) { .game-menu-groups { gap: .9rem .45rem } .game-menu-action { font-size: .82rem; padding: .5rem .4rem; gap: .3rem }
+  .game-fallback-links { gap: .3rem } .game-fallback-links button { flex-direction: column; gap: .22rem; flex: 1; padding: .35rem .12rem; font-size: .72rem }
+}
+@media (max-height: 480px) { .game-fallback-world canvas { height: 240px !important } }
+.game-fallback-map { position: relative; width: min(100%, 40rem); height: clamp(150px, 32dvh, 250px); margin: 0 auto 1rem; overflow: hidden;
+  background: linear-gradient(90deg, transparent 46%, #d6c59c 46% 55%, transparent 55%), linear-gradient(transparent 40%, #d6c59c 40% 59%, transparent 59%), #dce3cc;
+  border: 1px solid var(--line2); border-radius: .6rem }
+.game-fallback-map button { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  color: #fff; background: #415951; border: 2px solid #f8f3d8 }
+.game-fallback-map button[data-kind=station] { width: 36px; height: 32px; color: #2b271c; border-radius: 5px; background: #f3c35e; border-color: #937c50 }
+.game-fallback-map button:hover, .game-fallback-map button:focus-visible { z-index: 2; outline: 2px solid #26332d }
