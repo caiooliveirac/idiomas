@@ -1,0 +1,184 @@
+{
+  "percursos": [
+    {
+      "faixa": "A0",
+      "passagensAplicadas": [
+        "ouvir-pedido",
+        "ir-antiquario",
+        "troca-sued-ajuda",
+        "bilhete",
+        "viajar-fr",
+        "laurent-ajuda",
+        "troca-ouest",
+        "volta",
+        "montar"
+      ],
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender \"Karte\" e \"fehlt\" numa frase curta, com imagem",
+              "tipo": "independente"
+            },
+            {
+              "edge": "troca-sued-ajuda",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "dizer \"Ich suche ein Kartenstück\" a partir do modelo",
+              "tipo": "assistida"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "achar no bilhete o nome da padaria e a rua",
+              "tipo": "independente"
+            },
+            {
+              "edge": "laurent-ajuda",
+              "lingua": "fr",
+              "modalidade": "falar",
+              "alvo": "dizer \"Bonjour, je viens de Freiburg\" a partir do modelo",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "colecao": {
+        "tem": [
+          "karte-nord",
+          "karte-sued",
+          "carte-ouest"
+        ],
+        "faltam": [],
+        "completa": true
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    },
+    {
+      "faixa": "B1",
+      "passagensAplicadas": [
+        "ouvir-pedido",
+        "ir-antiquario",
+        "troca-sued-ajuda",
+        "bilhete",
+        "viajar-fr",
+        "laurent-ajuda",
+        "troca-ouest",
+        "volta",
+        "montar"
+      ],
+      "estadoFinal": {
+        "regiao": "de-altstadt",
+        "run": {
+          "quest": "piloto-mapa",
+          "version": 1,
+          "no": "fim",
+          "flags": [
+            "pedido-mapa",
+            "endereco-laurent"
+          ],
+          "checkpoint": "casa",
+          "ajuda": {},
+          "evidencias": [
+            {
+              "edge": "ouvir-pedido",
+              "lingua": "de",
+              "modalidade": "ouvir",
+              "alvo": "entender o pedido e por que a peça faltante importa para ela",
+              "tipo": "independente"
+            },
+            {
+              "edge": "troca-sued-ajuda",
+              "lingua": "de",
+              "modalidade": "falar",
+              "alvo": "explicar o que procura e para quem",
+              "tipo": "assistida"
+            },
+            {
+              "edge": "bilhete",
+              "lingua": "fr",
+              "modalidade": "ler",
+              "alvo": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+              "tipo": "independente"
+            },
+            {
+              "edge": "laurent-ajuda",
+              "lingua": "fr",
+              "modalidade": "falar",
+              "alvo": "se apresentar, explicar o pedido da feirante e combinar a troca",
+              "tipo": "assistida"
+            }
+          ],
+          "terminada": true
+        },
+        "inv": {
+          "items": {
+            "notiz-fr": 1,
+            "karte-breisgau": 1
+          },
+          "ops": [
+            "quest:piloto-mapa@1:pedido-yilmaz",
+            "quest:piloto-mapa@1:karte-sued",
+            "quest:piloto-mapa@1:carte-ouest",
+            "montar:mapa-breisgau"
+          ]
+        }
+      },
+      "colecao": {
+        "tem": [
+          "karte-nord",
+          "karte-sued",
+          "carte-ouest"
+        ],
+        "faltam": [],
+        "completa": true
+      },
+      "evidenciasPorLingua": {
+        "de": {
+          "independente": 1,
+          "assistida": 1
+        },
+        "fr": {
+          "independente": 1,
+          "assistida": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "status": "fixture",
+  "curation": "em curadoria do dono",
+  "event": {
+    "version": 1,
+    "id": "natal-freiburg",
+    "revision": 1,
+    "regionId": "de-freiburg",
+    "era": "contemporary",
+    "kind": "festival",
+    "trigger": {
+      "kind": "calendar",
+      "first": {
+        "from": 1440,
+        "until": 1920
+      },
+      "repeatEvery": 10080
+    },
+    "prerequisites": [],
+    "overlayId": "overlay-natal",
+    "slots": [
+      {
+        "npcId": "npc-01-padaria",
+        "point": {
+          "placeId": "praca-natal",
+          "anchorId": "banca-natal"
+        },
+        "activity": "atender encomendas"
+      },
+      {
+        "npcId": "npc-02-oficina",
+        "point": {
+          "placeId": "praca-natal",
+          "anchorId": "banco"
+        },
+        "activity": "mostrar enfeites"
+      },
+      {
+        "npcId": "npc-05-visitante",
+        "point": {
+          "placeId": "praca-natal",
+          "anchorId": "banca-natal"
+        },
+        "activity": "mostrar a peça da coleção"
+      }
+    ],
+    "openEstablishmentIds": [
+      "banca-epoca"
+    ],
+    "onEnterRuleIds": [],
+    "fallback": {
+      "point": {
+        "placeId": "praca-natal",
+        "anchorId": "mural"
+      },
+      "text": "O álbum da praça tem a retrospectiva.",
+      "reentry": "archive"
+    },
+    "sourceIds": [
+      "fwtm-natal-oficial",
+      "fwtm-natal-atividades"
+    ],
+    "culturalCalendar": {
+      "editions": [
+        {
+          "id": "freiburg-2026",
+          "fromDate": "2026-11-19",
+          "lastDate": "2026-12-23",
+          "timeZone": "Europe/Berlin",
+          "closedDates": [
+            "2026-11-22"
+          ],
+          "sourceIds": [
+            "fwtm-natal-oficial"
+          ]
+        }
+      ],
+      "recurrence": "annual-by-edition",
+      "mapping": {
+        "clock": "world",
+        "seasonId": "inverno-demo",
+        "editionId": "freiburg-2026"
+      },
+      "access": {
+        "replay": "next-occurrence",
+        "archivePoint": {
+          "placeId": "album-praca",
+          "anchorId": "mesa"
+        }
+      },
+      "notice": {
+        "kind": "opening",
+        "preferenceId": "novidades-calendario",
+        "textPt": "O Mercado de Natal abriu na praça. O álbum também guarda a retrospectiva."
+      }
+    }
+  },
+  "overlay": {
+    "version": 1,
+    "id": "overlay-natal",
+    "revision": 1,
+    "props": [
+      {
+        "id": "luzes-banca",
+        "point": {
+          "placeId": "praca-natal",
+          "anchorId": "banca-natal"
+        },
+        "propId": "luzes-inverno"
+      },
+      {
+        "id": "placa-fornada",
+        "point": {
+          "placeId": "praca-natal",
+          "anchorId": "cartaz"
+        },
+        "propId": "placa-pedido"
+      }
+    ],
+    "offerRefs": [
+      {
+        "id": "preco-biscoitos-natal",
+        "revision": 1
+      }
+    ],
+    "questRefs": [
+      {
+        "id": "natal-fornada",
+        "revision": 1
+      },
+      {
+        "id": "natal-enfeite",
+        "revision": 1
+      }
+    ]
+  },
+  "labels": {
+    "event": {
+      "text": "Weihnachtsmarkt",
+      "glossPt": "Mercado de Natal"
+    },
+    "archive": {
+      "text": "Rückblick",
+      "glossPt": "Retrospectiva"
+    },
+    "natal-fornada": {
+      "text": "Die Bestellung",
+      "glossPt": "A encomenda"
+    },
+    "natal-enfeite": {
+      "text": "Der Holzstern",
+      "glossPt": "A estrela de madeira"
+    }
+  },
+  "sources": [
+    {
+      "id": "fwtm-natal-oficial",
+      "kind": "fact",
+      "title": "FWTM · Freiburger Weihnachtsmarkt",
+      "url": "https://weihnachtsmarkt.freiburg.de/en",
+      "checkedOn": "2026-12-04"
+    },
+    {
+      "id": "fwtm-natal-atividades",
+      "kind": "fact",
+      "title": "FWTM · Highlights des Freiburger Weihnachtsmarkts",
+      "url": "https://weihnachtsmarkt.freiburg.de/highlights",
+      "checkedOn": "2026-12-04"
+    }
+  ],
+  "props": [
+    {
+      "id": "luzes-inverno",
+      "status": "concept"
+    },
+    {
+      "id": "placa-pedido",
+      "status": "concept"
+    }
+  ],
+  "prices": [
+    {
+      "version": 1,
+      "id": "preco-biscoitos-natal",
+      "revision": 1,
+      "establishmentId": "banca-epoca",
+      "itemId": "biscoitos-natal",
+      "currency": "euro",
+      "unitAmount": 2
+    }
+  ],
+  "items": [
+    {
+      "id": "biscoitos-natal",
+      "kind": "objeto",
+      "nome": "Plätzchen",
+      "glosa": "biscoitos",
+      "origem": "praca-natal",
+      "usos": [
+        "natal-fornada"
+      ],
+      "raridade": "comum"
+    }
+  ],
+  "quests": [
+    {
+      "version": 1,
+      "id": "natal-fornada",
+      "titulo": "Die Bestellung",
+      "casa": "de-freiburg",
+      "inicio": "pedido",
+      "fins": [
+        "fim"
+      ],
+      "nos": [
+        {
+          "id": "pedido",
+          "regiao": "de-freiburg",
+          "lugar": "praca-natal",
+          "objetivo": "Confirmar quantas assadeiras a padeira pediu.",
+          "saidas": [
+            {
+              "id": "ler-ficha",
+              "acao": "ler",
+              "texto": "Ler a nota sobre a oficina de biscoitos",
+              "para": "pedido",
+              "marca": [
+                "ficha-biscoitos"
+              ]
+            },
+            {
+              "id": "examinar-rotulo",
+              "acao": "examinar",
+              "texto": "Comparar o rótulo dos biscoitos com o pedido",
+              "para": "pedido",
+              "requer": {
+                "biscoitos-natal": 1
+              },
+              "marca": [
+                "rotulo-visto"
+              ]
+            },
+            {
+              "id": "pedir-fornada",
+              "acao": "ouvir",
+              "texto": "Ouvir e confirmar a quantidade da encomenda",
+              "para": "confirmar",
+              "npc": "npc-01-padaria",
+              "desafio": {
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "quantidade-assadeiras"
+              }
+            },
+            {
+              "id": "ler-pedido",
+              "acao": "ler",
+              "texto": "Confirmar com a ficha ilustrada no mural",
+              "para": "confirmar",
+              "desafio": {
+                "lingua": "de",
+                "modalidade": "ler",
+                "alvo": "quantidade-assadeiras"
+              },
+              "assistida": true
+            }
+          ],
+          "checkpoint": true,
+          "ajuda": [
+            "Confira a quantidade.",
+            "Procure o cartaz na praça.",
+            "O número está perto de Blech.",
+            "Blech quer dizer assadeira.",
+            "Aponte para o cartão com duas assadeiras."
+          ]
+        },
+        {
+          "id": "confirmar",
+          "regiao": "de-freiburg",
+          "lugar": "praca-natal",
+          "objetivo": "Entregar a ficha para separar a fornada.",
+          "saidas": [
+            {
+              "id": "entregar-ficha",
+              "acao": "entregar",
+              "texto": "Separar a fornada e receber a lata",
+              "para": "fim",
+              "dar": {
+                "lata-natal": 1
+              },
+              "op": "lata-natal"
+            }
+          ],
+          "checkpoint": true,
+          "ajuda": [
+            "Conclua o pedido.",
+            "Vá ao mural.",
+            "Veja a ficha confirmada.",
+            "Bestellung quer dizer encomenda.",
+            "Entregue a ficha na caixa junto ao mural."
+          ]
+        },
+        {
+          "id": "fim",
+          "regiao": "de-freiburg",
+          "lugar": "praca-natal",
+          "objetivo": "Consultar a lata no inventário.",
+          "saidas": [],
+          "checkpoint": true
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "natal-enfeite",
+      "titulo": "Der Holzstern",
+      "casa": "de-freiburg",
+      "inicio": "pista",
+      "fins": [
+        "fim"
+      ],
+      "nos": [
+        {
+          "id": "pista",
+          "regiao": "de-freiburg",
+          "lugar": "praca-natal",
+          "objetivo": "Identificar qual encaixe serve ao enfeite.",
+          "saidas": [
+            {
+              "id": "examinar-bancada",
+              "acao": "examinar",
+              "texto": "Ver as duas peças de amostra",
+              "para": "pista",
+              "marca": [
+                "amostras-vistas"
+              ]
+            },
+            {
+              "id": "ouvir-visitante",
+              "acao": "ouvir",
+              "texto": "Ouvir a explicação de Ida e escolher um encaixe",
+              "para": "encaixe",
+              "npc": "npc-05-visitante",
+              "desafio": {
+                "lingua": "de",
+                "modalidade": "ouvir",
+                "alvo": "encaixe-entalhe"
+              }
+            },
+            {
+              "id": "ler-recado-encaixe",
+              "acao": "ler",
+              "texto": "Usar o recado ilustrado no mural",
+              "para": "encaixe",
+              "desafio": {
+                "lingua": "de",
+                "modalidade": "ler",
+                "alvo": "encaixe-entalhe"
+              },
+              "assistida": true
+            }
+          ],
+          "checkpoint": true,
+          "ajuda": [
+            "Ache a peça que serve.",
+            "Veja o mural da praça.",
+            "A peça tem um entalhe.",
+            "Kerbe quer dizer entalhe.",
+            "Aponte a peça marcada no desenho."
+          ]
+        },
+        {
+          "id": "encaixe",
+          "regiao": "de-freiburg",
+          "lugar": "praca-natal",
+          "objetivo": "Fixar a peça certa e recuperar o enfeite.",
+          "saidas": [
+            {
+              "id": "encaixar-enfeite",
+              "acao": "combinar",
+              "texto": "Montar o enfeite na mesa de apoio",
+              "para": "fim",
+              "dar": {
+                "estrela-madeira-natal": 1
+              },
+              "op": "estrela-madeira-natal"
+            }
+          ],
+          "checkpoint": true,
+          "ajuda": [
+            "Monte o enfeite.",
+            "Use a mesa junto ao mural.",
+            "Use a peça indicada.",
+            "Stern quer dizer estrela.",
+            "Encaixe a peça com a marca igual à do desenho."
+          ]
+        },
+        {
+          "id": "fim",
+          "regiao": "de-freiburg",
+          "lugar": "praca-natal",
+          "objetivo": "Consultar o enfeite no álbum.",
+          "saidas": [],
+          "checkpoint": true
+        }
+      ]
+    }
+  ],
+  "actionExamples": [
+    {
+      "questId": "natal-fornada",
+      "prompt": {
+        "text": "Zwei Bleche, bitte.",
+        "glossPt": "Duas assadeiras, por favor."
+      },
+      "choices": [
+        {
+          "text": "Ein Blech",
+          "glossPt": "Uma assadeira"
+        },
+        {
+          "text": "Zwei Bleche",
+          "glossPt": "Duas assadeiras"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "questId": "natal-enfeite",
+      "prompt": {
+        "text": "Nimm das Stück mit der Kerbe.",
+        "glossPt": "Pegue a peça com o entalhe."
+      },
+      "choices": [
+        {
+          "text": "Mit Kerbe",
+          "glossPt": "Com entalhe"
+        },
+        {
+          "text": "Ohne Kerbe",
+          "glossPt": "Sem entalhe"
+        }
+      ],
+      "correctIndex": 0
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "natal-freiburg-1440",
+      "eventId": "natal-freiburg",
+      "startMinute": 1440,
+      "editionId": "freiburg-2026"
+    }
+  ]
+}

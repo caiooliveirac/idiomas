@@ -1,0 +1,32 @@
+{
+  "_nota": "Leitura do bilhete em francês na passagem `bilhete` da missão-piloto (src/lib/rpg/pilot.ts em origin/main@801d8be), perfil profile.fr-intermediario.json. O jogador pediu só ajuda de navegação (degrau 2).",
+  "evidencia": {
+    "v": 1,
+    "id": "rpg-at-1796400480000-k3p9xz",
+    "attempt": "at-1796400480000-k3p9xz",
+    "t": 1796400480000,
+    "lang": "fr",
+    "band": "B1",
+    "quest": {"id": "piloto-mapa", "version": 1, "node": "pedido2", "edge": "bilhete"},
+    "unit": "rpg:piloto-mapa:bilhete",
+    "target": "entender o bilhete inteiro: quem, onde e o que ela pede em troca",
+    "modality": "read",
+    "modalityPlanned": "read",
+    "result": "ok",
+    "mode": "independent",
+    "help": {"max": 2, "touchedTarget": false, "supports": [], "assistedEdge": false},
+    "mastery": true
+  },
+  "evento": {
+    "id": "rpg-at-1796400480000-k3p9xz",
+    "t": 1796400480000,
+    "lang": "fr",
+    "kind": "drill",
+    "item": "rpg:piloto-mapa:bilhete",
+    "modality": "read",
+    "result": "ok",
+    "cefr": "B1",
+    "src": "rpg",
+    "meta": {"rpg": 1, "mode": "independent", "help": 2, "tt": 0, "ae": 0, "band": "B1", "quest": "piloto-mapa", "qv": 1, "node": "pedido2", "edge": "bilhete", "attempt": "at-1796400480000-k3p9xz", "planned": "read", "target": "entender o bilhete inteiro: quem, onde e o que ela pede em troca"}
+  }
+}

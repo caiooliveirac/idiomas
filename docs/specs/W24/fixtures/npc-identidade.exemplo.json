@@ -1,0 +1,723 @@
+{
+  "version": 1,
+  "status": "fixture",
+  "namesStatus": "em curadoria do dono",
+  "regionId": "de-freiburg",
+  "places": [
+    {
+      "version": 1,
+      "id": "praca-natal",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Platz am Münster",
+      "kind": "square",
+      "anchors": [
+        "mural",
+        "banca-natal",
+        "banco",
+        "cartaz"
+      ],
+      "fallbackText": "O mural indica os horários."
+    },
+    {
+      "version": 1,
+      "id": "padaria-praca",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Bäckerei",
+      "kind": "stall",
+      "anchors": [
+        "balcao"
+      ],
+      "fallbackText": "O cartaz da praça tem o pedido escrito."
+    },
+    {
+      "version": 1,
+      "id": "oficina-praca",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Werkstatt",
+      "kind": "interior",
+      "anchors": [
+        "bancada"
+      ],
+      "fallbackText": "O mural indica a oficina."
+    },
+    {
+      "version": 1,
+      "id": "album-praca",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Album am Platz",
+      "kind": "interior",
+      "anchors": [
+        "mesa"
+      ],
+      "fallbackText": "O álbum abre a retrospectiva."
+    },
+    {
+      "version": 1,
+      "id": "casa-padeiro",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Wohnung der Bäckerin",
+      "kind": "interior",
+      "anchors": [
+        "porta"
+      ],
+      "fallbackText": "Endereço de referência."
+    },
+    {
+      "version": 1,
+      "id": "casa-marceneiro",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Wohnung des Schreiners",
+      "kind": "interior",
+      "anchors": [
+        "porta"
+      ],
+      "fallbackText": "Endereço de referência."
+    },
+    {
+      "version": 1,
+      "id": "casa-patio",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Haus am Hof",
+      "kind": "interior",
+      "anchors": [
+        "porta-a",
+        "porta-b",
+        "porta-c"
+      ],
+      "fallbackText": "Endereço de referência."
+    },
+    {
+      "version": 1,
+      "id": "pousada-praca",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Gästehaus",
+      "kind": "interior",
+      "anchors": [
+        "porta"
+      ],
+      "fallbackText": "Consulte o mural para saber quem está na praça."
+    },
+    {
+      "version": 1,
+      "id": "casa-jogador-natal",
+      "revision": 1,
+      "regionId": "de-freiburg",
+      "name": "Zuhause",
+      "kind": "interior",
+      "anchors": [
+        "estante"
+      ],
+      "fallbackText": "O álbum também mostra as lembranças guardadas."
+    }
+  ],
+  "glossPtByLabel": {
+    "Platz am Münster": "Praça da Catedral",
+    "Bäckerei": "Padaria",
+    "Werkstatt": "Oficina",
+    "Album am Platz": "Álbum da Praça",
+    "Wohnung der Bäckerin": "Casa da padeira",
+    "Wohnung des Schreiners": "Casa do marceneiro",
+    "Haus am Hof": "Casa do pátio",
+    "Gästehaus": "Pousada",
+    "Zuhause": "Casa",
+    "Bäckerin": "padeira",
+    "Schreiner": "marceneiro",
+    "Markthelferin": "ajudante da feira",
+    "Hausmeister": "zelador",
+    "Sammlerin": "colecionadora"
+  },
+  "establishments": [
+    {
+      "version": 1,
+      "id": "banca-epoca",
+      "revision": 1,
+      "placeId": "praca-natal",
+      "kind": "market",
+      "npcIds": [
+        "npc-01-padaria",
+        "npc-05-visitante"
+      ],
+      "actions": [
+        "buy",
+        "ask"
+      ],
+      "hours": [],
+      "priceIds": [
+        "preco-biscoitos-natal"
+      ],
+      "jobIds": [],
+      "whenClosed": {
+        "point": {
+          "placeId": "praca-natal",
+          "anchorId": "mural"
+        },
+        "text": "Consulte o mural ou abra o álbum."
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "version": 1,
+      "id": "npc-01-padaria",
+      "revision": 1,
+      "kind": "anchor",
+      "lang": "de",
+      "name": "Lea",
+      "home": {
+        "placeId": "casa-padeiro",
+        "anchorId": "porta"
+      },
+      "occupation": "Bäckerin",
+      "personality": [
+        "prática",
+        "atenta"
+      ],
+      "goals": [
+        "receber a encomenda"
+      ],
+      "preferences": [
+        "pedidos claros"
+      ],
+      "schedule": {
+        "id": "agenda-npc-01-padaria",
+        "revision": 1
+      },
+      "voiceKey": "voz-npc-01-padaria",
+      "identity": {
+        "catalogRevisionAtCreation": 1,
+        "appearanceId": "perfil-avental",
+        "delivery": {
+          "address": "Sie",
+          "manner": "breve"
+        },
+        "whenUnavailable": {
+          "text": "Schauen Sie auf die Tafel.",
+          "glossPt": "Veja o mural."
+        },
+        "work": {
+          "placeId": "padaria-praca",
+          "anchorId": "balcao"
+        },
+        "professionPackId": "paket-padaria"
+      }
+    },
+    {
+      "version": 1,
+      "id": "npc-02-oficina",
+      "revision": 1,
+      "kind": "anchor",
+      "lang": "de",
+      "name": "Emil",
+      "home": {
+        "placeId": "casa-marceneiro",
+        "anchorId": "porta"
+      },
+      "occupation": "Schreiner",
+      "personality": [
+        "paciente",
+        "metódico"
+      ],
+      "goals": [
+        "explicar o encaixe"
+      ],
+      "preferences": [
+        "mostrar a peça"
+      ],
+      "schedule": {
+        "id": "agenda-npc-02-oficina",
+        "revision": 1
+      },
+      "voiceKey": "voz-npc-02-oficina",
+      "identity": {
+        "catalogRevisionAtCreation": 1,
+        "appearanceId": "perfil-oficina",
+        "delivery": {
+          "address": "du",
+          "manner": "demonstrativo"
+        },
+        "whenUnavailable": {
+          "text": "Schau auf die Tafel am Platz.",
+          "glossPt": "Olhe o mural na praça."
+        },
+        "work": {
+          "placeId": "oficina-praca",
+          "anchorId": "bancada"
+        },
+        "professionPackId": "paket-marcenaria"
+      }
+    },
+    {
+      "version": 1,
+      "id": "npc-03-residente",
+      "revision": 1,
+      "kind": "resident",
+      "lang": "de",
+      "name": "Mara",
+      "home": {
+        "placeId": "casa-patio",
+        "anchorId": "porta-a"
+      },
+      "occupation": "Markthelferin",
+      "personality": [
+        "curiosa",
+        "discreta"
+      ],
+      "goals": [
+        "conferir as placas"
+      ],
+      "preferences": [
+        "ler no banco"
+      ],
+      "schedule": {
+        "id": "agenda-npc-03-residente",
+        "revision": 1
+      },
+      "voiceKey": "voz-npc-03-residente",
+      "identity": {
+        "catalogRevisionAtCreation": 1,
+        "appearanceId": "perfil-inverno-a",
+        "delivery": {
+          "address": "du",
+          "manner": "tranquilo"
+        },
+        "whenUnavailable": {
+          "text": "Schau auf die Tafel am Platz.",
+          "glossPt": "Olhe o mural na praça."
+        },
+        "work": {
+          "placeId": "praca-natal",
+          "anchorId": "banca-natal"
+        },
+        "slotId": "patio-a",
+        "generatorVersion": 1
+      },
+      "spawnSeed": "2dd0a86490e11becbced592e5f786c95cfe40b7cd72c1e47da17b3cb13ff31d0"
+    },
+    {
+      "version": 1,
+      "id": "npc-04-residente",
+      "revision": 1,
+      "kind": "resident",
+      "lang": "de",
+      "name": "Timo",
+      "home": {
+        "placeId": "casa-patio",
+        "anchorId": "porta-b"
+      },
+      "occupation": "Hausmeister",
+      "personality": [
+        "prático",
+        "quieto"
+      ],
+      "goals": [
+        "cuidar do mural"
+      ],
+      "preferences": [
+        "arrumar as coisas cedo"
+      ],
+      "schedule": {
+        "id": "agenda-npc-04-residente",
+        "revision": 1
+      },
+      "voiceKey": "voz-npc-04-residente",
+      "identity": {
+        "catalogRevisionAtCreation": 1,
+        "appearanceId": "perfil-inverno-b",
+        "delivery": {
+          "address": "Sie",
+          "manner": "breve"
+        },
+        "whenUnavailable": {
+          "text": "Schauen Sie auf die Tafel.",
+          "glossPt": "Veja o mural."
+        },
+        "work": {
+          "placeId": "praca-natal",
+          "anchorId": "mural"
+        },
+        "slotId": "patio-b",
+        "generatorVersion": 1
+      },
+      "spawnSeed": "2b748d317e1428fe987186686f5b84cb5dcb3a6fb23df3d6bbcef18198be465e"
+    },
+    {
+      "version": 1,
+      "id": "npc-05-visitante",
+      "revision": 1,
+      "kind": "visitor",
+      "lang": "de",
+      "name": "Ida",
+      "home": {
+        "placeId": "pousada-praca",
+        "anchorId": "porta"
+      },
+      "occupation": "Sammlerin",
+      "personality": [
+        "curiosa",
+        "falante"
+      ],
+      "goals": [
+        "mostrar um enfeite da coleção"
+      ],
+      "preferences": [
+        "peças de madeira"
+      ],
+      "schedule": {
+        "id": "agenda-npc-05-visitante",
+        "revision": 1
+      },
+      "voiceKey": "voz-npc-05-visitante",
+      "identity": {
+        "catalogRevisionAtCreation": 1,
+        "appearanceId": "perfil-visitante",
+        "delivery": {
+          "address": "du",
+          "manner": "demonstrativo"
+        },
+        "whenUnavailable": {
+          "text": "Schau auf die Tafel am Platz.",
+          "glossPt": "Olhe o mural na praça."
+        },
+        "visit": {
+          "eventId": "natal-freiburg",
+          "window": {
+            "from": 30,
+            "until": 240
+          },
+          "reason": {
+            "text": "Ich zeige heute einen Stern aus Holz.",
+            "glossPt": "Hoje mostro uma estrela de madeira."
+          },
+          "questAlternatives": [
+            {
+              "questId": "natal-enfeite",
+              "edgeId": "ler-recado-encaixe"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "schedules": [
+    {
+      "version": 1,
+      "id": "agenda-npc-01-padaria",
+      "revision": 1,
+      "npcId": "npc-01-padaria",
+      "slots": [
+        {
+          "id": "trabalho",
+          "time": {
+            "from": 30,
+            "until": 180
+          },
+          "activity": "atender na padaria",
+          "points": [
+            {
+              "placeId": "padaria-praca",
+              "anchorId": "balcao"
+            }
+          ]
+        },
+        {
+          "id": "alternativo",
+          "time": {
+            "from": 180,
+            "until": 300
+          },
+          "activity": "conferir os cartazes",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "mural"
+            }
+          ]
+        }
+      ],
+      "fallback": {
+        "placeId": "praca-natal",
+        "anchorId": "mural"
+      }
+    },
+    {
+      "version": 1,
+      "id": "agenda-npc-02-oficina",
+      "revision": 1,
+      "npcId": "npc-02-oficina",
+      "slots": [
+        {
+          "id": "trabalho",
+          "time": {
+            "from": 30,
+            "until": 200
+          },
+          "activity": "atender na oficina",
+          "points": [
+            {
+              "placeId": "oficina-praca",
+              "anchorId": "bancada"
+            }
+          ]
+        },
+        {
+          "id": "alternativo",
+          "time": {
+            "from": 200,
+            "until": 280
+          },
+          "activity": "examinar enfeites na praça",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "banco"
+            }
+          ]
+        }
+      ],
+      "fallback": {
+        "placeId": "praca-natal",
+        "anchorId": "mural"
+      }
+    },
+    {
+      "version": 1,
+      "id": "agenda-npc-03-residente",
+      "revision": 1,
+      "npcId": "npc-03-residente",
+      "slots": [
+        {
+          "id": "trabalho",
+          "time": {
+            "from": 60,
+            "until": 180
+          },
+          "activity": "arrumar as placas",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "banca-natal"
+            }
+          ]
+        },
+        {
+          "id": "alternativo",
+          "time": {
+            "from": 200,
+            "until": 280
+          },
+          "activity": "fazer uma pausa",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "banco"
+            }
+          ]
+        }
+      ],
+      "fallback": {
+        "placeId": "praca-natal",
+        "anchorId": "mural"
+      }
+    },
+    {
+      "version": 1,
+      "id": "agenda-npc-04-residente",
+      "revision": 1,
+      "npcId": "npc-04-residente",
+      "slots": [
+        {
+          "id": "trabalho",
+          "time": {
+            "from": 45,
+            "until": 180
+          },
+          "activity": "cuidar do mural",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "mural"
+            }
+          ]
+        }
+      ],
+      "fallback": {
+        "placeId": "praca-natal",
+        "anchorId": "mural"
+      }
+    },
+    {
+      "version": 1,
+      "id": "agenda-npc-05-visitante",
+      "revision": 1,
+      "npcId": "npc-05-visitante",
+      "slots": [
+        {
+          "id": "visita",
+          "time": {
+            "from": 30,
+            "until": 240
+          },
+          "activity": "mostrar enfeites",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "banca-natal"
+            }
+          ]
+        }
+      ],
+      "fallback": {
+        "placeId": "praca-natal",
+        "anchorId": "mural"
+      }
+    }
+  ],
+  "voices": {
+    "voz-npc-01-padaria": {
+      "version": 1,
+      "lang": "de",
+      "voiceId": "fixture-voz-01"
+    },
+    "voz-npc-02-oficina": {
+      "version": 1,
+      "lang": "de",
+      "voiceId": "fixture-voz-02"
+    },
+    "voz-npc-03-residente": {
+      "version": 1,
+      "lang": "de",
+      "voiceId": "fixture-voz-03"
+    },
+    "voz-npc-04-residente": {
+      "version": 1,
+      "lang": "de",
+      "voiceId": "fixture-voz-04"
+    },
+    "voz-npc-05-visitante": {
+      "version": 1,
+      "lang": "de",
+      "voiceId": "fixture-voz-05"
+    }
+  },
+  "snapshot": {
+    "clock": {
+      "version": 1,
+      "ruleRevision": 1,
+      "seed": "freiburg-demo-224",
+      "minute": 1500,
+      "paused": false
+    },
+    "relations": [
+      {
+        "version": 1,
+        "id": "vizinhanca-patio",
+        "actor": {
+          "saveId": "save-natal",
+          "playerId": "jogador-fixture",
+          "characterId": "personagem-fixture"
+        },
+        "npcId": "npc-03-residente",
+        "counterpart": {
+          "kind": "npc",
+          "npcId": "npc-04-residente"
+        },
+        "rapport": 0,
+        "facts": []
+      }
+    ],
+    "memoryFacts": [
+      {
+        "version": 1,
+        "id": "conferiu-cartaz",
+        "actor": {
+          "saveId": "save-natal",
+          "playerId": "jogador-fixture",
+          "characterId": "personagem-fixture"
+        },
+        "npcId": "npc-01-padaria",
+        "lang": "de",
+        "minute": 60,
+        "sourceEffectKey": "effect:save-natal:personagem-fixture:visita-1:conferiu-cartaz",
+        "text": "Sie haben auf die Tafel geschaut.",
+        "tags": [
+          "mural"
+        ],
+        "importance": 2
+      }
+    ],
+    "memoryGlossPt": {
+      "conferiu-cartaz": "Você olhou o mural."
+    },
+    "conversation": {
+      "npcId": "npc-01-padaria",
+      "lang": "de",
+      "topicIds": [
+        "fornada"
+      ],
+      "factIds": [
+        "oficina-de-biscoitos"
+      ]
+    }
+  },
+  "catalogUpdate": {
+    "revision": 2,
+    "generatorVersion": 2,
+    "retiredNpcIds": [
+      "npc-05-visitante"
+    ],
+    "retiredVoiceIds": [
+      "fixture-voz-01"
+    ],
+    "changedSchedules": [
+      {
+        "npcId": "npc-01-padaria",
+        "scheduleId": "agenda-npc-01-padaria",
+        "previousRevision": 1,
+        "revision": 2,
+        "activate": "explicit-migration",
+        "replaceSlot": {
+          "id": "alternativo",
+          "time": {
+            "from": 180,
+            "until": 240
+          },
+          "activity": "conferir os cartazes",
+          "points": [
+            {
+              "placeId": "praca-natal",
+              "anchorId": "mural"
+            }
+          ]
+        }
+      }
+    ],
+    "newSlots": [
+      {
+        "slotId": "patio-c",
+        "npcId": "npc-06-reservado",
+        "home": {
+          "placeId": "casa-patio",
+          "anchorId": "porta-c"
+        }
+      }
+    ],
+    "expected": {
+      "unchangedProfiles": [
+        "npc-01-padaria",
+        "npc-02-oficina",
+        "npc-03-residente",
+        "npc-04-residente"
+      ],
+      "archivedNpcId": "npc-05-visitante",
+      "onlyGenerationCandidate": "npc-06-reservado"
+    }
+  }
+}

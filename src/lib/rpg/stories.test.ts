@@ -23,7 +23,7 @@ describe('pacotes de história (StoryPack)', () => {
       const r = validate(s!.def, WORLD_CATALOG)
       expect(r.erros, `${p.id}: ${id} ${lv}`).toEqual([])
     }
-  })
+  }, 30_000)   // valida todos os pacotes em A0 e B1: ~4,5 s sozinho, passava dos 5 s com o servidor carregado
 
   it('todo NPC citado numa quest existe no elenco', () => {
     for (const p of PACKS) for (const id of ids(p)) {
