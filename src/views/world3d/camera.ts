@@ -86,11 +86,12 @@ export function stepArm(arm: number, clear: number, dt: number) {
 }
 
 /**
- * Diorama semi-isométrico (Art Bible §9, conceito A "diorama pintado"): inclinação 40–50°, campo de visão estreito
+ * Diorama semi-isométrico (Art Bible §9, conceito A "diorama pintado"). Inclinação 32° no computador e 36° no celular em pé
+ * (direção de arte, 2026-12-05: a fachada é a identidade da praça; a 45° sobrava chão e telhado), campo de visão estreito
  * (35–40°) e jogador com ~12% da altura da tela. No celular em pé a lente abre um pouco (46°) e o jogador fica com ~10%,
  * senão a largura visível cai abaixo de 7 m e não se vê a praça.
  */
-export const DIORAMA = { pitch: (45 * Math.PI) / 180, tiltMax: (4.5 * Math.PI) / 180, fov: 38, fovPortrait: 46, frac: 0.12, fracPortrait: 0.1, body: 1.75 } as const
+export const DIORAMA = { pitch: (32 * Math.PI) / 180, pitchPortrait: (36 * Math.PI) / 180, tiltMax: (4.5 * Math.PI) / 180, fov: 38, fovPortrait: 46, frac: 0.12, fracPortrait: 0.1, body: 1.75 } as const
 /** Ponto em que a câmera ainda é a de ombro (perto); daí até a distância do diorama ela muda aos poucos. */
 export const CLOSE_DIST = 5
 
@@ -110,14 +111,14 @@ export interface Lens { s: number; pitch: number; fov: number; lookY: number }
 
 /**
  * Lente contínua pelo zoom: longe = diorama (padrão), perto = câmera de ombro. `s` = 1 no diorama, 0 no ombro;
- * `tilt` = ajuste do dedo (limitado a ±4,5° no diorama, para não sair dos 40–50°).
+ * `tilt` = ajuste do dedo (limitado a ±4,5° no diorama).
  */
 export function lens(dist: number, aspect: number, tilt = 0): Lens {
   const s = smooth((dist - CLOSE_DIST) / (dioramaDist(aspect) - CLOSE_DIST))
   const t = Math.max(-DIORAMA.tiltMax, Math.min(DIORAMA.tiltMax, tilt))
   return {
     s,
-    pitch: lerp(0.3 + tilt, DIORAMA.pitch + t, s),
+    pitch: lerp(0.3 + tilt, (aspect < 1 ? DIORAMA.pitchPortrait : DIORAMA.pitch) + t, s),
     fov: lerp(fovFor(aspect), dioramaFov(aspect), s),
     lookY: lerp(1.65, 0.9, s),
   }

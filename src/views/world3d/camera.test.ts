@@ -60,27 +60,23 @@ describe('câmera do mundo 3D', () => {
     expect(clampDist(99)).toBe(CAM.maxDist)
   })
 
-  it('abre em diorama semi-isométrico: 40–50°, lente de 35–40° e jogador com ~12% da tela (Art Bible §9)', () => {
+  it('abre em diorama semi-isométrico: 32° (36° em pé), lente de 35–40° e jogador com ~12% da tela (Art Bible §9)', () => {
     const wide = 1440 / 900
     const d = dioramaDist(wide)
     expect(d).toBeLessThan(CAM.maxDist)
     const L = lens(d, wide)
     expect(L.s).toBeCloseTo(1)
-    expect(L.pitch * 180 / Math.PI).toBeGreaterThanOrEqual(40)
-    expect(L.pitch * 180 / Math.PI).toBeLessThanOrEqual(50)
+    expect(L.pitch * 180 / Math.PI).toBeCloseTo(32)
     expect(L.fov).toBeGreaterThanOrEqual(35)
     expect(L.fov).toBeLessThanOrEqual(40)
     const frac = DIORAMA.body / (2 * d * Math.tan(L.fov * Math.PI / 360))
     expect(frac).toBeCloseTo(0.12, 2)
-    // o dedo ajusta, mas não tira dos 40–50°
-    for (const t of [-1, 1]) {
-      const p = lens(d, wide, t).pitch * 180 / Math.PI
-      expect(p).toBeGreaterThanOrEqual(40)
-      expect(p).toBeLessThanOrEqual(50)
-    }
+    // o dedo ajusta só ±4,5°
+    for (const t of [-1, 1]) expect(Math.abs(lens(d, wide, t).pitch * 180 / Math.PI - 32)).toBeCloseTo(4.5)
     // celular em pé: lente um pouco mais aberta, jogador ~10%, ainda dentro do alcance do zoom
     const tall = 390 / 844
     expect(lens(dioramaDist(tall), tall).fov).toBe(DIORAMA.fovPortrait)
+    expect(lens(dioramaDist(tall), tall).pitch * 180 / Math.PI).toBeCloseTo(36)
     expect(dioramaDist(tall)).toBeLessThan(CAM.maxDist)
   })
 
