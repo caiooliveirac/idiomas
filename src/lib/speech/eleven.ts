@@ -60,14 +60,14 @@ export function stopEleven() { run++; if (cur) { cur.pause(); cur = null } }
 
 const url = (lang: string, v: string, t: string) => `/api/tts?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(v)}&t=${encodeURIComponent(t)}`
 
-function play(src: string, rate: number, me: number): Promise<void> {
+function play(src: string, rate: number, me: number, onStart?: () => void): Promise<void> {
   return new Promise((res, rej) => {
     const a = new Audio(src)
     a.playbackRate = Math.max(0.5, Math.min(2, rate))
     cur = a
     a.onended = () => res()
     a.onerror = () => rej(new Error('audio'))
-    a.play().catch(rej)
+    a.play().then(() => { if (me === run) onStart?.() }).catch(rej)
     const tick = setInterval(() => { if (me !== run) { clearInterval(tick); a.pause(); res() } }, 200)
     a.addEventListener('ended', () => clearInterval(tick)); a.addEventListener('error', () => clearInterval(tick))
   })
@@ -89,14 +89,13 @@ export async function speakEleven(lines: Line[], lang: string, rate = 1, onLine?
   const voices = pickVoices(lang, lines, narr, ch?.second)
   for (let i = 0; i < lines.length; i++) {
     if (me !== run) return true
-    onLine?.(lines[i].id || String(i), i)
     const l = lines[i], code = l.language && l.language.length === 2 ? l.language : lang
     const clip = bakedClip(code, l.text)
     const npc = l.voice?.match(/^npc:([^:]+)/)?.[1]
     // Fala do morador montada na hora: ganha o humor dele como tag do v4 (o texto na tela continua limpo).
     const mood = npc && TAGS.has(ttsStatus.model) ? npcMood(code, npc) : ''
     const src = clip ? clipUrl(code, clip) : url(code, voices[i], (mood ? `${mood} ` : '') + l.text.trim())
-    try { await play(src, rate, me) }
+    try { await play(src, rate, me, () => onLine?.(l.id || String(i), i)) }
     catch { if (i === 0) return false; return true }
   }
   return true

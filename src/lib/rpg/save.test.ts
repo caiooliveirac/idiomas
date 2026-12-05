@@ -4,10 +4,11 @@ import { SyncEngine } from '../sync'
 import { memStore, runSync } from '../../../server/sync.mjs'
 import { pilotQuest, PILOT_CATALOG } from './pilot'
 import { FAIR_CATALOG, FAIR_FOLLOWUP, FAIR_QUEST } from './fair'
+import { LUNA_BOND, lunaQuest } from './luna'
 import { start, step, type QuestDef } from './quest'
 import {
   activeQuest, ADVENTURE_PATH, AdventureConflict, type AdventureSnapshot,
-  INV_PATH, loadAdventure, questPath, saveAdventure,
+  INV_PATH, loadAdventure, loadBonds, questPath, saveAdventure,
 } from './save'
 
 const pilot = pilotQuest('B1')
@@ -125,6 +126,8 @@ describe('persistência da aventura', () => {
     expect(state.provenance['broche-feira'].npc).toBeUndefined()
     now.mockReturnValue(2000)
     await play(FAIR_QUEST, choice)
+    await play(FAIR_QUEST, 'retirar-calco')
+    await play(FAIR_QUEST, 'girar-estojo')
     await play(FAIR_QUEST, 'restaurar-bussola')
     await play(FAIR_QUEST, 'guardar-bussola')
     now.mockReturnValue(3000)
@@ -150,6 +153,17 @@ describe('persistência da aventura', () => {
     const current = await loadAdventure(pilot)
     expect(current.run.no).toBe('pedido')
     expect(current.inv.ops).toHaveLength(1)
+  })
+
+  it('recupera o marco de Luna se a janela fechou depois de salvar o fim do capítulo', async () => {
+    const chapter = LUNA_BOND.capitulos[0]
+    const def = lunaQuest(chapter.quest)!
+    const began = await loadAdventure(def)
+    await saveAdventure(def, began.inv, { ...began.run, no: def.fins[0], terminada: true }, began.revision)
+    const world = await loadBonds()
+    expect(world.bonds[LUNA_BOND.id].capitulos[chapter.id]).toBe('feito')
+    expect(world.bonds[LUNA_BOND.id].memoria).toHaveLength(1)
+    expect((await loadBonds()).bonds).toEqual(world.bonds)
   })
 
   it('envia o save completo na primeira sincronização mesmo se jogou antes de ligar o W19', async () => {

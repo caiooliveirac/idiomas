@@ -1,9 +1,10 @@
 // D-91. Cada ação confirmada grava a carteira e os diários juntos num único documento por personagem.
 import * as db from '../store'
+import { BONDS } from './stories'
 import { count, emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
-import { cleanBondWorld, tick, type BondWorld } from './bonds'
+import { cleanBondWorld, concluir, tick, type BondWorld } from './bonds'
 
 export const ADVENTURE_PATH = 'rpg/aventura'
 // Caminhos dos primeiros saves (#205). Continuam legíveis até a primeira ação confirmada.
@@ -153,20 +154,24 @@ export function saveAdventure(def: QuestDef, inv: Inventory, run: Run, expectedR
   return result
 }
 
-export async function loadRun(def: QuestDef): Promise<Run> {
-  return cleanRun(def, await db.get(questPath(def.id)).catch(() => null))
-}
-
 // Vínculos (RPG-23): um registro só para o personagem, em todas as línguas.
 export const BONDS_PATH = 'rpg/bonds'
-export const loadBonds = async (): Promise<BondWorld> => cleanBondWorld(await db.get(BONDS_PATH).catch(() => null))
-export const saveBonds = (w: BondWorld) => db.put(BONDS_PATH, w, 300)
+export async function loadBonds(): Promise<BondWorld> {
+  const [raw, data] = await Promise.all([db.get(BONDS_PATH, { strict: true }), readSave()])
+  let world = cleanBondWorld(raw)
+  // Se a janela fechou entre o fim da quest e a gravação do vínculo, o marco vem do diário confirmado.
+  for (const bond of BONDS) for (const chapter of bond.capitulos) {
+    if (data.runs[chapter.quest]?.terminada) world = concluir(world, bond, chapter.id)
+  }
+  return world
+}
+export const saveBonds = (w: BondWorld) => db.setNow(BONDS_PATH, w)
 
 // Conta o dia jogado ao entrar no mundo, mesmo sem abrir a Aventura (o HUD chama activeQuest ao carregar).
 export async function touchBonds(hoje: string): Promise<void> {
   const w = await loadBonds()
   const w2 = tick(w, hoje)
-  if (w2 !== w) saveBonds(w2)
+  if (w2 !== w) await saveBonds(w2)
 }
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 

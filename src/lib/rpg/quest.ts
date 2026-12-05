@@ -60,6 +60,15 @@ export interface Evidence {
   tipo: 'independente' | 'assistida'
 }
 
+// A escolha só é confirmada em "Continuar". Até lá o retorno ao jogo conserva as consultas e o feedback.
+export interface ChallengeAttempt {
+  level: 'A0' | 'B1'
+  picks: number[]
+  transcript?: boolean
+  translation?: boolean
+  word?: boolean
+}
+
 export interface Run {
   quest: string
   version: number
@@ -68,6 +77,7 @@ export interface Run {
   checkpoint: string
   ajuda: Record<string, number>
   evidencias: Evidence[]
+  attempts?: Record<string, ChallengeAttempt>
   terminada: boolean
 }
 
