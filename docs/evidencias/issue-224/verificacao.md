@@ -24,4 +24,18 @@ A checagem prova as transições do grafo e a operação de inventário no núcl
 ## Repositório
 
 - `git diff --check` passou. As alterações estão em `docs/`.
-- `npm run check && npm run build` passou. TypeScript, lint e 78 arquivos de teste concluídos, com 971 testes aprovados e 3 ignorados. O build local gerou `dist/artifact.html` com 7.615 KB.
+- Na primeira verificação local, `npm run check && npm run build` passou com 971 testes aprovados e 3 ignorados.
+
+## Rechecagem do teste de UTF-8
+
+Na execução seguinte do orquestrador, o teste dos 600 ditados em japonês atingiu o limite padrão de 5 s. O comando `npm test -- src/lib/events.test.ts -t '600 ditados em japonês'` reproduziu o timeout em isolamento. O Vitest mediu 5.705 ms para o caso. O armazenamento simulado copia a fila inteira ao ler e ao gravar cada evento. O diff com `7e2cbb9ecb10` está vazio para o teste, a implementação do log e a configuração da suíte. [Teste do W01](../../../src/lib/events.test.ts#L217)
+
+Repeti o teste isolado e a verificação completa com um worker e o limite de 30 s que o teste vizinho de 1.200 eventos já declara. O parâmetro vale só para a execução local e mantém todas as asserções. O prazo padrão de 5 s ainda pode expirar sob carga.
+
+```sh
+export VITEST_MAX_WORKERS=1
+npm test -- src/lib/events.test.ts -t '600 ditados em japonês' --testTimeout=30000
+npm run check -- --testTimeout=30000 && npm run build
+```
+
+O teste isolado passou. TypeScript e lint passaram, e o Vitest concluiu os 78 arquivos em 189,78 s, com 971 testes aprovados e 3 ignorados. O build local passou e gerou `dist/artifact.html` com 7.615 KB. Os seis JSONs v1 foram revalidados e os nove invariantes citam RPG-29, RPG-30 ou RPG-31.
