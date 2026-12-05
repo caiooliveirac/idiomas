@@ -4,6 +4,7 @@ import { MAP_COLLECTION } from '../pilot'
 import { WORLD_CATALOG, WORLD_NPCS } from '../stories'
 import { eventById } from '../calendar'
 import type { ItemDef } from '../items'
+import type { Historico } from './historico'
 import type { Origin } from '../provenance'
 import type { Categoria, FichaItem, OfertaLocal } from './types'
 
@@ -29,7 +30,7 @@ export const textoNoNivel = (ficha: FichaItem, nivel: string | undefined) => /^(
 /** Contrato de leitura para interiores/fachadas (#317). IDs das rotinas, alias para a padaria e o evento.
  * Sem saldo, inventário ou efeitos; a disponibilidade temporal é consultada no ato da compra. */
 export function objetosDoLugar(lugarId: string): readonly OfertaLocal[] {
-  const id = ({ 'weihnachtsmarkt': 'rathausplatz', 'baeckerei-pfaff': 'baeckerei', 'loot-frau-pfaff': 'baeckerei', 'herr-brandt': 'antiquariat', 'padaria': 'baeckerei' } as Record<string, string>)[lugarId] || lugarId
+  const id = ({ 'weihnachtsmarkt': 'rathausplatz', 'baeckerei-pfaff': 'baeckerei', 'loot-frau-pfaff': 'baeckerei', 'herr-brandt': 'antiquariat', 'padaria': 'baeckerei', 'muensterplatz': 'baeckerei' } as Record<string, string>)[lugarId] || lugarId
   return OFERTAS_FREIBURG.filter(o => o.lugarId === id).map(o => ({ ...o }))
 }
 
@@ -42,6 +43,24 @@ export function tipoOrigem(o?: Origin, ficha?: FichaItem): TipoOrigem {
   if (!o && ficha?.evento) return 'evento'
   return 'outra'
 }
+// Pilhas podem ter procedências distintas (ex.: três recibos de duas lojas e um evento).
+// Para fragmentos antigos, o ledger pode recuperar o id da quest sem inventar uma data.
+export function origensDoItem(id: string, o: Origin | undefined, ficha: FichaItem, hist: Historico): ReadonlySet<TipoOrigem> {
+  const tipos = new Set<TipoOrigem>()
+  if (o) {
+    tipos.add(tipoOrigem(o, ficha))
+    if (o.quest === 'lojas-freiburg') tipos.add('loja')
+  }
+  for (const l of hist) {
+    if (!l.entrou[id]) continue
+    if (l.evento || l.quest === 'festival-fasnet' || l.quest === 'festival-wichteln') tipos.add('evento')
+    if (l.acao === 'comprar') tipos.add('loja')
+    if (l.quest && l.quest !== 'loot' && l.quest !== 'lojas-freiburg') tipos.add('quest')
+  }
+  if (!tipos.size) tipos.add(tipoOrigem(undefined, ficha))
+  return tipos
+}
+
 export const dataPt = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : d
 export const npcNome = (id: string) => WORLD_NPCS[id]?.nome || id
 export function descreverOrigem(o?: Origin): string {

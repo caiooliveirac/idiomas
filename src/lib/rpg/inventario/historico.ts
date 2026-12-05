@@ -65,8 +65,12 @@ function origemQuest(id: string, prov: Provenance): LinhaPosse | null {
   if (!q || q.version !== Number(m[2])) return base
   const candidatos = q.nos.flatMap(n => n.saidas.filter(e => opIdOf(q, e) === id && (e.dar || e.tomar)).map(e => ({ n, e })))
   // Se a aquisição tem procedência compatível com uma das rotas, ela esclarece lugar/NPC.
-  const origem = candidatos.flatMap(({ n, e }) => Object.keys(e.dar || {}).map(k => prov[k]).filter((p): p is Origin => !!p && p.quest === q.id && p.lugar === n.lugar && (!p.com || p.com === e.npc)))[0]
-  const rotas = origem ? candidatos.filter(({ n, e }) => n.lugar === origem.lugar && (!origem.com || e.npc === origem.com)) : candidatos
+  const achados = candidatos.flatMap(({ n, e }) => Object.keys(e.dar || {}).flatMap(item => {
+    const p: Origin | undefined = prov[item]
+    return p && p.quest === q.id && p.lugar === n.lugar && (!p.com || p.com === e.npc) ? [{ item, origem: p }] : []
+  }))
+  const match = achados[0], origem = match?.origem
+  const rotas = match ? candidatos.filter(({ n, e }) => !!e.dar?.[match.item] && n.lugar === origem.lugar && (!origem.com || e.npc === origem.com)) : candidatos
   const primeira = rotas[0]
   if (!primeira) return base
   const igual = <T,>(f: (c: typeof primeira) => T): T | undefined => rotas.every(c => JSON.stringify(f(c)) === JSON.stringify(f(primeira))) ? f(primeira) : undefined

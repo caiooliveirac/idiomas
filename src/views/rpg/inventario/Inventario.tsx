@@ -7,7 +7,7 @@ import { count, type Inventory, type ItemDef } from '../../../lib/rpg/items'
 import type { Provenance, Origin } from '../../../lib/rpg/provenance'
 import { emptyCasa, lugaresDe, loadCasa, ondeEsta, reconciliar, type CasaState } from '../../../lib/rpg/casa'
 import { CATEGORIAS, type FichaItem, type Termo } from '../../../lib/rpg/inventario/types'
-import { COLECOES, colecoesDoItem, dataPt, descreverOrigem, fichaDe, nomeItem, npcNome, textoNoNivel, tipoOrigem } from '../../../lib/rpg/inventario/fichas'
+import { COLECOES, colecoesDoItem, dataPt, descreverOrigem, fichaDe, nomeItem, npcNome, origensDoItem, textoNoNivel, type TipoOrigem } from '../../../lib/rpg/inventario/fichas'
 import { acoesDoItem, agir, opDaAcao, viuInscricao, type Efeito } from '../../../lib/rpg/inventario/acoes'
 import { historicoDoItem, type Historico } from '../../../lib/rpg/inventario/historico'
 import { adicionarTermos, exporTermos } from '../../../lib/rpg/inventario/revisao'
@@ -54,7 +54,7 @@ export function Inventario({ inv, prov, hist, avaliacao, onEfeito }: Props) {
     return (!q || buscaNorm(`${nomeItem(d.id)} ${d.nome} ${d.glosa}`).includes(q)) &&
       (!categoria || f.categoria === categoria) &&
       (!colecao || (colecao === 'sem' ? !colecoesDoItem(d.id).length : colecoesDoItem(d.id).some(c => c.id === colecao))) &&
-      (!origem || tipoOrigem(prov[d.id], f) === origem)
+      (!origem || origensDoItem(d.id, prov[d.id], f, hist).has(origem as TipoOrigem))
   }).sort((a, b) => nomeItem(a.d.id).localeCompare(nomeItem(b.d.id), 'de'))
   const escolhido = selecionado ? CAT.get(selecionado) : undefined
   const voltar = () => setSelecionado(null)
@@ -117,6 +117,7 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
   const [semVoz, setSemVoz] = useState(false)
   const quantidade = count(inv, d.id)
   const itemHist = historicoDoItem(hist, d.id)
+  const origemRecuperada = itemHist.find(l => l.entrou[d.id] && l.titulo)
   const emCasa = ondeEsta(casa, d.id)
   const termos = f.termos
   const noIdioma = lang === global.current && !!L(lang)?.loaded
@@ -185,6 +186,7 @@ function Inspecao({ d, inv, origem, hist, casa, casaPronta, avaliacao, onVoltar,
       <div className="card p-3 grid gap-2">
         <p className="text-[14px]">{descreverOrigem(origem)}</p>
         {!origem && <p className="text-muted text-[13px]">Origem no catálogo: {npcNome(d.origem)}.</p>}
+        {!origem && origemRecuperada && <p className="text-[12.5px] text-muted">Pelo registro da operação: {[origemRecuperada.titulo, origemRecuperada.lugar, origemRecuperada.com && 'com ' + npcNome(origemRecuperada.com)].filter(Boolean).join(' · ')} (detalhes recuperados).</p>}
         {f.evento && !origem?.evento && <p className="text-[12.5px] text-muted">Lembrança temática de {f.evento === 'fasnet' ? 'Fasnet (desfile ou ensaio)' : 'Weihnachtsmarkt'}.</p>}
         {emCasa && <p className="text-[13px]">À vista em casa: {lugaresDe(casa).find(l => l.id === emCasa)?.glosa}.</p>}
         {colecoesDoItem(d.id).map(c => <p key={c.id} className="flex items-center gap-2 text-[13px]"><Icon n="star" size={16} /> Coleção: {c.nome}</p>)}

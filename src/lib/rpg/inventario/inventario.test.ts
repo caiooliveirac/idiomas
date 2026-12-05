@@ -3,13 +3,13 @@ import { applyOp, count, emptyInventory, type Inventory, type OpResult } from '.
 import { emptyCasa, ondeEsta } from '../casa'
 import { registrar, cleanProvenance } from '../provenance'
 import { cleanInventory } from '../save'
-import { WORLD_CATALOG as CAT, WORLD_NPCS } from '../stories'
+import { WORLD_CATALOG as CAT, WORLD_NPCS, storyOf } from '../stories'
 import { lembrar, emptyWorld } from '../bonds'
 import { iso } from '../calendar'
 import { BREZEL, CANECA, LUPA, RECIBO, FICHAS_FREIBURG, OFERTAS_FREIBURG } from '../packs/objetos-freiburg'
 import { acoesDoItem, agir, comprarObjeto, opDaAcao, opDaCompra, viuInscricao } from './acoes'
 import { cleanHistorico, HIST_MAX, historicoDoItem, reconciliarHistorico, registrarOperacao } from './historico'
-import { fichaDe, objetosDoLugar, colecoesDoItem, tipoOrigem, textoNoNivel } from './fichas'
+import { fichaDe, objetosDoLugar, colecoesDoItem, origensDoItem, tipoOrigem, textoNoNivel } from './fichas'
 
 const dia = new Date(2026, 11, 5, 12)
 const verao = new Date(2026, 6, 22, 11)
@@ -72,6 +72,12 @@ describe('posse e transações de Freiburg', () => {
     expect(prov[CANECA]).toEqual(b.origem)
     expect(prov[RECIBO]).toEqual(b.origem)
     expect(tipoOrigem(prov[CANECA])).toBe('evento')
+    const hist = registrarOperacao([], initial, inv, b.contexto, prov)
+    expect(origensDoItem(CANECA, prov[CANECA], fichaDe(CAT.get(CANECA)!), hist)).toEqual(new Set(['evento', 'loja']))
+    const segunda = buy(inv, BREZEL)
+    const segundoInv = ok(segunda.resultado)
+    const historico = registrarOperacao(hist, inv, segundoInv, segunda.contexto, prov)
+    expect(origensDoItem(RECIBO, prov[RECIBO], fichaDe(CAT.get(RECIBO)!), historico)).toEqual(new Set(['evento', 'loja']))
   })
   it('saldo insuficiente não altera nada, nem cria recibo ou histórico; reprise explícita fora da janela', () => {
     const inv = seed({ euro: 1 })
@@ -149,9 +155,13 @@ describe('ledger', () => {
     expect(p[CANECA]).toMatchObject(ef.origem!)
   })
   it('não reinventa data de quest; recupera IDs e procedência registrada', () => {
+    const astro = storyOf('astro-noite', 'A0')!.def
+    const astroNode = astro.nos.find(n => n.saidas.some(e => e.dar?.['astro-mondfoto']))!
+    const fasnet = storyOf('festival-fasnet', 'A0')!.def
+    const fasnetNode = fasnet.nos.find(n => n.saidas.some(e => e.dar?.['festival-plakette']))!
     const prov = {
-      'astro-mondfoto': { quando: '2026-11-25', quest: 'astro-noite', titulo: 'Noite na Sternwarte', lugar: 'Sternwarte', regiao: 'de-altstadt' },
-      'festival-plakette': { quando: '2026-02-10', quest: 'festival-fasnet', titulo: 'Narri – Narro na Beize', lugar: 'Zunftstube', regiao: 'de-altstadt' },
+      'astro-mondfoto': { quando: '2026-11-25', quest: astro.id, titulo: astro.titulo, lugar: astroNode.lugar, regiao: astroNode.regiao },
+      'festival-plakette': { quando: '2026-02-10', quest: fasnet.id, titulo: fasnet.titulo, lugar: fasnetNode.lugar, regiao: fasnetNode.regiao },
     }
     const inv = { items: { 'astro-mondfoto': 1, 'festival-plakette': 1 }, ops: ['quest:astro-noite@1:astro-mondfoto', 'quest:festival-fasnet@1:festival-fim'] }
     const hist = reconciliarHistorico([], inv, prov)
@@ -159,7 +169,9 @@ describe('ledger', () => {
     expect(tipoOrigem(prov['astro-mondfoto'])).toBe('quest')
     expect(tipoOrigem(prov['festival-plakette'])).toBe('evento')
     expect(hist.every(l => l.recuperado)).toBe(true)
-    expect(hist.every(l => !l.quando || Object.values(prov).some(p => p.quando === l.quando))).toBe(true)
+    expect(hist[0]).toMatchObject({ entrou: { 'astro-mondfoto': 1 }, quando: '2026-11-25', lugar: astroNode.lugar })
+    expect(hist[1]).toMatchObject({ entrou: { 'festival-plakette': 1 }, quando: '2026-02-10', lugar: fasnetNode.lugar })
+    expect(reconciliarHistorico([], inv, {})[0].quando).toBeUndefined()
   })
   it('clean descarta dados inválidos/duplicados; limite não traz operações antigas de volta', () => {
     const inv = { items: {}, ops: Array.from({ length: HIST_MAX + 30 }, (_, i) => 'op:' + i) }

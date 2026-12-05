@@ -71,9 +71,11 @@ export function acoesDoItem(inv: Inventory, cat: Catalog, id: string, casa: Casa
   const onde = ondeEsta(casa, id)
   const exposto = onde ? 'Recolha a peça da exposição antes.' : undefined
   const naoConsumir = d.protegido ? 'Item protegido; use-o na missão correspondente.' : 'Este objeto não é consumível nem tem uso direto aqui.'
+  const uso = id === BREZEL ? undefined : id === LUPA ? viuInscricao(inv) ? 'Você já descobriu a inscrição.' : count(inv, CANECA) ? undefined : 'Você precisa ter a caneca do Weihnachtsmarkt.' : naoConsumir
+  const entrega = id === BREZEL || id === 'loot-schluessel' ? undefined : 'Não há entrega livre; siga a história no Diário se o objeto for de missão.'
   const o: OpcaoAcao[] = [
-    { acao: 'usar', titulo: id === BREZEL ? 'Compartilhar a brezel no Stadtgarten' : id === LUPA ? 'Examinar a caneca com a lupa' : 'Usar', motivo: exposto || (id === BREZEL ? undefined : id === LUPA ? viuInscricao(inv) ? 'Você já descobriu a inscrição.' : count(inv, CANECA) ? undefined : 'Você precisa ter a caneca do Weihnachtsmarkt.' : naoConsumir) },
-    { acao: 'entregar', titulo: id === BREZEL ? 'Oferecer à Frau Keller' : id === 'loot-schluessel' ? 'Devolver à Frau Pfaff' : 'Entregar', motivo: exposto || (id === BREZEL || id === 'loot-schluessel' ? undefined : 'Não há entrega livre; siga a história no Diário se o objeto for de missão.') },
+    { acao: 'usar', titulo: id === BREZEL ? 'Compartilhar a brezel no Stadtgarten' : id === LUPA ? 'Examinar a caneca com a lupa' : 'Usar', motivo: uso || exposto },
+    { acao: 'entregar', titulo: id === BREZEL ? 'Oferecer à Frau Keller' : id === 'loot-schluessel' ? 'Devolver à Frau Pfaff' : 'Entregar', motivo: entrega || exposto },
   ]
   if (onde) o.push({ acao: 'recolher', titulo: 'Recolher da exposição', detalhe: 'O objeto volta à bolsa, sem mudar a quantidade.' })
   else {
@@ -82,7 +84,7 @@ export function acoesDoItem(inv: Inventory, cat: Catalog, id: string, casa: Casa
     else for (const l of locais) o.push({ acao: 'expor', titulo: `Expor: ${l.glosa}`, lugar: l.id, motivo: (casa.expostos[l.id] || []).length >= l.vagas ? 'Lugar cheio.' : undefined, detalhe: 'Continua sendo seu; a peça fica à vista para receber visitas.' })
   }
   const preco = oferta(id, avaliacao)
-  o.push({ acao: 'vender', titulo: preco == null ? 'Vender' : `Vender ao Herr Brandt · € ${preco}`, motivo: d.protegido ? 'Item protegido: não se vende nem se descarta.' : exposto || (preco == null ? 'O antiquário não compra este objeto.' : undefined) })
+  o.push({ acao: 'vender', titulo: preco == null ? 'Vender' : `Vender ao Herr Brandt · € ${preco}`, motivo: d.protegido ? 'Item protegido: não se vende nem se descarta.' : preco == null ? 'O antiquário não compra este objeto.' : exposto })
   return o
 }
 
