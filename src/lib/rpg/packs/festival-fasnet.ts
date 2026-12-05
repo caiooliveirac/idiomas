@@ -4,6 +4,7 @@
 // Larve (máscara de madeira) provocam você, e cada um deixa escapar um hábito. Quem conhece a rotina da
 // cidade (aba Cidade: a feirante acorda às 4h30, o antiquário fecha às segundas, a vizinha passeia com a
 // Luna às 7h) descobre quem está atrás da máscara. Acertar faz o Narr "lupfen" a Larve e dar um Orden.
+// O acerto só conta quando o Orden é aceito: voltar ao ponto seguro antes disso deixa reconhecer de novo.
 // Com três, a guilda convida para o desfile de segunda. Errar não custa nada: dá para ouvir de novo.
 // Fora da Fasnet, a mesma cena acontece no ensaio da Zunftstube (o validador exige rota sem evento);
 // em reprise ou na data, é a noite de verdade na Weinstube am Bächle.
@@ -40,7 +41,7 @@ export function fasnetQuest(): QuestDef {
   const R = 'de-altstadt'
   const narr = (n: 1 | 2 | 3, npc: string, texto: string) => comAjuda({
     id: `festival-narr${n}`, acao: 'ouvir' as const, texto, para: `lupfen${n}`,
-    marca: [`festival-larve${n}`], sem: [`festival-larve${n}`], treina: ['investigacao'], lembra: { npc, fato: 'festival-larve' },
+    sem: [`festival-larve${n}`], treina: ['investigacao'], lembra: { npc, fato: 'festival-larve' },
     desafio: desafio('ouvir', 'descobrir quem está atrás da máscara pelo hábito que escapa'),
   }, `${texto}, com legenda`)
   return {
@@ -69,7 +70,7 @@ export function fasnetQuest(): QuestDef {
       ...([[1, 'Frau Yilmaz'], [2, 'Herr Brandt'], [3, 'Frau Keller']] as const).map(([n, quem]) => ({
         id: `lupfen${n}`, regiao: R, lugar: 'Weinstube am Bächle (ou Zunftstube)', objetivo: `Acertou: ${quem} levanta a Larve, ri e tira um Orden do bolso.`,
         ajuda: H('Você acertou quem era.', 'O Orden é seu.', 'Pegue e volte à mesa.', '"Orden" = medalha.', 'Aceite o Orden.'),
-        saidas: [{ id: `festival-orden${n}`, acao: 'pegar' as const, texto: 'Aceitar o Narrenorden e voltar à mesa', para: 'beize', op: `festival-orden-${n}`, dar: { 'festival-orden': 1 } }],
+        saidas: [{ id: `festival-orden${n}`, acao: 'pegar' as const, texto: 'Aceitar o Narrenorden e voltar à mesa', para: 'beize', op: `festival-orden-${n}`, dar: { 'festival-orden': 1 }, marca: [`festival-larve${n}`] }],
       })),
       {
         id: 'umzug', regiao: R, lugar: 'Altstadt, Fasnetmendig', checkpoint: true, objetivo: 'A guilda chamou você para o desfile de segunda. Ir?',

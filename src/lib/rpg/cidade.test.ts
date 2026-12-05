@@ -7,7 +7,7 @@ import { MINKA_LINES, minkaLineFor, minkaQuest } from './packs/cidade-minka'
 import { FASNET_ID, FASNET_LINES, FASNET_MEMORIA, fasnetQuest } from './packs/festival-fasnet'
 import { VISITANTES_MUNDO, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
-import { options, start, step, type Ctx } from './quest'
+import { options, restaurar, start, step, type Ctx } from './quest'
 import { emptyInventory, type Inventory } from './items'
 import { bandIx, hasChunk, unitById } from './curriculum'
 
@@ -219,6 +219,13 @@ describe('Fasnet nas Beizen', () => {
     expect(r.inv.items['festival-orden']).toBe(3)
     expect(r.inv.items['festival-plakette']).toBe(1)
     for (const n of q.nos) for (const e of n.saidas) if (e.lembra) expect(FASNET_MEMORIA[e.lembra.npc]?.[e.lembra.fato], e.id).toBeTruthy()
+  })
+
+  it('voltar ao ponto seguro antes de aceitar o Orden não perde o Narr (Codex)', () => {
+    const r = play(['festival-zunftstube', 'festival-narr1'])
+    const volta = restaurar(r.run)
+    expect(volta.no).toBe('beize')
+    expect(options(q, volta, r.inv).find(o => o.edge.id === 'festival-narr1')!.bloqueio).toBeNull()
   })
 
   it('sem acertar ninguém, a meia-noite termina a noite (nunca preso)', () => {
