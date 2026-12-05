@@ -75,7 +75,7 @@ describe('meshy_npc: image-to-3D do conceito pintado (Art Bible §7)', () => {
 
 describe('meshy_npc: objetos de mão (cesta, Brezel)', () => {
   it('objeto pintado e leve; a personagem com objeto custa 30 a mais', () => {
-    expect(propBody({ prompt: 'basket' })).toMatchObject({ prompt: 'basket', enable_pbr: false, should_remesh: true, target_polycount: 6000 })
+    expect(propBody({ prompt: 'basket' })).toMatchObject({ prompt: 'basket', texture_model: 'meshy-7', enable_pbr: false, should_remesh: true, target_polycount: 6000 })
     expect(cost({ actions: { Idle: [] }, hold: [{ id: 'x' }] }) - cost({ actions: { Idle: [] } })).toBe(30)
   })
   it('a Frau Yilmaz e a Frau Hug seguram algo na mão direita', () => {

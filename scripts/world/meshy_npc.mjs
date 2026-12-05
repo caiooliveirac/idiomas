@@ -103,7 +103,7 @@ const sha1 = x => createHash('sha1').update(x).digest('hex').slice(0, 12)
 const specOf = n => sha1(JSON.stringify({ ...n, hold: undefined }))
 /** Corpo do text-to-3D de um objeto de mão: pintado, sem PBR, malha leve (vai na mão, visto de perto no close). */
 export const propBody = p => ({
-  prompt: p.prompt, ai_model: AI_MODEL, should_texture: true, enable_pbr: false,
+  prompt: p.prompt, ai_model: AI_MODEL, should_texture: true, texture_model: 'meshy-7', enable_pbr: false,
   texture_prompt: 'hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no photographic detail',
   should_remesh: true, topology: 'triangle', target_polycount: p.polycount || 6000, target_formats: ['glb'],
 })
