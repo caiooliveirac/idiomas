@@ -16,6 +16,8 @@ export interface RegionLot {
 export interface RegionProp {
   id: string; at: Point; yaw?: number; scale?: number; appearance: Asset; obstacle?: Obstacle
   station?: Station['id']; access?: Point; sign?: string; signLines?: readonly string[]
+  /** Altura de um objeto sobre bancada ou fachada, em metros. */
+  elevation?: number
 }
 
 export interface RegionResident {
@@ -39,7 +41,7 @@ export interface TerrainPaint {
 /** Receita sem malhas externas; a planta de cada móvel é também seu colisor. */
 export interface InteriorFurniture {
   id: string
-  kind: 'counter' | 'shelves' | 'table' | 'cabinet'
+  kind: 'counter' | 'shelves' | 'table' | 'cabinet' | 'chair'
   bounds: Box
   height: number
   color?: string

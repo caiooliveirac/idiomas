@@ -32,6 +32,9 @@ const FREIBURG: Record<string, { labelPt: string; name: string; number: number; 
   ginasio: { name: 'Turnhalle', labelPt: 'Ginásio', number: 16 },
   muenster: { name: 'Münster', labelPt: 'Catedral', number: 1 },
   gasthaus: { name: 'Gasthaus', labelPt: 'Restaurante', number: 18, rpgPlaceId: 'weinstube' },
+  werkstatt: { name: 'Uhrenwerkstatt Sommer', labelPt: 'Oficina de relógios', number: 22, rpgPlaceId: 'werkstatt' },
+  antiquariat: { name: 'Antiquariat Brandt', labelPt: 'Antiquário', number: 24, rpgPlaceId: 'antiquariat' },
+  'antiquariat-archiv': { name: 'Leseraum', labelPt: 'Sala lateral do antiquário', number: 26, rpgPlaceId: 'antiquariat' },
   kaufhaus: { name: 'Kaufhaus', labelPt: 'Loja de departamentos', number: 20 },
 }
 const SAINT_CLAIRE: Record<string, { labelPt: string; name?: string; number: number; rpgPlaceId?: string }> = {

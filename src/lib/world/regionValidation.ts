@@ -52,7 +52,7 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
         Number.isFinite(room.doorX) && Math.abs(room.doorX) + 1 <= width / 2, 'receita de interior inválida')
       keys(room.furniture.map(item => item.id), 'móveis')
       for (const item of room.furniture) verify(box(item.bounds) && positive(item.height) && item.height <= 3 &&
-        ['counter', 'shelves', 'table', 'cabinet'].includes(item.kind) &&
+        ['counter', 'shelves', 'table', 'cabinet', 'chair'].includes(item.kind) &&
         (!item.color || color(item.color)), `móvel inválido: ${item.id}`)
       verify(region.exits[0]?.at.x === room.doorX && Math.abs(region.exits[0]?.at.z - (depth / 2 - 0.9)) < 1e-6,
         'gatilho não coincide com a porta interna')
@@ -80,7 +80,7 @@ function regionErrors(region: RegionDef, catalog: RegionAssets) {
       verify(!(projections(lot.bounds, other.bounds) && projections(other.bounds, lot.bounds)), `lotes sobrepostos: ${lot.id}, ${other.id}`)
     }
   }
-  for (const prop of region.props) verify(inside(prop.at) && Number.isFinite(prop.yaw ?? 0) && positive(prop.scale ?? 1), `prop inválido: ${prop.id}`)
+  for (const prop of region.props) verify(inside(prop.at) && Number.isFinite(prop.yaw ?? 0) && positive(prop.scale ?? 1) && Number.isFinite(prop.elevation ?? 0) && (prop.elevation ?? 0) >= 0, `prop inválido: ${prop.id}`)
   for (const obstacle of regionObstacles(region)) {
     verify(obstacle.shape === 'circle' ? positive(obstacle.radius) && inside(obstacle.center, obstacle.radius) : box(obstacle.bounds), 'obstáculo fora da planta ou sem dimensão')
   }

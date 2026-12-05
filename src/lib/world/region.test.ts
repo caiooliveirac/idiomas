@@ -12,7 +12,7 @@ describe('plantas do mundo conectado', () => {
     const regions = [ALTSTADT, LANDSTRASSE]
     expect(validateRegions(regions, ALTSTADT_ASSETS)).toEqual([])
     expect(registerRegions(regions, ALTSTADT_ASSETS).get('de-altstadt')).toBe(ALTSTADT)
-    expect(JSON.parse(JSON.stringify(ALTSTADT)).lots).toHaveLength(DE_WORLD.buildings.length + 3)
+    expect(JSON.parse(JSON.stringify(ALTSTADT)).lots).toHaveLength(DE_WORLD.buildings.length + 6)
   })
 
   it('preserva IDs, placas, estações e missões alemãs na Münsterplatz', () => {
