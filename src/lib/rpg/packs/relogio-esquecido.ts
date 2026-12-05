@@ -54,7 +54,7 @@ export const ESQUECIDO_NPCS = {
 export const ESQUECIDO_MEMORIA: NonNullable<StoryPack['memoria']> = {
   'herr-brandt': {
     're-encontrou-canhoto': { de: 'Seit Sie meinen Abholschein gefunden haben, binde ich meine Mappe zu. Man lernt nie aus.', pt: 'Desde que você achou meu canhoto, amarro minha pasta. Nunca se para de aprender.' },
-    're-segredo-natal': { de: 'Die gepresste Tannennadel aus Saint-Claire! Ich dachte, niemand entdeckt mein Dezember-Geheimnis.', pt: 'A folha de pinheiro prensada de Saint-Claire! Achei que ninguém descobriria meu segredo de dezembro.' },
+    're-segredo-natal': { de: 'Die gepresste Tannennadel aus Saint-Claire! Ich dachte, niemand entdeckt mein kleines Wintergeheimnis.', pt: 'A agulha de abeto prensada de Saint-Claire! Achei que ninguém descobriria meu pequeno segredo de inverno.' },
     're-vitrine-comentada-vitrine': { de: 'Ich bin heute früh an Sommers Schaufenster vorbeigegangen. « Une minute encore » — die halbe Straße bleibt stehen!', pt: 'Passei hoje cedo diante da vitrine da Sommer. “Mais um minuto” — metade da rua para para olhar!' },
     're-vitrine-comentada-familia': { de: 'Hannas Bild im Schaufenster … das tut gut. Und die Uhr tickt jetzt in Saint-Claire, bei der Familie.', pt: 'A foto de Hanna na vitrine… faz bem ver isso. E o relógio agora bate em Saint-Claire, com a família.' },
   },

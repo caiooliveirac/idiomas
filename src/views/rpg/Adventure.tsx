@@ -196,8 +196,8 @@ export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: 
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />
       ) : open ? (
-        <Challenge edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
-          onDone={(assisted, tentativas, unidades) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades })}
+        <Challenge quest={def.id} edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
+          onDone={(assisted, tentativas, unidades) => go((assisted || tentativas > 1) && opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio) ? open.id + '-ajuda' : open.id, { tentativas, unidades })}
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3">

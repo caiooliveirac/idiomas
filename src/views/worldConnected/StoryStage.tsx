@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { app } from '../../state'
 import { speak } from '../../lib/claude'
 import { readEvents } from '../../lib/events'
 import { unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { levelFor } from '../../lib/rpg/pilotLines'
 import { GameWindow } from '../world3d/hud/Hud'
-import { Challenge } from '../rpg/Challenge'
+import { Challenge, hadChallengeAid, rememberChallengeAid } from '../rpg/Challenge'
 import { actOnStage, christmasSecretOpen, recordStageMoment, stageActions, stageEpilogue, stageHint, stageItems, stageMemories, stageMoments, stageObjective, stageTexts, type StageAction, type StageMoment, type StageSnapshot } from '../../lib/world/story/bridge'
 import { RE_FATO, RE_ITEM, ESQUECIDO_ID } from '../../lib/rpg/packs/relogio-esquecido'
 import { railRoutes, routeAt, type RailRequest } from '../../lib/world/travel/rail'
@@ -37,9 +37,6 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   const departure = route && railRoutes[route]
   const [choice, setChoice] = useState<StageAction | null>(null)
   const [translated, setTranslated] = useState(false)
-  // A glosa já lida conta como ajuda mesmo ao ocultá-la ou voltar à lista
-  // e reabrir a mesma ação. A memória vale só para este painel e esta aresta.
-  const translatedEdges = useRef(new Set<string>())
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ texts: StageText[]; gained: string[]; saved: boolean; note?: string; epilogue?: ReturnType<typeof stageEpilogue> } | null>(null)
   const [error, setError] = useState('')
@@ -61,7 +58,7 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   const v = line && units ? line.nivel[levelFor(line, app.global.langs[line.lingua]?.level, units)] : null
   async function perform(a: StageAction, assisted = false, tentativas = 1, unidades: string[] = []) {
     if (busy) return
-    const edge = assisted || translatedEdges.current.has(a.edge.id) ? a.assisted : a.edge
+    const edge = (assisted || hadChallengeAid(a.quest, a.edge.id)) && a.assisted ? a.assisted : a.edge
     if (!edge) return
     if (a.interaction.tipo === 'viagem') {
       if (!departure || !board({ quest: ESQUECIDO_ID, edge: edge.id, tentativas, unidades }))
@@ -82,9 +79,10 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
     if (busy) return
     setBusy(true); setError('')
     try {
-      const r = await recordStageMoment(m.npc, m.fato)
+      const r = await recordStageMoment(region.id, target.id, m.id)
       onSnapshot(r.snapshot)
-      setResult({ texts: [m.response], gained: [], saved: r.saved, note: m.savedNote })
+      if (r.ok === false) { setError(r.motivo); return }
+      setResult({ texts: [r.moment.response], gained: [], saved: r.saved, note: r.moment.savedNote })
     } catch { setError('Não foi possível guardar esta lembrança. Tente novamente.') }
     finally { setBusy(false) }
   }
@@ -103,11 +101,11 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
           <button className="btn" onClick={() => void perform(choice, true, 1, v.ensina)}>Continuar com tradução</button>
           <button className="btn sm ghost" onClick={() => setTranslated(false)}>Tentar sem tradução</button>
         </> : <>
-          <Challenge key={choice.edge.id} edge={choice.edge} line={line} states={units} hasHelp={!!choice.assisted}
+          <Challenge key={choice.edge.id} quest={choice.quest} edge={choice.edge} line={line} states={units} hasHelp={!!choice.assisted}
             helpLevel={snapshot?.runs[choice.quest]?.ajuda[snapshot.runs[choice.quest].no] || 0}
             onDone={(assisted, attempts, u) => void perform(choice, (assisted || attempts > 1) && !!choice.assisted, attempts, u)} onBack={() => setChoice(null)} />
           {choice.assisted && <button className="btn sm ghost" onClick={() => {
-            translatedEdges.current.add(choice.edge.id)
+            rememberChallengeAid(choice.quest, choice.edge.id)
             setTranslated(true)
           }}>Ler com tradução e seguir</button>}
         </>}
@@ -187,7 +185,7 @@ export function StoryGuide({ snapshot, now, region, close, walk, openDiary, insp
       if (epilogue.postalWaiting) addWalk('door-werkstatt', 'Uhrenwerkstatt Sommer (postal chegou!)')
       if (christmasSecretOpen(now)) addWalk('advent-zettel', 'Adventsgruß (Weihnachtsmarkt)')
     } else if (region.id === WORKSHOP) {
-      addWalk('zweiter-stuhl', 'Zweiter Stuhl · café com Sommer')
+      if (stageMoments(snapshot, region.id, 'zweiter-stuhl', now).length) addWalk('zweiter-stuhl', 'Zweiter Stuhl · café com Sommer')
       addWalk('hannas-lupe', 'Hannas Notizbuch')
     }
   }

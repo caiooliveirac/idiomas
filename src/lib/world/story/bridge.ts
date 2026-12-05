@@ -151,6 +151,8 @@ function locationMatches(i: StageInteraction, s: StageSnapshot, region: string, 
   if (i.retomada && s.inv.ops.includes(i.retomada.op))
     return matches(i.local, i.retomada.alvo, region, id)
   if (i.id === 're-sair-sala' && region === FREIBURG && id === FAIR_DOOR) return true // Diário/reload deixou Run na sala, avatar fora
+  // Fechar o álbum opcional também acontece ao sair fisicamente pela porta.
+  if (i.id === 're-album-voltar' && region === BIBLIOTHEQUE && id === 'street') return true
   return matches(i.local, i.alvo, region, id)
 }
 
@@ -195,8 +197,8 @@ export function stageTexts(s: StageSnapshot | null, region: string, target: stri
   if (region === FREIBURG && target === 'advent-zettel' && christmasSecretOpen(now)) {
     return [{
       lingua: 'de',
-      texto: 'Nur im Dezember · Auf Seite 47 im Reparaturbuch liegt eine gepresste Tannennadel aus Saint-Claire. — H. Brandt',
-      glosa: 'Só em dezembro · Na página 47 do livro de consertos há uma folha de pinheiro prensada vinda de Saint-Claire. — H. Brandt',
+      texto: 'Nur während des Weihnachtsmarkts · Auf Seite 47 im Reparaturbuch liegt eine gepresste Tannennadel aus Saint-Claire. — H. Brandt',
+      glosa: 'Só durante o mercado de Natal · Na página 47 do livro de consertos há uma agulha de abeto prensada vinda de Saint-Claire. — H. Brandt',
     }]
   }
   const out: StageText[] = []
@@ -304,7 +306,7 @@ export function stageHint(s: StageSnapshot | null, target: string, now: Date) {
   if (['door-archives', 'ficha-contact'].includes(target)) return residentInfo('nadia', now)
   if (['door-boulangerie', 'caixa-recados'].includes(target)) return residentInfo('lucie', now)
   if (target === 'door-bibliotheque') return residentInfo('ines', now)
-  if (['campainha', 'door-werkstatt'].includes(target)) return residentInfo('frau-sommer', now)
+  if (['campainha', 'door-werkstatt', 'zweiter-stuhl'].includes(target)) return residentInfo('frau-sommer', now)
   if (['brandt-campainha', 'door-antiquariat'].includes(target)) return residentInfo('herr-brandt', now)
   if (target === FAIR_DOOR && s?.runs[ESQUECIDO_ID].no === 'leseraum')
     return 'Se você estiver fora da sala, retome a busca pela caixa externa.'
@@ -347,8 +349,12 @@ export function stageMoments(s: StageSnapshot | null, region: string, target: st
       savedNote: 'Lembrança guardada: a anotação de Hanna de 14 de maio de 1987.',
       response: {
         lingua: 'de',
-        texto: 'Das war meine Mutter: « Mit einem Lächeln. » Sie hat nie bedauert, dass der Zug abfuhr.',
-        glosa: 'Essa era minha mãe: “Com um sorriso.” Ela nunca lamentou que o trem tivesse partido.',
+        texto: residentAt('frau-sommer', region, now)
+          ? 'Das war meine Mutter: « Mit einem Lächeln. » Sie hat nie bedauert, dass der Zug abfuhr.'
+          : 'Sommers Randnotiz: « Meine Mutter hat nie bedauert, dass der Zug abfuhr. »',
+        glosa: residentAt('frau-sommer', region, now)
+          ? 'Essa era minha mãe: “Com um sorriso.” Ela nunca lamentou que o trem tivesse partido.'
+          : 'Anotação à margem de Sommer: “Minha mãe nunca lamentou que o trem tivesse partido.”',
       },
     })
   }
@@ -356,18 +362,19 @@ export function stageMoments(s: StageSnapshot | null, region: string, target: st
   if (region === FREIBURG && target === 'advent-zettel' && christmasSecretOpen(now)) {
     out.push({
       id: 'advent-zettel', npc: 'herr-brandt', fato: 're-segredo-natal',
-      label: 'Guardar este segredo de dezembro',
+      label: 'Guardar este segredo da feira de Natal',
       saved: hasMemory(s, 'herr-brandt', 're-segredo-natal'),
-      savedNote: 'Segredo de inverno guardado: a folha de pinheiro de Saint-Claire na página 47.',
+      savedNote: 'Segredo de inverno guardado: a agulha de abeto de Saint-Claire na página 47.',
       response: {
         lingua: 'de',
-        texto: 'Ein kleiner Wintergruß zwischen zwei Städten — nur wer im Dezember hinsieht, findet ihn.',
-        glosa: 'Uma pequena saudação de inverno entre duas cidades — só quem olha em dezembro encontra.',
+        texto: 'Ein kleiner Wintergruß zwischen zwei Städten — nur während des Weihnachtsmarkts ist er zu finden.',
+        glosa: 'Uma pequena saudação de inverno entre duas cidades — só é possível encontrá-la durante o mercado de Natal.',
       },
     })
   }
   // 3. Vizinhos que comentam o que mudou na vitrine de Sommer depois do reencontro.
-  if (run.terminada && (target === 'baeckerei-verkauf' || target === 'herr-brandt')) {
+  if (run.terminada && (region === FREIBURG && target === 'baeckerei-verkauf' ||
+    target === 'herr-brandt' && residentAt(target, region, now))) {
     const vitrine = run.flags.includes(RE_FATO.vitrine)
     const fato = vitrine ? 're-vitrine-comentada-vitrine' : 're-vitrine-comentada-familia'
     const npc = target === 'herr-brandt' ? 'herr-brandt' : 'baeckerei-verkauf'
@@ -384,7 +391,7 @@ export function stageMoments(s: StageSnapshot | null, region: string, target: st
     })
   }
   // 4. Segunda cena com Frau Sommer na segunda cadeira após o reencontro.
-  if (region === `${FREIBURG}/werkstatt` && target === 'zweiter-stuhl' && run.terminada) {
+  if (region === `${FREIBURG}/werkstatt` && target === 'zweiter-stuhl' && run.terminada && residentAt('frau-sommer', region, now)) {
     const segredo = run.flags.includes(RE_FATO.segredo)
     const caderno = hasMemory(s, 'frau-sommer', 're-caderno-hanna')
     out.push({
@@ -416,7 +423,7 @@ export function stageMemories(s: StageSnapshot | null): { id: string; text: stri
   if (hasMemory(s, 'frau-sommer', 're-caderno-hanna'))
     out.push({ id: 'caderno-hanna', text: 'Caderno de bancada (1987): Hanna anotou o trem perdido “com um sorriso”.' })
   if (hasMemory(s, 'herr-brandt', 're-segredo-natal'))
-    out.push({ id: 'segredo-natal', text: 'Segredo de dezembro (Weihnachtsmarkt): a folha de pinheiro de Saint-Claire na pág. 47.' })
+    out.push({ id: 'segredo-natal', text: 'Segredo da feira de Natal (Weihnachtsmarkt): a agulha de abeto de Saint-Claire na pág. 47.' })
   if (hasMemory(s, 'baeckerei-verkauf', 're-vitrine-comentada-vitrine') || hasMemory(s, 'baeckerei-verkauf', 're-vitrine-comentada-familia') ||
       hasMemory(s, 'herr-brandt', 're-vitrine-comentada-vitrine') || hasMemory(s, 'herr-brandt', 're-vitrine-comentada-familia'))
     out.push({ id: 'rua-vitrine', text: 'A vizinhança da Münsterplatz notou o que mudou na vitrine de Frau Sommer.' })
@@ -442,13 +449,17 @@ export function stageEpilogue(s: StageSnapshot | null) {
   }
 }
 
-export function recordStageMoment(npc: string, fato: string, now = () => new Date()): Promise<{ ok: boolean; snapshot: StageSnapshot; saved: boolean }> {
-  const work = queue.then(async () => {
+type MomentResult = { ok: true; snapshot: StageSnapshot; saved: boolean; moment: StageMoment } |
+  { ok: false; snapshot: StageSnapshot; motivo: string }
+export function recordStageMoment(region: string, target: string, id: string, now = () => new Date()): Promise<MomentResult> {
+  const work: Promise<MomentResult> = queue.then(async () => {
+    const s = await loadStage(now())
     const t = now()
-    const s = await loadStage(t)
-    const bonds = lembrar(encontrar(s.bonds, npc, iso(t)), npc, fato)
+    const moment = stageMoments(s, region, target, t).find(m => m.id === id)
+    if (!moment) return { ok: false, snapshot: s, motivo: 'Este momento não está mais disponível aqui.' }
+    const bonds = lembrar(encontrar(s.bonds, moment.npc, iso(t)), moment.npc, moment.fato)
     const saved = bonds === s.bonds ? true : await saveBonds(bonds)
-    return { ok: true, snapshot: { ...s, bonds }, saved }
+    return { ok: true, snapshot: { ...s, bonds }, saved, moment }
   })
   queue = work.catch(() => {})
   return work
@@ -481,7 +492,7 @@ async function execute(req: StageRequest, clock: () => Date): Promise<Result> {
   const a = stageActions(s, req.region, req.target, now).find(a => a.quest === req.quest && (a.edge.id === req.edge || a.assisted?.id === req.edge))
   if (!a) return { ok: false, snapshot: s, motivo: 'Esta ação não está mais disponível aqui.' }
   const story = stories[a.quest], run = s.runs[a.quest]
-  const e = req.edge === a.edge.id ? a.edge : a.assisted!
+  const e = req.edge === a.edge.id && (req.tentativas ?? 1) <= 1 ? a.edge : a.assisted || a.edge
   const r = step(story.def, WORLD_CATALOG, run, s.inv, e.id, { eventos: worldNow(now) })
   if (r.ok === false) return { ok: false, snapshot: s, motivo: r.motivo }
   let bonds = s.bonds
@@ -520,5 +531,7 @@ async function execute(req: StageRequest, clock: () => Date): Promise<Result> {
 }
 
 // Portas e trem usam o mesmo seletor de arestas do palco.
-export const fairDoorAction = (s: StageSnapshot | null, region: string, id: string, now: Date) =>
-  stageActions(s, region, id, now).find(a => a.interaction.tipo === 'porta' && (region === READING_ROOM ? id === FAIR_EXIT : id === FAIR_DOOR))
+export const storyDoorAction = (s: StageSnapshot | null, region: string, id: string, now: Date) =>
+  stageActions(s, region, id, now).find(a =>
+    a.interaction.tipo === 'porta' && (region === READING_ROOM ? id === FAIR_EXIT : id === FAIR_DOOR) ||
+    region === BIBLIOTHEQUE && id === 'street' && a.edge.id === 're-album-voltar')

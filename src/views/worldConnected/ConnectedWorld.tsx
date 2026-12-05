@@ -10,8 +10,8 @@ import { connectedCatalog, notebookRegion, regionPlants, worldPlaces } from '../
 import { worldClockCounts, worldClockScope } from '../../lib/world/notebookClock'
 import { breadcrumb, establishmentId, placeById } from '../../lib/world/places'
 import { destinationForExit, loadLocation, saveLocation } from '../../lib/world/location'
-import { actOnStage, fairDoorAction, fairDoorOpen, loadStage, stageActions, stageObjective, stageTexts, stageView, type StageSnapshot } from '../../lib/world/story/bridge'
-import { FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, storyRegion } from '../../lib/world/story/sites'
+import { actOnStage, storyDoorAction, fairDoorOpen, loadStage, stageActions, stageObjective, stageTexts, stageView, type StageSnapshot } from '../../lib/world/story/bridge'
+import { BIBLIOTHEQUE, FAIR_DOOR, FAIR_EXIT, FREIBURG, READING_ROOM, storyRegion } from '../../lib/world/story/sites'
 import { initialRail, railDestination, railRoutes, routeAt, type RailEvent, type RailRequest, type RailRouteId, type RailState } from '../../lib/world/travel/rail'
 import { confirmRailBoarding } from '../../lib/world/travel/boarding'
 import { TrainScene } from './TrainScene'
@@ -259,14 +259,14 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
         },
         canTravel: (from, to) => from.id !== FREIBURG || to.id !== READING_ROOM || fairDoorOpen(new Date()),
         onDoor(interaction, exit) {
-          if (exit.id !== FAIR_DOOR && exit.id !== FAIR_EXIT) return false
+          if (exit.id !== FAIR_DOOR && exit.id !== FAIR_EXIT && !(interaction.region.id === BIBLIOTHEQUE && exit.id === 'street')) return false
           const now = new Date()
           const entry = exit.id === FAIR_DOOR
           if (entry && (!fairDoorOpen(now) || storyEnabled && !storyRef.current)) {
             setClock(now); setTalk(null); setStoryTalk(interaction)
             return true
           }
-          const a = fairDoorAction(storyRef.current, interaction.region.id, exit.id, now)
+          const a = storyDoorAction(storyRef.current, interaction.region.id, exit.id, now)
           // Uma sala já visitada pelo Diário pode ser explorada fisicamente
           // sem novo efeito, quando aberta. Fora, a recuperação está no aviso.
           if (!a || entry && a.edge.id === 're-sair-sala') return false
@@ -290,7 +290,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
           }).finally(() => {
             if (engine.current === instance) {
               doorBusyRef.current = false; setDoorBusy(false)
-              instance?.setPaused(false)
+              // modalOpen libera a cena, salvo se o aviso da porta ficou aberto.
             }
           })
           return true
