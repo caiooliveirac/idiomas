@@ -1,0 +1,416 @@
+{
+  "_nota": "Ficção provisória em Freiburg. O relógio, o saldo e os IDs servem apenas para simular as escolhas. O grafo usa as passagens de DirectorQuest. A seção texts é a parte de objetivos, ações e pistas de uma variante de fixture.",
+  "v": 1,
+  "id": "quadro-comunitario",
+  "version": 1,
+  "entities": {
+    "region": "de-freiburg-fixture",
+    "places": ["praca-fixture", "bancada-fixture"],
+    "npcs": ["feirante-fixture", "vizinho-fixture"],
+    "catalog": [
+      {
+        "id": "euro",
+        "kind": "materia",
+        "nome": "Euro",
+        "glosa": "euro",
+        "origem": "trabalho",
+        "usos": ["compra"],
+        "raridade": "comum"
+      },
+      {
+        "id": "presilha-quadro",
+        "kind": "objeto",
+        "nome": "die Klemme",
+        "glosa": "a presilha",
+        "origem": "bancada-fixture",
+        "usos": ["quadro-comunitario"],
+        "raridade": "comum",
+        "protegido": true,
+        "unico": true
+      },
+      {
+        "id": "pino-sobressalente",
+        "kind": "objeto",
+        "nome": "der Ersatzstift",
+        "glosa": "o pino sobressalente",
+        "origem": "praca-fixture",
+        "usos": ["quadro-comunitario"],
+        "raridade": "comum"
+      }
+    ]
+  },
+  "graph": {
+    "inicio": "quadro",
+    "fins": ["quadro-pronto"],
+    "nos": [
+      {
+        "id": "quadro",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "praca-fixture",
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "comprar-presilha",
+            "acao": "comprar",
+            "para": "com-presilha",
+            "dar": {"presilha-quadro": 1},
+            "marca": ["compra-registrada"],
+            "op": "obter-presilha",
+            "tomar": {"euro": 4},
+            "npc": "feirante-fixture"
+          },
+          {
+            "id": "trocar-pino",
+            "acao": "trocar",
+            "para": "com-presilha",
+            "dar": {"presilha-quadro": 1},
+            "marca": ["troca-registrada"],
+            "op": "obter-presilha",
+            "tomar": {"pino-sobressalente": 1},
+            "npc": "feirante-fixture"
+          },
+          {
+            "id": "arrumar-barraca",
+            "acao": "trabalhar",
+            "para": "com-presilha",
+            "dar": {"presilha-quadro": 1},
+            "marca": ["favor-cumprido"],
+            "op": "obter-presilha",
+            "npc": "vizinho-fixture"
+          },
+          {"id": "examinar-bancada", "acao": "examinar", "para": "bancada", "marca": ["bancada-examinada"]}
+        ]
+      },
+      {
+        "id": "bancada",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "bancada-fixture",
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "ler-recado",
+            "acao": "ler",
+            "para": "com-presilha",
+            "dar": {"presilha-quadro": 1},
+            "marca": ["reserva-identificada"],
+            "op": "obter-presilha",
+            "challenge": "recado-da-presilha"
+          },
+          {
+            "id": "ler-com-glosa",
+            "acao": "ler",
+            "para": "com-presilha",
+            "dar": {"presilha-quadro": 1},
+            "marca": ["reserva-identificada"],
+            "op": "obter-presilha",
+            "challenge": "recado-da-presilha",
+            "assistida": true
+          },
+          {
+            "id": "seguir-marcacao",
+            "acao": "pegar",
+            "para": "com-presilha",
+            "dar": {"presilha-quadro": 1},
+            "marca": ["reserva-identificada"],
+            "op": "obter-presilha",
+            "assistida": true
+          },
+          {
+            "id": "trocar-com-pista",
+            "acao": "trocar",
+            "para": "com-presilha",
+            "dar": {"presilha-quadro": 1},
+            "marca": ["troca-registrada"],
+            "op": "obter-presilha",
+            "flags": ["bancada-examinada"],
+            "tomar": {"pino-sobressalente": 1}
+          }
+        ]
+      },
+      {
+        "id": "com-presilha",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "praca-fixture",
+        "checkpoint": true,
+        "saidas": [
+          {
+            "id": "instalar-presilha",
+            "acao": "combinar",
+            "para": "quadro-pronto",
+            "requer": {"presilha-quadro": 1},
+            "marca": ["quadro-em-uso"]
+          }
+        ]
+      },
+      {
+        "id": "quadro-pronto",
+        "regiao": "de-freiburg-fixture",
+        "lugar": "praca-fixture",
+        "checkpoint": true,
+        "saidas": []
+      }
+    ],
+    "multirrota": {
+      "v": 1,
+      "objective": {
+        "text": "Instalar a presilha para reabrir o quadro de recados da praça.",
+        "final": {"node": "quadro-pronto", "facts": ["quadro-em-uso"]}
+      },
+      "restrictions": [],
+      "routes": [
+        {
+          "id": "compra",
+          "kind": "comprar",
+          "summary": "Pagar à feirante pela peça.",
+          "edges": ["comprar-presilha"],
+          "hints": [{"node": "quadro", "levels": [1, 2, 3, 4, 5, 6]}],
+          "fallback": [
+            {
+              "from": "quadro",
+              "on": ["saldo", "npc", "recusa"],
+              "via": ["examinar-bancada", "seguir-marcacao"]
+            }
+          ]
+        },
+        {
+          "id": "troca",
+          "kind": "trocar",
+          "summary": "Deixar o pino sobressalente em troca da peça.",
+          "edges": ["trocar-pino", "trocar-com-pista"],
+          "hints": [
+            {"node": "quadro", "levels": [1, 2, 3, 4, 5, 6]},
+            {"node": "bancada", "levels": [1, 2, 3, 4, 5, 6]}
+          ],
+          "fallback": [
+            {
+              "from": "quadro",
+              "on": ["item", "npc", "tempo", "recusa"],
+              "via": ["examinar-bancada", "seguir-marcacao"]
+            },
+            {"from": "bancada", "on": ["item", "recusa"], "via": ["seguir-marcacao"]}
+          ]
+        },
+        {
+          "id": "favor",
+          "kind": "favor",
+          "summary": "Ajudar na barraca como combinado com o vizinho.",
+          "edges": ["arrumar-barraca"],
+          "hints": [{"node": "quadro", "levels": [1, 2, 3, 4, 5, 6]}],
+          "fallback": [
+            {
+              "from": "quadro",
+              "on": ["npc", "tempo", "recusa"],
+              "via": ["examinar-bancada", "seguir-marcacao"]
+            }
+          ]
+        },
+        {
+          "id": "descoberta",
+          "kind": "investigar",
+          "summary": "Seguir a indicação no recado para encontrar a peça de reserva.",
+          "edges": ["examinar-bancada", "ler-recado", "ler-com-glosa", "seguir-marcacao"],
+          "hints": [
+            {"node": "quadro", "levels": [1, 2, 3, 4, 5, 6]},
+            {"node": "bancada", "levels": [1, 2, 3, 4, 5, 6]}
+          ],
+          "fallback": [{"from": "bancada", "on": ["idioma", "capacidade", "tempo"], "via": ["seguir-marcacao"]}]
+        }
+      ],
+      "byEdge": {
+        "trocar-pino": {
+          "costs": [{"kind": "gameTime", "ticks": 1}],
+          "effects": [{"kind": "accessGranted", "id": "conversa-reaproveitamento"}]
+        },
+        "trocar-com-pista": {"effects": [{"kind": "accessGranted", "id": "conversa-reaproveitamento"}]},
+        "arrumar-barraca": {
+          "guards": [
+            {
+              "kind": "commitment",
+              "bondId": "vinculo-vizinho",
+              "requestId": "ajuda-barraca",
+              "state": "accepted"
+            }
+          ],
+          "costs": [
+            {"kind": "gameTime", "ticks": 3},
+            {"kind": "commitment", "bondId": "vinculo-vizinho", "requestId": "ajuda-barraca"}
+          ],
+          "effects": [{"kind": "memory", "bondId": "vinculo-vizinho", "factId": "favor-cumprido"}]
+        },
+        "ler-recado": {"costs": [{"kind": "gameTime", "ticks": 2}], "challengeVersion": 1},
+        "ler-com-glosa": {"challengeVersion": 1}
+      },
+      "convergence": {"node": "com-presilha", "completionKey": "instalar-quadro"},
+      "combinations": [{"from": "descoberta", "to": "troca", "at": "bancada", "via": ["trocar-com-pista"]}]
+    }
+  },
+  "texts": {
+    "nodes": {
+      "quadro": {
+        "objetivo": "Arranjar uma presilha para o quadro.",
+        "ajuda": [
+          "O quadro precisa de uma peça que prenda a moldura.",
+          "Veja a banca ou examine a bancada ao lado.",
+          "Há uma etiqueta presa à bancada.",
+          "Klemme = presilha.",
+          "Na bancada há um recado sobre a peça de reserva.",
+          "Examine a bancada e siga a marcação no chão."
+        ]
+      },
+      "bancada": {
+        "objetivo": "Identificar onde está a peça de reserva ou fazer a troca indicada.",
+        "ajuda": [
+          "O recado indica onde deixaram a peça.",
+          "O recado está preso à bancada.",
+          "Repare na expressão que indica posição.",
+          "unter = embaixo de.",
+          "Unter der Bank. (Debaixo do banco.)",
+          "Siga a marcação até a peça sob o banco."
+        ]
+      },
+      "com-presilha": {
+        "objetivo": "Instalar a presilha no quadro.",
+        "ajuda": [
+          "Você já encontrou a presilha.",
+          "Volte ao quadro na praça.",
+          "O canto solto tem o encaixe da peça.",
+          "Anbringen = colocar, fixar.",
+          "Prenda a presilha no encaixe do canto.",
+          "Escolha Instalar a presilha no diário."
+        ]
+      }
+    },
+    "edges": {
+      "comprar-presilha": "Pagar pela presilha.",
+      "trocar-pino": "Trocar o pino com a feirante.",
+      "arrumar-barraca": "Cumprir o combinado e arrumar a barraca.",
+      "examinar-bancada": "Examinar a bancada.",
+      "ler-recado": "Interpretar o recado da bancada.",
+      "ler-com-glosa": "Interpretar o recado com a glosa.",
+      "seguir-marcacao": "Pedir a indicação e seguir a marcação até o banco.",
+      "trocar-com-pista": "Deixar o pino na caixa de troca indicada na bancada.",
+      "instalar-presilha": "Instalar a presilha."
+    }
+  },
+  "cases": [
+    {
+      "id": "compra-direta",
+      "edges": ["comprar-presilha", "instalar-presilha"],
+      "expect": {
+        "node": "quadro-pronto",
+        "coinSpent": 4,
+        "ticksSpent": 0,
+        "pinSpent": 0,
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "facts": ["compra-registrada", "quadro-em-uso"],
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "a-compra",
+          "qualification": "não produzida",
+          "reason": "desvio",
+          "modality": null,
+          "planned": {"lang": "de", "band": "B1", "modalityPlanned": "listen"}
+        },
+        "learningEvents": 0
+      }
+    },
+    {
+      "id": "troca-no-balcao",
+      "edges": ["trocar-pino", "instalar-presilha"],
+      "expect": {
+        "node": "quadro-pronto",
+        "coinSpent": 0,
+        "ticksSpent": 1,
+        "pinSpent": 1,
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "facts": ["troca-registrada", "quadro-em-uso"],
+        "access": ["conversa-reaproveitamento"],
+        "learningEvents": 0
+      }
+    },
+    {
+      "id": "favor-aceito",
+      "edges": ["arrumar-barraca", "instalar-presilha"],
+      "expect": {
+        "node": "quadro-pronto",
+        "coinSpent": 0,
+        "ticksSpent": 3,
+        "pinSpent": 0,
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "facts": ["favor-cumprido", "quadro-em-uso"],
+        "requestState": "fulfilled",
+        "memoryFacts": ["favor-cumprido"],
+        "learningEvents": 0
+      }
+    },
+    {
+      "id": "descoberta-avaliada",
+      "edges": ["examinar-bancada", "ler-recado", "instalar-presilha"],
+      "expect": {
+        "node": "quadro-pronto",
+        "coinSpent": 0,
+        "ticksSpent": 2,
+        "pinSpent": 0,
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "facts": ["bancada-examinada", "reserva-identificada", "quadro-em-uso"],
+        "challengeCase": "texto-b1"
+      }
+    },
+    {
+      "id": "combinar-pista-e-troca",
+      "edges": ["examinar-bancada", "trocar-com-pista", "instalar-presilha"],
+      "expect": {
+        "node": "quadro-pronto",
+        "coinSpent": 0,
+        "ticksSpent": 0,
+        "pinSpent": 1,
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "facts": ["bancada-examinada", "troca-registrada", "quadro-em-uso"],
+        "access": ["conversa-reaproveitamento"],
+        "learningEvents": 0
+      }
+    },
+    {
+      "id": "sem-recursos",
+      "edges": ["examinar-bancada", "seguir-marcacao", "instalar-presilha"],
+      "expect": {
+        "node": "quadro-pronto",
+        "coinSpent": 0,
+        "ticksSpent": 0,
+        "pinSpent": 0,
+        "partAcquisitions": 1,
+        "completionCount": 1,
+        "facts": ["bancada-examinada", "reserva-identificada", "quadro-em-uso"],
+        "actionEvidence": {
+          "v": 1,
+          "actionId": "a-guia",
+          "qualification": "não produzida",
+          "reason": "solucao_entregue",
+          "modality": null,
+          "planned": {"lang": "de", "band": "B1", "modalityPlanned": "listen"}
+        },
+        "learningEvents": 0
+      },
+      "setup": {
+        "items": {},
+        "absentNpcs": ["feirante-fixture", "vizinho-fixture"],
+        "capabilities": [],
+        "clockPaused": true,
+        "requestState": "declined",
+        "explicitHelpRequest": true
+      }
+    }
+  ],
+  "defaultSetup": {
+    "items": {"pino-sobressalente": 1, "euro": 4},
+    "absentNpcs": [],
+    "capabilities": [],
+    "clockPaused": false,
+    "requestState": "accepted"
+  }
+}

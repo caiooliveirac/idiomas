@@ -1,0 +1,150 @@
+{
+  "_nota": "Ficção. O vizinho oferece ajuda e pode recusar pedidos. O snapshot do arco é posterior ao conserto, por compra. O combinado da barraca pertence a outro ramo da quest do quadro.",
+  "bond": {
+    "v": 1,
+    "id": "vinculo-vizinho",
+    "rev": 3,
+    "owner": {"worldId": "mundo-fixture", "playerId": "jogador-fixture", "characterId": "personagem-fixture"},
+    "other": {"kind": "npc", "id": "vizinho-fixture"},
+    "kind": "vizinhanca",
+    "consent": {"player": "accepted", "other": "accepted"},
+    "preferences": {
+      "player": {"invites": true, "accompaniment": false, "topics": ["quadro", "feira"]},
+      "other": {"topics": ["quadro", "feira"], "boundaries": ["ferramenta-em-uso"]}
+    },
+    "memoryPolicy": {"maxEntries": 3},
+    "memory": [
+      {
+        "v": 1,
+        "id": "lemb-alicate",
+        "bondId": "vinculo-vizinho",
+        "causeEventId": "ev-lemb-alicate",
+        "tick": 8,
+        "kind": "refusal",
+        "actors": [{"kind": "player", "id": "personagem-fixture"}, {"kind": "npc", "id": "vizinho-fixture"}],
+        "factId": "ferramenta-em-uso"
+      },
+      {
+        "v": 1,
+        "id": "lemb-quadro",
+        "bondId": "vinculo-vizinho",
+        "causeEventId": "ev-lemb-quadro",
+        "tick": 8,
+        "kind": "shared_experience",
+        "actors": [{"kind": "player", "id": "personagem-fixture"}, {"kind": "npc", "id": "vizinho-fixture"}],
+        "factId": "quadro-em-uso"
+      }
+    ],
+    "requests": [
+      {
+        "id": "emprestar-alicate",
+        "proposedBy": {"kind": "player", "id": "personagem-fixture"},
+        "topic": "quadro",
+        "reasonFact": "quadro-solto",
+        "state": "declined",
+        "offeredTick": 8,
+        "preferredTick": 10,
+        "whenLate": {"action": "reschedule", "ref": "remarcar-emprestar-alicate"},
+        "decline": {"reasonFact": "ferramenta-em-uso", "alternativeRef": "examinar-bancada", "boundary": "situational"}
+      },
+      {
+        "id": "ajuda-barraca",
+        "proposedBy": {"kind": "npc", "id": "vizinho-fixture"},
+        "topic": "feira",
+        "reasonFact": "barraca-por-arrumar",
+        "state": "offered",
+        "offeredTick": 8,
+        "preferredTick": 10,
+        "whenLate": {"action": "reschedule", "ref": "remarcar-ajuda-barraca"},
+        "decline": {"reasonFact": "jogador-sem-tempo", "alternativeRef": "examinar-bancada", "boundary": "situational"}
+      },
+      {
+        "id": "testar-quadro",
+        "proposedBy": {"kind": "npc", "id": "vizinho-fixture"},
+        "topic": "quadro",
+        "reasonFact": "quadro-em-uso",
+        "state": "offered",
+        "offeredTick": 8,
+        "preferredTick": 10,
+        "whenLate": {"action": "reschedule", "ref": "remarcar-testar-quadro"},
+        "decline": {
+          "reasonFact": "jogador-prefere-ir-so",
+          "alternativeRef": "testar-painel-so",
+          "boundary": "situational"
+        }
+      }
+    ]
+  },
+  "clock": {"tick": 8, "paused": true},
+  "arc": {
+    "v": 1,
+    "id": "painel-de-recados",
+    "version": 1,
+    "theme": "projetos",
+    "tags": ["praca"],
+    "mechanic": "escolher-rota-e-montar",
+    "templateId": "escolher-rota-e-montar",
+    "objectiveKey": "reabrir-quadro",
+    "chapters": [
+      {
+        "id": "conserto",
+        "quest": {"id": "quadro-comunitario", "version": 1},
+        "requiresFacts": [],
+        "endsWithFacts": ["quadro-em-uso"],
+        "next": ["conferencia"],
+        "recap": {"factId": "quadro-solto", "nextAction": "arranjar-presilha"}
+      },
+      {
+        "id": "conferencia",
+        "quest": {"id": "testar-quadro-fixture", "version": 1},
+        "requiresFacts": ["quadro-em-uso"],
+        "endsWithFacts": ["quadro-conferido"],
+        "next": [],
+        "recap": {"factId": "quadro-em-uso", "nextAction": "testar-painel"}
+      }
+    ],
+    "entryChapter": "conserto",
+    "sources": [{"id": "painel-de-recados-ficcao", "kind": "ficcao", "title": "Situação inventada para a fixture."}]
+  },
+  "arcRun": {
+    "v": 1,
+    "id": "painel-de-recados-run-fixture",
+    "arc": {"id": "painel-de-recados", "version": 1},
+    "owner": {"worldId": "mundo-fixture", "playerId": "jogador-fixture", "characterId": "personagem-fixture"},
+    "rev": 2,
+    "chapter": "conferencia",
+    "checkpoint": null,
+    "completedChapters": ["conserto"],
+    "status": "paused"
+  },
+  "recap": {
+    "text": "Das Brett hängt wieder. Wollen wir es testen?",
+    "glossPt": "O quadro já está no lugar. Vamos testar?"
+  },
+  "refusal": {"text": "Heute brauche ich die Zange selbst.", "glossPt": "Hoje eu mesmo preciso do alicate."},
+  "cases": [
+    {
+      "id": "vizinho-recusou-alicate",
+      "expect": {"requestState": "declined", "questAlternative": "examinar-bancada", "memoryId": "lemb-alicate"}
+    },
+    {
+      "id": "volta-ao-quadro",
+      "elapsedRealDays": 14,
+      "expect": {"tick": 8, "bondRev": 3, "chapter": "conferencia", "requestState": "offered"}
+    },
+    {
+      "id": "preferencia-desligada",
+      "action": "desativar-convites",
+      "expect": {"invites": false, "newInvites": 0, "questAlternative": "testar-painel-so"}
+    },
+    {
+      "id": "remarcar-conferencia",
+      "action": "remarcar-testar-quadro",
+      "expect": {
+        "requestState": "rescheduled",
+        "followUpRef": "remarcar-testar-quadro",
+        "questAlternative": "testar-painel-so"
+      }
+    }
+  ]
+}
