@@ -26,6 +26,7 @@ import { HISTORIA_TREM } from './packs/historia-trem'
 import { FAMILIA_PACK } from './packs/familia-hoffmann'
 import { CARTAS_PACK } from './packs/familia-cartas'
 import { NICO_PACK } from './packs/vizinhos-nico'
+import { TANGO_PACK } from './packs/vizinhos-tango'
 import { casaPack } from './packs/casa-wohnung'
 import { untermietePack } from './packs/casa-untermiete'
 import { bancaPack } from './banca'
@@ -117,6 +118,7 @@ export const PACKS: StoryPack[] = [
   FESTIVAL_NIKOLAUS,
   ladenPack,
   NICO_PACK,
+  TANGO_PACK,
   melhoriasPack,
 ]
 

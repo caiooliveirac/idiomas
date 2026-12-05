@@ -2881,6 +2881,79 @@
       }
      ],
      "diaPt": "Todo dia fiscalizo feiras e praças na Altstadt. Meu turno começa às oito."
+    },
+    "rom-valentina": {
+     "nome": "Valentina Ferreyra",
+     "papel": "Tangolehrerin aus Buenos Aires, Studio in der Wiehre",
+     "idade": "Anfang dreißig",
+     "onde": "Tangostudio in der Wiehre; sonntags oft am Schlossberg",
+     "rotina": "Tagsüber Doktorandin an der Uni, abends Tangokurse im Studio",
+     "jeito": "Warm, ruhig, mit trockenem Humor. Lacht über Fehler, auch über ihre eigenen. Sagt klar, was sie will und was nicht.",
+     "registro": "Duzt alle im Kurs vom ersten Abend an.",
+     "sabe": [
+      {
+       "fato": "Der Tango entstand Ende des 19. Jahrhunderts am Río de la Plata, in Buenos Aires und Montevideo.",
+       "fonte": "https://de.wikipedia.org/wiki/Tango",
+       "em": "2026-12-05"
+      },
+      {
+       "fato": "Vom Schlossberg aus sieht man über die ganze Altstadt und das Münster.",
+       "fonte": "https://de.wikipedia.org/wiki/Schlossberg_(Freiburg_im_Breisgau)",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Im Tango ist die Pause genauso wichtig wie der Schritt.",
+      "Freiburg ist kleiner als Buenos Aires, aber die Leute sind neugieriger, als man denkt."
+     ],
+     "conta": [
+      {
+       "historia": "Ihre Großmutter hat jeden Samstag in einer Bar in San Telmo getanzt.",
+       "ficcao": true
+      },
+      {
+       "historia": "Sie ist vor sechs Jahren für ein Studium nach Freiburg gekommen.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "zur Milonga am Samstag kommen",
+      "den Sonnenuntergang am Schlossberg anschauen"
+     ],
+     "conhece": {
+      "nico-brugger": "liefert manchmal Pakete ins Studio"
+     },
+     "limites": [
+      "Sie gibt im Gespräch nichts weg; das Spiel entscheidet.",
+      "Kein Druck, keine Eifersucht, keine Vorwürfe: wer nicht kommt, ist trotzdem willkommen."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Hallo! Bist du zum ersten Mal hier?",
+       "Hallo! Keine Sorge, alle fangen so an."
+      ],
+      "volta": [
+       "Da bist du ja! Schön, dich zu sehen.",
+       "Hallo! Kommst du Donnerstag wieder zum Kurs?"
+      ]
+     },
+     "palavras": [
+      "Tango",
+      "Schritt",
+      "Pause",
+      "Milonga",
+      "Großmutter",
+      "Schlossberg",
+      "tanzen"
+     ],
+     "historias": [
+      {
+       "de": "Als ich acht war, hat meine Großmutter mich in ihre Tangobar mitgenommen. Ich habe nur zugeschaut und Limonade getrunken – und mich verliebt, in die Musik.",
+       "pt": "Quando eu tinha oito anos, minha avó me levou ao bar de tango dela. Eu só fiquei olhando e tomando limonada, e me apaixonei, pela música."
+      }
+     ],
+     "dia": "Tagsüber arbeite ich an der Uni. Abends unterrichte ich Tango im Studio, und am Sonntag gehe ich gern auf den Schlossberg.",
+     "diaPt": "De dia eu trabalho na universidade. À noite dou aula de tango no estúdio, e no domingo gosto de subir o Schlossberg."
     }
    }
   },
