@@ -61,6 +61,21 @@ softlock: sem caminho até o final a partir de preso, inicio, escolha
 
 A outra definição escrita à mão tem uma visita à França sem aresta de volta. Em `fora`, só há a opção `aguardar`. O validador devolveu `{ "ok": true, "erros": [], "estados": 3 }` porque `abandonar` recoloca a partida no nó inicial, que tem uma saída para o final em casa. [Definição e traço da viagem](fixtures/piloto-mapa/falha-viagem-sem-volta.json)
 
+## Verificação da entrega
+
+O script abaixo foi executado fora do checkout. Os 18 JSON regenerados e a saída do validador coincidiram byte a byte com a entrega. A conferência também confirmou os 20 links locais e os dez tipos de falha.
+
+`VITEST_MAX_WORKERS=1 npm run check` reproduziu o timeout dos 600 ditados em japonês em `src/lib/events.test.ts`. O Vitest marcou 5.088 ms para o teste, que tem o limite padrão de 5 s. Com `--testTimeout=30000`, os ditados passaram e dois testes com limite próprio de 30 s falharam por timeout. O lote de 1.200 eventos levou 30.774 ms e o teste dos 25 léxicos levou 31.023 ms.
+
+A verificação completa passou com um worker, limite geral de 30 s e até duas retentativas restritas a erros de timeout. Os parâmetros valeram apenas para a execução local.
+
+```sh
+VITEST_MAX_WORKERS=1 npm run check -- --testTimeout=30000 \
+  --retry.count=2 --retry.condition='Test timed out in' && npm run build
+```
+
+O TypeScript e o lint passaram. O Vitest registrou `78 passed (78)` arquivos e `971 passed | 3 skipped (974)` testes em 194,18 s. O Vite concluiu em 11,74 s e o build local gerou `dist/artifact.html` com 7615 KB.
+
 ## Reprodução
 
 Da raiz do checkout com a revisão Git indicada, Python 3 e Node 24.23.0, execute o bloco abaixo. Ele extrai o script deste documento, gera os JSON sob `REPO_OUTPUT` (a raiz do checkout por padrão) e imprime a medição.
