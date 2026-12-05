@@ -1,0 +1,422 @@
+# D-105 · Kit de fachadas pintadas da Altstadt de Freiburg (Art Bible §3, §5 e §6). Nada de foto: cor da paleta em
+# cor de vértice, gradiente vertical (mais escuro embaixo), ruído de pincel e oclusão de ambiente assada (Cycles,
+# direto nos vértices). Quinas chanfradas, molduras e peitoris grossos, térreo de arenito com arcos, reboco colorido,
+# enxaimel em parte das casas, telhado de 52° com telhas em fileiras, trapeiras ou empena escalonada, venezianas
+# verdes, floreiras com gerânios e letreiro de ferro com o emblema do lugar.
+# Uso: blender -b --python scripts/world/kit_pintado.py -- <spec.json> <pasta de saída>
+#   spec: lista de {id, w, d, floors, plaster, timber, roof: 'cumeeira'|'empena'|'escalonada', arches, emblem, seed}
+# Saída: <pasta>/<id>.glb (frente em +Z, base em y=0, largura = w, profundidade = d) e <id>.json com triângulos.
+import bpy, bmesh, sys, os, json, math, random
+from mathutils import Vector, Matrix
+
+a = sys.argv[sys.argv.index('--') + 1:]
+SPEC, OUT = json.load(open(a[0])), a[1]
+os.makedirs(OUT, exist_ok=True)
+
+def lin(h):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+
+PAL = {k: lin(v) for k, v in {
+    'arenito': '#A8564A', 'arenito_claro': '#BE6E5E', 'arenito_sombra': '#7A3A35', 'ocre': '#E2B36B', 'creme': '#F1E3C6',
+    'rosa': '#D99A8B', 'salvia': '#8FA77A', 'veneziana': '#4E6B4F', 'telha': '#B5523B', 'madeira': '#5A3B2B',
+    'moldura': '#F3E8D2', 'vidro': '#2B4652', 'ferro': '#34302F', 'gerânio': '#E04B3A', 'folha': '#5E8A3E', 'dourado': '#F2C94C',
+    'porta': '#6B4130', 'chamine': '#9C5446',
+}.items()}
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 48
+    return sc
+
+MATS = {}
+def mat(name, rough=0.9, metal=0.0, emit=None):
+    if name in MATS: return MATS[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; bsdf = nt.nodes['Principled BSDF']
+    ca = nt.nodes.new('ShaderNodeVertexColor'); ca.layer_name = 'Col'
+    nt.links.new(ca.outputs['Color'], bsdf.inputs['Base Color'])
+    bsdf.inputs['Roughness'].default_value = rough; bsdf.inputs['Metallic'].default_value = metal
+    if emit:
+        bsdf.inputs['Emission Color'].default_value = (*lin(emit[0]), 1); bsdf.inputs['Emission Strength'].default_value = emit[1]
+    MATS[name] = m
+    return m
+
+OBJS = []
+def put(ob, color, m, jitter=0.03, grad=0.16, faces_jitter=0.0, rng=None):
+    """Pinta por canto: cor da paleta × gradiente vertical do próprio objeto × ruído de pincel (por face, se pedido)."""
+    me = ob.data
+    if 'Col' not in me.color_attributes: me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+    col = me.color_attributes['Col']
+    zs = [v.co.z for v in me.vertices]; z0, z1 = min(zs), max(zs); hz = max(z1 - z0, 1e-3)
+    r = rng or random.Random(len(OBJS))
+    for poly in me.polygons:
+        f = 1 + (r.uniform(-faces_jitter, faces_jitter) if faces_jitter else 0)
+        for li in poly.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index]
+            g = 1 - grad + grad * ((v.co.z - z0) / hz)
+            n = 1 + r.uniform(-jitter, jitter)
+            col.data[li].color = (*[min(1, c * g * n * f) for c in color], 1)
+    me.materials.append(m)
+    OBJS.append(ob)
+    return ob
+
+def box(sx, sy, sz, loc, color, m, bevel=0.03, rot=None, sub=0, **kw):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    ob = bpy.context.object; ob.scale = (sx, sy, sz)
+    if rot: ob.rotation_euler = rot
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    if bevel:
+        md = ob.modifiers.new('chanfro', 'BEVEL'); md.width = min(bevel, sx / 2.5, sy / 2.5, sz / 2.5); md.segments = 2; md.limit_method = 'ANGLE'
+        bpy.ops.object.modifier_apply(modifier='chanfro')
+    if sub:   # parede grande: mais vértices para o gradiente e a oclusão assada
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > sub], cuts=1, use_grid_fill=True)
+        for _ in range(3):
+            long = [e for e in bm.edges if e.calc_length() > sub]
+            if not long: break
+            bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
+        bm.to_mesh(ob.data); bm.free()
+    return put(ob, color, m, **kw)
+
+def sphere(r_, loc, color, m, sub=1, **kw):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=r_, location=loc)
+    return put(bpy.context.object, color, m, **kw)
+
+def torus(R, r_, loc, color, m, rot=(math.pi / 2, 0, 0), half=False, **kw):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r_, major_segments=20, minor_segments=8, location=(0, 0, 0))
+    ob = bpy.context.object
+    if half:   # só a metade de cima (arco)
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.02], context='VERTS'); bm.to_mesh(ob.data); bm.free()
+    ob.rotation_euler = rot; ob.location = loc
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return put(ob, color, m, **kw)
+
+# ------------------------------------------------------------------ peças do kit
+def window(x, z, fy, w_, h_, P, rng, shutters=True, flowers=True, lit=0.0):
+    """Janela recuada: moldura grossa creme, vidro escuro, cruz, peitoril largo, venezianas verdes, floreira com gerânios."""
+    t, out = 0.13, 0.09
+    M = mat('moldura'); G = mat('vidro_lit' if lit else 'vidro', rough=0.18, emit=('#FFB866', lit * 0.5) if lit else None)
+    box(w_, 0.04, h_, (x, fy - 0.01, z), PAL['vidro'], G, bevel=0, jitter=0.0, grad=0.25)
+    box(w_ + 2 * t, t, t, (x, fy - out, z + h_ / 2 + t / 2), PAL['moldura'], M)
+    box(t, t, h_, (x - w_ / 2 - t / 2, fy - out, z), PAL['moldura'], M)
+    box(t, t, h_, (x + w_ / 2 + t / 2, fy - out, z), PAL['moldura'], M)
+    box(0.05, 0.05, h_, (x, fy - 0.04, z), PAL['moldura'], M, bevel=0.01)
+    box(w_, 0.05, 0.05, (x, fy - 0.04, z + h_ * 0.12), PAL['moldura'], M, bevel=0.01)
+    box(w_ + 2 * t + 0.16, 0.30, 0.10, (x, fy - 0.15, z - h_ / 2 - 0.05), PAL['moldura'], M)   # peitoril
+    if shutters:
+        V = mat('veneziana')
+        for s in (-1, 1):
+            sh = box(w_ * 0.52, 0.06, h_ * 1.02, (x + s * (w_ / 2 + t + w_ * 0.28), fy - 0.07, z), PAL['veneziana'], V, bevel=0.015, faces_jitter=0.04, rng=rng)
+            for k in range(5):   # ripas
+                box(w_ * 0.46, 0.035, 0.035, (x + s * (w_ / 2 + t + w_ * 0.28), fy - 0.11, z - h_ / 2 + h_ * (k + 0.7) / 5.5), [c * 0.85 for c in PAL['veneziana']], V, bevel=0.0)
+    if flowers:
+        W = mat('madeira'); F = mat('gerânio', rough=0.7); L = mat('folha', rough=0.8)
+        box(w_ + 0.1, 0.28, 0.24, (x, fy - 0.30, z - h_ / 2 - 0.22), PAL['madeira'], W)
+        for k in range(7):
+            px = x - w_ / 2 + (k + 0.5) * (w_ / 7)
+            sphere(0.13, (px, fy - 0.33 + rng.uniform(-0.05, 0.05), z - h_ / 2 - 0.02), PAL['folha'], L, jitter=0.12)
+            c = PAL['gerânio'] if rng.random() < 0.75 else lin('#E8879B')
+            sphere(0.08, (px + rng.uniform(-0.05, 0.05), fy - 0.36, z - h_ / 2 + 0.09 + rng.uniform(0, 0.05)), c, F, jitter=0.1)
+
+def arch_bay(x, fy, w_, h_, kind, P):
+    """Vão do térreo em arenito: pilares, arco semicircular saliente e o fundo (vitrine iluminada ou porta de madeira)."""
+    S = mat('arenito'); r = w_ / 2
+    spring = h_ - r
+    if kind == 'porta':
+        box(w_, 0.05, spring + r * 0.9, (x, fy - 0.01, (spring + r * 0.9) / 2), PAL['porta'], mat('porta'), bevel=0.01, faces_jitter=0.05)
+        for k in range(3): box(0.04, 0.03, spring * 0.9, (x - w_ / 4 + k * w_ / 4, fy - 0.04, spring * 0.5), [c * 0.8 for c in PAL['porta']], mat('porta'), bevel=0)
+        box(0.08, 0.08, 0.08, (x + w_ * 0.3, fy - 0.08, spring * 0.5), PAL['dourado'], mat('ferro', rough=0.4, metal=0.7))
+    else:
+        G = mat('vitrine', rough=0.15, emit=('#FFB060', 0.35))
+        box(w_, 0.05, spring + r * 0.9, (x, fy - 0.01, (spring + r * 0.9) / 2), PAL['vidro'], G, bevel=0, jitter=0.0, grad=0.3)
+        box(w_, 0.10, 0.5, (x, fy - 0.05, 0.25), PAL['arenito_sombra'], S)   # mureta da vitrine
+        for k in (1, 2): box(0.06, 0.06, spring, (x - w_ / 2 + k * w_ / 3, fy - 0.05, spring / 2 + 0.25), PAL['madeira'], mat('madeira'), bevel=0.01)
+    torus(r + 0.11, 0.17, (x, fy - 0.12, spring), PAL['arenito_claro'], S, half=True, jitter=0.05)
+    box(0.2, 0.2, 0.22, (x, fy - 0.2, spring + r + 0.18), PAL['arenito_claro'], S)   # fecho do arco
+
+def emblem(kind, x, z, fy):
+    """Letreiro de ferro (§6): braço de ferro e o emblema do lugar pendurado."""
+    Fe = mat('ferro', rough=0.4, metal=0.7)
+    box(1.2, 0.07, 0.07, (x, fy - 0.6, z), PAL['ferro'], Fe, bevel=0.01, rot=(0, 0, math.pi / 2))
+    box(0.05, 0.05, 0.6, (x, fy - 0.9, z - 0.3), PAL['ferro'], Fe, bevel=0)
+    box(0.04, 0.04, 0.8, (x, fy - 0.35, z - 0.3), PAL['ferro'], Fe, bevel=0, rot=(math.radians(-55), 0, 0))
+    cz = z - 0.75; D = mat('dourado', rough=0.35, metal=0.8)
+    if kind == 'pretzel':
+        torus(0.24, 0.06, (x - 0.13, fy - 1.1, cz), PAL['dourado'], D, rot=(0, 0, 0))
+        torus(0.24, 0.06, (x + 0.13, fy - 1.1, cz), PAL['dourado'], D, rot=(0, 0, 0))
+    elif kind == 'cruz':
+        V = mat('veneziana')
+        box(0.55, 0.1, 0.18, (x, fy - 1.1, cz), PAL['veneziana'], V); box(0.18, 0.1, 0.55, (x, fy - 1.1, cz), PAL['veneziana'], V)
+    elif kind == 'uva':
+        U = mat('uva', rough=0.5)
+        for i, (dx, dz) in enumerate([(0, 0), (-0.1, 0.1), (0.1, 0.1), (0, 0.2), (-0.15, 0.22), (0.15, 0.22), (-0.05, -0.1), (0.05, -0.1), (0, -0.2)]):
+            sphere(0.08, (x + dx, fy - 1.1, cz + dz), lin('#6B3A6E'), U, sub=2, jitter=0.08)
+    elif kind == 'livro':
+        box(0.5, 0.12, 0.38, (x, fy - 1.1, cz), lin('#5B2333'), mat('livro', rough=0.7)); box(0.44, 0.13, 0.32, (x + 0.03, fy - 1.1, cz), PAL['creme'], mat('moldura'), bevel=0.01)
+    else:   # chave (arquivo)
+        box(0.08, 0.06, 0.5, (x, fy - 1.1, cz), PAL['dourado'], D); torus(0.12, 0.04, (x, fy - 1.1, cz + 0.3), PAL['dourado'], D, rot=(math.pi / 2, 0, 0))
+
+def roof_slope(e0, e1, r0, r1, rng, up=True):
+    """Água do telhado entre a beira (e0→e1) e a cumeeira (r0→r1), em fileiras de telhas sobrepostas e desencontradas:
+    cada fileira começa um pouco acima da anterior, e a borda de baixo dela faz a linha de sombra."""
+    T = mat('telha', rough=0.85)
+    e0, e1, r0, r1 = map(Vector, (e0, e1, r0, r1))
+    L = (r0 - e0).length; W = (e1 - e0).length
+    rows = max(6, int(L / 0.34)); cols = max(4, int(W / 0.32))
+    along = (e1 - e0).normalized(); upv = (r0 - e0).normalized()
+    nrm = along.cross(upv)
+    if nrm.z < 0: nrm = -nrm
+    bm = bmesh.new(); meta = []
+    for r_ in range(rows):
+        t0, t1 = r_ / rows, min(1.0, (r_ + 1.2) / rows)
+        for c in range(cols):
+            sh = (0.5 / cols) if r_ % 2 else 0
+            u0, u1 = max(0, c / cols + sh - (0.5 / cols if sh and c == 0 else 0)), min(1, (c + 1) / cols + sh)
+            if u1 <= u0: continue
+            p = lambda u, t, off: e0 + (e1 - e0) * u + (r0 - e0) * t + nrm * off
+            vs = [bm.verts.new(p(u0, t0, 0.07)), bm.verts.new(p(u1, t0, 0.07)), bm.verts.new(p(u1, t1, 0.0)), bm.verts.new(p(u0, t1, 0.0))]
+            f = bm.faces.new(vs)
+            if f.normal.dot(nrm) < 0: f.normal_flip()
+            meta.append(r_)
+    me = bpy.data.meshes.new('telhado'); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new('telhado', me); bpy.context.collection.objects.link(ob)
+    me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); colr = me.color_attributes['Col']
+    for r_, poly in zip(meta, me.polygons):
+        k = 1 + rng.uniform(-0.08, 0.08)
+        for li in poly.loop_indices:
+            colr.data[li].color = (*[min(1, c * k * (0.82 if r_ == 0 else 1)) for c in PAL['telha']], 1)
+    me.materials.append(T); OBJS.append(ob)
+    sol = ob.modifiers.new('esp', 'SOLIDIFY'); sol.thickness = 0.05; sol.offset = -1
+    return ob
+
+def house(s):
+    rng = random.Random(s.get('seed', 1))
+    w, d, floors = s['w'], s['d'], s['floors']
+    gh, fh = 3.7, 3.0                       # térreo alto (§6: portas e vitrines generosas), andares de 3 m
+    H = gh + fh * (floors - 1)
+    fy = -d / 2                               # frente (Blender −Y = +Z no glTF)
+    plaster = PAL[s.get('plaster', 'ocre')]
+    Pm = mat('reboco'); S = mat('arenito')
+    # corpo: térreo de arenito, andares de reboco, cimalha entre eles, soco escuro
+    box(w, d, gh, (0, 0, gh / 2), PAL['arenito'], S, bevel=0.05, sub=0.6, faces_jitter=0.06, rng=rng, grad=0.22)
+    box(w + 0.02, d + 0.02, 0.35, (0, 0, 0.17), PAL['arenito_sombra'], S, bevel=0.04)
+    box(w, d - 0.1, H - gh, (0, 0.05, gh + (H - gh) / 2), plaster, Pm, bevel=0.06, sub=0.6, grad=0.14)
+    box(w + 0.3, d + 0.3, 0.28, (0, 0, gh + 0.06), PAL['arenito_claro'], S, bevel=0.05)
+    for k in range(int(w / 0.9)):   # cantaria nas quinas do térreo
+        for side in (-1, 1):
+            if k % 2 == 0: box(0.5, 0.36, 0.42, (side * (w / 2 - 0.22), fy + 0.15, 0.6 + k * 0.45), PAL['arenito_claro'], S, bevel=0.05)
+    # térreo: arcos (vitrines e a porta)
+    n = s.get('arches', max(2, round(w / 2.6)))
+    bay = w / n
+    door = s.get('door', n // 2)
+    for i in range(n):
+        x = -w / 2 + bay * (i + 0.5)
+        arch_bay(x, fy, min(bay * 0.66, 2.0), gh - 0.55, 'porta' if i == door else 'vitrine', None)
+        if 0 < i: box(0.34, 0.24, gh - 0.75, (-w / 2 + bay * i, fy - 0.08, (gh - 0.75) / 2 + 0.3), PAL['arenito_claro'], S, bevel=0.05)
+    # andares: janelas (com venezianas e floreiras) e enxaimel em parte das casas
+    nw = max(2, round(w / 2.2))
+    for f in range(1, floors):
+        z = gh + fh * (f - 1) + fh * 0.52
+        for i in range(nw):
+            x = -w / 2 + w / nw * (i + 0.5)
+            window(x, z, fy, min(0.95, w / nw * 0.42), 1.45, None, rng, shutters=not s.get('timber'), flowers=(f == 1 or rng.random() < 0.5), lit=(0.35 if rng.random() < 0.3 else 0.0))
+        if s.get('timber'):
+            Wd = mat('madeira')
+            zb = gh + fh * (f - 1)
+            box(w + 0.04, 0.16, 0.22, (0, fy - 0.07, zb + 0.11), PAL['madeira'], Wd, bevel=0.02)          # soleira
+            box(w + 0.04, 0.16, 0.2, (0, fy - 0.07, zb + fh - 0.1), PAL['madeira'], Wd, bevel=0.02)       # frechal
+            for i in range(nw + 1):
+                x = -w / 2 + w / nw * i
+                box(0.2, 0.16, fh, (x if 0 < i < nw else x + (0.1 if i == 0 else -0.1), fy - 0.07, zb + fh / 2), PAL['madeira'], Wd, bevel=0.02)
+                if 0 < i < nw or True:   # mão-francesa em X sob o peitoril (padrão "homem" de Freiburg, simplificado)
+                    if i < nw:
+                        cx = x + w / nw / 2; L = w / nw * 0.42
+                        for sgn in (-1, 1):
+                            box(0.13, 0.12, L, (cx + sgn * w / nw * 0.36, fy - 0.07, zb + 0.55), PAL['madeira'], Wd, bevel=0.015, rot=(0, sgn * math.radians(38), 0))
+    # cornija sob o telhado
+    box(w + 0.5, d + 0.5, 0.3, (0, 0, H + 0.1), PAL['moldura'], mat('moldura'), bevel=0.06)
+    # telhado
+    roof = s.get('roof', 'cumeeira'); ang = math.radians(52); ov = 0.55
+    if roof == 'cumeeira':      # cumeeira paralela à praça; trapeiras na água da frente
+        rh = (d / 2 + ov) * math.tan(ang)
+        X0, X1, zt = -w / 2 - 0.3, w / 2 + 0.3, H + 0.2
+        roof_slope((X0, fy - ov, zt), (X1, fy - ov, zt), (X0, 0, zt + rh), (X1, 0, zt + rh), rng)
+        roof_slope((X0, d / 2 + ov, zt), (X1, d / 2 + ov, zt), (X0, 0, zt + rh), (X1, 0, zt + rh), rng)
+        for side in (-1, 1):   # oitões
+            bm = bmesh.new()
+            vs = [bm.verts.new((side * w / 2, y, z)) for y, z in ((-d / 2, H + 0.2), (d / 2, H + 0.2), (0, H + 0.2 + rh * (d / 2) / (d / 2 + ov)))]
+            bm.faces.new(vs if side > 0 else vs[::-1]); me = bpy.data.meshes.new('oitao'); bm.to_mesh(me); bm.free()
+            ob = bpy.data.objects.new('oitao', me); bpy.context.collection.objects.link(ob); put(ob, plaster, Pm)
+        nd = s.get('dormers', 1 if w < 8 else 2)
+        for i in range(nd):
+            x = -w / 2 + w / nd * (i + 0.5); zd = H + 0.2 + rh * 0.36; yd = fy - ov + (rh * 0.36) / math.tan(ang)
+            box(1.5, 1.4, 1.5, (x, yd + 0.4, zd + 0.55), plaster, Pm, bevel=0.05)
+            window(x, zd + 0.62, yd - 0.3, 0.6, 0.85, None, rng, shutters=False, flowers=False, lit=0.3 if rng.random() < 0.4 else 0)
+            for sgn in (-1, 1):
+                box(1.0, 1.7, 0.08, (x + sgn * 0.42, yd + 0.4, zd + 1.55), PAL['telha'], mat('telha', rough=0.85), bevel=0.02, rot=(0, sgn * math.radians(40), 0))
+        box(0.6, 0.6, 1.8, (w * 0.25, d * 0.15, H + 0.2 + rh * 0.8), lin('#9C5446'), S, bevel=0.04)   # chaminé
+        box(w + 0.7, 0.34, 0.26, (0, 0, H + 0.2 + rh + 0.02), [c * 0.85 for c in PAL['telha']], mat('telha', rough=0.85), bevel=0.08, rot=(math.pi / 4, 0, 0))   # cumeeira
+    else:                       # empena de frente para a praça (simples ou escalonada)
+        rh = (w / 2 + ov) * math.tan(ang) * 0.85; zt = H + 0.2; Y0, Y1 = fy - 0.3, d / 2 + 0.3
+        roof_slope((-w / 2 - ov, Y0, zt), (-w / 2 - ov, Y1, zt), (0, Y0, zt + rh), (0, Y1, zt + rh), rng)
+        roof_slope((w / 2 + ov, Y0, zt), (w / 2 + ov, Y1, zt), (0, Y0, zt + rh), (0, Y1, zt + rh), rng)
+        # parede da empena na frente
+        bm = bmesh.new()
+        if roof == 'escalonada':
+            steps = 5; pts = []
+            for k in range(steps + 1):
+                xk = -w / 2 + (w / 2) * k / steps; zk = H + 0.2 + rh * k / steps
+                pts += [(xk, zk), (xk, zk + rh / steps)] if k < steps else [(0, H + 0.2 + rh + 0.4)]
+            right = [(-x_, z_) for x_, z_ in reversed(pts[:-1])]
+            outline = [(-w / 2, H + 0.2)] + pts + right + [(w / 2, H + 0.2)]
+        else:
+            outline = [(-w / 2, H + 0.2), (0, H + 0.2 + rh), (w / 2, H + 0.2)]
+        vs = [bm.verts.new((x_, fy - 0.02, z_)) for x_, z_ in outline]
+        bm.faces.new(vs[::-1]); bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        me = bpy.data.meshes.new('empena'); bm.to_mesh(me); bm.free()
+        ob = bpy.data.objects.new('empena', me); bpy.context.collection.objects.link(ob)
+        sol = ob.modifiers.new('esp', 'SOLIDIFY'); sol.thickness = 0.35
+        put(ob, plaster, Pm, grad=0.1)
+        if roof == 'escalonada':
+            for k in range(5):
+                for sgn in (-1, 1):
+                    xk = sgn * (w / 2 - (w / 2) * (k + 0.5) / 5); zk = H + 0.2 + rh * (k + 1) / 5
+                    box(w / 10 + 0.25, 0.5, 0.18, (xk, fy - 0.05, zk + 0.05), PAL['arenito_claro'], S, bevel=0.04)
+        window(0, H + 0.2 + rh * 0.38, fy - 0.2, 0.8, 1.1, None, rng, shutters=True, flowers=True, lit=0.3)
+    # letreiro de ferro
+    ex = s.get('emblem')
+    if ex:   # letreiro de ferro maior que o real (proporção de diorama), entre o térreo e o 1º andar
+        n0 = len(OBJS); emblem(ex, 0, 0, 0)
+        for ob in OBJS[n0:]:
+            ob.scale = (2.2, 2.2, 2.2); ob.location = (w / 2 - 1.1, fy, gh + 0.75)
+            bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+        bpy.ops.object.select_all(action='DESELECT')
+        for ob in OBJS[n0:]:
+            ob.select_set(True); bpy.context.view_layer.objects.active = ob
+            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); ob.select_set(False)
+
+def cyl(r_, h_, loc, color, m, verts=8, r2=None, bevel=0.03, **kw):
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r_, radius2=r2 if r2 is not None else r_, depth=h_, location=loc)
+    ob = bpy.context.object
+    if bevel:
+        md = ob.modifiers.new('chanfro', 'BEVEL'); md.width = min(bevel, h_ / 3); md.segments = 2; md.limit_method = 'ANGLE'
+        bpy.ops.object.modifier_apply(modifier='chanfro')
+    return put(ob, color, m, **kw)
+
+def fountain(s):
+    """Fonte de arenito (Art Bible §6/§13): bacia octogonal com borda grossa, coluna com bacia de cima e estátua,
+    quatro bicas, água turquesa e vasos de gerânio em volta. Base em y=0, centro na origem."""
+    rng = random.Random(s.get('seed', 7))
+    S = mat('arenito'); A = mat('agua', rough=0.06, emit=('#BFE8E6', 0.05))
+    R = 2.3
+    cyl(R + 0.2, 0.16, (0, 0, 0.08), PAL['arenito_sombra'], S)                       # degrau
+    cyl(R, 0.7, (0, 0, 0.5), PAL['arenito'], S, grad=0.25, faces_jitter=0.05, rng=rng)   # parede da bacia
+    side = 2 * (R + 0.02) * math.tan(math.pi / 8)
+    for k in range(8):   # borda grossa em anel (oito pedras), a água aparece no meio
+        ang = k * math.pi / 4
+        box(side + 0.36, 0.42, 0.2, (math.cos(ang) * (R - 0.06), math.sin(ang) * (R - 0.06), 0.95), PAL['arenito_claro'], S, bevel=0.06, rot=(0, 0, ang + math.pi / 2))
+    cyl(R - 0.2, 0.04, (0, 0, 0.9), lin('#4FA3A5'), A, bevel=0, jitter=0.02, grad=0.0)   # água
+    for k in range(8):   # almofadas de pedra nas faces do octógono
+        ang = math.pi / 8 + k * math.pi / 4
+        box(0.9, 0.12, 0.42, (math.cos(ang) * (R - 0.02), math.sin(ang) * (R - 0.02), 0.5), PAL['arenito_claro'], S, bevel=0.04, rot=(0, 0, ang + math.pi / 2))
+    box(1.1, 1.1, 0.7, (0, 0, 1.0), PAL['arenito'], S, bevel=0.06)                   # pedestal
+    cyl(0.32, 2.2, (0, 0, 2.45), PAL['arenito_claro'], S, verts=12)                     # coluna
+    for z in (1.5, 2.6, 3.5): cyl(0.4, 0.14, (0, 0, z), PAL['arenito'], S, verts=12)
+    cyl(0.85, 0.22, (0, 0, 3.0), PAL['arenito'], S, verts=12, r2=0.95)                 # bacia de cima
+    cyl(0.75, 0.04, (0, 0, 3.12), lin('#4FA3A5'), A, verts=12, bevel=0, grad=0)
+    cyl(0.5, 0.3, (0, 0, 3.75), PAL['arenito_claro'], S, verts=8)                       # base da estátua
+    # estátua: figura estilizada de cabeça grande (o cavaleiro do conceito), em arenito mais claro
+    St = mat('estatua', rough=0.85); sc_ = lin('#C9907F')
+    cyl(0.32, 0.9, (0, 0, 4.35), sc_, St, verts=10, r2=0.2)                              # manto
+    sphere(0.2, (0, 0, 4.98), sc_, St, sub=2)                                            # cabeça
+    cyl(0.22, 0.12, (0, 0, 5.12), sc_, St, verts=10, r2=0.12)                            # elmo
+    box(0.05, 0.05, 1.3, (0.32, -0.05, 4.4), sc_, St, bevel=0.01)                       # lança
+    box(0.34, 0.08, 0.44, (-0.3, -0.12, 4.4), sc_, St, bevel=0.04)                      # escudo
+    for k in range(4):   # bicas e jatos
+        ang = k * math.pi / 2
+        cyl(0.07, 0.5, (math.cos(ang) * 0.55, math.sin(ang) * 0.55, 2.1), PAL['ferro'], mat('ferro', rough=0.4, metal=0.7), verts=8, bevel=0)
+        ob = OBJS[-1]; ob.rotation_euler = (0, math.pi / 2, ang); bpy.context.view_layer.objects.active = ob
+        for j in range(14):   # jato em arco: gotas grossas e próximas, lidas como um fio d'água
+            t = (j + 1) / 14; d_ = 0.8 + t * 0.95; zz = 2.1 + 0.25 * t - t * t * 1.3
+            sphere(0.085 - j * 0.003, (math.cos(ang) * d_, math.sin(ang) * d_, zz), lin('#BFE8E6'), A, sub=1, jitter=0.0, grad=0)
+    F = mat('gerânio', rough=0.7); L = mat('folha', rough=0.8); Tc = mat('vaso', rough=0.9)
+    for k in range(8):   # vasos de flores em volta da bacia
+        ang = k * math.pi / 4 + math.pi / 8
+        x, y = math.cos(ang) * (R + 0.75), math.sin(ang) * (R + 0.75)
+        cyl(0.32, 0.45, (x, y, 0.22), lin('#B8643F'), Tc, verts=10, r2=0.38)
+        for f in range(6):
+            dx, dy = rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2)
+            sphere(0.13, (x + dx, y + dy, 0.55), PAL['folha'], L, jitter=0.12)
+            c = PAL['gerânio'] if (k + f) % 3 else PAL['creme']
+            sphere(0.08, (x + dx * 1.1, y + dy * 1.1, 0.68 + rng.uniform(0, 0.06)), c, F, jitter=0.1)
+
+def stall(s):
+    """Banca de feira (§8/§13): balcão de madeira, toldo listrado verde e creme em água, caixotes com frutas e verduras,
+    balde de girassóis. Frente em −Y (vira +Z no glTF), largura 3,2 m."""
+    rng = random.Random(s.get('seed', 5))
+    Wd = mat('madeira'); V = mat('veneziana'); C = mat('moldura'); P = mat('produto', rough=0.6)
+    W, D = 3.2, 1.5
+    box(W, D, 0.9, (0, 0, 0.45), PAL['madeira'], Wd, faces_jitter=0.06, rng=rng)
+    for k in range(6): box(W + 0.02, 0.04, 0.04, (0, -D / 2 - 0.01, 0.12 + k * 0.14), [c * 0.8 for c in PAL['madeira']], Wd, bevel=0)   # tábuas
+    box(W + 0.2, D + 0.2, 0.08, (0, 0, 0.94), lin('#7A5036'), Wd)                       # tampo
+    for sx in (-1, 1):
+        for sy in (-1, 1): box(0.1, 0.1, 2.5, (sx * (W / 2 + 0.05), sy * (D / 2 + 0.05), 1.25), PAL['madeira'], Wd, bevel=0.02)
+    # toldo: faixas alternadas verde e creme, inclinado para a frente, com franja recortada
+    n = 9; tw = (W + 0.6) / n; ang = math.radians(16)
+    for i in range(n):
+        x = -(W + 0.6) / 2 + tw * (i + 0.5); c = PAL['veneziana'] if i % 2 == 0 else PAL['creme']
+        box(tw, D + 0.9, 0.06, (x, -0.15, 2.45), c, V if i % 2 == 0 else C, bevel=0.01, rot=(ang, 0, 0))
+        for j in (0, 1):   # franja: dois dentes por faixa
+            box(tw / 2 - 0.02, 0.04, 0.22, (x - tw / 4 + j * tw / 2, -(D + 0.9) / 2 * math.cos(ang) - 0.15, 2.45 - (D + 0.9) / 2 * math.sin(ang) - 0.1), c, V if i % 2 == 0 else C, bevel=0.01)
+    # caixotes no balcão e no chão, cheios de produto
+    cols = [lin('#E04B3A'), lin('#F2A23A'), lin('#8DBA4A'), lin('#F2C94C'), lin('#7B3F8C'), lin('#C8452F')]
+    def crate(x, y, z, sx=0.62, sy=0.45, color=None):
+        box(sx, sy, 0.26, (x, y, z + 0.13), lin('#B98A5A'), Wd, faces_jitter=0.06, rng=rng)
+        for k in range(3): box(sx + 0.01, sy + 0.01, 0.03, (x, y, z + 0.05 + k * 0.08), lin('#8F6440'), Wd, bevel=0)
+        c = color or cols[rng.randrange(len(cols))]
+        for a_ in range(4):
+            for b_ in range(3):
+                sphere(0.075, (x - sx / 2 + 0.1 + a_ * (sx - 0.2) / 3, y - sy / 2 + 0.1 + b_ * (sy - 0.2) / 2, z + 0.28 + rng.uniform(0, 0.03)), [k_ * rng.uniform(0.9, 1.08) for k_ in c], P, sub=1, jitter=0.05)
+    for i in range(4): crate(-W / 2 + 0.45 + i * 0.75, -0.3, 0.98)
+    for i in range(3): crate(-W / 2 + 0.5 + i * 0.8, 0.3, 0.98)
+    crate(-1.3, -1.25, 0.0); crate(-1.3, -1.25, 0.28, color=lin('#8DBA4A')); crate(-0.55, -1.3, 0.0, color=lin('#E04B3A'))
+    crate(1.25, -1.2, 0.0, color=lin('#F2A23A'))
+    # balde de girassóis
+    cyl(0.22, 0.45, (0.55, -1.25, 0.23), lin('#8C9BA3'), mat('ferro', rough=0.4, metal=0.7), verts=12)
+    for k in range(5):
+        a_ = k * 1.25; x, y = 0.55 + math.cos(a_) * 0.12, -1.25 + math.sin(a_) * 0.12
+        box(0.03, 0.03, 0.6, (x, y, 0.75), PAL['folha'], mat('folha', rough=0.8), bevel=0)
+        cyl(0.13, 0.04, (x, y - 0.03, 1.08), lin('#F2C94C'), P, verts=12, bevel=0)
+        cyl(0.06, 0.05, (x, y - 0.05, 1.09), lin('#5A3B2B'), P, verts=10, bevel=0)
+
+def export(s):
+    # junta tudo, assa a oclusão nos vértices e multiplica na cor (cantos e sob as molduras ficam mais escuros)
+    for ob in bpy.context.scene.objects: ob.select_set(ob in OBJS)
+    bpy.context.view_layer.objects.active = OBJS[0]
+    for ob in OBJS:
+        for md in list(ob.modifiers):
+            bpy.context.view_layer.objects.active = ob; bpy.ops.object.modifier_apply(modifier=md.name)
+    bpy.context.view_layer.objects.active = OBJS[0]
+    bpy.ops.object.join()
+    ob = bpy.context.object
+    me = ob.data
+    me.color_attributes.new('AO', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = me.color_attributes['AO']
+    sc = bpy.context.scene; sc.render.bake.target = 'VERTEX_COLORS'; sc.cycles.samples = 64
+    bpy.ops.object.bake(type='AO')
+    col, ao = me.color_attributes['Col'], me.color_attributes['AO']
+    for i in range(len(col.data)):
+        k = 0.62 + 0.38 * ao.data[i].color[0]   # oclusão macia: canto escurece, nunca vira preto
+        c = col.data[i].color; col.data[i].color = (c[0] * k, c[1] * k, c[2] * k, 1)
+    me.color_attributes.remove(me.color_attributes['AO'])
+    me.color_attributes.active_color = me.color_attributes['Col']
+    tris = sum(len(p.vertices) - 2 for p in me.polygons)
+    path = os.path.join(OUT, f"{s['id']}.glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_vertex_color='ACTIVE')
+    json.dump({'id': s['id'], 'tris': tris, 'bytes': os.path.getsize(path)}, open(os.path.join(OUT, f"{s['id']}.json"), 'w'))
+    print('casa', s['id'], 'triângulos', tris, flush=True)
+
+for s in SPEC:
+    reset(); OBJS.clear(); MATS.clear()
+    {'fonte': fountain, 'banca': stall}.get(s.get('kind'), house)(s); export(s)

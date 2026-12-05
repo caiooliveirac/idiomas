@@ -81,8 +81,8 @@ export interface Decor {
 /** Objeto da planta → modelo HD que o substitui quando o site serve /world/hd. */
 export const HD_FOR: Partial<Record<Prop['kind'], { id: string; scale: number; tree?: boolean; house?: boolean }>> = {
   lamp: { id: 'street_lamp_01', scale: 1 },
-  /** obelisco com cocho de pedra (Lost_Gecko, CC-BY): scale = largura da base em metros */
-  fountain: { id: 'nivelles-fountain', scale: 3.2, house: true },
+  /** fonte de arenito do kit pintado (D-105, scripts/world/kit_pintado.py): scale = largura com os vasos, em metros */
+  fountain: { id: 'pintado-fonte', scale: 6.4, house: true },
   tree: { id: 'island_tree_01_lite', scale: 1.55, tree: true },
   pine: { id: 'tree_small_02_lite', scale: 1.5, tree: true },
 }
@@ -172,10 +172,10 @@ export const DE_WORLD: World = {
   sky: '#bcd3e6', fog: '#d9e2ea', ground: '#7d8b5a', plaza: '#a39b8e',
   buildings: [
     // Nordseite: Fachwerkzeile
-    { id: 'arquivo', hd: { id: 'troyes-house-1' }, style: 'fachwerk', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#efe6d2', roof: '#8e3b2a', sign: { text: 'Stadtarchiv', sub: 'Karteikarten', bg: '#2f3a46', fg: '#f3ead7' } },
-    { id: 'biblioteca', hd: { id: 'troyes-shop-1' }, style: 'fachwerk', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#f2dcc0', roof: '#7a3324', sign: { text: 'Stadtbibliothek', sub: 'Lesen', bg: '#5b2333', fg: '#fbefe0' } },
-    { id: 'apotheke', hd: { id: 'troyes-shop-4' }, style: 'fachwerk', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Apotheke', bg: '#c8102e', fg: '#ffffff' } },
-    { id: 'baeckerei', hd: { id: 'troyes-shop-5' }, style: 'fachwerk', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#f6e7b9', roof: '#8a3a26', sign: { text: 'Bäckerei Schmidt', sub: 'seit 1898', bg: '#6b4423', fg: '#fff3d6' } },
+    { id: 'arquivo', hd: { id: 'pintado-arquivo' }, style: 'fachwerk', x: -19, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'arquivo', plaster: '#efe6d2', roof: '#8e3b2a', sign: { text: 'Stadtarchiv', sub: 'Karteikarten', bg: '#2f3a46', fg: '#f3ead7' } },
+    { id: 'biblioteca', hd: { id: 'pintado-biblioteca' }, style: 'fachwerk', x: -9, z: -15.5, w: 9, d: 8, floors: 3, face: 0, station: 'biblioteca', plaster: '#f2dcc0', roof: '#7a3324', sign: { text: 'Stadtbibliothek', sub: 'Lesen', bg: '#5b2333', fg: '#fbefe0' } },
+    { id: 'apotheke', hd: { id: 'pintado-apotheke' }, style: 'fachwerk', x: 0, z: -15, w: 6, d: 7, floors: 3, face: 0, plaster: '#f4eee2', roof: '#6d2f22', sign: { text: 'Apotheke', bg: '#c8102e', fg: '#ffffff' } },
+    { id: 'baeckerei', hd: { id: 'pintado-baeckerei' }, style: 'fachwerk', x: 7.5, z: -15, w: 6, d: 7, floors: 2, face: 0, plaster: '#f6e7b9', roof: '#8a3a26', sign: { text: 'Bäckerei Schmidt', sub: 'seit 1898', bg: '#6b4423', fg: '#fff3d6' } },
     { id: 'radio', hd: { id: 'funkhaus-recortado', fitLot: true, rotation: 2 * Math.PI / 3 }, style: 'funk', x: 17, z: -15, w: 8, d: 7, floors: 3, face: 0, station: 'radio', plaster: '#dfe3e6', sign: { text: 'Funkhaus', sub: 'Radio Altstadt', bg: '#1f4e79', fg: '#ffffff' } },
     // Südseite
     { id: 'klinikum', style: 'klinik', x: -16, z: 15.5, w: 13, d: 8, floors: 3, face: 2, mission: 'consulta', hd: { id: 'klinikum', scale: 0.89 }, sign: { text: 'Klinikum · Notaufnahme', bg: '#c8102e', fg: '#ffffff' } },
