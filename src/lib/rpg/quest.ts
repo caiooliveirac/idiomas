@@ -49,6 +49,7 @@ export interface QNode {
 }
 
 export interface QuestDef {
+  evento?: string // ocasião registrada na procedência. As condições de calendário ficam nas passagens.
   id: string
   version: number
   titulo: string

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FAIR_CATALOG as catalog, FAIR_FOLLOWUP as photo, FAIR_QUEST as fair, fairLine, fairMemory, fairReadingAssisted } from './fair'
+import { WORLD_CATALOG as catalog } from './stories'
+import { FAIR_FOLLOWUP as photo, FAIR_QUEST as fair, fairLine, fairMemory, fairReadingAssisted } from './fair'
 import { type Inventory, count, emptyInventory } from './items'
 import { ajuda, options, start, step, type QuestDef, type Run } from './quest'
 import { validate } from './validate'

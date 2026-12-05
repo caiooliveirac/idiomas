@@ -77,7 +77,7 @@ export function pickMark(marks: Mark[], x: number, z: number, r = 3): Mark | nul
 }
 
 /** Moradores da aventura (src/lib/rpg) que já têm corpo no mundo: id da quest → id da marca. */
-export const QUEST_MARK: Record<string, string> = { 'frau-yilmaz': 'mercado', 'herr-meier': 'mercado' }
+export const QUEST_MARK: Record<string, string> = { 'frau-yilmaz': 'mercado', 'herr-meier': 'herr-meier', 'herr-brandt': 'herr-brandt' }
 
 /** Marca a pessoa do próximo passo da aventura; o resto fica igual. */
 export function withQuest(marks: Mark[], npc: string | undefined): Mark[] {

@@ -1,0 +1,52 @@
+.fair-desk { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: minmax(140px, .62fr) minmax(0, 1.5fr); gap: 18px; align-items: start }
+.fair-object { min-height: 238px; display: grid; justify-items: center; align-content: center; gap: 20px; border-radius: 6px; color: #e9d7a0; background: radial-gradient(ellipse at 48% 35%, #4b675c, #223f38 64%, #19352f); border: 5px solid #604936; box-shadow: inset 0 0 0 1px #b99b66, inset 0 0 18px #11241c }
+.fair-object > span { font: 600 9px/1.4 Georgia,serif; letter-spacing: .11em; text-align: center }
+.fair-compass { position: relative; width: 116px; aspect-ratio: 1; border-radius: 50%; padding: 8px; background: linear-gradient(130deg,#efdb9b,#8e713a 34%,#d1ae68 60%,#765831); box-shadow: 2px 6px 8px #0e211a88 }
+.fair-compass::before { content: ''; position: absolute; width: 27%; height: 18%; border-radius: 45%; border: 3px solid #b89c60; top: -13%; left: 37% }
+.fair-dial { position: relative; width: 100%; height: 100%; border: 2px solid #564c39; border-radius: 50%; background: radial-gradient(circle,#f1e8cc 60%,transparent 61%),repeating-conic-gradient(#493f33 0deg 1deg,#ddcfaa 1deg 10deg); color:#38342a; font-family: Georgia,serif; overflow:hidden }
+.fair-dial b,.fair-dial small { position:absolute; left:50%; transform:translateX(-50%) }
+.fair-dial b { top: 4%; font-size:14px }
+.fair-dial small { bottom:13%; font-size:9px; letter-spacing:.06em }
+.fair-needle { position:absolute; inset:16% 43%; transform:rotate(32deg); background:linear-gradient(#9b3d32 50%,#425855 50%); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%) }
+.fair-crack { position:absolute; left:55%; top:65%; width:46%; height:20%; background:#776c5a; clip-path:polygon(0 0,35% 28%,45% 23%,100% 92%,100% 100%,45% 32%,35% 38%) }
+.fair-page { display:grid; gap:10px; min-width:0 }
+.fair-scene { font-size:16px; line-height:1.5 }
+.fair-slip { padding:10px 14px; margin:0; background:#f4ead4; color:#372e21; border-left:3px solid #997b48 }
+.fair-slip p[lang=de] { font: 18px/1.4 Georgia,serif; white-space: pre-line }
+.fair-slip small,.fair-slip button,.fair-hint,.fair-option small,.fair-inventory small { font-size:12.5px }
+.fair-option { white-space:normal; text-align:left; justify-content:flex-start; min-height:40px; line-height:1.3 }
+.fair-option small,.fair-inventory span,.fair-inventory small { display:block; font-weight:400 }
+.fair-inventory li { border-bottom:1px solid var(--line); padding:8px 0 }
+.fair-hint { padding:8px; background:var(--ysoft) }
+.fair-proof { width:54px; height:42px; overflow:hidden; display:grid; place-items:center; background:#5c5b51; border:3px solid #e6ddc7; filter:sepia(.65) }
+.fair-proof .fair-compass { width:32px; padding:2px }
+.fair-proof .fair-compass.reversed { transform:scaleX(-1) }
+.fair-proof .fair-dial b,.fair-proof .fair-dial small { font-size:4px }
+@media(max-width:600px) {
+  .fair-desk { grid-template-columns:minmax(0,1fr); gap:10px }
+  .fair-object { min-height:62px; grid-auto-flow:column; justify-content:start; align-items:center; padding:5px 16px; gap:14px }
+  .fair-object .fair-compass { width:44px; padding:3px }
+  .fair-object .fair-dial b,.fair-object .fair-dial small { font-size:5px }
+}
+
+.fair-fallback { position:fixed; inset:0; z-index:80 }
+
+.fair-object .fair-compass,.fair-object .fair-needle { transition: transform .55s ease-in-out }
+.fair-object .agulha-presa,.fair-object .agulha-livre { transform:rotate(90deg) }
+.fair-object .agulha-livre .fair-needle { transform:rotate(-58deg) }
+.fair-wedge { position:absolute; width:33%; height:7%; background:#c4a578; border:1px solid #8b6c49; transform:rotate(-12deg); left:57%; top:33% }
+@media(prefers-reduced-motion:reduce) { .fair-object .fair-compass,.fair-object .fair-needle { transition:none } }
+
+.seg.fair-tabs { display:grid; grid-template-columns:auto auto minmax(0,1.5fr); width:100% }
+.seg.fair-tabs button { min-width:0; width:100%; white-space:normal; line-height:1.25 }
+.fair-turn { display:grid; justify-items:center; gap:16px; color:inherit; padding:8px; border-radius:4px }
+.fair-turn span { text-decoration:underline; text-underline-offset:3px; font-size:14px; font-weight:600 }
+.fair-notes { font-size:14px }
+.fair-notes summary { cursor:pointer; text-decoration:underline }
+.fair-notes blockquote { padding:6px 10px; border-left:2px solid var(--line); margin-top:6px }
+@media(max-width:600px) {
+  .fair-object { min-height:96px; padding:10px 16px }
+  .fair-object .fair-compass { width:66px; padding:5px }
+  .fair-object .fair-dial b { font-size:8px }
+  .fair-turn { grid-auto-flow:column; align-items:center; text-align:left }
+}

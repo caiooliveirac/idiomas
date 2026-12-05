@@ -1,8 +1,8 @@
 // A feira, seus comerciantes e o acervo B 17 são ficcionais. A praça e o mercado existem:
 // https://visit.freiburg.de/en/muenstermarkt-cathedral-market-1
 import type { CollectionDef } from './collections'
-import { catalog } from './items'
-import { PILOT_ITEMS, type PilotLevel } from './pilot'
+import type { ItemDef } from './items'
+import type { PilotLevel } from './pilot'
 import { ASSISTED_FROM, type Edge, type QNode, type QuestDef, type Run } from './quest'
 
 const region = 'de-altstadt'
@@ -13,15 +13,14 @@ const market = 'Banca de peças · Münsterplatz'
 const workshop = 'Oficina do antiquário'
 const archive = 'Arquivo do antiquário'
 
-export const FAIR_CATALOG = catalog([
-  ...PILOT_ITEMS,
+export const FAIR_ITEMS: ItemDef[] = [
   { id: 'corpo-b17', nome: 'Gehäuse B 17', glosa: 'bússola de agrimensor com o visor rachado', kind: 'objeto', origem: 'herr-brandt', usos: [fair], raridade: 'incomum', protegido: true, unico: true },
   { id: 'broche-feira', nome: 'Anstecknadel', glosa: 'broche de latão da feira de Freiburg', kind: 'lembranca', origem: 'herr-brandt', usos: [fair], raridade: 'incomum', unico: true },
   { id: 'vidro-b17', nome: 'Ersatzglas', glosa: 'visor de reposição', kind: 'materia', origem: 'banca de peças, Freiburg', usos: [fair], raridade: 'comum', protegido: true, unico: true },
   { id: 'bussola-b17', nome: 'Vermessungskompass B 17', glosa: 'bússola restaurada na oficina de Brandt para a feira de Freiburg', kind: 'objeto', origem: workshop, usos: [fair, photo], raridade: 'raro', protegido: true, unico: true },
   { id: 'catalogo-b17', nome: 'Ausstellungskatalog', glosa: 'catálogo da exposição, com a bússola B 17 e o crédito da restauração', kind: 'lembranca', origem: stall, usos: [], raridade: 'incomum', unico: true },
   { id: 'foto-b17', nome: 'Werkstattabzug B 17', glosa: 'cópia da fotografia de oficina de Brandt, antes do reparo na feira de Freiburg', kind: 'lembranca', origem: archive, usos: [], raridade: 'incomum', unico: true },
-])
+]
 
 const restoration: CollectionDef = {
   id: 'restauro-b17', nome: 'Bússola B 17',
@@ -44,7 +43,7 @@ function reading(edge: Edge, alvo: string): Edge[] {
 }
 
 export const FAIR_QUEST: QuestDef = {
-  id: fair, titulo: 'A feira das descobertas', version: 1, casa: region, inicio: 'banca',
+  id: fair, evento: 'Feira das descobertas', titulo: 'A feira das descobertas', version: 1, casa: region, inicio: 'banca',
   fins: ['vendida', 'exposta', 'guardada'], colecoes: [restoration],
   nos: [
     node('banca', stall, 'A vitrine da feira está pronta. No veludo, só a marca redonda onde deveria estar uma bússola. Brandt deixou o instrumento no estojo, com um broche preso à alça.',
@@ -70,9 +69,9 @@ export const FAIR_QUEST: QuestDef = {
       ]),
     node('gavetas', market, 'As três sobras estão sobre moldes de papel. Você pode experimentar uma sem danificar o instrumento.',
       ['Compare o estojo com os moldes.', 'Uma peça pequena demais escapa do aro.', 'Duas peças têm a medida certa. Confira o pedido de Brandt.', 'Na ficha, 38 mm. No caderno, flach significa plano.', 'Escolha o molde de 38 mm com a palavra flach.'], [
-        { id: 'vidro-curvo', acao: 'examinar', texto: '38 mm · gewölbt', para: 'tampa-alta', marca: ['provou-vidro-errado'] },
-        ...reading({ id: 'separar-vidro', acao: 'pegar', texto: '38 mm · flach', para: 'oficina', op: 'visor', dar: { 'vidro-b17': 1 } }, 'cruzar medida e formato em duas fichas de oficina'),
-        { id: 'vidro-estreito', acao: 'examinar', texto: '36 mm · flach', para: 'folga-aro', marca: ['provou-vidro-errado'] },
+        { id: 'vidro-curvo', treina: [], acao: 'examinar', texto: '38 mm · gewölbt', para: 'tampa-alta', marca: ['provou-vidro-errado'] },
+        ...reading({ id: 'separar-vidro', treina: ['investigacao', 'avaliacao'], acao: 'pegar', texto: '38 mm · flach', para: 'oficina', op: 'visor', dar: { 'vidro-b17': 1 } }, 'cruzar medida e formato em duas fichas de oficina'),
+        { id: 'vidro-estreito', treina: [], acao: 'examinar', texto: '36 mm · flach', para: 'folga-aro', marca: ['provou-vidro-errado'] },
         { id: 'reler-fichas', acao: 'ler', texto: 'Voltar às fichas da banca', para: 'pecas' },
       ]),
     node('tampa-alta', market, 'O molde bate nas bordas, mas a tampa do estojo encosta no alto do vidro. É por isso que havia um relógio desenhado na outra linha.',
@@ -114,7 +113,7 @@ export const FAIR_QUEST: QuestDef = {
 }
 
 export const FAIR_FOLLOWUP: QuestDef = {
-  id: photo, titulo: 'A prova de contato', version: 1, casa: region, inicio: 'arquivo', fins: ['catalogada'],
+  id: photo, evento: 'Feira das descobertas', titulo: 'A prova de contato', version: 1, casa: region, inicio: 'arquivo', fins: ['catalogada'],
   nos: [
     node('arquivo', archive, 'Brandt separou três provas fotográficas da B 17. O arquivo precisa de uma cópia anterior ao conserto e na orientação correta.',
       ['Procure a foto anterior ao reparo.', 'Leia a anotação no envelope.', 'Confira o lado da rachadura e a inscrição no estojo.', 'Rechts unten significa embaixo, à direita.', 'Separe a foto com B 17 legível e a rachadura embaixo, à direita.'], [
@@ -122,8 +121,8 @@ export const FAIR_FOLLOWUP: QuestDef = {
       ]),
     node('provas', archive, 'Coloque uma das provas no passe-partout do arquivo. A inscrição e a rachadura precisam coincidir com a ficha.',
       ['A foto documenta o estado em que a bússola chegou.', 'Uma prova foi ampliada com o negativo virado.', 'O código deve ser legível e o vidro ainda deve ter a rachadura.', 'Vor der Reparatur significa antes do reparo.', 'Escolha a prova com inscrição B 17 e rachadura embaixo, à direita.'], [
-        { id: 'prova-nova', acao: 'examinar', texto: 'B 17 · ohne Riss', para: 'sem-rachadura', marca: ['provou-foto-errada'] },
-        { id: 'prova-invertida', acao: 'examinar', texto: '71 B · Riss links unten', para: 'espelhada', marca: ['provou-foto-errada'] },
+        { id: 'prova-nova', treina: [], acao: 'examinar', texto: 'B 17 · ohne Riss', para: 'sem-rachadura', marca: ['provou-foto-errada'] },
+        { id: 'prova-invertida', treina: [], acao: 'examinar', texto: '71 B · Riss links unten', para: 'espelhada', marca: ['provou-foto-errada'] },
         ...reading({ id: 'arquivar-prova', acao: 'anotar', texto: 'B 17 · Riss rechts unten', para: 'catalogada', dar: { 'foto-b17': 1 } }, 'identificar orientação e estado anterior numa ficha de acervo'),
         { id: 'reler-envelope', acao: 'ler', texto: 'Reler o verso do envelope', para: 'arquivo' },
       ], true),

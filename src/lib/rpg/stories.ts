@@ -1,6 +1,7 @@
 // Histórias jogáveis na janela Aventura: a missão-piloto do mapa e os capítulos dos vínculos (RPG-23).
 // Um só catálogo e um só elenco para o mundo: o inventário do personagem é único (D-91), então todo item
 // de qualquer história precisa estar aqui.
+import { FAIR_ITEMS } from './fair'
 import { catalog } from './items'
 import type { CollectionDef } from './collections'
 import type { QuestDef } from './quest'
@@ -10,7 +11,7 @@ import { LUNA_BOND, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQuest } from './luna
 import { RELOGIO_ITEMS, RELOGIO_NPCS, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef } from './bonds'
 
-export const WORLD_CATALOG = catalog([...PILOT_ITEMS, ...LUNA_ITEMS, ...RELOGIO_ITEMS])
+export const WORLD_CATALOG = catalog([...PILOT_ITEMS, ...LUNA_ITEMS, ...RELOGIO_ITEMS, ...FAIR_ITEMS])
 export const WORLD_NPCS: Record<string, { nome: string; papel: string; lingua: string }> = { ...PILOT_NPCS, ...LUNA_NPCS, ...RELOGIO_NPCS }
 export const BONDS: BondDef[] = [LUNA_BOND]
 
