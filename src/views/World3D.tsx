@@ -28,7 +28,9 @@ import { Radio } from './world3d/hud/Radio'
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
-import { activeQuest, type QuestView } from '../lib/rpg/save'
+import { activeQuest, loadBonds, type QuestView } from '../lib/rpg/save'
+import { convites, tick } from '../lib/rpg/bonds'
+import { BONDS } from '../lib/rpg/stories'
 import { L, app } from '../state'
 import { TapText } from './WordSheet'
 import { glossForLine } from '../lib/rpg/curriculum'
@@ -103,7 +105,16 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [quest, setQuest] = useState<QuestView | null>(null)
   const [questTick, setQuestTick] = useState(0)
   useEffect(() => { let on = true; void activeQuest(p.code).then(v => { if (on) setQuest(v) }).catch(() => { /* sem aventura */ }); return () => { on = false } }, [p.code, questTick])
-  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), quest && quest.estado !== 'feita' ? quest.npc : undefined), [world, placed, p.stations, quest])
+  /** Convites de vínculo pendentes (RPG-23) nesta língua: quem convida é o NPC ou, para animal e criança, quem responde por ele. */
+  const [invites, setInvites] = useState<{ npc: string; nome: string; titulo: string }[]>([])
+  useEffect(() => {
+    let on = true
+    // avança o relógio de dias jogados aqui mesmo (o activeQuest grava o mesmo tick com atraso), para não ler o dia anterior
+    const d = new Date(), hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    void loadBonds().then(w0 => { const w = tick(w0, hoje); if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
+    return () => { on = false }
+  }, [p.code, questTick])
+  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [near, setNear] = useState<Near | null>(null)
   const [talk, setTalk] = useState<Near | null>(null)
@@ -403,7 +414,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
               </div>
               {hud && <Tracker d={hud} marks={marks} open={trackOpen} setOpen={setTrackOpen} onBeast={() => setWin('beast')}
                 onQuest={qq => openGo(qq.go)} onMark={walkTo}
-                adv={quest && { title: quest.title, step: quest.step, done: quest.estado === 'feita' }} onAdv={() => setWin('adv')} />}
+                adv={quest && { title: quest.title, step: quest.step, done: quest.estado === 'feita' }} onAdv={() => setWin('adv')}
+                invites={invites} onInvite={() => dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba: 'vizinhos' } }))} />}
             </div>
 
             {/* balão de fala preso à cabeça do morador ou à porta */}
