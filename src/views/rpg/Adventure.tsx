@@ -17,15 +17,10 @@ import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Ed
 import { MAP_COLLECTION } from '../../lib/rpg/pilot'
 import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
 import { loadAdventure, loadBonds, loadProvenance, loadRun, loadSkills, saveAdventure, saveBonds, saveProvenance, saveSkills } from '../../lib/rpg/save'
-<<<<<<< HEAD
 import { NIVEIS, SKILLS, nivel, praticar, proximo, type SkillLog, efetivos } from '../../lib/rpg/skills'
 import { bonusClasse, type Classe } from '../../lib/rpg/classes'
 import { loadClasse } from '../../lib/rpg/bancadaSave'
-import { activeEvents, eventById, WORLD_EVENTS } from '../../lib/rpg/calendar'
-=======
-import { NIVEIS, SKILLS, niveis, nivel, praticar, proximo, type SkillLog } from '../../lib/rpg/skills'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
->>>>>>> origin/main
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
@@ -79,14 +74,10 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   useEffect(() => { const t = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30_000); return () => clearInterval(t) }, [])
   const eventos = useMemo(() => worldNow(new Date(minuto * 60000), reprises), [reprises, minuto])
   // visitante só está na cidade com o evento dele; skills dão rotas a mais
-<<<<<<< HEAD
-  // nas histórias, a skill que vale é a efetiva: ações + equipamento na bolsa + ofício (classes.ts)
-  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, st?.inv.items, classe ? bonusClasse(classe) : {}), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, st?.inv, classe])
-=======
   // companheiro ligado em Pessoas (ex.: a Luna) abre rotas a mais nas histórias (Edge.com)
   const companheiros = useMemo(() => BONDS.filter(b => bonds?.bonds[b.id]?.companheiro).map(b => b.id), [bonds])
-  const ctx = useMemo(() => ({ eventos, skills: niveis(skills), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, companheiros])
->>>>>>> origin/main
+  // nas histórias, a skill que vale é a efetiva: ações + equipamento na bolsa + ofício (classes.ts)
+  const ctx = useMemo(() => ({ eventos, skills: efetivos(skills, st?.inv.items, classe ? bonusClasse(classe) : {}), companheiros, ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills, st?.inv, classe, companheiros])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)

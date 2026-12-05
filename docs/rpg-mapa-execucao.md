@@ -109,15 +109,9 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |
 | DC-11 Coleção e procedência | jogável | `provenance.ts`, estante na aba Casa |
 | DC-12 Negócios e patrimônio | pendente | venda ao antiquário já existe; negócio próprio depois |
-<<<<<<< HEAD
 | DC-13 Níveis, skills, reputação | jogável (skills, equipamento, ofício com Job Lv, confiança do Brandt); pendente (reputação ampla) | `skills.ts` (efeito testado em `bancada.test.ts` e `oficina.test.ts`), lupa, carteirinha e caixa de ferramentas como equipamento; ofício de aprendiz (`classes.ts`); nas histórias vale a skill efetiva (ações + equipamento + ofício) |
-| DC-14 Relações e vida | jogável | `bonds.ts`, Frau Keller e Luna |
-| DC-15 Eventos e temporadas | em código | `calendar.ts` (Weihnachtsmarkt, reprise); overlay na thread 3D |
-=======
-| DC-13 Níveis, skills, reputação | jogável (skills, equipamento, confiança do Brandt); pendente (classes, reputação ampla) | `skills.ts` (efeito testado em `bancada.test.ts`), lupa e carteirinha do arquivo como equipamento; pareceres certos sobem a taxa (clientes fiéis) |
 | DC-14 Relações e vida | jogável (2 vínculos) | `bonds.ts`, Frau Keller e Luna, família Hoffmann (a filha que gosta de astronomia, DC-14), fofoca entre vizinhos, reparação; pendente: família do próprio jogador e romance |
 | DC-15 Eventos e temporadas | jogável | aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
->>>>>>> origin/main
 | DC-16 História viva | em andamento | medidas de pão no Münster (fato real) no mistério do pão; capítulo de 1120 ou 1845 a seguir (fontes na #168) |
 | DC-17 Cidade que gera acontecimentos | jogável | mural semanal determinístico e novidades desde a última visita (`acontecimentos.ts`); "A gata da Frau Sommer" (`packs/cidade-minka.ts`), em que conhecer a rotina da cidade abre atalho |
 | DC-18 Diretor adaptativo | pendente | depois de 3 histórias escritas à mão (para ter o formato) |
