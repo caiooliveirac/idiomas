@@ -1,0 +1,9 @@
+/* Navegação da Aventura. O cabeçalho não espreme a carteira nem a saída quando
+   o nome do lugar é comprido; as ações secundárias podem quebrar em telas estreitas. */
+.hud-win:has(.rpg-tabbar) .hud-win-h > span:last-child { flex-shrink: 0; }
+.rpg-reencontro-acoes > button { flex: 1 1 auto; min-width: 0; white-space: normal; line-height: 1.25; }
+@media (max-width: 480px) {
+  .rpg-tabbar button { font-size: 12px; padding: 6px 8px; min-height: 36px; }
+  .rpg-reencontro-acoes > button { flex: 1 1 140px; padding-inline: 8px; min-height: 42px; }
+  .rpg-reencontro-acoes > button:last-child { flex-basis: 100%; }
+}
