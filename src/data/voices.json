@@ -261,7 +261,8 @@
     "casa-herr-kaltenbach": "5KvpaGteYkNayiswuX2h",
     "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7",
     "casa-frau-gsell": "v3V1d2rk6528UrLKRuy8",
-    "casa-herr-schwoerer": "Yf6I1OzNemrgGRsc8z1I"
+    "casa-herr-schwoerer": "Yf6I1OzNemrgGRsc8z1I",
+    "pad-ziegler": "otF9rqKzRHFgfwf6serQ"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -303,7 +304,8 @@
     "casa-herr-kaltenbach": "[hurried]",
     "casa-gerda-dorn": "[cheerful]",
     "casa-frau-gsell": "[cheerful]",
-    "casa-herr-schwoerer": "[softly]"
+    "casa-herr-schwoerer": "[softly]",
+    "pad-ziegler": "[cheerful]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",

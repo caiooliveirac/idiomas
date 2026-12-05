@@ -11,6 +11,7 @@ import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQues
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef, Greeting } from './bonds'
 import { ASTRO_PACK } from './packs/astronomo'
+import { PADARIA_PACK } from './packs/padaria'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
@@ -100,6 +101,7 @@ export const PACKS: StoryPack[] = [
   CARTAS_PACK,
   bancaPack,
   gartenPack,
+  PADARIA_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))

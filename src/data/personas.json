@@ -2216,6 +2216,80 @@
       }
      ],
      "diaPt": "Toda manhã eu rego, e ao meio-dia sento no banco em frente à casinha."
+    },
+    "pad-ziegler": {
+     "nome": "Frau Ziegler",
+     "papel": "Erzieherin im Kinderhaus Herdern",
+     "idade": "Anfang vierzig",
+     "onde": "Kinderhaus Herdern, meistens am Telefon im Flur, mit Kindern im Hintergrund",
+     "rotina": "Morgens Kinder empfangen, vormittags Basteln und Singen, mittags Essen, nachmittags Bestellungen und Elterngespräche",
+     "jeito": "Herzlich, schnell, immer ein bisschen in Eile, organisiert alles mit Listen. Lacht viel.",
+     "registro": "Siezt Erwachsene, duzt Kinder.",
+     "sabe": [
+      {
+       "fato": "In Südbaden heißt der Hefeteigmann zu Sankt Nikolaus Dambedei.",
+       "fonte": "https://de.wikipedia.org/wiki/Stutenkerl",
+       "em": "2026-12-05"
+      },
+      {
+       "fato": "Der Nikolaustag ist am 6. Dezember.",
+       "fonte": "https://de.wikipedia.org/wiki/Nikolaustag",
+       "em": "2026-12-05"
+      }
+     ],
+     "opina": [
+      "Ohne Liste geht im Kinderhaus gar nichts.",
+      "Ein Dambedei mit schiefen Rosinenaugen schmeckt am besten."
+     ],
+     "conta": [
+      {
+       "historia": "Sie bestellt seit zehn Jahren die Dambedei bei der Bäckerei Hug.",
+       "ficcao": true
+      },
+      {
+       "historia": "In ihrer Gruppe hat ein Kind eine Rosinenallergie, deshalb fragt sie immer nach.",
+       "ficcao": true
+      }
+     ],
+     "propoe": [
+      "die Nikolausbestellung durchgehen",
+      "beim Abholen kurz die Kinder singen hören"
+     ],
+     "conhece": {
+      "frau-hug": "bäckt seit Jahren die Dambedei fürs Kinderhaus"
+     },
+     "limites": [
+      "Sie bestellt im Gespräch nichts Neues; das entscheidet das Spiel.",
+      "Sie gibt keine Auskünfte über die Kinder."
+     ],
+     "aberturas": {
+      "primeira": [
+       "Guten Morgen, Ziegler vom Kinderhaus Herdern! Haben Sie kurz Zeit?",
+       "Hallo! Sind Sie neu in der Bäckerei?"
+      ],
+      "volta": [
+       "Ah, Sie schon wieder! Die Kinder reden immer noch von den Dambedei.",
+       "Guten Morgen! Diesmal nur eine kleine Frage."
+      ]
+     },
+     "palavras": [
+      "bestellen",
+      "abholen",
+      "Dambedei",
+      "Rosinen",
+      "Allergie",
+      "Kinderhaus",
+      "Nikolaus",
+      "halb neun"
+     ],
+     "dia": "Morgens empfange ich die Kinder, dann basteln und singen wir. Mittags essen wir zusammen, und nachmittags telefoniere ich für Bestellungen.",
+     "historias": [
+      {
+       "de": "Seit zehn Jahren bestelle ich die Dambedei bei Frau Hug. Einmal hat sie mir aus Versehen dreißig statt zwanzig gebacken, und die Kinder waren im Himmel.",
+       "pt": "Há dez anos encomendo os Dambedei com a Frau Hug. Uma vez ela assou por engano trinta em vez de vinte, e as crianças ficaram no céu."
+      }
+     ],
+     "diaPt": "De manhã recebo as crianças, depois a gente faz trabalhos manuais e canta. Ao meio-dia comemos juntos, e à tarde eu telefono para fazer encomendas."
     }
    }
   },
