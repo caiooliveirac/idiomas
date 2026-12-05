@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { app } from '../../state'
 import { speak } from '../../lib/claude'
 import { readEvents } from '../../lib/events'
@@ -32,6 +32,9 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   const actions = stageActions(snapshot, region.id, target.id, now)
   const [choice, setChoice] = useState<StageAction | null>(null)
   const [translated, setTranslated] = useState(false)
+  // A glosa já lida conta como ajuda mesmo ao ocultá-la ou voltar à lista
+  // e reabrir a mesma ação. A memória vale só para este painel e esta aresta.
+  const translatedEdges = useRef(new Set<string>())
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ texts: StageText[]; gained: string[]; saved: boolean } | null>(null)
   const [error, setError] = useState('')
@@ -52,7 +55,7 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
   const v = line && units ? line.nivel[levelFor(line, app.global.langs[line.lingua]?.level, units)] : null
   async function perform(a: StageAction, assisted = false, tentativas = 1, unidades: string[] = []) {
     if (busy || a.interaction.tipo === 'viagem') return
-    const edge = assisted ? a.assisted : a.edge
+    const edge = assisted || translatedEdges.current.has(a.edge.id) ? a.assisted : a.edge
     if (!edge) return
     setBusy(true); setError('')
     try {
@@ -81,7 +84,10 @@ export function StoryPanel({ interaction, snapshot, now, close, onSnapshot, walk
           <Challenge key={choice.edge.id} edge={choice.edge} line={line} states={units} hasHelp={!!choice.assisted}
             helpLevel={snapshot?.runs[choice.quest]?.ajuda[snapshot.runs[choice.quest].no] || 0}
             onDone={(assisted, attempts, u) => void perform(choice, (assisted || attempts > 1) && !!choice.assisted, attempts, u)} onBack={() => setChoice(null)} />
-          {choice.assisted && <button className="btn sm ghost" onClick={() => setTranslated(true)}>Ler com tradução e seguir</button>}
+          {choice.assisted && <button className="btn sm ghost" onClick={() => {
+            translatedEdges.current.add(choice.edge.id)
+            setTranslated(true)
+          }}>Ler com tradução e seguir</button>}
         </>}
       </> : <>
         {result ? <>
