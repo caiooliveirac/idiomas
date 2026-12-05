@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { withRegions, mergeManifest, regionsHash, cost, hasProfile, genQuality, texturePx, imageBody, conceptMissing } from './meshy_npc.mjs'
+import { withRegions, mergeManifest, regionsHash, cost, hasProfile, genQuality, texturePx, imageBody, conceptMissing, propBody } from './meshy_npc.mjs'
 import { readFileSync } from 'node:fs'
 
 describe('meshy_npc: máscara de regiões no manifest (issue #156)', () => {
@@ -68,5 +68,17 @@ describe('meshy_npc: image-to-3D do conceito pintado (Art Bible §7)', () => {
     expect(conceptMissing({ image: 'docs/arte/personagens/nao-existe.png' })).toBe(true)
     expect(conceptMissing({ image: 'docs/arte/conceitos/A-diorama-pintado.jpg' })).toBe(false)
     expect(conceptMissing({})).toBe(false)
+  })
+})
+
+describe('meshy_npc: objetos de mão (cesta, Brezel)', () => {
+  it('objeto pintado e leve; a personagem com objeto custa 30 a mais', () => {
+    expect(propBody({ prompt: 'basket' })).toMatchObject({ prompt: 'basket', enable_pbr: false, should_remesh: true, target_polycount: 6000 })
+    expect(cost({ actions: { Idle: [] }, hold: [{ id: 'x' }] }) - cost({ actions: { Idle: [] } })).toBe(30)
+  })
+  it('a Frau Yilmaz e a Frau Hug seguram algo na mão direita', () => {
+    const all = JSON.parse(readFileSync(new URL('../../src/lib/world/meshy-npcs.json', import.meta.url), 'utf8'))
+    expect(all.find(n => n.id === 'baker').hold[0]).toMatchObject({ id: 'baker_basket', bone: 'RightHand' })
+    expect(all.find(n => n.id === 'frau_hug').hold[0]).toMatchObject({ id: 'hug_brezel', bone: 'RightHand' })
   })
 })

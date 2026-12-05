@@ -21,7 +21,20 @@
    ]
   },
   "image": "docs/arte/personagens/baker.png",
-  "style": "diorama"
+  "style": "diorama",
+  "hold": [
+   {
+    "id": "baker_basket",
+    "bone": "RightHand",
+    "size": 0.36,
+    "offset": [
+     0,
+     0.1,
+     0.02
+    ],
+    "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, small round wicker basket with a handle, full of bright red strawberries, single object, no base, no hand"
+   }
+  ]
  },
  {
   "id": "base_m",
@@ -298,6 +311,19 @@
     "Talk",
     "Explain"
    ]
-  }
+  },
+  "hold": [
+   {
+    "id": "hug_brezel",
+    "bone": "RightHand",
+    "size": 0.3,
+    "offset": [
+     0,
+     0.1,
+     0.04
+    ],
+    "prompt": "stylized hand-painted game prop for a cozy diorama RPG, chunky soft shapes, flat colors with soft gradients, big golden-brown German pretzel (Brezel) with coarse salt, single object, no base, no hand"
+   }
+  ]
  }
 ]

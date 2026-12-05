@@ -23,7 +23,7 @@ const API = 'https://api.meshy.ai/openapi/v2'
 const NPCS = JSON.parse(readFileSync(join(HERE, '../../src/lib/world/meshy-npcs.json'), 'utf8'))
 // custo por personagem (docs.meshy.ai/en/api/pricing, dez/2026): 3D com textura 30, checagem do rig 1, rig 5, animação 3 por ação.
 // Os quatro primeiros (baker, base_*) foram feitos antes da checagem; entradas novas pagam o 1 a mais.
-export const cost = n => 30 + (n.check === false ? 0 : 1) + 5 + 3 * Object.keys(n.actions || {}).length
+export const cost = n => 30 + (n.check === false ? 0 : 1) + 5 + 3 * Object.keys(n.actions || {}).length + 30 * (n.hold?.length || 0)
 // meshy-7 foi descontinuado para geometria (aposenta em 31/12/2026); meshy-7.1 é o substituto (o 'latest' de hoje).
 // O modelo não entra no hash da spec: trocar aqui não regenera os personagens já feitos.
 export const AI_MODEL = 'meshy-7.1'
@@ -49,7 +49,7 @@ export const imageBody = (n, imageUrl) => ({
 export const texturePx = n => n.texture_px || null
 const folderOf = n => isAnimal(n) ? 'animals' : 'people'
 const kindOf = n => isAnimal(n) ? 'animal-ai' : 'person-ai'
-const AI_KINDS = new Set(['person-ai', 'animal-ai'])
+const AI_KINDS = new Set(['person-ai', 'animal-ai', 'prop-ai'])
 
 function apiKey() {
   if (process.env.MESHY_API_KEY) return process.env.MESHY_API_KEY.trim()
@@ -95,7 +95,33 @@ async function pickActions(want, rigType = 'biped') {
 
 const blenderBin = dir => process.env.BLENDER || process.env.HD_PEOPLE_BLENDER || [join(dir, 'hd/.tmp/blender/blender-4.2.9-linux-x64/blender'), 'blender'].find(b => b === 'blender' || existsSync(b))
 const sha1 = x => createHash('sha1').update(x).digest('hex').slice(0, 12)
-const specOf = n => sha1(JSON.stringify(n))
+// `hold` (objetos de mão) fica fora: acrescentar a cesta não regera a personagem
+const specOf = n => sha1(JSON.stringify({ ...n, hold: undefined }))
+/** Corpo do text-to-3D de um objeto de mão: pintado, sem PBR, malha leve (vai na mão, visto de perto no close). */
+export const propBody = p => ({
+  prompt: p.prompt, ai_model: AI_MODEL, should_texture: true, enable_pbr: false,
+  texture_prompt: 'hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no photographic detail',
+  should_remesh: true, topology: 'triangle', target_polycount: p.polycount || 6000, target_formats: ['glb'],
+})
+/** Objeto de mão: text-to-3D → gltfpack → <dir>/hd/props/<id>.glb. Retomável pelo estado em .tmp/meshy/prop-<id>.json. */
+async function makeProp(p, dir) {
+  const tmp = join(dir, 'hd/.tmp/meshy'); mkdirSync(tmp, { recursive: true })
+  const sf = join(tmp, `prop-${p.id}.json`), st = readJson(sf, {}), spec = sha1(JSON.stringify(p))
+  if (st.spec !== spec) for (const k of Object.keys(st)) delete st[k]
+  st.spec = spec
+  const save = () => writeFileSync(sf, JSON.stringify(st, null, 1))
+  if (!st.model) { const r = await call('POST', '/text-to-3d', propBody(p)); st.model = r.result || r.id; save(); console.log(`${p.id}: objeto ${st.model}`) }
+  const t = out(await wait(st.model, `${p.id} objeto`))
+  const url = t.model_urls?.glb
+  if (!url) throw new Error(`${p.id}: sem GLB`)
+  const raw = join(tmp, `prop-${p.id}.glb`); await download(url, raw)
+  const dst = join(dir, 'hd/props', `${p.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
+  execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', raw, '-o', dst, '-cc'], { stdio: 'inherit' })
+  const buf = readFileSync(dst)
+  return { id: p.id, kind: 'prop-ai', file: `hd/props/${p.id}.glb`, title: p.id, author: 'Gerado no Meshy (plano Pro do dono do app)',
+    license: 'Meshy Pro: saída privada, de propriedade do assinante', source: `meshy task ${st.model}`, bytes: buf.length,
+    sha256: createHash('sha256').update(buf).digest('hex'), spec }
+}
 const readJson = (f, alt) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : alt)
 
 /** merged.glb → textura reduzida → gltfpack → <dir>/hd/people/<id>.glb. Devolve o item do manifest. */
@@ -230,10 +256,12 @@ async function main() {
   const flag = f => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true }
   const ci = args.indexOf('--check'), check = ci >= 0 ? args.splice(ci, 2)[1] : null
   // --repack: refaz o GLB servido a partir do merged.glb já baixado (textura cheia), sem chamar o Meshy nem gastar crédito
+  // --props: só os objetos de mão (hold) dos ids pedidos; a personagem não é tocada
+  const propsOnly = flag('--props')
   const dry = flag('--dry'), repack = flag('--repack'), only$ = flag('--regions-only') || repack, withMask = flag('--regions') || only$
   const [dir = process.env.IDIOMAS_WORLD_DIR || '/dados/world', ...only] = args
   const todo = NPCS.filter(n => !only.length || only.includes(n.id))
-  const total = only$ ? 0 : todo.reduce((s, n) => s + cost(n), 0)
+  const total = only$ ? 0 : propsOnly ? todo.reduce((s, n) => s + 30 * (n.hold?.length || 0), 0) : todo.reduce((s, n) => s + cost(n), 0)
   console.log(`${todo.length} personagem(ns), cerca de ${total} créditos${only$ ? ' (só a máscara de regiões: não chama o Meshy)' : ''}`)
   if (dry) return
   const mf = join(dir, 'hd/manifest.json')
@@ -241,6 +269,8 @@ async function main() {
   const prev = Array.isArray(cur) ? cur : (cur.items || [])
   const items = []
   for (const n of todo) {
+    if (!only$) for (const p of n.hold || []) items.push(await makeProp(p, dir))
+    if (propsOnly) continue
     let it
     if (only$) {
       it = prev.find(x => x.kind === kindOf(n) && x.id === n.id)
