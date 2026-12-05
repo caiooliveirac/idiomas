@@ -63,7 +63,9 @@ O roteiro #357 foi preservado e adaptado aos rótulos novos; as asserções do c
 
 - [Log antes](antes.txt): oito cenários da #357 aprovados.
 - [Log depois](depois.txt): oito cenários da #357 + rota sem estudo.
-- [Check e build](check-build.txt): verificação final local: 126 arquivos, 1.500 testes aprovados, 3 pulados; build local concluído (Artifact 8.844 KB). [Primeira tentativa](check-timeout.txt): todos os demais testes passaram; o validador global de histórias estourou 5 s no servidor compartilhado. Reexecução com `VITEST_MAX_WORKERS=1`, sem alterar limites/configuração dos testes.
+- [Check e build](check-build.txt): verificação final da rodada de correção com `npm run check && npm run build`, sem limitar workers: 126 arquivos, **1.547 testes aprovados**, 3 pulados; build local concluído (Artifact 8.844 KB).
+- [Diagnóstico por história](check-stories.txt): 53 testes aprovados. O antigo caso único somava 48 explorações completas do grafo no mesmo timeout de 5 s; a quest `feira-relogio` consumiu 2,99 s (A0) e 3,28 s (B1) isoladamente, enquanto cada caso da lanterna levou 1–8 ms. O teste de contrato em `stories.test.ts` passou a ter um caso por quest/nível, com limite de 15 s apenas para essas explorações. São as mesmas 48 validações e asserções, agora separadas (+47 casos no total); nenhuma mudança no validador, grafo, regra pedagógica, configuração global ou testes da t4.
+- Histórico: [primeiro timeout](check-timeout.txt) e [check/build anterior com um worker](check-build-serial.txt), ambos da rodada de implementação. O orquestrador voltou a encontrar o timeout no comando padrão, agora corrigido. As capturas e jogadas anteriores continuam válidas: esta correção só altera o teste de contrato.
 - [Fio criativo](../../missoes/issue-318/fio-criativo.md).
 
 Sem modificação de FSRS, adaptador, avaliação, registro de nota, runtime ou testes da t4. A cena ainda passa pela tentativa existente, com o mesmo fechamento e rotas `lembrou`/`anotacao`. O bilhete deriva do progresso do capítulo, e a visita usa a Casa existente; nenhuma recompensa/nota adicional.
