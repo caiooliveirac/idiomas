@@ -5,7 +5,7 @@
 // biblioteca, sebo, armário ou desenhar a carta à mão) e nenhuma exige skill ou evento.
 // A língua participa onde o trabalho pede: entender o pedido, seguir instruções, pedir algo emprestado
 // e explicar o céu a uma criança. Fatos de astronomia são reais (crateras de impacto, Júpiter ~11 vezes
-// mais largo que a Terra, as quatro luas de Galileu); a Dr. Albrecht, o Herr Vogt e o observatório são ficção.
+// mais largo que a Terra, as quatro luas de Galileu); a Dr. Albrecht, o Herr Brenner e o observatório são ficção.
 import type { ItemDef } from '../items'
 import type { QuestDef } from '../quest'
 import type { PilotLine } from '../pilotLines'
@@ -15,7 +15,7 @@ export const ASTRO_ID = 'astro-noite'
 
 export const ASTRO_NPCS: Record<string, Npc> = {
   'astro-albrecht': { nome: 'Dr. Albrecht', papel: 'astrônoma do observatório popular', lingua: 'de' },
-  'astro-vogt': { nome: 'Herr Vogt', papel: 'bibliotecário da Stadtbibliothek', lingua: 'de' },
+  'astro-vogt': { nome: 'Herr Brenner', papel: 'bibliotecário da Stadtbibliothek', lingua: 'de' },
 }
 
 export const ASTRO_ITEMS: ItemDef[] = [
@@ -75,9 +75,9 @@ export function astroQuest(): QuestDef {
       },
       {
         id: 'bibliothek', regiao: 'de-altstadt', lugar: 'Stadtbibliothek, sala de leitura', objetivo: 'Conseguir a carta celeste grande.',
-        ajuda: H('A carta grande pode estar aqui.', 'O Herr Vogt cuida do balcão; o Herr Brandt vende cartas velhas no antiquário.', 'Biblioteca empresta; peça com "Kann ich…?" e diga quando devolve.', '"ausleihen" = pegar emprestado; "zurückbringen" = devolver.', 'Peça emprestado com a frase-modelo.'),
+        ajuda: H('A carta grande pode estar aqui.', 'O Herr Brenner cuida do balcão; o Herr Brandt vende cartas velhas no antiquário.', 'Biblioteca empresta; peça com "Kann ich…?" e diga quando devolve.', '"ausleihen" = pegar emprestado; "zurückbringen" = devolver.', 'Peça emprestado com a frase-modelo.'),
         saidas: [
-          ...comAjuda({ id: 'bib-ausleihe', acao: 'perguntar' as const, texto: 'Pedir a carta emprestada ao Herr Vogt', npc: 'astro-vogt', para: 'kuppel', ...karte, lembra: { npc: 'astro-vogt', fato: 'ausgeliehen' }, desafio: desafio('falar', 'pedir emprestado, dizer para quê e quando devolve') }, 'Pedir emprestado, com frase-modelo'),
+          ...comAjuda({ id: 'bib-ausleihe', acao: 'perguntar' as const, texto: 'Pedir a carta emprestada ao Herr Brenner', npc: 'astro-vogt', para: 'kuppel', ...karte, lembra: { npc: 'astro-vogt', fato: 'ausgeliehen' }, desafio: desafio('falar', 'pedir emprestado, dizer para quê e quando devolve') }, 'Pedir emprestado, com frase-modelo'),
           { id: 'karte-brandt', acao: 'comprar', texto: 'Comprar uma carta usada no antiquário do Herr Brandt (6 €)', npc: 'herr-brandt', para: 'kuppel', ...karte, tomar: { euro: 6 }, treina: ['barganha'] },
           { id: 'bib-zurueck', acao: 'examinar', texto: 'Voltar ao observatório', para: 'kuppel' },
         ],
@@ -152,7 +152,7 @@ export const ASTRO_LINES: PilotLine[] = [
         opcoes: ['Kann ich die Sternkarte ausleihen, bitte?', 'Kann ich die Sternkarte kaufen, bitte?', 'Ich leihe die Sternkarte aus.'], certa: 0,
         porque: ['Isso: "Kann ich … ausleihen?" = posso pegar emprestado?', 'Biblioteca empresta: "kaufen" = comprar.', 'Sem a pergunta vira aviso ("eu pego"), não pedido.'],
         opcoesGlosa: ['Posso pegar a carta celeste emprestada, por favor?', 'Posso comprar a carta celeste, por favor?', 'Eu pego a carta celeste emprestada.'] }),
-      B1: V({ fala: 'Herr Vogt: „Die große Sternkarte? Die ist eigentlich nur für den Lesesaal.“', glosa: 'Herr Vogt: "A carta celeste grande? Na verdade ela é só para a sala de leitura."', ensina: ['de.A1.emprestar', 'de.A1.pedir'], pergunta: 'Peça mesmo assim: diga para quê e quando devolve.',
+      B1: V({ fala: 'Herr Brenner: „Die große Sternkarte? Die ist eigentlich nur für den Lesesaal.“', glosa: 'Herr Brenner: "A carta celeste grande? Na verdade ela é só para a sala de leitura."', ensina: ['de.A1.emprestar', 'de.A1.pedir'], pergunta: 'Peça mesmo assim: diga para quê e quando devolve.',
         opcoes: ['Könnte ich sie nur für heute Abend ausleihen? Wir haben eine Kinderführung, und ich bringe sie morgen früh zurück.', 'Könnte ich sie nur für heute Abend ausleihen? Wir haben eine Kinderführung, und ich bringe sie nächsten Monat zurück.', 'Ich brauche sie heute Abend. Die Kinder warten.'], certa: 0,
         porque: ['Isso: pedido gentil ("Könnte ich"), o motivo e a devolução de manhã ("morgen früh").', 'Só esta noite, e devolver no mês que vem ("nächsten Monat")? Não fecha.', 'Sem pedido nem prazo, soa como exigência; ele tem uma regra a cumprir.'],
         opcoesGlosa: ['Eu poderia pegá-la só para hoje à noite? Temos uma visita de crianças, e devolvo amanhã cedo.', 'Eu poderia pegá-la só para hoje à noite? Temos uma visita de crianças, e devolvo mês que vem.', 'Preciso dela hoje à noite. As crianças estão esperando.'] }),
