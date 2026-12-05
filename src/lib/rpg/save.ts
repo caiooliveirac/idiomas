@@ -39,9 +39,9 @@ export async function loadAdventure(def: QuestDef): Promise<{ inv: Inventory; ru
   return { inv: cleanInventory(inv), run: cleanRun(def, run), nova: !run }
 }
 
-export function saveAdventure(def: QuestDef, inv: Inventory, run: Run) {
-  db.put(INV_PATH, inv, 300)
-  db.put(questPath(def.id), run, 300)
+export async function saveAdventure(def: QuestDef, inv: Inventory, run: Run): Promise<boolean> {
+  const ok = await Promise.all([db.put(INV_PATH, inv, 300), db.put(questPath(def.id), run, 300)])
+  return ok.every(Boolean)
 }
 
 export async function loadRun(def: QuestDef): Promise<Run> {

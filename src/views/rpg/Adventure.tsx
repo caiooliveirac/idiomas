@@ -8,7 +8,7 @@ import { GameWindow } from '../world3d/hud/Hud'
 import { Icon } from '../world3d/hud/icons'
 import { app } from '../../state'
 import { speak } from '../../lib/claude'
-import { logEvent, readEvents, type LearningEvent, type Modality } from '../../lib/events'
+import { logEvent, mergeEvents, readEvents, type LearningEvent, type Modality } from '../../lib/events'
 import { TapText } from '../WordSheet'
 import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count, type Inventory } from '../../lib/rpg/items'
@@ -102,6 +102,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   // domínio por unidade, por língua: o log lido ao abrir mais o que se faz nesta sessão, pela mesma regra
   // de unitStates (dois dias diferentes sem ajuda), para o crescimento A0→B1 valer já durante o jogo
   const [evs, setEvs] = useState<Record<string, LearningEvent[]>>({})
+  const registrarEvidencia = (e: LearningEvent) => setEvs(m => ({ ...m, [e.lang]: mergeEvents(m[e.lang] || [], [e]) }))
   // skills e procedência chegam junto com o inventário: nenhuma ação roda antes, para não salvar por cima
   // de um registro ainda não lido
   useEffect(() => {
@@ -129,9 +130,9 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   }, [])
   // mistérios e histórias em capítulos (frente de mistérios): fios soltos do diário e espera em dias jogados
   const arcos = useArcos(bonds ? bonds.dia : null)
-  const commitBonds = (w: BondWorld) => { setBonds(w); saveBonds(w); announceCompanions(w) }
+  const commitBonds = (w: BondWorld) => { setBonds(w); announceCompanions(w); return saveBonds(w) }
   useEffect(() => {
-    for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setEvs(m => ({ ...m, [l]: [...ev, ...(m[l] || [])] }))).catch(() => {})
+    for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setEvs(m => ({ ...m, [l]: mergeEvents(ev, m[l] || []) }))).catch(() => {})
   }, [])
   const states = useMemo(() => Object.fromEntries(Object.entries(evs).map(([l, ev]) => [l, unitStates(ev)])), [evs])
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
@@ -152,7 +153,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
   if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
-  const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
+  const commit = (inv2: Inventory, run2: Run) => { runs.current[def.id] = run2; setSt({ inv: inv2, run: run2 }); return saveAdventure(def, inv2, run2) }
 
   const go = (edgeId: string, extra?: { tentativas: number; unidades: string[] }) => {
     const r = step(def, PILOT_CATALOG, run, inv, edgeId, ctx)
@@ -172,7 +173,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         // independente só na 1ª tentativa sem ajuda; errar antes de acertar conta como prática assistida
         meta: { rpg: def.id, tipo: r.evidencia.tipo === 'independente' && (extra?.tentativas ?? 1) === 1 ? 'independente' : 'assistida', tentativas: extra?.tentativas ?? 1, unidades: (extra?.unidades || []).join(',') },
       }, r.evidencia.lingua)
-      if (e) setEvs(m => ({ ...m, [e.lang]: [...(m[e.lang] || []), e] }))
+      if (e) registrarEvidencia(e)
     }
     const ganho = Object.entries(r.inv.items).map(([id, n]) => [id, n - count(inv, id)] as const).filter(([, d]) => d > 0)
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
@@ -216,8 +217,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       </div>
 
       {tab === 'cidade' ? <City onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }} /> : tab === 'oficio' ? (bonds ? <BancadaTab inv={inv} skills={skills} prov={prov} onInv={i2 => commit(i2, run)}
-        onSkills={commitSkills} onProv={p2 => { setProv(p2); saveProvenance(p2) }} diaJogado={bonds.dia} nivelForno={level}
-        onLembrar={(n, f) => commitBonds(lembrar(bonds, n, f))} /> : <p className="text-muted">Abrindo o ofício…</p>) : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) commitSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} /> : tab === 'pessoas' ? (
+        onSkills={commitSkills} onProv={p2 => { setProv(p2); return saveProvenance(p2) }} diaJogado={bonds.dia} nivelForno={level}
+        onLembrar={(n, f, dia) => commitBonds({ ...lembrar({ ...bonds, dia }, n, f), dia: bonds.dia })} onEvidencia={registrarEvidencia} /> : <p className="text-muted">Abrindo o ofício…</p>) : tab === 'bolsa' ? <Bag inv={inv} prov={prov} skills={skills} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} onChange={(i, p, k) => { commit(i, run); if (p !== prov) { setProv(p); saveProvenance(p) } if (k !== skills) commitSkills(k) }} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'casa' ? <Home inv={inv} prov={prov} skills={skills} onInv={i => commit(i, run)} onLembrar={(n, f) => { if (bonds) commitBonds(lembrar(bonds, n, f)) }} /> : tab === 'pessoas' ? (
         <Neighbors w={bonds} greet={greet} current={storyId}
           onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
           onChange={commitBonds} />

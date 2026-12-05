@@ -1,16 +1,16 @@
 // O forno na aba Ofício. O estado da encomenda não depende da montagem desta tela nem da rede;
 // pedido, ficha de preparo, opções, prova e resposta são conteúdo autoral do motor/casos.
 import { useEffect, useRef, useState } from 'react'
-import { logEvent } from '../../../lib/events'
+import { logEvent, type LearningEvent } from '../../../lib/events'
 import { count, type Inventory } from '../../../lib/rpg/items'
 import type { PilotLevel } from '../../../lib/rpg/pilot'
 import { WORLD_CATALOG, WORLD_NPCS, type Fala } from '../../../lib/rpg/stories'
 import { ENCOMENDAS } from '../../../lib/rpg/fornoCasos'
 import {
-  abrirEncomenda, assar, BONUS_AVENTAL, comparar, conferir, confirmarEntrega, CUSTO_REFAZER, desfechoNome,
+  abrirEncomenda, assar, BONUS_AVENTAL, comparar, conferir, CUSTO_REFAZER, desfechoNome,
   encomendasDoDia, escolher, entregar, fatoForno, fornadaCerta, lerPedido, nivelAjuda, operacaoForno, pagamento,
   pedirAjuda, provasDaFornada, recuperar, renovarForno, voltarAoForno,
-  type Encomenda, type AndamentoForno, type AlvoAjuda, type NivelAjuda, type Forno,
+  type Encomenda, type AndamentoForno, type AlvoAjuda, type NivelAjuda, type Forno, type ResultadoForno,
 } from '../../../lib/rpg/forno'
 import { gravarEfeitosForno, loadForno, saveForno } from '../../../lib/rpg/fornoSave'
 
@@ -18,8 +18,9 @@ interface Props {
   inv: Inventory
   dia: number
   nivel: PilotLevel
-  onInv: (inv: Inventory, c: Encomenda) => void
-  onLembrar: (npc: string, fato: string) => void
+  onInv: (inv: Inventory, c: Encomenda, resultado: ResultadoForno) => Promise<boolean>
+  onLembrar: (npc: string, fato: string, dia: number) => Promise<boolean>
+  onEvidencia: (e: LearningEvent) => void
 }
 const nomesEtapa: Record<AndamentoForno['etapa'], string> = {
   pedido: 'Ler pedido', escolher: 'Preparar', assar: 'Assar', assada: 'Fornada pronta',
@@ -35,21 +36,23 @@ function Texto({ fala, glosa }: { fala: Fala; glosa: boolean }) {
   </div>
 }
 
-export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
+export function FornoView({ inv, dia, nivel, onInv, onLembrar, onEvidencia }: Props) {
   const [f, setF] = useState<Forno | null>(null)
   const [msg, setMsg] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const entregando = useRef(false)
+  const montado = useRef(false)
   const foco = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     let vivo = true
+    montado.current = true
     loadForno().then(x => {
       if (!vivo) return
       const n = renovarForno(ENCOMENDAS, x, dia)
       setF(n)
       if (n !== x) void saveForno(n)
     })
-    return () => { vivo = false }
+    return () => { vivo = false; montado.current = false }
   }, [dia])
   const c = ENCOMENDAS.find(x => x.id === f?.ativa)
   const a = c && f?.andamento[c.id]
@@ -79,28 +82,38 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar }: Props) {
     setOcupado(true)
     setMsg('')
     const n = r.f.andamento[caso.id]
-    // Primeiro enfileira a intenção de entrega; depois carteira, memória, evidência. Se a página
+    // Primeiro grava a intenção de entrega; depois carteira, memória e evidência. Se a página
     // fechar entre documentos, a intenção não muda e "Retomar entrega" usa a mesma operação.
-    const escrita = saveForno(r.f)
     setF(r.f)
     try {
-      if (r.inv !== inv) onInv(r.inv, caso)
-      onLembrar(caso.cliente, fatoForno(caso, r.resultado.desfecho))
-      logEvent({
-        id: operacaoForno(r.f, caso, 'evidencia'),
-        kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg',
-        item: `forno/${caso.id}`, hints: n.ajudas.reduce((total, h) => total + h.nivel, 0),
-        meta: {
-          rpg: 'forno', tipo: r.resultado.evidencia, nivel: n.nivel,
-          desfecho: r.resultado.desfecho, tentativas: n.recuperou ? 2 : 1,
-          unidades: r.resultado.desfecho === 'ruim-entregue' ? '' : caso.unidades.join(','),
-        },
-      }, 'de')
-      await gravarEfeitosForno()
-      if (!await escrita) { setMsg('Ainda não foi possível registrar a entrega. Você pode retomar sem pagar ou receber duas vezes.'); return }
-      const final = confirmarEntrega(r.f, caso)
-      if (await saveForno(final)) setF(final)
-      else setMsg('A entrega ainda precisa ser confirmada no save. Retome com a mesma operação.')
+      const final = await gravarEfeitosForno(r.f, caso, async () => {
+        // Se saiu do forno enquanto a intenção gravava, retoma com o inventário atual ao voltar.
+        if (!montado.current) return false
+        // Mesmo se a operação já estiver aplicada em memória, a gravação anterior pode ter falhado.
+        const ok = await Promise.all([
+          onInv(r.inv, caso, r.resultado),
+          onLembrar(caso.cliente, fatoForno(caso, r.resultado.desfecho), r.resultado.dia),
+        ])
+        return ok.every(Boolean)
+      }, () => {
+        const e = logEvent({
+          id: operacaoForno(r.f, caso, 'evidencia'),
+          kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg',
+          item: `forno/${caso.id}`, hints: n.ajudas.reduce((total, h) => total + h.nivel, 0),
+          meta: {
+            rpg: 'forno', tipo: r.resultado.evidencia, nivel: n.nivel,
+            desfecho: r.resultado.desfecho, tentativas: n.recuperou ? 2 : 1,
+            unidades: r.resultado.desfecho === 'ruim-entregue' ? '' : caso.unidades.join(','),
+          },
+        }, 'de')
+        if (!e) return false
+        onEvidencia(e)
+        return true
+      })
+      if (final) setF(final)
+      else setMsg('Ainda não foi possível registrar a entrega. Você pode retomar sem pagar ou receber duas vezes.')
+    } catch {
+      setMsg('Ainda não foi possível registrar a entrega. Você pode retomar sem pagar ou receber duas vezes.')
     } finally {
       entregando.current = false
       setOcupado(false)
