@@ -1,5 +1,6 @@
 // Residentes de Freiburg (frente "calendário, festivais e cidade viva", DC-5 categorias de NPC, RPG-03).
-// Os âncoras (Brandt, Sommer, Keller…) têm histórias. Os residentes não têm quest: são a cidade em volta.
+// Os âncoras (Brandt, Sommer, Keller…) têm histórias fixas. Residentes são a cidade em volta;
+// o Diretor pode propor encontros ocasionais com eles pelo mesmo id, sem lhes dar quest permanente.
 // Cada um tem rotina (onde está a cada hora, pelo relógio do aparelho) e frases que o jogador ouve ao
 // passar, em alemão de verdade, com resumo em português. Em festival a conversa muda: no mercado de Natal
 // a florista vende ramos de pinheiro, na Fasnet o aposentado lembra quando corria de Narr.

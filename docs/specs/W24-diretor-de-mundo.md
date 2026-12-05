@@ -12,8 +12,15 @@ Fatia Freiburg de [RPG-08, 10, 21b, 22–26 e 28](../rpg-visao-backlog.md). Não
 - [x] Recibos `dir:<instância>:<chave>`, `applyOp`, `praticarChave`, `lembrar`, procedência e `logEvent` por língua; replay de recibo interrompido e réplica antiga sem duplicação. 30 dias de ausência não retiram patrimônio, skill ou memória de quem jogou.
 - [x] Visita seguinte abre ganchos maduros e mostra resolução de ofertas que ficaram para trás; aceitas não expiram; arquivadas/abandonadas retomáveis salvo prazo autoral explícito.
 - [x] Playtest local 05/12 → 06/12 (dois saves; €2 pela descrição; €1 + cartão pelo aviso; caderno reaparece). HUD 3D conferido (WebGL por software) e layout de celular. Capturas e script em [evidências #345](../evidencias/issue-345/); UI PT, alemão A0/B1 com glosa por ajuda. **Fatia apenas de**: outras regiões exigem autores/currículo/vozes próprios; nenhum dado linguístico cruza o namespace.
-- [x] Dois ciclos: implementar e validar o grafo → criticar/repassar alcance dos finais e recuperação de recibo; jogar no navegador → refinar cooldown, memória contextual, layout e repetir playtest.
+- [x] Dois ciclos de crítica registrados abaixo.
 - [ ] `npm run check && npm run build` (verificação final).
+
+**Ciclo 1 — núcleo.** Reuso de `quest.ts`, `validate.ts`, `items.ts` e `bonds.ts` → crítica: finais apenas estruturalmente alcançáveis e escrita dividida podem deixar estado inconsistente → refinamento: alcance real dos finais, recibo antes do patrimônio, replay e teste no store/log reais.
+
+**Ciclo 2 — jogo.** Reuso de Adventure/Challenge → crítica: oferta longa cortava a segunda opção, cooldown curto e gancho só decorativo → refinamento: cards lado a lado, cooldown de pessoa/lugar, memória do gesto anterior e rota de acesso inter-famílias; novo playtest completo, celular e HUD 3D.
+
+Repos extras: pesquisa de padrões e repertório externo é a parte t2 desta mesma missão; nesta espinha a base é o código existente do grafo, ledger, calendário e log W01, para não duplicar pesquisa nem inventar referências.
+
 - Fora desta parte: pesquisa/história e IDs `bib-*`/`fato-*` (t2/t3); demais famílias/Almanaque (t4/t5); LLM/SRS (t6); presença no mapa e playtest integrado (t7/t8); publicação/PR/merge só pelo orquestrador com autorização. As sementes são ficção original: não registram IDs de fonte inventados.
 
 ## Contrato de autoria (t4–t7)

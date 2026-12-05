@@ -8,7 +8,7 @@ import { FASNET_ID, FASNET_LINES, FASNET_MEMORIA, fasnetQuest } from './packs/fe
 import { WICHTEL_ID, WICHTEL_LINES, WICHTEL_MEMORIA, wichtelQuest } from './packs/festival-wichteln'
 import { NIKOLAUS_ID, NIKOLAUS_LINES, NIKOLAUS_MEMORIA, nikolausQuest } from './packs/festival-nikolaus'
 import { RESIDENTES, ouvidos, paradeiroResidente } from './residentes'
-import { VISITANTES_MUNDO, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
+import { PACKS, VISITANTES_MUNDO, WORLD_CATALOG, WORLD_NPCS, storyOf } from './stories'
 import { validate } from './validate'
 import { options, restaurar, start, step, type Ctx } from './quest'
 import { emptyInventory, type Inventory } from './items'
@@ -359,7 +359,12 @@ describe('residentes da cidade', () => {
   it('têm id próprio, rotina em lugares conhecidos e nunca somem', () => {
     for (const r of RESIDENTES) {
       expect(r.id.startsWith('cidade-res-'), r.id).toBe(true)
-      expect(WORLD_NPCS[r.id], r.id).toBeFalsy()
+      // DC-5: continuam residentes (não ganham história fixa), mas o Diretor pode propor
+      // encontros ocasionais com eles. O elenco precisa usar o MESMO id e identidade.
+      if (WORLD_NPCS[r.id]) {
+        expect(WORLD_NPCS[r.id], r.id).toEqual({ nome: r.nome, papel: r.papel, lingua: 'de' })
+        expect(PACKS.filter(p => p.npcs[r.id]).map(p => p.id), r.id).toEqual(['diretor'])
+      }
       expect(r.rotina.npc).toBe(r.id)
       for (const b of r.rotina.blocos) expect(LUGARES[b.lugar], `${r.id}: ${b.lugar}`).toBeTruthy()
       for (let h = 0; h < 24; h++) expect(LUGARES[paradeiroResidente(r.id, D(2026, 12, 5, h))!.lugar.id]).toBeTruthy()
