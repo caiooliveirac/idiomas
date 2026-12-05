@@ -1,6 +1,6 @@
 # Art Bible · Stylized Diorama RPG (D-105)
 
-Versão 1, 05/12/2026. Direção escolhida: **A · diorama pintado** (`docs/arte/conceitos/A-diorama-pintado.jpg`). Alternativas B (livro ilustrado) e C (miniatura de brinquedo) ficam na mesma pasta como registro. Se o Caio trocar de alternativa, só esta página e a paleta mudam; as regras de processo continuam.
+Versão 2, 05/12/2026 (tetos subidos). Direção escolhida: **A · diorama pintado** (`docs/arte/conceitos/A-diorama-pintado.jpg`). Alternativas B (livro ilustrado) e C (miniatura de brinquedo) ficam na mesma pasta como registro. Se o Caio trocar de alternativa, só esta página e a paleta mudam; as regras de processo continuam.
 
 A prova é a praça jogável no site (idiomas.mnrs.com.br), não este documento.
 
@@ -12,7 +12,22 @@ Uma praça de Freiburg ao fim da tarde, pintada à mão, vista de cima como uma 
 
 1. **Uma linguagem por cena.** Na praça nada fotográfico convive com nada pintado. Asset que não segue esta bíblia sai da praça (vai para fallback) em vez de ficar "por enquanto".
 2. **Riqueza vem de luz, cor e forma, não de foto.** Textura fotográfica esticada é sempre borrada de perto. Cor chapada com gradiente, pincelada e AO assado fica nítida em qualquer resolução.
-3. **Sem medo de geometria.** Desempenho não é a restrição hoje (o jogo roda bem no telefone do Caio). Não decimar modelos do Meshy por precaução; medir no aparelho real e só cortar onde a medição mandar.
+3. **Sem medo de geometria.** Desempenho não é a restrição hoje (o jogo roda bem no telefone do Caio, e ele aceita o jogo um pouco mais lento se ficar muito melhor, 05/12). Não decimar modelos do Meshy por precaução; medir no aparelho real e só cortar onde a medição mandar.
+
+### Tetos (v2, 05/12/2026: carta branca do Caio)
+
+| Asset | Triângulos | Textura |
+|---|---|---|
+| Morador comum | até 30 mil | 2K |
+| Jogador e personagens principais | até 60 mil | 4K |
+| Fachada comum (kit) | até 20 mil | atlas 2K por kit |
+| Prédio-marco (Bäckerei, Gasthaus, Apotheke, Bibliothek, fonte, Münster) | até 80 mil | 4K |
+| Objeto de cena | até 3 mil | 1K a 2K |
+
+- Perfil Alto é o padrão no computador: resolução nativa ou supersampling, sombra 4096, AO em tela, bloom, profundidade de campo leve.
+- Luz pré-calculada (lightmap/AO assado no Blender) nos prédios e no chão, por cima da luz em tempo real.
+- O celular usa o mesmo asset; só o pós-processamento fica mais leve se a medição pedir.
+- Texturas em KTX2 e malhas em meshopt para carregar rápido, não para ficarem menores na tela.
 
 ## 3. Paleta
 
@@ -66,7 +81,7 @@ Saturação média, valores claros na luz e frios na sombra. Preto puro e branco
 - Silhueta diz a profissão: avental e touca do padeiro, chapéu e cesta da feirante, bengala e cachorro do senhor.
 - Roupa com 2 ou 3 cores da paleta. Nada de pele com poro nem fio de cabelo.
 - Um esqueleto base compartilhado (rig do Meshy) e uma biblioteca de animações compartilhada.
-- Orçamento: morador comum 10 a 20 mil triângulos, personagem principal e jogador até 30 mil, textura 2K. Não reduzir a 1K.
+- Orçamento: ver os tetos da §2. Não reduzir textura a 1K.
 - Modelo de prompt do Meshy (substitui o fotorrealista de `meshy-npcs.json`):
   - `prompt`: "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 4 heads tall, big expressive eyes, soft simple shapes, {papel e roupa}, colors {2 ou 3 hex da paleta}, A-pose, full body"
   - `texture_prompt`: "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail"
