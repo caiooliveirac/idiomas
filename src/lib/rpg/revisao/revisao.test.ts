@@ -11,7 +11,11 @@ import { abrirEncontro, carregarRevisao, fecharEncontro, finalizarEncontro, pedi
 import { app, defaultGlobal, defaultProfile, L, queueFor, saveCard, day, type LangData } from '../../../state'
 import { rateCard } from '../../../views/reviewCore'
 import * as db from '../../store'
-import { readEvents, type LearningEvent } from '../../events'
+import { readEvents, logEvent, reviewEvent, type LearningEvent } from '../../events'
+import { FICHAS_FREIBURG } from '../packs/objetos-freiburg'
+import { FICHAS_LANTERNA } from '../packs/lanterna'
+import { novoCard } from '../inventario/termos'
+import { exporTermos } from '../inventario/revisao'
 
 // Relógio local do mundo, sábado de manhã com feira e mercado de Natal abertos.
 const NOW = new Date(2026, 11, 5, 11).getTime()
@@ -324,5 +328,99 @@ describe('persistência e integração real com rateCard / W01', () => {
     await abrirEncontro(e)
     await finalizarEncontro('de', e.key, 'die Tasse', 'ditado')
     expect((await reviews())[0]).toMatchObject({ grade: 3, modality: 'speak', meta: { itemEvocado: 'tasse', origemEvento: 'weihnachtsmarkt', npc: 'toni-wehrle', entrada: 'ditado' } })
+  })
+
+  it('cards do inventário (novos e legados com glosa PT em card.de) não vazam resposta nem falam português no TTS alemão', () => {
+    const todas = { ...FICHAS_FREIBURG, ...FICHAS_LANTERNA }
+    const horarios = [NOW, new Date(2026, 11, 5, 19).getTime()]
+    let casados = 0
+    for (const [itemId, ficha] of Object.entries(todas)) {
+      for (const termo of ficha.termos) {
+        const fonte = { itemId, nome: ficha.nome || itemId, lingua: 'de', lugar: 'Freiburg' }
+        const prov = { [itemId]: { quando: '2026-12-01', lugar: 'Weihnachtsmarkt · Rathausplatz', regiao: 'de-altstadt', quest: 'lojas-freiburg', titulo: 'Lojas', evento: 'weihnachtsmarkt', com: 'toni-wehrle' } }
+        const novo = { ...card('inv-' + termo.lema, termo.lema, ''), ...novoCard(termo, fonte, NOW - 10 * DAY), id: 'inv-' + termo.lema, domain: 'rpg', source: 'rpg:item:' + itemId }
+        const legado: Card = { ...novo, de: termo.glosa, pt: termo.traducao }
+        for (const variante of [novo, legado]) {
+          for (const nivel of ['A1', 'B1'] as const) {
+            for (const hora of horarios) {
+              const e = encontrosPara('de', [variante], hora, { nivel, bonds: emptyWorld(), prov })[0]
+              if (!e) continue
+              casados++
+              const visivel = [e.cena.fala, e.cena.glosa || '', e.cena.motivo, e.cena.acao, e.cena.pedido, e.cena.pistas[0], e.cena.pistas[1], e.lugar, e.rotina, WORLD_NPCS[e.npc].nome, WORLD_NPCS[e.npc].papel].join(' ')
+              expect(revelaAlvo(visivel, e.cena.formas, 'de'), `${itemId}/${termo.lema}/${nivel}`).toBe(false)
+              // A fala alemã (também enviada ao TTS) jamais inclui a glosa em português do termo.
+              expect(e.cena.fala.toLowerCase(), `${itemId}/${termo.lema}/${nivel}`).not.toContain(termo.glosa.toLowerCase())
+              expect(e.cena.motivo).not.toContain('Ele lembra')
+              expect(e.cena.motivo).toContain('01/12/2026')
+            }
+          }
+        }
+      }
+    }
+    expect(casados).toBeGreaterThan(10)
+  })
+
+  it('documento adulterado do servidor/sync não decide nota, não aceita Easy nem escreve fora de l-<lang>/…', async () => {
+    const e = await abrir()
+    const salvo = await db.get<any>(caminho('de'))
+    // Adultera formas aceitas no documento persistido para tentar aprovar resposta errada como Good.
+    salvo.sessao.encontro.cena.formas = ['errado', 'das Brot']
+    await db.setNow(caminho('de'), salvo)
+    const d = await finalizarEncontro('de', e.key, 'errado')
+    expect(d.estado.sessao?.resultado).toMatchObject({ grade: 1, correta: false, independente: false })
+    expect((await reviews())[0]).toMatchObject({ grade: 1, meta: { correta: false, independente: false } })
+    // Resultado inválido (Easy=4), cardId com travessia ou campos ausentes são descartados por limpar().
+    const comEasy = { ...salvo, sessao: { ...salvo.sessao, resultado: { grade: 4, correta: true, independente: true, correcao: 'das Brot' }, finalizadoEm: NOW } }
+    expect(limpar('de', comEasy, NOW).sessao?.resultado).toBeUndefined()
+    const travessia = { ...salvo, sessao: { ...salvo.sessao, encontro: { ...salvo.sessao.encontro, cardId: '../global', key: `../global:${e.due}` } } }
+    expect(limpar('de', travessia, NOW).sessao).toBeUndefined()
+    // Idioma inválido não grava fora de l-<lang>/…
+    const chavesAntes = new Set(ls.keys())
+    expect(() => caminho('../global')).toThrow()
+    expect(await carregarRevisao('../global')).toMatchObject({ historico: [] })
+    await expect(abrirEncontro({ ...e, lang: '../global' })).rejects.toThrow()
+    await finalizarEncontro('../global', e.key, 'Brot')
+    expect([...ls.keys()].filter(k => !chavesAntes.has(k))).toEqual([])
+  })
+
+  it('corrida entre abas: revisão direta já no log impede segunda nota mesmo se o card salvo ainda estiver defasado', async () => {
+    const e = await abrir()
+    const c = L('de').cards[0]
+    // Simula outra aba que já gravou o evento W01 na fila local enquanto a escrita remota do card ainda não chegou.
+    const depoisDireta = { ...c, reps: (c.reps || 0) + 1, last: NOW + 1000, due: NOW + 10 * DAY }
+    logEvent(reviewEvent(c, depoisDireta, 3, NOW + 1000, 0.9, { src: 'cards' }), 'de')
+    const d = await finalizarEncontro('de', e.key, 'Brot')
+    expect(d.estado.sessao).toBeUndefined()
+    expect(await reviews()).toHaveLength(1)
+    expect((await reviews())[0].src).toBe('cards')
+    expect(c.reps).toBe(3)
+  })
+
+  it('consultar a ficha do objeto em Pessoas durante um pedido impede produção independente (Again)', async () => {
+    const pfand = FICHAS_FREIBURG.tasse.termos.find(t => t.lema === 'Pfand')!
+    const fonte = { itemId: 'tasse', nome: 'die Glühweintasse', lingua: 'de', lugar: 'Weihnachtsmarkt' }
+    const c: Card = { ...card('pfand', 'Pfand', pfand.glosa), ...novoCard(pfand, fonte, NOW - 10 * DAY), id: 'pfand', domain: 'rpg', source: 'rpg:item:tasse' }
+    L('de').cards = [c]; await saveCard(c, 'de'); await db.idle()
+    const e = conv(c, { ...ctx, prov: { tasse: { quando: '2026-12-01', lugar: 'Rathausplatz', regiao: 'de-altstadt', quest: 'lojas-freiburg', titulo: 'Natal', evento: 'weihnachtsmarkt', com: 'toni-wehrle' } } })
+    await abrirEncontro(e)
+    exporTermos('de', FICHAS_FREIBURG.tasse.termos, fonte)
+    const d = await finalizarEncontro('de', e.key, 'Pfand')
+    expect(d.estado.sessao?.resultado).toMatchObject({ grade: 1, correta: true, independente: false })
+    expect((await reviews())[0]).toMatchObject({ grade: 1, meta: { consultouFonte: true, respostaRevelada: true, independente: false } })
+  })
+
+  it('mesma palavra (Tasse/tasse) com mesmo id em de e fr mantém cartas e evidências isoladas', async () => {
+    const deTasse = card('homografo', 'Tasse', 'caneca', { source: 'rpg:item:tasse' })
+    const frTasse = card('homografo', 'tasse', 'xícara', { source: 'rpg:item:tasse' })
+    L('de').cards = [deTasse]; L('fr').cards = [frTasse]
+    await saveCard(deTasse, 'de'); await saveCard(frTasse, 'fr'); await db.idle()
+    const frAntes = JSON.parse(JSON.stringify(frTasse))
+    const e = conv(deTasse, { ...ctx, prov: { tasse: { quando: '2026-12-01', lugar: 'Rathausplatz', regiao: 'de-altstadt', quest: 'lojas-freiburg', titulo: 'Natal', evento: 'weihnachtsmarkt', com: 'toni-wehrle' } } })
+    await abrirEncontro(e)
+    await finalizarEncontro('de', e.key, 'Tasse')
+    expect((await reviews())).toHaveLength(1)
+    expect(await readEvents('fr')).toEqual([])
+    expect(L('fr').cards[0]).toEqual(frAntes)
+    expect(await db.get('l-fr/cards/homografo')).toEqual(frAntes)
   })
 })

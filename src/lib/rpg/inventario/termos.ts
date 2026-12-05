@@ -41,7 +41,9 @@ export function novoCard(t: Termo, f: FonteTermo, agora: number): Partial<Card> 
   const x = contexto(t, f, agora)
   const i = t.frase.indexOf(t.forma)
   const front = i < 0 ? `**${t.forma}** · ${t.frase}` : `${t.frase.slice(0, i)}**${t.forma}**${t.frase.slice(i + t.forma.length)}`
-  return { lemma: t.lema, word: t.forma, front, de: t.glosa, pt: t.traducao, ctx: fichaContexto(x) }
+  // `pt` é o sentido do termo em português (usado em Cards e nos encontros); `ctx.tr` guarda
+  // a tradução da frase inteira; `de` é definição no idioma-alvo (nunca glosa em português).
+  return { lemma: t.lema, word: t.forma, front, de: '', pt: t.glosa, ctx: fichaContexto(x) }
 }
 
 /** Não substitui o front, fonte original ou qualquer campo de memória. Conserva o

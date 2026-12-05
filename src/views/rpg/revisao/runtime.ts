@@ -9,10 +9,11 @@ import { PERFIS, disponivel } from '../../../lib/rpg/revisao/perfis'
 import { cardVinculadoAoMomento, momentoCurado, type Encontro } from '../../../lib/rpg/revisao/adaptador'
 import { loadRun } from '../../../lib/rpg/save'
 import { storyOf } from '../../../lib/rpg/stories'
-import type { Entrada } from '../../../lib/rpg/revisao/avaliar'
+import { LANTERNA_TERMOS } from '../../../lib/rpg/packs/lanterna'
+import { formasAceitas, normalizar, type Entrada } from '../../../lib/rpg/revisao/avaliar'
 import { norm, tokenize } from '../../../lib/text'
 import {
-  caminho, limpar, iniciar, pista, reconhecer, sair, concluirSessao, mesmoVencimento,
+  caminho, langValido, limpar, vazio, iniciar, pista, reconhecer, sair, concluirSessao, mesmoVencimento,
   reviewId, restaurarFeedback, evidencia, metaExposicao, type EstadoRevisao, type Sessao, type TipoExposicao,
 } from '../../../lib/rpg/revisao/registro'
 
@@ -62,18 +63,26 @@ async function momentoAtivo(e: Encontro) {
   return !run.terminada && run.no === m.no
 }
 
+const jaRevisadoNoLog = (e: Encontro, historico: readonly LearningEvent[]) =>
+  historico.some(ev => ev.lang === e.lang && ev.kind === 'review' && ev.item === e.cardId && (ev.id === reviewId(e) || ev.t > (e.last ?? 0)))
+
 export async function carregarRevisao(lang: string): Promise<DadosRevisao> {
+  if (!langValido(lang)) return { estado: vazio(lang, Date.now()), historico: [] }
   const [raw, historico] = await Promise.all([db.get(caminho(lang)), readEvents(lang)])
   let estado = restaurarFeedback(limpar(lang, raw, Date.now()), historico)
-  // Card apagado, suspenso, editado na agenda ou avaliado direto: não cobrar a cena antiga.
+  // Card apagado, suspenso, editado na agenda ou avaliado direto (inclusive em outra aba): não cobrar a cena antiga.
   if (estado.sessao) {
     const e = estado.sessao.encontro, c = cardAtual(e)
-    if (!await momentoAtivo(e) || (!estado.sessao.resultado && (!mesmoVencimento(e, c, Date.now()) || !cardVinculadoAoMomento(c, e)))) estado = sair(estado)
+    if (!await momentoAtivo(e) || (!estado.sessao.resultado && (!mesmoVencimento(e, c, Date.now()) || !cardVinculadoAoMomento(c, e) || jaRevisadoNoLog(e, historico)))) estado = sair(estado)
   }
   const s = estado.sessao
-  if (s?.encontro.momento && !s.resultado && !s.consultouFonte
-    && historico.some(ev => ev.kind === 'encounter' && ev.t >= s.shownAt && (ev.src.startsWith('rpg:item:') || ev.src === 'rpg:diario') && ev.items?.includes(norm(s.encontro.cena.alvo)))) {
-    estado = { ...estado, sessao: { ...s, consultouFonte: true } }
+  if (s && !s.resultado && !s.consultouFonte) {
+    const alvoNorm = norm(s.encontro.cena.alvo)
+    const formasNorm = new Set(s.encontro.cena.formas.map(f => normalizar(f, lang)).filter(Boolean))
+    if (historico.some(ev => ev.kind === 'encounter' && ev.t >= s.shownAt && (ev.src.startsWith('rpg:item:') || ev.src === 'rpg:diario')
+      && ev.items?.some(it => it === alvoNorm || formasNorm.has(normalizar(it, lang))))) {
+      estado = { ...estado, sessao: { ...s, consultouFonte: true } }
+    }
   }
   return { estado, historico }
 }
@@ -93,10 +102,11 @@ function exposicao(s: Sessao, tipo: TipoExposicao) {
 }
 
 export function abrirEncontro(e: Encontro): Promise<DadosRevisao> {
+  if (!langValido(e.lang)) return Promise.reject(new EncontroIndisponivel('Idioma inválido.'))
   return serial(e.lang, async () => {
     const d = await carregarRevisao(e.lang)
     if (d.estado.sessao?.encontro.key === e.key && d.estado.sessao.encontro.momento?.id === e.momento?.id) return d // retomada, não reinicia pistas
-    if (d.historico.some(ev => ev.id === reviewId(e)) || !await vigente(e)) throw new EncontroIndisponivel('Este pedido não está mais pendente. Você pode revisar direto.')
+    if (jaRevisadoNoLog(e, d.historico) || !await vigente(e)) throw new EncontroIndisponivel('Este pedido não está mais pendente. Você pode revisar direto.')
     if (e.momento) {
       if (!await momentoAtivo(e)) throw new EncontroIndisponivel('A conversa já seguiu. A revisão direta continua disponível.')
     } else {
@@ -115,6 +125,7 @@ export function abrirEncontro(e: Encontro): Promise<DadosRevisao> {
 // Pista/recusa não precisam consultar todos os lotes de eventos. Lê apenas o pequeno
 // documento de interação; a conclusão é que revalida o card e o histórico.
 async function alterar(lang: string, key: string, f: (x: EstadoRevisao) => EstadoRevisao): Promise<EstadoRevisao> {
+  if (!langValido(lang)) return vazio(lang, Date.now())
   return serial(lang, async () => {
     const atual = limpar(lang, await db.get(caminho(lang)), Date.now())
     if (atual.sessao?.encontro.key !== key) return atual
@@ -131,20 +142,41 @@ export const escolherReconhecimento = (lang: string, key: string) => alterar(lan
 export const fecharEncontro = (lang: string, key: string) => alterar(lang, key, sair)
 
 export async function finalizarEncontro(lang: string, key: string, resposta: string, entrada: Entrada = 'texto'): Promise<DadosRevisao> {
+  if (!langValido(lang)) return { estado: vazio(lang, Date.now()), historico: [] }
   return serial(lang, async () => {
     const d = await carregarRevisao(lang)
     const s = d.estado.sessao
     if (!s || s.encontro.key !== key) return d
     if (s.resultado) { await guardar(d.estado); return d } // duplo clique/retry/reload
     const c = await vigente(s.encontro)
-    if (!c) {
+    if (!c || jaRevisadoNoLog(s.encontro, d.historico)) {
       const estado = sair(d.estado); await guardar(estado)
       return { ...d, estado }
     }
     if (!resposta.trim() && s.pistas !== 3) throw new EncontroIndisponivel('Dê uma resposta ou peça mais uma pista.')
     if (resposta.length > 300) throw new EncontroIndisponivel('Responda somente com o termo pedido (até 300 caracteres).')
+    // Recalcula o gabarito a partir do card local / pack curado: um documento sincronizado
+    // do servidor em l-<lang>/rpg/revisao jamais pode alterar formas aceitas nem decidir nota.
+    const curado = s.encontro.momento ? momentoCurado(s.encontro.momento) : undefined
+    const alvoAutoritario = curado ? LANTERNA_TERMOS.find(t => t.id === curado.termo)!.forma : c.lemma.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
+    const formasAutoritarias = curado ? [...curado.aceita] : formasAceitas(c, lang)
+    const seguro: EstadoRevisao = {
+      ...d.estado,
+      sessao: {
+        ...s,
+        encontro: {
+          ...s.encontro,
+          cena: {
+            ...s.encontro.cena,
+            alvo: alvoAutoritario,
+            formas: formasAutoritarias,
+            ...(curado ? { reconhecimentoAceita: [...curado.reconhecimento.aceita] } : { reconhecimentoAceita: undefined }),
+          },
+        },
+      },
+    }
     const t = Date.now()
-    const estado = concluirSessao(d.estado, resposta, t)
+    const estado = concluirSessao(seguro, resposta, t)
     const feito = estado.sessao!, r = feito.resultado!
     const escolha = s.modo === 'reconhecimento'
     const canal = escolha ? 'escolha' : entrada === 'ditado' ? 'ditado' : 'texto'

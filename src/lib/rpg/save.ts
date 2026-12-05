@@ -15,9 +15,9 @@ export const questPath = (id: string) => `rpg/quest-${id}`
 
 export function cleanInventory(x: unknown): Inventory {
   const v = x as Inventory | null
-  if (!v || typeof v !== 'object' || typeof v.items !== 'object' || !Array.isArray(v.ops)) return emptyInventory()
+  if (!v || typeof v !== 'object' || !v.items || typeof v.items !== 'object' || Array.isArray(v.items) || !Array.isArray(v.ops)) return emptyInventory()
   const items: Record<string, number> = {}
-  for (const [k, n] of Object.entries(v.items)) if (typeof n === 'number' && n > 0) items[k] = Math.floor(n)
+  for (const [k, n] of Object.entries(v.items)) if (typeof n === 'number' && Number.isFinite(n) && n > 0) items[k] = Math.floor(n)
   return { items, ops: v.ops.filter(o => typeof o === 'string') }
 }
 

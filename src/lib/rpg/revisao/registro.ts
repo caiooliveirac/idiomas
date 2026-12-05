@@ -2,13 +2,18 @@
 // e chama o reviewCore; o histórico durável de evidências é o log W01, não este documento.
 import { DAY, dayNo, type Card } from '../../fsrs'
 import type { LearningEvent, EventInput } from '../../events'
+import { LANGS } from '../../languages'
 import { WORLD_NPCS } from '../stories'
 import type { Encontro } from './adaptador'
 import { avaliar, normalizar, type Pistas, type Entrada, type Resultado, type Modo } from './avaliar'
 
 export const MAX_NPC = 3
 export const MAX_DIA = 6
-export const caminho = (lang: string) => `l-${lang}/rpg/revisao`
+export const langValido = (lang: string) => LANGS.some(l => l.code === lang)
+export const caminho = (lang: string) => {
+  if (!langValido(lang)) throw new Error(`idioma inválido: ${lang}`)
+  return `l-${lang}/rpg/revisao`
+}
 export const chave = (c: Pick<Card, 'id' | 'due'>) => `${c.id}:${c.due}`
 
 export type Estagio = 'apresentado' | 'compreendido' | 'recuperado' | 'automatizado'
@@ -32,16 +37,41 @@ export interface EstadoRevisao {
 
 export const vazio = (lang: string, agora: number): EstadoRevisao => ({ v: 1, lang, dia: dayNo(agora), visitas: [] })
 
+const MODALIDADES = new Set(['pedido-falado', 'pedido-escrito', 'identificar', 'descrever', 'compra-entrega', 'escuta'])
+const ID_SEGURO = /^[A-Za-z0-9_.-]+$/
+const idSeguro = (s: unknown): s is string => typeof s === 'string' && s.length > 0 && s.length <= 180 && ID_SEGURO.test(s) && s !== '.' && s !== '..'
+const strArray = (x: unknown, max = 50): x is string[] => Array.isArray(x) && x.length <= max && x.every(v => typeof v === 'string')
+const resultadoValido = (r: unknown, finalizadoEm: unknown): r is Resultado => !!r && typeof r === 'object'
+  && [1, 2, 3].includes((r as Resultado).grade)
+  && typeof (r as Resultado).correta === 'boolean'
+  && typeof (r as Resultado).independente === 'boolean'
+  && typeof (r as Resultado).correcao === 'string'
+  && typeof finalizadoEm === 'number' && Number.isFinite(finalizadoEm)
+
 export function limpar(lang: string, raw: unknown, agora: number): EstadoRevisao {
+  if (!langValido(lang)) return vazio(lang, agora)
   const x = raw as EstadoRevisao | null
   if (!x || x.v !== 1 || x.lang !== lang || !Array.isArray(x.visitas)) return vazio(lang, agora)
   const s = x.sessao, e = s?.encontro
-  const sessao = s && e?.lang === lang && WORLD_NPCS[e.npc]?.lingua === lang
-    && typeof e.cardId === 'string' && Number.isFinite(e.due) && e.key === chave({ id: e.cardId, due: e.due })
+  const sessaoValida = !!(s && e?.lang === lang && WORLD_NPCS[e.npc]?.lingua === lang
+    && idSeguro(e.cardId) && Number.isFinite(e.due) && e.key === chave({ id: e.cardId, due: e.due })
+    && (e.last === undefined || Number.isFinite(e.last)) && typeof e.reps === 'number' && Number.isFinite(e.reps) && e.reps >= 0
+    && typeof e.lugar === 'string' && typeof e.lugarId === 'string' && typeof e.rotina === 'string'
+    && typeof e.cefr === 'string' && e.cefr.length > 0 && typeof e.pontos === 'number' && Number.isFinite(e.pontos) && strArray(e.motivos)
     && Number.isFinite(s.shownAt) && [0, 1, 2, 3].includes(s.pistas)
-    && (s.modo === 'producao' || (s.modo === 'reconhecimento' && !!e.cena?.opcoes?.length))
-    && typeof e.cena?.alvo === 'string' && Array.isArray(e.cena.formas) && e.cena.pistas?.length === 3
-    ? s : undefined
+    && e.cena && MODALIDADES.has(e.cena.modalidade) && (e.cena.nivel === 'A0/A1' || e.cena.nivel === 'B1')
+    && typeof e.cena.motivo === 'string' && typeof e.cena.fala === 'string' && typeof e.cena.acao === 'string'
+    && typeof e.cena.pedido === 'string' && typeof e.cena.alvo === 'string' && typeof e.cena.sucesso === 'string' && typeof e.cena.reparo === 'string'
+    && strArray(e.cena.formas) && e.cena.formas.length > 0 && strArray(e.cena.pistas, 3) && e.cena.pistas.length === 3
+    && (e.cena.opcoes === undefined || strArray(e.cena.opcoes, 10))
+    && (e.cena.reconhecimentoAceita === undefined || strArray(e.cena.reconhecimentoAceita, 10))
+    && (s.modo === 'producao' || (s.modo === 'reconhecimento' && !!e.cena.opcoes?.length)))
+  // Resultado vindo do banco/sync sem formato válido (ex.: Easy=4 ou objeto corrompido) é descartado;
+  // se a revisão já estiver no log W01, restaurarFeedback recompõe o recibo.
+  const sessao: Sessao | undefined = !sessaoValida ? undefined
+    : s!.resultado === undefined ? s
+    : resultadoValido(s!.resultado, s!.finalizadoEm) ? s
+    : { encontro: s!.encontro, shownAt: s!.shownAt, pistas: s!.pistas, modo: s!.modo, ...(s!.consultouFonte ? { consultouFonte: true } : {}) }
   const visitas = x.visitas.filter(v => v && typeof v.key === 'string' && WORLD_NPCS[v.npc]?.lingua === lang).slice(0, MAX_DIA)
   // Uma cena aberta que atravessa a madrugada conta também no dia de retomada.
   return { v: 1, lang, dia: dayNo(agora), visitas: x.dia === dayNo(agora) ? visitas
@@ -117,7 +147,7 @@ export function contextoMeta(e: Encontro, agora: number): Meta {
     ...(e.momento ? { momento: e.momento.id, quest: e.momento.quest, no: e.momento.no,
       termo: e.momento.termo, fonteCena: e.momento.fonteCena, criterio: e.momento.criterio } : {}),
     encontro: e.key, alvo: e.cena.alvo, npc: e.npc, lugar: e.lugarId, where: 'npc:' + e.npc,
-    modalidade: e.cena.modalidade, cefrCena: e.cena.nivel, dificuldade: e.dificuldade ?? e.cefr,
+    modalidade: e.cena.modalidade, cefrCena: e.cena.nivel, dificuldade: typeof e.dificuldade === 'number' && Number.isFinite(e.dificuldade) ? e.dificuldade : e.cefr,
     itemEvocado: e.cena.item?.id || '', origemEvento: e.cena.item?.origem.evento || '',
     origemQuest: e.cena.item?.origem.quest || '', origemLugar: e.cena.item?.origem.lugar || '',
     origemData: e.cena.item?.origem.quando || '', ...(e.cena.item?.posseAtual !== undefined ? { posseAtual: e.cena.item.posseAtual } : {}), timestamp: agora,

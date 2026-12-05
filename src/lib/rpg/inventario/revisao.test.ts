@@ -41,7 +41,7 @@ describe('revisão contextual de objetos', () => {
     expect(adicionarTermo('de', pfand, f, true).estado).toBe('existente')
     expect(app.data.de.cards).toHaveLength(1)
     const c = app.data.de.cards[0]
-    expect(c).toMatchObject({ lemma: 'Pfand', source: 'rpg:item:tasse', domain: 'rpg', state: 'new', ctx: { tr: pfand.traducao, src: 'die Glühweintasse · Weihnachtsmarkt' } })
+    expect(c).toMatchObject({ lemma: 'Pfand', de: '', pt: pfand.glosa, source: 'rpg:item:tasse', domain: 'rpg', state: 'new', ctx: { tr: pfand.traducao, src: 'die Glühweintasse · Weihnachtsmarkt' } })
     expect(c.ctx?.why?.length).toBeGreaterThan(0)
     expect(c.due).toBeUndefined()
     expect(c.S).toBeUndefined()
@@ -99,5 +99,33 @@ describe('revisão contextual de objetos', () => {
     // Dados corrompidos de uma versão antiga não entram na tela.
     await put(HIST_PATH, [null, ...h, h[0]])
     expect(await loadHistorico()).toHaveLength(1)
+  })
+  it('recusa idioma inválido ou travessia de caminho; nunca escreve fora de l-<lang>/…', async () => {
+    await flushEvents(); await idle()
+    const antes = new Set(memoria.keys())
+    for (const bad of ['../global', 'de/../../global', 'xx', '']) {
+      const fonteBad: FonteTermo = { itemId: 'tasse', nome: 'Tasse', lingua: bad }
+      exporTermos(bad, [pfand], fonteBad)
+      expect(adicionarTermo(bad, pfand, fonteBad)).toBeUndefined()
+      expect(adicionarTermos(bad, [pfand], fonteBad)).toEqual([])
+    }
+    await flushEvents(); await idle()
+    const novas = [...memoria.keys()].filter(k => !antes.has(k))
+    expect(novas).toEqual([])
+  })
+  it('mesma palavra (Tasse/tasse) em de e fr não divide carta nem evidência', async () => {
+    const tasseDe = { lema: 'Tasse', forma: 'Tasse', sentido: 'recipiente-de', frase: 'Die Tasse ist warm.', traducao: 'A caneca está quente.', glosa: 'caneca' }
+    const tasseFr = { lema: 'tasse', forma: 'tasse', sentido: 'recipiente-fr', frase: 'La tasse est chaude.', traducao: 'A xícara está quente.', glosa: 'xícara' }
+    expect(adicionarTermo('de', tasseDe, { itemId: 'tasse', nome: 'die Tasse', lingua: 'de' })?.estado).toBe('novo')
+    expect(adicionarTermo('fr', tasseFr, { itemId: 'tasse', nome: 'la tasse', lingua: 'fr' })?.estado).toBe('novo')
+    await flushEvents(); await idle()
+    const deCard = (await list<Card>('l-de/cards')).find(c => c.lemma === 'Tasse')!
+    const frCard = (await list<Card>('l-fr/cards')).find(c => c.lemma === 'tasse')!
+    expect(deCard).toBeDefined()
+    expect(frCard).toBeDefined()
+    expect(deCard.pt).toBe('caneca')
+    expect(frCard.pt).toBe('xícara')
+    expect((await readEvents('de')).every(e => e.lang === 'de')).toBe(true)
+    expect((await readEvents('fr')).every(e => e.lang === 'fr')).toBe(true)
   })
 })
