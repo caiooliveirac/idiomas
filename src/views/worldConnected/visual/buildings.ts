@@ -342,7 +342,7 @@ function around(x: number, y: number, z: number, yaw = 0) {
 }
 
 function ogival(out: Part[], detail: Part[], at: XYZ, width: number, h: number, frameColor: string | T.Color,
-  fill: string | null, yaw = 0, rim = .15, tracery = false) {
+  fill: string | T.Color | null, yaw = 0, rim = .15, tracery = false) {
   const point = around(...at, yaw), outer = ogive(width, h), inner = ogive(width, h, rim)
   // A face de fundo pode ser omitida: a arcada do salão tem um vão visual real.
   const triangles: XYZ[] = [], border: XYZ[] = [], bevel: XYZ[] = []
@@ -686,14 +686,15 @@ function arcadedHall(lot: RegionLot, seed: number): BuildingDesign {
     const x = (i-1.5)*w*.16
     ogival(body, detail, [x,4.03,z+.03], 1.20,2.20,trim, glass,0,.13,true)
     // Quatro nichos/figuras estilizados dos Habsburgo, sem escultura importada.
-    const nicheX = (i-1.5)*w*.185 + .43
-    box(body,[nicheX,3.82,z+.14],[.32,.17,.32],trim)
-    round(body,[nicheX,4.10,z+.19],[.12,.43,.13],tint(trim,.96),shapes.taper)
-    round(body,[nicheX,4.38,z+.19],[.11,.12,.11],trim,shapes.rock)
+    const nicheX = [-.34,-.16,.16,.34][i]*w
+    ogival(body, detail, [nicheX,4.02,z+.03], .56,1.17,trim,tint(walls,.75),0,.07)
+    box(body,[nicheX,4.10,z+.16],[.32,.16,.30],trim)
+    round(body,[nicheX,4.40,z+.21],[.12,.43,.13],tint(trim,.96),shapes.taper)
+    round(body,[nicheX,4.68,z+.21],[.11,.12,.11],trim,shapes.rock)
   }
   pitchedRoof(roof,w,d,h,2.18,f,true)
   for (const side of [-1,1]) {
-    const x = side*(w/2-.80), zz = z-.67
+    const x = side*(w/2-.60), zz = z+.16
     round(body,[x,4.80,zz],[.79,2.98,.79],walls,shapes.octagon)
     round(body,[x,3.40,zz],[.89,.26,.89],trim,shapes.taper)
     round(body,[x,6.24,zz],[.94,.22,.94],trim,shapes.octagon)
