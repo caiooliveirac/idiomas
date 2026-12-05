@@ -24,7 +24,7 @@ const agora = Date.parse('2026-12-04T23:30:00Z')
 const acao = (v: Visita1845, id: string) => acaoVisita1845(def, v, id, {}, agora)
 const entra = (level: Visita1845['level'] = 'A0') => acao(novaVisita1845(def, level), A.entrar)
 const anota = (v: Visita1845, fonte: string) => acao(acao(v, `${fonte}-abrir`), `${fonte}-anotar`)
-const lerFontes = (v: Visita1845) => Object.keys(FONTES_1845).reduce(anota, v)
+const lerFontes = (v: Visita1845) => [N.aviso, N.porte, N.testemunho].reduce(anota, v)
 const decide = (v: Visita1845) => acao(lerFontes(v), A.cruzar)
 const observa = (v: Visita1845) => acao(acao(v, A.acompanhar), A.anotarObservacao)
 const voltar = (v: Visita1845) => {
@@ -50,7 +50,7 @@ describe('A encomenda de 1845', () => {
     }
     expect(() => acao(anota(entra(), N.porte), A.cruzar)).toThrow('falta descobrir')
     const v = decide(entra('B1'))
-    expect(v.run.flags).toEqual(Object.values(PISTAS_1845))
+    expect(v.run.flags).toEqual([PISTAS_1845.aviso, PISTAS_1845.porte, PISTAS_1845.testemunho])
     expect(v.run.checkpoint).toBe(N.despacho)
     expect(v.run.evidencias).toEqual([])
   })

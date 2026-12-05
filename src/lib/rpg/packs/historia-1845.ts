@@ -161,7 +161,7 @@ export function quest1845(): QuestDef {
         saidas: [
           ...fontes.map(([id, f]) => abrirFonte(id, f)),
           { id: A.acompanhar, acao: 'examinar', texto: 'Observar a triagem (grátis, sem precisar de alemão)', para: N.observar },
-          { id: A.cruzar, acao: 'combinar', texto: 'Cruzar as pistas e escolher um destino', para: N.decisao, flags: Object.values(P) },
+          { id: A.cruzar, acao: 'combinar', texto: 'Cruzar as pistas e escolher um destino', para: N.decisao, flags: fontes.map(([, f]) => f.pista) },
         ] },
       ...fontes.map(([id, f]) => noDeFonte(id, f)),
       { id: N.observar, regiao: PASSADO, lugar: 'Triagem da praça', objetivo: 'Acompanhe as caixas da mesa de triagem até o carrinho.', ajuda: ajudaPistas,
