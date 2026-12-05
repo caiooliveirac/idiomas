@@ -399,8 +399,8 @@
       "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas",
       "missoes391": {
         "spec": "docs/specs/W24/missoes-variadas.md",
-        "state": "t1 (#392): cinco missões autorais de Freiburg, enumerador e Diário implementados; outras cinco aguardam t2",
-        "next": "t2 acrescentar as cinco missões restantes; t3 revisar as dez e evidências; publicação pelo orquestrador"
+        "state": "t1 (#392) + t2 (#409): dez missões autorais de Freiburg, enumerador, Diário agrupado e testes locais; revisão t3 pendente",
+        "next": "t3 revisar as dez, alemão, reparos, memória e evidências; integração e publicação pelo orquestrador"
       }
     },
     {
