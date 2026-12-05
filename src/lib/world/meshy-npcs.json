@@ -5,7 +5,7 @@
   "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 4 heads tall, big expressive eyes, soft simple shapes, cheerful Turkish-German market vendor woman about 40, dark hair in a low bun under a wide straw sun hat, rolled-up sleeves, long apron, carrying a small wicker basket of red strawberries, colors #4E6B4F apron, #F1E3C6 blouse, #A8564A skirt, A-pose, full body",
   "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.68,
-  "polycount": 30000,
+  "polycount": 20000,
   "actions": {
    "Idle": [
     "Idle"
@@ -276,7 +276,7 @@
   "prompt": "stylized 3D game character for a cozy diorama RPG, hand-painted look, chunky proportions about 4 heads tall, big expressive eyes, soft simple shapes, warm round-faced German baker woman about 55, rosy cheeks, grey-blond hair under a white baker's cap, flour dusted on the sleeves, long baker's apron, holding a big golden pretzel, colors #F1E3C6 apron and cap, #A8564A dress, #5A3B2B shoes, A-pose, full body",
   "texture_prompt": "hand-painted stylized texture, flat colors with soft gradients and light brush strokes, no pores, no photographic detail",
   "height": 1.62,
-  "polycount": 30000,
+  "polycount": 20000,
   "actions": {
    "Idle": [
     "Idle"
