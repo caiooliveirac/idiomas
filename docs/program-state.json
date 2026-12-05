@@ -33,6 +33,90 @@
     "governance": "D-43: PR que toca agendador, log ou contratos espera a revisão automática antes do merge; CI (check + build) em cada PR",
     "audit": "2026-12-03: https://claude.ai/artifact/UegX3zis6NwafPFpyZvgYJ · prompts P1–P5 em /mnt/project-files/auditoria/prompts-correcao.md"
   },
+  "rpgContinuity": {
+    "seed": 287,
+    "rounds": [
+      {
+        "id": "forno-encomenda",
+        "requirements": [
+          "RPG-04",
+          "RPG-21",
+          "RPG-30"
+        ],
+        "title": "Padaria de Freiburg: decidir como atender a encomenda no forno",
+        "afterMerged": [],
+        "overlap": [
+          [
+            "forno",
+            "encomenda"
+          ],
+          [
+            "padaria",
+            "encomenda"
+          ],
+          [
+            "fermentação",
+            "encomenda"
+          ]
+        ],
+        "acceptance": "Reaproveite o inventário, receitas, moradores e acesso pela praça. Uma encomenda exige escolher entre dois ingredientes ou medidas, usar as instruções em alemão e conferir um resultado que muda a entrega e a memória do cliente. É possível recuperar uma fornada ruim sem dinheiro nem rede. Demonstre no jogo dois resultados, retorno à padaria e ajuda registrada. Consulte o mistério do pão #256, a oficina #270 e a banca #285 para aproveitar o que existe."
+      },
+      {
+        "id": "fasnet-na-praca",
+        "requirements": [
+          "RPG-26",
+          "RPG-31"
+        ],
+        "title": "Fasnet na praça: acompanhar o visitante e guardar a lembrança",
+        "afterMerged": [],
+        "overlap": [
+          [
+            "fasnet",
+            "visitante"
+          ],
+          [
+            "fasnet",
+            "lembrança"
+          ],
+          [
+            "fasnet",
+            "cortejo"
+          ]
+        ],
+        "acceptance": "Parta do festival Narri–Narro já integrado na #277. Faça uma atividade da Fasnet visível e acessível pela praça e pelo modo 2.5D. O trajeto ou serviço de um visitante muda uma decisão do jogador. A lembrança registra lugar, personagem e edição, reaparece na casa e sobrevive à reprise sem prêmio duplicado. Exercite a versão comum e a celebração, com e sem relógio do evento. Consulte estado da #287 sem depender de código ainda fora da main."
+      },
+      {
+        "id": "convite-do-caderno",
+        "requirements": [
+          "RPG-10",
+          "RPG-21",
+          "RPG-24",
+          "RPG-25"
+        ],
+        "title": "Aventura: convite contextual de um morador conforme interesses e ajuda anterior",
+        "afterMerged": [],
+        "overlap": [
+          [
+            "convite",
+            "contextual"
+          ],
+          [
+            "diretor",
+            "aventura"
+          ],
+          [
+            "diretor",
+            "jogável"
+          ]
+        ],
+        "acceptance": "No mundo atual, um morador oferece duas atividades já existentes com escolhas diferentes, usando interesse selecionado, caderno, ajuda anterior e variedade recente. O jogador pode recusar, escolher outra ou retomar depois. Mostre com dois perfis que as ofertas e a assistência mudam e que uma atividade chega à sua consequência real. Reutilize os diretores existentes, a pesquisa #193 e os pacotes de histórias. Identifique o caminho existente antes de editar. Mantenha a decisão e a validação no motor. Esta rodada independe de provedor pago."
+      }
+    ],
+    "waiting": [
+      "C3 de prazer e naturalidade com iniciante e falante fluente (#272), retorno de jogadores e aparelho físico.",
+      "Trabalhos já existentes em #258, #259, #264, #277, #279, #281, #285 e #287 têm donos e evidências próprios. Reconciliar no mapa de execução e acrescentar outra rodada por PR quando houver uma lacuna jogável comprovada."
+    ]
+  },
   "workstreams": [
     {
       "id": "W01",

@@ -8,7 +8,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p .",
-    "check": "tsc -p . && npm run lint && vitest run",
+    "check": "python3 -m unittest discover -s scripts/rpg/continuity && tsc -p . && npm run lint && vitest run",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings src scripts server"
   },
   "author": "",
