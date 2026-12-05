@@ -11,10 +11,12 @@ import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQues
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef, Greeting } from './bonds'
 import { ASTRO_PACK } from './packs/astronomo'
+import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { skillsBancada } from './packs/skills-bancada'
 import type { ArcDef } from './arcos'
 import { MISTERIO_PAO } from './packs/misterio-pao'
+import { FAMILIA_PACK } from './packs/familia-hoffmann'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -81,9 +83,11 @@ export const PACKS: StoryPack[] = [
   relogio,
   luna,
   ASTRO_PACK,
+  lootPack,
   MINKA_PACK,
   skillsBancada,
   MISTERIO_PAO,
+  FAMILIA_PACK,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
