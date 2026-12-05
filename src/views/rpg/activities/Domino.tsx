@@ -296,7 +296,7 @@ export function Domino({
   return (
     <div className="dom-wrap" data-testid="domino-view">
       <div className="dom-head">
-        <button type="button" className="btn sm ghost" onClick={onVoltar}>← Voltar à Casa</button>
+        <button type="button" className="btn sm ghost" onClick={onVoltar}>← Casa</button>
         <div className="dom-score" aria-label="Placar da sessão">
           <span>Você <b>{pers.placar.jogador}</b></span>
           <span className="text-muted">×</span>
@@ -304,7 +304,7 @@ export function Domino({
           {pers.placar.empates > 0 && <span className="text-muted">· {pers.placar.empates} emp.</span>}
         </div>
         {atual.fase === 'jogando' && (
-          <button type="button" className="btn sm ghost" onClick={encerrarAgora}>Encerrar partida</button>
+          <button type="button" className="btn sm ghost" onClick={encerrarAgora}>Encerrar</button>
         )}
       </div>
 
@@ -365,7 +365,7 @@ export function Domino({
             <span className="dom-end-pill">Mesa vazia</span>
           )}
 
-          <span className="opacity-85">
+          <span className="dom-table-status">
             {atual.fase === 'encerrada'
               ? (atual.resultado?.startsWith('bloqueio-') ? 'Mesa travada (bloqueio)' : 'Partida encerrada')
               : atual.vez === 'jogador'

@@ -70,12 +70,16 @@
 }
 
 .dom-table-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
   font-size: 12.5px;
+}
+
+.dom-table-status {
+  text-align: center;
+  opacity: .88;
 }
 
 .dom-end-pill {
@@ -315,11 +319,30 @@ button.dom-anchor.pick {
 }
 
 @media (max-width: 540px) {
-  .dom-wrap { gap: 9px }
-  .dom-table { padding: 9px }
-  .dom-chain { gap: 4px; min-height: 62px; padding: 4px 0 }
+  .dom-wrap { gap: 8px }
+  .dom-head { gap: 6px }
+  .dom-head .btn.sm { min-height: 32px; padding: 0 9px; font-size: 12.5px }
+  .dom-score { padding: 3px 8px; font-size: 12px; gap: 5px }
+  .dom-npc { padding: 8px 10px; gap: 5px }
+  .dom-npc .btn.sm { min-height: 32px; padding: 0 10px; font-size: 12.5px }
+  .dom-table { padding: 8px; gap: 7px }
+  .dom-table-bar {
+    grid-template-columns: auto 1fr auto;
+    row-gap: 4px;
+    font-size: 11.5px;
+  }
+  .dom-table-bar > .dom-table-status {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .dom-table-bar > :nth-child(3) { grid-column: 3; grid-row: 1; justify-self: end }
+  .dom-end-pill { padding: 2px 8px; font-size: 12px }
+  .dom-chain { gap: 4px; min-height: 58px; padding: 3px 0 }
+  .dom-hand-box { padding: 9px 10px; gap: 6px }
   .dom-hand { gap: 5px }
   .dom-hand-btn { padding: 3px }
-  .dom-reveal-grid { grid-template-columns: 1fr }
+  .dom-result { padding: 11px; gap: 8px }
+  .dom-reveal-grid { gap: 7px }
+  .dom-reveal-col { padding: 7px 8px }
   .dom-kbd-hint { display: none }
 }
