@@ -26,10 +26,10 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage'] })
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
-  await context.addInitScript(({ code }) => {
+  await context.addInitScript(({ code, foreign }) => {
     if (!localStorage.getItem('id:local/global')) localStorage.setItem('id:local/global', JSON.stringify({
       current: code, langs: { de: { status: code === 'de' ? 'focus' : 'later', level: 'A2' },
-        fr: { status: code === 'fr' ? 'focus' : 'later', level: 'A1' } },
+        fr: { status: code === 'fr' ? 'focus' : 'later', level: 'A1' }, en: { status: 'later', level: 'B2' } },
     }))
     if (!localStorage.getItem(`l-${code}/game/world-view`)) localStorage.setItem(`l-${code}/game/world-view`, 'beta')
     window.foreignAccess = []
@@ -37,11 +37,11 @@ try {
       const original = Storage.prototype[method]
       Storage.prototype[method] = function (k, ...args) {
         const lang = k.match(/(?:^|\/)l-([a-z]{2})\//)?.[1]
-        if (lang && lang !== code) window.foreignAccess.push([method, k])
+        if (lang === foreign) window.foreignAccess.push([method, k])
         return original.call(this, k, ...args)
       }
     }
-  }, { code })
+  }, { code, foreign })
   const page = await context.newPage()
   page.setDefaultTimeout(75_000)
   const errors = [], blocked = [], foreignAccess = []

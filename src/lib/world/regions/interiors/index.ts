@@ -29,6 +29,7 @@ export function withInteriors(outdoors: readonly RegionDef[]): RegionDef[] {
       const lot = parent.lots.find(l => l.id === spec.lotId)
       if (!lot) throw new Error(`${parent.id}: lote de interior ausente: ${spec.lotId}`)
       const room = spec.make(lot)
+      if (room.parentLot !== spec.lotId) throw new Error(`${room.id}: fábrica não corresponde ao lote ${spec.lotId}`)
       parent = connectInterior(parent, room)
       rooms.push(room)
     }

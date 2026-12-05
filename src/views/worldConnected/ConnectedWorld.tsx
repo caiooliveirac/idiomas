@@ -257,7 +257,7 @@ export default function ConnectedWorld(p: ConnectedWorldProps) {
     openMission={openMission} canStudy={() => app.global.current === p.code} onGo={visit} expanded={p.gameHome} />
 
   return (
-    <section className={p.gameHome ? 'hud-full connected-game' : 'mb-10 connected-world'} aria-label={p.gameHome ? 'Mundo conectado' : undefined}>
+    <section lang="pt-BR" className={p.gameHome ? 'hud-full connected-game' : 'mb-10 connected-world'} aria-label={p.gameHome ? 'Mundo conectado' : undefined}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2" inert={modalOpen}>
         <div className="connected-place min-w-0" aria-live="polite" aria-atomic="true">
           <h2 className="display text-[22px] leading-tight" lang={shownRegion.lang}>{localTitle || shownRegion.name}</h2>
