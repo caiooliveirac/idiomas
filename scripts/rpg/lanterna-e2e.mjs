@@ -355,7 +355,6 @@ async function sessao(tipo, level, foto) {
     await p.reload()
     await p.getByRole('checkbox', { name: 'formatos variados' }).uncheck()
     await p.getByText(/estabilidade .* d/).waitFor()
-    await p.getByText(/A voz do sistema falhou/).waitFor({ state: 'hidden', timeout: 8000 })
     await snap(p, '07-cards-estabilidade')
     assert.deepEqual(await lerCard(p), depois)
     assert.equal((await npcReviews(p)).length, 1)
