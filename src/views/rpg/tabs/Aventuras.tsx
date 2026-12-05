@@ -1,10 +1,10 @@
 // Diário de Aventuras do Diretor: desenha o estado do domínio. O passo é o mesmo grafo e o
 // mesmo Challenge das histórias estáticas; só o núcleo pode aceitar, mudar fatos e dar prêmios.
 import { useEffect, useRef, useState } from 'react'
-import { iso } from '../../../lib/rpg/calendar'
+import { eventName, iso } from '../../../lib/rpg/calendar'
 import { LUGARES } from '../../../lib/rpg/routines'
 import { SKILLS } from '../../../lib/rpg/skills'
-import { WORLD_CATALOG } from '../../../lib/rpg/stories'
+import { WORLD_CATALOG, WORLD_NPCS } from '../../../lib/rpg/stories'
 import { padraoPorId } from '../../../lib/rpg/biblioteca'
 import { fatoPorId, rotulo as rotuloCultura } from '../../../lib/rpg/cultura'
 import { nodeOf, options, type Ctx, type Edge } from '../../../lib/rpg/quest'
@@ -36,8 +36,16 @@ const titulos: Readonly<Record<string, string>> = {
   'mesa-de-restos-sommer': 'mesa de sobras de Sommer', 'demonstracoes-de-oficio': 'demonstrações de ofício',
   'oficio-como-convite': 'ofício como convite', 'recado-sem-ambiguidade': 'recado sem ambiguidade',
   'mostra-de-esbocos': 'mostra de esboços', 'passeio-duas-vozes': 'passeio de duas vozes', 'caderno-de-versos': 'caderno de versos',
+  'roda-de-micro-historias': 'roda de micro-histórias',
 }
 const rotulo = (id: string) => titulos[id] || id.replace(/[-_]/g, ' ')
+const nomeSkill = (id: string) => SKILLS.find(x => x.id === id)?.nome || id
+const humanizarBloqueio = (b: string | null) => b && b
+  .replace(/^precisa de (\S+) (\d+)$/, (_, id, n) => `precisa de ${nomeSkill(id)} ${n} (sobe fazendo ações desse tipo)`)
+  .replace(/^falta descobrir: (\S+)$/, (_, f) => `antes: conferir ${rotulo(f)}`)
+  .replace(/^só durante: (\S+)$/, (_, id) => `só ${/^(manha|tarde|noite|aberto:.*)$/.test(id) ? '' : 'durante: '}${eventName(id)}`)
+  .replace(/^(\S+) não está aqui agora$/, (_, id) => `${WORLD_NPCS[id]?.nome || id} não está aqui agora`)
+  .replace(/^falta (\S+)$/, (_, id) => id === 'euro' ? 'dinheiro insuficiente' : `falta ${WORLD_CATALOG.get(id)?.glosa || rotulo(id)}`)
 function premios(r?: Recompensa, revelado = false) {
   if (!r) return 'Só a história e suas consequências'
   const conhecimentos = r.conhecimentos || []
@@ -139,7 +147,7 @@ export function Aventuras(props: Props) {
   if (i) {
     const story = historiaDe(i), node = nodeOf(i.def, i.run.no)
     const ComponenteDesafio = edge && story.lineFor(edge.id)?.modalidade === 'escrever' ? Etiqueta : Challenge
-    const opts = options(i.def, i.run, props.recursos.inv, props.ctx)
+    const opts = options(i.def, i.run, props.recursos.inv, props.ctx).map(o => ({ ...o, bloqueio: humanizarBloqueio(o.bloqueio) }))
     const visible = opts.filter(o => !o.bloqueio?.startsWith('já feito') && !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
     return <div className="dir-diary">
       <div className="dir-player-top"><button className="btn sm ghost" disabled={busy} onClick={voltar}>← Diário de Aventuras</button><span className="dir-badge">{ESTADO[i.estado]}</span></div>
@@ -200,7 +208,7 @@ export function Aventuras(props: Props) {
         {i.estado !== 'aceita' && <details className="dir-details"><summary>Objetivos</summary><ul>{i.objetivos.map((o, n) => <li key={n}>{o}</li>)}</ul></details>}
         <p className="dir-pay"><b>Recompensa possível:</b> {[...new Set(i.alternativas.map(f => premios(i.desfechos[f].recompensa)))].join(' ou ')}</p>
       </>}
-      {fim && <div className="dir-consequence"><b>{i.estado === 'abandonada' ? 'O que ficou:' : 'O que aconteceu:'}</b><p>{fim.texto}</p>
+      {fim && <div className="dir-consequence"><b>{i.estado === 'abandonada' ? 'O que ficou:' : i.estado === 'aceita' ? 'Da última pausa:' : 'O que aconteceu:'}</b><p>{fim.texto}</p>
         {fim.recompensa && <p className="dir-pay"><b>Recompensa registrada:</b> {premios(fim.recompensa, true)}</p>}
         {fim.gancho && (continuacao ? <p className="dir-hook">Continuação no Diário: {continuacao.def.titulo} · {ESTADO[continuacao.estado]}</p> : <p className="dir-hook">Fio solto: {fim.gancho.texto}</p>)}
         {!fim.recompensa && terminal && <small className="text-muted">Sem perda de itens ou dinheiro.</small>}

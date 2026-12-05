@@ -51,7 +51,9 @@ const seguro = (s: unknown, max: number): s is string => typeof s === 'string' &
   s.length > 0 && s.length <= max && !/[<>\p{Cc}\p{Cf}\p{N}]/u.test(s) && !bloqueado(s)
 const objeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
 const exatas = (x: unknown, keys: string[]): x is Record<string, unknown> => objeto(x) &&
-  Object.keys(x).length === keys.length && keys.every(k => Object.hasOwn(x, k))
+  (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null) &&
+  Object.keys(x).length === keys.length && keys.every(k => Object.hasOwn(x, k)) &&
+  !Object.keys(x).some(k => k === '__proto__' || k === 'constructor' || k === 'prototype')
 
 // Molduras composicionais: opinião/interjeição/pergunta, jamais relato de um acontecimento.
 // LLM escolhe/combina em função do incidente, tom, objeto e padrões recuperados. A0 curto;

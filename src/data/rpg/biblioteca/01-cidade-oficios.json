@@ -122,8 +122,8 @@
         "url": "https://ro.gnjoyamericas.com/en/intro/guide?cate=1-32",
         "tipo": "documentacao",
         "acessoEm": "2026-12-05",
-        "acesso": "lida",
-        "nota": "Guia oficial: passagem entre ofícios e condições de mudança; não descreve todos os ritos."
+        "acesso": "parcial",
+        "nota": "Guia oficial: passagem entre ofícios e condições de mudança; protegido por desafio anti-bot (HTTP 403) na reverificação #384."
       },
       {
         "url": "https://www.unesco.de/staette/handwerksgesellenwanderschaft-walz/",
@@ -221,8 +221,8 @@
         "url": "https://ro.gnjoyamericas.com/en/intro/guide?cate=1-32",
         "tipo": "documentacao",
         "acessoEm": "2026-12-05",
-        "acesso": "lida",
-        "nota": "Guia oficial: passagem entre ofícios e condições de mudança; não descreve todos os ritos."
+        "acesso": "parcial",
+        "nota": "Guia oficial: passagem entre ofícios e condições de mudança; protegido por desafio anti-bot (HTTP 403) na reverificação #384."
       },
       {
         "url": "https://www.uol.com.br/start/listas/8-coisas-das-quais-so-quem-jogou-ragnarok-online-vai-se-lembrar.htm",
@@ -278,7 +278,7 @@
       "cabe": "Ofícios e lojas fictícias em ruas comerciais.",
       "cuidado": "Não presumir gênero ou origem de alguém pelo ofício."
     },
-    "confianca": "alta",
+    "confianca": "media",
     "direitos": {
       "inspira": "Especialização como identidade social.",
       "nuncaCopiar": "Habilidades, itens e rótulos das classes do MMORPG."

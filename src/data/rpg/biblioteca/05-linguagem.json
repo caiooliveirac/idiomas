@@ -24,22 +24,22 @@
     ],
     "fontes": [
       {
-        "url": "https://www.reddit.com/r/DiscoElysium/comments/1nigger/what_skill_checks_are_better_to_fail/",
-        "tipo": "relato-de-jogador",
+        "url": "https://www.pcgamer.com/why-i-love-failing-in-disco-elysium/",
+        "tipo": "critica",
         "acessoEm": "2026-12-05",
         "acesso": "lida",
-        "nota": "Jogadores comentam resultados inesperadamente bons ou interessantes de testes falhos."
+        "nota": "Artigo da PC Gamer sobre como falhas em testes de diálogo geram humor, caracterização e caminhos alternativos em vez de travar o progresso."
       },
       {
         "url": "https://www.reddit.com/r/DiscoElysium/comments/1l83ns0/first_playthrough_should_i_keep_reloading_failed/",
         "tipo": "relato-de-jogador",
         "acessoEm": "2026-12-05",
-        "acesso": "lida",
-        "nota": "Jogador pergunta se deve recarregar após falhas; comentários discutem frustração e aceitar resultados."
+        "acesso": "parcial",
+        "nota": "Jogador pergunta se deve recarregar após falhas; tópico sujeito a barreira de login/anti-bot do Reddit na reverificação."
       }
     ],
     "evidencia": {
-      "positiva": "No tópico sobre falhas melhores que acertos, jogadores descrevem valor cômico e narrativo de caminhos inesperados.",
+      "positiva": "A crítica da PC Gamer destaca o valor cômico e narrativo de caminhos inesperados quando uma tentativa de diálogo falha.",
       "negativa": "No tópico sobre recarregar saves, há desejo de evitar resultados falhos e relato de frustração.",
       "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
       "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
@@ -126,7 +126,7 @@
         "nota": "Análise narrativa de Sandoval-Clark no GDC 2023: habilidades que intervêm e densidade de diálogo; crítica, não depoimento de designer."
       },
       {
-        "url": "https://www.gdcvault.com/play/1027048/contactUs",
+        "url": "https://www.gdcvault.com/play/1027048/",
         "tipo": "GDC",
         "acessoEm": "2026-12-05",
         "acesso": "parcial",
@@ -209,7 +209,7 @@
     ],
     "fontes": [
       {
-        "url": "https://www.gdcvault.com/play/1027048/contactUs",
+        "url": "https://www.gdcvault.com/play/1027048/",
         "tipo": "GDC",
         "acessoEm": "2026-12-05",
         "acesso": "parcial",

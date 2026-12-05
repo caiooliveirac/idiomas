@@ -4,6 +4,7 @@
 import * as db from '../../store'
 import { app } from '../../../state'
 import type { Card } from '../../fsrs'
+import { iso } from '../calendar'
 import { prepararPedagogia } from './pedagogia'
 import { agendarNarrador, aplicarCache, podeNarrar } from './lote'
 import { logEvent, type LearningEvent, type Modality } from '../../events'
@@ -32,7 +33,14 @@ export async function carregarDiretor(seed: () => string = () => crypto.randomUU
   const raw = await db.get<MetaDiretor>(DIRETOR_PATH)
   const meta = cleanMeta(raw, '')
   if (!meta.semente) meta.semente = seed()
-  const docs = (await Promise.all(meta.meses.map(m => db.list<Instancia>(mesPath(m))))).flat()
+  // Inclui o mês civil atual e o da última visita mesmo se rpg/diretor/estado
+  // tiver sido corrompido ou sobrescrito por uma réplica antiga na sincronização.
+  const meses = [...new Set([
+    ...meta.meses,
+    iso(new Date()).slice(0, 7),
+    ...(meta.visita ? [meta.visita.dia.slice(0, 7)] : []),
+  ])].sort()
+  const docs = (await Promise.all(meses.map(m => db.list<Instancia>(mesPath(m))))).flat()
   return cleanEstado(meta, docs, meta.semente)
 }
 /** Lê o ledger e os recursos atuais antes de cada comando, inclusive se uma sync chegou

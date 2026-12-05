@@ -19,8 +19,19 @@ export const retomavel = (i: Instancia, dia: string) =>
 export const totalAbertas = (w: EstadoDiretor) => w.instancias.filter(aberta).length
 export const ofertasNoDia = (w: EstadoDiretor, dia: string) => w.instancias.filter(i => i.momento.dia === dia).length
 export const opDiretor = (i: Instancia, chave: string) => `dir:${i.id}:${chave}`
-const diaSeguro = (w: EstadoDiretor, dia: string) => w.instancias.reduce((d, i) => i.momento.dia > d ? i.momento.dia : d,
-  w.visita && w.visita.dia > dia ? w.visita.dia : dia)
+export function ultimoDia(w: EstadoDiretor): string {
+  let max = w.visita?.dia || ''
+  for (const i of w.instancias) {
+    if (i.momento.dia > max) max = i.momento.dia
+    for (const h of i.historico) if (h.dia > max) max = h.dia
+    for (const r of i.recibos) if (r.dia > max) max = r.dia
+  }
+  return max
+}
+const diaSeguro = (w: EstadoDiretor, dia: string) => {
+  const max = ultimoDia(w)
+  return max > dia ? max : dia
+}
 const atualizar = (w: EstadoDiretor, i: Instancia): EstadoDiretor => ({ ...w, instancias: w.instancias.map(x => x.id === i.id ? i : x) })
 export const consequenciaDe = (i: Instancia, r: Recibo): Consequencia =>
   r.chave === 'final' ? i.desfechos[r.final!] : i[r.chave]
@@ -161,7 +172,8 @@ export function voltarCheckpoint(w: EstadoDiretor, id: string, dia: string): Res
 /** Evolui só o que realmente existia. Não gera 30 dias de ofertas, não desconta recursos,
  * não vence nenhuma aventura aceita (e uma arquivada sem prazo permanece retomável). */
 export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): EstadoDiretor {
-  if (w.visita && c.dia < w.visita.dia) return w
+  const maxDia = ultimoDia(w)
+  if (maxDia && c.dia < maxDia) return w
   let proximas = w.instancias
   const novidades: string[] = []
   for (const i of w.instancias) {
@@ -175,7 +187,9 @@ export function simular(w: EstadoDiretor, c: Contexto, diaJogado: number): Estad
         novidades.push(i.expiracao.texto)
         continue
       }
-      const dataResolucao = i.estado === 'oferecida' ? i.venceOferta : i.venceRetomada!
+      const prazo = i.estado === 'oferecida' ? i.venceOferta : i.venceRetomada!
+      const ultimo = i.historico.at(-1)?.dia || i.momento.dia
+      const dataResolucao = prazo < ultimo ? ultimo : prazo
       const resolvida = registrarMarco(i, { dia: dataResolucao, marco: 'expiracao', estado: 'falhou', texto: i.expiracao.texto },
         { chave: 'expiracao', dia: dataResolucao, diaJogado: w.visita?.diaJogado ?? diaJogado, ordem: ordemRecibo({ ...w, instancias: proximas }) })
       proximas = proximas.map(x => x.id === i.id ? resolvida : x)
