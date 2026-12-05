@@ -116,8 +116,15 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [ready, setReady] = useState<{ kit: boolean } | null>(null)
   const [q, setQ] = useState<'alta' | 'leve'>('alta')
   const [play, setPlayS] = useState(playPref)
+  const playRef = useRef(play); playRef.current = play
   const [win, setWin] = useState<Win>(null)
   // ao sair da Aventura por qualquer caminho (X, Esc, U, outra janela), grava o que estava adiado e relê o passo
+  // outra parte do jogo (casa, convite) pede a janela Aventura; a aba é escolhida pela própria janela
+  useEffect(() => {
+    const f = () => { if (!playRef.current) setPlay(true); setEnc(null); setRoom(null); setTalk(null); setWin('adv') }
+    addEventListener('idiomas:rpg-abrir', f)
+    return () => removeEventListener('idiomas:rpg-abrir', f)
+  }, [])
   const wasAdv = useRef(false)
   useEffect(() => {
     if (wasAdv.current && win !== 'adv') { store.flushDelayed(); void store.idle().then(() => setQuestTick(t => t + 1)) }
@@ -467,6 +474,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
                 <div className="hud-br">
                   <button className="hud-roll" onClick={() => eng.current?.roll()} aria-label="Rolar"><Icon n="roll" size={18} /></button>
                   {hud && <button className="hud-roll" onClick={() => setWin('sheet')} aria-label="Ficha"><Icon n="person" size={18} /></button>}
+                  {quest && <button className="hud-roll" onClick={() => setWin('adv')} aria-label="Aventura"><Icon n="quest" size={18} />{quest.estado === 'nova' && <span className="hud-badge">!</span>}</button>}
                   <button className="hud-roll" onClick={() => setWin('journal')} aria-label="Diário"><Icon n="scroll" size={18} />{todo > 0 && <span className="hud-badge">{todo}</span>}</button>
                   <button className="hud-act" disabled={!near} onClick={() => near && setTalk(near)} aria-label={near ? (near.kind === 'station' ? 'Entrar' : 'Falar') : 'Nada por perto'}>
                     <Icon n={near?.kind === 'station' ? 'door' : 'chat'} size={26} />
