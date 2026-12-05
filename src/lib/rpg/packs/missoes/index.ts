@@ -1,0 +1,38 @@
+import type { StoryPack } from '../../stories'
+import { ENTREGA } from './entrega'
+import { INVESTIGACAO } from './investigacao'
+import { ENCOMENDA } from './encomenda'
+import { TROCA } from './troca'
+import { EMPREGO } from './emprego'
+import type { MissaoDef, MissaoMeta } from './tipos'
+
+// A t2 acrescenta os cinco arquivos e uma linha por missão aqui. Diário, catálogo e testes leem a lista.
+const CONTEUDO: readonly MissaoDef[] = [
+  ENTREGA,
+  INVESTIGACAO,
+  ENCOMENDA,
+  TROCA,
+  EMPREGO,
+]
+
+export const MISSOES: readonly MissaoMeta[] = CONTEUDO.map(m => ({
+  id: m.id, nome: m.nome, tipo: m.tipo, lingua: m.lingua, regiao: m.regiao,
+  caminhos: Object.values(m.finais), recompensas: m.recompensas, finais: m.finais, falhas: m.falhas,
+}))
+
+export const MISSOES_PACK: StoryPack = {
+  id: 'missoes',
+  items: CONTEUDO.flatMap(m => m.items),
+  npcs: Object.assign({}, ...CONTEUDO.map(m => m.npcs)),
+  diario: MISSOES.map(({ id, nome }) => ({ id, nome })),
+  fatos: Object.assign({}, ...CONTEUDO.map(m => m.fatos)),
+  memoria: CONTEUDO.reduce((acc, m) => {
+    for (const [npc, fatos] of Object.entries(m.memoria)) acc[npc] = { ...acc[npc], ...fatos }
+    return acc
+  }, {} as NonNullable<StoryPack['memoria']>),
+  story: id => {
+    const m = CONTEUDO.find(m => m.id === id)
+    if (!m) return null
+    return { id, def: m.def, fim: m.fim, lineFor: edgeId => m.lines.find(l => l.id === edgeId.replace(/-ajuda$/, '')) }
+  },
+}
