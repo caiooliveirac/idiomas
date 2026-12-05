@@ -1,0 +1,20 @@
+{
+  "aviso": "NÃO ABRIR antes de a avaliação cega (t6) estar registrada. Só a consolidação (t7) revela esta chave.",
+  "sorteio": {
+    "metodo": "Fisher–Yates com crypto.randomInt (Node)",
+    "quando": "2026-12-04T23:23:19.588Z"
+  },
+  "comoLer": "letra cega → rótulo de integração da t4 (?piloto=). A rota de cada rótulo está em docs/evidencias/issue-141/integracao.md.",
+  "chave": {
+    "X": {
+      "piloto": "X",
+      "sha256": "3fc531e14b7723afab5a03aa3b59f76019244062c1b9fba225466c2e564fa1f4"
+    },
+    "Y": {
+      "piloto": "Z"
+    },
+    "Z": {
+      "piloto": "Y"
+    }
+  }
+}
