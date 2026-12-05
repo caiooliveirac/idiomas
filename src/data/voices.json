@@ -245,7 +245,9 @@
     "casa-timo": "1h6gHcRvQugDNZgdAo9N",
     "casa-frau-riedle": "nF7t9cuYo0u3kuVI9q4B",
     "casa-herr-kaltenbach": "5KvpaGteYkNayiswuX2h",
-    "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7"
+    "casa-gerda-dorn": "6CS8keYmkwxkspesdyA7",
+    "casa-frau-gsell": "yUy9CCX9brt8aPVvIWy3",
+    "casa-herr-schwoerer": "kaGxVtjLwllv1bi2GFag"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -285,7 +287,9 @@
     "casa-timo": "[casual]",
     "casa-frau-riedle": "[warmly]",
     "casa-herr-kaltenbach": "[hurried]",
-    "casa-gerda-dorn": "[cheerful]"
+    "casa-gerda-dorn": "[cheerful]",
+    "casa-frau-gsell": "[friendly]",
+    "casa-herr-schwoerer": "[wistful]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
