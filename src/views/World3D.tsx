@@ -28,7 +28,9 @@ import { Radio } from './world3d/hud/Radio'
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
 import { Adventure } from './rpg/Adventure'
-import { activeQuest, type QuestView } from '../lib/rpg/save'
+import { activeQuest, loadBonds, type QuestView } from '../lib/rpg/save'
+import { convites, tick } from '../lib/rpg/bonds'
+import { BONDS } from '../lib/rpg/stories'
 import { L, app } from '../state'
 import { TapText } from './WordSheet'
 import { glossForLine } from '../lib/rpg/curriculum'
@@ -54,25 +56,17 @@ export interface World3DProps {
   hud?: HudData
 }
 
-function pref(): '3d' | '2d' {
-  try { return localStorage.getItem(PREF) === '2d' ? '2d' : '3d' } catch { return '3d' }
-}
+export type LegacyView = '3d' | '2d'
 const playPref = () => { try { return localStorage.getItem(PLAY) === '1' } catch { return false } }
 
-export default function World3D(p: World3DProps) {
-  const [mode, setMode] = useState<'3d' | '2d'>(pref)
+export default function World3D(p: World3DProps & { mode: LegacyView; controls: (view: LegacyView) => React.ReactNode }) {
   const [failed, setFailed] = useState<string | null>(null)
-  const setPref = (m: '3d' | '2d') => { setMode(m); try { localStorage.setItem(PREF, m) } catch { /* sem storage */ } }
-  const toggle = (
-    <div className="seg" role="group" aria-label="Vista da cidade">
-      <button aria-pressed={mode === '3d' && !failed} onClick={() => { setFailed(null); setPref('3d') }}>3D</button>
-      <button aria-pressed={mode === '2d' || !!failed} onClick={() => setPref('2d')}>2.5D</button>
-    </div>
-  )
-  if (mode === '2d' || failed) {
+  const mode = failed ? '2d' : p.mode
+  const toggle = p.controls(mode)
+  if (mode === '2d') {
     return (
       <>
-        <div className="flex justify-end items-center gap-2 mb-1">{failed && <span className="text-[12.5px] text-muted">{failed}</span>}{toggle}</div>
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-2">{failed ? <span className="text-[12.5px] text-muted">{failed}</span> : <span />}{toggle}</div>
         <CityMap code={p.code} stations={p.stations} npcs={p.npcs} gear={p.gear} baseLv={p.baseLv} title={p.title} />
       </>
     )
@@ -111,7 +105,16 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   const [quest, setQuest] = useState<QuestView | null>(null)
   const [questTick, setQuestTick] = useState(0)
   useEffect(() => { let on = true; void activeQuest(p.code).then(v => { if (on) setQuest(v) }).catch(() => { /* sem aventura */ }); return () => { on = false } }, [p.code, questTick])
-  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), quest && quest.estado !== 'feita' ? quest.npc : undefined), [world, placed, p.stations, quest])
+  /** Convites de vínculo pendentes (RPG-23) nesta língua: quem convida é o NPC ou, para animal e criança, quem responde por ele. */
+  const [invites, setInvites] = useState<{ npc: string; nome: string; titulo: string }[]>([])
+  useEffect(() => {
+    let on = true
+    // avança o relógio de dias jogados aqui mesmo (o activeQuest grava o mesmo tick com atraso), para não ler o dia anterior
+    const d = new Date(), hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    void loadBonds().then(w0 => { const w = tick(w0, hoje); if (on) setInvites(convites(BONDS.filter(b => b.lingua === p.code), w).map(x => ({ npc: x.bond.responsavel || x.bond.npc, nome: x.bond.nome, titulo: x.capitulo.titulo }))) }).catch(() => { /* sem vínculos */ })
+    return () => { on = false }
+  }, [p.code, questTick])
+  const marks = useMemo(() => withQuest(mapMarks(world, placed, p.stations, id => missionById(id)?.title || null), [quest && quest.estado !== 'feita' ? quest.npc : undefined, ...invites.map(i => i.npc)]), [world, placed, p.stations, quest, invites])
   const [avatar, setAvatar] = useState<Avatar | null>(null)
   const [near, setNear] = useState<Near | null>(null)
   const [talk, setTalk] = useState<Near | null>(null)
@@ -178,15 +181,17 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   useEffect(() => { live.current = { p, placed } })
   useEffect(() => {
     if (!avatar || !cv.current) return
+    const canvas = cv.current
     let gone = false, e: Engine | null = null
     setReady(null)
     import('./world3d/engine').then(async m => {
+      if (gone) return
       if (!m.hasWebGL()) { p.onFail('Este aparelho não abriu o 3D (sem WebGL). Mostrando a cidade 2.5D.'); return }
       e = await m.createEngine({
-        canvas: cv.current!, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
-        onNear: setNear,
-        onInteract: n => setTalk(n),
-        onReady: info => setReady(info),
+        canvas, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
+        onNear: n => { if (!gone) setNear(n) },
+        onInteract: n => { if (!gone) setTalk(n) },
+        onReady: info => { if (!gone) setReady(info) },
       })
       if (gone) { e.dispose(); return }
       eng.current = e; setQ(e.quality())
@@ -409,7 +414,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
               </div>
               {hud && <Tracker d={hud} marks={marks} open={trackOpen} setOpen={setTrackOpen} onBeast={() => setWin('beast')}
                 onQuest={qq => openGo(qq.go)} onMark={walkTo}
-                adv={quest && { title: quest.title, step: quest.step, done: quest.estado === 'feita' }} onAdv={() => setWin('adv')} />}
+                adv={quest && { title: quest.title, step: quest.step, done: quest.estado === 'feita' }} onAdv={() => setWin('adv')}
+                invites={invites} onInvite={() => dispatchEvent(new CustomEvent('idiomas:rpg-abrir', { detail: { aba: 'vizinhos' } }))} />}
             </div>
 
             {/* balão de fala preso à cabeça do morador ou à porta */}
