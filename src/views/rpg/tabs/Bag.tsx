@@ -23,6 +23,7 @@ import {
   kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
   colher, comprarPapel, comprarPassagem, correio, naFranca, naPrensa, papelDoLivro, prensar, prontaEm, repetidoDaGreta, retirar,
   anuncioDoDia, atender, atendeu, servem,
+  comprarTroedel, comprouTroedel, falaDoFecho, pechinchar, precoCombinado, troedelDoDia,
 } from '../../../lib/rpg/economia'
 import { PAPEL, PASSAGEM, PLANTAS, PRECO_PAPEL, fresca, prensada, type Planta } from '../../../lib/rpg/packs/loot-herbario'
 import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
@@ -44,7 +45,7 @@ export interface BagProps {
 }
 
 type Sub = 'rua' | 'feira' | 'albuns' | 'bolsa'
-type Open = { key: string; fala: LootFala; lingua?: 'de' | 'fr'; then: (assistida: boolean, tentativas: number) => void }
+type Open = { key: string; fala: LootFala; lingua?: 'de' | 'fr'; then: (assistida: boolean, tentativas: number) => void; back?: () => void }
 
 export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagProps) {
   const [sub, setSub] = useState<Sub>(onChange ? 'rua' : 'bolsa')
@@ -65,7 +66,9 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
     window.addEventListener('idiomas:rpg-classe', f)
     return () => window.removeEventListener('idiomas:rpg-classe', f)
   }, [])
-  const aval = efetivos(skills, inv.items, classe ? bonusClasse(classe) : {}).avaliacao || 0
+  const ef = efetivos(skills, inv.items, classe ? bonusClasse(classe) : {})
+  const aval = ef.avaliacao || 0
+  const barg = ef.barganha || 0
 
   // aplica uma operação, registra a procedência do que chegou e conta a ação para as skills
   const apply = (r: OpResult, origem: { lugar: string; com?: string }, treino?: { chave: string; skills: string[] }, okMsg?: string) => {
@@ -88,7 +91,22 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
     meta: { rpg: 'loot', tipo: !assistida && tentativas === 1 ? 'independente' : 'assistida', tentativas, unidades: '' },
   }, lingua)
 
-  if (open) return <LootChallenge key={open.key} fala={open.fala} lingua={open.lingua || 'de'} onBack={() => setOpen(null)} onDone={(a, t) => { evid(open.key, a, t, open.lingua); setOpen(null); open.then(a, t) }} />
+  // pechinchar no Trödelstand: três falas seguidas; conta o passo que sai de primeira
+  const pechincha = (passo: number, acertos: number) => {
+    const t = troedelDoDia(dia, inv)
+    const fechar = (n: number) => {
+      const f = falaDoFecho(t, n, barg)
+      apply(pechinchar(inv, dia, n, barg, CAT), { lugar: 'Stühlinger Kirchplatz' }, n >= 2 ? { chave: `loot:troedel:${t.item}`, skills: ['barganha'] } : undefined, `„${f.de}" (${f.pt})`)
+    }
+    setOpen({ key: `troedel/${dia}/${passo}`, fala: { ...t.passos[passo], quem: `O Trödler, fala ${passo + 1} de 3` }, then: (_a, tent) => {
+      const n = acertos + (tent === 1 ? 1 : 0)
+      if (passo < 2) return pechincha(passo + 1, n)
+      fechar(n)
+    // sair no meio fecha com o que já foi dito: recomeçar a conversa não apaga o que ele ouviu
+    }, back: () => fechar(acertos) })
+  }
+
+  if (open) return <LootChallenge key={open.key} fala={open.fala} lingua={open.lingua || 'de'} onBack={() => { setOpen(null); open.back?.() }} onDone={(a, t) => { evid(open.key, a, t, open.lingua); setOpen(null); open.then(a, t) }} />
 
   const euros = count(inv, 'euro')
   const k = kisteDoDia(dia)
@@ -209,6 +227,23 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
           })}
         </section>
 
+        {(() => {
+          const t = troedelDoDia(dia, inv)
+          const combinado = precoCombinado(inv, dia)
+          const preco = combinado ?? t.preco
+          return <section className="card p-3 grid gap-2">
+            <h3 className="display text-[17px]">Trödelstand · Stühlinger Kirchplatz</h3>
+            {comprouTroedel(inv, dia) ? <p className="text-[14px] text-muted">„Viel Spaß damit!" Amanhã ele traz outra coisa.</p> : <>
+              <p className="text-[14px]">Um senhor de boné vende uma coisa velha por dia. Hoje: {glosa(t.item)}. Ele pede {t.preco} €.{combinado != null && combinado < t.preco ? ` Vocês combinaram ${combinado} €.` : combinado != null ? ' Ele não baixou.' : ''}</p>
+              <div className="flex flex-wrap gap-2">
+                {combinado == null && <button className="btn" onClick={() => pechincha(0, 0)}><Icon n="chat" size={18} /> Pechinchar (em alemão)</button>}
+                <button className={combinado == null ? 'btn ghost' : 'btn'} disabled={euros < preco} onClick={() => apply(comprarTroedel(inv, dia, CAT), { lugar: 'Stühlinger Kirchplatz' }, undefined, '„Viel Spaß damit!"')}><Icon n="bag" size={18} /> Comprar · {preco} €</button>
+              </div>
+              <p className="text-[12.5px] text-muted">{combinado == null ? 'Três falas: abrir a conversa, achar o defeito no que ele diz e fazer uma oferta. Cada uma certa de primeira baixa o preço. ' : ''}{euros < preco ? 'Falta dinheiro: venda algo ao Herr Brandt ou atenda o mural. ' : ''}O Herr Brandt paga {oferta(t.item, aval) ?? 0} € por isso{aval >= 1 ? ' (com a sua Avaliação)' : ''}.</p>
+            </>}
+          </section>
+        })()}
+
         <section className="card p-3 grid gap-2">
           <h3 className="display text-[17px]">{WORLD_NPCS['loot-herr-faller']?.nome}, colecionador</h3>
           {trocou(inv, dia) ? <p className="text-[14px] text-muted">Vocês já trocaram hoje. „Bis morgen!"</p>
@@ -314,7 +349,7 @@ function LootChallenge({ fala, lingua = 'de', onDone, onBack }: { fala: LootFala
   const last = wrong[wrong.length - 1]
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : 'Texto'} · {lingua === 'fr' ? 'francês' : 'alemão'}</p>
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : fala.quem || 'Texto'} · {lingua === 'fr' ? 'francês' : 'alemão'}</p>
       <div className="card p-3">
         {app.global.current === lingua ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setHelped(true) }}><TapText text={fala.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={lingua} className="text-[17px] leading-snug">{fala.fala}</p>}
         {helped && <p className="text-[13.5px] text-muted mt-1">{fala.glosa}</p>}
