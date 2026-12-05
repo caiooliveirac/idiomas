@@ -1,6 +1,6 @@
 {
   "notaAmbiente": "Medição em Chromium headless com WebGL por software (SwiftShader, sem GPU) em host compartilhado. FPS absoluto varia com a carga de CPU e não representa aparelho real (D-100/G4); a linha de base pareada é histórica de #390; compare os contadores determinísticos renderer.info (draw calls e triângulos) contra o orçamento do modo Leve (<= 80 draws, <= 60.000 triângulos).",
-  "loadavgExecucao": "18.52 19.01 18.87",
+  "loadavgExecucao": "7.56 9.72 11.89",
   "perfil": "celular 390x760 dpr 2 · modo Leve · de-altstadt",
   "antes": {
     "commit": "266584c",
@@ -59,31 +59,31 @@
     }
   },
   "depois": {
-    "artifactBytes": 9262134,
-    "indexBytes": 3695008,
-    "deltaArtifactBytes": 119445,
-    "deltaArtifactPct": 1.31,
+    "artifactBytes": 10090654,
+    "indexBytes": 4523529,
+    "deltaArtifactBytes": 947965,
+    "deltaArtifactPct": 10.37,
     "celularLeveManha": {
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "canvas": {
         "largura": 349,
         "altura": 360,
-        "dpr": 1
+        "dpr": 1.498567335243553
       },
       "modos": [
         "leve"
       ],
-      "quadrosMedidos": 10,
-      "duracaoMs": 3130,
-      "fpsMedio": 3.19,
-      "fpsP5": 1.94,
-      "mediaMs": 313,
-      "p50Ms": 283,
-      "p95Ms": 516,
+      "quadrosMedidos": 13,
+      "duracaoMs": 3140,
+      "fpsMedio": 4.14,
+      "fpsP5": 2.05,
+      "mediaMs": 241.54,
+      "p50Ms": 222,
+      "p95Ms": 488,
       "draws": 58,
       "triangulos": 56230,
-      "geometrias": 53,
-      "texturas": 43,
+      "geometrias": 57,
+      "texturas": 45,
       "poolSize": 6,
       "moradoresVisiveis": 6,
       "reduzido": true
@@ -93,22 +93,22 @@
       "canvas": {
         "largura": 349,
         "altura": 360,
-        "dpr": 1
+        "dpr": 1.498567335243553
       },
       "modos": [
         "leve"
       ],
-      "quadrosMedidos": 10,
-      "duracaoMs": 3754,
-      "fpsMedio": 2.66,
-      "fpsP5": 2.09,
-      "mediaMs": 375.4,
-      "p50Ms": 377,
-      "p95Ms": 478,
+      "quadrosMedidos": 21,
+      "duracaoMs": 3062,
+      "fpsMedio": 6.86,
+      "fpsP5": 4.85,
+      "mediaMs": 145.81,
+      "p50Ms": 128,
+      "p95Ms": 206,
       "draws": 58,
       "triangulos": 54446,
-      "geometrias": 55,
-      "texturas": 43,
+      "geometrias": 59,
+      "texturas": 45,
       "poolSize": 6,
       "moradoresVisiveis": 6,
       "reduzido": true
@@ -132,7 +132,12 @@
         "Martina Seidel",
         "Clara Vogel",
         "Selin",
-        "Herr Kuhn"
+        "Herr Kuhn",
+        "Toni Wehrle",
+        "Jonas Hoffmann",
+        "Amir Farahani",
+        "Frau Maurer",
+        "Herr Meier"
       ],
       "nomesNoite": [
         "Herr Ruf",
@@ -142,30 +147,30 @@
         "Nico Brugger",
         "Stefan Koch"
       ],
-      "poolSizeNoite": 6
+      "poolSizeNoite": 12
     },
     "celular": {
       "toqueRealNoMorador": true,
       "poolAposTrocas": [
         {
           "pool": 6,
-          "geo": 55,
-          "tex": 43
+          "geo": 59,
+          "tex": 45
         },
         {
           "pool": 6,
-          "geo": 55,
-          "tex": 43
+          "geo": 59,
+          "tex": 45
         },
         {
           "pool": 6,
-          "geo": 55,
-          "tex": 43
+          "geo": 59,
+          "tex": 45
         },
         {
           "pool": 6,
-          "geo": 55,
-          "tex": 43
+          "geo": 59,
+          "tex": 45
         }
       ],
       "horaManha": "09h00",
@@ -202,9 +207,5 @@
       "poolSize": 0,
       "erros": 0
     }
-  },
-  "comparacaoRevisao": {
-    "arquivo": "../../issue-413/medicao-pareada.json",
-    "nota": "Medição adicional sequencial no mesmo container da revisão, e500c29 vs 686da7e; carga variável, sem GPU. Contadores Leve iguais de manhã e menores à noite."
   }
 }
