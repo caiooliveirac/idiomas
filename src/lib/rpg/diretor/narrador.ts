@@ -3,7 +3,6 @@
 // Gate fechado: gramática de molduras não assertivas + texto autoral literal.
 // Assim uma alegação sem ano, uma promessa de prêmio ou uma mudança sutil de pista
 // também não passam, mesmo que estruturalmente tenham o JSON certo.
-import { askJSON, caps } from '../../claude'
 import { promptNarradorDiretor } from '../../prompts'
 import { padraoPorId } from '../biblioteca'
 import { fatoPorId, rotulo } from '../cultura'
@@ -113,8 +112,13 @@ function moldurasFala(i: Instancia, l: PilotLine): Record<PilotLevel, Par[]> {
   const nome = i.lingua === 'de' ? o.de : o.fr
   for (const f of FAIXAS) {
     out[f] = [...base[f]]
-    if (l.modalidade !== 'ler' && seguro(nome, 50) && seguro(o.nome, 90) &&
-      (' ' + normalizar(l.nivel[f].fala) + ' ').includes(' ' + normalizar(nome) + ' ')) {
+    const menciona = (fala: string, termo: string) => (' ' + normalizar(fala) + ' ').includes(' ' + normalizar(termo) + ' ')
+    // O objeto pode ser o foco expressivo da pessoa resolvida mesmo numa deixa
+    // cujo original era genérico. Só usa a forma lexical já escrita pelo autor
+    // em alguma fala dessa faixa. Não revelar motivo/detalhe da pista.
+    if (l.modalidade !== 'ler' && l.npc === i.slots.pessoa.id && seguro(nome, 50) && seguro(o.nome, 90) &&
+      i.falas.some(outra => menciona(outra.nivel[f].fala, nome)) &&
+      !(i.pedagogia?.alvos || []).some(a => a.tipo === 'vencido' && menciona(nome, a.termo) && !menciona(l.nivel[f].fala, a.termo))) {
       const nomePt = o.nome.replace(/^[A-ZÀ-Ý]/, c => c.toLowerCase())
       out[f].push(
         i.lingua === 'de' ? par(`Also: ${nome}?`, `Então: ${nomePt}?`) : par(`Alors : ${nome} ?`, `Então: ${nomePt}?`),
@@ -137,9 +141,9 @@ export function entradaNarrador(i: Instancia) {
   return {
     v: 1, lingua: i.lingua, nivel: nivelDe(i), semente: i.semente, familia: i.familia, versao: i.versao,
     instancia: i.id, natureza: i.natureza, tom: i.tom, modalidade: i.modalidade, duracao: i.duracao,
-    slots: i.slots, momento: i.momento, memoria: i.memoriaNarrativa || [],
+    slots: i.slots, momento: i.momento, ganchoDe: i.ganchoDe, memoria: i.memoriaNarrativa || [],
     padroes: padroes.map(p => ({ id: p!.id, mecanismo: p!.mecanismo, adaptacao: p!.adaptacao, cuidado: p!.compatCultural.cuidado })),
-    fatos: fatos.map(f => ({ id: f!.id, classe: f!.classe, rotulo: rotulo(f!.classe), texto: f!.texto, de: f!.de, pt: f!.pt, certeza: f!.certeza, contexto: f!.contexto })),
+    fatos: fatos.map(f => ({ id: f!.id, classe: f!.classe, rotulo: rotulo(f!.classe), texto: f!.texto, de: f!.de, pt: f!.pt, certeza: f!.certeza, periodo: f!.periodo, contexto: f!.contexto, usoNarrativo: f!.usoNarrativo })),
     termos: (i.pedagogia?.alvos || []).map(a => ({ termo: a.termo, tipo: a.tipo, glosa: a.glosa, passos: a.passos })),
     abertura: baseResumo(i), objetivos: i.objetivos,
     passos: i.falas.map(l => ({ id: l.id, modalidade: l.modalidade, npc: l.npc, A0: l.nivel.A0, B1: l.nivel.B1, molduras: moldurasFala(i, l) })),
@@ -250,6 +254,7 @@ export function desfechoNarrado(i: Instancia, id: string): Consequencia {
 /** Nenhuma espera no domínio. O adaptador pode pedir em idle ou no aceite;
  * a sessão segue no bolso enquanto esta promessa não resolver. */
 export async function narrar(i: Instancia): Promise<Narrativa | null> {
+  const { askJSON, caps } = await import('../../claude')
   if (!caps.ai) return null
   const entrada = entradaNarrador(i)
   if (!entrada || !LEVELS.includes(entrada.nivel)) return null

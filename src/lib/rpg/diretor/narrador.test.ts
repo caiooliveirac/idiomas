@@ -125,6 +125,7 @@ describe('Gate do narrador (askJSON simulado)', () => {
     ['dinheiro', (x: any) => { x.recompensa = { euro: 999 } }],
     ['item no passo', (x: any) => { x.falas[0].B1.dar = { 'dir-cartao-achados': 1 } }],
     ['estado no final', (x: any) => { x.desfechos[0].estado = 'concluida' }],
+    ['adorno dentro de documento com fonte', (x: any) => { x.falas[0].A0.fala = 'Bitte! ' + x.falas[0].A0.fala; x.falas[0].A0.glosa = 'Por favor! ' + x.falas[0].A0.glosa }],
     ['ano inventado', (x: any) => { x.abertura += ' Desde 1899.' }],
     ['história sem ano inventada', (x: any) => { x.abertura += ' Os canais foram feitos por romanos.' }],
     ['número não autorizado', (x: any) => { x.falas[0].A0.fala += ' 99.' }],
@@ -180,12 +181,20 @@ describe('Seleção pedagógica contextual', () => {
     expect(escolherAlvos(i, { lingua: 'fr', nivel: 'A0', cards, agora: T }).alvos).toEqual([])
     const novo = escolherAlvos(i, { lingua: 'de', nivel: 'A0', cards: [], agora: T })
     expect(novo.alvos).toContainEqual(expect.objectContaining({ termo: 'Holzboot', tipo: 'novo', glosa: 'barquinho de madeira' }))
+    // O modelo pode tecer o objeto resolvido numa deixa antes genérica, mas não
+    // introduzir uma revisão em passo no qual não há evidência compatível.
+    const moldes = (j: Instancia) => entradaNarrador(j)!.passos.find(p => p.id === 'aviso')!.molduras.A0
+    expect(moldes({ ...i, pedagogia: novo })).toContainEqual({ fala: 'Ah, das Holzboot!', glosa: 'Ah, barquinho de madeira!' })
+    expect(moldes(plano(i))).not.toContainEqual(expect.objectContaining({ fala: 'Ah, das Holzboot!' }))
     expect(escolherAlvos(i, { lingua: 'de', nivel: 'A0', cards: [], conhecidos: new Set(['holzboot']), agora: T }).alvos.some(a => a.chave === 'holzboot')).toBe(false)
     // Cap de 3 revisões/2 novidades numa cena longa; nada é sorteado fora da cena.
     const ampla = escolherAlvos({ ...i, duracao: 'capitulos' }, { lingua: 'de', nivel: 'B2.1',
       cards: ['Holzboot', 'Fundstück', 'Merkmal', 'Stern', 'suche'].map(w => card(w)), agora: T })
     expect(ampla.alvos.filter(a => a.tipo === 'vencido')).toHaveLength(3)
     expect(ampla.alvos.filter(a => a.tipo === 'novo').length).toBeLessThanOrEqual(2)
+    const semDuplicar = escolherAlvos({ ...i, duracao: 'capitulos' }, { lingua: 'de', nivel: 'B1',
+      cards: [card('das Holzboot'), card('Holzboot'), card('auf Wiedersehen')], agora: T })
+    expect(semDuplicar.alvos.filter(a => a.tipo === 'vencido')).toHaveLength(1)
   })
 
   it('tece um termo vencido faltante em uma fala pertinente, sem depender de IA e sem trocar as opções', () => {
@@ -268,6 +277,34 @@ describe('Persistência, lote e fluxo real W01 (localStorage em memória)', () =
     expect(askJSON).not.toHaveBeenCalled()
   })
 
+  it('o mesmo termo em dois passos concluídos gera só uma evidência de termo', async () => {
+    caps.ai = null
+    const i0 = cena(), linha = i0.falas.find(l => l.id === 'pista')!
+    // Dois desafios reais, em nós consecutivos, com o mesmo termo. O segundo
+    // foi composto no fixture; recompensas/receipts continuam os do autor.
+    const def = { ...i0.def, nos: i0.def.nos.map(n => n.id !== 'confirmar' ? n : { ...n,
+      saidas: n.saidas.flatMap(e => e.id !== 'devolver' ? [e] : [
+        { ...e, desafio: { lingua: 'de', modalidade: 'ler' as const, alvo: 'confirmar' } },
+        { ...e, id: 'devolver-ajuda', assistida: true, desafio: { lingua: 'de', modalidade: 'ler' as const, alvo: 'confirmar' } },
+      ]) }) }
+    const i = plano({ ...i0, def, falas: [...i0.falas, { ...linha, id: 'devolver' }] })
+    expect(cleanInstancia(i)).not.toBeNull()
+    let w = transicao(mundo(i), i.id, 'aceitar', DIA, 1).estado
+    const extra = { tentativas: 1, unidades: linha.nivel.A0.ensina }
+    let r = jogar(w, i.id, i.def.inicio, 'pista-ajuda', DIA, T, recursos(), {}, extra)
+    expect(r.ok).toBe(true)
+    w = r.estado
+    r = jogar(w, i.id, 'confirmar', 'devolver', DIA, T + 1000, recursos(), {}, extra)
+    expect(r.ok).toBe(true)
+    const s = await persistirDiretor(null, r.estado, recursos())
+    const termos = s.estado.instancias[0].evidencias.filter(e => !!e.termo)
+    expect(termos).toHaveLength(1)
+    expect(termos[0]).toMatchObject({ t: T, evidencia: { tipo: 'assistida', edge: 'pista-ajuda' } })
+    const recarregada = await carregarDiretor()
+    expect(recarregada.instancias[0].evidencias).toHaveLength(3)
+    expect((await readEvents('de', 'roleplay_turn')).filter(e => !!e.meta?.termo)).toHaveLength(1)
+  })
+
   it('reservas persistidas, concorrência, falhas e recarga respeitam o teto e não repetem tentativa', async () => {
     vi.mocked(askJSON).mockResolvedValue({ recompensa: 99 })
     const s = await persistirDiretor(null, mundo(...Array.from({ length: MAX_CHAMADAS_DIA + 1 }, (_, n) => cena(n + 1))), recursos())
@@ -281,6 +318,16 @@ describe('Persistência, lote e fluxo real W01 (localStorage em memória)', () =
     const s2 = await persistirDiretor(antes, transicao(antes, i.id, 'aceitar', DIA, 1).estado, recursos())
     expect(s2.estado.instancias[0].texto).toBe('bolso')
     expect(await db.get(cachePath(i))).toMatchObject({ estado: 'bolso' })
+    // No dia seguinte só a aceita ainda não tentada pode usar a nova cota.
+    const ultima = s2.estado.instancias.at(-1)!
+    const aceito = await persistirDiretor(s2.estado, transicao(s2.estado, ultima.id, 'aceitar', DIA, 1).estado, recursos())
+    vi.setSystemTime(T + 86_400_000)
+    await preGerarLote(aceito.estado)
+    expect(askJSON).toHaveBeenCalledTimes(MAX_CHAMADAS_DIA + 1)
+    expect(await db.get(ORCAMENTO_NARRADOR)).toMatchObject({ dia: '2026-12-06', chamadas: 1 })
+    vi.setSystemTime(T)
+    await preGerarLote(aceito.estado)
+    expect(askJSON).toHaveBeenCalledTimes(MAX_CHAMADAS_DIA + 1)
   })
 
   it('resposta atrasada não bloqueia aceite/jogo nem reescreve uma cena já percorrida', async () => {
