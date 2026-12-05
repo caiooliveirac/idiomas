@@ -19,7 +19,7 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-02 | Freiburg compacta, navmesh, orçamento mobile | em andamento (thread 3D: marcos de Freiburg) | Altstadt (W21), motor de regiões e salto visual em `mission/122` | #168 t1 (pesquisa Münsterplatz/OSM); thread 3D; #122 | decidir Freiburg real × Altstadt genérica; medir no celular |
 | RPG-03 | NPC com profissão, rotina, memória | jogável (rotina por hora e lugar de 8 NPCs na aba Cidade; memória por NPC) | NPCs por papel (`placeNpcs`), `routines.ts` (`ondeEsta`, `proximaVez`, nunca some do mundo) | cidade viva (rotina); #168 r7r7 (identidade); thread 3D (corpo no lugar de `ondeEsta`) | residentes procedurais com rotina; 3D pôr o corpo onde a rotina diz |
 | RPG-04 | Estabelecimentos com mecânica distinta | jogável (antiquário, oficina, banca, arquivo) | Interiores abrem abas (W23) | #168 t5/r2t6 (bíblia) | mercado, farmácia, restaurante jogáveis |
-| RPG-05 | Conversa por voz push-to-talk | em andamento (thread de voz) | ElevenLabs no servidor com cache por NPC (D-90), frases reais | #168 t2 (pesquisa feita, PR #189); thread de vozes | conversa bidirecional, latência medida |
+| RPG-05 | Conversa por voz push-to-talk | jogável no site (botão Conversar; agentes no magalu; avaliação editorial r2 média 95) | ElevenLabs no servidor com cache por NPC (D-90), frases reais; conversa bidirecional com agente por idioma, persona, memória, teto e avaliação editorial (D-93, `server/convai.mjs`, `src/data/personas.json`, `docs/evidencias/voz-conversa/`) | #168 t2 (pesquisa feita, PR #189); thread de vozes | latência medida em aparelho; NPCs âncora novos ganham persona |
 | RPG-06 | Economia, ledger, inventário | jogável (euro, compra, venda) | euro como item do inventário, ledger por operação idempotente (D-91, liberado pelo Caio em 04/12) | **esta thread** | salários, preços e sinks além do piloto |
 | RPG-07 | Base/Job Lv, stats, skills úteis | jogável (skills das ações abrem rotas) | `levels.ts`: Base Lv, Job Lv, 15 skills, stats 1–99 por evidência | #168 r2t5 (matriz de utilidade) | skills com efeito no mundo |
 | RPG-08 | Motor de quests, 3 quests jogáveis | jogável (3 histórias, 5 com capítulos) | missões do dia W08 (`quests.ts`), cenários W06 | **esta thread** (núcleo); #168 r3r3t3/r4t3 (contratos) | ligar à praça e ao HUD |
@@ -39,9 +39,9 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-22 | Quest multirrota | jogável (6 rotas para o cuco, 3 destinos) | | **esta thread** (rotas no grafo); #168 r5r5t3 | |
 | RPG-23 | Vínculos, animal, vizinho | jogável (Frau Keller e Luna, 3 capítulos) | `bonds.ts` (dias jogados, convite/recusa, memória limitada, marcos, companhia) e arco da vizinha Frau Keller e da cachorra Luna em 3 capítulos (`luna.ts`), aba Vizinhos na Aventura | **esta thread** (núcleo e 1º arco); #168 r5r5t5; thread 3D (corpo da Luna, seguir o jogador) | romance adulto, família, filhos, feira do bairro; corpo da Luna no mundo |
 | RPG-24 | Biblioteca de desafios linguísticos | jogável (32 desafios A0/B1) | duelo de cards, rádio (W23); 11 desafios da missão-piloto com fala real em alemão e francês, A0 e B1 (`pilotLines.ts`) | **esta thread** (piloto); #168 r5r5t4 | revisão de nativo; produção livre por voz |
-| RPG-25 | Arcos narrativos e variedade | pendente | | #168 r5r5t5 | |
+| RPG-25 | Arcos narrativos e variedade | jogável (mistério "O pão que encolheu", 3 capítulos com gancho em dias jogados; "Fios soltos" no Diário) | `arcos.ts` (capítulos, espera em dias jogados, fios soltos), `packs/misterio-pao.ts`, `views/rpg/Threads.tsx` | **Criar mistérios e histórias da cidade**; #168 r5r5t5 | episódio de 1120/1845; mais mistérios curtos |
 | RPG-26 | Motor de eventos e calendário de jogo | jogável (8 eventos com regra de data, horário, feriados de BW; novidades desde a última visita) | `calendar.ts`, `acontecimentos.ts` | **cidade viva**; overlay na thread 3D | overlay 3D por evento |
-| RPG-27 | Episódios históricos (1120, 1845) | pendente (fontes de 1120/1845 prontas na #168) | | #168 r6r6t1 (fontes, Gemini) | |
+| RPG-27 | Episódios históricos (1120, 1845) | em andamento (medidas de pão de 1270/1317/1320 no Münster já jogáveis no mistério do pão; 1120/1845 a seguir) | `packs/misterio-pao.ts` | **Criar mistérios e histórias da cidade**; #168 r6r6t1 (fontes, Gemini) | capítulo de 1120 (fundação e direito de mercado) ou 1845 |
 | RPG-28 | Agência e relações entre NPCs | em andamento (iniciativa e memória; relações entre NPCs pendentes) | NPC de vínculo convida por iniciativa própria e lembra de recusa e reencontro (`bonds.ts`) | **esta thread** (iniciativa); #168 r6r6t3/t6 | relações entre NPCs, desejos e reparação |
 | RPG-29 | Identidade persistente de NPC | em andamento (âncoras com corpo na thread 3D) | NPC Meshy com voz `npc:<id>` | #168 r7r7t2/t4; thread de vozes | âncora × residente × visitante |
 | RPG-30 | Pacotes de profissão e qualidade de conversa | pendente (pacote de profissão: astrônomo) | frases reais Tatoeba por NPC | #168 r7r7t3/t5 | |
@@ -105,14 +105,14 @@ Texto do Caio de 04/12 (o pedido inteiro está na thread "Executar propostas do 
 | DC-6 Profissão como universo | em andamento | frente de profissões: pacote do astrônomo (`packs/astronomo.ts`) |
 | DC-7 Voz e qualidade editorial | em andamento | thread de voz; regras em rpg-arquiteto-falas.md |
 | DC-8 Equivalente ao combate | jogável | investigar, obter, combinar, restaurar, colecionar |
-| DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina |
+| DC-9 Missões com várias soluções | jogável | relógio: comprar, pechinchar, descobrir o bisneto, achar o original, pedir à vizinha, gaveta da oficina; mistério do pão: 3 saídas por capítulo, escolhas viram memória dos NPCs e itens que abrem rotas no capítulo seguinte |
 | DC-10 Integração entre línguas | jogável | missão do mapa (alemão → francês) |
 | DC-11 Coleção e procedência | jogável | `provenance.ts`, estante na aba Casa |
 | DC-12 Negócios e patrimônio | pendente | venda ao antiquário já existe; negócio próprio depois |
 | DC-13 Níveis, skills, reputação | jogável (skills); pendente (reputação) | `skills.ts`; reputação vira memória de NPC |
 | DC-14 Relações e vida | jogável | `bonds.ts`, Frau Keller e Luna |
 | DC-15 Eventos e temporadas | jogável | aba Cidade: hoje, quem está onde, o que vem aí; `calendar.ts` com 8 eventos reais e reprise; overlay na thread 3D |
-| DC-16 História viva | pendente | capítulo de 1120 ou 1845 (fontes prontas na #168) |
+| DC-16 História viva | em andamento | medidas de pão no Münster (fato real) no mistério do pão; capítulo de 1120 ou 1845 a seguir (fontes na #168) |
 | DC-17 Cidade que gera acontecimentos | jogável | mural semanal determinístico e novidades desde a última visita (`acontecimentos.ts`); "A gata da Frau Sommer" (`packs/cidade-minka.ts`), em que conhecer a rotina da cidade abre atalho |
 | DC-18 Diretor adaptativo | pendente | depois de 3 histórias escritas à mão (para ter o formato) |
 | DC-19 Pedagogia sem interromper | jogável | todo desafio muda algo no mundo; ajuda conta como assistida |

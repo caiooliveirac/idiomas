@@ -11,6 +11,8 @@ import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQues
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef, Greeting } from './bonds'
 import { MINKA_PACK } from './packs/cidade-minka'
+import type { ArcDef } from './arcos'
+import { MISTERIO_PAO } from './packs/misterio-pao'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -22,6 +24,7 @@ export interface Story {
   colecao?: CollectionDef
   fim: string // o que a conclusão desbloqueia, em português
   vinculo?: { bond: BondDef; capitulo: string }
+  arco?: { arc: ArcDef; capitulo: string } // capítulo de um mistério ou história em capítulos (arcos.ts)
 }
 
 export interface StoryPack {
@@ -31,6 +34,8 @@ export interface StoryPack {
   /** histórias que aparecem como botão no Diário (capítulos de vínculo entram por Pessoas) */
   diario?: { id: string; nome: string }[]
   bonds?: BondDef[]
+  /** histórias em capítulos com gancho: o diário mostra o capítulo jogável e o gancho do próximo (arcos.ts) */
+  arcos?: ArcDef[]
   /** saudação de cada vínculo pelo que o NPC lembra (bonds.saudacao) */
   saudacoes?: Record<string, Record<Greeting, Fala>>
   /** flag de quest → frase em português para o motivo de uma ação bloqueada */
@@ -74,6 +79,7 @@ export const PACKS: StoryPack[] = [
   relogio,
   luna,
   MINKA_PACK,
+  MISTERIO_PAO,
 ]
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
@@ -81,6 +87,7 @@ const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<s
 export const WORLD_CATALOG = catalog(PACKS.flatMap(p => p.items))
 export const WORLD_NPCS: Record<string, Npc> = merge(p => p.npcs)
 export const BONDS: BondDef[] = PACKS.flatMap(p => p.bonds || [])
+export const ARCOS: ArcDef[] = PACKS.flatMap(p => p.arcos || [])
 export const HISTORIAS = PACKS.flatMap(p => p.diario || [])
 export const SAUDACOES: Record<string, Record<Greeting, Fala>> = merge(p => p.saudacoes)
 export const FATOS_MUNDO: Record<string, string> = merge(p => p.fatos)

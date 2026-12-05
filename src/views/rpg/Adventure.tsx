@@ -27,6 +27,7 @@ import { Bag } from './tabs/Bag'
 import { Neighbors } from './tabs/Neighbors'
 import { Home } from './tabs/Home'
 import { City } from './tabs/City'
+import { Threads, useArcos } from './Threads'
 import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
 
 const PILOT_CATALOG = WORLD_CATALOG
@@ -95,6 +96,8 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       setBonds(w); saveBonds(w); announceCompanions(w)
     })
   }, [])
+  // mistérios e histórias em capítulos (frente de mistérios): fios soltos do diário e espera em dias jogados
+  const arcos = useArcos(bonds ? bonds.dia : null)
   const commitBonds = (w: BondWorld) => { setBonds(w); saveBonds(w); announceCompanions(w) }
   useEffect(() => {
     for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setEvs(m => ({ ...m, [l]: [...ev, ...(m[l] || [])] }))).catch(() => {})
@@ -134,6 +137,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
     setHint(null); setOpen(null)
     commit(r.inv, r.run)
+    arcos.passo(def.id, r.run.terminada)
     if (r.run.terminada && story.vinculo && bonds) {
       commitBonds(concluir(bonds, story.vinculo.bond, story.vinculo.capitulo))
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
@@ -179,14 +183,15 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-2">
             {HISTORIAS.map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => { setStoryId(h.id); setMsg(null); setHint(null) }}>{h.nome}</button>)}
-            {story.vinculo && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
+            {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
           </div>
+          <Threads fios={arcos.fios} atual={storyId} onPlay={id => { setStoryId(id); setMsg(null); setHint(null) }} />
           {WORLD_EVENTS.filter(e => e.regiao === node.regiao && def.nos.some(n => n.saidas.some(x => x.evento === e.id))).map(e => eventos.includes(e.id)
             ? <p key={e.id} className="text-[13px] rounded-lg px-3 py-2 border"><b>{e.de}</b> na cidade{reprises.includes(e.id) ? ' (reprise)' : ''}: {e.muda.join(', ')}.</p>
             : <button key={e.id} className="btn sm ghost justify-self-start" onClick={() => setReprises(r => [...r, e.id])}>Visitar o {e.nome} em reprise</button>)}
           {run.terminada ? (
             <div className="card p-4">
-              <p className="display text-[20px] mb-1">{story.vinculo ? 'Capítulo concluído' : 'Missão concluída'}</p>
+              <p className="display text-[20px] mb-1">{story.vinculo || story.arco ? 'Capítulo concluído' : 'Missão concluída'}</p>
               <p className="text-muted">{node.objetivo}</p>
               <p className="mt-2 text-[13.5px]">{story.fim}</p>
             </div>

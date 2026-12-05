@@ -116,6 +116,18 @@
      "g": "m",
      "desc": "maduro, grave, narrador",
      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/1s6txvjQbkU1uz0AvLPDtD7zzxX2/voices/kaGxVtjLwllv1bi2GFag/bRYu0aslpguTx15xKXjk.mp3"
+    },
+    {
+     "id": "1iF3vHdwHKuVKSPDK23Z",
+     "name": "Louisa",
+     "g": "f",
+     "desc": "mais velha, calorosa (Frau Keller)"
+    },
+    {
+     "id": "coPfQIqaxowKv5u2s2bV",
+     "name": "Johanna",
+     "g": "f",
+     "desc": "calma, clara (Dr. Aydin)"
     }
    ],
    "npcs": {
@@ -132,7 +144,12 @@
     "Guarda da Arena": "J5U94vRbS9drxnawJcoc",
     "Viajante": "KXxZd16DiBqt82nbarJx",
     "herr-meier": "MMwckqU477oQxnAk1SgA",
-    "herr-brandt": "kaGxVtjLwllv1bi2GFag"
+    "herr-brandt": "kaGxVtjLwllv1bi2GFag",
+    "frau-keller": "1iF3vHdwHKuVKSPDK23Z",
+    "dr-aydin": "coPfQIqaxowKv5u2s2bV",
+    "frau-sommer": "zKHQdbB8oaQ7roNTiDTK",
+    "toni-wehrle": "vmVmHDKBkkCgbLVIOJRb",
+    "dr-lenz": "lzvBSKYbNWDD0a6BaJSK"
    },
    "npcMood": {
     "consulta": "[hurried]",
@@ -148,7 +165,12 @@
     "Guarda da Arena": "[serious]",
     "Viajante": "[curious]",
     "herr-meier": "[casual]",
-    "herr-brandt": "[thoughtfully]"
+    "herr-brandt": "[thoughtfully]",
+    "frau-keller": "[warmly]",
+    "dr-aydin": "[calmly]",
+    "frau-sommer": "[matter-of-fact]",
+    "toni-wehrle": "[cheerfully]",
+    "dr-lenz": "[thoughtfully]"
    },
    "npcAlias": {
     "q-patrulha": "Arquivista",
