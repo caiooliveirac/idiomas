@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAM, CLOSE_DIST, DIORAMA, aimDepression, angleDiff, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, inForeground, lookAhead, segmentHitsBox, stepArm, talkShot } from './camera'
+import { CAM, CLOSE_DIST, DIORAMA, feetAim, angleDiff, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, inForeground, lookAhead, segmentHitsBox, stepArm, talkShot } from './camera'
 
 describe('câmera do mundo 3D', () => {
   it('abre o campo de visão no celular em pé e mantém 50° na paisagem', () => {
@@ -60,19 +60,19 @@ describe('câmera do mundo 3D', () => {
     expect(clampDist(99)).toBe(CAM.maxDist)
   })
 
-  it('abre no enquadramento do conceito A: 21° (26° em pé), lente 38–40°, jogador ~17% no terço de baixo (Art Bible §9)', () => {
+  it('abre no enquadramento do conceito A: 20° (26° em pé), lente 38–40°, jogador ~17% no terço de baixo (Art Bible §9)', () => {
     const wide = 1440 / 900
     const d = dioramaDist(wide)
     expect(d).toBeLessThan(CAM.maxDist)
     const L = lens(d, wide)
     expect(L.s).toBeCloseTo(1)
-    expect(L.pitch * 180 / Math.PI).toBeCloseTo(21)
+    expect(L.pitch * 180 / Math.PI).toBeCloseTo(20)
     expect(L.fov).toBeGreaterThanOrEqual(35)
     expect(L.fov).toBeLessThanOrEqual(40)
     const frac = DIORAMA.body / (2 * d * Math.tan(L.fov * Math.PI / 360))
     expect(frac).toBeGreaterThanOrEqual(0.16)
     expect(frac).toBeLessThanOrEqual(0.18)
-    expect(L.frame).toBeGreaterThan(0.6) // terço de baixo
+    expect(L.feet).toBeLessThan(-0.6) // pés logo acima da barra do HUD
     // o dedo ajusta ±3°, dentro dos 20–26°
     for (const t of [-1, 1]) {
       const p = lens(d, wide, t).pitch * 180 / Math.PI
@@ -86,11 +86,16 @@ describe('câmera do mundo 3D', () => {
     expect(dioramaDist(tall)).toBeLessThan(CAM.maxDist)
   })
 
-  it('olha acima do jogador para ele ficar no terço de baixo', () => {
-    const p = 24 * Math.PI / 180
-    expect(aimDepression(p, 38, 0)).toBe(p)
-    expect(aimDepression(p, 38, 0.4)).toBeLessThan(p)
-    expect(aimDepression(p, 38, 0.4)).toBeGreaterThan(0)
+  it('põe os pés do jogador acima da barra do HUD, com o resto do quadro para fachadas e céu', () => {
+    // câmera a 6,2 m de altura e 13,2 m do jogador, lente de 40°: o centro do quadro mira ~10° abaixo do horizonte
+    const dep = feetAim(6.2, 13.2, 40, -0.72)
+    const feetDep = Math.atan2(6.2, 13.2)
+    const ndc = -Math.tan(feetDep - dep) / Math.tan(20 * Math.PI / 180)
+    expect(ndc).toBeCloseTo(-0.72)
+    expect(dep * 180 / Math.PI).toBeGreaterThan(8)
+    expect(dep * 180 / Math.PI).toBeLessThan(13)
+    // braço encurtado (câmera mais perto): mira mais íngreme, e os pés continuam no mesmo lugar da tela
+    expect(feetAim(3, 4, 40, -0.72)).toBeGreaterThan(dep)
   })
 
   it('some o prédio do primeiro plano, não o do fundo nem o de fora do quadro', () => {
