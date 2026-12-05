@@ -97,6 +97,28 @@ describe('evidência da Feira confirmada no save', () => {
     expect(reload.inv.ops.filter(o => o === opIdOf(fair, e))).toHaveLength(1)
   })
 
+  it('falha na compra do visor não debita os euros sem item e avanço; retomada paga uma vez', async () => {
+    await db.setNow(INV_PATH, { items: { euro: 4 }, ops: [] })
+    const s = await play(fair, ['retirar-estojo'])
+    const e = edge(fair, s, 'comprar-vidro')
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => { throw new Error('quota') })
+    await expect(confirmFairAction(fair, s, e, commit(fair, s))).rejects.toThrow('quota')
+    const failed = await loadAdventure(fair)
+    expect(failed).toEqual(s)
+    expect(failed.inv.items.euro).toBe(4)
+    expect(failed.inv.items['vidro-b17']).toBeUndefined()
+    expect(failed.run.no).toBe('pecas')
+    await confirmFairAction(fair, failed, e, commit(fair, failed))
+    const reload = await loadAdventure(fair)
+    expect(reload.run.no).toBe('oficina')
+    expect(reload.inv.items.euro).toBeUndefined()
+    expect(reload.inv.items['vidro-b17']).toBe(1)
+    expect(reload.inv.ops.filter(op => op === opIdOf(fair, e))).toHaveLength(1)
+    await expect(confirmFairAction(fair, s, e, commit(fair, s))).rejects.toBeInstanceOf(AdventureConflict)
+    expect(await loadAdventure(fair)).toEqual(reload)
+    expect(await events.readEvents('de')).toEqual([])
+  })
+
   it('pista de Brandt muda exclusivamente a assistência, nunca fatos de progresso, estado ou bolsa', async () => {
     const s = await play(fair, ['retirar-estojo'])
     await confirmFairConversation(fair, s, { topic: 'vidro' }, commit(fair, s))
