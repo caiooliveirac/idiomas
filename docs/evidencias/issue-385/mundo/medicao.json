@@ -202,5 +202,9 @@
       "poolSize": 0,
       "erros": 0
     }
+  },
+  "comparacaoRevisao": {
+    "arquivo": "../../issue-413/medicao-pareada.json",
+    "nota": "Medição adicional sequencial no mesmo container da revisão, e500c29 vs 686da7e; carga variável, sem GPU. Contadores Leve iguais de manhã e menores à noite."
   }
 }

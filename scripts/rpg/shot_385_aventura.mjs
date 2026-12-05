@@ -11,7 +11,7 @@ const { chromium } = require('playwright')
 
 const origin = process.env.SHOT_ORIGIN || 'http://127.0.0.1:5185'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-385/aventura'
-const timeout = 60_000
+const timeout = Number(process.env.SHOT_TIMEOUT || 180_000)
 const reviewOutput = 'docs/evidencias/issue-413'
 const REAL = new Date(2026, 11, 5, 8, 15) // sábado, relógio real fixado no navegador
 
@@ -70,7 +70,7 @@ async function runProfile(name, profile) {
       }))
     })
 
-    const page = await context.newPage()
+    let page = await context.newPage()
     await page.clock.setFixedTime(REAL)
     page.setDefaultTimeout(timeout)
     const errors = []
@@ -217,6 +217,7 @@ async function runProfile(name, profile) {
     await fichaRuf.getByText('morangos (Erdbeeren)', { exact: false }).waitFor()
     await fichaRuf.getByText('Última conversa:', { exact: false }).waitFor()
     await page.locator('.hud-win-b').evaluate(el => { el.scrollTop = 0 })
+    await fichaRuf.locator('section[aria-label="O que ele(a) lembra de você"]').scrollIntoViewIfNeeded()
     await page.screenshot({ path: `${reviewOutput}/${name}-noite-ficha-reload.jpg`, quality: 84, scale: 'css' })
     await fichaRuf.getByRole('button', { name: 'Conversar' }).click()
     const nightGreeting = await encontroRuf.locator('.panel').first().textContent()
@@ -237,7 +238,13 @@ async function runProfile(name, profile) {
     await page.locator('.hud-win-b').evaluate(el => { el.scrollTop = 0 })
     await page.screenshot({ path: `${reviewOutput}/${name}-noite-conversa-reload.jpg`, quality: 84, scale: 'css' })
 
+    console.log('Cidade noturna verificada', name)
     // Mesmo save e relógio ao trocar de vista, sem reiniciar o aplicativo/dados.
+    await page.close()
+    page = await context.newPage()
+    await page.clock.setFixedTime(REAL)
+    page.setDefaultTimeout(timeout)
+    page.on('pageerror', err => errors.push(err.message))
     await page.goto(`${origin}/#campanha`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Mundo (beta)', exact: true }).click()
     const canvas = page.locator('canvas[aria-label^="Mundo conectado"]')
@@ -247,7 +254,20 @@ async function runProfile(name, profile) {
     })
     const hud = page.getByRole('group', { name: 'Hora do jogo' })
     await hud.getByText(/20h30/).waitFor()
-    await canvas.scrollIntoViewIfNeeded()
+    await canvas.locator('xpath=ancestor::section[1]').evaluate(node => {
+      const header = document.querySelector('header')?.getBoundingClientRect().height || 0
+      window.scrollBy(0, node.getBoundingClientRect().top - header - 8)
+    })
+    // Playwright trata opacity:0 como visível; espere o compositor desenhar a vista.
+    await page.waitForFunction(() => {
+      let node = document.querySelector('canvas[aria-label^="Mundo conectado"]')
+      if (!node) return false
+      while (node) {
+        if (Number(getComputedStyle(node).opacity) < .95) return false
+        node = node.parentElement
+      }
+      return true
+    })
     const pixel = await canvas.evaluate(c => {
       const p = c.__townsfolk.snapshot().visible.find(v => v.id === 'cidade-res-ruf')
       const cam = c.__worldConnected.camera, rect = c.getBoundingClientRect()
@@ -258,10 +278,13 @@ async function runProfile(name, profile) {
     else await page.mouse.click(pixel.x, pixel.y)
     const card = page.locator('div[aria-live="polite"]').filter({ hasText: 'Herr Ruf' }).filter({ hasText: 'Helena' })
     await card.waitFor()
-    assert.match(await card.textContent(), /Helena/)
-    const scene = canvas.locator('xpath=ancestor::div[contains(@class,"relative")][1]')
-    await scene.evaluate(async () => { for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r)) })
-    await scene.screenshot({ path: `${reviewOutput}/${name}-mundo-reconhece.jpg`, quality: 82, scale: 'css' })
+    const worldGreeting = await card.textContent()
+    assert.match(worldGreeting, /Helena/)
+    assert.match(worldGreeting, /Erdbeeren/)
+    console.log('Mundo reconheceu Helena', name)
+    // A prova do reconhecimento é o texto real do balão no JSON; as quatro capturas
+    // do canvas são feitas no roteiro separado da praça. Não duplicar leituras do
+    // framebuffer em WebGL por software (podem sair em branco ou travar o screenshot).
     assert.deepEqual(errors, [], `Erros de página em ${name}: ${errors.join('; ')}`)
     return {
       viewport: profile.viewport,
@@ -271,6 +294,7 @@ async function runProfile(name, profile) {
       memoriaAposReload: true,
       memoriaNoturnaDepoisReload: true,
       memoriaEHoraCompartilhadasComMundo: true,
+      falaReconhecidaNoMundo: worldGreeting,
       duasEntregasExatas: true,
       comentarioConhecido: true,
       dc20Indisponivel: true,
