@@ -11,7 +11,7 @@ import { bakeLindenMesh } from './packedGeometry'
 export type Pack = Map<string, ArrayBuffer>
 export type RegionalArt = { grain?: Texture; normal?: Texture; linden?: BufferGeometry }
 
-export const paintedPeople = ['adventurer', 'worker'] as const
+export const paintedPeople = ['adventurer', 'worker', 'woman'] as const
 const basisHashes = {
   'basis-js': '8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1',
   'basis-wasm': '6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a',

@@ -11,7 +11,8 @@ const assetOrigin = process.env.SHOT_ASSETS || 'http://127.0.0.1:3165'
 const output = process.env.SHOT_OUT || 'docs/evidencias/issue-122/franca'
 const checks = process.env.SHOT_CHECKS || 'docs/evidencias/issue-165'
 const selector = 'canvas[aria-label^="Mundo conectado"]'
-const germany = { id: 'de-altstadt', name: 'Freiburg · Münsterplatz', road: 'Estrada para a França' }
+// O HUD de lugares mostra o nome local do bairro; região e atlas incluem Freiburg.
+const germany = { id: 'de-altstadt', name: 'Münsterplatz', road: 'Estrada para a França' }
 const france = { id: 'fr-saint-claire', name: 'Quartier Saint-Claire', road: 'Estrada para a Alemanha' }
 const profiles = {
   desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
@@ -348,7 +349,9 @@ async function routes(lang, profile) {
     assert(trace.every(([, key]) => key.match(/(?:^|\/)l-([a-z]{2})(?:\/|$)/)?.[1] === lang), JSON.stringify(trace))
     assert(writes.includes(`l-${lang}/game/world-view`))
     assert.deepEqual(await studyData(page, lang), baseline)
-    assert(!writes.some(key => /\/(?:cards|events|game)\//.test(key) && key !== `l-${lang}/game/world-view`), JSON.stringify(writes))
+    assert(writes.includes(`l-${lang}/game/world-location`))
+    assert(!writes.some(key => /\/(?:cards|events|game)\//.test(key) &&
+      ![`l-${lang}/game/world-view`, `l-${lang}/game/world-location`].includes(key)), JSON.stringify(writes))
     const foreignPack = '/lang/' + (lang === 'fr' ? 'de' : 'fr') + '.'
     assert(!requests.slice(requestStart).some(url => url.startsWith('/api/speak') || url.startsWith(foreignPack)))
     if (lang === 'fr') {

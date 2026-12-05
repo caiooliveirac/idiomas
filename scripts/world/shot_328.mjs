@@ -284,7 +284,8 @@ async function road(page) {
   await arrived('fr-saint-claire','Quartier Saint-Claire',before)
   const france=await visit()
   await button(page,'Estrada para a Alemanha').click()
-  await arrived('de-altstadt','Freiburg · Münsterplatz',france)
+  // O título curto vem do catálogo de lugares (#327); o ID e o nome da região não mudam.
+  await arrived('de-altstadt','Münsterplatz',france)
   const arrival=await pointAt(page)
   assert(Math.hypot(arrival.x+20.5,arrival.z-2.8)<.01,JSON.stringify(arrival))
   await photo(page,'chegada-estrada')

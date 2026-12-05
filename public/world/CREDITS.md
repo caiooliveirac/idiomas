@@ -89,3 +89,7 @@ O software de transcodificação **Basis Universal**, da **Binomial LLC**, acomp
 O **Projeto Idiomas** criou as fachadas, as placas, o quiosque, a ponte, os campos e o desenho SVG do atlas para esta Campanha. A arte original usa [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os personagens `adventurer` e `worker` vêm do kit CC0 de **Quaternius**. Os autores, origens e hashes dos modelos estão em `src/lib/world/kit.json`.
 
 O pacote opcional de Saint-Claire fica em `IDIOMAS_WORLD_DIR/regions/fr/fr-saint-claire/`. Usa as mesmas conversões CC0 de *White Plaster Rough 01* de **Rob Tuytel / Poly Haven** e o mesmo runtime **Basis Universal** (Apache 2.0) creditados acima. O [manifesto francês servido](/world/regions/fr/fr-saint-claire/manifest.json) registra os cinco arquivos com seus hashes de origem e de conversão, incluindo o texto da licença do software. As receitas locais e o atlas dispensam novos arquivos binários.
+
+## Interior da Apotheke (W24, D-95, #327)
+
+Piso, paredes recortadas, porta, balcão, estoque, aviso de horários e móveis são receitas originais do **Projeto Idiomas**, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), em `src/views/worldConnected/visual/interior.ts` e dados em `src/lib/world/regions/interiors/apotheke.ts`. Viajante e Frau Vogel usam `adventurer` e `woman` do kit **Quaternius** (CC0 1.0); origem e SHA-256 permanecem em `src/lib/world/kit.json`. Nenhum binário novo.

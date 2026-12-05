@@ -3,20 +3,29 @@ import type { RegionDef } from './region'
 import { ALTSTADT, ALTSTADT_ASSETS, ALTSTADT_FRANCE_EXIT } from './regions/de-altstadt'
 import { SAINT_CLAIRE, SAINT_CLAIRE_ASSETS } from './regions/fr-saint-claire'
 import { registerRegions } from './regionValidation'
+import { createPlaces, validatePlaces } from './places'
+import { INTERIOR_ASSETS, withInteriors } from './regions/interiors'
 
-export const regionPlants: readonly RegionDef[] = [
+export const regionPlants: readonly RegionDef[] = withInteriors([
   { ...ALTSTADT, exits: [ALTSTADT_FRANCE_EXIT] },
   SAINT_CLAIRE,
-]
-export const regionAssets = { ...ALTSTADT_ASSETS, ...SAINT_CLAIRE_ASSETS }
+])
+export const worldPlaces = createPlaces(regionPlants)
+export const regionAssets = { ...ALTSTADT_ASSETS, ...SAINT_CLAIRE_ASSETS, ...INTERIOR_ASSETS }
 
 export function connectedCatalog() {
   const regions = registerRegions(regionPlants, regionAssets, atlasNodes)
-  const walk = walkingLinks(regions)
+  // Interiores não são destinos diretos do mapa-múndi. O acesso físico é pela porta.
+  const outdoors = regionPlants.filter(region => region.kind !== 'interior')
+  const atlasRegions = new Map(outdoors.map(region => [region.id, {
+    ...region, exits: region.exits.filter(exit => exit.kind !== 'door'),
+  }]))
+  const walk = walkingLinks(atlasRegions)
   const routes = [...walk, ...atlasLinks]
-  const errors = validateAtlas(atlasNodes, routes, regionPlants)
+  const places = worldPlaces
+  const errors = [...validateAtlas(atlasNodes, routes, outdoors), ...validatePlaces(places, regions)]
   if (errors.length) throw new Error(errors.join('\n'))
-  return { regions, routes }
+  return { regions, routes, places }
 }
 
-export const notebookRegion = (code: string) => regionPlants.find(region => region.lang === code)
+export const notebookRegion = (code: string) => regionPlants.find(region => region.lang === code && region.kind !== 'interior')

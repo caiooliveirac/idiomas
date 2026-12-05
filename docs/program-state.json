@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "rebuilt": "2026-12-03, revisão P4: listas de PR reconstruídas de GET /pulls?state=all (#1–#70) agrupando pela branch de cada thread; estados conferidos nas specs",
   "sources": {
     "GK": "lido",
@@ -392,11 +392,11 @@
       "title": "Mundo conectado por regiões",
       "wave": 3,
       "depends": ["W21"],
-      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch)",
+      "state": "beta: Alemanha e França conectadas (D-94); #317 t1 (#327) entrega lugares, portas, Apotheke jogável e local persistente por caderno (D-95), com jornada Chromium. Revisão integrada e aparelho físico ainda abertos",
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
       "prs": [],
-      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas"
+      "next": "#317: integrar planta/fachadas t2, interiores e rotinas t3, viagem Haltestelle/trem t4; t5/t6: jornada integrada, benchmark físico e revisão antes de publicar"
     }
   ]
 }

@@ -13,6 +13,7 @@ import { gateway, instances, instancedKinds, plantGeometries, plantInstances, pr
 import { lighting, regionalRender } from './render'
 import { contacts, contactTexture, landscapeHeight, skyTexture, terrain, type Contact } from './terrain'
 import { fountainWater } from './water'
+import { mountInterior } from './interior'
 
 interface Prepared {
   kit: Map<string, ArrayBuffer>
@@ -43,6 +44,7 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         signal.throwIfAborted()
         const kit = new Map(models)
         const getKit: KitLoader = async id => kit.get(id) || null
+        if (region.kind === 'interior') return await mountInterior(region, getKit, scene, owned, signal)
         const art = await decodeArt(bytes.pack, renderer, signal)
         const { light: material, high: pbr } = paintedMaterial(art.grain, art.normal)
         owned.add(new T.Mesh(art.linden || new T.BufferGeometry(), material))
@@ -97,10 +99,11 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
           if (lot.sign) sign(lot.sign, matrix, 0, design.signY, design.signZ,
             design.signWidth ?? Math.min(width - 0.6, Math.max(2.5, lot.sign.length * 0.30)), design.signHeight ?? 0.66, design.color)
           for (const plate of design.plates || []) sign(plate.text, matrix, plate.x, plate.y, plate.z, plate.width, plate.height, plate.color, plate.yaw)
-          if (lot.station) {
+          const door = region.exits.find(exit => exit.kind === 'door' && exit.lotId === lot.id)
+          if (door || lot.station) {
             const volume = pickBox(width, design.peak, depth + 0.48, center, y, yaw)
             scene.add(volume)
-            picks.push({ kind: 'station', id: lot.station, object: volume })
+            picks.push(door ? { kind: 'door', id: door.id, object: volume } : { kind: 'station', id: lot.station, object: volume })
           }
         }
 
@@ -181,6 +184,15 @@ export function worldVisualFactory(regions: ReadonlyMap<string, RegionDef>, rend
         }
 
         for (const exit of region.exits) {
+          if (exit.kind === 'door') {
+            // Tapete/soleira de interação, sem gerar arco de fronteira na calçada.
+            const threshold = new T.Mesh(new T.RingGeometry(0.48, 0.56, 28).rotateX(-Math.PI / 2),
+              new T.MeshBasicMaterial({ color: '#f1d48f', side: T.DoubleSide }))
+            threshold.position.set(exit.at.x, heightAt(region, exit.at) + 0.035, exit.at.z)
+            scene.add(threshold)
+            picks.push({ kind: 'door', id: exit.id, object: threshold })
+            continue
+          }
           const { at } = exit, y = heightAt(region, at)
           const matrix = placement(at, y)
           structural.add(at, matrix, gateway(exit.radius))

@@ -1,0 +1,645 @@
+{
+  "profiles": {
+    "celular": {
+      "profile": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "deviceScaleFactor": 2,
+        "isMobile": true,
+        "hasTouch": true,
+        "reducedMotion": "reduce"
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "door": {
+        "sign": "Apotheke",
+        "at": {
+          "x": 0,
+          "z": -10.1
+        },
+        "back": {
+          "x": 0,
+          "z": -8.85
+        },
+        "yaw": 0,
+        "radius": 0.65
+      },
+      "entered": {
+        "regionId": "de-altstadt/apotheke",
+        "point": {
+          "x": 0,
+          "y": 0,
+          "z": 1.4
+        },
+        "yaw": 3.141592653589793,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt/apotheke",
+          "regionId": "de-altstadt/apotheke",
+          "point": {
+            "x": 0,
+            "z": 1.4
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 0,
+                "z": -8.85
+              },
+              "yaw": 0
+            }
+          ]
+        },
+        "geometries": 38,
+        "textures": 26,
+        "quality": "leve"
+      },
+      "interiorPerf": {
+        "metodo": "intervalos requestAnimationFrame, cena real parada, SwiftShader por software",
+        "durationMs": 3058.2000000000007,
+        "frames": 41,
+        "fps": 13.370291863688244,
+        "p50Ms": 66.70000000000073,
+        "p95Ms": 149.90000000000146,
+        "callsMax": 39,
+        "trianglesMax": 25796,
+        "geometries": 38,
+        "textures": 26,
+        "quality": "leve",
+        "dpr": 1
+      },
+      "interiorBeforeReload": {
+        "regionId": "de-altstadt/apotheke",
+        "point": {
+          "x": 2.2502565037181617,
+          "y": 0,
+          "z": 2.583181159131497
+        },
+        "yaw": 0.2862674032204059,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt/apotheke",
+          "regionId": "de-altstadt/apotheke",
+          "point": {
+            "x": 2.2502565037181617,
+            "z": 2.583181159131497
+          },
+          "yaw": 0.2862674032204059,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 0,
+                "z": -8.85
+              },
+              "yaw": 0
+            }
+          ]
+        },
+        "geometries": 39,
+        "textures": 26,
+        "quality": "leve"
+      },
+      "interiorAfterReload": {
+        "regionId": "de-altstadt/apotheke",
+        "point": {
+          "x": 2.2502565037181617,
+          "y": 0,
+          "z": 2.583181159131497
+        },
+        "yaw": 0.2862674032204059,
+        "visit": 1,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt/apotheke",
+          "regionId": "de-altstadt/apotheke",
+          "point": {
+            "x": 2.2502565037181617,
+            "z": 2.583181159131497
+          },
+          "yaw": 0.2862674032204059,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 0,
+                "z": -8.85
+              },
+              "yaw": 0
+            }
+          ]
+        },
+        "geometries": 38,
+        "textures": 26,
+        "quality": "leve"
+      },
+      "exited": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 0,
+          "y": 0,
+          "z": -8.85
+        },
+        "yaw": 0,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 0,
+            "z": -8.85
+          },
+          "yaw": 0,
+          "returns": []
+        },
+        "geometries": 45,
+        "textures": 30,
+        "quality": "leve"
+      },
+      "outdoorBeforeReload": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.5001054181511617,
+          "y": 0,
+          "z": -7.078388994530384
+        },
+        "yaw": 0.7023665079185789,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.5001054181511617,
+            "z": -7.078388994530384
+          },
+          "yaw": 0.702366507918579,
+          "returns": []
+        },
+        "geometries": 50,
+        "textures": 31,
+        "quality": "leve"
+      },
+      "outdoorAfterReload": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.5001054181511617,
+          "y": 0,
+          "z": -7.078388994530384
+        },
+        "yaw": 0.702366507918579,
+        "visit": 1,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.5001054181511617,
+            "z": -7.078388994530384
+          },
+          "yaw": 0.702366507918579,
+          "returns": []
+        },
+        "geometries": 47,
+        "textures": 31,
+        "quality": "leve"
+      },
+      "visited": {
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 0.8,
+          "y": 0,
+          "z": 3.7
+        },
+        "yaw": 3.141592653589793,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 0.8,
+            "z": 3.7
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "kind": "visit",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 1.5001054181511617,
+                "z": -7.078388994530384
+              },
+              "yaw": 0.702366507918579
+            }
+          ]
+        },
+        "geometries": 43,
+        "textures": 31,
+        "quality": "leve"
+      },
+      "visitReload": {
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 0.8,
+          "y": 0,
+          "z": 3.7
+        },
+        "yaw": 3.141592653589793,
+        "visit": 1,
+        "saved": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 0.8,
+            "z": 3.7
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 1.5001054181511617,
+                "z": -7.078388994530384
+              },
+              "yaw": 0.702366507918579,
+              "kind": "visit"
+            }
+          ]
+        },
+        "geometries": 43,
+        "textures": 31,
+        "quality": "leve"
+      },
+      "returned": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.5001054181511617,
+          "y": 0,
+          "z": -7.078388994530384
+        },
+        "yaw": 0.702366507918579,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.5001054181511617,
+            "z": -7.078388994530384
+          },
+          "yaw": 0.702366507918579,
+          "returns": []
+        },
+        "geometries": 47,
+        "textures": 31,
+        "quality": "leve"
+      },
+      "transitionMsComAtrasoControlado": 2547,
+      "exitMs": 2441,
+      "warmEntryMs": 1282,
+      "foreignAccess": [],
+      "errors": [],
+      "assets": [
+        "/world/kit/adventurer.glb",
+        "/world/kit/worker.glb",
+        "/world/kit/woman.glb"
+      ]
+    },
+    "desktop": {
+      "profile": {
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "deviceScaleFactor": 1,
+        "reducedMotion": "no-preference"
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "door": {
+        "sign": "Apotheke",
+        "at": {
+          "x": 0,
+          "z": -10.1
+        },
+        "back": {
+          "x": 0,
+          "z": -8.85
+        },
+        "yaw": 0,
+        "radius": 0.65
+      },
+      "entered": {
+        "regionId": "de-altstadt/apotheke",
+        "point": {
+          "x": 0,
+          "y": 0,
+          "z": 1.4
+        },
+        "yaw": 3.141592653589793,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt/apotheke",
+          "regionId": "de-altstadt/apotheke",
+          "point": {
+            "x": 0,
+            "z": 1.4
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 0,
+                "z": -8.85
+              },
+              "yaw": 0
+            }
+          ]
+        },
+        "geometries": 39,
+        "textures": 26,
+        "quality": "leve"
+      },
+      "interiorPerf": {
+        "metodo": "intervalos requestAnimationFrame, cena real parada, SwiftShader por software",
+        "durationMs": 3156.800000000003,
+        "frames": 11,
+        "fps": 3.62653303441909,
+        "p50Ms": 233.40000000000146,
+        "p95Ms": 500,
+        "callsMax": 39,
+        "trianglesMax": 25796,
+        "geometries": 39,
+        "textures": 26,
+        "quality": "leve",
+        "dpr": 1
+      },
+      "interiorBeforeReload": {
+        "regionId": "de-altstadt/apotheke",
+        "point": {
+          "x": 2.246408632920663,
+          "y": 0,
+          "z": 2.5857191552706347
+        },
+        "yaw": 0.28463536049362004,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt/apotheke",
+          "regionId": "de-altstadt/apotheke",
+          "point": {
+            "x": 2.246408632920663,
+            "z": 2.5857191552706347
+          },
+          "yaw": 0.28463536049362004,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 0,
+                "z": -8.85
+              },
+              "yaw": 0
+            }
+          ]
+        },
+        "geometries": 40,
+        "textures": 26,
+        "quality": "leve"
+      },
+      "interiorAfterReload": {
+        "regionId": "de-altstadt/apotheke",
+        "point": {
+          "x": 2.246408632920663,
+          "y": 0,
+          "z": 2.5857191552706347
+        },
+        "yaw": 0.28463536049362004,
+        "visit": 1,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt/apotheke",
+          "regionId": "de-altstadt/apotheke",
+          "point": {
+            "x": 2.246408632920663,
+            "z": 2.5857191552706347
+          },
+          "yaw": 0.28463536049362004,
+          "returns": [
+            {
+              "kind": "door",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 0,
+                "z": -8.85
+              },
+              "yaw": 0
+            }
+          ]
+        },
+        "geometries": 38,
+        "textures": 26,
+        "quality": "alta"
+      },
+      "exited": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 0,
+          "y": 0,
+          "z": -8.85
+        },
+        "yaw": 0,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 0,
+            "z": -8.85
+          },
+          "yaw": 0,
+          "returns": []
+        },
+        "geometries": 52,
+        "textures": 33,
+        "quality": "leve"
+      },
+      "outdoorBeforeReload": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.50010579223727,
+          "y": 0,
+          "z": -7.078390069789835
+        },
+        "yaw": 0.7024219073819917,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.50010579223727,
+            "z": -7.078390069789835
+          },
+          "yaw": 0.7024219073819917,
+          "returns": []
+        },
+        "geometries": 55,
+        "textures": 33,
+        "quality": "leve"
+      },
+      "outdoorAfterReload": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.50010579223727,
+          "y": 0,
+          "z": -7.078390069789835
+        },
+        "yaw": 0.7024219073819917,
+        "visit": 1,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.50010579223727,
+            "z": -7.078390069789835
+          },
+          "yaw": 0.7024219073819917,
+          "returns": []
+        },
+        "geometries": 62,
+        "textures": 39,
+        "quality": "leve"
+      },
+      "visited": {
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 0.8,
+          "y": 0,
+          "z": 3.7
+        },
+        "yaw": 3.141592653589793,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 0.8,
+            "z": 3.7
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "kind": "visit",
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 1.50010579223727,
+                "z": -7.078390069789835
+              },
+              "yaw": 0.7024219073819917
+            }
+          ]
+        },
+        "geometries": 63,
+        "textures": 38,
+        "quality": "leve"
+      },
+      "visitReload": {
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 0.8,
+          "y": 0,
+          "z": 3.7
+        },
+        "yaw": 3.141592653589793,
+        "visit": 1,
+        "saved": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 0.8,
+            "z": 3.7
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "placeId": "de-altstadt",
+              "regionId": "de-altstadt",
+              "point": {
+                "x": 1.50010579223727,
+                "z": -7.078390069789835
+              },
+              "yaw": 0.7024219073819917,
+              "kind": "visit"
+            }
+          ]
+        },
+        "geometries": 68,
+        "textures": 41,
+        "quality": "leve"
+      },
+      "returned": {
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 1.50010579223727,
+          "y": 0,
+          "z": -7.078390069789835
+        },
+        "yaw": 0.7024219073819917,
+        "visit": 2,
+        "saved": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": 1.50010579223727,
+            "z": -7.078390069789835
+          },
+          "yaw": 0.7024219073819917,
+          "returns": []
+        },
+        "geometries": 55,
+        "textures": 33,
+        "quality": "leve"
+      },
+      "transitionMsComAtrasoControlado": 3226,
+      "exitMs": 1898,
+      "warmEntryMs": 3184,
+      "foreignAccess": [],
+      "errors": [],
+      "assets": [
+        "/world/kit/adventurer.glb",
+        "/world/kit/worker.glb",
+        "/world/kit/woman.glb"
+      ]
+    }
+  },
+  "chromium": "159.0.8154.6"
+}
