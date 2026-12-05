@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { stations } from '../game/city'
-import { withFair, withFairResidents } from './fair'
+import { FAIR_ANCHORS, fairMapAnchors, fairTile, withFair, withFairResidents } from './fair'
 import { DE_WORLD, ES_WORLD, worldFor, nearest, resolve, colliders } from './worlds'
-import { mapMarks } from '../../views/world3d/hud/marks'
+import { mapMarks, QUEST_MARK } from '../../views/world3d/hud/marks'
 import { fairSquare, fairStall } from '../../views/world3d/fairScenery'
 import { Box3, Mesh, Raycaster, Vector3 } from 'three'
 
@@ -67,5 +67,54 @@ describe('feira de Freiburg', () => {
     })
     expect(meshes).toBe(4)
     expect(objects.map(o => o.getObjectByName('B 17')).find(Boolean)?.visible).toBe(false)
+  })
+})
+
+describe('identidade dos pontos da feira', () => {
+  it('trava os cinco IDs e coordenadas, projetados nos tiles do 2.5D e no marcador de retorno', () => {
+    expect(FAIR_ANCHORS).toEqual({
+      brandt: { id: 'herr-brandt', x: -3.65, z: 0.8 },
+      meier: { id: 'herr-meier', x: 4.75, z: 2.45 },
+      brandtStall: { id: 'antiquariat-brandt', x: -4.8, z: -0.9 },
+      meierStall: { id: 'ersatzteile-meier', x: 5.0, z: 0.4 },
+      exhibit: { id: 'vitrine-b17', x: -4.2, y: 1.13, z: -0.9 },
+    })
+    const world = withFair(DE_WORLD), residents = withFairResidents(world, [])
+    const map = fairMapAnchors('de', [], 'Jetzt steht B 17 in der Ausstellung. Mit neuem Glas!')
+    const marks = mapMarks(world, residents, places, () => null)
+    for (const r of residents) {
+      const projected = map.npcs.find(n => n.id === r.npc.id)!
+      expect(projected).toMatchObject({ id: r.npc.id, ...fairTile(r), go: '#feira' })
+      expect(QUEST_MARK[r.npc.id]).toBe(r.npc.id)
+      expect(marks.find(m => m.id === r.npc.id)).toMatchObject({ x: r.x, z: r.z })
+    }
+    expect(map.npcs[0]).toMatchObject({ id: 'herr-brandt', x: 5.0875, y: 4.2, line: 'Jetzt steht B 17 in der Ausstellung. Mit neuem Glas!' })
+    expect(map.npcs[1]).toMatchObject({ id: 'herr-meier', x: 7.1875, y: 4.6125 })
+    expect(map.stalls).toMatchObject([
+      { id: 'antiquariat-brandt', x: 4.8, y: 3.775 }, { id: 'ersatzteile-meier', x: 7.25, y: 4.1 },
+    ])
+    expect(map.exhibit).toEqual({ id: 'vitrine-b17', x: 4.95, y: 3.775, h: 0.2825 })
+    expect(fairMapAnchors('fr', [])).toEqual({ npcs: [], stalls: [], exhibit: null })
+  })
+
+  it('a vitrine tem id de âncora próprio e a posição mundial permanece fixa', () => {
+    const world = withFair(DE_WORLD)
+    const stall = fairStall(world.props.find(p => p.station === 'antiquariat-brandt')!)!
+    const exhibit = stall.getObjectByName('B 17')!
+    stall.updateMatrixWorld(true)
+    expect(stall.name).toBe('antiquariat-brandt')
+    expect(exhibit.userData.anchorId).toBe('vitrine-b17')
+    expect(exhibit.getWorldPosition(new Vector3()).toArray()).toEqual([-4.2, 1.13, -0.9])
+  })
+
+  it('o ID de Brandt e Meier fixa seus pontos mesmo se a lista de moradores já os contém', () => {
+    const world = withFair(DE_WORLD)
+    const residents = withFairResidents(world, [])
+    const moved = residents.map(r => ({ ...r, x: 0, z: 0, npc: { ...r.npc, x: 0, y: 0 } }))
+    const again = withFairResidents(world, moved)
+    expect(again.map(p => [p.npc.id, p.x, p.z, p.npc.x, p.npc.y])).toEqual([
+      ['herr-brandt', -3.65, 0.8, -3.65, 0.8],
+      ['herr-meier', 4.75, 2.45, 4.75, 2.45],
+    ])
   })
 })

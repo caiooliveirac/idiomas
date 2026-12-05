@@ -20,6 +20,22 @@ describe('voz do antiquário', () => {
     return json.mock.calls[0]?.slice(1)
   }
 
+  it('sem chave, status desliga a voz e POST não consulta o provedor', async () => {
+    const cfg = fairVoiceConfig({ IDIOMAS_MEDIA_DIR: dir }), api = upstream()
+    expect(await call(cfg, api, { status: true })).toEqual([200, { on: false }])
+    expect(await call(cfg, api)).toEqual([503, { error: 'A transcrição está desligada.' }])
+    expect(api).not.toHaveBeenCalled()
+  })
+
+  it.each([429, 'timeout'] as const)('falha simulada do provedor (%s) volta ao cliente sem reenviar', async failure => {
+    const cfg = config(), api = upstream()
+    if (failure === 'timeout') api.mockRejectedValueOnce(new DOMException('timeout', 'TimeoutError'))
+    else api.mockResolvedValueOnce(new Response(null, { status: failure }))
+    expect((await call(cfg, api))[0]).toBe(failure === 429 ? 429 : 503)
+    expect(api).toHaveBeenCalledTimes(1)
+    expect(cfg.active).toBe(false)
+  })
+
   it('verifica sessão, formato e duração antes de chamar o provedor', async () => {
     const cfg = config(), api = upstream()
     expect((await call(cfg, api, { authorized: false }))[0]).toBe(401)

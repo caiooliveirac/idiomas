@@ -1,5 +1,6 @@
 // A feira, seus comerciantes e o acervo B 17 são ficcionais. A praça e o mercado existem:
 // https://visit.freiburg.de/en/muenstermarkt-cathedral-market-1
+import { FAIR_ANCHORS } from '../world/fair'
 import type { CollectionDef } from './collections'
 import type { ItemDef } from './items'
 import type { PilotLevel } from './pilot'
@@ -14,8 +15,8 @@ const workshop = 'Oficina do antiquário'
 const archive = 'Arquivo do antiquário'
 
 export const FAIR_ITEMS: ItemDef[] = [
-  { id: 'corpo-b17', nome: 'Gehäuse B 17', glosa: 'bússola de agrimensor com o visor rachado', kind: 'objeto', origem: 'herr-brandt', usos: [fair], raridade: 'incomum', protegido: true, unico: true },
-  { id: 'broche-feira', nome: 'Anstecknadel', glosa: 'broche de latão da feira de Freiburg', kind: 'lembranca', origem: 'herr-brandt', usos: [fair], raridade: 'incomum', unico: true },
+  { id: 'corpo-b17', nome: 'Gehäuse B 17', glosa: 'bússola de agrimensor com o visor rachado', kind: 'objeto', origem: FAIR_ANCHORS.brandt.id, usos: [fair], raridade: 'incomum', protegido: true, unico: true },
+  { id: 'broche-feira', nome: 'Anstecknadel', glosa: 'broche de latão da feira de Freiburg', kind: 'lembranca', origem: FAIR_ANCHORS.brandt.id, usos: [fair], raridade: 'incomum', unico: true },
   { id: 'vidro-b17', nome: 'Ersatzglas', glosa: 'visor de reposição', kind: 'materia', origem: 'banca de peças, Freiburg', usos: [fair], raridade: 'comum', protegido: true, unico: true },
   { id: 'bussola-b17', nome: 'Vermessungskompass B 17', glosa: 'bússola restaurada na oficina de Brandt para a feira de Freiburg', kind: 'objeto', origem: workshop, usos: [fair, photo], raridade: 'raro', protegido: true, unico: true },
   { id: 'catalogo-b17', nome: 'Ausstellungskatalog', glosa: 'catálogo da exposição, com a bússola B 17 e o crédito da restauração', kind: 'lembranca', origem: stall, usos: [], raridade: 'incomum', unico: true },
@@ -48,13 +49,13 @@ export const FAIR_QUEST: QuestDef = {
   nos: [
     node('banca', stall, 'A vitrine da feira está pronta. No veludo, só a marca redonda onde deveria estar uma bússola. Brandt deixou o instrumento no estojo, com um broche preso à alça.',
       ['Abra o estojo de madeira.', 'A etiqueta está presa à alça.', 'Brandt oferece a bússola a quem a consertar.', 'Sprung é uma rachadura. Glas é vidro.', 'Aceite o estojo de Brandt ou retire-o com o bilhete assinado.'], [
-        { id: 'aceitar-estojo', acao: 'pegar', npc: 'herr-brandt', texto: 'Receber o estojo e o broche de Brandt', para: 'pecas', op: 'estojo', dar: { 'corpo-b17': 1, 'broche-feira': 1 } },
+        { id: 'aceitar-estojo', acao: 'pegar', npc: FAIR_ANCHORS.brandt.id, texto: 'Receber o estojo e o broche de Brandt', para: 'pecas', op: 'estojo', dar: { 'corpo-b17': 1, 'broche-feira': 1 } },
         { id: 'retirar-estojo', acao: 'ler', texto: 'Retirar o estojo com a autorização presa à alça', para: 'pecas', op: 'estojo', dar: { 'corpo-b17': 1, 'broche-feira': 1 } },
       ]),
     node('pecas', market, 'Meier separou um visor pronto para usar. Brandt deixou também uma gaveta de sobras de conserto. Se encontrar uma peça que sirva, você pode ficar com ela.',
       ['Você precisa de um visor para a bússola.', 'A ficha vem no estojo. O caderno está no balcão.', 'A ficha traz uma medida. O caderno identifica o formato.', 'Durchmesser é o diâmetro. Flach significa plano.', 'Para conseguir a peça de graça, consulte a ficha e o caderno e abra a gaveta.'], [
-        { id: 'comprar-vidro', acao: 'comprar', texto: 'Comprar o visor de Meier por € 4', npc: 'herr-meier', para: 'oficina', op: 'visor', tomar: { euro: 4 }, dar: { 'vidro-b17': 1 } },
-        { id: 'trocar-broche', acao: 'trocar', texto: 'Trocar o broche da feira pelo visor', npc: 'herr-meier', para: 'oficina', op: 'visor', tomar: { 'broche-feira': 1 }, dar: { 'vidro-b17': 1 } },
+        { id: 'comprar-vidro', acao: 'comprar', texto: 'Comprar o visor de Meier por € 4', npc: FAIR_ANCHORS.meier.id, para: 'oficina', op: 'visor', tomar: { euro: 4 }, dar: { 'vidro-b17': 1 } },
+        { id: 'trocar-broche', acao: 'trocar', texto: 'Trocar o broche da feira pelo visor', npc: FAIR_ANCHORS.meier.id, para: 'oficina', op: 'visor', tomar: { 'broche-feira': 1 }, dar: { 'vidro-b17': 1 } },
         { id: 'ver-ficha', acao: 'examinar', texto: 'Virar a ficha presa ao estojo', para: 'ficha', marca: ['medida'] },
         { id: 'ver-caderno', acao: 'ler', texto: 'Procurar B 17 no caderno da oficina', para: 'caderno', marca: ['formato'] },
         { id: 'abrir-gavetas', acao: 'examinar', texto: 'Comparar as três sobras de vidro', para: 'gavetas', flags: ['medida', 'formato'] },
@@ -140,12 +141,12 @@ export const FAIR_FOLLOWUP: QuestDef = {
 
 interface FairLine { de: string; pt: string; npc?: string; fonte: string }
 interface Transcript { fonte: string; npc?: string; A0: [string, string]; B1: [string, string] }
-const brandt = { fonte: 'Herr Brandt · antiquário', npc: 'herr-brandt' }
+const brandt = { fonte: 'Herr Brandt · antiquário', npc: FAIR_ANCHORS.brandt.id }
 const lines: Record<string, Transcript> = {
   banca: { ...brandt,
     A0: ['Mein Kompass. Sehen Sie den Sprung im Glas? Wer ihn repariert, darf ihn behalten.', 'Minha bússola. Vê a rachadura no vidro? Quem a consertar pode ficar com ela.'],
     B1: ['Für die Vitrine hatte ich sogar den Samt zugeschnitten. Dann sehe ich diesen Sprung. Bringen Sie den Kompass wieder in Ordnung, gehört er Ihnen. Abgemacht?', 'Eu até cortei o veludo para a vitrine. Aí vi essa rachadura. Se consertar a bússola, ela é sua. Combinado?'] },
-  pecas: { fonte: 'Herr Meier · banca de peças', npc: 'herr-meier',
+  pecas: { fonte: 'Herr Meier · banca de peças', npc: FAIR_ANCHORS.meier.id,
     A0: ['Vier Euro für das Glas. Oder die Anstecknadel da. Die fehlt mir noch.', 'Quatro euros pelo vidro. Ou esse broche aí. Ainda me falta esse.'],
     B1: ['Vier Euro. Wobei … die Anstecknadel an Ihrem Etui fehlt mir noch. Mein Bruder hat sie seit Jahren, und ich suche immer noch.', 'Quatro euros. Pensando bem… ainda me falta esse broche no seu estojo. Meu irmão tem um há anos e eu continuo procurando.'] },
   ficha: { fonte: 'Ficha que acompanha o estojo',

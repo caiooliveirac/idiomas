@@ -13,10 +13,11 @@ import { TapText } from '../WordSheet'
 import { glossForLine, unitById, unitStates, type UnitState } from '../../lib/rpg/curriculum'
 import { count } from '../../lib/rpg/items'
 import { progress } from '../../lib/rpg/collections'
-import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type ChallengeAttempt } from '../../lib/rpg/quest'
+import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type ChallengeAttempt, type Ctx } from '../../lib/rpg/quest'
 import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
-import { updateBonds, loadBonds } from '../../lib/rpg/save'
-import { SKILLS, niveis, nivel, praticar } from '../../lib/rpg/skills'
+import { updateBonds, loadBonds, type AdventureSnapshot } from '../../lib/rpg/save'
+import { SKILLS, efetivos, nivel, praticar } from '../../lib/rpg/skills'
+import { bonusClasse } from '../../lib/rpg/classes'
 import { eventName, worldNow, WORLD_EVENTS } from '../../lib/rpg/calendar'
 import { useAdventure } from './useAdventure'
 import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
@@ -39,6 +40,11 @@ const REGION: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-cl
 
 const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level)
 
+// Visitante só está na cidade com o evento dele; skills dão rotas a mais.
+export function adventureContext(st: Pick<AdventureSnapshot, 'skills' | 'inv' | 'classe'>, eventos: string[]): Ctx {
+  return { eventos, skills: efetivos(st.skills, st.inv.items, bonusClasse(st.classe, st.skills)), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }
+}
+
 type Tab = 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'caderno' | 'oficio'
 // o HUD pede uma aba ao abrir a Aventura (window 'idiomas:rpg-abrir', detail {aba}); a janela pode montar depois
 let pedida: Tab | null = null
@@ -52,15 +58,14 @@ export function Adventure({ initialStoryId = PILOT_ID, onClose }: { lang: string
   const [bondError, setBondError] = useState('')
   const [greet, setGreet] = useState<Record<string, Greeting>>({})
   const [tab, setTab] = useState<Tab>(() => { const t = pedida || 'diario'; pedida = null; return t })
-  const skills = st?.skills
   const [reprises, setReprises] = useState<string[]>([])
   // eventos do dia, hora do dia e o que está aberto agora (calendar.worldNow): rotas a mais, nunca a única
   // o relógio anda com a janela aberta: a feira fecha, a noite chega, e as rotas mudam junto
   const [minuto, setMinuto] = useState(() => Math.floor(Date.now() / 60000))
   useEffect(() => { const t = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30_000); return () => clearInterval(t) }, [])
   const eventos = useMemo(() => worldNow(new Date(minuto * 60000), reprises), [reprises, minuto])
-  // visitante só está na cidade com o evento dele; skills dão rotas a mais
-  const ctx = useMemo(() => ({ eventos, skills: niveis(skills || {}), ausentes: Object.entries(VISITANTES).filter(([, ev]) => !eventos.includes(ev)).map(([npc]) => npc) }), [eventos, skills])
+  // A revisão confirmada da bolsa/ofício também muda as rotas, mesmo sem prática nova.
+  const ctx = useMemo(() => st ? adventureContext(st, eventos) : {}, [eventos, st])
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
