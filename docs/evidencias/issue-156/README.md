@@ -18,6 +18,7 @@ de `medidas.json` (0,1 a 1,8) não mede aparelho nenhum e não serve para compar
 | `sem-mascara.jpg` | os `*.regions.png` respondem 404: nenhum figurante, cidade como antes |
 | `mascaras/*-regioes-conferencia.jpg` | máscara de cada substituto sobre a textura |
 | `mascaras-antes-depois.png` | ciclo 3: máscara crua (cinza = região) da cabeça e do tronco de `base_m`, `base_old` e `base_young` antes e depois das regras novas. Antes: barba e faixa da costeleta em `outro` (preto) e em `camisa`, pontinhos no cardigã e na jaqueta, barra do cardigã manchada |
+| `textura-antes-depois.jpg` | ciclo 3: a conta do shader aplicada à textura do substituto com a máscara antiga e a nova. `base_m` ruivo de pele escura (o pior caso, hoje fora do sorteio): a barba deixa de aparecer clara; `base_old` de cardigã marinho: barra e pontinhos claros somem; `base_young` de jaqueta bege. Os pontos pretos que ficam são texels escuros da própria textura do substituto (a luminância é preservada), não erro de máscara |
 | `medidas.json` | figurantes sorteados (base, cabelo, pele, altura, largura), distância de quem tem a base da Frau Yilmaz até ela |
 
 Para repetir: `blender -b --python scripts/world/npc_standin.py -- /tmp/w`, `node scripts/world/meshy_npc.mjs /tmp/w --regions-only`,

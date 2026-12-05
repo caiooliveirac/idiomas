@@ -219,13 +219,13 @@ for _ in range(12):
     ok = pt & (v.sum(0) > 0)
     if not ok.any(): break
     L[ok] = np.argmax(v, 0).astype(np.uint8)[ok]; pt &= ~ok
-# pontinhos no corpo (sombra do tecido que caiu em outra região ou em 'outro'): texel cuja região tem menos de 20% da
+# pontinhos no corpo (sombra do tecido que caiu em outra região ou em 'outro'): texel cuja região tem menos de 15% da
 # janela 9x9 pega a região mais comum dela. Só fora da cabeça: sobrancelha e olho são pequenos de propósito
 for _ in range(2):
     v = np.stack([boxsum(((L == i) & corpo).astype(np.float32), 4) for i in range(len(NAMES))])
     tot9 = np.maximum(v.sum(0), 1)
     own = np.take_along_axis(v, L[None].astype(np.int64), 0)[0]
-    sp = corpo & (own / tot9 < 0.20)
+    sp = corpo & (own / tot9 < np.where(L == 0, 0.30, 0.15))   # 'outro' no meio da roupa é o pior: mostra a cor original
     L[sp] = np.argmax(v, 0).astype(np.uint8)[sp]
 
 # rosto: roupa não existe na cabeça (esclera e dente caíam em 'camisa'/'avental' pela cor)
@@ -274,7 +274,9 @@ roupa = ((L >= 3) & head & cover).astype(np.float32)
 L[head & (L >= 3) & (boxsum(roupa, 4) < 0.5 * np.maximum(boxsum((head & cover).astype(np.float32), 4), 1))] = 0
 if OPC.get('barba_pele'):   # com barba a mancha é maior: no rosto abaixo dos olhos, janela de 15x15
     L[rosto_baixo & (L >= 3) & (boxsum(roupa, 7) < 0.6 * 225)] = 0
-resto = head & cover & (L == 0) & ~olho & ~(claro & front & (hrel512 < EYE - 0.012))
+# (o branco do olho que passa da faixa e o dente continuam fora, e o cílio escuro em volta do olho também)
+volta = head & front & (hrel512 > EYE - 0.02) & (hrel512 < EYE + 0.015)
+resto = head & cover & (L == 0) & ~olho & ~(claro & front) & ~(escuro & volta)
 for _ in range(10):
     if not resto.any(): break
     ns, nh = boxsum(((L == 1) & head).astype(np.float32), 1), boxsum(((L == 2) & head).astype(np.float32), 1)
