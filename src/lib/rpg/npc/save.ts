@@ -8,7 +8,7 @@ import { WORLD_CATALOG } from '../stories'
 import { moradorPorId } from './elenco'
 import { cleanMemoriaMundo, memoriaVazia, memoriaDe, registrarConversa } from './memoria'
 import { cleanRelogio } from './relogio'
-import { aplicarPresente, prepararPresente, type EntregaNpc } from './interacoes'
+import { aplicarPresente, prepararPresente, idEntrega, type EntregaNpc } from './interacoes'
 import type { Inventory } from '../items'
 import type { MemoriaMundo, Morador, RelogioEstado } from './types'
 
@@ -92,7 +92,7 @@ async function completarEntrega(lang: string, memoria: MemoriaMundo, inv: Invent
   const npc = moradorPorId(entrega.npcId, lang)!
   const r = aplicarPresente(memoria, inv, WORLD_CATALOG, npc, entrega)
   if (!r.ok) throw new Error(r.motivo)
-  if (r.inv !== inv) await db.setNow(INV_PATH, r.inv)
+  if (r.inv !== inv) await db.setNow(INV_PATH, r.inv, true)
   await db.setNow(memoriaPath(lang), cleanMemoriaMundo(r.memoria, lang))
   return { memoria: r.memoria, inv: r.inv }
 }
@@ -123,7 +123,7 @@ async function loadMemoryState(lang: string): Promise<{ memoria: MemoriaMundo; i
   db.flushDelayed()
   await db.idle()
   const inv = cleanInventory(await db.get(INV_PATH))
-  if (!inv.ops.includes(entrega.opId) && !(inv.items[entrega.itemId] >= 1)) {
+  if (!inv.ops.includes(entrega.opId) && (entrega.opId !== idEntrega(inv, entrega.npcId, entrega.itemId) || !(inv.items[entrega.itemId] >= 1))) {
     await db.setNow(memoriaPath(lang), memoria)
     return { memoria, inv }
   }
@@ -147,7 +147,10 @@ export async function salvarPresente(lang: string, memoria: MemoriaMundo, inv: I
     const atual = cleanInventory(await db.get(INV_PATH))
     // Uma vista antiga (ou toque duplicado) não pode repor nem remover outro exemplar.
     const entrega = prepararPresente(inv, npc, itemId, d)
-    if (atual.ops.length !== inv.ops.length || atual.ops.includes(entrega.opId))
+    if (atual.ops.length !== inv.ops.length || !atual.ops.every((op, i) => op === inv.ops[i]) || atual.ops.includes(entrega.opId))
+      throw new Error('A bolsa mudou. Reabra a ficha antes de presentear.')
+    if (Object.keys(atual.items).length !== Object.keys(inv.items).length ||
+        Object.entries(atual.items).some(([id, n]) => inv.items[id] !== n))
       throw new Error('A bolsa mudou. Reabra a ficha antes de presentear.')
     const anterior = cleanMemoriaMundo(memoria, lang)
     const r = aplicarPresente(anterior, atual, WORLD_CATALOG, npc, entrega)

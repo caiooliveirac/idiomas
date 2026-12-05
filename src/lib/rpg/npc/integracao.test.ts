@@ -162,6 +162,46 @@ describe('regressões da integração #413', () => {
     expect(count(cleanInventory(await db.get(INV_PATH)), 'erdbeeren')).toBe(1)
   })
 
+  it('um retry tardio do inventário antigo não ressuscita o item entregue', async () => {
+    vi.useFakeTimers()
+    const docs = new Map<string, unknown>([[INV_PATH, inv]])
+    let unavailable = true
+    db.S.db = { doc(path: string) {
+      const key = path.replace(/^local\//, '')
+      return {
+        get: async () => ({ exists: docs.has(key), data: () => structuredClone(docs.get(key)) }),
+        set: async (data: unknown) => {
+          if (key === INV_PATH && unavailable) { unavailable = false; throw { code: 'unavailable' } }
+          docs.set(key, structuredClone(data))
+        },
+      }
+    } }
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const old = db.put(INV_PATH, inv, 0)
+      await db.idle() // falhou e iria repetir em 1,5 s, com a bolsa anterior
+      const gift = await salvarPresente('de', memoriaVazia(), inv, npc, 'erdbeeren', D(2026, 12, 5, 9))
+      expect(await old).toBe(true)
+      expect(count(gift.inv, 'erdbeeren')).toBe(1)
+      await vi.advanceTimersByTimeAsync(1600)
+      await db.idle()
+      expect(count(cleanInventory(await db.get(INV_PATH)), 'erdbeeren')).toBe(1)
+      expect(memoriaDe(await loadMemoria('de'), npc.id).presentes).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('não debita uma intenção corrompida com sequência incompatível', async () => {
+    await db.setNow(INV_PATH, inv)
+    await db.setNow(memoriaPath('de'), { npcs: { [npc.id]: { nomeJogador: 'Ana' } }, entregaPendente: {
+      npcId: npc.id, itemId: 'erdbeeren', opId: 'npc-gift:frau-yilmaz:erdbeeren:999999', dia: '2026-12-05',
+    } })
+    const recovered = await loadEstadoNpc('de')
+    expect(memoriaDe(recovered.memoria, npc.id)).toMatchObject({ nomeJogador: 'Ana', presentes: [] })
+    expect(count(cleanInventory(await db.get(INV_PATH)), 'erdbeeren')).toBe(2)
+  })
+
   it('ignora journal impossível de save antigo ou corrompido sem perder o nome', async () => {
     await db.setNow(relogioPath('de'), { avancoMin: 'invalido' })
     await db.setNow(memoriaPath('de'), { npcs: { [npc.id]: { nomeJogador: 'Ana' } }, entregaPendente: { npcId: npc.id, itemId: 'euro', opId: 'npc-gift:frau-yilmaz:euro:1', dia: '2026-12-05' } })

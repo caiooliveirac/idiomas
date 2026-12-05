@@ -21,7 +21,7 @@ import { RESIDENTES } from '../residentes'
 import { LUGARES, ROTINAS, ondeEsta, paradeiro, quemEstaEm } from '../routines'
 import { WORLD_NPCS } from '../stories'
 import { LANG_COLS } from '../../sync'
-import { NOVOS_FREIBURG } from '../../../data/rpg/npcs/de-freiburg'
+import { ANCORAS_FREIBURG, RESIDENTES_FREIBURG, NOVOS_FREIBURG } from '../../../data/rpg/npcs/de-freiburg'
 import {
   MAX_FAVORES,
   MAX_PRESENTES,
@@ -404,13 +404,15 @@ describe('contrato do elenco de Freiburg e determinismo', () => {
     expect(new Set(nomes).size).toBe(nomes.length)
 
     // Todos os 11 de ROTINAS e 6 de RESIDENTES presentes com mesmo id, nome e rotina
-    for (const r of ROTINAS) {
+    for (const a of ANCORAS_FREIBURG) {
+      const r = ROTINAS.find(r => r.npc === a.id)!
       const m = moradorPorId(r.npc, 'de')
       expect(m, r.npc).toBeDefined()
       expect(m!.nome).toBe(WORLD_NPCS[r.npc].nome)
       expect(m!.rotina).toBe(r)
     }
-    for (const res of RESIDENTES) {
+    for (const a of RESIDENTES_FREIBURG) {
+      const res = RESIDENTES.find(r => r.id === a.id)!
       const m = moradorPorId(res.id, 'de')
       expect(m, res.id).toBeDefined()
       expect(m!.nome).toBe(res.nome)

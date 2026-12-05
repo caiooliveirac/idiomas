@@ -55,11 +55,10 @@ export function agruparCidade(lang: string, d: Date) {
     g.push(p)
     grupos.set(p.lugar.id, g)
   }
-  return ORDEM.flatMap(id => {
-    const pessoas = grupos.get(id)
-    if (!pessoas) return []
+  const rank = (id: string) => { const i = ORDEM.indexOf(id); return i < 0 ? ORDEM.length : i }
+  return [...grupos.entries()].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)).map(([id, pessoas]) => {
     pessoas.sort((a, b) => Number(b.acessivel) - Number(a.acessivel) || a.morador.nome.localeCompare(b.morador.nome, 'pt'))
-    return [{ lugar: LUGARES[id], pessoas }]
+    return { lugar: LUGARES[id], pessoas }
   })
 }
 
@@ -71,8 +70,9 @@ export function itensPresenteaveis(inv: Inventory, cat: Catalog) {
 
 /** O ID estável da operação é persistido antes de remover; a repetição NÃO gera outra lembrança. */
 export interface EntregaNpc { npcId: string; itemId: string; opId: string; dia: string }
+export const idEntrega = (inv: Inventory, npcId: string, itemId: string) => `npc-gift:${npcId}:${itemId}:${inv.ops.length}`
 export function prepararPresente(inv: Inventory, npc: Morador, itemId: string, d: Date): EntregaNpc {
-  return { npcId: npc.id, itemId, opId: `npc-gift:${npc.id}:${itemId}:${inv.ops.length}`, dia: iso(d) }
+  return { npcId: npc.id, itemId, opId: idEntrega(inv, npc.id, itemId), dia: iso(d) }
 }
 export function aplicarPresente(memoria: MemoriaMundo, inv: Inventory, cat: Catalog, npc: Morador, entrega: EntregaNpc) {
   const def = cat.get(entrega.itemId)
