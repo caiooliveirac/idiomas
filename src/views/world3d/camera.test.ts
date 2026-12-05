@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAM, angleDiff, armClear, behind, clampDist, damp, dampAngle, followRate, fovFor, lookAhead, pitchAt, stepArm, talkShot } from './camera'
+import { CAM, CLOSE_DIST, DIORAMA, angleDiff, armClear, behind, clampDist, damp, dampAngle, dioramaDist, followRate, fovFor, lens, lookAhead, segmentHitsBox, stepArm, talkShot } from './camera'
 
 describe('câmera do mundo 3D', () => {
   it('abre o campo de visão no celular em pé e mantém 50° na paisagem', () => {
@@ -55,11 +55,55 @@ describe('câmera do mundo 3D', () => {
     expect(back).toBeLessThan(0.45)
   })
 
-  it('limita o zoom e desce a câmera de perto', () => {
+  it('limita o zoom', () => {
     expect(clampDist(1)).toBe(CAM.minDist)
     expect(clampDist(99)).toBe(CAM.maxDist)
-    expect(pitchAt(0.4, CAM.maxDist)).toBeCloseTo(0.4)
-    expect(pitchAt(0.4, CAM.minDist)).toBeCloseTo(0.28)
+  })
+
+  it('abre em diorama semi-isométrico: 40–50°, lente de 35–40° e jogador com ~12% da tela (Art Bible §9)', () => {
+    const wide = 1440 / 900
+    const d = dioramaDist(wide)
+    expect(d).toBeLessThan(CAM.maxDist)
+    const L = lens(d, wide)
+    expect(L.s).toBeCloseTo(1)
+    expect(L.pitch * 180 / Math.PI).toBeGreaterThanOrEqual(40)
+    expect(L.pitch * 180 / Math.PI).toBeLessThanOrEqual(50)
+    expect(L.fov).toBeGreaterThanOrEqual(35)
+    expect(L.fov).toBeLessThanOrEqual(40)
+    const frac = DIORAMA.body / (2 * d * Math.tan(L.fov * Math.PI / 360))
+    expect(frac).toBeCloseTo(0.12, 2)
+    // o dedo ajusta, mas não tira dos 40–50°
+    for (const t of [-1, 1]) {
+      const p = lens(d, wide, t).pitch * 180 / Math.PI
+      expect(p).toBeGreaterThanOrEqual(40)
+      expect(p).toBeLessThanOrEqual(50)
+    }
+    // celular em pé: lente um pouco mais aberta, jogador ~10%, ainda dentro do alcance do zoom
+    const tall = 390 / 844
+    expect(lens(dioramaDist(tall), tall).fov).toBe(DIORAMA.fovPortrait)
+    expect(dioramaDist(tall)).toBeLessThan(CAM.maxDist)
+  })
+
+  it('aproximar leva à câmera de ombro, que volta para trás do jogador', () => {
+    const L = lens(CLOSE_DIST - 1, 16 / 9)
+    expect(L.s).toBe(0)
+    expect(L.pitch).toBeCloseTo(0.3)
+    expect(L.fov).toBe(fovFor(16 / 9))
+    expect(L.lookY).toBeGreaterThan(1.5)
+    const mid = lens((CLOSE_DIST + dioramaDist(16 / 9)) / 2, 16 / 9)
+    expect(mid.s).toBeGreaterThan(0.3)
+    expect(mid.s).toBeLessThan(0.7)
+  })
+
+  it('acha o prédio entre a câmera alta e o jogador', () => {
+    const house = { x0: -3, x1: 3, z0: 2, z1: 6, h: 9 }
+    expect(segmentHitsBox(0, 14, 16, 0, 1, 0, house)).toBe(true)
+    // câmera do outro lado
+    expect(segmentHitsBox(0, 14, -16, 0, 1, 0, house)).toBe(false)
+    // prédio baixo: a linha passa por cima
+    expect(segmentHitsBox(0, 14, 16, 0, 1, 0, { ...house, h: 2 })).toBe(false)
+    // de lado
+    expect(segmentHitsBox(10, 14, 16, 10, 1, 0, house)).toBe(false)
   })
 
   it('na conversa enquadra por cima do ombro, com o morador à frente', () => {
@@ -69,8 +113,8 @@ describe('câmera do mundo 3D', () => {
     expect(Math.abs(Math.sin(s.yaw))).toBeGreaterThan(0.4)
     expect(s.tz).toBeGreaterThan(0)
     expect(s.tz).toBeLessThan(1)
-    expect(s.dist).toBeGreaterThanOrEqual(3.2)
-    expect(s.dist).toBeLessThanOrEqual(4.8)
+    expect(s.dist).toBeGreaterThanOrEqual(4)
+    expect(s.dist).toBeLessThanOrEqual(5.6)
     // escolhe o ombro do lado em que a câmera já está
     const other = talkShot(0, 0, 0, 2, -0.3)
     expect(Math.sign(Math.sin(other.yaw))).toBe(-Math.sign(Math.sin(s.yaw)))
