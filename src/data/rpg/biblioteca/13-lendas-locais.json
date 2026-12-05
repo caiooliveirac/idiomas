@@ -1,0 +1,89 @@
+[
+  {
+    "id": "bib-lenda-em-duas-vozes",
+    "nome": "Lenda em duas vozes",
+    "mecanismo": "Uma história oral pode dar intimidade a um lugar sem servir como prova histórica. Contrastar dois modos de contar preserva o vínculo cultural e ensina como atribuir uma afirmação ao narrador.",
+    "adaptacao": [
+      "Na beira segura de um Bächle, uma atendente fictícia menciona, como lenda local, o dito de que quem pisa por acidente no canal se casa com alguém de Freiburg. Um visitante fictício pergunta se é história documentada ou brincadeira."
+    ],
+    "rotas": {
+      "alternativas": [
+        "Relatar ao visitante o dito como lenda e comparar com a função histórica documentada dos canais.",
+        "Ajudar a mediadora a compor um pequeno cartão com duas faces: informação histórica com fonte e tradição oral explicitamente rotulada."
+      ],
+      "recusa": "Só ouvir a história, sem entrar na brincadeira.",
+      "falha": "Se repetir o dito literalmente como regra, a mediadora esclarece a diferença entre expressão popular e fato e pede outra formulação.",
+      "gancho": "Outro morador fictício poderá trazer uma variante, rotulada como sua versão inventada."
+    },
+    "referencias": [
+      {
+        "obra": "Tradição oral dos Freiburger Bächle (registro turístico consultado)",
+        "ano": 2026,
+        "observar": "Legenda popular ligada ao lugar; ano da consulta, não data de origem da crença."
+      }
+    ],
+    "fontes": [
+      {
+        "url": "https://visit.freiburg.de/en/freiburger-baechle",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Turismo de Freiburg: função histórica dos canais, corrida de barcos e dito popular sobre tropeçar no Bächle. A crença é lenda, não fato ou obrigação."
+      }
+    ],
+    "evidencia": {
+      "positiva": "Não foi coletado relato específico de satisfação para este mecanismo.",
+      "negativa": "Não foi coletado relato negativo específico; o risco de design está no anti-padrão.",
+      "popularidade": "Sem amostra ou métrica comparável; alcance da obra não demonstra eficácia do padrão.",
+      "limite": "Transferência para RPG de idiomas é hipótese de curadoria, ainda sem playtest."
+    },
+    "antipadrao": "Apresentar lenda como fato, obrigar romance ou estereotipar os habitantes.",
+    "natureza": "misterio",
+    "tom": "cultura",
+    "modalidade": [
+      "conversa",
+      "audio",
+      "investigacao",
+      "producao"
+    ],
+    "duracao": "curto",
+    "ritmo": "contemplativo",
+    "payoff": [
+      "conhecimento",
+      "memoria"
+    ],
+    "requisito": [
+      "lugar",
+      "fonte"
+    ],
+    "tipoEscolha": [
+      "interpretacao",
+      "multirrota"
+    ],
+    "tags": [
+      "tradicao",
+      "lenda",
+      "micro-historia",
+      "escuta"
+    ],
+    "aprendizagem": {
+      "ato": "Distinguir ouvi dizer, contam que, é documentado e não se sabe.",
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "ajuste": "A1 classifica cartões lenda/fato; B2 relata em discurso indireto, citando a fonte."
+    },
+    "compatCultural": {
+      "cabe": "Freiburg e outras localidades com tradições orais verificadas.",
+      "cuidado": "Não insinuar casamento obrigatório ou presumir orientação afetiva; não incentivar pisar no canal. NPCs e cena são ficção."
+    },
+    "confianca": "alta",
+    "direitos": {
+      "inspira": "Relato oral como prática social, não verificação de fato.",
+      "nuncaCopiar": "Redação turística, fotos ou adaptações modernas; escrever falas próprias no idioma-alvo."
+    }
+  }
+]

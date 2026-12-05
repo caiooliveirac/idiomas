@@ -43,6 +43,13 @@
         "acessoEm": "2026-12-05",
         "acesso": "lida",
         "nota": "Percurso turístico descreve Martinstor e ampliação do início do século XX; conferir datas finas no acervo."
+      },
+      {
+        "url": "https://stadtarchiv.freiburg.de/actaproweb/index.xhtml",
+        "tipo": "institucional",
+        "acessoEm": "2026-12-05",
+        "acesso": "lida",
+        "nota": "Sistema de informações do Stadtarchiv: descrições públicas de fundos; registros individuais limitados, sem reproduções digitalizadas ou transcrições de autos na base pública."
       }
     ],
     "evidencia": {
@@ -92,7 +99,7 @@
     },
     "compatCultural": {
       "cabe": "Monumentos com mudanças documentadas; consultar fatos curados e direitos.",
-      "cuidado": "Imagem, personagem e mistério são ficção; data e descrição precisam vir da camada factual."
+      "cuidado": "Imagem, personagem e mistério são ficção; data e descrição precisam vir da camada factual. O índice do arquivo não fornece necessariamente fotografias digitalizadas; se necessário, usar descrição curada ou imagem licenciada separadamente."
     },
     "confianca": "alta",
     "direitos": {
