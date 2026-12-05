@@ -27,7 +27,7 @@ Base de integração conferida: `origin/mission/318` em `1f4b361`, contendo #325
 - [x] Vencimento real, produção, pista, reconhecimento e nota única no mesmo FSRS; passive/sem due/fallback não agendam.
 - [x] História íntegra, original/foto, estrela de evento, estante, procedência e histórico após reload.
 - [x] Vitest com relógio simulado e roteiro real Chromium; capturas nos índices da issue e da missão.
-- [ ] r2t5: jogar e lapidar ritmo, falas, significado da escolha e consequências; olhar em celular real/voz quando disponível.
+- [x] r2t5: jogar e lapidar ritmo, falas, significado da escolha e consequências ([#368, antes/depois e roteiro](../../evidencias/issue-368/README.md)). Celular emulado e desktop; voz e aparelho físico ainda pendentes.
 - [ ] r2t6: revisão independente de evidência, agendamento, integridade e fluxo jogado.
 
-A #318 continua com r2t5/r2t6. Nenhum caminho para main/publicação nesta fatia. Veja [evidências #357](../../evidencias/issue-357/README.md).
+A #318 segue para a revisão r2t6. Nenhum caminho para main/publicação nesta fatia. Veja [evidências #357](../../evidencias/issue-357/README.md).
