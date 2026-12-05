@@ -169,6 +169,9 @@ button.chip:hover { border-color: var(--line2) }
 .hud-bc { position: absolute; left: 50%; transform: translateX(-50%); bottom: var(--safe-b) }
 .hud-br-skills { position: absolute; right: var(--safe-r); bottom: calc(var(--safe-b) + 80px) }
 .hud-br { position: absolute; right: var(--safe-r); bottom: var(--safe-b); display: flex; gap: 8px; align-items: flex-end }
+/* botões pequenos em grade 2×2 ao lado do botão de ação: a fileira não invade o joystick em 360 px */
+.hud-br-mini { display: grid; grid-template-columns: repeat(2, 42px); gap: 8px; direction: rtl }
+.hud-br-mini > * { direction: ltr }
 @media (max-height: 520px) {
   .hud-br-skills { right: auto; left: 50%; transform: translateX(-50%); bottom: var(--safe-b) }
   .hud-br-skills .hud-actionbar.vertical { flex-direction: row }
