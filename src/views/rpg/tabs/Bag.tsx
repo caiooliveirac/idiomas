@@ -236,7 +236,9 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
             <p className="text-[14px]"><b>Caixa de envelopes velhos</b> · {PRECO_GRABBEL} € por tentativa, uma por dia. Um tem carimbo especial.</p>
             {grabbelFeito(inv, dia) ? <p className="text-[13.5px] text-muted">Você já tirou o envelope de hoje. Amanhã ela traz outros três.</p>
               : <button className="btn justify-start text-left" disabled={euros < PRECO_GRABBEL} onClick={() => setOpen({ key: `grabbel/${dia}`, fala: grabbelDoDia(dia).fala, umaVez: true, riscada: descartavelPorAvaliacao(aval),
-                  then: (_a, _t, escolha) => apply(grabbeln(inv, dia, escolha, CAT), { lugar: 'banca da Frau Wössner', com: 'loot-frau-woessner' }, escolha === 0 ? { chave: `loot:grabbel:${grabbelDoDia(dia).especial.item}`, skills: ['avaliacao'] } : undefined, escolha === 0 ? '„Gutes Auge!" (Bom olho!)' : '„Nächstes Mal vielleicht." (Quem sabe na próxima.)') })}>
+                  // a escolha grava (e cobra) no primeiro clique, antes de revelar a resposta: sair da tela não desfaz
+                  tentativa: certa => { const { inv: i, apply: ap } = atual.current; ap(grabbeln(i, dia, certa ? 0 : 1, CAT), { lugar: 'banca da Frau Wössner', com: 'loot-frau-woessner' }, certa ? { chave: `loot:grabbel:${grabbelDoDia(dia).especial.item}`, skills: ['avaliacao'] } : undefined, certa ? '„Gutes Auge!" (Bom olho!)' : '„Nächstes Mal vielleicht." (Quem sabe na próxima.)') },
+                  then: () => {} })}>
                 <Icon n="scroll" size={18} /><span>Ler os carimbos e tirar um envelope<span className="block text-[12.5px] text-muted">{euros < PRECO_GRABBEL ? 'falta 1 €' : 'só vale a primeira escolha'}</span></span>
               </button>}
           </div>
