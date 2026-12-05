@@ -5,7 +5,7 @@ import { speak } from '../../../lib/claude'
 import { TapText } from '../../WordSheet'
 import { glossForLine } from '../../../lib/rpg/curriculum'
 import { acompanhar, convites, disponiveis, lembranca, responder, type BondWorld, type Greeting } from '../../../lib/rpg/bonds'
-import { ROTINAS, ondeEsta } from '../../../lib/rpg/packs/vizinhos-rotinas'
+import { ondeEsta } from '../../../lib/rpg/routines'
 import { BONDS, MEMORIA_MUNDO, SAUDACOES, WORLD_NPCS } from '../../../lib/rpg/stories'
 
 // Vizinhos (RPG-23): quem você conhece, o que lembram de você e os capítulos que eles propõem.
@@ -20,12 +20,11 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
     return m ? { npc, fala: m.fala } : null
   }).filter(Boolean) as { npc: string; fala: { de: string; pt: string } }[]
   const agora = new Date()
-  // onde achar a pessoa agora e onde ela mora (rotina determinística, vizinhos-rotinas.ts)
+  // onde achar a pessoa agora (rotina compartilhada, routines.ts)
   const onde = (npc: string) => {
     const o = ondeEsta(npc, agora)
     if (!o) return null
-    const casa = ROTINAS[npc].casa
-    return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.lugar === casa ? `${o.faz} (mora no ${casa})` : `agora ${o.faz}, ${o.lugar}. Mora no ${casa}.`}</span></p>
+    return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.trabalhando ? `agora ${o.faz}, ${o.lugar.nome}` : o.faz}.</span></p>
   }
   return (
     <div className="grid gap-4">
