@@ -2,7 +2,7 @@ import * as T from 'three'
 import { describe, expect, it } from 'vitest'
 import { distance, heightAt } from '../../../lib/world/region'
 import { regionPlants } from '../../../lib/world/regionCatalog'
-import { building } from './buildings'
+import { addressSeed, building } from './buildings'
 import { geometry, placement } from './paint'
 import { landscapeHeight } from './terrain'
 
@@ -22,14 +22,20 @@ describe('enquadramento inicial das regiões do Mundo (beta)', () => {
     const ray = new T.Ray(target, direction)
     const hit = new T.Vector3()
 
-    for (const [i, lot] of region.lots.entries()) {
+    for (const lot of region.lots) {
       const { center, width, depth, yaw } = lot.bounds
       const y = heightAt(region, center), matrix = placement(center, y, yaw)
-      const design = building(lot, i + 1)
+      const design = building(lot, addressSeed(lot.id))
       const wallBox = new T.Box3(
         new T.Vector3(-width / 2 - 0.10, 0, -depth / 2 - 0.10),
         new T.Vector3(width / 2 + 0.10, design.h + 0.27, depth / 2 + 0.10),
       ).applyMatrix4(matrix)
+      if (design.cameraBoxes) {
+        for (const box of design.cameraBoxes) if (ray.intersectBox(box.applyMatrix4(matrix), hit)) {
+          expect(target.distanceTo(hit), `${region.id} bateu no marco ${lot.id}`).toBeGreaterThanOrEqual(view.distance)
+        }
+        continue
+      }
       if (ray.intersectBox(wallBox, hit)) {
         expect(target.distanceTo(hit), `${region.id} bateu na parede de ${lot.id}`).toBeGreaterThanOrEqual(view.distance)
       }

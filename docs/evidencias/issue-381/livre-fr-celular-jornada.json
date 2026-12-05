@@ -1,0 +1,250 @@
+{
+  "perfil": "livre-fr-celular",
+  "chromium": "159.0.8154.6",
+  "renderer": "Chromium WebGL/SwiftShader por software; sem GPU física",
+  "glosas": "alemão A1 / francês B1",
+  "passos": [
+    {
+      "nome": "vagao-antes-reload",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 2,
+          "z": 17.75
+        },
+        "yaw": -1.1778370619259575,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": false,
+          "trip": {
+            "route": "saint-claire-freiburg",
+            "phase": "aboard",
+            "announced": true,
+            "detail": "passenger"
+          }
+        }
+      },
+      "run": null,
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": 2,
+          "y": 0,
+          "z": 17.75
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 2,
+            "z": 17.75
+          },
+          "yaw": -1.1778370619259575,
+          "returns": [],
+          "rail": {
+            "version": 1,
+            "seen": false,
+            "trip": {
+              "route": "saint-claire-freiburg",
+              "phase": "aboard",
+              "announced": true,
+              "detail": "passenger"
+            }
+          }
+        },
+        "quality": "leve",
+        "draws": 55,
+        "triangles": 40246
+      }
+    },
+    {
+      "nome": "vagao-depois-reload",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": 2,
+          "z": 17.75
+        },
+        "yaw": -1.1778370619259575,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": false,
+          "trip": {
+            "route": "saint-claire-freiburg",
+            "phase": "aboard",
+            "announced": true,
+            "detail": "passenger"
+          }
+        }
+      },
+      "run": null,
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": 2,
+          "y": 0,
+          "z": 17.75
+        },
+        "visit": 0,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": 2,
+            "z": 17.75
+          },
+          "yaw": -1.1778370619259575,
+          "returns": [],
+          "rail": {
+            "version": 1,
+            "seen": false,
+            "trip": {
+              "route": "saint-claire-freiburg",
+              "phase": "aboard",
+              "announced": true,
+              "detail": "passenger"
+            }
+          }
+        },
+        "quality": "leve",
+        "draws": 0,
+        "triangles": 0
+      }
+    },
+    {
+      "nome": "haltestelle-retorno",
+      "local": {
+        "version": 1,
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": -26,
+          "z": 9.5
+        },
+        "yaw": 3.141592653589793,
+        "returns": [
+          {
+            "kind": "visit",
+            "placeId": "fr-saint-claire",
+            "regionId": "fr-saint-claire",
+            "point": {
+              "x": 2,
+              "z": 17.75
+            },
+            "yaw": -1.1778370619259575
+          }
+        ],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": null,
+      "render": {
+        "region": "de-altstadt",
+        "point": {
+          "x": -26,
+          "y": 0,
+          "z": 9.5
+        },
+        "visit": 2,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "de-altstadt",
+          "regionId": "de-altstadt",
+          "point": {
+            "x": -26,
+            "z": 9.5
+          },
+          "yaw": 3.141592653589793,
+          "returns": [
+            {
+              "kind": "visit",
+              "placeId": "fr-saint-claire",
+              "regionId": "fr-saint-claire",
+              "point": {
+                "x": 2,
+                "z": 17.75
+              },
+              "yaw": -1.1778370619259575
+            }
+          ],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 88,
+        "triangles": 48865
+      }
+    },
+    {
+      "nome": "gare-saint-claire",
+      "local": {
+        "version": 1,
+        "placeId": "fr-saint-claire",
+        "regionId": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "z": 18.4
+        },
+        "yaw": 3.141592653589793,
+        "returns": [],
+        "rail": {
+          "version": 1,
+          "seen": true
+        }
+      },
+      "run": null,
+      "render": {
+        "region": "fr-saint-claire",
+        "point": {
+          "x": -2,
+          "y": 0.001999999999999993,
+          "z": 18.4
+        },
+        "visit": 1,
+        "checkpoint": {
+          "version": 1,
+          "placeId": "fr-saint-claire",
+          "regionId": "fr-saint-claire",
+          "point": {
+            "x": -2,
+            "z": 18.4
+          },
+          "yaw": 3.141592653589793,
+          "returns": [],
+          "rail": {
+            "version": 1,
+            "seen": true
+          }
+        },
+        "quality": "leve",
+        "draws": 65,
+        "triangles": 41252
+      }
+    }
+  ],
+  "capturas": [],
+  "errosCaptura": [],
+  "observacoes": [],
+  "isolamento": {
+    "tempoCadernoIgual": true,
+    "documentosEstudoIguais": true
+  },
+  "reloadDesembarque": true,
+  "estacaoPreservada": "Archives → sala de consulta → Cards, caderno fr",
+  "eventos": [],
+  "errosPagina": [],
+  "resultado": "ok"
+}

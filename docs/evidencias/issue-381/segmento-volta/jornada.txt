@@ -1,0 +1,31 @@
+celular-vitrine REGIÃO fr-saint-claire/fr-boulangerie
+celular-vitrine AÇÃO Ir à saída
+celular-vitrine recebida Ir à saída
+celular-vitrine REGIÃO fr-saint-claire
+celular-vitrine AÇÃO Ir à estação
+celular-vitrine recebida Ir à estação
+celular-vitrine CAPTURA 06-painel-volta
+celular-vitrine AÇÃO Ouvir a partida e voltar a Freiburg
+celular-vitrine recebida Ouvir a partida e voltar a Freiburg
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Pular viagem
+celular-vitrine recebida Pular viagem
+celular-vitrine REGIÃO de-altstadt
+celular-vitrine PASSO haltestelle-retorno de-altstadt reencontro undefined
+celular-vitrine CAPTURA 06-chegada-freiburg
+celular-vitrine AÇÃO Ir à Uhrenwerkstatt Sommer
+celular-vitrine recebida Ir à Uhrenwerkstatt Sommer
+celular-vitrine REGIÃO de-altstadt/werkstatt
+celular-vitrine AÇÃO Pistas e Bolsa
+celular-vitrine recebida Pistas e Bolsa
+celular-vitrine CAMINHAR frau-sommer
+celular-vitrine opções reencontro []
+celular-vitrine AÇÃO Ler com tradução e seguir
+celular-vitrine recebida Ler com tradução e seguir
+celular-vitrine AÇÃO Continuar com tradução
+celular-vitrine recebida Continuar com tradução
+celular-vitrine AÇÃO Voltar ao mundo
+celular-vitrine recebida Voltar ao mundo

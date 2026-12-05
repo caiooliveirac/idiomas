@@ -1,0 +1,102 @@
+{
+  "mode": "artifact",
+  "code": "de",
+  "artifactBytes": 8922202,
+  "chromium": "159.0.8154.6",
+  "original": {
+    "version": 1,
+    "placeId": "de-altstadt",
+    "regionId": "de-altstadt",
+    "point": {
+      "x": 0,
+      "z": -3.6
+    },
+    "yaw": 3.141592653589793,
+    "returns": []
+  },
+  "inside": {
+    "version": 1,
+    "placeId": "de-altstadt/apotheke",
+    "regionId": "de-altstadt/apotheke",
+    "point": {
+      "x": 0,
+      "z": 1.4
+    },
+    "yaw": 3.141592653589793,
+    "returns": [
+      {
+        "kind": "door",
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 0,
+          "z": -8.85
+        },
+        "yaw": 0
+      }
+    ]
+  },
+  "before": {
+    "version": 1,
+    "placeId": "de-altstadt/apotheke",
+    "regionId": "de-altstadt/apotheke",
+    "point": {
+      "x": 2.0874023527705483,
+      "z": 0.8447060079129456
+    },
+    "yaw": 1.8317749487301542,
+    "returns": [
+      {
+        "kind": "door",
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 0,
+          "z": -8.85
+        },
+        "yaw": 0
+      }
+    ]
+  },
+  "restored": {
+    "version": 1,
+    "placeId": "de-altstadt/apotheke",
+    "regionId": "de-altstadt/apotheke",
+    "point": {
+      "x": 2.0874023527705483,
+      "z": 0.8447060079129456
+    },
+    "yaw": 1.8317749487301542,
+    "returns": [
+      {
+        "kind": "door",
+        "placeId": "de-altstadt",
+        "regionId": "de-altstadt",
+        "point": {
+          "x": 0,
+          "z": -8.85
+        },
+        "yaw": 0
+      }
+    ]
+  },
+  "final": {
+    "version": 1,
+    "placeId": "de-altstadt",
+    "regionId": "de-altstadt",
+    "point": {
+      "x": 0,
+      "z": -8.85
+    },
+    "yaw": 0,
+    "returns": []
+  },
+  "foreignAccess": [],
+  "errors": [],
+  "blocked": [
+    "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=Literata:ital,opsz,wght@0,7..72,400..650;1,7..72,400..500&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+SC:wght@400;600&family=Noto+Sans+KR:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Hebrew:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap",
+    "http://127.0.0.1:5167/api/tts/status",
+    "http://127.0.0.1:5167/lang/de.json",
+    "http://127.0.0.1:5167/icone-32.png"
+  ]
+}

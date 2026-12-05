@@ -392,11 +392,11 @@
       "title": "Mundo conectado por regiões",
       "wave": 3,
       "depends": ["W21"],
-      "state": "arquitetura decidida (D-94, #130; era D-88/W22 na branch)",
+      "state": "beta: Alemanha e França conectadas (D-94); #317 t1 (#327) entrega lugares/portas/local (D-95), t2 (#328) Münsterplatz, r2t3 (#333) roteiro do relógio, r2t4 (#359) palco de Freiburg com bridge de quest e rotina. Revisão integrada e aparelho físico ainda abertos",
       "spec": "docs/specs/W22-mundo-conectado.md",
       "branch": "mission/122",
       "prs": [],
-      "next": "parte t4: materializar contratos de região, implementar navegação e testar ida, volta e descarte com duas plantas mínimas",
+      "next": "#317: fluxo completo (trem, ato francês e reencontro entregues em #381); revisão independente e benchmark físico antes de publicação",
       "missoes391": {
         "spec": "docs/specs/W24/missoes-variadas.md",
         "state": "t1 (#392) + t2 (#409): dez missões autorais de Freiburg, enumerador, Diário agrupado e testes locais; revisão t3 pendente",

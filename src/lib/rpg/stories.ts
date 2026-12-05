@@ -41,6 +41,7 @@ import { dominoPack } from './domino'
 import { HISTORIA_1845_OFICIO_PACK } from './packs/historia-1845-oficio'
 import { diretorPack } from './diretor/registry'
 import { MISSOES_PACK } from './packs/missoes'
+import { ESQUECIDO_PACK } from './packs/relogio-esquecido'
 
 export interface Npc { nome: string; papel: string; lingua: string }
 export type Fala = { de: string; pt: string }
@@ -145,6 +146,7 @@ export const PACKS: StoryPack[] = [
   SOLAR_PACK,
   GUIA_PACK,
   HISTORIA_TREM,
+  ESQUECIDO_PACK,
   FESTIVAL_WICHTELN,
   OBJETOS_FREIBURG,
   FESTIVAL_NIKOLAUS,

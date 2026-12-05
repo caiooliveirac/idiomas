@@ -67,8 +67,8 @@ let pedida: Tab | null = null
 let pedidaInstancia: string | null = null
 if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const detail = (e as CustomEvent).detail; const a = detail?.aba; pedidaInstancia = typeof detail?.aventura === 'string' ? detail.aventura : null; if (a === 'vizinhos') pedida = 'pessoas'; else if (['aventuras', 'diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
-export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
-  const [storyId, setStoryId] = useState(PILOT_ID)
+export function Adventure({ lang, onClose, initialStoryId = PILOT_ID }: { lang: string; onClose: () => void; initialStoryId?: string }) {
+  const [storyId, setStoryId] = useState(initialStoryId)
   const [visitId, setVisitId] = useState<string | null>(null)
   const level = levelOf('de')
   const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
