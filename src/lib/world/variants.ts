@@ -55,7 +55,8 @@ const WARDROBE: Record<string, Wardrobe> = {
 /** O que cada base aceita. `cima: false` = a malha não tem camada de cima; `keepHair` = peso de ficar com o cabelo da textura. */
 const BASE: Record<BaseId, { cima: boolean; hair: string[]; keepHair?: number; shoes?: Rgb[] }> = {
   baker: { cima: true, hair: ['preto', 'castanho', 'ruivo', 'loiro'] },
-  base_m: { cima: false, hair: ['preto', 'castanho', 'ruivo', 'loiro'] },
+  // homem: a barba e a sobrancelha ainda vazam do cabelo no modelo real (manchas no rosto com ruivo/loiro); só tons escuros
+  base_m: { cima: false, hair: ['preto', 'castanho'] },
   // senhor idoso: o cabelo grisalho é o da própria textura (não é tint); escurecer é a exceção
   base_old: { cima: true, hair: ['castanho', 'preto'], keepHair: 0.6 },
   // tênis: claros também
@@ -191,22 +192,18 @@ export function routeDist(route: { x: number; z: number }[], x: number, z: numbe
   return route.length === 1 ? Math.hypot(route[0].x - x, route[0].z - z) : d
 }
 
-/** Distância entre dois segmentos: 0 se se cruzam, senão a menor distância de uma ponta ao outro segmento. */
-export function segSegDist(ax: number, az: number, bx: number, bz: number, cx: number, cz: number, dx: number, dz: number): number {
-  const cr = (ox: number, oz: number, px: number, pz: number, qx: number, qz: number) => (px - ox) * (qz - oz) - (pz - oz) * (qx - ox)
-  const d1 = cr(cx, cz, dx, dz, ax, az), d2 = cr(cx, cz, dx, dz, bx, bz), d3 = cr(ax, az, bx, bz, cx, cz), d4 = cr(ax, az, bx, bz, dx, dz)
-  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0
-  return Math.min(segDist(ax, az, cx, cz, dx, dz), segDist(bx, bz, cx, cz, dx, dz), segDist(cx, cz, ax, az, bx, bz), segDist(dx, dz, ax, az, bx, bz))
-}
-
-/** Menor distância entre dois percursos (polilinhas), contando cruzamentos. */
+/** Menor distância entre dois percursos (segmentos inteiros): 0 quando se cruzam. */
 export function routesDist(p: { x: number; z: number }[], q: { x: number; z: number }[]): number {
-  if (p.length === 1) return routeDist(q, p[0].x, p[0].z)
-  if (q.length === 1) return routeDist(p, q[0].x, q[0].z)
   let d = Infinity
-  for (let i = 1; i < p.length; i++) for (let j = 1; j < q.length; j++)
-    d = Math.min(d, segSegDist(p[i - 1].x, p[i - 1].z, p[i].x, p[i].z, q[j - 1].x, q[j - 1].z, q[j].x, q[j].z))
-  return d
+  for (let i = 1; i < p.length; i++) for (let j = 1; j < q.length; j++) {
+    const [a, b, c, e] = [p[i - 1], p[i], q[j - 1], q[j]]
+    const cr = (o: { x: number; z: number }, u: { x: number; z: number }, v: { x: number; z: number }) => (u.x - o.x) * (v.z - o.z) - (u.z - o.z) * (v.x - o.x)
+    const d1 = cr(c, e, a), d2 = cr(c, e, b), d3 = cr(a, b, c), d4 = cr(a, b, e)
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0
+    d = Math.min(d, segDist(a.x, a.z, c.x, c.z, e.x, e.z), segDist(b.x, b.z, c.x, c.z, e.x, e.z),
+      segDist(c.x, c.z, a.x, a.z, b.x, b.z), segDist(e.x, e.z, a.x, a.z, b.x, b.z))
+  }
+  return p.length === 1 || q.length === 1 ? Math.min(...p.map(a => routeDist(q, a.x, a.z)), ...q.map(a => routeDist(p, a.x, a.z))) : d
 }
 
 /**
@@ -214,7 +211,7 @@ export function routesDist(p: { x: number; z: number }[], q: { x: number; z: num
  * (2,5 m de cada morador de missão) e, quando usam a base de um personagem com nome (a `baker` é a Frau Yilmaz),
  * a pelo menos SAME_FACE_M dele. `bases` são as bases que o pacote do site tem com máscara.
  */
-export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES): Extra[] {
+export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES, avoid: readonly { x: number; z: number }[] = []): Extra[] {
   if (!bases.length) return []
   const col = colliders(w, w.decor)
   const free = (x: number, z: number) => { const [rx, rz] = resolve(w, col, x, z, 0.7); return Math.abs(rx - x) < 1e-6 && Math.abs(rz - z) < 1e-6 }
@@ -236,8 +233,11 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES): Ex
     const ok = (route: { x: number; z: number }[], base: BaseId) =>
       named.every(m => routeDist(route, m.x, m.z) >= (m.look.model === base ? SAME_FACE_M : 2.5))
       && routeDist(route, w.spawn.x, w.spawn.z) >= 2
-      // dois figurantes não dividem nem cruzam o mesmo corredor (o motor só para figurante diante do jogador)
-      && out.every(e => routesDist(e.route, route) > 1.2)
+      // moradores da Campanha (placeNpcs) também ficam fora do corredor
+      && avoid.every(p => routeDist(route, p.x, p.z) >= 1.5)
+      // dois figurantes não dividem o mesmo corredor
+      // (o segmento inteiro, não só as pontas: senão dois percursos se cruzam e eles se atravessam)
+      && out.every(e => routesDist(route, e.route) > 1.2)
     let route: { x: number; z: number }[] | null = null
     let spare: { route: { x: number; z: number }[]; base: BaseId } | null = null
     for (let k = 0; k < 400 && !route; k++) {
@@ -253,6 +253,14 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES): Ex
     out.push({ id, variant, route, speed: 1.05 + r() * 0.3, phase: r() })
   }
   return out
+}
+
+/** Novo t que deixa o figurante no mesmo ponto, andando no sentido contrário (dá meia-volta). */
+export function reverseT(e: Extra, t: number): number {
+  const [a, b] = [e.route[0], e.route[e.route.length - 1]]
+  const len = Math.hypot(b.x - a.x, b.z - a.z) || 1
+  const u = ((t * e.speed) / len + e.phase * 2) % 2
+  return t + ((2 - 2 * u + 2) % 2) * len / e.speed
 }
 
 /** Posição e rumo no percurso de ida e volta, t em segundos. */

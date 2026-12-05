@@ -12,7 +12,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
 import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, type Rig } from './build'
-import { extrasFor, along, BASES, type Extra } from '../../lib/world/variants'
+import { extrasFor, along, reverseT, BASES, type Extra } from '../../lib/world/variants'
 import { cobble, grass } from './textures'
 
 export interface EngineOpts {
@@ -201,20 +201,20 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
 
   // figurantes sem nome (issue #156): só no site com o pacote HD e a máscara de regiões, fora do celular.
   // No celular, no Artifact e sem a máscara a cidade fica como era.
-  const extras: { e: Extra; rig: Rig; t: number; stop: number }[] = []
+  const extras: { e: Extra; rig: Rig; t: number; stop: number; turn: number }[] = []
   async function addExtras() {
     if (coarse) return
     const reg = await hdRegions(base)
     const bases = BASES.filter(b => reg?.has(b))
     if (!bases.length || !alive) return
-    for (const e of extrasFor(w, 7, bases)) {
+    for (const e of extrasFor(w, 7, bases, placedNow)) {
       const rig = await person({ model: e.variant.base, scale: e.variant.height }, base, e.variant)
       if (!alive) return
       if (rig.fake || !rig.root.userData.variant) continue // sem máscara ou sem modelo: não entra figurante repetido
       const p = along(e, 0)
       rig.root.position.set(p.x, 0, p.z); rig.root.rotation.y = p.yaw
       scene.add(rig.root); play(rig, 'walk', 0, e.speed / 1.25)
-      extras.push({ e, rig, t: 0, stop: 0 })
+      extras.push({ e, rig, t: 0, stop: 0, turn: 0 })
     }
   }
 
@@ -465,6 +465,12 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       const r = x.rig.root, d = Math.hypot(r.position.x - P.x, r.position.z - P.z)
       const ahead = d < 1.3 && Math.sin(r.rotation.y) * (P.x - r.position.x) + Math.cos(r.rotation.y) * (P.z - r.position.z) > 0
       if (ahead) x.stop = 0.6; else x.stop = Math.max(0, x.stop - dt)
+      // morador da Campanha na frente (a lista muda com setNpcs): dá meia-volta em vez de atravessar
+      x.turn = Math.max(0, x.turn - dt)
+      if (!ahead && x.turn <= 0 && placedNow.some(n => {
+        const dx = n.x - r.position.x, dz = n.z - r.position.z
+        return Math.hypot(dx, dz) < 1.2 && Math.sin(r.rotation.y) * dx + Math.cos(r.rotation.y) * dz > 0
+      })) { x.t = reverseT(x.e, x.t); x.turn = 2 }
       if (x.stop > 0) play(x.rig, 'idle', 0.3)
       else {
         x.t += dt
