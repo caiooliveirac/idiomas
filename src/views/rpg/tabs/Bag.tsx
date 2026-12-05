@@ -18,9 +18,9 @@ import { registrar, type Provenance } from '../../../lib/rpg/provenance'
 import { nivel, SKILLS, type SkillLog } from '../../../lib/rpg/skills'
 import {
   acharChave, bancaDoDia, chaveDevolvida, colecoes, comprado, comprar, deixarKiste, devolverChave, escondidoAberto, fotografar,
-  kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, lindnerDoDia,
+  kisteDoDia, kisteFeita, montarColecao, oferta, pegarKiste, treinar, trocar, trocou, vendaveis, vender, fallerDoDia,
 } from '../../../lib/rpg/economia'
-import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, lindnerFala, type LootFala } from '../../../lib/rpg/packs/loot'
+import { AVISO_CHAVE, GRETA_FIM, LOOT_SPOTS, MOSAICOS, MOSAICO_ESCONDIDO, POSTAIS, fallerFala, type LootFala } from '../../../lib/rpg/packs/loot'
 
 const CAT = WORLD_CATALOG
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
@@ -45,7 +45,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const [sub, setSub] = useState<Sub>(onChange ? 'rua' : 'bolsa')
   const [open, setOpen] = useState<Open | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  const [lidoLindner, setLidoLindner] = useState<string | null>(null)
+  const [lidoFaller, setLidoFaller] = useState<string | null>(null)
   const [lidoAviso, setLidoAviso] = useState(false)
   // traduzir ou tocar numa palavra da placa conta como ajuda: a leitura sai como assistida
   const [kisteAjuda, setKisteAjuda] = useState(false)
@@ -78,7 +78,7 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
   const euros = count(inv, 'euro')
   const k = kisteDoDia(dia)
   const banca = bancaDoDia(dia)
-  const lindner = lindnerDoDia(dia)
+  const faller = fallerDoDia(dia)
   const mosaicos = escondidoAberto(inv) ? [...MOSAICOS, MOSAICO_ESCONDIDO] : MOSAICOS
   const cols = colecoes(inv)
   const temChave = count(inv, 'loot-schluessel') > 0
@@ -140,13 +140,13 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
 
       {sub === 'feira' && <>
         <section className="card p-3 grid gap-2">
-          <h3 className="display text-[17px]">Banca da Frau Albers · Augustinerplatz</h3>
+          <h3 className="display text-[17px]">Banca da Frau Wössner · Augustinerplatz</h3>
           <p className="text-[13px] text-muted">Hoje ela tem estes postais da mesma letra, assinados "Greta". Amanhã serão outros.</p>
           {banca.map(o => {
             const p = POSTAIS.find(x => x.item === o.item)!
             const ja = comprado(inv, dia, o.item)
             return <button key={o.item} className="btn justify-start text-left" disabled={ja || euros < o.preco}
-              onClick={() => apply(comprar(inv, dia, o.item, CAT), { lugar: 'banca da Frau Albers', com: 'loot-frau-albers' })}>
+              onClick={() => apply(comprar(inv, dia, o.item, CAT), { lugar: 'banca da Frau Wössner', com: 'loot-frau-woessner' })}>
               <Icon n="bag" size={18} /><span>Postal: {p.pt.slice(2)} · {o.preco} €{count(inv, o.item) > 0 ? <span className="block text-[12.5px] text-muted">você já tem {count(inv, o.item)}</span> : null}
                 {ja ? <span className="block text-[12.5px] text-muted">comprado hoje</span> : euros < o.preco ? <span className="block text-[12.5px] text-muted">dinheiro insuficiente: venda algo ao Herr Brandt ou procure nas caixas da rua</span> : null}</span>
             </button>
@@ -154,14 +154,14 @@ export function Bag({ inv, prov = {}, skills = {}, onChange, onLembrar }: BagPro
         </section>
 
         <section className="card p-3 grid gap-2">
-          <h3 className="display text-[17px]">{WORLD_NPCS['loot-herr-lindner']?.nome}, colecionador</h3>
+          <h3 className="display text-[17px]">{WORLD_NPCS['loot-herr-faller']?.nome}, colecionador</h3>
           {trocou(inv, dia) ? <p className="text-[14px] text-muted">Vocês já trocaram hoje. „Bis morgen!"</p>
-            : lidoLindner !== dia ? <button className="btn justify-start" onClick={() => setOpen({ key: `lindner/${dia}`, fala: lindnerFala(lindner.quer, lindner.tem), then: () => setLidoLindner(dia) })}><Icon n="chat" size={18} /> Ouvir o que ele propõe</button>
+            : lidoFaller !== dia ? <button className="btn justify-start" onClick={() => setOpen({ key: `faller/${dia}`, fala: fallerFala(faller.quer, faller.tem), then: () => setLidoFaller(dia) })}><Icon n="chat" size={18} /> Ouvir o que ele propõe</button>
             : <>
-              <p className="text-[14px]">Ele dá {lindner.tem.pt} e quer {lindner.quer.pt}.{count(inv, lindner.quer.item) === 1 ? ' Atenção: é o único que você tem, e vai faltar no álbum.' : ''}</p>
-              <button className="btn justify-start text-left" disabled={count(inv, lindner.quer.item) === 0} onClick={() => {
-                if (apply(trocar(inv, dia, CAT), { lugar: 'banca da Frau Albers', com: 'loot-herr-lindner' }, { chave: `loot:troca:${lindner.quer.item}>${lindner.tem.item}`, skills: ['barganha'] }, '„Abgemacht!"')) onLembrar?.('loot-herr-lindner', 'loot-troca')
-              }}><Icon n="roll" size={18} /><span>Trocar{count(inv, lindner.quer.item) === 0 ? <span className="block text-[12.5px] text-muted">você não tem {lindner.quer.pt}</span> : null}</span></button>
+              <p className="text-[14px]">Ele dá {faller.tem.pt} e quer {faller.quer.pt}.{count(inv, faller.quer.item) === 1 ? ' Atenção: é o único que você tem, e vai faltar no álbum.' : ''}</p>
+              <button className="btn justify-start text-left" disabled={count(inv, faller.quer.item) === 0} onClick={() => {
+                if (apply(trocar(inv, dia, CAT), { lugar: 'banca da Frau Wössner', com: 'loot-herr-faller' }, { chave: `loot:troca:${faller.quer.item}>${faller.tem.item}`, skills: ['barganha'] }, '„Abgemacht!"')) onLembrar?.('loot-herr-faller', 'loot-troca')
+              }}><Icon n="roll" size={18} /><span>Trocar{count(inv, faller.quer.item) === 0 ? <span className="block text-[12.5px] text-muted">você não tem {faller.quer.pt}</span> : null}</span></button>
             </>}
         </section>
 

@@ -20,14 +20,14 @@ export function diaIndex(dia: string): number {
 
 export const kisteDoDia = (dia: string): Kiste => KISTEN[diaIndex(dia) % KISTEN.length]
 
-// A banca da Frau Albers mostra dois postais da Greta por dia; em 5 dias seguidos passam os cinco.
+// A banca da Frau Wössner mostra dois postais da Greta por dia; em 5 dias seguidos passam os cinco.
 export function bancaDoDia(dia: string) {
   const i = diaIndex(dia)
   return [POSTAIS[i % 5], POSTAIS[(i + 2) % 5]].map(p => ({ item: p.item, preco: p.preco }))
 }
 
-// O Herr Lindner tem um postal e quer outro (nunca o mesmo).
-export function lindnerDoDia(dia: string) {
+// O Herr Faller tem um postal e quer outro (nunca o mesmo).
+export function fallerDoDia(dia: string) {
   const i = diaIndex(dia)
   return { tem: POSTAIS[(i + 1) % 5], quer: POSTAIS[(i + 3) % 5] }
 }
@@ -62,14 +62,14 @@ export const chaveDevolvida = (inv: Inventory) => inv.ops.includes('loot:chave:d
 
 export function comprar(inv: Inventory, dia: string, item: string, cat: Catalog): OpResult {
   const o = bancaDoDia(dia).find(x => x.item === item)
-  if (!o) return { ok: false, inv, motivo: 'a Frau Albers não tem esse postal hoje' }
+  if (!o) return { ok: false, inv, motivo: 'a Frau Wössner não tem esse postal hoje' }
   return applyOp(inv, { id: `loot:compra:${dia}:${item}`, kind: 'comprar', remove: { euro: o.preco }, add: { [item]: 1 } }, cat)
 }
 export const comprado = (inv: Inventory, dia: string, item: string) => inv.ops.includes(`loot:compra:${dia}:${item}`)
 
-// Uma troca por dia com o Herr Lindner. Ele avisa se o postal pedido não é repetido (a troca abriria um buraco).
+// Uma troca por dia com o Herr Faller. Ele avisa se o postal pedido não é repetido (a troca abriria um buraco).
 export function trocar(inv: Inventory, dia: string, cat: Catalog): OpResult {
-  const { tem, quer } = lindnerDoDia(dia)
+  const { tem, quer } = fallerDoDia(dia)
   return applyOp(inv, { id: `loot:troca:${dia}`, kind: 'trocar', remove: { [quer.item]: 1 }, add: { [tem.item]: 1 } }, cat)
 }
 export const trocou = (inv: Inventory, dia: string) => inv.ops.includes(`loot:troca:${dia}`)

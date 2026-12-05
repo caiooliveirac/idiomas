@@ -1,5 +1,5 @@
 // Frente "coleções, loot e economia": o conteúdo da ronda pelas ruas de Freiburg (achados de hoje, mosaicos da
-// calçada, os postais da Greta, o Herr Lindner e a banca da Frau Albers). As regras ficam em ../economia.ts.
+// calçada, os postais da Greta, o Herr Faller e a banca da Frau Wössner). As regras ficam em ../economia.ts.
 //
 // A atividade, antes da língua: andar pela cidade velha e achar coisas, decidir o que pegar, completar
 // álbuns, trocar repetidas com um colecionador e vender o que não quer, com preço que depende de saber o valor.
@@ -23,8 +23,8 @@ export interface LootFala {
 }
 
 export const LOOT_NPCS: Record<string, Npc> = {
-  'loot-frau-albers': { nome: 'Frau Albers', papel: 'banca de coisas antigas no Augustinerplatz', lingua: 'de' },
-  'loot-herr-lindner': { nome: 'Herr Lindner', papel: 'colecionador de postais, sempre na banca da Frau Albers', lingua: 'de' },
+  'loot-frau-woessner': { nome: 'Frau Wössner', papel: 'banca de coisas antigas no Augustinerplatz', lingua: 'de' },
+  'loot-herr-faller': { nome: 'Herr Faller', papel: 'colecionador de postais, sempre na banca da Frau Wössner', lingua: 'de' },
   'loot-frau-pfaff': { nome: 'Frau Pfaff', papel: 'padeira na Münsterplatz', lingua: 'de' },
 }
 
@@ -116,13 +116,13 @@ export const AVISO_CHAVE: LootFala = {
   porque: ['Isso: "bitte in der Bäckerei abgeben" = por favor, entregue na padaria. Chaveiro vermelho, Gerberau: são essas.', 'O aviso não fala de polícia ("Polizei"); pede a padaria.', '"Finderlohn" é a recompensa para quem acha, paga pela dona; as chaves voltam para ela.'],
 }
 
-// O Herr Lindner troca um postal da Greta que tem por um que lhe falta.
-export function lindnerFala(quer: (typeof POSTAIS)[number], tem: (typeof POSTAIS)[number]): LootFala {
+// O Herr Faller troca um postal da Greta que tem por um que lhe falta.
+export function fallerFala(quer: (typeof POSTAIS)[number], tem: (typeof POSTAIS)[number]): LootFala {
   return {
-    npc: 'loot-herr-lindner',
+    npc: 'loot-herr-faller',
     fala: `Guten Tag! Mir fehlt noch ${quer.nom}. Haben Sie die Karte doppelt? Dann gebe ich Ihnen dafür ${tem.acc}.`,
     glosa: `Bom dia! Ainda me falta ${quer.pt}. Você tem esse cartão repetido? Então eu te dou ${tem.pt} em troca.`,
-    pergunta: 'O que o Herr Lindner propõe?',
+    pergunta: 'O que o Herr Faller propõe?',
     opcoes: [`Trocar o seu ${quer.pt.slice(2)} pelo ${tem.pt.slice(2)} dele`, `Trocar o seu ${tem.pt.slice(2)} pelo ${quer.pt.slice(2)} dele`, `Comprar o seu ${quer.pt.slice(2)}`],
     certa: 0,
     porque: [`Isso: "mir fehlt noch ${quer.nom}" = me falta ${quer.pt}; "dafür gebe ich Ihnen ${tem.acc}" = em troca te dou ${tem.pt}.`, 'Invertido: o que falta a ele é o que ele pede; o que ele dá vem depois de "dafür".', 'Ele não fala de pagar: "dafür gebe ich Ihnen" é dar em troca.'],
@@ -133,7 +133,7 @@ export const LOOT_ITEMS: ItemDef[] = [
   ...MOSAICOS.map(m => doc(m.item, m.nome, m.glosa, m.spot, 'comum', { usos: ['loot-mosaicos'], unico: true })),
   doc(MOSAICO_ESCONDIDO.item, MOSAICO_ESCONDIDO.nome, MOSAICO_ESCONDIDO.glosa, 'muensterplatz', 'raro', { unico: true }),
   { id: 'loot-mosaik-heft', kind: 'objeto', nome: 'Heft der Pflastermosaike', glosa: 'caderno com as fotos dos cinco mosaicos da calçada', origem: 'montagem', usos: ['casa'], raridade: 'incomum', unico: true },
-  ...POSTAIS.map(p => doc(p.item, `Postkarte: ${p.nom.replace(/^(das|der|den) /, '')} (1958)`, `postal da Greta com ${p.pt}, 1958`, 'loot-frau-albers', p.item === 'loot-karte-baechle' ? 'incomum' : 'comum', { usos: ['loot-greta'] })),
+  ...POSTAIS.map(p => doc(p.item, `Postkarte: ${p.nom.replace(/^(das|der|den) /, '')} (1958)`, `postal da Greta com ${p.pt}, 1958`, 'loot-frau-woessner', p.item === 'loot-karte-baechle' ? 'incomum' : 'comum', { usos: ['loot-greta'] })),
   { id: 'loot-greta-album', kind: 'objeto', nome: 'Gretas Postkarten, 1958', glosa: 'os cinco postais da Greta para o Paul, reunidos num álbum', origem: 'montagem', usos: ['casa'], raridade: 'raro', unico: true },
   doc('loot-postkarte', 'eine alte Postkarte', 'um postal antigo qualquer, de outra pessoa', 'rua', 'comum'),
   { id: 'loot-kochbuch', kind: 'objeto', nome: 'ein altes Kochbuch', glosa: 'um livro de receitas antigo, com anotações a lápis', origem: 'rua', usos: [], raridade: 'comum' },
@@ -146,7 +146,7 @@ export const LOOT_COLLECTIONS: CollectionDef[] = [
   { id: 'loot-mosaicos', nome: 'Mosaicos da calçada', produto: 'loot-mosaik-heft', desbloqueia: ['o mosaico escondido do brasão, no lado sul do Münster'],
     pecas: MOSAICOS.map(m => ({ item: m.item, pista: `na calçada: ${LOOT_SPOTS.find(s => s.id === m.spot)!.nome}` })) },
   { id: 'loot-greta', nome: 'Os postais da Greta (1958)', produto: 'loot-greta-album', desbloqueia: ['o fim da história da Greta e do Paul'],
-    pecas: POSTAIS.map(p => ({ item: p.item, pista: `${p.pt}: banca da Frau Albers (muda todo dia), caixas "Zu verschenken" ou troca com o Herr Lindner` })) },
+    pecas: POSTAIS.map(p => ({ item: p.item, pista: `${p.pt}: banca da Frau Wössner (muda todo dia), caixas "Zu verschenken" ou troca com o Herr Faller` })) },
 ]
 
 // Preço que o Herr Brandt (antiquário) paga. Fotos de mosaico, chaves e itens de missão não têm preço.
@@ -159,7 +159,7 @@ export const lootPack: StoryPack = {
   id: 'loot', items: LOOT_ITEMS, npcs: LOOT_NPCS,
   memoria: {
     'loot-frau-pfaff': { 'loot-chaves': { de: 'Ah, Sie sind das mit meinen Schlüsseln! Für Sie ist die Brezel heute umsonst.', pt: 'Ah, foi você que achou minhas chaves! Para você, a brezel hoje é de graça.' } },
-    'loot-herr-lindner': { 'loot-troca': { de: 'Schön, Sie zu sehen! Ich habe heute wieder etwas für Sie, schauen Sie mal.', pt: 'Que bom te ver! Hoje tenho de novo algo para você, dá uma olhada.' } },
+    'loot-herr-faller': { 'loot-troca': { de: 'Schön, Sie zu sehen! Ich habe heute wieder etwas für Sie, schauen Sie mal.', pt: 'Que bom te ver! Hoje tenho de novo algo para você, dá uma olhada.' } },
   },
   story: () => null,
 }
