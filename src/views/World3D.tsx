@@ -54,6 +54,8 @@ import { hasPersona } from '../lib/speech/guided'
 
 type Avatar = Look['model']
 const AVATARS: [Avatar, string][] = [['man', 'Ele'], ['woman', 'Ela'], ['adventurer', 'Viajante'], ['hooded', 'Capuz']]
+/** "Ele" e "Ela" usam o corpo do Meshy do jogador quando o pacote HD tem; sem ele, o motor cai no man/woman de antes. */
+const PLAYER_BODY: Partial<Record<Avatar, Avatar>> = { man: 'player_m', woman: 'player_f' }
 /** Avisa a Campanha para reler o histórico depois de uma atividade feita dentro do mundo. */
 export const REFRESH_EVT = 'idiomas:campanha-refresh'
 
@@ -201,7 +203,7 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
       if (gone) return
       if (!m.hasWebGL()) { p.onFail('Este aparelho não abriu o 3D (sem WebGL). Mostrando a cidade 2.5D.'); return }
       e = await m.createEngine({
-        canvas, world, stations: live.current.p.stations, placed: live.current.placed, avatar, accent, beastAlive: p.beastAlive,
+        canvas, world, stations: live.current.p.stations, placed: live.current.placed, avatar: PLAYER_BODY[avatar] || avatar, accent, beastAlive: p.beastAlive,
         onNear: n => { if (!gone) setNear(n) },
         onInteract: n => { if (!gone) setTalk(n) },
         onReady: info => { if (!gone) setReady(info) },

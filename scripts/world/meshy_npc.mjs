@@ -27,6 +27,17 @@ export const cost = n => 30 + (n.check === false ? 0 : 1) + 5 + 3 * Object.keys(
 // O modelo não entra no hash da spec: trocar aqui não regenera os personagens já feitos.
 export const AI_MODEL = 'meshy-7.1'
 export const isAnimal = n => n.kind === 'animal'
+/**
+ * Qualidade pedida ao Meshy. `hero` (jogador e moradores fixos, vistos de perto): textura 4K e a malha densa do
+ * próprio Meshy, sem remalhar para 20 mil (o que o site entrega). Figurante: remalha para `polycount` e 2K, como antes.
+ * Fica fora do hash da spec, então mudar aqui não regenera ninguém já feito.
+ */
+export const isHero = n => n.quality === 'hero'
+export const genQuality = n => isHero(n)
+  ? { texture_resolution: '4k', should_remesh: false }
+  : { texture_resolution: '2k', should_remesh: true, target_polycount: n.polycount || 20000 }
+/** Lado da textura no GLB servido: herói 2048 (rosto nítido em close), figurante 1024 (vários na tela, celular). */
+export const texturePx = n => n.texture_px || (isHero(n) ? 2048 : 1024)
 const folderOf = n => isAnimal(n) ? 'animals' : 'people'
 const kindOf = n => isAnimal(n) ? 'animal-ai' : 'person-ai'
 const AI_KINDS = new Set(['person-ai', 'animal-ai'])
@@ -82,8 +93,8 @@ const readJson = (f, alt) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')
 function pack(n, dir, st) {
   const raw = join(dir, 'hd/.tmp/meshy', n.id), merged = join(raw, 'merged.glb')
   const dst = join(dir, 'hd', folderOf(n), `${n.id}.glb`); mkdirSync(dirname(dst), { recursive: true })
-  // texturas a 1K (NPC ocupa pouco da tela): o GLB cai de ~9 MB para ~2,5 MB. O gltfpack do npm não tem BasisU (-tc).
-  const small = join(raw, 'small.glb'), px = String(n.texture_px || 1024)
+  // figurante a 1K (vários na tela): o GLB cai de ~9 MB para ~2,5 MB; herói a 2K (texturePx). O gltfpack do npm não tem BasisU (-tc).
+  const small = join(raw, 'small.glb'), px = String(texturePx(n))
   execFileSync('npx', ['-y', '@gltf-transform/cli@4.1.1', 'resize', merged, small, '--width', px, '--height', px], { stdio: 'inherit' })
   execFileSync('npx', ['-y', 'gltfpack@0.24.0', '-i', small, '-o', dst, '-cc'], { stdio: 'inherit' })
   const buf = readFileSync(dst)
@@ -150,8 +161,7 @@ async function make(n, dir) {
   if (!st.model) {
     const r = await call('POST', '/text-to-3d', {
       prompt: n.prompt, ai_model: AI_MODEL, should_texture: true, texture_model: 'meshy-7', enable_pbr: true,
-      texture_prompt: n.texture_prompt, texture_resolution: '2k', pose_mode: 'a-pose', should_remesh: true,
-      target_polycount: n.polycount || 20000, target_formats: ['glb'],
+      texture_prompt: n.texture_prompt, ...genQuality(n), pose_mode: 'a-pose', target_formats: ['glb'],
     })
     st.model = r.result || r.id; save(); console.log(`${n.id}: 3D ${st.model}`)
   }

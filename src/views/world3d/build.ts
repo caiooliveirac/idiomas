@@ -432,6 +432,9 @@ const MODEL: Record<Look['model'], { id: string; h: number; kit?: string }> = {
   // Frau Keller (RPG-23): base do Meshy quando existir; sem ela, o vestido do kit
   keller: { id: 'keller', h: 1.63, kit: 'dress' },
   kid_girl: { id: 'kid_girl', h: 1.28, kit: 'dress' }, kid_boy: { id: 'kid_boy', h: 1.45, kit: 'man' }, dog: { id: 'dog', h: 0.75 },
+  // jogador e moradores fixos refeitos no Meshy em qualidade alta (textura 4K→2K, sem remalha); sem o arquivo, o kit
+  player_m: { id: 'player_m', h: 1.8, kit: 'man' }, player_f: { id: 'player_f', h: 1.7, kit: 'woman' },
+  weber: { id: 'weber', h: 1.82, kit: 'suit' }, lena: { id: 'lena', h: 1.7, kit: 'alt' },
 }
 /** Pasta do pacote HD de cada modelo (o cachorro fica em hd/animals, kind animal-ai). */
 const hdDir = (id: string) => (id === 'dog' ? 'animals' : 'people')
@@ -446,10 +449,10 @@ const CLIP: Record<string, string[]> = {
 export interface Rig { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; actions: Record<string, THREE.AnimationAction>; cur: string; fake: boolean }
 
 /** Aparências com malha realista no pacote HD. Viajante, capuz e trabalhador continuam no kit. */
-const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller'])
+const HD_PEOPLE = new Set<Look['model']>(['man', 'suit', 'shirt', 'woman', 'dress', 'alt', 'baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller', 'player_m', 'player_f', 'weber', 'lena'])
 const FEMALE = new Set<Look['model']>(['woman', 'dress', 'alt'])
 /** Personagens do Meshy: malha própria, fora do sorteio de peças. */
-const MESHY = new Set<Look['model']>(['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller'])
+export const MESHY = new Set<Look['model']>(['baker', 'base_m', 'base_old', 'base_young', 'kid_girl', 'kid_boy', 'dog', 'keller', 'player_m', 'player_f', 'weber', 'lena'])
 
 /**
  * GLB do pacote HD, se o manifest citar o id. A frente medida no export é +Z (dedo à frente do pé;
@@ -480,7 +483,8 @@ export async function person(look: Look, base: string, variant?: Variant, kitLoa
       return hdCache.get(url)!
     }).catch(() => null)
     : null
-  const hd = parts || kitLoader ? null : await loadHdPerson(m.id, base)
+  // Meshy ausente no pacote: tenta a versão realista do tipo de corpo (MakeHuman) antes do boneco do kit
+  const hd = parts || kitLoader ? null : (await loadHdPerson(m.id, base)) || (!variant && m.kit && MESHY.has(look.model) ? await loadHdPerson(m.kit, base) : null)
   const reg = variant && hd ? (await hdRegions(base))?.get(m.id) : undefined
   const mask = reg ? await loadMask(`${base}world/hd/${hdDir(m.id)}/${reg.file}`) : null
   const g = parts || hd || await (kitLoader || loadKit)(m.kit || m.id, base)
@@ -501,6 +505,8 @@ export async function person(look: Look, base: string, variant?: Variant, kitLoa
     mesh.castShadow = true; mesh.receiveShadow = false
     mesh.frustumCulled = false
     if (parts) return // materiais já montados por peça
+    // textura do Meshy vista de perto e em ângulo (rosto, roupa): sem anisotropia ela borra
+    if (hd) for (const mt of (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[]) for (const t of [mt.map, mt.normalMap, mt.roughnessMap]) if (t) t.anisotropy = 8
     // textura assada: não repinta pelo nome do material do kit (Shirt, Skin, …)
     const recolor = (mt: THREE.Material) => {
       if (hd) return mt
