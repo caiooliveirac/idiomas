@@ -74,12 +74,36 @@ um caso independente em `stories.test.ts`. As 66 chamadas ao validador anti-soft
 e suas asserções continuam as mesmas, com o timeout padrão de 5 s por caso, sem mudar
 o validador, o motor ou as aventuras. O teste isolado passou 71/71.
 
-**Check final:** `npm run check && npm run build` — exit 0, sem ajuste de workers.
+**Check da primeira correção:** `npm run check && npm run build` — exit 0, sem ajuste de workers.
 TypeScript, lint e 136 arquivos de teste (1.645 aprovados, 3 skips preexistentes,
 142,26 s no Vitest). São 65 casos a mais pela separação do teste agregado, não uma
 expansão artificial da cobertura. Build local de 9.554.849 bytes no Artifact, sem
 publicação. Os resultados e as capturas do playtest continuam válidos: não houve
 mudança no conteúdo jogável nesta rodada.
+
+### Nova rodada de correção — prazos dos casos de teste exaustivos
+
+A verificação posterior do orquestrador encontrou um timeout de 5 s no teste específico
+de `relogio.test.ts`. Ao contrário da antiga enumeração agregada de histórias, esse caso
+explora um único grafo cíclico, com todos os cenários de ausência de NPC, perda de item e
+encerramento de evento. A falha foi reproduzida isoladamente (5.843 ms). Foi dado um prazo
+de 30 s **somente** a essa validação e às duas chamadas do mesmo grafo em A0/B1 no contrato
+de histórias. As asserções e a exploração continuam intactas.
+
+- `npx vitest run src/lib/rpg/relogio.test.ts src/lib/rpg/stories.test.ts --reporter=verbose`:
+  81/81 aprovados (20,17 s no total; validações do relógio em 6.032, 4.979 e 3.181 ms).
+- O primeiro check completo desta correção confirmou os testes de histórias e relógio,
+  mas encontrou outro timeout preexistente: 600 ditados UTF-8 em `events.test.ts` (5.200 ms).
+  O teste isolado passou, com 31/31 aprovados em 19,06 s. Apliquei somente ao caso dos 600
+  ditados a mesma margem de 30 s que já existia no teste vizinho de 1.200 eventos.
+  Não alterei `events.ts`, contratos, quantidade de eventos, limite de bytes ou asserções.
+- **Check final desta rodada:** `npm run check && npm run build` — exit 0 (sem mudar
+  workers nem o timeout global). TypeScript e lint verdes; 136 arquivos, 1.645 testes
+  aprovados, 3 skips preexistentes, zero falhas (230,80 s no Vitest). Build completo,
+  `dist/artifact.html` com 9.554.849 bytes, sem publicar.
+
+As correções são exclusivamente de teste; nenhuma família, recompensa, regra de geração
+ou evidência da semana foi alterada.
 
 ## Rastreio da frente RPG-08/13/16/17/20/22/24/25/28/29/31
 
