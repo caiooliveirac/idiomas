@@ -318,7 +318,7 @@ Ao consultar palavras reais dos nossos dois exemplos diretamente contra os arqui
 ### 6.1 Pipeline de 5 gates automáticos (determinísticos, antes de chegar ao humano)
 
 1. **Gate 1 — Schema, integridade referencial, anti-softlock exaustivo e contrato de falas (apoia-se em `src/lib/rpg/validate.ts`, `src/lib/rpg/pilotLines.test.ts` e `src/lib/agentInbox.ts`):**
-   - JSON válido contra versão do contrato (`schemaVersion`), limites de tamanho (≤ 120 KB/quest para caber com folga no limite de 256 KiB do Artifact e `MAX_DOC = 260 KB` do `server/sync.mjs`), zero HTML/markup (`hasMarkup`).
+   - JSON válido contra versão do contrato (`schemaVersion`), limites de tamanho (≤ 120 KB/quest para caber com folga no limite de 256 KiB do Artifact e `MAX_DOC = 260 KB` do `server/sync.mjs`), zero HTML/markup (`hasMarkup`) e identificadores seguros para caminho de sincronização (`id`/`questId` e `doc_id` compatíveis com `pathOk()` em `server/syncMerge.mjs`: apenas `[A-Za-z0-9_.~-]`, iniciando em `[A-Za-z0-9]`, sem `:` e respeitando o teto de 300 caracteres do caminho completo).
    - Todos os NPCs, locais e itens referenciados existem no catálogo da região (ou são marcados explicitamente como figurante efêmero da quest, nunca alterando entidade global).
    - **Validação exaustiva do grafo (`src/lib/rpg/validate.ts` + `#175`):** em vez de depender só de `validateMission()` do W06 (que aceitou final inalcançável em contraexemplo da `#175`), explorar todos os estados alcançáveis: nenhum estado sem saída até um final, **pelo menos 1 rota de sucesso alcançável sem IA ao vivo** e **pelo menos 1 rota assistida alcançável** mesmo com NPC ausente, saldo zero ou perda de item não protegido; retorno garantido à região `casa`; não duplicação de item/recompensa por chave `op`.
    - **Regras estruturais das falas (`src/lib/rpg/pilotLines.test.ts`):** ≥ 3 opções distintas por desafio estruturado, `porque` explicativo (> 10 chars) para **cada** opção, `opcoesGlosa` em desafios de fala, `hasChunk()` confirmando presença literal das unidades `ensina` na língua certa e `bandIx()` respeitando o teto da faixa.
@@ -429,7 +429,7 @@ O repositório já possui a espinha dorsal de persistência em três camadas —
    - **Site:** `localStorage` (`id:local/l-<lang>/…`, cota típica ~5–10 MB por origem; se quests + histórico crescerem com áudios/textos, manter payload enxuto ≤ 15 KB/quest ou migrar cache pesado do site para IndexedDB como o W22 já faz para o SW).
 2. **Camada de sincronização pessoal (Postgres Magalu `sync_doc`, migration `002_sync.sql`, W19 + PR #215):**
    - Recebe push/pull idempotente via `POST /api/sync` (Site) e `POST /mcp/<token>` `idiomas_sync` (Artifact).
-   - Limites atuais em `server/sync.mjs`: `MAX_PUSH = 200` docs/rodada e `MAX_DOC = 260 KB`/doc.
+   - Limites atuais em `server/sync.mjs` e `server/syncMerge.mjs`: `MAX_PUSH = 200` docs/rodada, `MAX_DOC = 260 KB`/doc e validação de caminho por `pathOk()` (`PATH_RE = /^[A-Za-z0-9][A-Za-z0-9_.~-]*(\/[A-Za-z0-9_.~-]+)*$/`, máx. 300 caracteres, **sem `:`**, sem `.`/`..` e fora de `sync/`). Como `checkBody()` em `server/sync.mjs` recusa o lote inteiro de `push` se qualquer item falhar em `pathOk()`, todo identificador embutido em caminho (`questId`, `doc_id`, `runId`) precisa usar exclusivamente caracteres aceitos.
    - **Login Google já ativo + lacuna multiusuário para 5 jogadores (`PR #215` + `#172`):** em 2026-12-04 o site ganhou login Google no Cloudflare Access (`idiomas-login`, hoje liberado para o e-mail do Caio). Porém, `sync_doc` ainda tem `PRIMARY KEY (path)` **sem coluna `user_id`** e `server/static.mjs` usa um único `IDIOMAS_TOKEN` (D-75). Para 1 jogador isso basta; para **5 jogadores independentes**, a evolução da W19/W24 precisará adicionar `user_id` na PK de `sync_doc`, derivar o usuário do JWT/cabeçalho verificado do Cloudflare Access no site e usar tokens distintos por jogador no `/mcp/<token>` do Artifact!
    - **Atenção crítica de semeadura no cliente (`#181` + `#185`):** na primeira sincronização do site, `SyncEngine.run` (`src/lib/sync.ts`) só sobe caminhos que casam com `MERGEABLE` ou `CHOICE`; além disso, `rpg/*` (fora de `l-<lang>/`, D-91) ainda não está na lista de semeadura. Qualquer novo caminho de preferências, histórico ou save do RPG precisa entrar explicitamente no contrato de semeadura e fusão da W19.
 3. **Camada de catálogo compartilhado e revisão editorial (Postgres Magalu, padrão `003_corpus.sql` do W20):**
@@ -456,10 +456,10 @@ O repositório já possui a espinha dorsal de persistência em três camadas —
 
 ### 8.3 Idempotência ponta a ponta (nenhuma duplicação em retry, reload ou multiaparelho)
 
-1. **Geração:** `questId = "q:" + lang + ":" + templateId + ":" + sha256(cacheKey).slice(0, 12)` — reexecutar o lote semanal para a mesma semente/fonte retorna o mesmo `questId` (`ON CONFLICT (cache_key) DO NOTHING`).
-2. **Entrega pela caixa de entrada:** `doc_id = "quest-" + questId` em `l-<lang>/inbox` — `agentInbox.ts` processa cada `doc_id` uma única vez.
+1. **Geração (ID seguro para `pathOk()`):** `questId = "q-" + lang + "-" + templateSlug + "-" + sha256(cacheKey).slice(0, 12)` — com `templateSlug` normalizado para `[a-z0-9_-]` e comprimento controlado para que todo caminho derivado fique bem abaixo de 300 caracteres. Reexecutar o lote semanal para a mesma semente/fonte retorna o mesmo `questId` (`ON CONFLICT (cache_key) DO NOTHING`). Usar `-` (nunca `:`) é obrigatório porque `questId` entra em `l-<lang>/scn/drafts/<questId>`, `l-<lang>/quests/drafts/<questId>`, `l-<lang>/inbox/<doc_id>` e `rpg/quest-<id>` (`src/lib/rpg/save.ts`): `pathOk()` em `server/syncMerge.mjs` aceita apenas `[A-Za-z0-9_.~-]` por segmento, e `checkBody()` em `server/sync.mjs` rejeita o lote inteiro de `push` se um único caminho contiver `:`, bloqueando tanto a entrega Artifact → Site quanto outros documentos da mesma rodada. O mesmo requisito vale para `<runId>` em `l-<lang>/quests/runs/<runId>`.
+2. **Entrega pela caixa de entrada:** `doc_id = "quest-" + questId` em `l-<lang>/inbox/<doc_id>` (ex.: `quest-q-de-tpl_triage_anamnese_handover_v1-7f3b92e1c4a0`, aceito por `pathOk()` em `server/syncMerge.mjs`; se o contrato congelado de `r2t3` preferir apenas `[a-z0-9-]` conforme o exemplo de `docs/agent-api.md`, basta normalizar `_` para `-` em `templateSlug`) — `agentInbox.ts` processa cada `doc_id` uma única vez.
 3. **Turnos e checkpoints:** `lastKey = hash(turnText)` (já implementado em `src/lib/scenario/engine.ts` linha 85) + `stepKey` por escolha impede duplo processamento em clique duplo ou reconexão.
-4. **Recompensas de economia/inventário/reputação:** compatível diretamente com `opIdOf(def, edge)` já implementado em `src/lib/rpg/quest.ts` (`quest:<id>@<version>:<op>`), compartilhando o mesmo `op` entre rotas convergentes e gravando em `Inventory.ops[]` (`applyOp` em `src/lib/rpg/items.ts`, D-91); repetir o fim, mudar de rota ou recarregar **não paga duas vezes**.
+4. **Recompensas de economia/inventário/reputação:** compatível diretamente com `opIdOf(def, edge)` já implementado em `src/lib/rpg/quest.ts` (`quest:<id>@<version>:<op>`), compartilhando o mesmo `op` entre rotas convergentes e gravando em `Inventory.ops[]` (`applyOp` em `src/lib/rpg/items.ts`, D-91) — como `opId` fica dentro do JSON de `rpg/inv` (não em caminho de documento) e `questId` já não contém `:` nem `@`, não há violação de `pathOk()` nem ambiguidade de delimitador; repetir o fim, mudar de rota ou recarregar **não paga duas vezes**.
 5. **Evidência pedagógica:** cada evento leva `id` estável (`questId + "-" + step + "-" + kind`), gravado na língua da interação (`l-<lingua>/events`) e unido por `id` no `events.ts` e no `syncMerge.mjs` (D-36, D-91).
 
 ---
@@ -506,7 +506,7 @@ O repositório já possui a espinha dorsal de persistência em três camadas —
       { "id": "cause", "cats": ["Conectivo", "Ordem das palavras"], "why": "4 erros recentes em oração com weil/dass" }
     ],
     "modalityDeficit": ["listen", "speak"],
-    "recentQuestIds": ["q:de:tpl_market_budget_v1:a19c02"]
+    "recentQuestIds": ["q-de-tpl_market_budget_v1-a19c02f4b810"]
   },
   "constraints": {
     "factuality": "fiction",
@@ -524,7 +524,7 @@ O repositório já possui a espinha dorsal de persistência em três camadas —
 ```json
 {
   "schemaVersion": 1,
-  "id": "q:de:tpl_triage_anamnese_handover_v1:7f3b92e1c4a0",
+  "id": "q-de-tpl_triage_anamnese_handover_v1-7f3b92e1c4a0",
   "templateId": "tpl_triage_anamnese_handover_v1",
   "seed": 3189402217,
   "lang": "de",
@@ -657,7 +657,7 @@ O repositório já possui a espinha dorsal de persistência em três camadas —
     { "w": "Aufnahme", "lemma": "die Aufnahme", "pt": "admissão, internação" }
   ],
   "rewardsTemplateBound": {
-    "opId": "quest:q:de:tpl_triage_anamnese_handover_v1:7f3b92e1c4a0@1:done",
+    "opId": "quest:q-de-tpl_triage_anamnese_handover_v1-7f3b92e1c4a0@1:done",
     "currencyDelta": 0,
     "reputationDelta": { "dr_weber": 1 },
     "note": "Motor decide moeda/reputação conforme tabela do template e D-91 (opIdOf); LLM não concede valores livres nem CEFR. Nenhum atendimento fictício paga moeda por urgência."
@@ -737,7 +737,7 @@ O repositório já possui a espinha dorsal de persistência em três camadas —
 ```json
 {
   "schemaVersion": 1,
-  "id": "q:de:tpl_market_budget_multiroute_v1:3c81d904b2e5",
+  "id": "q-de-tpl_market_budget_multiroute_v1-3c81d904b2e5",
   "templateId": "tpl_market_budget_multiroute_v1",
   "seed": 947120551,
   "lang": "de",
@@ -871,7 +871,7 @@ O repositório já possui a espinha dorsal de persistência em três camadas —
     { "w": "Wechselgeld", "lemma": "das Wechselgeld", "pt": "troco", "note": "composto Wechsel + Geld (fora do top-20k de de.json)" }
   ],
   "rewardsTemplateBound": {
-    "opId": "quest:q:de:tpl_market_budget_multiroute_v1:3c81d904b2e5@1:done",
+    "opId": "quest:q-de-tpl_market_budget_multiroute_v1-3c81d904b2e5@1:done",
     "itemsGranted": ["item_lanche_muenstermarkt"],
     "reputationDelta": { "frau_yilmaz": 1 },
     "note": "Motor debita o valor exato em euro via applyOp (D-91, rpg/inv) e entrega o item de lanche; rota alternativa de leitura/favor evita softlock caso saldo < 12,20 €; nenhuma compra de proficiência."
