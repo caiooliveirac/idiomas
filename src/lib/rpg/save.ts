@@ -6,6 +6,7 @@ import * as db from '../store'
 import { emptyInventory, type Inventory } from './items'
 import { nodeOf, start, type QuestDef, type Run } from './quest'
 import { pilotQuest } from './pilot'
+import { cleanBondWorld, type BondWorld } from './bonds'
 
 export const INV_PATH = 'rpg/inv'
 export const questPath = (id: string) => `rpg/quest-${id}`
@@ -40,6 +41,15 @@ export function saveAdventure(def: QuestDef, inv: Inventory, run: Run) {
   db.put(INV_PATH, inv, 300)
   db.put(questPath(def.id), run, 300)
 }
+
+export async function loadRun(def: QuestDef): Promise<Run> {
+  return cleanRun(def, await db.get(questPath(def.id)).catch(() => null))
+}
+
+// Vínculos (RPG-23): um registro só para o personagem, em todas as línguas.
+export const BONDS_PATH = 'rpg/bonds'
+export const loadBonds = async (): Promise<BondWorld> => cleanBondWorld(await db.get(BONDS_PATH).catch(() => null))
+export const saveBonds = (w: BondWorld) => db.put(BONDS_PATH, w, 300)
 
 // Línguas em que a missão-piloto aparece no mundo (as das regiões que ela visita).
 export const PILOT_LANGS = ['de', 'fr']

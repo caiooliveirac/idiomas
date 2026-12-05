@@ -1,4 +1,5 @@
-// Janela "Aventura" (RPG-08/16/17/22/24, D-91): joga a missão-piloto dentro do modo Jogar.
+// Janela "Aventura" (RPG-08/16/17/22/23/24, D-91): joga a missão-piloto e os capítulos dos vínculos
+// (a vizinha Frau Keller e a cachorra Luna) dentro do modo Jogar.
 // Diário com o objetivo, ações do lugar (com o motivo quando uma não dá), desafio com fala real na língua do
 // lugar, ajuda escalonada, inventário, carteira e coleção com pistas. As regras moram em src/lib/rpg/;
 // esta tela só desenha e salva. A evidência vai para o log W01 como roleplay_turn 'done' (zero XP, D-91).
@@ -13,9 +14,18 @@ import { STATE_NAME, UNITS, glossForLine, unitById, unitStates, type UnitState }
 import { count, type Inventory } from '../../lib/rpg/items'
 import { progress } from '../../lib/rpg/collections'
 import { abandonar, ajuda as nextHelp, nodeOf, options, restaurar, step, type Edge, type Run } from '../../lib/rpg/quest'
-import { MAP_COLLECTION, PILOT_CATALOG, PILOT_NPCS, pilotQuest } from '../../lib/rpg/pilot'
-import { levelFor, levelForCefr, lineFor, shuffled } from '../../lib/rpg/pilotLines'
-import { loadAdventure, saveAdventure } from '../../lib/rpg/save'
+import { MAP_COLLECTION } from '../../lib/rpg/pilot'
+import { levelFor, levelForCefr, shuffled, type PilotLine } from '../../lib/rpg/pilotLines'
+import { loadAdventure, loadBonds, loadRun, saveAdventure, saveBonds } from '../../lib/rpg/save'
+import { BONDS, PILOT_ID, WORLD_CATALOG, WORLD_NPCS, storyOf } from '../../lib/rpg/stories'
+import { acompanhar, concluir, convidar, convites, disponiveis, encontrar, responder, saudacao, tick, type BondWorld, type Greeting } from '../../lib/rpg/bonds'
+import { LUNA_GREETINGS } from '../../lib/rpg/luna'
+
+const PILOT_CATALOG = WORLD_CATALOG
+const PILOT_NPCS = WORLD_NPCS
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+// avisa o mundo 3D (thread do mundo/HUD) que um companheiro passou a seguir ou deixou de seguir o jogador
+const announceCompanions = (w: BondWorld) => window.dispatchEvent(new CustomEvent('idiomas:rpg-companheiros', { detail: BONDS.filter(b => w.bonds[b.id]?.companheiro).map(b => b.id) }))
 
 const MOD: Record<string, Modality> = { ouvir: 'listen', ler: 'read', falar: 'speak', escrever: 'write' }
 const REGION: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-claire': 'Saint-Claire (França)' }
@@ -23,23 +33,43 @@ const REGION: Record<string, string> = { 'de-altstadt': 'Freiburg', 'fr-saint-cl
 const levelOf = (lingua: string) => levelForCefr(app.global.langs[lingua]?.level)
 
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
-  const def = useMemo(() => pilotQuest(levelOf('de')), [])
+  const [storyId, setStoryId] = useState(PILOT_ID)
+  const story = useMemo(() => storyOf(storyId, levelOf('de')) || storyOf(PILOT_ID, levelOf('de'))!, [storyId])
+  const def = story.def
+  const lineFor = story.lineFor
   const [st, setSt] = useState<{ inv: Inventory; run: Run } | null>(null)
-  const [tab, setTab] = useState<'diario' | 'bolsa' | 'caderno'>('diario')
+  const [bonds, setBonds] = useState<BondWorld | null>(null)
+  const [greet, setGreet] = useState<Record<string, Greeting>>({})
+  const [tab, setTab] = useState<'diario' | 'vizinhos' | 'bolsa' | 'caderno'>('diario')
   const [hint, setHint] = useState<{ nivel: number; texto: string } | null>(null)
   const [open, setOpen] = useState<Edge | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   // domínio por unidade, por língua: o log lido ao abrir mais o que se faz nesta sessão, pela mesma regra
   // de unitStates (dois dias diferentes sem ajuda), para o crescimento A0→B1 valer já durante o jogo
   const [evs, setEvs] = useState<Record<string, LearningEvent[]>>({})
-  useEffect(() => { loadAdventure(def).then(x => setSt({ inv: x.inv, run: x.run })) }, [def])
+  useEffect(() => { loadAdventure(def).then(x => setSt({ inv: x.inv, run: x.run })) }, [])
+  // trocar de história mantém o inventário em memória (o salvo pode estar atrasado pelo debounce)
+  useEffect(() => { if (st) loadRun(def).then(run => setSt(s => s && { ...s, run })) }, [def])
+  useEffect(() => {
+    loadBonds().then(w0 => {
+      const d = today()
+      let w = tick(w0, d)
+      // a saudação sai do que o NPC lembra antes deste encontro; o convite do dia fica registrado
+      setGreet(Object.fromEntries(BONDS.map(b => [b.id, saudacao(w, b.id, d).tipo])))
+      for (const c of convites(BONDS, w)) w = convidar(w, c.bond.id, c.capitulo.id)
+      for (const b of BONDS) w = encontrar(w, b.id, d)
+      setBonds(w); saveBonds(w); announceCompanions(w)
+    })
+  }, [])
+  const commitBonds = (w: BondWorld) => { setBonds(w); saveBonds(w); announceCompanions(w) }
   useEffect(() => {
     for (const l of ['de', 'fr']) readEvents(l, 'roleplay_turn').then(ev => setEvs(m => ({ ...m, [l]: [...ev, ...(m[l] || [])] }))).catch(() => {})
   }, [])
   const states = useMemo(() => Object.fromEntries(Object.entries(evs).map(([l, ev]) => [l, unitStates(ev)])), [evs])
   const statesOf = (l: string) => states[l] || new Map<string, UnitState>()
 
-  if (!st) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
+  // ao trocar de história, o progresso dela chega um instante depois: até lá, nada de usar o run da anterior
+  if (!st || st.run.quest !== def.id) return <GameWindow title="Aventura" icon="scroll" onClose={onClose}><p className="text-muted">Abrindo o diário…</p></GameWindow>
   const { inv, run } = st
   const node = nodeOf(def, run.no)
   const commit = (inv2: Inventory, run2: Run) => { setSt({ inv: inv2, run: run2 }); saveAdventure(def, inv2, run2) }
@@ -60,13 +90,17 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     setMsg(ganho.length ? 'Você recebeu: ' + ganho.map(([id, d]) => `${d > 1 ? d + '× ' : ''}${PILOT_CATALOG.get(id)?.glosa}`).join(', ') : null)
     setHint(null); setOpen(null)
     commit(r.inv, r.run)
+    if (r.run.terminada && story.vinculo && bonds) {
+      commitBonds(concluir(bonds, story.vinculo.bond, story.vinculo.capitulo))
+      setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
+    }
   }
 
   const why = (b: string | null) => b && b.replace(/^falta (\S+)$/, (_, id) => id === 'euro' ? 'dinheiro insuficiente' : `falta ${PILOT_CATALOG.get(id)?.glosa || id}`)
   const opts = options(def, run, inv).map(o => ({ ...o, bloqueio: why(o.bloqueio) }))
   // a passagem "-ajuda" não vira botão próprio: ela é o caminho do desafio quando você pede ajuda
   const visible = opts.filter(o => !(o.edge.assistida && opts.some(x => x.edge.id === o.edge.id.replace(/-ajuda$/, ''))))
-  const col = progress(inv, MAP_COLLECTION)
+  const col = story.colecao && progress(inv, story.colecao)
   const euros = count(inv, 'euro')
 
   return (
@@ -75,21 +109,27 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
       actions={<span className="text-[13px] tabular-nums" title="Carteira">€ {euros}</span>}>
       <div className="seg mb-3">
         <button aria-pressed={tab === 'diario'} onClick={() => setTab('diario')}>Diário</button>
+        <button aria-pressed={tab === 'vizinhos'} onClick={() => setTab('vizinhos')}>Vizinhos{bonds && convites(BONDS, bonds).length ? ' ·' : ''}</button>
         <button aria-pressed={tab === 'bolsa'} onClick={() => setTab('bolsa')}>Bolsa</button>
         <button aria-pressed={tab === 'caderno'} onClick={() => setTab('caderno')}>Aprendi</button>
       </div>
 
-      {tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : open ? (
-        <Challenge edge={open} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
+      {tab === 'bolsa' ? <Bag inv={inv} /> : tab === 'caderno' ? <Notebook statesOf={statesOf} /> : tab === 'vizinhos' ? (
+        <Neighbors w={bonds} greet={greet} current={storyId}
+          onPlay={id => { setStoryId(id); setTab('diario'); setMsg(null); setHint(null); setOpen(null) }}
+          onChange={commitBonds} />
+      ) : open ? (
+        <Challenge edge={open} line={lineFor(open.id)!} states={statesOf(lineFor(open.id)!.lingua)} hasHelp={opts.some(o => o.edge.id === open.id + '-ajuda' && !o.bloqueio)} helpLevel={run.ajuda[run.no] || 0}
           onDone={(assisted, tentativas, unidades) => go(assisted && opts.some(o => o.edge.id === open.id + '-ajuda') ? open.id + '-ajuda' : open.id, { tentativas, unidades })}
           onBack={() => setOpen(null)} />
       ) : (
         <div className="grid gap-3">
+          {story.vinculo && <button className="btn sm ghost justify-self-start" onClick={() => setStoryId(PILOT_ID)}>Voltar à missão do mapa</button>}
           {run.terminada ? (
             <div className="card p-4">
-              <p className="display text-[20px] mb-1">Missão concluída</p>
+              <p className="display text-[20px] mb-1">{story.vinculo ? 'Capítulo concluído' : 'Missão concluída'}</p>
               <p className="text-muted">{node.objetivo}</p>
-              <p className="mt-2 text-[13.5px]">Desbloqueado: exposição do mapa na sua casa e uma pista para a próxima rota.</p>
+              <p className="mt-2 text-[13.5px]">{story.fim}</p>
             </div>
           ) : (
             <>
@@ -113,15 +153,14 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
               </div>
             </>
           )}
-          <p className="text-[12.5px] text-muted">Mapa: {col.tem.length}/{MAP_COLLECTION.pecas.length} peças{col.faltam[0] && !run.terminada ? ` · próxima pista: ${col.faltam[0].pista}` : ''}</p>
+          {col && story.colecao && <p className="text-[12.5px] text-muted">Mapa: {col.tem.length}/{story.colecao.pecas.length} peças{col.faltam[0] && !run.terminada ? ` · próxima pista: ${col.faltam[0].pista}` : ''}</p>}
         </div>
       )}
     </GameWindow>
   )
 }
 
-function Challenge({ edge, states, hasHelp, helpLevel, onDone, onBack }: { edge: Edge; states: Map<string, UnitState>; hasHelp: boolean; helpLevel: number; onDone: (assisted: boolean, tentativas: number, unidades: string[]) => void; onBack: () => void }) {
-  const line = lineFor(edge.id)!
+function Challenge({ edge, line, states, hasHelp, helpLevel, onDone, onBack }: { edge: Edge; line: PilotLine; states: Map<string, UnitState>; hasHelp: boolean; helpLevel: number; onDone: (assisted: boolean, tentativas: number, unidades: string[]) => void; onBack: () => void }) {
   const lvl = levelFor(line, app.global.langs[line.lingua]?.level, states)
   const v = line.nivel[lvl]
   const order = useMemo(() => shuffled(edge.id, v.opcoes.length), [edge.id, v.opcoes.length])
@@ -145,7 +184,7 @@ function Challenge({ edge, states, hasHelp, helpLevel, onDone, onBack }: { edge:
 
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : ''} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade} · {lvl}</p>
+      <p className="text-[13px] text-muted">{who ? `${who.nome}, ${who.papel}` : line.modalidade === 'ler' ? 'Texto' : 'Você fala'} · {line.lingua === 'de' ? 'alemão' : 'francês'} · {line.modalidade} · {lvl}</p>
       <div className="card p-3">
         {showText ? (tappable ? <div onClickCapture={e => { if ((e.target as HTMLElement).classList?.contains('w')) setTapped(true) }} onKeyDownCapture={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).classList?.contains('w')) setTapped(true) }}><TapText text={v.fala} glossFor={glossFor as any} className="text-[17px] leading-snug" /></div> : <p lang={line.lingua} className="text-[17px] leading-snug">{v.fala}</p>)
           : <p className="text-muted">Escute com atenção.</p>}
@@ -233,6 +272,57 @@ function Bag({ inv }: { inv: Inventory }) {
         </ul>
         {col.completa && <p className="mt-2 text-[13.5px]">Coleção completa: o mapa inteiro está na sua casa.</p>}
       </section>
+    </div>
+  )
+}
+
+// Vizinhos (RPG-23): quem você conhece, o que lembram de você e os capítulos que eles propõem.
+// Recusar não custa nada e não volta como cobrança; o que foi recusado dá para pedir depois.
+function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorld | null; greet: Record<string, Greeting>; current: string; onPlay: (questId: string) => void; onChange: (w: BondWorld) => void }) {
+  if (!w) return <p className="text-muted">Batendo na porta…</p>
+  return (
+    <div className="grid gap-4">
+      {BONDS.map(b => {
+        const st = w.bonds[b.id]
+        const g = LUNA_GREETINGS[greet[b.id] || 'rotina']
+        const convite = convites([b], w)[0]?.capitulo
+        const pedir = disponiveis(b, w).filter(c => c.id !== convite?.id)
+        const andamento = b.capitulos.filter(c => st?.capitulos[c.id] === 'aceito')
+        const feitos = b.capitulos.filter(c => st?.capitulos[c.id] === 'feito')
+        const podeCompanhia = b.capitulos.some(c => c.companheiro && st?.capitulos[c.id] === 'feito')
+        const who = WORLD_NPCS[b.npc]
+        const tappable = b.lingua === app.global.current
+        return (
+          <section key={b.id} className="grid gap-2">
+            <h3 className="display text-[17px]">{b.nome}</h3>
+            <div className="card p-3">
+              <p className="text-[12.5px] text-muted mb-1">{who?.nome}, {who?.papel}</p>
+              {tappable ? <TapText text={g.de} glossFor={glossForLine(b.lingua, g.de) as any} className="text-[16px] leading-snug" /> : <p lang={b.lingua} className="text-[16px] leading-snug">{g.de}</p>}
+              <p className="text-[13px] text-muted mt-1">{g.pt}</p>
+              <button className="btn sm mt-2" onClick={() => speak([{ text: g.de, voice: `npc:${b.npc}`, language: b.lingua }], b.lingua).catch(() => {})}><Icon n="sound" size={16} /> Ouvir</button>
+            </div>
+            {convite && (
+              <div className="card p-3 grid gap-2">
+                <p className="text-[14.5px]"><b>{convite.titulo}.</b> {convite.convite}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button className="btn" onClick={() => { onChange(responder(w, b.id, convite.id, 'aceitar')); onPlay(convite.quest) }}>Aceitar</button>
+                  <button className="btn ghost" onClick={() => onChange(responder(w, b.id, convite.id, 'recusar'))}>Agora não</button>
+                </div>
+              </div>
+            )}
+            {andamento.map(c => <button key={c.id} className="btn justify-start" disabled={current === c.quest} onClick={() => onPlay(c.quest)}><Icon n="scroll" size={18} /> Continuar: {c.titulo}</button>)}
+            {pedir.map(c => <button key={c.id} className="btn ghost justify-start" onClick={() => { onChange(responder(w, b.id, c.id, 'aceitar')); onPlay(c.quest) }}><Icon n="chat" size={18} /> Propor a {who?.nome}: {c.titulo}</button>)}
+            {feitos.length > 0 && <ul className="grid gap-1 text-[13.5px]">{feitos.map(c => <li key={c.id} className="flex gap-2 items-baseline"><Icon n="check" size={15} />{c.titulo}</li>)}</ul>}
+            {podeCompanhia && (
+              <label className="flex gap-2 items-center text-[14px]">
+                <input type="checkbox" checked={!!st?.companheiro} onChange={e => onChange(acompanhar(w, b, e.target.checked))} />
+                A Luna passeia com você pelo mundo
+              </label>
+            )}
+            <p className="text-[12.5px] text-muted">Sem pressa: os capítulos esperam você. Ninguém fica doente, triste ou bravo se você passar um tempo fora, e recusar um convite não custa nada.</p>
+          </section>
+        )
+      })}
     </div>
   )
 }
