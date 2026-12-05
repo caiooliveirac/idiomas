@@ -18,12 +18,17 @@ describe('perfis de render', () => {
   it('nunca passa da tela do aparelho', () => {
     expect(renderProfile('alta', true, 1).maxPr).toBe(1)
     expect(renderProfile('alta', false, 1).minPr).toBe(1)
+    expect(renderProfile('leve', false, 1).maxPr).toBe(1)
   })
   it('leve no celular fica sem pós, com sombra curta e ao menos 1x', () => {
     const p = renderProfile('leve', true, 3)
     expect(p.post).toBe(false)
     expect(p.shadow).toBe(true)
     expect(p.minPr).toBe(1)
+  })
+  it('monitor 1x no alto desenha a 1,5x (supersampling)', () => {
+    expect(renderProfile('alta', false, 1).maxPr).toBe(1.5)
+    expect(renderProfile('alta', false, 2).maxPr).toBe(2)
   })
   it('desktop alto liga o pós-processamento', () => {
     expect(renderProfile('alta', false, 2).post).toBe(true)

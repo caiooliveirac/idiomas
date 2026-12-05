@@ -26,8 +26,9 @@ export function renderProfile(q: Quality, coarse: boolean, dpr: number): RenderP
       ? { maxPr: Math.min(d, 2.5), minPr: Math.min(d, 1.25), shadow: true, shadowSize: 2048, shadowSpan: 20, post: true }
       : { maxPr: Math.min(d, 1.5), minPr: 1, shadow: true, shadowSize: 1024, shadowSpan: 15, post: false }
   }
+  // monitor 1x no alto: supersampling 1,5x (a imagem sai mais fina que a tela); a resolução dinâmica desce se pesar
   return q === 'alta'
-    ? { maxPr: Math.min(d, 2), minPr: 1, shadow: true, shadowSize: 2048, shadowSpan: 24, post: true }
+    ? { maxPr: Math.max(1.5, Math.min(d, 2)), minPr: 1, shadow: true, shadowSize: 2048, shadowSpan: 24, post: true }
     : { maxPr: Math.min(d, 1.25), minPr: 1, shadow: true, shadowSize: 1024, shadowSpan: 20, post: false }
 }
 
