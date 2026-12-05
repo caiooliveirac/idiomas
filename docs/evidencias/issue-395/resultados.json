@@ -1,0 +1,50 @@
+[
+  {
+    "nivel": "A0",
+    "resultado": "certa",
+    "carteira": 6,
+    "sem_erro_js": true,
+    "ajudas": [],
+    "evidencia": "independente",
+    "log_event": true,
+    "offline": false,
+    "reload": true,
+    "teclado": true,
+    "viewport": "390x844"
+  },
+  {
+    "nivel": "B1",
+    "resultado": "ruim-entregue",
+    "carteira": 0,
+    "sem_erro_js": true,
+    "ajudas": [],
+    "evidencia": "assistida",
+    "log_event": true,
+    "offline": false,
+    "reload": false,
+    "teclado": false,
+    "viewport": "390x844"
+  },
+  {
+    "nivel": "A0",
+    "resultado": "recuperada",
+    "carteira": 4,
+    "sem_erro_js": true,
+    "ajudas": [
+      {
+        "alvo": 0,
+        "nivel": 2
+      },
+      {
+        "alvo": "recuperacao",
+        "nivel": 3
+      }
+    ],
+    "evidencia": "assistida",
+    "log_event": true,
+    "offline": true,
+    "reload": true,
+    "teclado": false,
+    "viewport": "390x844"
+  }
+]

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Icon } from '../../world3d/hud/icons'
 import { speak } from '../../../lib/claude'
-import { logEvent } from '../../../lib/events'
+import { logEvent, type LearningEvent } from '../../../lib/events'
 import { count, type Inventory } from '../../../lib/rpg/items'
 import { registrar, type Provenance } from '../../../lib/rpg/provenance'
 import { EQUIP, SKILLS, efetivos, nivel, type SkillLog } from '../../../lib/rpg/skills'
@@ -16,6 +16,9 @@ import {
 } from '../../../lib/rpg/bancada'
 import { CASOS } from '../../../lib/rpg/bancadaCasos'
 import { OficinaView } from './Oficina'
+import { FornoView } from './Forno'
+import { LEMBRANCA_FORNO } from '../../../lib/rpg/forno'
+import type { PilotLevel } from '../../../lib/rpg/pilot'
 import { loadBanca as loadBancaCasa, turnosFeitos } from '../../../lib/rpg/banca'
 import { loadBancada, loadClasse, saveBancada, saveClasse } from '../../../lib/rpg/bancadaSave'
 import { JOB_TECNICA, OFICIOS, TECNICA, bonusClasse, jobLv, oficioAtual, virarAprendiz, type Classe } from '../../../lib/rpg/classes'
@@ -26,16 +29,20 @@ export interface BancadaProps {
   inv: Inventory
   skills: SkillLog
   prov: Provenance
-  onInv: (inv: Inventory) => void
+  onInv: (inv: Inventory) => Promise<boolean>
   onSkills: (s: SkillLog) => void
-  onProv: (p: Provenance) => void
+  onProv: (p: Provenance) => Promise<boolean>
+  diaJogado: number
+  nivelForno: PilotLevel
+  onLembrar: (npc: string, fato: string, dia: number) => Promise<boolean>
+  onEvidencia: (e: LearningEvent) => void
 }
 
-export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: BancadaProps) {
+export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv, diaJogado, nivelForno, onLembrar, onEvidencia }: BancadaProps) {
   const [b, setB] = useState<B | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  const [lugar, setLugar] = useState<'bancada' | 'oficina'>('bancada')
+  const [lugar, setLugar] = useState<'bancada' | 'oficina' | 'forno'>('bancada')
   const [turnos, setTurnos] = useState(0)
   useEffect(() => { loadBancaCasa().then(st => setTurnos(turnosFeitos(st))).catch(() => {}) }, [])
   const [classe, setClasse] = useState<Classe | null>(null)
@@ -44,7 +51,18 @@ export function BancadaTab({ inv, skills, prov, onInv, onSkills, onProv }: Banca
   const sk = useMemo(() => efetivos(skills, inv.items, classe ? bonusClasse(classe, skills) : {}), [skills, inv, classe])
   const dia = today()
   if (!b || !classe) return <p className="text-muted">Abrindo a bancada…</p>
-  const trocaLugar = <div className="seg mb-1"><button aria-pressed={lugar === 'bancada'} onClick={() => { setLugar('bancada'); setMsg(null) }}>Bancada do Brandt</button><button aria-pressed={lugar === 'oficina'} onClick={() => { setLugar('oficina'); setAberto(null); setMsg(null) }}>Oficina da Frau Sommer</button></div>
+  const trocaLugar = <div className="seg mb-1 flex-wrap"><button aria-pressed={lugar === 'bancada'} onClick={() => { setLugar('bancada'); setMsg(null) }}>Bancada do Brandt</button><button aria-pressed={lugar === 'oficina'} onClick={() => { setLugar('oficina'); setAberto(null); setMsg(null) }}>Oficina da Frau Sommer</button><button aria-pressed={lugar === 'forno'} onClick={() => { setLugar('forno'); setAberto(null); setMsg(null) }}>Forno da Frau Hug</button></div>
+  if (lugar === 'forno') return <div className="grid gap-3 min-w-0">{trocaLugar}
+    <FornoView inv={inv} dia={diaJogado} nivel={nivelForno} onLembrar={onLembrar} onEvidencia={onEvidencia} onInv={async (i, c, resultado) => {
+      // Retomada: o ledger pode já estar na bolsa, mas a procedência ter falhado no save.
+      // Reconstrói só a origem do cartão do forno, sem reatribuir outros itens nem pagar de novo.
+      const cartao = resultado.desfecho !== 'ruim-entregue' && count(i, LEMBRANCA_FORNO) > 0
+      const antes = cartao && !prov[LEMBRANCA_FORNO] ? { ...inv, items: { ...inv.items, [LEMBRANCA_FORNO]: 0 } } : inv
+      const pv = registrar(prov, antes, i, WORLD_CATALOG, { quando: dia, lugar: 'Bäckerei Hug', regiao: 'de-altstadt', quest: c.id, titulo: c.titulo.pt, com: c.cliente })
+      const ok = await Promise.all([onInv(i), cartao ? onProv(pv) : Promise.resolve(true)])
+      return ok.every(Boolean)
+    }} />
+  </div>
   if (lugar === 'oficina') return <div className="grid gap-3">{trocaLugar}<OficinaView inv={inv} skills={skills} sk={sk} onInv={onInv} onSkills={onSkills} />
     <Ficha skills={skills} sk={sk} inv={inv} onBuy={item => { const r = comprarFerramenta(inv, WORLD_CATALOG, item); if (r.ok === false) { setMsg(r.motivo); return } onInv(r.inv); setMsg(`Você comprou: ${WORLD_CATALOG.get(item)?.glosa}.`) }} />
     {msg && <p className="text-[14px] rounded-lg px-3 py-2" style={{ background: 'var(--soft, #f4efe6)' }}>{msg}</p>}</div>

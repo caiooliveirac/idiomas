@@ -96,7 +96,8 @@ export function put(n: string, data: unknown, delay = 0): Promise<boolean> {
     delete waiters[n]
     const v = JSON.parse(JSON.stringify(data))
     told(n, false)
-    chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : LS.set(P(n), v))).then(() => { for (const f of w) f(true) }).catch((e: any) => {
+    // put promete informar sucesso: não usar LS.set, que engole falhas de quota/storage local.
+    chain = chain.then(() => (S.db ? S.db.doc(P(n)).set(v) : localStorage.setItem('id:' + P(n), JSON.stringify(v)))).then(() => { for (const f of w) f(true) }).catch((e: any) => {
       console.warn('falha ao salvar', n, e)
       if (e?.code === 'quota_exceeded') onError('Banco cheio: ' + (e.message || ''))
       if (e?.code === 'unavailable') { (waiters[n] ||= []).push(...w); setTimeout(() => { put(n, data) }, 1500) }
