@@ -34,11 +34,12 @@ def main():
     sufixo = "-" + os.environ["MODO"].replace("/", "-") if os.environ.get("MODO") else ""
     destino = OUT / ("resultados-revisao" + sufixo + ".json")
     with sync_playwright() as pw:
-        # Inclui falha na intenção e na confirmação final, além dos três efeitos da entrega.
+        # Inclui falha na intenção, fila W01 e confirmação final, além dos três efeitos do RPG.
         for alvo, recarrega in (
             ("rpg/inv", False),
             ("rpg/bonds", True),
             ("rpg/prov", True),
+            ("evidencia", True),
             ("intencao", False),
             ("confirmacao", False),
         ):
@@ -64,6 +65,7 @@ def main():
                     const resultado = k === 'id:local/rpg/forno/encomendas'
                         ? JSON.parse(v).andamento['forno-dambedei']?.resultado : null;
                     if (alvo && (k === 'id:local/' + alvo
+                        || (alvo === 'evidencia' && k === 'id:evq:local')
                         || (alvo === 'intencao' && resultado?.confirmada === false)
                         || (alvo === 'confirmacao' && resultado?.confirmada === true))) {
                         window.falhasForno++;
@@ -101,12 +103,27 @@ def main():
                 assert len(evento(page)) == 1
             if alvo == "rpg/inv":
                 foto(page, "revisao-pendente")
+            if alvo == "evidencia":
+                # Só a fila de eventos falhou; os documentos menores do RPG estão gravados.
+                assert save(page, "rpg/inv")["items"].get("euro") == 6
+                assert save(page, "rpg/prov")["forno-cartao"]["quest"] == CASE
+                assert any(m["fato"] == CASE + "-certa"
+                           for m in save(page, "rpg/bonds")["bonds"]["pad-ziegler"]["memoria"])
+                foto(page, "fila-pendente")
+                click(page, "Aprendi")
+                unidade.wait_for()
+                assert "· nova" in unidade.inner_text(), unidade.inner_text()
+                foto(page, "fila-aprendi-nova", unidade)
 
             if recarrega:
                 page.reload(wait_until="domcontentloaded")
                 abrir_forno(page, render, entrada=False)
             else:
                 page.evaluate("window.falharForno = null")
+            if alvo == "evidencia":
+                assert btn(page, "Retomar entrega").is_visible()
+                assert not evento(page)
+                ctx.set_offline(True)
             click(page, "Retomar entrega")
             page.get_by_role("heading", name="Fornada certa · 6 €").wait_for()
             final = save(page, PATH_FORNO)["andamento"][CASE]["resultado"]
@@ -124,6 +141,8 @@ def main():
             assert "· usada sem ajuda" in unidade.inner_text(), unidade.inner_text()
             if alvo == "rpg/inv":
                 foto(page, "revisao-aprendi", unidade)
+            if alvo == "evidencia":
+                foto(page, "fila-aprendi-retomada", unidade)
             click(page, "Pessoas", False)
             page.get_by_text("Obrigada! Dois sem passas, exatamente como pedi.", exact=True).wait_for()
             assert not erros, erros
@@ -134,6 +153,13 @@ def main():
                 "eventos_w01": 1, "sem_erro_js": True,
                 "render": render, "viewport": "390x844",
             })
+            if alvo == "evidencia":
+                resultados[-1].update({
+                    "efeitos_rpg_gravados_antes_da_retomada": True,
+                    "eventos_w01_antes_da_retomada": 0,
+                    "aprendi_antes_da_retomada": "nova",
+                    "retomada_offline": True,
+                })
             print(resultados[-1], flush=True)
             destino.write_text(json.dumps(resultados, indent=2, ensure_ascii=False) + "\n")
             ctx.close()

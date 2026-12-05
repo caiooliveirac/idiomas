@@ -1,18 +1,18 @@
 // O forno na aba Ofício. O estado da encomenda não depende da montagem desta tela nem da rede;
 // pedido, ficha de preparo, opções, prova e resposta são conteúdo autoral do motor/casos.
 import { useEffect, useRef, useState } from 'react'
-import { logEvent, type LearningEvent } from '../../../lib/events'
+import type { LearningEvent } from '../../../lib/events'
 import { count, type Inventory } from '../../../lib/rpg/items'
 import type { PilotLevel } from '../../../lib/rpg/pilot'
 import { WORLD_CATALOG, WORLD_NPCS, type Fala } from '../../../lib/rpg/stories'
 import { ENCOMENDAS } from '../../../lib/rpg/fornoCasos'
 import {
   abrirEncomenda, assar, BONUS_AVENTAL, comparar, conferir, CUSTO_REFAZER, desfechoNome,
-  encomendasDoDia, escolher, entregar, fatoForno, fornadaCerta, lerPedido, nivelAjuda, operacaoForno, pagamento,
+  encomendasDoDia, escolher, entregar, fatoForno, fornadaCerta, lerPedido, nivelAjuda, pagamento,
   pedirAjuda, provasDaFornada, recuperar, renovarForno, voltarAoForno,
   type Encomenda, type AndamentoForno, type AlvoAjuda, type NivelAjuda, type Forno, type ResultadoForno,
 } from '../../../lib/rpg/forno'
-import { gravarEfeitosForno, loadForno, saveForno } from '../../../lib/rpg/fornoSave'
+import { gravarEfeitosForno, loadForno, registrarEvidenciaForno, saveForno } from '../../../lib/rpg/fornoSave'
 
 interface Props {
   inv: Inventory
@@ -81,7 +81,6 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar, onEvidencia }: Pr
     entregando.current = true
     setOcupado(true)
     setMsg('')
-    const n = r.f.andamento[caso.id]
     // Primeiro grava a intenção de entrega; depois carteira, memória e evidência. Se a página
     // fechar entre documentos, a intenção não muda e "Retomar entrega" usa a mesma operação.
     setF(r.f)
@@ -96,16 +95,7 @@ export function FornoView({ inv, dia, nivel, onInv, onLembrar, onEvidencia }: Pr
         ])
         return ok.every(Boolean)
       }, () => {
-        const e = logEvent({
-          id: operacaoForno(r.f, caso, 'evidencia'),
-          kind: 'roleplay_turn', result: 'done', modality: 'read', src: 'rpg',
-          item: `forno/${caso.id}`, hints: n.ajudas.reduce((total, h) => total + h.nivel, 0),
-          meta: {
-            rpg: 'forno', tipo: r.resultado.evidencia, nivel: n.nivel,
-            desfecho: r.resultado.desfecho, tentativas: n.recuperou ? 2 : 1,
-            unidades: r.resultado.desfecho === 'ruim-entregue' ? '' : caso.unidades.join(','),
-          },
-        }, 'de')
+        const e = registrarEvidenciaForno(r.f, caso)
         if (!e) return false
         onEvidencia(e)
         return true

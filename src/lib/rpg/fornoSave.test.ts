@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as db from '../store'
+import { logEvent, readEvents } from '../events'
 import { emptyWorld, lembrar } from './bonds'
-import { abrirEncomenda, assar, comparar, conferir, emptyForno, escolher, entregar, fatoForno, lerPedido, LEMBRANCA_FORNO, type Forno } from './forno'
+import { abrirEncomenda, assar, comparar, conferir, emptyForno, escolher, entregar, fatoForno, lerPedido, LEMBRANCA_FORNO, operacaoForno, type Forno } from './forno'
 import { ENCOMENDAS } from './fornoCasos'
-import { FORNO_PATH, gravarEfeitosForno, loadForno } from './fornoSave'
+import { FORNO_PATH, gravarEfeitosForno, loadForno, registrarEvidenciaForno } from './fornoSave'
 import { emptyInventory, type Inventory } from './items'
 import { pilotQuest } from './pilot'
 import { start } from './quest'
@@ -32,6 +33,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
   db.S.db = null
+  db.S.uid = null
 })
 
 describe('confirmação durável da entrega do forno', () => {
@@ -96,5 +98,66 @@ describe('confirmação durável da entrega do forno', () => {
     expect(tentativas).toBe(2)
     expect(await db.get(INV_PATH)).toEqual(r.inv)
     expect(evidenciar).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([null, 'teste-forno'])('falha de quota só na fila W01 (%s) mantém a entrega pendente até gravar a evidência', async uid => {
+    vi.useFakeTimers()
+    db.S.uid = uid
+    const docs = new Map<string, string>()
+    const chaveFila = 'id:evq:' + (uid || 'local')
+    let falha = false
+    vi.stubGlobal('localStorage', {
+      get length() { return docs.size },
+      key: (i: number) => [...docs.keys()][i] ?? null,
+      getItem: (key: string) => docs.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        if (falha && key === chaveFila) throw new Error('quota da fila excedida')
+        docs.set(key, value)
+      },
+    })
+    // A fila já pode conter outras atividades. Usa o log real, com fallback silencioso.
+    const anterior = logEvent({ id: 'leitura-anterior', kind: 'read_done', result: 'done', modality: 'read', src: 'ler' }, 'de')
+    expect(anterior).not.toBeNull()
+    const filaAnterior = docs.get(chaveFila)
+    const r = entrega()
+    const publicar = vi.fn()
+    const evidenciar = () => {
+      const e = registrarEvidenciaForno(r.f, caso)
+      if (!e) return false
+      publicar(e)
+      return true
+    }
+
+    falha = true
+    expect(await gravarEfeitosForno(r.f, caso, () => efeitos(r), evidenciar)).toBeNull()
+    expect(confirmada(await loadForno())).toBe(false)
+    expect(await db.get(INV_PATH)).toEqual(r.inv)
+    expect(await db.get(BONDS_PATH)).toEqual(memoria)
+    expect(await db.get(PROV_PATH)).toEqual(prov)
+    expect(docs.get(chaveFila)).toBe(filaAnterior)
+    expect(await readEvents('de')).toEqual([anterior])
+    expect(publicar).not.toHaveBeenCalled()
+
+    // Mesmo resultado reidratado, mesma operação D-91. A fila volta a aceitar escritas.
+    falha = false
+    const retomada = entrega(await loadForno(), cleanInventory(await db.get(INV_PATH)))
+    const final = await gravarEfeitosForno(retomada.f, caso, () => efeitos(retomada), evidenciar)
+    expect(confirmada(final!)).toBe(true)
+    expect(await loadForno()).toEqual(final)
+    expect(await db.get(INV_PATH)).toEqual(r.inv)
+    expect(await db.get(BONDS_PATH)).toEqual(memoria)
+    expect(await db.get(PROV_PATH)).toEqual(prov)
+    const eventos = await readEvents('de')
+    const evento = eventos.find(e => e.id === operacaoForno(r.f, caso, 'evidencia'))
+    expect(eventos).toHaveLength(2)
+    expect(evento).toMatchObject({ lang: 'de', kind: 'roleplay_turn', meta: { tipo: 'independente', desfecho: 'certa' } })
+    expect(publicar).toHaveBeenCalledExactlyOnceWith(evento)
+
+    // Retry de confirmação final: o evento já gravado vale, mesmo se a fila estiver
+    // cheia novamente. A UI recebe o evento original, não um novo timestamp.
+    falha = true
+    vi.setSystemTime(Date.now() + 1000)
+    expect(registrarEvidenciaForno(retomada.f, caso)).toEqual(evento)
+    expect(await readEvents('de')).toEqual(eventos)
   })
 })
