@@ -322,17 +322,26 @@
    "errors": []
   },
   "sem-mascara": {
-   "extras": [],
-   "yilmaz": {
-    "model": "baker",
-    "variant": null
-   },
-   "fps": 0,
-   "draws": 1,
-   "triangles": 2,
-   "programs": 30,
-   "mesmoRostoM": [],
-   "errors": []
+   "n": 7,
+   "source": "kit",
+   "fps": 0.4,
+   "mesmoRostoM": [
+    24.9,
+    15.1
+   ],
+   "errors": [],
+   "nota": "ciclo 4: resumo do log da captura (SHOTS=...); sem os *.regions.png os 7 adultos entram pelo kit (o container não tem as peças do #148)"
+  },
+  "sem-mascara-fila": {
+   "n": 7,
+   "source": "kit",
+   "fps": 0.1,
+   "mesmoRostoM": [
+    24.9,
+    15
+   ],
+   "errors": [],
+   "nota": "ciclo 4: resumo do log da captura (SHOTS=...); sem os *.regions.png os 7 adultos entram pelo kit (o container não tem as peças do #148)"
   }
  }
 }

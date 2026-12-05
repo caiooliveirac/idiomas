@@ -28,7 +28,7 @@ async function setup() {
   window.__shot = { debug, w }
   const yil = debug.npcs().find(n => n.id === 'mercado')
   return {
-    extras: debug.extras().map(x => ({ id: x.e.id, base: x.e.variant.base, hair: x.e.variant.hair, skin: x.e.variant.skin, h: x.e.variant.height, w: x.e.variant.width, tinted: !!x.rig.root.userData.variant })),
+    extras: debug.extras().map(x => ({ id: x.e.id, base: x.e.variant.base, hair: x.e.variant.hair, skin: x.e.variant.skin, h: x.e.variant.height, w: x.e.variant.width, tinted: !!x.rig.root.userData.variant, source: x.rig.root.userData.source, model: x.rig.root.userData.model })),
     yilmaz: yil ? { model: yil.rig.root.userData.model, variant: yil.rig.root.userData.variant || null } : null,
   }
 }
@@ -102,11 +102,11 @@ const grab = () => {
 }
 
 const report = { swiftshader: true, shots: {} }
-for (const [name, place, noMask] of [['keller', 'keller'], ['luna', 'luna'], ['familia', 'familia'], ['cao', 'cao'], ['praca', 'praca'], ['praca-perto', 'perto'], ['fila', 'fila'], ['rostos', 'rostos'], ['sem-mascara', 'praca', true]]) {
+for (const [name, place, noMask] of [['keller', 'keller'], ['luna', 'luna'], ['familia', 'familia'], ['cao', 'cao'], ['praca', 'praca'], ['praca-perto', 'perto'], ['fila', 'fila'], ['rostos', 'rostos'], ['sem-mascara', 'praca', true], ['sem-mascara-fila', 'fila', true]]) {
   if (process.env.SHOTS && !process.env.SHOTS.split(',').includes(name)) continue
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=CDPScreenshotNewSurface'] })
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })
-  // fallback: sem os arquivos de máscara a cidade fica como era (sem figurantes)
+  // sem os arquivos de máscara, no computador, os figurantes descem para as peças do #148 ou para o kit
   if (noMask) await context.route('**/*.regions.png', r => r.fulfill({ status: 404, body: '' }))
   await context.route(ORIGIN + '/__figurantes', r => r.fulfill({ contentType: 'text/html', body: '<style>html,body{margin:0;height:100%;background:#9aa}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>' }))
   const page = await context.newPage(); page.setDefaultTimeout(240000)

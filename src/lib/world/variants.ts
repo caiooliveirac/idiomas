@@ -4,7 +4,7 @@
 // scripts/world/npc_variants.py --mask-only) e as proporções. A mesma semente dá sempre a mesma pessoa.
 // O desenho (shader e ossos) mora em src/views/world3d/variants.ts.
 
-import { colliders, resolve, type World } from './worlds'
+import { colliders, resolve, type Look, type World } from './worlds'
 
 /** Cor sRGB 0..1. */
 export type Rgb = [number, number, number]
@@ -336,6 +336,39 @@ export function extrasFor(w: World, n = 7, bases: readonly BaseId[] = BASES, avo
   attach('crianca', wantFam, KID_SIDE_M)
   attach('cao', wantDog, DOG_SIDE_M)
   return out
+}
+
+/** De onde sai o corpo do figurante, na ordem do pedido do Caio (issue #156): base do Meshy recolorida, peças por semente (#148), kit/I-174. */
+export type ExtraSource = 'meshy' | 'pecas' | 'kit'
+
+/**
+ * Ordem de escolha do figurante. As bases do Meshy com máscara vêm primeiro sempre que o manifest as tem; sem elas,
+ * as peças por semente (#148); por último o boneco de um arquivo só (I-174 no pacote HD, ou o kit).
+ * No celular (ponteiro grosso) e no Artifact só a primeira vale: sem as bases, a cidade fica sem figurantes, como antes.
+ */
+export function extraSource(o: { bases: number; parts: boolean; coarse: boolean; artifact: boolean }): ExtraSource | null {
+  if (o.bases > 0) return 'meshy'
+  if (o.coarse || o.artifact) return null
+  return o.parts ? 'pecas' : 'kit'
+}
+
+const hex = (c: Rgb) => '#' + c.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('')
+/** Corpo do kit de cada base. A `baker` fica com o vestido, que é o que a Frau Yilmaz usa sem o pacote HD: a regra dos 8 m continua valendo. */
+const STAND_IN: Record<BaseId, Look['model'][]> = { baker: ['dress'], base_m: ['man', 'shirt'], base_old: ['suit'], base_young: ['woman', 'alt'] }
+
+/**
+ * Aparência do figurante sem a base do Meshy (peças do #148 ou kit): mesma semente, mesma altura e a mesma paleta do
+ * sorteio. As peças usam só a semente e o sexo do modelo; o kit usa as cores por nome de material.
+ */
+export function standInLook(v: Variant): Look {
+  const models = STAND_IN[v.base as BaseId] || STAND_IN.base_m
+  const model = models[hashSeed(v.seed + ':corpo') % models.length]
+  const c = (i: number, fallback: Rgb): string => hex(v.colors[i] || fallback)
+  const top = c(REGION.cima, v.colors[REGION.camisa] || [0.5, 0.5, 0.5])
+  return {
+    model, seed: v.seed, scale: v.height,
+    colors: { Shirt: c(REGION.camisa, [0.5, 0.5, 0.5]), Dress: top, Details: top, Pants: c(REGION.calca, [0.2, 0.22, 0.3]), Skin: c(REGION.pele, SKIN[v.skin]), Hair: c(REGION.cabelo, [0.6, 0.6, 0.58]) },
+  }
 }
 
 /** Novo t que deixa o figurante no mesmo ponto, andando no sentido contrário (dá meia-volta). */
