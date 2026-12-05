@@ -11,7 +11,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Look } from '../../lib/world/worlds'
-import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, type Rig } from './build'
+import { building, floorHeight, prop, person, play, label, preloadPbr, pbrMat, hasPbr, kitAsset, loadKit, hdManifest, hdRegions, hdObject, signMesh, type Rig } from './build'
 import { extrasFor, along, reverseT, BASES, KIDS, type Extra } from '../../lib/world/variants'
 import { startCompanion, followStep, lunaFollows, type CompanionState } from '../../lib/world/companion'
 import { KELLER_HOME } from '../../lib/world/worlds'
@@ -389,6 +389,11 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       if (!x0 || !alive) return
       const x = d.house ? fitHouse(x0, d.house.w) : x0
       x.position.set(d.x, d.y || 0, d.z); x.rotation.y = d.rot || 0; if (!d.house) x.scale.setScalar(d.scale || 1)
+      if (d.house && d.sign) { // placa do lugar do RPG sobre a porta da casa de fundo
+        const s = signMesh(d.sign, d.sign.sub ? 1.05 : 0.8), sw = (s.geometry as THREE.PlaneGeometry).parameters.width
+        if (sw > d.house.w * 0.85) s.scale.setScalar(d.house.w * 0.85 / sw)
+        s.position.set(0, 3.5, 0.3); x.add(s)
+      }
       scene.add(x)
       // o obstáculo só existe se o modelo apareceu
       const c = decorColliders(d); col.boxes.push(...c.boxes); col.circles.push(...c.circles)
