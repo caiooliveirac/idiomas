@@ -24,6 +24,32 @@ O roteiro verifica o resultado gravado, a operação única `forno:1:forno-dambe
 - [Roteiro Python/Playwright](forno.py)
 - [Resultados](resultados.json)
 
+## Regressões da rodada de correção
+
+Com o mesmo servidor local, execute:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers uv run --with playwright --no-project python docs/evidencias/issue-395/revisao.py
+```
+
+O [roteiro de revisão](revisao.py) usa o fallback 2.5D da aplicação real, no mesmo viewport
+390×844 (opcionalmente `RENDER=3d` para WebGL por software). Injeta falhas locais temporárias
+em cinco pontos: intenção, inventário, memória, procedência e confirmação final. Exige entrega
+pendente após a falha, retomada com exatamente 6 €, um cartão, uma operação, uma memória e
+procedência correta. Para memória e procedência, recarrega a página antes da retomada;
+para os demais, retoma na mesma sessão. Em todos, abre Aprendi após a entrega, sem reabrir a
+Aventura: “seguir instruções de trabalho” muda de nova para usada sem ajuda, com um único
+evento W01. Também confere a fala persistida em Pessoas.
+
+- [Resultados da revisão](resultados-revisao.json).
+- Testes em `src/lib/rpg/fornoSave.test.ts` exercitam o store real com falhas de localStorage
+  e um adaptador de banco fictício que retorna `unavailable` na primeira tentativa: mesmo com
+  a fila ociosa antes do retry, a confirmação espera o sucesso efetivo.
+
+| Entrega pendente após falha da carteira | Aprendi na mesma sessão após retomar |
+|---|---|
+| ![Retomar entrega](revisao-pendente.jpg) | ![Evidência atualizada](revisao-aprendi.jpg) |
+
 ## Capturas
 
 | | |
