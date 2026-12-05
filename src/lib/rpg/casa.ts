@@ -248,5 +248,8 @@ export function reconciliar(st: CasaState, inv: Inventory): CasaState {
   return { ...st, moradia: m.chave && count(inv, m.chave) === 0 ? 'wg' : st.moradia, moveis, expostos }
 }
 
-export const loadCasa = async (): Promise<CasaState> => cleanCasa(await db.get(CASA_PATH).catch(() => null))
-export const saveCasa = (st: CasaState) => db.put(CASA_PATH, st, 300)
+// O salvo tem atraso (300 ms) e a aba desmonta ao trocar: a última versão fica em memória para que
+// voltar à aba antes da gravação não leia o estado antigo (e não repita uma visita já respondida).
+let recente: CasaState | null = null
+export const loadCasa = async (): Promise<CasaState> => recente || cleanCasa(await db.get(CASA_PATH).catch(() => null))
+export const saveCasa = (st: CasaState) => { recente = st; db.put(CASA_PATH, st, 300) }

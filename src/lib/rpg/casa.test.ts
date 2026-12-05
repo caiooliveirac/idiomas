@@ -148,3 +148,12 @@ describe('casa', () => {
     expect(cleanCasa(null)).toEqual(emptyCasa())
   })
 })
+
+describe('gravação da casa', () => {
+  it('voltar à aba antes da gravação atrasada lê o estado novo', async () => {
+    const { loadCasa, saveCasa } = await import('./casa')
+    const st = { ...emptyCasa(), moradia: 'neubau', visitas: { '2026-12-05': [{ npc: 'herr-brandt', item: 'x', certo: true }] } }
+    saveCasa(st)
+    expect(await loadCasa()).toEqual(st)
+  })
+})
