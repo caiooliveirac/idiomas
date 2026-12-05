@@ -16,6 +16,8 @@ import { extrasFor, along, reverseT, BASES, KIDS, type Extra } from '../../lib/w
 import { startCompanion, followStep, lunaFollows, type CompanionState } from '../../lib/world/companion'
 import { KELLER_HOME } from '../../lib/world/worlds'
 import { cobble, grass } from './textures'
+import { createHdGround } from './hdGround'
+import { createHdSkyline } from './hdSkyline'
 import { armClear, behind, clampDist, clampPitch, damp, dampAngle, followRate, fovFor, lookAhead, pitchAt, stepArm, talkShot, type Shot } from './camera'
 import { frameStep, inViewport, observeCanvas, occludesView } from './viewport'
 import { renderProfile, startDynRes, stepDynRes, clampDynRes } from './renderProfile'
@@ -70,6 +72,11 @@ const tmpV = new THREE.Vector3()
  *  frente das casas do norte e a sombra cai na diagonal, visível. */
 const SKY_YAW = Math.PI
 const SUN_AZ = -((627 / 1024) - 0.5) * Math.PI * 2 - Math.PI / 2 + SKY_YAW
+// Pico do HDR de Kloppenheim em x=155 de 256. Gira o céu e a luz juntos no entorno HD.
+const HD_SKY_YAW = -1.40
+const HD_SUN_AZ = ((155.5 / 256) - 0.5) * Math.PI * 2 - HD_SKY_YAW
+// No entorno HD, o brilho fica só nos highlights: não apaga o detalhe das fachadas claras.
+const HD_BLOOM = { strength: 0.10, threshold: 1.6 }
 
 export async function createEngine(o: EngineOpts): Promise<Engine> {
   const t0 = performance.now()
@@ -92,16 +99,19 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   // pós-processamento (oclusão de ambiente, brilho, MSAA) só no perfil que pede e enquanto o quadro aguentar
   let post = prof.post
   let composer: EffectComposer | null = null
+  let bloom: UnrealBloomPass | undefined
+  let hdGround: ReturnType<typeof createHdGround> | undefined
   let shadowOn: boolean | null = null
   const applyQ = () => {
     prof = renderProfile(q, coarse, dpr())
     dyn = clampDynRes(dyn, prof)
     if (!prof.post) post = false
     renderer.setPixelRatio(dyn.pr)
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = hdGround ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
     if (sun.shadow.mapSize.x !== prof.shadowSize) { sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.set(prof.shadowSize, prof.shadowSize) }
     Object.assign(sun.shadow.camera, { left: -prof.shadowSpan, right: prof.shadowSpan, top: prof.shadowSpan, bottom: -prof.shadowSpan })
     sun.shadow.camera.updateProjectionMatrix()
+    hdGround?.setHigh(q === 'alta')
     if (composer) { const v = new THREE.Vector2(); renderer.getSize(v); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(v.x, v.y) }
     treeLod()
     if (shadowOn !== prof.shadow) {
@@ -395,6 +405,31 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
   async function applyHd() {
     const hd = await hdManifest(base)
     if (!hd || !alive) return
+    let skylineReady: Promise<void> | undefined
+    if (!coarse && (w.code === 'de' || w.code === 'es')) {
+      const skyline = createHdSkyline(w, base, () => alive)
+      skylineReady = skyline.ready
+      tall.push(...skyline.blockers)
+      hdGround = createHdGround(w, hd, base)
+      hdGround.setHigh(q === 'alta')
+      scene.add(skyline.group, hdGround.group)
+      g0.visible = plaza.visible = false
+
+      scene.backgroundRotation.y = scene.environmentRotation.y = HD_SKY_YAW
+      scene.fog = new THREE.Fog(scene.background instanceof THREE.Texture ? '#dadde0' : w.fog, 16, 84)
+      scene.environmentIntensity = 0.68
+      hemi.color.set('#e8f1ff')
+      hemi.intensity = scene.environment ? 0.86 : 1.45
+      renderer.toneMappingExposure = 1.075
+      if (bloom) Object.assign(bloom, HD_BLOOM)
+      renderer.shadowMap.type = THREE.PCFShadowMap
+      sun.color.set('#ffe2bd')
+      sun.intensity = 2.22
+      sun.shadow.intensity = 0.74
+      sun.shadow.radius = 3.8
+      // Eleva o brilho baixo do amanhecer para manter luz direta nas passagens entre os lotes.
+      SUN.set(Math.cos(HD_SUN_AZ), 0.43, Math.sin(HD_SUN_AZ)).normalize().multiplyScalar(40)
+    }
     // casa fotográfica: largura da fachada = largura do prédio, frente alinhada à frente dele; some o volume desenhado, fica a placa
     const fitHouse = (x: THREE.Object3D, width: number, center = false, lot?: { height: number; depth: number }) => {
       const bb = new THREE.Box3().setFromObject(x, !!lot), sz = bb.getSize(new THREE.Vector3())
@@ -450,7 +485,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       // casa de fundo também barra a câmera, com a altura real do modelo encaixado
       if (d.house) { const hgt = new THREE.Box3().setFromObject(x).max.y; for (const b of c.boxes) tall.push({ ...b, h: hgt }) }
     })
-    await Promise.all([...swaps, ...houses, ...extras])
+    await Promise.all([skylineReady, ...swaps, ...houses, ...extras])
     hdCount = (w.decor || []).length
   }
   let hdCount = 0
@@ -475,7 +510,9 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
     ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 })
     ao.blendIntensity = 0.85
     c.addPass(ao)
-    c.addPass(new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92))
+    bloom = new UnrealBloomPass(new THREE.Vector2(v.x, v.y), 0.22, 0.5, 0.92)
+    if (hdGround) Object.assign(bloom, HD_BLOOM)
+    c.addPass(bloom)
     c.addPass(gradePass())
     c.addPass(new OutputPass())
     return c
@@ -715,6 +752,7 @@ export async function createEngine(o: EngineOpts): Promise<Engine> {
       removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur)
       o.canvas.removeEventListener('pointerdown', down); o.canvas.removeEventListener('pointermove', move)
       o.canvas.removeEventListener('pointerup', up); o.canvas.removeEventListener('pointercancel', up); o.canvas.removeEventListener('wheel', wheel)
+      hdGround?.dispose()
       for (const sc of [scene, overlay]) sc.traverse(x => {
         const m = x as THREE.Mesh
         if (m.geometry) m.geometry.dispose()

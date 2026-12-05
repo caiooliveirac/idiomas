@@ -1,0 +1,53 @@
+Validação final: commit 7fbe3a1, base origin/main 0b79fa1
+Node v24.23.0
+Comando: npm run check && npm run build
+
+> idiomas@1.0.0 check
+> tsc -p . && npm run lint && vitest run
+
+
+> idiomas@1.0.0 lint
+> oxlint -c .oxlintrc.json --deny-warnings src scripts server
+
+
+ RUN  v5.1.2 /work/repo
+
+
+ Test Files  156 passed (156)
+      Tests  1900 passed | 3 skipped (1903)
+   Start at  08:13:09
+   Duration  118.00s (tests 62%, import 21%, transform 15%, worker 2%)
+
+    Isolate  156 workers spawned · ~237ms startup each (spawn + environment, per file)
+             at least ~36.69s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> idiomas@1.0.0 build
+> vite build && node scripts/vendor.mjs && node scripts/sw.mjs && node scripts/artifact.mjs
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 878 modules transformed.
+rendering chunks...
+[plugin vite:singlefile]
+
+[plugin vite:singlefile] Inlining: index-DRArxT8K.js
+[plugin vite:singlefile] Inlining: style-CTaTDLAS.css
+computing gzip size...
+dist/index.html  4,417.73 kB │ gzip: 1,404.22 kB
+
+✓ built in 9.25s
+dist/vendor/elevenlabs.js
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sw.js  15.70 kB │ gzip: 6.61 kB
+
+✓ built in 63ms
+dist/artifact.html 9751 KB
+EXIT_CODE=0 TEMPO_SEGUNDOS=140
+dist/index.html: 4417791 bytes
+dist/artifact.html: 9984917 bytes
+Limite Artifact < 16000000 bytes: OK

@@ -557,7 +557,7 @@ let hdRaw: Promise<HdItem[] | null> | null = null
 function hdItems(base: string): Promise<HdItem[] | null> {
   if (!hdRaw) {
     hdRaw = (typeof fetch === 'function' && !(globalThis as { __IDIOMAS_KIT?: unknown }).__IDIOMAS_KIT
-      ? fetch(base + 'world/hd/manifest.json').then(r => (r.ok ? r.json() : null)).catch(() => null)
+      ? fetch(base + 'world/hd/manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
       : Promise.resolve(null)
     ).then((raw: unknown) => {
       const m = Array.isArray(raw) ? (raw as HdItem[]) : (raw as { items?: HdItem[] } | null)?.items
@@ -568,9 +568,19 @@ function hdItems(base: string): Promise<HdItem[] | null> {
 }
 
 let hdIndex: Promise<Set<string> | null> | null = null
-/** Lista do pacote HD em /world/hd/manifest.json (Poly Haven, CC0, servido de /dados/world). No Artifact não existe: null. */
+/** GLBs por nome e mapas de chão por caminho do manifest. O Artifact usa o kit embutido. */
 export function hdManifest(base = ''): Promise<Set<string> | null> {
-  if (!hdIndex) hdIndex = hdItems(base).then(m => (m ? new Set(m.filter(x => /\.glb$/.test(x.file)).map(x => x.file.split('/').pop()!.replace(/\.glb$/, ''))) : null))
+  if (!hdIndex) {
+    hdIndex = hdItems(base).then(m => {
+      if (!m) return null
+      const files = new Set<string>()
+      for (const { file } of m) {
+        if (file.endsWith('.glb')) files.add(file.slice(file.lastIndexOf('/') + 1, -4))
+        else if (/^hd\/tex\/ground-[a-z-]+\.jpg$/.test(file)) files.add(file)
+      }
+      return files
+    })
+  }
   return hdIndex
 }
 
