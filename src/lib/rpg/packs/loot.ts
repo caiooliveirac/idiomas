@@ -11,6 +11,7 @@
 import type { ItemDef } from '../items'
 import type { CollectionDef } from '../collections'
 import type { Npc, StoryPack } from '../stories'
+import { HERBARIO_COL, HERBARIO_ITEMS } from './loot-herbario'
 
 export interface LootFala {
   fala: string // texto na língua do lugar (placa, vitrine, recado, fala)
@@ -26,6 +27,7 @@ export const LOOT_NPCS: Record<string, Npc> = {
   'loot-frau-woessner': { nome: 'Frau Wössner', papel: 'banca de coisas antigas no Augustinerplatz', lingua: 'de' },
   'loot-herr-faller': { nome: 'Herr Faller', papel: 'colecionador de postais, sempre na banca da Frau Wössner', lingua: 'de' },
   'loot-frau-pfaff': { nome: 'Frau Pfaff', papel: 'padeira na Münsterplatz', lingua: 'de' },
+  'loot-mme-berthier': { nome: 'Madame Berthier', papel: 'florista do mercado de Saint-Claire, correspondente do Herr Faller', lingua: 'fr' },
 }
 
 // Lugares da ronda (região de-altstadt).
@@ -139,6 +141,7 @@ export const LOOT_ITEMS: ItemDef[] = [
   { id: 'loot-kochbuch', kind: 'objeto', nome: 'ein altes Kochbuch', glosa: 'um livro de receitas antigo, com anotações a lápis', origem: 'rua', usos: [], raridade: 'comum' },
   { id: 'loot-pfennig', kind: 'objeto', nome: 'ein Pfennig von 1950', glosa: 'moeda de 1 Pfennig de 1950, ainda com "Bank deutscher Länder"', origem: 'rua', usos: [], raridade: 'incomum' },
   { id: 'loot-teekanne', kind: 'objeto', nome: 'eine Teekanne', glosa: 'um bule (que não era para levar)', origem: 'rua', usos: [], raridade: 'comum' },
+  ...HERBARIO_ITEMS,
   { id: 'loot-schluessel', kind: 'objeto', nome: 'ein Schlüsselbund mit rotem Anhänger', glosa: 'molho de chaves com chaveiro vermelho, achado no Bächle', origem: 'gerberau', usos: ['loot-achados-perdidos'], raridade: 'comum', protegido: true, unico: true },
 ]
 
@@ -147,11 +150,12 @@ export const LOOT_COLLECTIONS: CollectionDef[] = [
     pecas: MOSAICOS.map(m => ({ item: m.item, pista: `na calçada: ${LOOT_SPOTS.find(s => s.id === m.spot)!.nome}` })) },
   { id: 'loot-greta', nome: 'Os postais da Greta (1958)', produto: 'loot-greta-album', desbloqueia: ['o fim da história da Greta e do Paul'],
     pecas: POSTAIS.map(p => ({ item: p.item, pista: `${p.pt}: banca da Frau Wössner (muda todo dia), caixas "Zu verschenken" ou troca com o Herr Faller` })) },
+  HERBARIO_COL,
 ]
 
 // Preço que o Herr Brandt (antiquário) paga. Fotos de mosaico, chaves e itens de missão não têm preço.
 export const PRECO_VENDA: Record<string, number> = {
-  'loot-postkarte': 1, 'loot-kochbuch': 2, 'loot-teekanne': 2, 'loot-pfennig': 4, 'loot-greta-album': 30,
+  'loot-postkarte': 1, 'loot-kochbuch': 2, 'loot-teekanne': 2, 'loot-pfennig': 4, 'loot-greta-album': 30, 'loot-herbarium': 25,
   ...Object.fromEntries(POSTAIS.map(p => [p.item, 2])),
 }
 
