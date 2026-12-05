@@ -11,6 +11,9 @@ import { LUNA_BOND, LUNA_GREETINGS, LUNA_ITEMS, LUNA_NPCS, lunaLineFor, lunaQues
 import { FATOS, MEMORIA_FALAS, RELOGIO_ITEMS, RELOGIO_NPCS, VISITANTES, relogioLineFor, relogioQuest } from './relogio'
 import type { BondDef, Greeting } from './bonds'
 import { ASTRO_PACK } from './packs/astronomo'
+import { PADARIA_PACK } from './packs/padaria'
+import { SOLAR_PACK } from './packs/solar'
+import { GUIA_PACK } from './packs/guia'
 import { lootPack } from './packs/loot'
 import { MINKA_PACK } from './packs/cidade-minka'
 import { FESTIVAL_FASNET } from './packs/festival-fasnet'
@@ -104,6 +107,9 @@ export const PACKS: StoryPack[] = [
   CARTAS_PACK,
   bancaPack,
   gartenPack,
+  PADARIA_PACK,
+  SOLAR_PACK,
+  GUIA_PACK,
   HISTORIA_TREM,
   FESTIVAL_WICHTELN,
   FESTIVAL_NIKOLAUS,
