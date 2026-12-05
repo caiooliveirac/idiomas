@@ -43,9 +43,36 @@ export function praticar(log: SkillLog, questId: string, e: Edge): SkillLog {
   return out
 }
 
+// Mesma regra de praticar para ações fora do grafo de quest (bancada do antiquário, oficina, banca):
+// a chave diz qual ação foi; repetir a mesma ação não conta de novo, então não há como subir moendo.
+export function praticarChave(log: SkillLog, key: string, ids: readonly string[]): SkillLog {
+  let out = log
+  for (const id of ids) {
+    const cur = out[id] || []
+    if (cur.includes(key)) continue
+    out = { ...out, [id]: [...cur, key] }
+  }
+  return out
+}
+
 export const nivel = (log: SkillLog, id: string) => NIVEIS.filter(n => (log[id]?.length || 0) >= n).length
 export const niveis = (log: SkillLog): Record<string, number> => Object.fromEntries(SKILLS.map(s => [s.id, nivel(log, s.id)]))
 export const proximo = (log: SkillLog, id: string) => NIVEIS.find(n => (log[id]?.length || 0) < n) ?? null
+
+// Equipamento (o "equip" do Ragnarok, sem combate): ferramenta que o jogador compra ou ganha e que soma à
+// skill enquanto está na bolsa. Não substitui a skill: sem ela o jogador faz o mesmo, com menos opções.
+export interface EquipDef { item: string; bonus: Record<string, number>; efeito: string }
+export const EQUIP: EquipDef[] = [
+  { item: 'sk-lupe', bonus: { avaliacao: 1 }, efeito: 'Avaliação +1: repara em detalhes de objetos sem gastar exame' },
+  { item: 'sk-leserausweis', bonus: { investigacao: 1 }, efeito: 'Investigação +1: um exame a mais por objeto (consulta ao arquivo)' },
+]
+
+// Nível que vale no jogo: o das ações mais o do equipamento que está na bolsa.
+export function efetivos(log: SkillLog, items: Readonly<Record<string, number>> = {}): Record<string, number> {
+  const out = niveis(log)
+  for (const e of EQUIP) if ((items[e.item] || 0) > 0) for (const [id, n] of Object.entries(e.bonus)) out[id] = (out[id] || 0) + n
+  return out
+}
 
 export function cleanSkillLog(x: unknown): SkillLog {
   if (!x || typeof x !== 'object') return {}
