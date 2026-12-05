@@ -121,7 +121,9 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     }
     const pv = registrar(prov, inv, r.inv, PILOT_CATALOG, { quando: today(), lugar: nodeOf(def, run.no).lugar, regiao: nodeOf(def, run.no).regiao, quest: def.id, titulo: def.titulo, evento: e0.evento, com: e0.npc })
     if (pv !== prov) { setProv(pv); saveProvenance(pv) }
-    if (e0.lembra && bonds) commitBonds(lembrar(bonds, e0.lembra.npc, e0.lembra.fato))
+    // memória da passagem e conclusão do capítulo numa atualização só: a segunda não pode partir do estado antigo
+    let w2 = bonds
+    if (e0.lembra && w2) w2 = lembrar(w2, e0.lembra.npc, e0.lembra.fato)
     if (r.evidencia) {
       const e = logEvent({
         kind: 'roleplay_turn', result: 'done', modality: MOD[r.evidencia.modalidade] || 'read', src: 'rpg',
@@ -136,10 +138,11 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     setHint(null); setOpen(null)
     commit(r.inv, r.run)
     arcos.passo(def.id, r.run.terminada)
-    if (r.run.terminada && story.vinculo && bonds) {
-      commitBonds(concluir(bonds, story.vinculo.bond, story.vinculo.capitulo))
+    if (r.run.terminada && story.vinculo && w2) {
+      w2 = concluir(w2, story.vinculo.bond, story.vinculo.capitulo)
       setGreet(g => ({ ...g, [story.vinculo!.bond.id]: 'depois-capitulo' }))
     }
+    if (w2 && w2 !== bonds) commitBonds(w2)
   }
 
   const why = (b: string | null) => b && b.replace(/^falta (\S+)$/, (_, id) => id === 'euro' ? 'dinheiro insuficiente' : `falta ${PILOT_CATALOG.get(id)?.glosa || id}`)

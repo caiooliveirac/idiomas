@@ -23,8 +23,9 @@ export function Neighbors({ w, greet, current, onPlay, onChange }: { w: BondWorl
   // onde achar a pessoa agora e onde ela mora (rotina determinística, vizinhos-rotinas.ts)
   const onde = (npc: string) => {
     const o = ondeEsta(npc, agora)
+    if (!o) return null
     const casa = ROTINAS[npc].casa
-    return o && <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.lugar === casa ? `${o.faz} (mora no ${casa})` : `agora ${o.faz}, ${o.lugar}. Mora no ${casa}.`}</span></p>
+    return <p className="text-[12.5px] text-muted flex gap-1.5 items-baseline"><Icon n="map" size={14} /><span>{WORLD_NPCS[npc]?.nome}: {o.lugar === casa ? `${o.faz} (mora no ${casa})` : `agora ${o.faz}, ${o.lugar}. Mora no ${casa}.`}</span></p>
   }
   return (
     <div className="grid gap-4">
