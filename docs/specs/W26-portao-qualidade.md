@@ -18,7 +18,7 @@ Não altera `src/**`, `server/**`, método de aprendizagem ou CI nesta fatia.
 ### Ciclo 1 — contrato de erro, não silêncio no console
 Implementar: importação real, marcação, conclusão, revisão/recarga e leitura de documentos locais via Chromium; todo `console.error` não previsto reprova.
 Criticar: a primeira rodada de 01/02 (ambas as larguras) cumpriu as asserções de UI e persistência, mas saiu vermelha: `/api/corpus/word?lang=de&w=Lampe` retornou 503 no `static.mjs` sem Postgres. A consulta opcional ao corpus nasce ao abrir a ficha de palavra (W20), não é erro de criação do card. Conferido em `server/corpus.mjs` (retorno 503 sem banco) e `src/lib/corpus/client.ts` (lista vazia).
-Refinar: exceção explícita apenas para essa URL local e mensagem exata 503 no passo de importação, mantida no log. Outros 503, erros de JavaScript, falhas de recursos e exceções de página continuam vermelhos. Acrescentada ação por toque no alvo móvel e vínculo entre id do card e chave real.
+Refinar: exceção explícita apenas para essa URL local e mensagem exata 503 no passo de importação, mantida no log. Outros 503 não previstos, erros de JavaScript, falhas de recursos não esperadas e exceções de página continuam vermelhos. Acrescentada ação por toque no alvo móvel e vínculo entre id do card e chave real.
 
 ### Ciclo 2 — escopo de asserção e servidor descartável
 Implementar: trocar de → ja → ar → de com um card distinto em cada um dos outros cadernos.
@@ -29,6 +29,12 @@ Refinar: exigir os dois lemas dentro da seção Baralho, manter a fila e compara
 Na rodada 03–06 (log `ciclo-2.log`), 03 (desktop/celular) e 06 ficaram verdes; 04/05 persistiram as revisões e 05 confirmou o backend, mas o runner marcou vermelho pelas falhas de rede esperadas: `ERR_INTERNET_DISCONNECTED` nas APIs de sync/status de voz e `ERR_FAILED` de uma fonte Google não retida. Refinado: classificação explícita condicionada ao corte, apenas nessas URLs/mensagens, mantendo o log; espera do cache do pacote ativo e de `document.fonts.ready` antes do corte; verificação adicional da contagem diária remota. A W22 continua dona da prova completa de retenção de fontes; não se libera falha de pacote, shell ou script.
 
 Repos extras: não há necessidade de três harnesses adicionais para esta adaptação estritamente de testes do roteiro de navegador W22 já revisado (#151); o contrato mantém Playwright Chromium e o servidor real existentes, sem copiar outro framework nem código de produto.
+
+## Resultado do recorte inicial (t1, #369)
+
+No build D-86 `e5401f7-96b33e298a`, três rodadas consecutivas: 10/10 execuções verdes (7 casos distintos), 0 pageerrors e 0 erros inesperados, em 233,9 s / 240,3 s / 227,6 s; captura de leitura a 1280 e 390 px e RTL a 390 px. Filho sabotado do 07 falhou com saída 1 por card ausente mesmo após confirmação da tela. `npm run check && npm run build` final saiu 0 (timeout intermitente RPG da primeira tentativa registrado no laudo). Evidências [issue-366](../evidencias/issue-366/README.md) e [issue-369](../evidencias/issue-369/README.md).
+
+**Ressalva de aceite:** roteiro W22 original reexecutado sem alterações: blocos 1–8 verdes; bloco 9 falhou porque a abertura local de `artifact.html` na nova tela inicial de jogo chamou corpus duas vezes e recebeu 503. Diagnóstico e dono M6 (com M5/M3) no laudo. Não foi enfraquecido o roteiro nem alterado o app; o `OK:` final da W22 na base atual segue pendente. Isso não é evidência do Artifact real.
 
 ## Próxima ação
 
