@@ -2,7 +2,7 @@ import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { caps, onCaps, mountSoundButton, setAudioNotifier, audio } from './lib/claude'
-import { app, toast, useApp, go, setLang, queueFor, focusLangs, maintainLangs, day, saveDay, L } from './state'
+import { app, bump, toast, useApp, go, setLang, queueFor, focusLangs, maintainLangs, day, saveDay, L } from './state'
 import { byCode } from './lib/languages'
 import { applyCover, coverVars } from './lib/covers'
 import Today from './views/Today'
@@ -23,12 +23,14 @@ import Lab from './views/Lab'
 import { SheetHost } from './views/WordSheet'
 import { BUILD, versionLabel } from './lib/buildInfo'
 import UpdateBanner from './views/UpdateBanner'
+import { OpeningWorld } from './views/world3d/OpeningWorld'
+import { Icon } from './views/world3d/hud/icons'
 import { preferir3d } from './views/World3D'
 import { lerAtalho, resolverAtalho, urlSemAtalho, type Atalho } from './lib/atalho'
 import { agendarGravacao, iniciarLembrete } from './lib/lembreteRun'
 
 const TABS: [string, string][] = [['hoje', 'Hoje'], ['ler', 'Ler'], ['ouvir', 'Ouvir'], ['estudio', 'Estúdio'], ['treinar', 'Treinar'], ['cards', 'Cards'], ['jogos', 'Jogos'], ['cenas', 'Cenas'], ['produzir', 'Falar e escrever'], ['missoes', 'Missões'], ['pontes', 'Pontes'], ['campanha', 'Campanha'], ['progresso', 'Progresso'], ['lab', 'Laboratório'], ['idiomas', 'Idiomas']]
-const VIEWS: Record<string, () => React.ReactElement> = { hoje: Today, ler: Read, ouvir: Listen, estudio: Studio, treinar: Train, cards: Cards, jogos: Drills, cenas: Scenes, produzir: Produce, missoes: () => <Missions />, pontes: Bridges, campanha: Campaign, progresso: Progress, lab: Lab, idiomas: Atlas }
+const VIEWS: Record<string, () => React.ReactElement> = { jogar: () => <Campaign gameHome />, hoje: Today, ler: Read, ouvir: Listen, estudio: Studio, treinar: Train, cards: Cards, jogos: Drills, cenas: Scenes, produzir: Produce, missoes: () => <Missions />, pontes: Bridges, campanha: Campaign, progresso: Progress, lab: Lab, idiomas: Atlas }
 
 // tempo ativo por habilidade (só conta com a aba visível e interação nos últimos 2 min)
 let lastInput = Date.now()
@@ -36,7 +38,8 @@ if (typeof window !== 'undefined') {
   ;['pointerdown', 'keydown', 'scroll'].forEach(t => addEventListener(t, () => { lastInput = Date.now() }, { passive: true }))
   setInterval(() => {
     if (!app.ready || document.visibilityState !== 'visible' || Date.now() - lastInput > 120000 || !L()) return
-    const d = day(); d.sec[app.view] = (d.sec[app.view] || 0) + 15; saveDay()
+    const tab = app.view === 'jogar' ? 'campanha' : app.view
+    const d = day(); d.sec[tab] = (d.sec[tab] || 0) + 15; saveDay()
   }, 15000)
 }
 
@@ -83,11 +86,21 @@ function LangSwitch() {
   )
 }
 
+/** Resolve a URL antes do primeiro quadro, inclusive quando a sincronização termina muito rápido. */
+export function syncUrlView() {
+  const shortcut = lerAtalho(location.search)
+  const hash = location.hash.slice(1)
+  const section = Object.hasOwn(VIEWS, hash) ? hash : 'jogar'
+  const view = shortcut ? resolverAtalho(shortcut, { naFila: 0 }).aba : section
+  if (app.view !== view) { app.view = view; bump() }
+}
+
 export default function App() {
   useApp()
   useEffect(() => {
-    const h = location.hash.slice(1); if (VIEWS[h]) app.view = h
+    window.addEventListener('hashchange', syncUrlView)
     setAudioNotifier(toast)
+    return () => window.removeEventListener('hashchange', syncUrlView)
   }, [])
   // atalho do manifest: uma vez, depois do boot do idioma
   const atalho = useRef(false)
@@ -103,17 +116,19 @@ export default function App() {
   const slot = useRef<HTMLSpanElement>(null)
   useEffect(() => { let done = false; const f = () => { if (!done && caps.tts && slot.current) { done = true; const el = slot.current; mountSoundButton(el).then(() => { if (!audio.soundDrawn) el.style.display = 'none' }) } }; f(); return onCaps(f) }, [])
   useEffect(() => { applyCover(app.global.current) }, [app.global.current])
-  const V = VIEWS[app.view] || Today
+  const gameHome = app.view === 'jogar'
+  const V = VIEWS[app.view] || VIEWS.jogar
   const cur = byCode(app.global.current)
   const due = L() ? queueFor().length : 0
   return (
-    <>
-      <header className="sticky z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur-md" style={{ top: 'env(safe-area-inset-top,0px)' }}>
+    <div className={gameHome ? 'game-home' : undefined}>
+      <header className="study-bar sticky z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur-md" style={{ top: 'env(safe-area-inset-top,0px)' }}>
         <div className="gut"><div className="wrap flex flex-wrap items-center gap-x-4 gap-y-0 min-h-[56px]">
           <button className="font-read italic text-[19px] font-medium tracking-[-.01em] flex items-center gap-1.5" onClick={() => go('hoje')} aria-label="Idiomas, ir para Hoje">Idiomas</button>
           <span className="w-px h-5 bg-line max-[520px]:hidden" aria-hidden />
           <LangSwitch />
-          <span ref={slot} className="inline-block w-10 h-10 flex-none" aria-hidden />
+          <button className="study-play" onClick={() => go('jogar')}><Icon n="play" size={16} />Jogar</button>
+          <span ref={slot} className="sound-slot inline-block w-10 h-10 flex-none" aria-hidden />
           <nav className="scroll-x fade-x min-[1000px]:[mask-image:none] flex gap-0.5 ml-auto max-[1000px]:ml-0 max-[1000px]:w-full max-[1000px]:-mx-3 max-[1000px]:pr-6" aria-label="Seções">
             {TABS.map(([k, n]) => (
               <button key={k} className="tab flex-none rounded-md px-3 min-h-11 whitespace-nowrap text-[15px]"
@@ -124,8 +139,8 @@ export default function App() {
           </nav>
         </div></div>
       </header>
-      <main lang={cur.code} className="pb-24">
-        {!app.ready || !L() ? <div className="gut"><div className="wrap py-16 text-muted">Abrindo seus cadernos…</div></div> : (
+      <main lang={gameHome ? 'pt-BR' : cur.code} className={gameHome ? 'world-main' : 'pb-24'}>
+        {gameHome ? (pronto ? <V key={cur.code} /> : <OpeningWorld />) : !pronto ? <div className="gut"><div className="wrap py-16 text-muted">Abrindo seus cadernos…</div></div> : (
           <AnimatePresence mode="wait">
             <motion.div key={app.view + app.global.current} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: .08 } }} transition={{ duration: .22, ease: [.2, .7, .2, 1] }}>
               <V />
@@ -133,12 +148,12 @@ export default function App() {
           </AnimatePresence>
         )}
         <SheetHost />
-        <footer className="gut mt-10" style={{ paddingBottom: 'env(safe-area-inset-bottom,0px)' }}>
+        {!gameHome && <footer className="gut mt-10" style={{ paddingBottom: 'env(safe-area-inset-bottom,0px)' }}>
           <div className="wrap border-t border-line pt-3 text-center text-[11px] text-muted num"
             title={`commit ${BUILD.commit} · build ${BUILD.time || 'sem data'} (UTC)`} aria-label={`Versão no ar: ${versionLabel(BUILD)}`}>
             {versionLabel(BUILD)}
           </div>
-        </footer>
+        </footer>}
       </main>
       <div className="fixed left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2" style={{ bottom: 'calc(20px + env(safe-area-inset-bottom,0px))' }}>
         <UpdateBanner />
@@ -146,6 +161,6 @@ export default function App() {
           <motion.div key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-lg bg-ink px-4 py-2.5 text-sm text-bg max-w-[min(92vw,520px)] shadow-[var(--pop)]">{t.msg}</motion.div>
         ))}</AnimatePresence>
       </div>
-    </>
+    </div>
   )
 }

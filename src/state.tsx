@@ -70,7 +70,7 @@ export const app = {
   ready: false,
   global: defaultGlobal(),
   data: {} as Record<string, LangData>,
-  view: 'hoje',
+  view: 'jogar',
   toasts: [] as Toast[],
   v: 0,
 }
