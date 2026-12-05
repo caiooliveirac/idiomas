@@ -37,12 +37,12 @@ Atenção: os commits `f10ae23` e `f8e6001` numeraram RPG-16 a RPG-21 duas vezes
 | RPG-20 | Curadoria de aventura, enigmas, classes | | #168 r3r3t1 (Gemini), r4t2 | |
 | RPG-21b | Diretor com dificuldade narrativa ≠ linguística | CEFR por idioma (W13) | #168 r2t2 | |
 | RPG-22 | Quest multirrota | | **esta thread** (rotas no grafo); #168 r5r5t3 | |
-| RPG-23 | Vínculos, animal, vizinho | relação W06 | #168 r5r5t5; thread 3D (cachorros) | |
+| RPG-23 | Vínculos, animal, vizinho | `bonds.ts` (dias jogados, convite/recusa, memória limitada, marcos, companhia) e arco da vizinha Frau Keller e da cachorra Luna em 3 capítulos (`luna.ts`), aba Vizinhos na Aventura | **esta thread** (núcleo e 1º arco); #168 r5r5t5; thread 3D (corpo da Luna, seguir o jogador) | romance adulto, família, filhos, feira do bairro; corpo da Luna no mundo |
 | RPG-24 | Biblioteca de desafios linguísticos | duelo de cards, rádio (W23); 11 desafios da missão-piloto com fala real em alemão e francês, A0 e B1 (`pilotLines.ts`) | **esta thread** (piloto); #168 r5r5t4 | revisão de nativo; produção livre por voz |
 | RPG-25 | Arcos narrativos e variedade | | #168 r5r5t5 | |
 | RPG-26 | Motor de eventos e calendário de jogo | `week.ts` (calendário de estudo, não de mundo) | #168 r6r6t2/t4 | |
 | RPG-27 | Episódios históricos (1120, 1845) | | #168 r6r6t1 (fontes, Gemini) | |
-| RPG-28 | Agência e relações entre NPCs | | #168 r6r6t3/t6 | |
+| RPG-28 | Agência e relações entre NPCs | NPC de vínculo convida por iniciativa própria e lembra de recusa e reencontro (`bonds.ts`) | **esta thread** (iniciativa); #168 r6r6t3/t6 | relações entre NPCs, desejos e reparação |
 | RPG-29 | Identidade persistente de NPC | NPC Meshy com voz `npc:<id>` | #168 r7r7t2/t4; thread de vozes | âncora × residente × visitante |
 | RPG-30 | Pacotes de profissão e qualidade de conversa | frases reais Tatoeba por NPC | #168 r7r7t3/t5 | |
 | RPG-31 | Calendário cultural (Fasnet, Natal) | | #168 r7r7t1/t6 | |
@@ -57,6 +57,9 @@ Código puro, determinístico e testado, sem React, sem rede, sem gravar nada e 
 - `validate.ts`: validador anti-softlock que explora todos os estados alcançáveis e reprova a quest se algum estado não tiver caminho até o final, se uma pista pedir item inexistente ou se uma recompensa puder ser paga duas vezes.
 - `curriculum.ts` e [rpg-arquiteto-falas.md](rpg-arquiteto-falas.md): currículo "eu consigo…" por língua, regras de escrita de fala, domínio por unidade e crescimento de A0 para B1.
 - `pilotLines.ts`: fala, pergunta e opções de cada desafio da missão-piloto, no nível do perfil da língua do desafio.
-- `save.ts`: inventário em `rpg/inv`, progresso em `rpg/quest-<id>`, e `activeQuest(lang)` para o marcador do HUD.
+- `save.ts`: inventário em `rpg/inv`, progresso em `rpg/quest-<id>`, vínculos em `rpg/bonds`, e `activeQuest(lang)` para o marcador do HUD.
+- `bonds.ts` (RPG-23/28): vínculos com capítulos em dias **jogados** (um mês fora conta um dia), convite por iniciativa do NPC, recusa respeitada (ele não insiste, o jogador pode pedir depois), memória limitada com marcos permanentes, saudação pelo que o NPC lembra (reencontro sem culpa) e companhia opcional. Sem medidor de afeto.
+- `luna.ts`: primeiro vínculo, a vizinha Frau Keller e a cachorra Luna. Capítulos: passear com comandos curtos (A0), a pata machucada (veterinária imediata e sem enigma; cuidados fictícios; cobertor por pedido, compra ou de casa) e o Schlossberg (a história da Luna; depois ela pode acompanhar o jogador). 12 falas A0/B1 e 8 unidades novas no currículo alemão.
+- `stories.ts`: catálogo e elenco únicos do mundo e as histórias jogáveis na janela Aventura. O evento `idiomas:rpg-companheiros` avisa o mundo 3D quem acompanha o jogador.
 - `src/views/rpg/Adventure.tsx`: janela "Aventura" do modo Jogar (diário, desafio, ajuda, bolsa, carteira e coleção); a thread do HUD monta o botão, a opção no balão da Frau Yilmaz e o marcador.
 - `pilot.ts`: a missão-piloto do backlog (feirante em Freiburg, fragmento do mapa na França, volta e exposição em casa) como fixture, com variantes A0 e B1.
