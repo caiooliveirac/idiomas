@@ -31,7 +31,7 @@ import { agoraDoJogo, CLOCK_EVENT, cleanRelogio, elenco, loadRelogio, loadMemori
 import { LUGARES, ondeEsta } from '../../lib/rpg/routines'
 import { registrar, type Provenance } from '../../lib/rpg/provenance'
 import { lembrar } from '../../lib/rpg/bonds'
-import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
+import { BONDS, FATOS_MUNDO as FATOS, HISTORIAS, HISTORIAS_NOVAS, PILOT_ID, VISITANTES_MUNDO as VISITANTES, WORLD_CATALOG, WORLD_NPCS, storyOf, type StoryScene } from '../../lib/rpg/stories'
 import { Notebook } from './tabs/Notebook'
 import { Almanaque } from './tabs/Almanaque'
 import { Challenge } from './Challenge'
@@ -66,10 +66,24 @@ type Tab = 'aventuras' | 'diario' | 'cidade' | 'pessoas' | 'bolsa' | 'casa' | 'c
 // o HUD pede uma aba ao abrir a Aventura (window 'idiomas:rpg-abrir', detail {aba}); a janela pode montar depois
 let pedida: Tab | null = null
 let pedidaInstancia: string | null = null
-if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const detail = (e as CustomEvent).detail; const a = detail?.aba; pedidaInstancia = typeof detail?.aventura === 'string' ? detail.aventura : null; if (a === 'vizinhos') pedida = 'pessoas'; else if (['aventuras', 'diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
+// e pode pedir uma história do Diário: detail {historia} ou o link ?historia=<id> (ex.: ?historia=cafe-aushilfe)
+let pedidaHistoria: string | null = null
+export const temHistoriaPedida = () => pedidaHistoria !== null
+export const historiaDaUrl = (search: string): string | null => {
+  const h = new URLSearchParams(search).get('historia')
+  return h && /^[a-z0-9-]{2,60}$/.test(h) && storyOf(h, 'A0') ? h : null
+}
+if (typeof window !== 'undefined') {
+  const h = historiaDaUrl(location.search)
+  if (h) {
+    pedidaHistoria = h; pedida = 'diario'
+    try { const u = new URL(location.href); u.searchParams.delete('historia'); history.replaceState(history.state, '', u.href) } catch { /* */ }
+  }
+}
+if (typeof window !== 'undefined') window.addEventListener('idiomas:rpg-abrir', e => { const detail = (e as CustomEvent).detail; const a = detail?.aba; if (typeof detail?.historia === 'string' && storyOf(detail.historia, 'A0')) { pedidaHistoria = detail.historia; pedida = 'diario' } pedidaInstancia = typeof detail?.aventura === 'string' ? detail.aventura : null; if (a === 'vizinhos') pedida = 'pessoas'; else if (['aventuras', 'diario', 'cidade', 'pessoas', 'bolsa', 'casa', 'caderno', 'oficio'].includes(a)) pedida = a })
 
 export function Adventure({ lang, onClose }: { lang: string; onClose: () => void }) {
-  const [storyId, setStoryId] = useState(PILOT_ID)
+  const [storyId, setStoryId] = useState(() => { const h = pedidaHistoria; pedidaHistoria = null; return h || PILOT_ID })
   const [visitId, setVisitId] = useState<string | null>(null)
   const missao = missoesPara(lang).find(m => m.id === storyId)
   // As missões autorais só são selecionáveis no caderno da língua/região delas.
@@ -321,7 +335,7 @@ export function Adventure({ lang, onClose }: { lang: string; onClose: () => void
     <>
       <Missoes lang={lang} runs={runs} inv={inv} expanded={mostrarMissoes} onToggle={() => setMostrarMissoes(v => !v)} onPlay={playDiary} />
       <div className="flex flex-wrap gap-2">
-        {HISTORIAS.filter(h => !MISSOES.some(m => m.id === h.id) && !arcos.fios.some(f => f.quest === h.id)).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{h.nome}</button>)}
+        {HISTORIAS.filter(h => !MISSOES.some(m => m.id === h.id) && !arcos.fios.some(f => f.quest === h.id)).sort((a, b) => Number(HISTORIAS_NOVAS.has(b.id)) - Number(HISTORIAS_NOVAS.has(a.id))).map(h => <button key={h.id} className="btn sm" aria-pressed={storyId === h.id} onClick={() => playDiary(h.id)}>{HISTORIAS_NOVAS.has(h.id) ? `Novo · ${h.nome}` : h.nome}</button>)}
         {(story.vinculo || story.arco) && <span className="text-[13px] text-muted self-center">Capítulo: {def.titulo}</span>}
       </div>
       <Threads fios={scene && run.terminada ? arcos.fios.filter(f => !fioDoArco(f.titulo)) : arcos.fios} atual={storyId} onPlay={playDiary} />

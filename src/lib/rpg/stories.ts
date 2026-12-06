@@ -160,7 +160,10 @@ export const PACKS: StoryPack[] = [
   diretorPack,
 ]
 // Histórias em dado (src/data/rpg/historias/*.json) que não estão fixadas acima entram sozinhas no fim.
-PACKS.push(...pacotesJsonNovos(PACKS))
+const NOVOS = pacotesJsonNovos(PACKS)
+PACKS.push(...NOVOS)
+/** Histórias de pacotes em dado que entraram sozinhas no fim: o Diário as mostra primeiro, com "Novo". */
+export const HISTORIAS_NOVAS: ReadonlySet<string> = new Set(NOVOS.flatMap(p => (p.diario || []).map(h => h.id)))
 
 const merge = <T,>(f: (p: StoryPack) => Record<string, T> | undefined): Record<string, T> => Object.assign({}, ...PACKS.map(p => f(p) || {}))
 

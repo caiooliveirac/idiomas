@@ -39,7 +39,7 @@ const ENC_GO: Record<EncKind, string> = { duel: 'cards', radio: 'ouvir', read: '
 const ENC_PLACE: Record<EncKind, string> = { duel: 'Arquivo', radio: 'Rádio', read: 'Biblioteca', speak: 'Praça', gym: 'Turnhalle' }
 import { realLinesFor, pickScene, sceneLinesFor, playLine, stopLine, type RealLine } from './world3d/hud/realLines'
 import { npcRole } from '../lib/voices'
-import { Adventure } from './rpg/Adventure'
+import { Adventure, temHistoriaPedida } from './rpg/Adventure'
 import { activeQuest, loadBonds, type QuestView } from '../lib/rpg/save'
 import { convites, tick } from '../lib/rpg/bonds'
 import { BONDS } from '../lib/rpg/stories'
@@ -166,6 +166,8 @@ function Scene(p: World3DProps & { toggle: React.ReactNode; onFail: (why: string
   useEffect(() => {
     const f = () => { if (!playRef.current) setPlay(true); setEnc(null); setRoom(null); setTalk(null); setWin('adv') }
     addEventListener('idiomas:rpg-abrir', f)
+    // link ?historia=<id>: a Aventura já guardou o pedido ao carregar (Adventure.tsx); aqui só abre a janela
+    if (temHistoriaPedida()) f()
     return () => removeEventListener('idiomas:rpg-abrir', f)
   }, [])
   const wasAdv = useRef(false)
