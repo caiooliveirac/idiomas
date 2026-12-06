@@ -205,7 +205,8 @@ describe('revisão do Codex no #249', () => {
     const cfg = cfgOn({ ELEVENLABS_CONVAI_SESSION_SEC: '60' })
     const conv = { status: 'done', metadata: { call_duration_secs: 20 }, transcript: [], analysis: {} }
     const { f } = fakeEleven(conv)
-    const t = new Date('2026-12-05T10:00:00Z')
+    // relativo a agora: o acerto da sessão abandonada grava no dia real, e uma data fixa quebrava na virada do dia
+    const t = new Date(Date.now() - 10 * 60 * 1000)
     expect((await startSession(cfg, { lang: 'de', npc: 'herr-meier' }, f as any, t)).status).toBe(200)
     const later = new Date(t.getTime() + 5 * 60 * 1000)
     expect((await startSession(cfg, { lang: 'de', npc: 'herr-brandt' }, f as any, later)).status).toBe(200)

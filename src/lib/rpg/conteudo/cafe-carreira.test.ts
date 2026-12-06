@@ -45,3 +45,19 @@ describe('carreira no café, capítulo 1 (só dado)', () => {
     expect(fim.inv.items['cafe-dienstplan']).toBeUndefined()
   })
 })
+
+describe('achar o café no jogo', () => {
+  it('história de pacote em dado aparece como novidade no Diário', async () => {
+    const { HISTORIAS_NOVAS } = await import('../stories')
+    expect(HISTORIAS_NOVAS.has('cafe-aushilfe')).toBe(true)
+    expect(HISTORIAS_NOVAS.has('pad-madrugada')).toBe(false) // padaria continua no lugar de sempre
+  })
+
+  it('o link ?historia= só aceita uma história que existe', async () => {
+    const { historiaDaUrl } = await import('../../../views/rpg/Adventure')
+    expect(historiaDaUrl('?historia=cafe-aushilfe')).toBe('cafe-aushilfe')
+    expect(historiaDaUrl('?historia=nao-existe')).toBeNull()
+    expect(historiaDaUrl('?historia=<script>')).toBeNull()
+    expect(historiaDaUrl('')).toBeNull()
+  })
+})
